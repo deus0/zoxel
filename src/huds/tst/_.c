@@ -16,6 +16,7 @@
 #include "list.c"
 #include "layout.c"
 #include "font.c"
+#include "crosshair.c"
 #include "realm_info.c"
 
 #include "town_enter.c"
@@ -97,6 +98,8 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_set_setup("options_disabled", NULL, 1);
     zox_tst_add("font_glyphs", zox_tst_font_glyphs_ready, zox_tst_font_glyphs_check, 60);
     zox_tst_set_setup("font_glyphs", NULL, 1);
+    zox_tst_add("crosshair_scale", zox_tst_crosshair_ready, zox_tst_crosshair_check, 30);
+    zox_tst_set_setup("crosshair_scale", NULL, 1);
     zox_tst_add("realm_info", zox_tst_realm_info_ready, zox_tst_realm_info_check, 60);
     zox_tst_set_setup("realm_info", NULL, 1);
     zox_tsts_town_enter(world);

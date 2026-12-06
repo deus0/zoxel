@@ -83,7 +83,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - tst.sh removes /tmp/zoxel_nosaves_<pid> folders whose pid isn't alive: in a sandbox with its own pid namespace
   (codex exec) every other running test's pid looks dead, so a parallel test lost its save folder mid run
   (coop_respawn_navigator, 100 save errors, 2026-11-26)
-- tst block_vox_hits failed once on vulkan (15 of 72 rays at doors' tops), then passed 4 times; once on gl (6 of 72)
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
   chunk), so tests of them use a game (tst doors) or a no-player world of their own (gravity_cube_vode)
 
@@ -119,10 +118,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 - Physics on lower lod chunks used to glitch; check whether it still does
 - Seams still flash where lods meet while walking, rarely (doc/plans/chunk_lods.md)
-- Grass shows overlapping copies, two lods at once (rare): tst grass_overlap (vodes3/tst) sees no copies at the same
-  position yet; compare by block cell next (an offset copy, i.e. another lod's scale)
-	- seen only loading a saved realm, not in new games: maybe a race with lod changes
-	- the load had broken the tilemap (water) at the time
 - A house's inside was mostly bright, loading a game (play test 2026-11-15): half the house fully lit, as if its
   light was worked out before the house was placed, or not again after (seen with light gizmos)
 	- light isn't saved, it's rebuilt on load (src/lights/lights3/sys: refresh, sunlight, editing, flood)
@@ -131,41 +126,27 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Rendering
 
-- The debug label's font disappears now and then and comes back; maybe its meshes lost while streaming (memory?)
-- Cube lines (DebugCubeLines, geometry/lines/lines3): their faces from the block's visible sides, drawn over the
-  overlays (depth test off)
-- The chunk bounds debug lines are broken
 
 ### UI, editor and input
 
 - Release builds carry many debug uis: finish the terminal ui (an input field, log lines, /help) and move the debug
   uis behind it (/testui, gizmos)
-- The crosshair flickers its size too fast: smoother animations, one for npcs and one for terrain or air
 - The third person camera is buggy: a rework (refactors.md has the orbit), following more naturally behind the
   player, the switch between first and third person without edge cases
-- The editor's hierarchy scrollbar is broken, and goes into the header
-- Inspector buttons' text goes outside their size: buttons sized to their text, with horizontal scrolling in the
-  scroll area when it's wider
-- Virtual list: respawned slots (ListVisible changed, i.e. a dock resize) show empty for a frame before they are
-  bound; spawn them hidden until their first fill
 
 ### Memory and shutdown
 
-- A memory leak in realm generation, while vox models generate (colour spawning): find it with valgrind on x86
 - Memory: global startup/teardown allocations are still reported by `build.sh --debug --memory`, including wav, shader,
   font and texture asset data. The game-cycle array, text, queue and model-runner leaks fixed today are in done.md
 
 ### Gameplay and physics
 
-- Tentacles pierce through terrain
 - Footsteps are hard to hear unless very loud: the balance, turn the music down a little?
-- Placing the last block lowers the raised arm before its animation ends
 - Body items can go in any slot: check a slot's type before placing (a hand in an arm slot?)
 - An item's count goes up before its world item reaches you
 
 ### Generation and towns
 
-- Houses float: lower them onto the ground
 
 ### XR
 

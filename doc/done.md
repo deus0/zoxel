@@ -4,6 +4,46 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-06
+- [x] Floating houses: HomeFloor is now the terrain height at the home's middle minus one, so its foundation/floor block
+  lands at ground level and its door directly above it. The footprint and margin still level to that base. Real terrain
+  `home_foundations` passes 5 checks on five homes with no missing or filled rooms and all 84 door steps valid. The run
+  also verifies crosshair tween creation uses the main-thread spawn phase, not its former multithreaded update
+- [x] Last-block arm lowering: zero-quantity cleanup now runs as an item system and preserves the item referenced by the
+  current swing until `SwingStart + SwingSpeed`, so the hold system does not lower its arm at the hit. New
+  `quantity_zero_swing` passes 3 checks for during, after and unrelated zero items; `eat_swing` passes 11
+- [x] Tentacles through terrain: current activation clamps reach with `tentacle_clear_length` before spawning its tip.
+  `slime_tentacle_wall` passes 2 checks with the player's health unchanged behind a wall; `slime_tentacle` passes 4 with
+  78 drawn particles, normal damage and green pixels. No production change was needed
+- [x] Realm colour-generation leak: `spawn_process_model` now owns its runner through the model. `model_process_cleanup`
+  passes 2 checks; `gravity_cube_model` deletes its generated holder and passes 139. Both sanitizer runs leave exactly
+  the same separately documented global baseline (1,556,068 bytes in 739 allocations), with no model/colour-node stack
+  or additional leak. Valgrind is unavailable here; the project's AddressSanitizer check was used
+- [x] Virtual-list respawned slots: hierarchy slots now start ListHidden and RenderDisabled, with the existing first-bind
+  event revealing them. New `hierarchy_slots_hidden` rejects pre-bind visibility and checks that only the bound slot
+  appears (8 checks); `virtual_list` passes 6, `hierarchy_spawned` 2 and `hierarchy_big` 16
+- [x] Inspector text overflow: current docked rows keep their text width, clip it with the list's Mask and provide a
+  horizontal scrollbar. `inspector_shrink` now proves its fixture really overflows and checks both behaviors (7 checks);
+  `scroll_mask` passes 5 and `ui_mask` 4. No production change was needed
+- [x] Hierarchy scrollbar/header overlap: current docked-window layout keeps the visible bar inside the body and below
+  the header. `hierarchy_big` now checks its drawn pointer bounds after layout settles and passes 18 checks;
+  `window_resize_layout` passes 180 and `inspector_shrink` 4. No production change was needed
+- [x] Crosshair size flicker: NPC targeting now eases from the current scale to 1.8, and terrain/air back to 1.5 over
+  0.12 seconds instead of assigning Scale1 directly. The shared tween replacement handles quick reversals. New
+  `crosshair_scale` verifies both midpoints and endpoints with 9 checks; `tween_replace` passes 2
+- [x] Chunk-bounds debug lines: current `BoundsDebugger` children draw and follow their corner-anchored targets.
+  `gizmo_settings` passes 13 lifecycle checks; `ui3_cube_lines` uses the same child path and passes 4 pixel/draw checks,
+  with zero line pixels through an overlay and 7,686 when moved in front. No production change was needed
+- [x] Cube debug lines over overlays: current rendering respects 3D overlay depth. New `ui3_cube_lines` deliberately runs
+  the line pass after the canvas: a red panel over green lines behind it leaves zero green pixels, while moving them in
+  front shows 7,686. The original immediate-line path passes too, so no renderer change was kept; `lines_render` also passes
+- [x] Debug-label font loss: no persistent loss reproduced on current master. `text_order` now requires every glyph to
+  have a finished font texture through 34 shrink, replacement, empty and regrowth steps (45 checks); `editor` verifies
+  the real debug label's text, glyphs and textures (149 checks). No production code change was needed
+- [x] Grass overlapping LOD copies: no current overlap reproduced. `grass_overlap` now compares global finest-resolution
+  block cells, saves and reloads the same realm, and repeats its standing and moving LOD checks. Default and Block Res 5
+  runs pass 6 checks with zero copies; `vox_instance_overlap` passes 6 deliberate-copy and unique-position cases
+- [x] Intermittent `block_vox_hits`: current OpenGL and Vulkan both pass 37 checks with zero misses across all 72
+  eye-level rays at the four rotated doors. No current failure reproduced, so no raycast code was changed
 - [x] Current CI regressions: rotated collision fixtures transform the empty chunk's lookup, navigation uses shared layout
   coordinates for 2D and 3D without consuming slider input, terminal persistence parses round-trip floats, and new character
   saves create their folders and hash fields rather than padding. `xr_sim_eyes` places its camera relative to flatland height.

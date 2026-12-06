@@ -3,6 +3,7 @@
 #include "character.c"
 #include "death.c"
 #include "state.c"
+#include "../eve/quantity_zero.c"
 
 void zox_systems_items(ecs* world) {
     zox_system_1(
@@ -33,6 +34,12 @@ void zox_systems_items(ecs* world) {
         [in] timers.Activate,
         [in] items.Quantity,
         [none] ItemBlock
+    );
+    zox_system_1(
+        quantity_zero_system,
+        zoxp_spawn,
+        [in] items.Quantity,
+        [none] items.Item
     );
     // States
     zox_system(

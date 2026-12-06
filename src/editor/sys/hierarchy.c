@@ -130,6 +130,8 @@ static void hierarchy_slots(ecs* world, entity window, entity list, VirtualListP
         const entity row = spawn_editor_list_row(world, list, prefab_button_hierarchy, "", font, editor_button_outline, i, font);
         page->slots[i] = row;
         zox_add(row, HierarchySlot);
+        zox_add(row, ListHidden);
+        zox_setv(row, RenderDisabled, 1);
         zox_add(row, ListSlot);
         zox_setv(row, ClickEvent, button_event_clicked_hierarchy);
         spawn_fold_arrow(world, canvas, row, list, 0, 0, font, layer);

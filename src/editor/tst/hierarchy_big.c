@@ -23,6 +23,28 @@ static byte zox_tst_hierarchy_big_ready(ecs* world) {
         const int visible = zox_getv(list, ListVisible);
         zox_tst_check(count == visible + 1, "expected %i slots, got %i", visible + 1, count);
         if (step == 1) {
+            const entity header = zox_get_child_by_id(world, window, zox_id(Header));
+            const entity body = zox_get_child_by_id(world, window, zox_id(WindowBody));
+            const entity scrollview = zox_get_link(world, window, ScrollviewLink);
+            const entity bar = scrollview_vertical_bar(world, scrollview);
+            CanvasViewport viewport;
+            int4 h, b, s, w;
+            if (!get_canvas_viewport(world, canvas, &viewport) || !zox_has(window, Position2) || !zox_has(header, Position2) ||
+                !zox_has(body, Position2) || !zox_has(bar, Position2))
+            {
+                return 0;
+            }
+            w = get_element_pointer_bounds(world, &viewport, window, zox_getv(window, Position2), zox_getv(window, LayoutSize));
+            h = get_element_pointer_bounds(world, &viewport, header, zox_getv(header, Position2), zox_getv(header, LayoutSize));
+            b = get_element_pointer_bounds(world, &viewport, body, zox_getv(body, Position2), zox_getv(body, LayoutSize));
+            s = get_element_pointer_bounds(world, &viewport, bar, zox_getv(bar, Position2), zox_getv(bar, LayoutSize));
+            if (abs(h.w - w.w) > 1 || abs(b.w - h.z) > 1) {
+                return 0;
+            }
+            zox_tst_check(!zox_getv(bar, RenderDisabled), "the hierarchy scrollbar is hidden with [%i] rows", 3001);
+            zox_tst_check(s.w <= h.z + 1 && s.x >= b.x - 1 && s.y <= b.y + 1 && s.z >= b.z - 1 && s.w <= b.w + 1,
+                "the hierarchy scrollbar [%i %i %i %i] enters the header [%i %i %i %i] or leaves its body [%i %i %i %i]",
+                s.x, s.y, s.z, s.w, h.x, h.y, h.z, h.w, b.x, b.y, b.z, b.w);
             first_slot = slots[0];
             const double start = get_time_ms();
             unfold_toggle(world, list, root);

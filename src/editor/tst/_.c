@@ -5,7 +5,7 @@
 //      every row targeting the inspected entity, shown component rows show their live label
 //  - inspect_entity retargets it: the old rows are replaced by the new entity's rows
 //  - closing the inspector, then inspect_entity, doesn't touch the deleted window (no errors)
-//  - fps display (z) and debug label toggle on and off
+//  - fps display (z) and debug label toggle on and off; the label's glyphs match its text and have finished textures
 //  - with every tool closed, only the persistent menubar remains from the editor
 //  - run: bash bsh/tst.sh editor
 #define zox_tst_editor_settle_frames 10
@@ -169,17 +169,25 @@ byte zox_tst_editor_ready(ecs* world) {
             toggle_fps_viewer(world, zox_key_z);
             canvas_toggle_ui(world, canvas, 0, spawn_game_debug_label);
             break;
-        case 9:
-            zox_tst_waiting = "the fps display and debug label";
-            if (!zox_tst_menu(world, canvas, zox_id(FPSDisplay)) || !zox_tst_menu(world, canvas, zox_id(GameDebugLabel))) {
+        case 9: {
+            zox_tst_waiting = "the fps display and debug label's finished font textures";
+            const entity debug_label = zox_tst_menu(world, canvas, zox_id(GameDebugLabel));
+            if (!zox_tst_menu(world, canvas, zox_id(FPSDisplay)) || !debug_label) {
                 return 0;
             }
+            const TextData* debug_text = zox_get(debug_label, TextData);
+            const uint debug_glyphs = calculate_total_zigels(debug_text->value, debug_text->length);
+            if (!debug_glyphs || zox_get_children_count_by_id(world, debug_label, zox_id(Glyph)) != debug_glyphs) {
+                return 0;
+            }
+            zox_tst_text_verify(world, debug_label, "debug label");
             zox_tst_check(zox_tst_menu(world, canvas, zox_id(FPSDisplay)), "fps display didn't open");
-            zox_tst_check(zox_tst_menu(world, canvas, zox_id(GameDebugLabel)), "debug label didn't open");
+            zox_tst_check(debug_label, "debug label didn't open");
             toggle_fps_viewer(world, zox_key_z);
-            canvas_toggle_ui(world, canvas, zox_tst_menu(world, canvas, zox_id(GameDebugLabel)), spawn_game_debug_label);
+            canvas_toggle_ui(world, canvas, debug_label, spawn_game_debug_label);
             toggle_hierarchy(world, zox_key_y);
             break;
+        }
         default: {
             zox_tst_waiting = "every editor tool to close";
             if (hierarchy ||
@@ -225,6 +233,7 @@ void zox_tsts_editor() {
     zox_tst_set_setup("editor_realm", NULL, 1);
     zox_tst_add("hierarchy_big", zox_tst_hierarchy_big_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("hierarchy_spawned", zox_tst_hierarchy_spawned_ready, zox_tst_hierarchy_search_check, 20);
+    zox_tst_add("hierarchy_slots_hidden", zox_tst_hierarchy_slots_hidden_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("inspector_shrink", zox_tst_inspector_shrink_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("files_move", zox_tst_files_move_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("hierarchy_prefabs", zox_tst_hierarchy_prefabs_ready, zox_tst_hierarchy_search_check, 20);

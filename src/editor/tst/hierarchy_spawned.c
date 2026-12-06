@@ -38,3 +38,46 @@ static byte zox_tst_hierarchy_spawned_ready(ecs* world) {
     step++;
     return 0;
 }
+
+// tst: hierarchy_slots_hidden, resized virtual-list slots stay hidden until their first target is bound
+static byte zox_tst_hierarchy_slots_hidden_ready(ecs* world) {
+    static entity window, root;
+    static VirtualListPage page;
+    static int step;
+    const entity canvas = get_editor_canvas(world);
+    if (!canvas) {
+        return 0;
+    }
+    if (step == 0) {
+        root = zox_new();
+        window = zox_new();
+        zox_set_parent_non_fragment(world, window, canvas);
+        zox_setv(window, ElementFontSize, 12);
+        const entity list = zox_new();
+        zox_set_parent_non_fragment(world, list, window);
+        zox_add(list, VirtualList);
+        zox_setv(list, Layer, 0);
+        zox_setv(list, ListVisible, 2);
+        zox_setv(list, ListStart, 0);
+        zox_setv(list, TextPadding, byte2_single(2));
+        hierarchy_slots(world, window, list, &page);
+        zox_tst_check(page.capacity == 3, "the fixture spawned [%i] slots, expected 3", page.capacity);
+        for (int i = 0; i < page.capacity; i++) {
+            zox_tst_check(zox_has(page.slots[i], ListHidden) && zox_getv(page.slots[i], RenderDisabled) &&
+                !zox_get_link(world, page.slots[i], RowTargetLink),
+                "new slot [%i] is visible before its first bind", i);
+        }
+        virtual_list_bind(world, &page, root);
+    } else {
+        zox_tst_check(!zox_has(page.slots[0], ListHidden) && !zox_getv(page.slots[0], RenderDisabled),
+            "the first bind did not reveal its slot");
+        for (int i = 1; i < page.capacity; i++) {
+            zox_tst_check(zox_has(page.slots[i], ListHidden) && zox_getv(page.slots[i], RenderDisabled),
+                "unbound slot [%i] became visible", i);
+        }
+        zox_delete(window);
+        return 1;
+    }
+    step++;
+    return 0;
+}

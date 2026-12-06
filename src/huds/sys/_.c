@@ -9,9 +9,9 @@
 #include "data_mouse.c"
 
 void zox_systems_game_ui(ecs *world) {
-    zox_system(
+    zox_system_1(
         raycast_crosshair_system,
-        zoxp_update,
+        zoxp_spawn,
         [in] vrays.RaycastVoxelData,
         [none] players.PlayerCharacter
     );

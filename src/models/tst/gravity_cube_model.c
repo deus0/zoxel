@@ -14,11 +14,12 @@
 #define zox_tst_gcm_frames (gravity_cube_frames * 2)
 entity zox_tst_gcm_groups[zox_tst_gcm_sets][2];     // off, on
 entity zox_tst_gcm_models[zox_tst_gcm_sets][zox_tst_gcm_frames];
+entity zox_tst_gcm_holder = 0;
 int zox_tst_gcm_wait = 0;
 
 byte zox_tst_gravity_cube_model_ready(ecs* world) {
     if (!zox_tst_gcm_groups[0][0]) {
-        const entity holder = zox_new();
+        const entity holder = zox_tst_gcm_holder = zox_new();
         const entity graph = spawn_model_nodegraph_gravity_cube(world, holder);
         const lint seeds[zox_tst_gcm_sets] = { 666, 666, 4242 };
         const char* names[zox_tst_gcm_sets] = { "tst_cube_a", "tst_cube_a2", "tst_cube_b" };
@@ -172,4 +173,5 @@ void zox_tst_gravity_cube_model_check(ecs* world) {
         zox_tst_check(f < gravity_cube_frames ? count == 0 : count == rune, "frame [%i] has [%i] rune voxels, expected [%i]",
             f, count, f < gravity_cube_frames ? 0 : rune);
     }
+    zox_delete(zox_tst_gcm_holder);
 }

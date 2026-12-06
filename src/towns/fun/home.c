@@ -1,7 +1,7 @@
 // Homes: one place for a home: its ground levelled with steps to its door (town_map_system), its blocks as boxes
 //  (build_home, filled into chunks by town_walls_system)
-//  - its ground: its floor (HomeFloor, the terrain at its middle), the heightmap under it and a block round it set to
-//    it: the terrain fills up under it (a foundation) or is dug away, steps from its door down (or up) to the ground
+//  - its ground: HomeFloor is the terrain at its middle - 1, so its floor block at +1 lands at ground level; the
+//    heightmap under it and a block round it use that base, filled or dug away, with steps from its door to the ground
 //  - it faces its door to its town's middle (HomeFacing), written in its own frame (fun/build.c): x across, z out of
 //    its front
 //  - its roof: flat, or peaked (rising a block a column in from its long sides to a ridge, gable walls at its ends),

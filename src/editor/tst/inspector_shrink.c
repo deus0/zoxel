@@ -44,6 +44,20 @@ static byte zox_tst_inspector_shrink_ready(ecs* world) {
     } else {
         zox_tst_check(zox_getv(inspector, LayoutSize).x == width, "the docked inspector grew to [%i], not [%i] wide",
             zox_getv(inspector, LayoutSize).x, width);
+        const entity list = zox_tst_editor_list(world, inspector);
+        int widest = 0;
+        iter rows = zox_children(world, list);
+        while (zox_children_next(rows)) {
+            for (int i = 0; i < rows.count; i++) {
+                widest = int_max(widest, zox_getv(rows.entities[i], LayoutSize).x);
+            }
+        }
+        zox_tst_check(widest > zox_getv(list, LayoutSize).x,
+            "the narrow inspector fixture has no overflowing row ([%i] widest, [%i] viewport)", widest, zox_getv(list, LayoutSize).x);
+        zox_tst_check(zox_has(list, Mask), "an overflowing inspector list has no mask");
+        const entity view = zox_get_link(world, inspector, ScrollviewLink);
+        const entity bar = zox_get_child_by_id(world, view, zox_id(HorizontalScrollbar));
+        zox_tst_check(bar && !zox_getv(bar, RenderDisabled), "an overflowing inspector has no horizontal scrollbar");
         return 1;
     }
     step++;

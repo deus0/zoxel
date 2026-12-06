@@ -11,7 +11,7 @@ zox_tag(Home);
 zoxc_byte2(HomeSize);
 zoxc_byte(HomeHeight);
 zoxc_byte(HomeStyle);   // its roof: 0 flat, 1 peaked (fun/home.c), from its seed
-zoxc_byte(HomeFloor);   // its floor's height, the terrain at its middle (the ground under it is levelled to it)
+zoxc_byte(HomeFloor);   // building base: terrain at its middle - 1; its floor block is +1, the ground levelled to it
 zoxc_byte(HomeFacing);  // its door faces: 0 +z, 1 +x, 2 -z, 3 -x (fun/build.c), to its town's middle
 zoxc_arrayd(RoadSegments, int3);  // a town's roads as segments, two points each (x, its ground or -1, z), fun/paths.c
 zoxc_arrayd(StreetLamps, int2);   // a town's street lamps' columns (fun/town.c)

@@ -1,4 +1,4 @@
-// Shared vox-instance overlap detection: world positions quantised to 1/64m, the same cell used by grass_overlap.
+// Shared vox-instance overlap detection on integer cells (grass_overlap uses global finest-resolution block cells).
 // vox_instance_overlap proves the helper here with hand-set positions, including deliberate copies (its antithesis),
 // so the integration test doesn't need a random LOD overlap to exercise the detector.
 typedef struct {

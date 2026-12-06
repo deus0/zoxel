@@ -1,7 +1,7 @@
 // tst: text_order, glyphs keep their order while a text animates (dialogue style typing)
 //  - types a text one character at a time, then shrinks, swaps and regrows it
-//  - after each step settles, every glyph must have a unique ChildIndex in [0, n),
-//    show the character at that index, and sit at that character's position
+//  - after each step settles, every glyph must have a unique ChildIndex in [0, n), show the character at that index,
+//    sit at that character's position, and have a finished font texture (dynamic labels occasionally lost theirs)
 //  - repeated text creation, including large strings, is leak-checked in memory builds (spawn_text's temporary is freed)
 //  - run: bash bsh/tst.sh text_order
 #define zox_tst_text_settle_frames 4
@@ -66,6 +66,11 @@ void zox_tst_text_verify(ecs* world, entity text, const char* label) {
             if (glyph != character) {
                 if (!errors++) snprintf(first_error, sizeof(first_error), "glyph [%u] shows [%c], expected [%c]",
                     child_index, convert_to_ascii(glyph), convert_to_ascii(character));
+                continue;
+            }
+            if (!zox_get(e2, TextureData)->length || zox_getv(e2, GenerateTexture) != zox_generate_texture_end) {
+                if (!errors++) snprintf(first_error, sizeof(first_error), "glyph [%u] [%c] has no finished font texture",
+                    child_index, convert_to_ascii(character));
                 continue;
             }
             const int2 position = calculate_position(data->value, data->length, data_index, font_size, alignment, padding, default_line_padding);

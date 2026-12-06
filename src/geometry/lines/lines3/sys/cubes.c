@@ -1,4 +1,7 @@
 const float cube_lines_length = 1.0f;
+#ifdef zox_tests
+uint cube_line_drawn = 0;
+#endif
 
 // TODO: Use Instancing here, lags!
 void cube_line_render_system(iter* it) {
@@ -30,6 +33,9 @@ void cube_line_render_system(iter* it) {
             continue;
         }
         camera_filtering_check();
+#ifdef zox_tests
+        cube_line_drawn++;
+#endif
         float3 b = bounds->value;
         if (zox_has(e, DebugCubeShrink)) {
             float shrink = zox_getv(e, DebugCubeShrink);
