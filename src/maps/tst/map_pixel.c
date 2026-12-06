@@ -1,180 +1,169 @@
-// tst: map_pixel, the minimap moves per texel (a block), not per tunk, and is quick to draw (maps/sys/view.c)
-//  - holds the player's character still (high up) while the land round it streams in
-//  - checks: moving a third of a block doesn't redraw it; moving a block east redraws it a texel over, the land the
-//      same shifted by one texel; a chunk changing (VoxelNodeDirty) clears its tunk's colours and redraws it
-//  - logs: how long a whole redraw takes
+// tst: map_pixel, a map moves per texel, keeps its land aligned, and redraws when a chunk changes
+//  - four manual tunks and one map view; no generated world, player spawn, streaming or wall-clock waits
+//  - a third of a block keeps the same texel; one block east shifts every texel by one
+//  - VoxelNodeDirty clears the tunk's colours and advances the terrain's map version, redrawn by the real system
 //  - run: bash bsh/tst.sh map_pixel
-#define zox_tst_mp_texels_max 512
-int zox_tst_mp_stage = 0;
-int zox_tst_mp_frames = 0;
-float3 zox_tst_mp_at;
-entity zox_tst_mp_view = 0;
-int2 zox_tst_mp_drawn;
-color zox_tst_mp_before[zox_tst_mp_texels_max * zox_tst_mp_texels_max];
-int zox_tst_mp_texels = 0;
-byte zox_tst_mp_still = 0, zox_tst_mp_moved = 0, zox_tst_mp_redrawn = 0, zox_tst_mp_cleared = 0;
-int zox_tst_mp_compared = 0, zox_tst_mp_mismatched = 0, zox_tst_mp_version = 0, zox_tst_mp_before_version = 0;
-double zox_tst_mp_draw_ms = -1;
+#define zox_tst_mp_depth 2
+#define zox_tst_mp_side (1 << zox_tst_mp_depth)
+#define zox_tst_mp_texels (zox_tst_mp_side * zox_tst_mp_side)
 
-// its terrain's map version (set once a tunk's colours are first cleared)
-static inline int zox_tst_mp_maps_version(ecs* world, entity terrain) {
-    return zox_has(terrain, TunkMapsVersion) ? zox_getv(terrain, TunkMapsVersion) : 0;
-}
+static byte zox_tst_mp_stage = 0;
+static entity zox_tst_mp_terrain = 0;
+static entity zox_tst_mp_character = 0;
+static entity zox_tst_mp_view = 0;
+static color zox_tst_mp_before[zox_tst_mp_texels];
+static int2 zox_tst_mp_drawn = { 0 };
+static byte zox_tst_mp_still = 0;
+static byte zox_tst_mp_moved = 0;
+static byte zox_tst_mp_cleared = 0;
+static byte zox_tst_mp_redrawn = 0;
+static int zox_tst_mp_compared = 0;
+static int zox_tst_mp_mismatched = 0;
 
-// the minimap's view: canvas > minimap > body > view
-static inline entity zox_tst_mp_find_view(ecs* world, entity e, byte depth) {
-    if (zox_has(e, MapView)) {
-        return e;
-    }
-    entity found = 0;
-    iter it = zox_children(world, e);
-    while (zox_children_next(it)) {
-        for (int i = 0; i < it.count && !found && depth < 4; i++) {
-            found = zox_tst_mp_find_view(world, it.entities[i], depth + 1);
+static void zox_tst_mp_tunk(ecs* world, entity terrain, int2 position) {
+    const entity tunk = zox_new();
+    zox_set_parent(world, tunk, terrain);
+    zox_add(tunk, Chunk3Stack);
+    zox_add(tunk, TunkMapColors);
+    TunkMapColors* colors = zox_getm(tunk, TunkMapColors);
+    resize_TunkMapColors(colors, zox_tst_mp_texels);
+    for (int z = 0; z < zox_tst_mp_side; z++) {
+        for (int x = 0; x < zox_tst_mp_side; x++) {
+            const int gx = position.x * zox_tst_mp_side + x;
+            const int gz = position.y * zox_tst_mp_side + z;
+            colors->value[x + z * zox_tst_mp_side] = (color) {
+                32 + (gx + 4) * 16,
+                32 + (gz + 4) * 16,
+                96,
+                255
+            };
         }
     }
-    return found;
+    int2_hashmap_add(zox_getm(terrain, TunkLinks)->value, position, tunk);
 }
 
-static inline void zox_tst_mp_restart(int before, int now) {
-    zox_log("[tst] map colours changed [%i to %i] during the shift, retaking its before picture", before, now);
-    zox_tst_mp_stage = 1;
-    zox_tst_mp_frames = 0;
-    zox_tst_mp_compared = 0;
-    zox_tst_mp_mismatched = 0;
+static void zox_tst_mp_spawn(ecs* world) {
+    zox_tst_mp_terrain = zox_new();
+    zox_setv(zox_tst_mp_terrain, NodeDepth, zox_tst_mp_depth);
+    zox_setv(zox_tst_mp_terrain, BlockScale, 1);
+    zox_setv(zox_tst_mp_terrain, TunkMapsVersion, 1);
+    TunkLinks links = { .value = create_int2_hashmap(32) };
+    zox_set_ptr(zox_tst_mp_terrain, TunkLinks, links);
+    dispose_TunkLinks(&links);
+    for (int z = -1; z <= 0; z++) {
+        for (int x = -1; x <= 0; x++) {
+            zox_tst_mp_tunk(world, zox_tst_mp_terrain, (int2) { x, z });
+        }
+    }
+    const entity player = zox_new();
+    zox_tst_mp_character = zox_new();
+    zox_setv(zox_tst_mp_character, Position3D, ((float3) { 0.5f, 90, 0.5f }));
+    zox_set_link(world, player, CharacterLink, zox_tst_mp_character);
+    const entity map = zox_new();
+    zox_set_link(world, map, TerrainLink, zox_tst_mp_terrain);
+    zox_set_link(world, map, PlayerLink, player);
+    zox_setv(map, MapZoom, 0);
+    const entity body = zox_new();
+    zox_set_parent(world, body, map);
+    zox_tst_mp_view = zox_new();
+    zox_set_parent(world, zox_tst_mp_view, body);
+    zox_add(zox_tst_mp_view, MapView);
+    zox_setv(zox_tst_mp_view, MapBlocksPerTexel, 1);
+    zox_setv(zox_tst_mp_view, MapDrawnAt, int2_hidden);
+    zox_setv(zox_tst_mp_view, MapDrawnVersion, -1);
+    zox_setv(zox_tst_mp_view, MapDrawnWhole, 0);
+    zox_setv(zox_tst_mp_view, MapDrawnTime, 0);
+    zox_setv(zox_tst_mp_view, TextureSize, int2_zero);
+    zox_setv(zox_tst_mp_view, TextureData, 0);
+}
+
+static void zox_tst_mp_move(ecs* world, float x) {
+    zox_setv(zox_tst_mp_character, Position3D, ((float3) { x, 90, 0.5f }));
 }
 
 byte zox_tst_map_pixel_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
-        return 0;
-    }
-    const entity character = zox_tst_player_character(world);
-    const entity terrain = zox_get_link(world, character, TerrainLink);
-    const float scale = zox_getv(terrain, BlockScale);
-    zox_tst_mp_frames++;
     zox_tst_progress(zox_tst_mp_stage);
     if (zox_tst_mp_stage == 0) {
-        zox_tst_mp_view = zox_tst_mp_find_view(world, zox_get_link(world, dbg_player, CanvasLink), 0);
-        if (!zox_valid(zox_tst_mp_view)) {
-            zox_tst_waiting = "the minimap's view";
+        zox_tst_mp_spawn(world);
+        zox_tst_mp_stage = 1;
+        return 0;
+    }
+    const entity terrain = zox_tst_mp_terrain;
+    const entity view = zox_tst_mp_view;
+    const int version = zox_getv(terrain, TunkMapsVersion);
+    if (zox_tst_mp_stage == 1) {
+        zox_tst_waiting = "the manual map fixture to draw";
+        if (zox_getv(view, MapDrawnVersion) != version || !zox_getv(view, MapDrawnWhole)) {
             return 0;
         }
-        // the middle of a block, up high
-        const float3 p = zox_getv(character, Position3D);
-        zox_tst_mp_at = (float3) { (floorf(p.x / scale) + 0.5f) * scale, 90 * scale, (floorf(p.z / scale) + 0.5f) * scale };
-        zox_tst_mp_stage = 1;
-        zox_tst_mp_frames = 0;
-    }
-    zox_setv(character, Position3D, zox_tst_mp_at);
-    zox_setv(character, Velocity3D, float3_zero);
-    const entity view = zox_tst_mp_view;
-    if (zox_tst_mp_stage == 1) {
-        zox_tst_waiting = "the minimap drawn and settled";
-        if (zox_getv(view, MapDrawnVersion) != zox_tst_mp_maps_version(world, terrain))
-        {
-            return 0;   // the land round it streamed in, its tunks made
-        }
         const TextureData* data = zox_get(view, TextureData);
-        zox_tst_mp_texels = zox_getv(view, TextureSize).x;
-        if (zox_tst_mp_texels > zox_tst_mp_texels_max || data->length != zox_tst_mp_texels * zox_tst_mp_texels) {
-            zox_tst_check(0, "the minimap's view is [%i] texels, its data [%i]", zox_tst_mp_texels, data->length);
+        zox_tst_check(zox_getv(view, TextureSize).x == zox_tst_mp_side && data->length == zox_tst_mp_texels,
+            "the manual map has the wrong texture size");
+        if (data->length != zox_tst_mp_texels) {
             return 1;
         }
-        memcpy(zox_tst_mp_before, data->value, data->length * sizeof(color));
+        memcpy(zox_tst_mp_before, data->value, sizeof(zox_tst_mp_before));
         zox_tst_mp_drawn = zox_getv(view, MapDrawnAt);
-        zox_tst_mp_before_version = zox_getv(view, MapDrawnVersion);
-        // a third of a block east: the same texel
-        zox_tst_mp_at.x += scale / 3;
+        zox_tst_mp_move(world, 0.5f + 1.0f / 3.0f);
         zox_tst_mp_stage = 2;
-        zox_tst_mp_frames = 0;
         return 0;
     }
     if (zox_tst_mp_stage == 2) {
-        if (zox_tst_mp_frames < 5) {
-            return 0;
-        }
-        const int version = zox_getv(view, MapDrawnVersion);
-        if (version != zox_tst_mp_before_version) {
-            zox_tst_mp_at.x -= scale / 3;
-            zox_tst_mp_restart(zox_tst_mp_before_version, version);
-            return 0;
-        }
-        zox_tst_mp_still = int2_equals(zox_getv(view, MapDrawnAt), zox_tst_mp_drawn);
-        // a block east of where it was drawn: a texel over (a texel a block on the minimap)
-        zox_tst_mp_at.x += scale * zox_getv(view, MapBlocksPerTexel) - scale / 3;
+        const TextureData* data = zox_get(view, TextureData);
+        zox_tst_mp_still = int2_equals(zox_getv(view, MapDrawnAt), zox_tst_mp_drawn) &&
+            zox_getv(view, MapDrawnVersion) == version && !memcmp(zox_tst_mp_before, data->value, sizeof(zox_tst_mp_before));
+        zox_tst_mp_move(world, 1.5f);
         zox_tst_mp_stage = 3;
-        zox_tst_mp_frames = 0;
         return 0;
     }
     if (zox_tst_mp_stage == 3) {
-        if (zox_tst_mp_frames < 5) {
-            return 0;
-        }
-        const int version = zox_getv(view, MapDrawnVersion);
-        if (version != zox_tst_mp_before_version) {
-            zox_tst_mp_at.x -= scale * zox_getv(view, MapBlocksPerTexel);
-            zox_tst_mp_restart(zox_tst_mp_before_version, version);
-            return 0;
-        }
         const int2 drawn = zox_getv(view, MapDrawnAt);
         zox_tst_mp_moved = drawn.x == zox_tst_mp_drawn.x + 1 && drawn.y == zox_tst_mp_drawn.y;
-        // east is texel +1 (-1 flipped): now each texel shows what its neighbour did, where both were land
         const TextureData* data = zox_get(view, TextureData);
-        const int step = zox_maps_flip_x ? -1 : 1, n = zox_tst_mp_texels;
-        for (int ty = 0; ty < n; ty++) {
-            for (int tx = 1; tx < n - 1; tx++) {
-                const color now = data->value[tx + ty * n], before = zox_tst_mp_before[tx + step + ty * n];
-                if ((!now.r && !now.g && !now.b) || (!before.r && !before.g && !before.b)) {
+        const int step = zox_maps_flip_x ? -1 : 1;
+        for (int y = 0; y < zox_tst_mp_side; y++) {
+            for (int x = 0; x < zox_tst_mp_side; x++) {
+                const int before_x = x + step;
+                if (before_x < 0 || before_x >= zox_tst_mp_side) {
                     continue;
                 }
+                const color now = data->value[x + y * zox_tst_mp_side];
+                const color before = zox_tst_mp_before[before_x + y * zox_tst_mp_side];
                 zox_tst_mp_compared++;
                 zox_tst_mp_mismatched += now.r != before.r || now.g != before.g || now.b != before.b;
             }
         }
-        // a whole redraw, timed
-        TextureData scratch = { 0 };
-        resize_TextureData(&scratch, n * n);
-        const double start = current_time_in_seconds();
-        draw_map_view(world, terrain, int2_multiply1(drawn, zox_getv(view, MapBlocksPerTexel)), n, zox_getv(view, MapBlocksPerTexel), &scratch, NULL, int2_zero);
-        zox_tst_mp_draw_ms = (current_time_in_seconds() - start) * 1000;
-        resize_TextureData(&scratch, 0);
-        // a chunk under the player changes
-        const int chunk_length = octree_size(zox_getv(terrain, NodeDepth));
-        const int3 chunk_at = real_position_to_chunk_position(zox_tst_mp_at, chunk_length, scale);
-        const entity tunk = int2_hashmap_get(zox_get(terrain, TunkLinks)->value, (int2) { chunk_at.x, chunk_at.z });
-        const Chunk3Stack* stack = zox_valid(tunk) ? zox_get(tunk, Chunk3Stack) : NULL;
-        const entity chunk = stack && stack->length ? stack->value[0] : 0;
-        zox_tst_mp_version = zox_tst_mp_maps_version(world, terrain);
-        if (zox_valid(chunk)) {
-            zox_add(chunk, VoxelNodeDirty);
-        }
+        const entity chunk = zox_new();
+        zox_set_parent(world, chunk, terrain);
+        zox_setv(chunk, ChunkPosition, int3_zero);
+        zox_add(chunk, VoxelNodeDirty);
         zox_tst_mp_stage = 4;
-        zox_tst_mp_frames = 0;
         return 0;
     }
-    if (zox_tst_mp_frames == 1) {
-        zox_tst_mp_cleared = zox_tst_mp_maps_version(world, terrain) > zox_tst_mp_version;
+    zox_tst_waiting = "the chunk change to invalidate and redraw the manual map";
+    if (version > 1) {
+        const entity tunk = int2_hashmap_get(zox_get(terrain, TunkLinks)->value, int2_zero);
+        zox_tst_mp_cleared |= zox_valid(tunk) && zox_get(tunk, TunkMapColors)->length == 0;
     }
-    if (zox_tst_mp_frames < 5) {
-        return 0;
-    }
-    zox_tst_mp_redrawn = zox_getv(view, MapDrawnVersion) == zox_tst_mp_maps_version(world, terrain);
-    return 1;
+    zox_tst_mp_redrawn |= zox_getv(view, MapDrawnVersion) == version && version > 1;
+    return zox_tst_mp_cleared && zox_tst_mp_redrawn;
 }
 
 void zox_tst_map_pixel_check(ecs* world) {
     (void) world;
-    zox_log("[tst] [metric] map_pixel [%i] texels a side, a whole redraw [%.3f ms], [%i] of [%i] texels shifted wrong",
-        zox_tst_mp_texels, zox_tst_mp_draw_ms, zox_tst_mp_mismatched, zox_tst_mp_compared);
+    zox_log("[tst] [metric] map_pixel [%i] texels, [%i] of [%i] shifted wrong", zox_tst_mp_texels, zox_tst_mp_mismatched,
+        zox_tst_mp_compared);
     zox_tst_check(zox_tst_mp_still, "moving a third of a block redrew the minimap");
     zox_tst_check(zox_tst_mp_moved, "moving a block east didn't redraw the minimap a texel over");
-    zox_tst_check(zox_tst_mp_compared > zox_tst_mp_texels * 4, "only [%i] texels of land to compare", zox_tst_mp_compared);
+    zox_tst_check(zox_tst_mp_compared == 12, "only [%i] texels to compare", zox_tst_mp_compared);
     zox_tst_check(!zox_tst_mp_mismatched, "[%i] of [%i] texels aren't their neighbour's from before", zox_tst_mp_mismatched,
         zox_tst_mp_compared);
-    zox_tst_check(zox_tst_mp_cleared, "a chunk changing didn't clear its tunk's map colours (TunkMapsVersion)");
+    zox_tst_check(zox_tst_mp_cleared, "a chunk changing didn't clear its tunk's map colours");
     zox_tst_check(zox_tst_mp_redrawn, "the minimap didn't redraw after a tunk's colours changed");
 }
 
 void zox_tsts_map_pixel(ecs* world) {
-    zox_tst_add("map_pixel", zox_tst_map_pixel_ready, zox_tst_map_pixel_check, 120);
+    (void) world;
+    zox_tst_add("map_pixel", zox_tst_map_pixel_ready, zox_tst_map_pixel_check, 30);
+    zox_tst_set_setup("map_pixel", NULL, 1);
 }
