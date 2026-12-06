@@ -219,3 +219,21 @@ void zox_tst_model_nodes_check(ecs* world) {
     zox_tst_model_nodes_sprinkle();
     zox_tst_model_nodes_mutate();
 }
+
+// tst: model_process_cleanup, a model's runner goes with it when its realm is deleted
+static byte zox_tst_model_process_cleanup_ready(ecs* world) {
+    (void) world;
+    return 1;
+}
+
+static void zox_tst_model_process_cleanup_check(ecs* world) {
+    const entity realm = zox_new();
+    const entity blueprint = zox_new();
+    zox_set_parent_non_fragment(world, blueprint, realm);
+    const entity model = zox_new();
+    zox_set_parent_non_fragment(world, model, realm);
+    const entity process = spawn_process_model(world, blueprint, model);
+    zox_tst_check(zox_valid(process) && zox_get_parent(world, process) == model, "the model runner isn't owned by its model");
+    zox_delete(realm);
+    zox_tst_check(!zox_valid(process), "the model runner outlived its realm");
+}

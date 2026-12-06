@@ -133,8 +133,100 @@ void zox_tst_stream_unload_check(ecs* world) {
     zox_stream_unload_chunks = 64;
 }
 
+// tst: terrain_delete, a realm deleted while its first chunks are still spawning leaves no terrain work behind
+//  - no player or game flow: a small world, one streamer, deletion on the first busy spawning frame
+//  - run: bash bsh/tst.sh terrain_delete
+byte zox_tst_tdelete_stage = 0;
+int zox_tst_tdelete_frames = 0;
+int zox_tst_tdelete_spawned = 0;
+int zox_tst_tdelete_minimum = 0;
+int zox_tst_tdelete_rounds = 0;
+entity zox_tst_tdelete_realm = 0;
+entity zox_tst_tdelete_terrain = 0;
+entity zox_tst_tdelete_chunk = 0;
+
+void zox_tst_terrain_delete_setup() {
+    zox_tst_world_setup();
+    terrain_lod_far = 1;
+    render_distance_y = 1;
+}
+
+void zox_tst_terrain_delete_large_setup() {
+    zox_tst_world_setup();
+    terrain_lod_far = 32;
+    render_distance_y = 3;
+    zox_tst_tdelete_minimum = 512;
+}
+
+byte zox_tst_terrain_delete_ready(ecs* world) {
+    zox_tst_progress(zox_tst_tdelete_stage == 1 ? zox_tst_tdelete_spawned :
+        zox_tst_tdelete_stage * 1000 + zox_tst_tdelete_frames);
+    if (zox_tst_tdelete_stage == 0) {
+        const entity terrain = zox_tst_world_ready(world);
+        if (!terrain) {
+            return 0;
+        }
+        const entity streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { 0.5f, 0.5f, 0.5f });
+        zox_setv(streamer, StreamerLevel, 1);
+        zox_tst_tdelete_rounds++;
+        zox_tst_tdelete_realm = zox_tst_world_realm;
+        zox_tst_tdelete_terrain = terrain;
+        zox_tst_tdelete_stage = 1;
+        return 0;
+    }
+    if (zox_tst_tdelete_stage == 1) {
+        zox_tst_waiting = "chunks actively spawning";
+        zox_tst_tdelete_spawned = 0;
+        zox_each_begin(TerrainChunk);
+            if (!zox_is_prefab(e)) {
+                zox_tst_tdelete_spawned++;
+                if (!zox_tst_tdelete_chunk) {
+                    zox_tst_tdelete_chunk = e;
+                }
+            }
+        zox_each_end();
+        if (zox_tst_tdelete_spawned < zox_tst_tdelete_minimum || !zox_tst_tdelete_spawned ||
+            !zox_tst_terrain_busy(world, zox_tst_tdelete_terrain)) {
+            return 0;
+        }
+        zox_delete(zox_tst_tdelete_realm);
+        zox_tst_tdelete_stage = 2;
+        zox_tst_tdelete_frames = 0;
+        return 0;
+    }
+    zox_tst_waiting = "the deleted terrain's work to drain";
+    if (++zox_tst_tdelete_frames < 12) {
+        return 0;
+    }
+    if (zox_tst_tdelete_rounds < 3) {
+        zox_tst_world_realm = 0;
+        zox_tst_world_terrain = 0;
+        zox_tst_tdelete_realm = 0;
+        zox_tst_tdelete_terrain = 0;
+        zox_tst_tdelete_chunk = 0;
+        zox_tst_tdelete_spawned = 0;
+        zox_tst_tdelete_stage = 0;
+        zox_tst_tdelete_frames = 0;
+        return 0;
+    }
+    return 1;
+}
+
+void zox_tst_terrain_delete_check(ecs* world) {
+    (void) world;
+    zox_log("[tst] terrain_delete: [%i] cycles, the last deleted while [%i] chunks were spawning",
+        zox_tst_tdelete_rounds, zox_tst_tdelete_spawned);
+    zox_tst_check(!zox_valid(zox_tst_tdelete_realm), "the deleted realm is still alive");
+    zox_tst_check(!zox_valid(zox_tst_tdelete_terrain), "the deleted terrain is still alive");
+    zox_tst_check(!zox_valid(zox_tst_tdelete_chunk), "a chunk outlived the deleted terrain");
+}
+
 void zox_tsts_stream_unload(ecs* world) {
     (void) world;
     zox_tst_add("stream_unload", zox_tst_stream_unload_ready, zox_tst_stream_unload_check, 120);
     zox_tst_set_setup("stream_unload", zox_tst_stream_unload_setup, 1);
+    zox_tst_add("terrain_delete", zox_tst_terrain_delete_ready, zox_tst_terrain_delete_check, 60);
+    zox_tst_set_setup("terrain_delete", zox_tst_terrain_delete_setup, 1);
+    zox_tst_add("terrain_delete_large", zox_tst_terrain_delete_ready, zox_tst_terrain_delete_check, 120);
+    zox_tst_set_setup("terrain_delete_large", zox_tst_terrain_delete_large_setup, 1);
 }

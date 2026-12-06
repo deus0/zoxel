@@ -132,7 +132,40 @@ void zox_tst_sky_clouds_check(ecs* world) {
     zox_log("[tst] [metric] sky_clouds [%.1f%%] of the sky band is cloud, [%i] clouds, drifted [%.1f]", share, count, moved);
 }
 
+// tst: cloud_cleanup, clouds' replacement mesh arrays are copied into their entities and temporaries freed
+static void zox_tst_cloud_cleanup_round(ecs* world) {
+    const entity realm = zox_new();
+    spawn_clouds(world, realm, float3_zero, 0.5f, 666);
+    const entity cloud = zox_get_child_by_id(world, realm, zox_id(Cloud));
+    zox_tst_check(zox_valid(cloud) && zox_has(cloud, MeshVertices) && zox_get(cloud, MeshVertices)->length == cube2_vertices_length,
+        "a cloud has no replacement mesh");
+    zox_delete(realm);
+    zox_tst_check(!zox_valid(cloud), "a cloud outlived its realm");
+}
+
+static byte zox_tst_cloud_cleanup_ready(ecs* world) {
+    (void) world;
+    return 1;
+}
+
+static void zox_tst_cloud_cleanup_check(ecs* world) {
+    for (int i = 0; i < 2; i++) {
+        zox_tst_cloud_cleanup_round(world);
+    }
+    const lint before = zox_tst_move_heap();
+    for (int i = 0; i < 8; i++) {
+        zox_tst_cloud_cleanup_round(world);
+    }
+    const lint grew = zox_tst_move_heap() - before;
+    zox_log("[tst] [metric] cloud_cleanup heap grew [%lld] over [8] rounds", (long long) grew);
+    if (zox_tst_move_heap_available) {
+        zox_tst_check(grew < zox_tst_move_slack, "cloud cleanup heap grew [%lld]", (long long) grew);
+    }
+}
+
 void zox_tsts_clouds(ecs* world) {
     zox_tst_add("sky_clouds", zox_tst_sky_clouds_ready, zox_tst_sky_clouds_check, 120);
     zox_tst_set_setup("sky_clouds", zox_tst_level_setup, 0);
+    zox_tst_add("cloud_cleanup", zox_tst_cloud_cleanup_ready, zox_tst_cloud_cleanup_check, 30);
+    zox_tst_set_setup("cloud_cleanup", NULL, 1);
 }

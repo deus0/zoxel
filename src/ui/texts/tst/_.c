@@ -2,6 +2,7 @@
 //  - types a text one character at a time, then shrinks, swaps and regrows it
 //  - after each step settles, every glyph must have a unique ChildIndex in [0, n),
 //    show the character at that index, and sit at that character's position
+//  - repeated text creation, including large strings, is leak-checked in memory builds (spawn_text's temporary is freed)
 //  - run: bash bsh/tst.sh text_order
 #define zox_tst_text_settle_frames 4
 const char* zox_tst_text_steps_final[] = {
@@ -127,9 +128,24 @@ byte zox_tst_text_order_ready(ecs* world) {
 }
 
 void zox_tst_text_order_check(ecs* world) {
-    (void) world;
     zox_log("[tst] text steps verified [%i], failed [%i]", zox_tst_text_verified, zox_tst_text_failed_steps);
     zox_tst_check(zox_tst_text_verified > 0, "no text steps were verified");
+    const entity canvas = zox_get_link(world, dbg_player, CanvasLink);
+    for (int i = 0; i < 10; i++) {
+        const entity text = spawn_text(world, prefab_text, canvas, int2_zero, float2_half, 24, zox_alignment_centre,
+            byte2_zero, "A label whose converted text is copied into its entity", color_white, color_black);
+        const TextData* data = zox_get(text, TextData);
+        zox_tst_check(data && is_zext(data, "A label whose converted text is copied into its entity"),
+            "spawned text lost its converted data [%i]", i);
+        zox_delete(text);
+    }
+    char large[8193];
+    memset(large, 'x', 8192);
+    large[8192] = 0;
+    for (int i = 0; i < 32; i++) {
+        zox_delete(spawn_text(world, prefab_text, canvas, int2_zero, float2_half, 24, zox_alignment_centre,
+            byte2_zero, large, color_white, color_black));
+    }
 }
 
 // tst: text_data, the zext helpers labels and dialogue use (pure, no entities)

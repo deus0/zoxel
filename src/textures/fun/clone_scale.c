@@ -56,6 +56,7 @@ void clone_texture_data_scale(
         }
     }
     zox_set_ptr(e, TextureData, data);
+    dispose_TextureData(&data);
     zox_setv(e, TextureSize, new_size);
     zox_add(e, TextureDirty);
     /*zox_log("Cloned texture data %s => %s",

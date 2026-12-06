@@ -8,6 +8,7 @@
 #include "water_splash.c"
 static inline void zox_tst_room_set(ecs* world, entity chunk, byte3 position, byte value, byte data);
 #include "light_helpers.c"
+#include "place_top.c"
 #include "dig_light.c"
 #include "glow_relight.c"
 #include "glow_views.c"
@@ -23,6 +24,7 @@ static inline void zox_tst_room_set(ecs* world, entity chunk, byte3 position, by
 #include "perf_idle.c"
 #include "perf_terrain.c"
 #include "stream_unload.c"
+#include "lighting_disabled.c"
 #include "gpu_mesh.c"
 #include "terrain_smoke.c"
 #include "seams.c"
@@ -43,6 +45,8 @@ void zox_tsts_terrain(ecs* world) {
     zox_tsts_tilemap(world);
     zox_tst_add("place_mesh", zox_tst_place_mesh_ready, zox_tst_place_mesh_check, 120);
     zox_tst_set_setup("place_mesh", NULL, 1);
+    zox_tst_add("place_mesh_top", zox_tst_place_mesh_top_ready, zox_tst_place_mesh_top_check, 120);
+    zox_tst_set_setup("place_mesh_top", NULL, 1);
     zox_tst_add("water_block", zox_tst_water_block_ready, zox_tst_water_block_check, 120);
     zox_tst_set_setup("water_block", NULL, 1);
     zox_tst_add("water_flow", zox_tst_water_flow_ready, zox_tst_water_flow_check, 120);
@@ -93,6 +97,8 @@ void zox_tsts_terrain(ecs* world) {
     zox_tst_set_setup("liquids_smoke", zox_tst_liquids_smoke_setup, 1);
     zox_tsts_perf_terrain(world);
     zox_tsts_stream_unload(world);
+    zox_tst_add("lighting_disabled", zox_tst_lighting_disabled_ready, zox_tst_lighting_disabled_check, 60);
+    zox_tst_set_setup("lighting_disabled", zox_tst_disabled_setup, 1);
     zox_tsts_stream_seams(world);
     zox_tsts_stream_seams_world(world);
     zox_tsts_chunk_mesh_flicker(world);

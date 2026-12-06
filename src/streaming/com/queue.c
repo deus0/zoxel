@@ -362,6 +362,9 @@ ECS_MOVE(
     dst,
     src,
     {
+        if (dst != src) {
+            d_TerrainSpawnQueue(dst);
+        }
         *dst = *src;
 
         src->ptr = NULL;

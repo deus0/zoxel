@@ -193,11 +193,11 @@ void combine_vox_system(iter* it) {
         // add each vox to the current node
         int3 new_csize = int3_zero;
         // set voctree here
-        resize_ColorRGBs(colors, 0);
         // TODO: set voctree depth and set to air
-        // its octree locked while written, readers can run alongside (thread_safety.md)
+        // its octree and palette locked while written, mesh readers take the same lock (thread_safety.md)
         spinlock* write_lock = zox_octree_lock(world, e);
         zox_octree_lock_begin(write_lock);
+        resize_ColorRGBs(colors, 0);
         // Clear octree
         voctree->value = 0;
         collapse_VoxelNode(voctree);

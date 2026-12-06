@@ -11,6 +11,7 @@ void prefab_set_mesh_indicies(
     resize_MeshIndicies(&indicies, length);
     memcpy(indicies.value, indicies_, length * sizeof(int));
     zox_set_ptr(e, MeshIndicies, indicies);
+    dispose_MeshIndicies(&indicies);
 }
 
 void prefab_set_mesh2D_vertices(
@@ -26,6 +27,7 @@ void prefab_set_mesh2D_vertices(
     resize_MeshVertices2D(&vertices, length);
     memcpy(vertices.value, vertices_, length * sizeof(float2));
     zox_set_ptr(e, MeshVertices2D, vertices);
+    dispose_MeshVertices2D(&vertices);
 }
 
 void prefab_set_mesh3D_vertices(
@@ -49,6 +51,7 @@ void prefab_set_mesh3D_vertices(
         };
     }
     zox_set_ptr(e, MeshVertices, meshVertices);
+    dispose_MeshVertices(&meshVertices);
 }
 
 void prefab_set_mesh_colors_rgb(ecs *world, entity e, color_rgb color, int length) {
@@ -56,6 +59,7 @@ void prefab_set_mesh_colors_rgb(ecs *world, entity e, color_rgb color, int lengt
     resize_MeshColors(meshColors, length);
     for (int i = 0; i < length; i++) meshColors->value[i] = color_glow(color, 0);
     zox_set(e, MeshColors, { meshColors->length, meshColors->value });
+    dispose_MeshColors(meshColors);
 }
 
 void prefab_set_mesh_vertices_float(ecs *world, entity e, const float* vertices, int length) {
@@ -63,6 +67,7 @@ void prefab_set_mesh_vertices_float(ecs *world, entity e, const float* vertices,
     resize_MeshVertices(meshVertices, length);
     memcpy(meshVertices->value, vertices, length * sizeof(float));
     zox_set(e, MeshVertices, { meshVertices->length, meshVertices->value })
+    dispose_MeshVertices(meshVertices);
 }
 
 void prefab_set_mesh_vertices_float3(ecs *world, entity e, const float3* vertices, int length) {
@@ -70,6 +75,7 @@ void prefab_set_mesh_vertices_float3(ecs *world, entity e, const float3* vertice
     initialize_MeshVertices(meshVertices, length);
     if (length > 0) memcpy(meshVertices->value, vertices, length * sizeof(float3));
     zox_set(e, MeshVertices, { meshVertices->length, meshVertices->value });
+    dispose_MeshVertices(meshVertices);
 }
 
 void set_mesh_vertices_scale2D(MeshVertices2D* verts, const float2* new_vertices, int length, float2 scale2D) {
@@ -87,6 +93,7 @@ void prefab_set_mesh_uvs_float(ecs *world, entity e, const float* uvs, int lengt
     resize_MeshUVs(meshUVs, length);
     memcpy(meshUVs->value, uvs, length * sizeof(float));
     zox_set(e, MeshUVs, { meshUVs->length, meshUVs->value });
+    dispose_MeshUVs(meshUVs);
 }
 
 void prefab_set_mesh_uvs_float2(ecs *world, entity e, const float2* uvs, int length) {
@@ -98,6 +105,7 @@ void prefab_set_mesh_uvs_float2(ecs *world, entity e, const float2* uvs, int len
         zox_loge("mesh_uvs realloc failed")
     }
     zox_set(e, MeshUVs, { mesh_uvs->length, mesh_uvs->value });
+    dispose_MeshUVs(mesh_uvs);
 }
 
 // a mesh's indices to draw: a gpu mesh's (GpuMesh, meshed by a compute shader, its cpu arrays empty) its count, else

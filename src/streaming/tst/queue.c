@@ -4,6 +4,7 @@
 //     so the player's terrain column never spawned, ~1 in 3 new games)
 //  - many add / remove rounds end (removed slots are tombstones, a table full of them never ended a lookup)
 //  - closest first, and every queued position comes out once
+//  - table moves keep queued positions and free their old storage; heap is checked on glibc, sanitizers elsewhere
 //  - run: bash bsh/tst.sh spawn_queue
 
 byte zox_tst_spawn_queue_ready(ecs* world) {
@@ -19,8 +20,26 @@ static inline TerrainSpawnUpdate zox_tst_spawn_update(int x, int z, int distance
     };
 }
 
+static void zox_tst_spawn_queue_move_round(ecs* world) {
+    entity entities[32];
+    for (int i = 0; i < 32; i++) {
+        const entity e = entities[i] = zox_new();
+        zox_add(e, TerrainSpawnQueue);
+        TerrainSpawnQueue* queue = zox_getm(e, TerrainSpawnQueue);
+        add_TerrainSpawnQueue(queue, zox_tst_spawn_update(i, i * 2, i));
+        for (int step = 0; step < 8; step++) {
+            zox_set_tag(e, Disabled, step & 1);
+        }
+        const TerrainSpawnQueue* moved = zox_get(e, TerrainSpawnQueue);
+        zox_tst_check(moved && moved->count == 1 && get_TerrainSpawnQueue(moved, (int2) { i, i * 2 }) != NULL,
+            "a queue lost its position through table moves [%i]", i);
+    }
+    for (int i = 0; i < 32; i++) {
+        zox_delete(entities[i]);
+    }
+}
+
 void zox_tst_spawn_queue_check(ecs* world) {
-    (void) world;
     TerrainSpawnQueue q = { 0 };
     i_TerrainSpawnQueue(&q);
     const int side = 15;
@@ -80,6 +99,18 @@ void zox_tst_spawn_queue_check(ecs* world) {
         (int) q.hash_count, (int) q.hash_tombstones, (int) q.hash_capacity);
     zox_log("[tst] spawn queue hash capacity [%i] after churn", (int) q.hash_capacity);
     d_TerrainSpawnQueue(&q);
+    for (int i = 0; i < 2; i++) {
+        zox_tst_spawn_queue_move_round(world);
+    }
+    const lint before = zox_tst_move_heap();
+    for (int i = 0; i < 8; i++) {
+        zox_tst_spawn_queue_move_round(world);
+    }
+    const lint grew = zox_tst_move_heap() - before;
+    zox_log("[tst] [metric] spawn_queue moves heap grew [%lld]", (long long) grew);
+    if (zox_tst_move_heap_available) {
+        zox_tst_check(grew < zox_tst_move_slack, "queue moves grew heap [%lld]", (long long) grew);
+    }
 }
 
 void zox_tsts_streaming() {

@@ -1,5 +1,5 @@
 // tst: end_game_cleanup, ending a game frees what it made: entities, gpu buffers, textures and memory
-//  - two rounds from the main menu: new game > enter realm > play a few seconds (terrain, npcs stream in)
+//  - four rounds from the main menu: new game > enter realm > play a few seconds (terrain, npcs stream in)
 //      > pause > end game > back at the main menu, settled
 //  - after each round it counts, leaving out ui (the main menu's labels are random) and what deletes
 //      itself (DestroyInTime debug lines, AnimationTarget menu fades):
@@ -11,16 +11,20 @@
 //  - logs each round's counts while playing and after, to find what leaked
 //  - the screen fades out before the realm goes (it vanished first)
 //  - run: bash bsh/tst.sh end_game_cleanup
-#define zox_tst_end_game_rounds 3
+#define zox_tst_end_game_rounds 4
 #define zox_tst_end_game_play_seconds 4.0
 #define zox_tst_end_game_settle_frames 120
 #define zox_tst_end_game_still_frames 30   // its counts unchanged this many frames
-#define zox_tst_end_game_heap_mb 32   // heap grew ~22mb a game (2026-11-13), flecs pools or a leak, todo
+#define zox_tst_end_game_heap_mb 8   // music off; allocator slack, the old ~22mb a game must fail
 int zox_tst_end_game_stage = 0;
 int zox_tst_end_game_round = 0;
 int zox_tst_end_game_frames = 0;
 int zox_tst_end_game_unfaded = 0;   // times the realm went before the screen faded out
 double zox_tst_end_game_play_start = 0;
+
+void zox_tst_end_game_setup() {
+    nomusic = 1;    // the menu theme's changing notes otherwise move the heap between rounds
+}
 
 typedef struct {
     int entities;
@@ -212,6 +216,10 @@ byte zox_tst_end_game_ready(ecs* world) {
             if (!new_realm) {
                 return 0;
             }
+            entity name_field = 0, seed_field = 0;
+            menu_new_realm_fields(world, new_realm, &name_field, &seed_field);
+            input_field_set_value(world, name_field, "Cleanup");
+            input_field_set_value(world, seed_field, "666");
             if (!zox_tst_menus_click(world, player, new_realm, &on_confirmed_new_realm, "enter realm")) {
                 return 1;
             }

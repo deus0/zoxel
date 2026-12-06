@@ -28,6 +28,7 @@ void clone_texture_data(ecs *world, entity e, entity src) {
 
     memcpy(data.value, source_data->value, bytes_length);
     zox_set_ptr(e, TextureData, data);
+    dispose_TextureData(&data);
     zox_set(e, TextureSize, { size });
     zox_add(e, TextureDirty);
 
