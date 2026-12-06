@@ -13,7 +13,7 @@ void spawned_block_vox(
     byte render_depth,
     float4 rotation)
 {
-    if (!zox_has(block, BlockPrefabLink)) {
+    if (!zox_is_linked_any(world, block, BlockPrefabLink)) {
         return;
     }
     if (!octree) {
@@ -21,7 +21,7 @@ void spawned_block_vox(
         return;
     }
     // gett block data
-    entity prefab = zox_getv(block, BlockPrefabLink);
+    entity prefab = zox_get_link(world, block, BlockPrefabLink);
     entity vox =
         zox_get_link(world, block, ModelLink);
     entity e2;
@@ -139,7 +139,7 @@ void spawn_vodes_dive(
     if (!block_prefab) {
         return;
     }*/
-    /*if (!zox_has(block, BlockPrefabLink)) {
+    /*if (!zox_is_linked_any(world, block, BlockPrefabLink)) {
         return;
     }*/
     // + spawn block vox
@@ -285,8 +285,8 @@ void vodes_spawn_system(iter* it) {
             if (!zox_valid(block)) {
                 continue;
             }
-            is_vode[j] = zox_has(block, BlockPrefabLink) &&
-                zox_valid(zox_getv(block, BlockPrefabLink));
+            is_vode[j] = zox_is_linked_any(world, block, BlockPrefabLink) &&
+                zox_valid(zox_get_link(world, block, BlockPrefabLink));
         }
         float block_scale = get_chunk_scale(
             depth->value,

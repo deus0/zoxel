@@ -22,6 +22,9 @@ there on its own.
 - **Build only what the function reads.** `dark_flood_light` takes octrees, queues, a solidity and a glow table: an
   octree set with `set_VoxelNode` / `set_LightOctree`, queues made with `i_LightQueue`, tables as plain arrays. Pass
   NULL for what it handles missing (neighbour chunks, actives).
+- **Do not depend on generated game content for an engine test.** Do not search a generated realm for a real grass block,
+  NPC, house or asset and hope the world supplied the case. Build the block/model/character data directly. A test that
+  needs those generated flows is an integration or game test, not the owning module's minimal regression.
 - **Use a geometry primitive for a platform material smoke.** `render_smoke` spawns one red cube, not terrain data:
   it covers the mesh upload, material shader and camera output, then requires red pixels in the centre screenshot.
   Terrain generation, block lighting and chunk meshes belong in their own tests. `render_smoke`, `terrain_smoke`,
@@ -39,6 +42,19 @@ there on its own.
   afterward, as the mesh/texture helpers and `spawn_text` do. Component move hooks must free a live destination before
   overwriting it. `cloud_cleanup`, `spawn_queue`, `model_process_cleanup` and the memory-build text lifecycle cover these
   paths without a game flow.
+
+## Reuse fixture helpers
+
+Before writing a setup, check the owning module's `tst/` fixtures and share a helper that already builds the same data.
+Add new reusable helpers beside the module that owns the data, with their assumptions and reset behavior documented.
+Do not copy a fixture or make a lower module call a higher module's helper.
+
+- `zox_tst_clock_prepare` / `zox_tst_clock_tick` (`physics/tst/common.c`): fixed-dt frames and simulated time.
+- `zox_tst_combat_character` / `zox_tst_combat_health` (`skills/tst/combat_fixture.c`): stationary void characters with health, no terrain or generated game data.
+- `zox_tst_tc_spawn_terrain` / `zox_tst_tc_spawn_body` (`terrains/voxel/collisions/tst/frame.c`): hand-built terrain and bodies.
+- `zox_tst_ui_fixture_canvas` (`ui/tst/fixtures.c`): a UI canvas without a game player.
+- `zox_tst_chunk_mesh_faces` / `zox_tst_mesh_faces` (`terrains/voxel/tst/light_helpers.c`): shared mesh reads for CPU and GPU meshes.
+- `zox_tst_load_ppm` / `zox_tst_ppm_pixel` (`saves/tst/files.c`): algorithmic checks of a requested capture.
 
 ## When a world is needed
 

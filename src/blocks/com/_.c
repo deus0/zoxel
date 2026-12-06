@@ -31,7 +31,7 @@ zoxc_int2(BlockSize2);
 zoxc_byte3(VoxelLocalPosition);
 zoxc_float(BlockScale);
 zox_tag(BlockLink);
-zoxc_entity(BlockPrefabLink);
+zox_tag(BlockPrefabLink);
 zoxc_entities(BlockLinks)
 zox_tag(BlockManagerLink);
 zoxc_byte(InsideBlock);
@@ -85,7 +85,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_float2(BlockHealth);
     zoxd_byte(BlockCrumble);
     zoxd_nf_link(BlockLink);
-    zoxd_entity(BlockPrefabLink);
+    zoxd_nf_link(BlockPrefabLink);
     zoxd_nf_link(BlockManagerLink);
     zoxd_entity(BlockSound);
     zoxd_entities(BlockLinks);

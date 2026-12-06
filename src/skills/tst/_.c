@@ -1,3 +1,4 @@
+#include "combat_fixture.c"
 #include "allskills.c"
 #include "aura.c"
 #include "plague.c"

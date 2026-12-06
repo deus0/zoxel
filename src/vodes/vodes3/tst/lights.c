@@ -138,10 +138,10 @@ static inline byte zox_tst_bvl_block(ecs* world) {
     const BlockLinks* blocks = zox_get(zox_tst_chunks_realm, BlockLinks);
     for (int i = 0; i < blocks->length; i++) {
         const entity block = blocks->value[i];
-        if (!zox_valid(block) || !zox_has(block, BlockVox) || !zox_has(block, BlockPrefabLink)) {
+        if (!zox_valid(block) || !zox_has(block, BlockVox) || !zox_is_linked_any(world, block, BlockPrefabLink)) {
             continue;
         }
-        const entity prefab = zox_getv(block, BlockPrefabLink);
+        const entity prefab = zox_get_link(world, block, BlockPrefabLink);
         if (zox_valid(prefab) && zox_valid(zox_get_link(world, block, ModelLink))) {
             return zox_getv(block, BlockIndex);
         }
@@ -309,4 +309,5 @@ void zox_tsts_vodes3() {
     zox_tst_add("block_vox_light_sampling", zox_tst_bvl_sampling_ready, zox_tst_bvl_sampling_check, 30);
     zox_tst_add("block_vox_lights", zox_tst_block_vox_lights_ready, zox_tst_block_vox_lights_check, 30);
     zox_tst_set_setup("block_vox_lights", NULL, 1);
+    zox_tsts_grass_reload();
 }

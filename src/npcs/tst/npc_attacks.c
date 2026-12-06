@@ -1,3 +1,128 @@
+// tst: npc_attack_void, one stationary npc shoots one dummy without a player, terrain or generated game data
+//  - the real combat, aim, trigger, warmup, projectile and hit systems run at fixed 60hz
+//  - after the hit, the dummy moves out of range: no more shots or damage (the antithesis)
+static entity zox_tst_void_npc;
+static entity zox_tst_void_dummy;
+static entity zox_tst_void_skill;
+static entity zox_tst_void_resource;
+static zox_tst_clock zox_tst_void_clock;
+static byte zox_tst_attack_void_stage;
+static byte zox_tst_void_aimed;
+static byte zox_tst_void_shot_seen;
+static byte zox_tst_void_shot_no_terrain;
+static byte zox_tst_void_antithesis_shot;
+static int zox_tst_attack_void_frames;
+static float zox_tst_void_shot_speed;
+static float zox_tst_void_health_after;
+
+static entity zox_tst_void_npc_shot(ecs* world) {
+    entity found = 0;
+    zox_each_begin(Projectile);
+        if (zox_get_link(world, e, ProjectileUser) == zox_tst_void_npc) {
+            found = e;
+        }
+    zox_each_end();
+    return found;
+}
+
+static byte zox_tst_npc_attack_void_ready(ecs* world) {
+    if (!zox_tst_void_npc) {
+        if (!zox_tst_clock_prepare(&zox_tst_void_clock, 1.0 / 60.0)) {
+            return 0;
+        }
+        zox_tst_void_npc = zox_tst_combat_character(world, (float3) { 0, 1000, 0 }, 10);
+        zox_tst_void_dummy = zox_tst_combat_character(world, (float3) { 0, 1000, 5 }, 10);
+        zox_add(zox_tst_void_npc, Npc);
+        zox_setv(zox_tst_void_npc, Behaviour, zox_behaviour_idle);
+        zox_setv(zox_tst_void_npc, DefaultBehaviour, zox_behaviour_idle);
+        zox_setv(zox_tst_void_npc, MoveForwards, 0);
+        zox_setv(zox_tst_void_npc, RotateTowards, 0);
+        zox_setv(zox_tst_void_npc, MoveSpeed, 0);
+        zox_setv(zox_tst_void_npc, TargetPosition, float3_zero);
+        zox_setv(zox_tst_void_npc, AttackAt, 0);
+        zox_setv(zox_tst_void_npc, MoveToBuffer, 0);
+        zox_setv(zox_tst_void_npc, ActiveAction, 0);
+        zox_setv(zox_tst_void_npc, ActiveActionDirty, 0);
+        zox_setv(zox_tst_void_npc, TriggerActionA, 0);
+        zox_tst_void_resource = zox_prefab_from_parent(world, prefab_stat_state);
+        spawn_stat_state(world, zox_tst_void_npc, zox_tst_void_resource, 10, 10);
+        zox_tst_void_skill = spawn_user_skill(world, zox_tst_void_npc, prefab_skill_shoot);
+        zox_setv(zox_tst_void_skill, SkillDamage, 4);
+        zox_setv(zox_tst_void_skill, SkillDamageMax, 4);
+        zox_setv(zox_tst_void_skill, SkillRange, 2);
+        zox_setv(zox_tst_void_skill, SkillCost, 1);
+        zox_setv(zox_tst_void_skill, SkillReach, ((float2) { 0.5f, 10 }));
+        zox_setv(zox_tst_void_skill, WarmupTime, 0);
+        zox_setv(zox_tst_void_skill, CooldownTime, 0);
+        zox_set_link(world, zox_tst_void_skill, SkillResource, zox_tst_void_resource);
+        zox_setv(zox_tst_void_npc, ActiveAction, zox_tst_void_skill);
+        combat_on_hit(world, zox_tst_void_npc, zox_tst_void_dummy);
+        zox_tst_attack_void_stage = 1;
+        return 0;
+    }
+    zox_tst_clock_tick(&zox_tst_void_clock);
+    zox_tst_attack_void_frames++;
+    zox_tst_progress(zox_tst_attack_void_stage * 10000 + zox_tst_attack_void_frames);
+    if (!zox_valid(zox_tst_void_npc) || !zox_valid(zox_tst_void_dummy)) {
+        return 1;
+    }
+    if (zox_tst_attack_void_stage == 1) {
+        zox_tst_waiting = "the npc to aim at the dummy";
+        if (zox_has(zox_tst_void_npc, RaycastAim)) {
+            const float3 aim = zox_getv(zox_tst_void_npc, RaycastAim);
+            const float3 target = zox_getv(zox_tst_void_dummy, Position3D);
+            zox_tst_void_aimed = zox_tst_float3_error(aim, target) < 0.001f;
+            zox_tst_attack_void_stage = 2;
+            zox_tst_attack_void_frames = 0;
+        }
+    } else if (zox_tst_attack_void_stage == 2) {
+        zox_tst_waiting = "the aimed npc to fire";
+        const entity shot = zox_tst_void_npc_shot(world);
+        if (zox_valid(shot)) {
+            zox_tst_void_shot_seen = 1;
+            zox_tst_void_shot_no_terrain = !zox_is_linked_any(world, shot, TerrainLink);
+            zox_tst_void_shot_speed = float3_length(zox_getv(shot, Velocity3D));
+            zox_tst_attack_void_stage = 3;
+            zox_tst_attack_void_frames = 0;
+        }
+    } else if (zox_tst_attack_void_stage == 3) {
+        zox_tst_waiting = "the terrainless projectile to damage the dummy";
+        const float health = zox_tst_combat_health(world, zox_tst_void_dummy);
+        if (health >= 0 && health < 10) {
+            zox_tst_void_health_after = health;
+            zox_setv(zox_tst_void_dummy, Position3D, ((float3) { 0, 1000, 100 }));
+            zox_setv(zox_tst_void_npc, AttackAt, 0);
+            zox_setv(zox_tst_void_npc, TriggerActionA, 0);
+            zox_tst_attack_void_stage = 4;
+            zox_tst_attack_void_frames = 0;
+        }
+    } else {
+        zox_tst_waiting = "the out-of-range dummy to remain unhit";
+        zox_tst_void_antithesis_shot |= zox_valid(zox_tst_void_npc_shot(world));
+        if (zox_tst_attack_void_frames >= 12) {
+            return 1;
+        }
+    }
+    return zox_tst_attack_void_frames > 600;
+}
+
+static void zox_tst_npc_attack_void_check(ecs* world) {
+    zox_tst_clock_check(&zox_tst_void_clock, "npc_attack_void");
+    zox_tst_check(zox_tst_void_aimed, "the npc didn't aim at its dummy");
+    zox_tst_check(zox_tst_void_shot_seen, "the aimed npc didn't fire");
+    zox_tst_check(zox_tst_void_shot_no_terrain, "the fixture's projectile unexpectedly had terrain");
+    zox_tst_check(zox_tst_void_shot_speed > 0 && zox_tst_void_shot_speed <= 8.0001f,
+        "the shot's speed was [%.4f], over the readable limit [8]", zox_tst_void_shot_speed);
+    zox_tst_check(zox_tst_void_health_after > 0 && zox_tst_void_health_after < 10,
+        "the dummy's health was [%.2f], not damaged from [10]", zox_tst_void_health_after);
+    const entity resource = get_user_stat_from_realm(world, zox_tst_void_npc, zox_tst_void_resource);
+    zox_tst_check(zox_valid(resource) && zox_getv(resource, StatValue) < 10, "the shot spent no resource");
+    zox_tst_check(zox_tst_attack_void_stage == 4 && zox_tst_attack_void_frames >= 12, "the attack stopped at stage [%i]", zox_tst_attack_void_stage);
+    zox_tst_check(!zox_tst_void_antithesis_shot, "the npc fired at its out-of-range dummy");
+    zox_tst_check(zox_tst_combat_health(world, zox_tst_void_dummy) == zox_tst_void_health_after,
+        "the out-of-range dummy took more damage");
+}
+
 // tst: npc_attacks, an npc the player hits fights back and hurts the player
 //  - spawns a humanoid npc 5 away from the player (not a coward), hits it as the player would (combat_on_hit)
 //  - it goes into battle, chases and attacks (Behaviour), triggers its skill, and the player's health drops
@@ -505,8 +630,11 @@ void zox_tst_aura_poison_check(ecs* world) {
 }
 
 void zox_tsts_npc_attacks(ecs* world) {
+    zox_tst_add("npc_attack_void", zox_tst_npc_attack_void_ready, zox_tst_npc_attack_void_check, 30);
+    zox_tst_set_setup("npc_attack_void", zox_tst_world_setup, 0);
     zox_tst_add("npc_attacks", zox_tst_npc_attacks_ready, zox_tst_npc_attacks_check, 120);
     zox_tst_set_setup("npc_attacks", zox_tst_level_setup, 0);
+    zox_tst_set_game("npc_attacks");
     zox_tst_add("region_population", zox_tst_region_population_ready, zox_tst_region_population_check, 120);
     zox_tst_add("npc_leash", zox_tst_npc_leash_ready, zox_tst_npc_leash_check, 120);
     zox_tst_set_setup("npc_leash", zox_tst_level_setup, 0);

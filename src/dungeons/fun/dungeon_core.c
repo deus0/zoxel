@@ -1,12 +1,12 @@
 void spawn_world_dungeon_core(ecs *world, spawned_block_data *data) {
-    if (!zox_has(data->block, BlockPrefabLink)) {
+    if (!zox_is_linked_any(world, data->block, BlockPrefabLink)) {
         return;
     }
     if (!data->octree) {
         // zox_loge("null node in [spawned_block_vox]")
         return;
     }
-    entity prefab = zox_getv(data->block, BlockPrefabLink);
+    entity prefab = zox_get_link(world, data->block, BlockPrefabLink);
     if (!zox_has(prefab, DungeonCore)) {
         return;
     }

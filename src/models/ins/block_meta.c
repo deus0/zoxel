@@ -10,7 +10,7 @@ entity spawn_block_vox_meta(
     zox_setv(e, BlockIndex, data.index);
     zox_setv(e, Color, data.color);
     if (data.prefab_world_block) {
-        zox_setv(e, BlockPrefabLink, data.prefab_world_block);
+        zox_link(world, e, BlockPrefabLink, data.prefab_world_block);
     }
     if (data.tag) {
         zox_add_id(e, data.tag);

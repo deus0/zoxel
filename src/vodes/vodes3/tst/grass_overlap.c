@@ -258,6 +258,7 @@ void zox_tst_grass_overlap_setup(void) {
 
 void zox_tsts_grass_overlap(ecs* world) {
     zox_tst_add("grass_overlap", zox_tst_grass_overlap_ready, zox_tst_grass_overlap_check, 90);
+    zox_tst_set_game("grass_overlap");
     zox_tst_set_setup("grass_overlap", zox_tst_grass_overlap_setup, 1);
     zox_system_1(
         tst_grass_overlap_system,
