@@ -53,9 +53,10 @@ byte zox_tst_xr_sim_eyes_ready(ecs* world) {
     if (!zox_tst_xr_sim_started) {
         zox_tst_xr_sim_started = 1;
         remove(zox_tst_path("xr_sim.ppm"));
-        // stood above the flat ground, looking level
-        // placed as a game's start places it, the roam takes it up (fun/roam.c)
-        zox_setv(xr_camera, Position3D, ((float3) { 0, 6, 0 }));
+        // stood six units above the flat ground, whose height scales with the vertical range, looking level
+        const int ground = render_distance_y * (octree_size(zox_getv(terrain, NodeDepth)) - 1) / 2;
+        const float eye_height = (ground + 12) * zox_getv(terrain, BlockScale);
+        zox_setv(xr_camera, Position3D, ((float3) { 0, eye_height, 0 }));
         zox_setv(xr_camera, Rotation3D, float4_identity);
         zox_setv(xr_camera, LocalRotation3D, float4_identity);
         // An external camera turn must reset the old roam too, even when its position hasn't changed.

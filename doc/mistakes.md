@@ -1,5 +1,9 @@
 # Mistakes to avoid
 
+## Do not replace 3D spatial navigation with child order, 2026-12-06
+
+A 2D pointer-space navigator skipped 3D-only elements and broke the XR menu. Restoring ordered stepping for 3D was a bandage: it hid the missing spatial path and also intercepted horizontal slider input. Splitting 2D and 3D into separate navigation policies fractures the codebase and makes both harder to maintain. Keep one candidate search and selection rule; only coordinate extraction may differ. Both UI dimensions already share `LayoutPosition`; accumulate it with parent layouts, anchors and scroll offsets to obtain canvas-relative centres. Preserve the owning systems' input responsibilities rather than making a fallback consume slider directions. Test a real 3D menu and slider alongside the minimal 2D layout.
+
 ## Restored GPU buffers are not ready to draw, 2026-12-05
 
 A valid GPU link is not proof that its resource is initialized. Android intermittently crashed in `glDrawElements` after restoration, while lifecycle tracing showed the same render texture later initialize correctly and draw. Dirty-skip guards only hid the ordering problem and broke ordinary canvas buttons. Two guards nevertheless survived the first cleanup in `basic3_render_system` and `render_uis`; they could hide pending status-bar updates and were removed without restoring the workaround.

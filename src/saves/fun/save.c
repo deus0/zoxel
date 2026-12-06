@@ -1,4 +1,8 @@
 byte save_file_struct(const char *game_path, const char *filename, const void *data, size_t size) {
+    if (!zox_mkdirs(game_path)) {
+        zox_loge("[save_file_struct] failed creating [%s]", game_path);
+        return 0;
+    }
     char *path = join_path(game_path, filename);
     if (!path) {
         zox_loge("[save_file_struct] failed to build path");

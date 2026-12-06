@@ -172,9 +172,9 @@ void town_map_system(iter* it) {
                     }
                     const int index = int2_array_index(position, map_size);
                     town_map->value[index] = value;
-                    // towns clear their ground of plants
+                    // open town ground keeps its grass; roads and buildings overwrite it
                     if (!zox_disable_vegetation) {
-                        vegetation_map->value[index] = 0;
+                        vegetation_map->value[index] = zox_vegetation_grass;
                     }
                 }
             }

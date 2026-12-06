@@ -11,6 +11,7 @@ double zox_tst_attacks_time = 0;
 entity zox_tst_attacks_npc = 0;
 float zox_tst_attacks_health = 0;
 float zox_tst_attacks_moved = 0;        // the player's strafing, its furthest from where it started
+float zox_tst_attacks_shot_speed = 0;
 float3 zox_tst_attacks_start;
 #define zox_tst_attacks_seconds 15.0
 #define zox_tst_attacks_strafe 4.0f   // the player side to side, units a second, turning every 2s
@@ -66,6 +67,13 @@ byte zox_tst_npc_attacks_ready(ecs* world) {
     strafe.z = (fmod(zox_current_time - zox_tst_attacks_time, 4.0) < 2.0 ? 1 : -1) * zox_tst_attacks_strafe;
     zox_setv(character, Velocity3D, strafe);
     zox_tst_attacks_moved = float_max(zox_tst_attacks_moved, float3_length(float3_subtract(zox_getv(character, Position3D), zox_tst_attacks_start)));
+    if (!zox_tst_attacks_shot_speed) {
+        zox_each_begin(Projectile);
+        if (zox_get_link(world, e, ProjectileUser) == npc) {
+            zox_tst_attacks_shot_speed = float3_length(zox_getv(e, Velocity3D));
+        }
+        zox_each_end();
+    }
     const float health = zox_tst_attacks_player_health(world, character);
     if (zox_tst_attacks_frames % 60 == 0 && zox_valid(npc)) {
         const entity action = zox_has(npc, ActiveAction) ? zox_getv(npc, ActiveAction) : 0;
@@ -95,6 +103,9 @@ void zox_tst_npc_attacks_check(ecs* world) {
         zox_tst_check(zox_getv(mana, StatValue) < zox_getv(mana, StatValueMax), "the npc's shots spent no mana");
     }
     zox_tst_check(zox_tst_attacks_moved > 1, "the player didn't strafe, [%.1f]", zox_tst_attacks_moved);
+    zox_log("[tst] npc shot speed [%.2f] units a second", zox_tst_attacks_shot_speed);
+    zox_tst_check(zox_tst_attacks_shot_speed > 0 && zox_tst_attacks_shot_speed <= 8,
+        "the npc's shot flew at [%.2f] units a second, over the readable limit [8]", zox_tst_attacks_shot_speed);
     zox_tst_check(health < zox_tst_attacks_health, "the npc didn't hurt the player in [%.0fs]", zox_tst_attacks_seconds);
 }
 

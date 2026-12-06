@@ -229,4 +229,5 @@ void zox_tsts_stream_unload(ecs* world) {
     zox_tst_set_setup("terrain_delete", zox_tst_terrain_delete_setup, 1);
     zox_tst_add("terrain_delete_large", zox_tst_terrain_delete_ready, zox_tst_terrain_delete_check, 120);
     zox_tst_set_setup("terrain_delete_large", zox_tst_terrain_delete_large_setup, 1);
+    zox_tst_set_game("terrain_delete_large");   // explicit far-32 stress soak, not an ordinary tiny-terrain shard
 }

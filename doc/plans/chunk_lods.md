@@ -1,5 +1,9 @@
 # Chunk Lods: the last seams
 
+Current status (2026-12-06): no remaining seam reproduced on current master. The walking soak passed 9 checks with zero
+missing cells over 8,874 borders; settled, refining and overlapping controlled swaps also passed with zero seams, holes,
+dark swaps or flashes. The investigation below is retained as history of the fixed race.
+
 Rare holes where two chunks meet as the land changes lod around a moving player: 2 to 10 frames of ~280 walking in
 tst chunk_mesh_flicker (medium terrain, cpu meshing). The lod swap work (b53bd6fac, 2026-11-23) fixed the common ones;
 this is the edge case left. The current regression fails on any missing border cell.

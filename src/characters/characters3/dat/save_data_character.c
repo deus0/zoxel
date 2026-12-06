@@ -10,15 +10,22 @@ typedef struct {
     byte has_home;
 } SaveDataCharacter;
 
-// Custom hash function for SaveDataCharacter using ulong
-ulong compute_character_hash(const SaveDataCharacter* data) {
-    ulong hash = 2166136261u; // FNV-1a 32-bit prime
-    const byte* bytes = (const byte*) data;
-    for (size_t i = 0; i < sizeof(SaveDataCharacter); ++i) {
+static inline ulong character_hash_bytes(ulong hash, const void* data, size_t size) {
+    const byte* bytes = data;
+    for (size_t i = 0; i < size; i++) {
         hash ^= bytes[i];
-        hash *= 16777619u; // FNV-1a 32-bit multiplier
+        hash *= 16777619u;
     }
     return hash;
+}
+
+// Hash the saved fields, never the struct's uninitialized padding
+ulong compute_character_hash(const SaveDataCharacter* data) {
+    ulong hash = 2166136261u;
+    hash = character_hash_bytes(hash, &data->position, sizeof(data->position));
+    hash = character_hash_bytes(hash, &data->euler, sizeof(data->euler));
+    hash = character_hash_bytes(hash, &data->home, sizeof(data->home));
+    return character_hash_bytes(hash, &data->has_home, sizeof(data->has_home));
 }
 
 // Check if the character data needs to be saved

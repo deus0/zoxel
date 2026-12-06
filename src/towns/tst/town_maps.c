@@ -22,6 +22,7 @@ static inline byte zox_tst_is_town_wall(byte value) {
 
 void zox_tst_town_maps_check(ecs* world) {
     int tunks = 0, columns = 0, ring_wrong = 0, inside_unmarked = 0;
+    int grass_zones = 0, bare_zones = 0;
     // towns seen, and how many tunks each was drawn in
     entity towns_seen[256];
     int towns_tunks[256];
@@ -43,6 +44,7 @@ void zox_tst_town_maps_check(ecs* world) {
                 continue;
             }
             const TownMap* town_map = zox_get(tunk, TownMap);
+            const VegetationMap* vegetation = zox_get(tunk, VegetationMap);
             if (town_map->length != rt.length * rt.length) {
                 continue;
             }
@@ -82,7 +84,12 @@ void zox_tst_town_maps_check(ecs* world) {
                         if (g.x < left || g.x > right || g.y < bottom || g.y > top) {
                             continue;
                         }
-                        const byte value = town_map->value[int2_array_index(position, rt.map_size)];
+                        const int index = int2_array_index(position, rt.map_size);
+                        const byte value = town_map->value[index];
+                        if (value == zox_town_type_zone && vegetation && index < vegetation->length) {
+                            grass_zones++;
+                            bare_zones += vegetation->value[index] != zox_vegetation_grass;
+                        }
                         const float depth = town_shape_depth(&shape, g);
                         columns++;
                         if (depth >= 0 && depth < shape.thickness) {
@@ -99,12 +106,14 @@ void zox_tst_town_maps_check(ecs* world) {
     for (int t = 0; t < towns_count; t++) {
         crossing += towns_tunks[t] > 1;
     }
-    zox_log("[tst] [metric] town_maps tunks [%i] towns [%i] crossing tunks [%i] columns checked [%i]",
-        tunks, towns_count, crossing, columns);
+    zox_log("[tst] [metric] town_maps tunks [%i] towns [%i] crossing tunks [%i] columns checked [%i], grass zones [%i] bare [%i]",
+        tunks, towns_count, crossing, columns, grass_zones, bare_zones);
     zox_tst_check(towns_count > 0, "no towns drawn near the player in [%i] tunks", tunks);
     zox_tst_check(crossing > 0, "no town crosses tunks, the across tunks case isn't checked");
     zox_tst_check(!ring_wrong, "[%i] columns in a town's wall band aren't wall", ring_wrong);
     zox_tst_check(!inside_unmarked, "[%i] columns inside a town aren't marked", inside_unmarked);
+    zox_tst_check(grass_zones > 0, "no open town ground checked for grass");
+    zox_tst_check(!bare_zones, "[%i] of [%i] open town columns are bare dirt, not grass", bare_zones, grass_zones);
 }
 
 // tst: town_maps_empty, a tunk in a region with no towns still finishes (the rare terrain loading stall)
@@ -668,25 +677,37 @@ byte zox_tst_town_view_ready(ecs* world) {
     const entity character = zox_tst_player_character(world);
     const entity terrain = zox_get_link(world, character, TerrainLink);
     const float scale = zox_getv(terrain, BlockScale);
-    // over the town nearest the player, looking down
-    const entity region = zox_tst_player_region(world);
-    entity towns[zox_children_capacity];
-    const uint towns_count = zox_valid(region) ? zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town)) : 0;
-    if (!towns_count) {
-        zox_tst_check(0, "no town in the player's region");
-        return 1;
-    }
+    // over the town nearest the player, across all regions; regions without towns are valid
     const float3 player = zox_getv(character, Position3D);
-    int2 town = zox_getv(towns[0], BlockPosition2);
-    for (uint t = 1; t < towns_count; t++) {
-        const int2 c = zox_getv(towns[t], BlockPosition2);
-        if (int2_distance(c, (int2) { player.x / scale, player.z / scale }) < int2_distance(town, (int2) { player.x / scale, player.z / scale })) {
-            town = c;
+    const int2 player_block = { player.x / scale, player.z / scale };
+    entity town_entity = 0;
+    float closest = 0;
+    iter regions = zox_children(world, terrain);
+    while (zox_children_next(regions)) {
+        for (int r = 0; r < regions.count; r++) {
+            const entity region = regions.entities[r];
+            if (!zox_has(region, Region)) {
+                continue;
+            }
+            entity towns[zox_children_capacity];
+            const uint count = zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town));
+            for (uint t = 0; t < count; t++) {
+                const float distance = int2_distance(zox_getv(towns[t], BlockPosition2), player_block);
+                if (!zox_valid(town_entity) || distance < closest) {
+                    town_entity = towns[t];
+                    closest = distance;
+                }
+            }
         }
     }
+    if (!zox_valid(town_entity)) {
+        zox_tst_check(0, "no town in the world's regions");
+        return 1;
+    }
+    const int2 town = zox_getv(town_entity, BlockPosition2);
     // above its homes' floors, back from its middle (the camera faces +z), the fog thinned to see across it
     entity homes[zox_children_capacity];
-    const uint homes_count = zox_get_children_by_id(world, towns[0], homes, zox_children_capacity, zox_id(Home));
+    const uint homes_count = zox_get_children_by_id(world, town_entity, homes, zox_children_capacity, zox_id(Home));
     const int ground = homes_count ? zox_getv(homes[0], HomeFloor) : 32;
     fog_density = 0.008f;
     zox_setv(character, Position3D, ((float3) { town.x * scale, (ground + 44) * scale, (town.y - 36) * scale }));

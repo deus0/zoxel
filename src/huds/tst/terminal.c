@@ -91,7 +91,8 @@ static byte zox_tst_terminal_ready(ecs* world) {
     byte saved = 0;
     char line[128];
     while (fgets(line, sizeof(line), file)) {
-        if (!strcmp(line, "Fog:float:0.3\n")) {
+        float value;
+        if (sscanf(line, "Fog:float:%f", &value) == 1 && fabsf(value - 0.3f) < 0.000001f) {
             saved = 1;
             break;
         }

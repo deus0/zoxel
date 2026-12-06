@@ -10,6 +10,7 @@ int zox_tst_mft_turn = 0;
 byte zox_tst_mft_stage = 0;     // 0 settling, 1 turning
 double zox_tst_mft_time = 0;
 float zox_tst_mft_done[zox_tst_mft_turns], zox_tst_mft_over[zox_tst_mft_turns];
+const double zox_tst_mft_dt = 1.0 / 60.0;
 
 // the signed angle from where it faces to where the camera turns to (its Euler yaw: the camera eases there, so the
 //  turn measured is the camera's and the character's together, as a player sees it), degrees, flat
@@ -33,21 +34,21 @@ byte zox_tst_move_feel_turn_ready(ecs* world) {
     if (zox_tst_mft_turn == zox_tst_mft_turns) {
         zox_delta_time_override_count = 0;
         zox_delta_time_override = 0;
-        zox_tst_mf_keys(world, 0, 0);
+        zox_tst_zw_hold_w(world, 0);
         return 1;
     }
-    zox_delta_time_override = zox_tst_mf_dt;
+    zox_delta_time_override = zox_tst_mft_dt;
     zox_delta_time_override_count = 2;
-    zox_tst_mft_time += zox_tst_mf_dt;
+    zox_tst_mft_time += zox_tst_mft_dt;
     const int n = zox_tst_mft_turn;
     zox_tst_progress(n * 1000 + zox_tst_mft_stage * 100 + (int) (zox_tst_mft_time * 10));
     if (zox_tst_mft_stage == 0) {
         // facing the camera's way, still: then the camera turns and W is held
         zox_tst_waiting = "facing the camera's way, still";
-        zox_tst_mf_keys(world, 0, n == 0);  // the first: W walks it round to face it first
+        zox_tst_zw_hold_w(world, n == 0);  // the first: W walks it round to face it first
         if (zox_tst_mft_time > 1 && fabsf(zox_tst_mft_off(world, character, camera)) < 1 &&
             fabsf(zox_getv(character, Omega3D).y) < 0.05f) {
-            zox_tst_mf_keys(world, 0, 0);
+            zox_tst_zw_hold_w(world, 0);
             float3 euler = zox_getv(camera, Euler);
             euler.y += zox_tst_mft_angles[n] * M_PI / 180;
             zox_setv(camera, Euler, euler);
@@ -59,7 +60,7 @@ byte zox_tst_move_feel_turn_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "it to turn";
-    zox_tst_mf_keys(world, 0, 1);
+    zox_tst_zw_hold_w(world, 1);
     const float off = zox_tst_mft_off(world, character, camera);
     if (zox_tst_mft_done[n] < 0 && fabsf(off) < 5) {
         zox_tst_mft_done[n] = zox_tst_mft_time;
@@ -70,7 +71,7 @@ byte zox_tst_move_feel_turn_ready(ecs* world) {
         zox_tst_mft_over[n] = fmaxf(zox_tst_mft_over[n], fabsf(off));
     }
     if (zox_tst_mft_time > 1.5) {
-        zox_tst_mf_keys(world, 0, 0);
+        zox_tst_zw_hold_w(world, 0);
         zox_tst_mft_turn++;
         zox_tst_mft_stage = 0;
         zox_tst_mft_time = 0;

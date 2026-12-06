@@ -1,5 +1,5 @@
-// tst: navigation_spatial, navigation follows pointer-space neighbours, not child order, inside and across windows
-//  - exact 2D positions and direct system runs, no layout or frame timing
+// tst: navigation_spatial, navigation follows layout-space neighbours, not child order, inside and across windows
+//  - exact layout positions and direct system runs, no frame timing
 //  - run: bash bsh/tst.sh navigation_spatial
 typedef struct {
     entity player;
@@ -10,7 +10,7 @@ typedef struct {
 static entity zox_tst_nspatial_element(ecs* world, entity window, float2 position) {
     const entity e = zox_new();
     zox_add(e, NavigationElement);
-    zox_setv(e, Position2, position);
+    zox_setv(e, LayoutPosition, ((int2) { position.x * 460, position.y * 460 }));
     zox_setv(e, LayoutSize, int2_single(24));
     zox_setv(e, RenderDisabled, 0);
     zox_set_parent_non_fragment(world, e, window);

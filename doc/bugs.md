@@ -22,13 +22,6 @@ section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what
 - xr stick facing a flat wall directly: the body's own shallow collision bounds can put the near-plane probe in the
   wall even with no stick lead; the original angled staircase wall doesn't. Head-in-wall fading is still not done
   (doc/tech/vr.md): decide the body clearance / fade behavior together and give direct penetration and recovery a test
-- town_view (2026-11-28, solo, some seeds, i.e. 619665966 and 723353684): "no town in the player's region"; HEAD
-  before the day and night work fails seed 619665966 too, its towns' generation, not rendering
-- chunk_mesh_flicker, stream_seams: rare seams left, doc/plans/chunk_lods.md
-- zeland's tests (2026-11-29): tst.sh ran zoxel's binary for every zox_tst_game till now, so these were never run on
-  zeland's. poly_character stalls "waiting for: the character to land on the island" (a capsule on a poly terrain,
-  never grounded at rest); zeland_player_views: "[player_view_1.ppm] is one colour", the second view shows nothing.
-  ci tests zoxel only, run them with `zox_tst_game=zeland bash bsh/tst.sh <name>`
 - aesthetic_town, aesthetic_particles: the player spawns after ~80s (far 16), slower since b53bd6fac's light budgets
 - coop_pause: its shared canvas only sometimes takes a low id (logged), a sure way needs flecs: ask first
 - worlds: tests on the whole game get a random world each run, so some fail only on some worlds; give a test a seed
@@ -93,14 +86,11 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - tst block_vox_hits failed once on vulkan (15 of 72 rays at doors' tops), then passed 4 times; once on gl (6 of 72)
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
   chunk), so tests of them use a game (tst doors) or a no-player world of their own (gravity_cube_vode)
-- perf_stream sometimes fails: lod swaps don't settle in 20s
 
 ## Play test findings
 From playing the game: confirm, reproduce in a test, then fix.
 
 - play test 2026-12-01:
-	- npc fireballs fly too fast; tune their projectile speed and cover it with an npc skill test
-	- towns have too little grass; check the town population's and biome's grass spawn density
 - play test 2026-11-20:
 	- cloth sticks to a forearm: part of the shirt follows it (a shirt should move as one piece)
 	- the crack overlay is missing in coop (the second player's screen), not reproduced: tst coop_block_crack shows

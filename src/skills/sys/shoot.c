@@ -1,6 +1,5 @@
 // Spawns a projectile from raycast point
-#define shoot_speed 10.0f      // a shot's speed a unit of its skill's range, a second
-#define npc_shot_lift 0.04f    // of its distance, aimed above its target, its shot falls
+#define shoot_speed 4.0f       // a shot's speed a unit of its skill's range, a second
 
 void shoot_system(iter* it) {
     zox_sys_on_begin();
@@ -66,19 +65,22 @@ void shoot_system(iter* it) {
                 rotation = zox_getv(user, Rotation3D);
             }
         }
-        // one aiming (an npc at its threat, RaycastAim) shoots at it: where its attacker will be when the shot gets
-        //  there (its velocity), a little above as its shot falls (npc_shot_lift)
+        const float shot_speed = shoot_speed * range->value;
+        // one aiming (an npc at its threat, RaycastAim) shoots at where its attacker will be, compensating for the
+        // projectile's gravity over that flight
         if (zox_has(user, RaycastAim)) {
             float3 aim = zox_getv(user, RaycastAim);
             const entity attacker = zox_get_link(world, user, AttackerLink);
             if (zox_valid(attacker) && zox_has(attacker, Velocity3D)) {
-                const float flight = float3_length(float3_subtract(aim, position)) / (shoot_speed * range->value);
+                const float flight = float3_length(float3_subtract(aim, position)) / shot_speed;
                 float3 velocity = zox_getv(attacker, Velocity3D);
                 velocity.y = 0;
                 aim = float3_add(aim, float3_scale(velocity, flight));
             }
             float3 to_aim = float3_subtract(aim, position);
-            to_aim.y += npc_shot_lift * float3_length(to_aim);
+            const float flight = float3_length(to_aim) / shot_speed;
+            const float3 gravity = zox_getv(prefab_projectile, Gravity3D);
+            to_aim = float3_subtract(to_aim, float3_scale(gravity, 0.5f * flight * flight));
             rotation = quaternion_from_between_vectors((float3) { 0, 0, -1 }, float3_normalize(to_aim));
         }
         float damage = get_skill_damage(
@@ -99,7 +101,7 @@ void shoot_system(iter* it) {
             position,
             rotation,
             0.1f,
-            shoot_speed * range->value,
+            shot_speed,
             damage,
             projectile_color);
     }

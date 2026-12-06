@@ -4,6 +4,33 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-06
+- [x] Current CI regressions: rotated collision fixtures transform the empty chunk's lookup, navigation uses shared layout
+  coordinates for 2D and 3D without consuming slider input, terminal persistence parses round-trip floats, and new character
+  saves create their folders and hash fields rather than padding. `xr_sim_eyes` places its camera relative to flatland height.
+  The four collision frames pass 95 each; XR menu/options/play/actions/reach/look-down/grip/continue/eyes pass, as do
+  terminal_args, character_home_save and the explicit terrain-deletion stress case
+- [x] `perf_stream` false stalls: the profiling tool no longer treats 20 seconds of continuous work as a stuck stream; the
+  runner's existing no-progress watchdog remains the stall check. Seed 243624702 reproduced the old failure with hundreds
+  of active transitions and 1,968 groups already committed, then passed after the fix, settling its two steps in 41.461 and
+  45.698 seconds with at most 6.2 seconds without reported progress
+- [x] Remaining LOD seam report: current `chunk_mesh_flicker` passes 9 checks with zero missing cells over 8,874 borders.
+  Controlled `lod_swap_borders` (30 checks, 311 swaps), `lod_refine_borders` (30) and `lod_refine_overlap` (15) also have
+  zero seams, holes, dark swaps or flashes, including overlapping refinement; no further code change was justified
+- [x] `town_view` seed failures: regions may legitimately contain no towns, and new-player placement already chooses a
+  town across all regions. The view now finds the nearest town across those regions and reads that same town's homes,
+  rather than failing under the player or reading another town's floor. Seeds 619665966 and 723353684 both pass and save
+  nonblank town screenshots
+- [x] Zeland player views: `zeland_player_views` passes all 12 checks on current master; all four orbit-camera screenshots
+  are saved with varied pixels and the orange character visible, including the formerly blank second view
+- [x] Zeland poly-character landing: current collision code passes `poly_character` with the capsule grounded at rest and
+  314 checks. Its test build was repaired after the movement refactor by giving `move_feel_turn` its own fixed timestep
+  and Zeland's existing keyboard input helper
+- [x] Town grass: ordinary ground inside town walls now becomes grass while trees and tall plants are cleared; roads and
+  buildings still overwrite it with bare ground. `town_maps` rejected the old behavior with 907 of 907 open columns bare,
+  then passed 6 checks with 979 grass columns and none bare
+- [x] NPC fireball speed: shots now fly at 6 rather than 15 units a second. NPC aiming compensates for the projectile
+  prefab's gravity over its flight instead of using a high-speed-only vertical offset. The extended `npc_attacks` rejects
+  the old speed and passes 6 checks with a strafing hit; `shoot_burn` passed 4 and `npc_skill_switch` 2
 - [x] Terrain disposal during streaming: `terrain_delete` now performs three same-process deletions while chunks are
   actively spawning, rather than testing only settled terrain. The small case deleted 56 active chunks and the far-32
   case 560, without a crash or hang; `end_game_cleanup` separately keeps entity/GPU counts stable across repeated cycles

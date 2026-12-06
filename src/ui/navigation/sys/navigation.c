@@ -1,22 +1,40 @@
-// an element's centre on the screen (pointer space, y up), 0 if it's not a shown 2D one
-static inline byte navigation_centre(ecs* world, const CanvasViewport* viewport, entity e, float2* centre) {
-    if (!zox_has(e, Position2) || !zox_has(e, LayoutSize) || (zox_has(e, RenderDisabled) && zox_getv(e, RenderDisabled))) {
+// an element's centre in the canvas's shared layout coordinates, accumulating its parents' layout and anchors
+static inline byte navigation_centre(ecs* world, entity canvas, entity e, float2* centre) {
+    if (!zox_has(e, LayoutPosition) || !zox_has(e, LayoutSize) ||
+        (zox_has(e, RenderDisabled) && zox_getv(e, RenderDisabled)))
+    {
         return 0;
     }
-    const int4 b = get_element_pointer_bounds(world, viewport, e, zox_getv(e, Position2), zox_getv(e, LayoutSize));
-    *centre = (float2) { (b.x + b.y) * 0.5f, (b.z + b.w) * 0.5f };
-    return 1;
+    float2 position = int2_to_float2(zox_getv(e, LayoutPosition));
+    entity child = e;
+    for (entity parent = zox_get_parent(world, child); zox_valid(parent); child = parent, parent = zox_get_parent(world, parent)) {
+        if (zox_has(child, Anchor) && zox_has(parent, LayoutSize)) {
+            const float2 anchor = zox_getv(child, Anchor);
+            const float2 size = int2_to_float2(zox_getv(parent, LayoutSize));
+            position.x += size.x * (anchor.x - 0.5f);
+            position.y += size.y * (anchor.y - 0.5f);
+        }
+        if (zox_has(parent, ListScrollX)) {
+            position.x -= zox_getv(parent, ListScrollX);
+        }
+        if (parent == canvas) {
+            *centre = position;
+            return 1;
+        }
+        if (zox_has(parent, LayoutPosition)) {
+            position = float2_add(position, int2_to_float2(zox_getv(parent, LayoutPosition)));
+        }
+    }
+    return 0;
 }
 
 static inline byte navigation_in_hidden(ecs* world, entity e, entity window);
 
-// the closest element that way across every open window of its canvas, including its own; dir is on the screen, y up
+// the closest element that way across every open window of its canvas, including its own; dir is in layout space, y up
 static entity navigation_step_canvas(ecs* world, entity current, entity window, float2 dir) {
     const entity canvas = zox_get_parent_by_id(world, window, zox_id(Canvas));
-    CanvasViewport viewport;
     float2 from;
-    if (!zox_valid(canvas) || !get_canvas_viewport(world, canvas, &viewport) ||
-        !navigation_centre(world, &viewport, current, &from)) {
+    if (!zox_valid(canvas) || !navigation_centre(world, canvas, current, &from)) {
         return 0;
     }
     entity best = 0;
@@ -36,7 +54,7 @@ static entity navigation_step_canvas(ecs* world, entity current, entity window, 
                     continue;
                 }
                 float2 to;
-                if (!navigation_centre(world, &viewport, elements[j], &to)) {
+                if (!navigation_centre(world, canvas, elements[j], &to)) {
                     continue;
                 }
                 const float2 d = { to.x - from.x, to.y - from.y };
@@ -196,10 +214,6 @@ void element_navigation_system(iter* it) {
             zox_log("Navigator Navigating [%s]",
                 zox_getn(e));
         }
-        // using selected window, we navigation elements of that... this could be done better
-        // TODO: Move up to window, grab all navigation elements, then find one below?
-        // Get Selected Index TODO: Make this a generic parent function
-        sbyte selected_index = -1;
         entity window = zox_get_parent_by_id(
             world,
             current->value,
@@ -219,19 +233,6 @@ void element_navigation_system(iter* it) {
             }
         }
         children_length = shown_length;
-        for (byte k = 0; k < children_length; k++) {
-            entity child = children[k];
-            if (child == current->value) {
-                selected_index = k;
-                break;
-            }
-        }
-        if (selected_index == -1) {
-            zox_loge("Could not find child index of navigated one [%s]", zox_get_name(current->value));
-            // continue;
-            selected_index = 0;
-        }
-        // zox_log("Going Down Town [%i] -> %f", selected_index, left_stick.y);
         entity target = 0;
         int direction = 0;
         if (sideways) {
@@ -242,6 +243,9 @@ void element_navigation_system(iter* it) {
             direction = 1;
         }
         if (!direction) {
+            continue;
+        }
+        if (sideways && (zox_has(current->value, SliderLabel) || zox_has(current->value, SlideBounds))) {
             continue;
         }
         const float2 dir = sideways ? (float2) { direction, 0 } : (float2) { 0, direction < 0 ? 1 : -1 };

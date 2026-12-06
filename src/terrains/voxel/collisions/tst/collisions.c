@@ -112,7 +112,8 @@ byte zox_tst_terrain_collisions_ready(ecs* world) {
         zox_tst_tc_spawned = 1;
         const int3 chunks[] = { { 0, 0, 0 }, { -1, 0, 0 }, { 2, 1, 0 } };
         zox_tst_tc_terrain = zox_tst_tc_spawn_terrain(world, chunks, 3, zox_tst_tc_is_solid);
-        zox_add(int3_hashmap_get(zox_get(zox_tst_tc_terrain, ChunkLinks)->value, (int3) { 2, 1, 0 }), Disabled);
+        zox_add(int3_hashmap_get(zox_get(zox_tst_tc_terrain, ChunkLinks)->value,
+            zox_tst_tc_world_chunk((int3) { 2, 1, 0 })), Disabled);
         for (int i = 0; i < zox_tst_tc_count; i++) {
             zox_tst_tc_entities[i] = zox_tst_tc_spawn_body(world, zox_tst_tc_terrain, &zox_tst_tc_bodies[i]);
             zox_tst_tc_lowest[i] = 1000;
