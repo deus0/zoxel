@@ -7,9 +7,15 @@
 #include "fun/_.c"
 #include "sys/_.c"
 #include "dbg/_.c"
+#ifdef zox_tests
+#include "tst/stability.c"
+#endif
 
 void import_vrays(ecs* world) {
     zox_module(vrays);
     zox_components_vrays(world);
     zox_systems_vrays(world);
+#ifdef zox_tests
+    zox_tsts_vrays();
+#endif
 }

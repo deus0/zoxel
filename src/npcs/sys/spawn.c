@@ -169,7 +169,7 @@ void terrain_characters_spawn_system(iter* it) {
                 zox_loge("Spawning NPC Failed");
                 continue;
             }
-            zox_add(e2, DisableMovement);
+            movement_lock(world, e2, movement_lock_chunk | movement_lock_bounds);
             zox_link(world, e, ChunkCharacters, e2);
             zox_setv(e2, NpcHome, j);
             zox_setv(e2, HomePosition, position);

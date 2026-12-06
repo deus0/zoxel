@@ -30,6 +30,10 @@ void npc_despawn_system(iter* it) {
         if (!zox_valid(chunk)) {
             continue;   // not placed in a chunk yet
         }
+        const byte hidden = zox_has(chunk, RenderDistance) && zox_getv(chunk, RenderDistance) > terrain_lod_near;
+        if (zox_has(e, RenderDisabled) && zox_getv(e, RenderDisabled) != hidden) {
+            set_entity_render_disabled(world, e, hidden);
+        }
         // past the spawn distance and its margin (can_spawn.c), by distance: a near chunk still settling its
         //  lods has no spawn zone yet, an npc walking into it stays
         if (!zox_has(chunk, RenderDistance) || zox_getv(chunk, RenderDistance) <= character_spawn_distance + 1) {

@@ -34,4 +34,7 @@ void import_blocks(ecs* world) {
     zox_components_blocks(world);
     zox_systems_blocks(world);
     add_hook_spawn_prefabs(spawn_prefabs_blocks);
+#ifdef zox_tests
+    zox_tsts_blocks();
+#endif
 }

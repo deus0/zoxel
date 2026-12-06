@@ -11,9 +11,7 @@ byte grow_bounds3(
         return 0;
     }
     bounds->value = new_bounds;
-    if (zox_has(e, DisableMovement)) {
-        zox_remove(e, DisableMovement);
-    }
+    movement_unlock(world, e, movement_lock_bounds);
     // NOTE: If Physics Object, we reposition based on new offset upwards!
     if (zox_has(e, Position3D) && zox_has(e, Moveable)) {
         // Assume that gravity is downwards for now

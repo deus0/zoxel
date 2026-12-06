@@ -470,6 +470,46 @@ static byte collision_unblock(const collision_terrain* terrain, collision_chunk_
 // ---------------------------------------------------------------------------
 
 // NOTE: Detects intersections with voxel chunks
+// Moving solid bodies (a swung door) use their current rotated bounds; returns a bitmask of axes bounced off them
+static byte collision_dynamic_bodies(ecs* world, entity body, float3* position, const float3 half, const byte up_axis,
+    const int up_sign, float3* velocity, byte* hit_ground) {
+    byte bounced = 0;
+    ecs_iter_t it = ecs_each_id(world, zox_id(DynamicCollider));
+    while (ecs_each_next(&it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity other = it.entities[i];
+            if (other == body || zox_is_prefab(other) || zox_has(other, Disabled) ||
+                (zox_has(other, CollisionDisabled) && zox_getv(other, CollisionDisabled)) ||
+                !zox_has(other, Position3D) || !zox_has(other, Bounds3D) || !zox_has(other, Rotation3D)) {
+                continue;
+            }
+            const float3 center = zox_getv(other, Position3D);
+            const float3 other_half = calculate_aabb_extents(zox_getv(other, Bounds3D), zox_getv(other, Rotation3D));
+            const float3 difference = float3_subtract(*position, center);
+            const float3 overlap = {
+                half.x + other_half.x - fabsf(difference.x),
+                half.y + other_half.y - fabsf(difference.y),
+                half.z + other_half.z - fabsf(difference.z) };
+            if (overlap.x <= 0 || overlap.y <= 0 || overlap.z <= 0) {
+                continue;
+            }
+            const byte axis = overlap.x < overlap.y && overlap.x < overlap.z ? 0 : overlap.y < overlap.z ? 1 : 2;
+            const float distance = collision_axis_get(difference, axis);
+            const float speed = collision_axis_get(*velocity, axis);
+            const float direction = distance > 0 ? 1 : distance < 0 ? -1 : speed > 0 ? -1 : 1;
+            const float correction = direction * (collision_axis_get(overlap, axis) + 0.0001f);
+            *collision_axis_ptr(position, axis) += correction;
+            if (correction * speed < 0) {
+                bounced |= 1 << axis;
+            }
+            if (axis == up_axis && correction * up_sign > 0) {
+                *hit_ground = 1;
+            }
+        }
+    }
+    return bounced;
+}
+
 void terrain_collision_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -619,6 +659,14 @@ void terrain_collision_system(iter* it) {
         if (c.x * velocity->value.x < 0) bounce[0] = 1;
         if (c.y * velocity->value.y < 0) bounce[1] = 1;
         if (c.z * velocity->value.z < 0) bounce[2] = 1;
+
+        const byte dynamic_bounce = collision_dynamic_bodies(world, e, &pos, half_extents, up_axis, up_sign,
+            &velocity->value, &hit_ground);
+        for (byte axis = 0; axis < 3; axis++) {
+            if (dynamic_bounce & (1 << axis)) {
+                bounce[axis] = 1;
+            }
+        }
 
         // Last line of defence: the entity's centre must never be inside a solid block.
         // If it is, it got in some other way (a teleport, a spawn inside terrain, or a movement

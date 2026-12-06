@@ -100,6 +100,8 @@ static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* 
     const int x = half.x, z = half.y, top = h->height;
     // its floor, a block over its ground
     build_box(b, (int3) { -x, 1, -z }, (int3) { x, 1, z }, blocks->floor);
+    // clear the room too: ground levelling leaves water over a floor below the sea (tst home_foundations)
+    build_box(b, (int3) { -x + 1, 2, -z + 1 }, (int3) { x - 1, top - 1, z - 1 }, 0);
     // its walls
     build_box(b, (int3) { -x, 2, -z }, (int3) { x, top - 1, -z }, blocks->wall);
     build_box(b, (int3) { -x, 2, z }, (int3) { x, top - 1, z }, blocks->wall);

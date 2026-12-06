@@ -1,3 +1,31 @@
+enum {
+    movement_lock_chunk = 1,
+    movement_lock_bounds = 2,
+    movement_lock_dialogue = 4,
+    movement_lock_sleep = 8,
+    movement_lock_dead = 16,
+};
+
+// Independent owners hold movement without releasing one another (terrain linking versus sleep, dialogue or death).
+static inline void movement_lock(ecs* world, entity e, byte reason) {
+    const byte locks = (zox_has(e, MovementLocks) ? zox_getv(e, MovementLocks) : 0) | reason;
+    zox_setv(e, MovementLocks, locks);
+    zox_add(e, DisableMovement);
+}
+
+static inline void movement_unlock(ecs* world, entity e, byte reason) {
+    if (!zox_has(e, MovementLocks)) {
+        return;
+    }
+    const byte locks = zox_getv(e, MovementLocks) & ~reason;
+    if (locks) {
+        zox_setv(e, MovementLocks, locks);
+    } else {
+        zox_remove(e, MovementLocks);
+        zox_remove(e, DisableMovement);
+    }
+}
+
 // Exact steps: each frame solves dv/dt = a - k v exactly, for a force a held over the frame and
 // a linear drag k (friction), so results don't depend on the frame rate at all:
 //  - a fall: p = v0 t + g t^2 / 2, a jump peaks at v^2 / 2g

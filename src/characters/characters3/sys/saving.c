@@ -52,6 +52,11 @@ void character_save_system(iter* it) {
             .position = position->value,
             .euler = { 0, quaternion_to_euler_y2(rotation->value), 0 },   // its heading as physics turned it (Euler isn't)
         };
+        const entity player = zox_get_link(world, e, PlayerLink);
+        if (zox_valid(player) && zox_has(player, HomePosition)) {
+            data.has_home = 1;
+            data.home = zox_getv(player, HomePosition);
+        }
         data.position.x = float_to_precision(data.position.x, precision_level);
         data.position.y = float_to_precision(data.position.y, precision_level);
         data.position.z = float_to_precision(data.position.z, precision_level);

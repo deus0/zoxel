@@ -131,7 +131,7 @@ void on_sleeping(iter* it) {
         path.rotations[1] = path.rotations[0];
         bed_lie_pose(direction, base, block, bounds.z, &path.positions[2], &path.rotations[2]);
         zox_set(e, SleepMotion, { path });
-        zox_add(e, DisableMovement);
+        movement_lock(world, e, movement_lock_sleep);
         zox_add(e, DisableGravity);
         zox_add(e, NoClip);
         // and the forces from last frame (a swim stroke lands a frame later)
@@ -192,7 +192,7 @@ void on_waking(iter* it) {
             path.rotations[1] = path.rotations[2];
             zox_set(e, SleepMotion, { path });
         } else {
-            zox_remove(e, DisableMovement);
+            movement_unlock(world, e, movement_lock_sleep);
             zox_remove(e, DisableGravity);
             zox_remove(e, NoClip);
         }
@@ -254,7 +254,7 @@ void sleep_motion_system(iter* it) {
         // off the bed: moving again
         if (t >= 1 && !zox_has(e, Sleeping)) {
             zox_remove(e, SleepMotion);
-            zox_remove(e, DisableMovement);
+            movement_unlock(world, e, movement_lock_sleep);
             zox_remove(e, DisableGravity);
             zox_remove(e, NoClip);
         }

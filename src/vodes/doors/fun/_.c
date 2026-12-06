@@ -40,6 +40,8 @@ void door_on_spawned(ecs* world, spawned_block_data* data) {
     zox_setv(e, DoorRestPosition, data->positionf);
     zox_setv(e, DoorRestRotation, rest_rotation);
     zox_setv(e, DoorHinge, hinge);
+    zox_setv(e, Bounds3D, ((float3) { 0.5f * data->scale, data->scale, 0.125f * data->scale }));
+    zox_add(e, DynamicCollider);
     // a block vox not turned has no Rotation3D (spawn_block_vox_instanced): door_swing_system needs it, a door facing
     //  that way never swung (its block data opened, it stayed shut)
     zox_setv(e, Rotation3D, rest_rotation);

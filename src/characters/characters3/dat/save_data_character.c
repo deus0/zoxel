@@ -1,6 +1,13 @@
 typedef struct {
     float3 position;
     float3 euler;
+} SaveDataCharacterLegacy;
+
+typedef struct {
+    float3 position;
+    float3 euler;
+    float3 home;
+    byte has_home;
 } SaveDataCharacter;
 
 // Custom hash function for SaveDataCharacter using ulong

@@ -8,7 +8,8 @@ void spawn_dungeon_blocks(
             world,
             0,
             "dark",
-            "block_dark");
+            "block_dark",
+            zox_getv(e, Seed));
         zox_set_unique_name(e2, "block_dark_bricks");
         zox_add(e2, BlockDungeonBricks);
         link_hit_sound(world, e2, e, &hit_sound_stone);
@@ -16,7 +17,7 @@ void spawn_dungeon_blocks(
         wall = e2;
     }
     {
-        entity e2 = spawn_realm_dungeon_core(world, wall);
+        entity e2 = spawn_realm_dungeon_core(world, wall, zox_getv(e, Seed));
         zox_set_parent(world, e2, e);
         zox_add(e2, BlockDungeonCore);
         link_hit_sound(world, e2, e, &hit_sound_stone);

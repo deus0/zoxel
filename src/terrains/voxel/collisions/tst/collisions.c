@@ -25,6 +25,7 @@
 //          and never into the wall
 //      narrow: 0.6 wide, walked into a hole 0.5 wide, never gets in
 //      fits: 0.4 wide, walked into a hole 0.5 wide (in its middle), walks through
+//      empty disabled: a body in an empty chunk tagged Disabled stays enabled and keeps moving
 //  - and turned (frame.c), the same run with gravity +y, +x and -z: terrain_collisions_up, _x and _z
 //  - run: bash bsh/tst.sh terrain_collisions
 
@@ -48,7 +49,9 @@
 #define zox_tst_tc_slide 11
 #define zox_tst_tc_narrow 12
 #define zox_tst_tc_fits 13
-#define zox_tst_tc_count 14
+#define zox_tst_tc_empty_disabled 14
+#define zox_tst_tc_dynamic 15
+#define zox_tst_tc_count 16
 
 const float zox_tst_tc_rest_y = zox_tst_tc_floor_top + 0.5f;
 
@@ -71,6 +74,8 @@ zox_tst_tc_body zox_tst_tc_bodies[zox_tst_tc_count] = {
     { "slide", { 5.7f, 2.51f, 0.5f }, { 0, 0, 1 }, 0, { 5, 0, 0 } },
     { "narrow", { 5, 2.51f, 6.75f }, { 0, 0, 0 }, 1, { 6, 0, 0 }, { 0.3f, 0.5f, 0.3f } },
     { "fits", { 5.3f, 2.51f, 5.75f }, { 0, 0, 0 }, 1, { 4.5f, 0, 0 }, { 0.2f, 0.5f, 0.2f } },
+    { "empty disabled chunk", { 17, 10, 1 }, { 1, 0, 0 } },
+    { "dynamic collider", { -2, 2.51f, 4 }, { 4, 0, 0 }, 1, { 10, 0, 0 }, { 0 }, 4 },
 };
 // tracked every frame, in the local frame
 float zox_tst_tc_lowest[zox_tst_tc_count];     // lowest y once it first touched the floor
@@ -80,6 +85,7 @@ byte zox_tst_tc_landed[zox_tst_tc_count];
 float zox_tst_tc_seam_x_error = 0;             // worst |x - (x0 + v t)| on the seam body
 float zox_tst_tc_slide_z_error = 0;            // worst |z - (z0 + v t)| on the slide body
 byte zox_tst_tc_edge_states[3];                // edge body: saw grounded, leaving, air (in that order)
+float3 zox_tst_tc_empty_start = { 0 };
 
 static inline byte zox_tst_tc_is_solid(const int3 block) {
     if (block.y < 4) {
@@ -104,14 +110,21 @@ byte zox_tst_terrain_collisions_ready(ecs* world) {
             return 0;
         }
         zox_tst_tc_spawned = 1;
-        const int3 chunks[] = { { 0, 0, 0 }, { -1, 0, 0 } };
-        zox_tst_tc_terrain = zox_tst_tc_spawn_terrain(world, chunks, 2, zox_tst_tc_is_solid);
+        const int3 chunks[] = { { 0, 0, 0 }, { -1, 0, 0 }, { 2, 1, 0 } };
+        zox_tst_tc_terrain = zox_tst_tc_spawn_terrain(world, chunks, 3, zox_tst_tc_is_solid);
+        zox_add(int3_hashmap_get(zox_get(zox_tst_tc_terrain, ChunkLinks)->value, (int3) { 2, 1, 0 }), Disabled);
         for (int i = 0; i < zox_tst_tc_count; i++) {
             zox_tst_tc_entities[i] = zox_tst_tc_spawn_body(world, zox_tst_tc_terrain, &zox_tst_tc_bodies[i]);
             zox_tst_tc_lowest[i] = 1000;
             zox_tst_tc_highest[i] = -1000;
             zox_tst_tc_furthest_x[i] = -1000;
         }
+        zox_tst_tc_empty_start = zox_tst_tc_local(zox_getv(zox_tst_tc_entities[zox_tst_tc_empty_disabled], Position3D));
+        const entity collider = zox_new();
+        zox_add(collider, DynamicCollider);
+        zox_setv(collider, Position3D, zox_tst_tc_world((float3) { 0, 2.5f, 4 }));
+        zox_setv(collider, Rotation3D, quaternion_identity);
+        zox_setv(collider, Bounds3D, zox_tst_tc_world_half((float3) { 0.25f, 1, 0.25f }));
         return 0;
     }
     zox_tst_clock_tick(&zox_tst_tc_clock);
@@ -172,7 +185,7 @@ void zox_tst_terrain_collisions_check(ecs* world) {
         const float3 p = zox_tst_tc_local(zox_getv(e, Position3D));
         const float3 v = zox_tst_tc_local(zox_getv(e, Velocity3D));
         zox_tst_check(zox_tst_float3_finite(p) && zox_tst_float3_finite(v), "[%s] went NaN or infinite", label);
-        if (i == zox_tst_tc_edge) {
+        if (i == zox_tst_tc_edge || i == zox_tst_tc_empty_disabled) {
             continue;
         }
         // resting on the floor, still, Grounded
@@ -236,5 +249,17 @@ void zox_tst_terrain_collisions_check(ecs* world) {
         const float dt = (float) zox_tst_tc_clock.dt;
         zox_tst_check(height <= peak + 0.01f && height >= peak - g * dt * dt / 2 - 0.01f,
             "[jump] peaked at y [%f], expected v^2 / 2g above the floor [%f]", height, peak);
+    }
+    {
+        const entity e = zox_tst_tc_entities[zox_tst_tc_empty_disabled];
+        const float3 p = zox_tst_tc_local(zox_getv(e, Position3D));
+        zox_tst_check(!zox_has(e, Disabled) && p.x > zox_tst_tc_empty_start.x + 0.1f,
+            "an empty disabled chunk disabled or stopped its body at [%f]", p.x);
+    }
+    {
+        const float face = -zox_tst_tc_half.x - 0.25f;
+        const float reached = zox_tst_tc_furthest_x[zox_tst_tc_dynamic];
+        zox_tst_check(reached <= face + 0.01f && reached > face - 0.05f,
+            "[dynamic collider] reached [%f], expected to reach but not cross its face [%f]", reached, face);
     }
 }

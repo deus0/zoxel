@@ -24,7 +24,7 @@ entity spawn_character3_player(
         rotation,
         name);
     zox_name("character3_player");
-    zox_add(e, DisableMovement);
+    movement_lock(world, e, movement_lock_chunk | movement_lock_bounds);
     // Player
     zox_link(world, e, PlayerLink, player);
     // camera

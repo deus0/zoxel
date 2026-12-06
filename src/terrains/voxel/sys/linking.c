@@ -135,13 +135,10 @@ void chunk_link_system(iter* it) {
         {
             linked_chunk = chunk;
         }
-        if (zox_valid(linked_chunk) && zox_has(e, DisableMovement)) {
-            zox_remove(e, DisableMovement);
-        } else if (!zox_valid(linked_chunk) && !zox_has(e, DisableMovement)) {
-            // check if in space here
-            if (new_chunk_position.y <= render_distance_y) {
-                zox_add(e, DisableMovement);
-            }
+        if (zox_valid(linked_chunk)) {
+            movement_unlock(world, e, movement_lock_chunk);
+        } else if (new_chunk_position.y <= render_distance_y) {
+            movement_lock(world, e, movement_lock_chunk);
         }
     }
     zox_sys_on_end();

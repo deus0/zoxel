@@ -58,6 +58,8 @@ static inline void zox_tst_doors_check_swing(ecs* world, entity vode, float bloc
     zox_tst_check(float3_distance(middle, expected) < 0.01f * block, "the door's middle is [%.2f %.2f %.2f] from its hinge, not [%.2f %.2f %.2f] (%s)",
         middle.x, middle.y, middle.z, expected.x, expected.y, expected.z, open ? "open" : "closed");
     zox_tst_check(zox_getv(vode, DoorSwing) == (open ? 1 : 0), "its swing is [%.2f]", zox_getv(vode, DoorSwing));
+    zox_tst_check(zox_has(vode, DynamicCollider) && zox_has(vode, Bounds3D),
+        "the swung door has no dynamic collision bounds");
 }
 
 byte zox_tst_doors_ready(ecs* world) {

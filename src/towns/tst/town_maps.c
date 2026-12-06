@@ -194,6 +194,11 @@ void zox_tst_region_zones_check(ecs* world) {
 // tst: home_roofs, roof shapes (build_home, towns/fun/home.c): flat is flat, peaked rises a block a column in from its
 //  long sides to a ridge, symmetric, gables at its ends, a turned home's ridge turns with it
 //  - run: bash bsh/tst.sh home_roofs
+byte zox_tst_home_roofs_ready(ecs* world) {
+    (void) world;
+    return 1;
+}
+
 // the highest box of a block over a column, -1 if none
 static inline int zox_tst_build_top(const Building* b, int2 g, byte block) {
     int top = -1;
@@ -204,6 +209,18 @@ static inline int zox_tst_build_top(const Building* b, int2 g, byte block) {
         }
     }
     return top;
+}
+
+static inline int zox_tst_build_at(const Building* b, int3 g) {
+    int block = -1;
+    for (byte i = 0; i < b->count; i++) {
+        const BuildBox* box = &b->boxes[i];
+        if (g.x >= box->min.x && g.x <= box->max.x && g.y >= box->min.y && g.y <= box->max.y &&
+            g.z >= box->min.z && g.z <= box->max.z) {
+            block = box->block;
+        }
+    }
+    return block;
 }
 
 void zox_tst_home_roofs_check(ecs* world) {
@@ -240,6 +257,14 @@ void zox_tst_home_roofs_check(ecs* world) {
     build_home(&b, &turned, &blocks, &glow);
     zox_tst_check(zox_tst_rise(((int2) { 97, 100 })) == 0 && zox_tst_rise(((int2) { 100, 100 })) == 3 && zox_tst_rise(((int2) { 100, 103 })) == 3,
         "a turned home's ridge doesn't run along z");
+    const int2 room = home_half_local(&turned);
+    const int2 inside[] = { { 0, 0 }, { -room.x + 1, 0 }, { room.x - 1, 0 }, { 0, -room.y + 1 } };
+    for (byte i = 0; i < sizeof(inside) / sizeof(inside[0]); i++) {
+        const int2 offset = build_turn(turned.facing, inside[i].x, inside[i].y);
+        const int3 at = { turned.center.x + offset.x, turned.floor + 2, turned.center.y + offset.y };
+        zox_tst_check(zox_tst_build_at(&b, at) == 0, "a turned home leaves preexisting water in its room at [%i %i %i]",
+            at.x, at.y, at.z);
+    }
     #undef zox_tst_rise
 }
 
@@ -515,6 +540,16 @@ static inline int zox_tst_block_id(ecs* world, entity realm, entity tag) {
     return zox_valid(block) ? zox_getv(block, BlockIndex) : 0;
 }
 
+static inline const char* zox_tst_block_name(ecs* world, entity realm, byte id) {
+    const BlockLinks* blocks = zox_get(realm, BlockLinks);
+    for (int i = 0; blocks && i < blocks->length; i++) {
+        if (zox_getv(blocks->value[i], BlockIndex) == id) {
+            return zox_getn(blocks->value[i]);
+        }
+    }
+    return "unknown";
+}
+
 // tst: home_foundations, homes stand level on their ground (towns/fun/home.c): the ground under them levelled to
 //  their floor (the terrain at their middle), steps a block at a time from their doors
 //  - each home in full detail chunks (near the player): inside, its floor block is solid and the room over it air or
@@ -534,6 +569,7 @@ void zox_tst_home_foundations_check(ecs* world) {
     entity towns[zox_children_capacity];
     const uint towns_count = zox_valid(region) ? zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town)) : 0;
     int homes_checked = 0, floors_wrong = 0, rooms_filled = 0, doors_shut = 0, steps_checked = 0, steps_wrong = 0;
+    int rooms_logged = 0;
     for (uint t = 0; t < towns_count; t++) {
         entity homes[zox_children_capacity];
         const uint count = zox_get_children_by_id(world, towns[t], homes, zox_children_capacity, zox_id(Home));
@@ -552,7 +588,19 @@ void zox_tst_home_foundations_check(ecs* world) {
                 for (int z = h.center.y - h.half.y + 1; z < h.center.y + h.half.y; z++) {
                     floors_wrong += terrain_voxel_at(world, terrain, (int3) { x, floor + 1, z }) == 0;
                     const int room = terrain_voxel_at(world, terrain, (int3) { x, floor + 2, z });
-                    rooms_filled += room > 0 && room != bed_id && room != filler_id;
+                    const int filled = room > 0 && room != bed_id && room != filler_id;
+                    rooms_filled += filled;
+                    if (filled && rooms_logged++ < 12) {
+                        const TownShape shape = town_shape_of(world, towns[t]);
+                        zox_log("[tst] home_foundations filled: home [%i %i] half [%i %i] floor [%i] facing [%i], at [%i %i %i] voxel [%i %s], column [%i %i %i %i], town value [%i] wall depth [%.2f]",
+                            h.center.x, h.center.y, h.half.x, h.half.y, floor, h.facing, x, floor + 2, z, room,
+                            zox_tst_block_name(world, realm, room),
+                            terrain_voxel_at(world, terrain, (int3) { x, floor - 1, z }),
+                            terrain_voxel_at(world, terrain, (int3) { x, floor, z }),
+                            terrain_voxel_at(world, terrain, (int3) { x, floor + 1, z }),
+                            terrain_voxel_at(world, terrain, (int3) { x, floor + 3, z }),
+                            town_wall_value(&shape, (int2) { x, z }), town_shape_depth(&shape, (int2) { x, z }));
+                    }
                 }
             }
             // its doorway open, its steps from its floor block (floor + 1) out of it, the way it faces (its own frame)
@@ -670,11 +718,12 @@ void zox_tsts_town_maps(ecs* world) {
     zox_tst_add("town_maps", zox_tst_town_maps_ready, zox_tst_town_maps_check, 120);
     zox_tst_add("town_maps_empty", zox_tst_town_maps_empty_ready, zox_tst_town_maps_empty_check, 120);
     zox_tst_add("region_zones", zox_tst_region_zones_ready, zox_tst_region_zones_check, 120);
-    zox_tst_add("home_roofs", zox_tst_region_zones_ready, zox_tst_home_roofs_check, 120);
+    zox_tst_add("home_roofs", zox_tst_home_roofs_ready, zox_tst_home_roofs_check, 120);
+    zox_tst_set_setup("home_roofs", NULL, 1);
     zox_tst_add("town_homes", zox_tst_town_homes_ready, zox_tst_town_homes_check, 120);
     zox_tst_add("home_glow", zox_tst_home_glow_ready, zox_tst_home_glow_check, 120);
     zox_tst_set_game("home_glow");
-    zox_tst_add("home_foundations", zox_tst_home_glow_ready, zox_tst_home_foundations_check, 120);
+    zox_tst_add("home_foundations", zox_tst_player_spawn_ready, zox_tst_home_foundations_check, 120);
     // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("home_foundations");
     zox_tst_add("town_view", zox_tst_town_view_ready, zox_tst_town_view_check, 120);

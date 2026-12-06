@@ -1,6 +1,6 @@
 // for now - voxels
-int generate_voxel_seed(const byte index) {
-    return (zox_rand() % 666666) - 333333 + index;
+int generate_voxel_seed(const lint seed, const byte index) {
+    return (int) seed_rand((uint) seed * 2246822519u + index * 3266489917u);
 }
 
 color generate_random_voxel_color() {

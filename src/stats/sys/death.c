@@ -41,7 +41,7 @@ void death_system(iter* it) {
         zox_remove(e, PreDeath);
         zox_add(e, Dead);
         zox_add(e, DeathDirty);
-        zox_add(e, DisableMovement);
+        movement_lock(world, e, movement_lock_dead);
         zox_setv(e, DiedTime, zox_current_time);
         if (dbg_log) {
             zox_log("[%s] has Died.",

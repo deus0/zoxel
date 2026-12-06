@@ -13,6 +13,8 @@
 #include "gravity3.c"
 #include "perf.c"
 #include "steps.c"
+#include "long_frame.c"
+#include "movement_locks.c"
 
 // adds an accuracy test at 60fps, and at 10fps (the biggest dt the engine lets through,
 // max_zox_delta_time) and 30fps, its tolerances scale with dt
@@ -27,6 +29,10 @@
 
 void zox_tsts_physics() {
     zox_tst_add("physics_steps", zox_tst_physics_steps_ready, zox_tst_physics_steps_check, 30);
+    zox_tst_add("physics_long_frame", zox_tst_physics_long_frame_ready, zox_tst_physics_long_frame_check, 30);
+    zox_tst_set_setup("physics_long_frame", zox_tst_level_setup, 0);
+    zox_tst_add("movement_locks", zox_tst_movement_locks_ready, zox_tst_movement_locks_check, 30);
+    zox_tst_set_setup("movement_locks", NULL, 1);
     zox_tst_add_physics("physics2_motion", zox_tst_physics2_motion_ready, zox_tst_physics2_motion_check, 30);
     zox_tst_add_physics("physics2_rotation", zox_tst_physics2_rotation_ready, zox_tst_physics2_rotation_check, 30);
     zox_tst_add_physics("physics3_motion", zox_tst_physics3_motion_ready, zox_tst_physics3_motion_check, 30);
