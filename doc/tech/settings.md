@@ -36,16 +36,15 @@ void sounds_settings_on_dirty(iter* it) {
 }
 
 void sounds_settings_events(ecs* world) {
-    zox_muter(prefab_app, InitializeEvent, event);
-    add_to_InitializeEvent(event, sounds_settings);
     zox_on_add(sounds_settings_on_dirty, [in] core.ZoxName, [none] settings.Setting, [none] core.Dirty);
 }
 ```
 
-and its systems function hooks them: `add_hook_spawn_prefabs(sounds_settings_events)` (it needs `prefab_app`).
+The app boot flow calls `sounds_settings(world, app)` directly. The module registers its dirty observer when its systems
+are imported. The direct boot call and dirty observer are the whole flow; do not add another listener list.
 
-- Spawn: `spawn_setting_byte`, `spawn_setting_byte_slider`, `spawn_setting_float` (with a range), on the app's
-  `InitializeEvent`. No system polls for it.
+- Spawn: `spawn_setting_byte`, `spawn_setting_byte_slider`, `spawn_setting_float` (with a range), called with the app
+  during its boot flow. No system polls for it.
 - Apply: an observer on `Dirty` added to a `Setting`. Match by its tag (`zox_has(e, SettingMusic)`), set the
   module's global.
 - Unsupported here (a backend without it): tag it `SettingUnsupported`; the options menu shows its toggle greyed,

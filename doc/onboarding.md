@@ -142,6 +142,16 @@ The usual folders inside a module:
 
 [Coding Standards](coding_standards.md) has the full rules for folders, naming and layout.
 
+### Deprecated module patterns
+
+- **`InitializeEvent` listener arrays are deprecated.** Do not add function pointers to an app or prefab with
+  `add_to_InitializeEvent`. React with Flecs observers on the relevant lifecycle or event tag instead.
+- **Function-hook lifecycle lists are scheduled for removal.** Do not add new `add_hook_*` registrations for app boot,
+  file loading, prefab spawning, or GPU disposal/restoration. Use the ECS pipeline, observers, or a direct call from the
+  owning module's flow. This includes `on_boot`, `files_load`, `spawn_prefabs`, and `gpu_dispose` / `gpu_restore`.
+- **Legacy destruction callbacks are being replaced by observers.** New cleanup belongs in `OnRemove` observers rather
+  than another destructor or callback list. Cleanup should react to removal without callers knowing its internals.
+
 ## 4. Reading a System
 
 Systems are registered in a module's `sys/_.c`:
