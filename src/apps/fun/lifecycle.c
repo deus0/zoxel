@@ -27,9 +27,6 @@ void opengl_dispose_resources(ecs *world) {
 void opengl_restore_resources(ecs *world) {
     if (did_dispose_resources) {
         did_dispose_resources = 0;
-#if defined(zox_vulkan) && defined(zox_android)
-        zox_sdl_vulkan_found(zox_valid(main_app) && zox_has(main_app, SDLWindow) ? zox_getv(main_app, SDLWindow) : NULL);
-#endif
         run_hook_gpu_restore(world);
 #ifdef zox_tests
         zox_gpu_restores++;

@@ -91,6 +91,9 @@ void sdl_events_system(iter* it) {
             enable_time();
             // back from a minimize (fullscreen minimizes on focus loss) too: wayland may never send restored,
             //  and it stayed frozen (not rendering, time paused). Does nothing if nothing was disposed
+#if defined(zox_vulkan) && defined(zox_android)
+            zox_sdl_vulkan_found(zox_getv(e, SDLWindow));
+#endif
             opengl_restore_resources(world);
             if (dbg_log) {
                 zox_log("App Gained Focus [%s]",
@@ -100,6 +103,9 @@ void sdl_events_system(iter* it) {
             sdl_event_background_left(&event)
         ) {
             enable_time();
+#if defined(zox_vulkan) && defined(zox_android)
+            zox_sdl_vulkan_found(zox_getv(e, SDLWindow));
+#endif
             opengl_restore_resources(world);
             if (dbg_log) {
                 zox_log("App Restored [%s]", zox_getn(e));
