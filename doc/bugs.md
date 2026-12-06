@@ -24,8 +24,6 @@ section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what
   (doc/tech/vr.md): decide the body clearance / fade behavior together and give direct penetration and recovery a test
 - town_view (2026-11-28, solo, some seeds, i.e. 619665966 and 723353684): "no town in the player's region"; HEAD
   before the day and night work fails seed 619665966 too, its towns' generation, not rendering
-- bed_sleep (2026-11-27, solo, 1 run in 5): "asleep it isn't still: DisableMovement [0]" on climbing on, then
-  "getting off it can already move"; the next 3 runs passed
 - chunk_mesh_flicker, stream_seams: rare seams left, doc/plans/chunk_lods.md
 - zeland's tests (2026-11-29): tst.sh ran zoxel's binary for every zox_tst_game till now, so these were never run on
   zeland's. poly_character stalls "waiting for: the character to land on the island" (a capsule on a poly terrain,
@@ -47,8 +45,6 @@ Game flow tests failing in full runs (local or ci), made game tests (`zox_tst_se
 doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or goes if the minimal one covers it.
 - item_split: its stack split on an inventory window alone (no pause, no game). Its pause never came (every run):
   it paused while the game was still in play begin, ignored; it now waits for the game playing
-- end_game_cleanup: "entities left after ending a game [4099], the game before [4096] (+3)". Find which 3 (their
-  tags or prefabs), then a test spawning just what owns them and ending it
 - lod_swap: "[1] times a chunk drew nothing the frame after it drew (a hole)". One chunk in a chunk3 parent
   (zox_tst_chunk3_parent_ready) swapped between lods by hand, checked to draw something every frame
 - place_hit: "it never swung (aimed at the ground? stage [2])". A void player (zox_tst_void_setup) holding a block,
@@ -74,10 +70,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   (controllers/sys/game.c) logged. A second player's devices and canvas spawned alone, then its split view checked
 - block_crack_light (ci only, llvmpipe): "it never got its crack vox drawn and seen (stage [2])". A crack vox in an
   air chunk lit by hand (vodes3/fun/lights.c), its face lights read, no player or test level
-- bed_sleep (ci; locally 1 run in 5, below): "asleep it isn't still: Sleeping [1] DisableMovement [0]". A body put
-  to sleep on a bed vox by its event, its tags checked each frame
-- home_foundations (ci): "[59] columns of homes' rooms are filled in". A home's room built from a town map set by
-  hand, its columns checked, no whole town or player
 - block_break_player (ci, now and then): "break [4] still has voxel [45] and GPU faces [0] after five seconds". A
   block hit to breaking in an air chunk (its health, the chunk's edit and its gpu mesh), no player or game
 - feet_planted (ci, now and then): "walking, the feet stayed planted [0.171469]". A body walked at a set speed in the
@@ -95,27 +87,13 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 
 ### Other test failures
 
-- The Core-isolation work's parallel run had 67 failures; 61 passed alone from the same binary. These six still failed
-  alone on 2026-12-06 (logs in `tst/core_parallel_final/solo/`); the last pushed GitHub run predates this local work:
-	- `navigator_grid`: stick right selected 2 rather than 1; stick down selected 10 rather than the next row's 5
-	- `water_block`: no shown transparent mesh; water had 0 rather than 2 faces and bricks 0 rather than 42
-	- `place_mesh`: after placement the depth-4 chunk had one mesh but none shown, with zero vertices
-	- `doorway`: the body stopped at x 7.5 before the wall at x 8–9
-	- `door_glow`: stalled waiting for the hall to finish building
-	- `slime_pounce`: the slime squashed but dealt no player damage within 15 seconds
 - tst.sh removes /tmp/zoxel_nosaves_<pid> folders whose pid isn't alive: in a sandbox with its own pid namespace
   (codex exec) every other running test's pid looks dead, so a parallel test lost its save folder mid run
   (coop_respawn_navigator, 100 save errors, 2026-11-26)
 - tst block_vox_hits failed once on vulkan (15 of 72 rays at doors' tops), then passed 4 times; once on gl (6 of 72)
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
   chunk), so tests of them use a game (tst doors) or a no-player world of their own (gravity_cube_vode)
-- tst end_game_cleanup fails every run (2026-11-21): the entities left after ending a game differ from the round
-  before (+8 to -208), also on a7d8d3ff0 (before that day's work); see Game tests to reduce for the latest
-- tst coop_pause (2026-11-20): on gl "resumed, player 2's screen is still dark", on vulkan "the shared canvas didn't
-  reuse a low id" (the pause fades had just changed)
 - perf_stream sometimes fails: lod swaps don't settle in 20s
-- The vulkan release build crashed once in 5 perf_idle runs at far 8 with ZOX_VK_WORKERS=0 ("Segfault Detected" ~2s
-  after the player spawned, 2026-11-20), never in debug: get a backtrace (a release build with -g)
 
 ## Play test findings
 From playing the game: confirm, reproduce in a test, then fix.
@@ -149,19 +127,12 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Terrain, lods and lighting
 
-- Npcs beyond the near distance show at lod 0, as giant blocks: hide them instead
 - Physics on lower lod chunks used to glitch; check whether it still does
 - Seams still flash where lods meet while walking, rarely (doc/plans/chunk_lods.md)
-- Lights at lods (2026-11-23): tst chunk_mesh_flicker logs steps as lods swap (a coarse lod's upward faces lighter
-  than a fine one's, 27 to 238 at the coarsest: one light a cell, its lit air's mean). Fix: a coarse cell's light
-  from the air over its faces' own voxels, not its whole cell's; then play test the dark flicker flying (vulkan)
 - Grass shows overlapping copies, two lods at once (rare): tst grass_overlap (vodes3/tst) sees no copies at the same
   position yet; compare by block cell next (an offset copy, i.e. another lod's scale)
 	- seen only loading a saved realm, not in new games: maybe a race with lod changes
 	- the load had broken the tilemap (water) at the time
-- The game crashed with lighting turned off: a test with the setting off
-- Flying into a chunk disabled for having no voxels disables the player too
-- Blocks placed at the top of the world show no faces (old): a test for it
 - A house's inside was mostly bright, loading a game (play test 2026-11-15): half the house fully lit, as if its
   light was worked out before the house was placed, or not again after (seen with light gizmos)
 	- light isn't saved, it's rebuilt on load (src/lights/lights3/sys: refresh, sunlight, editing, flood)
@@ -177,7 +148,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### UI, editor and input
 
-- Alt tabbing: input stops working on return, mouse raycasting especially; on windows the mouse stays locked
 - Release builds carry many debug uis: finish the terminal ui (an input field, log lines, /help) and move the debug
   uis behind it (/testui, gizmos)
 - The crosshair flickers its size too fast: smoother animations, one for npcs and one for terrain or air
@@ -186,56 +156,26 @@ From playing the game: confirm, reproduce in a test, then fix.
 - The editor's hierarchy scrollbar is broken, and goes into the header
 - Inspector buttons' text goes outside their size: buttons sized to their text, with horizontal scrolling in the
   scroll area when it's wider
-- Gamepad navigation finds the wrong neighbours: pick them by position, across every interactable in the canvas
 - Virtual list: respawned slots (ListVisible changed, i.e. a dock resize) show empty for a frame before they are
   bound; spawn them hidden until their first fill
 
 ### Memory and shutdown
 
-- Deleting a big terrain (render distance 32) hung, though it finished in the end; deleting one while it spawns
-  crashes. Maybe a destroy tag, the delete moved to its own phase
 - A memory leak in realm generation, while vox models generate (colour spawning): find it with valgrind on x86
-- Exiting a game loops endlessly, stuck disposing the terrain: by elimination (meshes, vodes, npcs, lights, chunks
-  turned off) a tunk or region hashmap's disposal hangs. Reproduce by spawning and destroying terrain in the main
-  menu. A spinlock in the octree types' root would fix it, a big refactor
-- Memory: ~6mb still lost in a test run (AddressSanitizer, build.sh --debug --memory: finalize_arrayd float3, float2
-  and int from the mesh builders, TextureData resizes, wav data)
-- The heap grows ~22mb a game ended and started again (tst end_game_cleanup); entities, gpu buffers, textures and
-  tables don't: trace allocations (glibc mtrace, or a flecs os api malloc hook) to tell a leak from flecs pools
-	- could flecs own our mesh data (vertices, indices, colours, uvs are malloc'd arrays in components)? Flecs
-	  allocators, or sparse or vector components with hooks: it might fix the growth, and free on delete
+- Memory: global startup/teardown allocations are still reported by `build.sh --debug --memory`, including wav, shader,
+  font and texture asset data. The game-cycle array, text, queue and model-runner leaks fixed today are in done.md
 
 ### Gameplay and physics
 
-- A bed's respawn point (HomePosition on the player) is lost on load
-- Opening a door swings it through blocks next to it; its collider should follow its mini voxels as it turns
 - Tentacles pierce through terrain
-- Spawning inside blocks: check for it when spawning, and test the unstuck system (with no clip, i.e. after a
-  teleport into the ground)
-- The raycast flickers between blocks: when the camera shakes it shuffles between cubes; once a ray went past the
-  first block of a chunk, round the first chunk. Ideas: cast from a fixed position, not the moving head; 4 rays
-  compared (a square cast); a fixed rotation integral
 - Footsteps are hard to hear unless very loud: the balance, turn the music down a little?
 - Placing the last block lowers the raised arm before its animation ends
 - Body items can go in any slot: check a slot's type before placing (a hand in an arm slot?)
 - An item's count goes up before its world item reaches you
-- A long pause breaks physics: test big frame times
 
 ### Generation and towns
 
 - Houses float: lower them onto the ground
-- One seed should always make the same world
-	- done (594b25b10): rand has a state each thread (zox_rand, zox_srand), so block models seeding and drawing
-	  on workers no longer change each other (one seed made two worlds, tst screenshot alternated)
-	- left: what generates from zox_rand without zox_srand first takes the thread's last state, so depends on
-	  which thread and what ran before: find the world's generators that don't seed (towns, npcs, items, vegetation,
-	  dungeons, names) and seed each from the realm's seed and its position or id
-	- gameplay rand (ai, drops, particles, sounds) can stay unseeded
-	- a test: two runs of one seed, the realm's block colours, town positions and first npcs compared (seed_world)
-- tst town_homes: now and then a door has no town road, with the curved walls (a door near the wall, the lines out
-  of it leave the curve)
-- tst home_foundations since the curved walls, 1 run in 4: once [59] columns of a home's room filled, once [2] steps
-  taller than a block (a home near the curve: its wall's band or a road's ground?)
 
 ### XR
 
@@ -252,8 +192,8 @@ From playing the game: confirm, reproduce in a test, then fix.
   don't work as buttons
 - Window decorations (the SDL window's edge) are missing in windowed mode on the Khadas: test an sdl window and a
   wayland window, maybe compile sdl ourselves
-- Web: npcs are missing; the debug build is stuck on loading a game (-O0 and verbose logs are too slow in a
-  browser): use bsh/web.sh --release --logs meanwhile
+- Web: the debug build is stuck on loading a game (-O0 and verbose logs are too slow in a browser): use
+  bsh/web.sh --release --logs meanwhile
 
 ### Zixel
 

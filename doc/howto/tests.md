@@ -32,6 +32,13 @@ there on its own.
 - **Check what the function does**, not what the world shows later: here, the light it queues back. The world turning
   that into light and a mesh is checked by other tests.
 - **Prove it with the bug back**: put the old code back, see it fail (this one: no light queued), then restore.
+- **Put the unit test beside the behavior's owner.** Generic navigator selection belongs in `ui/navigation` with a generic
+  window (`navigation_begin`), not under dialogues just because that is where the symptom appeared. Keep real feature input
+  in a game test such as `npc_talk`. Do not make a lower module depend on higher-level test helpers.
+- **Free temporary array components after setting them.** `zox_set_ptr` copies the value into the entity; dispose the local
+  afterward, as the mesh/texture helpers and `spawn_text` do. Component move hooks must free a live destination before
+  overwriting it. `cloud_cleanup`, `spawn_queue`, `model_process_cleanup` and the memory-build text lifecycle cover these
+  paths without a game flow.
 
 ## When a world is needed
 
@@ -47,7 +54,9 @@ there on its own.
 - **Read mesh faces with the shared helper**: `zox_tst_chunk_mesh_faces` and `zox_tst_mesh_faces`
   (`src/terrains/voxel/tst/light_helpers.c`) read actual CPU vertices/colors or GPU buffers, with corners and sky/block
   light in the same form. Upload can leave zero-length CPU arrays or remove those components; that is not a blank mesh or
-  a light flash. Include `light_helpers.c` before the test that uses them rather than adding another mesh traversal.
+  a light flash. A direct mesh check can use published `MeshRenderCount` (indices), falling back to CPU `MeshVertices`;
+  do not require CPU vertices from a GPU-only mesh. Include `light_helpers.c` before the test that uses them rather than
+  adding another mesh traversal.
   For hidden-face oracles, use `get_block_materials` and `block_material_hides` for the drawn mesh's material. A nonzero
   voxel is not necessarily a hiding solid: models and other materials differ, and `terrain_voxel_at` returns `-1` for a
   missing chunk.
@@ -65,7 +74,7 @@ there on its own.
 - Run `bash bsh/tests/all.sh` to verify the game across the same eight native test shards as CI. The runner builds once and launches all eight in parallel. Each shard gets a share of the host's CPU cores, one software rendering thread, its own fixture directory and eight network ports.
   Follow the first shard with `tail -f tst/shard_1/run.log`. Results go to `tst/results_1.tsv` through `tst/results_8.tsv`. The runner waits for every shard and returns nonzero if any failed.
   Use `bash bsh/tests/all.sh --nobuild` to repeat a run against the same binary. CI checks platform builds separately. To include that check locally, also run `bash bsh/tst.sh lint_builds`.
-- **Build and test in separate targets when runs overlap**: `zox_tst_dir=<name>` writes logs under `tst/<name>/` and the executable under `bin/tst_<name>/`. Two runners must not use the same output target.
+- **Build and test in separate targets when runs overlap**: `zox_tst_dir=<name>` writes logs under `tst/<name>/` and the executable under `bin/tst_<name>/`. Two runners must not use the same output target. To reuse that binary with `--nobuild` and fresh logs, set both explicitly: `zox_tst_out=tst_<build> zox_tst_dir=tst/<logs> bash bsh/tst.sh <test> --nobuild`.
 - **Regenerate the full report with `bash bsh/tests/report.sh`**. It reads `tst/results.tsv` and replaces `doc/tests.md` with the run's summary, duration bands, failures and per-test timings. Optional arguments are a different TSV and output path: `bash bsh/tests/report.sh tst/results.tsv tst/report_preview.md`.
 - The usual complete sequence is `bash bsh/tst.sh all`, then `bash bsh/tests/report.sh`. The report script returns nonzero when the run had failures.
 

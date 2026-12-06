@@ -4,6 +4,65 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-06
+- [x] Terrain disposal during streaming: `terrain_delete` now performs three same-process deletions while chunks are
+  actively spawning, rather than testing only settled terrain. The small case deleted 56 active chunks and the far-32
+  case 560, without a crash or hang; `end_game_cleanup` separately keeps entity/GPU counts stable across repeated cycles
+- [x] Long-frame physics: `physics_long_frame` drives paused and running bodies with controlled 30-second frames and a
+  fixed 60 Hz resume. Paused drift is zero, the long/resume transition is capped at 0.1 seconds, and ten resumed steps
+  move exactly 10/60; `physics3_motion` and `realm_pause` also pass
+- [x] Solid-block spawn recovery: `terrain_collisions` now includes an explicitly buried body and verifies unsticking
+  with the existing collision path (95 checks), rather than requiring a whole player-spawn game flow
+- [x] Empty-chunk player disabling: the collision fixture also covers an explicitly disabled empty chunk and a dynamic
+  collider. The existing enable/disable behavior was correct and is now pinned by the same 95 collision checks
+- [x] Bed respawn persistence: `SaveDataCharacter` stores `HomePosition` with a `has_home` marker and loads the legacy
+  prefix without inventing a home. `character_home_save` passed 5 checks, `coop_saves` 5 and `bed_respawn` 4
+- [x] World-top block faces: `place_mesh_top` places at the highest voxel and checks the exact upward face's position
+  and normal; both checks pass
+- [x] Homes with filled rooms: seed 2958900311 reproduced 38 water columns in a home whose floor was below water level;
+  it was not a curved-wall intersection. `build_home` now carves the interior before writing its walls, clearing water
+  while preserving the structure. Four pure turned-home antithesis points failed before and `home_roofs` now passes 12
+  checks immediately without a game fixture. The real seed passes `home_foundations` (5 checks, no filled rooms) and
+  `town_homes` (9 checks across 34 homes, including door roads)
+- [x] Seeded generation: character model variants now use the character seed, and block texture generation receives a
+  realm-derived seed instead of reading thread-local random state. `block_seed` passed 3 checks across 32 perturbed
+  random states and `character_model_seed` passed its 32-spawn determinism check
+- [x] Irregular gamepad navigation: selection uses pointer-space neighbours across all open canvas windows rather than
+  child indices. `navigation_spatial` passed 3 exact layout checks, `navigation_begin` 3 and `navigator_inventory` 19
+- [x] Coop resume darkness: `coop_pause` passed 10 checks, including both players' overlays fading back to zero on resume
+- [x] Shared movement ownership: terrain relinking and bounds growth no longer clear sleep, dialogue, death or spawn's
+  movement disable. A Physics `MovementLocks` mask gives chunk, bounds, dialogue, sleep and death independent bits while
+  movement systems keep reading `DisableMovement`. `movement_locks` passes 6 interleaved ownership checks; the formerly
+  failing `bed_sleep` seed 4141390320 now passes all 22, including staying locked while getting off and waking cleanly
+- [x] Terrain raycast stability: `raycast_stability` passed its checks over 256 direct rays with controlled camera
+  movement, pinning stable first-block selection without changing the current raycast implementation
+- [x] Rotating-door collision: doors expose their current rotated bounds and terrain collision uses them. The real
+  `doors` flow passed 42 checks and the collision fixture 95
+- [x] Distant giant NPCs: NPCs hide beyond `terrain_lod_near` and become visible again on return instead of drawing
+  their lowest LOD as giants; `npc_far_hidden` passed 3 direct system checks
+- [x] LOD lighting: coarse samples now use the area-weighted mean of air touching voxel surfaces, not brighter air
+  elsewhere in the coarse cell, shared by CPU and GPU meshing. `lod_lights` proves the in-chunk and cross-chunk
+  antithesis (240/220 whole-cell versus 80/90 touching) and passes 17 checks. `smooth_lights` 14, `gpu_mesh_lights` 13,
+  `lod_floor_lights` 10 and `lod_light_flash` 26 pass. The walking soak passes 9 with zero upward-surface dips or steps;
+  its remaining mixed all-face averages are labelled separately, and its dark-swap assertions remain unchanged
+- [x] Navigation and dialogue: `navigator_grid` now uses the standalone UI canvas and one-frame stick impulses rather than
+  triggering held-stick repeat; right selects 1 and down 5. `keyboard_cancel_menu_system` reads the enabled device's
+  Target instead of the keyboard's missing one. Entering dialogue adds Dirty, so navigators re-enable and select Next.
+  Generic auto-selection belongs in `navigation_begin` under UI; the manual `npc_talk` game test navigates real dialogue
+  with A. `navigator_inventory` passed 19 checks and `quest_dialogue` 21
+- [x] Lifecycle regression coverage: `terrain_delete` passed five times, deleting 56 actively spawning chunks each time,
+  with `stream_unload` also passing. `lighting_disabled` generates and meshes 315 chunks on OpenGL and Vulkan, counting
+  GPU-published `MeshRenderCount` rather than requiring CPU vertices. Five release Vulkan `perf_idle` runs at far 8 with
+  `ZOX_VK_WORKERS=0` passed. The older water_block, place_mesh, door_glow, doorway and slime_pounce solo failures all
+  passed unchanged on the current tree
+- [x] End-game memory and ownership: mesh and texture helpers free temporary arrays after Flecs copies them, spawn_text
+  frees converted text, and TerrainSpawnQueue frees a live move destination. `spawn_process_model` parents its runner to
+  the model so realm deletion reaches it. Palette resize now happens inside the octree lock shared with mesh readers,
+  fixing the sanitizer-reported ColorRGBs use-after-free. Focused cloud, queue, text and model cleanup tests pass;
+  sanitized bone_rebuild passed 9. Four fixed-seed `end_game_cleanup` cycles pass 18 checks with stable entity/GPU counts
+  and 0.8 MB final-cycle heap growth under the tightened 8 MB cap; menu music is excluded from this measurement
+- [x] Focus loss and restoration: SDL unlocks the OS mouse immediately and marks only previously locked mice with
+  MouseLockOnFocus for restoration. `sdl_alt_tab` passes 6 checks on OpenGL and Vulkan, including an already-free mouse
+  staying free; `sdl_mouse_focus` passes 6
 - [x] Settings persistence: core pathing now owns `get_config_directory` on every platform instead of settings having a
   separate desktop-only path, so Android and Web use the shared app saves location. Float settings save with round-trip
   precision instead of one decimal. The `settings_persist` integration test covers boot load, exact save and reload and

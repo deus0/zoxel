@@ -187,6 +187,8 @@ A terrain chunk has a `GravityOctree` beside its voxels, as its `LightOctree`: w
   dt to 0.1s, so it only happens with a `zox_delta_time_override` (see `src/physics/dbg/big_frame.c`).
 - **Forces added during `zoxp_physics` by a later module land next frame**, i.e. `jump_force_system`. Add forces
   before `zoxp_physics` (`zoxp_update`) to have them this frame.
+- **`DisableMovement` is shared read state, not one system's flag.** Use the ownership helpers in
+  [howto/physics.md](../howto/physics.md); `movement_locks` covers interleaved owners.
 - **Adding or removing `Acceleration3D`, `Alpha3D`, `Frictioned` or `Grounded` changes which system moves a
   body** (see the table). If you write a new movement system, exclude the others' bodies (`[none] !...`)
   or bodies move twice.

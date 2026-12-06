@@ -76,7 +76,9 @@ Each vertex of a terrain face is lit by the air around it, not by the face's one
   while the room was dark. This is the same rule as a shut door's own brightness (below). The cpu has no block datas
   here, so it applies to an open door too: there both sides are lit through it, and the darker is close to the other.
 - Lights are read from a smooth grid: the chunk's lights and voxels with a voxel of border from its 26 neighbours,
-  flattened once a mesh (fun/smooth_grid.c). A coarse light counts as its leaves' brightest.
+  flattened once a mesh (fun/smooth_grid.c). A coarse light is the area-weighted mean of its air touching voxel
+  surfaces, not unrelated brighter air elsewhere in its cell. `lod_lights` checks the touching layers in and across
+  chunks against that whole-cell antithesis.
 - Gpu meshing reads the same grid in its compute shader (fun/gpu.c, sys/gpu_mesh.c), and tst gpu_mesh_lights
   compares the two.
 

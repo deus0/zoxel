@@ -14,6 +14,10 @@ Test captures initially used the desktop-relative `../../tst`, then an untermina
 
 Lowering `terrain_depth` without moving fixture coordinates is not a valid optimization. A chunk's side is `1 << depth`, so a floor at `y = 4` belongs to layer 0 at depth 3, not to the layer-1-only fixture. The first depth-3 floor test therefore queued its floor into nonexistent chunks and drew nothing. Moving it to `y = 12` reached the chunks, but the two-depths-coarser floor then measured much darker than full detail, so it was not the same lighting fixture. Recompute chunk and local coordinates for the new depth, and keep the original depth when exact LOD sampling is part of the assertion. Use a lower depth only after proving the smaller fixture preserves the regression checks and antithesis.
 
+## Tests belong beside the owning module, 2026-12-06
+
+A generic navigator auto-selection test was initially placed under dialogues because that was where the symptom appeared. That couples a lower-layer unit test to a higher feature and leaves the owning module without its own regression coverage. Put the minimal test beside the behavior it checks: a generic window and navigator under `ui/navigation`, using the existing `NavigationElement` tag and only lower-layer fixtures. Keep real input and feature integration in a game test such as `npc_talk`; neither layer replaces the other. Apply this placement rule to future tests rather than adding to the collection of higher-module tests awaiting refactoring.
+
 ## Test counters must identify their subject, 2026-12-04
 
 `punch_wind_up` counted every melee hit in the world, so an NPC fighting nearby could fail the player's single-hit check. Count hits through the character's `PlayerLink`, not a global total alone. Timing assertions must also use the scenario's units: the hit is allowed two frames, so `2 * zox_delta_time` is meaningful at CI frame rates while a fixed 0.1 seconds is not.
