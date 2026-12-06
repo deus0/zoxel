@@ -21,6 +21,7 @@ zoxc_byte(DeviceButtonType);
 zoxc_byte(RealButtonIndex);
 zoxc_byte(DeviceLayout);
 zoxc_byte(MouseLock);
+zox_tag(MouseLockOnFocus);  // locked when focus was lost; restore that lock on focus gained
 zoxc_byte(DeviceMode);
 zoxc_byte(LastDeviceMode);
 zoxc_byte(DeviceModeDirty);
@@ -58,6 +59,7 @@ void zox_components_inputs(ecs *world) {
     zoxd_byte(RealButtonIndex);
     zoxd_byte(DeviceLayout);
     zoxd_byte(MouseLock);
+    zoxd_tag(MouseLockOnFocus);
     zoxd_byte(DeviceMode);
     zoxd_byte(LastDeviceMode);
     zoxd_byte(DeviceModeDirty);

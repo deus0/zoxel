@@ -90,6 +90,7 @@ void sdl_events_system(iter* it) {
                 zox_log("SDL Text Input: %s", sdl_event_text(&event));
             }
         } else if (sdl_event_window_focus_gained(&event)) {
+            sdl_mouse_focus(world, 1);
             enable_time();
             // back from a minimize (fullscreen minimizes on focus loss) too: wayland may never send restored,
             //  and it stayed frozen (not rendering, time paused). Does nothing if nothing was disposed
@@ -109,6 +110,7 @@ void sdl_events_system(iter* it) {
         } else if (sdl_event_window_minimized(&event) ||
             sdl_event_background_entered(&event)
         ) {
+            sdl_mouse_focus(world, 0);
             opengl_dispose_resources(world);
             if (!background) {
                 disable_time();
@@ -117,6 +119,7 @@ void sdl_events_system(iter* it) {
                 zox_log("App Frozen [%s]", zox_getn(e));
             }
         } else if (sdl_event_window_focus_lost(&event)) {
+            sdl_mouse_focus(world, 0);
             if (!background) {
                 disable_time();
             }

@@ -277,10 +277,10 @@ void zox_tst_navigator_check(ecs* world) {
     zox_tst_check(zox_tst_nav2_resumed, "Start again didn't resume the game, the pause menu gone");
 }
 
-// tst: navigator_grid, a gamepad's stick steps a grid (element_navigation_system): a window of 4 x 3 frames, their
-//  icons NavigationElements as a datagrid's; the first selected, the stick right one along, down a row (4); the
-//  stick's x as SDL's (right is -x); the selected icon's tooltip under it (tooltip_navigated_system), not at the
-//  still mouse
+// tst: navigator_grid, a gamepad's stick steps a grid (element_navigation_system): a window of 4 x 3 frames on the
+//  standalone UI canvas, their icons NavigationElements as a datagrid's; the first selected, one-frame stick impulses
+//  right one along and down a row (4), shorter than the held-stick repeat; the stick's x as SDL's (right is -x); the
+//  selected icon's tooltip under it (tooltip_navigated_system), not at the still mouse
 #define zox_tst_nav2_grid_size ((byte2) { 4, 3 })
 entity zox_tst_nav2_grid = 0;
 int2 zox_tst_nav2_tip_off = { 999, 999 };   // the tooltip's top right from the selected icon's bottom right
@@ -310,14 +310,17 @@ static entity zox_tst_nav2_grid_spawn(ecs* world, entity canvas) {
 
 byte zox_tst_navigator_grid_ready(ecs* world) {
     if (zox_tst_nav2_stage == 0) {
-        if (!zox_tst_player_spawn_ready(world)) {
+        if (!zox_tst_ui_fixture_canvas(world)) {
             return 0;
         }
-        zox_tst_pad = zox_tst_spawn_pad(world, zox_players[0]);
+        zox_tst_pad = zox_tst_spawn_pad(world, dbg_player);
+        zox_remove(zox_tst_pad, Disabled);
+        zox_setv(dbg_player, DeviceMode, zox_device_mode_gamepad);
         zox_tst_nav2_next();
         return 0;
     }
-    const entity player = zox_players[0];
+    const entity player = dbg_player;
+    zox_setv(player, DeviceMode, zox_device_mode_gamepad);
     const int f = ++zox_tst_nav2_frames;
     zox_tst_progress(zox_tst_nav2_stage * 1000 + f);
     memset(zox_tst_pad_held, 0, sizeof(zox_tst_pad_held));
@@ -325,13 +328,10 @@ byte zox_tst_navigator_grid_ready(ecs* world) {
     static entity first = 0;
     switch (zox_tst_nav2_stage) {
         case 1:
-            zox_tst_waiting = "the gamepad's mode";
-            zox_tst_pad_held[zox_btn_y] = (f % 20) < 4;
-            if (zox_getv(player, DeviceMode) == zox_device_mode_gamepad) {
-                first = zox_tst_nav2_grid_spawn(world, zox_get_link(world, player, CanvasLink));
-                zox_tst_nav2_next();
-            }
-            return f > 600;
+            zox_tst_waiting = "the grid fixture";
+            first = zox_tst_nav2_grid_spawn(world, zox_get_link(world, player, CanvasLink));
+            zox_tst_nav2_next();
+            return 0;
         case 2:
             zox_tst_waiting = "the grid's first icon selected, the stick right, then down";
             if (f == 20) {
@@ -340,7 +340,7 @@ byte zox_tst_navigator_grid_ready(ecs* world) {
             if (f == 30) {
                 zox_tst_nav2_grid_first = zox_tst_nav2_grid_index(world, zox_tst_nav2_grid);
             }
-            zox_tst_pad_stick = (f >= 32 && f < 38) ? (float2) { -1, 0 } : (f >= 62 && f < 68) ? (float2) { 0, -1 } : float2_zero;
+            zox_tst_pad_stick = f == 32 ? (float2) { -1, 0 } : f == 62 ? (float2) { 0, -1 } : float2_zero;
             if (f == 58) {
                 zox_tst_nav2_grid_right = zox_tst_nav2_grid_index(world, zox_tst_nav2_grid);
             }
@@ -379,7 +379,7 @@ void zox_tst_navigator_grid_check(ecs* world) {
 
 void zox_tsts_navigator(ecs* world) {
     zox_tst_add("navigator_grid", zox_tst_navigator_grid_ready, zox_tst_navigator_grid_check, 120);
-    zox_tst_set_setup("navigator_grid", zox_tst_level_setup, 0);
+    zox_tst_set_setup("navigator_grid", NULL, 1);
     // before the main thread readers in zoxp_spawn (navigator_shift_system), no merge between them: it writes in
     //  place, as gamepad_extract_system does
     zox_system_1(zox_tst_pad_system, zoxp_begin, 0);

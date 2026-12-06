@@ -1,3 +1,21 @@
+void sdl_mouse_focus(ecs* world, byte focused) {
+    zox_each_begin(MouseLock);
+        if (zox_is_prefab(e)) {
+            continue;
+        }
+        if (!focused) {
+            zox_set_tag(e, MouseLockOnFocus, zox_getv(e, MouseLock));
+            zox_setv(e, MouseLock, 0);
+        } else if (zox_has(e, MouseLockOnFocus)) {
+            zox_setv(e, MouseLock, 1);
+            zox_remove(e, MouseLockOnFocus);
+        }
+    zox_each_end();
+    if (!focused && zox_valid(main_app) && zox_has(main_app, SDLWindow)) {
+        zox_sdl_set_relative_mouse_mode(zox_getv(main_app, SDLWindow), 0);
+    }
+}
+
 void mouse_constrain_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;

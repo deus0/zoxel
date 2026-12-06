@@ -98,6 +98,7 @@ static inline void zox_tst_qd_begin(ecs* world, entity player, entity character,
     zox_tst_qd_ui = spawn_dialogue_ui(world, canvas, character, zox_tst_qd_npc);
     link_dialogue_run_to_ui(world, zox_tst_qd_process, zox_tst_qd_ui);
     zox_setv(player, PlayerState, zox_player_state_dialogue_begin);
+    zox_add(player, Dirty);
     follow_target(world, zox_tst_qd_npc, character, 0.9f);   // as dialogue_begin_system: the npc turns to them
     zox_tst_qd_settled = 0;
 }

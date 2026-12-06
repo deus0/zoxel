@@ -33,7 +33,7 @@ void player_dialogue_system(iter* it) {
             if (mouse) {
                 zox_setv(mouse, MouseLock, 0);
             }
-            zox_add(character, DisableMovement);
+            movement_lock(world, character, movement_lock_dialogue);
         } else if (state->value == zox_player_state_dialogue_end) {
             state->value = zox_player_state_play_trigger; // zox_player_state_playing;
             zox_setv(e, PlayerStateDirty, zox_dirty_trigger);
@@ -44,7 +44,7 @@ void player_dialogue_system(iter* it) {
             if (mouse) {
                 zox_setv(mouse, MouseLock, 1);
             }
-            zox_remove(character, DisableMovement);
+            movement_unlock(world, character, movement_lock_dialogue);
         }
     }
     zox_sys_on_end();

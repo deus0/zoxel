@@ -86,7 +86,7 @@ void keyboard_cancel_menu_system(iter* it) {
                         continue;
                     }
                     if (zox_has(device, Target)) {
-                        target = zox_getv(e, Target);
+                        target = zox_getv(device, Target);
                         if (zox_valid(target)) {
                             break;
                         }

@@ -87,6 +87,7 @@ void dialogue_begin_system(iter* it) {
             dialogue_process,
             dialogue_ui);
         zox_setv(player, PlayerState, zox_player_state_dialogue_begin);
+        zox_add(player, Dirty);
         follow_target(
             world,
             npc,

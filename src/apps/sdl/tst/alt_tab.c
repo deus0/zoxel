@@ -2,11 +2,15 @@
 //  - fullscreen minimizes on focus loss: it disposes gpu resources, stops rendering and time
 //  - wayland may never send restored, so gaining focus again restores it (apps/sdl/sys/events.c)
 //  - pushes real sdl window events (minimized, focus lost, then focus gained) through sdl_events_system
-//  - checks: minimized, it stops rendering; focus back, it renders and time runs again
+//  - checks: minimized, it stops rendering; focus loss unlocks the mouse; focus back restores rendering, time and only
+//    a previously locked mouse's lock
 //  - run: bash bsh/tst.sh sdl_alt_tab
 int zox_tst_sat_stage = 0;
 int zox_tst_sat_frames = 0;
 byte zox_tst_sat_froze = 0, zox_tst_sat_rendering = 0, zox_tst_sat_time = 0;
+byte zox_tst_sat_unlocked = 0, zox_tst_sat_relocked = 0;
+entity zox_tst_sat_mouse = 0;
+entity zox_tst_sat_mouse_free = 0;
 
 void zox_tst_sat_push(ecs* world, Uint32 type) {
     SDL_Window* window = zox_valid(main_app) ? zox_getv(main_app, SDLWindow) : NULL;
@@ -32,6 +36,11 @@ byte zox_tst_sdl_alt_tab_ready(ecs* world) {
         if (zox_tst_sat_frames < 10 || !rendering) {
             return 0;
         }
+        zox_tst_sat_mouse = zox_new();
+        zox_add(zox_tst_sat_mouse, MouseLock);
+        zox_setv(zox_tst_sat_mouse, MouseLock, 1);
+        zox_tst_sat_mouse_free = zox_new();
+        zox_setv(zox_tst_sat_mouse_free, MouseLock, 0);
         zox_tst_sat_push(world, SDL_EVENT_WINDOW_FOCUS_LOST);
         zox_tst_sat_push(world, SDL_EVENT_WINDOW_MINIMIZED);
         zox_tst_sat_stage = 1;
@@ -44,6 +53,7 @@ byte zox_tst_sdl_alt_tab_ready(ecs* world) {
             return 0;
         }
         zox_tst_sat_froze = !rendering && minimized;
+        zox_tst_sat_unlocked = zox_getv(zox_tst_sat_mouse, MouseLock) == 0;
         // back in: only focus, no restored (as wayland)
         zox_tst_sat_push(world, SDL_EVENT_WINDOW_FOCUS_GAINED);
         zox_tst_sat_stage = 2;
@@ -56,6 +66,7 @@ byte zox_tst_sdl_alt_tab_ready(ecs* world) {
     }
     zox_tst_sat_rendering = rendering && !minimized;
     zox_tst_sat_time = updating_time;
+    zox_tst_sat_relocked = zox_getv(zox_tst_sat_mouse, MouseLock) == 1;
     return 1;
 }
 
@@ -64,4 +75,7 @@ void zox_tst_sdl_alt_tab_check(ecs* world) {
     zox_tst_check(zox_tst_sat_froze, "minimized, it kept rendering (the test's events didn't arrive?)");
     zox_tst_check(zox_tst_sat_rendering, "focus back (no restored event), it's still not rendering: stuck");
     zox_tst_check(zox_tst_sat_time, "focus back, time is still paused: stuck");
+    zox_tst_check(zox_tst_sat_unlocked, "focus loss left the game's mouse locked");
+    zox_tst_check(zox_tst_sat_relocked, "focus back didn't restore the mouse's previous lock");
+    zox_tst_check(zox_getv(zox_tst_sat_mouse_free, MouseLock) == 0, "focus back locked a mouse that was already free");
 }

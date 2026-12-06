@@ -1,14 +1,3 @@
-// the grid a navigated element's in (a datagrid's icon: icon, frame, grid), its columns, 0 if none
-static inline byte navigation_grid_columns(ecs* world, entity e) {
-    for (int depth = 0; depth < 3 && zox_valid(e); depth++) {
-        e = zox_get_parent(world, e);
-        if (zox_valid(e) && zox_has(e, GridSize)) {
-            return zox_getv(e, GridSize).x;
-        }
-    }
-    return 0;
-}
-
 // an element's centre on the screen (pointer space, y up), 0 if it's not a shown 2D one
 static inline byte navigation_centre(ecs* world, const CanvasViewport* viewport, entity e, float2* centre) {
     if (!zox_has(e, Position2) || !zox_has(e, LayoutSize) || (zox_has(e, RenderDisabled) && zox_getv(e, RenderDisabled))) {
@@ -19,9 +8,10 @@ static inline byte navigation_centre(ecs* world, const CanvasViewport* viewport,
     return 1;
 }
 
-// off its window's edge: the closest element that way in another open window of its canvas (the inventory's last
-//  row down to the action bar), 0 if none; dir is on the screen, y up
-static entity navigation_step_window(ecs* world, entity current, entity window, float2 dir) {
+static inline byte navigation_in_hidden(ecs* world, entity e, entity window);
+
+// the closest element that way across every open window of its canvas, including its own; dir is on the screen, y up
+static entity navigation_step_canvas(ecs* world, entity current, entity window, float2 dir) {
     const entity canvas = zox_get_parent_by_id(world, window, zox_id(Canvas));
     CanvasViewport viewport;
     float2 from;
@@ -35,13 +25,16 @@ static entity navigation_step_window(ecs* world, entity current, entity window, 
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity other = it.entities[i];
-            if (other == window || !zox_has(other, Window) || zox_has(other, UIClosing)) {
+            if (!zox_has(other, Window) || zox_has(other, UIClosing)) {
                 continue;
             }
             entity elements[zox_children_capacity];
             const uint count = zox_get_children_by_id_recursive(world, other, elements, zox_children_capacity,
                 zox_id(NavigationElement), 0);
             for (uint j = 0; j < count; j++) {
+                if (elements[j] == current || navigation_in_hidden(world, elements[j], other)) {
+                    continue;
+                }
                 float2 to;
                 if (!navigation_centre(world, &viewport, elements[j], &to)) {
                     continue;
@@ -84,8 +77,8 @@ static inline entity navigation_active_tab(ecs* world, const entity* children, u
     return 0;
 }
 
-// the stick steps the selection through its window's NavigationElements: up and down one, in a grid (a datagrid's
-//  icons) left and right one and up and down a row (its columns); a stick's x as SDL has it, right is -x
+// the stick picks the closest NavigationElement that way across its canvas, in its window or another open one; a stick's
+//  x as SDL has it, right is -x
 // todo: fix this, Target moved to zevices
 void element_navigation_system(iter* it) {
     zox_sys_on_begin();
@@ -169,9 +162,7 @@ void element_navigation_system(iter* it) {
                 left_stick.y,
                 timer->value);
         }
-        // in a grid the stick's x steps too (elsewhere it's the selection's own: a slider's)
-        const byte columns = navigation_grid_columns(world, current->value);
-        const byte sideways = columns && float_abs(left_stick.x) > float_abs(left_stick.y);
+        const byte sideways = float_abs(left_stick.x) > float_abs(left_stick.y);
         const float amount = sideways ? float_abs(left_stick.x) : float_abs(left_stick.y);
         // If no input
         if (amount <= restore_joystick_cutoff) {
@@ -246,63 +237,24 @@ void element_navigation_system(iter* it) {
         if (sideways) {
             direction = left_stick.x < 0 ? 1 : -1;
         } else if (left_stick.y >= ui_navigation_joystick_cutoff) {
-            direction = columns ? -columns : -1;
+            direction = -1;
         } else if (left_stick.y <= -ui_navigation_joystick_cutoff) {
-            direction = columns ? columns : 1;
+            direction = 1;
         }
         if (!direction) {
             continue;
         }
-        // TODO: Get closest uis and their directions for directional navigation
-        // This is just a quick fix
-        const int next_index = (int) selected_index + direction;
-        const entity current_parent = zox_get_parent(world, current->value);
+        const float2 dir = sideways ? (float2) { direction, 0 } : (float2) { 0, direction < 0 ? 1 : -1 };
         // a tab strip is a row (LB and RB step it: navigation_tabs_system): down from a tab, its list's first, up from
         //  there, the shown tab
-        if (zox_has(current->value, TabButton) && !sideways) {
-            if (direction > 0) {
-                for (uint j = 0; j < children_length && !target; j++) {
-                    if (!zox_has(children[j], TabButton)) {
-                        target = children[j];
-                    }
+        if (zox_has(current->value, TabButton) && !sideways && direction > 0) {
+            for (uint j = 0; j < children_length && !target; j++) {
+                if (!zox_has(children[j], TabButton)) {
+                    target = children[j];
                 }
-            } else {
-                target = navigation_step_window(world, current->value, window, (float2) { 0, 1 });
-            }
-        } else if (next_index < 0 || next_index >= (int) children_length) {
-            // past its window's ends: into the next window that way
-            const float2 dir = sideways ? (float2) { direction, 0 } : (float2) { 0, direction < 0 ? 1 : -1 };
-            target = navigation_step_window(world, current->value, window, dir);
-        } else if (zox_has(current->value, ChildIndex)) {
-            // a list's (or grid's) neighbour by its index, among its siblings (its parent's: another list's, or the
-            //  tab strip's, share the indexes)
-            const int index = (int) zox_getv(current->value, ChildIndex) + direction;
-            byte found = 0;
-            for (uint j = 0; j < children_length; j++) {
-                const entity e2 = children[j];
-                if (e2 != current->value && zox_has(e2, ChildIndex) && zox_get_parent(world, e2) == current_parent &&
-                    (int) zox_getv(e2, ChildIndex) == index) {
-                    target = e2;
-                    found = 1;
-                    break;
-                }
-            }
-            // its list's end: the window's next element that way, not a sibling (up into the tabs: the shown one)
-            for (int j = next_index; !found && j >= 0 && j < (int) children_length; j += direction) {
-                if (zox_get_parent(world, children[j]) == current_parent) {
-                    continue;
-                }
-                found = 1;
-                target = zox_has(children[j], TabButton) ? navigation_active_tab(world, children, children_length) :
-                    children[j];
-            }
-            if (!found) {
-                const float2 dir = sideways ? (float2) { direction, 0 } : (float2) { 0, direction < 0 ? 1 : -1 };
-                target = navigation_step_window(world, current->value, window, dir);
             }
         } else {
-            target = zox_has(children[next_index], TabButton) && direction < 0 ?
-                navigation_active_tab(world, children, children_length) : children[next_index];
+            target = navigation_step_canvas(world, current->value, window, dir);
         }
         if (target && target != current->value) {
             raycaster_select_element(

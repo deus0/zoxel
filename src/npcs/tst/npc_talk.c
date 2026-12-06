@@ -1,5 +1,5 @@
 // game test: npc_talk (bsh/game_tests/run.sh npc_talk), talking to an npc as a player does: aimed at it, a right click,
-//  Next clicked with the fake mouse till the dialogue ends (controllers3/sys/dialogue_begin.c, dialogues)
+//  then its gamepad's Next selected automatically and A pressed till the dialogue ends
 //  - an npc held ahead of the player at eye height, the player turned to it, its camera level, first person
 //  - its right click is the trigger set (TriggerActionB, as touch's Speak): the fake mouse's right button never reached
 //    player3d_trigger_system (todo: find why, then press it)
@@ -13,6 +13,7 @@ int zox_tst_talk_stage = 0;
 int zox_tst_talk_frames = 0;
 int zox_tst_talk_click = 0;
 int zox_tst_talk_lines = 0;
+int zox_tst_talk_navigation_errors = 0;
 entity zox_tst_talk_npc = 0;
 float3 zox_tst_talk_place;
 
@@ -47,8 +48,8 @@ byte zox_tst_npc_talk_ready(ecs* world) {
     const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
     const entity camera = zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
     const entity ui = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(DialogueUI)) : 0;
-    const int2 centre = int2_half(zox_getv(canvas, LayoutSize));
     zox_tst_talk_frames++;
+    memset(zox_tst_pad_held, 0, sizeof(zox_tst_pad_held));
     zox_tst_progress(zox_tst_talk_stage * 1000 + zox_tst_talk_lines * 100 + zox_tst_talk_frames);
     switch (zox_tst_talk_stage) {
         case 0: {
@@ -69,6 +70,10 @@ byte zox_tst_npc_talk_ready(ecs* world) {
             if (!zox_tst_talk_npc) {
                 return 0;
             }
+            zox_tst_pad = zox_tst_spawn_pad(world, player);
+            zox_remove(zox_tst_pad, Disabled);
+            zox_setv(player, DeviceMode, zox_device_mode_gamepad);
+            player_state_navigators(world, player, zox_player_state_playing);
             // ahead of the player, near enough to reach
             const float3 forward = float4_rotate_float3(zox_getv(character, Rotation3D), (float3) { 0, 0, 1 });
             zox_tst_talk_place = float3_add(zox_getv(character, Position3D), float3_scale(forward, 1.0f));
@@ -78,7 +83,6 @@ byte zox_tst_npc_talk_ready(ecs* world) {
         case 1:
             zox_tst_waiting = "the npc held ahead, the player aimed at it";
             zox_tst_talk_hold(world, character, camera);
-            zox_tst_mouse(centre, 0);
             if (zox_tst_talk_frames < 30) {
                 return 0;
             }
@@ -94,40 +98,41 @@ byte zox_tst_npc_talk_ready(ecs* world) {
             if (!ui) {
                 return zox_tst_talk_frames > 240;
             }
-            zox_tst_mouse(centre, 0);
             zox_tst_check(zox_getv(player, PlayerState) != zox_player_state_playing, "talking, the player is still playing");
             zox_tst_talk_next();
             return 0;
         case 3: {
-            // each line: its Next button shows once typed, clicked
-            zox_tst_waiting = "the dialogue's Next shown, clicked, till it closes";
+            // each line: Next is selected once it shows, A pressed and released
+            zox_tst_waiting = "the dialogue's Next selected and pressed, till it closes";
             if (!ui) {
                 zox_tst_talk_next();
                 return 0;
             }
             const entity next = zox_get_child_by_id_recursive(world, ui, zox_id(DialogueButton));
-            int2 point;
-            if (!zox_valid(next) || zox_getv(next, RenderDisabled) || !zox_tst_ui_pointer_position(world, canvas, next, &point)) {
+            if (!zox_valid(next) || zox_getv(next, RenderDisabled)) {
                 return 0;
             }
-            if (!zox_tst_ui_click_at(point, &zox_tst_talk_click)) {
+            zox_tst_talk_navigation_errors += zox_has(zox_tst_pad, NavigatorDisabled) || zox_getv(zox_tst_pad, Target) != next;
+            zox_tst_pad_held[zox_btn_a] = zox_tst_talk_click >= 2 && zox_tst_talk_click < 6;
+            if (++zox_tst_talk_click < 6) {
                 return 0;
             }
+            zox_tst_talk_click = 0;
             zox_tst_talk_lines++;
             zox_tst_talk_frames = 0;
             return zox_tst_talk_lines > zox_tst_talk_max_lines;
         }
         case 4:
             zox_tst_waiting = "playing again";
-            zox_tst_mouse_end();
             return zox_getv(player, PlayerState) == zox_player_state_playing;
     }
     return 1;
 }
 
 void zox_tst_npc_talk_check(ecs* world) {
-    zox_tst_mouse_end();
     zox_tst_check(zox_tst_talk_npc, "no npc to talk to");
+    zox_tst_check(!zox_tst_talk_navigation_errors, "[%i] dialogue lines had a disabled navigator or Next unselected",
+        zox_tst_talk_navigation_errors);
     zox_tst_check(zox_tst_talk_stage >= 3, "the right click opened no dialogue (stage [%i])", zox_tst_talk_stage);
     zox_tst_check(zox_tst_talk_lines >= 1 && zox_tst_talk_lines <= zox_tst_talk_max_lines,
         "[%i] lines clicked through", zox_tst_talk_lines);
