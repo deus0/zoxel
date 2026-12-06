@@ -1,3 +1,5 @@
+static entity motion_render_disabled = 0;
+
 void set_rotation_recursive(ecs* world, entity e, float4 rotation) {
     if (!zox_valid(e)) {
         return;
@@ -22,10 +24,13 @@ void billboard_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
     zox_sys_world();
-    zox_sys_query();
-    zox_sys_query_begin();
+    ecs_query_t* query = it->ctx;
+    if (!query) {
+        return;
+    }
+    ecs_iter_t it2 = ecs_query_iter(world, query);
     uint cameras_count = 0;
-    while (zox_sys_query_loop()) {
+    while (ecs_query_next(&it2)) {
         cameras_count += it2.count;
     }
     entity cameras[cameras_count];
@@ -33,7 +38,7 @@ void billboard_system(iter* it) {
     float4 camera_rotations[cameras_count];
     int camera_count = 0;
     it2 = ecs_query_iter(world, query);
-    while (zox_sys_query_loop()) {
+    while (ecs_query_next(&it2)) {
         zox_sys_begin_2();
         zox_sys_in_2(Position3D);
         zox_sys_in_2(Rotation3D);
@@ -47,19 +52,20 @@ void billboard_system(iter* it) {
             camera_count++;
         }
     }
-    zox_sys_query_end();
+
     if (!cameras_count) {
         return;
     }
     zox_sys_begin();
-    zox_sys_in(RenderDisabled);
     zox_sys_in(Position3D);
     zox_sys_out(Rotation3D);
     for (int i = 0; i < it->count; i++) {
-        zox_sys_i(RenderDisabled, disabled);
+        zox_sys_e();
+        const byte disabled = motion_render_disabled && zox_has_id(e, motion_render_disabled) &&
+            *(const byte*) zox_get_id(e, motion_render_disabled);
         zox_sys_i(Position3D, position);
         zox_sys_o(Rotation3D, rotation);
-        if (disabled->value) {
+        if (disabled) {
             continue;
         }
         float4 closest_rotation = quaternion_identity;
@@ -86,7 +92,6 @@ void billboard_system(iter* it) {
                     0
                 }));*/
         rotation->value = closest_rotation;
-        zox_sys_e();
         // set_rotation_recursive(world, e, closest_rotation);
 
         float3 world_scale = zox_has(e, Scale3) ?

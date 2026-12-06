@@ -34,6 +34,12 @@ void zox_tsts_xr(ecs* world) {
     zox_tsts_xr_navigator(world);
     zox_tsts_xr_look_down(world);
     zox_tsts_xr_actions(world);
+    zox_tsts_xr_huds(world);
+    zox_tsts_xr_stats(world);
+    zox_tsts_xr_actionbar(world);
+    zox_tsts_xr_window_follow(world);
+    zox_tsts_xr_billboards(world);
+    zox_tsts_xr_pointing(world);
 #ifdef zox_tests
     zox_tsts_xr_continue(world);
 #endif

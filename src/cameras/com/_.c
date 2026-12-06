@@ -5,7 +5,6 @@ zox_tag(Camera3);
 zox_tag(Underwater);        // a 3D camera inside water (src/terrains/voxel/sys/water_view.c): blue fog, muffled sounds
 zox_tag(CameraUI);
 zox_tag(XrCamera);          // renders per eye (xr: a headset or the simulator), not as a screen camera
-zox_tag(ElementBillboard);
 zox_tag(Perspective);
 zox_tag(Orthographic);
 zoxc_byte(CameraState);
@@ -53,7 +52,6 @@ void zox_components_cameras(ecs *world) {
     zoxd_tag(Underwater);
     zoxd_tag(CameraUI);
     zoxd_tag(ViewportCamera);
-    zoxd_tag(ElementBillboard);
     zoxd_tag(Perspective);
     zoxd_tag(Orthographic);
     zoxd_byte(CameraState);

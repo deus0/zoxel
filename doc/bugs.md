@@ -91,10 +91,8 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 - play test 2026-12-01:
 - play test 2026-11-20:
-	- cloth sticks to a forearm: part of the shirt follows it (a shirt should move as one piece)
 	- the crack overlay is missing in coop (the second player's screen), not reproduced: tst coop_block_crack shows
 	  both players' cracks, software and --gpu. Hit by melee or a skill? Near the first player or far? Which build?
-	- players can talk to each other, but the second player didn't take part
 - The second player flying away, off the minimap, crashed the game (2026-11-19), not reproduced: tst
   coop_map_markers flies them 6000 blocks off (tiny, the whole world, --stress) without a crash. Which build and
   platform, was the map open, flying up or along?
@@ -102,15 +100,6 @@ From playing the game: confirm, reproduce in a test, then fix.
   and LB) with an item in hand and a tooltip up; no core dump left. How were they switched (keys, mouse, gamepad),
   in split screen? Maybe the gamepad item pick up abort (fixed in a179f4344); coop_respawn_navigator (a death and
   respawn first) doesn't crash either
-- 3D huds in XR:
-	- the stats panel, actionbar and minimap spawn in the same spot
-		- the stats panel: spawn it over your right hand when you look at it for a few seconds, fade it out after
-	- the actionbar should stay below your head, so you see it looking down; it didn't follow the player
-	- the minimap: remove it in XR for now (the map is there), keep it in the normal game
-	- uis sometimes spawn overlapping the taskbar, and not always in front of the camera
-	- billboards are rotated: align them to the camera; tests for billboards, polish them
-	- tooltips in 3D look wrong
-	- last: a 3D mouse option, switched to when the stick moves it
 
 ## Game bugs
 

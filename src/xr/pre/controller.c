@@ -11,6 +11,7 @@ entity spawn_prefab_xr_controller(ecs* world) {
     zox_setv(e, Target, 0);
     zox_setv(e, Position3D, float3_zero);
     zox_setv(e, Rotation3D, float4_identity);
+    zox_add(e, ElementRaycaster);
     return e;
 }
 
@@ -33,9 +34,11 @@ entity spawn_xr_controller(ecs* world, entity player, byte hand) {
         spawn_device_button(world, prefab_zevice_button, e, buttons[i], i);
     }
     spawn_zevice_stick(world, e, hand, hand);
+    spawn_zevice_pointer(world, prefab_zevice_pointer, e, 0, 0);
     // the right hand navigates the ui (its stick) and clicks (A, its trigger), one selection between the hands
     if (right) {
         prefab_add_navigator(world, e);
+        zox_add(e, RightHand);
     }
     return e;
 }

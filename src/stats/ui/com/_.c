@@ -7,6 +7,7 @@ zox_tag(StatIconLabel);
 zox_tag(StatBars);
 zox_tag(HealthbarLink);
 zox_tag(StatPlusButton);    // spends a stat point on an attribute
+zoxc_double(StatHandLookAt); // 3D: when looking at the right hand began, -1 after fading until the look away
 
 void zox_components_stats_ui(ecs* world) {
     zoxd_tag(Statbar);
@@ -18,6 +19,7 @@ void zox_components_stats_ui(ecs* world) {
     zoxd_tag(StatBars);
     zoxd_nf_link(HealthbarLink);
     zoxd_tag(StatPlusButton);
+    zoxd_double(StatHandLookAt);
 }
 
 // quick fix for now

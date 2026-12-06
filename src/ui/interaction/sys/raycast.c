@@ -44,7 +44,9 @@ void element_raycast_system(iter* it) {
             continue;
         }
         byte dmode = zox_getv(player, DeviceMode);
-        byte raycaster_mode =
+        const entity pointer_canvas = zox_get_link(world, e, CanvasLink);
+        const byte raycast3D = zox_valid(pointer_canvas) && zox_has(pointer_canvas, Canvas3);
+        byte raycaster_mode = raycast3D ||
             dmode == zox_device_mode_touchscreen ||
             (!keyboard_navigation_mode &&
             dmode == zox_device_mode_keyboardmouse);
@@ -65,11 +67,18 @@ void element_raycast_system(iter* it) {
                 shared_canvas = c;
             }
         }
+        if (raycast3D) {
+            canvas = pointer_canvas;
+            shared_canvas = 0;
+        }
         if (!zox_valid(canvas)) {
             continue;
         }
         CanvasViewport viewport;
-        if (!get_canvas_viewport(world, canvas, &viewport)) {
+        if (raycast3D) {
+            viewport = (CanvasViewport) { .position = int2_zero, .size = zox_getv(canvas, LayoutSize),
+                .aspect_ratio = 1 };
+        } else if (!get_canvas_viewport(world, canvas, &viewport)) {
             continue;
         }
         int2 position = ray_position->value;

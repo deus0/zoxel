@@ -58,6 +58,10 @@ entity spawn_menu_actions(
         0,
         action_index);
     zox_add(e, MenuActions);
+    if (zox_huds3D) {
+        zox_link(world, e, FollowTargetLink, zox_get_link(world, player, CameraLink));
+        zox_setv(e, FollowOffset, ((float3) { 0, -0.4f, -huds3_distance }));
+    }
     spawn_castbar(world, e, character, frame_size, label_font_size);
     return e;
 }

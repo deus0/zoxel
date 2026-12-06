@@ -1,9 +1,8 @@
-#include "ui_trail.c"
 #include "elementbar3.c"
 #include "spawn_text.c"
-#include "billboards.c"
 #include "mesh.c"
 #include "render.c"
+#include "raycast.c"
 
 void zox_systems_elements3D(ecs *world) {
     zox_render3_system(
@@ -29,27 +28,18 @@ void zox_systems_elements3D(ecs *world) {
         [none] layouts.LayoutSizeUpdate,
         [none] !core.Initialize,
     );
-    // multi threaded, zoxp_trails_sync (a barrier) has physics done first
-    zox_system(
-        trail_system,
-        zoxp_trails,
-        [in] UITrail,
-        [out] transforms3.Position3D
-    );
+    motion_billboards_register(world);
     zox_filter(
-        billboard_cameras,
-        [in] transforms3.Position3D,
-        [in] transforms3.Rotation3D,
-        [none] cameras.Camera3
+        ui3_raycast_elements,
+        [in] transforms.TransformMatrix,
+        [in] layouts.LayoutSize,
+        [none] layouts.Canvas3
     );
-    // multi threaded, zoxp_billboards_sync has the hierarchy done first
     zox_system_ctx(
-        billboard_system,
+        ui3_raycast_system,
         zoxp_billboards,
-        billboard_cameras,
-        [in] rendering.RenderDisabled,
-        [in] transforms3.Position3D,
-        [out] transforms3.Rotation3D,
-        [none] cameras.ElementBillboard
+        ui3_raycast_elements,
+        [out] inputs.ZevicePointerPosition,
+        [none] inputs.ZevicePointer
     );
 }

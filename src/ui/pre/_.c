@@ -18,6 +18,7 @@ void prefabs_add_to_player_inputs(ecs *world, entity e) {
 // this is all UI interaction
 void prefab_add_navigator(ecs *world, entity e) {
     zox_add(e, DeviceNavigator);
+    zox_add(e, Navigator);
     zox_set(e, NavigatorState, { 0 })
     zox_set(e, NavigatorTimer, { 0 })
 }

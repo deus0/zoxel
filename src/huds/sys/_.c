@@ -71,11 +71,4 @@ void zox_systems_game_ui(ecs *world) {
         zoxp_spawn,
         [none] huds.LoadUIChunks
     );
-    // main thread: it reads the camera
-    zox_system_1(
-        huds3_follow_system,
-        zoxp_spawn,
-        [none] huds.LoadUI,
-        [none] layouts.Canvas3
-    );
 }

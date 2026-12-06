@@ -8,7 +8,7 @@
 //  - A's pick up puts the item on the player's held icon (DataMouse, every player's canvas has one: the second's had
 //      none, it couldn't pick up), top right of its screen (data_mouse_corner_system: no mouse to follow)
 //  - Y closes the game menus and its uis with them, the action bar kept (a navigator can't move them out of the way)
-//  - playing, the stick selects nothing (its navigator's off: NavigatorDisabled, huds/eve/navigator.c)
+//  - playing, the stick selects nothing (its navigator's off: Navigator absent, huds/eve/navigator.c)
 //  - Y opens them again, the player dies: its open ui closes (left open on the respawn screen)
 //  - run: bash bsh/tst.sh navigator_inventory
 // tst: coop_navigator, the same for split screen's second player (its viewport part way along the screen: its
@@ -399,7 +399,7 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
             }
             return f > 600;
         case 9:
-            // playing: its navigator's off (NavigatorDisabled), the stick moves the player, no selection round the
+            // playing: its navigator's off (Navigator absent), the stick moves the player, no selection round the
             //  action bar
             zox_tst_waiting = "the stick in play selecting nothing";
             {
@@ -410,7 +410,7 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
                     zox_tst_navinv_play_selected = target;
                     zox_log("[tst] playing, the navigator selected [%s]", zox_get_name(target));
                 }
-                zox_tst_navinv_play_off = zox_has(zox_tst_pad, NavigatorDisabled);
+                zox_tst_navinv_play_off = !zox_has(zox_tst_pad, Navigator);
                 if (f >= zox_tst_navinv_step * 4) {
                     zox_tst_nav2_next();
                 }

@@ -20,6 +20,9 @@ static inline void combine_parts_set(combine_parts* parts, int3 p, byte part) {
 typedef struct {
     int3* positions;
     byte* entries;
+    const MaskOctree** masks;
+    int3* origins;
+    byte* depths;
     int count;
     int capacity;
 } combine_parts_pending;
@@ -27,7 +30,9 @@ typedef struct {
 #define combine_part_unset 255
 
 // a voxel's part: its entry's, or for clothes (over), the part it covers, else found later (the nearest body part)
-static inline void combine_part_set(combine_parts* parts, combine_parts_pending* pending, int3 position, byte entry, byte is_over) {
+static inline void combine_part_set(combine_parts* parts, combine_parts_pending* pending, int3 position, byte entry, byte is_over,
+    const MaskOctree* mask, int3 origin, byte mask_depth)
+{
     if (!is_over) {
         combine_parts_set(parts, position, entry + 1);
         return;
@@ -40,9 +45,15 @@ static inline void combine_part_set(combine_parts* parts, combine_parts_pending*
         pending->capacity = pending->capacity ? pending->capacity * 2 : 64;
         pending->positions = realloc(pending->positions, pending->capacity * sizeof(int3));
         pending->entries = realloc(pending->entries, pending->capacity);
+        pending->masks = realloc(pending->masks, pending->capacity * sizeof(MaskOctree*));
+        pending->origins = realloc(pending->origins, pending->capacity * sizeof(int3));
+        pending->depths = realloc(pending->depths, pending->capacity);
     }
     pending->positions[pending->count] = position;
-    pending->entries[pending->count++] = entry;
+    pending->entries[pending->count] = entry;
+    pending->masks[pending->count] = mask;
+    pending->origins[pending->count] = origin;
+    pending->depths[pending->count++] = mask_depth;
     combine_parts_set(parts, position, combine_part_unset);
 }
 
@@ -69,13 +80,29 @@ static inline byte combine_part_touches(const combine_parts* parts, const Combin
     return 0;
 }
 
-// a clothes voxel's part: the most of its 6 neighbours' that are set (ties: the lower entry), 0 if none are
-static inline byte combine_part_neighbours(const combine_parts* parts, int3 p) {
+static inline byte combine_part_inside(const combine_parts_pending* pending, int i, int3 p) {
+    const MaskOctree* mask = pending->masks[i];
+    if (!mask) {
+        return 1;
+    }
+    const int3 local = int3_sub(p, pending->origins[i]);
+    const int length = octree_size(pending->depths[i]);
+    return local.x >= 0 && local.y >= 0 && local.z >= 0 && local.x < length && local.y < length && local.z < length &&
+        getv_MaskOctree(mask, pending->depths[i], int3_to_byte3(local));
+}
+
+// a clothes voxel's part: the most of its 6 neighbours' that are set and inside its mask (ties: the lower entry)
+static inline byte combine_part_neighbours(const combine_parts* parts, const combine_parts_pending* pending, int i) {
     byte found[6];
     byte counts[6];
     byte kinds = 0;
+    const int3 p = pending->positions[i];
     for (byte d = 0; d < 6; d++) {
-        const byte part = combine_parts_get(parts, int3_add(p, get_direction_int3(d)));
+        const int3 at = int3_add(p, get_direction_int3(d));
+        const byte part = combine_parts_get(parts, at);
+        if (!combine_part_inside(pending, i, at)) {
+            continue;
+        }
         if (!part || part == combine_part_unset) {
             continue;
         }
@@ -98,10 +125,9 @@ static inline byte combine_part_neighbours(const combine_parts* parts, int3 p) {
     return best ? found[best - 1] : 0;
 }
 
-// clothes voxels past the body take the part of the body they're nearest to through the clothes: a flood out from
-//  the body a layer at a time (a sleeve's outside its arm's, the shorts' legs their thighs'); each layer reads only the
-//  layers before it, so a part can't crawl along the clothes in the loop's order. Not touching the body (through the
-//  clothes), its own entry (CombineBones gives it its parent's bone)
+// clothes voxels past the body take the closest part reachable inside their MaskOctree: a flood through the cloth and
+//  its hollow inside, a layer at a time (a sleeve's outside its arm's, the shorts' legs their thighs'). Each layer reads
+//  only earlier layers, so loop order can't crawl a part along the clothes. With no route, its own entry (its parent's bone)
 static inline void combine_parts_resolve(combine_parts* parts, VoxelNode* voxels, const CombineParents* parents, combine_parts_pending* pending, byte depth) {
     byte* layer = malloc(pending->count ? pending->count : 1);
     byte changed = 1;
@@ -110,7 +136,7 @@ static inline void combine_parts_resolve(combine_parts* parts, VoxelNode* voxels
         for (int i = 0; i < pending->count; i++) {
             const int3 p = pending->positions[i];
             // a part placed after it took it (a leg after a glove), or resolved a layer before
-            layer[i] = combine_parts_get(parts, p) != combine_part_unset ? 0 : combine_part_neighbours(parts, p);
+            layer[i] = combine_parts_get(parts, p) != combine_part_unset ? 0 : combine_part_neighbours(parts, pending, i);
         }
         for (int i = 0; i < pending->count; i++) {
             if (layer[i]) {
@@ -138,16 +164,19 @@ static inline void combine_parts_resolve(combine_parts* parts, VoxelNode* voxels
     free(layer);
     free(pending->positions);
     free(pending->entries);
+    free(pending->masks);
+    free(pending->origins);
+    free(pending->depths);
 }
 
 // the grid written to the BoneNode, its voxels' parts
-static inline void combine_parts_write(const combine_parts* parts, BoneNode* nodes, byte depth) {
+static inline void combine_parts_write(const combine_parts* parts, const VoxelNode* voxels, BoneNode* nodes, byte depth) {
     int3 p;
     for (p.x = 0; p.x < parts->size.x; p.x++) {
         for (p.y = 0; p.y < parts->size.y; p.y++) {
             for (p.z = 0; p.z < parts->size.z; p.z++) {
                 const byte part = combine_parts_get(parts, p);
-                if (part) {
+                if (part && getv_VoxelNode(voxels, depth, int3_to_byte3(p))) {
                     set_BoneNode(nodes, depth, int3_to_byte3(p), part);
                 }
             }
@@ -249,6 +278,8 @@ void combine_vox_system(iter* it) {
                 zox_loge("Combining Vox [%s] has no [ChunkSize]", zox_get_name(vox));
                 continue;
             }
+            const byte is_over = over && over->value[j];
+            const MaskOctree* cloth_volume = is_over && zox_has(vox, MaskOctree) ? zox_get(vox, MaskOctree) : NULL;
             /*if (ndepth->value != zox_getv(vox, NodeDepth)) {
                 zox_logw("We don't support adding different depths yet");
                 continue;
@@ -303,8 +334,14 @@ void combine_vox_system(iter* it) {
             for (lposition.x = 0, position.x = vposition.x; position.x < max_placement.x; position.x++, lposition.x++) {
                 for (lposition.y = 0, position.y = vposition.y; position.y < max_placement.y; position.y++, lposition.y++) {
                     for (lposition.z = 0, position.z = vposition.z; position.z < max_placement.z; position.z++, lposition.z++) {
-                        byte place_vox_value = getv_VoxelNode(vox_octree, vox_depth, ushort3_to_byte3(lposition));
+                        const byte3 local_position = ushort3_to_byte3(lposition);
+                        byte place_vox_value = getv_VoxelNode(vox_octree, vox_depth, local_position);
                         if (!place_vox_value) {
+                            // enclosed empty apparel is fitting information too, but adds no visible voxel
+                            if (parts && cloth_volume && getv_MaskOctree(cloth_volume, vox_depth, local_position)) {
+                                combine_part_set(parts, &pending, ushort3_to_int3(position), j, is_over,
+                                    cloth_volume, byte3_to_int3(vposition), vox_depth);
+                            }
                             continue;
                         }
                         // Convert to our placement
@@ -325,7 +362,6 @@ void combine_vox_system(iter* it) {
                             continue;
                         }
                         byte3 positionb = ushort3_to_byte3(position);
-                        const byte is_over = over && over->value[j];
                         if (parts && !is_over && combine_part_touches(parts, parents, ushort3_to_int3(position), j + 1)) {
                             continue;
                         }
@@ -335,7 +371,8 @@ void combine_vox_system(iter* it) {
                             flesh_high = int3_max_each(flesh_high, ushort3_to_int3(position));
                         }
                         if (parts) {
-                            combine_part_set(parts, &pending, ushort3_to_int3(position), j, is_over);
+                            combine_part_set(parts, &pending, ushort3_to_int3(position), j, is_over,
+                                cloth_volume, byte3_to_int3(vposition), vox_depth);
                         }
                         // Expands the size of our vox
                         if (position.x >= new_csize.x) {
@@ -355,7 +392,7 @@ void combine_vox_system(iter* it) {
         }
         if (parts) {
             combine_parts_resolve(parts, voctree, parents, &pending, ndepth->value);
-            combine_parts_write(parts, bone_nodes, ndepth->value);
+            combine_parts_write(parts, voctree, bone_nodes, ndepth->value);
             optimize_reduce_BoneNode(bone_nodes);
             free(parts->cells);
         }

@@ -136,6 +136,14 @@ entity spawn_stats_panel(
         // zox_set_parent(world, statbar, body);
         bar_position.y -= bar_size.y + bar_padding;
     }
+    if (zox_huds3D) {
+        zox_remove(e, FollowTargetLink);
+        zox_setv(e, AutoHide, stats_hand_hold_time);
+        zox_setv(e, AutoHideTime, zox_current_time - stats_hand_hold_time);
+        zox_setv(e, StatHandLookAt, 0);
+        zox_setv(e, LocalScale1, 0);
+        zox_add(e, AutoHidden);
+    }
     return e;
 }
 

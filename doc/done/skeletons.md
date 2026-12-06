@@ -18,8 +18,9 @@ Also [character.md](../tech/characters.md), [body_equips.md](../tech/body_equips
 - Analysis first (chest_weights, a humanoid, its active mesh): every one of 5382 solid voxels got a part, and the box
   weights gave 1153 of 18268 vertices another bone than their voxel's, at every joint: chest for hips 149, chest for a
   shoulder 146, hips for the thighs 214, head for the chest 86, a shoulder for its arm 78.
-- `BoneNode` (chunks3/com/bones.c) is written by `combine_vox_system`: a voxel's CombineList entry + 1; clothes
-  (`CombineOver`) keep the part under them, past the body the nearest part within 3 voxels (else their own entry).
+- `BoneNode` (chunks3/com/bones.c) is written by `combine_vox_system`: a visible voxel's CombineList entry + 1; clothes
+  (`CombineOver`) keep the part under them, or flood to the closest part through cloth and hollow cells inside their
+  `MaskOctree` (else their own entry). Empty fitting cells are not written to the final `BoneNode`.
   Parts sets `PartIndex` on each slot as it's placed; `spawn_part_bones` maps it to the slot's bone in `CombineBones`
   (clothes: their parent's bone).
 - Weights (`generate_weights_parts`, bones/sys/generate.c): no change to the mesh builder. A face's voxel is found

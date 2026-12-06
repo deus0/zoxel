@@ -190,8 +190,9 @@ entity spawn_taskbar(
     if (zox_huds3D && ui_window3_pose) {
         float3 position;
         float4 rotation;
-        ui_window3_pose(world, canvas, &position, &rotation);
+        ui_window3_pose(world, e, canvas, float2_half, &position, &rotation);
         zox_setv(e, Position3D, float3_add(position, float4_rotate_float3(rotation, (float3) { 0, taskbar3_above, 0 })));
+        zox_setv(e, FollowOffset, ((float3) { 0, taskbar3_above, -huds3_distance }));
         zox_setv(e, Scale1, taskbar3_height);
     }
     return e;

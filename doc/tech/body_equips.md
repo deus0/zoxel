@@ -129,8 +129,11 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
     upright, toe and heel edges are bevelled.
     Trim: sole, collar, laces.
   - They sit over their part (anchor over). Clothes merge after their sibling slots, so they cover them.
-  - They move with the limbs they cover: a vertex in a bone's box takes that bone (sleeves the shoulders', shorts' legs
-    the thighs', shoes the feet's).
+  - `zox_model_node_hollow` nodes give each apparel box a `MaskOctree` volume and cut its visible interior, retaining a
+    one-voxel shell on bodies and world-item drops. The mask includes both shell and enclosed empty space; it is not rendered.
+  - A cloth voxel past a body part follows the closest part reachable through cells inside its mask. The hollow inside
+    therefore guides the torso and sleeves, while a forearm outside the shirt cannot claim its hem by touching it.
+    Empty fitting cells never receive final `BoneNode` weights. Hats use their own top-anchor placement, not this path.
 
 ## Adding gear
 
@@ -151,6 +154,8 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
 - `clothes` (in game):
   - the player wears a shirt over the chest, shorts over the hips and a shoe on each foot, as wide as their parts or wider
   - their colours are in the body, and none have a bone of their own
+  - every apparel model has a nonempty `MaskOctree` with hollow interior cells; no empty fitting cell receives a weight
+  - no shirt voxels follow a forearm or hand; `body_poses` and `body_weights` inspect the fit in 12 poses and four views
   - logs every part's place and size, the body from the front and side, and a slice through each piece from above
     (S shirt, P shorts, B shoes, o skin)
 - `npc_skeletons`: npc bodies and bones.

@@ -119,10 +119,10 @@ follows (list3's own) is history, kept for its learnings: the list systems, scro
   its panel the `WindowBody` so `link_window_to_taskbar` and `taskbar_begin_system` find frames the same way.
 - `element_navigation_begin_system`: a gamepad with nothing selected starts in an open window with something to
   select (a `NavigationElement`), not one closing (`UIClosing`): any `Window`, no tag needed.
-- Off while its player plays: `NavigatorDisabled` on its navigators (huds/eve/navigator.c, on the player state's
-  `Dirty`), which every navigation system skips, its selection cleared (in game the stick moved one round the action
+- Off while its player plays: `Navigator` is removed from its navigators (huds/eve/navigator.c, on the player state's
+  `Dirty`), and every navigation system requires it, its selection cleared (in game the stick moved one round the action
   bar). The ui doesn't read the player state; its menus (paused), a dialogue and a bed (`zox_player_state_sleeping`,
-  its "Wake") are other states, so their windows are navigated.
+  its "Wake") are other states, so their windows are navigated. See [inputs](inputs.md).
 
 # Grids
 

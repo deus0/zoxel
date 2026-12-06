@@ -1,15 +1,3 @@
-// the 3D "Loading" label eases to ahead of its player's camera (huds3_follow), so it stays in view as the head turns
-void huds3_follow_system(iter* it) {
-    zox_sys_on_begin();
-    zox_sys_world();
-    zox_sys_begin();
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        huds3_follow(world, e, zox_delta_time);
-    }
-    zox_sys_on_end();
-} zoxd_system(huds3_follow_system);
-
 // the eyes close loading and open after (load_dark, held shut by load_dark_hold): each player's camera's CameraLids,
 //  the 3D label fading in once they're shut
 //  - only while loading closes them or opens them after (load_lids), so it leaves sleeping's lids alone

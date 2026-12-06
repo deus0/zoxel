@@ -26,6 +26,10 @@ float randf_range(float min, float max);
 byte ray_intersects_aabb(float3 ray_origin, float3 ray_direction, bounds box, float *tmin, float *tmax);
 void set_noise_seed(uint seed);
 double zox_fmod(double x, double y);
+static inline float float_min(float a, float b) {
+    if (a < b) return a;
+    else return b;
+}
 static inline byte float2_equals(float2 a, float2 b) {
     return a.x == b.x && a.y == b.y;
 }
@@ -78,6 +82,9 @@ static inline float3 float3_subtract(float3 inputA, float3 inputB) {
 static inline float3 float3_multiply(float3 a, float3 b) {
     return (float3) { a.x * b.x, a.y * b.y, a.z * b.z };
 }
+static inline float float3_distance_squared(float3 a, float3 b) {
+    return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z);
+}
 static inline void float3_add_float3_p(float3* a, const float3 b) {
     a->x += b.x;
     a->y += b.y;
@@ -91,6 +98,13 @@ static inline float float3_dot(float3 a, float3 b) {
 }
 static inline float float3_length(float3 v) {
     return sqrt(float3_dot(v, v));
+}
+static inline float3 float3_lerp(float3 a, float3 b, float t) {
+    return (float3) {
+        a.x + t * (b.x - a.x),
+        a.y + t * (b.y - a.y),
+        a.z + t * (b.z - a.z)
+    };
 }
 static inline byte float4_equals(float4 a, float4 b) {
     return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
@@ -177,6 +191,27 @@ static inline float4 quaternion_from_axis_angle(float3 v, float a) {
     q.y = v.y * s;
     q.z = v.z * s;
     q.w = cos(a / 2.0f);
+    return q;
+}
+static inline float4 quaternion_without_roll(float4 q) {
+    const float3 forward = float4_rotate_float3(q, (float3) { 0, 0, -1 });
+    const float yaw = atan2f(-forward.x, -forward.z);
+    const float pitch = asinf(fmaxf(-1, fminf(1, forward.y)));
+    return quaternion_rotate(quaternion_from_axis_angle((float3) { 0, 1, 0 }, yaw),
+        quaternion_from_axis_angle((float3) { 1, 0, 0 }, pitch));
+}
+static inline float4 euler_to_quaternion(float3 euler) {
+    float cx = cosf(euler.x * 0.5f);
+    float sx = sinf(euler.x * 0.5f);
+    float cy = cosf(euler.y * 0.5f);
+    float sy = sinf(euler.y * 0.5f);
+    float cz = cosf(euler.z * 0.5f);
+    float sz = sinf(euler.z * 0.5f);
+    float4 q;
+    q.w = cx * cy * cz + sx * sy * sz;
+    q.x = sx * cy * cz - cx * sy * sz;
+    q.y = cx * sy * cz + sx * cy * sz;
+    q.z = cx * cy * sz - sx * sy * cz;
     return q;
 }
 static inline float4 rotation2_to_quaternion(float rotation) {

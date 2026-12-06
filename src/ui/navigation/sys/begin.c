@@ -57,7 +57,7 @@ void element_navigation_begin_system(iter* it) {
         if (keyboard_navigation_mode && device_mode == zox_device_mode_keyboardmouse) {
             device_mode = zox_device_mode_gamepad;
         }
-        // not while playing (NavigatorDisabled then): its menus, a dialogue or a bed's window are selected in
+        // not while playing (Navigator absent then): its menus, a dialogue or a bed's window are selected in
         if (device_mode != zox_device_mode_gamepad) {
             continue;
         }

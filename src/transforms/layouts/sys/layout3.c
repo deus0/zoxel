@@ -26,10 +26,20 @@ static inline void update_layout3_recursive(
     float3 parent_scale,
     float2 canvas_sizef,
     float aspect_ratio,
+    float2 canvas_position,
     byte dbg_log
 ) {
     if (!zox_valid(e)) {
         return;
+    }
+    float2 child_canvas_position = canvas_position;
+    if (zox_has(e, LayoutPosition) && zox_has(e, Anchor)) {
+        const float2 anchor = zox_getv(e, Anchor);
+        child_canvas_position.x += zox_getv(e, LayoutPosition).x + parent_size.x * (anchor.x - 0.5f);
+        child_canvas_position.y += zox_getv(e, LayoutPosition).y + parent_size.y * (anchor.y - 0.5f);
+        if (zox_has(e, Position2)) {
+            zox_setv(e, Position2, child_canvas_position);
+        }
     }
     if (zox_has(e, LayoutPosition) &&
         zox_has(e, Anchor) &&
@@ -83,6 +93,7 @@ static inline void update_layout3_recursive(
                 world_scale,
                 canvas_sizef,
                 aspect_ratio,
+                child_canvas_position,
                 dbg_log);
         }
     }
@@ -113,6 +124,7 @@ void layout3_system(iter* it) {
             world_scale,
             canvas_sizef,
             aspect_ratio,
+            float2_zero,
             dbg_log);
     }
     zox_sys_on_end();

@@ -16,5 +16,6 @@ void import_transforms(ecs* world);
 
 #include "hierarchy/_.h"
 #include "layouts/_.h"
+#include "motion/_.h"
 #include "transforms2/_.h"
 #include "transforms3/_.h"

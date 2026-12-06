@@ -574,5 +574,9 @@ Performance work: measured first, compared after.
 
 ### Ideas
 
+- Nodegraph shape groups: let a group own related fill, cutout, paint, and hollow-mask nodes and their shared fitting
+  data, instead of apparel functions managing long parallel lists of individual fill nodes. Connect the group's data
+  into its nodes so garments and other models can describe regions and volumes more directly. Follow-up from the
+  apparel `MaskOctree` and `zox_model_node_hollow` work; not part of the initial bone-fitting fix.
 - 3D uis: canvas3_render_system gathers and sorts each canvas's elements every frame; keep the order on the canvas,
   rebuilt when its children or layers change (doc/tech/uis.md)

@@ -20,7 +20,7 @@ void player_state_minimaps(
         world,
         canvas,
         zox_id(Minimap));
-    if (is_spawn && !zox_valid(minimap)) {
+    if (is_spawn && !zox_valid(minimap) && !zox_huds3D) {
         entity game = zox_get_parent(world, player);
         if (!zox_valid(game)) {
             zox_loge("Player [%s] has invalid Game.",

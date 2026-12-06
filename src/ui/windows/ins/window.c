@@ -26,10 +26,11 @@ entity3 spawn_window_footer(
     if (is3D) {
         float3 position3 = float3_zero;
         float4 rotation3 = quaternion_identity;
-        if (ui_window3_pose) {
-            ui_window3_pose(world, parent, &position3, &rotation3);
-        }
         e = spawn_canvas3(world, prefab_canvas3, position3, 1, body_size);
+        if (ui_window3_pose) {
+            ui_window3_pose(world, e, parent, anchor, &position3, &rotation3);
+        }
+        zox_setv(e, Position3D, position3);
         zox_setv(e, Rotation3D, rotation3);
         zox_add(e, Window);
         zox_add(e, PreInitialize);  // as a 2D window's: its spawn systems run (Initialize next: a map's, a taskbar's link)

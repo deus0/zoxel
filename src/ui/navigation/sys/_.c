@@ -11,7 +11,7 @@ void zox_systems_navigation(ecs* world) {
         [in] core.Target,
         [none] inputs.DeviceNavigator,
         [none] !core.Disabled,
-        [none] !ui.NavigatorDisabled
+        [none] ui.Navigator
     );
     zox_system_1(
         navigation_tabs_system,
@@ -19,7 +19,7 @@ void zox_systems_navigation(ecs* world) {
         [in] core.Target,
         [none] inputs.DeviceNavigator,
         [none] !core.Disabled,
-        [none] !ui.NavigatorDisabled
+        [none] ui.Navigator
     );
     zox_system(
         element_navigation_begin_system,
@@ -27,7 +27,7 @@ void zox_systems_navigation(ecs* world) {
         [out] core.Target,
         [none] inputs.DeviceNavigator,
         [none] !core.Disabled,
-        [none] !ui.NavigatorDisabled,
+        [none] ui.Navigator,
     );
     zox_system(
         element_navigation_system,
@@ -37,7 +37,7 @@ void zox_systems_navigation(ecs* world) {
         [out] core.Target,
         [none] inputs.DeviceNavigator,
         [none] !core.Disabled,
-        [none] !ui.NavigatorDisabled,
+        [none] ui.Navigator,
     );
     // NOTE: Has to be after raycasting system
     zox_system(
@@ -47,6 +47,6 @@ void zox_systems_navigation(ecs* world) {
         [out] interactions.ClickingEntity,
         [none] inputs.DeviceNavigator,
         [none] !core.Disabled,
-        [none] !ui.NavigatorDisabled,
+        [none] ui.Navigator,
     );
 }

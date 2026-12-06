@@ -12,6 +12,7 @@ zoxc_byte(EyeRidge);
 zoxc_byte3(EyeSize);
 zoxc_byte(PlaceType);
 zoxc_byte(NodeVoxel);
+zoxc_byte(NodeThickness);
 zoxc_byte(NodeColors);
 zoxc_ushort(WfcRules);        // a wfc node's rules (wfc_rule_*, fun/wfc.c)
 zoxc_float3(ColorMutation);   // a mutate node's range: hue turn (degrees), saturation added, value change (a share)
@@ -58,6 +59,7 @@ void zox_components_models(ecs* world) {
     zoxd_byte3(EyeSize);
     zoxd_byte(PlaceType);
     zoxd_byte(NodeVoxel);
+    zoxd_byte(NodeThickness);
     zoxd_byte(NodeColors);
     zoxd_ushort(WfcRules);
     zoxd_float3(ColorMutation);

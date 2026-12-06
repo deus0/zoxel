@@ -24,12 +24,30 @@ entity huds3_spawn_root(ecs* world, entity player, entity canvas, int2 size, flo
     zox_setv(e, Rotation3D, rotation);
     zox_set_parent(world, e, canvas);
     zox_link(world, e, PlayerLink, player);
+    zox_setv(e, FollowOffset, ((float3) { 0, 0, -huds3_distance }));
+    const entity camera = zox_get_link(world, player, CameraLink);
+    if (zox_valid(camera)) {
+        zox_link(world, e, FollowTargetLink, camera);
+    }
     return e;
 }
 
+static inline float3 huds3_anchor_offset(float2 anchor) {
+    return (float3) { (anchor.x - 0.5f) * 1.2f, (anchor.y - 0.5f) * 0.8f, 0 };
+}
+
 // a 3D window ahead of its canvas's player (spawn_window on 3D huds: ui_window3_pose)
-void huds3_window_pose(ecs* world, entity canvas, float3* position, float4* rotation) {
-    huds3_pose(world, zox_get_link(world, canvas, PlayerLink), huds3_distance, position, rotation);
+void huds3_window_pose(ecs* world, entity window, entity canvas, float2 anchor, float3* position, float4* rotation) {
+    const entity player = zox_get_link(world, canvas, PlayerLink);
+    huds3_pose(world, player, huds3_distance, position, rotation);
+    const float3 offset = float3_add(huds3_anchor_offset(anchor), (float3) { 0, 0, -huds3_distance });
+    *position = float3_add(*position, float4_rotate_float3(*rotation, offset));
+    zox_link(world, window, PlayerLink, player);
+    const entity camera = zox_get_link(world, player, CameraLink);
+    if (zox_valid(camera)) {
+        zox_link(world, window, FollowTargetLink, camera);
+    }
+    zox_setv(window, FollowOffset, offset);
 }
 
 // loading: the eyes close (each player's camera's CameraLids: lids from the top and bottom, in 2D and a headset), the
@@ -45,19 +63,4 @@ double load_dark_held = 0;              // opened only after this long unheld: t
 #define load_dark_open 0.6f             // seconds to open
 #define load_dark_hold_time 0.4f
 #define huds3_label_fade_time 0.4f
-#define huds3_follow_speed 4.0f     // per second, the label catching up with where the head looks
-
-// eases e towards its pose ahead of its player's camera
-void huds3_follow(ecs* world, entity e, float delta) {
-    const entity player = zox_get_link(world, e, PlayerLink);
-    if (!zox_valid(player)) {
-        return;
-    }
-    float3 position;
-    float4 rotation;
-    huds3_pose(world, player, huds3_distance, &position, &rotation);
-    const float t = delta <= 0 ? 1 : float_min(1, delta * huds3_follow_speed);
-    zox_setv(e, Position3D, float3_lerp(zox_getv(e, Position3D), position, t));
-    zox_setv(e, Rotation3D, quaternion_slerp(zox_getv(e, Rotation3D), rotation, t));
-}
 

@@ -18,7 +18,24 @@ void process_node_model_fill(ecs* world, entity node, entity vox, lint seed, byt
     // the vox's octree locked while written, readers can run alongside (thread_safety.md)
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
-    if (zox_getv(node, NodeType) == zox_model_node_box) {
+    const byte node_type = zox_getv(node, NodeType);
+    if (node_type == zox_model_node_hollow) {
+        MaskOctree* mask = zox_getm(vox, MaskOctree);
+        const int3 end = {
+            int_min(position.x + size.x, octree_size(model_depth)),
+            int_min(position.y + size.y, octree_size(model_depth)),
+            int_min(position.z + size.z, octree_size(model_depth)) };
+        for (int x = position.x; x < end.x; x++)
+        for (int y = position.y; y < end.y; y++)
+        for (int z = position.z; z < end.z; z++) {
+            set_MaskOctree(mask, model_depth, (byte3) { x, y, z }, 1);
+        }
+        const byte thickness = zox_getv(node, NodeThickness);
+        if (size.x > 2 * thickness && size.y > 2 * thickness && size.z > 2 * thickness) {
+            voctree_fill_cube(voctree, model_depth, 0, byte3_add(position, byte3_single(thickness)),
+                (byte3) { size.x - 2 * thickness, size.y - 2 * thickness, size.z - 2 * thickness });
+        }
+    } else if (node_type == zox_model_node_box) {
         voctree_fill_cube(voctree, model_depth, fill_type, position, size);
     } else {
         voctree_fill_ellipsoid(voctree, model_depth, fill_type, position, size);
@@ -61,7 +78,7 @@ void fill_model_node_system(iter* it) {
             continue;
         }
         byte node_type = zox_getv(node, NodeType);
-        if (node_type != zox_model_node_fill && node_type != zox_model_node_box) {
+        if (node_type != zox_model_node_fill && node_type != zox_model_node_box && node_type != zox_model_node_hollow) {
             continue;
         }
         if (!zox_has(node, NodeVoxel) ||

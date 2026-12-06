@@ -522,6 +522,11 @@ Design and examples are in [Engine arguments and terminal commands](tech/args.md
 - 3D raycasting uis: rays from the hands (the controllers' aim poses, their pointer zevices) at 3D uis (canvas3
   panels, the 3D windows), hovered, clicked and dragged as a mouse's are, a ray drawn from each hand; tooltips on
   hover; then a 3D window's close button
+- Pass-through 3D ui rays: let a canvas opt into passing a hand ray to the next visible canvas instead of always taking
+  the nearest hit. Keep the shared pointer/2D element pipeline; add canvas filtering, not another element picker
+- Hand huds as slow-orbit bracelets: the left hand carries the taskbar and map, the right the actionbar and stats. Use
+  the generic `LeftHand`/`RightHand` device data and 3D canvas layout, with panels readable when looked at and gently
+  orbiting the hand otherwise. Follow-up design, separate from the current actionbar follow and XR minimap removal
 - XR body, what's left (xr/fun/body.c): confirm on a headset
 - XR scale: the voxel character is about 1m tall, the player's real arms and height aren't: controllers sit out of
   the character's arm reach (its arms point at them, straight). Scale the tracking space to the character (the

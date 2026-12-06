@@ -11,6 +11,7 @@
 #include "transforms2/_.c"
 #include "transforms3/_.c"
 #include "layouts/_.c"
+#include "motion/_.c"
 
 void import_transforms(ecs* world) {
     zox_module(transforms);
@@ -19,4 +20,5 @@ void import_transforms(ecs* world) {
     zox_add_module(transforms2);
     zox_add_module(transforms3);
     zox_add_module(layouts);
+    zox_add_module(motion);
 }

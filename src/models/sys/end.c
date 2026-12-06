@@ -1,3 +1,9 @@
+static inline void model_finish_mask(ecs* world, entity model) {
+    if (zox_has(model, MaskOctree)) {
+        optimize_reduce_MaskOctree(zox_getm(model, MaskOctree));
+    }
+}
+
 // Ends the nodegraph by marking model dirty
 void model_end_node_system(iter* it) {
     zox_sys_on_begin();
@@ -36,6 +42,7 @@ void model_end_node_system(iter* it) {
             byte depth = zox_getv(vox, NodeDepth);
             byte3 size = get_bounds_VoxelNode(voxels, depth);
             zox_setv(vox, ChunkSize, byte3_to_int3(size));
+            model_finish_mask(world, vox);
             zox_add(vox, VoxelNodeDirty);
             zox_remove(vox, Generating);   // done (spawn_process_model added it)
         } else {

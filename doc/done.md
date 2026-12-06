@@ -4,6 +4,46 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-06
+- [x] 3D hand pointing and tooltips: tracked `ElementRaycaster` devices now cast onto the nearest visible canvas3,
+  producing an ordinary pointer position and `CanvasLink`; the existing 2D `element_raycast_system` handles element
+  bounds/layers and selection. 3D layout maintains `Position2` for that shared picker. The adapter only owns selection
+  only while `Navigator` is absent, preserving active navigator selection; gameplay removes `Navigator` instead of
+  using a second disabled tag. `xr_pointing` passes 2, `mouse_click` 18 and
+  `xr_navigator` 12, including its tooltip placement/glyph checks. Hand raycasting fulfils the proposed 3D mouse entry;
+  no stick-controlled mouse is needed. Pass-through canvas rays are recorded for later in todo.md
+- [x] Billboard alignment: verified the generic motion path already aligns 3D panels to the camera and removes roll.
+  `coop_billboards` passes 7 checks for both regular cameras and per-camera draw correction; simulated `xr_billboards`
+  passes 2 for turning and level alignment. The same code serves regular and XR billboards, with optional easing possible later
+- [x] 3D window following and taskbar placement: the new transforms `motion` submodule owns follow, trail and billboard
+  code. `FollowTargetLink` + `FollowOffset` ease a canvas3 toward its target pose, with the camera as game windows'
+  target and anchor/forward offsets retained. Stats retain their right-hand target and the actionbar its below-head
+  offset. Simulated `xr_window_follow` passes 4 (target, ahead, taskbar separation, movement), `xr_actionbar` 2,
+  `xr_stats` 4 and `xr_huds` 2; lint_systems passes with zero problems
+- [x] XR minimap: `player_state_minimaps` no longer spawns it in 3D UI mode, leaving the full map available; the normal
+  2D game is unchanged. Simulated `xr_huds` checks its absence and passes 2; normal `map_pixel` passes 6. Hand-mounted
+  maps/taskbar/actionbar bracelet concepts are recorded separately in todo.md
+- [x] Actionbar following: 3D huds now support `HudFollowHead` and `HudHeadOffset`; the actionbar eases after the head
+  0.4m below it, and loading uses the same generic follower. Every 3D window inherits the canvas's `PlayerLink`, which
+  the follower needs. Simulated `xr_actionbar` passes 2 checks for below-head placement and following real movement
+- [x] Right-hand 3D stats: in 3D UI mode the stats panel starts hidden, reveals after 1.5 seconds looking at the
+  generic `RightHand` input device, appears above it, and shrinks after a four-second hold without retriggering until
+  the player looks away. XR only tags the device and supplies its ordinary ECS pose. Simulated `xr_stats` passes 4;
+  normal `statbars_hide` passes 8 and `xr_huds` remains at 2
+- [x] CI failures: `quantity_zero_system` now has the required `zox_sys_on_begin/end`; `lint_systems` passes 605
+  systems and 193 observers with zero problems. `coop_block_crack` and `npc_attacks` passed normally and with the exact
+  failing CI seeds (741562304 and 4260472792); the runner's seeded list now includes them for reproducible failures
+- [x] XR hud spawn overlap: `spawn_window` now passes its existing 2D anchor into `huds3_window_pose`, which applies
+  camera-relative horizontal/vertical offsets instead of giving every panel the same pose. The taskbar keeps its separate
+  raised offset. Simulated `xr_huds` passes 2 checks separating stats, actions, and the minimap when present
+- [x] Second-player dialogue participation: verified already working in the current build. The new manual
+  `coop_npc_talk` game test makes player two aim at and talk to player one, advance the dialogue, and return to play;
+  it passes 6 checks. The shared test's original `npc_talk` path also passes 6. No production change was needed
+- [x] Cloth following a forearm: apparel blueprints now use `zox_model_node_hollow` with a one-voxel shell. Each node
+  writes its whole volume into the generic chunks3 `MaskOctree` and hollows the visible model, so worn gear and world
+  drops retain thickness. Bone fitting floods through both cloth and enclosed empty cells inside that volume; an outside
+  forearm can no longer claim the shirt, and empty guide cells receive no final `BoneNode` weights. `clothes` passes 36
+  checks; `body_poses` and painted `body_weights` each pass 16 across 12 poses and four views with zero open edges,
+  joint cracks, or interior-background leaks. Captures: `tst/body_poses.png` and `tst/body_weights.png`
 - [x] Floating houses: HomeFloor is now the terrain height at the home's middle minus one, so its foundation/floor block
   lands at ground level and its door directly above it. The footprint and margin still level to that base. Real terrain
   `home_foundations` passes 5 checks on five homes with no missing or filled rooms and all 84 door steps valid. The run

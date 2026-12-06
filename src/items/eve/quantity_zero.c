@@ -11,6 +11,7 @@ static byte quantity_zero_swinging(ecs* world, entity item) {
 }
 
 void quantity_zero_system(iter* it) {
+    zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(Quantity);
@@ -21,4 +22,5 @@ void quantity_zero_system(iter* it) {
             zox_delete(e);
         }
     }
+    zox_sys_on_end();
 } zoxd_system(quantity_zero_system);

@@ -6,6 +6,7 @@ entity spawn_element3(ecs *world, entity prefab, entity parent, float2 anchor, i
     zox_setv(e, Anchor, anchor);
     zox_setv(e, LayoutPosition, position);
     zox_setv(e, LayoutSize, size);
+    zox_setv(e, Position2, float2_zero);
     zox_setv(e, TextureSize, size);
     // zox_set(e, LocalPosition3D, { position });
     return e;

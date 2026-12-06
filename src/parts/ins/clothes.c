@@ -35,6 +35,13 @@ static inline entity spawn_blueprint_box(ecs* world, byte3 corner, byte3 size, b
     return e;
 }
 
+static inline entity spawn_blueprint_hollow(ecs* world, byte3 corner, byte3 size, byte thickness, byte depth) {
+    const entity e = spawn_node_model_at(world, prefab_node_model, zox_model_node_hollow, corner, size, 0);
+    zox_setv(e, NodeThickness, thickness);
+    zox_setv(e, NodeDepth, depth);
+    return e;
+}
+
 // bevels a box's 4 edges along an axis (0 x, 1 y, 2 z): a stepped cut bevel voxels deep, a cube with soft corners
 static inline byte spawn_blueprint_bevel(ecs* world, entity* nodes, byte count, byte3 corner, byte3 size, byte axis, byte bevel, byte depth) {
     const byte a = axis == 0 ? 1 : 0, b = axis == 2 ? 1 : 2;   // the two axes across the edge
@@ -110,17 +117,24 @@ entity spawn_blueprint_shirt(
     const byte3 tube_size = { tube_width, cap_y - tube_y, cap_size.z };
     const byte neck = sizes[2].x / 3;
     const byte3 neck_corner = { width / 2 - neck / 2, extent.y - 2, extent.z / 2 - neck / 2 };
-    entity nodes[48];
+    entity nodes[64];
     byte count = 0;
     // cloth: the belly, ribs and yoke boxes, sleeves, the neck cut (voxel 0), then bevels
     for (byte i = 0; i < chest_blobs_count; i++) {
         nodes[count++] = spawn_blueprint_box(world, corners[i], sizes[i], 1, depth);
+    }
+    for (byte i = 0; i < chest_blobs_count; i++) {
+        nodes[count++] = spawn_blueprint_hollow(world, corners[i], sizes[i], 1, depth);
     }
     const byte3 caps[] = { { 0, cap_y, cap_z }, { width - cap_size.x, cap_y, cap_z } };
     const byte3 tubes[] = { { tube_x, tube_y, cap_z }, { width - tube_x - tube_width, tube_y, cap_z } };
     for (byte i = 0; i < 2 && reach; i++) {
         nodes[count++] = spawn_blueprint_box(world, caps[i], cap_size, 1, depth);
         nodes[count++] = spawn_blueprint_box(world, tubes[i], tube_size, 1, depth);
+    }
+    for (byte i = 0; i < 2 && reach; i++) {
+        nodes[count++] = spawn_blueprint_hollow(world, caps[i], cap_size, 1, depth);
+        nodes[count++] = spawn_blueprint_hollow(world, tubes[i], tube_size, 1, depth);
     }
     // the belly's and ribs' upright edges (the ribs' in steps), the yoke's and caps' long ones, the tubes' upright ones
     count = spawn_blueprint_bevel(world, nodes, count, corners[0], sizes[0], 1, 1, depth);
@@ -178,6 +192,10 @@ entity spawn_blueprint_shorts(
         nodes[count++] = spawn_blueprint_box(world, (byte3) { legs_x[i], 0, leg_z }, leg_size, 1, depth);
         count = spawn_blueprint_bevel(world, nodes, count, (byte3) { legs_x[i], 0, leg_z }, leg_size, 1, 1, depth);
     }
+    nodes[count++] = spawn_blueprint_hollow(world, (byte3) { 0, leg, 0 }, waist, 1, depth);
+    for (byte i = 0; i < 2; i++) {
+        nodes[count++] = spawn_blueprint_hollow(world, (byte3) { legs_x[i], 0, leg_z }, leg_size, 1, depth);
+    }
     nodes[count++] = spawn_node_model_colors(world, trim_color, 1);
     nodes[count++] = spawn_blueprint_paint(world, (byte3) { 0, leg + waist.y - 1, 0 }, (byte3) { waist.x - 1, 0, waist.z - 1 });
     for (byte i = 0; i < 2; i++) {
@@ -209,6 +227,8 @@ entity spawn_blueprint_shoe(
     count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, toe, 0, toe.y > 2 ? 2 : 1, depth);
     nodes[count++] = spawn_blueprint_box(world, byte3_zero, heel, 1, depth);
     count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, heel, 0, 1, depth);
+    nodes[count++] = spawn_blueprint_hollow(world, byte3_zero, toe, 1, depth);
+    nodes[count++] = spawn_blueprint_hollow(world, byte3_zero, heel, 1, depth);
     // a flat sole under it, the toe and heel bevels cut its bottom edges
     nodes[count++] = spawn_blueprint_box(world, byte3_zero, (byte3) { size.x, 1, size.z }, 1, depth);
     count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, size, 1, 1, depth);

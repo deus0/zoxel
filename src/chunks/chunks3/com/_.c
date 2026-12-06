@@ -160,6 +160,7 @@ void zox_components_chunks3(ecs* world) {
     zoxd_octree(VoxelNode);
     zoxd(VoxelNodeLock);
     zoxd_octree(BoneNode);
+    zoxd_octree(MaskOctree);
     zoxd_arrayd(CombineOver);
     zoxd_arrayd(CombineBones);
     zoxd_arrayd(CombineParents);

@@ -14,8 +14,7 @@ void trail_system(iter* it) {
         zox_sys_e();
         zox_sys_i(UITrail, trail);
         zox_sys_o(Position3D, position);
-        // NOTE: Deleted with its holder, as UIHolderLink is (OnDeleteTarget, Delete)
-        entity holder = zox_get_link(world, e, UIHolderLink);
+        entity holder = ecs_get_target(world, e, FollowTargetLink, 0);
         if (!zox_valid(holder)) {
             continue;
         }
