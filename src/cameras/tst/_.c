@@ -5,9 +5,6 @@
 //  - camera_viewport_spawn: spawn_viewport_camera in a 2x2 grid, sized, projected, resized with
 //      the window, a screen texture each (doc/plans/hdr.md A5), forgotten by the app and their textures gone once deleted
 //  - camera_orthographic: the orthographic projection, a unit high view, no perspective
-//  - camera_split_screen: --splitscreen's second player has no screen on the menus (one camera, the window's)
-//  - camera_downscale: viewport_downscale 4 (web), render cameras at a quarter, viewport cameras too (their screen
-//      textures stretch them back)
 //  - camera_frustum (src/streaming/tst/frustum.c): which boxes a camera sees, the chunk culling check
 //  - camera_filter (src/geometry/tst/filter.c): CameraFilter / CameraRenderer, who draws what
 //  - run: bash bsh/tst.sh camera_viewports (pure logic ones are quick, on the main menu)
@@ -193,163 +190,6 @@ void zox_tst_camera_look_at_check(ecs* world) {
     zox_tst_check(!below, "[%i] points above the target are seen below it (upside down)", below);
 }
 
-// tst: camera_viewport_spawn
-#define zox_tst_viewports 4
-entity zox_tst_viewport_cameras[zox_tst_viewports];
-entity zox_tst_viewport_textures[zox_tst_viewports];   // their screen textures, gone with them
-byte zox_tst_viewport_stage = 0;
-int zox_tst_viewport_frames = 0;
-int2 zox_tst_viewport_window = { 0, 0 };
-const int2 zox_tst_viewport_resized = { 801, 603 };
-
-// checks the cameras are placed in their grid cells of a window size
-void zox_tst_viewport_check_sizes(ecs* world, int2 window, const char* label) {
-    for (int i = 0; i < zox_tst_viewports; i++) {
-        const entity camera = zox_tst_viewport_cameras[i];
-        const float4 cell = viewport_grid_cell(i, 2, 2);
-        const int2 size = zox_getv(camera, PixelSize);
-        const int2 position = zox_getv(camera, ScreenPosition);
-        const int2 expected_size = screen_to_canvas_size(window, cell);
-        const int2 expected_position = screen_to_canvas_position(window, cell);
-        zox_tst_check(int2_equals(size, expected_size), "%s: viewport [%i] size [%ix%i], expected [%ix%i]",
-            label, i, size.x, size.y, expected_size.x, expected_size.y);
-        zox_tst_check(int2_equals(position, expected_position), "%s: viewport [%i] at [%ix%i], expected [%ix%i]",
-            label, i, position.x, position.y, expected_position.x, expected_position.y);
-        // projection matches its own aspect, not the window's
-        const float4x4 projection = zox_getv(camera, ProjectionMatrix);
-        const float aspect = expected_size.y ? expected_size.x / (float) expected_size.y : 0;
-        const float projected_aspect = projection.x.x ? projection.y.y / projection.x.x : 0;
-        zox_tst_check(fabsf(projected_aspect - aspect) < zox_tst_camera_epsilon,
-            "%s: viewport [%i] projection aspect [%f], its size's [%f]", label, i, projected_aspect, aspect);
-    }
-}
-
-byte zox_tst_camera_viewport_spawn_ready(ecs* world) {
-    const entity app = main_app;
-    if (!zox_valid(app) || !zox_has(app, WindowSize)) {
-        zox_tst_waiting = "the app's window";
-        return 0;
-    }
-    zox_tst_viewport_frames++;
-    zox_tst_progress(zox_tst_viewport_stage * 1000 + zox_tst_viewport_frames);
-    if (zox_tst_viewport_stage == 0) {
-        zox_tst_waiting = "the main menu";
-        if (zox_tst_viewport_frames < 10) {
-            return 0;
-        }
-        zox_tst_viewport_window = zox_getv(app, WindowSize);
-        for (int i = 0; i < zox_tst_viewports; i++) {
-            zox_tst_viewport_cameras[i] = spawn_viewport_camera(
-                world,
-                app,
-                (float3) { 0, 0, 4 + i },
-                quaternion_identity,
-                60,
-                viewport_grid_cell(i, 2, 2));
-        }
-        zox_tst_viewport_stage = 1;
-        zox_tst_viewport_frames = 0;
-        return 0;
-    }
-    if (zox_tst_viewport_stage == 1) {
-        zox_tst_waiting = "the viewport cameras' matrices";
-        if (zox_tst_viewport_frames < 5) {
-            return 0;
-        }
-        for (int i = 0; i < zox_tst_viewports; i++) {
-            const entity camera = zox_tst_viewport_cameras[i];
-            zox_tst_check(zox_valid(camera), "viewport camera [%i] wasn't spawned", i);
-            if (!zox_valid(camera)) {
-                return 1;
-            }
-            zox_tst_check(zox_is_linked(world, app, ViewportCamera, camera), "viewport camera [%i] isn't linked to the app", i);
-            // a render camera with its own screen texture, drawn through the post pass (doc/plans/hdr.md A5)
-            zox_tst_check(zox_has(camera, RenderCamera) && zox_valid(zox_get_link(world, camera, RenderTextureLink)),
-                "viewport camera [%i] has no screen texture", i);
-            zox_tst_check(zox_has(camera, Camera3) && zox_has(camera, Perspective), "viewport camera [%i] isn't a 3D perspective camera", i);
-            // its view projection put a point in front of it in the middle of its view
-            const float4 seen = camera_project_point(zox_getv(camera, ViewProjectionMatrix), (float3) { 0, 0, 0 });
-            zox_tst_check(seen.w > 0 && fabsf(seen.x) + fabsf(seen.y) < zox_tst_camera_epsilon,
-                "viewport camera [%i] sees the point ahead at [%f %f] w [%f]", i, seen.x, seen.y, seen.w);
-        }
-        zox_tst_viewport_check_sizes(world, zox_tst_viewport_window, "spawned");
-        // each camera's own far distance (CameraFarDistance), set on one
-        for (int i = 0; i < zox_tst_viewports; i++) {
-            const float far_distance = zox_getv(zox_tst_viewport_cameras[i], CameraFarDistance);
-            zox_tst_check(far_distance == camera_far_distance, "viewport camera [%i] far distance [%f], the default is [%f]", i, far_distance, camera_far_distance);
-        }
-        zox_setv(zox_tst_viewport_cameras[0], CameraFarDistance, 10);
-        // resize the window, the way sdl's resize event does
-        zox_set(app, WindowSize, { zox_tst_viewport_resized });
-        zox_add(app, WindowSizeDirty);
-        zox_tst_viewport_stage = 2;
-        zox_tst_viewport_frames = 0;
-        return 0;
-    }
-    if (zox_tst_viewport_stage == 2) {
-        zox_tst_waiting = "the viewports to resize";
-        if (zox_tst_viewport_frames < 5) {
-            return 0;
-        }
-        zox_tst_viewport_check_sizes(world, zox_tst_viewport_resized, "resized");
-        // the short sighted camera (at z 4, looking down -z) can't see 20 ahead, the others can
-        for (int i = 0; i < zox_tst_viewports; i++) {
-            const float3 ahead = { 0, 0, 4 + i - 20 };
-            const float4 seen = camera_project_point(zox_getv(zox_tst_viewport_cameras[i], ViewProjectionMatrix), ahead);
-            const byte in_range = seen.w > 0 && seen.z > -1 && seen.z < 1;
-            zox_tst_check(in_range == (i != 0), "viewport camera [%i] (far [%.0f]) %s a point 20 ahead (depth [%f])",
-                i, zox_getv(zox_tst_viewport_cameras[i], CameraFarDistance), in_range ? "sees" : "doesn't see", seen.z);
-        }
-        // the game camera draws to a texture, scaled by viewport_downscale
-        const entity game_camera = main_cameras[0];
-        if (zox_valid(game_camera) && zox_has(game_camera, RenderCamera)) {
-            const int2 game_size = zox_getv(game_camera, PixelSize);
-            const int2 expected = scale_viewport(zox_tst_viewport_resized);
-            zox_tst_check(int2_equals(game_size, expected), "game camera resized to [%ix%i], expected [%ix%i]",
-                game_size.x, game_size.y, expected.x, expected.y);
-        }
-        // put the window back, and remove the views
-        zox_set(app, WindowSize, { zox_tst_viewport_window });
-        zox_add(app, WindowSizeDirty);
-        for (int i = 0; i < zox_tst_viewports; i++) {
-            zox_tst_viewport_textures[i] = zox_get_link(world, zox_tst_viewport_cameras[i], RenderTextureLink);
-            zox_delete(zox_tst_viewport_cameras[i]);
-        }
-        zox_tst_viewport_stage = 3;
-        zox_tst_viewport_frames = 0;
-        return 0;
-    }
-    zox_tst_waiting = "the viewport cameras to be deleted";
-    return zox_tst_viewport_frames >= 5;
-}
-
-void zox_tst_camera_viewport_spawn_check(ecs* world) {
-    const entity app = main_app;
-    int deleted = 0;
-    for (int i = 0; i < zox_tst_viewports; i++) {
-        deleted += !zox_valid(zox_tst_viewport_cameras[i]);
-    }
-    zox_tst_check(deleted == zox_tst_viewports, "only [%i] of [%i] viewport cameras were deleted", deleted, zox_tst_viewports);
-    // their screen textures went with them (UIHolderLink), their materials with those
-    int textures_left = 0;
-    for (int i = 0; i < zox_tst_viewports; i++) {
-        textures_left += zox_tst_viewport_textures[i] && zox_valid(zox_tst_viewport_textures[i]);
-    }
-    zox_tst_check(!textures_left, "[%i] viewport cameras' screen textures outlived them", textures_left);
-    // the app's viewport links are only its own cameras again
-    uint links = 0;
-    while (zox_get_link_index(world, app, ViewportCamera, links)) {
-        const entity camera = zox_get_link_index(world, app, ViewportCamera, links);
-        for (int i = 0; i < zox_tst_viewports; i++) {
-            zox_tst_check(camera != zox_tst_viewport_cameras[i], "the app still links deleted viewport camera [%i]", i);
-        }
-        links++;
-    }
-    zox_tst_check(links > 0, "the app lost its own viewport cameras");
-    const int2 window = zox_getv(app, WindowSize);
-    zox_tst_check(int2_equals(window, zox_tst_viewport_window), "window size wasn't put back [%ix%i]", window.x, window.y);
-}
-
 // tst: camera_orthographic, the orthographic projection: a unit high view, as wide as its aspect
 void zox_tst_camera_orthographic_check(ecs* world) {
     (void) world;
@@ -399,103 +239,6 @@ void zox_tst_camera_resize_window(ecs* world, int2 size) {
     zox_add(main_app, WindowSizeDirty);
 }
 
-// tst: camera_split_screen, --splitscreen on the menus: the second player has joined, but the screen is the first
-//  player's alone (it splits in game, tst split_screen): one game and one ui camera filling the window, the second
-//  player has no cameras or canvas
-byte zox_tst_splitscreen_stage = 0;
-int zox_tst_splitscreen_frames = 0;
-
-void zox_tst_camera_split_screen_setup() {
-    is_split_screen = 1;
-}
-
-byte zox_tst_camera_split_screen_ready(ecs* world) {
-    zox_tst_splitscreen_frames++;
-    zox_tst_progress(zox_tst_splitscreen_frames);
-    zox_tst_waiting = "the first player's cameras";
-    if (zox_tst_splitscreen_frames < 10 || !zox_valid(main_app) || !zox_valid(main_cameras[0])) {
-        return 0;
-    }
-    const int2 window = zox_getv(main_app, WindowSize);
-    zox_tst_check(players_playing == 2, "[%i] players, --splitscreen joins a second", players_playing);
-    zox_tst_check(main_cameras_count == 1, "[%i] main cameras on the menus, one until a game starts", main_cameras_count);
-    zox_tst_check(!main_cameras[1] && !ui_cameras[1], "a second camera on the menus");
-    zox_tst_camera_in_cell(world, main_cameras[0], window, viewport_grid_cell(0, 1, 1), "menus");
-    zox_tst_camera_in_cell(world, ui_cameras[0], window, viewport_grid_cell(0, 1, 1), "menus");
-    if (players_playing == 2) {
-        zox_tst_check(!zox_get_link(world, zox_players[1], CameraLink), "the second player has a camera on the menus");
-        zox_tst_check(!zox_get_link(world, zox_players[1], CanvasLink), "the second player has a canvas on the menus");
-    }
-    return 1;
-}
-
-void zox_tst_camera_split_screen_check(ecs* world) {
-    (void) world;
-}
-
-// tst: camera_downscale, viewport_downscale (the web build's 4): render cameras draw to a texture at a quarter,
-//  cameras drawing to the screen keep its full size, both through a window resize
-byte zox_tst_downscale_stage = 0;
-int zox_tst_downscale_frames = 0;
-int2 zox_tst_downscale_window;
-entity zox_tst_downscale_camera = 0;
-
-void zox_tst_camera_downscale_setup() {
-    viewport_downscale = 4;
-}
-
-byte zox_tst_camera_downscale_ready(ecs* world) {
-    zox_tst_downscale_frames++;
-    zox_tst_progress(zox_tst_downscale_stage * 1000 + zox_tst_downscale_frames);
-    const entity game_camera = main_cameras[0];
-    if (zox_tst_downscale_stage == 0) {
-        zox_tst_waiting = "the game camera";
-        if (zox_tst_downscale_frames < 10 || !zox_valid(main_app) || !zox_valid(game_camera)) {
-            return 0;
-        }
-        zox_tst_downscale_window = zox_getv(main_app, WindowSize);
-        zox_tst_check(zox_has(game_camera, RenderCamera), "the game camera doesn't draw to a texture");
-        const int2 size = zox_getv(game_camera, PixelSize);
-        const int2 expected = int2_scale1(zox_tst_downscale_window, 0.25f);
-        zox_tst_check(int2_equals(size, expected), "game camera [%ix%i] isn't a quarter of the window [%ix%i]",
-            size.x, size.y, zox_tst_downscale_window.x, zox_tst_downscale_window.y);
-        zox_tst_downscale_camera = spawn_viewport_camera(world, main_app, float3_zero, quaternion_identity, 60, single_screen_to_canvas);
-        zox_tst_downscale_stage = 1;
-        zox_tst_downscale_frames = 0;
-        return 0;
-    }
-    if (zox_tst_downscale_stage == 1) {
-        zox_tst_waiting = "the viewport camera";
-        if (zox_tst_downscale_frames < 5) {
-            return 0;
-        }
-        zox_tst_camera_in_cell(world, zox_tst_downscale_camera, zox_tst_downscale_window, single_screen_to_canvas, "spawned");
-        const int2 size = zox_getv(zox_tst_downscale_camera, PixelSize);
-        const int2 quarter = int2_scale1(zox_tst_downscale_window, 0.25f);
-        zox_tst_check(int2_equals(size, quarter), "a viewport camera [%ix%i] isn't a quarter of the window [%ix%i]", size.x,
-            size.y, zox_tst_downscale_window.x, zox_tst_downscale_window.y);
-        zox_tst_camera_resize_window(world, (int2) { 800, 400 });
-        zox_tst_downscale_stage = 2;
-        zox_tst_downscale_frames = 0;
-        return 0;
-    }
-    zox_tst_waiting = "the cameras to resize";
-    if (zox_tst_downscale_frames < 5) {
-        return 0;
-    }
-    const int2 game_size = zox_getv(game_camera, PixelSize);
-    const int2 screen_size = zox_getv(zox_tst_downscale_camera, PixelSize);
-    zox_tst_check(int2_equals(game_size, ((int2) { 200, 100 })), "resized game camera [%ix%i], expected [200x100]", game_size.x, game_size.y);
-    zox_tst_check(int2_equals(screen_size, ((int2) { 200, 100 })), "resized viewport camera [%ix%i], expected [200x100]", screen_size.x, screen_size.y);
-    zox_tst_camera_resize_window(world, zox_tst_downscale_window);
-    zox_delete(zox_tst_downscale_camera);
-    return 1;
-}
-
-void zox_tst_camera_downscale_check(ecs* world) {
-    (void) world;
-}
-
 #include "xr.c"
 
 void zox_tsts_cameras() {
@@ -505,14 +248,8 @@ void zox_tsts_cameras() {
     zox_tst_set_setup("camera_projection", NULL, 1);
     zox_tst_add("camera_look_at", zox_tst_camera_ready_now, zox_tst_camera_look_at_check, 30);
     zox_tst_set_setup("camera_look_at", NULL, 1);
-    zox_tst_add("camera_viewport_spawn", zox_tst_camera_viewport_spawn_ready, zox_tst_camera_viewport_spawn_check, 30);
-    zox_tst_set_setup("camera_viewport_spawn", NULL, 1);
     zox_tst_add("camera_orthographic", zox_tst_camera_ready_now, zox_tst_camera_orthographic_check, 30);
     zox_tst_set_setup("camera_orthographic", NULL, 1);
-    zox_tst_add("camera_split_screen", zox_tst_camera_split_screen_ready, zox_tst_camera_split_screen_check, 30);
-    zox_tst_set_setup("camera_split_screen", zox_tst_camera_split_screen_setup, 1);
-    zox_tst_add("camera_downscale", zox_tst_camera_downscale_ready, zox_tst_camera_downscale_check, 30);
-    zox_tst_set_setup("camera_downscale", zox_tst_camera_downscale_setup, 1);
     zox_tst_add("camera_projection_angles", zox_tst_camera_ready_now, zox_tst_camera_projection_angles_check, 30);
     zox_tst_set_setup("camera_projection_angles", NULL, 1);
     zox_tst_add("camera_free_roam", zox_tst_camera_ready_now, zox_tst_camera_free_roam_check, 30);

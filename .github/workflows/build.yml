@@ -50,7 +50,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: ['_', maths, collections, nodes, shapes, names, saves, graphics, inputs, screens, terminals, transforms]
+        module: ['_', maths, collections, nodes, shapes, names, saves, graphics, inputs, screens, terminals, transforms,
+          apps, networking, realms, slots, games, sounds, colors, cameras]
     steps:
       - uses: actions/checkout@v7
       - name: check isolation diagnostics
@@ -247,7 +248,7 @@ jobs:
       - name: report
         env:
           zox_tst_report_shards: 8
-          zox_tst_report_modules: 12
+          zox_tst_report_modules: 20
           zox_tst_report_sha: ${{ github.sha }}
           zox_tst_report_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |

@@ -200,7 +200,7 @@ static inline byte zox_tst_qd_talk(ecs* world, int talk) {
             snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("dialogue.ppm"));
         }
         if (++zox_tst_qd_settled == 2) {
-            zox_add(zox_tst_qd_process, TriggerEnd);
+            delayed_node_end(world, zox_tst_qd_process);
         }
     }
     return *count >= zox_tst_qd_max_lines;
@@ -268,7 +268,7 @@ byte zox_tst_quest_dialogue_ready(ecs* world) {
             const int talk = (zox_tst_qd_stage - 2) / 2 + 1;
             if (zox_tst_qd_stage % 2 == 0) {
                 zox_tst_waiting = "playing again";
-                if (zox_getv(player, PlayerState) != zox_player_state_playing || zox_valid(zox_tst_qd_process)) {
+                if (zox_getv(player, PlayerState) != zox_player_state_playing || zox_alive(zox_tst_qd_process)) {
                     return 0;
                 }
                 if (talk == 2) {

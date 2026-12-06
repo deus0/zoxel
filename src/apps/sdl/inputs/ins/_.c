@@ -1,5 +1,3 @@
-extern entity dbg_player;
-
 entity spawn_gamepad_sdl_controller(
     ecs* world,
     entity parent,

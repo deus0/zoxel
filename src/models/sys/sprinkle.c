@@ -49,7 +49,7 @@ void sprinkle_model_node_system(iter* it) {
         const entity model = zox_get_link(world, e, ModelLink);
         if (!zox_valid(model)) {
             zox_logw("[sprinkle_model_node_system] Node has Invalid Model [%s]", zox_getn(e));
-            zox_add(e, TriggerEnd);
+            delayed_node_end(world, e);
             continue;
         }
         const entity node = zox_get_link(world, e, CurrentNodeLink);
@@ -62,12 +62,12 @@ void sprinkle_model_node_system(iter* it) {
         }
         if (!zox_has(node, NodeVoxel) || !zox_has(node, Shape3Position) || !zox_has(node, Shape3Size)) {
             zox_loge("[sprinkle_model_node_system] Node [%s] has invalid components.", zox_getn(node));
-            zox_add(e, TriggerEnd);
+            delayed_node_end(world, e);
             continue;
         }
         if (!zox_has(model, NodeDepth) || !zox_has(model, ColorRGBs) || !zox_has(model, VoxelNode)) {
             zox_loge("[sprinkle_model_node_system] Model [%s] has invalid components.", zox_getn(model));
-            zox_add(e, TriggerEnd);
+            delayed_node_end(world, e);
             continue;
         }
         byte3 position = zox_getv(node, Shape3Position);
@@ -77,7 +77,7 @@ void sprinkle_model_node_system(iter* it) {
         }
         const lint seed = zox_has(model, Seed) ? zox_getv(model, Seed) : 0;
         process_node_model_sprinkle(world, node, model, seed, position, size);
-        zox_add(e, TriggerEnd);
+        delayed_node_end(world, e);
     }
     zox_sys_on_end();
 } zoxd_system(sprinkle_model_node_system);

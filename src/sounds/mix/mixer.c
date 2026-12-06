@@ -11,11 +11,13 @@
 #define mixer_muffle_cutoff 500.0f  // hz, under water
 #define mixer_muffle_ease 0.0005f   // per sample, about 45ms to ease the filter in or out
 
-#ifndef zox_sdl
-    // no audio device, nothing renders on another thread
-    static inline void zox_audio_lock() { }
-    static inline void zox_audio_unlock() { }
-#endif
+static spinlock mixer_lock;
+static inline void zox_audio_lock() {
+    spin_lock(&mixer_lock);
+}
+static inline void zox_audio_unlock() {
+    spin_unlock(&mixer_lock);
+}
 
 typedef struct {
     float* data;

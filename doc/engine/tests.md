@@ -251,7 +251,8 @@ The full list with descriptions: the comment at the top of each test, or `bash b
 Build a standalone executable with `bash bsh/build.sh --module collections`.
 It imports Core and the selected module's dependency closure into a Flecs world.
 Running it directly advances the world one frame and exits. The enrolled targets are Core (`_`), Maths, Collections
-(including Octrees), Nodes, Shapes, Names, Saves, Graphics, Inputs, Screens, Terminals and Transforms.
+(including Octrees), Nodes, Shapes, Names, Saves, Graphics, Inputs, Screens, Terminals, Transforms, Apps, Networking,
+Realms, Slots, Games, Sounds, Colors and Cameras.
 
 ```bash
 bash bsh/tst.sh list --module _
@@ -260,8 +261,9 @@ bash bsh/tst.sh octree_components --module collections
 bash bsh/tst.sh all --module transforms
 ```
 
-The list and suite include tests registered by dependencies. Each module has
-its own test binary, so `--nobuild` reuses the selected module's build.
+The list and `all --module` suite include only tests owned by the selected module, not tests repeated from its
+dependencies. Each module has its own test binary, so `--nobuild` reuses the selected module's build. A module with no
+registered tests still passes its declaration, compile and link checks and writes an empty result for the report.
 
 CI builds and runs each enrolled module on Linux. Their results join the main report as `<module>/<test>`, with missing
 module suites reported alongside missing shards. The build checks the direct dependencies listed in

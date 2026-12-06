@@ -5,8 +5,8 @@
 //  - alt tabbing back in (the pointer already over it, always when fullscreen), sdl may not give it mouse focus till
 //    the pointer moves (wayland), so it's in while the window has keyboard focus and the pointer's inside it
 byte sdl_mouse_in_window(byte mouse_focus, byte keyboard_focus, int2 position, int2 size) {
-    const byte in_bounds = position.x >= 0 && position.y >= 0 && position.x < size.x && position.y < size.y;
-    return mouse_focus || (keyboard_focus && in_bounds);
+    const byte inside = position.x >= 0 && position.y >= 0 && position.x < size.x && position.y < size.y;
+    return mouse_focus || (keyboard_focus && inside);
 }
 
 void mouse_input_system(iter* it) {

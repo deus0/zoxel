@@ -1,7 +1,7 @@
 // plays triggered sounds through the mixer, a sound with a SoundPosition plays in 3D
 // an observer (on the core Dirty: a sound triggered, its data ready)
 void sound_play_event(iter* it) {
-    if (!audio_enabled || nosounds || zox_current_time <= 1) {
+    if (!audio_enabled || nosounds) {
         return;
     }
     zox_sys_begin();
@@ -21,7 +21,7 @@ void sound_play_event(iter* it) {
 
 // an observer (on the core Dirty: a sound triggered, its data ready)
 void sound_play_ref_event(iter* it) {
-    if (!audio_enabled || nosounds || zox_current_time <= 1) {
+    if (!audio_enabled || nosounds) {
         return;
     }
     zox_sys_begin();

@@ -68,6 +68,6 @@ void model_wfc_node_event(iter* it) {
         } else {
             process_node_model_wfc(world, node, source, model, zox_getv(e, ModelSize));
         }
-        zox_add(e, TriggerEnd);
+        delayed_node_end(world, e);
     }
 }

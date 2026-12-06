@@ -1,4 +1,5 @@
 #include "game_events.c"
+#include "realm.c"
 
 static inline entity get_player_game(ecs* world, const entity player) {
     return zox_get_link(world, player, GameLink);

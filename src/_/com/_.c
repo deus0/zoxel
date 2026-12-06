@@ -26,6 +26,7 @@ zoxc_fixed_string(ZoxName, 64);
 // used for editor
 zoxc_byte(EntityDirty);
 zoxc_entity(Target);         // the entity it targets: a camera its character, a pointer its ui, an npc who it sees
+zox_tag(TerrainLink);        // a realm, character, camera or map's terrain
 zoxc_entity(ComponentTarget);
 zoxc_byte(ComponentType);
 // Measurements
@@ -93,6 +94,7 @@ void zox_components_core(ecs* world) {
     // editor
     zoxd_byte(EntityDirty);
     zoxd_entity(Target);
+    zoxd_nf_link(TerrainLink);
     zoxd_entity(ComponentTarget);
     zoxd_byte(ComponentType);
     // Measurements

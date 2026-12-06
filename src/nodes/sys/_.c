@@ -9,6 +9,22 @@ void zox_systems_nodes(ecs* world) {
         [none] nodes.NodeRun,
         [none] core.PreInitialize,
     );
-    zox_on_add(next_node_system, [none] nodes.NodeRun, [none] core.End);
-    zox_on_add(exit_node_system, [none] nodes.NodeRun, [none] core.TriggerExit);
+    zox_system(
+        node_begin_system,
+        zoxp_post_end,
+        [in] nodes.NodeBegin,
+        [none] nodes.NodeRun,
+    );
+    zox_system(
+        next_node_system,
+        zoxp_update,
+        [in] nodes.NodeEnd,
+        [none] nodes.NodeRun,
+    );
+    zox_system(
+        exit_node_system,
+        zoxp_destroy,
+        [in] nodes.NodeExit,
+        [none] nodes.NodeRun,
+    );
 }

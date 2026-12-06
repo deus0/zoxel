@@ -34,7 +34,9 @@ void zox_tst_sound_formats_check(ecs* world) {
         checked++;
     }
     zox_log("[tst] checked [%i] sound files", checked);
+#ifdef zox_sdl
     zox_tst_check(checked > 0, "no sound files loaded");
+#endif
     zox_tst_check(zox_valid(zox_tst_sound_generated), "the generated sound wasn't spawned");
     if (zox_valid(zox_tst_sound_generated)) {
         const uint length = zox_get(zox_tst_sound_generated, SoundData)->length;

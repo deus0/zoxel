@@ -313,6 +313,10 @@ byte zox_tst_xr_stick_ready(ecs* world) {
     xr_sim_script_stick = (p == 2 && f >= 15 && f < 27) || (still && f >= zox_tst_xs_input_start && f < zox_tst_xs_walk_end) ?
         (float2) { 1, 0 } : float2_zero;
     if (!wall && f >= zox_tst_xs_input_start + 3 && f < zox_tst_xs_walk_end) {
+        if (p < 3 && (speed < zox_tst_xs_top * 0.97f || speed > zox_tst_xs_top * 1.03f)) {
+            zox_log("[tst] xr_stick [%s] frame [%i] speed [%.3f] dt [%.5f] used [%.5f] move [%.4f %.4f] lead [%.4f]",
+                zox_tst_xs_names[p], f, speed, dt, elapsed, moved.x, moved.z, float3_length(xr_stick_lead));
+        }
         zox_tst_xs_min[p] = float_min(zox_tst_xs_min[p], speed);
         zox_tst_xs_max[p] = float_max(zox_tst_xs_max[p], speed);
     }

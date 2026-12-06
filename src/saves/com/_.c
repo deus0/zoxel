@@ -1,4 +1,5 @@
 zox_tag(Saver);
+zox_tag(SettingNoSaves);
 // Events
 zox_tag(Loaded);
 zox_tag(Loading);
@@ -21,6 +22,7 @@ ECS_DTOR(FileLink, ptr, {
 
 void zox_components_saves(ecs* world) {
     zoxd_tag(Saver);
+    zoxd_tag(SettingNoSaves);
     // Events
     zoxd_nf_tag(Loaded);
     zoxd_tag(Loading);

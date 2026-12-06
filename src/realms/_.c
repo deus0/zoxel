@@ -4,7 +4,6 @@
 #include "com/_.c"
 #include "mcr/_.c"
 #include "pre/_.c"
-#include "dbg/_.c"
 zox_increment_system_with_reset(GenerateRealm, zox_generate_realm_end);
 
 void import_realms(ecs* world) {

@@ -151,6 +151,7 @@ typedef struct { char value[64]; } ZoxName;
 zoxc_id_extern(ZoxName);
 zoxc_extern(EntityDirty, byte);
 zoxc_extern(Target, entity);
+zox_tag_extern(TerrainLink);
 zoxc_extern(ComponentTarget, entity);
 zoxc_extern(ComponentType, byte);
 zoxc_extern(Radius, byte);

@@ -36,11 +36,13 @@ typedef struct {
     byte menus;                 // runs through the menus, ignoring --autostart
     byte exits;                 // passes when the app closes itself (the main loop ends cleanly)
     byte game;                  // a game test: plays the game as a player would, kept out of tst.sh all (bsh/game_tests)
+    entity module;              // the module that registered it, for isolated suites
 } zox_tst;
 
 #define zox_tsts_max 1024   // over it, tests were dropped with only a log line (128 was full by 2026-11-13)
 zox_tst zox_tsts[zox_tsts_max];
 int zox_tsts_count = 0;
+ecs* zox_tst_world = NULL;
 const char* zox_tst_name = NULL;   // set by --tst <name>
 byte zox_tst_testing = 0;           // a test was selected before boot, unlike the transient zox_tst_name
 const zox_tst* zox_tst_selected = NULL;  // registration selected before boot
@@ -107,7 +109,9 @@ void zox_tst_add(
         zox_loge("[tst] too many tests, raise zox_tsts_max");
         return;
     }
-    zox_tsts[zox_tsts_count++] = (zox_tst) { name, ready, check, timeout, NULL, 0, 0, 0 };
+    zox_tsts[zox_tsts_count] = (zox_tst) { name, ready, check, timeout, NULL, 0, 0, 0,
+        zox_tst_world ? ecs_get_scope(zox_tst_world) : 0 };
+    zox_tsts_count++;
 }
 
 // Makes a test a game test: it plays as a player would (input, a whole game), slow and broad, so it's listed apart
@@ -257,6 +261,8 @@ void zox_tst_start() {
     // NOTE: bsh/tst.sh parses "[tst] test: <name>", bsh/game_tests/run.sh "[tst] game: <name>"
     for (int i = 0; i < zox_tsts_count; i++) {
         zox_log("[tst] %s: %s", zox_tsts[i].game ? "game" : "test", zox_tsts[i].name);
+        zox_log("[tst] module-test: %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
+            zox_tsts[i].name);
     }
     fflush(stdout);
     zox_sample_write(); // ZOX_SAMPLE, _exit skips atexit
@@ -326,6 +332,7 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
 
 
 void initialize_tst(ecs* world) {
+    zox_tst_world = world;
     add_hook_terminal_command(process_arguments_tst);
     zox_system_immediate(
         zox_tst_system,

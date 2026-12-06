@@ -11,3 +11,11 @@ inputs _ maths
 screens _
 terminals _
 transforms _ maths
+networking _ maths transforms
+slots _ transforms
+realms _ maths saves
+games _ maths networking realms saves
+sounds _ collections maths saves terminals transforms
+colors _ maths games realms
+cameras _ apps colors maths transforms
+apps _ graphics inputs maths saves screens sounds terminals

@@ -8,17 +8,8 @@ void process_arguments_saves(ecs *world, char* args[], int count) {
         if (strcmp(args[i], "--nosaves") != 0) {
             continue;
         }
-        if (!zox_saves_root[0]) {
-            // one a run (its pid), in the temp folder: windows' %TEMP% is git bash's /tmp, so tst.sh deletes both
-            //  (it was one zoxel_nosaves folder beside the game on windows, every test saw the ones before's saves)
-#ifdef zox_windows
-            const char* temp = getenv("TEMP");
-            snprintf(zox_saves_root, sizeof(zox_saves_root), "%s/zoxel_nosaves_%i", temp && temp[0] ? temp : ".", (int) getpid());
-#else
-            snprintf(zox_saves_root, sizeof(zox_saves_root), "/tmp/zoxel_nosaves_%i", (int) getpid());
-#endif
-            zox_mkdir(zox_saves_root);
-        }
+        set_no_saves(1);
+        zox_settings_set_by_args("No Saves");
         zox_logv("+ [nosaves] saving to [%s]", zox_saves_root);
         const char* real_settings = getenv("zox_tst_settings");
         if (real_settings && real_settings[0]) {

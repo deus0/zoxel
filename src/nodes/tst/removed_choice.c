@@ -28,7 +28,7 @@ static byte zox_tst_node_removed_choice_ready(ecs* world) {
             zox_tst_check(zox_get_link(world, process, NextNodeLink) == choice, "the process did not record its pending choice");
             zox_delete(choice);
             zox_tst_check(!zox_get_link(world, process, NextNodeLink), "deleting the choice left a stale pending link");
-            zox_add(process, TriggerEnd);
+            delayed_node_end(world, process);
             break;
         case 2:
             zox_tst_waiting = "the default edge to replace a removed choice";
@@ -40,7 +40,7 @@ static byte zox_tst_node_removed_choice_ready(ecs* world) {
             if (!zox_valid(process)) {
                 return 1;
             }
-            zox_add(process, TriggerEnd);
+            delayed_node_end(world, process);
             break;
         default:
             zox_tst_waiting = "the process to exit after using its default edge";

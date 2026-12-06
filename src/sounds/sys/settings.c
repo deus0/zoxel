@@ -32,10 +32,8 @@ void sounds_settings_on_dirty(iter* it) {
     }
 }
 
-// spawned on the app (InitializeEvent), applied when one changes (an observer on Dirty)
+// applied when one changes (an observer on Dirty)
 void sounds_settings_events(ecs* world) {
-    zox_muter(prefab_app, InitializeEvent, event);
-    add_to_InitializeEvent(event, sounds_settings);
     zox_on_add(
         sounds_settings_on_dirty,
         [in] core.ZoxName,

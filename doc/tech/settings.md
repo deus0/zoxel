@@ -76,6 +76,14 @@ setting has that name). The options menu's toggles and sliders do the same (huds
   Unknown names and bad lines are skipped; ones set by launch args (`--tiny` sets Far RD) are kept.
   Loading dirties every setting, so the save rewrites the file a frame later.
 
+### No Saves and test isolation
+
+`No Saves` is a debug-tab byte setting owned by Saves. It does not delete or disable persistence: it redirects saves to a
+per-process temporary folder, so tests can still verify saving and loading without touching real data. `--nosaves` enables
+it before settings load and calls `zox_settings_set_by_args("No Saves")`, so a copied settings file cannot turn it off and
+redirect a test to the real folder. Toggling it off explicitly restores normal platform save paths; enabling it again makes
+a temporary root when none is set. The test runner already passes `--nosaves` by default.
+
 ## Tests
 
 | Test | Checks |

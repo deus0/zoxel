@@ -42,6 +42,6 @@ void model_leds_node_event(iter* it) {
             }
             zox_octree_lock_end(lock);
         }
-        zox_add(e, TriggerEnd);
+        delayed_node_end(world, e);
     }
 }

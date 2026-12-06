@@ -1,6 +1,5 @@
 #include "process.c"
 #include "generate.c"
-#include "debug.c"
 #include "settings.c"
 #include "play.c"
 
@@ -26,12 +25,6 @@ void zox_systems_sounds(ecs *world) {
         [none] GenerateSound
     );
     add_system_process_counter(world, zox_id(sound_generate_system));
-    zox_on_add(
-        sound_debug_event,
-        [in] SoundData,
-        [none] Sound,
-        [none] core.Dirty
-    );
     zox_on_add(
         sound_play_event,
         [in] SoundData,

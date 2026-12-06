@@ -1,6 +1,3 @@
-extern entity local_terrain;
-extern entity get_terrain_id();
-
 void game_state_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -47,16 +44,11 @@ void game_state_system(iter* it) {
             }
         } else if (state->value == zox_game_loading_terrain) {
             // NOTE: Waits for GenerateRealm to finish
-            entity terrain = zox_get_child_by_id(
-                world,
-                realm,
-                get_terrain_id());
+            const entity terrain = zox_get_link(world, realm, TerrainLink);
             if (!zox_valid(terrain)) {
                 // only the voxel mode streams one in to wait on
                 if (zox_game_type == zox_game_mode_3D) {
-                    zox_loge("Terrain not found in Realm [%s]:[%s]",
-                        zox_getn(realm),
-                        zox_getn(get_terrain_id()));
+                    zox_loge("Terrain not found in Realm [%s]", zox_getn(realm));
                 }
                 is_update = 1;
             } else if (!zox_has(terrain, Loading)) {
@@ -110,7 +102,6 @@ void game_state_system(iter* it) {
                     zox_getn(e));
             }
         } else if (state->value == zox_game_state_the_clean) {
-            local_terrain = 0;
             target->value = zox_game_none;
             if (dbg_log) {
                 zox_log("Game Set To [Start] [%s]",

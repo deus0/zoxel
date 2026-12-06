@@ -1,5 +1,3 @@
-extern entity spawn_line2D(ecs *world, float2 pointA, float2 pointB, float thickness, double life_time);
-
 // todo: rework this to use ui lines
 //      camera matrix 2D breaks it atm
 // an observer (on the core Dirty: a sound triggered, its data ready)

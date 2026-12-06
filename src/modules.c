@@ -29,21 +29,22 @@
 #endif
 #include "turrets/_.c"
 
-#include "apps/_.c"
 #include "networking/_.c"
 #include "realms/_.c"
 #include "slots/_.c"
-
-#include "games/_.c"
 #include "sounds/_.c"
+
+#include "apps/_.c"
+#include "games/_.c"
 
 #include "colors/_.c"
 #include "musics/_.c"
-#include "players/_.c"
 
 #include "cameras/_.c"
 
+#include "players/_.c"
 #include "raycasts/_.c"
+
 #include "rendering/_.c"
 
 #include "animations/_.c"
@@ -143,21 +144,22 @@ void import_zox(ecs* world) {
     zox_add_module(transforms);
     zox_add_module(turrets);
 
-    zox_add_module(apps);
     zox_add_module(networking);
     zox_add_module(realms);
     zox_add_module(slots);
-
-    zox_add_module(games);
     zox_add_module(sounds);
+
+    zox_add_module(apps);
+    zox_add_module(games);
 
     zox_add_module(colorz);
     zox_add_module(musics);
-    zox_add_module(players);
 
     zox_add_module(cameras);
 
+    zox_add_module(players);
     zox_add_module(raycasts);
+
     zox_add_module(rendering);
 
     zox_add_module(animations);

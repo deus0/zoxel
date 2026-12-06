@@ -7,7 +7,7 @@
 //  - run: bash bsh/tst.sh settings_spawn (settings_drag, settings_load, settings_persist)
 const char* zox_tst_settings_names[] = {
     "Fog", "Downscale", "Volume", "Music", "SFX", "UI Scale", "Block Res", "Outlines", "Near RD",
-    "Far RD", "Vertical RD", "No Lods", "No Frustums", "Npc Spawn", "Npc Range", "No Npcs", "No Humans", "GPU Meshing",
+    "Far RD", "Vertical RD", "No Lods", "No Frustums", "Npc Spawn", "Npc Range", "No Npcs", "No Humans", "GPU Meshing", "No Saves",
 };
 #define zox_tst_settings_names_count (int) (sizeof(zox_tst_settings_names) / sizeof(zox_tst_settings_names[0]))
 #define zox_tst_settings_drag_frames 8
@@ -35,23 +35,33 @@ void zox_tst_settings_boot_setup() {
     }
 }
 
-// the app with its Music setting (found, not set: setting it dirties it)
+// the app's full expected settings, not just whichever module happened to spawn first
 static inline byte zox_tst_settings_ready_app(ecs* world) {
     zox_tst_waiting = "the app's settings";
     if (!zox_valid(main_app)) {
         return 0;
     }
-    iter it = zox_children(world, main_app);
-    while (zox_children_next(it)) {
-        for (int j = 0; j < it.count; j++) {
-            const entity e = it.entities[j];
-            if (zox_has(e, Setting) && zox_has(e, ZoxName) &&
-                !strcmp(zox_get(e, ZoxName)->value, "Music")) {
-                return 1;
+    for (int n = 0; n < zox_tst_settings_names_count; n++) {
+        byte found = 0;
+        iter it = zox_children(world, main_app);
+        while (zox_children_next(it)) {
+            for (int j = 0; j < it.count; j++) {
+                const entity e = it.entities[j];
+                if (zox_has(e, Setting) && zox_has(e, ZoxName) &&
+                    !strcmp(zox_get(e, ZoxName)->value, zox_tst_settings_names[n])) {
+                    found = 1;
+                    break;
+                }
+            }
+            if (found) {
+                break;
             }
         }
+        if (!found) {
+            return 0;
+        }
     }
-    return 0;
+    return 1;
 }
 
 // a setting dirty or updating (changed this frame or the last)

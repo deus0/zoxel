@@ -58,7 +58,7 @@ void model_size_node_system(iter* it) {
             size->value.x = xy;
             size->value.y = xy;
         }
-        zox_add(e, TriggerEnd);
+        delayed_node_end(world, e);
         if (dbg_log) {
             zox_log("+ [%s] New Model Size [%ix%ix%i]",
                 zox_sys_e_name,

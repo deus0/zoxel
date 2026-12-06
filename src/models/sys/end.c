@@ -48,7 +48,7 @@ void model_end_node_system(iter* it) {
         } else {
             zox_logw("[End] Model [%s] has no VoxelNode", zox_getn(vox));
         }
-        zox_add(e, TriggerEnd);
+        delayed_node_end(world, e);
     }
     zox_sys_on_end();
 } zoxd_system(model_end_node_system);

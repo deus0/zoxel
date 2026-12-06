@@ -62,7 +62,7 @@ void fill_model_node_system(iter* it) {
         zox_sys_i(ModelSize, bounds);
         if (!zox_valid(model)) {
             zox_logw("[fill_model_node_system] Node has Invalid Model [%s]", zox_getn(e));
-            zox_add(e, TriggerEnd);
+            delayed_node_end(world, e);
             continue;
         }
         entity node = zox_get_link(world, e, CurrentNodeLink);
@@ -119,7 +119,7 @@ void fill_model_node_system(iter* it) {
                 position,
                 size);
         }
-        zox_add(e, TriggerEnd);
+        delayed_node_end(world, e);
     }
     zox_sys_on_end();
 } zoxd_system(fill_model_node_system);

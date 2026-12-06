@@ -81,7 +81,7 @@ byte zox_tst_node_graphs_ready(ecs* world) {
             }
             zox_tst_check(zox_get_link_index(world, n[1], NodeLink, 0) && zox_get_link_index(world, n[1], NodeLink, 1),
                 "the branch kept one link, not two");
-            zox_add(zox_tst_nodes_process, TriggerEnd);
+            delayed_node_end(world, zox_tst_nodes_process);
             break;
         case 2:
             if (!zox_tst_nodes_at(world, zox_tst_nodes_process, n[1], "a to end, on to b")) {
@@ -89,7 +89,7 @@ byte zox_tst_node_graphs_ready(ecs* world) {
             }
             // the branch: choose d
             zox_link(world, zox_tst_nodes_process, NextNodeLink, n[3]);
-            zox_add(zox_tst_nodes_process, TriggerEnd);
+            delayed_node_end(world, zox_tst_nodes_process);
             break;
         case 3:
             if (!zox_tst_nodes_at(world, zox_tst_nodes_process, n[3], "the branch to d")) {
@@ -97,13 +97,13 @@ byte zox_tst_node_graphs_ready(ecs* world) {
             }
             zox_tst_check(!zox_get_link(world, zox_tst_nodes_process, NextNodeLink), "the next node link wasn't used up");
             zox_tst_check(!zox_get_link_index(world, zox_tst_nodes_process, CurrentNodeLink, 1), "the process has two current nodes");
-            zox_add(zox_tst_nodes_process, TriggerEnd);
+            delayed_node_end(world, zox_tst_nodes_process);
             break;
         case 4:
             if (!zox_tst_nodes_at(world, zox_tst_nodes_process, n[4], "d to e")) {
                 zox_tst_nodes_timeout("ending d didn't move on to e");
             }
-            zox_add(zox_tst_nodes_process, TriggerEnd);
+            delayed_node_end(world, zox_tst_nodes_process);
             break;
         case 5:
             zox_tst_waiting = "the end of the graph, the process exits";
@@ -117,7 +117,7 @@ byte zox_tst_node_graphs_ready(ecs* world) {
             if (!zox_tst_nodes_at(world, zox_tst_nodes_process2, n[1], "the second process to start at b")) {
                 zox_tst_nodes_timeout("the second process didn't start");
             }
-            zox_add(zox_tst_nodes_process2, TriggerEnd);
+            delayed_node_end(world, zox_tst_nodes_process2);
             break;
         default: {
             zox_tst_waiting = "the second process past the branch";

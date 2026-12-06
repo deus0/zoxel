@@ -1,5 +1,3 @@
-extern entity dbg_player;
-
 void test_game_end(ecs *world) {
     entity player = dbg_player;
     entity game = zox_get_link(world, player, GameLink);

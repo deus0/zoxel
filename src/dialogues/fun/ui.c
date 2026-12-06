@@ -28,7 +28,7 @@ void on_click_dialogue_button(
             zox_getn(process));
         return;
     }
-    zox_add(process, TriggerEnd);
+    delayed_node_end(world, process);
 }
 
 void on_closed_dialogue_ui(ecs* world, ClickEventData data) {

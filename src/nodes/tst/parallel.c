@@ -32,8 +32,8 @@ static byte zox_tst_node_parallel_ready(ecs* world) {
             zox_link(world, process[1], NextNodeLink, nodes[2]);
             zox_link(world, process[0], NextNodeLink, nodes[1]);
             zox_tst_check(!zox_get_link_index(world, process[0], NextNodeLink, 1), "replacing a pending choice left two choices");
-            zox_add(process[0], TriggerEnd);
-            zox_add(process[1], TriggerEnd);
+            delayed_node_end(world, process[0]);
+            delayed_node_end(world, process[1]);
             break;
         case 2:
             zox_tst_waiting = "both processes to take their independent choices";
@@ -44,7 +44,7 @@ static byte zox_tst_node_parallel_ready(ecs* world) {
                 "the two processes did not take their independent branches");
             zox_tst_check(!zox_get_link(world, process[0], NextNodeLink) && !zox_get_link(world, process[1], NextNodeLink),
                 "one of the processes retained its used choice");
-            zox_add(process[0], TriggerEnd);
+            delayed_node_end(world, process[0]);
             break;
         case 3:
             zox_tst_waiting = "the first process at the join";
@@ -52,10 +52,7 @@ static byte zox_tst_node_parallel_ready(ecs* world) {
                 return 0;
             }
             zox_tst_check(zox_tst_nodes_current(world, process[1]) == nodes[2], "advancing the first process moved the second one");
-            if (zox_has(process[0], End) || zox_has(process[0], TriggerEnd)) {
-                return 0;
-            }
-            zox_add(process[0], TriggerEnd);
+            delayed_node_end(world, process[0]);
             break;
         case 4:
             zox_tst_waiting = "the first process to exit while the second stays active";
@@ -63,20 +60,14 @@ static byte zox_tst_node_parallel_ready(ecs* world) {
                 return 0;
             }
             zox_tst_check(zox_tst_nodes_current(world, process[1]) == nodes[2], "finishing the first process affected the second one");
-            if (zox_has(process[1], End) || zox_has(process[1], TriggerEnd)) {
-                return 0;
-            }
-            zox_add(process[1], TriggerEnd);
+            delayed_node_end(world, process[1]);
             break;
         case 5:
             zox_tst_waiting = "the second process to reach the same join after the first exits";
             if (zox_tst_nodes_current(world, process[1]) != nodes[3]) {
                 return 0;
             }
-            if (zox_has(process[1], End) || zox_has(process[1], TriggerEnd)) {
-                return 0;
-            }
-            zox_add(process[1], TriggerEnd);
+            delayed_node_end(world, process[1]);
             break;
         default:
             zox_tst_waiting = "the second process to exit";

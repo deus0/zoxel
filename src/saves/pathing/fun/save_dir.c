@@ -1,5 +1,23 @@
 // --nosaves (or a test) sets this, saves then go under it instead of the real save folder
 char zox_saves_root[256] = { 0 };
+byte zox_no_saves = 0;
+
+void set_no_saves(byte value) {
+    zox_no_saves = value;
+    if (!value) {
+        zox_saves_root[0] = 0;
+        return;
+    }
+    if (!zox_saves_root[0]) {
+#ifdef zox_windows
+        const char* temp = getenv("TEMP");
+        snprintf(zox_saves_root, sizeof(zox_saves_root), "%s/zoxel_nosaves_%i", temp && temp[0] ? temp : ".", (int) getpid());
+#else
+        snprintf(zox_saves_root, sizeof(zox_saves_root), "/tmp/zoxel_nosaves_%i", (int) getpid());
+#endif
+        zox_mkdir(zox_saves_root);
+    }
+}
 
 void get_home_directory(char *path, size_t size) {
     if (zox_saves_root[0]) {

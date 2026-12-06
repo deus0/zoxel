@@ -22,8 +22,8 @@
 
 #include "npc_quests.c"
 #include "quest_marker.c"
-#include "settings_apply.c"
 #include "settings.c"
+#include "settings_apply.c"
 
 #include "npcs_after_load.c"
 

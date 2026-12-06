@@ -1,6 +1,9 @@
 // Types
 zox_tag(Node);
 zox_tag(NodeRun);
+zoxc_byte(NodeBegin);       // pending entry; node_begin_system emits Begin after the previous one clears
+zoxc_byte(NodeEnd);         // a node's delayed work finished; next_node_system clears and consumes it
+zoxc_byte(NodeExit);        // the graph finished; exit_node_system waits for core Exit before deleting
 zox_tag(Nodeleaf);
 zox_tag(Nodetree);
 // TODO: Replace this with tags in the modules theyre used
@@ -16,6 +19,9 @@ zox_tag(NextNodeLink);      // Next node runner will move to
 void zox_components_nodes(ecs* world) {
     zoxd_tag(Node);
     zoxd_tag(NodeRun);
+    zoxd_byte(NodeBegin);
+    zoxd_byte(NodeEnd);
+    zoxd_byte(NodeExit);
     zoxd_tag(Nodeleaf);
     zoxd_tag(Nodetree);
     // Proprties

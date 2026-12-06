@@ -23,7 +23,6 @@
 #include "pre/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
-#include "dbg/_.c"
 #include "games2/_.c"
 #include "games2/_.c"
 #ifndef zox_disable_net

@@ -1,7 +1,5 @@
 entity zox_dbg_realm;
 
-extern entity local_game;
-
 entity test_spawn_realm(ecs* world) {
     if (zox_dbg_realm) {
         zox_delete(zox_dbg_realm);

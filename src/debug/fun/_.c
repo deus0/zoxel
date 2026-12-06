@@ -4,3 +4,7 @@
 #include "gizmos.c"
 #include "filepaths.c"
 #include "overlays.c"
+#include "game.c"
+#include "realm.c"
+#include "camera.c"
+#include "sound.c"

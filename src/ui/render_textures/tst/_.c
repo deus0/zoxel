@@ -138,6 +138,7 @@ void zox_tst_eyelids_check(ecs* world) {
 
 #include "hdr.c"
 #include "lit.c"
+#include "cameras.c"
 #include "post_processing.c"
 
 void zox_tsts_render_textures(ecs* world) {
@@ -146,4 +147,5 @@ void zox_tsts_render_textures(ecs* world) {
     zox_tsts_render_textures_hdr(world);
     zox_tsts_lit_mesh(world);
     zox_tsts_post_processing(world);
+    zox_tsts_viewport_cameras();
 }

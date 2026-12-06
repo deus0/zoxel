@@ -58,8 +58,6 @@ void import_rendering(ecs* world) {
     zox_gpu_share_block("RenderView", zox_render_view_binding);
     initialize_render_loop();
     initialize_hook_load_shader();
-    initialize_hook_gpu_dispose();
-    initialize_hook_gpu_restore();
     add_hook_gpu_dispose(gpu_dispose_rendering);
     add_hook_gpu_restore(gpu_restore_rendering);
     // ecs defines

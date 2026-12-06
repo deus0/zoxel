@@ -26,7 +26,7 @@ byte zox_tst_settings_apply_ready(ecs* world) {
     zox_tst_progress(zox_tst_settings_stage * 1000 + zox_tst_settings_frames);
     if (zox_tst_settings_stage == 0) {
         zox_tst_waiting = "the app's settings";
-        if (!zox_valid(main_app) || !set_app_setting_float(world, main_app, "Music", volume_music)) {
+        if (!zox_tst_settings_ready_app(world)) {
             return zox_tst_settings_frames > 600;
         }
         zox_tst_settings_old_fog = fog_density;

@@ -272,7 +272,7 @@ aesthetic_tests=(aesthetic_town aesthetic_particles)
 #   a net port of their own (--net-port), not a game hosting on the machine
 paired_tests=(network_pair)
 net_port="${zox_tst_net_port:-23460}"
-seeded_tests=(gpu_restore_game move_feel move_feel_10fps move_feel_turn tables_stream network_pair network_pair_client grass_overlap coop_block_crack npc_attacks)
+seeded_tests=(gpu_restore_game move_feel move_feel_10fps move_feel_turn tables_stream network_pair network_pair_client grass_overlap coop_block_crack npc_attacks player_spawn quest_dialogue)
 run_game() {
     local tst="$1"
     local log="$2"
@@ -513,7 +513,13 @@ run_tst() {
 
 list_tsts() {
     run_game list "${log_dir}/list.log" || return $?
-    grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log"
+    if [[ -n $module_name ]]; then
+        local owner="$module_name"
+        [[ $owner == _ ]] && owner=core
+        grep -aoP "\[tst\] module-test: \K\S+ \S+" "${log_dir}/list.log" | awk -v owner="$owner" '$1 == owner { print $2 }'
+    else
+        grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log"
+    fi
 }
 
 if [[ "${name}" == "list" ]]; then
@@ -579,6 +585,12 @@ else
     fi
 fi
 if [[ ${#tsts[@]} == 0 ]]; then
+    if [[ -n $module_name ]]; then
+        # Enrolled modules without their own tests still prove declaration, compile and link isolation.
+        : > "${zox_tst_results:-${log_dir}/results.tsv}"
+        echo "> no tests registered by ${module_name}; isolation build passed"
+        exit 0
+    fi
     echo "!! no tests found, see [tst/list.log]"
     exit 2
 fi

@@ -22,13 +22,13 @@
  */
 #include "io/_.c"
 #include "pathing/_.c"
+#include "com/_.c"
 #include "settings/file.c"
 #include "settings/sys/_.c"
 #include "tst/files.c"
 #ifdef zox_tests
 #include "tst/binary_size.c"
 #endif
-#include "com/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
 #ifdef zox_tests

@@ -1,7 +1,4 @@
 // todo: link sdl app events to sub systems
-extern void opengl_dispose_resources(ecs *world);
-extern void opengl_restore_resources(ecs *world);
-extern void engine_end(); // engine
 //  TODO: Use event's window to fetch the entity properly
 
 void sdl_events_system(iter* it) {

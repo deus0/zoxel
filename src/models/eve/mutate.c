@@ -18,6 +18,6 @@ void model_mutate_node_event(iter* it) {
                 colors->value[j] = mutate_color(colors->value[j], seed + 2 + j * 7919u, turn, tint, range);
             }
         }
-        zox_add(e, TriggerEnd);
+        delayed_node_end(world, e);
     }
 }

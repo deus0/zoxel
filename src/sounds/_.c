@@ -24,6 +24,7 @@
 
 void import_sounds(ecs* world) {
     zox_module(sounds);
+    spinlock_init(&mixer_lock);
     zox_components_sounds(world);
     zox_systems_sounds(world);
     zox_module_dispose(dispose_sounds)
