@@ -145,7 +145,7 @@ kept current as each step lands, not a step of their own).
    - a realm its game gives no stats or dialogues (zeland's) leaves its characters without them, quietly
    - tests: `capsule_maths`, `poly_land` (and _10fps, _30fps), `poly_slope`, `poly_walk` (and _10fps, _30fps),
      `poly_character` (a character3 lands on the island, no voxel parts, its clock the terrain's)
-   - regression, 20 zoxel tests round characters and collisions, before and after (see doc/tests.md for times)
+   - regression, 20 zoxel tests round characters and collisions, before and after (see doc/stats/tests.md for times)
 6. [x] **third person camera:** zeland's character (a capsule collider and a capsule mesh child,
    `geometry/fun/capsule.c`) spawns south of the peak facing it, the camera orbits it.
    - the orbit camera (`controllers3/sys/orbit.c`, `zox_camera_follow_mode_orbit`): not a child, it orbits its

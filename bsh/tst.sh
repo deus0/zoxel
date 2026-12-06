@@ -19,7 +19,7 @@
 #   --readme: publish aesthetic captures to doc/screenshot/ or doc/gifs/
 #   --keepsaves: saves to the real save folder, tests default to --nosaves (a /tmp folder, deleted after)
 #   --vulkan: the vulkan build (bin/tst_vulkan), on lavapipe (mesa's software vulkan) unless --gpu
-#   all --shard <i>/<n>: runs the i'th of n even parts (CI's runners), split by the times in doc/tests.md: the
+#   all --shard <i>/<n>: runs the i'th of n even parts (CI's runners), split by the times in doc/stats/tests.md: the
 #     slowest first, each to the part with the least time so far; a test not in it counts 5s
 #   all --skip <name>: leaves a test out, more than once for more (CI: --skip lint_builds, its builds do that)
 #   all writes each test's result to tst/results.tsv (zox_tst_results=<file> elsewhere): name, seconds, PASSED/FAILED,
@@ -573,7 +573,7 @@ else
         declare -A tst_seconds=()
         while IFS=$'\t' read -r tst seconds; do
             [[ -z "${tst_seconds[${tst}]+x}" ]] && tst_seconds[${tst}]="${seconds}"
-        done < <(grep -aoP '^\| `\K[^`]+` \| +[0-9.]+' "${root}/doc/tests.md" | sed -E 's/` \| +/\t/')
+        done < <(grep -aoP '^\| `\K[^`]+` \| +[0-9.]+' "${root}/doc/stats/tests.md" | sed -E 's/` \| +/\t/')
         # the slowest first, each to the part with the least time so far (ties by name, the same split every run)
         mapfile -t tsts < <(
             for tst in "${tsts[@]}"; do

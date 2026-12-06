@@ -20,8 +20,8 @@ headers, extern declarations, or dependencies merely to make a locally convenien
 
 When moving PNG output out of core left `graphics/fun/screenshot.c` calling a later `saves` function, adding
 `graphics _ saves` to `module_dependencies.txt` only authorized the bad reference. It did not repair the ownership
-boundary, and manually changing include order would have the same problem. The manifest is a temporary enrollment list
-for the module refactor, not a general dependency-ordering mechanism or a place to add convenient exceptions. Move the
+boundary, and manually changing include order would have the same problem. This hand-maintained manifest has since been
+removed; dependencies are inferred from source and reported in `doc/stats/dependencies.md`. Move the
 implementation to the layer that owns the behavior, or redesign the call through an existing lower-layer interface.
 
 ## Moving code down cannot add dependencies upward, 2026-12-06

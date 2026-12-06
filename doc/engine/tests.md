@@ -19,7 +19,7 @@ bash bsh/tst.sh vulkan_clear --vulkan    # the vulkan build (bin/tst_vulkan), on
   rebuilding each other's binary.
 
 - Exit code 0 is a pass. A failed run's log is kept: `tst/<name>_failed_*.log`.
-- `bash bsh/tst.sh all --shard 2/8` runs the second of eight even parts (by the times in [tests.md](../tests.md)),
+- `bash bsh/tst.sh all --shard 2/8` runs the second of eight even parts (by the times in [tests.md](../stats/tests.md)),
   `--skip <name>` leaves one out. `all` writes each result to `tst/results.tsv`: name, seconds, PASSED or FAILED,
   and why a failure failed (its timeout or stall, else its first error, else how it was killed).
 - `bash bsh/tst.sh lint_builds` checks compilation and linking. On Windows it checks OpenGL and Vulkan.
@@ -250,8 +250,8 @@ The full list with descriptions: the comment at the top of each test, or `bash b
 
 Build a standalone executable with `bash bsh/build.sh --module collections`.
 It imports Core and the selected module's dependency closure into a Flecs world, dependencies before consumers.
-Running it directly advances the world one frame and exits. All 41 entries in `bsh/tools/module_dependencies.txt` are
-enrolled: the core, engine and prerequisite modules through Tunks.
+Running it directly advances the world one frame and exits. The core, engine and prerequisite modules through Tunks are
+enrolled in CI.
 
 ```bash
 bash bsh/tst.sh list --module _
@@ -269,10 +269,10 @@ these `app` and excludes them from headless module suites; they still run in the
 wait for a fixture that an isolated executable never spawns. Pure tests need no marker.
 
 CI builds and runs each enrolled module on Linux. Their results join the main report as `<module>/<test>`, with missing
-module suites reported alongside missing shards. The build checks the direct dependencies listed in
-`bsh/tools/module_dependencies.txt` before generating its headers. Each row starts with a module directory name followed by its permitted
-direct dependencies. Core's row is `_`. To enroll another module, declare its
-dependencies there and add its name to the CI matrix in `.github/workflows/build.yml`.
+module suites reported alongside missing shards. Dependencies are inferred from source and validated in generated module
+order; there is no dependency allow-list to edit. To enroll another module, add its name to the CI matrix in
+`.github/workflows/build.yml`. Generate the human-readable dependency list with `bash bsh/tools/module_deps_doc.sh`; it
+writes [stats/dependencies.md](../stats/dependencies.md).
 
 Run `bash bsh/build.sh --module <name>` to see violations locally. Diagnostics
 identify the consumer, provider, source file, line and symbol or include. Fix a

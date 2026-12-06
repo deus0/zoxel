@@ -114,10 +114,10 @@ so a module can use anything included before it.
 Every folder has a `_.c` that `#include`s its contents. There are no headers:
 the whole game compiles as **one translation unit** (`src/main.c`, plus `flecs.c`). So
 include order matters. Something defined in a module is visible to everything
-included after it. Do not edit the generated `modules.c` to force an include order. During module extraction,
-`bsh/tools/module_dependencies.txt` is only a temporary enrollment list for modules being refactored; do not add entries
-or dependencies to make an invalid upward reference compile. Move the code to its owning layer or use an existing
-lower-layer interface instead.
+included after it. Do not edit the generated `modules.c` to force an include order. Dependencies are inferred from source;
+there is no hand-maintained dependency list. Generate [stats/dependencies.md](stats/dependencies.md) with
+`bash bsh/tools/module_deps_doc.sh`. Move code to its owning layer or use an existing lower-layer interface rather than
+making an invalid upward reference compile.
 
 The usual folders inside a module:
 

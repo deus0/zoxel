@@ -85,7 +85,7 @@ page shows each key, so the one to revoke is the one ending in those characters.
 - github actions, .github/workflows/build.yml, ubuntu:24.04 containers (same as docker.sh)
 - tests first: each platform's builds wait for its own tests, and nightly releases wait for all of them
 	- `test`: every test in 8 shards, `bash bsh/tst.sh all --shard <i>/8 --skip lint_builds` (the builds check what
-	  lint_builds does), split by [tests.md](../tests.md)'s times, on linux in software (llvmpipe, opengl es, the
+	  lint_builds does), split by [tests.md](../stats/tests.md)'s times, on linux in software (llvmpipe, opengl es, the
 	  packages from `bash bsh/deps.sh --tests`); failed logs are the shard's tst-logs artifact
 	- `web_test`: bsh/web_tst.sh's default set in chromium, including the geometry and chunk render smokes
 	- `android_test`: an x86_64 test apk on a headless Android emulator, provisioned by the SDK and shell

@@ -77,7 +77,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # every test (bsh/tst.sh all), split in 8 by doc/tests.md's times, on linux in software (llvmpipe, opengl es)
+  # every test (bsh/tst.sh all), split in 8 by doc/stats/tests.md's times, on linux in software (llvmpipe, opengl es)
   #  lint_builds is left out, the build jobs check the same; the shard count is also in report's zox_tst_report_shards
   test:
     name: tests ${{ matrix.shard }}/8

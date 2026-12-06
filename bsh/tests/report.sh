@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Regenerates doc/tests.md from a full run's results.tsv: report.sh [results.tsv] [out.md]
+# Regenerates doc/stats/tests.md from a full run's results.tsv: report.sh [results.tsv] [out.md]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 results="${1:-tst/results.tsv}"
-out="${2:-doc/tests.md}"
+out="${2:-doc/stats/tests.md}"
 [[ -s "${results}" ]] || { echo "no results in ${results}"; exit 1; }
 
 total=$(wc -l < "${results}" | tr -d ' ')

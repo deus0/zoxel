@@ -8,11 +8,11 @@ The way there is reduction: a test gets only what the logic it checks reads, not
 today goes to game flow (menus, a realm, a player, streaming) and to waiting on the wall clock.
 
 How tests work now: [engine/tests.md](../engine/tests.md). Small fast tests: [howto/tests.md](../howto/tests.md).
-What each start costs: [onboarding.md](../onboarding.md) (Small and fast). Timings: [tests.md](../tests.md).
+What each start costs: [onboarding.md](../onboarding.md) (Small and fast). Timings: [tests.md](../stats/tests.md).
 
 ## Now (2026-11-29)
 
-From the 2026-11-26 full run ([tests.md](../tests.md)), 431 tests (lints aside), 49 minutes:
+From the 2026-11-26 full run ([tests.md](../stats/tests.md)), 431 tests (lints aside), 49 minutes:
 
 | A test takes | Tests | Minutes |
 |---|---:|---:|
@@ -167,7 +167,7 @@ settling runs 90 frames, not 1.5 seconds.
 
 - tst.sh's summary lists each test's time (from `[tst] running` to its result), longest first, and its tier.
 - A test over 3s is listed as slow. Once most are under, a slow test fails in CI.
-- `bash bsh/tst.sh all --times` rewrites [tests.md](../tests.md)'s table, instead of it being written by hand.
+- `bash bsh/tst.sh all --times` rewrites [tests.md](../stats/tests.md)'s table, instead of it being written by hand.
 - Timeouts come down as tests get faster: most are 30-120s now. A 3s test gets a 10s timeout, and the stall time
   (20s) comes down with them.
 
