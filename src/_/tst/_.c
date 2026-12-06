@@ -342,8 +342,18 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
 #endif
 
 
+static byte zox_tst_exit_engine_ready(ecs* world) {
+    zox_tst_check(world != NULL, "the engine world is invalid");
+    engine_end();
+    return 0;
+}
+
 void initialize_tst(ecs* world) {
     zox_tst_world = world;
+#ifdef zox_tests
+    zox_tst_add("exit_engine", zox_tst_exit_engine_ready, NULL, 30);
+    zox_tst_set_exits("exit_engine");
+#endif
     add_hook_terminal_command(process_arguments_tst);
     zox_system_immediate(
         zox_tst_system,

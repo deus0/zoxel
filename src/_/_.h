@@ -193,6 +193,7 @@ float3_array_d *create_float3_array_d(size_t initial_capacity);
 typedef struct { float4x4 *data; size_t capacity; size_t size;} float4x4_array_d;
 float4x4_array_d *create_float4x4_array_d(size_t initial_capacity);
 int_array_d *create_int_array_d(size_t initial_capacity);
+void dispose_DoubleData(DoubleData *ptr);
 void dispose_entity_array_d(entity_array_d *dynamic_array);
 void dispose_float2_array_d(float2_array_d *dynamic_array);
 void dispose_float3_array_d(float3_array_d *dynamic_array);

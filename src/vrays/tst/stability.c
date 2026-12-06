@@ -53,6 +53,7 @@ static void zox_tst_raycast_stability_check(ecs* world) {
     zox_tst_check(!missed, "[%i] of 256 small camera moves missed the solid floor", missed);
     zox_tst_check(!wrong, "[%i] rays hit another block", wrong);
     zox_delete(realm);
+    dispose_ChunkLinks(&links);
 }
 
 void zox_tsts_vrays() {

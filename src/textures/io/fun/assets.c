@@ -22,7 +22,7 @@
             filepath);
         if (e) {
             zox_set_unique_name(e, filename);
-            string_hashmap_add(files_hashmap_textures, new_string_data_clone(filename), e);
+            string_hashmap_add(files_hashmap_textures, new_string_data(filename), e);
         }
         files_textures[i] = e;
     }
@@ -77,7 +77,7 @@ void load_files_textures_path(
             zox_set_unique_name(e, filename);
             string_hashmap_add(
                 files_hashmap_textures,
-                new_string_data_clone(filename),
+                new_string_data(filename),
                 e);
         }
         files_textures[index] = e;

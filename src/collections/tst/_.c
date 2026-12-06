@@ -131,15 +131,26 @@ void zox_tst_hashmaps_check(ecs* world) {
     duplicates = zox_tst_count_duplicates(hashes, count);
     zox_tst_check(!duplicates, "[%i] string hash collisions in [%i] texture names", duplicates, count);
     free(hashes);
+    // Only a key's hash is retained: a cloned temporary belongs to the caller and can be freed immediately.
+    string_hashmap* strings = create_string_hashmap(8);
+    string_data cloned = new_string_data_clone("temporary-key");
+    string_hashmap_add(strings, cloned, 42);
+    free((char*) cloned.value);
+    zox_tst_check(string_hashmap_get(strings, new_string_data("temporary-key")) == 42,
+        "a string key wasn't usable after its cloned temporary was freed");
+    string_hashmap_dispose(strings);
 }
 
 #include "arrayd.c"
 #include "moves.c"
+#include "hashmap_components.c"
 #include "dynamic_arrays.c"
 
 void zox_tsts_collections(ecs* world) {
     zox_components_tst_arrayd(world);
     zox_components_tst_moves(world);
+    zox_components_tst_hashmaps(world);
+    zox_tst_add("hashmap_components", zox_tst_hashmaps_ready, zox_tst_hashmap_components_check, 30);
     zox_tst_add("hashmaps", zox_tst_hashmaps_ready, zox_tst_hashmaps_check, 30);
     zox_tst_add("dynamic_arrays", zox_tst_hashmaps_ready, zox_tst_dynamic_arrays_check, 30);
     zox_tst_add("arrayd", zox_tst_arrayd_ready, zox_tst_arrayd_check, 30);

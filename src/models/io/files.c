@@ -116,7 +116,7 @@ void load_files_voxes(ecs *world) {
         entity e = spawn_vox_file(world, &data, filename);
         dispose_vox_file(&data);
         if (e) {
-            string_hashmap_add(files_hashmap_voxes, new_string_data_clone(filename), e);
+            string_hashmap_add(files_hashmap_voxes, new_string_data(filename), e);
             files_voxes[i] = e;
         }
     }

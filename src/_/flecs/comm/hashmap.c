@@ -2,44 +2,36 @@
     \
     zoxc(T, key##_hashmap*); \
     \
-    void dispose_hashmap_##T(ecs *world, key##_hashmap* hashmap) {\
-        key##_hashmap_dispose(hashmap);\
+    void dispose_##T(T* ptr) {\
+        if (ptr->value) {\
+            key##_hashmap_dispose(ptr->value);\
+            ptr->value = NULL;\
+        }\
     }\
     \
-    void on_destroyed_##T(iter *it) {\
-        zox_sys_world();\
-        zox_sys_begin();\
-        zox_sys_out(T);\
-        for (int i = 0; i < it->count; i++) {\
-            zox_sys_o(T, component);\
-            if (!component->value) {\
-                continue; \
-            } \
-            \
-            /*zox_log("Disposing of Hashmap Component %s [%s]", #T, #key);*/ \
-            key##_hashmap* hashmap = component->value;\
-            dispose_hashmap_##T(world, hashmap);\
-            component->value = NULL;\
+    zox_ctor(T, ptr, {\
+        ptr->value = NULL;\
+    })\
+    \
+    zox_dtor(T, ptr, {\
+        dispose_##T(ptr);\
+    })\
+    \
+    zox_copy(T, dst, src, {\
+        if (dst->value && dst->value != src->value) {\
+            key##_hashmap_dispose(dst->value);\
         }\
-    }
-
-#define zoxd_hashmap2(T, ...)\
-    zoxd(T);\
-    zox_observe(on_destroyed_##T, EcsOnRemove, __VA_ARGS__)
+        dst->value = clone_##key##_hashmap(src->value);\
+    })\
+    \
+    zox_move(T, dst, src, {\
+        if (dst->value && dst->value != src->value) {\
+            key##_hashmap_dispose(dst->value);\
+        }\
+        dst->value = src->value;\
+        src->value = NULL;\
+    })
 
 #define zoxd_hashmap(T)\
-    zoxd_hashmap2(T, [out] T)
-
-/*
-for (size_t j = 0; j < hashmap->size; j++) {\
-    key##_hashmap_pair *pair = hashmap->data[j];\
-    while (pair) {\
-        entity e = pair->value;\
-        if (zox_valid(e)) {\
-            // zox_log("Disposing Chunk: %s", zox_get_name(e));\
-            zox_delete(e); \
-        }\
-        pair = pair->next;\
-    }\
-}
-*/
+    zoxd(T);\
+    zox_define_hooks(T)

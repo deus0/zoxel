@@ -84,6 +84,30 @@ name* create_##name(hash_type size) {\
     return map;\
 }\
 \
+name* clone_##name(const name* map) {\
+    if (!map) {\
+        return NULL;\
+    }\
+    name* copy = create_##name(map->size);\
+    if (!copy) {\
+        return NULL;\
+    }\
+    read_lock_##name(map);\
+    for (size_t i = 0; i < map->size; i++) {\
+        const name##_pair* pair = map->data[i];\
+        uint checks = 0;\
+        while (pair && checks++ < max_safety_checks_hashmap) {\
+            name##_pair* cloned = zox_malloc(sizeof(name##_pair));\
+            *cloned = *pair;\
+            cloned->next = copy->data[i];\
+            copy->data[i] = cloned;\
+            pair = pair->next;\
+        }\
+    }\
+    read_unlock_##name(map);\
+    return copy;\
+}\
+\
 void name##_add(name* map, key_type key_raw, type value) {\
     if (!map || !map->data || map->size == 0) {\
         return;\

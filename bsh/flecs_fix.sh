@@ -68,6 +68,11 @@ set -euo pipefail
 #     chunks streamed into a terrain the game's end deleted came back with only their names
 #   - Fix: an id deleted (in the index, past the alive count) keeps its name dropped, bsh/flecs_patches/07_dead_path.patch
 #     - repro: bash bsh/tst.sh nf_dying_grandparent
+#
+#   Query rematches queued during root cleanup (ZOXEL PATCH fini rematch)
+#   - ecs_fini could assert on a query cache's table/group indices while deleting their sources
+#   - Fix: skip new rematches in Quit/Fini, as upstream does with its newer FiniRoots state
+#     - repro: bash bsh/tst.sh exit_menu with a --debug --memory target
 
 file=inc/flecs/flecs.c
 if [[ ! -f "${file}" ]]; then

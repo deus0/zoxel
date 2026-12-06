@@ -98,7 +98,7 @@ static void arg_help_event(iter* it) {
         while (zox_children_next(children)) {
             for (int j = 0; j < children.count; j++) {
                 const entity command = children.entities[j];
-                if (!zox_has(command, Arg)) {
+                if (!zox_has(command, Arg) || zox_has(command, ArgHidden)) {
                     continue;
                 }
                 const ArgUsage* usage = zox_get(command, ArgUsage);

@@ -40,6 +40,7 @@ static void spawn_editor_icons(ecs* world) {
             }
         }
         zox_set_ptr(texture, TextureData, pixels);
+        dispose_TextureData(&pixels);
         zox_setv(texture, TextureGPULink, 0);
         zox_add(texture, Initialize);
         zox_add(texture, TextureDirty);

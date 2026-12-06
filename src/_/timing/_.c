@@ -29,6 +29,7 @@ void import_timing(ecs* world) {
         DoubleData data = (DoubleData) { 0 };
         initialize_DoubleData(&data, record_frames_count);
         zox_set_ptr(frame_times_samples, DoubleData, data);
+        dispose_DoubleData(&data);
     }
     // stats
 #ifdef zox_time_systems

@@ -18,6 +18,7 @@ entity spawn_texture_filepath(ecs *world, entity prefab, const char *path) {
         return 0;
     }
     zox_set_ptr(e, TextureData, texture);
+    dispose_TextureData(&texture);
     zox_set(e, TextureSize, { size });
     return e;
 }

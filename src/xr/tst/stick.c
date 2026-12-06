@@ -145,9 +145,11 @@ static inline entity zox_tst_xs_spawn_terrain(ecs* world, const int3 chunks[4], 
     ChunkLinks chunk_links = { .value = create_int3_hashmap(64) };
     zox_set_ptr(terrain, ChunkLinks, chunk_links);
     zox_link(world, terrain, RealmLink, realm);
+    int3_hashmap* owned_chunks = zox_get_mut(terrain, ChunkLinks)->value;
     for (int i = 0; i < 4; i++) {
-        zox_tst_xs_spawn_chunk(world, chunk_links.value, chunks[i], is_solid);
+        zox_tst_xs_spawn_chunk(world, owned_chunks, chunks[i], is_solid);
     }
+    dispose_ChunkLinks(&chunk_links);
     return terrain;
 }
 

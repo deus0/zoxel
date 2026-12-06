@@ -44,6 +44,9 @@ The bigger, current ones, with the most detail.
 - Lit meshes' sun is three globals (`render_sun_direction`, `render_sun_light`, `render_ambient_light`,
   src/rendering/set/light.c) set as uniforms in vox_render.c for colored3D_lit: make it a light source entity (the
   realm's `Sun`, day and night), read through the camera's view block, and the globals go; tst lit sets its own sun
+- Move third-party sources such as Flecs and SDL to our own forks included as git submodules. This preserves local
+  patches with normal history and lets us prepare upstream pull requests from the same checkout, replacing the current
+  downloaded-source plus patch-file workflow
 - Clean up the module organization: features in the module that owns them (doc/engine/architecture.md "Code goes
   where it belongs"), folders as the coding standards lay out (com, pre, ins, fun, eve, sys, tst), no reaching into
   another module's includes for load order
@@ -580,3 +583,22 @@ Performance work: measured first, compared after.
   apparel `MaskOctree` and `zox_model_node_hollow` work; not part of the initial bone-fitting fix.
 - 3D uis: canvas3_render_system gathers and sorts each canvas's elements every frame; keep the order on the canvas,
   rebuilt when its children or layers change (doc/tech/uis.md)
+
+## Hook removal
+
+Remove the dynamic-array-backed function hooks without introducing replacement callback lists. This also frees
+`collections/arrays` from a core/collections dependency cycle. Begin after the current bug-fix goal, one flow at a time.
+
+- `spawned_block`, `key_down`: a spawned-block event payload and observer; keyboard zevices read by ordinary input systems
+- `terminal_command`, `on_boot`: existing Arg command entities and app startup observers/systems
+- `load_shader`, `gpu_dispose`, `gpu_restore`: explicit graphics lifecycle and upload phases, preserving context order
+- `files_load`: a file-manager entity spawned after graphics resources initialize; file entities carry path/type/load state
+- `spawn_blocks`: a direct call from realm/block creation
+- `spawn_prefabs`: direct module-owned definition and initialization calls, not runtime observers
+
+Settings link directly to the prefabs they configure. Define prefabs, create and link settings, then apply them through
+existing dirty observers. This replaces hook-registration order as the implicit dependency mechanism.
+
+For shaders, file reading and GPU work share the managed asset flow after graphics initialization. Restoration remains
+an app lifecycle event followed by ordinary resource upload. Ordered writes to shared world or GPU state belong in
+pipeline systems, not arbitrarily ordered observers.

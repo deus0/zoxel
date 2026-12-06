@@ -75,6 +75,19 @@ flecs.c is patched by bsh/flecs_fix.sh after downloading, each patch has a ZOXEL
   the batch the realm's delete is queued first in; the unnamed ones died, the named survived with only a Name)
 - Upstream: not reported yet
 
+### Query rematches ran while root entities were destroyed
+
+- Marker: ZOXEL PATCH fini rematch
+- Problem: `flecs_query_cache_on_rematch_event` queued inherited-component cache rematches while `ecs_fini` deleted
+  root entities and their sources. During `exit_menu` under ASan, the cache's table map and group indices disagreed and
+  `flecs_query_cache_remove_table_from_group` asserted that `qt_other` was non-null.
+- Fix: do not queue rematches once `EcsWorldQuit` or `EcsWorldFini` is set. Current upstream has the equivalent guard
+  using its newer `EcsWorldFiniRoots` state; this backports that lifecycle rule to v4.2.0.
+- Repro: `bash bsh/tst.sh exit_menu` with a `build.sh zoxel --debug --memory` target, after normal main shutdown calls
+  `dispose_zox`
+- Upstream: fixed in current master's `src/query/cache/group.c` and `cache.c`; remove this patch when updating to a
+  release with the `EcsWorldFiniRoots` guard
+
 ## Bugs worked round, not patched
 
 ### Removing (R, *) from a prefab's instance asserts

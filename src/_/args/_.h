@@ -10,6 +10,7 @@ zox_tag_extern(ArgReplyLink);
 zox_tag_extern(ArgInvoke);
 zox_tag_extern(ArgResultReady);
 zox_tag_extern(ArgHelp);
+zox_tag_extern(ArgHidden);
 typedef struct { char value[96]; } ArgUsage;
 zoxc_id_extern(ArgUsage);
 typedef struct { char value[128]; } ArgText;

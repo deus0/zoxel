@@ -36,7 +36,7 @@ static entity zox_tst_taskbar_spawn(ecs* world, entity canvas) {
         }
         zox_set_ptr(texture, TextureData, pixels);
         zox_setv(texture, TextureSize, ((int2) { 16, 16 }));
-        string_hashmap_add(files_hashmap_textures, new_string_data_clone(zox_tst_taskbar_textures[i]), texture);
+        string_hashmap_add(files_hashmap_textures, new_string_data(zox_tst_taskbar_textures[i]), texture);
         add_taskbar_button(world, (TaskbarData) {
             .index = i,
             .component_id = zox_tst_taskbar_ids[i],

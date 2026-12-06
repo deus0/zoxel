@@ -14,5 +14,6 @@ entity spawn_profile(
     DoubleData data;
     initialize_DoubleData(&data, count);
     zox_set_ptr(e, DoubleData, data);
+    dispose_DoubleData(&data);
     return e;
 }

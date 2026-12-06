@@ -1,0 +1,9 @@
+--- a/inc/flecs/flecs.c
++++ b/inc/flecs/flecs.c
+@@ -77435,0 +77436,6 @@
++    /* ZOXEL PATCH fini rematch: root cleanup destroys the sources these queries
++     * would read. Upstream skips this with EcsWorldFiniRoots; v4.2.0 uses Quit. */
++    if (world->flags & (EcsWorldQuit|EcsWorldFini)) {
++        return;
++    }
++

@@ -503,7 +503,9 @@ byte zox_tst_neighbor_stage = 0;
 byte zox_tst_neighbor_rebuild_ready(ecs* world) {
     if (!zox_tst_neighbor_stage) {
         zox_tst_neighbor_parent = zox_new();
-        zox_set(zox_tst_neighbor_parent, ChunkLinks, { .value = create_int3_hashmap(4) });
+        ChunkLinks links = { .value = create_int3_hashmap(4) };
+        zox_set_ptr(zox_tst_neighbor_parent, ChunkLinks, links);
+        dispose_ChunkLinks(&links);
         for (byte i = 0; i < 2; i++) {
             const entity chunk = zox_new();
             zox_tst_neighbor_chunks[i] = chunk;

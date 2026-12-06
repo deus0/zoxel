@@ -13,12 +13,12 @@ entity spawn_terrain(
     zox_name("terrain");
     zox_setv(e, Seed, seed);
     // Initialize Hashmaps
-    zox_set_ptr(e, RegionLinks, (RegionLinks) {
-        .value = create_int2_hashmap(32)
-    });
-    zox_set_ptr(e, TunkLinks, (TunkLinks) {
-        .value = create_int2_hashmap(32)
-    });
+    RegionLinks regions = { .value = create_int2_hashmap(32) };
+    zox_set_ptr(e, RegionLinks, regions);
+    dispose_RegionLinks(&regions);
+    TunkLinks tunks = { .value = create_int2_hashmap(32) };
+    zox_set_ptr(e, TunkLinks, tunks);
+    dispose_TunkLinks(&tunks);
     zox_link(world, realm, TerrainLink, e);
     zox_link(world, e, ClockLink, realm);
     if (tilemap) {

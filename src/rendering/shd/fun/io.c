@@ -77,7 +77,7 @@ void load_files_shaders(ecs *world) {
         entity e = length > 5 && strcmp(filename + length - 5, ".glsl") == 0 ? 0 :
             spawn_file_shader_at_path(world, prefab_file_shader, filepath);
         if (e) {
-            string_hashmap_add(files_hashmap_shaders, new_string_data_clone(filename), e);
+            string_hashmap_add(files_hashmap_shaders, new_string_data(filename), e);
         }
         files_shaders[i] = e;
     }

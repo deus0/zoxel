@@ -1,5 +1,14 @@
 # Mistakes to avoid
 
+## Do not turn a small extraction into tooling machinery, 2026-12-07
+
+The strings extraction initially added a discovery wrapper, a nonstandard `interface.c`, extra name/reflection moves and
+module aliases just to satisfy isolated-test tooling. That fractured ownership and introduced cycles instead of solving
+the requested move. Keep a submodule to its existing conventions: local implementation and tests, the owning module's
+normal registration, and existing public interfaces. Do not add wrappers, new file kinds, dependencies or architectural
+migrations for a small extraction. Use the project's zox wrappers rather than direct Flecs calls. If tooling cannot
+represent a valid submodule, raise the limitation instead of contorting the code around it.
+
 ## Do not add ad hoc headers during another module's refactor, 2026-12-06
 
 After the visibility repair, an unrelated PNG call blocked the build while its owning module was being extracted. Adding

@@ -46,6 +46,7 @@ void load_files_sounds(ecs *world) {
             values,
             samples,
             length);
+        free(values);
         if (dbg_log) {
             zox_log("   - [%i] [sound] [%s] - length [%f]",
                 i,
@@ -53,7 +54,7 @@ void load_files_sounds(ecs *world) {
                 length);
         }
         files_sounds[i] = e;
-        string_hashmap_add(files_hashmap_sounds, new_string_data_clone(filename), e);
+        string_hashmap_add(files_hashmap_sounds, new_string_data(filename), e);
 #else
         files_sounds[i] = 0;
 #endif

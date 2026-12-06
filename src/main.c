@@ -175,6 +175,7 @@ int main(int argc, char* argv[]) {
 #ifdef zox_xr
     SDL_Quit();
 #endif
+    dispose_zox(world);
     return zox_exit_code;
 }
 

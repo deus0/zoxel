@@ -10,7 +10,9 @@ entity spawn_chunk3_parent_textured(ecs* world, entity prefab, entity realm, ent
     zox_setv(e, BlockScale, scale);
     zox_setv(e, NodeDepth, depth);
     zox_setv(e, ChunkTransitionQueue, 0);
-    zox_set_ptr(e, ChunkLinks, (ChunkLinks) { .value = create_int3_hashmap(32 * 32) });
+    ChunkLinks links = { .value = create_int3_hashmap(32 * 32) };
+    zox_set_ptr(e, ChunkLinks, links);
+    dispose_ChunkLinks(&links);
     if (zox_valid(realm)) {
         zox_set_parent(world, e, realm);
         zox_link(world, e, RealmLink, realm);
@@ -42,7 +44,9 @@ entity spawn_chunk3_parent_colored(ecs* world, entity prefab, const ColorRGBs* p
     zox_setv(e, Position3D, float3_zero);
     zox_setv(e, BlockScale, scale);
     zox_setv(e, NodeDepth, depth);
-    zox_set_ptr(e, ChunkLinks, (ChunkLinks) { .value = create_int3_hashmap(64) });
+    ChunkLinks links = { .value = create_int3_hashmap(64) };
+    zox_set_ptr(e, ChunkLinks, links);
+    dispose_ChunkLinks(&links);
     ColorRGBs colors = { 0 };
     resize_ColorRGBs(&colors, palette->length);
     memcpy(colors.value, palette->value, palette->length * sizeof(color_rgb));

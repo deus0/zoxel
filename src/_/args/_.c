@@ -6,6 +6,7 @@ zox_tag(ArgReplyLink);
 zox_tag(ArgInvoke);
 zox_tag(ArgResultReady);
 zox_tag(ArgHelp);
+zox_tag(ArgHidden);
 zoxc_fixed_string(ArgUsage, 96);
 zoxc_fixed_string(ArgText, 128);
 zoxc_fixed_string(ArgResult, 4096);
@@ -75,6 +76,7 @@ void import_args(ecs* world) {
     zoxd_tag_event(ArgInvoke);
     zoxd_tag_event(ArgResultReady);
     zoxd_nf_tag(ArgHelp);
+    zoxd_nf_tag(ArgHidden);
     zoxd_fixed_string(ArgUsage);
     zoxd_fixed_string(ArgText);
     zoxd_fixed_string(ArgResult);

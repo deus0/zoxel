@@ -26,6 +26,7 @@ entity spawn_font(
     initialize_FontData(&data, length);
     memcpy(data.value, points, length * sizeof(byte2));
     zox_set_ptr(e, FontData, data);
+    dispose_FontData(&data);
     return e;
 }
 

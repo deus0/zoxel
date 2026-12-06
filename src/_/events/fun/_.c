@@ -1,6 +1,4 @@
 #include "generic.c"
-#include "convert_from_ascii.c"
-#include "convert_to_ascii.c"
 #include "names.c"
 #include "delays.c"
 #include "color.c"

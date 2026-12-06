@@ -13,5 +13,6 @@ entity spawn_file_shader(ecs *world, entity p,  char* source) {
         .value = source,
         .length = strlen(source) + 1,
     })
+    free(source);
     return e;
 }

@@ -1,3 +1,6 @@
+byte convert_ascii(char input);
+char convert_to_ascii(byte input);
+
 /*byte* convert_string_to_zext(const char* text) {
     if (!text) {
         return NULL;

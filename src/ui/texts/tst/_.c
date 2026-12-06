@@ -154,7 +154,7 @@ void zox_tst_text_order_check(ecs* world) {
 }
 
 // tst: text_data, the zext helpers labels and dialogue use (pure, no entities)
-//  - ascii round trips through zigels for letters, digits and dialogue punctuation
+//  - ASCII round trips and conversion ownership are in collections/strings (tst strings)
 //  - set_zext / is_zext, empty and NULL text
 //  - set_zext_cut / is_zext_cut at every length of a 300 character line (dialogue typing, TargetText is 512)
 //  - glyph counts and child index -> text index skip spaces and new lines, and agree with each other
@@ -166,27 +166,7 @@ byte zox_tst_text_data_ready(ecs* world) {
 
 void zox_tst_text_data_check(ecs* world) {
     (void) world;
-    // round trips
-    // every printable ascii has a zigel (its glyph from the ttf font), i.e. ' in "I'm"
-    char unsupported[128] = { 0 };
-    int unsupported_count = 0;
-    for (char c = 32; c < 127; c++) {
-        if (convert_to_ascii(convert_ascii(c)) != c) {
-            unsupported[unsupported_count++] = c;
-        }
-    }
-    zox_tst_check(!unsupported_count, "[%i] printable ascii without zigels: [%s]", unsupported_count, unsupported);
-    const char* expected = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,!?-:\n";
-    char failed[128] = { 0 };
-    int failed_count = 0;
-    for (int i = 0; expected[i]; i++) {
-        const char c = expected[i];
-        const char back = convert_to_ascii(convert_ascii(c));
-        if (back != c && failed_count < 120) {
-            failed[failed_count++] = c == '\n' ? '|' : c;
-        }
-    }
-    zox_tst_check(!failed_count, "[%i] characters don't round trip through zigels: [%s]", failed_count, failed);
+    // ASCII conversion and round trips are owned by collections/strings (tst strings)
     // set / is
     TextData text = { 0 };
     set_zext(&text, "Hello zoxel");
