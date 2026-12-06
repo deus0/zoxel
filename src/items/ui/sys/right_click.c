@@ -40,8 +40,7 @@ void data_ui_right_click_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         const entity slot = zox_get_link(world, e, SlotLink);
-        const entity canvas = zox_get_parent_by_id(world, e, zox_id(Canvas));
-        const entity mouse_ui = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(DataMouse)) : 0;
+        const entity mouse_ui = get_player_data_mouse(world, zox_getv(e, Clicker));
         if (!zox_valid(slot) || !zox_valid(mouse_ui)) {
             continue;
         }

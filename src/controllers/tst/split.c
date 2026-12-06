@@ -33,7 +33,7 @@ entity zox_tst_split_find_icon(ecs* world, entity e, entity slot) {
 }
 
 static inline entity zox_tst_split_mouse_data(ecs* world, entity canvas) {
-    const entity mouse_ui = zox_get_child_by_id(world, canvas, zox_id(DataMouse));
+    const entity mouse_ui = get_player_data_mouse(world, dbg_player);
     return zox_valid(mouse_ui) ? zox_get_link(world, mouse_ui, DataLink) : 0;
 }
 
@@ -145,7 +145,7 @@ byte zox_tst_item_split_ready(ecs* world) {
                 "slot kept [%i], expected [%i]", get_item_quantity(world, zox_tst_split_item), zox_tst_split_quantity - zox_tst_split_quantity / 2);
             // the mouse icon shows the item, not the blank texture (the half is spawned that frame, no texture yet)
             {
-                const entity mouse_ui = zox_get_child_by_id(world, canvas, zox_id(DataMouse));
+                const entity mouse_ui = get_player_data_mouse(world, player);
                 const entity texture = zox_get_link(world, zox_tst_split_item, TextureLink);
                 byte same = 0;
                 if (zox_valid(mouse_ui) && zox_valid(texture) && zox_has(mouse_ui, TextureData) && zox_has(texture, TextureData)) {

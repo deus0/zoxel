@@ -34,11 +34,7 @@ void data_ui_click_event(iter* it) {
         if (dbg_log) {
             zox_log("DataUI is Activating [%s]", zox_get_name(e));
         }
-        entity canvas = zox_get_parent_by_id(world, e, zox_id(Canvas));
-        if (!zox_valid(canvas)) {
-            continue;
-        }
-        entity mouse_ui = zox_get_child_by_id(world, canvas, zox_id(DataMouse));
+        entity mouse_ui = get_player_data_mouse(world, zox_getv(e, Clicker));
         if (!zox_valid(mouse_ui)) {
             continue;
         }
