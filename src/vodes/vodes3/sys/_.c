@@ -73,7 +73,7 @@ void zox_systems_vodes3(ecs* world) {
         vodes_spawn_system,
         zoxp_spawn, // zoxp_octree_write, // zoxp_spawn,
         [in] chunks.NodeDepth,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [in] rendering.RenderDistance,
         [in] transforms3.Position3D,
         [in] chunks3.ChunkPosition,

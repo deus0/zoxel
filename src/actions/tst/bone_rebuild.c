@@ -151,7 +151,7 @@ byte zox_tst_rebuild_ready(ecs* world) {
             if (!zox_has(mesh, SkeletonMesh)) {
                 continue;
             }
-            const byte can = !zox_getv(mesh, RenderDisabled) && mesh_index_count(world, mesh) &&
+            const byte can = !zox_getv(mesh, Invisible) && mesh_index_count(world, mesh) &&
                 zox_getv(mesh, MeshGPULink).x && zox_getv(mesh, BoneIndexGPULink) && !zox_has(mesh, Disabled);
             drawn += can;
             // the drawn mesh is never rebuilt in place (its index count over old gpu buffers), and an old one is

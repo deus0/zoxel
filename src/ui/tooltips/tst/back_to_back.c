@@ -28,7 +28,7 @@ static byte zox_tst_tbb_ready(ecs* world) {
             if (frames < 5) {
                 return 0;
             }
-            zox_tst_check(!zox_getv(tooltip, RenderDisabled), "the first text didn't show");
+            zox_tst_check(!zox_getv(tooltip, Invisible), "the first text didn't show");
             zox_unlink(world, tooltip, TooltipLink, first);
             set_entity_text(world, tooltip, "");
             break;
@@ -43,9 +43,9 @@ static byte zox_tst_tbb_ready(ecs* world) {
             char* text = get_zext_text(zox_get(tooltip, TextData));
             const int glyphs = zox_get_children_count_by_id(world, tooltip, zox_id(Glyph));
             zox_tst_check(text && !strcmp(text, "Xyz"), "the tooltip says [%s], not [Xyz]", text ? text : "");
-            zox_tst_check(!zox_getv(tooltip, RenderDisabled) && glyphs == 3,
+            zox_tst_check(!zox_getv(tooltip, Invisible) && glyphs == 3,
                 "the tooltip set the frame after it cleared is hidden [%i] with [%i] glyphs, not 3",
-                zox_getv(tooltip, RenderDisabled), glyphs);
+                zox_getv(tooltip, Invisible), glyphs);
             free(text);
             zox_delete(first);
             zox_delete(second);

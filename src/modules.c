@@ -5,6 +5,7 @@
 #include "achievements/_.c"
 #include "clans/_.c"
 #include "classes/_.c"
+#include "collections/_.c"
 #include "farming/_.c"
 #include "genetics/_.c"
 #include "graphics/_.c"
@@ -14,13 +15,13 @@
 #include "lores/_.c"
 #include "names/_.c"
 #include "nodes/_.c"
-#include "octrees/_.c"
 #include "pets/_.c"
 #include "races/_.c"
 #include "saves/_.c"
 #include "screens/_.c"
 #include "shapes/_.c"
 #include "space/_.c"
+#include "terminals/_.c"
 #ifdef zox_split_transforms
 #include "transforms/_.h"
 #else
@@ -122,6 +123,7 @@ void import_zox(ecs* world) {
     zox_add_module(achievements);
     zox_add_module(clans);
     zox_add_module(classes);
+    zox_add_module(collections);
     zox_add_module(farming);
     zox_add_module(genetics);
     zox_add_module(graphics);
@@ -131,13 +133,13 @@ void import_zox(ecs* world) {
     zox_add_module(lores);
     zox_add_module(names);
     zox_add_module(nodes);
-    zox_add_module(octrees);
     zox_add_module(pets);
     zox_add_module(races);
     zox_add_module(saves);
     zox_add_module(screens);
     zox_add_module(shapes);
     zox_add_module(space);
+    zox_add_module(terminals);
     zox_add_module(transforms);
     zox_add_module(turrets);
 

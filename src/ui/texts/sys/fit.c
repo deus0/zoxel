@@ -33,7 +33,7 @@ void text_fit_system(iter* it) {
         // too small to read: hidden at its least size instead (its glyphs spawn hidden with it)
         const int least = zox_has(e, TextFitMinSize) ? zox_getv(e, TextFitMinSize) : 0;
         const byte hidden = fits < least;
-        if (least && zox_has(e, RenderDisabled) && zox_getv(e, RenderDisabled) != hidden) {
+        if (least && zox_has(e, Invisible) && zox_getv(e, Invisible) != hidden) {
             set_children_render_disabled(world, e, hidden);
         }
         if (hidden) {

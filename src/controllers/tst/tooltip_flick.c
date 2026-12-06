@@ -3,7 +3,7 @@
 //  - in game, the game menus open (the taskbar up, the mouse free): the fake mouse moves between two of its icons (different
 //      tooltips) every frame,
 //      then rests on the second
-//  - checks: the tooltip's text is the second's, it's shown (RenderDisabled 0), its size fits its text
+//  - checks: the tooltip's text is the second's, it's shown (Invisible 0), its size fits its text
 //  - run: bash bsh/tst.sh tooltip_flick
 int zox_tst_tf_stage = 0;
 int zox_tst_tf_frames = 0;
@@ -107,7 +107,7 @@ byte zox_tst_tooltip_flick_ready(ecs* world) {
             zox_log("[tst] the tooltip says [%s], not [%s]", text ? text : "", zox_tst_tf_text);
         }
         free(text);
-        zox_tst_tf_shown = same && !zox_getv(tooltip, RenderDisabled);
+        zox_tst_tf_shown = same && !zox_getv(tooltip, Invisible);
         const TextData* data = zox_get(tooltip, TextData);
         zox_tst_tf_size = zox_getv(tooltip, LayoutSize);
         zox_tst_tf_expected = calculate_zext_size(data->value, data->length, zox_getv(tooltip, TextFontSize),

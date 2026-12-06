@@ -22,7 +22,7 @@ void zox_systems_interaction(ecs* world) {
         [in] transforms2.Position2,
         [in] layouts.LayoutSize,   // use Size2
         [in] layouts.Layer,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [none] ui.Element,
         [none] interactions.Selectable,
     );

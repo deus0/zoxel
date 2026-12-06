@@ -14,7 +14,7 @@
     const MaterialTextured2D* attributes = NULL;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     zox_sys_in(Position2);
     zox_sys_in(Rotation2);
     zox_sys_in(Scale1);
@@ -26,7 +26,7 @@
     zox_sys_in(TextureGPULink);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RenderDisabled, disabled);
+        zox_sys_i(Invisible, disabled);
         zox_sys_i(Position2, position);
         zox_sys_i(Rotation2, rotation);
         zox_sys_i(Scale1, scale);

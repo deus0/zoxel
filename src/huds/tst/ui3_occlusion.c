@@ -135,7 +135,7 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
     fog_density = 0;    // far off, fog tinted it out of red
     zox_setv(character, Position3D, zox_tst_u3_at);
     zox_setv(character, Velocity3D, float3_zero);
-    zox_setv(character, RenderDisabled, 1);
+    zox_setv(character, Invisible, 1);
     zox_setv(camera, LocalRotation3D, euler_to_quaternion((float3) { -0.5f, is_camera_positive_z ? M_PI : 0, 0 }));
     if (zox_tst_u3_stage == 1) {
         zox_tst_waiting = "the camera and terrain to settle";
@@ -208,7 +208,7 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
     zox_tst_u3_shown_red = zox_tst_u3_pixels(zox_tst_path("ui3_shown.ppm"), 0);
     zox_tst_u3_near_blue = zox_tst_u3_pixels(zox_tst_path("ui3_shown.ppm"), 2);
     zox_delete(zox_tst_u3_canvas);
-    zox_setv(character, RenderDisabled, 0);
+    zox_setv(character, Invisible, 0);
     return 1;
 }
 

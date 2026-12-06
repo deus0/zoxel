@@ -20,6 +20,6 @@ entity spawn_prefab_text(
     // Do we need to set them? Are font thickness used?
     zox_setv(e, FontThickness, 1);
     zox_setv(e, OutlineThickness, 0); // 1);
-    zox_setv(e, RenderDisabled, 0);
+    zox_setv(e, Invisible, 0);
     return e;
 }

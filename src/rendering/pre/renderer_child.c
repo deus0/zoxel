@@ -1,5 +1,5 @@
 // An instance renderer that follows its parent, i.e. a characters model
-//  - transform comes from the transform hierarchy, RenderDisabled is set with its parent
+//  - transform comes from the transform hierarchy, Invisible is set with its parent
 //  - InstanceLink is the lod mesh to render, set by renderer_lod_system
 entity spawn_prefab_renderer_child(ecs *world, entity prefab) {
     zox_prefab_child(prefab);
@@ -19,8 +19,8 @@ entity spawn_renderer_child(
     entity e = zox_ins(world, prefab);
     zox_set_unique_name(e, "renderer_child");
     zox_set_link(world, e, InstanceLink, mesh);
-    if (zox_has(parent, RenderDisabled)) {
-        zox_setv(e, RenderDisabled, zox_getv(parent, RenderDisabled));
+    if (zox_has(parent, Invisible)) {
+        zox_setv(e, Invisible, zox_getv(parent, Invisible));
     }
     if (zox_has(parent, Position3D)) {
         zox_setv(e, Position3D, zox_getv(parent, Position3D));

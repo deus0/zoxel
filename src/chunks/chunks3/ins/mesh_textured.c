@@ -28,7 +28,7 @@ entity spawn_chunk_mesh_textured(
     zox_set_unique_name(e2, "chunk_mesh");
     zox_setv(e2, TransformMatrix, matrix);
     zox_setv(e2, RenderDepth, depth);
-    zox_setv(e2, RenderDisabled, render_disabled);
+    zox_setv(e2, Invisible, render_disabled);
     zox_link(world, e2, MaterialLink, tilemap);
     if (block_material_liquid(block_material)) {
         zox_add(e2, TransparentMesh);

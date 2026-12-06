@@ -1,7 +1,7 @@
 // A skinned mesh per render depth, a child of a skeleton
 //  - spawned when its depth is first needed, then kept, like terrain chunk meshes
 //  - builds from its skeletons owner vox (VoxLink), uses its skeletons bones
-//  - transform follows its skeleton, RenderDisabled is set with its owner
+//  - transform follows its skeleton, Invisible is set with its owner
 entity spawn_prefab_skeleton_mesh(ecs *world) {
     zox_prefab();
     zox_prefab_name("skeleton_mesh");
@@ -14,7 +14,7 @@ entity spawn_prefab_skeleton_mesh(ecs *world) {
     zox_setv(e, LocalPosition3D, float3_zero);
     zox_setv(e, LocalRotation3D, quaternion_identity);
     zox_setv(e, TransformMatrix, float4x4_identity);
-    zox_setv(e, RenderDisabled, 0);
+    zox_setv(e, Invisible, 0);
     // Rendering
     zox_add(e, Mesh);
     zox_setv(e, Brightness, 1);

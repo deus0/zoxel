@@ -1,7 +1,7 @@
 // an element's centre in the canvas's shared layout coordinates, accumulating its parents' layout and anchors
 static inline byte navigation_centre(ecs* world, entity canvas, entity e, float2* centre) {
     if (!zox_has(e, LayoutPosition) || !zox_has(e, LayoutSize) ||
-        (zox_has(e, RenderDisabled) && zox_getv(e, RenderDisabled)))
+        (zox_has(e, Invisible) && zox_getv(e, Invisible)))
     {
         return 0;
     }
@@ -74,11 +74,11 @@ static entity navigation_step_canvas(ecs* world, entity current, entity window, 
     return best;
 }
 
-// an element inside a hidden part of its window (a tab not shown: its scrollview RenderDisabled), not navigated to;
-//  its own RenderDisabled (scrolled out of its list) isn't, the list scrolls to it (scroll_list_to_child)
+// an element inside a hidden part of its window (a tab not shown: its scrollview Invisible), not navigated to;
+//  its own Invisible (scrolled out of its list) isn't, the list scrolls to it (scroll_list_to_child)
 static inline byte navigation_in_hidden(ecs* world, entity e, entity window) {
     for (entity p = zox_get_parent(world, e); zox_valid(p) && p != window; p = zox_get_parent(world, p)) {
-        if (zox_has(p, RenderDisabled) && zox_getv(p, RenderDisabled)) {
+        if (zox_has(p, Invisible) && zox_getv(p, Invisible)) {
             return 1;
         }
     }

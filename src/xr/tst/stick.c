@@ -125,7 +125,7 @@ static inline entity zox_tst_xs_spawn_chunk(ecs* world, int3_hashmap* chunks, co
     }
     reduce_VoxelNode(node);
     zox_add(chunk, ChunkEntities);
-    zox_add(chunk, RenderDisabled);
+    zox_add(chunk, Invisible);
     zox_add(chunk, RenderDistance);
     int3_hashmap_add(chunks, position, chunk);
     return chunk;

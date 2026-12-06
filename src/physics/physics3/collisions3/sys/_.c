@@ -38,7 +38,7 @@ void zox_systems_collisions3(ecs *world) {
     zox_system_1(
         sphere_collider_draw_system,
         zoxp_spawn,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [in] transforms3.Position3D,
         [in] SphereRadius,
         [none] SphereCollider

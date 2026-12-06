@@ -46,7 +46,7 @@ static inline void zox_tst_overlap_log(ecs* world, entity e) {
     zox_log("[tst]   [%s] %lu parent [%s] %lu render depth [%i] disabled [%i] mesh [%s] %lu",
         name ? name : "unnamed", e, parent_name ? parent_name : "none", parent,
         zox_has(e, RenderDepth) ? zox_getv(e, RenderDepth) : -1,
-        zox_has(e, RenderDisabled) ? zox_getv(e, RenderDisabled) : -1,
+        zox_has(e, Invisible) ? zox_getv(e, Invisible) : -1,
         instance_name ? instance_name : "none", instance);
 }
 
@@ -57,7 +57,7 @@ void tst_grass_overlap_system(iter* it) {
     }
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     zox_sys_in(VoxelLocalPosition);
     const byte terrain_depth = zox_getv(zox_tst_world_terrain, NodeDepth);
     const int terrain_length = octree_size(terrain_depth);
@@ -65,7 +65,7 @@ void tst_grass_overlap_system(iter* it) {
         zox_sys_e();
         zox_tst_overlap_frame_activity |= zox_has(e, RenderDepthDirty) &&
             zox_getv(e, RenderDepthDirty) == zox_dirty_active;
-        zox_sys_i(RenderDisabled, disabled);
+        zox_sys_i(Invisible, disabled);
         zox_sys_i(VoxelLocalPosition, local);
         const entity chunk = zox_get_parent(world, e);
         if (zox_tst_overlap_reloaded && zox_valid(chunk) && zox_has(chunk, Loaded)) {
@@ -229,7 +229,7 @@ void zox_tst_grass_overlap_check(ecs* world) {
         if (zox_valid(chunk) && zox_has(chunk, Loaded)) {
             loaded_instances++;
             loaded_links += zox_valid(zox_get_link(world, e, InstanceLink));
-            loaded_visible += !zox_getv(e, RenderDisabled);
+            loaded_visible += !zox_getv(e, Invisible);
         }
     zox_each_end();
     zox_log("[tst] grass_overlap reload: loaded chunks [%i], spawned [%i], can spawn [%i], instances [%i], links [%i], visible [%i]",
@@ -258,7 +258,7 @@ void zox_tsts_grass_overlap(ecs* world) {
     zox_system_1(
         tst_grass_overlap_system,
         zoxp_render,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [in] blocks.VoxelLocalPosition,
         [none] rendering.RendererInstance
     );

@@ -50,7 +50,7 @@ void dialogue_speech_system(iter* it) {
         set_children_by_id_byte(
             world,
             next_button,
-            zox_id(RenderDisabled),
+            zox_id(Invisible),
             1);
         if (dbg_log) {
             zox_log("Dialogue Node [%s], Text UI [%s], Next Button [%s], Target Text [%s]",

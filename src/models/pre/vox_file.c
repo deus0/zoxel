@@ -6,7 +6,7 @@ entity spawn_prefab_vox_file(ecs *world, entity prefab) {
     zox_add(e, ColorChunk);
     zox_add(e, VoxelNode);
     zox_setv(e, Brightness, 1);
-    zox_setv(e, RenderDisabled, 1);
+    zox_setv(e, Invisible, 1);
     zox_add(e, ChunkSize);
     zox_setv(e, BlockScale, vox_model_scale);
     zox_set(e, ColorRGBs, { 0 });

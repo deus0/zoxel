@@ -305,7 +305,7 @@ byte zox_tst_quest_dialogue_ready(ecs* world) {
                 snprintf(zox_tst_qd_tracker, sizeof(zox_tst_qd_tracker), "%s", shown ? shown : "-");
                 if (zox_valid(tracker)) {
                     zox_tst_qd_tracker_size = zox_getv(tracker, LayoutSize);
-                    zox_tst_qd_tracker_panel = !zox_getv(tracker, RenderDisabled) && zox_getv(tracker, MeshGPULink).x &&
+                    zox_tst_qd_tracker_panel = !zox_getv(tracker, Invisible) && zox_getv(tracker, MeshGPULink).x &&
                         zox_tst_qd_tracker_size.x > 0 && zox_tst_qd_tracker_size.y > 0;
                 }
                 if (shown) {

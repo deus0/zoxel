@@ -276,7 +276,7 @@ byte zox_tst_model_views_ready(ecs* world) {
         const entity game_camera = main_cameras[0];
         const entity game_view = zox_valid(game_camera) ? zox_get_link(world, game_camera, RenderTextureLink) : 0;
         if (zox_valid(game_view)) {
-            zox_setv(game_view, RenderDisabled, 1);
+            zox_setv(game_view, Invisible, 1);
         }
         zox_log("[tst] looking at [%s] mesh [%s] radius [%.2f] from [%.2f] away",
             zox_getn(zox_tst_model_views_source), zox_getn(zox_tst_model_views_mesh), radius, distance);

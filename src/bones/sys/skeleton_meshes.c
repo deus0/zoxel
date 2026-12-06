@@ -1,5 +1,5 @@
 // A skeleton gets a child SkeletonMesh per render depth, built from its owners vox (VoxLink)
-//  - its owner (parent) holds RenderDepth and RenderDisabled, i.e. a character
+//  - its owner (parent) holds RenderDepth and Invisible, i.e. a character
 //  - like terrain chunk meshes, a mesh is spawned when its depth is first needed, then kept
 //  - the PreparingMesh builds while the ActiveMesh renders, then they swap
 //  - when voxels change, cached meshes are deleted, the active one is marked stale and keeps drawing while a new
@@ -49,7 +49,7 @@ entity spawn_skeleton_mesh(
         prefab_skeleton_mesh);
     zox_set_unique_name(mesh, "skeleton_mesh");
     zox_setv(mesh, RenderDepth, depth);
-    zox_setv(mesh, RenderDisabled, render_disabled);
+    zox_setv(mesh, Invisible, render_disabled);
     zox_set_parent_non_fragment(world, mesh, e);
     return mesh;
 }
@@ -207,7 +207,7 @@ void skeleton_meshes_system(iter* it) {
                 active,
                 preparing,
                 !is_voxels_updated,
-                zox_has(owner, RenderDisabled) ? zox_getv(owner, RenderDisabled) : 0,
+                zox_has(owner, Invisible) ? zox_getv(owner, Invisible) : 0,
                 dbg_log);
         } else if (preparing && is_skeleton_mesh_ready(world, preparing)) {
             swap_skeleton_mesh(world, e, active, preparing);

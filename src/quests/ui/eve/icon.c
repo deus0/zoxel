@@ -145,7 +145,7 @@ void quest_icon_click_event(iter* it) {
         // overlay shows we are tracking it
         entity overlay = zox_get_child_by_id(world, e, zox_id(IconOverlay));
         if (overlay) {
-            zox_setv(overlay, RenderDisabled, is_reset);
+            zox_setv(overlay, Invisible, is_reset);
             zox_setm(overlay, LocalScale1, !is_reset);
         } else {
             zox_loge("No IconOverlay on QuestIcon [%s]",
@@ -174,7 +174,7 @@ void quest_icon_tracked_event(iter* it) {
         zox_link(world, quest, QuestIconLink, e);
         const entity overlay = zox_get_child_by_id(world, e, zox_id(IconOverlay));
         if (overlay) {
-            zox_setv(overlay, RenderDisabled, 0);
+            zox_setv(overlay, Invisible, 0);
         }
     }
 }

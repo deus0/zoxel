@@ -25,7 +25,7 @@ static byte zox_tst_dropdown_ready(ecs* world) {
             break;
         case 2:
             zox_tst_check(item_list_is_open(world, dropdown), "popup didn't open");
-            zox_tst_check(item_list_item_at(world, dropdown, 1) == option && !zox_getv(option, RenderDisabled),
+            zox_tst_check(item_list_item_at(world, dropdown, 1) == option && !zox_getv(option, Invisible),
                 "opening didn't show the existing option");
             zox_tst_click(world, dbg_player, option);
             break;

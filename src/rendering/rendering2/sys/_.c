@@ -30,7 +30,7 @@ void zox_systems_basics2D(ecs *world) {
     // Render using Matrix instead of Position2 etc
     zox_render2D_system(
         element_render_system,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [in] transforms.TransformMatrix,
         [in] layouts.Layer,
         [in] rendering.Brightness,

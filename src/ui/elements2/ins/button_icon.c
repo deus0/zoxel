@@ -24,7 +24,7 @@ entity spawn_button_icon(
     if (canvas == parent) {
         zox_set(canvas, WindowToTop, { e });
     }
-    zox_set(e, RenderDisabled, { rdisabled });
+    zox_set(e, Invisible, { rdisabled });
     zox_set(e, FillColor, { cfill });
     zox_set(e, OutlineColor, { coutline });
     zox_set(e, ClickEvent, { onclick.value });

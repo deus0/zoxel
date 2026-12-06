@@ -7,9 +7,9 @@ void chunk_bounds_draw_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(Position3D);
     zox_sys_in(Bounds3D);
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     for (int i = 0; i < it->count; i++) {
-        zox_sys_i(RenderDisabled, renderDisabled);
+        zox_sys_i(Invisible, renderDisabled);
         zox_sys_i(Position3D, position3D);
         zox_sys_i(Bounds3D, extents);
         if (renderDisabled->value) {

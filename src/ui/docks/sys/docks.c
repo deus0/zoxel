@@ -190,7 +190,7 @@ static void dock_show_preview(ecs* world, entity canvas, entity drag, entity4 do
         }
     }
     zox_set_link(world, preview, DraggedLink, drag);
-    zox_setv(preview, RenderDisabled, 0);
+    zox_setv(preview, Invisible, 0);
 }
 
 static void dock_drag_event(iter* it) {

@@ -91,7 +91,7 @@ byte zox_tst_editor_ready(ecs* world) {
                 }
             }
             const entity clickable = slots[0];
-            zox_tst_check(zox_getv(clickable, ChildIndex) == 0 && !zox_getv(clickable, RenderDisabled),
+            zox_tst_check(zox_getv(clickable, ChildIndex) == 0 && !zox_getv(clickable, Invisible),
                 "first hierarchy slot is unavailable");
             zox_tst_editor_target = zox_get_link(world, clickable, RowTargetLink);
             zox_log("[tst] clicking hierarchy row [%s]", zox_getn(zox_tst_editor_target));
@@ -126,7 +126,7 @@ byte zox_tst_editor_ready(ecs* world) {
                 while (zox_children_next(it2)) {
                     for (int j = 0; j < it2.count; j++) {
                         const entity row = it2.entities[j];
-                        if (!zox_has(row, ComponentTarget) || zox_getv(row, RenderDisabled)) {
+                        if (!zox_has(row, ComponentTarget) || zox_getv(row, Invisible)) {
                             continue;
                         }
                         const entity component = zox_getv(row, ComponentTarget);

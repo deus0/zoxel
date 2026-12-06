@@ -1,8 +1,3 @@
-#ifdef zox_debug_ui_trails
-    float ui_trail_debug_thickness = 2.0f;
-    extern entity spawn_line3(ecs*, float3, float3, float, double);
-#endif
-
 // NOTE: Assumes that target is a root transform
 void trail_system(iter* it) {
     zox_sys_on_begin();
@@ -29,15 +24,6 @@ void trail_system(iter* it) {
                 ),
                 trail->value
             );
-#ifdef zox_debug_ui_trails
-        spawn_line3(
-            world,
-            target_position,
-            position3D->value,
-            ui_trail_debug_thickness,
-            1.0);
-#endif
-
     }
     zox_sys_on_end();
 } zoxd_system(trail_system);

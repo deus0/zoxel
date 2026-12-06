@@ -12,8 +12,8 @@ static const color_rgb color_render_depths[] = {
 };
 
 static color bounds_debug_color(ecs* world, entity target, byte mode, color fallback) {
-    if (mode == zox_cubeline_debug_render_disabled && zox_has(target, RenderDisabled)) {
-        return zox_getv(target, RenderDisabled) ? color_red : color_green;
+    if (mode == zox_cubeline_debug_render_disabled && zox_has(target, Invisible)) {
+        return zox_getv(target, Invisible) ? color_red : color_green;
     }
     if (mode == zox_cubeline_debug_verts) {
         const MeshIndicies* indices = zox_get(target, MeshIndicies);
@@ -38,13 +38,13 @@ void render_depth_color_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(DebugCubeLines);
     zox_sys_in(RenderDepth);
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     zox_sys_out(Color);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(DebugCubeLines, mode);
         zox_sys_i(RenderDepth, rdepth);
-        zox_sys_i(RenderDisabled, renderDisabled);
+        zox_sys_i(Invisible, renderDisabled);
         zox_sys_o(Color, colorr);
         if (!mode->value) {
             continue;

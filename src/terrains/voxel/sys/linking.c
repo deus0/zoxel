@@ -61,9 +61,9 @@ byte set_entity_chunk(
     }
     zox_link(world, e, ChunkLink, new_chunk);
     // now render distabled
-    byte chunk_render_disabled = zox_getv(new_chunk, RenderDisabled);
+    byte chunk_render_disabled = zox_getv(new_chunk, Invisible);
     byte chunk_render_distance = zox_getv(new_chunk, RenderDistance);
-    byte character_render_disabled = zox_getv(e, RenderDisabled);
+    byte character_render_disabled = zox_getv(e, Invisible);
     // NOTE: Special case for air chunks
     // TODO: Ahhh think of how to fix this for flying npcs
     const VoxelNode* new_voxel_octree = zox_get(new_chunk, VoxelNode);

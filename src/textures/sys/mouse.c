@@ -13,7 +13,7 @@ void mouse_texture_system(iter* it) {
         byte render_disabled =
             mouseLock->value ||
             zox_has(e, Disabled);
-        zox_setv(texture, RenderDisabled, render_disabled);
+        zox_setv(texture, Invisible, render_disabled);
     }
     zox_sys_on_end();
 } zoxd_system(mouse_texture_system);

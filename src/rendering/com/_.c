@@ -35,7 +35,6 @@ zoxc_byte(MeshAlignment);
 zoxc_byte(RenderDepth);
 zoxc_byte(MaxRenderDepth);
 zoxc_byte(RenderDistance);
-zoxc_byte(RenderDisabled);
 // Links
 zox_tag(MaterialLink);
 zoxc_byte(ShaderSourceIndex);
@@ -127,7 +126,6 @@ void zox_components_rendering(ecs *world) {
     zoxd_byte(RenderDepth);
     zoxd_byte(MaxRenderDepth);
     zoxd_byte(RenderDistance);
-    zoxd_byte(RenderDisabled);
     zoxd_float(Brightness);
     zoxd_float(BlockBrightness);
     zoxd_float(Alpha);

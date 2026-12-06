@@ -12,6 +12,6 @@ entity spawn_prefab_canvas3(ecs *world) {
     zox_set(e, TransformMatrix, { float4x4_identity });
     zox_set(e, LayoutSize, { int2_zero });
     zox_add(e, LayoutSizeDirty);
-    zox_set(e, RenderDisabled, { 0 });   // used for children
+    zox_set(e, Invisible, { 0 });   // used for children
     return e;
 }

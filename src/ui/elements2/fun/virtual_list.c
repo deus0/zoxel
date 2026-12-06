@@ -95,8 +95,8 @@ static void virtual_list_slot_event(iter* it) {
         //  first (shown here after, a leaf's arrow showed)
         if (hidden) {
             set_children_render_disabled(world, slot, 1);
-        } else if (zox_getv(slot, RenderDisabled)) {
-            zox_setv(slot, RenderDisabled, 0);
+        } else if (zox_getv(slot, Invisible)) {
+            zox_setv(slot, Invisible, 0);
             iter children = zox_children(world, slot);
             while (zox_children_next(children)) {
                 for (int j = 0; j < children.count; j++) {

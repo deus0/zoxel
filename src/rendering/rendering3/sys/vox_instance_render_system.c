@@ -141,7 +141,7 @@ void vox_instance_render_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TransformMatrix);
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     zox_sys_in(Brightness);
     zox_sys_in(BlockBrightness);
     camera_filtering_begin();
@@ -164,7 +164,7 @@ void vox_instance_render_system(iter* it) {
     entity last_mesh = 0;
     int index = -1;
     for (int i = 0; i < it->count; i++) {
-        zox_sys_i(RenderDisabled, disabled);
+        zox_sys_i(Invisible, disabled);
         zox_sys_i(TransformMatrix, matrix);
         zox_sys_i(Brightness, brightness);
         zox_sys_i(BlockBrightness, block_brightness);

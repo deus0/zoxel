@@ -4,12 +4,12 @@
     byte dbg_log = 0;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     zox_sys_in(ElementBar);
     zox_sys_in(ElementBarSize);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RenderDisabled, disabled);
+        zox_sys_i(Invisible, disabled);
         zox_sys_i(ElementBar, bar);
         zox_sys_i(ElementBarSize, size);
         if (disabled->value) {

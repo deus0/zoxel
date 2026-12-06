@@ -73,8 +73,8 @@ entity spawn_editor_list_row(
     zox_setv(e2.x, ChildIndex, index);    // lists lay out by ChildIndex
     zox_setv(e2.y, Layer, layer + 1);
     zox_setv(e2.y, LayoutPosition, ((int2) { leading / 2, 0 }));
-    zox_setv(e2.x, RenderDisabled, !rendered);
-    zox_setv(e2.y, RenderDisabled, !rendered);
+    zox_setv(e2.x, Invisible, !rendered);
+    zox_setv(e2.y, Invisible, !rendered);
     return e2.x;
 }
 

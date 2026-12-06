@@ -20,13 +20,28 @@
  *          - Otherwise we set Generate flag
  *
  */
+#include "io/_.c"
+#include "pathing/_.c"
+#include "settings/file.c"
+#include "settings/sys/_.c"
+#include "tst/files.c"
+#ifdef zox_tests
+#include "tst/binary_size.c"
+#endif
 #include "com/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
-#include "dbg/_.c"
+#ifdef zox_tests
+#include "tst/roundtrip.c"
+#endif
 
 void import_saves(ecs* world) {
     zox_module(saves);
+    zox_systems_settings(world);
+#ifdef zox_tests
+    zox_tst_add("binary_size", zox_tst_binary_size_ready, zox_tst_binary_size_check, 30);
+    zox_tst_add("save_roundtrip", zox_tst_save_roundtrip_ready, zox_tst_save_roundtrip_check, 30);
+#endif
     zox_components_saves(world);
     zox_systems_saves(world);
     add_hook_terminal_command(process_arguments_saves);

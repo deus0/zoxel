@@ -1,5 +1,28 @@
 # Mistakes to avoid
 
+## Do not add ad hoc headers during another module's refactor, 2026-12-06
+
+After the visibility repair, an unrelated PNG call blocked the build while its owning module was being extracted. Adding
+a new header for that function would fracture the module interface and duplicate work already in progress. Leave the
+other task's implementation intact and report the blocker, or use the interface mechanism it already owns. Do not add
+headers, extern declarations, or dependencies merely to make a locally convenient build pass.
+
+## Do not edit the temporary module manifest to hide an ownership error, 2026-12-06
+
+When moving PNG output out of core left `graphics/fun/screenshot.c` calling a later `saves` function, adding
+`graphics _ saves` to `module_dependencies.txt` only authorized the bad reference. It did not repair the ownership
+boundary, and manually changing include order would have the same problem. The manifest is a temporary enrollment list
+for the module refactor, not a general dependency-ordering mechanism or a place to add convenient exceptions. Move the
+implementation to the layer that owns the behavior, or redesign the call through an existing lower-layer interface.
+
+## Moving code down cannot add dependencies upward, 2026-12-06
+
+Moving follow, trail and billboard code under transforms initially added camera, rendering, geometry and timing references
+that the lower module could not declare. Manual externs and string-based lookups only hid the boundary violation. Shared
+pose code must use data owned by its own layer or below it: core timing/pipeline interfaces, generic visibility, motion
+links, and a viewpoint tag supplied by the camera-owning module. Do not reference `Camera3`, rendering components or
+higher debug helpers from transforms. Run the isolated module build before committing the move, not only the unity game.
+
 ## Do not replace 3D spatial navigation with child order, 2026-12-06
 
 A 2D pointer-space navigator skipped 3D-only elements and broke the XR menu. Restoring ordered stepping for 3D was a bandage: it hid the missing spatial path and also intercepted horizontal slider input. Splitting 2D and 3D into separate navigation policies fractures the codebase and makes both harder to maintain. Keep one candidate search and selection rule; only coordinate extraction may differ. Both UI dimensions already share `LayoutPosition`; accumulate it with parent layouts, anchors and scroll offsets to obtain canvas-relative centres. Preserve the owning systems' input responsibilities rather than making a fallback consume slider directions. Test a real 3D menu and slider alongside the minimal 2D layout.

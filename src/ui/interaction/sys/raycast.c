@@ -108,9 +108,9 @@ void element_raycast_system(iter* it) {
             zox_sys_in_2(Position2);
             zox_sys_in_2(LayoutSize);
             zox_sys_in_2(Layer);
-            zox_sys_in_2(RenderDisabled);
+            zox_sys_in_2(Invisible);
             for (int j = 0; j < it2.count; j++) {
-                zox_sys_i_2(RenderDisabled, disabled);
+                zox_sys_i_2(Invisible, disabled);
                 zox_sys_i_2(Position2, position2);
                 zox_sys_i_2(LayoutSize, lsize2);
                 zox_sys_i_2(Layer, layer);

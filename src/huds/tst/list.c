@@ -28,12 +28,12 @@ void zox_tst_list_check_order(ecs* world, const char* when) {
     while (zox_children_next(it2)) {
         for (int j = 0; j < it2.count; j++) {
             const entity row = it2.entities[j];
-            if (!zox_has(row, ChildIndex) || !zox_has(row, RenderDisabled)) {
+            if (!zox_has(row, ChildIndex) || !zox_has(row, Invisible)) {
                 continue;
             }
             const int index = zox_getv(row, ChildIndex);
             const byte should_show = index >= start && index < start + visible;
-            const byte is_shown = !zox_getv(row, RenderDisabled);
+            const byte is_shown = !zox_getv(row, Invisible);
             wrong_shown += should_show != is_shown;
             if (is_shown && index < 256) {
                 shown++;

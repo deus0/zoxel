@@ -42,7 +42,7 @@ byte zox_tst_ui3_overlap_ready(ecs* world) {
     fog_density = 0;
     zox_setv(character, Position3D, zox_tst_uo_at);
     zox_setv(character, Velocity3D, float3_zero);
-    zox_setv(character, RenderDisabled, 1);
+    zox_setv(character, Invisible, 1);
     zox_setv(camera, LocalRotation3D, euler_to_quaternion((float3) { -0.3f, is_camera_positive_z ? M_PI : 0, 0 }));
     // rounds 0 and 1: settle, spawn the two (green first, then red first), screenshot, count, delete
     const int round = (zox_tst_uo_stage - 1) / 2;
@@ -89,7 +89,7 @@ byte zox_tst_ui3_overlap_ready(ecs* world) {
     zox_tst_uo_stage++;
     zox_tst_uo_frames = 0;
     if (round == 1) {
-        zox_setv(character, RenderDisabled, 0);
+        zox_setv(character, Invisible, 0);
         return 1;
     }
     return 0;

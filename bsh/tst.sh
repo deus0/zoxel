@@ -38,11 +38,12 @@ module_name=""
 test_args=()
 while (( $# )); do
     if [[ $1 == --module ]]; then
-        if [[ ! ${2-} =~ ^[a-zA-Z_][a-zA-Z_0-9]*$ || ! -f src/$2/_.c ]]; then
+        module_name=${2-}
+        [[ $module_name == octrees ]] && module_name=collections
+        if [[ ! $module_name =~ ^[a-zA-Z_][a-zA-Z_0-9]*$ || ! -f src/$module_name/_.c ]]; then
             echo "Expected --module <source module name>" >&2
             exit 2
         fi
-        module_name=$2
         shift 2
     else
         test_args+=("$1")

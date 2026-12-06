@@ -9,7 +9,7 @@ static byte zox_tst_ui3_deferred_ready(ecs* world) {
         const int2 size = { 96, 64 };
         zox_defer_begin();
         canvas = spawn_canvas3(world, prefab_canvas3, float3_zero, 1, size);
-        zox_setv(canvas, RenderDisabled, 1);
+        zox_setv(canvas, Invisible, 1);
         zox_tst_check(!zox_has(canvas, Canvas3), "fixture spawned the canvas outside the deferred queue");
         frame = spawn_ui(world, prefab_frame, canvas, float2_half, int2_zero, size, size);
         button = spawn_button(world, prefab_button, frame, "Deferred", int2_zero, size, float2_half,

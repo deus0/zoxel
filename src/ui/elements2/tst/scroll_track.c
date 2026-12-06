@@ -18,7 +18,7 @@ static byte zox_tst_scroll_track_ready(ecs* world) {
     } else if (step == 1) {
         zox_tst_waiting = "the horizontal bar to show";
         handle = zox_get_child_by_id(world, bar, zox_id(ScrollbarHandle));
-        if (!zox_valid(handle) || zox_getv(handle, RenderDisabled) || !zox_tst_ui_pointer_position(world, canvas, bar, &point)) {
+        if (!zox_valid(handle) || zox_getv(handle, Invisible) || !zox_tst_ui_pointer_position(world, canvas, bar, &point)) {
             return 0;
         }
         point.x += zox_getv(bar, LayoutSize).x / 2 - 3;     // the track's right end, away from the handle

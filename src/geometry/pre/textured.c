@@ -6,7 +6,7 @@ entity spawn_prefab_cube_textured(
     zox_clone(prefab);
     zox_remove(e, MeshBasic3);
     // Properties
-    zox_setv(e, RenderDisabled, 0);
+    zox_setv(e, Invisible, 0);
     zox_setv(e, Brightness, 1);
     zox_setv(e, MaterialTextured3D, 0);
     // Texture

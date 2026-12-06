@@ -85,7 +85,7 @@ entity spawn_header_old(
         canvas_data,
         parent,
         element_data);
-    zox_set(e, RenderDisabled, { element_data.render_disabled });
+    zox_set(e, Invisible, { element_data.render_disabled });
     zox_link(world, e, DraggedLink, parent.e);
     // # Header Text # - Left Aligned
     int string_length = strlen(zext.text);

@@ -14,7 +14,7 @@
 // its scroll view's vertical bar shows
 static byte zox_tst_grid_bar_shown(ecs* world, entity body) {
     const entity bar = scrollview_vertical_bar(world, zox_get_link(world, body, ScrollviewLink));
-    return bar && !zox_getv(bar, RenderDisabled);
+    return bar && !zox_getv(bar, Invisible);
 }
 
 // the shown rows' cells inside its body, the scrolled away ones past it, and the window reachable on its canvas

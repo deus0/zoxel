@@ -47,7 +47,7 @@ void trigger_canvas_fade_in(ecs *world, entity canvas, float delay, float length
     zox_set(e, AnimationDelay, { delay });
     zox_set(e, AnimateSourceFloat, { 0 });
     zox_set(e, AnimateTargetFloat, { 1 });
-    zox_set(e, RenderDisabled, { 0 });
+    zox_set(e, Invisible, { 0 });
 }
 
 void trigger_canvas_fade_transition(ecs* world, entity canvas, double fade_time, double delay_time) {
@@ -61,7 +61,7 @@ void trigger_canvas_fade_transition(ecs* world, entity canvas, double fade_time,
     zox_set(e, AnimateSourceFloat, { zox_getv(e, Alpha) });
     zox_set(e, AnimationIndex, { 0 });
     zox_set(e, AnimationDelay, { 0 });
-    zox_set(e, RenderDisabled, { 0 });
+    zox_set(e, Invisible, { 0 });
     // i should add multiple animationions as children or something
     zox_muter(e, AnimationSequence, animationSequence);
     zox_muter(e, AnimationTimes, animationTimes);
@@ -96,7 +96,7 @@ void trigger_canvas_half_fade(
     }
     // zox_log(" + [%lu] triggering half fade for canvas_overlay [%lu]\n", canvas, e)
     zox_set(overlay, Layer, { layer });
-    zox_set(overlay, RenderDisabled, { 0 });
+    zox_set(overlay, Invisible, { 0 });
     // i should add multiple animationions as children or something
     clear_animation_sequence(world, overlay);
     // set start animation
@@ -105,7 +105,7 @@ void trigger_canvas_half_fade(
     zox_set(overlay, AnimationLength, { time_length - canvas_fade_delay });
     zox_set(overlay, AnimationDelay, { canvas_fade_delay });
     if (direction) {
-        zox_set(overlay, RenderDisabled, { 0 });
+        zox_set(overlay, Invisible, { 0 });
         zox_set(overlay, AnimateSourceFloat, { 0 });
         zox_set(overlay, AnimateTargetFloat, { alpha });
     } else {

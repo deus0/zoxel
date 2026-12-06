@@ -92,7 +92,7 @@ void chunk_mesh_spawn_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TransformMatrix);
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     zox_sys_in(RenderDepth);
     zox_sys_in(VoxelNode);
     zox_sys_out(VoxelNodeLock);
@@ -100,7 +100,7 @@ void chunk_mesh_spawn_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TransformMatrix, matrix);
-        zox_sys_i(RenderDisabled, render_disabled);
+        zox_sys_i(Invisible, render_disabled);
         zox_sys_i(RenderDepth, depth);
         zox_sys_i(VoxelNode, voxels);
         zox_sys_o(VoxelNodeLock, lock);
@@ -150,7 +150,7 @@ void chunk_mesh_spawn2_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TransformMatrix);
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     zox_sys_in(RenderDepth);
     zox_sys_in(VoxelNode);
     zox_sys_out(VoxelNodeLock);
@@ -159,7 +159,7 @@ void chunk_mesh_spawn2_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TransformMatrix, matrix);
-        zox_sys_i(RenderDisabled, render_disabled);
+        zox_sys_i(Invisible, render_disabled);
         zox_sys_i(RenderDepth, depth);
         zox_sys_i(VoxelNode, voxels);
         zox_sys_o(VoxelNodeLock, lock);

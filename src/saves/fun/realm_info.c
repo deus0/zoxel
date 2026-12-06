@@ -107,9 +107,9 @@ uint realm_seed_from_text(const char* text) {
     if (digits) {
         return (uint) strtoull(text, NULL, 10);
     }
-    uint hash = 2166136261u;
+    uint result = 2166136261u;
     for (const char* c = text; *c; c++) {
-        hash = (hash ^ (byte) *c) * 16777619u;
+        result = (result ^ (byte) *c) * 16777619u;
     }
-    return hash;
+    return result;
 }

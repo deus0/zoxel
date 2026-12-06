@@ -18,7 +18,7 @@ entity spawn_prefab_chunk(
     zox_setv(e, MeshVertices, 0);
     zox_setv(e, MeshGPULink, 0);
     zox_setv(e, Brightness, 1);
-    zox_setv(e, RenderDisabled, 0);
+    zox_setv(e, Invisible, 0);
     // Chunks - move to parent?
     zox_setv(e, BlockScale, default_vox_scale);
     // Events

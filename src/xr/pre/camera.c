@@ -6,6 +6,7 @@ entity spawn_prefab_xr_camera(ecs* world) {
     zox_prefab_name("camera_xr");
     zox_add(e, XrCamera);
     zox_add(e, Camera3);        // a 3D camera: billboards (the 3D menus) face it
+    zox_add(e, Viewpoint);
     zox_add(e, Perspective);
     prefab_add_streamer(world, e);      // terrain streams around it (game start places it at the spawn)
     prefab_add_raycasts3D(world, e);    // the player's voxel raycasts start from it

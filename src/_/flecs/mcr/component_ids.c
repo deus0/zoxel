@@ -1,7 +1,7 @@
 #pragma once
 #include <flecs.h>
 #include "component_registration.c"
-#include "../../collections/data/component_types.c"
+#include "../../dat/component_types.c"
 
 typedef ecs_world_t ecs;
 

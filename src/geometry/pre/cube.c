@@ -9,7 +9,7 @@ entity spawn_prefab_cube(ecs *world) {
     zox_setv(e, Color, color_black);
     zox_setv(e, Brightness, 1);
     zox_setv(e, Alpha, 1);
-    zox_setv(e, RenderDisabled, 0);
+    zox_setv(e, Invisible, 0);
     // Mesh
     zox_add(e, Mesh);
     zox_setv(e, MeshIndicies, 0);

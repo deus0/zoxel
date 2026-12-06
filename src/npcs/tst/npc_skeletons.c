@@ -81,7 +81,7 @@ void zox_tst_npc_skeletons_check(ecs* world) {
         const entity part = zox_valid(chest) ? zox_get_link(world, chest, DataLink) : 0;
         const entity skeleton = zox_get_link(world, e, SkeletonLink);
         zox_log("[tst] npc %s: chest slot [%i] body part [%i] skeleton [%i] render disabled [%i]", names[i],
-            zox_valid(chest), zox_valid(part), zox_valid(skeleton), zox_has(e, RenderDisabled) ? zox_getv(e, RenderDisabled) : -1);
+            zox_valid(chest), zox_valid(part), zox_valid(skeleton), zox_has(e, Invisible) ? zox_getv(e, Invisible) : -1);
         zox_tst_check(zox_valid(chest), "the npc %s has no chest slot", names[i]);
         zox_tst_check(zox_valid(part), "the npc %s has no body part on its chest", names[i]);
         zox_tst_check(zox_valid(skeleton), "the npc %s has no skeleton", names[i]);

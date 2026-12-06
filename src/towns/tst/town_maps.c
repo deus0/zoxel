@@ -712,7 +712,7 @@ byte zox_tst_town_view_ready(ecs* world) {
     fog_density = 0.008f;
     zox_setv(character, Position3D, ((float3) { town.x * scale, (ground + 44) * scale, (town.y - 36) * scale }));
     zox_setv(character, Velocity3D, float3_zero);
-    zox_setv(character, RenderDisabled, 1);
+    zox_setv(character, Invisible, 1);
     const entity skeleton = get_skeleton(world, character);
     const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
     const entity head_camera = zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;

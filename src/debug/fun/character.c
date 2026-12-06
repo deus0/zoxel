@@ -76,7 +76,7 @@ uint zox_dbg_label_chunk_mesh(
     byte disabled = zox_has(e, Disabled);
     byte build_disabled = zox_has(e, BuildDisabled);
     byte depth = zox_getv(e, RenderDepth);
-    byte visible = !zox_getv(e, RenderDisabled);
+    byte visible = !zox_getv(e, Invisible);
     byte build = zox_has(e, BuildMesh);
     byte build_colors = zox_has(e, BuildMeshColors);
     uint indicies_count = zox_get(e, MeshIndicies)->length;

@@ -63,16 +63,16 @@ static byte zox_tst_hierarchy_slots_hidden_ready(ecs* world) {
         hierarchy_slots(world, window, list, &page);
         zox_tst_check(page.capacity == 3, "the fixture spawned [%i] slots, expected 3", page.capacity);
         for (int i = 0; i < page.capacity; i++) {
-            zox_tst_check(zox_has(page.slots[i], ListHidden) && zox_getv(page.slots[i], RenderDisabled) &&
+            zox_tst_check(zox_has(page.slots[i], ListHidden) && zox_getv(page.slots[i], Invisible) &&
                 !zox_get_link(world, page.slots[i], RowTargetLink),
                 "new slot [%i] is visible before its first bind", i);
         }
         virtual_list_bind(world, &page, root);
     } else {
-        zox_tst_check(!zox_has(page.slots[0], ListHidden) && !zox_getv(page.slots[0], RenderDisabled),
+        zox_tst_check(!zox_has(page.slots[0], ListHidden) && !zox_getv(page.slots[0], Invisible),
             "the first bind did not reveal its slot");
         for (int i = 1; i < page.capacity; i++) {
-            zox_tst_check(zox_has(page.slots[i], ListHidden) && zox_getv(page.slots[i], RenderDisabled),
+            zox_tst_check(zox_has(page.slots[i], ListHidden) && zox_getv(page.slots[i], Invisible),
                 "unbound slot [%i] became visible", i);
         }
         zox_delete(window);

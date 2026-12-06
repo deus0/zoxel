@@ -41,7 +41,7 @@ static byte zox_tst_hierarchy_big_ready(ecs* world) {
             if (abs(h.w - w.w) > 1 || abs(b.w - h.z) > 1) {
                 return 0;
             }
-            zox_tst_check(!zox_getv(bar, RenderDisabled), "the hierarchy scrollbar is hidden with [%i] rows", 3001);
+            zox_tst_check(!zox_getv(bar, Invisible), "the hierarchy scrollbar is hidden with [%i] rows", 3001);
             zox_tst_check(s.w <= h.z + 1 && s.x >= b.x - 1 && s.y <= b.y + 1 && s.z >= b.z - 1 && s.w <= b.w + 1,
                 "the hierarchy scrollbar [%i %i %i %i] enters the header [%i %i %i %i] or leaves its body [%i %i %i %i]",
                 s.x, s.y, s.z, s.w, h.x, h.y, h.z, h.w, b.x, b.y, b.z, b.w);
@@ -60,7 +60,7 @@ static byte zox_tst_hierarchy_big_ready(ecs* world) {
         } else {
             zox_tst_check(zox_tst_hierarchy_count(world, window) == 1, "expected one folded row");
             zox_tst_check(zox_get_link(world, slots[0], RowTargetLink) == root, "folded root missing");
-            zox_tst_check(zox_getv(slots[1], RenderDisabled), "unlinked slot still visible");
+            zox_tst_check(zox_getv(slots[1], Invisible), "unlinked slot still visible");
             return 1;
         }
     }

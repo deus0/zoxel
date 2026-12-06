@@ -7,6 +7,7 @@ zox_tag_extern(FollowTargetLink);
 zoxc_extern(FollowOffset, float3);
 zoxc_extern(UITrail, float3);
 zox_tag_extern(ElementBillboard);
+zox_tag_extern(Viewpoint);
 void motion_billboards_register(ecs *world);
 
 void import_motion(ecs* world);

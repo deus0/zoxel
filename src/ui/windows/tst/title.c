@@ -73,7 +73,7 @@ static byte zox_tst_window_title_fit_ready(ecs* world) {
             for (int i = 0; i < 2; i++) {
                 zox_setv(zox_tst_window_resize_handle(world, windows[i], (float2) { 1, 0.5f }, &count), DraggableState, 0);
                 // too narrow to read at its least font, it hides instead (TextFitMinSize)
-                const byte hidden = zox_getv(texts[i], RenderDisabled);
+                const byte hidden = zox_getv(texts[i], Invisible);
                 if (zox_getv(texts[i], TextFontSize) >= zox_tst_title_font ||
                     (!hidden && zox_tst_title_width(world, texts[i]) > zox_getv(texts[i], TextFitWidth)) ||
                     zox_getv(texts[i], TextFitWidth) > zox_getv(windows[i], LayoutSize).x) {
@@ -90,7 +90,7 @@ static byte zox_tst_window_title_fit_ready(ecs* world) {
                 const int width = zox_tst_title_width(world, texts[i]);
                 const int room = zox_getv(texts[i], TextFitWidth);
                 const int header = zox_getv(windows[i], LayoutSize).x;
-                zox_tst_check((zox_getv(texts[i], RenderDisabled) || width <= room) && room <= header,
+                zox_tst_check((zox_getv(texts[i], Invisible) || width <= room) && room <= header,
                     "[%i] title [%i] wide, its room [%i], its header [%i]",
                     i, width, room, header);
             }
@@ -119,7 +119,7 @@ static byte zox_tst_window_title_fit_ready(ecs* world) {
                     for (int j = 0; j < it.count; j++) {
                         if (zox_has(it.entities[j], Glyph)) {
                             glyphs++;
-                            hidden += zox_getv(it.entities[j], RenderDisabled) != 0;
+                            hidden += zox_getv(it.entities[j], Invisible) != 0;
                         }
                     }
                 }
@@ -129,9 +129,9 @@ static byte zox_tst_window_title_fit_ready(ecs* world) {
                     zox_tst_waiting = "the title's glyphs";
                     return 0;
                 }
-                zox_tst_check(!zox_getv(texts[i], RenderDisabled) && glyphs && !hidden,
+                zox_tst_check(!zox_getv(texts[i], Invisible) && glyphs && !hidden,
                     "[%i] widened, its title is hidden [%i], glyphs [%i] of them hidden [%i]", i,
-                    zox_getv(texts[i], RenderDisabled), glyphs, hidden);
+                    zox_getv(texts[i], Invisible), glyphs, hidden);
             }
             return 1;
     }

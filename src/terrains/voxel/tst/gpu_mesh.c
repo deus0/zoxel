@@ -232,7 +232,7 @@ byte zox_tst_meshing_view_ready(ecs* world) {
         nohud = 1;
         const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
         if (zox_valid(game_view)) {
-            zox_setv(game_view, RenderDisabled, 1);
+            zox_setv(game_view, Invisible, 1);
         }
         zox_tst_meshing_view_drawn = zox_drawn_chunks;
         zox_tst_meshing_view_stage = 2;

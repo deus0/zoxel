@@ -17,7 +17,7 @@ static void dock_float(ecs* world, entity element, float2 anchor, int2 position)
     zox_add(element, Dirty);
     if (handle) {
         zox_remove(handle, Dragable);
-        zox_setv(handle, RenderDisabled, 1);
+        zox_setv(handle, Invisible, 1);
     }
 }
 
@@ -62,7 +62,7 @@ static void dock_resize_handle(ecs* world, entity element, float2 anchor, int2 s
     if (anchor.y == 1) {
         if (handle && zox_has(handle, Dragable)) {
             zox_remove(handle, Dragable);
-            zox_setv(handle, RenderDisabled, 1);
+            zox_setv(handle, Invisible, 1);
         }
         return;
     }
@@ -86,6 +86,6 @@ static void dock_resize_handle(ecs* world, entity element, float2 anchor, int2 s
         zox_setv(handle, LayoutSize, handle_size);
         zox_add(handle, LayoutSizeDirty);
         zox_add(handle, Dragable);
-        zox_setv(handle, RenderDisabled, 0);
+        zox_setv(handle, Invisible, 0);
     }
 }

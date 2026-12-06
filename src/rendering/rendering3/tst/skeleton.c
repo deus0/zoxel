@@ -27,7 +27,7 @@ byte zox_tst_skeleton_ready(ecs* world) {
         if (!zox_valid(e)) {
             continue;
         }
-        const byte is_render_disabled = zox_getv(e, RenderDisabled) != 0;
+        const byte is_render_disabled = zox_getv(e, Invisible) != 0;
         const byte is_disabled = zox_has(e, Disabled);
         const int indicies = mesh_index_count(world, e);
         render_disabled += is_render_disabled;
@@ -37,7 +37,7 @@ byte zox_tst_skeleton_ready(ecs* world) {
     }
     snprintf(zox_tst_skeleton_waiting, sizeof(zox_tst_skeleton_waiting),
         "a visible SkeletonMesh with indicies, last frame: [%i] skeleton meshes, "
-        "[%i] RenderDisabled, [%i] no indicies, [%i] Disabled",
+        "[%i] Invisible, [%i] no indicies, [%i] Disabled",
         zox_tst_skeleton_meshes_count, render_disabled, no_indicies, disabled);
     // checked this frame, so one must be visible now (frustum culling hides npcs as the camera turns)
     if (!visible) {
@@ -54,7 +54,7 @@ byte zox_tst_skeleton_ready(ecs* world) {
 void zox_tst_skeleton_check_mesh(ecs* world, entity skeleton, entity e) {
     zox_tst_check(!zox_has(e, Disabled), "[%s] active mesh [%s] is Disabled", zox_getn(skeleton), zox_getn(e));
     zox_tst_check(!zox_has(e, Initialize), "[%s] active mesh [%s] still has Initialize", zox_getn(skeleton), zox_getn(e));
-    zox_tst_check(!zox_getv(e, RenderDisabled), "[%s] active mesh [%s] is RenderDisabled", zox_getn(skeleton), zox_getn(e));
+    zox_tst_check(!zox_getv(e, Invisible), "[%s] active mesh [%s] is Invisible", zox_getn(skeleton), zox_getn(e));
     const guint2 mesh = zox_getv(e, MeshGPULink);
     zox_tst_check(mesh.x && mesh.y, "[%s] MeshGPULink [%u:%u]", zox_getn(e), mesh.x, mesh.y);
     zox_tst_check(zox_getv(e, ColorsGPULink), "[%s] has no ColorsGPULink", zox_getn(e));
@@ -185,7 +185,7 @@ void zox_tst_skeleton_check(ecs* world) {
         checked[checked_count++] = skeleton;
         // the owner (character) hides its skeleton, i.e. out of view distance
         entity owner = zox_get_parent(world, skeleton);
-        if (zox_valid(owner) && zox_has(owner, RenderDisabled) && zox_getv(owner, RenderDisabled)) {
+        if (zox_valid(owner) && zox_has(owner, Invisible) && zox_getv(owner, Invisible)) {
             hidden++;
             continue;
         }
@@ -208,11 +208,11 @@ void tst_skeleton_probe_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(MeshIndicies);
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(MeshIndicies, indicies);
-        zox_sys_i(RenderDisabled, disabled);
+        zox_sys_i(Invisible, disabled);
         if (zox_tst_skeleton_meshes_counting_count < zox_tst_skeleton_meshes_max) {
             zox_tst_skeleton_meshes_counting[zox_tst_skeleton_meshes_counting_count++] = e;
         }
@@ -235,7 +235,7 @@ void zox_tsts_skeleton_render(ecs* world) {
         tst_skeleton_probe_system,
         zoxp_render,
         [in] rendering.MeshIndicies,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [none] rendering3.SkeletonMesh
     );
 }

@@ -12,7 +12,7 @@ static entity zox_tst_nspatial_element(ecs* world, entity window, float2 positio
     zox_add(e, NavigationElement);
     zox_setv(e, LayoutPosition, ((int2) { position.x * 460, position.y * 460 }));
     zox_setv(e, LayoutSize, int2_single(24));
-    zox_setv(e, RenderDisabled, 0);
+    zox_setv(e, Invisible, 0);
     zox_set_parent_non_fragment(world, e, window);
     return e;
 }

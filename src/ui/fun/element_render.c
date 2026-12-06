@@ -3,8 +3,8 @@ void set_children_render_disabled(
     entity e,
     byte disabled)
 {
-    if (zox_has(e, RenderDisabled)) {
-        zox_muter(e, RenderDisabled, render_disabled);
+    if (zox_has(e, Invisible)) {
+        zox_muter(e, Invisible, render_disabled);
         render_disabled->value = disabled;
     }
     iter it2 = zox_children(world, e);

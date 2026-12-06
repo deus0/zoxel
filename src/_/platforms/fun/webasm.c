@@ -41,29 +41,6 @@ int2 get_webasm_screen_size() {
     //}
 }*/
 
-extern int path_exists(const char* path);
-
-byte initialize_pathing_web(
-    const char** data_path,
-    const char** resources_path,
-    const char** resources_path_game)
-{
-    *data_path = "/";
-    *resources_path = "/res";
-    *resources_path_game = NULL;
-
-    if (!path_exists(*resources_path)) {
-        zox_loge("Resources Path did not exist [%s]",
-            *resources_path);
-        return EXIT_FAILURE;
-    }
-
-    zox_logv("data_path %s", *data_path);
-    zox_logv("resources_path %s", *resources_path);
-
-    return EXIT_SUCCESS;
-}
-
 #include <emscripten/html5.h>
 
 // is the browser's pointer locked to the canvas: it drops the lock on alt tab or escape, and sdl asks again on the

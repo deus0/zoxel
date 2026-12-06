@@ -124,7 +124,7 @@ byte zox_tst_npc_talk_ready(ecs* world) {
                 return 0;
             }
             const entity next = zox_get_child_by_id_recursive(world, ui, zox_id(DialogueButton));
-            if (!zox_valid(next) || zox_getv(next, RenderDisabled)) {
+            if (!zox_valid(next) || zox_getv(next, Invisible)) {
                 return 0;
             }
             zox_tst_talk_navigation_errors += !zox_has(zox_tst_pad, Navigator) || zox_getv(zox_tst_pad, Target) != next;

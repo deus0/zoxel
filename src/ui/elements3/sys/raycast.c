@@ -27,7 +27,7 @@ static inline byte ui3_ray_hit(float3 origin, float3 direction, const float4x4 m
 
 static inline byte ui3_hidden(ecs* world, entity e) {
     for (entity p = e; zox_valid(p); p = zox_get_parent(world, p)) {
-        if (zox_has(p, UIClosing) || (zox_has(p, RenderDisabled) && zox_getv(p, RenderDisabled))) {
+        if (zox_has(p, UIClosing) || (zox_has(p, Invisible) && zox_getv(p, Invisible))) {
             return 1;
         }
         if (zox_has(p, Canvas3)) {

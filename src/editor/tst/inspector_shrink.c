@@ -57,7 +57,7 @@ static byte zox_tst_inspector_shrink_ready(ecs* world) {
         zox_tst_check(zox_has(list, Mask), "an overflowing inspector list has no mask");
         const entity view = zox_get_link(world, inspector, ScrollviewLink);
         const entity bar = zox_get_child_by_id(world, view, zox_id(HorizontalScrollbar));
-        zox_tst_check(bar && !zox_getv(bar, RenderDisabled), "an overflowing inspector has no horizontal scrollbar");
+        zox_tst_check(bar && !zox_getv(bar, Invisible), "an overflowing inspector has no horizontal scrollbar");
         return 1;
     }
     step++;

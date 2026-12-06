@@ -2,4 +2,5 @@
 #include "amd.c"
 #include "system.c"
 #include "gizmos.c"
+#include "filepaths.c"
 #include "overlays.c"

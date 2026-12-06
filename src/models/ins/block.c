@@ -14,7 +14,7 @@ entity spawn_block_vox(
     zox_name("block_vox");
     zox_setv(e, BlockScale, scale);
     zox_setv(e, RenderDepth, render_depth);
-    zox_setv(e, RenderDisabled, render_disabled);
+    zox_setv(e, Invisible, render_disabled);
     zox_setv(e, BlockIndex, block_index);
     zox_setv(e, VoxelLocalPosition, positionl);
     zox_setv(e, CloneVox, 1);

@@ -27,7 +27,7 @@ void zox_systems_editor(ecs *world) {
     zox_system(
         inspector_label_system,
         zoxp_update,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [in] core.ComponentType,
         [in] core.Target,
         [in] core.ComponentTarget,

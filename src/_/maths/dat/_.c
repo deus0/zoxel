@@ -16,8 +16,5 @@
 #include "double3.c"
 #include "uint2.c"
 #include "uint3.c"
-#include "int_hashmap.c"
-#include "int3_hashmap.c"
-#include "byte3_hashmap.c"
 #include "plane.c"
 #include "bounds.c"

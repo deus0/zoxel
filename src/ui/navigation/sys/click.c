@@ -12,8 +12,8 @@ void device_click_system(iter* it) {
         zox_sys_i(Target, target);
         zox_sys_o(ClickingEntity, clicking);
         if (!zox_valid(target->value) ||
-            !zox_has(target->value, RenderDisabled) ||
-            zox_getv(target->value, RenderDisabled)
+            !zox_has(target->value, Invisible) ||
+            zox_getv(target->value, Invisible)
         ) {
             continue;
         }

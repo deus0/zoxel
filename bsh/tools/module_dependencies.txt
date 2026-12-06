@@ -1,5 +1,7 @@
 # Enrolled module followed by its allowed direct dependencies.
 _
 maths _
-octrees _ maths
+collections _ maths
+saves _
+terminals _
 transforms _ maths

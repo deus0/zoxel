@@ -96,7 +96,7 @@ static void window_search_input_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         const entity bar = zox_get_parent_by_id(world, it->entities[i], zox_id(WindowSearchBar));
-        if (bar && !zox_getv(bar, RenderDisabled)) {
+        if (bar && !zox_getv(bar, Invisible)) {
             window_search_changed(world, zox_get_parent(world, bar));
         }
     }

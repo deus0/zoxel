@@ -351,7 +351,7 @@ byte zox_tst_gpu_light_views_ready(ecs* world) {
         nohud = 1;
         const entity game_view = zox_get_link(world, main_cameras[0], RenderTextureLink);
         if (zox_valid(game_view)) {
-            zox_setv(game_view, RenderDisabled, 1);
+            zox_setv(game_view, Invisible, 1);
         }
         const entity e = zox_new();
         zox_add(e, GpuLightViews);
@@ -604,7 +604,7 @@ byte zox_tst_gpu_light_stress_ready(ecs* world) {
         nohud = 1;
         const entity game_view = zox_get_link(world, main_cameras[0], RenderTextureLink);
         if (zox_valid(game_view)) {
-            zox_setv(game_view, RenderDisabled, 1);
+            zox_setv(game_view, Invisible, 1);
         }
         const entity e = zox_new();
         zox_add(e, GpuLightStress);

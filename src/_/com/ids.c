@@ -2,6 +2,7 @@
 
 zox_tag(ZoxSystem);
 zox_tag(Disabled);
+zoxc_byte(Invisible);       // generic visibility: 0 shown, 1 not drawn
 zox_tag(Dead);
 zox_tag(PreDeath);
 zox_tag(DeathDirty);

@@ -56,7 +56,7 @@ for module in "${modules[@]}"; do
     if [[ $module == src/maths ]]; then printf '#include "dat/angles.c"\n#include "tst/interface.c"\n' >> "$temporary"; fi
     awk -v module="$module" '$1 == module { sub(/^[^ ]+ /, ""); print }' "$scan" >> "$temporary"
     if [[ $module == src/_ ]]; then
-        printf '\n#include "maths/fun/zox_rand.c"\n#include "flecs/mcr/system_interface.c"\n#include "timing/_.h"\n' >> "$temporary"
+        printf '\n#include "maths/fun/zox_rand.c"\n#include "flecs/mcr/system_interface.c"\n#include "timing/interface.c"\n#include "timing/_.h"\n' >> "$temporary"
     fi
     if [[ -f $module/dat/alignment_values.c ]]; then
         printf '#include "dat/alignment_values.c"\n' >> "$temporary"

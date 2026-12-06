@@ -28,7 +28,7 @@ static inline entity zox_tst_coop_mesh(ecs* world, entity character) {
         while (zox_children_next(it2)) {
             for (int j = 0; j < it2.count; j++) {
                 const entity m = it2.entities[j];
-                if (zox_has(m, SkeletonMesh) && !zox_has(m, SkeletonMeshStale) && !zox_getv(m, RenderDisabled)) {
+                if (zox_has(m, SkeletonMesh) && !zox_has(m, SkeletonMeshStale) && !zox_getv(m, Invisible)) {
                     found = m;
                 }
             }

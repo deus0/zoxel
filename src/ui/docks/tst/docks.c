@@ -198,7 +198,7 @@ static byte zox_tst_docks_ready(ecs* world) {
         case 9: {
             zox_tst_waiting = "the right dock preview";
             const entity preview = zox_get_child_by_id(world, canvas, zox_id(DockPreview));
-            if (!preview || zox_getv(preview, RenderDisabled)) {
+            if (!preview || zox_getv(preview, Invisible)) {
                 return 0;
             }
             zox_tst_check(float2_equals(zox_getv(preview, Anchor), dock_right) &&
@@ -217,7 +217,7 @@ static byte zox_tst_docks_ready(ecs* world) {
                 float2_equals(zox_getv(windows.y, Anchor), swap_anchor) &&
                 int2_equals(zox_getv(windows.y, LayoutPosition), swap_position), "occupied dock did not float at the drop position");
             const entity preview = zox_get_child_by_id(world, canvas, zox_id(DockPreview));
-            zox_tst_check(zox_getv(preview, RenderDisabled), "preview is still visible after release");
+            zox_tst_check(zox_getv(preview, Invisible), "preview is still visible after release");
             const int bottom = zox_getv(docks.z, LayoutSize).y;
             zox_tst_dock_view(world, camera, size, (int2) { 0, bottom },
                 (int2) { size.x - size.x / 5, size.y - bottom });

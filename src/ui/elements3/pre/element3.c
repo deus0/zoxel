@@ -23,7 +23,7 @@ entity spawn_prefab_element3(ecs *world, entity prefab) {
     // Properties
     zox_set(e, Brightness, { 1 });
     zox_set(e, Alpha, { 1 });
-    zox_set(e, RenderDisabled, { 0 });
+    zox_set(e, Invisible, { 0 });
     // Add Texture
     zox_add(e, Texture);
     zox_set(e, TextureData, { 0 });

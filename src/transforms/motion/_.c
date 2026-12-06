@@ -1,8 +1,3 @@
-extern double zox_delta_time;
-extern entity zoxp_spawn;
-extern entity zoxp_trails;
-extern entity zoxp_billboards;
-
 #include "com/_.c"
 #include "sys/follow.c"
 #include "sys/trail.c"
@@ -26,12 +21,12 @@ void import_motion(ecs* world) {
 
 // cameras and 3D elements are imported after transforms, so their existing module invokes this registration
 void motion_billboards_register(ecs* world) {
-    motion_render_disabled = ecs_lookup(world, "rendering.RenderDisabled");
+    motion_invisible = ecs_lookup(world, "core.Invisible");
     zox_filter(
         billboard_cameras,
         [in] transforms3.Position3D,
         [in] transforms3.Rotation3D,
-        [none] cameras.Camera3
+        [none] motion.Viewpoint
     );
     zox_system_ctx(
         billboard_system,

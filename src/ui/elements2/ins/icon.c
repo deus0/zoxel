@@ -39,7 +39,7 @@ entity2 spawn_icon(
         icon_overlay_outline);
     zox_set_unique_name(overlay, "icon_overlay");
     zox_add(overlay, IconOverlay);
-    zox_setv(overlay, RenderDisabled, 1);
+    zox_setv(overlay, Invisible, 1);
     zox_setv(overlay, Scale1, 1);
     zox_setv(overlay, LocalScale1, 1.2f);
     return (entity2) {

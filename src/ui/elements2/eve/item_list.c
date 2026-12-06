@@ -79,7 +79,7 @@ static void menu_item_layout_event(iter* it) {
         size.y += height;
         zox_setm(popup, LayoutSize, size);
         zox_setm(popup, LayoutPosition, ((int2) { size.x / 2, -size.y / 2 }));   // under its button, left edges lined up
-        set_children_render_disabled(world, item, zox_getv(popup, RenderDisabled));
+        set_children_render_disabled(world, item, zox_getv(popup, Invisible));
         item_list_update_item(world, item);
     }
 }
@@ -101,7 +101,7 @@ static void menu_item_click_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         const entity item = it->entities[i];
         const entity menu = zox_get_parent(world, zox_get_parent(world, item));
-        if (!zox_has(menu, Menu) || zox_has(item, ItemListDisabled) || zox_getv(item, RenderDisabled)) {
+        if (!zox_has(menu, Menu) || zox_has(item, ItemListDisabled) || zox_getv(item, Invisible)) {
             continue;
         }
         if (zox_has(item, ItemListChecked)) {

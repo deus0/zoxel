@@ -38,14 +38,14 @@ static byte zox_tst_scroll_mask_ready(ecs* world) {
             zox_tst_waiting = "the scrollviews to lay out their rows and handles";
             const entity bar = zox_get_child_by_id(world, view, zox_id(HorizontalScrollbar));
             handle = zox_get_child_by_id(world, bar, zox_id(ScrollbarHandle));
-            if (!zox_valid(handle) || zox_getv(handle, RenderDisabled) ||
+            if (!zox_valid(handle) || zox_getv(handle, Invisible) ||
                 !zox_tst_ui_pointer_position(world, canvas, handle, &handle_point)) {
                 return 0;
             }
             const entity fit_bar = zox_get_child_by_id(world, fit, zox_id(HorizontalScrollbar));
-            zox_tst_check(!zox_getv(bar, RenderDisabled) && zox_getv(handle, LayoutSize).x < zox_getv(bar, LayoutSize).x,
+            zox_tst_check(!zox_getv(bar, Invisible) && zox_getv(handle, LayoutSize).x < zox_getv(bar, LayoutSize).x,
                 "wide list did not show a proportional scrollbar");
-            zox_tst_check(zox_valid(fit_bar) && zox_getv(fit_bar, RenderDisabled), "fitting list showed a horizontal scrollbar");
+            zox_tst_check(zox_valid(fit_bar) && zox_getv(fit_bar, Invisible), "fitting list showed a horizontal scrollbar");
             // the viewport: the list masks, not the scroll view, and it stops above the shown horizontal bar
             const entity list = zox_get_link(world, view, ListUILink);
             zox_tst_check(zox_has(list, Mask) && !zox_has(view, Mask), "the list isn't the scroll view's mask");

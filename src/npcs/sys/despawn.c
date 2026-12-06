@@ -31,7 +31,7 @@ void npc_despawn_system(iter* it) {
             continue;   // not placed in a chunk yet
         }
         const byte hidden = zox_has(chunk, RenderDistance) && zox_getv(chunk, RenderDistance) > terrain_lod_near;
-        if (zox_has(e, RenderDisabled) && zox_getv(e, RenderDisabled) != hidden) {
+        if (zox_has(e, Invisible) && zox_getv(e, Invisible) != hidden) {
             set_entity_render_disabled(world, e, hidden);
         }
         // past the spawn distance and its margin (can_spawn.c), by distance: a near chunk still settling its

@@ -24,8 +24,6 @@ zoxc_extern(SettingFloat, float);
 zoxc_extern(SettingFloatBounds, float2);
 zox_tag_extern(SettingLink);
 zoxc_extern(LoadSettings, byte);
-byte set_app_setting_byte(ecs *world, entity e, const char *name, byte value);
-byte set_app_setting_float(ecs *world, entity e, const char *name, float value);
 entity setting_tags(ecs *world, entity e, entity tab, entity id);
 entity spawn_setting_byte(ecs *world, entity parent, const char *name, byte value);
 entity spawn_setting_byte_slider(ecs *world, entity parent, const char *name, byte value, byte2 bounds);

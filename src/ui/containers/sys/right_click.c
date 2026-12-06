@@ -27,7 +27,7 @@ static inline void set_mouse_data(
     entity data)
 {
     zox_set_link(world, mouse_ui, DataLink, data);
-    zox_setv(mouse_ui, RenderDisabled, !zox_valid(data));
+    zox_setv(mouse_ui, Invisible, !zox_valid(data));
     if (zox_valid(data)) {
         set_data_icon_texture(world, mouse_ui, data);
     }

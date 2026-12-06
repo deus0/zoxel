@@ -77,7 +77,7 @@ void player_toggle_camera_system(iter* it) {
                 canvas,
                 zox_id(Crosshair));
             if (zox_valid(crosshair)) {
-                zox_setv(crosshair, RenderDisabled, !is_first_person);
+                zox_setv(crosshair, Invisible, !is_first_person);
             }
         }
     }

@@ -67,7 +67,7 @@ void dialogue_begin_system(iter* it) {
             set_children_by_id_byte(
                 world,
                 window,
-                zox_id(RenderDisabled),
+                zox_id(Invisible),
                 1);
         }
         entity dialogue_process = spawn_process_dialogue(

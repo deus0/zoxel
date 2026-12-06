@@ -28,7 +28,7 @@ void zox_systems_streaming(ecs* world) {
         [in] transforms3.Bounds3D,
         [in] chunks3.VoxelNode,
         [in] chunks3.ChunkEntities,
-        [out] rendering.RenderDisabled,
+        [out] core.Invisible,
         [none] streaming.StreamedChunk
     );
     // add_system_process_counter(world, zox_id(chunk_frustum_system));

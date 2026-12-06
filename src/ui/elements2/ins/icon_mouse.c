@@ -23,6 +23,6 @@ entity spawn_mouse_icon(
     zox_setv(e, Layer, layer);
     zox_set_link(world, e, DeviceLink, device);
     zox_set_link(world, e, ZeviceLink, zevice);
-    zox_setv(e, RenderDisabled, 1);
+    zox_setv(e, Invisible, 1);
     return e;
 }

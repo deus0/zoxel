@@ -102,7 +102,7 @@ void zox_tsts_my_module() {
 - **Files to look at**: write a `.wav` or a screenshot with `zox_tst_path("song.wav")`: it goes in the test's own
   folder, `tst/<test>/song.wav`, unless the name has one (`zox_tst_path("models/cokie.ppm")`), making the folders;
   never a hardcoded path: the game runs from `bin/<build>/`, tst.sh passes the folder. A screenshot is a `.ppm`
-  (tests read it back) with a `.png` beside it to open (graphics/fun/screenshot.c, _/io/fun/png.c).
+  (tests read it back) with a `.png` beside it to open (graphics/fun/screenshot.c, saves/io/fun/png.c).
 - **A screenshot of a game**: `bash bsh/tst.sh screenshot` (`tst/screenshot.ppm`), `--xr-sim` for the XR simulator's
   two eyes side by side (a 1440x720 window, each eye square). This is a manual capture tool, not a visual regression
   test, so `bash bsh/tst.sh all` leaves it out.
@@ -248,15 +248,14 @@ The full list with descriptions: the comment at the top of each test, or `bash b
 
 ### Isolated module tests
 
-Build a standalone executable with `bash bsh/build.sh --module octrees`.
+Build a standalone executable with `bash bsh/build.sh --module collections`.
 It imports Core and the selected module's dependency closure into a Flecs world.
-Running it directly advances the world one frame and exits. The first supported
-targets are `_` (Core alone), `maths`, `octrees`, and `transforms`.
+Running it directly advances the world one frame and exits. The enrolled targets are Core (`_`), Maths, Collections (including Octrees), Saves, Terminals and Transforms.
 
 ```bash
 bash bsh/tst.sh list --module _
 bash bsh/tst.sh maths_noise_seed --module maths
-bash bsh/tst.sh octree_components --module octrees
+bash bsh/tst.sh octree_components --module collections
 bash bsh/tst.sh all --module transforms
 ```
 

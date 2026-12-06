@@ -82,7 +82,7 @@ byte zox_tst_sea_level_ready(ecs* world) {
         nohud = 1;
         const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
         if (zox_valid(game_view)) {
-            zox_setv(game_view, RenderDisabled, 1);
+            zox_setv(game_view, Invisible, 1);
         }
     }
     zox_tst_progress((int) (zox_current_time - zox_tst_sea_begin));
@@ -311,7 +311,7 @@ byte zox_tst_lakes_ready(ecs* world) {
         nohud = 1;
         const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
         if (zox_valid(game_view)) {
-            zox_setv(game_view, RenderDisabled, 1);
+            zox_setv(game_view, Invisible, 1);
         }
     }
     zox_tst_progress((int) (zox_current_time - zox_tst_lake_begin));

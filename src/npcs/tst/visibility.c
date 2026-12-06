@@ -17,18 +17,18 @@ static void zox_tst_npc_far_hidden_check(ecs* world) {
     const entity npc = zox_new();
     zox_add(npc, Npc);
     zox_add(npc, Character);
-    zox_setv(npc, RenderDisabled, 0);
+    zox_setv(npc, Invisible, 0);
     zox_set_parent(world, npc, chunk);
     zox_set_link(world, npc, ChunkLink, chunk);
     zox_setv(chunk, RenderDistance, terrain_lod_near);
     zox_run(world, zox_id(npc_despawn_system));
-    zox_tst_check(zox_valid(npc) && !zox_getv(npc, RenderDisabled), "an NPC at the near boundary is hidden");
+    zox_tst_check(zox_valid(npc) && !zox_getv(npc, Invisible), "an NPC at the near boundary is hidden");
     zox_setv(chunk, RenderDistance, terrain_lod_near + 1);
     zox_run(world, zox_id(npc_despawn_system));
-    zox_tst_check(zox_valid(npc) && zox_getv(npc, RenderDisabled), "an NPC past the near distance still draws at lod 0");
+    zox_tst_check(zox_valid(npc) && zox_getv(npc, Invisible), "an NPC past the near distance still draws at lod 0");
     zox_setv(chunk, RenderDistance, terrain_lod_near);
     zox_run(world, zox_id(npc_despawn_system));
-    zox_tst_check(zox_valid(npc) && !zox_getv(npc, RenderDisabled), "the NPC stayed hidden after returning near");
+    zox_tst_check(zox_valid(npc) && !zox_getv(npc, Invisible), "the NPC stayed hidden after returning near");
     character_spawn_distance = old_spawn_distance;
     zox_delete(realm);
 }

@@ -29,7 +29,7 @@ static byte zox_tst_scroll_corner_ready(ecs* world) {
     zox_tst_waiting = "both scrollbars to show";
     const entity vertical = zox_get_child_by_id(world, view, zox_id(Scrollbar));
     const entity horizontal = zox_get_child_by_id(world, view, zox_id(HorizontalScrollbar));
-    if (!vertical || !horizontal || zox_getv(vertical, RenderDisabled) || zox_getv(horizontal, RenderDisabled)) {
+    if (!vertical || !horizontal || zox_getv(vertical, Invisible) || zox_getv(horizontal, Invisible)) {
         return 0;
     }
     const int2 size = zox_getv(view, LayoutSize);

@@ -2,6 +2,7 @@ entity spawn_prefab_camera3D(ecs *world, entity prefab) {
     zox_prefab_child(prefab);
     zox_prefab_name("camera3");
     zox_add(e, Camera3);
+    zox_add(e, Viewpoint);
     zox_add(e, Perspective);
     if (!zox_disable_post_processing) {
         zox_add(e, RenderCamera);   // its effects: rendering/cameras/post_processing/pre
@@ -17,6 +18,7 @@ entity spawn_prefab_camera_viewport(ecs *world, entity prefab) {
     zox_prefab_child(prefab);
     zox_prefab_name("camera_viewport");
     zox_add(e, Camera3);
+    zox_add(e, Viewpoint);
     zox_add(e, Perspective);
     zox_add(e, CameraViewport);
     if (!zox_disable_post_processing) {

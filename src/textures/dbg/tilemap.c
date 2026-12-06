@@ -77,7 +77,7 @@ void zox_tst_spawn_tilemap(ecs *world, entity player) {
         layer,
         texture);
     // entity e = spawn_ui(world, entity prefab_element, canvas, anchor, position, size, int2 texture_size);
-    zox_setv(e, RenderDisabled, 0);
+    zox_setv(e, Invisible, 0);
     zox_setv(e, MeshAlignment, 0);
     zox_setv(e, LayoutSize, size);
     zox_add(e, LayoutSizeDirty);

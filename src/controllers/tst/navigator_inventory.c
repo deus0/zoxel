@@ -110,7 +110,7 @@ static inline void zox_tst_navinv_tip(ecs* world, entity canvas) {
             zox_valid(slot) ? zox_get_link(world, slot, DataLink) : 0);
         return;
     }
-    const byte background = !zox_getv(tooltip, RenderDisabled) && zox_getv(tooltip, MeshGPULink).x;
+    const byte background = !zox_getv(tooltip, Invisible) && zox_getv(tooltip, MeshGPULink).x;
     const int4 t = get_element_pointer_bounds(world, &viewport, tooltip, zox_getv(tooltip, Position2), zox_getv(tooltip, LayoutSize));
     const int4 b = get_element_pointer_bounds(world, &viewport, icon, zox_getv(icon, Position2), zox_getv(icon, LayoutSize));
     const int2 off = { t.y - b.y, t.w - b.z };
@@ -128,7 +128,7 @@ static inline void zox_tst_navinv_tip(ecs* world, entity canvas) {
     }
     zox_log("[tst] step [%i] [%s] tooltip [%s] size [%ix%i] disabled [%i] gpu [%i]", zox_tst_navinv_moves,
         zox_get_name(icon), shown, zox_getv(tooltip, LayoutSize).x, zox_getv(tooltip, LayoutSize).y,
-        zox_getv(tooltip, RenderDisabled), zox_getv(tooltip, MeshGPULink).x);
+        zox_getv(tooltip, Invisible), zox_getv(tooltip, MeshGPULink).x);
     free(shown);
     zox_tst_navinv_tips_bare += !background;
     zox_tst_navinv_tips_off += !under;
@@ -168,7 +168,7 @@ static inline entity zox_tst_navinv_target_window(ecs* world) {
 
 static inline byte zox_tst_navinv_closed(ecs* world, entity window) {
     return !zox_valid(window) || zox_has(window, UIClosing) ||
-        (zox_has(window, RenderDisabled) && zox_getv(window, RenderDisabled));
+        (zox_has(window, Invisible) && zox_getv(window, Invisible));
 }
 
 byte zox_tst_navigator_inventory_ready(ecs* world) {
@@ -265,7 +265,7 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
                 if (zox_valid(tooltip) && zox_valid(icon) && get_canvas_viewport(world, canvas, &viewport)) {
                     const TextData* text = zox_get(tooltip, TextData);
                     zox_tst_navinv_tip_shown = text->length > 0;
-                    zox_tst_navinv_tip_background = !zox_getv(tooltip, RenderDisabled) &&
+                    zox_tst_navinv_tip_background = !zox_getv(tooltip, Invisible) &&
                         zox_getv(tooltip, LayoutSize).x > 0 && zox_getv(tooltip, MeshGPULink).x;
                     const int4 t = get_element_pointer_bounds(world, &viewport, tooltip, zox_getv(tooltip, Position2), zox_getv(tooltip, LayoutSize));
                     const int4 b = get_element_pointer_bounds(world, &viewport, icon, zox_getv(icon, Position2), zox_getv(icon, LayoutSize));
@@ -276,7 +276,7 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
                         "the first tooltip's layout [%i %i] isn't its viewport-adjusted [%i %i]",
                         actual_layout.x, actual_layout.y, expected_layout.x, expected_layout.y);
                     zox_log("[tst] icon [%s] bounds [%i %i %i %i], tooltip [%i %i %i %i] disabled [%i] text [%i]",
-                        zox_get_name(icon), b.x, b.y, b.z, b.w, t.x, t.y, t.z, t.w, zox_getv(tooltip, RenderDisabled),
+                        zox_get_name(icon), b.x, b.y, b.z, b.w, t.x, t.y, t.z, t.w, zox_getv(tooltip, Invisible),
                         text->length);
                 }
                 zox_tst_nav2_next();

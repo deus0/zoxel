@@ -25,12 +25,12 @@ static byte zox_tst_title_icon_ready(ecs* world) {
         zox_add(window, Dirty);
     } else if (step == 2) {
         zox_tst_waiting = "the narrow window's title to hide";
-        if (!zox_getv(title, RenderDisabled) && wait++ < 60) {
+        if (!zox_getv(title, Invisible) && wait++ < 60) {
             return 0;
         }
-        zox_tst_check(zox_getv(title, RenderDisabled), "a narrow window's title still shows at font [%i]",
+        zox_tst_check(zox_getv(title, Invisible), "a narrow window's title still shows at font [%i]",
             zox_getv(title, TextFontSize));
-        zox_tst_check(!zox_getv(icon, RenderDisabled), "the header icon hid with the title");
+        zox_tst_check(!zox_getv(icon, Invisible), "the header icon hid with the title");
         wait = 0;
         int2 size = zox_getv(window, LayoutSize);
         size.x = 360;
@@ -38,7 +38,7 @@ static byte zox_tst_title_icon_ready(ecs* world) {
         zox_add(window, Dirty);
     } else {
         zox_tst_waiting = "the wide window's title to show, after its icon";
-        if (zox_getv(title, RenderDisabled)) {
+        if (zox_getv(title, Invisible)) {
             zox_tst_check(wait++ < 60, "a wide window's title stayed hidden");
             return wait >= 60;
         }

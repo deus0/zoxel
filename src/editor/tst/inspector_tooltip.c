@@ -20,7 +20,7 @@ static byte zox_tst_inspector_tooltip_ready(ecs* world) {
             while (zox_children_next(it)) {
                 for (int i = 0; i < it.count; i++) {
                     const entity e = it.entities[i];
-                    if (!row && zox_has(e, ComponentTarget) && zox_getv(e, ComponentTarget) && !zox_getv(e, RenderDisabled)) {
+                    if (!row && zox_has(e, ComponentTarget) && zox_getv(e, ComponentTarget) && !zox_getv(e, Invisible)) {
                         row = e;
                     }
                 }
@@ -34,7 +34,7 @@ static byte zox_tst_inspector_tooltip_ready(ecs* world) {
         zox_tst_waiting = "the row's tooltip";
         zox_tst_mouse(point, 0);
         const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
-        if (!tooltip || zox_getv(tooltip, RenderDisabled)) {
+        if (!tooltip || zox_getv(tooltip, Invisible)) {
             return 0;
         }
         // the row under the pointer (rows can settle after the point was taken)

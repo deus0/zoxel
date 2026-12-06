@@ -271,7 +271,7 @@ byte zox_tst_lod_flyby_ready(ecs* world) {
                 }
                 const byte d = zox_getv(c, RenderDepth) & 7;
                 chunks[d]++;
-                render_disabled[d] += zox_getv(c, RenderDisabled);
+                render_disabled[d] += zox_getv(c, Invisible);
                 entity meshes[zox_chunk_meshes_max];
                 const uint count = get_chunk_meshes(world, c, meshes);
                 byte any_shown = 0, any_drawn = 0;
@@ -281,7 +281,7 @@ byte zox_tst_lod_flyby_ready(ecs* world) {
                         continue;
                     }
                     any_shown = 1;
-                    any_drawn |= !zox_getv(m, RenderDisabled) && zox_getv(m, MeshRenderCount);
+                    any_drawn |= !zox_getv(m, Invisible) && zox_getv(m, MeshRenderCount);
                 }
                 shown[d] += any_shown;
                 drawn[d] += any_drawn;

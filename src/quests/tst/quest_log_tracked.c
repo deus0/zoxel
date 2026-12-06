@@ -12,7 +12,7 @@ static inline int zox_tst_qlt_overlay(ecs* world, entity e, entity quest) {
     if (zox_has(e, QuestIcon) && zox_get_link(world, e, DataLink) == quest) {
         zox_tst_qlt_icons++;
         const entity overlay = zox_get_child_by_id(world, e, zox_id(IconOverlay));
-        return zox_valid(overlay) && !zox_getv(overlay, RenderDisabled);
+        return zox_valid(overlay) && !zox_getv(overlay, Invisible);
     }
     int found = -1;
     iter it = zox_children(world, e);

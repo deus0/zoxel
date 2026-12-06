@@ -27,7 +27,7 @@ void scrollbar_system(iter* it) {
         if (zox_has(scrollbar, HorizontalScrollbar)) {
             const int4 constraints = zox_getv(e, LayoutConstraints);
             const int travel = constraints.y - constraints.x;
-            if (travel > 0 && !zox_getv(e, RenderDisabled)) {
+            if (travel > 0 && !zox_getv(e, Invisible)) {
                 const float2 bounds = zox_getv(e, SlideBounds);
                 const float fraction = (position->value.x - constraints.x) / (float) travel;
                 const int offset = (int) roundf(bounds.x + fraction * (bounds.y - bounds.x));
@@ -111,7 +111,7 @@ void scrollview_wheel_system(iter* it) {
                 zox_sys_i_2(LayoutSize, size2);
                 const entity e2 = it2.entities[j];
                 // a hidden one (a window's other tabs, all in the same place: the wheel took a hidden tab's)
-                if (zox_has(e2, RenderDisabled) && zox_getv(e2, RenderDisabled)) {
+                if (zox_has(e2, Invisible) && zox_getv(e2, Invisible)) {
                     continue;
                 }
                 if (zox_get_parent_by_id(world, e2, zox_id(Canvas)) != canvas) {
@@ -177,7 +177,7 @@ void scrollbar_track_press_system(iter* it) {
         const entity device = zox_get_parent(world, e);
         const entity player = zox_valid(device) ? zox_get_parent(world, device) : 0;
         CanvasViewport viewport;
-        if (!zox_valid(handle) || zox_getv(handle, RenderDisabled) || !zox_valid(player) ||
+        if (!zox_valid(handle) || zox_getv(handle, Invisible) || !zox_valid(player) ||
             !get_canvas_viewport(world, zox_get_parent_by_id(world, bar, zox_id(Canvas)), &viewport)) {
             continue;
         }

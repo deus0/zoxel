@@ -125,7 +125,7 @@ void data_ui_click_event(iter* it) {
                         zox_get_name(base_item_1));
                     stack_items(world, data, mouse_data);
                     zox_set_link(world, mouse_ui, DataLink, 0);
-                    zox_setv(mouse_ui, RenderDisabled, 1);
+                    zox_setv(mouse_ui, Invisible, 1);
                     // slot dirty so its quantity label updates
                     zox_add(slot, DataDirty);
                     zox_add(e, DataDirty);
@@ -141,7 +141,7 @@ void data_ui_click_event(iter* it) {
         data = temp;
         zox_set_link(world, mouse_ui, DataLink, mouse_data);
         zox_set_link(world, e, DataLink, data);
-        zox_set(mouse_ui, RenderDisabled, { !zox_valid(mouse_data) });
+        zox_set(mouse_ui, Invisible, { !zox_valid(mouse_data) });
         // we should just set DataDirty here
         swap_textures(world, e, mouse_ui);
         zox_set_link(world, slot, DataLink, data);

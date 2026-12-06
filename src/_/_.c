@@ -24,15 +24,16 @@
 #endif
 
 #include "logs/_.c"
-#include "collections/_.c"
+#include "dat/_.c"
+#include "dat/color_rgb.c"
+#include "memory/_.c"
+#include "../base/collections/macros/_.c"
 #include "maths/_.c"
 #include "flecs/_.c"
 #include "platforms/defines.c"
 #include "platforms/_.c"
-#include "terminals/_.c"
+#include "args/terminal_command.c"
 #include "strings/_.c"
-#include "io/_.c"
-#include "pathing/_.c"
 #include "types/_.c"
 #include "sta/_.c"
 #include "windows/_.c"
@@ -40,45 +41,10 @@
 // Globals
 byte zox_disable_process_skips = 0;
 
-// Datasets
-zoxel_dynamic_array(plane);
-zox_hashmap(byte3_hashmap, entity, 0, byte3, uint, get_byte3_hash)
-zox_hashmap(int_hashmap, entity, 0, int, uint,  get_int_hash)
-zox_hashmap(int2_hashmap, entity, 0, int2, uint, get_int2_hash)
-zox_hashmap(int3_hashmap, entity, 0, int3, uint, get_int3_hash)
-
 // Hooks
 zox_hook(files_load, (ecs* world), (world))
 zox_hook(spawn_prefabs, (ecs* world), (world))
 zox_hook(on_boot, (ecs* world, entity app), (world, app))
-
-// sets up resources path per platform - during preload stage
-static inline byte initialize_pathing(const char* game_name) {
-    byte pathing_success = EXIT_FAILURE;
-#ifdef zox_web
-    pathing_success = initialize_pathing_web(
-        // game_name,
-        &data_path,
-        &resources_path,
-        &resources_path_game);
-#elifdef zox_android
-    pathing_success = initialize_pathing_android();
-    if (pathing_success == EXIT_SUCCESS) {
-        decompress_android_resources(resources_path);
-    }
-#else
-    pathing_success = initialize_pathing_native(
-        game_name,
-        &data_path,
-        &resources_path,
-        &resources_path_game);
-#endif
-    zox_logv("Threads Support [%s]",
-        supports_threads() ?
-            "YES" :
-            "NO");
-    return pathing_success;
-}
 
 void module_dispose_zox(ecs *world, void* ctx) {
     dispose_hook_terminal_command();

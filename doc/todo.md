@@ -526,7 +526,8 @@ Design and examples are in [Engine arguments and terminal commands](tech/args.md
   the nearest hit. Keep the shared pointer/2D element pipeline; add canvas filtering, not another element picker
 - Hand huds as slow-orbit bracelets: the left hand carries the taskbar and map, the right the actionbar and stats. Use
   the generic `LeftHand`/`RightHand` device data and 3D canvas layout, with panels readable when looked at and gently
-  orbiting the hand otherwise. Follow-up design, separate from the current actionbar follow and XR minimap removal
+  orbiting the hand otherwise. Polish the orbit and head/hand following with `transforms/motion` lerp/slerp rather than
+  snapping or adding UI-specific rotation code. Follow-up design, separate from the current actionbar follow and XR minimap removal
 - XR body, what's left (xr/fun/body.c): confirm on a headset
 - XR scale: the voxel character is about 1m tall, the player's real arms and height aren't: controllers sit out of
   the character's arm reach (its arms point at them, straight). Scale the tracking space to the character (the

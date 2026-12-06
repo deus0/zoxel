@@ -14,7 +14,7 @@ static void window_resize_handle_state(ecs* world, entity window, entity handle)
     const byte shown = !zox_has(window, Docked) ||
         window_resize_handle_docked(zox_getv(handle, Anchor), zox_getv(window, Anchor));
     if (shown != zox_has(handle, Dragable)) {
-        zox_setv(handle, RenderDisabled, !shown);
+        zox_setv(handle, Invisible, !shown);
         if (shown) {
             zox_add(handle, Dragable);
         } else {
@@ -112,8 +112,8 @@ static void window_grid_fit(ecs* world, entity window, entity scrollview, int2* 
         zox_setv(grid, GridSize, grid_size);
     }
     // its bar: in place, the layout reads it next (scrollview_bar_size)
-    if (bar && zox_getv(bar, RenderDisabled) == shown) {
-        zox_muter(bar, RenderDisabled, hidden);
+    if (bar && zox_getv(bar, Invisible) == shown) {
+        zox_muter(bar, Invisible, hidden);
         hidden->value = !shown;
         set_children_render_disabled(world, bar, !shown);
     }
@@ -151,7 +151,7 @@ static void window_rows_fit(ecs* world, entity window, entity scrollview, int2* 
 
 // places a shown header button left of edge, returns the new edge
 static int window_header_button_fit(ecs* world, entity button, byte close, int edge, int gap) {
-    if (!button || (zox_has(button, RenderDisabled) && zox_getv(button, RenderDisabled))) {
+    if (!button || (zox_has(button, Invisible) && zox_getv(button, Invisible))) {
         return edge;
     }
     const int w = zox_getv(button, LayoutSize).x;

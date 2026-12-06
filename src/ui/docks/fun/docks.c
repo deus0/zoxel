@@ -56,7 +56,7 @@ static int2 dock_default_size(int2 canvas_size, float2 anchor) {
 static void dock_hide_preview(ecs* world, entity canvas, entity drag) {
     const entity preview = zox_get_child_by_id(world, canvas, zox_id(DockPreview));
     if (preview && zox_get_link(world, preview, DraggedLink) == drag) {
-        zox_setv(preview, RenderDisabled, 1);
+        zox_setv(preview, Invisible, 1);
     }
 }
 

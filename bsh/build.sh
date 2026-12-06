@@ -126,6 +126,7 @@ for ((i=1; i <= $#; i++)); do
     if [[ ${!i} == --module ]]; then
         ((++i))
         module_name=${!i-}
+        [[ $module_name == octrees ]] && module_name=collections
         if [[ ! $module_name =~ ^[a-zA-Z_][a-zA-Z_0-9]*$ || ! -f src/$module_name/_.c ]]; then
             echo "Expected --module <source module name>" >&2
             exit 2

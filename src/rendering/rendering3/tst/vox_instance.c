@@ -56,10 +56,10 @@ void tst_vox_instance_probe_system(iter* it) {
         return;
     }
     zox_sys_begin();
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RenderDisabled, disabled);
+        zox_sys_i(Invisible, disabled);
         if (!disabled->value && zox_valid(zox_get_link(world, e, InstanceLink))) {
             zox_tst_vox_instance_draws.candidate = e;
             return;
@@ -74,7 +74,7 @@ void zox_tsts_vox_instance_render(ecs* world) {
     zox_system_1(
         tst_vox_instance_probe_system,
         zoxp_render,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [none] rendering.RendererInstance
     );
 }

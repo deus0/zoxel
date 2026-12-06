@@ -8,7 +8,7 @@ entity spawn_prefab_element(
     zox_add(e, TexturedMesh2);  // render system tag
     // Properties
     zox_setv(e, TransformMatrix, float4x4_identity);
-    zox_setv(e, RenderDisabled, 0);
+    zox_setv(e, Invisible, 0);
     zox_setv(e, Brightness, 1);
     zox_setv(e, Alpha, 1);
     // Texture

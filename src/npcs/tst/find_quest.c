@@ -110,7 +110,7 @@ byte zox_tst_find_quest_ready(ecs* world) {
             for (int k = 0; vertices && k < vertices->length; k++) {
                 width = fmaxf(width, fabsf(vertices->value[k].x - vertices->value[0].x));
             }
-            zox_tst_find_panel = !zox_getv(tracker, RenderDisabled) && zox_getv(tracker, MeshGPULink).x &&
+            zox_tst_find_panel = !zox_getv(tracker, Invisible) && zox_getv(tracker, MeshGPULink).x &&
                 zox_tst_find_panel_size.x > 0 && zox_tst_find_panel_size.y > 0 && width > 0;
         }
         // a stand in npc: a villager far from every town, then a critter (no Villager) at a town's middle

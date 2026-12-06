@@ -13,7 +13,7 @@ entity spawn_prefab_character3_npc(ecs *world, entity prefab) {
     zox_set(e, TargetPosition, { float3_zero });
     zox_set(e, AttackAt, { 0 });
     zox_set(e, Target, { 0 });    // the closest player it sees (sys/sight.c)
-    zox_set(e, RenderDisabled, { 1 });
+    zox_set(e, Invisible, { 1 });
     // Spawn Actionbar slots
     /*entity actionbar = spawn_slots(world, e, 4);
     zox_set_unique_name(actionbar, "actionbar");

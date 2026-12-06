@@ -41,8 +41,8 @@ static void update_horizontal_scrollbar(ecs* world, entity scrollview, entity li
     const int high = right + width / 2 - width;
     const int range = high - low;
     const byte disabled = hidden || !range || width <= 1;
-    zox_setv(bar, RenderDisabled, disabled);
-    zox_setv(handle, RenderDisabled, disabled);
+    zox_setv(bar, Invisible, disabled);
+    zox_setv(handle, Invisible, disabled);
     const int offset = range ? (has_offset ? int_max(low, int_min(high, zox_getv(list, ListScrollX))) : low) : 0;
     if (!has_offset || zox_getv(list, ListScrollX) != offset) {
         zox_setv(list, ListScrollX, offset);
@@ -60,7 +60,7 @@ static void update_horizontal_scrollbar(ecs* world, entity scrollview, entity li
     zox_setv(handle, SlideBounds, ((float2) { low, high }));
     const int length = range && bar_size.x > 1 ? int_max(1, (int) ((float) bar_size.x * width / (width + range))) : bar_size.x;
     layout_scrollbar_handle(world, handle, bar_size, length, range ? (offset - low) / (float) range : 0, 1);
-    // the bar shows or hides: the viewport follows (its RenderDisabled set above is deferred: use disabled)
+    // the bar shows or hides: the viewport follows (its Invisible set above is deferred: use disabled)
     scrollview_fit_list_bars(world, scrollview, list, scrollview_bar_size(world, scrollview, 0),
         disabled ? 0 : bar_size.y);
 }
@@ -79,7 +79,7 @@ void list_render_dirty_system(iter* it) {
         zox_sys_i(ListVisible, visible);
         // a hidden scrollview hides its list (a window's tab not shown, ui/windows/ins/tabs.c)
         const entity scrollview = zox_get_link(world, e, ScrollviewLink);
-        const byte hidden = zox_valid(scrollview) && zox_has(scrollview, RenderDisabled) && zox_getv(scrollview, RenderDisabled);
+        const byte hidden = zox_valid(scrollview) && zox_has(scrollview, Invisible) && zox_getv(scrollview, Invisible);
         const byte virtual = zox_has(e, VirtualList);
         entity children[layouts2_children_capacity + 1];
         const uint children_count = get_list_children_ordered(world, e, children, layouts2_children_capacity + virtual);

@@ -16,7 +16,7 @@ static void spawn_prefabs_poly_terrains(ecs* world) {
     zox_setv(e, Scale1, 1);
     zox_setv(e, TransformMatrix, float4x4_identity);
     zox_add(e, DisableParentTransform);
-    zox_setv(e, RenderDisabled, 0);
+    zox_setv(e, Invisible, 0);
     zox_setv(e, Brightness, 1);
     zox_add(e, Mesh);
     zox_add(e, VoxMesh);

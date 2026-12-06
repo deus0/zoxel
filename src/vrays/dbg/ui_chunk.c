@@ -8,7 +8,7 @@ uint debug_ui_chunk3(ecs *world, const char* label, entity chunk, char *buffer, 
     int3 cposition = zox_getv(chunk, ChunkPosition);
     byte ndepth = zox_getv(chunk, NodeDepth);
     byte rdepth = zox_getv(chunk, RenderDepth);
-    byte disabled = zox_getv(chunk, RenderDisabled);
+    byte disabled = zox_getv(chunk, Invisible);
     byte rdistance = zox_getv(chunk, RenderDistance);
     index += snprintf(buffer + index, size - index, "[%s] Chunk [%s]\n", label, zox_get_name(chunk));
     index += snprintf(buffer + index, size - index, "   + pos [%ix%ix%i]\n", cposition.x, cposition.y, cposition.z);

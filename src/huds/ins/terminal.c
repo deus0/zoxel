@@ -1,7 +1,7 @@
 static inline byte player_terminal_open(ecs* world, entity player) {
     const entity canvas = zox_get_link(world, player, CanvasLink);
     const entity panel = canvas ? zox_get_child_by_id(world, canvas, zox_id(MenuTerminal)) : 0;
-    return panel && (!zox_getv(panel, RenderDisabled) || zox_has(panel, TerminalJustClosed));
+    return panel && (!zox_getv(panel, Invisible) || zox_has(panel, TerminalJustClosed));
 }
 
 enum {

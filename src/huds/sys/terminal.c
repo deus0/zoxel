@@ -37,7 +37,7 @@ void player_terminal_system(iter* it) {
             scroll += keyboard->up.pressed_this_frame - keyboard->down.pressed_this_frame;
         }
         if (menu) {
-            const byte hidden = zox_getv(menu, RenderDisabled);
+            const byte hidden = zox_getv(menu, Invisible);
             if (hidden && !toggle) {
                 continue;
             }

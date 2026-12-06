@@ -21,7 +21,7 @@ static byte zox_tst_ui3_hidden_row_ready(ecs* world) {
             }
             const int2 size = { 96, 64 };
             canvas = spawn_canvas3(world, prefab_canvas3, float3_zero, 1, size);
-            zox_setv(canvas, RenderDisabled, 1);   // query the same element list the renderer uses, without a camera
+            zox_setv(canvas, Invisible, 1);   // query the same element list the renderer uses, without a camera
             SpawnListElement rows[] = {
                 { .type = list_element_type_button, .text = "Old" },
                 { .type = list_element_type_button, .text = "Other" }
@@ -50,7 +50,7 @@ static byte zox_tst_ui3_hidden_row_ready(ecs* world) {
             break;
         case 2:
             zox_tst_waiting = "the first row to scroll out of view";
-            if (!zox_getv(row, RenderDisabled)) {
+            if (!zox_getv(row, Invisible)) {
                 return 0;
             }
             set_entity_text(world, label, "Longer");
@@ -64,17 +64,17 @@ static byte zox_tst_ui3_hidden_row_ready(ecs* world) {
             const int count = zox_get_children_by_id(world, label, glyphs, 6, zox_id(Glyph));
             int enabled = 0;
             for (int i = 0; i < count; i++) {
-                enabled += !zox_getv(glyphs[i], RenderDisabled);
+                enabled += !zox_getv(glyphs[i], Invisible);
             }
             zox_tst_check(enabled > 0, "fixture relabel did not produce renderable glyphs under the hidden row");
-            zox_tst_check(zox_getv(row, RenderDisabled) && !zox_tst_ui3_rendered_glyphs(world, canvas, label),
+            zox_tst_check(zox_getv(row, Invisible) && !zox_tst_ui3_rendered_glyphs(world, canvas, label),
                 "relabeling let hidden glyphs into the render list");
             set_list_start(world, list, 0);
             break;
         }
         default:
             zox_tst_waiting = "the relabeled row to scroll back into view";
-            if (zox_getv(row, RenderDisabled)) {
+            if (zox_getv(row, Invisible)) {
                 return 0;
             }
             zox_tst_check(zox_tst_ui3_rendered_glyphs(world, canvas, label) == 6, "the relabeled row did not draw all six glyphs");

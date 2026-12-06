@@ -224,7 +224,7 @@ void zox_systems_lights3(ecs* world) {
     zox_render3_system_parallel(
         0,
         chunk_gpu_render_system,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [in] rendering.RenderDepth,
         [in] transforms.TransformMatrix,
         [in] rendering.MeshCommandGPULink,
@@ -238,7 +238,7 @@ void zox_systems_lights3(ecs* world) {
     zox_render3_system(
         2,
         chunk_gpu_transparent_render_system,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [in] rendering.RenderDepth,
         [in] transforms.TransformMatrix,
         [in] rendering.MeshCommandGPULink,

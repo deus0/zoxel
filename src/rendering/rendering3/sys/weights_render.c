@@ -16,7 +16,7 @@ void skeleton3_render_system(iter* it) {
     zox_sys_in(ColorsGPULink);
     zox_sys_in(BoneIndexGPULink);
     zox_sys_in(TransformMatrix);
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     camera_filtering_begin();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
@@ -24,7 +24,7 @@ void skeleton3_render_system(iter* it) {
         zox_sys_i(ColorsGPULink, colors);
         zox_sys_i(BoneIndexGPULink, bone_indicies);
         zox_sys_i(TransformMatrix, matrix);
-        zox_sys_i(RenderDisabled, disabled);
+        zox_sys_i(Invisible, disabled);
         // Both paths draw only uploaded indices; disposal clears this while the CPU arrays retain their old data.
         const byte gpu = zox_has(e, GpuMesh);
         const int count = zox_getv(e, MeshRenderCount);

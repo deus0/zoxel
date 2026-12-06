@@ -8,7 +8,7 @@ void zox_systems_elements3D(ecs *world) {
     zox_render3_system(
         2,
         canvas3_render_system,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [none] layouts.Canvas3
     );
     zox_system(

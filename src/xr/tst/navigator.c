@@ -176,7 +176,7 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
                                 const float3 off = float4_rotate_float3(quaternion_inverse(rotation),
                                     float3_sub(zox_getv(tooltip, Position3D), zox_getv(zox_tst_xr_nav_icon, Position3D)));
                                 zox_log("[tst] xr_navigator: the tooltip's text [%i] long, shown [%i], from its icon [%.3f %.3f]",
-                                    text->length, !zox_getv(tooltip, RenderDisabled), off.x, off.y);
+                                    text->length, !zox_getv(tooltip, Invisible), off.x, off.y);
                                 // its glyphs on it (they sat at the world's origin: the hierarchy skipped a DisableParentTransform's
                                 //  children), within its width
                                 {
@@ -201,7 +201,7 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
                                     zox_tst_xr_nav_glyphs_off += glyphs == 0;
                                 }
                                 zox_tst_xr_nav_icon_bright = zox_has(zox_tst_xr_nav_icon, Brightness) ? zox_getv(zox_tst_xr_nav_icon, Brightness) : 0;
-                                zox_tst_xr_nav_tooltip = text->length > 0 && !zox_getv(tooltip, RenderDisabled) && off.y < 0 && fabsf(off.x) < 0.01f;
+                                zox_tst_xr_nav_tooltip = text->length > 0 && !zox_getv(tooltip, Invisible) && off.y < 0 && fabsf(off.x) < 0.01f;
                             }
                             snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_tooltip.ppm"));
                         }

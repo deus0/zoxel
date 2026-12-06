@@ -17,7 +17,7 @@ entity spawn_image(
     zox_set(e, Anchor, { panchor });
     zox_set(e, Layer, { layer });
     zox_set_parent_non_fragment(world, e, parent);
-    zox_set(e, RenderDisabled, { rdisabled });
+    zox_set(e, Invisible, { rdisabled });
     if (canvas == parent) {
         zox_set(canvas, WindowToTop, { e });
     }

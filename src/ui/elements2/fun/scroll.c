@@ -189,7 +189,7 @@ static inline int scrollview_bar_size(ecs* world, entity scrollview, byte horizo
         for (int j = 0; j < it2.count; j++) {
             const entity bar = it2.entities[j];
             if (zox_has_id(bar, horizontal ? zox_id(HorizontalScrollbar) : zox_id(Scrollbar)) &&
-                !zox_getv(bar, RenderDisabled)) {
+                !zox_getv(bar, Invisible)) {
                 return horizontal ? zox_getv(bar, LayoutSize).y : zox_getv(bar, LayoutSize).x;
             }
         }

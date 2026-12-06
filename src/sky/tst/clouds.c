@@ -43,7 +43,7 @@ byte zox_tst_sky_clouds_ready(ecs* world) {
     zox_setv(character, Position3D, position);
     zox_setv(character, Velocity3D, float3_zero);
     // the body hidden, the camera sits in its head (looking up saw the inside of its hat)
-    zox_setv(character, RenderDisabled, 1);
+    zox_setv(character, Invisible, 1);
     // look up: the camera under the head bone is what mouse look pitches (controllers3/sys/rotation.c)
     const entity skeleton = get_skeleton(world, character);
     const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;

@@ -51,7 +51,7 @@ static int zox_tst_rl_outside(ecs* world, const CanvasViewport* viewport, entity
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity child = it.entities[i];
-            if (zox_has(child, WindowResizeHandle) || (zox_has(child, RenderDisabled) && zox_getv(child, RenderDisabled))) {
+            if (zox_has(child, WindowResizeHandle) || (zox_has(child, Invisible) && zox_getv(child, Invisible))) {
                 continue;
             }
             int4 b;

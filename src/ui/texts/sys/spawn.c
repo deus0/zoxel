@@ -15,7 +15,7 @@ void glyph_spawn_system(iter* it) {
     zox_sys_in(OutlineThickness);
     zox_sys_in(TextResolution);
     zox_sys_in(Layer);
-    zox_sys_out(RenderDisabled);
+    zox_sys_out(Invisible);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TextData, text_data);
@@ -27,7 +27,7 @@ void glyph_spawn_system(iter* it) {
         zox_sys_i(OutlineThickness, fontOutlineThickness);
         zox_sys_i(TextResolution, resolution);
         zox_sys_i(Layer, layer);
-        zox_sys_o(RenderDisabled, render_disabled);
+        zox_sys_o(Invisible, render_disabled);
         entity canvas = zox_get_parent_by_id(world, e, zox_id(Canvas));
 #ifdef zox_safety_checks
         if (!zox_valid(canvas)) {
@@ -104,7 +104,7 @@ void glyph_spawn_system(iter* it) {
                     zigel,
                     child_index,
                     zigel_layer);
-                zox_setv(e2, RenderDisabled, render_disabled->value);
+                zox_setv(e2, Invisible, render_disabled->value);
                 if (centred) {
                     zox_add(e2, CentredGlyph);
                 }

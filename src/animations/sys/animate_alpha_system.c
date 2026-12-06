@@ -1,5 +1,5 @@
 // this animates alpha over time usingg  lerp
-// todo: make this a macro to animate a component - make RenderDisabled an event?
+// todo: make this a macro to animate a component - make Invisible an event?
 void animate_alpha_system(iter* it) {
     zox_sys_on_begin();
     const double time = zox_current_time;

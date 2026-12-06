@@ -21,7 +21,7 @@ void animate_text_end_event(iter* it) {
         set_children_by_id_byte(
             world,
             next_button,
-            zox_id(RenderDisabled),
+            zox_id(Invisible),
             0);
         ui_pop_in(world, next_button);
     }

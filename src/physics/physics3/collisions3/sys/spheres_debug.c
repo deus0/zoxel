@@ -5,11 +5,11 @@ void sphere_collider_draw_system(iter* it) {
     const color_rgb line_color = (color_rgb) { 55, 55, 55 };
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     zox_sys_in(Position3D);
     zox_sys_in(SphereRadius);
     for (int i = 0; i < it->count; i++) {
-        zox_sys_i(RenderDisabled, renderDisabled);
+        zox_sys_i(Invisible, renderDisabled);
         zox_sys_i(Position3D, position3D);
         zox_sys_i(SphereRadius, sphereRadius);
 

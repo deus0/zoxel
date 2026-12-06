@@ -16,8 +16,8 @@ void set_chunk_block_spawns_render_disabled(
         }
 #endif
         // NOTE: Some Block Instances dont have this component
-        if (zox_has(e, RenderDisabled)) {
-            zox_setm(e, RenderDisabled, state);
+        if (zox_has(e, Invisible)) {
+            zox_setm(e, Invisible, state);
         }
     } else if (has_children_VoxelNode(node)) {
         VoxelNode* kids = get_children_VoxelNode(node);
@@ -38,8 +38,8 @@ void set_entity_render_disabled(
     if (!zox_valid(e)) {
         return;
     }
-    if (zox_has(e, RenderDisabled)) {
-        zox_setm(e, RenderDisabled, disabled);
+    if (zox_has(e, Invisible)) {
+        zox_setm(e, Invisible, disabled);
     }
     // NOTE: for 3D UIs
     zox_each_link(world, e, ElementLinks, element) {
@@ -94,7 +94,7 @@ byte camera_sees_bounds(
 }
 
 // TODO: Optimize this, perhaps with MegaChunks? Need to reduce the overall calls for >= 10k chunks
-// this sets RenderDisabled for chunks and their children
+// this sets Invisible for chunks and their children
 void chunk_frustum_system(iter* it) {
     // TODO: We can cache the cameras here
     byte dbg_log = 0;
@@ -157,14 +157,14 @@ void chunk_frustum_system(iter* it) {
     zox_sys_in(Bounds3D);
     zox_sys_in(VoxelNode);
     zox_sys_in(ChunkEntities);
-    zox_sys_out(RenderDisabled);
+    zox_sys_out(Invisible);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Position3D, position);
         zox_sys_i(Bounds3D, bounds3);
         zox_sys_i(VoxelNode, voxels);
         zox_sys_i(ChunkEntities, entities);
-        zox_sys_o(RenderDisabled, render_disabled);
+        zox_sys_o(Invisible, render_disabled);
         // NOTE: Some quick skips for largest voxels
         if (ignore_low_lods == 2 && !voxels->value && is_closed_VoxelNode(voxels)) {
             // render_disabled->value = 0;
@@ -204,7 +204,7 @@ void chunk_frustum_system(iter* it) {
         entity meshes[zox_chunk_meshes_max];
         const uint meshes_count = get_chunk_meshes(world, e, meshes);
         for (uint j = 0; j < meshes_count; j++) {
-            zox_setm(meshes[j], RenderDisabled, render_disabled->value);
+            zox_setm(meshes[j], Invisible, render_disabled->value);
         }
         if (dbg_log >= 2) {
             zox_log("Chunk [%s] now Visible? [%s]",

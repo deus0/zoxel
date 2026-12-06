@@ -13,7 +13,7 @@ void on_removed_dialogue_ui(iter* it) {
         const uint length = zox_get_children_by_id(world, canvas, windows, zox_children_capacity, zox_id(Window));
         for (uint j = 0; j < length; j++) {
             if (windows[j] != it->entities[i]) {
-                set_children_by_id_byte(world, windows[j], zox_id(RenderDisabled), 0);
+                set_children_by_id_byte(world, windows[j], zox_id(Invisible), 0);
             }
         }
     }

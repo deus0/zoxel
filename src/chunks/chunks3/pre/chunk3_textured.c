@@ -13,7 +13,7 @@ entity spawn_prefab_chunk_invisible(ecs *world) {
     zox_setv(e, TransformMatrix, float4x4_identity);
     zox_setv(e, RenderDistance, 0);
     zox_setv(e, RenderDepth, 0);
-    zox_setv(e, RenderDisabled, 0);
+    zox_setv(e, Invisible, 0);
     zox_setv(e, ChunkNeighbors, { 0 });
     zox_setv(e, VoxelNode, 0);
     zox_setv(e, VoxelNodeLock, 0);

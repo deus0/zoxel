@@ -107,7 +107,7 @@ void zox_systems_terrain(ecs *world) {
         zoxp_spawn,
         [in] transforms3.Position3D,
         [in] transforms3.Bounds3D,
-        [in] rendering.RenderDisabled,
+        [in] core.Invisible,
         [none] voxel_terrains.TerrainChunk
     );
 #endif

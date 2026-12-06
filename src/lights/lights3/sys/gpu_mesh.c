@@ -529,7 +529,7 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
     zox_sys_world();
     camera_filtering_begin();
     zox_sys_begin();
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     zox_sys_in(RenderDepth);
     zox_sys_in(TransformMatrix);
     zox_sys_in(MeshCommandGPULink);
@@ -551,7 +551,7 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
     for (int n = 0; n < it->count; n++) {
         const int i = transparent ? order[n] : n;
         zox_sys_e();
-        zox_sys_i(RenderDisabled, disabled);
+        zox_sys_i(Invisible, disabled);
         zox_sys_i(RenderDepth, depth);
         zox_sys_i(TransformMatrix, matrix);
         zox_sys_i(MeshCommandGPULink, command);

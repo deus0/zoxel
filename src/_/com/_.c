@@ -50,6 +50,7 @@ void zox_components_core(ecs* world) {
     // General - zoxd_nf_tag
     zoxd_tag(ZoxSystem);
     zoxd_tag_event(Disabled);
+    zoxd_byte(Invisible);
     zoxd_tag_event(Dead);
     zoxd_tag_event(PreDeath);
     zoxd_tag_event(DeathDirty);

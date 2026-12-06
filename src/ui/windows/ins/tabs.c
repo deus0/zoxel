@@ -4,14 +4,14 @@
 //    layout.c window_tab_pages_fit), a resized window keeps them under the strip (tst options_resize)
 //  - its tab buttons (TabButton) target their tab's scrollview (Target), the strip is ActiveSingle: the picked one's
 //    active outline, the last one's off (interaction/sys/link.c)
-//  - hidden: RenderDisabled down its scrollview, unseen and not raycast or navigated to (todo: a tag)
+//  - hidden: Invisible down its scrollview, unseen and not raycast or navigated to (todo: a tag)
 //  - the window links the shown tab's scrollview (ScrollviewLink), as a window list links its one
 //  - the strip's ClickEvent, if set, is called with the tab picked (its ChildIndex): its owner remembers it
 
 // a scrollview shown or hidden: all of it, its list's elements as its scroll shows them (ListStart, ListVisible)
 static inline void window_tab_view_show(ecs* world, entity scrollview, byte shown) {
     set_children_render_disabled(world, scrollview, !shown);
-    zox_set(scrollview, RenderDisabled, { !shown });    // its list hides with it (list_render_dirty_system)
+    zox_set(scrollview, Invisible, { !shown });    // its list hides with it (list_render_dirty_system)
     const entity list = zox_get_link(world, scrollview, ListUILink);
     // its scrollbar, shown with it if its list scrolls
     const entity scrollbar = zox_get_child_by_id(world, scrollview, zox_id(Scrollbar));
@@ -19,10 +19,10 @@ static inline void window_tab_view_show(ecs* world, entity scrollview, byte show
     const byte scrolls = zox_valid(list) && zox_has(list, ListVisible) &&
         (int) zox_get_children_count(world, list) > zox_getv(list, ListVisible);
     if (zox_valid(scrollbar)) {
-        zox_set(scrollbar, RenderDisabled, { !shown || !scrolls });
+        zox_set(scrollbar, Invisible, { !shown || !scrolls });
     }
     if (zox_valid(handle)) {
-        zox_set(handle, RenderDisabled, { !shown || !scrolls });
+        zox_set(handle, Invisible, { !shown || !scrolls });
     }
     if (!shown || !zox_valid(list) || !zox_has(list, ListStart) || !zox_has(list, ListVisible)) {
         return;
@@ -202,7 +202,7 @@ entity2 spawn_window_tabs(
             zox_add(button.x, ActiveStateDirty);
             zox_set_link(world, window, ScrollviewLink, view.x);
         } else {
-            zox_setv(view.x, RenderDisabled, 1);
+            zox_setv(view.x, Invisible, 1);
         }
         x += button_width + gap;
     }

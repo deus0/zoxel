@@ -60,6 +60,6 @@ static byte zox_tst_menu_ready(ecs* world) {
     zox_tst_check(!item_list_is_open(world, menu), "toggle click didn't close the menu");
     zox_tst_click(world, dbg_player, menu);
     zox_tst_check(item_list_is_open(world, menu) && zox_getv(toggle, ItemListChecked) && tick &&
-        !zox_getv(tick, RenderDisabled) && is_zext(zox_getm(tick, TextData), "v"), "checked toggle didn't show a tick");
+        !zox_getv(tick, Invisible) && is_zext(zox_getm(tick, TextData), "v"), "checked toggle didn't show a tick");
     return 1;
 }

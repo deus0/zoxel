@@ -35,14 +35,14 @@ void textured_render_system(iter* it) {
     zox_sys_in(UvsGPULink);
     zox_sys_in(ColorsGPULink);
     zox_sys_in(MeshIndicies);
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     zox_sys_in(MaterialGPULink);
     zox_sys_in(TextureGPULink);
     zox_sys_in(MaterialTextured3D);
     camera_filtering_begin();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RenderDisabled, disabled);
+        zox_sys_i(Invisible, disabled);
         zox_sys_i(TransformMatrix, matrix);
         zox_sys_i(MeshIndicies, indicies);
         zox_sys_i(MeshGPULink, mesh);
@@ -109,7 +109,7 @@ void textured_transparent_render_system(iter* it) {
     zox_sys_in(UvsGPULink);
     zox_sys_in(ColorsGPULink);
     zox_sys_in(MeshIndicies);
-    zox_sys_in(RenderDisabled);
+    zox_sys_in(Invisible);
     zox_sys_in(MaterialGPULink);
     zox_sys_in(TextureGPULink);
     zox_sys_in(MaterialTextured3D);
@@ -118,7 +118,7 @@ void textured_transparent_render_system(iter* it) {
     byte blending = 0;
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RenderDisabled, disabled);
+        zox_sys_i(Invisible, disabled);
         zox_sys_i(TransformMatrix, matrix);
         zox_sys_i(MeshIndicies, indicies);
         zox_sys_i(MeshGPULink, mesh);

@@ -1,7 +1,7 @@
 // tst: tooltips, sweeps the fake mouse quickly over the main menu's buttons, then rests on one
 //  - each round hovers a few buttons (and empty space) for 1 or 2 frames each, like a fast mouse
 //  - then rests on a button: the canvas tooltip must show that button's tooltip text, linked to it,
-//      visible (not RenderDisabled) with a glyph for each character
+//      visible (not Invisible) with a glyph for each character
 //  - then rests on empty space: the tooltip must be cleared
 //  - run: bash bsh/tst.sh tooltips
 #define zox_tst_tooltips_rounds 40
@@ -142,7 +142,7 @@ byte zox_tst_tooltips_ready(ecs* world) {
         const TextData* text = zox_get(tooltip, TextData);
         const entity linked = zox_get_link(world, tooltip, TooltipLink);
         const byte has_text = is_zext((TextData*) text, expected->value);
-        const byte hidden = zox_getv(tooltip, RenderDisabled);
+        const byte hidden = zox_getv(tooltip, Invisible);
         const int glyphs = zox_get_children_count_by_id(world, tooltip, zox_id(Glyph));
         const int expected_glyphs = calculate_total_zigels(text->value, text->length);
         if (!has_text || linked != button || hidden || glyphs != expected_glyphs) {

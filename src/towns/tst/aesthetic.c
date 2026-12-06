@@ -133,7 +133,7 @@ byte zox_tst_aesthetic_town_ready(ecs* world) {
     const float3 player = zox_tst_aesthetic_at(world, terrain, zox_tst_aesthetic_step(middle, along, -15), 0, scale);
     zox_setv(character, Position3D, player);
     zox_setv(character, Velocity3D, float3_zero);
-    zox_setv(character, RenderDisabled, 0);
+    zox_setv(character, Invisible, 0);
     zox_setv(character, Rotation3D, camera_look_at(float3_zero, (float3) { -along.x, 0, -along.y }));
     float3 eye, target;
     if (shot == 0) {
