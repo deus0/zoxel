@@ -1,11 +1,7 @@
 // tst: render_smoke, a red geometry cube drawn in the centre of a camera
 //  - no game, player, realm or terrain; the same minimal material and render check on every platform
 //  - waits for the mesh upload and camera pass, then checks the screenshot has red cube pixels
-extern byte nohud;
-extern byte noskybox;
-extern byte zox_disable_post_processing;
 extern char zox_screenshot_request[256];
-extern uint zox_tst_camera_render_passes;
 byte zox_tst_render_smoke_stage = 0;
 entity zox_tst_render_smoke_camera = 0;
 entity zox_tst_render_smoke_cube = 0;

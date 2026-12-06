@@ -1,7 +1,5 @@
 // uses terrain's texture links to generate a tilemap
 // todo: support for multiple sizes, would have to place them in? or something
-extern entity get_block_link(ecs*, entity);
-
 // copies a texture's pixels into a tilemap at a pixel position
 static inline void tilemap_blit(color* data, int2 size, int2 position, const color* pixels, int2 texture_size) {
     for (int y = 0; y < texture_size.y && position.y + y < size.y; y++) {

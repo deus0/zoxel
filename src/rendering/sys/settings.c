@@ -5,8 +5,6 @@ void rendering_settings(ecs* world, entity e) {
     setting_tags(world, spawn_setting_byte_slider(world, e, "Downscale", viewport_downscale, (byte2) { 1, 8 }), zox_id(SettingTabVideo), zox_id(SettingDownscale));
 }
 
-extern void on_set_viewport_scale(ecs*, entity);
-
 // a setting changed (its Dirty, added again each frame it changes: a slider dragged)
 void rendering_settings_on_dirty(iter* it) {
     byte dbg_log = 0;
@@ -32,7 +30,7 @@ void rendering_settings_on_dirty(iter* it) {
             if (zox_has(e, SettingDownscale)) {
                 viewport_downscale = value;
                 entity app = zox_get_parent(world, e);
-                on_set_viewport_scale(world, app);
+                zox_add(app, WindowSizeDirty);
             }
         }
     }

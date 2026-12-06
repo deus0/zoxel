@@ -1,4 +1,4 @@
-extern void spawn_line3t(ecs *world, const float3, const float3, const color_rgb);
+byte zox_dbg_rays = 0;
 
 void ray_debug_system(iter* it) {
     zox_sys_on_begin();

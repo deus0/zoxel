@@ -11,7 +11,6 @@ float zox_physics_max_delta_time = 0.2f;
 #include "fun/_.c"
 #include "physics2/_.c"
 #include "physics3/_.c"
-#include "dbg/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif

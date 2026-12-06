@@ -2,7 +2,6 @@
 #include "safety.c"
 #include "positions.c"
 #include "io.c"
-#include "sides.c"
 #include "vox_mesh_grid.c"
 #include "perf_meshing.c"
 #include "vox_materials.c"

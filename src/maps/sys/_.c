@@ -4,8 +4,17 @@
 #include "move.c"
 #include "view.c"
 #include "marker.c"
+#include "tunk_texture.c"
 
 void zox_systems_maps(ecs* world) {
+    zox_system(
+        tunk_texture_system,
+        zoxp_update,
+        [out] textures.TextureData,
+        [out] rendering.TextureSize,
+        [out] textures.GenerateTexture,
+        [none] tunks.TunkTexture
+    );
     zox_system_1(
         map_initialize_system,
         zoxp_spawn,

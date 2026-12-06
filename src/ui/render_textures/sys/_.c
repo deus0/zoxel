@@ -3,6 +3,7 @@
 #include "screen.c"
 
 void zox_systems_render_textures(ecs* world) {
+    zox_on_add(render_textures_app_dirty, [none] apps.WindowSizeDirty);
     zox_observer(screen_render_texture_camera_event, EcsOnSet,
         [in] cameras.ScreenToCanvas, [none] cameras.Camera);
     zox_on_add(screen_render_texture_camera_event,

@@ -1,10 +1,6 @@
 // tst: ui3_cube_lines, cube debug lines respect a 3D overlay's depth even when their pass runs after it
 //  - a red canvas at the origin, a terrain target's corner-anchored green BoundsDebugger behind it, then in front
 //  - no game, realm, generated terrain, skybox or post processing; only a viewport camera and the two fixtures
-extern byte noskybox;
-extern byte zox_disable_post_processing;
-extern uint zox_tst_camera_render_passes;
-extern uint cube_line_drawn;
 static entity zox_tst_ucl_camera, zox_tst_ucl_canvas, zox_tst_ucl_frame, zox_tst_ucl_cube, zox_tst_ucl_target;
 static byte zox_tst_ucl_stage;
 static uint zox_tst_ucl_passes, zox_tst_ucl_draws;

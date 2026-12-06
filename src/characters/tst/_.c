@@ -1,6 +1,7 @@
 #include "character.c"
 #include "arms_in_step.c"
 #include "arm_reach.c"
+#include "punch_motion.c"
 #include "swing_motion.c"
 #include "place_glance.c"
 #include "guard_steady.c"
@@ -15,8 +16,11 @@
 #include "step_gap.c"
 #include "save_home.c"
 #include "model_seed.c"
+#include "skeleton_render.c"
 
 void zox_tsts_characters(ecs* world) {
+    zox_tsts_skeleton_render(world);
+    zox_tsts_punch_motion(world);
     zox_tsts_arms_in_step(world);
     zox_tsts_arm_reach(world);
     zox_tsts_swing_motion(world);

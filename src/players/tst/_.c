@@ -4,12 +4,10 @@ static inline void zox_tst_respawn_fast_forward(ecs* world, entity player) {
     }
 }
 
-#include "game_states.c"
-#include "player_states.c"
 #include "cameras.c"
 
 void zox_tsts_players(ecs* world) {
-    zox_tsts_game_states(world);
-    zox_tsts_player_states(world);
+#ifndef zox_module_universe
     zox_tsts_player_cameras();
+#endif
 }

@@ -1,4 +1,3 @@
-extern void on_set_post_processing(ecs* world, entity app);
 extern void add_prefab_post_processing(ecs* world, entity e);
 
 static void camera_set_post_processing(ecs* world, entity camera, byte enabled, byte effects, byte prefab) {
@@ -43,5 +42,5 @@ void apply_post_processing_setting(ecs* world, entity app, byte enabled) {
     zox_each_begin(CameraViewport);
         camera_set_post_processing(world, e, enabled, 0, 0);
     zox_each_end();
-    on_set_post_processing(world, app);
+    zox_add(app, WindowSizeDirty);
 }

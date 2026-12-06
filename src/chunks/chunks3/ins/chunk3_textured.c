@@ -1,5 +1,3 @@
-extern void initialize_light_lock(ecs*, entity);
-
 // NOTE: Somethings here can be calculated at terrain level
 entity spawn_chunk3_textured(
     ecs* world,
@@ -61,6 +59,5 @@ entity spawn_chunk3_textured(
     zox_setv(e, ChunkTransitionQueued, 0);
     // Initialize our spinlocks
     initialize_voxel_lock(world, e);
-    initialize_light_lock(world, e);
     return e;
 }

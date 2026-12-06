@@ -161,6 +161,9 @@ static inline float4x4 float4x4_multiply(float4x4 a, float4x4 b) {
     }
     return c;
 }
+static inline int int_max(int a, int b) {
+    return a > b ? a : b;
+}
 static inline float2 int2_to_float2(int2 input) {
     return (float2) { (float) input.x, (float) input.y };
 }

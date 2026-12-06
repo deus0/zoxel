@@ -79,6 +79,20 @@ was. In practice:
   get at something early. Move the code to the module that owns it.
 - **`zox_` wrappers, not `ecs_*`**, outside `src/_/flecs`. Add a wrapper there when one is missing (i.e. `zox_is_scene_root`, src/_/flecs/mcr/children.c).
 
+### Component names carry their module
+
+`zox_module(sounds)` puts that module's components in its Flecs namespace. Use the qualified name wherever a system or observer declares its fields, especially from another module:
+
+```c
+zox_on_add(sound_debug_event,
+    [in] sounds.SoundData,
+    [none] sounds.Sound,
+    [none] core.Dirty,
+);
+```
+
+Do not use a bare cross-module `Sound`, add a duplicate global component, or write a manual `extern` to make an unresolved reference compile. The isolation scanner and Flecs registration both need an unambiguous owner. If `sounds.Sound` is unresolved, fix the owning declaration or dependency closure; the error is not a reason to bypass the module boundary.
+
 ## Events vs Systems
 
 Use an **event** when something happens once because of a specific change or interactions.

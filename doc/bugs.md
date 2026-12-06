@@ -37,7 +37,9 @@ Game flow tests failing in full runs (local or ci), made game tests (`zox_tst_se
 `bash bsh/game_tests/run.sh <name>` runs one). Each needs a minimal test of the same check (doc/plans/tests.md,
 doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or goes if the minimal one covers it.
 - item_split: its stack split on an inventory window alone (no pause, no game). Its pause never came (every run):
-  it paused while the game was still in play begin, ignored; it now waits for the game playing
+  it paused while the game was still in play begin, ignored; it now waits for the game playing. On 2026-12-06 the full
+  flow reached the right click, but the clicked icon had no SlotLink and its canvas no DataMouse then; the stack stayed
+  10 and no half was picked up. This reproduced on the base commit too, before the module ownership moves.
 - lod_swap: "[1] times a chunk drew nothing the frame after it drew (a hole)". One chunk in a chunk3 parent
   (zox_tst_chunk3_parent_ready) swapped between lods by hand, checked to draw something every frame
 - place_hit: "it never swung (aimed at the ground? stage [2])". A void player (zox_tst_void_setup) holding a block,

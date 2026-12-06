@@ -18,7 +18,6 @@
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
-#include "dbg/_.c"
 #include "io/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
@@ -43,7 +42,6 @@ void import_chunks3(ecs* world) {
     add_hook_files_load(zox_tests_chunks3);
     zox_tsts_chunks3_positions();
     zox_tsts_chunks3_io();
-    zox_tsts_chunks3_sides();
     zox_tsts_chunks3_vox_mesh_grid();
     zox_tsts_chunks3_perf_meshing();
     zox_tsts_chunks3_vox_materials();

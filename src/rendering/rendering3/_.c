@@ -25,7 +25,7 @@ void import_rendering3(ecs* world) {
     zox_gpu_share_block("InstanceMatrices", zox_instance_matrices_binding);
     zox_components_rendering3(world);
     zox_systems_basics3(world);
-#ifdef zox_tests
+#if defined(zox_tests) && !defined(zox_module_universe)
     zox_tsts_rendering3(world);
 #endif
     add_hook_load_shader(&spawn_shaders_basics3D);

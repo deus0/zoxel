@@ -1,7 +1,5 @@
 // tst: PostProcessing switches the live screen between its render texture and direct camera drawing, then back.
 // The raw variant boots without post processing, so enabling it has to make everything the boot path would have made.
-extern uint zox_tst_camera_render_passes;
-extern uint zox_tst_ui_render_passes;
 byte zox_tst_pp_stage = 0;
 int zox_tst_pp_frames = 0;
 byte zox_tst_pp_initial = 1;

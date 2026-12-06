@@ -36,10 +36,6 @@ Ray camera_point_to_ray_d3(const double3* frustum_corners, const double2 point) 
     return ray;
 }
 
-#ifdef zox_debug_camera_rays
-extern void spawn_line3(ecs *world, const float3, const float3, const color_rgb);
-#endif
-
 void calculate_new_frustum(
     ecs *world,
     entity e,
@@ -84,9 +80,6 @@ void camera_ray_system(iter* it) {
         origin->value = ray.origin;
         normal->value = ray.normal;
         // zox_log(" > ray [%fx%fx%f] - n [%fx%fx%f]\n", ray.origin.x, ray.origin.y, ray.origin.z, ray.normal.x, ray.normal.y, ray.normal.z)
-#ifdef zox_debug_camera_rays
-        spawn_line3(world, ray.origin, float3_add(ray.origin, float3_scale(ray.normal, 8)), color_rgb_white);
-#endif
     }
     zox_sys_on_end();
 } zoxd_system(camera_ray_system);

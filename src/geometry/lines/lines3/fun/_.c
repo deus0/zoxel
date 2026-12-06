@@ -3,6 +3,7 @@
 #include "terrain_grid.c"
 #include "line.c"
 #include "cube.c"
+#include "octree.c"
 
 // NOTE: Shorthand for lines
 static inline void zox_gpu_line(gint location, float3 a, float3 b) {

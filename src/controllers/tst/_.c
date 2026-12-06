@@ -343,8 +343,30 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "third_person.c"
 #include "third_person_inputs.c"
 #include "move_feel.c"
+#include "gpu_restore_game.c"
+#include "sky_blend.c"
+#include "coop_skybox.c"
+#include "game_states.c"
+#include "player_states.c"
+#include "particles_render.c"
+#include "spawn_particles.c"
 
 void zox_tsts_controllers(ecs* world) {
+    zox_tsts_game_states(world);
+    zox_tsts_player_states(world);
+    zox_tst_add("particles_render", zox_tst_particles_render_ready, zox_tst_particles_render_check, 120);
+    zox_tst_set_game("particles_render");
+    zox_tst_add("spawn_particles", zox_tst_spawn_particles_ready, zox_tst_spawn_particles_check, 120);
+    zox_tst_set_setup("spawn_particles", zox_tst_spawn_particles_setup, 0);
+    zox_tsts_sky_blend(world);
+    zox_tsts_coop_skybox(world);
+    zox_tst_add("gpu_restore_game", zox_tst_gpu_restore_game_ready, zox_tst_gpu_restore_game_check, 120);
+    zox_tst_set_setup("gpu_restore_game", zox_tst_level_setup, 0);
+#ifdef zox_android
+    zox_tst_add("gpu_restore_android", zox_tst_gpu_restore_game_ready, zox_tst_gpu_restore_game_check, 120);
+    zox_tst_set_setup("gpu_restore_android", zox_tst_level_setup, 0);
+    zox_tst_set_game("gpu_restore_android");
+#endif
     zox_tst_add("pipeline_syncs", zox_tst_player_spawn_ready, zox_tst_pipeline_syncs_check, 120);
     zox_on_add(zox_tst_spawn_mesh_work_event, [none] rendering.MeshDirty);
     zox_tsts_third_person_moves(world);

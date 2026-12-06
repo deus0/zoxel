@@ -11,6 +11,7 @@
 #include "trigger_mesh.c"
 #include "gpu_mesh.c"
 #include "gpu_restore.c"
+#include "../transitions/_.c"
 
 // Toggle the light systems
 void set_light_systems(ecs* world, byte is_lights) {

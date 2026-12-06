@@ -15,6 +15,7 @@ zoxc_extern(BonusLayer, byte);
 zoxc_extern(LayoutPosition, int2);
 zoxc_extern(CanvasPosition, int2);
 zoxc_extern(LayoutConstraints, int4);
+zoxc_extern(LayoutClip, int4);
 zoxc_extern(Anchor, float2);
 zoxc_extern(LayoutSize, int2);
 zoxc_extern(AnchorSize, float2);
@@ -37,6 +38,8 @@ extern entity prefab_layout3_child;
 float4 alignment_to_scaler(byte alignment);
 void bound_position2(int2 *position, int4 b);
 int4 bound_to_parent(int2 parent, int2 size, float2 anchor);
+const int4 *get_layout_clip(ecs *world, entity e);
+int4 intersect_layout_clips(int4 a, int4 b);
 typedef struct {
     entity e;
     int2 position;

@@ -1,25 +1,8 @@
-#include "click.c"
-#include "right_click.c"
 #include "icon.c"
 #include "label.c"
 #include "state.c"
 
 void zox_systems_ui_containers(ecs* world) {
-    zox_on_add(
-        data_ui_click_event,
-        // [in] interactions.ClickState,
-        [none] interactions.Click,
-        [none] slots.SlotUser,
-        [none] ui_containers.DataUI,
-    );
-    // main thread, splitting a stack spawns an item
-    zox_on_add(
-        data_ui_right_click_event,
-        // [in] interactions.ClickState,
-        [none] interactions.RightClick,
-        [none] slots.SlotUser,
-        [none] ui_containers.DataUI,
-    );
     zox_system(
         data_icon_system,
         zoxp_update,

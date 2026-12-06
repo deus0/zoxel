@@ -144,6 +144,11 @@ extern byte zox_chunks3_atomic_transitions;
 //  nothing rebuilt it (tst chunk_mesh_flicker: ~half its runs, both sides "swapping [0] to [n]")
 //  - its materials at different depths (chunk_side_mixed, mid swap) it's the legacy rule's
 static inline byte chunk_border_depth(ecs* world, entity neighbor) {
+    if ((zox_has(neighbor, GenerateChunk) && zox_getv(neighbor, GenerateChunk)) ||
+        (zox_has(neighbor, ChunkLodDirty) && zox_getv(neighbor, ChunkLodDirty) == zox_chunk_lod_dirty_generating))
+    {
+        return chunk_side_open;
+    }
     if (zox_chunks3_atomic_transitions) {
         const byte active = chunk_active_depth(world, neighbor);
         if (active != chunk_side_mixed) {

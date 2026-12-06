@@ -187,7 +187,7 @@ out_name="${zox_tst_out:-}"
 build_target=("${zox_tst_game:-zoxel}")
 if [[ -n $module_name ]]; then
     build_target=(--module "$module_name")
-    out_name="${out_name:-tst}_module_$module_name"
+    out_name="${out_name:-tst_module_$module_name}"
 fi
 out_args=()
 [[ -n "${out_name}" ]] && out_args=(--out "${out_name}")
@@ -516,7 +516,7 @@ list_tsts() {
     if [[ -n $module_name ]]; then
         local owner="$module_name"
         [[ $owner == _ ]] && owner=core
-        grep -aoP "\[tst\] module-test: \K\S+ \S+" "${log_dir}/list.log" | awk -v owner="$owner" '$1 == owner { print $2 }'
+        grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" | awk -v owner="$owner" '$1 == owner && $3 == "headless" { print $2 }'
     else
         grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log"
     fi
@@ -537,6 +537,10 @@ if [[ "${name}" != "all" && ( -n "${shard}" || ${#skips[@]} != 0 ) ]]; then
     exit 2
 fi
 if [[ "${name}" != "all" ]]; then
+    if [[ -n $module_name ]] && ! list_tsts | grep -qxF "${name}"; then
+        echo "!! test [${name}] is not a headless test owned by [${module_name}]"
+        exit 2
+    fi
     if [[ ${repeat} == "1" ]]; then
         run_tst "${name}"
         exit $?

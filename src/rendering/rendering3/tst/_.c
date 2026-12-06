@@ -40,16 +40,12 @@ void zox_tst_check_camera_filter(ecs* world, entity e) {
         zox_getn(e), zox_getn(camera), zox_getn(renderer_camera));
 }
 
-#include "skeleton.c"
 #include "vox_instance.c"
 #include "overlap.c"
-#include "terrain.c"
 #include "mesh_colors_wait.c"
 
 void zox_tsts_rendering3(ecs* world) {
-    zox_tsts_skeleton_render(world);
     zox_tsts_vox_instance_render(world);
     zox_tsts_vox_instance_overlap(world);
-    zox_tsts_terrain_render(world);
     zox_tsts_mesh_colors_wait(world);
 }

@@ -249,10 +249,9 @@ The full list with descriptions: the comment at the top of each test, or `bash b
 ### Isolated module tests
 
 Build a standalone executable with `bash bsh/build.sh --module collections`.
-It imports Core and the selected module's dependency closure into a Flecs world.
-Running it directly advances the world one frame and exits. The enrolled targets are Core (`_`), Maths, Collections
-(including Octrees), Nodes, Shapes, Names, Saves, Graphics, Inputs, Screens, Terminals, Transforms, Apps, Networking,
-Realms, Slots, Games, Sounds, Colors and Cameras.
+It imports Core and the selected module's dependency closure into a Flecs world, dependencies before consumers.
+Running it directly advances the world one frame and exits. All 41 entries in `bsh/tools/module_dependencies.txt` are
+enrolled: the core, engine and prerequisite modules through Tunks.
 
 ```bash
 bash bsh/tst.sh list --module _
@@ -265,6 +264,10 @@ The list and `all --module` suite include only tests owned by the selected modul
 dependencies. Each module has its own test binary, so `--nobuild` reuses the selected module's build. A module with no
 registered tests still passes its declaration, compile and link checks and writes an empty result for the report.
 
+Tests that need the full app or a render fixture call `zox_tst_set_app(name)` after registration. The module list marks
+these `app` and excludes them from headless module suites; they still run in the full suite. Do not let an app-only test
+wait for a fixture that an isolated executable never spawns. Pure tests need no marker.
+
 CI builds and runs each enrolled module on Linux. Their results join the main report as `<module>/<test>`, with missing
 module suites reported alongside missing shards. The build checks the direct dependencies listed in
 `bsh/tools/module_dependencies.txt` before generating its headers. Each row starts with a module directory name followed by its permitted
@@ -276,5 +279,6 @@ identify the consumer, provider, source file, line and symbol or include. Fix a
 manual cross-module `extern` by using the provider's public interface. For a
 cycle, move the shared definition to a lower module or remove the reverse
 reference. The source scan covers module C files and hand-written headers,
-including tests. The isolated compile and link also check the active build
-configuration. Modules awaiting enrollment still use inferred dependencies.
+including tests. Component fields use their owning Flecs namespace (for example `sounds.Sound`), as
+[Architecture](architecture.md#component-names-carry-their-module) describes. The isolated compile and link also check
+the active build configuration. Modules awaiting enrollment still use inferred dependencies.

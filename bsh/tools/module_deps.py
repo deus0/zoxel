@@ -18,7 +18,7 @@ TOKENS = re.compile(
     r"'(?:\\[\s\S]|[^'\\])*'|" + IDENTIFIER
 )
 DECLARATIONS = re.compile(
-    rf"^\s*(?:#\s*define\s+({IDENTIFIER})"
+    rf"^\s*(?!(?:return|if|while|for|switch)\b)(?:#\s*define\s+({IDENTIFIER})"
     rf"|(?:zoxc\w*|zox_tag\w*)\(\s*({IDENTIFIER})"
     rf"|(?:static\s+|inline\s+)*{IDENTIFIER}[\w \t*]*[ \t*]+"
     rf"({IDENTIFIER})[ \t]*\([^;{{}}]*\)\s*\{{"
@@ -289,6 +289,18 @@ def generate_universe(target, modules):
     declared = declared_dependencies(modules)
     if target in declared:
         selected = validate_isolation(target, modules, declared)
+        includes = []
+
+        def add_dependencies(module):
+            if module == "_" or module in includes:
+                return
+            for provider in declared[module]:
+                add_dependencies(provider)
+            includes.append(module)
+
+        add_dependencies(target)
+        print(generate(includes, ["core", *(modules[name] for name in includes)]))
+        return
     else:
         owners, namespaces, files = scan(["_", *modules])
         selected = {"_"}

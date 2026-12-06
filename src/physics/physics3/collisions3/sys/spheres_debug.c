@@ -1,4 +1,3 @@
-extern void spawn_line3t(ecs *world, const float3 a, const float3 b, const color_rgb line_color);
 
 void sphere_collider_draw_system(iter* it) {
     zox_sys_on_begin();

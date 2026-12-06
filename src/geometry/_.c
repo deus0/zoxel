@@ -15,7 +15,6 @@ zox_tag(Cylinder);
 #include "dat/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
-#include "dbg/_.c"
 #include "lines/_.c"
 #include "capsules/_.c"
 #ifdef zox_tests
@@ -31,7 +30,7 @@ void import_geometry(ecs* world) {
     add_hook_spawn_prefabs(zox_prefabs_geometry);
     zox_add_module(lines);
     zox_add_module(capsules);
-#ifdef zox_tests
+#if defined(zox_tests) && !defined(zox_module_universe)
     zox_tsts_geometry();
 #endif
 }

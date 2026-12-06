@@ -15,3 +15,5 @@
 #include "game_log.c"
 // Editor
 #include "terminal.c"
+#include "datagrid.c"
+#include "datagrid3.c"

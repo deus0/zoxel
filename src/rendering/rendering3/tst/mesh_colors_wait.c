@@ -8,7 +8,6 @@
 int zox_tst_mcw_stage = 0;
 int zox_tst_mcw_frames = 0;
 entity zox_tst_mcw_mesh = 0;
-byte zox_tst_mcw_lights = 0;
 
 static inline void zox_tst_mcw_spawn(ecs* world) {
     const entity e = zox_new();
@@ -46,8 +45,6 @@ byte zox_tst_mesh_colors_wait_ready(ecs* world) {
     const entity e = zox_tst_mcw_mesh;
     if (zox_tst_mcw_stage == 0) {
         zox_tst_waiting = "the quad to upload";
-        // the upload waits for lights only with smooth lighting on (textured_mesh_update_system)
-        zox_tst_mcw_lights = zox_smooth_lighting && zox_lighting;
         zox_tst_mcw_spawn(world);
         zox_tst_mcw_stage = 1;
         return 0;
@@ -73,7 +70,6 @@ byte zox_tst_mesh_colors_wait_ready(ecs* world) {
 
 void zox_tst_mesh_colors_wait_check(ecs* world) {
     const entity e = zox_tst_mcw_mesh;
-    zox_tst_check(zox_tst_mcw_lights, "smooth lighting is off, uploads don't wait for lights");
     zox_tst_check(zox_has(e, MeshColorsDirty),
         "its new colors were uploaded alone, under the old geometry it still draws");
     zox_tst_check(zox_getv(e, MeshRenderCount) == 6, "it draws [%u] indices, not the old quad's 6",

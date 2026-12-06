@@ -59,7 +59,6 @@ byte zox_block_outlines = 1;
 #include "eve/_.c"
 #include "io/_.c"
 #include "generation/_.c"
-#include "dbg/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif

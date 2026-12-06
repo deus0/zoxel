@@ -1,18 +1,16 @@
-void on_set_viewport_scale(ecs* world, entity app) {
-    // TODO: Apply to actual viewport??
+static void update_render_texture_viewport(ecs* world, entity app) {
 #ifdef zox_safety_checks
     if (!zox_valid(app)) {
         zox_loge("App invalid in RenderSettings");
         return;
     }
 #endif
-    zox_add(app, WindowSizeDirty);
-    entity canvas = zox_get_link(world, app, CanvasLink);
+    const entity canvas = zox_get_link(world, app, CanvasLink);
     if (!zox_valid(canvas)) {
         zox_logw("App has no Canvas in RenderSettings");
         return;
     }
-    entity render_texture = zox_get_child_by_id(world, canvas, zox_id(RenderTexture));
+    const entity render_texture = zox_get_child_by_id(world, canvas, zox_id(RenderTexture));
     if (zox_valid(render_texture)) {
         zox_add(render_texture, LayoutSizeDirty);
     }
@@ -25,11 +23,10 @@ static void delete_camera_render_texture(ecs* world, entity camera) {
     }
 }
 
-void on_set_post_processing(ecs* world, entity app) {
+static void update_render_texture_post_processing(ecs* world, entity app) {
     if (!zox_valid(app)) {
         return;
     }
-    zox_add(app, WindowSizeDirty);
     for (byte i = 0; i < max_cameras; i++) {
         const entity camera = main_cameras[i];
         if (!zox_valid(camera) || zox_has(camera, XrCamera)) {
@@ -52,4 +49,14 @@ void on_set_post_processing(ecs* world, entity app) {
         }
         zox_add(e, Dirty);
     zox_each_end();
+}
+
+void render_textures_app_dirty(iter* it) {
+    zox_sys_world();
+    zox_sys_begin();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        update_render_texture_viewport(world, e);
+        update_render_texture_post_processing(world, e);
+    }
 }

@@ -51,10 +51,6 @@ static inline byte chunk_lod_changing(ecs* world, entity chunk, byte depth) {
     return !shown;
 }
 
-static inline uint chunk_draw_revision(ecs* world, entity chunk) {
-    return zox_valid(chunk) && zox_has(chunk, ChunkDrawRevision) ? zox_getv(chunk, ChunkDrawRevision) : 0;
-}
-
 // shows only this mesh: enables it, disables its material's others, links it as the ActiveMesh. Border plans are
 // preparation-only: ordinary active-mesh rebuilds must read the neighbours' current depths, not a stale commit plan.
 static inline void chunk_mesh_show(ecs* world, entity material, entity target) {

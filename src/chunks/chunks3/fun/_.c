@@ -67,3 +67,4 @@ entity spawn_texture_from_vox(
     return texture;
 }
 #include "drawn.c"
+#include "state.c"

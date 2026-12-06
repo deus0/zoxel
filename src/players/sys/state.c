@@ -1,5 +1,3 @@
-extern entity get_linked_character(ecs*, entity);
-
 // NOTE: Sets to playing when resuming from pause
 void player_state_system(iter* it) {
     zox_sys_on_begin();

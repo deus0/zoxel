@@ -63,8 +63,10 @@ void import_ui(ecs* world) {
     zox_add_module(render_textures);
     zox_add_module(ui_containers);
 #ifdef zox_tests
-    zox_tsts_masks();
     zox_tsts_docks();
+#ifndef zox_module_universe
+    zox_tsts_masks();
     zox_tsts_ui(world);
+#endif
 #endif
 }

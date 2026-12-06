@@ -1,4 +1,5 @@
 byte rendering_initialized = 0;
+byte zox_lighting = 1;
 byte override_opengl_es = 0;
 byte max_render_loop_orders = 16;
 #include "fog.c"

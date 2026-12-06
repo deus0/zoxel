@@ -20,7 +20,6 @@ zoxc_float(ParticleLife);        // seconds each lives
 #include "fun/spawn.c"
 #include "fun/burst.c"
 #include "sys/_.c"
-#include "dbg/_.c"
 #ifdef zox_tests
     #include "tst/_.c"
 #endif

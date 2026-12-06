@@ -1,3 +1,4 @@
+#include "sides.c"
 #include "chunk3_parent.c"
 #include "water_light.c"
 #include "chunk_uvs.c"
@@ -663,12 +664,16 @@ void zox_tsts_lights() {
     zox_tst_add("dark_last_step", zox_tst_dark_last_step_ready, zox_tst_dark_last_step_check, 10);
     zox_tst_add("water_light", zox_tst_water_light_ready, zox_tst_water_light_check, 60);
     zox_tst_set_setup("water_light", NULL, 1);
+    zox_tst_set_app("water_light");
     zox_tst_add("chunk_uvs", zox_tst_chunk_uvs_ready, zox_tst_chunk_uvs_check, 60);
     zox_tst_set_setup("chunk_uvs", zox_tst_chunk_uvs_setup, 1);
+    zox_tst_set_app("chunk_uvs");
     zox_tst_add("block_sides", zox_tst_block_sides_ready, zox_tst_block_sides_check, 60);
     zox_tst_set_setup("block_sides", NULL, 1);
+    zox_tst_set_app("block_sides");
     zox_tst_add("glow_view", zox_tst_glow_view_ready, zox_tst_glow_view_check, 60);
     zox_tst_set_setup("glow_view", zox_tst_glow_view_setup, 1);
+    zox_tst_set_app("glow_view");
     zox_tst_add("lod_lights", zox_tst_smooth_lights_ready, zox_tst_lod_lights_check, 30);
     zox_tst_add("gpu_compute_minimal", zox_tst_smooth_lights_ready, zox_tst_gpu_compute_minimal_check, 10);
     zox_tst_add("gpu_mesh_minimal", zox_tst_smooth_lights_ready, zox_tst_gpu_mesh_minimal_check, 10);

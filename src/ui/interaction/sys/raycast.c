@@ -130,7 +130,7 @@ void element_raycast_system(iter* it) {
                     e2,
                     position2->value,
                     lsize2->value);
-                const int4* clip = get_ui_clip(world, e2);
+                const int4* clip = get_layout_clip(world, e2);
                 if (clip) {
                     const int2 origin = active_viewport->position;
                     const int4 bounds = { clip->x + origin.x, clip->y + origin.x,

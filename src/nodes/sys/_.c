@@ -11,7 +11,7 @@ void zox_systems_nodes(ecs* world) {
     );
     zox_system(
         node_begin_system,
-        zoxp_post_end,
+        zoxp_pre_end,
         [in] nodes.NodeBegin,
         [none] nodes.NodeRun,
     );

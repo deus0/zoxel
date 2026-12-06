@@ -293,7 +293,7 @@ void zox_tst_gpu_mesh_lights_check(ecs* world) {
 
 zox_tag(GpuLightViews);
 extern char zox_screenshot_request[256];
-extern byte nohud;
+
 byte zox_tst_gpu_light_views_stage = 0;
 int zox_tst_gpu_light_views_frames = 0;
 GpuMesher zox_tst_gpu_light_mesher;
@@ -437,8 +437,10 @@ void zox_tsts_lights_gpu(ecs* world) {
     zoxd_tag(GpuLightViews);
     zox_tst_add("gpu_mesh_lights", zox_tst_gpu_mesh_lights_ready, zox_tst_gpu_mesh_lights_check, 60);
     zox_tst_set_setup("gpu_mesh_lights", NULL, 1);
+    zox_tst_set_app("gpu_mesh_lights");
     zox_tst_add("gpu_light_views", zox_tst_gpu_light_views_ready, zox_tst_gpu_light_views_check, 60);
     zox_tst_set_setup("gpu_light_views", NULL, 1);
+    zox_tst_set_app("gpu_light_views");
     zox_render3_system(2,
         gpu_light_views_render_system,
         [none] lights.GpuLightViews
@@ -667,6 +669,7 @@ void zox_tsts_lights_gpu_stress(ecs* world) {
     zoxd_tag(GpuLightStress);
     zox_tst_add("gpu_light_stress", zox_tst_gpu_light_stress_ready, zox_tst_gpu_light_stress_check, 120);
     zox_tst_set_setup("gpu_light_stress", NULL, 1);
+    zox_tst_set_app("gpu_light_stress");
     zox_render3_system(2,
         gpu_light_stress_render_system,
         [none] lights.GpuLightStress

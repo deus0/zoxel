@@ -257,6 +257,7 @@ void zox_tst_profile_frame(ecs *world);
 void zox_tst_profile_log(ecs *world, const char *name);
 void zox_tst_profile_log_matching(ecs *world, const char *name, const char *word);
 void zox_tst_progress(double value);
+void zox_tst_set_app(const char *name);
 void zox_tst_set_exits(const char *name);
 void zox_tst_set_game(const char *name);
 typedef void (*zox_tst_setup_fun)();

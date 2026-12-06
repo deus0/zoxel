@@ -41,8 +41,8 @@ static byte zox_tst_ui_mask_ready(ecs* world) {
         case 1: {
             zox_tst_waiting = "the masks to lay out their descendants";
             CanvasViewport viewport;
-            if (!get_canvas_viewport(world, canvas, &viewport) || !get_ui_clip(world, nested_child) ||
-                !get_ui_clip(world, wide) || !zox_getv(nested, Position2).x ||
+            if (!get_canvas_viewport(world, canvas, &viewport) || !get_layout_clip(world, nested_child) ||
+                !get_layout_clip(world, wide) || !zox_getv(nested, Position2).x ||
                 !zox_getv(wide, TextureGPULink) || !zox_getv(underneath, TextureGPULink)) {
                 return 0;
             }
@@ -51,9 +51,9 @@ static byte zox_tst_ui_mask_ready(ecs* world) {
             const int4 outer = { bounds.x - origin.x, bounds.y - origin.x,
                 bounds.z - origin.y, bounds.w - origin.y };
             const int4 expected = { outer.x + 76, outer.y, outer.z + 38, outer.z + 74 };
-            zox_tst_check(!get_ui_clip(world, mask) && int4_equals(*get_ui_clip(world, wide), outer),
+            zox_tst_check(!get_layout_clip(world, mask) && int4_equals(*get_layout_clip(world, wide), outer),
                 "the plain mask did not clip its wide child to its own rectangle");
-            zox_tst_check(int4_equals(*get_ui_clip(world, nested_child), expected),
+            zox_tst_check(int4_equals(*get_layout_clip(world, nested_child), expected),
                 "the nested mask did not narrow the ancestor clip");
             inside = (int2) { bounds.x + 12, (bounds.z + bounds.w) / 2 };
             outside = (int2) { bounds.y + 8, inside.y };

@@ -8,7 +8,9 @@ void prefab_add_lights3(ecs* world, entity e, byte depth) {
     zox_setv(e, DarkQueue, 0);
     // Events
     zox_setv(e, LightOctreeDirty, 0);
-    zox_setv(e, LightLock, 0);
+    spinlock light_lock;
+    spinlock_init(&light_lock);
+    zox_setv(e, LightLock, light_lock);
 }
 
 // a chunk with lights: a chunk3 parent's (spawn_chunk3_parent_chunk), terrain's chunks build on it

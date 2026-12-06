@@ -15,8 +15,16 @@ void dispose_debug(ecs* world, void* ctx) {
 void import_debug(ecs* world) {
     zox_module(debug);
 #ifdef zox_debug
-    zox_on_add(sound_debug_event, [in] SoundData, [none] Sound, [none] core.Dirty);
+    zox_on_add(sound_debug_event, [in] sounds.SoundData, [none] sounds.Sound, [none] core.Dirty);
 #endif
+    zox_system_1(
+        ray_debug_system,
+        zoxp_spawn,
+        [in] raycasts.RaycastOrigin,
+        [in] raycasts.RaycastNormal
+    );
+    zoxd_systems_light3_debug(world);
+    zox_systems_tunks_debug(world);
     initialize_amd();
     zox_module_dispose(dispose_debug);
     // debug uis: debug builds only (release builds have none but the fps display)

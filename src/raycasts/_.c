@@ -1,6 +1,3 @@
-// TODO: Make this disable/enable system instead
-byte zox_dbg_rays = 0;
-
 //zoxc_byte(RaycasterResult);
 //zoxc_entity(Target);       //! A target entity for the Raycaster
 zoxc_int2(Raycaster);               //! Contains the raycast mouse position

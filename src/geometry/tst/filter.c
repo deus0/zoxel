@@ -7,7 +7,6 @@
 //  - what model_views leans on (a copy of the model per view); also mirrors, minimaps, portraits
 //  - saves tst/camera_filter.ppm; run: bash bsh/tst.sh camera_filter
 extern char zox_screenshot_request[256];
-extern byte nohud;
 #define zox_tst_filter_cameras 3
 const char* zox_tst_filter_names[zox_tst_filter_cameras] = { "A filtered", "B filtered, nothing linked", "C unfiltered" };
 // [camera][cube]: left, right

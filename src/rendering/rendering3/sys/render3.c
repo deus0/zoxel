@@ -1,7 +1,6 @@
 // NOTE: Rendering Skybox atm and debug cube
 // where each main camera last drew a RenderAtCamera mesh (tst coop_skybox)
 float3 render_at_camera_drawn[max_cameras];
-extern byte noskybox;
 
 void basic3_render_system(iter* it) {
     zox_sys_on_begin();

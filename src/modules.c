@@ -53,16 +53,15 @@
 #include "blocks/_.c"
 #include "geometry/_.c"
 
+#include "chunks/_.c"
 #include "neurals/_.c"
 #include "ui/_.c"
 #include "weathers/_.c"
 
-#include "chunks/_.c"
-#include "plots/_.c"
-
 #include "lights/_.c"
 #include "models/_.c"
 #include "physics/_.c"
+#include "plots/_.c"
 #include "regions/_.c"
 #include "streaming/_.c"
 
@@ -168,16 +167,15 @@ void import_zox(ecs* world) {
     zox_add_module(blocks);
     zox_add_module(geometry);
 
+    zox_add_module(chunks);
     zox_add_module(neurals);
     zox_add_module(ui);
     zox_add_module(weathers);
 
-    zox_add_module(chunks);
-    zox_add_module(plots);
-
     zox_add_module(lights);
     zox_add_module(models);
     zox_add_module(physics);
+    zox_add_module(plots);
     zox_add_module(regions);
     zox_add_module(streaming);
 

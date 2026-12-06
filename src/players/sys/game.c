@@ -1,5 +1,3 @@
-extern entity local_terrain;
-
 // the game's state changed (its core Dirty): its players follow
 void player_game_state_event(iter* it) {
     byte dbg_log = 0;

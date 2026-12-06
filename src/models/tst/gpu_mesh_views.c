@@ -11,7 +11,6 @@
 //  - checks: models were meshed every second it ran, and each view drew them (its middle isn't all gray)
 //  - no lights (each face direction a fixed shade), no lods, models have no neighbours
 extern char zox_screenshot_request[256];
-extern byte nohud;
 zox_tag(GpuMeshViews);
 #define zox_tst_gpu_views_count 4
 #define zox_tst_gpu_models_max 64
@@ -260,6 +259,7 @@ void zox_tsts_models_gpu(ecs* world) {
     zoxd_tag(GpuMeshViews);
     zox_tst_add("gpu_mesh_views", zox_tst_gpu_mesh_views_ready, zox_tst_gpu_mesh_views_check, 60);
     zox_tst_set_setup("gpu_mesh_views", NULL, 1);
+    zox_tst_set_app("gpu_mesh_views");
     zox_render3_system(2,
         gpu_mesh_views_render_system,
         [none] models.GpuMeshViews

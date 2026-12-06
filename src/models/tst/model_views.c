@@ -16,7 +16,6 @@
 // tst: instance_views, the same views of the model drawn instanced (vox_instance_render_system, its own shader:
 //  slimes and characters), tst/instance_views.ppm; both compared across backends by bsh/compare_backends.sh
 extern char zox_screenshot_request[256];
-extern byte nohud;
 #define zox_tst_model_views_count 4
 const char* zox_tst_model_views_empty_file = "model_views_empty.ppm";
 const char* zox_tst_model_views_file = "model_views.ppm";

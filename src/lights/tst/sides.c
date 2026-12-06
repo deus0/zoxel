@@ -569,11 +569,15 @@ static int zox_tst_lod_side_faces(ecs* world, entity chunk, entity mesh, byte de
 byte zox_tst_lod_toggle_side_ready(ecs* world) {
     const byte depth = zox_tst_sides_depth;
     if (zox_tst_lod_stage) {
+        if (zox_tst_lod_use_plan) {
+            zox_chunks3_atomic_transitions = 0;
+        }
         zox_tst_lod_toggle_faces = zox_tst_lod_side_faces(world, zox_tst_lod_chunk, 0, depth);
         if (zox_tst_lod_use_plan) {
+            zox_chunks3_atomic_transitions = 1;
             zox_tst_lod_planned_toggle_faces = zox_tst_lod_side_faces(world, zox_tst_lod_chunk, zox_tst_lod_side_mesh, depth);
         }
-        zox_setv(zox_tst_lod_neighbor, ChunkLodDirty, zox_chunk_lod_dirty_generate);
+        zox_setv(zox_tst_lod_neighbor, ChunkLodDirty, zox_chunk_lod_dirty_generating);
         zox_tst_lod_generate_faces = zox_tst_lod_side_faces(world, zox_tst_lod_chunk, 0, depth);
         if (zox_tst_lod_use_plan) {
             zox_get_mut(zox_tst_lod_side_mesh, MeshBorderDepths)->value[direction_right] = chunk_side_open;
@@ -619,6 +623,7 @@ byte zox_tst_lod_toggle_side_ready(ecs* world) {
     const entity neighbor_old = zox_tst_lod_neighbor_old = zox_new();
     zox_add(neighbor_old, ChunkMesh);
     zox_set_parent(world, neighbor_old, neighbor_material);
+    zox_link(world, neighbor_material, ActiveMesh, neighbor_old);
     zox_setv(neighbor_old, RenderDepth, depth - 1);
     zox_setv(chunk, VoxelNodeLock, 0);
     zox_setv(neighbor, VoxelNodeLock, 0);
@@ -719,7 +724,6 @@ entity zox_tst_commit_outside_chunk, zox_tst_commit_outside_material, zox_tst_co
 entity zox_tst_commit_reused;
 uint zox_tst_commit_revisions[2];
 byte zox_tst_commit_stage = 0;
-extern byte zox_lighting;
 
 static void zox_tst_commit_show(ecs* world, byte i) {
     if (i) {

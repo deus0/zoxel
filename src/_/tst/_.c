@@ -36,6 +36,7 @@ typedef struct {
     byte menus;                 // runs through the menus, ignoring --autostart
     byte exits;                 // passes when the app closes itself (the main loop ends cleanly)
     byte game;                  // a game test: plays the game as a player would, kept out of tst.sh all (bsh/game_tests)
+    byte app;                   // needs the full app/render fixture, excluded from isolated headless module suites
     entity module;              // the module that registered it, for isolated suites
 } zox_tst;
 
@@ -109,7 +110,7 @@ void zox_tst_add(
         zox_loge("[tst] too many tests, raise zox_tsts_max");
         return;
     }
-    zox_tsts[zox_tsts_count] = (zox_tst) { name, ready, check, timeout, NULL, 0, 0, 0,
+    zox_tsts[zox_tsts_count] = (zox_tst) { name, ready, check, timeout, NULL, 0, 0, 0, 0,
         zox_tst_world ? ecs_get_scope(zox_tst_world) : 0 };
     zox_tsts_count++;
 }
@@ -124,6 +125,16 @@ void zox_tst_set_game(const char* name) {
         }
     }
     zox_loge("[tst] can't make a game test, no test [%s]", name);
+}
+
+void zox_tst_set_app(const char* name) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (strcmp(zox_tsts[i].name, name) == 0) {
+            zox_tsts[i].app = 1;
+            return;
+        }
+    }
+    zox_loge("[tst] can't mark an app test, no test [%s]", name);
 }
 
 // Adds a setup step (before boot) to a test, and whether it runs through the menus
@@ -261,8 +272,8 @@ void zox_tst_start() {
     // NOTE: bsh/tst.sh parses "[tst] test: <name>", bsh/game_tests/run.sh "[tst] game: <name>"
     for (int i = 0; i < zox_tsts_count; i++) {
         zox_log("[tst] %s: %s", zox_tsts[i].game ? "game" : "test", zox_tsts[i].name);
-        zox_log("[tst] module-test: %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
-            zox_tsts[i].name);
+        zox_log("[tst] module-test: %s %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
+            zox_tsts[i].name, zox_tsts[i].app ? "app" : "headless");
     }
     fflush(stdout);
     zox_sample_write(); // ZOX_SAMPLE, _exit skips atexit

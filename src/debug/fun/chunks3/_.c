@@ -1,4 +1,3 @@
-#include "octree.c"
 #include "label.c"
 #include "memory.c"
 #include "chunk3.c"

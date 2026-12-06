@@ -13,6 +13,7 @@ zoxc_byte(BonusLayer); // for shifting things above others
 zoxc_int2(LayoutPosition);
 zoxc_int2(CanvasPosition);
 zoxc_int4(LayoutConstraints);
+zoxc_int4(LayoutClip); // canvas pixels: left, right, bottom, top
 zoxc_float2(Anchor);            // TODO: Rename: AnchorPosition
 // Sizes
 zoxc_int2(LayoutSize);
@@ -44,6 +45,7 @@ void zox_components_layouts2(ecs* world) {
     // local positions
     zoxd_int2(LayoutPosition);
     zoxd_int4(LayoutConstraints);
+    zoxd_int4(LayoutClip);
     zoxd_int2(CanvasPosition);
     zoxd_float2(Anchor);
     // sizes

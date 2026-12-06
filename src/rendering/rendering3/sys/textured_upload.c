@@ -1,6 +1,3 @@
-extern byte zox_lighting;
-extern byte zox_smooth_lighting;
-
 // NOTE: Uplaods Terrain Chunks
 // NOTE: Waits for BuildMeshColors, otherwise new geometry renders a frame
 //      with unlit (white) colors, flickering bright in dark areas
@@ -28,9 +25,7 @@ void textured_mesh_update_system(iter* it) {
         zox_sys_i(MeshColors, colors);
         zox_sys_o(MeshRenderCount, count);
         // lights still building colors, keep old mesh until ready
-        if (zox_lighting &&
-            zox_smooth_lighting &&
-            zox_has(e, BuildMeshColors))
+        if (zox_has(e, BuildMeshColors))
         {
             continue;
         }

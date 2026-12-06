@@ -101,8 +101,8 @@ float3 voxel_to_real_position(int3 block_position, float terrain_voxel_scale, fl
 
 float3 local_block_position_to_real_position(byte3 local_position, int3 chunk_position, byte depth, float block_scale) {
     short length = octree_size(depth);
-    int3 chunk_block_position = get_chunk_block_position(chunk_position, int3_single(length));
-    int3 block_position = int3_add(chunk_block_position, byte3_to_int3(local_position));
+    const int3 chunk_block_origin = get_chunk_block_position(chunk_position, int3_single(length));
+    const int3 block_position = int3_add(chunk_block_origin, byte3_to_int3(local_position));
     float3 positionf = int3_to_float3(block_position);
     float3_scale_p(&positionf, block_scale);
     // NOTE: Add half block

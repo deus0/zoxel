@@ -69,9 +69,6 @@ entity spawn_material_matrixui(ecs* world) {
 //  included after)
 byte render_texture_post(ecs* world, entity render_texture, entity material);
 
-static inline const int4* get_ui_clip(ecs* world, entity e);
-static inline int4 intersect_layout_clips(int4 a, int4 b);
-
 void render_uis(ecs* world, ui_render_queue* uis, int2 viewport_position, int2 viewport_size) {
     byte clipped = 0;
     int4 previous_clip = { 0 };
@@ -120,7 +117,7 @@ void render_uis(ecs* world, ui_render_queue* uis, int2 viewport_position, int2 v
             if (!material) {
                 continue;
             }
-            const int4* clip = get_ui_clip(world, data.e);
+            const int4* clip = get_layout_clip(world, data.e);
             if (clip) {
                 const int4 bounds = intersect_layout_clips(*clip,
                     (int4) { 0, viewport_size.x, 0, viewport_size.y });

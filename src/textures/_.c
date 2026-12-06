@@ -16,7 +16,6 @@ byte texture_upload_rate = 0; // 8;
 #include "fun/_.c"
 #include "io/_.c"
 #include "sys/_.c"
-#include "dbg/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif

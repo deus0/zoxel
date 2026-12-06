@@ -18,6 +18,8 @@
 #define zox_blocks_dirty_end 0*/
 
 float block_place_range = 2;
+byte block_depth = 4;
+byte2 block_depth_limits = { 1, 5 };
 
 #include "com/_.c"
 #include "dat/_.c"

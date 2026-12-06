@@ -53,7 +53,7 @@ static byte zox_tst_canvas_resize_ready(ecs* world) {
                 abs(hit.x - next_point.x) > 1 || abs(hit.y - next_point.y) > 1) {
                 return 0;
             }
-            extern uint zox_tst_ui_render_passes;
+
             if (!rendered) {
                 rendered = zox_tst_ui_render_passes;
                 return 0;

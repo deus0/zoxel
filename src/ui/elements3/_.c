@@ -9,7 +9,6 @@ float zox_popup_scale = 0.05f;
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
-#include "dbg/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif

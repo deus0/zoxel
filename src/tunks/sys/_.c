@@ -7,8 +7,6 @@
 // Stack
 #include "stack_link.c"
 #include "stack_trigger.c"
-// More Maps
-#include "texture.c"
 
 void zox_systems_tunks(ecs* world) {
     zox_system(
@@ -27,14 +25,5 @@ void zox_systems_tunks(ecs* world) {
         [in] tunks.Chunk3Stack,
         [none] streaming.StreamedChunk,
         [none] tunks.Tunk
-    );
-    // Texture
-    zox_system(
-        tunk_texture_system,
-        zoxp_update,
-        [out] textures.TextureData,
-        [out] rendering.TextureSize,
-        [out] textures.GenerateTexture,
-        [none] tunks.TunkTexture
     );
 }

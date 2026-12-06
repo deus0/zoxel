@@ -172,4 +172,5 @@ void zox_tst_gpu_neighbours_check(ecs* world) {
 void zox_tsts_lights_gpu_neighbours(ecs* world) {
     (void) world;
     zox_tst_add("gpu_mesh_neighbours", zox_tst_gpu_neighbours_ready, zox_tst_gpu_neighbours_check, 60);
+    zox_tst_set_app("gpu_mesh_neighbours");
 }

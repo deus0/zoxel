@@ -30,7 +30,6 @@ static void capture_test_mesh_border(ecs* world, entity e, const VoxelNode* voxe
 #endif
 
 byte zox_disable_node_face_subdivision = 1;
-extern byte zox_lighting;
 // remember: vertex position is just node position / voxel position
 
 typedef struct {

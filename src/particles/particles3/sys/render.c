@@ -1,9 +1,6 @@
 // #define zox_debug_particle3Ds
 
 // TODO: Make particle type for lines, this looks coolaf
-#ifdef zox_debug_particle3Ds
-extern entity spawn_line3(ecs*, float3, float3, float, double);
-#endif
 
 void particle3d_render_system(iter* it) {
     zox_sys_on_begin();
