@@ -4,7 +4,7 @@
 //      parent's; its Rotation3D its parent's then its own; its Scale1 its parent's times its own
 //  - TransformMatrix (zoxp_transform_end) moves a point as Position3D, Rotation3D and Scale1 do
 //  - moving the root moves both the next frames
-//  - an IgnoreParentRotation child keeps its own rotation, its position still turned
+//  - an IgnoreParentRotation child keeps its local rotation without accumulating frames, its position still turned
 //  - run: bash bsh/tst.sh transform_hierarchy
 entity zox_tst_th_root = 0, zox_tst_th_child = 0, zox_tst_th_grandchild = 0, zox_tst_th_ignore = 0;
 int zox_tst_th_frames = 0;
@@ -28,11 +28,15 @@ static inline entity zox_tst_th_spawn(ecs* world, entity parent, float3 local, f
 byte zox_tst_transform_hierarchy_ready(ecs* world) {
     zox_tst_waiting = "a few frames of transforms";
     zox_tst_th_frames++;
+    if (zox_tst_th_root && zox_tst_th_frames <= 5) {
+        const float turn = M_PI / 2 + (zox_tst_th_frames == 5 ? 0 : zox_tst_th_frames * 0.1f);
+        zox_setv(zox_tst_th_root, Rotation3D, quaternion_from_axis_angle(float3_up, turn));
+    }
     if (!zox_tst_th_root) {
         zox_tst_th_root = zox_tst_th_spawn(world, 0, (float3) { 10, 2, -4 }, quaternion_from_axis_angle(float3_up, M_PI / 2), 2);
         zox_tst_th_child = zox_tst_th_spawn(world, zox_tst_th_root, (float3) { 1, 0, 0 }, quaternion_from_axis_angle(float3_right, M_PI / 2), 1);
         zox_tst_th_grandchild = zox_tst_th_spawn(world, zox_tst_th_child, (float3) { 0, 0, 3 }, quaternion_identity, 0.5f);
-        zox_tst_th_ignore = zox_tst_th_spawn(world, zox_tst_th_root, (float3) { 0, 0, 1 }, quaternion_identity, 1);
+        zox_tst_th_ignore = zox_tst_th_spawn(world, zox_tst_th_root, (float3) { 0, 0, 1 }, quaternion_from_axis_angle(float3_right, M_PI / 2), 1);
         zox_add(zox_tst_th_ignore, IgnoreParentRotation);
         zox_tst_th_frames = 0;
         return 0;
@@ -46,7 +50,7 @@ static inline void zox_tst_th_expect(ecs* world, entity e, entity parent, float3
     const float4 pr = zox_getv(parent, Rotation3D);
     const float ps = zox_getv(parent, Scale1);
     *position = float3_add(pp, float4_rotate_float3(pr, float3_scale(zox_getv(e, LocalPosition3D), ps)));
-    *rotation = quaternion_rotate(pr, zox_getv(e, LocalRotation3D));
+    *rotation = quaternion_rotate(zox_has(e, IgnoreParentRotation) ? quaternion_identity : pr, zox_getv(e, LocalRotation3D));
     *scale = ps * zox_getv(e, LocalScale1);
 }
 
@@ -77,9 +81,8 @@ void zox_tst_transform_hierarchy_check(ecs* world) {
         child.x, child.y, child.z);
     zox_tst_th_check_one(world, zox_tst_th_child, zox_tst_th_root, "child");
     zox_tst_th_check_one(world, zox_tst_th_grandchild, zox_tst_th_child, "grandchild");
-    // ignores its parent's rotation: keeps its own, its position still turned by it
-    const float4 own = zox_getv(zox_tst_th_ignore, Rotation3D);
-    zox_tst_check(zox_tst_maths_error4(own, quaternion_identity) < 1e-4f, "the IgnoreParentRotation child turned with its parent");
+    // ignores its parent's changing rotation: keeps its local turn, with its position, scale and matrix checked too
+    zox_tst_th_check_one(world, zox_tst_th_ignore, zox_tst_th_root, "ignore parent rotation");
     zox_delete(zox_tst_th_root);
 }
 

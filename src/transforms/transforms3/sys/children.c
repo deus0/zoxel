@@ -22,10 +22,9 @@ void set_position_rotation_scale_recursive(
         // zox_loge("Transform Components Invalid [%s]", zox_getn(e));
         return;
     }
+    const float4 position_rotation = parent_rotation;
     if (zox_has(e, IgnoreParentRotation)) {
-        parent_rotation = zox_has(e, Rotation3D) ?
-            zox_getv(e, Rotation3D) :
-            quaternion_identity;
+        parent_rotation = quaternion_identity;
     }
     byte updated = 0;
     float3 local_position = zox_has(e, LocalPosition3D) ?
@@ -42,7 +41,7 @@ void set_position_rotation_scale_recursive(
     // world_position = parent_position + parent_rotation * (parent_scale * local_position)
     float3 world_position = own_transform ? zox_getv(e, Position3D) : float3_add(
         parent_position,
-            float4_rotate_float3(parent_rotation,
+            float4_rotate_float3(position_rotation,
                 float3_multiply(local_position, parent_scale)));
     float4 world_rotation = own_transform ? zox_getv(e, Rotation3D) : quaternion_rotate(parent_rotation, local_rotation);
     float3 world_scale = zox_has(e, DisableParentScale) ?

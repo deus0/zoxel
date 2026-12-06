@@ -55,8 +55,10 @@ void place_camera_head_system(iter* it) {
             continue;
         }
         const float3 camera_offset = head_camera_offset(world, e, head_bone, block_scale);
-        // TODO: Make parenting a system in hierarchy to handle this
-        zox_setv(camera, LocalPosition3D, camera_offset);
+        // A tracked headset keeps its eye offset over body/clothing rebuilds; bind-pose changes must not move the view
+        if (!zox_has(camera, XrCamera) || float3_length_squared(zox_getv(camera, LocalPosition3D)) == 0) {
+            zox_setv(camera, LocalPosition3D, camera_offset);
+        }
         // the look (its pitch) is kept when it's already on the head, a body update (its bones rebuilt) put it back
         //  there, a reset looked straight ahead again, and the raised arm follows the camera
         if (zox_get_parent(world, camera) != head_bone) {

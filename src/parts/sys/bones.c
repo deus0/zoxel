@@ -207,22 +207,24 @@ void character_bone_spawn_system(iter* it) {
         const int old_length = bones->length;
         entity old_bones[zox_bones_max];
         entity old_slots[zox_bones_max];
-        // the pose the old bones were in, and the world transform the skeleton draws with (TransformMatrix), else the
-        //  new bones draw a frame at identity before the transform systems reach them
-        typedef struct { float4 local; float4 rotation; float3 position; float4x4 matrix; } bone_pose;
+        // the pose and rest anchors the old bones had, and the world transform the skeleton draws with (TransformMatrix),
+        //  else new bones draw a frame at identity and a tracked view jumps when a refresh recreates its chest
+        typedef struct { float4 local; float4 rotation; float3 position; float4x4 matrix; float3 rest; byte has_rest; } bone_pose;
         bone_pose old_pose[zox_bones_max];
         for (int k = 0; k < old_length && k < zox_bones_max; k++) {
             const entity old_bone = bones->value[k];
             old_bones[k] = old_bone;
             old_slots[k] = 0;
-            old_pose[k] = (bone_pose) { quaternion_identity, quaternion_identity, float3_zero, float4x4_identity };
+            old_pose[k] = (bone_pose) { quaternion_identity, quaternion_identity, float3_zero, float4x4_identity, float3_zero, 0 };
             if (zox_valid(old_bone) && zox_has(old_bone, TransformMatrix)) {
                 old_slots[k] = zox_getv(old_bone, BoneSlot);
                 old_pose[k] = (bone_pose) {
                     zox_getv(old_bone, LocalRotation3D),
                     zox_getv(old_bone, Rotation3D),
                     zox_getv(old_bone, Position3D),
-                    zox_getv(old_bone, TransformMatrix)
+                    zox_getv(old_bone, TransformMatrix),
+                    zox_has(old_bone, RestPosition3D) ? zox_getv(old_bone, RestPosition3D) : float3_zero,
+                    zox_has(old_bone, RestPosition3D)
                 };
             }
         }
@@ -381,6 +383,9 @@ void character_bone_spawn_system(iter* it) {
                 continue;
             }
             zox_setv(spawned[j], LocalRotation3D, old_pose[from].local);
+            if (old_pose[from].has_rest) {
+                zox_setv(spawned[j], RestPosition3D, old_pose[from].rest);
+            }
             zox_setv(spawned[j], Rotation3D, old_pose[from].rotation);
             zox_setv(spawned[j], Position3D, old_pose[from].position);
             zox_setv(spawned[j], TransformMatrix, old_pose[from].matrix);
