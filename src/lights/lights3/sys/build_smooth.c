@@ -96,7 +96,8 @@ void smooth_face_lights(
     byte light[3][3], solid_a[2], solid_b[2];
     for (sbyte sa = -1; sa <= 1; sa++)
     for (sbyte sb = -1; sb <= 1; sb++) {
-        light[sa + 1][sb + 1] = getv_nearby_max_LightOctree(lights, lights_locks, position, depth, smooth_offset(face, a, sa, b, sb), oob);
+        light[sa + 1][sb + 1] = getv_nearby_surface_LightOctree(lights, lights_locks, voxels, voxels_locks, position,
+            depth, smooth_offset(face, a, sa, b, sb), oob);
     }
     if (smooth_is_seal(solidity, getv_nearby_VoxelNode(voxels, voxels_locks, position, depth, face, 0))) {
         byte open[3][3];

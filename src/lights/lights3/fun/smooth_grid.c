@@ -23,6 +23,151 @@ static inline byte smooth_grid_lit(const LightOctree* lights) {
 
 #define smooth_grid_depth_max 5
 
+static inline byte smooth_surface_voxel(
+    const VoxelNode** voxels,
+    spinlock** locks,
+    sbyte3 chunk,
+    byte3 position,
+    byte depth,
+    sbyte3 offset)
+{
+    sbyte3 beside;
+    const byte3 local = byte3_offset_wrap(position, depth, offset, &beside);
+    chunk = sbyte3_add(chunk, beside);
+    if (chunk.x < -1 || chunk.x > 1 || chunk.y < -1 || chunk.y > 1 || chunk.z < -1 || chunk.z > 1) {
+        return 0;
+    }
+    const byte index = OCTREE_INDEX3(chunk);
+    const VoxelNode* root = voxels[index];
+    if (!root || !locks[index]) {
+        return 0;
+    }
+    spin_lock(locks[index]);
+    const byte voxel = getv_VoxelNode(root, depth, local);
+    spin_unlock(locks[index]);
+    return voxel;
+}
+
+// An open light node read at a coarse lod: its air touching voxels, weighted by the area of each touching face.
+// Air farther inside the coarse cell belongs to another surface; averaging it made the same floor change brightness
+// with its lod. Cells without a touching surface keep the ordinary lit-leaf mean (open sky, or a node without voxels).
+static inline void smooth_surface_light_leaves(
+    const void* node,
+    size_t stride,
+    size_t type_offset,
+    byte depth,
+    byte3 position,
+    sbyte3 chunk,
+    const VoxelNode** voxels,
+    spinlock** voxels_locks,
+    uint* sum,
+    uint* weight)
+{
+    const void* children = octree_children(node, type_offset);
+    if (children) {
+        for (byte i = 0; i < octree_length; i++) {
+            const byte3 o = octree_positions[i];
+            smooth_surface_light_leaves(octree_child((void*) children, i, stride), stride, type_offset, depth + 1,
+                (byte3) { position.x * 2 + o.x, position.y * 2 + o.y, position.z * 2 + o.z }, chunk, voxels,
+                voxels_locks, sum, weight);
+        }
+        return;
+    }
+    const byte light = *(const byte*)((const char*) node + octree_value_offset);
+    if (light <= darklight || smooth_surface_voxel(voxels, voxels_locks, chunk, position, depth, sbyte3_zero)) {
+        return;
+    }
+    const uint area = 1u << (2 * (smooth_grid_depth_max - depth));
+    for (byte d = 0; d < 6; d++) {
+        if (smooth_surface_voxel(voxels, voxels_locks, chunk, position, depth, neighbor_offsets[d])) {
+            *sum += light * area;
+            *weight += area;
+        }
+    }
+}
+
+static inline byte smooth_surface_light_node(
+    const void* node,
+    size_t stride,
+    size_t type_offset,
+    byte depth,
+    byte3 position,
+    sbyte3 chunk,
+    const VoxelNode** voxels,
+    spinlock** voxels_locks)
+{
+    if (!octree_children(node, type_offset)) {
+        return *(const byte*)((const char*) node + octree_value_offset);
+    }
+    uint sum = 0, weight = 0;
+    smooth_surface_light_leaves(node, stride, type_offset, depth, position, chunk, voxels, voxels_locks, &sum, &weight);
+    return weight ? (byte) ((sum + weight / 2) / weight) : octree_lit_leaf_mean(node, stride, type_offset);
+}
+
+static inline byte getv_nearby_surface_LightOctree(
+    const LightOctree** lights,
+    spinlock** lights_locks,
+    const VoxelNode** voxels,
+    spinlock** voxels_locks,
+    byte3 position,
+    byte depth,
+    sbyte3 offset,
+    byte oob_value)
+{
+    sbyte3 chunk_offset;
+    const byte3 local = byte3_offset_wrap(position, depth, offset, &chunk_offset);
+    const byte index = OCTREE_INDEX3(chunk_offset);
+    const LightOctree* root = lights[index];
+    if (!root) {
+        return oob_value;
+    }
+    spin_lock(lights_locks[index]);
+    const LightOctree* node = get_LightOctree(root, depth, local);
+    const byte light = node ? smooth_surface_light_node(node, sizeof(LightOctree), octree_type_offset_LightOctree,
+        depth, local, chunk_offset, voxels, voxels_locks) : oob_value;
+    spin_unlock(lights_locks[index]);
+    return light;
+}
+
+// Replace only open nodes at the target depth; closed nodes already fill their whole cell with one exact value.
+static inline void smooth_grid_surface_fill(
+    const void* node,
+    size_t stride,
+    size_t type_offset,
+    byte depth,
+    byte target,
+    byte3 position,
+    sbyte3 chunk,
+    int3 origin,
+    byte* grid,
+    int length,
+    const VoxelNode** voxels,
+    spinlock** voxels_locks)
+{
+    const void* children = octree_children(node, type_offset);
+    if (depth < target) {
+        if (!children) {
+            return;
+        }
+        for (byte i = 0; i < octree_length; i++) {
+            const byte3 o = octree_positions[i];
+            smooth_grid_surface_fill(octree_child((void*) children, i, stride), stride, type_offset, depth + 1, target,
+                (byte3) { position.x * 2 + o.x, position.y * 2 + o.y, position.z * 2 + o.z }, chunk, origin, grid,
+                length, voxels, voxels_locks);
+        }
+        return;
+    }
+    if (!children) {
+        return;
+    }
+    const int3 at = { origin.x + position.x, origin.y + position.y, origin.z + position.z };
+    if (at.x < 0 || at.y < 0 || at.z < 0 || at.x >= length || at.y >= length || at.z >= length) {
+        return;
+    }
+    grid[(at.x * length + at.y) * length + at.z] = smooth_surface_light_node(node, stride, type_offset, depth,
+        position, chunk, voxels, voxels_locks);
+}
+
 static inline byte smooth_grid_fill(
     smooth_grid* grid,
     const LightOctree** lights,
@@ -55,6 +200,8 @@ static inline byte smooth_grid_fill(
             spin_lock(lights_locks[i]);
             octree_fill_grid(lights[i], sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth, int3_zero, origin,
                 grid->lights, grid->length, 1);
+            smooth_grid_surface_fill(lights[i], sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth,
+                byte3_zero, (sbyte3) { x, y, z }, origin, grid->lights, grid->length, voxels, voxels_locks);
             // blocks' light (only chunks with some): its own grid, or the brighter of it and the sky's
             const LightOctree* glow = grid->block_lights ? grid->block_lights[i] : NULL;
             if (smooth_grid_lit(glow)) {
@@ -66,6 +213,8 @@ static inline byte smooth_grid_fill(
                 if (block) {
                     octree_fill_grid(glow, sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth, int3_zero, origin,
                         block, grid->length, 1);
+                    smooth_grid_surface_fill(glow, sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth,
+                        byte3_zero, (sbyte3) { x, y, z }, origin, block, grid->length, voxels, voxels_locks);
                     if (!grid->block_apart) {
                         // the fill overwrites the chunk's clipped region, including its border cells
                         const int n = grid->length;

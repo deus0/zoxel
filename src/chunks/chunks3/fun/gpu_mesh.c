@@ -10,7 +10,7 @@
 //  - vertices are vec4: xyz the corner in voxels at the meshed depth, w packs (gpu_mesh_vertex_*):
 //      voxel (bits 0-7), direction (8-10), the corner's light (11-18), the corner's side of the face (19-20,
 //      bit 19 its +a side, bit 20 its +b side, a and b the face's axes as smooth_face_axes)
-//  - lit: the lights grid too (an open node its leaves' max), each corner's light by smooth lighting's rule
+//  - lit: the lights grid too (an open node its surface-touching air's mean), each corner's light by smooth lighting's rule
 //      (smooth_face_lights): the face's, two edges' and the corner's lights averaged, a corner behind two solid
 //      edges is darklight, in a chunk without lights sunlight above and darklight elsewhere
 //  - each vertex also gets its face's 4 corner lights in one uint (byte s = corner side s), so a fragment can blend

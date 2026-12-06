@@ -9,7 +9,7 @@
 //        the chunks whose drawing changed this frame (a seam starts when one side changes), both sides ready
 //      - light dips: a material's light as drawn (its faces' lights read back: gpu its vertex lights, cpu its colours)
 //        falls by a quarter or more and comes back within 15 frames (logged: geometry moves it too), and light steps: its lod swapped
-//        and the new mesh's upward faces' light differs from the old's by a fifth and an eighth of full light (in the
+//        and its mean light changed. Upward-only dips and steps are counted apart from mixed-geometry means (in the
 //        dark, 16 to 45, it doesn't show), logged; it fails when one side's drawn dark (2x darklight at most) and the
 //        other 3x that, its chunk's lights all dark under sunlit air: never lit (cleared for a finer lod, nothing lit
 //        it again); coarse and fine drawing apart otherwise is their shapes (a coarse cell, one light); a
@@ -40,11 +40,14 @@ typedef struct {
     entity key;         // a chunk material
     float light;        // its shown meshes' mean light, 0 to 255 (-1 none drawn)
     entity mesh;        // its first shown mesh
+    byte up;            // light is its upward faces', not a mixed all-face mean
     float dip_from;     // its light before it dipped, 0 if it isn't dipped
+    byte dip_up;        // the upward surface was present before and after the dip
     int dip_frame;
 } zox_tst_cmf_light;
 zox_tst_cmf_light zox_tst_cmf_lights[zox_tst_cmf_slots];
-int zox_tst_cmf_dips = 0, zox_tst_cmf_steps = 0, zox_tst_cmf_swaps_lit = 0, zox_tst_cmf_dark_steps = 0;
+int zox_tst_cmf_dips = 0, zox_tst_cmf_dips_up = 0, zox_tst_cmf_steps = 0, zox_tst_cmf_steps_up = 0;
+int zox_tst_cmf_swaps_lit = 0, zox_tst_cmf_dark_steps = 0;
 
 static inline zox_tst_cmf_light* zox_tst_cmf_light_find(entity key) {
     uint index = (uint) ((key * 0x9e3779b97f4a7c15ULL) >> 49) & (zox_tst_cmf_slots - 1);
@@ -538,12 +541,14 @@ static inline void zox_tst_cmf_frame(ecs* world, entity terrain) {
                 // upward faces' light where it has them (the same surface across a swap), else all its faces'
                 const float light = !light_read ? zox_tst_cmf_light_find(material)->light :
                     up_count ? (float) (up_sum / up_count) : light_count ? (float) (light_sum / light_count) : -1;
+                const byte has_up = !light_read ? lit->up : up_count > 0;
                 if (zox_tst_cmf_frames && light >= 0 && lit->light > 16) {
                     if (lit->mesh && first_shown != lit->mesh) {
                         zox_tst_cmf_swaps_lit++;
                         // a fifth of the brighter and an eighth of full light: steps in the dark (16 to 45) don't show
                         if (fabsf(light - lit->light) > fmaxf(light, lit->light) * 0.2f && fabsf(light - lit->light) > 32) {
                             zox_tst_cmf_steps++;
+                            zox_tst_cmf_steps_up += lit->up && has_up;
                             // drawn dark on one side: a lod lit and one never lit (its lights cleared and not lit
                             //  again), what showed as lights flashing; others are lods' shapes (a coarse cell, one light)
                             const float darker = fminf(light, lit->light), brighter = fmaxf(light, lit->light);
@@ -571,6 +576,7 @@ static inline void zox_tst_cmf_frame(ecs* world, entity terrain) {
                         !block_material_liquid(zox_getv(material, BlockMaterial))) {
                         // (a liquid's surface changes as it flows, its faces' light with it)
                         lit->dip_from = lit->light;
+                        lit->dip_up = lit->up;
                         lit->dip_frame = zox_tst_cmf_frames;
                         static int logged_dip_starts = 0;
                         if (logged_dip_starts++ < 6) {
@@ -592,6 +598,7 @@ static inline void zox_tst_cmf_frame(ecs* world, entity terrain) {
                 if (lit->dip_from && light >= 0) {
                     if (light >= lit->dip_from * 0.9f) {
                         zox_tst_cmf_dips++;
+                        zox_tst_cmf_dips_up += lit->dip_up && has_up;
                         static int logged_dips = 0;
                         if (logged_dips++ < 6) {
                             const int3 p = zox_getv(chunk, ChunkPosition);
@@ -605,6 +612,7 @@ static inline void zox_tst_cmf_frame(ecs* world, entity terrain) {
                 }
                 if (light >= 0) {
                     lit->light = light;
+                    lit->up = has_up;
                     lit->mesh = first_shown;
                 }
                 if (partial) {
@@ -807,8 +815,9 @@ void zox_tst_chunk_mesh_flicker_check(ecs* world) {
     zox_tst_check(zox_tst_cmf_swaps > 0, "no lod changes seen, nothing tested");
     zox_tst_check(!zox_tst_cmf_blanks, "[%i] times a chunk's material drew nothing the frame after it drew (a blank)", zox_tst_cmf_blanks);
     zox_tst_check(!zox_tst_cmf_partials, "[%i] times a gpu mesh drew only the faces that fit its room", zox_tst_cmf_partials);
-    zox_log("[tst] [metric] chunk_mesh_flicker lights: dips [%i], steps [%i] of [%i] lod swaps, [%i] to or from a lod drawn dark",
-        zox_tst_cmf_dips, zox_tst_cmf_steps, zox_tst_cmf_swaps_lit, zox_tst_cmf_dark_steps);
+    zox_log("[tst] [metric] chunk_mesh_flicker lights: dips [%i] ([%i] upward), steps [%i] ([%i] upward) of [%i] lod swaps, [%i] to or from a lod drawn dark",
+        zox_tst_cmf_dips, zox_tst_cmf_dips_up, zox_tst_cmf_steps, zox_tst_cmf_steps_up, zox_tst_cmf_swaps_lit,
+        zox_tst_cmf_dark_steps);
     zox_log("[tst] [metric] chunk_mesh_flicker faces: [%i] seen walking, [%i] flashed dark and back, [%i] showed dark then lit",
         zox_tst_cmf_faces_seen, zox_tst_cmf_face_flashes, zox_tst_cmf_face_late);
     for (int i = 0; i < zox_tst_cmf_flash_chunks_count; i++) {

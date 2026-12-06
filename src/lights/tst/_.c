@@ -128,7 +128,7 @@ void zox_tst_smooth_lights_check(ecs* world) {
 }
 
 // tst: lod_lights, a coarse lod mesh reads lights from a detailed light tree (dark faces in the distance)
-//  - an open light node's own value is stale (set when it split), a coarse read gives its leaves' max
+//  - an open light node's own value is stale (set when it split); a coarse read uses air touching its voxel surfaces
 //  - in a chunk, and across into a neighbor chunk, and smooth lighting at a coarse depth isn't dark
 //  - run: bash bsh/tst.sh lod_lights
 void zox_tst_lod_lights_check(ecs* world) {
@@ -228,6 +228,33 @@ void zox_tst_lod_lights_check(ecs* world) {
     const int detail_mismatches = zox_tst_smooth_grid_mismatches(lights, lights_locks, voxels, voxels_locks, solidity, detail);
     zox_tst_check(!coarse_mismatches && !detail_mismatches, "the grid lights [%i] coarse and [%i] detailed faces differently from the trees",
         coarse_mismatches, detail_mismatches);
+    // Only the air touching a face belongs in its coarse sample, not brighter air farther inside the coarse cell.
+    for (byte x = 0; x < 2; x++) for (byte z = 0; z < 2; z++) {
+        set_LightOctree(&light_trees[center], detail, (byte3) { x, 2, z }, 80);
+        set_LightOctree(&light_trees[center], detail, (byte3) { x, 3, z }, 240);
+        set_LightOctree(&light_trees[right], detail, (byte3) { 0, x, z }, 90);
+        set_LightOctree(&light_trees[right], detail, (byte3) { 1, x, z }, 220);
+    }
+    const byte whole_up = getv_nearby_max_LightOctree(lights, lights_locks, byte3_zero, coarse,
+        (sbyte3) { 0, 1, 0 }, darklight);
+    const byte whole_across = getv_nearby_max_LightOctree(lights, lights_locks, (byte3) { 1, 0, 0 }, coarse,
+        (sbyte3) { 1, 0, 0 }, darklight);
+    const byte touching_up = getv_nearby_surface_LightOctree(lights, lights_locks, voxels, voxels_locks, byte3_zero,
+        coarse, (sbyte3) { 0, 1, 0 }, darklight);
+    const byte touching_across = getv_nearby_surface_LightOctree(lights, lights_locks, voxels, voxels_locks,
+        (byte3) { 1, 0, 0 }, coarse, (sbyte3) { 1, 0, 0 }, darklight);
+    zox_log("[tst] coarse surface light: whole-cell [%i/%i], touching air [%i/%i]", whole_up, whole_across,
+        touching_up, touching_across);
+    const byte touching_solid = getv_VoxelNode(voxels[center], detail, (byte3) { 3, 0, 0 });
+    zox_tst_check(touching_solid == 1, "the cross-chunk fixture's touching solid is [%i], expected 1", touching_solid);
+    zox_tst_check(whole_up == 240 && whole_across == 220, "the whole-cell antithesis changed [%i/%i]", whole_up,
+        whole_across);
+    zox_tst_check(touching_up == 80, "the coarse floor took brighter air above its touching layer [%i]", touching_up);
+    zox_tst_check(touching_across == 90, "the coarse side took brighter air beyond its touching layer [%i]", touching_across);
+    const int surface_mismatches = zox_tst_smooth_grid_mismatches(lights, lights_locks, voxels, voxels_locks, solidity,
+        coarse);
+    zox_tst_check(!surface_mismatches, "[%i] coarse surface faces light differently from the grid than from the trees",
+        surface_mismatches);
     // A settled neighbour drawing its root can retain finer voxels. The GPU border must sample the drawn root.
     set_VoxelNode(&voxel_trees[right], detail, byte3_zero, 1);
     voxel_trees[right].value = 2;
