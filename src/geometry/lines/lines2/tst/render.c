@@ -3,7 +3,7 @@ static byte zox_tst_lines2_render_ready(ecs* world) {
     static int frames;
     if (!frames) {
         const entity camera = main_cameras[0];
-        const entity canvas = zox_valid(dbg_player) ? zox_get_link(world, dbg_player, CanvasLink) : 0;
+        const entity canvas = zox_valid(main_app) ? zox_get_link(world, main_app, CanvasLink) : 0;
         if (!zox_valid(camera) || !zox_valid(canvas)) {
             zox_tst_waiting = "the main camera and canvas";
             return 0;
