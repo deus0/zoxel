@@ -1,4 +1,5 @@
 #include "error.c"
+#include "extensions.c"
 #include "ubo.c"
 #include "fbo.c"
 #include "rbo.c"
@@ -39,7 +40,6 @@ static inline void zox_gpu_render_triangles_instanced(gsizei indicies, gsizei le
 #include "attributes.c"
 #include "shaders.c"
 #include "screenshot.c"
-#include "extensions.c"
 #include "compute.c"
 #include "geometry.c"
 #include "debug.c"

@@ -282,7 +282,8 @@ byte zox_tst_xr_stick_ready(ecs* world) {
     }
     const float3 eyes = zox_tst_xr_body_eyes();
     const float3 moved = float3_sub(eyes, zox_tst_xs_eyes_last);
-    const float speed = sqrtf(moved.x * moved.x + moved.z * moved.z) / dt;
+    const float elapsed = xr_stick_frame_dt > 0 ? xr_stick_frame_dt : dt;
+    const float speed = sqrtf(moved.x * moved.x + moved.z * moved.z) / elapsed;
     zox_tst_xs_eyes_last = eyes;
     const float3 velocity = zox_getv(character, Velocity3D);
     const float body_speed = sqrtf(velocity.x * velocity.x + velocity.z * velocity.z);

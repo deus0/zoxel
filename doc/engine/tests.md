@@ -243,14 +243,15 @@ The full list with descriptions: the comment at the top of each test, or `bash b
 - The world without a player: zox_tst_world_ready (src/controllers/tst/world_only.c) makes a realm and terrain on
   the main menu (register the test with zox_tst_set_setup(name, NULL, 1)); nothing streams until the test adds a
   streamer: spawn_streamer, or a camera (spawn_viewport_camera, prefab_add_streamer, StreamLink to the terrain),
-  with StreamerLevel 1 (0 streams regions and towns only); for a picture, nohud and the menu view's RenderDisabled
+  with StreamerLevel 1 (0 streams regions and towns only); for a picture, nohud and the menu view's Invisible
   (tst sea_level: one camera; tst two_streamers: two streamers, the terrain streams round each)
 
 ### Isolated module tests
 
 Build a standalone executable with `bash bsh/build.sh --module collections`.
 It imports Core and the selected module's dependency closure into a Flecs world.
-Running it directly advances the world one frame and exits. The enrolled targets are Core (`_`), Maths, Collections (including Octrees), Saves, Terminals and Transforms.
+Running it directly advances the world one frame and exits. The enrolled targets are Core (`_`), Maths, Collections
+(including Octrees), Nodes, Shapes, Names, Saves, Graphics, Inputs, Screens, Terminals and Transforms.
 
 ```bash
 bash bsh/tst.sh list --module _
@@ -262,9 +263,9 @@ bash bsh/tst.sh all --module transforms
 The list and suite include tests registered by dependencies. Each module has
 its own test binary, so `--nobuild` reuses the selected module's build.
 
-CI builds and runs each enrolled module on Linux. The build checks the direct
-dependencies listed in `bsh/tools/module_dependencies.txt` before generating its
-headers. Each row starts with a module directory name followed by its permitted
+CI builds and runs each enrolled module on Linux. Their results join the main report as `<module>/<test>`, with missing
+module suites reported alongside missing shards. The build checks the direct dependencies listed in
+`bsh/tools/module_dependencies.txt` before generating its headers. Each row starts with a module directory name followed by its permitted
 direct dependencies. Core's row is `_`. To enroll another module, declare its
 dependencies there and add its name to the CI matrix in `.github/workflows/build.yml`.
 

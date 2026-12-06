@@ -1,23 +1,12 @@
 // #define zox_debug_zevice_states
 
-// todo: check if this is added back
-extern void raycaster_select_element(ecs*, const entity, const entity);
-
 // this disables any buttons (zevices) of a device, until they are released, then they get auto re enabled
 void disable_inputs_until_release(
     ecs *world,
-    entity player,
-    byte device_mode)
+    entity player)
 {
     if (!zox_valid(player)) {
         return;
-    }
-    if (device_mode != zox_device_mode_gamepad) {
-        // zox_loge("Need to reenable this function and refactor it.")
-        raycaster_select_element(
-            world,
-            player,
-            0);
     }
     entity devices[zox_children_capacity];
     uint length = zox_get_children_by_id(

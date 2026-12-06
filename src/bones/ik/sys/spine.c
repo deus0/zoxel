@@ -44,7 +44,7 @@ static inline float3 spine_neck_local(ecs* world, const spine_bones* bones, floa
 //    head still turns to a speaker
 //  - not XR's (its body follows the headset, xr/fun/body.c: its shoulders held, IKHeld)
 #define look_lean_share 0.4f                            // of the look's pitch up
-#define look_lean_most (20 * degrees_to_radians)
+#define look_lean_most (24 * degrees_to_radians)
 
 // a first person skeleton's lean now, from its camera's pitch (identity for one without LookLean): head_look_system
 //  turns the head back by it the same frame the chest leans by it

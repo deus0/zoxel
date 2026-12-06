@@ -1,6 +1,4 @@
 
-// NOTE: We can use this to debug touch mode on PC
-byte zox_dbg_touch_with_mouse = 0;
 #include "set/_.c"
 zox_tag(JoystickUI);
 #include "pre/_.c"

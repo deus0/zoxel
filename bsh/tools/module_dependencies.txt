@@ -2,6 +2,12 @@
 _
 maths _
 collections _ maths
+nodes _
+shapes _
+names _ maths
 saves _
+graphics _ maths
+inputs _ maths
+screens _
 terminals _
 transforms _ maths

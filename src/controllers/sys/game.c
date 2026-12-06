@@ -17,8 +17,7 @@ void controller_player_state_event(iter* it) {
             // zox_log("Player State Updated [%i]", can_move);
             disable_inputs_until_release(
                 world,
-                e,
-                zox_device_mode_gamepad);
+                e);
             entity mouse = zox_get_child_by_id(
                 world,
                 e,

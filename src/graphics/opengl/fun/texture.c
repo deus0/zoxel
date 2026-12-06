@@ -59,8 +59,6 @@ static inline void zox_gpu_set_texture_color_rgba(
     }
 }
 
-extern byte apps_is_extension_supported(const char* name);
-
 // a camera's colour target can hold colours past 1 (doc/plans/hdr.md): gl 3, gles 3 with a float colour buffer
 //  extension (webgl 2's), never gles2
 static inline byte zox_gpu_hdr_supported() {
@@ -69,8 +67,8 @@ static inline byte zox_gpu_hdr_supported() {
 #else
     static byte supported = 2;
     if (supported == 2) {
-        supported = opengl_mode != zox_opengl_es || apps_is_extension_supported("GL_EXT_color_buffer_float") ||
-            apps_is_extension_supported("GL_EXT_color_buffer_half_float");
+        supported = opengl_mode != zox_opengl_es || zox_gpu_extension_supported("GL_EXT_color_buffer_float") ||
+            zox_gpu_extension_supported("GL_EXT_color_buffer_half_float");
     }
     return supported;
 #endif

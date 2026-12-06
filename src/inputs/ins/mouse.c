@@ -1,6 +1,3 @@
-extern byte zox_dbg_touch_with_mouse;
-extern entity spawn_touchscreen_joystick(ecs*, entity, entity, byte, byte);
-
 entity spawn_mouse(ecs *world) {
     zox_instance(prefab_mouse);
     zox_name("mouse");

@@ -52,6 +52,9 @@ static byte zox_tst_node_parallel_ready(ecs* world) {
                 return 0;
             }
             zox_tst_check(zox_tst_nodes_current(world, process[1]) == nodes[2], "advancing the first process moved the second one");
+            if (zox_has(process[0], End) || zox_has(process[0], TriggerEnd)) {
+                return 0;
+            }
             zox_add(process[0], TriggerEnd);
             break;
         case 4:
@@ -60,11 +63,17 @@ static byte zox_tst_node_parallel_ready(ecs* world) {
                 return 0;
             }
             zox_tst_check(zox_tst_nodes_current(world, process[1]) == nodes[2], "finishing the first process affected the second one");
+            if (zox_has(process[1], End) || zox_has(process[1], TriggerEnd)) {
+                return 0;
+            }
             zox_add(process[1], TriggerEnd);
             break;
         case 5:
             zox_tst_waiting = "the second process to reach the same join after the first exits";
             if (zox_tst_nodes_current(world, process[1]) != nodes[3]) {
+                return 0;
+            }
+            if (zox_has(process[1], End) || zox_has(process[1], TriggerEnd)) {
                 return 0;
             }
             zox_add(process[1], TriggerEnd);

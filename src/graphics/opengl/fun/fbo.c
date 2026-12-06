@@ -131,10 +131,8 @@ static inline void zox_gpu_fbo_to_texture(guint fbo, guint texture) {
     zox_gpu_reset_fbo();
 }
 
-extern byte apps_is_extension_supported(const char* name) ;
-
 byte is_frame_buffer_supported() {
-    return apps_is_extension_supported("GL_ARB_framebuffer_object");
+    return zox_gpu_extension_supported("GL_ARB_framebuffer_object");
     // Check if the necessary function is available
     /*if (GLEW_VERSION_3_0 || GLEW_ARB_framebuffer_object) {
         // Check if the function pointer is not NULL

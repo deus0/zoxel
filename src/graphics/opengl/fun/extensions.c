@@ -1,25 +1,32 @@
-byte has_gl_extension(const GLubyte *extensions, const char *target) {
-    if (extensions == NULL || target == NULL) {
+static inline byte zox_gpu_extension_supported(const char* name) {
+#ifdef zox_gles2
+    const char* extensions = (const char*) glGetString(GL_EXTENSIONS);
+    if (!extensions || !name) {
         return 0;
     }
-    const char *token = strtok((char *) extensions, " ");
-    while (token != NULL) {
-        if (strcmp(token, target) == 0) {
-            return 1; // Extension found
+    const size_t length = strlen(name);
+    while (*extensions) {
+        while (*extensions == ' ') {
+            extensions++;
         }
-        token = strtok(NULL, " ");
+        if (!strncmp(extensions, name, length) && (extensions[length] == ' ' || !extensions[length])) {
+            return 1;
+        }
+        extensions = strchr(extensions, ' ');
+        if (!extensions) {
+            break;
+        }
     }
-    return 0; // Extension not found
-}
-
-byte has_opengl_extensions() {
-    byte has_extension = 1;
-#if !defined(zox_web) && !defined(zox_android)
-    const GLubyte *extensions = glGetString(GL_EXTENSIONS);
-    if (!has_gl_extension(extensions, "GL_ARB_shader_objects")) {
-        zox_loge("Extension not found [GL_ARB_shader_objects]")
-        has_extension = 0;
+    return 0;
+#else
+    int count = 0;
+    glGetIntegerv(GL_NUM_EXTENSIONS, &count);
+    for (int i = 0; i < count; i++) {
+        const char* extension = (const char*) glGetStringi(GL_EXTENSIONS, i);
+        if (extension && !strcmp(extension, name)) {
+            return 1;
+        }
     }
+    return 0;
 #endif
-    return has_extension;
 }

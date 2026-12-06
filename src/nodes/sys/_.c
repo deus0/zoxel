@@ -7,18 +7,8 @@ void zox_systems_nodes(ecs* world) {
         node_start_system,
         zoxp_update,
         [none] nodes.NodeRun,
-        [none] core.Initialize,
+        [none] core.PreInitialize,
     );
-    zox_system(
-        next_node_system,
-        zoxp_update,
-        [none] nodes.NodeRun,
-        [none] core.End,
-    );
-    zox_system(
-        exit_node_system,
-        zoxp_destroy,
-        [none] nodes.NodeRun,
-        [none] core.Exit,
-    );
+    zox_on_add(next_node_system, [none] nodes.NodeRun, [none] core.End);
+    zox_on_add(exit_node_system, [none] nodes.NodeRun, [none] core.TriggerExit);
 }

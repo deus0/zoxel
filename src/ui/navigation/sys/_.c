@@ -4,6 +4,7 @@
 #include "gamepad_ui.c"
 
 void zox_systems_navigation(ecs* world) {
+    zox_observer(navigation_device_mode_changed, EcsOnSet, [none] inputs.DeviceModeDirty);
     // main thread: slide and tab events set settings and texts
     zox_system_1(
         navigation_slider_system,

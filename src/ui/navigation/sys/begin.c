@@ -30,6 +30,18 @@ void raycaster_select_first_button(ecs *world, entity e, entity window) {
     raycaster_select_element(world, e, button);
 }
 
+static void navigation_device_mode_changed(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        if (zox_getv(e, DeviceModeDirty) == zox_dirty_active &&
+            zox_getv(e, DeviceMode) != zox_device_mode_gamepad)
+        {
+            raycaster_select_element(world, e, 0);
+        }
+    }
+}
+
 // NOTE: This is for gamepads to select ui in window
 void element_navigation_begin_system(iter* it) {
     zox_sys_on_begin();

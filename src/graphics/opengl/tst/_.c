@@ -1,7 +1,6 @@
 #include "shader.c"
 // TODO: Use gpu setting
 byte zox_fbos_supported = 1;
-extern byte zox_disable_post_processing;
 
 byte test_graphics() {
     if (is_log_opengl) {

@@ -3,6 +3,8 @@
 #define zox_disable_gamepad_deadzones
 
 byte disable_mouse_lock = 0;
+// Debug touch controls with the mouse on desktop.
+byte zox_dbg_touch_with_mouse = 0;
 
 // Fake mouse, for tests (see src/ui/tst/helpers.c)
 //  - while zox_mouse_fake is set, the mouse device reads these instead of the os mouse

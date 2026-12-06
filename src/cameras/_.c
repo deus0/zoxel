@@ -2,12 +2,6 @@
 byte is_camera_positive_z = 1;
 // XR is on: a headset (zox_xr, set by xr's import) or, later, the desktop simulator. Branch on this, not #ifdef zox_xr
 byte zox_xr_active = 0;
-/*#if defined(zox_web)
-    byte zox_disable_post_processing = 1;
-#else
-    byte zox_disable_post_processing = 0;
-#endif*/
-byte zox_disable_post_processing = 0;
 // the camera drawing now writes the outline mask (its fbo has one, outlines on and supported), set per camera
 byte render_outlines = 0;
 

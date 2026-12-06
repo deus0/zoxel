@@ -12,6 +12,12 @@ int zox_tst_crack_stage = 0;
 int zox_tst_crack_frames = 0;
 int zox_tst_crack_cubes = 0;
 byte zox_tst_crack_shot = 0;
+byte zox_tst_crack_before_shot = 0;
+byte zox_tst_crack_fixture = 0;
+byte zox_tst_crack_stable = 0;
+float3 zox_tst_crack_positions[2];
+float4x4 zox_tst_crack_before_views[2];
+float4x4 zox_tst_crack_last_views[2];
 // each crack vox's top face's middle, and each player's camera as the screenshot was taken
 float3 zox_tst_crack_tops[8];
 float zox_tst_crack_halves[8];      // each crack vox's half size
@@ -31,7 +37,7 @@ static inline byte zox_tst_crack_arrived(ecs* world, entity e) {
         return zox_getv(e, TextureFrame) == zox_getv(e, TextureFrameTarget) && zox_get(e, TextureData)->length;
     }
     return zox_getv(e, ModelFrame) == zox_getv(e, ModelFrameTarget) && !zox_has(e, VoxCracksDirty) &&
-        !zox_has(e, VoxelNodeDirty);
+        !zox_has(e, VoxelNodeDirty) && !zox_has(e, MeshDirty) && zox_getv(e, MeshRenderCount) > 0;
 }
 
 // its half size: a crack vox's voxels, a textured crack cube's scale
@@ -69,7 +75,21 @@ byte zox_tst_coop_block_crack_ready(ecs* world) {
     }
     zox_tst_crack_frames++;
     zox_tst_progress(zox_tst_crack_stage * 1000 + zox_tst_crack_frames);
+    byte stable = 1;
     for (int p = 0; p < 2; p++) {
+        const entity character = zox_get_link(world, zox_players[p], CharacterLink);
+        if (!zox_tst_crack_fixture) {
+            zox_tst_crack_positions[p] = zox_getv(character, Position3D);
+            zox_add(character, DisableMovement);
+            zox_add(character, DisableGravity);
+        }
+        zox_setv(character, Position3D, zox_tst_crack_positions[p]);
+        zox_setv(character, LastPosition3D, zox_tst_crack_positions[p]);
+        zox_setv(character, Velocity3D, float3_zero);
+        const entity skeleton = zox_get_link(world, character, SkeletonLink);
+        if (zox_valid(skeleton)) {
+            zox_setv(skeleton, WalkState, 0);
+        }
         const entity camera = zox_tst_crack_camera(world, p);
         if (zox_valid(camera)) {
             // looking down at the ground, the sign that looks down (as tst guard_pitch)
@@ -77,16 +97,32 @@ byte zox_tst_coop_block_crack_ready(ecs* world) {
             const float3 ahead = float4_rotate_float3(euler_to_quaternion((float3) { 0.5f, euler.y, euler.z }), (float3) { 0, 0, -1 });
             euler.x = ahead.y < 0 ? 1.0f : -1.0f;
             zox_setv(camera, LocalRotation3D, euler_to_quaternion(euler));
+            const float4x4 view = zox_getv(camera, ViewProjectionMatrix);
+            if (memcmp(&view, &zox_tst_crack_last_views[p], sizeof(view))) {
+                stable = 0;
+                zox_tst_crack_last_views[p] = view;
+            }
+        } else {
+            stable = 0;
         }
     }
+    zox_tst_crack_fixture = 1;
+    zox_tst_crack_stable = stable ? zox_tst_crack_stable + 1 : 0;
     if (zox_tst_crack_stage == 0) {
-        zox_tst_waiting = "both looking down, their rays on the ground";
-        // the ground before it's hit, to see each crack darken it
-        if (zox_tst_crack_frames == 50) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("coop_block_crack_before.ppm"));
-        }
-        if (zox_tst_crack_frames < 60) {
+        zox_tst_waiting = "both still, looking down, their ground captured before the hits";
+        if (zox_tst_crack_stable < 4) {
             return 0;
+        }
+        if (!zox_tst_crack_before_shot) {
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("coop_block_crack_before.ppm"));
+            zox_tst_crack_before_shot = 1;
+            return 0;
+        }
+        if (zox_screenshot_request[0]) {
+            return 0;
+        }
+        for (int p = 0; p < 2; p++) {
+            zox_tst_crack_before_views[p] = zox_tst_crack_last_views[p];
         }
         int hit = 0;
         for (int p = 0; p < 2; p++) {
@@ -103,16 +139,13 @@ byte zox_tst_coop_block_crack_ready(ecs* world) {
             zox_log("[tst] player [%i]'s ray [%i]", p + 1, ray ? ray->result : -1);
         }
         if (hit < 2) {
-            return zox_tst_crack_frames > 600;
+            return 0;
         }
         zox_tst_crack_stage = 1;
         zox_tst_crack_frames = 0;
         return 0;
     }
     zox_tst_waiting = "the cracks at their frames, a screenshot";
-    if (zox_tst_crack_frames < 20) {
-        return 0;
-    }
     if (!zox_tst_crack_shot) {
         // each crack shown at the frame its damage picks (grown a frame at a time)
         int cracks = 0, arrived = 0;
@@ -140,7 +173,7 @@ byte zox_tst_coop_block_crack_ready(ecs* world) {
         zox_tst_crack_frames = 0;
         return 0;
     }
-    return zox_tst_crack_frames > 10;
+    return !zox_screenshot_request[0];
 }
 
 // pixels in a box (x0 to x1, y0 to y1) that turned near black (a crack voxel) against before, the damage popup's red
@@ -176,6 +209,8 @@ void zox_tst_coop_block_crack_check(ecs* world) {
         // side by side halves, player 1 on the left
         const int half = size.x / 2;
         for (int p = 0; p < 2; p++) {
+            zox_tst_check(!memcmp(&zox_tst_crack_before_views[p], &zox_tst_crack_views[p], sizeof(float4x4)),
+                "player [%i]'s camera moved between the crack captures", p + 1);
             int best = -1;
             int best_of = 0;
             for (int c = 0; c < zox_tst_crack_tops_count; c++) {

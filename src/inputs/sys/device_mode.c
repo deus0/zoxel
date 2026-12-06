@@ -150,7 +150,7 @@ void device_switch_system(iter* it) {
         last->value = mode->value;
         mode->value = new_mode;
         dirty->value = zox_dirty_active;
-        disable_inputs_until_release(world, e, mode->value);
+        disable_inputs_until_release(world, e);
         if (dbg_log) {
             // zox_logv(" + device mode switched to [%i] from [%i]", dirty->value, deviceMode->value)
             if (new_mode== zox_device_mode_keyboardmouse) {

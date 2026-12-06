@@ -5,6 +5,7 @@
  *
  * */
 byte zox_render_lines = 0;
+byte zox_disable_post_processing = 0;
 #include "dat/opengl_mode.c"
 #include "dat/shared_blocks.c"
 #include "dat/hdr_output.c"
