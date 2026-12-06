@@ -1,0 +1,42 @@
+# In-game terminal
+
+Open the terminal with the backquote key (`` ` ``). It captures text input and releases the mouse. Press backquote or
+Escape to close it; closing restores the previous mouse-lock state.
+
+## Commands
+
+Commands start with `/`:
+
+```text
+/help
+/set fog 0.3
+/toggle grass-animation
+```
+
+- `/help` lists the commands available in the current build.
+- `/set <setting> <value>` changes a named setting, with its normal bounds checked.
+- `/toggle <setting>` switches a boolean setting.
+
+## Developer panels
+
+These commands toggle developer panels:
+
+```text
+/show-tests
+/test <name>
+/gizmos
+/overlays
+/cheats
+/manual-tests
+```
+
+`/show-tests` opens the visual-test browser. `/test <name>` runs one named visual test directly. The others open the
+corresponding gizmo, overlay, cheat, or manual-test panel; entering the same command again closes it.
+
+They are available in release builds for hidden developer testing. Release `/help` omits them; debug `/help` lists them.
+Their old direct keyboard shortcuts are not used.
+
+## History and resizing
+
+Use Up and Down to scroll through the terminal's output. Drag its bottom grip to resize it; the log remains clipped to
+the panel above the input field.

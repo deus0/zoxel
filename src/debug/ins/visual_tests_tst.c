@@ -9,6 +9,12 @@ static byte zox_tst_visual_tests_ready(ecs* world) {
         if (!canvas) {
             return 0;
         }
+        const char* commands[] = { "show-tests", "test", "gizmos", "overlays", "cheats", "manual-tests" };
+        for (byte i = 0; i < sizeof(commands) / sizeof(*commands); i++) {
+            const entity arg = find_arg(world, main_app, commands[i]);
+            zox_tst_check(arg && zox_has(arg, ArgUsage) && !zox_has(arg, ArgHidden),
+                "developer command [%s] should be available and visible in debug help", commands[i]);
+        }
         const entity panel = spawn_menu_terminal(world, canvas);
         zox_link(world, panel, PlayerLink, dbg_player);
         field = zox_get_child_by_id(world, panel, zox_id(TextInput));
@@ -96,9 +102,25 @@ static byte zox_tst_visual_tests_ready(ecs* world) {
         step++;
         return 0;
     }
-    if (zox_get_child_by_id(world, canvas, zox_id(TestSpawnText))) {
+    if (step == 3) {
+        if (zox_get_child_by_id(world, canvas, zox_id(TestSpawnText))) {
+            return 0;
+        }
+        zox_tst_check(zox_valid(window), "expired test output should leave the Tests window open");
+        input_field_set_value(world, field, "/gizmos");
+        zox_add(field, TextInputSubmitted);
+        step++;
         return 0;
     }
-    zox_tst_check(zox_valid(window), "expired test output should leave the Tests window open");
+    if (step == 4) {
+        zox_tst_check(zox_get_child_by_id(world, canvas, zox_id(GizmosWindow)),
+            "the gizmos terminal command should open its panel");
+        input_field_set_value(world, field, "/gizmos");
+        zox_add(field, TextInputSubmitted);
+        step++;
+        return 0;
+    }
+    zox_tst_check(!zox_get_child_by_id(world, canvas, zox_id(GizmosWindow)),
+        "a second gizmos terminal command should close its panel");
     return 1;
 }

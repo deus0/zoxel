@@ -1,15 +1,11 @@
 
-void zox_dbg_ui_overlays(ecs* world, int32_t keycode) {
-    if (keycode != zox_key_v) {
-        return;
-    }
+void toggle_debug_overlays(ecs* world, entity player) {
     zox_log("Toggling Debug UI [Overlays]: %s", dbg_ui_overlays ? zox_get_name(dbg_ui_overlays) : "None");
     if (zox_valid(dbg_ui_overlays)) {
         zox_delete(dbg_ui_overlays);
         dbg_ui_overlays = 0;
         return;
     }
-    entity player = dbg_player;
     entity canvas = zox_get_link(world, player, CanvasLink);
     if (!zox_valid(canvas)) {
         return;

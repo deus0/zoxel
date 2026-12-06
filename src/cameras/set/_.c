@@ -37,7 +37,6 @@ entity ui_cameras[max_cameras];
 #else
     byte zox_cameras_disable_streaming = 0;
 #endif
-byte camera_follow_mode = 0; //
 const float camera_limit_x = 1.25f;
 #include "lense.c"
 

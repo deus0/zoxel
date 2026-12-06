@@ -1,4 +1,3 @@
-#ifdef zox_debug
 static byte terrain_gizmo_mode;
 static byte character_gizmo_mode;
 static byte vode_gizmo_mode;
@@ -74,4 +73,3 @@ static void set_bounds_gizmo_mode(ecs* world, byte* current, byte mode) {
         zox_set_enabled(bounds_debugger_system, 1);
     }
 }
-#endif

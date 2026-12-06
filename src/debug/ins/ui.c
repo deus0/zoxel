@@ -19,7 +19,6 @@ void zox_dbg_toggle_main_menu(ecs* world, ClickEventData data) {
     }
 }
 
-#ifdef zox_debug
 #define visual_spawn_tests(X) \
     X(TestMainMenu, VisualTestUi2, "main-menu", "Main Menu", zox_dbg_toggle_main_menu, 0) \
     X(TestDialogue, VisualTestUi2, "dialogue", "Dialogue", zox_tst_spawn_dialogue, 0) \
@@ -232,12 +231,6 @@ void toggle_visual_tests(ecs* world, entity player) {
     }
 }
 
-static void zox_dbg_test_window_uis(ecs* world, int32_t keycode) {
-    if (keycode == zox_key_j && zox_valid(dbg_player) && !player_terminal_open(world, dbg_player)) {
-        toggle_visual_tests(world, dbg_player);
-    }
-}
-
 static void visual_tests_app_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -256,9 +249,14 @@ static void visual_tests_app_event(iter* it) {
 #undef spawn_visual_test
         const entity show = spawn_arg(world, app, "show-tests");
         zox_add(show, ShowVisualTests);
+        set_ArgUsage(world, show, "/show-tests");
         const entity run = spawn_arg(world, app, "test");
         zox_add(run, RunVisualTest);
         set_ArgUsage(world, run, "/test <name>");
+#ifndef zox_debug
+        zox_add(show, ArgHidden);
+        zox_add(run, ArgHidden);
+#endif
     }
 }
 
@@ -342,4 +340,3 @@ static void register_visual_tests(ecs* world) {
 }
 
 #undef visual_spawn_tests
-#endif

@@ -33,20 +33,13 @@ void zox_tst_toggle_low_fps(
     zox_log("Set Target FPS to [%i]", target_fps);
 }
 
-void zox_dbg_ui_manual_tests(
-    ecs* world,
-    int32_t keycode)
-{
-    if (keycode != zox_key_b) {
-        return;
-    }
+void toggle_debug_manual_tests(ecs* world, entity player) {
     zox_log("Toggling Debug UI [Tests]: %s", dbg_ui_tests ? zox_get_name(dbg_ui_tests) : "None");
     if (zox_valid(dbg_ui_tests)) {
         zox_delete(dbg_ui_tests);
         dbg_ui_tests = 0;
         return;
     }
-    entity player = dbg_player;
     entity canvas = zox_get_link(world, player, CanvasLink);
     if (!zox_valid(canvas)) {
         return;

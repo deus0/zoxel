@@ -1,4 +1,3 @@
-#ifdef zox_debug
 zox_tag(GizmosWindow);
 zox_tag(GizmoSettingRow);
 zox_tag(SettingTerrainGizmos);
@@ -120,11 +119,11 @@ static entity spawn_gizmos_window(ecs* world, entity player) {
     return window.x;
 }
 
-static void zox_dbg_ui_gizmos(ecs* world, int32_t keycode) {
-    if (keycode != zox_key_g || !zox_valid(dbg_player) || player_terminal_open(world, dbg_player)) {
+static void toggle_gizmos(ecs* world, entity player) {
+    if (!zox_valid(player)) {
         return;
     }
-    const entity canvas = zox_get_link(world, dbg_player, CanvasLink);
+    const entity canvas = zox_get_link(world, player, CanvasLink);
     if (!zox_valid(canvas) || !zox_valid(main_app)) {
         return;
     }
@@ -132,7 +131,7 @@ static void zox_dbg_ui_gizmos(ecs* world, int32_t keycode) {
     if (window) {
         zox_delete(window);
     } else {
-        spawn_gizmos_window(world, dbg_player);
+        spawn_gizmos_window(world, player);
     }
 }
 
@@ -151,4 +150,3 @@ static void register_gizmos_settings(ecs* world) {
     zox_on_add(gizmos_settings_spawn, [none] apps.App, [none] core.Initialize);
     zox_on_add(gizmos_settings_apply, [in] settings.SettingByte, [none] core.Dirty);
 }
-#endif

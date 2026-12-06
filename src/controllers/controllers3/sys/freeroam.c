@@ -14,7 +14,7 @@ void set_camera_free(
     zox_add(e, EulerOverride);
     zox_set(e, Euler, { euler });
     zox_set_parent(world, e, 0);
-    if (camera_follow_mode == zox_camera_follow_mode_follow_xz) {
+    if (zox_valid(zox_get_link(world, e, CameraFollowLink))) {
         zox_set_link(world, e, CameraFollowLink, 0);
     }
     if (local_mouse) {
@@ -38,6 +38,7 @@ void attach_camera_to_character(
     float3 euler = (float3) { 0, 180, 0 };
     // Initial Linking
     zox_link(world, e, CharacterLink, character);
+    zox_link(world, e, CameraTarget, character);
     zox_link(world, character, CameraLink, e);
     // reset using head bone
     zox_remove(e, EulerOverride);

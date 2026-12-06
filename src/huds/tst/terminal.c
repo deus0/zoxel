@@ -72,6 +72,14 @@ static byte zox_tst_terminal_ready(ecs* world) {
         zox_add(second_field, TextInputSubmitted);
         zox_tst_check(strstr(zox_get(second, TerminalHistory)->value, "This setting takes a value"),
             "toggle should reject byte sliders");
+        const entity hidden = spawn_arg(world, main_app, "hidden-test");
+        set_ArgUsage(world, hidden, "/hidden-test");
+        zox_add(hidden, ArgHidden);
+        input_field_set_value(world, second_field, "/help");
+        zox_add(second_field, TextInputSubmitted);
+        zox_tst_check(!strstr(zox_get(second, TerminalHistory)->value, "hidden-test"),
+            "help should omit hidden developer commands");
+        zox_delete(hidden);
         zox_tst_check(!strstr(zox_get(panel, TerminalHistory)->value, "/help"),
             "help should stay in the submitting terminal");
         terminal_output(world, panel, "Earlier line");

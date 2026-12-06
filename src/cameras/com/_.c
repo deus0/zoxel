@@ -35,6 +35,7 @@ zoxc_float3(SkyTint);       // the light of its realm's sky on it: its suns summ
 zoxc_float3(SunDirection);  // towards its realm's brightest sun, normalized
 zoxc_float3(SunColor);      // that sun's colour now: its realm's sunset colour low down, its own high up
 zoxc_float(OrbitDistance);  // an orbit camera's distance from its CameraTarget, metres (controllers3/sys/orbit.c)
+zoxc_float(OrbitIdle);      // seconds since its last manual look; follow-behind resumes after a delay
 // Properties
 zox_tag(CanRoam);
 zox_tag(Roaming);
@@ -75,6 +76,7 @@ void zox_components_cameras(ecs *world) {
     zoxd_tag(RenderTexture);
     zoxd_nf_link(RenderTextureLink);
     zoxd_float(OrbitDistance);
+    zoxd_float(OrbitIdle);
     // Filters
     zoxd_tag(CameraFilter);
     zoxd_nf_link(CameraRenderer);

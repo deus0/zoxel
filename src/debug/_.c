@@ -27,20 +27,13 @@ void import_debug(ecs* world) {
     zox_systems_tunks_debug(world);
     initialize_amd();
     zox_module_dispose(dispose_debug);
-    // debug uis: debug builds only (release builds have none but the fps display)
-#ifdef zox_debug
     register_visual_tests(world);
     register_gizmos_settings(world);
+    register_debug_commands(world);
 #ifdef zox_tests
     zox_tst_add("visual_tests", zox_tst_visual_tests_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("visual_tests", NULL, 1);
     zox_tst_add("gizmo_settings", zox_tst_gizmo_settings_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("gizmo_settings", NULL, 1);
-#endif
-    add_hook_key_down(zox_dbg_test_window_uis);
-    add_hook_key_down(zox_dbg_ui_cheats);
-    add_hook_key_down(zox_dbg_ui_manual_tests);
-    add_hook_key_down(zox_dbg_ui_gizmos);
-    add_hook_key_down(zox_dbg_ui_overlays);
 #endif
 }

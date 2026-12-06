@@ -55,6 +55,14 @@ void zox_tst_third_person_moves_check(ecs* world) {
     zox_tst_check(mouse_right.x < 0 && mouse_up.y < 0, "the mouse turns [%.3f] right, pitches [%.3f] up", mouse_right.x, mouse_up.y);
     zox_tst_check(stick_left.x > 0 && stick_up.y > 0, "a stick turns [%.3f] left, pitches [%.3f] up", stick_left.x, stick_up.y);
     zox_tst_check(worst > 0.99f, "turning the camera a degree turned the character [%.1f] degrees", acosf(fmaxf(-1, worst)) * 180 / M_PI);
+    const float held = orbit_follow_yaw(0.7f, float3_zero, 0.5f);
+    zox_tst_check(held == 0.7f, "a stationary target moved the held camera yaw to [%f]", held);
+    const float behind = orbit_follow_yaw(M_PI / 2, (float3) { 0, -2, 1 }, 0.5f);
+    zox_tst_check(fabsf(behind - 3 * M_PI / 4) < 0.0001f,
+        "running +z should swing the camera halfway from [%f] behind it, got [%f]", M_PI / 2, behind);
+    const float wrapped = orbit_follow_yaw(M_PI - 0.01f, float3_forward, 0.5f);
+    zox_tst_check(wrapped > M_PI - 0.01f && wrapped < M_PI + 0.01f,
+        "follow-behind took the long way around the yaw wrap to [%f]", wrapped);
 }
 
 void zox_tsts_third_person_moves(ecs* world) {

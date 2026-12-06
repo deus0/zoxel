@@ -63,17 +63,13 @@ void zox_dbg_add_no_clip(ecs* world, ClickEventData data) {
     }
 }
 
-void zox_dbg_ui_cheats(ecs* world, int32_t keycode) {
-    if (keycode != zox_key_l) {
-        return;
-    }
+void toggle_debug_cheats(ecs* world, entity player) {
     zox_log("Toggling Debug UI [Cheats]: %s", dbg_ui_cheats ? zox_get_name(dbg_ui_cheats) : "None");
     if (zox_valid(dbg_ui_cheats)) {
         zox_delete(dbg_ui_cheats);
         dbg_ui_cheats = 0;
         return;
     }
-    entity player = dbg_player;
     entity canvas = zox_get_link(world, player, CanvasLink);
     if (!zox_valid(canvas)) {
         return;

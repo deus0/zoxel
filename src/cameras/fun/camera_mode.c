@@ -36,7 +36,7 @@ void set_camera_transform(ecs *world, entity camera, entity character, byte mode
 
     CameraSpawnData data = get_camera_preset(mode);
 
-    if (camera_follow_mode == zox_camera_follow_mode_attach) {
+    if (data.follow_mode == zox_camera_follow_mode_attach) {
         zox_set(camera, LocalPosition3D, { data.position });
         zox_set(camera, Euler, { data.euler });
         zox_set(camera, LocalRotation3D, { quaternion_from_euler(float3_scale(data.euler, degreesToRadians)) });
@@ -55,42 +55,39 @@ void set_camera_mode(ecs *world, entity e, byte mode) {
     if (mode == zox_camera_state_free) {
         mode = zox_camera_state_first_person;
     }
-    byte old_camera_follow_mode = camera_follow_mode;
-    byte camera_fov = get_camera_state_fov(mode);
-    camera_follow_mode = get_camera_preset(mode).follow_mode;
+    const byte old_mode = zox_has(e, CameraState) ? zox_getv(e, CameraState) : zox_camera_state_idle;
+    const byte old_follow_mode = get_camera_preset(old_mode).follow_mode;
+    const byte follow_mode = get_camera_preset(mode).follow_mode;
     zox_set(e, CameraState, { mode });
-    zox_set(e, FieldOfView, { camera_fov });
-    // camera_follow_mode is more complicated, involves how camera is attached to character
+    zox_set(e, FieldOfView, { get_camera_state_fov(mode) });
     entity target = 0;
-    if (old_camera_follow_mode == zox_camera_follow_mode_attach) {
-        target = zox_get_parent(world, e); // zox_getv(e, ParentLink);
-    } else if (old_camera_follow_mode == zox_camera_follow_mode_orbit) {
+    if (old_follow_mode == zox_camera_follow_mode_attach) {
+        target = zox_get_link(world, e, CameraTarget);
+        if (!zox_valid(target)) {
+            target = zox_get_parent(world, e);
+        }
+    } else if (old_follow_mode == zox_camera_follow_mode_orbit) {
         target = zox_get_link(world, e, CameraTarget);
     } else {
         target = zox_get_link(world, e, CameraFollowLink);
     }
-    if (old_camera_follow_mode != camera_follow_mode) {
-        // remove old link
-        if (old_camera_follow_mode == zox_camera_follow_mode_attach) {
-            // zox_set(e, ParentLink, { 0 });
+    if (old_follow_mode != follow_mode) {
+        if (old_follow_mode == zox_camera_follow_mode_attach) {
             zox_set_parent(world, e, 0);
-        } else if (old_camera_follow_mode == zox_camera_follow_mode_orbit) {
+        } else if (old_follow_mode == zox_camera_follow_mode_orbit) {
             zox_set_link(world, e, CameraTarget, 0);
         } else {
             zox_set_link(world, e, CameraFollowLink, 0);
         }
-        // reattach
-        if (camera_follow_mode == zox_camera_follow_mode_attach) {
+        if (follow_mode == zox_camera_follow_mode_attach) {
             zox_set_parent(world, e, target);
-
-        } else if (camera_follow_mode == zox_camera_follow_mode_follow_xz) {
+        } else if (follow_mode == zox_camera_follow_mode_follow_xz) {
             zox_set_link(world, e, CameraFollowLink, target);
-        } else if (camera_follow_mode == zox_camera_follow_mode_orbit) {
+        } else if (follow_mode == zox_camera_follow_mode_orbit) {
             zox_set_link(world, e, CameraTarget, target);
             zox_setv(e, OrbitDistance, orbit_distance);
+            zox_setv(e, OrbitIdle, 0);
         }
     }
-    // set up local positions and rotations
-    // use a helper function so attach does the same thing
     set_camera_transform(world, e, target, mode);
 }

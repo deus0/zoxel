@@ -239,9 +239,12 @@ void zox_tst_camera_resize_window(ecs* world, int2 size) {
     zox_add(main_app, WindowSizeDirty);
 }
 
+#include "mode.c"
 #include "xr.c"
 
 void zox_tsts_cameras() {
+    zox_tst_add("camera_mode_switch", zox_tst_camera_ready_now, zox_tst_camera_mode_switch_check, 30);
+    zox_tst_set_setup("camera_mode_switch", NULL, 1);
     zox_tst_add("camera_viewports", zox_tst_camera_ready_now, zox_tst_camera_viewports_check, 30);
     zox_tst_set_setup("camera_viewports", NULL, 1);
     zox_tst_add("camera_projection", zox_tst_camera_ready_now, zox_tst_camera_projection_check, 30);
