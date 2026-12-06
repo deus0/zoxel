@@ -1,4 +1,4 @@
-// tst: strings, printable ASCII/zext round trips and owned text conversion buffers
+// tst: strings, ASCII/zext round trips and owned conversion/string buffers
 static byte zox_tst_strings_ready(ecs* world) {
     (void) world;
     return 1;
@@ -40,6 +40,15 @@ static void zox_tst_strings_check(ecs* world) {
     zox_tst_check(prefixed && convert_to_ascii(prefixed[4]) == 'a' && convert_to_ascii(prefixed[6]) == 'c',
         "prefixed ASCII conversion wrote the wrong bytes");
     free(prefixed);
+
+    string_data key = new_string_data("key");
+    string_data cloned = new_string_data_clone(key.value);
+    zox_tst_check(key.length == cloned.length && !strcmp(key.value, cloned.value), "cloned string data differs");
+    free((char*) cloned.value);
+
+    char* copy = zox_copy_string("owned");
+    zox_tst_check(copy && !strcmp(copy, "owned") && !zox_copy_string(NULL), "string copying has the wrong ownership");
+    free(copy);
 }
 
 void zox_tsts_strings(void) {

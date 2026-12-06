@@ -4,6 +4,11 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-07
+- [x] Strings as a dependency-complete collections submodule: conversions, character constants, name conversion helpers,
+  text reflection, text component registration and the remaining plain string helpers moved together. The unused
+  `zox_log_name` macro is removed; primitive types and dynamic arrays stay out of scope. The plain `text` typedef remains
+  core data. `strings` passes 9 checks, `text_data` 15, isolated core `links_api` 25 and collections
+  `hashmap_components` 51. Headless ASan `exit_engine` has no leak report, and debug/release `visual_tests` each pass 24
 - [x] CI grass/NPC determinism: `grass_overlap` now tracks visible-instance proof per stage, so reload cannot reuse the
   initial world's samples; `npc_attacks` uses fixed 60Hz steps and simulated time for strafing and its timeout instead of
   the machine clock. Both pass three repeats at their runner seeds (666 and 4260472792), with no overlap copies and the
@@ -16,10 +21,6 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
   material through the small-speaker filter. Leaves were only 1.51x the music; footstep gain 0.50 -> 0.68 brings them to
   2.05x while wood stays under the loudness ceiling at 7.90x. `sound_balance` passes 81 checks and the real walking
   `footsteps` flow plays 10 steps in 3 seconds, passing 2 checks
-- [x] String conversion module: `collections/strings` owns the requested ASCII/zext conversions, shared character
-  constants and focused tests, and `collections` registers `strings` in the same way as its octree submodule. Core's
-  existing name/reflection helpers and public event interface remain in place. The `strings` test checks printable and
-  dialogue round trips, prefixed buffers, and NULL/empty ownership; UI `text_data` covers the shared text behavior
 - [x] Global startup/teardown allocations: normal `main` now calls `dispose_zox`, and new `exit_engine` proves that path
   in headless ASan with no leak report. Flecs patch 08 backports upstream's shutdown rematch guard. Hashmap components
   now use ctor/dtor/copy/move hooks with deep map copies, like arrays and octrees; `hashmap_components` passes 51 checks

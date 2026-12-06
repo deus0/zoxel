@@ -27,11 +27,6 @@
 #include "flecs/comm/entities.c"
 #include "flecs/comm/entities_child.c"
 
-typedef struct {
-    int length;
-    byte* value;
-} text;
-zoxc_extern(stub_text, text);
 zoxc_extern(stub_byte, byte);
 typedef struct {
     byte x, y;
@@ -215,12 +210,6 @@ byte int_array_d_has(int_array_d *dynamic_array, int value);
 int int_array_d_index(int_array_d *dynamic_array, int value);
 byte is_on_phosh(void);
 void main_loop(ecs *world);
-typedef struct {
-    const char *value;
-    int length;
-} string_data;
-string_data new_string_data(const char *value);
-string_data new_string_data_clone(char *value);
 byte reverse_direction(byte d);
 void run_hook_files_load(ecs *world);
 void run_hook_on_boot(ecs *world, entity app);
@@ -232,7 +221,6 @@ byte supports_threads(void);
 typedef ecs_iter_t iter;
 void update_ecs(ecs *world);
 const entity *zox_bulk_spawn(ecs *world, int count, const ecs_id_t *ids, void **data, int ids_count);
-char *zox_copy_string(const char *src);
 ecs *zox_ecs(int argc, char **argv);
 void zox_ecs_settings(ecs *world, byte fps, byte cores);
 entity zox_get_child_by_id(ecs *world, entity parent, entity id);

@@ -10,10 +10,15 @@ static byte zox_tst_visual_tests_ready(ecs* world) {
             return 0;
         }
         const char* commands[] = { "show-tests", "test", "gizmos", "overlays", "cheats", "manual-tests" };
+#ifdef zox_debug
+        const byte hidden = 0;
+#else
+        const byte hidden = 1;
+#endif
         for (byte i = 0; i < sizeof(commands) / sizeof(*commands); i++) {
             const entity arg = find_arg(world, main_app, commands[i]);
-            zox_tst_check(arg && zox_has(arg, ArgUsage) && !zox_has(arg, ArgHidden),
-                "developer command [%s] should be available and visible in debug help", commands[i]);
+            zox_tst_check(arg && zox_has(arg, ArgUsage) && zox_has(arg, ArgHidden) == hidden,
+                "developer command [%s] has the wrong help visibility", commands[i]);
         }
         const entity panel = spawn_menu_terminal(world, canvas);
         zox_link(world, panel, PlayerLink, dbg_player);

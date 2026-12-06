@@ -33,7 +33,6 @@
 #include "platforms/defines.c"
 #include "platforms/_.c"
 #include "args/terminal_command.c"
-#include "strings/_.c"
 #include "types/_.c"
 #include "sta/_.c"
 #include "windows/_.c"

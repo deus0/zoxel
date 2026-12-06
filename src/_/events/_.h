@@ -12,7 +12,6 @@ zoxc_extern(EventInput, entity);
 zoxc_extern(EventInput2, entity);
 typedef struct { color *data; size_t capacity; size_t size;} color_array_d;
 void color_array_d_add(color_array_d *dynamic_array, color array_entry);
-char *convert_zext_to_text(const byte *zext, byte length);
 color_array_d *create_color_array_d(size_t initial_capacity);
 entity delay_event(ecs *world, void (*value) (ecs *, entity), entity e1, double delay);
 entity delay_event2(ecs *world, void (*value) (ecs *, entity, entity), entity e1, entity e2, double delay);

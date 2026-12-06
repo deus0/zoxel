@@ -3,7 +3,7 @@
 #include "fun/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
-#if defined(zox_debug) && defined(zox_tests)
+#ifdef zox_tests
 #include "ins/visual_tests_tst.c"
 #include "ins/gizmos_tst.c"
 #endif

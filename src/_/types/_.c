@@ -4,7 +4,6 @@
 
 #include "types.c"
 #include "keys.c"
-#include "zext.c"
 #include "byte.c"
 #include "byte2.c"
 #include "byte3.c"
@@ -48,7 +47,6 @@ zoxel_dynamic_array(float6)
 zoxel_dynamic_array(float4x4)
 
 void initialize_component_ids() {
-    initialize_component_ids_text();
     initialize_component_ids_byte();
     initialize_component_ids_byte2();
     initialize_component_ids_byte3();
@@ -80,7 +78,6 @@ void initialize_component_ids() {
 }
 
 void dispose_component_ids() {
-    dispose_component_ids_text();
     dispose_component_ids_byte();
     dispose_component_ids_byte2();
     dispose_component_ids_byte3();

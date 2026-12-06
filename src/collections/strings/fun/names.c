@@ -1,6 +1,3 @@
-byte convert_ascii(char input);
-char convert_to_ascii(byte input);
-
 /*byte* convert_string_to_zext(const char* text) {
     if (!text) {
         return NULL;
@@ -59,9 +56,3 @@ byte get_text_length(const char* text) {
 
 /*#define text_to_zext(text)\
     get_text_length(text), convert_string_to_zext(text)*/
-
-#define zox_log_name(log, e) { \
-    const ZoxName* name = zox_get(e, ZoxName); \
-    /*char *text = convert_zext_to_text(zox_getv(e, ZoxName), zox_getl(e, ZoxName));*/\
-    zox_log(log, name->value)\
-}
