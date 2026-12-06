@@ -1,9 +1,51 @@
 # Done
 Finished work, newest first: what was done, the cause and the fix. Finished plans are in [done/](done/_.md).
 
-**Contents:** [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+**Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+
+## 2026-12-07
+- [x] CI grass/NPC determinism: `grass_overlap` now tracks visible-instance proof per stage, so reload cannot reuse the
+  initial world's samples; `npc_attacks` uses fixed 60Hz steps and simulated time for strafing and its timeout instead of
+  the machine clock. Both pass three repeats at their runner seeds (666 and 4260472792), with no overlap copies and the
+  NPC dealing damage while spending mana
+- [x] Zixel 2D grid: the ordinary `line2d_render_system` was never registered, so world-grid lines did not draw. It is
+  now registered beside the UI-line pass, with each pass skipping the other's elements. Grid thickness is 0.02 rather
+  than 4 world units. `zixel_grid` checks spawned lines plus visible/open pixels and passes 4 checks; new
+  `lines2_render` exercises ordinary and UI paths independently and passes 2
+- [x] Footstep/music balance: the real footstep adjustment is now shared with `sound_balance`, which measures every
+  material through the small-speaker filter. Leaves were only 1.51x the music; footstep gain 0.50 -> 0.68 brings them to
+  2.05x while wood stays under the loudness ceiling at 7.90x. `sound_balance` passes 81 checks and the real walking
+  `footsteps` flow plays 10 steps in 3 seconds, passing 2 checks
+- [x] String conversion module: `collections/strings` owns the requested ASCII/zext conversions, shared character
+  constants and focused tests, and `collections` registers `strings` in the same way as its octree submodule. Core's
+  existing name/reflection helpers and public event interface remain in place. The `strings` test checks printable and
+  dialogue round trips, prefixed buffers, and NULL/empty ownership; UI `text_data` covers the shared text behavior
+- [x] Global startup/teardown allocations: normal `main` now calls `dispose_zox`, and new `exit_engine` proves that path
+  in headless ASan with no leak report. Flecs patch 08 backports upstream's shutdown rematch guard. Hashmap components
+  now use ctor/dtor/copy/move hooks with deep map copies, like arrays and octrees; `hashmap_components` passes 51 checks
+  with zero heap growth. Asset-local buffers are disposed after ECS copies them, string hashmap keys no longer allocate
+  discarded clones, and empty text frees its zero-length allocation. The original 1,556,068 bytes in 739 allocations
+  are gone from engine stacks; OpenGL leaves only 256 bytes in two anonymous driver allocations. Ordinary `exit_engine`,
+  `exit_menu`, `sound_formats`, `terrain_low_lod` and `terrain_collisions` pass
+- [x] Flecs fork workflow: refactors.md records moving Flecs, SDL and similar dependencies to forks used as git
+  submodules, so local fixes have ordinary history and can become upstream pull requests
 
 ## 2026-12-06
+- [x] Third-person camera switching and follow: each camera now derives its old attachment from its own `CameraState`,
+  not the shared global follow mode. Attaching retains a stable character `CameraTarget`, so entering orbit from a head
+  bone cannot target the head or lose the character; repeated and two-camera switches are covered by isolated
+  `camera_mode_switch` (11 checks). F2/right-stick switching is enabled again. `OrbitIdle` holds manual mouse/stick views,
+  then eases yaw behind a running target by the shortest arc. `third_person_moves` passes 26, `third_person_inputs` 8,
+  `camera_free_roam` 6 and `free_roam_pose` 4. Wall pull-in remains the separate orbit refinement in refactors.md
+- [x] Developer panels through the terminal: `/show-tests`, `/test`, `/gizmos`, `/overlays`, `/cheats` and
+  `/manual-tests` are available in release as hidden developer testing commands. Their direct J/G/B/L/V key hooks are
+  removed. Debug `/help` lists them; release `/help` omits `ArgHidden` commands. Debug and release builds compile;
+  `visual_tests` passes 24 checks including terminal-driven gizmo toggling, `terminal_args` 15 including hidden help,
+  and `gizmo_settings` 13. Usage is in [howto/terminal.md](howto/terminal.md)
+- [x] Lower-LOD physics: verified coarse chunks already collide correctly; no production change was needed. New
+  `terrain_low_lod` builds a depth-2 chunk inside a depth-4 terrain and checks coarse air/wall values, a grounded falling
+  body, and a fast body reaching but not crossing the coarse wall. It passes 8 checks; ordinary `terrain_collisions`
+  still passes 95
 - [x] Shader source entities: variable-length `ShaderSource` file entities now back every compiled shader through
   `ShaderVertexLink` and `ShaderFragmentLink`, replacing the global vertex/fragment arrays and byte indices. Materials
   retain their entity `ShaderLink`; restoration recompiles from the same links. Zixel's `gpu_restore` passes 38 checks,

@@ -478,6 +478,23 @@ void zox_tst_sound_balance_check(ecs* world) {
         zox_tst_check(worst[i] <= sound_balance_ratio_max, "[%s] is [%.2f]x the music, too loud", zox_tst_effect_name(i), worst[i]);
     }
     zox_tst_check(placed >= 3 * sound_effect_end, "only [%i] effects placed", placed);
+    // footsteps use their real per-material gain and octave shift, not the raw hit effect measured above
+    for (int i = 0; i < hit_sounds_count; i++) {
+        const SoundEffect effect = footstep_effect(*hit_sounds[i]);
+        const float seconds = (effect.seconds_min + effect.seconds_max) / 2;
+        const float volume = (effect.volume_min + effect.volume_max) / 2;
+        const byte note = (effect.note_min + effect.note_max) / 2;
+        const uint sfx_length = (uint) (seconds * sound_sample_rate);
+        const uint start = (uint) ((3 + i * 4) * sound_sample_rate);
+        generate_instrument_samples(effect.instrument, note_frequencies[note], seconds, volume * get_volume_sfx(), 0, sfx, sfx_length);
+        zox_tst_speaker(sfx, heard_sfx, sfx_length);
+        const double music_power = zox_tst_power(heard_music + start, sfx_length);
+        const double sfx_power = zox_tst_power(heard_sfx, sfx_length);
+        const float ratio = music_power > 0 ? sqrtf(sfx_power / music_power) : 1000;
+        zox_log("[tst] [footstep %s] [%.2f]x the music", hit_sounds[i]->name, ratio);
+        zox_tst_check(ratio >= sound_balance_ratio && ratio <= sound_balance_ratio_max,
+            "the [%s] footstep is [%.2f]x the music, outside the balance", hit_sounds[i]->name, ratio);
+    }
     // jingles stand out over the music, as loud as spawn_jingle plays them
     for (int t = 0; t < jingle_end; t++) {
         static float jingle_mix[6 * 44100];

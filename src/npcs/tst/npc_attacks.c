@@ -4,6 +4,7 @@
 //  - the player strafes at a walk (zox_tst_attacks_strafe, its velocity): the npc aims at its threat (RaycastAim), 5
 //    away it shoots (a humanoid), leading the player by its velocity
 //  - logs where the chain stops: battle, behaviour, skill, its ray's hit, the player's health
+//  - fixed 60hz frames; strafe and timeout use simulated time, not the machine's clock
 //  - run: bash bsh/tst.sh npc_attacks
 byte zox_tst_attacks_stage = 0;
 int zox_tst_attacks_frames = 0;
@@ -22,6 +23,8 @@ static inline float zox_tst_attacks_player_health(ecs* world, entity character) 
 }
 
 byte zox_tst_npc_attacks_ready(ecs* world) {
+    zox_delta_time_override = 1.0 / 60.0;
+    zox_delta_time_override_count = 2;
     if (!zox_tst_player_spawn_ready(world)) {
         return 0;
     }
@@ -56,15 +59,16 @@ byte zox_tst_npc_attacks_ready(ecs* world) {
         }
         zox_tst_attacks_health = zox_tst_attacks_player_health(world, character);
         combat_on_hit(world, npc, character);
-        zox_tst_attacks_time = zox_current_time;
+        zox_tst_attacks_time = 0;
         zox_tst_attacks_start = zox_getv(character, Position3D);
         zox_tst_attacks_stage = 2;
         return 0;
     }
     zox_tst_waiting = "the npc to hurt the player";
     const entity npc = zox_tst_attacks_npc;
+    zox_tst_attacks_time += 1.0 / 60.0;
     float3 strafe = zox_getv(character, Velocity3D);
-    strafe.z = (fmod(zox_current_time - zox_tst_attacks_time, 4.0) < 2.0 ? 1 : -1) * zox_tst_attacks_strafe;
+    strafe.z = (fmod(zox_tst_attacks_time, 4.0) < 2.0 ? 1 : -1) * zox_tst_attacks_strafe;
     zox_setv(character, Velocity3D, strafe);
     zox_tst_attacks_moved = float_max(zox_tst_attacks_moved, float3_length(float3_subtract(zox_getv(character, Position3D), zox_tst_attacks_start)));
     if (!zox_tst_attacks_shot_speed) {
@@ -82,14 +86,14 @@ byte zox_tst_npc_attacks_ready(ecs* world) {
             zox_getv(npc, CombatState), zox_getv(npc, Behaviour), zox_get_name(action),
             zox_get_name(ray->chunk), ray->distance, health, zox_tst_attacks_health);
     }
-    return health < zox_tst_attacks_health || zox_current_time - zox_tst_attacks_time > zox_tst_attacks_seconds;
+    return health < zox_tst_attacks_health || zox_tst_attacks_time > zox_tst_attacks_seconds;
 }
 
 void zox_tst_npc_attacks_check(ecs* world) {
     const entity character = zox_tst_player_character(world);
     const float health = zox_tst_attacks_player_health(world, character);
     zox_log("[tst] player health [%.1f] from [%.1f] after [%.1fs]", health, zox_tst_attacks_health,
-        zox_current_time - zox_tst_attacks_time);
+        zox_tst_attacks_time);
     zox_tst_check(zox_valid(zox_tst_attacks_npc), "the npc is gone");
     zox_log("[tst] the player strafed [%.1f] away", zox_tst_attacks_moved);
     // its shots spent its mana (shoot's SkillResource)

@@ -4,7 +4,7 @@ const float world_grid2D_size = 8;
 entity spawn_grid2D(ecs *world) {
     const float size = world_grid2D_size;
     const float grid_size = 0.5f;
-    const float thickness = 4.0f;
+    const float thickness = 0.02f;
     const color_rgb grid_color = (color_rgb) { 25, 15, 15 };
     entity e = zox_new();
     float2 position;

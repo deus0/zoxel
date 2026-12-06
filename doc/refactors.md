@@ -589,7 +589,8 @@ Performance work: measured first, compared after.
 Remove the dynamic-array-backed function hooks without introducing replacement callback lists. This also frees
 `collections/arrays` from a core/collections dependency cycle. Begin after the current bug-fix goal, one flow at a time.
 
-- `spawned_block`, `key_down`: a spawned-block event payload and observer; keyboard zevices read by ordinary input systems
+- `spawned_block`, `key_down`: a spawned-block event payload and observer; keyboard zevices read by ordinary input systems.
+  Block/world prefabs link their vode or dungeon data, so the observer reacts to that data without per-submodule queues
 - `terminal_command`, `on_boot`: existing Arg command entities and app startup observers/systems
 - `load_shader`, `gpu_dispose`, `gpu_restore`: explicit graphics lifecycle and upload phases, preserving context order
 - `files_load`: a file-manager entity spawned after graphics resources initialize; file entities carry path/type/load state

@@ -7,6 +7,9 @@
 #include "ins/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#ifdef zox_tests
+#include "tst/render.c"
+#endif
 
 void import_lines2(ecs* world) {
     zox_module(lines2);
@@ -16,4 +19,7 @@ void import_lines2(ecs* world) {
     zox_components_lines2(world);
     zoxd(MaterialLine2D);
     zox_systems_line2(world);
+#ifdef zox_tests
+    zox_tsts_lines2_render();
+#endif
 }

@@ -18,6 +18,7 @@ int zox_tst_overlap_count = 0;
 int zox_tst_overlap_copies = 0;     // most copies seen in a frame
 int zox_tst_overlap_frames = 0;     // frames sampled
 int zox_tst_overlap_most = 0;       // most instances seen in a frame
+int zox_tst_overlap_stage_most = 0; // this stage's proof, not an earlier world's
 byte zox_tst_overlap_logged = 0;
 byte zox_tst_overlap_sampling = 0;
 byte zox_tst_overlap_stage = 0;
@@ -106,6 +107,8 @@ static inline void zox_tst_overlap_count_copies(ecs* world) {
     }
     zox_tst_overlap_copies = copies > zox_tst_overlap_copies ? copies : zox_tst_overlap_copies;
     zox_tst_overlap_most = zox_tst_overlap_count > zox_tst_overlap_most ? zox_tst_overlap_count : zox_tst_overlap_most;
+    zox_tst_overlap_stage_most = zox_tst_overlap_count > zox_tst_overlap_stage_most ?
+        zox_tst_overlap_count : zox_tst_overlap_stage_most;
     const byte activity = zox_tst_overlap_frame_activity ||
         (zox_tst_overlap_previous >= 0 && zox_tst_overlap_previous != zox_tst_overlap_count);
     zox_tst_overlap_frame_activity = 0;
@@ -143,7 +146,7 @@ byte zox_tst_grass_overlap_ready(ecs* world) {
     }
     if (zox_tst_overlap_stage == 0) {
         zox_tst_waiting = "30 settled samples standing";
-        if (!zox_tst_overlap_most || zox_tst_overlap_stage_frames < zox_tst_overlap_stage_samples ||
+        if (!zox_tst_overlap_stage_most || zox_tst_overlap_stage_frames < zox_tst_overlap_stage_samples ||
             zox_tst_overlap_quiet < 3) {
             return 0;
         }
@@ -155,13 +158,14 @@ byte zox_tst_grass_overlap_ready(ecs* world) {
         zox_setv(zox_tst_overlap_camera, Position3D, p);
         zox_tst_overlap_stage = 1;
         zox_tst_overlap_stage_frames = 0;
+        zox_tst_overlap_stage_most = 0;
         zox_tst_overlap_previous = -1;
         zox_tst_overlap_quiet = 0;
         return 0;
     }
     if (zox_tst_overlap_stage == 1) {
         zox_tst_waiting = "LOD activity, then 30 settled samples after moving";
-        const byte settled = (zox_tst_overlap_changed && zox_tst_overlap_stage_frames >= zox_tst_overlap_stage_samples &&
+        const byte settled = (zox_tst_overlap_stage_most && zox_tst_overlap_changed && zox_tst_overlap_stage_frames >= zox_tst_overlap_stage_samples &&
             zox_tst_overlap_quiet >= 3) || zox_tst_overlap_stage_frames >= zox_tst_overlap_stage_cap;
         if (!settled) {
             return 0;

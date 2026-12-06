@@ -103,8 +103,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Terrain, lods and lighting
 
-- Physics on lower lod chunks used to glitch; check whether it still does
-- Seams still flash where lods meet while walking, rarely (doc/plans/chunk_lods.md)
 - A house's inside was mostly bright, loading a game (play test 2026-11-15): half the house fully lit, as if its
   light was worked out before the house was placed, or not again after (seen with light gizmos)
 	- light isn't saved, it's rebuilt on load (src/lights/lights3/sys: refresh, sunlight, editing, flood)
@@ -116,19 +114,12 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### UI, editor and input
 
-- Release builds carry many debug uis: finish the terminal ui (an input field, log lines, /help) and move the debug
-  uis behind it (/testui, gizmos)
-- The third person camera is buggy: a rework (refactors.md has the orbit), following more naturally behind the
-  player, the switch between first and third person without edge cases
 
 ### Memory and shutdown
 
-- Memory: global startup/teardown allocations are still reported by `build.sh --debug --memory`, including wav, shader,
-  font and texture asset data. The game-cycle array, text, queue and model-runner leaks fixed today are in done.md
 
 ### Gameplay and physics
 
-- Footsteps are hard to hear unless very loud: the balance, turn the music down a little?
 
 ### Generation and towns
 
@@ -148,9 +139,6 @@ From playing the game: confirm, reproduce in a test, then fix.
   don't work as buttons
 - Window decorations (the SDL window's edge) are missing in windowed mode on the Khadas: test an sdl window and a
   wayland window, maybe compile sdl ourselves
-- Web: the debug build is stuck on loading a game (-O0 and verbose logs are too slow in a browser): use
-  bsh/web.sh --release --logs meanwhile
-
-### Zixel
-
-- The 2D grid is broken
+- Web: the debug build was stuck loading a game because it combined -O0 with unconditional verbose logs. web.sh now
+  uses -O1, keeps ordinary debug logs and makes verbose opt-in. Needs browser verification (Emscripten is unavailable
+  locally); bsh/web.sh --release --logs remains the known path meanwhile

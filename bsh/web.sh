@@ -137,15 +137,18 @@ includes="-I${flecs_path} -I${src_path}"
 
 if [[ "${profile}" == "debug" ]]; then
     echo "+ Debug"
-    dflags+=" -Dzox_debug -Dzox_logs -Dzox_verbose"
-    cflags+=" -Wall -g3 -O0"
+    dflags+=" -Dzox_debug -Dzox_logs"
+    cflags+=" -Wall -g3 -O1"
 else
     echo "+ Release"
     cflags+=" -O3 -DNDEBUG"
 fi
 
-# --logs: a release build that still logs (to the page's console, F12), as build.sh --logs; the debug build is too
-#  slow in a browser to load a game (-O0, verbose logs)
+# --logs: a release build that still logs (to the page's console, F12), as build.sh --logs
+# Debug web uses -O1: -O0 with verbose logging was too slow to load a game in a browser
+if [[ " $* " == *" --verbose "* ]]; then
+    dflags+=" -Dzox_verbose"
+fi
 if [[ " $* " == *" --logs "* && "${profile}" == "release" ]] || [[ "${tests}" == "1" ]]; then
     echo "+ Logs"
     dflags+=" -Dzox_logs"

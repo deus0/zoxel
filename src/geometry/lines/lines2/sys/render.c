@@ -1,3 +1,8 @@
+#ifdef zox_tests
+uint line2d_world_total = 0;
+uint line2d_ui_total = 0;
+#endif
+
 // cache camera?? todo: refactor!
 void line2D_render_iteration(iter *it, byte is_element_line) {
     byte dbg_log = 0;
@@ -32,6 +37,9 @@ void line2D_render_iteration(iter *it, byte is_element_line) {
         zox_sys_i(LinePoints2, line);
         zox_sys_i(LineThickness, thickness);
         zox_sys_i(Color, line_color);
+        if (is_element_line != zox_has(e, ElementLine2D)) {
+            continue;
+        }
         if (is_element_line) {
             if (!zox_new_ui_renderer && layer->value != renderer_layer) {
                 continue; // render per layer
@@ -59,6 +67,13 @@ void line2D_render_iteration(iter *it, byte is_element_line) {
         float4 color_f4 = color_to_float4(line_color->value);
         zox_gpu_float4(line2D->color, color_f4);
         zox_gpu_render_lines(2);
+#ifdef zox_tests
+        if (is_element_line) {
+            line2d_ui_total++;
+        } else {
+            line2d_world_total++;
+        }
+#endif
         if (dbg_log) {
             zox_log("Rendered Line2 [%s] Layer [%i]", zox_getn(e), layer->value);
         }
