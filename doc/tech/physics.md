@@ -9,7 +9,7 @@ How things move, spin, fall and hit the terrain, and the traps along the way.
 | `src/physics/physics3/` | 3D: `Velocity3D`, `Acceleration3D`, `Gravity3D`, `Omega3D` (spin), `Alpha3D`, `Rolling3D`, `InitializePhysics3D` |
 | `src/physics/physics3/collisions3/` | sphere overlaps (`SphereCollider`, `OverlapEvent`), bounds growing for voxel entities |
 | `src/terrains/voxel/collisions/` | boxes against voxel terrain: push-out, tunneling sweep, `Grounded` |
-| `src/_/maths/` | vectors, quaternions (tested in `src/_/maths/tst`) |
+| `src/maths/` | vectors, quaternions (tested in `src/maths/tst`) |
 
 ## The one idea: exact steps
 

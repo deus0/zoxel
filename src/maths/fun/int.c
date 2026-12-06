@@ -9,10 +9,6 @@ static inline int abs_integer(int v) {
     return v < 0 ? -v : v;
 }
 
-static inline int int_min(int a, int b) {
-    return a < b ? a : b;
-}
-
 static inline int int_max(int a, int b) {
     return a > b ? a : b;
 }

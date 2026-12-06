@@ -496,7 +496,7 @@ if [[ " $* " == *" --check-modules "* ]]; then
     status=0
     for module in _ transforms; do
         module_includes=(defines.c includes.c)
-        [[ $module == _ ]] || module_includes+=(_/_.h)
+        [[ $module == _ ]] || module_includes+=(maths/_.h)
         module_includes+=("$module/_.c")
         if printf '#include "%s"\n' "${module_includes[@]}" |
             ${compiler} ${cflags} ${includes} ${dflags} ${zox_extra_dflags-} -Isrc -fmax-errors=1 -x c -c -o /dev/null -; then

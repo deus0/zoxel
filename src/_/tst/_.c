@@ -409,7 +409,6 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
 #ifdef zox_tests
 #include "../collections/tst/_.c"
 #include "../flecs/tst/_.c"
-#include "../maths/tst/_.c"
 #include "binary_size.c"  // after zox_tst_check
 #endif
 
@@ -417,7 +416,6 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
 void initialize_tst(ecs* world) {
 #ifdef zox_tests
     zox_tsts_collections(world);
-    zox_tsts_maths();
     zox_tst_add("binary_size", zox_tst_binary_size_ready, zox_tst_binary_size_check, 30);
 #endif
     add_hook_terminal_command(process_arguments_tst);

@@ -94,8 +94,9 @@ Useful game flags (pass them to the binary, the full list is in [Commands](engin
 src/
     main.c          the entry point: init flecs, add modules, spawn the game, run the loop
     modules.c       which modules the engine imports
-    _/              core, the foundation: flecs wrapper, maths, collections, logs, memory, and core.c, the
+    _/              core, the foundation: flecs wrapper, fundamental numeric types, collections, logs, memory, and core.c, the
                     first flecs module (timing, settings, events, the test harness)
+    maths/          vector and matrix operations, rotations, geometry, random distributions and noise
     <module>/       one folder per subsystem: npcs, terrain, chunks, ui, skills, combat...
 gam/                the games (zoxel, zixel, zedit, zeland...) built on the engine
 bsh/                build, package and test scripts

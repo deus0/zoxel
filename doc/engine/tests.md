@@ -251,10 +251,11 @@ The full list with descriptions: the comment at the top of each test, or `bash b
 Build a standalone executable with `bash bsh/build.sh --module octrees`.
 It imports Core and the selected module's dependency closure into a Flecs world.
 Running it directly advances the world one frame and exits. The first supported
-targets are `_` (Core alone), `octrees`, and `transforms`.
+targets are `_` (Core alone), `maths`, `octrees`, and `transforms`.
 
 ```bash
 bash bsh/tst.sh list --module _
+bash bsh/tst.sh maths_noise_seed --module maths
 bash bsh/tst.sh octree_components --module octrees
 bash bsh/tst.sh all --module transforms
 ```

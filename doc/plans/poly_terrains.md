@@ -37,7 +37,7 @@ by what they link to.
 ### The terrain entity
 - `PolyTerrain` tag, its size in cells (`int2`, e.g. 128 x 128), the size of a cell (a float, 1 metre), and
   `PolyHeights`, `(size + 1)^2` floats, row major.
-- Heights from the realm's seed: `perlin_octaves` (src/_/maths/fun/noise.c), with a falloff to the edges so the
+- Heights from the realm's seed: `perlin_octaves` (src/maths/fun/noise.c), with a falloff to the edges so the
   land ends in sea or cliffs. Pure function `poly_height_generate(heights, size, seed)`.
 - `poly_height_at(heights, size, cell, x, z)`: the height on the triangle under a point (not bilinear: the surface
   the mesh draws, so feet never float or sink). The mesh, collisions and spawning all use it.

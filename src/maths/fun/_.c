@@ -1,4 +1,3 @@
-#include "zox_rand.c"
 #include "byte.c"
 #include "byte2.c"
 #include "byte3.c"
@@ -17,6 +16,7 @@
 #include "int2.c"
 #include "int3.c"
 #include "int4.c"
+#include "uint2.c"
 #include "ushort3.c"
 #include "noise.c"
 #include "noise_2.c"

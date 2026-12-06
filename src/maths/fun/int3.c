@@ -162,3 +162,27 @@ static inline int* int3_axis(int3* v, byte axis) {
 static inline int int3_dot(const int3 a, const int3 b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
+
+static inline int3 get_direction_int3(byte i) {
+    if (i >= 6) return int3_zero;
+    const int3 directions[] = {
+        int3_left,
+        int3_right,
+        int3_down,
+        int3_up,
+        int3_backward,
+        int3_forward
+    };
+    return directions[i];
+}
+
+static inline int2 get_direction_int2(byte i) {
+    if (i >= 4) return int2_zero;
+    const int2 directions[] = {
+        int2_left_,
+        int2_right_,
+        int2_backward_,
+        int2_forward_
+    };
+    return directions[i];
+}

@@ -30,7 +30,7 @@ def shared_functions(signatures, modules):
 def render(lines, modules, signatures):
     declarations = defaultdict(list)
     chunks = defaultdict(list)
-    maths = []
+    maths = defaultdict(list)
     owner = None
     for line in lines:
         marker = re.match(r'^# \d+ "([^"]+)"', line)
@@ -39,8 +39,8 @@ def render(lines, modules, signatures):
             owner = next((parent for parent in path.parents if parent in modules), None)
             shared = path.name in {"component_types.c", "component_ids.c", "spinlock_type.c"}
         elif owner:
-            if Path("src/_/maths") in path.parents:
-                maths.append(line)
+            if (Path("src/_/maths") in path.parents and path.name != "zox_rand.c") or owner == Path("src/maths"):
+                maths[owner].append(line)
             if not shared:
                 chunks[owner].append(line)
             for kind, args in re.findall(r'\bzox_header_(tag|component|value)\(([^()]*)\)', line):
@@ -98,24 +98,25 @@ def render(lines, modules, signatures):
         output[module].append(prototype)
     # Preserve the compiler's definition order for inline maths and constants.
     # The preprocessor has already removed comments and expanded math macros.
-    maths_source = ''.join(maths)
     entries = {}
-    for match in re.finditer(r'^static inline [\w *]+?\b(\w+)\s*\([^;{}]*\)\s*\{.*?^\}', maths_source, re.M | re.S):
-        entries[match[1]] = (match.start(), match[0])
-    for match in re.finditer(r'^static const \w+ (\w+)\s*=\s*[^;]+;', maths_source, re.M):
-        entries[match[1]] = (match.start(), match[0])
+    for module, lines in maths.items():
+        maths_source = ''.join(lines)
+        for match in re.finditer(r'^static inline [\w *]+?\b(\w+)\s*\([^;{}]*\)\s*\{.*?^\}', maths_source, re.M | re.S):
+            entries[match[1]] = (module, match.start(), match[0])
+        for match in re.finditer(r'^static const \w+ (\w+)\s*=\s*[^;]+;', maths_source, re.M):
+            entries[match[1]] = (module, match.start(), match[0])
     required = set()
     references = " ".join(path.read_text() for path in Path("src/transforms").rglob("*.c"))
     pending = set(re.findall(r'\b\w+\b', references)) & entries.keys()
     while pending:
         name = pending.pop()
         required.add(name)
-        words = set(re.findall(r'\b\w+\b', entries[name][1]))
+        words = set(re.findall(r'\b\w+\b', entries[name][2]))
         pending.update((words & entries.keys()) - required)
-    for _, definition in sorted(entries[name] for name in required):
+    for module, _, definition in sorted(entries[name] for name in required):
         for word in re.findall(r'\b\w+\b', definition):
             emit_type(word)
-        output[Path("src/_")].append(definition)
+        output[module].append(definition)
     for module, body in output.items():
         for declaration in body:
             for line in declaration.splitlines():

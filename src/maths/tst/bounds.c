@@ -1,4 +1,4 @@
-// tst: maths_bounds, boxes (src/_/maths/bounds): points in them, rays through them, pure logic
+// tst: maths_bounds, boxes (src/maths/bounds): points in them, rays through them, pure logic
 //  - point_in_aabb: inside, on the faces, just outside each face
 //  - ray_intersects_aabb: rays from outside at the box's middle hit it at its face's distance; rays aimed away,
 //      or passing beside it, miss; a ray from inside hits (its entry clamped to 0)

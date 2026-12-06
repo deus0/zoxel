@@ -49,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: ['_', octrees, transforms]
+        module: ['_', maths, octrees, transforms]
     steps:
       - uses: actions/checkout@v7
       - name: check isolation diagnostics

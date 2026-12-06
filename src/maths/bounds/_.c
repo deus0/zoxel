@@ -1,4 +1,3 @@
-#include "bounds.c"
 #include "aabb.c"
 
 byte is_bounds_in_position_bounds(const float6 limits, const bounds b) {

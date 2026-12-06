@@ -1,16 +1,5 @@
-/* *
- *  Zox Maths
- *
- *      - This just adds our data types together in mathematical ways
- *      - pure util functions
- *      - todo: put data and fun into util sub folder
- *
- *      - NOTE: Zox uses Column Major Matrix (as opposed to Row Major)
- *
- * */
-#include "dat/constants.c"
+// Fundamental values and the operations used by Core.
 #include "dat/_.c"
-#include "fun/_.c"
-// #include "tst/test_quadrants.c"
-#include "bounds/_.c"
-#include "planes/_.c"
+#include "fun/core.c"
+__thread uint zox_rand_state = 2463534242u;
+#include "fun/zox_rand.c"

@@ -1,4 +1,4 @@
-// tst: maths_matrices, float4x4 (src/_/maths/fun/float4x4.c), pure logic, ready on the first frame
+// tst: maths_matrices, float4x4 (src/maths/fun/float4x4.c), pure logic, ready on the first frame
 //  - a transform (position, rotation, scale) moves a point as the quaternion turns it, scales it, then moves it
 //  - multiply(a, b) is a then b (the model, then the camera: render_chunks.c): (a b) v = b (a v); identity changes nothing
 //  - inverse undoes: m^-1 m = identity, for transforms with and without scale; inverse_safe agrees

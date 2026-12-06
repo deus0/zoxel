@@ -10,6 +10,3 @@
 
 extern int zox_tst_checks, zox_tst_fails;
 extern const char* zox_tst_waiting;
-#ifdef zox_tests
-float zox_tst_maths_error4(float4 a, float4 b);
-#endif

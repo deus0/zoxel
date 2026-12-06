@@ -29,9 +29,9 @@ uint get_string_hash(string_data input) {
         // Handle error: invalid input
         return 0; // or some other error code
     }
-    uint hash = 5381; // djb2 initial hash constant
+    uint result = 5381; // djb2 initial hash constant
     for (int i = 0; i < input.length; i++) {
-        hash = ((hash << 5) + hash) + (uint) input.value[i];
+        result = ((result << 5) + result) + (uint) input.value[i];
     }
-    return hash;
+    return result;
 }

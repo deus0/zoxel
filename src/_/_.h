@@ -20,7 +20,6 @@
 #include "flecs/mcr/module_registration.c"
 #include "flecs/mcr/entity_interface.c"
 #include "flecs/mcr/dirty.c"
-#include "maths/dat/angles.c"
 #include "flecs/dat/phase_interface.c"
 #include "tst/check.c"
 #include "flecs/comm/arrayd.c"
@@ -175,7 +174,6 @@ byte add_to_InitializeEvent(InitializeEvent *component, void (*fun) (ecs *, enti
 typedef struct {
     float3 center, extents;
 } bounds;
-float3 calculate_aabb_extents(float3 bounds, float4 q);
 typedef struct {
     float3 normal;
     float distance;
@@ -183,7 +181,6 @@ typedef struct {
 typedef struct {
     double x, y, z;
 } double3;
-plane calculate_plane_from_points_d3(const double3 a, const double3 b, const double3 c);
 char *concat_file_path(const char *path1, const char *path2);
 typedef struct int2_hashmap_pair int2_hashmap_pair;
 typedef pthread_rwlock_t zox_lock;
@@ -225,8 +222,6 @@ int *finalize_arrayd_int(int_array_d *dynamic_array);
 void float2_array_d_add(float2_array_d *dynamic_array, float2 array_entry);
 void float3_array_d_add(float3_array_d *dynamic_array, float3 array_entry);
 void float4x4_array_d_add(float4x4_array_d *dynamic_array, float4x4 array_entry);
-float4x4 float4x4_inverse(const float4x4 matrix);
-float4x4 float4x4_inverse_safe(const float4x4 m);
 typedef struct FileList {
     char **files;
     char **filenames;
@@ -242,14 +237,10 @@ char *get_folder_name(const char *path);
 void get_home_directory(char *path, size_t size);
 void get_save_directory(const char *game, char *path, size_t size);
 byte get_save_games(const char *game, char ***dirs, byte *count);
-uint get_unique_time_seed(void);
 byte has_path_directory(const char *path);
 byte has_save_game_directory(const char *game);
 byte has_save_game_file(const char *game_path, const char *filename);
-uint hash(uint x, uint y, uint seed);
 void initialize_DoubleData(DoubleData *ptr, int length);
-int2 int2_divide1(int2 input, int div);
-int2 int2_divide_int(int2 input, int div);
 void int2_hashmap_add(int2_hashmap *map, int2 key_raw, entity value);
 entity int2_hashmap_get(int2_hashmap *map, int2 key_raw);
 void int2_hashmap_remove(int2_hashmap *map, int2 key_raw);
@@ -260,26 +251,16 @@ void int_array_d_add(int_array_d *dynamic_array, int array_entry);
 void int_hashmap_add(int_hashmap *map, int key_raw, entity value);
 void int_hashmap_dispose(int_hashmap *map);
 byte int_hashmap_has(int_hashmap *map, int key_raw);
-byte is_bounds_in_position_bounds(const float6 limits, const bounds b);
-byte is_in_frustum(const plane *planes, bounds b, byte inwards);
 byte is_on_phosh(void);
 char *join_path(const char *base, const char *name);
 char *join_paths(const char *base, const char *folder);
 void main_loop(ecs *world);
-uint mix(uint a, uint b, uint c);
 typedef struct {
     const char *value;
     int length;
 } string_data;
 string_data new_string_data(const char *value);
 string_data new_string_data_clone(char *value);
-double perlin_octaves(double x, double y, double f, uint seed, int octaves);
-float quaternion_angle(float4 q);
-float4 quaternion_normalize2(float4 q);
-float4 quaternion_slerp(float4 q1, float4 q2, float t);
-int rand_range(int min, int max);
-float randf_range(float min, float max);
-byte ray_intersects_aabb(float3 ray_origin, float3 ray_direction, bounds box, float *tmin, float *tmax);
 byte reverse_direction(byte d);
 void run_hook_files_load(ecs *world);
 void run_hook_on_boot(ecs *world, entity app);
@@ -288,7 +269,6 @@ void run_hook_terminal_command(ecs *world, char **args, int count);
 void set_ZoxName(ecs *world, entity e, const char *value);
 void set_bit(byte *value, byte index, byte new_state);
 void set_cpu_tier2(byte cores);
-void set_noise_seed(uint seed);
 void string_hashmap_add(string_hashmap *map, string_data key_raw, entity value);
 void string_hashmap_dispose(string_hashmap *map);
 entity string_hashmap_get(string_hashmap *map, string_data key_raw);
@@ -300,7 +280,6 @@ byte zox_copy_file(const char *from, const char *to);
 char *zox_copy_string(const char *src);
 ecs *zox_ecs(int argc, char **argv);
 void zox_ecs_settings(ecs *world, byte fps, byte cores);
-double zox_fmod(double x, double y);
 entity zox_get_child_by_id(ecs *world, entity parent, entity id);
 entity zox_get_child_by_id_recursive(ecs *world, entity parent, entity id);
 uint zox_get_children_by_id_recursive(ecs *world, entity parent, entity *entities, uint capacity, entity id, uint count);
@@ -363,254 +342,14 @@ static const float4x4 float4x4_identity = {
     { 0.0f, 0.0f, 1.0f, 0.0f },
     { 0.0f, 0.0f, 0.0f, 1.0f }
 };
-static inline byte float2_equals(float2 a, float2 b) {
-    return a.x == b.x && a.y == b.y;
-}
-static inline float2 float2_multiply(float2 a, float2 b) {
-    return (float2) { a.x * b.x, a.y * b.y };
-}
-static inline void float2_add_float2_p(float2 *input, const float2 add) {
-    input->x += add.x;
-    input->y += add.y;
-}
-static inline float2 float2_divide(float2 input, float2 div) {
-    if (!div.x) {
-        div.x = 1;
-    }
-    if (!div.y) {
-        div.y = 1;
-    }
-    return (float2) { input.x / div.x, input.y / div.y };
-}
-static inline float2 float2_add(const float2 a, const float2 b) {
-    return (float2) { a.x + b.x, a.y + b.y };
-}
-static inline float2 float2_single(float v) {
-    return (float2) { v, v };
-}
-static inline float2 float2_rotate(float2 v, float angle) {
-    float s = sinf(angle);
-    float c = cosf(angle);
-    return (float2) {
-        v.x * c - v.y * s,
-        v.x * s + v.y * c
-    };
+static inline int int_min(int a, int b) {
+    return a < b ? a : b;
 }
 static inline byte float3_equals(float3 a, float3 b) {
     return a.x == b.x && a.y == b.y && a.z == b.z;
 }
-static inline float3 float3_single(float input) {
-    return (float3) { input, input, input };
-}
-static inline float3 float3_scale(float3 v, float u) {
-    return (float3) {
-        v.x * u,
-        v.y * u,
-        v.z * u
-    };
-}
-static inline float3 float3_add(const float3 a, const float3 b) {
-    return (float3) { a.x + b.x, a.y + b.y, a.z + b.z };
-}
-static inline float3 float3_subtract(float3 inputA, float3 inputB) {
-    return (float3) { inputA.x - inputB.x, inputA.y - inputB.y, inputA.z - inputB.z };
-}
-static inline float3 float3_multiply(float3 a, float3 b) {
-    return (float3) { a.x * b.x, a.y * b.y, a.z * b.z };
-}
-static inline void float3_add_float3_p(float3* a, const float3 b) {
-    a->x += b.x;
-    a->y += b.y;
-    a->z += b.z;
-}
-static inline float3 float3_cross(float3 a, float3 b) {
-    return (float3) { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x };
-}
-static inline float float3_dot(float3 a, float3 b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-static inline float float3_length(float3 v) {
-    return sqrt(float3_dot(v, v));
-}
-static inline byte float4_equals(float4 a, float4 b) {
-    return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
-}
-static inline float4 float4_divide_float(float4 input, float div) {
-    return (float4) { input.x / div, input.y / div, input.z / div, input.w / div };
-}
-static inline float4 float4_normalize(float4 q) {
-    float length = sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
-    return float4_divide_float(q, length);
-}
-static inline void quaternion_rotate_quaternion_p(float4 *output, float4 q2) {
-    float4 q1 = *output;
-    output->w = q1.w * q2.w - q1.x * q2.x - q1.y * q2.y - q1.z * q2.z;
-    output->x = q1.w * q2.x + q1.x * q2.w + q1.y * q2.z - q1.z * q2.y;
-    output->y = q1.w * q2.y - q1.x * q2.z + q1.y * q2.w + q1.z * q2.x;
-    output->z = q1.w * q2.z + q1.x * q2.y - q1.y * q2.x + q1.z * q2.w;
-}
-static inline float4 quaternion_rotate(float4 q1, float4 q2) {
-    float4 output;
-    output.w = q1.w * q2.w - q1.x * q2.x - q1.y * q2.y - q1.z * q2.z;
-    output.x = q1.w * q2.x + q1.x * q2.w + q1.y * q2.z - q1.z * q2.y;
-    output.y = q1.w * q2.y - q1.x * q2.z + q1.y * q2.w + q1.z * q2.x;
-    output.z = q1.w * q2.z + q1.x * q2.y - q1.y * q2.x + q1.z * q2.w;
-    return output;
-}
-static inline float3 float4_xyz(float4 input) {
-    return (float3) { input.x, input.y, input.z };
-}
-static inline float3 float4_rotate_float3(float4 rotation, float3 value) {
-    float3 rotationXYZ = float4_xyz(rotation);
-    float3 t = float3_scale(float3_cross(rotationXYZ, value), 2.0f);
-    float3 crossB = float3_cross(rotationXYZ, t);
-    float3 scaledT = float3_scale(t, rotation.w);
-    return float3_add(value, float3_add(scaledT, crossB));
-}
-static inline void float4_rotate_float3_p(float4 rotation, float3 *value) {
-    float3 rotationXYZ = float4_xyz(rotation);
-    float3 t = float3_scale(float3_cross(rotationXYZ, (float3) { value->x, value->y, value->z }), 2.0f);
-    float3 crossB = float3_cross(rotationXYZ, t);
-    float3 scaledT = float3_scale(t, rotation.w);
-    float3_add_float3_p(value, float3_add(scaledT, crossB));
-}
-static inline float4x4 float4x4_multiply(float4x4 a, float4x4 b) {
-    float4x4 c = float4x4_zero;
-    float* a2 = (float*) &a;
-    float* b2 = (float*) &b;
-    float* c2 = (float*) &c;
-    for (unsigned j = 0; j < 16; j++) {
-        unsigned i = j % 4;
-        unsigned j4 = j & 12;
-        c2[j] = a2[j4 + 0] * b2[i + 0] + a2[j4 + 1] * b2[i + 4]
-            + a2[j4 + 2] * b2[i + 8] + a2[j4 + 3] * b2[i + 12];
-    }
-    return c;
-}
-static inline int int_min(int a, int b) {
-    return a < b ? a : b;
-}
-static inline float2 int2_to_float2(int2 input) {
-    return (float2) { (float) input.x, (float) input.y };
-}
-static inline float3 float2_to_float3(float2 v) {
-    return (float3) { v.x, v.y, 0 };
-}
-static inline float4 quaternion_from_euler(float3 euler) {
-    float roll = euler.x;
-    float pitch = euler.y;
-    float yaw = euler.z;
-    float cy = cos(yaw * 0.5f);
-    float sy = sin(yaw * 0.5f);
-    float cp = cos(pitch * 0.5f);
-    float sp = sin(pitch * 0.5f);
-    float cr = cos(roll * 0.5f);
-    float sr = sin(roll * 0.5f);
-    float4 q;
-    q.w = cr * cp * cy + sr * sp * sy;
-    q.x = sr * cp * cy - cr * sp * sy;
-    q.y = cr * sp * cy + sr * cp * sy;
-    q.z = cr * cp * sy - sr * sp * cy;
-    return q;
-}
-static inline float4 quaternion_from_axis_angle(float3 v, float a) {
-    float4 q;
-    float s = sin(a / 2.0f);
-    q.x = v.x * s;
-    q.y = v.y * s;
-    q.z = v.z * s;
-    q.w = cos(a / 2.0f);
-    return q;
-}
-static inline float4 rotation2_to_quaternion(float rotation) {
-    float half = rotation * 0.5f;
-    return (float4) {
-        0.0f,
-        0.0f,
-        sinf(half),
-        cosf(half)
-    };
-}
-static inline float4x4 float4x4_position(const float3 position) {
-    float4x4 matrix = float4x4_identity;
-    matrix.w.x = position.x;
-    matrix.w.y = position.y;
-    matrix.w.z = position.z;
-    return matrix;
-}
-static inline float4x4 float4x4_scale(float scale) {
-    float4x4 m = float4x4_identity;
-    m.x.x = scale;
-    m.y.y = scale;
-    m.z.z = scale;
-    return m;
-}
-static inline float4x4 float4x4_scale2(float2 scale) {
-    float4x4 m = float4x4_identity;
-    m.x.x = scale.x;
-    m.y.y = scale.y;
-    return m;
-}
-static inline float4x4 float4x4_scale3(float3 scale) {
-    float4x4 m = float4x4_identity;
-    m.x.x = scale.x;
-    m.y.y = scale.y;
-    m.z.z = scale.z;
-    return m;
-}
-static inline float4x4 float4x4_rotation(const float4 rotation) {
-    float4x4 m = float4x4_identity;
-    float xx = 2.0 * rotation.x * rotation.x;
-    float xy = 2.0 * rotation.x * rotation.y;
-    float xz = 2.0 * rotation.x * rotation.z;
-    float yy = 2.0 * rotation.y * rotation.y;
-    float yz = 2.0 * rotation.y * rotation.z;
-    float zz = 2.0 * rotation.z * rotation.z;
-    float wx = 2.0 * rotation.w * rotation.x;
-    float wy = 2.0 * rotation.w * rotation.y;
-    float wz = 2.0 * rotation.w * rotation.z;
-    m.x.x = (1.0 - yy - zz);
-    m.x.y = (xy + wz);
-    m.x.z = (xz - wy);
-    m.y.x = (xy - wz);
-    m.y.y = (1.0 - xx - zz);
-    m.y.z = (yz + wx);
-    m.z.x = (xz + wy);
-    m.z.y = (yz - wx);
-    m.z.z = (1.0 - xx - yy);
-    return m;
-}
-static inline float4x4 float4x4_transform(float3 position,float4 rotation) {
-    float4x4 position_matrix = float4x4_position(position);
-    float4x4 rotation_matrix = float4x4_rotation(float4_normalize(rotation));
-    return float4x4_multiply(rotation_matrix, position_matrix);
-}
-static inline float4x4 float4x4_transform_scale(float3 position, float4 rotation, float scale) {
-    float4x4 position_m = float4x4_position(position);
-    float4x4 rotation_m = float4x4_rotation(rotation);
-    float4x4 scale_m = float4x4_scale(scale);
-    return float4x4_multiply(scale_m, float4x4_multiply(rotation_m, position_m));
-}
-static inline float4x4 float4x4_transform_scale3(float3 position, float4 rotation, float3 scale) {
-    float4x4 position_m = float4x4_position(position);
-    float4x4 rotation_m = float4x4_rotation(rotation);
-    float4x4 scale_m = float4x4_scale3(scale);
-    return float4x4_multiply(scale_m, float4x4_multiply(rotation_m, position_m));
-}
-static inline float3 float4x4_multiply_float3(float4x4 mat, float3 point) {
-    float3 result;
-    result.x = mat.x.x * point.x + mat.y.x * point.y + mat.z.x * point.z + mat.w.x;
-    result.y = mat.x.y * point.x + mat.y.y * point.y + mat.z.y * point.z + mat.w.y;
-    result.z = mat.x.z * point.x + mat.y.z * point.y + mat.z.z * point.z + mat.w.z;
-    return result;
-}
-static inline float4x4 float4x4_transform_scale2(float3 position, float4 rotation, float2 scale) {
-    float4x4 position_m = float4x4_position(position);
-    float4x4 rotation_m = float4x4_rotation(rotation);
-    float4x4 scale_m = float4x4_scale2(scale);
-    return float4x4_multiply(scale_m, float4x4_multiply(rotation_m, position_m));
-}
 
+#include "maths/fun/zox_rand.c"
 #include "flecs/mcr/system_interface.c"
 #include "timing/_.h"
 

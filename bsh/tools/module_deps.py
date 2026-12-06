@@ -55,8 +55,11 @@ def compile_order(modules):
              "-Dzox_linux", "-Dzox_debug", "-Dzox_tests", "-Dzox_logs",
              "-Dzox_opengl", "-Dzox_sdl", "-Dzox_sdl3", "-Dflecssource"]
     prefix = ['#include "defines.c"', '#include "includes.c"', '#include "_/_.c"']
-    pending = set(modules)
-    order = []
+    # Maths seeds the noise table and random stream before higher modules import.
+    prefix.append('#include "controllers/tst/fixtures.h"')
+    prefix.append('#include "maths/_.c"')
+    pending = set(modules) - {"maths"}
+    order = ["maths"]
     with tempfile.TemporaryDirectory() as directory, ThreadPoolExecutor(4) as pool:
         header = Path(directory) / "prefix.h"
         def probe(module):
