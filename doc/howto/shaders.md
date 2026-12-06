@@ -3,6 +3,14 @@
 Shaders are GLSL files in [res/shaders](../../res/shaders), a `.vert` and a `.frag`. The same source builds for OpenGL,
 OpenGL ES (android, web) and Vulkan (compiled to SPIR-V by shaderc, src/graphics/vulkan/fun/shaders.c).
 
+## Source and resource entities
+
+Each loaded source file is an entity with a variable-length `ShaderSource` string. A compiled shader links to those files
+with `ShaderVertexLink` and `ShaderFragmentLink`; either source can be shared. A material links its compiled shader with
+`ShaderLink`, and holds its `MaterialGPULink`. There are no global source arrays or byte source indices. GPU restoration
+recompiles through the source links, then relinks materials and their uniforms. `gpu_restore` covers this flow and shared
+sources.
+
 ## What's added as a shader loads
 
 You don't write a `#version` line, a precision, or the camera's uniforms. The loader adds them, in this order, before

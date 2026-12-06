@@ -61,12 +61,7 @@ uint generate_ubo(gint binding_point) {
 }*/
 
 entity spawn_material_vox_instance(ecs* world) {
-    const byte shader_index = get_new_shader_source_index();
-    char* vert = get_shader_source(world, "vox_instance.vert");
-    char* frag = get_shader_source(world, "vox_instance.frag");
-    shader_verts[shader_index] = vert;
-    shader_frags[shader_index] = frag;
-    entity shader = spawn_shader(world, shader_index);
+    const entity shader = spawn_shader_source(world, "shader_vox_instance", "vox_instance.vert", "vox_instance.frag");
     if (!shader) {
         zox_loge("[shader_vox_instance] failed to spawn")
         return 0;

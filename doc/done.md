@@ -4,6 +4,10 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-06
+- [x] Shader source entities: variable-length `ShaderSource` file entities now back every compiled shader through
+  `ShaderVertexLink` and `ShaderFragmentLink`, replacing the global vertex/fragment arrays and byte indices. Materials
+  retain their entity `ShaderLink`; restoration recompiles from the same links. Zixel's `gpu_restore` passes 38 checks,
+  including shared fragment sources, distinct vertex sources, uniform relocation and unchanged restored colours
 - [x] Zixel material2 restoration: verified `gpu_restore_rendering2` already restores the shared textured2D material and
   relocates its uniforms. `gpu_restore` now checks `MaterialTextured2D` as well as the 3D material; running it against
   Zixel passes 35 checks, with every resource restored and no screenshot colour change

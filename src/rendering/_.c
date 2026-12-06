@@ -16,6 +16,7 @@ byte zox_new_ui_renderer = 1;
 #include "pre/_.c"
 #include "sys/_.c"
 #include "shd/_.c"
+#include "fun/gpu_links.c"
 #include "dbg/_.c"
 #include "rendering2/_.c"
 #include "rendering3/_.c"

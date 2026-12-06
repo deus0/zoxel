@@ -37,8 +37,9 @@ zoxc_byte(MaxRenderDepth);
 zoxc_byte(RenderDistance);
 // Links
 zox_tag(MaterialLink);
-zoxc_byte(ShaderSourceIndex);
-zox_tag(ShaderLink); // links to a shader entity
+zox_tag(ShaderLink);
+zox_tag(ShaderVertexLink);
+zox_tag(ShaderFragmentLink); // links to a shader entity
 zox_tag(InstanceLink);     // links an instance renderer to the lod mesh it draws
 zox_tag(RendererLink);     // links to a child renderer, i.e. a characters instance renderer
 // Models
@@ -130,11 +131,12 @@ void zox_components_rendering(ecs *world) {
     zoxd_float(BlockBrightness);
     zoxd_float(Alpha);
     // Links
-    zoxd_byte(ShaderSourceIndex);
     zoxd_nf_link(MaterialLink);
     zoxd_nf_link(InstanceLink);
     zoxd_nf_link(RendererLink);
     zoxd_nf_link(ShaderLink);
+    zoxd_nf_link(ShaderVertexLink);
+    zoxd_nf_link(ShaderFragmentLink);
     zoxd_nf_link(ModelLink);
     // Render Data
     zoxd_uint(MeshRenderCount);

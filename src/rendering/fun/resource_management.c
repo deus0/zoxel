@@ -1,5 +1,12 @@
 // Entities whose GPU resources must be restored: disposal released their links, or initialization was skipped while
 // disposed. Other zero links stay zero; a dirty mesh does not imply its initialization was interrupted.
+entity_array_d* disposed_meshes = NULL;
+entity_array_d* disposed_uvs = NULL;
+entity_array_d* disposed_colors = NULL;
+entity_array_d* disposed_textures = NULL;
+entity_array_d* disposed_shaders = NULL;
+entity_array_d* disposed_materials = NULL;
+
 static inline void zox_disposed_add(entity_array_d** list, entity e) {
     if (!*list) {
         *list = create_entity_array_d(initial_dynamic_array_size);

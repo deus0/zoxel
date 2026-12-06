@@ -1,10 +1,3 @@
-entity_array_d* disposed_meshes = NULL;
-entity_array_d* disposed_uvs = NULL;
-entity_array_d* disposed_colors = NULL;
-entity_array_d* disposed_textures = NULL;
-entity_array_d* disposed_shaders = NULL;
-entity_array_d* disposed_materials = NULL;
-
 // lets go of every mesh, texture, shader and material on the gpu
 void gpu_dispose_rendering(ecs* world) {
     zox_each_begin(MeshGPULink);
@@ -71,9 +64,10 @@ void gpu_restore_rendering(ecs* world) {
         texture->value = spawn_gpu_texture_buffer();
     zox_disposed_end(disposed_textures);
     zox_disposed_begin(disposed_shaders, ShaderGPULink, shader);
-        const ShaderSourceIndex* index = zox_get(e, ShaderSourceIndex);
-        if (!index || index->value >= zox_max_shaders) continue;
-        shader->value = zox_gpu_compile_shader(shader_verts[index->value], shader_frags[index->value]);
+        char* vert = get_linked_shader_source(world, e, zox_id(ShaderVertexLink));
+        char* frag = get_linked_shader_source(world, e, zox_id(ShaderFragmentLink));
+        if (!vert || !frag) continue;
+        shader->value = zox_gpu_compile_shader(vert, frag);
     zox_disposed_end(disposed_shaders);
     zox_disposed_begin(disposed_materials, MaterialGPULink, material);
         const entity shader = zox_get_link(world, e, ShaderLink);

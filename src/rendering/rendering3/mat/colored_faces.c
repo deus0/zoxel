@@ -32,10 +32,7 @@ MaterialColoredFaces3D create_MaterialColoredFaces3D(guint material) {
 }
 
 entity spawn_material_colored3D_faces(ecs *world) {
-    const byte shader_index = get_new_shader_source_index();
-    shader_verts[shader_index] = get_shader_source(world, "colored3D_faces.vert");
-    shader_frags[shader_index] = get_shader_source(world, "colored3D_faces.frag");
-    const entity shader = spawn_shader(world, shader_index);
+    const entity shader = spawn_shader_source(world, "shader_colored3D_faces", "colored3D_faces.vert", "colored3D_faces.frag");
     if (!shader) {
         zox_loge("[shader_colored3D_faces] failed to spawn")
         return 0;

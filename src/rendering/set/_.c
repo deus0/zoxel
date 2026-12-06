@@ -5,4 +5,3 @@ byte max_render_loop_orders = 16;
 #include "fog.c"
 #include "light.c"
 #include "hooks.c"
-#include "shaders.c"

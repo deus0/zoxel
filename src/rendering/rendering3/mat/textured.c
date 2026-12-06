@@ -27,40 +27,17 @@ MaterialTextured3D create_MaterialTextured3D(guint material) {
 }
 
 entity spawn_shader_textured3D(ecs *world) {
-    byte shader_index = get_new_shader_source_index();
-    char* vert = get_shader_source(world, "textured3D.vert");
-    char* frag = get_shader_source(world, "textured3D.frag");
-    shader_verts[shader_index] = vert;
-    shader_frags[shader_index] = frag;
-    entity e = spawn_shader(world, shader_index);
-    if (!e) {
-        zox_loge("[shader_textured3D] failed to spawn")
-        return 0;
-    }
-    zox_name("shader_textured3");
-    return e;
+    return spawn_shader_source(world, "shader_textured3", "textured3D.vert", "textured3D.frag");
 }
 
 // a see through texture drawn over a surface, blended (a block's textured cracks, textured_transparent_render_system)
 entity spawn_shader_textured3_overlay(ecs *world) {
-    byte shader_index = get_new_shader_source_index();
-    shader_verts[shader_index] = get_shader_source(world, "textured3D.vert");
-    shader_frags[shader_index] = get_shader_source(world, "textured3_overlay.frag");
-    entity e = spawn_shader(world, shader_index);
-    if (!e) {
-        zox_loge("[shader_textured3_overlay] failed to spawn")
-        return 0;
-    }
-    zox_name("shader_textured3_overlay");
-    return e;
+    return spawn_shader_source(world, "shader_textured3_overlay", "textured3D.vert", "textured3_overlay.frag");
 }
 
 // the 3D uis' material: textured3D's fragment, an unlit vertex (no sky light: they're not in the world)
 entity spawn_material_element3(ecs *world) {
-    const byte shader_index = get_new_shader_source_index();
-    shader_verts[shader_index] = get_shader_source(world, "textured3D_unlit.vert");
-    shader_frags[shader_index] = get_shader_source(world, "textured3D.frag");
-    entity shader = spawn_shader(world, shader_index);
+    const entity shader = spawn_shader_source(world, "shader_element3", "textured3D_unlit.vert", "textured3D.frag");
     if (!shader) {
         zox_loge("[shader_element3] failed to spawn")
         return 0;

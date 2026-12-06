@@ -40,16 +40,11 @@ static inline void clear_ui_layers() {
 }
 
 entity spawn_material_matrixui(ecs* world) {
-    byte shader_index = get_new_shader_source_index();
     uint material;
-    char* vert = get_shader_source(world, "matrixui.vert");
-    char* frag = get_shader_source(world, "textured2D.frag");
-    shader_verts[shader_index] = vert;
-    shader_frags[shader_index] = frag;
-    entity shader = spawn_shader(world, shader_index);
+    entity shader = spawn_shader_source(world, "shader_matrixui", "matrixui.vert", "textured2D.frag");
     shader_matrixui = shader;
     if (!shader) {
-        zox_loge("=> [spawn_shader_textured2D] Failed:\n%s", vert);
+        zox_loge("=> [spawn_shader_textured2D] Failed");
         return 0;
     }
     zox_set_unique_name(shader, "shader_matrixui");

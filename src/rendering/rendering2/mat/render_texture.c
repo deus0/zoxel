@@ -25,14 +25,10 @@ entity spawn_material_render_texture(ecs* world, byte is_alpha) {
     char* frag_filename = is_alpha ?
         "render_texture_rgba.frag" :
         "render_texture_rgb.frag";
-    entity shader;
     guint2 shader_ids;
-    byte shader_index = get_new_shader_source_index();
-    char* vert = get_shader_source(world, "matrixui.vert");
-    char* frag = get_shader_source(world, frag_filename);
-    shader_verts[shader_index] = vert;
-    shader_frags[shader_index] = frag;
-    shader = spawn_shader_new(world, shader_index, &shader_ids);
+    const entity vertex = get_shader_source_entity(world, "matrixui.vert");
+    const entity fragment = get_shader_source_entity(world, frag_filename);
+    const entity shader = spawn_shader_new(world, vertex, fragment, &shader_ids);
     if (!shader) {
         zox_loge("[spawn_material_render_texture] failed to spawn [shader]");
         return 0;

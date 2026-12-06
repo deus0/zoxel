@@ -21,10 +21,9 @@ entity spawn_material(
     guint gpu_material = spawn_gpu_material_program(shader_value);
 #ifdef zox_verbose
     if (!gpu_material && is_verbose) {
-        const ShaderSourceIndex* index = zox_get(shader, ShaderSourceIndex);
         zox_logv("### [%s] ###", zox_get_name(shader));
-        zox_logv("   .vert\n%s", shader_verts[index->value]);
-        zox_logv("   .frag\n%s", shader_frags[index->value]);
+        zox_logv("   .vert\n%s", get_linked_shader_source(world, shader, zox_id(ShaderVertexLink)));
+        zox_logv("   .frag\n%s", get_linked_shader_source(world, shader, zox_id(ShaderFragmentLink)));
         zox_logv("### ### ### ### ###");
         return e;
     }

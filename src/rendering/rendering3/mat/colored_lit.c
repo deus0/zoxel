@@ -21,10 +21,7 @@ MaterialColoredLit3D create_MaterialColoredLit3D(guint material) {
 }
 
 entity spawn_material_colored3D_lit(ecs *world) {
-    const byte shader_index = get_new_shader_source_index();
-    shader_verts[shader_index] = get_shader_source(world, "colored3D_lit.vert");
-    shader_frags[shader_index] = get_shader_source(world, "colored3D_lit.frag");
-    const entity shader = spawn_shader(world, shader_index);
+    const entity shader = spawn_shader_source(world, "shader_colored3D_lit", "colored3D_lit.vert", "colored3D_lit.frag");
     if (!shader) {
         zox_loge("[shader_colored3D_lit] failed to spawn")
         return 0;

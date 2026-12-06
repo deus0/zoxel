@@ -2,19 +2,7 @@ entity shader_textured2D = 0;
 entity material_textured2D = 0;
 
 entity spawn_shader_textured2D(ecs *world) {
-    byte shader_index = get_new_shader_source_index();
-    char* vert = get_shader_source(world, "textured2D.vert");
-    char* frag = get_shader_source(world, "textured2D.frag");
-    // char* frag = get_shader_source(world, "uv_debug.frag");
-    shader_verts[shader_index] = vert;
-    shader_frags[shader_index] = frag;
-    entity e = spawn_shader(world, shader_index);
-    if (!e) {
-        zox_loge("=> [spawn_shader_textured2D] Failed:\n%s", vert);
-        return 0;
-    }
-    zox_name("shader_textured2D");
-    return e;
+    return spawn_shader_source(world, "shader_textured2D", "textured2D.vert", "textured2D.frag");
 }
 
 entity spawn_material_textured2D(ecs *world) {

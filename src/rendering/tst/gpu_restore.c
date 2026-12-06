@@ -222,6 +222,16 @@ void zox_tst_gpu_restore_check(ecs* world) {
     zox_tst_check(!zox_tst_gr_errors, "opengl errors after restoring");
     zox_tst_check(zox_tst_gr_relocated, "restored, material_basic3D's uniform locations weren't looked up again");
     zox_tst_check(zox_tst_gr_relocated_2d, "restored, material_textured2D's uniform locations weren't looked up again");
+    const entity textured_shader = zox_get_link(world, material_textured2D, ShaderLink);
+    const entity vertex = zox_get_link(world, textured_shader, ShaderVertexLink);
+    const entity fragment = zox_get_link(world, textured_shader, ShaderFragmentLink);
+    const ShaderSource* source = zox_get(fragment, ShaderSource);
+    zox_tst_check(source && source->length > 1, "the textured shader has no linked fragment source");
+    const entity ui_shader = zox_get_link(world, material_matrixui, ShaderLink);
+    zox_tst_check(zox_get_link(world, ui_shader, ShaderVertexLink) != vertex,
+        "the ui and textured shaders unexpectedly share a vertex source");
+    zox_tst_check(zox_get_link(world, ui_shader, ShaderFragmentLink) == fragment,
+        "the ui and textured shaders don't share their fragment source");
     zox_log("[tst] [metric] screenshots' average colour: [%.1f] changed on its own, [%.1f] after a restore (tst/gpu_restore_b.ppm, c)",
         zox_tst_gr_moves, zox_tst_gr_changed);
     zox_tst_check(zox_tst_gr_changed <= zox_tst_gr_moves + 12, "restored, the picture's average colour changed [%.1f] (on its own [%.1f])",

@@ -14,18 +14,7 @@ MaterialBasic3D create_MaterialBasic3D(guint material) {
 }
 
 entity spawn_shader_basic3(ecs *world) {
-    byte shader_index = get_new_shader_source_index();
-    char* vert = get_shader_source(world, "basic3D.vert");
-    char* frag = get_shader_source(world, "basic3D.frag");
-    shader_verts[shader_index] = vert;
-    shader_frags[shader_index] = frag;
-    entity e = spawn_shader(world, shader_index);
-    if (!e) {
-        zox_loge("[shader_basic3] failed to spawn");
-        return 0;
-    }
-    zox_name("shader_basic3");
-    return e;
+    return spawn_shader_source(world, "shader_basic3", "basic3D.vert", "basic3D.frag");
 }
 
 entity spawn_material_basic3D(

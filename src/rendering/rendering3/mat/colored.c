@@ -25,18 +25,7 @@ MaterialColored3D create_MaterialColored3D(guint material) {
 }
 
 entity spawn_shader_colored3D(ecs *world) {
-    byte shader_index = get_new_shader_source_index();
-    char* vert = get_shader_source(world, "colored3D.vert");
-    char* frag = get_shader_source(world, "colored3D.frag");
-    shader_verts[shader_index] = vert;
-    shader_frags[shader_index] = frag;
-    entity e = spawn_shader(world, shader_index);
-    if (!e) {
-        zox_loge("[shader_colored3D] failed to spawn")
-        return 0;
-    }
-    zox_name("shader_colored3D")
-    return e;
+    return spawn_shader_source(world, "shader_colored3D", "colored3D.vert", "colored3D.frag");
 }
 
 entity spawn_material_colored3D(ecs *world) {
