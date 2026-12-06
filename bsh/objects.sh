@@ -26,8 +26,10 @@ compile_engine_objects() (
         name=${directory%%/*}
         printf '#include "%s"\n' "$source" >> "$stage/$name.c"
     done
-    printf '%s\n' '#undef zox_split_ids' '#include "src/defines.c"' '#include "src/includes.c"' \
+    if [[ -z $module_name ]] || grep -q '^#include "transforms/_.h"' "$cache/universe.h"; then
+        printf '%s\n' '#undef zox_split_ids' '#include "src/defines.c"' '#include "src/includes.c"' \
         '#include "src/_/_.h"' '#include "src/transforms/_.c"' > "$stage/transforms.c"
+    fi
     for unit in "$stage"/*.c; do
         [[ -f $unit ]] || continue
         source="$cache/${unit##*/}"

@@ -121,8 +121,28 @@ os="${host_os}"
 
 # Change based on Parsed Args #
 
-bin_filename="${game_name}"
-dflags+=" -Dzox_game=${game_name}"
+module_name=""
+for ((i=1; i <= $#; i++)); do
+    if [[ ${!i} == --module ]]; then
+        ((++i))
+        module_name=${!i-}
+        if [[ ! $module_name =~ ^[a-zA-Z_][a-zA-Z_0-9]*$ || ! -f src/$module_name/_.c ]]; then
+            echo "Expected --module <source module name>" >&2
+            exit 2
+        fi
+    fi
+done
+if [[ -n $module_name ]]; then
+    graphics_lib=headless
+    window_lib=headless
+    target_name="module_$module_name"
+    sources="src/module_main.c inc/flecs/flecs.c"
+    dflags+=" -Dzox_module_universe=$module_name"
+else
+    target_name=$game_name
+    dflags+=" -Dzox_game=${game_name}"
+fi
+bin_filename="${target_name}"
 # --nonet: without the game's net code (each module's net/ sub module), networking itself stays
 [[ " $* " == *" --nonet "* ]] && dflags+=" -Dzox_disable_net" && echo "+ Added [zox_disable_net]"
 
@@ -135,9 +155,15 @@ fi
 [[ "${graphics_lib}" == "headless" ]] && bin_filename="${bin_filename}-headless"
 [[ "${debug}" == "1" ]] && bin_filename="${bin_filename}-dev"
 
-bin_folder="${output_folder}/${game_name}_${os}_${arc}_${graphics_lib}_${window_lib}"
+bin_folder="${output_folder}/${target_name}_${os}_${arc}_${graphics_lib}_${window_lib}"
 [[ "${window_lib}" == "headless" ]] && bin_folder="${bin_folder}_headless"
 [[ "${debug}" == "1" ]] && bin_folder="${bin_folder}_dev"
+
+if [[ -n $module_name ]]; then
+    bin_folder="${output_folder}/${target_name}_${os}_${arc}"
+    bin_filename=$target_name
+    if [[ $debug == 1 ]]; then bin_folder+="_dev"; fi
+fi
 
 # --out <name>: builds to bin/<name>/<name>.bin, i.e. a release build while tests run the dev build
 out_name=""
@@ -402,12 +428,16 @@ echo "============================================================"
 echo "                         Z O X E L"
 echo "                    Universal Build System"
 echo "------------------------------------------------------------"
-echo "  Game     : ${game_name}"
+if [[ -n $module_name ]]; then
+    echo "  Module   : $module_name"
+else
+    echo "  Game     : $game_name"
+fi
 echo "  Platform : ${os}"
 echo "  Arch     : ${arc}"
 echo "  Graphics : ${graphics_lib}"
 echo "  Window   : ${window_lib}"
-echo "  SDL      : $(if [[ ${is_sdl3} == "1" ]]; then echo "SDL3"; else echo "SDL2"; fi)"
+[[ $window_lib != sdl ]] || echo "  SDL      : $(if [[ ${is_sdl3} == "1" ]]; then echo "SDL3"; else echo "SDL2"; fi)"
 echo "  Build    : $(if [[ ${debug} == "1" ]]; then echo "Debug"; else echo "Release"; fi)"
 echo "  Compiler : ${compiler}"
 
@@ -424,7 +454,7 @@ echo ""
 source bsh/objects.sh
 
 build_engine() {
-    if [[ ${is_dev_syntax} == 1 ]]; then
+    if [[ ${is_dev_syntax} == 1 && -z $module_name ]]; then
         ${compiler} ${cflags} ${sources} ${includes} ${dflags}
         return
     fi
@@ -435,6 +465,25 @@ build_engine() {
     local key
     key=$(printf '%s\n' "${compiler}" "${flags}" "${sources}" "${id_sources[*]}" "${libs}" | sha256sum)
     local cache="obj/${key%% *}"
+    if [[ -n $module_name ]]; then
+        mkdir -p "$cache"
+        local generated
+        generated=$(mktemp "$cache/universe.XXXXXX")
+        if ! bash bsh/tools/module_deps.sh --universe "$module_name" > "$generated"; then
+            rm -f "$generated"
+            return 1
+        fi
+        if cmp -s "$generated" "$cache/universe.h"; then
+            rm "$generated"
+        else
+            mv "$generated" "$cache/universe.h"
+        fi
+        flags+=" -Isrc -I$cache"
+        if [[ $is_dev_syntax == 1 ]]; then
+            $compiler $flags $sources
+            return
+        fi
+    fi
     compile_engine_objects
     local staged="${bin_path}.tmp.$$"
     cp "${cache}/engine" "${staged}"
@@ -461,11 +510,12 @@ if [[ " $* " == *" --check-modules "* ]]; then
 fi
 
 # Build checks need only the executable to verify linking.
-if [[ ${is_build_check} == "1" ]]; then
+if [[ ${is_build_check} == "1" || -n $module_name ]]; then
     mkdir -p "${bin_folder}"
     dflags+=" ${zox_extra_dflags-}"
     build_engine
     echo "+ Completed Build [${bin_path}]"
+    if [[ $is_run == 1 && $is_dev_syntax == 0 ]]; then "$bin_path"; fi
     exit 0
 fi
 

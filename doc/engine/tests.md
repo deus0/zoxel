@@ -245,3 +245,19 @@ The full list with descriptions: the comment at the top of each test, or `bash b
   streamer: spawn_streamer, or a camera (spawn_viewport_camera, prefab_add_streamer, StreamLink to the terrain),
   with StreamerLevel 1 (0 streams regions and towns only); for a picture, nohud and the menu view's RenderDisabled
   (tst sea_level: one camera; tst two_streamers: two streamers, the terrain streams round each)
+
+### Isolated module tests
+
+Build a standalone executable with `bash bsh/build.sh --module octrees`.
+It imports Core and the selected module's dependency closure into a Flecs world.
+Running it directly advances the world one frame and exits. The first supported
+targets are `_` (Core alone), `octrees`, and `transforms`.
+
+```bash
+bash bsh/tst.sh list --module _
+bash bsh/tst.sh octree_components --module octrees
+bash bsh/tst.sh all --module transforms
+```
+
+The list and suite include tests registered by dependencies. Each module has
+its own test binary, so `--nobuild` reuses the selected module's build.

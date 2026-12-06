@@ -176,11 +176,38 @@ def report(modules, edges, focus):
                 print(", ".join(sorted(group, key=order.get)))
 
 
+def generate_universe(target, modules):
+    if target not in {"_", *modules}:
+        raise ValueError(f"unknown module: {target}")
+    # Core is the foundation. Its optional diagnostics mention higher modules.
+    if target != "_":
+        owners, namespaces, files = scan(["_", *modules])
+    selected = {"_"}
+    pending = [target]
+    while pending:
+        module = pending.pop()
+        if module not in selected:
+            selected.add(module)
+            sources = (file for file in files if file[0] == module)
+            edges = collect_edges(owners, namespaces, sources)
+            pending.extend(provider for _, provider, _ in edges)
+    # Preserve the compile and registration orders verified by --check.
+    entry = OUTPUT.read_text()
+    includes = [name for name in re.findall(r'^#include "(\w+)/_\.c"', entry, re.M)
+                if name in selected]
+    names = {modules[name] for name in includes} | {"core"}
+    imports = [name for name in re.findall(r'zox_add_module\((\w+)\)', entry) if name in names]
+    if set(includes) != selected - {"_"} or set(imports) != names:
+        raise ValueError("src/modules.c is stale")
+    print(generate(includes, imports))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true", help="regenerate src/modules.c")
     mode.add_argument("--check", action="store_true", help="check src/modules.c for drift")
+    mode.add_argument("--universe", help="generate a standalone module include and import list")
     parser.add_argument("--module", help="show dependencies to and from one source module")
     args = parser.parse_args()
     modules = discover_modules()
@@ -189,6 +216,9 @@ def main():
     if len(set(modules.values())) != len(modules):
         raise ValueError("duplicate top-level module import name")
 
+    if args.universe:
+        generate_universe(args.universe, modules)
+        return
     owners, namespaces, files = scan(["_", *modules])
     edges = collect_edges(owners, namespaces, files)
     includes = compile_order(modules)

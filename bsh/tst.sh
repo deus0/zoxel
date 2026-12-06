@@ -3,6 +3,7 @@
 #   bash bsh/tst.sh all [--nobuild] [extra game args]     (make tests)
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
 #   bash bsh/tst.sh list
+#   bash bsh/tst.sh <name|list|all> --module <module>   (isolated, headless)
 #   bash bsh/tst.sh code_stats [--save]   (src's size per module: bsh/code_stats.sh)
 #   --repeat <n>: runs the test(s) n times, for intermittent bugs (i.e. player_spawn --repeat 5)
 #   --gdb: runs under gdb, prints a backtrace on crash
@@ -33,6 +34,22 @@
 #   fails a test after 100 logged errors (--tst-errors <n>)
 set -uo pipefail
 
+module_name=""
+test_args=()
+while (( $# )); do
+    if [[ $1 == --module ]]; then
+        if [[ ! ${2-} =~ ^[a-zA-Z_][a-zA-Z_0-9]*$ || ! -f src/$2/_.c ]]; then
+            echo "Expected --module <source module name>" >&2
+            exit 2
+        fi
+        module_name=$2
+        shift 2
+    else
+        test_args+=("$1")
+        shift
+    fi
+done
+set -- "${test_args[@]}"
 name="${1:-all}"
 shift || true
 # code_stats: src's size per module, no game run (bsh/code_stats.sh)
@@ -137,7 +154,7 @@ soft_env=()
 arm=0
 arm_libs=""
 [[ "$(uname -m)" == aarch64 ]] && arm=1 && arm_libs=/usr/lib/aarch64-linux-gnu
-if [[ ${gpu} == "0" ]]; then
+if [[ ${gpu} == "0" && -z $module_name ]]; then
     soft_env=(env
         SDL_VIDEODRIVER=offscreen
         SDL_HINT_EGL_DEVICE="${zox_tst_egl_device:-$(( arm ? 2 : 0 ))}"
@@ -166,6 +183,11 @@ out_name="${zox_tst_out:-}"
 [[ -z "${out_name}" && -n "${zox_tst_dir:-}" ]] && out_name="tst_$(basename "${log_dir}")"
 # the vulkan build has its own folder, so it's never taken for the opengl one
 [[ ${vulkan} == "1" && -z "${out_name}" ]] && out_name="tst_vulkan"
+build_target=("${zox_tst_game:-zoxel}")
+if [[ -n $module_name ]]; then
+    build_target=(--module "$module_name")
+    out_name="${out_name:-tst}_module_$module_name"
+fi
 out_args=()
 [[ -n "${out_name}" ]] && out_args=(--out "${out_name}")
 [[ ${vulkan} == "1" ]] && out_args+=(--vulkan) || out_args+=(--opengl)
@@ -181,7 +203,8 @@ run_lint() {
     return ${code}
 }
 
-if [[ "${name}" == lint_* ]]; then
+if [[ -n $module_name ]]; then lints=(); fi
+if [[ -z $module_name && "${name}" == lint_* ]]; then
     run_lint "${name}"
     exit $?
 fi
@@ -192,9 +215,10 @@ mkdir -p "${log_dir}"
 release_name="tst_release"
 release_args=(--opengl)
 [[ ${vulkan} == "1" ]] && release_name="tst_release_vulkan" && release_args=(--vulkan)
+[[ -n $module_name ]] && release_name="${out_name}_release"
 if [[ ${build} == "1" && ${release} == "1" ]]; then
     echo "> building release, with the tests"
-    if ! (ulimit -v 4500000; zox_extra_dflags="-Dzox_tests" nice -n 19 bash bsh/build.sh "${zox_tst_game:-zoxel}" --release --logs \
+    if ! (ulimit -v 4500000; zox_extra_dflags="-Dzox_tests" nice -n 19 bash bsh/build.sh "${build_target[@]}" --release --logs \
         --out "${release_name}" "${release_args[@]}" > "${log_dir}/build.log" 2>&1); then
         grep -m 20 "error" "${log_dir}/build.log"
         echo "!! build failed, see [${log_dir#${root}/}/build.log]"
@@ -203,7 +227,7 @@ if [[ ${build} == "1" && ${release} == "1" ]]; then
 elif [[ ${build} == "1" ]]; then
     echo "> building debug"
     # cap the compiler too, it's a single big translation unit
-    if ! (ulimit -v 4500000; nice -n 19 bash bsh/build.sh "${zox_tst_game:-zoxel}" --debug --logs "${out_args[@]}" > "${log_dir}/build.log" 2>&1); then
+    if ! (ulimit -v 4500000; nice -n 19 bash bsh/build.sh "${build_target[@]}" --debug --logs "${out_args[@]}" > "${log_dir}/build.log" 2>&1); then
         grep -m 20 "error" "${log_dir}/build.log"
         echo "!! build failed, see [${log_dir#${root}/}/build.log]"
         exit 2
@@ -216,7 +240,7 @@ tst_game="${zox_tst_game:-zoxel}"
 bin=$(ls -t bin/${tst_game}_*_opengl_*_dev/${tst_game}-dev.${bin_ext} 2>/dev/null | head -1)
 [[ -n "${out_name}" ]] && bin="bin/${out_name}/${out_name}.${bin_ext}" && [[ ! -f "${bin}" ]] && bin=""
 [[ ${release} == "1" ]] && bin="bin/${release_name}/${release_name}.${bin_ext}"
-if [[ -z "${bin}" ]]; then
+if [[ ! -f "${bin}" ]]; then
     echo "!! no dev binary found in [bin/${tst_game}_*_dev]"
     exit 2
 fi
@@ -352,7 +376,7 @@ run_game() {
         fi
         ticks=$((ticks + 1))
         # software mode must never touch the mali device, kill it if it does
-        if [[ ${gpu} == "0" ]]; then
+        if [[ ${gpu} == "0" && -z $module_name ]]; then
             local game_pid
             game_pid=$(run_game_pid)
             if [[ -n "${game_pid}" ]] && ls -l /proc/${game_pid}/fd 2> /dev/null | grep -q "/dev/mali"; then
@@ -487,13 +511,13 @@ run_tst() {
 }
 
 list_tsts() {
-    run_game list "${log_dir}/list.log"
+    run_game list "${log_dir}/list.log" || return $?
     grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log"
 }
 
 if [[ "${name}" == "list" ]]; then
     list_tsts
-    exit 0
+    exit $?
 fi
 
 if ! [[ "${repeat}" =~ ^[1-9][0-9]*$ ]]; then
