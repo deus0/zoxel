@@ -1,3 +1,13 @@
+byte can_place_in_slot(ecs* world, entity slot, entity data) {
+    if (!zox_valid(slot)) {
+        return 0;
+    }
+    if (!zox_valid(data) || !zox_has(slot, SlotType)) {
+        return 1;
+    }
+    return zox_has(data, SlotType) && zox_getv(slot, SlotType) == zox_getv(data, SlotType);
+}
+
 byte is_slot_children_empty(ecs* world, entity e) {
     entity children[layouts2_children_capacity];
     uint length = zox_get_children_by_id(world, e, children, layouts2_children_capacity, zox_id(Slot));

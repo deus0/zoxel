@@ -1,7 +1,8 @@
 entity spawn_equip_slot(
     ecs* world,
     entity parent,
-    byte anchor)
+    byte anchor,
+    byte slot_type)
 {
     entity e = spawn_attach_slot(
         world,
@@ -9,5 +10,6 @@ entity spawn_equip_slot(
         anchor);
     zox_set_unique_name(e, "equip_slot");
     zox_add(e, EquipSlot);
+    zox_setv(e, SlotType, slot_type);
     return e;
 }

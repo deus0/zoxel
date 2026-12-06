@@ -4,6 +4,10 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-06
+- [x] Equipment slot validation: body and equipment slots now store their accepted `SlotType` at construction.
+  `can_place_in_slot` rejects mismatched or untyped data in typed slots, while generic and empty slots remain usable.
+  Manual UI placement and automatic equipment placement both use it. `slot_type_validation` passes 7 cases,
+  `equip_slot_type` rejects a shirt in a hat slot and accepts a hat, and the existing `clothes` flow passes 36 checks
 - [x] Item splitting during pause: the shared pause canvas takes the held-item icon, but inventory clicks searched only
   the player's current canvas. `get_player_data_mouse` now finds it across the player's linked canvases for left and
   right clicks. The full `item_split` flow passes 28 checks; UI-owned `data_mouse_shared_canvas` passes 3 for private,

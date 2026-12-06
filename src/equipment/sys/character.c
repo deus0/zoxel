@@ -41,10 +41,15 @@ byte equip_item(ecs* world, entity character, entity chest_slot, entity slot_tag
         zox_loge("No gear for [%s] on character [%s]", zox_get_name(slot_tag), zox_get_name(character));
         return 0;
     }
+    byte placed = 0;
     for (uint k = 0; k < length; k++) {
+        if (!can_place_in_slot(world, slots[k], realm_item)) {
+            continue;
+        }
         zox_set_link(world, slots[k], DataLink, spawn_user_item(world, character, realm_item));
+        placed = 1;
     }
-    return 1;
+    return placed;
 }
 
 // gives a character the realm's first item with a tag (Hat, Shirt, Shoes), in each of its body's slots with a tag (HatSlot)

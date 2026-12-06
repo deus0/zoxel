@@ -129,7 +129,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 ### Gameplay and physics
 
 - Footsteps are hard to hear unless very loud: the balance, turn the music down a little?
-- Body items can go in any slot: check a slot's type before placing (a hand in an arm slot?)
 - An item's count goes up before its world item reaches you
 
 ### Generation and towns

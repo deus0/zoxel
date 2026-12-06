@@ -12,7 +12,8 @@ void spawn_prefabs_bodys(ecs* world) {
         entity body_slot = spawn_body_slot(
             world,
             e,
-            body_anchor_core);
+            body_anchor_core,
+            zox_slot_core);
         zox_add(body_slot, Body);
     }
 }

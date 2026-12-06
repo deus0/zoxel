@@ -40,6 +40,9 @@ void data_ui_click_event(iter* it) {
         }
         entity data = zox_get_link(world, e, DataLink);
         entity mouse_data = zox_get_link(world, mouse_ui, DataLink);
+        if (!can_place_in_slot(world, slot, mouse_data)) {
+            continue;
+        }
         byte mouse_data_empty = !zox_valid(mouse_data);
         byte clicked_data_empty = !zox_valid(data);
         // touch play: a tap selects the action instead of picking it up (actions/ui/fun)
@@ -98,7 +101,6 @@ void data_ui_click_event(iter* it) {
             }
             if (is_frame_body2) {
                 // continue here if child body slots all empty!
-                // TODO: Check Part Slot Type!
                 if (is_slot_parent_empty(world, slot)) {
                     zox_log("Cannot Place Part, Parent is Partless!");
                     continue;
