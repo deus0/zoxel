@@ -458,7 +458,6 @@ build_engine() {
         ${compiler} ${cflags} ${sources} ${includes} ${dflags}
         return
     fi
-    bash bsh/build_headers.sh
     local flags="${cflags} ${includes} ${dflags} -I. -Dzox_split_ids -Dzox_split_transforms"
     shopt -s globstar
     local id_sources=(src/_/**/com/ids.c)
@@ -479,10 +478,11 @@ build_engine() {
             mv "$generated" "$cache/universe.h"
         fi
         flags+=" -Isrc -I$cache"
-        if [[ $is_dev_syntax == 1 ]]; then
-            $compiler $flags $sources
-            return
-        fi
+    fi
+    bash bsh/build_headers.sh
+    if [[ $is_dev_syntax == 1 ]]; then
+        $compiler $flags $sources
+        return
     fi
     compile_engine_objects
     local staged="${bin_path}.tmp.$$"

@@ -42,6 +42,28 @@ jobs:
           fi
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
 
+  module_isolation:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ['_', octrees, transforms]
+    steps:
+      - uses: actions/checkout@v7
+      - name: check isolation diagnostics
+        if: matrix.module == '_'
+        run: bash bsh/tests/module_isolation.sh
+      - name: flecs
+        run: bash bsh/flecs.sh
+      - name: verify module declaration
+        run: bash bsh/tools/module_deps.sh --check-isolation "${{ matrix.module }}"
+      - name: build isolated module
+        run: bash bsh/build.sh --module "${{ matrix.module }}" --logs --out "tst_module_${{ matrix.module }}"
+      - name: run isolated suite
+        run: bash bsh/tst.sh all --module "${{ matrix.module }}" --nobuild
+
   # every test (bsh/tst.sh all), split in 8 by doc/tests.md's times, on linux in software (llvmpipe, opengl es)
   #  lint_builds is left out, the build jobs check the same; the shard count is also in report's zox_tst_report_shards
   test:
@@ -242,7 +264,7 @@ jobs:
 
   build:
     name: ${{ matrix.target }}
-    needs: [check, test]
+    needs: [check, module_isolation, test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ${{ matrix.runner }}
     container: ubuntu:24.04
@@ -316,7 +338,7 @@ jobs:
 
   android:
     name: android ${{ matrix.variant }} ${{ matrix.backend }}
-    needs: [check, test, android_test]
+    needs: [check, module_isolation, test, android_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04
@@ -403,7 +425,7 @@ jobs:
 
   # web (webgl 2, emscripten): the zip, after the tests (web_test runs bsh/web_tst.sh)
   web:
-    needs: [check, test, web_test]
+    needs: [check, module_isolation, test, web_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04

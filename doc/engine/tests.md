@@ -261,3 +261,17 @@ bash bsh/tst.sh all --module transforms
 
 The list and suite include tests registered by dependencies. Each module has
 its own test binary, so `--nobuild` reuses the selected module's build.
+
+CI builds and runs each enrolled module on Linux. The build checks the direct
+dependencies listed in `bsh/tools/module_dependencies.txt` before generating its
+headers. Each row starts with a module directory name followed by its permitted
+direct dependencies. Core's row is `_`. To enroll another module, declare its
+dependencies there and add its name to the CI matrix in `.github/workflows/build.yml`.
+
+Run `bash bsh/build.sh --module <name>` to see violations locally. Diagnostics
+identify the consumer, provider, source file, line and symbol or include. Fix a
+manual cross-module `extern` by using the provider's public interface. For a
+cycle, move the shared definition to a lower module or remove the reverse
+reference. The source scan covers module C files and hand-written headers,
+including tests. The isolated compile and link also check the active build
+configuration. Modules awaiting enrollment still use inferred dependencies.

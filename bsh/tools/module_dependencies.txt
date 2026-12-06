@@ -1,0 +1,4 @@
+# Enrolled module followed by its allowed direct dependencies.
+_
+octrees _
+transforms _
