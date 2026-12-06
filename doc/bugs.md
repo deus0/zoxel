@@ -153,5 +153,4 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Zixel
 
-- Restore material2 when gpu resources are restored
 - The 2D grid is broken
