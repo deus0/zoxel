@@ -129,7 +129,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 ### Gameplay and physics
 
 - Footsteps are hard to hear unless very loud: the balance, turn the music down a little?
-- An item's count goes up before its world item reaches you
 
 ### Generation and towns
 
