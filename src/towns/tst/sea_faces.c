@@ -113,7 +113,7 @@ static void zox_tst_seaf_check_step(ecs* world, entity terrain) {
 }
 
 byte zox_tst_sea_faces_ready(ecs* world) {
-    const entity terrain = zox_tst_world_ready(world);
+    const entity terrain = zox_tst_generated_world_ready(world);
     TerrainHeights th;
     if (!terrain || !terrain_heights_begin(world, terrain, &th)) {
         return 0;

@@ -29,7 +29,7 @@ static inline byte zox_tst_skeletons_built(ecs* world, entity e) {
 #define zox_tst_npc_void ((float3) { 0, 1000, 0 })
 static inline byte zox_tst_npc_world(ecs* world, entity* realm, entity* terrain) {
     zox_tst_waiting = "a realm of its own and its characters";
-    if (!zox_tst_world_ready(world)) {
+    if (!zox_tst_generated_world_ready(world)) {
         return 0;
     }
     *realm = zox_tst_world_realm;
@@ -41,7 +41,7 @@ byte zox_tst_npc_skeletons_ready(ecs* world) {
     // a realm of its own (world_only.c), no game, no player: the npcs spawn in the void, nothing streams there
     zox_tst_skeletons_frames++;
     zox_tst_progress(zox_tst_skeletons_stage * 1000 + zox_tst_skeletons_frames);
-    if (!zox_tst_world_ready(world)) {
+    if (!zox_tst_generated_world_ready(world)) {
         return 0;
     }
     const entity realm = zox_tst_world_realm;

@@ -135,6 +135,26 @@ byte zox_tst_block_health_ready(ecs* world) {
             if (!solid) {
                 return 1;
             }
+            const entity realm = zox_tst_chunks_realm;
+            if (!get_realm_stat_by_id(world, realm, zox_id(StatHealth))) {
+                const entity health = zox_prefab_from_parent(world, prefab_stat_state);
+                zox_add(health, StatHealth);
+                zox_set_parent(world, health, realm);
+                zox_set_unique_name(health, "fixture health");
+                const entity regen = zox_prefab_from_parent(world, prefab_stat_regen);
+                zox_set_parent(world, regen, realm);
+                zox_link(world, regen, StatLink, health);
+                zox_set_unique_name(regen, "fixture health regen");
+            }
+            const BlockLinks* blocks = zox_get(realm, BlockLinks);
+            const entity meta = blocks->value[solid - 1];
+            zox_setv(meta, BlockHealth, ((float2) { 3, 3 }));
+            if (!zox_get_link(world, meta, ModelLink)) {
+                const entity model = spawn_model_lods_generated(world, realm, "fixture solid", vox_type_bricks,
+                    color_white, block_depth, 666);
+                zox_setv(model, SecondaryColor, color_gray);
+                zox_link(world, meta, ModelLink, model);
+            }
             zox_tst_bh_chunk = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
             zox_tst_bh_position = (byte3) { 5, 6, 5 };
             a_VoxelNodeQueue(zox_getm(zox_tst_bh_chunk, VoxelNodeQueue),

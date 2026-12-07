@@ -45,7 +45,7 @@ static inline byte zox_tst_sea_find(ecs* world, const TerrainHeights* th, int se
 // a camera of its own (no player): over the nearest open water, looking down at it, streaming the land round it
 byte zox_tst_sea_level_ready(ecs* world) {
     // no player: a realm and terrain of its own (world_only.c), streamed only round this camera
-    const entity terrain = zox_tst_world_ready(world);
+    const entity terrain = zox_tst_generated_world_ready(world);
     TerrainHeights th;
     if (!terrain || !terrain_heights_begin(world, terrain, &th)) {
         return 0;
@@ -267,7 +267,7 @@ byte zox_tst_lake_found = 0;
 entity zox_tst_lake_camera = 0;
 
 byte zox_tst_lakes_ready(ecs* world) {
-    const entity terrain = zox_tst_world_ready(world);
+    const entity terrain = zox_tst_generated_world_ready(world);
     TerrainHeights th;
     if (!terrain || !terrain_heights_begin(world, terrain, &th)) {
         return 0;

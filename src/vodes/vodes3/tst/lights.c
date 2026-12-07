@@ -155,6 +155,13 @@ byte zox_tst_block_vox_lights_ready(ecs* world) {
         if (!zox_tst_chunk3_parent_ready(world)) {
             return 0;
         }
+        if (!zox_tst_bvl_block(world)) {
+            const entity block = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_green);
+            zox_add(block, BlockVox);
+            const entity model = spawn_model_grass(world, 666, block_depth, color_green);
+            zox_link(world, block, ModelLink, model);
+            zox_link(world, block, BlockPrefabLink, prefab_block_vox_instanced);
+        }
         const byte solid = zox_tst_chunks_block(world, zox_block_material_solid, 0);
         const byte vox = zox_tst_bvl_block(world);
         zox_tst_check(solid, "the fixture realm has no solid block");

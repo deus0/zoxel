@@ -136,7 +136,8 @@ byte zox_tst_water_block_ready(ecs* world) {
     //  nearly 4 of its 2s loops, read no change)
     const byte moved = !zox_valid(zox_tst_water_texture) || !zox_has(zox_tst_water_texture, TextureFrame) ||
         zox_getv(zox_tst_water_texture, TextureFrame) != zox_tst_water_frame;
-    if (water && solid && !zox_has(zox_tst_water_chunk, ChunkUpdate) && moved) {
+    const byte uploaded = zox_valid(zox_tst_water_texture) && zox_getv(zox_tst_water_texture, TextureGPULink);
+    if (water && solid && !zox_has(zox_tst_water_chunk, ChunkUpdate) && moved && uploaded) {
         return zox_current_time - zox_tst_water_time > 0.2;
     }
     return zox_current_time - zox_tst_water_time > 15;

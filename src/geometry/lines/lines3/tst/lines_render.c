@@ -69,4 +69,5 @@ void zox_tst_lines_render_check(ecs* world) {
 void zox_tsts_lines_render(ecs* world) {
     zox_tst_add("lines_render", zox_tst_lines_render_ready, zox_tst_lines_render_check, 30);
     zox_tst_set_setup("lines_render", NULL, 1);
+    zox_tst_set_app("lines_render");
 }

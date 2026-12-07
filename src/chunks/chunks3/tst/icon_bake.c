@@ -103,6 +103,7 @@ void tst_icon_bake_probe_system(iter* it) {
 
 void zox_tsts_icon_bake(ecs* world) {
     zox_tst_add("icon_bake", zox_tst_icon_bake_ready, zox_tst_icon_bake_check, 90);
+    zox_tst_set_app("icon_bake");
     zox_system_1(
         tst_icon_bake_probe_system,
         zoxp_render,

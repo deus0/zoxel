@@ -126,6 +126,15 @@ byte zox_tst_gviews_ready(ecs* world, byte lamp) {
             if (!base || !is_linked_VoxelNode(base)) {
                 return 0;
             }
+            const entity vode = get_entity_VoxelNode(base);
+            const entity model = zox_get_link(world, vode, ModelLink);
+            const entity mesh = zox_get_link(world, vode, InstanceLink);
+            if (!zox_valid(model) || zox_getv(model, GenerateModel) != zox_generate_model_end || !zox_valid(mesh) ||
+                !zox_getv(mesh, MeshRenderCount) || zox_has(mesh, BuildMesh) || zox_has(mesh, MeshDirty) ||
+                (zox_has(mesh, MeshColors) && !zox_get(mesh, MeshColors)->length))
+            {
+                return 0;
+            }
         }
         // the stone from above by a wall; the lamp's head from a few blocks off, a little below it
         const float3 target = zox_tst_air_position(world, chunk, lamp ? (float3) { 7, 6.2f, 7 } : (float3) { 7, 4, 7 });

@@ -250,7 +250,7 @@ static inline byte zox_tst_stream_npcs_settled(ecs* world) {
 
 byte zox_tst_stream_npcs_ready(ecs* world) {
     zox_tst_stream_mark_deaths(world);
-    const entity terrain = zox_tst_world_ready(world);
+    const entity terrain = zox_tst_generated_world_ready(world);
     if (!terrain) {
         return 0;
     }

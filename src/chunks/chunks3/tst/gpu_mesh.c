@@ -528,4 +528,8 @@ void zox_tsts_chunks3_gpu_mesh() {
     zox_tst_add("gpu_mesh_grow", zox_tst_gpu_grow_ready, zox_tst_gpu_grow_check, 60);
     zox_tst_add("gpu_mesh_uvs", zox_tst_gpu_mesh_ready, zox_tst_gpu_uvs_check, 60);
     zox_tst_add("gpu_mesh_materials", zox_tst_gpu_materials_ready, zox_tst_gpu_materials_check, 60);
+    static const char* app_tests[] = { "gpu_mesh", "gpu_mesh_grow", "gpu_mesh_uvs", "gpu_mesh_materials" };
+    for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
+        zox_tst_set_app(app_tests[i]);
+    }
 }

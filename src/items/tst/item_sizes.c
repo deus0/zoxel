@@ -22,8 +22,21 @@ static inline int zox_tst_item_sizes_meshed(ecs* world, entity realm) {
 }
 
 byte zox_tst_item_sizes_ready(ecs* world) {
-    // a realm of its own (world_only.c, no game, no player), its items' meshes built: the count steady a second
-    if (!zox_tst_world_ready(world) || zox_getv(zox_tst_world_realm, GenerateRealm)) {
+    // two explicit vox items, their models generated without game content
+    if (!zox_tst_world_ready(world)) {
+        return 0;
+    }
+    static byte spawned = 0;
+    if (!spawned) {
+        spawned = 1;
+        for (byte i = 0; i < 2; i++) {
+            const entity model = spawn_model_lods_generated(world, zox_tst_world_realm, i ? "fixture mushroom" : "fixture grass",
+                i ? vox_type_noisey : vox_type_rubble, i ? color_red : color_green, block_depth, 666 + i);
+            const entity item = zox_ins(world, prefab_item);
+            zox_add(item, ItemVox);
+            zox_link(world, item, ModelLink, model);
+            zox_set_parent(world, item, zox_tst_world_realm);
+        }
         return 0;
     }
     zox_tst_waiting = "the realm's vox items' meshes";
