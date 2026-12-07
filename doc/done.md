@@ -4,6 +4,11 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-08
+- [x] Physics Turn snapping on gravity walls: `character3_turn` converted rotation to a world-Y Euler yaw and applied only
+  local-Y torque regardless of gravity. It now measures the signed angle between forward and target in the gravity plane,
+  reads spin along body-up, and applies torque along that axis; dialogue facing uses the same path. The wall regression
+  fails before with the wrong turn direction and passes 2 after; ordinary `physics_turn` passes 7 and the real gravity-cube
+  `gravity_flip` passes 7, including preserved heading and ceiling landing
 - [x] Automatic restart-test launches: native and Android runners now require both `settings_restart` processes instead of
   passing after the save launch alone, preserving the first log. Both native launches and both x86_64 Android emulator
   launches pass all 45 changed settings. The separate repeating physical-phone crash remains open in bugs.md

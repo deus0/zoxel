@@ -128,10 +128,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Gameplay and physics
 
-- Player rotation snapping while walking (play test 2026-12-07): the current character turn is torque-driven and the
-  orbit camera follows by the shortest arc. `third_person_moves` passes 26 checks across the yaw wrap and five pitches;
-  `physics_turn` passes 7 for immediate and torque-driven turning. Easier reproduction: a gravity cube walking up a wall
-  with Physics Turn (play test 2026-12-08), so test the non-upright gravity frame for Euler/yaw conversion snapping
 
 
 ### Generation and towns
