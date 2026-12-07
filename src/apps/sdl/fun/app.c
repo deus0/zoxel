@@ -1,6 +1,9 @@
 void zox_app_set_position(ecs *world, entity e, int2 position) {
     SDL_Window* sdl_window = zox_getv(e, SDLWindow);
     SDL_SetWindowPosition(sdl_window, position.x, position.y);
+#ifdef zox_sdl3
+    zox_sdl_read_hdr_headroom(sdl_window);
+#endif
     zox_setv(e, WindowPosition, position);
 }
 

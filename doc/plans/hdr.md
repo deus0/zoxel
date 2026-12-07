@@ -151,7 +151,8 @@ tried and dropped: one brightness for all, no glowing liquids, a mesh and a syst
 - **Setting `HDR`** (video tab, `--hdr` / `--nohdr`, saved): off by default; greyed (and off, whatever was saved or
   passed) on gl, in xr, where vulkan has no `VK_EXT_swapchain_colorspace`, unless the window's screen is in hdr (sdl:
   the window's `SDL_PROP_WINDOW_HDR_ENABLED_BOOLEAN` or its display's `SDL_PROP_DISPLAY_HDR_ENABLED_BOOLEAN`,
-  `zox_hdr_screen`, read again as it's shown or moves screens; the window's alone stayed off on an hdr pc,
+  `zox_hdr_screen`, read after startup placement/maximize, before Vulkan initializes, and as it's shown or moves screens;
+  the window's alone stayed off on an hdr pc,
   2026-11-28) and its surface offers hdr10 or scrgb (`vk_hdr_offered`): a compositor offers hdr10 to an sdr screen's
   window too. It follows the screen as the game runs (a window moved, hdr turned on or off). Switched as the game runs: the swapchain made again, the frame's two passes made
   again when its format changes, pipelines keyed by the frame's format (`vk_pipeline_key.frame_format`).

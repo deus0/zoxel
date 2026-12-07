@@ -42,6 +42,9 @@ void zox_sdl_vulkan_found(SDL_Window* window) {
 }
 
 byte spawn_vulkan_on_window(SDL_Window* window) {
+#ifdef zox_sdl3
+    zox_sdl_read_hdr_headroom(window);
+#endif
     int2 size;
 #ifdef zox_sdl3
     SDL_GetWindowSizeInPixels(window, &size.x, &size.y);

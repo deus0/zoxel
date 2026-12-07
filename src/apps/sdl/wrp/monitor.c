@@ -30,6 +30,9 @@ byte zox_app_set_monitor(SDL_Window *window, byte index, byte center_window) {
     SDL_GetWindowSize(window, &ws.x, &ws.y);
     const int2 position = calculate_monitor_position(index, center_window, ws);
     SDL_SetWindowPosition(window, position.x, position.y);
+#ifdef zox_sdl3
+    zox_sdl_read_hdr_headroom(window);
+#endif
     if (is_log_monitors) {
         zox_log(" + zox_app_set_monitor [%i] at [%ix%i]", index, position.x, position.y)
         for (int i = 0; i < zox_sdl_get_num_displays(); i++) {

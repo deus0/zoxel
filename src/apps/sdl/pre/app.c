@@ -42,6 +42,9 @@ entity spawn_app_sdl(
     if (!fullscreen && maximized) {
         zox_app_set_maximized(sdl_window, maximized);
     }
+#ifdef zox_sdl3
+    zox_sdl_read_hdr_headroom(sdl_window);
+#endif
     zox_instance(prefab_app_sdl);
     zox_name("app_sdl");
     set_ZoxName(world, e, name);

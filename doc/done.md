@@ -4,6 +4,10 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-07
+- [x] HDR monitor detection: SDL now rereads HDR after startup placement/maximize and before Vulkan initialization, and
+  on explicit monitor/position changes and `SDL_EVENT_WINDOW_MOVED`, not just display/shown events. `sdl_hdr_events` fails
+  without the moved case and now passes 5; Vulkan `hdr_output_screen` passes 2. Physical two-monitor colour output remains
+  a device check
 - [x] Physics Turn and Bloom defaults: both now start on, with saved settings and launch overrides unchanged.
   `settings_spawn` passes 20 and `settings_apply` 10
 - [x] CI test determinism and fixtures: `game_states` moved to Games with a minimal realm and passes its 14 transitions/30
