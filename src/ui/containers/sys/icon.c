@@ -1,3 +1,9 @@
+static inline void data_icon_tooltip_update(ecs* world, entity icon, entity data) {
+    const char* name = zox_valid(data) ? zox_getn(data) : NULL;
+    zox_setv(icon, TooltipEvent, &tooltip_text_event);
+    set_TooltipText(world, icon, name ? name : "");
+}
+
 // NOTE: When Data dirty, set the icon texture
 // TODO: Use SlotLink instead of DataLink, more accurate
 // NOTE: If slots data is dirty, we can also update texture
@@ -62,6 +68,7 @@ void data_icon_update_system(iter* it) {
             }
         }
         clone_texture_data(world, e, texture);
+        data_icon_tooltip_update(world, e, data);
         // zox_log("Set Icon [%s] to texture [%s]", zox_get_name(e), zox_get_name(texture));if (!clicked_data_empty) {
         // For now lets do this
         /*entity canvas = zox_get_parent_by_id(world, e, zox_id(Canvas));

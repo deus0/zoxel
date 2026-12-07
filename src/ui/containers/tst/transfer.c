@@ -42,6 +42,13 @@ static void zox_tst_data_transfer_check(ecs* world) {
     zox_tst_check(zox_has(source.icon, DataDirty) && zox_has(target.slot, DataDirty),
         "the move didn't mark both sides dirty");
 
+    zox_set_name(first, "Test data");
+    data_icon_tooltip_update(world, source.icon, first);
+    zox_tst_check(zox_has(source.icon, TooltipEvent) && zox_getv(source.icon, TooltipEvent) &&
+        !strcmp(zox_getv(source.icon, TooltipText), "Test data"), "a data icon has no tooltip for its linked data");
+    data_icon_tooltip_update(world, source.icon, 0);
+    zox_tst_check(!zox_getv(source.icon, TooltipText)[0], "an emptied data icon kept its old tooltip");
+
     const entity second = zox_new();
     zox_tst_data_ui_link(world, &source, second);
     zox_tst_check(data_ui_transfer(world, source.icon, target.icon), "an ordinary data swap was rejected");

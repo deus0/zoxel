@@ -113,8 +113,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### UI, editor and input
 
-- A quick tap should show a game icon's tooltip, but the tooltip isn't visible (play test 2026-12-07)
-
 
 ### Memory and shutdown
 
