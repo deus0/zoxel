@@ -62,7 +62,10 @@ entity zox_get_parent(
     if (!zox_alive(child)) {
         return 0;
     }
-
+    const EcsParent* parent = zox_get(child, EcsParent);
+    if (parent) {
+        return zox_alive(parent->value) ? parent->value : 0;
+    }
     return ecs_get_parent(world, child);
 }
 

@@ -350,3 +350,29 @@ void zox_tst_nf_dying_grandparent_check(ecs* world) {
     }
     zox_delete(prefab);
 }
+
+// tst: nf_remove_parent, a removal observer can ask a non fragmenting child for its parent while that parent is being
+//  deleted with it (terrain_delete's generated-chunk observer did)
+static byte zox_tst_nf_remove_seen = 0;
+
+static void zox_tst_nf_remove_observer(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity parent = zox_get_parent(world, it->entities[i]);
+        zox_tst_check(!parent || zox_alive(parent), "the removal observer read an invalid parent");
+        zox_tst_nf_remove_seen++;
+    }
+}
+
+void zox_tst_nf_remove_parent_check(ecs* world) {
+    zox_tst_nf_remove_seen = 0;
+    const entity root = zox_new();
+    const entity child = zox_new();
+    zox_add(child, TstChildTag);
+    zox_set_parent_non_fragment(world, child, root);
+    zox_observer(zox_tst_nf_remove_observer, EcsOnRemove, [none] core.TstChildTag);
+    zox_defer_begin();
+    zox_delete(root);
+    zox_defer_end();
+    zox_tst_check(zox_tst_nf_remove_seen, "the child's removal observer did not run");
+}
