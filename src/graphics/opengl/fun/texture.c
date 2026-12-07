@@ -27,6 +27,10 @@ static inline void zox_gpu_set_texture_color_rgb(guint id, int2 size, const void
         GL_RGB,
         GL_UNSIGNED_BYTE,
         ptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     zox_gpu_bind_texture(0);
     if (dbg_gpu_texture) {
         zox_log("Bind Texture RGB [%u]: [%ix%i]", id, size.x, size.y);
@@ -53,6 +57,10 @@ static inline void zox_gpu_set_texture_color_rgba(
         GL_RGBA,
         GL_UNSIGNED_BYTE,
         ptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     zox_gpu_bind_texture(0);
     if (dbg_gpu_texture) {
         zox_log("Bind Texture RGBA [%u]: [%ix%i]", id, size.x, size.y);

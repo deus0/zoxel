@@ -36,8 +36,29 @@ const zox_tst_hdr_view zox_tst_hdr_bloom_views[4] = {
     { 0, 1, 3, "bloom_on_3.ppm" } };
 byte zox_tst_hdr_stage = 0;
 int zox_tst_hdr_frames = 0;
+uint zox_tst_hdr_passes = 0;
 entity zox_tst_hdr_cube = 0;
 byte zox_tst_hdr_viewport = 0;      // seen through a viewport camera over the whole screen (hdr_viewport_bloom)
+
+static byte zox_tst_hdr_drawn(ecs* world, entity camera) {
+    const entity cube = zox_tst_hdr_cube;
+    if (!zox_valid(cube) || zox_has(cube, Initialize) || zox_has(cube, PreInitialize) || zox_has(cube, MeshDirty) ||
+        zox_has(camera, Initialize) || zox_has(camera, PreInitialize) || zox_has(camera, RenderCameraDirty))
+    {
+        return 0;
+    }
+    const guint2 mesh = zox_getv(cube, MeshGPULink);
+    if (!mesh.x || !mesh.y || !zox_has(cube, MeshRenderCount) || !zox_getv(cube, MeshRenderCount)) {
+        return 0;
+    }
+    const entity texture = zox_get_link(world, camera, RenderTextureLink);
+    if (zox_valid(texture) && (!zox_getv(texture, TextureGPULink) || zox_has(texture, RenderTextureDirty) ||
+        zox_has(texture, Initialize) || zox_has(texture, PreInitialize)))
+    {
+        return 0;
+    }
+    return zox_tst_camera_render_passes >= zox_tst_hdr_passes + 2;
+}
 
 // background: the clear's grey (the void's is 200)
 byte zox_tst_hdr_views_ready(ecs* world, const zox_tst_hdr_view* views, byte background) {
@@ -90,9 +111,10 @@ byte zox_tst_hdr_views_ready(ecs* world, const zox_tst_hdr_view* views, byte bac
         zox_set_tonemap(world, view->tonemap);
         zox_set_bloom(world, view->bloom);
         zox_setv(zox_tst_hdr_cube, Brightness, view->brightness);
+        zox_tst_hdr_passes = zox_tst_camera_render_passes;
         return 0;
     }
-    if (zox_tst_hdr_frames < 10) {
+    if (!zox_tst_hdr_drawn(world, camera)) {
         return 0;
     }
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(view->file));
