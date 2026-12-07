@@ -47,17 +47,25 @@ byte zox_tst_footsteps_ready(ecs* world) {
         zox_tst_footsteps_before = zox_footsteps_played;
     }
     zox_tst_waiting = "the character to walk";
-    // walking: a steady push along x, the ground's friction would stop a single one
     float3 velocity = zox_getv(character, Velocity3D);
+    if (zox_current_time - zox_tst_footsteps_start >= zox_tst_footsteps_seconds) {
+        velocity.x = 0;
+        zox_setv(character, Velocity3D, velocity);
+        zox_tst_waiting = "the walked character grounded again";
+        return zox_getv(character, Grounded) == ground_state_grounded;
+    }
+    // walking: a steady push along x, the ground's friction would stop a single one
     velocity.x = 1.5f;
     zox_setv(character, Velocity3D, velocity);
-    return zox_current_time - zox_tst_footsteps_start >= zox_tst_footsteps_seconds;
+    return 0;
 }
 
 void zox_tst_footsteps_check(ecs* world) {
     const entity character = zox_tst_body;
     const uint steps = zox_footsteps_played - zox_tst_footsteps_before;
-    zox_log("[tst] [metric] footsteps [%u] in [%.0fs], grounded [%i]", steps, zox_tst_footsteps_seconds, zox_getv(character, Grounded));
+    const float3 at = zox_getv(character, Position3D);
+    zox_log("[tst] [metric] footsteps [%u] in [%.0fs], grounded [%i], at [%.2f %.2f %.2f]",
+        steps, zox_tst_footsteps_seconds, zox_getv(character, Grounded), at.x, at.y, at.z);
     zox_tst_check(zox_has(character, Footsteps), "the character has no Footsteps tag");
     zox_tst_check(zox_getv(character, Grounded) == ground_state_grounded, "the character walked off the fixture floor");
     zox_tst_check(steps >= 2, "only [%u] footsteps walking for [%.0fs]", steps, zox_tst_footsteps_seconds);

@@ -24,6 +24,11 @@ byte zox_tst_grg_android = 0;
 uint zox_tst_grg_disposals_before = 0;
 uint zox_tst_grg_restores_before = 0;
 
+void zox_tst_gpu_restore_android_setup() {
+    zox_tst_level_setup();
+    terrain_lod_near = 0;
+}
+
 static inline void zox_tst_grg_link_census(ecs* world, const char* phase) {
     int commands = 0, grids = 0, tilemaps = 0, bones = 0, ubos = 0;
     zox_each_begin(MeshCommandGPULink);

@@ -4,9 +4,10 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-07
-- [x] Android restore test's frozen clock: `gpu_restore_android` no longer sets `updating_time = 0` before a spawn helper
-  that needs three seconds of game time. Production restore leaves time running on this path. Native `gpu_restore_game`
-  passes 24; no phone is connected locally, so the emulator job verifies the Android path
+- [x] Lifecycle test determinism: `footsteps` stops its walk input and waits for a real grounded contact at the end, keeping
+  the floor assertion and passing 10/10 repeats. `gpu_restore_android` no longer freezes game time before a timed spawn
+  helper, and uses one near column for the same interrupted-restore check. Native `gpu_restore_game` passes 24; no phone is
+  connected locally, so the emulator job verifies Android
 - [x] Black clamp view after Bloom: byte RGB/RGBA target setters now restore nearest filtering and repeat wrapping after a
   mipmapped HDR target, instead of sampling nonexistent mips as black. HDR captures wait for actual mesh, target and render
   passes rather than ten frames. `hdr_target` passes 10/10 (clamp 538, soft 536), bloom/viewport and raw post-processing
