@@ -51,6 +51,19 @@ static byte zox_tst_pp_change(ecs* world, byte value) {
     return set_app_setting_byte(world, main_app, "PostProcessing", value);
 }
 
+static void zox_tst_pp_fixture(ecs* world, entity camera) {
+    zox_tst_lids_make_void(world, camera);
+    float3 eye = zox_getv(camera, Position3D);
+    eye.y += 500;
+    zox_setv(camera, Position3D, eye);
+    const float3 position = move_along_direction(eye, zox_getv(camera, Rotation3D), -1);
+    const entity cube = spawn_cube(world, prefab_cube, position, 0.5f);
+    zox_setv(cube, Color, ((color) { 200, 200, 200, 255 }));
+    zox_setv(cube, Brightness, 3);
+    zox_set_tonemap(world, 1);
+    zox_set_bloom(world, 1);
+}
+
 byte zox_tst_post_processing_ready(ecs* world) {
     if (!zox_valid(main_app) || !zox_valid(main_cameras[0])) {
         zox_tst_waiting = "the menu camera";
@@ -69,6 +82,7 @@ byte zox_tst_post_processing_ready(ecs* world) {
     if (zox_tst_pp_stage == 0) {
         zox_tst_waiting = "the initial render path";
         zox_tst_pp_camera = main_cameras[0];
+        zox_tst_pp_fixture(world, zox_tst_pp_camera);
         zox_tst_pp_window = zox_getv(main_app, WindowSize);
         zox_tst_pp_setting = zox_tst_pp_find_setting(world);
         if (zox_tst_pp_frames < 10 || !zox_tst_pp_state(world, zox_tst_pp_initial)) {
@@ -146,6 +160,8 @@ void zox_tst_post_processing_check(ecs* world) {
                     zox_tst_ppm_pixel(images[1], sizes[1], x, y)) > 12;
             }
         }
+        zox_log("[tst] PostProcessing on/off changed [%i] (bloom [%i], tonemap [%i], outlines [%i])", changed,
+            zox_bloom, zox_tonemap, zox_camera_outlines);
         zox_tst_check(changed > sizes[0].x * sizes[0].y / 100, "the on and off views are the same [%i]", changed);
     }
     for (byte i = 0; i < 3; i++) {

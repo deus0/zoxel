@@ -132,6 +132,7 @@ From playing the game: confirm, reproduce in a test, then fix.
 ### Generation and towns
 
 - Homes are still too high; lower them by one block so their foundations sit at ground level (play test 2026-12-07)
+- Spawn players inside homes rather than outside, and set their respawn point to the home's bed (play test 2026-12-07)
 
 ### XR
 
