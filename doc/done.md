@@ -1,7 +1,13 @@
 # Done
 Finished work, newest first: what was done, the cause and the fix. Finished plans are in [done/](done/_.md).
 
-**Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+**Contents:** [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+
+## 2026-12-08
+- [x] Minimal host-room network test: `network_host_game` uses explicit playing-game, realm, host and character data from
+  the menus, with no terrain streaming or player-world spawn. It still covers real room creation, discovery, joining,
+  realm-seed delivery, peer transforms and the pause-menu label; two-process net-body spawning remains in `network_pair`.
+  All 7 checks pass 5/5 repeats in about 1.6s each, with no timeout or assertion relaxation
 
 ## 2026-12-07
 - [x] Spawn-independent CI fixtures: `region_zones` moved to Regions and checks four seeded circle and rectangle zones

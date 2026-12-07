@@ -1,14 +1,16 @@
 // tst: network_host_game, a hosting player's room opens as its game plays, a client's body walks in it, its pause
 //  menu says so
-//  - in a game, the player hosting (NetHosting, as Host's New Realm adds): its room opens on a host port, in its realm,
-//    named as it (games/net)
-//  - a test net player finds it (discover), joins it, is sent the realm's seed, sends a transform beside the host's
-//    character: the room spawns a body for it (a NetBody character in the realm, net_body_spawn_system) that moves there
-//  - paused: the pause menu's label says [Hosting ...] with two players
+//  - a minimal playing game, realm and host: NetHosting opens its room on a host port, in its realm, named as it
+//  - a test net player finds it (discover), joins it, is sent the realm's seed and its transform reaches the room
+//  - the real pause menu is spawned directly: its label says [Hosting ...] with two players
+//  - two-process character spawning and body following stay in network_pair
 //  - run: bash bsh/tst.sh network_host_game
 static byte zox_tst_netui_host_stage = 0;
+static entity zox_tst_netui_host_player = 0;
+static entity zox_tst_netui_host_realm = 0;
 static entity zox_tst_netui_host_room = 0;
 static entity zox_tst_netui_host_client = 0;
+static entity zox_tst_netui_host_canvas = 0;
 static entity zox_tst_netui_host_label = 0;
 static float3 zox_tst_netui_host_at;
 
@@ -30,22 +32,37 @@ static entity zox_tst_netui_room_label(ecs* world, entity e) {
 }
 
 byte zox_tst_network_host_game_ready(ecs* world) {
-    const entity player = dbg_player;
-    if (!zox_valid(player)) {
-        return 0;
-    }
     if (zox_tst_netui_host_stage == 0) {
         zox_tst_network_begin();
-        zox_add(player, NetHosting);
+        zox_tst_netui_host_realm = zox_new();
+        zox_add(zox_tst_netui_host_realm, Realm);
+        set_FolderPath(world, zox_tst_netui_host_realm, "");
+        zox_setv(zox_tst_netui_host_realm, Seed, 4321);
+        zox_setv(zox_tst_netui_host_realm, ClockScale, 1);
+        const entity game = zox_new();
+        zox_add(game, Game);
+        zox_setv(game, GameState, zox_game_state_playing);
+        zox_setv(game, GameStateTarget, zox_game_state_playing);
+        zox_setv(game, LastGameState, zox_game_none);
+        zox_setv(game, GameStateWait, 0);
+        zox_setv(game, GameStateTime, zox_current_time);
+        zox_set_link(world, game, RealmLink, zox_tst_netui_host_realm);
+        zox_tst_netui_host_player = zox_new();
+        zox_set_parent(world, zox_tst_netui_host_player, game);
+        zox_set_link(world, zox_tst_netui_host_player, GameLink, game);
+        zox_add(zox_tst_netui_host_player, NetHosting);
+        const entity character = zox_new();
+        zox_setv(character, Position3D, ((float3) { 4, 2, 4 }));
+        zox_set_link(world, zox_tst_netui_host_player, CharacterLink, character);
+        zox_add(game, Dirty);
         zox_tst_netui_host_stage = 1;
         return 0;
     }
-    const entity game = zox_get_link(world, player, GameLink);
+    const entity player = zox_tst_netui_host_player;
     if (zox_tst_netui_host_stage == 1) {
         zox_tst_waiting = "the hosting player's room";
-        zox_tst_progress(zox_tst_game_state(world, player));
         const entity link = zox_get_link(world, player, NetLink);
-        if (!zox_valid(link) || !zox_has(link, NetRoom) || !zox_tst_player_spawn_ready(world)) {
+        if (!zox_valid(link) || !zox_has(link, NetRoom)) {
             return 0;
         }
         zox_tst_netui_host_room = link;
@@ -87,26 +104,33 @@ byte zox_tst_network_host_game_ready(ecs* world) {
         const entity host = net_host_connection(world, zox_tst_netui_host_client);
         net_send_packet(zox_tst_network_socket(world, zox_tst_netui_host_client), zox_getv(host, TargetNetAddress),
             zox_getv(host, TargetNetPort), &w);
-        zox_tst_waiting = "the client's body beside the host";
+        zox_tst_waiting = "the client's transform in the host's room";
         entity peers[4];
         const uint count = net_peers(world, zox_tst_netui_host_room, peers, 4);
-        const entity body = count ? zox_get_link(world, peers[0], NetBodyLink) : 0;
-        if (!zox_valid(body) || float3_distance(zox_getv(body, Position3D), zox_tst_netui_host_at) > 0.5f) {
+        const entity peer = count ? peers[0] : 0;
+        if (!zox_valid(peer) || float3_distance(zox_getv(peer, NetPosition), zox_tst_netui_host_at) > 0.01f) {
             return 0;
         }
-        zox_setv(game, GameStateTarget, zox_game_state_paused);
+        zox_tst_progress(zox_tst_netui_host_stage + 1);
+        zox_tst_netui_host_canvas = zox_get_link(world, dbg_player, CanvasLink);
+        if (!zox_valid(zox_tst_netui_host_canvas)) {
+            return 0;
+        }
+        zox_players[0] = player;
+        players_playing = 1;
+        spawn_menu_paused(world, zox_tst_netui_host_canvas);
         zox_tst_netui_host_stage = 5;
         return 0;
     }
     zox_tst_waiting = "the pause menu's room label";
-    zox_tst_netui_host_label = zox_valid(shared_canvas) ? zox_tst_netui_room_label(world, shared_canvas) : 0;
+    zox_tst_netui_host_label = zox_tst_netui_room_label(world, zox_tst_netui_host_canvas);
+    zox_tst_progress(zox_tst_netui_host_stage);
     return zox_tst_netui_host_label != 0;
 }
 
 void zox_tst_network_host_game_check(ecs* world) {
-    const entity player = dbg_player;
-    const entity game = zox_get_link(world, player, GameLink);
-    const entity realm = zox_get_link(world, game, RealmLink);
+    const entity player = zox_tst_netui_host_player;
+    const entity realm = zox_tst_netui_host_realm;
     const entity room = zox_tst_netui_host_room;
     // its realm's seed sent to the client joining (games/net, reliable)
     const entity client = zox_tst_netui_host_client;
@@ -119,9 +143,8 @@ void zox_tst_network_host_game_check(ecs* world) {
     zox_tst_check(zox_get(room, ZoxName)->value[0], "the room has no name");
     entity peers[4];
     const uint count = net_peers(world, room, peers, 4);
-    const entity body = count ? zox_get_link(world, peers[0], NetBodyLink) : 0;
-    zox_tst_check(zox_valid(body) && zox_has(body, NetBody) && zox_get_link(world, body, RealmLink) == realm,
-        "the client's body isn't a NetBody character in the realm");
+    zox_tst_check(count == 1 && float3_distance(zox_getv(peers[0], NetPosition), zox_tst_netui_host_at) <= 0.01f,
+        "the room has [%u] peers, or its transform isn't beside the host", count);
     zox_tst_check(zox_tst_netui_text_starts(world, zox_tst_netui_host_label, "Hosting "), "the pause label doesn't say Hosting");
     char expected[96];
     snprintf(expected, sizeof(expected), "Hosting %s :%i [2]", zox_get(room, ZoxName)->value, port);

@@ -10,8 +10,8 @@ void zox_tsts_controllers_net() {
 #ifndef zox_module_universe
     zox_tst_add("network_join_game", zox_tst_network_join_game_ready, zox_tst_network_join_game_check, 60);
     zox_tst_set_setup("network_join_game", NULL, 1);
-    // in a game (autostart): the player hosts it
     zox_tst_add("network_host_game", zox_tst_network_host_game_ready, zox_tst_network_host_game_check, 60);
+    zox_tst_set_setup("network_host_game", NULL, 1);
     zox_tst_add("network_voxels", zox_tst_network_voxels_ready, zox_tst_network_voxels_check, 60);
     zox_tst_set_app("network_host_game");
     zox_tst_set_app("network_join_game");
