@@ -1,6 +1,7 @@
 entity spawn_prefab_block_vox_instanced(ecs *world, entity prefab) {
     zox_prefab_child(prefab);
     zox_prefab_name("block_vox_instanced");
+    zox_add(e, DisableParentTransform);
     // add block stuff onto our vox instanced
     zox_setv(e, BlockIndex, 0);
     // its voxel in the chunk, and how lit it is there (vodes3 updates it when the chunk's lights change)

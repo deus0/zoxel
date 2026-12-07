@@ -166,7 +166,13 @@ void town_map_system(iter* it) {
             for (position.x = from.x; position.x <= to.x; position.x++) {
                 for (position.y = from.y; position.y <= to.y; position.y++) {
                     const int2 g = region_tunk_global(&rt, position);
-                    const byte value = town_wall_value(&shape, g);
+                    byte value = town_wall_value(&shape, g);
+                    if (zox_has(town, TownWallsDisabled) &&
+                        (value == zox_town_type_wall || value == zox_town_type_wall_edge ||
+                        value == zox_town_type_wall_spike || value == zox_town_type_gate))
+                    {
+                        value = zox_town_type_none;
+                    }
                     if (!value) {
                         continue;
                     }

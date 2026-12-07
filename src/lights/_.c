@@ -12,6 +12,9 @@ void process_arguments_lights(ecs *world, char* args[], int count) {
     for (int i = 1; i < count; i++) {
         if (strcmp(args[i], "--noemitters") == 0) {
             zox_no_emitters = 1;
+        } else if (strcmp(args[i], "--nolights") == 0) {
+            zox_lighting = 0;
+            zox_settings_set_by_args("Lighting");
         }
     }
 }

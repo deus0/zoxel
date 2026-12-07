@@ -2,6 +2,7 @@
 #include "sea_faces.c"
 #include "town_maps.c"
 #include "town_build.c"
+#include "home_ground.c"
 #include "town_furniture.c"
 #include "aesthetic.c"
 void zox_tsts_towns(ecs* world) {
@@ -16,6 +17,7 @@ void zox_tsts_towns(ecs* world) {
     zox_tst_set_game("lakes");
     zox_tsts_town_maps(world);
     zox_tsts_town_build(world);
+    zox_tsts_home_ground(world);
 #ifndef zox_module_universe
     zox_tst_add("town_furniture", zox_tst_home_glow_ready, zox_tst_town_furniture_check, 120);
     zox_tst_set_game("town_furniture");

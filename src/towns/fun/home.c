@@ -1,7 +1,7 @@
 // Homes: one place for a home: its ground levelled with steps to its door (town_map_system), its blocks as boxes
 //  (build_home, filled into chunks by town_walls_system)
-//  - its ground: HomeFloor is the terrain at its middle - 2, lowering its floor, walls, door and furniture together;
-//    the heightmap under it and a block round it use that base, filled or dug away, with steps from its door to the ground
+//  - its ground: HomeFloor is the terrain at its middle - 1; its floor block is +1 and the door starts at +2. The
+//    heightmap under it and a block round it include that floor block, with steps from its door to the natural ground
 //  - it faces its door to its town's middle (HomeFacing), written in its own frame (fun/build.c): x across, z out of
 //    its front
 //  - its roof: flat, or peaked (rising a block a column in from its long sides to a ridge, gable walls at its ends),
@@ -14,7 +14,7 @@
 #define home_steps 6        // columns in front of its door stepping to the ground
 
 static inline byte home_floor_level(int ground) {
-    return int_clamp(ground - 2, 0, 255);
+    return int_clamp(ground - 1, 0, 255);
 }
 
 typedef struct {
@@ -92,8 +92,9 @@ static inline byte town_homes_in(ecs* world, entity region, int2 from, int2 to, 
 static inline int home_ground_at(const TownHome* h, int2 g, int natural) {
     const int2 local = build_unturn(h->facing, int2_sub(g, h->center));
     const int2 half = home_half_local(h);
+    const int floor = h->floor + 1;
     if (abs(local.x) <= half.x + 1 && abs(local.y) <= half.y + 1) {
-        return h->floor;
+        return floor;
     }
     const int out = local.y - half.y;
     if (abs(local.x) > home_door_width / 2 || out < 1 || out > home_steps) {
@@ -101,11 +102,11 @@ static inline int home_ground_at(const TownHome* h, int2 g, int natural) {
     }
     // a block a column towards the ground, from the margin (at its floor) outside its door
     const int step = out - 1;
-    if (natural < h->floor - step) {
-        return h->floor - step;
+    if (natural < floor - step) {
+        return floor - step;
     }
-    if (natural > h->floor + step) {
-        return h->floor + step;
+    if (natural > floor + step) {
+        return floor + step;
     }
     return natural;
 }

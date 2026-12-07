@@ -17,6 +17,7 @@ void print_help_menu(const char* arg0) {
         "        --nohud             no ui (--noui), for screenshots of the world\n"
         "        --noskybox          no skybox (tests: a plain camera background)\n"
         "        --noemitters        glow stones and lamps don't light (measuring their light's cost)\n"
+        "        --nolights          unlit geometry (tests: inspect shapes without lighting)\n"
         "    -z  --headless          no window\n"
         "        --vsync             vsync on (--enablevsync)\n"
         "        --novsync           vsync off (--disablevsync)\n"

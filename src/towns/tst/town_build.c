@@ -45,18 +45,18 @@ void zox_tst_town_build_check(ecs* world) {
     zox_tst_check(build_span(5, 5, 0, 2, 8, &from, &to) == 1 && from == 2 && to == 2, "build_span 4");
 
     // a home's ground: its floor, its margin, steps from its door
-    zox_tst_check(home_floor_level(20) == 18, "a home's base isn't one block lower than the old ground-level foundation");
+    zox_tst_check(home_floor_level(20) == 19, "a home's base isn't ground less one, with its floor block at ground level");
     zox_tst_check(home_floor_level(1) == 0, "a home's base below the world's floor isn't clamped");
     const TownHome home = { { 100, 100 }, { 3, 2 }, 0, 20, 0, 6 };
-    zox_tst_check(home_ground_at(&home, (int2) { 100, 100 }, 25) == 20, "home_ground_at inside");
-    zox_tst_check(home_ground_at(&home, (int2) { 104, 100 }, 25) == 20, "home_ground_at margin");
-    zox_tst_check(home_ground_at(&home, (int2) { 100, 104 }, 30) == 21, "home_ground_at step +z");
-    zox_tst_check(home_ground_at(&home, (int2) { 100, 104 }, 20) == 20, "home_ground_at level ground stays");
+    zox_tst_check(home_ground_at(&home, (int2) { 100, 100 }, 25) == 21, "home_ground_at inside includes the floor block");
+    zox_tst_check(home_ground_at(&home, (int2) { 104, 100 }, 25) == 21, "home_ground_at margin includes the floor block");
+    zox_tst_check(home_ground_at(&home, (int2) { 100, 104 }, 30) == 22, "home_ground_at step +z");
+    zox_tst_check(home_ground_at(&home, (int2) { 100, 104 }, 21) == 21, "home_ground_at level ground stays");
     zox_tst_check(home_ground_at(&home, (int2) { 110, 110 }, 25) == -1, "home_ground_at not its ground");
 
     // turned to face +x, its steps too
     const TownHome turned = { { 100, 100 }, { 3, 2 }, 0, 20, 1, 6 };
-    zox_tst_check(home_ground_at(&turned, (int2) { 105, 100 }, 30) == 21, "home_ground_at turned +x");
+    zox_tst_check(home_ground_at(&turned, (int2) { 105, 100 }, 30) == 22, "home_ground_at turned +x");
     zox_tst_check(home_ground_at(&turned, (int2) { 100, 105 }, 30) == -1, "home_ground_at turned +z");
     int bed_stands_wrong = 0;
     for (byte facing = 0; facing < 4; facing++) {

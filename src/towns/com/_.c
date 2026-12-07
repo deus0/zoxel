@@ -1,4 +1,5 @@
 zox_tag(Town);
+zox_tag(TownWallsDisabled);
 zoxc_arrayd(TownMap, byte);
 zoxc_byte(GenerateTown);
 zoxc_byte(WallThickness);
@@ -23,6 +24,7 @@ zox_tag(TownLink);
 
 void zox_components_towns(ecs* world) {
     zoxd_tag(Town);
+    zoxd_tag(TownWallsDisabled);
     zoxd_arrayd(TownMap);
     zoxd_byte(GenerateTown);
     zoxd_byte(WallThickness);

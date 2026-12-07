@@ -24,3 +24,5 @@ Use `/toggle <setting>` for on/off byte settings. For example, `/toggle bone-giz
 `--help` and `/help` invoke the same ECS help command. At startup it prints launch options to standard output before the window and audio modules load. In the HUD it lists the app’s registered commands.
 
 The engine processes launch flags before the app and its settings entities exist. `--fog 0.3` and `/set fog 0.3` share the core numeric parser and Fog's bounds. A valid launch flag seeds Fog and takes precedence over the settings file. A missing, malformed, non-finite, or out-of-range value is ignored with a warning. The console applies live settings changes through its observer. Flags needed before app initialization, such as `--headless`, stay launch-only. [Launch flags](../engine/commands.md) · [Startup order](../../src/main.c)
+
+`--nolights` disables the Lighting setting and takes precedence over its saved value. Use it for geometry captures and other tests that need unlit shapes rather than a lighting fixture. `--noskybox` separately leaves a plain camera background.
