@@ -13,58 +13,6 @@ static inline byte zox_tst_coop_playing(ecs* world) {
         zox_valid(zox_get_link(world, zox_players[1], CharacterLink));
 }
 
-// tst: coop_homes, a new game with two players: they spawn in the same town, each in front of their own home's door
-//  - each picked a random region and town, so they started far apart; a home each (player_town_finder_system)
-//  - a whole world (towns aren't in the test level), seed zox_tst_seed
-//  - run: bash bsh/tst.sh coop_homes
-entity zox_tst_coop_homes[2];
-float zox_tst_coop_home_distances[2];
-uint zox_tst_coop_town_homes = 0;
-
-
-byte zox_tst_coop_homes_ready(ecs* world) {
-    if (!zox_tst_coop_playing(world)) {
-        return 0;
-    }
-    // where they spawned, before they move
-    const entity terrain = local_terrain;
-    for (int i = 0; i < 2; i++) {
-        const entity character = zox_get_link(world, zox_players[i], CharacterLink);
-        zox_tst_coop_homes[i] = zox_valid(terrain) && zox_valid(character) ?
-            zox_tst_coop_closest_home(world, terrain, zox_getv(character, Position3D), &zox_tst_coop_home_distances[i]) : 0;
-    }
-    if (zox_valid(zox_tst_coop_homes[0])) {
-        entity homes[zox_children_capacity];
-        zox_tst_coop_town_homes = zox_get_children_by_id(world, zox_get_parent(world, zox_tst_coop_homes[0]), homes,
-            zox_children_capacity, zox_id(Home));
-    }
-    return 1;
-}
-
-void zox_tst_coop_homes_check(ecs* world) {
-    for (int i = 0; i < 2; i++) {
-        zox_tst_check(zox_valid(zox_tst_coop_homes[i]), "player [%i] has no home near (no towns?)", i + 1);
-        if (zox_valid(zox_tst_coop_homes[i])) {
-            zox_log("[tst] player [%i] spawned [%.1f] blocks from [%s]'s door, of [%s]", i + 1, zox_tst_coop_home_distances[i],
-                zox_get_name(zox_tst_coop_homes[i]), zox_get_name(zox_get_parent(world, zox_tst_coop_homes[i])));
-            // more players than homes: those sharing a door stand beside each other, 2 blocks along (town_placer.c)
-            const float most = 1.5f + (i >= zox_tst_coop_town_homes ? 2 * (i / int_max(zox_tst_coop_town_homes, 1)) : 0);
-            zox_tst_check(zox_tst_coop_home_distances[i] < most, "player [%i] spawned [%.1f] blocks from the closest home's door",
-                i + 1, zox_tst_coop_home_distances[i]);
-        }
-    }
-    if (!zox_valid(zox_tst_coop_homes[0]) || !zox_valid(zox_tst_coop_homes[1])) {
-        return;
-    }
-    zox_tst_check(zox_get_parent(world, zox_tst_coop_homes[0]) == zox_get_parent(world, zox_tst_coop_homes[1]),
-        "the players spawned in different towns");
-    zox_log("[tst] their town has [%i] homes", zox_tst_coop_town_homes);
-    if (zox_tst_coop_town_homes >= 2) {
-        zox_tst_check(zox_tst_coop_homes[0] != zox_tst_coop_homes[1], "both players spawned at the same home, of [%i]",
-            zox_tst_coop_town_homes);
-    }
-}
-
 // tst: coop_saves, each player saves to its own file: player.dat, player2.dat
 //  - they all saved and loaded player.dat, a continued coop game put every player at the last one saved
 //  - waits until both files hold their character's position (it saves when it moves, character_save_system)
@@ -179,10 +127,6 @@ void zox_tsts_coop(ecs* world) {
     zox_tst_add("coop_pause", zox_tst_coop_pause_ready, zox_tst_coop_pause_check, 120);
     zox_tst_set_setup("coop_pause", zox_tst_coop_level_setup, 0);
     zox_tst_set_game("coop_pause");
-    zox_tst_add("coop_homes", zox_tst_coop_homes_ready, zox_tst_coop_homes_check, 150);
-    // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
-    zox_tst_set_game("coop_homes");
-    zox_tst_set_setup("coop_homes", zox_tst_coop_setup, 0);
     zox_tst_add("coop_billboards", zox_tst_coop_billboards_ready, zox_tst_coop_billboards_check, 120);
     zox_tst_set_setup("coop_billboards", zox_tst_coop_level_setup, 0);
     zox_tst_add("coop_saves", zox_tst_coop_saves_ready, zox_tst_coop_saves_check, 120);

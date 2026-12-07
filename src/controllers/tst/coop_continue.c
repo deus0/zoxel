@@ -98,6 +98,16 @@ void zox_tst_coop_join_continue_check(ecs* world) {
         zox_tst_coop_continue_spawned[0].x, zox_tst_coop_continue_spawned[0].z, zox_get_name(town),
         zox_tst_coop_continue_spawned[1].x, zox_tst_coop_continue_spawned[1].z, distance, zox_get_name(home),
         zox_get_name(zox_get_parent(world, home)));
-    zox_tst_check(distance < 1.5f, "the second player isn't at a home's door, [%.1f] from one", distance);
+    zox_tst_check(zox_valid(home), "no home near the second player");
+    if (!zox_valid(home)) {
+        return;
+    }
+    const TownHome h = town_home(world, home);
+    const int2 half = home_half_local(&h);
+    const float scale = zox_getv(terrain, BlockScale);
+    const int3 block = real_position_to_block_position(zox_tst_coop_continue_spawned[1], scale);
+    const int2 local = build_unturn(h.facing, int2_sub((int2) { block.x, block.z }, h.center));
+    zox_tst_check(abs(local.x) < half.x && abs(local.y) < half.y && block.y == h.floor + 2,
+        "the second player didn't spawn inside its home at floor level");
     zox_tst_check(zox_valid(home) && zox_get_parent(world, home) == town, "the second player isn't in the first's closest town");
 }

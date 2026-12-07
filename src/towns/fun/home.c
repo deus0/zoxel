@@ -48,10 +48,23 @@ static inline int2 home_half_local(const TownHome* h) {
     return h->facing & 1 ? (int2) { h->half.y, h->half.x } : (int2) { h->half.x, h->half.y };
 }
 
-// the column in front of a home's door, a step out on its steps (where a player spawns, tst coop_homes)
+// the column in front of a home's door, a step out on its steps
 static inline int2 home_door_front(ecs* world, entity home) {
     const TownHome h = town_home(world, home);
     return int2_add(h.center, build_turn(h.facing, 0, home_half_local(&h).y + 2));
+}
+
+// beside the back-left bed's base, facing its empty interior side
+static inline int3 home_bed_stand_block(const TownHome* h) {
+    const int2 half = home_half_local(h);
+    const int2 at = int2_add(h->center, build_turn(h->facing, -half.x + 1, -half.y + 2));
+    return (int3) { at.x, h->floor + 2, at.y };
+}
+
+static inline float3 home_bed_respawn(ecs* world, entity home, float scale, float half_height) {
+    const TownHome h = town_home(world, home);
+    const int3 at = home_bed_stand_block(&h);
+    return (float3) { (at.x + 0.5f) * scale, at.y * scale + half_height, (at.z + 0.5f) * scale };
 }
 
 // the homes of a chunk's region whose columns cross the chunk (x from, to inclusive, z too)

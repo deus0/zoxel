@@ -261,8 +261,8 @@ void player_begin_system(iter* it) {
         byte is_new_game = !has_save_game_file(path->value, get_player_save_file(e, name, sizeof(name)));
         entity character;
         float3 spawn_position;
-        // a new game's player has no bed yet (its last game's was in another world)
-        if (zox_has(e, HomePosition)) {
+        // a loaded character restores its own bed; a new one keeps the home bed chosen by the town finder
+        if (!is_new_game && zox_has(e, HomePosition)) {
             zox_remove(e, HomePosition);
         }
         if (!is_new_game) {
@@ -288,7 +288,7 @@ void player_begin_system(iter* it) {
                 terrain,
                 camera,
                 &spawn_position,
-                0,
+                zox_has(e, HomePosition),
                 dbg_log);
             if (!character) {
                 if (dbg_log) {

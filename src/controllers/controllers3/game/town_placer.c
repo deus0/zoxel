@@ -135,22 +135,32 @@ void player_town_finder_system(iter* it) {
         }
         // no town: side by side (they spawn on their own column)
         int3 town_position = (int3) { player_index * 3, 8, 0 };
+        entity home = 0;
+        byte shared_home = 0;
         if (town) {
             const int2 town_position2 = zox_getv(town, BlockPosition2);
             town_position.x = town_position2.x;
             town_position.z = town_position2.y;
             entity homes[zox_children_capacity];
             const uint homes_length = zox_get_children_by_id(world, town, homes, zox_children_capacity, zox_id(Home));
-            const entity home = homes_length ? homes[player_index % homes_length] : 0;
-            if (home) {
-                const int2 door = home_door_front(world, home);
-                // more players than homes: those sharing one stand beside each other, not in each other
-                town_position.x = door.x + (player_index / homes_length) * 2;
-                town_position.z = door.y;
-            }
+            home = homes_length ? homes[player_index % homes_length] : 0;
+            shared_home = homes_length ? player_index / homes_length : 0;
         }
         float terrain_block_scale = zox_getv(terrain, BlockScale);
         float3 spawn_position = block_position_to_real_position(town_position, terrain_block_scale);
+        if (home) {
+            const TownHome h = town_home(world, home);
+            const int3 stand = home_bed_stand_block(&h);
+            const int2 half = home_half_local(&h);
+            const int room_width = int_max(1, half.x * 2 - 1);
+            const int2 local = build_turn(h.facing, shared_home * 2 % room_width, 0);
+            town_position = int3_add(stand, (int3) { local.x, 0, local.y });
+            spawn_position = block_position_to_real_position(town_position, terrain_block_scale);
+            const float half_height = zox_getv(prefab_character3_player, Bounds3D).y;
+            zox_setv(e, HomePosition, home_bed_respawn(world, home, terrain_block_scale, half_height));
+        } else if (zox_has(e, HomePosition)) {
+            zox_remove(e, HomePosition);
+        }
         // NOTE: Make sure it updates even if position the same
         state->value = zox_player_state_starting;
         dirty->value = zox_dirty_trigger;

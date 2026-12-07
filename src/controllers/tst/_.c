@@ -371,6 +371,7 @@ void zox_tst_screenshot_check(ecs* world) {
 
 #include "touch_play.c"
 #include "coop_continue.c"
+#include "coop_homes.c"
 #include "navigator_inventory.c"
 #include "gamepad_reconnect.c"
 #include "gamepad_reconnect_keyboard.c"
@@ -414,6 +415,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tsts_walk_bob(world);
     zox_tsts_auto_jump(world);
     zox_tsts_physics_turn(world);
+    zox_tsts_coop_homes(world);
     zox_tst_add("player_spawn", zox_tst_player_spawn_stand_ready, zox_tst_player_spawn_check, 60);
     zox_tst_add("player_spawn_visible", zox_tst_player_spawn_ready, zox_tst_player_spawn_visible_check, 60);
     zox_tst_set_game("player_spawn_visible");

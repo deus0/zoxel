@@ -58,6 +58,16 @@ void zox_tst_town_build_check(ecs* world) {
     const TownHome turned = { { 100, 100 }, { 3, 2 }, 0, 20, 1, 6 };
     zox_tst_check(home_ground_at(&turned, (int2) { 105, 100 }, 30) == 21, "home_ground_at turned +x");
     zox_tst_check(home_ground_at(&turned, (int2) { 100, 105 }, 30) == -1, "home_ground_at turned +z");
+    int bed_stands_wrong = 0;
+    for (byte facing = 0; facing < 4; facing++) {
+        TownHome placed = home;
+        placed.facing = facing;
+        const int3 stand = home_bed_stand_block(&placed);
+        const int2 half = home_half_local(&placed);
+        const int2 local = build_unturn(facing, int2_sub((int2) { stand.x, stand.z }, placed.center));
+        bed_stands_wrong += abs(local.x) >= half.x || abs(local.y) >= half.y || stand.y != placed.floor + 2;
+    }
+    zox_tst_check(!bed_stands_wrong, "[%i] of 4 bed respawn points aren't inside their home at floor level", bed_stands_wrong);
 
     // A* (fun/astar.c): on flat open ground a straight line, through a wall's gap, round a hill
     static PathGrid grid;
