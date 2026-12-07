@@ -4,6 +4,10 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-07
+- [x] Parts window tabs: Gear and Body now share one Parts window with scrollable slot grids, preserving both taskbar
+  entry points and their original click handlers. Grid page/population helpers are shared with ordinary grid windows.
+  `parts_tabs` passes 3 through the real tab click path; `window_grid_resize` passes 16, `options_tabs` 41 and simulated
+  `xr_window_follow` 4
 - [x] Shirt cutouts and shape dataflow: Shapes now has entity-based box unions and centred scale outputs. A model Fill
   Shape node consumes the outer union; Hollow shares it for `MaskOctree` and consumes its scaled output for one inner
   cutout, instead of cutting each overlapping shirt piece independently. `shape_scale` passes 4, `model_nodes` 29 and
