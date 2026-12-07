@@ -1,11 +1,11 @@
 // we should just add dirty hook to the settings entities
 
+byte zox_start_scene_cube = 0;
+
 void app_initialize_zoxel(ecs* world, entity app) {
-#ifdef zox_tests
-    if (zox_tst_testing && (!zox_tst_selected || !zox_tst_selected->game)) {
+    if (!zox_start_scene_cube) {
         return;
     }
-#endif
     entity e2 = spawn_test_vox_at(
         world,
         float3_zero,
