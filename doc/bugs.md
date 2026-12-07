@@ -111,10 +111,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Rendering
 
-- Grass outline issues (play test 2026-12-07): `outline_views` now includes a generated grass model as well as the
-  slime and characters, and its 295-pixel grass ring passes. Need the failing view or another grass case to reproduce it
-
-
 ### UI, editor and input
 
 

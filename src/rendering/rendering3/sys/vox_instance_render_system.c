@@ -223,7 +223,7 @@ void vox_instance_render_system(iter* it) {
             material_attributes->vertex_color,
             ubo->value);
     }
-    outline_mask_end();     // grass isn't outlined
+    outline_mask_end();
     // Swaying vox instances (grass)
     guint sway_material_link = has_sway ?
         zox_getv(material_vox_instance_sway, MaterialGPULink) :
@@ -236,6 +236,7 @@ void vox_instance_render_system(iter* it) {
         zox_gpu_float(sway_attributes->brightness, 1);
         zox_gpu_float(sway_attributes->alpha, 1);
         zox_gpu_float4x4(sway_attributes->camera_matrix, render_camera_matrix);
+        outline_mask_begin(sway_attributes->outline);
         for (int i = 0; i < zox_instance_commands_count; i++) {
             InstanceRenderCommand command = zox_instance_commands[i];
             if (!command.sway) {
@@ -257,6 +258,7 @@ void vox_instance_render_system(iter* it) {
                 sway_attributes->vertex_color,
                 ubo->value);
         }
+        outline_mask_end();
     }
     // see through meshes (a slime's shell): after every solid one, the same instances, blended; tested against depth
     //  but not writing it, so a shell's far faces aren't hidden by its near ones drawn first (thin lines through it)

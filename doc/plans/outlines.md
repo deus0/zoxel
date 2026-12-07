@@ -13,7 +13,7 @@ the Camera Outlines setting (unsupported, greyed: gles2, web (webgl in software,
   defines for glsl 300 and up): an outlined draw writes its outline id and its window depth's bits
   (`floatBitsToUint(gl_FragCoord.z)`). Integer: blending never touches it, so see through shells write it exactly.
   Only outlined draws turn it on (`outline_mask_begin` / `_end`, rendering3/fun/outlines.c, `zox_gpu_outline_mask`):
-  vox meshes, vox instances (not grass), skeleton meshes. The camera clears it (`zox_gpu_clear_outline_mask`).
+  vox meshes, vox instances including swaying grass, skeleton meshes. The camera clears it (`zox_gpu_clear_outline_mask`).
 - **Order**: solid things that aren't outlined draw at render order 0 (cpu and gpu chunks, textured items), outlined
   vox models at 1, so nothing solid hides a mask pixel after it's written.
 - **Pass** (render_texture_rgb.frag, render_texture_rgba.frag, `outline()`): per pixel, 8 directions out to 8
@@ -36,7 +36,7 @@ the Camera Outlines setting (unsupported, greyed: gles2, web (webgl in software,
 - What isn't yet, in order (the user, 2026-11-26): viewport cameras (split screen, model_views), xr; then a
   colour per model: an `OutlineColor` on vox models, selection animates it (the mask's id picks it). Later: fog fade
   (fog gets its own rework first), terrain maybe, matching the outlines baked into block textures. Every vox model
-  is outlined now, block voxes too (chests, doors), not grass.
+  is outlined now, including block voxes (chests, doors) and swaying grass.
 
 
 ## Wants

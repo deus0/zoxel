@@ -106,6 +106,23 @@ static inline void zox_tst_log_child_tables(ecs* world, const char* name) {
     }
 }
 
+static inline void zox_tst_log_new_tables(ecs* world, const char* name, int step) {
+    if (!zox_tst_perf_tables_before) {
+        return;
+    }
+    static char families[512][zox_table_family_length];
+    static int counts[512];
+    int total = 0;
+    const int count = zox_new_table_families(world, zox_tst_perf_tables_before, zox_tst_perf_tables_before_count,
+        families, counts, 512, &total);
+    zox_log("[tst] [metric] %s step [%i] made [%i] tables, in [%i] families", name, step, total, count);
+    for (int i = 0; i < count && i < 12; i++) {
+        const int length = (int) strlen(families[i]);
+        zox_log("[tst] [metric] %s new [%i]: %.110s ... %s", name, counts[i], families[i],
+            families[i] + (length > 110 ? length - 110 : length));
+    }
+}
+
 #ifndef zox_module_universe
 byte zox_tst_perf_stream_ready(ecs* world) {
     if (zox_tst_perf_step == -1) {
@@ -159,24 +176,8 @@ byte zox_tst_perf_stream_ready(ecs* world) {
         zox_tst_perf_tables_most = tables_made > zox_tst_perf_tables_most ? tables_made : zox_tst_perf_tables_most;
         zox_tst_perf_tables_total += tables_made;
         // what the step made, by family (the last step's, and any step making a lot)
-        if (zox_tst_perf_tables_before && (zox_tst_perf_step == zox_tst_perf_steps - 1 || tables_made > 200)) {
-            static char families[512][zox_table_family_length];
-            static int counts[512];
-            int total = 0;
-            const int count = zox_new_table_families(world, zox_tst_perf_tables_before, zox_tst_perf_tables_before_count, families, counts, 512, &total);
-            zox_log("[tst] [metric] perf_stream step [%i] made [%i] tables, in [%i] families", zox_tst_perf_step, total, count);
-            for (int j = 0; j < count && j < 12; j++) {
-                int i = 0;  // the biggest family left
-                for (int k = 1; k < count; k++) {
-                    i = counts[k] > counts[i] ? k : i;
-                }
-                if (!counts[i]) {
-                    break;
-                }
-                const int length = (int) strlen(families[i]);
-                zox_log("[tst] [metric] perf_stream new [%i]: %.110s ... %s", counts[i], families[i], families[i] + (length > 110 ? length - 110 : length));
-                counts[i] = 0;
-            }
+        if (zox_tst_perf_step == zox_tst_perf_steps - 1 || tables_made > 200) {
+            zox_tst_log_new_tables(world, "perf_stream", zox_tst_perf_step);
         }
         zox_tst_perf_total += elapsed;
         if (elapsed > zox_tst_perf_slowest) {
@@ -237,6 +238,7 @@ void zox_tst_perf_stream_check(ecs* world) {
 }
 
 #endif
+#define zox_tst_tables_per_step_max 64
 entity zox_tst_tables_streamer = 0;
 
 void zox_tst_tables_stream_setup() {
@@ -288,6 +290,9 @@ byte zox_tst_tables_stream_ready(ecs* world) {
         const int made = zox_get_tables_count(world) - zox_tst_perf_step_tables;
         zox_log("[tst] [metric] tables_stream step [%i] settled in [%.3fs], tables made [%i]",
             zox_tst_perf_step, elapsed, made);
+        if (made > zox_tst_tables_per_step_max) {
+            zox_tst_log_new_tables(world, "tables_stream", zox_tst_perf_step);
+        }
         zox_tst_perf_tables_most = int_max(zox_tst_perf_tables_most, made);
         zox_tst_perf_tables_total += made;
         zox_tst_perf_step++;
@@ -301,6 +306,10 @@ byte zox_tst_tables_stream_ready(ecs* world) {
     zox_tst_perf_step_time = zox_current_time;
     zox_tst_perf_settled_frames = 0;
     zox_tst_perf_step_tables = zox_get_tables_count(world);
+    if (zox_tst_perf_tables_before) {
+        free(zox_tst_perf_tables_before);
+    }
+    zox_tst_perf_tables_before = zox_tables_snapshot(world, &zox_tst_perf_tables_before_count);
     return 0;
 }
 
@@ -314,7 +323,6 @@ byte zox_tst_tables_stream_ready(ecs* world) {
 //  tables a step as ChildOf children), bones, the combined vox and renderer children too (a town's step made
 //  727, 142 now on zox_tst_seed=666), a guard against it getting worse, lower it as more stop fragmenting
 //  (doc/children.md). The small fixture's first step makes 45; 64 leaves ordinary headroom and catches the old leak.
-#define zox_tst_tables_per_step_max 64
 
 void zox_tst_tables_stream_check(ecs* world) {
     zox_tst_perf_scale("tables_stream");

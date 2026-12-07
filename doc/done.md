@@ -4,6 +4,12 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-07
+- [x] Grass outlines: the sway material shared the mask-capable fragment shader but never enabled its mask or supplied
+  its outline uniform. Swaying instances now write the same mask as static ones. `outline_views` freezes displacement
+  without bypassing the sway material: its grass ring is 0 before the fix and 5,660 after, passing all 8 checks
+- [x] Streaming table churn: the remaining LOD and see-through mesh parents are non-fragmenting. `tables_stream` drops
+  from 62-69 tables in its first step to 33-47 across 20 repeats, keeping the 64-table budget unchanged and logging new
+  table families on an excess. Model views, transparent meshes, colored parents and NPC streaming pass
 - [x] NPCs stuck at spawn: production spawning locked movement until its bounds initialized, but an unchanged model
   bounds value never released that lock. Bounds initialization now releases the lock even when the size is unchanged,
   while preserving other owners' locks. The direct `movement_locks` regression fails before the fix and passes all 7

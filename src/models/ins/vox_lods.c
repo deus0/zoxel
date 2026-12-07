@@ -35,14 +35,14 @@ entity spawn_vox_lods(
     zox_setv(e, BlockScale, vox_model_scale);
     initialize_voxel_lock(world, e);
     if (parent) {
-        zox_set_parent(world, e, parent);
+        zox_set_parent_non_fragment(world, e, parent);
     }
     ModelLods lods = { 0 };
     for (byte depth = 0; depth <= max_depth; depth++) {
         entity mesh = zox_ins(world, vox_lod_mesh_prefab());
         zox_set_unique_name(mesh, "vox_mesh");
         zox_setv(mesh, RenderDepth, depth);
-        zox_set_parent(world, mesh, e);
+        zox_set_parent_non_fragment(world, mesh, e);
         lods.value[depth] = mesh;
     }
     if (out_lods) {
@@ -88,7 +88,7 @@ static inline void spawn_vox_lod_see_through(ecs* world, entity vox, byte depth,
     zox_add(mesh, TransparentMesh);
     zox_add(mesh, BuildMesh);
     zox_setv(mesh, RenderDepth, depth);
-    zox_set_parent(world, mesh, vox);
+    zox_set_parent_non_fragment(world, mesh, vox);
     if (zox_valid(see_through_material)) {
         zox_link(world, mesh, MaterialLink, see_through_material);
     }
@@ -169,7 +169,7 @@ void set_chunk3_parent_colored_materials(ecs* world, entity parent, const byte* 
             zox_setv(mesh, Position3D, float3_zero);
             zox_setv(mesh, Rotation3D, float4_identity);
             zox_setv(mesh, LocalPosition3D, float3_zero);
-            zox_set_parent(world, mesh, chunk);
+            zox_set_parent_non_fragment(world, mesh, chunk);
             if (zox_valid(see_through_material)) {
                 zox_link(world, mesh, MaterialLink, see_through_material);
             }

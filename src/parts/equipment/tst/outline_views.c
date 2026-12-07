@@ -27,6 +27,7 @@ entity zox_tst_ov_grass_model = 0;
 entity zox_tst_ov_grass = 0;
 float3 zox_tst_ov_grass_position;
 float zox_tst_ov_grass_radius = 0;
+float zox_tst_ov_sway_strength = 0;
 float3 zox_tst_ov_camera_position;
 float4 zox_tst_ov_camera_rotation;
 float4x4 zox_tst_ov_view_projection;
@@ -240,6 +241,7 @@ static inline float2 zox_tst_ov_screen(float3 point, int2 size) {
 }
 
 void zox_tst_outline_views_check(ecs* world) {
+    zox_grass_sway_strength = zox_tst_ov_sway_strength;
     // the setting: on the video tab, unsupported only where the backend can't
     entity setting = 0;
     iter it = zox_children(world, main_app);
@@ -308,8 +310,11 @@ void zox_tst_outline_views_check(ecs* world) {
 }
 
 // a bigger window than tests' default, lines are a few pixels: easier to look at
+// grass still uses its sway material, but at the same pose in both captures
 void zox_tst_outline_views_setup() {
     window_size_override = (int2) { 1200, 900 };
+    zox_tst_ov_sway_strength = zox_grass_sway_strength;
+    zox_grass_sway_strength = 0;
 }
 
 void zox_tsts_outline_views(ecs* world) {
