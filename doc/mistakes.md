@@ -1,5 +1,12 @@
 # Mistakes to avoid
 
+## Test every affected target before committing and pushing, 2026-12-08
+
+`hold_animation` should not have been pushed without first running it in every test context it would enter. The isolated
+UI suite exposed that a headless module has no rendered canvas. Before a commit/push, run the new or changed test itself
+and every affected module/app/platform suite, then check the resulting CI run. If a test needs app rendering, mark it
+app-level rather than leaving it in the headless module suite. A pass in one context never replaces the other checks.
+
 ## Reproduce the reported path before fixing or minimizing it, 2026-12-08
 
 A hand-spawned NPC passing `npc_leash` was treated as evidence that naturally spawned NPCs no longer got stuck, but the

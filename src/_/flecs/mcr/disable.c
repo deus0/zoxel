@@ -1,4 +1,12 @@
-#define zox_set_enabled_id(e, b) ecs_enable(world, e, b)
+static inline void zox_set_enabled_safe(ecs* world, entity e, byte enabled) {
+    if (!e) {
+        zox_logw("Cannot toggle an invalid system");
+        return;
+    }
+    ecs_enable(world, e, enabled);
+}
+
+#define zox_set_enabled_id(e, b) zox_set_enabled_safe(world, e, b)
 
 #define zox_set_enabled(T, enable) \
     zox_set_enabled_id(zox_id(T), enable)

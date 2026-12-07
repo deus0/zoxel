@@ -30,7 +30,6 @@ void zox_systems_terrain_collisions(ecs* world) {
         [out] transforms3.Position3D,
         [none] !physics.NoClip
     );*/
-#ifdef zox_debug
     zox_system_1(
         terrain_intersect_debug_system,
         zoxp_spawn,
@@ -39,7 +38,6 @@ void zox_systems_terrain_collisions(ecs* world) {
         [in] transforms3.Bounds3D,
     );
     zox_set_enabled(terrain_intersect_debug_system, zox_dbg_intersect);
-#endif
     /*byte use_old_collisions = 0;
     if (use_old_collisions) {
         zox_system(

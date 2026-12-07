@@ -35,6 +35,18 @@ void zox_tst_settings_boot_setup() {
     }
 }
 
+static byte zox_tst_setting_required(const char* name) {
+#ifndef zox_debug_settings
+    static const char* debug_names[] = { "No Lods", "No Frustums", "No Npcs", "No Humans", "No Saves" };
+    for (byte i = 0; i < sizeof(debug_names) / sizeof(*debug_names); i++) {
+        if (!strcmp(name, debug_names[i])) {
+            return 0;
+        }
+    }
+#endif
+    return 1;
+}
+
 // the app's full expected settings, not just whichever module happened to spawn first
 static inline byte zox_tst_settings_ready_app(ecs* world) {
     zox_tst_waiting = "the app's settings";
@@ -42,6 +54,9 @@ static inline byte zox_tst_settings_ready_app(ecs* world) {
         return 0;
     }
     for (int n = 0; n < zox_tst_settings_names_count; n++) {
+        if (!zox_tst_setting_required(zox_tst_settings_names[n])) {
+            continue;
+        }
         byte found = 0;
         iter it = zox_children(world, main_app);
         while (zox_children_next(it)) {
