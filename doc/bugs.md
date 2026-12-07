@@ -111,8 +111,8 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Rendering
 
-- Grass outline issues (play test 2026-12-07): the existing slime/character `outline_views` test passes; add a grass
-  model to that fixture or capture the failing view to isolate its mesh/material path
+- Grass outline issues (play test 2026-12-07): `outline_views` now includes a generated grass model as well as the
+  slime and characters, and its 295-pixel grass ring passes. Need the failing view or another grass case to reproduce it
 
 
 ### UI, editor and input
@@ -123,11 +123,10 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Gameplay and physics
 
-- NPCs stuck and not moving (play test 2026-12-07): `npc_leash` passes and its wandering NPC moves home. Need the
-  situation that stalls it (after dialogue, loading, a chunk edge or geometry), then test that state directly
 - Player rotation snapping while walking (play test 2026-12-07): the current character turn is torque-driven and the
-  orbit camera follows by the shortest arc. Need whether it is the body or camera, first or third person, and a frame
-  rate/input capture that shows the snap
+  orbit camera follows by the shortest arc. `third_person_moves` passes 26 checks across the yaw wrap and five pitches;
+  `physics_turn` passes 7 for immediate and torque-driven turning. Need whether it is the body or camera, first or third
+  person, and a frame rate/input capture that shows the snap
 
 
 ### Generation and towns
@@ -145,8 +144,8 @@ From playing the game: confirm, reproduce in a test, then fix.
 ### Platforms
 
 - Android repeatedly crashing on open after an earlier crash (play test 2026-12-07): a malformed-settings bug is fixed
-  (non-finite floats no longer replace good values), but the original crash's cause is unconfirmed. Need its adb log or
-  crashing settings file; repeated startup after a crash still needs device verification
+  (non-finite floats no longer replace good values), but the original crash's cause is unconfirmed. No device is attached
+  to adb; need its crash log or crashing settings file, then device verification of repeated startup after a crash
 
 - Steam Deck controller (from the old bug list, unchecked since): R3 acts as start, the analogue triggers (RT, LT)
   don't work as buttons

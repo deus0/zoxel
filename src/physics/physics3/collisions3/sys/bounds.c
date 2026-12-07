@@ -7,11 +7,11 @@ byte grow_bounds3(
     float3 new_bounds)
 {
     float3 old_bounds = bounds->value;
+    movement_unlock(world, e, movement_lock_bounds);
     if (float3_equals(old_bounds, new_bounds)) {
         return 0;
     }
     bounds->value = new_bounds;
-    movement_unlock(world, e, movement_lock_bounds);
     // NOTE: If Physics Object, we reposition based on new offset upwards!
     if (zox_has(e, Position3D) && zox_has(e, Moveable)) {
         // Assume that gravity is downwards for now

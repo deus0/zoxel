@@ -23,6 +23,10 @@ float3 zox_tst_ov_positions[zox_tst_ov_characters];
 entity zox_tst_ov_slime = 0;
 float3 zox_tst_ov_slime_position;
 float zox_tst_ov_slime_radius = 0;
+entity zox_tst_ov_grass_model = 0;
+entity zox_tst_ov_grass = 0;
+float3 zox_tst_ov_grass_position;
+float zox_tst_ov_grass_radius = 0;
 float3 zox_tst_ov_camera_position;
 float4 zox_tst_ov_camera_rotation;
 float4x4 zox_tst_ov_view_projection;
@@ -75,7 +79,8 @@ static inline byte zox_tst_ov_meshes_drawn(ecs* world) {
         }
     }
     const entity mesh = zox_valid(zox_tst_ov_slime) ? zox_get_link(world, zox_tst_ov_slime, InstanceLink) : 0;
-    return zox_valid(mesh) && mesh_index_count(world, mesh);
+    const entity grass_mesh = zox_valid(zox_tst_ov_grass) ? zox_get_link(world, zox_tst_ov_grass, InstanceLink) : 0;
+    return zox_valid(mesh) && mesh_index_count(world, mesh) && zox_valid(grass_mesh) && mesh_index_count(world, grass_mesh);
 }
 
 // holds the characters still in the void (nothing to stand on), the camera on them
@@ -112,6 +117,8 @@ byte zox_tst_outline_views_ready(ecs* world) {
         zox_tst_ov_realm = spawn_realm(world, local_game, 666);
         zox_setv(zox_tst_ov_realm, GenerateRealm, zox_generate_realm_start);
         zox_tst_vst_spawn(world);
+        zox_tst_ov_grass_model = spawn_model_grass(world, 666, block_depth, color_green);
+        zox_set_parent(world, zox_tst_ov_grass_model, zox_tst_ov_realm);
         zox_tst_ov_stage = 1;
         zox_tst_ov_frames = 0;
         return 0;
@@ -120,8 +127,10 @@ byte zox_tst_outline_views_ready(ecs* world) {
     if (zox_tst_ov_stage == 1) {
         zox_tst_waiting = "the realm's body parts and the slime's mesh";
         const entity slime_mesh = get_max_model_mesh(world, zox_tst_vst_model);
+        const entity grass_mesh = get_max_model_mesh(world, zox_tst_ov_grass_model);
         if (zox_getv(realm, GenerateRealm) || !zox_tst_shapes_find(world, realm, "Chest") ||
-            !zox_tst_shapes_find(world, realm, "Head") || !zox_valid(slime_mesh) || !mesh_index_count(world, slime_mesh)) {
+            !zox_tst_shapes_find(world, realm, "Head") || !zox_valid(slime_mesh) || !mesh_index_count(world, slime_mesh) ||
+            !zox_valid(grass_mesh) || !mesh_index_count(world, grass_mesh)) {
             return 0;
         }
         for (int i = 0; i < zox_tst_ov_characters; i++) {
@@ -136,6 +145,9 @@ byte zox_tst_outline_views_ready(ecs* world) {
         zox_tst_ov_slime = zox_ins(world, prefab_renderer_instance);
         zox_set_link(world, zox_tst_ov_slime, InstanceLink, slime_mesh);
         zox_set_unique_name(zox_tst_ov_slime, "outline_views_slime");
+        zox_tst_ov_grass = zox_ins(world, prefab_renderer_instance);
+        zox_set_link(world, zox_tst_ov_grass, InstanceLink, grass_mesh);
+        zox_set_unique_name(zox_tst_ov_grass, "outline_views_grass");
         zox_tst_ov_stage = 2;
         zox_tst_ov_frames = 0;
         return 0;
@@ -166,6 +178,14 @@ byte zox_tst_outline_views_ready(ecs* world) {
         zox_setv(zox_tst_ov_slime, Position3D, zox_tst_ov_slime_position);
         zox_setv(zox_tst_ov_slime, Rotation3D, quaternion_identity);
         zox_setv(zox_tst_ov_slime, Scale1, 2 * zox_tst_ov_slime_radius / model_size);
+        zox_tst_ov_grass_radius = 0.3f * h;
+        zox_tst_ov_grass_position = float3_add(zox_tst_ov_spot,
+            (float3) { -1.2f * h, -h + zox_tst_ov_grass_radius, 1.0f * h });
+        zox_setv(zox_tst_ov_grass, Position3D, zox_tst_ov_grass_position);
+        zox_setv(zox_tst_ov_grass, Rotation3D, quaternion_identity);
+        const float grass_model_size = octree_size(zox_getv(zox_tst_ov_grass_model, NodeDepth)) *
+            zox_getv(zox_tst_ov_grass_model, BlockScale);
+        zox_setv(zox_tst_ov_grass, Scale1, 2 * zox_tst_ov_grass_radius / grass_model_size);
         // the menu's camera in front, a little above; a plain clear, no skybox, vignette, blur or hud
         const float3 target = float3_add(zox_tst_ov_spot, (float3) { 0.25f * h, -0.1f * h, -0.4f * h });
         zox_tst_ov_camera_position = float3_add(zox_tst_ov_spot, (float3) { 0.3f * h, 0.35f * h, 4.2f * h });
@@ -251,7 +271,11 @@ void zox_tst_outline_views_check(ecs* world) {
     const float2 slime_edge = zox_tst_ov_screen(float3_add(zox_tst_ov_slime_position,
         (float3) { zox_tst_ov_slime_radius, 0, 0 }), size);
     const float slime_radius = fabsf(slime_edge.x - slime.x);
-    int darker = 0, slime_ring = 0, background = 0, background_changed = 0;
+    const float2 grass = zox_tst_ov_screen(zox_tst_ov_grass_position, size);
+    const float2 grass_edge = zox_tst_ov_screen(float3_add(zox_tst_ov_grass_position,
+        (float3) { zox_tst_ov_grass_radius, 0, 0 }), size);
+    const float grass_radius = fabsf(grass_edge.x - grass.x);
+    int darker = 0, slime_ring = 0, grass_ring = 0, background = 0, background_changed = 0;
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < size.x; x++) {
             const byte* a = zox_tst_ppm_pixel(on, size, x, y);
@@ -261,6 +285,9 @@ void zox_tst_outline_views_check(ecs* world) {
             const float dx = x - slime.x, dy = y - slime.y;
             const float distance = sqrtf(dx * dx + dy * dy);
             slime_ring += dark > 60 && distance > slime_radius * 0.7f && distance < slime_radius * 1.4f;
+            const float grass_dx = x - grass.x, grass_dy = y - grass.y;
+            const float grass_distance = sqrtf(grass_dx * grass_dx + grass_dy * grass_dy);
+            grass_ring += dark > 60 && grass_distance > grass_radius * 0.6f && grass_distance < grass_radius * 1.6f;
             // the top band, over the models' heads, and the bottom corners: background only
             if (y < size.y / 10 || (y > size.y * 9 / 10 && (x < size.x / 10 || x > size.x * 9 / 10))) {
                 background++;
@@ -271,8 +298,10 @@ void zox_tst_outline_views_check(ecs* world) {
     zox_log("[tst] outline_views: [%ix%i] darker with outlines [%i], round the slime [%i] (at [%.0f %.0f] r [%.0f]), "
         "background changed [%i/%i]", size.x, size.y, darker, slime_ring, slime.x, slime.y, slime_radius,
         background_changed, background);
+    zox_log("[tst] outline_views: round the grass [%i] (at [%.0f %.0f] r [%.0f])", grass_ring, grass.x, grass.y, grass_radius);
     zox_tst_check(darker > size.x * size.y / 200, "few pixels outlined [%i]", darker);
     zox_tst_check(slime_ring > slime_radius * 2, "the slime has no ring [%i] (its see through shell)", slime_ring);
+    zox_tst_check(grass_ring > grass_radius * 2, "the grass has no outline ring [%i]", grass_ring);
     zox_tst_check(background_changed * 100 < background, "the background changed [%i/%i]", background_changed, background);
     free(on);
     free(off);
