@@ -271,6 +271,8 @@ aesthetic_tests=(aesthetic_town aesthetic_particles)
 # two processes: each runs with its <name>_client beside it (a second game, its own log), both must pass; they meet on
 #   a net port of their own (--net-port), not a game hosting on the machine
 paired_tests=(network_pair)
+# app-restart tests pass only when their second process also passes; its marker/file survives between the two
+restart_tests=(settings_restart)
 net_port="${zox_tst_net_port:-23460}"
 seeded_tests=(gpu_restore_game move_feel move_feel_10fps move_feel_turn tables_stream network_pair network_pair_client vode_overlap coop_block_crack npc_attacks player_spawn quest_dialogue)
 run_game() {
@@ -454,6 +456,11 @@ run_tst() {
     fi
     run_game "${tst}" "${log}"
     local code=$?
+    if [[ ${code} == "0" && " ${restart_tests[*]} " == *" ${tst} "* ]]; then
+        cp "${log}" "${log%.log}_first.log"
+        run_game "${tst}" "${log}"
+        code=$?
+    fi
     if [[ -n "${partner_pid}" ]]; then
         wait "${partner_pid}"
         local partner_code=$?

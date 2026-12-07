@@ -174,36 +174,50 @@ if [[ ${render} == "1" ]]; then
     native_tests=(${zox_android_tests:-render_smoke terrain_smoke})
     for tst in "${native_tests[@]}"; do
         started=${SECONDS}
-        echo "> android [${tst}]"
-        clear_immersive
-        adb shell setprop debug.zoxel.tst "${tst}"
-        if [[ -n "${zox_android_vk_workers:-}" ]]; then
-            adb shell setprop debug.zoxel.vk_workers "${zox_android_vk_workers}"
-        fi
-        if [[ -n "${zox_android_vk_direct:-}" ]]; then
-            adb shell setprop debug.zoxel.vk_direct "${zox_android_vk_direct}"
-        fi
-        if [[ -n "${zox_android_vk_nocull:-}" ]]; then
-            adb shell setprop debug.zoxel.vk_nocull "${zox_android_vk_nocull}"
-        fi
-        if [[ -n "${zox_android_cpu_meshing:-}" ]]; then
-            adb shell setprop debug.zoxel.cpu_meshing "${zox_android_cpu_meshing}"
-        fi
-        adb logcat -c
-        start_app
-        if wait_log "\[${tst}\] PASSED" "${out}/${tst}.log" 60 && check_log "${out}/${tst}.log"; then
-            grep -a "${tst}:" "${out}/${tst}.log" | tail -1 || true
-            remote=$(sed -n 's/.*+ saved screenshot \[\([^]]*\)\].*/\1/p' "${out}/${tst}.log" | tail -1)
-            if [[ -n "${remote}" ]]; then
-                adb exec-out run-as "${package}" cat "${remote}" > "${out}/${tst}.ppm"
+        launches=1
+        [[ "${tst}" == "settings_restart" ]] && launches=2
+        passed=1
+        for ((launch = 1; launch <= launches; launch++)); do
+            echo "> android [${tst}] launch [${launch}/${launches}]"
+            clear_immersive
+            adb shell setprop debug.zoxel.tst "${tst}"
+            if [[ -n "${zox_android_vk_workers:-}" ]]; then
+                adb shell setprop debug.zoxel.vk_workers "${zox_android_vk_workers}"
             fi
+            if [[ -n "${zox_android_vk_direct:-}" ]]; then
+                adb shell setprop debug.zoxel.vk_direct "${zox_android_vk_direct}"
+            fi
+            if [[ -n "${zox_android_vk_nocull:-}" ]]; then
+                adb shell setprop debug.zoxel.vk_nocull "${zox_android_vk_nocull}"
+            fi
+            if [[ -n "${zox_android_cpu_meshing:-}" ]]; then
+                adb shell setprop debug.zoxel.cpu_meshing "${zox_android_cpu_meshing}"
+            fi
+            adb logcat -c
+            start_app
+            if wait_log "\[${tst}\] PASSED" "${out}/${tst}.log" 60 && check_log "${out}/${tst}.log"; then
+                grep -a "${tst}:" "${out}/${tst}.log" | tail -1 || true
+                remote=$(sed -n 's/.*+ saved screenshot \[\([^]]*\)\].*/\1/p' "${out}/${tst}.log" | tail -1)
+                if [[ -n "${remote}" ]]; then
+                    adb exec-out run-as "${package}" cat "${remote}" > "${out}/${tst}.ppm"
+                fi
+                if (( launch < launches )); then
+                    cp "${out}/${tst}.log" "${out}/${tst}_first.log"
+                fi
+            else
+                echo "!! [${tst}] FAILED on launch [${launch}/${launches}], log [${out#${root}/}/${tst}.log]"
+                tail -30 "${out}/${tst}.log"
+                failures=$((failures + 1))
+                record_result "${tst}" FAILED "${started}" "launch ${launch}/${launches}: see ${tst}.log"
+                passed=0
+                break
+            fi
+            adb shell 'setprop debug.zoxel.tst ""'
+            adb shell am force-stop "${package}"
+        done
+        if [[ ${passed} == "1" ]]; then
             echo "+ [${tst}] PASSED"
             record_result "${tst}" PASSED "${started}"
-        else
-            echo "!! [${tst}] FAILED, log [${out#${root}/}/${tst}.log]"
-            tail -30 "${out}/${tst}.log"
-            failures=$((failures + 1))
-            record_result "${tst}" FAILED "${started}" "see ${tst}.log"
         fi
         adb shell 'setprop debug.zoxel.tst ""'
         adb shell am force-stop "${package}"

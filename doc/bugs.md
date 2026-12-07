@@ -121,9 +121,9 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Memory and shutdown
 
-- Android still crashes when reopened after changing settings (play test 2026-12-07). The expanded `settings_restart`
-  changes all 45 byte/float settings, then a second real app process loads them; both pass natively. No Android device
-  is connected, so the device crash and its saved file still need capturing before calling this fixed
+- Android still crashes when reopened after changing settings (play test 2026-12-07). `settings_restart` changes all 45
+  byte/float settings and automatically runs a second real app process. Both pass natively and on the x86_64 Android
+  emulator, with no crash. The repeating physical-phone crash remains unverified; capture its actual log and saved file
 
 
 ### Gameplay and physics

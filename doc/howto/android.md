@@ -92,7 +92,8 @@ bash bsh/android/emulator_tst.sh zip/zoxel_android_x64_vulkan_<date>.apk
 
 On a supported host, `zox_android_gpu=host` uses its real GPU rather than SwiftShader. Logs and captures go to
 `tst/android/`; use `zox_android_tst_dir` to keep a separate output folder. Tests that save an image have it copied to
-`<test>.ppm` in that folder.
+`<test>.ppm` in that folder. `settings_restart` automatically requires two app launches and preserves its first log as
+`settings_restart_first.log`.
 
 Useful runner options are `--no-install`, `--render-only`, `--lifecycle-only` and `--restore-only` (the in-game GPU check). For example, repeat just the native
 checks without reinstalling:
