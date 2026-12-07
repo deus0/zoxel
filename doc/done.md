@@ -4,6 +4,9 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-08
+- [x] Deterministic network voxel fixture: CI stalled waiting for a host character and generated terrain that the packet
+  test did not need. It now uses a bare playing game, one explicit chunk and fixed blocks, retaining both edit directions,
+  the room log and late-join checks. `network_voxels` passes 3 checks in about 1.3s of runtime
 - [x] Quick-tap game-icon tooltips: datagrid icons had `Tooltipper` but no event or text; the shared data-icon update now
   supplies the linked data's name and clears it when emptied. `data_transfer` passes 19, `hold_click` 10, `tooltips` 3 and
   the real inventory flow 19, with its item tooltips visible

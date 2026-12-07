@@ -1,14 +1,14 @@
 // tst: network_voxels, block edits through a room: a host's reach its peers, a client's are applied by the host and
 //  echoed, a peer joining later is sent them all
-//  - in a game, the player hosting; a test client (a net player, no game of its own) joins
-//  - the host's player places a block above its character (a player's edit, zox_voxel_origin_player): the client
-//    hears it (its NetVoxelLog)
+//  - a minimal playing game, one explicit chunk and a hosting player; a test client (no game of its own) joins
+//  - the host places a fixed block (a player's edit, zox_voxel_origin_player): the client hears it (its NetVoxelLog)
 //  - the client sends an edit beside it: the host's terrain has it (from the room, zox_voxel_origin_net), and the
 //    client hears it back (the host decides)
 //  - a second client joins: it's sent both (the room's log)
 //  - run: bash bsh/tst.sh network_voxels
 static byte zox_tst_net_voxels_stage = 0;
 static entity zox_tst_net_voxels_clients[2] = { 0, 0 };
+static entity zox_tst_net_voxels_player, zox_tst_net_voxels_realm, zox_tst_net_voxels_terrain;
 static int3 zox_tst_net_voxels_host_block;
 static int3 zox_tst_net_voxels_client_block;
 static byte zox_tst_net_voxels_value = 0;
@@ -34,24 +34,44 @@ static void zox_tst_net_voxels_join(ecs* world, entity client, entity room) {
 }
 
 byte zox_tst_network_voxels_ready(ecs* world) {
-    const entity player = dbg_player;
-    if (!zox_valid(player)) {
-        return 0;
-    }
     if (zox_tst_net_voxels_stage == 0) {
+        zox_tst_net_voxels_terrain = zox_tst_world_ready(world);
+        if (!zox_valid(zox_tst_net_voxels_terrain)) {
+            zox_tst_waiting = "the explicit test realm and terrain";
+            return 0;
+        }
         zox_tst_network_begin();
-        zox_add(player, NetHosting);
+        zox_tst_net_voxels_realm = zox_get_parent(world, zox_tst_net_voxels_terrain);
+        const entity game = zox_new();
+        zox_add(game, Game);
+        zox_setv(game, GameState, zox_game_state_playing);
+        zox_setv(game, GameStateTarget, zox_game_state_playing);
+        zox_setv(game, LastGameState, zox_game_none);
+        zox_setv(game, GameStateWait, 0);
+        zox_setv(game, GameStateTime, zox_current_time);
+        zox_set_link(world, game, RealmLink, zox_tst_net_voxels_realm);
+        zox_tst_net_voxels_player = zox_new();
+        zox_set_parent(world, zox_tst_net_voxels_player, game);
+        zox_set_link(world, zox_tst_net_voxels_player, GameLink, game);
+        zox_add(zox_tst_net_voxels_player, NetHosting);
+        zox_add(game, Dirty);
+        const byte depth = zox_getv(zox_tst_net_voxels_terrain, NodeDepth);
+        spawn_chunk3_parent_chunk(world, prefab_chunk_lit, zox_tst_net_voxels_terrain, int3_zero, depth);
+        const BlockLinks* blocks = zox_get(zox_tst_net_voxels_realm, BlockLinks);
+        zox_tst_net_voxels_value = zox_getv(blocks->value[0], BlockIndex);
+        zox_tst_net_voxels_host_block = (int3) { 4, 4, 4 };
+        zox_tst_net_voxels_client_block = (int3) { 5, 4, 4 };
         zox_tst_net_voxels_stage = 1;
         return 0;
     }
+    const entity player = zox_tst_net_voxels_player;
     const entity room = zox_get_link(world, player, NetLink);
-    const entity game = zox_get_link(world, player, GameLink);
-    const entity realm = zox_get_link(world, game, RealmLink);
-    const entity terrain = zox_valid(realm) ? zox_get_link(world, realm, TerrainLink) : 0;
+    const entity realm = zox_tst_net_voxels_realm;
+    const entity terrain = zox_tst_net_voxels_terrain;
     if (zox_tst_net_voxels_stage == 1) {
-        zox_tst_waiting = "the host's room and character";
+        zox_tst_waiting = "the host's room";
         zox_tst_progress(zox_tst_game_state(world, player));
-        if (!zox_valid(room) || !zox_has(room, NetRoom) || !zox_tst_player_spawn_ready(world)) {
+        if (!zox_valid(room) || !zox_has(room, NetRoom)) {
             return 0;
         }
         zox_tst_net_voxels_clients[0] = spawn_net_player(world, 0, (byte4) { 0, 0, 0, 0 }, 0);
@@ -73,17 +93,11 @@ byte zox_tst_network_voxels_ready(ecs* world) {
         if (!zox_has(client, NetJoined)) {
             return 0;
         }
-        // the host's player places a block in the air over its head, as a placed block is queued
-        const entity character = zox_get_link(world, player, CharacterLink);
-        const float scale = zox_getv(terrain, BlockScale);
-        const int3 at = real_position_to_block_position(zox_getv(character, Position3D), scale);
-        zox_tst_net_voxels_host_block = int3_add(at, (int3) { 0, 4, 0 });
-        zox_tst_net_voxels_client_block = int3_add(at, (int3) { 1, 4, 0 });
-        zox_tst_net_voxels_value = 1;   // the realm's first block
         byte3 local;
         const entity chunk = terrain_chunk_local(world, terrain, zox_tst_net_voxels_host_block, &local);
-        if (!chunk) {
-            return 1;
+        if (!zox_valid(chunk) || !zox_has(chunk, VoxelNodeQueue)) {
+            zox_tst_waiting = "the explicit chunk's edit queue";
+            return 0;
         }
         zox_muter(chunk, VoxelNodeQueue, queue);
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .position = local, .value = zox_tst_net_voxels_value,
@@ -131,10 +145,12 @@ byte zox_tst_network_voxels_ready(ecs* world) {
 }
 
 void zox_tst_network_voxels_check(ecs* world) {
-    const entity player = dbg_player;
-    const entity room = zox_get_link(world, player, NetLink);
-    const entity realm = zox_get_link(world, zox_get_link(world, player, GameLink), RealmLink);
-    const entity terrain = zox_get_link(world, realm, TerrainLink);
+    const entity room = zox_get_link(world, zox_tst_net_voxels_player, NetLink);
+    const entity terrain = zox_tst_net_voxels_terrain;
+    if (!zox_valid(room) || !zox_valid(terrain)) {
+        zox_tst_check(0, "the host's room or explicit terrain is missing");
+        return;
+    }
     zox_tst_check(terrain_voxel_at(world, terrain, zox_tst_net_voxels_host_block) == zox_tst_net_voxels_value,
         "the host's own block isn't there");
     zox_tst_check(zox_tst_net_voxels_logged(world, room, zox_tst_net_voxels_host_block, zox_tst_net_voxels_value) &&
