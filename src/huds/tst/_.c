@@ -2,6 +2,7 @@
 #include "load_lids.c"
 #include "menus.c"
 #include "end_game.c"
+#include "load_bar.c"
 #include "mouse.c"
 #include "mouse_leave.c"
 #include "tooltips.c"
@@ -37,6 +38,7 @@
 #include "terminal.c"
 
 void zox_tsts_huds(ecs* world) {
+    zox_tsts_load_bar(world);
     zox_tst_add("terminal_args", zox_tst_terminal_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("terminal_args", NULL, 1);
     zox_tst_set_app("terminal_args");

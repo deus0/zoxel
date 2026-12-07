@@ -13,6 +13,7 @@ byte zox_tst_lload_ui_shut = 0;
 double zox_tst_lload_spawned = 0;
 byte zox_tst_lload_chunks_counted = 0;  // its chunks text read a count past 0, under the load ui
 byte zox_tst_lload_shot = 0;
+byte zox_tst_lload_bar_found = 0;
 
 byte zox_tst_load_lids_ready(ecs* world) {
     const entity player = zox_players[0];
@@ -24,6 +25,7 @@ byte zox_tst_load_lids_ready(ecs* world) {
         const entity canvas = zox_get_link(world, player, CanvasLink);
         const entity load_ui = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(LoadUI)) : 0;
         zox_tst_lload_ui_shut |= lids >= 1 && zox_valid(load_ui);
+        zox_tst_lload_bar_found |= zox_valid(load_ui) && zox_valid(zox_get_child_by_id(world, load_ui, zox_id(LoadUIBar)));
         const entity chunks = zox_valid(load_ui) ? zox_get_child_by_id(world, load_ui, zox_id(LoadUIChunks)) : 0;
         if (zox_valid(chunks) && zox_has(chunks, TextData) && zox_stream_end_loaded > 0 && !zox_tst_lload_chunks_counted) {
             char* text = get_zext_text(zox_get(chunks, TextData));
@@ -59,6 +61,7 @@ void zox_tst_load_lids_check(ecs* world) {
     zox_tst_check(zox_tst_lload_shut_loading, "the eyes never shut loading (most [%.2f])", zox_tst_lload_max);
     zox_tst_check(zox_tst_lload_ui_shut, "the load ui was never up with the eyes shut");
     zox_tst_check(zox_tst_lload_chunks_counted, "the load ui's chunks text, under it, never counted chunks loaded");
+    zox_tst_check(zox_tst_lload_bar_found, "the load ui has no loading bar");
     zox_tst_check(lids == 0 && !load_lids && !load_dark, "playing, the eyes aren't open [%.2f] (loading has them [%i])", lids, load_lids);
 }
 

@@ -30,7 +30,8 @@ entity spawn_load_ui(
     }
     const byte font_size = ui_scale * 24;
     const byte chunks_font_size = ui_scale * 12;
-    const int2 size = { font_size * 8, font_size * 2 + chunks_font_size * 2 };
+    const int2 bar_size = { font_size * 6, 4 * ui_scale };
+    const int2 size = { font_size * 8, font_size * 2 + chunks_font_size * 2 + bar_size.y * 3 };
     entity e;
     if (zox_huds3D) {
         // "Loading" about 7cm tall at huds3_distance, alone on black, read at a glance
@@ -39,6 +40,21 @@ entity spawn_load_ui(
         e = spawn_layout2(world, prefab_layout2, canvas, int2_zero, size, float2_half, get_game_overlay_layer());
     }
     spawn_load_ui_texts(world, e, font_size, chunks_font_size, zox_huds3D);
+    const entity2 bar = spawn_ui_bar(world, prefab_bar2, e,
+        (int2) { 0, -(font_size + chunks_font_size + bar_size.y) }, bar_size, float2_half, 1, byte2_zero,
+        (color) { 8, 12, 16, 220 }, (color) { 44, 222, 222, 222 });
+    zox_add(bar.x, LoadUIBar);
+    if (!zox_huds3D) {
+        const byte layer = get_game_overlay_layer();
+        zox_setv(bar.x, Layer, layer);
+        zox_setv(bar.y, Layer, layer);
+        iter it = zox_children(world, bar.x);
+        while (zox_children_next(it)) {
+            for (int i = 0; i < it.count; i++) {
+                zox_setv(it.entities[i], Layer, layer);
+            }
+        }
+    }
     zox_stream_end_loaded = 0;  // not the last load's, till stream_end_system counts this one
     zox_stream_end_near = 0;
     zox_set_unique_name(e, "load_ui");

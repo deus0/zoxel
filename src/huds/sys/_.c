@@ -71,4 +71,10 @@ void zox_systems_game_ui(ecs *world) {
         zoxp_spawn,
         [none] huds.LoadUIChunks
     );
+    zox_system_1(
+        load_ui_bar_system,
+        zoxp_spawn,
+        [out] ui.BarLevel,
+        [none] huds.LoadUIBar
+    );
 }
