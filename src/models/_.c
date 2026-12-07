@@ -47,6 +47,7 @@ byte zox_block_outlines = 1;
 #define zox_model_node_leds 12        // lights chasing along the box's 12 edges, a step a frame (eve/leds.c)
 #define zox_model_node_rune 13        // a seeded rune on its core through each face's middle, on active frames (eve/rune.c)
 #define zox_model_node_hollow 14      // a box in MaskOctree, its visible inside cut away leaving NodeThickness
+#define zox_model_node_fill_shape 15  // fill boxes from its Shape3Link, a Shape3Union or scaled shape output
 
 #include "dat/_.c"
 #include "set/_.c"

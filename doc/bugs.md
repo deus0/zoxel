@@ -103,6 +103,8 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Terrain, lods and lighting
 
+- Terrain streaming still does not prioritize chunks by camera distance (play test 2026-12-07)
+- The player character spawns before all nearby chunks have spawned and become visible (play test 2026-12-07)
 - A house's inside was mostly bright, loading a game (play test 2026-11-15): half the house fully lit, as if its
   light was worked out before the house was placed, or not again after (seen with light gizmos)
 	- light isn't saved, it's rebuilt on load (src/lights/lights3/sys: refresh, sunlight, editing, flood)
@@ -113,6 +115,10 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### UI, editor and input
 
+- Add gear and body tabs to a parts window (play test 2026-12-07)
+- Touch item interaction: tap and hold to pick up, tap quickly for its tooltip (play test 2026-12-07)
+- Loading progress does not advance incrementally; add a loading bar UI (play test 2026-12-07)
+- Physics Turn and Bloom should be on by default (play test 2026-12-07)
 
 ### Memory and shutdown
 
@@ -127,6 +133,7 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Generation and towns
 
+- Homes are still too high; lower them by one block so their foundations sit at ground level (play test 2026-12-07)
 
 ### XR
 

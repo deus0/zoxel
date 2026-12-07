@@ -6,6 +6,8 @@
  *
  * */
 #include "com/_.c"
+#include "fun/_.c"
+#include "ins/_.c"
 
 void import_shapes3(ecs* world) {
     zox_module(shapes3);

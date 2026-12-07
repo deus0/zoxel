@@ -129,8 +129,10 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
     upright, toe and heel edges are bevelled.
     Trim: sole, collar, laces.
   - They sit over their part (anchor over). Clothes merge after their sibling slots, so they cover them.
-  - `zox_model_node_hollow` nodes give each apparel box a `MaskOctree` volume and cut its visible interior, retaining a
-    one-voxel shell on bodies and world-item drops. The mask includes both shell and enclosed empty space; it is not rendered.
+  - The shirt fills one `Shape3Union` through a Fill Shape node. Its Hollow node writes that outer union to `MaskOctree`
+    and cuts a centred scaled output, preserving the visible shell on bodies and world-item drops without independent
+    overlapping cuts. Shorts and shoes retain the legacy single-box hollow path. The mask includes shell and enclosed
+    empty space; it is not rendered. See [Shapes](shapes.md).
   - A cloth voxel past a body part follows the closest part reachable through cells inside its mask. The hollow inside
     therefore guides the torso and sleeves, while a forearm outside the shirt cannot claim its hem by touching it.
     Empty fitting cells never receive final `BoneNode` weights. Hats use their own top-anchor placement, not this path.

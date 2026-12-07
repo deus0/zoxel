@@ -438,7 +438,8 @@ The loop:
 - [Stats](tech/stats.md): levels, health and regens, base stats and the attributes raising them
 - [Audio](tech/audio.md): the mixer, 3D sounds, effects, voices and music
 - [Sounds](tech/sounds.md): what things sound like hit, realm sound entities, materials, grunts
-- [Nodes](tech/nodes.md): node graphs, how dialogue and quests walk them
+- [Nodes](tech/nodes.md) and [Shapes](tech/shapes.md): execution graphs, model blueprints, unions and scale outputs;
+  [Nodes how-to](howto/nodes.md) covers the catalogue, limitations and future visual editor
 - [Tests](engine/tests.md): writing tests, patterns, every test by area
 - [Metrics](engine/metrics.md): rendering speed per backend and how alike they draw, a report a run
 - [Tools](engine/tools.md): scripts that look into the game (world generation's maps as images), bsh/tools

@@ -119,23 +119,20 @@ entity spawn_blueprint_shirt(
     const byte3 neck_corner = { width / 2 - neck / 2, extent.y - 2, extent.z / 2 - neck / 2 };
     entity nodes[64];
     byte count = 0;
-    // cloth: the belly, ribs and yoke boxes, sleeves, the neck cut (voxel 0), then bevels
-    for (byte i = 0; i < chest_blobs_count; i++) {
-        nodes[count++] = spawn_blueprint_box(world, corners[i], sizes[i], 1, depth);
-    }
-    for (byte i = 0; i < chest_blobs_count; i++) {
-        nodes[count++] = spawn_blueprint_hollow(world, corners[i], sizes[i], 1, depth);
-    }
+    // one outer shape fills and guides the shirt; its scaled output cuts the inside once
     const byte3 caps[] = { { 0, cap_y, cap_z }, { width - cap_size.x, cap_y, cap_z } };
     const byte3 tubes[] = { { tube_x, tube_y, cap_z }, { width - tube_x - tube_width, tube_y, cap_z } };
-    for (byte i = 0; i < 2 && reach; i++) {
-        nodes[count++] = spawn_blueprint_box(world, caps[i], cap_size, 1, depth);
-        nodes[count++] = spawn_blueprint_box(world, tubes[i], tube_size, 1, depth);
+    const entity outer = spawn_shape3_union(world);
+    for (byte i = 0; i < chest_blobs_count; i++) {
+        shape3_union_add(world, outer, spawn_shape3_box(world, corners[i], sizes[i]));
     }
     for (byte i = 0; i < 2 && reach; i++) {
-        nodes[count++] = spawn_blueprint_hollow(world, caps[i], cap_size, 1, depth);
-        nodes[count++] = spawn_blueprint_hollow(world, tubes[i], tube_size, 1, depth);
+        shape3_union_add(world, outer, spawn_shape3_box(world, caps[i], cap_size));
+        shape3_union_add(world, outer, spawn_shape3_box(world, tubes[i], tube_size));
     }
+    nodes[count++] = spawn_node_model_fill_shape(world, outer, 1, depth);
+    const entity inner = spawn_shape3_inset(world, outer, 1);
+    nodes[count++] = spawn_node_model_hollow_shape(world, outer, inner, depth);
     // the belly's and ribs' upright edges (the ribs' in steps), the yoke's and caps' long ones, the tubes' upright ones
     count = spawn_blueprint_bevel(world, nodes, count, corners[0], sizes[0], 1, 1, depth);
     count = spawn_blueprint_bevel(world, nodes, count, corners[1], sizes[1], 1, 2, depth);

@@ -287,6 +287,22 @@ void zox_tst_clothes_check(ecs* world) {
             }
             zox_tst_check(shirt_voxels && !wrong_parts, "[%i] of [%i] shirt voxels follow a forearm or hand", wrong_parts, shirt_voxels);
             zox_tst_check(!weighted_air, "[%i] empty fitting cells became weighted body voxels", weighted_air);
+            int covered_front = 0, skin_holes = 0;
+            // above the shorts' waist, below the neck cut; either shirt or an overlapping clothes layer may cover it
+            for (int x = parent_position.x; x < parent_position.x + parent_size.x; x++)
+            for (int y = position.y + 2; y < position.y + size.y - 2; y++) {
+                for (int z = body_size.z - 1; z >= 0; z--) {
+                    const byte value = getv_VoxelNode(voxels, depth, (byte3) { x, y, z });
+                    if (!value) {
+                        continue;
+                    }
+                    covered_front++;
+                    skin_holes += zox_tst_clothes_letter(world, body_colors->value[value - 1], clothes, count) == 'o';
+                    break;
+                }
+            }
+            zox_tst_check(covered_front > parent_size.x && !skin_holes,
+                "the shirt's front shows [%i] skin holes in [%i] covered cells", skin_holes, covered_front);
         }
     }
     zox_tst_check(shirts == 1 && shorts == 1 && shoes == 2, "wearing [%i] shirts [%i] shorts [%i] shoes, not 1 1 2", shirts, shorts, shoes);

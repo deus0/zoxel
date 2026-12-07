@@ -29,6 +29,23 @@ entity spawn_node_model_at(
     return e;
 }
 
+entity spawn_node_model_fill_shape(ecs* world, entity shape, byte voxel, byte depth) {
+    entity e = spawn_node_model_at(world, prefab_node_model, zox_model_node_fill_shape, byte3_zero, byte3_zero, voxel);
+    zox_setv(e, NodeDepth, depth);
+    zox_link(world, e, Shape3Link, shape);
+    zox_set_parent_non_fragment(world, shape, e);
+    return e;
+}
+
+entity spawn_node_model_hollow_shape(ecs* world, entity shape, entity cutout, byte depth) {
+    entity e = spawn_node_model_at(world, prefab_node_model, zox_model_node_hollow, byte3_zero, byte3_zero, 0);
+    zox_setv(e, NodeDepth, depth);
+    zox_link(world, e, Shape3Link, shape);
+    zox_link(world, e, Shape3CutoutLink, cutout);
+    zox_set_parent_non_fragment(world, cutout, e);
+    return e;
+}
+
 entity spawn_node_model_size(
     ecs* world,
     float3 min,

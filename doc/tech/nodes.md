@@ -70,6 +70,8 @@ variant. Nodes go between the first (size) and the last (end): more nodes there 
 | size | the variant's box, a seeded ratio of the blueprint's length (`ModelSize` on the process) |
 | colors | adds seeded colours: any, a fixed `Color`, or in a hue, saturation and value range (`ColorHSV`: dark metal, neon) |
 | fill / box / paint | an ellipsoid or box of a voxel, or paints solid voxels |
+| fill shape | fills every box from a `Shape3Link`, including unions and scaled outputs |
+| hollow | writes its outer shape to `MaskOctree` and cuts its linked inner shape; legacy nodes use `NodeThickness` |
 | sprinkle / speckle | seeded dots on or in the surface |
 | wfc | a new model from a source model's patches (wave function collapse), its source's colours |
 | mutate | the model's colours by its seed: one hue turn for all, greys tint, each lighter or darker (`ColorMutation`) |
