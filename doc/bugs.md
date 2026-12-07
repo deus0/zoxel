@@ -113,7 +113,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### UI, editor and input
 
-- Physics Turn and Bloom should be on by default (play test 2026-12-07)
 - HDR cannot be enabled on an HDR-capable screen; the option never enables (play test 2026-12-07)
 
 ### Memory and shutdown

@@ -34,5 +34,5 @@ double fly_run_acc_xz = 15.2;
 // first person, the mouse's (and right stick's) turn: at once (0, the old turn, the fallback) or by physics (1, setting
 //  "Physics Turn"): it turns the way it wants to face (FaceDirection), the move turns it after by a torque
 //  (character3_turn); never in a headset (a turn easing sickens)
-byte player_physics_turn = 0;
+byte player_physics_turn = 1;
 byte auto_jump = 0;             // jumps up a block walked into (setting "Auto Jump"), on by default with a touchscreen

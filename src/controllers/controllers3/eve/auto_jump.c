@@ -1,4 +1,4 @@
-// the "Auto Jump" setting, on by default when a touchscreen is found; "Physics Turn" (player_physics_turn), off
+// the "Auto Jump" setting, on by default when a touchscreen is found; "Physics Turn" (player_physics_turn), on
 void auto_jump_settings(ecs* world, entity app) {
 #ifdef zox_sdl
     auto_jump = sdl_get_touch_device_count() > 0;

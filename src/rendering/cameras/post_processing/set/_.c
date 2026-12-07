@@ -5,7 +5,7 @@ byte zox_camera_outlines = 1;
 byte zox_tonemap = 1;    // soft by default (the user, 2026-11-28)
 // setting "Bloom", --bloom / --nobloom: colours past white glow into their surroundings, what's past 1 in the view's
 //  mips added by zox_bloom_strength (doc/plans/hdr.md); colours under white add nothing
-byte zox_bloom = 0;
+byte zox_bloom = 1;
 float zox_bloom_strength = 1.0f;
 // the game view's render texture: rgb (no alpha to blend or keep); rgba was used while the rgb shader's vec3 output
 // left alpha undefined and the view drew black on gl
