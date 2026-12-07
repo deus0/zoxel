@@ -4,6 +4,9 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-08
+- [x] Hold progress animation: every generic `HoldToClick` icon now gets a direct bright 2D fill whose width follows real
+  hold time, with observer cleanup on completion, release or cancellation. The rendered `hold_animation` regression checks
+  8 conditions, including 4,632 bright pixels at half hold and bounds inside the icon; `hold_click` passes 10 behavior checks
 - [x] Loading bar visibility: the bar was a four-pixel dark strip overlapping the chunk label. It is now label-height,
   separated by a six-unit gap, with a brighter cyan fill and visible outline against the closed-lids overlay. The real
   `load_lids` capture was inspected; its 9 checks now include bar/text bounds, non-overlap and actual bright pixels

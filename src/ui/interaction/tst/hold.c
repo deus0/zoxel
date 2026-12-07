@@ -29,11 +29,19 @@ static byte zox_tst_hold_click_ready(ecs* world) {
         zox_tst_check(zox_has(zox_tst_hold_element, Holding), "touching an item did not start its hold");
     } else if (stage == 1) {
         zox_tst_check(zox_tst_hold_clicks == 0, "touching an item clicked before the hold");
-        zox_delta_time = ui_hold_click_delay;
+        const entity bar = hold_progress_bar(world, zox_tst_hold_element);
+        zox_tst_check(zox_valid(bar), "holding an item did not show its 2D progress");
+        zox_setv(zox_tst_hold_element, HoldTime, 0);
+        zox_delta_time = ui_hold_click_delay * 0.5f;
+        zox_run(world, zox_id(hold_click_system));
+        zox_tst_check(zox_valid(bar) && fabsf(zox_getv(bar, BarLevel) - 0.5f) < 0.001f,
+            "half a hold shows [%.2f] progress, not half", zox_valid(bar) ? zox_getv(bar, BarLevel) : -1);
         zox_run(world, zox_id(hold_click_system));
     } else if (stage == 2) {
         zox_tst_check(zox_tst_hold_clicks == 1 && !zox_has(zox_tst_hold_element, Holding),
             "the completed hold produced [%i] clicks", zox_tst_hold_clicks);
+        zox_tst_check(!zox_valid(hold_progress_bar(world, zox_tst_hold_element)),
+            "the completed hold left its progress bar behind");
         on_element_pressed(world, zox_tst_hold_player, zox_tst_hold_element);
         on_element_press_released(world, zox_tst_hold_player, zox_tst_hold_element);
     } else if (stage == 3) {

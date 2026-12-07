@@ -66,6 +66,34 @@ void elementbar_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(elementbar_system);
 
+void hold_start_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        if (hold_progress_bar(world, e)) {
+            continue;
+        }
+        const int2 size = zox_has(e, LayoutSize) ? zox_getv(e, LayoutSize) : int2_single(64);
+        const entity bar = spawn_uic(world, prefab_element_frame, e, float2_centre, int2_zero,
+            size, size, (color) { 64, 240, 220, 255 }, color_black);
+        zox_name("hold_progress");
+        zox_setv(bar, Invisible, 1);
+        zox_add(bar, HoldProgress);
+        zox_setv(bar, BarLevel, 0);
+        zox_setv(bar, Layer, (zox_has(e, Layer) ? zox_getv(e, Layer) : 0) + 1);
+    }
+}
+
+void hold_end_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const entity bar = hold_progress_bar(world, e);
+        if (zox_valid(bar)) {
+            zox_delete(bar);
+        }
+    }
+}
 
         // we should also set LayoutSize here and dirty for it
         // float2 scale = elementBarSize->value; scale.x *  * scale.x

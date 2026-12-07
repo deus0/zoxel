@@ -113,8 +113,7 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### UI, editor and input
 
-- Hold-to-pickup needs a 2D hold/progress animation on every game icon; a quick tap should show its tooltip, but the
-  tooltip isn't visible (play test 2026-12-07)
+- A quick tap should show a game icon's tooltip, but the tooltip isn't visible (play test 2026-12-07)
 
 
 ### Memory and shutdown
