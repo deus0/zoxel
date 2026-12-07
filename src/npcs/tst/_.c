@@ -5,6 +5,7 @@
 //  - spawn counts: the wild rolls some npcs a chunk (rounded by chance, it rounded down to 0), towns all, unknown all
 //  - run: bash bsh/tst.sh population
 #include "npc_skeletons.c"
+#include "spawn_locks.c"
 #include "body_drops.c"
 #include "block_vox_hits.c"
 #include "furniture_rotation.c"
@@ -26,6 +27,7 @@
 #include "settings_apply.c"
 
 #include "npcs_after_load.c"
+#include "npc_wander.c"
 
 #include "npc_stats.c"
 
@@ -102,6 +104,8 @@ void zox_tsts_npcs(ecs* world) {
     zox_tst_add("npc_far_hidden", zox_tst_npc_far_hidden_ready, zox_tst_npc_far_hidden_check, 30);
     zox_tst_set_setup("npc_far_hidden", NULL, 1);
     zox_tst_add("population", zox_tst_population_ready, zox_tst_population_check, 30);
+    zox_tst_add("npc_spawn_locks", zox_tst_npc_spawn_locks_ready, zox_tst_npc_spawn_locks_check, 30);
+    zox_tst_set_setup("npc_spawn_locks", NULL, 1);
     zox_tsts_links(world);
     zox_tsts_npc_attacks(world);
 #ifndef zox_module_universe
@@ -119,6 +123,7 @@ void zox_tsts_npcs(ecs* world) {
     zox_tsts_npc_quests(world);
     zox_tsts_quest_marker(world);
     zox_tsts_npcs_after_load(world);
+    zox_tsts_npc_wander(world);
     zox_tsts_npc_skeletons(world);
     zox_tsts_body_drops(world);
     zox_tsts_npc_stats(world);

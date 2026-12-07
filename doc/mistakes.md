@@ -1,5 +1,13 @@
 # Mistakes to avoid
 
+## Reproduce the reported path before fixing or minimizing it, 2026-12-08
+
+A hand-spawned NPC passing `npc_leash` was treated as evidence that naturally spawned NPCs no longer got stuck, but the
+live issue remained. A helper test or a substitute spawn path proves only the path it exercises. First reproduce the
+reported behavior through the real game flow and record the abnormal state; then identify the root cause, fix it, and
+reduce that observed failure into a focused regression test. Never claim a fix merely because a different path passes,
+and do not minimize away the conditions needed for the first reproduction.
+
 ## Do not move generic relationships into a consumer module, 2026-12-07
 
 `CharacterLink` was moved from Characters to Players to break a Vrays dependency cycle. That would have been a serious

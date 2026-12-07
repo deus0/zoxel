@@ -6,6 +6,11 @@ uint total_spawned_npcs_count = 0;
 uint npcs_spawned_frame = UINT32_MAX;
 uint npcs_spawned_this_frame = 0;
 
+// Only cloned or combined bodies initialize their bounds through a child vox; instanced models already know theirs
+static inline byte npc_spawn_movement_locks(ecs* world, entity npc) {
+    return movement_lock_chunk | ((zox_has(npc, CharacterUnique) || zox_has(npc, SkeletonOwner)) ? movement_lock_bounds : 0);
+}
+
 // we need to check if chunk has generated yet - is there a component for this?
 void terrain_characters_spawn_system(iter* it) {
     zox_sys_on_begin();
@@ -169,7 +174,7 @@ void terrain_characters_spawn_system(iter* it) {
                 zox_loge("Spawning NPC Failed");
                 continue;
             }
-            movement_lock(world, e2, movement_lock_chunk | movement_lock_bounds);
+            movement_lock(world, e2, npc_spawn_movement_locks(world, e2));
             zox_link(world, e, ChunkCharacters, e2);
             zox_setv(e2, NpcHome, j);
             zox_setv(e2, HomePosition, position);
