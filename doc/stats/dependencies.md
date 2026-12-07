@@ -2,87 +2,86 @@
 
 Generated from source by `bash bsh/tools/module_deps_doc.sh`; do not edit.
 
-- `achievements`: `_` 
-- `actions`: `_` `blocks` `bones` `cameras` `characters` `chunks` `colors` `controllers` `equipment` `games` `huds` `inputs` `items` `maths` `parts` `pickups` `players` `realms` `rendering` `saves` `skills` `slots` `sounds` `stats` `transforms` `ui` `vodes` `vrays` 
-- `ai`: `_` `actions` `blocks` `bones` `characters` `chunks` `combat` `geometry` `maths` `physics` `players` `skills` `stats` `transforms` `vrays` 
-- `animations`: `_` `maths` `rendering` `transforms` 
-- `apps`: `_` `graphics` `inputs` `maths` `saves` `screens` `sounds` 
-- `biomes`: `_` `blocks` `chunks` `games` `maths` `realms` `streaming` `tunks` `weathers` 
-- `blocks`: `_` `colors` `maths` `realms` `rendering` `textures` `transforms` 
-- `bones`: `_` `animations` `blocks` `cameras` `chunks` `collections` `colors` `geometry` `graphics` `maths` `physics` `rendering` `transforms` 
-- `cameras`: `_` `apps` `colors` `maths` `transforms` 
-- `characters`: `_` `animations` `blocks` `bones` `cameras` `chunks` `controllers` `games` `graphics` `lights` `maths` `models` `physics` `players` `realms` `rendering` `saves` `sky` `sounds` `terrains` `textures` `transforms` `ui` `vrays` 
-- `chunks`: `_` `blocks` `cameras` `collections` `colors` `geometry` `graphics` `maths` `networking` `raycasts` `realms` `rendering` `saves` `textures` `transforms` 
-- `clans`: `_` 
-- `classes`: `_` 
-- `collections`: `_` `maths` 
-- `colors`: `_` `games` `maths` `realms` 
-- `combat`: `_` `animations` `cameras` `characters` `players` `ui` 
-- `controllers`: `_` `actions` `ai` `animations` `apps` `blocks` `bones` `cameras` `characters` `chunks` `colors` `combat` `crafting` `dialogues` `editor` `equipment` `games` `geometry` `graphics` `huds` `inputs` `items` `maths` `musics` `names` `networking` `nodes` `particles` `parts` `physics` `pickups` `players` `quests` `raycasts` `realms` `regions` `rendering` `saves` `skills` `slots` `stats` `streaming` `terrains` `textures` `towns` `transforms` `tunks` `ui` `vrays` `weathers` 
-- `crafting`: `_` `characters` `huds` `items` `maths` `transforms` `ui` 
-- `debug`: `_` `ai` `animations` `apps` `blocks` `bones` `cameras` `characters` `chunks` `collections` `colors` `combat` `controllers` `dialogues` `editor` `games` `geometry` `huds` `items` `lights` `maps` `maths` `names` `npcs` `particles` `physics` `pickups` `players` `quests` `raycasts` `realms` `regions` `rendering` `saves` `skills` `sounds` `stats` `streaming` `terrains` `textures` `towns` `transforms` `tunks` `ui` `vrays` `weathers` 
-- `dialogues`: `_` `bones` `characters` `games` `maths` `nodes` `players` `quests` `realms` `rendering` `saves` `sounds` `transforms` `ui` 
-- `dungeons`: `_` `blocks` `chunks` `maths` `names` `regions` `sounds` `vodes` 
-- `editor`: `_` `characters` `collections` `debug` `games` `huds` `inputs` `maths` `players` `plots` `realms` `rendering` `saves` `sounds` `textures` `transforms` `ui` 
-- `equipment`: `_` `blocks` `bones` `cameras` `characters` `chunks` `colors` `controllers` `games` `graphics` `huds` `items` `maths` `models` `parts` `physics` `players` `realms` `rendering` `saves` `skills` `slots` `textures` `transforms` `ui` `vrays` 
-- `farming`: `_` 
-- `games`: `_` `maths` `networking` `realms` `saves` 
-- `genetics`: `_` 
-- `geometry`: `_` `cameras` `collections` `colors` `graphics` `maths` `rendering` `saves` `textures` `transforms` 
-- `graphics`: `_` `maths` 
-- `heights`: `_` `biomes` `blocks` `chunks` `controllers` `items` `maths` `realms` `regions` `rendering` `terrains` `tunks` 
-- `huds`: `_` `animations` `apps` `blocks` `bones` `cameras` `characters` `chunks` `collections` `colors` `controllers` `games` `graphics` `inputs` `maths` `models` `musics` `names` `networking` `physics` `players` `realms` `regions` `rendering` `saves` `slots` `sounds` `stats` `streaming` `terrains` `textures` `towns` `transforms` `tunks` `ui` `vrays` 
-- `imports`: `_` 
-- `inputs`: `_` `maths` 
-- `items`: `_` `actions` `animations` `blocks` `bones` `cameras` `characters` `chunks` `collections` `controllers` `editor` `equipment` `huds` `maths` `models` `particles` `parts` `physics` `pickups` `realms` `rendering` `saves` `skills` `slots` `sounds` `stats` `terrains` `textures` `transforms` `ui` `vrays` 
-- `jobs`: `_` 
-- `lights`: `_` `blocks` `cameras` `chunks` `collections` `colors` `games` `graphics` `maths` `realms` `rendering` `saves` `textures` `transforms` 
-- `lores`: `_` 
-- `maps`: `_` `actions` `blocks` `cameras` `characters` `chunks` `controllers` `games` `huds` `maths` `physics` `players` `quests` `realms` `rendering` `saves` `stats` `streaming` `textures` `towns` `transforms` `tunks` `ui` 
-- `markers`: `_` `ui` 
-- `maths`: `_` 
-- `models`: `_` `animations` `blocks` `cameras` `chunks` `collections` `colors` `games` `graphics` `maths` `nodes` `realms` `rendering` `saves` `shapes` `textures` `transforms` 
-- `mountains`: `_` `blocks` `games` `heights` `maths` `regions` `tunks` `vegetation` 
-- `musics`: `_` `games` `maths` `saves` `sounds` 
-- `names`: `_` `maths` 
-- `networking`: `_` `collections` `maths` `transforms` 
-- `neurals`: `_` `genetics` `geometry` `maths` `rendering` `textures` `transforms` 
-- `nodes`: `_` 
-- `npcs`: `_` `actions` `ai` `blocks` `bones` `cameras` `characters` `chunks` `combat` `controllers` `dialogues` `editor` `games` `geometry` `graphics` `huds` `inputs` `items` `markers` `maths` `nodes` `particles` `parts` `physics` `players` `projectiles` `quests` `realms` `regions` `rendering` `saves` `skills` `slots` `sounds` `stats` `streaming` `terrains` `towns` `transforms` `tunks` `ui` `vodes` `vrays` 
-- `particles`: `_` `animations` `colors` `geometry` `graphics` `maths` `physics` `rendering` `saves` `transforms` `ui` 
-- `parts`: `_` `blocks` `bones` `cameras` `characters` `chunks` `collections` `equipment` `huds` `items` `maths` `models` `nodes` `realms` `rendering` `slots` `textures` `transforms` `ui` 
-- `pets`: `_` 
-- `physics`: `_` `blocks` `chunks` `games` `geometry` `maths` `transforms` 
-- `pickups`: `_` `actions` `animations` `blocks` `cameras` `characters` `games` `geometry` `items` `maths` `physics` `players` `realms` `slots` `sounds` `textures` `transforms` `ui` 
-- `players`: `_` `apps` `cameras` `games` `inputs` `maths` `transforms` 
-- `plots`: `_` `geometry` `transforms` `ui` 
-- `projectiles`: `_` `colors` `combat` `geometry` `maths` `particles` `physics` `transforms` 
-- `quests`: `_` `actions` `blocks` `characters` `collections` `combat` `controllers` `dialogues` `games` `huds` `items` `markers` `maths` `nodes` `particles` `players` `realms` `slots` `sounds` `textures` `towns` `transforms` `ui` 
-- `races`: `_` 
-- `raycasts`: `_` `cameras` `maths` `transforms` 
-- `realms`: `_` `saves` 
-- `regions`: `_` `blocks` `chunks` `maths` 
-- `rendering`: `_` `apps` `cameras` `collections` `colors` `games` `graphics` `maths` `saves` `transforms` 
-- `saves`: `_` `collections` 
-- `screens`: `_` 
-- `shapes`: `_` 
-- `skills`: `_` `animations` `blocks` `bones` `cameras` `characters` `chunks` `collections` `colors` `combat` `controllers` `games` `geometry` `graphics` `huds` `lights` `maths` `particles` `physics` `players` `projectiles` `realms` `rendering` `saves` `slots` `sounds` `stats` `streaming` `terrains` `textures` `transforms` `ui` `vrays` 
-- `sky`: `_` `blocks` `bones` `cameras` `collections` `colors` `controllers` `games` `geometry` `maths` `physics` `realms` `rendering` `saves` `sounds` `streaming` `transforms` `weathers` 
-- `slots`: `_` `transforms` 
-- `sounds`: `_` `collections` `maths` `saves` `transforms` 
-- `space`: `_` 
-- `stats`: `_` `animations` `bones` `cameras` `characters` `collections` `colors` `combat` `controllers` `games` `huds` `inputs` `maths` `particles` `physics` `players` `realms` `rendering` `saves` `slots` `sounds` `textures` `transforms` `ui` `vodes` 
-- `streaming`: `_` `blocks` `cameras` `chunks` `collections` `maths` `rendering` `saves` `transforms` `ui` 
-- `terminals`: `_` 
-- `terrains`: `_` `animations` `biomes` `blocks` `cameras` `characters` `chunks` `collections` `colors` `controllers` `games` `geometry` `graphics` `lights` `maths` `models` `npcs` `particles` `physics` `realms` `regions` `rendering` `saves` `sounds` `streaming` `textures` `transforms` `tunks` `ui` 
-- `textures`: `_` `apps` `collections` `colors` `graphics` `inputs` `maths` `realms` `rendering` `saves` 
-- `towns`: `_` `biomes` `blocks` `bones` `cameras` `chunks` `colors` `controllers` `games` `graphics` `heights` `items` `lights` `maths` `names` `particles` `physics` `players` `realms` `regions` `rendering` `saves` `sky` `streaming` `terrains` `textures` `transforms` `tunks` `vegetation` 
-- `transforms`: `_` `maths` 
-- `tunks`: `_` `blocks` `chunks` `colors` `regions` `rendering` `streaming` 
-- `turrets`: `_` 
-- `ui`: `_` `animations` `apps` `cameras` `collections` `colors` `geometry` `graphics` `inputs` `maths` `players` `rendering` `saves` `slots` `sounds` `textures` `transforms` 
-- `vegetation`: `_` `biomes` `blocks` `chunks` `controllers` `games` `heights` `items` `maths` `physics` `terrains` `transforms` `tunks` 
-- `vodes`: `_` `animations` `biomes` `blocks` `bones` `cameras` `characters` `chunks` `collections` `controllers` `games` `geometry` `graphics` `huds` `inputs` `items` `lights` `maths` `models` `physics` `players` `realms` `rendering` `saves` `sounds` `stats` `streaming` `terrains` `textures` `towns` `transforms` `ui` `vrays` 
-- `vrays`: `_` `blocks` `cameras` `characters` `chunks` `geometry` `lights` `maths` `raycasts` `rendering` `terrains` `transforms` 
-- `weathers`: `_` `animations` `colors` `games` `graphics` `rendering` `transforms` 
-- `xr`: `_` `actions` `animations` `apps` `biomes` `blocks` `bones` `cameras` `characters` `chunks` `colors` `controllers` `games` `graphics` `huds` `inputs` `items` `lights` `maps` `maths` `parts` `physics` `players` `raycasts` `realms` `rendering` `saves` `skills` `slots` `sounds` `stats` `streaming` `terrains` `transforms` `ui` `vrays` 
+- `achievements`: `_`
+- `actions`: `_` `blocks` `bones` `cameras` `characters` `chunks` `colors` `controllers` `games` `huds` `inputs` `items` `maths` `parts` `players` `realms` `rendering` `saves` `skills` `slots` `sounds` `stats` `transforms` `ui` `vrays`
+- `ai`: `_` `actions` `blocks` `bones` `characters` `chunks` `combat` `geometry` `maths` `physics` `players` `skills` `stats` `transforms` `vrays`
+- `animations`: `_` `maths` `rendering` `transforms`
+- `apps`: `_` `graphics` `inputs` `maths` `saves` `screens` `sounds`
+- `biomes`: `_` `blocks` `chunks` `games` `maths` `realms` `streaming` `tunks` `weathers`
+- `blocks`: `_` `colors` `maths` `realms` `rendering` `textures` `transforms`
+- `bones`: `_` `animations` `blocks` `cameras` `chunks` `collections` `colors` `geometry` `graphics` `maths` `physics` `rendering` `transforms`
+- `cameras`: `_` `apps` `colors` `maths` `transforms`
+- `characters`: `_` `animations` `blocks` `bones` `cameras` `chunks` `controllers` `games` `graphics` `lights` `maths` `models` `physics` `players` `realms` `rendering` `saves` `sky` `sounds` `terrains` `textures` `transforms` `ui` `vrays`
+- `chunks`: `_` `blocks` `cameras` `collections` `colors` `geometry` `graphics` `maths` `networking` `raycasts` `realms` `rendering` `saves` `textures` `transforms`
+- `clans`: `_`
+- `classes`: `_`
+- `collections`: `_` `maths`
+- `colors`: `_` `games` `maths` `realms`
+- `combat`: `_` `animations` `cameras` `characters` `players` `ui`
+- `controllers`: `_` `actions` `ai` `animations` `apps` `blocks` `bones` `cameras` `characters` `chunks` `colors` `combat` `crafting` `dialogues` `editor` `games` `geometry` `graphics` `huds` `inputs` `items` `maths` `musics` `names` `networking` `nodes` `particles` `parts` `physics` `pickups` `players` `quests` `raycasts` `realms` `regions` `rendering` `saves` `skills` `slots` `stats` `streaming` `terrains` `textures` `towns` `transforms` `tunks` `ui` `vrays` `weathers`
+- `crafting`: `_` `characters` `huds` `items` `maths` `transforms` `ui`
+- `debug`: `_` `actions` `ai` `animations` `apps` `blocks` `bones` `cameras` `characters` `chunks` `collections` `colors` `combat` `controllers` `dialogues` `editor` `games` `geometry` `huds` `items` `lights` `maps` `maths` `names` `npcs` `particles` `physics` `pickups` `players` `quests` `raycasts` `realms` `regions` `rendering` `saves` `skills` `sounds` `stats` `streaming` `terrains` `textures` `towns` `transforms` `tunks` `ui` `vrays` `weathers`
+- `dialogues`: `_` `bones` `characters` `games` `maths` `nodes` `players` `realms` `rendering` `saves` `sounds` `transforms` `ui`
+- `dungeons`: `_` `blocks` `chunks` `maths` `names` `regions` `sounds` `vodes`
+- `editor`: `_` `characters` `collections` `games` `huds` `inputs` `maths` `players` `plots` `realms` `rendering` `saves` `sounds` `textures` `transforms` `ui`
+- `farming`: `_`
+- `games`: `_` `maths` `networking` `realms` `saves`
+- `genetics`: `_`
+- `geometry`: `_` `cameras` `collections` `colors` `graphics` `maths` `rendering` `saves` `textures` `transforms`
+- `graphics`: `_` `maths`
+- `heights`: `_` `biomes` `blocks` `chunks` `maths` `realms` `regions` `rendering` `terrains` `tunks`
+- `huds`: `_` `animations` `apps` `blocks` `bones` `cameras` `characters` `chunks` `collections` `colors` `controllers` `games` `graphics` `inputs` `maths` `models` `musics` `names` `networking` `physics` `players` `realms` `regions` `rendering` `saves` `slots` `sounds` `streaming` `terrains` `textures` `towns` `transforms` `tunks` `ui` `vrays`
+- `imports`: `_`
+- `inputs`: `_` `maths`
+- `items`: `_` `animations` `blocks` `bones` `cameras` `characters` `chunks` `collections` `controllers` `editor` `geometry` `huds` `maths` `models` `particles` `physics` `realms` `rendering` `saves` `slots` `sounds` `stats` `terrains` `textures` `transforms` `ui` `vrays`
+- `jobs`: `_`
+- `lights`: `_` `blocks` `cameras` `chunks` `collections` `colors` `graphics` `maths` `rendering` `saves` `textures` `transforms`
+- `lores`: `_`
+- `maps`: `_` `blocks` `cameras` `characters` `chunks` `huds` `maths` `players` `realms` `rendering` `streaming` `textures` `towns` `transforms` `tunks` `ui`
+- `markers`: `_` `ui`
+- `maths`: `_`
+- `models`: `_` `animations` `blocks` `cameras` `chunks` `collections` `colors` `games` `graphics` `maths` `nodes` `realms` `rendering` `saves` `shapes` `textures` `transforms`
+- `mountains`: `_` `blocks` `games` `heights` `maths` `regions` `tunks` `vegetation`
+- `musics`: `_` `games` `maths` `saves` `sounds`
+- `names`: `_` `maths`
+- `networking`: `_` `collections` `maths` `transforms`
+- `neurals`: `_` `genetics` `geometry` `maths` `rendering` `textures` `transforms`
+- `nodes`: `_`
+- `npcs`: `_` `actions` `ai` `blocks` `bones` `cameras` `characters` `chunks` `combat` `controllers` `dialogues` `editor` `games` `geometry` `graphics` `huds` `inputs` `items` `markers` `maths` `nodes` `particles` `parts` `physics` `pickups` `players` `projectiles` `quests` `realms` `regions` `rendering` `saves` `skills` `slots` `sounds` `stats` `streaming` `terrains` `towns` `transforms` `tunks` `ui` `vodes` `vrays`
+- `particles`: `_` `animations` `colors` `geometry` `graphics` `maths` `physics` `rendering` `saves` `transforms` `ui`
+- `parts`: `_` `blocks` `bones` `cameras` `characters` `chunks` `collections` `colors` `controllers` `games` `graphics` `huds` `items` `maths` `models` `nodes` `physics` `players` `realms` `rendering` `saves` `skills` `slots` `textures` `transforms` `ui` `vrays`
+- `pets`: `_`
+- `physics`: `_` `blocks` `chunks` `games` `geometry` `maths` `transforms`
+- `pickups`: `_` `actions` `animations` `blocks` `cameras` `characters` `chunks` `editor` `games` `geometry` `items` `maths` `parts` `physics` `players` `realms` `slots` `sounds` `transforms` `ui`
+- `players`: `_` `apps` `cameras` `games` `inputs` `maths` `transforms`
+- `plots`: `_` `geometry` `transforms` `ui`
+- `projectiles`: `_` `colors` `combat` `geometry` `maths` `particles` `physics` `transforms`
+- `quests`: `_` `actions` `blocks` `characters` `collections` `combat` `controllers` `dialogues` `games` `huds` `items` `markers` `maths` `nodes` `particles` `players` `realms` `slots` `sounds` `textures` `towns` `transforms` `ui`
+- `races`: `_`
+- `raycasts`: `_` `cameras` `maths` `transforms`
+- `realms`: `_` `saves`
+- `regions`: `_` `blocks` `chunks` `maths`
+- `rendering`: `_` `apps` `cameras` `collections` `colors` `games` `graphics` `maths` `saves` `transforms`
+- `saves`: `_` `collections`
+- `screens`: `_`
+- `shapes`: `_`
+- `skills`: `_` `animations` `blocks` `bones` `cameras` `characters` `chunks` `collections` `colors` `combat` `controllers` `games` `geometry` `huds` `maths` `particles` `physics` `players` `projectiles` `realms` `rendering` `slots` `sounds` `stats` `terrains` `textures` `transforms` `ui` `vrays`
+- `sky`: `_` `blocks` `bones` `cameras` `collections` `colors` `controllers` `games` `geometry` `maths` `physics` `realms` `rendering` `saves` `sounds` `streaming` `terrains` `transforms` `weathers`
+- `slots`: `_` `transforms`
+- `sounds`: `_` `collections` `maths` `saves` `transforms`
+- `space`: `_`
+- `stats`: `_` `animations` `bones` `cameras` `characters` `collections` `colors` `combat` `controllers` `games` `huds` `inputs` `maths` `particles` `physics` `players` `realms` `rendering` `saves` `slots` `sounds` `terrains` `textures` `transforms` `ui`
+- `streaming`: `_` `blocks` `cameras` `chunks` `collections` `maths` `rendering` `saves` `transforms` `ui`
+- `terminals`: `_`
+- `terrains`: `_` `animations` `biomes` `blocks` `cameras` `chunks` `collections` `colors` `controllers` `games` `geometry` `graphics` `lights` `maths` `models` `particles` `physics` `realms` `regions` `rendering` `saves` `sounds` `streaming` `textures` `transforms` `tunks` `ui`
+- `textures`: `_` `apps` `collections` `colors` `graphics` `inputs` `maths` `realms` `rendering` `saves`
+- `towns`: `_` `biomes` `blocks` `bones` `cameras` `chunks` `colors` `controllers` `games` `graphics` `heights` `lights` `maths` `names` `particles` `physics` `players` `realms` `regions` `rendering` `saves` `sky` `streaming` `terrains` `textures` `transforms` `tunks` `vegetation`
+- `transforms`: `_` `maths`
+- `tunks`: `_` `blocks` `chunks` `colors` `regions` `rendering` `streaming`
+- `turrets`: `_`
+- `ui`: `_` `animations` `apps` `cameras` `collections` `colors` `geometry` `graphics` `inputs` `maths` `players` `rendering` `saves` `slots` `sounds` `textures` `transforms`
+- `vegetation`: `_` `biomes` `blocks` `chunks` `controllers` `games` `heights` `maths` `physics` `terrains` `transforms` `tunks`
+- `vodes`: `_` `animations` `biomes` `blocks` `bones` `cameras` `characters` `chunks` `collections` `controllers` `games` `geometry` `graphics` `huds` `inputs` `items` `lights` `maths` `models` `physics` `players` `realms` `rendering` `saves` `skills` `sounds` `stats` `streaming` `terrains` `textures` `towns` `transforms` `ui` `vrays`
+- `vrays`: `_` `blocks` `cameras` `chunks` `geometry` `lights` `maths` `raycasts` `rendering` `transforms`
+- `weathers`: `_` `animations` `colors` `games` `graphics` `rendering` `transforms`
+- `xr`: `_` `actions` `animations` `apps` `biomes` `blocks` `bones` `cameras` `characters` `chunks` `colors` `controllers` `games` `graphics` `huds` `inputs` `items` `lights` `maps` `maths` `parts` `physics` `players` `raycasts` `realms` `rendering` `saves` `skills` `slots` `sounds` `stats` `streaming` `terrains` `transforms` `ui` `vrays`

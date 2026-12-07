@@ -29,9 +29,9 @@ while IFS= read -r line; do
     fi
 done < "$report"
 for module in "${modules[@]}"; do
-    printf -- '- `%s`: ' "$module" >> "$out"
+    printf -- '- `%s`:' "$module" >> "$out"
     for provider in ${dependencies[$module]}; do
-        printf -- '`%s` ' "$provider" >> "$out"
+        printf -- ' `%s`' "$provider" >> "$out"
     done
     printf '\n' >> "$out"
 done

@@ -50,6 +50,9 @@ Add new reusable helpers beside the module that owns the data, with their assump
 Do not copy a fixture or make a lower module call a higher module's helper.
 
 - `zox_tst_clock_prepare` / `zox_tst_clock_tick` (`physics/tst/common.c`): fixed-dt frames and simulated time.
+- `zox_tst_world_ready` (`terrains/voxel/tst/world_only.c`): an explicit realm and terrain without an app or player.
+- `zox_tst_air_chunk` (`terrains/voxel/tst/air_chunk.c`): one direct, full-detail empty chunk; no streaming or world generation.
+- `zox_tst_body_ready` (`characters/tst/character.c`): a model-less character with explicit collision dimensions and a skeleton; it does not require generated heads or other body parts.
 - `zox_tst_combat_character` / `zox_tst_combat_health` (`skills/tst/combat_fixture.c`): stationary void characters with health, no terrain or generated game data.
 - `zox_tst_tc_spawn_terrain` / `zox_tst_tc_spawn_body` (`terrains/voxel/collisions/tst/frame.c`): hand-built terrain and bodies.
 - `zox_tst_ui_fixture_canvas` (`ui/tst/fixtures.c`): a UI canvas without a game player.
@@ -93,6 +96,35 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 - **Build and test in separate targets when runs overlap**: `zox_tst_dir=<name>` writes logs under `tst/<name>/` and the executable under `bin/tst_<name>/`. Two runners must not use the same output target. To reuse that binary with `--nobuild` and fresh logs, set both explicitly: `zox_tst_out=tst_<build> zox_tst_dir=tst/<logs> bash bsh/tst.sh <test> --nobuild`.
 - **Regenerate the full report with `bash bsh/tests/report.sh`**. It reads `tst/results.tsv` and replaces `doc/stats/tests.md` with the run's summary, duration bands, failures and per-test timings. Optional arguments are a different TSV and output path: `bash bsh/tests/report.sh tst/results.tsv tst/report_preview.md`.
 - The usual complete sequence is `bash bsh/tst.sh all`, then `bash bsh/tests/report.sh`. The report script returns nonzero when the run had failures.
+
+### Module isolation follow-ups
+
+The full-app `all` run excludes module-owned headless units; `zox_tst_set_app("name")` keeps an app or integration
+scenario there. A test excluded by `#ifndef zox_module_universe` but not marked `app` runs in neither suite. When moving
+a test, run both `bash bsh/tst.sh all --module <module>` and the full-app list check; do not accept a missing test as a
+speedup.
+
+Tests to minimize or repair gradually, keeping their assertions and antithesis intact:
+
+- **Vodes:** `block_break_dispatch` and `block_break_streaming` belong with `block_break_damage` as manual world tests,
+  but currently fail headlessly with repeated `zox_font_style is NULL` errors. Remove the incidental UI/font fixture
+  dependency or identify the missing owning-module initialization; do not suppress the errors.
+- **NPCs:** `npc_despawn` now runs in the isolated suite. `npc_attack_void` remains an app-level void fixture because
+  `spawn_projectile` currently calls the shader-dependent `spawn_cube`, and combat also creates health-bar text. Separate
+  those incidental UI/GPU resources from the combat data before moving it. `stream_npcs` currently stalls with pending
+  NPC work headlessly; determine whether that work is rendering-dependent, then extract the spawn/despawn assertions.
+- **Characters:** `arm_reach`, `arms_in_step`, `guard_pitch` and `guard_steady` should use `zox_tst_body_ready` rather
+  than a generated player and terrain. `head_camera` and `skeleton_render` remain visual app tests.
+- **Actions:** `held_block`, `held_item`, `held_view`, `eat_swing`, `castbar`, `bone_rebuild` and `mirror_hat` should
+  reuse the held-item/body fixtures where possible instead of requiring the full game flow.
+- **UI:** `canvas_fade`, `shared_canvas_input`, `ui_mask` and `window_docks` need a directly spawned canvas and input
+  fixture before they can become module units; the current shared fixture still obtains the boot player's canvas.
+- **Items and world logic:** review `item_sizes`, `ground_removed`, `sky_day`, `vegetation_chunks` and `chunk_mesh_faces`
+  for direct model, block or chunk fixtures. Keep generation, save/reload and screenshot integration at app level unless
+  the isolated check still exercises the same behavior.
+- **Intentional app coverage:** SDL input/window tests, GPU restore/render tests, XR simulator flows, generated towns,
+  cooperative scenarios and game tools are not unit-test candidates merely because their default metadata once said
+  `headless`. Mark them `app` (or `game`) explicitly so the runner retains them.
 
 ## Tools, not tests
 

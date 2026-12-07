@@ -513,6 +513,9 @@ fi
 # Build checks need only the executable to verify linking.
 if [[ ${is_build_check} == "1" || -n $module_name ]]; then
     mkdir -p "${bin_folder}"
+    if [[ -n $module_name ]]; then
+        ln -sfn "../../res" "${bin_folder}/res"
+    fi
     dflags+=" ${zox_extra_dflags-}"
     build_engine
     echo "+ Completed Build [${bin_path}]"

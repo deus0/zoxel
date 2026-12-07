@@ -13,7 +13,7 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
   `zox_log_name` macro is removed; primitive types and dynamic arrays stay out of scope. The plain `text` typedef remains
   core data. `strings` passes 9 checks, `text_data` 15, isolated core `links_api` 25 and collections
   `hashmap_components` 51. Headless ASan `exit_engine` has no leak report, and debug/release `visual_tests` each pass 24
-- [x] CI grass/NPC determinism: `grass_overlap` now tracks visible-instance proof per stage, so reload cannot reuse the
+- [x] CI grass/NPC determinism: `vode_overlap` now tracks visible-instance proof per stage, so reload cannot reuse the
   initial world's samples; `npc_attacks` uses fixed 60Hz steps and simulated time for strafing and its timeout instead of
   the machine clock. Both pass three repeats at their runner seeds (666 and 4260472792), with no overlap copies and the
   NPC dealing damage while spending mana
@@ -144,7 +144,7 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 - [x] Debug-label font loss: no persistent loss reproduced on current master. `text_order` now requires every glyph to
   have a finished font texture through 34 shrink, replacement, empty and regrowth steps (45 checks); `editor` verifies
   the real debug label's text, glyphs and textures (149 checks). No production code change was needed
-- [x] Grass overlapping LOD copies: no current overlap reproduced. `grass_overlap` now compares global finest-resolution
+- [x] Grass overlapping LOD copies: no current overlap reproduced. `vode_overlap` now compares global finest-resolution
   block cells, saves and reloads the same realm, and repeats its standing and moving LOD checks. Default and Block Res 5
   runs pass 6 checks with zero copies; `vox_instance_overlap` passes 6 deliberate-copy and unique-position cases
 - [x] Intermittent `block_vox_hits`: current OpenGL and Vulkan both pass 37 checks with zero misses across all 72
@@ -439,7 +439,7 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
   differential scan failed at `zip/res/music: not a directory` after all four Android uploads succeeded. Other package
   types stay file uploads, and the temporary directory cleans up on success or exit. A fake Butler rejected the old
   zip-path antithesis, accepted Android plus extracted HTML, and confirmed cleanup; no real upload was made
--x vox_instance_overlap proves grass_overlap's shared detector at the rendering3 module with six pure cases: empty,
+-x vox_instance_overlap proves vode_overlap's shared detector at the rendering3 module with six pure cases: empty,
   unique, quantised deliberate copy, returned pair, triple and unsorted mixed positions. The integration test keeps
   the real player/LOD lifecycle but uses this helper, so a natural overlap is no longer needed to exercise its logic
 -x network_pair no longer advances when a block's chunk is missing: its placement helper returns failure until the
@@ -3109,7 +3109,7 @@ Disabling Lods means:
 	- controllers/tst keeps only controller tests (input, menus) and the player and world fixtures
 	- terrain tests on air_chunk.c (no player), block_data_queue too; body_views a skeleton character, not the player's
 	- add_item_to_slot_manager moved from pickups to items/fun (quests reached up for it)
-	- tests: maths_matrices, maths_bounds, dynamic_arrays, transform_hierarchy, euler_limits, grass_overlap
+	- tests: maths_matrices, maths_bounds, dynamic_arrays, transform_hierarchy, euler_limits, vode_overlap
 - Tests made smaller, no game or player where they don't need one (about 2 to 12s each, a game start is 25s+)
 	- characters/tst/character.c: a skeleton character in a realm of its own (footsteps on an air chunk floor)
 	- npcs/tst: zox_tst_npc_world, npcs spawned in the void of a realm of its own (npc_skeletons, npc_quests,

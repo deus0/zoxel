@@ -32,7 +32,7 @@ By what a test starts with (its setup and what its ready function waits on):
 | a game and its player (`--autostart`, `zox_tst_player_spawn_ready`) | 60 | 16.6 | 12.8s | 60 |
 | the test level and a player (`zox_tst_level_setup`) | 38 | 7.1 | 11.0s | 36 |
 | nothing it waits for (pure logic, bare entities) | 257 | 13.1 | 0.5s | 43 |
-| a world and a streamed chunk (`zox_tst_world_ready`, `zox_tst_streamed_air_chunk`) | 36 | 4.8 | 6.6s | 32 |
+| a world and a streamed chunk (`zox_tst_world_ready`, `zox_tst_air_chunk`) | 36 | 4.8 | 6.6s | 32 |
 | coop (two players, split screen) | 12 | 2.9 | 13.3s | 12 |
 | xr's simulated headset | 13 | 1.5 | 7.3s | 10 |
 | the void player (`zox_tst_void_setup`) | 5 | 0.6 | 7.7s | 5 |

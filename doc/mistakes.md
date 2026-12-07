@@ -1,5 +1,13 @@
 # Mistakes to avoid
 
+## Do not move generic relationships into a consumer module, 2026-12-07
+
+`CharacterLink` was moved from Characters to Players to break a Vrays dependency cycle. That would have been a serious
+ownership regression: the link can connect any entity to a character, including cameras, quests and other non-players.
+A relationship belongs with the entity type it references, not with whichever consumer makes an isolation check easier.
+Restore the generic relationship to its owner and remove the unwanted consumer dependency instead; Vrays debug helpers
+now accept the entity carrying `RaycastVoxelData` directly, leaving higher layers to resolve their own character links.
+
 ## Do not turn a small extraction into tooling machinery, 2026-12-07
 
 The strings extraction initially added a discovery wrapper, a nonstandard `interface.c`, extra name/reflection moves and

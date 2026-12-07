@@ -24,6 +24,19 @@ void import_all(ecs* world) {
 SRC
 python3 "$generator" --universe layout > universe.h
 if grep -q trees universe.h; then exit 1; fi
+cat > src/layout/app.c <<'SRC'
+#ifndef zox_module_universe
+int app_height(void) { return tree_height(); }
+#endif
+SRC
+python3 "$generator" --universe layout > universe.h
+cat > src/layout/local.c <<'SRC'
+int local_height(void) {
+    int tree_height = 0;
+    return tree_height;
+}
+SRC
+python3 "$generator" --universe layout > universe.h
 cat > src/layout/query.h <<'SRC'
 // extern int tree_height(void);
 extern int core_count;

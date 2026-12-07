@@ -6,7 +6,7 @@ The latest test times, by module, to compare against (refactors.md: optimize and
 
 ## Faster fixtures (2026-12-04)
 
-Debug builds on this machine's llvmpipe renderer. `stream_npcs` now uses a realm and movable streamer without a player and waits for active NPC chunks rather than fixed three-second steps. The respawn tests advance only the death-screen timer; sleeping regeneration has a direct multiplier test. `character_light` and `swing_motion` run on hand-built light data and a bare skeleton, and `grass_overlap` uses a streaming camera. `game_log` uses the menu canvas and advances its scheduled expiry and real fade system. `dig_light` uses a manual chunk and the shared CPU/GPU mesh-face helpers.
+Debug builds on this machine's llvmpipe renderer. `stream_npcs` now uses a realm and movable streamer without a player and waits for active NPC chunks rather than fixed three-second steps. The respawn tests advance only the death-screen timer; sleeping regeneration has a direct multiplier test. `character_light` and `swing_motion` run on hand-built light data and a bare skeleton, and `vode_overlap` uses a streaming camera. `game_log` uses the menu canvas and advances its scheduled expiry and real fade system. `dig_light` uses a manual chunk and the shared CPU/GPU mesh-face helpers.
 
 | Test | Before | After |
 |---|---:|---:|
@@ -14,7 +14,7 @@ Debug builds on this machine's llvmpipe renderer. `stream_npcs` now uses a realm
 | player_respawn | 33.0s | 19.3s |
 | coop_respawn | 36.2s | 18.1s |
 | bed_respawn | 39.3s | 22.2s |
-| grass_overlap | 25.2s | 4.7s |
+| vode_overlap | 25.2s | 4.7s |
 | character_light | 18.8s | first test frame, 6 checks |
 | swing_motion | 18.1s | first test frame, 7 checks |
 | game_log | 25.2s, failed | 0.7s, 6 checks |
