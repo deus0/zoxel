@@ -582,9 +582,12 @@ void zox_tst_home_foundations_check(ecs* world) {
     const int filler_id = zox_tst_block_id(world, realm, zox_id(BlockFiller));
     const float3 player = float3_divide_float(zox_getv(character, Position3D), zox_getv(terrain, BlockScale));
     const entity region = zox_tst_player_region(world);
+    TerrainHeights heights;
+    const byte has_heights = terrain_heights_begin(world, terrain, &heights);
+    zox_tst_check(has_heights, "no natural terrain heights to compare the homes against");
     entity towns[zox_children_capacity];
     const uint towns_count = zox_valid(region) ? zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town)) : 0;
-    int homes_checked = 0, floors_wrong = 0, rooms_filled = 0, doors_shut = 0, steps_checked = 0, steps_wrong = 0;
+    int homes_checked = 0, levels_wrong = 0, old_floors_remaining = 0, floors_wrong = 0, rooms_filled = 0, doors_shut = 0, steps_checked = 0, steps_wrong = 0;
     int rooms_logged = 0;
     for (uint t = 0; t < towns_count; t++) {
         entity homes[zox_children_capacity];
@@ -600,6 +603,9 @@ void zox_tst_home_foundations_check(ecs* world) {
                 continue;
             }
             homes_checked++;
+            const int natural = has_heights ? terrain_height_at(&heights, h.center) : h.floor + 2;
+            levels_wrong += h.floor != int_clamp(natural - 2, 0, 255);
+            old_floors_remaining += terrain_voxel_at(world, terrain, (int3) { h.center.x, natural, h.center.y }) > 0;
             for (int x = h.center.x - h.half.x + 1; x < h.center.x + h.half.x; x++) {
                 for (int z = h.center.y - h.half.y + 1; z < h.center.y + h.half.y; z++) {
                     floors_wrong += terrain_voxel_at(world, terrain, (int3) { x, floor + 1, z }) == 0;
@@ -656,8 +662,10 @@ void zox_tst_home_foundations_check(ecs* world) {
             }
         }
     }
-    zox_log("[tst] [metric] home_foundations [%i] homes, floors missing [%i], rooms filled [%i], doors shut [%i], steps [%i] too tall [%i]",
-        homes_checked, floors_wrong, rooms_filled, doors_shut, steps_checked, steps_wrong);
+    zox_log("[tst] [metric] home_foundations [%i] homes, wrong natural levels [%i], old floors remaining [%i], floors missing [%i], rooms filled [%i], doors shut [%i], steps [%i] too tall [%i]",
+        homes_checked, levels_wrong, old_floors_remaining, floors_wrong, rooms_filled, doors_shut, steps_checked, steps_wrong);
+    zox_tst_check(!levels_wrong, "[%i] homes aren't one block below the previous foundation datum", levels_wrong);
+    zox_tst_check(!old_floors_remaining, "[%i] homes still have a solid floor at the old height", old_floors_remaining);
     zox_tst_check(!doors_shut, "[%i] homes' doorways are walled up", doors_shut);
     zox_tst_check(homes_checked, "no homes near the player to check");
     zox_tst_check(!floors_wrong, "[%i] columns of homes have no floor (holes)", floors_wrong);

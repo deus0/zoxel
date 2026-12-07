@@ -81,7 +81,7 @@ void homes_spawn_system(iter* it) {
             }
             placed++;
             lint home_seed = position_seed2(seed->value, home_position);
-            const byte floor = (byte) int_clamp(terrain_height_at(&th, home_position) - 1, 0, 255);
+            const byte floor = home_floor_level(terrain_height_at(&th, home_position));
             spawn_home(world, prefab_home, e, home_seed, home_position, home_size, floor, home_facing_to(home_position, position->value));
             if (dbg_log) {
                 zox_log("   + Home [%ix%i] Size [%ix%i]", home_position.x, home_position.y, home_size.x, home_size.y);

@@ -45,6 +45,8 @@ void zox_tst_town_build_check(ecs* world) {
     zox_tst_check(build_span(5, 5, 0, 2, 8, &from, &to) == 1 && from == 2 && to == 2, "build_span 4");
 
     // a home's ground: its floor, its margin, steps from its door
+    zox_tst_check(home_floor_level(20) == 18, "a home's base isn't one block lower than the old ground-level foundation");
+    zox_tst_check(home_floor_level(1) == 0, "a home's base below the world's floor isn't clamped");
     const TownHome home = { { 100, 100 }, { 3, 2 }, 0, 20, 0, 6 };
     zox_tst_check(home_ground_at(&home, (int2) { 100, 100 }, 25) == 20, "home_ground_at inside");
     zox_tst_check(home_ground_at(&home, (int2) { 104, 100 }, 25) == 20, "home_ground_at margin");

@@ -20,6 +20,11 @@ const double zox_tst_spawn_settle = 3.0;
 double zox_tst_spawn_seen = 0;
 double zox_tst_spawn_start = 0;
 uint zox_tst_spawn_mesh_work = 0;
+uint zox_tst_spawn_visible = 0;
+uint zox_tst_spawn_near = 0;
+uint zox_tst_spawn_meshes_visible = 0;
+uint zox_tst_spawn_meshes_required = 0;
+byte zox_tst_spawn_terrain_loading = 0;
 
 void zox_tst_spawn_mesh_work_event(iter* it) {
     zox_sys_world();
@@ -194,6 +199,24 @@ byte zox_tst_player_spawn_ready(ecs* world) {
     }
     if (!zox_tst_spawn_seen) {
         zox_tst_spawn_seen = zox_current_time;
+        zox_tst_spawn_terrain_loading = zox_valid(local_terrain) && zox_has(local_terrain, Loading);
+        zox_tst_spawn_visible = zox_stream_end_loaded;
+        zox_tst_spawn_near = zox_stream_end_near;
+        if (zox_valid(local_terrain)) {
+            iter chunks = zox_children(world, local_terrain);
+            while (zox_children_next(chunks)) {
+                for (int i = 0; i < chunks.count; i++) {
+                    const entity chunk = chunks.entities[i];
+                    if (!zox_has(chunk, Chunk3) || !zox_has(chunk, RenderDistance) ||
+                        zox_getv(chunk, RenderDistance) > terrain_lod_near || !chunk_needs_mesh(world, chunk))
+                    {
+                        continue;
+                    }
+                    zox_tst_spawn_meshes_required++;
+                    zox_tst_spawn_meshes_visible += !chunk_meshes_loading(world, chunk);
+                }
+            }
+        }
         zox_log("[tst] player character spawned after [%.1fs]", zox_tst_spawn_seen - zox_tst_spawn_start);
     }
     zox_tst_waiting = "the player's character to settle";
@@ -259,6 +282,20 @@ void zox_tst_player_spawn_check(ecs* world) {
     }
     zox_tst_check(ground, "character isn't standing on ground, no solid block within [%i] under [%ix%ix%i]",
         ground_range, block.x, block.y, block.z);
+}
+
+// tst: player_spawn_visible, proof that a real character appears only after every near chunk is meshed and visible
+void zox_tst_player_spawn_visible_check(ecs* world) {
+    zox_log("[tst] [metric] at the character's first spawn: loading [%i], visible near chunks [%u/%u], visible chunk meshes [%u/%u]",
+        zox_tst_spawn_terrain_loading, zox_tst_spawn_visible, zox_tst_spawn_near,
+        zox_tst_spawn_meshes_visible, zox_tst_spawn_meshes_required);
+    zox_tst_check(zox_valid(zox_tst_spawn_character(world)), "no real player character spawned");
+    zox_tst_check(!zox_tst_spawn_terrain_loading, "the character spawned before terrain's loading gate opened");
+    zox_tst_check(zox_tst_spawn_near > 0 && zox_tst_spawn_visible == zox_tst_spawn_near,
+        "the character spawned with only [%u] of [%u] near chunks visible", zox_tst_spawn_visible, zox_tst_spawn_near);
+    zox_tst_check(zox_tst_spawn_meshes_required > 0 && zox_tst_spawn_meshes_visible == zox_tst_spawn_meshes_required,
+        "the character spawned with only [%u] of [%u] required chunk meshes enabled and built",
+        zox_tst_spawn_meshes_visible, zox_tst_spawn_meshes_required);
 }
 
 // tst: continue_game, continue -> load the newest save -> confirm, the player spawns in the terrain
@@ -378,6 +415,8 @@ void zox_tsts_controllers(ecs* world) {
     zox_tsts_auto_jump(world);
     zox_tsts_physics_turn(world);
     zox_tst_add("player_spawn", zox_tst_player_spawn_stand_ready, zox_tst_player_spawn_check, 60);
+    zox_tst_add("player_spawn_visible", zox_tst_player_spawn_ready, zox_tst_player_spawn_visible_check, 60);
+    zox_tst_set_game("player_spawn_visible");
     zox_tst_add("underwater", zox_tst_underwater_ready, zox_tst_underwater_check, 90);
     zox_tst_add("continue_game", zox_tst_continue_game_ready, zox_tst_player_spawn_check, 90);
     zox_tst_set_setup("continue_game", zox_tst_load_games_setup, 1);

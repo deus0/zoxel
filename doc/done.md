@@ -4,10 +4,14 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-07
-- [x] Player spawning before visible terrain: the loading gate ended at 95% of near chunks, letting `player_begin_system`
-  spawn the character while the remainder were absent or still meshing. It now requires every near chunk. `stream_end_gate`
-  holds at 23/25 and opens at 25/25, failing with the old threshold; `player_spawn_gate` runs the real spawn system and
-  verifies no `CharacterLink` or state advance while terrain is loading. Streaming passes 3/3 and Controllers 3/3
+- [x] Homes one block too high: `HomeFloor` is now the natural terrain height minus two, one below the previous datum,
+  moving the floor, doorway, furniture and levelled footprint together. `town_build` passes 47 and rejects the old offset;
+  the real `home_foundations` scenario passes 5 with no missing floors, filled rooms, shut doors or invalid steps
+- [x] Player spawning before visible terrain: the gate ended at 95%, and chunks with no `ActiveMesh` falsely counted as
+  loaded. It now requires every near chunk and an enabled, built, non-dirty mesh for every needed material; leaf air skips
+  the scan and existing material children avoid octree walks. `stream_end_gate` rejects the old threshold,
+  `stream_end_meshes` passes 5 missing/disabled/ready checks, and `player_spawn_gate` checks the real spawn block. The
+  `player_spawn_visible` game proof passes 4 with 315/315 near chunks and 226/226 required meshes at first appearance
 - [x] Loading progress bar: the loading UI now has an `Elementbar` under its chunk counter, in 2D and on 3D huds.
   `load_ui_bar_system` sets its `BarLevel` from actual near chunks loaded, clamped to 1. `load_bar_progress` passes 5
   incremental checks and `load_lids` passes 5 with the bar present

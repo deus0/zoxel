@@ -90,20 +90,63 @@ static inline entity chunk_mesh_at_depth(ecs* world, entity material, byte depth
     return 0;
 }
 
-// is one of the chunk's shown meshes still building or uploading
+static inline byte get_node_materials(const VoxelNode* node, const byte* table);
+
+// the chunk's block materials that need a terrain mesh; air and model-only blocks don't
+static inline byte chunk_mesh_material_mask(ecs* world, entity chunk) {
+    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+    if (!voxels) {
+        return 255;
+    }
+    if (!has_children_VoxelNode(voxels) && !voxels->value) {
+        return 0;
+    }
+    byte table[256];
+    get_block_materials(world, zox_get_link(world, chunk, BlockManagerLink), table);
+    spinlock* lock = zox_has(chunk, VoxelNodeLock) ? &zox_mut(chunk, VoxelNodeLock)->value : NULL;
+    if (lock) {
+        spin_lock(lock);
+    }
+    const byte mask = get_node_materials(voxels, table);
+    if (lock) {
+        spin_unlock(lock);
+    }
+    return mask & ~1;
+}
+
+static inline byte chunk_needs_mesh(ecs* world, entity chunk) {
+    return chunk_mesh_material_mask(world, chunk) != 0;
+}
+
+// a needed mesh is missing, hidden, building, or uploading; air and model-only chunks need none
 static inline byte chunk_meshes_loading(ecs* world, entity chunk) {
     entity materials[zox_block_materials];
     const uint count = get_chunk_materials(world, chunk, materials);
+    byte needed = 0;
     for (uint i = 0; i < count; i++) {
+        needed |= 1 << zox_getv(materials[i], BlockMaterial);
+    }
+    if (!needed || zox_has(chunk, VoxelNodeDirty) || zox_has(chunk, VoxelNodePostDirty) || zox_has(chunk, ChunkUpdate)) {
+        needed = chunk_mesh_material_mask(world, chunk);
+    }
+    if (!needed) {
+        return 0;
+    }
+    for (uint i = 0; i < count; i++) {
+        const byte material = zox_getv(materials[i], BlockMaterial);
+        if (!(needed & (1 << material))) {
+            continue;
+        }
         const entity mesh = zox_get_link(world, materials[i], ActiveMesh);
-        // a gpu mesh's count still coming back (MeshFence): it draws its old faces till then
-        if (zox_valid(mesh) && (zox_has(mesh, BuildMesh) || zox_has(mesh, MeshDirty) ||
-            (zox_has(mesh, MeshFence) && zox_getv(mesh, MeshFence))))
+        if (!zox_valid(mesh) || zox_has(mesh, Disabled) || !zox_has(mesh, MeshBuilt) ||
+            zox_has(mesh, BuildMesh) || zox_has(mesh, MeshDirty) || zox_has(mesh, MeshColorsDirty) ||
+            (zox_has(mesh, MeshFence) && zox_getv(mesh, MeshFence)))
         {
             return 1;
         }
+        needed &= ~(1 << material);
     }
-    return 0;
+    return needed != 0;
 }
 
 // stops the chunk's shown meshes building, as its depth changed and new ones take over
