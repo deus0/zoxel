@@ -4,6 +4,10 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-07
+- [x] Spawn-independent CI fixtures: `region_zones` moved to Regions and checks four seeded circle and rectangle zones
+  through real ECS children in under a second. `underwater` moved to Terrains, using the shared all-air chunks and a bare
+  camera; it waits on actual underwater/tint state, passes 5 checks in 0.7s isolated and about 2s natively. The settings
+  restart reproduction now changes all 45 byte/float settings and passes two real native app launches without a crash
 - [x] Web/Android test reporting and fixtures: both runners now write TSV results on pass and failure, uploaded for the
   existing CI report as `web/<test>` and `android/<test>`; the report depends on those jobs and fails on their failed rows.
   Web smoke uses `player_spawn_gate`, the real spawn system on one block/chunk, passing natively (7) and on Web in 0.3s.

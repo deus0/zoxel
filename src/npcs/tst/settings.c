@@ -289,6 +289,35 @@ void zox_tst_settings_restart_setup() {
     zox_tst_restart_second = zox_tst_settings_restart_marker();
 }
 
+static int zox_tst_settings_restart_change_all(ecs* world) {
+    int changed = 0;
+    entity entities[zox_children_capacity];
+    const uint count = zox_get_children_by_id(world, main_app, entities, zox_children_capacity, zox_id(Setting));
+    for (uint i = 0; i < count; i++) {
+        const entity setting = entities[i];
+        if (!zox_has(setting, Setting) || !zox_has(setting, ZoxName)) {
+            continue;
+        }
+        const char* name = zox_get(setting, ZoxName)->value;
+        if (!strcmp(name, "No Saves")) {
+            continue;
+        }
+        if (zox_has(setting, SettingByte)) {
+            byte value = !zox_getv(setting, SettingByte);
+            if (zox_has(setting, SettingByteBounds)) {
+                const byte2 bounds = zox_getv(setting, SettingByteBounds);
+                value = zox_getv(setting, SettingByte) == bounds.x ? bounds.y : bounds.x;
+            }
+            changed += set_app_setting_byte(world, main_app, name, value);
+        } else if (zox_has(setting, SettingFloat)) {
+            const float2 bounds = zox_has(setting, SettingFloatBounds) ? zox_getv(setting, SettingFloatBounds) : (float2) { 0, 1 };
+            const float value = (bounds.x + bounds.y) * 0.5f;
+            changed += set_app_setting_float(world, main_app, name, value);
+        }
+    }
+    return changed;
+}
+
 byte zox_tst_settings_restart_ready(ecs* world) {
     static int frames;
     zox_tst_progress(++frames);
@@ -300,8 +329,10 @@ byte zox_tst_settings_restart_ready(ecs* world) {
         if (zox_tst_settings_changing(world)) {
             return 0;
         }
+        const int changed = zox_tst_settings_restart_change_all(world);
         set_app_setting_float(world, main_app, "Music", 0.25f);
         set_app_setting_float(world, main_app, "Fog", 0.35f);
+        zox_log("[tst] settings_restart changed [%i] settings before closing", changed);
         if (!zox_tst_settings_saved()) {
             return 0;
         }

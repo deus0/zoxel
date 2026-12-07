@@ -164,43 +164,6 @@ void zox_tst_town_maps_empty_check(ecs* world) {
     }
 }
 
-// tst: region_zones, a region's placement zones (regions/fun/zones.c) don't overlap
-//  - the player's region: its mountains, towns and dungeons found as PlacementZone children, every rect apart from
-//    every other rect and circle
-//  - run: bash bsh/tst.sh region_zones
-byte zox_tst_region_zones_ready(ecs* world) {
-    return zox_tst_player_spawn_ready(world);
-}
-
-void zox_tst_region_zones_check(ecs* world) {
-    const entity character = zox_tst_player_character(world);
-    const entity terrain = zox_get_link(world, character, TerrainLink);
-    const int chunk_length = octree_size(zox_getv(terrain, NodeDepth));
-    const int3 chunk = real_position_to_chunk_position(zox_getv(character, Position3D), chunk_length, zox_getv(terrain, BlockScale));
-    const entity tunk = int2_hashmap_get(zox_get(terrain, TunkLinks)->value, (int2) { chunk.x, chunk.z });
-    const entity region = zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0;
-    zox_tst_check(zox_valid(region), "no region under the player");
-    if (!zox_valid(region)) {
-        return;
-    }
-    RegionZones zones;
-    region_zones_find(world, region, &zones);
-    zox_log("[tst] [metric] region_zones [%i] circles [%i] rects", zones.circles, zones.rects);
-    zox_tst_check(zones.circles + zones.rects, "the region has no placement zones");
-    int overlaps = 0;
-    for (int a = 0; a < zones.rects; a++) {
-        const int2 p = zones.rect_positions[a];
-        const byte2 s = zones.rect_sizes[a];
-        for (int b = 0; b < a; b++) {
-            const int2 q = zones.rect_positions[b];
-            const byte2 t = zones.rect_sizes[b];
-            overlaps += abs(p.x - q.x) < (s.x + t.x) / 2 && abs(p.y - q.y) < (s.y + t.y) / 2;
-        }
-        overlaps += is_overlap_points(zones.circle_positions, zones.circle_radii, zones.circles, p, s);
-    }
-    zox_tst_check(!overlaps, "[%i] placement zones overlap", overlaps);
-}
-
 #endif
 // tst: home_roofs, roof shapes (build_home, towns/fun/home.c): flat is flat, peaked rises a block a column in from its
 //  long sides to a ridge, symmetric, gables at its ends, a turned home's ridge turns with it
@@ -755,7 +718,6 @@ void zox_tsts_town_maps(ecs* world) {
 #ifndef zox_module_universe
     zox_tst_add("town_maps", zox_tst_town_maps_ready, zox_tst_town_maps_check, 120);
     zox_tst_add("town_maps_empty", zox_tst_town_maps_empty_ready, zox_tst_town_maps_empty_check, 120);
-    zox_tst_add("region_zones", zox_tst_region_zones_ready, zox_tst_region_zones_check, 120);
 #endif
     zox_tst_add("home_roofs", zox_tst_home_roofs_ready, zox_tst_home_roofs_check, 120);
     zox_tst_set_setup("home_roofs", NULL, 1);
@@ -774,7 +736,7 @@ void zox_tsts_town_maps(ecs* world) {
     zox_tst_set_setup("glow_light", NULL, 1);
 #ifndef zox_module_universe
     zox_tst_add("block_table", zox_tst_town_homes_ready, zox_tst_block_table_check, 120);
-    static const char* app_tests[] = { "block_table", "region_zones", "town_homes", "town_maps", "town_maps_empty" };
+    static const char* app_tests[] = { "block_table", "town_homes", "town_maps", "town_maps_empty" };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
     }

@@ -111,7 +111,74 @@ void zox_tst_region_place_prior_check(ecs* world) {
     zox_tst_check(!overlaps, "[%i] rects overlap earlier ones or each other", overlaps);
 }
 
+// tst: region_zones, generated circle and rect zones stay attached to their region and never overlap
+static entity zox_tst_zones_region;
+static RegionZones zox_tst_zones_placed;
+
+static void zox_tst_zone_spawn(ecs* world, int2 position, byte radius, byte2 size, byte circle) {
+    const entity zone = zox_new();
+    zox_set_parent(world, zone, zox_tst_zones_region);
+    zox_add(zone, PlacementZone);
+    zox_setv(zone, BlockPosition2, position);
+    if (circle) {
+        zox_setv(zone, Radius, radius);
+    } else {
+        zox_setv(zone, ZoneSize, size);
+    }
+}
+
+byte zox_tst_region_zones_ready(ecs* world) {
+    if (zox_valid(zox_tst_zones_region)) {
+        return 1;
+    }
+    zox_tst_zones_region = zox_new();
+    memset(&zox_tst_zones_placed, 0, sizeof(zox_tst_zones_placed));
+    for (byte i = 0; i < 4; i++) {
+        int2 position;
+        byte radius;
+        if (region_zones_place_circle(&zox_tst_zones_placed, 777 + i * 31, int2_zero, int2_single(256), 12, 20,
+            &position, &radius)) {
+            zox_tst_zone_spawn(world, position, radius, byte2_zero, 1);
+        }
+    }
+    for (byte i = 0; i < 4; i++) {
+        int2 position;
+        byte2 size;
+        if (region_zones_place_rect(&zox_tst_zones_placed, 999 + i * 17, int2_zero, int2_single(256), byte2_single(4),
+            byte2_single(16), byte2_single(24), byte2_single(2), 200, &position, &size)) {
+            zox_tst_zone_spawn(world, position, 0, size, 0);
+        }
+    }
+    const entity other = zox_new();
+    zox_set_parent(world, other, zox_tst_zones_region);
+    return 0;
+}
+
+void zox_tst_region_zones_check(ecs* world) {
+    RegionZones zones;
+    region_zones_find(world, zox_tst_zones_region, &zones);
+    zox_log("[tst] [metric] region_zones [%i] circles [%i] rects", zones.circles, zones.rects);
+    zox_tst_check(zox_tst_zones_placed.circles > 0 && zox_tst_zones_placed.rects > 0,
+        "the fixture placed [%i] circles and [%i] rects", zox_tst_zones_placed.circles, zox_tst_zones_placed.rects);
+    zox_tst_check(zones.circles == zox_tst_zones_placed.circles && zones.rects == zox_tst_zones_placed.rects,
+        "found [%i] circles and [%i] rects, placed [%i] and [%i]", zones.circles, zones.rects,
+        zox_tst_zones_placed.circles, zox_tst_zones_placed.rects);
+    int overlaps = 0;
+    for (int a = 0; a < zones.rects; a++) {
+        const int2 p = zones.rect_positions[a];
+        const byte2 s = zones.rect_sizes[a];
+        for (int b = 0; b < a; b++) {
+            const int2 q = zones.rect_positions[b];
+            const byte2 t = zones.rect_sizes[b];
+            overlaps += abs(p.x - q.x) < (s.x + t.x) / 2 && abs(p.y - q.y) < (s.y + t.y) / 2;
+        }
+        overlaps += is_overlap_points(zones.circle_positions, zones.circle_radii, zones.circles, p, s);
+    }
+    zox_tst_check(!overlaps, "[%i] placement zones overlap", overlaps);
+}
+
 void zox_tsts_regions() {
     zox_tst_add("region_place", zox_tst_region_place_ready, zox_tst_region_place_check, 30);
     zox_tst_add("region_place_prior", zox_tst_region_place_ready, zox_tst_region_place_prior_check, 30);
+    zox_tst_add("region_zones", zox_tst_region_zones_ready, zox_tst_region_zones_check, 30);
 }

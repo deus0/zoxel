@@ -5,7 +5,6 @@
 #include "tooltip_flick.c"
 extern char zox_screenshot_request[256];
 #include "music.c"
-#include "underwater.c"
 #include "crouch.c"
 #include "walk_bob.c"
 #include "auto_jump.c"
@@ -424,7 +423,6 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_add("player_spawn_visible", zox_tst_player_spawn_ready, zox_tst_player_spawn_visible_check, 60);
     zox_tst_set_game("player_spawn_visible");
     zox_tst_set_setup("player_spawn_visible", zox_tst_player_spawn_setup, 0);
-    zox_tst_add("underwater", zox_tst_underwater_ready, zox_tst_underwater_check, 90);
     zox_tst_add("continue_game", zox_tst_continue_game_ready, zox_tst_player_spawn_check, 90);
     zox_tst_set_setup("continue_game", zox_tst_load_games_setup, 1);
     zox_tst_set_game("continue_game");
@@ -480,7 +478,7 @@ void zox_tsts_controllers(ecs* world) {
         "action_wheel", "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",
         "crouch", "free_roam_pose", "gamepad_reconnect_keyboard", "gpu_restore_game", "move_feel",
         "move_feel_10fps", "music_crossfade", "pipeline_syncs", "player_spawn", "player_states", "screenshot",
-        "sky_blend", "spawn_particles", "third_person_moves", "tooltip_flick", "underwater",
+        "sky_blend", "spawn_particles", "third_person_moves", "tooltip_flick",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);

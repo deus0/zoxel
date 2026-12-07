@@ -113,8 +113,17 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### UI, editor and input
 
+- Hold-to-pickup needs a 2D hold/progress animation on every game icon; a quick tap should show its tooltip, but the
+  tooltip isn't visible (play test 2026-12-07)
+- The loading bar isn't visible (play test 2026-12-07): its structural/progress tests pass, so add a drawn-pixels check
+  through the actual loading UI
+
 
 ### Memory and shutdown
+
+- Android still crashes when reopened after changing settings (play test 2026-12-07). The expanded `settings_restart`
+  changes all 45 byte/float settings, then a second real app process loads them; both pass natively. No Android device
+  is connected, so the device crash and its saved file still need capturing before calling this fixed
 
 
 ### Gameplay and physics

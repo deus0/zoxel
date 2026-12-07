@@ -7,6 +7,7 @@
 #include "water_flow.c"
 #include "oil.c"
 #include "water_splash.c"
+#include "underwater.c"
 static inline void zox_tst_room_set(ecs* world, entity chunk, byte3 position, byte value, byte data);
 #include "light_helpers.c"
 #include "place_top.c"
@@ -58,6 +59,8 @@ void zox_tsts_terrain(ecs* world) {
     zox_tst_set_setup("oil_flow", NULL, 1);
     zox_tst_add("water_splash", water_splash_ready, water_splash_check, 60);
     zox_tst_set_setup("water_splash", NULL, 1);
+    zox_tst_add("underwater", zox_tst_underwater_ready, zox_tst_underwater_check, 30);
+    zox_tst_set_setup("underwater", NULL, 1);
     zox_tst_add("dig_light", zox_tst_dig_light_ready, zox_tst_dig_light_check, 120);
     zox_tst_set_setup("dig_light", zox_tst_dig_light_setup, 1);
 #ifndef zox_module_universe
