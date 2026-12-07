@@ -30,8 +30,10 @@ entity spawn_load_ui(
     }
     const byte font_size = ui_scale * 24;
     const byte chunks_font_size = ui_scale * 12;
-    const int2 bar_size = { font_size * 6, 4 * ui_scale };
-    const int2 size = { font_size * 8, font_size * 2 + chunks_font_size * 2 + bar_size.y * 3 };
+    const int2 bar_size = { font_size * 6, chunks_font_size };
+    const byte bar_gap = 6 * ui_scale;
+    const int bar_y = -(font_size + chunks_font_size + chunks_font_size / 2 + bar_gap + bar_size.y / 2);
+    const int2 size = { font_size * 8, 2 * -bar_y + bar_size.y * 2 };
     entity e;
     if (zox_huds3D) {
         // "Loading" about 7cm tall at huds3_distance, alone on black, read at a glance
@@ -41,9 +43,11 @@ entity spawn_load_ui(
     }
     spawn_load_ui_texts(world, e, font_size, chunks_font_size, zox_huds3D);
     const entity2 bar = spawn_ui_bar(world, prefab_bar2, e,
-        (int2) { 0, -(font_size + chunks_font_size + bar_size.y) }, bar_size, float2_half, 1, byte2_zero,
-        (color) { 8, 12, 16, 220 }, (color) { 44, 222, 222, 222 });
+        (int2) { 0, bar_y }, bar_size, float2_half, 1, byte2_zero,
+        (color) { 36, 56, 64, 240 }, (color) { 64, 240, 220, 255 });
     zox_add(bar.x, LoadUIBar);
+    zox_setv(bar.x, OutlineColor, ((color) { 120, 220, 210, 255 }));
+    zox_setv(bar.x, OutlineThickness, ui_scale);
     if (!zox_huds3D) {
         const byte layer = get_game_overlay_layer();
         zox_setv(bar.x, Layer, layer);
