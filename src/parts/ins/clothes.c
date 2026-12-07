@@ -89,7 +89,8 @@ entity spawn_blueprint_shirt(
     byte reach,
     byte arm_x,
     byte arm_width,
-    byte drop)
+    byte drop,
+    byte ripped)
 {
     chest_blob blobs[chest_blobs_count];
     get_chest_blobs(chest_nsize, blobs);
@@ -146,6 +147,16 @@ entity spawn_blueprint_shirt(
         count = spawn_blueprint_bevel(world, nodes, count, tubes[i], tube_size, 1, 1, depth);
     }
     nodes[count++] = spawn_blueprint_box(world, neck_corner, (byte3) { neck, 2, neck }, 0, depth);
+    if (ripped) {
+        const byte3 tears[3] = {
+            { corners[1].x + sizes[1].x / 3, corners[1].y + sizes[1].y / 2, corners[1].z + sizes[1].z - 2 },
+            { corners[0].x + sizes[0].x / 2, corners[0].y + sizes[0].y / 2, corners[0].z + sizes[0].z - 2 },
+            { corners[2].x + sizes[2].x / 2, corners[2].y + sizes[2].y / 2, corners[2].z + sizes[2].z - 2 } };
+        const byte3 tear_sizes[3] = { { 2, 3, 2 }, { 3, 2, 2 }, { 2, 2, 2 } };
+        for (byte i = 0; i < 3; i++) {
+            nodes[count++] = spawn_blueprint_box(world, tears[i], tear_sizes[i], 0, depth);
+        }
+    }
     // trim: the hem, the collar, the cuffs round the tubes' bottoms, buttons
     nodes[count++] = spawn_node_model_colors(world, trim_color, 1);
     nodes[count++] = spawn_blueprint_paint(world, corners[0], (byte3) { sizes[0].x - 1, 0, sizes[0].z - 1 });

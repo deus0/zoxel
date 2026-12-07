@@ -92,6 +92,7 @@ a temporary root when none is set. The test runner already passes `--nosaves` by
 | settings_drag | one changed every frame reaches the game every frame |
 | settings_load | a file loaded sets the game's values, bad lines skipped |
 | settings_persist | integration/game test: a file loads at boot, changed values save exactly, then reload; the old one-decimal writer fails it |
+| settings_restart | two app processes: the first saves known values and exits, the second verifies boot loading and exits; passes native and Android |
 | options_toggle, xr_options | the menus that change them |
 | options_tabs | the menu's tabs: each shows only its settings, in order; every setting on one tab |
 

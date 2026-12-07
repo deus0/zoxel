@@ -117,6 +117,7 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 - Loading progress does not advance incrementally; add a loading bar UI (play test 2026-12-07)
 - Physics Turn and Bloom should be on by default (play test 2026-12-07)
+- HDR cannot be enabled on an HDR-capable screen; the option never enables (play test 2026-12-07)
 
 ### Memory and shutdown
 
@@ -144,10 +145,6 @@ From playing the game: confirm, reproduce in a test, then fix.
   scaled at 72 fps, the body now leans its spine first (xr_lean_angle_max); check again in the headset
 
 ### Platforms
-
-- Android repeatedly crashing on open after an earlier crash (play test 2026-12-07): a malformed-settings bug is fixed
-  (non-finite floats no longer replace good values), but the original crash's cause is unconfirmed. No device is attached
-  to adb; need its crash log or crashing settings file, then device verification of repeated startup after a crash
 
 - Steam Deck controller (from the old bug list, unchecked since): R3 acts as start, the analogue triggers (RT, LT)
   don't work as buttons

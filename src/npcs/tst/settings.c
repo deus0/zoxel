@@ -259,6 +259,69 @@ void zox_tst_settings_boot_check(ecs* world) {
         "reloaded Outlines [%i], not [%i]", zox_block_outlines, zox_tst_settings_saved_outlines);
 }
 
+// settings_restart: one app launch saves known values, the next launch checks them after boot
+static byte zox_tst_restart_second;
+
+static const char* zox_tst_settings_restart_phase_path() {
+    static char path[512];
+    snprintf(path, sizeof(path), "%s/restart.phase", zox_saves_root);
+    return path;
+}
+
+static byte zox_tst_settings_restart_marker() {
+    FILE* file = fopen(zox_tst_settings_restart_phase_path(), "rb");
+    if (file) {
+        fclose(file);
+        return 1;
+    }
+    return 0;
+}
+
+void zox_tst_settings_restart_setup() {
+#ifdef zox_android
+    char home[256];
+    get_home_directory(home, sizeof(home));
+    snprintf(zox_saves_root, sizeof(zox_saves_root), "%s/tst_settings_restart", home);
+#else
+    snprintf(zox_saves_root, sizeof(zox_saves_root), "%s", zox_tst_path("settings_restart"));
+#endif
+    zox_mkdirs(zox_saves_root);
+    zox_tst_restart_second = zox_tst_settings_restart_marker();
+}
+
+byte zox_tst_settings_restart_ready(ecs* world) {
+    static int frames;
+    zox_tst_progress(++frames);
+    if (!zox_tst_settings_ready_app(world) || zox_getv(main_app, LoadSettings) != zox_load_settings_end) {
+        return 0;
+    }
+    if (!zox_tst_restart_second) {
+        zox_tst_waiting = "the first app's changed settings to save";
+        if (zox_tst_settings_changing(world)) {
+            return 0;
+        }
+        set_app_setting_float(world, main_app, "Music", 0.25f);
+        set_app_setting_float(world, main_app, "Fog", 0.35f);
+        if (!zox_tst_settings_saved()) {
+            return 0;
+        }
+        zox_tst_check(save_file_struct(zox_saves_root, "restart.phase", "1", 1), "couldn't mark the first settings launch");
+        zox_log("[tst] settings_restart saved Music and Fog; closing the first app");
+    } else {
+        zox_tst_waiting = "the second app's boot settings";
+        zox_tst_check(fabsf(volume_music - 0.25f) < 0.0001f && fabsf(fog_density - 0.35f * fog_settings_mul) < 0.0001f,
+            "the second app loaded Music [%.2f] and Fog [%.2f]", volume_music, fog_density);
+        remove(zox_tst_settings_restart_phase_path());
+        zox_log("[tst] settings_restart loaded the saved values after restarting the app");
+    }
+    engine_end();
+    return 0;
+}
+
+void zox_tst_settings_restart_check(ecs* world) {
+    (void) world;
+}
+
 void zox_tsts_settings(ecs* world) {
     (void) world;
     zox_tst_add("settings_persist", zox_tst_settings_boot_ready, zox_tst_settings_boot_check, 30);
@@ -270,4 +333,7 @@ void zox_tsts_settings(ecs* world) {
     zox_tst_set_setup("settings_drag", NULL, 1);
     zox_tst_add("settings_load", zox_tst_settings_load_ready, zox_tst_settings_load_check, 30);
     zox_tst_set_setup("settings_load", NULL, 1);
+    zox_tst_add("settings_restart", zox_tst_settings_restart_ready, zox_tst_settings_restart_check, 30);
+    zox_tst_set_setup("settings_restart", zox_tst_settings_restart_setup, 1);
+    zox_tst_set_exits("settings_restart");
 }

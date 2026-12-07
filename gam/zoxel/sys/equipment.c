@@ -1,4 +1,4 @@
-#define zoxel_shirt_variants 4
+#define zoxel_shirt_variants 5
 #define zoxel_shorts_variants 3
 
 // NOTE: Something disposes of Model when Realm Dies
@@ -77,7 +77,7 @@ static inline entity spawn_realm_gear(ecs* world, entity realm, lint seed, const
 }
 
 // a realm shirt from a blueprint: margin its looseness over the chest, sleeve whether it has sleeves
-entity spawn_realm_shirt(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve) {
+entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve, byte ripped) {
     const byte3 chest_nsize = byte3_scale3f(byte3_single(octree_size(nodegraph_max_depth)), player_chest_scale);
     chest_blob blobs[chest_blobs_count];
     get_chest_blobs(chest_nsize, blobs);
@@ -98,10 +98,17 @@ entity spawn_realm_shirt(ecs* world, entity realm, const char* name, lint seed_s
     color cloth, trim;
     realm_gear_colors(zox_getv(realm, Seed), seed, &cloth, &trim);
     const entity blueprint = spawn_blueprint_shirt(world, chest_nsize, shoulder_size, shoulder_y, nodegraph_max_depth,
-        cloth, trim, margin, reach, arm_x > 0 ? arm_x : 0, bicep_size.x, drop);
+        cloth, trim, margin, reach, arm_x > 0 ? arm_x : 0, bicep_size.x, drop, ripped);
     const entity shirt = spawn_realm_gear(world, realm, seed, name, zox_slot_shirt, blueprint);
     zox_add(shirt, Shirt);
+    if (ripped) {
+        zox_add(shirt, RippedCloth);
+    }
     return shirt;
+}
+
+entity spawn_realm_shirt(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve) {
+    return spawn_realm_shirt_rips(world, realm, name, seed_shift, margin, sleeve, 0);
 }
 
 // realm shorts: over the hips, a leg down over each thigh (zox_shorts_leg long, the shorts slot's PartOffset)
@@ -179,6 +186,7 @@ void equips_realm_spawn_system(iter* it) {
         spawn_realm_shirt(world, e, "Vest", 5557, 0, 0);    // sleeveless, the player's spare shirt
         spawn_realm_shirt(world, e, "Loose Shirt", 6991, 1, 1);
         spawn_realm_shirt(world, e, "Loose Vest", 7919, 1, 0);
+        spawn_realm_shirt_rips(world, e, "Ripped Shirt", 8501, 0, 1, 1);
         spawn_realm_shorts(world, e, "Shorts", 6673, 0);
         spawn_realm_shorts(world, e, "Loose Shorts", 8887, 1);
         spawn_realm_shorts(world, e, "Town Shorts", 9973, 0);
