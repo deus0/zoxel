@@ -103,7 +103,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Terrain, lods and lighting
 
-- Terrain streaming still does not prioritize chunks by camera distance (play test 2026-12-07)
 - The player character spawns before all nearby chunks have spawned and become visible (play test 2026-12-07)
 - A house's inside was mostly bright, loading a game (play test 2026-11-15): half the house fully lit, as if its
   light was worked out before the house was placed, or not again after (seen with light gizmos)

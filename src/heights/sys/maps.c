@@ -5,16 +5,24 @@ void height_map_system(iter* it) {
     zox_sys_in(TunkLod);
     zox_sys_in(TunkPosition);
     zox_sys_in(BiomeMap);
+    zox_sys_in(RenderDistance);
     zox_sys_out(GenerateTunk);
     zox_sys_out(HeightMap);
+    byte nearest = 255;
+    for (int i = 0; i < it->count; i++) {
+        if (zox_getv(it->entities[i], GenerateTunk) == zox_generate_tunk_heights) {
+            nearest = byte_min(nearest, zox_getv(it->entities[i], RenderDistance));
+        }
+    }
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TunkLod, lod);
         zox_sys_i(TunkPosition, tunk_position);
         zox_sys_i(BiomeMap, biome_map);
+        zox_sys_i(RenderDistance, distance);
         zox_sys_o(GenerateTunk, generate);
         zox_sys_o(HeightMap, heightmap);
-        if (generate->value != zox_generate_tunk_heights) {
+        if (generate->value != zox_generate_tunk_heights || distance->value > nearest) {
             continue;
         }
 #ifdef zox_safety_checks

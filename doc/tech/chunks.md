@@ -114,8 +114,9 @@ points to repair ordering symptoms.
 ## Streaming lifecycle
 
 A streamer crossing a column boundary populates `TerrainSpawnQueue`. Distance-only updates are cheap and separated from
-spawn/LOD work; the remaining queue uses a per-frame time budget and aging. Close-to-camera work must retain priority
-when changing this queue.
+spawn/LOD work; the remaining queue uses a per-frame time budget and aging. Height-map and landfill generation also pick
+the nearest pending `RenderDistance` band first (`landfill_priority`). Close-to-camera work must retain priority when
+changing either path.
 
 Departing columns receive `TunkUnloading`. Returning before deletion reuses the same column and removes the tag.
 Otherwise `tunk_unload_system` deletes at most `zox_stream_unload_chunks` chunks per frame, allowing one final stack to

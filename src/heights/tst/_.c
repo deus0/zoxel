@@ -153,8 +153,47 @@ void zox_tst_landfill_refine_check(ecs* world) {
         zox_tst_lr_stale);
 }
 
+static entity zox_tst_landfill_priority_chunk(ecs* world, int3 position, byte distance) {
+    const entity chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_lit, zox_tst_lr_terrain, position, 5);
+    zox_add(chunk, TerrainChunk);
+    zox_set_link(world, chunk, TunkLink, zox_tst_lr_tunk);
+    zox_setv(chunk, RenderDistance, distance);
+    zox_setv(chunk, GenerateChunk, zox_generate_terrain_landfill);
+    return chunk;
+}
+
+static byte zox_tst_landfill_priority_ready(ecs* world) {
+    static int stage;
+    static entity far, near;
+    zox_tst_progress(stage);
+    if (stage == 0) {
+        zox_tst_lr_spawn(world);
+        zox_tst_lr_maps(world, 5);
+        zox_delete(zox_tst_lr_chunk);
+        far = zox_tst_landfill_priority_chunk(world, (int3) { 1, 0, 0 }, 5);
+        near = zox_tst_landfill_priority_chunk(world, int3_zero, 0);
+        stage++;
+        return 0;
+    }
+    if (zox_has(near, PreInitialize) || zox_has(near, Initialize) || zox_has(far, PreInitialize) || zox_has(far, Initialize)) {
+        zox_tst_waiting = "the two landfill chunks to initialize";
+        return 0;
+    }
+    zox_run(world, zox_id(landfill_chunk_system));
+    zox_tst_check(zox_getv(near, GenerateChunk) == zox_generate_terrain_vegetation &&
+        zox_getv(far, GenerateChunk) == zox_generate_terrain_landfill,
+        "the far chunk created first was landfilled before the nearest one");
+    return 1;
+}
+
+static void zox_tst_landfill_priority_check(ecs* world) {
+    (void) world;
+}
+
 void zox_tsts_heights(ecs* world) {
     (void) world;
     zox_tst_add("landfill_refine", zox_tst_landfill_refine_ready, zox_tst_landfill_refine_check, 30);
     zox_tst_set_setup("landfill_refine", zox_tst_world_setup, 1);
+    zox_tst_add("landfill_priority", zox_tst_landfill_priority_ready, zox_tst_landfill_priority_check, 30);
+    zox_tst_set_setup("landfill_priority", zox_tst_world_setup, 1);
 }

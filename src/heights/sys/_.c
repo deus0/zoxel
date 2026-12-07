@@ -8,6 +8,7 @@ void zox_systems_heights(ecs* world) {
         [in] tunks.TunkLod,
         [in] tunks.TunkPosition,
         [in] tunks.BiomeMap,
+        [in] rendering.RenderDistance,
         [out] tunks.GenerateTunk,
         [out] tunks.HeightMap,
         [none] tunks.Tunk
@@ -16,6 +17,7 @@ void zox_systems_heights(ecs* world) {
         landfill_chunk_system,
         zoxp_octree_write,
         [in] chunks3.ChunkPosition,
+        [in] rendering.RenderDistance,
         [inout] chunks.NodeDepth,
         [out] chunks.GenerateChunk,
         [out] chunks3.VoxelNode,

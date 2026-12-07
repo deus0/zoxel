@@ -25,18 +25,26 @@ void landfill_chunk_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(ChunkPosition);
+    zox_sys_in(RenderDistance);
     zox_sys_out(NodeDepth);
     zox_sys_out(GenerateChunk);
     zox_sys_out(VoxelNode);
     zox_sys_out(VoxelNodeLock);
+    byte nearest = 255;
+    for (int i = 0; i < it->count; i++) {
+        if (zox_getv(it->entities[i], GenerateChunk) == zox_generate_terrain_landfill) {
+            nearest = byte_min(nearest, zox_getv(it->entities[i], RenderDistance));
+        }
+    }
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ChunkPosition, chunk_position);
+        zox_sys_i(RenderDistance, distance);
         zox_sys_o(NodeDepth, depth);
         zox_sys_o(GenerateChunk, generate);
         zox_sys_o(VoxelNode, voctree);
         zox_sys_o(VoxelNodeLock, lock);
-        if (generate->value != zox_generate_terrain_landfill) {
+        if (generate->value != zox_generate_terrain_landfill || distance->value > nearest) {
             continue;
         }
         // NOTE: Delay if past limit [max_process]
