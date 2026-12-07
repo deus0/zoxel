@@ -6,7 +6,8 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 ## 2026-12-08
 - [x] Hold progress animation: every generic `HoldToClick` icon now gets a direct bright 2D fill whose width follows real
   hold time, with observer cleanup on completion, release or cancellation. The rendered `hold_animation` regression checks
-  8 conditions, including 4,632 bright pixels at half hold and bounds inside the icon; `hold_click` passes 10 behavior checks
+  8 conditions, including 4,632 bright pixels at half hold and bounds inside the icon; `hold_click` passes 10 behavior checks.
+  The visual test is app-marked so isolated UI runs keep only headless behavior; UI passes 12/12
 - [x] Loading bar visibility: the bar was a four-pixel dark strip overlapping the chunk label. It is now label-height,
   separated by a six-unit gap, with a brighter cyan fill and visible outline against the closed-lids overlay. The real
   `load_lids` capture was inspected; its 9 checks now include bar/text bounds, non-overlap and actual bright pixels
