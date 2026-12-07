@@ -52,6 +52,44 @@ void zox_tst_npc_clothes_check(ecs* world) {
     const entity realm = zox_tst_world_realm;
     entity realm_items[256];
     const uint realm_count = zox_get_children_by_id(world, realm, realm_items, 256, zox_id(Item));
+    const entity ordinary = find_slot_type_index(world, realm_items, realm_count, zox_slot_shirt, 0);
+    const entity ripped = find_slot_type_index(world, realm_items, realm_count, zox_slot_shirt, zoxel_shirt_variants - 1);
+    zox_tst_check(zox_valid(ripped) && zox_has(ripped, RippedCloth), "the ripped shirt variant lacks its RippedCloth tag");
+    byte reachable = 0;
+    for (uint seed = 0; seed < 256; seed++) {
+        byte shirt_index, shorts_index;
+        zoxel_town_outfit(seed, &shirt_index, &shorts_index);
+        reachable |= shirt_index == zoxel_shirt_variants - 1;
+    }
+    zox_tst_check(reachable, "no villager seed selects the ripped shirt");
+    const entity ordinary_model = zox_valid(ordinary) ? get_item_model(world, ordinary) : 0;
+    const entity ripped_model = zox_valid(ripped) ? get_item_model(world, ripped) : 0;
+    if (zox_valid(ordinary_model) && zox_valid(ripped_model)) {
+        const int before = zox_tst_count_voxels(zox_get(ordinary_model, VoxelNode));
+        const int after = zox_tst_count_voxels(zox_get(ripped_model, VoxelNode));
+        zox_log("[tst] [metric] ripped shirt voxels [%i], ordinary [%i]", after, before);
+        const VoxelNode* a = zox_get(ordinary_model, VoxelNode);
+        const VoxelNode* b = zox_get(ripped_model, VoxelNode);
+        const byte depth = zox_getv(ripped_model, NodeDepth);
+        const int length = octree_size(depth);
+        zox_log("[tst] shirt depths [%i] and [%i], scan length [%i]", zox_getv(ordinary_model, NodeDepth), depth, length);
+        int missing = 0, extra = 0;
+        for (int x = 0; x < length; x++)
+        for (int y = 0; y < length; y++)
+        for (int z = 0; z < length; z++) {
+            const byte3 p = { x, y, z };
+            const byte av = getv_VoxelNode(a, depth, p), bv = getv_VoxelNode(b, depth, p);
+            if (av && !bv && missing++ < 8) {
+                zox_log("[tst] ripped cut [%i %i %i]", x, y, z);
+            } else if (!av && bv && extra++ < 8) {
+                zox_log("[tst] ripped extra [%i %i %i]", x, y, z);
+            }
+        }
+        zox_log("[tst] ripped model missing [%i], extra [%i]", missing, extra);
+        zox_tst_check(missing > 0 && !extra, "the ripped blueprint removed [%i] voxels and added [%i]", missing, extra);
+    } else {
+        zox_tst_check(0, "the ordinary or ripped shirt has no generated model");
+    }
     entity shirts[zox_tst_nc_count], shorts[zox_tst_nc_count];
     int shirt_count = 0, shorts_count = 0;
     for (byte i = 0; i < zox_tst_nc_count; i++) {
