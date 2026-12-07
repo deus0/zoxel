@@ -103,7 +103,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Terrain, lods and lighting
 
-- The player character spawns before all nearby chunks have spawned and become visible (play test 2026-12-07)
 - A house's inside was mostly bright, loading a game (play test 2026-11-15): half the house fully lit, as if its
   light was worked out before the house was placed, or not again after (seen with light gizmos)
 	- light isn't saved, it's rebuilt on load (src/lights/lights3/sys: refresh, sunlight, editing, flood)

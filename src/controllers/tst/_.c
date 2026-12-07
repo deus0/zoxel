@@ -10,6 +10,7 @@ extern char zox_screenshot_request[256];
 #include "walk_bob.c"
 #include "auto_jump.c"
 #include "physics_turn.c"
+#include "spawn_gate.c"
 // tst: player_spawn, a new realm spawns the player's character standing in the terrain
 //  - waits for the player's character to be grounded, outside solid blocks and above ground
 //  - the character's block is air (not stuck in the ground) and it hasn't fallen out of the world
@@ -385,6 +386,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_setup("navigator_inventory", zox_tst_level_setup, 0);
     zox_tst_set_game("navigator_inventory");
 #endif
+    zox_tsts_player_spawn_gate(world);
     zox_tst_add("stick_deadzone", zox_tst_stick_deadzone_ready, zox_tst_stick_deadzone_check, 30);
     zox_tst_set_setup("stick_deadzone", NULL, 1);
 #ifndef zox_module_universe

@@ -22,7 +22,6 @@ void stream_end_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
     byte zox_disable = 0;
-    float required_buffer = 0.95f;
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(ChunkLinks);
@@ -107,10 +106,9 @@ void stream_end_system(iter* it) {
         if (running && !zox_disable) {
             continue;
         }
-        uint chunk_required = near_count * required_buffer;
-        if (chunks_loaded < chunk_required && !zox_disable) {
+        if (chunks_loaded < near_count && !zox_disable) {
             if (dbg_log) {
-                zox_log("Chunks Didnt load enough: [%i] < [%i]", chunks_loaded, chunk_required);
+                zox_log("Chunks Didnt load enough: [%i] < [%i]", chunks_loaded, near_count);
             }
             continue;
         }

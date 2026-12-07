@@ -25,5 +25,6 @@ void import_streaming(ecs* world) {
 #ifdef zox_tests
     zox_tsts_streaming();
     zox_tsts_camera_frustum();
+    zox_tsts_stream_end(world);
 #endif
 }
