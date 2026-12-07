@@ -155,7 +155,7 @@ byte zox_tst_gpu_restore_game_ready(ecs* world) {
         zox_tst_grg_link_census(world, "android restored");
         zox_tst_gr_live(zox_tst_grg_restored);
         zox_tst_grg_errors |= zox_gpu_error_bits();
-        updating_time = 0;
+        updating_time = zox_tst_grg_android ? 1 : 0;
         zox_tst_grg_stage = 2;
         zox_tst_grg_frames = 0;
         return 0;
