@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: statbars_hide, the player's stat bars each hide when their stat doesn't change, pop back in when it does
 //  (AutoHide on each bar, ui_poke), the panel itself stays, fitting its shown bars; the soul (level) bar never hides
 //  - its stats filled (nothing regenerates), waits for every bar to hide, shrunk to nothing
@@ -141,4 +142,6 @@ void zox_tst_statbars_hide_check(ecs* world) {
 void zox_tsts_statbars_hide(ecs* world) {
     zox_tst_add("statbars_hide", zox_tst_statbars_hide_ready, zox_tst_statbars_hide_check, 120);
     zox_tst_set_setup("statbars_hide", zox_tst_level_setup, 0);
+    zox_tst_set_app("statbars_hide");
 }
+#endif

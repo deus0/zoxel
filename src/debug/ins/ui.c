@@ -68,6 +68,7 @@ enum {
 };
 
 zox_tag(VisualTest);
+zox_tag(VisualTestsMenuItem);
 zox_tag(VisualTestUi2);
 zox_tag(VisualTestUi3);
 zox_tag(VisualTestWorld);
@@ -231,6 +232,25 @@ void toggle_visual_tests(ecs* world, entity player) {
     }
 }
 
+#ifdef zox_debug
+static void visual_tests_menu_click(ecs* world, ClickEventData event) {
+    toggle_visual_tests(world, event.clicker);
+}
+
+static void visual_tests_menu_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity canvas = it->entities[i];
+        const entity menu = zox_get_child_by_id_recursive(world, canvas, zox_id(EditorWindowMenu));
+        if (!zox_valid(menu) || zox_get_child_by_id(world, menu, zox_id(VisualTestsMenuItem))) {
+            continue;
+        }
+        const entity item = spawn_menu_item(world, menu, "Tests", (ClickEvent) { visual_tests_menu_click });
+        zox_add(item, VisualTestsMenuItem);
+    }
+}
+#endif
+
 static void visual_tests_app_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -319,6 +339,7 @@ static void visual_tests_arg_event(iter* it) {
 
 static void register_visual_tests(ecs* world) {
     zoxd_nf_tag(VisualTest);
+    zoxd_nf_tag(VisualTestsMenuItem);
     zoxd_nf_tag(VisualTestUi2);
     zoxd_nf_tag(VisualTestUi3);
     zoxd_nf_tag(VisualTestWorld);
@@ -337,6 +358,9 @@ static void register_visual_tests(ecs* world) {
     zox_on_add(visual_test_run_event, [none] core.Run, [none] debug.VisualTest);
     zox_on_add(visual_tests_app_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(visual_tests_arg_event, [none] args.ArgInvoke);
+#ifdef zox_debug
+    zox_on_add(visual_tests_menu_event, [none] editor.EditorThemeDirty);
+#endif
 }
 
 #undef visual_spawn_tests

@@ -1,7 +1,3 @@
-extern void button_event_jump(ecs *world, const ClickEventData event);
-extern void button_event_attack(ecs *world, const ClickEventData event);
-extern entity zox_get_id_statbars(ecs*);
-
 // the touch buttons' size: at most a seventh of the screen's short side, on a small screen (or a big ui_scale) the
 //  buttons covered most of it, every touch hit one, no joysticks (ints: as bytes 66 * ui_scale wrapped from ui_scale 4)
 static inline int touch_button_size(ecs* world, entity canvas) {
@@ -17,9 +13,8 @@ static inline int touch_top_row_height(ecs* world, entity canvas) {
     return size + size * 8 / 33;
 }
 
-// the stat bars' window top at top (pixels down from the canvas top), it keeps its size
-void touch_place_statbars(ecs* world, entity canvas, int top) {
-    const entity statbars = zox_get_child_by_id(world, canvas, zox_get_id_statbars(world));
+// a stat panel's top at top (pixels down from the canvas top), keeping its size
+void touch_place_statbars(ecs* world, entity statbars, int top) {
     if (!zox_valid(statbars)) {
         return;
     }
@@ -98,7 +93,6 @@ entity spawn_menu_game_touch(ecs *world, entity p, entity player, entity canvas)
         zox_add(b, ClickOnPress);
         zox_set_parent_non_fragment(world, b, e);
     }
-    touch_place_statbars(world, canvas, touch_top_row_height(world, canvas));
     return e;
 }
 
@@ -133,6 +127,5 @@ void dispose_menu_game_touch(ecs *world, entity player) {
     entity menu = zox_get_child_by_id(world, canvas, zox_id(MenuPlayTouch));
     if (zox_valid(menu)) {
         zox_delete(menu);
-        touch_place_statbars(world, canvas, 0);
     }
 }

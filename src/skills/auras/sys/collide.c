@@ -1,7 +1,4 @@
 // #define zox_debug_aoe_damage_system
-#ifdef zox_debug_aoe_damage_system
-extern entity spawn_line3(ecs*, float3, float3, float, double);
-#endif
 
 // NOTE: This adds Dots to nearby characters!
 void aura_dot_system(iter* it) {
@@ -92,8 +89,8 @@ void aura_dot_system(iter* it) {
 #ifdef zox_debug_aoe_damage_system
                     spawn_line3(
                         world,
-                        position3,
-                        position3D2->value,
+                        position,
+                        position2->value,
                         0.5f,
                         0.1);
 #endif

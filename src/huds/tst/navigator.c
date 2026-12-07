@@ -151,6 +151,7 @@ byte zox_tst_nav2_pause_menu = 0;          // Start: the game paused, its pause 
 byte zox_tst_nav2_pause_off_taskbar = 0;   // the pause menu has no taskbar frame
 byte zox_tst_nav2_resumed = 0;             // Start again: playing, the pause menu gone
 
+#ifndef zox_module_universe
 byte zox_tst_navigator_ready(ecs* world) {
     if (zox_tst_nav2_stage == 0) {
         if (!zox_tst_player_spawn_ready(world)) {
@@ -388,3 +389,5 @@ void zox_tsts_navigator(ecs* world) {
     zox_tst_set_game("navigator");
     zox_tst_set_setup("navigator", zox_tst_level_setup, 0);
 }
+
+#endif

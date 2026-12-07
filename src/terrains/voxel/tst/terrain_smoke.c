@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: terrain_smoke, one textured block in a small chunk fixture, drawn in the centre of a camera
 //  - no game, player, terrain streaming or generated land; a minimal chunk mesh check on every platform
 //  - waits for the block's mesh to draw, then checks the screenshot isn't the camera's background
@@ -137,3 +138,4 @@ void zox_tst_terrain_smoke_check(ecs* world) {
     }
     free(pixels);
 }
+#endif

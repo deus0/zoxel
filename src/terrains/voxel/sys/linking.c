@@ -1,6 +1,4 @@
 // #define zox_debug_chunk_link_system
-static inline byte can_have_characters(ecs*, entity);
-
 void zox_log_chunk_removed(
     ecs *world,
     entity e,

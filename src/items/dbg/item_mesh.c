@@ -1,5 +1,4 @@
 entity dbg_item_mesh = 0;
-extern entity get_linked_character(ecs*, entity);
 
 entity zox_dbg_spawn_item_mesh(
     ecs* world,

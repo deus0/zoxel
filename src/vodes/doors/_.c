@@ -27,7 +27,7 @@ void import_doors(ecs* world) {
     zox_systems_doors(world);
     add_hook_spawned_block(&door_on_spawned);
     zox_on_add(on_door_sound, [none] doors.DoorSound);
-#ifdef zox_tests
+#if defined(zox_tests) && !defined(zox_module_universe)
     zox_tsts_doors(world);
 #endif
 }

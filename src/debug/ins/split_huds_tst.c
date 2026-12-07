@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: split_screen_huds, --splitscreen in game: each half's huds are scaled to it (player_ui_scale_begin), its
 //  minimap, stats, quest tracker and actionbar don't overlap (the stats were over the minimap) or leave its half
 //  (the quest tracker ran off its left)
@@ -96,3 +97,5 @@ byte zox_tst_split_screen_huds_ready(ecs* world) {
 void zox_tst_split_screen_huds_check(ecs* world) {
     (void) world;
 }
+
+#endif

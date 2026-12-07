@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: block_crack_light, a cracked block's vox lit as the terrain round it (rendering3 colored3D_faces, FaceLights)
 //  - the test level: a glow stone set into the ground beside the block the player looks down at, its light settled
 //  - the block hit lightly (its cracks thin lines), its crack vox drawn in its place: its top face's uncracked pixels as
@@ -165,3 +166,5 @@ void zox_tst_block_crack_light_check(ecs* world) {
     free(after);
     free(before);
 }
+
+#endif

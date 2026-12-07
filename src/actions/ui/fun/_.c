@@ -1,3 +1,7 @@
+byte is_action_frame(ecs* world, entity frame) {
+    return zox_valid(frame) && zox_has(frame, ActionFrame);
+}
+
 // a player swapped its action (set_character_action adds ActionSwapped): its sound
 //  - added from worker threads too (a touch tap's click system), the observer runs at the merge on the main thread
 //  - a non fragmenting tag, so removing it here doesn't move the character's table
@@ -141,7 +145,7 @@ void player_action_ui_move(
 }
 
 // touch play: a tap on an action's frame selects it (there's no mouse to drag with, paused it drags as before)
-//  - called from the icon click (ui/containers/sys/click.c), returns 1 if it selected
+//  - used by data_ui_action_event before the generic transfer path, returns 1 if it selected
 byte touch_select_action(ecs *world, entity player, entity frame) {
     if (!zox_valid(player) || !is_action_frame(world, frame) || !zox_has(frame, ChildIndex)) {
         return 0;
@@ -152,4 +156,14 @@ byte touch_select_action(ecs *world, entity player, entity frame) {
     }
     set_player_action(world, player, zox_getv(frame, ChildIndex));
     return 1;
+}
+
+void data_ui_action_event(ecs* world, ClickEventData event) {
+    if (touch_select_action(world, event.clicker, zox_get_parent(world, event.clicked))) {
+        return;
+    }
+    const entity mouse = get_player_data_mouse(world, event.clicker);
+    if (zox_valid(mouse)) {
+        data_ui_click_transfer(world, mouse, event.clicked);
+    }
 }

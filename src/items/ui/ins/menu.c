@@ -32,7 +32,8 @@ entity spawn_menu_inventory(ecs* world, entity player) {
         position,
         frame_id,
         0,
-        0);
+        0,
+        (ClickEvent) { data_ui_item_event });
     zox_add(e, MenuItems);
     return e;
 }

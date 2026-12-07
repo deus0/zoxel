@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: all_items, the cheat's All Items gives every realm item, a slot each (items/tst/all.c)
 //  - the player's inventory, slots added as the cheat adds them, then give_character_all_items
 //  - every realm item (blocks' items: oil, the last block, among them) is in a slot
@@ -54,4 +55,6 @@ void zox_tst_all_items_check(ecs* world) {
 void zox_tsts_all_items(ecs* world) {
     (void) world;
     zox_tst_add("all_items", zox_tst_all_items_ready, zox_tst_all_items_check, 120);
+    zox_tst_set_app("all_items");
 }
+#endif

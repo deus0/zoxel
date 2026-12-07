@@ -169,6 +169,9 @@ void zox_tst_vox_instances_stress_check(ecs* world) {
 }
 
 void zox_tsts_vox_instances_stress() {
+#ifndef zox_module_universe
     zox_tst_add("vox_instances_stress", zox_tst_vox_instances_stress_ready, zox_tst_vox_instances_stress_check, 180);
+    zox_tst_set_game("vox_instances_stress");
     zox_tst_set_setup("vox_instances_stress", NULL, 1);
+#endif
 }

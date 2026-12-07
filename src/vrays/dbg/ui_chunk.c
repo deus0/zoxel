@@ -1,5 +1,3 @@
-extern entity get_linked_character(ecs*, entity);
-
 uint debug_ui_chunk3(ecs *world, const char* label, entity chunk, char *buffer, uint size, uint index) {
     if (!zox_valid(chunk)) {
         index += snprintf(buffer + index, size - index, "![%s] Chunk\n", label);
@@ -28,18 +26,17 @@ uint debug_ui_chunk3(ecs *world, const char* label, entity chunk, char *buffer, 
     return index;
 }
 
-uint debug_ui_raycast_chunk3(ecs *world, entity player, char *buffer, uint size, uint index) {
-    if (!player) {
-        index += snprintf(buffer + index, size - index, "Invalid player.\n");
+uint debug_ui_raycast_chunk3(ecs *world, entity raycaster, char *buffer, uint size, uint index) {
+    if (!zox_valid(raycaster)) {
+        index += snprintf(buffer + index, size - index, "Invalid raycaster.\n");
         return index;
     }
-    entity character = get_linked_character(world, player);
-    if (!zox_valid(character)) {
-        index += snprintf(buffer + index, size - index, "[%s] has no character\n", zox_get_name(player));
+    const RaycastVoxelData* data = zox_get(raycaster, RaycastVoxelData);
+    if (!data) {
+        index += snprintf(buffer + index, size - index, "[%s] has no raycast data\n", zox_get_name(raycaster));
         return index;
     }
     index = debug_ui_chunk3(world, "selected", dbg_chunk, buffer, size, index);
-    const RaycastVoxelData* data = zox_get(character, RaycastVoxelData);
     if (data->chunk != dbg_chunk) {
         index = debug_ui_chunk3(world, "highlighted", data->chunk, buffer, size, index);
     }

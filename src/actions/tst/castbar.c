@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: castbar, casting (an action's warmup) shows a castbar above the actionbar, filling over its cast time
 //  - the player given the realm's shoot skill (it casts: a warmup), selected, its cast slowed (2s), begun
 //    (ActivateBegin, as its key does)
@@ -137,3 +138,5 @@ void zox_tsts_castbar(ecs* world) {
     zox_tst_add("castbar", zox_tst_castbar_ready, zox_tst_castbar_check, 60);
     zox_tst_set_setup("castbar", zox_tst_level_setup, 0);
 }
+
+#endif

@@ -1,5 +1,4 @@
 entity dbg_vox_mesh_clone = 0;
-extern entity get_linked_character(ecs*, entity);
 
 entity zox_dbg_spawn_vox_mesh_clone(
     ecs *world,

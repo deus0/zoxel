@@ -1,13 +1,14 @@
 zox_tag(Character);
 zox_tag(CharacterUnique);
 zoxc_state(GenerateCharacter);
-zox_tag(CharacterLink);
+zox_tag(CharacterLink);      // links any entity to a character
 #define zox_realm_characters_max 64
 zox_tag(CharacterLinks);   // links to many character metas, i.e. from a realm
 zox_tag(CharacterSlime);   // a slime character meta
 zox_tag(Villager);         // a character meta living in towns, spawns most there (npcs/fun/population.c)
 zox_tag(Monster);          // a character meta of the wild, none spawn in towns, villagers fight them (npcs/fun/population.c)
 zox_tag(Critter);          // a character meta of animals (chickens, penguins), spawns the same anywhere
+zox_tag(Sleeping);         // a character asleep, its regeneration faster and controls off
 // who a character is (its id window, stats/ui/ins/id.c), each links to its data (races, classes, jobs, clans modules),
 //  none until they're made
 zox_tag(RaceLink);
@@ -26,6 +27,7 @@ void zox_components_characters(ecs* world) {
     zoxd_tag(Villager);
     zoxd_tag(Monster);
     zoxd_tag(Critter);
+    zoxd_tag(Sleeping);
     zoxd_nf_link(RaceLink);
     zoxd_nf_link(ClassLink);
     zoxd_nf_link(JobLink);

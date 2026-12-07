@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // game test: town_light (bsh/game_tests/run.sh town_light), a town's homes lit inside as their light trees say: no
 //  face inside a home brighter than the light in front of it (play test 2026-11-28: house corners and edges lit bright
 //  in the day, doors shut, gone at night: the sky's light)
@@ -320,3 +321,5 @@ void zox_tst_town_light_check(ecs* world) {
     zox_tst_check(!zox_tst_tlight_over_outside, "[%i] faces round homes brighter than the light in front of them",
         zox_tst_tlight_over_outside);
 }
+
+#endif

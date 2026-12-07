@@ -1,4 +1,3 @@
-extern entity get_linked_character(ecs*, entity);
 byte raycast_locks = 1;   // the chunk (or vox) walked is locked, one at a time (thread_safety.md)
 // TODO: Handle out-of-bounds raycasting
 // TODO: Raycast through character voxels too!

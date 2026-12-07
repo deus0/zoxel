@@ -185,4 +185,5 @@ void zox_tst_load_games_check(ecs* world) {
 void zox_tsts_huds_load() {
     zox_tst_add("load_games", zox_tst_load_games_ready, zox_tst_load_games_check, 60);
     zox_tst_set_setup("load_games", zox_tst_load_games_setup, 1);
+    zox_tst_set_app("load_games");
 }

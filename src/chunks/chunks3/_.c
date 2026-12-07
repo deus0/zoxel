@@ -41,6 +41,7 @@ void import_chunks3(ecs* world) {
 #ifdef zox_tests
     add_hook_files_load(zox_tests_chunks3);
     zox_tsts_chunks3_positions();
+    zox_tsts_chunks3_mesh_unique();
     zox_tsts_chunks3_io();
     zox_tsts_chunks3_vox_mesh_grid();
     zox_tsts_chunks3_perf_meshing();

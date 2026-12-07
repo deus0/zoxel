@@ -1,4 +1,3 @@
-extern int minimap_size;    // maps, included after quests
 entity spawn_quest_tracker(
     ecs* world,
     entity canvas,

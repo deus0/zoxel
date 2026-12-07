@@ -1,6 +1,3 @@
-extern entity get_speaker_a(ecs*, entity);
-extern entity get_speaker_b(ecs*, entity);
-
 #include "action.c"
 #include "has.c"
 #include "slay.c"

@@ -1,5 +1,3 @@
-extern uint zox_dbg_ui_hierarchy(ecs *world, entity e, char *buffer, uint size, uint index, byte dig);
-
 uint zox_dbg_ui_player_character(
     ecs *world,
     entity player,

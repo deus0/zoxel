@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: npcs_after_load, a loaded game has npcs round the player (they were gone after loading, outside towns)
 //  - continues a saved game (continue_game), waits after the player spawns, counts npcs and the chunks that spawn them
 //  - regular: one known wild spot; npcs_after_load_world: the original four spots, town and wild, for the game soak
@@ -195,3 +196,5 @@ void zox_tsts_npcs_after_load(ecs* world) {
     zox_tst_set_setup("npcs_after_load_world", zox_tst_npcs_after_load_world_setup, 1);
     zox_tst_set_game("npcs_after_load_world");
 }
+
+#endif

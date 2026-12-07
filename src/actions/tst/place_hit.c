@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: place_hit, placing a block is instant: the press starts the place swing, the block goes in at the swing's hit
 //  (items/eve/place.c, its hit mark), not before
 //  - gives the player blocks (a realm block item), looks down at the ground, uses one (ActivateBegin, as its key
@@ -117,3 +118,5 @@ void zox_tsts_place_hit(ecs* world) {
     // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("place_hit");
 }
+
+#endif

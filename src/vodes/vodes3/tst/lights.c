@@ -298,16 +298,26 @@ void zox_tst_bvl_sampling_check(ecs* world) {
 }
 
 void zox_tsts_vodes3() {
+#ifndef zox_module_universe
     zox_tst_add("block_health", zox_tst_block_health_ready, zox_tst_block_health_check, 60);
     zox_tst_set_setup("block_health", NULL, 1);
     zox_tst_add("block_crack_textured", zox_tst_block_health_ready, zox_tst_block_health_check, 60);
     zox_tst_set_setup("block_crack_textured", zox_tst_block_crack_textured_setup, 1);
+#endif
+#ifndef zox_module_universe
     zox_tst_add("block_crack_light", zox_tst_block_crack_light_ready, zox_tst_block_crack_light_check, 60);
     // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("block_crack_light");
     zox_tst_set_setup("block_crack_light", zox_tst_level_setup, 0);
+#endif
     zox_tst_add("block_vox_light_sampling", zox_tst_bvl_sampling_ready, zox_tst_bvl_sampling_check, 30);
+#ifndef zox_module_universe
     zox_tst_add("block_vox_lights", zox_tst_block_vox_lights_ready, zox_tst_block_vox_lights_check, 30);
     zox_tst_set_setup("block_vox_lights", NULL, 1);
     zox_tsts_grass_reload();
+    static const char* app_tests[] = { "block_crack_textured", "block_health", "block_vox_lights", "grass_reload" };
+    for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
+        zox_tst_set_app(app_tests[i]);
+    }
+#endif
 }

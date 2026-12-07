@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: eat_swing, eating a cookie is instant: the press swings the arm to the mouth (items/consumables, zox_swing_eat)
 //    and it's eaten at the swing's first bite, not before
 //  - gives the player cookies (held_item.c's); pressed at full health: no swing, none eaten (it played the eat swing
@@ -186,3 +187,5 @@ void zox_tsts_eat_swing(ecs* world) {
     zox_tst_add("eat_swing", zox_tst_eat_swing_ready, zox_tst_eat_swing_check, 60);
     zox_tst_set_setup("eat_swing", zox_tst_void_setup, 1);
 }
+
+#endif

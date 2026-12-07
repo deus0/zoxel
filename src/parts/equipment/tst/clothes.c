@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: clothes, the player wears the realm's cubey gear: a shirt over the chest, shorts over the hips, a shoe over each foot
 //  - each slot (ShirtSlot, ShortsSlot, ShoeSlot) is worn over its part (body_anchor_over) and holds the right item
 //  - each piece covers its part: as wide on x and z or wider, its voxels from 0 (else it sits off it), its model has voxels, its colours are merged into the body
@@ -190,6 +191,8 @@ static inline void zox_tst_clothes_part_types(ecs* world, entity slot, byte* typ
     }
 }
 
+int zox_tst_count_voxels(const VoxelNode* node);
+
 void zox_tst_clothes_check(ecs* world) {
     const entity character = zox_tst_player_character(world);
     const entity chest_slot = zox_get_child_by_id(world, character, zox_id(Body));
@@ -307,5 +310,8 @@ void zox_tst_clothes_check(ecs* world) {
 
 void zox_tsts_clothes(ecs* world) {
     zox_tst_add("clothes", zox_tst_clothes_ready, zox_tst_clothes_check, 120);
+    zox_tst_set_game("clothes");
     zox_tst_set_setup("clothes", zox_tst_level_setup, 0);
 }
+
+#endif

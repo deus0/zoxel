@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: lod_chunk_lights, far (coarse lod) chunks are lit like near ones, not dark in the distance
 //  - waits for the player, then for the terrain's meshes and lights to settle
 //  - groups terrain meshes by their RenderDepth, a coarse group's average light is near the detailed one's
@@ -115,3 +116,4 @@ void zox_tsts_lod_chunk_lights(ecs* world) {
     //  world with; its checks are tst lod_floor_lights' (set by hand) and lod_lights' (the stale read)
     zox_tst_set_game("lod_chunk_lights");
 }
+#endif

@@ -1,10 +1,6 @@
 // if character falls through map, push up
 // todo: draw lines on this to test why it suddenly detects..!
 byte unstuck_log_count = 0;
-#ifdef zox_dbg_lines_unstuck
-extern entity spawn_line3c(ecs*, float3, float3, float, double, color_rgb);
-#endif
-
 // TODO: Dont cache a position, just raycast in direction of gravity
 // TODO: Spawn debug lines when repositioning
 void unstuck_system(iter* it) {

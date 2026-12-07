@@ -16,7 +16,7 @@ static void zox_tst_ptop_face(ecs* world, entity terrain, const zox_tst_mesh_fac
 }
 
 byte zox_tst_place_mesh_top_ready(ecs* world) {
-    if (!zox_tst_streamed_air_chunk(world)) {
+    if (!zox_tst_air_chunk(world)) {
         return 0;
     }
     const entity terrain = zox_tst_world_terrain;

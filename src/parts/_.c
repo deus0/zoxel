@@ -31,6 +31,7 @@
 #include "fun/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
+#include "equipment/_.c"
 #include "dbg/_.c"
 #include "sys/_.c"
 #ifdef zox_tests
@@ -40,6 +41,7 @@
 void import_parts(ecs* world) {
     zox_module(parts);
     zox_components_bodys(world);
+    zox_add_module(equipment);
     zox_systems_bodys(world);
 #ifdef zox_tests
     zox_tsts_parts(world);

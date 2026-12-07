@@ -55,7 +55,7 @@ byte zox_tst_water_flow_ready(ecs* world) {
     const int length = octree_size(depth);
     zox_tst_progress(zox_tst_flow_stage * 100);
     if (zox_tst_flow_stage == 0) {
-        zox_tst_flow_chunk = zox_tst_streamed_air_chunk(world);
+        zox_tst_flow_chunk = zox_tst_air_chunk(world);
         if (!zox_tst_flow_chunk) {
             return 0;
         }

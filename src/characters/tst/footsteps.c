@@ -11,12 +11,13 @@ double zox_tst_footsteps_floor_time = 0;
 
 byte zox_tst_footsteps_ready(ecs* world) {
     // a brick floor in an all air chunk (air_chunk.c), then a character on it (character.c): no game, no player
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }
     if (!zox_tst_footsteps_floor) {
         const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
+        link_hit_sound(world, bricks, zox_tst_world_realm, &hit_sound_stone);
         VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         for (int x = 1; x <= 14; x++) for (int z = 1; z <= 14; z++) {
             a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex), .position = (byte3) { x, 3, z } });
@@ -48,7 +49,7 @@ byte zox_tst_footsteps_ready(ecs* world) {
     zox_tst_waiting = "the character to walk";
     // walking: a steady push along x, the ground's friction would stop a single one
     float3 velocity = zox_getv(character, Velocity3D);
-    velocity.x = 3;
+    velocity.x = 1.5f;
     zox_setv(character, Velocity3D, velocity);
     return zox_current_time - zox_tst_footsteps_start >= zox_tst_footsteps_seconds;
 }
@@ -58,6 +59,7 @@ void zox_tst_footsteps_check(ecs* world) {
     const uint steps = zox_footsteps_played - zox_tst_footsteps_before;
     zox_log("[tst] [metric] footsteps [%u] in [%.0fs], grounded [%i]", steps, zox_tst_footsteps_seconds, zox_getv(character, Grounded));
     zox_tst_check(zox_has(character, Footsteps), "the character has no Footsteps tag");
+    zox_tst_check(zox_getv(character, Grounded) == ground_state_grounded, "the character walked off the fixture floor");
     zox_tst_check(steps >= 2, "only [%u] footsteps walking for [%.0fs]", steps, zox_tst_footsteps_seconds);
 }
 

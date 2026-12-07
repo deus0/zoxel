@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: pause_menu, a paused game's menu, and its Return button resuming it without the character attacking
 //  - minimal (doc/bugs.md, Game tests to reduce: resume_no_punch): the void player (zox_tst_void_setup, its
 //    zox_tst_player_spawn_ready; no game played), the game set paused straight, as game_state_system does (GameState, its target, LastGameState, the core
@@ -110,3 +111,4 @@ void zox_tst_pause_menu_check(ecs* world) {
     zox_tst_check(!zox_valid(get_pause_menu(world)), "the pause menu stayed after resuming");
     zox_tst_check(zox_tst_pm_attacks == 0, "the character attacked on [%i] frames from pressing return", zox_tst_pm_attacks);
 }
+#endif

@@ -1,4 +1,3 @@
-extern entity prefab_vox;
 entity dbg_chunk3;
 
 entity spawn_test_vox_at(

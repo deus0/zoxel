@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: skeleton_render
 //  - skeleton meshes are drawn by skeleton3_render_system
 //  - every visible skeleton has one enabled, drawable ActiveMesh with valid bone data
@@ -239,3 +240,4 @@ void zox_tsts_skeleton_render(ecs* world) {
         [none] rendering3.SkeletonMesh
     );
 }
+#endif

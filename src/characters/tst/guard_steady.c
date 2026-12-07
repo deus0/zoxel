@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: guard_steady, the raised guard stays put in the first person view as the view turns (bones/ik/sys/swing.c)
 //  - raised, settled, then the body turns steadily as a mouse look does and walks ahead, the pitch held
 //  - the hand in the camera's space stays where it settled (turning and walking the guard is still in view): the
@@ -85,3 +86,4 @@ void zox_tsts_guard_steady(ecs* world) {
     zox_tst_add("guard_steady", zox_tst_guard_steady_ready, zox_tst_guard_steady_check, 120);
     zox_tst_set_setup("guard_steady", zox_tst_level_setup, 0);
 }
+#endif

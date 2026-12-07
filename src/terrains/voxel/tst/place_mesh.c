@@ -26,7 +26,7 @@ static inline int zox_tst_pmesh_vertices(ecs* world, entity chunk, int* shown) {
 }
 
 byte zox_tst_place_mesh_ready(ecs* world) {
-    const entity air = zox_tst_streamed_air_chunk(world);
+    const entity air = zox_tst_air_chunk(world);
     if (!air) {
         return 0;
     }

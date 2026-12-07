@@ -20,6 +20,29 @@ byte is_data_body_part(ecs* world, entity data) {
     return zox_valid(data) && zox_has(data, BodyItem);
 }
 
+void data_ui_body_event(ecs* world, ClickEventData event) {
+    const entity mouse = get_player_data_mouse(world, event.clicker);
+    if (!zox_valid(mouse)) {
+        return;
+    }
+    const entity slot = zox_get_link(world, event.clicked, SlotLink);
+    const entity data = zox_get_link(world, event.clicked, DataLink);
+    const entity mouse_data = zox_get_link(world, mouse, DataLink);
+    if (zox_valid(mouse_data) && !zox_has(mouse_data, BodyItem)) {
+        return;
+    }
+    if (!zox_valid(mouse_data) && zox_valid(data) && !is_slot_children_empty(world, slot)) {
+        return;
+    }
+    if (zox_valid(mouse_data) && !zox_valid(data) && is_slot_parent_empty(world, slot)) {
+        return;
+    }
+    const entity any_data = zox_valid(data) ? data : mouse_data;
+    if (data_ui_click_transfer(world, mouse, event.clicked)) {
+        zox_set(zox_get_parent(world, any_data), BodyDirty, { zox_generate_body_start });
+    }
+}
+
 entity spawn_player_menu_body(ecs* world, entity player) {
     color frame_equip_fill = { 63, 43, 33, frame_alpha };
     color frame_equip_outline = { 63, 43, 33, frame_alpha };
@@ -61,7 +84,8 @@ entity spawn_player_menu_body(ecs* world, entity player) {
         parts->data,
         parts->size,
         0,
-        0);
+        0,
+        (ClickEvent) { data_ui_body_event });
     zox_add(e, MenuBody);
     dispose_entity_array_d(parts);
     return e;

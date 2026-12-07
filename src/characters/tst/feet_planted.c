@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: feet_planted, the player's feet stay planted as its body shifts, stepping back under it when far (bones/ik
 //  sys/feet.c, sys/leg_ik.c; XR's body plants its feet)
 //  - PlantFeet on its skeleton, settled: each foot's place under its hip noted (in the body's space)
@@ -147,3 +148,4 @@ void zox_tsts_feet_planted(ecs* world) {
     // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("feet_planted");
 }
+#endif

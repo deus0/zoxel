@@ -130,6 +130,7 @@ static inline void zox_tst_ls_frame(ecs* world) {
     zox_tst_ls_frames++;
 }
 
+#ifndef zox_module_universe
 byte zox_tst_lod_swap_ready(ecs* world) {
     const byte done = zox_tst_perf_fly_ready(world);
     if (zox_tst_fly_start) {
@@ -148,6 +149,7 @@ void zox_tst_lod_swap_check(ecs* world) {
     zox_tst_check(!zox_tst_ls_holes, "[%i] times a chunk drew nothing the frame after it drew (a hole)", zox_tst_ls_holes);
     zox_tst_check(!zox_tst_ls_dark, "[%i] swaps drew a mesh with its light colours unbuilt (dark)", zox_tst_ls_dark);
 }
+#endif
 
 // A procedural chunk that already has finer voxels only changes mesh. Regenerating it can overwrite edits.
 static entity zox_tst_coarsened_chunk;
@@ -215,7 +217,9 @@ static void zox_tst_lod_refine_border_check(ecs* world) {
 void zox_tsts_lod_swap(ecs* world) {
     zox_tst_add("lod_refine_border", zox_tst_lod_refine_border_ready, zox_tst_lod_refine_border_check, 10);
     zox_tst_add("lod_coarsen", zox_tst_lod_coarsen_ready, zox_tst_lod_coarsen_check, 10);
+#ifndef zox_module_universe
     zox_tst_add("lod_swap", zox_tst_lod_swap_ready, zox_tst_lod_swap_check, 120);
     // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("lod_swap");
+#endif
 }

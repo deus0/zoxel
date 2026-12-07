@@ -115,6 +115,8 @@ static void zox_tst_grass_reload_check(ecs* world) {
 }
 
 void zox_tsts_grass_reload(void) {
+#ifndef zox_module_universe
     zox_tst_add("grass_reload", zox_tst_grass_reload_ready, zox_tst_grass_reload_check, 30);
     zox_tst_set_setup("grass_reload", NULL, 1);
+#endif
 }

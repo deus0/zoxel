@@ -98,7 +98,7 @@ static inline byte zox_tst_water_pool_at(int x, int y, int z) {
 }
 
 byte zox_tst_water_block_ready(ecs* world) {
-    const entity air = zox_tst_streamed_air_chunk(world);
+    const entity air = zox_tst_air_chunk(world);
     if (!air) {
         return 0;
     }

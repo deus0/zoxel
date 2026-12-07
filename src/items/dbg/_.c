@@ -43,6 +43,5 @@ entity spawn_entity_mesh_clone(
     return clone;
 }
 
-#include "block.c"
 #include "block_vox_mesh.c"
 #include "item_mesh.c"

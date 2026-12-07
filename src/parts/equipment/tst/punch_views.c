@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: punch_views, the punch animation as gifs from 4 angles, to look at its motion (bones/ik/sys/swing.c, dat/swings.c)
 //  - bash bsh/punch.sh (your settings), then look at tst/punch_views/punch.gif and punch_slow.gif, or punch.png
 //      (punch_slow's frames in a grid)
@@ -176,5 +177,8 @@ void zox_tst_punch_views_check(ecs* world) {
 
 void zox_tsts_punch_views(ecs* world) {
     zox_tst_add("punch_views", zox_tst_punch_views_ready, zox_tst_punch_views_check, 120);
+    zox_tst_set_game("punch_views");
     zox_tst_set_setup("punch_views", NULL, 1);
 }
+
+#endif

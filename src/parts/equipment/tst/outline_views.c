@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: outline_views, camera outlines (doc/plans/outlines.md) drawn by the menu's render camera, on then off
 //  - on the main menu: its own realm, two characters (one partly behind the other: inner edges and depth gaps),
 //    one far away (thinner lines) and the see through slime model (tst vox_see_through's, instanced, its shell writes
@@ -284,5 +285,8 @@ void zox_tst_outline_views_setup() {
 
 void zox_tsts_outline_views(ecs* world) {
     zox_tst_add("outline_views", zox_tst_outline_views_ready, zox_tst_outline_views_check, 120);
+    zox_tst_set_game("outline_views");
     zox_tst_set_setup("outline_views", zox_tst_outline_views_setup, 1);
 }
+
+#endif

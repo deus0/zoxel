@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: town_maps, towns draw into every tunk they cross, walls join up across tunk edges
 //  - each generated tunk at full detail: for every town in its region, every column of the tunk inside it
 //    (not region_tunk_box, which the maps use to draw)
@@ -200,6 +201,7 @@ void zox_tst_region_zones_check(ecs* world) {
     zox_tst_check(!overlaps, "[%i] placement zones overlap", overlaps);
 }
 
+#endif
 // tst: home_roofs, roof shapes (build_home, towns/fun/home.c): flat is flat, peaked rises a block a column in from its
 //  long sides to a ridge, symmetric, gables at its ends, a turned home's ridge turns with it
 //  - run: bash bsh/tst.sh home_roofs
@@ -277,6 +279,7 @@ void zox_tst_home_roofs_check(ecs* world) {
     #undef zox_tst_rise
 }
 
+#ifndef zox_module_universe
 // the region of the player's column
 static inline entity zox_tst_player_region(ecs* world) {
     const entity character = zox_tst_player_character(world);
@@ -430,6 +433,7 @@ void zox_tst_home_glow_check(ecs* world) {
     zox_tst_check(lit == found, "[%i] of [%i] glow stones don't light the room under them", found - lit, found);
 }
 
+#endif
 // tst: glow_light, a glow stone lights a dark tunnel, fading with distance, and removing it darkens it again
 //  - a fixed-seed chunk3 parent, no player or streaming: a solid 10 x 3 x 3 box in its middle chunk, the eight air
 //    voxels inside it the sealed tunnel (local x 4 to 11); a glow stone at x 4
@@ -517,6 +521,7 @@ void zox_tst_glow_light_check(ecs* world) {
     zox_tst_check(!lit_after, "[%i] tunnel voxels still lit after the glow stone was removed", lit_after);
 }
 
+#ifndef zox_module_universe
 // tst: block_table, a realm saves its block table once generated (chunks3/io/sys/block_table.c): blocks.txt in its
 //  folder, a line a block, in BlockLinks order
 //  - run: bash bsh/tst.sh block_table
@@ -543,6 +548,7 @@ void zox_tst_block_table_check(ecs* world) {
     free(path);
 }
 
+#endif
 // a realm's block with a tag, its voxel value, 0 if none
 static inline int zox_tst_block_id(ecs* world, entity realm, entity tag) {
     const entity block = zox_get_child_by_id(world, realm, tag);
@@ -559,6 +565,7 @@ static inline const char* zox_tst_block_name(ecs* world, entity realm, byte id) 
     return "unknown";
 }
 
+#ifndef zox_module_universe
 // tst: home_foundations, homes stand level on their ground (towns/fun/home.c): the ground under them levelled to
 //  their floor (the terrain at their middle), steps a block at a time from their doors
 //  - each home in full detail chunks (near the player): inside, its floor block is solid and the room over it air or
@@ -735,12 +742,16 @@ void zox_tst_town_view_check(ecs* world) {
     zox_tst_check(zox_tst_clouds_share(zox_tst_path("town_view.ppm")) >= 0, "no screenshot saved");
 }
 
+#endif
 void zox_tsts_town_maps(ecs* world) {
+#ifndef zox_module_universe
     zox_tst_add("town_maps", zox_tst_town_maps_ready, zox_tst_town_maps_check, 120);
     zox_tst_add("town_maps_empty", zox_tst_town_maps_empty_ready, zox_tst_town_maps_empty_check, 120);
     zox_tst_add("region_zones", zox_tst_region_zones_ready, zox_tst_region_zones_check, 120);
+#endif
     zox_tst_add("home_roofs", zox_tst_home_roofs_ready, zox_tst_home_roofs_check, 120);
     zox_tst_set_setup("home_roofs", NULL, 1);
+#ifndef zox_module_universe
     zox_tst_add("town_homes", zox_tst_town_homes_ready, zox_tst_town_homes_check, 120);
     zox_tst_add("home_glow", zox_tst_home_glow_ready, zox_tst_home_glow_check, 120);
     zox_tst_set_game("home_glow");
@@ -750,7 +761,14 @@ void zox_tsts_town_maps(ecs* world) {
     zox_tst_add("town_view", zox_tst_town_view_ready, zox_tst_town_view_check, 120);
     // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("town_view");
+#endif
     zox_tst_add("glow_light", zox_tst_glow_light_ready, zox_tst_glow_light_check, 120);
     zox_tst_set_setup("glow_light", NULL, 1);
+#ifndef zox_module_universe
     zox_tst_add("block_table", zox_tst_town_homes_ready, zox_tst_block_table_check, 120);
+    static const char* app_tests[] = { "block_table", "region_zones", "town_homes", "town_maps", "town_maps_empty" };
+    for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
+        zox_tst_set_app(app_tests[i]);
+    }
+#endif
 }

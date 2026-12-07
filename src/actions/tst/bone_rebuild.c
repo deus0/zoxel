@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: bone_rebuild, the hat taken off then put back on (its bone gone then back) with a cookie held: nothing flickers
 //  - a bone keeps its index over a rebuild (the old skeleton mesh draws until the new one swaps in, its weights are by
 //      index): every bone still there is at its index from before
@@ -223,3 +224,5 @@ void zox_tsts_bone_rebuild(ecs* world) {
     zox_tst_add("bone_rebuild", zox_tst_rebuild_ready, zox_tst_rebuild_check, 120);
     zox_tst_set_setup("bone_rebuild", zox_tst_level_setup, 0);
 }
+
+#endif

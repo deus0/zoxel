@@ -20,14 +20,15 @@
 #endif
 
 void zox_tsts_xr(ecs* world) {
+    zox_tsts_xr_room(world);
+    zox_tsts_xr_frustum(world);
+#ifndef zox_module_universe
     zox_tsts_xr_sim(world);
     zox_tsts_xr_menu(world);
     zox_tsts_xr_play(world);
-    zox_tsts_xr_room(world);
     zox_tsts_xr_body(world);
     zox_tsts_xr_stick(world);
     zox_tsts_xr_lean(world);
-    zox_tsts_xr_frustum(world);
     zox_tsts_xr_reach(world);
     zox_tsts_xr_options(world);
     zox_tsts_xr_grip(world);
@@ -40,7 +41,16 @@ void zox_tsts_xr(ecs* world) {
     zox_tsts_xr_window_follow(world);
     zox_tsts_xr_billboards(world);
     zox_tsts_xr_pointing(world);
+    static const char* app_tests[] = {
+        "xr_actionbar", "xr_actions", "xr_billboards", "xr_grip", "xr_huds", "xr_look_down", "xr_menu",
+        "xr_options", "xr_pointing", "xr_reach", "xr_sim_eyes", "xr_stats", "xr_stick", "xr_window_follow",
+    };
+    for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
+        zox_tst_set_app(app_tests[i]);
+    }
 #ifdef zox_tests
     zox_tsts_xr_continue(world);
+    zox_tst_set_app("xr_continue");
+#endif
 #endif
 }

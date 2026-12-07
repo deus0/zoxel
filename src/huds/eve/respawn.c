@@ -1,6 +1,4 @@
 // When player state changes, for player UI
-extern entity zox_get_id_statbars(ecs*);
-
 void player_state_respawn_ui(ecs* world, entity player, byte state) {
     byte dbg_log = 0;
     const double respawn_fade_out_time = 2.5;

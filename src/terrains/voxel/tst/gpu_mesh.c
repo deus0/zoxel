@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: terrain_gpu_mesh, manual terrain chunks' solid meshes made on the gpu (lights3/sys/gpu_mesh.c)
 //  - gpu meshing on (its setup, as --gpu_meshing), the shared 27-chunk fixture, no realm or streamer
 //  - waits till every gpu mesh revision is built (counted, it fit) and none is meshing, then for each active one: no cpu mesh was
@@ -395,3 +396,4 @@ void zox_tsts_terrain_gpu_mesh(ecs* world) {
     zox_tst_add("terrain_meshing_depth5", zox_tst_meshing_view_ready, zox_tst_meshing_view_check, 120);
     zox_tst_set_setup("terrain_meshing_depth5", zox_tst_meshing_depth5_setup, 1);
 }
+#endif

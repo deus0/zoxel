@@ -94,6 +94,19 @@ static inline int zox_tst_near_pending(ecs* world, int2 stream) {
     return pending;
 }
 
+// the table families with the most tables (a pair with many targets fragments)
+static inline void zox_tst_log_child_tables(ecs* world, const char* name) {
+    static char families[256][zox_table_family_length];
+    static int counts[256];
+    int total = 0;
+    const int count = zox_table_families(world, families, counts, 256, &total);
+    zox_log("[tst] [metric] %s tables [%i], counted [%i], families [%i]", name, zox_get_tables_count(world), total, count);
+    for (int i = 0; i < count && i < 10; i++) {
+        zox_log("[tst] [metric] %s family [%i] tables: %s", name, counts[i], families[i]);
+    }
+}
+
+#ifndef zox_module_universe
 byte zox_tst_perf_stream_ready(ecs* world) {
     if (zox_tst_perf_step == -1) {
         if (!zox_tst_player_spawn_ready(world)) {
@@ -218,23 +231,12 @@ byte zox_tst_perf_stream_ready(ecs* world) {
     return 0;
 }
 
-// the table families with the most tables (a pair with many targets fragments)
-static inline void zox_tst_log_child_tables(ecs* world, const char* name) {
-    static char families[256][zox_table_family_length];
-    static int counts[256];
-    int total = 0;
-    const int count = zox_table_families(world, families, counts, 256, &total);
-    zox_log("[tst] [metric] %s tables [%i], counted [%i], families [%i]", name, zox_get_tables_count(world), total, count);
-    for (int i = 0; i < count && i < 10; i++) {
-        zox_log("[tst] [metric] %s family [%i] tables: %s", name, counts[i], families[i]);
-    }
-}
-
 void zox_tst_perf_stream_check(ecs* world) {
     zox_tst_perf_scale("perf_stream");
     zox_tst_log_child_tables(world, "perf_stream");
 }
 
+#endif
 entity zox_tst_tables_streamer = 0;
 
 void zox_tst_tables_stream_setup() {
@@ -329,6 +331,7 @@ void zox_tst_tables_stream_check(ecs* world) {
 //  - profiles every frame, the slowest frames and systems, run in release at default settings for real numbers:
 //      bash bsh/build.sh zoxel --release, then the release binary with --tst perf_fly --profile --nosaves
 //  - run: bash bsh/tst.sh perf_fly --stress (tests default to --tiny terrain)
+#ifndef zox_module_universe
 #define zox_tst_fly_seconds 5.0
 #define zox_tst_fly_chunks_per_second 1.0
 double zox_tst_fly_start = 0;
@@ -442,11 +445,14 @@ void zox_tst_perf_fly_check(ecs* world) {
     zox_tst_profile_log(world, "perf_fly");
 }
 
+#endif
 void zox_tsts_perf(ecs* world) {
+#ifndef zox_module_universe
     zox_tst_add("perf_stream", zox_tst_perf_stream_ready, zox_tst_perf_stream_check, 180);
     zox_tst_set_game("perf_stream");    // the longer game-flow profiling tool, run explicitly
     zox_tst_add("perf_fly", zox_tst_perf_fly_ready, zox_tst_perf_fly_check, 120);
     zox_tst_set_game("perf_fly");       // continuous game-flow profiling, like perf_stream
+#endif
     zox_tst_add("tables_stream", zox_tst_tables_stream_ready, zox_tst_tables_stream_check, 200);
     zox_tst_set_setup("tables_stream", zox_tst_tables_stream_setup, 1);
 }

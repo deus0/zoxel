@@ -25,7 +25,8 @@ entity spawn_player_menu_crafting(ecs* world, entity player) {
         position,
         frame_id,
         0,
-        0);
+        0,
+        (ClickEvent) { 0 });
     zox_add(e, MenuCrafting);
     return e;
  }

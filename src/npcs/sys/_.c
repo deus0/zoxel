@@ -3,8 +3,15 @@
 #include "can_spawn.c"
 #include "settings.c"
 #include "population.c"
+#include "items.c"
 
 void zox_systems_characters3_terrain(ecs* world) {
+    zox_system_1(
+        character_items_spawn_system,
+        zoxp_spawn,
+        [in] characters.GenerateCharacter,
+        [none] characters.Character,
+    );
     zox_system(
         population_map_system,
         zoxp_update,

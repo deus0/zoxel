@@ -5,6 +5,7 @@
 #include "ins/_.c"
 #include "sys/_.c"
 #ifdef zox_tests
+#include "tst/transfer.c"
 #include "tst/data_mouse.c"
 #endif
 

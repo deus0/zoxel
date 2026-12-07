@@ -35,7 +35,7 @@ static inline void zox_tst_swim_hold_jump(ecs* world, entity e) {
 }
 
 byte zox_tst_swim_ready(ecs* world) {
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }

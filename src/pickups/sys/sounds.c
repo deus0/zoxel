@@ -1,5 +1,8 @@
 void pickup_sound_system(iter* it) {
     zox_sys_on_begin();
+    if (nosounds) {
+        return;
+    }
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(PickedUp);

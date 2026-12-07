@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: ui3_occlusion, a 3D ui behind the world is hidden by it, at a distance too (a depth offset of 5000 a layer
 //  pulled far 3D uis through buildings, element3_render_system now nudges layers toward the camera in the world)
 //  - on flat land (zox_flatlands), holds the player's character up above the ground, its head camera looking a little
@@ -230,3 +231,4 @@ void zox_tsts_ui3_occlusion(ecs* world) {
     zox_tst_add("ui3_occlusion", zox_tst_ui3_occlusion_ready, zox_tst_ui3_occlusion_check, 90);
     zox_tst_set_setup("ui3_occlusion", zox_tst_ui3_occlusion_setup, 0);
 }
+#endif

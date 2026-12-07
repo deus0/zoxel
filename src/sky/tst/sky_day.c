@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: sky_day, the sky shader through a day (res/shaders/skybox.frag, doc/plans/day_night.md)
 //  - a paused realm, its sun, a camera and its skybox; no game, player, terrain or weather
 //  - dawn, noon, dusk and midnight: the camera looking at the sun (up at midnight), a screenshot each
@@ -137,4 +138,6 @@ void zox_tst_sky_day_check(ecs* world) {
 void zox_tsts_sky_day(ecs* world) {
     zox_tst_add("sky_day", zox_tst_sky_day_ready, zox_tst_sky_day_check, 30);
     zox_tst_set_setup("sky_day", zox_tst_world_setup, 1);
+    zox_tst_set_app("sky_day");
 }
+#endif

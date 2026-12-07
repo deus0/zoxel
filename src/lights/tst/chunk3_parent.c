@@ -95,17 +95,27 @@ static inline byte zox_tst_chunks_block(ecs* world, byte material, byte light) {
 entity zox_tst_chunk3_parent_ready(ecs* world) {
     zox_tst_chunks_frames++;
     if (!zox_tst_chunks_realm) {
-        zox_tst_waiting = "a realm of its own";
-        if (!zox_valid(local_game) || zox_tst_chunks_frames < 5) {
-            return 0;
-        }
+        zox_tst_waiting = "the explicit chunk fixture";
+        zox_tst_chunks_realm = zox_tst_blocks_manager(world);
         const char* seed_text = getenv("zox_tst_seed");
-        const lint seed = seed_text && seed_text[0] ? atol(seed_text) : 666;
-        zox_tst_chunks_realm = spawn_realm(world, local_game, seed);
-        zox_setv(zox_tst_chunks_realm, GenerateRealm, zox_generate_realm_start);
-        return 0;
-    }
-    if (zox_getv(zox_tst_chunks_realm, GenerateRealm)) {
+        zox_setv(zox_tst_chunks_realm, Seed, seed_text && seed_text[0] ? atol(seed_text) : 666);
+        zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_white);
+        const entity glow = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_yellow);
+        zox_add(glow, BlockGlowStone);
+        zox_setv(glow, BlockLight, 230);
+        const entity lamp = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_yellow);
+        zox_add(lamp, BlockLamp);
+        zox_setv(lamp, BlockLight, 220);
+        zox_setv(lamp, BlockLightOffset, ((byte3) { 0, 2, 0 }));
+        zox_setv(lamp, BlockSize, ((int3) { 1, 3, 1 }));
+        const entity filler = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_white);
+        zox_add(filler, BlockFiller);
+        zox_setv(filler, BlockLightPass, 1);
+        zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_liquid, color_cyan);
+        const entity flowing = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_liquid, color_cyan);
+        zox_setv(flowing, BlockWaterLevel, 4);
+        zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_oil, color_black);
+        zox_tst_blocks_tilemap(world, zox_tst_chunks_realm);
         return 0;
     }
     if (!zox_tst_chunks_parent) {

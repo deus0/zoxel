@@ -96,4 +96,6 @@ void zox_tsts_player_cameras() {
     zox_tst_set_setup("camera_split_screen", zox_tst_camera_split_screen_setup, 1);
     zox_tst_add("camera_downscale", zox_tst_camera_downscale_ready, zox_tst_camera_downscale_check, 30);
     zox_tst_set_setup("camera_downscale", zox_tst_camera_downscale_setup, 1);
+    zox_tst_set_app("camera_split_screen");
+    zox_tst_set_app("camera_downscale");
 }

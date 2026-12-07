@@ -30,19 +30,8 @@ void import_skills(ecs* world) {
     zox_add_module(auras);
 #ifdef zox_tests
     zox_tsts_aura_particles(world);
+#ifndef zox_module_universe
     zox_tsts_punch_wind_up(world);
-    zox_tst_add("block_break_player", play_break_ready, play_break_check, 240);
-    // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
-    zox_tst_set_game("block_break_player");
-    zox_tst_set_setup("block_break_player", play_break_setup, 0);
-    zox_tst_add("block_break_damage", zox_tst_block_break_damage_ready, zox_tst_block_break_damage_check, 60);
-    zox_tst_set_setup("block_break_damage", zox_tst_world_setup, 1);
-    zox_tst_add("block_break_dispatch", zox_tst_block_break_dispatch_ready, zox_tst_block_break_dispatch_check, 60);
-    zox_tst_set_setup("block_break_dispatch", zox_tst_block_break_manual_setup, 1);
-    zox_tst_add("block_break_streaming", zox_tst_block_break_streaming_ready, zox_tst_block_break_streaming_check, 60);
-    zox_tst_set_setup("block_break_streaming", zox_tst_block_break_streaming_setup, 1);
-    zox_tst_add("block_break_streaming_world", block_break_ready, block_break_check, 300);
-    zox_tst_set_setup("block_break_streaming_world", moving_break_setup, 1);
-    zox_tst_set_game("block_break_streaming_world");
+#endif
 #endif
 }

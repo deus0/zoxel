@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: arm_reach, the player's right arm reaches a point with ik (bones/ik) using the skeleton's own bones
 //  - holds the right shoulder (IKHeld, as XR hands do) on a point ahead of and below it, within its reach
 //  - its hand bone lands on the point, its elbow bends (the forearm turned)
@@ -99,3 +100,4 @@ void zox_tst_arm_reach_check(ecs* world) {
 void zox_tsts_arm_reach(ecs* world) {
     zox_tst_add("arm_reach", zox_tst_arm_reach_ready, zox_tst_arm_reach_check, 120);
 }
+#endif

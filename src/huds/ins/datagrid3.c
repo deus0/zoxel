@@ -19,7 +19,8 @@ entity spawn_datagrid_slots2(
     entity* slots,
     uint slots_length,
     byte selected,
-    byte use_child_indexes)
+    byte use_child_indexes,
+    ClickEvent on_click)
 {
     if (!slots_length) {
         return 0;
@@ -107,6 +108,7 @@ entity spawn_datagrid_slots2(
             }
             if (icon) {
                 zox_add(icon, DataUI);
+                zox_setv(icon, ClickEvent, on_click.value);
                 zox_add(icon, NavigationElement);   // a gamepad's stick steps the grid (element_navigation_system)
                 zox_add(icon, ClickOnPress);    // picks up / places items on press, like a drag
                 zox_add(icon, SlotUser);
@@ -159,7 +161,8 @@ entity spawn_datagrid_slots(
     int2 position,
     entity frame_id,
     entity icon_id,
-    byte selected)
+    byte selected,
+    ClickEvent on_click)
 {
     // Get our Slots
     entity slots[layouts2_children_capacity];
@@ -189,5 +192,6 @@ entity spawn_datagrid_slots(
         slots,
         slots_length,
         selected,
-        1);
+        1,
+        on_click);
 }

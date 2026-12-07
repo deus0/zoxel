@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: perf_idle, idle rendering: frames a second drawing the game standing still, to compare the backends (gl, vulkan)
 //  and cpu with gpu meshing (--gpu_meshing); was render_fps (2026-11-20)
 //  - waits for the player, then for streaming to settle (zox_tst_perf_busy, checked only then: it walks every
@@ -54,3 +55,4 @@ void zox_tst_perf_idle_check(ecs* world) {
     zox_tst_check(!mesh_work, "[%u] chunk meshes were dirtied while standing still", mesh_work);
     zox_tst_frames_dispose(&zox_tst_perf_idle_frames);
 }
+#endif

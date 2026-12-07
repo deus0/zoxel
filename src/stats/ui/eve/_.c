@@ -30,4 +30,6 @@ void zox_events_stats_ui(ecs* world) {
         .cache_kind = EcsQueryCacheAuto
     });
     zox_on_add(player_state_stats_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
+    zox_observer(statbars_touch_open_event, EcsOnAdd, [none] huds.MenuPlayTouch);
+    zox_observer(statbars_touch_close_event, EcsOnRemove, [none] huds.MenuPlayTouch);
 }

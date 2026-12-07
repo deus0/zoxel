@@ -9,6 +9,7 @@
 
 void zox_tsts_equipment(ecs* world) {
     zox_tsts_equipment_slot_types(world);
+#ifndef zox_module_universe
     zox_tsts_clothes(world);
     zox_tsts_body_views(world);
     zox_tsts_body_poses(world);
@@ -16,4 +17,5 @@ void zox_tsts_equipment(ecs* world) {
     zox_tsts_punch_views(world);
     zox_tsts_walk_views(world);
     zox_tsts_outline_views(world);
+#endif
 }

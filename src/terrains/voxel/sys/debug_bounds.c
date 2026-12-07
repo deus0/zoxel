@@ -1,5 +1,3 @@
-extern void spawn_line3t(ecs*, const float3, const float3, const color_rgb);
-
 void chunk_bounds_draw_system(iter* it) {
     zox_sys_on_begin();
     const color_rgb up_color = (color_rgb) { 0, 0, 255 };

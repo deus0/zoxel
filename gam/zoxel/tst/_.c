@@ -83,4 +83,7 @@ void zox_tsts_zoxel(ecs* world) {
     zox_tst_add("boot_menu", zox_tst_boot_menu_ready, zox_tst_boot_menu_check, 60);
     zox_tst_set_setup("boot_menu", NULL, 1);
     zox_tst_add("zoxel_solar", zox_tst_zoxel_solar_ready, zox_tst_zoxel_solar_check, 60);
+    zox_tst_set_app("boot_menu");
+    zox_tst_set_app("npc_clothes");
+    zox_tst_set_app("zoxel_solar");
 }

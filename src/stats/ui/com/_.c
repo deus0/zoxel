@@ -21,8 +21,3 @@ void zox_components_stats_ui(ecs* world) {
     zoxd_tag(StatPlusButton);
     zoxd_double(StatHandLookAt);
 }
-
-// quick fix for now
-entity zox_get_id_statbars(ecs* world) {
-    return zox_id(StatBars);
-}

@@ -22,7 +22,7 @@ byte zox_tst_oil_flow_ready(ecs* world) {
     const entity oil = zox_get_child_by_id(world, realm, zox_id(BlockOil));
     const entity water = zox_get_child_by_id(world, realm, zox_id(BlockWater));
     if (zox_tst_oil_stage == 0) {
-        zox_tst_oil_chunk = zox_tst_streamed_air_chunk(world);
+        zox_tst_oil_chunk = zox_tst_air_chunk(world);
         if (!zox_tst_oil_chunk) {
             return 0;
         }

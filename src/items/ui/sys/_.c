@@ -1,15 +1,8 @@
 #include "label.c"
 #include "tooltip.c"
-#include "click.c"
 #include "right_click.c"
 
 void zox_systems_items_ui(ecs *world) {
-    zox_on_add(
-        data_ui_click_event,
-        [none] interactions.Click,
-        [none] slots.SlotUser,
-        [none] ui_containers.DataUI,
-    );
     zox_on_add(
         data_ui_right_click_event,
         [none] interactions.RightClick,

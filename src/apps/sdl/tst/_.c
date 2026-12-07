@@ -30,4 +30,11 @@ void zox_tsts_sdl() {
 #ifdef zox_vulkan
     zox_tst_add("sdl_vulkan_surface", zox_tst_sdl_vulkan_surface_ready, zox_tst_sdl_vulkan_surface_check, 60);
 #endif
+    static const char* app_tests[] = {
+        "sdl_alt_tab", "sdl_mouse_focus", "sdl_quit", "sdl_resize", "sdl_touch", "sdl_window", "sdl_window_mode",
+        "sdl_window_restore",
+    };
+    for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
+        zox_tst_set_app(app_tests[i]);
+    }
 }

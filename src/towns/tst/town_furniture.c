@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: town_furniture, homes have a door and a bed, towns street lamps, regions highways (towns/sys/walls.c)
 //  - each home in the player's region drawn at full detail: a door in its doorway (its base, a filler over it whose
 //    block data leads back down) and a bed in its back corner (its base, a filler beside it)
@@ -120,6 +121,7 @@ void zox_tst_town_furniture_check(ecs* world) {
     zox_tst_check(lamps > 0, "no street lamps drawn at full detail");
     zox_tst_check(lamps_ok == lamps, "[%i] of [%i] street lamps aren't a lamp with two fillers", lamps - lamps_ok, lamps);
 }
+#endif
 
 // tst: lamp_light, a street lamp placed lights from its head (its top filler), removed it goes dark (lights3/sys/editing.c)
 //  - two sealed shafts built by hand in the chunk3 parent fixture, a lamp at each one's bottom: one in a chunk, one
@@ -258,6 +260,7 @@ void zox_tst_lamp_light_check(ecs* world) {
         "removed, over the lamps' heads is still lit [%i %i]", zox_tst_ll_dark[0], zox_tst_ll_dark[1]);
 }
 
+#ifndef zox_module_universe
 // tst: highways, the highways round the player (fun/highways.c) reach its region's towns and go round them
 //  - worked out as tunks do over a box round the player (highways_in_box), its regions' towns placed
 //  - each town in the player's region has a highway from its gate
@@ -364,3 +367,4 @@ void zox_tst_highways_check(ecs* world) {
     zox_tst_check(!through_mountains, "[%i] highway blocks inside mountains", through_mountains);
     zox_tst_check(!missing, "[%i] columns on highways' middle lines aren't drawn", missing);
 }
+#endif

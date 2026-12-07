@@ -122,7 +122,9 @@ void zox_tst_xr_frustum_world_check(ecs* world) {
 void zox_tsts_xr_frustum(ecs* world) {
     zox_tst_add("xr_frustum", zox_tst_xr_frustum_ready, zox_tst_xr_frustum_check, 30);
     zox_tst_set_setup("xr_frustum", NULL, 1);
+#ifndef zox_module_universe
     zox_tst_add("xr_frustum_world", zox_tst_xr_frustum_world_ready, zox_tst_xr_frustum_world_check, 120);
     zox_tst_set_setup("xr_frustum_world", zox_tst_xr_sim_setup, 1);
     zox_tst_set_game("xr_frustum_world");
+#endif
 }

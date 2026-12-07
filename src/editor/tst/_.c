@@ -256,4 +256,13 @@ void zox_tsts_editor() {
     zox_tst_set_setup("files_search", NULL, 1);
     zox_tst_add("inspector_search", zox_tst_inspector_search_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_set_setup("inspector_search", NULL, 1);
+    static const char* app_tests[] = {
+        "editor_menubar", "editor_realm", "hierarchy_big", "hierarchy_spawned", "hierarchy_slots_hidden",
+        "inspector_shrink", "files_move", "hierarchy_prefabs", "inspector_tooltip", "title_icon", "editor",
+        "hierarchy_fold", "hierarchy_roots", "file_window", "file_window_resources", "hierarchy_search",
+        "files_search", "inspector_search"
+    };
+    for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
+        zox_tst_set_app(app_tests[i]);
+    }
 }

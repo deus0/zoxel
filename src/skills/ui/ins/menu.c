@@ -33,7 +33,8 @@ entity spawn_player_menu_skills(ecs* world, entity player) {
         position,
         frame_id,
         zox_id(SkillIcon),
-        0);
+        0,
+        (ClickEvent) { data_ui_skill_event });
     zox_add(e, MenuSkills);
     return e;
 }

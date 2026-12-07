@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: coop_map_markers, split screen: the second player on the first one's minimap (map_marker_system)
 //  - the second player's character held at an offset from the first's, its marker on the first's minimap checked:
 //      4 blocks east, right of the middle; 4 blocks north (+z), up or down as the map's flipped (zox_maps_flip_z);
@@ -110,3 +111,5 @@ void zox_tst_coop_map_markers_flight_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_mm_stage == 4, "the second player's flight stopped at stage [%i]", zox_tst_mm_stage);
 }
+
+#endif

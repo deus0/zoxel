@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: vegetation_chunks, trees grow whole across chunks stacked vertically
 //  - a tree stays in its tunk (vegetation/fun cells), but its trunk and canopy can cross the chunk above
 //  - near the player: each tree column of a generated tunk, the voxel above the ground is a trunk and the one
@@ -156,4 +157,6 @@ void zox_tst_vegetation_chunks_setup() {
 void zox_tsts_vegetation_chunks(ecs* world) {
     zox_tst_add("vegetation_chunks", zox_tst_vegetation_chunks_ready, zox_tst_vegetation_chunks_check, 120);
     zox_tst_set_setup("vegetation_chunks", zox_tst_vegetation_chunks_setup, 0);
+    zox_tst_set_app("vegetation_chunks");
 }
+#endif

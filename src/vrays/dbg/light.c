@@ -1,14 +1,13 @@
-uint debug_ui_raycasted_light(ecs *world, entity player, char *buffer, uint size, uint index) {
-    if (!player) {
-        index += snprintf(buffer + index, size - index, "Invalid player\n");
+uint debug_ui_raycasted_light(ecs *world, entity raycaster, char *buffer, uint size, uint index) {
+    if (!zox_valid(raycaster)) {
+        index += snprintf(buffer + index, size - index, "Invalid raycaster\n");
         return index;
     }
-    entity character = get_linked_character(world, player);
-    if (!zox_valid(character)) {
-        index += snprintf(buffer + index, size - index, "[%s] has no character\n", zox_get_name(player));
+    const RaycastVoxelData* data = zox_get(raycaster, RaycastVoxelData);
+    if (!data) {
+        index += snprintf(buffer + index, size - index, "[%s] has no raycast data\n", zox_get_name(raycaster));
         return index;
     }
-    const RaycastVoxelData* data = zox_get(character, RaycastVoxelData);
     index += snprintf(buffer + index, size - index, "Light Debugger\n");
     index += snprintf(buffer + index, size - index, " - Raycast Result [%i]\n", data->result);
     // node debugger

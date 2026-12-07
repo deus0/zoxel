@@ -11,7 +11,7 @@ int zox_tst_sdark_settled = 0;
 byte zox_tst_sdark_floor = 3;   // the box's floor's y, its roof 6 up
 
 byte zox_tst_sdark_ready(ecs* world, byte floor) {
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }
@@ -81,7 +81,7 @@ int zox_tst_gdark_settled = 0;
 static const byte3 zox_tst_gdark_min = { 4, 3, 4 }, zox_tst_gdark_max = { 10, 9, 10 };
 
 byte zox_tst_generated_dark_ready(ecs* world) {
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }

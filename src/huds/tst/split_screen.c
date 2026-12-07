@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 extern char zox_screenshot_request[256];
 static inline int zox_tst_terrain_busy(ecs* world, entity terrain);
 // tst: split_screen, local coop: a second player joins on the main menu, the screen splits only in game
@@ -296,3 +297,4 @@ byte zox_tst_split_screen_ready(ecs* world) {
 void zox_tst_split_screen_check(ecs* world) {
     (void) world;
 }
+#endif

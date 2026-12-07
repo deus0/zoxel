@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: held_item, a vox item (a cookie) held in the hand sits in it: its mesh centred on the hand bone
 //  - gives the player a cookie, selects it, the held mesh (HeldAction on the hand bone) spawns
 //  - its vertices' middle, scaled, is near its origin (its model's voxels centred, not its grid)
@@ -7,26 +8,6 @@
 byte zox_tst_held_stage = 0;
 double zox_tst_held_time = 0;
 entity zox_tst_held_mesh = 0;
-
-byte zox_tst_held_block = 0;     // held_block: a block item instead, to compare
-byte zox_tst_held_cube = 0;      // held_view: a plain block, a cube (no model of its own: dirt, not a door)
-
-static inline entity zox_tst_held_cookie(ecs* world, entity realm) {
-    entity found = 0;
-    iter it = zox_children(world, realm);
-    while (zox_children_next(it)) {
-        for (int i = 0; i < it.count; i++) {
-            byte is_block = zox_has(it.entities[i], Item) && zox_valid(zox_get_link(world, it.entities[i], BlockLink));
-            if (is_block && zox_tst_held_cube && item_vox_extent(world, it.entities[i]).x > 0) {
-                is_block = 0;
-            }
-            if (zox_tst_held_block ? is_block : (zox_has(it.entities[i], ItemVox) && zox_has(it.entities[i], ItemConsumable))) {
-                found = it.entities[i];
-            }
-        }
-    }
-    return found;
-}
 
 byte zox_tst_held_item_ready(ecs* world) {
     if (!zox_tst_held_stage) {
@@ -136,3 +117,5 @@ void zox_tsts_held_item(ecs* world) {
     zox_tst_set_setup("held_block", zox_tst_level_setup, 0);
 
 }
+
+#endif

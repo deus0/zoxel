@@ -1,5 +1,3 @@
-extern entity get_linked_character(ecs*, entity);
-
 entity zox_tst_render_texture_character(
     ecs *world,
     entity player)

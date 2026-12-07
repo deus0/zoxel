@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: body_poses, a character held in poses (arms forward, up, out, a stride, sitting...) to look for holes in its skin
 //  - bash bsh/poses.sh (your settings, i.e. Block Res 5), then look at tst/body_poses.png (a row a pose, 4 views each:
 //      +z, +x, -z, above), holes painted magenta
@@ -674,7 +675,11 @@ byte zox_tst_body_weights_ready(ecs* world) {
 
 void zox_tsts_body_poses(ecs* world) {
     zox_tst_add("body_poses", zox_tst_body_poses_ready, zox_tst_body_poses_check, 240);
+    zox_tst_set_game("body_poses");
     zox_tst_set_setup("body_poses", NULL, 1);
     zox_tst_add("body_weights", zox_tst_body_weights_ready, zox_tst_body_poses_check, 240);
+    zox_tst_set_game("body_weights");
     zox_tst_set_setup("body_weights", NULL, 1);
 }
+
+#endif

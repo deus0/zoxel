@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: ik_poses, the skeleton's ik rig posing a character (bones/ik): reaching, wrists, leaning, crouching
 //  - bash bsh/ik_poses.sh, then look at tst/ik_poses.png (a row a pose, 4 views: +z, +x, -z, above)
 //  - the body_views setup (a character of the player's kind in the void, 4 viewport cameras); its animations left on,
@@ -250,5 +251,8 @@ void zox_tst_ik_poses_check(ecs* world) {
 
 void zox_tsts_ik_poses(ecs* world) {
     zox_tst_add("ik_poses", zox_tst_ik_poses_ready, zox_tst_ik_poses_check, 240);
+    zox_tst_set_game("ik_poses");
     zox_tst_set_setup("ik_poses", NULL, 1);
 }
+
+#endif

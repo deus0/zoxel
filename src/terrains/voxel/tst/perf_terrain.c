@@ -14,8 +14,7 @@
 #define zox_tst_perf_terrain_idle_ms 1000.0
 #define zox_tst_perf_terrain_steps 2
 #define zox_tst_perf_terrain_step_max 30.0
-extern byte nohud;
-extern char zox_screenshot_request[256];
+#ifndef zox_module_universe
 byte zox_tst_perf_terrain_stage = 0;
 entity zox_tst_perf_terrain_streamer = 0;
 double zox_tst_perf_terrain_time = 0;      // when the phase or step began
@@ -236,3 +235,4 @@ void zox_tsts_perf_terrain(ecs* world) {
     zox_tst_add("perf_terrain", zox_tst_perf_terrain_ready, zox_tst_perf_terrain_check, 600);
     zox_tst_set_setup("perf_terrain", zox_tst_perf_terrain_setup, 1);
 }
+#endif

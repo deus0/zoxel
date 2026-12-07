@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: load_lids, loading closes the player's eyes and opens them once playing (load_lids_system, CameraLids, 2D)
 //  - from boot into a new game: its camera's lids watched each frame
 //  - while loading (load_dark) they reach shut (1), the "Loading" ui up; once playing and the player spawned, they
@@ -63,4 +64,6 @@ void zox_tst_load_lids_check(ecs* world) {
 
 void zox_tsts_huds_load_lids() {
     zox_tst_add("load_lids", zox_tst_load_lids_ready, zox_tst_load_lids_check, 120);
+    zox_tst_set_app("load_lids");
 }
+#endif

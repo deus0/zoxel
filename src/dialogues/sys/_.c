@@ -1,4 +1,3 @@
-#include "character.c"
 #include "ui.c"
 #include "animate_end.c"
 #include "sound.c"
@@ -15,12 +14,6 @@ void zox_systems_dialogues(ecs* world) {
         animate_text_end_event,
         [none] dialogues.DialogueLabel,
         [none] texts.AnimateTextEnded
-    );
-    zox_system_1(
-        character_dialogue_system,
-        zoxp_spawn,
-        [in] characters.GenerateCharacter,
-        [none] characters.Character,
     );
     zox_on_add(
         dialogue_sound_event,

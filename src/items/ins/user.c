@@ -7,5 +7,6 @@ entity spawn_user_item(
     if (parent) {
         zox_set_parent_non_fragment(world, e, parent);  // per parent tables otherwise (tst tables_stream)
     }
+    zox_setv(e, DataStack, stack_data_items);
     return e;
 }

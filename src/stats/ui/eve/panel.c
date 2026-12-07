@@ -191,3 +191,34 @@ void player_state_stats_ui(
         zox_delete(statbars);
     }
 }
+
+
+static void statbars_touch_layout(ecs* world, entity menu, byte open) {
+    const entity canvas = zox_get_parent(world, menu);
+    const entity statbars = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(StatBars)) : 0;
+    if (zox_valid(statbars)) {
+        touch_place_statbars(world, statbars, open ? touch_top_row_height(world, canvas) : 0);
+    }
+}
+
+void statbars_touch_open_event(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        statbars_touch_layout(world, e, 1);
+    }
+    zox_sys_on_end();
+}
+
+void statbars_touch_close_event(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        statbars_touch_layout(world, e, 0);
+    }
+    zox_sys_on_end();
+}

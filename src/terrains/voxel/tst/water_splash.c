@@ -42,7 +42,7 @@ static inline entity zox_tst_splash_spawn_body(ecs* world, entity terrain, float
 }
 
 byte water_splash_ready(ecs* world) {
-    const entity air = zox_tst_streamed_air_chunk(world);
+    const entity air = zox_tst_air_chunk(world);
     if (!air) {
         return 0;
     }

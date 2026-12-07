@@ -13,7 +13,7 @@ byte zox_tst_music_file_ready(ecs* world) {
 void zox_tst_music_file_check(ecs* world) {
     (void) world;
     static MidiNote notes[MAX_NOTES];
-    char* path = concat_file_path(resources_path, music_file_path);
+    char* path = concat_file_path("res", music_file_path);
     const int count = load_notes_from_file(notes, path);
     free(path);
     zox_log("[tst] res music has [%i] notes", count);
@@ -128,10 +128,6 @@ byte zox_tst_music_timing_ready(ecs* world) {
     nosounds = 0;
     zox_tst_timing_frame++;
     if (!zox_tst_timing_music) {
-        if (!zox_valid(local_game)) {
-            zox_tst_waiting = "the game";
-            return 0;
-        }
         const entity music = spawn_music(world, prefab_music, 1);
         zox_set(music, MusicLength, { 1.4 });
         for (int i = 0; i < zox_tst_timing_notes; i++) {
@@ -575,4 +571,5 @@ void zox_tsts_musics(ecs* world) {
     zox_tst_set_setup("music_file", NULL, 1);
     zox_tst_add("music_plays", zox_tst_music_plays_ready, zox_tst_music_plays_check, 60);
     zox_tst_set_setup("music_plays", NULL, 1);
+    zox_tst_set_app("music_plays");
 }

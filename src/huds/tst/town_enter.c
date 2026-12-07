@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: town_enter, walking into a town greets you and plays its music, leaving plays the overworld's
 //  - puts the player's character out past a town's walls, then over its middle, then out again (held, no falling;
 //    it may start in that town, its toast long gone)
@@ -135,4 +136,6 @@ void zox_tst_town_enter_check(ecs* world) {
 
 void zox_tsts_town_enter(ecs* world) {
     zox_tst_add("town_enter", zox_tst_town_enter_ready, zox_tst_town_enter_check, 120);
+    zox_tst_set_app("town_enter");
 }
+#endif

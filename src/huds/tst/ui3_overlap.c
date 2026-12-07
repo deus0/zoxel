@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: ui3_overlap, a 3D ui in front hides one behind it whichever draws first (canvases aren't sorted, each writes
 //  its depth after its layers: canvas3_render_system, doc/tech/uis.md)
 //  - on flat bare land (as ui3_occlusion), held up, looking a little down: a green canvas 8 blocks along the view, a
@@ -109,3 +110,4 @@ void zox_tsts_ui3_overlap(ecs* world) {
     zox_tst_add("ui3_overlap", zox_tst_ui3_overlap_ready, zox_tst_ui3_overlap_check, 90);
     zox_tst_set_setup("ui3_overlap", zox_tst_ui3_overlap_setup, 0);
 }
+#endif

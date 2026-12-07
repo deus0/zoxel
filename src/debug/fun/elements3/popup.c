@@ -1,4 +1,3 @@
-extern void inspect_entity(ecs*, entity);
 entity dbg_popup3;
 
 void zox_dbg_spawn_popup3(ecs *world, ClickEventData data) {

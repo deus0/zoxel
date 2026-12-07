@@ -459,5 +459,6 @@ void zox_tsts_sounds() {
 #ifdef zox_sdl
     zox_tst_add("sound_wav_decode", zox_tst_sound_mixer_ready, zox_tst_sound_wav_decode_check, 30);
     zox_tst_set_setup("sound_wav_decode", NULL, 1);
+    zox_tst_set_app("sound_wav_decode");
 #endif
 }

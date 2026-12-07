@@ -121,6 +121,7 @@ void zox_tst_set_game(const char* name) {
     for (int i = 0; i < zox_tsts_count; i++) {
         if (strcmp(zox_tsts[i].name, name) == 0) {
             zox_tsts[i].game = 1;
+            zox_tsts[i].app = 1;
             return;
         }
     }

@@ -1,5 +1,3 @@
-extern double zox_current_time;
-
 // time after death, character will be removed
 void death_clean_system(iter* it) {
     zox_sys_on_begin();

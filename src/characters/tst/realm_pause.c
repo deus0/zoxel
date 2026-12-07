@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: realm_pause, pausing the game stops its realm's clock and all in it (timing/sys/clock.c, games game_state_realm_clock)
 //  - the player's character lifted a few blocks and pushed sideways, then the game paused (Start, its GameStateTarget)
 //  - paused: the realm's ClockScale 0, the terrain's and the character's ClockDelta 0, the character where it was a
@@ -144,3 +145,4 @@ void zox_tsts_realm_pause(ecs* world) {
     // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("realm_pause");
 }
+#endif

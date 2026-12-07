@@ -1,5 +1,3 @@
-extern entity spawn_item_mesh(ecs*, entity, entity, float);
-
 // a held item's turn in the (right) hand's rest space: its up (+y) along the thumb (-x), its front (-z) along the
 //  fingers (-y), so it's upright in a fist thumb up (bones/ik ik_hand_rest_to_target)
 static inline float4 held_item_rotation() {

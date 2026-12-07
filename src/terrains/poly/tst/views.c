@@ -1,6 +1,4 @@
-extern byte nohud;
-extern char zox_screenshot_request[256];
-
+#ifndef zox_module_universe
 static const char* zox_tst_poly_view_files[] = {
     "poly_view_1.ppm", "poly_view_2.ppm", "poly_view_3.ppm", "poly_view_4.ppm"
 };
@@ -78,3 +76,4 @@ static void zox_tst_poly_views_check(ecs* world) {
         free(pixels);
     }
 }
+#endif

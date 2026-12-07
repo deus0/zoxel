@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: body_views, a whole character (body, clothes, hat) in the void from 4 viewports, to look at
 //  - bash bsh/body.sh (your settings, i.e. Block Res 5), then look at tst/body_views.png
 //      (top left +z, top right +x, bottom left -z, bottom right above at an angle)
@@ -175,5 +176,8 @@ void zox_tst_body_views_check(ecs* world) {
 
 void zox_tsts_body_views(ecs* world) {
     zox_tst_add("body_views", zox_tst_body_views_ready, zox_tst_body_views_check, 120);
+    zox_tst_set_game("body_views");
     zox_tst_set_setup("body_views", NULL, 1);
 }
+
+#endif

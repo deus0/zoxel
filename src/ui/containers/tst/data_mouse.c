@@ -23,4 +23,5 @@ static void zox_tst_data_mouse_check(ecs* world) {
 
 void zox_tsts_ui_containers() {
     zox_tst_add("data_mouse_shared_canvas", zox_tst_data_mouse_ready, zox_tst_data_mouse_check, 10);
+    zox_tsts_ui_transfer();
 }

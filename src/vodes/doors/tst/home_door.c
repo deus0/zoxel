@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: home_door_glow, a town home lit by its glow stone stays lit after its door is opened and shut (play test
 //  2026-11-27: a house's glow stone didn't light it once its door was shut, vulkan, gpu meshing)
 //  - the player's game; each home near the player: its glow stone (in its roof), the column of air under it, and its
@@ -138,3 +139,5 @@ void zox_tst_home_door_glow_check(ecs* world) {
     zox_tst_check(!darker, "[%i] of [%i] homes darker under their glow after their door opened and shut", darker,
         zox_tst_hdoor_count);
 }
+
+#endif

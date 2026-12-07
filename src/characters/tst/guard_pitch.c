@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: guard_pitch, the raised guard looking up and down (bones/ik/sys/swing.c, ik/sys/arm_ik.c)
 //  - raised, the first person camera pitched level, up 60, 75, 85, 89 and down 60 degrees, turned there in
 //    mouse sized steps as mouse look turns it (camera_pitch_add); measured once that pitch and the arm's ik settle,
@@ -172,3 +173,4 @@ void zox_tsts_guard_pitch(ecs* world) {
     zox_tst_add("guard_pitch", zox_tst_guard_pitch_ready, zox_tst_guard_pitch_check, 120);
     zox_tst_set_setup("guard_pitch", zox_tst_void_setup, 1);    // the body alone, in the void
 }
+#endif

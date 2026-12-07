@@ -88,7 +88,7 @@ byte zox_tst_water_border_ready(ecs* world) {
     }
     const byte source = zox_tst_wborder_water(world, zox_water_level_source);
     const byte flowing = zox_tst_wborder_water(world, 4);
-    const byte bricks = zox_getv(zox_get_child_by_id(world, zox_tst_chunks_realm, zox_id(BlockBricks)), BlockIndex);
+    const byte bricks = zox_tst_chunks_block(world, zox_block_material_solid, 0);
     if (zox_tst_wborder_stage == 0) {
         zox_tst_check(source && bricks && (zox_tst_wb_case != zox_tst_wb_flow || flowing),
             "the realm has no water source [%i], bricks [%i] or flowing water at level 4 [%i]", source, bricks, flowing);

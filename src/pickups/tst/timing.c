@@ -1,7 +1,7 @@
 // tst: pickup_count_timing, inventory quantity changes only after the world item finishes reaching the player
 static entity zox_tst_pickup_timing_item;
 static entity zox_tst_pickup_timing_inventory;
-static double zox_tst_pickup_timing_start;
+static double zox_tst_pickup_timing_elapsed;
 static double zox_tst_pickup_timing_added;
 static int zox_tst_pickup_timing_frames;
 static byte zox_tst_pickup_timing_early;
@@ -40,10 +40,10 @@ static byte zox_tst_pickup_timing_ready(ecs* world) {
         zox_setv(pickup, PickedUp, pickup_state_none);
         zox_link(world, pickup, ItemLink, base);
         zox_tst_pickup_timing_item = pickup;
-        zox_tst_pickup_timing_start = zox_current_time;
         on_overlap_pickup(world, pickup, user);
     }
     zox_tst_pickup_timing_frames++;
+    zox_tst_pickup_timing_elapsed += 1.0 / 60.0;
     zox_tst_progress(zox_tst_pickup_timing_frames);
     const int quantity = zox_tst_pickup_timing_quantity(world);
     if (quantity && zox_valid(zox_tst_pickup_timing_item)) {
@@ -54,7 +54,7 @@ static byte zox_tst_pickup_timing_ready(ecs* world) {
         return 0;
     }
     if (!zox_tst_pickup_timing_added) {
-        zox_tst_pickup_timing_added = zox_current_time - zox_tst_pickup_timing_start;
+        zox_tst_pickup_timing_added = zox_tst_pickup_timing_elapsed;
     }
     return quantity != 0;
 }

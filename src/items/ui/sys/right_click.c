@@ -44,16 +44,17 @@ void data_ui_right_click_event(iter* it) {
         if (!zox_valid(slot) || !zox_valid(mouse_ui)) {
             continue;
         }
-        const entity frame = zox_get_parent(world, e);
-        if (is_action_frame(world, frame) ||
-            is_frame_equip_item(world, frame) ||
-            is_frame_body_part(world, frame))
+        const entity data = zox_get_link(world, e, DataLink);
+        const entity mouse_data = zox_get_link(world, mouse_ui, DataLink);
+        if ((!zox_valid(data) || !zox_has(data, Quantity)) &&
+            (!zox_valid(mouse_data) || !zox_has(mouse_data, Quantity)))
         {
             continue;
         }
-        const entity data = zox_get_link(world, e, DataLink);
-        const entity mouse_data = zox_get_link(world, mouse_ui, DataLink);
         if (!zox_valid(mouse_data)) {
+            if (!data_ui_can_pickup(world, e)) {
+                continue;
+            }
             // picks up half the stack
             const entity half = zox_valid(data) ? split_item_stack(world, data) : 0;
             if (!half) {
@@ -64,7 +65,7 @@ void data_ui_right_click_event(iter* it) {
             //  stack it came from, so its texture
             set_data_icon_texture(world, mouse_ui, data);
         } else {
-            if (!can_place_icon_in_item_frame(world, frame, mouse_data)) {
+            if (!can_place_in_slot(world, slot, mouse_data)) {
                 continue;
             }
             if (!zox_valid(data)) {

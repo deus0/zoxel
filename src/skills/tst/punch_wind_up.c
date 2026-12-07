@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: punch_wind_up, the punch is instant: the press starts the arm's swing, its windup is animation, and it only
 //  damages at the swing's hit (skills/eve/melee_hit.c, on the hit mark), not before (it began at the hit: the pull
 //  back after contact looked like a pat; then a warmup timed the hit, a frame or two after the fist)
@@ -185,4 +186,6 @@ void zox_tst_punch_wind_up_check(ecs* world) {
 
 void zox_tsts_punch_wind_up(ecs* world) {
     zox_tst_add("punch_wind_up", zox_tst_punch_wind_up_ready, zox_tst_punch_wind_up_check, 120);
+    zox_tst_set_app("punch_wind_up");
 }
+#endif

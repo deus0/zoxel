@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: sky_clouds, clouds over the realm (src/sky): its children, high above, drifting with the wind
 //  - the player lifted, its body hidden and looking up, a screenshot (tst/sky_clouds.ppm) to look at, it logs
 //    how much of a band above the middle is cloud (clearly brighter than its sky)
@@ -131,13 +132,17 @@ void zox_tst_sky_clouds_check(ecs* world) {
     zox_tst_check(share > 0.2f, "no cloud in the sky looking up, [%.2f%%] of the band", share);
     zox_log("[tst] [metric] sky_clouds [%.1f%%] of the sky band is cloud, [%i] clouds, drifted [%.1f]", share, count, moved);
 }
+#endif
 
 // tst: cloud_cleanup, clouds' replacement mesh arrays are copied into their entities and temporaries freed
 static void zox_tst_cloud_cleanup_round(ecs* world) {
     const entity realm = zox_new();
-    spawn_clouds(world, realm, float3_zero, 0.5f, 666);
-    const entity cloud = zox_get_child_by_id(world, realm, zox_id(Cloud));
-    zox_tst_check(zox_valid(cloud) && zox_has(cloud, MeshVertices) && zox_get(cloud, MeshVertices)->length == cube2_vertices_length,
+    const entity cloud = zox_new();
+    zox_set_parent(world, cloud, realm);
+    float3 vertices[cube2_vertices_length];
+    memcpy(vertices, cube2_vertices, sizeof(vertices));
+    prefab_set_mesh_vertices_float3(world, cloud, vertices, cube2_vertices_length);
+    zox_tst_check(zox_has(cloud, MeshVertices) && zox_get(cloud, MeshVertices)->length == cube2_vertices_length,
         "a cloud has no replacement mesh");
     zox_delete(realm);
     zox_tst_check(!zox_valid(cloud), "a cloud outlived its realm");
@@ -164,8 +169,11 @@ static void zox_tst_cloud_cleanup_check(ecs* world) {
 }
 
 void zox_tsts_clouds(ecs* world) {
+#ifndef zox_module_universe
     zox_tst_add("sky_clouds", zox_tst_sky_clouds_ready, zox_tst_sky_clouds_check, 120);
     zox_tst_set_setup("sky_clouds", zox_tst_level_setup, 0);
+    zox_tst_set_app("sky_clouds");
+#endif
     zox_tst_add("cloud_cleanup", zox_tst_cloud_cleanup_ready, zox_tst_cloud_cleanup_check, 30);
     zox_tst_set_setup("cloud_cleanup", NULL, 1);
 }

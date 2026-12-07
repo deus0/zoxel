@@ -75,7 +75,7 @@ static inline void zox_tst_gc_record(ecs* world, entity terrain, entity chunk, i
 }
 
 byte zox_tst_gravity_cube_ready(ecs* world) {
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }

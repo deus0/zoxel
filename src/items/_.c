@@ -7,6 +7,7 @@
  * +------------------------------------------------------+
  */
 byte max_stack_quantity = 255;
+byte zox_disable_textured_items = 0;
 #include "com/_.c"
 #include "pre/_.c"
 #include "ins/_.c"

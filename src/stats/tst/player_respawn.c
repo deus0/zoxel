@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: player_respawn, the player dies and respawns, alive and at full health
 //  - waits for the player to be playing, then kills it (its health stat to 0)
 //  - waits for the player to leave playing (dying), then to play again after the 16s death screen (respawn.c)
@@ -95,4 +96,7 @@ void zox_tsts_player_respawn(ecs* world) {
     zox_tst_set_setup("player_respawn", zox_tst_level_setup, 0);
     zox_tst_add("coop_respawn", zox_tst_player_respawn_ready, zox_tst_player_respawn_check, 120);
     zox_tst_set_setup("coop_respawn", zox_tst_coop_respawn_setup, 0);
+    zox_tst_set_app("player_respawn");
+    zox_tst_set_app("coop_respawn");
 }
+#endif

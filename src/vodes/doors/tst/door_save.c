@@ -69,7 +69,7 @@ static inline char* zox_tst_dsave_path(ecs* world, entity chunk) {
 }
 
 byte zox_tst_door_save_ready(ecs* world) {
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }

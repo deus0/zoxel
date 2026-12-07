@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: terrain_faces, no drawn face around the player is hidden by both adjacent voxels' materials
 //  - a real game, settled terrain, all valid chunks four chunk cells around the player
 //  - uses the same all-axis mesh adjacency check as chunk_mesh_faces; a game test, not a regular suite test
@@ -50,3 +51,4 @@ void zox_tst_terrain_faces_check(ecs* world) {
     zox_tst_check(!zox_tst_meshing_underside_internal, "[%i] faces around the player are hidden by both adjacent voxels' materials",
         zox_tst_meshing_underside_internal);
 }
+#endif

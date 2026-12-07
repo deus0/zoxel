@@ -4,7 +4,6 @@
 #include "punch.c"
 #include "tooltip_flick.c"
 extern char zox_screenshot_request[256];
-#include "world_only.c"
 #include "music.c"
 #include "underwater.c"
 #include "crouch.c"
@@ -352,6 +351,7 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "spawn_particles.c"
 
 void zox_tsts_controllers(ecs* world) {
+#ifndef zox_module_universe
     zox_tsts_game_states(world);
     zox_tsts_player_states(world);
     zox_tst_add("particles_render", zox_tst_particles_render_ready, zox_tst_particles_render_check, 120);
@@ -384,8 +384,10 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_add("navigator_inventory", zox_tst_navigator_inventory_ready, zox_tst_navigator_inventory_check, 120);
     zox_tst_set_setup("navigator_inventory", zox_tst_level_setup, 0);
     zox_tst_set_game("navigator_inventory");
+#endif
     zox_tst_add("stick_deadzone", zox_tst_stick_deadzone_ready, zox_tst_stick_deadzone_check, 30);
     zox_tst_set_setup("stick_deadzone", NULL, 1);
+#ifndef zox_module_universe
     zox_tst_add("coop_gamepad_reconnect", zox_tst_coop_gamepad_reconnect_ready, zox_tst_coop_gamepad_reconnect_check, 90);
     zox_tst_set_setup("coop_gamepad_reconnect", zox_tst_coop_level_setup, 0);
     zox_tsts_gamepad_reconnect_keyboard(world);
@@ -421,8 +423,19 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_game("third_person_inputs");
     zox_tst_set_setup("third_person_inputs", zox_tst_level_setup, 0);
     zox_tst_add("touch_actions", zox_tst_touch_actions_ready, zox_tst_touch_actions_check, 90);
+    zox_tst_set_app("touch_actions");
     zox_tst_add("tooltip_flick", zox_tst_tooltip_flick_ready, zox_tst_tooltip_flick_check, 90);
     zox_tst_set_setup("tooltip_flick", NULL, 1);
     zox_tst_add("free_roam_pose", zox_tst_free_roam_pose_ready, zox_tst_free_roam_pose_check, 60);
     zox_tst_set_setup("free_roam_pose", zox_tst_void_setup, 1);    // the body alone, in the void
+    static const char* app_tests[] = {
+        "action_wheel", "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",
+        "crouch", "free_roam_pose", "game_states", "gamepad_reconnect_keyboard", "gpu_restore_game", "move_feel",
+        "move_feel_10fps", "music_crossfade", "pipeline_syncs", "player_spawn", "player_states", "screenshot",
+        "sky_blend", "spawn_particles", "third_person_moves", "tooltip_flick", "underwater",
+    };
+    for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
+        zox_tst_set_app(app_tests[i]);
+    }
+#endif
 }

@@ -10,7 +10,7 @@ byte3 zox_tst_bdq_at;
 byte zox_tst_bdq_set = 0, zox_tst_bdq_loaded = 0, zox_tst_bdq_cleared = 1;
 
 byte zox_tst_block_data_queue_ready(ecs* world) {
-    const entity air = zox_tst_streamed_air_chunk(world);
+    const entity air = zox_tst_air_chunk(world);
     if (!air) {
         return 0;
     }

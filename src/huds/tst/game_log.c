@@ -144,4 +144,5 @@ void zox_tst_game_log_check(ecs* world) {
 void zox_tsts_game_log(ecs* world) {
     zox_tst_add("game_log", zox_tst_game_log_ready, zox_tst_game_log_check, 90);
     zox_tst_set_setup("game_log", NULL, 1);
+    zox_tst_set_app("game_log");
 }

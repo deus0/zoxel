@@ -27,7 +27,7 @@ void import_activations(ecs* world) {
         [in] vrays.RaycastVoxelData,
         [in] vrays.RaycastRange,
     );
-#ifdef zox_tests
+#if defined(zox_tests) && !defined(zox_module_universe)
     zox_tsts_activations(world);
 #endif
 }

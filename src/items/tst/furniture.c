@@ -26,7 +26,7 @@ static inline entity zox_tst_fplace_block(ecs* world, entity realm, entity tag) 
 }
 
 byte zox_tst_furniture_place_ready(ecs* world) {
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }

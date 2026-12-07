@@ -13,3 +13,15 @@ byte can_place_icon_in_item_frame(ecs* world, entity frame, entity data) {
         return 1;
     }
 }
+
+void data_ui_item_event(ecs* world, ClickEventData event) {
+    const entity mouse = get_player_data_mouse(world, event.clicker);
+    if (!zox_valid(mouse)) {
+        return;
+    }
+    const entity mouse_data = zox_get_link(world, mouse, DataLink);
+    if (!can_place_icon_in_item_frame(world, zox_get_parent(world, event.clicked), mouse_data)) {
+        return;
+    }
+    data_ui_click_transfer(world, mouse, event.clicked);
+}

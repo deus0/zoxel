@@ -1,20 +1,14 @@
 entity dbg_chunk;
 
-extern entity get_linked_character(ecs*, entity);
-
-void select_dbg_chunk(ecs* world) {
-
-    entity player = dbg_player;
-    if (!zox_valid(player)) {
+void select_dbg_chunk(ecs* world, entity raycaster) {
+    if (!zox_valid(raycaster)) {
         return;
     }
 
-    entity character = get_linked_character(world, player);
-    if (!zox_valid(character)) {
+    const RaycastVoxelData* data = zox_get(raycaster, RaycastVoxelData);
+    if (!data) {
         return;
     }
-
-    const RaycastVoxelData* data = zox_get(character, RaycastVoxelData);
 
     if (dbg_chunk != data->chunk) {
         dbg_chunk = data->chunk;
@@ -42,15 +36,3 @@ void refresh_dbg_chunk2(ecs* world) {
     zox_add(dbg_chunk, BuildMesh);
     zox_log("Triggered BuildMesh [%s]", zox_get_name(dbg_chunk));
 }
-
-/*void key_down_dbg_chunk(ecs *world, int32_t keycode) {
-    if (keycode == zox_key_f) {
-        select_dbg_chunk(world);
-    }
-    if (keycode == zox_key_g) {
-        refresh_dbg_chunk(world);
-    }
-    if (keycode == zox_key_h) {
-        refresh_dbg_chunk2(world);
-    }
-}*/

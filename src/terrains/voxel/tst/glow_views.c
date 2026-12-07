@@ -96,7 +96,7 @@ static inline void zox_tst_gviews_build_cave(ecs* world, entity chunk) {
 
 // builds its scene, waits for its lit mesh to upload (and the lamp's model to spawn), then saves each view
 byte zox_tst_gviews_ready(ecs* world, byte lamp) {
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }

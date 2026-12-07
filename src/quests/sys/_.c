@@ -1,4 +1,5 @@
 #include "character.c"
+#include "dialogue.c"
 #include "marker.c"
 
 void zox_systems_quests(ecs* world) {
@@ -8,6 +9,12 @@ void zox_systems_quests(ecs* world) {
         [in] characters.GenerateCharacter,
         [none] characters.Character,
         [none] players.PlayerCharacter,
+    );
+    zox_system_1(
+        character_dialogue_system,
+        zoxp_spawn,
+        [in] characters.GenerateCharacter,
+        [none] characters.Character,
     );
     zox_system_1(
         marker_spawn_system,

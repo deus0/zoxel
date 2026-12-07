@@ -1,5 +1,3 @@
-extern void set_character3_npc(ecs* world, entity c, byte npc);
-
 void toggle_autoroam(ecs *world) {
     /*if (keycode != zox_key_g) {
         return;

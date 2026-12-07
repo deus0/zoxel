@@ -42,9 +42,6 @@ entity zox_tst_blocks_add(ecs* world, entity manager, byte material, color fill)
 }
 
 entity zox_tst_blocks_tilemap(ecs* world, entity manager) {
-    if (!zox_valid(shader_textured3D) || !zox_getv(shader_textured3D, ShaderGPULink).x) {
-        return 0;
-    }
     const entity tilemap = spawn_tilemap(world, prefab_tilemap, manager);
     zox_link(world, manager, Tilemap, tilemap);
     const BlockLinks* blocks = zox_get(manager, BlockLinks);

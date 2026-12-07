@@ -56,7 +56,8 @@ entity spawn_menu_actions(
         position,
         frame_id,
         0,
-        action_index);
+        action_index,
+        (ClickEvent) { data_ui_action_event });
     zox_add(e, MenuActions);
     if (zox_huds3D) {
         zox_link(world, e, FollowTargetLink, zox_get_link(world, player, CameraLink));
@@ -64,8 +65,4 @@ entity spawn_menu_actions(
     }
     spawn_castbar(world, e, character, frame_size, label_font_size);
     return e;
-}
-
-byte is_action_frame(ecs* world, entity frame) {
-    return zox_valid(frame) && zox_has(frame, ActionFrame);
 }

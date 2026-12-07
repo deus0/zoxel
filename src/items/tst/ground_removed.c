@@ -10,7 +10,7 @@ int3 zox_tst_ground_cells[3];   // grass, a flower, a solid block
 
 byte zox_tst_ground_removed_ready(ecs* world) {
     // an all air chunk (src/terrains/voxel/tst/air_chunk.c): no game, no player
-    const entity air = zox_tst_streamed_air_chunk(world);
+    const entity air = zox_tst_air_chunk(world);
     if (!air) {
         return 0;
     }

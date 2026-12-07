@@ -1,5 +1,3 @@
-extern const double game_spawn_terrain_delay;
-
 void game_state_terrain(ecs* world, entity game, byte state) {
     if (state == zox_game_state_the_clean) {
         local_terrain = 0;

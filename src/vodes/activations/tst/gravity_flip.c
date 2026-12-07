@@ -18,7 +18,7 @@ static inline byte zox_tst_gflip_at(int x, int y, int z) {
 }
 
 byte zox_tst_gravity_flip_ready(ecs* world) {
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }

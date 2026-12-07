@@ -3,7 +3,7 @@
 //  - a character (character.c) on a brick floor in an air chunk (air_chunk.c, no game, no player): the floor at y 3,
 //    a step a block higher (y 4, x 8..13) and a wall across x 8 (z 2..13, y 5..8) with a gap at z 7, y 5 and 6
 //    (air 2 blocks tall, solid under and over it)
-//  - walked at it along +x, pushed as the player's controls push (player3d_move_system: a force up to its top speed),
+//  - walked at it along +x at a fixed 60fps, pushed as the player's controls push (a force up to its top speed),
 //    facing it, at the gap's middle (zox_tst_step_gap_off=<blocks> off it)
 //  - once against the step, jump held (JumpState triggered whenever CanJump, as the player's controls do;
 //    zox_tst_step_gap_run=1 holds it all the way, a running jump)
@@ -16,6 +16,7 @@ byte zox_tst_step_gap_stage = 0;
 double zox_tst_step_gap_time = 0;
 float zox_tst_step_gap_x = 0, zox_tst_step_gap_y = 0, zox_tst_step_gap_top = 0;
 int zox_tst_step_gap_jumps = 0;
+zox_tst_clock zox_tst_step_gap_clock;
 
 static inline byte zox_tst_step_gap_at(int x, int y, int z) {
     if (y == 3) {
@@ -28,7 +29,14 @@ static inline byte zox_tst_step_gap_at(int x, int y, int z) {
 }
 
 byte zox_tst_step_gap_ready(ecs* world) {
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    if (!zox_tst_step_gap_clock.dt) {
+        if (!zox_tst_clock_prepare(&zox_tst_step_gap_clock, zox_tst_physics_dt)) {
+            return 0;
+        }
+    } else {
+        zox_tst_clock_tick(&zox_tst_step_gap_clock);
+    }
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }
@@ -42,12 +50,12 @@ byte zox_tst_step_gap_ready(ecs* world) {
             }
         }
         zox_tst_step_gap_stage = 1;
-        zox_tst_step_gap_time = zox_current_time;
+        zox_tst_step_gap_time = zox_tst_step_gap_clock.time;
         return 0;
     }
     if (zox_tst_step_gap_stage == 1) {
         zox_tst_waiting = "the step and wall to be built";
-        if (zox_current_time - zox_tst_step_gap_time < 1 || zox_has(chunk, ChunkUpdate)) {
+        if (zox_tst_step_gap_clock.time - zox_tst_step_gap_time < 1 || zox_has(chunk, ChunkUpdate)) {
             return 0;
         }
         zox_tst_step_gap_stage = 2;
@@ -76,8 +84,21 @@ byte zox_tst_step_gap_ready(ecs* world) {
         zox_setv(e, Position3D, position);
         zox_setv(e, Rotation3D, quaternion_from_euler((float3) { 0, -90 * degreesToRadians, 0 }));
         zox_tst_step_gap_stage = 3;
-        zox_tst_step_gap_time = zox_current_time;
+        zox_tst_step_gap_time = zox_tst_step_gap_clock.time;
         return 0;
+    }
+    if (zox_tst_step_gap_stage == 3 && zox_tst_step_gap_x > 10.5f) {
+        zox_tst_step_gap_stage = 4;
+        zox_tst_step_gap_time = zox_tst_step_gap_clock.time;
+    }
+    if (zox_tst_step_gap_stage == 4) {
+        zox_tst_waiting = "the character to land on the step past the gap";
+        float3 velocity = zox_getv(e, Velocity3D);
+        velocity.x = 0;
+        velocity.z = 0;
+        zox_setv(e, Velocity3D, velocity);
+        zox_setv(e, Acceleration3D, float3_zero);
+        return zox_getv(e, Grounded) == ground_state_grounded || zox_tst_step_gap_clock.time - zox_tst_step_gap_time > 2;
     }
     zox_tst_waiting = "the character to jump into the gap";
     if (zox_tst_step_gap_y > zox_tst_step_gap_top) {
@@ -90,7 +111,7 @@ byte zox_tst_step_gap_ready(ecs* world) {
     }
     // up against the step first (stopped by it), then jump held, as a player walks up and jumps
     //  (zox_tst_step_gap_run=1: jump held all the way, a running jump)
-    const byte against = zox_tst_step_gap_x > 7.6f || getenv("zox_tst_step_gap_run");
+    const byte against = zox_tst_step_gap_x + b.x / scale >= 8 - 0.001f || getenv("zox_tst_step_gap_run");
     if (against && zox_getv(e, CanJump)) {
         zox_setv(e, JumpState, jump_state_trigger);
         zox_tst_step_gap_jumps++;
@@ -100,18 +121,19 @@ byte zox_tst_step_gap_ready(ecs* world) {
     if (zox_getv(e, Velocity3D).x < 1.4f) {
         zox_getm(e, Acceleration3D)->value.x += 19;
     }
-    return zox_tst_step_gap_x > 10.5f || zox_current_time - zox_tst_step_gap_time > 5;
+    return zox_tst_step_gap_x > 10.5f || zox_tst_step_gap_clock.time - zox_tst_step_gap_time > 5;
 }
 
 void zox_tst_step_gap_check(ecs* world) {
+    zox_tst_clock_check(&zox_tst_step_gap_clock, "step_gap");
     const entity e = zox_tst_body;
     const float3 bounds = zox_valid(e) ? zox_getv(e, Bounds3D) : float3_zero;
     const float scale = zox_getv(zox_tst_world_terrain, BlockScale);
     zox_log("[tst] [metric] step_gap at x [%.2f] feet y [%.2f] (highest [%.2f]), [%i] jumps, the body [%.3f] tall, block scale [%.3f]",
         zox_tst_step_gap_x, zox_tst_step_gap_y, zox_tst_step_gap_top, zox_tst_step_gap_jumps, bounds.y * 2 / scale, scale);
-    zox_tst_check(zox_tst_step_gap_stage == 3, "the test stopped at stage [%i]", zox_tst_step_gap_stage);
+    zox_tst_check(zox_tst_step_gap_stage == 4, "the test stopped at stage [%i]", zox_tst_step_gap_stage);
     zox_tst_check(zox_tst_step_gap_x > 9.5f, "stuck at x [%.2f], the wall is at 8 to 9", zox_tst_step_gap_x);
-    zox_tst_check(zox_tst_step_gap_y > 4.9f, "its feet at y [%.2f], not on the step (5)", zox_tst_step_gap_y);
+    zox_tst_check(fabsf(zox_tst_step_gap_y - 5) < 0.03f, "its feet at y [%.2f], not landed on the step (5)", zox_tst_step_gap_y);
 }
 
 void zox_tsts_step_gap(ecs* world) {

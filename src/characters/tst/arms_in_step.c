@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: arms_in_step, a character's arms swing in step after one was raised (bones/sys/arm_control.c)
 //  - walking (WalkState held), raises the player's shoulder 0.7s (as attacking does), lowers it, swings a while
 //  - its two shoulders swing mirrored: their swing angles (x) sum near 0
@@ -55,3 +56,4 @@ void zox_tst_arms_in_step_check(ecs* world) {
 void zox_tsts_arms_in_step(ecs* world) {
     zox_tst_add("arms_in_step", zox_tst_arms_in_step_ready, zox_tst_arms_in_step_check, 120);
 }
+#endif

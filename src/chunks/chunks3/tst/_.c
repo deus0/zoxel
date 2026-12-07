@@ -9,6 +9,7 @@
 #include "gpu_mesh.c"
 #include "gpu_vox_colors.c"
 #include "debug_octree.c"
+#include "mesh_unique.c"
 
 void zox_tests_chunks3(ecs* world) {
     // test_nodes(world, 1000, 5);

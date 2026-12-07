@@ -69,6 +69,7 @@ static inline void zox_tst_sf_generate(ecs* world, entity chunk) {
         set_clean_VoxelNode(voxels, depth, (byte3) { 8, 8, 8 }, zox_tst_sf_glow);
     }
     zox_octree_lock_end(lock);
+    zox_add(chunk, ChunkUpdate);
     zox_setv(chunk, GenerateChunk, zox_generate_terrain_sunlight);
 }
 
@@ -147,7 +148,31 @@ static inline void zox_tst_sf_respawn(ecs* world, int x, byte depth) {
 }
 
 static inline byte zox_tst_sf_settled(ecs* world) {
-    return zox_tst_sf_parent && !zox_tst_chunks_busy(world, zox_tst_sf_parent);
+    if (!zox_tst_sf_parent || zox_tst_chunks_busy(world, zox_tst_sf_parent)) {
+        return 0;
+    }
+    for (int i = 0; i < zox_tst_sf_chunks_count; i++) {
+        const entity chunk = zox_tst_sf_chunks[i];
+        if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode) ||
+            (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk)))
+        {
+            continue;
+        }
+        entity materials[zox_block_materials];
+        if (get_chunk_materials(world, chunk, materials)) {
+            continue;
+        }
+        const entity manager = zox_get_link(world, chunk, BlockManagerLink);
+        if (!zox_valid(manager)) {
+            return 0;
+        }
+        byte data[256];
+        get_block_materials(world, manager, data);
+        if (get_node_materials(zox_get(chunk, VoxelNode), data) >> 1) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 static inline void zox_tst_sf_generating(ecs* world) {

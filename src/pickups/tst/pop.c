@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: pickup_pop, a dropped item pops: it hops a little away from where it dropped, then rests
 //  - drops an item beside the player (spawn_item_world_from_meta, what block and character drops use)
 //  - mid pop it's above where it dropped (the hop)
@@ -88,3 +89,5 @@ void zox_tsts_pop(ecs* world) {
     zox_tst_add("pickup_pop", zox_tst_pickup_pop_ready, zox_tst_pickup_pop_check, 90);
     zox_tst_set_setup("pickup_pop", zox_tst_level_setup, 0);
 }
+
+#endif

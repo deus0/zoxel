@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: window_toggle, windows pop in and out (ui/windows/ins/window.c, ui/fun/pop.c, toggle.c), the id window
 //  - toggled open it pops in (its scale from 0 to 1), it has a close button
 //  - toggled again it pops out (UIClosing) and is deleted once it has
@@ -72,4 +73,6 @@ void zox_tst_window_toggle_check(ecs* world) {
 void zox_tsts_window_toggle(ecs* world) {
     zox_tst_add("window_toggle", zox_tst_window_toggle_ready, zox_tst_window_toggle_check, 120);
     zox_tst_set_setup("window_toggle", zox_tst_level_setup, 0);
+    zox_tst_set_app("window_toggle");
 }
+#endif

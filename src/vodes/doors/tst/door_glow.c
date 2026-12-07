@@ -26,7 +26,7 @@ static inline void zox_tst_dglow_read(ecs* world, entity chunk, byte s) {
 }
 
 byte zox_tst_door_glow_ready(ecs* world) {
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }

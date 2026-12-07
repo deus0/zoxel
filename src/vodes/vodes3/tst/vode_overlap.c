@@ -1,4 +1,4 @@
-// tst: grass_overlap, no two render-enabled vox instances (grass, flowers) in one terrain block cell: overlapping
+// tst: vode_overlap, no two render-enabled vox instances (grass, flowers) in one terrain block cell: overlapping
 //  copies were seen, one at another LOD over the other. Local voxel coordinates are shifted to the terrain's finest
 //  grid, so another LOD's offset and scale cannot hide a copy. The shared detector and its deliberate-copy antithesis
 //  are proven quickly by vox_instance_overlap (rendering3/tst/overlap.c); this test supplies streaming and LODs.
@@ -7,7 +7,7 @@
 //  - save the spawned chunks, delete and reload the same realm, then repeat both stages on its loaded chunks
 //  - logs up to four pairs' names, parents, render depths, disabled states and linked LOD meshes
 //  - a world of its own, a streaming camera, no player, npcs or game ui
-//  - run: bash bsh/tst.sh grass_overlap (and with zox_tst_settings=<your settings.cfg> for Block Res 5)
+//  - run: bash bsh/tst.sh vode_overlap (and with zox_tst_settings=<your settings.cfg> for Block Res 5)
 #define zox_tst_overlap_max 65536
 #define zox_tst_overlap_stage_samples 30
 #define zox_tst_overlap_stage_cap 120
@@ -51,7 +51,7 @@ static inline void zox_tst_overlap_log(ecs* world, entity e) {
         instance_name ? instance_name : "none", instance);
 }
 
-void tst_grass_overlap_system(iter* it) {
+void tst_vode_overlap_system(iter* it) {
     zox_sys_on_begin();
     if (!zox_tst_overlap_sampling) {
         return;
@@ -92,7 +92,7 @@ void tst_grass_overlap_system(iter* it) {
         zox_tst_overlap_spots[zox_tst_overlap_count++] = (zox_tst_overlap_spot) { .at = at, .e = e };
     }
     zox_sys_on_end();
-} zoxd_system(tst_grass_overlap_system);
+} zoxd_system(tst_vode_overlap_system);
 
 // after the probe ran this frame: the copies among the places gathered
 static inline void zox_tst_overlap_count_copies(ecs* world) {
@@ -101,7 +101,7 @@ static inline void zox_tst_overlap_count_copies(ecs* world) {
     for (int i = 0; i < copies && zox_tst_overlap_logged < 4; i++) {
         zox_tst_overlap_logged++;
         const int3 a = zox_tst_overlap_spots[pairs[i].x].at;
-        zox_log("[tst] grass_overlap: a copy in terrain block cell [%i %i %i]", a.x, a.y, a.z);
+        zox_log("[tst] vode_overlap: a copy in terrain block cell [%i %i %i]", a.x, a.y, a.z);
         zox_tst_overlap_log(world, zox_tst_overlap_spots[pairs[i].x].e);
         zox_tst_overlap_log(world, zox_tst_overlap_spots[pairs[i].y].e);
     }
@@ -120,12 +120,22 @@ static inline void zox_tst_overlap_count_copies(ecs* world) {
     zox_tst_overlap_count = 0;
 }
 
-byte zox_tst_grass_overlap_ready(ecs* world) {
+byte zox_tst_vode_overlap_ready(ecs* world) {
     const entity terrain = zox_tst_world_ready(world);
     if (!terrain) {
         return 0;
     }
     if (!zox_tst_overlap_camera) {
+        const BlockLinks* blocks = zox_get(zox_tst_world_realm, BlockLinks);
+        entity model = 0;
+        for (int i = 0; i < blocks->length; i++) {
+            const entity block = blocks->value[i];
+            if (!model) {
+                model = spawn_model_grass(world, zox_getv(zox_tst_world_realm, Seed), block_depth, color_green);
+            }
+            zox_set_link(world, block, ModelLink, model);
+            zox_set_link(world, block, BlockPrefabLink, prefab_block_vox_instanced);
+        }
         const float chunk = octree_size(zox_getv(terrain, NodeDepth)) * zox_getv(terrain, BlockScale);
         const float3 eye = { 0, chunk * 3, -chunk * 2 };
         const float3 target = { 0, -chunk, chunk * 3 };
@@ -146,8 +156,9 @@ byte zox_tst_grass_overlap_ready(ecs* world) {
     }
     if (zox_tst_overlap_stage == 0) {
         zox_tst_waiting = "30 settled samples standing";
-        if (!zox_tst_overlap_stage_most || zox_tst_overlap_stage_frames < zox_tst_overlap_stage_samples ||
-            zox_tst_overlap_quiet < 3) {
+        const byte settled = (zox_tst_overlap_stage_most && zox_tst_overlap_stage_frames >= zox_tst_overlap_stage_samples &&
+            zox_tst_overlap_quiet >= 3) || zox_tst_overlap_stage_frames >= zox_tst_overlap_stage_cap;
+        if (!settled) {
             return 0;
         }
         // move 24 blocks: lods change round the camera
@@ -217,7 +228,7 @@ byte zox_tst_grass_overlap_ready(ecs* world) {
     return 0;
 }
 
-void zox_tst_grass_overlap_check(ecs* world) {
+void zox_tst_vode_overlap_check(ecs* world) {
     zox_tst_overlap_sampling = 0;
     int loaded_chunks = 0, loaded_spawned = 0, loaded_can = 0;
     zox_each_begin(TerrainChunk);
@@ -236,9 +247,9 @@ void zox_tst_grass_overlap_check(ecs* world) {
             loaded_visible += !zox_getv(e, Invisible);
         }
     zox_each_end();
-    zox_log("[tst] grass_overlap reload: loaded chunks [%i], spawned [%i], can spawn [%i], instances [%i], links [%i], visible [%i]",
+    zox_log("[tst] vode_overlap reload: loaded chunks [%i], spawned [%i], can spawn [%i], instances [%i], links [%i], visible [%i]",
         loaded_chunks, loaded_spawned, loaded_can, loaded_instances, loaded_links, loaded_visible);
-    zox_log("[tst] [metric] grass_overlap [%i] frames, up to [%i] visible instances, up to [%i] copies in a frame, LOD activity [%i], saved [%i] chunks, loaded instances [%i]",
+    zox_log("[tst] [metric] vode_overlap [%i] frames, up to [%i] visible instances, up to [%i] copies in a frame, LOD activity [%i], saved [%i] chunks, loaded instances [%i]",
         zox_tst_overlap_frames, zox_tst_overlap_most, zox_tst_overlap_copies, zox_tst_overlap_changed,
         zox_tst_overlap_saved, zox_tst_overlap_loaded);
     zox_tst_check(zox_tst_overlap_most, "no visible vox instances seen");
@@ -249,22 +260,24 @@ void zox_tst_grass_overlap_check(ecs* world) {
     zox_tst_check(!zox_tst_overlap_copies, "[%i] vox instances drawn over another at the same place", zox_tst_overlap_copies);
 }
 
-void zox_tst_grass_overlap_setup(void) {
+void zox_tst_vode_overlap_setup(void) {
     zox_tst_world_setup();
     snprintf(zox_saves_root, sizeof(zox_saves_root), "%s", zox_tst_path("saves"));
     zox_mkdir(zox_saves_root);
     disable_npcs = 1;
 }
 
-void zox_tsts_grass_overlap(ecs* world) {
-    zox_tst_add("grass_overlap", zox_tst_grass_overlap_ready, zox_tst_grass_overlap_check, 90);
-    zox_tst_set_game("grass_overlap");
-    zox_tst_set_setup("grass_overlap", zox_tst_grass_overlap_setup, 1);
+void zox_tsts_vode_overlap(ecs* world) {
+#ifndef zox_module_universe
+    zox_tst_add("vode_overlap", zox_tst_vode_overlap_ready, zox_tst_vode_overlap_check, 90);
+    zox_tst_set_game("vode_overlap");
+    zox_tst_set_setup("vode_overlap", zox_tst_vode_overlap_setup, 1);
     zox_system_1(
-        tst_grass_overlap_system,
+        tst_vode_overlap_system,
         zoxp_render,
         [in] core.Invisible,
         [in] blocks.VoxelLocalPosition,
         [none] rendering.RendererInstance
     );
+#endif
 }

@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: quest_tracking, the newest quest a character gets is tracked
 //  - gives the character two realm quests the way a give quest dialogue node does
 //      (spawn_quest_doing, then track_quest, see zox_event_give_quest)
@@ -92,3 +93,5 @@ void zox_tsts_quest(ecs* world) {
     zox_tst_add("quest_tracking", zox_tst_quest_tracking_ready, zox_tst_quest_tracking_check, 90);
     zox_tst_set_setup("quest_tracking", zox_tst_level_setup, 0);
 }
+
+#endif

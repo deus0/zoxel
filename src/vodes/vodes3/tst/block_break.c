@@ -72,6 +72,7 @@ static int punched_faces(ecs* world, entity chunk, byte3 pos) {
     return found;
 }
 
+#ifndef zox_module_universe
 static int visible_breaks, break_clear_frames;
 static byte moving_break_test;
 static byte awaiting_first_dispatch;
@@ -385,3 +386,4 @@ static void play_break_check(ecs* world) {
 #endif
     zox_tst_check(play_break_count == 32, "cleared [%i/32] visible player targets", play_break_count);
 }
+#endif

@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: terrain_playtest, a scripted free-roam playtest through the real game, for console-driven visual verification
 //  - spawns a player normally, releases its camera, then moves around and below that terrain
 //  - saves surface, settled, roaming and underside captures, including the first stale underside frame; inspect them
@@ -178,3 +179,4 @@ void zox_tst_terrain_playtest_check(ecs* world) {
         if (file) fclose(file);
     }
 }
+#endif

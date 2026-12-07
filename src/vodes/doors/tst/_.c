@@ -4,6 +4,7 @@
 #include "door_glow.c"
 #include "home_door.c"
 #include "town_light.c"
+#ifndef zox_module_universe
 // tst: doors, a door opens and closes (vodes/doors), in a game near its player (block voxes spawn only while it plays)
 //  - placed (turned a quarter) with ground under it, its block vox spawns closed: its parts solid to collisions
 //  - toggled through its top (a filler): both parts' block data open, collisions pass through both
@@ -181,17 +182,27 @@ void zox_tst_doors_check(ecs* world) {
     zox_tst_check(zox_tst_doors_stage == 5, "it stopped at stage [%i]", zox_tst_doors_stage);
 }
 
+#endif
+
 void zox_tsts_doors(ecs* world) {
+#ifndef zox_module_universe
     zox_tst_add("doors", zox_tst_doors_ready, zox_tst_doors_check, 120);
+#endif
     zox_tst_add("door_light", zox_tst_door_light_ready, zox_tst_door_light_check, 30);
     zox_tst_set_setup("door_light", NULL, 1);
     zox_tst_add("door_save", zox_tst_door_save_ready, zox_tst_door_save_check, 120);
     zox_tst_set_setup("door_save", NULL, 1);
     zox_tst_add("door_glow", zox_tst_door_glow_ready, zox_tst_door_glow_check, 120);
     zox_tst_set_setup("door_glow", NULL, 1);
-    zox_tst_add("home_door_glow", zox_tst_home_door_glow_ready, zox_tst_home_door_glow_check, 150);
     zox_tst_add("door_sky", zox_tst_door_sky_ready, zox_tst_door_sky_check, 30);
     zox_tst_set_setup("door_sky", NULL, 1);
+#ifndef zox_module_universe
+    zox_tst_add("home_door_glow", zox_tst_home_door_glow_ready, zox_tst_home_door_glow_check, 150);
     zox_tst_add("town_light", zox_tst_town_light_ready, zox_tst_town_light_check, 240);
     zox_tst_set_game("town_light");
+    static const char* app_tests[] = { "door_glow", "door_light", "door_save", "door_sky", "doors", "home_door_glow" };
+    for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
+        zox_tst_set_app(app_tests[i]);
+    }
+#endif
 }

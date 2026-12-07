@@ -85,8 +85,8 @@ static void zox_tst_ss_audit(ecs* world, int stage) {
     zox_log("[tst] stream_seams stage [%i]: [%i] borders, [%i] mixed lod, [%i] missing, [%i] hidden, [%i] liquid",
         stage, result.pairs, result.lod_pairs, result.missing, result.extra, result.liquid_pairs);
     zox_tst_check(result.pairs == expected, "stage [%i] checked [%i] borders, expected [%i]", stage, result.pairs, expected);
-    zox_tst_check(!result.unready && !result.unknown, "stage [%i] settled with [%i] unready and [%i] uploading", stage,
-        result.unready, result.unknown);
+    zox_tst_check(!result.unready && !result.unknown, "stage [%i] settled with [%i] unready (generating [%i], no materials [%i], unbuilt [%i]) and [%i] uploading",
+        stage, result.unready, result.unready_why[1], result.unready_why[2], result.unready_why[3], result.unknown);
     zox_tst_check(!result.missing, "stage [%i] has [%i] border cells owed a face", stage, result.missing);
     zox_tst_check(!result.extra, "stage [%i] has [%i] hidden solid faces", stage, result.extra);
     zox_tst_check(!result.extra_liquid, "stage [%i] has [%i] liquid faces between liquids", stage, result.extra_liquid);
@@ -164,7 +164,6 @@ void zox_tst_stream_seams_check(ecs* world) {
         zox_tst_ss_transition_hidden);
 }
 
-extern byte zox_chunks3_atomic_transitions;
 
 void zox_tst_stream_seams_atomic_setup() {
     zox_tst_world_setup();

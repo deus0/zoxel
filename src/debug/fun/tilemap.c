@@ -1,6 +1,3 @@
-extern entity local_terrain;
-extern entity prefab_element;
-extern entity spawn_element_texture(ecs*, entity, entity, int2, int2, float2, byte, entity);
 
 entity dbg_tilemap = 0;
 

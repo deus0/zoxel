@@ -168,5 +168,6 @@ void zox_tsts_elements2() {
 #ifdef zox_sdl3
     zox_tst_add("sdl_text_input", zox_tst_sdl_text_input_ready, zox_tst_sdl_text_input_check, 30);
     zox_tst_set_setup("sdl_text_input", NULL, 1);
+    zox_tst_set_app("sdl_text_input");
 #endif
 }

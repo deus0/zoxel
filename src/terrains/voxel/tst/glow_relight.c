@@ -6,6 +6,7 @@
 //    and the glow stone lights it back (the dark took its light, nothing lit it again)
 //  - loaded: the tunnel's light cleared as a loaded chunk's is, its emitters lit (GenerateEmitterLight): bright again
 //  - run: bash bsh/tst.sh glow_relight
+#ifndef zox_module_universe
 #define zox_tst_room_tunnel 5   // tunnel voxels, x0 to x0 + 4, the glow stone at x0 + 5
 byte zox_tst_relight_stage = 0;
 int zox_tst_relight_settled = 0;
@@ -72,6 +73,7 @@ static inline entity zox_tst_room_chunk(ecs* world, int width, int height, byte 
     return 0;
 }
 
+#endif
 static inline void zox_tst_room_set(ecs* world, entity chunk, byte3 position, byte value, byte data) {
     a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = value, .data = data, .position = position });
 }
@@ -92,6 +94,7 @@ static inline byte zox_tst_room_light(ecs* world, entity chunk, byte3 position) 
     return chunk_light_brightest(world, chunk, zox_getv(chunk, NodeDepth), position);
 }
 
+#ifndef zox_module_universe
 static inline void zox_tst_relight_read(ecs* world, byte* lights) {
     for (byte i = 0; i < zox_tst_room_tunnel; i++) {
         const byte3 p = { zox_tst_relight_at.x + i, zox_tst_relight_at.y, zox_tst_relight_at.z };
@@ -198,3 +201,4 @@ void zox_tst_glow_relight_check(ecs* world) {
     }
     zox_tst_check(zox_tst_relight_lit[2][0] < sunlight, "the sun's still in the covered hole [%i]", zox_tst_relight_lit[2][0]);
 }
+#endif

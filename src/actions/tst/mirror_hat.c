@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: mirror_hat, the mirror (the character window) shows the player as they are: its hat changed, the mirror's too
 //  (rendering3/fun/clones.c mesh_clones_move, bones skeleton_meshes.c swap_skeleton_mesh)
 //  - the mirror opened (huds/dbg/mirror.c), the player's hat taken off (its slot emptied, the body rebuilt)
@@ -85,3 +86,5 @@ void zox_tst_mirror_hat_check(ecs* world) {
     zox_tst_check(zox_tst_mhat_linked, "the mirror's copy isn't linked to the rebuilt mesh");
     zox_tst_check(zox_tst_mhat_same, "the mirror's copy isn't the rebuilt mesh (the old hat)");
 }
+
+#endif

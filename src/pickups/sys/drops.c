@@ -1,13 +1,3 @@
-extern entity spawn_pickup_basic(ecs*, float3);
-extern float item_pickup_scale;
-extern entity2 spawn_pickup_block(ecs*, entity, float3, float);
-extern entity spawn_item_world(ecs*, entity, entity, float3, float);
-extern entity spawn_item_world_from_meta(ecs*, entity, entity, float3, float);
-
-extern entity BodyPart;
-
-// TODO: Move this over to Pickups
-
 // a dying character's body parts, rarely one dropped, more rarely two (it dropped its whole body, the user, 2026-11-23)
 //  - roll is 0 to 99; its other items (gear, its inventory) all drop
 #define drop_body_part_chance 8         // in a hundred, one part

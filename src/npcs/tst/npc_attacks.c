@@ -632,6 +632,8 @@ void zox_tst_aura_poison_check(ecs* world) {
 void zox_tsts_npc_attacks(ecs* world) {
     zox_tst_add("npc_attack_void", zox_tst_npc_attack_void_ready, zox_tst_npc_attack_void_check, 30);
     zox_tst_set_setup("npc_attack_void", zox_tst_world_setup, 0);
+    zox_tst_set_app("npc_attack_void");
+#ifndef zox_module_universe
     zox_tst_add("npc_attacks", zox_tst_npc_attacks_ready, zox_tst_npc_attacks_check, 120);
     zox_tst_set_setup("npc_attacks", zox_tst_level_setup, 0);
     zox_tst_set_game("npc_attacks");
@@ -646,4 +648,5 @@ void zox_tsts_npc_attacks(ecs* world) {
     zox_tst_set_setup("shoot_burn", zox_tst_level_setup, 0);
     zox_tst_add("aura_poison", zox_tst_aura_poison_ready, zox_tst_aura_poison_check, 120);
     zox_tst_set_setup("aura_poison", zox_tst_level_setup, 0);
+#endif
 }

@@ -19,7 +19,7 @@ static inline int zox_tst_gcv_frame_count() {
 }
 
 byte zox_tst_gravity_cube_vode_ready(ecs* world) {
-    const entity chunk = zox_tst_streamed_air_chunk(world);
+    const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
         return 0;
     }

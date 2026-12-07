@@ -6,6 +6,8 @@
 #ifdef zox_tests
 #include "ins/visual_tests_tst.c"
 #include "ins/gizmos_tst.c"
+#include "ins/split_huds_tst.c"
+#include "ins/map_markers_tst.c"
 #endif
 
 void dispose_debug(ecs* world, void* ctx) {
@@ -31,9 +33,22 @@ void import_debug(ecs* world) {
     register_gizmos_settings(world);
     register_debug_commands(world);
 #ifdef zox_tests
+#ifndef zox_module_universe
     zox_tst_add("visual_tests", zox_tst_visual_tests_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("visual_tests", NULL, 1);
     zox_tst_add("gizmo_settings", zox_tst_gizmo_settings_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("gizmo_settings", NULL, 1);
+    zox_tst_add("coop_map_markers", zox_tst_coop_map_markers_ready, zox_tst_coop_map_markers_check, 120);
+    zox_tst_set_setup("coop_map_markers", zox_tst_split_screen_huds_setup, 0);
+    zox_tst_add("coop_map_markers_flight", zox_tst_coop_map_markers_ready, zox_tst_coop_map_markers_flight_check, 120);
+    zox_tst_set_setup("coop_map_markers_flight", zox_tst_coop_map_markers_flight_setup, 0);
+    zox_tst_set_game("coop_map_markers_flight");
+    zox_tst_add("split_screen_huds", zox_tst_split_screen_huds_ready, zox_tst_split_screen_huds_check, 120);
+    zox_tst_set_setup("split_screen_huds", zox_tst_split_screen_huds_setup, 0);
+    zox_tst_set_game("split_screen_huds");
+    zox_tst_set_app("visual_tests");
+    zox_tst_set_app("gizmo_settings");
+    zox_tst_set_app("coop_map_markers");
+#endif
 #endif
 }

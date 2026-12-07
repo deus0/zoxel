@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: aesthetic_town, the readme's screenshots from a town's wall, to refresh them as the game grows
 //  - the town nearest the player (any region), the wall across from its gate, the camera freed (as free roam does) onto it:
 //      wall: along the wall top, the player standing on it, the town to one side, the wild to the other
@@ -250,3 +251,4 @@ void zox_tst_aesthetic_particles_check(ecs* world) {
         zox_tst_aesthetic_particles_bursts);
     zox_tst_check(zox_tst_aesthetic_particles_frames >= 10, "the gif has [%i] frames", zox_tst_aesthetic_particles_frames);
 }
+#endif

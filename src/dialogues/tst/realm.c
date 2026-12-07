@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // TODO: Spawn UI on keypress, with Node Process - cycle through tree with key presses too
 entity test_dialogue_run;
 entity test_dialogue_ui;
@@ -73,3 +74,5 @@ void zox_tst_spawn_dialogue(ecs *world, ClickEventData data) {
     // zox_setv(test_dialogue_ui, DialogueProcessLink, test_dialogue_run);
     // zox_setv(character, DialogueProcessLink, test_dialogue_run);
 }
+
+#endif

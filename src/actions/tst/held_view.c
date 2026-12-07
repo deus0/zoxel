@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: held_view, a held block from first person, to look at and checked (actions/sys/hold.c, bones/ik/sys/swing.c)
 //  - holds a plain block (a cube, as held_block), raised; first person looking down 25, level, up 50: a screenshot each,
 //    tst/held_view_down.ppm, held_view_level.ppm, held_view_up.ppm (--nohud from tst.sh)
@@ -113,3 +114,5 @@ void zox_tst_held_view_check(ecs* world) {
         zox_tst_check(u.y > 0.82f, "[%s]: the block isn't upright, its up [%.2f %.2f %.2f]", zox_tst_hv_names[v], u.x, u.y, u.z);
     }
 }
+
+#endif

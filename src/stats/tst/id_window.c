@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: id_window, the player's id window: who they are a line each, their name first (stats/ui/ins/id.c)
 //  - unmade data reads none, a linked race reads its name (RaceLink)
 //  - its mug shot, a render frame of its head (stats/ui/ins/mugshot.c)
@@ -65,4 +66,6 @@ void zox_tst_id_window_check(ecs* world) {
 void zox_tsts_id_window(ecs* world) {
     zox_tst_add("id_window", zox_tst_id_window_ready, zox_tst_id_window_check, 120);
     zox_tst_set_setup("id_window", zox_tst_level_setup, 0);
+    zox_tst_set_app("id_window");
 }
+#endif

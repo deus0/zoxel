@@ -26,9 +26,9 @@
 void import_beds(ecs* world) {
     zox_module(beds);
     zox_components_beds(world);
-    zox_on_add(on_sleeping, [none] beds.Sleeping);
+    zox_on_add(on_sleeping, [none] characters.Sleeping);
     zox_on_add(on_waking, [none] beds.Waking);
-    zox_on_add(on_sleeper_died, [none] core.Dead, [none] beds.Sleeping);
+    zox_on_add(on_sleeper_died, [none] core.Dead, [none] characters.Sleeping);
     zox_system(
         sleep_motion_system,
         zoxp_physics,
@@ -37,7 +37,7 @@ void import_beds(ecs* world) {
         [out] transforms3.Rotation3D,
         [out] ?physics3.Velocity3D,
     );
-#ifdef zox_tests
+#if defined(zox_tests) && !defined(zox_module_universe)
     zox_tsts_beds(world);
 #endif
 }

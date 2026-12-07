@@ -1,5 +1,3 @@
-extern double terrain_frequency;
-
 byte realm_colors_count = 8;
 
 /*void generate_colors_old(lint seed, Colors *colors) {

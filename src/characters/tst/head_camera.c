@@ -1,3 +1,4 @@
+#ifndef zox_module_universe
 // tst: head_camera, the first person camera sits at the face: screenshots looking down and up
 //  (tst/head_down.ppm, tst/head_up.ppm) to look at, the head's own voxels shouldn't fill the view
 //  - run: bash bsh/tst.sh head_camera (no hud: tst.sh adds --nohud)
@@ -67,3 +68,4 @@ void zox_tsts_head_camera(ecs* world) {
     zox_tst_add("head_camera", zox_tst_head_camera_ready, zox_tst_head_camera_check, 120);
     zox_tst_set_setup("head_camera", zox_tst_level_setup, 0);
 }
+#endif

@@ -2,11 +2,6 @@
 byte zox_dbg_extraheads = 0; // 16;
 
 // TODO: Spawn location of head: Half chest + half head sizes, minus half head size (cornered spawn location)
-extern void add_tag_hat_slot(ecs*, entity);
-extern void add_tag_shirt_slot(ecs*, entity);
-extern void add_tag_shorts_slot(ecs*, entity);
-extern void add_tag_shoe_slot(ecs*, entity);
-extern entity spawn_equip_slot(ecs* world, entity parent, byte anchor, byte slot_type);
 
 // NOTE: Spawns in body parts from Realm
 void character_body_spawn_system(iter* it) {

@@ -1,5 +1,3 @@
-extern byte zox_maps_flip_x;
-extern byte zox_maps_flip_z;
 
 // NOTE: Simply creates a height texture from tunks
 void heights_texture_system(iter* it) {

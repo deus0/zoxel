@@ -1,6 +1,4 @@
 entity dbg_tst_streamer;
-extern entity zox_dbg_terrain;
-extern entity zox_dbg_spawn_terrain(ecs*);
 
 void zox_dbg_spawn_streamer(ecs* world, ClickEventData data) {
     entity player = zox_valid(data.clicker) ? data.clicker : dbg_player;

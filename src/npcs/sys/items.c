@@ -26,8 +26,6 @@ void add_item_to_inventory(
     }
 }
 
-extern entity Hat;
-
 // NOTE: For NPC item drops
 void character_items_spawn_system(iter* it) {
     zox_sys_on_begin();

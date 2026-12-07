@@ -1,4 +1,3 @@
-extern entity get_linked_character(ecs*, entity);
 entity zox_tst_character3_particles;
 
 void tst_spawn_character3_particles(

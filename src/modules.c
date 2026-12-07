@@ -68,26 +68,29 @@
 #include "bones/_.c"
 #include "particles/_.c"
 #include "tunks/_.c"
-
-#include "biomes/_.c"
-#include "sky/_.c"
-#include "terrains/_.c"
-
-#include "heights/_.c"
 #include "vrays/_.c"
 
+#include "biomes/_.c"
+#include "dialogues/_.c"
+#include "sky/_.c"
+
+#include "terrains/_.c"
+
 #include "characters/_.c"
-#include "vegetation/_.c"
+#include "heights/_.c"
 
 #include "combat/_.c"
 #include "markers/_.c"
+#include "vegetation/_.c"
+
 #include "mountains/_.c"
+#include "projectiles/_.c"
 #include "towns/_.c"
 
 #include "huds/_.c"
-#include "projectiles/_.c"
 
 #include "editor/_.c"
+#include "maps/_.c"
 #include "stats/_.c"
 
 #include "items/_.c"
@@ -97,17 +100,12 @@
 #include "parts/_.c"
 #include "vodes/_.c"
 
-#include "dungeons/_.c"
-#include "equipment/_.c"
-
 #include "actions/_.c"
+#include "dungeons/_.c"
 
 #include "ai/_.c"
 #include "pickups/_.c"
 #include "quests/_.c"
-
-#include "dialogues/_.c"
-#include "maps/_.c"
 
 #include "controllers/_.c"
 #include "npcs/_.c"
@@ -182,26 +180,29 @@ void import_zox(ecs* world) {
     zox_add_module(bones);
     zox_add_module(particles);
     zox_add_module(tunks);
-
-    zox_add_module(biomes);
-    zox_add_module(sky);
-    zox_add_module(terrains);
-
-    zox_add_module(heights);
     zox_add_module(vrays);
 
+    zox_add_module(biomes);
+    zox_add_module(dialogues);
+    zox_add_module(sky);
+
+    zox_add_module(terrains);
+
     zox_add_module(characters);
-    zox_add_module(vegetation);
+    zox_add_module(heights);
 
     zox_add_module(combat);
     zox_add_module(markers);
+    zox_add_module(vegetation);
+
     zox_add_module(mountains);
+    zox_add_module(projectiles);
     zox_add_module(towns);
 
     zox_add_module(huds);
-    zox_add_module(projectiles);
 
     zox_add_module(editor);
+    zox_add_module(maps);
     zox_add_module(stats);
 
     zox_add_module(items);
@@ -211,17 +212,12 @@ void import_zox(ecs* world) {
     zox_add_module(parts);
     zox_add_module(vodes);
 
-    zox_add_module(dungeons);
-    zox_add_module(equipment);
-
     zox_add_module(actions);
+    zox_add_module(dungeons);
 
     zox_add_module(ai);
     zox_add_module(pickups);
     zox_add_module(quests);
-
-    zox_add_module(dialogues);
-    zox_add_module(maps);
 
     zox_add_module(controllers);
     zox_add_module(npcs);
