@@ -4,6 +4,14 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-07
+- [x] Navigation input and selection: dpad buttons now feed the same layout-space navigation as either analogue stick,
+  including held-button repeats. Scrolled-out rows remain selectable and scroll into view. Slider prefabs now include
+  `Selectable`, selection state and selected colours; the shared colour systems show the selection. Generic Back was
+  verified through the real B-release close-window path, with no production change needed. Isolated `navigation_spatial`
+  passes 10 checks, `navigation_scroll` 2, `navigation_slider` 4 and `navigation_cancel` 2; the UI suite passes 11/11
+- [x] Save presence and malformed settings: `has_save_game_directory` now requires an actual realm subdirectory instead
+  of accepting an empty game folder, so Continue is hidden without one. Non-finite floats such as NaN are rejected by
+  the shared setting setter, preserving the last good value. `save_roundtrip` passes 6 checks and the Saves suite 2/2
 - [x] Generated dependency/test docs: the hand-maintained module dependency allow-list is removed. The shell wrapper
   derives temporary validation dependencies from generated module order and deletes them afterward. `module_deps_doc.sh`
   generates `doc/stats/dependencies.md` from source. The generated test report moved to `doc/stats/tests.md`, with the

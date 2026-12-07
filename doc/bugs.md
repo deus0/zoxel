@@ -111,6 +111,9 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### Rendering
 
+- Grass outline issues (play test 2026-12-07): the existing slime/character `outline_views` test passes; add a grass
+  model to that fixture or capture the failing view to isolate its mesh/material path
+
 
 ### UI, editor and input
 
@@ -119,6 +122,12 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 
 ### Gameplay and physics
+
+- NPCs stuck and not moving (play test 2026-12-07): `npc_leash` passes and its wandering NPC moves home. Need the
+  situation that stalls it (after dialogue, loading, a chunk edge or geometry), then test that state directly
+- Player rotation snapping while walking (play test 2026-12-07): the current character turn is torque-driven and the
+  orbit camera follows by the shortest arc. Need whether it is the body or camera, first or third person, and a frame
+  rate/input capture that shows the snap
 
 
 ### Generation and towns
@@ -134,6 +143,10 @@ From playing the game: confirm, reproduce in a test, then fix.
   scaled at 72 fps, the body now leans its spine first (xr_lean_angle_max); check again in the headset
 
 ### Platforms
+
+- Android repeatedly crashing on open after an earlier crash (play test 2026-12-07): a malformed-settings bug is fixed
+  (non-finite floats no longer replace good values), but the original crash's cause is unconfirmed. Need its adb log or
+  crashing settings file; repeated startup after a crash still needs device verification
 
 - Steam Deck controller (from the old bug list, unchecked since): R3 acts as start, the analogue triggers (RT, LT)
   don't work as buttons

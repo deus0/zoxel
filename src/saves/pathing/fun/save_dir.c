@@ -157,8 +157,13 @@ byte create_new_save_directory(const char *game) {
 byte has_save_game_directory(const char *game) {
     char path[max_path_characters];
     get_save_directory(game, path, sizeof(path));
-    // zox_log(" > save path is [%s]\n", path)
-    return has_path_directory(path);
+    char** dirs = NULL;
+    byte count = 0;
+    if (get_dirs(path, &dirs, &count) != 0) {
+        return 0;
+    }
+    free_dirs(dirs, count);
+    return count > 0;
 }
 
 byte delete_save_directory(const char *game) {

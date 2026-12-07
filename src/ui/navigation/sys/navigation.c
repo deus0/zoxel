@@ -1,8 +1,6 @@
 // an element's centre in the canvas's shared layout coordinates, accumulating its parents' layout and anchors
 static inline byte navigation_centre(ecs* world, entity canvas, entity e, float2* centre) {
-    if (!zox_has(e, LayoutPosition) || !zox_has(e, LayoutSize) ||
-        (zox_has(e, Invisible) && zox_getv(e, Invisible)))
-    {
+    if (!zox_has(e, LayoutPosition) || !zox_has(e, LayoutSize)) {
         return 0;
     }
     float2 position = int2_to_float2(zox_getv(e, LayoutPosition));
@@ -152,6 +150,15 @@ void element_navigation_system(iter* it) {
                 float2 stick = zox_getv(e3, ZeviceStick);
                 left_stick.x += stick.x;
                 left_stick.y += stick.y;
+            } else if (zox_has(e3, ZeviceButton) && zox_has(e3, RealButtonIndex) &&
+                devices_get_pressed(zox_getv(e3, ZeviceButton)))
+            {
+                switch (zox_getv(e3, RealButtonIndex)) {
+                    case zox_btn_dpad_up: left_stick.y += 1; break;
+                    case zox_btn_dpad_down: left_stick.y -= 1; break;
+                    case zox_btn_dpad_left: left_stick.x += 1; break;
+                    case zox_btn_dpad_right: left_stick.x -= 1; break;
+                }
             }
         }
         /*if (zox_has(e2, Keyboard)) {

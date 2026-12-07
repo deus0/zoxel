@@ -70,6 +70,9 @@ byte set_app_setting_float(
             }
             const ZoxName* setting_name = zox_get(e2, ZoxName);
             if (!strcmp(setting_name->value, name)) {
+                if (!isfinite(value)) {
+                    return 0;
+                }
                 if (zox_has(e2, SettingFloatBounds)) {
                     const float2 bounds = zox_getv(e2, SettingFloatBounds);
                     value = value < bounds.x ? bounds.x : value > bounds.y ? bounds.y : value;

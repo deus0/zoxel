@@ -46,7 +46,65 @@ static void zox_tst_navigation_begin_check(ecs* world) {
         "the window's first button wasn't selected automatically");
 }
 
+// tst: navigation_slider, a slider is selectable and shows the shared selected colours
+static void zox_tst_navigation_slider_check(ecs* world) {
+    const entity slider = zox_ins(world, prefab_slider);
+    const entity pad = zox_new();
+    zox_setv(pad, Target, 0);
+    zox_tst_check(zox_has(slider, Selectable) && zox_has(slider, SelectState) && zox_has(slider, SelectedFillColor) &&
+        zox_has(slider, SelectedOutlineColor), "the slider lacks selection components");
+    raycaster_select_element(world, pad, slider);
+    zox_tst_check(zox_has(slider, SelectState) && zox_getv(slider, SelectState) == zox_state_select_trigger,
+        "selecting the slider did not trigger its selection state");
+    zox_setv(slider, SelectState, zox_state_select_active);
+    zox_run(world, zox_id(element_selected_fill_color_system));
+    zox_run(world, zox_id(element_selected_outline_color_system));
+    zox_tst_check(color_equals(zox_getv(slider, FillColor), zox_getv(slider, SelectedFillColor)),
+        "the selected slider's fill didn't change");
+    zox_tst_check(color_equals(zox_getv(slider, OutlineColor), zox_getv(slider, SelectedOutlineColor)),
+        "the selected slider's outline didn't change");
+    zox_delete(slider);
+    zox_delete(pad);
+}
+
+// tst: navigation_cancel, a selected window's navigation close button responds to a gamepad's B release
+static void zox_tst_navigation_cancel_check(ecs* world) {
+    const entity canvas = zox_new();
+    zox_add(canvas, Canvas);
+    const entity window = zox_new();
+    zox_add(window, Window);
+    zox_set_parent(world, window, canvas);
+    const entity header = zox_new();
+    zox_add(header, Header);
+    zox_set_parent(world, header, window);
+    const entity close = zox_ins(world, prefab_button);
+    zox_add(close, CloseButton);
+    zox_setv(close, ClickEvent, button_event_close_window);
+    zox_set_parent(world, close, header);
+    zox_tst_check(zox_has(close, NavigationElement), "the window's close button isn't navigable");
+    const entity player = zox_new();
+    const entity pad = zox_new();
+    zox_add(pad, DeviceNavigator);
+    zox_setv(pad, Target, close);
+    zox_set_parent(world, pad, player);
+    const entity button = zox_new();
+    zox_add(button, Zevice);
+    zox_add(button, ZeviceButton);
+    zox_setv(button, DeviceButtonType, zox_btn_b);
+    zox_set_parent(world, button, pad);
+    byte released = 0;
+    devices_set_released_this_frame(&released, 1);
+    zox_setv(button, ZeviceButton, released);
+    zox_run(world, zox_id(cancel_menu_system));
+    zox_tst_check(!zox_valid(window), "B didn't close the selected button's window");
+    zox_delete(player);
+    zox_delete(canvas);
+}
+
 static void zox_tsts_navigation() {
+    zox_tst_add("navigation_cancel", zox_tst_navigation_spatial_ready, zox_tst_navigation_cancel_check, 10);
+    zox_tst_add("navigation_slider", zox_tst_navigation_spatial_ready, zox_tst_navigation_slider_check, 10);
+    zox_tst_add("navigation_scroll", zox_tst_navigation_spatial_ready, zox_tst_navigation_scroll_check, 10);
     zox_tst_add("navigation_begin", zox_tst_navigation_begin_ready, zox_tst_navigation_begin_check, 20);
     zox_tst_set_setup("navigation_begin", NULL, 1);
     zox_tst_add("navigation_spatial", zox_tst_navigation_spatial_ready, zox_tst_navigation_spatial_check, 20);
