@@ -1,4 +1,5 @@
 #include "click_event.c"
+#include "hold.c"
 #include "mouse_element.c"
 #include "click_zevice.c"
 #include "keyboard_click.c"
@@ -41,6 +42,13 @@ void zox_systems_interaction(ecs* world) {
         [out] interactions.ClickingEntity,
         [none] inputs.Zevice,
         [none] !core.Disabled,
+    );
+    zox_system(
+        hold_click_system,
+        zoxp_update,
+        [in] interactions.Clicker,
+        [out] interactions.HoldTime,
+        [none] interactions.Holding,
     );
     zox_system(
         keyboard_click_system,

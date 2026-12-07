@@ -8,6 +8,10 @@ zox_tag(ElementRaycaster);
 // Clicking
 zox_tag(Clickable);
 zox_tag(ClickOnPress);     // clicks as soon as it's pressed (touch controls, item slots), others click on release
+zox_tag(HoldToClick);      // a touch held to click; a quick tap only selects unless ClickOnTap
+zox_tag(ClickOnTap);       // a HoldToClick element's quick touch still clicks (action selection)
+zox_tag(Holding);
+zoxc_float(HoldTime);
 zox_tag(ClickMakeSound);
 zoxc_byte(ClickState);
 zoxc_byte(ClickType);
@@ -66,6 +70,10 @@ void zox_components_interaction(ecs* world) {
     // Click
     zoxd_tag(Clickable);
     zoxd_tag(ClickOnPress);
+    zoxd_tag(HoldToClick);
+    zoxd_tag(ClickOnTap);
+    zoxd_tag(Holding);
+    zoxd_float(HoldTime);
     zoxd_tag(ClickMakeSound);
     zoxd_byte(ClickState);
     zoxd_byte(ClickType);

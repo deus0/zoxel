@@ -133,6 +133,8 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
     and cuts a centred scaled output, preserving the visible shell on bodies and world-item drops without independent
     overlapping cuts. Shorts and shoes retain the legacy single-box hollow path. The mask includes shell and enclosed
     empty space; it is not rendered. See [Shapes](shapes.md).
+  - Ordinary shirts check that their front has no exposed skin in `clothes`; models with intentional tears or holes
+    opt out with the `RippedCloth` tag.
   - A cloth voxel past a body part follows the closest part reachable through cells inside its mask. The hollow inside
     therefore guides the torso and sleeves, while a forearm outside the shirt cannot claim its hem by touching it.
     Empty fitting cells never receive final `BoneNode` weights. Hats use their own top-anchor placement, not this path.

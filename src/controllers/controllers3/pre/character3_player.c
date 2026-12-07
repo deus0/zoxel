@@ -40,6 +40,7 @@ entity spawn_prefab_character3_player(
     entity actionbar = spawn_slots(world, e, 10);
     zox_set_unique_name(actionbar, "actionbar");
     zox_add(actionbar, Actionbar);
+    zox_add(actionbar, ClickOnTap);
     // Spawn inventory slots
     entity inventory = spawn_slots(world, e, 16);
     zox_set_unique_name(inventory, "inventory");

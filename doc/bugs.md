@@ -115,7 +115,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ### UI, editor and input
 
-- Touch item interaction: tap and hold to pick up, tap quickly for its tooltip (play test 2026-12-07)
 - Loading progress does not advance incrementally; add a loading bar UI (play test 2026-12-07)
 - Physics Turn and Bloom should be on by default (play test 2026-12-07)
 

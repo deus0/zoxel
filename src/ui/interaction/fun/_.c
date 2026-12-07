@@ -32,6 +32,11 @@ void on_element_released(
     zox_setm(e, Clicker, player);
 }
 
+static inline byte touch_hold_input(ecs* world, entity player, entity e) {
+    return zox_valid(e) && zox_has(e, HoldToClick) && zox_valid(player) &&
+        (zox_getv(player, DeviceMode) == zox_device_mode_touchscreen || zox_dbg_touch_with_mouse);
+}
+
 // A pointer, key or button went down on an element
 //  - elements click when released on (on_element_press_released), so a press can be cancelled
 //      by moving off it, unless they're ClickOnPress (touch controls, item slots)
@@ -48,7 +53,11 @@ void on_element_pressed(
         return;
     }
     zox_add(e, Press);
-    if (zox_has(e, ClickOnPress)) {
+    if (touch_hold_input(world, player, e)) {
+        zox_setv(e, HoldTime, 0);
+        zox_setv(e, Clicker, player);
+        zox_add(e, Holding);
+    } else if (zox_has(e, ClickOnPress)) {
         on_element_clicked(world, player, e);
     }
 }
@@ -75,7 +84,14 @@ void on_element_press_released(
     entity player,
     entity e)
 {
-    if (zox_valid(e) && !zox_has(e, ClickOnPress)) {
+    if (touch_hold_input(world, player, e)) {
+        if (zox_has(e, Holding)) {
+            zox_remove(e, Holding);
+            if (zox_has(e, ClickOnTap)) {
+                on_element_clicked(world, player, e);
+            }
+        }
+    } else if (zox_valid(e) && !zox_has(e, ClickOnPress)) {
         on_element_clicked(world, player, e);
     }
     on_element_released(world, player, e);
@@ -91,6 +107,9 @@ void set_raycast_target_children(
     }
     if (zox_has(e, Target)) {
         entity last_target = zox_getv(e, Target);
+        if (zox_valid(last_target)) {
+            zox_remove(last_target, Holding);
+        }
         if (zox_valid(last_target) &&
             zox_has(last_target, Selectable))
         {

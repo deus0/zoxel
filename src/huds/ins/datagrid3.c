@@ -54,6 +54,10 @@ void spawn_datagrid_slots2_cells(
                 zox_setv(icon, ClickEvent, on_click.value);
                 zox_add(icon, NavigationElement);
                 zox_add(icon, ClickOnPress);
+                zox_add(icon, HoldToClick);
+                if (zox_has(slot, ClickOnTap) || zox_has(zox_get_parent(world, slot), ClickOnTap)) {
+                    zox_add(icon, ClickOnTap);
+                }
                 zox_add(icon, SlotUser);
                 zox_add(icon, DataDirty);
                 zox_set_link(world, icon, DataLink, dat);

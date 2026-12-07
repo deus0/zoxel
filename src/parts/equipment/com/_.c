@@ -11,6 +11,7 @@ zox_tag(ShortsSlot);     // over the hips
 zox_tag(Shorts);
 zox_tag(ShoeSlot);       // over a foot, one a foot
 zox_tag(Shoes);          // a shoe, worn in each ShoeSlot
+zox_tag(RippedCloth);    // intentional holes/tears: skip the ordinary shirt front-coverage check
 
 void add_tag_equip_slot(ecs* world, entity e) {
     zox_add(e, EquipSlot);
@@ -46,4 +47,5 @@ void zox_components_equipment(ecs* world) {
     zoxd_tag(Shorts);
     zoxd_tag(ShoeSlot);
     zoxd_tag(Shoes);
+    zoxd_tag(RippedCloth);
 }

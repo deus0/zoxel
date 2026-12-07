@@ -4,6 +4,10 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-07
+- [x] Touch pickup and tooltips: datagrid item icons use `HoldToClick`; a 0.45s hold clicks/transfers, while a quick
+  tap leaves the selected tooltip without moving the item. Action slots opt into `ClickOnTap`, preserving quick action
+  selection. Moving off cancels a hold and mouse clicks remain immediate. `hold_click` passes 7 through real click
+  observers, `touch_actions` 5 and `data_transfer` 17
 - [x] Parts window tabs: Gear and Body now share one Parts window with scrollable slot grids, preserving both taskbar
   entry points and their original click handlers. Grid page/population helpers are shared with ordinary grid windows.
   `parts_tabs` passes 3 through the real tab click path; `window_grid_resize` passes 16, `options_tabs` 41 and simulated
@@ -11,7 +15,8 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 - [x] Shirt cutouts and shape dataflow: Shapes now has entity-based box unions and centred scale outputs. A model Fill
   Shape node consumes the outer union; Hollow shares it for `MaskOctree` and consumes its scaled output for one inner
   cutout, instead of cutting each overlapping shirt piece independently. `shape_scale` passes 4, `model_nodes` 29 and
-  `clothes` 37, including no exposed skin across the shirt front. Added howto/nodes.md and tech/shapes.md/models.md
+  `clothes` passes 37, including no exposed skin across an ordinary shirt's front. Intentionally torn models can opt
+  out with `RippedCloth`. Added howto/nodes.md and tech/shapes.md/models.md
 - [x] Grass outlines: the sway material shared the mask-capable fragment shader but never enabled its mask or supplied
   its outline uniform. Swaying instances now write the same mask as static ones. `outline_views` freezes displacement
   without bypassing the sway material: its grass ring is 0 before the fix and 5,660 after, passing all 8 checks

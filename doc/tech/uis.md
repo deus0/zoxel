@@ -149,6 +149,15 @@ follows (list3's own) is history, kept for its learnings: the list systems, scro
 - Its top right corner lands half its size past its `LayoutPosition` (beside a mouse's cursor), so that's taken off.
 - Tested in `navigator_grid` (the tooltip under the icon the stick moved to).
 
+# Touch item interaction
+
+- Datagrid item icons have `HoldToClick`. A touch press starts `Holding` / `HoldTime`; after 0.45s the ordinary click
+  event picks up or transfers the item. Releasing sooner only leaves it selected, so its tooltip shows without moving it.
+- `ClickOnTap` opts an action icon into a click on a quick tap as well, preserving action selection. The actionbar slots
+  carry it and the grid copies it to their icons. Mouse input keeps its existing click-on-press path.
+- Moving the pointer off a held element cancels the hold. `hold_click` covers quick taps, completed holds, cancellation,
+  action taps and mouse input through the ordinary click observers.
+
 # Tooltips in 3D
 
 - A 2D canvas has one tooltip following the mouse; each 3D window gets its own (spawned by `spawn_window`, from
