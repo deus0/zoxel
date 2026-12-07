@@ -4,6 +4,12 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-07
+- [x] CI test determinism and fixtures: `game_states` moved to Games with a minimal realm and passes its 14 transitions/30
+  checks in 0.01s, without terrain or app observers. `player_spawn` uses the flat one-column fixture, waits directly for
+  grounding instead of a three-second settle, and passes the previously stalled seed 666 in about 22s; its visibility proof
+  passes 7/7 chunks and 5/5 meshes. Layer separation moved from `ui3_occlusion` to no-game `ui3_layers`, which waits for
+  uploads, transforms and render passes and passes 10/10 with identical pixel counts; reduced `ui3_occlusion` passes 3/3
+  runs with its two ground assertions intact
 - [x] Home spawning and bed respawn: town placement now chooses an interior bed-side cell and stores its standing pose as
   `HomePosition`; new-game spawning keeps and uses it instead of scanning down onto the roof. `town_build` passes 48,
   including all four bed orientations. `coop_homes` moved from Huds to its owning Controllers module and passes 10: both

@@ -23,6 +23,9 @@
 #include "pre/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#ifdef zox_tests
+#include "tst/state.c"
+#endif
 #include "games2/_.c"
 #include "games2/_.c"
 #ifndef zox_disable_net
@@ -33,6 +36,7 @@ void import_games(ecs* world) {
     zox_module(games);
 #ifdef zox_tests
     add_hook_on_boot(zox_tst_level_boot);
+    zox_tsts_game_states(world);
 #endif
     zox_components_games(world);
     zox_systems_games(world);

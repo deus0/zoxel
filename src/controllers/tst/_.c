@@ -17,6 +17,10 @@ extern char zox_screenshot_request[256];
 //  - it stands on ground: a solid block a few blocks under it
 //  - run: bash bsh/tst.sh player_spawn (intermittent bugs: --repeat 5)
 const double zox_tst_spawn_settle = 3.0;
+void zox_tst_player_spawn_setup() {
+    zox_tst_level_setup();
+    terrain_lod_near = 0;
+}
 double zox_tst_spawn_seen = 0;
 double zox_tst_spawn_start = 0;
 uint zox_tst_spawn_mesh_work = 0;
@@ -224,7 +228,8 @@ byte zox_tst_player_spawn_ready(ecs* world) {
 }
 
 byte zox_tst_player_spawn_stand_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    if (!zox_tst_spawn_character(world)) {
+        zox_tst_player_spawn_ready(world);
         return 0;
     }
     zox_tst_waiting = "the player's character to be grounded, outside solid blocks and above ground";
@@ -384,14 +389,12 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "gpu_restore_game.c"
 #include "sky_blend.c"
 #include "coop_skybox.c"
-#include "game_states.c"
 #include "player_states.c"
 #include "particles_render.c"
 #include "spawn_particles.c"
 
 void zox_tsts_controllers(ecs* world) {
 #ifndef zox_module_universe
-    zox_tsts_game_states(world);
     zox_tsts_player_states(world);
     zox_tst_add("particles_render", zox_tst_particles_render_ready, zox_tst_particles_render_check, 120);
     zox_tst_set_game("particles_render");
@@ -417,8 +420,10 @@ void zox_tsts_controllers(ecs* world) {
     zox_tsts_physics_turn(world);
     zox_tsts_coop_homes(world);
     zox_tst_add("player_spawn", zox_tst_player_spawn_stand_ready, zox_tst_player_spawn_check, 60);
+    zox_tst_set_setup("player_spawn", zox_tst_player_spawn_setup, 0);
     zox_tst_add("player_spawn_visible", zox_tst_player_spawn_ready, zox_tst_player_spawn_visible_check, 60);
     zox_tst_set_game("player_spawn_visible");
+    zox_tst_set_setup("player_spawn_visible", zox_tst_player_spawn_setup, 0);
     zox_tst_add("underwater", zox_tst_underwater_ready, zox_tst_underwater_check, 90);
     zox_tst_add("continue_game", zox_tst_continue_game_ready, zox_tst_player_spawn_check, 90);
     zox_tst_set_setup("continue_game", zox_tst_load_games_setup, 1);
@@ -473,7 +478,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_setup("free_roam_pose", zox_tst_void_setup, 1);    // the body alone, in the void
     static const char* app_tests[] = {
         "action_wheel", "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",
-        "crouch", "free_roam_pose", "game_states", "gamepad_reconnect_keyboard", "gpu_restore_game", "move_feel",
+        "crouch", "free_roam_pose", "gamepad_reconnect_keyboard", "gpu_restore_game", "move_feel",
         "move_feel_10fps", "music_crossfade", "pipeline_syncs", "player_spawn", "player_states", "screenshot",
         "sky_blend", "spawn_particles", "third_person_moves", "tooltip_flick", "underwater",
     };

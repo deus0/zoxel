@@ -1,12 +1,8 @@
 #ifndef zox_module_universe
-// tst: ui3_occlusion, a 3D ui behind the world is hidden by it, at a distance too (a depth offset of 5000 a layer
-//  pulled far 3D uis through buildings, element3_render_system now nudges layers toward the camera in the world)
-//  - on flat land (zox_flatlands), holds the player's character up above the ground, its head camera looking a little
-//      down (far off it meets the
-//      ground)
-//  - a red 3D frame (layer 2, as text on a frame) on the camera's view: past where it meets the ground (under it),
-//      the screen has no red; far off in front of the ground its layers (a blue frame on it) don't fight; near the
-//      camera, in front of the ground, it shows
+// tst: ui3_occlusion, a 3D ui behind the world is hidden by it, at a distance too
+//  - on the flat one-column fixture, holds the player's character above ground, its head camera looking down
+//  - a red 3D frame past where the view meets ground has no red; near the camera, in front of ground, it shows
+//  - nested layer separation has its own no-game ui3_layers fixture (ui/elements3/tst/layers.c)
 //  - run: bash bsh/tst.sh ui3_occlusion
 #define zox_tst_u3_height 24
 static inline int zox_tst_terrain_busy(ecs* world, entity terrain);
@@ -16,9 +12,7 @@ byte zox_tst_u3_shot = 0;
 entity zox_tst_u3_canvas = 0;
 float3 zox_tst_u3_at;
 int zox_tst_u3_hidden_red = -1, zox_tst_u3_shown_red = -1, zox_tst_u3_hidden_distance = 0;
-int zox_tst_u3_far_red = -1, zox_tst_u3_far_blue = -1;
 int zox_tst_u3_ground = -1;     // the flat land's height (blocks)
-int zox_tst_u3_near_blue = -1;
 
 // pixels of a pure colour (red 0, green 1, blue 2) in a screenshot (the frames; the land's are darker), -1 if none
 static inline int zox_tst_u3_pixels(const char* path, int channel) {
@@ -84,11 +78,6 @@ static inline entity zox_tst_u3_frame_canvas(ecs* world, float3 at, color c, byt
 
 static inline void zox_tst_u3_spawn(ecs* world, float3 at) {
     zox_tst_u3_canvas = zox_tst_u3_frame_canvas(world, at, (color) { 255, 0, 0, 255 }, 2);
-    // a blue frame on it, a layer up (as text on a frame)
-    const entity inner = spawn_element3(world, prefab_frame3, zox_tst_u3_canvas, float2_centre, int2_zero, int2_single(32));
-    zox_setv(inner, FillColor, ((color) { 0, 0, 255, 255 }));
-    zox_setv(inner, OutlineColor, ((color) { 0, 0, 255, 255 }));
-    zox_setv(inner, Layer, 3);
 }
 
 static byte zox_tst_u3_capture(ecs* world, entity terrain, const char* name) {
@@ -106,9 +95,8 @@ static byte zox_tst_u3_capture(ecs* world, entity terrain, const char* name) {
 
 // flat bare land: the ground the same height everywhere, its view meets it where expected
 void zox_tst_ui3_occlusion_setup() {
-    zox_flatlands = 1;
-    zox_disable_towns = 1;          // nothing standing in front of the far frame
-    zox_disable_vegetation = 1;
+    zox_tst_level_setup();
+    terrain_lod_near = 0;
 }
 
 byte zox_tst_ui3_occlusion_ready(ecs* world) {
@@ -179,25 +167,9 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
             return 0;
         }
         zox_tst_u3_hidden_red = zox_tst_u3_pixels(zox_tst_path("ui3_hidden.ppm"), 0);
-        // far off but in front of the ground: its layers apart (blue on red)
-        //  (lifted 10 blocks, over the trees and roofs that stood in front of it)
-        const float3 distant = zox_tst_u3_along(world, camera, (zox_tst_u3_hidden_distance - 20) * scale);
-        zox_setv(zox_tst_u3_canvas, Position3D, ((float3) { distant.x, distant.y + 10 * scale, distant.z }));
-        zox_tst_u3_stage = 3;
-        zox_tst_u3_frames = 0;
-        zox_tst_u3_shot = 0;
-        return 0;
-    }
-    if (zox_tst_u3_stage == 3) {
-        zox_tst_waiting = "the 3D ui far off";
-        if (!zox_tst_u3_capture(world, terrain, "ui3_far.ppm")) {
-            return 0;
-        }
-        zox_tst_u3_far_red = zox_tst_u3_pixels(zox_tst_path("ui3_far.ppm"), 0);
-        zox_tst_u3_far_blue = zox_tst_u3_pixels(zox_tst_path("ui3_far.ppm"), 2);
         // near the camera, in front of the ground
         zox_setv(zox_tst_u3_canvas, Position3D, zox_tst_u3_along(world, camera, 6 * scale));
-        zox_tst_u3_stage = 4;
+        zox_tst_u3_stage = 3;
         zox_tst_u3_frames = 0;
         zox_tst_u3_shot = 0;
         return 0;
@@ -207,7 +179,6 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
         return 0;
     }
     zox_tst_u3_shown_red = zox_tst_u3_pixels(zox_tst_path("ui3_shown.ppm"), 0);
-    zox_tst_u3_near_blue = zox_tst_u3_pixels(zox_tst_path("ui3_shown.ppm"), 2);
     zox_delete(zox_tst_u3_canvas);
     zox_setv(character, Invisible, 0);
     return 1;
@@ -219,12 +190,6 @@ void zox_tst_ui3_occlusion_check(ecs* world) {
         zox_tst_u3_hidden_distance, zox_tst_u3_hidden_red, zox_tst_u3_shown_red);
     zox_tst_check(zox_tst_u3_shown_red > 200, "the 3D ui in front isn't seen (the test can't see it)");
     zox_tst_check(zox_tst_u3_hidden_red >= 0 && zox_tst_u3_hidden_red < 20, "the 3D ui under the ground shows through it");
-    zox_log("[tst] [metric] ui3_occlusion far off [%i] blocks: red [%i] blue [%i], near blue [%i]", zox_tst_u3_hidden_distance - 20,
-        zox_tst_u3_far_red, zox_tst_u3_far_blue, zox_tst_u3_near_blue);
-    zox_tst_check(zox_tst_u3_near_blue > 0, "near, its layers fight: no blue on its red");
-    // its inner frame (a quarter of it) over its outer, not fighting it
-    zox_tst_check(zox_tst_u3_far_blue > 0 && zox_tst_u3_far_blue * 6 > zox_tst_u3_far_red, "far off, its layers fight: blue [%i] red [%i]",
-        zox_tst_u3_far_blue, zox_tst_u3_far_red);
 }
 
 void zox_tsts_ui3_occlusion(ecs* world) {

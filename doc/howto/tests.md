@@ -64,9 +64,10 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 - The least it needs: a void, an air chunk, the menus' camera ([onboarding.md](../onboarding.md), Small and fast).
 - **Wait on what you check**, not everything settling: one voxel's light, not the whole chunk's. Waiting for a chunk's
   sunlight to settle was most of `glow_views`' and `door_glow`'s time.
-- **Wait for the whole state the assertions need.** `player_spawn` waits for `Grounded == ground_state_grounded`, air at
-  the character's origin and solid ground within four blocks below. Its old three-second settling delay could end on the
-  frame terrain or collision changed, sampling the origin inside its supporting block; none of those assertions is relaxed.
+- **Wait for the whole state the assertions need.** `player_spawn` waits directly for `Grounded == ground_state_grounded`,
+  air at the character's origin and solid ground within four blocks below, on the flat one-column test fixture. It has no
+  fixed settling delay: waiting for the required physical state is both deterministic and faster; none of those assertions
+  is relaxed.
 - **No second edit on one voxel in a frame**: two edits queued for one voxel, the second one wins. A room's walls laid
   over its glow stone's spot left bricks there; its light at placement still lit the room once, so the test looked right
   and checked nothing.
