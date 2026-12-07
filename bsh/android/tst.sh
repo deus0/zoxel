@@ -79,6 +79,13 @@ on_exit() {
 }
 trap on_exit EXIT
 failures=0
+results="${out}/results.tsv"
+: > "${results}"
+
+record_result() {
+    local name="$1" result="$2" started="$3" why="${4:-}"
+    printf '%s\t%i\t%s\t%s\n' "${name}" "$((SECONDS - started))" "${result}" "${why}" >> "${results}"
+}
 
 read_log() {
     adb logcat -d -v threadtime Zoxel:I SDL:I AndroidRuntime:E DEBUG:E '*:S' > "$1"
@@ -166,6 +173,7 @@ clear_immersive() {
 if [[ ${render} == "1" ]]; then
     native_tests=(${zox_android_tests:-render_smoke terrain_smoke})
     for tst in "${native_tests[@]}"; do
+        started=${SECONDS}
         echo "> android [${tst}]"
         clear_immersive
         adb shell setprop debug.zoxel.tst "${tst}"
@@ -190,10 +198,12 @@ if [[ ${render} == "1" ]]; then
                 adb exec-out run-as "${package}" cat "${remote}" > "${out}/${tst}.ppm"
             fi
             echo "+ [${tst}] PASSED"
+            record_result "${tst}" PASSED "${started}"
         else
             echo "!! [${tst}] FAILED, log [${out#${root}/}/${tst}.log]"
             tail -30 "${out}/${tst}.log"
             failures=$((failures + 1))
+            record_result "${tst}" FAILED "${started}" "see ${tst}.log"
         fi
         adb shell 'setprop debug.zoxel.tst ""'
         adb shell am force-stop "${package}"
@@ -201,6 +211,8 @@ if [[ ${render} == "1" ]]; then
 fi
 
 if [[ ${lifecycle} == "1" ]]; then
+    started=${SECONDS}
+    failures_before=${failures}
     echo "> android [minimize_restore]"
     clear_immersive
     adb logcat -c
@@ -240,10 +252,17 @@ if [[ ${lifecycle} == "1" ]]; then
             echo "+ [minimize_restore] PASSED, same process [${pid_after}]"
         fi
     fi
+    if (( failures > failures_before )); then
+        record_result minimize_restore FAILED "${started}" "see lifecycle.log"
+    else
+        record_result minimize_restore PASSED "${started}"
+    fi
 fi
 
 if [[ ${restore} == "1" ]]; then
     tst=gpu_restore_android
+    started=${SECONDS}
+    failures_before=${failures}
     echo "> android [${tst}]"
     clear_immersive
     adb shell setprop debug.zoxel.tst "${tst}"
@@ -282,6 +301,11 @@ if [[ ${restore} == "1" ]]; then
             tail -30 "${out}/${tst}.log"
             failures=$((failures + 1))
         fi
+    fi
+    if (( failures > failures_before )); then
+        record_result "${tst}" FAILED "${started}" "see ${tst}.log"
+    else
+        record_result "${tst}" PASSED "${started}"
     fi
     adb shell 'setprop debug.zoxel.tst ""'
     adb shell 'setprop debug.zoxel.tst_restored ""'

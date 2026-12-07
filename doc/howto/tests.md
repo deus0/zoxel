@@ -97,6 +97,10 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 - **Build and test in separate targets when runs overlap**: `zox_tst_dir=<name>` writes logs under `tst/<name>/` and the executable under `bin/tst_<name>/`. Two runners must not use the same output target. To reuse that binary with `--nobuild` and fresh logs, set both explicitly: `zox_tst_out=tst_<build> zox_tst_dir=tst/<logs> bash bsh/tst.sh <test> --nobuild`.
 - **Regenerate the full report with `bash bsh/tests/report.sh`**. It reads `tst/results.tsv` and replaces `doc/stats/tests.md` with the run's summary, duration bands, failures and per-test timings. Optional arguments are a different TSV and output path: `bash bsh/tests/report.sh tst/results.tsv tst/report_preview.md`.
 - The usual complete sequence is `bash bsh/tst.sh all`, then `bash bsh/tests/report.sh`. The report script returns nonzero when the run had failures.
+- CI's `bsh/tst_report.sh` also merges `results_web.tsv` and Android's `results.tsv` as `web/<test>` and `android/<test>`.
+  Both platform runners write results on pass and failure, and their jobs upload them on both paths. `bash bsh/web_tst.sh`
+  is the Web smoke suite; its full game-flow scenarios stay on native/device runners, while `player_spawn_gate` exercises
+  the real spawn system against one fixture chunk. Android uses `bash bsh/android/tst.sh <apk>` on a connected device.
 
 ### Module isolation follow-ups
 

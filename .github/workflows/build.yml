@@ -172,6 +172,13 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: bash bsh/web_tst.sh
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tst-results-web
+          path: tst/results_web.tsv
+          if-no-files-found: ignore
+          retention-days: 14
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -227,6 +234,13 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: tests
         run: bash bsh/android/emulator_tst.sh zip/zoxel_android_x64_*.apk
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tst-results-android
+          path: tst/android/results.tsv
+          if-no-files-found: ignore
+          retention-days: 14
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -238,7 +252,7 @@ jobs:
   # the shards' results merged (bsh/tst_report.sh): a summary on the run's page, and on master the tests release's
   #  files, which the pages site (codeberg.org/deus/pages) serves for the readme's badges, red days included
   report:
-    needs: [check, test, module_isolation]
+    needs: [check, test, module_isolation, web_test, android_test]
     if: ${{ !cancelled() && needs.check.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
     permissions:

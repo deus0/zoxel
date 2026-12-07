@@ -19,6 +19,7 @@ int zox_tst_gr_disposed[zox_tst_gr_types];
 int zox_tst_gr_restored[zox_tst_gr_types];
 int zox_tst_gr_stage = 0;
 int zox_tst_gr_frames = 0;
+int zox_tst_gr_ready_frames = 0;
 byte zox_tst_gr_stopped = 0, zox_tst_gr_rendering = 0, zox_tst_gr_errors = 0;
 #define zox_tst_gr_kinds 6
 const char* zox_tst_gr_kind_names[zox_tst_gr_kinds] = { "buffers", "textures", "shaders", "programs", "fbos", "rbos" };
@@ -104,7 +105,7 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
         return 0;
     }
     zox_tst_gr_frames++;
-    zox_tst_progress(zox_tst_gr_stage);
+    zox_tst_progress(zox_tst_gr_stage * 1000 + zox_tst_gr_frames);
     // time held still from the first screenshot (a delta of 0 each frame, as physics tests fix theirs): animated
     //  geometry otherwise changes the picture over the restore's ~75 frames, now only the restore can
     if (zox_tst_gr_stage >= 1) {
@@ -173,6 +174,7 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
             !memcmp(locations_2d, &zox_tst_gr_locations_2d, sizeof(MaterialTextured2D));
         zox_tst_gr_stage = 4;
         zox_tst_gr_frames = 0;
+        zox_tst_gr_ready_frames = 0;
         return 0;
     }
     if (zox_tst_gr_stage == 4) {
@@ -181,11 +183,24 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
 #ifndef zox_headless
         zox_tst_gr_errors |= check_opengl_error("gpu_restore after");
 #endif
-        if (zox_tst_gr_frames < 60) {
+        if (zox_tst_gr_frames >= 2) {
+            zox_tst_gr_count(world, zox_tst_gr_restored);
+            zox_tst_gr_live(zox_tst_gr_live_restored);
+            byte ready = 1;
+            for (int i = 0; i < zox_tst_gr_types; i++) {
+                ready &= zox_tst_gr_restored[i] >= zox_tst_gr_before[i];
+            }
+            for (int i = 0; i < zox_tst_gr_kinds; i++) {
+                ready &= zox_tst_gr_live_restored[i] >= zox_tst_gr_live_before[i];
+            }
+            zox_tst_gr_ready_frames = ready ? zox_tst_gr_ready_frames + 1 : 0;
+            if (zox_tst_gr_ready_frames < 2) {
+                return 0;
+            }
+        }
+        if (zox_tst_gr_frames < 2 || zox_tst_gr_ready_frames < 2) {
             return 0;
         }
-        zox_tst_gr_count(world, zox_tst_gr_restored);
-        zox_tst_gr_live(zox_tst_gr_live_restored);
         zox_tst_gr_screenshot("gpu_restore_c.ppm");
         zox_tst_gr_stage = 5;
         zox_tst_gr_frames = 0;

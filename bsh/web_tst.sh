@@ -29,9 +29,9 @@ for arg in "$@"; do
         tests+=("${arg}")
     fi
 done
-# cheapest first: pure logic, bare entities, the menus, then a player on the test level (stats, a respawn)
+# cheapest first: logic, render/terrain smoke and the minimal real spawn; full game flows stay on native/device runners
 [[ ${#tests[@]} -eq 0 ]] && tests=(colors_hsv maths_vectors maths_quaternions maths_matrices maths_bounds
-    transform_hierarchy mass_spawn music_timing gpu_restore render_smoke terrain_smoke player_spawn held_item player_respawn)
+    transform_hierarchy mass_spawn music_timing gpu_restore render_smoke terrain_smoke player_spawn_gate)
 
 web_path="bin/zoxel_web_tst"
 if [[ "${build}" == "1" ]]; then
@@ -72,7 +72,8 @@ if [[ "$(uname -s)" == "Linux" && "$(id -u)" == "0" ]]; then
 fi
 
 mkdir -p tst
-"${venv_python}" -I - "${root}/${web_path}" "${timeout}" "${root}/tst" "${tests[@]}" <<'PY'
+set +e
+"${venv_python}" -I - "${root}/${web_path}" "${timeout}" "${root}/tst" "${tests[@]}" <<'PY' | tee "tst/web_run.log"
 import functools, http.server, os, sys, threading, time, urllib.parse
 from playwright.sync_api import sync_playwright
 
@@ -139,3 +140,15 @@ server.shutdown()
 print(f"[web tst] passed [{len(names) - len(failed)}/{len(names)}]" + (f", failed {failed}" if failed else ""))
 sys.exit(1 if failed else 0)
 PY
+status=${PIPESTATUS[0]}
+set -e
+awk 'BEGIN { OFS = "\t" }
+    /^\[web tst\] \[/ {
+        name = $3
+        result = $4
+        seconds = $6
+        gsub(/^\[|\]$/, "", name)
+        gsub(/^\[|s\]$/, "", seconds)
+        print name, seconds, result, result == "PASSED" ? "" : "web " result
+    }' "tst/web_run.log" > "tst/results_web.tsv"
+exit "${status}"
