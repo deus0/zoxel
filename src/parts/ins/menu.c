@@ -1,7 +1,7 @@
 color default_fill_color_frame_body = { 33, 63, 63, frame_alpha };
 
 void fetch_slots_body_parts(ecs *world, entity_array_d* entities, entity e) {
-    if (zox_has(e, BodySlot)) {
+    if (zox_has(e, BodySlot) && zox_valid(zox_get_link(world, e, DataLink))) {
         entity_array_d_add(entities, e);
     }
     entity slots[zox_children_capacity];

@@ -132,7 +132,7 @@ static void window_grid_fit(ecs* world, entity window, entity scrollview, int2* 
 //  (the editor's names) and a docked window's (the inspector's) are cut by its mask instead, scrolled sideways
 static void window_rows_fit(ecs* world, entity window, entity scrollview, int2* size) {
     const entity list = zox_valid(scrollview) ? zox_get_link(world, scrollview, ListUILink) : 0;
-    if (!zox_valid(list) || zox_has(list, VirtualList) || zox_has(window, Docked)) {
+    if (!zox_valid(list) || zox_has(list, VirtualList) || zox_has(list, ListFreeform) || zox_has(window, Docked)) {
         return;
     }
     int widest = 0;
@@ -379,6 +379,11 @@ static void window_layout(ecs* world, entity window, int2 size) {
             if (scrollbar) {
                 zox_add(scrollbar, LayoutSizeDirty);
             }
+            return;
+        }
+        if (zox_has(list, ListFreeform)) {
+            zox_add(list, ListPositionDirty);
+            zox_add(list, ListPositionUpdate);
             return;
         }
         const byte2 padding = zox_getv(list, TextPadding);

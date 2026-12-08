@@ -70,7 +70,6 @@ void zox_systems_game_ui(ecs *world) {
         hold_particles_system,
         zoxp_update,
         [in] interactions.HoldTime,
-        [in] interactions.Clicker,
         [in] interactions.HoldEffectLink,
         [none] interactions.Holding
     );

@@ -27,6 +27,10 @@ entity zox_tst_body_views_scroll_frame = 0;
 int2 zox_tst_body_views_scroll_point = { 0 };
 float zox_tst_body_views_scroll_start = 0;
 
+static inline void zox_tst_body_views_touch(ecs* world, int2 position, byte down) {
+    zox_tst_touch(zox_getv(main_app, WindowSize), position, down);
+}
+
 byte zox_tst_body_views_ready(ecs* world) {
     zox_tst_body_views_frames++;
     zox_tst_progress(zox_tst_body_views_stage * 10000 + zox_tst_body_views_frames);
@@ -220,8 +224,15 @@ byte zox_tst_body_views_ready(ecs* world) {
             return 0;
         }
         static int activation_step;
-        if (!zox_tst_ui_click_at((int2) { 8, 8 }, &activation_step)) {
-            zox_tst_waiting = "the mouse device to activate before dragging the Body scrollbar";
+        if (activation_step < 2) {
+            zox_tst_body_views_touch(world, (int2) { 8, 8 }, activation_step == 0);
+            activation_step++;
+            zox_tst_waiting = "a finger tap to activate touchscreen input";
+            return 0;
+        }
+        if (zox_getv(dbg_player, DeviceMode) != zox_device_mode_touchscreen) {
+            zox_tst_body_views_touch(world, (int2) { 8, 8 }, 0);
+            zox_tst_waiting = "the finger tap to activate touchscreen input";
             return 0;
         }
         const entity canvas = zox_get_link(world, dbg_player, CanvasLink);
@@ -257,33 +268,48 @@ byte zox_tst_body_views_ready(ecs* world) {
             return 0;
         }
         zox_tst_body_views_scroll_start = zox_getv(zox_get_child_by_id(world, zox_tst_body_views_scroll_frame, zox_id(Icon)), Position2).y;
-        zox_tst_mouse(zox_tst_body_views_scroll_point, 0);
+        // just outside the drawn handle: a finger still gets its expanded touch target
+        zox_tst_body_views_scroll_point.x += zox_getv(handle, LayoutSize).x / 2 + 4;
+        zox_tst_body_views_touch(world, zox_tst_body_views_scroll_point, 1);
         zox_tst_body_views_stage = 8;
         return 0;
     }
     if (zox_tst_body_views_stage == 8) {
-        zox_tst_mouse(zox_tst_body_views_scroll_point, 0);
+        zox_tst_body_views_touch(world, zox_tst_body_views_scroll_point, 1);
         const entity page = zox_getv(zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0), Target);
         const entity handle = zox_get_child_by_id(world, zox_get_child_by_id(world, page, zox_id(Scrollbar)), zox_id(ScrollbarHandle));
-        const entity target = zox_tst_mouse_target(world, dbg_player);
+        const entity target = zox_tst_touch_target(world, dbg_player);
+        static entity last_target;
+        static byte target_logged;
+        if (!target_logged || target != last_target) {
+            const entity pointer = zox_tst_touch_pointer(world, dbg_player);
+            zox_log("[tst] Body touch target [%s:%llu] parent [%s], handle [%s:%llu], pointer [%s], at [%ix%i], wanted [%ix%i]",
+                zox_getn(target), (unsigned long long) target, zox_getn(zox_get_parent(world, target)),
+                zox_getn(handle), (unsigned long long) handle, zox_getn(pointer),
+                zox_valid(pointer) ? zox_getv(pointer, ZevicePointerPosition).x : -1,
+                zox_valid(pointer) ? zox_getv(pointer, ZevicePointerPosition).y : -1,
+                zox_tst_body_views_scroll_point.x, zox_tst_body_views_scroll_point.y);
+            last_target = target;
+            target_logged = 1;
+        }
         if (target != handle) {
             zox_tst_waiting = "the Body scrollbar handle under the pointer";
             return 0;
         }
-        zox_tst_mouse(zox_tst_body_views_scroll_point, 1);
+        zox_tst_body_views_touch(world, zox_tst_body_views_scroll_point, 1);
         zox_tst_body_views_stage = 9;
         return 0;
     }
     if (zox_tst_body_views_stage == 9) {
         const entity page = zox_getv(zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0), Target);
         const entity handle = zox_get_child_by_id(world, zox_get_child_by_id(world, page, zox_id(Scrollbar)), zox_id(ScrollbarHandle));
-        zox_tst_mouse(zox_tst_body_views_scroll_point, 1);
+        zox_tst_body_views_touch(world, zox_tst_body_views_scroll_point, 1);
         if (zox_get_link(world, handle, DraggerLink) != dbg_player) {
             zox_tst_waiting = "the Body scrollbar handle to be grabbed";
             return 0;
         }
         zox_tst_body_views_scroll_point.y -= zox_getv(zox_get_parent(world, handle), LayoutSize).y;
-        zox_tst_mouse(zox_tst_body_views_scroll_point, 1);
+        zox_tst_body_views_touch(world, zox_tst_body_views_scroll_point, 1);
         zox_tst_body_views_stage = 10;
         return 0;
     }
@@ -291,16 +317,17 @@ byte zox_tst_body_views_ready(ecs* world) {
         const entity page = zox_getv(zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0), Target);
         const entity content = zox_get_link(world, page, ListUILink);
         const entity handle = zox_get_child_by_id(world, zox_get_child_by_id(world, page, zox_id(Scrollbar)), zox_id(ScrollbarHandle));
-        zox_tst_mouse(zox_tst_body_views_scroll_point, 1);
+        zox_tst_body_views_touch(world, zox_tst_body_views_scroll_point, 1);
         if (zox_getv(content, ListScrollY) != (int) zox_getv(handle, SlideBounds).y) {
             zox_tst_waiting = "the dragged Body scrollbar to reach its bottom";
             return 0;
         }
         const float scrolled = zox_getv(zox_get_child_by_id(world, zox_tst_body_views_scroll_frame, zox_id(Icon)), Position2).y;
         zox_tst_check(scrolled > zox_tst_body_views_scroll_start &&
-            zox_getv(handle, LayoutPosition).y == zox_getv(handle, LayoutConstraints).z,
-            "dragging the Body scrollbar did not move its content and handle to the bottom");
-        zox_tst_mouse(zox_tst_body_views_scroll_point, 0);
+            zox_getv(handle, LayoutPosition).y == zox_getv(handle, LayoutConstraints).z &&
+            zox_getv(handle, DraggableState) == zox_drag_mode_finger,
+            "dragging the Body scrollbar did not move its content and handle to the bottom in finger mode");
+        zox_tst_body_views_touch(world, zox_tst_body_views_scroll_point, 0);
         zox_tst_ui_capture("parts_scrolled.ppm");
         zox_tst_body_views_stage = 11;
         return 0;
@@ -309,7 +336,7 @@ byte zox_tst_body_views_ready(ecs* world) {
         if (zox_screenshot_request[0]) {
             return 0;
         }
-        zox_tst_mouse_end();
+        zox_tst_touch_end();
         const entity gear = zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 1);
         zox_tst_click(world, dbg_player, gear);
         zox_tst_body_views_stage = 7;
@@ -323,15 +350,18 @@ byte zox_tst_body_views_ready(ecs* world) {
             return 0;
         }
         const int gear_count = zox_tst_parts_frame_count(world, page, zox_id(EquipFrame));
-        int lines = 0;
+        int lines = 0, cooldown_overlays = 0;
         iter children = zox_children(world, zox_get_link(world, page, ListUILink));
         while (zox_children_next(children)) {
             for (int i = 0; i < children.count; i++) {
                 lines += zox_has(children.entities[i], Line2D);
+                const entity icon = zox_get_child_by_id(world, children.entities[i], zox_id(Icon));
+                const entity overlay = zox_valid(icon) ? zox_get_child_by_id(world, icon, zox_id(IconOverlay)) : 0;
+                cooldown_overlays += zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
             }
         }
-        zox_tst_check(gear_count == 5 && !lines,
-            "the real Gear page has [%i] slots and [%i] hierarchy lines, expected 5 and 0", gear_count, lines);
+        zox_tst_check(gear_count == 5 && !lines && !cooldown_overlays,
+            "the real Gear page has [%i] slots, [%i] hierarchy lines and [%i] cooldown overlays", gear_count, lines, cooldown_overlays);
         const entity body_button = zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0);
         const entity body_page = zox_valid(body_button) ? zox_getv(body_button, Target) : 0;
         const entity body_content = zox_valid(body_page) ? zox_get_link(world, body_page, ListUILink) : 0;

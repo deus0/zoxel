@@ -158,9 +158,19 @@ follows (list3's own) is history, kept for its learnings: the list systems, scro
 - Moving the pointer off a held element cancels the hold. `hold_click` covers quick taps, completed holds, cancellation,
   action taps and mouse input through the ordinary click observers.
 - Touch tooltips use the navigator's above/below-icon placement and remain after a quick tap. Holding emits solid 2D
-  particles on the canvas, not inside the icon's clipped hierarchy. Their orbit diameter grows from 6.7% to 25% of the
-  viewport's shorter side; width is 0.4% with a four-UI-pixel minimum, and lifetime 0.25s. Pointer and orbit pixels are converted to normalized
-  canvas coordinates before particles are emitted. `touch_actions` saves tap, expanded-hold and held-item captures.
+  particles on the canvas, not inside the icon's clipped hierarchy. Their rim/orbit diameter grows from 6.7% to 25% of the
+  viewport's shorter side; width is 0.6% with a four-UI-pixel minimum, and lifetime 0.45s. Quick taps are amber, a
+  sustained hold turns existing and new particles cyan, and velocity combines orbiting with outward motion. Timed particles
+  outlive their emitter briefly after release/pickup. Pointer and orbit pixels are converted to normalized canvas
+  coordinates before emission. `touch_actions` saves tap, expanded-hold and held-item captures.
+- Touch controls marked for actionbar avoidance move above the UI's `TouchAvoid` element when their bottom-anchored spawn
+  bounds overlap it. The actionbar carries that tag, so buttons do not steal its taps.
+
+# Quest log tabs
+
+- The quest log has ToDo and Done grids on one window. ToDo excludes `QuestHandedin`; Done contains it. Handing in a quest
+  with the log open marks the window `QuestsDirty` and rebuilds only the two grids in the spawn phase, retaining the active
+  tab and window. `quest_log_tracked` also checks the tracked overlay, no-pickup icons, and Done/ToDo filtering.
 
 # Tooltips in 3D
 

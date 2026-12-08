@@ -177,8 +177,11 @@ void list_render_dirty_system(iter* it) {
         if (virtual) {
             continue;
         }
+        const int columns = zox_has(e, GridSize) ? int_max(1, zox_getv(e, GridSize).x) : 1;
+        const uint first = start->value * columns;
+        const uint end = (start->value + visible->value) * columns;
         for (uint k = 0; k < children_count; k++) {
-            const byte is_visible = !hidden && k >= start->value && k < start->value + visible->value;
+            const byte is_visible = !hidden && k >= first && k < end;
             set_children_render_disabled(
                 world,
                 children[k],

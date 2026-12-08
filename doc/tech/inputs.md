@@ -14,7 +14,9 @@
 
 `ui3_raycast_system` casts a tracked device at the nearest visible `Canvas3`, converts the hit to canvas pixels and sets
 the hand pointer's `ZevicePointerPosition` and `CanvasLink`. The existing `element_raycast_system` then selects elements
-by their normal bounds and layers. `layout3_system` maintains each 3D child's canvas-space `Position2` for this shared
+by their normal bounds and layers. Touchscreen fingers and these XR canvas pointers use a circular proximity cast with
+radius `0.067 / 2` times the viewport's shorter side, choosing the closest candidate within a layer. Mouse and keyboard
+keep exact point/rectangle hits. `layout3_system` maintains each 3D child's canvas-space `Position2` for this shared
 path. There is no separate 3D element-selection pipeline.
 
 A future canvas may opt into pass-through rays, continuing to the next visible canvas; that belongs in the canvas

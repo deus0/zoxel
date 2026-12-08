@@ -4,6 +4,7 @@ zox_tag(QuestIcon);
 zox_tag(QuestIconLink);
 zox_tag(QuestTrackerLink);
 zox_tag(QuestTracked);
+zox_tag(QuestsDirty);
 
 void zox_components_quests_ui(ecs* world) {
     zoxd_tag(MenuQuests);
@@ -12,4 +13,5 @@ void zox_components_quests_ui(ecs* world) {
     zoxd_nf_link(QuestIconLink);
     zoxd_nf_link(QuestTrackerLink);
     zoxd_nf_link(QuestTracked);
+    zoxd_tag(QuestsDirty);
 }

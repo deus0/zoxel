@@ -96,8 +96,8 @@ static entity zox_tst_parts_icon(ecs* world, entity view, int index) {
 
 static byte zox_tst_parts_tabs_ready(ecs* world) {
     static int stage;
-    static entity window, gear_view, body_view, detach_slot;
-    static byte body_captured, body_scrolled, body_end_captured, gear_captured;
+    static entity window, old_window, gear_view, body_view, detach_slot, detach_hand;
+    static byte body_captured, body_scrolled, body_end_captured, gear_captured, reopened_captured;
     zox_tst_progress(stage);
     static char waiting[256];
     snprintf(waiting, sizeof(waiting), "parts tabs stage [%i], body icons [%i], gear icons [%i], window [%i]", stage,
@@ -143,11 +143,12 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
             zox_setv(body, PartPosition, body_points[i]);
             set_TooltipText(world, body, slot_names[i]);
             zox_set_parent_non_fragment(world, body, body_parents[i] == i ? root : body_slots[body_parents[i]]);
+            const entity part = zox_new();
+            zox_add(part, BodyPart);
+            zox_set_link(world, body, DataLink, part);
         }
-        const entity arm = zox_new();
-        zox_add(arm, BodyPart);
         detach_slot = body_slots[4];
-        zox_set_link(world, detach_slot, DataLink, arm);
+        detach_hand = body_slots[6];
         zox_link(world, dbg_player, CharacterLink, character);
         zox_link(world, dbg_player, CanvasLink, canvas);
         stage++;
@@ -163,20 +164,59 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
         return 0;
     }
     if (stage >= 4) {
-        const entity refreshed = zox_get_link(world, dbg_player, PartsWindowLink);
-        if (!zox_valid(refreshed)) {
-            zox_tst_waiting = "the open Parts window to refresh after an arm removal";
+        if (stage == 5) {
+            if (zox_valid(old_window) || zox_get_link(world, dbg_player, PartsWindowLink)) {
+                return 0;
+            }
+            window = spawn_player_menu_body(world, dbg_player);
+            stage++;
             return 0;
         }
-        const entity body_button = zox_tst_parts_tab_button(world, refreshed, 0);
+        const entity current = zox_get_link(world, dbg_player, PartsWindowLink);
+        const entity body_button = zox_tst_parts_tab_button(world, current, 0);
         const entity body_grid = zox_valid(body_button) ? zox_getv(body_button, Target) : 0;
         const int remaining = zox_tst_parts_frame_count(world, body_grid, zox_id(BodyFrame));
-        if (remaining != 15) {
+        snprintf(waiting, sizeof(waiting), "Parts stage [%i], [%i] installed body parts of [14] expected", stage, remaining);
+        zox_tst_waiting = waiting;
+        if (remaining != 14 || (stage != 4 && !zox_tst_parts_page_drawn(world, body_grid))) {
             return 0;
         }
-        zox_tst_check(remaining == 15, "the open Parts window has [%i] body slots after the arm removal, expected 15", remaining);
-        zox_tst_check(parts_window_active_tab(world, refreshed) == 1, "refreshing Parts lost the active Gear tab");
-        return 1;
+        if (stage == 4) {
+            zox_tst_check(parts_window_active_tab(world, current) == 1, "refreshing Parts lost the active Gear tab");
+        } else {
+            int lines = 0, overlays = 0;
+            iter children = zox_children(world, zox_get_link(world, body_grid, ListUILink));
+            while (zox_children_next(children)) {
+                for (int i = 0; i < children.count; i++) {
+                    const entity child = children.entities[i];
+                    lines += zox_has(child, Line2D);
+                    const entity icon = zox_get_child_by_id(world, child, zox_id(Icon));
+                    const entity overlay = zox_valid(icon) ? zox_get_child_by_id(world, icon, zox_id(IconOverlay)) : 0;
+                    overlays += zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
+                }
+            }
+            zox_tst_check(parts_window_active_tab(world, current) == 0 && !overlays,
+                "reopened Parts has the wrong tab or [%i] cooldown overlays", overlays);
+            zox_tst_check(lines == 13, "reopened Parts has [%i] hierarchy lines for [14] slots", lines);
+            if (!reopened_captured) {
+                reopened_captured = 1;
+                zox_tst_ui_capture("parts_reopened.ppm");
+                return 0;
+            }
+            if (zox_screenshot_request[0]) {
+                return 0;
+            }
+            return 1;
+        }
+        const entity close = zox_tst_find_click(world, current, on_closed_taskbar_window);
+        zox_tst_check(zox_valid(close), "the Parts window has no close button");
+        if (!zox_valid(close)) {
+            return 1;
+        }
+        zox_tst_click(world, dbg_player, close);
+        old_window = current;
+        stage++;
+        return 0;
     }
     const entity body_button = zox_tst_parts_tab_button(world, window, 0);
     const entity gear_button = zox_tst_parts_tab_button(world, window, 1);
@@ -263,6 +303,14 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
             if (zox_screenshot_request[0]) {
                 return 0;
             }
+        }
+        if (!zox_alive(detach_hand)) {
+            zox_tst_check(0, "the fixture's hand slot was destroyed before removal");
+            return 1;
+        }
+        if (zox_get_link(world, detach_hand, DataLink)) {
+            zox_set_link(world, detach_hand, DataLink, 0);
+            return 0;
         }
         zox_set_link(world, detach_slot, DataLink, 0);
         stage++;

@@ -31,8 +31,10 @@ static inline void window_tab_view_show(ecs* world, entity scrollview, byte show
     const int start = zox_getv(list, ListStart), visible = zox_getv(list, ListVisible);
     entity children[layouts2_children_capacity];
     const uint count = get_list_children_ordered(world, list, children, layouts2_children_capacity);
+    const int columns = zox_has(list, GridSize) ? int_max(1, zox_getv(list, GridSize).x) : 1;
+    const uint first = start * columns, end = (start + visible) * columns;
     for (uint k = 0; k < count; k++) {
-        set_children_render_disabled(world, children[k], !((int) k >= start && (int) k < start + visible));
+        set_children_render_disabled(world, children[k], !(k >= first && k < end));
     }
 }
 
@@ -72,6 +74,23 @@ void on_click_window_tab(ecs* world, const ClickEventData event) {
         void (*on_tab)(ecs*, ClickEventData) = zox_getv(strip, ClickEvent);
         on_tab(world, event);
     }
+}
+
+entity get_window_tab(ecs* world, entity window, int index) {
+    iter children = zox_children(world, window);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            const entity child = children.entities[i];
+            if (zox_has(child, TabButton) && zox_getv(child, ChildIndex) == index) {
+                return child;
+            }
+            const entity found = get_window_tab(world, child, index);
+            if (zox_valid(found)) {
+                return found;
+            }
+        }
+    }
+    return 0;
 }
 
 // a window's tabs a frame on: spawned in a click (a system's, deferred), its scrollviews' children weren't there to

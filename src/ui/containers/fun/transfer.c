@@ -41,6 +41,7 @@ byte data_ui_can_transfer(ecs* world, entity from, entity to) {
 
 static void data_ui_set(ecs* world, entity e, entity data) {
     zox_set_link(world, e, DataLink, data);
+    clear_hold_effect(world, e);
     if (zox_has(e, DataMouse)) {
         zox_setv(e, Invisible, !zox_valid(data));
     }

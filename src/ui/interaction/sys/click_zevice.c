@@ -63,6 +63,9 @@ void zevice_click_system(iter* it) {
                 zox_add(e, Dirty);
             }
             on_element_pressed(world, player, clicked->value);
+            if (touch_hold_input(world, player, target->value)) {
+                zox_set_link(world, target->value, ZeviceLink, e);
+            }
             // Drag
             if (zox_valid(target->value) && zox_has(target->value, Dragable)) {
                 byte drag_mode = zox_drag_mode_none;

@@ -38,8 +38,12 @@ static byte zox_tst_part_slot_definitions_ready(ecs* world) {
                 "the child slot doesn't link the part it accepts");
         }
         zox_set_link(world, zox_tst_psd_slot, DataLink, 0);
-    } else {
+    } else if (zox_tst_psd_stage == 2) {
         zox_tst_check(!zox_get_children_count(world, zox_tst_psd_slot), "removing a part left its child slots behind");
+        zox_set_link(world, zox_tst_psd_slot, DataLink, zox_tst_psd_user);
+    } else {
+        zox_tst_check(zox_get_children_count(world, zox_tst_psd_slot) == 1,
+            "reattaching the left bicep did not recreate only its left forearm slot");
         return 1;
     }
     zox_tst_psd_stage++;

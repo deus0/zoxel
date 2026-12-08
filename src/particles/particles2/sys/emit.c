@@ -25,7 +25,10 @@ void particle2d_emit_system(iter* it) {
             const entity particle = zox_ins(world, particle_prefab);
             zox_set_parent_non_fragment(world, particle, e);
             zox_setv(particle, Position2, float2_add(origin, local));
-            zox_setv(particle, Velocity2D, ((float2) { -sinf(angle) * bounds.y, cosf(angle) * bounds.x }));
+            zox_setv(particle, Velocity2D, ((float2) {
+                cosf(angle) * bounds.x * 0.65f - sinf(angle) * bounds.y,
+                sinf(angle) * bounds.y * 0.65f + cosf(angle) * bounds.x
+            }));
             zox_setv(particle, Torque2D, 4);
             if (particle_size > 0) {
                 zox_setv(particle, LayoutSize, int2_single(particle_size));
@@ -33,6 +36,10 @@ void particle2d_emit_system(iter* it) {
             }
             zox_setv(particle, DestroyInTime, life);
             zox_setv(particle, Color, tint);
+            zox_setv(particle, FillColor, tint);
+            zox_setv(particle, OutlineColor, ((color) {
+                int_min(tint.r + 64, 255), int_min(tint.g + 64, 255), int_min(tint.b + 64, 255), tint.a
+            }));
             zox_setv(particle, Brightness, brightness);
         }
     }

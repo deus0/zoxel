@@ -1,5 +1,6 @@
 // Maps ui elements into pointer space (pixels, bottom left origin, like ZevicePointerPosition)
 //  - used by element_raycast_system, scrollview wheel scrolling and ui tests
+#define ui_finger_diameter_ratio 0.067f
 
 // where a canvas is drawn on screen
 typedef struct {
@@ -68,6 +69,12 @@ int4 get_element_pointer_bounds(
         centre.y - size.y / 2,
         centre.y + size.y / 2
     };
+}
+
+static inline float pointer_bounds_distance2(int4 bounds, int2 point) {
+    const float x = point.x < bounds.x ? bounds.x - point.x : (point.x > bounds.y ? point.x - bounds.y : 0);
+    const float y = point.y < bounds.z ? bounds.z - point.y : (point.y > bounds.w ? point.y - bounds.w : 0);
+    return x * x + y * y;
 }
 
 static inline byte is_in_pointer_bounds(

@@ -1,3 +1,24 @@
+void clear_hold_effect(ecs* world, entity e) {
+    const entity effect = zox_has(e, HoldEffectLink) ? zox_getv(e, HoldEffectLink) : 0;
+    if (!zox_valid(effect)) {
+        return;
+    }
+    zox_setv(e, HoldEffectLink, 0);
+    if (zox_has(effect, DestroyInFrame)) {
+        return;
+    }
+    const entity parent = zox_get_parent(world, effect);
+    iter children = zox_children(world, effect);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            if (zox_has(children.entities[i], DestroyInTime)) {
+                zox_set_parent_non_fragment(world, children.entities[i], parent);
+            }
+        }
+    }
+    zox_add(effect, DestroyInFrame);
+}
+
 // a disabled interactable (greyed: ClickDisabled): no click, press, drag or gamepad step reaches it
 static inline byte ui_disabled(ecs* world, entity e) {
     (void) world;

@@ -39,6 +39,7 @@ byte zox_tst_mirror_hat_ready(ecs* world) {
         if (!zox_valid(active) || !mesh_index_count(world, active)) {
             return 0;
         }
+        nohud = 0;
         zox_tst_render_texture_character(world, dbg_player);
         zox_tst_mhat_stage = 1;
         zox_tst_mhat_frames = 0;
@@ -77,7 +78,13 @@ byte zox_tst_mirror_hat_ready(ecs* world) {
     zox_log("[tst] mirror_hat: copy indices [%i] the mesh's [%i]", zox_valid(clone) ? mesh_index_count(world, clone) : -1,
         mesh_index_count(world, active));
     zox_tst_mhat_stage = 3;
-    return 1;
+    static byte captured;
+    if (!captured) {
+        captured = 1;
+        zox_tst_ui_capture("mirror_hat.ppm");
+        return 0;
+    }
+    return !zox_screenshot_request[0];
 }
 
 void zox_tst_mirror_hat_check(ecs* world) {
@@ -85,6 +92,20 @@ void zox_tst_mirror_hat_check(ecs* world) {
     zox_tst_check(zox_tst_mhat_stage == 3, "stopped at stage [%i]", zox_tst_mhat_stage);
     zox_tst_check(zox_tst_mhat_linked, "the mirror's copy isn't linked to the rebuilt mesh");
     zox_tst_check(zox_tst_mhat_same, "the mirror's copy isn't the rebuilt mesh (the old hat)");
+    int2 size;
+    byte* pixels = zox_tst_load_ppm(zox_tst_path("mirror_hat.ppm"), &size);
+    zox_tst_check(pixels != NULL, "no mirror capture");
+    if (pixels) {
+        int drawn = 0;
+        for (int y = size.y / 4; y < size.y * 3 / 4; y++) {
+            for (int x = size.x / 4; x < size.x * 3 / 4; x++) {
+                const byte* pixel = pixels + (y * size.x + x) * 3;
+                drawn += int_max(pixel[0], int_max(pixel[1], pixel[2])) > 80;
+            }
+        }
+        zox_tst_check(drawn > 500, "the mirror's center has only [%i] character pixels", drawn);
+        free(pixels);
+    }
 }
 
 #endif

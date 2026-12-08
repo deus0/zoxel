@@ -97,10 +97,12 @@ void element_raycast_system(iter* it) {
             continue;
         }
         int ui_layer = -1;
+        float ui_distance = 0;
         entity ui_selected = 0;
         CanvasViewport shared_viewport;
         const byte has_shared = zox_valid(shared_canvas) && get_canvas_viewport(world, shared_canvas, &shared_viewport);
         int shared_layer = -1;
+        float shared_distance = 0;
         entity shared_selected = 0;
         zox_sys_query_begin();
         while (zox_sys_query_loop()) {
@@ -140,15 +142,20 @@ void element_raycast_system(iter* it) {
                     }
                     ui_bounds = intersect_layout_clips(ui_bounds, bounds);
                 }
-                byte was_raycasted = is_in_pointer_bounds(ui_bounds, position);
+                const byte circle = dmode == zox_device_mode_touchscreen || raycast3D;
+                const float distance = pointer_bounds_distance2(ui_bounds, position);
+                const float radius = fminf(active_viewport->size.x, active_viewport->size.y) * ui_finger_diameter_ratio * 0.5f;
+                const byte was_raycasted = circle ? distance <= radius * radius : is_in_pointer_bounds(ui_bounds, position);
                 if (was_raycasted && on_shared) {
-                    if (layer->value > shared_layer) {
+                    if (layer->value > shared_layer || (circle && layer->value == shared_layer && distance < shared_distance)) {
                         shared_layer = layer->value;
+                        shared_distance = distance;
                         shared_selected = e2;
                     }
                 } else if (was_raycasted) {
-                    if (layer->value > ui_layer) {
+                    if (layer->value > ui_layer || (circle && layer->value == ui_layer && distance < ui_distance)) {
                         ui_layer = layer->value;
+                        ui_distance = distance;
                         ui_selected = e2;
                         if (dbg_log) {
                             zox_log("[%s] was raycasted at [%x%ix%ix%i]",

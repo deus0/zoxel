@@ -45,6 +45,7 @@ entity spawn_scrollbar(
         handle_outline,
         !horizontal);
     zox_add(handle, ScrollbarHandle);
+    zox_setv(handle, BonusLayer, 7);    // above the window's invisible resize handles (6)
     if (horizontal) {
         zox_setv(handle, SlideBounds, float2_zero);
         zox_setv(e, BonusLayer, 4);

@@ -73,7 +73,18 @@ entity spawn_menu_game_touch(ecs *world, entity p, entity player, entity canvas)
         (int2) { -bposition.x, bposition.y + (button_size + bpadding)  },
     };
     int bsizes[] = { small_size, small_size, button_size, button_size, button_size };
+    const entity actions = zox_get_child_by_id(world, canvas, zox_id(TouchAvoid));
     for (byte i = 0; i < touch_buttons_count; i++) {
+        if (zox_valid(actions) && banchors[i].y == 0) {
+            const int2 at = zox_getv(actions, LayoutPosition), size = zox_getv(actions, LayoutSize);
+            const int2 button_at = bpositions[i];
+            const int left = button_at.x - bsizes[i] / 2, right = button_at.x + bsizes[i] / 2;
+            const byte overlaps_x = right > at.x - size.x / 2 && left < at.x + size.x / 2;
+            const int lift = at.y + size.y / 2 - (button_at.y - bsizes[i] / 2) + bpadding;
+            if (overlaps_x && lift > 0) {
+                bpositions[i].y += lift;
+            }
+        }
         entity texture = string_hashmap_get(files_hashmap_textures, new_string_data(tnames[i]));
         entity b = spawn_button_icon(world, prefab_button,
             texture,

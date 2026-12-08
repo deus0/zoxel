@@ -9,6 +9,7 @@ entity zox_tst_glance_npc = 0;
 entity zox_tst_glance_seen = 0;     // its head's LookTarget, with the player near
 float zox_tst_glance_facing = -2;   // how directly its head faced the player, 1 straight at them
 entity zox_tst_glance_after = 0;    // its head's LookTarget, the player gone
+byte zox_tst_glance_player = 0;      // the player must not gain the npc's glance target
 
 static inline entity zox_tst_glance_head(ecs* world, entity e) {
     const entity skeleton = get_skeleton(world, e);
@@ -52,6 +53,7 @@ byte zox_tst_npc_glance_ready(ecs* world) {
     if (zox_tst_glance_stage == 1) {
         zox_tst_waiting = "the npc to look at the player";
         const entity head = zox_tst_glance_head(world, zox_tst_glance_npc);
+        zox_tst_glance_player |= looking_at(world, zox_tst_player_character(world)) != 0;
         // its best facing over two seconds once it looks (it may wander and turn its body)
         if (zox_valid(head) && zox_getv(head, LookTarget) == character) {
             if (!zox_tst_glance_seen) {
@@ -86,6 +88,7 @@ void zox_tst_npc_glance_check(ecs* world) {
     zox_tst_check(zox_tst_glance_seen, "the npc's head didn't look at the player 2 in front of it");
     zox_tst_check(zox_tst_glance_facing > 0.8f, "the npc's head faced the player [%.2f], not at them", zox_tst_glance_facing);
     zox_tst_check(!zox_tst_glance_after, "the npc's head still looks at the player after they left");
+    zox_tst_check(!zox_tst_glance_player, "the player gained the npc's glance target");
 }
 
 void zox_tsts_npc_glance(ecs* world) {

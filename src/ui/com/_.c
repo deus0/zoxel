@@ -22,6 +22,7 @@ zoxc_byte(FontSize);
 zoxc_byte(ElementFontSize);
 // Misc
 zox_tag(MouseElement);
+zox_tag(TouchAvoid);
 // Hiding: an element shrinks away after this many seconds idle, pops back in when poked (ui_poke, ui/sys/auto_hide.c)
 zoxc_float(AutoHide);
 zoxc_double(AutoHideTime);     // when it was last poked
@@ -56,6 +57,7 @@ void zox_components_elements(ecs *world) {
     // Misc
     zoxd_byte(FontSize);
     zoxd_tag(MouseElement);
+    zoxd_tag(TouchAvoid);
     zoxd_byte(ElementFontSize);
     zoxd_float(BarLevel);
     // Canvas

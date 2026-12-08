@@ -44,5 +44,6 @@ void zox_events_huds(ecs* world) {
     zox_on_add(town_entered_toast, [none] towns.InTown, [none] players.PlayerCharacter);
     zox_on_add(disconnect_screen_show, [none] inputs.DeviceLost, [none] players.Player);
     zox_observer(disconnect_screen_hide, EcsOnRemove, [none] inputs.DeviceLost, [none] players.Player);
+    zox_on_add(tap_particles_start_event, [none] interactions.Press, [none] ui_containers.DataUI, [none] elements2.Icon);
     zox_on_add(hold_particles_start_event, [none] interactions.Holding, [none] ui_containers.DataUI, [none] elements2.Icon);
 }

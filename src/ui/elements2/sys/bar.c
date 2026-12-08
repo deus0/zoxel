@@ -90,12 +90,10 @@ void hold_end_event(iter* it) {
         zox_sys_e();
         const entity bar = hold_progress_bar(world, e);
         if (zox_valid(bar)) {
-            zox_delete(bar);
+            zox_add(bar, DestroyInFrame);
         }
-        const entity effect = zox_has(e, HoldEffectLink) ? zox_getv(e, HoldEffectLink) : 0;
-        if (zox_valid(effect)) {
-            zox_delete(effect);
-            zox_setv(e, HoldEffectLink, 0);
+        if (!zox_has(e, HoldCompleted)) {
+            clear_hold_effect(world, e);
         }
     }
 }

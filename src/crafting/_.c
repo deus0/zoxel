@@ -16,11 +16,4 @@ void import_crafting(ecs* world) {
     zox_components_crafting(world);
     zox_systems_crafting(world);
     add_hook_spawn_prefabs(spawn_prefabs_crafting);
-    add_taskbar_button(world, (TaskbarData) {
-        .index = 9,
-        .spawn = &spawn_player_menu_crafting,
-        .component_id = zox_id(MenuCrafting),
-        .texture_name = "taskbar_crafting",
-        .tooltip_text = "Craftbench"
-    });
 }

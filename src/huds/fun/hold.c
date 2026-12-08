@@ -1,46 +1,61 @@
-static float2 hold_particles_position(ecs* world, entity player, entity element) {
-    entity devices[layouts2_children_capacity];
-    const uint device_count = zox_get_children(world, player, devices, layouts2_children_capacity);
-    for (uint i = 0; i < device_count; i++) {
-        entity pointers[layouts2_children_capacity];
-        const uint pointer_count = zox_get_children(world, devices[i], pointers, layouts2_children_capacity);
-        for (uint j = 0; j < pointer_count; j++) {
-            const entity pointer = pointers[j];
-            if (!zox_has(pointer, ZevicePointerPosition) || !zox_has(pointer, Target) ||
-                zox_getv(pointer, Target) != element)
-            {
-                continue;
-            }
-            const int2 at = zox_getv(pointer, ZevicePointerPosition);
-            const entity canvas = zox_get_parent_by_id(world, element, zox_id(Canvas));
-            CanvasViewport viewport;
-            if (!int2_equals(at, int2_hidden) && get_canvas_viewport(world, canvas, &viewport) &&
-                viewport.size.x > 0 && viewport.size.y > 0)
-            {
-                return (float2) {
-                    ((at.x - viewport.position.x) / (float) viewport.size.x - 0.5f) * viewport.aspect_ratio,
-                    (at.y - viewport.position.y) / (float) viewport.size.y - 0.5f
-                };
-            }
+static entity hold_particles_pointer(ecs* world, entity element) {
+    const entity pointer = zox_get_link(world, element, ZeviceLink);
+    return zox_valid(pointer) && zox_has(pointer, ZevicePointerPosition) ? pointer : 0;
+}
+
+static byte hold_particles_viewport(ecs* world, entity element, CanvasViewport* viewport) {
+    const entity pointer = hold_particles_pointer(world, element);
+    entity canvas = zox_get_parent_by_id(world, element, zox_id(Canvas));
+    if (zox_valid(pointer)) {
+        const entity device = zox_get_parent(world, pointer);
+        const entity player = zox_valid(device) ? zox_get_parent(world, device) : 0;
+        const entity pointer_canvas = zox_valid(player) ? zox_get_link(world, player, CanvasLink) : 0;
+        if (zox_valid(pointer_canvas)) {
+            canvas = pointer_canvas;
+        }
+    }
+    return get_canvas_viewport(world, canvas, viewport) && viewport->size.x > 0 && viewport->size.y > 0;
+}
+
+static float2 hold_particles_position(ecs* world, entity element) {
+    const entity pointer = hold_particles_pointer(world, element);
+    CanvasViewport viewport;
+    if (zox_valid(pointer) && hold_particles_viewport(world, element, &viewport)) {
+        const int2 at = zox_getv(pointer, ZevicePointerPosition);
+        if (!int2_equals(at, int2_hidden)) {
+            return (float2) {
+                ((at.x - viewport.position.x) / (float) viewport.size.x - 0.5f) * viewport.aspect_ratio,
+                (at.y - viewport.position.y) / (float) viewport.size.y - 0.5f
+            };
         }
     }
     return zox_getv(element, Position2);
 }
 
 static float2 hold_particles_bounds(ecs* world, entity element, float radius) {
-    const entity canvas = zox_get_parent_by_id(world, element, zox_id(Canvas));
     CanvasViewport viewport;
-    if (get_canvas_viewport(world, canvas, &viewport) && viewport.size.x > 0 && viewport.size.y > 0) {
+    if (hold_particles_viewport(world, element, &viewport)) {
         return (float2) { radius * viewport.aspect_ratio / viewport.size.x, radius / viewport.size.y };
     }
     return float2_zero;
 }
 
 static float hold_particles_screen_size(ecs* world, entity element) {
-    const entity canvas = zox_get_parent_by_id(world, element, zox_id(Canvas));
     CanvasViewport viewport;
-    if (get_canvas_viewport(world, canvas, &viewport)) {
+    if (hold_particles_viewport(world, element, &viewport)) {
         return fminf(viewport.size.x, viewport.size.y);
     }
     return 0;
+}
+
+static entity hold_particles_spawn(ecs* world, entity element, color tint) {
+    const entity canvas = zox_get_parent_by_id(world, element, zox_id(Canvas));
+    const entity effect = spawn_particle2D_emitter(world, canvas, 4, float2_zero, tint, hold_particle_life,
+        prefab_hold_particle2);
+    const float screen_size = hold_particles_screen_size(world, element);
+    zox_setv(effect, Position2, hold_particles_position(world, element));
+    zox_setv(effect, Bounds2D, hold_particles_bounds(world, element, screen_size * ui_finger_diameter_ratio));
+    zox_setv(effect, ParticleSize, int_max(4 * ui_scale, (int) roundf(screen_size * hold_particle_width_ratio)));
+    zox_setv(element, HoldEffectLink, effect);
+    return effect;
 }

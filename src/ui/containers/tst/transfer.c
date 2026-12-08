@@ -91,6 +91,12 @@ static void zox_tst_data_transfer_check(ecs* world) {
     zox_tst_check(!zox_get_link(world, dragged.slot, DataLink) && zox_get_link(world, stacking.slot, DataLink) == stacking.data,
         "stacking moved the target or kept the source");
     zox_tst_check(zox_getv(stacking.data, SlotType) == 23, "the data-owned stack callback didn't run");
+
+    zox_set_link(world, unslotted, DataLink, arbitrary);
+    zox_set_link(world, mouse, DataLink, 0);
+    zox_add(unslotted, PickupDisabled);
+    zox_tst_check(!data_ui_can_pickup(world, unslotted) && !data_ui_transfer(world, unslotted, mouse),
+        "a direct-data icon without a slot allowed pickup");
 }
 
 void zox_tsts_ui_transfer() {

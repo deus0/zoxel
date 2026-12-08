@@ -20,8 +20,9 @@ combination. Do not copy a parent bone's position onto a slot or mesh merely to 
 
 ## Dynamic bodies
 
-Attaching a part instantiates the child slot definitions supplied by its item. Removing the part removes that child slot
-subtree. A removed bicep therefore removes the forearm/hand attachment path and prevents a forearm being placed there.
+Attaching or reattaching a part instantiates the child slot definitions supplied by its item. Removing the part removes
+that child slot subtree. A removed bicep therefore removes the forearm/hand attachment path and prevents a forearm being
+placed there; reattaching it recreates those sockets from the definition, never by reusing deleted entity IDs.
 Slots are not a fixed humanoid list: hips can provide a tail slot, a quadruped can provide four leg branches, and future
 parts can define other combinations. The initial character builder owns the initial tree; item observers handle later
 changes. Attachment identity is type, side and anchor, with matching children reused. Slots link their icons through
@@ -32,8 +33,10 @@ without requiring separate models. Empty gear slots retain their definition and 
 
 ## Parts UI
 
-Body is the first tab and Gear the second. Each tab shows all of its own slots, including empty gear slots. Empty slots use
-the shared data-icon tooltip path, so mouse, touch, and navigator selection all show the same placement guidance.
+Body is the first tab and Gear the second. Body lists installed parts only: an empty body socket is not a phantom limb.
+Gear retains empty equipment slots so users know where to place items. Empty slots use the shared data-icon tooltip path,
+so mouse, touch, and navigator selection all show the same placement guidance. Removing a bicep and hand from the complete
+17-part fixture leaves 14 installed parts, both while the window refreshes and after closing and reopening it.
 
 Slot positions come from each slot's `PartPosition` / `PartSize`, with bones and slot ancestors as fallbacks. The layout
 rotates those 3D centres by its view-angle argument (front view is 0), projects to x/y, scales uniformly and orders slots by
@@ -45,11 +48,11 @@ complete humanoid's real positions and both tabs; `body_views` also drags the ve
 
 ## Focused tests
 
-- `part_slot_definitions`: item-owned definitions, side filtering, inherited attachment data, accepted-part links, and
-  child-slot removal.
+- `part_slot_definitions`: item-owned definitions, side filtering, inherited attachment data, accepted-part links,
+  child-slot removal, and recreation on reattachment.
 - `parts_slot_layout`: view-angle projection, symmetric collision relaxation, and non-overlapping placement.
-- `parts_tabs`: one Parts taskbar registration, Body-first selection, 17 body slots, overflow, two empty gear slots, and
-  the empty Hat tooltip.
+- `parts_tabs`: one Parts taskbar registration, Body-first selection, 17 installed parts, overflow, two empty gear slots,
+  the empty Hat tooltip, and 14 installed parts after removing a hand and bicep, both refreshed and reopened.
 - `body_views`: the generated character's real Body/Gear data, feet, mirrored icons, no cooldown overlays, Body connectors,
   hidden-page line visibility, proportional scrollbar readiness and a real drag to the vertical scroll limit.
   `bsh/tools/body_parts.sh` saves the body/UI comparison.

@@ -47,6 +47,22 @@ static byte zox_tst_tbb_ready(ecs* world) {
                 "the tooltip set the frame after it cleared is hidden [%i] with [%i] glyphs, not 3",
                 zox_getv(tooltip, Invisible), glyphs);
             free(text);
+            break;
+        }
+        case 4:
+            set_entity_text(world, tooltip, "");    // deselected, while its deferred link is still here
+            break;
+        case 5:
+            set_tooltip_text(world, second, tooltip, "Xyz");
+            break;
+        case 6: {
+            if (frames < 5) {
+                return 0;
+            }
+            char* text = get_zext_text(zox_get(tooltip, TextData));
+            zox_tst_check(text && !strcmp(text, "Xyz") && !zox_getv(tooltip, Invisible),
+                "reselecting the still-linked ui left its tooltip empty or hidden");
+            free(text);
             zox_delete(first);
             zox_delete(second);
             return 1;

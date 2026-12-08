@@ -21,6 +21,8 @@ static byte zox_tst_particle2_emit_ready(ecs* world) {
             "a particle spawned at the emitter's origin instead of its ring");
         zox_tst_check(zox_getv(particles[0], DestroyInTime) > 0 && zox_getv(particles[0], Torque2D) != 0,
             "the emitted particle has no lifetime or spin");
+        zox_tst_check(zox_has(particles[0], FillColor) && color_equals(zox_getv(particles[0], FillColor),
+            ((color) { 255, 0, 0, 255 })), "the emitted particle's fill did not take the emitter's tint");
         zox_setv(zox_tst_p2e_emitter, ParticleEmitRate, 0);
     } else {
         const int count = zox_get_children_count(world, zox_tst_p2e_emitter);

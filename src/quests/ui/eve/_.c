@@ -43,6 +43,7 @@ void zox_events_quests_ui(ecs* world) {
         [none] quests.Quest,
         [none] core.Dirty,
     );
+    zox_on_add(quest_log_filter_event, [none] quests.QuestHandedin, [none] quests.Quest);
     // for now...
     zox_on_add(player_state_quests_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
 }

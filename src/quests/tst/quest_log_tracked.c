@@ -8,6 +8,25 @@ byte zox_tst_qlt_stage = 0;
 int zox_tst_qlt_frames = 0;
 entity zox_tst_qlt_quest = 0;
 int zox_tst_qlt_shown = -1;
+int zox_tst_qlt_done_shown = -1;
+byte zox_tst_qlt_todo_hidden = 0;
+byte zox_tst_qlt_todo_empty = 0;
+
+static entity zox_tst_qlt_tab(ecs* world, entity e, int index) {
+    if (zox_has(e, TabButton) && zox_getv(e, ChildIndex) == index) {
+        return e;
+    }
+    iter it = zox_children(world, e);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity tab = zox_tst_qlt_tab(world, it.entities[i], index);
+            if (zox_valid(tab)) {
+                return tab;
+            }
+        }
+    }
+    return 0;
+}
 
 static inline entity zox_tst_qlt_icon(ecs* world, entity e, entity quest) {
     if (zox_has(e, QuestIcon) && zox_get_link(world, e, DataLink) == quest) {
@@ -40,25 +59,65 @@ byte zox_tst_quest_log_tracked_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_qlt_stage == 1) {
+        nohud = 0;
         toggle_ui_with_id(world, spawn_player_menu_quests, zox_id(MenuQuests), dbg_player);
         zox_tst_qlt_stage = 2;
         return 0;
     }
     const entity canvas = zox_get_link(world, dbg_player, CanvasLink);
     const entity log = zox_get_child_by_id(world, canvas, zox_id(MenuQuests));
-    const entity icon = zox_valid(log) ? zox_tst_qlt_icon(world, log, zox_tst_qlt_quest) : 0;
-    if (!zox_valid(icon) || zox_has(icon, DataDirty) || zox_has(icon, DataUpdate)) {
+    if (zox_tst_qlt_stage == 2) {
+        const entity icon = zox_valid(log) ? zox_tst_qlt_icon(world, log, zox_tst_qlt_quest) : 0;
+        if (!zox_valid(icon) || zox_has(icon, DataDirty) || zox_has(icon, DataUpdate)) {
+            return 0;
+        }
+        const entity overlay = zox_get_child_by_id(world, icon, zox_id(IconOverlay));
+        zox_tst_qlt_shown = zox_valid(overlay) && !zox_getv(overlay, Invisible);
+        if (!zox_tst_qlt_shown) {
+            return 1;
+        }
+        const entity done = zox_tst_qlt_tab(world, log, 1);
+        zox_tst_check(zox_valid(done), "the quest log has no Done tab");
+        if (!zox_valid(done)) {
+            return 1;
+        }
+        zox_add(zox_tst_qlt_quest, QuestHandedin);
+        zox_tst_click(world, dbg_player, done);
+        zox_tst_qlt_stage = 3;
+        return 0;
+    }
+    const entity todo_tab = zox_tst_qlt_tab(world, log, 0);
+    const entity done_tab = zox_tst_qlt_tab(world, log, 1);
+    const entity done = zox_valid(done_tab) ? zox_getv(done_tab, Target) : 0;
+    const entity icon = zox_valid(done) ? zox_tst_qlt_icon(world, done, zox_tst_qlt_quest) : 0;
+    if (!zox_valid(icon) || zox_has(icon, DataDirty) || zox_has(icon, DataUpdate) || zox_getv(done, Invisible) ||
+        !zox_getv(done_tab, ActiveState))
+    {
         return 0;
     }
     const entity overlay = zox_get_child_by_id(world, icon, zox_id(IconOverlay));
-    zox_tst_qlt_shown = zox_valid(overlay) && !zox_getv(overlay, Invisible);
-    return 1;
+    zox_tst_qlt_done_shown = zox_valid(overlay) && !zox_getv(overlay, Invisible);
+    const entity todo = zox_valid(todo_tab) ? zox_getv(todo_tab, Target) : 0;
+    zox_tst_qlt_todo_hidden = zox_valid(todo) && zox_getv(todo, Invisible);
+    zox_tst_qlt_todo_empty = zox_valid(todo) && !zox_tst_qlt_icon(world, todo, zox_tst_qlt_quest);
+    static byte captured;
+    if (!captured) {
+        captured = 1;
+        zox_tst_ui_capture("quest_done.ppm");
+        return 0;
+    }
+    return !zox_screenshot_request[0];
 }
 
 void zox_tst_quest_log_tracked_check(ecs* world) {
-    (void) world;
+    const entity canvas = zox_get_link(world, dbg_player, CanvasLink);
+    const entity log = zox_get_child_by_id(world, canvas, zox_id(MenuQuests));
+    const entity icon = zox_valid(log) ? zox_tst_qlt_icon(world, log, zox_tst_qlt_quest) : 0;
     zox_tst_check(zox_tst_qlt_shown >= 0, "the quest log has no icon for the tracked quest");
     zox_tst_check(zox_tst_qlt_shown == 1, "the tracked quest's icon doesn't show it's tracked");
+    zox_tst_check(zox_valid(icon) && zox_has(icon, PickupDisabled), "a quest icon can be picked up");
+    zox_tst_check(zox_tst_qlt_done_shown == 1 && zox_tst_qlt_todo_hidden && zox_tst_qlt_todo_empty,
+        "Done did not show the handed-in tracked quest with ToDo empty and hidden");
 }
 
 void zox_tsts_quest_log_tracked(ecs* world) {

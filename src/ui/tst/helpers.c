@@ -160,6 +160,45 @@ entity zox_tst_mouse_target(
     return zox_valid(pointer) ? zox_getv(pointer, Target) : 0;
 }
 
+static inline void zox_tst_touch(int2 screen_size, int2 position, byte down) {
+    zox_touch_fake = 1;
+    zox_touch_fake_count = down ? 1 : 0;
+    zox_touch_fake_fingers[0] = (zox_touch_finger) {
+        0,
+        position.x / (float) screen_size.x,
+        1 - position.y / (float) screen_size.y
+    };
+}
+
+static inline void zox_tst_touch_end() {
+    zox_touch_fake_count = 0;
+    zox_touch_fake = 0;
+}
+
+entity zox_tst_touch_pointer(ecs* world, entity e) {
+    if (zox_has(e, Disabled)) {
+        return 0;
+    }
+    if (zox_has(e, Finger) && zox_has(e, ZevicePointerPosition) && zox_has(e, Target)) {
+        return e;
+    }
+    iter it = zox_children(world, e);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity pointer = zox_tst_touch_pointer(world, it.entities[i]);
+            if (zox_valid(pointer)) {
+                return pointer;
+            }
+        }
+    }
+    return 0;
+}
+
+entity zox_tst_touch_target(ecs* world, entity player) {
+    const entity pointer = zox_tst_touch_pointer(world, player);
+    return zox_valid(pointer) ? zox_getv(pointer, Target) : 0;
+}
+
 // the player's MouseLock, -1 if it has no mouse
 int zox_tst_mouse_lock(
     ecs* world,

@@ -34,8 +34,8 @@ void hold_click_system(iter* it) {
         if (held->value < ui_hold_click_delay) {
             continue;
         }
-        zox_remove(e, Holding);
         zox_add(e, HoldCompleted);
+        zox_remove(e, Holding);
         on_element_clicked(world, clicker->value, e);
     }
     zox_sys_on_end();

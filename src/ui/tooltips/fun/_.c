@@ -9,12 +9,9 @@ static inline void set_tooltip_text(
     //  - not unlinked first: the remove of the old one, deferred with the new link, dropped the new one too (stepping
     //      on with a gamepad, every other ui had no tooltip)
     entity old_linked = zox_get_link(world, tooltip, TooltipLink);
-    if (old_linked == ui) {
-        return;
+    if (old_linked != ui) {
+        zox_link(world, tooltip, TooltipLink, ui);
     }
-    // zox_log("Linking Tooltip [%s] => [%s]", zox_getn(tooltip), zox_getn(ui));
-    // link tooltip new ui
-    zox_link(world, tooltip, TooltipLink, ui);
     set_entity_text(world, tooltip, text);
     if (zox_log_tooltips) {
         zox_log("Tooltip [%s] UI [%s] set to [%s]",

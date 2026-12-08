@@ -259,7 +259,7 @@ void zox_tst_clothes_check(ecs* world) {
             }
         }
         zox_tst_check(found == colors->length, "[%i] of [%s]'s [%i] colours in the body", found, zox_get_name(cloth.item), colors->length);
-        if (is_shirt) {
+        if (is_shirt || is_shorts) {
             const byte depth = zox_getv(body, NodeDepth);
             const byte3 body_size = zox_getv(character, BodySize);
             const VoxelNode* voxels = zox_get(body, VoxelNode);
@@ -285,12 +285,15 @@ void zox_tst_clothes_check(ecs* world) {
                     const byte type = types[part];
                     shirt_voxels++;
                     wrong_parts += type == zox_slot_lforearm || type == zox_slot_rforearm ||
-                        type == zox_slot_lhand || type == zox_slot_rhand;
+                        type == zox_slot_lhand || type == zox_slot_rhand ||
+                        (is_shorts && (type == zox_slot_lshoulder || type == zox_slot_rshoulder ||
+                            type == zox_slot_lbicep || type == zox_slot_rbicep));
                 }
             }
-            zox_tst_check(shirt_voxels && !wrong_parts, "[%i] of [%i] shirt voxels follow a forearm or hand", wrong_parts, shirt_voxels);
+            zox_tst_check(shirt_voxels && !wrong_parts, "[%i] of [%i] voxels on [%s] follow a forearm or hand",
+                wrong_parts, shirt_voxels, zox_get_name(cloth.item));
             zox_tst_check(!weighted_air, "[%i] empty fitting cells became weighted body voxels", weighted_air);
-            if (!zox_has(cloth.item, RippedCloth)) {
+            if (is_shirt && !zox_has(cloth.item, RippedCloth)) {
                 int covered_front = 0, skin_holes = 0;
                 // above the shorts' waist, below the neck cut; another clothing layer may cover the front
                 for (int x = parent_position.x; x < parent_position.x + parent_size.x; x++)

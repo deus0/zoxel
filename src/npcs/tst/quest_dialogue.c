@@ -317,6 +317,13 @@ byte zox_tst_quest_dialogue_ready(ecs* world) {
                 return 0;
             }
             if (talk == zox_tst_qd_talks - 1) {
+                const entity head = zox_get_link(world, get_skeleton(world, character), HeadBoneLink);
+                if (!zox_tst_qd_look(world, character) && zox_valid(head) &&
+                    fabsf(float4_dot(zox_getv(head, LocalRotation3D), quaternion_identity)) < 0.999f)
+                {
+                    zox_tst_waiting = "the player's head to face ahead after the talks";
+                    return 0;
+                }
                 return 1;
             }
             break;

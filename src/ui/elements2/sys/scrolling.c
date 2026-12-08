@@ -217,7 +217,8 @@ void scrollbar_track_press_system(iter* it) {
         }
         zox_setv(handle, LayoutPosition, position);
         zox_set_link(world, handle, ZeviceLink, e);
-        set_element_dragged(world, player, handle, zox_drag_mode_mouse);
+        const byte mode = zox_getv(player, DeviceMode);
+        set_element_dragged(world, player, handle, mode == zox_device_mode_touchscreen ? zox_drag_mode_finger : zox_drag_mode_mouse);
     }
     zox_sys_on_end();
 } zoxd_system(scrollbar_track_press_system);

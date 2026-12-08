@@ -13,7 +13,7 @@
 //      centres them on it), an empty list's scrollbar handle left at its old height (scrollbar_handle_event skipped
 //      it), a game menu narrower than its rows (they spilled left, window_rows_fit)
 //  - run: bash bsh/tst.sh window_resize_layout
-#define zox_tst_rl_windows 3
+#define zox_tst_rl_windows 4
 #define zox_tst_rl_settle 6     // frames for a resize to reach Position2
 
 typedef struct {
@@ -73,6 +73,14 @@ static int zox_tst_rl_outside(ecs* world, const CanvasViewport* viewport, entity
 
 // the checks after a drag
 static void zox_tst_rl_check(ecs* world, entity canvas, entity window, const char* kind, int drag) {
+    if (!strcmp(kind, "freeform")) {
+        const entity view = zox_get_link(world, window, ScrollviewLink);
+        const entity list = zox_valid(view) ? zox_get_link(world, view, ListUILink) : 0;
+        zox_tst_check(zox_valid(list) && zox_has(list, ListFreeform) && !zox_has(list, TextPadding) &&
+            zox_getv(list, LayoutSize).x > 0 && zox_getv(list, LayoutSize).y > 0,
+            "freeform resize [%i] lost its text-less list", drag);
+        return;
+    }
     CanvasViewport viewport;
     int4 w, b;
     if (!get_canvas_viewport(world, canvas, &viewport) || !zox_tst_rl_bounds(world, &viewport, window, &w)) {
@@ -167,6 +175,20 @@ static entity zox_tst_rl_spawn(ecs* world, entity canvas, int which) {
     } else if (which == 1) {
         return spawn_window_list_at(world, prefab_window, canvas, int2_zero, (int2) { 200, 160 }, zox_alignment_left,
             float2_half, "Editor", 12, 12, byte2_single(2), 6, 1, close).x;
+    } else if (which == 2) {
+        const entity3 spawned = spawn_window(world, prefab_window, prefab_body, "Freeform", canvas, int2_zero,
+            (int2) { 200, 120 }, float2_half, 12, byte2_single(4), button_event_close_window);
+        const entity view = spawn_scrollview(world, spawned.z, int2_zero, (int2) { 200, 100 }, float2_half, 6, 1, 1, 0, 0);
+        const entity list = spawn_uic(world, prefab_list, view, float2_half, int2_zero, (int2) { 200, 100 },
+            (int2) { 200, 100 }, (color) { 0, 0, 0, 0 }, (color) { 0, 0, 0, 0 });
+        zox_add(list, ListFreeform);
+        zox_setv(list, ListVisible, 255);
+        zox_setv(list, ListMargins, byte2_single(4));
+        zox_add(list, ListPositionDirty);
+        zox_set_link(world, view, ListUILink, list);
+        zox_set_link(world, list, ScrollviewLink, view);
+        zox_set_link(world, spawned.x, ScrollviewLink, view);
+        return spawned.x;
     }
     entity footer;
     return spawn_window_footer(world, prefab_window, prefab_body, "Footer", canvas, int2_zero, (int2) { 200, 120 },
@@ -193,7 +215,7 @@ static byte zox_tst_window_resize_layout_ready(ecs* world) {
     static int4 edges;
     static int step, frames, drag, which;
     static entity canvas, window, handle;
-    static const char* const kinds[] = { "menu list", "editor list", "footer" };
+    static const char* const kinds[] = { "menu list", "editor list", "freeform", "footer" };
     const int drags = sizeof(zox_tst_rl_drags) / sizeof(zox_tst_rl_drag);
     int count;
     zox_tst_progress(step * 100 + which * 10 + drag);

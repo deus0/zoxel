@@ -1,7 +1,6 @@
-#define hold_particle_start_ratio 0.067f
 #define hold_particle_end_ratio 0.25f
-#define hold_particle_width_ratio 0.004f
-#define hold_particle_life 0.25f
+#define hold_particle_width_ratio 0.006f
+#define hold_particle_life 0.45f
 
 entity spawn_prefab_hold_particle2(ecs* world) {
     entity e = zox_prefab_variant(world, prefab_element_frame);
