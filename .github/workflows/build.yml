@@ -219,6 +219,11 @@ jobs:
           key: flecs-${{ hashFiles('bsh/flecs.sh', 'bsh/flecs_fix.sh', 'bsh/flecs_patches/*') }}
       - name: flecs
         run: bash bsh/flecs.sh
+      - name: cache shaderc
+        uses: actions/cache@v5
+        with:
+          path: and/cache/shaderc/*/*/libshaderc.a
+          key: shaderc-${{ hashFiles('bsh/android/prepare.sh', 'bsh/android/shaderc.sh') }}
       - name: sdl3
         run: bash bsh/libs-download.sh --sdl3
       - name: sdk, ndk, gradle
@@ -406,6 +411,11 @@ jobs:
           key: flecs-${{ hashFiles('bsh/flecs.sh', 'bsh/flecs_fix.sh', 'bsh/flecs_patches/*') }}
       - name: flecs
         run: bash bsh/flecs.sh
+      - name: cache shaderc
+        uses: actions/cache@v5
+        with:
+          path: and/cache/shaderc/*/*/libshaderc.a
+          key: shaderc-${{ hashFiles('bsh/android/prepare.sh', 'bsh/android/shaderc.sh') }}
       - name: sdl3
         run: bash bsh/libs-download.sh --sdl3
       - name: sdk, ndk, gradle

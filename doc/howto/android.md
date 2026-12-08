@@ -53,7 +53,11 @@ Build a release APK:
 bash bsh/android/build.sh zoxel --release --vulkan
 ```
 
-The APK appears in `zip/`. To build, install and start it in one step:
+The APK appears in `zip/`. Vulkan builds compile shaderc once per NDK/ABI into `and/cache/shaderc/`, then link that
+prebuilt library. Local builds reuse it automatically, and CI caches the same directory. Delete its matching NDK/ABI folder
+to force a shaderc rebuild.
+
+To build, install and start it in one step:
 
 ```bash
 bash bsh/android/build.sh zoxel --release --vulkan --install --run --logs
@@ -75,8 +79,8 @@ bash bsh/android/build.sh zoxel --release --vulkan --xr --install
 ## Run the Android checks
 
 Build the test harness and run the render, terrain and minimize/restore checks on a connected phone. The last check,
-`gpu_restore_android`, enters a game with terrain and UI before a real Home/relaunch cycle and compares its restored GPU
-resources and view:
+`gpu_restore_android`, uses the menu's meshes, textures, shaders and render targets before a real Home/relaunch cycle,
+then compares its restored GPU resources:
 
 ```bash
 bash bsh/android/build.sh zoxel --debug --tests --vulkan

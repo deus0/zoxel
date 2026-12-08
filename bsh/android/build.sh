@@ -648,6 +648,13 @@ LOCAL_C_INCLUDES := \\
 \$(LOCAL_PATH)/../SDL/include
 EOF
 
+if [[ "${gfx}" == "vulkan" ]]; then
+cat >> "${jni_src_path}/Android.mk" <<EOF
+LOCAL_C_INCLUDES += \\
+${ndk_path}/sources/third_party/shaderc/libshaderc/include
+EOF
+fi
+
 if [[ "${sdl_mixer}" == "1" ]]; then
 cat >> "${jni_src_path}/Android.mk" <<EOF
 LOCAL_C_INCLUDES += \\
@@ -685,6 +692,7 @@ fi
 if [[ "${gfx}" == "vulkan" ]]; then
 cat >> "${jni_src_path}/Android.mk" <<EOF
 LOCAL_STATIC_LIBRARIES := shaderc
+LOCAL_SHARED_LIBRARIES += c++_shared
 EOF
 fi
 
@@ -736,12 +744,32 @@ EOF
 
 echo "- Application.mk configured"
 
-# vulkan: shaderc from the ndk's sources (sources/third_party/shaderc), glslang and spirv-tools with it; last:
-#  import-module moves LOCAL_PATH to its own (the openxr loader's prebuilt found nothing after it)
+# vulkan: shaderc is built once per ndk/abi into and/cache, then linked as a prebuilt static library
 if [[ "${gfx}" == "vulkan" ]]; then
+    ndk_version="$(basename "$(readlink -f "${ndk_path}")")"
+    zox_android_ndk="${ndk_path}" zox_android_ndk_version="${ndk_version}" zox_android_abi="${android_abi}" \
+        bash "${root}/bsh/android/shaderc.sh"
+    shaderc_library="${root}/and/cache/shaderc/${ndk_version}/${android_abi}/libshaderc.a"
+    case "${android_abi}" in
+        arm64-v8a) ndk_abi_libdir="aarch64-linux-android" ;;
+        x86_64) ndk_abi_libdir="x86_64-linux-android" ;;
+        x86) ndk_abi_libdir="i686-linux-android" ;;
+    esac
 cat >> "${jni_src_path}/Android.mk" <<EOF
 
-\$(call import-module,third_party/shaderc)
+include \$(CLEAR_VARS)
+
+LOCAL_MODULE := shaderc
+LOCAL_SRC_FILES := ${shaderc_library}
+
+include \$(PREBUILT_STATIC_LIBRARY)
+
+include \$(CLEAR_VARS)
+
+LOCAL_MODULE := c++_shared
+LOCAL_SRC_FILES := ${ndk_path}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/${ndk_abi_libdir}/libc++_shared.so
+
+include \$(PREBUILT_SHARED_LIBRARY)
 EOF
 fi
 
