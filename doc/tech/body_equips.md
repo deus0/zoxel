@@ -2,8 +2,8 @@
 
 How a character's body is built from parts, and how gear (hats, shirts, shorts, shoes) is worn on it.
 
-- Parts: [src/parts](../../src/parts)
-- Equipment: [src/equipment](../../src/equipment)
+- Parts: [src/parts](../../src/parts), including `parts/equipment` as code within the same ECS module
+- Attachment definitions and dynamic slot ownership: [parts.md](parts.md)
 - Slots: [src/slots](../../src/slots)
 - The realm's parts and gear: [gam/zoxel/sys/body_parts.c](../../gam/zoxel/sys/body_parts.c) and
   [gam/zoxel/sys/equipment.c](../../gam/zoxel/sys/equipment.c)
@@ -33,10 +33,10 @@ character
 
 | Entity | What it is | Made in |
 |---|---|---|
-| Realm part item | A body part kind (Chest, Head...), `BodyItem` `BodyPart`, `SlotType`, a model and icon | `bodys_realm_spawn_system`, from blueprints |
+| Realm part item | A body part kind (Chest, Head...), `BodyPart`, `SlotType`, attachment data, child slot definitions, a model and icon | `bodys_realm_spawn_system`, from blueprints |
 | Realm gear item | A gear kind, `EquipItem`, a `Hat`, `Shirt`, `Shorts` or `Shoes` tag | `equips_realm_spawn_system` (hats from vox files, clothes from blueprints) |
 | User item | One character's copy of a realm item (an instance of it) | `spawn_user_item` |
-| Slot | Where an item attaches: `SlotAnchor`, `PartOffset`, then `PartPosition` and `PartSize` once built | `spawn_body_slot`, `spawn_equip_slot` (both `spawn_attach_slot`) |
+| Slot | Where an item attaches. Item-owned `PartSlot` children supply its type, anchor and offset; the runtime slot owns `PartPosition` and `PartSize` once built | `spawn_part_slot`, from a part item's definitions |
 | Body vox | The character's merged voxels (`VoxLink`), `CombineList` of the parts' voxes | the character |
 | Bones | One a part slot, sized and placed from the slot | `character_bone_spawn_system` |
 
@@ -52,7 +52,7 @@ character
   - They are made at the fixed nodegraph depth (`nodegraph_max_depth`, 32 voxels), and shifted to the model's depth.
   - See `src/parts/ins/chest.c` and `head.c`.
 - `spawn_realm_blueprint_item`: a model group, its generated model, an icon texture and the realm item.
-  - Body parts tag it (`spawn_realm_body_part`).
+  - Body parts tag it `BodyPart` (`spawn_realm_body_part`).
   - Gear made from a blueprint tags it `EquipItem` (`spawn_realm_item_equip_blueprint`).
 - A model's size is the bounds of its voxels (`ChunkSize`, set when its node graph ends).
 
@@ -62,11 +62,12 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
 
 1. `character_body_spawn_system` (`src/parts/sys/character.c`), when the character generates:
    - It finds the realm's part items by `SlotType` and links the chest to the chest slot.
-   - It spawns the other slots with their anchors and offsets, and links a user item in each.
-   - It also makes the empty gear slots: the shirt over the chest, shorts over the hips, a shoe over each foot, the hat
-     on the head.
+   - It instantiates the item-owned slot definitions and links a user item in each. Attaching or removing a part later
+     creates or removes its supplied child-slot subtree.
+   - The definitions include empty gear slots: the shirt over the chest, shorts over the hips, a shoe over each foot, the
+     hat on the head. Other anatomies can supply different slots, such as hips with a tail.
 2. Equipment systems run when generation ends:
-   - `character_player_equips_system` (`src/equipment/sys/character.c`) puts the realm's first `Hat`, `Shirt`, `Shorts`
+   - `character_player_equips_system` (`src/parts/equipment/sys/character.c`) puts the realm's first `Hat`, `Shirt`, `Shorts`
      and `Shoes` in every player slot with the matching tag (a shoe in each `ShoeSlot`).
    - `character_npc_equips_system` (`gam/zoxel/sys/equipment.c`) gives each town villager a shirt and shorts variant
      selected from its own `Seed`, independently of spawn order and the global random stream.
@@ -146,7 +147,7 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
    - A blueprint like `spawn_blueprint_shirt`, then `spawn_realm_gear` (`spawn_realm_item_equip_blueprint`).
    - Or a vox file, then `spawn_realm_model_item_filename`.
 2. Tag what it is (`Shirt`).
-3. Add its slot where its parent slot is made (`character_body_spawn_system`), with an anchor and a tag (`ShirtSlot`).
+3. Add its slot definition to the part item that provides it, with its accepted item, anchor, offset and slot tag.
    - Clothes use `body_anchor_over`.
 4. To give it to players, call `equip_realm_item` with the slot and item tags. Town villagers use `equip_item` with
    their seeded variant; add to `zoxel_shirt_variants` or `zoxel_shorts_variants` when adding one of those.
@@ -176,6 +177,6 @@ Logged in [refactors.md](../refactors.md). Fixed: the second hat never reached t
   [Entities, Not Ids](../coding_standards.md#entities-not-ids).
   - Gear is found by tag now (`Hat`, `Shirt`).
   - Parts could be too, or the realm could link each part kind.
-- `character_body_spawn_system` is one long nested function. The slot tree could be data: a table of parent,
-  anchor, offset and part, walked once.
+- `character_body_spawn_system` still selects the ordinary humanoid's starting parts. Their attachment data and child slot
+  definitions now live on the part items; further anatomy-specific selection can move to definitions too.
 - Body positions are bytes, and the body is capped at 256 a side (`max_model_length`).

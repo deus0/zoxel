@@ -37,8 +37,9 @@ void grid_system(iter* it) {
                     break;
                 }
                 entity child = it2.entities[j];
-                int x = k % grid_size->value.x;
-                int y = k / grid_size->value.x;
+                const int index = zox_has(child, ChildIndex) ? zox_getv(child, ChildIndex) : k;
+                int x = index % grid_size->value.x;
+                int y = index / grid_size->value.x;
                 k++;
                 if (x == 0) {
                     pos.x = start_pos.x;

@@ -216,7 +216,10 @@ void build_smooth_lights_system(iter* it) {
     size_t grid_buffer_size = 0;
     zox_sys_in(RenderDepth);
     zox_sys_in(MeshColors);
-    for (int i = 0; i < it->count; i++) {
+    int order[it->count];
+    chunk_render_distance_order(world, it->entities, it->count, order);
+    for (int n = 0; n < it->count; n++) {
+        const int i = order[n];
         zox_sys_e();
         zox_sys_i(RenderDepth, depth);
         zox_sys_i(MeshColors, colors);

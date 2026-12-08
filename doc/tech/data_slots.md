@@ -60,7 +60,7 @@ Use the existing `ClickEvent` callback on the data icon instead of a catch-all I
   actually a move or pickup. It does not impose a data type.
 - **Skills** checks `Skill` on skill frames before delegating.
 - **Equipment** checks `EquipItem` on equipment frames before delegating.
-- **Parts** checks `BodyItem` and the existing parent/child constraints before delegating.
+- **Parts** checks `BodyPart` and the existing parent/child constraints before delegating.
 - **Items** handles quantity-specific stacking, splitting and taking one. It does not validate or update other
   features.
 

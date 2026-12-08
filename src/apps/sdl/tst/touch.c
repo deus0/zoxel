@@ -9,7 +9,8 @@ int zox_tst_st_frames = 0;
 entity zox_tst_st_finger = 0;
 int2 zox_tst_st_down_at, zox_tst_st_expected;
 byte zox_tst_st_down = 0, zox_tst_st_pressed = 0, zox_tst_st_placed = 0;
-byte zox_tst_st_moved = 0;
+byte zox_tst_st_moved = 0, zox_tst_st_right = 0, zox_tst_st_swiping = 0;
+int2 zox_tst_st_delta = int2_zero;
 byte zox_tst_st_released = 0, zox_tst_st_disabled = 0;
 
 void zox_tst_st_touch(float x, float y, byte down) {
@@ -43,9 +44,9 @@ byte zox_tst_sdl_touch_ready(ecs* world) {
         if (zox_tst_st_frames < 10) {
             return 0;
         }
-        zox_tst_st_touch(0.25f, 0.25f, 1);
+        zox_tst_st_touch(0.75f, 0.25f, 1);
         // pointer space: y from the bottom
-        zox_tst_st_expected = (int2) { (int) (0.25f * size.x), size.y - (int) (0.25f * size.y) };
+        zox_tst_st_expected = (int2) { (int) (0.75f * size.x), size.y - (int) (0.25f * size.y) };
         zox_tst_st_stage = 1;
         zox_tst_st_frames = 0;
         return 0;
@@ -62,22 +63,24 @@ byte zox_tst_sdl_touch_ready(ecs* world) {
             zox_tst_st_down_at = zox_getv(zox_tst_st_finger, ZevicePointerPosition);
             zox_tst_st_placed = abs(zox_tst_st_down_at.x - zox_tst_st_expected.x) <= 2 &&
                 abs(zox_tst_st_down_at.y - zox_tst_st_expected.y) <= 2;
+            zox_tst_st_right = zox_getv(zox_tst_st_finger, DeviceButtonType) == zox_device_stick_right;
         }
-        zox_tst_st_touch(0.5f, 0.25f, 1);
+        zox_tst_st_touch(0.85f, 0.25f, 1);
         zox_tst_st_stage = 2;
         zox_tst_st_frames = 0;
         return 0;
     }
     if (zox_tst_st_stage == 2) {
         zox_tst_waiting = "the finger dragged";
-        if (zox_tst_st_frames < 2) {
-            return 0;
-        }
         if (zox_valid(zox_tst_st_finger)) {
             const int2 at = zox_getv(zox_tst_st_finger, ZevicePointerPosition);
-            zox_tst_st_moved = abs(at.x - (int) (0.5f * size.x)) <= 2;
+            zox_tst_st_moved = abs(at.x - (int) (0.85f * size.x)) <= 2;
+            zox_setv(zox_tst_st_finger, Target, 0);   // no menu under the look-input check
+            zox_remove(zox_tst_st_finger, TouchLookBlocked);
+            zox_tst_st_swiping = touch_look_swiping(world, zox_tst_st_finger);
+            zox_tst_st_delta = zox_getv(zox_tst_st_finger, ZevicePointerDelta);
         }
-        zox_tst_st_touch(0.5f, 0.25f, 0);
+        zox_tst_st_touch(0.85f, 0.25f, 0);
         zox_tst_st_stage = 3;
         zox_tst_st_frames = 0;
         return 0;
@@ -102,6 +105,10 @@ void zox_tst_sdl_touch_check(ecs* world) {
     zox_tst_check(zox_tst_st_placed, "a finger down at [%ix%i], its zevice is at [%ix%i]",
         zox_tst_st_expected.x, zox_tst_st_expected.y, zox_tst_st_down_at.x, zox_tst_st_down_at.y);
     zox_tst_check(zox_tst_st_moved, "dragged right, its zevice didn't follow");
+    zox_tst_check(zox_tst_st_right, "a right-side finger wasn't marked as right look input");
+    zox_tst_check(zox_tst_st_swiping, "a right-side drag wasn't accepted as swipe look (pointer [%i] target [%lu])",
+        zox_getv(zox_tst_st_finger, ZevicePointer), zox_getv(zox_tst_st_finger, Target));
+    zox_tst_check(zox_tst_st_delta.x > 0, "the right-side swipe delta was [%ix%i]", zox_tst_st_delta.x, zox_tst_st_delta.y);
     zox_tst_check(zox_tst_st_released, "up, its zevice wasn't released");
     zox_tst_check(zox_tst_st_disabled, "up, its zevice wasn't disabled again (or kept its id)");
 }

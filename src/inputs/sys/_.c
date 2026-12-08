@@ -1,3 +1,4 @@
+#include "settings.c"
 #include "reenable.c"
 #include "reset.c"
 #include "device_mode.c"
@@ -54,7 +55,8 @@ void zox_systems_input(ecs* world) {
     zox_system(
         zevice_pointer_delta_reset_system,
         zoxp_inputs_reset,
-        [out] inputs.ZevicePointerDelta
+        [out] inputs.ZevicePointerDelta,
+        [none] !inputs.Finger
     );
     zox_system(
         keyboard_reset_system,

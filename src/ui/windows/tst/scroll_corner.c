@@ -1,3 +1,29 @@
+static byte zox_tst_window_scrollbar_fit_ready(ecs* world) {
+    (void) world;
+    return 1;
+}
+
+static void zox_tst_window_scrollbar_fit_check(ecs* world) {
+    const entity canvas = zox_new();
+    zox_setv(canvas, LayoutSize, ((int2) { 460, 460 }));
+    SpawnListElement rows[5] = { 0 };
+    for (byte i = 0; i < 5; i++) {
+        rows[i].text = "Realm";
+    }
+    for (byte count = 1; count <= 5; count += 4) {
+        SpawnList data = window_list_data(rows, count, 4, 16, byte2_single(4));
+        int2 list_size, view_size, window_size;
+        byte visible;
+        byte header_size = 16;
+        window_list_fit(world, canvas, "Which", &header_size, byte2_single(4), &data, 0, 10,
+            &list_size, &view_size, &visible, &window_size);
+        zox_tst_check(visible == (count > 4), "[%i] rows with four visible slots: scrollbar visible [%i]", count, visible);
+        zox_tst_check(view_size.x == list_size.x + (count > 4 ? 10 : 0),
+            "[%i] rows: list [%i] view [%i] has the wrong bar width", count, list_size.x, view_size.x);
+    }
+    zox_delete(canvas);
+}
+
 // tst: scroll_corner, a list wider and taller than its view shows both bars, meeting at the corner, not overlapping
 static byte zox_tst_scroll_corner_ready(ecs* world) {
     static entity view;

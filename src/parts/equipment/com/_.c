@@ -14,23 +14,23 @@ zox_tag(Shoes);          // a shoe, worn in each ShoeSlot
 zox_tag(RippedCloth);    // intentional holes/tears: skip the ordinary shirt front-coverage check
 
 void add_tag_equip_slot(ecs* world, entity e) {
-    zox_add(e, EquipSlot);
+    if (zox_valid(e)) zox_add(e, EquipSlot);
 }
 
 void add_tag_shirt_slot(ecs* world, entity e) {
-    zox_add(e, ShirtSlot);
+    if (zox_valid(e)) zox_add(e, ShirtSlot);
 }
 
 void add_tag_shorts_slot(ecs* world, entity e) {
-    zox_add(e, ShortsSlot);
+    if (zox_valid(e)) zox_add(e, ShortsSlot);
 }
 
 void add_tag_shoe_slot(ecs* world, entity e) {
-    zox_add(e, ShoeSlot);
+    if (zox_valid(e)) zox_add(e, ShoeSlot);
 }
 
 void add_tag_hat_slot(ecs* world, entity e) {
-    zox_add(e, HatSlot);
+    if (zox_valid(e)) zox_add(e, HatSlot);
 }
 
 void zox_components_equipment(ecs* world) {

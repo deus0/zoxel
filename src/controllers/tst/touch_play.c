@@ -16,6 +16,11 @@ float2 zox_tst_tp_stick;
 float zox_tst_tp_walked = 0, zox_tst_tp_turned = 0;
 byte zox_tst_tp_gone = 0, zox_tst_tp_zeroed = 0;
 
+void zox_tst_touch_play_setup(void) {
+    touch_look_joystick = 1;
+    zox_tst_level_setup();
+}
+
 void zox_tst_tp_touch(float x, float y, byte down) {
     zox_touch_fake = 1;
     zox_touch_fake_count = down ? 1 : 0;
@@ -122,6 +127,7 @@ byte zox_tst_touch_play_ready(ecs* world) {
         return 0;
     }
     zox_touch_fake = 0;
+    touch_look_joystick = 0;
     return 1;
 }
 

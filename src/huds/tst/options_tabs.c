@@ -3,7 +3,7 @@
 //    sliders before toggles, each by name
 //  - clicks the Sound tab: the same window (it respawned), only its list shown, every row's setting on it (Volume,
 //    Music, SFX)
-//  - then world, game, debug and video again, each clicked and shown (settings crashed opening them)
+//  - then inputs, world, game, debug and video again, each clicked and shown (settings crashed opening them)
 //  - first every slider loaded out of its bounds (a settings file from another version: it crashed): kept in them
 //  - every setting is on exactly one tab, of exactly one type (its tag)
 //  - tst/options_tabs.ppm: the menu on its sound tab, to look at
@@ -13,10 +13,10 @@ int zox_tst_otabs_frames = 0;
 
 // the menu's tab button for a tab's tag (its ChildIndex the tab's, huds/ins/settings.c's order), 0 if none
 static entity zox_tst_otabs_button(ecs* world, entity e, entity tab) {
-    const entity tags[5] = { zox_id(SettingTabVideo), zox_id(SettingTabSound), zox_id(SettingTabWorld),
-        zox_id(SettingTabGame), zox_id(SettingTabDebug) };
+    const entity tags[menu_options_tabs_count] = { zox_id(SettingTabVideo), zox_id(SettingTabSound),
+        zox_id(SettingTabInputs), zox_id(SettingTabWorld), zox_id(SettingTabGame), zox_id(SettingTabDebug) };
     int index = -1;
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < menu_options_tabs_count; i++) {
         index = tags[i] == tab ? i : index;
     }
     // a shown tab's index is of the tabs with settings (menu_options_shown)
@@ -228,11 +228,11 @@ byte zox_tst_options_tabs_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_otabs_stage == 2) {
-        const entity tabs[5] = { zox_id(SettingTabVideo), zox_id(SettingTabSound), zox_id(SettingTabWorld),
-            zox_id(SettingTabGame), zox_id(SettingTabDebug) };
+        const entity tabs[menu_options_tabs_count] = { zox_id(SettingTabVideo), zox_id(SettingTabSound),
+            zox_id(SettingTabInputs), zox_id(SettingTabWorld), zox_id(SettingTabGame), zox_id(SettingTabDebug) };
         // a button for each tab with settings (a release build has no debug ones)
         int buttons = 0, expected = 0;
-        for (byte i = 0; i < 5; i++) {
+        for (byte i = 0; i < menu_options_tabs_count; i++) {
             buttons += zox_tst_otabs_button(world, options, tabs[i]) != 0;
             int on = 0;
             zox_each_begin(Setting);
@@ -265,16 +265,17 @@ byte zox_tst_options_tabs_ready(ecs* world) {
     if (zox_screenshot_request[0]) {
         return 0;
     }
-    // then the rest, each clicked and shown (world, game, debug), back to video
-    const entity rest[4] = { zox_id(SettingTabWorld), zox_id(SettingTabGame), zox_id(SettingTabDebug), zox_id(SettingTabVideo) };
-    const char* rest_names[4] = { "world", "game", "debug", "video again" };
+    // then the rest, each clicked and shown (inputs, world, game, debug), back to video
+    const entity rest[5] = { zox_id(SettingTabInputs), zox_id(SettingTabWorld), zox_id(SettingTabGame),
+        zox_id(SettingTabDebug), zox_id(SettingTabVideo) };
+    const char* rest_names[5] = { "inputs", "world", "game", "debug", "video again" };
     const int k = zox_tst_otabs_stage - 4;   // even: click, odd: check
-    if (k >= 8) {
+    if (k >= 10) {
         return 1;
     }
     if (k % 2 == 0) {
         const entity button = zox_tst_otabs_button(world, options, rest[k / 2]);
-        if (!button && k / 2 == 2) {
+        if (!button && k / 2 == 3) {
             // no debug settings (a release build): no debug tab
             zox_tst_otabs_stage += 2;
             return 0;
@@ -299,12 +300,12 @@ void zox_tst_options_tabs_check(ecs* world) {
     const int out = zox_tst_otabs_out_of_bounds(world, app);
     zox_tst_check(!out, "[%i] settings loaded out of their bounds stayed out", out);
     // every setting on one tab
-    const entity tabs[5] = { zox_id(SettingTabVideo), zox_id(SettingTabSound), zox_id(SettingTabWorld),
-        zox_id(SettingTabGame), zox_id(SettingTabDebug) };
+    const entity tabs[menu_options_tabs_count] = { zox_id(SettingTabVideo), zox_id(SettingTabSound),
+        zox_id(SettingTabInputs), zox_id(SettingTabWorld), zox_id(SettingTabGame), zox_id(SettingTabDebug) };
     int settings = 0, wrong = 0, untyped = 0;
     zox_each_begin(Setting);
         int on = 0;
-        for (byte i = 0; i < 5; i++) {
+        for (byte i = 0; i < menu_options_tabs_count; i++) {
             on += zox_has_id(e, tabs[i]);
         }
         settings++;

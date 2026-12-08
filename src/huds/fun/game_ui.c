@@ -142,6 +142,15 @@ void spawn_player_screen(
                 i == 0 ? mouse_pointer : 0);
             zox_set_unique_name(e2, "data_mouse");
             zox_add(e2, DataMouse);
+            zox_add(e2, DataUI);
+            zox_add(e2, Icon);
+            const entity label = spawn_text(world, prefab_label2, e2, int2_zero, float2_bottom_right,
+                5 * ui_scale, zox_alignment_bottom_right, (byte2) { ui_scale * 2, ui_scale }, "",
+                icon_label_fill, icon_label_outline);
+            zox_set_unique_name(label, "held_item_quantity");
+            zox_add(label, DataUI);
+            zox_add(label, SlotUser);
+            zox_link(world, label, SlotLink, e2);
             entity empty_texture = string_hashmap_get(files_hashmap_textures, new_string_data("empty"));
             clone_texture_data(world, e2, empty_texture);
         }

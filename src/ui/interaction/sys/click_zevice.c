@@ -56,6 +56,9 @@ void zevice_click_system(iter* it) {
         }
         if (click_type == 1) {
             clicked->value = zox_valid(target->value) ? target->value : 0;
+            if (zox_has(e, Finger)) {
+                zox_set_tag(e, TouchLookBlocked, zox_valid(clicked->value));
+            }
             if (zox_has(e, ZevicePointer)) {
                 zox_add(e, Dirty);
             }
@@ -79,6 +82,9 @@ void zevice_click_system(iter* it) {
         }
         // released
         else if (click_type == 2) {
+            if (zox_has(e, Finger)) {
+                zox_set_tag(e, TouchLookBlocked, 0);
+            }
             if (target->value == clicked->value) {
                 on_element_press_released(world, player, target->value);
                 if (dbg_log) {

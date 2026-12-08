@@ -16,7 +16,7 @@ void zox_systems_particles3(ecs* world) {
         [in] transforms3.Bounds3D,
         [in] colorz.Color,
         [in] particles.ParticleEmitRate,
-        [in] particles3.ParticleLife,
+        [in] particles.ParticleLife,
         [in] physics3.Gravity3D,
         [in] rendering.Brightness,
         [none] particles3.ParticleStreamer

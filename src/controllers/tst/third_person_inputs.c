@@ -3,8 +3,8 @@
 //  - the test level, the camera switched to third person (the orbit camera, controllers3/sys/orbit.c)
 //  - a click (the mouse's device mode, as a player clicking into the game), then the fake mouse moved up: the camera lowers (it looks up); moved right: the view turns right
 //  - the fake keyboard's W held: the character walks away from the camera
-//  - a tap switches to touch; a finger on the right half (the look joystick) dragged right: the view turns right;
-//    dragged up: the camera rises
+//  - a tap switches to touch; a right-side finger dragged right turns the view by its swipe delta, without spawning a
+//    virtual joystick; dragged up: the camera rises
 //  - turning right: the camera's flat forward turns clockwise seen from above, its cross with the one before has a
 //    negative y
 //  - run: bash bsh/tst.sh third_person_inputs
@@ -130,17 +130,20 @@ byte zox_tst_third_person_inputs_ready(ecs* world) {
         zox_tst_tpi_next(5);
     }
     if (zox_tst_tpi_stage == 5) {
-        // the look joystick (the right half, sdl's y from the top) dragged right, held
-        zox_tst_waiting = "the look joystick dragged right";
-        if (zox_tst_tpi_frames == 6) {
+        // a right-side swipe (sdl's y from the top) dragged right, held
+        zox_tst_waiting = "the right finger swiped right";
+        if (zox_tst_tpi_frames == 1) {
             zox_tst_tpi_forward = zox_tst_tpi_camera_forward(world, camera);
         }
-        zox_tst_tpi_finger(zox_tst_tpi_frames < 5 ? 0.75f : 0.85f, 0.6f, 1);
+        zox_tst_tpi_finger(zox_tst_tpi_frames < 5 ? 0.75f : 0.75f + (zox_tst_tpi_frames - 4) * 0.005f, 0.6f, 1);
         if (zox_tst_tpi_frames < 40) {
             return 0;
         }
         const float turned = zox_tst_tpi_turned_right(world, camera);
         zox_tst_check(turned > 0.05f, "touch dragged right turned the view [%.2f] radians right", turned);
+        const entity joystick = zox_tst_tp_find_joystick(world);
+        zox_tst_check(joystick && !zox_valid(zox_get_link(world, joystick, ElementLink)),
+            "swipe look spawned a virtual joystick");
         zox_tst_tpi_next(6);
     }
     if (zox_tst_tpi_stage == 6) {
@@ -153,11 +156,11 @@ byte zox_tst_third_person_inputs_ready(ecs* world) {
     }
     if (zox_tst_tpi_stage == 7) {
         // dragged up (sdl's y down the screen, so less)
-        zox_tst_waiting = "the look joystick dragged up";
-        if (zox_tst_tpi_frames == 6) {
+        zox_tst_waiting = "the right finger swiped up";
+        if (zox_tst_tpi_frames == 1) {
             zox_tst_tpi_height = zox_tst_tpi_camera_height(world, camera, character);
         }
-        zox_tst_tpi_finger(0.75f, zox_tst_tpi_frames < 5 ? 0.6f : 0.5f, 1);
+        zox_tst_tpi_finger(0.75f, zox_tst_tpi_frames < 5 ? 0.6f : 0.6f - (zox_tst_tpi_frames - 4) * 0.005f, 1);
         if (zox_tst_tpi_frames < 40) {
             return 0;
         }

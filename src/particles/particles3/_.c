@@ -12,7 +12,6 @@
 zox_tag(Particle3D);
 zox_tag(Particle3DEmitter);
 zox_tag(ParticleStreamer);       // an emitter whose ParticleEmitRate is a second's, not a frame's (sys/stream.c)
-zoxc_float(ParticleLife);        // seconds each lives
 
 #include "sha/_.c"
 #include "pre/_.c"
@@ -33,7 +32,6 @@ void import_particles3(ecs* world) {
     zoxd_tag(Particle3D);
     zoxd_tag(Particle3DEmitter);
     zoxd_tag(ParticleStreamer);
-    zoxd_float(ParticleLife);
     zoxd(MaterialParticle3D);
     zox_systems_particles3(world);
     add_hook_load_shader(&spawn_shaders_particles3D);

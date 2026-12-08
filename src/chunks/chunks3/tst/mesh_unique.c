@@ -23,6 +23,30 @@ static void zox_tst_chunk_mesh_unique_check(ecs* world) {
     zox_delete(tilemap);
 }
 
+static void zox_tst_chunk_mesh_priority_check(ecs* world) {
+    const entity tilemap = zox_new();
+    entity meshes[2];
+    entity chunks[2];
+    const byte distances[2] = { 8, 2 };
+    for (byte i = 0; i < 2; i++) {
+        chunks[i] = zox_new();
+        zox_setv(chunks[i], RenderDistance, distances[i]);
+        const entity material = spawn_chunk_material(world, chunks[i], zox_block_material_solid, tilemap);
+        meshes[i] = spawn_chunk_mesh_textured(world, material, float4x4_identity, 4, 0, tilemap, zox_block_material_solid);
+    }
+    int order[2];
+    chunk_render_distance_order(world, meshes, 2, order);
+    zox_tst_check(order[0] == 1 && order[1] == 0, "mesh work ordered [%i %i], not nearest first", order[0], order[1]);
+    zox_setv(chunks[1], RenderDistance, 9);
+    chunk_render_distance_order(world, meshes, 2, order);
+    zox_tst_check(order[0] == 0 && order[1] == 1, "changing the parent distance left mesh work in stale order [%i %i]",
+        order[0], order[1]);
+    zox_delete(chunks[0]);
+    zox_delete(chunks[1]);
+    zox_delete(tilemap);
+}
+
 void zox_tsts_chunks3_mesh_unique() {
     zox_tst_add("chunk_mesh_unique", zox_tst_chunk_mesh_unique_ready, zox_tst_chunk_mesh_unique_check, 10);
+    zox_tst_add("chunk_mesh_priority", zox_tst_chunk_mesh_unique_ready, zox_tst_chunk_mesh_priority_check, 10);
 }

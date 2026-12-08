@@ -371,7 +371,10 @@ void chunk_colors_build_system(iter* it) {
     zox_sys_out(MeshIndicies);
     zox_sys_out(MeshVertices);
     zox_sys_out(MeshColors);
-    for (int i = 0; i < it->count; i++) {
+    int order[it->count];
+    chunk_render_distance_order(world, it->entities, it->count, order);
+    for (int n = 0; n < it->count; n++) {
+        const int i = order[n];
         zox_sys_e();
         zox_sys_i(VoxelNode, voxels);
         zox_sys_i(NodeDepth, ndepth);

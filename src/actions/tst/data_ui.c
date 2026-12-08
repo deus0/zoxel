@@ -42,6 +42,16 @@ static void zox_tst_action_data_check(ecs* world) {
     zox_tst_check(!zox_get_link(world, mouse, DataLink) && zox_get_link(world, slot, DataLink) == data,
         "touch activation moved the action's data");
 
+    zox_setv(player, DeviceMode, zox_device_mode_touchscreen);
+    zox_add(icon, HoldCompleted);
+    data_ui_action_event(world, (ClickEventData) { .clicker = player, .clicked = icon });
+    zox_tst_check(zox_get_link(world, mouse, DataLink) == data && !zox_get_link(world, slot, DataLink),
+        "a completed touch hold didn't pick up the action's data");
+    zox_remove(icon, HoldCompleted);
+    data_ui_action_event(world, (ClickEventData) { .clicker = player, .clicked = icon });
+    zox_tst_check(!zox_get_link(world, mouse, DataLink) && zox_get_link(world, slot, DataLink) == data,
+        "a touch tap didn't place the pointer's held data");
+
     zox_setv(player, DeviceMode, zox_device_mode_keyboardmouse);
     data_ui_action_event(world, (ClickEventData) { .clicker = player, .clicked = icon });
     zox_tst_check(zox_get_link(world, mouse, DataLink) == data && !zox_get_link(world, slot, DataLink),

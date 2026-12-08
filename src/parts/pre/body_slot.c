@@ -11,5 +11,8 @@ entity spawn_body_slot(
     zox_set_unique_name(e, "body_slot");
     zox_add(e, BodySlot);
     zox_setv(e, SlotType, slot_type);
+    if (slot_type < slot_names_length) {
+        set_TooltipText(world, e, slot_names[slot_type]);
+    }
     return e;
 }

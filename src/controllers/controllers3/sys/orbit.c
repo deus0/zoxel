@@ -1,5 +1,5 @@
 // The orbit camera (third person): not a child of its target (CameraTarget), it orbits it
-//  - the mouse (locked) or the right stick (a gamepad's, touch's) turns it round (orbit_look_input) (Euler: pitch x, yaw y, in radians), the wheel zooms
+//  - the mouse (locked), a right-finger swipe or a right stick turns it round (orbit_look_input) (Euler: pitch x, yaw y, in radians), the wheel zooms
 //  - it looks at the target's head height from its OrbitDistance away (orbit_distance to start), eased there (orbit_follow a second)
 //  - after a manual look it holds that view, then lazily swings behind the direction its target runs
 //  - on a poly terrain (its target's TerrainLink) it stays over the ground
@@ -50,7 +50,15 @@ static inline float3 orbit_read_input(ecs* world, entity player) {
         const uint count = zox_get_children(world, devices[j], children, zox_children_capacity);
         for (uint k = 0; k < count; k++) {
             const entity e3 = children[k];
-            if (zox_has(e3, Disabled) || zox_has(e3, Finger)) {
+            if (zox_has(e3, Disabled)) {
+                continue;
+            }
+            if (touch_look_swiping(world, e3)) {
+                const float2 delta = int2_to_float2(zox_getv(e3, ZevicePointerDelta));
+                input.x -= delta.x * orbit_mouse;
+                input.y += delta.y * orbit_mouse;
+            }
+            if (zox_has(e3, Finger)) {
                 continue;
             }
             if (zox_has(e3, ZevicePointerDelta) && zox_has(e3, MousePointer)) {

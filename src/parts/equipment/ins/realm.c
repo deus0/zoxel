@@ -14,6 +14,7 @@ entity spawn_realm_item_equip(
     zox_set_parent(world, e, realm);
     zox_add(e, EquipItem);
     zox_add(e, ItemVox);
+    part_item_attachment_type(world, e, slot_type);
     zox_setv(e, SlotType, slot_type);
     zox_set_link(world, e, ModelLink, model);
     zox_link(world, e, TextureLink, texture);
@@ -34,5 +35,6 @@ entity spawn_realm_item_equip_blueprint(
     const entity2 e = spawn_realm_blueprint_item(world, realm, 1, model_depth, blueprint, name, seed,
         byte2_single(length), slot_type);
     zox_add(e.x, EquipItem);
+    part_item_attachment_type(world, e.x, slot_type);
     return e.x;
 }

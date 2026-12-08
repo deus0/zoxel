@@ -1,3 +1,4 @@
+#include "slots.c"
 #include "menu.c"
 #include "realm.c"
 #include "user.c"

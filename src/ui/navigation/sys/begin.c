@@ -42,6 +42,26 @@ static void navigation_device_mode_changed(iter* it) {
     }
 }
 
+void window_navigation_pending_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        if (!zox_is_prefab(e)) {
+            zox_add(e, NavigationPending);
+        }
+    }
+}
+
+void navigation_pending_clear_system(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        if (zox_get_child_by_id_recursive(world, e, zox_id(NavigationElement))) {
+            zox_remove(e, NavigationPending);
+        }
+    }
+} zoxd_system(navigation_pending_clear_system);
+
 // NOTE: This is for gamepads to select ui in window
 void element_navigation_begin_system(iter* it) {
     zox_sys_on_begin();
@@ -52,9 +72,6 @@ void element_navigation_begin_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_o(Target, current);
-        if (zox_valid(current->value)) {
-            continue;
-        }
         if (dbg_log >= 2) {
             zox_log("Navigator Seeking [%s]", zox_getn(e));
         }
@@ -97,7 +114,7 @@ void element_navigation_begin_system(iter* it) {
                 }
             }
         }
-        if (!window) {
+        if (!window || (zox_valid(current->value) && !zox_has(window, NavigationPending))) {
             continue;
         }
         raycaster_select_first_button(world, e, window);

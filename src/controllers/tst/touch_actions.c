@@ -1,7 +1,4 @@
-// tst: touch_actions, playing with touch: a tap on an action's icon in the actionbar selects it
-//  - in a game, a fake finger tap first: it switches the device mode to touchscreen (the touch ui spawns, with 4
-//    buttons: pause, game menus, speak, jump, attack, no switch action buttons)
-//  - a tap on the third action's icon: the character's ActionIndex is 2, nothing is picked up (the mouse's data)
+// tst: touch_actions, fake fingers select, hold, display and place an actionbar item
 //  - run: bash bsh/tst.sh touch_actions
 int zox_tst_ta_stage = 0;
 int zox_tst_ta_frames = 0;
@@ -9,16 +6,86 @@ byte zox_tst_ta_touch_mode = 0, zox_tst_ta_found = 0;
 int zox_tst_ta_buttons = -1;
 int zox_tst_ta_index = -1;
 entity zox_tst_ta_held = 0;
-float2 zox_tst_ta_at;    // the icon, as a finger's position (0 to 1, y from the top)
+static entity zox_tst_ta_quick_held;
+float2 zox_tst_ta_at;
+static entity zox_tst_ta_icon, zox_tst_ta_frame, zox_tst_ta_slot, zox_tst_ta_item;
+static byte zox_tst_ta_tooltip, zox_tst_ta_tooltip_positioned, zox_tst_ta_highlighted;
+static byte zox_tst_ta_effect, zox_tst_ta_expanded, zox_tst_ta_orbited, zox_tst_ta_particles, zox_tst_ta_at_finger;
+static byte zox_tst_ta_icon_visible, zox_tst_ta_icon_matches, zox_tst_ta_quantity, zox_tst_ta_effect_cleaned, zox_tst_ta_placed;
+static float zox_tst_ta_radius, zox_tst_ta_rotation;
 
 #define zox_tst_ta_target 2
 #define zox_tst_ta_next(stage) { zox_tst_ta_stage = stage; zox_tst_ta_frames = 0; return 0; }
+
+static byte zox_tst_ta_texture_matches(ecs* world, entity icon, entity data) {
+    entity texture = zox_valid(data) ? zox_get_link(world, data, TextureLink) : 0;
+    if (!zox_valid(texture) && zox_valid(data)) {
+        texture = string_hashmap_get(files_hashmap_textures, new_string_data("blank"));
+    }
+    if (!zox_valid(texture) || !zox_has(icon, TextureData) || !zox_has(texture, TextureData)) {
+        return 0;
+    }
+    const TextureData* actual = zox_get(icon, TextureData);
+    const TextureData* expected = zox_get(texture, TextureData);
+    return int2_equals(zox_getv(icon, TextureSize), zox_getv(texture, TextureSize)) &&
+        actual->length == expected->length && actual->length > 0 &&
+        !memcmp(actual->value, expected->value, sizeof(color) * actual->length);
+}
+
+static byte zox_tst_ta_give_item(ecs* world, entity character) {
+    const entity actionbar = zox_get_child_by_id(world, character, zox_id(Actionbar));
+    const entity realm = zox_get_link(world, character, RealmLink);
+    entity stackable = 0;
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count && !stackable; i++) {
+            if (zox_has(it.entities[i], Item) && zox_has(it.entities[i], Quantity)) {
+                stackable = it.entities[i];
+            }
+        }
+    }
+    entity slots[zox_children_capacity];
+    const uint count = zox_valid(actionbar) ? zox_get_children(world, actionbar, slots, zox_children_capacity) : 0;
+    if (!zox_valid(stackable) || count <= zox_tst_ta_target) {
+        return 0;
+    }
+    zox_tst_ta_slot = slots[zox_tst_ta_target];
+    zox_tst_ta_item = spawn_user_item(world, character, stackable);
+    zox_setv(zox_tst_ta_item, Quantity, 3);
+    zox_set_link(world, zox_tst_ta_slot, DataLink, zox_tst_ta_item);
+    zox_add(zox_tst_ta_slot, DataDirty);
+    return 1;
+}
+
+static void zox_tst_ta_track_effect(ecs* world, entity canvas) {
+    const entity effect = zox_has(zox_tst_ta_icon, HoldEffectLink) ? zox_getv(zox_tst_ta_icon, HoldEffectLink) : 0;
+    if (!zox_valid(effect)) {
+        return;
+    }
+    const float radius = zox_getv(effect, Bounds2D).x;
+    const float rotation = zox_getv(effect, Rotation2);
+    if (!zox_tst_ta_effect) {
+        zox_tst_ta_effect = 1;
+        zox_tst_ta_radius = radius;
+        zox_tst_ta_rotation = rotation;
+    } else {
+        zox_tst_ta_expanded |= radius > zox_tst_ta_radius;
+        zox_tst_ta_orbited |= fabsf(rotation - zox_tst_ta_rotation) > 0.01f;
+    }
+    zox_tst_ta_particles |= zox_get_children_count(world, effect) > 0;
+    const int2 canvas_size = zox_getv(canvas, LayoutSize);
+    const float2 expected = { zox_tst_ta_at.x * canvas_size.x, (1 - zox_tst_ta_at.y) * canvas_size.y };
+    const float2 actual = zox_getv(effect, Position2);
+    zox_tst_ta_at_finger |= fabsf(actual.x - expected.x) <= 2 && fabsf(actual.y - expected.y) <= 2;
+}
 
 byte zox_tst_touch_actions_ready(ecs* world) {
     if (zox_tst_ta_stage == 0) {
         if (!zox_tst_player_spawn_ready(world)) {
             return 0;
         }
+        const entity character = zox_get_link(world, dbg_player, CharacterLink);
+        zox_tst_check(zox_tst_ta_give_item(world, character), "no stackable item could be added to the actionbar fixture");
         zox_tst_ta_next(1);
     }
     const entity character = zox_get_link(world, dbg_player, CharacterLink);
@@ -30,55 +97,114 @@ byte zox_tst_touch_actions_ready(ecs* world) {
     zox_tst_ta_frames++;
     zox_tst_progress(zox_tst_ta_stage);
     if (zox_tst_ta_stage == 1) {
-        // a tap on the middle (no ui there): the device mode switches to touchscreen
-        zox_tst_waiting = "a tap";
-        zox_tst_tp_touch(0.5f, 0.5f, zox_tst_ta_frames < 5);
-        if (zox_tst_ta_frames < 20) {
-            return 0;
-        }
-        zox_tst_ta_touch_mode = zox_getv(dbg_player, DeviceMode) == zox_device_mode_touchscreen;
+        zox_tst_waiting = "a tap to switch to touch input";
+        zox_tst_tp_touch(0.5f, 0.5f, zox_tst_ta_frames < 3);
         const entity touch_ui = zox_get_child_by_id(world, canvas, zox_id(MenuPlayTouch));
-        zox_tst_ta_buttons = zox_valid(touch_ui) ? (int) zox_get_children_count(world, touch_ui) : -1;
-        zox_tst_ta_next(2);
+        if (zox_getv(dbg_player, DeviceMode) == zox_device_mode_touchscreen && zox_valid(touch_ui)) {
+            zox_tst_ta_touch_mode = 1;
+            zox_tst_ta_buttons = (int) zox_get_children_count(world, touch_ui);
+            zox_tst_ta_next(2);
+        }
+        return 0;
     }
     if (zox_tst_ta_stage == 2) {
-        // the third action's icon on screen
-        zox_tst_waiting = "the actionbar's icons";
-        const entity actionbar = zox_get_child_by_id(world, character, zox_id(Actionbar));
+        zox_tst_waiting = "the actionbar item icon and tooltip";
         const entity menu = zox_get_child_by_id(world, canvas, zox_id(MenuActions));
-        entity slots[zox_children_capacity];
-        const uint length = zox_valid(actionbar) ? zox_get_children(world, actionbar, slots, zox_children_capacity) : 0;
-        const entity icon = zox_valid(menu) && length > zox_tst_ta_target ?
-            zox_tst_split_find_icon(world, menu, slots[zox_tst_ta_target]) : 0;
+        zox_tst_ta_icon = zox_valid(menu) ? zox_tst_split_find_icon(world, menu, zox_tst_ta_slot) : 0;
         int2 at;
-        if (!icon || !zox_tst_ui_pointer_position(world, canvas, icon, &at)) {
-            return zox_tst_ta_frames > 60;
+        if (!zox_tst_ta_icon || !zox_tst_ui_pointer_position(world, canvas, zox_tst_ta_icon, &at)) {
+            return 0;
         }
-        // pointer space has y from the bottom, fingers from the top (apps/sdl/inputs/sys/touchscreen.c)
         const int2 size = zox_getv(canvas, LayoutSize);
         zox_tst_ta_at = (float2) { (at.x + 0.5f) / size.x, 1 - (at.y + 0.5f) / size.y };
+        zox_tst_ta_frame = zox_get_parent(world, zox_tst_ta_icon);
         zox_tst_ta_found = 1;
         zox_tst_ta_next(3);
     }
     if (zox_tst_ta_stage == 3) {
-        // a tap on it
-        zox_tst_waiting = "a tap on the action";
-        zox_tst_tp_touch(zox_tst_ta_at.x, zox_tst_ta_at.y, zox_tst_ta_frames < 5);
-        if (zox_tst_ta_frames < 15) {
+        zox_tst_waiting = "a quick tap's selection, tooltip and frame highlight";
+        zox_tst_tp_touch(zox_tst_ta_at.x, zox_tst_ta_at.y, zox_tst_ta_frames < 3);
+        const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
+        if (zox_valid(tooltip) && zox_has(tooltip, TextData) && !zox_getv(tooltip, Invisible) && zox_get(tooltip, TextData)->length) {
+            zox_tst_ta_tooltip = 1;
+            CanvasViewport viewport;
+            if (get_canvas_viewport(world, canvas, &viewport)) {
+                const int4 tip = get_element_pointer_bounds(world, &viewport, tooltip, zox_getv(tooltip, Position2), zox_getv(tooltip, LayoutSize));
+                const int4 icon = get_element_pointer_bounds(world, &viewport, zox_tst_ta_icon, zox_getv(zox_tst_ta_icon, Position2), zox_getv(zox_tst_ta_icon, LayoutSize));
+                zox_tst_ta_tooltip_positioned = tip.z >= icon.w || tip.w <= icon.z;
+            }
+        }
+        zox_tst_ta_highlighted = zox_getv(zox_tst_ta_frame, ActiveState) &&
+            color_equals(zox_getv(zox_tst_ta_frame, OutlineColor), zox_getv(zox_tst_ta_frame, ActiveColor));
+        zox_tst_ta_index = zox_getv(character, ActionIndex);
+        zox_tst_ta_quick_held = zox_tst_split_mouse_data(world, canvas);
+        if (zox_tst_ta_frames == 10 || zox_tst_ta_frames == 60) {
+            zox_log("[tst] touch quick tap: action [%i], held [%lu], tooltip [%i %i], highlight [%i], tooltip entity [%lu], invisible [%i], text [%i], y [%.1f / %.1f]",
+                zox_tst_ta_index, zox_tst_ta_quick_held, zox_tst_ta_tooltip, zox_tst_ta_tooltip_positioned,
+                zox_tst_ta_highlighted, tooltip, zox_valid(tooltip) ? zox_getv(tooltip, Invisible) : -1,
+                zox_valid(tooltip) && zox_has(tooltip, TextData) ? zox_get(tooltip, TextData)->length : -1,
+                zox_valid(tooltip) ? zox_getv(tooltip, Position2).y : 0, zox_getv(zox_tst_ta_icon, Position2).y);
+        }
+        if (zox_tst_ta_index == zox_tst_ta_target && zox_tst_ta_tooltip && zox_tst_ta_tooltip_positioned && zox_tst_ta_highlighted) {
+            zox_tst_ta_next(4);
+        }
+        return 0;
+    }
+    const entity mouse = get_player_data_mouse(world, dbg_player);
+    if (zox_tst_ta_stage == 4) {
+        zox_tst_waiting = "the hold's expanding orbit and item pickup";
+        zox_tst_tp_touch(zox_tst_ta_at.x, zox_tst_ta_at.y, 1);
+        zox_tst_ta_track_effect(world, canvas);
+        if (zox_valid(mouse) && zox_get_link(world, mouse, DataLink) == zox_tst_ta_item) {
+            zox_tst_ta_held = zox_tst_ta_item;
+            zox_tst_ta_next(5);
+        }
+        return 0;
+    }
+    if (zox_tst_ta_stage == 5) {
+        zox_tst_waiting = "the held item's icon, quantity and effect cleanup";
+        zox_tst_tp_touch(zox_tst_ta_at.x, zox_tst_ta_at.y, 0);
+        if (!zox_valid(mouse) || zox_get_link(world, mouse, DataLink) != zox_tst_ta_item) {
             return 0;
         }
-        zox_tst_ta_index = zox_getv(character, ActionIndex);
-        zox_tst_ta_held = zox_tst_split_mouse_data(world, canvas);
+        zox_tst_ta_icon_visible = !zox_getv(mouse, Invisible);
+        zox_tst_ta_icon_matches = zox_tst_ta_texture_matches(world, mouse, zox_tst_ta_item);
+        const entity label = zox_get_child_by_id(world, mouse, zox_id(Text));
+        zox_tst_ta_quantity = zox_valid(label) && zox_has(label, TextData) && is_zext(zox_get(label, TextData), "x3");
+        zox_tst_ta_effect_cleaned = !zox_has(zox_tst_ta_icon, HoldEffectLink) || !zox_getv(zox_tst_ta_icon, HoldEffectLink);
+        if (zox_tst_ta_icon_visible && zox_tst_ta_icon_matches && zox_tst_ta_quantity && zox_tst_ta_effect_cleaned) {
+            zox_tst_ta_next(6);
+        }
+        return 0;
     }
-    zox_touch_fake = 0;
-    return 1;
+    zox_tst_waiting = "a quick tap placing the held item back";
+    zox_tst_tp_touch(zox_tst_ta_at.x, zox_tst_ta_at.y, zox_tst_ta_frames < 3);
+    if (zox_valid(mouse) && !zox_get_link(world, mouse, DataLink) &&
+        zox_get_link(world, zox_tst_ta_slot, DataLink) == zox_tst_ta_item)
+    {
+        zox_tst_ta_placed = 1;
+        zox_touch_fake = 0;
+        return 1;
+    }
+    return 0;
 }
 
 void zox_tst_touch_actions_check(ecs* world) {
     (void) world;
+    zox_touch_fake = 0;
     zox_tst_check(zox_tst_ta_touch_mode, "a tap didn't switch the device mode to touchscreen");
-    zox_tst_check(zox_tst_ta_buttons == 5, "the touch ui has [%i] buttons, not 5 (pause, game menus, speak, jump, attack)", zox_tst_ta_buttons);
+    zox_tst_check(zox_tst_ta_buttons == 5, "the touch ui has [%i] buttons, not 5", zox_tst_ta_buttons);
     zox_tst_check(zox_tst_ta_found, "no icon on screen for the actionbar's slot [%i]", zox_tst_ta_target);
     zox_tst_check(zox_tst_ta_index == zox_tst_ta_target, "tapped action [%i], the action is [%i]", zox_tst_ta_target, zox_tst_ta_index);
-    zox_tst_check(!zox_tst_ta_held, "the tap picked the action up (the mouse holds it)");
+    zox_tst_check(!zox_tst_ta_quick_held, "the quick tap picked up the item instead of selecting it");
+    zox_tst_check(zox_tst_ta_tooltip && zox_tst_ta_tooltip_positioned, "the quick tap had no visible tooltip above or below its icon");
+    zox_tst_check(zox_tst_ta_highlighted, "the selected icon's frame was not highlighted");
+    zox_tst_check(zox_tst_ta_held == zox_tst_ta_item, "the completed hold did not pick up the actionbar item");
+    zox_tst_check(zox_tst_ta_effect && zox_tst_ta_expanded && zox_tst_ta_orbited && zox_tst_ta_particles,
+        "the hold lacked expanding, orbiting 2D particles");
+    zox_tst_check(zox_tst_ta_at_finger, "the hold effect did not follow the finger");
+    zox_tst_check(zox_tst_ta_icon_visible && zox_tst_ta_icon_matches, "the held item showed an empty or wrong icon");
+    zox_tst_check(zox_tst_ta_quantity, "the held item had no quantity label");
+    zox_tst_check(zox_tst_ta_effect_cleaned, "the completed hold left its particle emitter behind");
+    zox_tst_check(zox_tst_ta_placed, "the next quick tap did not place the held item");
 }

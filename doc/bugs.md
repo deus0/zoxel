@@ -6,6 +6,7 @@ cause and the fix.
 **Contents:**
 - [Tests](#tests): [Flaky broken tests](#flaky-broken-tests), [Test fixes](#test-fixes), [Game tests to reduce](#game-tests-to-reduce), [Other test failures](#other-test-failures)
 - [Play test findings](#play-test-findings)
+- [Engine bugs](#engine-bugs)
 - [Game bugs](#game-bugs): [Terrain, lods and lighting](#terrain-lods-and-lighting), [Rendering](#rendering), [UI, editor and input](#ui-editor-and-input), [Memory and shutdown](#memory-and-shutdown), [Gameplay and physics](#gameplay-and-physics), [Generation and towns](#generation-and-towns), [XR](#xr), [Platforms](#platforms), [Zixel](#zixel)
 
 ## Tests
@@ -98,6 +99,13 @@ From playing the game: confirm, reproduce in a test, then fix.
   and LB) with an item in hand and a tooltip up; no core dump left. How were they switched (keys, mouse, gamepad),
   in split screen? Maybe the gamepad item pick up abort (fixed in a179f4344); coop_respawn_navigator (a death and
   respawn first) doesn't crash either
+
+## Engine bugs
+
+- Deferred delete/respawn of a UI window can recycle its entity id and leave the replacement unlinked or undiscoverable.
+  Seen while refreshing an open Parts window after removing an arm: the close and respawn calls both ran, but the player had
+  no usable replacement link. Parts now reconciles existing grids instead of recreating the window. Add a minimal Flecs
+  regression for delete/respawn id reuse, link cleanup and child lookup; the engine-level lifecycle issue remains open.
 
 ## Game bugs
 

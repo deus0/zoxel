@@ -4,12 +4,14 @@ entity prefab_tooltip;
 entity zoxel_main_menu;
 entity prefab_crosshair;
 entity prefab_menu_terminal;
+entity prefab_hold_particle2;
 
 #include "tooltip.c"
 #include "crosshair.c"
 #include "play_touch.c"
 #include "play.c"
 #include "terminal.c"
+#include "hold.c"
 
 void spawn_prefabs_game_ui(ecs *world) {
     prefab_menu_play = spawn_prefab_menu_play(
@@ -30,4 +32,5 @@ void spawn_prefabs_game_ui(ecs *world) {
     prefab_crosshair = spawn_prefab_crosshair(
         world,
         prefab_element_frame);
+    prefab_hold_particle2 = spawn_prefab_hold_particle2(world);
 }

@@ -1,5 +1,13 @@
 # Mistakes to avoid
 
+## Do not move ordinary systems to the main thread to escape ordering bugs, 2026-12-08
+
+Moving update, layout, physics, navigation, or other non-spawn/non-GPU work into `zox_system_1` or a spawn phase as a timing
+fix only serializes the symptom away and creates long-term performance and ordering constraints. Keep ordinary work in its
+owning threaded phase and fix the event, state, or dependency that reads incomplete data. Main-thread systems are for actual
+spawning and GPU work only; deletion alone needs no main-thread move. If a refresh genuinely spawns replacement UI, keep that
+spawn work separate from unrelated update logic rather than broadening the main-thread section to make a test pass.
+
 ## Test every affected target before committing and pushing, 2026-12-08
 
 `hold_animation` should not have been pushed without first running it in every test context it would enter. The isolated

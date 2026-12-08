@@ -10,11 +10,97 @@ static inline float3 realm_skin_hsv(lint realm_seed) {
     return seed_to_hsv(666 * realm_seed, (float2) { 0, 360 }, (float2) { 22, 66 }, (float2) { 22, 66 });
 }
 
+static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) {
+    const byte shoulder_y = body_shoulder_offset_y();
+    const byte shoulder_dig = body_shoulder_dig();
+    const byte thigh_offset = octree_size(block_depth) / 4;
+    const byte hat_offset = octree_size(block_depth) / 5;
+    const entity head = 0, hips = 0, thigh = 0, calf = 0, foot = 0, shoulder = 0, bicep = 0, forearm = 0, hand = 0;
+    switch (slot_type) {
+            case zox_slot_core:
+                part_item_attachment(world, item, body_anchor_core, int3_zero);
+                spawn_part_slot_definition(world, item, 0, zox_slot_shirt, body_anchor_over, int3_zero, 1, part_side_any);
+                spawn_part_slot_definition(world, item, head, zox_slot_head, body_anchor_top, int3_zero, 0, part_side_any);
+                spawn_part_slot_definition(world, item, hips, zox_slot_hips, body_anchor_bottom, (int3) { 0, 2, 0 }, 0, part_side_any);
+                spawn_part_slot_definition(world, item, shoulder, zox_slot_lshoulder, body_anchor_left,
+                    (int3) { shoulder_dig, shoulder_y, 0 }, 0, part_side_left);
+                spawn_part_slot_definition(world, item, shoulder, zox_slot_rshoulder, body_anchor_right,
+                    (int3) { -shoulder_dig, shoulder_y, 0 }, 0, part_side_right);
+                break;
+            case zox_slot_head:
+                part_item_attachment(world, item, body_anchor_top, int3_zero);
+                spawn_part_slot_definition(world, item, 0, zox_slot_hat, body_anchor_top, (int3) { 0, -hat_offset, 0 }, 1,
+                    part_side_any);
+                break;
+            case zox_slot_hips:
+                part_item_attachment(world, item, body_anchor_bottom, (int3) { 0, 2, 0 });
+                spawn_part_slot_definition(world, item, 0, zox_slot_shorts, body_anchor_over,
+                    (int3) { 0, -gear_blueprint_to_body(zox_shorts_leg), 0 }, 1, part_side_any);
+                spawn_part_slot_definition(world, item, thigh, zox_slot_lthigh, body_anchor_bottom,
+                    (int3) { thigh_offset, 1, 0 }, 0, part_side_left);
+                spawn_part_slot_definition(world, item, thigh, zox_slot_rthigh, body_anchor_bottom,
+                    (int3) { -thigh_offset, 1, 0 }, 0, part_side_right);
+                break;
+            case zox_slot_lthigh:
+                part_item_attachment(world, item, body_anchor_bottom, (int3) { thigh_offset, 1, 0 });
+                spawn_part_slot_definition(world, item, calf, zox_slot_lcalf, body_anchor_bottom, (int3) { 1, 0, 1 }, 0,
+                    part_side_left);
+                spawn_part_slot_definition(world, item, calf, zox_slot_rcalf, body_anchor_bottom, (int3) { 1, 0, 1 }, 0,
+                    part_side_right);
+                break;
+            case zox_slot_lcalf:
+                part_item_attachment(world, item, body_anchor_bottom, (int3) { 1, 0, 1 });
+                spawn_part_slot_definition(world, item, foot, zox_slot_lfoot, body_anchor_bottom, (int3) { 0, 1, 4 }, 0,
+                    part_side_left);
+                spawn_part_slot_definition(world, item, foot, zox_slot_rfoot, body_anchor_bottom, (int3) { 0, 1, 4 }, 0,
+                    part_side_right);
+                break;
+            case zox_slot_lfoot:
+                part_item_attachment(world, item, body_anchor_bottom, (int3) { 0, 1, 4 });
+                spawn_part_slot_definition(world, item, 0, zox_slot_shoes, body_anchor_over, int3_zero, 1, part_side_any);
+                break;
+            case zox_slot_lshoulder:
+                part_item_attachment(world, item, body_anchor_left, (int3) { shoulder_dig, shoulder_y, 0 });
+                spawn_part_slot_definition(world, item, bicep, zox_slot_lbicep, body_anchor_bottom, (int3) { -1, 1, 0 }, 0,
+                    part_side_left);
+                spawn_part_slot_definition(world, item, bicep, zox_slot_rbicep, body_anchor_bottom, (int3) { 1, 1, 0 }, 0,
+                    part_side_right);
+                break;
+            case zox_slot_lbicep:
+                part_item_attachment(world, item, body_anchor_bottom, (int3) { -1, 1, 0 });
+                spawn_part_slot_definition(world, item, forearm, zox_slot_lforearm, body_anchor_bottom, int3_zero, 0,
+                    part_side_left);
+                spawn_part_slot_definition(world, item, forearm, zox_slot_rforearm, body_anchor_bottom, int3_zero, 0,
+                    part_side_right);
+                break;
+            case zox_slot_lforearm:
+                part_item_attachment(world, item, body_anchor_bottom, int3_zero);
+                spawn_part_slot_definition(world, item, hand, zox_slot_lhand, body_anchor_bottom, (int3) { 0, 1, 1 }, 0,
+                    part_side_left);
+                spawn_part_slot_definition(world, item, hand, zox_slot_rhand, body_anchor_bottom, (int3) { 0, 1, 1 }, 0,
+                    part_side_right);
+                break;
+            case zox_slot_lhand:
+                part_item_attachment(world, item, body_anchor_bottom, (int3) { 0, 1, 1 });
+                break;
+            default:
+                break;
+        }
+}
+
+static entity2 spawn_zoxel_body_part(ecs* world, entity realm, lint seed, byte model_depth, const char* name, byte slot_type,
+    entity blueprint, float3 blueprint_scale, byte dbg_log)
+{
+    const entity2 item = spawn_realm_body_part2(world, realm, seed, model_depth, name, slot_type, blueprint, blueprint_scale,
+        dbg_log);
+    zoxel_body_part_definition(world, item.x, slot_type);
+    return item;
+}
+
 // NOTE: Confusing AF atm, nodegraphs use a set size, 32 atm, however the vox models spawn at any size, and fill gets scaled to those
 //      - so we have two sizes created per model
 // color skin_color = (color) { 200, 155, 133, 255 };
 // color eye_color = (color) { 55, 200, 99, 255 };
-// TODO: Spawn the slots onto the items themselves
 void bodys_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -63,7 +149,7 @@ void bodys_realm_spawn_system(iter* it) {
                 skin_color);
             lint seed = 888 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 1 < 0 ? 0 : max_part_depth - 1;
-            spawn_realm_body_part2(
+            spawn_zoxel_body_part(
                 world,
                 e,
                 seed,
@@ -87,7 +173,7 @@ void bodys_realm_spawn_system(iter* it) {
                 blueprint_depth,
                 skin_color,
                 eye_color);
-            entity2 e2 = spawn_realm_body_part2(
+            entity2 e2 = spawn_zoxel_body_part(
                 world,
                 e,
                 seed,
@@ -111,7 +197,7 @@ void bodys_realm_spawn_system(iter* it) {
                 blueprint_size,
                 blueprint_depth,
                 skin_color);
-            spawn_realm_body_part2(
+            spawn_zoxel_body_part(
                 world,
                 e,
                 seed,
@@ -134,7 +220,7 @@ void bodys_realm_spawn_system(iter* it) {
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
-            spawn_realm_body_part2(
+            spawn_zoxel_body_part(
                 world,
                 e,
                 seed,
@@ -157,7 +243,7 @@ void bodys_realm_spawn_system(iter* it) {
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
-            spawn_realm_body_part2(
+            spawn_zoxel_body_part(
                 world,
                 e,
                 seed,
@@ -180,7 +266,7 @@ void bodys_realm_spawn_system(iter* it) {
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
-            spawn_realm_body_part2(
+            spawn_zoxel_body_part(
                 world,
                 e,
                 seed,
@@ -203,7 +289,7 @@ void bodys_realm_spawn_system(iter* it) {
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
-            spawn_realm_body_part2(
+            spawn_zoxel_body_part(
                 world,
                 e,
                 seed,
@@ -226,7 +312,7 @@ void bodys_realm_spawn_system(iter* it) {
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
-            spawn_realm_body_part2(
+            spawn_zoxel_body_part(
                 world,
                 e,
                 seed,
@@ -249,7 +335,7 @@ void bodys_realm_spawn_system(iter* it) {
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
-            spawn_realm_body_part2(
+            spawn_zoxel_body_part(
                 world,
                 e,
                 seed,
@@ -269,7 +355,7 @@ void bodys_realm_spawn_system(iter* it) {
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
             entity blueprint = spawn_blueprint_flesh_part(world, blueprint_size, blueprint_depth, skin_color, (uint) body_seed + spawn_count * 7919u);
             // Spawn Model Item
-            spawn_realm_body_part2(
+            spawn_zoxel_body_part(
                 world,
                 e,
                 seed,
@@ -305,7 +391,7 @@ void bodys_realm_spawn_system(iter* it) {
             // Model Data
             lint seed = 888 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 1 < 0 ? 0 : max_part_depth - 1;
-            spawn_realm_body_part2(
+            spawn_zoxel_body_part(
                 world,
                 e,
                 seed,
@@ -329,7 +415,7 @@ void bodys_realm_spawn_system(iter* it) {
                 blueprint_depth,
                 skin_color2,
                 eye_color2);
-            entity2 e2 = spawn_realm_body_part2(
+            entity2 e2 = spawn_zoxel_body_part(
                 world,
                 e,
                 seed,

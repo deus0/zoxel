@@ -15,6 +15,7 @@ void hold_click_system(iter* it) {
         zox_sys_i(Clicker, clicker);
         zox_sys_o(HoldTime, held);
         held->value += zox_delta_time;
+        const float progress = clampf(held->value / ui_hold_click_delay, 0, 1);
         const entity bar = hold_progress_bar(world, e);
         if (zox_valid(bar)) {
             zox_setv(bar, BarLevel, clampf(held->value / ui_hold_click_delay, 0, 1));
@@ -34,6 +35,7 @@ void hold_click_system(iter* it) {
             continue;
         }
         zox_remove(e, Holding);
+        zox_add(e, HoldCompleted);
         on_element_clicked(world, clicker->value, e);
     }
     zox_sys_on_end();

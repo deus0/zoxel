@@ -149,6 +149,9 @@ void virtual_joystick_system(iter* it) {
             } else {
                 button_type = zox_device_stick_left;
             }
+            if (button_type == zox_device_stick_right && !touch_look_joystick) {
+                continue;
+            }
             spawn_virtual_joystick(
                 world,
                 canvas,

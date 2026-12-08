@@ -38,6 +38,19 @@ static inline int2 calculate_list_size(
     };
 }
 
+static inline void window_list_view_sizes(SpawnList* data, int min_width, byte bar_width, byte bar_visible,
+    int2* list_size, int2* view_size)
+{
+    *list_size = calculate_list_size(calculate_list_max_characters(*data), *data);
+    *view_size = *list_size;
+    if (min_width && view_size->x < min_width) {
+        view_size->x = min_width;
+    }
+    if (bar_visible) {
+        view_size->x += bar_width;
+    }
+}
+
 // a window list's sizes on a canvas: its list, scrollview and body (the window's, without its header), the header's
 //  font and the list's (in list_data) shrunk to fit the canvas, its visible count too
 static inline void window_list_fit(ecs* world, entity canvas, const char* header, byte* header_font_size,
@@ -45,15 +58,8 @@ static inline void window_list_fit(ecs* world, entity canvas, const char* header
     int2* scrollview_size, byte* scrollbar_visible, int2* size)
 {
     int2 header_size = calculate_header_size(strlen(header), *header_font_size, header_padding);
-    *list_size = calculate_list_size(calculate_list_max_characters(*list_data), *list_data);
-    *scrollview_size = *list_size;
-    if (min_width && scrollview_size->x < min_width) {
-        scrollview_size->x = min_width;
-    }
-    *scrollbar_visible = list_data->visible_count != list_data->count;
-    if (*scrollbar_visible) {
-        scrollview_size->x += scrollbar_width;
-    }
+    *scrollbar_visible = list_data->count > list_data->visible_count;
+    window_list_view_sizes(list_data, min_width, scrollbar_width, *scrollbar_visible, list_size, scrollview_size);
     *size = (int2) { int_max(scrollview_size->x, header_size.x), list_size->y };
     // a window is never wider than its canvas, its fonts shrink to fit instead
     //  - ui_scale follows the screen's area, so narrow screens (phones in portrait) overflowed
@@ -71,14 +77,7 @@ static inline void window_list_fit(ecs* world, entity canvas, const char* header
             *header_font_size = (byte) int_max(4, (max_width - header_padding.x * 2) / header_characters);
             header_size = calculate_header_size(header_characters, *header_font_size, header_padding);
         }
-        *list_size = calculate_list_size(max_characters, *list_data);
-        *scrollview_size = *list_size;
-        if (min_width && scrollview_size->x < min_width) {
-            scrollview_size->x = min_width;
-        }
-        if (*scrollbar_visible) {
-            scrollview_size->x += scrollbar_width;
-        }
+        window_list_view_sizes(list_data, min_width, scrollbar_width, *scrollbar_visible, list_size, scrollview_size);
         *size = (int2) { int_max(scrollview_size->x, header_size.x), list_size->y };
     }
     // and never taller: shows fewer elements at once (the list scrolls), at least one
@@ -89,15 +88,8 @@ static inline void window_list_fit(ecs* world, entity canvas, const char* header
         const int fit = int_max(1, list_space / (element_height + list_data->padding.y));
         if (fit < list_data->visible_count) {
             list_data->visible_count = fit;
-            *scrollbar_visible = list_data->visible_count != list_data->count;
-            *list_size = calculate_list_size(calculate_list_max_characters(*list_data), *list_data);
-            *scrollview_size = *list_size;
-            if (min_width && scrollview_size->x < min_width) {
-                scrollview_size->x = min_width;
-            }
-            if (*scrollbar_visible) {
-                scrollview_size->x += scrollbar_width;
-            }
+            *scrollbar_visible = list_data->count > list_data->visible_count;
+            window_list_view_sizes(list_data, min_width, scrollbar_width, *scrollbar_visible, list_size, scrollview_size);
             *size = (int2) { int_max(scrollview_size->x, header_size.x), list_size->y };
         }
     }
@@ -254,7 +246,7 @@ entity4 spawn_window_list_at(
     entity e = e2.x;
     entity body = e2.z;
     // NOTE: Scrollview Has: 1: Scrollbar, 2: ListUI
-    byte scrollbar_visible = list_data.visible_count != list_data.count;
+    byte scrollbar_visible = list_data.count > list_data.visible_count;
     entity scrollview = spawn_scrollview(
         world,
         body,

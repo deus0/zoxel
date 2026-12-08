@@ -167,7 +167,10 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
     byte material_cached = 255;
     byte materials[256];
     byte hides[256];
-    for (int i = 0; i < it->count; i++) {
+    int order[it->count];
+    chunk_render_distance_order(world, it->entities, it->count, order);
+    for (int n = 0; n < it->count; n++) {
+        const int i = order[n];
         zox_sys_e();
         zox_sys_i(RenderDepth, depth);
         zox_sys_o(GridVoxels, voxels);
@@ -361,7 +364,10 @@ void chunk_gpu_mesh_system(iter* it) {
     byte heights[255];
     byte solidity[zox_light_solidity_length];
     memset(solidity, 1, zox_light_solidity_length);
-    for (int i = 0; i < it->count; i++) {
+    int order[it->count];
+    chunk_render_distance_order(world, it->entities, it->count, order);
+    for (int n = 0; n < it->count; n++) {
+        const int i = order[n];
         zox_sys_e();
         zox_sys_i(RenderDepth, depth);
         zox_sys_i(MeshGPULink, mesh);

@@ -28,30 +28,44 @@
 
 #include "com/_.c"
 #include "sta/_.c"
+#include "equipment/com/_.c"
 #include "fun/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
-#include "equipment/_.c"
+#include "equipment/pre/_.c"
+#include "equipment/ins/_.c"
+#include "equipment/sys/_.c"
 #include "dbg/_.c"
 #include "sys/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
+#include "equipment/tst/_.c"
 #endif
 
 void import_parts(ecs* world) {
     zox_module(parts);
     zox_components_bodys(world);
-    zox_add_module(equipment);
+    zox_components_equipment(world);
     zox_systems_bodys(world);
+    zox_systems_equipment(world);
 #ifdef zox_tests
     zox_tsts_parts(world);
+    zox_tsts_equipment(world);
 #endif
     add_hook_spawn_prefabs(spawn_prefabs_bodys);
+    add_hook_spawn_prefabs(spawn_prefabs_equipment);
     add_taskbar_button(world, (TaskbarData) {
         .index = 6,
         .spawn = &spawn_player_menu_body,
         .component_id = zox_id(MenuBody),
         .texture_name = "taskbar_body",
         .tooltip_text = "Body"
+    });
+    add_taskbar_button(world, (TaskbarData) {
+        .index = 7,
+        .spawn = &spawn_player_menu_equipment,
+        .component_id = zox_id(MenuEquipment),
+        .texture_name = "taskbar_equipment",
+        .tooltip_text = "Equipment"
     });
 }

@@ -1,7 +1,18 @@
 static inline void data_icon_tooltip_update(ecs* world, entity icon, entity data) {
     const char* name = zox_valid(data) ? zox_getn(data) : NULL;
     zox_setv(icon, TooltipEvent, &tooltip_text_event);
-    set_TooltipText(world, icon, name ? name : "");
+    if (name) {
+        set_TooltipText(world, icon, name);
+        return;
+    }
+    const entity slot = zox_get_link(world, icon, SlotLink);
+    if (zox_valid(slot) && zox_has(slot, TooltipText)) {
+        char text[128];
+        snprintf(text, sizeof(text), "Empty %s slot", zox_getv(slot, TooltipText));
+        set_TooltipText(world, icon, text);
+    } else {
+        set_TooltipText(world, icon, "");
+    }
 }
 
 // NOTE: When Data dirty, set the icon texture

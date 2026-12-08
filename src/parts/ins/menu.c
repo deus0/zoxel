@@ -17,7 +17,7 @@ byte is_frame_body_part(ecs* world, entity frame) {
 }
 
 byte is_data_body_part(ecs* world, entity data) {
-    return zox_valid(data) && zox_has(data, BodyItem);
+    return zox_valid(data) && zox_has(data, BodyPart);
 }
 
 void data_ui_body_event(ecs* world, ClickEventData event) {
@@ -28,7 +28,7 @@ void data_ui_body_event(ecs* world, ClickEventData event) {
     const entity slot = zox_get_link(world, event.clicked, SlotLink);
     const entity data = zox_get_link(world, event.clicked, DataLink);
     const entity mouse_data = zox_get_link(world, mouse, DataLink);
-    if (zox_valid(mouse_data) && !zox_has(mouse_data, BodyItem)) {
+    if (zox_valid(mouse_data) && !zox_has(mouse_data, BodyPart)) {
         return;
     }
     if (!zox_valid(mouse_data) && zox_valid(data) && !is_slot_children_empty(world, slot)) {

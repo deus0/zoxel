@@ -462,7 +462,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_game("resume_no_punch");
     zox_tst_add("touch_play", zox_tst_touch_play_ready, zox_tst_touch_play_check, 120);
     // the test level: no towns, it spawned at its home facing a wall now and then (walked [0.35])
-    zox_tst_set_setup("touch_play", zox_tst_level_setup, 0);
+    zox_tst_set_setup("touch_play", zox_tst_touch_play_setup, 0);
     zox_tst_set_game("touch_play");
     zox_tst_add("third_person_inputs", zox_tst_third_person_inputs_ready, zox_tst_third_person_inputs_check, 120);
     // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test

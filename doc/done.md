@@ -4,6 +4,36 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-08
+- [x] New-window navigator selection: an existing valid target used to suppress selection when another window opened.
+  New windows now carry a short-lived `NavigationPending` marker until their first navigation element exists; every active
+  navigator selects that window before the marker clears. `navigation_begin` passes the two-window regression and
+  `bed_wake_pad` passes 2, selecting Wake and waking with A
+- [x] Touch action icons: completed holds now transfer data while quick taps select, show an above/below tooltip and
+  highlight the frame; a following tap places held data. `DataMouse` uses the shared data-icon and quantity-label pipelines.
+  Holding spawns an owned 2D emitter whose particles orbit the actual finger while its radius grows with hold progress;
+  release, cancellation and completion clean it up. The generic emitter and motion tests pass 5/3/5/4 checks,
+  `action_data_ui` 7, `hold_click` 10, and the fake-touch game flow 15. Releasing entity 0 is also guarded in the shared UI path
+- [x] Item-owned dynamic Parts: part items define child `PartSlot` prefabs with type, anchor, offset, accepted item and side.
+  Attaching instantiates them; removing a part recursively removes that subtree. Runtime geometry stays on the slot, and an
+  open Parts window reconciles grids in place instead of being recreated. Bone-guided nearest-free cell placement uses skeleton
+  positions with ancestor fallback. `part_slot_definitions` passes 5, `parts_slot_layout` 2, `parts_tabs` 8 including arm
+  removal with Gear retained, `slot_type_validation` 7 and generated `npc_clothes` 76. Added tech/parts.md
+- [x] Parts window consolidation: Body is the first tab, Gear second, and each shows its own complete slot grid. The
+  regression uses 15 body slots and two empty gear slots, including an Empty Hat slot tooltip shared by mouse, touch and
+  navigator. Equipment's separate ECS import is gone; its components, systems, taskbar entry and tests register under Parts.
+  `parts_tabs` passes 6 and `slot_type_validation` passes after consolidation
+- [x] Load Realm scrollbar and alignment: fitting lists compared visible count by inequality, so one save still gained a
+  scrollbar and offset width. Bars now require actual overflow; list/view sizing has one shared helper. The regression fails
+  before and passes 4 after, `realm_info` passes 15 including hidden-bar/centring checks, and `scroll_corner` still passes
+- [x] Chunk mesh work now prioritizes the nearest parent chunk: budgeted CPU builds, smooth lights, GPU grid fills and GPU
+  dispatch use one shared nearest-first view, with entity id as a stable tie-breaker. No distance copy is stored on meshes.
+  `chunk_mesh_priority` passes 2 including a parent-distance change, `chunk_mesh_unique` 5 and `stream_seams` 73
+- [x] Android right-finger look: swipe deltas now drive first-person, orbit and free cameras, with upward orbit drags
+  preserving their existing direction. Finger deltas are no longer cleared before camera systems; touch role is assigned on
+  contact and UI-owned touches are blocked until release. A saved Right Touch Joystick toggle on the new Inputs tab restores
+  the old virtual stick. `sdl_touch` passes 10, `options_tabs` 47, `third_person_inputs` 9 and `touch_play` passes
+- [x] Start scene cube restored in the real game: the test-only default-off flag had disabled it everywhere. Boot again skips
+  it only for non-game tests; `boot_menu` passes 5 absence checks and the new `start_scene` game regression passes with one cube
 - [x] Android GPU restore is Rendering-owned: its lifecycle test now uses the settled menu's meshes, textures, shaders,
   programs and render targets, with no terrain or character spawn. It keeps the real Home/restore handshake and resource
   assertions beside the existing rendering census. Native menu restore passes 38 checks and the cleaned native game path 22

@@ -6,7 +6,7 @@ entity spawn_user_item_body(
 {
     entity e = spawn_user_item(world, parent, base_item);
     zox_setv(e, SlotType, slot);
+    zox_link(world, e, PartDefinitionLink, base_item);
     zox_setv(e, BlockPosition, int3_zero);
-    zox_setv(e, PartPosition, byte3_zero);
     return e;
 }

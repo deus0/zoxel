@@ -73,6 +73,28 @@ static inline entity get_chunk_mesh_chunk(ecs* world, entity mesh) {
     return zox_valid(material) ? zox_get_parent(world, material) : 0;
 }
 
+// A temporary nearest-first view of chunks or their meshes. Distance stays on the chunk, never copied onto its meshes.
+static inline void chunk_render_distance_order(ecs* world, const entity* entities, int count, int* order) {
+    byte distances[count];
+    for (int i = 0; i < count; i++) {
+        const entity parent = zox_get_parent(world, entities[i]);
+        const entity chunk = zox_valid(parent) && zox_has(parent, ChunkMaterial) ? zox_get_parent(world, parent) : entities[i];
+        distances[i] = zox_valid(chunk) && zox_has(chunk, RenderDistance) ? zox_getv(chunk, RenderDistance) : 255;
+        order[i] = i;
+    }
+    for (int i = 1; i < count; i++) {
+        const int index = order[i];
+        int j = i - 1;
+        while (j >= 0 && (distances[order[j]] > distances[index] ||
+            (distances[order[j]] == distances[index] && entities[order[j]] > entities[index])))
+        {
+            order[j + 1] = order[j];
+            j--;
+        }
+        order[j + 1] = index;
+    }
+}
+
 // a material's mesh at a depth, 0 if it has none
 static inline entity chunk_mesh_at_depth(ecs* world, entity material, byte depth) {
 #ifdef zox_tests

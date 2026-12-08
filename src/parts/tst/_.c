@@ -1,3 +1,6 @@
+#include "slot_layout.c"
+#include "slot_definitions.c"
+
 // tst: parts, every body part item's model generated voxels, and its icon texture has pixels
 //  - bash bsh/tst.sh parts
 #define zox_tst_parts_max 128
@@ -116,6 +119,8 @@ void tst_parts_probe_system(iter* it) {
 } zoxd_system(tst_parts_probe_system);
 
 void zox_tsts_parts(ecs* world) {
+    zox_tsts_parts_slot_layout(world);
+    zox_tsts_part_slot_definitions(world);
 #ifndef zox_module_universe
     zox_tst_add("parts", zox_tst_parts_ready, zox_tst_parts_check, 90);
     zox_tst_set_app("parts");
@@ -123,7 +128,7 @@ void zox_tsts_parts(ecs* world) {
     zox_system_1(
         tst_parts_probe_system,
         zoxp_render,
-        [none] parts.BodyItem
+        [none] parts.BodyPart
     );
 #endif
 }

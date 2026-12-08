@@ -16,7 +16,13 @@ static entity zox_tst_ui_fixture_canvas(ecs* world) {
     static int click_step, settle;
     const entity canvas = zox_valid(dbg_player) ? zox_get_link(world, dbg_player, CanvasLink) : 0;
     CanvasViewport viewport;
-    if (!get_canvas_viewport(world, canvas, &viewport) || !zox_tst_mouse_pointer(world, dbg_player)) {
+    const byte viewport_ready = get_canvas_viewport(world, canvas, &viewport);
+    const entity pointer = zox_tst_mouse_pointer(world, dbg_player);
+    static char waiting[160];
+    snprintf(waiting, sizeof(waiting), "the UI fixture canvas (canvas [%i] viewport [%i] mouse pointer [%i] clicked [%i] cleared [%i] settle [%i])",
+        zox_valid(canvas), viewport_ready, zox_valid(pointer), clicked, cleared, settle);
+    zox_tst_waiting = waiting;
+    if (!viewport_ready || !pointer) {
         return 0;
     }
     if (!clicked) {

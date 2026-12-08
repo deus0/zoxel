@@ -251,7 +251,6 @@ it, an Update variant tag the update systems read as a [none] term)
 - SDL a module again, adding onto the App prefab and its events, so glut or others are easier (sdl, glut, glfw and
   headless wrapped, maybe in core)
 - Rename Cubes to Geometry; Rendering's mesh parts to Geometry too
-- Bodies and Equipment as Parts, with tags
 - The Texture tag from rendering to textures: gpu code wrapped in graphics, textures done before rendering
 - LayoutSize renamed PixelSize, with ScreenSize, in core (generic)
 - ui grids named ui_grid (the datagrid uis: items, skills, crafting menus)

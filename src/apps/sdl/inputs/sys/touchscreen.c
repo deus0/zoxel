@@ -140,7 +140,10 @@ byte link_sdl_new_finger(ecs *world, int2 screen_size, const entity* children, u
     devices_set_is_pressed(&clicked, 1);
     zox_setm(e, ZevicePointer, clicked);
     zox_setm(e, ZevicePointerPosition, position);
+    zox_setm(e, ZevicePointerDelta, int2_zero);
     zox_setm(e, ID, finger_id);
+    zox_setv(e, DeviceButtonType, position.x >= screen_size.x / 2 ? zox_device_stick_right : zox_device_stick_left);
+    zox_set_tag(e, TouchLookBlocked, 0);
     zox_set_tag(e, Disabled, 0);
     if (dbg_log) {
         zox_log("New Finger [%s] ID [%i] at [%ix%i] Clicked [%i]", zox_getn(e), finger_id, position.x, position.y, clicked);

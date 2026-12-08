@@ -11,7 +11,9 @@ zox_tag(ClickOnPress);     // clicks as soon as it's pressed (touch controls, it
 zox_tag(HoldToClick);      // a touch held to click; a quick tap only selects unless ClickOnTap
 zox_tag(ClickOnTap);       // a HoldToClick element's quick touch still clicks (action selection)
 zox_tag(Holding);
+zox_tag(HoldCompleted);     // a touch hold reached its click threshold; the next quick tap is a separate gesture
 zox_tag(HoldProgress);      // the 2D fill shown while a HoldToClick element is held
+zoxc_entity(HoldEffectLink); // optional effect owned by the hold, supplied by its game UI
 zoxc_float(HoldTime);
 zox_tag(ClickMakeSound);
 zoxc_byte(ClickState);
@@ -74,7 +76,9 @@ void zox_components_interaction(ecs* world) {
     zoxd_tag(HoldToClick);
     zoxd_tag(ClickOnTap);
     zoxd_tag(Holding);
+    zoxd_tag_event(HoldCompleted);
     zoxd_tag(HoldProgress);
+    zoxd_entity(HoldEffectLink);
     zoxd_float(HoldTime);
     zoxd_tag(ClickMakeSound);
     zoxd_byte(ClickState);

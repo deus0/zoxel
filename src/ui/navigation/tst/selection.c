@@ -3,6 +3,7 @@
 //  - run: bash bsh/tst.sh navigation_begin
 static entity zox_tst_navigation_pad = 0;
 static entity zox_tst_navigation_first = 0;
+static entity zox_tst_navigation_second = 0;
 
 static byte zox_tst_navigation_begin_ready(ecs* world) {
     static int stage, frames;
@@ -31,9 +32,22 @@ static byte zox_tst_navigation_begin_ready(ecs* world) {
         stage = 1;
         return 0;
     }
-    zox_tst_waiting = "the window's first button selected";
     frames++;
-    return zox_getv(zox_tst_navigation_pad, Target) == zox_tst_navigation_first || frames > 120;
+    if (stage == 1) {
+        zox_tst_waiting = "the first window's button selected";
+        if (zox_getv(zox_tst_navigation_pad, Target) == zox_tst_navigation_first) {
+            const entity canvas = zox_get_parent_by_id(world, zox_tst_navigation_first, zox_id(Canvas));
+            const entity3 window = spawn_window_grid(world, prefab_window, canvas, "Second window", int2_zero,
+                (int2) { 160, 80 }, float2_half, 8, byte2_single(4), NULL);
+            zox_tst_navigation_second = spawn_button(world, prefab_button, window.z, "New selection", int2_zero, int2_single(32),
+                float2_half, zox_alignment_centre, 8, byte2_single(4), button_fill, button_outline, button_font_fill,
+                button_font_outline).x;
+            stage = 2;
+        }
+        return 0;
+    }
+    zox_tst_waiting = "the newly opened window selected over the old valid target";
+    return zox_getv(zox_tst_navigation_pad, Target) == zox_tst_navigation_second;
 }
 
 static void zox_tst_navigation_begin_check(ecs* world) {
@@ -42,8 +56,8 @@ static void zox_tst_navigation_begin_check(ecs* world) {
         "the open window's navigator is disabled");
     zox_tst_check(zox_valid(zox_tst_navigation_first) && zox_has(zox_tst_navigation_first, NavigationElement),
         "the first button isn't a NavigationElement");
-    zox_tst_check(zox_valid(zox_tst_navigation_pad) && zox_getv(zox_tst_navigation_pad, Target) == zox_tst_navigation_first,
-        "the window's first button wasn't selected automatically");
+    zox_tst_check(zox_valid(zox_tst_navigation_first) && zox_getv(zox_tst_navigation_pad, Target) == zox_tst_navigation_second,
+        "the newly opened window wasn't selected over the old window's valid target");
 }
 
 // tst: navigation_slider, a slider is selectable and shows the shared selected colours

@@ -12,6 +12,7 @@ zoxc_color(ElementOutlineColor);
 zox_tag(CanvasOverlay);
 // Navigating
 zox_tag(NavigationElement);
+zox_tag(NavigationPending);       // a new window awaiting initial navigator selection
 zoxc_byte(NavigatorState);
 zoxc_double(NavigatorTimer);
 zox_tag(Navigator);             // actively navigating a ui, rather than pointer casting
@@ -48,6 +49,7 @@ void zox_components_elements(ecs *world) {
     zoxd_color(ElementOutlineColor);
     // Navigation
     zoxd_tag(NavigationElement);
+    zoxd_nf_tag(NavigationPending);
     zoxd_double(NavigatorTimer);
     zoxd_byte(NavigatorState);
     zoxd_tag(Navigator);

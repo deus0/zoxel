@@ -58,7 +58,11 @@ void player3_rotate_system(iter* it) {
                 if (zox_has(e3, Disabled)) {
                     continue;
                 }
-                // NOTE: Disabled for Fingers now
+                if (touch_look_swiping(world, e3)) {
+                    const float2 delta = int2_to_float2(zox_getv(e3, ZevicePointerDelta));
+                    euler.x = delta.y * mouse_rotate_multiplier;
+                    euler.y = -delta.x * mouse_rotate_multiplier;
+                }
                 if (zox_has(e3, Finger)) {
                     continue;
                 }

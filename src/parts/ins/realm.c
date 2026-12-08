@@ -82,7 +82,7 @@ entity2 spawn_realm_blueprint_item(
     };
 }
 
-// a body part, a blueprint item the body menu lists (BodyItem)
+// a body part, a blueprint item the body menu lists (BodyPart)
 entity2 spawn_realm_body_part(
     ecs* world,
     entity parent,
@@ -96,7 +96,6 @@ entity2 spawn_realm_body_part(
 {
     entity2 e = spawn_realm_blueprint_item(world, parent, variants, max_depth, blueprint, name, seed, texture_size, slot_type);
     zox_add(e.x, BodyPart);
-    zox_add(e.x, BodyItem);
     zox_add(e.y, BodyModel);
     return e;
 }

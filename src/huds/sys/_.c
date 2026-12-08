@@ -7,6 +7,7 @@
 #include "navigator.c"
 #include "player_join.c"
 #include "data_mouse.c"
+#include "hold.c"
 
 void zox_systems_game_ui(ecs *world) {
     zox_system_1(
@@ -64,6 +65,14 @@ void zox_systems_game_ui(ecs *world) {
         [in] layouts.LayoutSize,
         [out] layouts.LayoutPosition,
         [none] ui_containers.DataMouse
+    );
+    zox_system(
+        hold_particles_system,
+        zoxp_update,
+        [in] interactions.HoldTime,
+        [in] interactions.Clicker,
+        [in] interactions.HoldEffectLink,
+        [none] interactions.Holding
     );
     // main thread: it sets texts
     zox_system_1(

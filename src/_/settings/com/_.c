@@ -8,6 +8,7 @@ zox_tag(SettingFloatSlider);
 // the options menu's tab a setting shows on (huds/ins/settings.c), one each
 zox_tag(SettingTabVideo);
 zox_tag(SettingTabSound);
+zox_tag(SettingTabInputs);
 zox_tag(SettingTabWorld);
 zox_tag(SettingTabGame);
 zox_tag(SettingTabDebug);
@@ -36,6 +37,7 @@ void zox_components_settings(ecs* world) {
     zoxd_tag(SettingFloatSlider);
     zoxd_tag(SettingTabVideo);
     zoxd_tag(SettingTabSound);
+    zoxd_tag(SettingTabInputs);
     zoxd_tag(SettingTabWorld);
     zoxd_tag(SettingTabGame);
     zoxd_tag(SettingTabDebug);

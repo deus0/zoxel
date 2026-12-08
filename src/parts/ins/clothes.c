@@ -1,22 +1,6 @@
 // the cubey gear's blueprints (doc/body_equips.md): boxes a margin bigger than the part they cover, trim painted on
 //  - sizes are in body voxels (the chest's depth): gear is made at the chest's depth so its voxels line up
 
-// gear blueprints are in body voxels at block_depth 4 (a body voxel a blueprint one), a finer Block Res doubles the body's
-//  - body offsets (slot PartOffsets, made from block_depth) are converted to blueprint ones and back with these
-static inline int gear_body_shift() {
-    return (int) block_depth + 1 - (int) nodegraph_max_depth;
-}
-
-static inline int body_to_gear_blueprint(int body_voxels) {
-    const int shift = gear_body_shift();
-    return shift >= 0 ? body_voxels >> shift : body_voxels << -shift;
-}
-
-static inline int gear_blueprint_to_body(int blueprint_voxels) {
-    const int shift = gear_body_shift();
-    return shift >= 0 ? blueprint_voxels << shift : blueprint_voxels >> -shift;
-}
-
 // links a blueprint's nodes after its cloth colour, then its end node
 static inline entity link_blueprint_nodes(ecs* world, color cloth_color, entity* nodes, byte count) {
     nodes[count++] = spawn_node_model_end(world);

@@ -11,6 +11,7 @@
 // Buttons
 #include "new_game.c"
 #include "realm_load.c"
+#include "hold.c"
 
 // the game's state changed (its core Dirty): the end, load, split screen and pause uis
 void game_state_huds_event(iter* it) {
@@ -43,4 +44,5 @@ void zox_events_huds(ecs* world) {
     zox_on_add(town_entered_toast, [none] towns.InTown, [none] players.PlayerCharacter);
     zox_on_add(disconnect_screen_show, [none] inputs.DeviceLost, [none] players.Player);
     zox_observer(disconnect_screen_hide, EcsOnRemove, [none] inputs.DeviceLost, [none] players.Player);
+    zox_on_add(hold_particles_start_event, [none] interactions.Holding, [none] ui_containers.DataUI, [none] elements2.Icon);
 }

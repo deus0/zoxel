@@ -2,10 +2,15 @@ zox_tag(MenuBody);
 zox_tag(BodyFrame);
 zox_tag(Body);
 zox_tag(BodyPart);
-zox_tag(BodyItem);
 zox_tag(BodyModel);
 zox_tag(BodyUnique);
 zox_tag(BodySlot);
+zox_tag(PartSlot);     // an item-owned child slot template, instantiated when its part attaches
+zox_tag(PartDefinitionLink); // a slot definition's expected part item
+zoxc_byte(PartSide);
+#define part_side_any 0
+#define part_side_left 1
+#define part_side_right 2
 zox_tag(ArmPart);
 zox_tag(Head);
 zox_tag(Hand);
@@ -13,6 +18,8 @@ zox_tag(Hips);
 zox_tag(Shoulder);
 zox_tag(Thigh);
 zoxc_byte(BodyDirty);
+zox_tag(PartsWindowLink);    // a player's currently open Parts window
+zox_tag(PartsDirty);         // the body's slot structure changed; its open Parts grids reconcile
 zoxc_byte3(BodySize);
 zoxc_byte3(PartPosition);
 zoxc_byte3(PartSize);
@@ -29,10 +36,12 @@ void zox_components_bodys(ecs* world) {
     zoxd_tag(BodyFrame);
     zoxd_tag(Body);
     zoxd_tag(BodyPart);
-    zoxd_tag(BodyItem);
     zoxd_tag(BodyModel);
     zoxd_tag(BodyUnique);
     zoxd_tag(BodySlot);
+    zoxd_tag(PartSlot);
+    zoxd_nf_link(PartDefinitionLink);
+    zoxd_byte(PartSide);
     zoxd_tag(ArmPart);
     zoxd_tag(Head);
     zoxd_tag(Hand);
@@ -40,6 +49,8 @@ void zox_components_bodys(ecs* world) {
     zoxd_tag(Shoulder);
     zoxd_tag(Thigh);
     zoxd_byte(BodyDirty);
+    zoxd_nf_link(PartsWindowLink);
+    zoxd_tag_event(PartsDirty);
     zoxd_byte3(BodySize);
     zoxd_byte3(PartPosition);
     zoxd_byte3(PartSize);

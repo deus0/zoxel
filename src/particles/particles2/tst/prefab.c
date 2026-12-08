@@ -8,11 +8,11 @@ static byte zox_tst_particle2_defaults(ecs* world, entity particle) {
     return zox_has(particle, Particle) && zox_has(particle, Particle2D) &&
         zox_has(particle, Position2) && zox_has(particle, Rotation2) && zox_has(particle, Scale1) &&
         zox_has(particle, Velocity2D) && zox_has(particle, Acceleration2D) && zox_has(particle, Torque2D) &&
-        zox_has(particle, Bounds2D) && zox_has(particle, Brightness) && zox_has(particle, DestroyInTime) &&
+        !zox_has(particle, Bounds2D) && zox_has(particle, Brightness) && zox_has(particle, DestroyInTime) &&
         float2_equals(zox_getv(particle, Position2), float2_zero) && zox_getv(particle, Rotation2) == 0 &&
         zox_getv(particle, Scale1) == 1 && float2_equals(zox_getv(particle, Velocity2D), float2_zero) &&
         float2_equals(zox_getv(particle, Acceleration2D), float2_zero) && zox_getv(particle, Torque2D) == 0 &&
-        float2_equals(zox_getv(particle, Bounds2D), float2_zero) && zox_getv(particle, DestroyInTime) == 0;
+        zox_getv(particle, DestroyInTime) == 0;
 }
 
 static void zox_tst_particle2_prefab_check(ecs* world) {

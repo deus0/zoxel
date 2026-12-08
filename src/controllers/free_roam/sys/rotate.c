@@ -36,7 +36,7 @@ void free_camera_rotate_system(iter* it) {
                 if (zox_has(e3, Disabled)) {
                     continue;
                 }
-                if (zox_has(e3, ZevicePointerDelta)) {
+                if (zox_has(e3, ZevicePointerDelta) && (!zox_has(e3, Finger) || touch_look_swiping(world, e3))) {
                     float2 delta = int2_to_float2(zox_getv(e3, ZevicePointerDelta));
                     if (int_absf(delta.x) + int_absf(delta.y) >= max_mouse_delta || (delta.x == 0 &&delta.y == 0)) {
                         continue;

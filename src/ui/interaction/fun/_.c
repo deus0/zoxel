@@ -53,6 +53,7 @@ void on_element_pressed(
         return;
     }
     zox_add(e, Press);
+    zox_remove(e, HoldCompleted);
     if (touch_hold_input(world, player, e)) {
         zox_setv(e, HoldTime, 0);
         zox_setv(e, Clicker, player);
@@ -84,6 +85,9 @@ void on_element_press_released(
     entity player,
     entity e)
 {
+    if (!zox_valid(e)) {
+        return;
+    }
     if (touch_hold_input(world, player, e)) {
         if (zox_has(e, Holding)) {
             zox_remove(e, Holding);
@@ -94,6 +98,7 @@ void on_element_press_released(
     } else if (zox_valid(e) && !zox_has(e, ClickOnPress)) {
         on_element_clicked(world, player, e);
     }
+    zox_remove(e, HoldCompleted);
     on_element_released(world, player, e);
 }
 

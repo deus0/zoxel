@@ -1,5 +1,17 @@
 // #define zox_debug_zevice_states
 
+// A right finger that didn't begin on UI turns the view by its pixel delta when the virtual look stick is off.
+byte touch_look_swiping(ecs* world, entity e) {
+    (void) world;
+    if (touch_look_joystick || !zox_has(e, Finger) || zox_has(e, TouchLookBlocked) || zox_has(e, Disabled) ||
+        zox_getv(e, DeviceButtonType) != zox_device_stick_right ||
+        !zox_has(e, ZevicePointer) || !zevice_pointer_has_input(zox_get(e, ZevicePointer)))
+    {
+        return 0;
+    }
+    return 1;
+}
+
 // this disables any buttons (zevices) of a device, until they are released, then they get auto re enabled
 void disable_inputs_until_release(
     ecs *world,

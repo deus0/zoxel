@@ -92,6 +92,11 @@ void hold_end_event(iter* it) {
         if (zox_valid(bar)) {
             zox_delete(bar);
         }
+        const entity effect = zox_has(e, HoldEffectLink) ? zox_getv(e, HoldEffectLink) : 0;
+        if (zox_valid(effect)) {
+            zox_delete(effect);
+            zox_setv(e, HoldEffectLink, 0);
+        }
     }
 }
 

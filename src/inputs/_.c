@@ -52,5 +52,7 @@ void import_inputs(ecs* world) {
     zox_components_inputs(world);
     zox_systems_input(world);
     add_hook_spawn_prefabs(spawn_prefabs_inputs);
+    inputs_settings_events(world);
+    add_hook_on_boot(inputs_settings);
     add_hook_terminal_command(process_arguments_inputs);
 }

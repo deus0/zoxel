@@ -154,12 +154,18 @@ byte touch_select_action(ecs *world, entity player, entity frame) {
     if (!is_touch || zox_getv(player, PlayerState) == zox_player_state_paused) {
         return 0;
     }
+    const entity mouse = get_player_data_mouse(world, player);
+    if (zox_valid(mouse) && zox_get_link(world, mouse, DataLink)) {
+        return 0;
+    }
     set_player_action(world, player, zox_getv(frame, ChildIndex));
     return 1;
 }
 
 void data_ui_action_event(ecs* world, ClickEventData event) {
-    if (touch_select_action(world, event.clicker, zox_get_parent(world, event.clicked))) {
+    if (!zox_has(event.clicked, HoldCompleted) &&
+        touch_select_action(world, event.clicker, zox_get_parent(world, event.clicked)))
+    {
         return;
     }
     const entity mouse = get_player_data_mouse(world, event.clicker);

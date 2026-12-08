@@ -197,14 +197,14 @@ New features, by module. Bugs are in [bugs.md](bugs.md), refactors and optimizat
 - Taller characters, up to 3 blocks tall and 2 wide, with bigger doors, for other races
 - Limbs' organic shape needs polish, and an art pass on shoulders against shirts (the poking was fixed: tst
   chest_weights)
-- Equipment and body uis laid out from the body itself: the slot uis placed by the skeleton's form, so a dog or an
-  8 armed being works too
+- Equipment and body uis laid out from the body itself: project each slot's bone into 2D, then place it incrementally at
+  the nearest free position without overlapping earlier slots, so a dog or an 8 armed being works too
 - Slots on parts, not fixed:
 	- slots belong to the item: a chest has a shirt slot, a backpack slot..
 	- removing a foot removes its shoe slot, from the ui too; a shoe worn there goes to the inventory, or drops into
 	  the world
 	- gear comes off freely; parts only from the end of a limb inward
-	- tooltips: slot names on body parts and gear, the slot type over an empty slot; slots that can't be used greyed
+	- tooltips: slot names on body parts and gear; slots that can't be used greyed
 	- a body part's tooltip shows its PartLinks and AttachLinks
 - An animated ui overlay for the punch
 - Switching actions: not while one is active, and a global cooldown after a switch

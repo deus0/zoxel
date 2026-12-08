@@ -5,9 +5,11 @@ zox_tag(DeviceLost);     // a player's gamepad was unplugged, until another reac
 zox_tag(Touchscreen);
 zox_tag(Mouse);
 zox_tag(Finger);
+zox_tag(TouchLookBlocked);   // this touch began on UI; it doesn't turn the camera until release
 zox_tag(ZeviceBumper);
 zox_tag(MousePointer);
 zox_tag(DeviceNavigator);
+zox_tag(SettingTouchLookJoystick);
 zox_tag(RightHand);   // a tracked right hand, with Position3D for 3D huds
 // fills another device (the XR simulator's keyboard and mouse fill its controller): never a device mode of its
 //  own, never disabled by one
@@ -43,10 +45,12 @@ void zox_components_inputs(ecs *world) {
     zoxd_tag(Gamepad);
     zoxd_tag(Touchscreen);
     zoxd_tag(Finger);
+    zoxd_tag(TouchLookBlocked);
     zoxd_tag(Mouse);
     zoxd_tag(ZeviceBumper);
     zoxd_tag(MousePointer);
     zoxd_tag(DeviceNavigator);
+    zoxd_tag(SettingTouchLookJoystick);
     zoxd_tag(RightHand);
     zoxd_tag(DeviceFeeder);
     zoxd_tag(DeviceLost);

@@ -11,6 +11,7 @@ zox_tag_extern(SettingByteSlider);
 zox_tag_extern(SettingFloatSlider);
 zox_tag_extern(SettingTabVideo);
 zox_tag_extern(SettingTabSound);
+zox_tag_extern(SettingTabInputs);
 zox_tag_extern(SettingTabWorld);
 zox_tag_extern(SettingTabGame);
 zox_tag_extern(SettingTabDebug);

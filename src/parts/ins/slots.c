@@ -1,0 +1,191 @@
+void part_item_attachment(ecs* world, entity item, byte anchor, int3 offset) {
+    zox_setv(item, SlotAnchor, anchor);
+    zox_setv(item, PartOffset, offset);
+}
+
+void part_item_attachment_type(ecs* world, entity item, byte type) {
+    if (type == zox_slot_hat) {
+        part_item_attachment(world, item, body_anchor_top, (int3) { 0, -octree_size(block_depth) / 5, 0 });
+    } else if (type == zox_slot_shorts) {
+        part_item_attachment(world, item, body_anchor_over, (int3) { 0, -gear_blueprint_to_body(zox_shorts_leg), 0 });
+    } else {
+        part_item_attachment(world, item, type == zox_slot_core ? body_anchor_core :
+            type == zox_slot_head ? body_anchor_top : body_anchor_over, int3_zero);
+    }
+}
+
+entity spawn_part_slot_definition(ecs* world, entity part, entity expected, byte type, byte anchor, int3 offset, byte gear, byte side) {
+    const entity e = spawn_attach_slot(world, part, anchor);
+    zox_make_prefab(e);
+    zox_add(e, PartSlot);
+    zox_setv(e, SlotType, type);
+    zox_setv(e, PartOffset, offset);
+    zox_setv(e, PartSide, side);
+    if (type < slot_names_length) {
+        set_TooltipText(world, e, slot_names[type]);
+    }
+    if (gear) {
+        zox_add(e, EquipSlot);
+    } else {
+        zox_add(e, BodySlot);
+    }
+    if (zox_valid(expected)) {
+        zox_link(world, e, PartDefinitionLink, expected);
+    }
+    return e;
+}
+
+static inline byte part_slot_side(byte type) {
+    if ((type >= zox_slot_lshoulder && type <= zox_slot_lhand) || (type >= zox_slot_lthigh && type <= zox_slot_lfoot)) {
+        return part_side_left;
+    }
+    if ((type >= zox_slot_rshoulder && type <= zox_slot_rhand) || (type >= zox_slot_rthigh && type <= zox_slot_rfoot)) {
+        return part_side_right;
+    }
+    return part_side_any;
+}
+
+entity spawn_part_slot(ecs* world, entity parent, entity definition) {
+    const entity e = zox_ins(world, definition);
+    zox_set_unique_name(e, "part_slot");
+    zox_set_parent_non_fragment(world, e, parent);
+    if (!zox_get_link(world, e, PartDefinitionLink)) {
+        const entity character = zox_get_parent_by_id(world, e, zox_id(Character3));
+        const entity realm = zox_valid(character) ? zox_get_link(world, character, RealmLink) : 0;
+        if (zox_valid(realm)) {
+            entity items[256];
+            const uint count = zox_get_children_by_id(world, realm, items, 256, zox_id(Item));
+            const entity expected = find_slot_type(world, items, count, zox_getv(e, SlotType));
+            if (zox_valid(expected)) {
+                zox_link(world, e, PartDefinitionLink, expected);
+            }
+        }
+    }
+    return e;
+}
+
+entity spawn_part_slot_child(ecs* world, entity parent, entity item, byte type) {
+    entity source = zox_valid(item) ? zox_get_link(world, item, PartDefinitionLink) : 0;
+    if (!zox_valid(source)) {
+        source = zox_valid(item) ? zox_get_prefab(world, item) : 0;
+    }
+    const entity sources[2] = { source, item };
+    for (byte s = 0; s < 2; s++) {
+        if (!zox_valid(sources[s])) {
+            continue;
+        }
+        iter definitions = zox_children(world, sources[s]);
+        while (zox_children_next(definitions)) {
+            for (int i = 0; i < definitions.count; i++) {
+                const entity definition = definitions.entities[i];
+                if (zox_has(definition, PartSlot) && zox_getv(definition, SlotType) == type) {
+                    return spawn_part_slot(world, parent, definition);
+                }
+            }
+        }
+    }
+    const entity linked = zox_valid(item) ? zox_get_link(world, item, PartDefinitionLink) : 0;
+    zox_loge("Part [%s:%i] has no definition for slot [%i] (%i item children, %i source children, linked [%i] with %i children, %i definitions)",
+        zox_getn(item), item, type, zox_get_children_count(world, item), zox_get_children_count(world, source), linked,
+        zox_get_children_count(world, linked), zox_count_types(PartSlot));
+    return 0;
+}
+
+static byte part_slot_spawn_from(ecs* world, entity slot, entity source, byte side) {
+    if (!zox_valid(source)) {
+        return 0;
+    }
+    byte spawned = 0;
+    iter definitions = zox_children(world, source);
+    while (zox_children_next(definitions)) {
+        for (int i = 0; i < definitions.count; i++) {
+            const entity definition = definitions.entities[i];
+            if (!zox_has(definition, PartSlot)) {
+                continue;
+            }
+            const byte wanted = zox_getv(definition, PartSide);
+            if (wanted != part_side_any && wanted != side) {
+                continue;
+            }
+            byte exists = 0;
+            iter children = zox_children(world, slot);
+            while (zox_children_next(children)) {
+                for (int j = 0; j < children.count; j++) {
+                    exists |= zox_get_prefab(world, children.entities[j]) == definition;
+                }
+            }
+            if (!exists) {
+                spawn_part_slot(world, slot, definition);
+                spawned++;
+            }
+        }
+    }
+    return spawned;
+}
+
+static int part_slot_definition_count(ecs* world, entity source) {
+    int count = 0;
+    iter children = zox_children(world, source);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            count += zox_has(children.entities[i], PartSlot);
+        }
+    }
+    return count;
+}
+
+byte part_slot_spawn_children(ecs* world, entity slot, entity item) {
+    entity source = zox_get_link(world, item, PartDefinitionLink);
+    if (!zox_valid(source)) {
+        source = zox_get_prefab(world, item);
+    }
+    const byte side = part_slot_side(zox_getv(slot, SlotType));
+    byte spawned = part_slot_spawn_from(world, slot, source, side);
+    if (source != item && !part_slot_definition_count(world, source)) {
+        spawned += part_slot_spawn_from(world, slot, item, side);
+    }
+    return spawned;
+}
+
+byte part_slot_remove_children(ecs* world, entity slot) {
+    byte removed = 0;
+    iter children = zox_children(world, slot);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            if (zox_has(children.entities[i], Slot)) {
+                removed += part_slot_remove_children(world, children.entities[i]);
+                zox_delete(children.entities[i]);
+                removed++;
+            }
+        }
+    }
+    return removed;
+}
+
+static inline void part_slot_structure_dirty(ecs* world, entity slot) {
+    const entity character = zox_get_parent_by_id(world, slot, zox_id(Character3));
+    if (zox_valid(character)) {
+        zox_add(character, PartsDirty);
+    }
+}
+
+void part_slot_data_changed(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const entity item = zox_get_link(world, e, DataLink);
+        if (zox_valid(item) && part_slot_spawn_children(world, e, item)) {
+            part_slot_structure_dirty(world, e);
+        }
+    }
+}
+
+void part_slot_data_removed(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        if (part_slot_remove_children(world, e)) {
+            part_slot_structure_dirty(world, e);
+        }
+    }
+}

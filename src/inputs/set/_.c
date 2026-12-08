@@ -3,6 +3,8 @@
 #define zox_disable_gamepad_deadzones
 
 byte disable_mouse_lock = 0;
+// Off: a right-side finger turns the view by its swipe delta. On: it drives a virtual right stick instead.
+byte touch_look_joystick = 0;
 // Debug touch controls with the mouse on desktop.
 byte zox_dbg_touch_with_mouse = 0;
 

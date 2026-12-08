@@ -41,6 +41,9 @@ touch it.
   them, it doesn't mirror the tree.
 - **Derive what you can** (a count from a walk, a search from its bar's text field) instead of storing a copy that
   can go stale.
+- **Don't duplicate a parent's authoritative data on its children.** Read it through the parent or link during the pass.
+  Copies such as a chunk's distance repeated on every mesh need synchronization and inevitably go stale during spawn,
+  deletion and deferred merges. A temporary ordered view for one pass is fine; another stored source of truth is not.
 - **Few components, one value each**, generic ones reused (onboarding, House Rules).
 
 ### Prefer simple, reversible changes
