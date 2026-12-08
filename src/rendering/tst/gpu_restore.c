@@ -98,6 +98,77 @@ float zox_tst_gr_compare(const char* file_a, const char* file_b) {
     return difference;
 }
 
+static int zox_tst_gra_stage, zox_tst_gra_frames;
+static int zox_tst_gra_before[zox_tst_gr_types], zox_tst_gra_restored[zox_tst_gr_types];
+static int zox_tst_gra_live_before[zox_tst_gr_kinds], zox_tst_gra_live_restored[zox_tst_gr_kinds];
+static uint zox_tst_gra_disposals, zox_tst_gra_restores;
+static byte zox_tst_gra_errors_before, zox_tst_gra_errors;
+
+byte zox_tst_gpu_restore_android_ready(ecs* world) {
+    const entity canvas = zox_valid(dbg_player) ? zox_get_link(world, dbg_player, CanvasLink) : 0;
+    if (!zox_valid(canvas)) {
+        zox_tst_waiting = "the menu canvas";
+        return 0;
+    }
+    zox_tst_gra_frames++;
+    zox_tst_progress(zox_tst_gra_stage * 1000 + zox_tst_gra_frames);
+    if (zox_tst_gra_stage == 0) {
+        zox_tst_waiting = "the menu's gpu resources";
+        opengl_restore_resources(world);
+        if (zox_tst_gra_frames < 60) {
+            return 0;
+        }
+        zox_tst_gr_count(world, zox_tst_gra_before);
+        zox_tst_gr_live(zox_tst_gra_live_before);
+        zox_tst_gra_disposals = zox_gpu_disposals;
+        zox_tst_gra_restores = zox_gpu_restores;
+        zox_tst_gra_errors_before = zox_gpu_error_bits();
+        zox_log("[tst] android_gpu_restore ready");
+        zox_tst_gra_stage = 1;
+        zox_tst_gra_frames = 0;
+        return 0;
+    }
+    if (zox_tst_gra_stage == 1) {
+        zox_tst_waiting = "adb to minimize and restore the menu";
+#ifdef zox_android
+        char restored[PROP_VALUE_MAX];
+        if (__system_property_get("debug.zoxel.tst_restored", restored) <= 0 || strcmp(restored, "1")) {
+            return 0;
+        }
+#else
+        return 0;
+#endif
+        zox_tst_gra_errors |= zox_gpu_error_bits();
+        zox_tst_gra_stage = 2;
+        zox_tst_gra_frames = 0;
+        return 0;
+    }
+    zox_tst_waiting = "the menu's restored resources to upload";
+    zox_tst_gra_errors |= zox_gpu_error_bits();
+    if (zox_tst_gra_frames < 10) {
+        return 0;
+    }
+    zox_tst_gr_count(world, zox_tst_gra_restored);
+    zox_tst_gr_live(zox_tst_gra_live_restored);
+    return 1;
+}
+
+void zox_tst_gpu_restore_android_check(ecs* world) {
+    (void) world;
+    for (int i = 0; i < zox_tst_gr_types; i++) {
+        zox_tst_check(zox_tst_gra_restored[i] >= zox_tst_gra_before[i], "restored, [%i] %s links, [%i] before",
+            zox_tst_gra_restored[i], zox_tst_gr_names[i], zox_tst_gra_before[i]);
+    }
+    for (int i = 0; i < zox_tst_gr_kinds; i++) {
+        zox_tst_check(zox_tst_gra_live_restored[i] >= zox_tst_gra_live_before[i], "restored, [%i] %s live, [%i] before",
+            zox_tst_gra_live_restored[i], zox_tst_gr_kind_names[i], zox_tst_gra_live_before[i]);
+    }
+    zox_tst_check(zox_tst_gra_before[0] > 0 && zox_tst_gra_before[3] > 0, "the menu has no meshes or textures to restore");
+    zox_tst_check(zox_gpu_disposals > zox_tst_gra_disposals && zox_gpu_restores > zox_tst_gra_restores,
+        "the menu's lifecycle did not dispose and restore the gpu");
+    zox_tst_check(!(zox_tst_gra_errors & ~zox_tst_gra_errors_before), "opengl errors after restoring the menu");
+}
+
 byte zox_tst_gpu_restore_ready(ecs* world) {
     const entity canvas = zox_valid(dbg_player) ? zox_get_link(world, dbg_player, CanvasLink) : 0;
     if (!zox_valid(canvas)) {

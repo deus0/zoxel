@@ -23,6 +23,9 @@ void zox_tsts_rendering(ecs* world) {
     zox_tst_set_setup("gpu_links", zox_tst_level_setup, 0);
     zox_tst_add("gpu_restore_pending", zox_tst_gpu_restore_pending_ready, zox_tst_gpu_restore_pending_check, 30);
     zox_tst_set_setup("gpu_restore_pending", NULL, 1);
+    zox_tst_add("gpu_restore_android", zox_tst_gpu_restore_android_ready, zox_tst_gpu_restore_android_check, 120);
+    zox_tst_set_setup("gpu_restore_android", NULL, 1);
+    zox_tst_set_game("gpu_restore_android");
     zox_tst_set_app("gpu_links");
     zox_tst_set_app("gpu_restore");
     zox_tst_set_app("gpu_restore_pending");

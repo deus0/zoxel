@@ -4,6 +4,9 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-08
+- [x] Android GPU restore is Rendering-owned: its lifecycle test now uses the settled menu's meshes, textures, shaders,
+  programs and render targets, with no terrain or character spawn. It keeps the real Home/restore handshake and resource
+  assertions beside the existing rendering census. Native menu restore passes 38 checks and the cleaned native game path 22
 - [x] Android GPU-restore fixture's unrelated settle: the interrupted-load check now waits directly for its character and
   completed terrain, not the generic three-second player settle after them. Native `gpu_restore_game` passes 24 checks;
   the emulator's former 120s boundary case is left for the CI run to verify
