@@ -32,7 +32,7 @@ void data_ui_equipment_event(ecs* world, ClickEventData event) {
     }
 }
 
-static void parts_icon_mirror(ecs* world, entity slot, entity frame) {
+static void parts_icon_update(ecs* world, entity slot, entity frame) {
     const entity icon = zox_get_child_by_id(world, frame, zox_id(Icon));
     if (!zox_valid(icon)) {
         return;
@@ -43,6 +43,16 @@ static void parts_icon_mirror(ecs* world, entity slot, entity frame) {
     scale.x = side == part_side_right ? -width : width;
     if (!zox_has(icon, LocalScale2) || !float2_equals(zox_getv(icon, LocalScale2), scale)) {
         zox_setv(icon, LocalScale2, scale);
+    }
+    const entity overlay = zox_get_child_by_id(world, icon, zox_id(IconOverlay));
+    if (zox_valid(overlay)) {
+        zox_setv(overlay, Invisible, 1);
+        if (zox_has(overlay, LocalScale1)) {
+            zox_setm(overlay, LocalScale1, 0);
+        }
+        if (zox_has(overlay, LocalScale2)) {
+            zox_setm(overlay, LocalScale2, float2_zero);
+        }
     }
 }
 
@@ -108,7 +118,7 @@ static entity2 spawn_parts_page(ecs* world, entity parent, entity character, int
     for (int i = 0; i < count; i++) {
         const entity frame = spawn_datagrid_slot_cell(world, content, prefab_frame, prefab_icon, label_font_size, positions[i], frame_id, 0,
             slots[i], i, 0, 0, on_click);
-        parts_icon_mirror(world, slots[i], frame);
+        parts_icon_update(world, slots[i], frame);
         if (frame_id == zox_id(BodyFrame)) {
             zox_setv(frame, Layer, 1);
         }
@@ -263,7 +273,7 @@ static void parts_view_refresh(ecs* world, entity character, entity content, ent
             frame = spawn_datagrid_slot_cell(world, content, prefab_frame, prefab_icon, 5 * ui_scale, positions[i], frame_id, 0,
                 slots[i], i, 0, 0, on_click);
         }
-        parts_icon_mirror(world, slots[i], frame);
+        parts_icon_update(world, slots[i], frame);
         if (frame_id == zox_id(BodyFrame)) {
             zox_setv(frame, Layer, 1);
         }

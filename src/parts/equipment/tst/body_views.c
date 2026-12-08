@@ -167,10 +167,11 @@ byte zox_tst_body_views_ready(ecs* world) {
                 const int2 at = zox_getv(frames.entities[i], LayoutPosition);
                 const byte3 point = zox_getv(slot, PartPosition);
                 const entity parent = zox_get_parent(world, slot);
-                zox_log("[tst] Parts slot [%i] body [%i %i %i], layout [%i %i], parent slot [%i], data [%i], gear [%i]",
+                const entity data = zox_get_link(world, slot, DataLink);
+                zox_log("[tst] Parts slot [%i] body [%i %i %i], layout [%i %i], parent slot [%i], data [%i], skill [%i], gear [%i]",
                     zox_getv(slot, SlotType), point.x, point.y, point.z, at.x, at.y,
                     zox_has(parent, SlotType) ? zox_getv(parent, SlotType) : -1,
-                    zox_valid(zox_get_link(world, slot, DataLink)), zox_has(slot, EquipSlot));
+                    zox_valid(data), zox_valid(data) && zox_has(data, Skill), zox_has(slot, EquipSlot));
             }
         }
         zox_tst_check(body_count == 17 && !gear_in_body && !cooldown_overlays,
