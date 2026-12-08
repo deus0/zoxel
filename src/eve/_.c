@@ -1,3 +1,5 @@
+#include "input.c"
+
 // we should just add dirty hook to the settings entities
 
 void app_initialize_zoxel(ecs* world, entity app) {
@@ -28,6 +30,9 @@ void game_state_zoxel(iter* it) {
 }
 
 void zox_events_zoxel(ecs* world) {
+#ifdef zox_debug
+    zox_on_add(zoxel_key_down_event, [in] inputs.DeviceButtonType, [none] inputs.KeyDown);
+#endif
     zox_on_add(game_state_zoxel, [in] games.GameState, [none] games.Game, [none] core.Dirty);
     zox_muter(prefab_app, InitializeEvent, event);
     add_to_InitializeEvent(event, app_initialize_zoxel);
