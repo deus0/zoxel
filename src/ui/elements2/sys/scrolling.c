@@ -37,6 +37,19 @@ void scrollbar_system(iter* it) {
             }
             continue;
         }
+        if (zox_has(list, ListFreeform)) {
+            const int4 constraints = zox_getv(e, LayoutConstraints);
+            const int travel = constraints.w - constraints.z;
+            if (travel > 0 && !zox_getv(e, Invisible)) {
+                const float2 bounds = zox_getv(e, SlideBounds);
+                const float fraction = (constraints.w - position->value.y) / (float) travel;
+                const int offset = (int) roundf(bounds.x + fraction * (bounds.y - bounds.x));
+                if (!zox_has(list, ListScrollY) || zox_getv(list, ListScrollY) != offset) {
+                    zox_setv(list, ListScrollY, offset);
+                }
+            }
+            continue;
+        }
         if (zox_has(list, VirtualList)) {
             const int4 limits = zox_getv(e, LayoutConstraints);
             if (limits.w > limits.z) {
@@ -145,6 +158,19 @@ void scrollview_wheel_system(iter* it) {
         }
         if (zox_has(list, VirtualList)) {
             scroll_virtual_list_rows(world, list, -wheel->value.y);
+            continue;
+        }
+        if (zox_has(list, ListFreeform)) {
+            const entity bar = zox_get_child_by_id(world, scrollview, zox_id(Scrollbar));
+            const entity handle = zox_valid(bar) ? zox_get_child_by_id(world, bar, zox_id(ScrollbarHandle)) : 0;
+            const float2 bounds = zox_valid(handle) ? zox_getv(handle, SlideBounds) : float2_zero;
+            const int current = zox_has(list, ListScrollY) ? zox_getv(list, ListScrollY) : 0;
+            const int step = int_max(1, zox_getv(list, LayoutSize).y / 10);
+            const int offset = int_clamp(current - wheel->value.y * step, bounds.x, bounds.y);
+            if (current != offset) {
+                zox_setv(list, ListScrollY, offset);
+                zox_add(list, ListPositionDirty);
+            }
             continue;
         }
         // wheel up (positive) scrolls back to the top

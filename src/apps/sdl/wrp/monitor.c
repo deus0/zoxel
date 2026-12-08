@@ -1,7 +1,7 @@
 // a monitor's bounds (zox_sdl_get_display_bounds, sdl2 and sdl3 differ), the first's if it has none
 SDL_Rect get_monitor_bounds(byte index) {
     SDL_Rect b = { 0 };
-    if (!zox_sdl_get_display_bounds(index, &b)) {
+    if (!zox_sdl_get_display_bounds(index, &b) || b.w <= 0 || b.h <= 0) {
         zox_loge("[get_monitor_bounds] failed for [%d]: %s", index, SDL_GetError());
         if (index == 0) {
             return (SDL_Rect) { .w = 480, .h = 480 };
@@ -47,7 +47,7 @@ byte zox_app_set_monitor(SDL_Window *window, byte index, byte center_window) {
 
 int2 get_screen_size_monitor(byte monitor) {
     SDL_DisplayMode displayMode;
-    if (zox_sdl_get_current_display_mode(monitor, &displayMode)) {
+    if (zox_sdl_get_current_display_mode(monitor, &displayMode) || displayMode.w <= 0 || displayMode.h <= 0) {
         zox_loge("[SDL_GetCurrentDisplayMode] (get_screen_size_monitor) failed at %i: %s", monitor, SDL_GetError());
         if (monitor == 0) {
             return (int2) { 480, 480 };

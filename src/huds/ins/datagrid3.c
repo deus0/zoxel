@@ -28,6 +28,7 @@ entity spawn_datagrid_slot_cell(ecs* world, entity grid, entity prefab_frame, en
         zox_add(icon, DataDirty);
         zox_set_link(world, icon, DataLink, dat);
         zox_link(world, icon, SlotLink, slot);
+        zox_link(world, slot, ElementLinks, icon);
         if (icon_id) {
             zox_add_id(icon, icon_id);
         }

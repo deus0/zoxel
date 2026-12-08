@@ -358,6 +358,18 @@ What a test starts with, cheapest first (times measured 2026-11-20, debug build)
 
 [Coding Standards](coding_standards.md) (Test Placement) has where a test goes and the lowest module it can live in.
 
+### Playtesting
+
+For a UI, rendering, input or complex gameplay bug, a passing ECS check does not prove the real interaction works. Use this loop:
+
+1. Reproduce the symptom in the real rendered flow first. Reuse an existing visible scenario where possible rather than adding a slow game test: `SDL_VIDEODRIVER=x11 bash bsh/tst.sh <name> --visible` on this desktop.
+2. Drive the visible interaction with real input where practical. Scripted input is supporting evidence, not a substitute for inspecting the result.
+3. Capture the decisive states with `zox_tst_ui_capture("name.ppm")`; the test writes a PNG beside it. Wait for `zox_screenshot_request` to clear before changing that state. If a slow fixture needs its completion paused for the capture, restore it immediately afterward and keep the same assertions.
+4. Inspect the actual image, including close crops for small effects. A queued entity, valid texture link or correct component value can still be invisible.
+5. Delete old captures before a rerun so a stale image cannot pass as new evidence. Keep only the final reviewed images and useful logs.
+
+Do not mark the work done from tests alone: inspect screenshots for visual states and the resulting behavior for input and gameplay. If ordinary startup or input is broken, fix or report that limitation instead of claiming the result was verified.
+
 ## 8. Doing a Task
 
 Tasks are tracked in plain markdown:

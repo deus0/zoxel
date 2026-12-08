@@ -10,6 +10,7 @@ entity spawn_prefab_particle2_emitter(ecs* world) {
     zox_setv(e, Brightness, 1);
     zox_setv(e, ParticleEmitRate, 0);
     zox_setv(e, ParticleEmitIndex, 0);
+    zox_setv(e, ParticleSize, 0);
     zox_setv(e, ParticleLife, 0.5f);
     return e;
 }

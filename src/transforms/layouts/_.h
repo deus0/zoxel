@@ -10,6 +10,7 @@ zox_tag_extern(BoundToCanvas);
 zox_tag_extern(BoundToParent);
 zox_tag_extern(CanvasLink);
 zoxc_extern(ListScrollX, int);
+zoxc_extern(ListScrollY, int);
 zoxc_extern(Layer, byte);
 zoxc_extern(BonusLayer, byte);
 zoxc_extern(LayoutPosition, int2);

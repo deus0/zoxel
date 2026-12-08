@@ -88,6 +88,18 @@ bash bsh/tools/view_glow.sh --lamp   # a street lamp in a rough stone cave (tst 
 `--vulkan` for the vulkan backend (gpu meshed terrain and models), `--nobuild` to rerun. Both are sealed from the
 sky, lit by their glow alone.
 
+## Body and Parts comparison
+
+```bash
+bash bsh/tools/body_parts.sh           # seed 666 and the tests' default settings
+bash bsh/tools/body_parts.sh --nobuild # reuse the current build
+```
+
+Runs `body_views`, then writes `tst/body_views/body_front.png` and a side-by-side
+`tst/body_views/body_parts_compare.png` using ImageMagick. The comparison uses the generated character's actual 3D part
+positions, not a fixed humanoid layout. The run also saves `parts_actual.png`, `parts_scrolled.png` and `gear_actual.png`
+for reviewing the Body hierarchy, mirrored limb icons, empty Gear slots, both scroll extremes and tab visibility.
+
 ## Still in bsh, to move here
 
 These look at the game through the test harness (they run a `*_views` test): [todo.md](../todo.md) has moving them.

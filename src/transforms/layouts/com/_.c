@@ -7,6 +7,7 @@
 #include "ids.c"
 #pragma pop_macro("zox_id_linkage")
 zoxc_int(ListScrollX);
+zoxc_int(ListScrollY);
 zoxc_byte(Layer);
 zoxc_byte(BonusLayer); // for shifting things above others
 // Positions
@@ -36,6 +37,7 @@ void zox_components_layouts2(ecs* world) {
     zoxd_tag(Canvas);
     zoxd_tag(Canvas3);
     zoxd_int(ListScrollX);
+    zoxd_int(ListScrollY);
     zoxd_tag(BoundToCanvas);
     zoxd_tag(BoundToParent);
     // many: a player's own canvas, and while paused the one it shares with every player (huds pause_canvas.c)

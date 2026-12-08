@@ -59,13 +59,6 @@ void import_parts(ecs* world) {
         .spawn = &spawn_player_menu_body,
         .component_id = zox_id(MenuBody),
         .texture_name = "taskbar_body",
-        .tooltip_text = "Body"
-    });
-    add_taskbar_button(world, (TaskbarData) {
-        .index = 7,
-        .spawn = &spawn_player_menu_equipment,
-        .component_id = zox_id(MenuEquipment),
-        .texture_name = "taskbar_equipment",
-        .tooltip_text = "Equipment"
+        .tooltip_text = "Parts"
     });
 }

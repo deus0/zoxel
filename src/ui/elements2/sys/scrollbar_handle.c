@@ -8,6 +8,9 @@ void scrollbar_handle_event(iter* it) {
     zox_sys_in(ListStart);
     for (int i = 0; i < it->count; i++) {
         zox_remove(it->entities[i], ListDirty);
+        if (zox_has(it->entities[i], ListFreeform)) {
+            continue;
+        }
         if (zox_has(it->entities[i], VirtualList)) {
             continue;
         }

@@ -25,6 +25,7 @@ static byte zox_tst_part_slot_definitions_ready(ecs* world) {
     } else if (zox_tst_psd_stage == 1) {
         zox_tst_check(zox_get_link(world, zox_tst_psd_user, PartDefinitionLink) == zox_tst_psd_bicep,
             "the user item lost its part definition link");
+        part_slot_spawn_children(world, zox_tst_psd_slot, zox_tst_psd_user);
         entity children[8];
         const uint count = zox_get_children_by_id(world, zox_tst_psd_slot, children, 8, zox_id(Slot));
         zox_tst_check(count == 1, "a left bicep spawned [%u] forearm slots, expected only its left one", count);

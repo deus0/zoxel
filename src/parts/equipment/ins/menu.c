@@ -32,6 +32,94 @@ void data_ui_equipment_event(ecs* world, ClickEventData event) {
     }
 }
 
+static void parts_icon_mirror(ecs* world, entity slot, entity frame) {
+    const entity icon = zox_get_child_by_id(world, frame, zox_id(Icon));
+    if (!zox_valid(icon)) {
+        return;
+    }
+    float2 scale = zox_has(icon, LocalScale2) ? zox_getv(icon, LocalScale2) : float2_one;
+    const float width = fabsf(scale.x);
+    const byte side = zox_has(slot, PartSide) ? zox_getv(slot, PartSide) : part_side_any;
+    scale.x = side == part_side_right ? -width : width;
+    if (!zox_has(icon, LocalScale2) || !float2_equals(zox_getv(icon, LocalScale2), scale)) {
+        zox_setv(icon, LocalScale2, scale);
+    }
+}
+
+static int parts_slot_index(const entity* slots, int count, entity slot) {
+    for (int i = 0; i < count; i++) {
+        if (slots[i] == slot) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static void parts_lines_clear(ecs* world, entity content) {
+    iter children = zox_children(world, content);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            if (zox_has(children.entities[i], Line2D)) {
+                zox_delete(children.entities[i]);
+            }
+        }
+    }
+}
+
+static void parts_lines_spawn(ecs* world, entity content, const entity* slots, int count, const int2* positions,
+    int frame_size)
+{
+    parts_lines_clear(world, content);
+    for (int i = 0; i < count; i++) {
+        const int parent_index = parts_slot_index(slots, count, zox_get_parent(world, slots[i]));
+        if (parent_index < 0) {
+            continue;
+        }
+        const int2 parent = positions[parent_index], child = positions[i];
+        const float dx = child.x - parent.x, dy = child.y - parent.y;
+        const float distance = fmaxf(fabsf(dx), fabsf(dy));
+        if (distance < 1) {
+            continue;
+        }
+        const float edge = (frame_size * 0.5f - 2 * ui_scale) / distance;
+        const int2 start = { parent.x + (int) roundf(dx * edge), parent.y + (int) roundf(dy * edge) };
+        const int2 end = { child.x - (int) roundf(dx * edge), child.y - (int) roundf(dy * edge) };
+        const int shade = int_min(48, parts_slot_depth(world, slots[i]) * 10);
+        const color line_color = { 80 + shade, 160 + shade, 190 + shade, 230 };
+        spawn_ui_line2(world, content, start, end, float2_half, float2_half, line_color, 2 * ui_scale, 0,
+            float2_zero, int2_zero, 0);
+    }
+}
+
+static entity2 spawn_parts_page(ecs* world, entity parent, entity character, int2 size, const entity* slots, int count,
+    int frame_size, byte label_font_size, entity frame_id, ClickEvent on_click)
+{
+    const entity view = spawn_scrollview(world, parent, int2_zero, size, float2_half, window_grid_bar_width, 1, 1, 0, 1);
+    const entity content = spawn_uic(world, prefab_list, view, float2_half, int2_zero, size, size,
+        (color) { 0, 0, 0, 0 }, (color) { 0, 0, 0, 0 });
+    zox_set_link(world, view, ListUILink, content);
+    zox_set_link(world, content, ScrollviewLink, view);
+    zox_add(content, ListFreeform);
+    zox_setv(content, ListVisible, 255);
+    zox_setv(content, ListAlignment, zox_alignment_centre);
+    zox_setv(content, ListMargins, byte2_single(4 * ui_scale));
+    int2 positions[count > 0 ? count : 1];
+    parts_slot_positions(world, character, slots, count, size, frame_size, 4 * ui_scale, 0, positions);
+    for (int i = 0; i < count; i++) {
+        const entity frame = spawn_datagrid_slot_cell(world, content, prefab_frame, prefab_icon, label_font_size, positions[i], frame_id, 0,
+            slots[i], i, 0, 0, on_click);
+        parts_icon_mirror(world, slots[i], frame);
+        if (frame_id == zox_id(BodyFrame)) {
+            zox_setv(frame, Layer, 1);
+        }
+    }
+    if (frame_id == zox_id(BodyFrame)) {
+        parts_lines_spawn(world, content, slots, count, positions, frame_size);
+    }
+    zox_add(content, ListPositionDirty);
+    return (entity2) { view, content };
+}
+
 static entity spawn_player_menu_parts(ecs* world, entity player, byte active) {
     const entity canvas = zox_get_link(world, player, CanvasLink);
     const entity character = zox_get_link(world, player, CharacterLink);
@@ -42,7 +130,7 @@ static entity spawn_player_menu_parts(ecs* world, entity player, byte active) {
     entity_array_d* parts[2] = { create_entity_array_d(1), create_entity_array_d(1) };
     fetch_slots_body_parts(world, parts[0], chest_slot);
     fetch_equip_slots_parts(world, parts[1], chest_slot);
-    if (!parts[0]->size || !parts[1]->size) {
+    if (!parts[0]->size && !parts[1]->size) {
         dispose_entity_array_d(parts[0]);
         dispose_entity_array_d(parts[1]);
         return 0;
@@ -78,13 +166,9 @@ static entity spawn_player_menu_parts(ecs* world, entity player, byte active) {
     zox_set_unique_name(pages, "pages");
     entity views[2];
     for (byte t = 0; t < 2; t++) {
-        const entity2 page = spawn_grid_page(world, pages, content_size);
-        views[t] = page.x;
-        int cell_indices[parts[t]->size];
-        parts_slot_cells(world, character, parts[t]->data, parts[t]->size, cells[t], cell_indices);
-        spawn_datagrid_slots2_cells(world, page.y, cells[t], prefab_frame, prefab_icon, label_font_size, int2_zero,
-            t == 0 ? zox_id(BodyFrame) : zox_id(EquipFrame), 0, parts[t]->data, parts[t]->size, 0, 0,
-            (ClickEvent) { t == 0 ? data_ui_body_event : data_ui_equipment_event }, cell_indices);
+        views[t] = spawn_parts_page(world, pages, character, content_size, parts[t]->data, parts[t]->size, frame_size,
+            label_font_size, t == 0 ? zox_id(BodyFrame) : zox_id(EquipFrame),
+            (ClickEvent) { t == 0 ? data_ui_body_event : data_ui_equipment_event }).x;
     }
     const char* names[2] = { "Body", "Gear" };
     int x = margin;
@@ -154,33 +238,37 @@ static byte parts_slot_in(const entity* slots, int count, entity slot) {
     return 0;
 }
 
-static void parts_grid_refresh(ecs* world, entity character, entity grid, entity* slots, int count, entity frame_id,
+static void parts_view_refresh(ecs* world, entity character, entity content, entity* slots, int count, entity frame_id,
     ClickEvent on_click)
 {
-    if (!zox_valid(grid) || !zox_has(grid, GridSize)) {
+    if (!zox_valid(content)) {
         return;
     }
-    const byte2 cells = zox_getv(grid, GridSize);
-    int indices[count];
-    parts_slot_cells(world, character, slots, count, cells, indices);
+    const int frame_size = (default_frame_size / 4) * ui_scale;
+    int2 positions[count > 0 ? count : 1];
+    parts_slot_positions(world, character, slots, count, zox_getv(content, LayoutSize), frame_size, 4 * ui_scale, 0, positions);
     for (int i = 0; i < count; i++) {
         entity frame = 0;
-        iter children = zox_children(world, grid);
-        while (zox_children_next(children)) {
-            for (int j = 0; j < children.count; j++) {
-                if (parts_frame_slot(world, children.entities[j]) == slots[i]) {
-                    frame = children.entities[j];
-                }
+        zox_each_link(world, slots[i], ElementLinks, linked) {
+            const entity linked_frame = zox_get_parent(world, linked);
+            if (zox_has(linked, Icon) && zox_get_parent(world, linked_frame) == content) {
+                frame = linked_frame;
+                break;
             }
         }
         if (zox_valid(frame)) {
-            zox_setv(frame, ChildIndex, indices[i]);
+            zox_setv(frame, ChildIndex, i);
+            zox_setv(frame, LayoutPosition, positions[i]);
         } else {
-            spawn_datagrid_slot_cell(world, grid, prefab_frame, prefab_icon, 5 * ui_scale, int2_zero, frame_id, 0,
-                slots[i], indices[i], 0, 0, on_click);
+            frame = spawn_datagrid_slot_cell(world, content, prefab_frame, prefab_icon, 5 * ui_scale, positions[i], frame_id, 0,
+                slots[i], i, 0, 0, on_click);
+        }
+        parts_icon_mirror(world, slots[i], frame);
+        if (frame_id == zox_id(BodyFrame)) {
+            zox_setv(frame, Layer, 1);
         }
     }
-    iter children = zox_children(world, grid);
+    iter children = zox_children(world, content);
     while (zox_children_next(children)) {
         for (int j = 0; j < children.count; j++) {
             const entity slot = parts_frame_slot(world, children.entities[j]);
@@ -189,11 +277,13 @@ static void parts_grid_refresh(ecs* world, entity character, entity grid, entity
             }
         }
     }
-    zox_add(grid, LayoutSizeDirty);
-    zox_add(grid, ListPositionDirty);
+    if (frame_id == zox_id(BodyFrame)) {
+        parts_lines_spawn(world, content, slots, count, positions, frame_size);
+    }
+    zox_add(content, ListPositionDirty);
 }
 
-static void parts_window_refresh_grids(ecs* world, entity window, entity character, entity* body, int body_count,
+static void parts_window_refresh_views(ecs* world, entity window, entity character, entity* body, int body_count,
     entity* gear, int gear_count)
 {
     iter children = zox_children(world, window);
@@ -202,13 +292,13 @@ static void parts_window_refresh_grids(ecs* world, entity window, entity charact
             const entity button = children.entities[i];
             if (zox_has(button, TabButton)) {
                 const entity view = zox_getv(button, Target);
-                const entity grid = zox_valid(view) ? zox_get_link(world, view, ListUILink) : 0;
+                const entity content = zox_valid(view) ? zox_get_link(world, view, ListUILink) : 0;
                 const byte tab = zox_getv(button, ChildIndex);
-                parts_grid_refresh(world, character, grid, tab ? gear : body, tab ? gear_count : body_count,
+                parts_view_refresh(world, character, content, tab ? gear : body, tab ? gear_count : body_count,
                     tab ? zox_id(EquipFrame) : zox_id(BodyFrame),
                     (ClickEvent) { tab ? data_ui_equipment_event : data_ui_body_event });
             } else {
-                parts_window_refresh_grids(world, button, character, body, body_count, gear, gear_count);
+                parts_window_refresh_views(world, button, character, body, body_count, gear, gear_count);
             }
         }
     }
@@ -231,7 +321,7 @@ void parts_window_refresh(iter* it) {
         entity_array_d* gear = create_entity_array_d(1);
         fetch_slots_body_parts(world, body, chest);
         fetch_equip_slots_parts(world, gear, chest);
-        parts_window_refresh_grids(world, window, character, body->data, body->size, gear->data, gear->size);
+        parts_window_refresh_views(world, window, character, body->data, body->size, gear->data, gear->size);
         dispose_entity_array_d(body);
         dispose_entity_array_d(gear);
     }

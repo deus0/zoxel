@@ -14,6 +14,7 @@ void zox_systems_containers(ecs* world) {
         [in] containers.ListStart,
         [in] containers.ListAlignment,
         [none] containers.ListPositionUpdate,
+        [none] !containers.ListFreeform,
     );
     zox_system(
         grid_system,

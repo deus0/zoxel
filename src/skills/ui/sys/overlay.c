@@ -18,7 +18,8 @@ void skill_overlay_system(iter* it) {
             continue;
         }
         entity data = link;
-        if (!zox_valid(data)) {
+        if (!zox_valid(data) || !zox_has(data, Skill)) {
+            zox_setv(overlay, Invisible, 1);
             if (!has_scale2) {
                 float old_scale = zox_getv(overlay, LocalScale1);
                 if (old_scale) {
@@ -30,9 +31,6 @@ void skill_overlay_system(iter* it) {
                     zox_setm(overlay, LocalScale2, float2_zero);
                 }
             }
-            continue;
-        }
-        if (!zox_has(data, Skill)) {
             continue;
         }
         byte active = zox_has(data, SkillActive) ?

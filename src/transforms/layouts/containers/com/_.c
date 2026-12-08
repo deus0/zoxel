@@ -10,6 +10,7 @@ zoxc_byte(ListIndent);
 zox_tag(ListHidden);
 zox_tag(ListFit);
 zox_tag(ListResizesParent);
+zox_tag(ListFreeform);
 // Grids
 zoxc_byte2(GridSize);
 zoxc_byte2(GridMargins);
@@ -29,6 +30,7 @@ void zox_components_containers(ecs* world) {
     zoxd_tag(ListHidden);
     zoxd_tag(ListFit);
     zoxd_tag(ListResizesParent);
+    zoxd_tag(ListFreeform);
     // Grids
     zoxd_byte2(GridSize);
     zoxd_byte2(GridMargins);

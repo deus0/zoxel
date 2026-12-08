@@ -1,4 +1,4 @@
-// tst: parts_tabs, Gear and Body are grids on one parts window, switched by their tab buttons
+// tst: parts_tabs, Gear and Body are explicitly positioned pages on one parts window, switched by their tab buttons
 static entity zox_tst_parts_tab_button(ecs* world, entity e, int index) {
     if (zox_has(e, TabButton) && zox_getv(e, ChildIndex) == index) {
         return e;
@@ -31,6 +31,44 @@ static int zox_tst_parts_visible_icons(ecs* world, entity view) {
     return visible;
 }
 
+static byte zox_tst_parts_page_drawn(ecs* world, entity view) {
+    const entity content = zox_valid(view) ? zox_get_link(world, view, ListUILink) : 0;
+    int found = 0;
+    iter it = zox_children(world, content);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity icon = zox_get_child_by_id(world, it.entities[i], zox_id(Icon));
+            if (!zox_valid(icon)) {
+                continue;
+            }
+            found++;
+            if (zox_getv(icon, Invisible) || !zox_getv(icon, TextureGPULink) || zox_has(icon, TextureDirty) ||
+                zox_has(icon, MeshDirty) || zox_has(icon, Initialize) || zox_has(icon, PreInitialize))
+            {
+                return 0;
+            }
+        }
+    }
+    const entity bars[2] = {
+        zox_get_child_by_id(world, view, zox_id(Scrollbar)),
+        zox_get_child_by_id(world, view, zox_id(HorizontalScrollbar))
+    };
+    for (byte i = 0; i < 2; i++) {
+        const entity bar = bars[i];
+        if (!zox_valid(bar) || zox_getv(bar, Invisible)) {
+            continue;
+        }
+        const entity handle = zox_get_child_by_id(world, bar, zox_id(ScrollbarHandle));
+        if (!zox_getv(bar, TextureGPULink) || zox_has(bar, TextureDirty) || zox_has(bar, MeshDirty) ||
+            !zox_valid(handle) || !zox_getv(handle, TextureGPULink) || zox_has(handle, TextureDirty) ||
+            zox_has(handle, MeshDirty))
+        {
+            return 0;
+        }
+    }
+    return found > 0;
+}
+
 static int zox_tst_parts_frame_count(ecs* world, entity view, entity frame_id) {
     const entity grid = zox_valid(view) ? zox_get_link(world, view, ListUILink) : 0;
     int count = 0;
@@ -59,6 +97,7 @@ static entity zox_tst_parts_icon(ecs* world, entity view, int index) {
 static byte zox_tst_parts_tabs_ready(ecs* world) {
     static int stage;
     static entity window, gear_view, body_view, detach_slot;
+    static byte body_captured, body_scrolled, body_end_captured, gear_captured;
     zox_tst_progress(stage);
     static char waiting[256];
     snprintf(waiting, sizeof(waiting), "parts tabs stage [%i], body icons [%i], gear icons [%i], window [%i]", stage,
@@ -70,6 +109,7 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
             zox_tst_waiting = "the parts fixture canvas";
             return 0;
         }
+        spawn_taskbar(world, canvas);
         const entity character = zox_new();
         zox_add(character, Character3);
         zox_link(world, character, PlayerLink, dbg_player);
@@ -85,19 +125,28 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
             set_TooltipText(world, gear, slot_names[i ? zox_slot_shirt : zox_slot_hat]);
             zox_set_parent_non_fragment(world, gear, root);
         }
-        entity body_slots[15];
-        for (byte i = 0; i < 15; i++) {
+        const byte3 body_points[] = {
+            { 0, 5, 0 }, { 0, 9, 0 }, { 0, 3, 0 },
+            { -2, 7, 0 }, { -3, 6, 0 }, { -3, 5, 0 }, { -3, 4, 0 },
+            { 2, 7, 0 }, { 3, 6, 0 }, { 3, 5, 0 }, { 3, 4, 0 },
+            { -1, 2, 0 }, { -1, 1, 0 }, { -1, 0, 0 },
+            { 1, 2, 0 }, { 1, 1, 0 }, { 1, 0, 0 }
+        };
+        const byte body_parents[] = { 0, 0, 0, 0, 3, 4, 5, 0, 7, 8, 9, 2, 11, 12, 2, 14, 15 };
+        entity body_slots[17];
+        for (byte i = 0; i < 17; i++) {
             const entity body = zox_new();
             body_slots[i] = body;
             zox_add(body, Slot);
             zox_add(body, BodySlot);
             zox_setv(body, SlotType, i);
+            zox_setv(body, PartPosition, body_points[i]);
             set_TooltipText(world, body, slot_names[i]);
-            zox_set_parent_non_fragment(world, body, i < 13 ? root : body_slots[i - 1]);
+            zox_set_parent_non_fragment(world, body, body_parents[i] == i ? root : body_slots[body_parents[i]]);
         }
         const entity arm = zox_new();
         zox_add(arm, BodyPart);
-        detach_slot = body_slots[12];
+        detach_slot = body_slots[4];
         zox_set_link(world, detach_slot, DataLink, arm);
         zox_link(world, dbg_player, CharacterLink, character);
         zox_link(world, dbg_player, CanvasLink, canvas);
@@ -122,17 +171,17 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
         const entity body_button = zox_tst_parts_tab_button(world, refreshed, 0);
         const entity body_grid = zox_valid(body_button) ? zox_getv(body_button, Target) : 0;
         const int remaining = zox_tst_parts_frame_count(world, body_grid, zox_id(BodyFrame));
-        if (!remaining) {
+        if (remaining != 15) {
             return 0;
         }
-        zox_tst_check(remaining == 13, "the open Parts window has [%i] body slots after the arm removal, expected 13", remaining);
+        zox_tst_check(remaining == 15, "the open Parts window has [%i] body slots after the arm removal, expected 15", remaining);
         zox_tst_check(parts_window_active_tab(world, refreshed) == 1, "refreshing Parts lost the active Gear tab");
         return 1;
     }
     const entity body_button = zox_tst_parts_tab_button(world, window, 0);
     const entity gear_button = zox_tst_parts_tab_button(world, window, 1);
     if (!gear_button || !body_button || zox_get_children_count(world, window) < 2) {
-        zox_tst_waiting = "the Gear and Body tabs and their grids";
+        zox_tst_waiting = "the Gear and Body tabs and their pages";
         return 0;
     }
     gear_view = zox_getv(gear_button, Target);
@@ -144,8 +193,52 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
         zox_tst_check(zox_has(window, MenuEquipment) && zox_has(window, MenuBody),
             "the taskbar's two menu identities are not retained");
         zox_tst_check(zox_get_link(world, window, ScrollviewLink) == body_view, "Body is not the first tab");
-        zox_tst_check(zox_tst_parts_frame_count(world, body_view, zox_id(BodyFrame)) == 15, "Body did not show all 15 slots");
+        zox_tst_check(zox_tst_parts_frame_count(world, body_view, zox_id(BodyFrame)) == 17, "Body did not show all 17 slots");
         zox_tst_check(zox_tst_parts_frame_count(world, gear_view, zox_id(EquipFrame)) == 2, "Gear did not retain both empty slots");
+        int parts_entries = 0, equipment_entries = 0;
+        iter registered = zox_children(world, taskbar_manager);
+        while (zox_children_next(registered)) {
+            for (int i = 0; i < registered.count; i++) {
+                const TaskbarData* data = zox_get(registered.entities[i], TaskbarData);
+                parts_entries += data->component_id == zox_id(MenuBody);
+                equipment_entries += data->component_id == zox_id(MenuEquipment);
+            }
+        }
+        zox_tst_check(parts_entries == 1 && equipment_entries == 0,
+            "Parts has [%i] taskbar entries and Equipment has [%i]", parts_entries, equipment_entries);
+        const entity horizontal = zox_get_child_by_id(world, body_view, zox_id(HorizontalScrollbar));
+        zox_tst_check(zox_valid(horizontal) && !zox_getv(horizontal, Invisible),
+            "the overflowing Body page has no visible horizontal scrollbar");
+        if (!background) {
+            if (!zox_tst_parts_page_drawn(world, body_view)) {
+                return 0;
+            }
+            if (!body_captured) {
+                body_captured = 1;
+                zox_tst_ui_capture("parts_body.ppm");
+                return 0;
+            }
+            if (zox_screenshot_request[0]) {
+                return 0;
+            }
+            if (!body_scrolled) {
+                const entity content = zox_get_link(world, body_view, ListUILink);
+                const entity handle = zox_get_child_by_id(world, horizontal, zox_id(ScrollbarHandle));
+                const int end = zox_getv(handle, SlideBounds).y;
+                zox_tst_check(end > 0, "the Body page has no horizontal range to scroll");
+                zox_setv(content, ListScrollX, end);
+                body_scrolled = 1;
+                return 0;
+            }
+            if (!body_end_captured) {
+                body_end_captured = 1;
+                zox_tst_ui_capture("parts_body_end.ppm");
+                return 0;
+            }
+            if (zox_screenshot_request[0]) {
+                return 0;
+            }
+        }
         zox_tst_click(world, dbg_player, gear_button);
         stage++;
         return 0;
@@ -153,11 +246,24 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
     if (zox_tst_parts_visible_icons(world, body_view) || !zox_tst_parts_visible_icons(world, gear_view)) {
         return 0;
     }
-    zox_tst_check(zox_get_link(world, window, ScrollviewLink) == gear_view, "clicking Gear did not select its grid");
+    zox_tst_check(zox_get_link(world, window, ScrollviewLink) == gear_view, "clicking Gear did not select its page");
     const entity empty_hat = zox_tst_parts_icon(world, gear_view, 0);
     zox_tst_check(zox_valid(empty_hat) && zox_has(empty_hat, TooltipText) &&
         !strcmp(zox_getv(empty_hat, TooltipText), "Empty Hat slot"), "the empty Hat slot has no placement tooltip");
     if (stage == 3) {
+        if (!background) {
+            if (!zox_tst_parts_page_drawn(world, gear_view)) {
+                return 0;
+            }
+            if (!gear_captured) {
+                gear_captured = 1;
+                zox_tst_ui_capture("parts_gear.ppm");
+                return 0;
+            }
+            if (zox_screenshot_request[0]) {
+                return 0;
+            }
+        }
         zox_set_link(world, detach_slot, DataLink, 0);
         stage++;
         return 0;

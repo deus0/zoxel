@@ -8,6 +8,7 @@ void line2D_render_iteration(iter *it, byte is_element_line) {
     byte dbg_log = 0;
     float depth_per_layer = zox_depth_per_layer;
     float depth_begin = depth_per_layer;
+    byte clipped = 0;
     // gl settings
     zox_gpu_enable_blend();
     if (zox_new_ui_renderer) {
@@ -41,12 +42,30 @@ void line2D_render_iteration(iter *it, byte is_element_line) {
             continue;
         }
         if (is_element_line) {
+            if (zox_has(e, Invisible) && zox_getv(e, Invisible)) {
+                continue;
+            }
             if (!zox_new_ui_renderer && layer->value != renderer_layer) {
                 continue; // render per layer
             }
             entity root_camera = zox_get_mesh2_camera(world, e);
             if (root_camera != renderer_camera) {
                 continue;
+            }
+            const int4* clip = get_layout_clip(world, e);
+            if (clip) {
+                const int2 viewport_position = zox_getv(renderer_camera, ScreenPosition);
+                const int2 viewport_size = zox_getv(renderer_camera, PixelSize);
+                const int4 bounds = intersect_layout_clips(*clip, (int4) { 0, viewport_size.x, 0, viewport_size.y });
+                if (bounds.x >= bounds.y || bounds.z >= bounds.w) {
+                    continue;
+                }
+                zox_gpu_scissor(&(int4) { bounds.x + viewport_position.x, bounds.z + viewport_position.y,
+                    bounds.y - bounds.x, bounds.w - bounds.z });
+                clipped = 1;
+            } else if (clipped) {
+                zox_gpu_scissor(NULL);
+                clipped = 0;
             }
         }
         float depth = depth_begin + layer->value * depth_per_layer;
@@ -80,6 +99,9 @@ void line2D_render_iteration(iter *it, byte is_element_line) {
         // zox_log("   - [%fx%f] -> [%fx%f]", lineData2D->value.x, lineData2D->value.y, lineData2D->value.z, lineData2D->value.w)
         // zox_log("line_color: %ix%ix%ix%i", line_color->value.r, line_color->value.g, line_color->value.b, line_color->value.a);
         // zox_log("color_f4: %fx%fx%fx%f", color_f4.x, color_f4.y, color_f4.z, color_f4.w);
+    }
+    if (clipped) {
+        zox_gpu_scissor(NULL);
     }
     zox_gpu_disable_attribute(line2D->position);
     zox_disable_material();

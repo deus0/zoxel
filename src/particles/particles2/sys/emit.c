@@ -11,6 +11,7 @@ void particle2d_emit_system(iter* it) {
         const float brightness = zox_getv(e, Brightness);
         const float life = zox_getv(e, ParticleLife);
         const float rotation = zox_getv(e, Rotation2);
+        const int particle_size = zox_getv(e, ParticleSize);
         entity particle_prefab = zox_get_link(world, e, ParticlePrefabLink);
         if (!zox_valid(particle_prefab)) {
             particle_prefab = prefab_particle2;
@@ -21,12 +22,15 @@ void particle2d_emit_system(iter* it) {
             const uint index = first_index + j;
             const float angle = rotation + index * (2 * M_PI / 8);
             const float2 local = { cosf(angle) * bounds.x * 0.5f, sinf(angle) * bounds.y * 0.5f };
-            const float speed = 24;
             const entity particle = zox_ins(world, particle_prefab);
             zox_set_parent_non_fragment(world, particle, e);
             zox_setv(particle, Position2, float2_add(origin, local));
-            zox_setv(particle, Velocity2D, ((float2) { -sinf(angle) * speed, cosf(angle) * speed }));
+            zox_setv(particle, Velocity2D, ((float2) { -sinf(angle) * bounds.y, cosf(angle) * bounds.x }));
             zox_setv(particle, Torque2D, 4);
+            if (particle_size > 0) {
+                zox_setv(particle, LayoutSize, int2_single(particle_size));
+                zox_setv(particle, TextureSize, int2_single(particle_size));
+            }
             zox_setv(particle, DestroyInTime, life);
             zox_setv(particle, Color, tint);
             zox_setv(particle, Brightness, brightness);

@@ -12,6 +12,7 @@ zoxc_extern(ListIndent, byte);
 zox_tag_extern(ListHidden);
 zox_tag_extern(ListFit);
 zox_tag_extern(ListResizesParent);
+zox_tag_extern(ListFreeform);
 zoxc_extern(GridSize, byte2);
 zoxc_extern(GridMargins, byte2);
 zoxc_extern(GridPadding, byte2);

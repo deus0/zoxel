@@ -73,6 +73,9 @@ byte zox_tst_clothes_ready(ecs* world) {
 // the letter of the body voxel's colour: the first piece of clothes with it, else skin
 static inline char zox_tst_clothes_letter(ecs* world, color_rgb c, const zox_tst_cloth* clothes, int count) {
     for (int i = 0; i < count; i++) {
+        if (!zox_valid(clothes[i].model) || !zox_has(clothes[i].model, ColorRGBs)) {
+            continue;
+        }
         const ColorRGBs* colors = zox_get(clothes[i].model, ColorRGBs);
         for (int j = 0; j < colors->length; j++) {
             if (color_rgb_equals(colors->value[j], c)) {

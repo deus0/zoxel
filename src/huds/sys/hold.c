@@ -1,25 +1,3 @@
-static float2 hold_particles_position(ecs* world, entity player, entity element) {
-    entity devices[layouts2_children_capacity];
-    const uint device_count = zox_get_children(world, player, devices, layouts2_children_capacity);
-    for (uint i = 0; i < device_count; i++) {
-        entity pointers[layouts2_children_capacity];
-        const uint pointer_count = zox_get_children(world, devices[i], pointers, layouts2_children_capacity);
-        for (uint j = 0; j < pointer_count; j++) {
-            const entity pointer = pointers[j];
-            if (!zox_has(pointer, ZevicePointerPosition) || !zox_has(pointer, Target) ||
-                zox_getv(pointer, Target) != element)
-            {
-                continue;
-            }
-            const int2 at = zox_getv(pointer, ZevicePointerPosition);
-            if (!int2_equals(at, int2_hidden)) {
-                return (float2) { at.x, at.y };
-            }
-        }
-    }
-    return zox_getv(element, Position2);
-}
-
 void hold_particles_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -37,9 +15,11 @@ void hold_particles_system(iter* it) {
             continue;
         }
         const float progress = clampf(held->value / ui_hold_click_delay, 0, 1);
-        const float radius = (8 + 32 * progress) * ui_scale;
+        const float screen_size = hold_particles_screen_size(world, e);
+        const float diameter = screen_size * (hold_particle_start_ratio +
+            (hold_particle_end_ratio - hold_particle_start_ratio) * progress);
         zox_setv(effect, Position2, hold_particles_position(world, clicker->value, e));
-        zox_setv(effect, Bounds2D, float2_single(radius));
+        zox_setv(effect, Bounds2D, hold_particles_bounds(world, e, diameter));
         zox_setv(effect, Rotation2, zox_getv(effect, Rotation2) + zox_delta_time * 4);
     }
     zox_sys_on_end();

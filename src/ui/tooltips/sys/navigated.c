@@ -19,7 +19,7 @@ void tooltip_navigated_system(iter* it) {
             continue;
         }
         const byte mode = zox_getv(player, DeviceMode);
-        const byte navigating = mode == zox_device_mode_gamepad ||
+        const byte navigating = mode == zox_device_mode_gamepad || mode == zox_device_mode_touchscreen ||
             (keyboard_navigation_mode && mode == zox_device_mode_keyboardmouse);
         const entity ui = zox_get_link(world, e, TooltipLink);
         if (!navigating || !zox_valid(ui) || !zox_has(ui, Position2) || !zox_has(ui, LayoutSize)) {

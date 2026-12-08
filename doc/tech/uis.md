@@ -157,6 +157,10 @@ follows (list3's own) is history, kept for its learnings: the list systems, scro
   carry it and the grid copies it to their icons. Mouse input keeps its existing click-on-press path.
 - Moving the pointer off a held element cancels the hold. `hold_click` covers quick taps, completed holds, cancellation,
   action taps and mouse input through the ordinary click observers.
+- Touch tooltips use the navigator's above/below-icon placement and remain after a quick tap. Holding emits solid 2D
+  particles on the canvas, not inside the icon's clipped hierarchy. Their orbit diameter grows from 6.7% to 25% of the
+  viewport's shorter side; width is 0.4% with a four-UI-pixel minimum, and lifetime 0.25s. Pointer and orbit pixels are converted to normalized
+  canvas coordinates before particles are emitted. `touch_actions` saves tap, expanded-hold and held-item captures.
 
 # Tooltips in 3D
 

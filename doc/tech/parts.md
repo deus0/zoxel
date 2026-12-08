@@ -23,7 +23,9 @@ combination. Do not copy a parent bone's position onto a slot or mesh merely to 
 Attaching a part instantiates the child slot definitions supplied by its item. Removing the part removes that child slot
 subtree. A removed bicep therefore removes the forearm/hand attachment path and prevents a forearm being placed there.
 Slots are not a fixed humanoid list: hips can provide a tail slot, a quadruped can provide four leg branches, and future
-parts can define other combinations.
+parts can define other combinations. The initial character builder owns the initial tree; item observers handle later
+changes. Attachment identity is type, side and anchor, with matching children reused. Slots link their icons through
+many-target `ElementLinks`, so several UIs can represent one part and Flecs removes those links on destruction.
 
 Side-specific definitions instantiate only on a matching limb. This preserves left/right slot types and signed offsets
 without requiring separate models. Empty gear slots retain their definition and friendly tooltip after an item is removed.
@@ -33,14 +35,22 @@ without requiring separate models. Empty gear slots retain their definition and 
 Body is the first tab and Gear the second. Each tab shows all of its own slots, including empty gear slots. Empty slots use
 the shared data-icon tooltip path, so mouse, touch, and navigator selection all show the same placement guidance.
 
-Slot cells use the body's skeleton where available. Bone centres are projected to a 2D body plane; missing or empty parts
-use their nearest slot ancestor's bone and anchor direction. Slots are placed incrementally at the nearest unused cell,
-more top/left positions first, with entity order as a stable tie-breaker. Grid layout honors each frame's `ChildIndex`.
+Slot positions come from each slot's `PartPosition` / `PartSize`, with bones and slot ancestors as fallbacks. The layout
+rotates those 3D centres by its view-angle argument (front view is 0), projects to x/y, scales uniformly and orders slots by
+hierarchy depth. Overlapping slots move equally in opposite directions, then the whole layout is centred; no fixed body shape
+or mirror constraint is used. Optional `PartSide` mirrors the icon's x scale to match the part model, without constraining its
+position. Shared freeform scrolling provides horizontal and vertical overflow, with `ListMargins` retained at both extremes.
+Body slots have depth-shaded parent/child lines between frame edges; Gear has none. `parts_tabs` and `body_views` capture the
+complete humanoid's real positions and both tabs; `body_views` also drags the vertical handle to its bottom through the pointer.
 
 ## Focused tests
 
 - `part_slot_definitions`: item-owned definitions, side filtering, inherited attachment data, accepted-part links, and
   child-slot removal.
-- `parts_slot_layout`: bone-position mapping, nearest-free placement, and an empty left slot beside its parent.
-- `parts_tabs`: Body-first selection, 15 body slots, two empty gear slots, and the empty Hat tooltip.
+- `parts_slot_layout`: view-angle projection, symmetric collision relaxation, and non-overlapping placement.
+- `parts_tabs`: one Parts taskbar registration, Body-first selection, 17 body slots, overflow, two empty gear slots, and
+  the empty Hat tooltip.
+- `body_views`: the generated character's real Body/Gear data, feet, mirrored icons, no cooldown overlays, Body connectors,
+  hidden-page line visibility, proportional scrollbar readiness and a real drag to the vertical scroll limit.
+  `bsh/tools/body_parts.sh` saves the body/UI comparison.
 - `slot_type_validation`: typed attachment validation after the Parts/Equipment module merge.

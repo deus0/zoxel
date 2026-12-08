@@ -65,6 +65,90 @@ static void update_horizontal_scrollbar(ecs* world, entity scrollview, entity li
         disabled ? 0 : bar_size.y);
 }
 
+static byte update_freeform_scrollbar(ecs* world, entity scrollview, entity list,
+    const entity* children, uint count, byte hidden, byte horizontal)
+{
+    const entity bar = zox_get_child_by_id(world, scrollview, horizontal ? zox_id(HorizontalScrollbar) : zox_id(Scrollbar));
+    const entity handle = zox_valid(bar) ? zox_get_child_by_id(world, bar, zox_id(ScrollbarHandle)) : 0;
+    if (!zox_valid(handle)) {
+        return 1;
+    }
+    const int viewport = horizontal ? zox_getv(list, LayoutSize).x : zox_getv(list, LayoutSize).y;
+    const int margin = zox_has(list, ListMargins) ?
+        (horizontal ? zox_getv(list, ListMargins).x : zox_getv(list, ListMargins).y) : 0;
+    int low = 0, high = 0;
+    byte found = 0;
+    for (uint i = 0; i < count; i++) {
+        if (!zox_has(children[i], LayoutSize) || !zox_has(children[i], LayoutPosition)) {
+            continue;
+        }
+        const int2 at = zox_getv(children[i], LayoutPosition);
+        const int2 size = zox_getv(children[i], LayoutSize);
+        const int position = horizontal ? at.x : at.y;
+        const int half = (horizontal ? size.x : size.y) / 2;
+        const int child_low = position - half, child_high = position + half;
+        low = found ? int_min(low, child_low) : child_low;
+        high = found ? int_max(high, child_high) : child_high;
+        found = 1;
+    }
+    if (!found) {
+        low = -viewport / 2;
+        high = viewport / 2;
+    }
+    const int lower = horizontal ? low + viewport / 2 - margin : viewport / 2 - margin - high;
+    const int upper = horizontal ? high - viewport / 2 + margin : -viewport / 2 + margin - low;
+    const int range = int_max(0, upper - lower);
+    const byte disabled = hidden || !range || viewport <= 1;
+    zox_setv(bar, Invisible, disabled);
+    zox_setv(handle, Invisible, disabled);
+    const byte has_offset = horizontal ? zox_has(list, ListScrollX) : zox_has(list, ListScrollY);
+    int current = lower;
+    if (has_offset) {
+        if (horizontal) {
+            current = zox_getv(list, ListScrollX);
+        } else {
+            current = zox_getv(list, ListScrollY);
+        }
+    }
+    const int offset = range ? int_max(lower, int_min(upper, current)) : 0;
+    if (!has_offset || current != offset) {
+        if (horizontal) {
+            zox_setv(list, ListScrollX, offset);
+        } else {
+            zox_setv(list, ListScrollY, offset);
+        }
+    }
+    zox_setv(handle, SlideBounds, ((float2) { lower, upper }));
+    const int2 bar_size = zox_getv(bar, LayoutSize);
+    const int bar_length = horizontal ? bar_size.x : bar_size.y;
+    const int length = range ? int_max(1, (int) ((float) bar_length * viewport / (viewport + range))) : bar_length;
+    layout_scrollbar_handle(world, handle, bar_size, length, range ? (offset - lower) / (float) range : 0, horizontal);
+    return disabled;
+}
+
+static void update_freeform_scrollbars(ecs* world, entity scrollview, entity list,
+    const entity* children, uint count, byte hidden)
+{
+    const byte vertical = update_freeform_scrollbar(world, scrollview, list, children, count, hidden, 0);
+    const byte horizontal = update_freeform_scrollbar(world, scrollview, list, children, count, hidden, 1);
+    const entity horizontal_bar = zox_get_child_by_id(world, scrollview, zox_id(HorizontalScrollbar));
+    const int2 horizontal_size = zox_valid(horizontal_bar) ? zox_getv(horizontal_bar, LayoutSize) : int2_zero;
+    const int bottom = horizontal ? 0 : horizontal_size.y;
+    scrollview_fit_vertical_bar(world, scrollview, bottom);
+    const int right = vertical ? 0 : zox_getv(zox_get_child_by_id(world, scrollview, zox_id(Scrollbar)), LayoutSize).x;
+    if (zox_valid(horizontal_bar)) {
+        int2 bar_size = zox_getv(horizontal_bar, LayoutSize);
+        const int width = zox_getv(scrollview, LayoutSize).x - right;
+        if (bar_size.x != width) {
+            bar_size.x = width;
+            zox_setv(horizontal_bar, LayoutSize, bar_size);
+            zox_setv(horizontal_bar, LayoutPosition, ((int2) { -right / 2, zox_getv(horizontal_bar, LayoutPosition).y }));
+            zox_add(horizontal_bar, LayoutSizeDirty);
+        }
+    }
+    scrollview_fit_list_bars(world, scrollview, list, right, bottom);
+}
+
 // if outside list visible indexes, hide, otherwise show (all hidden while its scrollview is)
 // This sets visibility of the list recursively
 void list_render_dirty_system(iter* it) {
@@ -84,7 +168,11 @@ void list_render_dirty_system(iter* it) {
         entity children[layouts2_children_capacity + 1];
         const uint children_count = get_list_children_ordered(world, e, children, layouts2_children_capacity + virtual);
         if (zox_valid(scrollview)) {
-            update_horizontal_scrollbar(world, scrollview, e, children, children_count, hidden);
+            if (zox_has(e, ListFreeform)) {
+                update_freeform_scrollbars(world, scrollview, e, children, children_count, hidden);
+            } else {
+                update_horizontal_scrollbar(world, scrollview, e, children, children_count, hidden);
+            }
         }
         if (virtual) {
             continue;

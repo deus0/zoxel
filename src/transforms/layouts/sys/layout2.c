@@ -28,6 +28,7 @@ static inline void update_layout_recursive(
     float2 canvas_sizef,
     float aspect_ratio,
     int scroll_x,
+    int scroll_y,
     byte dbg_log
 ) {
     if (!zox_valid(e)) {
@@ -39,17 +40,19 @@ static inline void update_layout_recursive(
         zox_has(e, LocalLinePoints2))
     {
         const LayoutLinePoints* points = zox_get(e, LayoutLinePoints);
+        const int2 start = { points->start.x - scroll_x, points->start.y + scroll_y };
+        const int2 end = { points->end.x - scroll_x, points->end.y + scroll_y };
         float2 anchor = zox_getv(e, LineAnchor);
         zox_mut_begin(e, LocalLinePoints2, line);
         line->start = get_layout_local_position(
             parent_size,
-            points->start,
+            start,
             anchor,
             canvas_sizef,
             aspect_ratio);
         line->end = get_layout_local_position(
             parent_size,
-            points->end,
+            end,
             anchor,
             canvas_sizef,
             aspect_ratio);
@@ -63,6 +66,7 @@ static inline void update_layout_recursive(
     {
         int2 layout_position = zox_getv(e, LayoutPosition);
         layout_position.x -= scroll_x;
+        layout_position.y += scroll_y;
         float2 position_anchor = zox_getv(e, Anchor);
         zox_mut_begin(e, LocalPosition2, local_position);
         local_position->value = get_layout_local_position(
@@ -80,6 +84,7 @@ static inline void update_layout_recursive(
     }
     int2 size = zox_getv(e, LayoutSize);
     const int child_scroll_x = zox_has(e, ListScrollX) ? zox_getv(e, ListScrollX) : 0;
+    const int child_scroll_y = zox_has(e, ListScrollY) ? zox_getv(e, ListScrollY) : 0;
     iter it = zox_children(world, e);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
@@ -90,6 +95,7 @@ static inline void update_layout_recursive(
                 canvas_sizef,
                 aspect_ratio,
                 child_scroll_x,
+                child_scroll_y,
                 dbg_log);
         }
     }
@@ -115,6 +121,7 @@ void layout_system(iter* it) {
             canvas_size->value,
             canvas_sizef,
             aspect_ratio,
+            0,
             0,
             dbg_log);
     }

@@ -148,6 +148,7 @@ void spawn_player_screen(
                 5 * ui_scale, zox_alignment_bottom_right, (byte2) { ui_scale * 2, ui_scale }, "",
                 icon_label_fill, icon_label_outline);
             zox_set_unique_name(label, "held_item_quantity");
+            zox_setv(label, Layer, max_layers2D - 2);
             zox_add(label, DataUI);
             zox_add(label, SlotUser);
             zox_link(world, label, SlotLink, e2);

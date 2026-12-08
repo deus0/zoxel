@@ -11,6 +11,7 @@ void list_element_position_system(iter* it) {
         zox_sys_o(LayoutPosition, position);
         entity parent = zox_get_parent(world, e);
         if (!zox_valid(parent) ||
+            zox_has(parent, ListFreeform) ||
             !zox_has(parent, ListAlignment) ||
             !zox_has(parent, ListMargins) ||
             !zox_has(parent, LayoutSize)) {

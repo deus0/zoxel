@@ -104,7 +104,7 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 - Deferred delete/respawn of a UI window can recycle its entity id and leave the replacement unlinked or undiscoverable.
   Seen while refreshing an open Parts window after removing an arm: the close and respawn calls both ran, but the player had
-  no usable replacement link. Parts now reconciles existing grids instead of recreating the window. Add a minimal Flecs
+  no usable replacement link. Parts now reconciles existing pages instead of recreating the window. Add a minimal Flecs
   regression for delete/respawn id reuse, link cleanup and child lookup; the engine-level lifecycle issue remains open.
 
 ## Game bugs

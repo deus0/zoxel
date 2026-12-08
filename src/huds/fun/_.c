@@ -8,6 +8,7 @@
 #include "pause_canvas.c"
 #include "menu_paused.c"
 #include "game_ui.c"
+#include "hold.c"
 #include "split_screen.c"
 
 /*void dispose_gameui(ecs *world, void *ctx) {

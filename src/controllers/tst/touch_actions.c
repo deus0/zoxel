@@ -12,10 +12,68 @@ static entity zox_tst_ta_icon, zox_tst_ta_frame, zox_tst_ta_slot, zox_tst_ta_ite
 static byte zox_tst_ta_tooltip, zox_tst_ta_tooltip_positioned, zox_tst_ta_highlighted;
 static byte zox_tst_ta_effect, zox_tst_ta_expanded, zox_tst_ta_orbited, zox_tst_ta_particles, zox_tst_ta_at_finger;
 static byte zox_tst_ta_icon_visible, zox_tst_ta_icon_matches, zox_tst_ta_quantity, zox_tst_ta_effect_cleaned, zox_tst_ta_placed;
+static byte zox_tst_ta_tap_captured, zox_tst_ta_ready_captured, zox_tst_ta_held_captured, zox_tst_ta_quantity_layered;
+static byte zox_tst_ta_held_onscreen, zox_tst_ta_quantity_onscreen;
 static float zox_tst_ta_radius, zox_tst_ta_rotation;
 
 #define zox_tst_ta_target 2
 #define zox_tst_ta_next(stage) { zox_tst_ta_stage = stage; zox_tst_ta_frames = 0; return 0; }
+
+static byte zox_tst_ta_text_drawn(ecs* world, entity text) {
+    if (!zox_valid(text) || zox_getv(text, Invisible) || !zox_has(text, TextData) ||
+        !zox_get(text, TextData)->length || zox_has(text, Refresh))
+    {
+        return 0;
+    }
+    if (zox_has(text, TextureData) && (!zox_has(text, TextureGPULink) || !zox_getv(text, TextureGPULink) ||
+        zox_has(text, TextureDirty) || zox_has(text, MeshDirty)))
+    {
+        return 0;
+    }
+    int glyphs = 0;
+    iter it = zox_children(world, text);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity glyph = it.entities[i];
+            if (!zox_has(glyph, TextureData)) {
+                continue;
+            }
+            glyphs++;
+            if (!zox_has(glyph, TextureGPULink) || !zox_getv(glyph, TextureGPULink) || zox_has(glyph, TextureDirty) ||
+                zox_has(glyph, MeshDirty))
+            {
+                return 0;
+            }
+        }
+    }
+    return glyphs > 0;
+}
+
+static int zox_tst_ta_particles_drawn(ecs* world) {
+    const entity effect = zox_has(zox_tst_ta_icon, HoldEffectLink) ? zox_getv(zox_tst_ta_icon, HoldEffectLink) : 0;
+    if (!zox_valid(effect)) {
+        return 0;
+    }
+    int queued = 0;
+    iter it = zox_children(world, effect);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity particle = it.entities[i];
+            if (!zox_has(particle, Particle2D)) {
+                continue;
+            }
+            for (int layer = 0; layer < max_layers2D; layer++) {
+                for (int j = 0; j < zox_ui_render_queue[layer].count; j++) {
+                    if (zox_ui_render_queue[layer].data[j].e == particle) {
+                        queued++;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return queued;
+}
 
 static byte zox_tst_ta_texture_matches(ecs* world, entity icon, entity data) {
     entity texture = zox_valid(data) ? zox_get_link(world, data, TextureLink) : 0;
@@ -73,10 +131,15 @@ static void zox_tst_ta_track_effect(ecs* world, entity canvas) {
         zox_tst_ta_orbited |= fabsf(rotation - zox_tst_ta_rotation) > 0.01f;
     }
     zox_tst_ta_particles |= zox_get_children_count(world, effect) > 0;
-    const int2 canvas_size = zox_getv(canvas, LayoutSize);
-    const float2 expected = { zox_tst_ta_at.x * canvas_size.x, (1 - zox_tst_ta_at.y) * canvas_size.y };
-    const float2 actual = zox_getv(effect, Position2);
-    zox_tst_ta_at_finger |= fabsf(actual.x - expected.x) <= 2 && fabsf(actual.y - expected.y) <= 2;
+    CanvasViewport viewport;
+    if (get_canvas_viewport(world, canvas, &viewport) && viewport.size.x > 0 && viewport.size.y > 0) {
+        const float2 expected = {
+            (zox_tst_ta_at.x - 0.5f) * viewport.aspect_ratio,
+            0.5f - zox_tst_ta_at.y
+        };
+        const float2 actual = zox_getv(effect, Position2);
+        zox_tst_ta_at_finger |= fabsf(actual.x - expected.x) <= 0.002f && fabsf(actual.y - expected.y) <= 0.002f;
+    }
 }
 
 byte zox_tst_touch_actions_ready(ecs* world) {
@@ -146,6 +209,17 @@ byte zox_tst_touch_actions_ready(ecs* world) {
                 zox_valid(tooltip) ? zox_getv(tooltip, Position2).y : 0, zox_getv(zox_tst_ta_icon, Position2).y);
         }
         if (zox_tst_ta_index == zox_tst_ta_target && zox_tst_ta_tooltip && zox_tst_ta_tooltip_positioned && zox_tst_ta_highlighted) {
+            if (!zox_tst_ta_text_drawn(world, tooltip)) {
+                return 0;
+            }
+            if (!zox_tst_ta_tap_captured) {
+                zox_tst_ta_tap_captured = 1;
+                zox_tst_ui_capture("touch_tap.ppm");
+                return 0;
+            }
+            if (zox_screenshot_request[0]) {
+                return 0;
+            }
             zox_tst_ta_next(4);
         }
         return 0;
@@ -155,6 +229,28 @@ byte zox_tst_touch_actions_ready(ecs* world) {
         zox_tst_waiting = "the hold's expanding orbit and item pickup";
         zox_tst_tp_touch(zox_tst_ta_at.x, zox_tst_ta_at.y, 1);
         zox_tst_ta_track_effect(world, canvas);
+        if (zox_tst_ta_expanded && !zox_tst_ta_ready_captured) {
+            if (zox_tst_ta_particles_drawn(world) < 8) {
+                zox_set_enabled(hold_click_system, 0);
+                const entity effect = zox_getv(zox_tst_ta_icon, HoldEffectLink);
+                iter particles = zox_children(world, effect);
+                while (zox_children_next(particles)) {
+                    for (int i = 0; i < particles.count; i++) {
+                        zox_setv(particles.entities[i], DestroyInTime, 1);
+                    }
+                }
+                return 0;
+            }
+            zox_tst_ta_ready_captured = 1;
+            zox_tst_ui_capture("touch_hold.ppm");
+            return 0;
+        }
+        if (zox_screenshot_request[0]) {
+            return 0;
+        }
+        if (zox_tst_ta_ready_captured) {
+            zox_set_enabled(hold_click_system, 1);
+        }
         if (zox_valid(mouse) && zox_get_link(world, mouse, DataLink) == zox_tst_ta_item) {
             zox_tst_ta_held = zox_tst_ta_item;
             zox_tst_ta_next(5);
@@ -171,8 +267,35 @@ byte zox_tst_touch_actions_ready(ecs* world) {
         zox_tst_ta_icon_matches = zox_tst_ta_texture_matches(world, mouse, zox_tst_ta_item);
         const entity label = zox_get_child_by_id(world, mouse, zox_id(Text));
         zox_tst_ta_quantity = zox_valid(label) && zox_has(label, TextData) && is_zext(zox_get(label, TextData), "x3");
+        zox_tst_ta_quantity_layered = zox_valid(label) && zox_getv(label, Layer) > zox_getv(mouse, Layer);
+        CanvasViewport viewport;
+        if (get_canvas_viewport(world, canvas, &viewport)) {
+            const int4 held_bounds = get_element_pointer_bounds(world, &viewport, mouse, zox_getv(mouse, Position2),
+                zox_getv(mouse, LayoutSize));
+            const int4 label_bounds = get_element_pointer_bounds(world, &viewport, label, zox_getv(label, Position2),
+                zox_getv(label, LayoutSize));
+            zox_tst_ta_held_onscreen = held_bounds.x >= viewport.position.x && held_bounds.y <= viewport.position.x + viewport.size.x &&
+                held_bounds.z >= viewport.position.y && held_bounds.w <= viewport.position.y + viewport.size.y;
+            zox_tst_ta_quantity_onscreen = label_bounds.x >= viewport.position.x &&
+                label_bounds.y <= viewport.position.x + viewport.size.x && label_bounds.z >= viewport.position.y &&
+                label_bounds.w <= viewport.position.y + viewport.size.y;
+        }
         zox_tst_ta_effect_cleaned = !zox_has(zox_tst_ta_icon, HoldEffectLink) || !zox_getv(zox_tst_ta_icon, HoldEffectLink);
         if (zox_tst_ta_icon_visible && zox_tst_ta_icon_matches && zox_tst_ta_quantity && zox_tst_ta_effect_cleaned) {
+            if (!zox_has(mouse, TextureGPULink) || !zox_getv(mouse, TextureGPULink) || zox_has(mouse, TextureDirty) ||
+                zox_has(mouse, MeshDirty) ||
+                !zox_tst_ta_text_drawn(world, label))
+            {
+                return 0;
+            }
+            if (!zox_tst_ta_held_captured) {
+                zox_tst_ta_held_captured = 1;
+                zox_tst_ui_capture("touch_held.ppm");
+                return 0;
+            }
+            if (zox_screenshot_request[0]) {
+                return 0;
+            }
             zox_tst_ta_next(6);
         }
         return 0;
@@ -192,6 +315,7 @@ byte zox_tst_touch_actions_ready(ecs* world) {
 void zox_tst_touch_actions_check(ecs* world) {
     (void) world;
     zox_touch_fake = 0;
+    zox_set_enabled(hold_click_system, 1);
     zox_tst_check(zox_tst_ta_touch_mode, "a tap didn't switch the device mode to touchscreen");
     zox_tst_check(zox_tst_ta_buttons == 5, "the touch ui has [%i] buttons, not 5", zox_tst_ta_buttons);
     zox_tst_check(zox_tst_ta_found, "no icon on screen for the actionbar's slot [%i]", zox_tst_ta_target);
@@ -200,11 +324,15 @@ void zox_tst_touch_actions_check(ecs* world) {
     zox_tst_check(zox_tst_ta_tooltip && zox_tst_ta_tooltip_positioned, "the quick tap had no visible tooltip above or below its icon");
     zox_tst_check(zox_tst_ta_highlighted, "the selected icon's frame was not highlighted");
     zox_tst_check(zox_tst_ta_held == zox_tst_ta_item, "the completed hold did not pick up the actionbar item");
-    zox_tst_check(zox_tst_ta_effect && zox_tst_ta_expanded && zox_tst_ta_orbited && zox_tst_ta_particles,
-        "the hold lacked expanding, orbiting 2D particles");
+    zox_tst_check(zox_tst_ta_effect && zox_tst_ta_particles, "the hold emitted no 2D particles");
+    zox_tst_check(zox_tst_ta_expanded, "the hold particle ring did not expand");
+    zox_tst_check(zox_tst_ta_orbited, "the hold particle ring did not rotate");
     zox_tst_check(zox_tst_ta_at_finger, "the hold effect did not follow the finger");
     zox_tst_check(zox_tst_ta_icon_visible && zox_tst_ta_icon_matches, "the held item showed an empty or wrong icon");
     zox_tst_check(zox_tst_ta_quantity, "the held item had no quantity label");
+    zox_tst_check(zox_tst_ta_quantity_layered, "the held item's quantity draws underneath its icon");
+    zox_tst_check(zox_tst_ta_held_onscreen, "the held item's icon is outside its canvas");
+    zox_tst_check(zox_tst_ta_quantity_onscreen, "the held item's quantity is outside its canvas");
     zox_tst_check(zox_tst_ta_effect_cleaned, "the completed hold left its particle emitter behind");
     zox_tst_check(zox_tst_ta_placed, "the next quick tap did not place the held item");
 }

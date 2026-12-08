@@ -6,9 +6,12 @@ entity spawn_prefab_ui_line2D(ecs* world) {
     zox_setv(e, LinePoints2, 0);
     zox_setv(e, LocalLinePoints2, 0);
     zox_setv(e, LayoutLinePoints, 0);
+    zox_setv(e, Position2, float2_zero);
+    zox_setv(e, LayoutSize, int2_zero);
     zox_setv(e, LineAnchor, 0);
     zox_setv(e, LineThickness, 1);
     zox_setv(e, Layer, 0);    // use to render in order during ui render process
+    zox_setv(e, Invisible, 0);
     zox_set(e, Color, {{ 255, 0, 0, 255 }});
     return e;
 }

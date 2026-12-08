@@ -19,7 +19,7 @@ zox_tag(Shoulder);
 zox_tag(Thigh);
 zoxc_byte(BodyDirty);
 zox_tag(PartsWindowLink);    // a player's currently open Parts window
-zox_tag(PartsDirty);         // the body's slot structure changed; its open Parts grids reconcile
+zox_tag(PartsDirty);         // the body's slot structure changed; its open Parts pages reconcile
 zoxc_byte3(BodySize);
 zoxc_byte3(PartPosition);
 zoxc_byte3(PartSize);

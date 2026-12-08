@@ -139,7 +139,9 @@ static void window_rows_fit(ecs* world, entity window, entity scrollview, int2* 
     iter it = zox_children(world, list);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
-            widest = int_max(widest, zox_getv(it.entities[i], LayoutSize).x);
+            if (zox_has(it.entities[i], LayoutSize)) {
+                widest = int_max(widest, zox_getv(it.entities[i], LayoutSize).x);
+            }
         }
     }
     const int least = widest + 2 * zox_getv(list, ListMargins).x + scrollview_bar_size(world, scrollview, 0);

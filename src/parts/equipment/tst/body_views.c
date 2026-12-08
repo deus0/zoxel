@@ -22,6 +22,10 @@ double zox_tst_body_views_time = 0;
 entity zox_tst_body_views_realm = 0;
 entity zox_tst_body_views_character = 0;
 entity zox_tst_body_views_cameras[zox_tst_body_views_count];
+entity zox_tst_body_views_parts = 0;
+entity zox_tst_body_views_scroll_frame = 0;
+int2 zox_tst_body_views_scroll_point = { 0 };
+float zox_tst_body_views_scroll_start = 0;
 
 byte zox_tst_body_views_ready(ecs* world) {
     zox_tst_body_views_frames++;
@@ -118,6 +122,230 @@ byte zox_tst_body_views_ready(ecs* world) {
         }
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("body_views.ppm"));
         zox_tst_body_views_stage = 4;
+        return 0;
+    }
+    if (zox_tst_body_views_stage == 4) {
+        if (zox_screenshot_request[0]) {
+            return 0;
+        }
+        for (byte i = 0; i < zox_tst_body_views_count; i++) {
+            zox_delete(zox_tst_body_views_cameras[i]);
+        }
+        nohud = 0;
+        zox_link(world, dbg_player, CharacterLink, character);
+        zox_tst_body_views_parts = spawn_player_menu_body(world, dbg_player);
+        zox_tst_body_views_stage = 5;
+        return 0;
+    }
+    if (zox_tst_body_views_stage == 5) {
+        const entity button = zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0);
+        const entity page = zox_valid(button) ? zox_getv(button, Target) : 0;
+        if (!zox_tst_parts_page_drawn(world, page)) {
+            zox_tst_waiting = "the real body's Parts page";
+            return 0;
+        }
+        const entity content = zox_get_link(world, page, ListUILink);
+        int body_count = 0, gear_in_body = 0, cooldown_overlays = 0, feet = 0, left_icons = 0, right_icons = 0;
+        iter frames = zox_children(world, content);
+        while (zox_children_next(frames)) {
+            for (int i = 0; i < frames.count; i++) {
+                const entity icon = zox_get_child_by_id(world, frames.entities[i], zox_id(Icon));
+                const entity slot = zox_valid(icon) ? zox_get_link(world, icon, SlotLink) : 0;
+                if (!zox_valid(slot)) {
+                    continue;
+                }
+                body_count++;
+                gear_in_body += zox_has(slot, EquipSlot);
+                feet += zox_getv(slot, SlotType) == zox_slot_lfoot || zox_getv(slot, SlotType) == zox_slot_rfoot;
+                if (zox_has(icon, LocalScale2)) {
+                    const float x = zox_getv(icon, LocalScale2).x;
+                    left_icons += zox_has(slot, PartSide) && zox_getv(slot, PartSide) == part_side_left && x > 0;
+                    right_icons += zox_has(slot, PartSide) && zox_getv(slot, PartSide) == part_side_right && x < 0;
+                }
+                const entity overlay = zox_get_child_by_id(world, icon, zox_id(IconOverlay));
+                cooldown_overlays += zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
+                const int2 at = zox_getv(frames.entities[i], LayoutPosition);
+                const byte3 point = zox_getv(slot, PartPosition);
+                const entity parent = zox_get_parent(world, slot);
+                zox_log("[tst] Parts slot [%i] body [%i %i %i], layout [%i %i], parent slot [%i], data [%i], gear [%i]",
+                    zox_getv(slot, SlotType), point.x, point.y, point.z, at.x, at.y,
+                    zox_has(parent, SlotType) ? zox_getv(parent, SlotType) : -1,
+                    zox_valid(zox_get_link(world, slot, DataLink)), zox_has(slot, EquipSlot));
+            }
+        }
+        zox_tst_check(body_count == 17 && !gear_in_body && !cooldown_overlays,
+            "the real Body page has [%i] slots, [%i] gear entries and [%i] cooldown overlays", body_count, gear_in_body, cooldown_overlays);
+        zox_tst_check(feet == 2, "the real Body page has [%i] feet, expected 2", feet);
+        zox_tst_check(left_icons > 0 && right_icons > 0,
+            "the real Body page has [%i] left and [%i] mirrored right icons", left_icons, right_icons);
+        const entity vertical = zox_get_child_by_id(world, page, zox_id(Scrollbar));
+        zox_tst_check(zox_valid(vertical) && !zox_getv(vertical, Invisible),
+            "the real Body page has no vertical scrollbar for its overflowing feet");
+        const entity vertical_handle = zox_valid(vertical) ? zox_get_child_by_id(world, vertical, zox_id(ScrollbarHandle)) : 0;
+        if (zox_valid(vertical_handle)) {
+            zox_log("[tst] Parts vertical bar [%i %i], handle [%i %i] at [%i %i], range [%.1f %.1f], scroll [%i]",
+                zox_getv(vertical, LayoutSize).x, zox_getv(vertical, LayoutSize).y,
+                zox_getv(vertical_handle, LayoutSize).x, zox_getv(vertical_handle, LayoutSize).y,
+                zox_getv(vertical_handle, LayoutPosition).x, zox_getv(vertical_handle, LayoutPosition).y,
+                zox_getv(vertical_handle, SlideBounds).x, zox_getv(vertical_handle, SlideBounds).y,
+                zox_has(content, ListScrollY) ? zox_getv(content, ListScrollY) : 0);
+        }
+        iter lines = zox_children(world, content);
+        int body_lines = 0;
+        while (zox_children_next(lines)) {
+            for (int i = 0; i < lines.count; i++) {
+                const entity line = lines.entities[i];
+                if (!zox_has(line, Line2D)) {
+                    continue;
+                }
+                body_lines++;
+                if (body_lines == 1) {
+                    const LayoutLinePoints* layout = zox_get(line, LayoutLinePoints);
+                    const LinePoints2* rendered = zox_get(line, LinePoints2);
+                    zox_log("[tst] Parts connector layout [%i %i -> %i %i], rendered [%.3f %.3f -> %.3f %.3f]",
+                        layout->start.x, layout->start.y, layout->end.x, layout->end.y,
+                        rendered->start.x, rendered->start.y, rendered->end.x, rendered->end.y);
+                }
+            }
+        }
+        zox_tst_check(body_lines == body_count - 1,
+            "the real Body page has [%i] hierarchy lines for [%i] slots", body_lines, body_count);
+        zox_tst_ui_capture("parts_actual.ppm");
+        zox_tst_body_views_stage = 6;
+        return 0;
+    }
+    if (zox_tst_body_views_stage == 6) {
+        if (zox_screenshot_request[0]) {
+            return 0;
+        }
+        static int activation_step;
+        if (!zox_tst_ui_click_at((int2) { 8, 8 }, &activation_step)) {
+            zox_tst_waiting = "the mouse device to activate before dragging the Body scrollbar";
+            return 0;
+        }
+        const entity canvas = zox_get_link(world, dbg_player, CanvasLink);
+        const entity main_menu = zox_get_child_by_id(world, canvas, zox_id(MenuMain));
+        if (zox_valid(main_menu)) {
+            zox_delete(main_menu);
+            return 0;
+        }
+        const entity button = zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0);
+        const entity page = zox_valid(button) ? zox_getv(button, Target) : 0;
+        const entity content = zox_valid(page) ? zox_get_link(world, page, ListUILink) : 0;
+        const entity bar = zox_valid(page) ? zox_get_child_by_id(world, page, zox_id(Scrollbar)) : 0;
+        const entity handle = zox_valid(bar) ? zox_get_child_by_id(world, bar, zox_id(ScrollbarHandle)) : 0;
+        zox_tst_check(zox_valid(handle) && zox_getv(handle, LayoutSize).y < zox_getv(bar, LayoutSize).y &&
+            zox_getv(handle, SlideBounds).y > zox_getv(handle, SlideBounds).x,
+            "the Body scrollbar has no proportional handle and travel range");
+        if (!zox_valid(handle)) {
+            return 1;
+        }
+        iter frames = zox_children(world, content);
+        while (zox_children_next(frames)) {
+            for (int i = 0; i < frames.count; i++) {
+                const entity icon = zox_get_child_by_id(world, frames.entities[i], zox_id(Icon));
+                const entity slot = zox_valid(icon) ? zox_get_link(world, icon, SlotLink) : 0;
+                if (zox_valid(slot) && zox_getv(slot, SlotType) == zox_slot_core) {
+                    zox_tst_body_views_scroll_frame = frames.entities[i];
+                }
+            }
+        }
+        if (!zox_valid(zox_tst_body_views_scroll_frame) ||
+            !zox_tst_ui_pointer_position(world, canvas, handle, &zox_tst_body_views_scroll_point)) {
+            zox_tst_waiting = "the Body scrollbar handle to receive the pointer";
+            return 0;
+        }
+        zox_tst_body_views_scroll_start = zox_getv(zox_get_child_by_id(world, zox_tst_body_views_scroll_frame, zox_id(Icon)), Position2).y;
+        zox_tst_mouse(zox_tst_body_views_scroll_point, 0);
+        zox_tst_body_views_stage = 8;
+        return 0;
+    }
+    if (zox_tst_body_views_stage == 8) {
+        zox_tst_mouse(zox_tst_body_views_scroll_point, 0);
+        const entity page = zox_getv(zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0), Target);
+        const entity handle = zox_get_child_by_id(world, zox_get_child_by_id(world, page, zox_id(Scrollbar)), zox_id(ScrollbarHandle));
+        const entity target = zox_tst_mouse_target(world, dbg_player);
+        if (target != handle) {
+            zox_tst_waiting = "the Body scrollbar handle under the pointer";
+            return 0;
+        }
+        zox_tst_mouse(zox_tst_body_views_scroll_point, 1);
+        zox_tst_body_views_stage = 9;
+        return 0;
+    }
+    if (zox_tst_body_views_stage == 9) {
+        const entity page = zox_getv(zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0), Target);
+        const entity handle = zox_get_child_by_id(world, zox_get_child_by_id(world, page, zox_id(Scrollbar)), zox_id(ScrollbarHandle));
+        zox_tst_mouse(zox_tst_body_views_scroll_point, 1);
+        if (zox_get_link(world, handle, DraggerLink) != dbg_player) {
+            zox_tst_waiting = "the Body scrollbar handle to be grabbed";
+            return 0;
+        }
+        zox_tst_body_views_scroll_point.y -= zox_getv(zox_get_parent(world, handle), LayoutSize).y;
+        zox_tst_mouse(zox_tst_body_views_scroll_point, 1);
+        zox_tst_body_views_stage = 10;
+        return 0;
+    }
+    if (zox_tst_body_views_stage == 10) {
+        const entity page = zox_getv(zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0), Target);
+        const entity content = zox_get_link(world, page, ListUILink);
+        const entity handle = zox_get_child_by_id(world, zox_get_child_by_id(world, page, zox_id(Scrollbar)), zox_id(ScrollbarHandle));
+        zox_tst_mouse(zox_tst_body_views_scroll_point, 1);
+        if (zox_getv(content, ListScrollY) != (int) zox_getv(handle, SlideBounds).y) {
+            zox_tst_waiting = "the dragged Body scrollbar to reach its bottom";
+            return 0;
+        }
+        const float scrolled = zox_getv(zox_get_child_by_id(world, zox_tst_body_views_scroll_frame, zox_id(Icon)), Position2).y;
+        zox_tst_check(scrolled > zox_tst_body_views_scroll_start &&
+            zox_getv(handle, LayoutPosition).y == zox_getv(handle, LayoutConstraints).z,
+            "dragging the Body scrollbar did not move its content and handle to the bottom");
+        zox_tst_mouse(zox_tst_body_views_scroll_point, 0);
+        zox_tst_ui_capture("parts_scrolled.ppm");
+        zox_tst_body_views_stage = 11;
+        return 0;
+    }
+    if (zox_tst_body_views_stage == 11) {
+        if (zox_screenshot_request[0]) {
+            return 0;
+        }
+        zox_tst_mouse_end();
+        const entity gear = zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 1);
+        zox_tst_click(world, dbg_player, gear);
+        zox_tst_body_views_stage = 7;
+        return 0;
+    }
+    if (zox_tst_body_views_stage == 7) {
+        const entity gear = zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 1);
+        const entity page = zox_valid(gear) ? zox_getv(gear, Target) : 0;
+        if (!zox_tst_parts_page_drawn(world, page)) {
+            zox_tst_waiting = "the real body's Gear page";
+            return 0;
+        }
+        const int gear_count = zox_tst_parts_frame_count(world, page, zox_id(EquipFrame));
+        int lines = 0;
+        iter children = zox_children(world, zox_get_link(world, page, ListUILink));
+        while (zox_children_next(children)) {
+            for (int i = 0; i < children.count; i++) {
+                lines += zox_has(children.entities[i], Line2D);
+            }
+        }
+        zox_tst_check(gear_count == 5 && !lines,
+            "the real Gear page has [%i] slots and [%i] hierarchy lines, expected 5 and 0", gear_count, lines);
+        const entity body_button = zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0);
+        const entity body_page = zox_valid(body_button) ? zox_getv(body_button, Target) : 0;
+        const entity body_content = zox_valid(body_page) ? zox_get_link(world, body_page, ListUILink) : 0;
+        int visible_body_lines = 0;
+        iter body_children = zox_children(world, body_content);
+        while (zox_children_next(body_children)) {
+            for (int i = 0; i < body_children.count; i++) {
+                const entity child = body_children.entities[i];
+                visible_body_lines += zox_has(child, Line2D) &&
+                    (!zox_has(child, Invisible) || !zox_getv(child, Invisible));
+            }
+        }
+        zox_tst_check(!visible_body_lines, "[%i] hidden Body connectors still render on the Gear page", visible_body_lines);
+        zox_tst_ui_capture("gear_actual.ppm");
+        zox_tst_body_views_stage = 12;
         return 0;
     }
     return !zox_screenshot_request[0];
