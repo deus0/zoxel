@@ -162,6 +162,14 @@ void zox_tst_town_build_check(ecs* world) {
         dispose_RoadSegments(&roads);
         dispose_StreetLamps(&lamps);
     }
+    // a home across the gate's road (town_homes seed 4192230684): placement rejects it, another home is clear
+    {
+        const TownShape shape = town_shape((lint) (uint) -943255221, (int2) { 416, 194 }, (byte2) { 65, 78 }, 10, 1, -2);
+        zox_tst_check(!town_gate_road_clear(&shape, (int2) { 432, 195 }, (byte2) { 6, 10 }),
+            "a home across the gate's road was accepted");
+        zox_tst_check(town_gate_road_clear(&shape, (int2) { 405, 179 }, (byte2) { 9, 7 }),
+            "a home away from the gate's road was rejected");
+    }
     // highways (fun/highways.c): a node in its cell's middle half, each node links on
     int nodes_wrong = 0, links_none = 0;
     for (int x = -4; x <= 4; x++) for (int y = -4; y <= 4; y++) {

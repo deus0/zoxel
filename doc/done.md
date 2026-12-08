@@ -4,6 +4,13 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-08
+- [x] NPC streaming's inactive-home false positive: an NPC walking in a near current chunk is meant to survive its home
+  becoming inactive. The stream test now rejects only NPCs beyond their current chunk's despawn margin; the minimal
+  `npc_despawn` fixture covers that case directly. The seeded 12-step stream passes 17 checks with real despawning, and
+  `npc_despawn` passes 3
+- [x] Gate roads crossing homes: placement reserved walls and neighbouring homes but not the unconditional gate corridor.
+  Candidate homes now reject that road, using the same inside-gate point as road generation. `town_build` passes 50 with
+  the captured CI case and a clear antithesis; the full `town_homes` seed passes all 9 checks
 - [x] Test startup under parallel load: `--tiny` now uses near radius 1 (63 chunks, not 315) unless `--near` is explicit;
   both streaming loops attempt at least one row/update even when setup exceeds their time budget; and town-disabled test
   games skip the unnecessary region-generation wait. Representative spawn failures pass individually, including

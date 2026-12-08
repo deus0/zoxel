@@ -76,7 +76,7 @@ void homes_spawn_system(iter* it) {
                 inside = town_inside(&shape, (int2) { home_position.x + (c & 1 ? 1 : -1) * (home_size.x / 2 + 1),
                     home_position.y + (c & 2 ? 1 : -1) * (home_size.y / 2 + 1) }, 1);
             }
-            if (!inside) {
+            if (!inside || !town_gate_road_clear(&shape, home_position, home_size)) {
                 continue;
             }
             placed++;

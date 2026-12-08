@@ -3,7 +3,7 @@
 //  - after each step's npc spawning and unlink callbacks settle, checks every chunk and npc:
 //      - a chunk's linked npcs are alive, and no npc is linked from two chunks
 //      - every npc in the realm belongs to a chunk (no orphans left by despawning)
-//      - a chunk whose spawn zone settled inactive has no npcs left
+//      - an inactive home may retain an npc still near in its current chunk, never one past that chunk's spawn margin
 //      - npcs of chunks that stayed active survive the step (walking used to despawn + respawn them)
 //      - a deleted npc's 3D uis (ElementLinks) are deleted too
 //  - by the end, npcs were both spawned and despawned (by going inactive, or by their chunk unloading)
@@ -92,9 +92,20 @@ void zox_tst_stream_verify(ecs* world, const char* label) {
                 zox_tst_stream_had_npcs[zox_tst_stream_had_npcs_count++] = chunk;
             }
             if (!active && !dirty) {
-                if (npcs) {
-                    if (!inactive_with_npcs++) snprintf(first_error, sizeof(first_error), "inactive chunk [%s] still has [%i] npcs", zox_getn(chunk), npcs);
-                } else if (zox_tst_stream_had_npcs_has(chunk)) {
+                int outside_current_margin = 0;
+                zox_each_link(world, chunk, ChunkCharacters, npc) {
+                    const entity current = zox_valid(npc) ? zox_get_link(world, npc, ChunkLink) : 0;
+                    if (zox_valid(npc) && (!zox_valid(current) || !zox_has(current, RenderDistance) ||
+                        zox_getv(current, RenderDistance) > character_spawn_distance + 1))
+                    {
+                        outside_current_margin++;
+                    }
+                }
+                if (outside_current_margin) {
+                    if (!inactive_with_npcs++) snprintf(first_error, sizeof(first_error),
+                        "inactive chunk [%s] kept [%i] npcs already outside their current chunks' spawn margin",
+                        zox_getn(chunk), outside_current_margin);
+                } else if (!npcs && zox_tst_stream_had_npcs_has(chunk)) {
                     zox_tst_stream_despawned_chunks++;
                     // count each despawn once
                     for (int k = 0; k < zox_tst_stream_had_npcs_count; k++) {

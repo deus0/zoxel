@@ -268,9 +268,10 @@ byte zox_tst_links_cleanup_ready(ecs* world) {
     return 1;
 }
 
-// tst: npc_despawn, an npc past its current chunk's spawn margin is deleted, one inside it stays
+// tst: npc_despawn, an npc past its current chunk's spawn margin is deleted, one inside it stays, even if its home is inactive
 entity zox_tst_despawn_near = 0;
 entity zox_tst_despawn_far = 0;
+entity zox_tst_despawn_walking = 0;
 int zox_tst_despawn_frames = 0;
 
 byte zox_tst_npc_despawn_ready(ecs* world) {
@@ -285,6 +286,14 @@ byte zox_tst_npc_despawn_ready(ecs* world) {
             if (i) zox_tst_despawn_far = npc;
             else zox_tst_despawn_near = npc;
         }
+        const entity home = zox_new();
+        zox_setv(home, NpcSpawnZone, 0);
+        zox_setv(home, NpcSpawnZoneDirty, 0);
+        zox_tst_despawn_walking = zox_new();
+        zox_add(zox_tst_despawn_walking, Npc);
+        zox_add(zox_tst_despawn_walking, Character);
+        zox_link(world, zox_tst_despawn_walking, ChunkLink, zox_get_link(world, zox_tst_despawn_near, ChunkLink));
+        zox_link(world, home, ChunkCharacters, zox_tst_despawn_walking);
         return 0;
     }
     zox_tst_progress(++zox_tst_despawn_frames);
@@ -295,6 +304,7 @@ void zox_tst_npc_despawn_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_valid(zox_tst_despawn_near), "an npc at the spawn margin despawned");
     zox_tst_check(!zox_valid(zox_tst_despawn_far), "an npc past the spawn margin did not despawn");
+    zox_tst_check(zox_valid(zox_tst_despawn_walking), "an npc near in its current chunk despawned with its inactive home");
 }
 
 void zox_tsts_links(ecs* world) {

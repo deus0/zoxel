@@ -268,6 +268,7 @@ void zox_tst_town_homes_check(ecs* world) {
     const uint towns_count = zox_valid(region) ? zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town)) : 0;
     int homes_total = 0, outside = 0, overlaps = 0, peaked = 0, on_square = 0, doors_off_road = 0, gates_off_wall = 0;
     int road_segments = 0, roads_through_homes = 0, homes_in_walls = 0;
+    int road_crossings_logged = 0;
     for (uint t = 0; t < towns_count; t++) {
         const int2 tc = zox_getv(towns[t], BlockPosition2);
         const byte2 ts = zox_getv(towns[t], TownSize);
@@ -315,7 +316,22 @@ void zox_tst_town_homes_check(ecs* world) {
                 for (int k = 0; k <= steps; k++) {
                     const float f = steps ? (float) k / steps : 0;
                     const int2 g = { (int) roundf(p.x + (q.x - p.x) * f), (int) roundf(p.z + (q.z - p.z) * f) };
-                    roads_through_homes += abs(g.x - h.center.x) <= h.half.x && abs(g.y - h.center.y) <= h.half.y;
+                    const byte crossing = abs(g.x - h.center.x) <= h.half.x && abs(g.y - h.center.y) <= h.half.y;
+                    roads_through_homes += crossing;
+                    if (crossing && road_crossings_logged++ < 4) {
+                        zox_log("[tst] town_homes crossing: town seed [%i] centre [%i %i] size [%i %i] walls [%i] gate [%i %i], home [%i %i] half [%i %i] facing [%i], road [%i %i] > [%i %i] at [%i %i]",
+                            zox_getv(towns[t], Seed), tc.x, tc.y, ts.x, ts.y, zox_getv(towns[t], WallThickness),
+                            zox_getv(towns[t], TownGateSide), zox_getv(towns[t], TownGateAt), h.center.x, h.center.y,
+                            h.half.x, h.half.y, h.facing, p.x, p.z, q.x, q.z, g.x, g.y);
+                        if (road_crossings_logged == 1) {
+                            for (uint b = 0; b < count; b++) {
+                                const TownHome other = town_home(world, homes[b]);
+                                zox_log("[tst] town_homes fixture: home [%i %i] half [%i %i] style [%i] floor [%i] facing [%i] height [%i]",
+                                    other.center.x, other.center.y, other.half.x, other.half.y, other.style, other.floor,
+                                    other.facing, other.height);
+                            }
+                        }
+                    }
                 }
             }
             for (uint b = 0; b < a; b++) {

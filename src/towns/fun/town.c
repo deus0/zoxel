@@ -114,6 +114,20 @@ static inline byte town_in_home(const TownHome* homes, byte count, int2 g, int m
     return 0;
 }
 
+static inline int2 town_gate_inside(const TownShape* shape) {
+    int2 inside = shape->gate;
+    for (int in = 0; in < shape->thickness * 3 + 4 && !town_inside(shape, inside, 1); in++) {
+        inside = int2_add(shape->gate, build_turn(shape->gate_side, 0, -in));
+    }
+    return inside;
+}
+
+static inline byte town_gate_road_clear(const TownShape* shape, int2 home, byte2 size) {
+    const float2 half = { size.x / 2.0f + town_road_half + 0.5f, size.y / 2.0f + town_road_half + 0.5f };
+    const int2 inside = town_gate_inside(shape);
+    return !segment_crosses_rect((float2) { shape->gate.x, shape->gate.y }, (float2) { inside.x, inside.y }, home, half);
+}
+
 // a street lamp at g if it's clear: inside its walls, off its roads, square and homes, apart from the others
 static inline void town_lamp_try(StreetLamps* lamps, const RoadSegments* roads, const TownHome* homes, byte homes_count,
     const TownShape* shape, int2 g)
@@ -162,10 +176,7 @@ void town_roads_build(uint seed, const TownShape* shape, const TownHome* homes, 
     float2 points[town_waypoints_max];
     int count = 0;
     // inside its gate: in from it along its line, past the wall's band
-    int2 inside = gate;
-    for (int in = 0; in < shape->thickness * 3 + 4 && !town_inside(shape, inside, 1); in++) {
-        inside = int2_add(gate, build_turn(shape->gate_side, 0, -in));
-    }
+    const int2 inside = town_gate_inside(shape);
     points[count++] = (float2) { center.x, center.y };
     points[count++] = (float2) { inside.x, inside.y };
     const int doors_start = count;
