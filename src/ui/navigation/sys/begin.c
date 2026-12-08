@@ -53,6 +53,7 @@ void window_navigation_pending_event(iter* it) {
 }
 
 void navigation_pending_clear_system(iter* it) {
+    zox_sys_on_begin();
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
@@ -60,6 +61,7 @@ void navigation_pending_clear_system(iter* it) {
             zox_remove(e, NavigationPending);
         }
     }
+    zox_sys_on_end();
 } zoxd_system(navigation_pending_clear_system);
 
 // NOTE: This is for gamepads to select ui in window

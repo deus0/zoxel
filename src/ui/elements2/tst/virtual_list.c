@@ -59,6 +59,10 @@ static byte zox_tst_virtual_list_ready(ecs* world) {
         "spare slot is visible at the end");
     zox_tst_check(zox_getv(handle, LayoutSize).y <= 2 &&
         zox_getv(handle, LayoutPosition).y == zox_getv(handle, LayoutConstraints).z, "handle is not small and at bottom");
+    const entity bar = zox_get_parent(world, handle);
+    zox_tst_check(!zox_getv(bar, Invisible) && !zox_getv(handle, Invisible), "an overflowing virtual list hid its scrollbar");
+    virtual_list_finish(world, list, &page, first, zox_getv(list, ListVisible), 0);
+    zox_tst_check(zox_getv(bar, Invisible) && zox_getv(handle, Invisible), "a fitting virtual list kept its scrollbar visible");
     deleted_slot = page.slots[9];
     zox_delete(last);
     return 0;

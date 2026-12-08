@@ -81,6 +81,7 @@ static void virtual_list_finish(ecs* world, entity list, VirtualListPage* page, 
     const int2 size = zox_getv(bar, LayoutSize);
     const int visible = zox_getv(list, ListVisible);
     const int max_start = count - visible;
+    scrollview_set_vertical_overflow(world, view, max_start > 0);
     const int length = max_start > 0 ? int_max(1, size.y * visible / count) : size.y;
     layout_scrollbar_handle(world, handle, size, length, max_start > 0 ? start / (float) max_start : 0, 0);
 }

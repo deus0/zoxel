@@ -42,6 +42,16 @@ entity get_scrollview_handle(
     return zox_get_child_by_id(world, scrollbar, zox_id(ScrollbarHandle));
 }
 
+static void scrollview_set_vertical_overflow(ecs* world, entity scrollview, byte overflow) {
+    const entity handle = get_scrollview_handle(world, scrollview);
+    const entity scrollbar = zox_valid(handle) ? zox_get_parent(world, handle) : 0;
+    if (!zox_valid(scrollbar)) {
+        return;
+    }
+    zox_setv(scrollbar, Invisible, !overflow);
+    zox_setv(handle, Invisible, !overflow);
+}
+
 // moves the handle along its scrollbar to show start, the inverse of scrollbar_system
 void set_scrollbar_handle_to_start(
     ecs* world,

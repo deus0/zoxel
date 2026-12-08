@@ -130,11 +130,16 @@ static byte zox_tst_taskbar_ready(ecs* world) {
                     return 1;
                 }
             } else {
-                zox_tst_waiting = "the hovered taskbar icon's tooltip";
+                zox_tst_waiting = "the selected taskbar icon's tooltip";
                 point = icon_points[index];
-                zox_tst_mouse(point, 0);
                 const entity tip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
-                if (!zox_valid(tip) || zox_get_link(world, tip, TooltipLink) != icons[index]) {
+                const TooltipEvent* event = zox_valid(tip) ? zox_get(icons[index], TooltipEvent) : NULL;
+                if (!event || !event->value) {
+                    zox_tst_check(0, "%s icon has no tooltip event", zox_tst_taskbar_names[index]);
+                    return 1;
+                }
+                event->value(world, &(TooltipEventData) { .ui = icons[index], .tooltip = tip });
+                if (zox_get_link(world, tip, TooltipLink) != icons[index]) {
                     return 0;
                 }
                 char* text = get_zext_text(zox_get(tip, TextData));

@@ -6,7 +6,7 @@
 void zox_systems_navigation(ecs* world) {
     zox_observer(navigation_device_mode_changed, EcsOnSet, [none] inputs.DeviceModeDirty);
     zox_on_add(window_navigation_pending_event, [none] windows.Window);
-    zox_system_1(navigation_pending_clear_system, zoxp_remove, [none] ui.NavigationPending);
+    zox_system(navigation_pending_clear_system, zoxp_remove, [none] ui.NavigationPending);
     // main thread: slide and tab events set settings and texts
     zox_system_1(
         navigation_slider_system,

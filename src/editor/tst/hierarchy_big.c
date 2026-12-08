@@ -41,16 +41,26 @@ static byte zox_tst_hierarchy_big_ready(ecs* world) {
             if (abs(h.w - w.w) > 1 || abs(b.w - h.z) > 1) {
                 return 0;
             }
+            const int hierarchy_count = zox_tst_hierarchy_count(world, window);
+            static byte refresh_started;
+            if (hierarchy_count != 3001 || zox_getv(bar, Invisible)) {
+                if (!refresh_started && hierarchy_count == 1 && zox_getv(bar, Invisible)) {
+                    zox_tst_check(hierarchy_count == 1 && zox_getv(bar, Invisible),
+                        "the initial one-row hierarchy showed a scrollbar");
+                    refresh_started = 1;
+                    const double start = get_time_ms();
+                    unfold_toggle(world, list, root);
+                    const double elapsed = get_time_ms() - start;
+                    zox_log("[tst] hierarchy_big refreshed 3001 rows in %.3f ms", elapsed);
+                    zox_tst_check(elapsed < 100.0, "unfold refresh took %.3f ms", elapsed);
+                }
+                return 0;
+            }
             zox_tst_check(!zox_getv(bar, Invisible), "the hierarchy scrollbar is hidden with [%i] rows", 3001);
             zox_tst_check(s.w <= h.z + 1 && s.x >= b.x - 1 && s.y <= b.y + 1 && s.z >= b.z - 1 && s.w <= b.w + 1,
                 "the hierarchy scrollbar [%i %i %i %i] enters the header [%i %i %i %i] or leaves its body [%i %i %i %i]",
                 s.x, s.y, s.z, s.w, h.x, h.y, h.z, h.w, b.x, b.y, b.z, b.w);
             first_slot = slots[0];
-            const double start = get_time_ms();
-            unfold_toggle(world, list, root);
-            const double elapsed = get_time_ms() - start;
-            zox_log("[tst] hierarchy_big refreshed 3001 rows in %.3f ms", elapsed);
-            zox_tst_check(elapsed < 100.0, "unfold refresh took %.3f ms", elapsed);
             zox_tst_check(zox_tst_hierarchy_count(world, window) == 3001, "expected 3001 walk rows");
             scroll_virtual_list_fraction(world, list, 1.0f);
         } else if (step == 2) {

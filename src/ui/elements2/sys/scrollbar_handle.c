@@ -34,6 +34,7 @@ void scrollbar_handle_event(iter* it) {
         entity handle = scrollbar_children[0];
         const int2 size = zox_getv(scrollbar, LayoutSize);
         const int max_start = list_children_length - visible->value;
+        scrollview_set_vertical_overflow(world, scrollview, max_start > 0);
         const int length = max_start > 0 ? size.y * visible->value / list_children_length : size.y;
         const float fraction = max_start > 0 ? start->value / (float) max_start : 0;
         layout_scrollbar_handle(world, handle, size, length, fraction, 0);

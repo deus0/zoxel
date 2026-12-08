@@ -4,6 +4,11 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-08
+- [x] CI test refinement: navigator pending-tag cleanup stays multithreaded and both new systems have profiling markers,
+  restoring the pipeline budget and clearing all four lint findings. Scrollbars now follow actual counts when virtual or
+  ordinary lists refresh: `virtual_list` proves 5000 rows show and a fitting list hides, while `hierarchy_big` passes 19
+  with one-row and 3001-row states. `taskbar_lifecycle` invokes its registered tooltip event directly instead of depending
+  on unrelated hover timing, retaining all 32 checks and passing ten repeated runs. `pipeline_syncs` and isolated UI 13/13 pass
 - [x] New-window navigator selection: an existing valid target used to suppress selection when another window opened.
   New windows now carry a short-lived `NavigationPending` marker until their first navigation element exists; every active
   navigator selects that window before the marker clears. `navigation_begin` passes the two-window regression and

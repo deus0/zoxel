@@ -215,6 +215,7 @@ static void parts_window_refresh_grids(ecs* world, entity window, entity charact
 }
 
 void parts_window_refresh(iter* it) {
+    zox_sys_on_begin();
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
@@ -234,6 +235,7 @@ void parts_window_refresh(iter* it) {
         dispose_entity_array_d(body);
         dispose_entity_array_d(gear);
     }
+    zox_sys_on_end();
 } zoxd_system(parts_window_refresh);
 
 byte is_frame_equip_item(ecs* world, entity frame) {
