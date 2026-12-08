@@ -19,6 +19,17 @@ static void zox_tst_terrain_arguments_parse(ecs* world) {
     zox_tst_check(terrain_lod_near == 6, "near after far exceeded final far");
 
     zox_settings_from_args_count = 0;
+    char* tiny[] = { "zoxel", "--tiny" };
+    process_arguments_terrain(world, tiny, 2);
+    zox_tst_check(terrain_lod_near == 1 && zox_settings_is_from_args("Near RD"),
+        "tiny terrain must shrink the near spawn fixture");
+
+    zox_settings_from_args_count = 0;
+    char* custom[] = { "zoxel", "--near", "3", "--tiny" };
+    process_arguments_terrain(world, custom, 5);
+    zox_tst_check(terrain_lod_near == 3, "tiny terrain overrode an explicit near distance");
+
+    zox_settings_from_args_count = 0;
     char* independent[] = { "zoxel", "--near", "1" };
     process_arguments_terrain(world, independent, 3);
     zox_tst_check(terrain_lod_near == 1 && zox_settings_is_from_args("Near RD") &&

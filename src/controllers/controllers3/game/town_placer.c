@@ -64,7 +64,7 @@ void player_town_finder_system(iter* it) {
 #endif
         entity regions[zox_children_capacity];
         uint regions_length = zox_get_children_by_id(world, terrain, regions, zox_children_capacity, zox_id(Region));
-        if (!regions_length) {
+        if (!regions_length && !zox_disable_towns) {
             if (dbg_log) {
                 zox_log("player_town_finder_system: Terrain Loading Regions...");
             }
@@ -92,8 +92,8 @@ void player_town_finder_system(iter* it) {
             clear_TerrainSpawnQueue(joined_queue);
             continue;
         }
-        entity town = player_spawn_town;
-        if (!zox_valid(town) || zox_get_parent(world, zox_get_parent(world, town)) != terrain) {
+        entity town = zox_disable_towns ? 0 : player_spawn_town;
+        if (!zox_disable_towns && (!zox_valid(town) || zox_get_parent(world, zox_get_parent(world, town)) != terrain)) {
             // a town of any region's, once they've all generated (a random region often had none)
             byte regions_busy = 0;
             entity towns[zox_children_capacity];

@@ -45,6 +45,9 @@ void process_arguments_terrain(ecs *world, char* args[], int count) {
             zox_log("+ [flatlands] flat terrain")
         } else if (strcmp(args[i], "--tiny") == 0) {
             terrain_lod_far = 3;
+            if (!zox_settings_is_from_args("Near RD")) {
+                terrain_lod_near = 1;
+            }
             render_distance_y = 3;
             zox_logv("+ [tiny terrain] [%ix%i]", terrain_lod_far, render_distance_y)
             zox_terrain_size_set_by_args();

@@ -47,7 +47,7 @@ static inline int terrain_stream_row_offset(int r) {
 // NOTE: Queues every column round a streamer that moved (StreamDirty) to spawn or update, spread over frames: rows of
 //  columns, the centre ones first, within a budget a frame (StreamRow: the next row, -1 none; StreamSwept: from where)
 //  - a sweep at far 32 is 65 x 65 columns (~6.6ms at once); it ran whole on all 3 frames of StreamDirty (trigger,
-//    active, end), now once a move, a little a frame
+//    active, end), now once a move, a little a frame; always one row even when the query alone exceeds the budget
 void terrain_stream_system(iter* it) {
     byte dbg_log = 0;
     const int size = terrain_lod_far;
@@ -92,7 +92,8 @@ void terrain_stream_system(iter* it) {
                     continue;
                 }
                 const int2 stream_position2 = (int2) { stream_position->value.x, stream_position->value.z };
-                while (row->value < rows && get_time_ms() - budget_start < zox_terrain_stream_budget_ms) {
+                byte row_done = 0;
+                while (row->value < rows && (!row_done || get_time_ms() - budget_start < zox_terrain_stream_budget_ms)) {
                     const int z = stream_position2.y + terrain_stream_row_offset(row->value);
                     for (int x = stream_position2.x - size; x <= stream_position2.x + size; x++) {
                         const int2 tunk_position = (int2) { x, z };
@@ -112,6 +113,7 @@ void terrain_stream_system(iter* it) {
                         }
                     }
                     row->value++;
+                    row_done = 1;
                 }
                 if (row->value >= rows) {
                     row->value = -1;
@@ -230,7 +232,7 @@ static inline void terrain_region_ensure(ecs* world, entity terrain, RegionLinks
 void terrain_stream_queue_system(iter* it) {
     byte dbg_log = 0;
     // a time budget a frame, so a fast machine streams faster and a slow frame doesn't spike; capped in count too,
-    //  since what it starts (generation, meshes) costs more later than spawning does now
+    //  since what it starts costs more later. Always attempt one update, even if getting to the loop spent the budget.
     const uint max_process = stream_updates_max_per_frame;
     const double budget_start = get_time_ms();
     int3 size = (int3) {
@@ -270,9 +272,11 @@ void terrain_stream_queue_system(iter* it) {
         entity realm = zox_get_parent(world, e);
         entity tilemap = zox_get_link(world, e, Tilemap);
         uint processed = 0;
+        byte attempted = 0;
         byte chunk_length = octree_size(depth->value);
         stream_queue_distances(world, e, queue);
-        while (queue->count && processed < max_process && get_time_ms() - budget_start < stream_update_ms) {
+        while (queue->count && processed < max_process && (!attempted || get_time_ms() - budget_start < stream_update_ms)) {
+            attempted = 1;
 
             // TerrainSpawnUpdate update = remove_TerrainSpawnQueue(queue);
             TerrainSpawnUpdate update = remove_next_TerrainSpawnQueue(queue, zox_current_time, stream_update_aging);

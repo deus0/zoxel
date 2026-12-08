@@ -533,6 +533,11 @@ static inline const char* zox_tst_block_name(ecs* world, entity realm, byte id) 
 //  their floor (the terrain at their middle), steps a block at a time from their doors
 //  - each home in full detail chunks (near the player): inside, its floor block is solid and the room over it air or
 //    furniture (its beds)
+void zox_tst_home_foundations_setup() {
+    terrain_lod_near = 3;
+    zox_settings_set_by_args("Near RD");
+}
+
 //  - in front of its door, the ground's top steps at most a block a column (until something built stands there)
 //  - its doorway open or holding its door, facing any way (HomeFacing, built in its own frame, fun/build.c)
 //  - run: bash bsh/tst.sh home_foundations
@@ -726,6 +731,7 @@ void zox_tsts_town_maps(ecs* world) {
     zox_tst_add("home_glow", zox_tst_home_glow_ready, zox_tst_home_glow_check, 120);
     zox_tst_set_game("home_glow");
     zox_tst_add("home_foundations", zox_tst_player_spawn_ready, zox_tst_home_foundations_check, 120);
+    zox_tst_set_setup("home_foundations", zox_tst_home_foundations_setup, 0);
     // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("home_foundations");
     zox_tst_add("town_view", zox_tst_town_view_ready, zox_tst_town_view_check, 120);
