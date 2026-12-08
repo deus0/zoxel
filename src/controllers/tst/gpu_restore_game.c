@@ -195,7 +195,7 @@ byte zox_tst_gpu_restore_game_ready(ecs* world) {
     if (zox_tst_grg_stage != 2 || zox_tst_grg_frames < zox_tst_grg_stage_frames) {
         return 0;
     }
-    if (zox_tst_grg_android && (!zox_tst_player_spawn_ready(world) ||
+    if (zox_tst_grg_android && (!zox_valid(zox_tst_player_character(world)) ||
         (zox_valid(local_terrain) && zox_tst_terrain_busy(world, local_terrain)))) {
         zox_tst_waiting = "the interrupted terrain load and player to finish after restoration";
         return 0;
