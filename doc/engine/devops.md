@@ -1,7 +1,7 @@
 # Devops
 
 ## Get a build
-- daily builds: github and codeberg releases, "zoxel-nightly" (tag nightly), the newest only (versioned releases
+- latest builds: github and codeberg releases, "zoxel-nightly" (tag nightly), the newest only (versioned releases
   later); vulkan is the flagship, opengl the fallback:
 	- vulkan: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
 	- opengl: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
@@ -103,13 +103,11 @@ page shows each key, so the one to revoke is the one ending in those characters.
 - every push: then builds vulkan first, windows x64, linux x64, linux arm (github's arm runner,
   natively), android arm and android xr (--xr --vulkan); then opengl, windows x64, linux x64, linux arm, android arm and
   android xr (--xr, OpenXR from bsh/xr.sh);
-  uploads the zips and apks as artifacts
+  uploads the zips and apks as artifacts, and on master replaces the nightly release
 	- pull requests from forks run the same; one from this repo's own branch is skipped, its pushes already run
-- daily at 03:17 utc: tests and builds master, swaps the nightly release's files (new ones uploaded first, then the old
-  ones deleted, the tag moved), skipped if master didn't change
-	- start it by hand: actions, build, run workflow, on master
-	- then `itch`: the nightly's builds to itch.io, `bash bsh/itch.sh zoxel all` with the BUTLER_API_KEY secret
-	  (skipped without it)
+- weekly on Monday at 03:17 utc: tests and builds master, then `itch` pushes the nightly's builds to itch.io with
+  `bash bsh/itch.sh zoxel all` and the BUTLER_API_KEY secret (skipped without it)
+	- start a nightly by hand without an itch push: actions, build, run workflow, on master
 - caches ext/ + lib/ and inc/flecs, a lib or flecs script change rebuilds them
 - android: android_prepare.sh downloads the sdk, ndk and gradle into and/ (cached), android.sh signs the apk
 	- with your key once it's saved as github secrets: bash bsh/android/keys.sh --github (needs gh, github-cli)
@@ -134,7 +132,7 @@ page shows each key, so the one to revoke is the one ending in those characters.
 	  forks (github's v4 refuses to run off github)
 	- no tests there yet: they don't fit its runners until they're faster ([plans/tests.md](../plans/tests.md))
 	- itch: .forgejo/workflows/itch.yml, started by hand only, pushes codeberg's own nightly release to itch.io
-	  (its own BUTLER_API_KEY secret), a backup for when github's can't; not daily, so the two don't push over each
+	  (its own BUTLER_API_KEY secret), a backup for when github's can't; not scheduled, so the two don't push over each
 	  other's builds
 
 ## Todo

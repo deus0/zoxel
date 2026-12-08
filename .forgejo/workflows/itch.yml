@@ -1,5 +1,5 @@
 # codeberg's backup push to itch.io: codeberg's own nightly release (.forgejo/workflows/build.yml) to every channel
-#  (bsh/itch.sh), for when github's nightly can't (github's itch job pushes daily, .github/workflows/build.yml)
+#  (bsh/itch.sh), for when github's nightly can't (github's itch job pushes weekly, .github/workflows/build.yml)
 #   started by hand only (actions, itch, run workflow), so the two forges don't push over each other's builds
 #   needs the BUTLER_API_KEY secret (doc/engine/devops.md, The itch API key): the repo's settings, actions, secrets
 name: itch
