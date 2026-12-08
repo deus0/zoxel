@@ -150,7 +150,7 @@ void element_navigation_system(iter* it) {
                 float2 stick = zox_getv(e3, ZeviceStick);
                 left_stick.x += stick.x;
                 left_stick.y += stick.y;
-            } else if (zox_has(e3, ZeviceButton) && zox_has(e3, RealButtonIndex) &&
+            } else if (!zox_has(e, Keyboard) && zox_has(e3, ZeviceButton) && zox_has(e3, RealButtonIndex) &&
                 devices_get_pressed(zox_getv(e3, ZeviceButton)))
             {
                 switch (zox_getv(e3, RealButtonIndex)) {
@@ -161,18 +161,6 @@ void element_navigation_system(iter* it) {
                 }
             }
         }
-        /*if (zox_has(e2, Keyboard)) {
-            const Keyboard* keyboard = zox_get(e2, Keyboard);
-            if (keyboard->down.is_pressed) {
-                left_stick.y -= 1;
-            } else if (keyboard->up.is_pressed) {
-                left_stick.y += 1;
-            } else if (keyboard->left.is_pressed) {
-                left_stick.x -= 1;
-            } else if (keyboard->right.is_pressed) {
-                left_stick.x += 1;
-            }
-        }*/
         if (dbg_log >= 2) {
             zox_log("Navigator Navigating [%s] state [%i] stick [%f] timer [%f]",
                 zox_getn(e),

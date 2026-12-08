@@ -23,10 +23,9 @@ void toggle_virtual_keyboard_system(iter* it) {
     }
     const SDLWindow* window = zox_get(main_app, SDLWindow);
     zox_sys_begin();
-    zox_sys_in(Keyboard);
     for (int i = 0; i < it->count; i++) {
-        zox_sys_i(Keyboard, keyboard);
-        if (keyboard->left_control.is_pressed && keyboard->t.pressed_this_frame) {
+        zox_sys_e();
+        if (keyboard_key_down(world, e, zox_key_left_control) && keyboard_key_pressed(world, e, zox_key_t)) {
             zox_log("Toggling Virtual Keyboard");
             toggle_virtual_keyboard(window->value);
         }

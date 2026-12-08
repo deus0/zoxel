@@ -12,8 +12,7 @@ static byte zox_tst_input_boundaries_ready(ecs* world) {
     switch (step) {
         case 0: {
             field = zox_tst_focus_field(world, canvas, 0);
-            keyboard = zox_new();
-            zox_set(keyboard, Keyboard, { 0 });
+            keyboard = spawn_keyboard(world, prefab_keyboard);
             memset(full, 'x', input_field_max_length);
             char overlong[input_field_max_length + 5];
             snprintf(overlong, sizeof(overlong), "%sabcd", full);
@@ -35,20 +34,20 @@ static byte zox_tst_input_boundaries_ready(ecs* world) {
             char* value = input_field_value(world, field);
             zox_tst_check(!strcmp(value, full), "the full field changed after more typing");
             free(value);
-            zox_set(keyboard, Keyboard, { .enter.pressed_this_frame = 1 });
+            keyboard_set_key(world, keyboard_get_key(world, keyboard, zox_key_enter), 1);
             break;
         }
         case 3:
             zox_tst_check(!input_field_focus && !zox_text_input_wanted && zox_tst_focus_has_text(world, field, full),
                 "Enter did not clear focus and preserve the field's capped value");
-            zox_set(keyboard, Keyboard, { .backspace.pressed_this_frame = 1 });
+            keyboard_set_key(world, keyboard_get_key(world, keyboard, zox_key_backspace), 1);
             input_field_set_focus(world, field);
             input_field_set_value(world, field, "");
             break;
         case 4:
             zox_tst_check(input_field_focus == field && zox_tst_focus_has_text(world, field, "_"),
                 "Backspace on empty changed focus or erased its marker");
-            zox_set(keyboard, Keyboard, { .escape.pressed_this_frame = 1 });
+            keyboard_set_key(world, keyboard_get_key(world, keyboard, zox_key_escape), 1);
             break;
         case 5: {
             const entity label = input_field_label(world, field);

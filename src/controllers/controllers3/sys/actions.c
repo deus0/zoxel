@@ -27,7 +27,7 @@ void actions_shortcut_system(iter* it) {
                 if (zox_has(e3, Disabled)) {
                     continue;
                 }
-                if (zox_has(e3, ZeviceButton)) {
+                if (!zox_has(e2, Keyboard) && zox_has(e3, ZeviceButton)) {
                     byte device_button_type = zox_getv(e3, DeviceButtonType);
                     byte zevice_button = zox_getv(e3, ZeviceButton);
                     if (device_button_type == zox_btn_lb) {
@@ -62,27 +62,12 @@ void actions_shortcut_system(iter* it) {
                 }
             }
             if (zox_has(e2, Keyboard) && !player_terminal_open(world, e)) {
-                const Keyboard* keyboard = zox_get(e2, Keyboard);
-                if (keyboard->_1.pressed_this_frame) {
-                    set_player_action(world, e, 0);
-                } else if (keyboard->_2.pressed_this_frame) {
-                    set_player_action(world, e, 1);
-                } else if (keyboard->_3.pressed_this_frame) {
-                    set_player_action(world, e, 2);
-                } else if (keyboard->_4.pressed_this_frame) {
-                    set_player_action(world, e, 3);
-                } else if (keyboard->_5.pressed_this_frame) {
-                    set_player_action(world, e, 4);
-                } else if (keyboard->_6.pressed_this_frame) {
-                    set_player_action(world, e, 5);
-                } else if (keyboard->_7.pressed_this_frame) {
-                    set_player_action(world, e, 6);
-                } else if (keyboard->_8.pressed_this_frame) {
-                    set_player_action(world, e, 7);
-                } else if (keyboard->_9.pressed_this_frame) {
-                    set_player_action(world, e, 8);
-                } else if (keyboard->_0.pressed_this_frame) {
-                    set_player_action(world, e, 9);
+                for (byte i = 0; i < 10; i++) {
+                    const byte key = i == 9 ? zox_key_0 : zox_key_1 + i;
+                    if (keyboard_key_pressed(world, e2, key)) {
+                        set_player_action(world, e, key == zox_key_0 ? 9 : key - zox_key_1);
+                        break;
+                    }
                 }
             }
         }

@@ -8,12 +8,10 @@ void keyboard_click_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(Target);
-    zox_sys_in(Keyboard);
     zox_sys_out(ClickingEntity);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Target, target);
-        zox_sys_i(Keyboard, keyboard);
         zox_sys_o(ClickingEntity, clickee);
         entity player = zox_get_link(world, e, PlayerLink);
         if (!zox_valid(player)) {
@@ -24,12 +22,12 @@ void keyboard_click_system(iter* it) {
             continue;
         }
         byte input_type = 0;
-        if (keyboard->enter.pressed_this_frame) {
+        if (keyboard_key_pressed(world, e, zox_key_enter)) {
             input_type = 1;
-        } else if (keyboard->enter.released_this_frame) {
+        } else if (keyboard_key_released(world, e, zox_key_enter)) {
             input_type = 2;
         }
-        if (keyboard->escape.pressed_this_frame || keyboard->backspace.pressed_this_frame) {
+        if (keyboard_key_pressed(world, e, zox_key_escape) || keyboard_key_pressed(world, e, zox_key_backspace)) {
             zox_log("TODO: Click the close button from here");
         }
         if (!input_type) {

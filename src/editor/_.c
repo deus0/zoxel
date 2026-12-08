@@ -39,12 +39,6 @@ void import_editor(ecs* world) {
     add_hook_spawn_prefabs(spawn_prefabs_editor);
     add_hook_spawn_prefabs(spawn_editor_icons);
     add_hook_spawn_prefabs(zox_events_editor);
-#ifdef zox_debug
-    add_hook_key_down(toggle_fps_viewer);
-    add_hook_key_down(toggle_inspector);
-    add_hook_key_down(toggle_hierarchy);
-    add_hook_key_down(toggle_files);
-#endif
 #ifdef zox_tests
     zox_tsts_editor();
 #endif

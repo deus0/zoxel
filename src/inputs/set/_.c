@@ -18,7 +18,7 @@ byte zox_mouse_fake_right = 0;
 int2 zox_mouse_fake_wheel = { 0, 0 };
 
 // Fake keyboard: tests read no real keyboard (they're automated, and a key pressed by whoever is at the machine would
-//  change them): while set the os keyboard isn't read, its Keyboard keeps what a test sets (a held key stays held)
+//  change them): while set the os keyboard isn't read, its key zevices keep what a test sets (a held key stays held)
 //  - on for every test (--tst, process_arguments_inputs)
 byte zox_keyboard_fake = 0;
 

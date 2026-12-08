@@ -84,7 +84,6 @@ The bigger, current ones, with the most detail.
 - The shaders and element render system reworked
 - Block model spawning out of the block_vox_meta functions (and their structs)
 - The pickup collider a child entity of the player
-- Key events out of the test functions, onto a key listener component
 - Generate states named alike: GenerateChunk and GenerateModel to Generate, Generating..
 - Chunk datas self contained: their own max depth, not the terrain's TerrainDepth
 - System timings off the system entities: a profile entity (a dataset) holding them
@@ -588,8 +587,8 @@ Performance work: measured first, compared after.
 Remove the dynamic-array-backed function hooks without introducing replacement callback lists. This also frees
 `collections/arrays` from a core/collections dependency cycle. Begin after the current bug-fix goal, one flow at a time.
 
-- `spawned_block`, `key_down`: a spawned-block event payload and observer; keyboard zevices read by ordinary input systems.
-  Block/world prefabs link their vode or dungeon data, so the observer reacts to that data without per-submodule queues
+- `spawned_block`: a spawned-block event payload and observer. Block/world prefabs link their vode or dungeon data, so the
+  observer reacts to that data without per-submodule queues
 - `terminal_command`, `on_boot`: existing Arg command entities and app startup observers/systems
 - `load_shader`, `gpu_dispose`, `gpu_restore`: explicit graphics lifecycle and upload phases, preserving context order
 - `files_load`: a file-manager entity spawned after graphics resources initialize; file entities carry path/type/load state

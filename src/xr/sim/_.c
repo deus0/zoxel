@@ -72,12 +72,14 @@ float4x4 xr_sim_eye_matrix(byte eye, float4 head_rotation) {
     return float4x4_transform(float3_add(xr_sim_head_place(head_rotation), float4_rotate_float3(head_rotation, offset)), head_rotation);
 }
 
-static inline float xr_sim_axis(const PhysicalButton* negative, const PhysicalButton* positive) {
-    return (float) positive->is_pressed - (float) negative->is_pressed;
+static inline float xr_sim_axis(ecs* world, byte negative, byte positive) {
+    return (float) keyboard_key_down(world, local_keyboard, positive) -
+        (float) keyboard_key_down(world, local_keyboard, negative);
 }
 
-static inline const Keyboard* xr_sim_keyboard(ecs* world) {
-    return zox_valid(local_keyboard) ? zox_get(local_keyboard, Keyboard) : NULL;
+static inline entity xr_sim_keyboard(ecs* world) {
+    (void) world;
+    return zox_valid(local_keyboard) ? local_keyboard : 0;
 }
 
 static inline float4 xr_sim_head_rotation() {
@@ -87,13 +89,13 @@ static inline float4 xr_sim_head_rotation() {
 // the frame: the head turned by its keys
 static byte xr_sim_frame_begin(ecs* world, byte* running) {
     (void) running;
-    const Keyboard* keyboard = xr_sim_keyboard(world);
+    const entity keyboard = xr_sim_keyboard(world);
     if (!keyboard) {
         return 0;
     }
     const float delta = (float) zox_delta_time;
-    xr_sim_head_euler.y += xr_sim_axis(&keyboard->e, &keyboard->q) * xr_sim_head_speed * delta;
-    xr_sim_head_euler.x += xr_sim_axis(&keyboard->f, &keyboard->r) * xr_sim_head_speed * delta;
+    xr_sim_head_euler.y += xr_sim_axis(world, zox_key_e, zox_key_q) * xr_sim_head_speed * delta;
+    xr_sim_head_euler.x += xr_sim_axis(world, zox_key_f, zox_key_r) * xr_sim_head_speed * delta;
     return 1;
 }
 
@@ -118,26 +120,25 @@ static byte xr_sim_locate(ecs* world, float4* head_rotation, float3* head_positi
 }
 
 static byte xr_sim_inputs(ecs* world) {
-    return xr_sim_keyboard(world) != NULL;
+    return xr_sim_keyboard(world) != 0;
 }
 
 static float2 xr_sim_stick(ecs* world, byte hand) {
-    const Keyboard* keyboard = xr_sim_keyboard(world);
     if (hand == xr_hand_left) {
-        return float2_add(xr_sim_script_left_stick, (float2) { xr_sim_axis(&keyboard->a, &keyboard->d), xr_sim_axis(&keyboard->s, &keyboard->w) });
+        return float2_add(xr_sim_script_left_stick, (float2) { xr_sim_axis(world, zox_key_a, zox_key_d), xr_sim_axis(world, zox_key_s, zox_key_w) });
     }
-    return float2_add(xr_sim_script_stick, (float2) { xr_sim_axis(&keyboard->left, &keyboard->right), xr_sim_axis(&keyboard->down, &keyboard->up) });
+    return float2_add(xr_sim_script_stick, (float2) { xr_sim_axis(world, zox_key_left, zox_key_right), xr_sim_axis(world, zox_key_down, zox_key_up) });
 }
 
 // whether the simulator holds a hand's button, from its key (the right hand's A, the left's menu)
 static byte xr_sim_button(ecs* world, byte hand, byte type) {
     (void) hand;
-    const Keyboard* keyboard = xr_sim_keyboard(world);
+    const entity keyboard = xr_sim_keyboard(world);
     switch (type) {
-        case zox_btn_a: return xr_sim_script_a || keyboard->space.is_pressed || keyboard->enter.is_pressed;
-        case zox_btn_b: return xr_sim_script_b || keyboard->backspace.is_pressed;
-        case zox_btn_start: return xr_sim_script_start || keyboard->escape.is_pressed;
-        case zox_btn_y: return xr_sim_script_y || keyboard->r.is_pressed;
+        case zox_btn_a: return xr_sim_script_a || keyboard_key_down(world, keyboard, zox_key_space) || keyboard_key_down(world, keyboard, zox_key_enter);
+        case zox_btn_b: return xr_sim_script_b || keyboard_key_down(world, keyboard, zox_key_backspace);
+        case zox_btn_start: return xr_sim_script_start || keyboard_key_down(world, keyboard, zox_key_escape);
+        case zox_btn_y: return xr_sim_script_y || keyboard_key_down(world, keyboard, zox_key_r);
         case zox_btn_lb: return xr_sim_script_lb;
         case zox_btn_rb: return xr_sim_script_rb;
         case zox_btn_rt: return xr_sim_script_rt;

@@ -49,7 +49,7 @@ void player_toggle_camera_system(iter* it) {
                 if (zox_has(e3, Disabled)) {
                     continue;
                 }
-                if (zox_has(e3, ZeviceButton)) {
+                if (!zox_has(e2, Keyboard) && zox_has(e3, ZeviceButton)) {
                     const DeviceButtonType* type = zox_get(e3, DeviceButtonType);
                     if (type->value == zox_btn_right_stick_push) {
                         byte button = zox_getv(e3, ZeviceButton);
@@ -61,8 +61,7 @@ void player_toggle_camera_system(iter* it) {
                 }
             }
             if (zox_has(e2, Keyboard) && !player_terminal_open(world, e)) {
-                const Keyboard* keyboard = zox_get(e2, Keyboard);
-                if (keyboard->f2.pressed_this_frame) {
+                if (keyboard_key_pressed(world, e2, zox_key_F2)) {
                     is_toggle = 1;
                     break;
                 }

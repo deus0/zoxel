@@ -1,6 +1,6 @@
 #include "click_state.c"
 #include "input_util.c"
+#include "keyboard.c"
 #include "deadzone_util.c"
 #include "zevice.c"
 #include "device.c"
-#include "hooks.c"

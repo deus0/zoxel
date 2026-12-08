@@ -38,8 +38,7 @@ void device_switch_system(iter* it) {
                 }
                 if (mode->value == zox_device_mode_keyboardmouse) {
                     if (zox_has(e2, Keyboard)) {
-                        const Keyboard* keyboard = zox_get(e2, Keyboard);
-                        if (keyboard_is_any_input(keyboard)) {
+                        if (keyboard_is_any_input(world, e2)) {
                             using_current = 1;
                         }
                     } else if (zox_has(e2, Mouse)) {
@@ -89,8 +88,7 @@ void device_switch_system(iter* it) {
                 }
                 if (mode->value != zox_device_mode_keyboardmouse) {
                     if (zox_has(e2, Keyboard)) {
-                        const Keyboard* keyboard = zox_get(e2, Keyboard);
-                        if (keyboard_is_any_input(keyboard)) {
+                        if (keyboard_is_any_input(world, e2)) {
                             new_mode = zox_device_mode_keyboardmouse;
                         }
                     } else if (zox_has(e2, Mouse)) {

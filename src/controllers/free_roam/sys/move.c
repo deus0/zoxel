@@ -27,14 +27,13 @@ void free_camera_move_system(iter* it) {
                 continue;
             }
             if (zox_has(e2, Keyboard) && !player_terminal_open(world, e)) {
-                const Keyboard *keyboard = zox_get(e2, Keyboard);
-                if (keyboard->a.is_pressed) movement.x += -1;
-                if (keyboard->d.is_pressed) movement.x += 1;
-                if (keyboard->w.is_pressed) movement.z = -1;
-                if (keyboard->s.is_pressed) movement.z += 1;
-                if (keyboard->q.is_pressed) movement.y += -1;
-                if (keyboard->e.is_pressed) movement.y = 1;
-                if (keyboard->left_shift.is_pressed) {
+                if (keyboard_key_down(world, e2, zox_key_a)) movement.x += -1;
+                if (keyboard_key_down(world, e2, zox_key_d)) movement.x += 1;
+                if (keyboard_key_down(world, e2, zox_key_w)) movement.z = -1;
+                if (keyboard_key_down(world, e2, zox_key_s)) movement.z += 1;
+                if (keyboard_key_down(world, e2, zox_key_q)) movement.y += -1;
+                if (keyboard_key_down(world, e2, zox_key_e)) movement.y = 1;
+                if (keyboard_key_down(world, e2, zox_key_left_shift)) {
                     movement.x *= free_camera_run_multiplier;
                     movement.y *= free_camera_run_multiplier;
                     movement.z *= free_camera_run_multiplier;

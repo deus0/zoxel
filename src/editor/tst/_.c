@@ -20,6 +20,13 @@ static inline void zox_tst_editor_next() {
     zox_tst_editor_frames = 0;
 }
 
+void zox_tst_editor_key(ecs* world, entity player, int32_t keycode) {
+    const entity keyboard = zox_get_child_by_id(world, player, zox_id(Keyboard));
+    const entity key = keyboard_get_key(world, keyboard, keycode);
+    keyboard_set_key(world, key, 0);
+    keyboard_set_key(world, key, 1);
+}
+
 // the list of an editor window (hierarchy or inspector)
 entity zox_tst_editor_list(ecs* world, entity window) {
     const entity scrollview = zox_valid(window) ? zox_get_link(world, window, ScrollviewLink) : 0;
@@ -70,7 +77,7 @@ byte zox_tst_editor_ready(ecs* world) {
         case 1:
             zox_tst_editor_baseline = zox_tst_count_descendants(world, canvas);
             zox_log("[tst] canvas starts with [%i] entities, opening the hierarchy", zox_tst_editor_baseline);
-            toggle_hierarchy(world, zox_key_y);
+            zox_tst_editor_key(world, player, zox_key_y);
             break;
         case 2: {
             zox_tst_waiting = "the hierarchy's rows";
@@ -152,7 +159,7 @@ byte zox_tst_editor_ready(ecs* world) {
             break;
         case 6:
             zox_log("[tst] closing the inspector");
-            toggle_inspector(world, zox_key_u);
+            zox_tst_editor_key(world, player, zox_key_u);
             break;
         case 7:
             zox_tst_waiting = "the inspector to close";
@@ -166,7 +173,7 @@ byte zox_tst_editor_ready(ecs* world) {
         case 8:
             zox_tst_check(zox_log_errors_count == zox_tst_editor_errors,
                 "inspect_entity with the inspector closed logged [%u] errors", zox_log_errors_count - zox_tst_editor_errors);
-            toggle_fps_viewer(world, zox_key_z);
+            zox_tst_editor_key(world, player, zox_key_z);
             canvas_toggle_ui(world, canvas, 0, spawn_game_debug_label);
             break;
         case 9: {
@@ -183,9 +190,9 @@ byte zox_tst_editor_ready(ecs* world) {
             zox_tst_text_verify(world, debug_label, "debug label");
             zox_tst_check(zox_tst_menu(world, canvas, zox_id(FPSDisplay)), "fps display didn't open");
             zox_tst_check(debug_label, "debug label didn't open");
-            toggle_fps_viewer(world, zox_key_z);
+            zox_tst_editor_key(world, player, zox_key_z);
             canvas_toggle_ui(world, canvas, debug_label, spawn_game_debug_label);
-            toggle_hierarchy(world, zox_key_y);
+            zox_tst_editor_key(world, player, zox_key_y);
             break;
         }
         default: {

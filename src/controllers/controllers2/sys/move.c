@@ -45,7 +45,7 @@ void controller2_move_system(iter* it) {
                         left_stick = stick->value;
                     }
                 }
-                if (zox_has(e3, ZeviceButton)) {
+                if (!zox_has(e2, Keyboard) && zox_has(e3, ZeviceButton)) {
                     byte type = zox_getv(e3, DeviceButtonType);
                     if (type == zox_btn_lb || type == zox_btn_rb) {
                         byte value = zox_getv(e3, ZeviceButton);
@@ -56,12 +56,11 @@ void controller2_move_system(iter* it) {
                 }
             }
             if (zox_has(e2, Keyboard) && !player_terminal_open(world, e)) {
-                const Keyboard* keyboard = zox_get(e2, Keyboard);
-                if (keyboard->a.is_pressed) movement.x = -1;
-                if (keyboard->d.is_pressed) movement.x = 1;
-                if (keyboard->w.is_pressed) movement.y = 1;
-                if (keyboard->s.is_pressed) movement.y = -1;
-                if (keyboard->left_shift.is_pressed) is_running = 1;
+                if (keyboard_key_down(world, e2, zox_key_a)) movement.x = -1;
+                if (keyboard_key_down(world, e2, zox_key_d)) movement.x = 1;
+                if (keyboard_key_down(world, e2, zox_key_w)) movement.y = 1;
+                if (keyboard_key_down(world, e2, zox_key_s)) movement.y = -1;
+                if (keyboard_key_down(world, e2, zox_key_left_shift)) is_running = 1;
             }
         }
         if (float_abs(left_stick.x) > joystick_cutoff_buffer) {

@@ -41,7 +41,7 @@ void zox_systems_windows(ecs* world) {
     zox_system(
         keyboard_cancel_menu_system,
         zoxp_update,
-        [in] inputs.Keyboard,
+        [none] inputs.Keyboard,
         [none] inputs.Device,
         [none] !core.Disabled,
     );

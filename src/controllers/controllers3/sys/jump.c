@@ -46,7 +46,7 @@ void player3d_jump_system(iter* it) {
                 if (zox_has(e3, Disabled)) {
                     continue;
                 }
-                if (zox_has(e3, ZeviceButton)) {
+                if (!zox_has(e2, Keyboard) && zox_has(e3, ZeviceButton)) {
                     byte type = zox_getv(e3, DeviceButtonType);
                     byte clicked = zox_getv(e3, ZeviceButton);
                     if (type == zox_btn_a) {
@@ -57,8 +57,7 @@ void player3d_jump_system(iter* it) {
                 }
             }
             if (mode->value == zox_device_mode_keyboardmouse && (zox_has(e2, Keyboard) && !player_terminal_open(world, e))) {
-                const Keyboard* keyboard = zox_get(e2, Keyboard);
-                if (keyboard->space.is_pressed) {
+                if (keyboard_key_down(world, e2, zox_key_space)) {
                     is_jump_triggered = 1;
                 }
             }

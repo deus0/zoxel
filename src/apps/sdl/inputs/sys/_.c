@@ -21,8 +21,7 @@ void zox_systems_sdl_inputs(ecs* world) {
     zox_system_1(
         keyboard_extract_system,
         zoxp_inputs_extract,
-        [out] inputs.Keyboard,
-       // [none] inputs.Keyboard
+        [none] inputs.Keyboard
     );
     zox_system_1(
         touchscreen_extract_system,

@@ -15,7 +15,7 @@ void zox_systems_sdl(ecs* world) {
     zox_system(
         toggle_virtual_keyboard_system,
         zoxp_update,
-        [in] inputs.Keyboard
+        [none] inputs.Keyboard
     );
     zox_system_1(
         app_gpu_end_system,

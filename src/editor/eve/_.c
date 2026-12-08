@@ -1,4 +1,5 @@
 #include "menubar.c"
+#include "input.c"
 
 static void editor_menubar_spawn_event(iter* it) {
     zox_sys_world();
@@ -43,6 +44,7 @@ void editor_settings_observer_callback(iter* it) {
 }
 
 void zox_events_editor(ecs* world) {
+    zox_on_add(editor_key_down_event, [in] inputs.DeviceButtonType, [none] inputs.KeyDown);
     zox_on_add(editor_menubar_spawn_event, [none] layouts.Canvas, [none] editor.EditorMenubarDirty);
     zox_on_add(editor_theme_event, [none] editor.EditorThemeDirty);
     zox_on_add(editor_window_menu_hover_event, [none] editor.EditorWindowMenu, [none] interactions.TriggerSelect);

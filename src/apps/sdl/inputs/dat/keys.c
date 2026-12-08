@@ -1,69 +1,66 @@
-/*#ifdef zox_sdl
-
-    // #define definezoxkey(v, n) enum { zox_key_##v = SDLK_##v }
-
-#else
-
-    // #define definezoxkey(v1, v2) typedef zox_key_##v1 v2
-    // #define definezoxkey(v1, v2) enum { zox_key_##v1 = v2 }
-    #define definezoxkey(v, n) enum { zox_key_##v = n }
-
-#endif*/
-
-/* SDL keycode abstraction */
-
-#define definezoxkey(V, v, n) enum { zox_key_##v = ZOX_SDL_KEYCODE_##V }
-#define definezoxkey2(v, n) enum { zox_key_##v = ZOX_SDL_KEYCODE_##v }
-
-definezoxkey(A, a, 0);
-definezoxkey(B, b, 0);
-definezoxkey(C, c, 0);
-definezoxkey(D, d, 0);
-definezoxkey(E, e, 0);
-definezoxkey(F, f, 0);
-definezoxkey(G, g, 0);
-definezoxkey(H, h, 0);
-definezoxkey(I, i, 0);
-definezoxkey(J, j, 0);
-definezoxkey(K, k, 0);
-definezoxkey(L, l, 0);
-definezoxkey(M, m, 0);
-definezoxkey(N, n, 0);
-definezoxkey(O, o, 0);
-definezoxkey(P, p, 0);
-definezoxkey(Q, q, 0);
-definezoxkey(R, r, 0);
-definezoxkey(S, s, 0);
-definezoxkey(T, t, 0);
-definezoxkey(U, u, 0);
-definezoxkey(V, v, 0);
-definezoxkey(W, w, 0);
-definezoxkey(X, x, 0);
-definezoxkey(Y, y, 0);
-definezoxkey(Z, z, 0);
-
-definezoxkey2(0, 0);
-definezoxkey2(1, 0);
-definezoxkey2(2, 0);
-definezoxkey2(3, 0);
-definezoxkey2(4, 0);
-definezoxkey2(5, 0);
-definezoxkey2(6, 0);
-definezoxkey2(7, 0);
-definezoxkey2(8, 0);
-definezoxkey2(9, 0);
-
-definezoxkey2(TAB, 0);
-
-definezoxkey2(F1, 0);
-definezoxkey2(F2, 0);
-definezoxkey2(F3, 0);
-definezoxkey2(F4, 0);
-definezoxkey2(F5, 0);
-definezoxkey2(F6, 0);
-definezoxkey2(F7, 0);
-definezoxkey2(F8, 0);
-definezoxkey2(F9, 0);
-definezoxkey2(F10, 0);
-definezoxkey2(F11, 0);
-definezoxkey2(F12, 0);
+static const uint keyboard_scancodes[zox_key_count] = {
+    [zox_key_space] = ZOX_SDL_SCANCODE_SPACE,
+    [zox_key_back_quote] = ZOX_SDL_SCANCODE_BACK_QUOTE,
+    [zox_key_enter] = ZOX_SDL_SCANCODE_ENTER,
+    [zox_key_escape] = ZOX_SDL_SCANCODE_ESCAPE,
+    [zox_key_backspace] = ZOX_SDL_SCANCODE_BACKSPACE,
+    [zox_key_TAB] = ZOX_SDL_SCANCODE_TAB,
+    [zox_key_left_control] = ZOX_SDL_SCANCODE_LEFT_CONTROL,
+    [zox_key_right_control] = ZOX_SDL_SCANCODE_RIGHT_CONTROL,
+    [zox_key_left_alt] = ZOX_SDL_SCANCODE_LEFT_ALT,
+    [zox_key_right_alt] = ZOX_SDL_SCANCODE_RIGHT_ALT,
+    [zox_key_left_shift] = ZOX_SDL_SCANCODE_LEFT_SHIFT,
+    [zox_key_right_shift] = ZOX_SDL_SCANCODE_RIGHT_SHIFT,
+    [zox_key_up] = ZOX_SDL_SCANCODE_UP,
+    [zox_key_down] = ZOX_SDL_SCANCODE_DOWN,
+    [zox_key_left] = ZOX_SDL_SCANCODE_LEFT,
+    [zox_key_right] = ZOX_SDL_SCANCODE_RIGHT,
+    [zox_key_a] = ZOX_SDL_SCANCODE_A,
+    [zox_key_b] = ZOX_SDL_SCANCODE_B,
+    [zox_key_c] = ZOX_SDL_SCANCODE_C,
+    [zox_key_d] = ZOX_SDL_SCANCODE_D,
+    [zox_key_e] = ZOX_SDL_SCANCODE_E,
+    [zox_key_f] = ZOX_SDL_SCANCODE_F,
+    [zox_key_g] = ZOX_SDL_SCANCODE_G,
+    [zox_key_h] = ZOX_SDL_SCANCODE_H,
+    [zox_key_i] = ZOX_SDL_SCANCODE_I,
+    [zox_key_j] = ZOX_SDL_SCANCODE_J,
+    [zox_key_k] = ZOX_SDL_SCANCODE_K,
+    [zox_key_l] = ZOX_SDL_SCANCODE_L,
+    [zox_key_m] = ZOX_SDL_SCANCODE_M,
+    [zox_key_n] = ZOX_SDL_SCANCODE_N,
+    [zox_key_o] = ZOX_SDL_SCANCODE_O,
+    [zox_key_p] = ZOX_SDL_SCANCODE_P,
+    [zox_key_q] = ZOX_SDL_SCANCODE_Q,
+    [zox_key_r] = ZOX_SDL_SCANCODE_R,
+    [zox_key_s] = ZOX_SDL_SCANCODE_S,
+    [zox_key_t] = ZOX_SDL_SCANCODE_T,
+    [zox_key_u] = ZOX_SDL_SCANCODE_U,
+    [zox_key_v] = ZOX_SDL_SCANCODE_V,
+    [zox_key_w] = ZOX_SDL_SCANCODE_W,
+    [zox_key_x] = ZOX_SDL_SCANCODE_X,
+    [zox_key_y] = ZOX_SDL_SCANCODE_Y,
+    [zox_key_z] = ZOX_SDL_SCANCODE_Z,
+    [zox_key_F1] = ZOX_SDL_SCANCODE_F1,
+    [zox_key_F2] = ZOX_SDL_SCANCODE_F2,
+    [zox_key_F3] = ZOX_SDL_SCANCODE_F3,
+    [zox_key_F4] = ZOX_SDL_SCANCODE_F4,
+    [zox_key_F5] = ZOX_SDL_SCANCODE_F5,
+    [zox_key_F6] = ZOX_SDL_SCANCODE_F6,
+    [zox_key_F7] = ZOX_SDL_SCANCODE_F7,
+    [zox_key_F8] = ZOX_SDL_SCANCODE_F8,
+    [zox_key_F9] = ZOX_SDL_SCANCODE_F9,
+    [zox_key_F10] = ZOX_SDL_SCANCODE_F10,
+    [zox_key_F11] = ZOX_SDL_SCANCODE_F11,
+    [zox_key_F12] = ZOX_SDL_SCANCODE_F12,
+    [zox_key_0] = ZOX_SDL_SCANCODE_0,
+    [zox_key_1] = ZOX_SDL_SCANCODE_1,
+    [zox_key_2] = ZOX_SDL_SCANCODE_2,
+    [zox_key_3] = ZOX_SDL_SCANCODE_3,
+    [zox_key_4] = ZOX_SDL_SCANCODE_4,
+    [zox_key_5] = ZOX_SDL_SCANCODE_5,
+    [zox_key_6] = ZOX_SDL_SCANCODE_6,
+    [zox_key_7] = ZOX_SDL_SCANCODE_7,
+    [zox_key_8] = ZOX_SDL_SCANCODE_8,
+    [zox_key_9] = ZOX_SDL_SCANCODE_9,
+};

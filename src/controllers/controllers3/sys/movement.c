@@ -90,7 +90,7 @@ void player3d_move_system(iter* it) {
                         left_stick.x += -stick.x;
                     }
                 }
-                if (zox_has(e3, ZeviceButton)) {
+                if (!zox_has(e2, Keyboard) && zox_has(e3, ZeviceButton)) {
                     if (type == zox_btn_x) {
                         const ZeviceButton* zeviceButton = zox_get(e3, ZeviceButton);
                         if (!is_running && devices_get_pressed(zeviceButton->value)) {
@@ -102,13 +102,12 @@ void player3d_move_system(iter* it) {
                 }
             }
             if ((zox_has(e2, Keyboard) && !player_terminal_open(world, e)) && !zox_dbg_touch_with_mouse) {
-                const Keyboard* keyboard = zox_get(e2, Keyboard);
-                if (keyboard->s.is_pressed) left_stick.y += -1;
-                if (keyboard->w.is_pressed) left_stick.y += 1;
-                if (keyboard->a.is_pressed) left_stick.x += -1;
-                if (keyboard->d.is_pressed) left_stick.x += 1;
-                if (keyboard->left_shift.is_pressed) is_running = 1;
-                if (keyboard->left_control.is_pressed) crouch_held = 1;
+                if (keyboard_key_down(world, e2, zox_key_s)) left_stick.y += -1;
+                if (keyboard_key_down(world, e2, zox_key_w)) left_stick.y += 1;
+                if (keyboard_key_down(world, e2, zox_key_a)) left_stick.x += -1;
+                if (keyboard_key_down(world, e2, zox_key_d)) left_stick.x += 1;
+                if (keyboard_key_down(world, e2, zox_key_left_shift)) is_running = 1;
+                if (keyboard_key_down(world, e2, zox_key_left_control)) crouch_held = 1;
             }
         }
         // crouching: held by the left control key, toggled by a gamepad's left stick pushed in (holding a stick in

@@ -1,7 +1,6 @@
 #include "hierarchy.c"
 #include "files.c"
 #include "inspector.c"
-#include "input.c"
 #include "inspector_label.c"
 #include "max_system_time.c"
 #include "fps.c"
@@ -64,14 +63,6 @@ void zox_systems_editor(ecs *world) {
         zoxp_spawn,
         [none] players.Player
     );
-#ifdef zox_debug
-    // the profiler (x) and debug label (c): debug builds only
-    zox_system_1(
-        editor_input_system,
-        zoxp_spawn,
-        [none] players.Player
-    );
-#endif
 #ifdef zox_time_systems
     zox_system(
         max_system_time_label_system,

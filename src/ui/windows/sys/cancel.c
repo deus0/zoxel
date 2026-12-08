@@ -12,7 +12,7 @@ void cancel_menu_system(iter* it) {
         zox_sys_i(DeviceButtonType, type);
         zox_sys_i(ZeviceButton, clicked);
         entity device = zox_get_parent(world, e);
-        if (!zox_valid(device)) {
+        if (!zox_valid(device) || zox_has(device, Keyboard)) {
             continue;
         }
         entity target = zox_has(device, Target) ? zox_getv(device, Target) : 0;
@@ -64,10 +64,8 @@ void keyboard_cancel_menu_system(iter* it) {
     byte dbg_log = 0;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(Keyboard);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(Keyboard, keyboard);
         entity player = zox_get_parent(world, e);
         entity target = 0;
         /*entity target = zox_has(player, Target) ? zox_getv(player, Target) : 0;
@@ -137,7 +135,7 @@ void keyboard_cancel_menu_system(iter* it) {
             continue;
         }
         byte is_cancel = 0;
-        if (keyboard->escape.pressed_this_frame) {
+        if (keyboard_key_pressed(world, e, zox_key_escape)) {
             is_cancel = 1;
         }
         // released

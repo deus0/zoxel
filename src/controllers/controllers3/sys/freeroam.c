@@ -105,8 +105,7 @@ void free_roam_toggle_system(iter* it) {
                 }
             }*/
             if (zox_has(e2, Keyboard) && !player_terminal_open(world, e)) {
-                const Keyboard* keyboard = zox_get(e2, Keyboard);
-                if (keyboard->f1.pressed_this_frame) {
+                if (keyboard_key_pressed(world, e2, zox_key_F1)) {
                     is_toggle = 1;
                     break;
                 }

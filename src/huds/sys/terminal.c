@@ -31,10 +31,9 @@ void player_terminal_system(iter* it) {
             if (!zox_has(e2, Keyboard)) {
                 continue;
             }
-            const Keyboard* keyboard = zox_get(e2, Keyboard);
-            toggle |= keyboard->back_quote.pressed_this_frame;
-            escape |= keyboard->escape.pressed_this_frame;
-            scroll += keyboard->up.pressed_this_frame - keyboard->down.pressed_this_frame;
+            toggle |= keyboard_key_pressed(world, e2, zox_key_back_quote);
+            escape |= keyboard_key_pressed(world, e2, zox_key_escape);
+            scroll += keyboard_key_pressed(world, e2, zox_key_up) - keyboard_key_pressed(world, e2, zox_key_down);
         }
         if (menu) {
             const byte hidden = zox_getv(menu, Invisible);

@@ -1,6 +1,7 @@
 #include "settings.c"
 #include "reenable.c"
 #include "reset.c"
+#include "key_events.c"
 #include "device_mode.c"
 
 void zox_systems_input(ecs* world) {
@@ -59,9 +60,14 @@ void zox_systems_input(ecs* world) {
         [none] !inputs.Finger
     );
     zox_system(
-        keyboard_reset_system,
+        key_down_reset_system,
         zoxp_inputs_reset,
-        [out] inputs.Keyboard
+        [none] inputs.KeyDown
+    );
+    zox_system(
+        key_up_reset_system,
+        zoxp_inputs_reset,
+        [none] inputs.KeyUp
     );
     // state changes
     zox_system(

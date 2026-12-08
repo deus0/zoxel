@@ -28,6 +28,9 @@ float gamepad_stick_deadzone = 0.2f;
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 // a test run (--tst) reads no real keyboard (zox_keyboard_fake)
 void process_arguments_inputs(ecs* world, char* args[], int count) {
@@ -39,20 +42,15 @@ void process_arguments_inputs(ecs* world, char* args[], int count) {
     }
 }
 
-void module_dispose_inputs(ecs *world, void *ctx) {
-    (void) world;
-    (void) ctx;
-    dispose_hook_key_down();
-}
-
 void import_inputs(ecs* world) {
     zox_module(inputs);
-    zox_module_dispose(module_dispose_inputs);
-    initialize_hook_key_down();
     zox_components_inputs(world);
     zox_systems_input(world);
     add_hook_spawn_prefabs(spawn_prefabs_inputs);
     inputs_settings_events(world);
     add_hook_on_boot(inputs_settings);
     add_hook_terminal_command(process_arguments_inputs);
+#ifdef zox_tests
+    zox_tsts_inputs(world);
+#endif
 }

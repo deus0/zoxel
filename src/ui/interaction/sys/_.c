@@ -54,8 +54,8 @@ void zox_systems_interaction(ecs* world) {
         keyboard_click_system,
         zoxp_update,
         [in] core.Target,
-        [in] inputs.Keyboard,
         [out] interactions.ClickingEntity,
+        [none] inputs.Keyboard,
         [none] inputs.Device,
         [none] !core.Disabled,
     );

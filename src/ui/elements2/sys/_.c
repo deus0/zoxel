@@ -13,7 +13,7 @@ void zox_systems_elements2(ecs *world) {
     zox_system_1(
         input_field_system,
         zoxp_spawn,
-        [in] inputs.Keyboard,
+        [none] inputs.Keyboard,
     );
     zox_system(
         element_drag_system,

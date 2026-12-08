@@ -1,5 +1,22 @@
 // #define zox_debug_zevice_states
 
+static inline byte process_input_button(byte old_byte, byte raw_value) {
+    byte was_pressed = devices_get_pressed(old_byte);
+    byte pressed_this_frame = !was_pressed && raw_value;
+    byte released_this_frame = was_pressed && !raw_value;
+    byte new_value = 0;
+    if (pressed_this_frame) {
+        devices_set_pressed_this_frame(&new_value, 1);
+    }
+    if (released_this_frame) {
+        devices_set_released_this_frame(&new_value, 1);
+    }
+    if (raw_value) {
+        devices_set_is_pressed(&new_value, raw_value);
+    }
+    return new_value;
+}
+
 // A right finger that didn't begin on UI turns the view by its pixel delta when the virtual look stick is off.
 byte touch_look_swiping(ecs* world, entity e) {
     (void) world;

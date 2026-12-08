@@ -42,7 +42,7 @@ void player_pause_system(iter* it) {
                 if (zox_has(e3, Disabled)) {
                     continue;
                 }
-                if (zox_has(e3, ZeviceButton)) {
+                if (!zox_has(e2, Keyboard) && zox_has(e3, ZeviceButton)) {
                     byte type = zox_getv(e3, DeviceButtonType);
                     if (type == zox_btn_start || type == zox_btn_y) {
                         byte value = zox_getv(e3, ZeviceButton);
@@ -54,13 +54,12 @@ void player_pause_system(iter* it) {
                 }
             }
             if (zox_has(e2, Keyboard) && !player_terminal_open(world, e)) {
-                const Keyboard* keyboard = zox_get(e2, Keyboard);
-                if (keyboard->escape.pressed_this_frame ||
-                    keyboard->enter.pressed_this_frame) {
+                if (keyboard_key_pressed(world, e2, zox_key_escape) ||
+                    keyboard_key_pressed(world, e2, zox_key_enter)) {
                     did_toggle_pause = 1;
                     break;
                 }
-                if (keyboard->r.pressed_this_frame) {
+                if (keyboard_key_pressed(world, e2, zox_key_r)) {
                     did_toggle_menu = 1;
                 }
             }

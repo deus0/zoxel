@@ -13,14 +13,13 @@ void qol_shortcuts_system(iter* it) {
         uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Keyboard));
         for (uint j = 0; j < length; j++) {
             entity e2 = devices[j];
-            const Keyboard* keyboard = zox_get(e2, Keyboard);
-            if (keyboard->f11.pressed_this_frame) {
+            if (keyboard_key_pressed(world, e2, zox_key_F11)) {
                 toggle_fullscreen = 1;
-            } else if (keyboard->f10.pressed_this_frame) {
+            } else if (keyboard_key_pressed(world, e2, zox_key_F10)) {
                 toggle_maximized = 1;
             }
 #ifdef zox_debug
-            else if (keyboard->f8.pressed_this_frame) {
+            else if (keyboard_key_pressed(world, e2, zox_key_F8)) {
                 is_render_fog = !is_render_fog;     // fog off: debug builds only
             }
 #endif

@@ -2,8 +2,7 @@
 #include "device_modes.c"
 #include "gamepad_flags.c"
 #include "button_flags.c"
-#include "physical_button.c"
-#include "physical_stick.c"
+#include "keys.c"
 #include "maps.c"
 
 #define zox_device_stick_left 0

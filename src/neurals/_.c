@@ -6,7 +6,6 @@
 #include "fun/build_test_brain.c"
 #include "fun/binary_brain.c"
 #include "sys/_.c"
-#include "dbg/_.c"
 
 #ifdef zox_tests
 #include "tst/_.c"
