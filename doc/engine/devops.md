@@ -45,15 +45,16 @@
 
 ## Itch.io
 - bash bsh/itch.sh (pick), bash bsh/itch.sh zoxel <channel>, bash bsh/itch.sh zoxel all (every channel), bash bsh/itch.sh
-  zoxel list (each channel's package, pushes nothing); itch_dry=1 prints the pushes, itch_packages=<dir> (default zip)
+  zoxel list (each channel's package, pushes nothing); add --preview to compare with itch's last build without
+  uploading; itch_dry=1 prints the local commands without contacting itch, itch_packages=<dir> (default zip)
 - a channel is named from the package's words: <platform>_<arch>, then _xr, then _opengl (vulkan, the flagship, has the
   plain name), html for web, _headless, _arch for a pacman package; dev builds and unsigned apks are never pushed
 	- windows_x64 / windows_x64_opengl, linux_x64 / linux_x64_opengl, linux_arm / linux_arm_opengl,
 	  android_arm / android_arm_opengl, android_arm_xr / android_arm_xr_opengl, html
 - the newest date in a channel's names wins, and is its itch version (2026.11.29); --if-changed skips an upload that
-  changed nothing. Android and desktop packages push as files; html's zip is unpacked to a temporary directory and its
-  contents push with index.html at the root (Butler's differential scan can't walk the zip as a directory). The
-  temporary directory is removed after the push or on exit
+  changed nothing. Android and pacman packages push as files; every zip is unpacked to a temporary directory so Butler's
+  differential scan walks ordinary directories (its archive scan can fail on nested paths such as res/textures/hud/devices).
+  Html keeps index.html at the root. The temporary directory is removed after the push or on exit
 - the key: BUTLER_API_KEY, else ~/.config/butler/env, else it asks (in a terminal only, CI fails instead)
 - butler is downloaded to ~/.butler/bin the first time, for linux, windows (git bash) or mac
 

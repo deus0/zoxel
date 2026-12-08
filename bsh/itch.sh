@@ -8,6 +8,8 @@ set -euo pipefail
 #   bash bsh/itch.sh <game> <channel>    push that channel's newest package
 #   bash bsh/itch.sh <game> all          push every channel found for the game
 #   bash bsh/itch.sh <game> list         list the channels and packages, push nothing
+#   bash bsh/itch.sh <game> <channel> --preview
+#                                      compare with itch's last build, push nothing
 #
 # Environment:
 #   BUTLER_API_KEY       the key (https://itch.io/user/settings/api-key), else read from
@@ -37,6 +39,16 @@ set -euo pipefail
 itch_user="${itch_user:-deus0}"
 package_path="${itch_packages:-zip}"
 dry="${itch_dry:-0}"
+preview=0
+args=()
+for arg in "$@"; do
+    if [[ "$arg" == "--preview" ]]; then
+        preview=1
+    else
+        args+=("$arg")
+    fi
+done
+set -- "${args[@]}"
 
 log() {
     echo "🔍 [DEBUG] $*"
@@ -321,7 +333,7 @@ for channel in "${selected[@]}"; do
     echo
 
     if [[ "$dry" == "1" ]]; then
-        if [[ "$channel" == "html" && "$PACKAGE_NAME" == *.zip ]]; then
+        if [[ "$PACKAGE_NAME" == *.zip ]]; then
             echo "🧪 Dry run: unzip ${PACKAGE_NAME}, then butler push its extracted directory ${itch_user}/${GAME}:${channel} --if-changed ${version_args[*]-}"
         else
             echo "🧪 Dry run: butler push ${PACKAGE_NAME} ${itch_user}/${GAME}:${channel} --if-changed ${version_args[*]-}"
@@ -329,17 +341,26 @@ for channel in "${selected[@]}"; do
         continue
     fi
 
-    # Butler's differential web upload scans a directory, not the zip file itself; index.html stays at its root.
-    if [[ "$channel" == "html" && "$PACKAGE_NAME" == *.zip ]]; then
+    # Diff ordinary directories: Butler's archive scanner can mistake a nested directory for a file.
+    if [[ "$PACKAGE_NAME" == *.zip ]]; then
         upload_dir="$(mktemp -d)"
         trap '[[ -z "${upload_dir}" ]] || rm -rf "${upload_dir}"' EXIT
         unzip -q "$PACKAGE_NAME" -d "$upload_dir"
         push_path="$upload_dir"
     fi
 
-    echo "🚀 Uploading ${PACKAGE_NAME} to ${itch_user}/${GAME}:${channel} ..."
-    "${butler}" push "${push_path}" "${itch_user}/${GAME}:${channel}" --if-changed "${version_args[@]+"${version_args[@]}"}"
-    echo "✅ Upload complete."
+    if [[ "$preview" == "1" ]]; then
+        echo "🔎 Previewing ${PACKAGE_NAME} against ${itch_user}/${GAME}:${channel} ..."
+    else
+        echo "🚀 Uploading ${PACKAGE_NAME} to ${itch_user}/${GAME}:${channel} ..."
+    fi
+    if [[ "$preview" == "1" ]]; then
+        "${butler}" push-preview "${push_path}" "${itch_user}/${GAME}:${channel}"
+        echo "✅ Preview complete; nothing uploaded."
+    else
+        "${butler}" push "${push_path}" "${itch_user}/${GAME}:${channel}" --if-changed "${version_args[@]+"${version_args[@]}"}"
+        echo "✅ Upload complete."
+    fi
     if [[ -n "$upload_dir" ]]; then
         rm -rf "$upload_dir"
         upload_dir=""
