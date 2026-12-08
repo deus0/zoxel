@@ -87,7 +87,7 @@ byte zox_tst_game_log_ready(ecs* world) {
         zox_tst_waiting = "the log delay";
         zox_each_begin(EventInput);
             zox_each_o(EventInput, input);
-            if (!zox_has(input->value, GameLogLine)) {
+            if (!zox_valid(input->value) || !zox_has(input->value, GameLogLine)) {
                 continue;
             }
             zox_tst_glog_delays++;
