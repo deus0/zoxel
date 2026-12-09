@@ -29,8 +29,13 @@ entity spawn_tilemap(
         return e;
     }
     zox_link(world, e, ShaderLink, shader);
-    guint2 gpu_shader = zox_getv(shader, ShaderGPULink);
-    guint gpu_material = spawn_gpu_material_program(gpu_shader);
+    const guint2 gpu_shader = zox_getv(shader, ShaderGPULink);
+    if (!gpu_shader.x || !gpu_shader.y) {
+        zox_add(e, MaterialRequest);
+        zox_add(e, MaterialTextured3D);
+        return e;
+    }
+    const guint gpu_material = spawn_gpu_material_program(gpu_shader);
     if (gpu_material) {
         MaterialTextured3D attributes = create_MaterialTextured3D(gpu_material);
         zox_setv(e, MaterialGPULink, gpu_material);
