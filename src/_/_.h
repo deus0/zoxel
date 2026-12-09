@@ -210,6 +210,7 @@ byte int_array_d_has(int_array_d *dynamic_array, int value);
 int int_array_d_index(int_array_d *dynamic_array, int value);
 byte is_on_phosh(void);
 void main_loop(ecs *world);
+void process_arguments_flecs(ecs *world, char **args, int count);
 byte reverse_direction(byte d);
 void run_hook_files_load(ecs *world);
 void run_hook_on_boot(ecs *world, entity app);

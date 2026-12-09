@@ -32,7 +32,6 @@
 #include "flecs/_.c"
 #include "platforms/defines.c"
 #include "platforms/_.c"
-#include "args/terminal_command.c"
 #include "types/_.c"
 #include "sta/_.c"
 #include "windows/_.c"
@@ -46,7 +45,6 @@ zox_hook(spawn_prefabs, (ecs* world), (world))
 zox_hook(on_boot, (ecs* world, entity app), (world, app))
 
 void module_dispose_zox(ecs *world, void* ctx) {
-    dispose_hook_terminal_command();
     dispose_game_store();
     dispose_hook_files_load();
     dispose_hook_on_boot();
@@ -75,12 +73,10 @@ void process_arguments_flecs(ecs *world, char* args[], int count) {
 void initialize_zox(ecs* world) {
     zox_module_dispose(module_dispose_zox);
     clear_logs();
-    initialize_hook_terminal_command();
     initialize_hook_files_load();
     initialize_hook_spawn_prefabs();
     initialize_hook_on_boot();
     initialize_component_ids();
-    add_hook_terminal_command(process_arguments_flecs);
     add_hook_on_boot(on_boot_game_store);
 /*#if zox_web
     add_to_update_loop(update_web_canvas);

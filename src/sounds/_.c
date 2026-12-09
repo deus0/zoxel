@@ -22,13 +22,25 @@
 #include "tst/_.c"
 #endif
 
+static void process_launch_sounds(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "sounds"), argv)) {
+            process_arguments_sounds(world, argv, 3);
+        }
+    }
+}
+
 void import_sounds(ecs* world) {
     zox_module(sounds);
     spinlock_init(&mixer_lock);
     zox_components_sounds(world);
     zox_systems_sounds(world);
     zox_module_dispose(dispose_sounds)
-    add_hook_terminal_command(process_arguments_sounds);
+    static const char* launch_args[] = { "--nosound", "--nosounds" };
+    spawn_launch_args(world, zox_lookup(world, "sounds"), launch_args, 2);
+    zox_on_add(process_launch_sounds, [none] args.ArgInvoke);
     add_hook_files_load(load_files_sounds);
 #ifdef zox_tests
     zox_tsts_sounds();

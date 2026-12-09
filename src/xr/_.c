@@ -50,9 +50,20 @@ static inline void xr_lower_graphics_defaults() {
     character_spawn_distance = 1;
 }
 
+static void process_launch_xr(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "xr"), argv)) {
+            process_arguments_xr(world, argv, 3);
+        }
+    }
+}
+
 void import_xr(ecs* world) {
     zox_module(xr);
-    add_hook_terminal_command(process_arguments_xr);
+    spawn_launch_arg(world, zox_lookup(world, "xr"), "--xr-sim");
+    zox_on_add(process_launch_xr, [none] args.ArgInvoke);
     zoxd_tag(XrController);
     zoxd_tag(SettingXRHeight);
     zoxd_byte(XrHand);

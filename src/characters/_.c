@@ -14,10 +14,22 @@ byte zox_no_humanoids = 0;
 #include "tst/_.c"
 #endif
 
+static void process_launch_characters(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "characters"), argv)) {
+            process_arguments_characters(world, argv, 3);
+        }
+    }
+}
+
 void import_characters(ecs* world) {
     zox_module(characters);
     zox_components_characters(world);
-    add_hook_terminal_command(process_arguments_characters);
+    static const char* launch_args[] = { "--nonpc", "--nonpcs", "--maxnpcs", "--nohumans" };
+    spawn_launch_args(world, zox_lookup(world, "characters"), launch_args, 4);
+    zox_on_add(process_launch_characters, [none] args.ArgInvoke);
     add_hook_spawn_prefabs(spawn_prefabs_characters);
     zox_add_module(jumps);
     zox_add_module(characters2);

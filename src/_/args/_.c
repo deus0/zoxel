@@ -7,6 +7,7 @@ zox_tag(ArgInvoke);
 zox_tag(ArgResultReady);
 zox_tag(ArgHelp);
 zox_tag(ArgHidden);
+zox_tag(LaunchArg);
 zoxc_fixed_string(ArgUsage, 96);
 zoxc_fixed_string(ArgText, 128);
 zoxc_fixed_string(ArgResult, 4096);
@@ -17,6 +18,18 @@ static inline entity spawn_arg(ecs* world, entity manager, const char* name) {
     zox_set_parent(world, arg, manager);
     set_ZoxName(world, arg, name);
     return arg;
+}
+
+static inline entity spawn_launch_arg(ecs* world, entity owner, const char* name) {
+    const entity arg = spawn_arg(world, owner, name);
+    zox_add(arg, LaunchArg);
+    return arg;
+}
+
+static inline void spawn_launch_args(ecs* world, entity owner, const char** names, byte count) {
+    for (byte i = 0; i < count; i++) {
+        spawn_launch_arg(world, owner, names[i]);
+    }
 }
 
 static inline entity find_arg(ecs* world, entity manager, const char* name) {
@@ -40,7 +53,7 @@ static inline entity find_arg(ecs* world, entity manager, const char* name) {
     return 0;
 }
 
-static void invoke_arg(ecs* world, entity arg, entity reply, const char* text) {
+static entity invoke_arg(ecs* world, entity arg, entity reply, const char* text) {
     const entity request = zox_new();
     zox_link(world, request, ArgLink, arg);
     if (reply) {
@@ -48,6 +61,7 @@ static void invoke_arg(ecs* world, entity arg, entity reply, const char* text) {
     }
     set_ArgText(world, request, text);
     zox_add(request, ArgInvoke);
+    return request;
 }
 
 static void finish_arg(ecs* world, entity request, const char* message) {
@@ -65,6 +79,41 @@ static byte parse_arg_number(const char* text, double* value) {
     return 1;
 }
 
+static byte launch_argument(ecs* world, entity request, entity owner, char** argv) {
+    const entity arg = zox_get_link(world, request, ArgLink);
+    if (!zox_valid(arg) || !zox_has(arg, LaunchArg) || zox_get_parent(world, arg) != owner) {
+        return 0;
+    }
+    argv[0] = "zoxel";
+    argv[1] = (char*) zox_get(arg, ZoxName)->value;
+    argv[2] = (char*) zox_get(request, ArgText)->value;
+    return 1;
+}
+
+void process_launch_arguments(ecs* world, char** argv, int count) {
+    for (int i = 1; i < count; i++) {
+        zox_each_begin(Arg);
+            if (zox_has(e, LaunchArg)) {
+                const ZoxName* arg_name = zox_get(e, ZoxName);
+                if (arg_name && !strcmp(arg_name->value, argv[i])) {
+                    const entity request = invoke_arg(world, e, 0, i + 1 < count ? argv[i + 1] : "");
+                    zox_delete(request);
+                }
+            }
+        zox_each_end();
+    }
+}
+
+static void process_launch_flecs(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "core"), argv)) {
+            process_arguments_flecs(world, argv, 3);
+        }
+    }
+}
+
 #include "help.c"
 
 void import_args(ecs* world) {
@@ -77,8 +126,12 @@ void import_args(ecs* world) {
     zoxd_tag_event(ArgResultReady);
     zoxd_nf_tag(ArgHelp);
     zoxd_nf_tag(ArgHidden);
+    zoxd_nf_tag(LaunchArg);
     zoxd_fixed_string(ArgUsage);
     zoxd_fixed_string(ArgText);
     zoxd_fixed_string(ArgResult);
     zox_on_add(arg_help_event, [none] args.ArgInvoke);
+    zox_on_add(process_launch_flecs, [none] args.ArgInvoke);
+    static const char* launch_args[] = { "--fps", "--singlethread", "-p", "--profiler" };
+    spawn_launch_args(world, zox_lookup(world, "core"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
 }

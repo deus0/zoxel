@@ -1,6 +1,16 @@
 #include "maps.c"
 #include "maps_dump.c"
 
+static void process_launch_towns(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "towns"), argv)) {
+            process_arguments_maps_dump(world, argv, 3);
+        }
+    }
+}
+
 void zox_systems_towns_debug(ecs* world) {
     zox_system(
         town_texture_system,
@@ -17,5 +27,7 @@ void zox_systems_towns_debug(ecs* world) {
         0
     );
     zox_set_enabled_id(zox_id(maps_dump_system), 0);
-    add_hook_terminal_command(process_arguments_maps_dump);
+    static const char* launch_args[] = { "--maps", "--maps-chunks", "--maps-seed", "--maps-out" };
+    spawn_launch_args(world, zox_lookup(world, "towns"), launch_args, 4);
+    zox_on_add(process_launch_towns, [none] args.ArgInvoke);
 }

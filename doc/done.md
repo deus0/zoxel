@@ -4,6 +4,12 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-09
+- [x] Launch arguments use Arg entities: the `terminal_command` dynamic hook, its declarations and disposal are gone. Modules
+  register named launch args under their Flecs module and observe `ArgInvoke`; dispatch reaches every owner of a duplicated
+  option, supplies the following token as the value, and deletes each request after dispatch. Existing parsers remain unchanged,
+  including aliases and valued flags. `launch_args` covers duplicate ownership and values with 4 checks; keyboard, terrain and
+  boot regressions pass, Inputs isolation passes 1/1 and Apps isolation builds cleanly. Module dependency drift, Linux and
+  Windows release builds, and the full 311/311 suite pass
 - [x] Spawned blocks use ECS events: the `spawned_block_data` payload and dynamic hook array are gone. Spawned world entities
   link directly to their block and chunk and carry a short-lived `BlockSpawned` tag. The door observer's pair-qualified query
   waits for both links before deriving the hinge scale from the terrain, and non-rendering `WorldBlock` prefabs (dungeon cores)

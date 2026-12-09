@@ -35,6 +35,16 @@
 #include "tst/roundtrip.c"
 #endif
 
+static void process_launch_saves(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "saves"), argv)) {
+            process_arguments_saves(world, argv, 3);
+        }
+    }
+}
+
 void import_saves(ecs* world) {
     zox_module(saves);
     zox_systems_settings(world);
@@ -44,5 +54,6 @@ void import_saves(ecs* world) {
 #endif
     zox_components_saves(world);
     zox_systems_saves(world);
-    add_hook_terminal_command(process_arguments_saves);
+    spawn_launch_arg(world, zox_lookup(world, "saves"), "--nosaves");
+    zox_on_add(process_launch_saves, [none] args.ArgInvoke);
 }

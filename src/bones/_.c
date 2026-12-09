@@ -19,6 +19,16 @@
 #include "eve/_.c"
 #include "ik/_.c"
 
+static void process_launch_bones(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "bones"), argv)) {
+            process_arguments_bones(world, argv, 3);
+        }
+    }
+}
+
 void import_bones(ecs* world) {
     zox_module(bones);
     zox_components_bones(world);
@@ -26,5 +36,6 @@ void import_bones(ecs* world) {
     zox_add_module(ik);
     add_hook_spawn_prefabs(spawn_prefabs_bones);
     add_hook_spawn_prefabs(zox_events_bones);
-    add_hook_terminal_command(process_arguments_bones);
+    spawn_launch_arg(world, zox_lookup(world, "bones"), "--bones");
+    zox_on_add(process_launch_bones, [none] args.ArgInvoke);
 }

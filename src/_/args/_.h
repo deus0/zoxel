@@ -11,16 +11,14 @@ zox_tag_extern(ArgInvoke);
 zox_tag_extern(ArgResultReady);
 zox_tag_extern(ArgHelp);
 zox_tag_extern(ArgHidden);
+zox_tag_extern(LaunchArg);
 typedef struct { char value[96]; } ArgUsage;
 zoxc_id_extern(ArgUsage);
 typedef struct { char value[128]; } ArgText;
 zoxc_id_extern(ArgText);
 typedef struct { char value[4096]; } ArgResult;
 zoxc_id_extern(ArgResult);
-void add_hook_terminal_command(void (*event) (ecs *, char **, int));
-void dispose_hook_terminal_command(void);
-void initialize_hook_terminal_command(void);
-void run_hook_terminal_command(ecs *world, char **args, int count);
+void process_launch_arguments(ecs *world, char **argv, int count);
 void set_ArgUsage(ecs *world, entity e, const char *value);
 
 void import_args(ecs* world);

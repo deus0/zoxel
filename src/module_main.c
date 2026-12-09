@@ -14,7 +14,7 @@ int main(int argc, char* argv[]) {
     }
     zox_ecs_settings(world, target_fps, get_cpu_count());
     zox_add_module(zox);
-    run_hook_terminal_command(world, argv, argc);
+    process_launch_arguments(world, argv, argc);
     run_hook_spawn_prefabs(world);
     if (zox_tst_testing) {
         main_loop(world);

@@ -68,6 +68,16 @@ void dispose_models(ecs *world, void *ctx) {
     dispose_files_voxes(world);
 }
 
+static void process_launch_models(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "models"), argv)) {
+            process_arguments_voxes(world, argv, 3);
+        }
+    }
+}
+
 void import_models(ecs* world) {
     zox_module(models);
     zox_module_dispose(dispose_models);
@@ -76,7 +86,9 @@ void import_models(ecs* world) {
     zox_systems_models_generation(world);
     zox_events_models(world);
     add_hook_spawn_prefabs(spawn_prefabs_models);
-    add_hook_terminal_command(process_arguments_voxes);
+    static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes" };
+    spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 2);
+    zox_on_add(process_launch_models, [none] args.ArgInvoke);
     add_hook_files_load(load_files_voxes);
 #ifdef zox_tests
     zox_tsts_models();

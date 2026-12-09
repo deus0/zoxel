@@ -15,11 +15,23 @@
 #include "eve/_.c"
 #include "pre/_.c"
 
+static void process_launch_post_processing(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "post_processing"), argv)) {
+            process_arguments_post_processing(world, argv, 3);
+        }
+    }
+}
+
 void import_post_processing(ecs* world) {
     zox_module(post_processing);
     zox_components_post_processing(world);
     add_hook_spawn_prefabs(spawn_prefabs_post_processing);
-    add_hook_terminal_command(process_arguments_post_processing);
+    static const char* launch_args[] = { "--outlines", "--nooutlines", "--tonemap", "--bloom", "--nobloom", "--hdr", "--nohdr", "--hdr-canvas" };
+    spawn_launch_args(world, zox_lookup(world, "post_processing"), launch_args, 8);
+    zox_on_add(process_launch_post_processing, [none] args.ArgInvoke);
     add_hook_gpu_dispose(gpu_dispose_hdr_output);
     add_hook_gpu_restore(gpu_restore_hdr_output);
     // hdr output (fun/output.c): the frame into its canvas before the cameras, encoded after everything's drawn, run by

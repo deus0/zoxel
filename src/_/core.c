@@ -27,6 +27,7 @@ void import_core(ecs* world) {
     add_hook_spawn_prefabs(zox_prefabs_core);
     zox_add_module(timing);
     zox_add_module(args);
+    initialize_tst_args(world);
     zox_add_module(settings);
     zox_add_module(events);
 }

@@ -53,6 +53,16 @@ void zox_tst_level_terrain() {
 }
 #endif
 
+static void process_launch_voxel_terrains(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "voxel_terrains"), argv)) {
+            process_arguments_terrain(world, argv, 3);
+        }
+    }
+}
+
 void import_voxel_terrains(ecs* world) {
     zox_module(voxel_terrains);
     zox_components_terrain(world);
@@ -65,7 +75,10 @@ void import_voxel_terrains(ecs* world) {
         zox_terrain_lod_start_rebuild = lod_start[0] == '1';
     }
 #endif
-    add_hook_terminal_command(process_arguments_terrain);
+    static const char* launch_args[] = { "--gpu_meshing", "--greedy_meshing", "--no_greedy_meshing", "--vox_gpu_meshing",
+        "--vox_cpu_meshing", "--cpu_meshing", "--flatlands", "--tiny", "--medium", "--near", "--far", "--vertical", "--large" };
+    spawn_launch_args(world, zox_lookup(world, "voxel_terrains"), launch_args, 13);
+    zox_on_add(process_launch_voxel_terrains, [none] args.ArgInvoke);
     add_hook_spawn_prefabs(spawn_prefabs_terrain);
     add_hook_spawn_prefabs(zox_events_terrain);
     zox_add_module(terrain_collisions);

@@ -31,6 +31,16 @@ byte zox_disable_screen_fader = 0;
     #include "net/_.c"
 #endif
 
+static void process_launch_huds(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "huds"), argv)) {
+            process_arguments_huds(world, argv, 3);
+        }
+    }
+}
+
 void import_huds(ecs* world) {
     zox_module(huds);
     ui_window3_pose = huds3_window_pose;
@@ -42,7 +52,8 @@ void import_huds(ecs* world) {
     add_hook_spawn_prefabs(spawn_prefabs_game_ui);
     // add_hook_spawn_prefabs(spawn_taskbar_manager);
     add_hook_spawn_prefabs(zox_events_huds);
-    add_hook_terminal_command(process_arguments_huds);
+    spawn_launch_arg(world, zox_lookup(world, "huds"), "--autostart");
+    zox_on_add(process_launch_huds, [none] args.ArgInvoke);
     spawn_taskbar_manager(world);
     add_taskbar_button(world, (TaskbarData) {
         .index = 10,

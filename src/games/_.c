@@ -32,6 +32,16 @@
     #include "net/_.c"
 #endif
 
+static void process_launch_games(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "games"), argv)) {
+            process_arguments_games(world, argv, 3);
+        }
+    }
+}
+
 void import_games(ecs* world) {
     zox_module(games);
 #ifdef zox_tests
@@ -40,7 +50,8 @@ void import_games(ecs* world) {
 #endif
     zox_components_games(world);
     zox_systems_games(world);
-    add_hook_terminal_command(process_arguments_games);
+    spawn_launch_arg(world, zox_lookup(world, "games"), "--freeroam");
+    zox_on_add(process_launch_games, [none] args.ArgInvoke);
     add_hook_spawn_prefabs(spawn_prefabs_games);
 #ifndef zox_disable_net
     zox_add_module(gamesnet);

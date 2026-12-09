@@ -19,12 +19,24 @@ void initialize_sounds() {
     }
 }
 
+static void process_launch_sdl(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "sdl"), argv)) {
+            process_terminal_sdl(world, argv, 3);
+        }
+    }
+}
+
 void import_sdl(ecs* world) {
     zox_module(sdl);
     zox_components_sdl(world);
     zox_systems_sdl(world);
     zox_module_dispose(dispose_apps_sdl);
-    add_hook_terminal_command(process_terminal_sdl);
+    static const char* launch_args[] = { "--opengles", "--es", "--openglcore", "--verbose" };
+    spawn_launch_args(world, zox_lookup(world, "sdl"), launch_args, 4);
+    zox_on_add(process_launch_sdl, [none] args.ArgInvoke);
     add_hook_spawn_prefabs(spawn_prefabs_sdl);
     initialize_sounds();
     zox_add_module(sdl_inputs);

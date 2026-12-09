@@ -3,6 +3,9 @@
 #define zox_children(world, e) \
     ecs_children(world, e)
 
+#define zox_lookup(world, name) \
+    ecs_lookup(world, name)
+
 #define zox_children_next(it) \
     ecs_children_next(&it)
 

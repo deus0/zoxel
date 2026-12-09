@@ -26,11 +26,22 @@
 #include "tst/_.c"
 #endif
 
+static void process_launch_musics(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "musics"), argv)) {
+            process_arguments_musics(world, argv, 3);
+        }
+    }
+}
+
 void import_musics(ecs* world) {
     zox_module(musics);
     zox_components_musics(world);
     zox_systems_music(world);
-    add_hook_terminal_command(process_arguments_musics);
+    spawn_launch_arg(world, zox_lookup(world, "musics"), "--nomusic");
+    zox_on_add(process_launch_musics, [none] args.ArgInvoke);
     add_hook_spawn_prefabs(spawn_prefabs_musics);
     zox_add_module(playlists);
 #ifdef zox_tests

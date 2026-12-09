@@ -337,6 +337,18 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
     }
 }
 
+static void process_launch_tst(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "core"), argv)) {
+            process_arguments_tst(world, argv, 3);
+        }
+    }
+}
+
+#include "launch_args.c"
+
 // module tests below core (the "_" module), registered here as they can't see the harness
 #ifdef zox_tests
 #include "../flecs/tst/_.c"
@@ -349,13 +361,19 @@ static byte zox_tst_exit_engine_ready(ecs* world) {
     return 0;
 }
 
+void initialize_tst_args(ecs* world) {
+    zox_tsts_launch_args(world);
+    static const char* launch_args[] = { "--profile-ms", "--profile", "--tst", "--tst-errors", "--tst-timescale" };
+    spawn_launch_args(world, zox_lookup(world, "core"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
+    zox_on_add(process_launch_tst, [none] args.ArgInvoke);
+}
+
 void initialize_tst(ecs* world) {
     zox_tst_world = world;
 #ifdef zox_tests
     zox_tst_add("exit_engine", zox_tst_exit_engine_ready, NULL, 30);
     zox_tst_set_exits("exit_engine");
 #endif
-    add_hook_terminal_command(process_arguments_tst);
     zox_system_immediate(
         zox_tst_system,
         zoxp_dbg_end,

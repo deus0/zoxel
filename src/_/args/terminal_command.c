@@ -1,1 +1,0 @@
-zox_hook(terminal_command, (ecs* world, char* args[], int count), (world, args, count))

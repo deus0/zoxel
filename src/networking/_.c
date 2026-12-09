@@ -26,11 +26,23 @@
 #include "tst/_.c"
 #endif
 
+static void process_launch_networking(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "networking"), argv)) {
+            process_arguments_networking(world, argv, 3);
+        }
+    }
+}
+
 void import_networking(ecs* world) {
     zox_module(networking);
     zoxd_components_networking(world);
     zoxd_systems_networking(world);
-    add_hook_terminal_command(process_arguments_networking);
+    static const char* launch_args[] = { "-x", "--server", "--client", "--offline", "--online", "--net-port", "--fake-packets", "--lan" };
+    spawn_launch_args(world, zox_lookup(world, "networking"), launch_args, 8);
+    zox_on_add(process_launch_networking, [none] args.ArgInvoke);
     add_hook_on_boot(on_boot_networking);
     add_hook_spawn_prefabs(spawn_prefabs_networking);
 #ifdef zox_tests

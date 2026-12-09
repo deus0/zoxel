@@ -31,6 +31,16 @@ void module_dispose_apps(ecs* world, void* ctx) {
     dispose_hook_gpu_restore();
 }
 
+static void process_launch_apps(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "apps"), argv)) {
+            process_arguments_apps(world, argv, 3);
+        }
+    }
+}
+
 void import_apps(ecs* world) {
     zox_module(apps);
     initialize_hook_gpu_dispose();
@@ -38,7 +48,11 @@ void import_apps(ecs* world) {
     zox_module_dispose(module_dispose_apps);
     zox_components_apps(world);
     zox_systems_apps(world);
-    add_hook_terminal_command(process_arguments_apps);
+    static const char* launch_args[] = { "-z", "--headless", "-w", "--windowed", "-f", "--fullscreen", "-g", "--halfscreen",
+        "-s", "--splitscreen", "--vsync", "--enablevsync", "--disablevsync", "--novsync", "--background", "--sounds",
+        "--nodecor", "--1080p", "--nohud", "--noui", "--noskybox", "--gles" };
+    spawn_launch_args(world, zox_lookup(world, "apps"), launch_args, 22);
+    zox_on_add(process_launch_apps, [none] args.ArgInvoke);
     add_hook_spawn_prefabs(zox_prefabs_apps);
     add_hook_spawn_prefabs(zox_apps_events);
 #ifdef zox_sdl

@@ -34,11 +34,22 @@ static void process_arguments_stats(ecs* world, char* args[], int count) {
     }
 }
 
+static void process_launch_stats(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "stats"), argv)) {
+            process_arguments_stats(world, argv, 3);
+        }
+    }
+}
+
 void import_stats(ecs* world) {
     zox_module(stats);
     zox_components_stats(world);
     zox_systems_stats(world);
-    add_hook_terminal_command(process_arguments_stats);
+    spawn_launch_arg(world, zox_lookup(world, "stats"), "--nouis");
+    zox_on_add(process_launch_stats, [none] args.ArgInvoke);
     add_hook_spawn_prefabs(spawn_prefabs_stats);
     add_hook_spawn_prefabs(zox_events_stats);
     zox_add_module(statsui);
