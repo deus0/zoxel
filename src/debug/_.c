@@ -14,8 +14,21 @@ void dispose_debug(ecs* world, void* ctx) {
     dispose_amd();
 }
 
+static void process_launch_debug(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        char* argv[3];
+        if (launch_argument(world, it->entities[i], zox_lookup(world, "debug"), argv) &&
+            !strcmp(argv[1], "--camera-gizmos")) {
+            zox_camera_gizmos = 1;
+        }
+    }
+}
+
 void import_debug(ecs* world) {
     zox_module(debug);
+    spawn_launch_arg(world, zox_lookup(world, "debug"), "--camera-gizmos");
+    zox_on_add(process_launch_debug, [none] args.ArgInvoke);
 #ifdef zox_debug
     zox_on_add(sound_debug_event, [in] sounds.SoundData, [none] sounds.Sound, [none] core.Dirty);
 #endif

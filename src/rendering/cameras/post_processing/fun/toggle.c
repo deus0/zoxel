@@ -1,4 +1,12 @@
-extern void add_prefab_post_processing(ecs* world, entity e);
+void add_prefab_post_processing(ecs* world, entity e) {
+    if (!e) {
+        return;
+    }
+    zox_setv(e, CameraBlur, main_menu_blur);
+    zox_setv(e, CameraVignette, main_menu_vignette);
+    zox_setv(e, CameraTint, 0);
+    zox_setv(e, CameraLids, 0);
+}
 
 static void camera_set_post_processing(ecs* world, entity camera, byte enabled, byte effects, byte prefab) {
     if (!zox_valid(camera)) {

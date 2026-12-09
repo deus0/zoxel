@@ -1,6 +1,3 @@
-extern byte zox_maps_flip_x;
-extern byte zox_maps_flip_z;
-
 // a map piece's texture: its tunk's top down colours (tunk_map_colors), flipped as maps are
 void tunk_texture_system(iter* it) {
     zox_sys_on_begin();

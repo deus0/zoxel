@@ -6,6 +6,7 @@ zox_tag(SettingVodeGizmos);
 zox_tag(SettingLightGizmos);
 zox_tag(SettingGravityGizmos);
 zox_tag(SettingIntersectGizmos);
+zox_tag(SettingCameraGizmos);
 
 static void gizmos_settings_spawn(iter* it) {
     zox_sys_world();
@@ -31,6 +32,9 @@ static void gizmos_settings_spawn(iter* it) {
         const entity intersect = spawn_setting_byte(world, app, "Intersects", zox_dbg_intersect);
         setting_tags(world, intersect, zox_id(SettingTabDebug), zox_id(SettingIntersectGizmos));
         zox_add(intersect, SettingGizmo);
+        const entity cameras = spawn_setting_byte(world, app, "Camera Gizmos", zox_camera_gizmos);
+        setting_tags(world, cameras, zox_id(SettingTabDebug), zox_id(SettingCameraGizmos));
+        zox_add(cameras, SettingGizmo);
     }
 }
 
@@ -84,6 +88,9 @@ static void gizmos_settings_apply(iter* it) {
             set_gravity_gizmos(world, value);
         } else if (zox_has(setting, SettingIntersectGizmos)) {
             set_intersect_gizmos(world, value);
+        } else if (zox_has(setting, SettingCameraGizmos)) {
+            zox_camera_gizmos = value;
+            zox_set_enabled(camera_planes_draw_system, value);
         }
     }
 }
@@ -144,6 +151,13 @@ static void register_gizmos_settings(ecs* world) {
     zoxd_nf_tag(SettingLightGizmos);
     zoxd_nf_tag(SettingGravityGizmos);
     zoxd_nf_tag(SettingIntersectGizmos);
+    zoxd_nf_tag(SettingCameraGizmos);
+    zox_system_1(
+        camera_planes_draw_system,
+        zoxp_spawn,
+        [in] cameras.CameraPlanes,
+    );
+    zox_set_enabled(camera_planes_draw_system, zox_camera_gizmos);
     // Main thread: create debugger children for newly streamed targets.
     zox_system_1(bounds_debugger_system, zoxp_spawn, 0);
     zox_set_enabled(bounds_debugger_system, 0);

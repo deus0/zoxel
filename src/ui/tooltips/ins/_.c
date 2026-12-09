@@ -1,5 +1,3 @@
-extern entity spawn_label(ecs *world, entity prefab, entity parent, int2 position, float2 anchor, byte2 padding, const char* text, byte font_size, byte alignment, byte layer, color fill, color fillo, color font_fill, color font_fillo);
-
 color tooltip_fill = color_white;
 color tooltip_fillo = color_black;
 color tooltip_font_fill = color_black;

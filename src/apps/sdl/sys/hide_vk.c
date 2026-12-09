@@ -1,5 +1,3 @@
-extern void hide_virtual_keyboard(SDL_Window*);
-
 // NOTE: Used on FLX1S because phosh keeps putting it there!
 void hide_virtual_keyboard_system(iter* it) {
     zox_sys_on_begin();

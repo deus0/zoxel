@@ -49,8 +49,9 @@ static byte zox_tst_gizmo_settings_ready(ecs* world) {
     const entity gravity = zox_get_child_by_id(world, main_app, zox_id(SettingGravityGizmos));
     const entity lights = zox_get_child_by_id(world, main_app, zox_id(SettingLightGizmos));
     const entity bones = zox_get_child_by_id(world, main_app, zox_id(SettingBoneGizmos));
-    zox_tst_check(gravity && lights && bones, "app should register gizmo settings including Bone Gizmos");
-    if (!gravity || !lights || !bones) {
+    const entity cameras = zox_get_child_by_id(world, main_app, zox_id(SettingCameraGizmos));
+    zox_tst_check(gravity && lights && bones && cameras, "app should register gravity, light, bone and camera gizmo settings");
+    if (!gravity || !lights || !bones || !cameras) {
         return 1;
     }
 
@@ -62,6 +63,9 @@ static byte zox_tst_gizmo_settings_ready(ecs* world) {
     on_new_settings_toggle_toggled(world, &(ToggleEventData) { .e = gravity_row, .value = enable });
     zox_tst_check(zox_debug_gravity == enable && zox_is_enabled(zox_id(gravity_debug_system)) == enable,
         "the gravity setting should enable or disable the visualization system");
+    set_app_setting_byte(world, main_app, "Camera Gizmos", 1);
+    zox_tst_check(zox_camera_gizmos && zox_is_enabled(zox_id(camera_planes_draw_system)),
+        "Camera Gizmos should enable the camera plane system");
 
     const entity panel = spawn_menu_terminal(world, canvas);
     const entity field = zox_get_child_by_id(world, panel, zox_id(TextInput));

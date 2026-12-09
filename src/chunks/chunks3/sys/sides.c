@@ -135,7 +135,6 @@ static inline byte chunk_side_depth(ecs* world, entity chunk) {
 
 static inline byte chunk_active_depth(ecs* world, entity chunk);
 static inline uint chunk_draw_revision(ecs* world, entity chunk);
-extern byte zox_chunks3_atomic_transitions;
 
 // what a mesh built without a plan (MeshBorderDepths) reads of a neighbour: with atomic swaps the depth it shows
 //  (chunk_active_depth), as a plan would; a swap replaces the meshes round it itself (transition.c). Open while it

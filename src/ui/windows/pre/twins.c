@@ -4,10 +4,6 @@
 //  - the bases are Elements too: selection, clicking and active states (ui/interaction) are every element's
 entity prefab_element3_twin;     // the 3D twins' base element: later modules make theirs on it (render textures)
 entity prefab_frame3_twin;       // and their base frame (tooltips)
-extern entity prefab_header;
-extern entity prefab_body;
-extern entity prefab_grid;
-extern entity prefab_close_button;
 
 static inline void prefab3_twin(ecs* world, entity prefab, entity twin) {
     if (zox_valid(prefab) && zox_valid(twin)) {

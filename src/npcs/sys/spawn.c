@@ -1,4 +1,3 @@
-extern void on_spawned_character3_npc(ecs*, entity);
 uint total_spawned_npcs_count = 0;
 // npcs a frame at most: each brings its children (stats, body, skeleton, label), chunks streaming in together
 //  spawned many in one frame (lag spikes), the rest of the chunks spawn theirs next frame

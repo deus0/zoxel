@@ -1,4 +1,3 @@
-extern void on_click_input_field(ecs*, ClickEventData);   // fun/input.c, after this
 static inline int2 calculate_header_size(
     byte length,
     byte font_size,

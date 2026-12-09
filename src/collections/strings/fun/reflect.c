@@ -1,7 +1,5 @@
 #ifdef flecs_profiler
 
-extern char* convert_zext_to_text(const byte*, byte);
-
 static int zox_text_serialize(
     const ecs_serializer_t* serializer,
     const void* ptr

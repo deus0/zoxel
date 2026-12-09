@@ -4,6 +4,12 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-09
+- [x] Extern cleanup removed redundant declarations across Apps, Chunks, Collections, Debug, Lights, Maps, Plots,
+  Rendering and UI, plus an unused NPC declaration. `spawn_label` moved to Texts, breaking the Tooltip/Elements2 order cycle;
+  the post-processing prefab helper moved beside its caller; window prefab globals precede their uses. The dependency probe
+  reports no candidate cycles. Camera plane drawing is restored under Debug behind a `Camera Gizmos` setting and
+  `--camera-gizmos`, using the existing expiring line entities; its regression passes 14. Strings, list order, tooltips and
+  boot regressions pass
 - [x] `InitializeEvent` listener arrays are gone: all 17 source registrations plus Zoxel's game registration now use
   module-owned observers on the app's `Initialize`. The fixed-array `zoxc_listener` macro, component, inheritance rule,
   dispatcher system and generated declarations are deleted; no replacement callback list exists. Settings spawn/apply/restart,

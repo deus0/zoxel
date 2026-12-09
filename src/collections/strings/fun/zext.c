@@ -1,5 +1,3 @@
-extern char* convert_zext_to_text(const byte*, byte);
-
 #define zoxc_text(T) \
     zoxc_arrayd(T, byte)
 

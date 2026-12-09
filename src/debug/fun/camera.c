@@ -1,4 +1,16 @@
-// extern void spawn_line3(ecs *world, const float3 a, const float3 b, const color_rgb line_color);
+byte zox_camera_gizmos = 0;
+
+void camera_planes_draw_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(CameraPlanes);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_i(CameraPlanes, planes);
+        draw_planes(world, planes->value, 6);
+    }
+    zox_sys_on_end();
+} zoxd_system(camera_planes_draw_system);
 
 /*void debug_transform(ecs *world, const float4x4 mat) {
     // Draw lines to represent the view matrix

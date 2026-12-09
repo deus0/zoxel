@@ -1,14 +1,14 @@
-#include "window.c"
-#include "header.c"
-#include "body.c"
-#include "close_button.c"
-#include "twins.c"
-
 entity prefab_window;
 entity prefab_window_textured;
 entity prefab_header;
 entity prefab_body;
 entity prefab_close_button;
+
+#include "window.c"
+#include "header.c"
+#include "body.c"
+#include "close_button.c"
+#include "twins.c"
 
 void prefabs_add_windows_raycaster(ecs *world, entity e) {
     zox_setv(e, WindowTarget, 0);

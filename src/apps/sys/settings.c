@@ -1,5 +1,3 @@
-extern entity main_app;
-
 
 void zox_toggle_fullscreen(ecs *world) {
     fullscreen = !fullscreen;

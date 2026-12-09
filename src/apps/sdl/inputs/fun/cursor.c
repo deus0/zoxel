@@ -15,7 +15,6 @@ float4 Uint32ToFloat4(Uint32 color) {
     return result;
 }
 
-extern color float4_to_color(const float4 input);
 
 // Function to create a cursor from an SDL texture
 SDL_Cursor* create_sdl_cursor(const char* path, const int2 hotspot) {

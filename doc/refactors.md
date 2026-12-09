@@ -31,7 +31,7 @@ The bigger, current ones, with the most detail.
 - merge mesh building code from colored voxes and terrain vox
 	- uv placement would be a seperate system
 - refactor rest of byte / state components into using tags, if can be reduced
-- Remove the `extern` uses (~200 `extern` declarations in src and gam): a module calling a later module's function
+- Remove the remaining `extern` uses (100 in src after the first cleanup): a module calling a later module's function
   through an `extern` means the code is in the wrong module or the wrong order. Move each function to the module
   that owns it (or the call to a later module, an observer there), so the include order (src/modules.c, each _.c)
   is enough and no `extern` is needed

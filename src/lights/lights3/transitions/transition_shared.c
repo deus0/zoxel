@@ -1,6 +1,3 @@
-extern byte zox_chunk_lighting_busy(ecs*, entity);
-extern byte zox_chunk_mesh_lighting_busy(ecs*, entity);
-extern byte zox_chunk_lights_settling(ecs*, entity);
 
 // a chunk relighting or generating (its voxels, or again finer for a lod: ChunkLodDirty generate, generating): its
 //  shown meshes hold (BuildDisabled), relit at their old depth they flickered dark, meshed from half made voxels they
