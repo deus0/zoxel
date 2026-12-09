@@ -26,7 +26,6 @@
 #include "logs/_.c"
 #include "dat/_.c"
 #include "dat/color_rgb.c"
-#include "../base/collections/macros/_.c"
 #include "../collections/arrays/_.h"
 #include "maths/_.c"
 #include "flecs/_.c"

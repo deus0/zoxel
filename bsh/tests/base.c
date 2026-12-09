@@ -28,7 +28,7 @@ void zox_tst_check(byte condition, const char* format, ...) {
     fputc('\n', stderr);
 }
 
-#include "../../src/base/collections/macros/dynamic_array.c"
+#include "../../src/_/dat/dynamic_array.c"
 zoxel_dynamic_array(int)
 create_array_d_has(int)
 #include "../../src/collections/tst/dynamic_arrays.c"

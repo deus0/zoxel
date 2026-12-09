@@ -7,7 +7,7 @@ trap 'rm -rf -- "$fixture"' EXIT
 mkdir -p "$fixture"/{bsh/devops,src}
 cp bsh/build_headers.sh "$fixture/bsh/"
 cp bsh/devops/component_interface.sh "$fixture/bsh/devops/"
-cp -R src/_ src/base src/collections src/maths src/transforms "$fixture/src/"
+cp -R src/_ src/collections src/maths src/transforms "$fixture/src/"
 cp src/{defines,includes}.c "$fixture/src/"
 ln -s "$PWD/inc" "$fixture/inc"
 cd "$fixture"
