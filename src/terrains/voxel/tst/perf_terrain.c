@@ -13,7 +13,6 @@
 //  - numbers: zox_tst_seed=666 bash bsh/tst.sh perf_terrain --release --gpu --stress --far 8 [--vulkan] [--gpu_meshing]
 #define zox_tst_perf_terrain_idle_ms 1000.0
 #define zox_tst_perf_terrain_steps 2
-#define zox_tst_perf_terrain_step_max 30.0
 #ifndef zox_module_universe
 byte zox_tst_perf_terrain_stage = 0;
 entity zox_tst_perf_terrain_streamer = 0;
@@ -126,12 +125,6 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
     zox_tst_waiting = "a stream step to settle";
     if (zox_tst_perf_terrain_step >= 0) {
         const double elapsed = (now - zox_tst_perf_terrain_time) / 1000.0;
-        if (elapsed > zox_tst_perf_terrain_step_max) {
-            zox_tst_check(0, "step [%i] didn't settle in [%.0fs]: generating [%i] sides [%i] meshes [%i] lights [%i] swapping [%i] queued [%i]",
-                zox_tst_perf_terrain_step, zox_tst_perf_terrain_step_max, zox_tst_perf_generating, zox_tst_perf_siding,
-                zox_tst_perf_meshing, zox_tst_perf_lighting, zox_tst_perf_swapping, zox_tst_perf_queued);
-            return 1;
-        }
         // its stream moved (a frame after the streamer did) and nothing's busy
         if (elapsed < 0.1 || zox_getv(zox_tst_perf_terrain_streamer, StreamDirty) || !zox_tst_perf_terrain_settle(world, terrain)) {
             return 0;

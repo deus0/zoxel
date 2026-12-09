@@ -8,6 +8,7 @@ void zox_systems_render_textures(ecs* world) {
         [in] cameras.ScreenToCanvas, [none] cameras.Camera);
     zox_on_add(screen_render_texture_camera_event,
         [in] cameras.ScreenToCanvas, [none] cameras.Camera, [none] core.Dirty);
+    zox_on_add(screen_render_texture_material_event, [none] rendering.MaterialReady, [none] rendering2.MaterialBlur);
     zox_on_add(screen_render_texture_canvas_event, [none] layouts.Canvas, [none] core.Dirty);
     zox_system(
         screen_render_texture_system,

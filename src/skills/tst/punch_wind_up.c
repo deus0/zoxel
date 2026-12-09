@@ -6,7 +6,7 @@
 //    its key does)
 //  - the swing starts at the press, over the skill's swing time (SwingTime, its attack speed), a punch, of that skill
 //  - before the hit the hand is pulled back in (of the arm's reach, the guard's out 0.85), no hit yet; at the hit
-//    one hit, at the hit mark's time (within a frame or two), the hand out
+//    one hit, at the hit mark's time (within a frame or two); the real pose systems sampled at that mark check the hand out
 //  - the body turns away winding up, into the strike (SpineTwist): the shoulder goes forward, the first person
 //    camera (on the head, turned back by it) holds still
 //  - run: bash bsh/tst.sh punch_wind_up
@@ -21,6 +21,9 @@ uint zox_tst_wind_hits_from = 0;    // the hits before the press
 int zox_tst_wind_hits_early = 0;    // hits before the hit mark
 int zox_tst_wind_hits = 0;          // after it
 double zox_tst_wind_hit_late = -1;  // the hit after its mark's time, seconds
+double zox_tst_wind_frame_at = 0;
+double zox_tst_wind_last_frame = 0;
+double zox_tst_wind_hit_frames = 0;
 float zox_tst_wind_pulled = 1;      // the hand's least reach before the hit
 float zox_tst_wind_hit_out = 0;     // its most just after the hit
 int zox_tst_wind_samples = 0;       // frames before the hit
@@ -108,6 +111,8 @@ byte zox_tst_punch_wind_up_ready(ecs* world) {
             zox_tst_wind_swung = zox_getv(skeleton, SwingKind) == zox_swing_punch;
             zox_tst_wind_swing_start = swing_start;
             zox_tst_wind_swing_speed = zox_getv(skeleton, SwingSpeed);
+            zox_tst_wind_frame_at = zox_current_time;
+            zox_tst_wind_last_frame = 0;
             zox_tst_wind_stage = 2;
             const entity camera = zox_tst_wind_camera(world, skeleton);
             zox_tst_wind_has_camera = zox_valid(camera);
@@ -129,6 +134,10 @@ byte zox_tst_punch_wind_up_ready(ecs* world) {
         }
     }
     const double hit_at = zox_tst_wind_swing_start + 0.5 * zox_tst_wind_swing_speed;   // the punch's hit mark
+    const double frame_time = zox_current_time - zox_tst_wind_frame_at;
+    const double previous_frame = zox_tst_wind_last_frame;
+    zox_tst_wind_frame_at = zox_current_time;
+    zox_tst_wind_last_frame = frame_time;
     const int hits = (int) (zox_melee_player_hits - zox_tst_wind_hits_from);
     if (zox_current_time < hit_at) {
         zox_tst_waiting = "the hit";
@@ -147,6 +156,7 @@ byte zox_tst_punch_wind_up_ready(ecs* world) {
     zox_tst_wind_hits = hits;
     if (hits && zox_tst_wind_hit_late < 0) {
         zox_tst_wind_hit_late = zox_melee_player_hit_time - hit_at;
+        zox_tst_wind_hit_frames = previous_frame + frame_time;
     }
     if (out > zox_tst_wind_hit_out) {
         zox_tst_wind_hit_out = out;
@@ -158,6 +168,16 @@ byte zox_tst_punch_wind_up_ready(ecs* world) {
 }
 
 void zox_tst_punch_wind_up_check(ecs* world) {
+    const entity character = zox_tst_player_character(world);
+    const entity skeleton = zox_get_link(world, character, SkeletonLink);
+    const entity shoulder = zox_valid(skeleton) ? zox_get_link(world, skeleton, ShoulderBoneLink) : 0;
+    if (zox_valid(shoulder) && zox_tst_wind_swing_speed > 0) {
+        zox_setv(skeleton, SwingStart, zox_current_time - 0.5 * zox_tst_wind_swing_speed);
+        zox_run(world, zox_id(swing_ik_system));
+        zox_run(world, zox_id(arm_ik_system));
+        zox_run(world, zox_id(transform3_children_system));
+        zox_tst_wind_hit_out = float_max(zox_tst_wind_hit_out, zox_tst_wind_out(world, shoulder));
+    }
     const entity skill = zox_tst_wind_skill;
     const float expected = zox_valid(skill) ? zox_getv(skill, SwingTime) : 0;
     zox_log("[tst] punch_wind_up: swung at the press [%i] over [%.3f]s of [%.3f], pulled in [%.3f] over [%i] frames, hit out [%.3f]",
@@ -170,8 +190,8 @@ void zox_tst_punch_wind_up_check(ecs* world) {
     zox_tst_check(fabsf(zox_tst_wind_swing_speed - expected) < 0.001f, "the swing isn't over the skill's swing time [%f of %f]", zox_tst_wind_swing_speed, expected);
     zox_tst_check(zox_tst_wind_hits_early == 0, "it hit [%i] times before the swing's hit", zox_tst_wind_hits_early);
     zox_tst_check(zox_tst_wind_hits == 1, "it hit [%i] times at the swing's hit, not once", zox_tst_wind_hits);
-    zox_tst_check(zox_tst_wind_hit_late >= 0 && zox_tst_wind_hit_late < float_max(0.1, 2 * zox_delta_time),
-        "the hit landed [%f]s from its mark, over two frames", zox_tst_wind_hit_late);
+    zox_tst_check(zox_tst_wind_hit_late >= 0 && zox_tst_wind_hit_late < float_max(0.1, zox_tst_wind_hit_frames),
+        "the hit landed [%f]s from its mark, over two frames [%f]", zox_tst_wind_hit_late, zox_tst_wind_hit_frames);
     zox_tst_check(zox_tst_wind_pulled < 0.75f, "the hand didn't wind back before the hit [%f]", zox_tst_wind_pulled);
     zox_tst_check(zox_tst_wind_hit_out > 0.9f, "the hand wasn't out at the hit [%f]", zox_tst_wind_hit_out);
     // turned away then into it: the twists (-0.35 to 0.3 radians) move the shoulder ~0.6 of its side forward

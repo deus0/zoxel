@@ -49,11 +49,11 @@ byte zox_tst_sdl_alt_tab_ready(ecs* world) {
     }
     if (zox_tst_sat_stage == 1) {
         zox_tst_waiting = "the minimize";
-        if (zox_tst_sat_frames < 4) {
-            return 0;
-        }
         zox_tst_sat_froze = !rendering && minimized;
         zox_tst_sat_unlocked = zox_getv(zox_tst_sat_mouse, MouseLock) == 0;
+        if (!zox_tst_sat_froze || !zox_tst_sat_unlocked) {
+            return 0;
+        }
         // back in: only focus, no restored (as wayland)
         zox_tst_sat_push(world, SDL_EVENT_WINDOW_FOCUS_GAINED);
         zox_tst_sat_stage = 2;
@@ -61,13 +61,23 @@ byte zox_tst_sdl_alt_tab_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the focus back";
-    if (zox_tst_sat_frames < 10) {
-        return 0;
-    }
     zox_tst_sat_rendering = rendering && !minimized;
     zox_tst_sat_time = updating_time;
     zox_tst_sat_relocked = zox_getv(zox_tst_sat_mouse, MouseLock) == 1;
-    return 1;
+    static double trace_at = 0;
+    static byte traced = 0;
+    if (!trace_at) {
+        trace_at = zox_current_time;
+    }
+    if (!traced && zox_current_time - trace_at > 2) {
+        traced = 1;
+        SDL_Window* window = zox_getv(main_app, SDLWindow);
+        zox_log("[tst] focus wait: rendering [%i] minimized [%i] time [%i] lock [%i] saved [%i] free [%i] flags [%lu]",
+            rendering, minimized, updating_time, zox_getv(zox_tst_sat_mouse, MouseLock),
+            zox_has(zox_tst_sat_mouse, MouseLockOnFocus), zox_getv(zox_tst_sat_mouse_free, MouseLock),
+            (unsigned long) SDL_GetWindowFlags(window));
+    }
+    return zox_tst_sat_rendering && zox_tst_sat_time && zox_tst_sat_relocked && !zox_getv(zox_tst_sat_mouse_free, MouseLock);
 }
 
 void zox_tst_sdl_alt_tab_check(ecs* world) {

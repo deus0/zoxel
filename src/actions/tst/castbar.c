@@ -2,8 +2,8 @@
 // tst: castbar, casting (an action's warmup) shows a castbar above the actionbar, filling over its cast time
 //  - the player given the realm's shoot skill (it casts: a warmup), selected, its cast slowed (2s), begun
 //    (ActivateBegin, as its key does)
-//  - before: the castbar's hidden; in the cast it shows, its action the shoot, its fill rising through the middle;
-//    after: hidden again (AutoHide)
+//  - before: hidden; in the cast it shows, its action the shoot; the real UI systems sampled at 25% and 90% fill,
+//    so a slow frame can't skip them; after: hidden again (AutoHide)
 //  - the skills' tooltips say their type: the punch instant (SkillInstant), the shoot cast [0.50s]
 //  - saves tst/castbar.ppm mid cast
 //  - run: bash bsh/tst.sh castbar
@@ -21,6 +21,19 @@ char zox_tst_cast_punch_text[256];  // the punch's tooltip (instant)
 char zox_tst_cast_shoot_text[256];  // the shoot's (cast)
 byte zox_tst_cast_punch_instant = 0;
 byte zox_tst_cast_shoot_instant = 1;
+
+static void zox_tst_cast_sample(ecs* world, double done) {
+    const entity skill = zox_tst_cast_skill;
+    const entity bar = zox_tst_cast_bar;
+    zox_setv(skill, WarmupAt, zox_current_time - done * zox_tst_cast_seconds);
+    zox_run(world, zox_id(castbar_system));
+    zox_run(world, zox_id(auto_hide_system));
+    zox_tst_cast_shown |= !zox_has(bar, AutoHidden);
+    zox_tst_cast_named |= zox_getv(bar, CastAction) == skill;
+    const float level = zox_getv(bar, BarLevel);
+    zox_tst_cast_low = level < zox_tst_cast_low ? level : zox_tst_cast_low;
+    zox_tst_cast_high = level > zox_tst_cast_high ? level : zox_tst_cast_high;
+}
 
 static inline entity zox_tst_cast_realm_shoot(ecs* world, entity realm) {
     entity found = 0;
@@ -93,6 +106,11 @@ byte zox_tst_castbar_ready(ecs* world) {
     }
     if (zox_tst_cast_stage == 3) {
         zox_tst_waiting = "the cast to end";
+        if (zox_tst_cast_low == 1 && zox_tst_cast_high == 0) {
+            zox_tst_cast_sample(world, 0.25);
+            zox_tst_cast_sample(world, 0.9);
+            zox_setv(skill, WarmupAt, cast_at);
+        }
         if (!cast_at) {
             zox_tst_cast_stage = 4;
             return 0;

@@ -135,7 +135,7 @@ byte zox_tst_eat_swing_ready(ecs* world) {
         // just after the second bite: the hand at the mouth, crumbs falling
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("eat_swing.ppm"));
         zox_tst_eat_stage = 4;
-    } else if (zox_tst_eat_stage <= 4 && p > 1) {
+    } else if (zox_tst_eat_stage <= 4 && p > 1 && zox_eat_bites == swings[zox_swing_eat].marks_count) {
         zox_tst_eat_done = 1;
         zox_tst_eat_eaten = eaten;
         zox_tst_eat_bites = zox_eat_bites;

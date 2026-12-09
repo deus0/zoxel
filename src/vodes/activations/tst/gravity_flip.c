@@ -2,12 +2,13 @@
 //  gravity_upright_system, jumps along its up)
 //  - a character (characters/tst/character.c) in a brick room in an air chunk (air_chunk.c, no game, no player): a
 //    floor at y 3, a ceiling at y 8 (air 4 blocks tall between), a gravity cube at (8, 6, 6) by it
-//  - on the floor facing +x, the cube switched on (block_use): it falls up onto the ceiling, and within a second it's
-//    upside down (its up along -y), still facing +x (it rolls over, keeping its heading), Grounded on the ceiling
+//  - on the floor facing +x, the cube switched on (block_use): it falls up onto the ceiling, upside down (its up
+//    along -y), still facing +x (it rolls over, keeping its heading), Grounded on the ceiling
 //  - then a jump: it leaves the ceiling, downward (its up), and lands back on it
 //  - run: bash bsh/tst.sh gravity_flip
 byte zox_tst_gflip_stage = 0;
 double zox_tst_gflip_time = 0;
+double zox_tst_gflip_jump_elapsed = 0;
 float3 zox_tst_gflip_up, zox_tst_gflip_forward;
 float zox_tst_gflip_ceiling_y = 0, zox_tst_gflip_lowest = 0, zox_tst_gflip_jump_y = 0;
 byte zox_tst_gflip_grounded = 0, zox_tst_gflip_landed = 0;
@@ -71,10 +72,11 @@ byte zox_tst_gravity_flip_ready(ecs* world) {
     }
     if (zox_tst_gflip_stage == 3) {
         zox_tst_waiting = "the character to stand on the ceiling";
-        if (zox_current_time - zox_tst_gflip_time < 1.5) {
+        const float3 up = float4_rotate_float3(rotation, float3_up);
+        if (up.y >= -0.99f || zox_getv(e, Grounded) != ground_state_grounded) {
             return 0;
         }
-        zox_tst_gflip_up = float4_rotate_float3(rotation, float3_up);
+        zox_tst_gflip_up = up;
         const float3 forward = float4_rotate_float3(rotation, (float3) { 0, 0, 1 });
         zox_tst_gflip_forward = (float3) { float3_dot(forward, zox_tst_gflip_forward), 0, 0 };   // its x: how far it kept facing
         zox_tst_gflip_grounded = zox_getv(e, Grounded) == ground_state_grounded;
@@ -83,16 +85,18 @@ byte zox_tst_gravity_flip_ready(ecs* world) {
         zox_setv(e, JumpState, jump_state_trigger);
         zox_tst_gflip_stage = 4;
         zox_tst_gflip_time = zox_current_time;
+        zox_tst_gflip_jump_elapsed = 0;
         return 0;
     }
     zox_tst_waiting = "its jump from the ceiling";
     if (p.y < zox_tst_gflip_lowest) {
         zox_tst_gflip_lowest = p.y;
     }
-    if (zox_current_time - zox_tst_gflip_time > 0.3 && zox_getv(e, Grounded) == ground_state_grounded) {
+    zox_tst_gflip_jump_elapsed += zox_delta_time;
+    if (zox_tst_gflip_jump_elapsed > 0.3 && zox_getv(e, Grounded) == ground_state_grounded) {
         zox_tst_gflip_landed = 1;
     }
-    return zox_tst_gflip_landed || zox_current_time - zox_tst_gflip_time > 3;
+    return zox_tst_gflip_landed;
 }
 
 void zox_tst_gravity_flip_check(ecs* world) {

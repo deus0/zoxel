@@ -91,8 +91,15 @@ byte zox_tst_sky_day_ready(ecs* world) {
     zox_setv(zox_tst_sky_day_camera, LocalRotation3D, rotation);
     const float3 camera_sun = zox_getv(zox_tst_sky_day_camera, SunDirection);
     const float4 seen = camera_project_point(zox_getv(zox_tst_sky_day_camera, ViewProjectionMatrix), look);
-    if (float3_distance(camera_sun, sun) > 0.0001f || seen.w <= 0 || fabsf(seen.x) + fabsf(seen.y) > 0.0001f ||
-        !zox_getv(zox_tst_sky_day_skybox, MeshGPULink).x)
+    const entity texture = zox_get_link(world, zox_tst_sky_day_camera, RenderTextureLink);
+    byte target_ready = 1;
+    if (zox_has(zox_tst_sky_day_camera, RenderCamera)) {
+        target_ready = zox_getv(zox_tst_sky_day_camera, FrameBufferLink) && zox_getv(zox_tst_sky_day_camera, RenderBufferLink) &&
+            zox_valid(texture) && zox_getv(texture, TextureGPULink) && !zox_has(texture, RenderTextureDirty) &&
+            !zox_has(texture, Initialize) && !zox_has(texture, PreInitialize);
+    }
+    if (!target_ready || float3_distance(camera_sun, sun) > 0.0001f || seen.w <= 0 || fabsf(seen.x) + fabsf(seen.y) > 0.0001f ||
+        !zox_getv(zox_tst_sky_day_skybox, MeshGPULink).x || !zox_getv(zox_tst_sky_day_skybox, MaterialGPULink))
     {
         zox_tst_sky_day_settled = 0;
         return 0;

@@ -1,7 +1,7 @@
 #ifndef zox_module_universe
 // tst: pickup_pop, a dropped item pops: it hops a little away from where it dropped, then rests
 //  - drops an item beside the player (spawn_item_world_from_meta, what block and character drops use)
-//  - mid pop it's above where it dropped (the hop)
+//  - the real pop system runs at its midpoint: above where it dropped, even if a slow frame would skip the apex
 //  - after the pop it rests at the drop's height, moved sideways but within its block, PickupPop removed
 //  - the game camera is the sound listener, the mixer hears from where it is
 //  - run: bash bsh/tst.sh pickup_pop
@@ -45,6 +45,10 @@ byte zox_tst_pickup_pop_ready(ecs* world) {
         zox_tst_pop_pickup = spawn_item_world_from_meta(world, realm, meta, zox_tst_pop_start, item_pickup_scale);
         zox_tst_pop_time = zox_current_time;
         zox_tst_pop_highest = zox_tst_pop_start.y;
+        zox_setv(zox_tst_pop_pickup, PickupPopTime, zox_current_time - pickup_pop_seconds * 0.5);
+        zox_run(world, zox_id(pickup_pop_system));
+        zox_tst_pop_highest = zox_getv(zox_tst_pop_pickup, Position3D).y;
+        zox_setv(zox_tst_pop_pickup, PickupPopTime, zox_current_time);
         zox_tst_pop_stage = 1;
         return 0;
     }

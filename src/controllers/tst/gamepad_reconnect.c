@@ -13,6 +13,7 @@ byte zox_tst_reconnect_screen = 0;     // the disconnect screen, unplugged
 byte zox_tst_reconnect_screen_first = 0;  // on the first player's screen (it shouldn't be)  // the first player's device mode, before
 float3 zox_tst_reconnect_start;
 float zox_tst_reconnect_walked = 0;
+double zox_tst_reconnect_walk_elapsed = 0;
 
 static inline void zox_tst_reconnect_next() {
     zox_tst_reconnect_stage++;
@@ -74,12 +75,14 @@ byte zox_tst_coop_gamepad_reconnect_ready(ecs* world) {
                 return 0;
             }
             zox_tst_reconnect_start = zox_getv(zox_get_link(world, player, CharacterLink), Position3D);
+            zox_tst_reconnect_walk_elapsed = 0;
             zox_tst_reconnect_next();
             return 0;
         case 4:
             zox_tst_waiting = "walking with it";
             zox_tst_pad_stick = (float2) { 0, 1 };
-            if (t < 1.0) {
+            zox_tst_reconnect_walk_elapsed += zox_delta_time;
+            if (zox_tst_reconnect_walk_elapsed < 1.0) {
                 return 0;
             }
             {

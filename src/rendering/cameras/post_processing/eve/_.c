@@ -75,7 +75,9 @@ static void post_processing_viewport_camera_event(iter* it) {
     if (!zox_valid(camera) || !zox_has(camera, Camera3)) {
         return;
     }
-    camera_set_post_processing(world, camera, !zox_disable_post_processing, !zox_has(camera, CameraViewport), 0);
+    if (zox_disable_post_processing) {
+        camera_set_post_processing(world, camera, 0, 0, 0);
+    }
 }
 
 void zox_events_post_processing(ecs* world) {

@@ -28,6 +28,7 @@ double zox_tst_monsters_time = 0;
 float zox_tst_monsters_health = 0;
 float zox_tst_monsters_squash = 1;      // the slime's lowest height scale
 byte zox_tst_monsters_shots = 0;        // squash, leap
+uint zox_tst_monsters_hits_from = 0;
 
 static inline entity zox_tst_realm_slime(ecs* world, entity realm) {
     entity found = 0;
@@ -137,6 +138,7 @@ byte zox_tst_slime_pounce_ready(ecs* world) {
     if (zox_tst_monsters_stage < 2) {
         if (zox_tst_monsters_spawn(world, 1, offsets, facings) && zox_tst_monsters_stage == 1) {
             zox_tst_monsters_health = zox_tst_monsters_player_health(world);
+            zox_tst_monsters_hits_from = zox_melee_hits;
             combat_on_hit(world, zox_tst_monsters[0], zox_tst_player_character(world));
             zox_tst_monsters_time = zox_current_time;
             zox_tst_monsters_stage = 2;
@@ -170,7 +172,30 @@ byte zox_tst_slime_pounce_ready(ecs* world) {
     if (zox_screenshot_request[0]) {
         return 0;
     }
-    return zox_tst_monsters_player_health(world) < zox_tst_monsters_health || zox_current_time - zox_tst_monsters_time > 15;
+    const float health = zox_tst_monsters_player_health(world);
+    if (health < zox_tst_monsters_health) {
+        return 1;
+    }
+    if (zox_current_time - zox_tst_monsters_time <= 15) {
+        return 0;
+    }
+    static byte logged_miss = 0;
+    if (logged_miss) {
+        return 0;
+    }
+    logged_miss = 1;
+    if (zox_valid(e)) {
+        const float3 position = zox_getv(e, Position3D);
+        const float3 player = zox_getv(zox_tst_player_character(world), Position3D);
+        const float3 velocity = zox_getv(e, Velocity3D);
+        const RaycastVoxelData* ray = zox_get(e, RaycastVoxelData);
+        zox_log("[tst] slime pounce miss: distance [%.3f], velocity [%.2f %.2f %.2f], using [%i] released [%i] hit [%i], ray [%i] at [%.3f], target [%s], player [%i], melee hits [%u]",
+            float3_distance(position, player), velocity.x, velocity.y, velocity.z, zox_has(e, SkillUsing),
+            zox_has(e, SkillReleased), zox_has(e, SkillHit), ray ? ray->result : 0, ray ? ray->distance : 0,
+            ray && zox_valid(ray->chunk) ? zox_getn(ray->chunk) : "none",
+            ray && ray->chunk == zox_tst_player_character(world), zox_melee_hits - zox_tst_monsters_hits_from);
+    }
+    return 0;
 }
 
 void zox_tst_slime_pounce_check(ecs* world) {
@@ -178,7 +203,7 @@ void zox_tst_slime_pounce_check(ecs* world) {
     zox_log("[tst] slime_pounce squashed to [%.2f], player health [%.1f] from [%.1f] after [%.1fs]", zox_tst_monsters_squash,
         health, zox_tst_monsters_health, zox_current_time - zox_tst_monsters_time);
     zox_tst_check(zox_tst_monsters_squash < 0.8f, "the slime didn't squash, its height [%.2f]", zox_tst_monsters_squash);
-    zox_tst_check(health < zox_tst_monsters_health, "the slime didn't hurt the player in 15s");
+    zox_tst_check(health < zox_tst_monsters_health, "the slime didn't hurt the player");
 }
 
 byte zox_tst_slime_tentacle_ready(ecs* world) {

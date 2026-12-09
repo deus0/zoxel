@@ -56,9 +56,10 @@ void zox_systems_skills(ecs *world) {
         [in] skills.SkillTarget,
         [in] transforms3.Position3D
     );
+    // after the pre-physics raycast, before physics moves by the leap's kick
     zox_system_1(
         pounce_system,
-        zoxp_spawn,
+        zoxp_update,
         [in] skills.SkillUsing,
         [in] skills.SkillUsedAt,
         [in] transforms3.Position3D,

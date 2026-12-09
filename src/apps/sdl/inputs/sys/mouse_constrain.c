@@ -4,7 +4,9 @@ void sdl_mouse_focus(ecs* world, byte focused) {
             continue;
         }
         if (!focused) {
-            zox_set_tag(e, MouseLockOnFocus, zox_getv(e, MouseLock));
+            if (!zox_has(e, MouseLockOnFocus)) {
+                zox_set_tag(e, MouseLockOnFocus, zox_getv(e, MouseLock));
+            }
             zox_setv(e, MouseLock, 0);
         } else if (zox_has(e, MouseLockOnFocus)) {
             zox_setv(e, MouseLock, 1);

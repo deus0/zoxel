@@ -86,6 +86,20 @@ static entity spawn_viewport_render_texture(ecs* world, entity camera) {
     return texture;
 }
 
+static void screen_render_texture_material_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        if (it->entities[i] != material_render_texture_rgb) {
+            continue;
+        }
+        zox_each_begin(CameraViewport);
+            if (zox_has(e, RenderCamera) && !zox_valid(zox_get_link(world, e, RenderTextureLink))) {
+                spawn_viewport_render_texture(world, e);
+            }
+        zox_each_end();
+    }
+}
+
 static void screen_render_texture_camera_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {

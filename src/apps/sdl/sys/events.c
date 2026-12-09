@@ -25,6 +25,7 @@ void sdl_events_system(iter* it) {
     }
     SDL_PumpEvents();
     SDL_Event event = { 0 };
+    sbyte mouse_focus = -1;
     while (SDL_PollEvent(&event)) {
         if (sdl_event_quit(&event)) {
             engine_end();
@@ -87,7 +88,7 @@ void sdl_events_system(iter* it) {
                 zox_log("SDL Text Input: %s", sdl_event_text(&event));
             }
         } else if (sdl_event_window_focus_gained(&event)) {
-            sdl_mouse_focus(world, 1);
+            mouse_focus = 1;
             enable_time();
             // back from a minimize (fullscreen minimizes on focus loss) too: wayland may never send restored,
             //  and it stayed frozen (not rendering, time paused). Does nothing if nothing was disposed
@@ -113,7 +114,7 @@ void sdl_events_system(iter* it) {
         } else if (sdl_event_window_minimized(&event) ||
             sdl_event_background_entered(&event)
         ) {
-            sdl_mouse_focus(world, 0);
+            mouse_focus = 0;
             opengl_dispose_resources(world);
             if (!background) {
                 disable_time();
@@ -122,7 +123,7 @@ void sdl_events_system(iter* it) {
                 zox_log("App Frozen [%s]", zox_getn(e));
             }
         } else if (sdl_event_window_focus_lost(&event)) {
-            sdl_mouse_focus(world, 0);
+            mouse_focus = 0;
             if (!background) {
                 disable_time();
             }
@@ -142,6 +143,9 @@ void sdl_events_system(iter* it) {
         }
         // handle input events
         update_sdl_input(world, e, event);
+    }
+    if (mouse_focus != -1) {
+        sdl_mouse_focus(world, mouse_focus);
     }
 #ifdef zox_vulkan
     // the swapchain's size is what's drawn: the game's follows it when they differ (android started with sdl's size

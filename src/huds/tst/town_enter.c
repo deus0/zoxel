@@ -84,7 +84,7 @@ byte zox_tst_town_enter_ready(ecs* world) {
     const double since = zox_current_time - zox_tst_te_time;
     if (zox_tst_te_stage == 1) {
         // until it's out (it may start in that town, spawning holds it there a while)
-        if (since < 0.6 || (zox_has(character, InTown) && since < 10)) {
+        if (since < 0.6 || zox_has(character, InTown) || zox_get_link(world, character, TownLink)) {
             return 0;
         }
         zox_tst_te_stage = 2;
@@ -100,23 +100,27 @@ byte zox_tst_town_enter_ready(ecs* world) {
         const char* name = zox_has(zox_tst_te_town, ZoxName) ? zox_getv(zox_tst_te_town, ZoxName) : "Town";
         char expected[96];
         snprintf(expected, sizeof(expected), "Welcome to %s", name);
-        if (strcmp(zox_tst_te_toast, expected) && since < 3) {
+        const byte linked = zox_get_link(world, character, TownLink) == zox_tst_te_town;
+        const int track = zox_tst_te_track(world, realm);
+        if (strcmp(zox_tst_te_toast, expected) || !zox_has(character, InTown) || !linked || track != 1) {
             return 0;
         }
-        zox_tst_te_in = zox_has(character, InTown);
-        zox_tst_te_linked = zox_get_link(world, character, TownLink) == zox_tst_te_town;
-        zox_tst_te_track_in = zox_tst_te_track(world, realm);
+        zox_tst_te_in = 1;
+        zox_tst_te_linked = 1;
+        zox_tst_te_track_in = track;
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("town_enter.ppm"));
         zox_tst_te_stage = 3;
         zox_tst_te_time = zox_current_time;
         return 0;
     }
-    if (since < 0.6) {
+    const byte out = !zox_has(character, InTown) && !zox_get_link(world, character, TownLink);
+    const int track = zox_tst_te_track(world, realm);
+    if (since < 0.6 || !out || track != 0) {
         return 0;
     }
-    zox_tst_te_out = !zox_has(character, InTown);
-    zox_tst_te_unlinked = !zox_get_link(world, character, TownLink);
-    zox_tst_te_track_out = zox_tst_te_track(world, realm);
+    zox_tst_te_out = out;
+    zox_tst_te_unlinked = out;
+    zox_tst_te_track_out = track;
     return 1;
 }
 

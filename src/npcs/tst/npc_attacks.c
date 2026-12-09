@@ -277,10 +277,11 @@ void zox_tst_region_population_check(ecs* world) {
 }
 
 // tst: npc_leash, an npc wandering far from home walks back towards it (ai/sys/wander_system.c)
-//  - its home set 30 units away (+x), wandering 6s it walks towards it (at peace, half a unit a second)
+//  - its home set 30 units away (+x), wandering 6 simulated seconds it walks towards it (at peace, half a unit a second)
 //  - run: bash bsh/tst.sh npc_leash
 entity zox_tst_leash_npc = 0;
 double zox_tst_leash_time = 0;
+double zox_tst_leash_elapsed = 0;
 float zox_tst_leash_start = 0;
 
 static inline float zox_tst_leash_distance(ecs* world, entity npc) {
@@ -322,14 +323,15 @@ byte zox_tst_npc_leash_ready(ecs* world) {
         zox_tst_leash_time = zox_current_time;
         return 0;
     }
+    zox_tst_leash_elapsed += zox_delta_time;
     static int logged = 0;
-    if ((int) (zox_current_time - zox_tst_leash_time) > logged) {
-        logged = (int) (zox_current_time - zox_tst_leash_time);
+    if ((int) zox_tst_leash_elapsed > logged) {
+        logged = (int) zox_tst_leash_elapsed;
         const float3 v = zox_getv(npc, Velocity3D);
         zox_log("[tst] leash [%is] home [%.1f] behaviour [%i] move [%i] velocity [%.2f %.2f %.2f]", logged,
             zox_tst_leash_distance(world, npc), zox_getv(npc, Behaviour), zox_getv(npc, MoveForwards), v.x, v.y, v.z);
     }
-    return zox_current_time - zox_tst_leash_time > 6;
+    return zox_tst_leash_elapsed > 6;
 }
 
 void zox_tst_npc_leash_check(ecs* world) {
@@ -351,6 +353,7 @@ void zox_tst_npc_leash_check(ecs* world) {
 //  - run: bash bsh/tst.sh npc_flee_hurt
 entity zox_tst_flee_npc = 0;
 double zox_tst_flee_time = 0;
+double zox_tst_flee_elapsed = 0;
 float zox_tst_flee_start = 0;
 
 static inline float zox_tst_flee_distance(ecs* world, entity npc) {
@@ -391,7 +394,8 @@ byte zox_tst_npc_flee_hurt_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the hurt npc to run";
-    return zox_current_time - zox_tst_flee_time > 3;
+    zox_tst_flee_elapsed += zox_delta_time;
+    return zox_tst_flee_elapsed > 3;
 }
 
 void zox_tst_npc_flee_hurt_check(ecs* world) {
@@ -491,10 +495,17 @@ byte zox_tst_burn_seen = 0;             // a burn with its streamer on the playe
 byte zox_tst_burn_gone = 0;
 byte zox_tst_burn_trail = 0;            // a shot with its stream
 double zox_tst_burn_elapsed = 0;
+double zox_tst_burn_remaining = 0;
 
 static inline entity zox_tst_burn_on(ecs* world, entity character) {
     entity burns[8];
-    return zox_get_children_by_id(world, character, burns, 8, zox_id(Dot)) ? burns[0] : 0;
+    const uint count = zox_get_children_by_id(world, character, burns, 8, zox_id(Dot));
+    for (uint i = 0; i < count; i++) {
+        if (zox_has(burns[i], Burn)) {
+            return burns[i];
+        }
+    }
+    return 0;
 }
 
 byte zox_tst_shoot_burn_ready(ecs* world) {
@@ -542,24 +553,32 @@ byte zox_tst_shoot_burn_ready(ecs* world) {
             zox_tst_burn_health = 1000000;
             zox_delete(npc);
             zox_tst_burn_time = zox_current_time;
-            zox_tst_burn_elapsed = 0;
+            const entity prefab = zox_get_prefab(world, burn);
+            const double lifetime = zox_getv(prefab, DamageTime);
+            zox_tst_burn_remaining = zox_getv(burn, DestroyInTime);
+            zox_tst_burn_elapsed = lifetime - zox_tst_burn_remaining;
+            zox_log("[tst] burn first seen: lifetime [%.3f], remaining [%.3f], dt [%.3f]", lifetime, zox_tst_burn_remaining, zox_delta_time);
             zox_tst_burn_stage = 3;
         }
         return zox_current_time - zox_tst_burn_time > 15;
     }
     zox_tst_waiting = "the burn to end";
-    zox_tst_burn_elapsed += 0.1;
-    if (!zox_valid(zox_tst_burn_on(world, target))) {
+    zox_tst_burn_elapsed += zox_delta_time;
+    const entity burn = zox_tst_burn_on(world, target);
+    if (zox_valid(burn)) {
+        zox_tst_burn_remaining = zox_getv(burn, DestroyInTime);
+    }
+    if (!zox_valid(burn)) {
         zox_tst_burn_gone = 1;
         zox_tst_burn_health_after = zox_tst_attacks_player_health(world, target);
         return 1;
     }
-    return zox_tst_burn_elapsed > 8 || zox_current_time - zox_tst_burn_time > 15;
+    return zox_tst_burn_elapsed > 8;
 }
 
 void zox_tst_shoot_burn_check(ecs* world) {
-    zox_log("[tst] shoot_burn trail [%i] burn [%i] health [%.2f] to [%.2f] gone [%i] after [%.2f simulated seconds]", zox_tst_burn_trail,
-        zox_tst_burn_seen, zox_tst_burn_health, zox_tst_burn_health_after, zox_tst_burn_gone, zox_tst_burn_elapsed);
+    zox_log("[tst] shoot_burn trail [%i] burn [%i] health [%.2f] to [%.2f] gone [%i] after [%.2f simulated seconds], last remaining [%.3f]", zox_tst_burn_trail,
+        zox_tst_burn_seen, zox_tst_burn_health, zox_tst_burn_health_after, zox_tst_burn_gone, zox_tst_burn_elapsed, zox_tst_burn_remaining);
     zox_tst_check(zox_tst_burn_trail, "no shot had a particle trail");
     zox_tst_check(zox_tst_burn_seen, "the target wasn't burnt with particles off them");
     zox_tst_check(zox_tst_burn_gone && zox_tst_burn_elapsed >= 4.5 && zox_tst_burn_elapsed < 6,

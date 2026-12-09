@@ -4,8 +4,8 @@
 //  - near the player: each tree column of a generated tunk, the voxel above the ground is a trunk and the one
 //    above the trunk's top is leaves, read from whichever chunk holds them
 //  - counts trees crossing a chunk's top (often none: tst vegetation_across draws that case)
-//  - waits for a drawn tree, up to 60s; none (a new player starts in a town, it clears its trees, or water): the
-//    player moved on every 10s, held in the air, its streaming following
+//  - waits for a drawn tree from a fixed origin; none (a town clears its trees, or water): the player moves to four
+//    other places, each after its new stream position has generated, held in the air
 //  - run: bash bsh/tst.sh vegetation_chunks
 int zox_tst_veg_chunks_frames = 0;
 int zox_tst_veg_columns = 0, zox_tst_veg_unloaded = 0, zox_tst_veg_cleared = 0;    // tree columns seen, not loaded, cleared
@@ -91,9 +91,31 @@ static inline int zox_tst_veg_count(ecs* world, int* crossing_out, int* no_leave
 
 double zox_tst_veg_chunks_start = 0;
 byte zox_tst_veg_moved = 0;
+byte zox_tst_veg_positioned = 0;
+
+static int zox_tst_veg_generating(ecs* world) {
+    int busy = 0;
+    zox_each_begin(GenerateTunk);
+        busy += zox_getv(e, GenerateTunk) != 0;
+    zox_each_end();
+    zox_each_begin(GenerateChunk);
+        busy += zox_getv(e, GenerateChunk) != 0;
+    zox_each_end();
+    return busy;
+}
 
 byte zox_tst_vegetation_chunks_ready(ecs* world) {
     if (!zox_tst_player_spawn_ready(world)) {
+        return 0;
+    }
+    if (!zox_tst_veg_positioned) {
+        const entity character = zox_tst_player_character(world);
+        const float scale = zox_getv(local_terrain, BlockScale);
+        zox_add(character, DisableGravity);
+        zox_add(character, DisableMovement);
+        zox_setv(character, Velocity3D, float3_zero);
+        zox_setv(character, Position3D, float3_scale((float3) { 0.5f, 90, 0.5f }, scale));
+        zox_tst_veg_positioned = 1;
         return 0;
     }
     zox_tst_waiting = "a drawn tree in the chunks near the player";
@@ -108,14 +130,24 @@ byte zox_tst_vegetation_chunks_ready(ecs* world) {
     if (zox_tst_veg_count(world, &crossing, &no_leaves) > 0) {
         return 1;
     }
-    // in a town, or by water: moved on every 10s, 64 blocks a new way (one 48 block move ended by water or still in
-    //  the town), held in the air
     const entity character = zox_tst_player_character(world);
-    const int moves = (int) ((zox_current_time - zox_tst_veg_chunks_start) / 10);
-    if (zox_tst_veg_moved < moves && moves <= 4 && zox_valid(character)) {
+    const entity camera = zox_get_link(world, dbg_player, CameraLink);
+    byte streamed = 0;
+    if (zox_valid(camera) && zox_has(camera, StreamPosition)) {
+        const float scale = zox_getv(local_terrain, BlockScale);
+        const int length = octree_size(zox_getv(local_terrain, NodeDepth));
+        const int3 at = real_position_to_chunk_position(zox_getv(camera, Position3D), length, scale);
+        const int3 stream = zox_getv(camera, StreamPosition);
+        streamed = at.x == stream.x && at.z == stream.z && !zox_getv(camera, StreamDirty) && !zox_tst_veg_generating(world);
+    }
+    if (!streamed || zox_tst_veg_unloaded) {
+        return 0;
+    }
+    // in a town, or by water: 64 blocks a new way, held in the air; wait for each new stream before moving again
+    if (zox_tst_veg_moved < 4 && zox_valid(character)) {
         const float scale = zox_getv(local_terrain, BlockScale);
         const float3 ways[4] = { { 64, 0, 0 }, { 0, 0, 64 }, { -64, 0, 64 }, { -64, 0, -64 } };
-        float3 p = float3_add(zox_getv(character, Position3D), float3_scale(ways[moves - 1], scale));
+        float3 p = float3_add(zox_getv(character, Position3D), float3_scale(ways[zox_tst_veg_moved], scale));
         if (!zox_tst_veg_moved) {
             p.y += 24 * scale;
         }
@@ -123,10 +155,11 @@ byte zox_tst_vegetation_chunks_ready(ecs* world) {
         zox_add(character, DisableMovement);
         zox_setv(character, Velocity3D, float3_zero);
         zox_setv(character, Position3D, p);
-        zox_tst_veg_moved = moves;
-        zox_log("[tst] vegetation_chunks no trees yet (a town, water?), moved the player on [%i]", moves);
+        zox_tst_veg_moved++;
+        zox_log("[tst] vegetation_chunks no trees yet (a town, water?), moved the player on [%i]", zox_tst_veg_moved);
+        return 0;
     }
-    return zox_current_time - zox_tst_veg_chunks_start > 60;    // streaming there is slow under load (35s, a full run)
+    return 1;
 }
 
 void zox_tst_vegetation_chunks_check(ecs* world) {

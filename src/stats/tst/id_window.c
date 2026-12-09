@@ -10,12 +10,33 @@ entity zox_tst_id_window = 0;
 char zox_tst_id_before[256];
 char zox_tst_id_after[256];
 
+static byte zox_tst_id_mesh_ready(ecs* world, entity character) {
+    const entity skeleton = get_skeleton(world, character);
+    const entity source = zox_valid(skeleton) ? zox_get_link(world, skeleton, ActiveMesh) : 0;
+    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
+    if (!zox_valid(source) || !zox_valid(head) || !zox_has(source, Mesh) || !mesh_index_count(world, source)) {
+        return 0;
+    }
+    if (zox_has(source, GpuMesh)) {
+        const guint2 buffers = zox_getv(source, MeshGPULink);
+        return buffers.x && buffers.y && zox_getv(source, ColorsGPULink);
+    }
+    const MeshIndicies* indicies = zox_get(source, MeshIndicies);
+    const MeshVertices* vertices = zox_get(source, MeshVertices);
+    const MeshColors* colors = zox_get(source, MeshColors);
+    return indicies && vertices && colors && indicies->value && vertices->value && colors->value;
+}
+
 byte zox_tst_id_window_ready(ecs* world) {
     if (!zox_tst_id_stage) {
         if (!zox_tst_player_spawn_ready(world)) {
             return 0;
         }
         const entity character = zox_tst_player_character(world);
+        if (!zox_tst_id_mesh_ready(world, character)) {
+            zox_tst_waiting = "the character mesh for the mug shot";
+            return 0;
+        }
         character_id_text(world, character, zox_tst_id_before, sizeof(zox_tst_id_before));
         zox_tst_id_window = spawn_player_menu_id(world, dbg_player);
         zox_tst_id_stage = 1;
