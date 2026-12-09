@@ -1,7 +1,7 @@
 // dev builds: logs an error for a gl buffer bound after it was deleted, with where it was bound
 //  (addr2line -f -e <exe> <offset>): a name freed while something still links it draws garbage, or crashes the
 //  driver (nvidia read its missing data from null)
-//  - main thread only, as gl is (gl_thread.c)
+//  - main thread only, as gl is (core platform debug thread.c)
 #ifdef zox_logs
 static byte* zox_gl_buffer_states = NULL;   // by name: 0 never made, 1 made, 2 deleted
 static uint zox_gl_buffer_states_length = 0;

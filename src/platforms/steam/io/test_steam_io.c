@@ -1,9 +1,10 @@
 byte test_read_byte = 255;
 byte test_read_byte2 = 255;
 
-void test_steam_cloud() {
+void test_steam_cloud(ecs* world) {
+    (void) world;
 #ifdef zox_include_steam
-    if (!is_steam_running) {
+    if (!steam_running(world)) {
         // note: sometimes after pushing itll take time before you can activate it
         zox_log(" > steam is not initialized, cannot test steam cloud\n")
         return;

@@ -58,7 +58,7 @@
 #endif
 #if defined(zox_windows) && defined(zox_opengl)   // glew: opengl builds only
     #ifdef zox_logs
-        // every glew gl call checks it's on the main thread (src/_/platforms/tst/gl_thread.c)
+        // every glew gl call checks it's on the main thread (src/_/platforms/dbg/thread.c)
         void zox_gl_thread_check(const char* name);
         void zox_gl_log_last();
         #define GLEW_GET_FUN(x) (zox_gl_thread_check(#x), x)

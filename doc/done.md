@@ -4,6 +4,25 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-10
+- [x] Removed `src/base`: ordinary dynamic-array and zero-memory utilities live beside core's base engine types in
+  `src/_/dat`, while Collections retains Flecs memory components and richer containers. No lower runtime layer or extra
+  declaration scaffold was added. Pure arrays (9 checks), the headless release build and all 16 isolated core shards pass
+- [x] Removed core's fully commented-out `zems` allocator prototype and empty data/type files. A proposed separate-core
+  declaration scaffold was reverted instead of adding long-term bookkeeping. Headless release build and `exit_engine` pass
+- [x] Core platform code keeps only startup CPU/thread helpers and the Windows GL crash history. Browser canvas/pointer
+  helpers and Phosh detection moved into Apps/SDL, and the uncalled platform-debug/Wine helpers were removed. The web
+  release, all five desktop release configurations, Apps isolation and `sdl_window` (6 checks) pass
+- [x] Game-store code is now a real `platforms/steam` Flecs submodule. Steam observes app PreInitialize and spawns a
+  service linked by `AppLink`; existing core `Ready` marks successful initialization instead of a global running flag.
+  Steam owns its module disposal and the optional cloud helper moved out of Saves. Apps and core no longer call or own
+  store lifecycle. Module generation placed Platforms after Apps dynamically. `steam_boot` passes 4 checks in the full
+  game and isolated Platforms module; Saves/Platforms isolation, dependency drift, `boot_menu` (6 checks) and all five
+  supported release builds pass. The SDK, SteamPipe and launch checklist are queued separately in todo.md
+- [x] Core's platform audit moved the Windows `WinMain` shim into Apps and OpenGL deleted-buffer diagnostics into
+  Graphics. Core's remaining thread diagnostics now use `dbg` rather than the misleading `tst` folder. Pathing was already
+  in Saves; the GL thread history stays with core's Windows crash handler rather than adding a backward Graphics call.
+  All five supported release builds, Linux debug/OpenGL with logs, Apps and Graphics isolation, dependency drift and
+  `boot_menu` (6 checks) pass
 - [x] Module dependency generation no longer needs Python. `bsh/devops/module_deps.sh` retains dynamic module discovery,
   four-way GCC compile probes and deterministic registration order; `module_graph.c` owns source scanning, diagnostics,
   isolation and universe selection. The full 5,677-line foundation report is byte-identical, as are the `_`, Collections
@@ -1470,7 +1489,7 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
   drawing its old mesh, but mesh_colors_gpu_system uploaded its new colors alone (MeshColorsDirty from the light
   before): fewer colors than the old vertices (none for an emptied chunk), and nvidia, converting rgb8 vertex colors
   on the cpu, read them from null. Colors alone wait for a mesh's new geometry now (!MeshDirty), the full upload
-  sends both. tst mesh_colors_wait. Found with zox_gl_sync=1 (src/_/platforms/tst/gl_thread.c: a glFinish before
+  sends both. tst mesh_colors_wait. Found with zox_gl_sync=1 (src/_/platforms/dbg/thread.c: a glFinish before
   each gl call, the crash logs the gl calls before it); dev builds also log gl off the main thread and buffers bound
   after they were deleted (gl_buffers.c)
 

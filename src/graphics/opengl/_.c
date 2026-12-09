@@ -17,6 +17,7 @@ byte is_log_opengl = 0;
 #endif
 
 #include "dat/_.c"
+#include "dbg/buffers.c"
 #include "fun/_.c"
 #include "tst/_.c"
 

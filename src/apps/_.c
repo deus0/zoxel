@@ -6,6 +6,7 @@ void zox_sdl_vulkan_lost(void);
 void zox_sdl_vulkan_found(SDL_Window* window);
 #endif
 #include "com/_.c"
+#include "windows/_.c"
 #include "set/_.c"
 #ifdef zox_headless
     #include "headless/_.c"

@@ -3,7 +3,6 @@
 // TODO: Refactor this into a function thats easier to maintain then files since its all repeated
 
 #include "types.c"
-#include "keys.c"
 #include "byte.c"
 #include "byte2.c"
 #include "byte3.c"

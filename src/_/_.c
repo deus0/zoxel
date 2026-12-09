@@ -26,7 +26,6 @@
 #include "logs/_.c"
 #include "dat/_.c"
 #include "dat/color_rgb.c"
-#include "memory/_.c"
 #include "../base/collections/macros/_.c"
 #include "../collections/arrays/_.h"
 #include "maths/_.c"
@@ -35,13 +34,11 @@
 #include "platforms/_.c"
 #include "types/_.c"
 #include "sta/_.c"
-#include "windows/_.c"
 
 // Globals
 byte zox_disable_process_skips = 0;
 
 void module_dispose_zox(ecs *world, void* ctx) {
-    dispose_game_store();
     dispose_component_ids();
 }
 

@@ -1,5 +1,12 @@
 # Mistakes to avoid
 
+## Do not replace Flecs modules with non-Flecs runtime code, 2026-12-10
+
+Core refinement must not create a separate non-Flecs runtime or base-object layer. Runtime behavior belongs in core and
+its Flecs modules so ownership, initialization and future runtime module swapping stay consistent. Pure C helpers can have
+independent tests, but that test boundary must not become a second runtime architecture. Move code to its natural Flecs
+owner when practical and keep the plan consistent with that boundary.
+
 ## Do not centralize module behavior in a boss module, 2026-12-09
 
 Turning Imports into a module that called file, shader and GPU functions across the engine recreated an older manager pattern.

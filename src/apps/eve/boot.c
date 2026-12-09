@@ -5,7 +5,6 @@ void zox_apps_boot(iter* it) {
         spawn_help_arg(world, e);
         saves_settings(world, e);
         sounds_settings(world, e);
-        on_boot_game_store(world, e);
         zox_add(e, Booted);
     }
 }

@@ -152,11 +152,11 @@ The bigger, current ones, with the most detail.
 
 ### Module split (engine refactor)
 
-1. Write `bsh/devops/module_deps.sh` to trace dependencies between modules and generate `src/modules.c`. Show the symbol and source location behind each edge so backward references and cycles can be reviewed. Generate a stable include order, preserve current startup registration, and check that a second run produces the same file.
-   - The first pass reports source-level candidates. Run `bash bsh/devops/module_deps.sh --module _` to review the foundation. Regenerate with `--write`. GCC probes each discovered module against the foundation and successive groups of compilable modules. Flecs imports follow that order subject to registration dependencies. Use `--check` to detect drift.
-2. Compile the foundation (`src/_/_.c`) as the first separate object. Expose shared declarations in `src/_/_.h` and keep definitions, including private debug state and shared Flecs IDs, in their owning module. Keep the remaining modules together in `main.c`. Cache objects per build configuration and track included files so public header changes rebuild every consumer. Time the same focused test through `bsh/tst.sh` before and after the split. Verify that a private foundation edit rebuilds only its object and relinks, and that a repeat with no edits skips compilation.
-
-   - Started with one object each for core and transforms, containing their extracted component IDs and the IDs owned by their submodules. `bash bsh/build_headers.sh` generates an owned `_.h` for each from its component ID source. Continue extracting functions and types at these boundaries. When a submodule becomes optional, use the same selection for compilation and Flecs registration.
+1. Compile the foundation (`src/_/_.c`) as the first separate object only when that reduces bookkeeping rather than
+   duplicating declarations. Core and transforms already compile their component IDs as cached objects, and
+   `bsh/build_headers.sh` generates their owned interfaces. A full core-object probe was reverted because its macro and
+   declaration scaffolding added more maintenance than value. Preserve those working ID splits and rebuild checks; any
+   future split must have a genuinely simpler public interface.
 
 The [modularity plan](plans/modularity.md) covers build baselines, the Flecs macro changes and the later module-by-module rollout.
 

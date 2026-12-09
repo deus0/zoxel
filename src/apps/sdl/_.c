@@ -1,5 +1,7 @@
 
 uint channel_sample_rate = 44100;
+#include "wrp/phosh.c"
+#include "wrp/webasm.c"
 #include "wrp/_.c"
 #include "set/_.c"
 #include "com/_.c"

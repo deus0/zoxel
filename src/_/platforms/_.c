@@ -5,4 +5,4 @@
  * */
 #include "fun/_.c"
 #include "dat/settings.c"
-#include "tst/_.c"
+#include "dbg/_.c"

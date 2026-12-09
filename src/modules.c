@@ -40,6 +40,7 @@
 
 #include "colors/_.c"
 #include "musics/_.c"
+#include "platforms/_.c"
 
 #include "cameras/_.c"
 
@@ -153,6 +154,7 @@ void import_zox(ecs* world) {
 
     zox_add_module(colorz);
     zox_add_module(musics);
+    zox_add_module(platforms);
 
     zox_add_module(cameras);
 

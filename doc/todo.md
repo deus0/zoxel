@@ -519,6 +519,17 @@ Design and examples are in [Engine arguments and terminal commands](tech/args.md
 
 # Platforms
 - A glut build: glut spawns the window, every sdl call we use wrapped for it
+- Steam release pipeline (`src/platforms/steam`), for the upcoming launch:
+  - Build Linux and Windows Steam releases against the Steamworks SDK; fetch the SDK from an authorised private source,
+    not the public repository, and compile with the Steam integration enabled
+  - Add the Steam app/depot IDs and authenticated SteamPipe credentials as GitHub secrets; add SteamPipe builder scripts
+    for the platform depots and check the generated config without logging secrets
+  - Add a tag-gated/manual GitHub Action that builds the Steam packages, runs the normal release tests, then uploads the
+    matching Linux/Windows depots through SteamPipe; publishing to the live branch remains a deliberate launch step
+  - Verify through the Steam client on both platforms: boot and clean exit, user authentication, achievement unlock and
+    cloud read/write; then finish the store-page, review, branch and launch checklist
+
+# XR
 
 # XR
 - XR on vulkan: openxr has it (XR_KHR_vulkan_enable2), our xr code is gl es (egl context, gl swapchain images,

@@ -1,7 +1,3 @@
 #include "cpu_tier.c"
 #include "cpu_cores.c"
-#include "platform_debug.c"
-#include "webasm.c"
 #include "threads.c"
-#include "game_store.c"
-#include "phosh.c"

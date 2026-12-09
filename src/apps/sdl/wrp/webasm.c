@@ -1,6 +1,4 @@
 #ifdef zox_web
-// todo: move this to apps / viewports
-
 // #define debug_ui_scaling
 // extern int2 screen_dimensions;  // from apps/settings
 

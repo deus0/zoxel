@@ -15,8 +15,9 @@ on master (every step builds and passes its tests).
 
 - `bsh/lint_base.sh` runs the existing dynamic-array test body in a standard-C-only binary, independent of ECS and the game.
   It is enrolled in the ordinary parallel suite as `lint_base`.
-- Generic fixed/dynamic array and queue component macros live in `src/collections/arrays`. Core and Collections share the guarded interface as a leaf library; Flecs' ctor/copy/move/dtor wrappers remain intact.
-  `arrayd_moves`, `queue_moves` and `dynamic_arrays` cover ownership and reuse; Collections isolation passes 16 shards.
+- Ordinary dynamic-array and zero-memory utilities live beside core's base types in `src/_/dat`. Generic fixed/dynamic
+  array and queue component macros live in `src/collections/arrays`; Flecs' ctor/copy/move/dtor wrappers remain intact.
+  `arrayd_moves`, `queue_moves` and `dynamic_arrays` cover ownership and reuse; core and Collections isolation pass.
 - `bsh/devops/module_deps.sh` writes src/modules.c: it compiles each module against the ones already placed, a pass
   at a time, so the include order is one that compiles. Its host-side C scanner is `module_graph.c`; no Python runtime
   is needed. `--check` finds drift, and `--module <m>` reports a module's dependencies and cycles.
@@ -34,22 +35,13 @@ on master (every step builds and passes its tests).
 ## Reducing core (next)
 
 Core (`src/_`, ~19k lines) keeps what everything shares: the flecs wrappers (flecs/, ~6k lines), the component type
-macros (types/), module and system registration, timing, events, args and the test harness. Everything
-else moves out so it compiles and is tested on its own. There are two directions out:
+macros (types/), module and system registration, timing, events, args and the test harness. The runtime stays in core
+and its Flecs modules; there is no lower base-object runtime layer.
 
-- **Below core**, plain c libraries with no flecs: core itself needs them, so they can't be flecs modules on top of
-  it. Each becomes its own object with its own header, compiled before core, its tests pure (no world).
-  - collections (~1k lines): the flecs wrappers are built on them (`arrayd`, `zoxc_array`, `entity_dynamic_array`
-    in flecs/comm, `zox_hashmap` in strings, `zoxel_dynamic_array` in events, terminals and types). So collections
-    can't move *above* core, and octrees didn't go into collections: it would have pulled them under core again
-  - maths (~4k lines): its types (`byte3`, `float3`, `float4x4`.., maths/dat) are in the component type macros
-    (types/), settings and flecs/mcr, so the types stay below core. The functions (bounds, planes, quaternions,
-    matrices) are mostly used by modules: they could be a library below core, or a module above it, once the type
-    structs are apart from them
-  - logs, memory, strings, platforms: small; with collections and maths they make the base layer
-- **Above core**, flecs modules like octrees: whatever only higher modules use. Candidates to check with
-  `bash bsh/devops/module_deps.sh --module _`: pathing (~1.6k lines, resource paths per platform, but core's
-  `initialize_pathing` calls it at boot), io, windows, terminals.
+Pure C helpers may still be tested independently without Flecs, as `bsh/lint_base.sh` does for arrays. That is a test
+boundary, not a second runtime architecture. Core-used helpers remain with core; functionality used only by higher
+modules moves to its natural Flecs owner. Pathing is in Saves, the Windows entry shim is in Apps, and OpenGL buffer
+diagnostics are in Graphics. Check remaining candidates with `bash bsh/devops/module_deps.sh --module _` before moving them.
 
 Steps, one commit each, tests run before each:
 
@@ -57,16 +49,14 @@ Steps, one commit each, tests run before each:
    `-w` silences that error too, so editor (calling huds' `zox_tst_menu` undeclared) was placed before huds and huds
    then failed with conflicting types, stalling 19 modules after it. `-w` is gone (the probe's warnings are captured,
    not shown), and a stall now names each stuck module with its first error.
-2. A pure test runner for the base layer: one small binary, built from the library objects alone (no flecs, no
-   window), running their tests (collections, maths, octrees' pure tests), so a library change is tested in seconds.
-   Today their tests go through the game's tst harness (`zox_tst_add`), which needs the app and a window.
-3. Collections as their own object below core: `src/_/collections/_.h` generated or written, build.sh compiles it
-   first, core includes the header. Its tests on the pure runner.
-4. Maths: the types (maths/dat) to the base header; the functions to their own object. Its tests on the pure
-   runner.
-5. Then logs, memory, strings and platforms the same way, if they're still mixed in core.
-6. Each candidate above core: check its users (`--module`), move it as octrees moved, its tests with it.
-7. What's left in `src/_` is core: the flecs wrappers and what every module shares. Record its size here.
+2. ~~Pure array tests without the game~~ (2026-12-09): `bsh/lint_base.sh` links only the small pure test fixture and
+   its array implementation, not a lower runtime layer.
+3. Each candidate above core: check its users (`--module`), move it as octrees moved, its tests with it.
+4. What's left in `src/_` is core: the flecs wrappers and what every module shares. Record its size here.
+
+A future game/main split can compile the selected game separately and move startup orchestration out of `src/main.c`
+toward Apps/Games. Do that only through existing module interfaces, without duplicating declarations or creating a
+non-Flecs runtime layer.
 
 ## Numbers (2026-11-25)
 
