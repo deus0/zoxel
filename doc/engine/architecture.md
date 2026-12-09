@@ -82,6 +82,20 @@ was. In practice:
   get at something early. Move the code to the module that owns it.
 - **`zox_` wrappers, not `ecs_*`**, outside `src/_/flecs`. Add a wrapper there when one is missing (i.e. `zox_is_scene_root`, src/_/flecs/mcr/children.c).
 
+### Decoupling modules
+
+A module must not become a boss that calls the other modules' functions. That is the old manager/hook pattern with another name.
+
+- **Tags answer what a system should process.** A module's systems query its own asset and state tags; no central caller is
+  needed to start that work.
+- **Links connect related entities.** A file can link to its module-owned file type; the relationship needs no function pointer.
+- **Observers react to changes.** `Loaded`, `Dirty` or a more specific event triggers the owning module's response.
+- **Phases order shared work.** GPU creation and uploads use the existing GPU/upload phase, not a central list of module calls.
+- **Each module owns its setup and cleanup.** Another module may supply data or an event, but does not execute that setup for it.
+
+For example, Saves can discover a file and create its job entity. The file links to a Sounds-owned file type and carries the
+`SoundFile` tag. Sounds' own importer system finds and loads it, then marks it `Loaded`. Imports never calls Sounds.
+
 ### Component names carry their module
 
 `zox_module(sounds)` puts that module's components in its Flecs namespace. Use the qualified name wherever a system or observer declares its fields, especially from another module:

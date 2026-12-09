@@ -40,24 +40,21 @@ static inline void clear_ui_layers() {
 }
 
 entity spawn_material_matrixui(ecs* world) {
-    uint material;
-    entity shader = spawn_shader_source(world, "shader_matrixui", "matrixui.vert", "textured2D.frag");
-    shader_matrixui = shader;
-    if (!shader) {
-        zox_loge("=> [spawn_shader_textured2D] Failed");
-        return 0;
+    material_matrixui = spawn_material_request(world, "material_matrixui", "matrixui.vert", "textured2D.frag");
+    if (material_matrixui) {
+        shader_matrixui = zox_get_link(world, material_matrixui, ShaderLink);
+        zox_add(material_matrixui, attributes_matrixui);
     }
-    zox_set_unique_name(shader, "shader_matrixui");
-    entity e = spawn_material(world, shader, &material);
-    material_matrixui = e;
-    if (!e) {
-        zox_loge("Material [matrixui] Failed");
-        return 0;
+    return material_matrixui;
+}
+
+static void material_matrixui_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const attributes_matrixui data = create_attributes_matrixui(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, attributes_matrixui, data);
     }
-    zox_link(world, e, ShaderLink, shader);
-    attributes_matrixui base_attributes = create_attributes_matrixui(material);
-    zox_set_data(e, attributes_matrixui, base_attributes);
-    return e;
 }
 
 // a render texture's pass: its camera's effects, the tonemap, outlines (rendering/cameras/post_processing/fun/pass.c,

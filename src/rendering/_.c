@@ -64,8 +64,24 @@ static void process_launch_rendering(iter* it) {
     }
 }
 
+static void gpu_dispose_rendering_event(iter* it) {
+    zox_sys_world();
+    gpu_dispose_rendering(world);
+}
+
+static void gpu_restore_rendering_event(iter* it) {
+    zox_sys_world();
+    gpu_restore_rendering(world);
+    for (int i = 0; i < it->count; i++) {
+        zox_add(it->entities[i], RenderingRestored);
+        zox_remove(it->entities[i], RenderingRestored);
+    }
+}
+
 void import_rendering(ecs* world) {
     zox_module(rendering);
+    zox_on_add(gpu_dispose_rendering_event, [none] apps.GpuDispose);
+    zox_on_add(gpu_restore_rendering_event, [none] apps.GpuRestore);
     zox_gpu_share_block("RenderView", zox_render_view_binding);
     initialize_render_loop();
     // ecs defines

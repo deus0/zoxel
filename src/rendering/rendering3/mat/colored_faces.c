@@ -31,19 +31,21 @@ MaterialColoredFaces3D create_MaterialColoredFaces3D(guint material) {
     };
 }
 
-entity spawn_material_colored3D_faces(ecs *world) {
-    const entity shader = spawn_shader_source(world, "shader_colored3D_faces", "colored3D_faces.vert", "colored3D_faces.frag");
-    if (!shader) {
-        zox_loge("[shader_colored3D_faces] failed to spawn")
-        return 0;
+entity spawn_material_colored3_faces(ecs *world) {
+    material_colored3D_faces = spawn_material_request(world, "material_colored3D_faces", "colored3D_faces.vert", "colored3D_faces.frag");
+    if (material_colored3D_faces) {
+        zox_add(material_colored3D_faces, MaterialColoredFaces3D);
     }
-    uint material;
-    const entity e = spawn_material(world, shader, &material);
-    zox_link(world, e, ShaderLink, shader);
-    const MaterialColoredFaces3D attributes = create_MaterialColoredFaces3D(material);
-    zox_set_data(e, MaterialColoredFaces3D, attributes)
-    material_colored3D_faces = e;
-    return e;
+    return material_colored3D_faces;
+}
+
+static void material_colored3D_faces_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const MaterialColoredFaces3D data = create_MaterialColoredFaces3D(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, MaterialColoredFaces3D, data);
+    }
 }
 
 // sets a mesh's face lights on its material (bound), by its uniforms' locations: cheap with many cracked blocks

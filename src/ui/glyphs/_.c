@@ -20,4 +20,6 @@ void import_glyphs(ecs* world) {
     zox_tsts_glyphs();
 #endif
     zox_spawn_prefabs_zigels(world);
+    spawn_file_type_fonts(world);
+    zox_on_add(font_file_initialize_event, [none] glyphs.FontFile, [none] core.Initialize);
 }

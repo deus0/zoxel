@@ -1,9 +1,3 @@
-entity material_bone;
-entity material_bonet;
-entity shader_basic3;
-entity shader_textured3_overlay;
-entity material_basic3D;
-
 #include "clones.c"
 #include "element3.c"
 #include "gpu.c"
@@ -17,14 +11,13 @@ void catch_basic3D_errors(char* function_name) {
 #endif
 }
 
-void spawn_shaders_basics3D(ecs *world) {
-    shader_basic3 = spawn_shader_basic3(world);
-    material_basic3D = spawn_material_basic3D(world, shader_basic3);
-    spawn_material_colored3D(world);
-    spawn_material_colored3D_lit(world);
-    spawn_material_colored3D_faces(world);
-    shader_textured3D = spawn_shader_textured3D(world);
-    shader_textured3_overlay = spawn_shader_textured3_overlay(world);
+void zox_shaders_rendering3(ecs *world) {
+    spawn_material_basic3(world);
+    spawn_material_colored3(world);
+    spawn_material_colored3_lit(world);
+    spawn_material_colored3_faces(world);
+    shader_textured3D = spawn_shader_request(world, "shader_textured3", "textured3D.vert", "textured3D.frag");
+    shader_textured3_overlay = spawn_shader_request(world, "shader_textured3_overlay", "textured3D.vert", "textured3_overlay.frag");
     spawn_material_element3(world);
 #ifndef zox_disable_rendering_instances
     spawn_material_vox_instance(world);

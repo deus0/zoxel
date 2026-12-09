@@ -24,21 +24,20 @@ MaterialColored3D create_MaterialColored3D(guint material) {
     };
 }
 
-entity spawn_shader_colored3D(ecs *world) {
-    return spawn_shader_source(world, "shader_colored3D", "colored3D.vert", "colored3D.frag");
+entity spawn_material_colored3(ecs *world) {
+    material_colored3D = spawn_material_request(world, "material_colored3D", "colored3D.vert", "colored3D.frag");
+    if (material_colored3D) {
+        shader_colored3D = zox_get_link(world, material_colored3D, ShaderLink);
+        zox_add(material_colored3D, MaterialColored3D);
+    }
+    return material_colored3D;
 }
 
-entity spawn_material_colored3D(ecs *world) {
-    entity shader = spawn_shader_colored3D(world);
-    if (!shader) {
-        return 0;
+static void material_colored3D_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const MaterialColored3D data = create_MaterialColored3D(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, MaterialColored3D, data);
     }
-    uint material;
-    entity e = spawn_material(world, shader, &material);
-    zox_link(world, e, ShaderLink, shader);
-    const MaterialColored3D attributes = create_MaterialColored3D(material);
-    zox_set_data(e, MaterialColored3D, attributes)
-    material_colored3D = e;
-    shader_colored3D = shader;
-    return e;
 }

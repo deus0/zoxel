@@ -4,12 +4,6 @@ entity prefab_particle3D_emitter;
 #include "emitter.c"
 
 
-void spawn_shaders_particles3D(ecs *world) {
-    if (render_backend != zox_render_backend_headless) {
-        initialize_shader_particle3D(world);
-    }
-}
-
 void spawn_prefabs_particles3D(ecs *world) {
     prefab_particle3D = spawn_prefab_particle3(world);
     prefab_particle3D_emitter = spawn_prefab_particle3D_emitter(world);

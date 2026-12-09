@@ -1,24 +1,11 @@
 entity shader_textured2D = 0;
 entity material_textured2D = 0;
 
-entity spawn_shader_textured2D(ecs *world) {
-    return spawn_shader_source(world, "shader_textured2D", "textured2D.vert", "textured2D.frag");
-}
-
-entity spawn_material_textured2D(ecs *world) {
-    entity shader = spawn_shader_textured2D(world);
-    if (!shader) {
-        return 0;
+entity spawn_material_textured2(ecs *world) {
+    material_textured2D = spawn_material_request(world, "material_textured2D", "textured2D.vert", "textured2D.frag");
+    if (material_textured2D) {
+        shader_textured2D = zox_get_link(world, material_textured2D, ShaderLink);
+        zox_add(material_textured2D, MaterialTextured2D);
     }
-    uint material;
-    entity e = spawn_material(world, shader, &material);
-    if (!e) {
-        return 0;
-    }
-    zox_link(world, e, ShaderLink, shader);
-    MaterialTextured2D attributes = create_MaterialTextured2D(material);
-    zox_set_data(e, MaterialTextured2D, attributes);
-    material_textured2D = e;
-    shader_textured2D = shader;
-    return e;
+    return material_textured2D;
 }

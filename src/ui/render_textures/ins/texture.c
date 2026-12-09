@@ -29,7 +29,9 @@ entity spawn_render_texture(
 }
 
 entity spawn_game_render_texture(ecs* world, entity canvas, entity camera, int2 size, byte shared_material) {
-    if (!zox_valid(material_render_texture_rgb) || !zox_valid(material_render_texture_rgba)) {
+    if (!zox_valid(material_render_texture_rgb) || !zox_getv(material_render_texture_rgb, MaterialGPULink) ||
+        !zox_valid(material_render_texture_rgba) || !zox_getv(material_render_texture_rgba, MaterialGPULink))
+    {
         return 0;
     }
     entity material = zox_game_render_texture_alpha ?

@@ -163,8 +163,7 @@ int main(int argc, char* argv[]) {
         zox_link(world, app, GameLink, game);
     }
     // Resource Loading
-    entity file_manager = spawn_file_manager(world, app);
-    spawn_files_imports(world, file_manager);
+    spawn_file_manager(world, app);
     zox_logv("Running Main Loop [%s]", game_name);
     main_loop(world);
     zox_logv("Ended Main Loop [%s]", game_name);

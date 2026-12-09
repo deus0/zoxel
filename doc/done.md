@@ -1,7 +1,26 @@
 # Done
 Finished work, newest first: what was done, the cause and the fix. Finished plans are in [done/](done/_.md).
 
-**Contents:** [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+**Contents:** [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+
+## 2026-12-10
+- [x] Resource initialization is data-driven and the Imports module is gone. Saves discovers module-owned `FileType`
+  prefabs and spawns typed jobs; resource modules own their importers. Modules spawn shader/material entities with pending
+  request tags, while Rendering compiles and links them in `zoxp_gpu_upload` and emits ready events for module-owned uniform
+  setup. The request system sleeps while idle and observers wake it for resources spawned after boot. `shader_requests`
+  proves that extension path with 6 checks; boot, both post-processing variants, GPU links/restore/game restore, vox import,
+  sound formats, texture update and font glyphs pass. Vulkan shaders pass 124 and the pipeline remains at 11 merges.
+  Rendering, Saves, Sounds, Models, Textures, Geometry and UI isolation pass; all five available Linux/Windows release
+  configurations pass (`linux_arm` is skipped because its cross-compiler is absent). HDR tests now wait for
+  `ShadersReady`, and render-texture consumers require nonzero GPU links rather than merely valid pending entities;
+  this fixed the new `gpu_light_views` regression (8 checks). Eight other rendering failures reproduce on base commit
+  2dd05d3a6 and are recorded in bugs.md, not mislabelled as flakes
+- [x] GPU lifecycle work has no central module call list: each resource owner observes `GpuDispose`/`GpuRestore`; work that
+  needs restored core shader/material links observes `RenderingRestored`. This fixes the basic3 uniform restoration ordering
+  found by `gpu_restore` (38 checks), without changing terrain batching or renderer hot paths
+- [x] Naming rules and examples are explicit in `coding_standards.md` and `engine/naming.md`: `spawn_` for entity instances,
+  `spawn_prefab_` for prefabs, `zox_shaders_<module>` for module shader groups, and `2`/`3` dimension suffixes without `D`.
+  Rendering, Saves and architecture guides describe the same entity/system boundaries
 
 ## 2026-12-09
 - [x] Pure base tests run without the game: `bsh/lint_base.sh` compiles `bsh/tests/base.c` with the host C compiler alone,

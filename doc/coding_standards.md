@@ -163,7 +163,8 @@ void import_cthulhu(ecs* world) {
     zoxd_tag(Tentacle);
     zoxd_tag(AncientOne);
 
-    add_hook_spawn_prefabs(zox_prefabs_cthulhu);
+    zox_prefabs_cthulhu(world);
+    zox_systems_cthulhu(world);
 }
 ```
 
@@ -561,6 +562,29 @@ import_coffee()
 ```
 
 That distinction makes the code easier to scan without requiring special syntax or ceremony.
+
+Entity and module functions use established prefixes and a consistent word order:
+
+- **Individual entities:** action, type, distinctive name, then variant. `spawn_<name>()` creates an entity instance
+  and normally returns its `entity`, for example `spawn_material_basic3()` or `spawn_shader_cloud()`. This still
+  applies when a system fills its GPU data later.
+- `spawn_prefab_<name>()` creates a prefab, for example `spawn_prefab_material()`.
+- **Module groups:** `zox_`, responsibility, then module. `zox_prefabs_<module>()` creates the module's prefabs;
+  `zox_systems_<module>()` registers its systems and `zox_components_<module>()` registers its components. These group
+  module setup; they do not introduce hook lists.
+- `zox_shaders_<module>()` spawns the module's group of shaders and their materials, for example
+  `zox_shaders_rendering2()`, `zox_shaders_lines3()` and `zox_shaders_weather()`. Use `spawn_shader_<name>()` or
+  `spawn_material_<name>()` for one instance instead.
+- `import_<module>()` imports a module and its declared dependencies.
+- **Callbacks:** subject, then role suffix. `<name>_system()` is an ECS system callback and `<name>_event()` is an
+  observer callback. Registration determines when either runs.
+
+Keep the action first: `spawn_material_basic3()`, not `material_spawn_basic3()`. Follow the owning module's dimension
+suffix (`lines2`, `lines3`, `rendering2`, `rendering3`, `particles3`); do not add a `D` after it. See
+[engine/naming.md](engine/naming.md) for more valid and invalid examples.
+
+Do not replace `spawn_` with `request_` or `create_` merely because completion is deferred. The function still spawns
+the same kind of entity. Use `create_` for plain non-entity data, such as a material's uniform-location struct.
 
 Never name anything `near` or `far`. Windows' headers define both as empty macros (minwindef.h), so
 `const float far = 100;` becomes `const float = 100;` and the Windows build fails. Name what it is instead:

@@ -10,7 +10,19 @@
 #include "fun/_.c"
 #include "sys/_.c"
 
+static void gpu_dispose_gpu_meshing_event(iter* it) {
+    zox_sys_world();
+    gpu_dispose_gpu_meshing(world);
+}
+
+static void gpu_restore_gpu_meshing_event(iter* it) {
+    zox_sys_world();
+    gpu_restore_gpu_meshing(world);
+}
+
 void import_lights3(ecs* world) {
+    zox_on_add(gpu_dispose_gpu_meshing_event, [none] apps.GpuDispose);
+    zox_on_add(gpu_restore_gpu_meshing_event, [none] rendering.RenderingRestored);
     zox_module(lights3);
     zox_components_lights3(world);
     zox_systems_lights3(world);

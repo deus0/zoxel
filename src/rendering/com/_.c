@@ -16,6 +16,11 @@ zox_tag(RenderAtCamera);    // drawn round each camera that renders it, its posi
 // Events
 zox_tag(ShadersCompiled);
 zox_tag(ShadersReady);
+zox_tag(ShaderRequest);
+zox_tag(MaterialRequest);
+zox_tag(ShaderReady);
+zox_tag(MaterialReady);
+zox_tag(RenderingRestored);
 zox_tag(DisableDepthTest);
 zox_tag(MeshClearCache);
 zox_tag(BuildMeshColors);
@@ -104,6 +109,11 @@ void zox_components_rendering(ecs *world) {
     zoxd_tag(DisableDepthTest);
     zoxd_nf_tag(ShadersCompiled);
     zoxd_nf_tag(ShadersReady);
+    zoxd_nf_tag(ShaderRequest);
+    zoxd_nf_tag(MaterialRequest);
+    zoxd_nf_tag(ShaderReady);
+    zoxd_nf_tag(MaterialReady);
+    zoxd_nf_tag(RenderingRestored);
     zoxd_tag(MeshClearCache);
     // Links
     zoxd_nf_link(PreparingMesh);

@@ -46,4 +46,6 @@ void import_sounds(ecs* world) {
     zox_tsts_sounds();
 #endif
     spawn_prefabs_sounds(world);
+    spawn_file_type_sounds(world);
+    zox_on_add(sound_file_register_event, [none] sounds.SoundFile, [none] saves.Loaded);
 }

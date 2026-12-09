@@ -75,7 +75,6 @@
 #include "dialogues/_.c"
 #include "sky/_.c"
 
-#include "imports/_.c"
 #include "terrains/_.c"
 
 #include "characters/_.c"
@@ -189,7 +188,6 @@ void import_zox(ecs* world) {
     zox_add_module(dialogues);
     zox_add_module(sky);
 
-    zox_add_module(imports);
     zox_add_module(terrains);
 
     zox_add_module(characters);

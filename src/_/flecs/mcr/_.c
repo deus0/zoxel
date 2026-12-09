@@ -32,6 +32,7 @@ entity zox_ins_named(ecs* world, entity prefab) {
 
 
 #define zox_each(world, id) ecs_each(world, id)
+#define zox_each_id(world, id) ecs_each_id(world, id)
 #define zox_each_next(it) ecs_each_next(&it)
 
 // every entity with T, outside the frame's systems (a gpu dispose or restore): disabled ones too, not prefabs

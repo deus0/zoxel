@@ -25,7 +25,19 @@ static void process_launch_post_processing(iter* it) {
     }
 }
 
+static void gpu_dispose_hdr_output_event(iter* it) {
+    zox_sys_world();
+    gpu_dispose_hdr_output(world);
+}
+
+static void gpu_restore_hdr_output_event(iter* it) {
+    zox_sys_world();
+    gpu_restore_hdr_output(world);
+}
+
 void import_post_processing(ecs* world) {
+    zox_on_add(gpu_dispose_hdr_output_event, [none] apps.GpuDispose);
+    zox_on_add(gpu_restore_hdr_output_event, [none] apps.GpuRestore);
     zox_module(post_processing);
     zox_components_post_processing(world);
     spawn_prefabs_post_processing(world);

@@ -26,7 +26,19 @@
     #include "net/_.c"
 #endif
 
+static void gpu_dispose_vox_gpu_event(iter* it) {
+    zox_sys_world();
+    gpu_dispose_vox_gpu(world);
+}
+
+static void gpu_restore_vox_gpu_event(iter* it) {
+    zox_sys_world();
+    gpu_restore_vox_gpu(world);
+}
+
 void import_chunks3(ecs* world) {
+    zox_on_add(gpu_dispose_vox_gpu_event, [none] apps.GpuDispose);
+    zox_on_add(gpu_restore_vox_gpu_event, [none] rendering.RenderingRestored);
     zox_module(chunks3);
     // the children on each side of a node, which faces hide reads (get_node_sides_all_hide: colored meshes, borders):
     //  filled once here (the sides system filled it each run, before SidesOctree went)
@@ -37,6 +49,7 @@ void import_chunks3(ecs* world) {
     spawn_prefabs_chunks(world);
     chunks3_settings_events(world);
 #ifdef zox_tests
+    zox_tests_chunks3(world);
     zox_tsts_chunks3_positions();
     zox_tsts_chunks3_mesh_unique();
     zox_tsts_chunks3_io();

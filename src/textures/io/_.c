@@ -1,6 +1,4 @@
 #define directory_textures "textures"
-int files_count_textures = 0;
-entity *files_textures;
 string_hashmap *files_hashmap_textures;
 
 zox_tag(SaveTexture);
@@ -18,6 +16,8 @@ void import_textures_io(ecs* world) {
     zox_module_dispose(dispose_textures_files);
     zoxd_tag(SaveTexture);
     zoxd_tag(TextureFile);
+    spawn_file_types_textures(world);
+    zox_on_add(texture_file_register_event, [none] textures_io.TextureFile, [none] saves.Loaded);
     zox_system(
         texture_file_load_system,
         zoxp_files,

@@ -95,22 +95,36 @@ void dispose_line3D_instanced_buffers(ecs* world) {
     line3D_instanced_capacity = 0;
 }
 
-void initialize_shader_line3D(ecs *world) {
-    guint material;
-    material_line3D = spawn_material_source(world, "material_line3D", "line3D.vert", "line3D.frag", &material);
-    if (material) {
-        const MaterialLine3D data = create_MaterialLine3D(material);
-        zox_set_data(material_line3D, MaterialLine3D, data);
+void zox_shaders_lines3(ecs *world) {
+    material_line3D = spawn_material_request(world, "material_line3D", "line3D.vert", "line3D.frag");
+    if (material_line3D) {
+        zox_add(material_line3D, MaterialLine3D);
     }
 #if !defined(zox_disable_instancing)
-    const entity e = spawn_material_source(world, "material_line3D_instanced", "line3D_instanced.vert", "line3D_instanced.frag", &material);
-    if (material) {
-        const MaterialLine3DInstanced data = create_MaterialLine3DInstanced(material);
-        zox_set_data(e, MaterialLine3DInstanced, data);
-        material_line3D_instanced = e;
-        spawn_line3D_instanced_buffers(world);
+    material_line3D_instanced = spawn_material_request(world, "material_line3D_instanced", "line3D_instanced.vert", "line3D_instanced.frag");
+    if (material_line3D_instanced) {
+        zox_add(material_line3D_instanced, MaterialLine3DInstanced);
     }
 #endif
+}
+
+static void material_line3D_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const MaterialLine3D data = create_MaterialLine3D(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, MaterialLine3D, data);
+    }
+}
+
+static void material_line3D_instanced_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const MaterialLine3DInstanced data = create_MaterialLine3DInstanced(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, MaterialLine3DInstanced, data);
+        spawn_line3D_instanced_buffers(world);
+    }
 }
 
 void gpu_dispose_lines3(ecs* world) {

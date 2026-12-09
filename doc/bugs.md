@@ -20,6 +20,11 @@ its fresh CPU/GPU playtests are recorded in [done.md](done.md).
 ### Test fixes
 Failing tests from full runs, worked through slowly; making tests smaller and faster is ongoing too (onboarding
 section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what's known.
+- terrain_smoke, liquid_smoke and liquids_smoke wait for a real terrain draw; terrain_meshing_view,
+  terrain_meshing_depth5 and chunk_mesh_faces stall waiting for viewport terrain draws; glow_view/glow_views fail their
+  light pixel checks; xr_sim_eyes draws only its clear colour. All reproduce solo on base commit 2dd05d3a6 as well as the
+  resource-refactor tree, so they are pre-existing rendering failures, not parallel-load flakes. gpu_light_views also failed
+  during the refactor but was fixed by requiring nonzero MaterialGPULink values before creating render-texture materials
 - xr stick facing a flat wall directly: the body's own shallow collision bounds can put the near-plane probe in the
   wall even with no stick lead; the original angled staircase wall doesn't. Head-in-wall fading is still not done
   (doc/tech/vr.md): decide the body clearance / fade behavior together and give direct penetration and recovery a test

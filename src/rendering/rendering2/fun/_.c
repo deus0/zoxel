@@ -25,8 +25,13 @@ void gpu_restore_rendering2(ecs* world) {
     zox_each_end();
 }
 
-// spawns after, when opengl loads
-void spawn_shaders_basics2D(ecs *world) {
-    spawn_material_textured2D(world);
-    initialize_square_mesh_textured();
+static void material_textured2D_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const guint material = zox_getv(e, MaterialGPULink);
+        const MaterialTextured2D data = create_MaterialTextured2D(material);
+        zox_set_data(e, MaterialTextured2D, data);
+        initialize_square_mesh_textured();
+    }
 }

@@ -456,6 +456,9 @@ New features, by module. Bugs are in [bugs.md](bugs.md), refactors and optimizat
 - Input prompts for new characters (less than a day old), by device, i.e. "X to Talk" at the bottom right
 
 # Saves, Realms and Game States
+- Clean up the legacy importer implementations: separate parsing from lookup registration, remove remaining global
+  file-index arrays, and keep format-specific tests beside each owning module; the new file/type/Loaded flow is not a reason
+  to leave old parser structure unreviewed
 - Watch loaded asset files for modification timestamps and emit a Dirty reload through the same typed file jobs; keep
   watching platform-specific and opt in, with no polling or callback lists in each asset module
 - Export and import game data (saves, settings), on android too: a new signing key or a reinstall wipes the app's

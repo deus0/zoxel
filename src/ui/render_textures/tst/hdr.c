@@ -62,6 +62,10 @@ static byte zox_tst_hdr_drawn(ecs* world, entity camera) {
 
 // background: the clear's grey (the void's is 200)
 byte zox_tst_hdr_views_ready(ecs* world, const zox_tst_hdr_view* views, byte background) {
+    if (!zox_valid(main_app) || !zox_has(main_app, ShadersReady)) {
+        zox_tst_waiting = "the initial shaders";
+        return 0;
+    }
     const entity camera = main_cameras[0];
     if (!zox_valid(camera)) {
         zox_tst_waiting = "the menu's camera";

@@ -1,4 +1,11 @@
 zox_tag(Saver);
+zox_tag(Asset);
+zox_tag(AssetLink);
+zox_tag(FileType);
+zoxc_fixed_string(FileExtension, 16);
+zox_tag(FileKeepExtension);
+zox_tag(FileUseRaw);
+zox_tag(FileTypeLink);
 zox_tag(FileManager);
 zox_tag(FilesReady);
 zox_tag(SettingNoSaves);
@@ -24,6 +31,13 @@ ECS_DTOR(FileLink, ptr, {
 
 void zox_components_saves(ecs* world) {
     zoxd_tag(Saver);
+    zoxd_tag(Asset);
+    zoxd_nf_link(AssetLink);
+    zoxd_tag(FileType);
+    zoxd_fixed_string(FileExtension);
+    zoxd_tag(FileKeepExtension);
+    zoxd_tag(FileUseRaw);
+    zoxd_nf_link(FileTypeLink);
     zoxd_tag(FileManager);
     zoxd_tag(FilesReady);
     zoxd_tag(SettingNoSaves);

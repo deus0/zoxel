@@ -1,5 +1,26 @@
 # Rendering
 
+## Module resources and renderers
+
+Rendering owns shader compilation, material programs and the ordered render loops. A feature or game module describes a
+material by its name and vertex/fragment shader files; it does not compile source or create a GPU program itself.
+`spawn_shader_request()` and `spawn_material_request()` spawn the entities immediately with pending request tags. Saves
+loads the shader source files, then a Rendering system in `zoxp_gpu_upload` fills the linked `Shader` and `Material`
+entities. A short-lived `ShaderReady` or `MaterialReady` event lets the owning module read its entity link and fill its
+material-specific uniform locations. No central startup function lists the game's materials. Request observers wake the
+GPU system when a module spawns a resource after boot. A valid pending entity is not ready for use: GPU consumers check
+its nonzero `MaterialGPULink` or `ShaderGPULink`, while startup consumers can wait for `ShadersReady`.
+
+A module uses the general mesh renderer by composing mesh components and a `MaterialLink`. Add a specialised renderer
+only when its draw behaviour genuinely differs: instancing, material batching, transparency order or a custom vertex
+layout. Measure batch cost against individual draws before adding one solely for performance. A specialised renderer is
+still an ordinary ordered ECS system, registered with the 2D or 3D render loop and `RenderOrder`; Rendering does not
+call a feature-specific function. Both paths use the same material and shader entities.
+
+GPU work belongs in its explicit phase, not in importer callbacks. GPU loss and restoration use `GpuDispose`,
+`GpuRestore` and resource-owner observers. Modules that depend on restored core rendering resources react to
+`RenderingRestored` instead of relying on module import order.
+
 ## Post processing
 
 A render camera (the game's, each split screen player's, each viewport camera's: doc/plans/hdr.md A5) draws its 3D

@@ -12,20 +12,23 @@ save formats change without keeping older saves loading. Every format has an io 
 
 ## Asset loading
 
-The app's Saves-owned `FileManager` parents typed file jobs. Imports asks each resource module's `ins` helper to create
-its jobs; a job is also the asset entity, with its `FolderPath`, the module's file-type tag and Saves' `Loading` state.
-Sounds, textures, vox models and font styles pre-create their entities and children, then their threaded importer systems
-fill the asset data in the existing pre-physics phase. Workers never create entities or keep `FILE*` handles in components.
+The app's Saves-owned `FileManager` discovers the registered `FileType` prefabs and parents typed file jobs. Each resource
+module owns its file types and importer systems; Saves does not call those modules. A job is also the asset entity, with its
+`FolderPath`, a `FileTypeLink`, the module's asset tag and Saves' `Loading` state. Sounds, textures, vox models, shader
+sources and font styles pre-create their entities and children, then their threaded importer systems fill the asset data in
+the existing pre-physics phase. Workers never create entities or keep `FILE*` handles in components.
 Completion swaps `Loading` for `Loaded`; once no job is loading, the manager gains `FilesReady`. Apps and players initialize
 immediately, while HUDs observe `FilesReady` before emitting `ScreenReady` and starting the game menu. Thus importers share
 one IO/state boundary without a callback registry, and gameplay cannot start with half-loaded assets. `boot_menu` covers this
 readiness relationship; file modification watching is planned in todo.md.
 
-Shader sources use the same jobs. `spawn_files_shaders` records the GPU's UBO limit on the manager from the main thread;
-workers only read and transform source text. Once all files are ready, an immediate `zoxp_gpu_upload` system compiles shaders
-and creates materials, then a later ordered system publishes `ShadersReady`. That publication is what lets HUDs emit
-`ScreenReady`; render-texture creation waits for valid materials and retries missing camera textures at this point. Both
-one-shot startup systems are deleted after publication, leaving the normal pipeline budget unchanged.
+Shader sources use the same jobs. Rendering records the GPU's UBO limit on the manager from the main thread; workers only
+read and transform source text. Modules spawn `ShaderRequest` or `MaterialRequest` entities with their source filenames.
+Once files are ready, Rendering's immediate `zoxp_gpu_upload` system compiles and links them, emits `ShaderReady` or
+`MaterialReady`, and a later ordered system publishes the initial `ShadersReady` state. The GPU system sleeps while idle and
+request observers wake it, so game modules can spawn resources after boot without a recurring pipeline merge. That initial
+publication lets HUDs emit `ScreenReady`; render-texture creation still uses its recovery path for missing camera textures.
+`shader_requests` covers a material spawned after the initial boot gate.
 
 ## A realm's files
 

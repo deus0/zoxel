@@ -18,12 +18,19 @@ MaterialLine2D create_MaterialLine2D(guint material) {
 
 entity material_line2D = 0;
 
-void spawn_shader_line2D(ecs *world) {
-    guint material;
-    material_line2D = spawn_material_source(world, "material_line2D", "line2.vert", "line2.frag", &material);
-    if (material) {
-        const MaterialLine2D data = create_MaterialLine2D(material);
-        zox_set_data(material_line2D, MaterialLine2D, data);
+void spawn_material_line2(ecs *world) {
+    material_line2D = spawn_material_request(world, "material_line2D", "line2.vert", "line2.frag");
+    if (material_line2D) {
+        zox_add(material_line2D, MaterialLine2D);
+    }
+}
+
+static void material_line2D_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const MaterialLine2D data = create_MaterialLine2D(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, MaterialLine2D, data);
     }
 }
 

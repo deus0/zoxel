@@ -28,20 +28,20 @@ MaterialBone create_MaterialBone(guint material) {
 }
 
 entity spawn_material_bone(ecs *world, byte transparent) {
-    // entity shader = spawn_shader_bone(world);
-    entity shader = transparent ? spawn_shader_source(world, "shader_bone", "bone.vert", "bonet.frag") : spawn_shader_source(world, "shader_bone", "bone.vert", "bone.frag");
-    if (!shader) {
-        zox_log(" ! failed spawning bone shader")
-        return 0;
+    const char* name = transparent ? "material_bonet" : "material_bone";
+    const char* fragment = transparent ? "bonet.frag" : "bone.frag";
+    const entity e = spawn_material_request(world, name, "bone.vert", fragment);
+    if (e) {
+        zox_add(e, MaterialBone);
     }
-    uint material; // link to gpu
-    entity e = spawn_material(world, shader, &material);
-    if (!e) {
-        zox_log(" ! failed spawning bone material")
-        return 0;
-    }
-    zox_link(world, e, ShaderLink, shader);
-    const MaterialBone attributes = create_MaterialBone(material);
-    zox_set_data(e, MaterialBone, attributes);
     return e;
+}
+
+static void material_bone_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const MaterialBone data = create_MaterialBone(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, MaterialBone, data);
+    }
 }

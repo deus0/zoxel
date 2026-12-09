@@ -1,5 +1,5 @@
 entity spawn_shader_skybox(ecs *world) {
-    return spawn_shader_source(world, "shader_skybox", "skybox.vert", "skybox.frag");
+    return spawn_shader_request(world, "shader_skybox", "skybox.vert", "skybox.frag");
 }
 
 void set_skybox_material_color(

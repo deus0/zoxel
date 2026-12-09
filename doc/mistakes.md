@@ -1,5 +1,13 @@
 # Mistakes to avoid
 
+## Do not centralize module behavior in a boss module, 2026-12-09
+
+Turning Imports into a module that called file, shader and GPU functions across the engine recreated an older manager pattern.
+That is not the ECS architecture we want. Each module owns its data types, importer systems and reactions. Shared work uses
+file/type links, events and explicit pipeline phases; no module keeps a list of other modules' functions to call. Centralized
+ordering also hid dependencies and made failures harder to isolate. If a shared resource needs setup, give it explicit ECS
+state and let the owning module process its own matching entities. Do not reintroduce a boss module to simplify sequencing.
+
 ## Do not move ordinary systems to the main thread to escape ordering bugs, 2026-12-08
 
 Moving update, layout, physics, navigation, or other non-spawn/non-GPU work into `zox_system_1` or a spawn phase as a timing

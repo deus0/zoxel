@@ -41,11 +41,35 @@ entity spawn_material_render_texture(ecs* world, byte is_alpha) {
     return e;
 }
 
+static entity spawn_render_texture_material(ecs* world, byte is_alpha) {
+    const char* name = is_alpha ? "material_render_texture_rgba" : "material_render_texture_rgb";
+    const char* fragment = is_alpha ? "render_texture_rgba.frag" : "render_texture_rgb.frag";
+    const entity e = spawn_material_request(world, name, "matrixui.vert", fragment);
+    if (e) {
+        zox_add(e, attributes_matrixui);
+        zox_add(e, MaterialBlur);
+        zox_add(e, MaterialVignette);
+        zox_add(e, MaterialTint);
+        zox_add(e, MaterialLids);
+    }
+    return e;
+}
+
+static void material_render_texture_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const guint material = zox_getv(e, MaterialGPULink);
+        const attributes_matrixui data = create_attributes_matrixui(material);
+        zox_set_data(e, attributes_matrixui, data);
+        zox_setv(e, MaterialBlur, zox_gpu_get_material_property(material, "blur"));
+        zox_setv(e, MaterialVignette, zox_gpu_get_material_property(material, "vignette"));
+        zox_setv(e, MaterialTint, zox_gpu_get_material_property(material, "tint"));
+        zox_setv(e, MaterialLids, zox_gpu_get_material_property(material, "lids"));
+    }
+}
+
 void spawn_materials_render_textures(ecs* world) {
-    material_render_texture_rgb = spawn_material_render_texture(
-        world,
-        0);
-    material_render_texture_rgba = spawn_material_render_texture(
-        world,
-        1);
+    material_render_texture_rgb = spawn_render_texture_material(world, 0);
+    material_render_texture_rgba = spawn_render_texture_material(world, 1);
 }

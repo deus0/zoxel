@@ -1,30 +1,32 @@
-static void spawn_files_textures_path(ecs* world, entity manager, const char* root) {
-    if (!root) {
-        return;
-    }
-    char* path = concat_file_path(root, directory_textures);
-    FileList files = get_files(path, 0);
-    free(path);
-    files_textures = realloc(files_textures, sizeof(entity) * (files_count_textures + files.count));
-    for (int i = 0; i < files.count; i++) {
-        zox_instance(prefab_texture);
-        zox_set_parent(world, e, manager);
-        zox_set_unique_name(e, files.filenames[i]);
-        zox_add(e, TextureFile);
-        zox_add(e, Loading);
-        set_FolderPath(world, e, files.files[i]);
-        const int index = files_count_textures + i;
-        files_textures[index] = e;
-        string_hashmap_add(files_hashmap_textures, new_string_data(files.filenames[i]), e);
-    }
-    files_count_textures += files.count;
-    free_files(&files);
+entity file_type_texture_bmp;
+entity file_type_texture_png;
+
+void spawn_file_types_textures(ecs* world) {
+    file_type_texture_bmp = spawn_file_type(world, "textures", ".bmp", 0);
+    file_type_texture_png = spawn_file_type(world, "textures", ".png", 0);
+    zox_add(file_type_texture_bmp, TextureFile);
+    zox_add(file_type_texture_png, TextureFile);
+    files_hashmap_textures = create_string_hashmap(64);
 }
 
-void spawn_files_textures(ecs* world, entity manager) {
-    files_count_textures = 0;
-    files_textures = NULL;
-    files_hashmap_textures = create_string_hashmap(64);
-    spawn_files_textures_path(world, manager, resources_path);
-    spawn_files_textures_path(world, manager, resources_path_game);
+static void texture_file_register_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity file = it->entities[i];
+        const char* path = zox_getv(file, FolderPath);
+        const char* slash = strrchr(path, '/');
+        const char* backslash = strrchr(path, '\\');
+        const char* basename = slash ? slash + 1 : path;
+        if (backslash && backslash + 1 > basename) {
+            basename = backslash + 1;
+        }
+        char filename[128];
+        snprintf(filename, sizeof(filename), "%s", basename);
+        char* extension = strrchr(filename, '.');
+        if (extension) {
+            *extension = 0;
+        }
+        zox_set_unique_name(file, filename);
+        string_hashmap_add(files_hashmap_textures, new_string_data(filename), file);
+    }
 }

@@ -15,10 +15,17 @@ color_rgb override_sky_fill = color_rgb_red;
 #include "eve/_.c"
 #include "sys/_.c"
 
+static void gpu_restore_weathers_event(iter* it) {
+    zox_sys_world();
+    gpu_restore_weathers(world);
+}
+
 void import_weathers(ecs* world) {
+    zox_on_add(gpu_restore_weathers_event, [none] rendering.RenderingRestored);
     zox_module(weathers);
     zox_components_weather(world);
     zox_systems_weather(world);
     zox_prefabs_weather(world);
+    zox_shaders_weather(world);
     zox_events_weather(world);
 }

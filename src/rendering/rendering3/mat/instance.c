@@ -61,23 +61,20 @@ uint generate_ubo(gint binding_point) {
 }*/
 
 entity spawn_material_vox_instance(ecs* world) {
-    const entity shader = spawn_shader_source(world, "shader_vox_instance", "vox_instance.vert", "vox_instance.frag");
-    if (!shader) {
-        zox_loge("[shader_vox_instance] failed to spawn")
-        return 0;
+    material_vox_instance = spawn_material_request(world, "material_vox_instance", "vox_instance.vert", "vox_instance.frag");
+    if (material_vox_instance) {
+        shader_vox_instance = zox_get_link(world, material_vox_instance, ShaderLink);
+        zox_add(material_vox_instance, MaterialVoxInstance);
     }
-    guint material;
-    entity e = spawn_material(world, shader, &material);
-    zox_link(world, e, ShaderLink, shader);
-    if (!material) {
-        zox_loge("vox instance material failed to initialize")
-        return 0;
+    return material_vox_instance;
+}
+
+static void material_vox_instance_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const MaterialVoxInstance data = create_MaterialVoxInstance(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, MaterialVoxInstance, data);
+        zox_setv(e, UboGPULink, generate_ubo(zox_instance_matrices_binding));
     }
-    const MaterialVoxInstance materialVoxInstance =  create_MaterialVoxInstance(material);
-    zox_set_data(e, MaterialVoxInstance, materialVoxInstance)
-    guint ubo = generate_ubo(zox_instance_matrices_binding);
-    zox_setv(e, UboGPULink, ubo);
-    material_vox_instance = e;
-    shader_vox_instance = shader;
-    return e;
 }

@@ -32,21 +32,19 @@ MaterialVoxInstanceSway create_MaterialVoxInstanceSway(const uint material) {
 }
 
 entity spawn_material_vox_instance_sway(ecs* world) {
-    const entity shader = spawn_shader_source(world, "shader_vox_instance_sway", "vox_instance_sway.vert", "vox_instance.frag");
-    if (!shader) {
-        zox_loge("[shader_vox_instance_sway] failed to spawn")
-        return 0;
+    material_vox_instance_sway = spawn_material_request(world, "material_vox_instance_sway", "vox_instance_sway.vert", "vox_instance.frag");
+    if (material_vox_instance_sway) {
+        shader_vox_instance_sway = zox_get_link(world, material_vox_instance_sway, ShaderLink);
+        zox_add(material_vox_instance_sway, MaterialVoxInstanceSway);
     }
-    guint material;
-    entity e = spawn_material(world, shader, &material);
-    zox_link(world, e, ShaderLink, shader);
-    if (!material) {
-        zox_loge("vox instance sway material failed to initialize")
-        return 0;
+    return material_vox_instance_sway;
+}
+
+static void material_vox_instance_sway_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const MaterialVoxInstanceSway data = create_MaterialVoxInstanceSway(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, MaterialVoxInstanceSway, data);
     }
-    const MaterialVoxInstanceSway data = create_MaterialVoxInstanceSway(material);
-    zox_set_data(e, MaterialVoxInstanceSway, data)
-    material_vox_instance_sway = e;
-    shader_vox_instance_sway = shader;
-    return e;
 }

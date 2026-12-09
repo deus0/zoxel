@@ -1,4 +1,4 @@
-static entity spawn_shader_data(ecs* world, entity vertex, entity fragment, guint2* ids) {
+static byte initialize_shader_data(ecs* world, entity e, entity vertex, entity fragment) {
     const ShaderSource* vertex_source = zox_get(vertex, ShaderSource);
     const ShaderSource* fragment_source = zox_get(fragment, ShaderSource);
     if (!vertex_source || !fragment_source) {
@@ -10,13 +10,21 @@ static entity spawn_shader_data(ecs* world, entity vertex, entity fragment, guin
         zox_loge("shader [%s] + [%s] failed to compile", zox_getn(vertex), zox_getn(fragment));
         return 0;
     }
-    zox_instance(prefab_shader);
-    zox_name("shader");
     zox_link(world, e, ShaderVertexLink, vertex);
     zox_link(world, e, ShaderFragmentLink, fragment);
     zox_set(e, ShaderGPULink, { shader });
+    return 1;
+}
+
+static entity spawn_shader_data(ecs* world, entity vertex, entity fragment, guint2* ids) {
+    zox_instance(prefab_shader);
+    zox_name("shader");
+    if (!initialize_shader_data(world, e, vertex, fragment)) {
+        zox_delete(e);
+        return 0;
+    }
     if (ids) {
-        *ids = shader;
+        *ids = zox_getv(e, ShaderGPULink);
     }
     return e;
 }
@@ -38,6 +46,33 @@ entity spawn_shader_source(ecs* world, char* name, char* svert, char* sfrag) {
         return 0;
     }
     zox_name(name);
+    return e;
+}
+
+entity spawn_shader_request(ecs* world, const char* name, const char* vert, const char* frag) {
+    if (render_backend == zox_render_backend_headless) {
+        return 0;
+    }
+    zox_instance(prefab_shader);
+    zox_name(name);
+    zox_add(e, ShaderRequest);
+    set_ShaderVertexFile(world, e, vert);
+    set_ShaderFragmentFile(world, e, frag);
+    return e;
+}
+
+entity spawn_material_request(ecs* world, const char* name, const char* vert, const char* frag) {
+    char shader_name[80];
+    const char* shader_suffix = !strncmp(name, "material_", 9) ? name + 9 : name;
+    snprintf(shader_name, sizeof(shader_name), "shader_%s", shader_suffix);
+    const entity shader = spawn_shader_request(world, shader_name, vert, frag);
+    if (!shader) {
+        return 0;
+    }
+    zox_instance(prefab_material);
+    zox_name(name);
+    zox_link(world, e, ShaderLink, shader);
+    zox_add(e, MaterialRequest);
     return e;
 }
 

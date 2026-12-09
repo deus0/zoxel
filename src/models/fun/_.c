@@ -1,6 +1,4 @@
 const byte max_vox_file_lods = 5;
-int files_voxes_count = 0;
-entity *files_voxes;
 string_hashmap *files_hashmap_voxes;
 const byte is_generate_vox_airs = 1;
 const float fracture_dark_multiplier = 0.6f; // 0.13f

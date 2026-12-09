@@ -20,17 +20,19 @@ MaterialColoredLit3D create_MaterialColoredLit3D(guint material) {
     };
 }
 
-entity spawn_material_colored3D_lit(ecs *world) {
-    const entity shader = spawn_shader_source(world, "shader_colored3D_lit", "colored3D_lit.vert", "colored3D_lit.frag");
-    if (!shader) {
-        zox_loge("[shader_colored3D_lit] failed to spawn")
-        return 0;
+entity spawn_material_colored3_lit(ecs *world) {
+    material_colored3D_lit = spawn_material_request(world, "material_colored3D_lit", "colored3D_lit.vert", "colored3D_lit.frag");
+    if (material_colored3D_lit) {
+        zox_add(material_colored3D_lit, MaterialColoredLit3D);
     }
-    uint material;
-    const entity e = spawn_material(world, shader, &material);
-    zox_link(world, e, ShaderLink, shader);
-    const MaterialColoredLit3D attributes = create_MaterialColoredLit3D(material);
-    zox_set_data(e, MaterialColoredLit3D, attributes)
-    material_colored3D_lit = e;
-    return e;
+    return material_colored3D_lit;
+}
+
+static void material_colored3D_lit_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const MaterialColoredLit3D data = create_MaterialColoredLit3D(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, MaterialColoredLit3D, data);
+    }
 }

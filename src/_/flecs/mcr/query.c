@@ -1,3 +1,9 @@
+#define zox_query_prefabs(world, T) \
+    ecs_query_iter(world, ecs_query(world, { \
+        .expr = "[in] " #T, \
+        .flags = EcsQueryMatchPrefab | EcsQueryMatchDisabled \
+    }))
+
 #define zox_sys_query()\
     ecs_query_t* query = it->ctx;\
     if (!query) {\

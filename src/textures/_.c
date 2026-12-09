@@ -21,7 +21,13 @@ byte texture_upload_rate = 0; // 8;
 #endif
 
 // todo: rename Textures as TextureLinks, and Textures to Textures again
+static void gpu_restore_textures_event(iter* it) {
+    zox_sys_world();
+    gpu_restore_textures(world);
+}
+
 void import_textures(ecs* world) {
+    zox_on_add(gpu_restore_textures_event, [none] rendering.RenderingRestored);
     zox_module(textures);
     zox_components_textures(world);
     zox_systems_textures(world);

@@ -13,22 +13,20 @@ MaterialBasic3D create_MaterialBasic3D(guint material) {
     };
 }
 
-entity spawn_shader_basic3(ecs *world) {
-    return spawn_shader_source(world, "shader_basic3", "basic3D.vert", "basic3D.frag");
+entity spawn_material_basic3(ecs* world) {
+    material_basic3D = spawn_material_request(world, "material_basic3D", "basic3D.vert", "basic3D.frag");
+    if (material_basic3D) {
+        shader_basic3 = zox_get_link(world, material_basic3D, ShaderLink);
+        zox_add(material_basic3D, MaterialBasic3D);
+    }
+    return material_basic3D;
 }
 
-entity spawn_material_basic3D(
-    ecs* world,
-    entity shader)
-{
-    if (!shader) {
-        return 0;
+static void material_basic3D_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const MaterialBasic3D data = create_MaterialBasic3D(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, MaterialBasic3D, data);
     }
-    guint material;
-    entity e = spawn_material(world, shader, &material);
-    zox_name("material_basic3D");
-    zox_link(world, e, ShaderLink, shader);
-    MaterialBasic3D attributes = create_MaterialBasic3D(material);
-    zox_set_data(e, MaterialBasic3D, attributes);
-    return e;
 }

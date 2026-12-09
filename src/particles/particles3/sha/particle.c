@@ -56,12 +56,19 @@ void dispose_particle3D_buffers(ecs* world) {
     particle3D_instanced_brightness_buffer = 0;
 }
 
-void initialize_shader_particle3D(ecs *world) {
-    guint material;
-    material_particle3D = spawn_material_source(world, "material_particle3D", "particle3D.vert", "particle3D.frag", &material);
-    if (material) {
-        const MaterialParticle3D data = create_MaterialParticle3D(material);
-        zox_set_data(material_particle3D, MaterialParticle3D, data);
+void spawn_material_particle3(ecs *world) {
+    material_particle3D = spawn_material_request(world, "material_particle3D", "particle3D.vert", "particle3D.frag");
+    if (material_particle3D) {
+        zox_add(material_particle3D, MaterialParticle3D);
+    }
+}
+
+static void material_particle3D_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const MaterialParticle3D data = create_MaterialParticle3D(zox_getv(e, MaterialGPULink));
+        zox_set_data(e, MaterialParticle3D, data);
         spawn_particle3D_buffers(world);
     }
 }

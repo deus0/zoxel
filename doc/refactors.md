@@ -11,9 +11,6 @@ Code to restructure, cleanup and optimizations. New features are in [todo.md](to
 ## Larger refactors
 The bigger, current ones, with the most detail.
 
-- Review Imports' role as a composition root for file jobs, shader/material creation and GPU lifecycle observers. The user
-  did not approve that specific centralization. Either document and accept the explicit ordered boundary, or distribute the
-  reactions without observer-order assumptions, callback registries or upward module calls
 - Split block_damage_queue_system's health/edit work from its sounds, popups and crack effects; terrain damage should be
   testable with a block manager and chunk alone, without realm-stat or presentation setup
 - Move damage_terrain_block's queue entry point beside the terrain damage system that consumes it (skills currently
@@ -492,6 +489,8 @@ it, an Update variant tag the update systems read as a [none] term)
 
 ### Tests
 
+- Give each top-level `tst.sh` invocation its own shard/result root (or lock the shared one): a full suite and module
+  isolation run currently both write `tst/shard_*` and `tst/results.tsv`, corrupting the aggregate output when concurrent
 - Make correctness independent of host speed: wait on readiness/state and evaluate simulated time, not frame counts,
   wall-clock durations or performance thresholds under parallel load. Keep benchmark timings as metrics or controlled perf
   runs. The 16-way run exposed this in animation/combat assertions as well as instrument generation; fix the assertions'

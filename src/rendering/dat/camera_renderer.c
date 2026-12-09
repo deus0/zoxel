@@ -46,7 +46,7 @@ typedef struct {
 #define zox_render_view_binding 1
 guint render_view_ubo = 0;
 
-// made before any material (process_shaders), again after a gpu restore
+// made before any material request is processed, again after a gpu restore
 void render_view_create() {
     render_view_ubo = zox_gpu_create_buffer();
     zox_gpu_ubo_initialize(render_view_ubo, zox_render_view_binding, sizeof(RenderView));

@@ -78,6 +78,5 @@ void dispose_files_voxes(ecs* world) {
     zox_logv("Disposing [%i] [voxes]", files_hashmap_voxes->size);
     string_hashmap_dispose(files_hashmap_voxes);
     files_hashmap_voxes = NULL;
-    free(files_voxes);
-    files_voxes = NULL;
+
 }
