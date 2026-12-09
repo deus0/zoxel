@@ -67,7 +67,6 @@
 #include "streaming/_.c"
 
 #include "bones/_.c"
-#include "imports/_.c"
 #include "particles/_.c"
 #include "tunks/_.c"
 #include "vrays/_.c"
@@ -76,6 +75,7 @@
 #include "dialogues/_.c"
 #include "sky/_.c"
 
+#include "imports/_.c"
 #include "terrains/_.c"
 
 #include "characters/_.c"
@@ -181,7 +181,6 @@ void import_zox(ecs* world) {
     zox_add_module(streaming);
 
     zox_add_module(bones);
-    zox_add_module(imports);
     zox_add_module(particles);
     zox_add_module(tunks);
     zox_add_module(vrays);
@@ -190,6 +189,7 @@ void import_zox(ecs* world) {
     zox_add_module(dialogues);
     zox_add_module(sky);
 
+    zox_add_module(imports);
     zox_add_module(terrains);
 
     zox_add_module(characters);

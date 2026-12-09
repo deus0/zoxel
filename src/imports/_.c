@@ -8,6 +8,7 @@
  *
 */
 #include "ins/load.c"
+#include "ins/shaders.c"
 
 void import_imports(ecs* world) {
     zox_module(imports);

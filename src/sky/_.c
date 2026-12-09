@@ -17,7 +17,6 @@ void import_sky(ecs* world) {
     zox_module(sky);
     zox_components_sky(world);
     zox_systems_sky(world);
-    add_hook_load_shader(&zox_shaders_sky);
     zox_prefabs_sky(world);
 #ifdef zox_tests
     zox_tsts_sky(world);
