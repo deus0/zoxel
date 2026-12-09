@@ -1,6 +1,7 @@
 #include "block_health.c"
 #include "block_crack_light.c"
 #include "reload.c"
+#include "world_block.c"
 #include "lights.c"
 #include "vode_overlap.c"
 #include "stress.c"

@@ -1,6 +1,7 @@
 #include "removed.c"
 #include "despawn.c"
 #include "spawn.c"
+#include "spawn_events.c"
 #include "lods.c"
 #include "block_damage.c"
 #include "block_crack.c"
@@ -10,6 +11,11 @@
 #include "animate.c"
 
 void zox_systems_vodes3(ecs* world) {
+    zox_system(
+        block_spawned_reset_system,
+        zoxp_reset,
+        [none] vodes3.BlockSpawned
+    );
     // a block handed between its chunk and its crack vox without a gap (sys/block_crack.c)
     zox_system(
         block_crack_shown_system,

@@ -4,6 +4,12 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-09
+- [x] Spawned blocks use ECS events: the `spawned_block_data` payload and dynamic hook array are gone. Spawned world entities
+  link directly to their block and chunk and carry a short-lived `BlockSpawned` tag. The door observer's pair-qualified query
+  waits for both links before deriving the hinge scale from the terrain, and non-rendering `WorldBlock` prefabs (dungeon cores)
+  use the same generic spawn path. `world_block_spawn` covers that legacy path and event cleanup with 5 checks; `grass_reload`
+  passes 10 with direct link assertions, `doors` passes 42 plus five repeated runs, and module dependency drift passes.
+  Vodes isolation passes 3/3, Linux and Windows release builds pass, and the full 311/311 suite passes
 - [x] Keyboard keys are zevices: the monolithic `Keyboard` struct and `key_down` function hook are gone. Each keyboard
   prefab has per-key children with the existing `ZeviceButton` state and a platform-neutral `DeviceButtonType`; SDL owns
   only the scancode table. Non-fragmenting `KeyDown` and `KeyUp` events are reset in the input-reset phase, editor and Zoxel

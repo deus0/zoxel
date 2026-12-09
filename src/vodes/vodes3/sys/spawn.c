@@ -50,6 +50,14 @@ void spawned_block_vox(
             positionv,
             positionf,
             rotation);
+    } else if (zox_has(prefab, WorldBlock)) {
+        zox_instance(prefab);
+        e2 = e;
+        zox_name("world_block");
+        zox_setv(e2, BlockIndex, block_index);
+        zox_setv(e2, VoxelLocalPosition, positionl);
+        zox_setv(e2, Position3D, positionf);
+        zox_setv(e2, BlockScale, scale);
     } else {
         return;
     }
@@ -64,8 +72,13 @@ void spawned_block_vox(
     }
     // non fragmenting, like the chunk's meshes, ChildOf gave every chunk's block voxes their own tables
     zox_set_parent_non_fragment(world, e2, chunk);
+    zox_set_link(world, e2, BlockLink, block);
+    zox_set_link(world, e2, ChunkLink, chunk);
     // lit like the terrain around it, block_vox_lights_system keeps it updated
-    set_block_vox_brightness(world, chunk, positionl, e2);
+    if (zox_has(prefab, BlockVox) || zox_has(prefab, RendererInstance)) {
+        set_block_vox_brightness(world, chunk, positionl, e2);
+    }
+    zox_add(e2, BlockSpawned);
     // spawn_line3(world, spawn_data.positionf, float3_add(spawn_data.positionf, (float3) { 0, 2, 0 }), 2, 3);
 }
 
@@ -191,19 +204,6 @@ void spawn_vodes_dive(
         data->render_depth,
         block_direction_rotation(direction)
     );
-    spawned_block_data spawned_data = (spawned_block_data) {
-        .octree = octree,
-        .chunk = chunk,
-        .block_index = block_index,
-        .block = block,
-        .positionl = position,
-        .positionv = positionv,
-        .positionf = positionf,
-        .scale = data->chunk_scalev,
-        .render_disabled = data->render_disabled,
-        .render_depth = data->render_depth,
-    };
-    run_hook_spawned_block(world, &spawned_data);
 }
 
 // TODO: Break this up into two systems:

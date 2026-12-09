@@ -12,7 +12,7 @@
  *  - its open state is on in its parts' chunks' ActiveOctree (chunks3/fun/active.c, toggled by block_toggle):
  *    saved with its chunk, and terrain collisions skip it (its collider zox_block_open, src/terrains/voxel/collisions/sys/intersect2.c)
  *  - a right click on it toggles it (activations, door_toggle), with a creak or a thump
- *  - its block vox swings about its hinge to the state (sys/swing.c), spawned already swung (fun/_.c's hook)
+ *  - its block vox swings about its hinge to the state (sys/swing.c), spawned already swung (BlockSpawned observer)
  */
 #include "com/_.c"
 #include "fun/_.c"
@@ -25,7 +25,8 @@ void import_doors(ecs* world) {
     zox_module(doors);
     zox_components_doors(world);
     zox_systems_doors(world);
-    add_hook_spawned_block(&door_on_spawned);
+    zox_on_add(door_on_spawned, [in] blocks.VoxelLocalPosition, [none] vodes3.BlockSpawned,
+        (blocks.BlockLink, *), (chunks3.ChunkLink, *));
     zox_on_add(on_door_sound, [none] doors.DoorSound);
 #if defined(zox_tests) && !defined(zox_module_universe)
     zox_tsts_doors(world);

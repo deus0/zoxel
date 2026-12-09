@@ -21,32 +21,40 @@ static inline void door_place(ecs* world, entity e, float3 rest, float4 rest_rot
     zox_setv(e, TransformMatrix, float4x4_transform_scale(position, rotation, scale));
 }
 
-// a door's block vox spawned (a hook of vodes_spawn_system): its rest, its hinge, swung as its block data says
+// a door's block vox spawned: its rest, its hinge, swung as its block data says
 //  - its model is two blocks a side from its base's corner, the door the base's x (0 to 1 block), thin about
 //    door_hinge_z (its front edge, models/gen/furniture.c build_vox_door): the hinge is on its x 0 edge, a block from
 //    the centre in x and a block less door_hinge_z in z
-void door_on_spawned(ecs* world, spawned_block_data* data) {
-    if (!zox_has(data->block, BlockDoor) || !data->octree || !is_linked_VoxelNode(data->octree)) {
-        return;
-    }
-    const entity e = get_entity_VoxelNode(data->octree);
-    const byte block_data = zox_has(data->chunk, BlockDatas) ? get_block_data(zox_get(data->chunk, BlockDatas), data->positionl) : 0;
-    const byte open = zox_has(data->chunk, ActiveOctree) &&
-        getv_ActiveOctree(zox_get(data->chunk, ActiveOctree), zox_getv(data->chunk, NodeDepth), data->positionl);
-    const float4 rest_rotation = block_direction_rotation(block_data_direction(block_data));
-    const float3 hinge = { -data->scale, 0, (door_hinge_z - 1) * data->scale };
-    zox_setv(e, DoorOpen, open);
-    zox_setv(e, DoorSwing, open);
-    zox_setv(e, DoorRestPosition, data->positionf);
-    zox_setv(e, DoorRestRotation, rest_rotation);
-    zox_setv(e, DoorHinge, hinge);
-    zox_setv(e, Bounds3D, ((float3) { 0.5f * data->scale, data->scale, 0.125f * data->scale }));
-    zox_add(e, DynamicCollider);
-    // a block vox not turned has no Rotation3D (spawn_block_vox_instanced): door_swing_system needs it, a door facing
-    //  that way never swung (its block data opened, it stayed shut)
-    zox_setv(e, Rotation3D, rest_rotation);
-    if (open) {
-        door_place(world, e, data->positionf, rest_rotation, hinge, 1, 1);  // instanced block voxes are scale 1
+void door_on_spawned(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const entity block = zox_get_link(world, e, BlockLink);
+        if (!zox_has(block, BlockDoor)) {
+            continue;
+        }
+        const entity chunk = zox_get_link(world, e, ChunkLink);
+        const entity terrain = zox_get_parent(world, chunk);
+        const byte3 local = zox_getv(e, VoxelLocalPosition);
+        const float scale = get_chunk_scale(zox_getv(chunk, NodeDepth), zox_getv(terrain, NodeDepth), zox_getv(terrain, BlockScale));
+        const float3 rest = zox_getv(e, Position3D);
+        const byte block_data = zox_has(chunk, BlockDatas) ? get_block_data(zox_get(chunk, BlockDatas), local) : 0;
+        const byte open = zox_has(chunk, ActiveOctree) &&
+            getv_ActiveOctree(zox_get(chunk, ActiveOctree), zox_getv(chunk, NodeDepth), local);
+        const float4 rest_rotation = block_direction_rotation(block_data_direction(block_data));
+        const float3 hinge = { -scale, 0, (door_hinge_z - 1) * scale };
+        zox_setv(e, DoorOpen, open);
+        zox_setv(e, DoorSwing, open);
+        zox_setv(e, DoorRestPosition, rest);
+        zox_setv(e, DoorRestRotation, rest_rotation);
+        zox_setv(e, DoorHinge, hinge);
+        zox_setv(e, Bounds3D, ((float3) { 0.5f * scale, scale, 0.125f * scale }));
+        zox_add(e, DynamicCollider);
+        // an unturned block vox has no Rotation3D until the door needs one
+        zox_setv(e, Rotation3D, rest_rotation);
+        if (open) {
+            door_place(world, e, rest, rest_rotation, hinge, 1, 1);  // instanced block voxes are scale 1
+        }
     }
 }
 

@@ -79,6 +79,11 @@ static byte zox_tst_grass_reload_ready(ecs* world) {
         if (!zox_valid(zox_get_link(world, zox_tst_reload_instance, InstanceLink))) {
             return 0;
         }
+        zox_tst_check(zox_get_link(world, zox_tst_reload_instance, BlockLink) == zox_tst_reload_block,
+            "the spawned instance has the wrong block link");
+        zox_tst_check(zox_get_link(world, zox_tst_reload_instance, ChunkLink) == zox_tst_reload_chunk,
+            "the spawned instance has the wrong chunk link");
+        zox_tst_check(!zox_has(zox_tst_reload_instance, BlockSpawned), "the spawn event survived the reset phase");
         char filename[128];
         get_chunk_filename(filename, int3_zero);
         char* path = join_path(zox_get(zox_tst_reload_realm, FolderPath)->value, filename);
