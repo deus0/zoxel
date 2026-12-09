@@ -4,6 +4,11 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-09
+- [x] GPU lifecycle uses ECS events: Apps owns short-lived `GpuDispose` and `GpuRestore` tags on the app, replacing both
+  dynamic hook arrays and their setup/disposal. One Imports observer per event invokes the module-owned resource functions
+  in the previous order, including HDR before camera targets and voxel/GPU-mesh restoration after core rendering. No callback
+  list or upward Apps dependency remains. `gpu_restore` passes 38, pending initialization 6, links 11 and the game restore 22;
+  dependency drift and Linux/Windows release builds pass
 - [x] Shader/material creation is explicit: Rendering's `load_shader` dynamic hook, registration calls and disposal are gone.
   Imports owns the direct `process_shaders` sequence after all resource modules are defined, preserving the old order and GPU
   context position; Rendering still owns parsing and render-view initialization. Boot, line and instanced-vox checks pass;

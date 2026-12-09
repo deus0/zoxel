@@ -21,7 +21,7 @@ MaterialParticle3D create_MaterialParticle3D(guint material) {
 }
 
 entity material_particle3D = 0;
-// instance buffers, plain gl buffers: made with the gpu, let go of with it (gpu_dispose / gpu_restore hooks)
+// instance buffers, plain gl buffers: made with the gpu, let go of with it (GpuDispose / GpuRestore events)
 guint particle3D_instanced_position_buffer;
 guint particle3D_instanced_color_buffer;
 guint particle3D_instanced_size_buffer;

@@ -1,6 +1,5 @@
 
 // zoxel apps: handles os windows, using (sdl, glut) libraries
-// TODO: Make a listener event for app booting (Settings)
 
 #if defined(zox_vulkan) && defined(zox_android)
 void zox_sdl_vulkan_lost(void);
@@ -8,11 +7,11 @@ void zox_sdl_vulkan_found(SDL_Window* window);
 #endif
 #include "com/_.c"
 #include "set/_.c"
-#include "fun/lifecycle.c"
 #ifdef zox_headless
     #include "headless/_.c"
 #endif
 #include "pre/_.c"
+#include "fun/lifecycle.c"
 #ifdef zox_sdl
     #include "sdl/_.c"
 #elif zox_glut
@@ -27,8 +26,6 @@ void zox_sdl_vulkan_found(SDL_Window* window);
 void module_dispose_apps(ecs* world, void* ctx) {
     (void) world;
     (void) ctx;
-    dispose_hook_gpu_dispose();
-    dispose_hook_gpu_restore();
 }
 
 static void process_launch_apps(iter* it) {
@@ -43,8 +40,6 @@ static void process_launch_apps(iter* it) {
 
 void import_apps(ecs* world) {
     zox_module(apps);
-    initialize_hook_gpu_dispose();
-    initialize_hook_gpu_restore();
     zox_module_dispose(module_dispose_apps);
     zox_components_apps(world);
     zox_systems_apps(world);

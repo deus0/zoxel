@@ -71,7 +71,7 @@ static inline void line3D_instanced_reserve(int count) {
     line3D_instanced_capacity = capacity;
 }
 
-// the instance buffers, plain gl buffers: made with the gpu, let go of with it (gpu_dispose / gpu_restore hooks)
+// the instance buffers, plain gl buffers: made with the gpu, let go of with it (GpuDispose / GpuRestore events)
 void spawn_line3D_instanced_buffers(ecs* world) {
     (void) world;
     // a line's two vertices, the same for every instance

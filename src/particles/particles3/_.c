@@ -34,8 +34,6 @@ void import_particles3(ecs* world) {
     zoxd_tag(ParticleStreamer);
     zoxd(MaterialParticle3D);
     zox_systems_particles3(world);
-    add_hook_gpu_dispose(gpu_dispose_particles3);
-    add_hook_gpu_restore(gpu_restore_particles3);
     spawn_prefabs_particles3D(world);
 #ifdef zox_tests
     zox_tsts_particles3(world);

@@ -16,8 +16,6 @@ void import_lights3(ecs* world) {
     zox_systems_lights3(world);
     zox_systems_light_transitions(world);
     spawn_prefabs_lights3(world);
-    add_hook_gpu_dispose(gpu_dispose_gpu_meshing);
-    add_hook_gpu_restore(gpu_restore_gpu_meshing);    // after rendering's (its MeshDirty taken off gpu meshes)
     // initialize_settings_lights3(world);
 }
 

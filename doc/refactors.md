@@ -599,7 +599,6 @@ Collections then owns allocation, copy/move and destruction helpers directly; Co
 legitimate component lifecycle adapters needed for ECS-owned memory. Keep `arrayd_moves`, `queue_moves` and the isolated
 collection tests covering this boundary.
 
-- `gpu_dispose`, `gpu_restore`: explicit graphics lifecycle and upload phases, preserving context order
 
 For shaders, file reading and GPU work share the managed asset flow after graphics initialization. Restoration remains
 an app lifecycle event followed by ordinary resource upload. Ordered writes to shared world or GPU state belong in

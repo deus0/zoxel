@@ -29,6 +29,5 @@ void import_textures(ecs* world) {
     zox_tsts_textures();
 #endif
     spawn_prefabs_textures_core(world);
-    add_hook_gpu_restore(gpu_restore_textures);
     zox_add_module(textures_io);
 }

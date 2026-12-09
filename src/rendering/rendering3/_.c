@@ -28,8 +28,6 @@ void import_rendering3(ecs* world) {
 #ifdef zox_tests
     zox_tsts_rendering3(world);
 #endif
-    add_hook_gpu_dispose(gpu_dispose_rendering3);
-    add_hook_gpu_restore(gpu_restore_rendering3);
     zox_prefabs_rendering3(world);
     zox_events_rendering3(world);
 }

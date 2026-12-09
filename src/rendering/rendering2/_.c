@@ -14,6 +14,4 @@ void import_rendering2(ecs* world) {
     zox_module(rendering2);
     zox_components_basics2(world);
     zox_systems_basics2D(world);
-    add_hook_gpu_dispose(gpu_dispose_rendering2);
-    add_hook_gpu_restore(gpu_restore_rendering2);
 }

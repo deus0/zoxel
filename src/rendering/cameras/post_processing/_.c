@@ -32,8 +32,6 @@ void import_post_processing(ecs* world) {
     static const char* launch_args[] = { "--outlines", "--nooutlines", "--tonemap", "--bloom", "--nobloom", "--hdr", "--nohdr", "--hdr-canvas" };
     spawn_launch_args(world, zox_lookup(world, "post_processing"), launch_args, 8);
     zox_on_add(process_launch_post_processing, [none] args.ArgInvoke);
-    add_hook_gpu_dispose(gpu_dispose_hdr_output);
-    add_hook_gpu_restore(gpu_restore_hdr_output);
     // hdr output (fun/output.c): the frame into its canvas before the cameras, encoded after everything's drawn, run by
     //  the camera and app systems (graphics/dat/hdr_output.c)
     zox_hdr_output_begin = hdr_output_begin;

@@ -13,7 +13,6 @@
 
 void import_lines2(ecs* world) {
     zox_module(lines2);
-    add_hook_gpu_restore(gpu_restore_lines2);
     zox_components_lines2(world);
     zoxd(MaterialLine2D);
     zox_systems_line2(world);
