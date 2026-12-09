@@ -1,4 +1,5 @@
 // Concrete engine collections. Core shares the dynamic-array macros used by Flecs and hooks.
+#include "arrays/_.h"
 #include "strings/_.c"
 #include "hash/lock.c"
 #include "macros/hashmap.c"

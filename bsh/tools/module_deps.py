@@ -130,6 +130,8 @@ def scan(modules, data_owners=None, isolated=False):
     for module in modules:
         pattern = "*.[ch]" if data_owners is not None else "*.c"
         for path in sorted((SOURCE / module).rglob(pattern)):
+            if path.is_relative_to(SOURCE / "collections" / "arrays"):
+                continue  # macro-only leaf: no linked module symbols
             source = path.read_text()
             if isolated:
                 source = isolation_source(source)
@@ -256,6 +258,8 @@ def included_modules(path, clean, module_names):
             for base in (path.parent, SOURCE, Path(".")):
                 header = (base / include[1]).resolve()
                 if header.is_file():
+                    if header.is_relative_to((SOURCE / "collections" / "arrays").resolve()):
+                        break  # macro-only leaf, not a runtime module edge
                     if header.is_relative_to(source_root):
                         provider = header.relative_to(source_root).parts[0]
                         if provider in module_names:

@@ -5,6 +5,7 @@ Zoxel tests run the real game: a test boots it, waits for the world to be ready,
 ```bash
 bash bsh/tst.sh list                     # every test
 bash bsh/tests/core.sh                   # build and run only Core and Flecs (Linux)
+bash bsh/lint_base.sh                    # pure base-library tests: standard C, no ECS or game
 bash bsh/tst.sh player_spawn             # build debug, run one
 bash bsh/tst.sh all                       # parallel shards across all available CPUs (before every commit)
 zox_tst_jobs=8 bash bsh/tst.sh all        # override the worker count; timing guards scale with parallel load

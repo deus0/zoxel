@@ -22,8 +22,8 @@
 #include "flecs/mcr/dirty.c"
 #include "flecs/dat/phase_interface.c"
 #include "tst/check.c"
-#include "flecs/comm/arrayd.c"
-#include "flecs/comm/arrayd_helper.c"
+#include "../collections/arrays/arrayd.c"
+#include "../collections/arrays/arrayd_helper.c"
 #include "flecs/comm/entities.c"
 #include "flecs/comm/entities_child.c"
 

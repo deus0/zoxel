@@ -11,6 +11,9 @@ Code to restructure, cleanup and optimizations. New features are in [todo.md](to
 ## Larger refactors
 The bigger, current ones, with the most detail.
 
+- Review Imports' role as a composition root for file jobs, shader/material creation and GPU lifecycle observers. The user
+  did not approve that specific centralization. Either document and accept the explicit ordered boundary, or distribute the
+  reactions without observer-order assumptions, callback registries or upward module calls
 - Split block_damage_queue_system's health/edit work from its sounds, popups and crack effects; terrain damage should be
   testable with a block manager and chunk alone, without realm-stat or presentation setup
 - Move damage_terrain_block's queue entry point beside the terrain damage system that consumes it (skills currently
@@ -585,18 +588,3 @@ Performance work: measured first, compared after.
   apparel `MaskOctree` and `zox_model_node_hollow` work; not part of the initial bone-fitting fix.
 - 3D uis: canvas3_render_system gathers and sorts each canvas's elements every frame; keep the order on the canvas,
   rebuilt when its children or layers change (doc/tech/uis.md)
-
-## Hook removal
-
-Remove the dynamic-array-backed function hooks without introducing replacement callback lists. This also frees
-`collections/arrays` from a core/collections dependency cycle. Begin after the current bug-fix goal, one flow at a time.
-
-Once the dynamic function hooks are gone, move the generic memory-component array machinery into `collections/arrays`.
-Collections then owns allocation, copy/move and destruction helpers directly; Core's Flecs interface retains only the
-legitimate component lifecycle adapters needed for ECS-owned memory. Keep `arrayd_moves`, `queue_moves` and the isolated
-collection tests covering this boundary.
-
-
-For shaders, file reading and GPU work share the managed asset flow after graphics initialization. Restoration remains
-an app lifecycle event followed by ordinary resource upload. Ordered writes to shared world or GPU state belong in
-pipeline systems, not arbitrarily ordered observers.

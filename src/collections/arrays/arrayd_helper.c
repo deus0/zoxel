@@ -1,3 +1,6 @@
+#define clear_memory_component(name, component)\
+    dispose_##name(component);
+
 // equals function required here
 #define zoxc_arrayd_removes(T, type) \
     byte remove_from_##T(T* ptr, const type data) { \

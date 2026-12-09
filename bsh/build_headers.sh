@@ -50,7 +50,7 @@ for module in "${modules[@]}"; do
     if [[ $module == src/_ ]]; then
         printf '#include <math.h>\n' >> "$temporary"
         printf '#include "%s"\n' logs/interface.c flecs/fun/spinlock_inline.c flecs/mcr/{memory,entity_access,get,set,mut,delete,fields,filters,hooks,observer_registration,module_registration,entity_interface,dirty}.c flecs/dat/phase_interface.c tst/check.c \
-            flecs/comm/{arrayd,arrayd_helper,entities,entities_child}.c >> "$temporary"
+            ../collections/arrays/{arrayd,arrayd_helper}.c flecs/comm/{entities,entities_child}.c >> "$temporary"
         printf '\n' >> "$temporary"
     fi
     if [[ $module == src/maths ]]; then printf '#include "dat/angles.c"\n#include "tst/interface.c"\n' >> "$temporary"; fi

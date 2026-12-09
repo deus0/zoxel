@@ -11,15 +11,19 @@ header it reads changed, then linked. The game plays and the tests pass the same
 This is a core design change: each phase below is agreed before it starts, and the codebase is never left half done
 on master (every step builds and passes its tests).
 
-## Status (2026-12-04)
+## Status (2026-12-09)
 
+- `bsh/lint_base.sh` runs the existing dynamic-array test body in a standard-C-only binary, independent of ECS and the game.
+  It is enrolled in the ordinary parallel suite as `lint_base`.
+- Generic fixed/dynamic array and queue component macros live in `src/collections/arrays`. Core and Collections share the guarded interface as a leaf library; Flecs' ctor/copy/move/dtor wrappers remain intact.
+  `arrayd_moves`, `queue_moves` and `dynamic_arrays` cover ownership and reuse; Collections isolation passes 16 shards.
 - `bsh/tools/module_deps.sh` (bsh/tools/module_deps.py) writes src/modules.c: it compiles each module against the
   ones already placed, a pass at a time, so the include order is one that compiles; `--check` finds drift,
   `--module <m>` reports a module's dependencies and cycles.
 - Core and transforms compile as their own objects for their component ids (`-Dzox_split_ids`,
   `-Dzox_split_transforms`): bsh/build_headers.sh generates `src/_/_.h` and `src/transforms/_.h` each build, and
   bsh/objects.sh caches the objects per build configuration. Everything else is still `main.c`.
-- Octrees moved out of core into their own module, `src/octrees`, with their tests (2026-12-04). Nothing in core
+- Octrees moved out of core into their own module, `src/collections/octrees`, with their tests (2026-12-04). Nothing in core
   used them; the voxel modules (chunks, lights, models, terrains) do. Their component macros use the new
   `zox_ctor` / `zox_copy` / `zox_move` / `zox_dtor` wrappers (src/_/flecs/mcr/hooks.c), and the new test
   `octree_components` covers those hooks: ctor, copy in, a deep copy on clone, table moves, and delete, with the heap
