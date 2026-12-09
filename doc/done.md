@@ -4,6 +4,8 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-09
+- [x] The unused `zox_hook` dynamic-array macro is deleted from base collections; no hook invocations remain. The links API
+  regression passes 25 checks
 - [x] Shader sources use the async importers: pre-created `ShaderFile` entities carry source paths and load state; workers
   perform text IO/preprocessing with the manager's main-thread-captured `ShaderUboLimit`, never a GL query. `FilesReady`
   triggers immediate shader/material creation in `zoxp_gpu_upload`, then an ordered merge publishes `ShadersReady` for screens
