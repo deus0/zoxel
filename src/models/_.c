@@ -56,9 +56,10 @@ byte zox_block_outlines = 1;
 #include "ins/_.c"
 #include "fun/_.c"
 #include "gen/_.c"
+#include "io/_.c"
+#include "ins/files.c"
 #include "sys/_.c"
 #include "eve/_.c"
-#include "io/_.c"
 #include "generation/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
@@ -89,7 +90,6 @@ void import_models(ecs* world) {
     static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes" };
     spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 2);
     zox_on_add(process_launch_models, [none] args.ArgInvoke);
-    add_hook_files_load(load_files_voxes);
 #ifdef zox_tests
     zox_tsts_models();
     zox_tsts_models_gpu(world);

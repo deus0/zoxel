@@ -1,4 +1,5 @@
 zox_tag(FontStyle);
+zox_tag(FontFile);
 zox_tag(TTFFontStyle);
 zox_tag(Font);
 zox_tag(FontTexture);
@@ -19,6 +20,7 @@ zoxc_byte(GlyphDirty);
 #define zox_zigel_dirty_end 0
 
 void zox_components_zigels(ecs *world) {
+    zoxd_tag(FontFile);
     zoxd_tag(FontStyle);
     zoxd_tag(TTFFontStyle);
     zoxd_tag(Font);

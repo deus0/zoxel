@@ -6,6 +6,21 @@ entity spawn_font_prefab(ecs *world) {
     return e;
 }
 
+void set_font(ecs* world, entity e, const byte2* points, byte length) {
+    FontData data = { 0 };
+    initialize_FontData(&data, length);
+    memcpy(data.value, points, length * sizeof(byte2));
+    zox_set_ptr(e, FontData, data);
+    dispose_FontData(&data);
+}
+
+void set_font_direct(ecs* world, entity e, byte2* points, byte length) {
+    zox_muter(e, FontData, data);
+    dispose_FontData(data);
+    data->length = length;
+    data->value = points;
+}
+
 entity spawn_font(
     ecs* world,
     entity parent,
@@ -22,11 +37,7 @@ entity spawn_font(
     zox_instance(prefab);
     zox_name("font");
     zox_set_parent(world, e, parent);
-    FontData data = (FontData) { 0 };
-    initialize_FontData(&data, length);
-    memcpy(data.value, points, length * sizeof(byte2));
-    zox_set_ptr(e, FontData, data);
-    dispose_FontData(&data);
+    set_font(world, e, points, length);
     return e;
 }
 
@@ -39,8 +50,6 @@ entity spawn_font_direct(
 {
     zox_instance(prefab);
     zox_name("font");
-    zox_muter(e, FontData, fontData);
-    fontData->length = length;
-    fontData->value = points;
+    set_font_direct(world, e, points, length);
     return e;
 }

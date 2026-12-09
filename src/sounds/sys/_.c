@@ -2,8 +2,18 @@
 #include "generate.c"
 #include "settings.c"
 #include "play.c"
+#include "load.c"
 
 void zox_systems_sounds(ecs *world) {
+#ifdef zox_sdl
+    zox_system(
+        sound_file_load_system,
+        zoxp_files,
+        [in] saves.FolderPath,
+        [none] sounds.SoundFile,
+        [none] saves.Loading,
+    );
+#endif
     zox_system(
         sound_process_system,
         zoxp_update,

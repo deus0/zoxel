@@ -1,4 +1,3 @@
-#define directory_voxes "voxes"
 const byte max_vox_file_lods = 5;
 int files_voxes_count = 0;
 entity *files_voxes;

@@ -122,6 +122,7 @@ void initialize_zox_phases(ecs* world) {
 }
 
 // States
+#define zoxp_files zoxp_pre_physics
 #define zoxp_state zoxp_pre_physics
 #define zoxp_post_update zoxp_physics
 #define zoxp_initialize zoxp_state

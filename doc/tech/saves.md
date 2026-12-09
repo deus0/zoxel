@@ -10,6 +10,17 @@ save formats change without keeping older saves loading. Every format has an io 
 - One folder a realm, named by its seed: `<root>/zoxel/<seed>/`. Its path is the realm's `FolderPath`.
 - `~/.config/zoxel/settings.cfg`: the player's settings (src/settings), not part of a realm.
 
+## Asset loading
+
+The app's Saves-owned `FileManager` parents typed file jobs. Imports asks each resource module's `ins` helper to create
+its jobs; a job is also the asset entity, with its `FolderPath`, the module's file-type tag and Saves' `Loading` state.
+Sounds, textures, vox models and font styles pre-create their entities and children, then their threaded importer systems
+fill the asset data in the existing pre-physics phase. Workers never create entities or keep `FILE*` handles in components.
+Completion swaps `Loading` for `Loaded`; once no job is loading, the manager gains `FilesReady`. Apps and players initialize
+immediately, while HUDs observe `FilesReady` before emitting `ScreenReady` and starting the game menu. Thus importers share
+one IO/state boundary without a callback registry, and gameplay cannot start with half-loaded assets. `boot_menu` covers this
+readiness relationship; file modification watching is planned in todo.md.
+
 ## A realm's files
 
 | File | What | Written | Read |

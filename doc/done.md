@@ -4,6 +4,17 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-09
+- [x] File loading uses asynchronous importer entities: the core `files_load` hook and synchronous load phase are gone.
+  Saves owns an app-linked `FileManager`; Imports invokes module-owned request spawners, and each file job carries its path,
+  module-owned type and `Loading` state. Sound, texture, vox and font asset entities (including font glyph children) are
+  created before worker systems fill their data, so no worker creates ECS entities and no callback registry or raw `FILE*`
+  component is involved. `FilesReady` gates `ScreenReady` and game-menu startup through an observer, while app/player/camera
+  initialization retains its original order. Loaders share the existing threaded pre-physics phase, retaining the 11-merge budget. The boot regression checks readiness; fonts, five sound files, models,
+  textures, instanced rendering and settings pass. Saves, Sounds, Models and Textures isolation pass 2, 8, 10 and 7 shards.
+  Instrument generation timings remain logged but no longer make correctness depend on host load. Linux and Windows release
+  builds pass, and module-order drift is clean. The final 16-worker run passed 283/311; all other 28 passed focused reruns.
+  Those reruns caught and fixed readiness assumptions in UI, post-processing and vox import tests, preserved source import
+  depths when pre-creating LODs, and kept no-player test worlds out of the boot-game transition
 - [x] The dead `spawn_blocks` hook is gone: its payload, declaration and empty terrain placeholder had no registrations or
   callers, so no replacement execution path was needed. Block table passes 3 checks and Blocks' parallel isolation suite passes
 - [x] Settings is a top-level module: `src/_/settings` moved intact to `src/settings`, with its components, launch commands,

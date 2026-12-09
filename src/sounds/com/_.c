@@ -1,4 +1,5 @@
 zox_tag(Sound);
+zox_tag(SoundFile);
 zoxc_byte(InstrumentType);
 zox_tag(GenerateSound);        //! A state event for generating sounds
 zox_tag(ProcessSound);
@@ -22,6 +23,7 @@ zox_tag(SettingMusic);
 zox_tag(SettingSfx);
 
 void zox_components_sounds(ecs* world) {
+    zoxd_tag(SoundFile);
     zoxd_tag(SettingVolume);
     zoxd_tag(SettingMusic);
     zoxd_tag(SettingSfx);

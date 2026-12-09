@@ -39,7 +39,6 @@ void import_chunks3(ecs* world) {
     add_hook_gpu_dispose(gpu_dispose_vox_gpu);
     add_hook_gpu_restore(gpu_restore_vox_gpu);      // after rendering's (its MeshDirty taken off gpu meshes)
 #ifdef zox_tests
-    add_hook_files_load(zox_tests_chunks3);
     zox_tsts_chunks3_positions();
     zox_tsts_chunks3_mesh_unique();
     zox_tsts_chunks3_io();

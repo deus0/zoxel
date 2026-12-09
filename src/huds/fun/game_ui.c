@@ -189,10 +189,6 @@ void on_boot_game_ui(
     }
     set_main_cameras(1);
     spawn_player_screen(world, app, zox_players[0], 0, 1);
-    // the screen is up: games spawn their boot uis on this state (gam/*/eve)
-    if (zox_valid(local_game)) {
-        zox_setv(local_game, GameStateTarget, zox_game_boot);
-    }
 }
 
 void game_ui_players_ready_event(iter* it) {
@@ -200,7 +196,21 @@ void game_ui_players_ready_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         const entity app = it->entities[i];
         on_boot_game_ui(world, app);
+    }
+}
+
+void game_ui_files_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity app = zox_get_parent(world, it->entities[i]);
+        if (!zox_valid(app) || zox_has(app, ScreenReady) || !zox_valid(zox_players[0]) ||
+            !zox_valid(zox_get_link(world, zox_players[0], CanvasLink))) {
+            continue;
+        }
         zox_add(app, ScreenReady);
+        if (zox_valid(local_game)) {
+            zox_setv(local_game, GameStateTarget, zox_game_boot);
+        }
     }
 }
 

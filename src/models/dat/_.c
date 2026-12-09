@@ -1,3 +1,4 @@
+#define directory_voxes "voxes"
 #include "default_palette.c"
 #include "vox_file.c"
 #include "spawn_block_vox.c"

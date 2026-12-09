@@ -9,7 +9,6 @@
 #include "farming/_.c"
 #include "genetics/_.c"
 #include "graphics/_.c"
-#include "imports/_.c"
 #include "jobs/_.c"
 #include "lores/_.c"
 #include "names/_.c"
@@ -68,6 +67,7 @@
 #include "streaming/_.c"
 
 #include "bones/_.c"
+#include "imports/_.c"
 #include "particles/_.c"
 #include "tunks/_.c"
 #include "vrays/_.c"
@@ -127,7 +127,6 @@ void import_zox(ecs* world) {
     zox_add_module(farming);
     zox_add_module(genetics);
     zox_add_module(graphics);
-    zox_add_module(imports);
     zox_add_module(jobs);
     zox_add_module(lores);
     zox_add_module(names);
@@ -182,6 +181,7 @@ void import_zox(ecs* world) {
     zox_add_module(streaming);
 
     zox_add_module(bones);
+    zox_add_module(imports);
     zox_add_module(particles);
     zox_add_module(tunks);
     zox_add_module(vrays);

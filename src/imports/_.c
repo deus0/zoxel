@@ -7,7 +7,8 @@
  *      - WAVs
  *
 */
-// TODO: Refactor the prior works into here
+#include "ins/load.c"
+
 void import_imports(ecs* world) {
     zox_module(imports);
 

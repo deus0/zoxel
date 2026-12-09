@@ -65,7 +65,7 @@ static void zox_tst_pp_fixture(ecs* world, entity camera) {
 }
 
 byte zox_tst_post_processing_ready(ecs* world) {
-    if (!zox_valid(main_app) || !zox_valid(main_cameras[0])) {
+    if (!zox_valid(main_app) || !zox_has(main_app, Booted) || !zox_valid(main_cameras[0])) {
         zox_tst_waiting = "the menu camera";
         return 0;
     }

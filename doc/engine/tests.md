@@ -55,7 +55,8 @@ The first 16-shard run failed `id_window`, `punch_wind_up`, `eat_swing`, `spawn_
 `npc_flee_hurt`, `pickup_pop`, `town_enter`, `coop_gamepad_reconnect`, `shoot_burn`, `npc_leash`, `slime_pounce`,
 `sdl_alt_tab`, `vegetation_chunks`, `castbar`, and `perf_terrain`; every one passed a focused rerun without parallel
 contention. Watch for recurrence and compare a focused rerun before changing their timing or assertions. A failure that
-reproduces alone needs investigation, not classification as a runner issue.
+reproduces alone needs investigation, not classification as a runner issue. Wall-clock benchmarks are informational in
+correctness tests; performance budgets belong in explicitly measured, controlled performance runs.
 
 ## Writing one
 

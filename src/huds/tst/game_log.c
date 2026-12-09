@@ -26,6 +26,10 @@ static inline int zox_tst_glog_lines(ecs* world, entity canvas, entity* lines, i
 
 byte zox_tst_game_log_ready(ecs* world) {
     const entity player = zox_players[0];
+    if (!zox_valid(player)) {
+        zox_tst_waiting = "the player";
+        return 0;
+    }
     const entity canvas = zox_get_link(world, player, CanvasLink);
     if (!zox_valid(canvas)) {
         zox_tst_waiting = "the menu canvas";

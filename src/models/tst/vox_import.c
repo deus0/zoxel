@@ -23,7 +23,7 @@ static inline int zox_tst_vox_import_filled(ecs* world, entity vox) {
 
 byte zox_tst_vox_import_ready(ecs* world) {
     (void) world;
-    return files_hashmap_voxes != NULL;
+    return files_hashmap_voxes != NULL && files_are_ready(world, main_app);
 }
 
 void zox_tst_vox_import_check(ecs* world) {

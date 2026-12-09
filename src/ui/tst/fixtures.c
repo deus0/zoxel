@@ -14,6 +14,10 @@ static byte zox_tst_ui_click_at(int2 point, int* step) {
 static entity zox_tst_ui_fixture_canvas(ecs* world) {
     static byte clicked, cleared;
     static int click_step, settle;
+    if (!zox_valid(dbg_player) || !zox_valid(main_app) || !files_are_ready(world, main_app)) {
+        zox_tst_waiting = "the UI fixture player and assets";
+        return 0;
+    }
     const entity canvas = zox_valid(dbg_player) ? zox_get_link(world, dbg_player, CanvasLink) : 0;
     CanvasViewport viewport;
     const byte viewport_ready = get_canvas_viewport(world, canvas, &viewport);

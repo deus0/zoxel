@@ -39,7 +39,7 @@ byte zox_tst_tooltip_flick_ready(ecs* world) {
     if (zox_tst_tf_stage == 0) {
         zox_tst_waiting = "two taskbar icons";
         if (!taskbar) {
-            if (!zox_valid(main_app) || !zox_has(main_app, WindowSize)) {
+            if (!zox_valid(main_app) || !zox_has(main_app, WindowSize) || !zox_has(main_app, Booted)) {
                 return 0;
             }
             const int2 size = zox_getv(main_app, WindowSize);

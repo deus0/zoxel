@@ -26,6 +26,7 @@
 #include "settings/file.c"
 #include "settings/sys/_.c"
 #include "tst/files.c"
+#include "ins/files.c"
 #ifdef zox_tests
 #include "tst/binary_size.c"
 #endif

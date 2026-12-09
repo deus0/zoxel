@@ -492,6 +492,10 @@ it, an Update variant tag the update systems read as a [none] term)
 
 ### Tests
 
+- Make correctness independent of host speed: wait on readiness/state and evaluate simulated time, not frame counts,
+  wall-clock durations or performance thresholds under parallel load. Keep benchmark timings as metrics or controlled perf
+  runs. The 16-way run exposed this in animation/combat assertions as well as instrument generation; fix the assertions'
+  clocks rather than weakening their observable checks or merely enlarging timeouts
 - Shorter test times: the slowest first, the void or few entities; the latest results kept in doc/results.md to
   compare
 - Test realm: tests make their own data, not the game's (doc/coding_standards.md)
@@ -590,8 +594,12 @@ Performance work: measured first, compared after.
 Remove the dynamic-array-backed function hooks without introducing replacement callback lists. This also frees
 `collections/arrays` from a core/collections dependency cycle. Begin after the current bug-fix goal, one flow at a time.
 
+Once the dynamic function hooks are gone, move the generic memory-component array machinery into `collections/arrays`.
+Collections then owns allocation, copy/move and destruction helpers directly; Core's Flecs interface retains only the
+legitimate component lifecycle adapters needed for ECS-owned memory. Keep `arrayd_moves`, `queue_moves` and the isolated
+collection tests covering this boundary.
+
 - `load_shader`, `gpu_dispose`, `gpu_restore`: explicit graphics lifecycle and upload phases, preserving context order
-- `files_load`: a file-manager entity spawned after graphics resources initialize; file entities carry path/type/load state
 
 For shaders, file reading and GPU work share the managed asset flow after graphics initialization. Restoration remains
 an app lifecycle event followed by ordinary resource upload. Ordered writes to shared world or GPU state belong in

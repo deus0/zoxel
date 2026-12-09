@@ -1,4 +1,5 @@
 zox_tag(Model);
+zox_tag(VoxFile);
 zox_tag(ModelGroup);
 zox_tag(HueComplement);    // a colors node: its colour the complement of the model's first (seeded hue, contrast)
 zox_tag(ModelCharacter);
@@ -41,6 +42,7 @@ zox_tag(SettingOutlines);
 zox_tag(SettingTerrainRes);
 
 void zox_components_models(ecs* world) {
+    zoxd_tag(VoxFile);
     zoxd_tag(SettingBlockRes);
     zoxd_tag(SettingOutlines);
     zoxd_tag(SettingTerrainRes);

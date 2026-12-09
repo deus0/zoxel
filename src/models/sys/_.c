@@ -8,8 +8,16 @@
 #include "settings.c"
 #include "renderer_lod.c"
 #include "crack.c"
+#include "load.c"
 
 void zox_systems_models(ecs* world) {
+    zox_system(
+        vox_file_load_system,
+        zoxp_files,
+        [in] saves.FolderPath,
+        [none] models.VoxFile,
+        [none] saves.Loading,
+    );
     // writes its own octree (locked), reads its model's
     zox_system(
         vox_crack_system,

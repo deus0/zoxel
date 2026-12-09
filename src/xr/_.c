@@ -60,7 +60,6 @@ static void xr_players_ready_event(iter* it) {
         xr_spawn_camera(world, app);
         xr_feed_devices(world, app);
         xr_systems_boot(world, app);
-        zox_add(app, ScreenReady);
     }
 }
 

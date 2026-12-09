@@ -12,6 +12,7 @@
 #include "dat/_.c"
 #include "com/_.c"
 #include "pre/_.c"
+#include "ins/file.c"
 #include "io/_.c"
 #include "wav/_.c"
 #include "fun/_.c"
@@ -41,7 +42,6 @@ void import_sounds(ecs* world) {
     static const char* launch_args[] = { "--nosound", "--nosounds" };
     spawn_launch_args(world, zox_lookup(world, "sounds"), launch_args, 2);
     zox_on_add(process_launch_sounds, [none] args.ArgInvoke);
-    add_hook_files_load(load_files_sounds);
 #ifdef zox_tests
     zox_tsts_sounds();
 #endif

@@ -456,6 +456,8 @@ New features, by module. Bugs are in [bugs.md](bugs.md), refactors and optimizat
 - Input prompts for new characters (less than a day old), by device, i.e. "X to Talk" at the bottom right
 
 # Saves, Realms and Game States
+- Watch loaded asset files for modification timestamps and emit a Dirty reload through the same typed file jobs; keep
+  watching platform-specific and opt in, with no polling or callback lists in each asset module
 - Export and import game data (saves, settings), on android too: a new signing key or a reinstall wipes the app's
   data, so players need a way to keep their saves
 - Characters' saves: only what changed from their base, cheap on disk, with a stress test; dirty flagged and fast
