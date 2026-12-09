@@ -29,13 +29,19 @@ void game_state_zoxel(iter* it) {
     }
 }
 
+static void app_initialize_zoxel_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        app_initialize_zoxel(world, it->entities[i]);
+    }
+}
+
 void zox_events_zoxel(ecs* world) {
 #ifdef zox_debug
     zox_on_add(zoxel_key_down_event, [in] inputs.DeviceButtonType, [none] inputs.KeyDown);
 #endif
     zox_on_add(game_state_zoxel, [in] games.GameState, [none] games.Game, [none] core.Dirty);
-    zox_muter(prefab_app, InitializeEvent, event);
-    add_to_InitializeEvent(event, app_initialize_zoxel);
+    zox_on_add(app_initialize_zoxel_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(town_music_entered, [none] towns.InTown, [none] players.PlayerCharacter);
     zox_on_add(town_music_left, [none] towns.TownLeft, [none] players.PlayerCharacter);
 }
