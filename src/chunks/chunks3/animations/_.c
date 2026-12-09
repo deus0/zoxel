@@ -7,5 +7,5 @@ void import_chunks3_animations(ecs* world) {
     zox_module(chunks3_animations);
     zoxd_double(AnimateChunk);
     zox_systems_chunks3_noise(world);
-    add_hook_spawn_prefabs(spawn_prefabs_voxel_animations);
+    spawn_prefabs_voxel_animations(world);
 }

@@ -12,8 +12,8 @@ void import_statsui(ecs* world) {
     zox_module(statsui);
     zox_components_stats_ui(world);
     zox_systems_stats_ui(world);
-    add_hook_spawn_prefabs(spawn_prefabs_ui_stats);
-    add_hook_spawn_prefabs(zox_events_stats_ui);
+    spawn_prefabs_ui_stats(world);
+    zox_events_stats_ui(world);
     add_taskbar_button(world, (TaskbarData) {
         .index = 2,
         .spawn = &spawn_player_menu_stats,

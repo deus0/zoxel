@@ -21,7 +21,7 @@ void import_sdl_inputs(ecs* world) {
     zox_module(sdl_inputs);
     zox_module_dispose(dispose_sdl_inputs);
     zox_components_sdl_inputs(world);
-    add_hook_spawn_prefabs(spawn_prefabs_sdl_input);
+    spawn_prefabs_sdl_input(world);
     zox_systems_sdl_inputs(world);
     disable_virtual_keyboard();
     initialize_sdl_input();

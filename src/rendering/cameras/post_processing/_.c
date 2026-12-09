@@ -28,7 +28,7 @@ static void process_launch_post_processing(iter* it) {
 void import_post_processing(ecs* world) {
     zox_module(post_processing);
     zox_components_post_processing(world);
-    add_hook_spawn_prefabs(spawn_prefabs_post_processing);
+    spawn_prefabs_post_processing(world);
     static const char* launch_args[] = { "--outlines", "--nooutlines", "--tonemap", "--bloom", "--nobloom", "--hdr", "--nohdr", "--hdr-canvas" };
     spawn_launch_args(world, zox_lookup(world, "post_processing"), launch_args, 8);
     zox_on_add(process_launch_post_processing, [none] args.ArgInvoke);

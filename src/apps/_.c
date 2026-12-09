@@ -53,8 +53,8 @@ void import_apps(ecs* world) {
         "--nodecor", "--1080p", "--nohud", "--noui", "--noskybox", "--gles" };
     spawn_launch_args(world, zox_lookup(world, "apps"), launch_args, 22);
     zox_on_add(process_launch_apps, [none] args.ArgInvoke);
-    add_hook_spawn_prefabs(zox_prefabs_apps);
-    add_hook_spawn_prefabs(zox_apps_events);
+    zox_prefabs_apps(world);
+    zox_apps_events(world);
 #ifdef zox_sdl
     zox_add_module(sdl);
 #elif zox_glut

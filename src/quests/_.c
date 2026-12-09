@@ -33,8 +33,8 @@ void import_quests(ecs* world) {
     zox_module(quests);
     zox_components_quests(world);
     zox_systems_quests(world);
-    add_hook_spawn_prefabs(zox_prefabs_quests);
-    add_hook_spawn_prefabs(zox_events_quests);
+    zox_prefabs_quests(world);
+    zox_events_quests(world);
     zox_add_module(quests_ui);
 #ifdef zox_tests
     zox_tsts_quests(world);

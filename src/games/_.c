@@ -52,7 +52,7 @@ void import_games(ecs* world) {
     zox_systems_games(world);
     spawn_launch_arg(world, zox_lookup(world, "games"), "--freeroam");
     zox_on_add(process_launch_games, [none] args.ArgInvoke);
-    add_hook_spawn_prefabs(spawn_prefabs_games);
+    spawn_prefabs_games(world);
 #ifndef zox_disable_net
     zox_add_module(gamesnet);
 #endif

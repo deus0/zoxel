@@ -30,7 +30,7 @@ void import_biomes(ecs* world) {
     zox_module(biomes);
     zox_components_biomes(world);
     zox_systems_biomes(world);
-    add_hook_spawn_prefabs(spawn_prefabs_biomes);
+    spawn_prefabs_biomes(world);
 #ifdef zox_tests
     zox_tsts_biomes();
 #endif

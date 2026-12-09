@@ -15,7 +15,7 @@ void import_items_ui(ecs* world) {
     zox_module(items_ui);
     zox_components_items_ui(world);
     zox_systems_items_ui(world);
-    add_hook_spawn_prefabs(zox_events_items_ui);
+    zox_events_items_ui(world);
     add_taskbar_button(world, (TaskbarData) {
         .index = 3,
         .spawn = &spawn_menu_inventory,

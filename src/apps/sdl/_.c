@@ -37,7 +37,7 @@ void import_sdl(ecs* world) {
     static const char* launch_args[] = { "--opengles", "--es", "--openglcore", "--verbose" };
     spawn_launch_args(world, zox_lookup(world, "sdl"), launch_args, 4);
     zox_on_add(process_launch_sdl, [none] args.ArgInvoke);
-    add_hook_spawn_prefabs(spawn_prefabs_sdl);
+    spawn_prefabs_sdl(world);
     initialize_sounds();
     zox_add_module(sdl_inputs);
 #ifdef zox_tests

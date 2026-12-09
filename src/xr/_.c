@@ -81,7 +81,7 @@ void import_xr(ecs* world) {
     zoxd_tag(XrController);
     zoxd_tag(SettingXRHeight);
     zoxd_byte(XrHand);
-    add_hook_spawn_prefabs(zox_spawn_prefabs_xr);
+    zox_spawn_prefabs_xr(world);
     zox_on_add(xr_players_ready_event, [none] players.PlayersReady);
     zox_systems_xr_hands(world);
     zox_systems_xr_body(world);

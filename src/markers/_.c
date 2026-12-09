@@ -23,5 +23,5 @@ void import_markers(ecs* world) {
     zox_module(markers);
     zox_components_markers(world);
     zox_systems_markers(world);
-    add_hook_spawn_prefabs(zox_events_markers);
+    zox_events_markers(world);
 }

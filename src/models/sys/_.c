@@ -82,5 +82,5 @@ void zox_systems_models(ecs* world) {
         [none] core.Begin,
     );
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
-    add_hook_spawn_prefabs(models_settings_events);
+    models_settings_events(world);
 }

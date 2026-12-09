@@ -52,8 +52,8 @@ void import_parts(ecs* world) {
     zox_tsts_parts(world);
     zox_tsts_equipment(world);
 #endif
-    add_hook_spawn_prefabs(spawn_prefabs_bodys);
-    add_hook_spawn_prefabs(spawn_prefabs_equipment);
+    spawn_prefabs_bodys(world);
+    spawn_prefabs_equipment(world);
     add_taskbar_button(world, (TaskbarData) {
         .index = 6,
         .spawn = &spawn_player_menu_body,

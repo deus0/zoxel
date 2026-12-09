@@ -33,7 +33,7 @@ void import_timing(ecs* world) {
     }
     // stats
 #ifdef zox_time_systems
-    add_hook_spawn_prefabs(add_system_log_components);
+    add_system_log_components(world);
     fps_curve = spawn_fps_curve(world);
 #endif
 }

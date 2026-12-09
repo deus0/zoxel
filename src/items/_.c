@@ -25,8 +25,8 @@ void import_items(ecs* world) {
     zox_systems_items(world);
     zox_add_module(items_ui);
     zox_add_module(consumables);
-    add_hook_spawn_prefabs(zox_prefabs_items);
-    add_hook_spawn_prefabs(zox_events_items);
+    zox_prefabs_items(world);
+    zox_events_items(world);
 #ifdef zox_tests
     zox_tsts_items(world);
 #endif

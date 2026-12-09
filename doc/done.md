@@ -4,6 +4,14 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-09
+- [x] Prefab creation is module-owned: the core `spawn_prefabs` dynamic hook, its generated declarations and main-loop calls
+  are gone. Modules invoke their prefab and event-definition functions directly at import; no runtime observer phase or callback
+  registry replaced it. Lines2, Lines3, Plots and HUD initialization now register components before creating dependent prefabs,
+  with a duplicated HUD definition removed. UI scale now initializes on `Booted`, after the real window exists. Creating the
+  PostProcessing setting applies its initial value, removing stale `RenderCamera` inheritance on the raw path; raw and ordinary
+  toggle regressions pass 17 and 19. Boot, editor, player, instance-rendering and restart checks pass. Inputs, Apps and Vodes
+  isolation pass their tests/builds, Linux and Windows release builds pass, and module dependency drift passes. The first
+  16-worker suite run passed 295/311; all 16 load-sensitive failures then passed focused reruns on the unchanged tree
 - [x] App boot uses readiness states: the `on_boot` hook and unused `boot_event` pointer are gone. Apps emit durable `Booted`
   state; independent module work observes it. Players then emit `PlayersReady`, ordinary and XR screen setup emit `ScreenReady`,
   and weather reacts to that final state, so ordering comes from data rather than hook registration. The generic weather spawn

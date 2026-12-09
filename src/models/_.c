@@ -85,7 +85,7 @@ void import_models(ecs* world) {
     zox_systems_models(world);
     zox_systems_models_generation(world);
     zox_events_models(world);
-    add_hook_spawn_prefabs(spawn_prefabs_models);
+    spawn_prefabs_models(world);
     static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes" };
     spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 2);
     zox_on_add(process_launch_models, [none] args.ArgInvoke);

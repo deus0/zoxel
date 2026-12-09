@@ -50,8 +50,8 @@ void import_stats(ecs* world) {
     zox_systems_stats(world);
     spawn_launch_arg(world, zox_lookup(world, "stats"), "--nouis");
     zox_on_add(process_launch_stats, [none] args.ArgInvoke);
-    add_hook_spawn_prefabs(spawn_prefabs_stats);
-    add_hook_spawn_prefabs(zox_events_stats);
+    spawn_prefabs_stats(world);
+    zox_events_stats(world);
     zox_add_module(statsui);
 #ifdef zox_tests
     zox_tsts_stats(world);

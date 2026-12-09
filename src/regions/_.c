@@ -39,7 +39,7 @@ void import_regions(ecs* world) {
     zox_module(regions);
     zox_components_regions(world);
     zox_systems_regions(world);
-    add_hook_spawn_prefabs(spawn_prefabs_regions);
+    spawn_prefabs_regions(world);
 #ifdef zox_tests
     zox_tsts_regions();
 #endif

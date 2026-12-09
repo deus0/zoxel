@@ -24,5 +24,5 @@ void import_shaders(ecs* world) {
     // zoxd_tag(Shader)
     zox_module_dispose(dispose_shaders);
     // add_hook_files_load(load_files_shaders);
-    add_hook_spawn_prefabs(spawn_prefabs_shaders);
+    spawn_prefabs_shaders(world);
 }

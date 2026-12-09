@@ -7,7 +7,7 @@
 // TODO: Move into UIs
 void import_plots(ecs* world) {
     zox_module(plots);
-    add_hook_spawn_prefabs(spawn_prefabs_plots);
     zox_components_plots(world);
     zox_systems_plots(world);
+    spawn_prefabs_plots(world);
 }

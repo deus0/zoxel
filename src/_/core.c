@@ -24,7 +24,7 @@ void import_core(ecs* world) {
 #ifdef zox_tests
     zox_tsts_flecs(world);
 #endif
-    add_hook_spawn_prefabs(zox_prefabs_core);
+    zox_prefabs_core(world);
     zox_add_module(timing);
     zox_add_module(args);
     initialize_tst_args(world);

@@ -28,5 +28,5 @@ void import_projectiles(ecs* world) {
     zoxd_nf_link(ProjectileUser);
     zoxd_nf_link(ProjectileSkill);
     // zox_systems_projectiles(world);
-    add_hook_spawn_prefabs(zox_define_prefabs_projectiles);
+    zox_define_prefabs_projectiles(world);
 }

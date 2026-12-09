@@ -44,7 +44,7 @@ void import_pickups(ecs* world) {
     zoxd_float(PickupPopHeight);
     zoxd_double(PickupPopTime);
     zox_systems_pickups(world);
-    add_hook_spawn_prefabs(spawn_prefabs_pickups);
+    spawn_prefabs_pickups(world);
 #ifdef zox_tests
     zox_tsts_pickups(world);
 #endif

@@ -41,12 +41,10 @@ byte zox_disable_process_skips = 0;
 
 // Hooks
 zox_hook(files_load, (ecs* world), (world))
-zox_hook(spawn_prefabs, (ecs* world), (world))
 
 void module_dispose_zox(ecs *world, void* ctx) {
     dispose_game_store();
     dispose_hook_files_load();
-    dispose_hook_spawn_prefabs();
     dispose_component_ids();
 }
 
@@ -72,7 +70,6 @@ void initialize_zox(ecs* world) {
     zox_module_dispose(module_dispose_zox);
     clear_logs();
     initialize_hook_files_load();
-    initialize_hook_spawn_prefabs();
     initialize_component_ids();
 /*#if zox_web
     add_to_update_loop(update_web_canvas);

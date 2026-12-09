@@ -59,5 +59,5 @@ void xr_settings_events(ecs* world) {
 
 void zox_systems_xr_scale(ecs* world) {
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
-    add_hook_spawn_prefabs(xr_settings_events);
+    xr_settings_events(world);
 }

@@ -20,5 +20,5 @@ void import_glyphs(ecs* world) {
     zox_tsts_glyphs();
 #endif
     add_hook_files_load(load_files_fonts);
-    add_hook_spawn_prefabs(zox_spawn_prefabs_zigels);
+    zox_spawn_prefabs_zigels(world);
 }

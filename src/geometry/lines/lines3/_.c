@@ -16,11 +16,11 @@ void import_lines3(ecs* world) {
     add_hook_load_shader(&spawn_shaders_lines3D);
     add_hook_gpu_dispose(gpu_dispose_lines3);
     add_hook_gpu_restore(gpu_restore_lines3);
-    add_hook_spawn_prefabs(spawn_prefabs_lines3D);
     zox_components_lines3(world);
     zoxd(MaterialLine3D);
     zoxd(MaterialLine3DInstanced);
     zox_systems_lines3(world);
+    spawn_prefabs_lines3D(world);
 #ifdef zox_tests
     zox_tsts_lines3(world);
 #endif

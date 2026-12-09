@@ -9,8 +9,7 @@ void import_quests_ui(ecs* world) {
     zox_module(quests_ui);
     zox_components_quests_ui(world);
     zox_systems_quests_ui(world);
-    add_hook_spawn_prefabs(zox_events_quests_ui);
-    // add_hook_spawn_prefabs(spawn_prefabs_ui_quests);
+    zox_events_quests_ui(world);
     add_taskbar_button(world, (TaskbarData) {
         .index = 5,
         .spawn = &spawn_player_menu_quests,

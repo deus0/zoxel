@@ -30,7 +30,7 @@ void import_characters(ecs* world) {
     static const char* launch_args[] = { "--nonpc", "--nonpcs", "--maxnpcs", "--nohumans" };
     spawn_launch_args(world, zox_lookup(world, "characters"), launch_args, 4);
     zox_on_add(process_launch_characters, [none] args.ArgInvoke);
-    add_hook_spawn_prefabs(spawn_prefabs_characters);
+    spawn_prefabs_characters(world);
     zox_add_module(jumps);
     zox_add_module(characters2);
     zox_add_module(characters3);

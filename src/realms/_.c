@@ -13,5 +13,5 @@ void import_realms(ecs* world) {
         GenerateRealm,
         [none] Realm
     );
-    add_hook_spawn_prefabs(spawn_prefabs_realms);
+    spawn_prefabs_realms(world);
 }

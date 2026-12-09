@@ -37,8 +37,8 @@ void import_poly_terrains(ecs* world) {
     zox_module(poly_terrains);
     zox_components_poly_terrains(world);
     zox_systems_poly_collisions(world);
-    add_hook_spawn_prefabs(spawn_prefabs_poly_terrains);
-    add_hook_spawn_prefabs(zox_events_poly_terrains);
+    spawn_prefabs_poly_terrains(world);
+    zox_events_poly_terrains(world);
     static const char* launch_args[] = { "--poly-map", "--poly-seed", "--poly-out" };
     spawn_launch_args(world, zox_lookup(world, "poly_terrains"), launch_args, 3);
     zox_on_add(process_launch_poly_terrains, [none] args.ArgInvoke);

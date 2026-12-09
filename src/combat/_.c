@@ -23,6 +23,6 @@ void import_combat(ecs* world) {
     zox_module(combat);
     zox_components_combat(world);
     zox_systems_combat(world);
-    add_hook_spawn_prefabs(spawn_prefabs_combat);
-    add_hook_spawn_prefabs(zox_events_combat);
+    spawn_prefabs_combat(world);
+    zox_events_combat(world);
 }

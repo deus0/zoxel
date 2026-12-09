@@ -25,7 +25,7 @@ void import_cameras(ecs* world) {
     zox_module(cameras);
     zox_components_cameras(world);
     zox_systems_cameras(world);
-    add_hook_spawn_prefabs(spawn_prefabs_cameras);
+    spawn_prefabs_cameras(world);
     zox_add_module(cameras2);
     zox_add_module(cameras3);
 #ifdef zox_tests

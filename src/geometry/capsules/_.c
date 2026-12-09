@@ -25,8 +25,8 @@ zox_tag(CapsuleMesh);
 void import_capsules(ecs* world) {
     zox_module(capsules);
     zoxd_tag(CapsuleMesh);
-    add_hook_spawn_prefabs(spawn_prefabs_capsules);
-    add_hook_spawn_prefabs(zox_events_capsules);
+    spawn_prefabs_capsules(world);
+    zox_events_capsules(world);
 #ifdef zox_tests
     zox_tsts_capsules();
 #endif

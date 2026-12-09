@@ -34,7 +34,7 @@ static void process_launch_lights(iter* it) {
 
 void import_lights(ecs* world) {
     zox_module(lights);
-    add_hook_spawn_prefabs(zox_events_lights);
+    zox_events_lights(world);
     static const char* launch_args[] = { "--noemitters", "--nolights" };
     spawn_launch_args(world, zox_lookup(world, "lights"), launch_args, 2);
     zox_on_add(process_launch_lights, [none] args.ArgInvoke);

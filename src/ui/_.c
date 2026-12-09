@@ -42,6 +42,13 @@ byte is_log_dragging = 0;
 #include "dbg/_.c"
 #include "tst/_.c"
 
+static void ui_scale_boot_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        initialize_settings_elements(world);
+    }
+}
+
 static void process_launch_ui(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -59,8 +66,8 @@ void import_ui(ecs* world) {
     static const char* launch_args[] = { "-tu", "--tinyui", "-su", "--smallui" };
     spawn_launch_args(world, zox_lookup(world, "ui"), launch_args, 4);
     zox_on_add(process_launch_ui, [none] args.ArgInvoke);
-    add_hook_spawn_prefabs(initialize_settings_elements);
-    add_hook_spawn_prefabs(spawn_prefabs_elements);
+    spawn_prefabs_elements(world);
+    zox_on_add(ui_scale_boot_event, [none] core.Booted);
     zox_add_module(glyphs);
     zox_add_module(texts);
     zox_add_module(masks);

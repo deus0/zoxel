@@ -11,7 +11,7 @@ void import_render_textures(ecs* world) {
     zox_module(render_textures);
     zox_components_render_textures(world);
     zox_systems_render_textures(world);
-    add_hook_spawn_prefabs(spawn_prefabs_render_textures);
+    spawn_prefabs_render_textures(world);
 #ifdef zox_tests
     zox_tsts_render_textures(world);
 #endif

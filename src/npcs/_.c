@@ -30,7 +30,7 @@ void import_npcs(ecs* world) {
 #ifdef zox_tests
     zox_tsts_npcs(world);
 #endif
-    add_hook_spawn_prefabs(spawn_prefabs_characters3_terrain);
+    spawn_prefabs_characters3_terrain(world);
 #ifdef zox_tests
     zox_tst_add_level(zox_tst_level_npcs);
 #endif

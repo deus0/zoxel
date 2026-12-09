@@ -9,7 +9,6 @@ void import_skills_ui(ecs* world) {
     zox_module(skills_ui);
     zox_components_skills_ui(world);
     zox_systems_skills_ui(world);
-    // add_hook_spawn_prefabs(spawn_prefabs_ui_skills);
     add_taskbar_button(world, (TaskbarData) {
         .index = 4,
         .spawn = &spawn_player_menu_skills,

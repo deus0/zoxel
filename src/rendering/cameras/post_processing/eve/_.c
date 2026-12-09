@@ -2,6 +2,7 @@
 void app_initialize_post_processing(ecs* world, entity app) {
     const entity post_processing = spawn_setting_byte(world, app, "PostProcessing", !zox_disable_post_processing);
     setting_tags(world, post_processing, zox_id(SettingTabVideo), zox_id(SettingPostProcessing));
+    apply_post_processing_setting(world, app, !zox_disable_post_processing);
     if (zox_xr_active) {
         zox_add(post_processing, SettingUnsupported);
     }

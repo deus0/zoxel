@@ -10,5 +10,5 @@ void import_events(ecs* world) {
     zox_module(events);
     zox_components_events(world);
     zox_systems_events(world);
-    add_hook_spawn_prefabs(spawn_prefabs_generic);
+    spawn_prefabs_generic(world);
 }

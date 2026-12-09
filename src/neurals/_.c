@@ -15,7 +15,7 @@ void import_neurals(ecs* world) {
     zox_module(neurals);
     zox_components_neurals(world);
     zox_systems_neurals(world);
-    add_hook_spawn_prefabs(spawn_prefabs_neurals);
+    spawn_prefabs_neurals(world);
 #ifdef zox_tests
     zox_tsts_neurals();
 #endif

@@ -63,5 +63,5 @@ void zox_systems_characters3_terrain(ecs* world) {
         [none] !npcs.CharactersSpawned,
     );
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
-    add_hook_spawn_prefabs(npcs_settings_events);
+    npcs_settings_events(world);
 }

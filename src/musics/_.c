@@ -42,7 +42,7 @@ void import_musics(ecs* world) {
     zox_systems_music(world);
     spawn_launch_arg(world, zox_lookup(world, "musics"), "--nomusic");
     zox_on_add(process_launch_musics, [none] args.ArgInvoke);
-    add_hook_spawn_prefabs(spawn_prefabs_musics);
+    spawn_prefabs_musics(world);
     zox_add_module(playlists);
 #ifdef zox_tests
     zox_tsts_musics(world);

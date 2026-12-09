@@ -13,5 +13,5 @@ void import_characters2(ecs* world) {
     zox_module(characters2);
     zoxd_tag(Character2D);
     zoxd_nf_link(Character2DLink);
-    add_hook_spawn_prefabs(spawn_prefabs_characters2);
+    spawn_prefabs_characters2(world);
 }

@@ -36,9 +36,9 @@ void import_editor(ecs* world) {
     zox_module(editor);
     zox_components_editor(world);
     zox_systems_editor(world);
-    add_hook_spawn_prefabs(spawn_prefabs_editor);
-    add_hook_spawn_prefabs(spawn_editor_icons);
-    add_hook_spawn_prefabs(zox_events_editor);
+    spawn_prefabs_editor(world);
+    spawn_editor_icons(world);
+    zox_events_editor(world);
 #ifdef zox_tests
     zox_tsts_editor();
 #endif

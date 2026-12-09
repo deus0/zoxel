@@ -97,7 +97,7 @@ void import_controllersnet(ecs* world) {
     zoxd_tag(NetBody);
     zoxd_nf_link(NetBodyLink);
     zoxd_nf_link_owned(NetPeerLink);
-    add_hook_spawn_prefabs(spawn_prefabs_controllers_net);
+    spawn_prefabs_controllers_net(world);
     zox_system(
         net_character_link_system,
         zoxp_update,

@@ -17,7 +17,7 @@ void import_elements3(ecs* world) {
     zox_module(elements3);
     zoxd_components_elemments3(world);
     zox_systems_elements3D(world);
-    add_hook_spawn_prefabs(spawn_prefabs_elements3D);
+    spawn_prefabs_elements3D(world);
 #ifdef zox_tests
     zox_tsts_elements3();
 #endif

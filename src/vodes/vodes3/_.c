@@ -14,8 +14,8 @@ void import_vodes3(ecs* world) {
     zox_module(vodes3);
     zox_components_vodes3(world);
     zox_systems_vodes3(world);
-    add_hook_spawn_prefabs(zox_prefabs_vodes3);
-    add_hook_spawn_prefabs(zox_events_vodes3);
+    zox_prefabs_vodes3(world);
+    zox_events_vodes3(world);
 #ifdef zox_tests
     zox_tsts_vodes3(world);
     zox_tsts_block_breaks(world);

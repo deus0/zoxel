@@ -10,5 +10,5 @@ void import_settings(ecs* world) {
     zox_module(settings);
     zox_components_settings(world);
     zox_on_add(set_setting_arg_event, [none] args.ArgInvoke);
-    add_hook_spawn_prefabs(spawn_prefabs_settings);
+    spawn_prefabs_settings(world);
 }

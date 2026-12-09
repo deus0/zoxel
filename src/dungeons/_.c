@@ -21,5 +21,5 @@ void import_dungeons(ecs* world) {
     zox_module(dungeons);
     zox_components_dungeons(world);
     zox_systems_dungeons(world);
-    add_hook_spawn_prefabs(zox_prefabs_dungeons);
+    zox_prefabs_dungeons(world);
 }

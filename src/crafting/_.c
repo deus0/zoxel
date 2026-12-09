@@ -15,5 +15,5 @@ void import_crafting(ecs* world) {
     zox_module(crafting);
     zox_components_crafting(world);
     zox_systems_crafting(world);
-    add_hook_spawn_prefabs(spawn_prefabs_crafting);
+    spawn_prefabs_crafting(world);
 }

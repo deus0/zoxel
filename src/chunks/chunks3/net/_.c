@@ -288,7 +288,7 @@ void import_chunks3net(ecs* world) {
     zoxd_arrayd(NetVoxelLog);
     zoxd_tag(NetVoxelsSent);
     zox_packet_voxels = zox_net_register_packet("voxels", 1);
-    add_hook_spawn_prefabs(spawn_prefabs_chunks3_net);
+    spawn_prefabs_chunks3_net(world);
     // main thread, in zoxp_spawn: before zoxp_octree_write, so each edit is seen once in post (as drops read them);
     //  a worker system there sat between main thread ones and cost two merges a frame (pipeline_syncs), and it
     //  writes its realm's room's outbox

@@ -45,5 +45,5 @@ void import_sounds(ecs* world) {
 #ifdef zox_tests
     zox_tsts_sounds();
 #endif
-    add_hook_spawn_prefabs(spawn_prefabs_sounds);
+    spawn_prefabs_sounds(world);
 }

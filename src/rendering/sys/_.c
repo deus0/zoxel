@@ -35,5 +35,5 @@ void zox_systems_rendering(ecs *world) {
         [none] rendering.RendererInstance
     );
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
-    add_hook_spawn_prefabs(rendering_settings_events);
+    rendering_settings_events(world);
 }

@@ -32,7 +32,7 @@ void import_skills(ecs* world) {
     zox_module(skills);
     zox_components_skills(world);
     zox_systems_skills(world);
-    add_hook_spawn_prefabs(spawn_prefabs_skills);
+    spawn_prefabs_skills(world);
     zox_systems_blackplague(world);
     spawn_launch_arg(world, zox_lookup(world, "skills"), "--blackplague");
     zox_on_add(process_launch_skills, [none] args.ArgInvoke);

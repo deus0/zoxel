@@ -34,8 +34,8 @@ void import_bones(ecs* world) {
     zox_components_bones(world);
     zox_systems_bones(world);
     zox_add_module(ik);
-    add_hook_spawn_prefabs(spawn_prefabs_bones);
-    add_hook_spawn_prefabs(zox_events_bones);
+    spawn_prefabs_bones(world);
+    zox_events_bones(world);
     spawn_launch_arg(world, zox_lookup(world, "bones"), "--bones");
     zox_on_add(process_launch_bones, [none] args.ArgInvoke);
 }

@@ -104,5 +104,5 @@ void zox_systems_vodes3(ecs* world) {
         [none] voxel_terrains.TerrainChunk,
     );
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
-    add_hook_spawn_prefabs(vodes_settings_events);
+    vodes_settings_events(world);
 }

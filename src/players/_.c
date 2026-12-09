@@ -32,7 +32,7 @@ void import_players(ecs* world) {
     zox_components_players(world);
     zox_systems_players(world);
     zox_on_add(players_boot_event, [none] core.Booted);
-    add_hook_spawn_prefabs(spawn_prefabs_players);
+    spawn_prefabs_players(world);
 #ifdef zox_tests
     zox_tsts_players(world);
 #endif

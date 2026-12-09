@@ -50,5 +50,5 @@ void import_gravities(ecs* world) {
         [none] !physics.DisableMovement     // laid on a bed (beds), held by something else
     );
     zoxd_systems_gravity_debug(world);
-    add_hook_spawn_prefabs(prefab_add_gravity);
+    prefab_add_gravity(world);
 }

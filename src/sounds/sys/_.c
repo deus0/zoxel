@@ -51,5 +51,5 @@ void zox_systems_sounds(ecs *world) {
     );
     // Sound gen takes longer;
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
-    add_hook_spawn_prefabs(sounds_settings_events);
+    sounds_settings_events(world);
 }

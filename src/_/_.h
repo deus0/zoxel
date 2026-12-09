@@ -167,7 +167,6 @@ typedef struct { int *data; size_t capacity; size_t size;} int_array_d;
 void add_block_to_int_array_d(int_array_d *dynamic_array, const int *block, byte length);
 void add_double_to_samples(ecs *world, entity e, double value);
 void add_hook_files_load(void (*event) (ecs *));
-void add_hook_spawn_prefabs(void (*event) (ecs *));
 byte add_to_InitializeEvent(InitializeEvent *component, void (*fun) (ecs *, entity));
 typedef struct {
     float3 center, extents;
@@ -214,7 +213,6 @@ void on_boot_game_store(ecs *world, entity app);
 void process_arguments_flecs(ecs *world, char **args, int count);
 byte reverse_direction(byte d);
 void run_hook_files_load(ecs *world);
-void run_hook_spawn_prefabs(ecs *world);
 void set_ZoxName(ecs *world, entity e, const char *value);
 void set_bit(byte *value, byte index, byte new_state);
 void set_cpu_tier2(byte cores);

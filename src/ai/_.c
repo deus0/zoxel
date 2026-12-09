@@ -28,6 +28,6 @@ void import_ai(ecs* world) {
     zox_module(ai);
     zox_components_npcs(world);
     zox_systems_npcs(world);
-    add_hook_spawn_prefabs(spawn_prefabs_npcs);
-    add_hook_spawn_prefabs(zox_events_ai);
+    spawn_prefabs_npcs(world);
+    zox_events_ai(world);
 }

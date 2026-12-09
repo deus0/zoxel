@@ -8,5 +8,5 @@ void import_auras(ecs* world) {
     zox_module(auras);
     zox_components_auras(world);
     zox_systems_auras(world);
-    add_hook_spawn_prefabs(spawn_prefabs_auras);
+    spawn_prefabs_auras(world);
 }

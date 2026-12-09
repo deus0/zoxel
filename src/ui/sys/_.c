@@ -53,5 +53,5 @@ void zox_systems_elements(ecs *world) {
         [none] layouts.LayoutSizeUpdate,
     );
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
-    add_hook_spawn_prefabs(ui_settings_events);
+    ui_settings_events(world);
 }

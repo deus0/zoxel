@@ -49,8 +49,8 @@ void import_maps(ecs* world) {
     zox_module(maps);
     zox_components_maps(world);
     zox_systems_maps(world);
-    add_hook_spawn_prefabs(spawn_prefabs_maps);
-    add_hook_spawn_prefabs(zox_events_maps);
+    spawn_prefabs_maps(world);
+    zox_events_maps(world);
     add_taskbar_button(world, (TaskbarData) {
         .index = 8,
         .spawn = &spawn_player_menu_map,

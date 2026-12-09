@@ -79,8 +79,8 @@ void import_voxel_terrains(ecs* world) {
         "--vox_cpu_meshing", "--cpu_meshing", "--flatlands", "--tiny", "--medium", "--near", "--far", "--vertical", "--large" };
     spawn_launch_args(world, zox_lookup(world, "voxel_terrains"), launch_args, 13);
     zox_on_add(process_launch_voxel_terrains, [none] args.ArgInvoke);
-    add_hook_spawn_prefabs(spawn_prefabs_terrain);
-    add_hook_spawn_prefabs(zox_events_terrain);
+    spawn_prefabs_terrain(world);
+    zox_events_terrain(world);
     zox_add_module(terrain_collisions);
     zox_add_module(gravities);
 #ifdef zox_tests

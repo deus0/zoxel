@@ -16,5 +16,5 @@ void import_characters3(ecs* world) {
     zox_components_characters3(world);
     zox_systems_characters3(world);
     set_character_settings();
-    add_hook_spawn_prefabs(spawn_prefabs_characters3D);
+    spawn_prefabs_characters3D(world);
 }

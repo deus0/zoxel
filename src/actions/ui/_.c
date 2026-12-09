@@ -15,7 +15,6 @@ void import_actions_ui(ecs* world) {
         on_action_swapped,
         [none] actions_ui.ActionSwapped,
     );
-    // add_hook_spawn_prefabs(zox_actions_ui_taskbar);
     add_taskbar_button(world, (TaskbarData) {
         .index = 1,
         .spawn = &spawn_menu_actions,

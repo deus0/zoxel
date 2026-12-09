@@ -37,7 +37,7 @@ void import_particles3(ecs* world) {
     add_hook_load_shader(&spawn_shaders_particles3D);
     add_hook_gpu_dispose(gpu_dispose_particles3);
     add_hook_gpu_restore(gpu_restore_particles3);
-    add_hook_spawn_prefabs(spawn_prefabs_particles3D);
+    spawn_prefabs_particles3D(world);
 #ifdef zox_tests
     zox_tsts_particles3(world);
 #endif

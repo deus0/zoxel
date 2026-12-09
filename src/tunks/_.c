@@ -47,5 +47,5 @@ void import_tunks(ecs* world) {
     zox_components_tunks(world);
     zox_systems_tunks(world);
     zox_on_add(tunk_map_colors_dirty, [none] chunks3.VoxelNodeDirty, [none] chunks3.ChunkPosition);
-    add_hook_spawn_prefabs(spawn_prefabs_tunks);
+    spawn_prefabs_tunks(world);
 }

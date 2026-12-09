@@ -15,7 +15,7 @@ void import_particles2(ecs* world) {
     zoxd_uint(ParticleEmitIndex);
     zoxd_int(ParticleSize);
     zox_systems_particles2(world);
-    add_hook_spawn_prefabs(spawn_prefabs_particles2D);
+    spawn_prefabs_particles2D(world);
 #ifdef zox_tests
     zox_tsts_particles2(world);
 #endif

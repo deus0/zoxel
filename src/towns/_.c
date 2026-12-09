@@ -40,7 +40,7 @@ void import_towns(ecs* world) {
     zox_module(towns);
     zox_components_towns(world);
     zox_systems_towns(world);
-    add_hook_spawn_prefabs(zox_define_prefabs_towns);
+    zox_define_prefabs_towns(world);
     zox_systems_towns_debug(world);
 #ifdef zox_tests
     zox_tsts_towns(world);

@@ -87,6 +87,13 @@ The bigger, current ones, with the most detail.
 - Generate states named alike: GenerateChunk and GenerateModel to Generate, Generating..
 - Chunk datas self contained: their own max depth, not the terrain's TerrainDepth
 - System timings off the system entities: a profile entity (a dataset) holding them
+- Keyboard key helpers currently walk sibling zevices for each key read. Measure input-heavy and movement profiles, then use
+  direct entity links or a cached ECS query if that cost matters; do not add a shadow array or callback map
+- Inputs need rebindable input actions. An action entity carries the existing button state; binding entities link it directly
+  to each physical key, button, stick or finger that drives it. One ordered input layer derives action state from those links,
+  and gameplay reads the action rather than a device-specific key or button. Keep actions and bindings in the player's entity
+  data, with no global binding arrays or callback lists; key events can then observe the action's transitions as well as the
+  physical zevice's
 
 ### Tools out of the test harness (2026-11-22)
 
@@ -590,7 +597,6 @@ Remove the dynamic-array-backed function hooks without introducing replacement c
 - `load_shader`, `gpu_dispose`, `gpu_restore`: explicit graphics lifecycle and upload phases, preserving context order
 - `files_load`: a file-manager entity spawned after graphics resources initialize; file entities carry path/type/load state
 - `spawn_blocks`: a direct call from realm/block creation
-- `spawn_prefabs`: direct module-owned definition and initialization calls, not runtime observers
 
 Settings link directly to the prefabs they configure. Define prefabs, create and link settings, then apply them through
 existing dirty observers. This replaces hook-registration order as the implicit dependency mechanism.

@@ -16,8 +16,8 @@ void import_zoxgame(ecs* world) {
     zox_on_add(menu_music_boot_event, [none] core.Booted);
     // Initial Zoxel Settings
     initialize_zoxel_settings(world);
-    add_hook_spawn_prefabs(zox_events_zoxel);
-    add_hook_spawn_prefabs(prefab_characters3_add_voxels);  // its characters walk voxel terrain
+    zox_events_zoxel(world);
+    prefab_characters3_add_voxels(world);  // its characters walk voxel terrain
 #ifdef zox_tests
     zox_tsts_zoxel(world);
 #endif

@@ -45,5 +45,5 @@ void zox_systems_streaming(ecs* world) {
     );
     // Settings
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
-    add_hook_spawn_prefabs(streaming_settings_events);
+    streaming_settings_events(world);
 }

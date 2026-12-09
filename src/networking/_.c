@@ -44,7 +44,7 @@ void import_networking(ecs* world) {
     spawn_launch_args(world, zox_lookup(world, "networking"), launch_args, 8);
     zox_on_add(process_launch_networking, [none] args.ArgInvoke);
     zox_on_add(networking_boot_event, [none] core.Booted);
-    add_hook_spawn_prefabs(spawn_prefabs_networking);
+    spawn_prefabs_networking(world);
 #ifdef zox_tests
     zox_tsts_networking();
 #endif

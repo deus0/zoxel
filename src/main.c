@@ -115,7 +115,6 @@ int main(int argc, char* argv[]) {
     }
 #endif
     zox_logv("Spawning Prefabs");
-    run_hook_spawn_prefabs(world);
     zox_logv("Spawning Realm and Loading Assets");
     zox_logv("Spawning Game");
     entity game = spawn_game(world);

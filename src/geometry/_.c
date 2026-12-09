@@ -27,7 +27,7 @@ void import_geometry(ecs* world) {
     zoxd_tag(Sphere);
     zoxd_tag(Plane);
     zoxd_tag(Cylinder);
-    add_hook_spawn_prefabs(zox_prefabs_geometry);
+    zox_prefabs_geometry(world);
     zox_add_module(lines);
     zox_add_module(capsules);
 #if defined(zox_tests) && !defined(zox_module_universe)

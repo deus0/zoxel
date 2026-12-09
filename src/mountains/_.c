@@ -39,7 +39,7 @@ void import_mountains(ecs* world) {
     zox_module(mountains);
     zox_components_mountains(world);
     zox_systems_mountains(world);
-    add_hook_spawn_prefabs(zox_define_prefabs_mountains);
+    zox_define_prefabs_mountains(world);
 #ifdef zox_tests
     zox_tst_add_level(zox_tst_level_mountains);
     zox_tsts_mountains();

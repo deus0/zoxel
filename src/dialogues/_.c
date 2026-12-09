@@ -28,8 +28,8 @@ void import_dialogues(ecs* world) {
     zox_module(dialogues);
     zox_components_dialogues(world);
     zox_systems_dialogues(world);
-    add_hook_spawn_prefabs(zox_prefabs_dialogues);
-    add_hook_spawn_prefabs(zox_events_dialogues);
+    zox_prefabs_dialogues(world);
+    zox_events_dialogues(world);
 #ifdef zox_tests
     zox_tsts_dialogues();
 #endif

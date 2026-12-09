@@ -34,7 +34,7 @@ void import_colorz(ecs* world) {
     zoxd_arrayd(ColorGlows);
     zoxd_arrayd(Colors);
     zox_systems_colors(world);
-    add_hook_spawn_prefabs(spawn_prefabs_colors);
+    spawn_prefabs_colors(world);
 #ifdef zox_tests
     zox_tsts_colors(world);
 #endif

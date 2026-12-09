@@ -11,7 +11,6 @@
  *
  *  TODO:
  *
- *      - Refactor keyboard as a list of keys
  *      - If Device Disabled Detect Start/Connect inputs in another system
  *      - Use that state to connect a new device to a player
  *
@@ -63,7 +62,7 @@ void import_inputs(ecs* world) {
     zox_module(inputs);
     zox_components_inputs(world);
     zox_systems_input(world);
-    add_hook_spawn_prefabs(spawn_prefabs_inputs);
+    spawn_prefabs_inputs(world);
     inputs_settings_events(world);
     zox_on_add(inputs_boot_event, [none] core.Booted);
     spawn_launch_arg(world, zox_lookup(world, "inputs"), "--tst");
