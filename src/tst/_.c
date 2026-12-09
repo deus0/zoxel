@@ -18,6 +18,7 @@ byte zox_tst_boot_menu_ready(ecs* world) {
 }
 
 void zox_tst_boot_menu_check(ecs* world) {
+    zox_tst_check(files_are_ready(world, main_app), "Booted arrived before the file manager was ready");
     const entity player = zox_players[0];
     const entity canvas = zox_get_link(world, player, CanvasLink);
     int starts = 0;
