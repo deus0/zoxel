@@ -204,6 +204,12 @@ The depth grouping is a readability aid, not a sacred dependency graph carved in
 
 You should not need a university degree in archaeology to discover which module owns the coffee machine.
 
+### Build Tooling
+
+Keep build and maintenance generators in `bsh/devops`. Keep active test scripts in `bsh/tools` or `bsh/tests`.
+
+Use Bash and the existing C toolchain. Do not add another interpreter or library dependency without asking first.
+
 ## Components
 
 Components use PascalCase names.

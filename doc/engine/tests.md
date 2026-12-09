@@ -286,7 +286,7 @@ spawns. Pure tests need no marker.
 CI builds and runs each enrolled module on Linux. Their results join the main report as `<module>/<test>`, with missing
 module suites reported alongside missing shards. Dependencies are inferred from source and validated in generated module
 order; there is no dependency allow-list to edit. To enroll another module, add its name to the CI matrix in
-`.github/workflows/build.yml`. Generate the human-readable dependency list with `bash bsh/tools/module_deps_doc.sh`; it
+`.github/workflows/build.yml`. Generate the human-readable dependency list with `bash bsh/devops/module_deps_doc.sh`; it
 writes [stats/dependencies.md](../stats/dependencies.md).
 
 Run `bash bsh/build.sh --module <name>` to see violations locally. Diagnostics

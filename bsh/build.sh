@@ -469,7 +469,7 @@ build_engine() {
         mkdir -p "$cache"
         local generated
         generated=$(mktemp "$cache/universe.XXXXXX")
-        if ! bash bsh/tools/module_deps.sh --universe "$module_name" > "$generated"; then
+        if ! bash bsh/devops/module_deps.sh --universe "$module_name" > "$generated"; then
             rm -f "$generated"
             return 1
         fi

@@ -30,7 +30,7 @@ module_source() {
 }
 module_source | "${GCC:-gcc}" -std=gnu99 -w -fsyntax-only -aux-info "$signatures" -Isrc -Iinc/flecs -x c -
 module_source | "${CC:-cc}" -E -x c -Isrc -Iinc/flecs -Dzox_scan_components - |
-    python3 bsh/tools/component_interface.py "$signatures" "${modules[@]}" > "$scan"
+    bash bsh/devops/component_interface.sh "$signatures" "${modules[@]}" > "$scan"
 for module in "${modules[@]}"; do
     source="$module/com/ids.c"
     header="$module/_.h"

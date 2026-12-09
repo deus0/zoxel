@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Exercise the same graph generator used by build.sh, with small source fixtures.
 set -euo pipefail
-generator=$(realpath bsh/tools/module_deps.py)
+wrapper=$(realpath bsh/devops/module_deps.sh)
+implementation=$(realpath bsh/devops/module_graph.c)
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 cd "$fixture"
-mkdir -p src/{_,trees,layout} bsh/tools
-printf '%s\n' '_' 'trees _' 'layout _' > bsh/tools/module_dependencies.txt
+mkdir -p src/{_,trees,layout} bsh/devops
+cp "$wrapper" bsh/devops/module_deps.sh
+cp "$implementation" bsh/devops/module_graph.c
+printf '%s\n' '_' 'trees _' 'layout _' > bsh/devops/module_dependencies.txt
 echo 'int core_count = 0;' > src/_/_.c
 cat > src/trees/_.c <<'SRC'
 void import_trees(ecs* world) {}
@@ -22,28 +25,29 @@ void import_all(ecs* world) {
     zox_add_module(layout);
 }
 SRC
-python3 "$generator" --universe layout > universe.h
+bash bsh/devops/module_deps.sh --universe layout > universe.h
 if grep -q trees universe.h; then exit 1; fi
 cat > src/layout/app.c <<'SRC'
 #ifndef zox_module_universe
 int app_height(void) { return tree_height(); }
 #endif
 SRC
-python3 "$generator" --universe layout > universe.h
+bash bsh/devops/module_deps.sh --universe layout > universe.h
 cat > src/layout/local.c <<'SRC'
 int local_height(void) {
     int tree_height = 0;
     return tree_height;
 }
+int external_height(void) { return 1; }
 SRC
-python3 "$generator" --universe layout > universe.h
+bash bsh/devops/module_deps.sh --universe layout > universe.h
 cat > src/layout/query.h <<'SRC'
 // extern int tree_height(void);
 extern int core_count;
 int height(void) { return tree_height(); }
 SRC
 echo '#include "../layout/query.h"' >> src/trees/_.c
-if python3 "$generator" --universe layout > universe.h 2> violations; then
+if bash bsh/devops/module_deps.sh --universe layout > universe.h 2> violations; then
     echo "Expected isolation violations" >&2
     exit 1
 fi

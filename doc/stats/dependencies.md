@@ -1,6 +1,6 @@
 # Module dependencies
 
-Generated from source by `bash bsh/tools/module_deps_doc.sh`; do not edit.
+Generated from source by `bash bsh/devops/module_deps_doc.sh`; do not edit.
 
 - `achievements`: `_`
 - `actions`: `_` `blocks` `bones` `cameras` `characters` `chunks` `colors` `controllers` `games` `huds` `inputs` `items` `maths` `parts` `players` `realms` `rendering` `saves` `skills` `slots` `sounds` `stats` `transforms` `ui` `vrays`

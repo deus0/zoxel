@@ -4,10 +4,10 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 fixture=$(mktemp -d)
 trap 'rm -rf -- "$fixture"' EXIT
-mkdir -p "$fixture"/{bsh/tools,src}
+mkdir -p "$fixture"/{bsh/devops,src}
 cp bsh/build_headers.sh "$fixture/bsh/"
-cp bsh/tools/component_interface.py "$fixture/bsh/tools/"
-cp -R src/_ src/transforms "$fixture/src/"
+cp bsh/devops/component_interface.sh "$fixture/bsh/devops/"
+cp -R src/_ src/base src/collections src/maths src/transforms "$fixture/src/"
 cp src/{defines,includes}.c "$fixture/src/"
 ln -s "$PWD/inc" "$fixture/inc"
 cd "$fixture"
@@ -64,3 +64,7 @@ bash bsh/build_headers.sh
 if cc -std=gnu99 -Isrc -Iinc/flecs -fsyntax-only gam/probe/caller.c 2>/dev/null; then exit 1; fi
 sed -i 's/shared_header_probe(record)/shared_header_probe(record, 0)/' gam/probe/caller.c
 cc -std=gnu99 -Isrc -Iinc/flecs -fsyntax-only gam/probe/caller.c
+
+# Missing component layouts must fail instead of generating an incomplete header.
+printf 'zoxc_custom(HeaderMissing);\n' >> "$entry"
+if bash bsh/build_headers.sh 2>/dev/null; then exit 1; fi

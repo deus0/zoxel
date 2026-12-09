@@ -17,9 +17,9 @@ on master (every step builds and passes its tests).
   It is enrolled in the ordinary parallel suite as `lint_base`.
 - Generic fixed/dynamic array and queue component macros live in `src/collections/arrays`. Core and Collections share the guarded interface as a leaf library; Flecs' ctor/copy/move/dtor wrappers remain intact.
   `arrayd_moves`, `queue_moves` and `dynamic_arrays` cover ownership and reuse; Collections isolation passes 16 shards.
-- `bsh/tools/module_deps.sh` (bsh/tools/module_deps.py) writes src/modules.c: it compiles each module against the
-  ones already placed, a pass at a time, so the include order is one that compiles; `--check` finds drift,
-  `--module <m>` reports a module's dependencies and cycles.
+- `bsh/devops/module_deps.sh` writes src/modules.c: it compiles each module against the ones already placed, a pass
+  at a time, so the include order is one that compiles. Its host-side C scanner is `module_graph.c`; no Python runtime
+  is needed. `--check` finds drift, and `--module <m>` reports a module's dependencies and cycles.
 - Core and transforms compile as their own objects for their component ids (`-Dzox_split_ids`,
   `-Dzox_split_transforms`): bsh/build_headers.sh generates `src/_/_.h` and `src/transforms/_.h` each build, and
   bsh/objects.sh caches the objects per build configuration. Everything else is still `main.c`.
@@ -48,7 +48,7 @@ else moves out so it compiles and is tested on its own. There are two directions
     structs are apart from them
   - logs, memory, strings, platforms: small; with collections and maths they make the base layer
 - **Above core**, flecs modules like octrees: whatever only higher modules use. Candidates to check with
-  `bash bsh/tools/module_deps.sh --module _`: pathing (~1.6k lines, resource paths per platform, but core's
+  `bash bsh/devops/module_deps.sh --module _`: pathing (~1.6k lines, resource paths per platform, but core's
   `initialize_pathing` calls it at boot), io, windows, terminals.
 
 Steps, one commit each, tests run before each:
@@ -117,8 +117,8 @@ gam/<game>/_.c       the same as a module
    here, under Results.
 2. Record performance: `bash bsh/tst.sh perf_terrain --gpu` and `perf_stream` (doc/engine/metrics.md), 3 runs each, a
    fixed seed. Separate objects lose inlining across modules; these are what's compared at the end.
-3. Make a dependency map, `bsh/tools/module_deps.sh`, plain bash with what the build already has (gcc, binutils,
-   grep, awk). While the game is one file, one compile sees everything, macros expanded:
+3. Make a dependency map, `bsh/devops/module_deps.sh`, using Bash and the existing C toolchain (gcc, binutils and grep).
+   While the game is one file, one compile sees everything, macros expanded:
    - prototypes: compile `src/main.c` once with `-c -g -aux-info obj/protos.txt` (the debug build's flags). Each
      line is `/* src/<module>/..c:<line>:NF */ extern <prototype>;`, also for functions a macro generated, and
      `static` ones are marked static. Its own headers' lines (`/usr/..`) are skipped
@@ -132,7 +132,7 @@ gam/<game>/_.c       the same as a module
    - an edge from a module to one after it in src/modules.c is a **backward dependency**: list them all at the end
    - grep for every name is slow (thousands of names, 3000 files): `grep -rowhE` once per module with all its names in
      one pattern file (`-f`), then count
-4. A generator, `bsh/tools/module_header.sh <module>`, writes a draft `src/<module>/_.h` from the same data (phase 3
+4. A generator, `bsh/devops/module_header.sh <module>`, writes a draft `src/<module>/_.h` from the same data (phase 3
    uses it): the module's prototypes other modules call (from protos.txt), `extern` lines for its shared globals
    (from nm, the type read from the definition's line), and a list of the `#define`s, typedefs and `static inline`
    functions others use, to move by hand. The draft is checked and fixed by hand, never committed unread.
@@ -207,8 +207,8 @@ From here the build is: split modules as separate objects, plus `main.c` holding
 
 For a module `m` (start with `transforms`, then `networking`, `screens`.. as listed):
 
-1. Read `src/m/_.c` and each folder's `_.c` to see what's in it. Rerun `bsh/tools/module_deps.sh` (the code moved
-   since), then `bsh/tools/module_header.sh m` for the draft header.
+1. Read `src/m/_.c` and each folder's `_.c` to see what's in it. Rerun `bsh/devops/module_deps.sh` (the code moved
+   since), then `bsh/devops/module_header.sh m` for the draft header.
 2. Create `src/m/_.h` from the draft:
    - `#pragma once`, then `#include "../_/_.h"` and the `_.h` of each module it uses (doc/data/module_deps.txt)
    - every `#define`, `typedef`, `struct` and `enum` in the module

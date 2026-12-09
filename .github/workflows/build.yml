@@ -65,7 +65,7 @@ jobs:
       - name: flecs
         run: bash bsh/flecs.sh
       - name: verify module declaration
-        run: bash bsh/tools/module_deps.sh --check-isolation "${{ matrix.module }}"
+        run: bash bsh/devops/module_deps.sh --check-isolation "${{ matrix.module }}"
       - name: build isolated module
         run: bash bsh/build.sh --module "${{ matrix.module }}" --logs --out "tst_module_${{ matrix.module }}"
       - name: run isolated suite

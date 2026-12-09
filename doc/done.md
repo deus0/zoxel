@@ -4,6 +4,21 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-10
+- [x] Module dependency generation no longer needs Python. `bsh/devops/module_deps.sh` retains dynamic module discovery,
+  four-way GCC compile probes and deterministic registration order; `module_graph.c` owns source scanning, diagnostics,
+  isolation and universe selection. The full 5,677-line foundation report is byte-identical, as are the `_`, Collections
+  and Rendering universes. `--check`, all 84 discovered modules' isolation checks and a real Collections module build
+  pass; all five available Linux/Windows build configurations pass too. The fixture covers local shadowing, excluded app
+  branches, manual externs, include cycles and identifiers beginning with `external`. Python is no longer a default build
+  package, while `--web` retains its explicit Emscripten requirement
+- [x] Public component-header generation no longer needs Python. `bsh/devops/component_interface.sh` uses Bash with the same
+  dynamic module arguments, typedef dependency ordering, shared prototypes, transform maths and explicit missing-typedef
+  failure; its Python predecessor is deleted. Build generators and their temporary manifest live in `bsh/devops`, with
+  active tests kept in their test paths; coding standards now require Bash or the existing C toolchain rather than a new
+  interpreter without approval. The real preprocessed output matched byte-for-byte, repeated generation was idempotent,
+  and the isolated fixture now covers its current Core, Base, Collections and Maths inputs. A from-scratch
+  headless compile/link and all five available Linux/Windows build configurations pass; Linux ARM is skipped because its
+  cross-compiler is absent
 - [x] Resource initialization is data-driven and the Imports module is gone. Saves discovers module-owned `FileType`
   prefabs and spawns typed jobs; resource modules own their importers. Modules spawn shader/material entities with pending
   request tags, while Rendering compiles and links them in `zoxp_gpu_upload` and emits ready events for module-owned uniform
