@@ -1,4 +1,4 @@
-static inline entity spawn_file_shader_at_path(ecs *world, entity prefab, const char* path) {
+char* load_file_shader_source(const char* path, const int ubo_size) {
     char* read = zox_read_shader(path);
     if (!read) {
         return 0;
@@ -10,7 +10,6 @@ static inline entity spawn_file_shader_at_path(ecs *world, entity prefab, const 
     if (!source) {
         return 0;
     }
-    int ubo_size = zox_get_safe_ubo_size();
     // zox_log("+ shader processing with ver [%i] es [%s] ubo_size [%i]", shader_opengl_version, (shader_include_es ? "es" : ""), ubo_size);
     // zox_log(" - source [%s]\n%s", path, source)
     // zox_log("-------------------------------")
@@ -56,33 +55,7 @@ static inline entity spawn_file_shader_at_path(ecs *world, entity prefab, const 
         zox_log("final source [%s]\n%s", path, source4);
         zox_log("-------------------------------");
     }
-    return spawn_file_shader(world, prefab, source4);
-}
-
-void load_files_shaders(ecs *world) {
-    char* load_directory = concat_file_path(resources_path, directory_shaders);
-    zox_logv("  - Loading Files Shaders [%s]", load_directory);
-    FileList files = get_files(load_directory, 1);
-    load_shader_view(load_directory);
-    free(load_directory);
-    files_shaders = malloc(sizeof(entity) * files.count);
-    files_hashmap_shaders = create_string_hashmap(files.count);
-    zox_logv(" + io loaded [shaders] [%i]", files.count);
-    for (int i = 0; i < files.count; i++) {
-        char* filepath = files.files[i];
-        char* filename = files.filenames[i];
-        zox_logv("   - [%i] [shader] [%s]", i, filepath);
-        // view.glsl is added to the others, not a shader itself
-        const size_t length = strlen(filename);
-        entity e = length > 5 && strcmp(filename + length - 5, ".glsl") == 0 ? 0 :
-            spawn_file_shader_at_path(world, prefab_file_shader, filepath);
-        if (e) {
-            string_hashmap_add(files_hashmap_shaders, new_string_data(filename), e);
-        }
-        files_shaders[i] = e;
-    }
-    free_files(&files);
-    files_count_shaders = files.count;
+    return source4;
 }
 
 void dispose_files_shaders() {

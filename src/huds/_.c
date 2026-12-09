@@ -50,7 +50,7 @@ void import_huds(ecs* world) {
     zox_systems_game_ui(world);
     spawn_prefabs_game_ui(world);
     zox_events_huds(world);
-    zox_on_add(game_ui_files_ready_event, [none] saves.FilesReady);
+    zox_on_add(game_ui_shaders_ready_event, [none] rendering.ShadersReady);
     spawn_launch_arg(world, zox_lookup(world, "huds"), "--autostart");
     zox_on_add(process_launch_huds, [none] args.ArgInvoke);
     spawn_taskbar_manager(world);

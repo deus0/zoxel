@@ -151,9 +151,6 @@ int main(int argc, char* argv[]) {
     spawn_devices_on_app(world, app);
     zox_logv("Initializing Rendering");
     initialize_rendering(render_backend);
-    zox_logv("Loading (Processing) Shaders");
-    load_files_shaders(world);
-    process_shaders(world);
 #else
     // TODO: Move this into headless module
     app = zox_new();

@@ -21,6 +21,12 @@ immediately, while HUDs observe `FilesReady` before emitting `ScreenReady` and s
 one IO/state boundary without a callback registry, and gameplay cannot start with half-loaded assets. `boot_menu` covers this
 readiness relationship; file modification watching is planned in todo.md.
 
+Shader sources use the same jobs. `spawn_files_shaders` records the GPU's UBO limit on the manager from the main thread;
+workers only read and transform source text. Once all files are ready, an immediate `zoxp_gpu_upload` system compiles shaders
+and creates materials, then a later ordered system publishes `ShadersReady`. That publication is what lets HUDs emit
+`ScreenReady`; render-texture creation waits for valid materials and retries missing camera textures at this point. Both
+one-shot startup systems are deleted after publication, leaving the normal pipeline budget unchanged.
+
 ## A realm's files
 
 | File | What | Written | Read |

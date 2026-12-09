@@ -14,6 +14,8 @@ zox_tag(TransparentMaterial);   // a see through material: the meshes linking it
 zox_tag(MeshTextureLink);   // a mesh's own texture, bound instead of its material's (a liquid's chunk mesh)
 zox_tag(RenderAtCamera);    // drawn round each camera that renders it, its position the camera's (the skybox)
 // Events
+zox_tag(ShadersCompiled);
+zox_tag(ShadersReady);
 zox_tag(DisableDepthTest);
 zox_tag(MeshClearCache);
 zox_tag(BuildMeshColors);
@@ -100,6 +102,8 @@ void zox_components_rendering(ecs *world) {
     zoxd_nf_link(MeshTextureLink);
     // Properties
     zoxd_tag(DisableDepthTest);
+    zoxd_nf_tag(ShadersCompiled);
+    zoxd_nf_tag(ShadersReady);
     zoxd_tag(MeshClearCache);
     // Links
     zoxd_nf_link(PreparingMesh);

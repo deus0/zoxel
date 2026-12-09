@@ -199,7 +199,7 @@ void game_ui_players_ready_event(iter* it) {
     }
 }
 
-void game_ui_files_ready_event(iter* it) {
+void game_ui_shaders_ready_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         const entity app = zox_get_parent(world, it->entities[i]);
@@ -207,6 +207,7 @@ void game_ui_files_ready_event(iter* it) {
             !zox_valid(zox_get_link(world, zox_players[0], CanvasLink))) {
             continue;
         }
+        update_render_texture_post_processing(world, app);
         zox_add(app, ScreenReady);
         if (zox_valid(local_game)) {
             zox_setv(local_game, GameStateTarget, zox_game_boot);

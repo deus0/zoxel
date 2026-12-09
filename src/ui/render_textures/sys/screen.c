@@ -61,6 +61,9 @@ static void layout_screen_render_texture(ecs* world, entity texture, entity canv
 //  sets its camera's effects), held by its camera (UIHolderLink: deleted with it); 0 without a game view on a canvas
 //  (no screen, xr): then it draws straight to its part of the screen, not a render camera
 static entity spawn_viewport_render_texture(ecs* world, entity camera) {
+    if (!zox_valid(material_render_texture_rgb)) {
+        return 0;
+    }
     const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
     const entity canvas = zox_valid(game_view) ? zox_get_parent(world, game_view) : 0;
     int2 position, size;
