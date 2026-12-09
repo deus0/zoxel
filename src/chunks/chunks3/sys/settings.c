@@ -1,4 +1,4 @@
-// its settings, spawned on the app (InitializeEvent)
+// its settings, spawned on the app (App Initialize)
 //  - GPU Meshing: chunks' solid and liquid meshes on the gpu (zox_chunks3_gpu_meshing, set/_.c): on with vulkan, off with opengl
 //    by default (--gpu_meshing, --cpu_meshing); a chunk mesh takes it when it spawns, so a change shows on chunks
 //    loaded after (a new game, a restart), the ones loaded keep theirs (cpu and gpu meshes draw side by side)
@@ -25,10 +25,15 @@ void chunks3_settings_on_dirty(iter* it) {
     }
 }
 
-// spawned on the app (InitializeEvent), applied when one changes (an observer on Dirty)
+static void chunks3_settings_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        chunks3_settings(world, it->entities[i]);
+    }
+}
+
 void chunks3_settings_events(ecs* world) {
-    zox_muter(prefab_app, InitializeEvent, event);
-    add_to_InitializeEvent(event, chunks3_settings);
+    zox_on_add(chunks3_settings_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(
         chunks3_settings_on_dirty,
         [in] core.ZoxName,

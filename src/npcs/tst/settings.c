@@ -1,5 +1,5 @@
 // tst: settings, the app's settings, in the menus
-//  - settings_spawn: every module's settings are on the app, each once (spawned by its InitializeEvent)
+//  - settings_spawn: every module's settings are on the app, each once (spawned by App Initialize observers)
 //  - settings_drag: one changed every frame (a slider dragged) reaches the game each frame, not only the first
 //  - settings_load: a settings file loaded (LoadSettings run) sets the game's values, its bad lines skipped
 //  - settings_persist: a file loads at boot, exact values save, then load again after the game's values change

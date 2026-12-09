@@ -1,4 +1,4 @@
-// its settings, spawned on the app (InitializeEvent)
+// its settings, spawned on the app (App Initialize)
 void rendering_settings(ecs* world, entity e) {
     setting_tags(world, spawn_setting_float(world, e, "Fog", fog_density / fog_settings_mul,
         fog_setting_bounds), zox_id(SettingTabVideo), zox_id(SettingFog));
@@ -36,10 +36,15 @@ void rendering_settings_on_dirty(iter* it) {
     }
 }
 
-// spawned on the app (InitializeEvent), applied when one changes (an observer on Dirty)
+static void rendering_settings_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        rendering_settings(world, it->entities[i]);
+    }
+}
+
 void rendering_settings_events(ecs* world) {
-    zox_muter(prefab_app, InitializeEvent, event);
-    add_to_InitializeEvent(event, rendering_settings);
+    zox_on_add(rendering_settings_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(
         rendering_settings_on_dirty,
         [in] core.ZoxName,

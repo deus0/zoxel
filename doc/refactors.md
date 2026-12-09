@@ -35,9 +35,6 @@ The bigger, current ones, with the most detail.
   through an `extern` means the code is in the wrong module or the wrong order. Move each function to the module
   that owns it (or the call to a later module, an observer there), so the include order (src/modules.c, each _.c)
   is enough and no `extern` is needed
-- Prefab events to observers (the user, 2026-11-27): `InitializeEvent` (a listener list of function pointers on
-  prefab_app, `zoxc_listener`, src/_/com) has 17 users, mostly settings spawning (`add_to_InitializeEvent`). Each
-  becomes an observer in its module (on the app's Initialize), and the listener component goes
 - The gles2 build (`zox_gles2`, opengl/_.c): nothing builds it (the makefile's run-gles2 needs a build-gles2 that's
   gone), and it has no uniform blocks, so every 3D shader's view block (res/shaders/view.glsl) breaks it. Remove it
   and its `zox_disable_ubos` / `zox_disable_instancing` branches, or bring it back with a fallback

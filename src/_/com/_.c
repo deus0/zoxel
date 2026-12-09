@@ -17,7 +17,6 @@ zoxc_byte(Busy);
 zoxc_byte(Ready);
 zoxc_state(Generate);
 zoxc_double(DiedTime);
-zoxc_listener(InitializeEvent, 32, ecs*, entity);
 // identitys
 zoxc_int(ID);
 zoxc_lint(Seed);
@@ -73,8 +72,6 @@ void zox_components_core(ecs* world) {
     zoxd_tag_event(TriggerExit);
     zoxd_tag_event(Exit);
     // Events
-    zoxd(InitializeEvent);
-    zoxd_inherited(InitializeEvent);
     // Data
     zoxd_double(DeactivateDelay);
     zoxd_byte(GenericEvent);

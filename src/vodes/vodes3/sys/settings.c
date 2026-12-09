@@ -22,7 +22,7 @@ void vodes_settings_on_dirty(iter* it) {
     }
 }
 
-// spawned on the app (InitializeEvent), applied when one changes (an observer on Dirty)
+// spawned on the app (App Initialize), applied when one changes (an observer on Dirty)
 void vodes_settings_events(ecs* world) {
     zox_on_add(
         vodes_settings_on_dirty,

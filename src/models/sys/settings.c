@@ -1,4 +1,4 @@
-// its settings, spawned on the app (InitializeEvent)
+// its settings, spawned on the app (App Initialize)
 void models_settings(ecs* world, entity e) {
     setting_tags(world, spawn_setting_byte_slider(world, e, "Block Res", block_depth, block_depth_limits), zox_id(SettingTabWorld), zox_id(SettingBlockRes));
     setting_tags(world, spawn_setting_byte(world, e, "Outlines", zox_block_outlines), zox_id(SettingTabVideo), zox_id(SettingOutlines));
@@ -42,10 +42,15 @@ void models_settings_on_dirty(iter* it) {
     }
 }
 
-// spawned on the app (InitializeEvent), applied when one changes (an observer on Dirty)
+static void models_settings_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        models_settings(world, it->entities[i]);
+    }
+}
+
 void models_settings_events(ecs* world) {
-    zox_muter(prefab_app, InitializeEvent, event);
-    add_to_InitializeEvent(event, models_settings);
+    zox_on_add(models_settings_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(
         models_settings_on_dirty,
         [in] core.ZoxName,

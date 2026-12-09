@@ -17,8 +17,6 @@ entity spawn_prefab_app(
     // Settings
     zox_setv(e, ZoxName, 0);
     zox_setv(e, LoadSettings, zox_load_settings_start);
-    // Events
-    zox_set(e, InitializeEvent, { .count = 0 });
     zox_add(e, WindowSizeDirty);
     zox_add(e, PreInitialize);
     return e;

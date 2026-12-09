@@ -1,9 +1,15 @@
 #include "mesh_clone_sync.c"
 #include "settings.c"
 
+static void app_initialize_rendering3_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        app_initialize_rendering3(world, it->entities[i]);
+    }
+}
+
 void zox_events_rendering3(ecs* world) {
-    zox_muter(prefab_app, InitializeEvent, event);
-    add_to_InitializeEvent(event, app_initialize_rendering3);
+    zox_on_add(app_initialize_rendering3_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(
         rendering3_settings_observer_callback,
         [in] core.ZoxName,

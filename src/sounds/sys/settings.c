@@ -1,5 +1,5 @@
 // NOTE: Add bone settings to our App!
-// its settings, spawned on the app (InitializeEvent)
+// its settings, spawned on the app (App Initialize)
 void sounds_settings(ecs* world, entity e) {
     setting_tags(world, spawn_setting_float(world, e, "Volume", master_volume, (float2) { 0, 1 }), zox_id(SettingTabSound), zox_id(SettingVolume));
     setting_tags(world, spawn_setting_float(world, e, "Music", volume_music, (float2) { 0, 1 }), zox_id(SettingTabSound), zox_id(SettingMusic));

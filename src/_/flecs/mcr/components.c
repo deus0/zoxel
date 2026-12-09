@@ -22,31 +22,5 @@
 #define zox_debug_component(T)\
     zox_log(" + component [%s] > [%s]\n", #T, zox_get_name(T));
 
-#define zoxc_listener(T, n, ...) \
-\
-typedef struct { \
-    void (*fun)(__VA_ARGS__); \
-} T##Entry; \
-\
-typedef struct { \
-    T##Entry value[n]; \
-    uint count; \
-} T; \
-\
-byte add_to_##T(T* component, void (*fun)(__VA_ARGS__)) { \
-    if (component->count >= n) {\
-        zox_logw("Listener [%s] OOB [%i] > [%i]",\
-            #T, component->count, n); \
-        return 0; \
-    }\
-    /*zox_logw("ADD listener [%s] index [%i] ptr [%p]", \
-        #T, component->count, (void *) fun);*/ \
-    component->value[component->count].fun = fun; \
-    component->count++; \
-    return 1; \
-} \
-\
-zoxc_custom(T)
-
 #define zoxd_inherited(T) \
     ecs_add_pair(world, ecs_id(T), EcsOnInstantiate, EcsInherit)

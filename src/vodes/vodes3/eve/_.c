@@ -10,7 +10,15 @@ void app_initialize_vodes(ecs* world, entity app) {
 #endif
 }
 
+static void app_initialize_vodes_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        app_initialize_vodes(world, it->entities[i]);
+    }
+}
+
 void zox_events_vodes3(ecs* world) {
+    zox_on_add(app_initialize_vodes_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(
         block_health_event,
         [in] stats.StatValue,
@@ -18,6 +26,4 @@ void zox_events_vodes3(ecs* world) {
         [none] stats.StatState,
         [none] core.Dirty,
     );
-    zox_muter(prefab_app, InitializeEvent, event);
-    add_to_InitializeEvent(event, app_initialize_vodes);
 }

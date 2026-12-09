@@ -138,9 +138,6 @@ zoxc_extern(Busy, byte);
 zoxc_extern(Ready, byte);
 zoxc_extern(Generate, byte);
 zoxc_extern(DiedTime, double);
-typedef struct { void (*fun)(ecs*, entity); } InitializeEventEntry;
-typedef struct { InitializeEventEntry value[32]; uint count; } InitializeEvent;
-zoxc_id_extern(InitializeEvent);
 zoxc_extern(ID, int);
 zoxc_extern(Seed, lint);
 typedef struct { char value[64]; } ZoxName;
@@ -166,7 +163,6 @@ void initialize_DoubleData(DoubleData *ptr, int length);
 typedef struct { int *data; size_t capacity; size_t size;} int_array_d;
 void add_block_to_int_array_d(int_array_d *dynamic_array, const int *block, byte length);
 void add_double_to_samples(ecs *world, entity e, double value);
-byte add_to_InitializeEvent(InitializeEvent *component, void (*fun) (ecs *, entity));
 typedef struct {
     float3 center, extents;
 } bounds;

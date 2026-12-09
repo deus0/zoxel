@@ -17,7 +17,7 @@ static inline float xr_body_scale(ecs* world, entity character) {
     return height > 0 ? height / xr_player_height : 1;
 }
 
-// its settings, spawned on the app (InitializeEvent): a headset's build only (zox_xr), regular builds and the
+// its settings, spawned on the app (App Initialize): a headset's build only (zox_xr), regular builds and the
 //  simulator keep the default height
 void xr_settings(ecs* world, entity e) {
 #ifdef zox_xr
@@ -45,10 +45,15 @@ void xr_settings_on_dirty(iter* it) {
     }
 }
 
-// spawned on the app (InitializeEvent), applied when one changes (an observer on Dirty)
+static void xr_settings_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        xr_settings(world, it->entities[i]);
+    }
+}
+
 void xr_settings_events(ecs* world) {
-    zox_muter(prefab_app, InitializeEvent, event);
-    add_to_InitializeEvent(event, xr_settings);
+    zox_on_add(xr_settings_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(
         xr_settings_on_dirty,
         [in] core.ZoxName,

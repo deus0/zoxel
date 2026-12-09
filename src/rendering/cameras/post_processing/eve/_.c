@@ -1,4 +1,4 @@
-// its settings, spawned on the app (InitializeEvent), applied when one changes (an observer on Dirty)
+// its settings, spawned on the app (App Initialize), applied when one changes (an observer on Dirty)
 void app_initialize_post_processing(ecs* world, entity app) {
     const entity post_processing = spawn_setting_byte(world, app, "PostProcessing", !zox_disable_post_processing);
     setting_tags(world, post_processing, zox_id(SettingTabVideo), zox_id(SettingPostProcessing));
@@ -62,9 +62,15 @@ void post_processing_settings_on_dirty(iter* it) {
     }
 }
 
+static void app_initialize_post_processing_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        app_initialize_post_processing(world, it->entities[i]);
+    }
+}
+
 void zox_events_post_processing(ecs* world) {
-    zox_muter(prefab_app, InitializeEvent, event);
-    add_to_InitializeEvent(event, app_initialize_post_processing);
+    zox_on_add(app_initialize_post_processing_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(
         post_processing_settings_on_dirty,
         [none] settings.Setting,

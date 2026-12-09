@@ -15,10 +15,16 @@ void player_state_controllers_event(iter* it) {
     player_state_each(it, player_state_game_end);
 }
 
+static void auto_jump_settings_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        auto_jump_settings(world, it->entities[i]);
+    }
+}
+
 void zox_events_controllers(ecs* world) {
     zox_on_add(player_state_controllers_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
-    zox_muter(prefab_app, InitializeEvent, app_event);
-    add_to_InitializeEvent(app_event, auto_jump_settings);
+    zox_on_add(auto_jump_settings_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(
         auto_jump_settings_on_dirty,
         [in] core.ZoxName,
