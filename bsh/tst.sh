@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs automated tests headless, exit code 0 = all passed
-#   bash bsh/tst.sh all [--nobuild] [extra game args]     (make tests)
+#   bash bsh/tst.sh all [--nobuild] [extra game args]     (make tests; parallel across nproc workers by default)
+#   zox_tst_jobs=<n> overrides the worker count; --shard i/n runs only that shard
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
 #   bash bsh/tst.sh list
 #   bash bsh/tst.sh <name|list|all> --module <module>   (isolated, headless)
@@ -115,6 +116,12 @@ for arg in "$@"; do
         [[ "${arg}" == "--tiny" || "${arg}" == "--medium" || "${arg}" == "--large" || "${arg}" == "--far" ]] && user_size=1
     fi
 done
+
+if [[ "${name}" == "all" && -z $shard ]]; then
+    module_args=()
+    [[ -n $module_name ]] && module_args=(--module "${module_name}")
+    exec bash bsh/tests/all.sh "$@" "${module_args[@]}"
+fi
 
 # windows host (git bash): no mesa or egl to render in software, so tests run hidden on the real gpu (--gpu), and
 #   the game is an .exe; no systemd or pgrep there, so the memory cap and its guards are off

@@ -6,8 +6,9 @@ Zoxel tests run the real game: a test boots it, waits for the world to be ready,
 bash bsh/tst.sh list                     # every test
 bash bsh/tests/core.sh                   # build and run only Core and Flecs (Linux)
 bash bsh/tst.sh player_spawn             # build debug, run one
-bash bsh/tst.sh all                      # run every test (before every commit)
-bash bsh/tests/all.sh                    # run the eight native CI shards locally, in parallel
+bash bsh/tst.sh all                       # parallel shards across all available CPUs (before every commit)
+zox_tst_jobs=8 bash bsh/tst.sh all        # override the worker count; timing guards scale with parallel load
+zox_tst_jobs=1 bash bsh/tst.sh all        # run serially
 bash bsh/tst.sh stream_npcs --repeat 5   # intermittent bugs
 bash bsh/tst.sh <name> --gdb             # a backtrace on a crash
 bash bsh/tst.sh <name> --nobuild         # rerun without building
@@ -47,6 +48,14 @@ bash bsh/tst.sh vulkan_clear --vulkan    # the vulkan build (bin/tst_vulkan), on
   work locally.
 - `make run` is the release build, tests the dev one: a release-only bug needs the release binary (`make prerelease`).
 - The harness is [src/_/tst/_.c](../../src/_/tst/_.c), the runner [bsh/tst.sh](../../bsh/tst.sh).
+
+## Timing-sensitive tests
+
+The first 16-shard run failed `id_window`, `punch_wind_up`, `eat_swing`, `spawn_particles`, `slime_tentacle`,
+`npc_flee_hurt`, `pickup_pop`, `town_enter`, `coop_gamepad_reconnect`, `shoot_burn`, `npc_leash`, `slime_pounce`,
+`sdl_alt_tab`, `vegetation_chunks`, `castbar`, and `perf_terrain`; every one passed a focused rerun without parallel
+contention. Watch for recurrence and compare a focused rerun before changing their timing or assertions. A failure that
+reproduces alone needs investigation, not classification as a runner issue.
 
 ## Writing one
 
@@ -94,9 +103,9 @@ void zox_tsts_my_module() {
   (`tst quest_dialogue` makes an npc a quest giver).
 - **The fake mouse**: [src/ui/tst/helpers.c](../../src/ui/tst/helpers.c), `zox_tst_mouse(position, pressed)`,
   `zox_tst_find_click`, `zox_tst_ui_pointer_position`. Press and release on different frames.
-- **The fake keyboard**: tests read no real keyboard (`zox_keyboard_fake`, on for every `--tst`), so a key a test
-  sets on the player's `Keyboard` stays held until it lets go: `zox_set(keyboard, Keyboard, { .w.is_pressed = 1 })`
-  walks a character like a player (`tst zeland_walk`). Before, SDL overwrote it each frame and tests pushed velocity.
+- **The fake keyboard**: tests read no real keyboard (`zox_keyboard_fake`, on for every `--tst`). Find a key child with
+  `keyboard_get_key(world, keyboard, zox_key_w)` and hold or release its `ZeviceButton` with `keyboard_set_key`; the state
+  stays until changed (`tst keyboard_events`). Before, SDL overwrote the monolithic keyboard state each frame and tests pushed velocity.
 - **Listening**: tests run silent. A test can turn sounds on (`nosounds = 0`) to check sounds spawn, nothing
   plays. To hear one: `--sounds`, to record one: `SDL_AUDIO_DRIVER=disk` (see [audio.md](../tech/audio.md)).
 - **Files to look at**: write a `.wav` or a screenshot with `zox_tst_path("song.wav")`: it goes in the test's own

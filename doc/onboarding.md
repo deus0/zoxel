@@ -303,7 +303,7 @@ There's an automated test harness. Run it after changes, and **before every comm
 ```bash
 bash bsh/tst.sh list            # list tests
 bash bsh/tst.sh player_spawn    # build debug + run one test
-bash bsh/tst.sh all             # run every test
+bash bsh/tst.sh all             # run every test, sharded across nproc workers by default
 bash bsh/tst.sh stream_npcs --repeat 5   # for intermittent bugs
 bash bsh/tst.sh <name> --gdb    # backtrace on a crash
 bash bsh/tst.sh <name> --vulkan # the same test on the vulkan backend
