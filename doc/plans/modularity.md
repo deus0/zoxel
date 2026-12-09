@@ -23,6 +23,8 @@ on master (every step builds and passes its tests).
 - Core and transforms compile as their own objects for their component ids (`-Dzox_split_ids`,
   `-Dzox_split_transforms`): bsh/build_headers.sh generates `src/_/_.h` and `src/transforms/_.h` each build, and
   bsh/objects.sh caches the objects per build configuration. Everything else is still `main.c`.
+- Imports was removed (2026-12-10): Saves discovers module-owned file types, Rendering processes shader/material request
+  entities, and GPU owners react to lifecycle events. No central module function list replaced the old hooks
 - Octrees moved out of core into their own module, `src/collections/octrees`, with their tests (2026-12-04). Nothing in core
   used them; the voxel modules (chunks, lights, models, terrains) do. Their component macros use the new
   `zox_ctor` / `zox_copy` / `zox_move` / `zox_dtor` wrappers (src/_/flecs/mcr/hooks.c), and the new test
@@ -135,10 +137,12 @@ gam/<game>/_.c       the same as a module
    (from nm, the type read from the definition's line), and a list of the `#define`s, typedefs and `static inline`
    functions others use, to move by hand. The draft is checked and fixed by hand, never committed unread.
 5. Each backward dependency gets fixed before its module is split, one of:
-   - move the code down to the lower module, if it only uses lower things
-   - a hook (`zox_hook`, src/_/collections/macros/hook.c): the lower module runs it, the higher one adds to it
-   - a function pointer component (`zoxc_function`)
+   - move the code to the module that owns it, if that keeps dependencies acyclic
+   - use a direct module-owned function when the call direction is already correct
+   - react through an event tag and observers, or submit linked data to the owning module's ordered systems
    - for a test: move it to the lowest module that has everything it checks (coding_standards.md, Test Placement)
+
+   Do not introduce function hooks, listener arrays or function-pointer components to hide the cycle.
 
    Note each in doc/data/module_deps.txt as it's fixed. An `extern` to a later module still links once modules are
    separate, so these don't block a split, but each is a cycle to remove.
@@ -176,9 +180,7 @@ zoxc_byte(NpcSpawnZone);
 3. `zoxd_system(T)` (`ECS_SYSTEM_DECLARE`): most systems are only named in their own module. Make it
    `static ECS_SYSTEM_DECLARE(T)`, and for the few used elsewhere (phase 0's map shows them) add a header line
    `extern ECS_SYSTEM_DECLARE(T)` and a plain one in the module.
-4. `zox_hook` / `zox_hookr`: split into `zox_hook_h(name, args)` (the typedef and four prototypes, for headers) and
-   the existing `zox_hook` (definitions, in the module's `_.c`). This is the one new macro.
-5. Build the unity build exactly as before: with no `_.h` files yet, `zox_here` is never undefined in a header, so
+4. Build the unity build exactly as before: with no `_.h` files yet, `zox_here` is never undefined in a header, so
    nothing changes. Commit.
 
 Check every macro in src/_ that writes a variable or a non static function at file scope:
