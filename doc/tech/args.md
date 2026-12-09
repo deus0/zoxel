@@ -15,7 +15,7 @@ The terminal UI has an exclusive `ArgManagerLink` to the app, which owns the nam
 3. Give setting args a `SetSetting` tag and a `SettingLink` to their app-owned setting. One generic observer handles invocations of tagged args. It follows the link, reads the setting's type and bounds, validates the input, and writes the value through the settings path. For Fog, accept one finite float in the range 0–1. The existing rendering observer applies the change on `Dirty`, and `Refresh` queues the save. Send usage or the result to the submitting console. [Fog observer](../../src/rendering/sys/settings.c) · [Settings](settings.md)
 4. Other args can select their own observer by tag. An in-game test command, for example, could dispatch through the same terminal lookup and let the test module handle execution.
 
-`SettingLink` is an exclusive zox relationship shared by setting commands and Options controls. [Declaration](../../src/_/settings/com/_.c) · [Options controls](../../src/huds/ins/settings.c)
+`SettingLink` is an exclusive zox relationship shared by setting commands and Options controls. [Declaration](../../src/settings/com/_.c) · [Options controls](../../src/huds/ins/settings.c)
 
 Use `/toggle <setting>` for on/off byte settings. For example, `/toggle bone-gizmos` flips Bone Gizmos in debug builds. The command looks up the same setting arg as `/set` and uses the same apply and save path. Use `/set` with an explicit value for sliders and modes.
 

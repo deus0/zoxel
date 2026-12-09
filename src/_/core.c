@@ -11,7 +11,6 @@
 #include "timing/_.c"
 #include "sys/_.c"
 #include "args/_.c"
-#include "settings/_.c"
 #include "events/_.c"
 #include "tst/_.c"
 
@@ -28,6 +27,5 @@ void import_core(ecs* world) {
     zox_add_module(timing);
     zox_add_module(args);
     initialize_tst_args(world);
-    zox_add_module(settings);
     zox_add_module(events);
 }

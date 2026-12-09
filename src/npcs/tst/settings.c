@@ -13,6 +13,7 @@ const char* zox_tst_settings_names[] = {
 #define zox_tst_settings_drag_frames 8
 int zox_tst_settings_counts[zox_tst_settings_names_count];
 int zox_tst_settings_unnamed = 0;
+int zox_tst_settings_unlinked = 0;
 int zox_tst_settings_f = 0;
 int zox_tst_settings_drag_seen = 0;     // frames whose value the game had, of zox_tst_settings_drag_frames
 float zox_tst_settings_drag_last = -1;
@@ -105,6 +106,9 @@ byte zox_tst_settings_spawn_ready(ecs* world) {
             if (!zox_has(e, Setting)) {
                 continue;
             }
+            if (zox_get_link(world, e, SettingPrefabLink) != ecs_get_target(world, main_app, EcsIsA, 0)) {
+                zox_tst_settings_unlinked++;
+            }
             if (!zox_has(e, ZoxName)) {
                 zox_tst_settings_unnamed++;
                 continue;
@@ -125,6 +129,7 @@ void zox_tst_settings_spawn_check(ecs* world) {
             zox_tst_settings_names[n], zox_tst_settings_counts[n]);
     }
     zox_tst_check(!zox_tst_settings_unnamed, "[%i] settings without a name", zox_tst_settings_unnamed);
+    zox_tst_check(!zox_tst_settings_unlinked, "[%i] settings not linked to the app prefab", zox_tst_settings_unlinked);
 }
 
 // settings_drag: frame f sets Music to f / 10, the game's volume_music is checked against it a frame on

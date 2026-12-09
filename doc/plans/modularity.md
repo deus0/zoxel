@@ -28,7 +28,7 @@ on master (every step builds and passes its tests).
 ## Reducing core (next)
 
 Core (`src/_`, ~19k lines) keeps what everything shares: the flecs wrappers (flecs/, ~6k lines), the component type
-macros (types/), module and system registration, timing, events, settings, args and the test harness. Everything
+macros (types/), module and system registration, timing, events, args and the test harness. Everything
 else moves out so it compiles and is tested on its own. There are two directions out:
 
 - **Below core**, plain c libraries with no flecs: core itself needs them, so they can't be flecs modules on top of

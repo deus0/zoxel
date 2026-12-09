@@ -4,6 +4,10 @@ entity spawn_setting(ecs *world, entity prefab, entity parent, const char* name)
     zox_instance(prefab);
     zox_name("setting");
     zox_set_parent(world, e, parent);
+    const entity configured_prefab = ecs_get_target(world, parent, EcsIsA, 0);
+    if (configured_prefab) {
+        zox_link(world, e, SettingPrefabLink, configured_prefab);
+    }
     set_ZoxName(world, e, name);
     char arg_name[64];
     size_t i = 0;

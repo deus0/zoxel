@@ -155,10 +155,6 @@ The bigger, current ones, with the most detail.
 
 ### Module split (engine refactor)
 
-- Move `src/_/settings` to a top-level `src/settings` module after Core's args and before Apps. Settings owns its
-  components, change helpers and file IO; each feature module still owns its settings and apply observers. Do this as
-  a separate boundary change, not mixed into a persistence fix.
-
 1. Write `bsh/tools/module_deps.sh` to trace dependencies between modules and generate `src/modules.c`. Show the symbol and source location behind each edge so backward references and cycles can be reviewed. Generate a stable include order, preserve current startup registration, and check that a second run produces the same file.
    - The first pass reports source-level candidates. Run `bash bsh/tools/module_deps.sh --module _` to review the foundation. Regenerate with `--write`. GCC probes each discovered module against the foundation and successive groups of compilable modules. Flecs imports follow that order subject to registration dependencies. Use `--check` to detect drift.
 2. Compile the foundation (`src/_/_.c`) as the first separate object. Expose shared declarations in `src/_/_.h` and keep definitions, including private debug state and shared Flecs IDs, in their owning module. Keep the remaining modules together in `main.c`. Cache objects per build configuration and track included files so public header changes rebuild every consumer. Time the same focused test through `bsh/tst.sh` before and after the split. Verify that a private foundation edit rebuilds only its object and relinks, and that a repeat with no edits skips compilation.
@@ -597,9 +593,6 @@ Remove the dynamic-array-backed function hooks without introducing replacement c
 - `load_shader`, `gpu_dispose`, `gpu_restore`: explicit graphics lifecycle and upload phases, preserving context order
 - `files_load`: a file-manager entity spawned after graphics resources initialize; file entities carry path/type/load state
 - `spawn_blocks`: a direct call from realm/block creation
-
-Settings link directly to the prefabs they configure. Define prefabs, create and link settings, then apply them through
-existing dirty observers. This replaces hook-registration order as the implicit dependency mechanism.
 
 For shaders, file reading and GPU work share the managed asset flow after graphics initialization. Restoration remains
 an app lifecycle event followed by ordinary resource upload. Ordered writes to shared world or GPU state belong in

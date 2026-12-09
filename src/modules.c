@@ -10,15 +10,14 @@
 #include "genetics/_.c"
 #include "graphics/_.c"
 #include "imports/_.c"
-#include "inputs/_.c"
 #include "jobs/_.c"
 #include "lores/_.c"
 #include "names/_.c"
 #include "nodes/_.c"
 #include "pets/_.c"
 #include "races/_.c"
-#include "saves/_.c"
 #include "screens/_.c"
+#include "settings/_.c"
 #include "shapes/_.c"
 #include "space/_.c"
 #include "terminals/_.c"
@@ -29,9 +28,12 @@
 #endif
 #include "turrets/_.c"
 
+#include "inputs/_.c"
 #include "networking/_.c"
-#include "realms/_.c"
+#include "saves/_.c"
 #include "slots/_.c"
+
+#include "realms/_.c"
 #include "sounds/_.c"
 
 #include "apps/_.c"
@@ -126,24 +128,26 @@ void import_zox(ecs* world) {
     zox_add_module(genetics);
     zox_add_module(graphics);
     zox_add_module(imports);
-    zox_add_module(inputs);
     zox_add_module(jobs);
     zox_add_module(lores);
     zox_add_module(names);
     zox_add_module(nodes);
     zox_add_module(pets);
     zox_add_module(races);
-    zox_add_module(saves);
     zox_add_module(screens);
+    zox_add_module(settings);
     zox_add_module(shapes);
     zox_add_module(space);
     zox_add_module(terminals);
     zox_add_module(transforms);
     zox_add_module(turrets);
 
+    zox_add_module(inputs);
     zox_add_module(networking);
-    zox_add_module(realms);
+    zox_add_module(saves);
     zox_add_module(slots);
+
+    zox_add_module(realms);
     zox_add_module(sounds);
 
     zox_add_module(apps);
