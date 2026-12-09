@@ -169,7 +169,19 @@ void zox_tst_gpu_restore_android_check(ecs* world) {
     zox_tst_check(!(zox_tst_gra_errors & ~zox_tst_gra_errors_before), "opengl errors after restoring the menu");
 }
 
+static void zox_tst_gr_disable_effect(ecs* world) {
+    const char* effect = getenv("zox_tst_disable_post_effect");
+    if (!effect) return;
+    entity camera = main_cameras[0];
+    if (!zox_valid(camera)) return;
+    if (!strcmp(effect, "blur")) zox_remove(camera, CameraBlur);
+    if (!strcmp(effect, "vignette")) zox_remove(camera, CameraVignette);
+    if (!strcmp(effect, "tint")) zox_remove(camera, CameraTint);
+    if (!strcmp(effect, "lids")) zox_remove(camera, CameraLids);
+}
+
 byte zox_tst_gpu_restore_ready(ecs* world) {
+    zox_tst_gr_disable_effect(world);
     const entity canvas = zox_valid(dbg_player) ? zox_get_link(world, dbg_player, CanvasLink) : 0;
     if (!zox_valid(canvas)) {
         zox_tst_waiting = "the player's canvas";

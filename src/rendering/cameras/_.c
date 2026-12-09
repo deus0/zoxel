@@ -18,7 +18,7 @@ static void gpu_restore_render_cameras_event(iter* it) {
 
 void import_render_cameras(ecs* world) {
     zox_on_add(gpu_dispose_render_cameras_event, [none] apps.GpuDispose);
-    zox_on_add(gpu_restore_render_cameras_event, [none] apps.GpuRestore);
+    zox_on_add(gpu_restore_render_cameras_event, [none] rendering.RenderingRestored);
     zox_module(render_cameras);
     zox_add_module(post_processing);
     zoxd_comopnents_render_cameras(world);

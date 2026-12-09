@@ -87,7 +87,6 @@ void import_rendering(ecs* world) {
     // ecs defines
     zox_components_rendering(world);
     zox_systems_rendering(world);
-    // hooks
     spawn_prefabs_rendering(world);
     static const char* launch_args[] = { "-e", "--opengles", "--nopost", "--fog" };
     spawn_launch_args(world, zox_lookup(world, "rendering"), launch_args, 4);

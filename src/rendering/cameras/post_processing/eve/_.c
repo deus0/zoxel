@@ -69,8 +69,18 @@ static void app_initialize_post_processing_event(iter* it) {
     }
 }
 
+static void post_processing_viewport_camera_event(iter* it) {
+    zox_sys_world();
+    const entity camera = ecs_pair_second(world, it->ids[0]);
+    if (!zox_valid(camera) || !zox_has(camera, Camera3)) {
+        return;
+    }
+    camera_set_post_processing(world, camera, !zox_disable_post_processing, !zox_has(camera, CameraViewport), 0);
+}
+
 void zox_events_post_processing(ecs* world) {
     zox_on_add(app_initialize_post_processing_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(post_processing_viewport_camera_event, [none] (cameras.ViewportCamera, *));
     zox_on_add(
         post_processing_settings_on_dirty,
         [none] settings.Setting,
