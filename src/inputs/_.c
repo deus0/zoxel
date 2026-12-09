@@ -42,6 +42,13 @@ void process_arguments_inputs(ecs* world, char* args[], int count) {
     }
 }
 
+static void inputs_boot_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        inputs_settings(world, it->entities[i]);
+    }
+}
+
 void process_launch_inputs(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -58,7 +65,7 @@ void import_inputs(ecs* world) {
     zox_systems_input(world);
     add_hook_spawn_prefabs(spawn_prefabs_inputs);
     inputs_settings_events(world);
-    add_hook_on_boot(inputs_settings);
+    zox_on_add(inputs_boot_event, [none] core.Booted);
     spawn_launch_arg(world, zox_lookup(world, "inputs"), "--tst");
     zox_on_add(process_launch_inputs, [none] args.ArgInvoke);
 #ifdef zox_tests

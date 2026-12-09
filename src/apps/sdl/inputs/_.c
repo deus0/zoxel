@@ -25,7 +25,6 @@ void import_sdl_inputs(ecs* world) {
     zox_systems_sdl_inputs(world);
     disable_virtual_keyboard();
     initialize_sdl_input();
-    // add_hook_on_boot(initialize_sdl_gamepads);
     // zox_logv("Virtual Keyboard Support? %i", can_virtual_keyboard());
 }
 

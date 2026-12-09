@@ -10,6 +10,7 @@ zox_tag(BuildDisabled);
 zox_tag(DebugEntity);
 zox_tag(PreInitialize);
 zox_tag(Initialize);
+zox_tag(Booted);
 zox_tag(Run);
 zox_tag(Generating);        // being made over frames, not done yet (i.e. a Model while its blueprint runs)
 zox_tag(Dirty);     // an event: something changed (non fragmenting, observers react, dirty_cleanup_event removes it)

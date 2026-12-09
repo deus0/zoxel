@@ -58,6 +58,7 @@ void zox_components_core(ecs* world) {
     zoxd_tag_event(BuildDisabled);
     zoxd_tag(DebugEntity);
     zoxd_tag_event(Initialize);
+    zoxd_nf_tag(Booted);
     zoxd_tag_event(Run);
     zoxd_tag_event(Generating);
     zoxd_tag_event(PreInitialize);

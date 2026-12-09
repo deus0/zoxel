@@ -16,3 +16,10 @@ void spawn_weather(ecs* world, entity app) {
     zox_link(world, game, Skybox, skybox);
     zox_logv("SPAWNED SKYBOX");
 }
+
+void weather_screen_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        spawn_weather(world, it->entities[i]);
+    }
+}

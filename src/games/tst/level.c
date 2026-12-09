@@ -30,3 +30,10 @@ void zox_tst_level_boot(ecs* world, entity app) {
     }
     zox_log("+ [tst] the test level: [%i] modules shrunk", zox_tst_level_count);
 }
+
+void zox_tst_level_boot_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_tst_level_boot(world, it->entities[i]);
+    }
+}

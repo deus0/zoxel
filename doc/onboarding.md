@@ -144,13 +144,8 @@ The usual folders inside a module:
 
 ### Deprecated module patterns
 
-- **`InitializeEvent` listener arrays are deprecated.** Do not add function pointers to an app or prefab with
-  `add_to_InitializeEvent`. React with Flecs observers on the relevant lifecycle or event tag instead.
-- **Function-hook lifecycle lists are scheduled for removal.** Do not add new `add_hook_*` registrations for app boot,
-  file loading, prefab spawning, or GPU disposal/restoration. Use the ECS pipeline, observers, or a direct call from the
-  owning module's flow. This includes `on_boot`, `files_load`, `spawn_prefabs`, and `gpu_dispose` / `gpu_restore`.
-- **Legacy destruction callbacks are being replaced by observers.** New cleanup belongs in `OnRemove` observers rather
-  than another destructor or callback list. Cleanup should react to removal without callers knowing its internals.
+Legacy lifecycle hooks, listener arrays and destruction callbacks are in [Deprecated Patterns](depreciated.md). Do not add
+new uses; follow the observer and module-owned flow rules above.
 
 ## 4. Reading a System
 

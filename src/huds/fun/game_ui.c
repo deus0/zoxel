@@ -195,6 +195,15 @@ void on_boot_game_ui(
     }
 }
 
+void game_ui_players_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity app = it->entities[i];
+        on_boot_game_ui(world, app);
+        zox_add(app, ScreenReady);
+    }
+}
+
 // premade for games, on zox_game_boot: the first player's start menu, or a new realm with --autostart
 //  - tests that check the menus ignore --autostart
 void spawn_boot_menu(ecs* world) {

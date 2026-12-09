@@ -18,11 +18,20 @@
 #include "tst/_.c"
 #endif
 
+static void players_boot_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity app = it->entities[i];
+        on_boot_players(world, app);
+        zox_add(app, PlayersReady);
+    }
+}
+
 void import_players(ecs* world) {
     zox_module(players);
     zox_components_players(world);
     zox_systems_players(world);
-    add_hook_on_boot(on_boot_players);
+    zox_on_add(players_boot_event, [none] core.Booted);
     add_hook_spawn_prefabs(spawn_prefabs_players);
 #ifdef zox_tests
     zox_tsts_players(world);

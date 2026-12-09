@@ -17,7 +17,7 @@ Fewer tags is less upkeep: each is a name to add, remove and keep in sync. Befor
 | 2. The core `Dirty` (event) / `Refresh` (systems) | 0 new | 0 new (shared) | the default for a change |
 | 3. An observer on a non fragmenting tag | 1 | 0 | an event with a light reaction, any count (camera attach) |
 | 4. A pair, `zoxc_dirty(T)` | 2 tags | 2 | several readers in different phases, and the entity has other changes |
-| 5. A byte state, `zoxc_state(T)` | 1 byte | 1 (increment) | a machine with steps, or code reads "still pending" |
+| 5. A durable readiness tag | 1 tag | 0 new | a fact stays true; observers or queries use it |
 
 ### 1. A tag its reader removes
 
@@ -78,19 +78,27 @@ thread. Settings use it (doc/tech/settings.md).
 (src/_/flecs/mcr/dirty.c). Only when one tag isn't enough: readers in several phases on an entity with other kinds
 of change. Each pair costs 2 tags and 2 systems.
 
-### 5. A byte state, `zoxc_state(T)`
+### 5. Durable readiness states
 
-A byte: `zox_dirty_trigger` (1) → `active` (2) → `end` (3) → `none` (0), one step a frame by its increment system
-(src/_/flecs/comm/state.c). Keep one when the steps are used:
+A readiness tag says **this entity is now ready for something**, not **this happened and is already over**. Keep the tag while
+that fact remains true. Its owner adds it once the prerequisites exist and removes it only if they cease to exist; no event
+cleanup system is needed merely to clear it at the frame's end.
 
-- something waits on `end` (the player state machine moves on at its third frame),
-- writers check "nonzero" to wait out a change in flight (the game state's 3 frame guard),
-- or code reads it as "still pending" (streaming).
+- Observe its OnAdd for a one-time reaction. Systems may also query it while the state remains true, but must not poll only to
+  rediscover the transition.
+- Put the tag on the entity that is ready, and use links when the consumer needs its collaborators.
+- Add it after everything observers read is present. If deferred component or link commands make that timing uncertain, include
+  required pair terms in the observer query so it runs only for a complete state.
+- Order readiness through explicit data dependencies, never observer registration order. A consumer that produces the next stage
+  adds its own ready tag after finishing.
 
-`zoxc_state_remove(T)` removes the byte at `end` instead of resetting it to zero, so its increment and reader queries
-skip settled entities. Use it only when the idle-query saving outweighs the table moves from adding and removing the
-component. `RenderDepthDirty` uses it; the much more frequent `RenderDistanceDirty` measured worse with it
-([experiments](experiments.md)).
+For example, app startup uses `Booted` for independent module reactions. The player owner then adds `PlayersReady`, the screen
+owner adds `ScreenReady` after camera/UI creation, and weather observes `ScreenReady`. Each tag remains a useful description of
+the app after its reaction has run.
+
+Use a short-lived event instead for something such as a button press. Existing byte-state machines are documented in
+[Deprecated Patterns](../depreciated.md); do not add one for an ordinary change. Do not add a readiness tag for a single
+function call that has no consumers or dependent work.
 
 ## What they cost
 

@@ -1,3 +1,5 @@
+#include "spawn.c"
+
 // the skybox's colours on the gpu and its components, now (main thread)
 void apply_skybox_colors(
     ecs *world,

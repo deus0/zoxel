@@ -1,4 +1,3 @@
-// #include "boot.c"
 #include "settings.c"
 
 void zox_systems_apps(ecs* world) {

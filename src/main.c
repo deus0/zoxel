@@ -181,7 +181,6 @@ int main(int argc, char* argv[]) {
 
 // Yet another Hook
 // zox_logv("Running our Boot Hook");
-// run_hook_on_boot(world, app);
 // #ifdef zox_xr
 /*entity e2 = spawn_test_vox_at(world, float3_zero, quaternion_identity);
  / / zo*x_set(e2, GenerateModel, { zox_generate_model_run });

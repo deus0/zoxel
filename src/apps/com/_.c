@@ -8,6 +8,7 @@ zoxc_int2(WindowPosition);
 zoxc_int2(WindowSizeRestore);
 zoxc_int2(WindowPositionRestore);
 zox_tag(WindowSizeDirty);
+zox_tag(ScreenReady);
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
 zox_tag(SettingFullscreen);
@@ -27,4 +28,5 @@ void zox_components_apps(ecs *world) {
     zoxd_int2(WindowSizeRestore);
     zoxd_int2(WindowPositionRestore);
     zoxd_nf_tag(WindowSizeDirty);
+    zoxd_nf_tag(ScreenReady);
 }

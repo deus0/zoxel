@@ -45,7 +45,7 @@ static void process_launch_games(iter* it) {
 void import_games(ecs* world) {
     zox_module(games);
 #ifdef zox_tests
-    add_hook_on_boot(zox_tst_level_boot);
+    zox_on_add(zox_tst_level_boot_event, [none] core.Booted);
     zox_tsts_game_states(world);
 #endif
     zox_components_games(world);

@@ -79,3 +79,10 @@ void poly_map_on_boot(ecs* world, entity app) {
     }
     engine_end();
 }
+
+void poly_map_boot_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        poly_map_on_boot(world, it->entities[i]);
+    }
+}

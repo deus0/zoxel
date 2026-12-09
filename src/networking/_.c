@@ -43,7 +43,7 @@ void import_networking(ecs* world) {
     static const char* launch_args[] = { "-x", "--server", "--client", "--offline", "--online", "--net-port", "--fake-packets", "--lan" };
     spawn_launch_args(world, zox_lookup(world, "networking"), launch_args, 8);
     zox_on_add(process_launch_networking, [none] args.ArgInvoke);
-    add_hook_on_boot(on_boot_networking);
+    zox_on_add(networking_boot_event, [none] core.Booted);
     add_hook_spawn_prefabs(spawn_prefabs_networking);
 #ifdef zox_tests
     zox_tsts_networking();

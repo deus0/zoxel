@@ -52,6 +52,13 @@ void spawn_menu_music(ecs* world, entity app) {
     crossfade_music(world, game, music);
 }
 
+void menu_music_boot_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        spawn_menu_music(world, it->entities[i]);
+    }
+}
+
 // a player's character entering a town (InTown, in_town_system) plays the town's music, leaving it the overworld's
 void town_music_entered(iter* it) {
     zox_sys_world();

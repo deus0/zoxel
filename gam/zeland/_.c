@@ -14,8 +14,8 @@ void import_zoxgame(ecs* world) {
     menu_sky_bottom_color = (color_rgb) { 200, 220, 235 };
     game_sky_color = (color_rgb) { 110, 165, 225 };
     game_sky_bottom_color = (color_rgb) { 215, 230, 240 };
-    add_hook_on_boot(on_boot_game_ui);
-    add_hook_on_boot(spawn_weather);
+    zox_on_add(game_ui_players_ready_event, [none] players.PlayersReady);
+    zox_on_add(weather_screen_ready_event, [none] apps.ScreenReady);
     zox_events_zeland(world);
 #ifdef zox_tests
     zox_tsts_zeland(world);

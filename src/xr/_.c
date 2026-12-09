@@ -50,6 +50,20 @@ static inline void xr_lower_graphics_defaults() {
     character_spawn_distance = 1;
 }
 
+static void xr_players_ready_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity app = it->entities[i];
+        if (!zox_xr_active) {
+            continue;
+        }
+        xr_spawn_camera(world, app);
+        xr_feed_devices(world, app);
+        xr_systems_boot(world, app);
+        zox_add(app, ScreenReady);
+    }
+}
+
 static void process_launch_xr(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -68,9 +82,7 @@ void import_xr(ecs* world) {
     zoxd_tag(SettingXRHeight);
     zoxd_byte(XrHand);
     add_hook_spawn_prefabs(zox_spawn_prefabs_xr);
-    add_hook_on_boot(xr_spawn_camera);
-    add_hook_on_boot(xr_feed_devices);
-    add_hook_on_boot(xr_systems_boot);
+    zox_on_add(xr_players_ready_event, [none] players.PlayersReady);
     zox_systems_xr_hands(world);
     zox_systems_xr_body(world);
     zox_systems_xr_scale(world);

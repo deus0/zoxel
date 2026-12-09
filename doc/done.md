@@ -4,6 +4,12 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-09
+- [x] App boot uses readiness states: the `on_boot` hook and unused `boot_event` pointer are gone. Apps emit durable `Booted`
+  state; independent module work observes it. Players then emit `PlayersReady`, ordinary and XR screen setup emit `ScreenReady`,
+  and weather reacts to that final state, so ordering comes from data rather than hook registration. The generic weather spawn
+  helper moved from Zoxel to Weathers. `states.md` documents readiness states; legacy onboarding patterns and byte-state details
+  moved to `depreciated.md`, linked from their former guides. Boot, music, player, XR and both restart-process checks pass;
+  dependency drift, Linux/Windows release builds and the full 311/311 suite pass
 - [x] Launch arguments use Arg entities: the `terminal_command` dynamic hook, its declarations and disposal are gone. Modules
   register named launch args under their Flecs module and observe `ArgInvoke`; dispatch reaches every owner of a duplicated
   option, supplies the following token as the value, and deletes each request after dispatch. Existing parsers remain unchanged,

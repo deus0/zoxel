@@ -42,7 +42,7 @@ void import_poly_terrains(ecs* world) {
     static const char* launch_args[] = { "--poly-map", "--poly-seed", "--poly-out" };
     spawn_launch_args(world, zox_lookup(world, "poly_terrains"), launch_args, 3);
     zox_on_add(process_launch_poly_terrains, [none] args.ArgInvoke);
-    add_hook_on_boot(poly_map_on_boot);
+    zox_on_add(poly_map_boot_event, [none] core.Booted);
 #ifdef zox_tests
     zox_tsts_poly_terrains();
 #endif

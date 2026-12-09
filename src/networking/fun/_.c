@@ -81,3 +81,9 @@ void on_boot_networking(ecs* world, entity app) {
         zox_log("   -> Server At [%ix%ix%ix%i:%i]", server_ip.x, server_ip.y, server_ip.z, server_ip.w, SERVER_PORT);
     }
 }
+void networking_boot_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        on_boot_networking(world, it->entities[i]);
+    }
+}
