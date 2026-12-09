@@ -592,7 +592,6 @@ Remove the dynamic-array-backed function hooks without introducing replacement c
 
 - `load_shader`, `gpu_dispose`, `gpu_restore`: explicit graphics lifecycle and upload phases, preserving context order
 - `files_load`: a file-manager entity spawned after graphics resources initialize; file entities carry path/type/load state
-- `spawn_blocks`: a direct call from realm/block creation
 
 For shaders, file reading and GPU work share the managed asset flow after graphics initialization. Restoration remains
 an app lifecycle event followed by ordinary resource upload. Ordered writes to shared world or GPU state belong in
