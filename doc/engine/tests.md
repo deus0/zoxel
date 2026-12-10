@@ -281,7 +281,7 @@ allowance for dynamically enrolled compile-only modules.
 
 Tests that need the full app or a render fixture call `zox_tst_set_app(name)` after registration. Game tests are app
 tests automatically. The module runner always discovers its owned headless tests. A module whose complete isolated app suite
-has passed is opted in through `verified_modules` in `bsh/tst.sh` (currently only `dialogues`). If the registry discovers app
+has passed is opted in through `verified_modules` in `bsh/tst.sh` (currently `dialogues` and `sounds`). If the registry discovers app
 tests in an opted-in module, the runner adds one SDL/OpenGL binary (`--vulkan` selects Vulkan) and includes those tests
 automatically; no test-name list is maintained. Other modules stay headless and their app tests remain in the full host.
 The full-binary shards exclude module-owned headless tests and app tests owned by opted-in modules.

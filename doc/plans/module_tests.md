@@ -25,34 +25,34 @@ what it lacks.
 | jobs | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
 | lores | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
 | names | 0 | 0 | 0 | 0.0 | done | +2 headless: names_generate (1000 seeds: stable, 2-4 syllables, capitalised, made of syllables, varied, null refused), names_system (the system names a seeded entity) |
-| nodes | 5 | 5 | 0 | 5.3 | - |  |
+| nodes | 5 | 5 | 0 | 5.3 | done | node_graphs: a 4-frame floor before each stage dropped, it waits on the node reached (60-frame cap kept); antithesis: NextNodeLink ignored fails "the next node link didn't choose d"; suite 5/5 |
 | pets | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
 | races | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
 | screens | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
 | settings | 0 | 0 | 0 | 0.0 | done | +1 headless: settings_args (/set and /toggle: float, byte, slider bounds, parse errors, unknown, unsupported; the terminal ui stays huds terminal_args). Its other tests (settings_persist/spawn/drag/load/restart/apply) sit in npcs: placement for the npcs audit. fun/ is commented out (zoxs_* registry, limits unused): refactors candidate |
-| shapes | 1 | 1 | 0 | 0.6 | - |  |
+| shapes | 1 | 1 | 0 | 0.6 | done | headless unit fixture, no waits; suite 1/1 |
 | space | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
 | terminals | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
 | transforms | 6 | 6 | 0 | 3.7 | done | minimal ECS fixtures, headless; suite 6/6 |
 | turrets | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
-| inputs | 1 | 1 | 0 | 0.0 | - |  |
-| networking | 11 | 11 | 0 | 7.7 | - |  |
-| saves | 2 | 2 | 0 | 1.1 | - |  |
-| slots | 1 | 1 | 0 | 0.0 | - |  |
+| inputs | 1 | 1 | 0 | 0.0 | done | headless, no waits; suite 1/1 |
+| networking | 11 | 11 | 0 | 7.7 | done | 11 headless, no fixed waits (the two-process network_pair stays in the game suite); suite 11/11 |
+| saves | 2 | 2 | 0 | 1.1 | done | headless, files under the test dir; suite 2/2 |
+| slots | 1 | 1 | 0 | 0.0 | done | headless; suite 1/1 |
 | realms | 0 | 0 | 0 | 0.0 | - |  |
 | sounds | 9 | 8 | 1 | 8.5 | done | Kimi: 8 headless, sound_wav_decode app-hosted (SDL wav loader); suite 9/9; verified_modules |
 | apps | 9 | 1 | 8 | 11.1 | - |  |
-| games | 1 | 1 | 0 | 0.6 | - |  |
-| colors | 1 | 1 | 0 | 0.6 | - |  |
+| games | 1 | 1 | 0 | 0.6 | done | headless; suite 1/1 |
+| colors | 1 | 1 | 0 | 0.6 | done | headless; suite 1/1 |
 | musics | 6 | 6 | 0 | 22.3 | done | music_plays headless (own holder, 33ms); antithesis recorded below; suite 6/6 |
-| platforms | 1 | 1 | 0 | 0.6 | - |  |
-| cameras | 8 | 8 | 0 | 4.8 | - |  |
+| platforms | 1 | 1 | 0 | 0.6 | done | headless; suite 1/1 |
+| cameras | 8 | 8 | 0 | 4.8 | done | 8 headless (modes, viewports, xr); suite 8/8 |
 | players | 2 | 0 | 2 | 3.2 | - |  |
 | raycasts | 0 | 0 | 0 | 0.0 | - |  |
 | rendering | 9 | 2 | 7 | 66.7 | - |  |
-| animations | 5 | 5 | 0 | 3.2 | - |  |
-| textures | 7 | 7 | 0 | 4.6 | - |  |
-| blocks | 1 | 1 | 0 | 0.0 | - |  |
+| animations | 5 | 5 | 0 | 3.2 | done | 5 headless; tween_end keeps 3 frames after its tweens end (a settle window: it checks exactly one completion event each); suite 5/5 |
+| textures | 7 | 7 | 0 | 4.6 | done | 7 headless; suite 7/7 |
+| blocks | 1 | 1 | 0 | 0.0 | done | headless; suite 1/1 |
 | geometry | 7 | 3 | 4 | 6.6 | - |  |
 | chunks | 17 | 11 | 6 | 41.3 | - |  |
 | neurals | 2 | 2 | 0 | 1.3 | - |  |
@@ -63,7 +63,7 @@ what it lacks.
 | physics | 23 | 23 | 0 | 17.1 | done | physics_long_frame headless, cap check made real; antithesis recorded below; suite 23/23 |
 | plots | 0 | 0 | 0 | 0.0 | - |  |
 | regions | 3 | 3 | 0 | 23.5 | - |  |
-| streaming | 4 | 4 | 0 | 2.6 | - |  |
+| streaming | 4 | 4 | 0 | 2.6 | done | 4 headless; suite 4/4 |
 | bones | 1 | 1 | 0 | 0.6 | done | 1 -> 4 tests (punch_motion, swing_motion, place_glance moved down from characters onto the arm skeleton fixture), each ~2ms; antithesis below; suite 4/4 |
 | particles | 9 | 8 | 1 | 11.6 | - |  |
 | tunks | 0 | 0 | 0 | 0.0 | - |  |
@@ -98,6 +98,10 @@ what it lacks.
 | npcs | 44 | 6 | 38 | 605.9 | - |  |
 | debug | 5 | 0 | 5 | 41.8 | - |  |
 | xr | 23 | 2 | 21 | 159.4 | - |  |
+
+A module with app tests is done when its isolated rendered suite passes too: it joins `verified_modules` (bsh/tst.sh).
+Once every such module is in it the list goes: the runner builds a module's rendered binary whenever its tests mark
+one `app` (zox_tst_set_app), and the full-app shards keep only game-flow tests (`zox_tst_set_game`).
 
 Each module's audit also reviews its fixed waits: a count of frames or a wall-clock duration a test waits out rather than
 a state it waits on (399 such lines in tst/ folders on 2026-12-11, most in vodes 63, controllers 51, npcs 47, terrains

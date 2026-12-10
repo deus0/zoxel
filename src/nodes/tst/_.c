@@ -49,10 +49,10 @@ static byte zox_tst_node_prefabs_ready(ecs* world) {
     return 0;\
 }
 
-// waits a few frames for the node systems (deferred), then checks the process is at node
+// whether the process is at node yet (the node systems are deferred: a stage waits on this, up to 60 frames)
 static inline byte zox_tst_nodes_at(ecs* world, entity process, entity node, const char* waiting) {
     zox_tst_waiting = waiting;
-    return zox_tst_nodes_frames >= 4 && zox_tst_nodes_current(world, process) == node;
+    return zox_tst_nodes_current(world, process) == node;
 }
 
 byte zox_tst_node_graphs_ready(ecs* world) {
@@ -122,7 +122,7 @@ byte zox_tst_node_graphs_ready(ecs* world) {
         default: {
             zox_tst_waiting = "the second process past the branch";
             const entity current = zox_tst_nodes_current(world, zox_tst_nodes_process2);
-            if (zox_tst_nodes_frames < 4 || current == n[1]) {
+            if (current == n[1]) {
                 zox_tst_nodes_timeout("with no choice, the branch didn't move on");
             }
             zox_tst_check(current == n[2] || current == n[3], "with no choice, the branch went to [%s]", current ? zox_getn(current) : "nothing");
