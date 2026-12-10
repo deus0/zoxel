@@ -7,7 +7,6 @@ void zox_tst_chunk_mesh_work_event(iter* it) {
     }
 }
 
-#include "fixture.c"
 #include "gpu_restore.c"
 #include "gpu_links.c"
 #include "gpu_restore_pending.c"

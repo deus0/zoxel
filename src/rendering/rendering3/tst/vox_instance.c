@@ -1,13 +1,7 @@
 // tst: vox_instance_render, a visible instance renderer is drawn by vox_instance_render_system
+//  - its own quad, instance and camera (no game): an app test in rendering's own build
 zox_tst_draws zox_tst_vox_instance_draws;
 
-byte zox_tst_vox_instance_ready(ecs* world) {
-    return zox_tst_draws_ready(
-        world,
-        &zox_tst_vox_instance_draws,
-        zox_drawn_vox_instances,
-        "a visible RendererInstance with an InstanceLink");
-}
 
 void zox_tst_vox_instance_check(ecs* world) {
     zox_tst_draws* draws = &zox_tst_vox_instance_draws;
@@ -46,35 +40,57 @@ void zox_tst_vox_instance_check(ecs* world) {
     zox_tst_check_camera_filter(world, e);
 }
 
-void tst_vox_instance_probe_system(iter* it) {
-    zox_sys_on_begin();
-    if (!zox_tst_active || zox_tst_active->check != zox_tst_vox_instance_check) {
-        return;
+// the fixture: a coloured quad's mesh, one instance of it at the origin and a camera 4 back looking at it (cameras
+//  look down -z), no game; spawned once rendering and the instance material are ready
+entity zox_tst_vox_instance_mesh = 0, zox_tst_vox_instance_camera = 0;
+
+static void zox_tst_vox_instance_spawn(ecs* world) {
+    const entity mesh = zox_new();
+    zox_setv(mesh, MeshGPULink, spawn_gpu_mesh_buffers());
+    zox_setv(mesh, ColorsGPULink, zox_gpu_create_buffer());
+    MeshIndicies indicies = { 0 };
+    MeshVertices vertices = { 0 };
+    MeshColors colors = { 0 };
+    initialize_MeshIndicies(&indicies, 6);
+    initialize_MeshVertices(&vertices, 4);
+    initialize_MeshColors(&colors, 4);
+    const int quad[6] = { 0, 1, 2, 2, 1, 3 };
+    memcpy(indicies.value, quad, sizeof(quad));
+    for (int i = 0; i < 4; i++) {
+        vertices.value[i] = (float3) { (float) (i % 2) - 0.5f, (float) (i / 2) - 0.5f, 0 };
+        colors.value[i] = (color) { 200, 100, 50, 255 };
     }
-    zox_sys_world();
-    if (zox_valid(zox_tst_vox_instance_draws.candidate)) {
-        return;
-    }
-    zox_sys_begin();
-    zox_sys_in(Invisible);
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        zox_sys_i(Invisible, disabled);
-        if (!disabled->value && zox_valid(zox_get_link(world, e, InstanceLink))) {
-            zox_tst_vox_instance_draws.candidate = e;
-            return;
+    zox_set_ptr(mesh, MeshIndicies, indicies);
+    zox_set_ptr(mesh, MeshVertices, vertices);
+    zox_set_ptr(mesh, MeshColors, colors);
+    zox_setv(mesh, MeshRenderCount, 0);
+    zox_add(mesh, MeshDirty);
+    zox_tst_vox_instance_mesh = mesh;
+    const entity instance = zox_ins(world, prefab_renderer_instance);
+    zox_link(world, instance, InstanceLink, mesh);
+    zox_tst_vox_instance_draws.candidate = instance;
+    zox_tst_vox_instance_camera = spawn_viewport_camera(world, main_app, (float3) { 0, 0, 4 }, quaternion_identity, 60,
+        single_screen_to_canvas);
+}
+
+byte zox_tst_vox_instance_ready(ecs* world) {
+    if (!zox_tst_vox_instance_mesh) {
+        zox_tst_waiting = "rendering and the vox instance material";
+        if (!rendering || !zox_valid(main_app) || !zox_has(main_app, ShadersReady) || !zox_valid(material_vox_instance) ||
+            !zox_getv(material_vox_instance, MaterialGPULink))
+        {
+            return 0;
         }
+        zox_tst_vox_instance_spawn(world);
+        return 0;
     }
-    zox_sys_on_end();
-} zoxd_system(tst_vox_instance_probe_system);
+    return zox_tst_draws_ready(world, &zox_tst_vox_instance_draws, zox_drawn_vox_instances,
+        "its instance drawn");
+}
 
 void zox_tsts_vox_instance_render(ecs* world) {
-    zox_tst_add("vox_instance_render", zox_tst_vox_instance_ready, zox_tst_vox_instance_check, 90);
-    // main thread, in zoxp_render with the other main thread systems: no merges of its own (tst pipeline_syncs)
-    zox_system_1(
-        tst_vox_instance_probe_system,
-        zoxp_render,
-        [in] core.Invisible,
-        [none] rendering.RendererInstance
-    );
+    (void) world;
+    zox_tst_add("vox_instance_render", zox_tst_vox_instance_ready, zox_tst_vox_instance_check, 30);
+    zox_tst_set_setup("vox_instance_render", zox_tst_renderer_setup_or(NULL), 1);
+    zox_tst_set_app("vox_instance_render");
 }

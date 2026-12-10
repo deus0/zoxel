@@ -78,5 +78,5 @@ void zox_tst_mesh_colors_wait_check(ecs* world) {
 
 void zox_tsts_mesh_colors_wait(ecs* world) {
     zox_tst_add("mesh_colors_wait", zox_tst_mesh_colors_wait_ready, zox_tst_mesh_colors_wait_check, 20);
-    zox_tst_set_setup("mesh_colors_wait", NULL, 1);
+    zox_tst_set_setup("mesh_colors_wait", zox_tst_renderer_setup_or(NULL), 1);
 }

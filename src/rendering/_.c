@@ -17,30 +17,14 @@ byte zox_new_ui_renderer = 1;
 #include "sys/_.c"
 #include "shd/_.c"
 #include "fun/gpu_links.c"
+#include "fun/initialize.c"
+#ifdef zox_tests
+    #include "tst/fixture.c"   // before rendering2 and rendering3's tests
+#endif
 #include "dbg/_.c"
 #include "rendering2/_.c"
 #include "rendering3/_.c"
 #include "cameras/_.c"
-
-byte initialize_rendering(byte render_backend) {
-    if (test_graphics() == EXIT_FAILURE) {
-        return EXIT_FAILURE;
-    }
-    if (render_backend == zox_render_backend_headless) {
-        return EXIT_SUCCESS;
-    } else if (render_backend == zox_render_backend_opengl) {
-        rendering_initialized = 1;
-        return EXIT_SUCCESS;
-    }
-    else if (render_backend == zox_render_backend_vulkan) {
-        rendering_initialized = 1;
-        return EXIT_SUCCESS;
-    }
-    else {
-        zox_loge("! unknown render_backend")
-        return EXIT_FAILURE;
-    }
-}
 
 #ifdef zox_tests
     #include "tst/_.c"
