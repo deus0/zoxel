@@ -155,6 +155,31 @@ static void zox_tst_navigation_scroll_check(ecs* world) {
     }
     zox_tst_check(zox_getv(pad, Target) == rows[2], "the row below the shown rows wasn't selected");
     zox_tst_check(zox_getv(list, ListStart) == 1, "the list didn't scroll below its first two rows");
+    zox_delete(window);
+    const entity parts = zox_tst_nspatial_window(world, canvas);
+    const entity diagram = zox_new();
+    zox_add(diagram, ListFreeform);
+    zox_setv(diagram, LayoutSize, int2_single(100));
+    zox_set_parent_non_fragment(world, diagram, parts);
+    entity icons[2];
+    for (int i = 0; i < 2; i++) {
+        const entity frame = zox_new();
+        zox_setv(frame, LayoutSize, int2_single(24));
+        zox_setv(frame, LayoutPosition, ((int2) { i * 64, -i * 80 }));
+        zox_set_parent_non_fragment(world, frame, diagram);
+        icons[i] = zox_tst_nspatial_element(world, frame, float2_zero);
+    }
+    zox_setv(pad, Target, icons[0]);
+    zox_setv(stick, ZeviceStick, ((float2) { 0, -1 }));
+    zox_setv(pad, NavigatorState, 0);
+    zox_setv(pad, NavigatorTimer, 0);
+    zox_run(world, zox_id(element_navigation_system));
+    const int x = zox_has(diagram, ListScrollX) ? zox_getv(diagram, ListScrollX) : 0;
+    const int y = zox_has(diagram, ListScrollY) ? zox_getv(diagram, ListScrollY) : 0;
+    zox_tst_check(zox_getv(pad, Target) == icons[1], "the nested icon below the diagram viewport wasn't selected");
+    zox_tst_check(abs(64 - x) + 12 <= 50 && abs(-80 + y) + 12 <= 50,
+        "the selected diagram frame is still outside the viewport");
+
     zox_delete(player);
     zox_delete(canvas);
 }

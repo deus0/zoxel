@@ -15,6 +15,9 @@ static inline byte navigation_centre(ecs* world, entity canvas, entity e, float2
         if (zox_has(parent, ListScrollX)) {
             position.x -= zox_getv(parent, ListScrollX);
         }
+        if (zox_has(parent, ListScrollY)) {
+            position.y += zox_getv(parent, ListScrollY);
+        }
         if (parent == canvas) {
             *centre = position;
             return 1;

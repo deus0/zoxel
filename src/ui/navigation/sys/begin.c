@@ -28,6 +28,7 @@ void raycaster_select_first_button(ecs *world, entity e, entity window) {
     }
     // zox_log("Navigation Beginning on Window [%s] element [%s]", zox_get_name(window), zox_get_name(button));
     raycaster_select_element(world, e, button);
+    scroll_list_to_child(world, button);
 }
 
 static void navigation_device_mode_changed(iter* it) {

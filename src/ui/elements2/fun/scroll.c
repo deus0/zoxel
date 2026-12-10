@@ -129,12 +129,45 @@ byte set_scrollview_start(
     return 1;
 }
 
+// Move just far enough to reveal the frame on each axis, in unscrolled list coordinates.
+static byte scroll_freeform_to_frame(ecs* world, entity list, entity frame) {
+    if (!zox_has(list, LayoutSize) || !zox_has(frame, LayoutSize) || !zox_has(frame, LayoutPosition)) {
+        return 0;
+    }
+    const int2 viewport = zox_getv(list, LayoutSize);
+    const int2 size = zox_getv(frame, LayoutSize);
+    const int2 position = zox_getv(frame, LayoutPosition);
+    const float2 anchor = zox_has(frame, Anchor) ? zox_getv(frame, Anchor) : float2_half;
+    const int x = (int) roundf(position.x + viewport.x * (anchor.x - 0.5f));
+    const int y = (int) roundf(-position.y - viewport.y * (anchor.y - 0.5f));
+    const int old_x = zox_has(list, ListScrollX) ? zox_getv(list, ListScrollX) : 0;
+    const int old_y = zox_has(list, ListScrollY) ? zox_getv(list, ListScrollY) : 0;
+    const int room_x = int_max(0, (viewport.x - size.x) / 2);
+    const int room_y = int_max(0, (viewport.y - size.y) / 2);
+    const int new_x = int_clamp(old_x, x - room_x, x + room_x);
+    const int new_y = int_clamp(old_y, y - room_y, y + room_y);
+    if (new_x == old_x && new_y == old_y) {
+        return 0;
+    }
+    zox_setv(list, ListScrollX, new_x);
+    zox_setv(list, ListScrollY, new_y);
+    zox_add(list, ListPositionDirty);
+    return 1;
+}
+
 // scrolls a list so its element (a child, by ChildIndex) shows, i.e. navigated to below its shown ones; a 2D list's
 //  scrollbar handle with it, a 3D list's too. Returns 1 if it moved
 byte scroll_list_to_child(
     ecs* world,
     entity element)
 {
+    entity frame = element;
+    for (entity parent = zox_get_parent(world, frame); zox_valid(parent);
+        frame = parent, parent = zox_get_parent(world, frame)) {
+        if (zox_has(parent, ListFreeform)) {
+            return scroll_freeform_to_frame(world, parent, frame);
+        }
+    }
     const entity list = zox_get_parent(world, element);
     if (!zox_valid(list) ||
         !zox_has(element, ChildIndex) ||
