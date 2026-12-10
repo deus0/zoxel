@@ -531,5 +531,7 @@ void zox_tsts_chunks3_gpu_mesh() {
     static const char* app_tests[] = { "gpu_mesh", "gpu_mesh_grow", "gpu_mesh_uvs", "gpu_mesh_materials" };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
+        // a compute capable gpu context, no game: the renderer fixture in chunks' own build
+        zox_tst_set_setup(app_tests[i], zox_tst_renderer_setup_or(NULL), 1);
     }
 }

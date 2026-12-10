@@ -54,7 +54,7 @@ what it lacks.
 | textures | 7 | 7 | 0 | 4.6 | done | 7 headless; suite 7/7; texture_restore (new, app, opted in): a known 4x4 texture read back after a gpu dispose and restore, the hole gpu_restore had; antitheses: textures' restore observer off fails 'remade, never refilled', rendering not remaking the link fails 'it has no gpu texture'; suite 8/8 |
 | blocks | 1 | 1 | 0 | 0.0 | done | headless; suite 1/1 |
 | geometry | 7 | 3 | 4 | 6.6 | done | opted in: camera_filter (2.65s in CI to 0.66s), render_smoke and lines_render boot the renderer fixture in geometry's own build, each with its own camera; camera_filter with post processing off as render_smoke (no ui in a module build to show render textures); antitheses: CameraFilter ignored fails at the filtered views' cubes, lines never drawn fails 'drew [0] lines'; lines2_render stays full-app (its ui line needs a canvas, ui is above); all pass in the full app too; suite 6/6 |
-| chunks | 17 | 11 | 6 | 41.3 | - |  |
+| chunks | 17 | 11 | 6 | 41.3 | done | opted in: gpu_mesh, gpu_mesh_grow, gpu_mesh_uvs, gpu_mesh_materials and gpu_vox_colors boot the renderer fixture in chunks' own build (a compute gl context, no game; 0.7s each, gpu_mesh 1.3s); icon_bake stays full-app for now (a realm's items' models, models is above: moves there with a one-model fixture); found on the way: test setups ran before --background was read (the fixture's window came up in the foreground, its compute 5s a test), now after every argument; suite 16/16 |
 | neurals | 2 | 2 | 0 | 1.3 | - |  |
 | ui | 61 | 13 | 48 | 111.5 | - |  |
 | weathers | 0 | 0 | 0 | 0.0 | - |  |

@@ -204,4 +204,5 @@ void zox_tst_gpu_vox_colors_check(ecs* world) {
 void zox_tsts_chunks3_gpu_vox_colors() {
     zox_tst_add("gpu_vox_colors", zox_tst_gpu_mesh_ready, zox_tst_gpu_vox_colors_check, 60);
     zox_tst_set_app("gpu_vox_colors");
+    zox_tst_set_setup("gpu_vox_colors", zox_tst_renderer_setup_or(NULL), 1);
 }
