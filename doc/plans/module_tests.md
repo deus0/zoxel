@@ -229,3 +229,8 @@ incidental, a fixture (a bare body, the arm skeleton, an air chunk, a world of i
   main menu is its scene, but its 60-frame settle can wait on the gpu link counts holding still; vox_instance_render
   (18s in CI) waits for the game to show any vox instance, its check needs only one instance, its mesh and a camera:
   spawn those in rendering3 (an app fixture, no realm); gpu_restore_android is the device test (39s on android)
+- gpu_restore's settle: 60 fixed frames became its gpu link and live counts holding still 5 frames (1.6s to 0.6s a
+  run, 5/5); the android twin keeps its 60 (not run here). A hole found on the way, older than this pass:
+  gpu_restore passes with textures' restore observer off (src/textures/_.c gpu_restore_textures_event), the textures
+  remade but never refilled; links, live counts and the whole screen's average colour can't see blank ui textures.
+  Its data belongs to textures (above rendering): texture restore needs its own test there, not a check in rendering's

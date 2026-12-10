@@ -67,6 +67,22 @@ void zox_tst_gr_live(int* counts) {
     memcpy(counts, live, sizeof(live));
 }
 
+// whether the app's gpu resources hold still: the same link and live object counts for 5 frames, meshes and textures
+//  among them (the menu built and uploaded, not a count of frames)
+int zox_tst_gr_settle_links[zox_tst_gr_types], zox_tst_gr_settle_live[zox_tst_gr_kinds], zox_tst_gr_settle_frames;
+
+byte zox_tst_gr_settled(ecs* world) {
+    int links[zox_tst_gr_types], live[zox_tst_gr_kinds];
+    zox_tst_gr_count(world, links);
+    zox_tst_gr_live(live);
+    const byte same = !memcmp(links, zox_tst_gr_settle_links, sizeof(links)) &&
+        !memcmp(live, zox_tst_gr_settle_live, sizeof(live));
+    memcpy(zox_tst_gr_settle_links, links, sizeof(links));
+    memcpy(zox_tst_gr_settle_live, live, sizeof(live));
+    zox_tst_gr_settle_frames = same ? zox_tst_gr_settle_frames + 1 : 0;
+    return zox_tst_gr_settle_frames >= 5 && links[0] > 0 && links[3] > 0;
+}
+
 void zox_tst_gr_screenshot(const char* file) {
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(file));
 }
@@ -197,9 +213,9 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
     }
     if (zox_tst_gr_stage == 0) {
         // the main menu settled and rendering (a test's window may start frozen as minimized)
-        zox_tst_waiting = "the main menu to settle";
+        zox_tst_waiting = "the main menu's gpu resources to hold still";
         opengl_restore_resources(world);
-        if (zox_tst_gr_frames < 60) {
+        if (!zox_tst_gr_settled(world)) {
             return 0;
         }
         zox_tst_gr_screenshot("gpu_restore_a.ppm");
