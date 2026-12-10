@@ -24,7 +24,6 @@ static inline void zeland_orbit_camera(ecs* world, entity e) {
     zox_remove(camera, LocalRotation3D);
     zox_remove(camera, Roaming);
     zox_remove(camera, CanRoam);
-    camera_follow_mode = zox_camera_follow_mode_orbit;
     zox_set_link(world, camera, CameraTarget, character);
     zox_setv(camera, OrbitDistance, orbit_distance);
     zox_setv(camera, CameraState, zox_camera_state_third_person);

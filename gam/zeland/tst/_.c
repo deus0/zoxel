@@ -43,7 +43,10 @@ static inline void zox_tst_zw_hold_w(ecs* world, byte held) {
     const uint length = zox_get_children_by_id(world, zox_players[0], devices, zox_children_capacity, zox_id(Device));
     for (uint i = 0; i < length; i++) {
         if (zox_has(devices[i], Keyboard)) {
-            zox_set(devices[i], Keyboard, { .w.is_pressed = held });
+            const entity w = keyboard_get_key(world, devices[i], zox_key_w);
+            if (zox_valid(w)) {
+                keyboard_set_key(world, w, held);
+            }
         }
     }
 }

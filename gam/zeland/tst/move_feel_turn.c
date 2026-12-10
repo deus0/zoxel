@@ -45,7 +45,7 @@ byte zox_tst_move_feel_turn_ready(ecs* world) {
     if (zox_tst_mft_stage == 0) {
         // facing the camera's way, still: then the camera turns and W is held
         zox_tst_waiting = "facing the camera's way, still";
-        zox_tst_zw_hold_w(world, n == 0);  // the first: W walks it round to face it first
+        zox_tst_zw_hold_w(world, 1);  // W walks it round to face it: a turn can rest a few degrees short of it
         if (zox_tst_mft_time > 1 && fabsf(zox_tst_mft_off(world, character, camera)) < 1 &&
             fabsf(zox_getv(character, Omega3D).y) < 0.05f) {
             zox_tst_zw_hold_w(world, 0);
