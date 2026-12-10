@@ -9,8 +9,11 @@ void zox_tst_camera_split_screen_setup() {
 byte zox_tst_camera_split_screen_ready(ecs* world) {
     zox_tst_splitscreen_frames++;
     zox_tst_progress(zox_tst_splitscreen_frames);
-    zox_tst_waiting = "the first player's cameras";
-    if (zox_tst_splitscreen_frames < 10 || !zox_valid(main_app) || !zox_valid(main_cameras[0])) {
+    zox_tst_waiting = "the first player's cameras and the second player joined";
+    // what it checks there, not a count of frames (a few hundred at most: then the checks say what's missing)
+    const byte ready = zox_valid(main_app) && zox_valid(main_cameras[0]) && zox_valid(ui_cameras[0]) &&
+        players_playing == 2;
+    if (!ready && zox_tst_splitscreen_frames < 300) {
         return 0;
     }
     const int2 window = zox_getv(main_app, WindowSize);
@@ -44,8 +47,8 @@ byte zox_tst_camera_downscale_ready(ecs* world) {
     zox_tst_progress(zox_tst_downscale_stage * 1000 + zox_tst_downscale_frames);
     const entity game_camera = main_cameras[0];
     if (zox_tst_downscale_stage == 0) {
-        zox_tst_waiting = "the game camera";
-        if (zox_tst_downscale_frames < 10 || !zox_valid(main_app) || !zox_valid(game_camera)) {
+        zox_tst_waiting = "the game camera's size";
+        if (!zox_valid(main_app) || !zox_valid(game_camera) || !zox_getv(game_camera, PixelSize).x) {
             return 0;
         }
         zox_tst_downscale_window = zox_getv(main_app, WindowSize);
@@ -60,8 +63,8 @@ byte zox_tst_camera_downscale_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_downscale_stage == 1) {
-        zox_tst_waiting = "the viewport camera";
-        if (zox_tst_downscale_frames < 5) {
+        zox_tst_waiting = "the viewport camera's size";
+        if (!zox_getv(zox_tst_downscale_camera, PixelSize).x && zox_tst_downscale_frames < 300) {
             return 0;
         }
         zox_tst_camera_in_cell(world, zox_tst_downscale_camera, zox_tst_downscale_window, single_screen_to_canvas, "spawned");
@@ -75,11 +78,12 @@ byte zox_tst_camera_downscale_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the cameras to resize";
-    if (zox_tst_downscale_frames < 5) {
-        return 0;
-    }
     const int2 game_size = zox_getv(game_camera, PixelSize);
     const int2 screen_size = zox_getv(zox_tst_downscale_camera, PixelSize);
+    const int2 quarter = int2_scale1(zox_tst_downscale_window, 0.25f);
+    if ((int2_equals(game_size, quarter) || int2_equals(screen_size, quarter)) && zox_tst_downscale_frames < 300) {
+        return 0;
+    }
     zox_tst_check(int2_equals(game_size, ((int2) { 200, 100 })), "resized game camera [%ix%i], expected [200x100]", game_size.x, game_size.y);
     zox_tst_check(int2_equals(screen_size, ((int2) { 200, 100 })), "resized viewport camera [%ix%i], expected [200x100]", screen_size.x, screen_size.y);
     zox_tst_camera_resize_window(world, zox_tst_downscale_window);
