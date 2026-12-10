@@ -40,7 +40,10 @@ byte zox_tst_mirror_hat_ready(ecs* world) {
             return 0;
         }
         nohud = 0;
+        // Opening Mirror through the taskbar spawns it inside a deferred system.
+        zox_defer_begin();
         zox_tst_render_texture_character(world, dbg_player);
+        zox_defer_end();
         zox_tst_mhat_stage = 1;
         zox_tst_mhat_frames = 0;
         return 0;

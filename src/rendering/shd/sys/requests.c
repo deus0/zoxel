@@ -1,7 +1,7 @@
 static byte process_shader_request(ecs* world, entity e) {
     const entity vertex = get_shader_source_entity(world, zox_getv(e, ShaderVertexFile));
     const entity fragment = get_shader_source_entity(world, zox_getv(e, ShaderFragmentFile));
-    const byte compiled = zox_valid(vertex) && zox_valid(fragment) && initialize_shader_data(world, e, vertex, fragment);
+    const byte compiled = zox_valid(vertex) && zox_valid(fragment) && initialize_shader_data(world, e, vertex, fragment, NULL);
     zox_remove(e, ShaderRequest);
     if (compiled) {
         zox_add(e, ShaderReady);

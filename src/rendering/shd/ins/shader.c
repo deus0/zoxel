@@ -1,4 +1,4 @@
-static byte initialize_shader_data(ecs* world, entity e, entity vertex, entity fragment) {
+static byte initialize_shader_data(ecs* world, entity e, entity vertex, entity fragment, guint2* ids) {
     const ShaderSource* vertex_source = zox_get(vertex, ShaderSource);
     const ShaderSource* fragment_source = zox_get(fragment, ShaderSource);
     if (!vertex_source || !fragment_source) {
@@ -13,18 +13,19 @@ static byte initialize_shader_data(ecs* world, entity e, entity vertex, entity f
     zox_link(world, e, ShaderVertexLink, vertex);
     zox_link(world, e, ShaderFragmentLink, fragment);
     zox_set(e, ShaderGPULink, { shader });
+    // The component write can be deferred when a window opens from a system.
+    if (ids) {
+        *ids = shader;
+    }
     return 1;
 }
 
 static entity spawn_shader_data(ecs* world, entity vertex, entity fragment, guint2* ids) {
     zox_instance(prefab_shader);
     zox_name("shader");
-    if (!initialize_shader_data(world, e, vertex, fragment)) {
+    if (!initialize_shader_data(world, e, vertex, fragment, ids)) {
         zox_delete(e);
         return 0;
-    }
-    if (ids) {
-        *ids = zox_getv(e, ShaderGPULink);
     }
     return e;
 }
