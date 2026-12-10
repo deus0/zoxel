@@ -6,7 +6,10 @@ void app_gpu_end_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     if (!zox_valid(main_app)) {
+        // Isolated modules can run without a window or spawn one from a test fixture.
+#ifndef zox_module_universe
         zox_loge("[main_app] is missing");
+#endif
         return;
     }
     if (!zox_has(main_app, SDLWindow)) {
