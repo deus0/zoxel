@@ -1,0 +1,220 @@
+# Module tests
+
+Every module's tests made minimal, deterministic, fast and reliable, without losing coverage: a pure unit test where
+no ECS is needed, a minimal fixture over the App, explicit data over generated worlds, conditions over waits, each test
+in the lowest module that owns what it checks ([coding_standards.md](../coding_standards.md), Test Placement). Each
+refactored test is proven able to fail (antithesis: the behaviour broken, the test fails for that reason, restored).
+How: [howto/tests.md](../howto/tests.md), [engine/tests.md](../engine/tests.md). The plan this serves: [tests.md](tests.md).
+
+Modules in dependency order (src/modules.c). Tests, headless and app are the registry's (`bash bsh/tst.sh list`,
+2026-12-11); seconds is CI's wall time for those tests (GitHub run 48596599525, 2026-12-10, at 71a8c0015; else the 2026-12-05 run in [tests.md](../stats/tests.md)), tests
+newer than that run uncounted. Status: **done** audited and refined, **-** not yet. A module without tests is audited for
+what it lacks.
+
+| Module | Tests | Headless | App | Seconds before | Status | Notes |
+|---|---:|---:|---:|---:|---|---|
+| _ | 24 | 24 | 0 | 19.7 | done | all headless (~0.5s each); flecs_event_scaling/costs are benchmarks with correctness checks, kept; suite 24/24 (2026-12-11) |
+| maths | 5 | 5 | 0 | 2.2 | done | pure unit tests, headless, no waits; suite 5/5 |
+| achievements | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| clans | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| classes | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| collections | 18 | 18 | 0 | 9.0 | done | pure unit tests, headless; suite 18/18 |
+| farming | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| genetics | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| graphics | 0 | 0 | 0 | 0.0 | - |  |
+| jobs | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| lores | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| names | 0 | 0 | 0 | 0.0 | done | +2 headless: names_generate (1000 seeds: stable, 2-4 syllables, capitalised, made of syllables, varied, null refused), names_system (the system names a seeded entity) |
+| nodes | 5 | 5 | 0 | 5.3 | - |  |
+| pets | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| races | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| screens | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| settings | 0 | 0 | 0 | 0.0 | done | +1 headless: settings_args (/set and /toggle: float, byte, slider bounds, parse errors, unknown, unsupported; the terminal ui stays huds terminal_args). Its other tests (settings_persist/spawn/drag/load/restart/apply) sit in npcs: placement for the npcs audit. fun/ is commented out (zoxs_* registry, limits unused): refactors candidate |
+| shapes | 1 | 1 | 0 | 0.6 | - |  |
+| space | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| terminals | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| transforms | 6 | 6 | 0 | 3.7 | done | minimal ECS fixtures, headless; suite 6/6 |
+| turrets | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
+| inputs | 1 | 1 | 0 | 0.0 | - |  |
+| networking | 11 | 11 | 0 | 7.7 | - |  |
+| saves | 2 | 2 | 0 | 1.1 | - |  |
+| slots | 1 | 1 | 0 | 0.0 | - |  |
+| realms | 0 | 0 | 0 | 0.0 | - |  |
+| sounds | 9 | 8 | 1 | 8.5 | done | Kimi: 8 headless, sound_wav_decode app-hosted (SDL wav loader); suite 9/9; verified_modules |
+| apps | 9 | 1 | 8 | 11.1 | - |  |
+| games | 1 | 1 | 0 | 0.6 | - |  |
+| colors | 1 | 1 | 0 | 0.6 | - |  |
+| musics | 6 | 6 | 0 | 22.3 | done | music_plays headless (own holder, 33ms); antithesis recorded below; suite 6/6 |
+| platforms | 1 | 1 | 0 | 0.6 | - |  |
+| cameras | 8 | 8 | 0 | 4.8 | - |  |
+| players | 2 | 0 | 2 | 3.2 | - |  |
+| raycasts | 0 | 0 | 0 | 0.0 | - |  |
+| rendering | 9 | 2 | 7 | 66.7 | - |  |
+| animations | 5 | 5 | 0 | 3.2 | - |  |
+| textures | 7 | 7 | 0 | 4.6 | - |  |
+| blocks | 1 | 1 | 0 | 0.0 | - |  |
+| geometry | 7 | 3 | 4 | 6.6 | - |  |
+| chunks | 17 | 11 | 6 | 41.3 | - |  |
+| neurals | 2 | 2 | 0 | 1.3 | - |  |
+| ui | 61 | 13 | 48 | 111.5 | - |  |
+| weathers | 0 | 0 | 0 | 0.0 | - |  |
+| lights | 27 | 18 | 9 | 36.0 | - |  |
+| models | 16 | 10 | 6 | 64.4 | - |  |
+| physics | 23 | 23 | 0 | 17.1 | done | physics_long_frame headless, cap check made real; antithesis recorded below; suite 23/23 |
+| plots | 0 | 0 | 0 | 0.0 | - |  |
+| regions | 3 | 3 | 0 | 23.5 | - |  |
+| streaming | 4 | 4 | 0 | 2.6 | - |  |
+| bones | 1 | 1 | 0 | 0.6 | done | 1 -> 4 tests (punch_motion, swing_motion, place_glance moved down from characters onto the arm skeleton fixture), each ~2ms; antithesis below; suite 4/4 |
+| particles | 9 | 8 | 1 | 11.6 | - |  |
+| tunks | 0 | 0 | 0 | 0.0 | - |  |
+| vrays | 1 | 1 | 0 | 0.6 | - |  |
+| biomes | 2 | 2 | 0 | 12.3 | - |  |
+| dialogues | 2 | 1 | 1 | 1.6 | - |  |
+| sky | 4 | 2 | 2 | 37.5 | - |  |
+| terrains | 82 | 35 | 47 | 300.0 | - |  |
+| characters | 18 | 10 | 8 | 192.8 | - |  |
+| heights | 2 | 2 | 0 | 0.5 | - |  |
+| combat | 0 | 0 | 0 | 0.0 | - |  |
+| markers | 0 | 0 | 0 | 0.0 | - |  |
+| vegetation | 4 | 3 | 1 | 35.1 | - |  |
+| mountains | 1 | 1 | 0 | 0.5 | - |  |
+| projectiles | 0 | 0 | 0 | 0.0 | - |  |
+| towns | 20 | 4 | 16 | 184.4 | - |  |
+| huds | 41 | 1 | 40 | 416.9 | - |  |
+| editor | 18 | 0 | 18 | 45.8 | - |  |
+| maps | 1 | 1 | 0 | 0.6 | - |  |
+| stats | 6 | 1 | 5 | 169.4 | - |  |
+| items | 8 | 2 | 6 | 71.1 | - |  |
+| skills | 2 | 2 | 0 | 46.1 | done | punch_wind_up headless on the arm skeleton (45s -> 3.4s); antithesis recorded below; suite 2/2. Open: swings on wall clock |
+| crafting | 0 | 0 | 0 | 0.0 | - |  |
+| parts | 13 | 3 | 10 | 156.2 | - |  |
+| vodes | 29 | 3 | 26 | 211.2 | - |  |
+| actions | 11 | 3 | 8 | 166.0 | - |  |
+| dungeons | 0 | 0 | 0 | 0.0 | - |  |
+| ai | 0 | 0 | 0 | 0.0 | - |  |
+| pickups | 2 | 2 | 0 | 32.6 | done | pickup_pop headless (32s -> ms), listener checks moved to huds split_screen; antithesis below; suite 2/2 |
+| quests | 3 | 1 | 2 | 33.3 | - |  |
+| controllers | 44 | 4 | 40 | 549.0 | - |  |
+| npcs | 44 | 6 | 38 | 605.9 | - |  |
+| debug | 5 | 0 | 5 | 41.8 | - |  |
+| xr | 23 | 2 | 21 | 159.4 | - |  |
+
+Each module's audit also reviews its fixed waits: a count of frames or a wall-clock duration a test waits out rather than
+a state it waits on (399 such lines in tst/ folders on 2026-12-11, most in vodes 63, controllers 51, npcs 47, terrains
+38, huds 35, ui 26; a cap after a condition is fine). Deterministic first: wait on the state checked, and time by
+controlled simulation time where the system can take it.
+
+## Records
+
+Per module: times before and after, what moved, what still needs the App and why, antithesis results.
+
+### Shared fixtures (2026-12-11)
+
+- `zox_tst_head_camera`, `zox_tst_head_camera_pitch` (bones/tst): the first person camera on a skeleton's head, pitched
+  as mouse look does; replaced 11 copies (towns, sky, actions, vodes, huds, characters). vodes' block_break had borrowed
+  skills' punch test helper for it
+- `zox_tst_arm_skeleton_spawn` (bones/tst/arm_skeleton.c): a bare skeleton, chest and hips, head and camera, one arm
+  as a generated body's; from punch_motion's own, now also place_glance, swing_motion, bite_hitch and punch_wind_up
+
+### bones
+
+- 1 test before (ik_two_bone), 4 after: punch_motion, swing_motion and place_glance moved in from characters (they
+  test bones' swing, IK and head look, nothing of characters'), on menus setup rather than characters' world setup
+- times (module run, local): each ~2ms of test time; place_glance 0.60s in CI (the 2026-12-05 report's 15.17s was old)
+- antithesis: the head's place nudge 0: place_glance fails "the head didn't turn to the place"; the glance kept past its
+  swing: fails "the head didn't look ahead again [0.49]"; arm_ik_system not solving: punch_motion fails 4 of 6 (the
+  elbow straight, the hand out of view, the palm not down); swing_motion fails 2 of 7 (the block not lifted above the
+  guard, the hand not to the mouth)
+
+### skills
+
+- punch_wind_up: was a full game and its player (CI 45.0s), now the arm skeleton on a bare user with the melee skill,
+  headless, 3.4s local with the same 11 checks; its fixed 1.5s guard wait is now the arm's guard weighed in
+  (IKWeight); its 3s swing stays (the swing times by the wall clock, zox_current_time: a fixed dt can't shorten it
+  without an engine change)
+- antithesis: the hit at the press (melee_hit in melee_system, the old bug): fails "it hit [1] times before the swing's
+  hit" and "[2] times at the swing's hit"; the twist not turning the head back: fails "the first person camera turned
+  with the body [0.305]"
+- determinism: still wall clock: swings time by zox_current_time (bones), so its windup samples vary with frame rate
+  (it failed once under 16-way load, engine/tests.md). Follow-up: swings on the skeleton's clock (ClockTime),
+  [realm_clock.md](realm_clock.md) Next 2 (head_look.c, swing_mark.c, ik/sys/swing.c), then a fixed dt makes it exact
+
+### physics
+
+- physics_long_frame: was on the test level with a player (app), now headless with no setup (it spawns two bare
+  bodies): 8ms
+- its long-step check was vacuous: the ready function runs before the frame's physics, so it measured the frame before
+  the long one (1/60s): breaking the 0.1s cap failed only by chance through the paused body. It now takes each long
+  frame's step and requires the cap reached (a long frame ran) and not passed
+- antithesis: velocity ignoring the body's clock: fails "the clock-paused body moved [1.016667]"; the 0.1s cap removed:
+  fails "the unpaused body's longest step was [0.016667]: no long frame ran" (uncapped, a 30s frame moves nothing),
+  where before the fix it passed that check
+
+### musics
+
+- music_plays: needed zoxel's game (local_game's MenuMusicLink, spawned in gam/zoxel). The menu music spawn moved to
+  musics (`spawn_menu_music_on`, on a holder); the test spawns it on its own holder, headless, 33ms, the same 3 checks.
+  The game's boot wiring keeps a test of its own: `menu_music` (gam/zoxel/tst, app)
+- all 6 musics tests headless, each under 4s
+- antithesis: no notes played: fails "the menu music spawned no sounds"
+
+### pickups
+
+- pickup_pop: was a player on the test level (CI 32.1s), now a pickup from prefab_pickup popped by pop_pickup, headless,
+  ~0.6s: the same 5 pop checks. Its sound listener checks (the game camera hears 3D sounds) weren't pickups': they
+  moved to huds' split_screen (the first player's camera hears, the second's doesn't)
+- deterministic: the pop's midpoint is run directly, its end is its end state, neither depends on frame times
+- antithesis: the hop flattened: fails "the item didn't hop up"
+
+### sounds
+
+- Kimi's: 9 tests, 8 headless; sound_wav_decode app (SDL's wav loader); opted in (verified_modules)
+- CI's sounds job failed (run 48596599525): its rendered build's packages; the job ran on ubuntu-latest (26.04), which
+  lists no ubuntu packages. module_isolation and android_test now run on ubuntu-24.04 as the test containers
+
+### Candidates (2026-12-11)
+
+App tests that wait on a spawned player and take no screenshot (CI seconds, run 48596599525): the player is likely
+incidental, a fixture (a bare body, the arm skeleton, an air chunk, a world of its own) may do. Each to be checked:
+
+`coop_join_continue` 50.05, `npc_leash` 45.15, `town_maps` 44.90, `coop_respawn` 43.96, `town_maps_empty` 43.89, 
+`music_crossfade` 42.70, `exit_game` 42.30, `perf_idle` 42.22, `network_join_game` 41.50, `ui3_occlusion` 40.88, 
+`arms_in_step` 40.30, `bed_respawn` 40.16, `guard_steady` 40.14, `block_table` 39.40, `monster_sight` 39.27, 
+`gamepad_reconnect_keyboard` 39.17, `doors` 38.78, `town_homes` 37.48, `npc_flee_hurt` 37.40, `slime_tentacle_wall` 
+37.08, `all_items` 36.97, `window_toggle` 36.40, `quest_marker` 35.95, `auto_jump` 35.87, `crouch` 35.36, 
+`npc_glance` 35.18, `npc_skill_switch` 34.87, `player_states` 34.27, `action_wheel` 34.09, `player_respawn` 32.10, 
+`vegetation_chunks` 32.03, `find_quest` 31.58, `pipeline_syncs` 29.56, `shoot_burn` 29.50, `aura_poison` 29.48, 
+`coop_saves` 29.37, `guard_pitch` 27.75, `glow_relight` 25.91, `quest_dialogue` 25.24, `bed_wake_pad` 24.71, 
+`villager_guard` 23.79, `quest_tracking` 22.16, `arm_reach` 21.60, `player_spawn` 20.56, `door_rays` 19.06, 
+`xr_continue` 18.59, `region_population` 18.51, `coop_continue` 18.17, `xr_stats` 17.69, `text_order` 16.98, 
+`pause_menu` 16.40, `free_roam_pose` 14.30, `xr_billboards` 14.02, `xr_pointing` 12.94, `ui_leaks` 12.61, `editor` 
+12.09, `ui_layout` 11.28, `xr_actionbar` 9.23, `xr_window_follow` 8.76, `ui_scale` 8.46, `xr_stick` 8.30, 
+`options_disabled` 7.57, `mouse_click` 7.51, `tooltip_flick` 6.45, `tooltip_blink` 6.39, `scroll_wheel` 6.39, 
+`skeleton_render` 6.27, `editor_realm` 5.67, `list_order` 4.77, `tooltips` 4.71, `inspector_shrink` 4.25, `exit_menu` 
+3.22, `options_resize` 3.20, `files_move` 3.18, `options_toggle` 3.16, `mouse_leave` 2.68, `input_field` 2.12, 
+`inspector_tooltip` 2.12, `network_host_game` 2.12, `realm_info` 2.11, `editor_menubar` 2.11, `window_docks` 2.10, 
+`navigator_grid` 2.10, `network_menu_rooms` 1.61, `scroll_track` 1.61, `window_search` 1.60, `tooltip_gone` 1.60, 
+`navigation_begin` 1.60, `slider_drag` 1.60, `sdl_text_input` 1.60, `menubar` 1.60, `menu` 1.60, 
+`shared_canvas_input` 1.58, `tooltip_back_to_back` 1.58, `scroll_mask` 1.58, `load_games` 1.55, `camera_split_screen` 
+1.07, `input_field_boundaries` 1.07, `dropdown` 1.06, `xr_huds` , `aesthetic_particles` , `home_door_glow` 
+
+### names, settings (2026-12-11)
+- no tests before; names: names_generate (pure: 1000 seeds stable, 2-4 syllables, capitalised, made of the
+  syllables, 906 distinct, null buffer refused) and names_system (the system names a seeded entity, its flag cleared),
+  each ms. settings: settings_args (/set and /toggle through set_setting_arg_event, synchronous in one check, its
+  settings deleted before a frame so none is saved)
+- antithesis: capitalising removed: fails "doesn't start with a capital" and "isn't made of the syllables"; every
+  syllable from one seed: fails "only [66] distinct names" (the first version compared each name with the previous
+  seed's only and passed it: strengthened); the system off by one seed: fails "named it [Tezi], its seed gives
+  [Bitezi]"; float bounds ignored: fails "/set fog 2, out of [0 1], gave [Setting updated]"; /toggle always on:
+  fails "the second /toggle gave [Setting on]"
+- the listener checks moved into huds' split_screen: every split camera a listener fails "player [2]'s camera is also
+  the sound listener"
+
+### Found on the way (2026-12-11)
+- block_crack_light (vodes) fails at 71a8c0015 too, before this pass: "it never got its crack vox drawn and seen
+  (stage [2])"; for the vodes audit
+- home_glow (towns) is flaky: 1 of 3 runs failed before the core polish, 2 of 3 after ("[n] of [7-10] glow stones
+  don't light the room under them", the count varying); for the towns audit
+- bsh/tools/test_component_headers.sh fails at its first compile at HEAD as before: the generated maths/_.h calls
+  randf_range before declaring it, then returns int for int2
