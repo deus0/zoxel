@@ -82,7 +82,7 @@ what it lacks.
 | towns | 20 | 4 | 16 | 184.4 | - |  |
 | huds | 41 | 1 | 40 | 416.9 | - |  |
 | editor | 18 | 0 | 18 | 45.8 | - |  |
-| maps | 1 | 1 | 0 | 0.6 | done | map_pixel already minimal: headless, hand filled tunk colours, condition waits only, 0.6s |
+| maps | 1 | 1 | 0 | 0.6 | done | map_pixel already minimal: headless, hand filled tunk colours, condition waits only, 0.6s; new map_markers (headless, bare map, view and 4 markers, 0.63s): east, north as flipped, off the map on its edge (level and diagonal), facing. Antitheses: flip ignored, no edge, block scale ignored: each fails |
 | stats | 6 | 1 | 5 | 169.4 | - |  |
 | items | 8 | 2 | 6 | 71.1 | - |  |
 | skills | 2 | 2 | 0 | 46.1 | done | punch_wind_up headless on the arm skeleton (45s -> 3.4s); antithesis recorded below; suite 2/2. Open: swings on wall clock |
@@ -96,7 +96,7 @@ what it lacks.
 | quests | 3 | 1 | 2 | 33.3 | done | quest_tracking 22.16s (a level, a player, frame waits) to 0.62s headless: bare realm quests, character, player, canvas tracker, same checks. Antitheses: old quest keeps the tracker, untrack keeps the text, tracker not linked: each fails. Still app: quest_log_tracked (10.6s, opens the real quest log menu and finds its icon: a menus integration test) |
 | controllers | 44 | 4 | 40 | 549.0 | - |  |
 | npcs | 44 | 6 | 38 | 605.9 | - |  |
-| debug | 5 | 0 | 5 | 41.8 | - |  |
+| debug | 5 | 0 | 5 | 41.8 | done | coop_map_markers 38.68s to 19s (alone): where markers go moved to maps' map_markers, it keeps that each coop minimap marks the other (map_initialize_system, a real coop game: app). Antithesis: no markers spawned stalls on them. visual_tests, gizmo_settings use the ui fixture (1.6s); split_screen_huds, coop_map_markers_flight are game tools |
 | xr | 23 | 2 | 21 | 159.4 | - |  |
 
 A module with app tests is done when its isolated rendered suite passes too: it joins `verified_modules` (bsh/tst.sh).
