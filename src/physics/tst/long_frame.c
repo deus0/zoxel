@@ -7,7 +7,8 @@ static int zox_tst_lf_stage = 0;
 static int zox_tst_lf_frames = 0;
 static float3 zox_tst_lf_pause_at = { 0 };
 static float3 zox_tst_lf_running_at = { 0 };
-static float zox_tst_lf_long_step = 0;
+static float3 zox_tst_lf_running_last = { 0 };
+static float zox_tst_lf_long_step = 0;      // the unpaused body's largest step in one long frame
 static float zox_tst_lf_resume_step = 0;
 static float zox_tst_lf_pause_drift = 0;
 static float zox_tst_lf_resume_paused = 0;
@@ -44,6 +45,7 @@ static byte zox_tst_physics_long_frame_ready(ecs* world) {
         }
         zox_tst_lf_pause_at = zox_getv(zox_tst_lf_paused, Position3D);
         zox_tst_lf_running_at = zox_getv(zox_tst_lf_running, Position3D);
+        zox_tst_lf_running_last = zox_tst_lf_running_at;
         zox_setv(zox_tst_lf_paused, ClockScale, 0);
         zox_delta_time_override = 30;
         zox_delta_time_override_count = 2;
@@ -51,8 +53,13 @@ static byte zox_tst_physics_long_frame_ready(ecs* world) {
         zox_tst_lf_frames = 0;
         return 0;
     }
+    // each frame's step, the long frames' among them (this runs before the frame's physics: a frame behind)
+    if (zox_tst_lf_stage == 2 || zox_tst_lf_stage == 3) {
+        const float3 running = zox_getv(zox_tst_lf_running, Position3D);
+        zox_tst_lf_long_step = float_max(zox_tst_lf_long_step, running.x - zox_tst_lf_running_last.x);
+        zox_tst_lf_running_last = running;
+    }
     if (zox_tst_lf_stage == 2) {
-        zox_tst_lf_long_step = zox_getv(zox_tst_lf_running, Position3D).x - zox_tst_lf_running_at.x;
         zox_tst_lf_pause_drift = float3_distance(zox_getv(zox_tst_lf_paused, Position3D), zox_tst_lf_pause_at);
         zox_tst_lf_stage = 3;
         zox_tst_lf_frames = 0;
@@ -97,6 +104,8 @@ static void zox_tst_physics_long_frame_check(ecs* world) {
     zox_tst_check(zox_tst_float3_finite(p) && zox_tst_float3_finite(r), "a long frame made a position NaN or infinite");
     zox_tst_check(zox_tst_lf_pause_drift == 0, "the clock-paused body moved [%f] during long frames", zox_tst_lf_pause_drift);
     zox_tst_check(zox_tst_lf_long_step <= 0.1f + 1e-5f, "the unpaused body's long step was [%f], over the 0.1s cap",
+        zox_tst_lf_long_step);
+    zox_tst_check(zox_tst_lf_long_step >= 0.1f - 1e-5f, "the unpaused body's longest step was [%f]: no long frame ran",
         zox_tst_lf_long_step);
     zox_tst_check(zox_tst_lf_resume_step <= 0.1f + 1e-5f, "the resume transition moved [%f], over the 0.1s cap",
         zox_tst_lf_resume_step);
