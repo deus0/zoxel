@@ -76,7 +76,7 @@ what it lacks.
 | heights | 2 | 2 | 0 | 0.5 | done | landfill_refine, landfill_priority already minimal: one real realm, tunk and chunk, no world generation (zox_tst_world_setup only turns players off), 0.5s |
 | combat | 0 | 0 | 0 | 0.0 | done | new combat_states, death_cleanup (headless, bare entities, timestamps set back not waited, 0.62s each): battle and back to peace frame by frame, the dead deleted after 2s with their camera kept. Antitheses: never leaving battle, camera not unparented, cleanup at once: each fails |
 | markers | 0 | 0 | 0 | 0.0 | done | one spawn wrapper (spawn_marker, a label3): covered by npcs' quest_marker |
-| vegetation | 4 | 3 | 1 | 35.1 | - |  |
+| vegetation | 4 | 3 | 1 | 35.1 | done | vegetation_chunks 32.03s (a generated world near the player, moving it to find a tree, the seed fixed) to 0.63s headless: one real realm, biome blocks, terrain, hand set tunk maps and 2 stacked chunks run through the real vegetation_chunk3_system: a crossing tree's wood and leaves, weeds, flowers, dirt and low ground, both chunks on to towns. Antitheses: upper chunk skipped, no soil, soil under trees: each fails. Its world generation is covered by terrains' own tests. trees, cover, across already pure |
 | mountains | 1 | 1 | 0 | 0.5 | done | mountain_vegetation already minimal: headless, ready at once, 0.5s |
 | projectiles | 0 | 0 | 0 | 0.0 | done | spawn_projectile only (its flight and hits are skills'): covered by skills' plague and npcs' npc_attacks |
 | towns | 20 | 4 | 16 | 184.4 | - |  |
