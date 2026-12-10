@@ -61,7 +61,7 @@ what it lacks.
 | lights | 27 | 18 | 9 | 36.0 | - |  |
 | models | 16 | 10 | 6 | 64.4 | - |  |
 | physics | 23 | 23 | 0 | 17.1 | done | physics_long_frame headless, cap check made real; antithesis recorded below; suite 23/23 |
-| plots | 0 | 0 | 0 | 0.0 | - |  |
+| plots | 0 | 0 | 0 | 0.0 | done | new plot_lines (headless, bare samples, plot and lines, 2 frames, 0.6s): samples shift, limits (lowest, twice the highest), line heights. Found and fixed: plot_limit_system's else-if never raised the max for a sample that lowered the min (falling samples: max -199998); the profiler's frame samples started as malloc garbage (the editor's graph read it). Antitheses: push at the front, heights not from min: each fails |
 | regions | 3 | 3 | 0 | 23.5 | done | 3 headless, already minimal (explicit seeds, a bare parent, no world): region_zones' 22s in the stats was its old full-app host (no setup autostarts a game), 0.63s in its own build; suite 3/3 |
 | streaming | 4 | 4 | 0 | 2.6 | done | 4 headless; suite 4/4 |
 | bones | 1 | 1 | 0 | 0.6 | done | 1 -> 4 tests (punch_motion, swing_motion, place_glance moved down from characters onto the arm skeleton fixture), each ~2ms; antithesis below; suite 4/4 |

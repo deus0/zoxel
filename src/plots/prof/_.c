@@ -44,6 +44,7 @@ void zox_systems_profiler(ecs* world) {
     frame_times_samples = zox_new();
     DoubleData data = (DoubleData) { 0 };
     initialize_DoubleData(&data, record_frames_count);
+    memset(data.value, 0, data.length * sizeof(double));    // unrecorded frames are none, not malloc's garbage
     zox_set_ptr(frame_times_samples, DoubleData, data);
     dispose_DoubleData(&data);
     zox_system_1(

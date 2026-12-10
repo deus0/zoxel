@@ -20,15 +20,11 @@ void plot_limit_system(iter* it) {
         }
         // max->value = zox_getv(link, DoubleDataMax);
 
-        double min_ = 99999;
-        double max_ = -99999;
-        for (int j = 0; j < data->length; j++) {
-            const double value = data->value[j];
-            if (value <= min_) {
-                min_ = value;
-            } else if (value >= max_) {
-                max_ = value;
-            }
+        double min_ = data->value[0];
+        double max_ = data->value[0];
+        for (int j = 1; j < data->length; j++) {
+            min_ = fmin(min_, data->value[j]);
+            max_ = fmax(max_, data->value[j]);
         }
         min->value = min_;
         max->value = max_;
