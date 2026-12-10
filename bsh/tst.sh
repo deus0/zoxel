@@ -59,9 +59,9 @@ if [[ "${name}" == "code_stats" ]]; then
     exec bash bsh/code_stats.sh "$@"
 fi
 # Opted-in modules may build a rendered binary for discovered app tests; the rest always stay headless.
-rendered_modules=(dialogues)
+verified_modules=(dialogues)
 module_rendered_optin=0
-[[ -n $module_name && " ${rendered_modules[*]} " == *" $module_name "* ]] && module_rendered_optin=1
+[[ -n $module_name && " ${verified_modules[*]} " == *" $module_name "* ]] && module_rendered_optin=1
 module_apps=""
 if [[ $name == module_builds && -n $module_name ]]; then
     echo headless
@@ -613,7 +613,7 @@ list_tsts() {
             grep -vxF -f <(
                 grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
                     awk '$3 == "headless" { print $2 }'
-                for module in "${rendered_modules[@]}"; do
+                for module in "${verified_modules[@]}"; do
                     owners="$(module_owners "$module")"
                     owners=${owners//$'\n'/ }
                     grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |

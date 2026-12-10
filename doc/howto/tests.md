@@ -106,7 +106,7 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 
 ### Module isolation follow-ups
 
-After a module's complete isolated app suite passes, opt the module in through `rendered_modules` in `bsh/tst.sh` (currently
+After a module's complete isolated app suite passes, opt the module in through `verified_modules` in `bsh/tst.sh` (currently
 only `dialogues`). The runner discovers owned `app` registrations automatically and builds a rendered binary only when an
 opted-in module has any. It checks their ownership in the rendered registry and includes them with the headless tests; no
 per-test selection is maintained. Full-app shards exclude app tests owned by opted-in modules and all module-owned headless
