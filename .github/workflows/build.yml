@@ -75,7 +75,7 @@ jobs:
       - name: verify module declaration
         run: bash bsh/devops/module_deps.sh --check-isolation "${{ matrix.module }}"
       - name: build isolated module
-        run: bash bsh/build.sh --module "${{ matrix.module }}" --logs --opengl --out "tst_module_${{ matrix.module }}"
+        run: bash bsh/build.sh --module "${{ matrix.module }}" --logs --out "tst_module_${{ matrix.module }}"
       - name: run isolated suite
         env:
           zox_tst_results: tst/results_module_${{ matrix.module }}.tsv

@@ -134,10 +134,8 @@ for ((i=1; i <= $#; i++)); do
     fi
 done
 if [[ -n $module_name ]]; then
-    if [[ " $* " != *" --opengl "* && " $* " != *" --vulkan "* ]]; then
-        graphics_lib=headless
-        window_lib=headless
-    fi
+    graphics_lib=headless
+    window_lib=headless
     target_name="module_$module_name"
     sources="src/module_main.c inc/flecs/flecs.c"
     dflags+=" -Dzox_module_universe=$module_name"

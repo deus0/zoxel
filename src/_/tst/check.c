@@ -26,7 +26,6 @@ typedef struct zox_tst {
     byte exits;
     byte game;
     byte app;
-    byte module_app;
     ecs_entity_t module;
 } zox_tst;
 extern ecs* zox_tst_world;

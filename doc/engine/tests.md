@@ -261,10 +261,9 @@ The full list with descriptions: the comment at the top of each test, or `bash b
 
 Build a standalone executable with `bash bsh/build.sh --module collections`.
 It imports Core and the selected module's dependency closure into a Flecs world, dependencies before consumers.
-Direct module builds default to headless; pass `--opengl` or `--vulkan` for a module's app fixtures. `tst.sh --module`
-selects OpenGL and the same hidden software-rendering environment as game-hosted tests, while headless tests still spawn
-no app. Running a module executable directly advances the world one frame and exits. The core, engine and prerequisite
-modules through Tunks are enrolled in CI.
+Module builds and their test runner are currently headless. App and render scenarios remain in the full game host until
+their isolated fixtures are ready. Running a module executable directly advances the world one frame and exits. The core,
+engine and prerequisite modules through Tunks are enrolled in CI.
 
 ```bash
 bash bsh/tst.sh list --module _
@@ -278,17 +277,17 @@ not tests repeated from its dependencies. Each module has its own test binary, s
 module's build. Module builds link `res` beside the executable for file-fixture tests. The parallel runner prints every
 shard's ordinary per-test log and fails if discovered and completed counts differ. A module with no registered tests fails
 by default rather than reporting a false green; `zox_tst_allow_empty=1` explicitly permits an empty suite. CI sets that
-allowance for dynamically enrolled compile-only modules and builds every module with `--opengl`, matching `tst.sh --module`.
+allowance for dynamically enrolled compile-only modules.
 
 Tests that need the full app or a render fixture call `zox_tst_set_app(name)` after registration. Game tests are app
-tests automatically. The isolated module suite includes every headless test owned by that module. App tests stay in the
-full host unless their module-owned fixture is proven and registered with `zox_tst_set_module_app(name)`; this explicit
-marker is not a reason to exclude a test, and it is never set merely to bypass a missing fixture. When app-only sources would add higher-layer dependencies,
+tests automatically. For now the isolated module suite includes headless tests owned by that module; app tests stay in the
+full host until their module-owned fixtures are ready. The UI fixture experiment and remaining work are recorded in
+[refactors.md](../refactors.md#tests). When app-only sources would add higher-layer dependencies,
 guard their includes and registration with `#ifndef zox_module_universe`; the source validator follows the same exclusion.
 Keep pure tests in the unguarded portion instead of excluding a whole mixed file. Do not let an app-only test wait for a
-fixture that an isolated executable never spawns. Pure tests need no marker. For an isolated UI render test,
-`zox_tst_ui_fixture_setup` spawns only the SDL app, mouse, UI camera, canvas and file manager; `hold_animation` demonstrates
-the same eight assertions in this fixture and in the ordinary game host. A large integration-only residue is a signal
+fixture that an isolated executable never spawns. Pure tests need no marker. `zox_tst_ui_fixture_setup` proved a minimal
+SDL app, mouse, UI camera, canvas and file-manager fixture with `hold_animation`; it remains available for the later app
+fixture migration rather than running in the currently headless-only module suite. A large integration-only residue is a signal
 to reduce incidental module dependencies, not a target to hide by filtering tests out of module runs.
 
 CI builds and runs each enrolled module on Linux. Their results join the main report as `<module>/<test>`, with missing

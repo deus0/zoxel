@@ -5,7 +5,7 @@ Code to restructure, cleanup and optimizations. New features are in [todo.md](to
 **Contents:**
 - [Larger refactors](#larger-refactors)
 - [Engine-wide](#engine-wide)
-- [By module](#by-module): [Sounds and Music](#sounds-and-music), [Terrain and Chunks](#terrain-and-chunks), [Generation, Biomes and Regions](#generation-biomes-and-regions), [Blocks](#blocks), [Models and Vox](#models-and-vox), [Characters and Npcs](#characters-and-npcs), [Bodies and Animations](#bodies-and-animations), [Combat, Skills and Stats](#combat-skills-and-stats), [Items and Placing](#items-and-placing), [Quests and Dialogue](#quests-and-dialogue), [UI and Huds](#ui-and-huds), [Map](#map), [Rendering, Lights and Cameras](#rendering-lights-and-cameras), [Gizmos, Debug and Tools](#gizmos-debug-and-tools), [Editor](#editor), [Saves, Realms and Game States](#saves-realms-and-game-states), [XR](#xr), [Tests](#tests)
+- [By module](#by-module): [Sounds and Music](#sounds-and-music), [Terrain and Chunks](#terrain-and-chunks), [Generation, Biomes and Regions](#generation-biomes-and-regions), [Blocks](#blocks), [Models and Vox](#models-and-vox), [Characters and Npcs](#characters-and-npcs), [Bodies and Animations](#bodies-and-animations), [Combat, Skills and Stats](#combat-skills-and-stats), [Items and Placing](#items-and-placing), [Quests and Dialogue](#quests-and-dialogue), [UI and Huds](#ui-and-huds), [Map](#map), [Rendering, Lights and Cameras](#rendering-lights-and-cameras), [Gizmos, Debug and Tools](#gizmos-debug-and-tools), [Editor](#editor), [Saves, Realms and Game States](#saves-realms-and-game-states), [XR](#xr), [Module tests](#module-tests), [Tests](#tests)
 - [Optimizations](#optimizations)
 
 ## Larger refactors
@@ -486,7 +486,7 @@ it, an Update variant tag the update systems read as a [none] term)
 	3. one "under the selected ui" tooltip rule: tooltip3_follow_system (3D) and tooltip_navigated_system (2D)
 	- check the size after each: bash bsh/tst.sh code_stats (baseline doc/data/code_stats.txt)
 
-### Tests
+### Module tests
 
 - Inventory baseline (2026-12-10): 693 registered tests: 299 headless module tests, 394 app-marked tests including 79
   full-game scenarios. That leaves 315 non-game app/integration registrations as the upper bound for migration residue;
@@ -503,14 +503,17 @@ it, an Update variant tag the update systems read as a [none] term)
   need their direct asset/camera setup isolated from the menu host. GPU light/neighbour/stress tests need a compute context
   without a game. `water_light`, `chunk_uvs`, `block_sides` and `glow_view` need direct visual-chunk fixtures.
   `music_plays` needs a directly spawned menu-music entity rather than `local_game`. These stay app-hosted
-  until those fixtures exist; migrate each by proving its fixture and using `zox_tst_set_module_app`, not by changing its
-  assertions. `home_ground`, `home_ground_view`,
+  until those fixtures exist. The module runner is deliberately headless-only again while these fixtures are missing;
+  restore each app test only after its isolated fixture passes without changing its assertions. `home_ground`, `home_ground_view`,
   `sea_level`, `sea_faces` and `lakes` still need their generated-realm/camera fixtures or separate game flow.
   `glow_light` and `lamp_light` were labelled headless but still wait on visual-mesh completion; give them direct mesh
   fixtures before restoring their module registrations
   Editor's 18 UI scenarios currently form one app-hosted integration suite and need a module-owned editor fixture.
   `icon_bake`, `gpu_mesh`, `gpu_mesh_grow`, `gpu_mesh_uvs`, `gpu_mesh_materials` and `gpu_vox_colors` likewise need direct
   render/compute fixtures; their 11 other Chunks module tests already pass independently
+
+### Tests
+
 - Give each top-level `tst.sh` invocation its own shard/result root (or lock the shared one): a full suite and module
   isolation run currently both write `tst/shard_*` and `tst/results.tsv`, corrupting the aggregate output when concurrent
 - Make correctness independent of host speed: wait on readiness/state and evaluate simulated time, not frame counts,

@@ -144,11 +144,7 @@ void zox_tsts_elements2() {
 #else
     zox_tst_set_setup("hold_animation", NULL, 1);
 #endif
-#ifdef zox_module_universe
-    zox_tst_set_module_app("hold_animation");
-#else
     zox_tst_set_app("hold_animation");
-#endif
     zox_tst_add("texture_update", zox_tst_texture_update_ready, zox_tst_ui_fixture_check, 20);
     zox_tst_set_setup("texture_update", zox_tst_texture_update_normal_setup, 1);
     zox_tst_add("texture_update_stress", zox_tst_texture_update_ready, zox_tst_ui_fixture_check, 60);
