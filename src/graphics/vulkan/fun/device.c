@@ -125,9 +125,13 @@ int vulkan_memory_type(uint allowed, VkMemoryPropertyFlags properties) {
 // host visible memory, on the gpu too where it can be (integrated gpus, resizable bar)
 int vulkan_host_memory_type(uint allowed) {
     const VkMemoryPropertyFlags host = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+    if (vk_meshes_staged) {
+        return vulkan_memory_type(allowed, host);
+    }
     const int local = vulkan_memory_type(allowed, host | VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
     return local >= 0 ? local : vulkan_memory_type(allowed, host);
 }
+
 
 // an image of levels mips with its own memory, 0 if it couldn't
 byte vulkan_create_image_levels(
