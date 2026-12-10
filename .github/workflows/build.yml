@@ -84,7 +84,11 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: tst-results-module-${{ matrix.module }}
-          path: tst/results_module_${{ matrix.module }}.tsv
+          path: |
+            tst/results_module_${{ matrix.module }}.tsv
+            tst/results_*.tsv
+            tst/shard_*/run.log
+            tst/discovery.log
           if-no-files-found: ignore
           retention-days: 14
 

@@ -55,8 +55,19 @@ for index in "${!pids[@]}"; do
         failed+=("$((index + 1))/$workers")
     fi
 done
+if [[ -n ${zox_tst_results:-} ]]; then
+    : > "$zox_tst_results"
+    for ((shard = 1; shard <= workers; shard++)); do
+        cat "$results_dir/results_${shard}.tsv" >> "$zox_tst_results"
+    done
+fi
 if (( ${#failed[@]} )); then
     echo "Failed shards: ${failed[*]}" >&2
+    for failed_shard in "${failed[@]}"; do
+        shard=${failed_shard%/*}
+        echo "--- shard $failed_shard ($results_dir/shard_$shard/run.log) ---" >&2
+        tail -n 100 "$results_dir/shard_$shard/run.log" >&2
+    done
     exit 1
 fi
 echo "All $workers shards passed."

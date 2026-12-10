@@ -6,7 +6,8 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 ## 2026-12-10
 - [x] CI module isolation no longer depends on stale local binaries or a hard-coded module matrix. The all-tests wrapper
   preserves `tst_module_<name>` during discovery, fixing fresh-runner binary selection. `module_deps.sh --list` supplies
-  the current modules to a generated GitHub matrix, so deleted Imports and new Platforms/Settings cannot drift. Fresh-output
+  the current modules to a generated GitHub matrix, so deleted Imports and new Platforms/Settings cannot drift. Parallel
+  results merge into the requested report, failed shards print their logs and upload their real per-shard outputs. Fresh-output
   Collections and Core runs pass all 16 shards; the intentional dependency-violation fixture still passes
 - [x] The default parallel suite is stable under full host load. Tests now use simulated time or actual gameplay state
   rather than fixed wall-clock cutoffs; punch/castbar/hop sample their real systems at controlled phases, and mug-shot,
