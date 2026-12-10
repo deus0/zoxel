@@ -33,8 +33,5 @@ void import_players(ecs* world) {
     zox_systems_players(world);
     zox_on_add(players_boot_event, [none] core.Booted);
     spawn_prefabs_players(world);
-#ifdef zox_tests
-    zox_tsts_players(world);
-#endif
     // add_to_event_game_state((zox_game_event) { &game_state_players });
 }

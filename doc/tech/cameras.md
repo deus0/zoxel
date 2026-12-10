@@ -46,8 +46,7 @@ Code: [src/cameras](../../src/cameras) (components, matrices, viewports), [src/r
 | `camera_orthographic` | a unit high view as wide as its aspect, no shrinking with distance |
 | `camera_look_at` | 500 cameras: the target in the middle, up stays up |
 | `camera_viewport_spawn` | 4 viewport cameras sized, projected, resized with the window, each its own far distance, forgotten when deleted |
-| `camera_split_screen` | `--splitscreen`: each player's game and ui camera and canvas in its half, resized |
-| `camera_downscale` | `viewport_downscale` 4: render cameras a quarter, screen cameras full size, through a resize |
+| `camera_downscale` | `viewport_downscale` 4 on a bare app: render cameras a quarter of their cell, screen cameras the whole, through a resize (headless) |
 | `camera_frustum` | known boxes and 14k random points against the projection: nothing seen is culled, nothing hidden kept |
 | `camera_filter` | screenshots: a filtered camera draws only its own, an unfiltered one skips others' |
 | `model_views` | a realm model from 4 viewports on gray (`bash bsh/model.sh <name>`), each view drew it |

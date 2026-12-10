@@ -4,6 +4,7 @@
 //  - camera_look_at: camera_look_at turns a camera so its target lands in the middle of its view, y up
 //  - camera_viewport_spawn: spawn_viewport_camera in a 2x2 grid, sized, projected, resized with
 //      the window, a screen texture each (doc/plans/hdr.md A5), forgotten by the app and their textures gone once deleted
+//  - camera_downscale: viewport_downscale on a bare app, render cameras a quarter, screen cameras whole, resized
 //  - camera_orthographic: the orthographic projection, a unit high view, no perspective
 //  - camera_frustum (src/streaming/tst/frustum.c): which boxes a camera sees, the chunk culling check
 //  - camera_filter (src/geometry/tst/filter.c): CameraFilter / CameraRenderer, who draws what
@@ -233,14 +234,9 @@ void zox_tst_camera_in_cell(ecs* world, entity camera, int2 window, float4 cell,
         label, zox_getn(camera), position.x, position.y, expected_position.x, expected_position.y);
 }
 
-// resizes the app's window the way sdl's resize event does
-void zox_tst_camera_resize_window(ecs* world, int2 size) {
-    zox_set(main_app, WindowSize, { size });
-    zox_add(main_app, WindowSizeDirty);
-}
-
 #include "mode.c"
 #include "xr.c"
+#include "downscale.c"
 
 void zox_tsts_cameras() {
     zox_tst_add("camera_mode_switch", zox_tst_camera_ready_now, zox_tst_camera_mode_switch_check, 30);
@@ -259,4 +255,6 @@ void zox_tsts_cameras() {
     zox_tst_set_setup("camera_free_roam", NULL, 1);
     zox_tst_add("camera_xr_eyes", zox_tst_camera_ready_now, zox_tst_camera_xr_eyes_check, 30);
     zox_tst_set_setup("camera_xr_eyes", NULL, 1);
+    zox_tst_add("camera_downscale", zox_tst_camera_ready_now, zox_tst_camera_downscale_check, 30);
+    zox_tst_set_setup("camera_downscale", NULL, 1);
 }

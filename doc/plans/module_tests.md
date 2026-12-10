@@ -46,8 +46,8 @@ what it lacks.
 | colors | 1 | 1 | 0 | 0.6 | done | headless; suite 1/1 |
 | musics | 6 | 6 | 0 | 22.3 | done | music_plays headless (own holder, 33ms); antithesis recorded below; suite 6/6 |
 | platforms | 1 | 1 | 0 | 0.6 | done | headless; suite 1/1 |
-| cameras | 8 | 8 | 0 | 4.8 | done | 8 headless (modes, viewports, xr); suite 8/8 |
-| players | 2 | 0 | 2 | 3.2 | - |  |
+| cameras | 8 | 8 | 0 | 4.8 | done | 8 headless (modes, viewports, xr); suite 8/8; camera_downscale moved in from players (antitheses: downscale ignored, resize not applied); suite 9/9 |
+| players | 2 | 0 | 2 | 3.2 | done | no tests left: camera_downscale's checks were all cameras code (spawn_viewport_camera, viewport_resize_event, RenderCamera from cameras' prefab), it's headless in cameras on a bare app (1.60s game to 0.64s, +a screen camera and a grid cell); camera_split_screen duplicated huds' split_screen menu checks and the coop fixtures' --splitscreen boot, removed |
 | raycasts | 0 | 0 | 0 | 0.0 | - |  |
 | rendering | 9 | 2 | 7 | 66.7 | - |  |
 | animations | 5 | 5 | 0 | 3.2 | done | 5 headless; tween_end keeps 3 frames after its tweens end (a settle window: it checks exactly one completion event each); suite 5/5 |
@@ -102,6 +102,9 @@ what it lacks.
 A module with app tests is done when its isolated rendered suite passes too: it joins `verified_modules` (bsh/tst.sh).
 Once every such module is in it the list goes: the runner builds a module's rendered binary whenever its tests mark
 one `app` (zox_tst_set_app), and the full-app shards keep only game-flow tests (`zox_tst_set_game`).
+
+For each app test, ask of every assertion whether it needs the host or the test only uses it: a test that boots the
+game for a camera, an app or a menu its checks don't depend on spawns those directly in the lowest module instead.
 
 Each module's audit also reviews its fixed waits: a count of frames or a wall-clock duration a test waits out rather than
 a state it waits on (399 such lines in tst/ folders on 2026-12-11, most in vodes 63, controllers 51, npcs 47, terrains
