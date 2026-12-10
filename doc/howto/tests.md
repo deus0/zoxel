@@ -106,9 +106,9 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 
 ### Module isolation follow-ups
 
-For now the isolated module run includes headless tests owned by that module; app tests stay in the full host until their
-isolated fixtures are ready. The full-app `all` run excludes module-owned headless units; `zox_tst_set_app("name")` keeps
-an app or integration scenario there. A test excluded by
+List verified rendered fixtures under their source module in `module_app_tests` in `bsh/tst.sh`. The module runner builds
+the rendered binary on demand, checks ownership and includes each listed test in the module suite. The full-app shards
+exclude these names and module-owned headless tests. Other app fixtures continue to run in the full host. A test excluded by
 `#ifndef zox_module_universe` but not marked `app` runs in neither suite. When moving a test, run both
 `bash bsh/tst.sh all --module <module>` and the full-app list check; do not accept a missing test as a speedup.
 

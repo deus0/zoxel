@@ -58,6 +58,21 @@ shift || true
 if [[ "${name}" == "code_stats" ]]; then
     exec bash bsh/code_stats.sh "$@"
 fi
+# WIP modules admit app tests individually as their isolated fixtures are checked.
+# Test names are globally unique (the native harness selects them by name).
+declare -A module_app_tests=(
+    [dialogues]="dialogue_resize"
+    [ui]="hold_animation"
+)
+module_apps=""
+[[ -n $module_name ]] && module_apps=${module_app_tests[$module_name]-}
+render_only=0
+[[ " $module_apps " == *" $name "* ]] && render_only=1
+if [[ $name == module_builds && -n $module_name ]]; then
+    echo headless
+    if [[ -n $module_apps ]]; then echo rendered; fi
+    exit 0
+fi
 build=1
 gdb=0
 stress=0
@@ -227,6 +242,27 @@ release_name="tst_release"
 release_args=(--opengl)
 [[ ${vulkan} == "1" ]] && release_name="tst_release_vulkan" && release_args=(--vulkan)
 [[ -n $module_name ]] && release_name="${out_name}_release"
+render_bin=""
+if [[ -n $module_apps && ( $render_only == 1 || $name == list || $name == all ) ]]; then
+    render_target="${out_name}_opengl"
+    render_backend=--opengl
+    if (( vulkan )); then render_target="${out_name}_vulkan"; render_backend=--vulkan; fi
+    render_flags=(--debug)
+    if (( release )); then render_target+=_release; render_flags=(--release); fi
+    render_bin="bin/$render_target/$render_target.$bin_ext"
+    if (( build )); then
+        (ulimit -v 4500000; zox_extra_dflags="-Dzox_tests" nice -n 19 bash bsh/build.sh "${build_target[@]}" "$render_backend" "${render_flags[@]}" --logs --out "$render_target") > "$log_dir/build_render.log" 2>&1 || {
+            tail -20 "$log_dir/build_render.log" >&2
+            exit 2
+        }
+    fi
+    [[ -f $render_bin ]] || { echo "Missing rendered module binary $render_bin" >&2; exit 2; }
+fi
+if [[ -n $module_name ]]; then
+    out_args=(--out "$out_name" --headless)
+    release_args=(--headless)
+fi
+if (( render_only )); then build=0; fi
 if [[ ${build} == "1" && ${release} == "1" ]]; then
     echo "> building release, with the tests"
     if ! (ulimit -v 4500000; zox_extra_dflags="-Dzox_tests" nice -n 19 bash bsh/build.sh "${build_target[@]}" --release --logs \
@@ -251,6 +287,7 @@ tst_game="${zox_tst_game:-zoxel}"
 bin=$(ls -t bin/${tst_game}_*_opengl_*_dev/${tst_game}-dev.${bin_ext} 2>/dev/null | head -1)
 [[ -n "${out_name}" ]] && bin="bin/${out_name}/${out_name}.${bin_ext}" && [[ ! -f "${bin}" ]] && bin=""
 [[ ${release} == "1" ]] && bin="bin/${release_name}/${release_name}.${bin_ext}"
+if (( render_only )); then bin=$render_bin; fi
 if [[ ! -f "${bin}" ]]; then
     echo "!! no dev binary found in [bin/${tst_game}_*_dev]"
     exit 2
@@ -288,6 +325,9 @@ seeded_tests=(gpu_restore_game move_feel move_feel_10fps move_feel_turn tables_s
 run_game() {
     local tst="$1"
     local log="$2"
+    if [[ " $module_apps " == *" $tst "* ]]; then
+        local bin_dir=${render_bin%/*} bin_name=${render_bin##*/}
+    fi
     local debugger=()
     local test_args=()
     # a size passed (--far, --large, --tiny) wins: --medium after it set lod far 6 over a --far 16
@@ -529,7 +569,7 @@ run_tst() {
 }
 
 list_tsts() {
-    run_game list "${log_dir}/list.log" || return $?
+    if (( ! render_only )); then run_game list "${log_dir}/list.log" || return $?; fi
     if [[ -n $module_name ]]; then
         local owner="$module_name"
         [[ $owner == _ ]] && owner=core
@@ -538,12 +578,25 @@ list_tsts() {
         while IFS= read -r namespace; do
             owners+=" $namespace"
         done < <(grep -hoP '^\s*zox_module\(\K\w+' "src/$module_name" --include='*.c' -r)
-        grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
-            awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "headless" { print $2 }'
+        if (( ! render_only )); then
+            grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
+                awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "headless" { print $2 }'
+        fi
+        if [[ -n $render_bin ]]; then
+            local bin_dir=${render_bin%/*} bin_name=${render_bin##*/} test
+            run_game list "$log_dir/list_render.log" || return $?
+            for test in $module_apps; do
+                awk -v owners=" $owners " -v test="$test" 'NF >= 4 && $(NF-3) == "module-test:" && index(owners," " $(NF-2) " ") && $(NF-1)==test && $NF=="app" { found=1 } END { exit !found }' "$log_dir/list_render.log" || {
+                    echo "Missing isolated app registration $module_name/$test" >&2
+                    return 2
+                }
+                printf '%s\n' "$test"
+            done
+        fi
     else
         grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log" |
             grep -vxF -f <(grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
-                awk '$3 == "headless" { print $2 }')
+                awk '$3 == "headless" { print $2 }'; for tests in "${module_app_tests[@]}"; do printf '%s\n' $tests; done)
     fi
 }
 
@@ -563,7 +616,7 @@ if [[ "${name}" != "all" && ( -n "${shard}" || ${#skips[@]} != 0 ) ]]; then
 fi
 if [[ "${name}" != "all" ]]; then
     if [[ -n $module_name ]]; then
-        list_tsts > "${log_dir}/module_tests.list"
+        list_tsts > "${log_dir}/module_tests.list" || exit $?
         if ! grep -qxF "${name}" "${log_dir}/module_tests.list"; then
             echo "!! test [${name}] is not registered by [${module_name}]"
             exit 2
@@ -582,7 +635,8 @@ else
     for paired in "${paired_tests[@]}"; do
         partners+=(-e "${paired}_client")
     done
-    tsts=("${lints[@]}" $(list_tsts | grep -vxF -e aesthetic_town -e aesthetic_particles -e home_door_glow -e screenshot "${partners[@]}"))
+    list_tsts > "${log_dir}/suite.list" || exit $?
+    tsts=("${lints[@]}" $(grep -vxF -e aesthetic_town -e aesthetic_particles -e home_door_glow -e screenshot "${partners[@]}" "${log_dir}/suite.list"))
     if [[ ${#skips[@]} != 0 ]]; then
         skip_args=()
         for skip in "${skips[@]}"; do

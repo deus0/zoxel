@@ -491,9 +491,8 @@ it, an Update variant tag the update systems read as a [none] term)
 - Inventory baseline (2026-12-10): 693 registered tests: 299 headless module tests, 394 app-marked tests including 79
   full-game scenarios. That leaves 315 non-game app/integration registrations as the upper bound for migration residue;
   app-marked does not necessarily mean game-hosted, since isolated render fixtures such as `hold_animation` retain the marker
-- Module app fixtures: reuse the isolated UI app/canvas fixture where it supplies the actual prerequisites. `dialogue_resize`
-  renders but its text layout does not settle yet; investigate that fixture before migrating it. `particle_glow` still needs
-  its menu camera and HDR capture path. `npc_attack_void` still needs projectile spawning separated from shader/UI resources.
+- Module app fixtures: reuse the isolated UI app/canvas fixture where it supplies the actual prerequisites.
+  `particle_glow` still needs its menu camera and HDR capture path. `npc_attack_void` still needs projectile spawning separated from shader/UI resources.
   `parts_tabs` needs its populated parts canvas, while `lines_render` and `lines2_render` need their game/UI cameras.
   `network_pair` and its client stay in the separate two-process game suite. Keep these explicitly game-hosted while their
   companion pure tests run in the module suite; the detailed follow-up list is
@@ -503,7 +502,7 @@ it, an Update variant tag the update systems read as a [none] term)
   need their direct asset/camera setup isolated from the menu host. GPU light/neighbour/stress tests need a compute context
   without a game. `water_light`, `chunk_uvs`, `block_sides` and `glow_view` need direct visual-chunk fixtures.
   `music_plays` needs a directly spawned menu-music entity rather than `local_game`. These stay app-hosted
-  until those fixtures exist. The module runner is deliberately headless-only again while these fixtures are missing;
+  until those fixtures exist. The module runner now includes checked rendered fixtures (including `hold_animation` and `dialogue_resize`);
   restore each app test only after its isolated fixture passes without changing its assertions. `home_ground`, `home_ground_view`,
   `sea_level`, `sea_faces` and `lakes` still need their generated-realm/camera fixtures or separate game flow.
   `glow_light` and `lamp_light` were labelled headless but still wait on visual-mesh completion; give them direct mesh

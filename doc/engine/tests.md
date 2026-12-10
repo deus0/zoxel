@@ -280,14 +280,14 @@ by default rather than reporting a false green; `zox_tst_allow_empty=1` explicit
 allowance for dynamically enrolled compile-only modules.
 
 Tests that need the full app or a render fixture call `zox_tst_set_app(name)` after registration. Game tests are app
-tests automatically. For now the isolated module suite includes headless tests owned by that module; app tests stay in the
-full host until their module-owned fixtures are ready. The UI fixture experiment and remaining work are recorded in
-[refactors.md](../refactors.md#tests). When app-only sources would add higher-layer dependencies,
+tests automatically. The module runner collects its owned headless tests and the rendered tests listed for that module in
+`module_app_tests` in `bsh/tst.sh`. A checked entry such as UI's `hold_animation` selects an isolated SDL/OpenGL binary
+(`--vulkan` selects Vulkan). Named rendered runs build only that variant. The full-binary shards exclude the checked names.
+See [Module tests](../refactors.md#module-tests) for outstanding fixtures. When app-only sources would add higher-layer dependencies,
 guard their includes and registration with `#ifndef zox_module_universe`; the source validator follows the same exclusion.
 Keep pure tests in the unguarded portion instead of excluding a whole mixed file. Do not let an app-only test wait for a
 fixture that an isolated executable never spawns. Pure tests need no marker. `zox_tst_ui_fixture_setup` proved a minimal
-SDL app, mouse, UI camera, canvas and file-manager fixture with `hold_animation`; it remains available for the later app
-fixture migration rather than running in the currently headless-only module suite. A large integration-only residue is a signal
+SDL app, mouse, UI camera, canvas and file-manager fixture with `hold_animation`. A large integration-only residue is a signal
 to reduce incidental module dependencies, not a target to hide by filtering tests out of module runs.
 
 CI builds and runs each enrolled module on Linux. Their results join the main report as `<module>/<test>`, with missing
