@@ -502,8 +502,9 @@ it, an Update variant tag the update systems read as a [none] term)
   need their direct asset/camera setup isolated from the menu host. GPU light/neighbour/stress tests need a compute context
   without a game. `water_light`, `chunk_uvs`, `block_sides` and `glow_view` need direct visual-chunk fixtures.
   `music_plays` needs a directly spawned menu-music entity rather than `local_game`. These stay app-hosted
-  until those fixtures exist. The module runner now includes checked rendered fixtures (including `hold_animation` and `dialogue_resize`);
-  restore each app test only after its isolated fixture passes without changing its assertions. `home_ground`, `home_ground_view`,
+  until those fixtures exist. Dialogues is the first rendered module opt-in, so its `dialogue_resize` app registration is
+  discovered automatically. `hold_animation` remains an isolated proof, not a UI opt-in; restore a whole module only after
+  its isolated app suite passes without changing assertions. `home_ground`, `home_ground_view`,
   `sea_level`, `sea_faces` and `lakes` still need their generated-realm/camera fixtures or separate game flow.
   `glow_light` and `lamp_light` were labelled headless but still wait on visual-mesh completion; give them direct mesh
   fixtures before restoring their module registrations

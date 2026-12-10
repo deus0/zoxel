@@ -280,9 +280,11 @@ by default rather than reporting a false green; `zox_tst_allow_empty=1` explicit
 allowance for dynamically enrolled compile-only modules.
 
 Tests that need the full app or a render fixture call `zox_tst_set_app(name)` after registration. Game tests are app
-tests automatically. The module runner collects its owned headless tests and the rendered tests listed for that module in
-`module_app_tests` in `bsh/tst.sh`. A checked entry such as UI's `hold_animation` selects an isolated SDL/OpenGL binary
-(`--vulkan` selects Vulkan). Named rendered runs build only that variant. The full-binary shards exclude the checked names.
+tests automatically. The module runner always discovers its owned headless tests. A module whose complete isolated app suite
+has passed is opted in through `rendered_modules` in `bsh/tst.sh` (currently only `dialogues`). If the registry discovers app
+tests in an opted-in module, the runner adds one SDL/OpenGL binary (`--vulkan` selects Vulkan) and includes those tests
+automatically; no test-name list is maintained. Other modules stay headless and their app tests remain in the full host.
+The full-binary shards exclude module-owned headless tests and app tests owned by opted-in modules.
 See [Module tests](../refactors.md#module-tests) for outstanding fixtures. When app-only sources would add higher-layer dependencies,
 guard their includes and registration with `#ifndef zox_module_universe`; the source validator follows the same exclusion.
 Keep pure tests in the unguarded portion instead of excluding a whole mixed file. Do not let an app-only test wait for a

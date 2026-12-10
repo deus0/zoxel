@@ -58,19 +58,14 @@ shift || true
 if [[ "${name}" == "code_stats" ]]; then
     exec bash bsh/code_stats.sh "$@"
 fi
-# WIP modules admit app tests individually as their isolated fixtures are checked.
-# Test names are globally unique (the native harness selects them by name).
-declare -A module_app_tests=(
-    [dialogues]="dialogue_resize"
-    [ui]="hold_animation"
-)
+# Opted-in modules may build a rendered binary for discovered app tests; the rest always stay headless.
+rendered_modules=(dialogues)
+module_rendered_optin=0
+[[ -n $module_name && " ${rendered_modules[*]} " == *" $module_name "* ]] && module_rendered_optin=1
 module_apps=""
-[[ -n $module_name ]] && module_apps=${module_app_tests[$module_name]-}
-render_only=0
-[[ " $module_apps " == *" $name "* ]] && render_only=1
 if [[ $name == module_builds && -n $module_name ]]; then
     echo headless
-    if [[ -n $module_apps ]]; then echo rendered; fi
+    if (( module_rendered_optin )); then echo rendered; fi
     exit 0
 fi
 build=1
@@ -243,26 +238,16 @@ release_args=(--opengl)
 [[ ${vulkan} == "1" ]] && release_name="tst_release_vulkan" && release_args=(--vulkan)
 [[ -n $module_name ]] && release_name="${out_name}_release"
 render_bin=""
-if [[ -n $module_apps && ( $render_only == 1 || $name == list || $name == all ) ]]; then
+if [[ -n $module_name && $module_rendered_optin == 1 ]]; then
     render_target="${out_name}_opengl"
-    render_backend=--opengl
-    if (( vulkan )); then render_target="${out_name}_vulkan"; render_backend=--vulkan; fi
-    render_flags=(--debug)
-    if (( release )); then render_target+=_release; render_flags=(--release); fi
+    (( vulkan )) && render_target="${out_name}_vulkan"
+    (( release )) && render_target+=_release
     render_bin="bin/$render_target/$render_target.$bin_ext"
-    if (( build )); then
-        (ulimit -v 4500000; zox_extra_dflags="-Dzox_tests" nice -n 19 bash bsh/build.sh "${build_target[@]}" "$render_backend" "${render_flags[@]}" --logs --out "$render_target") > "$log_dir/build_render.log" 2>&1 || {
-            tail -20 "$log_dir/build_render.log" >&2
-            exit 2
-        }
-    fi
-    [[ -f $render_bin ]] || { echo "Missing rendered module binary $render_bin" >&2; exit 2; }
 fi
 if [[ -n $module_name ]]; then
     out_args=(--out "$out_name" --headless)
     release_args=(--headless)
 fi
-if (( render_only )); then build=0; fi
 if [[ ${build} == "1" && ${release} == "1" ]]; then
     echo "> building release, with the tests"
     if ! (ulimit -v 4500000; zox_extra_dflags="-Dzox_tests" nice -n 19 bash bsh/build.sh "${build_target[@]}" --release --logs \
@@ -287,7 +272,6 @@ tst_game="${zox_tst_game:-zoxel}"
 bin=$(ls -t bin/${tst_game}_*_opengl_*_dev/${tst_game}-dev.${bin_ext} 2>/dev/null | head -1)
 [[ -n "${out_name}" ]] && bin="bin/${out_name}/${out_name}.${bin_ext}" && [[ ! -f "${bin}" ]] && bin=""
 [[ ${release} == "1" ]] && bin="bin/${release_name}/${release_name}.${bin_ext}"
-if (( render_only )); then bin=$render_bin; fi
 if [[ ! -f "${bin}" ]]; then
     echo "!! no dev binary found in [bin/${tst_game}_*_dev]"
     exit 2
@@ -579,35 +563,63 @@ discover_tests() {
     fi
 }
 
+module_owners() {
+    local source_module="$1" owner="$1"
+    [[ $owner == _ ]] && owner=core
+    printf '%s\n' "$owner"
+    grep -hoP '^\s*zox_module\(\K\w+' "src/$source_module" --include='*.c' -r
+}
+
+build_rendered_module() {
+    [[ -n $module_apps && -n $render_bin ]] || return 0
+    if (( build )); then
+        local backend=--opengl
+        local flags=(--debug)
+        (( vulkan )) && backend=--vulkan
+        (( release )) && flags=(--release)
+        (ulimit -v 4500000; zox_extra_dflags="-Dzox_tests" nice -n 19 bash bsh/build.sh "${build_target[@]}" "$backend" "${flags[@]}" --logs --out "$render_target") > "$log_dir/build_render.log" 2>&1 || {
+            tail -20 "$log_dir/build_render.log" >&2
+            return 2
+        }
+    fi
+    [[ -f $render_bin ]] || { echo "Missing rendered module binary $render_bin" >&2; return 2; }
+}
+
 list_tsts() {
-    if (( ! render_only )); then discover_tests "${log_dir}/list.log" || return $?; fi
+    discover_tests "${log_dir}/list.log" || return $?
     if [[ -n $module_name ]]; then
-        local owner="$module_name"
-        [[ $owner == _ ]] && owner=core
-        local owners="$owner"
-        local namespace
-        while IFS= read -r namespace; do
-            owners+=" $namespace"
-        done < <(grep -hoP '^\s*zox_module\(\K\w+' "src/$module_name" --include='*.c' -r)
-        if (( ! render_only )); then
-            grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
-                awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "headless" { print $2 }'
+        local owners="$(module_owners "$module_name")"
+        owners=${owners//$'\n'/ }
+        module_apps=$(grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
+            awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "app" { print $2 }' | paste -sd' ' -)
+        grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
+            awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "headless" { print $2 }'
+        if (( ! module_rendered_optin )) || [[ -z $module_apps ]]; then
+            return 0
         fi
-        if [[ -n $render_bin ]]; then
-            local bin_dir=${render_bin%/*} bin_name=${render_bin##*/} test
-            discover_tests "$log_dir/list_render.log" || return $?
-            for test in $module_apps; do
-                awk -v owners=" $owners " -v test="$test" 'NF >= 4 && $(NF-3) == "module-test:" && index(owners," " $(NF-2) " ") && $(NF-1)==test && $NF=="app" { found=1 } END { exit !found }' "$log_dir/list_render.log" || {
-                    echo "Missing isolated app registration $module_name/$test" >&2
-                    return 2
-                }
-                printf '%s\n' "$test"
-            done
-        fi
+        build_rendered_module || return $?
+        local bin_dir=${render_bin%/*} bin_name=${render_bin##*/} test
+        discover_tests "$log_dir/list_render.log" || return $?
+        for test in $module_apps; do
+            awk -v owners="$owners" -v test="$test" 'NF >= 4 && $(NF-3) == "module-test:" && index(" " owners " ", " " $(NF-2) " ") && $(NF-1)==test && $NF=="app" { found=1 } END { exit !found }' "$log_dir/list_render.log" || {
+                echo "Missing isolated app registration $module_name/$test" >&2
+                return 2
+            }
+            printf '%s\n' "$test"
+        done
     else
+        local module owners
         grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log" |
-            grep -vxF -f <(grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
-                awk '$3 == "headless" { print $2 }'; for tests in "${module_app_tests[@]}"; do printf '%s\n' $tests; done)
+            grep -vxF -f <(
+                grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
+                    awk '$3 == "headless" { print $2 }'
+                for module in "${rendered_modules[@]}"; do
+                    owners="$(module_owners "$module")"
+                    owners=${owners//$'\n'/ }
+                    grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
+                        awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "app" { print $2 }'
+                done
+            )
     fi
 }
 
