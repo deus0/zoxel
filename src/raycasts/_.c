@@ -5,6 +5,9 @@ zoxc_float3(RaycastOrigin);
 zoxc_float3(RaycastNormal);
 #include "fun/_.c"
 #include "sys/_.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 void import_raycasts(ecs* world) {
     zox_module(raycasts);
@@ -15,4 +18,7 @@ void import_raycasts(ecs* world) {
     zoxd_float3(RaycastNormal);
     zox_systems_raycasts(world);
     prefab_set_game_prefabs(world);
+#ifdef zox_tests
+    zox_tsts_raycasts();
+#endif
 }
