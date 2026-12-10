@@ -1,5 +1,5 @@
 // zoxel's realms' suns: one, spawned in the realm's solar generation step, its old one gone (a realm generated
-//  again); later its planets and their orbits (doc/plans/day_night.md)
+//  again); later its planets and their orbits (doc/features/day_night.md)
 
 // a realm's sunset colour, from its seed (as its biomes' colours are): most warm, some alien
 static inline color_rgb zoxel_sunset_color(lint seed) {

@@ -182,7 +182,7 @@ void equips_realm_spawn_system(iter* it) {
                 zox_slot_hat);
             zox_add(tophat, Hat);
         }
-        // cubey gear, generated from blueprints like body parts (doc/tech/body_equips.md): the first of each is worn by players
+        // cubey gear, generated from blueprints like body parts (doc/features/body_equips.md): the first of each is worn by players
         spawn_realm_shirt(world, e, "Shirt", 4441, 0, 1);   // with sleeves over the shoulders
         spawn_realm_shirt(world, e, "Vest", 5557, 0, 0);    // sleeveless, the player's spare shirt
         spawn_realm_shirt(world, e, "Loose Shirt", 6991, 1, 1);
