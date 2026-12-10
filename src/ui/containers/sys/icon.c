@@ -1,10 +1,13 @@
+// a data icon's tooltip: holding data, none of its own (its data's module writes it: items' name and quantity,
+//  stats', quests'); empty, its slot's ("Empty Hat slot")
+//  - it named the data too, by its entity's name ("cokie_<id>"), its event racing the item's on select
 static inline void data_icon_tooltip_update(ecs* world, entity icon, entity data) {
-    const char* name = zox_valid(data) ? zox_getn(data) : NULL;
-    zox_setv(icon, TooltipEvent, &tooltip_text_event);
-    if (name) {
-        set_TooltipText(world, icon, name);
+    if (zox_valid(data)) {
+        zox_setv(icon, TooltipEvent, NULL);
+        set_TooltipText(world, icon, "");
         return;
     }
+    zox_setv(icon, TooltipEvent, &tooltip_text_event);
     const entity slot = zox_get_link(world, icon, SlotLink);
     if (zox_valid(slot) && zox_has(slot, TooltipText)) {
         char text[128];

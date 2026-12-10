@@ -42,10 +42,11 @@ static void zox_tst_data_transfer_check(ecs* world) {
     zox_tst_check(zox_has(source.icon, DataDirty) && zox_has(target.slot, DataDirty),
         "the move didn't mark both sides dirty");
 
+    // holding data, its tooltip is its data module's (items: "[cokie] x3"), not its entity's name ("cokie_<id>")
     zox_set_name(first, "Test data");
     data_icon_tooltip_update(world, source.icon, first);
-    zox_tst_check(zox_has(source.icon, TooltipEvent) && zox_getv(source.icon, TooltipEvent) &&
-        !strcmp(zox_getv(source.icon, TooltipText), "Test data"), "a data icon has no tooltip for its linked data");
+    zox_tst_check(!zox_getv(source.icon, TooltipEvent) && !zox_getv(source.icon, TooltipText)[0],
+        "a data icon writes its data's tooltip [%s] (its data's module does)", zox_getv(source.icon, TooltipText));
     data_icon_tooltip_update(world, source.icon, 0);
     zox_tst_check(!zox_getv(source.icon, TooltipText)[0], "an emptied data icon kept its old tooltip");
 
