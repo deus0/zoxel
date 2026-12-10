@@ -70,7 +70,7 @@ what it lacks.
 | vrays | 1 | 1 | 0 | 0.6 | done | raycast_stability already minimal: headless, pure raycasts, 0.6s |
 | biomes | 2 | 2 | 0 | 12.3 | done | both pure (no ECS). biome_map 11.74s to 0.6s: its second climates were made per column (360000 times), now once, the same check (every column's biome from separately made climates). Antithesis: climates varying per call fails (columns differ). biome_heights already 0.58s |
 | dialogues | 2 | 1 | 1 | 1.6 | - |  |
-| sky | 4 | 2 | 2 | 37.5 | - |  |
+| sky | 4 | 2 | 2 | 37.5 | done | new cloud_field (app: its clouds need the cloud shader's material; bare listener, terrain, realm, no level, 0.6s): count, height, around the listener, same seed same clouds, drift along the wind each frame (its deltas capped, so direction and a frame's most), wrapping. Antitheses: wind on x only, no wrap, unseeded: each fails. Still app: sky_clouds (35s, the screenshot over a real level looking up: the picture), sky_day (1.05s). day_night, cloud_cleanup headless |
 | terrains | 82 | 35 | 47 | 300.0 | - |  |
 | characters | 18 | 10 | 8 | 192.8 | - |  |
 | heights | 2 | 2 | 0 | 0.5 | done | landfill_refine, landfill_priority already minimal: one real realm, tunk and chunk, no world generation (zox_tst_world_setup only turns players off), 0.5s |
