@@ -18,6 +18,9 @@
 #include "fun/_.c"
 #include "eve/_.c"
 #include "ik/_.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 static void process_launch_bones(iter* it) {
     zox_sys_world();
@@ -38,4 +41,7 @@ void import_bones(ecs* world) {
     zox_events_bones(world);
     spawn_launch_arg(world, zox_lookup(world, "bones"), "--bones");
     zox_on_add(process_launch_bones, [none] args.ArgInvoke);
+#ifdef zox_tests
+    zox_tsts_bones(world);
+#endif
 }

@@ -53,8 +53,7 @@ static inline int zox_tst_u3_ground_at(ecs* world, entity terrain, int2 block) {
 // the head camera, looking down
 static inline entity zox_tst_u3_camera(ecs* world, entity character) {
     const entity skeleton = get_skeleton(world, character);
-    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    return zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
+    return zox_tst_head_camera(world, skeleton);
 }
 
 // a point along the camera's view (the way that looks down)

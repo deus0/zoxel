@@ -18,8 +18,7 @@ float zox_tst_bcl_half = 0;
 static inline entity zox_tst_bcl_camera(ecs* world) {
     const entity character = zox_get_link(world, zox_players[0], CharacterLink);
     const entity skeleton = zox_get_link(world, character, SkeletonLink);
-    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    return zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
+    return zox_tst_head_camera(world, skeleton);
 }
 
 // the realm's first block giving off light (a glow stone), its voxel value

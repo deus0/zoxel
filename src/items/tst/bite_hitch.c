@@ -10,10 +10,10 @@ byte zox_tst_bite_hitch_ready(ecs* world) {
 }
 
 void zox_tst_bite_hitch_check(ecs* world) {
-    zox_tst_punch_spawn(world);
+    zox_tst_arm_skeleton_spawn(world, 0);
     const uint from = zox_eat_bites;
     const double previous_time = zox_current_time;
-    skeleton_swing_begin(world, zox_tst_punch_owner, 0, 1.0, 1, zox_swing_eat, float3_zero);
+    skeleton_swing_begin(world, zox_tst_arm_owner, 0, 1.0, 1, zox_swing_eat, float3_zero);
     zox_current_time = 1.95;
     const byte bites = swings[zox_swing_eat].marks_count;
     for (byte i = 0; i < bites + 1; i++) {

@@ -8,12 +8,12 @@ static byte zox_tst_place_glance_ready(ecs* world) {
 }
 
 static void zox_tst_place_glance_check(ecs* world) {
-    zox_tst_punch_spawn(world);
-    zox_delete(zox_tst_punch_camera);
-    const entity head = zox_tst_punch_head;
-    const entity skeleton = zox_tst_punch_skeleton;
+    zox_tst_arm_skeleton_spawn(world, 0);
+    zox_delete(zox_tst_arm_camera);
+    const entity head = zox_tst_arm_head;
+    const entity skeleton = zox_tst_arm_skeleton;
     const float3 point = float3_add(zox_getv(head, Position3D),
-        float4_rotate_float3(zox_getv(zox_tst_punch_owner, Rotation3D), (float3) { 0.5f, -1.5f, 1.5f }));
+        float4_rotate_float3(zox_getv(zox_tst_arm_owner, Rotation3D), (float3) { 0.5f, -1.5f, 1.5f }));
     const float3 to = float3_normalize(float3_sub(point, zox_getv(head, Position3D)));
     const float before = float3_dot(float4_rotate_float3(zox_getv(head, Rotation3D), float3_forward), to);
     zox_setv(skeleton, SwingStart, zox_current_time);

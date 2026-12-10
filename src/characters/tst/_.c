@@ -1,9 +1,6 @@
 #include "character.c"
 #include "arms_in_step.c"
 #include "arm_reach.c"
-#include "punch_motion.c"
-#include "swing_motion.c"
-#include "place_glance.c"
 #include "guard_steady.c"
 #include "guard_pitch.c"
 #include "realm_pause.c"
@@ -22,14 +19,9 @@ void zox_tsts_characters(ecs* world) {
 #ifndef zox_module_universe
     zox_tsts_skeleton_render(world);
 #endif
-    zox_tsts_punch_motion(world);
 #ifndef zox_module_universe
     zox_tsts_arms_in_step(world);
     zox_tsts_arm_reach(world);
-#endif
-    zox_tsts_swing_motion(world);
-    zox_tsts_place_glance(world);
-#ifndef zox_module_universe
     zox_tsts_guard_steady(world);
     zox_tsts_guard_pitch(world);
     zox_tsts_realm_pause(world);

@@ -49,11 +49,7 @@ byte zox_tst_place_hit_ready(ecs* world) {
         return 0;
     }
     // look down at the ground
-    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    const entity camera = zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
-    if (zox_valid(camera)) {
-        zox_setv(camera, LocalRotation3D, euler_to_quaternion((float3) { -1.1f, is_camera_positive_z ? M_PI : 0, 0 }));
-    }
+    zox_tst_head_camera_pitch(world, skeleton, -1.1f);
     if (zox_current_time - zox_tst_phit_at > 10) {
         return 1;
     }

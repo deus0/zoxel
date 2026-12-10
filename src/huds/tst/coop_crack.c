@@ -27,8 +27,7 @@ float4x4 zox_tst_crack_views[2];
 static inline entity zox_tst_crack_camera(ecs* world, int p) {
     const entity character = zox_get_link(world, zox_players[p], CharacterLink);
     const entity skeleton = zox_get_link(world, character, SkeletonLink);
-    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    return zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
+    return zox_tst_head_camera(world, skeleton);
 }
 
 // a crack's frame shown and the one it heads for: a crack vox's or textured cracks' (the Vox Cracks setting off)

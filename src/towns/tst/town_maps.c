@@ -713,11 +713,7 @@ byte zox_tst_town_view_ready(ecs* world) {
     zox_setv(character, Velocity3D, float3_zero);
     zox_setv(character, Invisible, 1);
     const entity skeleton = get_skeleton(world, character);
-    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    const entity head_camera = zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
-    if (zox_valid(head_camera)) {
-        zox_setv(head_camera, LocalRotation3D, euler_to_quaternion((float3) { -0.85f, is_camera_positive_z ? M_PI : 0, 0 }));
-    }
+    zox_tst_head_camera_pitch(world, skeleton, -0.85f);
     if (zox_tst_town_view_stage == 1) {
         if (zox_current_time - zox_tst_town_view_time < 6) {
             return 0;

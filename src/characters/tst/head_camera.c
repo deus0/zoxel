@@ -5,15 +5,9 @@
 byte zox_tst_head_camera_stage = 0;
 double zox_tst_head_camera_time = 0;
 
-static inline void zox_tst_head_camera_pitch(ecs* world, float pitch) {
-    const entity character = zox_tst_player_character(world);
-    const entity skeleton = get_skeleton(world, character);
-    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    const entity head_camera = zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
-    if (zox_valid(head_camera)) {
-        // as mouse look does (controllers3/sys/rotation.c), the camera turned round (is_camera_positive_z)
-        zox_setv(head_camera, LocalRotation3D, euler_to_quaternion((float3) { pitch, is_camera_positive_z ? M_PI : 0, 0 }));
-    }
+// the player's first person camera pitched, as mouse look does (controllers3/sys/rotation.c)
+static inline void zox_tst_head_camera_look(ecs* world, float pitch) {
+    zox_tst_head_camera_pitch(world, get_skeleton(world, zox_tst_player_character(world)), pitch);
 }
 
 byte zox_tst_head_camera_ready(ecs* world) {
@@ -30,7 +24,7 @@ byte zox_tst_head_camera_ready(ecs* world) {
         return 0;
     }
     const float pitch = zox_tst_head_camera_stage <= 2 ? 1.2f : -1.2f;
-    zox_tst_head_camera_pitch(world, pitch);
+    zox_tst_head_camera_look(world, pitch);
     if (zox_current_time - zox_tst_head_camera_time < 1) {
         return 0;
     }

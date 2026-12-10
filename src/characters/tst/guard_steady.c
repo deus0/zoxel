@@ -13,8 +13,7 @@ int zox_tst_guard_steady_stable = 0;
 
 static inline byte zox_tst_guard_steady_hand(ecs* world, entity skeleton, float3* seen, float* reach) {
     const entity shoulder = zox_get_link(world, skeleton, ShoulderBoneLink);
-    const entity head = zox_get_link(world, skeleton, HeadBoneLink);
-    const entity camera = zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
+    const entity camera = zox_tst_head_camera(world, skeleton);
     ik_arm arm;
     if (!zox_valid(camera) || !zox_valid(shoulder) || !ik_arm_find(world, shoulder, &arm)) {
         return 0;

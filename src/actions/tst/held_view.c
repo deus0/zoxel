@@ -29,8 +29,7 @@ byte zox_tst_held_view_ready(ecs* world) {
     }
     const entity character = zox_tst_player_character(world);
     const entity skeleton = get_skeleton(world, character);
-    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    const entity camera = zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
+    const entity camera = zox_tst_head_camera(world, skeleton);
     const entity hand = zox_valid(skeleton) ? zox_get_link(world, skeleton, HandBoneLink) : 0;
     const entity shoulder = zox_valid(skeleton) ? zox_get_link(world, skeleton, ShoulderBoneLink) : 0;
     const float weight = zox_valid(shoulder) && zox_has(shoulder, IKWeight) ? zox_getv(shoulder, IKWeight) : 0;
@@ -47,7 +46,7 @@ byte zox_tst_held_view_ready(ecs* world) {
     const float pitch = zox_tst_hv_pitches[zox_tst_hv_view] * degrees_to_radians;
     const float4 look = euler_to_quaternion((float3) { pitch, is_camera_positive_z ? M_PI : 0, 0 });
     zox_setv(camera, LocalRotation3D, look);
-    const float4 world_look = quaternion_rotate(zox_getv(head, Rotation3D), look);
+    const float4 world_look = quaternion_rotate(zox_getv(zox_get_parent(world, camera), Rotation3D), look);
     const byte view_ready = fabsf(float4_dot(world_look, zox_getv(camera, Rotation3D))) > 0.9999f;
     if (zox_screenshot_request[0] || zox_current_time - zox_tst_hv_time < 0.1 || weight < 0.999f || !view_ready) {
         return 0;

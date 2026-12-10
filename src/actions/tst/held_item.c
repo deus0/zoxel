@@ -48,11 +48,7 @@ byte zox_tst_held_item_ready(ecs* world) {
     }
     // look a little down at the hand
     const entity skeleton = get_skeleton(world, character);
-    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    const entity head_camera = zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
-    if (zox_valid(head_camera)) {
-        zox_setv(head_camera, LocalRotation3D, euler_to_quaternion((float3) { -0.35f, is_camera_positive_z ? M_PI : 0, 0 }));
-    }
+    zox_tst_head_camera_pitch(world, skeleton, -0.35f);
     const entity hand = zox_valid(skeleton) ? zox_get_link(world, skeleton, HandBoneLink) : 0;
     zox_tst_held_mesh = zox_valid(hand) ? zox_get_child_by_id(world, hand, zox_id(HeldAction)) : 0;
     zox_tst_waiting = "the held cookie";

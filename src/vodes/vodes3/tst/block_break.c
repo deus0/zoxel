@@ -275,7 +275,7 @@ static void play_break_setup(void) {
 static byte play_break_ready(ecs* world) {
     if (!zox_tst_player_spawn_ready(world)) return 0;
     const entity player = zox_tst_player_character(world);
-    const entity camera = zox_tst_wind_camera(world, zox_get_link(world, player, SkeletonLink));
+    const entity camera = zox_tst_head_camera(world, zox_get_link(world, player, SkeletonLink));
     if (!zox_valid(camera) || zox_screenshot_request[0]) return 0;
     zox_tst_waiting = play_break_phase ? "the punched block to clear the player view" : "an exposed terrain face in the player view";
     if (play_break_phase == 3) return 1;

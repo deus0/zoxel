@@ -1,5 +1,5 @@
 // tst: swing_motion, placing a block and eating swing the arm as themselves, not a punch (bones/ik/sys/swing.c)
-//  - the bare skeleton and camera from punch_motion: no game, realm, player, body meshes or animation-time waits
+//  - the arm skeleton fixture (arm_skeleton.c): no game, realm, player, body meshes or animation-time waits
 //  - direct production poses and IK at the place's lift and set-down, and the eat's mouth phase
 //  - run: bash bsh/tst.sh swing_motion
 float zox_tst_place_guard_up = 0;
@@ -46,11 +46,11 @@ static byte zox_tst_place_sample(ecs* world, entity skeleton, entity shoulder, f
 }
 
 static inline void zox_tst_swing_solve(ecs* world, swing_pose pose) {
-    const skeleton_now now = skeleton_now_get(world, zox_tst_punch_skeleton);
+    const skeleton_now now = skeleton_now_get(world, zox_tst_arm_skeleton);
     const float4 head_rotation = quaternion_from_axis_angle(float3_up, M_PI);
     const float3 look = float4_rotate_float3(head_rotation, float3_backward);
-    swing_arm_target(world, &now, zox_tst_punch_shoulder, head_rotation, look, -1, pose,
-        zox_getv(zox_tst_punch_camera, Position3D));
+    swing_arm_target(world, &now, zox_tst_arm_shoulder, head_rotation, look, -1, pose,
+        zox_getv(zox_tst_arm_camera, Position3D));
     zox_run(world, zox_id(arm_ik_system));
     zox_run(world, zox_id(transform3_children_system));
 }
@@ -58,7 +58,7 @@ static inline void zox_tst_swing_solve(ecs* world, swing_pose pose) {
 static inline void zox_tst_swing_pose_sample(ecs* world, byte kind, float phase) {
     zox_tst_swing_solve(world, swing_pose_at(&swings[kind], phase, swing_guard));
     float up, out;
-    if (!zox_tst_place_sample(world, zox_tst_punch_skeleton, zox_tst_punch_shoulder, &up, &out)) {
+    if (!zox_tst_place_sample(world, zox_tst_arm_skeleton, zox_tst_arm_shoulder, &up, &out)) {
         return;
     }
     if (kind == zox_swing_place && phase < 0.3f) {
@@ -67,7 +67,7 @@ static inline void zox_tst_swing_pose_sample(ecs* world, byte kind, float phase)
         zox_tst_place_set_up = float_min(zox_tst_place_set_up, up);
         zox_tst_place_set_out = float_max(zox_tst_place_set_out, out);
     } else {
-        const float from_head = zox_tst_eat_from_head(world, zox_tst_punch_skeleton, zox_tst_punch_shoulder);
+        const float from_head = zox_tst_eat_from_head(world, zox_tst_arm_skeleton, zox_tst_arm_shoulder);
         if (from_head < zox_tst_eat_mouth) {
             zox_tst_eat_mouth = from_head;
             zox_tst_eat_mouth_up = up;
@@ -83,12 +83,12 @@ byte zox_tst_swing_motion_ready(ecs* world) {
 }
 
 void zox_tst_swing_motion_check(ecs* world) {
-    zox_tst_punch_spawn(world);
+    zox_tst_arm_skeleton_spawn(world, 0);
     zox_tst_swing_solve(world, swing_guard);
     float up, out;
-    zox_tst_place_seen = zox_tst_place_sample(world, zox_tst_punch_skeleton, zox_tst_punch_shoulder, &up, &out);
+    zox_tst_place_seen = zox_tst_place_sample(world, zox_tst_arm_skeleton, zox_tst_arm_shoulder, &up, &out);
     zox_tst_place_guard_up = up;
-    zox_tst_eat_guard = zox_tst_eat_from_head(world, zox_tst_punch_skeleton, zox_tst_punch_shoulder);
+    zox_tst_eat_guard = zox_tst_eat_from_head(world, zox_tst_arm_skeleton, zox_tst_arm_shoulder);
     zox_tst_swing_pose_sample(world, zox_swing_place, 0.15f);
     zox_tst_swing_pose_sample(world, zox_swing_place, 0.55f);
     for (float phase = 0.45f; phase <= 0.8f; phase += 0.05f) {
@@ -109,5 +109,5 @@ void zox_tst_swing_motion_check(ecs* world) {
 
 void zox_tsts_swing_motion(ecs* world) {
     zox_tst_add("swing_motion", zox_tst_swing_motion_ready, zox_tst_swing_motion_check, 30);
-    zox_tst_set_setup("swing_motion", zox_tst_world_setup, 1);
+    zox_tst_set_setup("swing_motion", NULL, 1);
 }

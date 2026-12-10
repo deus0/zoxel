@@ -47,11 +47,7 @@ byte zox_tst_sky_clouds_ready(ecs* world) {
     zox_setv(character, Invisible, 1);
     // look up: the camera under the head bone is what mouse look pitches (controllers3/sys/rotation.c)
     const entity skeleton = get_skeleton(world, character);
-    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    const entity head_camera = zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
-    if (zox_valid(head_camera)) {
-        zox_setv(head_camera, LocalRotation3D, euler_to_quaternion((float3) { 0.5f, is_camera_positive_z ? M_PI : 0, 0 }));
-    }
+    zox_tst_head_camera_pitch(world, skeleton, 0.5f);
     zox_tst_progress(zox_current_time - zox_tst_clouds_time);
     if (zox_tst_clouds_stage == 1) {
         const entity realm = zox_get_link(world, character, RealmLink);
