@@ -31,8 +31,6 @@
  *  structural changes during cleanup, so they queue the callback instead.
  */
 
-typedef void (*zox_unlink_fun)(ecs* world, entity e, entity target);
-
 typedef struct {
     zox_unlink_fun callback;
     entity e;
@@ -88,9 +86,6 @@ void zox_on_unlink_internal(
         .ctx = (void*) callback
     });
 }
-
-#define zox_on_unlink(callback, T) \
-    zox_on_unlink_internal(world, zox_id(T), callback)
 
 // Calls queued unlink callbacks, events queued during these run next frame
 //  - multi threaded, it runs on every worker (no query terms), only the first stage's runs the callbacks

@@ -171,7 +171,10 @@ while IFS= read -r line || [[ -n $line ]]; do
         module=$(owner_of "$path")
         name=${path##*/}
         [[ $name == component_types.c || $name == component_ids.c || $name == spinlock_type.c ]] && shared=1 || shared=0
-        [[ ( $path == src/_/maths/* && $name != zox_rand.c ) || $module == src/maths ]] && is_maths=1 || is_maths=0
+        [[ $module == src/maths ||
+            ( $path == src/_/* && $path != src/_/flecs/mcr/* && $path != src/_/tst/* &&
+                $path != src/_/flecs/fun/spinlock_inline.c && $path != src/_/sta/direction.c && $name != zox_rand.c ) ||
+            $path == src/_/flecs/mcr/children.c || $path == src/_/flecs/mcr/prefab.c ]] && is_maths=1 || is_maths=0
     elif [[ -n $module ]]; then
         if (( is_maths )); then
             if [[ -z ${maths_files[$module]:-} ]]; then
@@ -359,7 +362,7 @@ while IFS= read -r path; do
     scan=$(< "$path")
     scan=${scan//[^A-Za-z0-9_]/ }
     for word in $scan; do reference_words[$word]=1; done
-done < <(find src/transforms -type f -name '*.c' -print)
+done < <(find "${roots[@]}" -type f -name '*.c' -print)
 for name in "${!entry_definition[@]}"; do
     [[ -z ${reference_words[$name]:-} ]] || required[$name]=1
 done
@@ -402,6 +405,7 @@ for module in "${output_modules[@]}"; do
     body=${output[$module]}
     body=${body%$'\n'}
     while IFS= read -r line || [[ -n $line ]]; do
+        line="${line%"${line##*[![:space:]]}"}"
         printf '%s %s\n' "$module" "$line"
     done <<< "$body"
 done

@@ -8,10 +8,10 @@ void zox_sdl_vulkan_found(SDL_Window* window);
 #include "com/_.c"
 #include "windows/_.c"
 #include "set/_.c"
+#include "pre/_.c"
 #ifdef zox_headless
     #include "headless/_.c"
 #endif
-#include "pre/_.c"
 #include "fun/lifecycle.c"
 #ifdef zox_sdl
     #include "sdl/_.c"

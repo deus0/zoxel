@@ -1,3 +1,6 @@
+typedef ecs_entity_t (*entity_fun)(ecs *, ecs_entity_t);
+extern unsigned int zox_stats_arrayds_mallocs, zox_stats_arrayds_exists;
+
 #define zoxc_arrayd_with_remove(T, type)\
     zoxc_arrayd(T, type)\
     zoxc_arrayd_removes(T, type)
@@ -58,3 +61,25 @@
     zoxd_arrayd(T) \
     entity_array_d_add(component_ids_entities, ecs_id(T)); \
     zox_observe(on_destroyed_##T, EcsOnRemove, [in] T)
+
+
+#define zoxc_entitiesw(T) \
+    zoxc_arrayd(T, entity)
+
+#define zoxd_entitiesw(T) \
+    extern entity_array_d* component_ids_entities; \
+    zoxd_arrayd(T) \
+    entity_array_d_add(component_ids_entities, ecs_id(T));
+
+#define zox_component_parented(T) \
+    zoxc_entity(T) \
+    void on_destroyed_##T(iter *it) { \
+        zox_sys_world() \
+        zox_sys_begin() \
+        zox_sys_out(T) \
+        for (int i = 0; i < it->count; i++) { \
+            zox_sys_o(T, component) \
+            zox_delete(component->value); \
+            component->value = 0; \
+        } \
+    }

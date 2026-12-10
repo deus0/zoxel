@@ -1,7 +1,6 @@
 #include "defines.c"
 #include "includes.c"
-#include "_/_.c"
-#define zox_core_implementation_visible
+#include "_/_.h"
 #ifdef zox_tests
 #include "controllers/tst/fixtures.h"
 #endif

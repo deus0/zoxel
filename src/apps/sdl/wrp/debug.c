@@ -1,50 +1,36 @@
-/*byte opengl_es_supported() {
-    byte is_supported = 0;
-    int num_render_drivers = SDL_GetNumRenderDrivers();
-#ifdef zoxel_debug_opengl
-    zox_log(" > found [%i] render drivers\n", num_render_drivers)
-#endif
-    for (int i = 0; i < num_render_drivers; i++) {
-        SDL_RendererInfo info;
-        SDL_GetRenderDriverInfo(i, &info);
-        if (strstr(info.name, "opengles")) {
-#ifdef zoxel_debug_opengl
-            zox_log("     + render driver [%s]\n", info.name)
-#endif
-            is_supported = 1;
-        } else {
-#ifdef zoxel_debug_opengl
-            zox_log("     - render driver [%s]\n", info.name)
-#endif
+#if defined(zox_android) && defined(zox_tests)
+#include <sys/system_properties.h>
+
+void configure_android_test_arguments(int* argc, char*** argv) {
+    static char android_tst[PROP_VALUE_MAX];
+    static char android_vk_workers[PROP_VALUE_MAX];
+    static char android_vk_direct[PROP_VALUE_MAX];
+    static char android_vk_nocull[PROP_VALUE_MAX];
+    static char android_cpu_meshing[PROP_VALUE_MAX];
+    static char* android_argv[8];
+    if (__system_property_get("debug.zoxel.vk_workers", android_vk_workers) > 0) {
+        setenv("ZOX_VK_WORKERS", android_vk_workers, 1);
+    }
+    if (__system_property_get("debug.zoxel.vk_direct", android_vk_direct) > 0) {
+        setenv("ZOX_VK_DIRECT", android_vk_direct, 1);
+    }
+    if (__system_property_get("debug.zoxel.vk_nocull", android_vk_nocull) > 0) {
+        setenv("ZOX_VK_NOCULL", android_vk_nocull, 1);
+    }
+    const byte cpu_meshing = __system_property_get("debug.zoxel.cpu_meshing", android_cpu_meshing) > 0;
+    if (__system_property_get("debug.zoxel.tst", android_tst) > 0) {
+        android_argv[0] = (*argv)[0];
+        android_argv[1] = "--tst";
+        android_argv[2] = android_tst;
+        android_argv[3] = "--autostart";
+        *argc = 4;
+        if (cpu_meshing) {
+            android_argv[(*argc)++] = "--cpu_meshing";
         }
+        android_argv[*argc] = NULL;
+        *argv = android_argv;
     }
-    return is_supported;
 }
+#endif
 
-void print_supported_renderers() {
-    const int num_render_drivers = SDL_GetNumRenderDrivers();
-    zox_log(" > found [%i] render drivers\n", num_render_drivers)
-    for (int i = 0; i < num_render_drivers; i++) {
-        SDL_RendererInfo info;
-        SDL_GetRenderDriverInfo(i, &info);
-        zox_log("     + render driver [%s]\n", info.name)
-    }
-}*/
-
-void print_sdl() {
-    /*zox_logv("> sdl");
-    zox_logv("     + platform:     %s", SDL_GetPlatform());
-    zox_logv("     + cpu count:    %d", SDL_GetCPUCount());
-    zox_logv("     + ram:          %d MB", SDL_GetSystemRAM());
-    zox_logv("     + sse:          %s", (SDL_HasSSE() ? "true" : "false"));
-    zox_logv("     + sse2:         %s", (SDL_HasSSE2() ? "true" : "false"));
-    zox_logv("     + sse3:         %s", (SDL_HasSSE3() ? "true" : "false"));
-    zox_logv("     + sse4.1:       %s", (SDL_HasSSE41() ? "true" : "false"));
-    zox_logv("     + sse4.2:       %s", (SDL_HasSSE42() ? "true" : "false"));*/
-    /*SDL_version compiled;
-    SDL_version linked;
-    SDL_VERSION(&compiled);
-    SDL_GetVersion(&linked);
-    zox_logv("     + compiled SDL version   [%d.%d.%d]", compiled.major, compiled.minor, compiled.patch);
-    zox_logv("     + linking SDL version    [%d.%d.%d]", linked.major, linked.minor, linked.patch);*/
-}
+void print_sdl() { }

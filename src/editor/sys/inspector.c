@@ -32,27 +32,52 @@ color get_inspector_row_outline(byte type) {
         case zox_type_byte:
         case zox_type_byte2:
         case zox_type_byte3:
+        case zox_type_byte4:
             return inspector_row_tint(color_red);
+        case zox_type_sbyte:
+        case zox_type_sbyte2:
+        case zox_type_sbyte3:
         case zox_type_int:
         case zox_type_int2:
         case zox_type_int3:
+        case zox_type_int4:
+        case zox_type_gint:
+        case zox_type_gint2:
+        case zox_type_gchar:
             return inspector_row_tint(color_blue);
+        case zox_type_ushort:
+        case zox_type_ushort2:
+        case zox_type_ushort3:
         case zox_type_uint:
         case zox_type_uint2:
+        case zox_type_uint3:
+        case zox_type_guint:
+        case zox_type_guint2:
+        case zox_type_gsize:
+        case zox_type_gsizei:
             return inspector_row_tint(color_green);
         case zox_type_float:
         case zox_type_float2:
         case zox_type_float3:
         case zox_type_float4:
+        case zox_type_float6:
+        case zox_type_float3x3:
+        case zox_type_float4x4:
         case zox_type_double:
         case zox_type_double2:
         case zox_type_double3:
+        case zox_type_double4:
         case zox_type_lint:
+        case zox_type_ulong:
+        case zox_type_Ray:
             return inspector_row_tint(color_white);
         case zox_type_color:
         case zox_type_color_rgb:
             return inspector_row_tint(color_yellow);
         case zox_type_entity:
+        case zox_type_entity2:
+        case zox_type_entity3:
+        case zox_type_entity4:
         case zox_type_entities:
             return inspector_row_tint(color_purple);
         default:

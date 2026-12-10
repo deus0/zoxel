@@ -6,26 +6,42 @@
 
 #include <math.h>
 #include "logs/interface.c"
+#include "types/types.c"
+#include "dat/dynamic_array.c"
+#include "dat/zero_memory.c"
 #include "flecs/fun/spinlock_inline.c"
 #include "flecs/mcr/memory.c"
 #include "flecs/mcr/entity_access.c"
+#include "flecs/mcr/ids.c"
+#include "flecs/mcr/entity_interface.c"
 #include "flecs/mcr/get.c"
 #include "flecs/mcr/set.c"
 #include "flecs/mcr/mut.c"
 #include "flecs/mcr/delete.c"
+#include "flecs/mcr/components.c"
+#include "flecs/mcr/override.c"
+#include "flecs/mcr/dest.c"
+#include "flecs/mcr/query.c"
 #include "flecs/mcr/fields.c"
 #include "flecs/mcr/filters.c"
 #include "flecs/mcr/hooks.c"
 #include "flecs/mcr/observer_registration.c"
 #include "flecs/mcr/module_registration.c"
-#include "flecs/mcr/entity_interface.c"
 #include "flecs/mcr/dirty.c"
-#include "flecs/dat/phase_interface.c"
-#include "tst/check.c"
+#include "flecs/com/fixed_string.c"
+#include "flecs/fun/count.c"
+#include "flecs/comm/state.c"
+#include "flecs/comm/hashmap.c"
+#include "flecs/sys/increment_system.c"
+#include "maths/dat/float6.c"
+#include "maths/dat/uint2.c"
+#include "maths/dat/double3.c"
+#include "flecs/dat/pipelines.c"
 #include "../collections/arrays/arrayd.c"
 #include "../collections/arrays/arrayd_helper.c"
 #include "flecs/comm/entities.c"
 #include "flecs/comm/entities_child.c"
+#include "flecs/comm/lookups.c"
 
 zoxc_extern(stub_byte, byte);
 typedef struct {
@@ -40,6 +56,26 @@ typedef struct {
     byte x, y, z, w;
 } byte4;
 zoxc_extern(stub_byte4, byte4);
+typedef signed char sbyte;
+zoxc_extern(stub_sbyte, sbyte);
+typedef struct {
+    sbyte x, y;
+} sbyte2;
+zoxc_extern(stub_sbyte2, sbyte2);
+typedef struct {
+    sbyte x, y, z;
+} sbyte3;
+zoxc_extern(stub_sbyte3, sbyte3);
+typedef unsigned short ushort;
+zoxc_extern(stub_ushort, ushort);
+typedef struct {
+    ushort x, y;
+} ushort2;
+zoxc_extern(stub_ushort2, ushort2);
+typedef struct {
+    ushort x, y, z;
+} ushort3;
+zoxc_extern(stub_ushort3, ushort3);
 zoxc_extern(stub_int, int);
 typedef struct {
     int x, y;
@@ -59,22 +95,55 @@ typedef struct {
     unsigned int x, y;
 } uint2;
 zoxc_extern(stub_uint2, uint2);
+typedef struct {
+    unsigned int x, y, z;
+} uint3;
+zoxc_extern(stub_uint3, uint3);
 typedef int gint;
 zoxc_extern(stub_gint, gint);
+typedef struct {
+    gint x, y;
+} gint2;
+zoxc_extern(stub_gint2, gint2);
 typedef uint guint;
 zoxc_extern(stub_guint, guint);
 typedef struct {
     guint x, y;
 } guint2;
 zoxc_extern(stub_guint2, guint2);
+typedef char gchar;
+zoxc_extern(stub_gchar, gchar);
+typedef uint gsize;
+zoxc_extern(stub_gsize, gsize);
+typedef uint gsizei;
+zoxc_extern(stub_gsizei, gsizei);
 typedef int64_t lint;
 zoxc_extern(stub_lint, lint);
+typedef uint64_t ulong;
+zoxc_extern(stub_ulong, ulong);
 zoxc_extern(stub_float, float);
 zoxc_extern(stub_float2, float2);
 zoxc_extern(stub_float3, float3);
 zoxc_extern(stub_float4, float4);
 zoxc_extern(stub_float6, float6);
+typedef struct {
+    float3 x, y, z;
+} float3x3;
+zoxc_extern(stub_float3x3, float3x3);
+zoxc_extern(stub_float4x4, float4x4);
 zoxc_extern(stub_double, double);
+typedef struct {
+    double x, y;
+} double2;
+zoxc_extern(stub_double2, double2);
+typedef struct {
+    double x, y, z;
+} double3;
+zoxc_extern(stub_double3, double3);
+typedef struct {
+    double x, y, z, w;
+} double4;
+zoxc_extern(stub_double4, double4);
 typedef struct {
     byte r, g, b, a;
 } color;
@@ -94,15 +163,20 @@ typedef struct {
 } entity3;
 zoxc_extern(stub_entity3, entity3);
 typedef struct {
+    entity x, y, z, w;
+} entity4;
+zoxc_extern(stub_entity4, entity4);
+typedef struct {
     int length;
     entity* value;
 
 } entities;
 zoxc_extern(stub_entities, entities);
-typedef unsigned short ushort;
-zoxc_extern(stub_ushort, ushort);
-typedef uint64_t ulong;
-zoxc_extern(stub_ulong, ulong);
+typedef struct {
+    float3 origin;
+    float3 normal;
+} Ray;
+zoxc_extern(stub_Ray, Ray);
 zox_tag_extern(ZoxSystem);
 zox_tag_extern(Disabled);
 zoxc_extern(Invisible, byte);
@@ -170,9 +244,6 @@ typedef struct {
     float3 normal;
     float distance;
 } plane;
-typedef struct {
-    double x, y, z;
-} double3;
 typedef struct { entity *data; size_t capacity; size_t size;} entity_array_d;
 entity_array_d *create_entity_array_d(size_t initial_capacity);
 typedef struct { float2 *data; size_t capacity; size_t size;} float2_array_d;
@@ -202,6 +273,10 @@ void initialize_DoubleData(DoubleData *ptr, int length);
 void int_array_d_add(int_array_d *dynamic_array, int array_entry);
 byte int_array_d_has(int_array_d *dynamic_array, int value);
 int int_array_d_index(int_array_d *dynamic_array, int value);
+typedef struct {
+    int length;
+    byte* value;
+} text;
 void main_loop(ecs *world);
 void process_arguments_flecs(ecs *world, char **args, int count);
 byte reverse_direction(byte d);
@@ -242,11 +317,51 @@ void zox_tst_set_exits(const char *name);
 void zox_tst_set_game(const char *name);
 typedef void (*zox_tst_setup_fun)();
 void zox_tst_set_setup(const char *name, zox_tst_setup_fun setup, byte menus);
+static const guint2 guint2_zero = { 0, 0 };
+static inline float3 color_rgb_to_float3(color_rgb input) {
+    return (float3) { input.r / 255.0f, input.g / 255.0f, input.b / 255.0f };
+}
+static inline color_rgb color_rgb_from_float3(float3 input) {
+    return (color_rgb) { (int) (input.x * 255.0f), (int) (input.y * 255.0f), (int) (input.z * 255.0f) };
+}
+static inline color color_rgb_to_color(color_rgb input) {
+    return (color) { input.r, input.g, input.b, 255 };
+}
+static inline color_rgb color_rgb_flip(color_rgb c) {
+    return (color_rgb) { 255 - c.r, 255 - c.g, 255 - c.b };
+}
 static const int2 int2_zero = { 0, 0 };
+static const int2 int2_one = { 1, 1 };
+static const int2 int2_two = { 2, 2 };
+static const int2 int2_four = { 4, 4 };
+static const int2 int2_hidden = { -666, -666 };
+static const int3 int3_zero = { 0, 0, 0 };
+static const int3 int3_chaos = { -666, -666, -666 };
+static const int3 int3_left = { -1, 0, 0 };
+static const int3 int3_right = { 1, 0, 0 };
+static const int3 int3_down = { 0, -1, 0 };
+static const int3 int3_up = { 0, 1, 0 };
+static const int3 int3_backward = { 0, 0, -1 };
+static const int3 int3_forward = { 0, 0, 1 };
+static const int2 int2_left_ = { -1, 0 };
+static const int2 int2_right_ = { 1, 0 };
+static const int2 int2_backward_ = { 0, -1 };
+static const int2 int2_forward_ = { 0, 1 };
+static const int4 int4_zero = { 0, 0, 0, 0 };
+static const byte2 byte2_zero = { 0, 0 };
+static const byte3 byte3_zero = { 0, 0, 0 };
+static const byte3 byte3_full = { 255, 255, 255 };
+static inline float clampf(const float v, const float lo, const float hi) {
+    return v < lo ? lo
+    : v > hi ? hi
+    : v;
+}
 static const float2 float2_zero = { 0.0f, 0.0f };
 static const float2 float2_half = { 0.5f, 0.5f };
 static const float2 float2_one = { 1.0f, 1.0f };
 static const float2 float2_centre = { 0.5f, 0.5f };
+static const float2 float2_top = { 0.5f, 1 };
+static const float2 float2_bottom = { 0.5f, 0 };
 static const float2 float2_left = { 0, 0.5f };
 static const float2 float2_right = { 1, 0.5f };
 static const float2 float2_bottom_left = { 0, 0 };
@@ -255,8 +370,14 @@ static const float2 float2_top_left = { 0, 1 };
 static const float2 float2_top_right = { 1, 1 };
 static const float3 float3_zero = { 0.0f, 0.0f, 0.0f };
 static const float3 float3_one = { 1.0f, 1.0f, 1.0f };
+static const float3 float3_halff = { 0.5f, 0.5f, 0.5f };
+static const float3 float3_left = { -1.0f, 0.0f, 0.0f };
 static const float3 float3_right = { 1.0f, 0.0f, 0.0f };
+static const float3 float3_down = { 0.0f, -1.0f, 0.0f };
 static const float3 float3_up = { 0.0f, 1.0f, 0.0f };
+static const float3 float3_backward = { 0.0f, 0.0f, -1.0f };
+static const float3 float3_forward = { 0.0f, 0.0f, 1.0f };
+static const float4 float4_zero = { 0.0f, 0.0f, 0.0f, 0.0f };
 static const float4 float4_identity = { 0.0f, 0.0f, 0.0f, 1.0f };
 static const float4x4 float4x4_zero = {
     { 0.0f, 0.0f, 0.0f, 0.0f },
@@ -276,11 +397,517 @@ static inline int int_min(int a, int b) {
 static inline byte float3_equals(float3 a, float3 b) {
     return a.x == b.x && a.y == b.y && a.z == b.z;
 }
+static inline entity zox_prefab_variant(ecs* world, entity base) {
+    entity e = ecs_new(world);
+    ecs_add_id(world, e, EcsPrefab);
+    ecs_add_id(world, e, (ECS_PAIR | ((((uint64_t)(EcsIsA)) << 32) + ((uint32_t)(base)))));
+    return e;
+}
+static inline byte zox_is_scene_root(ecs* world, entity e) {
+    return e != EcsFlecs && !ecs_get_parent(world, e) &&
+        !ecs_has_id(world, e, EcsModule) &&
+        !ecs_has_id(world, e, (ECS_PAIR | ((((uint64_t)(FLECS_IDEcsPolyID_)) << 32) + ((uint32_t)(EcsWildcard))))) &&
+        !ecs_has_id(world, e, FLECS_IDEcsComponentID_) &&
+        !ecs_has_id(world, e, EcsPhase) &&
+        !ecs_has_id(world, e, EcsPrefab) &&
+        !ecs_has_id(world, e, EcsDisabled);
+}
+static inline byte zox_is_parent(
+    ecs* world,
+    entity child,
+    entity parent)
+{
+
+
+
+
+
+    return ecs_has_id(world, child, (ECS_PAIR | ((((uint64_t)(EcsChildOf)) << 32) + ((uint32_t)(parent)))));
+
+}
+static inline uint zox_get_children_count(
+    ecs* world,
+    entity parent)
+{
+    if (!(parent && ecs_is_alive(world, parent))) {
+        return 0;
+    }
+    uint count = 0;
+    iter it = ecs_children(world, parent);
+    while (ecs_children_next(&it)) {
+        count += it.count;
+    }
+    return count;
+}
+static inline uint zox_get_children_count_by_id(
+    ecs* world,
+    entity parent,
+    entity id)
+{
+    if (!ecs_is_alive(world, parent)) {
+        return 0;
+    }
+    uint count = 0;
+    ecs_iter_t it = ecs_children(world, parent);
+    while (ecs_children_next(&it)) {
+        for (int i = 0; i < it.count; i++) {
+            entity e2 = it.entities[i];
+            if (ecs_has_id(world, e2, id)) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
+static inline uint zox_get_children(
+    ecs *world,
+    entity parent,
+    entity* entities,
+    uint capacity)
+{
+    if (!ecs_is_alive(world, parent)) {
+        return 0;
+    }
+    if (!entities || capacity <= 0) {
+        { if (0) zox_log_prefix(
+       ((void *)0)
+       , "", "[%s]'s No Capacity [zox_get_children]", ecs_get_name(world, parent)); };
+        return 0;
+    }
+    ecs_iter_t it = ecs_children(world, parent);
+    uint count = 0;
+    while (ecs_children_next(&it)) {
+        for (int i = 0; i < it.count; i++) {
+
+            if (count >= capacity) {
+                if (is_warn_capacity) {
+                    { if (0) zox_log_prefix(
+                   ((void *)0)
+                   , "", "[%s]'s Exceeded Capacity [%i] [zox_get_children] ", ecs_get_name(world, parent), capacity); };
+                }
+
+            } else {
+                entities[count] = it.entities[i];
+                count++;
+            }
+        }
+    }
+    return count;
+}
+static inline uint zox_get_children_by_id(
+    ecs *world,
+    entity parent,
+    entity* entities,
+    uint capacity,
+    entity id)
+{
+    if (!(parent && ecs_is_alive(world, parent))) {
+        return 0;
+    }
+    if (!entities || capacity <= 0) {
+        { if (0) zox_log_prefix(
+       ((void *)0)
+       , "", "[%s]'s No Capacity [zox_get_children_by_id]", ecs_get_name(world, parent)); };
+        return 0;
+    }
+    uint count = 0;
+    iter it = ecs_children(world, parent);
+    while (ecs_children_next(&it)) {
+        for (int i = 0; i < it.count; i++) {
+            entity e2 = it.entities[i];
+
+            if (count >= capacity) {
+                if (is_warn_capacity) {
+                    { if (0) zox_log_prefix(
+                   ((void *)0)
+                   , "", "[%s]'s Exceeded Capacity [%i] [zox_get_children_by_id] [id] %s", ecs_get_name(world, parent), capacity, ((id && ecs_is_valid(world, id)) ? ecs_get_name(world, id) : "Invalid")); };
+                }
+            } else {
+                if (ecs_has_id(world, e2, id)) {
+                    entities[count] = e2;
+                    count++;
+                }
+            }
+        }
+    }
+    return count;
+}
+static inline entity zox_get_child_by_index(
+    ecs* world,
+    entity parent,
+    uint index)
+{
+    if (!ecs_is_alive(world, parent)) {
+        { if (0) zox_log_prefix(
+       ((void *)0)
+       , "", "Cannot get children from invalid parent of index [%i]", index); };
+        return 0;
+    }
+    uint count = 0;
+    ecs_iter_t it = ecs_children(world, parent);
+    while (ecs_children_next(&it)) {
+        for (int i = 0; i < it.count; i++) {
+            entity e = it.entities[i];
+            if (count == index) {
+                return e;
+            }
+            count++;
+        }
+    }
+    return 0;
+}
+static inline entity zox_get_parent_root_recursive(
+    ecs *world,
+    entity parent,
+    entity child)
+{
+    if (!parent || !ecs_is_alive(world, parent)) {
+        return child;
+    }
+    return zox_get_parent_root_recursive(world, zox_get_parent(world, parent), parent);
+}
+static inline entity zox_get_parent_root(
+    ecs* world,
+    entity e)
+{
+    return zox_get_parent_root_recursive(
+        world,
+        zox_get_parent(world, e),
+        e);
+}
+static inline entity zox_get_parent_by_id(
+    ecs* world,
+    entity e,
+    entity id)
+{
+    if (!ecs_is_alive(world, e)) {
+        return 0;
+    }
+    entity parent = zox_get_parent(world, e);
+    if (!parent || !ecs_is_alive(world, parent)) {
+        return 0;
+    }
+    if (ecs_has_id(world, parent, id)) {
+        return parent;
+    } else {
+        return zox_get_parent_by_id(world, parent, id);
+    }
+}
+typedef struct {
+    int length;
+    const entity* value;
+} ordered_children;
+static inline ordered_children zox_get_ordered_children(
+    ecs* world,
+    entity parent)
+{
+    if (!(parent && ecs_is_valid(world, parent)) || !ecs_has_id(world, parent, EcsOrderedChildren)) {
+        return (ordered_children) { 0 };
+    }
+    const ecs_entities_t children = ecs_get_ordered_children(world, parent);
+    return (ordered_children) {
+        .length = children.count,
+        .value = children.ids
+    };
+}
+static inline void zox_table_family(ecs* world, ecs_table_t* table, char* out) {
+    char* type = ecs_table_str(world, table);
+    int o = 0;
+    byte in_pair = 0, after_comma = 0;
+    for (int i = 0; type && type[i] && o < 2048 - 2; i++) {
+        const char c = type[i];
+        if (c == '(') {
+            in_pair = 1;
+            after_comma = 0;
+        } else if (c == ')') {
+            in_pair = 0;
+            if (after_comma) {
+                out[o++] = '*';
+            }
+            after_comma = 0;
+        } else if (c == ',' && in_pair) {
+            out[o++] = c;
+            after_comma = 1;
+            continue;
+        }
+        if (!after_comma) {
+            out[o++] = c;
+        }
+    }
+    out[o] = 0;
+    ecs_os_api.free_(type);
+}
+typedef struct {
+    ecs_id_t id;
+    uint adds;
+    uint removes;
+} ZoxIdCount;
+static inline void zox_count_id_in(ZoxIdCount* counts, ecs_iter_t* it) {
+    const ecs_id_t id = it->event_id;
+    uint slot = (uint) ((id * 2654435761u) ^ (id >> 32)) % 4096;
+    for (int probe = 0; probe < 64; probe++) {
+        ZoxIdCount* c = &counts[(slot + probe) % 4096];
+        if (!c->id || c->id == id) {
+            c->id = id;
+            if (it->event == EcsOnAdd) {
+                c->adds += it->count;
+            } else {
+                c->removes += it->count;
+            }
+            return;
+        }
+    }
+}
+static inline ecs_id_t zox_isa_id(entity prefab) {
+    return (ECS_PAIR | ((((uint64_t)(EcsIsA)) << 32) + ((uint32_t)(prefab))));
+}
+static inline ecs_id_t zox_parent_id_non_fragment() {
+    return FLECS_IDEcsParentID_;
+}
+static inline int zox_get_ids_count(
+    ecs* world,
+    entity e)
+{
+    const ecs_type_t* type = ecs_get_type(world, e);
+    return type ? type->count : 0;
+}
+static inline entity zox_get_id_at(
+    ecs* world,
+    entity e,
+    int index)
+{
+    const ecs_type_t* type = ecs_get_type(world, e);
+    return type && index >= 0 && index < type->count ? type->array[index] : 0;
+}
+static inline entity zox_id_component(entity id) {
+    return id & (~(0xFFull << 60));
+}
+static inline entity zox_pair_first(
+    ecs* world,
+    entity pair)
+{
+    return ecs_get_alive(world, (((uint32_t)((pair & (~(0xFFull << 60))) >> 32))));
+}
+static inline entity zox_pair_second(
+    ecs* world,
+    entity pair)
+{
+    return ecs_get_alive(world, (((uint32_t)(pair))));
+}
+static inline uint zox_component_size(
+    ecs* world,
+    entity component)
+{
+    const EcsComponent* data = (const EcsComponent*) (((const EcsComponent*)(ecs_get_id(world, component, FLECS_IDEcsComponentID_))));
+    return data ? data->size : 0;
+}
+static inline int zox_get_tables_count(ecs* world) {
+    const ecs_world_info_t* info = ecs_get_world_info(world);
+    return info ? info->table_count : 0;
+}
+void initialize_component_ids_byte(void);
+void dispose_component_ids_byte(void);
+byte is_component_type_byte(entity id);
+uint get_type_label_byte(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_byte2(void);
+void dispose_component_ids_byte2(void);
+byte is_component_type_byte2(entity id);
+uint get_type_label_byte2(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_byte3(void);
+void dispose_component_ids_byte3(void);
+byte is_component_type_byte3(entity id);
+uint get_type_label_byte3(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_byte4(void);
+void dispose_component_ids_byte4(void);
+byte is_component_type_byte4(entity id);
+uint get_type_label_byte4(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_sbyte(void);
+void dispose_component_ids_sbyte(void);
+byte is_component_type_sbyte(entity id);
+uint get_type_label_sbyte(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_sbyte2(void);
+void dispose_component_ids_sbyte2(void);
+byte is_component_type_sbyte2(entity id);
+uint get_type_label_sbyte2(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_sbyte3(void);
+void dispose_component_ids_sbyte3(void);
+byte is_component_type_sbyte3(entity id);
+uint get_type_label_sbyte3(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_ushort(void);
+void dispose_component_ids_ushort(void);
+byte is_component_type_ushort(entity id);
+uint get_type_label_ushort(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_ushort2(void);
+void dispose_component_ids_ushort2(void);
+byte is_component_type_ushort2(entity id);
+uint get_type_label_ushort2(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_ushort3(void);
+void dispose_component_ids_ushort3(void);
+byte is_component_type_ushort3(entity id);
+uint get_type_label_ushort3(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_int(void);
+void dispose_component_ids_int(void);
+byte is_component_type_int(entity id);
+uint get_type_label_int(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_int2(void);
+void dispose_component_ids_int2(void);
+byte is_component_type_int2(entity id);
+uint get_type_label_int2(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_int3(void);
+void dispose_component_ids_int3(void);
+byte is_component_type_int3(entity id);
+uint get_type_label_int3(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_int4(void);
+void dispose_component_ids_int4(void);
+byte is_component_type_int4(entity id);
+uint get_type_label_int4(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_uint(void);
+void dispose_component_ids_uint(void);
+byte is_component_type_uint(entity id);
+uint get_type_label_uint(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_uint2(void);
+void dispose_component_ids_uint2(void);
+byte is_component_type_uint2(entity id);
+uint get_type_label_uint2(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_uint3(void);
+void dispose_component_ids_uint3(void);
+byte is_component_type_uint3(entity id);
+uint get_type_label_uint3(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_gint(void);
+void dispose_component_ids_gint(void);
+byte is_component_type_gint(entity id);
+uint get_type_label_gint(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_gint2(void);
+void dispose_component_ids_gint2(void);
+byte is_component_type_gint2(entity id);
+uint get_type_label_gint2(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_guint(void);
+void dispose_component_ids_guint(void);
+byte is_component_type_guint(entity id);
+uint get_type_label_guint(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_guint2(void);
+void dispose_component_ids_guint2(void);
+byte is_component_type_guint2(entity id);
+uint get_type_label_guint2(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_gchar(void);
+void dispose_component_ids_gchar(void);
+byte is_component_type_gchar(entity id);
+uint get_type_label_gchar(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_gsize(void);
+void dispose_component_ids_gsize(void);
+byte is_component_type_gsize(entity id);
+uint get_type_label_gsize(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_gsizei(void);
+void dispose_component_ids_gsizei(void);
+byte is_component_type_gsizei(entity id);
+uint get_type_label_gsizei(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_lint(void);
+void dispose_component_ids_lint(void);
+byte is_component_type_lint(entity id);
+uint get_type_label_lint(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_ulong(void);
+void dispose_component_ids_ulong(void);
+byte is_component_type_ulong(entity id);
+uint get_type_label_ulong(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_float(void);
+void dispose_component_ids_float(void);
+byte is_component_type_float(entity id);
+uint get_type_label_float(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_float2(void);
+void dispose_component_ids_float2(void);
+byte is_component_type_float2(entity id);
+uint get_type_label_float2(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_float3(void);
+void dispose_component_ids_float3(void);
+byte is_component_type_float3(entity id);
+uint get_type_label_float3(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_float4(void);
+void dispose_component_ids_float4(void);
+byte is_component_type_float4(entity id);
+uint get_type_label_float4(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_float6(void);
+void dispose_component_ids_float6(void);
+byte is_component_type_float6(entity id);
+uint get_type_label_float6(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_float3x3(void);
+void dispose_component_ids_float3x3(void);
+byte is_component_type_float3x3(entity id);
+uint get_type_label_float3x3(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_float4x4(void);
+void dispose_component_ids_float4x4(void);
+byte is_component_type_float4x4(entity id);
+uint get_type_label_float4x4(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_double(void);
+void dispose_component_ids_double(void);
+byte is_component_type_double(entity id);
+uint get_type_label_double(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_double2(void);
+void dispose_component_ids_double2(void);
+byte is_component_type_double2(entity id);
+uint get_type_label_double2(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_double3(void);
+void dispose_component_ids_double3(void);
+byte is_component_type_double3(entity id);
+uint get_type_label_double3(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_double4(void);
+void dispose_component_ids_double4(void);
+byte is_component_type_double4(entity id);
+uint get_type_label_double4(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_color(void);
+void dispose_component_ids_color(void);
+byte is_component_type_color(entity id);
+uint get_type_label_color(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_color_rgb(void);
+void dispose_component_ids_color_rgb(void);
+byte is_component_type_color_rgb(entity id);
+uint get_type_label_color_rgb(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_entity(void);
+void dispose_component_ids_entity(void);
+byte is_component_type_entity(entity id);
+uint get_type_label_entity(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_entity2(void);
+void dispose_component_ids_entity2(void);
+byte is_component_type_entity2(entity id);
+uint get_type_label_entity2(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_entity3(void);
+void dispose_component_ids_entity3(void);
+byte is_component_type_entity3(entity id);
+uint get_type_label_entity3(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_entity4(void);
+void dispose_component_ids_entity4(void);
+byte is_component_type_entity4(entity id);
+uint get_type_label_entity4(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_entities(void);
+void dispose_component_ids_entities(void);
+byte is_component_type_entities(entity id);
+uint get_type_label_entities(ecs* world, entity e, entity id, char* b, uint s, uint i);
+void initialize_component_ids_Ray(void);
+void dispose_component_ids_Ray(void);
+byte is_component_type_Ray(entity id);
+uint get_type_label_Ray(ecs* world, entity e, entity id, char* b, uint s, uint i);
+extern byte zox_disable_process_skips;
+extern byte cpu_tier;
+extern byte running;
+byte entity_array_d_has(entity_array_d* dynamic_array, entity value);
+int entity_array_d_index(entity_array_d* dynamic_array, entity value);
+#include "tst/check.c"
+#include "flecs/mcr/entity_interface.c"
+#include "flecs/mcr/instance.c"
+#include "flecs/mcr/disable.c"
+#include "flecs/mcr/pair.c"
+#include "sta/dirty.c"
+#include "sta/direction.c"
+#include "sta/renderers.c"
 
 #include "maths/fun/zox_rand.c"
-#include "flecs/mcr/system_interface.c"
-#include "timing/interface.c"
+#include "flecs/mcr/systems.c"
+#include "timing/mcr/_.c"
 #include "timing/_.h"
+#include "timing/timers/_.h"
+#include "args/_.h"
+#include "events/_.h"
+#include "events/mcr/names.c"
+#include "events/dat/debug_label_event.c"
 
 void import_core(ecs* world);
 #endif

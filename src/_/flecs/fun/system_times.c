@@ -51,8 +51,6 @@ int zox_worker_count(ecs* world) {
 // Table families: tables grouped by their type with each pair's target as *, i.e. (ChildOf,*)
 //  - a family with many tables is fragmenting: a pair (ChildOf, IsA, a link) with many targets
 //  - fills families (signatures) and counts, most tables first, returns how many families, total tables
-#define zox_table_family_length 2048
-
 static int zox_compare_pointers(const void* a, const void* b) {
     const uintptr_t x = *(const uintptr_t*) a, y = *(const uintptr_t*) b;
     return x < y ? -1 : x > y ? 1 : 0;

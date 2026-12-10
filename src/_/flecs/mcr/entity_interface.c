@@ -45,3 +45,78 @@
     #define zox_sys_get_name(e) \
         ecs_get_name(it->world, e)
 #endif
+
+
+extern unsigned char is_warn_capacity;
+extern unsigned int zox_children_capacity;
+
+#define zox_children_by_id(e, T) \
+    ecs_query_iter(world, ecs_query(world, { \
+        .terms = { \
+            { ecs_pair(zox_parent_query_id, e) }, \
+            { ecs_id(T) } \
+        } \
+    }))
+
+#define zox_query_next(it) \
+    ecs_query_next(&it)
+
+#define zox_getp(world, e) \
+    ecs_get_target(world, e, EcsIsA, 0)
+
+#define zox_is_prefab(e) \
+    ecs_has_id(world, e, EcsPrefab)
+
+#define zox_type_string(e) \
+    ecs_type_str(world, ecs_get_type(world, e))
+
+#define zox_sys_name() \
+    ecs_get_name(it->world, it->system)
+
+#define zox_set_name(e, name) \
+    ecs_set_name(world, e, name)
+
+#define zox_get_name_type(type) \
+    zox_get_name(ecs_id(type))
+
+#define zox_get_namespace(e) \
+    ecs_get_fullpath(world, e)
+
+#define zox_set_unique_name(e, name) \
+    zox_set_name_spawned(world, e, name)
+
+#define zox_set_name_e(e, name) \
+    zox_set_entity_name(world, e, name);
+
+void zox_set_entity_name(ecs* world, ecs_entity_t e, const char* name);
+
+#define zox_get_idv(e, id, T) \
+    (((zox_##T*) ecs_get_id(world, e, id))->value)
+
+#define zox_set_tag(e, T, is_tag) \
+    if (is_tag) { zox_add(e, T); } \
+    else { zox_remove(e, T); }
+
+#define zox_add_ordered_children(e) \
+    ecs_add_id(world, e, EcsOrderedChildren)
+
+void zox_each_add_id(ecs* world, ecs_entity_t with, ecs_entity_t tag);
+
+#define zox_each(world, id) ecs_each(world, id)
+#define zox_each_id(world, id) ecs_each_id(world, id)
+#define zox_each_next(it) ecs_each_next(&it)
+
+// Iterate every entity with T outside a system, including disabled entities but excluding prefabs.
+#define zox_each_begin(T) \
+    { iter each_it = zox_each(world, T); \
+    while (zox_each_next(each_it)) { \
+        for (int each_i = 0; each_i < each_it.count; each_i++) { \
+            const entity e = each_it.entities[each_i]; \
+            if (zox_is_prefab(e)) continue
+
+#define zox_each_o(T, name) \
+    T* name = &ecs_field(&each_it, T, 0)[each_i]
+
+#define zox_each_end() } } }
+
+#define zox_each_add(T, tag) zox_each_add_id(world, ecs_id(T), ecs_id(tag))

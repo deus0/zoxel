@@ -152,13 +152,13 @@ The bigger, current ones, with the most detail.
 
 ### Module split (engine refactor)
 
-1. Compile the foundation (`src/_/_.c`) as the first separate object only when that reduces bookkeeping rather than
-   duplicating declarations. Core and transforms already compile their component IDs as cached objects, and
-   `bsh/build_headers.sh` generates their owned interfaces. A full core-object probe was reverted because its macro and
-   declaration scaffolding added more maintenance than value. Preserve those working ID splits and rebuild checks; any
-   future split must have a genuinely simpler public interface.
-
 The [modularity plan](plans/modularity.md) covers build baselines, the Flecs macro changes and the later module-by-module rollout.
+1. Audit `src/_/flecs` separately from the Core object split: align folder and file names with the project's existing module
+   conventions, review non-standard groupings such as `comm`, and reduce the macro surface where that removes handling rather
+   than hiding behaviour. No new `entity_*` naming layer
+2. Remove `extern` completely: existing uses were temporary while ordering and module ownership were unfinished. Remove
+   call-site ordering workarounds first, then replace shared-global linkage through proper module ownership, ECS data and
+   explicit module APIs. Do not hide `extern` inside another macro and count that as removal
 
 ### States, events and tags
 

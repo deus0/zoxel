@@ -37,7 +37,7 @@ typedef struct {
     guint x, y;
 } guint2;
 
-const guint2 guint2_zero = (guint2) { 0, 0 };
+static const guint2 guint2_zero = { 0, 0 };
 
 // base type, watch out for name conflicts tho
 

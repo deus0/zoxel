@@ -1,9 +1,9 @@
 #include "../dat/angles.c"
 #define quaternion_flipped_y (float4) { 0, 0, 0, 1 }
-const float significant_digits_check = 100000.0f;
-#define quaternion_pi_2 1.5707f
+static const float significant_digits_check = 100000.0f;
+static const float quaternion_pi_2 = 1.5707f;
 
-void quaternion_normalize(float4 *quaternion) {
+static inline void quaternion_normalize(float4 *quaternion) {
     float magnitude = sqrt(quaternion->x * quaternion->x + quaternion->y * quaternion->y + quaternion->z * quaternion->z + quaternion->w * quaternion->w);
     if (magnitude != 0.0f) {
         quaternion->x /= magnitude;

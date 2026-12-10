@@ -74,20 +74,3 @@ void zox_observer_internal(
             line);
     }
 }
-
-#define zox_observer(callback, event, ...) \
-    zox_observer_internal( \
-        world, \
-        #callback, \
-        callback, \
-        event, \
-        #__VA_ARGS__, \
-        0, \
-        __FILE__, \
-        __LINE__)
-
-#define zox_on_add(callback, ...) \
-    zox_observer( \
-        callback, \
-        EcsOnAdd, \
-        __VA_ARGS__)

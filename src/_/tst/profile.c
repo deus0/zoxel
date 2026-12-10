@@ -70,9 +70,6 @@ int zox_tst_profile_sum_frames = 0;
 // the test's own time this frame (a settle check walking every chunk), left out of the frame's time
 double zox_tst_profile_excluded = 0;
 
-static inline void zox_tst_profile_exclude(double ms) {
-    zox_tst_profile_excluded += ms;
-}
 
 // this frame's system spans, their union is the systems' real time in it
 #define zox_tst_profile_spans_max 2048

@@ -4,6 +4,23 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-10
+- [x] Touch interaction tests now preserve Codex's design: gameplay taps select without starting a hold, while paused
+  completed holds pick up and place items. The tap observer retains `Clicker`, fixing missing amber tap particles; the
+  quick-tap stage waits to observe them. `touch_actions` passes 23, `action_data_ui` 8, `hold_click` 13 and
+  `hold_animation` 8. `pickup_pop` also passed its focused rerun (8), leaving only its loaded-run timing watch
+- [x] Core now compiles and links as cached `core.o`; the full game and isolated `module_main.c` consume the generated
+  public `src/_/_.h` instead of including `src/_/_.c`. Existing sources own their public macros, types and inline helpers;
+  ordinary functions and shared globals remain defined once in Core. All 16 isolated Core shards pass, `exit_engine` passes,
+  and the five available Linux/Windows release configurations build. Linux ARM remains unavailable locally
+- [x] Explicit component APIs remain unchanged while base-type registration shares `zoxd_base` implementations. The
+  individual type files were folded into `src/_/types/_.c`, with shared lookup declarations generated from its existing
+  registrations; `types/` is now two files and 374 lines. Phase, system and timing declarations moved into their owning
+  implementation areas. Core has 214 C/H files versus 245 at the starting HEAD
+- [x] Main startup ownership is cleaner: Android test properties live in SDL, launch preparation in Core Args, and headless
+  app creation in Apps. `main.c` falls from 186 to 104 lines; `exit_engine` passes
+- [x] Added Bash-only `bsh/stats/module.sh` and `bsh/stats/zox.sh` for per-module and whole-codebase measurements,
+  including files, production/test lines, functions, macros, ECS declarations and extern lines (total and outside generated
+  headers). `zox.sh` covers all C/H files in src and gam and reuses `module.sh --tsv` for its breakdown
 - [x] Mirror can open from taskbar navigation while ECS writes are deferred. Render-texture materials receive the freshly compiled shader IDs directly.
 - [x] The taskbar navigator uses LT and RT so bumpers can switch tabs within a window. Trigger hints appear in gamepad mode.
 - [x] A finger tap on a window header grabs the header. A higher-layer resize handle inside the finger radius previously won even when the tap landed directly on the header.

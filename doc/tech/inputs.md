@@ -10,6 +10,15 @@
 - A tracked hand has `ElementRaycaster`, `Position3D` and `Rotation3D`. Its pointer raycasts only while `Navigator` is
   absent; an active navigator keeps ownership of selection.
 
+## Touch actions and item movement
+
+- During gameplay, tapping an action icon selects that action. `ClickOnTap` prevents a gameplay tap from starting a hold or
+  moving its item.
+- Holding to move an item belongs to paused/menu interaction. A completed hold uses `HoldCompleted` before the ordinary
+  data-transfer path.
+- `action_data_ui` covers selection and paused hold transfers. `touch_actions` must enter the paused state before its hold
+  fixture rather than expecting gameplay holds to move items.
+
 ## 3D pointing uses the shared UI caster
 
 `ui3_raycast_system` casts a tracked device at the nearest visible `Canvas3`, converts the hit to canvas pixels and sets

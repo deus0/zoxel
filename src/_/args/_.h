@@ -18,7 +18,18 @@ typedef struct { char value[128]; } ArgText;
 zoxc_id_extern(ArgText);
 typedef struct { char value[4096]; } ArgResult;
 zoxc_id_extern(ArgResult);
+entity find_arg(ecs *world, entity manager, const char *name);
+void finish_arg(ecs *world, entity request, const char *message);
+entity invoke_arg(ecs *world, entity arg, entity reply, const char *text);
+byte launch_argument(ecs *world, entity request, entity owner, char **argv);
+byte parse_arg_number(const char *text, double *value);
+byte prepare_launch_arguments(int argc, char **argv);
 void process_launch_arguments(ecs *world, char **argv, int count);
+void run_launch_help(ecs *world, const char *executable);
 void set_ArgUsage(ecs *world, entity e, const char *value);
+entity spawn_arg(ecs *world, entity manager, const char *name);
+entity spawn_help_arg(ecs *world, entity manager);
+entity spawn_launch_arg(ecs *world, entity owner, const char *name);
+void spawn_launch_args(ecs *world, entity owner, const char **names, byte count);
 
 void import_args(ecs* world);

@@ -2,6 +2,8 @@
 
 extern unsigned char is_verbose;
 extern unsigned int zox_log_errors_count;
+extern int zox_gpu_buffers_live, zox_gpu_textures_live, zox_gpu_buffers_freed;
+extern int zox_gpu_shaders_live, zox_gpu_programs_live, zox_gpu_fbos_live, zox_gpu_rbos_live;
 void zox_log_prefix(const char*, const char*, const char*, ...);
 
 #define zox_log_colors_reset    "\x1b[0m"

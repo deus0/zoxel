@@ -1,6 +1,3 @@
-#define init_delta_time()\
-    double delta_time = zox_delta_time;
-
 void initialize_time() {
     time_begin = current_time_in_seconds();
 }

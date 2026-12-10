@@ -1,3 +1,5 @@
+typedef ecs_query_t query;
+
 #define zox_query_prefabs(world, T) \
     ecs_query_iter(world, ecs_query(world, { \
         .expr = "[in] " #T, \

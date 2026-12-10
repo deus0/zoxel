@@ -1,9 +1,9 @@
 # Modularity: modules compiled separately
 
-Today the whole game is one translation unit: `src/main.c` includes every module's `_.c` (src/modules.c), and the game
-(`gam/<game>/_.c`) last. One file means no headers and free inlining, but every change rebuilds all ~190k lines, one
-compiler error hides the rest, and nothing stops a module using one that's included after it (`extern` round the
-order).
+Most game modules still share one translation unit: `src/main.c` includes their `_.c` files (src/modules.c), and the
+game (`gam/<game>/_.c`) last. Core, Transforms and Flecs are separate objects. Sharing the remaining file preserves free
+inlining, but every change rebuilds those modules together, one compiler error can hide the rest, and an `extern` can
+hide use of a module included later.
 
 The goal: each module is its own object file (`obj/<build>/<module>.o`), built in parallel and only when it or a
 header it reads changed, then linked. The game plays and the tests pass the same as before, on every platform.
@@ -11,7 +11,7 @@ header it reads changed, then linked. The game plays and the tests pass the same
 This is a core design change: each phase below is agreed before it starts, and the codebase is never left half done
 on master (every step builds and passes its tests).
 
-## Status (2026-12-09)
+## Status (2026-12-10)
 
 - `bsh/lint_base.sh` runs the existing dynamic-array test body in a standard-C-only binary, independent of ECS and the game.
   It is enrolled in the ordinary parallel suite as `lint_base`.
@@ -21,9 +21,9 @@ on master (every step builds and passes its tests).
 - `bsh/devops/module_deps.sh` writes src/modules.c: it compiles each module against the ones already placed, a pass
   at a time, so the include order is one that compiles. Its host-side C scanner is `module_graph.c`; no Python runtime
   is needed. `--check` finds drift, and `--module <m>` reports a module's dependencies and cycles.
-- Core and transforms compile as their own objects for their component ids (`-Dzox_split_ids`,
-  `-Dzox_split_transforms`): bsh/build_headers.sh generates `src/_/_.h` and `src/transforms/_.h` each build, and
-  bsh/objects.sh caches the objects per build configuration. Everything else is still `main.c`.
+- Core compiles as cached `core.o` from `src/_/_.c`; both `main.c` and isolated `module_main.c` consume the generated
+  `src/_/_.h`, and all 16 isolated Core shards pass through that object. Transforms remains separately compiled too.
+  `bsh/objects.sh` caches objects per build configuration. Other modules still share the main translation unit.
 - Imports was removed (2026-12-10): Saves discovers module-owned file types, Rendering processes shader/material request
   entities, and GPU owners react to lifecycle events. No central module function list replaced the old hooks
 - Octrees moved out of core into their own module, `src/collections/octrees`, with their tests (2026-12-04). Nothing in core
@@ -34,9 +34,9 @@ on master (every step builds and passes its tests).
 
 ## Reducing core (next)
 
-Core (`src/_`, ~19k lines) keeps what everything shares: the flecs wrappers (flecs/, ~6k lines), the component type
-macros (types/), module and system registration, timing, events, args and the test harness. The runtime stays in core
-and its Flecs modules; there is no lower base-object runtime layer.
+Core (`src/_`, ~11.3k lines measured 2026-12-10) keeps what everything shares: the flecs wrappers (flecs/, ~5.8k
+lines), the component type macros (types/), module and system registration, timing, events, args and the test harness.
+The runtime stays in core and its Flecs modules; there is no lower base-object runtime layer.
 
 Pure C helpers may still be tested independently without Flecs, as `bsh/lint_base.sh` does for arrays. That is a test
 boundary, not a second runtime architecture. Core-used helpers remain with core; functionality used only by higher
@@ -52,7 +52,11 @@ Steps, one commit each, tests run before each:
 2. ~~Pure array tests without the game~~ (2026-12-09): `bsh/lint_base.sh` links only the small pure test fixture and
    its array implementation, not a lower runtime layer.
 3. Each candidate above core: check its users (`--module`), move it as octrees moved, its tests with it.
-4. What's left in `src/_` is core: the flecs wrappers and what every module shares. Record its size here.
+4. ~~Record Core's post-split baseline~~ (2026-12-10): `bash bsh/stats/module.sh _` reports 214 C/H files and 11,358
+   lines, including generated headers; 7,039 production-code lines, 2,085 test-code lines and 621 macros. The type
+   consolidation reduced `types/` to two files and 374 lines. Core has 58 extern declaration lines, 55 outside generated
+   headers; the whole src/gam report has 141, of which 126 are manual. All current uses are transitional architecture debt:
+   remove them through ownership, ECS data and explicit module APIs, with no `extern` in the end state.
 
 A future game/main split can compile the selected game separately and move startup orchestration out of `src/main.c`
 toward Apps/Games. Do that only through existing module interfaces, without duplicating declarations or creating a
@@ -77,8 +81,8 @@ non-Flecs runtime layer.
 ```text
 src/_/_.h            the foundation's header: defines.c, includes.c, maths, collections, the flecs wrappers' macros
 src/_/_.c            the foundation's code, its own object
-src/<module>/_.h     everything the module shares: typedefs, structs, #defines, component and tag ids (extern),
-                     shared globals (extern), prototypes, the static inline helpers other modules call
+src/<module>/_.h     everything the module shares during the transition: typedefs, structs, #defines, component/tag
+                     declarations, prototypes and the static inline helpers other modules call; no extern end state
 src/<module>/_.c     includes its own _.h (and the _.h of each module it uses), then its folders as now
 src/main.c           includes the headers it needs, and main()
 gam/<game>/_.c       the same as a module

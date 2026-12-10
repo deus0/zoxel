@@ -74,7 +74,7 @@ void print_help_menu(const char* arg0) {
     fflush(stdout);
 }
 
-static entity spawn_help_arg(ecs* world, entity manager) {
+entity spawn_help_arg(ecs* world, entity manager) {
     const entity arg = spawn_arg(world, manager, "help");
     zox_add(arg, ArgHelp);
     set_ArgUsage(world, arg, "/help");
@@ -122,7 +122,7 @@ static void arg_help_event(iter* it) {
     }
 }
 
-static void run_launch_help(ecs* world, const char* executable) {
+void run_launch_help(ecs* world, const char* executable) {
     const entity manager = zox_new();
     invoke_arg(world, spawn_help_arg(world, manager), 0, executable);
 }

@@ -8,6 +8,7 @@ scan=$(mktemp)
 temporary=$(mktemp)
 trap 'rm -f "$temporary" "$scan" "$signatures"' EXIT
 shopt -s globstar
+
 modules=()
 for entry in src/_/**/_.c src/maths/_.c src/transforms/**/_.c; do
     module="${entry%/_.c}"
@@ -26,7 +27,7 @@ done
 # Expand the engine's declaration macros so composed forms (dirty pairs,
 # listeners, children, arrays) report the IDs they actually define.
 module_source() {
-    printf '%s\n' '#include "defines.c"' '#include "includes.c"' '#include "_/_.c"' '#include "maths/_.c"' '#include "transforms/_.c"'
+    printf '%s\n' '#include "defines.c"' '#include "includes.c"' '#define zox_core_implementation_visible' '#include "_/_.c"' '#include "maths/_.c"' '#include "transforms/_.c"'
 }
 module_source | "${GCC:-gcc}" -std=gnu99 -w -fsyntax-only -aux-info "$signatures" -Isrc -Iinc/flecs -x c -
 module_source | "${CC:-cc}" -E -x c -Isrc -Iinc/flecs -Dzox_scan_components - |
@@ -49,14 +50,27 @@ for module in "${modules[@]}"; do
     printf '#include "%s"\n\n' "$wrapper" >> "$temporary"
     if [[ $module == src/_ ]]; then
         printf '#include <math.h>\n' >> "$temporary"
-        printf '#include "%s"\n' logs/interface.c flecs/fun/spinlock_inline.c flecs/mcr/{memory,entity_access,get,set,mut,delete,fields,filters,hooks,observer_registration,module_registration,entity_interface,dirty}.c flecs/dat/phase_interface.c tst/check.c \
-            ../collections/arrays/{arrayd,arrayd_helper}.c flecs/comm/{entities,entities_child}.c >> "$temporary"
+        printf '#include "%s"\n' logs/interface.c types/types.c dat/{dynamic_array,zero_memory}.c flecs/fun/spinlock_inline.c flecs/mcr/{memory,entity_access,ids,entity_interface,get,set,mut,delete,components,override,dest,query,fields,filters,hooks,observer_registration,module_registration,dirty}.c flecs/com/fixed_string.c flecs/fun/count.c flecs/comm/state.c flecs/comm/hashmap.c flecs/sys/increment_system.c maths/dat/{float6,uint2,double3}.c flecs/dat/pipelines.c \
+            ../collections/arrays/{arrayd,arrayd_helper}.c flecs/comm/{entities,entities_child,lookups}.c >> "$temporary"
         printf '\n' >> "$temporary"
     fi
     if [[ $module == src/maths ]]; then printf '#include "dat/angles.c"\n#include "tst/interface.c"\n' >> "$temporary"; fi
     awk -v module="$module" '$1 == module { sub(/^[^ ]+ /, ""); print }' "$scan" >> "$temporary"
     if [[ $module == src/_ ]]; then
-        printf '\n#include "maths/fun/zox_rand.c"\n#include "flecs/mcr/system_interface.c"\n#include "timing/interface.c"\n#include "timing/_.h"\n' >> "$temporary"
+        while IFS= read -r line || [[ -n $line ]]; do
+            if [[ $line =~ ^zox_base_type\(([A-Za-z0-9_]+)\) ]]; then
+                type_name=${BASH_REMATCH[1]}
+                printf 'void initialize_component_ids_%s(void);\n' "$type_name" >> "$temporary"
+                printf 'void dispose_component_ids_%s(void);\n' "$type_name" >> "$temporary"
+                printf 'byte is_component_type_%s(entity id);\n' "$type_name" >> "$temporary"
+                printf 'uint get_type_label_%s(ecs* world, entity e, entity id, char* b, uint s, uint i);\n' "$type_name" >> "$temporary"
+            fi
+        done < src/_/types/_.c
+        printf 'extern byte zox_disable_process_skips;\nextern byte cpu_tier;\nextern byte running;\n' >> "$temporary"
+        printf 'byte entity_array_d_has(entity_array_d* dynamic_array, entity value);\n' >> "$temporary"
+        printf 'int entity_array_d_index(entity_array_d* dynamic_array, entity value);\n' >> "$temporary"
+        printf '#include "tst/check.c"\n#include "flecs/mcr/entity_interface.c"\n#include "flecs/mcr/instance.c"\n#include "flecs/mcr/disable.c"\n#include "flecs/mcr/pair.c"\n#include "sta/dirty.c"\n#include "sta/direction.c"\n#include "sta/renderers.c"\n' >> "$temporary"
+        printf '\n#include "maths/fun/zox_rand.c"\n#include "flecs/mcr/systems.c"\n#include "timing/mcr/_.c"\n#include "timing/_.h"\n#include "timing/timers/_.h"\n#include "args/_.h"\n#include "events/_.h"\n#include "events/mcr/names.c"\n#include "events/dat/debug_label_event.c"\n' >> "$temporary"
     fi
     if [[ -f $module/dat/alignment_values.c ]]; then
         printf '#include "dat/alignment_values.c"\n' >> "$temporary"

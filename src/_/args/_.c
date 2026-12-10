@@ -12,7 +12,26 @@ zoxc_fixed_string(ArgUsage, 96);
 zoxc_fixed_string(ArgText, 128);
 zoxc_fixed_string(ArgResult, 4096);
 
-static inline entity spawn_arg(ecs* world, entity manager, const char* name) {
+byte prepare_launch_arguments(int argc, char* argv[]) {
+    byte launch_help = 0;
+    for (int i = 1; i < argc; i++) {
+        launch_help |= !strcmp(argv[i], "--help") || !strcmp(argv[i], "-h");
+        if (!strcmp(argv[i], "--verbose")) {
+            is_verbose = 1;
+        }
+        if (!strcmp(argv[i], "--tst")) {
+#ifdef zox_windows
+            setvbuf(stdout, NULL, _IONBF, 0);
+#else
+            setvbuf(stdout, NULL, _IOLBF, 0);
+#endif
+            setvbuf(stderr, NULL, _IONBF, 0);
+        }
+    }
+    return launch_help;
+}
+
+entity spawn_arg(ecs* world, entity manager, const char* name) {
     const entity arg = zox_new();
     zox_add(arg, Arg);
     zox_set_parent(world, arg, manager);
@@ -20,19 +39,19 @@ static inline entity spawn_arg(ecs* world, entity manager, const char* name) {
     return arg;
 }
 
-static inline entity spawn_launch_arg(ecs* world, entity owner, const char* name) {
+entity spawn_launch_arg(ecs* world, entity owner, const char* name) {
     const entity arg = spawn_arg(world, owner, name);
     zox_add(arg, LaunchArg);
     return arg;
 }
 
-static inline void spawn_launch_args(ecs* world, entity owner, const char** names, byte count) {
+void spawn_launch_args(ecs* world, entity owner, const char** names, byte count) {
     for (byte i = 0; i < count; i++) {
         spawn_launch_arg(world, owner, names[i]);
     }
 }
 
-static inline entity find_arg(ecs* world, entity manager, const char* name) {
+entity find_arg(ecs* world, entity manager, const char* name) {
     if (!zox_valid(manager)) {
         return 0;
     }
@@ -53,7 +72,7 @@ static inline entity find_arg(ecs* world, entity manager, const char* name) {
     return 0;
 }
 
-static entity invoke_arg(ecs* world, entity arg, entity reply, const char* text) {
+entity invoke_arg(ecs* world, entity arg, entity reply, const char* text) {
     const entity request = zox_new();
     zox_link(world, request, ArgLink, arg);
     if (reply) {
@@ -64,12 +83,12 @@ static entity invoke_arg(ecs* world, entity arg, entity reply, const char* text)
     return request;
 }
 
-static void finish_arg(ecs* world, entity request, const char* message) {
+void finish_arg(ecs* world, entity request, const char* message) {
     set_ArgResult(world, request, message);
     zox_add(request, ArgResultReady);
 }
 
-static byte parse_arg_number(const char* text, double* value) {
+byte parse_arg_number(const char* text, double* value) {
     char* end;
     const double parsed = strtod(text, &end);
     if (end == text || *end || !isfinite(parsed)) {
@@ -79,7 +98,7 @@ static byte parse_arg_number(const char* text, double* value) {
     return 1;
 }
 
-static byte launch_argument(ecs* world, entity request, entity owner, char** argv) {
+byte launch_argument(ecs* world, entity request, entity owner, char** argv) {
     const entity arg = zox_get_link(world, request, ArgLink);
     if (!zox_valid(arg) || !zox_has(arg, LaunchArg) || zox_get_parent(world, arg) != owner) {
         return 0;

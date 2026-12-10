@@ -111,10 +111,10 @@ so a module can use anything included before it.
 
 ### Inside a module
 
-Every folder has a `_.c` that `#include`s its contents. There are no headers:
-the whole game compiles as **one translation unit** (`src/main.c`, plus `flecs.c`). So
-include order matters. Something defined in a module is visible to everything
-included after it. Do not edit the generated `modules.c` to force an include order. Dependencies are inferred from source;
+Every folder has a `_.c` that `#include`s its contents. Most game modules share `src/main.c` as one translation unit;
+Core (`src/_/_.c`), Transforms and Flecs compile as separate cached objects linked into the same executable. Public
+module declarations are generated in `_.h` files. Include order still matters for modules sharing `main.c`. Something
+defined in a module is visible to everything included after it. Do not edit the generated `modules.c` to force an include order. Dependencies are inferred from source;
 there is no hand-maintained dependency list. Generate [stats/dependencies.md](stats/dependencies.md) with
 `bash bsh/devops/module_deps_doc.sh`. Move code to its owning layer or use an existing lower-layer interface rather than
 making an invalid upward reference compile.

@@ -37,19 +37,6 @@
     #define zox_parent_query_id EcsChildOf
 #endif
 
-// call before leaving a zox_children_next loop early (break / return), frees the iterator
-
-#define zox_children_by_id(e, T) \
-    ecs_query_iter(world, ecs_query(world, { \
-        .terms = { \
-            { ecs_pair(zox_parent_query_id, e) }, \
-            { ecs_id(T) } \
-        } \
-    }))
-
-#define zox_query_next(it) \
-    ecs_query_next(&it)
-
 // TODO: Make use wrapped flecs children query instead for many
 byte is_warn_capacity = 1;
 uint zox_children_capacity = 256;
@@ -479,9 +466,6 @@ typedef struct {
     int length;
     const entity* value;
 } ordered_children;
-
-#define zox_add_ordered_children(e) \
-    ecs_add_id(world, e, EcsOrderedChildren)
 
 static inline ordered_children zox_get_ordered_children(
     ecs* world,

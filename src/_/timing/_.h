@@ -25,5 +25,18 @@ void disable_time_pausing(void);
 void enable_time(void);
 double get_time_ms(void);
 void skip_time_to_current(void);
+static inline float clock_delta_of(ecs* world, entity e) {
+    float delta = (float) zox_delta_time;
+    for (byte i = 0; i < 8 && (e && ecs_is_valid(world, e)); i++) {
+        if (ecs_has_id(world, e, FLECS_IDClockScaleID_)) {
+            delta *= (((const ClockScale*)(ecs_get_id(world, e, FLECS_IDClockScaleID_))))->value;
+        }
+        e = zox_get_link_internal(world, e, FLECS_IDClockLinkID_);
+    }
+    return delta;
+}
+static inline double clock_time_of(ecs* world, entity e) {
+    return (e && ecs_is_valid(world, e)) && ecs_has_id(world, e, FLECS_IDClockTimeID_) ? (((const ClockTime*)(ecs_get_id(world, e, FLECS_IDClockTimeID_))))->value : zox_current_time;
+}
 
 void import_timing(ecs* world);

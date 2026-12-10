@@ -256,7 +256,8 @@ byte zox_tst_touch_actions_ready(ecs* world) {
                 zox_valid(tooltip) && zox_has(tooltip, TextData) ? zox_get(tooltip, TextData)->length : -1,
                 zox_valid(tooltip) ? zox_getv(tooltip, Position2).y : 0, zox_getv(zox_tst_ta_icon, Position2).y);
         }
-        if (zox_tst_ta_index == zox_tst_ta_target && zox_tst_ta_tooltip && zox_tst_ta_tooltip_positioned && zox_tst_ta_highlighted) {
+        if (zox_tst_ta_index == zox_tst_ta_target && zox_tst_ta_tooltip && zox_tst_ta_tooltip_positioned && zox_tst_ta_highlighted &&
+            zox_tst_ta_tap_color) {
             if (!zox_tst_ta_text_drawn(world, tooltip)) {
                 return 0;
             }
@@ -268,6 +269,7 @@ byte zox_tst_touch_actions_ready(ecs* world) {
             if (zox_screenshot_request[0]) {
                 return 0;
             }
+            zox_setv(dbg_player, PlayerState, zox_player_state_paused);
             zox_tst_ta_next(4);
         }
         return 0;
@@ -342,8 +344,8 @@ byte zox_tst_touch_actions_ready(ecs* world) {
         }
         return 0;
     }
-    zox_tst_waiting = "a quick tap placing the held item back";
-    zox_tst_tp_touch(zox_tst_ta_at.x, zox_tst_ta_at.y, zox_tst_ta_frames < 3);
+    zox_tst_waiting = "a completed hold placing the held item back";
+    zox_tst_tp_touch(zox_tst_ta_at.x, zox_tst_ta_at.y, 1);
     if (zox_valid(mouse) && !zox_get_link(world, mouse, DataLink) &&
         zox_get_link(world, zox_tst_ta_slot, DataLink) == zox_tst_ta_item)
     {

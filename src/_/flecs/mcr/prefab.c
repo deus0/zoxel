@@ -27,9 +27,3 @@ static inline entity zox_prefab_variant(ecs* world, entity base) {
 entity zox_get_prefab(ecs* world, entity e) {
     return ecs_get_target(world, e, EcsIsA, 0);
 }
-
-#define zox_getp(world, e)\
-    ecs_get_target(world, e, EcsIsA, 0)
-
-#define zox_is_prefab(e)\
-    ecs_has_id(world, e, EcsPrefab)

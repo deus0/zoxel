@@ -1,4 +1,31 @@
-#include "phase_interface.c"
+#pragma once
+
+extern ecs_entity_t zoxp_dbg_begin, zoxp_begin, zoxp_spawn, zoxp_octree_write, zoxp_octree_read;
+extern ecs_entity_t zoxp_pre_physics, zoxp_physics, zoxp_trails, zoxp_layouts, zoxp_transform_hierarchy;
+extern ecs_entity_t zoxp_billboards, zoxp_transform_end, zoxp_cameras, zoxp_gpu_upload, zoxp_render;
+extern ecs_entity_t zoxp_pre_end, zoxp_end, zoxp_post_end, zoxp_dbg_end;
+
+#define zoxp_update zoxp_pre_physics
+#define zoxp_reset zoxp_pre_end
+#define zoxp_remove zoxp_reset
+#define zoxp_files zoxp_pre_physics
+#define zoxp_state zoxp_pre_physics
+#define zoxp_post_update zoxp_physics
+#define zoxp_initialize zoxp_state
+#define zoxp_destroy zoxp_pre_end
+#define zoxp_time zoxp_end
+#define zoxp_render_end zoxp_end
+#define zoxp_inputs_extract zoxp_spawn
+#define zoxp_inputs_reset zoxp_reset
+#define zoxp_inputs_enable zoxp_update
+#define zoxp_inputs_update zoxp_update
+#define zoxp_load zoxp_post_update
+#define zoxp_save zoxp_post_update
+#define zoxp_voxels_generate zoxp_octree_write
+#define zoxp_voxels_lights zoxp_octree_read
+#define zoxp_queue_process zoxp_physics
+
+#ifdef zox_core_implementation_visible
 entity zox_phase(ecs* world, const char* name) {
     entity e = ecs_entity(world, { .name = name });
     ecs_add_id(world, e, EcsPhase);
@@ -164,3 +191,5 @@ void initialize_zox_phases(ecs* world) {
  * EcsPreStore
  * EcsOnStore
  */
+
+#endif

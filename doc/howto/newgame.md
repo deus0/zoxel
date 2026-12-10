@@ -26,7 +26,8 @@ gam/<game>/
     res/        its own resources, packaged with the game (optional, the engine's res/ is shared)
 ```
 
-No `#include` of anything outside the folder: the engine is already in (one translation unit, doc/onboarding.md).
+No `#include` of anything outside the folder: the game is included by `src/main.c`, and the engine's declarations are
+already available through its generated interfaces (doc/onboarding.md).
 
 ## 2. `_.c`
 

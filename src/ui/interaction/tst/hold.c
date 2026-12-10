@@ -50,6 +50,8 @@ static byte zox_tst_hold_click_ready(ecs* world) {
         zox_setv(zox_tst_hold_player, PlayerState, zox_player_state_playing);
         on_element_pressed(world, zox_tst_hold_player, zox_tst_hold_element);
         zox_tst_check(!zox_has(zox_tst_hold_element, Holding), "an action tap during play started a hold");
+        zox_tst_check(zox_has(zox_tst_hold_element, Clicker) && zox_getv(zox_tst_hold_element, Clicker) == zox_tst_hold_player,
+            "an action tap lost its clicker");
         on_element_press_released(world, zox_tst_hold_player, zox_tst_hold_element);
     } else if (stage == 4) {
         zox_tst_check(zox_tst_hold_clicks == 2, "an action's quick tap produced [%i] total clicks", zox_tst_hold_clicks);
