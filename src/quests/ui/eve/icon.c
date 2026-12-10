@@ -145,8 +145,7 @@ void quest_icon_click_event(iter* it) {
         // overlay shows we are tracking it
         entity overlay = zox_get_child_by_id(world, e, zox_id(IconOverlay));
         if (overlay) {
-            zox_setv(overlay, Invisible, is_reset);
-            zox_setm(overlay, LocalScale1, !is_reset);
+            set_icon_overlay_visible(world, overlay, !is_reset);
         } else {
             zox_loge("No IconOverlay on QuestIcon [%s]",
                 zox_getn(e));
@@ -165,17 +164,14 @@ void quest_icon_tracked_event(iter* it) {
         zox_sys_e();
         zox_add(e, HoldToClick);
         const entity quest = zox_get_link(world, e, DataLink);
-        if (!zox_valid(quest) || !zox_has(quest, Quest)) {
-            continue;
+        const entity character = zox_valid(quest) && zox_has(quest, Quest) ? zox_get_parent(world, quest) : 0;
+        const byte tracked = zox_valid(character) && zox_get_link(world, character, QuestTracked) == quest;
+        if (tracked) {
+            zox_link(world, quest, QuestIconLink, e);
         }
-        const entity character = zox_get_parent(world, quest);
-        if (!zox_valid(character) || zox_get_link(world, character, QuestTracked) != quest) {
-            continue;
-        }
-        zox_link(world, quest, QuestIconLink, e);
         const entity overlay = zox_get_child_by_id(world, e, zox_id(IconOverlay));
         if (overlay) {
-            zox_setv(overlay, Invisible, 0);
+            set_icon_overlay_visible(world, overlay, tracked);
         }
     }
 }

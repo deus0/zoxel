@@ -4,6 +4,14 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-11
+- [x] Restored the 1–0 action shortcuts by publishing sampled key states before shortcut systems run. The actionbar
+  fits its ten slots on one row at spawn. The Skillbook icon keeps its loaded BMP when PNG decoding is unavailable,
+  and the taskbar reserves space for trigger prompts only while they are shown.
+- [x] Fixed blank mirrors and missing held and dropped vox items on the RTX 2060. Vulkan copies device-local mesh
+  data to host-visible memory in one submission per clone. Direct GPU draws still use their existing buffers.
+- [x] Inactive stat, part, and quest overlays stay clear when their windows become visible. Tooltips flip at the
+  canvas edges, and sliders restore their original colors on deselection. Debug settings are available through
+  the in-game terminal, and backquote opens it in debug and release builds.
 - [x] Musics' module tests are all headless (6 tests, each under 4s). `music_plays` needed the zoxel game's
   `local_game` because the menu music was spawned in gam/zoxel; musics owns it now (`spawn_menu_music_on`, a holder
   entity), so the test spawns it on its own holder with the same 3 checks (33ms). The game's boot wiring keeps an app

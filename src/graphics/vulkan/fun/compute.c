@@ -199,27 +199,96 @@ static inline void zox_gpu_fence_dispose(ulong fence) {
     (void) fence;
 }
 
-// what the gpu wrote (waits for it, as gl's read does), 1 if it could
-static inline byte zox_gpu_storage_read(guint id, size_t offset, size_t size, void* out) {
-    vk_buffer* buffer = vk_buffer_of(id);
-    if (!buffer || !buffer->mapped || offset + size > buffer->capacity) {
+// Read device-local storage through one mapped staging slot and one submission per batch.
+static byte zox_gpu_storage_read_many(const GpuStorageRead* reads, size_t count) {
+    if (!count) {
+        return 1;
+    }
+    const vk_buffer* buffers[count];
+    VkDeviceSize offsets[count];
+    VkDeviceSize bytes = 0;
+    ulong used = 0;
+    for (size_t i = 0; i < count; i++) {
+        const GpuStorageRead* read = &reads[i];
+        const vk_buffer* buffer = vk_buffer_of(read->buffer);
+        if (!buffer || !buffer->buffer || !read->out || !read->size ||
+            read->offset > buffer->capacity || read->size > buffer->capacity - read->offset) {
+            return 0;
+        }
+        buffers[i] = buffer;
+        offsets[i] = bytes;
+        if (!buffer->mapped) {
+            bytes += (read->size + 3) & ~(VkDeviceSize) 3;
+        }
+        if (buffer->used > used) {
+            used = buffer->used;
+        }
+    }
+    const vk_allocation staging = bytes ? vulkan_slab_allocate(bytes, 0) : (vk_allocation) { 0 };
+    if (bytes && !staging.mapped) {
+        if (staging.handle) {
+            vulkan_slab_free(staging.handle);
+        }
         return 0;
     }
-    if (vk_busy(buffer->used)) {
-        if (buffer->used > vk_serial_submitted) {
-            // recorded, not submitted: the frame so far submitted (it carries on after, vk_pass_load)
-            if (!vulkan_frame_begin()) {
-                return 0;
-            }
+    byte ready = 1;
+    if (bytes || used > vk_serial_submitted) {
+        ready = vulkan_frame_begin();
+        if (ready) {
             vulkan_target_frame_if_texture();
-            vkCmdEndRenderPass(vk_contexts[0].commands);
+            const VkCommandBuffer commands = vk_contexts[0].commands;
+            vkCmdEndRenderPass(commands);
+            if (bytes) {
+                const VkMemoryBarrier before = {
+                    .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+                    .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT,
+                    .dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT,
+                };
+                vkCmdPipelineBarrier(commands, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
+                    VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 1, &before, 0, NULL, 0, NULL);
+                for (size_t i = 0; i < count; i++) {
+                    if (!buffers[i]->mapped) {
+                        const VkBufferCopy copy = { buffers[i]->offset + reads[i].offset,
+                            staging.offset + offsets[i], reads[i].size };
+                        vkCmdCopyBuffer(commands, buffers[i]->buffer, staging.buffer, 1, &copy);
+                    }
+                }
+                const VkMemoryBarrier after = {
+                    .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+                    .srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
+                    .dstAccessMask = VK_ACCESS_HOST_READ_BIT,
+                };
+                vkCmdPipelineBarrier(commands, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_HOST_BIT,
+                    0, 1, &after, 0, NULL, 0, NULL);
+            }
             vulkan_submit(0);
+            ready = vulkan_check(vkWaitForFences(vk_device, 1, &vk_fences[vk_frame], VK_TRUE, UINT64_MAX),
+                "wait for storage readback");
+            if (ready) {
+                vk_serial_done = vk_serial_submitted;
+            }
         }
-        vkQueueWaitIdle(vk_queue);
-        vk_serial_done = vk_serial_submitted;
+    } else if (vk_busy(used)) {
+        ready = vulkan_check(vkQueueWaitIdle(vk_queue), "wait for mapped storage");
+        if (ready) {
+            vk_serial_done = vk_serial_submitted;
+        }
     }
-    memcpy(out, buffer->mapped + offset, size);
-    return 1;
+    if (ready) {
+        for (size_t i = 0; i < count; i++) {
+            const byte* source = buffers[i]->mapped ? buffers[i]->mapped + reads[i].offset : staging.mapped + offsets[i];
+            memcpy(reads[i].out, source, reads[i].size);
+        }
+    }
+    if (staging.handle) {
+        vulkan_slab_free(staging.handle);
+    }
+    return ready;
+}
+
+static inline byte zox_gpu_storage_read(guint id, size_t offset, size_t size, void* out) {
+    const GpuStorageRead read = { id, offset, size, out };
+    return zox_gpu_storage_read_many(&read, 1);
 }
 
 // everything before it (draws reading, the cpu's writes) done before a dispatch, or its results before what's after

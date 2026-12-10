@@ -10,6 +10,13 @@ byte zox_disable_post_processing = 0;
 #include "dat/shared_blocks.c"
 #include "dat/hdr_output.c"
 
+typedef struct {
+    guint buffer;
+    size_t offset;
+    size_t size;
+    void* out;
+} GpuStorageRead;
+
 #ifdef zox_opengl
     #include "opengl/_.c"
 #elif zox_vulkan
@@ -18,6 +25,16 @@ byte zox_disable_post_processing = 0;
     #include "headless/_.c"
 #endif
 #ifndef zox_vulkan
+static inline byte zox_gpu_storage_read_many(const GpuStorageRead* reads, size_t count) {
+    for (size_t i = 0; i < count; i++) {
+        if (!zox_gpu_storage_read(reads[i].buffer, reads[i].offset, reads[i].size, reads[i].out)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+
 // a render system, run now on this thread (vulkan can split parallel ones across threads, fun/workers.c)
 static inline void zox_gpu_run_system(ecs* world, entity system, byte parallel) {
     (void) parallel;

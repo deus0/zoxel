@@ -2,6 +2,7 @@ static byte zox_tst_terminal_ready(ecs* world) {
     static entity field;
     static entity output;
     static entity panel;
+    static entity backquote;
     static float original;
     static int step;
     const entity canvas = zox_tst_ui_fixture_canvas(world);
@@ -16,10 +17,30 @@ static byte zox_tst_terminal_ready(ecs* world) {
             "startup Fog should seed the setting observed by the terminal");
     }
     if (step == 0) {
+        if (!backquote) {
+            entity keyboard = zox_get_child_by_id(world, dbg_player, zox_id(Keyboard));
+            if (!keyboard) {
+                keyboard = spawn_keyboard(world, prefab_keyboard);
+                zox_set_parent_non_fragment(world, keyboard, dbg_player);
+            }
+            backquote = keyboard_get_key(world, keyboard, zox_key_back_quote);
+            if (!backquote) {
+                zox_tst_check(0, "the player's keyboard has no backquote key");
+                return 1;
+            }
+            zox_setv(dbg_player, PlayerState, zox_player_state_playing);
+            keyboard_set_key(world, backquote, 1);
+            return 0;
+        }
+        zox_tst_waiting = "backquote to open the in-game terminal";
+        panel = zox_get_child_by_id(world, canvas, zox_id(MenuTerminal));
+        if (!panel) {
+            return 0;
+        }
+        keyboard_set_key(world, backquote, 0);
         const entity arg = find_arg(world, main_app, "fog");
         zox_tst_check(arg && zox_get_link(world, arg, SettingLink) == fog,
             "app should register fog linked to the Fog setting");
-        panel = spawn_menu_terminal(world, canvas);
         zox_tst_check(zox_get_link(world, panel, ArgManagerLink) == main_app, "terminal should link to the app");
         field = zox_get_child_by_id(world, panel, zox_id(TextInput));
         output = terminal_history_label(world, panel);
@@ -82,6 +103,15 @@ static byte zox_tst_terminal_ready(ecs* world) {
         zox_delete(hidden);
         zox_tst_check(!strstr(zox_get(panel, TerminalHistory)->value, "/help"),
             "help should stay in the submitting terminal");
+        const entity gravity_arg = find_arg(world, main_app, "gravity-gizmos");
+        const entity gravity = gravity_arg ? zox_get_link(world, gravity_arg, SettingLink) : 0;
+        const byte old_gravity = zox_getv(gravity, SettingByte);
+        input_field_set_value(world, second_field, "/toggle gravity-gizmos");
+        zox_add(second_field, TextInputSubmitted);
+        zox_tst_check(zox_valid(gravity) && zox_getv(gravity, SettingByte) == !old_gravity,
+            "debug settings should be accessible through the in-game terminal");
+        input_field_set_value(world, second_field, "/toggle gravity-gizmos");
+        zox_add(second_field, TextInputSubmitted);
         terminal_output(world, panel, "Earlier line");
         terminal_output(world, panel, "Latest line");
         terminal_show_history(world, panel, 1);
@@ -121,6 +151,7 @@ static byte zox_tst_terminal_resize_ready(ecs* world) {
         if (!canvas) {
             return 0;
         }
+        zox_setv(dbg_player, PlayerState, zox_player_state_playing);
         panel = spawn_menu_terminal(world, canvas);
         handle = zox_get_child_by_id(world, panel, zox_id(DragResizes));
         zox_tst_check(handle && zox_get_link(world, handle, DraggedLink) == panel,

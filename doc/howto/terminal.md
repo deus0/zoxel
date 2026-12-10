@@ -1,6 +1,6 @@
 # In-game terminal
 
-Open the terminal with the backquote key (`` ` ``). It captures text input and releases the mouse. Press backquote or
+While playing or paused, open the terminal with the backquote key (`` ` ``). It captures text input and releases the mouse. Press backquote or
 Escape to close it; closing restores the previous mouse-lock state.
 
 ## Commands
@@ -18,6 +18,8 @@ Commands start with `/`:
 - `/toggle <setting>` switches a boolean setting.
 
 ## Developer panels
+
+Debug settings such as gizmos are available from the in-game terminal through `/set`, `/toggle`, and the developer panels.
 
 These commands toggle developer panels:
 

@@ -13,7 +13,9 @@ byte zox_tst_taskbar_icons_ready(ecs* world) {
         for (int i = 0; i < it.count; i++) {
             const TaskbarData* data = zox_get(it.entities[i], TaskbarData);
             count++;
-            if (!zox_valid(string_hashmap_get(files_hashmap_textures, new_string_data(data->texture_name)))) {
+            const entity texture = string_hashmap_get(files_hashmap_textures, new_string_data(data->texture_name));
+            const TextureData* pixels = zox_valid(texture) ? zox_get(texture, TextureData) : NULL;
+            if (!pixels || !pixels->length || !pixels->value) {
                 zox_log("[tst] taskbar [%s]: no texture [%s]", data->tooltip_text, data->texture_name);
                 missing++;
             }

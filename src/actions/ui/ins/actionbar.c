@@ -55,7 +55,7 @@ entity spawn_menu_actions(
         position_anchor,
         position,
         frame_id,
-        0,
+        zox_id(SkillIcon),
         action_index,
         (ClickEvent) { data_ui_action_event });
     zox_add(e, MenuActions);

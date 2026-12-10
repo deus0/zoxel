@@ -2,18 +2,19 @@ void player_terminal_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(DeviceMode);
+    zox_sys_in(PlayerState);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(DeviceMode, device_mode);
-        if (device_mode->value != zox_device_mode_keyboardmouse) {
-            continue;
-        }
+        zox_sys_i(PlayerState, state);
+        const byte in_game = state->value == zox_player_state_playing || state->value == zox_player_state_paused;
         const entity canvas = zox_get_link(world, e, CanvasLink);
         if (!zox_valid(canvas)) {
             continue;
         }
         const entity menu = zox_get_child_by_id(world, canvas, zox_id(MenuTerminal));
+        if (!menu && !in_game) {
+            continue;
+        }
         if (menu && zox_has(menu, TerminalJustClosed)) {
             zox_remove(menu, TerminalJustClosed);
         }
@@ -28,19 +29,16 @@ void player_terminal_system(iter* it) {
             if (zox_has(e2, Disabled)) {
                 continue;
             }
-            if (!zox_has(e2, Keyboard)) {
-                continue;
-            }
             toggle |= keyboard_key_pressed(world, e2, zox_key_back_quote);
             escape |= keyboard_key_pressed(world, e2, zox_key_escape);
             scroll += keyboard_key_pressed(world, e2, zox_key_up) - keyboard_key_pressed(world, e2, zox_key_down);
         }
         if (menu) {
             const byte hidden = zox_getv(menu, Invisible);
-            if (hidden && !toggle) {
+            if (hidden && (!toggle || !in_game)) {
                 continue;
             }
-            if (!hidden && (toggle || escape)) {
+            if (!hidden && (toggle || escape || !in_game)) {
                 if (field && input_field_focus == field) {
                     input_field_unfocus(world);
                 }

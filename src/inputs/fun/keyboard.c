@@ -4,6 +4,7 @@ entity keyboard_get_key(ecs* world, entity keyboard, byte keycode) {
         for (int i = 0; i < it.count; i++) {
             const entity key = it.entities[i];
             if (zox_has(key, ZeviceButton) && zox_getv(key, DeviceButtonType) == keycode) {
+                zox_children_end(it);
                 return key;
             }
         }
@@ -29,12 +30,14 @@ byte keyboard_key_released(ecs* world, entity keyboard, byte keycode) {
 }
 
 void keyboard_set_key(ecs* world, entity key, byte pressed) {
-    const byte old_value = zox_getv(key, ZeviceButton);
+    ZeviceButton* button = zox_getm(key, ZeviceButton);
+    const byte old_value = button->value;
     const byte value = process_input_button(old_value, pressed);
     if (value == old_value) {
         return;
     }
-    zox_setv(key, ZeviceButton, value);
+    // Shortcuts read the sampled state in the same phase. Only the event tags need to wait for the merge.
+    button->value = value;
     if (devices_get_pressed_this_frame(value)) {
         zox_add(key, KeyDown);
     } else if (devices_get_released_this_frame(value)) {
@@ -58,6 +61,7 @@ byte keyboard_is_any_input(ecs* world, entity keyboard) {
                 case zox_key_a:
                 case zox_key_s:
                 case zox_key_d:
+                    zox_children_end(it);
                     return 1;
             }
         }

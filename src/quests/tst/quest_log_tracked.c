@@ -72,7 +72,7 @@ byte zox_tst_quest_log_tracked_ready(ecs* world) {
             return 0;
         }
         const entity overlay = zox_get_child_by_id(world, icon, zox_id(IconOverlay));
-        zox_tst_qlt_shown = zox_valid(overlay) && !zox_getv(overlay, Invisible);
+        zox_tst_qlt_shown = zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, Alpha) > 0;
         if (!zox_tst_qlt_shown) {
             return 1;
         }
@@ -96,7 +96,7 @@ byte zox_tst_quest_log_tracked_ready(ecs* world) {
         return 0;
     }
     const entity overlay = zox_get_child_by_id(world, icon, zox_id(IconOverlay));
-    zox_tst_qlt_done_shown = zox_valid(overlay) && !zox_getv(overlay, Invisible);
+    zox_tst_qlt_done_shown = zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, Alpha) > 0;
     const entity todo = zox_valid(todo_tab) ? zox_getv(todo_tab, Target) : 0;
     zox_tst_qlt_todo_hidden = zox_valid(todo) && zox_getv(todo, Invisible);
     zox_tst_qlt_todo_empty = zox_valid(todo) && !zox_tst_qlt_icon(world, todo, zox_tst_qlt_quest);
@@ -118,6 +118,12 @@ void zox_tst_quest_log_tracked_check(ecs* world) {
     zox_tst_check(zox_valid(icon) && zox_has(icon, PickupDisabled), "a quest icon can be picked up");
     zox_tst_check(zox_tst_qlt_done_shown == 1 && zox_tst_qlt_todo_hidden && zox_tst_qlt_todo_empty,
         "Done did not show the handed-in tracked quest with ToDo empty and hidden");
+    const entity character = zox_get_link(world, dbg_player, CharacterLink);
+    const entity overlay = zox_valid(icon) ? zox_get_child_by_id(world, icon, zox_id(IconOverlay)) : 0;
+    track_quest(world, character, 0);
+    set_children_render_disabled(world, log, 0);
+    zox_tst_check(zox_valid(overlay) && zox_getv(overlay, Alpha) == 0,
+        "revealing the quest log showed the untracked quest overlay");
 }
 
 void zox_tsts_quest_log_tracked(ecs* world) {

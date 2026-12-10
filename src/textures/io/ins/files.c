@@ -13,6 +13,11 @@ static void texture_file_register_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         const entity file = it->entities[i];
+        const TextureData* pixels = zox_get(file, TextureData);
+        if (!pixels || !pixels->length || !pixels->value) {
+            // An unsupported or failed image must not shadow a loaded file with the same basename.
+            continue;
+        }
         const char* path = zox_getv(file, FolderPath);
         const char* slash = strrchr(path, '/');
         const char* backslash = strrchr(path, '\\');

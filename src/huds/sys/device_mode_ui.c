@@ -86,8 +86,19 @@ void device_mode_ui_system(iter* it) {
         }
         const entity taskbar = zox_get_child_by_id(world, canvas, zox_id(Taskbar));
         if (zox_valid(taskbar)) {
-            taskbar_trigger_hints(world, zox_get_child_by_id(world, taskbar, zox_id(WindowBody)),
-                new->value == zox_device_mode_gamepad);
+            const entity body = zox_get_child_by_id(world, taskbar, zox_id(WindowBody));
+            const byte hints = new->value == zox_device_mode_gamepad;
+            if (zox_valid(body)) {
+                const entity frame = zox_get_child_by_id(world, body, zox_id(TaskbarWindowID));
+                if (zox_valid(frame)) {
+                    const int frames = zox_get_children_count_by_id(world, body, zox_id(TaskbarWindowID));
+                    int2 size = zox_getv(taskbar, LayoutSize);
+                    size.x = taskbar_width(frames, zox_getv(frame, LayoutSize).x, hints);
+                    zox_setv(taskbar, LayoutSize, size);
+                    zox_add(taskbar, Dirty);
+                }
+                taskbar_trigger_hints(world, body, hints);
+            }
             zox_add(taskbar, WindowLayerDirty);
         }
         spawn_device_gizmo(

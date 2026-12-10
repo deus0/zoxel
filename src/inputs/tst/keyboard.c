@@ -29,7 +29,11 @@ byte zox_tst_keyboard_events_ready(ecs* world) {
             zox_tst_check(zox_tst_keyboard_key != 0, "the keyboard has no W key zevice");
             zox_tst_check(zox_get_children_count(world, zox_tst_keyboard) == zox_key_count - 1,
                 "the keyboard has [%i] keys, expected [%i]", zox_get_children_count(world, zox_tst_keyboard), zox_key_count - 1);
+            zox_defer_begin();
             keyboard_set_key(world, zox_tst_keyboard_key, 1);
+            zox_tst_check(keyboard_key_pressed(world, zox_tst_keyboard, zox_key_w),
+                "a later input system cannot see this frame's press before commands merge");
+            zox_defer_end();
             break;
         case 1:
             zox_tst_check(zox_tst_keyboard_downs == 1, "one press emitted [%u] KeyDown events", zox_tst_keyboard_downs);

@@ -3,11 +3,13 @@
 #include "window_toggle.c"
 #include "regen.c"
 #include "player_respawn.c"
+#include "icon_overlays.c"
 
 void zox_tsts_stats(ecs* world) {
 #ifndef zox_module_universe
     zox_tsts_id_window(world);
     zox_tsts_statbars_hide(world);
+    zox_tsts_stat_icon_overlays();
     zox_tsts_window_toggle(world);
 #endif
     zox_tst_add("sleep_regen", zox_tst_sleep_regen_ready, zox_tst_sleep_regen_check, 30);

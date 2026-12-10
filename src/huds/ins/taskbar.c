@@ -139,6 +139,12 @@ static void taskbar_spawn_frames(
 #define taskbar3_above 0.36f        // metres above the menus' middle, on 3D huds
 #define taskbar3_height 0.09f       // metres high (a window's own height in 3D made it about an eye's width)
 
+static int taskbar_width(int frame_count, int frame, byte hints) {
+    const int gap = 4 * ui_scale;
+    const int margin = (hints ? 28 : 8) * ui_scale;
+    return frame_count * frame + int_max(0, frame_count - 1) * gap + 2 * margin;
+}
+
 static void taskbar_trigger_hints(ecs* world, entity body, byte show) {
     if (!zox_valid(body)) {
         return;
@@ -172,16 +178,23 @@ entity spawn_taskbar(
 {
     byte taskbar_count = zox_get_children_count(world, taskbar_manager);
     entity prefab_frame = prefab_frame_selectable;
-    byte2 margins = (byte2) {
-        28 * ui_scale,
-        6 * ui_scale
-    };
+    const entity player = zox_get_link(world, canvas, PlayerLink);
+    const byte hints = zox_valid(player) && zox_getv(player, DeviceMode) == zox_device_mode_gamepad;
+    const int margin_y = 6 * ui_scale;
     byte2 padding = byte2_single(4 * ui_scale);
     int frame_size = (default_frame_size / 4) * ui_scale;
     int icon_size = (default_icon_size / 4) * ui_scale;
+    if (!zox_huds3D && taskbar_count && zox_has(canvas, LayoutSize)) {
+        // Size the buttons once so controller prompts can appear without overlapping them.
+        const int room = zox_getv(canvas, LayoutSize).x - taskbar_width(taskbar_count, 0, 1);
+        if (room > 0 && room / taskbar_count < frame_size) {
+            frame_size = int_max(1, room / taskbar_count);
+            icon_size = int_max(1, frame_size * default_icon_size / default_frame_size);
+        }
+    }
     int2 size = (int2) {
-        (frame_size + padding.x) * taskbar_count - padding.x + margins.x * 2,
-        frame_size + margins.y * 2
+        taskbar_width(taskbar_count, frame_size, hints),
+        frame_size + margin_y * 2
     };
     int2 position = (int2) {
         0,
@@ -213,8 +226,7 @@ entity spawn_taskbar(
     zox_set_unique_name(e, "taskbar");
     zox_add(e, Taskbar);
     taskbar_spawn_frames(world, canvas, body, prefab_frame, prefab_icon, frame_size, icon_size, padding.x, taskbar_count);
-    const entity player = zox_get_link(world, canvas, PlayerLink);
-    taskbar_trigger_hints(world, body, zox_valid(player) && zox_getv(player, DeviceMode) == zox_device_mode_gamepad);
+    taskbar_trigger_hints(world, body, hints);
     // 3D huds: the window's a panel ahead of the player (spawn_window); raised above the menus
     if (zox_huds3D && ui_window3_pose) {
         float3 position;

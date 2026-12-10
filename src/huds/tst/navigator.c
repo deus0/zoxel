@@ -281,7 +281,7 @@ void zox_tst_navigator_check(ecs* world) {
 // tst: navigator_grid, a gamepad's stick steps a grid (element_navigation_system): a window of 4 x 3 frames on the
 //  standalone UI canvas, their icons NavigationElements as a datagrid's; the first selected, one-frame stick impulses
 //  right one along and down a row (4), shorter than the held-stick repeat; the stick's x as SDL's (right is -x); the
-//  selected icon's tooltip under it (tooltip_navigated_system), not at the still mouse
+//  selected icon's tooltip under it (tooltip_position_system), not at the still mouse
 #define zox_tst_nav2_grid_size ((byte2) { 4, 3 })
 entity zox_tst_nav2_grid = 0;
 int2 zox_tst_nav2_tip_off = { 999, 999 };   // the tooltip's top right from the selected icon's bottom right

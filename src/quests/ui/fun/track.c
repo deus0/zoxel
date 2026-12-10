@@ -29,7 +29,7 @@ void track_quest(
             zox_unlink(world, old_quest, QuestIconLink, old_icon);
             const entity old_overlay = zox_get_child_by_id(world, old_icon, zox_id(IconOverlay));
             if (old_overlay) {
-                zox_setv(old_overlay, Invisible, 1);
+                set_icon_overlay_visible(world, old_overlay, 0);
             }
         }
     }

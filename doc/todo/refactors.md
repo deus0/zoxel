@@ -473,7 +473,7 @@ it, an Update variant tag the update systems read as a [none] term)
   the view still (`xr_body_room_turn`)
 - 2 XR eye entities as cameras, with XRRender systems
 - UI consolidation (2D and 3D from the same code, doc/modules/uis.md), each removing a 3D-only copy:
-	3. one "under the selected ui" tooltip rule: tooltip3_follow_system (3D) and tooltip_navigated_system (2D)
+	3. one "under the selected ui" tooltip rule: tooltip3_follow_system (3D) and tooltip_position_system (2D)
 	- check the size after each: bash bsh/tst.sh code_stats (baseline doc/stats/code_stats.txt)
 ### Tests
 

@@ -19,7 +19,7 @@ void skill_overlay_system(iter* it) {
         }
         entity data = link;
         if (!zox_valid(data)) {
-            zox_setv(overlay, Invisible, 1);
+            set_icon_overlay_visible(world, overlay, 0);
             if (!has_scale2) {
                 float old_scale = zox_getv(overlay, LocalScale1);
                 if (old_scale) {
@@ -34,6 +34,9 @@ void skill_overlay_system(iter* it) {
             continue;
         }
         if (!zox_has(data, Skill)) {
+            if (zox_has(e, SkillIcon) && zox_getv(overlay, Alpha)) {
+                set_icon_overlay_visible(world, overlay, 0);
+            }
             continue;
         }
         byte active = zox_has(data, SkillActive) ?
@@ -48,8 +51,9 @@ void skill_overlay_system(iter* it) {
         double cooldown_time = zox_has(data, CooldownTime) ? zox_getv(data, CooldownTime) : 0;
         byte is_cooldown = cooldown_state || cooldown_at;
         byte new_render_disabled = !active && !is_warmup && !is_cooldown;
-        if (old_render_disabled != new_render_disabled) {
-            zox_setv(overlay, Invisible, new_render_disabled);
+        if (old_render_disabled != new_render_disabled ||
+            zox_getv(overlay, Alpha) != !new_render_disabled) {
+            set_icon_overlay_visible(world, overlay, !new_render_disabled);
         }
         // calculate scale
         float warmup_scale = warmup_at ? (zox_current_time - warmup_at) / warmup_time : (warmup_state ? 1 : 0);

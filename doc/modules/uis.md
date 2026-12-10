@@ -142,13 +142,10 @@ follows (list3's own) is history, kept for its learnings: the list systems, scro
 
 # Tooltips while navigating (2D)
 
-- A 2D canvas's tooltip follows the mouse (`MouseElement`, `mouse_element_system`); while the player navigates (a
-  gamepad, keyboard navigation) it sits under the selected ui instead, its top right at the ui's bottom right
-  (`tooltip_navigated_system`): the mouse is still, so the tooltip sat where it last was (a corner on a Steam Deck).
-- It runs in `zoxp_post_update`, after the mouse's (`zoxp_update`: in the same phase the mouse's ran after and put
-  it back), before the layouts.
-- Its top right corner lands half its size past its `LayoutPosition` (beside a mouse's cursor), so that's taken off.
-- Tested in `navigator_grid` (the tooltip under the icon the stick moved to).
+- A 2D tooltip follows the pointer. With gamepad, touch, or keyboard navigation, it sits beside the selected element.
+- `tooltip_position_system` positions the tooltip before layout. It flips at the canvas edges and clamps the resulting
+  position within that player's canvas, including in split screen.
+- Tested in `tooltip_bounds` and `navigator_grid`.
 
 # Touch item interaction
 

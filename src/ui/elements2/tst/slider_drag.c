@@ -11,7 +11,7 @@ static void zox_tst_slider_slid(ecs* world, const SlideEventData* event) {
 }
 
 static byte zox_tst_slider_drag_ready(ecs* world) {
-    static entity canvas, handle;
+    static entity canvas, slider, handle;
     static int step;
     static uint released_events;
     static int2 centre;
@@ -25,11 +25,13 @@ static byte zox_tst_slider_drag_ready(ecs* world) {
             if (!canvas) {
                 return 0;
             }
-            handle = spawn_slider(world, (LayoutParentData) { .e = canvas }, (LayoutParentData) { .e = canvas },
+            const entity2 spawned = spawn_slider(world, (LayoutParentData) { .e = canvas }, (LayoutParentData) { .e = canvas },
                 (ElementSpawnData) { .prefab = prefab_slider, .anchor = float2_half, .size = { 184, 32 } },
                 (SpawnSliderData) { .name = "Fixture slider", .prefab_handle = prefab_handle,
                     .value = 2, .bounds = bounds, .handle_width = 24 },
-                button_fill, button_outline, 12, color_white, color_black).y;
+                button_fill, button_outline, 12, color_white, color_black);
+            slider = spawned.x;
+            handle = spawned.y;
             zox_setv(handle, SlideEvent, zox_tst_slider_slid);
             zox_setv(handle, Layer, 32);
             break;
@@ -79,9 +81,25 @@ static byte zox_tst_slider_drag_ready(ecs* world) {
             released_events = zox_tst_slider_events;
             zox_tst_mouse(centre, 0);
             break;
-        default:
+        case 6:
+            zox_tst_waiting = "the pointer to highlight the slider track";
+            if (zox_tst_mouse_target(world, dbg_player) != slider ||
+                !color_equals(zox_getv(slider, FillColor), zox_getv(slider, SelectedFillColor))) {
+                return 0;
+            }
             zox_tst_check(zox_tst_slider_events == released_events && zox_tst_slider_value == bounds.x &&
                 int2_equals(zox_getv(handle, LayoutPosition), ((int2) { -limit, 0 })), "unpressed motion still dragged the slider");
+            zox_tst_mouse(int2_add(centre, (int2) { 0, 80 }), 0);
+            break;
+        default:
+            zox_tst_waiting = "the slider track to lose pointer selection";
+            if (zox_tst_mouse_target(world, dbg_player) == slider ||
+                zox_getv(slider, SelectState) != zox_state_deselect_idle) {
+                return 0;
+            }
+            zox_tst_check(color_equals(zox_getv(slider, FillColor), button_fill) &&
+                color_equals(zox_getv(slider, OutlineColor), button_outline),
+                "the slider track did not restore its original colors");
             return 1;
     }
     step++;

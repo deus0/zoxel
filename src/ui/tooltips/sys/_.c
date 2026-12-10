@@ -3,13 +3,12 @@
 #include "link.c"
 #include "unlink.c"
 #include "follow3.c"
-#include "navigated.c"
+#include "position.c"
 
 void zox_systems_tooltips(ecs* world) {
-    // after mouse_element_system (zoxp_update: it'd put it back at the mouse), before the layouts: navigating, under
-    //  the selected ui instead
+    // After mouse_element_system links the pointer, before the layouts use the fitted position.
     zox_system(
-        tooltip_navigated_system,
+        tooltip_position_system,
         zoxp_post_update,
         [in] layouts.Anchor,
         [out] layouts.LayoutPosition,

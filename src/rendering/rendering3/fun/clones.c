@@ -11,13 +11,27 @@ static inline byte mesh3_read_gpu(ecs* world, entity mesh, MeshIndicies* indicie
     const int vertices = count / 6 * 4;
     float4* vertex4s = malloc(sizeof(float4) * vertices);
     uint* rgbas = malloc(sizeof(uint) * vertices);
+    if (!vertex4s || !rgbas) {
+        free(vertex4s);
+        free(rgbas);
+        return 0;
+    }
     initialize_MeshIndicies(indicies, count);
     initialize_MeshVertices(verts, vertices);
     initialize_MeshColors(colors, vertices);
-    zox_gpu_finish();
-    zox_gpu_storage_read(buffers.x, 0, sizeof(int) * count, indicies->value);
-    zox_gpu_storage_read(buffers.y, 0, sizeof(float4) * vertices, vertex4s);
-    zox_gpu_storage_read(colors_buffer, 0, sizeof(uint) * vertices, rgbas);
+    const GpuStorageRead reads[] = {
+        { buffers.x, 0, sizeof(int) * count, indicies->value },
+        { buffers.y, 0, sizeof(float4) * vertices, vertex4s },
+        { colors_buffer, 0, sizeof(uint) * vertices, rgbas },
+    };
+    if (!zox_gpu_storage_read_many(reads, sizeof(reads) / sizeof(*reads))) {
+        dispose_MeshIndicies(indicies);
+        dispose_MeshVertices(verts);
+        dispose_MeshColors(colors);
+        free(vertex4s);
+        free(rgbas);
+        return 0;
+    }
     for (int i = 0; i < vertices; i++) {
         verts->value[i] = (float3) { vertex4s[i].x, vertex4s[i].y, vertex4s[i].z };
         colors->value[i] = (color) { rgbas[i] & 255, (rgbas[i] >> 8) & 255, (rgbas[i] >> 16) & 255, rgbas[i] >> 24 };
@@ -131,7 +145,10 @@ static inline void mesh_clones_fill(ecs* world, entity source, const entity* clo
     MeshIndicies gpu_indicies = { 0 };
     MeshVertices gpu_verts = { 0 };
     MeshColors gpu_colors = { 0 };
-    const byte gpu = zox_has(source, GpuMesh) && mesh3_read_gpu(world, source, &gpu_indicies, &gpu_verts, &gpu_colors);
+    const byte gpu = zox_has(source, GpuMesh);
+    if (gpu && !mesh3_read_gpu(world, source, &gpu_indicies, &gpu_verts, &gpu_colors)) {
+        return;
+    }
     const MeshIndicies* indicies = gpu ? &gpu_indicies : zox_get(source, MeshIndicies);
     const MeshVertices* verts = gpu ? &gpu_verts : zox_get(source, MeshVertices);
     const MeshColors* colors = gpu ? &gpu_colors : zox_get(source, MeshColors);

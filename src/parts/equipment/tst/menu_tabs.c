@@ -196,7 +196,7 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
                         hand_icon = icon;
                     }
                     const entity overlay = zox_valid(icon) ? zox_get_child_by_id(world, icon, zox_id(IconOverlay)) : 0;
-                    overlays += zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
+                    overlays += zox_valid(overlay) && zox_getv(overlay, Alpha) > 0;
                 }
             }
             zox_tst_check(parts_window_active_tab(world, current) == 0 && !overlays,
@@ -253,6 +253,18 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
         }
         zox_tst_check(parts_entries == 1 && equipment_entries == 0,
             "Parts has [%i] taskbar entries and Equipment has [%i]", parts_entries, equipment_entries);
+        const entity canvas = zox_get_parent_by_id(world, window, zox_id(Canvas));
+        const entity taskbar = zox_get_child_by_id(world, canvas, zox_id(Taskbar));
+        const entity body = zox_get_child_by_id(world, taskbar, zox_id(WindowBody));
+        const int width = zox_getv(body, LayoutSize).x;
+        entity frames[32];
+        const uint count = zox_get_children_by_id(world, body, frames, 32, zox_id(TaskbarWindowID));
+        int clipped = 0;
+        for (uint i = 0; i < count; i++) {
+            clipped += 2 * abs(zox_getv(frames[i], LayoutPosition).x) + zox_getv(frames[i], LayoutSize).x > width;
+        }
+        zox_tst_check(count > 0 && !clipped && width <= zox_getv(canvas, LayoutSize).x,
+            "the taskbar has [%i] clipped buttons on the fixture canvas", clipped);
         const entity horizontal = zox_get_child_by_id(world, body_view, zox_id(HorizontalScrollbar));
         zox_tst_check(zox_valid(horizontal) && !zox_getv(horizontal, Invisible),
             "the overflowing Body page has no visible horizontal scrollbar");

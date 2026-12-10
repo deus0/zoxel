@@ -1,8 +1,7 @@
-entity spawn_datagrid_slot_cell(ecs* world, entity grid, entity prefab_frame, entity prefab_icon, byte label_font_size,
-    int2 position, entity frame_id, entity icon_id, entity slot, int index, byte active_states, byte selected, byte silent_hold, ClickEvent on_click)
+static entity spawn_datagrid_slot_cell_sized(ecs* world, entity grid, entity prefab_frame, entity prefab_icon,
+    int2 frame_size, int2 icon_size, byte label_font_size, int2 position, entity frame_id, entity icon_id,
+    entity slot, int index, byte active_states, byte selected, byte silent_hold, ClickEvent on_click)
 {
-    const int2 icon_size = int2_single((default_icon_size / 4) * ui_scale);
-    const int2 frame_size = int2_single((default_frame_size / 4) * ui_scale);
     const entity dat = zox_get_link(world, slot, DataLink);
     const entity3 spawn = spawn_frame(world, prefab_frame, prefab_icon, prefab_label2, grid, position, frame_size,
         icon_size, label_font_size, index);
@@ -49,12 +48,23 @@ entity spawn_datagrid_slot_cell(ecs* world, entity grid, entity prefab_frame, en
     return frame;
 }
 
+entity spawn_datagrid_slot_cell(ecs* world, entity grid, entity prefab_frame, entity prefab_icon, byte label_font_size,
+    int2 position, entity frame_id, entity icon_id, entity slot, int index, byte active_states, byte selected, byte silent_hold,
+    ClickEvent on_click)
+{
+    return spawn_datagrid_slot_cell_sized(world, grid, prefab_frame, prefab_icon,
+        int2_single((default_frame_size / 4) * ui_scale), int2_single((default_icon_size / 4) * ui_scale),
+        label_font_size, position, frame_id, icon_id, slot, index, active_states, selected, silent_hold, on_click);
+}
+
 void spawn_datagrid_slots2_cells(
     ecs* world,
     entity grid,
     byte2 cells_size,
     entity prefab_frame,
     entity prefab_icon,
+    int frame_size,
+    int icon_size,
     byte label_font_size,
     int2 position,
     entity frame_id,
@@ -87,8 +97,9 @@ void spawn_datagrid_slots2_cells(
                 }
                 continue;
             }
-            spawn_datagrid_slot_cell(world, grid, prefab_frame, prefab_icon, label_font_size, position, frame_id, icon_id,
-                slot, cell_indices ? cell_indices[array_index] : array_index, active_states, selected, 0, on_click);
+            spawn_datagrid_slot_cell_sized(world, grid, prefab_frame, prefab_icon, int2_single(frame_size),
+                int2_single(icon_size), label_font_size, position, frame_id, icon_id, slot,
+                cell_indices ? cell_indices[array_index] : array_index, active_states, selected, 0, on_click);
             array_index++;
             if (array_index >= slots_length) {
                 break;
@@ -134,11 +145,21 @@ entity spawn_datagrid_slots2(
     // TODO: Calculate Grid Rows/Height based on slots length
     byte2 grid_padding = byte2_single(2 * ui_scale);
     byte2 grid_margins = byte2_single(4 * ui_scale);
-    int2 icon_size = int2_single((default_icon_size / 4) * ui_scale);
-    int2 frame_size = int2_single((default_frame_size / 4) * ui_scale);
+    int icon_size = (default_icon_size / 4) * ui_scale;
+    int frame_size = (default_frame_size / 4) * ui_scale;
+    // Keep single-row bars usable on a narrow canvas at the current UI scale.
+    if (cells_size.y == 1 && cells_size.x && zox_has(canvas, LayoutSize) && !zox_huds3D) {
+        const int available = zox_getv(canvas, LayoutSize).x - 2 * grid_margins.x -
+            (cells_size.x - 1) * grid_padding.x;
+        const int fit = int_max(1, available / cells_size.x);
+        if (fit < frame_size) {
+            frame_size = fit;
+            icon_size = int_max(1, frame_size * default_icon_size / default_frame_size);
+        }
+    }
     int2 size = calculate_grid_size(
         cells_size,
-        frame_size.x,
+        frame_size,
         grid_padding,
         grid_margins);
     byte active_states = zox_has(prefab_frame, ActiveState);
@@ -161,7 +182,7 @@ entity spawn_datagrid_slots2(
         header_font_size, header_padding, on_closed_taskbar_window);
     entity e = e3.x;
     entity grid = e3.z;
-    spawn_datagrid_slots2_cells(world, grid, cells_size, prefab_frame, prefab_icon, label_font_size, position, frame_id,
+    spawn_datagrid_slots2_cells(world, grid, cells_size, prefab_frame, prefab_icon, frame_size, icon_size, label_font_size, position, frame_id,
         icon_id, slots, slots_length, selected, use_child_indexes, on_click, NULL);
     return e;
 }

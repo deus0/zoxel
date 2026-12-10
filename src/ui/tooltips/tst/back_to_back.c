@@ -63,8 +63,24 @@ static byte zox_tst_tbb_ready(ecs* world) {
             zox_tst_check(text && !strcmp(text, "Xyz") && !zox_getv(tooltip, Invisible),
                 "reselecting the still-linked ui left its tooltip empty or hidden");
             free(text);
-            zox_delete(first);
-            zox_delete(second);
+            CanvasViewport viewport;
+            const entity pointer = zox_tst_mouse_pointer(world, dbg_player);
+            if (!zox_valid(pointer) || !get_canvas_viewport(world, canvas, &viewport)) {
+                return 0;
+            }
+            zox_setv(dbg_player, DeviceMode, zox_device_mode_keyboardmouse);
+            zox_set_link(world, tooltip, ZeviceLink, pointer);
+            zox_tst_mouse(int2_add(viewport.position, (int2) { 3, 3 }), 0);
+            break;
+        }
+        case 7: {
+            const int2 canvas_size = zox_getv(canvas, LayoutSize);
+            const int2 size = zox_getv(tooltip, LayoutSize);
+            const float2 anchor = zox_getv(tooltip, Anchor);
+            const int2 position = zox_getv(tooltip, LayoutPosition);
+            const int2 corner = { position.x + anchor.x * canvas_size.x, position.y + anchor.y * canvas_size.y };
+            zox_tst_check(corner.x - size.x > 0 && corner.x <= canvas_size.x &&
+                corner.y - size.y > 0 && corner.y <= canvas_size.y, "the mouse tooltip did not flip inside the canvas");
             return 1;
         }
     }
@@ -75,10 +91,30 @@ static byte zox_tst_tbb_ready(ecs* world) {
 
 static void zox_tst_tbb_check(ecs* world) {
     (void) world;
+    zox_tst_mouse_end();
+}
+
+static byte zox_tst_tooltip_bounds_ready(ecs* world) {
+    (void) world;
+    return 1;
+}
+
+static void zox_tst_tooltip_bounds_check(ecs* world) {
+    (void) world;
+    const int2 size = { 60, 25 };
+    const int2 canvas = { 150, 100 };
+    zox_tst_check(int2_equals(tooltip_fit_position((int4) { 10, 10, 10, 10 }, size, canvas, 1),
+        ((int2) { 72, 37 })), "the tooltip did not flip right and above the cursor");
+    zox_tst_check(int2_equals(tooltip_fit_position((int4) { 145, 145, 95, 95 }, size, canvas, 1),
+        ((int2) { 143, 93 })), "the tooltip did not fit left and below the cursor");
+    zox_tst_check(int2_equals(tooltip_fit_position((int4) { 3, 35, 5, 20 }, size, canvas, 0),
+        ((int2) { 63, 47 })), "the navigated tooltip went out of the canvas");
 }
 
 void zox_tsts_tooltip_back_to_back(ecs* world) {
     (void) world;
     zox_tst_add("tooltip_back_to_back", zox_tst_tbb_ready, zox_tst_tbb_check, 60);
     zox_tst_set_setup("tooltip_back_to_back", NULL, 1);
+    zox_tst_add("tooltip_bounds", zox_tst_tooltip_bounds_ready, zox_tst_tooltip_bounds_check, 10);
+    zox_tst_set_setup("tooltip_bounds", NULL, 1);
 }

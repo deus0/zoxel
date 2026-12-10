@@ -1,6 +1,6 @@
 // tst: navigator_inventory, the real inventory on a gamepad: the game menus open (Y), RT to it, its first icon selected
 //  - the tooltip: shown with its background (the label's frame, not only its text), its top right at the icon's
-//      bottom right (tooltip_navigated_system)
+//      bottom right (tooltip_position_system)
 //  - items moved round the grid (A picks up, the stick right, A places, stacks, swaps): each tooltip shows its
 //      icon's item, none on an empty slot (it kept the old item's)
 //  - then an item in hand, RT and LT fast round every window (it crashed switching windows)
@@ -65,20 +65,21 @@ static inline int2 zox_tst_navinv_expected_layout(ecs* world, entity canvas, ent
         (int) ((screen.x - viewport.position.x) * scale.x), (int) ((screen.y - viewport.position.x) * scale.x),
         (int) ((screen.z - viewport.position.y) * scale.y), (int) ((screen.w - viewport.position.y) * scale.y)
     };
-    int2 output = { bounds.y, bounds.z - tooltip_navigated_gap };
+    int2 output = { bounds.y, bounds.z - tooltip_gap };
     const int2 size = zox_getv(tooltip, LayoutSize);
     if (output.x - size.x < 0) {
-        output.x = size.x;
+        output.x = bounds.x + size.x;
     }
     if (output.x > canvas_size.x) {
         output.x = canvas_size.x;
     }
     if (output.y - size.y < 0) {
-        output.y = bounds.w + tooltip_navigated_gap + size.y;
+        output.y = bounds.w + tooltip_gap + size.y;
     }
     if (output.y > canvas_size.y) {
         output.y = canvas_size.y;
     }
+    output.x = int_max(output.x, int_min(size.x, canvas_size.x));
     const float2 anchor = zox_getv(tooltip, Anchor);
     output.x -= anchor.x * canvas_size.x;
     output.y -= anchor.y * canvas_size.y;

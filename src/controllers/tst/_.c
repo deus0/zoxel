@@ -392,10 +392,15 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "player_states.c"
 #include "particles_render.c"
 #include "spawn_particles.c"
+#ifndef zox_module_universe
+#include "action_shortcuts.c"
+#endif
 
 void zox_tsts_controllers(ecs* world) {
 #ifndef zox_module_universe
     zox_tsts_player_states(world);
+    zox_tst_add("action_shortcuts", zox_tst_action_shortcuts_ready, zox_tst_action_shortcuts_check, 30);
+    zox_tst_set_setup("action_shortcuts", zox_tst_void_setup, 1);
     zox_tst_add("particles_render", zox_tst_particles_render_ready, zox_tst_particles_render_check, 120);
     zox_tst_set_game("particles_render");
     zox_tst_add("spawn_particles", zox_tst_spawn_particles_ready, zox_tst_spawn_particles_check, 120);

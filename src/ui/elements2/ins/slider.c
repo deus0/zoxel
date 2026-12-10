@@ -23,6 +23,8 @@ entity2 spawn_slider(
     zox_set(e, Anchor, { element_data.anchor });
     zox_set(e, FillColor, { fill });
     zox_set(e, OutlineColor, { outline });
+    zox_set(e, ElementFillColor, { fill });
+    zox_set(e, ElementOutlineColor, { outline });
     // spawn handle
     float slider_length = slider_data.bounds.y - slider_data.bounds.x;
     float percent = clampf((slider_data.value - slider_data.bounds.x) / slider_length, 0, 1);

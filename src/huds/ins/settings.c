@@ -60,15 +60,15 @@ void on_settings_slide(
 }
 
 // the options menu's tabs: each setting shows on one (its SettingTab tag), the menu shows a tab at a time
-#define menu_options_tabs_count 6
-const char* menu_options_tab_names[menu_options_tabs_count] = { "Video", "Sound", "Inputs", "World", "Game", "Debug" };
+#define menu_options_tabs_count 5
+const char* menu_options_tab_names[menu_options_tabs_count] = { "Video", "Sound", "Inputs", "World", "Game" };
 byte menu_options_tab = 0;      // the tab shown, kept while the game runs
-// the tabs the menu shows, the ones with settings (a release build has no debug ones): each shown tab's tab
+// The options menu's tabs. Debug settings are available through the in-game terminal.
 byte menu_options_shown[menu_options_tabs_count];
 
 static inline entity menu_options_tab_id(ecs* world, byte tab) {
     const entity ids[menu_options_tabs_count] = { zox_id(SettingTabVideo), zox_id(SettingTabSound),
-        zox_id(SettingTabInputs), zox_id(SettingTabWorld), zox_id(SettingTabGame), zox_id(SettingTabDebug) };
+        zox_id(SettingTabInputs), zox_id(SettingTabWorld), zox_id(SettingTabGame) };
     return ids[tab < menu_options_tabs_count ? tab : 0];
 }
 

@@ -20,8 +20,8 @@ byte is_log_dragging = 0;
 #include "interaction/_.c"
 #include "glyphs/_.c"
 #include "texts/_.c"
-#include "tooltips/_.c"
 #include "tst/helpers.c"
+#include "tooltips/_.c"
 #ifdef zox_tests
 #include "tst/fixtures.c"
 #endif

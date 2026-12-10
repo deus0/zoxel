@@ -80,7 +80,7 @@ static void zox_tst_taskbar_bindings(ecs* world) {
 
 static byte zox_tst_taskbar_ready(ecs* world) {
     static entity canvas, taskbar, frames[2], icons[2];
-    static int step, action, click_step;
+    static int step, action, click_step, width_without_hints;
     static int2 icon_points[2], point;
     // Open both, then close and reopen each through its own controls.
     static const int entries[] = { 0, 1, 0, 0, 1, 1 };
@@ -91,6 +91,7 @@ static byte zox_tst_taskbar_ready(ecs* world) {
         zox_tst_progress(action * 10 + step);
         if (step == 0) {
             zox_tst_check(hints == 0, "keyboard and mouse showed controller hints");
+            width_without_hints = zox_getv(taskbar, LayoutSize).x;
             zox_setv(dbg_player, DeviceMode, zox_device_mode_gamepad);
             zox_setv(dbg_player, DeviceModeDirty, zox_dirty_active);
         } else if (step == 1) {
@@ -98,6 +99,8 @@ static byte zox_tst_taskbar_ready(ecs* world) {
             if (hints != 2) {
                 return 0;
             }
+            zox_tst_check(zox_getv(taskbar, LayoutSize).x > width_without_hints,
+                "the taskbar had no extra space for controller hints");
             for (uint i = 0; i < hints; i++) {
                 const entity text = zox_get_child_by_id(world, badges[i], zox_id(Text));
                 entity glyphs[2];
@@ -122,6 +125,8 @@ static byte zox_tst_taskbar_ready(ecs* world) {
             if (hints) {
                 return 0;
             }
+            zox_tst_check(zox_getv(taskbar, LayoutSize).x == width_without_hints,
+                "the taskbar kept space for hidden controller hints");
             zox_tst_taskbar_bindings(world);
             return 1;
         }

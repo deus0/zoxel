@@ -35,7 +35,7 @@ static inline byte element3_billboard_turn(ecs* world, entity canvas, float4x4* 
 
 // one element, if it's shown and on the gpu; turn: a billboard's, to face this camera (NULL none)
 void element3_draw(ecs* world, entity e, const MaterialTextured3D* attributes, const float4x4* turn) {
-    if (zox_getv(e, Invisible)) {
+    if (zox_getv(e, Invisible) || (zox_has(e, Alpha) && !zox_getv(e, Alpha))) {
         return;
     }
     const MeshGPULink* mesh_link = zox_get(e, MeshGPULink);
