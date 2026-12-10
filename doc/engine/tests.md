@@ -82,6 +82,13 @@ void zox_tsts_my_module() {
 ```
 
 - **In game by default**: tests start with `--autostart`, straight into a new game.
+- **Setups** run once every launch argument is read (`--background` among them), before boot
+  (`zox_tst_setup_selected`, from main and module_main): a setup that boots something, i.e. the renderer fixture,
+  sees the test's arguments.
+- **The renderer fixture** (`src/rendering/tst/fixture.c`): a module build boots no app; an app test that needs only a
+  gpu context sets `zox_tst_set_setup(name, zox_tst_renderer_setup_or(NULL), 1)` and runs in its module's own
+  rendered build (`verified_modules` in bsh/tst.sh), spawning its own camera, mesh or texture; ui's canvas fixture
+  builds on it.
 - **Menus**: `zox_tst_set_setup(name, NULL, 1)` runs through the main menu instead (no game).
   Pure logic tests (composing, octrees, mixing) use it too, they're quicker.
 - **The void**: `zox_tst_set_setup(name, zox_tst_void_setup, 1)`: the player's character alone, no game or terrain

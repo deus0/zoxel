@@ -279,13 +279,11 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
             zox_tst_name = args[i + 1];
             zox_tst_testing = 1;
             zox_tst_selected = NULL;
-            // tests are registered by now (module imports), setup runs before boot
+            // tests are registered by now (module imports); its setup runs once every argument is read
+            //  (zox_tst_setup_selected), so it sees --background and the rest, still before boot
             for (int j = 0; j < zox_tsts_count; j++) {
                 if (strcmp(zox_tsts[j].name, zox_tst_name) == 0) {
                     zox_tst_selected = &zox_tsts[j];
-                    if (zox_tsts[j].setup) {
-                        zox_tsts[j].setup();
-                    }
                 }
             }
             // every log line is flushed (so a crash doesn't lose the end of the log) from main's first line, --tst
@@ -299,6 +297,16 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
         ecs_enable(world, ecs_id(zox_tst_system), true);
         ecs_enable(world, ecs_id(zox_tst_frame_begin_system), true);
     }
+}
+
+// the selected test's setup, after the launch arguments (main and module_main), before boot
+void zox_tst_setup_selected() {
+    static byte done;
+    if (done || !zox_tst_selected || !zox_tst_selected->setup) {
+        return;
+    }
+    done = 1;
+    zox_tst_selected->setup();
 }
 
 static void process_launch_tst(iter* it) {

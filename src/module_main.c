@@ -14,6 +14,7 @@ int main(int argc, char* argv[]) {
     zox_ecs_settings(world, target_fps, get_cpu_count());
     zox_add_module(zox);
     process_launch_arguments(world, argv, argc);
+    zox_tst_setup_selected();
     if (zox_tst_testing) {
         main_loop(world);
         zox_tst_main_ended();

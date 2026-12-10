@@ -36,6 +36,7 @@ int main(int argc, char* argv[]) {
     zox_add_module(zoxgame);
     zox_logv("Processing Terminal Commands");
     process_launch_arguments(world, argv, argc);
+    zox_tst_setup_selected();
     zox_logv("Initialize Pathing");
     if (initialize_pathing(game_name) == EXIT_FAILURE) {
         zox_loge("Pathing Setup Failed.");

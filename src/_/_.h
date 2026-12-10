@@ -201,6 +201,7 @@ void zox_tst_set_app(const char *name);
 void zox_tst_set_exits(const char *name);
 void zox_tst_set_game(const char *name);
 void zox_tst_set_setup(const char *name, void (*setup) (void), byte menus);
+void zox_tst_setup_selected(void);
 static inline entity zox_prefab_variant(ecs* world, entity base) {
     entity e = ecs_new(world);
     ecs_add_id(world, e, EcsPrefab);
