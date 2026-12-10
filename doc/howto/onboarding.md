@@ -357,7 +357,8 @@ What a test starts with, cheapest first (times measured 2026-11-20, debug build)
 
 For a UI, rendering, input or complex gameplay bug, a passing ECS check does not prove the real interaction works. Use this loop:
 
-1. Reproduce the symptom in the real rendered flow first. Reuse an existing visible scenario where possible rather than adding a slow game test: `SDL_VIDEODRIVER=x11 bash bsh/tst.sh <name> --visible` on this desktop.
+1. Reproduce the symptom in the real rendered flow first. Reuse an existing visible scenario where possible.
+   On Wayland, run `SDL_VIDEO_DRIVER=wayland bash bsh/tst.sh <name> --visible`.
 2. Drive the visible interaction with real input where practical. Scripted input is supporting evidence, not a substitute for inspecting the result.
 3. Capture the decisive states with `zox_tst_ui_capture("name.ppm")`; the test writes a PNG beside it. Wait for `zox_screenshot_request` to clear before changing that state. If a slow fixture needs its completion paused for the capture, restore it immediately afterward and keep the same assertions.
 4. Inspect the actual image, including close crops for small effects. A queued entity, valid texture link or correct component value can still be invisible.
