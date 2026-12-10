@@ -297,12 +297,13 @@ ten lines.
 
 ## 7. Tests
 
-There's an automated test harness. Run it after changes, and **before every commit**:
+Before committing a code change, run the tests that cover the changed behavior and affected modules.
+Use the automated test harness to run a focused test or a module's suite.
 
 ```bash
 bash bsh/tst.sh list            # list tests
 bash bsh/tst.sh player_spawn    # build debug + run one test
-bash bsh/tst.sh all             # run every test, sharded across nproc workers by default
+bash bsh/tst.sh all --module nodes  # run the tests for one module
 bash bsh/tst.sh stream_npcs --repeat 5   # for intermittent bugs
 bash bsh/tst.sh <name> --gdb    # backtrace on a crash
 bash bsh/tst.sh <name> --vulkan # the same test on the vulkan backend
@@ -383,7 +384,7 @@ The loop:
 2. Find the module: search for a component or system name from the task (`grep -rn NpcSpawnZone src`).
 3. Read that module's `_.c` and `sys/_.c` first, to see what it owns and what runs.
 4. Make the change in the module's style. Logs help: `zox_log` behind a `dbg_log` flag in a debug build (section 6).
-5. Run the related test, then `bash bsh/tst.sh all`.
+5. Run the tests that cover the change and the modules it affects.
 6. Move the item to [done.md](../todo/done.md), then commit the task: its code, tests and docs in one commit.
 
 ## 9. Git
