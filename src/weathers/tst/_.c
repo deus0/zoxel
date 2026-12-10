@@ -1,6 +1,6 @@
 // tst: sky_blend, the sky fades to a new colour (sky_blend_system, blend_sky_to), its fog with it: walking into
 //  another biome it snapped
-//  - a bare skybox (its sky components, no mesh or material) and a main camera with fog, no app
+//  - a bare skybox (its sky components, no mesh or material); a bare main camera with fog, else the app's
 //  - its blend set to a quarter: the sky, its bottom, the fog and game_sky_color are a quarter way, rounded
 //  - its blend past 1: clamped, the sky is at its target
 //  - SkyBlendStart (as biome_link_system sets it): a tween of SkyBlend from 0 over sky_blend_seconds, linked, from
@@ -30,9 +30,17 @@ static byte zox_tst_sky_blend_ready(ecs* world) {
     zox_tst_progress(zox_tst_sky_stage);
     const entity e = zox_tst_sky;
     if (zox_tst_sky_stage == 0) {
-        main_cameras[0] = zox_new();
-        zox_setv(main_cameras[0], FogColor, color_rgb_white);
-        main_cameras_count = 1;
+        // the app's main camera has its fog, else (no app, its module's build) a bare one
+        if (zox_valid(main_app)) {
+            zox_tst_waiting = "the app's main camera";
+            if (!zox_valid(main_cameras[0])) {
+                return 0;
+            }
+        } else {
+            main_cameras[0] = zox_new();
+            zox_setv(main_cameras[0], FogColor, color_rgb_white);
+            main_cameras_count = 1;
+        }
         zox_tst_sky = zox_new();
         zox_add(zox_tst_sky, Skybox);
         zox_setv(zox_tst_sky, MaterialGPULink, 0);
