@@ -84,6 +84,12 @@ void device_mode_ui_system(iter* it) {
         if (!zox_valid(canvas)) {
             continue;
         }
+        const entity taskbar = zox_get_child_by_id(world, canvas, zox_id(Taskbar));
+        if (zox_valid(taskbar)) {
+            taskbar_trigger_hints(world, zox_get_child_by_id(world, taskbar, zox_id(WindowBody)),
+                new->value == zox_device_mode_gamepad);
+            zox_add(taskbar, WindowLayerDirty);
+        }
         spawn_device_gizmo(
             world,
             canvas,

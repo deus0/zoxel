@@ -1,7 +1,7 @@
-// The navigator: LB and RB (a headset's grips) step through the taskbar's uis while paused, one open at a time
+// The navigator: LT and RT step through the taskbar's uis while paused, one open at a time
 //  - the one the navigator's in (the one it last opened, else its selection's window, else the first open in the
 //      row's order: ChildIndex) closes,
-//      the one beside it opens, wrapping round; none open, RB opens the first, LB the last
+//      the one beside it opens, wrapping round; none open, RT opens the first, LT the last
 //  - others stay open (a hud, i.e. the action bar, is a taskbar ui too); one beside it already open is moved into
 //  - each through the taskbar's own toggle (taskbar_frame_toggle), so its frames light as a click lights them
 //  - the navigators' selections are cleared: they select the new ui's first element (the top window, ui/navigation)
@@ -42,7 +42,7 @@ static int navigator_frames(ecs* world, entity canvas, entity* frames) {
 static entity navigator_opened = 0;     // the ui it last opened or moved into (the local player's)
 static byte navigator_opened_kept = 0;  // it was open already (a hud: the action bar): left open when moved off
 
-// steps the player's taskbar uis by direction (1 RB, -1 LB), returns the ui opened
+// steps the player's taskbar uis by direction (1 RT, -1 LT), returns the ui opened
 entity navigator_shift(ecs* world, entity player, int direction) {
     const entity canvas = zox_get_link(world, player, CanvasLink);
     if (!zox_valid(canvas)) {
@@ -137,7 +137,7 @@ void delayed_open_game_menu(ecs* world, entity e) {
     navigator_open_first(world, e);
 }
 
-// LB or RB pressed this frame on any of the player's devices
+// LT or RT pressed this frame on any of the player's devices
 void navigator_shift_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -164,9 +164,9 @@ void navigator_shift_system(iter* it) {
                     continue;
                 }
                 const byte type = zox_getv(e3, DeviceButtonType);
-                if (type == zox_btn_lb) {
+                if (type == zox_btn_lt) {
                     direction--;
-                } else if (type == zox_btn_rb) {
+                } else if (type == zox_btn_rt) {
                     direction++;
                 }
             }

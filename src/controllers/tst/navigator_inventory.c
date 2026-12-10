@@ -1,9 +1,9 @@
-// tst: navigator_inventory, the real inventory on a gamepad: the game menus open (Y), RB to it, its first icon selected
+// tst: navigator_inventory, the real inventory on a gamepad: the game menus open (Y), RT to it, its first icon selected
 //  - the tooltip: shown with its background (the label's frame, not only its text), its top right at the icon's
 //      bottom right (tooltip_navigated_system)
 //  - items moved round the grid (A picks up, the stick right, A places, stacks, swaps): each tooltip shows its
 //      icon's item, none on an empty slot (it kept the old item's)
-//  - then an item in hand, RB and LB fast round every window (it crashed switching windows)
+//  - then an item in hand, RT and LT fast round every window (it crashed switching windows)
 //  - the stick down past its last row steps into the action bar (another window, element_navigation_system)
 //  - A's pick up puts the item on the player's held icon (DataMouse, every player's canvas has one: the second's had
 //      none, it couldn't pick up), top right of its screen (data_mouse_corner_system: no mouse to follow)
@@ -241,10 +241,10 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
             }
             return f > 600;
         case 2:
-            zox_tst_waiting = "RB to the inventory";
+            zox_tst_waiting = "RT to the inventory";
             {
                 const int at = (f - 1) % zox_tst_navinv_step;
-                zox_tst_pad_held[zox_btn_rb] = at >= 2 && at < 6;
+                zox_tst_pad_held[zox_btn_rt] = at >= 2 && at < 6;
                 const entity window = zox_tst_navinv_target_window(world);
                 if (at == zox_tst_navinv_read && zox_valid(window) && zox_has(window, MenuItems)) {
                     zox_tst_navinv_opened = 1;
@@ -358,14 +358,14 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
                 return 0;
             }
         case 7:
-            // an item in hand (A on an action bar icon), then RB and LB fast round every window, twice: switching
+            // an item in hand (A on an action bar icon), then RT and LT fast round every window, twice: switching
             //  windows crashed playing
             zox_tst_waiting = "switching windows fast, an item in hand";
             zox_tst_pad_held[zox_btn_a] = f >= 2 && f < 6;
             if (f > 20) {
                 const int at = (f - 20) % 8;
                 const byte rb = ((f - 20) / 8) % 6 < 4;   // four right, two left
-                zox_tst_pad_held[rb ? zox_btn_rb : zox_btn_lb] = at < 3;
+                zox_tst_pad_held[rb ? zox_btn_rt : zox_btn_lt] = at < 3;
             }
             if (f > 20 + 8 * 6 * 4) {
                 zox_tst_navinv_switched = 1;
@@ -375,10 +375,10 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
         case 8:
             zox_tst_waiting = "Y closing the game menus";
             if (!zox_tst_navinv_open) {
-                // the ui open before: one RB from the action bar (a hud, it stays), then wait for the next window
-                zox_tst_pad_held[zox_btn_rb] = 0;
+                // the ui open before: one RT from the action bar (a hud, it stays), then wait for the next window
+                zox_tst_pad_held[zox_btn_rt] = 0;
                 if (!zox_tst_navinv_rb && zox_valid(navigator_opened) && zox_has(navigator_opened, MenuActions)) {
-                    zox_tst_pad_held[zox_btn_rb] = 1;
+                    zox_tst_pad_held[zox_btn_rt] = 1;
                     zox_tst_navinv_rb = 1;
                     return 0;
                 }
@@ -390,7 +390,7 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
                 zox_tst_nav2_frames = 0;
                 return 0;
             }
-            zox_tst_pad_held[zox_btn_rb] = 0;
+            zox_tst_pad_held[zox_btn_rt] = 0;
             zox_tst_pad_held[zox_btn_y] = f >= 20 && f < 24;
             if (f > 60 && zox_getv(player, PlayerState) == zox_player_state_playing) {
                 zox_tst_navinv_resumed = zox_tst_navinv_closed(world, zox_tst_navinv_open) &&
@@ -443,7 +443,7 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
 
 void zox_tst_navigator_inventory_check(ecs* world) {
     (void) world;
-    zox_tst_check(zox_tst_navinv_opened, "RB never got the selection into the inventory");
+    zox_tst_check(zox_tst_navinv_opened, "RT never got the selection into the inventory");
     zox_tst_check(zox_tst_navinv_tip_shown, "the inventory icon has no tooltip text");
     zox_tst_check(zox_tst_navinv_tip_background, "the tooltip's text shows without its background");
     zox_log("[tst] the tooltip's top right from the icon's bottom right [%i %i]", zox_tst_navinv_tip_off.x, zox_tst_navinv_tip_off.y);

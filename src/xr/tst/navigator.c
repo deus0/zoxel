@@ -1,24 +1,24 @@
-// tst: xr_navigator, the game menus in a game on the simulator, the taskbar's a 3D row, and the grips (LB, RB) step
+// tst: xr_navigator, the game menus in a game on the simulator, the taskbar's a 3D row, and the triggers (LT, RT) step
 //  through its uis one at a time (huds/sys/navigator.c, huds/ins/taskbar.c spawn_taskbar)
 //  - Y (the left hand's) opens the game menus: the taskbar's a Canvas3, its first frame lit (its ui open)
-//  - RB: the frame after it lit, the first's not (it closed: a hud, the action bar, stays open); LB: the first
+//  - RT: the frame after it lit, the first's not (it closed: a hud, the action bar, stays open); LT: the first
 //    frame lit again
 //  - screenshot in the menus, the taskbar over the first ui: tst/xr_navigator.ppm
 //  - on the skills window its punch's icon is selected (as navigation or a hand's ray will): its window's 3D tooltip
 //    shows its text under it (tst/xr_tooltip.ppm)
-//  - then RB round every ui: each opens 3D (a Canvas3 with 3D elements: spawn_window's 3D twins), a screenshot each
+//  - then RT round every ui: each opens 3D (a Canvas3 with 3D elements: spawn_window's 3D twins), a screenshot each
 //    (tst/xr_window_<n>.ppm)
 //  - run: bash bsh/tst.sh xr_navigator
 int zox_tst_xr_nav_stage = 0;
 int zox_tst_xr_nav_frames = 0;
 byte zox_tst_xr_nav_taskbar3 = 0;
-int zox_tst_xr_nav_paused_lit = -1;     // the lit frame's index paused, after RB, after LB
+int zox_tst_xr_nav_paused_lit = -1;     // the lit frame's index paused, after RT, after LT
 int zox_tst_xr_nav_rb_lit = -1;
 int zox_tst_xr_nav_lb_lit = -1;
-byte zox_tst_xr_nav_rb_closed = 0;      // after RB the pause frame unlit, the next lit
+byte zox_tst_xr_nav_rb_closed = 0;      // after RT the pause frame unlit, the next lit
 int zox_tst_xr_nav_frame_count = 0;
 byte zox_tst_xr_nav_menu_back = 0;
-int zox_tst_xr_nav_round = 0;           // the uis stepped to by RB round the taskbar
+int zox_tst_xr_nav_round = 0;           // the uis stepped to by RT round the taskbar
 int zox_tst_xr_nav_round_3d = 0;        // of them, opened 3D
 char zox_tst_xr_nav_flat[256] = "";     // the ones that weren't
 entity zox_tst_xr_nav_icon = 0;          // the skill icon selected
@@ -93,8 +93,8 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
     zox_tst_progress(zox_tst_xr_nav_stage * 1000 + f);
     xr_sim_script_start = 0;
     xr_sim_script_y = 0;
-    xr_sim_script_lb = 0;
-    xr_sim_script_rb = 0;
+    xr_sim_script_lt = 0;
+    xr_sim_script_rt = 0;
     switch (zox_tst_xr_nav_stage) {
         case 0:
             zox_tst_waiting = "Y, the game menus up";
@@ -121,8 +121,8 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
             }
             return 0;
         case 2:
-            zox_tst_waiting = "RB";
-            xr_sim_script_rb = f >= 2 && f < 6;
+            zox_tst_waiting = "RT";
+            xr_sim_script_rt = f >= 2 && f < 6;
             if (f == 30) {
                 const int pause = zox_tst_xr_nav_paused_lit;
                 const int next = (pause + 1) % zox_tst_xr_nav_frame_count;
@@ -132,8 +132,8 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
             }
             return 0;
         case 3:
-            zox_tst_waiting = "LB";
-            xr_sim_script_lb = f >= 2 && f < 6;
+            zox_tst_waiting = "LT";
+            xr_sim_script_lt = f >= 2 && f < 6;
             if (f == 30) {
                 zox_tst_xr_nav_lb_lit = zox_tst_xr_nav_is_lit(world, canvas, zox_tst_xr_nav_paused_lit) ? zox_tst_xr_nav_paused_lit : -1;
                 zox_tst_xr_nav_menu_back = zox_tst_xr_nav_is_lit(world, canvas, 0);
@@ -141,13 +141,13 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
             }
             return 0;
         case 4:
-            zox_tst_waiting = "RB round every ui";
+            zox_tst_waiting = "RT round every ui";
             {
                 const int step = (f - 1) / 60, at = (f - 1) % 60;
                 if (step >= zox_tst_xr_nav_frame_count) {
                     return 1;
                 }
-                xr_sim_script_rb = at >= 2 && at < 6;
+                xr_sim_script_rt = at >= 2 && at < 6;
                 {
                     // the skills window: an icon holding a skill selected, its tooltip under it
                     const entity open = zox_tst_xr_nav_open_ui(world, canvas);
@@ -228,7 +228,7 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
 
 void zox_tst_xr_navigator_check(ecs* world) {
     (void) world;
-    zox_log("[tst] xr_navigator: 3D taskbar [%i] of [%i] frames, lit paused [%i], after RB [%i] (the pause one closed [%i]), after LB [%i], the pause menu back [%i]",
+    zox_log("[tst] xr_navigator: 3D taskbar [%i] of [%i] frames, lit paused [%i], after RT [%i] (the pause one closed [%i]), after LT [%i], the pause menu back [%i]",
         zox_tst_xr_nav_taskbar3, zox_tst_xr_nav_frame_count, zox_tst_xr_nav_paused_lit, zox_tst_xr_nav_rb_lit,
         zox_tst_xr_nav_rb_closed, zox_tst_xr_nav_lb_lit, zox_tst_xr_nav_menu_back);
     const int count = zox_tst_xr_nav_frame_count;
@@ -236,11 +236,11 @@ void zox_tst_xr_navigator_check(ecs* world) {
     zox_tst_check(count > 1, "the taskbar has [%i] frames", count);
     zox_tst_check(zox_tst_xr_nav_paused_lit >= 0, "paused, no taskbar frame lit (the pause menu's)");
     if (count > 1 && zox_tst_xr_nav_paused_lit >= 0) {
-        zox_tst_check(zox_tst_xr_nav_rb_lit == (zox_tst_xr_nav_paused_lit + 1) % count, "RB lit [%i], not the next", zox_tst_xr_nav_rb_lit);
+        zox_tst_check(zox_tst_xr_nav_rb_lit == (zox_tst_xr_nav_paused_lit + 1) % count, "RT lit [%i], not the next", zox_tst_xr_nav_rb_lit);
     }
-    zox_tst_check(zox_tst_xr_nav_rb_closed, "after RB the pause menu's frame is still lit");
-    zox_tst_check(zox_tst_xr_nav_lb_lit == zox_tst_xr_nav_paused_lit, "LB lit [%i], not back to the pause menu's", zox_tst_xr_nav_lb_lit);
-    zox_tst_check(zox_tst_xr_nav_menu_back, "LB didn't bring the pause menu back");
+    zox_tst_check(zox_tst_xr_nav_rb_closed, "after RT the pause menu's frame is still lit");
+    zox_tst_check(zox_tst_xr_nav_lb_lit == zox_tst_xr_nav_paused_lit, "LT lit [%i], not back to the pause menu's", zox_tst_xr_nav_lb_lit);
+    zox_tst_check(zox_tst_xr_nav_menu_back, "LT didn't bring the pause menu back");
     zox_tst_check(zox_tst_xr_nav_icon_found, "no skill icon to select");
     zox_tst_check(zox_tst_xr_nav_tooltip, "the skill icon's 3D tooltip didn't show under it");
     zox_tst_check(!zox_tst_xr_nav_glyphs_off, "the 3D tooltip's text isn't on it (its glyphs elsewhere, or none)");

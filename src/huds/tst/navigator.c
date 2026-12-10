@@ -1,22 +1,22 @@
-// tst: navigator, the taskbar's uis stepped through by LB and RB on a gamepad (huds/sys/navigator.c), 2D
-//  - every navigator alike: a gamepad here, a headset's grips in xr_navigator (3D, on the simulator)
+// tst: navigator, the taskbar's uis stepped through by LT and RT on a gamepad (huds/sys/navigator.c), 2D
+//  - every navigator alike: a gamepad here, a headset's triggers in xr_navigator (3D, on the simulator)
 //  - in a game on the test level, a gamepad (zox_tst_spawn_pad) given to the player, its buttons pressed in the
 //    inputs phase as a real one's are (zox_tst_pad_system)
 //  - Y opens the game menus (the game going on): the first frame lit, its ui open
-//  - RB: the next frame lit, the first's not; LB: back
-//  - then RB round every ui: each one opens (not a closing one)
+//  - RT: the next frame lit, the first's not; LT: back
+//  - then RT round every ui: each one opens (not a closing one)
 //  - Start pauses the game: its pause menu (not a game menu, no taskbar frame), the selection in it; Start resumes
 //  - run: bash bsh/tst.sh navigator
 entity zox_tst_pad = 0;
-byte zox_tst_pad_held[16];              // by button type (zox_btn_*)
+byte zox_tst_pad_held[zox_btn_rt + 1];              // by button type (zox_btn_*)
 float2 zox_tst_pad_stick = { 0, 0 };    // the left stick, as SDL has it
 int zox_tst_nav2_stage = 0;
 int zox_tst_nav2_frames = 0;
 int zox_tst_nav2_pause = -1;            // the pause menu's frame in the row
 int zox_tst_nav2_count = 0;
 byte zox_tst_nav2_selected_paused = 0;  // the selection in the pause menu, paused
-byte zox_tst_nav2_rb = 0;               // RB lit the next frame, unlit the pause one
-byte zox_tst_nav2_lb = 0;               // LB lit the pause one, the selection back in it
+byte zox_tst_nav2_rb = 0;               // RT lit the next frame, unlit the pause one
+byte zox_tst_nav2_lb = 0;               // LT lit the pause one, the selection back in it
 int zox_tst_nav2_round = 0;
 int zox_tst_nav2_round_open = 0;
 char zox_tst_nav2_closed[256] = "";
@@ -54,7 +54,7 @@ void zox_tst_pad_system(iter* it) {
                 continue;
             }
             const byte type = zox_getv(e2, DeviceButtonType);
-            const byte held = type < 16 && zox_tst_pad_held[type];
+            const byte held = type < sizeof(zox_tst_pad_held) && zox_tst_pad_held[type];
             const byte old = zox_getv(e2, ZeviceButton);
             const byte was = devices_get_pressed(old);
             byte next = 0;
@@ -97,7 +97,7 @@ entity zox_tst_spawn_pad(ecs* world, entity player) {
     zox_setv(e, Target, 0);
     prefab_add_navigator(world, e);
     zox_set_parent(world, e, player);
-    const byte buttons[] = { zox_btn_a, zox_btn_b, zox_btn_y, zox_btn_lb, zox_btn_rb, zox_btn_start };
+    const byte buttons[] = { zox_btn_a, zox_btn_b, zox_btn_y, zox_btn_lb, zox_btn_rb, zox_btn_lt, zox_btn_rt, zox_btn_start };
     for (byte i = 0; i < sizeof(buttons); i++) {
         spawn_device_button(world, prefab_zevice_button, e, buttons[i], i);
     }
@@ -201,30 +201,30 @@ byte zox_tst_navigator_ready(ecs* world) {
             }
             return f > 600;
         case 2:
-            zox_tst_waiting = "RB";
-            zox_tst_pad_held[zox_btn_rb] = f >= 2 && f < 6;
+            zox_tst_waiting = "RT";
+            zox_tst_pad_held[zox_btn_rt] = f >= 2 && f < 6;
             if (f == 30) {
                 zox_tst_nav2_rb = zox_tst_nav2_count > 1 && zox_tst_nav2_lit(world, canvas, 1) && !zox_tst_nav2_lit(world, canvas, 0);
                 zox_tst_nav2_next();
             }
             return 0;
         case 3:
-            zox_tst_waiting = "LB";
-            zox_tst_pad_held[zox_btn_lb] = f >= 2 && f < 6;
+            zox_tst_waiting = "LT";
+            zox_tst_pad_held[zox_btn_lt] = f >= 2 && f < 6;
             if (f >= 30) {
                 zox_tst_nav2_lb = zox_tst_nav2_lit(world, canvas, 0) && !zox_tst_nav2_lit(world, canvas, 1);
                 zox_tst_nav2_next();
             }
             return 0;
         case 4:
-            zox_tst_waiting = "RB round every ui";
+            zox_tst_waiting = "RT round every ui";
             {
                 const int step = (f - 1) / 40, at = (f - 1) % 40;
                 if (step >= zox_tst_nav2_count) {
                     zox_tst_nav2_next();
                     return 0;
                 }
-                zox_tst_pad_held[zox_btn_rb] = at >= 2 && at < 6;
+                zox_tst_pad_held[zox_btn_rt] = at >= 2 && at < 6;
                 if (at == 30) {
                     const int index = (1 + step) % zox_tst_nav2_count;
                     zox_tst_nav2_round++;
@@ -264,16 +264,16 @@ byte zox_tst_navigator_ready(ecs* world) {
 
 void zox_tst_navigator_check(ecs* world) {
     (void) world;
-    zox_log("[tst] navigator: [%i] frames, the first selected [%i], playing in the menus [%i], RB [%i], LB [%i], round [%i] of [%i] opened, not:%s; paused menu [%i], resumed [%i]",
+    zox_log("[tst] navigator: [%i] frames, the first selected [%i], playing in the menus [%i], RT [%i], LT [%i], round [%i] of [%i] opened, not:%s; paused menu [%i], resumed [%i]",
         zox_tst_nav2_count, zox_tst_nav2_selected_paused, zox_tst_nav2_menu_playing, zox_tst_nav2_rb, zox_tst_nav2_lb,
         zox_tst_nav2_round_open, zox_tst_nav2_round, zox_tst_nav2_closed, zox_tst_nav2_pause_menu, zox_tst_nav2_resumed);
     zox_tst_check(zox_tst_nav2_selected_paused, "Y: the first game menu isn't open");
     zox_tst_check(zox_tst_nav2_menu_playing, "in the game menus the game was paused");
     zox_tst_check(zox_tst_nav2_pause_off_taskbar != 2, "the pause menu is a game menu (a taskbar frame)");
-    zox_tst_check(zox_tst_nav2_rb, "RB didn't step to the next ui");
-    zox_tst_check(zox_tst_nav2_lb, "LB didn't step back to the first ui");
+    zox_tst_check(zox_tst_nav2_rb, "RT didn't step to the next ui");
+    zox_tst_check(zox_tst_nav2_lb, "LT didn't step back to the first ui");
     zox_tst_check(zox_tst_nav2_round == zox_tst_nav2_count && zox_tst_nav2_round_open == zox_tst_nav2_count,
-        "RB round the taskbar opened [%i] of [%i], not:%s", zox_tst_nav2_round_open, zox_tst_nav2_count, zox_tst_nav2_closed);
+        "RT round the taskbar opened [%i] of [%i], not:%s", zox_tst_nav2_round_open, zox_tst_nav2_count, zox_tst_nav2_closed);
     zox_tst_check(zox_tst_nav2_pause_menu, "Start: the game didn't pause with its pause menu, the selection in it");
     zox_tst_check(zox_tst_nav2_resumed, "Start again didn't resume the game, the pause menu gone");
 }

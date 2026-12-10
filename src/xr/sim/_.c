@@ -24,6 +24,7 @@ byte xr_sim_script_y = 0;        // the left hand's Y (the game menus)
 byte xr_sim_script_b = 0;        // the right hand's B (closes a window)
 byte xr_sim_script_lb = 0;       // the left grip (LB)
 byte xr_sim_script_rb = 0;       // the right grip (RB)
+byte xr_sim_script_lt = 0;       // the left trigger (LT)
 byte xr_sim_script_rt = 0;       // the right trigger (RT: the action)
 float2 xr_sim_script_stick = { 0, 0 };
 float2 xr_sim_script_left_stick = { 0, 0 };
@@ -141,6 +142,7 @@ static byte xr_sim_button(ecs* world, byte hand, byte type) {
         case zox_btn_y: return xr_sim_script_y || keyboard_key_down(world, keyboard, zox_key_r);
         case zox_btn_lb: return xr_sim_script_lb;
         case zox_btn_rb: return xr_sim_script_rb;
+        case zox_btn_lt: return xr_sim_script_lt;
         case zox_btn_rt: return xr_sim_script_rt;
         default: return 0;
     }

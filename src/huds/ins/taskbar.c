@@ -1,6 +1,6 @@
 // The taskbar: a frame a ui (TaskbarData, taskbar_manager), its icon toggles it; a frame's ActiveState is its ui open
 //  - 3D huds (zox_huds3D): spawn_window makes it a panel ahead of the player, raised above the menus
-//  - LB and RB (a headset's grips) step through its uis, one open at a time (huds/sys/navigator.c)
+//  - LT and RT step through its uis, one open at a time (huds/sys/navigator.c)
 
 // toggles a taskbar frame's ui for the player, returns it if opened
 entity taskbar_frame_toggle(
@@ -89,7 +89,7 @@ static void taskbar_spawn_frames(
                 default_fill_color_frame,
                 default_outline_color_frame);
             zox_set_unique_name(frame, "taskbar_frame");
-            zox_setv(frame, ChildIndex, i);     // its place in the row, LB and RB step by it
+            zox_setv(frame, ChildIndex, i);     // its place in the row, LT and RT step by it
             // A link to the window ID
             zox_setv(frame, TaskbarWindowID, data->component_id);
             zox_setv(frame, SpawnWindowEvent, data->spawn);
@@ -139,6 +139,33 @@ static void taskbar_spawn_frames(
 #define taskbar3_above 0.36f        // metres above the menus' middle, on 3D huds
 #define taskbar3_height 0.09f       // metres high (a window's own height in 3D made it about an eye's width)
 
+static void taskbar_trigger_hints(ecs* world, entity body, byte show) {
+    if (!zox_valid(body)) {
+        return;
+    }
+    entity hints[2];
+    const uint count = zox_get_children_by_id(world, body, hints, 2, zox_id(TaskbarTriggerHint));
+    if (!show) {
+        for (uint i = 0; i < count; i++) {
+            zox_delete(hints[i]);
+        }
+        return;
+    }
+    if (count) {
+        return;
+    }
+    const int font_size = int_max(1, 8 * ui_scale);
+    const int2 size = { font_size * 2 + 4 * ui_scale, font_size + 4 * ui_scale };
+    for (int i = 0; i < 2; i++) {
+        const int inset = size.x / 2 + 4 * ui_scale;
+        const entity hint = spawn_uic(world, prefab_element_frame, body, (float2) { i, 0.5f },
+            (int2) { i ? -inset : inset, 0 }, size, size, header_fill, header_outline);
+        zox_add(hint, TaskbarTriggerHint);
+        spawn_text(world, prefab_text, hint, int2_zero, float2_half, font_size,
+            zox_alignment_centre, byte2_zero, i ? "RT" : "LT", color_white, color_black);
+    }
+}
+
 entity spawn_taskbar(
     ecs* world,
     entity canvas)
@@ -146,7 +173,7 @@ entity spawn_taskbar(
     byte taskbar_count = zox_get_children_count(world, taskbar_manager);
     entity prefab_frame = prefab_frame_selectable;
     byte2 margins = (byte2) {
-        8 * ui_scale,
+        28 * ui_scale,
         6 * ui_scale
     };
     byte2 padding = byte2_single(4 * ui_scale);
@@ -186,6 +213,8 @@ entity spawn_taskbar(
     zox_set_unique_name(e, "taskbar");
     zox_add(e, Taskbar);
     taskbar_spawn_frames(world, canvas, body, prefab_frame, prefab_icon, frame_size, icon_size, padding.x, taskbar_count);
+    const entity player = zox_get_link(world, canvas, PlayerLink);
+    taskbar_trigger_hints(world, body, zox_valid(player) && zox_getv(player, DeviceMode) == zox_device_mode_gamepad);
     // 3D huds: the window's a panel ahead of the player (spawn_window); raised above the menus
     if (zox_huds3D && ui_window3_pose) {
         float3 position;

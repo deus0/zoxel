@@ -50,12 +50,84 @@ static entity zox_tst_taskbar_spawn(ecs* world, entity canvas) {
     return taskbar;
 }
 
+static void zox_tst_taskbar_bindings(ecs* world) {
+    const entity pad = zox_tst_spawn_pad(world, dbg_player);
+    zox_set_tag(pad, Disabled, 0);
+    entity buttons[8];
+    const uint count = zox_get_children_by_id(world, pad, buttons, 8, zox_id(ZeviceButton));
+    const byte types[] = { zox_btn_rb, zox_btn_rt, zox_btn_lb, zox_btn_lt };
+    const entity initial = navigator_opened;
+    const entity expected[] = { initial, zox_tst_taskbar_windows[1], zox_tst_taskbar_windows[1], 0 };
+    zox_setv(dbg_player, PlayerState, zox_player_state_paused);
+    for (uint i = 0; i < sizeof(types); i++) {
+        for (uint j = 0; j < count; j++) {
+            byte state = 0;
+            if (zox_getv(buttons[j], DeviceButtonType) == types[i]) {
+                devices_set_pressed_this_frame(&state, 1);
+            }
+            zox_setm(buttons[j], ZeviceButton, state);
+        }
+        zox_run(world, zox_id(navigator_shift_system));
+        if (types[i] == zox_btn_lt) {
+            zox_tst_check(zox_valid(navigator_opened) && zox_has_id(navigator_opened, zox_tst_taskbar_ids[0]),
+                "LT did not navigate back to the first window");
+        } else {
+            zox_tst_check(navigator_opened == expected[i], "button [%i] moved to the wrong taskbar window", types[i]);
+        }
+    }
+    zox_delete(pad);
+}
+
 static byte zox_tst_taskbar_ready(ecs* world) {
     static entity canvas, taskbar, frames[2], icons[2];
     static int step, action, click_step;
     static int2 icon_points[2], point;
     // Open both, then close and reopen each through its own controls.
     static const int entries[] = { 0, 1, 0, 0, 1, 1 };
+    if (action == sizeof(entries) / sizeof(entries[0])) {
+        const entity body = zox_get_child_by_id(world, taskbar, zox_id(WindowBody));
+        entity badges[2];
+        const uint hints = zox_get_children_by_id(world, body, badges, 2, zox_id(TaskbarTriggerHint));
+        zox_tst_progress(action * 10 + step);
+        if (step == 0) {
+            zox_tst_check(hints == 0, "keyboard and mouse showed controller hints");
+            zox_setv(dbg_player, DeviceMode, zox_device_mode_gamepad);
+            zox_setv(dbg_player, DeviceModeDirty, zox_dirty_active);
+        } else if (step == 1) {
+            zox_tst_waiting = "both taskbar trigger hints after switching to gamepad";
+            if (hints != 2) {
+                return 0;
+            }
+            for (uint i = 0; i < hints; i++) {
+                const entity text = zox_get_child_by_id(world, badges[i], zox_id(Text));
+                entity glyphs[2];
+                if (!zox_valid(text) || zox_get_children_by_id(world, text, glyphs, 2, zox_id(Glyph)) != 2) {
+                    return 0;
+                }
+                for (uint j = 0; j < 2; j++) {
+                    if (!zox_getv(glyphs[j], TextureGPULink) || zox_has(glyphs[j], MeshDirty)) {
+                        return 0;
+                    }
+                }
+            }
+            zox_tst_ui_capture("taskbar_triggers.ppm");
+        } else if (step == 2) {
+            if (zox_screenshot_request[0]) {
+                return 0;
+            }
+            zox_setv(dbg_player, DeviceMode, zox_device_mode_touchscreen);
+            zox_setv(dbg_player, DeviceModeDirty, zox_dirty_active);
+        } else {
+            zox_tst_waiting = "the taskbar trigger hints to disappear after switching to touch";
+            if (hints) {
+                return 0;
+            }
+            zox_tst_taskbar_bindings(world);
+            return 1;
+        }
+        step++;
+        return 0;
+    }
     const int index = entries[action];
     const byte closing = action == 2 || action == 4;
     zox_tst_progress(action * 10 + step);
@@ -188,7 +260,10 @@ static byte zox_tst_taskbar_ready(ecs* world) {
                 zox_tst_taskbar_windows[index] = 0;
             }
             step = 3;
-            return ++action == sizeof(entries) / sizeof(entries[0]);
+            if (++action == sizeof(entries) / sizeof(entries[0])) {
+                step = 0;
+            }
+            return 0;
     }
     step++;
     return 0;

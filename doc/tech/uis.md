@@ -3,7 +3,7 @@
 - [3D UIs: layers and depth](#3d-uis-layers-and-depth): how 3D canvases draw against the world and each other
 - [2D and 3D from the same code](#2d-and-3d-from-the-same-code): 3D windows, prefab twins, the deferred spawn gotcha
 - [3D lists and scrolling](#3d-lists-and-scrolling)
-- [The navigator](#the-navigator-lb-and-rb-through-the-taskbar): LB and RB through the taskbar, every navigator alike
+- [The navigator](#the-navigator-lt-and-rt-through-the-taskbar): LT and RT through the taskbar, every navigator alike
 - [Grids](#grids), [tooltips in 3D](#tooltips-in-3d), [render textures in 3D](#render-textures-in-3d)
 - [Gotchas](#gotchas) and [testing uis](#testing-uis)
 
@@ -106,13 +106,14 @@ follows (list3's own) is history, kept for its learnings: the list systems, scro
 - 3D lists are `Window`s without `WindowLayer`: the 2D window stack (`canvas_stack_system`) skips them (it crashed
   reading one when a 2D window opened over a 3D list).
 
-# The navigator: LB and RB through the taskbar
+# The navigator: LT and RT through the taskbar
 
-- huds/sys/navigator.c: paused, LB and RB (a headset's grips are LB and RB) step through the taskbar's uis one at a
+- huds/sys/navigator.c: paused, LT and RT step through the taskbar's uis one at a
   time, wrapping round: the one it's in closes, the next opens (through the taskbar's own toggle,
   `taskbar_frame_toggle`, so frames light as a click lights them), and the navigators' selections are cleared so
   `element_navigation_begin_system` selects in it.
-- Every navigator alike: it reads LB and RB from all the player's devices; XR controllers are gamepad devices.
+- Every navigator alike: it reads LT and RT from all the player's devices; XR controllers are gamepad devices.
+- The taskbar shows LT on the left and RT on the right in gamepad mode. Switching to mouse or touch hides both hints.
 - "The one it's in": the one it last opened, else the selection's window, else the first open. A ui it moved into
   because it was already open (a hud: the action bar) stays open when it moves on (it closed the action bar).
 - On 3D huds the taskbar is a 3D row above the menus (`spawn_taskbar`, raised `taskbar3_above`): the same frames (`taskbar_spawn_frames`),
