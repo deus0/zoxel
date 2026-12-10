@@ -1,4 +1,9 @@
 #include "../defines.c"
+#ifdef zox_debug
+    #ifndef zox_safety_checks
+        #define zox_safety_checks
+    #endif
+#endif
 #include "../includes.c"
 #define zox_core_implementation_visible
 
@@ -10,16 +15,10 @@
  * |                                                          |
  * +----------------------------------------------------------+
  */
-#ifdef zox_debug
-    #ifndef zox_safety_checks
-        #define zox_safety_checks
-    #endif
-#endif
 #include "logs/_.c"
 #include "dat/_.c"
 #include "flecs/_.c"
 #include "types/_.c"
-#include "platforms/defines.c"
 #include "platforms/_.c"
 // Globals
 byte zox_disable_process_skips = 0;
