@@ -59,13 +59,17 @@ if [[ "${name}" == "code_stats" ]]; then
     exec bash bsh/code_stats.sh "$@"
 fi
 # Opted-in modules may build a rendered binary for discovered app tests; the rest always stay headless.
-verified_modules=(dialogues)
+verified_modules=(dialogues sounds)
 module_rendered_optin=0
 [[ -n $module_name && " ${verified_modules[*]} " == *" $module_name "* ]] && module_rendered_optin=1
+module_has_app_tests=0
+if (( module_rendered_optin )) && grep -qP '^\s*zox_tst_set_app\(' "src/$module_name" --include='*.c' -r; then
+    module_has_app_tests=1
+fi
 module_apps=""
 if [[ $name == module_builds && -n $module_name ]]; then
     echo headless
-    if (( module_rendered_optin )); then echo rendered; fi
+    if (( module_has_app_tests )); then echo rendered; fi
     exit 0
 fi
 build=1
@@ -238,7 +242,7 @@ release_args=(--opengl)
 [[ ${vulkan} == "1" ]] && release_name="tst_release_vulkan" && release_args=(--vulkan)
 [[ -n $module_name ]] && release_name="${out_name}_release"
 render_bin=""
-if [[ -n $module_name && $module_rendered_optin == 1 ]]; then
+if [[ -n $module_name && $module_has_app_tests == 1 ]]; then
     render_target="${out_name}_opengl"
     (( vulkan )) && render_target="${out_name}_vulkan"
     (( release )) && render_target+=_release
@@ -571,7 +575,7 @@ module_owners() {
 }
 
 build_rendered_module() {
-    [[ -n $module_apps && -n $render_bin ]] || return 0
+    [[ -n $render_bin ]] || return 0
     if (( build )); then
         local backend=--opengl
         local flags=(--debug)
@@ -590,16 +594,16 @@ list_tsts() {
     if [[ -n $module_name ]]; then
         local owners="$(module_owners "$module_name")"
         owners=${owners//$'\n'/ }
-        module_apps=$(grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
-            awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "app" { print $2 }' | paste -sd' ' -)
         grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
             awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "headless" { print $2 }'
-        if (( ! module_rendered_optin )) || [[ -z $module_apps ]]; then
+        if (( ! module_has_app_tests )); then
             return 0
         fi
         build_rendered_module || return $?
         local bin_dir=${render_bin%/*} bin_name=${render_bin##*/} test
         discover_tests "$log_dir/list_render.log" || return $?
+        module_apps=$(grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "$log_dir/list_render.log" |
+            awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "app" { print $2 }' | paste -sd' ' -)
         for test in $module_apps; do
             awk -v owners="$owners" -v test="$test" 'NF >= 4 && $(NF-3) == "module-test:" && index(" " owners " ", " " $(NF-2) " ") && $(NF-1)==test && $NF=="app" { found=1 } END { exit !found }' "$log_dir/list_render.log" || {
                 echo "Missing isolated app registration $module_name/$test" >&2
