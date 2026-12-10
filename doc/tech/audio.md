@@ -162,6 +162,8 @@ swing on some seeds, a few milliseconds of looseness. The same seed always compo
 | `music_compose` | 20 seeds: form, key, chords, performance, writes `tst/song.wav` |
 | `music_theme` | 20 menu themes: the call in each, keys, modes, forms and answers vary, as loud as the realm's song, writes `tst/menu_theme.wav` |
 | `music_timing` | notes play on their starts, chords together, looping |
+| `music_plays` | the menu theme on a holder of its own (`spawn_menu_music_on`) steps through its notes, spawning sounds |
+| `menu_music` | zoxel's boot gives its game the menu music, playing (gam/zoxel/tst, app) |
 
 - Tests run `--background`, which closes the audio device: they stay silent even when they turn sounds on.
 - To listen to a test, or record what the game plays:

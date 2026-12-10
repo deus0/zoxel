@@ -31,25 +31,14 @@ void music_realm_spawn_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(music_realm_spawn_system);
 
-// The main menu's music, on the game: the synth theme (compose_menu_theme), a new one each boot, or the
-// imported song (res/music, make convert) with menu_music_from_file, it crossfades with the realm's music
+// The main menu's music, on the app's game, from boot (spawn_menu_music_on, musics)
 void spawn_menu_music(ecs* world, entity app) {
     const entity game = zox_valid(app) ? zox_get_child_by_id(world, app, zox_id(Game)) : 0;
     if (!zox_valid(game)) {
         zox_loge("[spawn_menu_music] Invalid [game]");
         return;
     }
-    entity music = menu_music_from_file ? load_music_file(world, prefab_music_file, prefab_note, music_file_path) : 0;
-    if (!music) {
-        music = spawn_music_generated(world, prefab_music_generated, menu_theme_seed(), instrument_synth_lead,
-            (float2) { 0.2f, 0.2f });
-        zox_add(music, MenuTheme);
-    }
-    zox_set_parent(world, music, game);
-    zox_set_link(world, game, MenuMusicLink, music);
-    local_music = music;
-    // the link above is deferred, so crossfades to the music itself
-    crossfade_music(world, game, music);
+    local_music = spawn_menu_music_on(world, game);
 }
 
 void menu_music_boot_event(iter* it) {

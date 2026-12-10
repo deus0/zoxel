@@ -93,6 +93,22 @@ void play_menu_music(ecs* world, entity game) {
     crossfade_music(world, game, music);
 }
 
+// The main menu's music on its holder (the game): the synth theme (compose_menu_theme), a new one each boot, or the
+//  imported song (res/music, make convert) with menu_music_from_file; it crossfades with the realm's music
+entity spawn_menu_music_on(ecs* world, entity holder) {
+    entity music = menu_music_from_file ? load_music_file(world, prefab_music_file, prefab_note, music_file_path) : 0;
+    if (!music) {
+        music = spawn_music_generated(world, prefab_music_generated, menu_theme_seed(), instrument_synth_lead,
+            (float2) { 0.2f, 0.2f });
+        zox_add(music, MenuTheme);
+    }
+    zox_set_parent(world, music, holder);
+    zox_set_link(world, holder, MenuMusicLink, music);
+    // the link above is deferred, so crossfades to the music itself
+    crossfade_music(world, holder, music);
+    return music;
+}
+
 // a track of the realm's in game music (its first playlist's): 0 the overworld, 1 in towns (gam/zoxel/sys/music.c),
 //  its first if it has no such track
 void play_realm_track(ecs* world, entity realm, byte track) {

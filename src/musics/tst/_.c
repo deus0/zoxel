@@ -50,6 +50,7 @@ void zox_tst_music_file_check(ecs* world) {
 }
 
 // tst: music_plays, the main menu's music plays: it steps through its notes, spawning sounds
+//  - the menu theme spawned on a holder of its own (spawn_menu_music_on), as a game does at boot
 //  - passes as soon as it moved on a note and spawned a sound, not after a fixed wait
 //  - turns sounds back on (--background turns them off for tests)
 //  - run: bash bsh/tst.sh music_plays
@@ -58,15 +59,21 @@ int zox_tst_music_plays_start_sounds = 0;
 uint zox_tst_music_plays_start_note = 0;
 double zox_tst_music_plays_start = 0;
 entity zox_tst_music_plays_music = 0;
+entity zox_tst_music_plays_holder = 0;
 
 byte zox_tst_music_plays_ready(ecs* world) {
     zox_tst_music_plays_frames++;
     // tests run --background, which turns sounds off, this one turns them on (no audio device plays them)
     nosounds = 0;
+    if (!zox_tst_music_plays_holder) {
+        zox_tst_music_plays_holder = zox_new();
+        spawn_menu_music_on(world, zox_tst_music_plays_holder);
+        return 0;
+    }
     zox_tst_waiting = "the menu music to start";
-    const entity game = local_game;
-    const entity music = zox_valid(game) ? zox_get_link(world, game, MenuMusicLink) : 0;
-    if (!zox_valid(music) || !zox_getv(music, MusicEnabled)) {
+    const entity holder = zox_tst_music_plays_holder;
+    const entity music = zox_get_link(world, holder, MenuMusicLink);
+    if (!zox_valid(music) || zox_get_link(world, holder, MusicPlayingLink) != music || !zox_getv(music, MusicEnabled)) {
         return 0;
     }
     if (!zox_tst_music_plays_music) {
@@ -571,5 +578,4 @@ void zox_tsts_musics(ecs* world) {
     zox_tst_set_setup("music_file", NULL, 1);
     zox_tst_add("music_plays", zox_tst_music_plays_ready, zox_tst_music_plays_check, 60);
     zox_tst_set_setup("music_plays", NULL, 1);
-    zox_tst_set_app("music_plays");
 }
