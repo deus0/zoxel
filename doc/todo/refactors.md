@@ -477,6 +477,11 @@ it, an Update variant tag the update systems read as a [none] term)
 	- check the size after each: bash bsh/tst.sh code_stats (baseline doc/stats/code_stats.txt)
 ### Tests
 
+- Vulkan (the flagship) for the gpu and restore tests, after the module test pass: a test declares its backends
+  (zox_tst_set_backends, opengl by default); `tst.sh module_builds` also prints `rendered_vulkan` when a module's app
+  test declares vulkan, CI's module isolation job installs `deps.sh --tests --vulkan` and runs `tst.sh all --module m
+  --vulkan` (lavapipe); full-app ones (gpu_restore) get a vulkan shard of their own. The readbacks (texture_restore's
+  framebuffer read, gpu_restore's live counts) become zox_gpu_* per backend, as zox_gpu_read_screen is
 - Give each top-level `tst.sh` invocation its own shard/result root (or lock the shared one): a full suite and module
   isolation run currently both write `tst/shard_*` and `tst/results.tsv`, corrupting the aggregate output when concurrent
 - Make correctness independent of host speed: wait on readiness/state and evaluate simulated time, not frame counts,
