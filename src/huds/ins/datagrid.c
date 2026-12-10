@@ -37,7 +37,7 @@ static void spawn_datagrid_cells(ecs* world, entity grid, entity character, cons
                 zox_add(icon, ClickOnPress);
                 zox_add(icon, SlotUser);
                 zox_add(icon, PickupDisabled);
-                zox_add(icon, HoldToClick);
+                zox_add(icon, SilentHold);
                 zox_add(icon, DataDirty);
                 zox_set_link(world, icon, DataLink, dat);
                 if (icon_id) {

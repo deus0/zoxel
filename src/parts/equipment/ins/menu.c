@@ -117,7 +117,7 @@ static entity2 spawn_parts_page(ecs* world, entity parent, entity character, int
     parts_slot_positions(world, character, slots, count, size, frame_size, 4 * ui_scale, 0, positions);
     for (int i = 0; i < count; i++) {
         const entity frame = spawn_datagrid_slot_cell(world, content, prefab_frame, prefab_icon, label_font_size, positions[i], frame_id, 0,
-            slots[i], i, 0, 0, on_click);
+            slots[i], i, 0, 0, 1, on_click);
         parts_icon_update(world, slots[i], frame);
         if (frame_id == zox_id(BodyFrame)) {
             zox_setv(frame, Layer, 1);
@@ -271,7 +271,7 @@ static void parts_view_refresh(ecs* world, entity character, entity content, ent
             zox_setv(frame, LayoutPosition, positions[i]);
         } else {
             frame = spawn_datagrid_slot_cell(world, content, prefab_frame, prefab_icon, 5 * ui_scale, positions[i], frame_id, 0,
-                slots[i], i, 0, 0, on_click);
+                slots[i], i, 0, 0, 1, on_click);
         }
         parts_icon_update(world, slots[i], frame);
         if (frame_id == zox_id(BodyFrame)) {

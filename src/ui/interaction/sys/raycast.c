@@ -52,11 +52,13 @@ void element_raycast_system(iter* it) {
         byte dmode = zox_getv(player, DeviceMode);
         const entity pointer_canvas = zox_get_link(world, e, CanvasLink);
         const byte raycast3D = zox_valid(pointer_canvas) && zox_has(pointer_canvas, Canvas3);
-        byte raycaster_mode = raycast3D ||
-            dmode == zox_device_mode_touchscreen ||
-            (!keyboard_navigation_mode &&
-            dmode == zox_device_mode_keyboardmouse);
-        if (!raycaster_mode) {
+        const byte finger = zox_has(e, Finger);
+        if (!raycast3D && (finger ? dmode != zox_device_mode_touchscreen :
+            (keyboard_navigation_mode || dmode != zox_device_mode_keyboardmouse))) {
+            continue;
+        }
+        // Touch release has no new position. Keep the last hit for the click and tooltip.
+        if (finger && devices_get_released_this_frame(zox_getv(e, ZevicePointer))) {
             continue;
         }
         // its canvases (CanvasLink, many): its own (its PlayerLink is the player), and one it shares with every player

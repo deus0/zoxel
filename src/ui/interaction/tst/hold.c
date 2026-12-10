@@ -47,10 +47,18 @@ static byte zox_tst_hold_click_ready(ecs* world) {
     } else if (stage == 3) {
         zox_tst_check(zox_tst_hold_clicks == 1, "a quick item tap clicked instead of leaving its tooltip selected");
         zox_add(zox_tst_hold_element, ClickOnTap);
+        zox_setv(zox_tst_hold_player, PlayerState, zox_player_state_playing);
         on_element_pressed(world, zox_tst_hold_player, zox_tst_hold_element);
+        zox_tst_check(!zox_has(zox_tst_hold_element, Holding), "an action tap during play started a hold");
         on_element_press_released(world, zox_tst_hold_player, zox_tst_hold_element);
     } else if (stage == 4) {
         zox_tst_check(zox_tst_hold_clicks == 2, "an action's quick tap produced [%i] total clicks", zox_tst_hold_clicks);
+        zox_setv(zox_tst_hold_player, PlayerState, zox_player_state_paused);
+        zox_add(zox_tst_hold_element, SilentHold);
+        on_element_pressed(world, zox_tst_hold_player, zox_tst_hold_element);
+        zox_tst_check(zox_has(zox_tst_hold_element, Holding) && !hold_progress_bar(world, zox_tst_hold_element),
+            "a silent menu hold did not start cleanly");
+        on_element_press_released(world, zox_tst_hold_player, zox_tst_hold_element);
         on_element_pressed(world, zox_tst_hold_player, zox_tst_hold_element);
         zox_tst_hold_raycaster = zox_new();
         zox_setv(zox_tst_hold_raycaster, Target, zox_tst_hold_element);

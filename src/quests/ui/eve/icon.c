@@ -163,6 +163,7 @@ void quest_icon_tracked_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
+        zox_add(e, HoldToClick);
         const entity quest = zox_get_link(world, e, DataLink);
         if (!zox_valid(quest) || !zox_has(quest, Quest)) {
             continue;

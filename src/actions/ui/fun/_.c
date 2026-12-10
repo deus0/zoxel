@@ -151,11 +151,7 @@ byte touch_select_action(ecs *world, entity player, entity frame) {
         return 0;
     }
     const byte is_touch = zox_getv(player, DeviceMode) == zox_device_mode_touchscreen || zox_dbg_touch_with_mouse;
-    if (!is_touch || zox_getv(player, PlayerState) == zox_player_state_paused) {
-        return 0;
-    }
-    const entity mouse = get_player_data_mouse(world, player);
-    if (zox_valid(mouse) && zox_get_link(world, mouse, DataLink)) {
+    if (!is_touch || zox_getv(player, PlayerState) != zox_player_state_playing) {
         return 0;
     }
     set_player_action(world, player, zox_getv(frame, ChildIndex));
@@ -163,10 +159,17 @@ byte touch_select_action(ecs *world, entity player, entity frame) {
 }
 
 void data_ui_action_event(ecs* world, ClickEventData event) {
-    if (!zox_has(event.clicked, HoldCompleted) &&
-        touch_select_action(world, event.clicker, zox_get_parent(world, event.clicked)))
-    {
-        return;
+    const entity player = event.clicker;
+    const byte touch = zox_valid(player) &&
+        (zox_getv(player, DeviceMode) == zox_device_mode_touchscreen || zox_dbg_touch_with_mouse);
+    if (touch) {
+        if (zox_getv(player, PlayerState) == zox_player_state_playing) {
+            touch_select_action(world, player, zox_get_parent(world, event.clicked));
+            return;
+        }
+        if (zox_getv(player, PlayerState) != zox_player_state_paused || !zox_has(event.clicked, HoldCompleted)) {
+            return;
+        }
     }
     const entity mouse = get_player_data_mouse(world, event.clicker);
     if (zox_valid(mouse)) {

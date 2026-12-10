@@ -53,6 +53,11 @@ void on_element_released(
     zox_setm(e, Clicker, player);
 }
 
+static inline byte touch_tap_clicks(ecs* world, entity player, entity e) {
+    return zox_has(e, ClickOnTap) &&
+        (!zox_has(player, PlayerState) || zox_getv(player, PlayerState) == zox_player_state_playing);
+}
+
 static inline byte touch_hold_input(ecs* world, entity player, entity e) {
     return zox_valid(e) && zox_has(e, HoldToClick) && zox_valid(player) &&
         (zox_getv(player, DeviceMode) == zox_device_mode_touchscreen || zox_dbg_touch_with_mouse);
@@ -76,6 +81,9 @@ void on_element_pressed(
     zox_add(e, Press);
     zox_remove(e, HoldCompleted);
     if (touch_hold_input(world, player, e)) {
+        if (touch_tap_clicks(world, player, e)) {
+            return;
+        }
         zox_setv(e, HoldTime, 0);
         zox_setv(e, Clicker, player);
         zox_add(e, Holding);
@@ -112,9 +120,9 @@ void on_element_press_released(
     if (touch_hold_input(world, player, e)) {
         if (zox_has(e, Holding)) {
             zox_remove(e, Holding);
-            if (zox_has(e, ClickOnTap)) {
-                on_element_clicked(world, player, e);
-            }
+        }
+        if (touch_tap_clicks(world, player, e)) {
+            on_element_clicked(world, player, e);
         }
     } else if (zox_valid(e) && !zox_has(e, ClickOnPress)) {
         on_element_clicked(world, player, e);

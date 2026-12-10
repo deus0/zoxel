@@ -31,6 +31,11 @@ static byte zox_tst_header_touch_ready(ecs* world) {
             zox_getv(window, LocalScale1) != 1 || zox_getv(header, Position2).y == 0) {
             return 0;
         }
+        zox_add_tooltip_text(world, header, "Window header");
+        const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
+        if (zox_valid(tooltip)) {
+            zox_link(world, header, TooltipLink, tooltip);
+        }
         // Land inside the header with the top resize strip also inside the fingertip.
         point.y += zox_getv(header, LayoutSize).y / 2 - 3;
         zox_tst_touch(screen, point, 1);
@@ -42,6 +47,25 @@ static byte zox_tst_header_touch_ready(ecs* world) {
             return 0;
         }
         zox_tst_check(zox_tst_touch_target(world, dbg_player) == header, "finger on header selected another control");
+        zox_tst_touch(screen, point, 0);
+        step++;
+        return 0;
+    }
+    if (step == 5) {
+        const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
+        zox_tst_waiting = "the header tooltip after the finger is lifted";
+        if (zox_tst_touch_pointer(world, dbg_player) || !zox_valid(tooltip) ||
+            zox_get_link(world, tooltip, TooltipLink) != header || !zox_get(tooltip, TextData)->length) {
+            return 0;
+        }
+        zox_tst_ui_capture("header_tap_tooltip.ppm");
+        step++;
+        return 0;
+    }
+    if (step == 6) {
+        if (zox_screenshot_request[0]) {
+            return 0;
+        }
         zox_tst_touch_end();
         return 1;
     }

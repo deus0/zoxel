@@ -90,6 +90,10 @@ void zevice_click_system(iter* it) {
             }
             if (target->value == clicked->value) {
                 on_element_press_released(world, player, target->value);
+                if (zox_has(e, Finger) && zox_valid(target->value) && zox_has(target->value, Selectable)) {
+                    zox_setm(target->value, SelectState, zox_state_select_trigger);
+                    zox_add(target->value, TriggerSelect);
+                }
                 if (dbg_log) {
                     zox_log("Zevice Released UI [%s]", zox_getn(target->value));
                 }

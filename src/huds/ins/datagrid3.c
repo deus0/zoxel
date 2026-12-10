@@ -1,5 +1,5 @@
 entity spawn_datagrid_slot_cell(ecs* world, entity grid, entity prefab_frame, entity prefab_icon, byte label_font_size,
-    int2 position, entity frame_id, entity icon_id, entity slot, int index, byte active_states, byte selected, ClickEvent on_click)
+    int2 position, entity frame_id, entity icon_id, entity slot, int index, byte active_states, byte selected, byte silent_hold, ClickEvent on_click)
 {
     const int2 icon_size = int2_single((default_icon_size / 4) * ui_scale);
     const int2 frame_size = int2_single((default_frame_size / 4) * ui_scale);
@@ -21,6 +21,9 @@ entity spawn_datagrid_slot_cell(ecs* world, entity grid, entity prefab_frame, en
         zox_add(icon, NavigationElement);
         zox_add(icon, ClickOnPress);
         zox_add(icon, HoldToClick);
+        if (silent_hold) {
+            zox_add(icon, SilentHold);
+        }
         if (zox_has(slot, ClickOnTap) || zox_has(zox_get_parent(world, slot), ClickOnTap)) {
             zox_add(icon, ClickOnTap);
         }
@@ -85,7 +88,7 @@ void spawn_datagrid_slots2_cells(
                 continue;
             }
             spawn_datagrid_slot_cell(world, grid, prefab_frame, prefab_icon, label_font_size, position, frame_id, icon_id,
-                slot, cell_indices ? cell_indices[array_index] : array_index, active_states, selected, on_click);
+                slot, cell_indices ? cell_indices[array_index] : array_index, active_states, selected, 0, on_click);
             array_index++;
             if (array_index >= slots_length) {
                 break;
