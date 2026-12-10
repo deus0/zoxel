@@ -49,7 +49,7 @@ void on_closed_dialogue_ui(ecs* world, ClickEventData data) {
         return;
     }
     // exit tree when closed window
-    zox_add(runner, TriggerExit);
+    request_node_exit(world, runner);
 }
 
 // a speech line wrapped to its text box's width, cut to its rows (... if it doesn't fit), into out

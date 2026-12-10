@@ -8,6 +8,7 @@
 //  - slays its slimes (check_quest_slay, as many as its target), the quest is done
 //  - the third talk: "You did well..." then "I shall reward thee.", the quest is handed in, "Go on, giitt."
 //  - the fourth talk: only "You did well..." (handed in already, no second reward)
+//  - then cancels two talks through the close button and exit action, checking both release the player's gaze
 //  - the npc babbles its lines in its voice (voice sounds spawn)
 //  - the test level and a made npc, no town or streamed world; typing itself is covered by text_order
 //  - run: bash bsh/tst.sh quest_dialogue
@@ -220,7 +221,8 @@ byte zox_tst_quest_dialogue_ready(ecs* world) {
         const float scale = zox_getv(zox_tst_qd_ui, LocalScale1);
         zox_tst_qd_scale_min = float_min(zox_tst_qd_scale_min, scale);
         zox_tst_qd_scale_max = float_max(zox_tst_qd_scale_max, scale);
-        zox_tst_qd_input_early += zox_getv(player, PlayerState) == zox_player_state_playing;
+        zox_tst_qd_input_early += zox_has(zox_tst_qd_ui, UIClosing) &&
+            zox_getv(player, PlayerState) == zox_player_state_playing;
     }
     zox_tst_qd_frames++;
     zox_tst_qd_voices += zox_count_types(Sound) > 0 && zox_tst_qd_stage > 0;
@@ -263,6 +265,55 @@ byte zox_tst_quest_dialogue_ready(ecs* world) {
                 return 0;
             }
             break;
+        case 8:
+        case 11:
+            zox_tst_waiting = "the player to be ready for another dialogue";
+            if (zox_getv(player, PlayerState) != zox_player_state_playing) {
+                return 0;
+            }
+            zox_tst_qd_begin(world, player, character, canvas);
+            break;
+        case 9:
+        case 12: {
+            zox_tst_waiting = "an active dialogue to cancel";
+            if (zox_getv(player, PlayerState) != zox_player_state_dialogue_active ||
+                zox_tst_qd_look(world, character) != zox_tst_qd_npc ||
+                !zox_get_link(world, zox_tst_qd_process, CurrentNodeLink)) {
+                return 0;
+            }
+            if (zox_tst_qd_stage == 9) {
+                const entity close = zox_get_child_by_id_recursive(world, zox_tst_qd_ui, zox_id(CloseButton));
+                if (!zox_valid(close)) {
+                    return 0;
+                }
+                on_closed_dialogue_ui(world, (ClickEventData) { .clicked = close });
+            } else {
+                zox_setv(character, TriggerActionE, zox_dirty_active);
+                zox_run(world, zox_id(dialogue_exit_system));
+            }
+            break;
+        }
+        case 10:
+        case 13:
+            zox_tst_waiting = "input to return after cancelling dialogue";
+            if (zox_getv(player, PlayerState) != zox_player_state_playing) {
+                return 0;
+            }
+            zox_tst_check(!zox_valid(zox_tst_qd_process), "the cancelled dialogue process survived");
+            zox_tst_check(!zox_tst_qd_look(world, character), "the player still looks at the npc after cancelling");
+            break;
+        case 14: {
+            zox_tst_waiting = "the player's head to face ahead after cancelling";
+            const entity head = zox_get_link(world, get_skeleton(world, character), HeadBoneLink);
+            if (!zox_tst_qd_look(world, character) && zox_valid(head) &&
+                fabsf(float4_dot(zox_getv(head, LocalRotation3D), quaternion_identity)) < 0.999f) {
+                return 0;
+            }
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("dialogue_closed.ppm"));
+            break;
+        }
+        case 15:
+            return !zox_screenshot_request[0];
         default: {
             // between talks: playing again, then the next talk (the third after the quest is done)
             const int talk = (zox_tst_qd_stage - 2) / 2 + 1;
@@ -324,7 +375,7 @@ byte zox_tst_quest_dialogue_ready(ecs* world) {
                     zox_tst_waiting = "the player's head to face ahead after the talks";
                     return 0;
                 }
-                return 1;
+                zox_tst_check(!zox_tst_qd_look(world, character), "the player still looks at the npc after finishing dialogue");
             }
             break;
         }

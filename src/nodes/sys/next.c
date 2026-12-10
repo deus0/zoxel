@@ -1,3 +1,9 @@
+// Let Exit handlers run before exit_node_system deletes the process.
+void request_node_exit(ecs* world, entity process) {
+    zox_setv(process, NodeExit, 1);
+    zox_add(process, TriggerExit);
+}
+
 // Advance a process after its current node ends, using its selected or first link.
 void next_node(ecs* world, entity process) {
     const entity previous = zox_get_link(world, process, CurrentNodeLink);
@@ -20,8 +26,7 @@ void next_node(ecs* world, entity process) {
         zox_add(process, Dirty);
     } else {
         zox_unlink(world, process, CurrentNodeLink, previous);
-        zox_add(process, TriggerExit);
-        zox_setv(process, NodeExit, 1);
+        request_node_exit(world, process);
     }
 }
 
