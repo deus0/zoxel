@@ -1,3 +1,9 @@
+// Compare squared distances to the element bounds. Overlapping direct hits tie at zero.
+static byte pointer_hit_precedes(int layer, float distance, int best_layer, float best_distance) {
+    return best_layer < 0 || distance < best_distance ||
+        (distance == best_distance && layer > best_layer);
+}
+
 // For Elements of Square Shape - LayoutSize
 // NOTE: Casts this from the Zevice (input device child)
 void element_raycast_system(iter* it) {
@@ -147,13 +153,13 @@ void element_raycast_system(iter* it) {
                 const float radius = fminf(active_viewport->size.x, active_viewport->size.y) * ui_finger_diameter_ratio * 0.5f;
                 const byte was_raycasted = circle ? distance <= radius * radius : is_in_pointer_bounds(ui_bounds, position);
                 if (was_raycasted && on_shared) {
-                    if (layer->value > shared_layer || (circle && layer->value == shared_layer && distance < shared_distance)) {
+                    if (pointer_hit_precedes(layer->value, distance, shared_layer, shared_distance)) {
                         shared_layer = layer->value;
                         shared_distance = distance;
                         shared_selected = e2;
                     }
                 } else if (was_raycasted) {
-                    if (layer->value > ui_layer || (circle && layer->value == ui_layer && distance < ui_distance)) {
+                    if (pointer_hit_precedes(layer->value, distance, ui_layer, ui_distance)) {
                         ui_layer = layer->value;
                         ui_distance = distance;
                         ui_selected = e2;

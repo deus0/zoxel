@@ -3,12 +3,15 @@
 #include "scroll_overlap.c"
 #include "scroll_corner.c"
 #include "resize.c"
+#include "header_touch.c"
 #include "grid.c"
 #include "resize_layout.c"
 #include "title.c"
 #include "past_edge.c"
 
 static void zox_tsts_windows(void) {
+    zox_tst_add("header_touch", zox_tst_header_touch_ready, zox_tst_ui_fixture_check, 20);
+    zox_tst_set_setup("header_touch", NULL, 1);
     zox_tst_add("window_search", zox_tst_window_search_ready, zox_tst_ui_fixture_check, 20);
     zox_tst_set_setup("window_search", NULL, 1);
     zox_tst_add("window_resize", zox_tst_window_resize_ready, zox_tst_ui_fixture_check, 20);
