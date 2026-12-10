@@ -66,7 +66,7 @@ what it lacks.
 | streaming | 4 | 4 | 0 | 2.6 | done | 4 headless; suite 4/4 |
 | bones | 1 | 1 | 0 | 0.6 | done | 1 -> 4 tests (punch_motion, swing_motion, place_glance moved down from characters onto the arm skeleton fixture), each ~2ms; antithesis below; suite 4/4 |
 | particles | 9 | 8 | 1 | 11.6 | - |  |
-| tunks | 0 | 0 | 0 | 0.0 | - |  |
+| tunks | 0 | 0 | 0 | 0.0 | done | new tunk_map_colors (headless, a hand built 2 chunk stack, no frames, 0.61s): top block per column shaded by height, empty black, not made while generating, made once. Antitheses: searching from the bottom, made while generating, chunk height ignored: each fails. Streaming systems (tunk_end, tunk2_death, which returns at once) are terrains' and run in its tests |
 | vrays | 1 | 1 | 0 | 0.6 | - |  |
 | biomes | 2 | 2 | 0 | 12.3 | - |  |
 | dialogues | 2 | 1 | 1 | 1.6 | - |  |
