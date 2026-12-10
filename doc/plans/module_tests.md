@@ -57,7 +57,7 @@ what it lacks.
 | chunks | 17 | 11 | 6 | 41.3 | done | opted in: gpu_mesh, gpu_mesh_grow, gpu_mesh_uvs, gpu_mesh_materials and gpu_vox_colors boot the renderer fixture in chunks' own build (a compute gl context, no game; 0.7s each, gpu_mesh 1.3s); icon_bake stays full-app for now (a realm's items' models, models is above: moves there with a one-model fixture); found on the way: test setups ran before --background was read (the fixture's window came up in the foreground, its compute 5s a test), now after every argument; suite 16/16 |
 | neurals | 2 | 2 | 0 | 1.3 | - |  |
 | ui | 61 | 13 | 48 | 111.5 | - |  |
-| weathers | 0 | 0 | 0 | 0.0 | - |  |
+| weathers | 0 | 0 | 0 | 0.0 | done | sky_blend moved down from controllers (app, world setup, shaders, wall-clock 2.5s tween, 3.18s) to a bare skybox and fog camera, headless, 0.61s: exact quarter blend, clamp, tween wiring and restart, its end by moving the tween's start back (tween timing is animations'). Antitheses: no fog, no clamp, restart stacking a tween: each fails |
 | lights | 27 | 18 | 9 | 36.0 | - |  |
 | models | 16 | 10 | 6 | 64.4 | - |  |
 | physics | 23 | 23 | 0 | 17.1 | done | physics_long_frame headless, cap check made real; antithesis recorded below; suite 23/23 |

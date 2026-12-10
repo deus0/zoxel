@@ -487,7 +487,7 @@ void zox_tsts_controllers(ecs* world) {
         "action_wheel", "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",
         "crouch", "free_roam_pose", "gamepad_reconnect_keyboard", "gpu_restore_game", "move_feel",
         "move_feel_10fps", "music_crossfade", "pipeline_syncs", "player_spawn", "player_states", "screenshot",
-        "sky_blend", "spawn_particles", "third_person_moves", "tooltip_flick",
+        "spawn_particles", "third_person_moves", "tooltip_flick",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
