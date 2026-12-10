@@ -5,8 +5,9 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 
 ## 2026-12-10
 - [x] `lamp_light` no longer ends early merely because terrain has settled: both lamp lighting and removal now wait for the
-  expected values, with the harness watchdog covering genuine stalls and queue/link diagnostics if removal stalls. Chunk
-  ownership compares stable entity indices rather than generation-sensitive raw IDs; a mixed-generation regression covers it,
+  expected values, with the harness watchdog covering genuine stalls and queue/link diagnostics if removal stalls. The
+  sealed-shaft fixture explicitly clears both light channels after generation, so removal cannot inherit residual sky light.
+  Chunk ownership compares stable entity indices rather than generation-sensitive raw IDs; a mixed-generation regression covers it,
   and isolated CI uploads detailed failure logs
 - [x] CI module isolation no longer depends on stale local binaries or a hard-coded module matrix. The all-tests wrapper
   preserves `tst_module_<name>` during discovery, fixing fresh-runner binary selection. `module_deps.sh --list` supplies

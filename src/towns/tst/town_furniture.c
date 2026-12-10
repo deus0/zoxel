@@ -211,6 +211,13 @@ byte zox_tst_lamp_light_ready(ecs* world) {
         if (!zox_tst_chunk3_parent_ready(world)) {
             return 0;
         }
+        // an explicit baseline: generation and the sealed edits can leave unrelated sky light in this shared fixture
+        iter chunks = zox_children(world, terrain);
+        while (zox_children_next(chunks)) {
+            for (int i = 0; i < chunks.count; i++) {
+                chunk_lights_clear(world, chunks.entities[i]);
+            }
+        }
         for (int l = 0; l < zox_tst_ll_lamps; l++) {
             zox_tst_ll_place(world, terrain, zox_tst_ll_bases[l], lamp, filler);
         }
