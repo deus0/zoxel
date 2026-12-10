@@ -43,6 +43,7 @@ static inline void zox_gpu_run_system(ecs* world, entity system, byte parallel) 
 #endif
 #include "fun/shared_blocks.c"
 #include "fun/png.c"
+#include "fun/bmp.c"
 #include "fun/screenshot.c"
 #include "fun/gif.c"
 

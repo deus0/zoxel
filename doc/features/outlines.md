@@ -137,7 +137,7 @@ averaged normals are needed:
 
 Was tst outline_views before the pass (commit e8f4e24d1): the camera's colour and depth read back, outlined on the
 cpu as the pass would; images none, uniform (2px black silhouettes), ink, ink_black, ink_bold, highlight. The test
-now draws the real pass, on then off (tst/outline_views/on.ppm, off.ppm).
+now draws the real pass, on then off (tst/outline_views/on.bmp, off.bmp).
 
 - Ink: width from distance (2.5px for the front character at 1200x900, 0.8 to 4px), times 0.45 to 1 by the depth gap
   (4 to 24 model voxels), 1.35 times thicker away from the light, alpha 0.35 to 1 by the gap, a smoothstep over the

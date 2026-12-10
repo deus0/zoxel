@@ -14,7 +14,7 @@ static byte zox_tst_window_stack_ready(ecs* world) {
     static entity canvas, rear_header;
     static int step, click_step;
     static int2 overlap, header;
-    static const char* const shots[] = { "front.ppm", "raised.ppm" };
+    static const char* const shots[] = { "front.bmp", "raised.bmp" };
     zox_tst_progress(step);
     switch (step) {
         case 0:
@@ -62,7 +62,7 @@ static byte zox_tst_window_stack_ready(ecs* world) {
             }
             const int image = step == 2 ? 0 : 1;
             int2 size = int2_zero;
-            byte* pixels = zox_tst_load_ppm(zox_tst_path(shots[image]), &size);
+            byte* pixels = zox_load_bmp(zox_tst_path(shots[image]), &size);
             zox_tst_check(zox_tst_ui_pixel_is(pixels, size, overlap, image ? zox_tst_ui_red : zox_tst_ui_green),
                 "%s window did not draw its button at [%i,%i]", image ? "raised" : "front", overlap.x, overlap.y);
             free(pixels);

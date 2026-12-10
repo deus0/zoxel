@@ -16,10 +16,10 @@ typedef struct {
 } zox_tst_gviews_view;
 
 const zox_tst_gviews_view zox_tst_gviews_views[4] = {
-    { 0, 0, "clamp.ppm" },
-    { 0, 1, "bloom.ppm" },
-    { 1, 1, "soft_bloom.ppm" },
-    { 2, 1, "filmic_bloom.ppm" } };
+    { 0, 0, "clamp.bmp" },
+    { 0, 1, "bloom.bmp" },
+    { 1, 1, "soft_bloom.bmp" },
+    { 2, 1, "filmic_bloom.bmp" } };
 byte zox_tst_gviews_stage = 0;
 byte zox_tst_gviews_view_index = 0;
 int zox_tst_gviews_frames = 0;
@@ -186,7 +186,7 @@ static inline int zox_tst_gviews_area(const byte* pixels, int2 size, float half)
     int count = 0;
     for (int x = (int) ((0.5f - half) * size.x); x < (int) ((0.5f + half) * size.x); x++) {
         for (int y = (int) ((0.5f - half) * size.y); y < (int) ((0.5f + half) * size.y); y++) {
-            const byte* p = zox_tst_ppm_pixel(pixels, size, x, y);
+            const byte* p = zox_tst_pixel(pixels, size, x, y);
             sum += p[0] + p[1] + p[2];
             count++;
         }
@@ -200,7 +200,7 @@ static inline int zox_tst_gviews_lamp_blue(const byte* pixels, int2 size) {
     int most = 0;
     for (int x = (int) (0.3f * size.x); x < (int) (0.7f * size.x); x++) {
         for (int y = (int) (0.3f * size.y); y < (int) (0.7f * size.y); y++) {
-            const byte* p = zox_tst_ppm_pixel(pixels, size, x, y);
+            const byte* p = zox_tst_pixel(pixels, size, x, y);
             if (p[0] > 200 && p[2] > most) {
                 most = p[2];
             }
@@ -213,7 +213,7 @@ static inline int zox_tst_gviews_lamp_blue(const byte* pixels, int2 size) {
 static inline byte zox_tst_gviews_reads(int* middle, int* beside, int* corner, int* glass) {
     for (byte i = 0; i < 4; i++) {
         int2 size;
-        byte* image = zox_tst_load_ppm(zox_tst_path(zox_tst_gviews_views[i].file), &size);
+        byte* image = zox_load_bmp(zox_tst_path(zox_tst_gviews_views[i].file), &size);
         zox_tst_check(image, "[%s] wasn't saved", zox_tst_gviews_views[i].file);
         if (!image) {
             return 0;

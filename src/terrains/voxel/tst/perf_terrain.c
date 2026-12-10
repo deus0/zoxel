@@ -4,7 +4,7 @@
 //  - load: from the streamer's spawn until every chunk is generated, lit, meshed and settled (zox_tst_terrain_busy)
 //  - idle: 1 second standing still once loaded to stabilize its screenshot (idle rendering)
 //  - stream: the streamer moves a chunk along x, 6 steps, each until it settles (stream remeshing)
-//  - tst/perf_terrain.ppm: its view once loaded
+//  - tst/perf_terrain.bmp: its view once loaded
 //  - the stream's frames are profiled: its slowest frames and their systems, each system's slowest and average
 //  - each step logs when each kind of work last ran (queued, generating, sides, meshes, lights, swaps): what held it up
 //  - aggregate counters expose transition work and Vulkan texture staging, image creation and fence waits
@@ -102,10 +102,10 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
             return 0;
         }
         zox_tst_frames_log(&zox_tst_perf_terrain_frames, "perf_terrain idle");
-        // what it drew (tst/perf_terrain.ppm): reading it back holds a frame (~60ms), so before the stream counts;
+        // what it drew (tst/perf_terrain.bmp): reading it back holds a frame (~60ms), so before the stream counts;
         //  headless draws nothing (its cpu side alone: the streaming's systems and merges, no rendering)
 #ifndef zox_headless
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("perf_terrain.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("perf_terrain.bmp"));
 #endif
         zox_tst_perf_terrain_stage = 3;
         return 0;

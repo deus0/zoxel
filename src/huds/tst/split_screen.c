@@ -10,7 +10,7 @@ static inline int zox_tst_terrain_busy(ecs* world, entity terrain);
 //      eye at its head, its body drawn the same (zox_tst_coop_players_alike)
 //  - pause > end game > the main menu: the second player's screen goes, the first player's fills the window again
 //  - its B leaves: the gamepad is the first player's again, the join ui shows P1 alone
-//  - tst/split_screen/split_screen.ppm: both players' screens in game, to look at
+//  - tst/split_screen/split_screen.bmp: both players' screens in game, to look at
 //  - run: bash bsh/tst.sh split_screen
 // each player's character: a skeleton with its bones and a head, its camera at its head, and the second as the first:
 //  each bone the same (size, joint, local place), posed the same from its camera, and its body's mesh the same (its
@@ -245,7 +245,7 @@ byte zox_tst_split_screen_ready(ecs* world) {
             }
             // its shot taken before it pauses, both players' eyes open (it was the pause's first frame, eyes shut)
             if (zox_tst_sscreen_settled == 3) {
-                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("split_screen.ppm"));
+                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("split_screen.bmp"));
                 return 0;
             }
             if (zox_screenshot_request[0]) {

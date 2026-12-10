@@ -18,22 +18,22 @@ typedef struct {
 } zox_tst_hdr_view;
 
 const zox_tst_hdr_view zox_tst_hdr_target_views[4] = {
-    { 0, 0, 1, "hdr_clamp_1.ppm" },
-    { 1, 0, 1, "hdr_soft_1.ppm" },
-    { 2, 0, 1.5f, "hdr_filmic_15.ppm" },
-    { 2, 0, 3, "hdr_filmic_3.ppm" } };
+    { 0, 0, 1, "hdr_clamp_1.bmp" },
+    { 1, 0, 1, "hdr_soft_1.bmp" },
+    { 2, 0, 1.5f, "hdr_filmic_15.bmp" },
+    { 2, 0, 3, "hdr_filmic_3.bmp" } };
 // hdr output (fun/output.c): its encode into a 10 bit hdr10 image (offscreen, no screen needed), clamp's peak the
 //  headroom: brightness 3 past sdr white, not clipped at it
 const zox_tst_hdr_view zox_tst_hdr_output_views[4] = {
-    { 0, 0, 1, "output_clamp_1.ppm" },
-    { 0, 0, 3, "output_clamp_3.ppm" },
-    { 1, 0, 3, "output_soft_3.ppm" },
-    { 2, 0, 3, "output_filmic_3.ppm" } };
+    { 0, 0, 1, "output_clamp_1.bmp" },
+    { 0, 0, 3, "output_clamp_3.bmp" },
+    { 1, 0, 3, "output_soft_3.bmp" },
+    { 2, 0, 3, "output_filmic_3.bmp" } };
 const zox_tst_hdr_view zox_tst_hdr_bloom_views[4] = {
-    { 0, 0, 1, "bloom_off_1.ppm" },
-    { 0, 0, 3, "bloom_off_3.ppm" },
-    { 0, 1, 1, "bloom_on_1.ppm" },
-    { 0, 1, 3, "bloom_on_3.ppm" } };
+    { 0, 0, 1, "bloom_off_1.bmp" },
+    { 0, 0, 3, "bloom_off_3.bmp" },
+    { 0, 1, 1, "bloom_on_1.bmp" },
+    { 0, 1, 3, "bloom_on_3.bmp" } };
 byte zox_tst_hdr_stage = 0;
 int zox_tst_hdr_frames = 0;
 uint zox_tst_hdr_passes = 0;
@@ -133,7 +133,7 @@ byte zox_tst_hdr_reads(const zox_tst_hdr_view* views, float x, float y, int* v) 
     byte loaded = 1;
     for (byte i = 0; i < 4; i++) {
         int2 size;
-        byte* image = zox_tst_load_ppm(zox_tst_path(views[i].file), &size);
+        byte* image = zox_load_bmp(zox_tst_path(views[i].file), &size);
         zox_tst_check(image, "[%s] wasn't saved", views[i].file);
         if (!image) {
             loaded = 0;

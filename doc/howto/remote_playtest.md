@@ -18,9 +18,9 @@ bash bsh/game_tests/run.sh terrain_playtest --vulkan --gpu --visible
 The test writes and checks three captures:
 
 ```text
-tst/terrain_playtest/surface.ppm
-tst/terrain_playtest/roaming.ppm
-tst/terrain_playtest/underside.ppm
+tst/terrain_playtest/surface.bmp
+tst/terrain_playtest/roaming.bmp
+tst/terrain_playtest/underside.bmp
 ```
 
 The runner also leaves converted PNG images beside them. Inspect all three; a successful exit only proves the files were

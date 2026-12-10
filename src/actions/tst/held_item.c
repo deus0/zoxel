@@ -2,8 +2,8 @@
 // tst: held_item, a vox item (a cookie) held in the hand sits in it: its mesh centred on the hand bone
 //  - gives the player a cookie, selects it, the held mesh (HeldAction on the hand bone) spawns
 //  - its vertices' middle, scaled, is near its origin (its model's voxels centred, not its grid)
-//  - saves tst/held_item.ppm, the hand in first person (--nohud from tst.sh)
-//  - held_block: a block item, to compare (tst/held_block.ppm)
+//  - saves tst/held_item.bmp, the hand in first person (--nohud from tst.sh)
+//  - held_block: a block item, to compare (tst/held_block.bmp)
 //  - run: bash bsh/tst.sh held_item
 byte zox_tst_held_stage = 0;
 double zox_tst_held_time = 0;
@@ -56,7 +56,7 @@ byte zox_tst_held_item_ready(ecs* world) {
         if (zox_current_time - zox_tst_held_time < 2) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_held_block ? "held_block.ppm" : "held_item.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_held_block ? "held_block.bmp" : "held_item.bmp"));
         zox_tst_held_stage = 4;
         return 0;
     }

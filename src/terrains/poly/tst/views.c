@@ -1,6 +1,6 @@
 #ifndef zox_module_universe
 static const char* zox_tst_poly_view_files[] = {
-    "poly_view_1.ppm", "poly_view_2.ppm", "poly_view_3.ppm", "poly_view_4.ppm"
+    "poly_view_1.bmp", "poly_view_2.bmp", "poly_view_3.bmp", "poly_view_4.bmp"
 };
 enum { zox_tst_poly_view_count = sizeof(zox_tst_poly_view_files) / sizeof(zox_tst_poly_view_files[0]) };
 static int zox_tst_poly_view;
@@ -59,7 +59,7 @@ static void zox_tst_poly_views_check(ecs* world) {
     for (int i = 0; i < zox_tst_poly_view_count; i++) {
         const char* name = zox_tst_poly_view_files[i];
         int2 size;
-        byte* pixels = zox_tst_load_ppm(zox_tst_path(name), &size);
+        byte* pixels = zox_load_bmp(zox_tst_path(name), &size);
         zox_tst_check(pixels, "[%s] wasn't saved", name);
         if (!pixels) {
             continue;

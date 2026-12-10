@@ -142,7 +142,7 @@ void zox_tst_gpu_terrain_check(ecs* world) {
 // # terrain_meshing_view
 
 // tst: terrain_meshing_view, the manual fixture's terrain from 4 fixed views, no hud, no player: the same shot with
-//  cpu meshing and with --gpu_meshing (bash bsh/compare_meshing.sh compares them), tst/terrain_meshing_view.ppm
+//  cpu meshing and with --gpu_meshing (bash bsh/compare_meshing.sh compares them), tst/terrain_meshing_view.bmp
 //  - waits till every chunk mesh is built and lit for 3 frames, then the shot
 //  - terrain_meshing_underside uses two low free-roam views, exposing internal faces the top-down shots miss;
 //    terrain_meshing_depth5 uses those views with 32³ terrain chunks
@@ -254,7 +254,7 @@ byte zox_tst_meshing_view_ready(ecs* world) {
         if (views != view_count || zox_drawn_chunks == zox_tst_meshing_view_drawn) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("terrain_meshing_view.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("terrain_meshing_view.bmp"));
         zox_tst_meshing_view_stage = 3;
         return 0;
     }
@@ -367,14 +367,14 @@ void zox_tst_meshing_view_check(ecs* world) {
             "the glow block did not light any underside face (brightest [%i])", zox_tst_meshing_underside_most);
     }
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("terrain_meshing_view.ppm"), &size);
+    byte* pixels = zox_load_bmp(zox_tst_path("terrain_meshing_view.bmp"), &size);
     zox_tst_check(pixels != NULL, "no terrain_meshing_view screenshot");
     if (pixels) {
-        const byte* clear = zox_tst_ppm_pixel(pixels, size, 0, 0);
+        const byte* clear = zox_tst_pixel(pixels, size, 0, 0);
         int drawn = 0;
         for (int y = 0; y < size.y; y++) {
             for (int x = 0; x < size.x; x++) {
-                drawn += zox_tst_pixel_difference(zox_tst_ppm_pixel(pixels, size, x, y), clear) > 12;
+                drawn += zox_tst_pixel_difference(zox_tst_pixel(pixels, size, x, y), clear) > 12;
             }
         }
         zox_tst_check(drawn > size.x * size.y / 20, "the terrain views are blank [%i] drawn pixels", drawn);

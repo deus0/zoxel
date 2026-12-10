@@ -23,7 +23,7 @@ static byte zox_tst_zixel_grid_ready(ecs* world) {
         return 0;
     }
     if (frames == 20) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("zixel_grid.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("zixel_grid.bmp"));
         return 0;
     }
     return 1;
@@ -34,16 +34,16 @@ static void zox_tst_zixel_grid_check(ecs* world) {
     zox_tst_check(zox_valid(world_grid2D) && zox_get_children_count(world, world_grid2D) > 0,
         "the grid spawned no lines");
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("zixel_grid.ppm"), &size);
+    byte* pixels = zox_load_bmp(zox_tst_path("zixel_grid.bmp"), &size);
     zox_tst_check(pixels, "the grid capture is missing");
     if (!pixels) {
         return;
     }
-    const byte* clear = zox_tst_ppm_pixel(pixels, size, size.x / 4, size.y / 4);
+    const byte* clear = zox_tst_pixel(pixels, size, size.x / 4, size.y / 4);
     int open = 0, lines = 0;
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < size.x; x++) {
-            const byte* pixel = zox_tst_ppm_pixel(pixels, size, x, y);
+            const byte* pixel = zox_tst_pixel(pixels, size, x, y);
             const int difference = zox_tst_pixel_difference(pixel, clear);
             open += difference <= 12;
             lines += difference > 12;

@@ -16,7 +16,7 @@ const char* zox_tst_dir() {
     return "../../tst";
 }
 
-// a path in the tst folder, i.e. zox_tst_path("screenshot.ppm") or "models/cokie.ppm"
+// a path in the tst folder, i.e. zox_tst_path("screenshot.bmp") or "models/cokie.bmp"
 //  - makes the folders on the way (zox_mkdir, saves/io), so a test can write to it straight away
 //  - copy a file with zox_copy_file (saves/io)
 //  - from a ring of buffers, a few can be held at once (copy one to keep it longer)
@@ -26,7 +26,7 @@ const char* zox_tst_path(const char* name) {
     static int next = 0;
     char* path = paths[next];
     next = (next + 1) % zox_tst_paths;
-    // in its test's folder (tst/held_view/held_view_level.ppm), unless it names one: each test's files together
+    // in its test's folder (tst/held_view/held_view_level.bmp), unless it names one: each test's files together
     if (!strchr(name, '/') && zox_tst_active && zox_tst_active->name) {
         snprintf(path, sizeof(paths[0]), "%s/%s/%s", zox_tst_dir(), zox_tst_active->name, name);
     } else {
@@ -45,41 +45,7 @@ const char* zox_tst_path(const char* name) {
     return path;
 }
 
-// loads a binary ppm (zox_gpu_save_screenshot's), returns rgb pixels top row first, free it after
-byte* zox_tst_load_ppm(const char* path, int2* size) {
-    FILE* file = fopen(path, "rb");
-    if (!file) {
-        return NULL;
-    }
-    int max_value = 0;
-    if (fscanf(file, "P6 %i %i %i", &size->x, &size->y, &max_value) != 3 || size->x <= 0 || size->y <= 0) {
-        fclose(file);
-        return NULL;
-    }
-    fgetc(file);  // the one whitespace after the header
-    const size_t length = (size_t) size->x * size->y * 3;
-    byte* pixels = malloc(length);
-    if (pixels && fread(pixels, 1, length, file) != length) {
-        free(pixels);
-        pixels = NULL;
-    }
-    fclose(file);
-    return pixels;
-}
-
-// saves rgb pixels (top row first) as a binary ppm, the screenshots' format
-byte zox_tst_save_ppm(const char* path, const byte* pixels, int2 size) {
-    FILE* file = fopen(path, "wb");
-    if (!file) {
-        return 0;
-    }
-    fprintf(file, "P6\n%i %i\n255\n", size.x, size.y);
-    fwrite(pixels, 1, (size_t) size.x * size.y * 3, file);
-    fclose(file);
-    return 1;
-}
-
-// the rgb pixel at x, y (top row first, as zox_tst_load_ppm loads) of a w wide image
-static inline const byte* zox_tst_ppm_pixel(const byte* pixels, int2 size, int x, int y) {
+// the rgb pixel at x, y (top row first, as zox_load_bmp loads) of a w wide image
+static inline const byte* zox_tst_pixel(const byte* pixels, int2 size, int x, int y) {
     return &pixels[((size_t) y * size.x + x) * 3];
 }

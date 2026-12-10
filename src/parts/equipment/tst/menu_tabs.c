@@ -207,7 +207,7 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
                 "reopened Parts did not show the empty hand slot");
             if (!reopened_captured) {
                 reopened_captured = 1;
-                zox_tst_ui_capture("parts_reopened.ppm");
+                zox_tst_ui_capture("parts_reopened.bmp");
                 return 0;
             }
             if (zox_screenshot_request[0]) {
@@ -274,7 +274,7 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
             }
             if (!body_captured) {
                 body_captured = 1;
-                zox_tst_ui_capture("parts_body.ppm");
+                zox_tst_ui_capture("parts_body.bmp");
                 return 0;
             }
             if (zox_screenshot_request[0]) {
@@ -291,7 +291,7 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
             }
             if (!body_end_captured) {
                 body_end_captured = 1;
-                zox_tst_ui_capture("parts_body_end.ppm");
+                zox_tst_ui_capture("parts_body_end.bmp");
                 return 0;
             }
             if (zox_screenshot_request[0]) {
@@ -316,7 +316,7 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
             }
             if (!gear_captured) {
                 gear_captured = 1;
-                zox_tst_ui_capture("parts_gear.ppm");
+                zox_tst_ui_capture("parts_gear.bmp");
                 return 0;
             }
             if (zox_screenshot_request[0]) {

@@ -40,7 +40,7 @@ static byte zox_tst_texture_update_ready(ecs* world) {
         {
             return 0;
         }
-        zox_tst_ui_capture("before.ppm");
+        zox_tst_ui_capture("before.bmp");
     } else if (zox_tst_texture_step == 2) {
         zox_muter(zox_tst_texture_button, TextureData, data);
         zox_tst_texture_updates++;
@@ -64,17 +64,17 @@ static byte zox_tst_texture_update_ready(ecs* world) {
             zox_tst_texture_step = 2;
             return 0;
         }
-        zox_tst_ui_capture("after.ppm");
+        zox_tst_ui_capture("after.bmp");
     } else if (zox_tst_texture_step == 4) {
         if (zox_screenshot_request[0]) {
             return 0;
         }
-        const char* shots[] = { "before.ppm", "after.ppm" };
+        const char* shots[] = { "before.bmp", "after.bmp" };
         const color expected[] = { zox_tst_ui_red,
             zox_tst_texture_updates & 1 ? zox_tst_ui_green : zox_tst_ui_red };
         for (int i = 0; i < 2; i++) {
             int2 size = int2_zero;
-            byte* pixels = zox_tst_load_ppm(zox_tst_path(shots[i]), &size);
+            byte* pixels = zox_load_bmp(zox_tst_path(shots[i]), &size);
             zox_tst_check(zox_tst_ui_pixel_is(pixels, size, zox_tst_texture_point, expected[i]),
                 "wrong button color in %s", shots[i]);
             free(pixels);

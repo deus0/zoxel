@@ -335,13 +335,18 @@ byte zox_tst_continue_game_ready(ecs* world) {
     return zox_tst_player_spawn_ready(world);
 }
 
-// tst: screenshot, saves what the player sees after spawning to tst/screenshot.ppm
-//  - for looking at the rendering (i.e. lighting), bash bsh/tst.sh screenshot, then convert to png
-//  - the XR simulator's two eyes side by side: bash bsh/tst.sh screenshot --xr-sim
+// tst: screenshot, saves what the player sees after spawning to tst/screenshot.png, a capture tool, not a check
+//  - run it as a tool: bash bsh/tool.sh screenshot [--xr-sim] [--vulkan] (bsh/tools/screenshot.sh)
+//  - zox_tst_screenshot=<file> names it, its format from its extension (.png or .bmp)
 //  - waits for the player's character to stand in the terrain before the screenshot
 //  - zox_tst_save=<realm folder> loads a copy of a real save instead (same place every run, for before / after)
 extern char zox_screenshot_request[256];
 byte zox_tst_screenshot_stage = 0;
+
+static inline const char* zox_tst_screenshot_file() {
+    const char* file = getenv("zox_tst_screenshot");
+    return zox_tst_path(file && file[0] ? file : "screenshot.png");
+}
 
 byte zox_tst_screenshot_ready(ecs* world) {
     if (zox_tst_screenshot_stage == 0) {
@@ -357,7 +362,7 @@ byte zox_tst_screenshot_ready(ecs* world) {
     zox_tst_waiting = "the screenshot to be written";
     zox_tst_progress(zox_tst_screenshot_stage);
     if (zox_tst_screenshot_stage == 1) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("screenshot.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_screenshot_file());
         zox_tst_screenshot_stage = 2;
         return 0;
     }
@@ -367,7 +372,7 @@ byte zox_tst_screenshot_ready(ecs* world) {
 
 void zox_tst_screenshot_check(ecs* world) {
     (void) world;
-    FILE* file = fopen(zox_tst_path("screenshot.ppm"), "rb");
+    FILE* file = fopen(zox_tst_screenshot_file(), "rb");
     zox_tst_check(file, "no screenshot saved");
     if (file) {
         fclose(file);
@@ -387,7 +392,6 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "third_person_inputs.c"
 #include "move_feel.c"
 #include "gpu_restore_game.c"
-#include "sky_blend.c"
 #include "coop_skybox.c"
 #include "player_states.c"
 #include "particles_render.c"
@@ -405,7 +409,6 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_game("particles_render");
     zox_tst_add("spawn_particles", zox_tst_spawn_particles_ready, zox_tst_spawn_particles_check, 120);
     zox_tst_set_setup("spawn_particles", zox_tst_spawn_particles_setup, 0);
-    zox_tsts_sky_blend(world);
     zox_tsts_coop_skybox(world);
     zox_tst_add("gpu_restore_game", zox_tst_gpu_restore_game_ready, zox_tst_gpu_restore_game_check, 120);
     zox_tst_set_setup("gpu_restore_game", zox_tst_level_setup, 0);

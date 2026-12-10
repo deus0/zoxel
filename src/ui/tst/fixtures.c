@@ -109,6 +109,6 @@ static byte zox_tst_ui_pixel_is(const byte* pixels, int2 size, int2 point, color
     if (!pixels || point.x < 0 || point.y < 0 || point.x >= size.x || point.y >= size.y) {
         return 0;
     }
-    const byte* pixel = zox_tst_ppm_pixel(pixels, size, point.x, size.y - 1 - point.y);
+    const byte* pixel = zox_tst_pixel(pixels, size, point.x, size.y - 1 - point.y);
     return abs(pixel[0] - expected.r) < 16 && abs(pixel[1] - expected.g) < 16 && abs(pixel[2] - expected.b) < 16;
 }

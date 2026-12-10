@@ -5,7 +5,7 @@
 //  - before: hidden; in the cast it shows, its action the shoot; the real UI systems sampled at 25% and 90% fill,
 //    so a slow frame can't skip them; after: hidden again (AutoHide)
 //  - the skills' tooltips say their type: the punch instant (SkillInstant), the shoot cast [0.50s]
-//  - saves tst/castbar.ppm mid cast
+//  - saves tst/castbar.bmp mid cast
 //  - run: bash bsh/tst.sh castbar
 #define zox_tst_cast_seconds 2.0
 byte zox_tst_cast_stage = 0;
@@ -117,7 +117,7 @@ byte zox_tst_castbar_ready(ecs* world) {
         }
         const double done = (zox_current_time - cast_at) / zox_tst_cast_seconds;
         if (done > 0.6 && !zox_tst_cast_shot) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("castbar.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("castbar.bmp"));
             zox_tst_cast_shot = 1;
         }
         if (done > 0.25) {

@@ -83,7 +83,7 @@ byte zox_tst_gpu_restore_game_ready(ecs* world) {
         }
         if (!zox_tst_grg_shot) {
             updating_time = 0;
-            zox_tst_gr_screenshot("gpu_restore_game_a.ppm");
+            zox_tst_gr_screenshot("gpu_restore_game_a.bmp");
             zox_tst_grg_shot = 1;
         }
         if (zox_screenshot_request[0]) {
@@ -143,14 +143,14 @@ byte zox_tst_gpu_restore_game_ready(ecs* world) {
         if (zox_tst_grg_drawing_after < zox_tst_grg_drawing_before && zox_tst_grg_frames < 600) {
             return 0;
         }
-        zox_tst_gr_screenshot("gpu_restore_game_b.ppm");
+        zox_tst_gr_screenshot("gpu_restore_game_b.bmp");
         zox_tst_grg_shot = 1;
     }
     if (zox_screenshot_request[0]) {
         zox_tst_waiting = "the screenshot after";
         return 0;
     }
-    zox_tst_grg_changed = zox_tst_gr_compare("gpu_restore_game_a.ppm", "gpu_restore_game_b.ppm");
+    zox_tst_grg_changed = zox_tst_gr_compare("gpu_restore_game_a.bmp", "gpu_restore_game_b.bmp");
     updating_time = 1;
     return 1;
 }

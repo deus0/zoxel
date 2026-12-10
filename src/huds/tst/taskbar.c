@@ -113,7 +113,7 @@ static byte zox_tst_taskbar_ready(ecs* world) {
                     }
                 }
             }
-            zox_tst_ui_capture("taskbar_triggers.ppm");
+            zox_tst_ui_capture("taskbar_triggers.bmp");
         } else if (step == 2) {
             if (zox_screenshot_request[0]) {
                 return 0;
@@ -177,7 +177,7 @@ static byte zox_tst_taskbar_ready(ecs* world) {
                 !zox_tst_ui_pointer_position(world, canvas, icons[1], &icon_points[1])) {
                 return 0;
             }
-            zox_tst_ui_capture("taskbar.ppm");
+            zox_tst_ui_capture("taskbar.bmp");
             break;
         case 2: {
             zox_tst_waiting = "the taskbar screenshot";
@@ -185,7 +185,7 @@ static byte zox_tst_taskbar_ready(ecs* world) {
                 return 0;
             }
             int2 size = int2_zero;
-            byte* pixels = zox_tst_load_ppm(zox_tst_path("taskbar.ppm"), &size);
+            byte* pixels = zox_load_bmp(zox_tst_path("taskbar.bmp"), &size);
             for (int i = 0; i < 2; i++) {
                 zox_tst_check(zox_tst_ui_pixel_is(pixels, size, icon_points[i], zox_tst_taskbar_colors[i]),
                     "%s icon did not draw at [%i,%i]", zox_tst_taskbar_names[i], icon_points[i].x, icon_points[i].y);

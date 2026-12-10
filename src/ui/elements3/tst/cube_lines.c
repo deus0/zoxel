@@ -69,7 +69,7 @@ static byte zox_tst_ucl_ready(ecs* world) {
         if (!zox_tst_ucl_uploaded(world)) {
             return 0;
         }
-        zox_tst_ui_capture(zox_tst_ucl_stage == 1 ? "ui3_cube_lines_behind.ppm" : "ui3_cube_lines_front.ppm");
+        zox_tst_ui_capture(zox_tst_ucl_stage == 1 ? "ui3_cube_lines_behind.bmp" : "ui3_cube_lines_front.bmp");
         zox_tst_ucl_stage++;
         return 0;
     }
@@ -87,12 +87,12 @@ static byte zox_tst_ucl_ready(ecs* world) {
 
 static void zox_tst_ucl_counts(const char* name, int* red, int* green) {
     int2 size = int2_zero;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path(name), &size);
+    byte* pixels = zox_load_bmp(zox_tst_path(name), &size);
     *red = *green = 0;
     if (pixels) {
         for (int y = 0; y < size.y; y++) {
             for (int x = 0; x < size.x; x++) {
-                const byte* p = zox_tst_ppm_pixel(pixels, size, x, y);
+                const byte* p = zox_tst_pixel(pixels, size, x, y);
                 *red += p[0] > p[1] + 60 && p[0] > p[2] + 60;
                 *green += p[1] > p[0] + 60 && p[1] > p[2] + 60;
             }
@@ -104,8 +104,8 @@ static void zox_tst_ucl_counts(const char* name, int* red, int* green) {
 static void zox_tst_ucl_check(ecs* world) {
     (void) world;
     int behind_red, behind_green, front_red, front_green;
-    zox_tst_ucl_counts("ui3_cube_lines_behind.ppm", &behind_red, &behind_green);
-    zox_tst_ucl_counts("ui3_cube_lines_front.ppm", &front_red, &front_green);
+    zox_tst_ucl_counts("ui3_cube_lines_behind.bmp", &behind_red, &behind_green);
+    zox_tst_ucl_counts("ui3_cube_lines_front.bmp", &front_red, &front_green);
     zox_log("[tst] ui3_cube_lines: behind red [%i] green [%i], front red [%i] green [%i]",
         behind_red, behind_green, front_red, front_green);
     zox_tst_check(cube_line_drawn > zox_tst_ucl_draws, "the cube line renderer never accepted the fixture");

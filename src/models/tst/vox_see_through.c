@@ -89,7 +89,7 @@ void zox_tst_vox_see_through_check(ecs* world) {
 
 // tst: slime_view, the slime shaped model drawn instanced (instance_views' 4 views, its own model): its red core
 //  through its green see through shell, blended (vox_instance_render_system's see through pass)
-//  - look at tst/slime_view/slime_view.ppm; checks as instance_views: each view drew it
+//  - look at tst/slime_view/slime_view.bmp; checks as instance_views: each view drew it
 //  - run: bash bsh/tst.sh slime_view
 byte zox_tst_slime_view_ready(ecs* world) {
     if (!zox_tst_vst_model && zox_valid(local_game)) {
@@ -97,7 +97,7 @@ byte zox_tst_slime_view_ready(ecs* world) {
         zox_tst_model_views_model = zox_tst_vst_model;
     }
     zox_tst_model_views_instanced = 1;
-    zox_tst_model_views_empty_file = "slime_view_empty.ppm";
-    zox_tst_model_views_file = "slime_view.ppm";
+    zox_tst_model_views_empty_file = "slime_view_empty.bmp";
+    zox_tst_model_views_file = "slime_view.bmp";
     return zox_tst_model_views_ready(world);
 }

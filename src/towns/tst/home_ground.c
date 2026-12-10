@@ -163,7 +163,7 @@ static byte zox_tst_home_ground_ready(ecs* world) {
             zox_tst_waiting = "the doorway's block vox";
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("home_ground.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("home_ground.bmp"));
     } else if (zox_tst_hg_stage == 5 && zox_tst_hg_visual) {
         return !zox_screenshot_request[0];
     } else if (!zox_tst_hg_visual) {
@@ -230,7 +230,7 @@ static void zox_tst_home_ground_check(ecs* world) {
                 zox_valid(mesh) && zox_has(mesh, MeshRenderCount) ? zox_getv(mesh, MeshRenderCount) : 0);
         }
         int2 size;
-        byte* pixels = zox_tst_load_ppm(zox_tst_path("home_ground.ppm"), &size);
+        byte* pixels = zox_load_bmp(zox_tst_path("home_ground.bmp"), &size);
         zox_tst_check(pixels != NULL, "the home's front-view screenshot wasn't saved");
         free(pixels);
     }

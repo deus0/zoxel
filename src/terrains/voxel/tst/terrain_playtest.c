@@ -84,7 +84,7 @@ byte zox_tst_terrain_playtest_ready(ecs* world) {
                 eye.x, eye.y, eye.z, getv_VoxelNode(zox_get(chunk, VoxelNode), depth, p),
                 getv_LightOctree(zox_get(chunk, LightOctree), depth, p), zox_tst_terrain_busy(world, terrain));
         }
-        zox_tst_tp_photo("surface.ppm");
+        zox_tst_tp_photo("surface.bmp");
         zox_tst_terrain_playtest_stage = 2;
         return 0;
     }
@@ -97,7 +97,7 @@ byte zox_tst_terrain_playtest_ready(ecs* world) {
         zox_log("[tst] spawn borders [%i] missing [%i] hidden [%i]", faces.pairs, faces.missing, faces.extra);
         zox_tst_check(faces.pairs > 0, "no settled borders around spawn");
         zox_tst_check(!faces.missing && !faces.extra, "spawn borders missing [%i] hidden [%i]", faces.missing, faces.extra);
-        zox_tst_tp_photo("settled.ppm");
+        zox_tst_tp_photo("settled.bmp");
         zox_tst_terrain_playtest_stage = 8;
         return 0;
     }
@@ -117,7 +117,7 @@ byte zox_tst_terrain_playtest_ready(ecs* world) {
         zox_setv(zox_tst_tp_camera, Position3D, eye);
         zox_setv(zox_tst_tp_camera, Rotation3D, camera_look_at(eye, zox_tst_tp_origin));
         if (elapsed < 4) return 0;
-        zox_tst_tp_photo("roaming.ppm");
+        zox_tst_tp_photo("roaming.bmp");
         zox_tst_terrain_playtest_stage = 4;
         return 0;
     }
@@ -151,9 +151,9 @@ byte zox_tst_terrain_playtest_ready(ecs* world) {
         zox_tst_tp_underside_frames++;
         if (bad && !zox_tst_tp_underside_stale_captured) {
             zox_tst_tp_underside_stale_captured = 1;
-            zox_tst_tp_photo("underside_stale.ppm");
+            zox_tst_tp_photo("underside_stale.bmp");
         } else if (zox_tst_tp_underside_frames == 120) {
-            zox_tst_tp_photo("underside.ppm");
+            zox_tst_tp_photo("underside.bmp");
             zox_tst_terrain_playtest_stage = 6;
         }
         return 0;
@@ -172,7 +172,7 @@ void zox_tst_terrain_playtest_check(ecs* world) {
     zox_tst_check(!zox_tst_tp_underside.missing, "underside missing faces [%i]", zox_tst_tp_underside.missing);
     zox_tst_check(!zox_tst_tp_underside.extra_unneeded, "underside stale solid faces [%i] over [%i] frames (all hidden [%i])",
         zox_tst_tp_underside.extra_unneeded, zox_tst_tp_underside_bad_frames, zox_tst_tp_underside.extra);
-    const char* files[4] = { "surface.ppm", "settled.ppm", "roaming.ppm", "underside.ppm" };
+    const char* files[4] = { "surface.bmp", "settled.bmp", "roaming.bmp", "underside.bmp" };
     for (byte i = 0; i < 4; i++) {
         FILE* file = fopen(zox_tst_path(files[i]), "rb");
         zox_tst_check(file, "no playtest capture [%s]", files[i]);

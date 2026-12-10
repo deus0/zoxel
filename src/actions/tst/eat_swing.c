@@ -8,7 +8,7 @@
 //    same before the first bite, one less after
 //  - then the other two eaten: the stack's gone (the item deleted), cookies don't eat forever
 //  - its crumbs from its model's palette (particles3/fun/burst.c): the held cookie has one
-//  - saves tst/eat_swing.ppm after the second bite (the hand at the mouth, crumbs falling)
+//  - saves tst/eat_swing.bmp after the second bite (the hand at the mouth, crumbs falling)
 //  - run: bash bsh/tst.sh eat_swing
 byte zox_tst_eat_stage = 0;
 entity zox_tst_eat_item = 0;
@@ -133,7 +133,7 @@ byte zox_tst_eat_swing_ready(ecs* world) {
     }
     if (zox_tst_eat_stage == 3 && p > 0.7f) {
         // just after the second bite: the hand at the mouth, crumbs falling
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("eat_swing.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("eat_swing.bmp"));
         zox_tst_eat_stage = 4;
     } else if (zox_tst_eat_stage <= 4 && p > 1 && zox_eat_bites == swings[zox_swing_eat].marks_count) {
         zox_tst_eat_done = 1;

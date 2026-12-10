@@ -79,7 +79,7 @@ byte zox_tst_block_crack_light_ready(ecs* world) {
         // its light flooded and the chunk meshed with it, then the view before the hit
         zox_tst_waiting = "the glow stone's light, a screenshot";
         if (zox_tst_bcl_frames == 120) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("block_crack_light_before.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("block_crack_light_before.bmp"));
         }
         if (zox_tst_bcl_frames < 130 || zox_screenshot_request[0]) {
             return 0;
@@ -113,7 +113,7 @@ byte zox_tst_block_crack_light_ready(ecs* world) {
             return 0;
         }
         if (zox_tst_bcl_frames == 10) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("block_crack_light.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("block_crack_light.bmp"));
         }
         if (zox_tst_bcl_frames < 12 || zox_screenshot_request[0]) {
             return 0;
@@ -128,8 +128,8 @@ void zox_tst_block_crack_light_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_bcl_stage == 3, "it never got its crack vox drawn and seen (stage [%i])", zox_tst_bcl_stage);
     int2 size, size_before;
-    byte* after = zox_tst_load_ppm(zox_tst_path("block_crack_light.ppm"), &size);
-    byte* before = zox_tst_load_ppm(zox_tst_path("block_crack_light_before.ppm"), &size_before);
+    byte* after = zox_load_bmp(zox_tst_path("block_crack_light.bmp"), &size);
+    byte* before = zox_load_bmp(zox_tst_path("block_crack_light_before.bmp"), &size_before);
     if (after && before && size.x == size_before.x && size.y == size_before.y && zox_tst_bcl_half > 0) {
         // its top face's box on screen, a little in from its edges
         int4 box = { 1 << 30, -(1 << 30), 1 << 30, -(1 << 30) };
@@ -144,8 +144,8 @@ void zox_tst_block_crack_light_check(ecs* world) {
         long was = 0, now = 0;
         for (int y = int_max(box.z, 0); y <= int_min(box.w, size.y - 1); y++) {
             for (int x = int_max(box.x, 0); x <= int_min(box.y, size.x - 1); x++) {
-                const byte* a = zox_tst_ppm_pixel(before, size, x, y);
-                const byte* b = zox_tst_ppm_pixel(after, size, x, y);
+                const byte* a = zox_tst_pixel(before, size, x, y);
+                const byte* b = zox_tst_pixel(after, size, x, y);
                 const int sa = a[0] + a[1] + a[2], sb = b[0] + b[1] + b[2];
                 if (sb * 3 < sa || (b[0] > 120 && b[0] > 2 * (b[1] + b[2]))) {
                     continue;   // a crack, or the damage popup's red

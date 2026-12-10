@@ -41,7 +41,7 @@ static byte zox_tst_dropped_vox_item_ready(ecs* world) {
             }
             zox_tst_check(valid, "the dropped item's cloned GPU mesh contains invalid vertices or indices");
         }
-        zox_tst_ui_capture("dropped_vox_item.ppm");
+        zox_tst_ui_capture("dropped_vox_item.bmp");
         captured = 1;
         return 0;
     }
@@ -51,7 +51,7 @@ static byte zox_tst_dropped_vox_item_ready(ecs* world) {
 static void zox_tst_dropped_vox_item_check(ecs* world) {
     zox_tst_ui_fixture_check(world);
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("dropped_vox_item.ppm"), &size);
+    byte* pixels = zox_load_bmp(zox_tst_path("dropped_vox_item.bmp"), &size);
     int colored = 0;
     if (pixels) {
         for (int y = size.y * 2 / 5; y < size.y * 3 / 5; y++) {

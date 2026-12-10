@@ -84,7 +84,7 @@ byte zox_tst_mirror_hat_ready(ecs* world) {
     static byte captured;
     if (!captured) {
         captured = 1;
-        zox_tst_ui_capture("mirror_hat.ppm");
+        zox_tst_ui_capture("mirror_hat.bmp");
         return 0;
     }
     return !zox_screenshot_request[0];
@@ -96,7 +96,7 @@ void zox_tst_mirror_hat_check(ecs* world) {
     zox_tst_check(zox_tst_mhat_linked, "the mirror's copy isn't linked to the rebuilt mesh");
     zox_tst_check(zox_tst_mhat_same, "the mirror's copy isn't the rebuilt mesh (the old hat)");
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("mirror_hat.ppm"), &size);
+    byte* pixels = zox_load_bmp(zox_tst_path("mirror_hat.bmp"), &size);
     zox_tst_check(pixels != NULL, "no mirror capture");
     if (pixels) {
         int drawn = 0;

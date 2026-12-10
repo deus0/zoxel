@@ -10,11 +10,11 @@ settings="${zox_tst_settings-$HOME/.config/zoxel/settings.cfg}"
 output=$(zox_tst_settings="${settings}" bash bsh/tst.sh body_views "$@" 2>&1)
 code=$?
 echo "${output}" | grep -a "body:\|PASSED\|FAIL\|exit \[\|build failed"
-if [[ -f tst/body_views/body_views.ppm ]]; then
+if [[ -f tst/body_views/body_views.bmp ]]; then
     if command -v convert > /dev/null; then
-        convert tst/body_views/body_views.ppm tst/body_views/body_views.png && echo "> tst/body_views/body_views.png"
+        convert tst/body_views/body_views.bmp tst/body_views/body_views.png && echo "> tst/body_views/body_views.png"
     else
-        echo "> tst/body_views/body_views.ppm"
+        echo "> tst/body_views/body_views.bmp"
     fi
 fi
 exit ${code}

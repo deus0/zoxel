@@ -365,7 +365,7 @@ byte zox_tst_gpu_light_views_ready(ecs* world) {
         if (++zox_tst_gpu_light_views_frames < 5) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("gpu_light_views.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("gpu_light_views.bmp"));
         zox_tst_gpu_light_views_stage = 2;
         return 0;
     }
@@ -376,15 +376,15 @@ byte zox_tst_gpu_light_views_ready(ecs* world) {
 void zox_tst_gpu_light_views_check(ecs* world) {
     (void) world;
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("gpu_light_views.ppm"), &size);
-    zox_tst_check(pixels, "no screenshot [%s]", zox_tst_path("gpu_light_views.ppm"));
+    byte* pixels = zox_load_bmp(zox_tst_path("gpu_light_views.bmp"), &size);
+    zox_tst_check(pixels, "no screenshot [%s]", zox_tst_path("gpu_light_views.bmp"));
     if (pixels) {
         // each view (one copy) drew it: pixels not the gray background, and their brightness
         const byte gray[3] = { 96, 96, 96 };
         int brightness[4] = { 0 }, drawn[4] = { 0 };
         for (int y = 0; y < size.y; y++) {
             for (int x = 0; x < size.x; x++) {
-                const byte* p = zox_tst_ppm_pixel(pixels, size, x, y);
+                const byte* p = zox_tst_pixel(pixels, size, x, y);
                 if (zox_tst_pixel_difference(p, gray) <= 24) {
                     continue;
                 }
@@ -398,8 +398,8 @@ void zox_tst_gpu_light_views_check(ecs* world) {
         const int2 half = { size.x / 2, size.y / 2 };
         for (int y = 0; y < half.y; y++) {
             for (int x = 0; x < half.x; x++) {
-                const byte* vertex = zox_tst_ppm_pixel(pixels, size, x, half.y + y);
-                const byte* pixel = zox_tst_ppm_pixel(pixels, size, half.x + x, half.y + y);
+                const byte* vertex = zox_tst_pixel(pixels, size, x, half.y + y);
+                const byte* pixel = zox_tst_pixel(pixels, size, half.x + x, half.y + y);
                 if (zox_tst_pixel_difference(vertex, gray) <= 24 && zox_tst_pixel_difference(pixel, gray) <= 24) {
                     continue;
                 }
@@ -621,7 +621,7 @@ byte zox_tst_gpu_light_stress_ready(ecs* world) {
         if (zox_current_time - zox_tst_gpu_stress_start < zox_tst_gpu_stress_seconds) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("gpu_light_stress.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("gpu_light_stress.bmp"));
         zox_tst_gpu_stress_stage = 2;
         return 0;
     }

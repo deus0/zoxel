@@ -201,7 +201,7 @@ byte zox_tst_gpu_mesh_views_ready(ecs* world) {
         if (zox_current_time - zox_tst_gpu_start < zox_tst_gpu_seconds) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("gpu_mesh_views.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("gpu_mesh_views.bmp"));
         zox_tst_gpu_views_stage = 2;
         return 0;
     }
@@ -217,8 +217,8 @@ void zox_tst_gpu_mesh_views_check(ecs* world) {
         "models meshed in [%i] of [%i] seconds", zox_tst_gpu_seconds_meshed, zox_tst_gpu_seconds_logged);
     zox_tst_check(zox_tst_gpu_faces, "the first model's gpu mesh has no faces");
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("gpu_mesh_views.ppm"), &size);
-    zox_tst_check(pixels, "no screenshot [%s]", zox_tst_path("gpu_mesh_views.ppm"));
+    byte* pixels = zox_load_bmp(zox_tst_path("gpu_mesh_views.bmp"), &size);
+    zox_tst_check(pixels, "no screenshot [%s]", zox_tst_path("gpu_mesh_views.bmp"));
     if (pixels) {
         const byte gray[3] = { 96, 96, 96 };
         const int2 half = { size.x / 2, size.y / 2 };
@@ -227,7 +227,7 @@ void zox_tst_gpu_mesh_views_check(ecs* world) {
             int drawn = 0, total = 0;
             for (int y = corner.y + half.y / 4; y < corner.y + half.y * 3 / 4; y++) {
                 for (int x = corner.x + half.x / 4; x < corner.x + half.x * 3 / 4; x++) {
-                    drawn += zox_tst_pixel_difference(zox_tst_ppm_pixel(pixels, size, x, y), gray) > 24;
+                    drawn += zox_tst_pixel_difference(zox_tst_pixel(pixels, size, x, y), gray) > 24;
                     total++;
                 }
             }

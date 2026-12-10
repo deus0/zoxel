@@ -28,7 +28,7 @@ static byte zox_tst_ul_uploaded(ecs* world) {
 
 static int zox_tst_ul_pixels(const char* name, byte channel) {
     int2 size = int2_zero;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path(name), &size);
+    byte* pixels = zox_load_bmp(zox_tst_path(name), &size);
     int count = 0;
     if (pixels) {
         for (int i = 0; i < size.x * size.y; i++) {
@@ -71,7 +71,7 @@ static byte zox_tst_ul_ready(ecs* world) {
         if (!zox_tst_ul_uploaded(world)) {
             return 0;
         }
-        zox_tst_ui_capture(zox_tst_ul_stage == 1 ? "ui3_layers_near.ppm" : "ui3_layers_far.ppm");
+        zox_tst_ui_capture(zox_tst_ul_stage == 1 ? "ui3_layers_near.bmp" : "ui3_layers_far.bmp");
         zox_tst_ul_stage++;
         return 0;
     }
@@ -79,15 +79,15 @@ static byte zox_tst_ul_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_ul_stage == 2) {
-        zox_tst_ul_near_red = zox_tst_ul_pixels("ui3_layers_near.ppm", 0);
-        zox_tst_ul_near_blue = zox_tst_ul_pixels("ui3_layers_near.ppm", 2);
+        zox_tst_ul_near_red = zox_tst_ul_pixels("ui3_layers_near.bmp", 0);
+        zox_tst_ul_near_blue = zox_tst_ul_pixels("ui3_layers_near.bmp", 2);
         zox_setv(zox_tst_ul_canvas, Position3D, ((float3) { 0, 0, -20 }));
         zox_tst_ul_passes = zox_tst_camera_render_passes;
         zox_tst_ul_stage = 3;
         return 0;
     }
-    zox_tst_ul_far_red = zox_tst_ul_pixels("ui3_layers_far.ppm", 0);
-    zox_tst_ul_far_blue = zox_tst_ul_pixels("ui3_layers_far.ppm", 2);
+    zox_tst_ul_far_red = zox_tst_ul_pixels("ui3_layers_far.bmp", 0);
+    zox_tst_ul_far_blue = zox_tst_ul_pixels("ui3_layers_far.bmp", 2);
     return 1;
 }
 

@@ -1,13 +1,30 @@
 # Tools
 
 Scripts in [bsh/tools](../../bsh/tools) for looking into the game, not testing it: each runs the game with a flag of its
-own that does one job and quits, and writes what it found in `tst/<tool>/`. They aren't tests (`tst.sh all` doesn't
+own that does one job and quits, and writes what it found in `tst/<tool>/`. Run one with `bash bsh/tool.sh <name>`
+([bsh/tool.sh](../../bsh/tool.sh)), `bash bsh/tool.sh list` for them all. They aren't tests (`tst.sh all` doesn't
 run them, nothing passes or fails), but tests can call the same functions.
 
 How a tool is made: a game flag (`--maps`) parsed by its module (`add_hook_terminal_command`) turns on a main thread
 system (registered disabled, `zox_set_enabled_id`) that sets up what it needs, waits for it, writes its output and
 calls `engine_end()`. The script builds, runs the dev binary with the flag (hidden: `--background --nosaves`) and turns
-its `.ppm`s into `.png`s if imagemagick is there.
+its `.bmp`s into `.png`s if imagemagick is there.
+
+## Screenshots
+
+`bash bsh/tool.sh screenshot` captures what the player sees once spawned, to `tst/screenshot/<flags>_<time>.png`, so
+runs never overwrite each other (`xr-sim_vulkan_20261211_093509.png`):
+
+```bash
+bash bsh/tool.sh screenshot                          # the player's view, a png
+bash bsh/tool.sh screenshot --xr-sim                 # the XR simulator's two eyes side by side (1440x720)
+bash bsh/tool.sh screenshot --xr-sim --vulkan        # the vulkan build
+zox_tst_seed=666 bash bsh/tool.sh screenshot --bmp   # the same world each run, a bmp
+```
+
+It runs the screenshot capture through `bsh/tst.sh` (`zox_tst_screenshot=<file>` names it); its other flags are the
+game's. A screenshot's format is its extension: `.png` to look at, `.bmp` for tests to read back
+([graphics/fun/screenshot.c](../../src/graphics/fun/screenshot.c)).
 
 ## maps: world generation as images
 

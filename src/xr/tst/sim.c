@@ -1,6 +1,6 @@
 // tst: xr_sim_eyes, the XR simulator draws two eyes side by side (sim/_.c, fun/eye_render.c)
 //  - on the menus with --xr-sim's setup, the test level (flat): the xr camera spawns, no screen camera
-//  - screenshots the window (tst/xr_sim.ppm): each half drew the world, not just its clear colour,
+//  - screenshots the window (tst/xr_sim.bmp): each half drew the world, not just its clear colour,
 //      and the halves differ a little (64mm apart), not a lot (the same view)
 //  - stood above the ground looking level: the ground (coloured, its texture and reach vary) under the horizon,
 //      the sky (grey) above, upright (the projection once flipped y: the ground drew on top, its faces inside out)
@@ -17,14 +17,14 @@ int zox_tst_xr_sim_last[2] = { -1, -1 };  // the last screenshot's coloured pixe
 static inline int zox_tst_xr_sim_coloured(const char* path, int coloured[2]) {
     coloured[0] = coloured[1] = -1;
     int2 size;
-    byte* pixels = zox_tst_load_ppm(path, &size);
+    byte* pixels = zox_load_bmp(path, &size);
     if (!pixels) {
         return 0;
     }
     coloured[0] = coloured[1] = 0;
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < size.x / 2; x++) {
-            const byte* p = zox_tst_ppm_pixel(pixels, size, x, y);
+            const byte* p = zox_tst_pixel(pixels, size, x, y);
             const int saturation = int_max(p[0], int_max(p[1], p[2])) - int_min(p[0], int_min(p[1], p[2]));
             coloured[y >= size.y / 2] += saturation > 40;
         }
@@ -52,7 +52,7 @@ byte zox_tst_xr_sim_eyes_ready(ecs* world) {
     zox_tst_waiting = "the world to draw";
     if (!zox_tst_xr_sim_started) {
         zox_tst_xr_sim_started = 1;
-        remove(zox_tst_path("xr_sim.ppm"));
+        remove(zox_tst_path("xr_sim.bmp"));
         // stood six units above the flat ground, whose height scales with the vertical range, looking level
         const int ground = render_distance_y * (octree_size(zox_getv(terrain, NodeDepth)) - 1) / 2;
         const float eye_height = (ground + 12) * zox_getv(terrain, BlockScale);
@@ -83,7 +83,7 @@ byte zox_tst_xr_sim_eyes_ready(ecs* world) {
         zox_tst_xr_sim_shot = 0;
         zox_tst_xr_sim_shots++;
         int coloured[2];
-        const int total = zox_tst_xr_sim_coloured(zox_tst_path("xr_sim.ppm"), coloured);
+        const int total = zox_tst_xr_sim_coloured(zox_tst_path("xr_sim.bmp"), coloured);
         zox_tst_progress(zox_tst_xr_sim_shots);
         const byte same = coloured[0] >= 0 && zox_tst_xr_sim_last[0] >= 0 && abs(coloured[0] - zox_tst_xr_sim_last[0]) <= 50 &&
             abs(coloured[1] - zox_tst_xr_sim_last[1]) <= coloured[1] / 100 + 50;
@@ -94,7 +94,7 @@ byte zox_tst_xr_sim_eyes_ready(ecs* world) {
             return 1;
         }
     }
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_sim.ppm"));
+    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_sim.bmp"));
     zox_tst_xr_sim_shot = 1;
     return 0;
 }
@@ -103,8 +103,8 @@ void zox_tst_xr_sim_eyes_check(ecs* world) {
     (void) world;
     zox_tst_check(!zox_valid(main_cameras[0]) || zox_has(main_cameras[0], XrCamera), "the main camera isn't the xr camera");
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("xr_sim.ppm"), &size);
-    zox_tst_check(pixels != NULL, "no screenshot tst/xr_sim.ppm");
+    byte* pixels = zox_load_bmp(zox_tst_path("xr_sim.bmp"), &size);
+    zox_tst_check(pixels != NULL, "no screenshot tst/xr_sim.bmp");
     if (!pixels) {
         return;
     }
@@ -115,11 +115,11 @@ void zox_tst_xr_sim_eyes_check(ecs* world) {
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < half; x++) {
             for (int i = 0; i < 2; i++) {
-                const byte* p = zox_tst_ppm_pixel(pixels, size, x + i * half, y);
+                const byte* p = zox_tst_pixel(pixels, size, x + i * half, y);
                 drawn[i] += abs(p[0] - xr_clear_color.r) + abs(p[1] - xr_clear_color.g) + abs(p[2] - xr_clear_color.b) > 12;
             }
-            const byte* a = zox_tst_ppm_pixel(pixels, size, x, y);
-            const byte* b = zox_tst_ppm_pixel(pixels, size, x + half, y);
+            const byte* a = zox_tst_pixel(pixels, size, x, y);
+            const byte* b = zox_tst_pixel(pixels, size, x + half, y);
             difference += abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]);
         }
     }
@@ -131,7 +131,7 @@ void zox_tst_xr_sim_eyes_check(ecs* world) {
     int coloured[2] = { 0, 0 };
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < half; x++) {
-            const byte* p = zox_tst_ppm_pixel(pixels, size, x, y);
+            const byte* p = zox_tst_pixel(pixels, size, x, y);
             const int saturation = int_max(p[0], int_max(p[1], p[2])) - int_min(p[0], int_min(p[1], p[2]));
             coloured[y >= size.y / 2] += saturation > 40;
         }

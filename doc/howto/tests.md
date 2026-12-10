@@ -59,7 +59,7 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   module, `zox_tst_ui_fixture_setup` instead spawns only the app, file manager, mouse, plain player entity, UI camera and
   canvas; automatic game-player spawning is disabled. `hold_animation` shows how to register this setup for an app test.
 - `zox_tst_chunk_mesh_faces` / `zox_tst_mesh_faces` (`terrains/voxel/tst/light_helpers.c`): shared mesh reads for CPU and GPU meshes.
-- `zox_tst_load_ppm` / `zox_tst_ppm_pixel` (`saves/tst/files.c`): algorithmic checks of a requested capture.
+- `zox_load_bmp` (`graphics/fun/bmp.c`) / `zox_tst_pixel` (`saves/tst/files.c`): algorithmic checks of a requested capture.
 
 ## When a world is needed
 
@@ -141,6 +141,6 @@ Tests to minimize or repair gradually, keeping their assertions and antithesis i
 
 A test playing the whole game (towns, homes, a player walking) is slow and depends on what the world made. Keep it as
 a tool to check by hand, out of `bash bsh/tst.sh all` (`zox_tst_set_game("test_name")`), with a minimal test for the
-case it found: `home_door_glow` is the tool, `dark_last_step` the test. `bash bsh/tst.sh screenshot` is also a tool:
-it captures the player's view to `tst/screenshot.ppm` (add `--xr-sim` for two eyes), but has no visual regression check,
+case it found: `home_door_glow` is the tool, `dark_last_step` the test. `bash bsh/tool.sh screenshot` is also a tool:
+it captures the player's view to `tst/screenshot/` (add `--xr-sim` for two eyes), but has no visual regression check,
 so it stays out of the full suite.

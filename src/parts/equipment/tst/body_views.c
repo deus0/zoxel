@@ -124,7 +124,7 @@ byte zox_tst_body_views_ready(ecs* world) {
         if (zox_tst_body_views_frames < 20) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("body_views.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("body_views.bmp"));
         zox_tst_body_views_stage = 4;
         return 0;
     }
@@ -215,7 +215,7 @@ byte zox_tst_body_views_ready(ecs* world) {
         }
         zox_tst_check(body_lines == body_count - 1,
             "the real Body page has [%i] hierarchy lines for [%i] slots", body_lines, body_count);
-        zox_tst_ui_capture("parts_actual.ppm");
+        zox_tst_ui_capture("parts_actual.bmp");
         zox_tst_body_views_stage = 6;
         return 0;
     }
@@ -326,7 +326,7 @@ byte zox_tst_body_views_ready(ecs* world) {
             zox_getv(handle, DraggableState) == zox_drag_mode_finger,
             "dragging the Body scrollbar did not move its content and handle to the bottom in finger mode");
         zox_tst_body_views_touch(world, zox_tst_body_views_scroll_point, 0);
-        zox_tst_ui_capture("parts_scrolled.ppm");
+        zox_tst_ui_capture("parts_scrolled.bmp");
         zox_tst_body_views_stage = 11;
         return 0;
     }
@@ -373,7 +373,7 @@ byte zox_tst_body_views_ready(ecs* world) {
             }
         }
         zox_tst_check(!visible_body_lines, "[%i] hidden Body connectors still render on the Gear page", visible_body_lines);
-        zox_tst_ui_capture("gear_actual.ppm");
+        zox_tst_ui_capture("gear_actual.bmp");
         zox_tst_body_views_stage = 12;
         return 0;
     }
@@ -433,7 +433,7 @@ byte zox_tst_body_views_ready(ecs* world) {
             positions[zox_slot_head].y > positions[zox_slot_rshoulder].y &&
             positions[zox_slot_rhand].y < positions[zox_slot_rforearm].y,
             "the rebuilt Body diagram lost its head, shoulder or hand alignment");
-        zox_tst_ui_capture("parts_hand_removed.ppm");
+        zox_tst_ui_capture("parts_hand_removed.bmp");
         zox_tst_body_views_stage = 15;
         return 0;
     }
@@ -468,8 +468,8 @@ void zox_tst_body_views_check(ecs* world) {
         zox_tst_clothes_log_body(world, character, clothes, count);
     }
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("body_views.ppm"), &size);
-    zox_tst_check(pixels, "no screenshot [%s]", zox_tst_path("body_views.ppm"));
+    byte* pixels = zox_load_bmp(zox_tst_path("body_views.bmp"), &size);
+    zox_tst_check(pixels, "no screenshot [%s]", zox_tst_path("body_views.bmp"));
     if (!pixels) {
         return;
     }
@@ -481,7 +481,7 @@ void zox_tst_body_views_check(ecs* world) {
         int drawn = 0, total = 0;
         for (int y = corner.y + half.y / 4; y < corner.y + half.y * 3 / 4; y++) {
             for (int x = corner.x + half.x / 4; x < corner.x + half.x * 3 / 4; x++) {
-                drawn += zox_tst_pixel_difference(zox_tst_ppm_pixel(pixels, size, x, y), gray) > 24;
+                drawn += zox_tst_pixel_difference(zox_tst_pixel(pixels, size, x, y), gray) > 24;
                 total++;
             }
         }

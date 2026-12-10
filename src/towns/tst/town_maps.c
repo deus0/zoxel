@@ -657,7 +657,7 @@ void zox_tst_home_foundations_check(ecs* world) {
     zox_tst_check(!steps_wrong, "[%i] of [%i] steps from doors are taller than a block", steps_wrong, steps_checked);
 }
 
-// tst: town_view, a screenshot over the nearest town looking down (tst/town_view.ppm, --nohud from tst.sh), to see its
+// tst: town_view, a screenshot over the nearest town looking down (tst/town_view.bmp, --nohud from tst.sh), to see its
 //  homes, which way they face, its roads; add --1080p to see it at the game's size
 //  - run: bash bsh/tst.sh town_view
 byte zox_tst_town_view_stage = 0;
@@ -718,7 +718,7 @@ byte zox_tst_town_view_ready(ecs* world) {
         if (zox_current_time - zox_tst_town_view_time < 6) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("town_view.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("town_view.bmp"));
         zox_tst_town_view_stage = 2;
         return 0;
     }
@@ -727,7 +727,7 @@ byte zox_tst_town_view_ready(ecs* world) {
 
 void zox_tst_town_view_check(ecs* world) {
     (void) world;
-    zox_tst_check(zox_tst_clouds_share(zox_tst_path("town_view.ppm")) >= 0, "no screenshot saved");
+    zox_tst_check(zox_tst_clouds_share(zox_tst_path("town_view.bmp")) >= 0, "no screenshot saved");
 }
 
 #endif

@@ -103,7 +103,7 @@ byte zox_tst_quest_log_tracked_ready(ecs* world) {
     static byte captured;
     if (!captured) {
         captured = 1;
-        zox_tst_ui_capture("quest_done.ppm");
+        zox_tst_ui_capture("quest_done.bmp");
         return 0;
     }
     return !zox_screenshot_request[0];

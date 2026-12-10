@@ -14,6 +14,9 @@ color_rgb override_sky_fill = color_rgb_red;
 #include "fun/_.c"
 #include "eve/_.c"
 #include "sys/_.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 static void gpu_restore_weathers_event(iter* it) {
     zox_sys_world();
@@ -28,4 +31,7 @@ void import_weathers(ecs* world) {
     zox_prefabs_weather(world);
     zox_shaders_weather(world);
     zox_events_weather(world);
+#ifdef zox_tests
+    zox_tsts_weathers();
+#endif
 }

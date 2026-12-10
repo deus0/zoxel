@@ -14,11 +14,11 @@ fi
 output=$(bash bsh/tst.sh gpu_light_stress "$@" 2>&1)
 code=$?
 echo "${output}" | grep -a "gpu_light_stress\|stress last frame\|PASSED\|FAIL\|exit \[\|build failed" | sed 's/^.*\[tst\] //'
-if [[ -f tst/gpu_light_stress/gpu_light_stress.ppm ]]; then
+if [[ -f tst/gpu_light_stress/gpu_light_stress.bmp ]]; then
     if command -v convert > /dev/null; then
-        convert tst/gpu_light_stress/gpu_light_stress.ppm tst/gpu_light_stress/gpu_light_stress.png && echo "> tst/gpu_light_stress/gpu_light_stress.png"
+        convert tst/gpu_light_stress/gpu_light_stress.bmp tst/gpu_light_stress/gpu_light_stress.png && echo "> tst/gpu_light_stress/gpu_light_stress.png"
     else
-        echo "> tst/gpu_light_stress/gpu_light_stress.ppm"
+        echo "> tst/gpu_light_stress/gpu_light_stress.bmp"
     fi
 fi
 exit ${code}

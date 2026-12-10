@@ -308,7 +308,7 @@ static byte play_break_ready(ecs* world) {
         test_chunk_draw = probe_draw;
 #endif
         if (!play_break_count)
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("player_before.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("player_before.bmp"));
         play_break_phase = 1;
         return 0;
     }
@@ -351,7 +351,7 @@ static byte play_break_ready(ecs* world) {
         zox_log("[tst] player camera depth at original block surface [%i], depth writer [%s]", surface, probe_writer ? probe_writer : "clear");
 #endif
         zox_tst_check(0, "break [%i] still has voxel [%i] and GPU faces [%i] after five seconds", play_break_count, voxel, faces);
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("player_stuck.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("player_stuck.bmp"));
         const byte depth = zox_getv(play_break_chunk, NodeDepth);
         const VoxelNode* tree = zox_get(play_break_chunk, VoxelNode);
         for (byte x = 0; x < (1 << depth); x++) {
@@ -367,7 +367,7 @@ static byte play_break_ready(ecs* world) {
         return 0;
     }
     if (!play_break_count)
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("player_after.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("player_after.bmp"));
 #if defined(zox_opengl) && defined(zox_windows)
     probe_checked += surface == 0;
 #endif

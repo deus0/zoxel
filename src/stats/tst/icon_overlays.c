@@ -33,7 +33,7 @@ static byte zox_tst_stat_icon_overlays_ready(ecs* world) {
         }
     }
     zox_tst_check(count > 0, "the Status window has no stat icons");
-    zox_tst_ui_capture("stat_icons.ppm");
+    zox_tst_ui_capture("stat_icons.bmp");
     captured = 1;
     return 0;
 }

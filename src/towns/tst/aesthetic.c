@@ -4,7 +4,7 @@
 //      wall: along the wall top, the player standing on it, the town to one side, the wild to the other
 //      inside: from the wall's inner edge, over the town and on to the far wall
 //      outside: from its outer edge, out over the land
-//  - each to tst/town/aesthetic/<shot>.ppm; with --readme bsh/tst.sh converts them to doc/screenshot/<shot>.jpg
+//  - each to tst/town/aesthetic/<shot>.bmp; with --readme bsh/tst.sh converts them to doc/screenshot/<shot>.jpg
 //  - run: bash bsh/tools/view_town.sh --readme (far, tall terrain, 1080p, little fog, no hud or labels, seed 375758414)
 #define zox_tst_aesthetic_shots 3
 const char* zox_tst_aesthetic_names[zox_tst_aesthetic_shots] = { "wall", "inside", "outside" };
@@ -151,7 +151,7 @@ byte zox_tst_aesthetic_town_ready(ecs* world) {
         return 0;
     }
     char name[64];
-    snprintf(name, sizeof(name), "aesthetic/%s.ppm", zox_tst_aesthetic_names[shot]);
+    snprintf(name, sizeof(name), "aesthetic/%s.bmp", zox_tst_aesthetic_names[shot]);
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
     zox_tst_aesthetic_stage++;
     zox_tst_aesthetic_time = zox_current_time;
@@ -162,7 +162,7 @@ void zox_tst_aesthetic_town_check(ecs* world) {
     (void) world;
     for (int i = 0; i < zox_tst_aesthetic_shots; i++) {
         char name[64];
-        snprintf(name, sizeof(name), "aesthetic/%s.ppm", zox_tst_aesthetic_names[i]);
+        snprintf(name, sizeof(name), "aesthetic/%s.bmp", zox_tst_aesthetic_names[i]);
         zox_tst_check(zox_tst_clouds_share(zox_tst_path(name)) >= 0, "no [%s] screenshot saved", zox_tst_aesthetic_names[i]);
     }
 }

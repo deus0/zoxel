@@ -14,7 +14,7 @@ entity zox_tst_terrain_smoke_camera = 0;
 uint zox_tst_terrain_smoke_drawn = 0;
 byte zox_tst_terrain_smoke_material = zox_block_material_solid;
 byte zox_tst_terrain_smoke_count = 1;
-const char* zox_tst_terrain_smoke_file = "terrain_smoke.ppm";
+const char* zox_tst_terrain_smoke_file = "terrain_smoke.bmp";
 
 void zox_tst_terrain_smoke_setup() {
     noskybox = 1;
@@ -23,20 +23,20 @@ void zox_tst_terrain_smoke_setup() {
     zox_tst_chunks_y_max = 0;
     zox_tst_terrain_smoke_material = zox_block_material_solid;
     zox_tst_terrain_smoke_count = 1;
-    zox_tst_terrain_smoke_file = "terrain_smoke.ppm";
+    zox_tst_terrain_smoke_file = "terrain_smoke.bmp";
 }
 
 void zox_tst_liquid_smoke_setup() {
     zox_tst_terrain_smoke_setup();
     zox_tst_terrain_smoke_material = zox_block_material_liquid;
     zox_tst_terrain_smoke_count = 1;
-    zox_tst_terrain_smoke_file = "liquid_smoke.ppm";
+    zox_tst_terrain_smoke_file = "liquid_smoke.bmp";
 }
 
 void zox_tst_liquids_smoke_setup() {
     zox_tst_liquid_smoke_setup();
     zox_tst_terrain_smoke_count = 4;
-    zox_tst_terrain_smoke_file = "liquids_smoke.ppm";
+    zox_tst_terrain_smoke_file = "liquids_smoke.bmp";
 }
 
 byte zox_tst_terrain_smoke_ready(ecs* world) {
@@ -110,17 +110,17 @@ void zox_tst_terrain_smoke_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_terrain_smoke_stage == 3, "the block's mesh never drew");
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path(zox_tst_terrain_smoke_file), &size);
+    byte* pixels = zox_load_bmp(zox_tst_path(zox_tst_terrain_smoke_file), &size);
     zox_tst_check(pixels, "no %s screenshot", zox_tst_terrain_smoke_file);
     if (!pixels) {
         return;
     }
-    const byte* clear = zox_tst_ppm_pixel(pixels, size, 0, 0);
+    const byte* clear = zox_tst_pixel(pixels, size, 0, 0);
     int drawn = 0;
     int centre = 0;
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < size.x; x++) {
-            if (zox_tst_pixel_difference(zox_tst_ppm_pixel(pixels, size, x, y), clear) <= 12) {
+            if (zox_tst_pixel_difference(zox_tst_pixel(pixels, size, x, y), clear) <= 12) {
                 continue;
             }
             drawn++;

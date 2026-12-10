@@ -256,7 +256,7 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
         case 3:
             zox_tst_waiting = "the inventory icon's tooltip";
             if (f == 36 && getenv("zox_tst_shot")) {
-                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("navigator.ppm"));
+                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("navigator.bmp"));
             }
             if (f == zox_tst_navinv_step) {
                 const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));

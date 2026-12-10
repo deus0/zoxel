@@ -49,7 +49,7 @@ On 2026-12-06 the x86_64 Vulkan emulator using the host Radeon 780M passed `rend
 `terrain_smoke` (24,306 drawn pixels), menu Home/relaunch in the same process, and all 24 `gpu_restore_android` checks
 after a real Home/relaunch during terrain loading. Physical-phone verification remains a separate check.
 Logs and captures go to `tst/android/`.
-When a native test saves a PPM, the runner copies it from the app to `<test>.ppm` there; this works even after the test
+When a native test saves a BMP, the runner copies it from the app to `<test>.bmp` there; this works even after the test
 has closed its window.
 
 ```bash

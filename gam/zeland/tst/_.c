@@ -27,7 +27,7 @@ void zox_tst_zeland_boot_check(ecs* world) {
 
 // tst: zeland_walk, auto jump on (as with a touchscreen), W held 2 seconds (the fake keyboard, as a player would): the
 //  character walks away from the orbit camera, faces that way, on the ground; the camera follows without shaking
-//  (the character still on screen frame to frame); a screenshot (zeland_walk.ppm)
+//  (the character still on screen frame to frame); a screenshot (zeland_walk.bmp)
 double zox_tst_zw_time = 0;
 float3 zox_tst_zw_start;
 byte zox_tst_zw_shot = 0;
@@ -96,7 +96,7 @@ byte zox_tst_zeland_walk_ready(ecs* world) {
     }
     if (!zox_tst_zw_shot) {
         zox_tst_zw_shot = 1;
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("zeland_walk.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("zeland_walk.bmp"));
         return 0;
     }
     return !zox_screenshot_request[0];

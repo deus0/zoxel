@@ -9,11 +9,11 @@ set -uo pipefail
 output=$(bash bsh/tst.sh gpu_light_views "$@" 2>&1)
 code=$?
 echo "${output}" | grep -a "gpu_light_views\|copy \[\|PASSED\|FAIL\|exit \[\|build failed" | sed 's/^.*\[tst\] //'
-if [[ -f tst/gpu_light_views/gpu_light_views.ppm ]]; then
+if [[ -f tst/gpu_light_views/gpu_light_views.bmp ]]; then
     if command -v convert > /dev/null; then
-        convert tst/gpu_light_views/gpu_light_views.ppm tst/gpu_light_views/gpu_light_views.png && echo "> tst/gpu_light_views/gpu_light_views.png"
+        convert tst/gpu_light_views/gpu_light_views.bmp tst/gpu_light_views/gpu_light_views.png && echo "> tst/gpu_light_views/gpu_light_views.png"
     else
-        echo "> tst/gpu_light_views/gpu_light_views.ppm"
+        echo "> tst/gpu_light_views/gpu_light_views.bmp"
     fi
 fi
 exit ${code}

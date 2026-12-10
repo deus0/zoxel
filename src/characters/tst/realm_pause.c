@@ -97,7 +97,7 @@ byte zox_tst_realm_pause_ready(ecs* world) {
                 zox_tst_rp_rotation_ok = isfinite(r.x) && isfinite(r.y) && isfinite(r.z) && isfinite(r.w);
             }
             // what's drawn: the world, not black
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("realm_pause.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("realm_pause.bmp"));
             zox_tst_rp_stage = 4;
             zox_tst_rp_time = zox_current_time;
             return 0;
@@ -122,14 +122,14 @@ void zox_tst_realm_pause_check(ecs* world) {
     zox_tst_check(zox_tst_rp_rotation_ok, "resumed, the character's rotation isn't a number (NaN)");
     // the middle half of the screen after resuming: its average brightness (the world was black, the hud drawn)
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("realm_pause.ppm"), &size);
+    byte* pixels = zox_load_bmp(zox_tst_path("realm_pause.bmp"), &size);
     zox_tst_check(pixels != NULL, "no screenshot after resuming");
     if (pixels) {
         double sum = 0;
         int count = 0;
         for (int y = size.y / 4; y < size.y * 3 / 4; y++)
         for (int x = size.x / 4; x < size.x * 3 / 4; x++) {
-            const byte* p = zox_tst_ppm_pixel(pixels, size, x, y);
+            const byte* p = zox_tst_pixel(pixels, size, x, y);
             sum += (p[0] + p[1] + p[2]) / 3.0;
             count++;
         }

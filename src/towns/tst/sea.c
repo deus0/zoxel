@@ -3,7 +3,7 @@
 //      origin, streaming the land round it, looking down at it, drawn alone
 //  - every generated chunk at full detail round there, against its tunk's heights: a column whose ground is
 //      below the sea holds water from just over its ground up to the sea, and nothing over the sea is water
-//  - screenshots it twice half a second apart (tst/sea.ppm, sea_later.ppm):
+//  - screenshots it twice half a second apart (tst/sea.bmp, sea_later.bmp):
 //      the view's middle is mostly water, and it moves
 //  - logs how much of the land is at or below each height (over 2048 blocks), to set the sea's level by
 //  - run: bash bsh/tst.sh sea_level
@@ -58,8 +58,8 @@ byte zox_tst_sea_level_ready(ecs* world) {
         zox_tst_sea_begin = zox_current_time;
         zox_tst_sea_found = zox_tst_sea_find(world, &th, sea, scale, &zox_tst_sea_spot);
         // no old screenshots read as this run's
-        remove(zox_tst_path("sea.ppm"));
-        remove(zox_tst_path("sea_later.ppm"));
+        remove(zox_tst_path("sea.bmp"));
+        remove(zox_tst_path("sea_later.bmp"));
         zox_log("[tst] sea_level: open water [%s] at block [%.0fx%.0f]", zox_tst_sea_found ? "found" : "not found",
             zox_tst_sea_spot.x / scale, zox_tst_sea_spot.z / scale);
         if (!zox_tst_sea_found) {
@@ -119,14 +119,14 @@ byte zox_tst_sea_level_ready(ecs* world) {
     if (zox_current_time - zox_tst_sea_streamed < 4) {
         return 0;
     }
-    // a look at it: tst/sea.ppm, and another half a second later (sea_later.ppm) to see it move
+    // a look at it: tst/sea.bmp, and another half a second later (sea_later.bmp) to see it move
     static byte shot = 0;
     static double shot_time = 0;
     if (zox_screenshot_request[0]) {
         return 0;
     }
     if (shot == 0) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sea.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sea.bmp"));
         shot = 1;
         shot_time = zox_current_time;
         return 0;
@@ -135,7 +135,7 @@ byte zox_tst_sea_level_ready(ecs* world) {
         if (zox_current_time - shot_time < 0.5) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sea_later.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sea_later.bmp"));
         shot = 2;
         return 0;
     }
@@ -223,8 +223,8 @@ void zox_tst_sea_level_check(ecs* world) {
     // the water moves on screen: the two screenshots' middles (looking down at the sea) differ
     {
         int2 a_size, b_size;
-        byte* a = zox_tst_load_ppm(zox_tst_path("sea.ppm"), &a_size);
-        byte* b = zox_tst_load_ppm(zox_tst_path("sea_later.ppm"), &b_size);
+        byte* a = zox_load_bmp(zox_tst_path("sea.bmp"), &a_size);
+        byte* b = zox_load_bmp(zox_tst_path("sea_later.bmp"), &b_size);
         int changed = 0, blue = 0, pixels = 0;
         if (a && b && a_size.x == b_size.x && a_size.y == b_size.y) {
             for (int y = a_size.y * 3 / 8; y < a_size.y * 3 / 4; y++) for (int x = 0; x < a_size.x; x++) {
@@ -256,7 +256,7 @@ void zox_tst_sea_level_check(ecs* world) {
 
 // tst: lakes, lakes above the sea sit in bowls carved into the land, full to a block under their rim
 //  - no player: a realm and terrain of its own (world_only.c), one camera over the nearest lake above the sea to the
-//      origin (from the terrain's heights: heights/fun lakes), looking down at it, tst/lake.ppm
+//      origin (from the terrain's heights: heights/fun lakes), looking down at it, tst/lake.bmp
 //  - its chunks against the heights: in the bowl, water from the ground up to the lake's level, none over it; every
 //      water voxel at its surface has water or ground beside it on all 4 sides (it doesn't hang over air)
 //  - run: bash bsh/tst.sh lakes
@@ -276,7 +276,7 @@ byte zox_tst_lakes_ready(ecs* world) {
     const int sea = terrain_sea_height * render_distance_y;
     if (!zox_tst_lake_begin) {
         zox_tst_lake_begin = zox_current_time;
-        remove(zox_tst_path("lake.ppm"));
+        remove(zox_tst_path("lake.bmp"));
         // the nearest cell with a lake above the sea, its middle under water
         for (int r = 0; r <= 12 && !zox_tst_lake_found; r++)
         for (int x = -r; x <= r && !zox_tst_lake_found; x++)
@@ -337,7 +337,7 @@ byte zox_tst_lakes_ready(ecs* world) {
         return 0;
     }
     if (!shot) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("lake.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("lake.bmp"));
         shot = 1;
         return 0;
     }
@@ -445,7 +445,7 @@ void zox_tst_lakes_check(ecs* world) {
     } else {
         zox_log("[tst] lakes: its middle is in a town or a block deep, its light not checked");
     }
-    FILE* file = fopen(zox_tst_path("lake.ppm"), "rb");
+    FILE* file = fopen(zox_tst_path("lake.bmp"), "rb");
     zox_tst_check(file, "the lake's screenshot wasn't saved");
     if (file) {
         fclose(file);

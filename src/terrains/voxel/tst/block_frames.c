@@ -1,5 +1,5 @@
 // tst: block_frames, a look at the realm's animated blocks (water): every frame of each, side by side
-//  - saves tst/blocks/<block>_frames.ppm (magick it to a png to look): a row of its
+//  - saves tst/blocks/<block>_frames.bmp (magick it to a png to look): a row of its
 //      frames 4x, under it its first frame tiled 2 x 2 (seams show there) and its last frame then its first
 //      (the loop's join)
 //  - checks: each frame differs from the next, the last leads into the first like any two frames do, and a tile's
@@ -113,8 +113,8 @@ void zox_tst_block_frames_check(ecs* world) {
             *underscore = 0;
         }
         char file[128];
-        snprintf(file, sizeof(file), "blocks/%s_frames.ppm", base);
-        zox_tst_check(zox_tst_save_ppm(zox_tst_path(file), image, image_size), "couldn't save [%s]", file);
+        snprintf(file, sizeof(file), "blocks/%s_frames.bmp", base);
+        zox_tst_check(zox_save_bmp(zox_tst_path(file), image, image_size), "couldn't save [%s]", file);
         zox_log("[tst] saved [%s]", zox_tst_path(file));
         free(image);
     }

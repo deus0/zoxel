@@ -59,7 +59,7 @@ echo ""
 echo "| test | screenshot | diff | noise opengl | noise vulkan |"
 echo "|---|---|---|---|---|"
 for tst in "${tests[@]}"; do
-    for gl_shot in tst/compare/opengl/${tst}*.ppm; do
+    for gl_shot in tst/compare/opengl/${tst}*.bmp; do
         [[ -f "${gl_shot}" ]] || continue
         local_name="$(basename "${gl_shot}")"
         vk_shot="tst/compare/vulkan/${local_name}"

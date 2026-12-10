@@ -21,7 +21,7 @@ byte zox_tst_sky_day_shot = 0;
 
 byte zox_tst_sky_day_read(const char* path, float3* middle, float* mean) {
     int2 size;
-    byte* pixels = zox_tst_load_ppm(path, &size);
+    byte* pixels = zox_load_bmp(path, &size);
     if (!pixels) {
         return 0;
     }
@@ -29,7 +29,7 @@ byte zox_tst_sky_day_read(const char* path, float3* middle, float* mean) {
     int count = 0;
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < size.x; x++) {
-            const byte* rgb = zox_tst_ppm_pixel(pixels, size, x, y);
+            const byte* rgb = zox_tst_pixel(pixels, size, x, y);
             all += (rgb[0] + rgb[1] + rgb[2]) / 3.0;
             if (abs(x - size.x / 2) < size.x / 40 && abs(y - size.y / 2) < size.y / 40) {
                 sum[0] += rgb[0];
@@ -108,7 +108,7 @@ byte zox_tst_sky_day_ready(ecs* world) {
         return 0;
     }
     char name[64];
-    snprintf(name, sizeof(name), "sky_%s.ppm", zox_tst_sky_day_names[i]);
+    snprintf(name, sizeof(name), "sky_%s.bmp", zox_tst_sky_day_names[i]);
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
     zox_tst_sky_day_shot = 1;
     return 0;
@@ -118,7 +118,7 @@ void zox_tst_sky_day_check(ecs* world) {
     (void) world;
     for (int i = 0; i < zox_tst_sky_day_times; i++) {
         char name[64];
-        snprintf(name, sizeof(name), "sky_%s.ppm", zox_tst_sky_day_names[i]);
+        snprintf(name, sizeof(name), "sky_%s.bmp", zox_tst_sky_day_names[i]);
         const byte read = zox_tst_sky_day_read(zox_tst_path(name), &zox_tst_sky_day_middle[i], &zox_tst_sky_day_mean[i]);
         zox_tst_check(read, "no screenshot at [%s]", zox_tst_sky_day_names[i]);
         const float3 m = zox_tst_sky_day_middle[i];

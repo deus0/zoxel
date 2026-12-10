@@ -198,7 +198,7 @@ static inline byte zox_tst_qd_talk(ecs* world, int talk) {
                 zox_tst_qd_facing(world, character, zox_tst_qd_npc), zox_tst_qd_facing(world, zox_tst_qd_npc, character));
         }
         if (zox_tst_qd_settled == 5 && talk == 0 && *count == 2) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("dialogue.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("dialogue.bmp"));
         }
         if (++zox_tst_qd_settled == 2) {
             delayed_node_end(world, zox_tst_qd_process);
@@ -309,7 +309,7 @@ byte zox_tst_quest_dialogue_ready(ecs* world) {
                 fabsf(float4_dot(zox_getv(head, LocalRotation3D), quaternion_identity)) < 0.999f) {
                 return 0;
             }
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("dialogue_closed.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("dialogue_closed.bmp"));
             break;
         }
         case 15:

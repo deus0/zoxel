@@ -7,7 +7,7 @@
 //  - the shared canvas is given low ids if it can (zox_tst_recycle_low_ids), as in a long game: sorted before the
 //    players' own (deferred frees: it often takes others first, logged)
 //  - each player's own canvas darkens paused and fades back resumed (the fades went to the shared canvas: one stayed dark)
-//  - a screenshot paused: tst/coop_pause.ppm
+//  - a screenshot paused: tst/coop_pause.bmp
 //  - run: bash bsh/tst.sh coop_pause
 int zox_tst_cp_stage = 0;
 int zox_tst_cp_frames = 0;
@@ -88,7 +88,7 @@ byte zox_tst_coop_pause_ready(ecs* world) {
                 zox_tst_cp_own_first += zox_valid(c) && zox_get_link(world, c, PlayerLink) == zox_players[k];
             }
             zox_tst_cp_window_size = zox_getv(main_app, WindowSize);
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("coop_pause.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("coop_pause.bmp"));
             zox_tst_cp_stage = 2;
             zox_tst_cp_frames = 0;
             return 0;

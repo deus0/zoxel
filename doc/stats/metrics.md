@@ -338,17 +338,17 @@ on (the game's default), seed 666, load average ~4 (other sessions' work).
 
 | backends, real gpu | screenshot | diff | noise opengl | noise vulkan |
 |---|---|---|---|---|
-| sky_clouds | sky_clouds.ppm | 0.0155 | 0.0495 | 0.0494 |
-| model_views | model_views.ppm | 0.0001 | 0.0309 | 0.0309 |
-| instance_views | instance_views.ppm | 0.0001 | 0.0309 | 0.0309 |
-| particles_render | particles_render.ppm | 0.0569 | 0.0812 | 0.0816 |
-| lines_render | lines_render.ppm | 0.0482 | 0.0749 | 0.0744 |
-| underwater | underwater.ppm | 0.0600 | 0.0726 | 0.0722 |
-| screenshot | screenshot.ppm | 0.0140 | 0.0780 | 0.0784 |
-| body_views | body_views.ppm | 0.0108 | 0.0637 | 0.0637 |
-| font_glyphs | font_glyphs.ppm | 0.0669 | 0.0210 | 0.0215 |
-| gpu_mesh_views (compute) | gpu_mesh_views.ppm | 0.0114 | 0.0629 | 0.0629 |
-| gpu_light_views (compute) | gpu_light_views.ppm | 0.0004 | 0.0365 | 0.0365 |
+| sky_clouds | sky_clouds.bmp | 0.0155 | 0.0495 | 0.0494 |
+| model_views | model_views.bmp | 0.0001 | 0.0309 | 0.0309 |
+| instance_views | instance_views.bmp | 0.0001 | 0.0309 | 0.0309 |
+| particles_render | particles_render.bmp | 0.0569 | 0.0812 | 0.0816 |
+| lines_render | lines_render.bmp | 0.0482 | 0.0749 | 0.0744 |
+| underwater | underwater.bmp | 0.0600 | 0.0726 | 0.0722 |
+| screenshot | screenshot.bmp | 0.0140 | 0.0780 | 0.0784 |
+| body_views | body_views.bmp | 0.0108 | 0.0637 | 0.0637 |
+| font_glyphs | font_glyphs.bmp | 0.0669 | 0.0210 | 0.0215 |
+| gpu_mesh_views (compute) | gpu_mesh_views.bmp | 0.0114 | 0.0629 | 0.0629 |
+| gpu_light_views (compute) | gpu_light_views.bmp | 0.0004 | 0.0365 | 0.0365 |
 
 - All alike. The larger diffs are the scene moving between runs (npcs, particles), and font_glyphs' backdrop, a
   texture of random colours (not seeded).

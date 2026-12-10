@@ -177,7 +177,7 @@ Fast, minimal tests should prove geometry as data before launching a streamed wo
   `531765983`, one reproduced run produced 36,575 unneeded faces over 15 frames and a dark internal-face grid;
   sampling only four frames missed it. The same seed with `--gpu_meshing` now passes ten checks with zero unneeded
   faces over all 120 frames. Streaming can select a different spawn on another run, so the direct fixture is the
-  deterministic guard. `underside_stale.ppm` captures the first bad frame on a failure.
+  deterministic guard. `underside_stale.bmp` captures the first bad frame on a failure.
 
 For this class of bug, verify CPU/GPU meshing × OpenGL/Vulkan. Android Vulkan requires an on-device visual check. Also
 capture a real fixed-seed, no-UI game view and compare it with the geometry test. A test's screenshot must not be all
@@ -404,7 +404,7 @@ Matching release Vulkan `perf_terrain` baselines, seed 666, far 8, real GPU, one
   99 frames over 11.1ms. `chunk_textured_build_system` averaged 0.91ms and `build_smooth_lights_system` 1.09ms.
   The stream added 54,083 `BuildMesh`, 48,382 `BuildMeshColors` and 47,167 `MeshDirty` tags.
 
-All three runs passed. Their current `tst/perf_terrain/perf_terrain.ppm` captures were inspected and showed equivalent
+All three runs passed. Their current `tst/perf_terrain/perf_terrain.bmp` captures were inspected and showed equivalent
 non-blank terrain views. The work-tag counts are the baseline for judging duplicate border builds; these few runs are
 not evidence of a speed difference or regression.
 

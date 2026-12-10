@@ -26,10 +26,10 @@ when this is picked up. Start with Camera Outlines; do not turn on the whole des
 
 No headset screenshot path is needed. Tests set `zox_screenshot_request` with `zox_tst_path(...)`, and
 `app_gpu_end_system` (src/apps/sdl/fun/opengl.c) saves the completed window at the end of that frame and clears the
-request. A `.ppm` is written for pixel checks, with a `.png` beside it.
+request. Its extension picks the format: `.bmp` for pixel checks, `.png` to look at.
 
 `--xr-sim` draws both eyes side by side, normally 1440x720. `tst xr_sim_eyes` (src/xr/tst/sim.c) requests
-`tst/xr_sim_eyes/xr_sim.ppm`, reads it back, and checks both halves drew, the ground is upright, and the eyes differ by
+`tst/xr_sim_eyes/xr_sim.bmp`, reads it back, and checks both halves drew, the ground is upright, and the eyes differ by
 parallax. Other XR tests use the same request; `zox_tst_xr_eyes_screenshot` (src/xr/tst/eyes.c) writes named views to
 `tst/<test>/xr_eyes/`.
 
@@ -50,7 +50,7 @@ a significant allocation, and XR has a fixed frame budget. Measure both on a hea
 ## Steps
 
 1. **Add a focused simulator test first**: `xr_outline_views` in src/xr/tst. Use a small void scene, an opaque vox
-   model and the existing transparent slime fixture if it can be reused cheaply. Capture `on.ppm` and `off.ppm` through
+   model and the existing transparent slime fixture if it can be reused cheaply. Capture `on.bmp` and `off.bmp` through
    `zox_screenshot_request`. For each eye check the model's ring, the transparent ring, unchanged distant background,
    and parallax. Check the setting is supported and turns the effect off. Leave desktop `outline_views` as the broader
    style test; this test pins XR's targets, projection and output wiring.

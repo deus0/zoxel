@@ -1,7 +1,7 @@
 #ifndef zox_module_universe
 // tst: held_view, a held block from first person, to look at and checked (actions/sys/hold.c, bones/ik/sys/swing.c)
 //  - holds a plain block (a cube, as held_block), raised; first person looking down 25, level, up 50: a screenshot each,
-//    tst/held_view_down.ppm, held_view_level.ppm, held_view_up.ppm (--nohud from tst.sh)
+//    tst/held_view_down.bmp, held_view_level.bmp, held_view_up.bmp (--nohud from tst.sh)
 //  - at each: the block in the view, on the hand's inner side (nearer the view's middle than the hand: it was
 //    behind the hand, out of sight), clear of the view's middle (its nearest edge, it covered half the view), and upright in it (its up within 35 degrees of the view's up)
 //  - run: bash bsh/tst.sh held_view, then look at the three
@@ -81,7 +81,7 @@ byte zox_tst_held_view_ready(ecs* world) {
     // measured, a screenshot taken, the next
     zox_tst_hv_measured |= 1 << v;
     char name[64];
-    snprintf(name, sizeof(name), "held_view_%s.ppm", zox_tst_hv_names[v]);
+    snprintf(name, sizeof(name), "held_view_%s.bmp", zox_tst_hv_names[v]);
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
     zox_tst_hv_view++;
     zox_tst_hv_steady = 0;

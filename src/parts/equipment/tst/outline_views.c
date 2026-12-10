@@ -3,7 +3,7 @@
 //  - on the main menu: its own realm, two characters (one partly behind the other: inner edges and depth gaps),
 //    one far away (thinner lines) and the see through slime model (tst vox_see_through's, instanced, its shell writes
 //    no depth: the mask finds it), in the void on a plain background (no skybox), the menu's camera moved to them
-//  - saves tst/outline_views/on.ppm, then the setting off (Camera Outlines) and off.ppm, to look at
+//  - saves tst/outline_views/on.bmp, then the setting off (Camera Outlines) and off.bmp, to look at
 //  - checks: the Camera Outlines setting is on the video tab, unsupported (greyed) only where the backend can't
 //    (vulkan, gles2); where it can:
 //      - lines: pixels darker with outlines on, round the models
@@ -213,7 +213,7 @@ byte zox_tst_outline_views_ready(ecs* world) {
             return 0;
         }
         zox_tst_ov_view_projection = zox_getv(main_cameras[0], ViewProjectionMatrix);
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("on.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("on.bmp"));
         zox_tst_ov_stage = 4;
         zox_tst_ov_frames = 0;
         return 0;
@@ -227,7 +227,7 @@ byte zox_tst_outline_views_ready(ecs* world) {
         if (!zox_tst_ov_meshes_drawn(world)) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("off.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("off.bmp"));
         zox_tst_ov_stage = 5;
         return 0;
     }
@@ -262,8 +262,8 @@ void zox_tst_outline_views_check(ecs* world) {
     }
     zox_tst_check(!zox_camera_outlines, "the setting didn't turn outlines off");
     int2 size, size_off;
-    byte* on = zox_tst_load_ppm(zox_tst_path("on.ppm"), &size);
-    byte* off = zox_tst_load_ppm(zox_tst_path("off.ppm"), &size_off);
+    byte* on = zox_load_bmp(zox_tst_path("on.bmp"), &size);
+    byte* off = zox_load_bmp(zox_tst_path("off.bmp"), &size_off);
     zox_tst_check(on && off && int2_equals(size, size_off), "the screenshots weren't saved");
     if (!on || !off || !int2_equals(size, size_off)) {
         return;
@@ -280,8 +280,8 @@ void zox_tst_outline_views_check(ecs* world) {
     int darker = 0, slime_ring = 0, grass_ring = 0, background = 0, background_changed = 0;
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < size.x; x++) {
-            const byte* a = zox_tst_ppm_pixel(on, size, x, y);
-            const byte* b = zox_tst_ppm_pixel(off, size, x, y);
+            const byte* a = zox_tst_pixel(on, size, x, y);
+            const byte* b = zox_tst_pixel(off, size, x, y);
             const int dark = (b[0] + b[1] + b[2]) - (a[0] + a[1] + a[2]);
             darker += dark > 60;
             const float dx = x - slime.x, dy = y - slime.y;

@@ -56,7 +56,7 @@ byte zox_tst_coop_gamepad_reconnect_ready(ecs* world) {
             static byte shot = 0;
             if (!shot && getenv("zox_tst_shot")) {
                 shot = 1;
-                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("disconnect.ppm"));
+                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("disconnect.bmp"));
             }
             if (t < 0.5) {
                 return 0;

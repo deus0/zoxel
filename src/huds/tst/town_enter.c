@@ -2,7 +2,7 @@
 // tst: town_enter, walking into a town greets you and plays its music, leaving plays the overworld's
 //  - puts the player's character out past a town's walls, then over its middle, then out again (held, no falling;
 //    it may start in that town, its toast long gone)
-//  - in: its character has InTown, TownLink that town, a toast "Welcome to <its name>" (tst/town_enter.ppm), the realm's
+//  - in: its character has InTown, TownLink that town, a toast "Welcome to <its name>" (tst/town_enter.bmp), the realm's
 //      town track (1) playing
 //  - out: no InTown, no TownLink, the overworld track (0) playing
 //  - run: bash bsh/tst.sh town_enter
@@ -108,7 +108,7 @@ byte zox_tst_town_enter_ready(ecs* world) {
         zox_tst_te_in = 1;
         zox_tst_te_linked = 1;
         zox_tst_te_track_in = track;
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("town_enter.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("town_enter.bmp"));
         zox_tst_te_stage = 3;
         zox_tst_te_time = zox_current_time;
         return 0;

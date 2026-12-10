@@ -12,7 +12,7 @@ byte zox_tst_lids_stage = 0;
 int zox_tst_lids_frames = 0;
 byte zox_tst_lids_void = 0;
 const float zox_tst_lids_values[3] = { 0, 0.7f, 1 };
-const char* zox_tst_lids_files[3] = { "eyelids_open.ppm", "eyelids_half.ppm", "eyelids_shut.ppm" };
+const char* zox_tst_lids_files[3] = { "eyelids_open.bmp", "eyelids_half.bmp", "eyelids_shut.bmp" };
 
 // the camera in a void: no skybox (Disabled, out of every query), a light clear colour, nothing over its view
 void zox_tst_lids_make_void(ecs* world, entity camera) {
@@ -84,7 +84,7 @@ static inline int zox_tst_lids_at(const byte* pixels, int2 size, float x, float 
     int sum = 0, count = 0;
     for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
         const int px = int_max(0, int_min(size.x - 1, cx + i)), py = int_max(0, int_min(size.y - 1, cy + j));
-        const byte* p = zox_tst_ppm_pixel(pixels, size, px, py);
+        const byte* p = zox_tst_pixel(pixels, size, px, py);
         sum += p[0] + p[1] + p[2];
         count++;
     }
@@ -97,7 +97,7 @@ void zox_tst_eyelids_check(ecs* world) {
     int2 sizes[3];
     byte* images[3];
     for (byte i = 0; i < 3; i++) {
-        images[i] = zox_tst_load_ppm(zox_tst_path(zox_tst_lids_files[i]), &sizes[i]);
+        images[i] = zox_load_bmp(zox_tst_path(zox_tst_lids_files[i]), &sizes[i]);
         zox_tst_check(images[i], "[%s] wasn't saved", zox_tst_lids_files[i]);
     }
     if (images[0] && images[1] && images[2]) {

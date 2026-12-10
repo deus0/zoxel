@@ -5,7 +5,7 @@
 //  - the game's fog and light, no hud
 //  - checks: each saved, not one colour, the character (its orange capsule) in it
 //  - run: bash bsh/tools/poly_terrain.sh --player (joins them into tst/poly/player_views.png)
-const char* zox_tst_zpv_files[4] = { "player_view_1.ppm", "player_view_2.ppm", "player_view_3.ppm", "player_view_4.ppm" };
+const char* zox_tst_zpv_files[4] = { "player_view_1.bmp", "player_view_2.bmp", "player_view_3.bmp", "player_view_4.bmp" };
 int zox_tst_zpv_view = 0;
 byte zox_tst_zpv_turned = 0;
 int zox_tst_zpv_still = 0;
@@ -52,7 +52,7 @@ void zox_tst_zeland_player_views_check(ecs* world) {
     (void) world;
     for (int i = 0; i < 4; i++) {
         int2 size;
-        byte* pixels = zox_tst_load_ppm(zox_tst_path(zox_tst_zpv_files[i]), &size);
+        byte* pixels = zox_load_bmp(zox_tst_path(zox_tst_zpv_files[i]), &size);
         zox_tst_check(pixels, "[%s] wasn't saved", zox_tst_zpv_files[i]);
         if (!pixels) {
             continue;

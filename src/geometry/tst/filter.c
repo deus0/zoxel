@@ -7,7 +7,7 @@
 //  - no post processing (as render_smoke): the views draw straight to the screen, a module build has no ui to show
 //      render textures; which camera draws what doesn't depend on it
 //  - what model_views leans on (a copy of the model per view); also mirrors, minimaps, portraits
-//  - saves tst/camera_filter.ppm; run: bash bsh/tst.sh camera_filter
+//  - saves tst/camera_filter.bmp; run: bash bsh/tst.sh camera_filter
 extern char zox_screenshot_request[256];
 #define zox_tst_filter_cameras 3
 const char* zox_tst_filter_names[zox_tst_filter_cameras] = { "A filtered", "B filtered, nothing linked", "C unfiltered" };
@@ -68,7 +68,7 @@ byte zox_tst_camera_filter_ready(ecs* world) {
     if (zox_tst_filter_stage == 1) {
         zox_tst_waiting = "the empty views' screenshot";
         if (zox_tst_filter_frames == 10) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("camera_filter_empty.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("camera_filter_empty.bmp"));
         }
         if (zox_tst_filter_frames <= 10 || zox_screenshot_request[0]) {
             return 0;
@@ -92,7 +92,7 @@ byte zox_tst_camera_filter_ready(ecs* world) {
         if (zox_tst_filter_frames < 10) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("camera_filter.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("camera_filter.bmp"));
         zox_tst_filter_stage = 3;
         return 0;
     }
@@ -102,8 +102,8 @@ byte zox_tst_camera_filter_ready(ecs* world) {
 void zox_tst_camera_filter_check(ecs* world) {
     int2 size;
     int2 size_empty;
-    byte* empty = zox_tst_load_ppm(zox_tst_path("camera_filter_empty.ppm"), &size_empty);
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("camera_filter.ppm"), &size);
+    byte* empty = zox_load_bmp(zox_tst_path("camera_filter_empty.bmp"), &size_empty);
+    byte* pixels = zox_load_bmp(zox_tst_path("camera_filter.bmp"), &size);
     zox_tst_check(empty && pixels && int2_equals(size, size_empty), "no screenshots, or of different sizes");
     if (empty && pixels && int2_equals(size, size_empty)) {
         for (int i = 0; i < zox_tst_filter_cameras; i++) {
@@ -125,8 +125,8 @@ void zox_tst_camera_filter_check(ecs* world) {
                             continue;
                         }
                         // the cube's red, not any change: an unfiltered view's grain changes its pixels too
-                        const byte* seen_pixel = zox_tst_ppm_pixel(pixels, size, x + dx, y + dy);
-                        const byte* empty_pixel = zox_tst_ppm_pixel(empty, size, x + dx, y + dy);
+                        const byte* seen_pixel = zox_tst_pixel(pixels, size, x + dx, y + dy);
+                        const byte* empty_pixel = zox_tst_pixel(empty, size, x + dx, y + dy);
                         changed += seen_pixel[0] > seen_pixel[1] + 80 && empty_pixel[0] < empty_pixel[1] + 40;
                         total++;
                     }

@@ -61,7 +61,7 @@ byte zox_tst_render_smoke_ready(ecs* world) {
         {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("render_smoke.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("render_smoke.bmp"));
         zox_tst_render_smoke_stage = 2;
         return 0;
     }
@@ -73,15 +73,15 @@ void zox_tst_render_smoke_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_render_smoke_stage == 2, "the cube's camera pass never finished");
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("render_smoke.ppm"), &size);
-    zox_tst_check(pixels, "no render_smoke.ppm screenshot");
+    byte* pixels = zox_load_bmp(zox_tst_path("render_smoke.bmp"), &size);
+    zox_tst_check(pixels, "no render_smoke.bmp screenshot");
     if (!pixels) {
         return;
     }
     int red = 0;
     for (int y = size.y * 3 / 8; y < size.y * 5 / 8; y++) {
         for (int x = size.x * 3 / 8; x < size.x * 5 / 8; x++) {
-            const byte* p = zox_tst_ppm_pixel(pixels, size, x, y);
+            const byte* p = zox_tst_pixel(pixels, size, x, y);
             red += p[0] > p[1] + 60 && p[0] > p[2] + 60;
         }
     }

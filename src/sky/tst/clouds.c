@@ -1,6 +1,6 @@
 #ifndef zox_module_universe
 // tst: sky_clouds, clouds over the realm (src/sky): its children, high above, drifting with the wind
-//  - the player lifted, its body hidden and looking up, a screenshot (tst/sky_clouds.ppm) to look at, it logs
+//  - the player lifted, its body hidden and looking up, a screenshot (tst/sky_clouds.bmp) to look at, it logs
 //    how much of a band above the middle is cloud (clearly brighter than its sky)
 //  - run: bash bsh/tst.sh sky_clouds, add --1080p to see it at the game's size (no hud: tst.sh adds --nohud)
 extern char zox_screenshot_request[256];
@@ -61,7 +61,7 @@ byte zox_tst_sky_clouds_ready(ecs* world) {
         if (float3_distance(zox_getv(zox_tst_cloud, Position3D), zox_tst_cloud_start) <= 1) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sky_clouds.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sky_clouds.bmp"));
         zox_tst_clouds_stage = 2;
         return 0;
     }
@@ -70,31 +70,22 @@ byte zox_tst_sky_clouds_ready(ecs* world) {
 
 // the share of cloud pixels (brighter than its sky) in a band above the middle of the screenshot, -1 without one
 float zox_tst_clouds_share(const char* path) {
-    FILE* file = fopen(path, "rb");
-    if (!file) {
+    int2 size;
+    byte* rgb = zox_load_bmp(path, &size);
+    if (!rgb) {
         return -1;
     }
-    int width = 0, height = 0, max = 0;
-    const int read = fscanf(file, "P6 %d %d %d", &width, &height, &max);
-    fgetc(file);
-    if (read != 3 || width <= 0 || height <= 0) {
-        fclose(file);
-        return -1;
-    }
-    const int band_from = height * 15 / 100, band = height * 45 / 100;
-    const int pixels = (band - band_from) * width;
+    const int band_from = size.y * 15 / 100, band = size.y * 45 / 100;
+    const int pixels = (band - band_from) * size.x;
     byte* bright = malloc(pixels > 0 ? pixels : 1);
     int total = 0, cloud = 0;
     int counts[256] = { 0 };
-    byte rgb[3];
-    fseek(file, (long) band_from * width * 3, SEEK_CUR);
     for (int i = 0; i < pixels; i++) {
-        if (fread(rgb, 1, 3, file) != 3) {
-            break;
-        }
-        bright[total] = (rgb[0] + rgb[1] + rgb[2]) / 3;
+        const byte* pixel = &rgb[((size_t) band_from * size.x + i) * 3];
+        bright[total] = (pixel[0] + pixel[1] + pixel[2]) / 3;
         counts[bright[total++]]++;
     }
+    free(rgb);
     // clouds: clearly brighter than the band's middle (its sky): they take the sky's light now (pink in a red
     //  dawn), not grey
     int median = 0;
@@ -105,7 +96,6 @@ float zox_tst_clouds_share(const char* path) {
         cloud += bright[i] > median * 1.15f + 6;
     }
     free(bright);
-    fclose(file);
     return total ? 100.0f * cloud / total : 0;
 }
 
@@ -123,7 +113,7 @@ void zox_tst_sky_clouds_check(ecs* world) {
     zox_tst_check(now.y > zox_tst_clouds_ground + 20, "a cloud is at [%.1f], the ground [%.1f]", now.y, zox_tst_clouds_ground);
     const float moved = float3_distance(now, zox_tst_cloud_start);
     zox_tst_check(moved > 1, "a cloud drifted [%.2f] in 3 seconds", moved);
-    const float share = zox_tst_clouds_share(zox_tst_path("sky_clouds.ppm"));
+    const float share = zox_tst_clouds_share(zox_tst_path("sky_clouds.bmp"));
     zox_tst_check(share >= 0, "no screenshot saved");
     zox_tst_check(share > 0.2f, "no cloud in the sky looking up, [%.2f%%] of the band", share);
     zox_log("[tst] [metric] sky_clouds [%.1f%%] of the sky band is cloud, [%i] clouds, drifted [%.1f]", share, count, moved);

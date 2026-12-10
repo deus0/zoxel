@@ -5,8 +5,8 @@
 //    top blocks map
 //  - its seed: --maps-seed <n>, else 666: the same seed draws the same maps
 //  - waits for the area's tunks (and chunks), its regions to place their towns and the towns their roads, then writes
-//    <out>/<map>.ppm (--maps-out <folder>, else maps), a pixel a block, x right and z down from the regions' low
-//    corner, and quits; a tunk at a lod fills its cells' blocks (lod.ppm shows which):
+//    <out>/<map>.bmp (--maps-out <folder>, else maps), a pixel a block, x right and z down from the regions' low
+//    corner, and quits; a tunk at a lod fills its cells' blocks (lod.bmp shows which):
 //      height: the ground, dark low to light high, water blue over it
 //      biome: a colour a biome; vegetation: dirt, grass, weeds, trees, flowers
 //      town: its map (walls, gates, homes, roads, street lamps, highways); blocks: each column's top block's colour
@@ -105,15 +105,11 @@ static inline color maps_dump_height_color(int height, int sea, int max_height) 
 
 static inline byte maps_dump_save(const char* name, const byte* pixels, int side) {
     char path[640];
-    snprintf(path, sizeof(path), "%s/%s.ppm", maps_dump_out, name);
-    FILE* file = fopen(path, "wb");
-    if (!file) {
+    snprintf(path, sizeof(path), "%s/%s.bmp", maps_dump_out, name);
+    if (!zox_save_bmp(path, pixels, (int2) { side, side })) {
         zox_loge("[maps] couldn't write [%s]", path);
         return 0;
     }
-    fprintf(file, "P6\n%i %i\n255\n", side, side);
-    fwrite(pixels, 1, (size_t) side * side * 3, file);
-    fclose(file);
     return 1;
 }
 

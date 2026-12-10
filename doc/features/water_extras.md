@@ -217,9 +217,9 @@ vignette. It goes back when the camera comes out.
   `render_distance_y`, minus 1, times the block scale). Wait for its land to stream (as sea_level does).
 - Checks: the camera has `CameraUnderwater`; its `FogColor` is the water fog; after 0.5 seconds its
   `CameraVignette` is over 1.8.
-- Take a screenshot (`tst/underwater.ppm`, as sea_level does), then move the camera 3 blocks over the sea: after
+- Take a screenshot (`tst/underwater.bmp`, as sea_level does), then move the camera 3 blocks over the sea: after
   0.5 seconds `CameraUnderwater` is gone and the fog is back to what it was.
-- Look at the screenshot (convert it: `magick tst/underwater.ppm tst/underwater.png`): it should be blue and hazy.
+- Look at the screenshot (convert it: `magick tst/underwater.bmp tst/underwater.png`): it should be blue and hazy.
 
 **Done when:** `underwater` passes 3 runs in a row; `sea_level`, `lakes`, `head_camera` and `screenshot` still pass.
 

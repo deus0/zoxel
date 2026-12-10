@@ -19,18 +19,18 @@ done
 set -- ${args[@]+"${args[@]}"}
 settings="${zox_tst_settings-$HOME/.config/zoxel/settings.cfg}"
 [[ -n "${settings}" && ! -f "${settings}" ]] && settings=""
-rm -f tst/${name}/*.ppm
+rm -f tst/${name}/*.bmp
 # the game's size by default (the tests' window is small for looking at)
 [[ " $* " == *" --1080p "* ]] || set -- "$@" --1080p
 output=$(zox_tst_settings="${settings}" bash bsh/tst.sh ${name} "$@" 2>&1)
 code=$?
 echo "${output}" | grep -a "\] pose \[\|\] corners between\|metric\|PASSED\|FAIL\|exit \[\|build failed" | grep -av "^ *|"
 shopt -s nullglob
-poses=(tst/${name}/*.ppm)
+poses=(tst/${name}/*.bmp)
 if [[ ${#poses[@]} -gt 0 ]] && command -v montage > /dev/null; then
     labels=()
     for pose in "${poses[@]}"; do
-        labels+=(-label "$(basename "${pose}" .ppm)" "${pose}")
+        labels+=(-label "$(basename "${pose}" .bmp)" "${pose}")
     done
     montage "${labels[@]}" -tile 4x -geometry +4+4 -background "#303030" -fill white tst/${name}.png \
         && echo "> tst/${name}.png"

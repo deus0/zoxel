@@ -51,10 +51,10 @@ static void zox_tst_xr_eyes_measure(ecs* world, const char* doing) {
 
 extern char zox_screenshot_request[256];
 
-// what the eyes see, to tst/xr_eyes/<name>.ppm (both eyes side by side)
+// what the eyes see, to tst/xr_eyes/<name>.bmp (both eyes side by side)
 static inline void zox_tst_xr_eyes_screenshot(const char* name) {
     char path[128];
-    snprintf(path, sizeof(path), "xr_eyes/%s.ppm", name);
+    snprintf(path, sizeof(path), "xr_eyes/%s.bmp", name);
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(path));
 }
 

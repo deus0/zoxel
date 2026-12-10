@@ -74,7 +74,7 @@ byte zox_tst_split_screen_huds_ready(ecs* world) {
     // the huds spawned, and laid out
     // a screenshot to look at, taken before it ends
     if (++zox_tst_shuds_frames == 100) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("split_screen_huds.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("split_screen_huds.bmp"));
     }
     if (zox_tst_shuds_frames < 120) {
         return 0;

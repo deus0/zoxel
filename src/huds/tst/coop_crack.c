@@ -1,7 +1,7 @@
 // tst: coop_block_crack, split screen: a block each player hits shows its cracks (a crack vox of its model drawn in
 //  its place, vodes3 block_health.c) on their screen
 //  - both look down at the ground, each hits the block its ray is on (0.8 of its least health, it doesn't break)
-//  - a crack vox spawns at each block; screenshots tst/coop_block_crack.ppm (both halves)
+//  - a crack vox spawns at each block; screenshots tst/coop_block_crack.bmp (both halves)
 //  - play test 2026-11-20: the second player saw no crack
 //  - each block's top face on its player's half shows cracks: pixels near black against a screenshot before the hit
 //      (once its frame reaches its damage's and it's meshed); the old overlay cube was drawn see through, its color
@@ -113,7 +113,7 @@ byte zox_tst_coop_block_crack_ready(ecs* world) {
             return 0;
         }
         if (!zox_tst_crack_before_shot) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("coop_block_crack_before.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("coop_block_crack_before.bmp"));
             zox_tst_crack_before_shot = 1;
             return 0;
         }
@@ -167,7 +167,7 @@ byte zox_tst_coop_block_crack_ready(ecs* world) {
             const entity camera = zox_tst_crack_camera(world, p);
             zox_tst_crack_views[p] = zox_valid(camera) ? zox_getv(camera, ViewProjectionMatrix) : float4x4_identity;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("coop_block_crack.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("coop_block_crack.bmp"));
         zox_tst_crack_shot = 1;
         zox_tst_crack_frames = 0;
         return 0;
@@ -182,8 +182,8 @@ static inline int zox_tst_crack_darkened(const byte* before, const byte* after, 
     *compared = 0;
     for (int py = int_max(box.z, 0); py <= int_min(box.w, size.y - 1); py++) {
         for (int px = int_max(box.x, 0); px <= int_min(box.y, size.x - 1); px++) {
-            const byte* a = zox_tst_ppm_pixel(before, size, px, py);
-            const byte* b = zox_tst_ppm_pixel(after, size, px, py);
+            const byte* a = zox_tst_pixel(before, size, px, py);
+            const byte* b = zox_tst_pixel(after, size, px, py);
             if (b[0] > 120 && b[0] > 2 * (b[1] + b[2])) {
                 continue;   // the popup's red
             }
@@ -201,8 +201,8 @@ void zox_tst_coop_block_crack_check(ecs* world) {
     zox_tst_check(zox_tst_crack_stage == 1, "the players' rays never both hit the ground");
     zox_tst_check(zox_tst_crack_cubes >= 2, "[%i] crack voxes for two blocks hit", zox_tst_crack_cubes);
     int2 size, size_before;
-    byte* after = zox_tst_load_ppm(zox_tst_path("coop_block_crack.ppm"), &size);
-    byte* before = zox_tst_load_ppm(zox_tst_path("coop_block_crack_before.ppm"), &size_before);
+    byte* after = zox_load_bmp(zox_tst_path("coop_block_crack.bmp"), &size);
+    byte* before = zox_load_bmp(zox_tst_path("coop_block_crack_before.bmp"), &size_before);
     zox_tst_check(after && before && size.x == size_before.x && size.y == size_before.y, "no screenshots to compare");
     if (after && before && size.x == size_before.x && size.y == size_before.y) {
         // side by side halves, player 1 on the left

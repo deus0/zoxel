@@ -1,6 +1,6 @@
 #ifndef zox_module_universe
 // tst: head_camera, the first person camera sits at the face: screenshots looking down and up
-//  (tst/head_down.ppm, tst/head_up.ppm) to look at, the head's own voxels shouldn't fill the view
+//  (tst/head_down.bmp, tst/head_up.bmp) to look at, the head's own voxels shouldn't fill the view
 //  - run: bash bsh/tst.sh head_camera (no hud: tst.sh adds --nohud)
 byte zox_tst_head_camera_stage = 0;
 double zox_tst_head_camera_time = 0;
@@ -30,9 +30,9 @@ byte zox_tst_head_camera_ready(ecs* world) {
     }
     zox_tst_head_camera_time = zox_current_time;
     if (zox_tst_head_camera_stage == 1) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("head_down.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("head_down.bmp"));
     } else if (zox_tst_head_camera_stage == 3) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("head_up.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("head_up.bmp"));
     } else if (zox_tst_head_camera_stage == 4) {
         return 1;
     }
@@ -54,8 +54,8 @@ void zox_tst_head_camera_check(ecs* world) {
     const float height = float3_dot(float3_sub(cp, centre), up) / hs.y;     // hs is half its height
     zox_log("[tst] head_camera: the camera [%.2f] of the head's half height over its middle", height);
     zox_tst_check(height > -0.1f && height < 0.4f, "the camera is [%.2f] of the head's half height over its middle, not at the eyes", height);
-    zox_tst_check(zox_tst_clouds_share(zox_tst_path("head_down.ppm")) >= 0, "no screenshot looking down");
-    zox_tst_check(zox_tst_clouds_share(zox_tst_path("head_up.ppm")) >= 0, "no screenshot looking up");
+    zox_tst_check(zox_tst_clouds_share(zox_tst_path("head_down.bmp")) >= 0, "no screenshot looking down");
+    zox_tst_check(zox_tst_clouds_share(zox_tst_path("head_up.bmp")) >= 0, "no screenshot looking up");
 }
 
 void zox_tsts_head_camera(ecs* world) {

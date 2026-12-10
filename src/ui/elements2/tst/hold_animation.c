@@ -20,7 +20,7 @@ static byte zox_tst_hold_animation_ready(ecs* world) {
         if (!zox_getv(zox_tst_ha_button, TextureGPULink) || zox_has(zox_tst_ha_button, TextureDirty)) {
             return 0;
         }
-        zox_tst_ui_capture("hold_before.ppm");
+        zox_tst_ui_capture("hold_before.bmp");
     } else if (zox_tst_ha_stage == 2) {
         if (zox_screenshot_request[0]) {
             return 0;
@@ -61,14 +61,14 @@ static byte zox_tst_hold_animation_ready(ecs* world) {
                 bar_bounds.z >= button_bounds.z && bar_bounds.w <= button_bounds.w,
                 "the hold fill spills outside its icon");
         }
-        zox_tst_ui_capture("hold_after.ppm");
+        zox_tst_ui_capture("hold_after.bmp");
     } else if (zox_tst_ha_stage == 5) {
         if (zox_screenshot_request[0]) {
             return 0;
         }
         int2 before_size, after_size;
-        byte* before = zox_tst_load_ppm(zox_tst_path("hold_before.ppm"), &before_size);
-        byte* after = zox_tst_load_ppm(zox_tst_path("hold_after.ppm"), &after_size);
+        byte* before = zox_load_bmp(zox_tst_path("hold_before.bmp"), &before_size);
+        byte* after = zox_load_bmp(zox_tst_path("hold_after.bmp"), &after_size);
         int changed = 0, progress_pixels = 0;
         if (before && after && int2_equals(before_size, after_size)) {
             for (int i = 0; i < before_size.x * before_size.y; i++) {

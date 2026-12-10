@@ -8,18 +8,18 @@
 set -uo pipefail
 settings="${zox_tst_settings-$HOME/.config/zoxel/settings.cfg}"
 [[ -n "${settings}" && ! -f "${settings}" ]] && settings=""
-rm -f tst/ik_poses/*.ppm
+rm -f tst/ik_poses/*.bmp
 # the game's size by default (the tests' window is small for looking at)
 [[ " $* " == *" --1080p "* ]] || set -- "$@" --1080p
 output=$(zox_tst_settings="${settings}" bash bsh/tst.sh ik_poses "$@" 2>&1)
 code=$?
 echo "${output}" | grep -a "\] ik pose \[\|metric\|PASSED\|FAIL\|exit \[\|build failed" | grep -av "^ *|"
 shopt -s nullglob
-poses=(tst/ik_poses/*.ppm)
+poses=(tst/ik_poses/*.bmp)
 if [[ ${#poses[@]} -gt 0 ]] && command -v montage > /dev/null; then
     args=()
     for pose in "${poses[@]}"; do
-        name=$(basename "${pose}" .ppm)
+        name=$(basename "${pose}" .bmp)
         args+=(-label "${name}" "${pose}")
     done
     montage "${args[@]}" -tile 4x -geometry +4+4 -background "#303030" -fill white tst/ik_poses.png \

@@ -12,7 +12,7 @@ guint zox_tst_pp_fbo = 0;
 guint zox_tst_pp_rbo = 0;
 uint zox_tst_pp_pass = 0;
 uint zox_tst_pp_ui_pass = 0;
-const char* zox_tst_pp_files[3] = { "before.ppm", "after.ppm", "restored.ppm" };
+const char* zox_tst_pp_files[3] = { "before.bmp", "after.bmp", "restored.bmp" };
 
 static entity zox_tst_pp_find_setting(ecs* world) {
     iter it = zox_children(world, main_app);
@@ -136,17 +136,17 @@ void zox_tst_post_processing_check(ecs* world) {
     byte* images[3] = { 0 };
     int2 sizes[3];
     for (byte i = 0; i < 3; i++) {
-        images[i] = zox_tst_load_ppm(zox_tst_path(zox_tst_pp_files[i]), &sizes[i]);
+        images[i] = zox_load_bmp(zox_tst_path(zox_tst_pp_files[i]), &sizes[i]);
         zox_tst_check(images[i], "[%s] wasn't saved", zox_tst_pp_files[i]);
         if (!images[i]) {
             continue;
         }
         zox_tst_check(int2_equals(sizes[i], zox_tst_pp_window), "[%s] has the wrong size", zox_tst_pp_files[i]);
-        const byte* clear = zox_tst_ppm_pixel(images[i], sizes[i], 0, 0);
+        const byte* clear = zox_tst_pixel(images[i], sizes[i], 0, 0);
         int drawn = 0;
         for (int y = 0; y < sizes[i].y; y++) {
             for (int x = 0; x < sizes[i].x; x++) {
-                drawn += zox_tst_pixel_difference(zox_tst_ppm_pixel(images[i], sizes[i], x, y), clear) > 12;
+                drawn += zox_tst_pixel_difference(zox_tst_pixel(images[i], sizes[i], x, y), clear) > 12;
             }
         }
         zox_log("[tst] PostProcessing [%s]: [%i] drawn pixels", zox_tst_pp_files[i], drawn);
@@ -156,8 +156,8 @@ void zox_tst_post_processing_check(ecs* world) {
         int changed = 0;
         for (int y = 0; y < sizes[0].y; y++) {
             for (int x = 0; x < sizes[0].x; x++) {
-                changed += zox_tst_pixel_difference(zox_tst_ppm_pixel(images[0], sizes[0], x, y),
-                    zox_tst_ppm_pixel(images[1], sizes[1], x, y)) > 12;
+                changed += zox_tst_pixel_difference(zox_tst_pixel(images[0], sizes[0], x, y),
+                    zox_tst_pixel(images[1], sizes[1], x, y)) > 12;
             }
         }
         zox_log("[tst] PostProcessing on/off changed [%i] (bloom [%i], tonemap [%i], outlines [%i])", changed,

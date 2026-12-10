@@ -199,7 +199,7 @@ if [[ ${render} == "1" ]]; then
                 grep -a "${tst}:" "${out}/${tst}.log" | tail -1 || true
                 remote=$(sed -n 's/.*+ saved screenshot \[\([^]]*\)\].*/\1/p' "${out}/${tst}.log" | tail -1)
                 if [[ -n "${remote}" ]]; then
-                    adb exec-out run-as "${package}" cat "${remote}" > "${out}/${tst}.ppm"
+                    adb exec-out run-as "${package}" cat "${remote}" > "${out}/${tst}.${remote##*.}"
                 fi
                 if (( launch < launches )); then
                     cp "${out}/${tst}.log" "${out}/${tst}_first.log"

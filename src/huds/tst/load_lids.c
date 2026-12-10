@@ -4,7 +4,7 @@
 //  - while loading (load_dark) they reach shut (1), the "Loading" ui up; once playing and the player spawned, they
 //    open (0) and loading lets go of them (load_lids 0)
 //  - the load ui's second text, under it: Chunks [loaded/near] counting (load_ui_chunks_system), a shot of it in
-//    tst/load_ui.ppm
+//    tst/load_ui.bmp
 //  - run: bash bsh/tst.sh load_lids
 extern char zox_screenshot_request[256];
 float zox_tst_lload_max = 0;
@@ -51,7 +51,7 @@ byte zox_tst_load_lids_ready(ecs* world) {
                     zox_getv(chunks, LayoutSize));
             }
             zox_tst_lload_shot = 1;
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("load_ui.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("load_ui.bmp"));
         }
     }
     if (!zox_tst_player_spawn_ready(world)) {
@@ -84,7 +84,7 @@ void zox_tst_load_lids_check(ecs* world) {
             "the loading bar overlaps the chunk text");
     }
     int2 shot_size = int2_zero;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("load_ui.ppm"), &shot_size);
+    byte* pixels = zox_load_bmp(zox_tst_path("load_ui.bmp"), &shot_size);
     int bright = 0;
     if (pixels && zox_tst_lload_bar_bounds_valid) {
         for (int y = zox_tst_lload_bar_bounds.z; y <= zox_tst_lload_bar_bounds.w; y++) {
@@ -92,7 +92,7 @@ void zox_tst_load_lids_check(ecs* world) {
                 if (x < 0 || y < 0 || x >= shot_size.x || y >= shot_size.y) {
                     continue;
                 }
-                const byte* pixel = zox_tst_ppm_pixel(pixels, shot_size, x, shot_size.y - 1 - y);
+                const byte* pixel = zox_tst_pixel(pixels, shot_size, x, shot_size.y - 1 - y);
                 bright += pixel[0] < 180 && pixel[1] > 80 && pixel[2] > 80;
             }
         }

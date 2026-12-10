@@ -14,7 +14,7 @@ static byte zox_tst_canvas_resize_ready(ecs* world) {
     static int2 point, old_point;
     // within the test window's 460x460: a hidden window's gl surface never grows, past it reads garbage
     static const int2 sizes[] = { { 440, 300 }, { 300, 440 }, { 440, 300 } };
-    static const char* const shots[] = { "wide.ppm", "tall.ppm", "wide_again.ppm" };
+    static const char* const shots[] = { "wide.bmp", "tall.bmp", "wide_again.bmp" };
     const int2 inset = { 180, 190 };
     zox_tst_progress(shape * 10 + step);
     switch (step) {
@@ -72,7 +72,7 @@ static byte zox_tst_canvas_resize_ready(ecs* world) {
                 return 0;
             }
             int2 size = int2_zero;
-            byte* pixels = zox_tst_load_ppm(zox_tst_path(shots[shape]), &size);
+            byte* pixels = zox_load_bmp(zox_tst_path(shots[shape]), &size);
             const byte drawn = zox_tst_ui_pixel_is(pixels, size, point, zox_tst_ui_red);
             const byte stale = shape && zox_tst_ui_pixel_is(pixels, size, old_point, zox_tst_ui_red);
             if (!drawn || stale) {

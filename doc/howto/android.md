@@ -96,7 +96,7 @@ bash bsh/android/emulator_tst.sh zip/zoxel_android_x64_vulkan_<date>.apk
 
 On a supported host, `zox_android_gpu=host` uses its real GPU rather than SwiftShader. Logs and captures go to
 `tst/android/`; use `zox_android_tst_dir` to keep a separate output folder. Tests that save an image have it copied to
-`<test>.ppm` in that folder. `settings_restart` automatically requires two app launches and preserves its first log as
+`<test>.bmp` in that folder. `settings_restart` automatically requires two app launches and preserves its first log as
 `settings_restart_first.log`.
 
 Useful runner options are `--no-install`, `--render-only`, `--lifecycle-only` and `--restore-only` (the in-game GPU check). For example, repeat just the native
@@ -112,7 +112,7 @@ bash bsh/android/tst.sh --no-install --render-only
 - **The app will not update:** check whether the old and new APKs have different signatures or app ids.
 - **Vulkan fails:** try the OpenGL ES build to distinguish backend-specific trouble.
 - **The screen looks wrong:** take a screenshot and save `bash bsh/android/run.sh`'s log with the report.
-- **A test fails:** look in `tst/android/` for its log and any PPM capture. Keep separate runs in separate output folders.
+- **A test fails:** look in `tst/android/` for its log and any BMP capture. Keep separate runs in separate output folders.
 
 The [Android engine notes](../engine/android.md) cover all build flags, Waydroid, test selection and the raw-UV rendering
 diagnostic. [Fast tests](tests.md) explains how to turn a reproduced failure into a small automated check.

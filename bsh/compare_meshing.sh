@@ -58,10 +58,10 @@ echo ""
 echo "| test | screenshot | diff |"
 echo "|---|---|---|"
 for tst in "${tests[@]}"; do
-    for cpu_shot in "${out}"/cpu/${tst}*.ppm; do
+    for cpu_shot in "${out}"/cpu/${tst}*.bmp; do
         [[ -f "${cpu_shot}" ]] || continue
-        name="$(basename "${cpu_shot}" .ppm)"
-        gpu_shot="${out}/gpu/${name}.ppm"
+        name="$(basename "${cpu_shot}" .bmp)"
+        gpu_shot="${out}/gpu/${name}.bmp"
         if [[ ! -f "${gpu_shot}" ]]; then
             echo "| ${tst} | ${name} | no gpu shot |"
             failed=1

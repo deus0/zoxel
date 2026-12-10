@@ -118,12 +118,12 @@ void zox_tsts_my_module() {
 - **Listening**: tests run silent. A test can turn sounds on (`nosounds = 0`) to check sounds spawn, nothing
   plays. To hear one: `--sounds`, to record one: `SDL_AUDIO_DRIVER=disk` (see [audio.md](../modules/audio.md)).
 - **Files to look at**: write a `.wav` or a screenshot with `zox_tst_path("song.wav")`: it goes in the test's own
-  folder, `tst/<test>/song.wav`, unless the name has one (`zox_tst_path("models/cokie.ppm")`), making the folders;
-  never a hardcoded path: the game runs from `bin/<build>/`, tst.sh passes the folder. A screenshot is a `.ppm`
-  (tests read it back) with a `.png` beside it to open (graphics/fun/screenshot.c, saves/io/fun/png.c).
-- **A screenshot of a game**: `bash bsh/tst.sh screenshot` (`tst/screenshot.ppm`), `--xr-sim` for the XR simulator's
-  two eyes side by side (a 1440x720 window, each eye square). This is a manual capture tool, not a visual regression
-  test, so `bash bsh/tst.sh all` leaves it out.
+  folder, `tst/<test>/song.wav`, unless the name has one (`zox_tst_path("models/cokie.bmp")`), making the folders;
+  never a hardcoded path: the game runs from `bin/<build>/`, tst.sh passes the folder. A screenshot's format is its
+  extension: `.bmp` for tests to read back (`zox_load_bmp`), `.png` to open (graphics/fun/screenshot.c, bmp.c, png.c).
+- **A screenshot of a game**: `bash bsh/tool.sh screenshot` (`tst/screenshot/<flags>_<time>.png`, each run its own),
+  `--xr-sim` for the XR simulator's two eyes side by side (a 1440x720 window, each eye square), `--bmp` for a bmp. A
+  capture tool, not a visual regression test, so `bash bsh/tst.sh all` leaves it out ([tools](tools.md#screenshots)).
 - **Looking at a held block in first person**: `bash bsh/tst.sh held_view`, then `tst/held_view/` (down, level,
   up): a plain block held, in the void, checked in view, on the palm's side of the hand, clear of the view's middle
   and upright (src/actions/tst/held_view.c).
@@ -136,7 +136,7 @@ void zox_tsts_my_module() {
   `bash bsh/walk.sh`: the walk from 4 angles, `tst/walk_views/walk.gif`, crouched `crouch.gif`, and `tst/walk_views.png`.
   `--bones` on any of these draws the bones over the body made see through and painted by bone.
 - **Looking at a model**: `bash bsh/model.sh <name>` (iterating a blueprint: edit, run, look at
-  `tst/models/<name>.png`, ~45s with the build, ~10s `--nobuild`), or `zox_tst_model=<name> bash bsh/tst.sh model_views`, then `tst/model_views.ppm` (kept per model in `tst/models/<name>.ppm`): a realm
+  `tst/models/<name>.png`, ~45s with the build, ~10s `--nobuild`), or `zox_tst_model=<name> bash bsh/tst.sh model_views`, then `tst/model_views.bmp` (kept per model in `tst/models/<name>.bmp`): a realm
   model from 4 viewports on gray (`spawn_viewport_camera`, `CameraFilter`, see [src/models/tst/model_views.c](../../src/models/tst/model_views.c)).
   `zox_tst_model_variants=1` shows a model group's first 4 variants side by side instead (i.e. `zox_tst_model=chook`).
 
@@ -195,7 +195,7 @@ Add a test that would have caught it, small: when the bug is in one function, ca
 | Networking | `network_ip_endpoints` (byte4, sockaddr and endpoint text) `network_udp_loopback` (a net player's connect makes the room a connection for its endpoint) `network_udp_queue_drain` (a message then connects, from two players in one frame: every datagram drained, a connection each) `network_room_reconnect` (connecting twice keeps one connection) `network_room_rebind` (a deleted room's port opens again) `network_reliable_resend` (a reliable packet to nobody resent till a room acks it) `network_packet_filter` (a reliable packet queued once, unknown and broken ones never) `network_discover` (a browsing net player lists a host's room once) `network_room_join` (two joins: peer ids, the realm seed, each hears of the other) `network_transform_relay` (a transform relayed to the other peer, no echo, stale and broken ones dropped) `network_peer_leave` (a peer leaving is gone from the room and the others) `network_body_follow` (a peer's body steered to its position, turned, put there when far) `network_menu_rooms` (Multiplayer lists a room, its footer's Host picks how) `network_join_game` (a room's row joined: its realm loads, the character streams to the room) `network_host_game` (a hosted game's room, a client's body in it, the pause label) `network_voxels` (block edits: a host's reach its client, a client's applied and echoed, a peer joining is sent them) `network_pair` (two seeded processes: a host and a client, each sees the other's body move and the other's placed block; placement waits for its chunk and queue), rooms and players from their prefabs on loopback, see [networking.md](../modules/networking.md) |
 | Streaming | `terrain_delete` / `terrain_delete_large` (three active-spawn deletion cycles; run the large case with `--stress` so the runner doesn't add `--tiny`) `place_mesh_top` `no_lods` (the setting refines and restores a stationary loaded column, including block-vox depth; new tunks start at their requested LOD) `stream_unload` (land the stream leaves is unloaded a little a frame, kept if the streamer comes back first) `stream_seams` (27 manual chunks, exact border counts, LODs on all axes, staged replacement, edits and liquid; actual cpu or gpu meshes against an independent oracle on transition and settled frames) `stream_seams_world` (the procedural streaming soak, a game test) `chunk_mesh_flicker` (the procedural walking soak, a game test: no chunk blank, half-built gpu mesh, new seam, dark/early face flash or never-lit swap; upward-surface and mixed-geometry brightness means logged separately) `lod_light_flash` (27 manual chunks, adjacent refines, unload/replacement and coarsening: drawn-face flashes, early light bakes, never-lit chunks and the swap's neighbour-light wait) `lod_light_flash_world` (the far-16 procedural walk, a game test; 17906 flashes before its fix, 0 after) `lod_flyby` (a camera flying the terrain, recorded, its frames' blinks and light pops: `bash bsh/tools/flyby.sh`, unfinished, todo) |
 | Performance | `perf_terrain` (terrain alone, no player, npcs, hud or particles: its load, 8 seconds idle, 6 stream steps,
-each phase's frames; the cleanest numbers for terrain and meshing, `tst/perf_terrain.ppm` its view) `perf_idle` (idle rendering: frames a second standing still once streaming settles, either backend; was `render_fps`, numbers in [metrics.md](../stats/metrics.md)) `perf_stream` (stream remeshing: how long each chunk step takes to settle, the frames while it streams; reading
+each phase's frames; the cleanest numbers for terrain and meshing, `tst/perf_terrain.bmp` its view) `perf_idle` (idle rendering: frames a second standing still once streaming settles, either backend; was `render_fps`, numbers in [metrics.md](../stats/metrics.md)) `perf_stream` (stream remeshing: how long each chunk step takes to settle, the frames while it streams; reading
 both: "Reading the perf numbers" below) `perf_fly` `mass_spawn` `mass_delete` `physics2_perf` `physics3_perf` |
 
 Perf runs: compare on the same land and machine state. `zox_tst_seed=666` gives new games a fixed seed (random land
@@ -250,9 +250,9 @@ The full list with descriptions: the comment at the top of each test, or `bash b
 
 ## Looking at blocks and models
 - A model or block model: `bash bsh/model.sh <name>` (tst model_views, 4 views on gray) -> tst/models/<name>.png
-- An animated block (water): `bash bsh/tst.sh block_frames` -> tst/blocks/<block>_frames.ppm, its frames in a row,
+- An animated block (water): `bash bsh/tst.sh block_frames` -> tst/blocks/<block>_frames.bmp, its frames in a row,
   its first tiled 2 x 2 (seams) and its last then first (the loop); checks they change, loop and tile
-- Water in the world: `bash bsh/tst.sh sea_level` -> tst/sea.ppm and sea_later.ppm, looking down at open water
+- Water in the world: `bash bsh/tst.sh sea_level` -> tst/sea.bmp and sea_later.bmp, looking down at open water
 - Chunks without terrain: zox_tst_chunk3_parent_ready (src/lights/tst/chunk3_parent.c) makes a realm, then a chunk
   parent of its own with 3 x 3 x 3 all air chunks, lit (the top layer under the sky); edit them with their
   VoxelNodeQueue, find blocks by what they are (zox_tst_chunks_block: material, light). For lights, meshes and edits

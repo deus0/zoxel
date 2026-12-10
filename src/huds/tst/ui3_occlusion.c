@@ -16,21 +16,17 @@ int zox_tst_u3_ground = -1;     // the flat land's height (blocks)
 
 // pixels of a pure colour (red 0, green 1, blue 2) in a screenshot (the frames; the land's are darker), -1 if none
 static inline int zox_tst_u3_pixels(const char* path, int channel) {
-    FILE* file = fopen(path, "rb");
-    if (!file) {
+    int2 size;
+    byte* pixels = zox_load_bmp(path, &size);
+    if (!pixels) {
         return -1;
     }
-    int width = 0, height = 0, max = 0, red = 0;
-    if (fscanf(file, "P6 %d %d %d", &width, &height, &max) != 3 || width <= 0 || height <= 0) {
-        fclose(file);
-        return -1;
-    }
-    fgetc(file);
-    unsigned char rgb[3];
-    for (int i = 0; i < width * height && fread(rgb, 1, 3, file) == 3; i++) {
+    int red = 0;
+    for (int i = 0; i < size.x * size.y; i++) {
+        const byte* rgb = &pixels[(size_t) i * 3];
         red += rgb[channel] > 220 && rgb[(channel + 1) % 3] < 40 && rgb[(channel + 2) % 3] < 40;
     }
-    fclose(file);
+    free(pixels);
     return red;
 }
 
@@ -162,10 +158,10 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
     }
     if (zox_tst_u3_stage == 2) {
         zox_tst_waiting = "the 3D ui under the ground";
-        if (!zox_tst_u3_capture(world, terrain, "ui3_hidden.ppm")) {
+        if (!zox_tst_u3_capture(world, terrain, "ui3_hidden.bmp")) {
             return 0;
         }
-        zox_tst_u3_hidden_red = zox_tst_u3_pixels(zox_tst_path("ui3_hidden.ppm"), 0);
+        zox_tst_u3_hidden_red = zox_tst_u3_pixels(zox_tst_path("ui3_hidden.bmp"), 0);
         // near the camera, in front of the ground
         zox_setv(zox_tst_u3_canvas, Position3D, zox_tst_u3_along(world, camera, 6 * scale));
         zox_tst_u3_stage = 3;
@@ -174,10 +170,10 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the 3D ui in front";
-    if (!zox_tst_u3_capture(world, terrain, "ui3_shown.ppm")) {
+    if (!zox_tst_u3_capture(world, terrain, "ui3_shown.bmp")) {
         return 0;
     }
-    zox_tst_u3_shown_red = zox_tst_u3_pixels(zox_tst_path("ui3_shown.ppm"), 0);
+    zox_tst_u3_shown_red = zox_tst_u3_pixels(zox_tst_path("ui3_shown.bmp"), 0);
     zox_delete(zox_tst_u3_canvas);
     zox_setv(character, Invisible, 0);
     return 1;

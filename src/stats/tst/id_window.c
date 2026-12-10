@@ -2,7 +2,7 @@
 // tst: id_window, the player's id window: who they are a line each, their name first (stats/ui/ins/id.c)
 //  - unmade data reads none, a linked race reads its name (RaceLink)
 //  - its mug shot, a render frame of its head (stats/ui/ins/mugshot.c)
-//  - saves tst/id_window.ppm to look at
+//  - saves tst/id_window.bmp to look at
 //  - run: bash bsh/tst.sh id_window
 byte zox_tst_id_stage = 0;
 double zox_tst_id_time = 0;
@@ -49,7 +49,7 @@ byte zox_tst_id_window_ready(ecs* world) {
         if (zox_current_time - zox_tst_id_time < 1.5) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("id_window.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("id_window.bmp"));
         zox_tst_id_stage = 2;
         return 0;
     }

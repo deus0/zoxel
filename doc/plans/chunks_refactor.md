@@ -302,7 +302,7 @@ material entity; a kind is a tag on it, not a byte (solid none, see through one 
   - done: material entities: a see through one is TransparentMaterial (a tag, rendering/com) with Alpha
     (spawn_vox_material_see_through); a model's see through meshes link it (MaterialLink, set_vox_lods_materials),
     the renderer draws them at its alpha. tst slime_view: the slime shaped model drawn instanced from 4 sides (its
-    red core through its green shell), gl and vulkan alike, tst/slime_view/slime_view.ppm
+    red core through its green shell), gl and vulkan alike, tst/slime_view/slime_view.bmp
     (TransparentMesh, as terrain's water), the colored shader an alpha (the material's, color_rgb has none)
   - check: tst vox_materials at the mesher (done), then an instanced model in the game (4)
 - 4 done: tst slime_view (above)

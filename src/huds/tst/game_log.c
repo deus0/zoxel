@@ -3,7 +3,7 @@ extern char zox_screenshot_request[256];
 //  - eight lines a frame apart: the newest at the bottom, each above the one after it, their left edges together
 //  - at most game_log_max stay, the oldest fading early
 //  - the menu canvas, no game: delayed events advance by their delta, the real fade system runs at its end time
-//  - after game_log_seconds and its fade they're all gone; a screenshot of them up, tst/game_log.ppm
+//  - after game_log_seconds and its fade they're all gone; a screenshot of them up, tst/game_log.bmp
 //  - run: bash bsh/tst.sh game_log
 int zox_tst_glog_stage = 0;
 int zox_tst_glog_frames = 0;
@@ -83,7 +83,7 @@ byte zox_tst_game_log_ready(ecs* world) {
                 free(text);
             }
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("game_log.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("game_log.bmp"));
         zox_tst_glog_stage = 2;
         return 0;
     }

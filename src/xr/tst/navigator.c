@@ -3,11 +3,11 @@
 //  - Y (the left hand's) opens the game menus: the taskbar's a Canvas3, its first frame lit (its ui open)
 //  - RT: the frame after it lit, the first's not (it closed: a hud, the action bar, stays open); LT: the first
 //    frame lit again
-//  - screenshot in the menus, the taskbar over the first ui: tst/xr_navigator.ppm
+//  - screenshot in the menus, the taskbar over the first ui: tst/xr_navigator.bmp
 //  - on the skills window its punch's icon is selected (as navigation or a hand's ray will): its window's 3D tooltip
-//    shows its text under it (tst/xr_tooltip.ppm)
+//    shows its text under it (tst/xr_tooltip.bmp)
 //  - then RT round every ui: each opens 3D (a Canvas3 with 3D elements: spawn_window's 3D twins), a screenshot each
-//    (tst/xr_window_<n>.ppm)
+//    (tst/xr_window_<n>.bmp)
 //  - run: bash bsh/tst.sh xr_navigator
 int zox_tst_xr_nav_stage = 0;
 int zox_tst_xr_nav_frames = 0;
@@ -113,8 +113,8 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
         case 1:
             zox_tst_waiting = "the screenshot paused";
             if (f == 60) {
-                remove(zox_tst_path("xr_navigator.ppm"));
-                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_navigator.ppm"));
+                remove(zox_tst_path("xr_navigator.bmp"));
+                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_navigator.bmp"));
             }
             if (f > 60 && !zox_screenshot_request[0]) {
                 zox_tst_xr_nav_next();
@@ -203,7 +203,7 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
                                 zox_tst_xr_nav_icon_bright = zox_has(zox_tst_xr_nav_icon, Brightness) ? zox_getv(zox_tst_xr_nav_icon, Brightness) : 0;
                                 zox_tst_xr_nav_tooltip = text->length > 0 && !zox_getv(tooltip, Invisible) && off.y < 0 && fabsf(off.x) < 0.01f;
                             }
-                            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_tooltip.ppm"));
+                            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_tooltip.bmp"));
                         }
                     }
                 }
@@ -217,7 +217,7 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
                         snprintf(zox_tst_xr_nav_flat + used, sizeof(zox_tst_xr_nav_flat) - used, " [%s]", zox_valid(ui) ? zox_getn(ui) : "none");
                     }
                     char name[64];
-                    snprintf(name, sizeof(name), "xr_window_%i.ppm", step);
+                    snprintf(name, sizeof(name), "xr_window_%i.bmp", step);
                     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
                 }
             }

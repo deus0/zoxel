@@ -61,7 +61,7 @@ byte zox_tst_realm_name_input_ready(ecs* world) {
             return 0;
         }
         if (zox_tst_rname_frames == zox_tst_menus_settle_frames + 30) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("realm_name.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("realm_name.bmp"));
             return 0;
         }
         entity name = 0, seed = 0;

@@ -58,7 +58,7 @@ static byte zox_tst_header_touch_ready(ecs* world) {
             zox_get_link(world, tooltip, TooltipLink) != header || !zox_get(tooltip, TextData)->length) {
             return 0;
         }
-        zox_tst_ui_capture("header_tap_tooltip.ppm");
+        zox_tst_ui_capture("header_tap_tooltip.bmp");
         step++;
         return 0;
     }
@@ -80,7 +80,7 @@ static byte zox_tst_header_touch_ready(ecs* world) {
         return 0;
     }
     zox_log("[tst] header touch selected [%s] at [%i,%i]", zox_getn(hit), point.x, point.y);
-    zox_tst_ui_capture("header_touch.ppm");
+    zox_tst_ui_capture("header_touch.bmp");
     step++;
     return 0;
 }

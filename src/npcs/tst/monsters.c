@@ -4,12 +4,12 @@
 //  - run: bash bsh/tst.sh monster_sight
 // tst: slime_pounce, a slime's melee is a pounce (skills/sys/pounce.c)
 //  - a slime beside the player in battle (1 away, closer than its tentacle) squashes down (its Scale3 under 0.8 high), leaps and hurts the player
-//  - the camera freed to its side: tst/slime_pounce/squash.ppm and leap.ppm, to look at
+//  - the camera freed to its side: tst/slime_pounce/squash.bmp and leap.bmp, to look at
 //  - run: bash bsh/tst.sh slime_pounce
 // tst: slime_tentacle, a slime whips its tentacle (skills/sys/tentacle.c)
 //  - a slime 3 away in battle (past its pounce, in its tentacle's reach): its tentacle's particles come out (its
 //    Particle3D children), and the player's health drops while it's out
-//  - tst/slime_tentacle/out.ppm and back.ppm, the tentacle at full stretch and drawn back: out.ppm has its green
+//  - tst/slime_tentacle/out.bmp and back.bmp, the tentacle at full stretch and drawn back: out.bmp has its green
 //    between the slime and the player (its particles drawn, not only spawned)
 //  - run: bash bsh/tst.sh slime_tentacle
 // tst: slime_tentacle_wall, a slime's tentacle stops at a wall (it hit through them)
@@ -165,7 +165,7 @@ byte zox_tst_slime_pounce_ready(ecs* world) {
         const byte shot = zox_tst_monsters_shots == 0 && scale.y < 0.65f ? 1 : zox_tst_monsters_shots == 1 && scale.y > 1.2f ? 2 : 0;
         if (shot && !zox_screenshot_request[0]) {
             snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s",
-                zox_tst_path(shot == 1 ? "slime_pounce/squash.ppm" : "slime_pounce/leap.ppm"));
+                zox_tst_path(shot == 1 ? "slime_pounce/squash.bmp" : "slime_pounce/leap.bmp"));
             zox_tst_monsters_shots = shot;
         }
     }
@@ -252,10 +252,10 @@ byte zox_tst_slime_tentacle_ready(ecs* world) {
         // held out, then drawn back (its tip curling)
         const double back_at = tentacle_windup + tentacle_out + tentacle_hold + tentacle_back * 0.4;
         if (t > tentacle_windup + tentacle_out && !zox_tst_monsters_shots && !zox_screenshot_request[0]) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("slime_tentacle/out.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("slime_tentacle/out.bmp"));
             zox_tst_monsters_shots = 1;
         } else if (t > back_at && zox_tst_monsters_shots == 1 && !zox_screenshot_request[0]) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("slime_tentacle/back.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("slime_tentacle/back.bmp"));
             zox_tst_monsters_shots = 2;
         }
     } else if (zox_tst_tentacle_before >= 0) {
@@ -268,14 +268,14 @@ byte zox_tst_slime_tentacle_ready(ecs* world) {
 // green pixels in the strip between the player (left) and the slime (right), out of a hundred
 int zox_tst_tentacle_green(const char* file) {
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path(file), &size);
+    byte* pixels = zox_load_bmp(zox_tst_path(file), &size);
     if (!pixels) {
         return -1;
     }
     int count = 0, total = 0;
     for (int y = size.y * 3 / 8; y < size.y * 13 / 24; y++) {
         for (int x = size.x / 3; x < size.x * 2 / 3; x++, total++) {
-            const byte* p = zox_tst_ppm_pixel(pixels, size, x, y);
+            const byte* p = zox_tst_pixel(pixels, size, x, y);
             count += p[1] > p[0] + 40 && p[1] > p[2] + 30;
         }
     }
@@ -284,7 +284,7 @@ int zox_tst_tentacle_green(const char* file) {
 }
 
 void zox_tst_slime_tentacle_check(ecs* world) {
-    const int green = zox_tst_tentacle_green("slime_tentacle/out.ppm");
+    const int green = zox_tst_tentacle_green("slime_tentacle/out.bmp");
     zox_log("[tst] slime_tentacle bits [%i], player health [%.1f] to [%.1f], green [%i%%]", zox_tst_tentacle_bits,
         zox_tst_tentacle_before, zox_tst_tentacle_after, green);
     zox_tst_check(zox_tst_tentacle_before >= 0, "the slime didn't whip its tentacle in 12s");

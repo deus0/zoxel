@@ -237,7 +237,7 @@ byte zox_tst_touch_actions_ready(ecs* world) {
         zox_tst_ta_track_effect(world, canvas);
         if (!zox_tst_ta_ripple_captured && zox_tst_ta_particles_drawn(world) >= 8) {
             zox_tst_ta_ripple_captured = 1;
-            zox_tst_ui_capture("touch_ripple.ppm");
+            zox_tst_ui_capture("touch_ripple.bmp");
             return 0;
         }
         const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
@@ -270,7 +270,7 @@ byte zox_tst_touch_actions_ready(ecs* world) {
             }
             if (!zox_tst_ta_tap_captured) {
                 zox_tst_ta_tap_captured = 1;
-                zox_tst_ui_capture("touch_tap.ppm");
+                zox_tst_ui_capture("touch_tap.bmp");
                 return 0;
             }
             if (zox_screenshot_request[0]) {
@@ -293,7 +293,7 @@ byte zox_tst_touch_actions_ready(ecs* world) {
                 return 0;
             }
             zox_tst_ta_ready_captured = 1;
-            zox_tst_ui_capture("touch_hold.ppm");
+            zox_tst_ui_capture("touch_hold.bmp");
             return 0;
         }
         if (zox_screenshot_request[0]) {
@@ -341,7 +341,7 @@ byte zox_tst_touch_actions_ready(ecs* world) {
             }
             if (!zox_tst_ta_held_captured) {
                 zox_tst_ta_held_captured = 1;
-                zox_tst_ui_capture("touch_held.ppm");
+                zox_tst_ui_capture("touch_held.bmp");
                 return 0;
             }
             if (zox_screenshot_request[0]) {

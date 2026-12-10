@@ -16,8 +16,8 @@ for arg in "$@"; do
 done
 bash bsh/tst.sh "${test}" "${args[@]}"
 if command -v magick > /dev/null; then
-    for ppm in "${zox_tst_dir}/${test}"/*.ppm; do
-        [[ -f "${ppm}" ]] && magick "${ppm}" "${ppm%.ppm}.png"
+    for bmp in "${zox_tst_dir}/${test}"/*.bmp; do
+        [[ -f "${bmp}" ]] && magick "${bmp}" "${bmp%.bmp}.png"
     done
 fi
 ls "${zox_tst_dir}/${test}" 2> /dev/null | grep png || true

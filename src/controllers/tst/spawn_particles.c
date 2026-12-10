@@ -1,7 +1,7 @@
 // tst: spawn_particles, the spawn arrow's particles (controllers3 character_spawner.c: 4 emitters up the arrow, a colour
 //  each) as a gif and a screenshot, to see their size, their see through and their fade (sys/fade.c)
 //  - a new game's spawn, its camera third person (behind and above the head, looking down at the arrow)
-//  - tst/spawn_particles.gif (at least 3s and 10 frames, at zox_tst_gif_fps, 15 by default) and the ppm
+//  - tst/spawn_particles.gif (at least 3s and 10 frames, at zox_tst_gif_fps, 15 by default) and the bmp
 //  - checks: the gif has frames, the particles live and fade (their average Alpha under 1)
 //  - run: bash bsh/tst.sh spawn_particles [--vulkan]
 #define zox_tst_spawn_particles_seconds 3.0
@@ -49,7 +49,7 @@ byte zox_tst_spawn_particles_ready(ecs* world) {
         }
         zox_tst_spawn_particles_gif_frames = zox_gif_stop();
         zox_tst_spawn_particles_alpha = zox_tst_particles_alpha(world);
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("spawn_particles.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("spawn_particles.bmp"));
         zox_tst_spawn_particles_stage = 3;
         return 0;
     }

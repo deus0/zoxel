@@ -113,7 +113,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
   fog too (so the sky doesn't show through the water).
 - A camera drawn through its render texture (the game's, not viewports or XR eyes) eases its `CameraTint` to 1
   under water and back to 0 out of it (about a third of a second): res/shaders/render_texture_rgb.frag soaks up
-  reds and greens, deep blue (tst underwater: the player's camera, tst/underwater.ppm).
+  reds and greens, deep blue (tst underwater: the player's camera, tst/underwater.bmp).
 - The first main camera's sets `sound_underwater` (src/sounds/set/volume.c): sound effects at 60%, music at 30%,
   and the mixer muffles the whole mix (src/sounds/mix/mixer.c): a 500hz low pass, two one pole stages, eased in and
   out over about 45ms; tst sound_mixer checks a high tone is cut and a low one passes.
@@ -123,7 +123,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
 - `water_block`: placed water in a brick pool, the faces, the blended mesh, its own texture (off the tilemap, on the
   gpu, changing), its mesh linking it and its faces' uvs spanning it.
 - `water_tile`: the water texture off the tilemap, a block texture's size, at any Block Res.
-- `block_frames`: every animated block's frames side by side (tst/blocks/<block>_frames.ppm), they change, loop and
+- `block_frames`: every animated block's frames side by side (tst/blocks/<block>_frames.bmp), they change, loop and
   tile.
 - `water_light`: a pool in sunlight filled a layer at a time, each a light_dim dimmer down; its top drained; covered.
 - `water_flow`: no player; a source over a brick floor falls, lands and spreads a level less a block (7 - d, none past
@@ -133,9 +133,9 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
   far over it), and climbs out onto a shore; `terrain_water_at` in the pool and over it.
 - `chunk_order`: see through chunk meshes drawn far to near, opaque ones as they come.
 - `sea_level` and `lakes`: no player, a realm and terrain of their own (src/controllers/tst/world_only.c), one camera
-  over the nearest open water or lake, its land streamed round it, looking down (tst/sea.ppm, tst/lake.ppm); its
+  over the nearest open water or lake, its land streamed round it, looking down (tst/sea.bmp, tst/lake.bmp); its
   water checked against the heights. `zox_tst_sea_near=1` looks at the sea from close, `zox_tst_sea_under=1` from
-  under it (tst/sea.ppm shows the underwater fog).
+  under it (tst/sea.bmp shows the underwater fog).
 
 ## Not yet
 

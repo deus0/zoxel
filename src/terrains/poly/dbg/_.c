@@ -17,16 +17,15 @@ void process_arguments_poly_terrains(ecs* world, char* args[], int count) {
 }
 
 static byte poly_map_save(const char* path, const float* heights, int2 cells, float2 size) {
-    FILE* file = fopen(path, "wb");
-    if (!file) {
-        return 0;
-    }
     const int width = cells.x * 4;
     const int depth = cells.y * 4;
     const float3 light = poly_light_direction();
     const color_rgb water = { 40, 90, 170 };
-    byte ok = fprintf(file, "P6\n%i %i\n255\n", width, depth) > 0;
-    for (int z = 0; ok && z < depth; z++) {
+    byte* rgb = malloc((size_t) width * depth * 3);
+    if (!rgb) {
+        return 0;
+    }
+    for (int z = 0; z < depth; z++) {
         const float pz = (z + 0.5f) * size.y / depth;
         for (int x = 0; x < width; x++) {
             const float px = (x + 0.5f) * size.x / width;
@@ -42,14 +41,15 @@ static byte poly_map_save(const char* path, const float* heights, int2 cells, fl
                 green = float_lerp(water.g, green, 0.3f);
                 blue = float_lerp(water.b, blue, 0.3f);
             }
-            const byte pixel[] = { red, green, blue };
-            if (fwrite(pixel, 1, sizeof(pixel), file) != sizeof(pixel)) {
-                ok = 0;
-                break;
-            }
+            byte* pixel = &rgb[((size_t) z * width + x) * 3];
+            pixel[0] = red;
+            pixel[1] = green;
+            pixel[2] = blue;
         }
     }
-    return fclose(file) == 0 && ok;
+    const byte ok = zox_save_bmp(path, rgb, (int2) { width, depth });
+    free(rgb);
+    return ok;
 }
 
 void poly_map_on_boot(ecs* world, entity app) {
@@ -68,14 +68,14 @@ void poly_map_on_boot(ecs* world, entity app) {
     }
     poly_height_generate(heights, cells, size, poly_map_seed);
     char path[640];
-    const int length = snprintf(path, sizeof(path), "%s/heights.ppm", poly_map_out);
+    const int length = snprintf(path, sizeof(path), "%s/heights.bmp", poly_map_out);
     const byte saved = length >= 0 && length < sizeof(path)
         && zox_mkdirs(poly_map_out) && poly_map_save(path, heights, cells, size);
     zox_free(heights);
     if (saved) {
         zox_log("[poly] wrote [%s]", path);
     } else {
-        zox_loge("[poly] couldn't write heights.ppm in [%s]", poly_map_out);
+        zox_loge("[poly] couldn't write heights.bmp in [%s]", poly_map_out);
     }
     engine_end();
 }

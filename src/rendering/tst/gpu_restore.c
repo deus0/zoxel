@@ -93,8 +93,8 @@ float zox_tst_gr_compare(const char* file_a, const char* file_b) {
     char path_a[256];
     snprintf(path_a, sizeof(path_a), "%s", zox_tst_path(file_a));
     int2 size_a, size_b;
-    byte* a = zox_tst_load_ppm(path_a, &size_a);
-    byte* b = zox_tst_load_ppm(zox_tst_path(file_b), &size_b);
+    byte* a = zox_load_bmp(path_a, &size_a);
+    byte* b = zox_load_bmp(zox_tst_path(file_b), &size_b);
     float difference = 765;
     if (a && b && int2_equals(size_a, size_b)) {
         const size_t length = (size_t) size_a.x * size_a.y * 3;
@@ -218,7 +218,7 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
         if (!zox_tst_gr_settled(world)) {
             return 0;
         }
-        zox_tst_gr_screenshot("gpu_restore_a.ppm");
+        zox_tst_gr_screenshot("gpu_restore_a.bmp");
         zox_tst_gr_stage = 1;
         zox_tst_gr_frames = 0;
         return 0;
@@ -228,7 +228,7 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
         if (zox_screenshot_request[0] || zox_tst_gr_frames < 5) {
             return 0;
         }
-        zox_tst_gr_screenshot("gpu_restore_b.ppm");
+        zox_tst_gr_screenshot("gpu_restore_b.bmp");
         zox_tst_gr_stage = 2;
         zox_tst_gr_frames = 0;
         return 0;
@@ -238,7 +238,7 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
         if (zox_screenshot_request[0]) {
             return 0;
         }
-        zox_tst_gr_moves = zox_tst_gr_compare("gpu_restore_a.ppm", "gpu_restore_b.ppm");
+        zox_tst_gr_moves = zox_tst_gr_compare("gpu_restore_a.bmp", "gpu_restore_b.bmp");
         zox_tst_gr_count(world, zox_tst_gr_before);
         zox_tst_gr_live(zox_tst_gr_live_before);
 #ifndef zox_headless
@@ -300,7 +300,7 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
         if (zox_tst_gr_frames < 2 || zox_tst_gr_ready_frames < 2) {
             return 0;
         }
-        zox_tst_gr_screenshot("gpu_restore_c.ppm");
+        zox_tst_gr_screenshot("gpu_restore_c.bmp");
         zox_tst_gr_stage = 5;
         zox_tst_gr_frames = 0;
         return 0;
@@ -309,7 +309,7 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
     if (zox_screenshot_request[0]) {
         return 0;
     }
-    zox_tst_gr_changed = zox_tst_gr_compare("gpu_restore_b.ppm", "gpu_restore_c.ppm");
+    zox_tst_gr_changed = zox_tst_gr_compare("gpu_restore_b.bmp", "gpu_restore_c.bmp");
     return 1;
 }
 
@@ -346,7 +346,7 @@ void zox_tst_gpu_restore_check(ecs* world) {
         "the ui and textured shaders unexpectedly share a vertex source");
     zox_tst_check(zox_get_link(world, ui_shader, ShaderFragmentLink) == fragment,
         "the ui and textured shaders don't share their fragment source");
-    zox_log("[tst] [metric] screenshots' average colour: [%.1f] changed on its own, [%.1f] after a restore (tst/gpu_restore_b.ppm, c)",
+    zox_log("[tst] [metric] screenshots' average colour: [%.1f] changed on its own, [%.1f] after a restore (tst/gpu_restore_b.bmp, c)",
         zox_tst_gr_moves, zox_tst_gr_changed);
     zox_tst_check(zox_tst_gr_changed <= zox_tst_gr_moves + 12, "restored, the picture's average colour changed [%.1f] (on its own [%.1f])",
         zox_tst_gr_changed, zox_tst_gr_moves);

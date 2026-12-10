@@ -4,7 +4,7 @@
 //      +z, +x, -z, above), holes painted magenta
 //  - the body_views setup (a character of the player's kind in the void, 4 viewport cameras), then its animations let go
 //      of its bones (ShoulderBone, ThighBone, HeadBone tags off, the ShoulderBoneLink unlinked) and each pose is set on
-//      its bones' LocalRotation3D every frame, a screenshot a pose: tst/body_poses/<n>_<pose>.ppm
+//      its bones' LocalRotation3D every frame, a screenshot a pose: tst/body_poses/<n>_<pose>.bmp
 //  - checks the skin is closed: each face's bone (its voxel's), every edge of a bone's faces met by an even count of its
 //      faces and its joined bones' (parent, child): an odd one is open, a hole as the parts move apart (parts that only
 //      touch had their faces between them culled, the whole body is one vox: an arm raised opened the chest's side)
@@ -14,7 +14,7 @@
 //      edges can't reach): only a hint, a narrow gap between an arm and the chest is one too
 //  - logs the bones (role, parent, position), the cracks and holes a pose
 // tst: body_weights, the same poses with the skin painted by bone (paint_weights, bone.vert: a colour a bone, mixed at
-//  joints by weight), to see which bone moves each part of the body and its clothes: tst/body_weights/<n>_<pose>.ppm
+//  joints by weight), to see which bone moves each part of the body and its clothes: tst/body_weights/<n>_<pose>.bmp
 //  - bash bsh/poses.sh --weights, then tst/body_weights.png
 //  - a clothes voxel's colour should be the body part's under it: a sleeve the arm's, the shorts' legs the thighs'
 //  - the body_poses checks too: the clothes' parts crawling along them (combine_parts_resolve) left 242 open edges
@@ -556,7 +556,7 @@ byte zox_tst_body_poses_ready(ecs* world) {
     }
     if (zox_tst_poses_frames == zox_tst_poses_settle) {
         char name[128];
-        snprintf(name, sizeof(name), "%s/%02i_%s.ppm", zox_tst_poses_painted ? "body_weights" : "body_poses",
+        snprintf(name, sizeof(name), "%s/%02i_%s.bmp", zox_tst_poses_painted ? "body_weights" : "body_poses",
             zox_tst_poses_index, pose->name);
         snprintf(zox_tst_poses_files[zox_tst_poses_index], sizeof(zox_tst_poses_files[0]), "%s", zox_tst_path(name));
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%.255s", zox_tst_poses_files[zox_tst_poses_index]);
@@ -567,19 +567,9 @@ byte zox_tst_body_poses_ready(ecs* world) {
     return 0;
 }
 
-static inline void zox_tst_poses_save_ppm(const char* path, const byte* pixels, int2 size) {
-    FILE* file = fopen(path, "wb");
-    if (!file) {
-        return;
-    }
-    fprintf(file, "P6\n%i %i\n255\n", size.x, size.y);
-    fwrite(pixels, 1, (size_t) size.x * size.y * 3, file);
-    fclose(file);
-}
-
 // the background patches inside a view the flood from its edges can't reach, painted magenta
 static inline int zox_tst_poses_holes(byte* pixels, int2 size, int2 corner, int2 view, byte* reached, int* stack) {
-    #define zox_tst_poses_gray(x, y) (zox_tst_pixel_difference(zox_tst_ppm_pixel(pixels, size, x, y), zox_tst_poses_background) <= 24)
+    #define zox_tst_poses_gray(x, y) (zox_tst_pixel_difference(zox_tst_pixel(pixels, size, x, y), zox_tst_poses_background) <= 24)
     memset(reached, 0, (size_t) view.x * view.y);
     int top = 0;
     for (int x = 0; x < view.x; x++) {
@@ -620,7 +610,7 @@ static inline int zox_tst_poses_holes(byte* pixels, int2 size, int2 corner, int2
         for (int x = 0; x < view.x; x++) {
             if (!reached[y * view.x + x] && zox_tst_poses_gray(corner.x + x, corner.y + y)) {
                 holes++;
-                byte* p = (byte*) zox_tst_ppm_pixel(pixels, size, corner.x + x, corner.y + y);
+                byte* p = (byte*) zox_tst_pixel(pixels, size, corner.x + x, corner.y + y);
                 p[0] = 255;
                 p[1] = 0;
                 p[2] = 255;
@@ -635,7 +625,7 @@ void zox_tst_body_poses_check(ecs* world) {
     int total = 0, posed_with_holes = 0;
     for (int i = 0; i < zox_tst_poses_count; i++) {
         int2 size;
-        byte* pixels = zox_tst_load_ppm(zox_tst_poses_files[i], &size);
+        byte* pixels = zox_load_bmp(zox_tst_poses_files[i], &size);
         zox_tst_check(pixels, "no screenshot for pose [%s]", zox_tst_poses[i].name);
         if (!pixels) {
             continue;
@@ -650,7 +640,7 @@ void zox_tst_body_poses_check(ecs* world) {
             holes[v] = zox_tst_poses_holes(pixels, size, corner, view, reached, stack);
             pose_holes += holes[v];
         }
-        zox_tst_poses_save_ppm(zox_tst_poses_files[i], pixels, size);
+        zox_save_bmp(zox_tst_poses_files[i], pixels, size);
         free(stack);
         free(reached);
         free(pixels);

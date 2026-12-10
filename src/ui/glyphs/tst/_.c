@@ -4,7 +4,7 @@
 // tst: font_glyphs_fill, every glyph of the font at 32 and 64 pixels against its outline geometry
 //  - pixels more than 1.5 from a line are filled if inside the glyph (font_winding), air if outside
 //  - glyphs of lines only (an end no other segment meets) fill nothing
-//  - saves tst/font_fill.ppm, the glyphs in a grid, to look at
+//  - saves tst/font_fill.bmp, the glyphs in a grid, to look at
 //  - run: bash bsh/tst.sh font_glyphs_fill
 #define zox_tst_fill_air ((color) { 0, 0, 0, 0 })
 #define zox_tst_fill_line ((color) { 255, 0, 0, 255 })
@@ -110,16 +110,17 @@ void zox_tst_font_fill_check(ecs* world) {
 }
 
 void zox_tst_fill_save(const char* path, const color* grid, int2 size) {
-    FILE* file = fopen(path, "wb");
-    if (!file) {
+    byte* rgb = malloc((size_t) size.x * size.y * 3);
+    if (!rgb) {
         return;
     }
-    fprintf(file, "P6\n%i %i\n255\n", size.x, size.y);
     for (int i = 0; i < size.x * size.y; i++) {
-        const byte rgb[3] = { grid[i].r, grid[i].g, grid[i].b };
-        fwrite(rgb, 1, 3, file);
+        rgb[i * 3] = grid[i].r;
+        rgb[i * 3 + 1] = grid[i].g;
+        rgb[i * 3 + 2] = grid[i].b;
     }
-    fclose(file);
+    zox_save_bmp(path, rgb, size);
+    free(rgb);
 }
 
 byte zox_tst_font_glyphs_fill_ready(ecs* world) {
@@ -171,7 +172,7 @@ void zox_tst_font_glyphs_fill_check(ecs* world) {
             zox_log("[tst] font_glyphs_fill glyph [%i] has [%i] pixels filled wrong", f, glyph_wrong);
         }
     }
-    zox_tst_fill_save(zox_tst_path("font_fill.ppm"), grid, grid_size);
+    zox_tst_fill_save(zox_tst_path("font_fill.bmp"), grid, grid_size);
     free(grid);
     free(data);
     zox_log("[tst] [metric] font_glyphs_fill [%i] glyphs, [%i] filled wrong, [%i] pixels", glyphs, wrong_glyphs, wrong_pixels);

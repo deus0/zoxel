@@ -3,7 +3,7 @@
 //  (AutoHide on each bar, ui_poke), the panel itself stays, fitting its shown bars; the soul (level) bar never hides
 //  - its stats filled (nothing regenerates), waits for every bar to hide, shrunk to nothing
 //  - hurts the player: its health bar shows again at full size, the others stay hidden
-//  - saves tst/statbars_hide.ppm idle (the panel fit to its soul bar)
+//  - saves tst/statbars_hide.bmp idle (the panel fit to its soul bar)
 //  - run: bash bsh/tst.sh statbars_hide
 byte zox_tst_hide_stage = 0;
 double zox_tst_hide_time = 0;
@@ -93,7 +93,7 @@ byte zox_tst_statbars_hide_ready(ecs* world) {
         if (zox_tst_hide_bars && hidden == zox_tst_hide_bars) {
             zox_tst_hide_hid = 1;
             zox_tst_hide_height_idle = zox_getv(zox_get_child_by_id(world, panel, zox_id(WindowBody)), LayoutSize).y;
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("statbars_hide.ppm"));
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("statbars_hide.bmp"));
             zox_tst_hide_bar_height = zox_valid(health) ? zox_getv(health, LayoutSize).y : 0;
             zox_tst_hide_health_index = zox_valid(health) && zox_has(health, ChildIndex) ? zox_getv(health, ChildIndex) : -1;
             // hurt: its health changes, its bar pokes itself

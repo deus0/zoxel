@@ -88,7 +88,7 @@ byte zox_tst_glow_view_ready(ecs* world) {
                 }
             }
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("glow_view.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("glow_view.bmp"));
         zox_tst_gview_stage = 3;
         return 0;
     }
@@ -99,14 +99,14 @@ byte zox_tst_glow_view_ready(ecs* world) {
 void zox_tst_glow_view_check(ecs* world) {
     (void) world;
     int2 size;
-    byte* image = zox_tst_load_ppm(zox_tst_path("glow_view.ppm"), &size);
-    zox_tst_check(image, "glow_view.ppm wasn't saved");
+    byte* image = zox_load_bmp(zox_tst_path("glow_view.bmp"), &size);
+    zox_tst_check(image, "glow_view.bmp wasn't saved");
     if (!image) {
         return;
     }
     int r = 0, g = 0, b = 0, count = 0;
     for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) {
-        const byte* p = zox_tst_ppm_pixel(image, size, size.x / 2 + i, size.y / 2 + j);
+        const byte* p = zox_tst_pixel(image, size, size.x / 2 + i, size.y / 2 + j);
         r += p[0];
         g += p[1];
         b += p[2];

@@ -71,7 +71,7 @@ byte zox_tst_ui3_overlap_ready(ecs* world) {
         if (!ready) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("ui3_overlap.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("ui3_overlap.bmp"));
         zox_tst_uo_shot = 1;
         return 0;
     }
@@ -79,8 +79,8 @@ byte zox_tst_ui3_overlap_ready(ecs* world) {
         return 0;
     }
     zox_tst_uo_shot = 0;
-    zox_tst_uo_green[round] = zox_tst_u3_pixels(zox_tst_path("ui3_overlap.ppm"), 1);
-    zox_tst_uo_red[round] = zox_tst_u3_pixels(zox_tst_path("ui3_overlap.ppm"), 0);
+    zox_tst_uo_green[round] = zox_tst_u3_pixels(zox_tst_path("ui3_overlap.bmp"), 1);
+    zox_tst_uo_red[round] = zox_tst_u3_pixels(zox_tst_path("ui3_overlap.bmp"), 0);
     if (zox_tst_uo_green[round] <= 200 && zox_tst_uo_frames < 16) {
         zox_tst_uo_frames++;
         return 0;

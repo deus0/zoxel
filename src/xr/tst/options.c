@@ -7,7 +7,7 @@
 //  - RB: the next tab shown, the selection on its button; LB: back (navigation_tabs_system)
 //  - B: the window's close button, the main menu again (cancel_menu_system)
 //  - a selection never hidden long (a tab's hidden elements, or scrolled out of its list)
-//  - run: bash bsh/tst.sh xr_options (screenshot: the window, a slider selected, xr_options.ppm)
+//  - run: bash bsh/tst.sh xr_options (screenshot: the window, a slider selected, xr_options.bmp)
 int zox_tst_xr_options_stage = 0;
 int zox_tst_xr_options_frames = 0;
 byte zox_tst_xr_options_menu3 = 0;
@@ -132,7 +132,7 @@ byte zox_tst_xr_options_ready(ecs* world) {
                 xr_sim_script_stick = float2_zero;
                 zox_tst_xr_options_setting = zox_get_link(world, target, SettingLink);
                 zox_tst_xr_options_before = zox_tst_xr_options_value(world, zox_tst_xr_options_setting);
-                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_options.ppm"));
+                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_options.bmp"));
                 zox_tst_xr_options_next();
                 return 0;
             }

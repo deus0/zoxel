@@ -2,7 +2,7 @@
 //  - the start menu is a 3D label; A on the right controller (scripted) switches the device mode to the
 //      controllers (gamepad) and opens the main menu, a 3D list (Canvas3) among the canvas's children
 //  - navigation selects its first button; the right stick down (the navigating hand) moves it to the next
-//  - screenshots it (tst/xr_menu.ppm): the panel ahead in both eyes, and the start label before (tst/xr_start.ppm)
+//  - screenshots it (tst/xr_menu.bmp): the panel ahead in both eyes, and the start label before (tst/xr_start.bmp)
 //  - run: bash bsh/tst.sh xr_menu
 int zox_tst_xr_menu_stage = 0;
 int zox_tst_xr_menu_frames = 0;
@@ -31,10 +31,10 @@ byte zox_tst_xr_menu_ready(ecs* world) {
     switch (zox_tst_xr_menu_stage) {
         case 0:
             zox_tst_waiting = "the start menu";
-            // its shot (tst/xr_start.ppm), the start label as the 2D one, a 3D twin
+            // its shot (tst/xr_start.bmp), the start label as the 2D one, a 3D twin
             if (zox_tst_xr_menu_frames == 25 && zox_valid(zox_get_link(world, player, MenuStart))) {
-                remove(zox_tst_path("xr_start.ppm"));
-                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_start.ppm"));
+                remove(zox_tst_path("xr_start.bmp"));
+                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_start.bmp"));
             }
             if (zox_valid(zox_get_link(world, player, MenuStart)) && zox_tst_xr_menu_frames > 30) {
                 xr_sim_head_euler = float3_zero;
@@ -72,8 +72,8 @@ byte zox_tst_xr_menu_ready(ecs* world) {
         case 4:
             zox_tst_waiting = "the screenshot";
             if (zox_tst_xr_menu_frames == 60) {
-                remove(zox_tst_path("xr_menu.ppm"));
-                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_menu.ppm"));
+                remove(zox_tst_path("xr_menu.bmp"));
+                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_menu.bmp"));
             }
             return zox_tst_xr_menu_frames > 60 && !zox_screenshot_request[0];
     }
@@ -101,10 +101,10 @@ void zox_tsts_xr_menu(ecs* world) {
 //  - A on the start menu, A on the main menu's first button (New Game: tests have no saves), in with the
 //      defaults (no realm menu, 3D huds have no text input)
 //  - loading: the view dark (load_dark, the camera's CameraLids) with a 3D "Loading" label ahead (a Canvas3), each eye black but for it
-//      (tst/xr_load.ppm); gone and lit once playing; the eyes closing and opening over frames, not cut
-//  - closing: the lids in from the top and bottom, the world between (tst/xr_lids.ppm)
+//      (tst/xr_load.bmp); gone and lit once playing; the eyes closing and opening over frames, not cut
+//  - closing: the lids in from the top and bottom, the world between (tst/xr_lids.bmp)
 //  - the eyes don't open before the camera's on the body (it teleports there: a pop)
-//  - playing: the game state, the xr camera still the one rendering, both eyes drawing (tst/xr_play.ppm)
+//  - playing: the game state, the xr camera still the one rendering, both eyes drawing (tst/xr_play.bmp)
 //  - run: bash bsh/tst.sh xr_play
 int zox_tst_xr_play_stage = 0;
 int zox_tst_xr_play_frames = 0;
@@ -140,11 +140,11 @@ byte zox_tst_xr_realm_enter(ecs* world, entity canvas, int f) {
         zox_getv(target, ClickEvent) == &button_event_menu_realm_confirm);
     xr_sim_script_stick = on_enter || f % 16 >= 3 ? float2_zero : (float2) { 0, -1 };
     xr_sim_script_a = on_enter && f % 30 >= 20 && f % 30 < 24;
-    // a shot of it, Enter selected (tst/xr_realm.ppm)
+    // a shot of it, Enter selected (tst/xr_realm.bmp)
     static byte shot = 0;
     if (on_enter && !shot && !zox_screenshot_request[0]) {
         shot = 1;
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_realm.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_realm.bmp"));
     }
     return 1;
 }
@@ -167,8 +167,8 @@ byte zox_tst_xr_play_ready(ecs* world) {
                 zox_tst_xr_play_fade_in++;
                 if (!zox_tst_xr_play_lids_shot && darkness < 0.3f && !zox_screenshot_request[0]) {
                     zox_tst_xr_play_lids_shot = 1;
-                    remove(zox_tst_path("xr_lids.ppm"));
-                    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_lids.ppm"));
+                    remove(zox_tst_path("xr_lids.bmp"));
+                    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_lids.bmp"));
                 }
             } else if (darkness < zox_tst_xr_play_darkness) {
                 zox_tst_xr_play_opened_early += !xr_body_head(world, xr_camera);
@@ -213,8 +213,8 @@ byte zox_tst_xr_play_ready(ecs* world) {
                         free(text);
                     }
                     if (zox_getv(xr_camera, CameraLids) >= 1 && ++zox_tst_xr_play_load_shot == 10) {
-                        remove(zox_tst_path("xr_load.ppm"));
-                        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_load.ppm"));
+                        remove(zox_tst_path("xr_load.bmp"));
+                        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_load.bmp"));
                     }
                 }
             }
@@ -226,8 +226,8 @@ byte zox_tst_xr_play_ready(ecs* world) {
         case 3:
             zox_tst_waiting = "the screenshot";
             if (zox_tst_xr_play_frames == 120) {
-                remove(zox_tst_path("xr_play.ppm"));
-                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_play.ppm"));
+                remove(zox_tst_path("xr_play.bmp"));
+                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_play.bmp"));
             }
             return zox_tst_xr_play_frames > 120 && !zox_screenshot_request[0];
     }
@@ -240,7 +240,7 @@ static inline void zox_tst_xr_dark_eye(const byte* pixels, int2 size, int eye, f
     int blacks = 0, lits = 0;
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < half; x++) {
-            const byte* p = zox_tst_ppm_pixel(pixels, size, x + eye * half, y);
+            const byte* p = zox_tst_pixel(pixels, size, x + eye * half, y);
             const int sum = p[0] + p[1] + p[2];
             blacks += sum < 12;
             lits += sum > 60;
@@ -259,16 +259,16 @@ void zox_tst_xr_play_check(ecs* world) {
     zox_tst_check(zox_tst_xr_play_opened_early == 0, "the eyes opened before the camera was on the body [%i frames]", zox_tst_xr_play_opened_early);
     {
         int2 size;
-        byte* pixels = zox_tst_load_ppm(zox_tst_path("xr_lids.ppm"), &size);
-        zox_tst_check(pixels != NULL, "no screenshot tst/xr_lids.ppm (the eyes closing)");
+        byte* pixels = zox_load_bmp(zox_tst_path("xr_lids.bmp"), &size);
+        zox_tst_check(pixels != NULL, "no screenshot tst/xr_lids.bmp (the eyes closing)");
         if (pixels) {
             // the left eye: its top and bottom rows black, its middle the world
             const int half = size.x / 2;
             int top_black = 0, bottom_black = 0, middle_lit = 0;
             for (int x = half / 4; x < half * 3 / 4; x++) {
-                const byte* t = zox_tst_ppm_pixel(pixels, size, x, size.y - 2);
-                const byte* b = zox_tst_ppm_pixel(pixels, size, x, 1);
-                const byte* m = zox_tst_ppm_pixel(pixels, size, x, size.y / 2);
+                const byte* t = zox_tst_pixel(pixels, size, x, size.y - 2);
+                const byte* b = zox_tst_pixel(pixels, size, x, 1);
+                const byte* m = zox_tst_pixel(pixels, size, x, size.y / 2);
                 top_black += t[0] + t[1] + t[2] < 12;
                 bottom_black += b[0] + b[1] + b[2] < 12;
                 middle_lit += m[0] + m[1] + m[2] >= 12;
@@ -285,8 +285,8 @@ void zox_tst_xr_play_check(ecs* world) {
     zox_tst_check(!zox_valid(zox_get_child_by_id(world, zox_get_link(world, zox_players[0], CanvasLink), zox_id(LoadUI))), "the load ui is up playing");
     {
         int2 size;
-        byte* pixels = zox_tst_load_ppm(zox_tst_path("xr_load.ppm"), &size);
-        zox_tst_check(pixels != NULL, "no screenshot tst/xr_load.ppm");
+        byte* pixels = zox_load_bmp(zox_tst_path("xr_load.bmp"), &size);
+        zox_tst_check(pixels != NULL, "no screenshot tst/xr_load.bmp");
         if (pixels) {
             for (int i = 0; i < 2; i++) {
                 float black, lit;
@@ -300,8 +300,8 @@ void zox_tst_xr_play_check(ecs* world) {
     }
     zox_tst_check(main_cameras[0] == xr_camera, "the main camera isn't the xr camera");
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path("xr_play.ppm"), &size);
-    zox_tst_check(pixels != NULL, "no screenshot tst/xr_play.ppm");
+    byte* pixels = zox_load_bmp(zox_tst_path("xr_play.bmp"), &size);
+    zox_tst_check(pixels != NULL, "no screenshot tst/xr_play.bmp");
     if (!pixels) {
         return;
     }
@@ -310,7 +310,7 @@ void zox_tst_xr_play_check(ecs* world) {
     for (int y = 0; y < size.y; y++) {
         for (int x = 0; x < half; x++) {
             for (int i = 0; i < 2; i++) {
-                const byte* p = zox_tst_ppm_pixel(pixels, size, x + i * half, y);
+                const byte* p = zox_tst_pixel(pixels, size, x + i * half, y);
                 drawn[i] += abs(p[0] - xr_clear_color.r) + abs(p[1] - xr_clear_color.g) + abs(p[2] - xr_clear_color.b) > 12;
             }
         }

@@ -8,7 +8,7 @@
 //  - then the sun from in front (behind the quads): both faces ambient only (0.2), much darker
 //  - checks: both drawn, the left brighter than the right in the sun, both darker with the sun behind them
 //  - run: bash bsh/tst.sh lit_mesh (and --vulkan: the same checks on the other backend)
-const char* zox_tst_lit_files[2] = { "lit_mesh_sun.ppm", "lit_mesh_shade.ppm" };
+const char* zox_tst_lit_files[2] = { "lit_mesh_sun.bmp", "lit_mesh_shade.bmp" };
 byte zox_tst_lit_stage = 0;
 int zox_tst_lit_frames = 0;
 entity zox_tst_lit_mesh = 0;
@@ -100,7 +100,7 @@ static inline int zox_tst_lit_at(const byte* pixels, int2 size, float x, float y
     const int cx = (int) (x * (size.x - 1)), cy = (int) (y * (size.y - 1));
     int sum = 0;
     for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
-        const byte* p = zox_tst_ppm_pixel(pixels, size, int_max(0, int_min(size.x - 1, cx + i)), int_max(0, int_min(size.y - 1, cy + j)));
+        const byte* p = zox_tst_pixel(pixels, size, int_max(0, int_min(size.x - 1, cx + i)), int_max(0, int_min(size.y - 1, cy + j)));
         sum += p[0] + p[1] + p[2];
     }
     return sum / 25;
@@ -112,7 +112,7 @@ void zox_tst_lit_mesh_check(ecs* world) {
     int2 sizes[2];
     byte* images[2];
     for (byte i = 0; i < 2; i++) {
-        images[i] = zox_tst_load_ppm(zox_tst_path(zox_tst_lit_files[i]), &sizes[i]);
+        images[i] = zox_load_bmp(zox_tst_path(zox_tst_lit_files[i]), &sizes[i]);
         zox_tst_check(images[i], "[%s] wasn't saved", zox_tst_lit_files[i]);
     }
     if (images[0] && images[1]) {

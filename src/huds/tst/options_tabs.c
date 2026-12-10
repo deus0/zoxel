@@ -6,7 +6,7 @@
 //  - then inputs, world, game and video again, each clicked and shown (settings crashed opening them)
 //  - first every slider loaded out of its bounds (a settings file from another version: it crashed): kept in them
 //  - every setting is on exactly one tab, of exactly one type (its tag)
-//  - tst/options_tabs.ppm: the menu on its sound tab, to look at
+//  - tst/options_tabs.bmp: the menu on its sound tab, to look at
 //  - run: bash bsh/tst.sh options_tabs
 byte zox_tst_otabs_stage = 0;
 int zox_tst_otabs_frames = 0;
@@ -261,8 +261,8 @@ byte zox_tst_options_tabs_ready(ecs* world) {
         const int rows = zox_tst_otabs_rows(world, options, zox_id(SettingTabSound), "sound");
         zox_tst_otabs_shown(world, options, zox_id(SettingTabSound), "sound");
         zox_tst_check(rows == 3, "the sound tab shows [%i] settings, not its 3 (Volume, Music, SFX)", rows);
-        // to look at: tst/options_tabs.ppm
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("options_tabs.ppm"));
+        // to look at: tst/options_tabs.bmp
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("options_tabs.bmp"));
         zox_tst_otabs_stage = 4;
         return 0;
     }

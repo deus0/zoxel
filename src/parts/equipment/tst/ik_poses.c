@@ -3,7 +3,7 @@
 //  - bash bsh/ik_poses.sh, then look at tst/ik_poses.png (a row a pose, 4 views: +z, +x, -z, above)
 //  - the body_views setup (a character of the player's kind in the void, 4 viewport cameras); its animations left on,
 //      the rig's inputs set a pose: the arms' IKTarget (held, IKHeld), IKTargetRotation, the skeleton's SpineLean and
-//      HipsShift, its feet planted (PlantFeet); a screenshot a pose: tst/ik_poses/<n>_<pose>.ppm
+//      HipsShift, its feet planted (PlantFeet); a screenshot a pose: tst/ik_poses/<n>_<pose>.bmp
 //  - checks each pose: a held hand on its target; the feet where they stood at rest (planted, on the ground) leaning
 //      and crouching; crouched the hips lower and the knees bent ahead (not back, nor out); leaning the neck went the
 //      lean's way
@@ -211,7 +211,7 @@ byte zox_tst_ik_poses_ready(ecs* world) {
     }
     if (zox_tst_ik_poses_frames == zox_tst_ik_poses_settle) {
         char name[128];
-        snprintf(name, sizeof(name), "ik_poses/%02i_%s.ppm", zox_tst_ik_poses_index, pose->name);
+        snprintf(name, sizeof(name), "ik_poses/%02i_%s.bmp", zox_tst_ik_poses_index, pose->name);
         snprintf(zox_tst_ik_poses_files[zox_tst_ik_poses_index], sizeof(zox_tst_ik_poses_files[0]), "%s", zox_tst_path(name));
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%.255s", zox_tst_ik_poses_files[zox_tst_ik_poses_index]);
     } else if (zox_tst_ik_poses_frames > zox_tst_ik_poses_settle && !zox_screenshot_request[0]) {
@@ -243,7 +243,7 @@ void zox_tst_ik_poses_check(ecs* world) {
             zox_tst_check(fabsf(neck.x) > 0.03f, "[%s] leaning to the side the neck didn't go aside [%f]", pose->name, neck.x);
         }
         int2 size;
-        byte* pixels = zox_tst_load_ppm(zox_tst_ik_poses_files[i], &size);
+        byte* pixels = zox_load_bmp(zox_tst_ik_poses_files[i], &size);
         zox_tst_check(pixels, "no screenshot for ik pose [%s]", pose->name);
         free(pixels);
     }

@@ -2,7 +2,7 @@
 //  - a camera is all it needs: spawns its own viewport camera (the renderer fixture in geometry's own build), then
 //    zox_tst_lines_render_count lines in front of it in one zox_bulk_spawn (it tests drawing them, not spawning), waits a few frames
 //  - this frame drew at least them (line3D_drawn), in a draw a camera, not a draw a line (line3D_draw_calls)
-//  - saves a screenshot to tst/lines_render.ppm, to look at them
+//  - saves a screenshot to tst/lines_render.bmp, to look at them
 //  - logs the lines drawn and draws (builds with zox_disable_instancing draw a line at a time)
 //  - run: bash bsh/tst.sh lines_render
 extern char zox_screenshot_request[256];
@@ -49,8 +49,8 @@ byte zox_tst_lines_render_ready(ecs* world) {
     zox_tst_lines_render_frame++;
     zox_tst_waiting = "the lines to render";
     if (zox_tst_lines_render_frame == zox_tst_lines_render_frames) {
-        // a look at them: tst/lines_render.ppm
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("lines_render.ppm"));
+        // a look at them: tst/lines_render.bmp
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("lines_render.bmp"));
     }
     return zox_tst_lines_render_frame > zox_tst_lines_render_frames && !zox_screenshot_request[0];
 }

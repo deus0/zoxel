@@ -1,7 +1,7 @@
 // tst: model_views, spawns one of the realm's models up in the sky and looks at it from 4 viewports
 //  - runs on the main menu: spawns and generates a realm of its own, no player or terrain
-//  - for looking at a model: bash bsh/tst.sh model_views, then look at tst/model_views.ppm, or
-//      tst/models/<model name>.ppm (kept per model, to compare them)
+//  - for looking at a model: bash bsh/tst.sh model_views, then look at tst/model_views.bmp, or
+//      tst/models/<model name>.bmp (kept per model, to compare them)
 //      (top left +z, top right +x, bottom left -z, bottom right above at an angle)
 //  - zox_tst_model=<name> picks the model whose realm entity's name holds it, i.e. zox_tst_model=sword
 //      (the realm's models are logged), else the first one
@@ -14,13 +14,13 @@
 //      (fails if a viewport's camera didn't draw it, or one camera's clear wiped the others)
 //  - render code it leans on: spawn_viewport_camera, camera_look_at, viewport_grid_cell, zox_gpu_clear_rect
 // tst: instance_views, the same views of the model drawn instanced (vox_instance_render_system, its own shader:
-//  slimes and characters), tst/instance_views.ppm; both compared across backends by bsh/compare_backends.sh
+//  slimes and characters), tst/instance_views.bmp; both compared across backends by bsh/compare_backends.sh
 extern char zox_screenshot_request[256];
 #define zox_tst_model_views_count 4
-const char* zox_tst_model_views_empty_file = "model_views_empty.ppm";
-const char* zox_tst_model_views_file = "model_views.ppm";
+const char* zox_tst_model_views_empty_file = "model_views_empty.bmp";
+const char* zox_tst_model_views_file = "model_views.bmp";
 byte zox_tst_model_views_instanced = 0;     // instance_views: each view's copy an instance renderer of the mesh
-char zox_tst_model_views_model_file[192] = "";    // models/<name>.ppm, a copy kept per model
+char zox_tst_model_views_model_file[192] = "";    // models/<name>.bmp, a copy kept per model
 const char* zox_tst_model_views_names[zox_tst_model_views_count] = { "+z", "+x", "-z", "above" };
 byte zox_tst_model_views_stage = 0;
 int zox_tst_model_views_frames = 0;
@@ -50,7 +50,7 @@ entity zox_tst_model_views_mesh_of(ecs* world, entity e) {
     return mesh;
 }
 
-// a model's file: models/<its entity name without the _<id> on the end>.ppm
+// a model's file: models/<its entity name without the _<id> on the end>.bmp
 void zox_tst_model_views_file_name(const char* name, char* out, size_t out_size) {
     char base[128];
     snprintf(base, sizeof(base), "%s", name);
@@ -65,7 +65,7 @@ void zox_tst_model_views_file_name(const char* name, char* out, size_t out_size)
             *underscore = 0;
         }
     }
-    snprintf(out, out_size, "models/%s.ppm", base);
+    snprintf(out, out_size, "models/%s.bmp", base);
 }
 
 
@@ -339,8 +339,8 @@ void zox_tst_model_views_check(ecs* world) {
     }
     int2 size_empty;
     int2 size;
-    byte* empty = zox_tst_load_ppm(zox_tst_path(zox_tst_model_views_empty_file), &size_empty);
-    byte* pixels = zox_tst_load_ppm(zox_tst_path(zox_tst_model_views_file), &size);
+    byte* empty = zox_load_bmp(zox_tst_path(zox_tst_model_views_empty_file), &size_empty);
+    byte* pixels = zox_load_bmp(zox_tst_path(zox_tst_model_views_file), &size);
     zox_tst_check(empty, "no empty views screenshot [%s]", zox_tst_path(zox_tst_model_views_empty_file));
     zox_tst_check(pixels, "no model views screenshot [%s]", zox_tst_path(zox_tst_model_views_file));
     // kept by the model's name too
@@ -383,7 +383,7 @@ void zox_tst_model_views_check(ecs* world) {
 
 byte zox_tst_instance_views_ready(ecs* world) {
     zox_tst_model_views_instanced = 1;
-    zox_tst_model_views_empty_file = "instance_views_empty.ppm";
-    zox_tst_model_views_file = "instance_views.ppm";
+    zox_tst_model_views_empty_file = "instance_views_empty.bmp";
+    zox_tst_model_views_file = "instance_views.bmp";
     return zox_tst_model_views_ready(world);
 }

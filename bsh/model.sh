@@ -12,7 +12,7 @@ code=$?
 echo "${output}" | grep -a "realm models\|looking at\|saved\|PASSED\|FAIL\|exit \[\|build failed"
 saved=$(echo "${output}" | grep -aoP "\[tst\] saved \[\K[^\]]+" | tail -1)
 if [[ -n "${saved}" && -f "${saved}" ]]; then
-    png="${saved%.ppm}.png"
+    png="${saved%.bmp}.png"
     if command -v convert > /dev/null; then
         convert "${saved}" "${png}" && echo "> ${png}"
     else

@@ -1,6 +1,6 @@
 // tst: particles_render, an emitter's particles are drawn where the camera looks (they went undrawn on vulkan)
-//  - in a game: a screenshot of the view (tst/particles_render_before.ppm), then an emitter of bright magenta
-//    particles just in front of the camera, a few frames, another (tst/particles_render.ppm)
+//  - in a game: a screenshot of the view (tst/particles_render_before.bmp), then an emitter of bright magenta
+//    particles just in front of the camera, a few frames, another (tst/particles_render.bmp)
 //  - checks: magenta pixels appear in the middle of the screen (there were none before), and the particles live
 //  - run: bash bsh/tst.sh particles_render [--vulkan]; compare backends: bash bsh/compare_backends.sh
 extern char zox_screenshot_request[256];
@@ -27,14 +27,14 @@ float zox_tst_particles_alpha(ecs* world) {
 // pixels magenta (or blended magenta) in the middle half of the screen
 int zox_tst_particles_render_magenta(const char* file) {
     int2 size;
-    byte* pixels = zox_tst_load_ppm(zox_tst_path(file), &size);
+    byte* pixels = zox_load_bmp(zox_tst_path(file), &size);
     if (!pixels) {
         return -1;
     }
     int count = 0;
     for (int y = size.y / 4; y < size.y * 3 / 4; y++) {
         for (int x = size.x / 4; x < size.x * 3 / 4; x++) {
-            const byte* p = zox_tst_ppm_pixel(pixels, size, x, y);
+            const byte* p = zox_tst_pixel(pixels, size, x, y);
             // magenta, or see through magenta over the world (particles fade, sys/fade.c): red and blue well over green
             count += p[0] > p[1] + 50 && p[2] > p[1] + 50 && abs(p[0] - p[2]) < 40;
         }
@@ -50,7 +50,7 @@ byte zox_tst_particles_render_ready(ecs* world) {
     zox_tst_particles_render_frame++;
     zox_tst_waiting = "the particles to render";
     if (zox_tst_particles_render_frame == 1) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("particles_render_before.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("particles_render_before.bmp"));
     } else if (zox_tst_particles_render_frame == zox_tst_particles_render_spawn_frame) {
         // just in front of the camera, along its ray through the middle of the screen
         const entity camera = zox_get_link(world, dbg_player, CameraLink);
@@ -64,14 +64,14 @@ byte zox_tst_particles_render_ready(ecs* world) {
     } else if (zox_tst_particles_render_frame == zox_tst_particles_render_shot_frame) {
         zox_tst_particles_render_alpha = zox_tst_particles_alpha(world);
         zox_tst_particles_render_age = zox_current_time - zox_tst_particles_render_spawned;
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("particles_render.ppm"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("particles_render.bmp"));
     }
     return zox_tst_particles_render_frame > zox_tst_particles_render_shot_frame && !zox_screenshot_request[0];
 }
 
 void zox_tst_particles_render_check(ecs* world) {
-    const int before = zox_tst_particles_render_magenta("particles_render_before.ppm");
-    const int after = zox_tst_particles_render_magenta("particles_render.ppm");
+    const int before = zox_tst_particles_render_magenta("particles_render_before.bmp");
+    const int after = zox_tst_particles_render_magenta("particles_render.bmp");
     zox_log("[tst] [metric] particles_render magenta pixels before [%i] after [%i] particles [%i], their fade [%.2f] after [%.2f]s",
         before, after, zox_count_types(Particle3D), zox_tst_particles_render_alpha, zox_tst_particles_render_age);
     zox_tst_check(before >= 0 && after >= 0, "a screenshot wasn't saved");

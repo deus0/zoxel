@@ -457,7 +457,7 @@ run_game() {
     return ${code}
 }
 
-# the aesthetic tests' shots (tst/aesthetic/*.ppm) to doc/screenshot/*.jpg, half size
+# the aesthetic tests' shots (tst/aesthetic/*.bmp) to doc/screenshot/*.jpg, half size
 aesthetic_convert() {
     if ! command -v magick > /dev/null; then
         echo "    !! no magick (imagemagick), captures stay in ${log_dir}/"
@@ -470,11 +470,11 @@ aesthetic_convert() {
         return
     fi
     mkdir -p "${root}/doc/screenshot"
-    local ppm
-    for ppm in "${log_dir}"/aesthetic/*.ppm; do
-        [[ -f "${ppm}" ]] || continue
-        local jpg="${root}/doc/screenshot/$(basename "${ppm}" .ppm).jpg"
-        magick "${ppm}" -resize 50% -quality 88 "${jpg}" && echo "    + ${jpg#${root}/}"
+    local bmp
+    for bmp in "${log_dir}"/aesthetic/*.bmp; do
+        [[ -f "${bmp}" ]] || continue
+        local jpg="${root}/doc/screenshot/$(basename "${bmp}" .bmp).jpg"
+        magick "${bmp}" -resize 50% -quality 88 "${jpg}" && echo "    + ${jpg#${root}/}"
     done
 }
 
@@ -656,7 +656,7 @@ if [[ "${name}" != "all" ]]; then
     tsts=("${name}")
 else
     # README captures are run on demand through bsh/tools/view_town.sh and view_particles.sh; home_door_glow is a
-    #   tool, a whole game to check by hand (tst dark_last_step is its minimal case); screenshot only captures a view
+    #   tool, a whole game to check by hand (tst dark_last_step is its minimal case); screenshot is bsh/tools/screenshot.sh
     # a paired test's client runs beside it, not alone
     partners=()
     for paired in "${paired_tests[@]}"; do

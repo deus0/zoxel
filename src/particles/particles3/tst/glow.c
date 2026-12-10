@@ -2,13 +2,13 @@
 //  warm colour side by side, the left's particles at brightness 1, the right's at 3 (an emitter's Brightness, given to
 //  what it spawns, sys/emit.c)
 //  - the menu's camera in a black void (zox_tst_lids_make_void), up in an empty sky, the emitters 1.5 in front of it
-//  - views: clamp (tst/particle_glow/clamp.ppm), then bloom on (bloom.ppm), to look at
+//  - views: clamp (tst/particle_glow/clamp.bmp), then bloom on (bloom.bmp), to look at
 //  - checks: the right's lit pixels brighter than the left's, by over 1.3x (128 64 20 at 3 clips to 255 192 60)
 //  - run: bash bsh/tst.sh particle_glow [--vulkan]
 byte zox_tst_pglow_stage = 0;
 int zox_tst_pglow_frames = 0;
 entity zox_tst_pglow_emitters[2] = { 0 };
-const char* zox_tst_pglow_files[2] = { "clamp.ppm", "bloom.ppm" };
+const char* zox_tst_pglow_files[2] = { "clamp.bmp", "bloom.bmp" };
 
 byte zox_tst_particle_glow_ready(ecs* world) {
     const entity camera = main_cameras[0];
@@ -62,7 +62,7 @@ static inline int zox_tst_pglow_side(const byte* pixels, int2 size, byte right, 
     *lit = 0;
     for (int x = right ? size.x / 2 : 0; x < (right ? size.x : size.x / 2); x++) {
         for (int y = 0; y < size.y; y++) {
-            const byte* p = zox_tst_ppm_pixel(pixels, size, x, y);
+            const byte* p = zox_tst_pixel(pixels, size, x, y);
             const int v = p[0] + p[1] + p[2];
             if (v > 150) {    // over the void's noise (~54)
                 sum += v;
@@ -76,7 +76,7 @@ static inline int zox_tst_pglow_side(const byte* pixels, int2 size, byte right, 
 void zox_tst_particle_glow_check(ecs* world) {
     (void) world;
     int2 size;
-    byte* image = zox_tst_load_ppm(zox_tst_path(zox_tst_pglow_files[0]), &size);
+    byte* image = zox_load_bmp(zox_tst_path(zox_tst_pglow_files[0]), &size);
     zox_tst_check(image, "[%s] wasn't saved", zox_tst_pglow_files[0]);
     if (!image) {
         return;
