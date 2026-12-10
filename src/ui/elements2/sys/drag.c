@@ -2,6 +2,17 @@
 // if it updates, also update any childrens positions too
 // has to also move children and their children
 
+// a resized window's centre on one axis, its edge opposite the handle kept: sign 1 grows from the low edge (a right
+//  or top handle), -1 from the high one; whole pixels, so an odd change moves that edge half a pixel, back on the next
+//  odd change (alternating by its size's parity), never creeping
+static inline int drag_resize_centre(int position, int size, int resized, int sign) {
+    int edge = 2 * position - sign * size;     // twice the kept edge
+    if ((resized - size) & 1) {
+        edge += size & 1 ? 1 : -1;
+    }
+    return (edge + sign * resized) / 2;
+}
+
 void element_drag_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0 || is_log_dragging;
@@ -28,27 +39,28 @@ void element_drag_system(iter* it) {
             }
             const float2 anchor = zox_getv(e, Anchor);
             const int2 before = zox_getv(dragged, LayoutSize);
-            // a side changes one axis, a corner both; the opposite edge stays (the centre moves half the change)
+            // a side changes one axis, a corner both; the opposite edge stays (drag_resize_centre)
+            const int2 sign = { anchor.x == 0 ? -1 : anchor.x == 1 ? 1 : 0, anchor.y == 0 ? -1 : anchor.y == 1 ? 1 : 0 };
             int2 size = before;
-            int2 position = zox_getv(dragged, LayoutPosition);
-            if (anchor.x == 0 || anchor.x == 1) {
-                const int sign = anchor.x == 0 ? -1 : 1;
-                size.x = int_max(120, before.x + sign * delta->value.x);
-                position.x += sign * (size.x - before.x) / 2;
+            if (sign.x) {
+                size.x = int_max(120, before.x + sign.x * delta->value.x);
             }
-            if (anchor.y == 0 || anchor.y == 1) {
-                const int sign = anchor.y == 0 ? -1 : 1;
-                size.y = int_max(80, before.y + sign * delta->value.y);
-                position.y += sign * (size.y - before.y) / 2;
+            if (sign.y) {
+                size.y = int_max(80, before.y + sign.y * delta->value.y);
             }
             // no larger than its canvas (window_canvas_fit keeps it on it)
             const entity canvas = zox_get_parent_by_id(world, dragged, zox_id(Canvas));
             if (zox_valid(canvas)) {
                 const int2 canvas_size = zox_getv(canvas, LayoutSize);
-                const int2 fit = { int_min(size.x, int_max(before.x, canvas_size.x)), int_min(size.y, int_max(before.y, canvas_size.y)) };
-                position.x -= (anchor.x == 0 ? -1 : anchor.x == 1 ? 1 : 0) * (size.x - fit.x) / 2;
-                position.y -= (anchor.y == 0 ? -1 : anchor.y == 1 ? 1 : 0) * (size.y - fit.y) / 2;
-                size = fit;
+                size.x = int_min(size.x, int_max(before.x, canvas_size.x));
+                size.y = int_min(size.y, int_max(before.y, canvas_size.y));
+            }
+            int2 position = zox_getv(dragged, LayoutPosition);
+            if (sign.x) {
+                position.x = drag_resize_centre(position.x, before.x, size.x, sign.x);
+            }
+            if (sign.y) {
+                position.y = drag_resize_centre(position.y, before.y, size.y, sign.y);
             }
             if (!int2_equals(size, before)) {
                 zox_setv(dragged, LayoutSize, size);
