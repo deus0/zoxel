@@ -568,8 +568,19 @@ run_tst() {
     return ${code}
 }
 
+discover_tests() {
+    local log="$1"
+    local status=0
+    run_game list "$log" || status=$?
+    if (( status )); then
+        echo "Test registry exited with status $status ($log)" >&2
+        tail -n 30 "$log" >&2
+        return "$status"
+    fi
+}
+
 list_tsts() {
-    if (( ! render_only )); then run_game list "${log_dir}/list.log" || return $?; fi
+    if (( ! render_only )); then discover_tests "${log_dir}/list.log" || return $?; fi
     if [[ -n $module_name ]]; then
         local owner="$module_name"
         [[ $owner == _ ]] && owner=core
@@ -584,7 +595,7 @@ list_tsts() {
         fi
         if [[ -n $render_bin ]]; then
             local bin_dir=${render_bin%/*} bin_name=${render_bin##*/} test
-            run_game list "$log_dir/list_render.log" || return $?
+            discover_tests "$log_dir/list_render.log" || return $?
             for test in $module_apps; do
                 awk -v owners=" $owners " -v test="$test" 'NF >= 4 && $(NF-3) == "module-test:" && index(owners," " $(NF-2) " ") && $(NF-1)==test && $NF=="app" { found=1 } END { exit !found }' "$log_dir/list_render.log" || {
                     echo "Missing isolated app registration $module_name/$test" >&2

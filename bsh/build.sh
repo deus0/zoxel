@@ -517,6 +517,9 @@ if [[ ${is_build_check} == "1" || -n $module_name ]]; then
     mkdir -p "${bin_folder}"
     if [[ -n $module_name ]]; then
         ln -sfn "../../res" "${bin_folder}/res"
+        if [[ ${window_lib} == sdl && ${is_static} == 1 ]]; then
+            ln -sfn "../../${sdl_runtime}" "${bin_folder}/$(basename "${sdl_runtime}")"
+        fi
     fi
     dflags+=" ${zox_extra_dflags-}"
     build_engine

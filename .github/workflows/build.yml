@@ -96,6 +96,8 @@ jobs:
             tst/shard_*/run.log
             tst/shard_*/*_failed_*.log
             tst/discovery.log
+            tst/build*.log
+            tst/list*.log
           if-no-files-found: ignore
           retention-days: 14
 

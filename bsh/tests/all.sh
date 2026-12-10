@@ -23,6 +23,7 @@ timescale_args=()
 # Each shard runs from the same binary, with separate logs and fixture files.
 zox_tst_dir="$results_dir" bash bsh/tst.sh list "$@" > "$results_dir/discovery.log" || {
     echo "Test discovery failed. See $results_dir/discovery.log" >&2
+    tail -n 30 "$results_dir/discovery.log" >&2
     exit 1
 }
 mapfile -t discovered < <(awk '/^[a-z][a-z0-9_]*$/ { print }' "$results_dir/discovery.log")
