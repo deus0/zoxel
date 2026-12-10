@@ -23,6 +23,9 @@ float default_npc_follow_distance = 0.45f;
 #include "sys/_.c"
 #include "fun/_.c"
 #include "eve/_.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 void import_ai(ecs* world) {
     zox_module(ai);
@@ -30,4 +33,7 @@ void import_ai(ecs* world) {
     zox_systems_npcs(world);
     spawn_prefabs_npcs(world);
     zox_events_ai(world);
+#ifdef zox_tests
+    zox_tsts_ai();
+#endif
 }
