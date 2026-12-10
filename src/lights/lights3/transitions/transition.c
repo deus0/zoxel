@@ -410,7 +410,7 @@ static inline void chunk_mesh_transition_group(ecs* world, entity root) {
 }
 
 // swaps a chunk's materials to their meshes at its RenderDepth once they're ready, what they show drawing until then
-//  (doc/done/streaming.md), each material on its own
+//  (doc/features/streaming.md), each material on its own
 //  - what's shown is what isn't Disabled (the renderer's truth): the ActiveMesh link lagged (chunk_mesh_spawn_system
 //    enables meshes it spawns), and hiding a mesh shown but not linked was a hole
 //  - the target is found from the depth every frame: a depth changing back mid swap (3 to 2 to 3) swapped to a stale one

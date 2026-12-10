@@ -1,7 +1,7 @@
 # Lighting: Sky and Block Light
 
 A technical plan, for review before code. It changes the light octrees, the flood passes and the mesh colours.
-The time of day, suns and moons are in doc/plans/day_night.md, with whether to split at all (the flood's cost).
+The time of day, suns and moons are in doc/features/day_night.md, with whether to split at all (the flood's cost).
 
 ## Why
 
@@ -52,12 +52,12 @@ The buffers, their memory and their uploads stay the same. Each frame, one unifo
    - The corner rule (a corner behind two solids is dark) and the lod leaf max apply to both.
 5. **Shaders:** the terrain, vox and skeleton shaders take the sky tint uniform and do the max.
    - Minivoxes and characters (`Brightness`) sample both values and get the same treatment.
-6. **Suns:** doc/plans/day_night.md.
+6. **Suns:** doc/features/day_night.md.
 
 ## Order, each step working and tested
 
 1. Glow stone on the current single value (block light floods into `LightOctree`), to prove emissive sources. Done.
-2. The time of day and the tint first (doc/plans/day_night.md), then measure the split's cost.
+2. The time of day and the tint first (doc/features/day_night.md), then measure the split's cost.
 3. Add `BlockLightOctree`. All tests pass with the sky tint fixed at 1 (looks the same).
 4. Mesh colours rgba, and the shader max.
 5. Coloured block light (rgb, a separate job): each colour floods on its own, mana circuits glow blue.

@@ -8,7 +8,7 @@ typedef struct {
     guint brightness;
     guint block_brightness;     // blocks' light on it (BlockBrightness), brightness the sky's
     guint alpha;
-    gint outline;           // its outline id in the mask (doc/plans/outlines.md)
+    gint outline;           // its outline id in the mask (doc/features/outlines.md)
 } MaterialColored3D;
 zoxc_custom(MaterialColored3D);
 

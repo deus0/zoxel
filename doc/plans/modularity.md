@@ -110,7 +110,7 @@ gam/<game>/_.c       the same as a module
 
 1. Time a clean debug build and a release build (`time bash bsh/build.sh zoxel --debug --logs`). Write the numbers
    here, under Results.
-2. Record performance: `bash bsh/tst.sh perf_terrain --gpu` and `perf_stream` (doc/engine/metrics.md), 3 runs each, a
+2. Record performance: `bash bsh/tst.sh perf_terrain --gpu` and `perf_stream` (doc/stats/metrics.md), 3 runs each, a
    fixed seed. Separate objects lose inlining across modules; these are what's compared at the end.
 3. Make a dependency map, `bsh/devops/module_deps.sh`, using Bash and the existing C toolchain (gcc, binutils and grep).
    While the game is one file, one compile sees everything, macros expanded:
@@ -123,7 +123,7 @@ gam/<game>/_.c       the same as a module
      variables too, `nm` shows them, but this names the macro)
    - `#define`s and typedefs: `grep -rnE '^\s*#define \w+|^typedef|^} \w+;' src/<module>`
    - for each name, `grep -rlw <name> src gam` gives the modules that use it. Write `module uses module: names` lines to
-     `doc/data/module_deps.txt`, and per module a list of its names nobody else uses (`doc/data/module_private/<m>.txt`)
+     `doc/stats/module_deps.txt`, and per module a list of its names nobody else uses (`doc/stats/module_private/<m>.txt`)
    - an edge from a module to one after it in src/modules.c is a **backward dependency**: list them all at the end
    - grep for every name is slow (thousands of names, 3000 files): `grep -rowhE` once per module with all its names in
      one pattern file (`-f`), then count
@@ -139,7 +139,7 @@ gam/<game>/_.c       the same as a module
 
    Do not introduce function hooks, listener arrays or function-pointer components to hide the cycle.
 
-   Note each in doc/data/module_deps.txt as it's fixed. An `extern` to a later module still links once modules are
+   Note each in doc/stats/module_deps.txt as it's fixed. An `extern` to a later module still links once modules are
    separate, so these don't block a split, but each is a cycle to remove.
 
 ## Phase 1: the macros get a header form
@@ -205,7 +205,7 @@ For a module `m` (start with `transforms`, then `networking`, `screens`.. as lis
 1. Read `src/m/_.c` and each folder's `_.c` to see what's in it. Rerun `bsh/devops/module_deps.sh` (the code moved
    since), then `bsh/devops/module_header.sh m` for the draft header.
 2. Create `src/m/_.h` from the draft:
-   - `#pragma once`, then `#include "../_/_.h"` and the `_.h` of each module it uses (doc/data/module_deps.txt)
+   - `#pragma once`, then `#include "../_/_.h"` and the `_.h` of each module it uses (doc/stats/module_deps.txt)
    - every `#define`, `typedef`, `struct` and `enum` in the module
    - its `com/` declarations (`zoxc_*`, `zox_tag`) moved here, inside the `zox_here` switch (phase 1). The
      `zox_components_m(world)` function with the `zoxd_*` lines stays in `com/_.c`
@@ -213,7 +213,7 @@ For a module `m` (start with `transforms`, then `networking`, `screens`.. as lis
    - a prototype for each non static function another module calls
    - each `static inline` function another module calls, moved here whole, from `fun/` (or wherever it is)
 3. In the module's `.c` files: each function and global no other module uses becomes `static`
-   (`doc/data/module_private/m.txt`; a `sed` on each one's definition line, the line `nm -l` gave).
+   (`doc/stats/module_private/m.txt`; a `sed` on each one's definition line, the line `nm -l` gave).
 4. `src/m/_.c` starts with `#define zox_define_m` and `#include "_.h"`.
 5. In src/modules.c, `#include "m/_.c"` becomes `#include "m/_.h"`.
 6. build.sh: add `src/m/_.c` to `sources`.
@@ -257,8 +257,8 @@ object and its header, as they're included now.
   `src/m/_.c`, so a missing include shows in the module that's missing it.
 - A check that fails on a new backward dependency: a module's `_.h` including a later module's `_.h`, or an
   `extern` line naming a later module's function (module_deps.sh, in tst.sh's lint step).
-- doc/coding_standards.md: a section on module headers (what goes in `_.h`, what's `static`), and
-  doc/onboarding.md section 3: "one translation unit" becomes "one object per module".
+- doc/engine/coding_standards.md: a section on module headers (what goes in `_.h`, what's `static`), and
+  doc/howto/onboarding.md section 3: "one translation unit" becomes "one object per module".
 
 ## Things to watch
 

@@ -48,11 +48,11 @@ Then (2026-11-17, third pass):
   space or enter A, backspace B, escape menu). They play as a gamepad: the right hand navigates and clicks (A or
   its trigger). Free roam reads its sticks from them, only while playing (in menus the sticks are the menus')
 - **3D uis** (step 4): the menus, windows, taskbar, tooltips and navigation in 3D are the 2D ones' code, documented
-  in [doc/tech/uis.md](../tech/uis.md) (3D windows and prefab twins, 3D lists, the navigator, grids, tooltips)
+  in [doc/modules/uis.md](../modules/uis.md) (3D windows and prefab twins, 3D lists, the navigator, grids, tooltips)
 - **into a game** (tst xr_play): New Game goes straight in (no 3D text input for the realm menu yet), the XR
   camera streams terrain and raycasts as the game camera does, free roam starts at the spawn (it takes up the
   camera whenever something else places it). No player yet: the head roams free (step 5 is the player)
-- to do: rays from the hands (pointer zevices) at 3D uis: [doc/todo.md](../todo.md) (3D raycasting uis)
+- to do: rays from the hands (pointer zevices) at 3D uis: [doc/todo/todo.md](../todo/todo.md) (3D raycasting uis)
 
 Then (2026-11-17, lag and room scale):
 
@@ -128,7 +128,7 @@ controller is one more device, so the existing controllers work without knowing 
 - pointing: the controller's ray hits a 3D canvas, its element is hovered and clicked, as a mouse's is. The
   ray is a pointer device (zevice_pointer), so tooltips, clicks and drags work unchanged
 - the menus, pause and inventory each spawn as a 3D panel a metre ahead, turned to face the head (done:
-  doc/tech/uis.md, zox_huds3D rather than a --ui3d mode)
+  doc/modules/uis.md, zox_huds3D rather than a --ui3d mode)
 - tests (simulator or `--ui3d`): `ui3d_menu` (the start menu is a 3D canvas in front of the camera, a ray at
   its new game button starts a game), `ui3d_pointer` (hover and click through a ray, a tooltip shows)
   ui3_occlusion and ui3_overlap already check 3D ui draws right against the world

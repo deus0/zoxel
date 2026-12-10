@@ -2,7 +2,7 @@
 //  the meshers are merged, a step mustn't make them slower)
 //  - terrain: a chunk (terrain_depth, 16³) of hills, three blocks and caves, with its 6 neighbours, meshed at each lod
 //      (16³ down to 1³ voxels) from its voxel grid (sys/build_grid.c): the grid filled (prepare), its faces written;
-//      it replaced SidesOctree (2026-11-25: the same faces, 2.5x a world's speed, doc/results.md)
+//      it replaced SidesOctree (2026-11-25: the same faces, 2.5x a world's speed, doc/stats/results.md)
 //  - models: a ball (32³) of 3 colours with holes, at each lod, the colored walk (build_voxel_mesh) reading its
 //      neighbours from the pyramid (models up to 128³) and from the octree (deeper ones)
 //  - each the fastest of 5 rounds of a few builds (the least disturbed by the rest of the machine), in ms a mesh;
@@ -11,7 +11,7 @@
 //    a whole world once costs
 //  - models on the gpu (chunks3/sys/vox_gpu.c): prepare its grids and count on the cpu (the main thread's part), write
 //      the dispatch waited for (the gpu's); its faces are the cpu walk's, a voxel's faces apart (no merged nodes)
-//  - prints a table (the [tst] lines); baseline in doc/results.md (Meshing speed)
+//  - prints a table (the [tst] lines); baseline in doc/stats/results.md (Meshing speed)
 //  - run: bash bsh/tst.sh perf_meshing (debug), bash bsh/tst.sh perf_meshing --release (the speed that ships)
 #define zox_tst_pm_rounds 5
 #define zox_tst_pm_model_depth 5

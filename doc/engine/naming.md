@@ -75,4 +75,4 @@ The suffix does not schedule the callback. Its Flecs system phase or observer qu
 - Aggregation files are named `_.c`.
 - Use `create_` for plain data constructors, not entity instances.
 
-The short rules live in [coding_standards.md](../coding_standards.md#naming).
+The short rules live in [coding_standards.md](coding_standards.md#naming).

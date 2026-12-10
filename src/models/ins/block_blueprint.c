@@ -1,4 +1,4 @@
-// blocks whose model is a blueprint (a model node graph, doc/tech/nodes.md), seeded by their realm: each realm's
+// blocks whose model is a blueprint (a model node graph, doc/modules/nodes.md), seeded by their realm: each realm's
 //  its own (a gravity cube now; the base blocks later)
 
 // a colors node: count shades of a colour seeded in a hue, saturation and value range (0 to 360, 100, 100)

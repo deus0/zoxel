@@ -2,13 +2,13 @@
 
 Every test under 3 seconds, the whole suite in a few minutes, run from one build without rebooting the binary for
 each test. Then CI runs all of it on every push, and a failing test means no release that day
-([goals.md](../goals.md), [DevOps](../engine/devops.md)).
+([goals.md](../todo/goals.md), [DevOps](../engine/devops.md)).
 
 The way there is reduction: a test gets only what the logic it checks reads, not the game around it. Most of the time
 today goes to game flow (menus, a realm, a player, streaming) and to waiting on the wall clock.
 
 How tests work now: [engine/tests.md](../engine/tests.md). Small fast tests: [howto/tests.md](../howto/tests.md).
-What each start costs: [onboarding.md](../onboarding.md) (Small and fast). Timings: [tests.md](../stats/tests.md).
+What each start costs: [onboarding.md](../howto/onboarding.md) (Small and fast). Timings: [tests.md](../stats/tests.md).
 
 ## Now (2026-11-29)
 

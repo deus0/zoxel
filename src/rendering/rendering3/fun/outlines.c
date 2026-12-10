@@ -1,4 +1,4 @@
-// outlines (doc/plans/outlines.md): the vox draws between these write the outline mask, their outline id (1, the
+// outlines (doc/features/outlines.md): the vox draws between these write the outline mask, their outline id (1, the
 //  model's own dark shade), only while the camera drawing has outlines (render_outlines)
 static inline void outline_mask_begin(gint outline) {
     if (!render_outlines) {

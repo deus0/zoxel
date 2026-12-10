@@ -7,7 +7,7 @@
 //  - the hands on their controllers: walking, a hand stays where it is on the body as standing (it trailed a frame)
 //  - everything tracked is scaled to the body (its height over the player's): leaning 0.3m in the room moves the
 //    eyes 0.3m scaled
-//  - the left stick (doc/tech/vr.md): the view (the eyes) at speed straight away and stopped straight away, each
+//  - the left stick (doc/features/vr.md): the view (the eyes) at speed straight away and stopped straight away, each
 //    frame's move steady over its dt (a view speeding up or sliding sickens); the body walks after it by the move
 //    (physics), back under the view half a second after it stops (the view's lead on it under 3cm: it slides ~10cm
 //    past, then steps back)
@@ -384,7 +384,7 @@ void zox_tst_xr_body_check(ecs* world) {
 
 void zox_tsts_xr_body(ecs* world) {
     zox_tst_add("xr_body", zox_tst_xr_body_ready, zox_tst_xr_body_check, 150);
-    // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
+    // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("xr_body");
     zox_tst_set_setup("xr_body", zox_tst_xr_sim_setup, 1);
 }

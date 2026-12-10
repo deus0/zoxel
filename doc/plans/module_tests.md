@@ -2,7 +2,7 @@
 
 Every module's tests made minimal, deterministic, fast and reliable, without losing coverage: a pure unit test where
 no ECS is needed, a minimal fixture over the App, explicit data over generated worlds, conditions over waits, each test
-in the lowest module that owns what it checks ([coding_standards.md](../coding_standards.md), Test Placement). Each
+in the lowest module that owns what it checks ([coding_standards.md](../engine/coding_standards.md), Test Placement). Each
 refactored test is proven able to fail (antithesis: the behaviour broken, the test fails for that reason, restored).
 How: [howto/tests.md](../howto/tests.md), [engine/tests.md](../engine/tests.md). The plan this serves: [tests.md](tests.md).
 

@@ -36,4 +36,4 @@ The helpers are idempotent: repeated acquisition by one owner does not add a cou
 
 Run `bash bsh/tst.sh movement_locks` for interleaved chunk, bounds and sleep ownership. The real `bed_sleep` flow covers
 staying disabled while getting off and restoring control after waking. The engine's broader physics rules are in
-[tech/physics.md](../tech/physics.md).
+[physics.md](../modules/physics.md).

@@ -1,4 +1,4 @@
-// Gpu meshing of chunk meshes (doc/plans/gpu_meshing.md): a GpuMesh chunk mesh (zox_chunks3_gpu_meshing) is meshed
+// Gpu meshing of chunk meshes (doc/features/gpu_meshing.md): a GpuMesh chunk mesh (zox_chunks3_gpu_meshing) is meshed
 //  by a compute shader from its chunk's smooth grid (fun/smooth_grid.c), lit, its material's blocks only; the cpu's
 //  mesh build and smooth lights skip it
 //  - BuildMesh (voxels changed) or BuildMeshColors (lights changed): its grids are filled on worker threads

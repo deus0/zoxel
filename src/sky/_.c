@@ -3,7 +3,7 @@
  *      - Clouds: flat blocky boxes high above the terrain, children of the realm, drifting with the wind
  *        and wrapping round the camera that hears sounds (SoundListener), so the sky is never empty
  *      - Suns: light sources, children of each realm, their day by the realm's clock; each camera's sky light from
- *        its realm's (doc/plans/day_night.md)
+ *        its realm's (doc/features/day_night.md)
  */
 #include "com/_.c"
 #include "fun/sun.c"

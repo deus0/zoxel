@@ -1,7 +1,7 @@
 # Android
 
 Building, installing and debugging the android apks (phone and xr). Release builds and signing are in
-[devops.md](devops.md), the vulkan backend in [../tech/vulkan.md](../tech/vulkan.md).
+[devops.md](devops.md), the vulkan backend in [vulkan.md](vulkan.md).
 
 ## Setup
 - `bash bsh/android/prepare.sh` downloads the sdk, ndk and gradle into `and/` (cached), needs jdk 17

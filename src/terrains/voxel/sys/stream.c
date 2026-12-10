@@ -179,7 +179,7 @@ static inline byte stream_tunk_distance(ecs* world, entity terrain, entity tunk,
         // legacy swaps: unsettled now, its neighbours open their faces into it till it's swapped (chunk_side_depth)
         //  - atomic swaps skip it: a shown neighbour mesh rebuilt now read the depth this chunk still shows
         //    (chunk_border_depth), the same faces, and the swap's group prepares the replacements itself; it was ~2000
-        //    BuildMesh adds in a crossing's frame (8 lod updates x a stack x 6 neighbours' meshes, doc/tech/experiments.md)
+        //    BuildMesh adds in a crossing's frame (8 lod updates x a stack x 6 neighbours' meshes, doc/engine/experiments.md)
         if (!zox_chunks3_atomic_transitions || zox_terrain_lod_start_rebuild) {
             chunk_neighbors_rebuild_sides(world, chunk);
         }
@@ -196,7 +196,7 @@ static inline byte stream_tunk_distance(ecs* world, entity terrain, entity tunk,
 }
 
 // distance only updates (the lod stays) are cheap: applied to every queued tunk at once, outside the budget, so the
-//  budget goes to lod changes and spawns (most of a crossing's updates were distance only), doc/done/streaming.md
+//  budget goes to lod changes and spawns (most of a crossing's updates were distance only), doc/features/streaming.md
 static inline void stream_queue_distances(ecs* world, entity terrain, TerrainSpawnQueue* queue) {
     for (size_t i = 0; i < queue->count;) {
         const TerrainSpawnUpdate* update = &queue->ptr[i];

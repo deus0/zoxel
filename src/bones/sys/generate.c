@@ -1,4 +1,4 @@
-// a vertex's bones from its vox's voxel parts (BoneNode), doc/done/skeletons.md
+// a vertex's bones from its vox's voxel parts (BoneNode), doc/features/skeletons.md
 //  - a face's bone: its voxel's (half a voxel behind its middle, the solid side) part's bone (CombineBones)
 //  - a joint: a vertex's corner has 8 voxels, it takes the two bones most of them are, of those joined to the face's
 //    (parent or child, through each other too), weighted by their counts: the same for every face at the corner, so

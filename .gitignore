@@ -30,3 +30,6 @@
 *.kate-swp
 *.bak
 *.out
+
+# Local code stats report
+/doc/stats/code_report.txt

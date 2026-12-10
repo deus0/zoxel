@@ -7,7 +7,7 @@
 //    head's turn swinging the eyes about it (the camera's offset from the head), the headset's pose on top
 //  - walking in the real room (the head's tracked x z) moves the character by the move, as the stick's view does:
 //    each frame's step (the hips past the real neck's reach, xr_room_walk_system) is added to the view's lead on the
-//    body (xr_stick_lead), the move pushes the body after it (forces, never its velocity: doc/tech/physics.md), walls
+//    body (xr_stick_lead), the move pushes the body after it (forces, never its velocity: doc/modules/physics.md), walls
 //    stop it, the lead's at most xr_stick_lead_max and never into a block
 //  - the head bone turns as the headset does (xr_head_bone_system), the voxel head matches and the camera on it
 //    (raycasts) looks where the head looks; its breathing bob is taken off (bobbing eyes sicken)
@@ -49,7 +49,7 @@ float3 xr_body_view_off = { 0, 0, 0 };  // the real neck past where the body's r
                                         //  before the body moves after it
 #define xr_body_view_off_max 0.1f       // the body's space, the most the view leaves the body's neck
 
-// the stick's view (doc/tech/vr.md): the view moves at the stick's speed at once (xr_stick_velocity, movement.c), the
+// the stick's view (doc/features/vr.md): the view moves at the stick's speed at once (xr_stick_velocity, movement.c), the
 //  body walks after it by the move (physics: speeding up, sliding, collisions); the view's lead on the body
 //  (xr_stick_lead) is the stick's move less the body's, the body pushed toward it (movement.c player3_move_xr)
 //  - counted after physics: where the eyes are drawn (xr_body_frame_get) the lead's this frame's, so the view moves

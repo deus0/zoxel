@@ -330,7 +330,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # vulkan first, the flagship (doc/plans/vulkan.md): their zips carry shaderc beside the binary
+          # vulkan first, the flagship (doc/features/vulkan.md): their zips carry shaderc beside the binary
           #  windows' own libs (its vulkan loader's import lib, headers and shaderc are msys2's, bsh/libs-download.sh)
           - target: windows_x64_vulkan
             runner: ubuntu-latest

@@ -1,4 +1,4 @@
-// tst: sealed_dark and sealed_dark_top, a room walled in where the sun was goes dark (doc/tech/lighting.md, Dark): no
+// tst: sealed_dark and sealed_dark_top, a room walled in where the sun was goes dark (doc/features/lighting.md, Dark): no
 //  emitter inside, so every voxel in it ends at darklight
 //  - an all air chunk in the void (air_chunk.c), fully sunlit, a brick box 7 a side built in one edit, as a player
 //    walling and roofing a room in one go

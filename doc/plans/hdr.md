@@ -16,7 +16,7 @@ A technical plan, for review before code. todo: "hdr support", extra colours in 
 - **tst hdr_target** (gl and vulkan): a cube at brightness 1.5 and 3 tonemaps differently (it fails on a byte
   target: both clamp at 1), soft leaves colours under its knee as clamp does.
 - **Where**: src/rendering/cameras/post_processing (settings, flags, outlines, tonemap, the target's format), the
-  pass' material in rendering2 (doc/tech/rendering.md, Post processing). Bloom goes there too.
+  pass' material in rendering2 (doc/modules/rendering.md, Post processing). Bloom goes there too.
 - Found on the way: tst options_tabs set settings while iterating the app's children; a new setting's first Dirty
   made a table and ended the iteration (a segfault). It gathers them first now.
 
@@ -124,7 +124,7 @@ tried and dropped: one brightness for all, no glowing liquids, a mesh and a syst
   looks its voxel (in the vertex's w) up in a `glows` uniform set from the same table, the compute mesher unchanged.
 - tst glow_view (gl: cpu meshes, vulkan: gpu meshes): a glow stone's middle past white (255 255 253); without glow
   (228 212 142).
-- **Vox palettes** (built, 2026-11-27): `ColorGlows`, a glow byte a palette colour (doc/tech/rendering.md); the
+- **Vox palettes** (built, 2026-11-27): `ColorGlows`, a glow byte a palette colour (doc/modules/rendering.md); the
   street lamp's glass 255. tst lamp_views: its glass past white on gl and vulkan, ~200 blue with no glow.
 - **Particles** (built, 2026-11-27): a particle's `Brightness` (1 default) multiplies its rgb in particle3D.vert, its
   alpha still its see through and fade; an emitter's `Brightness` is given to what it spawns (emit and stream

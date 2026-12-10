@@ -1,4 +1,4 @@
-// a realm's liquids by their level (doc/tech/water.md Levels): each a source (level 8: BlockWater, BlockOil) and its
+// a realm's liquids by their level (doc/features/water.md Levels): each a source (level 8: BlockWater, BlockOil) and its
 //  flowing blocks 7 to 1 (BlockWaterFlowing, linked to their source: LiquidLink)
 #define zox_liquids_max 4
 typedef struct {

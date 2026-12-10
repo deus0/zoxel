@@ -27,7 +27,7 @@ gam/<game>/
 ```
 
 No `#include` of anything outside the folder: the game is included by `src/main.c`, and the engine's declarations are
-already available through its generated interfaces (doc/onboarding.md).
+already available through its generated interfaces (doc/howto/onboarding.md).
 
 ## 2. `_.c`
 
@@ -57,7 +57,7 @@ void import_zoxgame(ecs* world) {
 }
 ```
 
-Other settings a game may set are globals of the engine's modules (`set/` folders, doc/tech/settings.md): zoxel's
+Other settings a game may set are globals of the engine's modules (`set/` folders, doc/modules/settings.md): zoxel's
 `initialize_zoxel_settings` (gam/zoxel/set) is the long example: ui colours, the camera mode, movement speeds.
 
 ## 3. Game modes

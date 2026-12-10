@@ -1,6 +1,6 @@
 // tst: lod_floor_lights, a floor under the open sky is lit the same at every lod: coarse chunks don't read stale
 //  lights (darklight), nor a chunk beside another lod
-//  - data set by hand, no world generation (doc/bugs.md, Test Fixes: lod_chunk_lights read a random world's homes):
+//  - data set by hand, no world generation (doc/todo/bugs.md, Test Fixes: lod_chunk_lights read a random world's homes):
 //    a chunk3 parent of its own (lights/tst/chunk3_parent.c, its 3 x 3 lit top layer), its x -1 chunks two depths
 //    coarser, x 1 one, x 0 full; a solid floor across their middle row (z 0, y 1, under the sky) at y 20, open above
 //  - once lit and meshed: each top chunk's floor top (its mesh's highest vertices) has the sky's light, every lod

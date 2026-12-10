@@ -77,7 +77,7 @@ static inline physics_step physics3_body_step(ecs* world, entity e) {
 }
 
 // a kick (a hit, a leap): one frame's push that changes its velocity by dv (v' = v keep + a g), added to its forces
-//  (doc/tech/physics.md: forces, never its velocity); before zoxp_physics it lands this frame, else the next
+//  (doc/modules/physics.md: forces, never its velocity); before zoxp_physics it lands this frame, else the next
 static inline void physics3_kick(ecs* world, entity e, float3 dv) {
     if (!zox_has(e, Acceleration3D)) {
         return;

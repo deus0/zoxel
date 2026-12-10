@@ -10,7 +10,7 @@ float2 max_velocity3D = { 0.99f, 1.43f };    // top speeds, side and forward: th
 //  to the spin that closes the gap at its rate
 float player_turn_rate = 15;        // radians a second of spin for each radian off (the gap ~1/15s to close by e)
 float player_turn_max = 800;        // the most angular acceleration, radians a second squared
-// a headset's stick (doc/tech/vr.md): its view moves at the stick's speed at once, steady, stopped at once (a view
+// a headset's stick (doc/features/vr.md): its view moves at the stick's speed at once, steady, stopped at once (a view
 //  speeding up or sliding sickens); the body walks after it by the move like any character (xr/fun/body.c)
 float3 xr_stick_velocity = { 0, 0, 0 };     // the view's this frame, world, flat (movement.c writes it)
 float3 xr_stick_lead = { 0, 0, 0 };         // how far the view is ahead of the body, world, flat (xr/fun/body.c)

@@ -1,4 +1,4 @@
-// outlines (doc/plans/outlines.md): a render texture's pass (render_texture_rgb.frag) reads its camera's depth and
+// outlines (doc/features/outlines.md): a render texture's pass (render_texture_rgb.frag) reads its camera's depth and
 //  outline mask, on texture units 1 and 2; off where the camera has none, outlines are off or unsupported
 // a line's width in world units: a block texture's texel (a block's 0.5 over its 16), as the outlines baked into the
 //  blocks' textures (textures/gen/noise.c, zox_outline_type_full), so models and terrain match

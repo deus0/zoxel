@@ -1,4 +1,4 @@
-// The test level (doc/coding_standards.md): tiny, flat, empty; tests spawn what they need into it
+// The test level (doc/engine/coding_standards.md): tiny, flat, empty; tests spawn what they need into it
 //  - a module adds how it shrinks (zox_tst_add_level), i.e. terrain makes the land flat and one chunk far, towns,
 //      plants, block voxes and streamed npcs switch off
 //  - a test asks for it: zox_tst_set_setup(name, zox_tst_level_setup, 0); it's applied at boot, after the terminal

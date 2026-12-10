@@ -1,4 +1,4 @@
-// Lights for gpu meshing (chunks3/fun/gpu_mesh.c, doc/plans/gpu_meshing.md)
+// Lights for gpu meshing (chunks3/fun/gpu_mesh.c, doc/features/gpu_meshing.md)
 //  - the shader reads smooth lighting's grid (fun/smooth_grid.c): a chunk's voxels and lights with a voxel of border
 //      from its 26 neighbours; a coarse light is the area-weighted mean of its air touching voxel surfaces
 //  - tst gpu_mesh_lights checks the gpu's corner lights against smooth_face_lights

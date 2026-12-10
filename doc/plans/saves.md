@@ -1,7 +1,7 @@
 # Plan: saving entities (draft 2026-11-28)
 
 Entities save what they are, starting from a root entity, as light records that hold only what differs from what
-the realm would generate. Current formats are in [tech/saves.md](../tech/saves.md); this plan covers the todo.md items
+the realm would generate. Current formats are in [saves.md](../modules/saves.md); this plan covers the todo.md items
 "characters need io" and "save and load the player: items, stats, skills, quests".
 
 ## Today

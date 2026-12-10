@@ -1,6 +1,6 @@
 // A chunk's lights and voxels at a mesh's depth with a voxel of border from its 26 neighbours, flattened once a
 //  mesh (octree_fill_grid): a face then indexes its 9 lights and 4 solids, it walked a tree and took a lock for
-//  each (13 a face, thousands of faces a chunk), doc/tech/octrees.md
+//  each (13 a face, thousands of faces a chunk), doc/modules/octrees.md
 //  - smooth lighting (sys/build_smooth.c) and gpu meshing (fun/gpu.c, the shader reads the same grid) use it
 typedef struct {
     voxel_borders borders;

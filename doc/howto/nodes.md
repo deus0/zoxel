@@ -1,7 +1,7 @@
 # Nodes and blueprints
 
 How to use the engine's execution graphs, model blueprints, and shape nodes. For implementation history and detailed WFC
-rules, see [tech/nodes.md](../tech/nodes.md).
+rules, see [nodes.md](../modules/nodes.md).
 
 The design direction is similar to Unreal Blueprints: shared graph assets, execution connections, typed data producers,
 and a visual editor. The current engine is code-first. Do not assume visual-editor features exist already.
@@ -143,7 +143,7 @@ model generation:
    replace code-authored graphs safely.
 
 Shape groups are a related later simplification: group related fill, cutout, paint, and hollow operations around shared
-shape inputs instead of repeating many independent fill nodes. See `doc/refactors.md`.
+shape inputs instead of repeating many independent fill nodes. See `doc/todo/refactors.md`.
 
 ## Adding and testing a node
 

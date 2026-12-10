@@ -1,4 +1,4 @@
-// GPU meshing, proof of concept (doc/plans/gpu_meshing.md): a voxel octree to a mesh in a compute shader
+// GPU meshing, proof of concept (doc/features/gpu_meshing.md): a voxel octree to a mesh in a compute shader
 //  - the chunk's voxels at the meshed depth as a grid of bytes with a voxel of border from its 26 neighbours
 //      (smooth lighting's grid, lights3/fun/smooth_grid.c) are uploaded, one invocation per voxel reads it
 //  - a face into a neighbour chunk shows when its voxel there is air, into a missing chunk as edge_faces says

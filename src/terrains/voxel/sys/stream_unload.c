@@ -1,4 +1,4 @@
-// Unloading streamed out land a little a frame (doc/done/streaming.md): a tunk the stream leaves (its distance past
+// Unloading streamed out land a little a frame (doc/features/streaming.md): a tunk the stream leaves (its distance past
 //  terrain_lod_far) is tagged TunkUnloading (terrain_stream_queue_system), and this deletes them, their chunks with
 //  them, up to zox_stream_unload_chunks a frame
 //  - deleting a whole row of tunks at once (~585 chunks at far 32, ~15000 commands) made one frame's merge ~11ms

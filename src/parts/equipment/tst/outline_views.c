@@ -1,5 +1,5 @@
 #ifndef zox_module_universe
-// tst: outline_views, camera outlines (doc/plans/outlines.md) drawn by the menu's render camera, on then off
+// tst: outline_views, camera outlines (doc/features/outlines.md) drawn by the menu's render camera, on then off
 //  - on the main menu: its own realm, two characters (one partly behind the other: inner edges and depth gaps),
 //    one far away (thinner lines) and the see through slime model (tst vox_see_through's, instanced, its shell writes
 //    no depth: the mask finds it), in the void on a plain background (no skybox), the menu's camera moved to them
@@ -193,7 +193,7 @@ byte zox_tst_outline_views_ready(ecs* world) {
         zox_tst_ov_camera_rotation = camera_look_at(zox_tst_ov_camera_position, target);
         const entity camera = main_cameras[0];
         zox_setv(camera, Color, zox_tst_ov_background);
-        zox_setv(camera, FieldOfView, 50);      // as the prototype's views (doc/plans/outlines.md)
+        zox_setv(camera, FieldOfView, 50);      // as the prototype's views (doc/features/outlines.md)
         zox_setv(camera, CameraVignette, 0);
         zox_setv(camera, CameraBlur, 0);
         zox_tst_ov_no_skybox(world);

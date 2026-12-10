@@ -313,7 +313,7 @@ void zox_tsts_vodes3(ecs* world) {
 #endif
 #ifndef zox_module_universe
     zox_tst_add("block_crack_light", zox_tst_block_crack_light_ready, zox_tst_block_crack_light_check, 60);
-    // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
+    // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("block_crack_light");
     zox_tst_set_setup("block_crack_light", zox_tst_level_setup, 0);
 #endif

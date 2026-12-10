@@ -8,7 +8,7 @@ uniform float tint;     // under water, 0 to 1: deep blue
 uniform float lids;     // the eyes closing, 0 open to 1 shut
 out vec4 frag_color;    // alpha 1: the ui draws it blended (a vec3 left alpha undefined, the view black)
 #ifdef zox_outlines
-// outlines (doc/plans/outlines.md): the render camera's depth, and its mask (outlined models' id and own depth)
+// outlines (doc/features/outlines.md): the render camera's depth, and its mask (outlined models' id and own depth)
 uniform sampler2D depth_texture;
 precision highp usampler2D;
 uniform usampler2D mask_texture;

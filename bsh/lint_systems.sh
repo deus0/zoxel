@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lint: systems follow the conventions (doc/coding_standards.md), run by bash bsh/tst.sh lint_systems (and all)
+# Lint: systems follow the conventions (doc/engine/coding_standards.md), run by bash bsh/tst.sh lint_systems (and all)
 #  - names are snake_case, i.e. chunk_sides_system (systems named by macros from a component, T##IncrementSystem,
 #    are left alone, the preprocessor can't lowercase them)
 #  - plain functions: void name_system(iter* it)

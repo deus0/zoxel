@@ -6,7 +6,7 @@ byte zox_smooth_lighting = 1;
 #include "lights3/_.c"
 #include "eve/_.c"
 
-// --noemitters: glow stones and lamps don't light, to measure what their light costs (doc/plans/day_night.md)
+// --noemitters: glow stones and lamps don't light, to measure what their light costs (doc/features/day_night.md)
 void process_arguments_lights(ecs *world, char* args[], int count) {
     (void) world;
     for (int i = 1; i < count; i++) {

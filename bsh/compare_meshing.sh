@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compares cpu and gpu meshed terrain's screenshots (doc/plans/gpu_meshing.md), test by test, on the real gpu
+# Compares cpu and gpu meshed terrain's screenshots (doc/features/gpu_meshing.md), test by test, on the real gpu
 #   bash bsh/compare_meshing.sh                 the default tests, real gpu
 #   bash bsh/compare_meshing.sh --soft          software rendering (llvmpipe)
 #   bash bsh/compare_meshing.sh --vulkan        the vulkan build

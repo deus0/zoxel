@@ -7,7 +7,7 @@ Command line flags for the game binary. Pass any number of them, in any order:
 ```
 
 The binary lives in `bin/zoxel_<os>_<arch>_..._dev/` (debug) or the matching release folder,
-see [Onboarding](../onboarding.md#2-build-and-run). Run it from its own folder, which is what
+see [Onboarding](../howto/onboarding.md#2-build-and-run). Run it from its own folder, which is what
 `make rund` and `bsh/tst.sh` do.
 
 Each module parses its own flags, with a `process_arguments_*` function registered by
@@ -44,7 +44,7 @@ and add it to this doc and to `--help` too.
 | `--nopost` | start with PostProcessing off: screen cameras draw direct, with no screen render texture; the Video toggle can enable it live, and the flag overrides the settings file | [rendering](../../src/rendering/fun/terminal.c) |
 | `--noskybox` | no skybox, leaving a plain camera background for tests | apps |
 | `--nohud` `--noui` | no UI, for screenshots of the world | apps |
-| `--outlines` / `--nooutlines` | the Camera Outlines setting (outlined vox models, doc/plans/outlines.md), over the settings file's | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
+| `--outlines` / `--nooutlines` | the Camera Outlines setting (outlined vox models, doc/features/outlines.md), over the settings file's | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--tonemap <n>` | the Tonemap setting: how a render camera's colours past 1 reach the screen, 0 clamp, 1 soft, 2 filmic (doc/plans/hdr.md), over the settings file's | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--bloom` / `--nobloom` | the Bloom setting: bright colours glow into their surroundings (doc/plans/hdr.md), over the settings file's | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--hdr` / `--nohdr` | the HDR setting: the screen itself in hdr (hdr10 or scrgb), vulkan only, doc/plans/hdr.md B | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
@@ -63,11 +63,11 @@ On boards without desktop GL (i.e. the Mali boards), the game falls back to ES b
 | `--tiny` | terrain stream distance 3, height 3 | [terrain](../../src/terrains/voxel/fun/terminal.c) |
 | `--medium` | terrain stream distance 6, height 3 | terrain |
 | `--large` | terrain stream distance 12, height 4 | terrain |
-| `--gpu_meshing` | solid and liquid chunk meshes meshed by a compute shader (cpu meshing without compute), [plans/gpu_meshing.md](../plans/gpu_meshing.md); vulkan's default | terrain |
+| `--gpu_meshing` | solid and liquid chunk meshes meshed by a compute shader (cpu meshing without compute), [plans/gpu_meshing.md](../features/gpu_meshing.md); vulkan's default | terrain |
 | `--cpu_meshing` | chunk meshes built on the cpu; opengl's default | terrain |
-| `--vox_gpu_meshing` | vox models' lod and skeleton meshes meshed, coloured and skinned by a compute shader, [tech/chunks3.md](../tech/chunks3.md); vulkan's default | terrain |
+| `--vox_gpu_meshing` | vox models' lod and skeleton meshes meshed, coloured and skinned by a compute shader, [chunks3.md](../modules/chunks3.md); vulkan's default | terrain |
 | `--vox_cpu_meshing` | vox models meshed on the cpu; opengl's default | terrain |
-| `--greedy_meshing` / `--no_greedy_meshing` | vox models' faces merged where they draw the same (on by default), the Video setting "Greedy Meshing", [tech/chunks3.md](../tech/chunks3.md) | terrain |
+| `--greedy_meshing` / `--no_greedy_meshing` | vox models' faces merged where they draw the same (on by default), the Video setting "Greedy Meshing", [chunks3.md](../modules/chunks3.md) | terrain |
 | `--near <n>` | terrain high-detail radius (1–8, capped by far distance); smaller values reduce near octree and meshing work | terrain |
 | `--far <n>` | terrain stream distance n (height as set) | terrain |
 | `--vertical <n>` | terrain stream height n: the land scales with it (n / 4: taller, hills and lakes wider, the sea with them), heights are bytes (255 at most) | terrain |
@@ -87,7 +87,7 @@ The terrain sizes override `Far RD` from your settings for that run.
 | `--sounds` | sounds on again after `--background`, i.e. to listen to a test | [apps](../../src/apps/fun/arguments.c) |
 
 To record what the game plays: `SDL_AUDIO_DRIVER=disk`, the mix goes to `sdlaudio.raw` beside the binary
-(stereo float32, 44100hz). See [audio.md](../tech/audio.md).
+(stereo float32, 44100hz). See [audio.md](../modules/audio.md).
 
 ## Engine
 
@@ -110,7 +110,7 @@ To record what the game plays: `SDL_AUDIO_DRIVER=disk`, the mix goes to `sdlaudi
 
 ## Tests and Debugging
 
-Usually run through `bash bsh/tst.sh`, see [Onboarding](../onboarding.md#7-tests).
+Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7-tests).
 
 | Flag | Effect | Source |
 |---|---|---|

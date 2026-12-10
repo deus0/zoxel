@@ -23,7 +23,7 @@ void process_arguments_terrain(ecs *world, char* args[], int count) {
     int requested_near = -1;
     for (int i = 1; i < count; i++) {
         if (strcmp(args[i], "--gpu_meshing") == 0) {
-            // solid chunk meshes meshed by a compute shader (doc/plans/gpu_meshing.md)
+            // solid chunk meshes meshed by a compute shader (doc/features/gpu_meshing.md)
             zox_chunks3_gpu_meshing = 1;
             zox_settings_set_by_args("GPU Meshing");
             zox_logv("+ [gpu meshing] chunks meshed on the gpu")

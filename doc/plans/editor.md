@@ -33,7 +33,7 @@ Order: inspection flows first, perfect them, then editing, then the engine wide 
   and a stop button (ends the play, back to the editor's scene), icon buttons at the top of the viewport
 
 ### 4. Engine
-- [ ] Better io: loading and saving resources and data, tested (doc/tech/saves.md)
+- [ ] Better io: loading and saving resources and data, tested (doc/modules/saves.md)
 - [ ] Modularity: modules compiled separately (doc/plans/modularity.md)
 - [ ] Refactored games: each game in `gam/` picks its modules, engine core vs kits (voxel, rpg)
 - [ ] Reloading modules from core: rebuild a module and reload it without restarting

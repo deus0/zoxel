@@ -7,8 +7,8 @@ made of several chunks included, and each part is tested once.
 
 Code: [src/chunks/chunks3](../../src/chunks/chunks3) (`sys/build_colored.c`, `sys/build_textured.c`, `sys/sides.c`,
 `sys/vox_lods.c`, `fun/materials.c`, `fun/gpu_mesh.c`), [src/lights/lights3](../../src/lights/lights3)
-(`fun/smooth_grid.c`, `sys/gpu_mesh.c`, `sys/build.c`, `sys/build_smooth.c`). Related: [gpu_meshing.md](gpu_meshing.md),
-[chunk_lods.md](chunk_lods.md), [doc/tech/chunks3.md](../tech/chunks3.md) (chunk3 parents).
+(`fun/smooth_grid.c`, `sys/gpu_mesh.c`, `sys/build.c`, `sys/build_smooth.c`). Related: [gpu_meshing.md](../features/gpu_meshing.md),
+[chunk_lods.md](../features/chunk_lods.md), [doc/modules/chunks3.md](../modules/chunks3.md) (chunk3 parents).
 
 ## Today (2026-11-25)
 
@@ -59,7 +59,7 @@ the `BuildChunkSides` waits (behind several lod seam races), for cpu textured me
   compares the old output with the new, face for face, before the old code goes.
 - Every structural change (new components, a new link, tags) is agreed before its step starts.
 - Measure before and after each step: tst `perf_meshing` (both cpu meshers on the same voxels, ms a mesh and its
-  faces, debug and `--release`; the baseline is in doc/results.md, Meshing speed), and `perf_terrain` (cpu and gpu
+  faces, debug and `--release`; the baseline is in doc/stats/results.md, Meshing speed), and `perf_terrain` (cpu and gpu
   meshing) for a phase. No step may be slower than the baseline; its face counts are checked, so a step that draws
   other faces fails it until the counts are agreed and updated.
 
@@ -146,14 +146,14 @@ rebuilt its own reference of a rule: by stream_seams and the cpu against gpu tes
 - Decided (2026-11-25): colored models are lit as block voxes are now, their ambient occlusion colours times one
   `Brightness` from the world's light where they are (vodes3/fun/lights.c, `get_block_vox_brightness`). Better model
   lighting (smooth lights across a model) is a prototype after this refactor.
-- Faces merged (greedy meshing, doc/tech/chunks3.md) after this, in the one mesher.
+- Faces merged (greedy meshing, doc/modules/chunks3.md) after this, in the one mesher.
 
 ## Progress (2026-11-25)
 
 Phase 2 done, committed:
 - The game meshes and lights cpu terrain from the grid (fd2b0145e). perf_terrain release far 8, 4 runs each
   alternated: frames over 11ms ~350 to ~100 a stream, 1% low 45 to 48 fps, steps 1.8s to 1.5s
-  (doc/tech/fps_optimization.md). tst perf_meshing checked the grid's faces against sides' first (24ebd58c1).
+  (doc/engine/fps_optimization.md). tst perf_meshing checked the grid's faces against sides' first (24ebd58c1).
 - The raycast gizmo's faces from the voxels (f5628ccbc, tst block_sides): it outlined nothing with gpu meshing.
 - SidesOctree removed (f2084a0db): its component, lock, build_sides_dig and the sides walks; chunk_sides_system only
   adds BuildMesh to a chunk's meshes; chunk_sides ported to the grid; stream_sides, stream_gpu_sides gone. The side
@@ -246,14 +246,14 @@ rebuilt its own reference of a rule: by stream_seams and the cpu against gpu tes
 - Decided (2026-11-25): colored models are lit as block voxes are now, their ambient occlusion colours times one
   `Brightness` from the world's light where they are (vodes3/fun/lights.c, `get_block_vox_brightness`). Better model
   lighting (smooth lights across a model) is a prototype after this refactor.
-- Faces merged (greedy meshing, doc/tech/chunks3.md) after this, in the one mesher.
+- Faces merged (greedy meshing, doc/modules/chunks3.md) after this, in the one mesher.
 
 ## Progress (2026-11-25)
 
 Phase 2 done, committed:
 - The game meshes and lights cpu terrain from the grid (fd2b0145e). perf_terrain release far 8, 4 runs each
   alternated: frames over 11ms ~350 to ~100 a stream, 1% low 45 to 48 fps, steps 1.8s to 1.5s
-  (doc/tech/fps_optimization.md). tst perf_meshing checked the grid's faces against sides' first (24ebd58c1).
+  (doc/engine/fps_optimization.md). tst perf_meshing checked the grid's faces against sides' first (24ebd58c1).
 - The raycast gizmo's faces from the voxels (f5628ccbc, tst block_sides): it outlined nothing with gpu meshing.
 - SidesOctree removed (f2084a0db): its component, lock, build_sides_dig and the sides walks; chunk_sides_system only
   adds BuildMesh to a chunk's meshes; chunk_sides ported to the grid; stream_sides, stream_gpu_sides gone. The side
@@ -312,11 +312,11 @@ material entity; a kind is a tag on it, not a byte (solid none, see through one 
   colored_parent: a ball across 2 x 2 x 2 chunks, 2904 faces, the ball's as one model. A parent's see through parts:
   set_chunk3_parent_colored_materials, a see through child a chunk filled as it builds, drawn by
   vox_transparent_render_system (tst colored_parent_shell). chunk3_single / chunk3_single_colored are the names for a
-  textured chunk on its own and a vox model (doc/tech/chunks3.md), not new prefabs
+  textured chunk on its own and a vox model (doc/modules/chunks3.md), not new prefabs
 - 6 done: every user of vox models checked on the new shapes (model lods as children, materials): characters
   (skeleton_render, body_poses, crouch, npc_*), items (held_item, item_sizes), minivoxes and block voxes (doors,
   block_vox_hits, vox_instance_render, vox_instances_stress), grass (grass_tufts), critters (wfc, npc_skeletons),
-  furniture, imported models (vox_import). Phase 3 done (2026-11-25); doc/tech/chunks3.md lists what's supported.
+  furniture, imported models (vox_import). Phase 3 done (2026-11-25); doc/modules/chunks3.md lists what's supported.
 
 Phase 4 (gpu meshing for vox models):
 - 1 done: colored per vertex in the compute shader (gpu_mesher_set_colors, fun/gpu_mesh.c): a voxel's palette colour
@@ -335,7 +335,7 @@ Phase 4 (gpu meshing for vox models):
   before the dispatch so its count is known at once (no fence, no hold: an instance shows a lod once its count is set,
   as a cpu mesh once its indices are); drawn by the existing renderers, strided (vox_instance_render,
   skeleton3_render). Clones read it back once. On with vulkan (`zox_vox_gpu_meshing`, --vox_gpu_meshing,
-  --vox_cpu_meshing). Phase 4 done (2026-11-26); doc/tech/chunks3.md.
+  --vox_cpu_meshing). Phase 4 done (2026-11-26); doc/modules/chunks3.md.
 - 5 done: colored chunk3 parents' chunks on the gpu (chunk_colors_gpu_system, sys/vox_gpu.c): its neighbours' sides on
   the grid's border hide faces where chunks meet, its voxels there air (ambient occlusion stops at the chunk, as the
   cpu's); its see through child meshed with it. tst colored_parent(_shell): 2904 faces, none where chunks meet.
@@ -348,14 +348,14 @@ Phase 4 (gpu meshing for vox models):
 
 - Phase 2, 1 to 3 (2026-11-25): the game meshes and lights cpu terrain from the grid (zox_chunks3_grid_meshing,
   `--sides_meshing` the old way); sides aren't built, chunk_sides_system only triggers rebuilds. perf_terrain far 8
-  debug: load 11.1s to 6.8s, stream steps 8.6s to 7.0s (doc/results.md). Next: remove SidesOctree and its system.
+  debug: load 11.1s to 6.8s, stream steps 8.6s to 7.0s (doc/stats/results.md). Next: remove SidesOctree and its system.
 
-- Baseline (2026-11-25): doc/results.md, Meshing speed. A textured chunk's sides are ~85% of its cpu cost; the
+- Baseline (2026-11-25): doc/stats/results.md, Meshing speed. A textured chunk's sides are ~85% of its cpu cost; the
   colored pyramid grid is 4 to 5 times the octree walk at full detail.
 
 ## Phase 5: greedy meshing (2026-11-26)
 
-Faces merged where they draw the same (doc/tech/chunks3.md, Greedy meshing): a face merges only if its 4 corners are
+Faces merged where they draw the same (doc/modules/chunks3.md, Greedy meshing): a face merges only if its 4 corners are
 one colour (palette and ambient occlusion, or its direction's shade without) and, skinned, one weight, so the picture
 doesn't change; a direction and a plane at a time, row by row, a face grown along its first axis then down rows. Vox
 models and characters, cpu and gpu; terrain (tiles repeating, lights) after.
@@ -375,7 +375,7 @@ models and characters, cpu and gpu; terrain (tiles repeating, lights) after.
 - 3 done with 1 and 2: skeleton meshes, their weights in the key (a face merges only with its corners on one weight):
   body_poses on cpu and gpu 4058 faces, no open edges, no cracks in 12 poses. Vulkan's driver rounds a few colours
   apart (15848 vertices to gl's 15820), fewer faces merge there.
-- Next: terrain (tiles repeating in a quad, then the light rule), doc/tech/chunks3.md steps 5.
+- Next: terrain (tiles repeating in a quad, then the light rule), doc/modules/chunks3.md steps 5.
 
 - NoSplitChunk removed (2026-11-26): a hack that kept npcs' uniform nodes one big face for speed; greedy meshing
   merges better, and the walk always cuts to voxels now (its is_split gone).

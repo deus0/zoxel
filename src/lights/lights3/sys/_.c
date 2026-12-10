@@ -221,7 +221,7 @@ void zox_systems_lights3(ecs* world) {
         [out] rendering.VaoGPULink,
         [none] rendering.GpuMesh,
     );
-    // order 0, with the cpu chunks: before the outlined vox models (order 1, doc/plans/outlines.md)
+    // order 0, with the cpu chunks: before the outlined vox models (order 1, doc/features/outlines.md)
     zox_render3_system_parallel(
         0,
         chunk_gpu_render_system,

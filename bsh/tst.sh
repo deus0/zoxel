@@ -5,7 +5,7 @@
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
 #   bash bsh/tst.sh list
 #   bash bsh/tst.sh <name|list|all> --module <module>   (all tests owned by that isolated module)
-#   bash bsh/tst.sh code_stats [--save]   (src's size per module: bsh/code_stats.sh)
+#   bash bsh/tst.sh code_stats [--save]   (src's size per module: bsh/stats/code.sh)
 #   --repeat <n>: runs the test(s) n times, for intermittent bugs (i.e. player_spawn --repeat 5)
 #   --gdb: runs under gdb, prints a backtrace on crash
 #   --visible: shows the window (no --background) on the real gpu, i.e. to compare gpu memory
@@ -54,9 +54,9 @@ done
 set -- "${test_args[@]}"
 name="${1:-all}"
 shift || true
-# code_stats: src's size per module, no game run (bsh/code_stats.sh)
+# code_stats: src's size per module, no game run (bsh/stats/code.sh)
 if [[ "${name}" == "code_stats" ]]; then
-    exec bash bsh/code_stats.sh "$@"
+    exec bash bsh/stats/code.sh "$@"
 fi
 # Opted-in modules may build a rendered binary for discovered app tests; the rest always stay headless.
 verified_modules=(dialogues sounds)

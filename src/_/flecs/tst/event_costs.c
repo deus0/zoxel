@@ -1,4 +1,4 @@
-// tst: flecs_event_costs, what each way of reacting to a change costs a frame, to choose between them (doc/tech/states.md)
+// tst: flecs_event_costs, what each way of reacting to a change costs a frame, to choose between them (doc/engine/states.md)
 //  - each case in its own small world (ecs_init, single threaded), [zox_tst_ec_frames] frames timed after a warm up,
 //      so the game's frame (rendering, streaming) doesn't drown it out
 //  - idle: [zox_tst_ec_count] systems matching nothing / observers never fired / byte states (an increment system

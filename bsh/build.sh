@@ -362,7 +362,7 @@ if [[ ${graphics_lib} == "opengl" ]]; then
     fi
 fi
 
-# vulkan: the loader and shaderc (shaders compiled at load, doc/plans/vulkan.md); windows' loader is vulkan-1
+# vulkan: the loader and shaderc (shaders compiled at load, doc/features/vulkan.md); windows' loader is vulkan-1
 #  - shaderc static if its combined archive holds glslang too (a self built one); arch's and ubuntu's lean on the
 #    system's glslang and spirv-tools, so theirs is shared (pkg-config names it: arch shaderc_shared, ubuntu shaderc),
 #    and a --package zip carries it beside the binary (below)

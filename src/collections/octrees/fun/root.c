@@ -295,7 +295,7 @@ static inline byte octree_max_leaf_value(const void* node, size_t stride, size_t
 }
 
 // A tree's voxels at target depth written into a grid of bytes (length a side, x then y then z), for systems that
-//  read most of a tree: one walk, then plain indexing (doc/tech/octrees.md)
+//  read most of a tree: one walk, then plain indexing (doc/modules/octrees.md)
 //  - the tree's corner sits at origin in the grid, cells outside the grid are skipped (a neighbour's border slab)
 //  - a closed or linked node fills its whole cube, as walk_octree reads it
 //  - leaf_max: an open node at the target depth gives its lit leaves' mean (lights, octree_lit_leaf_mean), else its own value

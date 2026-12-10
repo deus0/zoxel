@@ -26,7 +26,7 @@ static inline float chunk_light_at(ecs* world, entity chunk, float3 position, by
 }
 
 // the brighter of a chunk's sky and blocks' light at a voxel, at its depth (no lock: the main thread, tests); 0
-//  without lights. One tree held both before the split (doc/plans/day_night.md), so it reads as that did
+//  without lights. One tree held both before the split (doc/features/day_night.md), so it reads as that did
 static inline byte chunk_light_brightest(ecs* world, entity chunk, byte depth, byte3 position) {
     const LightOctree* sky = chunk_lights(world, chunk, zox_light_sky);
     const LightOctree* block = chunk_lights(world, chunk, zox_light_block);

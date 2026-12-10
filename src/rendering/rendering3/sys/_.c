@@ -105,7 +105,7 @@ void zox_systems_basics3(ecs* world) {
     // unique textured meshes - Items
     // NOTE: These are materials themselves
     //  order 0: solid things that aren't outlined draw before the outlined vox models (order 1), nothing hides
-    //  their outline mask after (doc/plans/outlines.md)
+    //  their outline mask after (doc/features/outlines.md)
     zox_render3_system(
         0,
         textured_render_system,

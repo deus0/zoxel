@@ -160,7 +160,7 @@ static inline void zox_gpu_link_fbo_rbo(guint fbo, guint rbo) {
     zox_gpu_reset_fbo();
 }
 
-// outlines (doc/plans/outlines.md): not on gles2 (no depth textures, one colour output), nor web (webgl in software,
+// outlines (doc/features/outlines.md): not on gles2 (no depth textures, one colour output), nor web (webgl in software,
 //  as tests and ci run it, drew the menu at a fifth of its speed with the pass)
 static inline byte zox_gpu_outlines_supported() {
 #if !defined(zox_gles2) && !defined(zox_web)

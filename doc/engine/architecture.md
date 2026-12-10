@@ -56,7 +56,7 @@ touch it.
   worst frames, idle time and loading as well as averages. Performance claims must not rely on reduced detail.
 - **Revert neutral, regressed or unproven experiments.** Correct output alone does not justify extra bandwidth,
   persistent memory, structural churn or a more difficult lifecycle. Record useful measurements in
-  [experiments.md](../tech/experiments.md), then restore the simpler code.
+  [experiments.md](experiments.md), then restore the simpler code.
 - **Delete superseded implementations instead of commenting them out.** Version control preserves the old code;
   documentation preserves conclusions that still matter. Live files should show the current design, not its abandoned alternatives.
 
@@ -189,12 +189,12 @@ An add event (`zox_on_add`) only fires when the tag **wasn't already there**.
 - A tag that lingers, or can be added again before it's removed, misses events. `Update` is one: a
   process dirtied again keeps its `Update`, so quest nodes hooked on it never ran.
 - Hook events on a tag added once per transition, i.e. `Begin` when a process moves to a node
-  (see [nodes.md](../tech/nodes.md)), or a state component going `zox_dirty_trigger` → `zox_dirty_active`.
+  (see [nodes.md](../modules/nodes.md)), or a state component going `zox_dirty_trigger` → `zox_dirty_active`.
 - When an event doesn't seem to fire, log at the top of the callback first: was it called at all?
 
 ## Which kind of event (measured)
 
-`tst flecs_event_costs` and `tst flecs_event_scaling` time each way (numbers in [tech/states.md](../tech/states.md)):
+`tst flecs_event_costs` and `tst flecs_event_scaling` time each way (numbers in [states.md](states.md)):
 
 - **An event is a non fragmenting tag (`zoxd_nf_tag`) and an observer that removes it.** It never moves the entity
   between tables, so it costs ~1.25us an event at any count and any entity size: the cheapest way at every count
@@ -221,4 +221,4 @@ Most components are plain values. A few hold memory, and free it when they're re
 - **Node trees** (`VoxelNode`): voxel octrees, see the `octree_*` tests
 - **Hashmaps**: lookups by id or name, i.e. files by name
 
-See [coding_standards.md](../coding_standards.md#components) for declaring them.
+See [coding_standards.md](coding_standards.md#components) for declaring them.

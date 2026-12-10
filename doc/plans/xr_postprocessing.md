@@ -19,8 +19,8 @@ when this is picked up. Start with Camera Outlines; do not turn on the whole des
   from the normal camera's ProjectionMatrix, FieldOfView and TextureSize
   (src/rendering/cameras/post_processing/fun/outlines.c). An XR eye instead has its own asymmetric projection, near
   0.01 and far 800; the shared XR camera's culling projection is not a substitute.
-- The design and desktop implementation are in [Outlines](outlines.md); its remaining coverage list includes XR.
-  doc/todo.md has the deferred XR outline item.
+- The design and desktop implementation are in [Outlines](../features/outlines.md); its remaining coverage list includes XR.
+  doc/todo/todo.md has the deferred XR outline item.
 
 ## Screenshots and tests
 

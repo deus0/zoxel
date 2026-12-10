@@ -42,7 +42,7 @@ static inline int zox_tst_perf_busy(ecs* world) {
 }
 
 // tunks within zox_tst_near_tunks of the streamer not at their lod yet: missing, an old distance, or a chunk mid swap
-//  (what the player sees lag: the land round them), doc/done/streaming.md
+//  (what the player sees lag: the land round them), doc/features/streaming.md
 #define zox_tst_near_tunks 2
 int zox_tst_near_missing = 0, zox_tst_near_distance = 0, zox_tst_near_states[5];   // why they're pending
 int zox_tst_near_mesh = 0, zox_tst_near_lights = 0, zox_tst_near_mesh_lights = 0, zox_tst_near_blocked = 0;  // swaps waiting on
@@ -197,7 +197,7 @@ byte zox_tst_perf_stream_ready(ecs* world) {
             zox_tst_frames_log(&zox_tst_perf_frames, "perf_stream");
             zox_tst_frames_dispose(&zox_tst_perf_frames);
             zox_tst_profile_log(world, "perf_stream");
-            // lighting's share, to weigh splitting sky and block light (doc/plans/day_night.md): its systems' time,
+            // lighting's share, to weigh splitting sky and block light (doc/features/day_night.md): its systems' time,
             //  its flood and dark steps; --noemitters runs it without glow stones and lamps
             zox_tst_profile_log_matching(world, "perf_stream", "light");
             zox_log("[tst] [metric] perf_stream lights stepping: flood steps [%u] dark steps [%u] emitters [%s], emitter sides lit since boot [%u]",

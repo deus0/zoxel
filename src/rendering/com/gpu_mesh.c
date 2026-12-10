@@ -1,4 +1,4 @@
-// A mesh meshed by a compute shader (doc/plans/gpu_meshing.md, chunks3/fun/gpu_mesh.c), not built on the cpu
+// A mesh meshed by a compute shader (doc/features/gpu_meshing.md, chunks3/fun/gpu_mesh.c), not built on the cpu
 //  - MeshGPULink holds its indices (x) and vertices (y), ColorsGPULink its vertices' face lights, all written by
 //      the gpu, sized for MeshFaceRoom faces
 //  - MeshCommandGPULink: x its indirect draw command (the gpu writes its index count), y the faces it wanted (its own

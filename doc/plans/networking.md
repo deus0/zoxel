@@ -1,7 +1,7 @@
 # Networking
 
 Players on a lan see each other in one realm: a host's room, joined from the Multiplayer menu, each player's
-position streamed to the others, a body standing in for each. How it works: [engine/networking.md](../engine/networking.md).
+position streamed to the others, a body standing in for each. How it works: [engine/networking.md](../modules/networking.md).
 
 Changed from the first plan: players meet in a room (the host's realm, its seed sent on joining) rather than by
 matching seeds, and each is a body like a player's (from its character seed, walking as it moves) rather than a cube.
@@ -34,4 +34,4 @@ matching seeds, and each is a body like a player's (from its character seed, wal
 - [ ] Share doors opening (block activations on a queue first, refactors.md).
 - [ ] A saved realm's edits from before it was hosted: send its edited chunks to clients (their octrees, in pieces).
 
-What's next, towards playing a whole game together: [todo.md, Networking](../todo.md#networking).
+What's next, towards playing a whole game together: [todo.md, Networking](../todo/todo.md#networking).

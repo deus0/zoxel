@@ -2,7 +2,7 @@
 
 How to make an automated test small and fast, so it catches an edge case every run without costing the suite.
 Writing tests in general, tst.sh and every test by area: [engine/tests.md](../engine/tests.md). What a test can start
-with and what each costs: [onboarding.md](../onboarding.md) (Small and fast).
+with and what each costs: [onboarding.md](onboarding.md) (Small and fast).
 
 ## Test the function, set its data by hand
 
@@ -63,7 +63,7 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 
 ## When a world is needed
 
-- The least it needs: a void, an air chunk, the menus' camera ([onboarding.md](../onboarding.md), Small and fast).
+- The least it needs: a void, an air chunk, the menus' camera ([onboarding.md](onboarding.md), Small and fast).
 - **Wait on what you check**, not everything settling: one voxel's light, not the whole chunk's. Waiting for a chunk's
   sunlight to settle was most of `glow_views`' and `door_glow`'s time.
 - **Wait for the whole state the assertions need.** `player_spawn` waits directly for `Grounded == ground_state_grounded`,

@@ -53,7 +53,7 @@ by what they link to.
 ### Lit meshes (rendering)
 - Today no 3D shader has normals: `colored3D` is vertex colours only, chunk light is baked into colours.
 - New: a `MeshNormals` array (float3) and its gpu link, a lit coloured material (the colours times a light
-  direction plus ambient), in gl and vulkan alike (their screenshots must match, doc/tech/vulkan.md).
+  direction plus ambient), in gl and vulkan alike (their screenshots must match, doc/engine/vulkan.md).
 - The terrain uses it first; mesh characters move to it after (the skeleton meshes build their normals).
 
 ### Collisions
@@ -102,7 +102,7 @@ spawn the collider they need, self contained, not relying on game code having ad
 
 ## Steps
 
-Each is one task: code, its tests, and its docs (doc/tech/poly_terrains.md, zeland in doc/gdd and the games list,
+Each is one task: code, its tests, and its docs (a module guide for poly terrain, zeland in the design overview and the games list,
 kept current as each step lands, not a step of their own).
 
 1. [x] **zeland:** `gam/zeland` like `gam/zixel`: `game_name`, sky colours, boots into its menu, a play that starts
@@ -156,7 +156,7 @@ kept current as each step lands, not a step of their own).
    - tests: `zeland_boot` (a character with a capsule, the camera orbiting it), `zeland_walk` (walks away from the
      camera, faces that way, on the ground, followed, its mesh drawn, a screenshot); regression, the 20 zoxel tests
 7. [x] **lit meshes:** flat shaded meshes lit by a sun, gl and vulkan from one shader; the baked light goes
-   (doc/tech/rendering.md, Lit meshes). A `lit_mesh` prefab and `spawn_lit_mesh` (rendering3);
+   (doc/modules/rendering.md, Lit meshes). A `lit_mesh` prefab and `spawn_lit_mesh` (rendering3);
    the capsule mesh is a geometry submodule (`geometry/capsules`), its shape data, an observer on `Dirty` building it.
    - normals from the screen (`dFdx`/`dFdy` of the world position, as `cloud.frag` does): flat shaded meshes are a
      face per triangle, so they need no `MeshNormals`, no normal buffers, no upload change. The normal is turned to

@@ -11,7 +11,7 @@ typedef struct {
     guint brightness;
     guint camera_matrix;
     guint alpha;
-    gint outline;           // its outline id in the mask (doc/plans/outlines.md)
+    gint outline;           // its outline id in the mask (doc/features/outlines.md)
 } MaterialVoxInstance;
 zoxc_custom(MaterialVoxInstance);
 

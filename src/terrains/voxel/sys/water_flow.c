@@ -1,4 +1,4 @@
-// Flowing water: levels, Minecraft style (doc/tech/water.md Flowing)
+// Flowing water: levels, Minecraft style (doc/features/water.md Flowing)
 //  - water (BlockWater) is a source, level 8: it never moves. Flowing water (BlockWaterFlowing) is a block a level,
 //      7 down to 1 (BlockWaterLevel)
 //  - a block's water is what flows into it: from water over it, 7 (it falls); else from the water beside it that

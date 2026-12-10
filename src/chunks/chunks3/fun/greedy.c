@@ -1,4 +1,4 @@
-// Greedy meshing of colored meshes (doc/tech/chunks3.md, Greedy meshing; doc/plans/chunks_refactor.md phase 5): a
+// Greedy meshing of colored meshes (doc/modules/chunks3.md, Greedy meshing; doc/plans/chunks_refactor.md phase 5): a
 //  built mesh's faces merged into bigger quads where it draws the same
 //  - only uniform faces merge: their 4 corners one colour (palette and ambient occlusion, or the direction's shade)
 //      and, skinned, one bone weight; each merged face had its corners' values, so the gpu interpolates the same and

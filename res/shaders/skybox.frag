@@ -1,7 +1,7 @@
 // the sky, by direction (the skybox cube's mesh_pos normalized: no corners or faces show)
 //  - the biome's colours from the horizon up, lit by the sky's light (view.glsl's sky_tint: dark and blue at night)
 //  - the sun a square (blocky, as the world), where sun_direction points, a glow round it, the horizon warm on its
-//    side at sunrise and sunset; stars at night (doc/plans/day_night.md)
+//    side at sunrise and sunset; stars at night (doc/features/day_night.md)
 out vec3 frag_color;
 in vec3 mesh_pos;
 uniform vec4 color;

@@ -1,4 +1,4 @@
-// Compute (gpu meshing, doc/plans/gpu_meshing.md), as gl does it: in the order it's called
+// Compute (gpu meshing, doc/features/gpu_meshing.md), as gl does it: in the order it's called
 //  - a dispatch mid frame goes in the frame's commands, its pass paused round it (a draw after sees what it wrote);
 //    outside a frame it goes in the upload commands, before the frame's draws; barriers either side
 //  - storage buffers are host visible slabs (written by the cpu, the face count read back)

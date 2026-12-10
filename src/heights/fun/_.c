@@ -40,7 +40,7 @@ static inline int terrain_height_base(const TerrainHeights* th, int2 global_posi
 }
 
 // Lakes: a cell of zox_lake_cell blocks may hold one, a bowl carved into the land, filled with water up to a block
-//  under its rim's lowest point, so it stays in its bowl (doc/tech/water.md)
+//  under its rim's lowest point, so it stays in its bowl (doc/features/water.md)
 //  - its centre is seeded, far enough in that the bowl stays in its cell: a column only asks its own cell
 //  - one under the sea is only a dip: the sea fills it
 #define zox_lake_cell_base 64

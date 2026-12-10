@@ -11,7 +11,7 @@
 
 | target | command | output |
 |---|---|---|
-| linux x64, vulkan, dev | bash bsh/build.sh (vulkan and dev are build.sh's defaults, --release for an optimised one) | bin/zoxel_linux_x64_vulkan_sdl_dev/ ([plans/vulkan.md](../plans/vulkan.md)) |
+| linux x64, vulkan, dev | bash bsh/build.sh (vulkan and dev are build.sh's defaults, --release for an optimised one) | bin/zoxel_linux_x64_vulkan_sdl_dev/ ([Vulkan rollout](../features/vulkan.md)) |
 | linux x64 / arm, vulkan | bash bsh/docker.sh --release --x64 --vulkan (CI: build.sh --release --package --docker --vulkan) | zip/zoxel_linux_x64_vulkan_sdl_<date>.zip (shaderc in it) |
 | android arm, vulkan | bash bsh/android/build.sh zoxel --release --signed --vulkan | zip/zoxel_android_arm_vulkan_<date>.apk |
 | android xr, vulkan | bash bsh/android/build.sh zoxel --release --signed --xr --vulkan (OpenXR's XR_KHR_vulkan_enable2) | zip/zoxel_android_arm_xr_vulkan_<date>.apk |
@@ -168,5 +168,5 @@ page shows each key, so the one to revoke is the one ending in those characters.
 -x Screen Rotation event not working
 
 ## Windows
-- sdl_mixer is gone (audio is sdl's own, mixed in the engine, see [audio.md](../tech/audio.md)),
+- sdl_mixer is gone (audio is sdl's own, mixed in the engine, see [audio.md](../modules/audio.md)),
   libs-download.sh and libs-compile.sh still fetch and build it

@@ -19,7 +19,7 @@ char* load_file_shader_source(const char* path, const int ubo_size) {
         zox_loge("[sourcep] is invalid");
         return 0;
     }
-    // glsl 300 and up (not gles2): outlines' mask output (a second colour output, doc/plans/outlines.md), bloom's
+    // glsl 300 and up (not gles2): outlines' mask output (a second colour output, doc/features/outlines.md), bloom's
     //  textureLod (doc/plans/hdr.md)
     if (shader_opengl_version >= 300) {
         const char* define = "#define zox_glsl300\n#define zox_outlines\n";

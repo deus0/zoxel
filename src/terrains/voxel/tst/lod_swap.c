@@ -5,7 +5,7 @@
 //  - dark: it now draws a different mesh never lit (no MeshColorsBuilt: its light colours never uploaded), a dark
 //      flash; one relighting still draws its last colours, fine
 //  - checks: no holes, no dark swaps; logs the swaps it saw (a run with none proves nothing)
-//  - the lod swap (chunk_mesh_transition_system) had timers to hide these, doc/done/streaming.md (plan 6)
+//  - the lod swap (chunk_mesh_transition_system) had timers to hide these, doc/features/streaming.md (plan 6)
 //  - run: bash bsh/tst.sh lod_swap --stress --far 8 (zox_tst_seed=666 for the same land)
 #define zox_tst_ls_size 16384   // a power of two, over twice the chunks streamed (Far 8: ~2000)
 typedef struct {
@@ -219,7 +219,7 @@ void zox_tsts_lod_swap(ecs* world) {
     zox_tst_add("lod_coarsen", zox_tst_lod_coarsen_ready, zox_tst_lod_coarsen_check, 10);
 #ifndef zox_module_universe
     zox_tst_add("lod_swap", zox_tst_lod_swap_ready, zox_tst_lod_swap_check, 120);
-    // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
+    // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("lod_swap");
 #endif
 }

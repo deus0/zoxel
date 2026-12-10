@@ -5,7 +5,7 @@
 //  - two passes: begin (its depth cleared) and load (carried on, after a split's restart); both keep the colour
 //    (cameras clear their own rect) and leave it shader readable, for the post processing's draw this frame
 //  - a texture written again (a resize) gets a new image: the fbo's framebuffer is made again for it
-//  - outlines (doc/plans/outlines.md): the rbo has an outline mask image beside its depth (rg32ui, colour attachment
+//  - outlines (doc/features/outlines.md): the rbo has an outline mask image beside its depth (rg32ui, colour attachment
 //    1, cleared as the pass begins), both left shader readable after the pass for the post processing's outline
 
 typedef struct {
@@ -320,7 +320,7 @@ void vulkan_dispose_targets() {
     }
 }
 
-// outlines (doc/plans/outlines.md): the mask cleared as a render texture's pass begins, drawn to by outlined models
+// outlines (doc/features/outlines.md): the mask cleared as a render texture's pass begins, drawn to by outlined models
 static inline byte zox_gpu_outlines_supported() {
     return vk_outlines;
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Patches our imported flecs.c (v4.2.0) until fixed upstream
-# Each patch is described in doc/flecs_patches.md (why, repro, upstream status), keep it in sync
+# Each patch is described in doc/engine/flecs_patches.md (why, repro, upstream status), keep it in sync
 #
 #   Stale reachable cache in flecs_emit_forward
 #   - When a parent changes table (i.e. a Dirty tag is added) in the same command flush
@@ -91,7 +91,7 @@ for p in bsh/flecs_patches/*.patch; do
     elif patch -s -p1 -N -f < "${p}"; then
         echo "+ Flecs Patched [${name}]"
     else
-        echo "!! Flecs patch [${name}] didn't apply (flecs version changed? fixed upstream?), see doc/flecs_patches.md"
+        echo "!! Flecs patch [${name}] didn't apply (flecs version changed? fixed upstream?), see doc/engine/flecs_patches.md"
         exit 1
     fi
 done

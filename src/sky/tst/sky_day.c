@@ -1,5 +1,5 @@
 #ifndef zox_module_universe
-// tst: sky_day, the sky shader through a day (res/shaders/skybox.frag, doc/plans/day_night.md)
+// tst: sky_day, the sky shader through a day (res/shaders/skybox.frag, doc/features/day_night.md)
 //  - a paused realm, its sun, a camera and its skybox; no game, player, terrain or weather
 //  - dawn, noon, dusk and midnight: the camera looking at the sun (up at midnight), a screenshot each
 //  - the middle is bright in the day and the sun's sunset colour at dawn and dusk; midnight's sky is dark

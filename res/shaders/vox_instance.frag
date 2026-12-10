@@ -1,5 +1,5 @@
 #ifdef zox_outlines
-// outlines (doc/plans/outlines.md): the mask, its outline id and its window depth, drawn only while outlined models draw
+// outlines (doc/features/outlines.md): the mask, its outline id and its window depth, drawn only while outlined models draw
 layout(location=0) out vec4 frag_color;
 layout(location=1) out uvec2 frag_mask;
 uniform float outline;
