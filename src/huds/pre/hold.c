@@ -1,6 +1,9 @@
-#define hold_particle_end_ratio 0.25f
-#define hold_particle_width_ratio 0.006f
-#define hold_particle_life 0.45f
+#define touch_ripple_start_ratio 0.052f
+#define touch_ripple_end_ratio 0.14f
+#define touch_ripple_width_ratio 0.0048f
+#define touch_ripple_life 0.34f
+#define touch_ripple_interval 0.115f
+#define touch_ripple_dots 16
 
 entity spawn_prefab_hold_particle2(ecs* world) {
     entity e = zox_prefab_variant(world, prefab_element_frame);

@@ -92,9 +92,7 @@ void hold_end_event(iter* it) {
         if (zox_valid(bar)) {
             zox_add(bar, DestroyInFrame);
         }
-        if (!zox_has(e, HoldCompleted)) {
-            clear_hold_effect(world, e);
-        }
+        clear_hold_effect(world, e);
     }
 }
 

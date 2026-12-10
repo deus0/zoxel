@@ -78,10 +78,10 @@ void on_element_pressed(
     if (zox_has(e, ClickDisabled) && zox_getv(e, ClickDisabled)) {
         return;
     }
+    zox_setv(e, Clicker, player);
     zox_add(e, Press);
     zox_remove(e, HoldCompleted);
     if (touch_hold_input(world, player, e)) {
-        zox_setv(e, Clicker, player);
         if (touch_tap_clicks(world, player, e)) {
             return;
         }

@@ -12,27 +12,20 @@ void hold_particles_system(iter* it) {
         if (!zox_valid(effect)) {
             continue;
         }
+        if (zox_has(effect, DestroyInTime)) {
+            zox_remove(effect, DestroyInTime);
+            zox_setv(effect, ParticleEmitLimit, 0);
+        }
         const float progress = clampf(held->value / ui_hold_click_delay, 0, 1);
         if (progress >= 0.2f) {
-            const color tint = { 64, 240, 220, 255 };
-            if (!color_equals(zox_getv(effect, Color), tint)) {
-                zox_setv(effect, Color, tint);
-                iter particles = zox_children(world, effect);
-                while (zox_children_next(particles)) {
-                    for (int i = 0; i < particles.count; i++) {
-                        const entity particle = particles.entities[i];
-                        zox_setv(particle, FillColor, tint);
-                        zox_setv(particle, OutlineColor, ((color) { 128, 255, 250, tint.a }));
-                    }
-                }
-            }
+            zox_setv(effect, Color, ((color) { 64, 240, 220, 255 }));
         }
         const float screen_size = hold_particles_screen_size(world, e);
-        const float diameter = screen_size * (ui_finger_diameter_ratio +
-            (hold_particle_end_ratio - ui_finger_diameter_ratio) * progress);
+        const float diameter = screen_size * (touch_ripple_start_ratio +
+            (touch_ripple_end_ratio - touch_ripple_start_ratio) * zox_ease(zox_ease_out, progress));
         zox_setv(effect, Position2, hold_particles_position(world, e));
         zox_setv(effect, Bounds2D, hold_particles_bounds(world, e, diameter));
-        zox_setv(effect, Rotation2, zox_getv(effect, Rotation2) + zox_delta_time * 4);
+        zox_setv(effect, Rotation2, zox_getv(effect, Rotation2) + zox_delta_time * 1.6f);
     }
     zox_sys_on_end();
 } zoxd_system(hold_particles_system);

@@ -11,9 +11,9 @@ float2 zox_tst_ta_at;
 static entity zox_tst_ta_icon, zox_tst_ta_frame, zox_tst_ta_slot, zox_tst_ta_item;
 static byte zox_tst_ta_tooltip, zox_tst_ta_tooltip_positioned, zox_tst_ta_highlighted;
 static byte zox_tst_ta_effect, zox_tst_ta_expanded, zox_tst_ta_orbited, zox_tst_ta_particles, zox_tst_ta_at_finger;
-static byte zox_tst_ta_tap_color, zox_tst_ta_hold_color, zox_tst_ta_outward;
+static byte zox_tst_ta_tap_color, zox_tst_ta_hold_color, zox_tst_ta_outward, zox_tst_ta_fading;
 static byte zox_tst_ta_icon_visible, zox_tst_ta_icon_matches, zox_tst_ta_quantity, zox_tst_ta_effect_cleaned, zox_tst_ta_placed;
-static byte zox_tst_ta_tap_captured, zox_tst_ta_ready_captured, zox_tst_ta_held_captured, zox_tst_ta_quantity_layered;
+static byte zox_tst_ta_ripple_captured, zox_tst_ta_tap_captured, zox_tst_ta_ready_captured, zox_tst_ta_held_captured, zox_tst_ta_quantity_layered;
 static byte zox_tst_ta_held_onscreen, zox_tst_ta_quantity_onscreen;
 static float zox_tst_ta_radius, zox_tst_ta_rotation;
 
@@ -134,6 +134,8 @@ static void zox_tst_ta_track_effect(ecs* world, entity canvas) {
                 zox_tst_ta_tap_color |= zox_tst_ta_stage == 3 && color_equals(tint, ((color) { 255, 180, 64, 255 }));
                 zox_tst_ta_hold_color |= zox_tst_ta_stage == 4 && color_equals(tint, ((color) { 64, 240, 220, 255 }));
             }
+            const float alpha = zox_getv(particle, Alpha);
+            zox_tst_ta_fading |= alpha > 0 && alpha < 0.8f;
             const float2 radial = float2_sub(zox_getv(particle, Position2), origin);
             const float2 velocity = zox_getv(particle, Velocity2D);
             zox_tst_ta_outward |= radial.x * velocity.x + radial.y * velocity.y > 0;
@@ -233,6 +235,11 @@ byte zox_tst_touch_actions_ready(ecs* world) {
         }
         zox_tst_tp_touch(zox_tst_ta_at.x, zox_tst_ta_at.y, zox_tst_ta_frames < 3);
         zox_tst_ta_track_effect(world, canvas);
+        if (!zox_tst_ta_ripple_captured && zox_tst_ta_particles_drawn(world) >= 8) {
+            zox_tst_ta_ripple_captured = 1;
+            zox_tst_ui_capture("touch_ripple.ppm");
+            return 0;
+        }
         const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
         if (zox_valid(tooltip) && zox_has(tooltip, TextData) && !zox_getv(tooltip, Invisible) && zox_get(tooltip, TextData)->length) {
             zox_tst_ta_tooltip = 1;
@@ -374,6 +381,7 @@ void zox_tst_touch_actions_check(ecs* world) {
     zox_tst_check(zox_tst_ta_at_finger, "the hold effect did not follow the finger");
     zox_tst_check(zox_tst_ta_tap_color, "quick-tap particles were not amber");
     zox_tst_check(zox_tst_ta_hold_color, "sustained-hold particles were not cyan");
+    zox_tst_check(zox_tst_ta_fading, "ripple particles never faded through partial transparency");
     zox_tst_check(zox_tst_ta_outward, "the hold particles had no outward motion from the rim");
     zox_tst_check(zox_tst_ta_icon_visible && zox_tst_ta_icon_matches, "the held item showed an empty or wrong icon");
     zox_tst_check(zox_tst_ta_quantity, "the held item had no quantity label");

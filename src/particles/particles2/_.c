@@ -2,6 +2,8 @@ zox_tag(Particle2D);
 zox_tag(Particle2DEmitter);
 zoxc_uint(ParticleEmitIndex);
 zoxc_int(ParticleSize);
+zoxc_float(ParticleWaveInterval); // seconds between radial waves
+zoxc_uint(ParticleEmitLimit);     // total particles, zero for continuous emission
 #include "pre/_.c"
 #include "sys/_.c"
 #ifdef zox_tests
@@ -14,6 +16,8 @@ void import_particles2(ecs* world) {
     zoxd_tag(Particle2DEmitter);
     zoxd_uint(ParticleEmitIndex);
     zoxd_int(ParticleSize);
+    zoxd_float(ParticleWaveInterval);
+    zoxd_uint(ParticleEmitLimit);
     zox_systems_particles2(world);
     spawn_prefabs_particles2D(world);
 #ifdef zox_tests
