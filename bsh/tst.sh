@@ -290,6 +290,11 @@ run_game() {
     local log="$2"
     local debugger=()
     local test_args=()
+    if [[ -n $module_name ]]; then
+        if [[ ! -f ${log_dir}/list.log ]] || ! grep -aEq "\[tst\] module-test: [^ ]+ ${tst} app " "${log_dir}/list.log"; then
+            test_args+=(--headless)
+        fi
+    fi
     # a size passed (--far, --large, --tiny) wins: --medium after it set lod far 6 over a --far 16
     [[ " ${medium_tests[*]} " == *" ${tst} "* && " ${args[*]} " != *" --far "* && " ${args[*]} " != *" --large "* ]] &&         test_args=(--medium)
     [[ " ${far_tests[*]} " == *" ${tst} "* && " ${args[*]} " != *" --far "* ]] && test_args+=(--far 16)
@@ -538,8 +543,10 @@ list_tsts() {
         while IFS= read -r namespace; do
             owners+=" $namespace"
         done < <(grep -hoP '^\s*zox_module\(\K\w+' "src/$module_name" --include='*.c' -r)
-        grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
-            awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") { print $2 }'
+        while read -r owner test kind host; do
+            [[ " $owners " == *" $owner "* ]] || continue
+            if [[ $kind == headless || $host == module ]]; then printf '%s\n' "$test"; fi
+        done < <(grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+ \S+" "${log_dir}/list.log")
     else
         grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log" |
             grep -vxF -f <(grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
@@ -562,9 +569,12 @@ if [[ "${name}" != "all" && ( -n "${shard}" || ${#skips[@]} != 0 ) ]]; then
     exit 2
 fi
 if [[ "${name}" != "all" ]]; then
-    if [[ -n $module_name ]] && ! list_tsts | grep -qxF "${name}"; then
-        echo "!! test [${name}] is not a headless test owned by [${module_name}]"
-        exit 2
+    if [[ -n $module_name ]]; then
+        list_tsts > "${log_dir}/module_tests.list"
+        if ! grep -qxF "${name}" "${log_dir}/module_tests.list"; then
+            echo "!! test [${name}] is not registered by [${module_name}]"
+            exit 2
+        fi
     fi
     if [[ ${repeat} == "1" ]]; then
         run_tst "${name}"

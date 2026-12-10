@@ -313,6 +313,7 @@ void zox_tst_progress(double value);
 void zox_tst_set_app(const char *name);
 void zox_tst_set_exits(const char *name);
 void zox_tst_set_game(const char *name);
+void zox_tst_set_module_app(const char *name);
 void zox_tst_set_setup(const char *name, void (*setup) (void), byte menus);
 static const guint2 guint2_zero = { 0, 0 };
 static inline float3 color_rgb_to_float3(color_rgb input) {

@@ -488,6 +488,29 @@ it, an Update variant tag the update systems read as a [none] term)
 
 ### Tests
 
+- Inventory baseline (2026-12-10): 693 registered tests: 299 headless module tests, 394 app-marked tests including 79
+  full-game scenarios. That leaves 315 non-game app/integration registrations as the upper bound for migration residue;
+  app-marked does not necessarily mean game-hosted, since isolated render fixtures such as `hold_animation` retain the marker
+- Module app fixtures: reuse the isolated UI app/canvas fixture where it supplies the actual prerequisites. `dialogue_resize`
+  renders but its text layout does not settle yet; investigate that fixture before migrating it. `particle_glow` still needs
+  its menu camera and HDR capture path. `npc_attack_void` still needs projectile spawning separated from shader/UI resources.
+  `parts_tabs` needs its populated parts canvas, while `lines_render` and `lines2_render` need their game/UI cameras.
+  `network_pair` and its client stay in the separate two-process game suite. Keep these explicitly game-hosted while their
+  companion pure tests run in the module suite; the detailed follow-up list is
+  in [howto/tests.md](howto/tests.md#module-isolation-follow-ups)
+- Further module fixtures: `model_views`, `instance_views`, `gpu_mesh_views`, `slime_view`, `model_shapes`, `vox_import`
+  and `colored_parent_shell`
+  need their direct asset/camera setup isolated from the menu host. GPU light/neighbour/stress tests need a compute context
+  without a game. `water_light`, `chunk_uvs`, `block_sides` and `glow_view` need direct visual-chunk fixtures.
+  `music_plays` needs a directly spawned menu-music entity rather than `local_game`. These stay app-hosted
+  until those fixtures exist; migrate each by proving its fixture and using `zox_tst_set_module_app`, not by changing its
+  assertions. `home_ground`, `home_ground_view`,
+  `sea_level`, `sea_faces` and `lakes` still need their generated-realm/camera fixtures or separate game flow.
+  `glow_light` and `lamp_light` were labelled headless but still wait on visual-mesh completion; give them direct mesh
+  fixtures before restoring their module registrations
+  Editor's 18 UI scenarios currently form one app-hosted integration suite and need a module-owned editor fixture.
+  `icon_bake`, `gpu_mesh`, `gpu_mesh_grow`, `gpu_mesh_uvs`, `gpu_mesh_materials` and `gpu_vox_colors` likewise need direct
+  render/compute fixtures; their 11 other Chunks module tests already pass independently
 - Give each top-level `tst.sh` invocation its own shard/result root (or lock the shared one): a full suite and module
   isolation run currently both write `tst/shard_*` and `tst/results.tsv`, corrupting the aggregate output when concurrent
 - Make correctness independent of host speed: wait on readiness/state and evaluate simulated time, not frame counts,

@@ -754,8 +754,10 @@ void zox_tsts_town_maps(ecs* world) {
     // game flow, failing (doc/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("town_view");
 #endif
+#ifndef zox_module_universe
     zox_tst_add("glow_light", zox_tst_glow_light_ready, zox_tst_glow_light_check, 120);
     zox_tst_set_setup("glow_light", NULL, 1);
+#endif
 #ifndef zox_module_universe
     zox_tst_add("block_table", zox_tst_town_homes_ready, zox_tst_block_table_check, 120);
     static const char* app_tests[] = { "block_table", "town_homes", "town_maps", "town_maps_empty" };

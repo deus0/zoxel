@@ -277,11 +277,13 @@ The list and `all --module` suite include tests owned by the selected module and
 not tests repeated from its dependencies. Each module has its own test binary, so `--nobuild` reuses the selected
 module's build. Module builds link `res` beside the executable for file-fixture tests. The parallel runner prints every
 shard's ordinary per-test log and fails if discovered and completed counts differ. A module with no registered tests fails
-by default rather than reporting a false green; `zox_tst_allow_empty=1` explicitly permits an empty suite.
+by default rather than reporting a false green; `zox_tst_allow_empty=1` explicitly permits an empty suite. CI sets that
+allowance for dynamically enrolled compile-only modules and builds every module with `--opengl`, matching `tst.sh --module`.
 
 Tests that need the full app or a render fixture call `zox_tst_set_app(name)` after registration. Game tests are app
-tests automatically. The isolated module suite includes all tests owned by that module, headless and app-marked alike;
-their dependency closure must provide the fixtures they use. When app-only sources would add higher-layer dependencies,
+tests automatically. The isolated module suite includes every headless test owned by that module. App tests stay in the
+full host unless their module-owned fixture is proven and registered with `zox_tst_set_module_app(name)`; this explicit
+marker is not a reason to exclude a test, and it is never set merely to bypass a missing fixture. When app-only sources would add higher-layer dependencies,
 guard their includes and registration with `#ifndef zox_module_universe`; the source validator follows the same exclusion.
 Keep pure tests in the unguarded portion instead of excluding a whole mixed file. Do not let an app-only test wait for a
 fixture that an isolated executable never spawns. Pure tests need no marker. For an isolated UI render test,
