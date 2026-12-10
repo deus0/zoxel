@@ -68,7 +68,7 @@ what it lacks.
 | particles | 9 | 8 | 1 | 11.6 | - |  |
 | tunks | 0 | 0 | 0 | 0.0 | done | new tunk_map_colors (headless, a hand built 2 chunk stack, no frames, 0.61s): top block per column shaded by height, empty black, not made while generating, made once. Antitheses: searching from the bottom, made while generating, chunk height ignored: each fails. Streaming systems (tunk_end, tunk2_death, which returns at once) are terrains' and run in its tests |
 | vrays | 1 | 1 | 0 | 0.6 | done | raycast_stability already minimal: headless, pure raycasts, 0.6s |
-| biomes | 2 | 2 | 0 | 12.3 | - |  |
+| biomes | 2 | 2 | 0 | 12.3 | done | both pure (no ECS). biome_map 11.74s to 0.6s: its second climates were made per column (360000 times), now once, the same check (every column's biome from separately made climates). Antithesis: climates varying per call fails (columns differ). biome_heights already 0.58s |
 | dialogues | 2 | 1 | 1 | 1.6 | - |  |
 | sky | 4 | 2 | 2 | 37.5 | - |  |
 | terrains | 82 | 35 | 47 | 300.0 | - |  |

@@ -85,6 +85,8 @@ void zox_tst_biome_map_check(ecs* world) {
     int counts[zox_tst_biomes_count] = { 0 };
     int out_of_range = 0, differs = 0;
     const BiomeClimates climates = get_biome_climates(zox_tst_biome_length, zox_tst_biome_seed, zox_tst_biomes_count);
+    // the same seed's climates made again, every column's biome from them the same
+    const BiomeClimates again = get_biome_climates(zox_tst_biome_length, zox_tst_biome_seed, zox_tst_biomes_count);
     for (int x = 0; x < 600; x++) {
         for (int y = 0; y < 600; y++) {
             const int2 position = (int2) { x * 7, y * 7 };
@@ -94,8 +96,6 @@ void zox_tst_biome_map_check(ecs* world) {
                 continue;
             }
             counts[biome]++;
-            // the same seed and column, the same biome
-            const BiomeClimates again = get_biome_climates(zox_tst_biome_length, zox_tst_biome_seed, zox_tst_biomes_count);
             differs += get_biome_index(position, zox_tst_biome_length, zox_tst_biome_seed, &again) != biome;
         }
     }
