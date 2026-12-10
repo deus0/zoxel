@@ -247,9 +247,15 @@ byte zox_tst_lamp_light_ready(ecs* world) {
             const entity head_chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, block_position_to_chunk_position(head, depth));
             const DarkQueue* dark_queue = zox_valid(head_chunk) ? zox_get(head_chunk, DarkQueue) : NULL;
             const LightQueue* light_queue = zox_valid(head_chunk) ? zox_get(head_chunk, LightQueue) : NULL;
+            const byte3 local = get_positionl_byte3((int3) { base.x, base.y + 3, base.z }, byte3_single(octree_size(depth)));
+            const LightOctree* sky = chunk_lights(world, head_chunk, zox_light_sky);
+            const LightOctree* block = chunk_lights(world, head_chunk, zox_light_block);
+            const byte sky_light = sky ? getv_LightOctree(sky, depth, local) : 0;
+            const byte block_light = block ? getv_LightOctree(block, depth, local) : 0;
             const entity linked = zox_valid(base_chunk) ? zox_getv(base_chunk, ChunkNeighbors)[direction_up] : 0;
-            zox_log("[tst] lamp [%i] head chunk [%lu], linked up [%lu], dark queue [%i], light queue [%i]", l, head_chunk, linked,
-                dark_queue ? dark_queue->count : -1, light_queue ? light_queue->count : -1);
+            zox_log("[tst] lamp [%i] head chunk [%lu], linked up [%lu], dark queue [%i], light queue [%i], sky/block [%i/%i]",
+                l, head_chunk, linked, dark_queue ? dark_queue->count : -1, light_queue ? light_queue->count : -1,
+                sky_light, block_light);
         }
     }
     byte dark = 1;
