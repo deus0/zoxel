@@ -74,7 +74,7 @@ what it lacks.
 | terrains | 82 | 35 | 47 | 300.0 | - |  |
 | characters | 18 | 10 | 8 | 192.8 | - |  |
 | heights | 2 | 2 | 0 | 0.5 | - |  |
-| combat | 0 | 0 | 0 | 0.0 | - |  |
+| combat | 0 | 0 | 0 | 0.0 | done | new combat_states, death_cleanup (headless, bare entities, timestamps set back not waited, 0.62s each): battle and back to peace frame by frame, the dead deleted after 2s with their camera kept. Antitheses: never leaving battle, camera not unparented, cleanup at once: each fails |
 | markers | 0 | 0 | 0 | 0.0 | done | one spawn wrapper (spawn_marker, a label3): covered by npcs' quest_marker |
 | vegetation | 4 | 3 | 1 | 35.1 | - |  |
 | mountains | 1 | 1 | 0 | 0.5 | - |  |

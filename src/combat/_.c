@@ -18,6 +18,9 @@ void zox_components_combat(ecs* world) {
 #include "fun/_.c"
 #include "dbg/_.c"
 #include "eve/_.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 void import_combat(ecs* world) {
     zox_module(combat);
@@ -25,4 +28,7 @@ void import_combat(ecs* world) {
     zox_systems_combat(world);
     spawn_prefabs_combat(world);
     zox_events_combat(world);
+#ifdef zox_tests
+    zox_tsts_combat();
+#endif
 }
