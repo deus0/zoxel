@@ -942,12 +942,23 @@ byte zox_tst_first_group_ready(ecs* world) {
 void zox_tst_first_group_check(ecs* world) {
     entity collected[4], initiators[4];
     byte depths[4], count = 0, initiator_count = 0;
-    zox_tst_check(chunk_mesh_group_collect(world, zox_tst_first_chunks[0], collected, depths, &count, initiators,
-        &initiator_count, 4) && count == 1 && chunk_mesh_group_owner(world, initiators, initiator_count) == zox_tst_first_chunks[0],
+    const byte first = chunk_mesh_group_collect(world, zox_tst_first_chunks[0], collected, depths, &count, initiators,
+        &initiator_count, 4);
+    const entity first_owner = chunk_mesh_group_owner(world, initiators, initiator_count);
+    if (!first || count != 1 || first_owner != zox_tst_first_chunks[0]) {
+        zox_log("[tst] first group: collected [%i] count [%i] initiators [%i] owner [%lu], expected [%lu]",
+            first, count, initiator_count, first_owner, zox_tst_first_chunks[0]);
+    }
+    zox_tst_check(first && count == 1 && first_owner == zox_tst_first_chunks[0],
         "two first meshes formed a loading barrier instead of an independent first reveal");
-    zox_tst_check(chunk_mesh_group_collect(world, zox_tst_first_chunks[1], collected, depths, &count, initiators,
-        &initiator_count, 4) && count == 2 && initiator_count == 2 &&
-        chunk_mesh_group_owner(world, initiators, initiator_count) == zox_tst_first_chunks[0],
+    const byte second = chunk_mesh_group_collect(world, zox_tst_first_chunks[1], collected, depths, &count, initiators,
+        &initiator_count, 4);
+    const entity second_owner = chunk_mesh_group_owner(world, initiators, initiator_count);
+    if (!second || count != 2 || initiator_count != 2 || second_owner != zox_tst_first_chunks[0]) {
+        zox_log("[tst] second group: collected [%i] count [%i] initiators [%i] owner [%lu], expected [%lu]",
+            second, count, initiator_count, second_owner, zox_tst_first_chunks[0]);
+    }
+    zox_tst_check(second && count == 2 && initiator_count == 2 && second_owner == zox_tst_first_chunks[0],
         "a first reveal beside active terrain had wrong group or ownership");
     zox_tst_check(count == 2 && depths[0] == 4 && depths[1] == 3, "the first reveal pair had wrong planned depths");
     zox_delete(zox_tst_first_mesh);

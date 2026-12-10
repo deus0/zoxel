@@ -217,7 +217,6 @@ byte zox_tst_lamp_light_ready(ecs* world) {
     }
     if (zox_tst_ll_stage == 2) {
         zox_tst_waiting = "the lamps to light";
-        const byte settled = zox_tst_chunk3_parent_ready(world) != 0;
         const int head = zox_tst_ll_emits - light_air_decay;
         byte lit = 1;
         for (int l = 0; l < zox_tst_ll_lamps; l++) {
@@ -226,7 +225,7 @@ byte zox_tst_lamp_light_ready(ecs* world) {
             lit &= zox_tst_ll_lit[l] >= head;
         }
         if (!lit) {
-            return settled;
+            return 0;
         }
         for (int l = 0; l < zox_tst_ll_lamps; l++) {
             zox_tst_ll_place(world, terrain, zox_tst_ll_bases[l], 0, 0);
@@ -235,7 +234,6 @@ byte zox_tst_lamp_light_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the lamps' light to go";
-    const byte settled = zox_tst_chunk3_parent_ready(world) != 0;
     byte dark = 1;
     for (int l = 0; l < zox_tst_ll_lamps; l++) {
         const int3 b = zox_tst_ll_bases[l];
@@ -243,7 +241,7 @@ byte zox_tst_lamp_light_ready(ecs* world) {
         dark &= zox_tst_ll_dark[l] <= darklight + 4;
     }
     if (!dark) {
-        return settled;
+        return 0;
     }
     zox_tst_ll_stage = 4;
     return 1;
