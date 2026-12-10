@@ -27,6 +27,7 @@ void zox_tst_renderer_setup(void) {
     zox_tst_renderer_boot(zox_tst_world, "rendering");
 }
 #define zox_tst_renderer_setup_or(fun) zox_tst_renderer_setup
+#define zox_tst_renderer_fixture    // a setup of a test's own boots it too: #ifdef zox_tst_renderer_fixture
 #else
 #define zox_tst_renderer_setup_or(fun) fun
 #endif

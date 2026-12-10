@@ -7,15 +7,19 @@ entity zox_tst_render_smoke_camera = 0;
 entity zox_tst_render_smoke_cube = 0;
 uint zox_tst_render_smoke_passes = 0;
 
+// no post processing: its camera draws straight to the screen (a module build has no ui to show a render texture)
 void zox_tst_render_smoke_setup() {
     noskybox = 1;
     zox_disable_post_processing = 1;
+#ifdef zox_tst_renderer_fixture
+    zox_tst_renderer_setup();
+#endif
 }
 
 byte zox_tst_render_smoke_ready(ecs* world) {
     if (zox_tst_render_smoke_stage == 0) {
         zox_tst_waiting = "the app and basic 3D shader";
-        if (!zox_valid(main_app) || !zox_valid(main_cameras[0]) || !zox_valid(shader_basic3) ||
+        if (!zox_valid(main_app) || !zox_has(main_app, ShadersReady) || !zox_valid(shader_basic3) ||
             !zox_getv(shader_basic3, ShaderGPULink).x)
         {
             return 0;
@@ -33,7 +37,7 @@ byte zox_tst_render_smoke_ready(ecs* world) {
         }
         zox_setv(zox_tst_render_smoke_cube, Color, ((color) { 220, 40, 40, 255 }));
         nohud = 1;
-        const entity game_view = zox_get_link(world, main_cameras[0], RenderTextureLink);
+        const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
         if (zox_valid(game_view)) {
             zox_setv(game_view, Invisible, 1);
         }

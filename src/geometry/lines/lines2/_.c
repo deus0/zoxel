@@ -26,6 +26,8 @@ void import_lines2(ecs* world) {
     zox_on_add(material_line2D_ready_event, [none] rendering.MaterialReady, [none] lines2.MaterialLine2D);
     zox_shaders_lines2(world);
 #ifdef zox_tests
-    zox_tsts_lines2_render();
+#ifndef zox_module_universe
+    zox_tsts_lines2_render();   // its ui line needs a canvas (ui, above geometry): the full app
+#endif
 #endif
 }

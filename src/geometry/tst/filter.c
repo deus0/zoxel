@@ -3,7 +3,9 @@
 //  - 3 viewport cameras looking at 2 cubes: the left linked to camera A, the right linked to none
 //      A (filtered): left, not right; B (filtered, nothing linked): neither; C (unfiltered): right, not left
 //  - checked on screenshots, before and after the cubes, at where each cube lands in each view: red there now
-//      and not before (C's view has film grain, so any change was noise)
+//      and not before
+//  - no post processing (as render_smoke): the views draw straight to the screen, a module build has no ui to show
+//      render textures; which camera draws what doesn't depend on it
 //  - what model_views leans on (a copy of the model per view); also mirrors, minimaps, portraits
 //  - saves tst/camera_filter.ppm; run: bash bsh/tst.sh camera_filter
 extern char zox_screenshot_request[256];
@@ -22,14 +24,22 @@ static inline float3 zox_tst_filter_cube_position(int cube) {
     return float3_add(zox_tst_filter_target, (float3) { cube ? zox_tst_filter_offset : -zox_tst_filter_offset, 0, 0 });
 }
 
+void zox_tst_camera_filter_setup() {
+    zox_disable_post_processing = 1;
+#ifdef zox_tst_renderer_fixture
+    zox_tst_renderer_setup();
+#endif
+}
+
 byte zox_tst_camera_filter_ready(ecs* world) {
     zox_tst_filter_frames++;
     zox_tst_progress(zox_tst_filter_stage * 1000 + zox_tst_filter_frames);
     if (zox_tst_filter_stage == 0) {
         zox_tst_waiting = "the app";
-        if (zox_tst_filter_frames < 10 || !zox_valid(main_app)) {
+        if (!zox_valid(main_app) || !zox_has(main_app, ShadersReady)) {
             return 0;
         }
+        apply_post_processing_setting(world, main_app, 0);
         const float3 position = float3_add(zox_tst_filter_target, (float3) { 0, 0, 4 });
         for (int i = 0; i < zox_tst_filter_cameras; i++) {
             const entity camera = spawn_viewport_camera(
@@ -135,7 +145,7 @@ void zox_tst_camera_filter_check(ecs* world) {
 
 void zox_tsts_geometry() {
     zox_tst_add("camera_filter", zox_tst_camera_filter_ready, zox_tst_camera_filter_check, 30);
-    zox_tst_set_setup("camera_filter", NULL, 1);
+    zox_tst_set_setup("camera_filter", zox_tst_camera_filter_setup, 1);
     zox_tst_add("render_smoke", zox_tst_render_smoke_ready, zox_tst_render_smoke_check, 30);
     zox_tst_set_setup("render_smoke", zox_tst_render_smoke_setup, 1);
     zox_tst_set_app("camera_filter");

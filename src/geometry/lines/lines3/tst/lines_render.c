@@ -1,6 +1,6 @@
 // tst: lines_render, 3D lines draw instanced, every line in one draw a camera, like particles
-//  - on the menus (no realm or player, a camera is all it needs): spawns zox_tst_lines_render_count lines in front of
-//    the main camera in one zox_bulk_spawn (it tests drawing them, not spawning), waits a few frames
+//  - a camera is all it needs: spawns its own viewport camera (the renderer fixture in geometry's own build), then
+//    zox_tst_lines_render_count lines in front of it in one zox_bulk_spawn (it tests drawing them, not spawning), waits a few frames
 //  - this frame drew at least them (line3D_drawn), in a draw a camera, not a draw a line (line3D_draw_calls)
 //  - saves a screenshot to tst/lines_render.ppm, to look at them
 //  - logs the lines drawn and draws (builds with zox_disable_instancing draw a line at a time)
@@ -38,11 +38,12 @@ void zox_tst_lines_render_spawn(ecs* world, entity camera) {
 
 byte zox_tst_lines_render_ready(ecs* world) {
     if (!zox_tst_lines_render_frame) {
-        const entity camera = main_cameras[0];
-        if (!zox_valid(camera)) {
-            zox_tst_waiting = "the menu's camera";
+        if (!zox_valid(main_app) || !zox_has(main_app, ShadersReady)) {
+            zox_tst_waiting = "rendering";
             return 0;
         }
+        const float3 eye = { 0, 1000, 0 };
+        const entity camera = spawn_viewport_camera(world, main_app, eye, quaternion_identity, 60, single_screen_to_canvas);
         zox_tst_lines_render_spawn(world, camera);
     }
     zox_tst_lines_render_frame++;
@@ -68,6 +69,6 @@ void zox_tst_lines_render_check(ecs* world) {
 
 void zox_tsts_lines_render(ecs* world) {
     zox_tst_add("lines_render", zox_tst_lines_render_ready, zox_tst_lines_render_check, 30);
-    zox_tst_set_setup("lines_render", NULL, 1);
+    zox_tst_set_setup("lines_render", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_app("lines_render");
 }

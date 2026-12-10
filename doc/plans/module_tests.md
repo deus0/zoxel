@@ -53,7 +53,7 @@ what it lacks.
 | animations | 5 | 5 | 0 | 3.2 | done | 5 headless; tween_end keeps 3 frames after its tweens end (a settle window: it checks exactly one completion event each); suite 5/5 |
 | textures | 7 | 7 | 0 | 4.6 | done | 7 headless; suite 7/7; texture_restore (new, app, opted in): a known 4x4 texture read back after a gpu dispose and restore, the hole gpu_restore had; antitheses: textures' restore observer off fails 'remade, never refilled', rendering not remaking the link fails 'it has no gpu texture'; suite 8/8 |
 | blocks | 1 | 1 | 0 | 0.0 | done | headless; suite 1/1 |
-| geometry | 7 | 3 | 4 | 6.6 | - |  |
+| geometry | 7 | 3 | 4 | 6.6 | done | opted in: camera_filter (2.65s in CI to 0.66s), render_smoke and lines_render boot the renderer fixture in geometry's own build, each with its own camera; camera_filter with post processing off as render_smoke (no ui in a module build to show render textures); antitheses: CameraFilter ignored fails at the filtered views' cubes, lines never drawn fails 'drew [0] lines'; lines2_render stays full-app (its ui line needs a canvas, ui is above); all pass in the full app too; suite 6/6 |
 | chunks | 17 | 11 | 6 | 41.3 | - |  |
 | neurals | 2 | 2 | 0 | 1.3 | - |  |
 | ui | 61 | 13 | 48 | 111.5 | - |  |
@@ -238,8 +238,3 @@ incidental, a fixture (a bare body, the arm skeleton, an air chunk, a world of i
   by default); tst.sh module_builds also prints rendered_vulkan when a module's app test declares vulkan, CI installs
   deps.sh --tests --vulkan and runs tst.sh all --module m --vulkan (lavapipe); full-app ones (gpu_restore) a vulkan
   shard of their own; readbacks and live counts become zox_gpu_* per backend (vulkan has zox_gpu_read_screen)
-- geometry, next: camera_filter, render_smoke and lines_render need only a camera (each spawns its own, or can): boot
-  the renderer fixture in geometry's own build (zox_tst_renderer_setup_or), camera_filter with post processing off as
-  render_smoke (a module build has no ui to show render textures; its assertion is which camera draws which cube),
-  lines_render spawning a viewport camera rather than main_cameras[0]; lines2_render's ui line needs a canvas (ui,
-  above geometry): stays full-app or moves up to ui

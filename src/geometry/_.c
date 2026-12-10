@@ -30,7 +30,7 @@ void import_geometry(ecs* world) {
     zox_prefabs_geometry(world);
     zox_add_module(lines);
     zox_add_module(capsules);
-#if defined(zox_tests) && !defined(zox_module_universe)
+#ifdef zox_tests
     zox_tsts_geometry();
 #endif
 }
