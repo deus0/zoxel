@@ -55,7 +55,7 @@ what it lacks.
 | blocks | 1 | 1 | 0 | 0.0 | done | headless; suite 1/1 |
 | geometry | 7 | 3 | 4 | 6.6 | done | opted in: camera_filter (2.65s in CI to 0.66s), render_smoke and lines_render boot the renderer fixture in geometry's own build, each with its own camera; camera_filter with post processing off as render_smoke (no ui in a module build to show render textures); antitheses: CameraFilter ignored fails at the filtered views' cubes, lines never drawn fails 'drew [0] lines'; lines2_render stays full-app (its ui line needs a canvas, ui is above); all pass in the full app too; suite 6/6 |
 | chunks | 17 | 11 | 6 | 41.3 | done | opted in: gpu_mesh, gpu_mesh_grow, gpu_mesh_uvs, gpu_mesh_materials and gpu_vox_colors boot the renderer fixture in chunks' own build (a compute gl context, no game; 0.7s each, gpu_mesh 1.3s); icon_bake stays full-app for now (a realm's items' models, models is above: moves there with a one-model fixture); found on the way: test setups ran before --background was read (the fixture's window came up in the foreground, its compute 5s a test), now after every argument; suite 16/16 |
-| neurals | 2 | 2 | 0 | 1.3 | - |  |
+| neurals | 2 | 2 | 0 | 1.3 | done | neural_reward, neural_avoidance already minimal: pure brain maths once its prefabs exist, 1.3s for both |
 | ui | 61 | 13 | 48 | 111.5 | - |  |
 | weathers | 0 | 0 | 0 | 0.0 | done | sky_blend moved down from controllers (app, world setup, shaders, wall-clock 2.5s tween, 3.18s) to a bare skybox and fog camera, headless, 0.61s: exact quarter blend, clamp, tween wiring and restart, its end by moving the tween's start back (tween timing is animations'). Antitheses: no fog, no clamp, restart stacking a tween: each fails |
 | lights | 27 | 18 | 9 | 36.0 | - |  |
@@ -67,22 +67,22 @@ what it lacks.
 | bones | 1 | 1 | 0 | 0.6 | done | 1 -> 4 tests (punch_motion, swing_motion, place_glance moved down from characters onto the arm skeleton fixture), each ~2ms; antithesis below; suite 4/4 |
 | particles | 9 | 8 | 1 | 11.6 | - |  |
 | tunks | 0 | 0 | 0 | 0.0 | done | new tunk_map_colors (headless, a hand built 2 chunk stack, no frames, 0.61s): top block per column shaded by height, empty black, not made while generating, made once. Antitheses: searching from the bottom, made while generating, chunk height ignored: each fails. Streaming systems (tunk_end, tunk2_death, which returns at once) are terrains' and run in its tests |
-| vrays | 1 | 1 | 0 | 0.6 | - |  |
+| vrays | 1 | 1 | 0 | 0.6 | done | raycast_stability already minimal: headless, pure raycasts, 0.6s |
 | biomes | 2 | 2 | 0 | 12.3 | - |  |
 | dialogues | 2 | 1 | 1 | 1.6 | - |  |
 | sky | 4 | 2 | 2 | 37.5 | - |  |
 | terrains | 82 | 35 | 47 | 300.0 | - |  |
 | characters | 18 | 10 | 8 | 192.8 | - |  |
-| heights | 2 | 2 | 0 | 0.5 | - |  |
+| heights | 2 | 2 | 0 | 0.5 | done | landfill_refine, landfill_priority already minimal: one real realm, tunk and chunk, no world generation (zox_tst_world_setup only turns players off), 0.5s |
 | combat | 0 | 0 | 0 | 0.0 | done | new combat_states, death_cleanup (headless, bare entities, timestamps set back not waited, 0.62s each): battle and back to peace frame by frame, the dead deleted after 2s with their camera kept. Antitheses: never leaving battle, camera not unparented, cleanup at once: each fails |
 | markers | 0 | 0 | 0 | 0.0 | done | one spawn wrapper (spawn_marker, a label3): covered by npcs' quest_marker |
 | vegetation | 4 | 3 | 1 | 35.1 | - |  |
-| mountains | 1 | 1 | 0 | 0.5 | - |  |
+| mountains | 1 | 1 | 0 | 0.5 | done | mountain_vegetation already minimal: headless, ready at once, 0.5s |
 | projectiles | 0 | 0 | 0 | 0.0 | done | spawn_projectile only (its flight and hits are skills'): covered by skills' plague and npcs' npc_attacks |
 | towns | 20 | 4 | 16 | 184.4 | - |  |
 | huds | 41 | 1 | 40 | 416.9 | - |  |
 | editor | 18 | 0 | 18 | 45.8 | - |  |
-| maps | 1 | 1 | 0 | 0.6 | - |  |
+| maps | 1 | 1 | 0 | 0.6 | done | map_pixel already minimal: headless, hand filled tunk colours, condition waits only, 0.6s |
 | stats | 6 | 1 | 5 | 169.4 | - |  |
 | items | 8 | 2 | 6 | 71.1 | - |  |
 | skills | 2 | 2 | 0 | 46.1 | done | punch_wind_up headless on the arm skeleton (45s -> 3.4s); antithesis recorded below; suite 2/2. Open: swings on wall clock |
