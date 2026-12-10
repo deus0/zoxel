@@ -225,3 +225,7 @@ incidental, a fixture (a bare body, the arm skeleton, an air chunk, a world of i
   don't light the room under them", the count varying); for the towns audit
 - bsh/tools/test_component_headers.sh fails at its first compile at HEAD as before: the generated maths/_.h calls
   randf_range before declaring it, then returns int for int2
+- rendering, next: gpu_restore's assertion needs a populated app (every gpu resource a live app holds comes back), the
+  main menu is its scene, but its 60-frame settle can wait on the gpu link counts holding still; vox_instance_render
+  (18s in CI) waits for the game to show any vox instance, its check needs only one instance, its mesh and a camera:
+  spawn those in rendering3 (an app fixture, no realm); gpu_restore_android is the device test (39s on android)
