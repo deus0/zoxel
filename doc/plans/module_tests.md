@@ -93,7 +93,7 @@ what it lacks.
 | dungeons | 0 | 0 | 0 | 0.0 | done | new dungeons_spawn (headless, bare regions, 2 frames, 0.62s; full build too): count within its seed's, no overlaps, same layout shifted with the region, avoids a placed town, finished regions untouched. Antitheses: ignoring placed zones, seeding by place, no state gate: each fails. dungeon_block_system (walls, needs chunks and zox_rand) untested: nothing spawns DungeonWallType entities |
 | ai | 0 | 0 | 0 | 0.0 | done | new npc_behaviours (headless, 6 bare npcs and an attacker, 3 frames, 0.61s; full build twice): battle to attack or flee (hurt, coward), peace back to default (follow kept), speeds, first swing after observing, idle still, flee 4 away level from its attacker. Antitheses: hurt ignored, fleeing towards, peace keeps attacking: each fails. Sight, aggro, attack and movement need bodies and are npcs' (monster_sight, npc_attacks) |
 | pickups | 2 | 2 | 0 | 32.6 | done | pickup_pop headless (32s -> ms), listener checks moved to huds split_screen; antithesis below; suite 2/2 |
-| quests | 3 | 1 | 2 | 33.3 | - |  |
+| quests | 3 | 1 | 2 | 33.3 | done | quest_tracking 22.16s (a level, a player, frame waits) to 0.62s headless: bare realm quests, character, player, canvas tracker, same checks. Antitheses: old quest keeps the tracker, untrack keeps the text, tracker not linked: each fails. Still app: quest_log_tracked (10.6s, opens the real quest log menu and finds its icon: a menus integration test) |
 | controllers | 44 | 4 | 40 | 549.0 | - |  |
 | npcs | 44 | 6 | 38 | 605.9 | - |  |
 | debug | 5 | 0 | 5 | 41.8 | - |  |
