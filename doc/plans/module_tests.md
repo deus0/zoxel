@@ -39,7 +39,7 @@ what it lacks.
 | networking | 11 | 11 | 0 | 7.7 | done | 11 headless, no fixed waits (the two-process network_pair stays in the game suite); suite 11/11 |
 | saves | 2 | 2 | 0 | 1.1 | done | headless, files under the test dir; suite 2/2 |
 | slots | 1 | 1 | 0 | 0.0 | done | headless; suite 1/1 |
-| realms | 0 | 0 | 0 | 0.0 | - |  |
+| realms | 0 | 0 | 0 | 0.0 | done | no logic of its own (generate stage defines, the realm prefab): its stages are tested where they run (games, biomes) |
 | sounds | 9 | 8 | 1 | 8.5 | done | Kimi: 8 headless, sound_wav_decode app-hosted (SDL wav loader); suite 9/9; verified_modules |
 | apps | 9 | 1 | 8 | 11.1 | - |  |
 | games | 1 | 1 | 0 | 0.6 | done | headless; suite 1/1 |
@@ -75,10 +75,10 @@ what it lacks.
 | characters | 18 | 10 | 8 | 192.8 | - |  |
 | heights | 2 | 2 | 0 | 0.5 | - |  |
 | combat | 0 | 0 | 0 | 0.0 | - |  |
-| markers | 0 | 0 | 0 | 0.0 | - |  |
+| markers | 0 | 0 | 0 | 0.0 | done | one spawn wrapper (spawn_marker, a label3): covered by npcs' quest_marker |
 | vegetation | 4 | 3 | 1 | 35.1 | - |  |
 | mountains | 1 | 1 | 0 | 0.5 | - |  |
-| projectiles | 0 | 0 | 0 | 0.0 | - |  |
+| projectiles | 0 | 0 | 0 | 0.0 | done | spawn_projectile only (its flight and hits are skills'): covered by skills' plague and npcs' npc_attacks |
 | towns | 20 | 4 | 16 | 184.4 | - |  |
 | huds | 41 | 1 | 40 | 416.9 | - |  |
 | editor | 18 | 0 | 18 | 45.8 | - |  |
@@ -86,7 +86,7 @@ what it lacks.
 | stats | 6 | 1 | 5 | 169.4 | - |  |
 | items | 8 | 2 | 6 | 71.1 | - |  |
 | skills | 2 | 2 | 0 | 46.1 | done | punch_wind_up headless on the arm skeleton (45s -> 3.4s); antithesis recorded below; suite 2/2. Open: swings on wall clock |
-| crafting | 0 | 0 | 0 | 0.0 | - |  |
+| crafting | 0 | 0 | 0 | 0.0 | done | a prefab and spawn_player_menu_crafting, which nothing calls (dead, to remove or wire up) |
 | parts | 13 | 3 | 10 | 156.2 | - |  |
 | vodes | 29 | 3 | 26 | 211.2 | - |  |
 | actions | 11 | 3 | 8 | 166.0 | - |  |
