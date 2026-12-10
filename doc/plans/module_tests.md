@@ -238,3 +238,8 @@ incidental, a fixture (a bare body, the arm skeleton, an air chunk, a world of i
   by default); tst.sh module_builds also prints rendered_vulkan when a module's app test declares vulkan, CI installs
   deps.sh --tests --vulkan and runs tst.sh all --module m --vulkan (lavapipe); full-app ones (gpu_restore) a vulkan
   shard of their own; readbacks and live counts become zox_gpu_* per backend (vulkan has zox_gpu_read_screen)
+- geometry, next: camera_filter, render_smoke and lines_render need only a camera (each spawns its own, or can): boot
+  the renderer fixture in geometry's own build (zox_tst_renderer_setup_or), camera_filter with post processing off as
+  render_smoke (a module build has no ui to show render textures; its assertion is which camera draws which cube),
+  lines_render spawning a viewport camera rather than main_cameras[0]; lines2_render's ui line needs a canvas (ui,
+  above geometry): stays full-app or moves up to ui
