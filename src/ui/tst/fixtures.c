@@ -17,14 +17,9 @@ static void zox_tst_ui_fixture_boot(ecs* world) {
     }
     spawned = 1;
     zox_is_players = 0;
-    if (initialize_pathing("ui") == EXIT_FAILURE || initialize_sdl("ui") == EXIT_FAILURE) {
-        zox_tst_check(0, "the UI fixture couldn't initialize its platform");
-        zox_tst_end("UI fixture platform initialization failed");
-    }
-    const entity app = spawn_engine_app(world, "ui");
-    if (!app || zox_init_glew() == EXIT_FAILURE || initialize_rendering(render_backend) == EXIT_FAILURE) {
-        zox_tst_check(0, "the UI fixture couldn't initialize rendering");
-        zox_tst_end("UI fixture rendering initialization failed");
+    const entity app = zox_tst_renderer_boot(world, "ui");
+    if (!app) {
+        return;
     }
     local_mouse = spawn_mouse(world);
     zox_link(world, local_mouse, AppLink, app);
@@ -42,7 +37,6 @@ static void zox_tst_ui_fixture_boot(ecs* world) {
     zox_link(world, app, CanvasLink, canvas);
     zox_link(world, dbg_player, CanvasLink, canvas);
     zox_link(world, canvas, PlayerLink, dbg_player);
-    spawn_file_manager(world, app);
 }
 
 static void zox_tst_ui_fixture_setup(void) {

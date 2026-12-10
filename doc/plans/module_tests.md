@@ -49,9 +49,9 @@ what it lacks.
 | cameras | 8 | 8 | 0 | 4.8 | done | 8 headless (modes, viewports, xr); suite 8/8; camera_downscale moved in from players (antitheses: downscale ignored, resize not applied); suite 9/9 |
 | players | 2 | 0 | 2 | 3.2 | done | no tests left: camera_downscale's checks were all cameras code (spawn_viewport_camera, viewport_resize_event, RenderCamera from cameras' prefab), it's headless in cameras on a bare app (1.60s game to 0.64s, +a screen camera and a grid cell); camera_split_screen duplicated huds' split_screen menu checks and the coop fixtures' --splitscreen boot, removed |
 | raycasts | 0 | 0 | 0 | 0.0 | - |  |
-| rendering | 9 | 2 | 7 | 66.7 | - |  |
+| rendering | 9 | 2 | 7 | 66.7 | done | opted in (verified_modules): a renderer fixture (tst/fixture.c: an sdl app, gpu context, shaders; ui's fixture builds on it) runs gpu_links, gpu_restore_pending, shader_requests and mesh_colors_wait in rendering's own build, 0.62s each; gpu_restore stays full-app (the menu's whole gpu state), settles on its gpu counts (1.6s to 0.6s); vox_instance_render stays full-app (next: its own instance); gpu_restore_android a game test, now listed as one; suite 6/6 |
 | animations | 5 | 5 | 0 | 3.2 | done | 5 headless; tween_end keeps 3 frames after its tweens end (a settle window: it checks exactly one completion event each); suite 5/5 |
-| textures | 7 | 7 | 0 | 4.6 | done | 7 headless; suite 7/7 |
+| textures | 7 | 7 | 0 | 4.6 | done | 7 headless; suite 7/7; texture_restore (new, app, opted in): a known 4x4 texture read back after a gpu dispose and restore, the hole gpu_restore had; antitheses: textures' restore observer off fails 'remade, never refilled', rendering not remaking the link fails 'it has no gpu texture'; suite 8/8 |
 | blocks | 1 | 1 | 0 | 0.0 | done | headless; suite 1/1 |
 | geometry | 7 | 3 | 4 | 6.6 | - |  |
 | chunks | 17 | 11 | 6 | 41.3 | - |  |
@@ -234,3 +234,7 @@ incidental, a fixture (a bare body, the arm skeleton, an air chunk, a world of i
   gpu_restore passes with textures' restore observer off (src/textures/_.c gpu_restore_textures_event), the textures
   remade but never refilled; links, live counts and the whole screen's average colour can't see blank ui textures.
   Its data belongs to textures (above rendering): texture restore needs its own test there, not a check in rendering's
+- Vulkan (the flagship) for gpu and restore tests, planned: a test declares its backends (zox_tst_set_backends, opengl
+  by default); tst.sh module_builds also prints rendered_vulkan when a module's app test declares vulkan, CI installs
+  deps.sh --tests --vulkan and runs tst.sh all --module m --vulkan (lavapipe); full-app ones (gpu_restore) a vulkan
+  shard of their own; readbacks and live counts become zox_gpu_* per backend (vulkan has zox_gpu_read_screen)

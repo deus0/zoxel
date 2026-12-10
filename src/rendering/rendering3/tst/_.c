@@ -46,10 +46,10 @@ void zox_tst_check_camera_filter(ecs* world, entity e) {
 
 void zox_tsts_rendering3(ecs* world) {
     zox_tsts_vox_instance_overlap(world);
-#ifndef zox_module_universe
-    zox_tsts_vox_instance_render(world);
     zox_tsts_mesh_colors_wait(world);
     zox_tst_set_app("mesh_colors_wait");
+#ifndef zox_module_universe
+    zox_tsts_vox_instance_render(world);
     zox_tst_set_app("vox_instance_render");
 #endif
 }

@@ -238,7 +238,7 @@ void zox_tst_start() {
     for (int i = 0; i < zox_tsts_count; i++) {
         zox_log("[tst] %s: %s", zox_tsts[i].game ? "game" : "test", zox_tsts[i].name);
         zox_log("[tst] module-test: %s %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
-            zox_tsts[i].name, zox_tsts[i].app ? "app" : "headless");
+            zox_tsts[i].name, zox_tsts[i].game ? "game" : zox_tsts[i].app ? "app" : "headless");
     }
     fflush(stdout);
     zox_sample_write(); // ZOX_SAMPLE, _exit skips atexit

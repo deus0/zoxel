@@ -21,9 +21,6 @@ byte zox_new_ui_renderer = 1;
 #include "rendering2/_.c"
 #include "rendering3/_.c"
 #include "cameras/_.c"
-#ifdef zox_tests
-    #include "tst/_.c"
-#endif
 
 byte initialize_rendering(byte render_backend) {
     if (test_graphics() == EXIT_FAILURE) {
@@ -44,6 +41,10 @@ byte initialize_rendering(byte render_backend) {
         return EXIT_FAILURE;
     }
 }
+
+#ifdef zox_tests
+    #include "tst/_.c"
+#endif
 
 // void viewport_clear(ecs* world) {
 void viewport_clear_system(iter* it) {

@@ -69,6 +69,7 @@ void zox_tst_texture_outline_check(ecs* world) {
 #include "graybox.c"
 #include "voronoi.c"
 #include "bmp.c"
+#include "restore.c"
 
 void zox_tsts_textures() {
     zox_tst_add("texture_noise", zox_tst_textures_ready, zox_tst_texture_noise_check, 30);
@@ -78,4 +79,5 @@ void zox_tsts_textures() {
     zox_tst_add("texture_graybox", zox_tst_textures_ready, zox_tst_texture_graybox_check, 30);
     zox_tst_add("texture_voronoi", zox_tst_textures_ready, zox_tst_texture_voronoi_check, 30);
     zox_tst_add("texture_bmp", zox_tst_textures_ready, zox_tst_texture_bmp_check, 30);
+    zox_tsts_texture_restore();
 }
