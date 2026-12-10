@@ -47,20 +47,17 @@ void particle2d_emit_system(iter* it) {
             const entity particle = zox_ins(world, particle_prefab);
             zox_set_parent_non_fragment(world, particle, e);
             zox_setv(particle, Position2, float2_add(origin, local));
+            float particle_life = life;
             if (interval > 0) {
-                float speed = 10;
+                particle_life *= randf_range(0.62f, 1.0f);
                 if (noise > 0) {
-                    // Sample around the circle so neighbours move together across the seam.
-                    const float phase = (first_index / wave_size % 256) * 0.37f;
-                    const float sample = 4 * perlin_octaves(outward.x * 1.4f + phase, outward.y * 1.4f,
-                        1, (uint) e, 1) - 1;
-                    speed *= 1 + clampf(sample, -1, 1) * clampf(noise, 0, 1);
+                    zox_setv(particle, ParticleNoiseDrift, noise);
                 }
-                zox_setv(particle, Velocity2D, float2_multiply_float(local, speed));
+                zox_setv(particle, Velocity2D, float2_multiply_float(local, 10));
                 zox_add(particle, Frictioned);
                 zox_setv(particle, Alpha, 1);
                 zox_setv(particle, AnimationStart, zox_current_time);
-                zox_setv(particle, FadeOutTime, life);
+                zox_setv(particle, FadeOutTime, particle_life);
             } else {
                 zox_setv(particle, Velocity2D, ((float2) {
                     outward.x * bounds.x * 0.65f - outward.y * bounds.y,
@@ -72,7 +69,7 @@ void particle2d_emit_system(iter* it) {
                 zox_setv(particle, LayoutSize, int2_single(particle_size));
                 zox_setv(particle, TextureSize, int2_single(particle_size));
             }
-            zox_setv(particle, DestroyInTime, life);
+            zox_setv(particle, DestroyInTime, particle_life);
             zox_setv(particle, Color, tint);
             zox_setv(particle, FillColor, tint);
             zox_setv(particle, OutlineColor, ((color) {
