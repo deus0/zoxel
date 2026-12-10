@@ -64,3 +64,42 @@ static entity hold_particles_spawn(ecs* world, entity element) {
     zox_setv(element, HoldEffectLink, effect);
     return effect;
 }
+
+// Four curved rows of sparks sweep through the pickup point, then fan out on the far side.
+static void hold_particles_star(ecs* world, entity element) {
+    const float screen = hold_particles_screen_size(world, element);
+    if (screen <= 0) {
+        return;
+    }
+    const float2 rim = hold_particles_bounds(world, element, screen * 0.07f);
+    const float2 center = hold_particles_position(world, element);
+    const entity canvas = zox_get_parent_by_id(world, element, zox_id(Canvas));
+    if (!zox_valid(canvas)) {
+        return;
+    }
+    const int width = int_max(1, (int) roundf(screen * 0.003f));
+    for (int arm = 0; arm < 4; arm++) {
+        for (int bead = 0; bead < 7; bead++) {
+            const float t = bead / 6.0f;
+            const float angle = arm * M_PI * 0.5f + 0.18f + t * 0.65f;
+            const float radius = 0.4f + 0.6f * t;
+            const float2 offset = { rim.x * radius * cosf(angle), rim.y * radius * sinf(angle) };
+            const float life = 0.34f + 0.12f * t;
+            const color tint = { 255, (byte) (247 - 112 * t), (byte) (209 + 46 * t), 255 };
+            const int2 size = int2_single(int_max(1, (int) roundf(width * (1.35f - 0.65f * t))));
+            const entity spark = zox_ins(world, prefab_hold_particle2);
+            zox_set_parent_non_fragment(world, spark, canvas);
+            zox_setv(spark, Position2, float2_add(center, offset));
+            zox_setv(spark, Velocity2D, float2_multiply_float(offset, -1 / (0.12f + t * 0.05f)));
+            zox_setv(spark, LayoutSize, size);
+            zox_setv(spark, TextureSize, size);
+            zox_setv(spark, FillColor, tint);
+            zox_setv(spark, OutlineColor, tint);
+            zox_setv(spark, Color, tint);
+            zox_setv(spark, Alpha, 1);
+            zox_setv(spark, AnimationStart, zox_current_time);
+            zox_setv(spark, FadeOutTime, life);
+            zox_setv(spark, DestroyInTime, life);
+        }
+    }
+}
