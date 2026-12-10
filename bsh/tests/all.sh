@@ -18,8 +18,12 @@ export zox_cores="${zox_cores:-$((worker_cores > 1 ? worker_cores : 1))}"
 export LP_NUM_THREADS="${LP_NUM_THREADS:-1}"
 # Loaded hosts need longer guards; these scale timeouts only, never the assertions or simulation.
 export zox_tst_timeout="${zox_tst_timeout:-$((200 + workers * 25))}"
+# Tests' own timeouts and stall times scale with each worker's load, not the worker count: a core each (the default)
+#  runs a test about as fast as alone, 2x covers the load (CI's slowest test used 1.2x its timeout); past the cores
+#  (zox_tst_jobs) it scales with the oversubscription. A stuck test fails in 40s (its stall) rather than minutes.
+load=$(( (workers + cores - 1) / cores ))
 timescale_args=()
-[[ " $* " == *" --tst-timescale "* ]] || timescale_args=(--tst-timescale "$workers")
+[[ " $* " == *" --tst-timescale "* ]] || timescale_args=(--tst-timescale "$(( 2 * load ))")
 # Each shard runs from the same binary, with separate logs and fixture files.
 zox_tst_dir="$results_dir" bash bsh/tst.sh list "$@" > "$results_dir/discovery.log" || {
     echo "Test discovery failed. See $results_dir/discovery.log" >&2
