@@ -7,13 +7,14 @@ cd -- "$script_dir/../.."
 
 usage() {
     cat <<'EOF'
-usage: module_deps.sh [-h] [--write | --check | --check-isolation MODULE |
+usage: module_deps.sh [-h] [--list] [--write | --check | --check-isolation MODULE |
                       --universe UNIVERSE] [--module MODULE]
 
 Report source-level module dependencies and generate the unity entry point.
 
 options:
   -h, --help            show this help message and exit
+  --list                list enrolled source modules, including core as _
   --write               regenerate src/modules.c
   --check               check src/modules.c for drift
   --check-isolation MODULE
@@ -29,6 +30,10 @@ target=
 while (( $# )); do
     case $1 in
         -h|--help) usage; exit 0 ;;
+        --list)
+            [[ $mode == report ]] || { usage >&2; exit 2; }
+            mode=list
+            ;;
         --write|--check)
             [[ $mode == report ]] || { usage >&2; exit 2; }
             mode=${1#--}
@@ -104,6 +109,11 @@ for path in src/*/_.c; do
         import_names[$module]=${imports[0]}
     fi
 done
+if [[ $mode == list ]]; then
+    printf '_\n'
+    for module in "${modules[@]}"; do printf '%s\n' "$module"; done
+    exit 0
+fi
 if [[ -n $module_filter && -z ${known_modules[$module_filter]:-} ]]; then
     printf '%s\n' '--module needs a source module name and graph report mode' >&2
     exit 2

@@ -119,7 +119,10 @@ done
 
 if [[ "${name}" == "all" && -z $shard ]]; then
     module_args=()
-    [[ -n $module_name ]] && module_args=(--module "${module_name}")
+    if [[ -n $module_name ]]; then
+        module_args=(--module "${module_name}")
+        export zox_tst_out="${zox_tst_out:-tst_module_$module_name}"
+    fi
     exec bash bsh/tests/all.sh "$@" "${module_args[@]}"
 fi
 

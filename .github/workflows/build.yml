@@ -42,21 +42,29 @@ jobs:
           fi
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
 
+  modules:
+    runs-on: ubuntu-latest
+    outputs:
+      modules: ${{ steps.modules.outputs.modules }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: modules
+        run: |
+          json='['
+          while IFS= read -r module; do
+            json+="\"${module}\","
+          done < <(bash bsh/devops/module_deps.sh --list)
+          echo "modules=${json%,}]" >> "$GITHUB_OUTPUT"
+
   module_isolation:
     name: ${{ matrix.module }}
-    needs: check
+    needs: [check, modules]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        module: ['_', maths, collections, nodes, shapes, names, saves, graphics, inputs, screens, terminals, transforms,
-          apps, networking, realms, slots, games, sounds, colors, cameras, players, genetics, raycasts, rendering,
-          animations, textures, blocks, geometry, neurals, ui, weathers, chunks, plots, lights, models, physics, regions,
-          streaming, bones, particles, tunks, imports, musics, biomes, sky, terrains, space, heights, vrays, vegetation,
-          markers, mountains, towns, races, classes, jobs, clans, lores, characters, stats, combat, projectiles, items,
-          skills, crafting, parts, actions, pickups, farming, turrets, vodes, dungeons, pets, ai, controllers,
-          npcs, achievements, quests, dialogues, huds, maps, editor, debug, xr]
+        module: ${{ fromJSON(needs.modules.outputs.modules) }}
     steps:
       - uses: actions/checkout@v7
       - name: check isolation diagnostics
