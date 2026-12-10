@@ -1,15 +1,5 @@
 #include "types.c"
 
-typedef struct {
-    entity x, y;
-} entity2;
-typedef struct {
-    entity x, y, z;
-} entity3;
-typedef struct {
-    entity x, y, z, w;
-} entity4;
-
 #define zox_component_string_byte(c) " b [%i]", c->value
 #define zox_component_string_byte2(c) " b2 [%ix%i]", c->value.x, c->value.y
 #define zox_component_string_byte3(c) " b3 [%ix%ix%i]", c->value.x, c->value.y, c->value.z

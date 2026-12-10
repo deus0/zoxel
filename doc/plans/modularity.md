@@ -15,8 +15,9 @@ on master (every step builds and passes its tests).
 
 - `bsh/lint_base.sh` runs the existing dynamic-array test body in a standard-C-only binary, independent of ECS and the game.
   It is enrolled in the ordinary parallel suite as `lint_base`.
-- Ordinary dynamic-array and zero-memory utilities live beside core's base types in `src/_/dat`. Generic fixed/dynamic
-  array and queue component macros live in `src/collections/arrays`; Flecs' ctor/copy/move/dtor wrappers remain intact.
+- Ordinary dynamic-array utilities live beside core's base types in `src/_/dat`. Generic fixed/dynamic array and
+  queue component macros, entity lists (`zoxc_entities`) and hashmap components live in `src/collections` (arrays/,
+  hash/component.c); core uses none of them and includes nothing from collections (2026-12-11). Flecs' ctor/copy/move/dtor wrappers remain intact.
   `arrayd_moves`, `queue_moves` and `dynamic_arrays` cover ownership and reuse; core and Collections isolation pass.
 - `bsh/devops/module_deps.sh` writes src/modules.c: it compiles each module against the ones already placed, a pass
   at a time, so the include order is one that compiles. Its host-side C scanner is `module_graph.c`; no Python runtime

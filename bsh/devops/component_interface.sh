@@ -170,14 +170,14 @@ while IFS= read -r line || [[ -n $line ]]; do
         path=${BASH_REMATCH[1]}
         module=$(owner_of "$path")
         name=${path##*/}
-        [[ $name == component_types.c || $name == component_ids.c || $name == spinlock_type.c ||
+        [[ $path == src/_/dat/_.c || $name == component_ids.c || $name == spinlock_type.c ||
             $name == check.c || $name == query.c ]] && shared=1 || shared=0
-        [[ $module == src/maths ||
+        [[ ( $module == src/maths && $path != src/maths/fun/rand.c ) ||
             ( $path == src/_/* && $path != src/_/flecs/mcr/* && $path != src/_/tst/* &&
-                $path != src/_/flecs/fun/spinlock_inline.c && $path != src/_/sta/direction.c && $name != zox_rand.c ) ||
+                $path != src/_/flecs/fun/spinlock_inline.c && $path != src/_/dat/enums.c ) ||
             $path == src/_/flecs/mcr/children.c || $path == src/_/flecs/mcr/prefab.c ]] && is_maths=1 || is_maths=0
     elif [[ -n $module ]]; then
-        if (( is_maths )); then
+        if (( is_maths && ! shared )); then
             if [[ -z ${maths_files[$module]:-} ]]; then
                 maths_files[$module]=$temporary/maths.${#maths_modules[@]}
                 maths_modules+=("$module")

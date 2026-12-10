@@ -16,7 +16,7 @@ Run `bash bsh/tools/test_component_headers.sh` to exercise component moves, type
 
 Keep engine compilation in the existing Bash build and let the compiler report dependencies. When changing the build, count both the tools a contributor must install and the project-specific code they must maintain. Header generation currently requires Bash, GCC and Python 3 with its standard library.
 
-The desktop build caches `_.o`, `transforms.o`, `main.o` and library objects under `obj/<build-key>/`. The first two currently own extracted component IDs. The function implementations still compile through the unity entry point. Dependency files track included source and header changes. [Bash object build](../../bsh/objects.sh)
+The desktop build caches `core.o`, `transforms.o`, `main.o` and library objects under `obj/<build-key>/`. Each object defines its own module's component IDs (in its com/_.c); others see them as `extern` through the generated headers. Dependency files track included source and header changes. [Bash object build](../../bsh/objects.sh)
 
 Run `bash bsh/build.sh zoxel --opengl --logs --check-modules` to compile each module entry point independently with the selected target flags. Transforms consumes the foundation header during this check. Each failure reports its first compiler error and the command exits unsuccessfully if either module fails. Linking and incremental rebuild behavior are separate checks.
 

@@ -1,3 +1,5 @@
+zoxc_double(DoubleDataMax);
+zoxc_arrayd(DoubleData, double)
 zox_tag(Plot);
 zox_tag(PlotLine);
 zox_tag(PlotLabel);
@@ -8,6 +10,8 @@ zox_tag(PlotDataLink);
 zoxc_int(PlotLineIndex);
 
 void zox_components_plots(ecs* world) {
+    zoxd_double(DoubleDataMax);
+    zoxd_arrayd(DoubleData);
     zoxd_tag(Plot);
     zoxd_tag(PlotLine);
     zoxd_tag(PlotLabel);

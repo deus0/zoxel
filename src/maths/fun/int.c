@@ -43,3 +43,7 @@ static inline int floor_div(int x, int d) {
         return (x - d + 1) / d;
     }
 }
+
+static inline int int_min(int a, int b) {
+    return a < b ? a : b;
+}

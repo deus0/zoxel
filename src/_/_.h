@@ -6,9 +6,8 @@
 
 #include <math.h>
 #include "logs/interface.c"
+#include "dat/_.c"
 #include "types/types.c"
-#include "dat/dynamic_array.c"
-#include "dat/zero_memory.c"
 #include "flecs/fun/spinlock_inline.c"
 #include "flecs/mcr/memory.c"
 #include "flecs/mcr/entity_access.c"
@@ -31,140 +30,52 @@
 #include "flecs/com/fixed_string.c"
 #include "flecs/fun/count.c"
 #include "flecs/comm/state.c"
-#include "flecs/comm/hashmap.c"
 #include "flecs/sys/increment_system.c"
-#include "maths/dat/float6.c"
-#include "maths/dat/uint2.c"
-#include "maths/dat/double3.c"
 #include "flecs/dat/pipelines.c"
-#include "../collections/arrays/arrayd.c"
-#include "../collections/arrays/arrayd_helper.c"
-#include "flecs/comm/entities.c"
-#include "flecs/comm/entities_child.c"
 #include "flecs/comm/lookups.c"
 
 zoxc_extern(stub_byte, byte);
-typedef struct {
-    byte x, y;
-} byte2;
 zoxc_extern(stub_byte2, byte2);
-typedef struct {
-    byte x, y, z;
-} byte3;
 zoxc_extern(stub_byte3, byte3);
-typedef struct {
-    byte x, y, z, w;
-} byte4;
 zoxc_extern(stub_byte4, byte4);
-typedef signed char sbyte;
 zoxc_extern(stub_sbyte, sbyte);
-typedef struct {
-    sbyte x, y;
-} sbyte2;
 zoxc_extern(stub_sbyte2, sbyte2);
-typedef struct {
-    sbyte x, y, z;
-} sbyte3;
 zoxc_extern(stub_sbyte3, sbyte3);
-typedef unsigned short ushort;
 zoxc_extern(stub_ushort, ushort);
-typedef struct {
-    ushort x, y;
-} ushort2;
 zoxc_extern(stub_ushort2, ushort2);
-typedef struct {
-    ushort x, y, z;
-} ushort3;
 zoxc_extern(stub_ushort3, ushort3);
 zoxc_extern(stub_int, int);
-typedef struct {
-    int x, y;
-} int2;
 zoxc_extern(stub_int2, int2);
-typedef struct {
-    int x, y, z;
-} int3;
 zoxc_extern(stub_int3, int3);
-typedef struct {
-    int x, y, z, w;
-} int4;
 zoxc_extern(stub_int4, int4);
-typedef unsigned int uint;
 zoxc_extern(stub_uint, uint);
-typedef struct {
-    unsigned int x, y;
-} uint2;
 zoxc_extern(stub_uint2, uint2);
-typedef struct {
-    unsigned int x, y, z;
-} uint3;
 zoxc_extern(stub_uint3, uint3);
-typedef int gint;
 zoxc_extern(stub_gint, gint);
-typedef struct {
-    gint x, y;
-} gint2;
 zoxc_extern(stub_gint2, gint2);
-typedef uint guint;
 zoxc_extern(stub_guint, guint);
-typedef struct {
-    guint x, y;
-} guint2;
 zoxc_extern(stub_guint2, guint2);
-typedef char gchar;
 zoxc_extern(stub_gchar, gchar);
-typedef uint gsize;
 zoxc_extern(stub_gsize, gsize);
-typedef uint gsizei;
 zoxc_extern(stub_gsizei, gsizei);
-typedef int64_t lint;
 zoxc_extern(stub_lint, lint);
-typedef uint64_t ulong;
 zoxc_extern(stub_ulong, ulong);
 zoxc_extern(stub_float, float);
 zoxc_extern(stub_float2, float2);
 zoxc_extern(stub_float3, float3);
 zoxc_extern(stub_float4, float4);
 zoxc_extern(stub_float6, float6);
-typedef struct {
-    float3 x, y, z;
-} float3x3;
 zoxc_extern(stub_float3x3, float3x3);
 zoxc_extern(stub_float4x4, float4x4);
 zoxc_extern(stub_double, double);
-typedef struct {
-    double x, y;
-} double2;
 zoxc_extern(stub_double2, double2);
-typedef struct {
-    double x, y, z;
-} double3;
 zoxc_extern(stub_double3, double3);
-typedef struct {
-    double x, y, z, w;
-} double4;
 zoxc_extern(stub_double4, double4);
-typedef struct {
-    byte r, g, b, a;
-} color;
 zoxc_extern(stub_color, color);
-typedef struct {
-    byte r, g, b;
-} color_rgb;
 zoxc_extern(stub_color_rgb, color_rgb);
-typedef ecs_entity_t entity;
 zoxc_extern(stub_entity, entity);
-typedef struct {
-    entity x, y;
-} entity2;
 zoxc_extern(stub_entity2, entity2);
-typedef struct {
-    entity x, y, z;
-} entity3;
 zoxc_extern(stub_entity3, entity3);
-typedef struct {
-    entity x, y, z, w;
-} entity4;
 zoxc_extern(stub_entity4, entity4);
 typedef struct {
     int length;
@@ -172,10 +83,6 @@ typedef struct {
 
 } entities;
 zoxc_extern(stub_entities, entities);
-typedef struct {
-    float3 origin;
-    float3 normal;
-} Ray;
 zoxc_extern(stub_Ray, Ray);
 zox_tag_extern(ZoxSystem);
 zox_tag_extern(Disabled);
@@ -226,24 +133,11 @@ zoxc_extern(Height, byte);
 zoxc_extern(Size2, float2);
 zoxc_extern(Size3, float3);
 zoxc_extern(PixelSize, int2);
-zoxc_extern(DoubleDataMax, double);
-typedef struct { int length; double* value; spinlock lock; } DoubleData;
-zoxc_id_extern(DoubleData);
 zoxc_extern(TriggerActionA, byte);
 zoxc_extern(TriggerActionB, byte);
 zoxc_extern(TriggerActionE, byte);
-void dispose_DoubleData(DoubleData *ptr);
-void initialize_DoubleData(DoubleData *ptr, int length);
 typedef struct { int *data; size_t capacity; size_t size;} int_array_d;
 void add_block_to_int_array_d(int_array_d *dynamic_array, const int *block, byte length);
-void add_double_to_samples(ecs *world, entity e, double value);
-typedef struct {
-    float3 center, extents;
-} bounds;
-typedef struct {
-    float3 normal;
-    float distance;
-} plane;
 typedef struct { entity *data; size_t capacity; size_t size;} entity_array_d;
 entity_array_d *create_entity_array_d(size_t initial_capacity);
 typedef struct { float2 *data; size_t capacity; size_t size;} float2_array_d;
@@ -253,7 +147,6 @@ float3_array_d *create_float3_array_d(size_t initial_capacity);
 typedef struct { float4x4 *data; size_t capacity; size_t size;} float4x4_array_d;
 float4x4_array_d *create_float4x4_array_d(size_t initial_capacity);
 int_array_d *create_int_array_d(size_t initial_capacity);
-void dispose_DoubleData(DoubleData *ptr);
 void dispose_entity_array_d(entity_array_d *dynamic_array);
 void dispose_float2_array_d(float2_array_d *dynamic_array);
 void dispose_float3_array_d(float3_array_d *dynamic_array);
@@ -269,23 +162,17 @@ void float3_array_d_add(float3_array_d *dynamic_array, float3 array_entry);
 void float4x4_array_d_add(float4x4_array_d *dynamic_array, float4x4 array_entry);
 byte get_bit(byte value, byte index);
 byte get_cpu_count(void);
-void initialize_DoubleData(DoubleData *ptr, int length);
 void int_array_d_add(int_array_d *dynamic_array, int array_entry);
 byte int_array_d_has(int_array_d *dynamic_array, int value);
 int int_array_d_index(int_array_d *dynamic_array, int value);
-typedef struct {
-    int length;
-    byte* value;
-} text;
 void main_loop(ecs *world);
 void process_arguments_flecs(ecs *world, char **args, int count);
-byte reverse_direction(byte d);
 void set_ZoxName(ecs *world, entity e, const char *value);
 void set_bit(byte *value, byte index, byte new_state);
 void set_cpu_tier2(byte cores);
 byte supports_threads(void);
-typedef ecs_iter_t iter;
 void update_ecs(ecs *world);
+void zero_memory(void *pointer, size_t size);
 const entity *zox_bulk_spawn(ecs *world, int count, const ecs_id_t *ids, void **data, int ids_count);
 ecs *zox_ecs(int argc, char **argv);
 void zox_ecs_settings(ecs *world, byte fps, byte cores);
@@ -314,86 +201,6 @@ void zox_tst_set_app(const char *name);
 void zox_tst_set_exits(const char *name);
 void zox_tst_set_game(const char *name);
 void zox_tst_set_setup(const char *name, void (*setup) (void), byte menus);
-static const guint2 guint2_zero = { 0, 0 };
-static inline float3 color_rgb_to_float3(color_rgb input) {
-    return (float3) { input.r / 255.0f, input.g / 255.0f, input.b / 255.0f };
-}
-static inline color_rgb color_rgb_from_float3(float3 input) {
-    return (color_rgb) { (int) (input.x * 255.0f), (int) (input.y * 255.0f), (int) (input.z * 255.0f) };
-}
-static inline color color_rgb_to_color(color_rgb input) {
-    return (color) { input.r, input.g, input.b, 255 };
-}
-static inline color_rgb color_rgb_flip(color_rgb c) {
-    return (color_rgb) { 255 - c.r, 255 - c.g, 255 - c.b };
-}
-static const int2 int2_zero = { 0, 0 };
-static const int2 int2_one = { 1, 1 };
-static const int2 int2_two = { 2, 2 };
-static const int2 int2_four = { 4, 4 };
-static const int2 int2_hidden = { -666, -666 };
-static const int3 int3_zero = { 0, 0, 0 };
-static const int3 int3_chaos = { -666, -666, -666 };
-static const int3 int3_left = { -1, 0, 0 };
-static const int3 int3_right = { 1, 0, 0 };
-static const int3 int3_down = { 0, -1, 0 };
-static const int3 int3_up = { 0, 1, 0 };
-static const int3 int3_backward = { 0, 0, -1 };
-static const int3 int3_forward = { 0, 0, 1 };
-static const int2 int2_left_ = { -1, 0 };
-static const int2 int2_right_ = { 1, 0 };
-static const int2 int2_backward_ = { 0, -1 };
-static const int2 int2_forward_ = { 0, 1 };
-static const int4 int4_zero = { 0, 0, 0, 0 };
-static const byte2 byte2_zero = { 0, 0 };
-static const byte3 byte3_zero = { 0, 0, 0 };
-static const byte3 byte3_full = { 255, 255, 255 };
-static inline float clampf(const float v, const float lo, const float hi) {
-    return v < lo ? lo
-    : v > hi ? hi
-    : v;
-}
-static const float2 float2_zero = { 0.0f, 0.0f };
-static const float2 float2_half = { 0.5f, 0.5f };
-static const float2 float2_one = { 1.0f, 1.0f };
-static const float2 float2_centre = { 0.5f, 0.5f };
-static const float2 float2_top = { 0.5f, 1 };
-static const float2 float2_bottom = { 0.5f, 0 };
-static const float2 float2_left = { 0, 0.5f };
-static const float2 float2_right = { 1, 0.5f };
-static const float2 float2_bottom_left = { 0, 0 };
-static const float2 float2_bottom_right = { 1, 0 };
-static const float2 float2_top_left = { 0, 1 };
-static const float2 float2_top_right = { 1, 1 };
-static const float3 float3_zero = { 0.0f, 0.0f, 0.0f };
-static const float3 float3_one = { 1.0f, 1.0f, 1.0f };
-static const float3 float3_halff = { 0.5f, 0.5f, 0.5f };
-static const float3 float3_left = { -1.0f, 0.0f, 0.0f };
-static const float3 float3_right = { 1.0f, 0.0f, 0.0f };
-static const float3 float3_down = { 0.0f, -1.0f, 0.0f };
-static const float3 float3_up = { 0.0f, 1.0f, 0.0f };
-static const float3 float3_backward = { 0.0f, 0.0f, -1.0f };
-static const float3 float3_forward = { 0.0f, 0.0f, 1.0f };
-static const float4 float4_zero = { 0.0f, 0.0f, 0.0f, 0.0f };
-static const float4 float4_identity = { 0.0f, 0.0f, 0.0f, 1.0f };
-static const float4x4 float4x4_zero = {
-    { 0.0f, 0.0f, 0.0f, 0.0f },
-    { 0.0f, 0.0f, 0.0f, 0.0f },
-    { 0.0f, 0.0f, 0.0f, 0.0f },
-    { 0.0f, 0.0f, 0.0f, 0.0f }
-};
-static const float4x4 float4x4_identity = {
-    { 1.0f, 0.0f, 0.0f, 0.0f },
-    { 0.0f, 1.0f, 0.0f, 0.0f },
-    { 0.0f, 0.0f, 1.0f, 0.0f },
-    { 0.0f, 0.0f, 0.0f, 1.0f }
-};
-static inline int int_min(int a, int b) {
-    return a < b ? a : b;
-}
-static inline byte float3_equals(float3 a, float3 b) {
-    return a.x == b.x && a.y == b.y && a.z == b.z;
-}
 static inline entity zox_prefab_variant(ecs* world, entity base) {
     entity e = ecs_new(world);
     ecs_add_id(world, e, EcsPrefab);
@@ -702,6 +509,18 @@ static inline int zox_get_tables_count(ecs* world) {
     const ecs_world_info_t* info = ecs_get_world_info(world);
     return info ? info->table_count : 0;
 }
+static inline float3 color_rgb_to_float3(color_rgb input) {
+    return (float3) { input.r / 255.0f, input.g / 255.0f, input.b / 255.0f };
+}
+static inline color_rgb color_rgb_from_float3(float3 input) {
+    return (color_rgb) { (int) (input.x * 255.0f), (int) (input.y * 255.0f), (int) (input.z * 255.0f) };
+}
+static inline color color_rgb_to_color(color_rgb input) {
+    return (color) { input.r, input.g, input.b, 255 };
+}
+static inline color_rgb color_rgb_flip(color_rgb c) {
+    return (color_rgb) { 255 - c.r, 255 - c.g, 255 - c.b };
+}
 void initialize_component_ids_byte(void);
 void dispose_component_ids_byte(void);
 byte is_component_type_byte(entity id);
@@ -892,11 +711,8 @@ int entity_array_d_index(entity_array_d* dynamic_array, entity value);
 #include "flecs/mcr/instance.c"
 #include "flecs/mcr/disable.c"
 #include "flecs/mcr/pair.c"
-#include "sta/dirty.c"
-#include "sta/direction.c"
-#include "sta/renderers.c"
+#include "dat/enums.c"
 
-#include "maths/fun/zox_rand.c"
 #include "flecs/mcr/systems.c"
 #include "timing/mcr/_.c"
 #include "timing/_.h"

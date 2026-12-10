@@ -1,1 +1,0 @@
-static const byte2 byte2_zero = { 0, 0 };

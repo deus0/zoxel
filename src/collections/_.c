@@ -1,5 +1,5 @@
-// Concrete engine collections. Core shares the dynamic-array macros used by Flecs and hooks.
-#include "arrays/_.h"
+// Concrete engine collections, and the component macros over them (arrays, queues, hashmaps).
+#include "arrays/_.c"
 #include "strings/_.c"
 #include "hash/lock.c"
 #include "macros/hashmap.c"
@@ -8,6 +8,7 @@
 #include "hash/int3_hashmap.c"
 #include "hash/byte3_hashmap.c"
 #include "hash/string.c"
+#include "hash/component.c"
 
 zox_hashmap(string_hashmap, entity, 0, string_data, uint, get_string_hash)
 

@@ -6,38 +6,21 @@
  * +----------------------------------------------------------+
  * | Zox Module: _                   -The Lowest of the Lows- |
  * |                                                          |
- * |  Flecs - Maths - Data Types - Strings                    |
+ * |  Flecs | Types | Time | Logs | Generics                  |
  * |                                                          |
  * +----------------------------------------------------------+
- *
- *  Notes
- *
- *      - the lowest module: plain c (logs, maths, collections, flecs wrappers), then core.c, the first flecs module
- *        (components, systems, timing, settings, events, tests)
- *
- *  TODO
- *
- *      - Remove the number of sub folders
- *      - Compile Modules seperately
- *
  */
 #ifdef zox_debug
     #ifndef zox_safety_checks
         #define zox_safety_checks
     #endif
 #endif
-
 #include "logs/_.c"
 #include "dat/_.c"
-#include "dat/color_rgb.c"
-#include "../collections/arrays/_.h"
-#include "maths/_.c"
 #include "flecs/_.c"
+#include "types/_.c"
 #include "platforms/defines.c"
 #include "platforms/_.c"
-#include "types/_.c"
-#include "sta/_.c"
-
 // Globals
 byte zox_disable_process_skips = 0;
 
@@ -67,10 +50,29 @@ void initialize_zox(ecs* world) {
     zox_module_dispose(module_dispose_zox);
     clear_logs();
     initialize_component_ids();
-/*#if zox_web
-    add_to_update_loop(update_web_canvas);
-#endif*/
 }
 
-// core: the first flecs module, on top of the plain c above (it was src/core)
-#include "core.c"
+// Core
+#include "com/_.c"
+#include "fun/_.c"
+#include "timing/_.c"
+#include "sys/_.c"
+#include "args/_.c"
+#include "events/_.c"
+#include "tst/_.c"
+
+void import_core(ecs* world) {
+    zox_module(core);
+    initialize_zox(world);
+    zox_components_core(world);
+    zox_systems_core(world);
+    initialize_tst(world);
+    zox_add_module(timing);
+    zox_add_module(args);
+    initialize_tst_args(world);
+    zox_add_module(events);
+#ifdef zox_tests
+    zox_tsts_flecs(world);
+#endif
+}
+

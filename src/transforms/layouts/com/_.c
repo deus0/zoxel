@@ -1,11 +1,10 @@
 // Canvases
-#pragma push_macro("zox_id_linkage")
-#ifdef zox_split_ids
-#undef zox_id_linkage
-#define zox_id_linkage extern
-#endif
-#include "ids.c"
-#pragma pop_macro("zox_id_linkage")
+zox_tag(Layout);
+zox_tag(Canvas);
+zox_tag(Canvas3);
+zox_tag(BoundToCanvas);
+zox_tag(BoundToParent);
+zox_tag(CanvasLink);
 zoxc_int(ListScrollX);
 zoxc_int(ListScrollY);
 zoxc_byte(Layer);

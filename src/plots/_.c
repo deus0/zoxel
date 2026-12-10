@@ -2,6 +2,7 @@
 #include "com/_.c"
 #include "pre/_.c"
 #include "sys/_.c"
+#include "prof/_.c"
 #include "fun/time.c"
 
 // TODO: Move into UIs
@@ -9,5 +10,6 @@ void import_plots(ecs* world) {
     zox_module(plots);
     zox_components_plots(world);
     zox_systems_plots(world);
+    zox_systems_profiler(world);
     spawn_prefabs_plots(world);
 }

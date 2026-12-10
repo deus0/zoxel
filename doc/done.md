@@ -1,7 +1,19 @@
 # Done
 Finished work, newest first: what was done, the cause and the fix. Finished plans are in [done/](done/_.md).
 
-**Contents:** [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+**Contents:** [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+
+## 2026-12-11
+- [x] Core and transforms' component IDs are declared in their com/_.c again: the five com/ids.c left from the
+  object split (built once into `_.o` while core still compiled in the unity entry point, extern everywhere else
+  through `zox_split_ids`/`zox_id_linkage`) are folded back and that plumbing removed; core.o and transforms.o each
+  define their own. Header modules are the ones with an import function. `zero_memory` is a function
+- [x] Core polish: core is flecs wrappers, types, time, logs and args again. Its maths (constants, rand, directions)
+  moved to maths and its structs to `_/dat`; the array, arrayd, queue, entity-list and hashmap component macros to
+  collections (core included `collections/arrays` before); the profiler's curves (`DoubleData`, frame and system
+  samples, the system-times overlay) to plots, core keeping the raw frame delta (`zox_frame_delta`, before the cap).
+  The `Children` component is gone (flecs' hierarchy parents): neurals walks a brain's flecs children, its unused
+  terrain grid deleted. Generated headers follow the moved files
 
 ## 2026-12-10
 - [x] Completing a touch hold draws four curved rows of pearl and lilac sparks through the pickup point.

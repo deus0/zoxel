@@ -1,7 +1,4 @@
 #include "mcr/component_ids.c"
-// Type Renames
-typedef ecs_entity_t entity;
-typedef ecs_iter_t iter;
 // Globals
 byte running = 1;
 int zox_exit_code = 0; // returned by main, i.e. tests set 1 on fail
@@ -9,10 +6,10 @@ byte cores_count = 1;
 byte target_fps = 0;
 uint ecs_run_count = 0;
 ecs* local_world;
-// Testing
+//  - Testing
 byte profiler = 1;
 byte zox_disable_threads = 0;
-// Logs
+//  - Logs
 byte zox_log_pipelines = 0;         // 1 for big frames, 2 for all
 byte zox_log_system_stats = 0;
 byte flecs_log_level = 0;           // 1 for debug_pipelines

@@ -36,8 +36,7 @@ void iterate_time_system(iter* it) {
         }
     }
     zox_current_time_check += zox_delta_time;
-    // add_plot_data_time(world, zox_delta_time);
-    add_double_to_samples(world, frame_times_samples, zox_delta_time * 1000);
+    zox_frame_delta = zox_delta_time;  // before the cap below: what the profiler graphs
     // todo: use a seperate physics time float? fixed_time?
     if (max_zox_delta_time&& zox_delta_time > max_zox_delta_time) {
         zox_delta_time = max_zox_delta_time;

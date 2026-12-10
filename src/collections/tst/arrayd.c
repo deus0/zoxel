@@ -1,4 +1,4 @@
-// tst: arrayd, a dynamic array component (zoxc_arrayd, flecs/comm/arrayd.c)
+// tst: arrayd, a dynamic array component (zoxc_arrayd, collections/arrays/arrayd.c)
 //  - an entity's copy: set with zox_set_ptr (copied in), re-set frees the old copy, deleted with the entity (its
 //      dtor frees the array)
 //  - 1000 entities with 50-long arrays, created and deleted: their arrays freed with them (leak-checked in a

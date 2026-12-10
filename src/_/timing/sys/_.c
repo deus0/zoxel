@@ -1,7 +1,6 @@
 #include "time_destroy.c"
 #include "timers.c"
 #include "destroy_in_frame.c"
-#include "system_time.c"
 #include "clock.c"
 
 void zox_systems_timing(ecs* world) {
@@ -28,11 +27,6 @@ void zox_systems_timing(ecs* world) {
         destroy_in_frame_system,
         zoxp_destroy,
         [none] core.DestroyInFrame
-    );
-    zox_system(
-        fps_curve_system,
-        zoxp_update,
-        0
     );
     zox_system_1(
         iterate_time_system,

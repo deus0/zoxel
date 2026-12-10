@@ -620,14 +620,12 @@ static void include_edges(SourceFile *file) {
                     if (realpath(candidate, resolved)) {
                         if (!strncmp(resolved, source_root, strlen(source_root))) {
                             const char *relative = resolved + strlen(source_root);
-                            if (strncmp(relative, "collections/arrays/", 19)) {
-                                const char *end = strchr(relative, '/');
-                                char *provider = end ? xstrndup(relative, (size_t) (end - relative)) : xstrdup(relative);
-                                if (hash_get(&module_names, provider)) {
-                                    add_edge(file->module, provider, "include", include, file->path, line_number);
-                                }
-                                free(provider);
+                            const char *end = strchr(relative, '/');
+                            char *provider = end ? xstrndup(relative, (size_t) (end - relative)) : xstrdup(relative);
+                            if (hash_get(&module_names, provider)) {
+                                add_edge(file->module, provider, "include", include, file->path, line_number);
                             }
+                            free(provider);
                         }
                         free(candidate);
                         break;

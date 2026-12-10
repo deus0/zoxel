@@ -279,7 +279,7 @@ void vodes_spawn_system(iter* it) {
             continue;
         }
         byte is_vode[blocks->length];
-        zero_memory(is_vode, blocks->length, byte);
+        zero_memory(is_vode, blocks->length);
         for (ushort j = 0; j < blocks->length; j++) {
             entity block = blocks->value[j];
             if (!zox_valid(block)) {

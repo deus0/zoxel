@@ -1,12 +1,32 @@
 // NOTE: Core components for entire engine!
 // General
-#pragma push_macro("zox_id_linkage")
-#ifdef zox_split_ids
-#undef zox_id_linkage
-#define zox_id_linkage extern
-#endif
-#include "ids.c"
-#pragma pop_macro("zox_id_linkage")
+zox_tag(ZoxSystem);
+zox_tag(Disabled);
+zoxc_byte(Invisible);       // generic visibility: 0 shown, 1 not drawn
+zox_tag(Dead);
+zox_tag(PreDeath);
+zox_tag(DeathDirty);
+zox_tag(BuildDisabled);
+zox_tag(DebugEntity);
+zox_tag(PreInitialize);
+zox_tag(Initialize);
+zox_tag(Booted);
+zox_tag(Run);
+zox_tag(Generating);        // being made over frames, not done yet (i.e. a Model while its blueprint runs)
+zox_tag(Dirty);     // an event: something changed (non fragmenting, observers react, dirty_cleanup_event removes it)
+zox_tag(Refresh);   // for systems: becomes Update the frame after (fragmenting), i.e. texts, grids
+zox_tag(Update);
+zox_tag(TriggerBegin);
+zox_tag(Begin);
+zox_tag(TriggerEnd);
+zox_tag(End);
+zox_tag(TriggerExit);
+zox_tag(Exit);
+zoxc_float(Rate);           // how often a second, generic (i.e. a dot's Damage a second times this)
+zox_tag(SystemLink);
+zox_tag(DestroyInFrame);
+zoxc_float(RadiusFloat);
+zoxc_float(HeightFloat);
 // Basic node states
 // zoxc_byte(Active);
 zoxc_double(DeactivateDelay);
@@ -35,8 +55,6 @@ zoxc_float2(Size2);
 zoxc_float3(Size3);
 zoxc_int2(PixelSize);
 // Arrays
-zoxc_double(DoubleDataMax);
-zoxc_arrayd(DoubleData, double)
 #define zox_load_none 0
 #define zox_load_begin 1
 #define zox_load_done 2
@@ -104,8 +122,6 @@ void zox_components_core(ecs* world) {
     zoxd_float3(Size3);
     zoxd_int2(PixelSize);
     // Arrays
-    zoxd_double(DoubleDataMax);
-    zoxd_arrayd(DoubleData);
     // Triggers
     zoxd_state(TriggerActionA);
     zoxd_state(TriggerActionB);

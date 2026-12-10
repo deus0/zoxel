@@ -26,7 +26,7 @@ static entity zox_tst_grass_reload_spawn(ecs* world) {
     const byte depth = zox_getv(zox_tst_reload_chunk, NodeDepth);
     const float scale = zox_getv(terrain, BlockScale);
     byte is_vode[blocks->length];
-    zero_memory(is_vode, blocks->length, byte);
+    zero_memory(is_vode, blocks->length);
     is_vode[0] = 1;
     UpdateBlockEntities data = {
         .chunk_scalev = scale,

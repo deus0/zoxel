@@ -1,9 +1,4 @@
-byte zox_log_lags = 0;
-entity frame_times_samples = 0;
 double zox_delta_time_system = 0;
-uint system_times_display_count = 20;
-entity max_systems_data = 0;
-entity fps_curve;
 #include "set/_.c"
 #include "com/_.c"
 #include "mcr/_.c"
@@ -19,17 +14,4 @@ void import_timing(ecs* world) {
     initialize_time();
     zox_systems_timing_debug(world);
     zox_add_module(timers);
-    // this for profiler data
-    {
-        frame_times_samples = zox_new();
-        DoubleData data = (DoubleData) { 0 };
-        initialize_DoubleData(&data, record_frames_count);
-        zox_set_ptr(frame_times_samples, DoubleData, data);
-        dispose_DoubleData(&data);
-    }
-    // stats
-#ifdef zox_time_systems
-    add_system_log_components(world);
-    fps_curve = spawn_fps_curve(world);
-#endif
 }

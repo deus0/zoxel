@@ -69,7 +69,7 @@ void zox_tst_mass_spawn_check(ecs* world) {
     zox_measure_system_times(world);
     const entity prefab = zox_new();
     zox_make_prefab(prefab);
-    zox_set(prefab, TstSpawnPosition, { float3_zero });
+    zox_set(prefab, TstSpawnPosition, { { 0, 0, 0 } });
     zox_set(prefab, TstSpawnHealth, { 0 });
     zox_set(prefab, TstSpawnSeed, { 0 });
     const entity prefab_stat = zox_new();

@@ -56,11 +56,14 @@ byte send_signals_from_neuron(ecs *world, const entity neuron, float value) {
 }
 
 void reset_brain_values(ecs *world, entity brain) {
-    const Children *children = zox_get(brain, Children);
-    for (int i = 0; i < children->length; i++) {
-        const entity e = children->value[i];
-        if (zox_has(e, InputNeuron)) continue;
-        if (zox_has(e, Neuron)) zox_set(e, Signal, { 0 });
+    iter children = zox_children(world, brain);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            const entity e = children.entities[i];
+            if (zox_has(e, Neuron) && !zox_has(e, InputNeuron)) {
+                zox_set(e, Signal, { 0 });
+            }
+        }
     }
 }
 

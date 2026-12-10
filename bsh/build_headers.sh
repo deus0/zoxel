@@ -12,13 +12,9 @@ shopt -s globstar
 modules=()
 for entry in src/_/**/_.c src/maths/_.c src/transforms/**/_.c; do
     module="${entry%/_.c}"
-    source="$module/com/ids.c"
     import_source="$entry"
-    if [[ $module == src/_ ]]; then
-        import_source="$module/core.c"
-    fi
     prototypes=$(sed -nE 's/^void (import_[[:alnum:]_]+)\(ecs\* world\) \{.*/void \1(ecs* world);/p' "$import_source")
-    if [[ ! -f $source && -z $prototypes ]]; then
+    if [[ -z $prototypes ]]; then
         continue
     fi
     modules+=("$module")
@@ -33,10 +29,8 @@ module_source | "${GCC:-gcc}" -std=gnu99 -w -fsyntax-only -aux-info "$signatures
 module_source | "${CC:-cc}" -E -x c -Isrc -Iinc/flecs -Dzox_scan_components - |
     bash bsh/devops/component_interface.sh "$signatures" "${modules[@]}" > "$scan"
 for module in "${modules[@]}"; do
-    source="$module/com/ids.c"
     header="$module/_.h"
     import_source="$module/_.c"
-    [[ $module != src/_ ]] || import_source="$module/core.c"
     prototypes=$(sed -nE 's/^void (import_[[:alnum:]_]+)\(ecs\* world\) \{.*/void \1(ecs* world);/p' "$import_source")
     dependency=src/_/_.h
     if [[ $module == src/_ ]]; then
@@ -50,11 +44,11 @@ for module in "${modules[@]}"; do
     printf '#include "%s"\n\n' "$wrapper" >> "$temporary"
     if [[ $module == src/_ ]]; then
         printf '#include <math.h>\n' >> "$temporary"
-        printf '#include "%s"\n' logs/interface.c types/types.c dat/{dynamic_array,zero_memory}.c flecs/fun/spinlock_inline.c flecs/mcr/{memory,entity_access,ids,entity_interface,get,set,mut,delete,components,override,dest,query,fields,filters,hooks,observer_registration,module_registration,dirty}.c flecs/com/fixed_string.c flecs/fun/count.c flecs/comm/state.c flecs/comm/hashmap.c flecs/sys/increment_system.c maths/dat/{float6,uint2,double3}.c flecs/dat/pipelines.c \
-            ../collections/arrays/{arrayd,arrayd_helper}.c flecs/comm/{entities,entities_child,lookups}.c >> "$temporary"
+        printf '#include "%s"\n' logs/interface.c dat/_.c types/types.c flecs/fun/spinlock_inline.c flecs/mcr/{memory,entity_access,ids,entity_interface,get,set,mut,delete,components,override,dest,query,fields,filters,hooks,observer_registration,module_registration,dirty}.c flecs/com/fixed_string.c flecs/fun/count.c flecs/comm/state.c flecs/sys/increment_system.c flecs/dat/pipelines.c \
+            flecs/comm/lookups.c >> "$temporary"
         printf '\n' >> "$temporary"
     fi
-    if [[ $module == src/maths ]]; then printf '#include "dat/angles.c"\n#include "tst/interface.c"\n' >> "$temporary"; fi
+    if [[ $module == src/maths ]]; then printf '#include "dat/angles.c"\n#include "fun/rand.c"\n#include "tst/interface.c"\n' >> "$temporary"; fi
     awk -v module="$module" '$1 == module { sub(/^[^ ]+ /, ""); print }' "$scan" >> "$temporary"
     if [[ $module == src/_ ]]; then
         while IFS= read -r line || [[ -n $line ]]; do
@@ -69,8 +63,8 @@ for module in "${modules[@]}"; do
         printf 'extern byte zox_disable_process_skips;\nextern byte cpu_tier;\nextern byte running;\n' >> "$temporary"
         printf 'byte entity_array_d_has(entity_array_d* dynamic_array, entity value);\n' >> "$temporary"
         printf 'int entity_array_d_index(entity_array_d* dynamic_array, entity value);\n' >> "$temporary"
-        printf '#include "tst/check.c"\n#include "flecs/mcr/entity_interface.c"\n#include "flecs/mcr/instance.c"\n#include "flecs/mcr/disable.c"\n#include "flecs/mcr/pair.c"\n#include "sta/dirty.c"\n#include "sta/direction.c"\n#include "sta/renderers.c"\n' >> "$temporary"
-        printf '\n#include "maths/fun/zox_rand.c"\n#include "flecs/mcr/systems.c"\n#include "timing/mcr/_.c"\n#include "timing/_.h"\n#include "timing/timers/_.h"\n#include "args/_.h"\n#include "events/_.h"\n#include "events/mcr/names.c"\n#include "events/dat/debug_label_event.c"\n' >> "$temporary"
+        printf '#include "tst/check.c"\n#include "flecs/mcr/entity_interface.c"\n#include "flecs/mcr/instance.c"\n#include "flecs/mcr/disable.c"\n#include "flecs/mcr/pair.c"\n#include "dat/enums.c"\n' >> "$temporary"
+        printf '\n#include "flecs/mcr/systems.c"\n#include "timing/mcr/_.c"\n#include "timing/_.h"\n#include "timing/timers/_.h"\n#include "args/_.h"\n#include "events/_.h"\n#include "events/mcr/names.c"\n#include "events/dat/debug_label_event.c"\n' >> "$temporary"
     fi
     if [[ -f $module/dat/alignment_values.c ]]; then
         printf '#include "dat/alignment_values.c"\n' >> "$temporary"
@@ -85,7 +79,7 @@ for module in "${modules[@]}"; do
         children=()
         for child in "$module"/*/_.c; do
             [[ -f $child ]] || continue
-            if [[ -f ${child%/_.c}/com/ids.c ]] || grep -Eq '^void import_[[:alnum:]_]+\(ecs\* world\) \{' "$child"; then
+            if grep -Eq '^void import_[[:alnum:]_]+\(ecs\* world\) \{' "$child"; then
                 children+=("${child#"$module"/}")
             fi
         done

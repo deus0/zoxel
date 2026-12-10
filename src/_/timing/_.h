@@ -19,7 +19,6 @@ zoxc_extern(ClockScale, float);
 zox_tag_extern(ClockLink);
 void add_system_process_counter(ecs *world, entity e);
 double current_time_in_seconds(void);
-uint debug_ui_system_times(ecs *world, entity player, char *buffer, uint size, uint index);
 void disable_time(void);
 void disable_time_pausing(void);
 void enable_time(void);

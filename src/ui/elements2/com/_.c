@@ -11,8 +11,6 @@ zoxc(SliderLabel, const char*);
 // Toggle
 zox_tag(Toggle);
 zox_tag(ToggleLink);
-// zoxc_byte(ToggleState);
-// zoxc_state(ToggleStateDirty);
 // Frames
 zox_tag(Frame);
 zox_tag(Icon);
@@ -80,8 +78,6 @@ void zox_components_elements2(ecs *world) {
     zoxd_nf_link(ListUILink);
     zoxd_tag(Toggle);
     zoxd_nf_link(ToggleLink);
-    //zoxd_byte(ToggleState);
-    //zoxd_state(ToggleStateDirty);
     zoxd_nf_link(FoldOwnerLink);
     zoxd_tag(FoldArrow);
     zoxd_nf_links(Unfolded);

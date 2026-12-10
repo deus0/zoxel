@@ -461,11 +461,9 @@ build_engine() {
         ${compiler} ${cflags} ${sources} ${includes} ${dflags}
         return
     fi
-    local flags="${cflags} ${includes} ${dflags} -I. -Dzox_split_ids -Dzox_split_transforms"
-    shopt -s globstar
-    local id_sources=(src/_/**/com/ids.c)
+    local flags="${cflags} ${includes} ${dflags} -I. -Dzox_split_transforms"
     local key
-    key=$(printf '%s\n' "${compiler}" "${flags}" "${sources}" "${id_sources[*]}" "${libs}" | sha256sum)
+    key=$(printf '%s\n' "${compiler}" "${flags}" "${sources}" "${libs}" | sha256sum)
     local cache="obj/${key%% *}"
     if [[ -n $module_name ]]; then
         mkdir -p "$cache"

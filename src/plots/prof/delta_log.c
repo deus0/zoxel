@@ -54,7 +54,8 @@ uint debug_ui_system_times(ecs *world, entity player, char *buffer, uint size, u
     }
     uint start = system_debug_start * 10;
     qsort(entries, count, sizeof(system_delta_entry), cmp_system_delta_desc);
-    int top = int_min(count, start + display_count); // count < display_count ? count : display_count;
+    const int end = start + display_count;
+    const int top = count < end ? count : end;
     for (int i = start; i < top; i++) {
         system_delta_entry entry = entries[i];
         entity e =  entry.e;

@@ -21,14 +21,9 @@ compile_engine_objects() (
     stage=$(mktemp -d "$cache/.build.XXXXXX")
     trap 'rm -rf -- "$stage"' EXIT
     local -a units=( $sources ) objects=()
-    for source in "${id_sources[@]}"; do
-        directory=${source#src/}
-        name=${directory%%/*}
-        printf '#include "%s"\n' "$source" >> "$stage/$name.c"
-    done
     printf '%s\n' '#include "src/_/_.c"' > "$stage/core.c"
     if [[ -z $module_name ]] || grep -q '^#include "transforms/_.h"' "$cache/universe.h"; then
-        printf '%s\n' '#undef zox_split_ids' '#include "src/defines.c"' '#include "src/includes.c"' \
+        printf '%s\n' '#include "src/defines.c"' '#include "src/includes.c"' \
         '#include "src/maths/_.h"' '#include "src/transforms/_.c"' > "$stage/transforms.c"
     fi
     for unit in "$stage"/*.c; do

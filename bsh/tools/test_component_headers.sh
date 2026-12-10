@@ -12,22 +12,14 @@ cp src/{defines,includes}.c "$fixture/src/"
 ln -s "$PWD/inc" "$fixture/inc"
 cd "$fixture"
 module=src/transforms/transforms3
-ids="$module/com/ids.c"
 entry="$module/com/_.c"
-cp "$ids" original.c
-cat > declarations <<'C'
+cat >> "$entry" <<'C'
 #define probe_component(T) zoxc_float(T)
 probe_component(HeaderProbe);
 typedef struct { int count; float weight; } HeaderRecord;
 zoxc_custom(HeaderRecord);
 C
-cat declarations >> "$ids"
 bash bsh/build_headers.sh
-cp "$module/_.h" expected.h
-cp original.c "$ids"
-sed -i '/#include "ids.c"/r declarations' "$entry"
-bash bsh/build_headers.sh
-cmp expected.h "$module/_.h"
 cat > caller.c <<'C'
 #include "transforms/_.h"
 _Static_assert(__builtin_types_compatible_p(__typeof__(((HeaderProbe*)0)->value), EXPECT_TYPE), "component type");

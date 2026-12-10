@@ -6,8 +6,7 @@
 #define direction_front 5
 #define direction_none 6
 
-#ifdef zox_core_implementation_visible
-byte reverse_direction(byte d) {
+static inline byte reverse_direction(byte d) {
     switch (d) {
         case direction_left:  return direction_right;
         case direction_right: return direction_left;
@@ -18,7 +17,6 @@ byte reverse_direction(byte d) {
         default: return d;
     }
 }
-#endif
 
 static inline int3 reverse_position(int3 position, byte d, byte length) {
     if (d == direction_left) {

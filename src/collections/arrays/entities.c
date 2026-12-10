@@ -1,5 +1,6 @@
-typedef ecs_entity_t (*entity_fun)(ecs *, ecs_entity_t);
-extern unsigned int zox_stats_arrayds_mallocs, zox_stats_arrayds_exists;
+// NOTE: This works pretty much as Ordered Links atm, until a better solution exists
+typedef entity (*entity_fun)(ecs *, entity);
+extern uint zox_stats_arrayds_mallocs, zox_stats_arrayds_exists;
 
 #define zoxc_arrayd_with_remove(T, type)\
     zoxc_arrayd(T, type)\
@@ -21,7 +22,7 @@ extern unsigned int zox_stats_arrayds_mallocs, zox_stats_arrayds_exists;
         }\
     }\
     \
-    void on_destroyed_##T(iter *it) {\
+    void on_destroyed_##T(iter* it) {\
         zox_sys_world();\
         zox_sys_begin();\
         zox_sys_in(T);\
@@ -33,7 +34,7 @@ extern unsigned int zox_stats_arrayds_mallocs, zox_stats_arrayds_exists;
         }\
     }\
     \
-    byte is_in_##T(T *component, entity data) {\
+    byte is_in_##T(T* component, entity data) {\
         \
         if (!component || !component->value) {\
             return 0;\

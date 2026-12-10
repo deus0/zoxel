@@ -6,7 +6,7 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 
 usage() {
     printf 'usage: %s [--tsv] [--shallow] [MODULE]\n' "$0"
-    printf 'MODULE may be _, core, collections, collections/arrays, src, gam or gam/zoxel.\n'
+    printf 'MODULE may be _, core, collections, transforms/transforms3, src, gam or gam/zoxel.\n'
 }
 
 tsv=0

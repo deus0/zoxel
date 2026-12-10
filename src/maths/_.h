@@ -5,6 +5,7 @@
 #include "../_/_.h"
 
 #include "dat/angles.c"
+#include "fun/rand.c"
 #include "tst/interface.c"
 float3 calculate_aabb_extents(float3 bounds, float4 q);
 plane calculate_plane_from_points_d3(const double3 a, const double3 b, const double3 c);
@@ -26,6 +27,67 @@ float randf_range(float min, float max);
 byte ray_intersects_aabb(float3 ray_origin, float3 ray_direction, bounds box, float *tmin, float *tmax);
 void set_noise_seed(uint seed);
 double zox_fmod(double x, double y);
+static const int2 int2_zero = { 0, 0 };
+static const int2 int2_one = { 1, 1 };
+static const int2 int2_two = { 2, 2 };
+static const int2 int2_four = { 4, 4 };
+static const int2 int2_hidden = { -666, -666 };
+static const int3 int3_zero = { 0, 0, 0 };
+static const int3 int3_chaos = { -666, -666, -666 };
+static const int3 int3_left = { -1, 0, 0 };
+static const int3 int3_right = { 1, 0, 0 };
+static const int3 int3_down = { 0, -1, 0 };
+static const int3 int3_up = { 0, 1, 0 };
+static const int3 int3_backward = { 0, 0, -1 };
+static const int3 int3_forward = { 0, 0, 1 };
+static const int2 int2_left_ = { -1, 0 };
+static const int2 int2_right_ = { 1, 0 };
+static const int2 int2_backward_ = { 0, -1 };
+static const int2 int2_forward_ = { 0, 1 };
+static const int4 int4_zero = { 0, 0, 0, 0 };
+static const byte2 byte2_zero = { 0, 0 };
+static const byte3 byte3_zero = { 0, 0, 0 };
+static const byte3 byte3_full = { 255, 255, 255 };
+static inline float clampf(const float v, const float lo, const float hi) {
+    return v < lo ? lo
+    : v > hi ? hi
+    : v;
+}
+static const float2 float2_zero = { 0.0f, 0.0f };
+static const float2 float2_half = { 0.5f, 0.5f };
+static const float2 float2_one = { 1.0f, 1.0f };
+static const float2 float2_centre = { 0.5f, 0.5f };
+static const float2 float2_top = { 0.5f, 1 };
+static const float2 float2_bottom = { 0.5f, 0 };
+static const float2 float2_left = { 0, 0.5f };
+static const float2 float2_right = { 1, 0.5f };
+static const float2 float2_bottom_left = { 0, 0 };
+static const float2 float2_bottom_right = { 1, 0 };
+static const float2 float2_top_left = { 0, 1 };
+static const float2 float2_top_right = { 1, 1 };
+static const float3 float3_zero = { 0.0f, 0.0f, 0.0f };
+static const float3 float3_one = { 1.0f, 1.0f, 1.0f };
+static const float3 float3_halff = { 0.5f, 0.5f, 0.5f };
+static const float3 float3_left = { -1.0f, 0.0f, 0.0f };
+static const float3 float3_right = { 1.0f, 0.0f, 0.0f };
+static const float3 float3_down = { 0.0f, -1.0f, 0.0f };
+static const float3 float3_up = { 0.0f, 1.0f, 0.0f };
+static const float3 float3_backward = { 0.0f, 0.0f, -1.0f };
+static const float3 float3_forward = { 0.0f, 0.0f, 1.0f };
+static const float4 float4_zero = { 0.0f, 0.0f, 0.0f, 0.0f };
+static const float4 float4_identity = { 0.0f, 0.0f, 0.0f, 1.0f };
+static const float4x4 float4x4_zero = {
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 0.0f }
+};
+static const float4x4 float4x4_identity = {
+    { 1.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 1.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 1.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f }
+};
 static inline byte byte_div(byte v, byte d) {
     if (!d) {
         return v;
@@ -413,6 +475,9 @@ static inline float2 float2_rotate(float2 v, float angle) {
         v.x * s + v.y * c
     };
 }
+static inline byte float3_equals(float3 a, float3 b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
 static inline void float3_print(float3 input) {
     { if (0) zox_log_prefix(
    ((void *)0)
@@ -784,6 +849,9 @@ static inline int floor_div(int x, int d) {
     } else {
         return (x - d + 1) / d;
     }
+}
+static inline int int_min(int a, int b) {
+    return a < b ? a : b;
 }
 static inline int2 int2_half(int2 v) {
     return (int2) { v.x / 2, v.y / 2 };
@@ -1608,21 +1676,6 @@ static inline float3 float6_rand_range(const float6 hsvr) {
         randf_range(hsvr.u, hsvr.v)
     };
 }
-static inline uint noise_rand(uint* state) {
-    uint x = *state;
-    x ^= x << 13;
-    x ^= x >> 17;
-    x ^= x << 5;
-    *state = x;
-    return x;
-}
-static inline byte noise_rand_range(
-    uint* state,
-    byte min,
-    byte max)
-{
-    return min + (byte)(noise_rand(state) % ((uint) max - min + 1));
-}
 static inline int next_power_of_two(int n) {
     if (n <= 0) {
         return 1;
@@ -1712,6 +1765,93 @@ static inline color seed_color(lint *seed, lint shift) {
     *seed += shift;
     byte b = seed_range(*seed, 0, 255);
     return (color) { r, g, b, 255 };
+}
+static inline color color_mutate(color c, byte m) {
+    int dr = (int) c.r + (-m + zox_rand() % (2 * m + 1));
+    int dg = (int) c.g + (-m + zox_rand() % (2 * m + 1));
+    int db = (int) c.b + (-m + zox_rand() % (2 * m + 1));
+
+    c.r = (byte) (dr < 0 ? 0 : (dr > 255 ? 255 : dr));
+    c.g = (byte) (dg < 0 ? 0 : (dg > 255 ? 255 : dg));
+    c.b = (byte) (db < 0 ? 0 : (db > 255 ? 255 : db));
+    return c;
+}
+static inline byte reverse_direction(byte d) {
+    switch (d) {
+        case 0: return 1;
+        case 1: return 0;
+        case 3: return 2;
+        case 2: return 3;
+        case 5: return 4;
+        case 4: return 5;
+        default: return d;
+    }
+}
+static inline int3 reverse_position(int3 position, byte d, byte length) {
+    if (d == 0) {
+        position.x = length - 1;
+    } else if (d == 1) {
+        position.x = 0;
+    } else if (d == 2) {
+        position.y = length - 1;
+    } else if (d == 3) {
+        position.y = 0;
+    } else if (d == 4) {
+        position.z = length - 1;
+    } else if (d == 5) {
+        position.z = 0;
+    }
+    return position;
+}
+static inline int3 move_position(int3 position, byte dir) {
+    if (dir == 0) {
+        position.x--;
+    } else if (dir == 1) {
+        position.x++;
+    } else if (dir == 2) {
+        position.y--;
+    } else if (dir == 3) {
+        position.y++;
+    } else if (dir == 4) {
+        position.z--;
+    } else if (dir == 5) {
+        position.z++;
+    }
+    return position;
+}
+static inline byte normal_to_direction(float3 normal) {
+    if (float3_equals(normal, float3_left)) {
+        return 0;
+    } else if (float3_equals(normal, float3_right)) {
+        return 1;
+    } else if (float3_equals(normal, float3_down)) {
+        return 2;
+    } else if (float3_equals(normal, float3_up)) {
+        return 3;
+    } else if (float3_equals(normal, float3_backward)) {
+        return 4;
+    } else if (float3_equals(normal, float3_forward)) {
+        return 5;
+    } else {
+        return 0;
+    }
+}
+static inline float3 direction_to_normal(byte direction) {
+    if (direction == 0) {
+        return float3_left;
+    } else if (direction == 1) {
+        return float3_right;
+    } else if (direction == 2) {
+        return float3_down;
+    } else if (direction == 3) {
+        return float3_up;
+    } else if (direction == 4) {
+        return float3_backward;
+    } else if (direction == 5) {
+        return float3_forward;
+    } else {
+        return float3_zero;
+    }
 }
 static inline byte point_in_aabb(const float3 point, const bounds b) {
     float3 d = float3_subtract(b.center, point);

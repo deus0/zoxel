@@ -132,7 +132,6 @@ scan_files() {
         fi
         while IFS= read -r path; do
             [[ -n $path ]] || continue
-            [[ $path != src/collections/arrays/* ]] || continue
             printf '%s\t%s\n' "$module" "$path" >> "$temporary/files"
         done <<< "$paths"
     done
