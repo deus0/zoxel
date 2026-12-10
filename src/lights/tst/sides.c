@@ -961,6 +961,8 @@ void zox_tst_first_group_check(ecs* world) {
     zox_tst_check(second && count == 2 && initiator_count == 2 && second_owner == zox_tst_first_chunks[0],
         "a first reveal beside active terrain had wrong group or ownership");
     zox_tst_check(count == 2 && depths[0] == 4 && depths[1] == 3, "the first reveal pair had wrong planned depths");
+    zox_tst_check(chunk_transition_precedes_priority((((entity) 2) << 32) | 10, 0, 11, 0),
+        "entity generation bits overrode stable spawn-index ownership");
     zox_delete(zox_tst_first_mesh);
     zox_delete(zox_tst_first_material);
     for (byte i = 0; i < 3; i++) {

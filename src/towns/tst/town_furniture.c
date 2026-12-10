@@ -136,6 +136,8 @@ entity zox_tst_ll_terrain = 0;
 int3 zox_tst_ll_bases[zox_tst_ll_lamps];
 int zox_tst_ll_lit[zox_tst_ll_lamps], zox_tst_ll_dark[zox_tst_ll_lamps];
 int zox_tst_ll_emits = 0;
+double zox_tst_ll_removed_at = 0;
+byte zox_tst_ll_logged = 0;
 
 // a world block's light, -1 if its chunk isn't loaded
 static inline int zox_tst_ll_light(ecs* world, entity terrain, int3 block) {
@@ -230,10 +232,26 @@ byte zox_tst_lamp_light_ready(ecs* world) {
         for (int l = 0; l < zox_tst_ll_lamps; l++) {
             zox_tst_ll_place(world, terrain, zox_tst_ll_bases[l], 0, 0);
         }
+        zox_tst_ll_removed_at = zox_current_time;
         zox_tst_ll_stage = 3;
         return 0;
     }
     zox_tst_waiting = "the lamps' light to go";
+    if (!zox_tst_ll_logged && zox_tst_ll_removed_at && zox_current_time - zox_tst_ll_removed_at > 10) {
+        zox_tst_ll_logged = 1;
+        const byte depth = zox_getv(terrain, NodeDepth);
+        for (int l = 0; l < zox_tst_ll_lamps; l++) {
+            const int3 base = zox_tst_ll_bases[l];
+            const int3 head = { base.x, base.y + 2, base.z };
+            const entity base_chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, block_position_to_chunk_position(base, depth));
+            const entity head_chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, block_position_to_chunk_position(head, depth));
+            const DarkQueue* dark_queue = zox_valid(head_chunk) ? zox_get(head_chunk, DarkQueue) : NULL;
+            const LightQueue* light_queue = zox_valid(head_chunk) ? zox_get(head_chunk, LightQueue) : NULL;
+            const entity linked = zox_valid(base_chunk) ? zox_getv(base_chunk, ChunkNeighbors).value[direction_up] : 0;
+            zox_log("[tst] lamp [%i] head chunk [%lu], linked up [%lu], dark queue [%i], light queue [%i]", l, head_chunk, linked,
+                dark_queue ? dark_queue->count : -1, light_queue ? light_queue->count : -1);
+        }
+    }
     byte dark = 1;
     for (int l = 0; l < zox_tst_ll_lamps; l++) {
         const int3 b = zox_tst_ll_bases[l];

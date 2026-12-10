@@ -170,7 +170,7 @@ static inline int chunk_transition_priority(ecs* world, entity chunk) {
 }
 
 static inline byte chunk_transition_precedes_priority(entity a, int pa, entity b, int pb) {
-    return pa == pb ? a < b : pa < pb;
+    return pa == pb ? (uint32_t) a < (uint32_t) b : pa < pb;
 }
 
 static inline byte chunk_transition_precedes(ecs* world, entity a, entity b) {
