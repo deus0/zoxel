@@ -268,8 +268,6 @@ byte zox_tst_body_views_ready(ecs* world) {
             return 0;
         }
         zox_tst_body_views_scroll_start = zox_getv(zox_get_child_by_id(world, zox_tst_body_views_scroll_frame, zox_id(Icon)), Position2).y;
-        // just outside the drawn handle: a finger still gets its expanded touch target
-        zox_tst_body_views_scroll_point.x += zox_getv(handle, LayoutSize).x / 2 + 4;
         zox_tst_body_views_touch(world, zox_tst_body_views_scroll_point, 1);
         zox_tst_body_views_stage = 8;
         return 0;
@@ -379,7 +377,67 @@ byte zox_tst_body_views_ready(ecs* world) {
         zox_tst_body_views_stage = 12;
         return 0;
     }
-    return !zox_screenshot_request[0];
+    static entity hand_slot;
+    if (zox_screenshot_request[0]) {
+        return 0;
+    }
+    if (zox_tst_body_views_stage == 12) {
+        const entity body = zox_get_child_by_id(world, character, zox_id(Body));
+        entity_array_d* slots = create_entity_array_d(1);
+        fetch_slots_body_parts(world, slots, body);
+        hand_slot = find_slot_type(world, slots->data, slots->size, zox_slot_rhand);
+        dispose_entity_array_d(slots);
+        if (!zox_valid(hand_slot) || !zox_get_link(world, hand_slot, DataLink)) {
+            zox_tst_check(0, "the generated body has no right hand to remove");
+            return 1;
+        }
+        zox_delete(zox_tst_body_views_parts);
+        zox_set_link(world, hand_slot, DataLink, 0);
+        zox_setv(character, BodyDirty, zox_generate_body_start);
+        zox_tst_body_views_stage = 13;
+        return 0;
+    }
+    if (zox_tst_body_views_stage == 13) {
+        zox_tst_waiting = "the character to rebuild without its right hand";
+        if (zox_getv(character, BodyDirty) || zox_get_link(world, dbg_player, PartsWindowLink)) {
+            return 0;
+        }
+        zox_tst_body_views_parts = spawn_player_menu_body(world, dbg_player);
+        zox_tst_body_views_stage = 14;
+        return 0;
+    }
+    if (zox_tst_body_views_stage == 14) {
+        const entity button = zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0);
+        const entity page = zox_valid(button) ? zox_getv(button, Target) : 0;
+        zox_tst_waiting = "the reopened Body diagram to draw";
+        if (!zox_tst_parts_page_drawn(world, page)) {
+            return 0;
+        }
+        const entity content = zox_get_link(world, page, ListUILink);
+        entity icons[17];
+        const uint count = zox_get_children_by_id_recursive(world, content, icons, 17, zox_id(Icon), 0);
+        int2 positions[17] = { 0 };
+        entity empty_hand = 0;
+        for (uint i = 0; i < count; i++) {
+            const entity slot = zox_get_link(world, icons[i], SlotLink);
+            const byte type = zox_getv(slot, SlotType);
+            if (type < 17) {
+                positions[type] = zox_getv(zox_get_parent(world, icons[i]), LayoutPosition);
+            }
+            if (slot == hand_slot && !zox_get_link(world, icons[i], DataLink)) {
+                empty_hand = icons[i];
+            }
+        }
+        zox_tst_check(count == 17 && zox_valid(empty_hand), "the rebuilt Body diagram lost a slot");
+        zox_tst_check(positions[zox_slot_head].y > positions[zox_slot_lshoulder].y &&
+            positions[zox_slot_head].y > positions[zox_slot_rshoulder].y &&
+            positions[zox_slot_rhand].y < positions[zox_slot_rforearm].y,
+            "the rebuilt Body diagram lost its head, shoulder or hand alignment");
+        zox_tst_ui_capture("parts_hand_removed.ppm");
+        zox_tst_body_views_stage = 15;
+        return 0;
+    }
+    return 1;
 }
 
 void zox_tst_body_views_check(ecs* world) {

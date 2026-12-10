@@ -148,7 +148,7 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
             zox_set_link(world, body, DataLink, part);
         }
         detach_slot = body_slots[4];
-        detach_hand = body_slots[6];
+        detach_hand = body_slots[10];
         zox_link(world, dbg_player, CharacterLink, character);
         zox_link(world, dbg_player, CanvasLink, canvas);
         stage++;
@@ -176,28 +176,35 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
         const entity body_button = zox_tst_parts_tab_button(world, current, 0);
         const entity body_grid = zox_valid(body_button) ? zox_getv(body_button, Target) : 0;
         const int remaining = zox_tst_parts_frame_count(world, body_grid, zox_id(BodyFrame));
-        snprintf(waiting, sizeof(waiting), "Parts stage [%i], [%i] installed body parts of [14] expected", stage, remaining);
+        snprintf(waiting, sizeof(waiting), "Parts stage [%i], [%i] body slots of [15] expected", stage, remaining);
         zox_tst_waiting = waiting;
-        if (remaining != 14 || (stage != 4 && !zox_tst_parts_page_drawn(world, body_grid))) {
+        if (remaining != 15 || (stage != 4 && !zox_tst_parts_page_drawn(world, body_grid))) {
             return 0;
         }
         if (stage == 4) {
             zox_tst_check(parts_window_active_tab(world, current) == 1, "refreshing Parts lost the active Gear tab");
         } else {
             int lines = 0, overlays = 0;
+            entity hand_icon = 0;
             iter children = zox_children(world, zox_get_link(world, body_grid, ListUILink));
             while (zox_children_next(children)) {
                 for (int i = 0; i < children.count; i++) {
                     const entity child = children.entities[i];
                     lines += zox_has(child, Line2D);
                     const entity icon = zox_get_child_by_id(world, child, zox_id(Icon));
+                    if (zox_valid(icon) && zox_get_link(world, icon, SlotLink) == detach_hand) {
+                        hand_icon = icon;
+                    }
                     const entity overlay = zox_valid(icon) ? zox_get_child_by_id(world, icon, zox_id(IconOverlay)) : 0;
                     overlays += zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
                 }
             }
             zox_tst_check(parts_window_active_tab(world, current) == 0 && !overlays,
                 "reopened Parts has the wrong tab or [%i] cooldown overlays", overlays);
-            zox_tst_check(lines == 13, "reopened Parts has [%i] hierarchy lines for [14] slots", lines);
+            zox_tst_check(lines == 14, "reopened Parts has [%i] hierarchy lines for [15] slots", lines);
+            zox_tst_check(zox_valid(hand_icon) && !zox_get_link(world, hand_icon, DataLink) &&
+                zox_has(hand_icon, TooltipText) && !strncmp(zox_getv(hand_icon, TooltipText), "Empty ", 6),
+                "reopened Parts did not show the empty hand slot");
             if (!reopened_captured) {
                 reopened_captured = 1;
                 zox_tst_ui_capture("parts_reopened.ppm");

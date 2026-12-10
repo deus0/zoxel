@@ -8,5 +8,10 @@ if [[ -f tst/body_views/body_views.ppm && -f tst/body_views/parts_actual.ppm ]];
     magick montage tst/body_views/body_front.png tst/body_views/parts_actual.png \
         -tile 2x1 -geometry 460x460+4+4 tst/body_views/body_parts_compare.png
     echo "> tst/body_views/body_parts_compare.png"
+    if [[ -f tst/body_views/parts_hand_removed.png ]]; then
+        magick montage tst/body_views/body_front.png tst/body_views/parts_actual.png \
+            tst/body_views/parts_hand_removed.png -tile 3x1 -geometry 460x460+4+4 tst/body_views/body_parts_rebuild.png
+        echo "> tst/body_views/body_parts_rebuild.png"
+    fi
 fi
 exit "$code"

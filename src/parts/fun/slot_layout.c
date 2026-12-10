@@ -21,6 +21,23 @@ static float3 parts_anchor_offset(byte anchor, float3 size) {
 }
 
 static float3 parts_slot_body_point(ecs* world, entity skeleton, entity slot, byte* found) {
+    // An empty slot's cached position belongs to the previous combined body's origin.
+    // Its last size is still useful for placing its placeholder against the current parent.
+    if (zox_has(slot, BodySlot) && zox_has(slot, SlotAnchor) && zox_has(slot, PartSize) &&
+        !zox_valid(zox_get_link(world, slot, DataLink))) {
+        const entity parent = zox_get_parent(world, slot);
+        const byte3 last_size = zox_getv(slot, PartSize);
+        if (zox_valid(parent) && zox_has(parent, PartPosition) && zox_has(parent, PartSize) &&
+            (last_size.x || last_size.y || last_size.z)) {
+            const float3 parent_size = byte3_to_float3(zox_getv(parent, PartSize));
+            const float3 size = byte3_to_float3(last_size);
+            const float3 offset = zox_has(slot, PartOffset) ? int3_to_float3(zox_getv(slot, PartOffset)) : float3_zero;
+            const float3 reach = float3_scale(float3_add(parent_size, size), 0.5f);
+            const float3 centre = float3_add(byte3_to_float3(zox_getv(parent, PartPosition)), float3_scale(parent_size, 0.5f));
+            *found = 1;
+            return float3_add(float3_add(centre, offset), parts_anchor_offset(zox_getv(slot, SlotAnchor), reach));
+        }
+    }
     for (entity at = slot; zox_valid(at) && zox_has(at, Slot); at = zox_get_parent(world, at)) {
         if (zox_has(at, PartPosition)) {
             const byte3 position = zox_getv(at, PartPosition);
@@ -143,6 +160,18 @@ void parts_slot_positions(ecs* world, entity character, const entity* slots, int
     }
     if (!isfinite(scale)) {
         scale = 1;
+    }
+    // Grow the scrollable diagram uniformly before moving individual frames apart.
+    // Sub-voxel separations can still use overlap resolution without ballooning the diagram.
+    const float max_scale = scale * 1.5f;
+    for (int i = 0; i < count; i++) {
+        for (int j = i + 1; j < count; j++) {
+            const float distance = fmaxf(fabsf(projected[i].x - projected[j].x),
+                fabsf(projected[i].y - projected[j].y));
+            if (distance >= 1) {
+                scale = fmaxf(scale, fminf(max_scale, (frame_size + padding) / distance));
+            }
+        }
     }
     int layers[capacity];
     int order[capacity];

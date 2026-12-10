@@ -124,6 +124,7 @@ static entity2 spawn_parts_page(ecs* world, entity parent, entity character, int
         }
     }
     if (frame_id == zox_id(BodyFrame)) {
+        zox_setv(content, ListScrollX, 0);
         parts_lines_spawn(world, content, slots, count, positions, frame_size);
     }
     zox_add(content, ListPositionDirty);

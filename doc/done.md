@@ -21,6 +21,8 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 - [x] Added Bash-only `bsh/stats/module.sh` and `bsh/stats/zox.sh` for per-module and whole-codebase measurements,
   including files, production/test lines, functions, macros, ECS declarations and extern lines (total and outside generated
   headers). `zox.sh` covers all C/H files in src and gam and reuses `module.sh --tsv` for its breakdown
+- [x] The Body diagram positions an empty limb slot against its current parent after rebuilding and preserves projected spacing before resolving overlapping icons.
+- [x] Reopening Parts keeps empty Body attachment slots visible so removed parts can be put back.
 - [x] Mirror can open from taskbar navigation while ECS writes are deferred. Render-texture materials receive the freshly compiled shader IDs directly.
 - [x] The taskbar navigator uses LT and RT so bumpers can switch tabs within a window. Trigger hints appear in gamepad mode.
 - [x] A finger tap on a window header grabs the header. A higher-layer resize handle inside the finger radius previously won even when the tap landed directly on the header.
