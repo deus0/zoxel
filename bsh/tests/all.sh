@@ -27,9 +27,14 @@ zox_tst_dir="$results_dir" bash bsh/tst.sh list "$@" > "$results_dir/discovery.l
 }
 mapfile -t discovered < <(awk '/^[a-z][a-z0-9_]*$/ { print }' "$results_dir/discovery.log")
 if (( ${#discovered[@]} == 0 )); then
-    echo "No tests discovered; isolation build passed."
-    exit 0
+    if [[ ${zox_tst_allow_empty:-0} == 1 ]]; then
+        echo "No tests discovered; empty suite explicitly allowed."
+        exit 0
+    fi
+    echo "No tests discovered; set zox_tst_allow_empty=1 to allow an empty suite." >&2
+    exit 2
 fi
+echo "Discovered ${#discovered[@]} tests."
 if (( workers > ${#discovered[@]} )); then
     workers=${#discovered[@]}
 fi
@@ -51,9 +56,12 @@ done
 
 failed=()
 for index in "${!pids[@]}"; do
+    shard=$((index + 1))
     if ! wait "${pids[index]}"; then
-        failed+=("$((index + 1))/$workers")
+        failed+=("$shard/$workers")
     fi
+    echo "--- shard $shard/$workers ($results_dir/shard_$shard/run.log) ---"
+    cat "$results_dir/shard_$shard/run.log"
 done
 if [[ -n ${zox_tst_results:-} ]]; then
     : > "$zox_tst_results"
@@ -61,13 +69,27 @@ if [[ -n ${zox_tst_results:-} ]]; then
         cat "$results_dir/results_${shard}.tsv" >> "$zox_tst_results"
     done
 fi
+completed=0
+passed_results=0
+failed_results=0
+for ((shard = 1; shard <= workers; shard++)); do
+    while IFS=$'\t' read -r test seconds result reason; do
+        [[ -n $test ]] || continue
+        completed=$(( completed + 1 ))
+        if [[ $result == PASSED ]]; then
+            passed_results=$(( passed_results + 1 ))
+        else
+            failed_results=$(( failed_results + 1 ))
+        fi
+    done < "$results_dir/results_${shard}.tsv"
+done
+echo "Completed ${completed} tests across ${workers} shards: ${passed_results} passed, ${failed_results} failed."
+if (( completed != ${#discovered[@]} )); then
+    echo "Test accounting mismatch: discovered ${#discovered[@]}, completed ${completed}." >&2
+    exit 1
+fi
 if (( ${#failed[@]} )); then
     echo "Failed shards: ${failed[*]}" >&2
-    for failed_shard in "${failed[@]}"; do
-        shard=${failed_shard%/*}
-        echo "--- shard $failed_shard ($results_dir/shard_$shard/run.log) ---" >&2
-        tail -n 100 "$results_dir/shard_$shard/run.log" >&2
-    done
     exit 1
 fi
 echo "All $workers shards passed."

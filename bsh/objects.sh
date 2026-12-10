@@ -26,8 +26,7 @@ compile_engine_objects() (
         name=${directory%%/*}
         printf '#include "%s"\n' "$source" >> "$stage/$name.c"
     done
-    printf '%s\n' '#include "src/defines.c"' '#include "src/includes.c"' \
-    '#define zox_core_implementation_visible' '#include "src/_/_.c"' > "$stage/core.c"
+    printf '%s\n' '#include "src/_/_.c"' > "$stage/core.c"
     if [[ -z $module_name ]] || grep -q '^#include "transforms/_.h"' "$cache/universe.h"; then
         printf '%s\n' '#undef zox_split_ids' '#include "src/defines.c"' '#include "src/includes.c"' \
         '#include "src/maths/_.h"' '#include "src/transforms/_.c"' > "$stage/transforms.c"

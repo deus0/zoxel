@@ -4,6 +4,16 @@ Finished work, newest first: what was done, the cause and the fix. Finished plan
 **Contents:** [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-10
+- [x] Isolated UI app tests can now render without booting a game. Direct module builds remain headless unless given
+  `--opengl` or `--vulkan`; the module test runner uses hidden software OpenGL. UI's fixture spawns only the app, file
+  manager, mouse, plain player entity, UI camera and canvas, with automatic game-player spawning disabled.
+  `hold_animation` passes the same 8 checks in the isolated UI executable and the ordinary game host
+- [x] Module test output now matches ordinary runs: each shard's complete per-test log is printed, with discovered,
+  completed, passed and failed counts. Empty suites fail unless `zox_tst_allow_empty=1` is explicit, and a discovery versus
+  completion mismatch fails rather than producing a false green. Core completes all 24 tests across 16 shards
+- [x] Android and Web now compile and link Core's separately built implementation instead of linking only `main.c` and
+  Flecs. Core owns its compilation prelude; duplicate query/test typedefs and the repeated Web platform define are removed.
+  Android's test APK and the Web test build both complete successfully
 - [x] Touch interaction tests now preserve Codex's design: gameplay taps select without starting a hold, while paused
   completed holds pick up and place items. The tap observer retains `Clicker`, fixing missing amber tap particles; the
   quick-tap stage waits to observe them. `touch_actions` passes 23, `action_data_ui` 8, `hold_click` 13 and

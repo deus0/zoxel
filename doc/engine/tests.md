@@ -261,8 +261,10 @@ The full list with descriptions: the comment at the top of each test, or `bash b
 
 Build a standalone executable with `bash bsh/build.sh --module collections`.
 It imports Core and the selected module's dependency closure into a Flecs world, dependencies before consumers.
-Running it directly advances the world one frame and exits. The core, engine and prerequisite modules through Tunks are
-enrolled in CI.
+Direct module builds default to headless; pass `--opengl` or `--vulkan` for a module's app fixtures. `tst.sh --module`
+selects OpenGL and the same hidden software-rendering environment as game-hosted tests, while headless tests still spawn
+no app. Running a module executable directly advances the world one frame and exits. The core, engine and prerequisite
+modules through Tunks are enrolled in CI.
 
 ```bash
 bash bsh/tst.sh list --module _
@@ -273,20 +275,24 @@ bash bsh/tst.sh all --module transforms
 
 The list and `all --module` suite include tests owned by the selected module and its source-owned internal namespaces,
 not tests repeated from its dependencies. Each module has its own test binary, so `--nobuild` reuses the selected
-module's build. Module builds link `res` beside the executable for file-fixture tests. A module with no registered tests
-still passes its declaration, compile and link checks and writes an empty result for the report.
+module's build. Module builds link `res` beside the executable for file-fixture tests. The parallel runner prints every
+shard's ordinary per-test log and fails if discovered and completed counts differ. A module with no registered tests fails
+by default rather than reporting a false green; `zox_tst_allow_empty=1` explicitly permits an empty suite.
 
 Tests that need the full app or a render fixture call `zox_tst_set_app(name)` after registration. Game tests are app
-tests automatically. The module list marks these `app` and excludes them from headless module suites; they still run in
-the full suite. When app-only sources would add higher-layer dependencies, guard their includes and registration with
-`#ifndef zox_module_universe`; the source validator follows the same exclusion. Keep pure tests in the unguarded portion
-instead of excluding a whole mixed file. Do not let an app-only test wait for a fixture that an isolated executable never
-spawns. Pure tests need no marker.
+tests automatically. The isolated module suite includes all tests owned by that module, headless and app-marked alike;
+their dependency closure must provide the fixtures they use. When app-only sources would add higher-layer dependencies,
+guard their includes and registration with `#ifndef zox_module_universe`; the source validator follows the same exclusion.
+Keep pure tests in the unguarded portion instead of excluding a whole mixed file. Do not let an app-only test wait for a
+fixture that an isolated executable never spawns. Pure tests need no marker. For an isolated UI render test,
+`zox_tst_ui_fixture_setup` spawns only the SDL app, mouse, UI camera, canvas and file manager; `hold_animation` demonstrates
+the same eight assertions in this fixture and in the ordinary game host. A large integration-only residue is a signal
+to reduce incidental module dependencies, not a target to hide by filtering tests out of module runs.
 
 CI builds and runs each enrolled module on Linux. Their results join the main report as `<module>/<test>`, with missing
 module suites reported alongside missing shards. Dependencies are inferred from source and validated in generated module
-order; there is no dependency allow-list to edit. To enroll another module, add its name to the CI matrix in
-`.github/workflows/build.yml`. Generate the human-readable dependency list with `bash bsh/devops/module_deps_doc.sh`; it
+order; there is no dependency allow-list to edit. CI's matrix comes from `bash bsh/devops/module_deps.sh --list`, so new
+modules enroll automatically. Generate the human-readable dependency list with `bash bsh/devops/module_deps_doc.sh`; it
 writes [stats/dependencies.md](../stats/dependencies.md).
 
 Run `bash bsh/build.sh --module <name>` to see violations locally. Diagnostics

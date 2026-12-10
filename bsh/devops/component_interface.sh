@@ -170,7 +170,8 @@ while IFS= read -r line || [[ -n $line ]]; do
         path=${BASH_REMATCH[1]}
         module=$(owner_of "$path")
         name=${path##*/}
-        [[ $name == component_types.c || $name == component_ids.c || $name == spinlock_type.c ]] && shared=1 || shared=0
+        [[ $name == component_types.c || $name == component_ids.c || $name == spinlock_type.c ||
+            $name == check.c || $name == query.c ]] && shared=1 || shared=0
         [[ $module == src/maths ||
             ( $path == src/_/* && $path != src/_/flecs/mcr/* && $path != src/_/tst/* &&
                 $path != src/_/flecs/fun/spinlock_inline.c && $path != src/_/sta/direction.c && $name != zox_rand.c ) ||

@@ -9,9 +9,53 @@ static byte zox_tst_ui_click_at(int2 point, int* step) {
     return 0;
 }
 
+#if defined(zox_module_universe) && defined(zox_sdl)
+static void zox_tst_ui_fixture_boot(ecs* world) {
+    static byte spawned;
+    if (spawned) {
+        return;
+    }
+    spawned = 1;
+    zox_is_players = 0;
+    if (initialize_pathing("ui") == EXIT_FAILURE || initialize_sdl("ui") == EXIT_FAILURE) {
+        zox_tst_check(0, "the UI fixture couldn't initialize its platform");
+        zox_tst_end("UI fixture platform initialization failed");
+    }
+    const entity app = spawn_engine_app(world, "ui");
+    if (!app || zox_init_glew() == EXIT_FAILURE || initialize_rendering(render_backend) == EXIT_FAILURE) {
+        zox_tst_check(0, "the UI fixture couldn't initialize rendering");
+        zox_tst_end("UI fixture rendering initialization failed");
+    }
+    local_mouse = spawn_mouse(world);
+    zox_link(world, local_mouse, AppLink, app);
+    dbg_player = zox_new();
+    zox_set_name_spawned(world, dbg_player, "ui_fixture_player");
+    zox_setv(dbg_player, DeviceMode, zox_device_mode_keyboardmouse);
+    zox_set_parent(world, local_mouse, dbg_player);
+    zox_players[0] = dbg_player;
+    players_playing = 1;
+    const int2 size = zox_getv(app, WindowSize);
+    const entity camera = spawn_camera_ui(world, prefab_camera_ui, int2_zero, size, single_screen_to_canvas);
+    zox_set_parent(world, camera, app);
+    zox_link(world, app, ViewportCamera, camera);
+    const entity canvas = spawn_canvas(world, prefab_canvas, camera, size, single_screen_to_canvas, app);
+    zox_link(world, app, CanvasLink, canvas);
+    zox_link(world, dbg_player, CanvasLink, canvas);
+    zox_link(world, canvas, PlayerLink, dbg_player);
+    spawn_file_manager(world, app);
+}
+
+static void zox_tst_ui_fixture_setup(void) {
+    zox_tst_ui_fixture_boot(zox_tst_world);
+}
+#endif
+
 // Reuse the boot canvas and devices. An empty click activates mouse mode first (on the start menu it opens the main
 //  menu, as any key does), then the canvas is cleared, so no boot menu covers the fixture's widgets.
 static entity zox_tst_ui_fixture_canvas(ecs* world) {
+#if defined(zox_module_universe) && defined(zox_sdl)
+    zox_tst_ui_fixture_boot(world);
+#endif
     static byte clicked, cleared;
     static int click_step, settle;
     if (!zox_valid(dbg_player) || !zox_valid(main_app) || !files_are_ready(world, main_app)) {

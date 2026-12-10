@@ -55,7 +55,9 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 - `zox_tst_body_ready` (`characters/tst/character.c`): a model-less character with explicit collision dimensions and a skeleton; it does not require generated heads or other body parts.
 - `zox_tst_combat_character` / `zox_tst_combat_health` (`skills/tst/combat_fixture.c`): stationary void characters with health, no terrain or generated game data.
 - `zox_tst_tc_spawn_terrain` / `zox_tst_tc_spawn_body` (`terrains/voxel/collisions/tst/frame.c`): hand-built terrain and bodies.
-- `zox_tst_ui_fixture_canvas` (`ui/tst/fixtures.c`): a UI canvas without a game player.
+- `zox_tst_ui_fixture_canvas` (`ui/tst/fixtures.c`): the game-hosted tests reuse the boot player's canvas. In an isolated
+  module, `zox_tst_ui_fixture_setup` instead spawns only the app, file manager, mouse, plain player entity, UI camera and
+  canvas; automatic game-player spawning is disabled. `hold_animation` shows how to register this setup for an app test.
 - `zox_tst_chunk_mesh_faces` / `zox_tst_mesh_faces` (`terrains/voxel/tst/light_helpers.c`): shared mesh reads for CPU and GPU meshes.
 - `zox_tst_load_ppm` / `zox_tst_ppm_pixel` (`saves/tst/files.c`): algorithmic checks of a requested capture.
 
@@ -92,7 +94,7 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 
 - Run `bash bsh/tests/core.sh` on Linux to compile Core with Flecs alone and run every test Core registers.
 - Run `bash bsh/tests/all.sh` to verify the game across the same eight native test shards as CI. The runner builds once and launches all eight in parallel. Each shard gets a share of the host's CPU cores, one software rendering thread, its own fixture directory and eight network ports.
-  Follow the first shard with `tail -f tst/shard_1/run.log`. Results go to `tst/results_1.tsv` through `tst/results_8.tsv`. The runner waits for every shard and returns nonzero if any failed.
+  Follow the first shard with `tail -f tst/shard_1/run.log`. Results go to `tst/results_1.tsv` through `tst/results_8.tsv`. The runner waits for every shard, prints its ordinary per-test output and returns nonzero if any failed. Empty suites fail unless `zox_tst_allow_empty=1` is explicit.
   Use `bash bsh/tests/all.sh --nobuild` to repeat a run against the same binary. CI checks platform builds separately. To include that check locally, also run `bash bsh/tst.sh lint_builds`.
 - **Build and test in separate targets when runs overlap**: `zox_tst_dir=<name>` writes logs under `tst/<name>/` and the executable under `bin/tst_<name>/`. Two runners must not use the same output target. To reuse that binary with `--nobuild` and fresh logs, set both explicitly: `zox_tst_out=tst_<build> zox_tst_dir=tst/<logs> bash bsh/tst.sh <test> --nobuild`.
 - **Regenerate the full report with `bash bsh/tests/report.sh`**. It reads `tst/results.tsv` and replaces `doc/stats/tests.md` with the run's summary, duration bands, failures and per-test timings. Optional arguments are a different TSV and output path: `bash bsh/tests/report.sh tst/results.tsv tst/report_preview.md`.
@@ -104,10 +106,10 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 
 ### Module isolation follow-ups
 
-The full-app `all` run excludes module-owned headless units; `zox_tst_set_app("name")` keeps an app or integration
-scenario there. A test excluded by `#ifndef zox_module_universe` but not marked `app` runs in neither suite. When moving
-a test, run both `bash bsh/tst.sh all --module <module>` and the full-app list check; do not accept a missing test as a
-speedup.
+The isolated module run includes every test owned by that module, not just headless tests. The full-app `all` run excludes
+module-owned headless units; `zox_tst_set_app("name")` keeps an app or integration scenario there. A test excluded by
+`#ifndef zox_module_universe` but not marked `app` runs in neither suite. When moving a test, run both
+`bash bsh/tst.sh all --module <module>` and the full-app list check; do not accept a missing test as a speedup.
 
 Tests to minimize or repair gradually, keeping their assertions and antithesis intact:
 
@@ -122,8 +124,9 @@ Tests to minimize or repair gradually, keeping their assertions and antithesis i
   than a generated player and terrain. `head_camera` and `skeleton_render` remain visual app tests.
 - **Actions:** `held_block`, `held_item`, `held_view`, `eat_swing`, `castbar`, `bone_rebuild` and `mirror_hat` should
   reuse the held-item/body fixtures where possible instead of requiring the full game flow.
-- **UI:** `canvas_fade`, `shared_canvas_input`, `ui_mask` and `window_docks` need a directly spawned canvas and input
-  fixture before they can become module units; the current shared fixture still obtains the boot player's canvas.
+- **UI:** `hold_animation` now proves the isolated SDL/OpenGL fixture with the same eight checks used in the game host.
+  Migrate `canvas_fade`, `shared_canvas_input`, `ui_mask` and `window_docks` only as focused follow-ups, keeping their
+  assertions intact; this proof does not migrate the whole UI suite.
 - **Items and world logic:** review `item_sizes`, `ground_removed`, `sky_day`, `vegetation_chunks` and `chunk_mesh_faces`
   for direct model, block or chunk fixtures. Keep generation, save/reload and screenshot integration at app level unless
   the isolated check still exercises the same behavior.

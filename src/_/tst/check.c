@@ -15,7 +15,7 @@ extern const char* zox_tst_name;
 extern byte zox_tst_testing;
 typedef byte (*zox_tst_ready_fun)(ecs* world);
 typedef void (*zox_tst_check_fun)(ecs* world);
-typedef void (*zox_tst_setup_fun)();
+typedef void (*zox_tst_setup_fun)(void);
 typedef struct zox_tst {
     const char* name;
     zox_tst_ready_fun ready;
@@ -28,6 +28,7 @@ typedef struct zox_tst {
     byte app;
     ecs_entity_t module;
 } zox_tst;
+extern ecs* zox_tst_world;
 extern zox_tst* zox_tst_active;
 extern const zox_tst* zox_tst_selected;
 
@@ -39,9 +40,9 @@ static inline void zox_tst_profile_exclude(double ms) {
     zox_tst_profile_excluded += ms;
 }
 
-static inline int zox_tst_recycle_low_ids(ecs* world, entity below, int count) {
+static inline int zox_tst_recycle_low_ids(ecs* world, ecs_entity_t below, int count) {
     int freed = 0;
-    for (entity id = 1000; id < (uint) below && freed < count; id++) {
+    for (ecs_entity_t id = 1000; id < below && freed < count; id++) {
         if (!ecs_exists(world, id)) {
             ecs_make_alive(world, id);
             ecs_delete(world, id);

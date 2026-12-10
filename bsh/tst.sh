@@ -4,7 +4,7 @@
 #   zox_tst_jobs=<n> overrides the worker count; --shard i/n runs only that shard
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
 #   bash bsh/tst.sh list
-#   bash bsh/tst.sh <name|list|all> --module <module>   (isolated, headless)
+#   bash bsh/tst.sh <name|list|all> --module <module>   (all tests owned by that isolated module)
 #   bash bsh/tst.sh code_stats [--save]   (src's size per module: bsh/code_stats.sh)
 #   --repeat <n>: runs the test(s) n times, for intermittent bugs (i.e. player_spawn --repeat 5)
 #   --gdb: runs under gdb, prints a backtrace on crash
@@ -165,7 +165,7 @@ soft_env=()
 arm=0
 arm_libs=""
 [[ "$(uname -m)" == aarch64 ]] && arm=1 && arm_libs=/usr/lib/aarch64-linux-gnu
-if [[ ${gpu} == "0" && -z $module_name ]]; then
+if [[ ${gpu} == "0" ]]; then
     soft_env=(env
         SDL_VIDEODRIVER=offscreen
         SDL_HINT_EGL_DEVICE="${zox_tst_egl_device:-$(( arm ? 2 : 0 ))}"
@@ -389,7 +389,7 @@ run_game() {
         fi
         ticks=$((ticks + 1))
         # software mode must never touch the mali device, kill it if it does
-        if [[ ${gpu} == "0" && -z $module_name ]]; then
+        if [[ ${gpu} == "0" ]]; then
             local game_pid
             game_pid=$(run_game_pid)
             if [[ -n "${game_pid}" ]] && ls -l /proc/${game_pid}/fd 2> /dev/null | grep -q "/dev/mali"; then
@@ -539,7 +539,7 @@ list_tsts() {
             owners+=" $namespace"
         done < <(grep -hoP '^\s*zox_module\(\K\w+' "src/$module_name" --include='*.c' -r)
         grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
-            awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "headless" { print $2 }'
+            awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") { print $2 }'
     else
         grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log" |
             grep -vxF -f <(grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
@@ -615,10 +615,13 @@ else
 fi
 if [[ ${#tsts[@]} == 0 ]]; then
     if [[ -n $module_name ]]; then
-        # Enrolled modules without their own tests still prove declaration, compile and link isolation.
         : > "${zox_tst_results:-${log_dir}/results.tsv}"
-        echo "> no tests registered by ${module_name}; isolation build passed"
-        exit 0
+        if [[ ${zox_tst_allow_empty:-0} == 1 ]]; then
+            echo "> no tests registered by ${module_name}; isolation build explicitly allowed to pass"
+            exit 0
+        fi
+        echo "!! no tests registered by ${module_name}; set zox_tst_allow_empty=1 to allow an empty suite"
+        exit 2
     fi
     echo "!! no tests found, see [tst/list.log]"
     exit 2

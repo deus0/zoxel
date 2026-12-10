@@ -1,6 +1,8 @@
 #if defined(__EMSCRIPTEN__)
 
-    #define zox_web
+    #ifndef zox_web
+        #define zox_web
+    #endif
 
     // custom defines for web
     #define zox_disable_module_networking

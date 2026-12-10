@@ -66,8 +66,8 @@ void zox_tst_progress(double value) {
 
 void zox_tst_add(
     const char* name,
-    zox_tst_ready_fun ready,
-    zox_tst_check_fun check,
+    byte (*ready)(ecs* world),
+    void (*check)(ecs* world),
     double timeout)
 {
     if (zox_tsts_count >= zox_tsts_max) {
@@ -105,7 +105,7 @@ void zox_tst_set_app(const char* name) {
 // Adds a setup step (before boot) to a test, and whether it runs through the menus
 void zox_tst_set_setup(
     const char* name,
-    zox_tst_setup_fun setup,
+    void (*setup)(void),
     byte menus)
 {
     for (int i = 0; i < zox_tsts_count; i++) {

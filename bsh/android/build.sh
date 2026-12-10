@@ -639,6 +639,7 @@ LOCAL_MODULE := main
 
 LOCAL_SRC_FILES := \\
 ${local_main_file} \\
+_/_.c \\
 ../flecs/flecs.c
 
 LOCAL_C_INCLUDES := \\

@@ -186,6 +186,7 @@ mkdir -p "${web_path}"
 
 emcc \
     "${main_file}" \
+    "${src_path}/_/_.c" \
     "${flecs_path}/flecs.c" \
     ${includes} \
     ${cflags} \

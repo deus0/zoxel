@@ -1,3 +1,7 @@
+#include "../defines.c"
+#include "../includes.c"
+#define zox_core_implementation_visible
+
 /*
  * +----------------------------------------------------------+
  * | Zox Module: _                   -The Lowest of the Lows- |

@@ -2,7 +2,6 @@
 // Type Renames
 typedef ecs_entity_t entity;
 typedef ecs_iter_t iter;
-typedef ecs_query_t query;
 // Globals
 byte running = 1;
 int zox_exit_code = 0; // returned by main, i.e. tests set 1 on fail
