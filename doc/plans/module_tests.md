@@ -62,7 +62,7 @@ what it lacks.
 | models | 16 | 10 | 6 | 64.4 | - |  |
 | physics | 23 | 23 | 0 | 17.1 | done | physics_long_frame headless, cap check made real; antithesis recorded below; suite 23/23 |
 | plots | 0 | 0 | 0 | 0.0 | - |  |
-| regions | 3 | 3 | 0 | 23.5 | - |  |
+| regions | 3 | 3 | 0 | 23.5 | done | 3 headless, already minimal (explicit seeds, a bare parent, no world): region_zones' 22s in the stats was its old full-app host (no setup autostarts a game), 0.63s in its own build; suite 3/3 |
 | streaming | 4 | 4 | 0 | 2.6 | done | 4 headless; suite 4/4 |
 | bones | 1 | 1 | 0 | 0.6 | done | 1 -> 4 tests (punch_motion, swing_motion, place_glance moved down from characters onto the arm skeleton fixture), each ~2ms; antithesis below; suite 4/4 |
 | particles | 9 | 8 | 1 | 11.6 | - |  |
