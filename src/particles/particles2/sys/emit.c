@@ -24,6 +24,7 @@ void particle2d_emit_system(iter* it) {
                 rate = limit - first_index;
             }
         }
+        const float noise = zox_has(e, ParticleWaveNoise) ? zox_getv(e, ParticleWaveNoise) : 0;
         const float2 bounds = zox_getv(e, Bounds2D);
         const float2 origin = zox_getv(e, Position2);
         const color tint = zox_getv(e, Color);
@@ -41,20 +42,29 @@ void particle2d_emit_system(iter* it) {
             const float angle = interval > 0
                 ? rotation + (j + (first_index / wave_size % 2) * 0.5f) * (2 * M_PI / wave_size)
                 : rotation + index * (2 * M_PI / 8);
-            const float2 local = { cosf(angle) * bounds.x * 0.5f, sinf(angle) * bounds.y * 0.5f };
+            const float2 outward = { cosf(angle), sinf(angle) };
+            const float2 local = { outward.x * bounds.x * 0.5f, outward.y * bounds.y * 0.5f };
             const entity particle = zox_ins(world, particle_prefab);
             zox_set_parent_non_fragment(world, particle, e);
             zox_setv(particle, Position2, float2_add(origin, local));
             if (interval > 0) {
-                zox_setv(particle, Velocity2D, float2_multiply_float(local, 10));
+                float speed = 10;
+                if (noise > 0) {
+                    // Sample around the circle so neighbours move together across the seam.
+                    const float phase = (first_index / wave_size % 256) * 0.37f;
+                    const float sample = 4 * perlin_octaves(outward.x * 1.4f + phase, outward.y * 1.4f,
+                        1, (uint) e, 1) - 1;
+                    speed *= 1 + clampf(sample, -1, 1) * clampf(noise, 0, 1);
+                }
+                zox_setv(particle, Velocity2D, float2_multiply_float(local, speed));
                 zox_add(particle, Frictioned);
                 zox_setv(particle, Alpha, 1);
                 zox_setv(particle, AnimationStart, zox_current_time);
                 zox_setv(particle, FadeOutTime, life);
             } else {
                 zox_setv(particle, Velocity2D, ((float2) {
-                    cosf(angle) * bounds.x * 0.65f - sinf(angle) * bounds.y,
-                    sinf(angle) * bounds.y * 0.65f + cosf(angle) * bounds.x
+                    outward.x * bounds.x * 0.65f - outward.y * bounds.y,
+                    outward.y * bounds.y * 0.65f + outward.x * bounds.x
                 }));
                 zox_setv(particle, Torque2D, 4);
             }
