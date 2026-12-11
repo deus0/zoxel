@@ -9,6 +9,7 @@
 #include "resize_layout.c"
 #include "title.c"
 #include "past_edge.c"
+#include "toggle.c"
 
 static void zox_tsts_windows(void) {
     zox_tst_add("header_touch", zox_tst_header_touch_ready, zox_tst_ui_fixture_check, 20);
@@ -34,4 +35,6 @@ static void zox_tsts_windows(void) {
     zox_tst_add("window_scrollbar_fit", zox_tst_window_scrollbar_fit_ready, zox_tst_window_scrollbar_fit_check, 10);
     zox_tst_add("window_past_edge", zox_tst_window_past_edge_ready, zox_tst_ui_fixture_check, 10);
     zox_tst_set_setup("window_past_edge", NULL, 1);
+    zox_tst_add("window_toggle", zox_tst_window_toggle_ready, zox_tst_window_toggle_check, 10);
+    zox_tst_set_setup("window_toggle", NULL, 1);
 }
