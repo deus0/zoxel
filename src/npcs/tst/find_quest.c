@@ -97,10 +97,8 @@ byte zox_tst_find_quest_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_find_stage == 1) {
-        if (zox_tst_find_frames < 3) {
-            return 0;
-        }
-        // its panel, a few frames after its text (its mesh)
+        // its panel, after its text (its mesh): shown and sized, or a 60 frame cap for the check to say it isn't
+        zox_tst_waiting = "the tracker's panel";
         const entity tracker = zox_tst_find_tracker_e;
         if (zox_valid(tracker)) {
             zox_tst_find_panel_size = zox_getv(tracker, LayoutSize);
@@ -112,6 +110,9 @@ byte zox_tst_find_quest_ready(ecs* world) {
             }
             zox_tst_find_panel = !zox_getv(tracker, Invisible) && zox_getv(tracker, MeshGPULink).x &&
                 zox_tst_find_panel_size.x > 0 && zox_tst_find_panel_size.y > 0 && width > 0;
+        }
+        if (!zox_tst_find_panel && zox_tst_find_frames < 60) {
+            return 0;
         }
         // a stand in npc: a villager far from every town, then a critter (no Villager) at a town's middle
         const entity terrain = zox_get_link(world, character, TerrainLink);
@@ -140,7 +141,10 @@ byte zox_tst_find_quest_ready(ecs* world) {
         zox_tst_find_frames = 0;
         return 0;
     }
-    return zox_tst_find_frames > 5;
+    // handed in, its cookies given, or a 60 frame cap for the check to say which not
+    zox_tst_waiting = "the quest handed in, its cookies given";
+    return (zox_has(zox_tst_find_quest, QuestHandedin) && zox_valid(character) &&
+        zox_tst_find_count_cookies(world, character) >= zox_tst_find_cookies + 3) || zox_tst_find_frames > 60;
 }
 
 void zox_tst_find_quest_check(ecs* world) {

@@ -11,12 +11,17 @@ byte zox_tst_chest_weights_ready(ecs* world) {
     }
     zox_tst_cweights_frames++;
     zox_tst_progress(zox_tst_cweights_frames);
-    zox_tst_waiting = "a humanoid's body";
-    if (zox_tst_cweights_frames == 10) {
+    zox_tst_waiting = "a humanoid's weighted skeleton mesh swapped in, none preparing";
+    if (zox_tst_cweights_frames == 1) {
         zox_tst_cweights_npc = spawn_character3_npc(world, zox_tst_realm_humanoid(world, realm), realm,
             terrain, 1, 0, 0, zox_tst_npc_void, quaternion_identity, NULL);
     }
-    return zox_tst_cweights_frames > 150;
+    // its active mesh is built, weighted and uploaded (swap_skeleton_mesh), no newer one building
+    const entity skeleton = zox_valid(zox_tst_cweights_npc) ? get_skeleton(world, zox_tst_cweights_npc) : 0;
+    const entity mesh = zox_valid(skeleton) ? zox_get_link(world, skeleton, ActiveMesh) : 0;
+    const entity vox = zox_valid(skeleton) ? get_skeleton_vox(world, skeleton) : 0;
+    return (zox_valid(mesh) && zox_has(mesh, BoneIndexes) && !zox_valid(zox_get_link(world, skeleton, PreparingMesh)) &&
+        zox_valid(vox) && zox_has(vox, BoneNode)) || zox_tst_cweights_frames > 600;
 }
 
 // a humanoid's skeleton mesh moves with its voxels' parts (bones/sys/generate.c, doc/features/skeletons.md)

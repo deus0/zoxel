@@ -51,9 +51,6 @@ byte zox_tst_furniture_rotation_ready(ecs* world) {
     }
     if (zox_tst_frot_stage == 1) {
         zox_tst_waiting = "the beds' block voxes and meshes";
-        if (zox_tst_frot_frames < 10) {
-            return 0;
-        }
         for (byte i = 0; i < zox_tst_frot_beds; i++) {
             byte3 local;
             const entity chunk = terrain_chunk_local(world, terrain, zox_tst_frot_bases[i], &local);
@@ -121,7 +118,14 @@ byte zox_tst_furniture_rotation_ready(ecs* world) {
         zox_tst_frot_frames = 0;
         return 0;
     }
-    if (zox_tst_frot_frames < 20) {
+    // both broken beds' base and filler gone, or a 600 frame cap for the check to say what was left
+    zox_tst_waiting = "the broken beds' blocks removed";
+    byte cleared = 1;
+    for (byte i = 1; i <= 2; i++) {
+        cleared &= !terrain_voxel_at(world, terrain, zox_tst_frot_bases[i]) &&
+            !terrain_voxel_at(world, terrain, zox_tst_frot_filler(i, zox_tst_frot_bases[i]));
+    }
+    if (!cleared && zox_tst_frot_frames < 600) {
         return 0;
     }
     for (byte i = 1; i <= 2; i++) {

@@ -14,8 +14,8 @@ byte zox_tst_npc_quests_ready(ecs* world) {
     }
     zox_tst_nq_frames++;
     zox_tst_progress(zox_tst_nq_frames);
-    zox_tst_waiting = "the villagers' dialogues";
-    if (zox_tst_nq_frames == 10) {
+    zox_tst_waiting = "the villagers' dialogues, each giver's quest given";
+    if (zox_tst_nq_frames == 1) {
         const entity humanoid = zox_tst_realm_humanoid(world, realm);
         const float3 at = zox_tst_npc_void;
         for (int i = 0; i < zox_tst_nq_count; i++) {
@@ -24,7 +24,18 @@ byte zox_tst_npc_quests_ready(ecs* world) {
                 1000 + i * 7919, 1, 0, position, quaternion_identity, NULL);
         }
     }
-    return zox_tst_nq_frames > 60;
+    // every villager talks, every giver holds the quest its dialogue gives (a 600 frame cap: the check says which not)
+    int ready = 0;
+    for (int i = 0; i < zox_tst_nq_count; i++) {
+        const entity npc = zox_tst_nq_npcs[i];
+        const entity tree = zox_valid(npc) ? zox_get_link(world, npc, Dialogue) : 0;
+        if (!zox_valid(tree)) {
+            continue;
+        }
+        const entity quest = zox_has(npc, QuestGiver) ? zox_get_link(world, tree, QuestLink) : 0;
+        ready += !zox_has(npc, QuestGiver) || (zox_valid(quest) && get_user_quest(world, npc, quest));
+    }
+    return ready == zox_tst_nq_count || zox_tst_nq_frames > 600;
 }
 
 void zox_tst_npc_quests_check(ecs* world) {

@@ -158,7 +158,7 @@ byte zox_tst_npc_attacks_ready(ecs* world) {
     zox_tst_attacks_frames++;
     if (zox_tst_attacks_stage == 0) {
         zox_tst_waiting = "playing";
-        if (zox_getv(player, PlayerState) != zox_player_state_playing || zox_tst_attacks_frames < 10) {
+        if (zox_getv(player, PlayerState) != zox_player_state_playing) {
             return 0;
         }
         const entity realm = zox_get_link(world, character, RealmLink);
@@ -177,9 +177,10 @@ byte zox_tst_npc_attacks_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_attacks_stage == 1) {
-        zox_tst_waiting = "the npc to initialize";
+        zox_tst_waiting = "the npc to initialize, its body and skeleton built";
         const entity npc = zox_tst_attacks_npc;
-        if (zox_tst_attacks_frames < 30 || !zox_valid(npc) || zox_has(npc, PreInitialize) || zox_has(npc, Initialize)) {
+        if (!zox_valid(npc) || zox_has(npc, PreInitialize) || zox_has(npc, Initialize) ||
+            !zox_tst_skeletons_built(world, npc)) {
             return 0;
         }
         zox_tst_attacks_health = zox_tst_attacks_player_health(world, character);

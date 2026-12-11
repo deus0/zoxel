@@ -98,7 +98,9 @@ byte zox_tst_npc_talk_ready(ecs* world) {
         case 1:
             zox_tst_waiting = "the npc held ahead, the player aimed at it";
             zox_tst_talk_hold(world, character, camera);
-            if (zox_tst_talk_frames < 30) {
+            // the player's ray on the npc, as dialogue_begin_system needs it (a 240 frame cap: the click's stage says)
+            const RaycastVoxelData* ray = zox_get(character, RaycastVoxelData);
+            if ((ray->result != rayhit_character || ray->chunk != zox_tst_talk_npc) && zox_tst_talk_frames < 240) {
                 return 0;
             }
             zox_tst_talk_next();

@@ -60,9 +60,6 @@ byte zox_tst_dialogue_aim_ready(ecs* world) {
         zox_setv(character, Rotation3D, quaternion_from_axis_angle(float3_up, atan2f(toward.x, toward.z)));
     }
     zox_setv(camera, LocalRotation3D, euler_to_quaternion((float3) { 0, is_camera_positive_z ? M_PI : 0, 0 }));
-    if (zox_current_time - zox_tst_daim_time < 3) {
-        return 0;
-    }
     const entity npc_head = zox_get_link(world, get_skeleton(world, zox_tst_daim_npc), HeadBoneLink);
     const float3 eye = zox_getv(camera, Position3D);
     const float3 to = float3_sub(look_point(world, zox_tst_daim_npc), eye);
@@ -72,6 +69,12 @@ byte zox_tst_dialogue_aim_ready(ecs* world) {
     const float along = float3_dot(to, forward);
     zox_tst_daim_off = float3_length(float3_sub(to, float3_scale(forward, along)));
     zox_tst_daim_head = zox_getv(npc_head, BoneSize).y * 2;
+    // settled on it: on its middle 5 frames running, or a 6s cap for the check to say how far off
+    static int settled = 0;
+    settled = zox_tst_daim_angle < 2 && zox_tst_daim_off < zox_tst_daim_head * 0.1f ? settled + 1 : 0;
+    if (settled < 5 && zox_current_time - zox_tst_daim_time < 6) {
+        return 0;
+    }
     zox_tst_daim_stage = 2;
     return 1;
 }

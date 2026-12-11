@@ -27,7 +27,7 @@ byte zox_tst_npc_glance_ready(ecs* world) {
     zox_tst_progress(zox_tst_glance_stage);
     if (zox_tst_glance_stage == 0) {
         zox_tst_waiting = "playing";
-        if (zox_getv(player, PlayerState) != zox_player_state_playing || zox_tst_glance_frames < 10) {
+        if (!zox_tst_player_spawn_ready(world) || zox_getv(player, PlayerState) != zox_player_state_playing) {
             return 0;
         }
         const entity realm = zox_get_link(world, character, RealmLink);

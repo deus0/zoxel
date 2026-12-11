@@ -296,8 +296,10 @@ byte zox_tst_npc_despawn_ready(ecs* world) {
         zox_link(world, home, ChunkCharacters, zox_tst_despawn_walking);
         return 0;
     }
+    // the far one despawned (the near ones would go in the same pass), a 60 frame cap for the check to say it didn't
+    zox_tst_waiting = "the npc past the margin despawned";
     zox_tst_progress(++zox_tst_despawn_frames);
-    return zox_tst_despawn_frames >= 4;
+    return !zox_valid(zox_tst_despawn_far) || zox_tst_despawn_frames >= 60;
 }
 
 void zox_tst_npc_despawn_check(ecs* world) {

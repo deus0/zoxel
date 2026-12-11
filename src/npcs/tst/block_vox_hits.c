@@ -103,7 +103,7 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
         const entity vode = chunk ? zox_tst_fplace_vode(world, chunk, local) : 0;
         const entity mesh = zox_valid(vode) ? zox_get_link(world, vode, InstanceLink) : 0;
         const byte ready = zox_valid(mesh) && zox_has(mesh, MeshVertices) && zox_get(mesh, MeshVertices)->length;
-        if (zox_tst_bvhits_frames < 10 || (!ready && zox_tst_bvhits_frames < 3600)) {
+        if (!ready && zox_tst_bvhits_frames < 3600) {
             return 0;
         }
         zox_tst_check(ready, "the bed's block vox never had a mesh");

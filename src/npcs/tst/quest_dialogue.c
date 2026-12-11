@@ -228,8 +228,8 @@ byte zox_tst_quest_dialogue_ready(ecs* world) {
     zox_tst_qd_voices += zox_count_types(Sound) > 0 && zox_tst_qd_stage > 0;
     switch (zox_tst_qd_stage) {
         case -1:
-            zox_tst_waiting = "the made quest giver";
-            if (zox_tst_qd_frames < 3) {
+            zox_tst_waiting = "the made quest giver's quest";
+            if (!zox_valid(zox_tst_qd_quest(world, zox_tst_qd_npc)) && zox_tst_qd_frames < 60) {
                 return 0;
             }
             zox_tst_qd_stage = 0;
