@@ -36,9 +36,16 @@ byte zox_tst_doorway_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_doorway_stage == 1) {
+        // every brick in the chunk, its update done
         zox_tst_waiting = "the wall to be built";
-        if (zox_current_time - zox_tst_doorway_time < 1 || zox_has(chunk, ChunkUpdate)) {
+        if (zox_has(chunk, ChunkUpdate)) {
             return 0;
+        }
+        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+        for (byte x = 1; x <= 14; x++) for (byte y = 3; y <= 7; y++) for (byte z = 1; z <= 14; z++) {
+            if (zox_tst_doorway_at(x, y, z) && zox_tst_chunk_voxel(world, chunk, (byte3) { x, y, z }) != bricks) {
+                return 0;
+            }
         }
         zox_tst_doorway_stage = 2;
         return 0;

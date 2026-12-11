@@ -7,7 +7,6 @@ uint zox_tst_footsteps_before = 0;
 #define zox_tst_footsteps_seconds 3.0
 
 byte zox_tst_footsteps_floor = 0;
-double zox_tst_footsteps_floor_time = 0;
 
 byte zox_tst_footsteps_ready(ecs* world) {
     // a brick floor in an all air chunk (air_chunk.c), then a character on it (character.c): no game, no player
@@ -23,11 +22,18 @@ byte zox_tst_footsteps_ready(ecs* world) {
             a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex), .position = (byte3) { x, 3, z } });
         }
         zox_tst_footsteps_floor = 1;
-        zox_tst_footsteps_floor_time = zox_current_time;
         return 0;
     }
-    if (zox_current_time - zox_tst_footsteps_floor_time < 1) {
+    // the floor in the chunk's voxels, its update done
+    zox_tst_waiting = "the brick floor to be built";
+    const byte brick = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+    if (zox_has(chunk, ChunkUpdate)) {
         return 0;
+    }
+    for (byte x = 1; x <= 14; x++) for (byte z = 1; z <= 14; z++) {
+        if (zox_tst_chunk_voxel(world, chunk, (byte3) { x, 3, z }) != brick) {
+            return 0;
+        }
     }
     const entity character = zox_tst_body_ready(world, zox_tst_world_terrain, zox_tst_air_position(world, chunk, (float3) { 2, 5, 7 }));
     if (!character) {

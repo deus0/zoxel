@@ -48,8 +48,18 @@ byte zox_tst_arm_reach_ready(ecs* world) {
     zox_setv(shoulder, IKTargetRotation, quaternion_rotate(facing, quaternion_from_axis_angle(float3_backward, zox_tst_arm_reach_roll)));
     zox_getm(shoulder, IKTarget)->value = zox_tst_arm_reach_target;
     zox_getm(shoulder, IKWeight)->value = 1;
+    // the target set (it follows the body's facing for half a second), then until the hand is on it and turned to
+    //  it, a 2s cap for the checks to say it didn't
     zox_tst_waiting = "the arm to reach";
-    return zox_current_time - zox_tst_arm_reach_start > 2;
+    if (zox_current_time - zox_tst_arm_reach_start < 0.5) {
+        return 0;
+    }
+    const float4 hand_rotation = zox_getv(hand, Rotation3D);
+    const float4 target_rotation = zox_getv(shoulder, IKTargetRotation);
+    const byte reached = float3_distance(zox_getv(hand, Position3D), zox_tst_arm_reach_target) < reach * 0.05f &&
+        float3_dot(float4_rotate_float3(hand_rotation, float3_down), float4_rotate_float3(target_rotation, float3_backward)) > 0.99f &&
+        float3_dot(float4_rotate_float3(hand_rotation, (float3) { -1, 0, 0 }), float4_rotate_float3(target_rotation, float3_up)) > 0.99f;
+    return reached || zox_current_time - zox_tst_arm_reach_start > 2;
 }
 
 void zox_tst_arm_reach_check(ecs* world) {

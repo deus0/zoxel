@@ -6,8 +6,8 @@ byte zox_tst_head_camera_stage = 0;
 double zox_tst_head_camera_time = 0;
 
 // the player's first person camera pitched, as mouse look does (controllers3/sys/rotation.c)
-static inline void zox_tst_head_camera_look(ecs* world, float pitch) {
-    zox_tst_head_camera_pitch(world, get_skeleton(world, zox_tst_player_character(world)), pitch);
+static inline entity zox_tst_head_camera_look(ecs* world, float pitch) {
+    return zox_tst_head_camera_pitch(world, get_skeleton(world, zox_tst_player_character(world)), pitch);
 }
 
 byte zox_tst_head_camera_ready(ecs* world) {
@@ -24,10 +24,18 @@ byte zox_tst_head_camera_ready(ecs* world) {
         return 0;
     }
     const float pitch = zox_tst_head_camera_stage <= 2 ? 1.2f : -1.2f;
-    zox_tst_head_camera_look(world, pitch);
-    if (zox_current_time - zox_tst_head_camera_time < 1) {
+    const entity camera = zox_tst_head_camera_look(world, pitch);
+    // until the pitched camera holds still in the world (its head's look and its transform caught up), 3 frames, a
+    //  1s cap
+    static float4 last;
+    static int still = 0;
+    const float4 rotation = zox_valid(camera) ? zox_getv(camera, Rotation3D) : quaternion_identity;
+    still = fabsf(float4_dot(rotation, last)) > 0.999999f ? still + 1 : 0;
+    last = rotation;
+    if (still < 3 && zox_current_time - zox_tst_head_camera_time < 1) {
         return 0;
     }
+    still = 0;
     zox_tst_head_camera_time = zox_current_time;
     if (zox_tst_head_camera_stage == 1) {
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("head_down.bmp"));

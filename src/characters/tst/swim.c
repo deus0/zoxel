@@ -57,9 +57,18 @@ byte zox_tst_swim_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_swim_stage == 1) {
+        // every brick and water voxel in the chunk, its update done
         zox_tst_waiting = "the pool to be built";
-        if (zox_current_time - zox_tst_swim_time < 1 || zox_has(chunk, ChunkUpdate)) {
+        if (zox_has(chunk, ChunkUpdate)) {
             return 0;
+        }
+        const byte bricks = zox_getv(zox_tst_air_block(world, zox_id(BlockBricks)), BlockIndex);
+        const byte water = zox_getv(zox_tst_air_block(world, zox_id(BlockWater)), BlockIndex);
+        for (byte x = 0; x <= 12; x++) for (byte y = 2; y <= 11; y++) for (byte z = 3; z <= 12; z++) {
+            const byte at = zox_tst_swim_at(x, y, z);
+            if (at && zox_tst_chunk_voxel(world, chunk, (byte3) { x, y, z }) != (at == 1 ? bricks : water)) {
+                return 0;
+            }
         }
         zox_tst_swim_view_in = terrain_water_at(world, terrain, zox_tst_air_position(world, chunk, (float3) { 8, 6, 8 }));
         zox_tst_swim_view_over = terrain_water_at(world, terrain, zox_tst_air_position(world, chunk, (float3) { 8, 13, 8 }));

@@ -11,9 +11,21 @@ byte zox_tst_town_maps_ready(ecs* world) {
     if (!zox_tst_player_spawn_ready(world)) {
         return 0;
     }
-    // a few frames for nearby tunks' towns to draw
+    // the nearby tunks drawn: some done, none still generating (GenerateTunk back to 0 once its town map is drawn), a
+    //  300 frame cap for the checks to say what's missing
     zox_tst_waiting = "towns to draw into tunks";
-    return ++zox_tst_town_maps_frames > 30;
+    int drawn = 0, generating = 0;
+    iter it = zox_children(world, local_terrain);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity tunk = it.entities[i];
+            if (zox_has(tunk, TownMap) && zox_has(tunk, GenerateTunk)) {
+                drawn += !zox_getv(tunk, GenerateTunk);
+                generating += zox_getv(tunk, GenerateTunk) != 0;
+            }
+        }
+    }
+    return (drawn > 1 && !generating) || ++zox_tst_town_maps_frames > 300;
 }
 
 static inline byte zox_tst_is_town_wall(byte value) {
