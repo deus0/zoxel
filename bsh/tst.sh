@@ -59,7 +59,7 @@ if [[ "${name}" == "code_stats" ]]; then
     exec bash bsh/stats/code.sh "$@"
 fi
 # Opted-in modules may build a rendered binary for discovered app tests; the rest always stay headless.
-verified_modules=(dialogues sounds rendering textures geometry chunks)
+verified_modules=(dialogues sounds rendering textures geometry chunks particles)
 module_rendered_optin=0
 [[ -n $module_name && " ${verified_modules[*]} " == *" $module_name "* ]] && module_rendered_optin=1
 module_has_app_tests=0

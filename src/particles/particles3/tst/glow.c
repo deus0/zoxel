@@ -4,20 +4,51 @@
 //  - the menu's camera in a black void (zox_tst_lids_make_void), up in an empty sky, the emitters 1.5 in front of it
 //  - views: clamp (tst/particle_glow/clamp.bmp), then bloom on (bloom.bmp), to look at
 //  - checks: the right's lit pixels brighter than the left's, by over 1.3x (128 64 20 at 3 clips to 255 192 60)
+//  - a module build (tst.sh all --module particles): the renderer fixture, a camera of its own, no post processing
+//      (bloom.bmp the same view, the check is clamp.bmp's)
 //  - run: bash bsh/tst.sh particle_glow [--vulkan]
 byte zox_tst_pglow_stage = 0;
 int zox_tst_pglow_frames = 0;
 entity zox_tst_pglow_emitters[2] = { 0 };
 const char* zox_tst_pglow_files[2] = { "clamp.bmp", "bloom.bmp" };
 
+entity zox_tst_pglow_camera = 0;
+
+// a module build boots the renderer fixture: no menus, so a camera of its own, drawn straight to the screen (no ui to
+//  show a render texture, as render_smoke)
+void zox_tst_particle_glow_setup() {
+#ifdef zox_tst_renderer_fixture
+    noskybox = 1;
+    zox_disable_post_processing = 1;
+    zox_tst_renderer_setup();
+#endif
+}
+
 byte zox_tst_particle_glow_ready(ecs* world) {
-    const entity camera = main_cameras[0];
+#ifdef zox_tst_renderer_fixture
+    if (!zox_tst_pglow_camera) {
+        zox_tst_waiting = "the app and its shaders";
+        if (!zox_valid(main_app) || !zox_has(main_app, ShadersReady)) {
+            return 0;
+        }
+        apply_post_processing_setting(world, main_app, 0);
+        const float3 eye = { 0, 1000, 0 };
+        zox_tst_pglow_camera = spawn_viewport_camera(world, main_app, eye, quaternion_identity, 60,
+            viewport_grid_cell(0, 1, 1));
+        return 0;
+    }
+#else
+    zox_tst_pglow_camera = main_cameras[0];
+#endif
+    const entity camera = zox_tst_pglow_camera;
     if (!zox_valid(camera)) {
         zox_tst_waiting = "the menu's camera";
         return 0;
     }
     if (!zox_tst_pglow_emitters[0]) {
+#ifndef zox_tst_renderer_fixture
         zox_tst_lids_make_void(world, camera);
+#endif
         zox_setv(camera, Color, ((color) { 0, 0, 0, 255 }));
         float3 eye = zox_getv(camera, Position3D);
         eye.y += 500;
@@ -44,10 +75,14 @@ byte zox_tst_particle_glow_ready(ecs* world) {
         return 1;
     }
     if (zox_tst_pglow_frames == 1) {
+#ifndef zox_tst_renderer_fixture
         zox_set_bloom(world, zox_tst_pglow_stage);
+#endif
         return 0;
     }
-    if (zox_tst_pglow_frames < 40) {
+    // enough living particles to light both sides, the bloom setting's targets remade (a frame to apply, one to draw)
+    zox_tst_waiting = "both emitters' particles alive, the view drawn with them";
+    if (zox_count_types(Particle3D) < 24 || zox_tst_pglow_frames < 3) {
         return 0;
     }
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_pglow_files[zox_tst_pglow_stage]));
