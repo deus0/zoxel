@@ -231,15 +231,16 @@ void vulkan_target_frame(VkRenderPass pass) {
     vk_contexts[0].dynamic_dirty = 1;
 }
 
-// draws go into the fbo's texture (and its rbo's depth) until zox_gpu_reset_fbo
-static inline void zox_gpu_bind_fbo(guint id) {
+// draws go into the fbo's texture (and its rbo's depth) until zox_gpu_reset_fbo; 0 if it can't (no texture linked
+//  yet, render_texture_initialize_system), the frame's image still bound: its caller mustn't draw
+static inline byte zox_gpu_bind_fbo(guint id) {
     vk_fbo* fbo = vk_fbo_of(id);
     vk_texture* texture = fbo ? vk_texture_of(fbo->texture) : NULL;
     vk_rbo* rbo = fbo ? vk_rbo_of(fbo->rbo) : NULL;
     if (!texture || !texture->image || !rbo || !rbo->image || (vk_outlines && !rbo->mask_image) ||
         !vulkan_frame_begin())
     {
-        return;
+        return 0;
     }
     const byte hdr = texture->hdr;
     if (!vk_pass_texture_begin[hdr]) {
@@ -266,7 +267,7 @@ static inline void zox_gpu_bind_fbo(guint id) {
         };
         fbo->framebuffer = VK_NULL_HANDLE;
         if (!vulkan_check(vkCreateFramebuffer(vk_device, &info, NULL, &fbo->framebuffer), "vkCreateFramebuffer")) {
-            return;
+            return 0;
         }
         fbo->view = color_view;
         fbo->depth_view = rbo->view;
@@ -283,6 +284,7 @@ static inline void zox_gpu_bind_fbo(guint id) {
     vulkan_pass_begin(vk_contexts[0].commands, vk_pass_texture_begin[hdr], VK_SUBPASS_CONTENTS_INLINE);
     vk_contexts[0].pipeline_bound = VK_NULL_HANDLE;
     vk_contexts[0].dynamic_dirty = 1;
+    return 1;
 }
 
 static inline void zox_gpu_reset_fbo() {

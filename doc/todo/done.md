@@ -4,6 +4,11 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-11
+- [x] Render textures flashed at the bottom left as the mirror or id window opened (vulkan): a render camera drew onto
+  the screen, its grey clear and its scene, and blanked the view, for the two frames until its texture was linked.
+  zox_gpu_bind_fbo now reports whether it bound, and a render camera that can't bind draws nothing. Flickers are
+  caught by a frame recorder (graphics/fun/frames.c: every frame in memory, then pixels that stray and come back);
+  tst id_window checks its opening with it.
 - [x] Held items named with their entity id ("cokie_<id>") until picked up and put down. Two writers raced on
   select: containers' generic data icon tooltip (its data's entity name) and items' own ("[cokie] x3"). A data icon
   holding data now leaves its tooltip to its data's module, its own only an empty slot's ("Empty Hat slot"); tst

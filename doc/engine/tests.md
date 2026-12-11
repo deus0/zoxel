@@ -134,6 +134,12 @@ void zox_tsts_my_module() {
   `bash bsh/punch.sh`: the punch from 4 angles, `tst/punch_views/punch.gif`, `punch_slow.gif` (2s) and
   `tst/punch_views.png` (its frames in a grid); `zox_tst_gif_fps=30` for more frames (20 by default).
   `bash bsh/walk.sh`: the walk from 4 angles, `tst/walk_views/walk.gif`, crouched `crouch.gif`, and `tst/walk_views.png`.
+- **Looking for a flicker**: a screenshot is one frame, and a flash can last one or two. `zox_frames_record(count)`
+  records every frame in memory, from the end of the frame it's armed in, so arm it a frame before the change.
+  `zox_frames_flash(settled, strayed)` then finds pixels the first and last frames agree on that a frame between
+  strays from, whatever their colour; `zox_frames_save(prefix)` writes them as pngs (src/graphics/fun/frames.c). i.e.
+  id_window's opening, where a render camera drew grey onto the screen (src/stats/tst/id_window.c). A flash that isn't
+  white reads as whatever its colour is in the frame: look for change, not a colour.
   `--bones` on any of these draws the bones over the body made see through and painted by bone.
 - **Looking at a model**: `bash bsh/model.sh <name>` (iterating a blueprint: edit, run, look at
   `tst/models/<name>.png`, ~45s with the build, ~10s `--nobuild`), or `zox_tst_model=<name> bash bsh/tst.sh model_views`, then `tst/model_views.bmp` (kept per model in `tst/models/<name>.bmp`): a realm

@@ -99,12 +99,14 @@ static inline void zox_gpu_reset_fbo() {
     glBindFramebuffer(GL_FRAMEBUFFER, zox_gpu_default_fbo);
 }
 
-static inline void zox_gpu_bind_fbo(guint id) {
+// 1: an incomplete one (no texture linked yet) draws nowhere in gl, not on the screen (vulkan's returns 0 for it)
+static inline byte zox_gpu_bind_fbo(guint id) {
     if (dbg_log_fbo >= 2) {
         zox_log("Binding FBO [%i]", id);
     }
     glBindFramebuffer(GL_FRAMEBUFFER, id);
     check_opengl_frame_buffer_status();
+    return 1;
 }
 
 static inline void zox_gpu_fbo_to_texture(guint fbo, guint texture) {

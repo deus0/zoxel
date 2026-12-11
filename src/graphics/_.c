@@ -46,6 +46,7 @@ static inline void zox_gpu_run_system(ecs* world, entity system, byte parallel) 
 #include "fun/bmp.c"
 #include "fun/screenshot.c"
 #include "fun/gif.c"
+#include "fun/frames.c"
 
 void import_graphics(ecs* world) {
     zox_module(graphics);

@@ -2,7 +2,9 @@
 // tst: id_window, the player's id window: who they are a line each, their name first (stats/ui/ins/id.c)
 //  - unmade data reads none, a linked race reads its name (RaceLink)
 //  - its mug shot, a render frame of its head (stats/ui/ins/mugshot.c)
-//  - saves tst/id_window.bmp to look at
+//  - it opens without a flash (zox_frames_flash): its mug shot's camera drew onto the screen till its texture was
+//    linked, its grey clear at the bottom left and the view blanked, its first two frames (vulkan; gl drew nowhere)
+//  - saves tst/id_window.bmp to look at, its opening frames too if they flashed
 //  - run: bash bsh/tst.sh id_window
 byte zox_tst_id_stage = 0;
 double zox_tst_id_time = 0;
@@ -37,6 +39,14 @@ byte zox_tst_id_window_ready(ecs* world) {
             zox_tst_waiting = "the character mesh for the mug shot";
             return 0;
         }
+        // recorded from the frame before it opens (zox_frames_record)
+        if (!zox_frames.wanted) {
+            zox_frames_record(8);
+            return 0;
+        }
+        if (!zox_frames.count) {
+            return 0;
+        }
         character_id_text(world, character, zox_tst_id_before, sizeof(zox_tst_id_before));
         zox_tst_id_window = spawn_player_menu_id(world, dbg_player);
         zox_tst_id_stage = 1;
@@ -46,9 +56,19 @@ byte zox_tst_id_window_ready(ecs* world) {
     zox_tst_progress(zox_tst_id_stage);
     zox_tst_waiting = "the id window";
     if (zox_tst_id_stage == 1) {
-        if (zox_current_time - zox_tst_id_time < 1.5) {
+        if (zox_current_time - zox_tst_id_time < 1.5 || zox_frames_recording()) {
             return 0;
         }
+        // over 5% of the screen: the mug shot's grey was 9%, the view blanked 64%; its window laid out a frame late, its
+        //  text a few pixels off for a frame, is 0.7% (3% on a small screen; todo: placed as it spawns)
+        const zox_frames_flashed flashed = zox_frames_flash(24, 90);
+        const int most = zox_frames.size.x * zox_frames.size.y / 20;
+        if (flashed.pixels > most) {
+            zox_frames_save(zox_tst_path("opening"));
+        }
+        zox_tst_check(flashed.pixels <= most, "its opening frame [%i] flashed [%i] pixels in [%i,%i]-[%i,%i] (saved as opening_*.png)",
+            flashed.frame, flashed.pixels, flashed.box.x, flashed.box.y, flashed.box.z, flashed.box.w);
+        zox_frames_clear();
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("id_window.bmp"));
         zox_tst_id_stage = 2;
         return 0;

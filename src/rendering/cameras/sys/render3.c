@@ -51,8 +51,10 @@ void camera_render3_system(iter* it) {
             int2_to_float2(screen_position->value);
         const float2 viewport_size = int2_to_float2(screen_size->value);
         render_viewport_height = viewport_size.y;
-        if (fbo) {
-            zox_gpu_bind_fbo(fbo);
+        // a render camera draws only into its texture: till it's linked (render_texture_initialize_system), nothing,
+        //  not onto the screen (its grey clear and its scene at the bottom left, a frame or two as its ui spawns)
+        if (zox_has(e, RenderCamera) && (!fbo || !zox_gpu_bind_fbo(fbo))) {
+            continue;
         }
         zox_gpu_set_viewport(viewport_position, viewport_size);
         render_view_upload(world, e, viewport_position, viewport_size);

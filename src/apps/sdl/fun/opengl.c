@@ -32,6 +32,7 @@ void app_gpu_end_system(iter* it) {
         zox_screenshot_request[0] = 0;
     }
     zox_gif_capture(zox_getv(main_app, WindowSize));
+    zox_frames_capture(zox_getv(main_app, WindowSize));
 #ifdef zox_vulkan
     vulkan_frame_end();
 #else
