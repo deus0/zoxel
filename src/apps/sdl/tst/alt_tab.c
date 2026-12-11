@@ -33,7 +33,7 @@ byte zox_tst_sdl_alt_tab_ready(ecs* world) {
         if (zox_tst_sat_frames == 1) {
             zox_tst_sat_push(world, SDL_EVENT_WINDOW_FOCUS_GAINED);
         }
-        if (zox_tst_sat_frames < 10 || !rendering) {
+        if (zox_tst_sat_frames < 2 || !rendering) {     // its focus event read, then rendering
             return 0;
         }
         zox_tst_sat_mouse = zox_new();

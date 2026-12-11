@@ -40,8 +40,10 @@ byte zox_tst_sdl_touch_ready(ecs* world) {
     zox_tst_progress(zox_tst_st_stage);
     const int2 size = zox_getv(main_app, WindowSize);
     if (zox_tst_st_stage == 0) {
-        zox_tst_waiting = "a few frames";
-        if (zox_tst_st_frames < 10) {
+        zox_tst_waiting = "the app's WindowSize and the touchscreen's finger zevices";
+        entity fingers[zox_children_capacity];
+        if (size.x <= 0 || size.y <= 0 ||
+            !zox_get_children(world, local_touchscreen, fingers, zox_children_capacity)) {
             return 0;
         }
         zox_tst_st_touch(0.75f, 0.25f, 1);

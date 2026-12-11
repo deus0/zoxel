@@ -26,8 +26,9 @@ byte zox_tst_sdl_window_ready(ecs* world) {
     if (!zox_tst_sdl_app_ready(world)) {
         return 0;
     }
-    zox_tst_waiting = "a few frames";
-    return ++zox_tst_sdl_frames >= 10;
+    zox_tst_waiting = "the app's WindowSize";
+    const int2 size = zox_getv(main_app, WindowSize);
+    return size.x > 0 && size.y > 0;
 }
 
 void zox_tst_sdl_window_check(ecs* world) {
@@ -73,11 +74,11 @@ byte zox_tst_sdl_resize_ready(ecs* world) {
     }
     zox_tst_sdl_frames++;
     if (zox_tst_sdl_stage == 0) {
-        zox_tst_waiting = "a few frames";
-        if (zox_tst_sdl_frames < 10) {
+        zox_tst_waiting = "the app's WindowSize";
+        zox_tst_sdl_size_before = zox_getv(main_app, WindowSize);
+        if (zox_tst_sdl_size_before.x <= 100 || zox_tst_sdl_size_before.y <= 60) {
             return 0;
         }
-        zox_tst_sdl_size_before = zox_getv(main_app, WindowSize);
         zox_tst_sdl_size_to = (int2) { zox_tst_sdl_size_before.x - 100, zox_tst_sdl_size_before.y - 60 };
         zox_tst_sdl_push_resize(world, zox_tst_sdl_size_to);
         zox_tst_sdl_stage = 1;
@@ -85,22 +86,20 @@ byte zox_tst_sdl_resize_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_sdl_stage == 1) {
+        // the size it was sent, or a 60 frame cap for the check to say it didn't
         zox_tst_waiting = "the resize";
-        if (zox_tst_sdl_frames < 10) {
+        zox_tst_sdl_resized = int2_equals(zox_getv(main_app, WindowSize), zox_tst_sdl_size_to);
+        if (!zox_tst_sdl_resized && zox_tst_sdl_frames < 60) {
             return 0;
         }
-        zox_tst_sdl_resized = int2_equals(zox_getv(main_app, WindowSize), zox_tst_sdl_size_to);
         zox_tst_sdl_push_resize(world, zox_tst_sdl_size_before);
         zox_tst_sdl_stage = 2;
         zox_tst_sdl_frames = 0;
         return 0;
     }
     zox_tst_waiting = "the resize back";
-    if (zox_tst_sdl_frames < 10) {
-        return 0;
-    }
     zox_tst_sdl_resized_back = int2_equals(zox_getv(main_app, WindowSize), zox_tst_sdl_size_before);
-    return 1;
+    return zox_tst_sdl_resized_back || zox_tst_sdl_frames >= 60;
 }
 
 void zox_tst_sdl_resize_check(ecs* world) {
@@ -115,10 +114,6 @@ byte zox_tst_sdl_quit_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_sdl_stage == 0) {
-        zox_tst_waiting = "a few frames";
-        if (++zox_tst_sdl_frames < 10) {
-            return 0;
-        }
         SDL_Event event = { 0 };
         event.type = SDL_EVENT_QUIT;
         SDL_PushEvent(&event);
