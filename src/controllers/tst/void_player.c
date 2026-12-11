@@ -20,6 +20,7 @@ const float3 zox_tst_void_spot = { 0, 1000, 0 };
 byte zox_tst_void_stage = 0;
 int zox_tst_void_frames = 0;
 entity zox_tst_void_realm = 0;
+uint zox_tst_void_drawn = 0;        // skeleton meshes drawn before its body spawned
 
 static inline byte zox_tst_void_realm_items(ecs* world, entity realm) {
     int items = 0;
@@ -38,7 +39,7 @@ byte zox_tst_void_player_ready(ecs* world) {
     const entity player = dbg_player;
     if (zox_tst_void_stage == 0) {
         zox_tst_waiting = "the game, app and player to spawn a realm into";
-        if (!zox_valid(local_game) || !zox_valid(main_app) || !zox_valid(player) || zox_tst_void_frames < 5) {
+        if (!zox_valid(local_game) || !zox_valid(main_app) || !zox_valid(player)) {
             return 0;
         }
         const char* seed_text = getenv("zox_tst_seed");
@@ -69,6 +70,7 @@ byte zox_tst_void_player_ready(ecs* world) {
         }
         zox_setv(player, PlayerState, zox_player_state_playing);
         nohud = 1;
+        zox_tst_void_drawn = zox_drawn_skeleton_meshes;
         zox_tst_void_stage = 2;
         zox_tst_void_frames = 0;
         return 0;
@@ -82,16 +84,18 @@ byte zox_tst_void_player_ready(ecs* world) {
     if (zox_tst_void_stage == 3) {
         return 1;
     }
-    // its body built (its skeleton's mesh drawn) and its camera on its head
+    // its body built (its skeleton's mesh drawn: the skeleton draw count up since it spawned) and its camera on its
+    //  head
     const entity skeleton = zox_get_link(world, character, SkeletonLink);
     const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
     const entity camera = zox_get_link(world, character, CameraLink);
     static char waiting[256];
-    snprintf(waiting, sizeof(waiting), "the void's player character's body and first person camera (skeleton [%i] head [%i] camera [%i] its state [%i] on the head [%i])",
+    const byte drawn = zox_drawn_skeleton_meshes > zox_tst_void_drawn;
+    snprintf(waiting, sizeof(waiting), "the void's player character's body and first person camera (skeleton [%i] head [%i] camera [%i] its state [%i] on the head [%i] body drawn [%i])",
         zox_valid(skeleton), zox_valid(head), zox_valid(camera), zox_valid(camera) ? zox_getv(camera, CameraState) : -1,
-        zox_valid(camera) && zox_get_parent(world, camera) == head);
+        zox_valid(camera) && zox_get_parent(world, camera) == head, drawn);
     zox_tst_waiting = waiting;
-    if (zox_valid(head) && zox_valid(camera) && zox_get_parent(world, camera) == head && zox_tst_void_frames > 30) {
+    if (zox_valid(head) && zox_valid(camera) && zox_get_parent(world, camera) == head && drawn) {
         zox_tst_void_stage = 3;
     }
     return zox_tst_void_stage == 3;

@@ -29,7 +29,7 @@ byte zox_tst_resume_no_punch_ready(ecs* world) {
             zox_tst_waiting = "playing";
             // the game playing too: still in play begin, a pause is ignored (button_event_pause_game) and the menu
             //  never came, every run
-            if (zox_getv(player, PlayerState) != zox_player_state_playing || zox_tst_punch_frames < 10 ||
+            if (zox_getv(player, PlayerState) != zox_player_state_playing ||
                 zox_getv(zox_get_link(world, player, GameLink), GameState) != zox_game_state_playing) {
                 return 0;
             }
@@ -37,12 +37,13 @@ byte zox_tst_resume_no_punch_ready(ecs* world) {
             break;
         case 1: {
             zox_tst_waiting = "the pause menu";
+            // until its return button is on screen, a 120 frame cap for the check to say it isn't
             const entity paused = get_pause_menu(world);
-            if (!zox_valid(paused) || zox_tst_punch_frames < 10) {
-                return 0;
-            }
-            const entity button = zox_tst_find_click(world, paused, &button_event_return_to_game);
+            const entity button = zox_valid(paused) ? zox_tst_find_click(world, paused, &button_event_return_to_game) : 0;
             if (!button || !zox_tst_ui_pointer_position(world, canvas, button, &zox_tst_punch_on_return)) {
+                if (!zox_valid(paused) || zox_tst_punch_frames < 120) {
+                    return 0;
+                }
                 zox_tst_check(0, "pause menu has no return button on screen");
                 return 1;
             }

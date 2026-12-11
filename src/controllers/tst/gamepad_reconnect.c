@@ -49,20 +49,21 @@ byte zox_tst_coop_gamepad_reconnect_ready(ecs* world) {
             }
             return 0;
         case 2:
+            // until it has no device and its disconnect screen is up, a 2s cap for the checks to say it didn't
             zox_tst_waiting = "unplugged";
-            if (t < 0.3) {
+            zox_tst_reconnect_lost = zox_getv(player, DeviceMode) == zox_device_mode_none;
+            zox_tst_reconnect_screen = zox_valid(zox_get_child_by_id(world, zox_get_link(world, player, CanvasLink), zox_id(DisconnectUI)));
+            if ((!zox_tst_reconnect_lost || !zox_tst_reconnect_screen) && t < 2) {
                 return 0;
             }
             static byte shot = 0;
-            if (!shot && getenv("zox_tst_shot")) {
-                shot = 1;
-                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("disconnect.bmp"));
-            }
-            if (t < 0.5) {
+            if (getenv("zox_tst_shot") && (!shot || zox_screenshot_request[0])) {
+                if (!shot) {
+                    shot = 1;
+                    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("disconnect.bmp"));
+                }
                 return 0;
             }
-            zox_tst_reconnect_lost = zox_getv(player, DeviceMode) == zox_device_mode_none;
-            zox_tst_reconnect_screen = zox_valid(zox_get_child_by_id(world, zox_get_link(world, player, CanvasLink), zox_id(DisconnectUI)));
             zox_tst_reconnect_screen_first = zox_valid(zox_get_child_by_id(world, zox_get_link(world, zox_players[0], CanvasLink),
                 zox_id(DisconnectUI)));
             // plugged back in: a new gamepad, the app's

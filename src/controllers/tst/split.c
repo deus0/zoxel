@@ -57,7 +57,7 @@ byte zox_tst_item_split_ready(ecs* world) {
             zox_tst_waiting = "playing, with an inventory";
             const entity inventory = zox_valid(character) ? zox_get_child_by_id(world, character, zox_id(Inventory)) : 0;
             // the game playing too: still in play begin, a pause is ignored (button_event_pause_game)
-            if (zox_getv(player, PlayerState) != zox_player_state_playing || !zox_valid(inventory) || zox_tst_split_frames < 10 ||
+            if (zox_getv(player, PlayerState) != zox_player_state_playing || !zox_valid(inventory) ||
                 zox_getv(zox_get_link(world, player, GameLink), GameState) != zox_game_state_playing) {
                 return 0;
             }
@@ -91,7 +91,7 @@ byte zox_tst_item_split_ready(ecs* world) {
         }
         case 1:
             zox_tst_waiting = "paused";
-            if (zox_getv(player, PlayerState) != zox_player_state_paused || zox_tst_split_frames < 10) {
+            if (zox_getv(player, PlayerState) != zox_player_state_paused) {
                 return 0;
             }
             {
@@ -106,23 +106,36 @@ byte zox_tst_item_split_ready(ecs* world) {
             spawn_menu_inventory(world, player);
             break;
         case 2: {
+            // until the test's slots' icons are on screen and still (laid out), the stack's showing it, a 120 frame cap
+            //  for the checks
+            static int laid_at = 0;
+            static int2 last_stack = { -1, -1 }, last_empty = { -1, -1 };
             zox_tst_waiting = "the inventory's layout";
-            if (zox_tst_split_frames < 15) {
-                return 0;
+            if (!laid_at) {
+                const entity stack_icon = zox_tst_split_find_icon(world, canvas, zox_tst_split_slot);
+                const entity empty_icon = zox_tst_split_find_icon(world, canvas, zox_tst_split_empty_slot);
+                const byte laid = stack_icon && empty_icon &&
+                    zox_tst_ui_pointer_position(world, canvas, stack_icon, &zox_tst_split_on_stack) &&
+                    zox_tst_ui_pointer_position(world, canvas, empty_icon, &zox_tst_split_on_empty) &&
+                    zox_get_link(world, stack_icon, DataLink) == zox_tst_split_item;
+                const byte still = int2_equals(zox_tst_split_on_stack, last_stack) &&
+                    int2_equals(zox_tst_split_on_empty, last_empty);
+                last_stack = zox_tst_split_on_stack;
+                last_empty = zox_tst_split_on_empty;
+                if ((!laid || !still) && zox_tst_split_frames < 120) {
+                    return 0;
+                }
+                zox_tst_check(stack_icon && empty_icon, "inventory has no icons for the test's slots");
+                if (!laid) {
+                    zox_tst_check(!stack_icon || zox_get_link(world, stack_icon, DataLink) == zox_tst_split_item,
+                        "the stack's icon doesn't show it");
+                    return 1;
+                }
+                laid_at = zox_tst_split_frames;
             }
-            const entity stack_icon = zox_tst_split_find_icon(world, canvas, zox_tst_split_slot);
-            const entity empty_icon = zox_tst_split_find_icon(world, canvas, zox_tst_split_empty_slot);
-            zox_tst_check(stack_icon && empty_icon, "inventory has no icons for the test's slots");
-            if (!stack_icon || !empty_icon ||
-                !zox_tst_ui_pointer_position(world, canvas, stack_icon, &zox_tst_split_on_stack) ||
-                !zox_tst_ui_pointer_position(world, canvas, empty_icon, &zox_tst_split_on_empty))
-            {
-                return 1;
-            }
-            zox_tst_check(zox_get_link(world, stack_icon, DataLink) == zox_tst_split_item, "the stack's icon doesn't show it");
             // a left click on nothing, so the player uses the mouse (raycasting the ui)
-            zox_tst_mouse((int2) { 4, 4 }, zox_tst_split_frames < 18);
-            if (zox_tst_split_frames < 22) {
+            zox_tst_mouse((int2) { 4, 4 }, zox_tst_split_frames - laid_at < 3);
+            if (zox_tst_split_frames - laid_at < 7) {
                 return 0;
             }
             break;

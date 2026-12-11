@@ -8,7 +8,6 @@ byte zox_tst_ps_states[zox_tst_ps_max];
 int zox_tst_ps_count = 0;
 int zox_tst_ps_stage = 0;
 double zox_tst_ps_time = 0;
-double zox_tst_ps_since = 0;    // when the player reached the state a step waits for
 
 // every first player state change, as observers see it
 void zox_tst_player_states_event(iter* it) {
@@ -23,20 +22,12 @@ void zox_tst_player_states_event(iter* it) {
     }
 }
 
-// sets the game's target, once the player has been in wait_for 0.3s (sooner, observers would miss it: it changes
-//  before its Dirty fires)
+// sets the game's target, once the player is in wait_for and observers have seen it (sooner, they would miss it: it
+//  changes before its Dirty fires): the last state recorded is it
 static inline byte zox_tst_ps_step(ecs* world, byte player_state, byte wait_for, byte game_target) {
-    if (player_state != wait_for) {
-        zox_tst_ps_since = 0;
+    if (player_state != wait_for || !zox_tst_ps_count || zox_tst_ps_states[zox_tst_ps_count - 1] != wait_for) {
         return 0;
     }
-    if (!zox_tst_ps_since) {
-        zox_tst_ps_since = zox_current_time;
-    }
-    if (zox_current_time - zox_tst_ps_since < 0.3) {
-        return 0;
-    }
-    zox_tst_ps_since = 0;
     zox_setv(local_game, GameStateTarget, game_target);
     zox_tst_ps_stage++;
     zox_tst_ps_time = zox_current_time;

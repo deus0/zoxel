@@ -54,8 +54,8 @@ byte zox_tst_action_wheel_ready(ecs* world) {
                 zox_tst_wheel_frames = 0;
                 return 0;
             }
-            // settles, so the play begin mouse lock has been set
-            if (zox_tst_wheel_frames < 10) {
+            // until the play begin mouse lock is set, a 60 frame cap for the check to say it wasn't
+            if (zox_tst_mouse_lock(world, player) != 1 && zox_tst_wheel_frames < 60) {
                 return 0;
             }
             zox_tst_check(zox_tst_mouse_lock(world, player) == 1, "playing: mouse lock is [%i], expected locked", zox_tst_mouse_lock(world, player));

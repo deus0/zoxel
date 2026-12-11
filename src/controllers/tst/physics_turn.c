@@ -42,7 +42,8 @@ byte zox_tst_physics_turn_ready(ecs* world) {
             zox_setv(dbg_player, DeviceMode, zox_device_mode_keyboardmouse);
             zox_set_tag(mouse, Disabled, 0);
         }
-        if (zox_current_time - zox_tst_pt_time < 1) {
+        // still: no spin left, the mouse enabled (a frame after enabling it)
+        if (!zox_valid(mouse) || zox_has(mouse, Disabled) || fabsf(zox_getv(character, Omega3D).y) > 0.001f) {
             return 0;
         }
         zox_tst_pt_start = zox_tst_pt_yaw(world, character);
@@ -74,8 +75,11 @@ byte zox_tst_physics_turn_ready(ecs* world) {
         zox_tst_pt_stage++;
         return 0;
     }
+    // settled: at the mouse's turn and no longer spinning, a 3s cap for the checks to say it didn't
     zox_tst_waiting = "the body to settle";
-    if (zox_current_time - zox_tst_pt_time < 1.5) {
+    const float wanted = zox_tst_pt_step * zox_tst_pt_frames * 0.0032f;    // rotation.c's mouse_rotate_multiplier
+    if ((fabsf(zox_tst_pt_turned(world, character) - wanted) >= 0.02f || fabsf(zox_getv(character, Omega3D).y) >= 0.05f)
+        && zox_current_time - zox_tst_pt_time < 3) {
         return 0;
     }
     zox_tst_pt_settled = zox_tst_pt_turned(world, character);

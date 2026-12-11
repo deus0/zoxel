@@ -59,11 +59,14 @@ byte zox_tst_tooltip_flick_ready(ecs* world) {
             taskbar = 1;
             return 0;
         }
-        // a press on empty ground wakes the mouse (devices start disabled, until real input picks the device mode)
-        if (zox_tst_tf_frames < 30) {
-            zox_tst_mouse((int2) { 40, 40 }, zox_tst_tf_frames > 10 && zox_tst_tf_frames < 14);
+        // a press on empty ground wakes the mouse (devices start disabled, until real input picks the device mode):
+        //  pressed and let go until the player is in keyboard and mouse mode
+        if (zox_getv(dbg_player, DeviceMode) != zox_device_mode_keyboardmouse) {
+            zox_tst_waiting = "a press on empty ground to wake the mouse";
+            zox_tst_mouse((int2) { 40, 40 }, zox_tst_tf_frames % 8 < 4);
             return 0;
         }
+        zox_tst_mouse((int2) { 40, 40 }, 0);
         // two of the taskbar's on screen (it's wider than a small window), their tooltips differing; not the open
         //  windows' (a window over the taskbar covered one)
         entity all[16];
@@ -94,12 +97,22 @@ byte zox_tst_tooltip_flick_ready(ecs* world) {
         const int which = zox_tst_tf_frames < 24 ? zox_tst_tf_frames % 2 : 1;
         zox_tst_ui_pointer_position(world, canvas, zox_tst_tf_icons[which], &zox_tst_tf_at[which]);
         zox_tst_mouse(zox_tst_tf_at[which], 0);
-        if (zox_tst_tf_frames < 40) {
+        if (zox_tst_tf_frames < 24) {
             return 0;
         }
+        // resting on the second: until its tooltip shows its text and is sized to it, a 60 frame cap for the checks
         const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
         char* text = get_zext_text(zox_get(tooltip, TextData));
         const byte same = text && !strcmp(text, zox_tst_tf_text);
+        if (zox_tst_tf_frames < 84) {
+            const TextData* data = zox_get(tooltip, TextData);
+            const byte sized = int2_equals(zox_getv(tooltip, LayoutSize), calculate_zext_size(data->value, data->length,
+                zox_getv(tooltip, TextFontSize), zox_getv(tooltip, TextPadding), default_line_padding));
+            if (!same || zox_getv(tooltip, Invisible) || !sized) {
+                free(text);
+                return 0;
+            }
+        }
         const entity target = zox_tst_mouse_target(world, dbg_player);
         zox_log("[tst] the pointer targets [%s] in [%s], the second icon is [%lu], the mouse lock [%i]", zox_getn(target),
             zox_getn(zox_get_parent(world, target)), zox_tst_tf_icons[1], zox_tst_mouse_lock(world, dbg_player));
