@@ -126,11 +126,20 @@ entity spawn_stats_panel(
             label_font_size);
         // each bar hidden while its stat doesn't change, shown while it does (statbar_system pokes it), but the soul
         //  (its level) always shown; its slot kept for the list's order
+        //  - a stat full as it spawns starts hidden, idle already: it showed, then shrank away after its delay. One that
+        //    isn't full shows (it's regenerating, or hurt), hiding once it stops changing
         if (bar) {
             zox_setv(bar, ChildIndex, i);
             if (!zox_has(stat, StatLevel)) {
+                const byte full = zox_has(stat, StatState) && zox_getv(stat, StatValueMax) > 0 &&
+                    zox_getv(stat, StatValue) >= zox_getv(stat, StatValueMax);
                 zox_setv(bar, AutoHide, statbars_hide_time);
-                zox_setv(bar, AutoHideTime, zox_current_time);
+                zox_setv(bar, AutoHideTime, full ? zox_current_time - statbars_hide_time : zox_current_time);
+                if (full) {
+                    zox_setv(bar, LocalScale1, 0);
+                    zox_add(bar, AutoHidden);
+                    zox_add(bar, ListHidden);
+                }
             }
         }
         // zox_set_parent(world, statbar, body);
