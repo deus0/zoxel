@@ -5,7 +5,7 @@
 #   out: results.tsv (every test by name: name, seconds, PASSED/FAILED, why it failed), badge.json and slow.json (shields.io's
 #     endpoint badges), meta.json (counts, when, which commit), summary.md (markdown for the run's page)
 #   zox_tst_report_shards=<n>: the shards expected, fewer files fails the report (a runner died before writing)
-#   zox_tst_report_modules=<n>: isolated module suites expected (default: Core + src/modules.c); results named <module>/<test>
+#   zox_tst_report_modules=<n>: isolated module suites expected (default: every module); results named <module>/<test>
 #   web and android runners write results_web.tsv / results_android.tsv, reported as web/<test> and android/<test>
 #   zox_tst_report_sha, zox_tst_report_url: the commit and run, put in meta.json and the summary
 # exit code 0 when every test passed and no shard is missing
@@ -15,7 +15,7 @@ in="${1:?the results dir}"
 out="${2:?the out dir}"
 budget=3     # seconds a test should take at most (doc/plans/tests.md)
 shards="${zox_tst_report_shards:-0}"
-modules="${zox_tst_report_modules:-$(awk 'BEGIN { count = 1 } /^#include "[a-zA-Z_][a-zA-Z_0-9]*\/_\.c"/ { count++ } END { print count }' src/modules.c)}"
+modules="${zox_tst_report_modules:-$(bash bsh/devops/module_deps.sh --list | wc -l)}"
 sha="${zox_tst_report_sha:-}"
 url="${zox_tst_report_url:-}"
 

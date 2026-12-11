@@ -101,7 +101,7 @@ uint vk_ubo_points[vk_slots_max];       // gl's uniform buffer binding points, t
 // each thread's context: the main thread's first, then the recording workers' (fun/workers.c)
 #define vk_contexts_max 17
 vk_context vk_contexts[vk_contexts_max];
-static __thread vk_context* vk_ctx = &vk_contexts[0];
+__thread vk_context* vk_ctx = &vk_contexts[0];
 ulong vk_job;                   // counts split runs (vulkan_run_split), a worker resyncs its uniforms each
 pthread_mutex_t vk_lock = PTHREAD_MUTEX_INITIALIZER;   // what the workers share: slabs, garbage, pipelines
 

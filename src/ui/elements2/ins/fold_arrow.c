@@ -43,7 +43,7 @@ entity spawn_fold_arrow(ecs* world, entity canvas, entity row, entity owner, ent
 }
 
 
-static void set_fold_arrow(ecs* world, entity arrow, entity target, byte open, byte hidden) {
+void set_fold_arrow(ecs* world, entity arrow, entity target, byte open, byte hidden) {
     zox_set_link(world, arrow, RowTargetLink, target);
     set_children_render_disabled(world, arrow, hidden);
     if (hidden) {
@@ -63,7 +63,7 @@ static void set_fold_arrow(ecs* world, entity arrow, entity target, byte open, b
 }
 
 // an arrow spawned after its row was filled (a respawned slot's, deferred) has its row fill it again
-static void fold_arrow_added_event(iter* it) {
+void fold_arrow_added_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         const entity row = zox_get_parent(world, it->entities[i]);

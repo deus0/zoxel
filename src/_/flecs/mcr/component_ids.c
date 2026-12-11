@@ -4,20 +4,10 @@
 
 typedef ecs_world_t ecs;
 
-#define zox_tag_extern(T) extern ECS_DECLARE(T)
-#define zoxc_id_extern(T) extern ECS_COMPONENT_DECLARE(T)
-#ifdef zox_scan_components
-    #define zox_tag(T) zox_header_tag(T)
-    #define zoxc_custom(T) zox_header_component(T)
-    #define zoxc(T, type) zox_header_value(T, type)
-#else
-    #define zox_tag(T) ECS_DECLARE(T)
-    #define zoxc_custom(T) ECS_COMPONENT_DECLARE(T)
-    #define zoxc(T, type) zox_component_type(T, type); zoxc_custom(T)
-#endif
-
+#define zox_tag(T) ECS_DECLARE(T)
+#define zoxc_custom(T) ECS_COMPONENT_DECLARE(T)
+#define zoxc(T, type) zox_component_type(T, type); zoxc_custom(T)
 #define zox_component_type(T, type) typedef struct { type value; } T
-#define zoxc_extern(T, type) zox_component_type(T, type); extern ECS_COMPONENT_DECLARE(T)
 
 #define zoxc_byte(T) zoxc(T, byte)
 #define zoxc_byte2(T) zoxc(T, byte2)

@@ -26,6 +26,9 @@ static void process_launch_characters(iter* it) {
 
 void import_characters(ecs* world) {
     zox_module(characters);
+    zox_launch_help("Game",
+        "        --nonpcs            no npcs (--nonpc)\n"
+        "        --nohumans          no humanoid npcs (villagers)\n");
     zox_components_characters(world);
     static const char* launch_args[] = { "--nonpc", "--nonpcs", "--maxnpcs", "--nohumans" };
     spawn_launch_args(world, zox_lookup(world, "characters"), launch_args, 4);

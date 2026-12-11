@@ -30,7 +30,6 @@ zoxc_float(HeightFloat);
 // Basic node states
 // zoxc_byte(Active);
 zoxc_double(DeactivateDelay);
-zoxc_byte(GenericEvent);
 zoxc_byte(SpawnChance);
 zoxc_byte(Count);           // how many, generic (i.e. a sprinkle node's dots)
 zoxc_byte(Busy);
@@ -92,7 +91,6 @@ void zox_components_core(ecs* world) {
     // Events
     // Data
     zoxd_double(DeactivateDelay);
-    zoxd_byte(GenericEvent);
     zoxd_byte(SpawnChance);
     zoxd_byte(Count);
     zoxd_float(Rate);

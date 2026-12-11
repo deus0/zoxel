@@ -8,7 +8,7 @@ static const char* const window_search_types[] = { "name", "tag" };
 static void window_search_toggle(ecs* world, ClickEventData event);
 
 // its search bar while shown, 0 if it has none or it is hidden
-static entity window_search_bar_shown(ecs* world, entity window) {
+entity window_search_bar_shown(ecs* world, entity window) {
     const entity bar = zox_get_child_by_id(world, window, zox_id(WindowSearchBar));
     return bar && !zox_getv(bar, Invisible) ? bar : 0;
 }

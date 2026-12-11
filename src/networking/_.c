@@ -38,6 +38,12 @@ static void process_launch_networking(iter* it) {
 
 void import_networking(ecs* world) {
     zox_module(networking);
+    zox_launch_help("Networking",
+        "    -x  --server            server mode\n"
+        "        --client            client mode\n"
+        "        --online            networking on\n"
+        "        --offline           networking off\n"
+        "        --lan               connect to the local ip\n");
     zoxd_components_networking(world);
     zoxd_systems_networking(world);
     static const char* launch_args[] = { "-x", "--server", "--client", "--offline", "--online", "--net-port", "--fake-packets", "--lan" };

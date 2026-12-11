@@ -3,11 +3,7 @@
 //  - zox_srand(seed) then zox_rand() on a thread gives the same numbers whatever other threads do
 //  - in [0, RAND_MAX] like rand (32767 on windows)
 #pragma once
-#ifdef zox_maths_implementation_visible
 __thread uint zox_rand_state = 2463534242u;
-#else
-extern __thread uint zox_rand_state;
-#endif
 
 static inline void zox_srand(uint seed) {
     zox_rand_state = seed ? seed : 2463534242u;

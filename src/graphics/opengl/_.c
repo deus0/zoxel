@@ -18,9 +18,13 @@ byte is_log_opengl = 0;
 
 #include "dat/_.c"
 #include "dbg/buffers.c"
+#include "dbg/thread.c"
 #include "fun/_.c"
 #include "tst/_.c"
 
 void import_opengl(ecs* world) {
     zox_module(opengl);
+#if defined(zox_windows) && defined(zox_logs)
+    zox_crash_log = zox_gl_log_last;
+#endif
 }

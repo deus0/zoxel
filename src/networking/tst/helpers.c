@@ -4,7 +4,7 @@
 static const byte4 zox_tst_network_loopback = { 127, 0, 0, 1 };
 
 // windows needs WSAStartup, which on_boot_networking only does when online; turns off the fake sender's random packets
-static void zox_tst_network_begin() {
+void zox_tst_network_begin() {
 #ifdef zox_windows
     initialize_windows_sockets();
 #endif
@@ -12,7 +12,7 @@ static void zox_tst_network_begin() {
 }
 
 // the socket socket_system opened for a room or player, -1 until then
-static int zox_tst_network_socket(ecs* world, entity e) {
+int zox_tst_network_socket(ecs* world, entity e) {
     if (!zox_valid(e) || !zox_has(e, SocketLink)) {
         return -1;
     }

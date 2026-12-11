@@ -61,6 +61,9 @@ static void process_launch_ui(iter* it) {
 
 void import_ui(ecs* world) {
     zox_module(ui);
+    zox_launch_help("Window",
+        "    -tu --tinyui            ui scale 1\n"
+        "    -su --smallui           ui scale 2\n");
     zox_components_elements(world);
     zox_systems_elements(world);
     static const char* launch_args[] = { "-tu", "--tinyui", "-su", "--smallui" };

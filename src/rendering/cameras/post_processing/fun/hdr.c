@@ -22,7 +22,7 @@ static void zox_remake_render_textures(ecs* world) {
 }
 
 // a post setting changed: its render textures made again when their format or mips change
-static void zox_set_post_setting(ecs* world, byte* setting, byte value) {
+void zox_set_post_setting(ecs* world, byte* setting, byte value) {
     const byte was_hdr = zox_camera_hdr(), was_bloom = zox_camera_bloom();
     *setting = value;
     if (zox_camera_hdr() != was_hdr || zox_camera_bloom() != was_bloom) {

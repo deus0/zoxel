@@ -25,7 +25,6 @@ extern ecs_entity_t zoxp_pre_end, zoxp_end, zoxp_post_end, zoxp_dbg_end;
 #define zoxp_voxels_lights zoxp_octree_read
 #define zoxp_queue_process zoxp_physics
 
-#ifdef zox_core_implementation_visible
 entity zox_phase(ecs* world, const char* name) {
     entity e = ecs_entity(world, { .name = name });
     ecs_add_id(world, e, EcsPhase);
@@ -192,4 +191,3 @@ void initialize_zox_phases(ecs* world) {
  * EcsOnStore
  */
 
-#endif

@@ -1,4 +1,4 @@
-static void dropdown_set_selected(ecs* world, entity dropdown, entity item) {
+void dropdown_set_selected(ecs* world, entity dropdown, entity item) {
     zox_set_link(world, dropdown, DropdownSelectedLink, item);
     zox_add(dropdown, Dirty);
 }

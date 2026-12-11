@@ -1,5 +1,5 @@
 // Sample the actual systems at known times without advancing the rest of the world.
-static void zox_tst_animation_run_at(ecs* world, entity system, double time) {
+void zox_tst_animation_run_at(ecs* world, entity system, double time) {
     const double previous = zox_current_time;
     zox_current_time = time;
     zox_run(world, system);

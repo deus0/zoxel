@@ -200,7 +200,7 @@ static inline void zox_gpu_fence_dispose(ulong fence) {
 }
 
 // Read device-local storage through one mapped staging slot and one submission per batch.
-static byte zox_gpu_storage_read_many(const GpuStorageRead* reads, size_t count) {
+byte zox_gpu_storage_read_many(const GpuStorageRead* reads, size_t count) {
     if (!count) {
         return 1;
     }

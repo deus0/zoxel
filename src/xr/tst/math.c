@@ -34,7 +34,7 @@ static float3 rotate_y(float3 v, float angle) {
     };
 }
 
-static float4 quaternion_multiply(float4 a, float4 b) {
+float4 quaternion_multiply(float4 a, float4 b) {
     return (float4){
         a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
         a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
@@ -140,7 +140,7 @@ static float4 quaternion_conjugate(float4 q) {
     };
 }
 
-static float3 quaternion_rotate_vector(
+float3 quaternion_rotate_vector(
     float4 q,
     float3 v
 ) {
@@ -417,7 +417,7 @@ static inline float4x4 pr_to_matrix(
     };
 }
 
-static float4x4 matrix_multiply(float4x4 a, float4x4 b) {
+float4x4 matrix_multiply(float4x4 a, float4x4 b) {
     float4x4 result;
     for (int column = 0; column < 4; column++) {
         float4 bc =

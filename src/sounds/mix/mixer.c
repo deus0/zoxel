@@ -11,7 +11,7 @@
 #define mixer_muffle_cutoff 500.0f  // hz, under water
 #define mixer_muffle_ease 0.0005f   // per sample, about 45ms to ease the filter in or out
 
-static spinlock mixer_lock;
+spinlock mixer_lock;
 static inline void zox_audio_lock() {
     spin_lock(&mixer_lock);
 }

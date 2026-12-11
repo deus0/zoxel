@@ -1,6 +1,6 @@
 // Shared combat fixture: a stationary character in the void, with health and its own fixed-step clock
 //  - no player, realm generation, terrain or model; later tests add the skill and targeting data they exercise
-static entity zox_tst_combat_character(ecs* world, float3 position, float health_value) {
+entity zox_tst_combat_character(ecs* world, float3 position, float health_value) {
     const entity character = zox_new();
     zox_add(character, Character);
     zox_add(character, Character3);
@@ -18,7 +18,7 @@ static entity zox_tst_combat_character(ecs* world, float3 position, float health
     return character;
 }
 
-static float zox_tst_combat_health(ecs* world, entity character) {
+float zox_tst_combat_health(ecs* world, entity character) {
     const entity health = zox_get_child_by_id(world, character, zox_id(StatHealth));
     return zox_valid(health) ? zox_getv(health, StatValue) : -1;
 }

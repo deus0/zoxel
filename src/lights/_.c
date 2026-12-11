@@ -34,6 +34,9 @@ static void process_launch_lights(iter* it) {
 
 void import_lights(ecs* world) {
     zox_module(lights);
+    zox_launch_help("Graphics",
+        "        --noemitters        glow stones and lamps don't light (measuring their light's cost)\n"
+        "        --nolights          unlit geometry (tests: inspect shapes without lighting)\n");
     zox_events_lights(world);
     static const char* launch_args[] = { "--noemitters", "--nolights" };
     spawn_launch_args(world, zox_lookup(world, "lights"), launch_args, 2);

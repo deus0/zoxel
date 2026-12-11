@@ -1,3 +1,4 @@
+#include "cpu_cores.c"
 #include "count.c"
 #include "stats2.c"
 #include "profiler.c"

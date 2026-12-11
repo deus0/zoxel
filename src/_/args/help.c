@@ -1,76 +1,54 @@
-// Launch help runs with the core modules loaded and writes to stdout in release builds.
+// Launch help: each module adds its lines (zox_launch_help in its import), printed under their section; core's last
+typedef struct {
+    const char* section;
+    const char* lines;
+} zox_launch_help_lines;
+#define zox_launch_helps_max 64
+zox_launch_help_lines zox_launch_helps[zox_launch_helps_max];
+int zox_launch_helps_count = 0;
+
+void zox_launch_help(const char* section, const char* lines) {
+    if (zox_launch_helps_count < zox_launch_helps_max) {
+        zox_launch_helps[zox_launch_helps_count++] = (zox_launch_help_lines) { section, lines };
+    }
+}
+
 void print_help_menu(const char* arg0) {
+    printf("\nZoxel\n\n  Usage: %s [options]\n", arg0);
+    // each section once, in the order modules added them, its lines from every module
+    for (int i = 0; i < zox_launch_helps_count; i++) {
+        byte printed = 0;
+        for (int j = 0; j < i; j++) {
+            printed |= !strcmp(zox_launch_helps[j].section, zox_launch_helps[i].section);
+        }
+        if (printed) {
+            continue;
+        }
+        printf("\n  %s\n", zox_launch_helps[i].section);
+        for (int j = i; j < zox_launch_helps_count; j++) {
+            if (!strcmp(zox_launch_helps[j].section, zox_launch_helps[i].section)) {
+                printf("%s", zox_launch_helps[j].lines);
+            }
+        }
+    }
     printf(
-        "\n"
-        "Zoxel\n"
-        "\n"
-        "  Usage: %s [options]\n"
-        "\n"
-        "  Window\n"
-        "    -w  --windowed          windowed mode\n"
-        "    -f  --fullscreen        fullscreen, overrides the saved setting\n"
-        "    -g  --halfscreen        half screen window\n"
-        "    -s  --splitscreen       split screen local coop\n"
-        "        --nodecor           no window decorations\n"
-        "        --background        hidden window, no sound (used by tests)\n"
-        "        --1080p             a 1920x1080 window (tests: screenshots at the game's size)\n"
-        "        --nohud             no ui (--noui), for screenshots of the world\n"
-        "        --noskybox          no skybox (tests: a plain camera background)\n"
-        "        --noemitters        glow stones and lamps don't light (measuring their light's cost)\n"
-        "        --nolights          unlit geometry (tests: inspect shapes without lighting)\n"
-        "    -z  --headless          no window\n"
-        "        --vsync             vsync on (--enablevsync)\n"
-        "        --novsync           vsync off (--disablevsync)\n"
-        "    -tu --tinyui            ui scale 1\n"
-        "    -su --smallui           ui scale 2\n"
-        "\n"
-        "  Graphics\n"
-        "        --gles              opengl es, skips the desktop gl check\n"
-        "        --es                opengl es (--opengles)\n"
-        "        --openglcore        desktop opengl core\n"
-        "        --verbose           verbose logs, i.e. the gl version and renderer\n"
-        "\n"
-        "  Game\n"
-        "        --autostart         skip the menus, start a new game\n"
-        "        --tiny              terrain stream distance 3, height 3\n"
-        "        --medium            terrain stream distance 6, height 3\n"
-        "        --large             terrain stream distance 12, height 4\n"
-        "        --fog <n>           the Fog setting, 0 to 1 (i.e. 0.03 to see far)\n"
-        "        --vertical <n>      terrain stream height n, the land scaled with it\n"
-        "        --freeroam          free camera, not attached to the character\n"
-        "        --nonpcs            no npcs (--nonpc)\n"
-        "        --nohumans          no humanoid npcs (villagers)\n"
-        "        --nominivoxes       no block voxes (--noblockvoxes)\n"
-        "        --nosaves           saves go to a temp folder, real saves untouched\n"
-        "\n"
-        "  Audio\n"
-        "        --nosounds          no sound effects (--nosound)\n"
-        "        --nomusic           no music\n"
         "\n"
         "  Engine\n"
         "        --fps <n>           target frame rate\n"
         "        --singlethread      run systems on one thread\n"
         "    -p  --profiler          flecs profiler\n"
+        "        --verbose           verbose logs, i.e. the gl version and renderer\n"
         "\n"
-        "  Networking\n"
-        "    -x  --server            server mode\n"
-        "        --client            client mode\n"
-        "        --online            networking on\n"
-        "        --offline           networking off\n"
-        "        --lan               connect to the local ip\n"
-        "\n"
-        "  Tests and Debugging (usually through bash bsh/tst.sh)\n"
+        "  Tests (usually through bash bsh/tst.sh)\n"
         "        --tst <name>        run a test, exit code 0 on pass\n"
         "        --tst list          list the tests\n"
         "        --tst-errors <n>    fail a test after n logged errors (default 100)\n"
         "        --tst-timescale <f> scale test timeouts\n"
-        "        --blackplague       damage every npc every 5s (stress test)\n"
         "\n"
         "    -h  --help              print this help\n"
         "\n"
         "  More in doc/commands.md\n"
-        "\n",
-        arg0);
+        "\n");
     fflush(stdout);
 }
 

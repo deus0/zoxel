@@ -38,6 +38,8 @@ static void process_launch_musics(iter* it) {
 
 void import_musics(ecs* world) {
     zox_module(musics);
+    zox_launch_help("Audio",
+        "        --nomusic           no music\n");
     zox_components_musics(world);
     zox_systems_music(world);
     spawn_launch_arg(world, zox_lookup(world, "musics"), "--nomusic");

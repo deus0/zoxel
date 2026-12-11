@@ -3,7 +3,37 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 **Contents:** [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
+## 2026-12-12
+- [x] Core knows nothing above it: the player fixtures (controllers/tst/depreciated.c, declared into every module)
+  are gone, the 51 game tests below controllers that waited on the player live with the game (gam/zoxel/tst/<module>);
+  gpu counts and render_backend are graphics', the launch help each module's, platforms' pieces with their users,
+  clocks and timers the timing module, delay_event the events module. Core keeps the frame's time, names, colours.
+- [x] The module order is worked out every build (src/modules.h, module_deps.sh --write, 1.5s) from what modules use,
+  not a committed src/modules.c from 90s of trial compiles; games are modules on top (gam/<game>/_.h, own object).
+
 ## 2026-12-11
+- [x] Every module is its own object: the build writes each module's unit (main.c's start, the lower modules'
+  headers, its _.c) and main.c includes only headers; split_modules reads src/modules.c, no list. Found on the way:
+  61 functions and 7 variables other modules used were static (ui docks, streaming queues, test fixtures, vk_ctx,
+  mixer_lock), the queue macro made static functions, modules.c was stale (genetics before collections), and a
+  macro with a variant per #if branch (zox_lock_init) must stay unexpanded in a header. All 85 module builds link and
+  their suites pass; game, release, opengl, windows, web, android, zixel, zedit, zeland build.
+- [x] Parallel module builds broke each other: module_deps.sh wrote its module order manifest to
+  bsh/devops/module_dependencies.txt and deleted it on exit, so a second run read a half written or missing file (9 of
+  86 module builds failed in a parallel sweep, and a `headless` undeclared error from a cut short universe). The order
+  (each module may use those before it in src/modules.c) is written to the run's own temp folder; the file is gone.
+- [x] Module headers made from their own sources only: the old generator (the old build_headers.sh, component_interface.sh,
+  27s a build) included ~40 hand picked .c files into core's header, needed zox_core_implementation_visible and
+  zox_maths_implementation_visible guards in the files it included and hand written prototypes, and ignored build flags.
+  bsh/devops/header.c reads a module's _.c and its includes inside the module (milliseconds): defines and #ifs kept, so
+  one header fits every config, functions to prototypes, globals to externs, statics left out, no #include of project
+  files; a top level macro call is expanded by the preprocessor then kept by the same rules, a static function the
+  header calls kept static inline, so the module's sources need nothing. _, maths and transforms; web and android
+  generate them too. tst bsh/tools/test_headers.sh
+- [x] Module builds share their objects: each split module (bsh/devops/objects.sh split_modules: _, maths, transforms)
+  is compiled once per set of flags from a unit the build writes (defines, includes, the lower headers, its _.c), not
+  once per module build (zox_module_universe was in the cache key, flecs and core were rebuilt 85 times); a target links
+  the split modules its units include. All 85 module builds in 2.5 minutes. The build helpers moved to bsh/devops.
 - [x] Tabs didn't resize with their window: a tab strip kept the width it spawned with, hanging out of a narrower
   window and short of a wider one. One strip for every tabbed window (windows/ins/tabs.c spawn_window_tab_strip, the
   options' and the quest log's and gear's datagrids), its buttons spread by fun/tabs.c window_tabs_spread; as the

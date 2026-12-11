@@ -1,4 +1,4 @@
-static int2 datagrid_measure(uint length, byte label_font_size, byte2* cells_out) {
+int2 datagrid_measure(uint length, byte label_font_size, byte2* cells_out) {
     byte2 cells_size = byte2_single(4);
     const uint rows = (length + cells_size.x - 1) / cells_size.x;
     if (rows > cells_size.y) {
@@ -13,7 +13,7 @@ static int2 datagrid_measure(uint length, byte label_font_size, byte2* cells_out
     return calculate_grid_size(cells_size, frame_size.x, byte2_single(2 * ui_scale), byte2_single(4 * ui_scale));
 }
 
-static void spawn_datagrid_cells(ecs* world, entity grid, entity character, const entity* datas, uint dlength,
+void spawn_datagrid_cells(ecs* world, entity grid, entity character, const entity* datas, uint dlength,
     entity prefab_frame, entity prefab_icon, entity prefab_label, byte label_font_size, byte2 cells_size, entity icon_id)
 {
     const int2 position = int2_zero;

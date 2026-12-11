@@ -23,7 +23,7 @@ static void delete_camera_render_texture(ecs* world, entity camera) {
     }
 }
 
-static void update_render_texture_post_processing(ecs* world, entity app) {
+void update_render_texture_post_processing(ecs* world, entity app) {
     if (!zox_valid(app)) {
         return;
     }

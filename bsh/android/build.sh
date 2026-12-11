@@ -390,7 +390,7 @@ if [[ ! -d "${sdl_android}" ]]; then
     echo ""
     echo "SDL3 must be downloaded with:"
     echo ""
-    echo "  bash bsh/libs-download.sh --sdl3"
+    echo "  bash bsh/devops/libs-download.sh --sdl3"
     echo ""
     exit 1
 fi
@@ -581,6 +581,7 @@ mkdir -p "${jni_src_path}"
 mkdir -p "${jni_gam_path}"
 mkdir -p "${jni_flecs_path}"
 
+bash "${root}/bsh/devops/headers.sh"
 cp -a "${src_path}/." "${jni_src_path}/"
 cp -a "${gam_path}/." "${jni_gam_path}/"
 cp -a "${flecs_path}/." "${jni_flecs_path}/"
@@ -639,11 +640,12 @@ LOCAL_MODULE := main
 
 LOCAL_SRC_FILES := \\
 ${local_main_file} \\
-_/_.c \\
+$(cd "${root}" && source bsh/devops/objects.sh && { write_split_units "${jni_src_path}/units" && write_game_unit "${jni_src_path}/units" "${game_name}"; } | sed "s|^${jni_src_path}/||; s|\$| \\\\|")
 ../flecs/flecs.c
 
 LOCAL_C_INCLUDES := \\
 \$(LOCAL_PATH) \\
+\$(LOCAL_PATH)/.. \\
 \$(LOCAL_PATH)/../gam/${game_name} \\
 \$(LOCAL_PATH)/../flecs \\
 \$(LOCAL_PATH)/../SDL/include

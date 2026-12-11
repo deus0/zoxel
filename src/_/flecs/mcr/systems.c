@@ -209,7 +209,6 @@ static inline entity zox_system_entity(ecs* world, entity id, const char* name, 
 #define zox_world_of(stage) ((ecs*) ecs_get_world(stage))
 
 
-#ifdef zox_core_implementation_visible
 entity zox_systems[zox_max_systems];
 int zox_systems_count = 0;
 
@@ -222,4 +221,3 @@ void zox_system_on_new(ecs* world, entity system) {
 }
 
 zox_system_span zox_system_spans[zox_max_systems];
-#endif

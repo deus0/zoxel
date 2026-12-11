@@ -1,4 +1,4 @@
-static void scroll_virtual_list_rows(ecs* world, entity list, int rows);
+void scroll_virtual_list_rows(ecs* world, entity list, int rows);
 
 // Fit either axis's handle to the visible fraction and place it at the current scroll offset.
 static void layout_scrollbar_handle(ecs* world, entity handle, int2 size, int length, float fraction, byte horizontal) {

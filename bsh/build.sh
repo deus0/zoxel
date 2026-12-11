@@ -2,9 +2,9 @@
 set -euo pipefail
 
 # NOTE: Converts the shell flags into flags for our game code
-source bsh/get-compiler.sh
+source bsh/devops/get-compiler.sh
 # host_os, and archive helpers that work on each host
-source bsh/host.sh
+source bsh/devops/host.sh
 # windows host: installs the toolchain if missing (winget), puts it on the PATH
 source bsh/deps_windows.sh
 
@@ -418,9 +418,9 @@ if [[ "${window_lib}" == "sdl" && ${is_static} == "1" ]]; then
     [[ ${is_mesa} == "1" ]] && lib_args+=" --mesa"
     [[ ${is_glew} == "1" ]] && lib_args+=" --glew"
     [[ ${os} == "windows" && ${graphics_lib} == "vulkan" ]] && lib_args+=" --vulkan-windows"
-    bsh/libs-download.sh ${lib_args}
+    bsh/devops/libs-download.sh ${lib_args}
     echo "--------------------------------------------"
-    bsh/libs-compile.sh ${os} --${arc} ${lib_args}
+    bsh/devops/libs-compile.sh ${os} --${arc} ${lib_args}
     echo "--------------------------------------------"
     echo ""
 fi
@@ -454,56 +454,56 @@ echo "  Compiler : ${compiler}"
 echo "============================================================"
 echo ""
 
-source bsh/objects.sh
+source bsh/devops/objects.sh
 
 build_engine() {
     if [[ ${is_dev_syntax} == 1 && -z $module_name ]]; then
         ${compiler} ${cflags} ${sources} ${includes} ${dflags}
         return
     fi
-    local flags="${cflags} ${includes} ${dflags} -I. -Dzox_split_transforms"
+    local flags="${cflags} ${includes} ${dflags} -I."
+    # split modules and flecs don't read the target's defines: their objects are shared by every target
+    local shared_flags
+    shared_flags=$(sed -E 's/ -D(zox_module_universe|zox_game)=[^ ]*//g' <<< "$flags")
     local key
-    key=$(printf '%s\n' "${compiler}" "${flags}" "${sources}" "${libs}" | sha256sum)
+    key=$(printf '%s\n' "${compiler}" "${shared_flags}" "${libs}" | sha256sum)
     local cache="obj/${key%% *}"
+    local target="$cache/${target_name}"
     if [[ -n $module_name ]]; then
-        mkdir -p "$cache"
+        mkdir -p "$target"
         local generated
-        generated=$(mktemp "$cache/universe.XXXXXX")
+        generated=$(mktemp "$target/${module_name}.XXXXXX")
         if ! bash bsh/devops/module_deps.sh --universe "$module_name" > "$generated"; then
             rm -f "$generated"
             return 1
         fi
-        if cmp -s "$generated" "$cache/universe.h"; then
+        if cmp -s "$generated" "$target/${module_name}.h"; then
             rm "$generated"
         else
-            mv "$generated" "$cache/universe.h"
+            mv "$generated" "$target/${module_name}.h"
         fi
-        flags+=" -Isrc -I$cache"
+        flags+=" -Isrc -I$target"
     fi
-    bash bsh/build_headers.sh
+    bash bsh/devops/headers.sh
     if [[ $is_dev_syntax == 1 ]]; then
-        $compiler $flags $sources
+        $compiler $flags -Isrc $sources $(write_split_units "$cache/units")
         return
     fi
     compile_engine_objects
     local staged="${bin_path}.tmp.$$"
-    cp "${cache}/engine" "${staged}"
+    cp "${target}/engine" "${staged}"
     mv "${staged}" "${bin_path}"
 }
 
 # Probe the real module boundary using the selected game's compiler and flags.
 if [[ " $* " == *" --check-modules "* ]]; then
-    bash bsh/build_headers.sh
+    bash bsh/devops/headers.sh
     status=0
-    for module in _ transforms; do
-        module_includes=(defines.c includes.c)
-        [[ $module == _ ]] || module_includes+=(maths/_.h)
-        module_includes+=("$module/_.c")
-        if printf '#include "%s"\n' "${module_includes[@]}" |
-            ${compiler} ${cflags} ${includes} ${dflags} ${zox_extra_dflags-} -Isrc -fmax-errors=1 -x c -c -o /dev/null -; then
-            echo "+ Standalone compile passed [$module]"
+    for unit in $(write_split_units obj/units); do
+        if ${compiler} ${cflags} ${includes} ${dflags} ${zox_extra_dflags-} -Isrc -fmax-errors=1 -c "$unit" -o /dev/null; then
+            echo "+ Standalone compile passed [$unit]"
         else
-            echo "!! Standalone compile failed [$module]" >&2
+            echo "!! Standalone compile failed [$unit]" >&2
             status=1
         fi
     done

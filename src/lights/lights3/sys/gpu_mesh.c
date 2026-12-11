@@ -302,7 +302,7 @@ void chunk_gpu_relight_system(iter* it) {
 } zoxd_system(chunk_gpu_relight_system);
 
 #ifdef zox_tests
-static void (*test_gpu_chunk_dispatched)(ecs*, entity, entity, byte, const byte*);
+void (*test_gpu_chunk_dispatched)(ecs*, entity, entity, byte, const byte*);   // set by tests (vodes)
 
 // Snapshot the grid generation behind the command dispatched now; visible gpu meshes read that command this frame.
 static void capture_test_gpu_mesh_border(ecs* world, entity e, byte depth, const byte* grid) {
@@ -327,7 +327,7 @@ static void capture_test_gpu_mesh_border(ecs* world, entity e, byte depth, const
     }
 }
 #if defined(zox_opengl) && defined(zox_windows)
-static void (*test_chunk_draw)(entity, entity, entity, byte, float);
+void (*test_chunk_draw)(entity, entity, entity, byte, float);   // set by tests (block_break_player)
 #endif
 #endif
 

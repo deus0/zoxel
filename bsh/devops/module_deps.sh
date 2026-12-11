@@ -7,7 +7,7 @@ cd -- "$script_dir/../.."
 
 usage() {
     cat <<'EOF'
-usage: module_deps.sh [-h] [--list] [--write | --check | --check-isolation MODULE |
+usage: module_deps.sh [-h] [--list] [--write | --check-isolation MODULE |
                       --universe UNIVERSE] [--module MODULE]
 
 Report source-level module dependencies and generate the unity entry point.
@@ -15,8 +15,7 @@ Report source-level module dependencies and generate the unity entry point.
 options:
   -h, --help            show this help message and exit
   --list                list enrolled source modules, including core as _
-  --write               regenerate src/modules.c
-  --check               check src/modules.c for drift
+  --write               write src/modules.h, the modules in the order they use each other
   --check-isolation MODULE
                         validate an enrolled module and its closure
   --universe UNIVERSE   generate a standalone module include and import list
@@ -34,7 +33,7 @@ while (( $# )); do
             [[ $mode == report ]] || { usage >&2; exit 2; }
             mode=list
             ;;
-        --write|--check)
+        --write)
             [[ $mode == report ]] || { usage >&2; exit 2; }
             mode=${1#--}
             ;;
@@ -65,26 +64,15 @@ if [[ -n $module_filter && $mode != report ]]; then
 fi
 
 temporary=$(mktemp -d)
-manifest=bsh/devops/module_dependencies.txt
-created_manifest=0
-if [[ ! -f $manifest ]]; then
-    created_manifest=1
-    printf '_\n' > "$manifest"
-    ordered=("_")
-    while IFS= read -r line; do
-        if [[ $line =~ ^#include\ \"([a-zA-Z_][a-zA-Z_0-9]*)/_\.c\" ]]; then
-            module=${BASH_REMATCH[1]}
-            printf '%s' "$module" >> "$manifest"
-            for dependency in "${ordered[@]}"; do printf ' %s' "$dependency" >> "$manifest"; done
-            printf '\n' >> "$manifest"
-            ordered+=("$module")
-        fi
-    done < src/modules.c
-fi
-trap 'rm -rf -- "$temporary"; (( ! created_manifest )) || rm -f -- "$manifest"' EXIT
+trap 'rm -rf -- "$temporary"' EXIT
 
-scanner="$temporary/module_graph"
-"${CC:-cc}" -std=gnu99 -O2 "$script_dir/module_graph.c" -o "$scanner"
+# the scanner, kept built in obj (every build runs --write)
+scanner=obj/module_graph
+if [[ ! -x $scanner || $script_dir/module_graph.c -nt $scanner ]]; then
+    mkdir -p obj
+    "${CC:-cc}" -std=gnu99 -O2 "$script_dir/module_graph.c" -o "$scanner.$$"
+    mv "$scanner.$$" "$scanner"
+fi
 
 modules=()
 declare -A import_names=() import_seen=() known_modules=([_]=_)
@@ -137,81 +125,34 @@ scan_files() {
     done
 }
 
-first_error() {
-    local module=$1 log=$2 line
-    line=$(sed -nE 's/^([^[:space:]:]+):([0-9]+):[0-9]+: (fatal )?error: (.*)$/  '"$module"': \1:\2: \4/p' "$log" | sed -n '1p')
-    if [[ -z $line ]]; then line="  $module: $(tail -n 1 "$log")"; fi
-    printf '%s\n' "$line"
-}
-
-compile_order() {
-    local flags=(gcc -std=gnu99 -Werror=implicit-function-declaration -Werror=implicit-int
-        -fmax-errors=1 -Isrc -Iinc/flecs -Iext/sdl3/include
-        -Dzox_linux -Dzox_debug -Dzox_tests -Dzox_logs -Dzox_opengl -Dzox_sdl -Dzox_sdl3 -Dflecssource)
-    local header="$temporary/prefix.h"
-    printf '%s\n' '#include "defines.c"' '#include "includes.c"' '#include "_/_.c"' \
-        '#include "controllers/tst/depreciated.c"' '#include "maths/_.c"' > "$header"
-    includes=(maths)
-    declare -A pending=()
-    local module
-    for module in "${modules[@]}"; do [[ $module == maths ]] || pending[$module]=1; done
-    while (( ${#pending[@]} )); do
-        if ! "${flags[@]}" -x c-header "$header" -o "$header.gch" > "$temporary/prefix.log" 2>&1; then
-            printf 'the placed modules do not compile together:\n' >&2
-            cat "$temporary/prefix.log" >&2
-            exit 1
-        fi
-        local sorted=() pids=() probed=() ready=()
-        for module in "${modules[@]}"; do [[ -n ${pending[$module]:-} ]] && sorted+=("$module"); done
-        for module in "${sorted[@]}"; do
-            "${flags[@]}" -include "$header" -fsyntax-only "src/$module/_.c" > "$temporary/$module.log" 2>&1 &
-            pids+=("$!")
-            probed+=("$module")
-            if (( ${#pids[@]} == 4 )); then
-                local i
-                for i in "${!pids[@]}"; do
-                    if wait "${pids[$i]}"; then ready+=("${probed[$i]}"); fi
-                done
-                pids=()
-                probed=()
-            fi
-        done
-        local i
-        for i in "${!pids[@]}"; do
-            if wait "${pids[$i]}"; then ready+=("${probed[$i]}"); fi
-        done
-        if (( ${#ready[@]} == 0 )); then
-            printf 'no remaining module compiles after: %s\n' "${includes[${#includes[@]}-1]}" >&2
-            for module in "${sorted[@]}"; do first_error "$module" "$temporary/$module.log" >&2; done
-            exit 1
-        fi
-        includes+=("")
-        includes+=("${ready[@]}")
-        for module in "${ready[@]}"; do
-            printf '#include "%s/_.c"\n' "$module" >> "$header"
-            unset 'pending[$module]'
-        done
+# The order: each module after the modules it uses, worked out from their sources (the scanner's edges); modules
+#  using nothing come first. A loop (two modules using each other) has no order: --write stops on it.
+scan_files 0
+"$scanner" "$temporary/files" 0 "$temporary/manual_errors" > "$temporary/edges"
+awk -F'\t' '$1 != $2 && $1 != "_" && $2 != "_" && $3 != "data" { print $2, $1 }' "$temporary/edges" | sort -u > "$temporary/pairs"
+# a use of another module's global orders them too, unless it makes a loop (then it's a local of the same name)
+awk -F'\t' '$1 != $2 && $1 != "_" && $2 != "_" && $3 == "data" { print $2, $1 }' "$temporary/edges" | sort -u |
+    while read -r pair; do
+        grep -qxF "$pair" "$temporary/pairs" && continue
+        { cat "$temporary/pairs"; printf '%s\n' "$pair"; } | tsort > /dev/null 2>&1 && printf '%s\n' "$pair" >> "$temporary/pairs"
+        :
     done
-}
-
-generate() {
-    local name
-    printf '// Generated by bsh/devops/module_deps.sh.\n\n'
-    for name in "${includes[@]}"; do
-        if [[ $name == transforms ]]; then
-            printf '#ifdef zox_split_transforms\n#include "transforms/_.h"\n#else\n#include "transforms/_.c"\n#endif\n'
-        elif [[ -n $name ]]; then
-            printf '#include "%s/_.c"\n' "$name"
-        else
-            printf '\n'
-        fi
-    done
-    printf '\nvoid import_zox(ecs* world) {\n    zox_module(zox);\n'
-    for name in "${imports[@]}"; do
-        if [[ -n $name ]]; then printf '    zox_add_module(%s);\n' "$name"; else printf '\n'; fi
-    done
-    printf '}\n'
-}
+if ! tsort "$temporary/pairs" > "$temporary/sorted" 2> "$temporary/loops" && [[ $mode == write ]]; then
+    printf '%s\n' 'modules use each other in a loop, so they have no order:' >&2
+    grep -v 'input contains a loop' "$temporary/loops" | sed 's/^tsort: /  /' | sort -u >&2
+    exit 1
+fi
+order=()
+for module in "${modules[@]}"; do grep -qx "$module" "$temporary/sorted" || order+=("$module"); done
+while IFS= read -r module; do [[ -z ${known_modules[$module]:-} || $module == _ ]] || order+=("$module"); done < "$temporary/sorted"
+# each module may use the modules before it
+manifest=$temporary/declared
+printf '_\n' > "$manifest"
+for i in "${!order[@]}"; do
+    printf '%s _' "${order[$i]}" >> "$manifest"
+    for ((j = 0; j < i; j++)); do printf ' %s' "${order[$j]}" >> "$manifest"; done
+    printf '\n' >> "$manifest"
+done
 
 if [[ $mode == universe || $mode == check-isolation ]]; then
     isolated=0
@@ -222,56 +163,24 @@ if [[ $mode == universe || $mode == check-isolation ]]; then
     fi
     scan_files "$isolated"
     "$scanner" "$temporary/files" "$isolated" "$temporary/manual_errors" \
-        "$mode" "$target" "$manifest" "$temporary/imports" src/modules.c
+        "$mode" "$target" "$manifest" "$temporary/imports" /dev/null
     exit 0
 fi
 
-compile_order
 if [[ $mode == report ]]; then
-    : > "$temporary/order"
     printf '_\n' > "$temporary/order"
-    for module in "${includes[@]}"; do [[ -z $module ]] || printf '%s\n' "$module" >> "$temporary/order"; done
-    scan_files 0
+    printf '%s\n' "${order[@]}" >> "$temporary/order"
     "$scanner" "$temporary/files" 0 "$temporary/manual_errors" "$temporary/order" "$module_filter"
     exit 0
 fi
 
-scan_files 0
-"$scanner" "$temporary/files" 0 "$temporary/manual_errors" > "$temporary/edges"
-declare -A runtime=()
-while IFS=$'\t' read -r consumer provider kind name path line; do
-    if [[ $kind != symbol && $consumer != _ && $provider != _ && -n ${known_modules[$consumer]:-} && -n ${known_modules[$provider]:-} ]]; then
-        runtime[$consumer]="${runtime[$consumer]:-} $provider"
-    fi
-done < "$temporary/edges"
-pending=()
-for module in "${includes[@]}"; do [[ -z $module ]] || pending+=("$module"); done
-imports=(core)
-declare -A starts=()
-for i in "${!includes[@]}"; do [[ -n ${includes[$i]} ]] || starts[${includes[$((i + 1))]:-}]=1; done
-while (( ${#pending[@]} )); do
-    selected=
-    for module in "${pending[@]}"; do
-        blocked=0
-        for provider in ${runtime[$module]:-}; do
-            for other in "${pending[@]}"; do [[ $provider != "$other" ]] || blocked=1; done
-        done
-        if (( ! blocked )); then selected=$module; break; fi
-    done
-    if [[ -z $selected ]]; then
-        printf 'unresolved registration dependencies: %s\n' "${pending[*]}" >&2
-        exit 1
-    fi
-    [[ -z ${starts[$selected]:-} ]] || imports+=("")
-    imports+=("${import_names[$selected]}")
-    remaining=()
-    for module in "${pending[@]}"; do [[ $module == "$selected" ]] || remaining+=("$module"); done
-    pending=("${remaining[@]}")
-done
-generate > "$temporary/generated"
-if [[ $mode == write ]]; then
-    cmp -s "$temporary/generated" src/modules.c || cp "$temporary/generated" src/modules.c
-elif ! cmp -s "$temporary/generated" src/modules.c; then
-    printf '%s\n' 'src/modules.c is stale. Run bsh/devops/module_deps.sh --write' >&2
-    exit 1
-fi
+# src/modules.h (main.c): each module's header in order, then their imports in it
+{
+    printf '// Generated by bsh/devops/module_deps.sh --write, every build: the modules in the order they use each other\n'
+    printf '#pragma once\n\n'
+    for module in "${order[@]}"; do printf '#include "%s/_.h"\n' "$module"; done
+    printf '\nstatic inline void import_zox(ecs* world) {\n    zox_module(zox);\n    zox_add_module(core);\n'
+    for module in "${order[@]}"; do printf '    zox_add_module(%s);\n' "${import_names[$module]}"; done
+    printf '}\n'
+} > "$temporary/generated"
+cmp -s "$temporary/generated" src/modules.h || mv "$temporary/generated" src/modules.h

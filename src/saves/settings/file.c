@@ -5,7 +5,7 @@ byte is_log_load_settings = 0;
 byte has_loaded = 0;
 
 // The pathing module owns platform config locations; --nosaves uses its temporary saves root.
-static const char* get_settings_file(const char *app_name) {
+const char* get_settings_file(const char *app_name) {
     static char final_path[2048];
     char base_path[1024];
     get_config_directory(app_name, base_path, sizeof(base_path));

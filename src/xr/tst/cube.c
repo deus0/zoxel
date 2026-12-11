@@ -23,7 +23,7 @@ typedef struct { float4 x, y, z, w; } float4x4;
 #include "math.c"
 #include "opengl.c"
 
-static void zox_log(const char *format, ...)
+void zox_log(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
@@ -31,7 +31,7 @@ static void zox_log(const char *format, ...)
     va_end(args);
 }
 
-static void zox_loge(const char *format, ...)
+void zox_loge(const char *format, ...)
 {
     va_list args;
     va_start(args, format);

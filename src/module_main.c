@@ -1,10 +1,13 @@
+// The entry point of a module build only (bash bsh/build.sh zoxel --module <module>, bsh/tst.sh all --module): one
+//  module and the modules it uses, tested alone. The game's is main.c.
+//  - <module>.h, its universe: the build writes it (module_deps.sh --universe) beside the target, the headers of the
+//    modules it uses and their imports (import_zox)
 #include "defines.c"
 #include "includes.c"
 #include "_/_.h"
-#ifdef zox_tests
-#include "controllers/tst/depreciated.c"
-#endif
-#include "universe.h"
+#define zox_module_universe_quote(x) #x
+#define zox_module_universe_file(x) zox_module_universe_quote(x.h)
+#include zox_module_universe_file(zox_module_universe)
 
 int main(int argc, char* argv[]) {
     ecs* world = zox_ecs(argc, argv);

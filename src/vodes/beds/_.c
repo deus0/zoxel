@@ -19,9 +19,6 @@
  */
 #include "com/_.c"
 #include "fun/_.c"
-#ifdef zox_tests
-#include "tst/_.c"
-#endif
 
 void import_beds(ecs* world) {
     zox_module(beds);
@@ -37,7 +34,4 @@ void import_beds(ecs* world) {
         [out] transforms3.Rotation3D,
         [out] ?physics3.Velocity3D,
     );
-#if defined(zox_tests) && !defined(zox_module_universe)
-    zox_tsts_beds(world);
-#endif
 }

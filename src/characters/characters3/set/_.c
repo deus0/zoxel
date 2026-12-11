@@ -1,3 +1,4 @@
+#include "cpu_tier.c"
 // int characters_count = 0;
 
 int spawn_characters3D_count = 8;

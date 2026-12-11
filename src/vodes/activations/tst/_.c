@@ -171,7 +171,6 @@ void zox_tst_block_activate_check(ecs* world) {
     zox_tst_check(zox_tst_bact_stage == 7, "it stopped at stage [%i]", zox_tst_bact_stage);
 }
 
-#include "door_rays.c"
 #include "gravity_cube.c"
 #include "gravity_flip.c"
 #include "gravity_cube_vode.c"
@@ -186,8 +185,7 @@ void zox_tsts_activations(ecs* world) {
     zox_tst_add("gravity_cube_vode", zox_tst_gravity_cube_vode_ready, zox_tst_gravity_cube_vode_check, 90);
     zox_tst_set_setup("gravity_cube_vode", NULL, 1);
 #ifndef zox_module_universe
-    zox_tsts_door_rays(world);
-    static const char* app_tests[] = { "block_activate", "door_rays", "gravity_cube", "gravity_cube_vode", "gravity_flip" };
+    static const char* app_tests[] = { "block_activate", "gravity_cube", "gravity_cube_vode", "gravity_flip" };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
     }

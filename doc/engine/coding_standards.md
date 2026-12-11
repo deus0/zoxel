@@ -493,8 +493,9 @@ Always use the lowest module possible. A test never goes higher just because it 
 - no player needed: use a world of its own (`zox_tst_world_ready`, in `terrains/voxel/tst/world_only.c`), its direct
   all-air chunk (`zox_tst_air_chunk`), or a bare body (Position3D, Bounds3D, Velocity3D) for physics. Add a streamer only
   when streaming itself is part of the test
-- a player needed: `zox_tst_player_spawn_ready` and `zox_tst_player_character` are declared in `src/controllers/tst/depreciated.c`, so a
-  lower module waits on the player the game spawns without seeing `CharacterLink`
+- a player needed: it plays the game, so it's a game test: `gam/zoxel/tst/<module it tests>/`, with the player fixtures
+  (`zox_tst_player_spawn_ready`, `zox_tst_player_character`, `zox_tst_void_setup`, `src/controllers/tst`). A module
+  never reaches up to them; no players at all is `zox_tst_world_setup` (players)
 - needing something from a higher module (i.e. `town_at`): the lowest module that sees it, or split the test
 
 `controllers/tst` is for controller tests only: input driving the player, the camera, the menus.

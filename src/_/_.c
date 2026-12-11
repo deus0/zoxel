@@ -5,7 +5,6 @@
     #endif
 #endif
 #include "../includes.c"
-#define zox_core_implementation_visible
 
 /*
  * +----------------------------------------------------------+
@@ -19,7 +18,6 @@
 #include "dat/_.c"
 #include "flecs/_.c"
 #include "types/_.c"
-#include "platforms/_.c"
 // Globals
 byte zox_disable_process_skips = 0;
 
@@ -53,11 +51,12 @@ void initialize_zox(ecs* world) {
 
 // Core
 #include "com/_.c"
+#include "dat/color.c"
+#include "dat/color_rgb.c"
 #include "fun/_.c"
-#include "timing/_.c"
+#include "time/_.c"
 #include "sys/_.c"
 #include "args/_.c"
-#include "events/_.c"
 #include "tst/_.c"
 
 void import_core(ecs* world) {
@@ -66,10 +65,9 @@ void import_core(ecs* world) {
     zox_components_core(world);
     zox_systems_core(world);
     initialize_tst(world);
-    zox_add_module(timing);
+    initialize_time_core(world);
     zox_add_module(args);
     initialize_tst_args(world);
-    zox_add_module(events);
 #ifdef zox_tests
     zox_tsts_flecs(world);
 #endif

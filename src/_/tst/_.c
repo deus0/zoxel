@@ -47,6 +47,18 @@ byte zox_tst_progress_used = 0;
 double zox_tst_progress_longest = 0;   // longest no progress wait, logged at the end to tune the stall
 // logs what it's waiting for every few seconds, so a slow test doesn't look hung
 double zox_tst_heartbeat_seconds = 5;
+
+// what modules add to the "still waiting" line (graphics: its live gpu counts): each writes into text, returns its length
+typedef int (*zox_tst_status_fun)(char* text, int size);
+#define zox_tst_statuses_max 8
+zox_tst_status_fun zox_tst_statuses[zox_tst_statuses_max];
+int zox_tst_statuses_count = 0;
+
+void zox_tst_add_status(zox_tst_status_fun fun) {
+    if (zox_tst_statuses_count < zox_tst_statuses_max) {
+        zox_tst_statuses[zox_tst_statuses_count++] = fun;
+    }
+}
 double zox_tst_started_time = 0;
 double zox_tst_heartbeat_time = 0;
 
@@ -207,7 +219,14 @@ void zox_tst_update(ecs* world) {
     }
     if (zox_current_time - zox_tst_heartbeat_time > zox_tst_heartbeat_seconds) {
         zox_tst_heartbeat_time = zox_current_time;
-        zox_log("[tst] still waiting [%.0fs] for: %s (gpu buffers [%i] freed [%i] textures [%i])", zox_current_time - zox_tst_started_time, zox_tst_waiting, zox_gpu_buffers_live, zox_gpu_buffers_freed, zox_gpu_textures_live);
+        char status[256] = "";
+        int length = 0;
+        for (int i = 0; i < zox_tst_statuses_count && length < (int) sizeof(status) - 4; i++) {
+            length += snprintf(status + length, sizeof(status) - length, i ? ", " : " (");
+            length += zox_tst_statuses[i](status + length, sizeof(status) - length);
+        }
+        if (length) snprintf(status + length, sizeof(status) - length, ")");
+        zox_log("[tst] still waiting [%.0fs] for: %s%s", zox_current_time - zox_tst_started_time, zox_tst_waiting, status);
     }
     if (zox_current_time > zox_tst_active->timeout * zox_tst_timescale) {
         zox_tst_fails++;

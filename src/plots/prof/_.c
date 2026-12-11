@@ -71,14 +71,14 @@ void zox_systems_profiler(ecs* world) {
     zox_system_1(
         system_time_add_system,
         zoxp_dbg_begin,
-        [in] timing.SystemDeltaCache,
+        [in] core.SystemDeltaCache,
         [out] plots.DoubleData
     );
     // logs a SystemDeltaCache too high
     zox_system_1(
         system_delta_log_system,
         zoxp_dbg_begin,
-        [in] timing.SystemDeltaCache
+        [in] core.SystemDeltaCache
     );
     // the highest DoubleDataMax of all systems
     zox_system(

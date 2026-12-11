@@ -1,18 +1,14 @@
 // A world for tests that need no player: an explicit realm and terrain, with no app or game startup
 //  - nothing streams until the test spawns a streamer (spawn_streamer, StreamerLevel 1) or a camera with one
 //  - its seed: zox_tst_seed, else 666
-//  - register the test with zox_tst_set_setup(name, NULL, 1), or zox_tst_world_setup for no player at all
+//  - register the test with zox_tst_set_setup(name, NULL, 1), or zox_tst_world_setup (players) for no player at all
 //  - the explicit fixture owns its biome, blocks and models; generated-content integration uses
 //    zox_tst_generated_world_ready instead
 int zox_tst_world_frames = 0;
 entity zox_tst_world_realm = 0;
 entity zox_tst_world_terrain = 0;
 
-void zox_tst_world_setup() {
-    zox_is_players = 0;
-}
-
-static void zox_tst_world_folder(ecs* world, entity realm) {
+void zox_tst_world_folder(ecs* world, entity realm) {
     char home_path[max_path_characters];
     get_home_directory(home_path, sizeof(home_path));
     char* game_path = join_paths(home_path, game_name);

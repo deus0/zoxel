@@ -66,7 +66,6 @@
 #define zox_type_children 53
 #define zox_type_end 54
 
-#ifdef zox_core_implementation_visible
 const char* zox_type_labels[] = {
     "none",
     "tag",
@@ -134,6 +133,3 @@ const char* zox_type_labels[] = {
     "children",
 };
 
-#else
-extern const char* zox_type_labels[];
-#endif

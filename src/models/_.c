@@ -81,6 +81,8 @@ static void process_launch_models(iter* it) {
 
 void import_models(ecs* world) {
     zox_module(models);
+    zox_launch_help("Game",
+        "        --nominivoxes       no block voxes (--noblockvoxes)\n");
     zox_module_dispose(dispose_models);
     zox_components_models(world);
     zox_systems_models(world);

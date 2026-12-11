@@ -65,6 +65,8 @@ static void gpu_restore_rendering_event(iter* it) {
 
 void import_rendering(ecs* world) {
     zox_module(rendering);
+    zox_launch_help("Game",
+        "        --fog <n>           the Fog setting, 0 to 1 (i.e. 0.03 to see far)\n");
     zox_on_add(gpu_dispose_rendering_event, [none] apps.GpuDispose);
     zox_on_add(gpu_restore_rendering_event, [none] apps.GpuRestore);
     zox_gpu_share_block("RenderView", zox_render_view_binding);

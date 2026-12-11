@@ -6,4 +6,5 @@
 #include "fun/_.c"
 
 #include "fun/web.c"
+#include "threads.c"
 #include "init.c"

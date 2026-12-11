@@ -69,7 +69,7 @@ static xr_eye xr_eyes[2];
 #include "input.c"
 #include "time.c"
 
-static int xr_begin() {
+int xr_begin() {
     if (!xr_graphics_begin()) {
         zox_loge("[XR] graphics setup failed");
         return 0;

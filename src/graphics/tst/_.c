@@ -129,6 +129,13 @@ static void zox_tst_image_files_check(ecs* world) {
     zox_tst_check(z + 4 <= idat_length && zox_tst_png_u32(&idat[z]) == ((b << 16) | a), "its adler32 is wrong");
 }
 
+// the live gpu counts on the tests' "still waiting" line
+int zox_tst_graphics_status(char* text, int size) {
+    return snprintf(text, size, "gpu buffers [%i] freed [%i] textures [%i]",
+        zox_gpu_buffers_live, zox_gpu_buffers_freed, zox_gpu_textures_live);
+}
+
 void zox_tsts_graphics() {
+    zox_tst_add_status(zox_tst_graphics_status);
     zox_tst_add("image_files", zox_tst_image_files_ready, zox_tst_image_files_check, 10);
 }

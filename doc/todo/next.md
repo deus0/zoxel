@@ -1,23 +1,13 @@
 # Zox Next
 
-Builds:
-- Every module should have their own .o file
-	- for modular testing
-	- fix the header generator
-- rename universe.h to <module_name>.h
-- module_main.c needs a doc at top that says its only used for module binaries
-- remove zox_core_implementation_visible
-- remove module_dependencies.txt
-	
-Refactors:
-- move folders out of core
-	- platforms, into platforms module
-	- timing
-	- events
-- cleanup old / dead code
+Refactors (after the build work, before the test work: healthy code first):
+- cleanup old / dead code: only code already implemented another way (a duplicate), not unfinished work (neurals, 2D)
 
 Tests:
-- remove controllers/tst/depreciated.c
+- the test level never shrinks the terrain: tst.sh adds --tiny to every test, which counts as a size from the
+	command line, so zox_tst_level_terrain keeps lod far 3, y 3 (63 chunks; held_item 145s of cpu on a core). A fix
+	lets it shrink --tiny (far 1, y 1); xr_sim_eyes then fails (its ground under the horizon): check what each test
+	needs before applying it
 - gpu restore should register both opengl / vulkan as tests
 	- the binary / shard needs to respond to this when building
 - cleanup tst folder, each module should make a sub folder with its test output

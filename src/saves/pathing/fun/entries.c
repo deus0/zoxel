@@ -11,7 +11,7 @@ static int compare_directory_entries(const void* a, const void* b) {
         strcmp(x->path, y->path) : y->directory - x->directory;
 }
 
-static DirectoryEntry* get_directory_entries(const char* folder, size_t* count) {
+DirectoryEntry* get_directory_entries(const char* folder, size_t* count) {
     *count = 0;
     DIR* dir = opendir(folder);
     if (!dir) {

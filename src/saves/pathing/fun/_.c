@@ -11,7 +11,7 @@
 #include "io_macros.c"
 #include "game.c"
 
-static int ends_with(const char *str, const char *suffix) {
+int ends_with(const char *str, const char *suffix) {
     if (!str || !suffix) return 0;
     size_t len_str = strlen(str);
     size_t len_suf = strlen(suffix);

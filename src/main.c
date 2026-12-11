@@ -1,10 +1,7 @@
 #include "defines.c"
 #include "includes.c"
 #include "_/_.h"
-#ifdef zox_tests
-#include "controllers/tst/depreciated.c"
-#endif
-#include "modules.c"
+#include "modules.h"
 
 #include zox_nexus_game
 int main(int argc, char* argv[]) {
@@ -26,7 +23,7 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
     if (launch_help) {
-        zox_add_module(core);
+        zox_add_module(zox);    // every module adds its launch help as it's imported
         run_launch_help(world, argv[0]);
         return EXIT_SUCCESS;
     }

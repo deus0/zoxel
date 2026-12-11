@@ -35,6 +35,8 @@ static void process_launch_sounds(iter* it) {
 
 void import_sounds(ecs* world) {
     zox_module(sounds);
+    zox_launch_help("Audio",
+        "        --nosounds          no sound effects (--nosound)\n");
     spinlock_init(&mixer_lock);
     zox_components_sounds(world);
     zox_systems_sounds(world);

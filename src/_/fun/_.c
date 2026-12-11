@@ -31,3 +31,7 @@ static inline color_rgb color_rgb_flip(color_rgb c) {
 void zero_memory(void* pointer, size_t size) {
     memset(pointer, 0, size);
 }
+
+#include "entity_names.c"
+#include "color.c"
+#include "color_rgb.c"

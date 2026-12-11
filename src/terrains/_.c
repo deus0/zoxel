@@ -15,6 +15,11 @@
 
 void import_terrains(ecs* world) {
     zox_module(terrains);
+    zox_launch_help("Game",
+        "        --tiny              terrain stream distance 3, height 3\n"
+        "        --medium            terrain stream distance 6, height 3\n"
+        "        --large             terrain stream distance 12, height 4\n"
+        "        --vertical <n>      terrain stream height n, the land scaled with it\n");
     zox_add_module(voxel_terrains);
     zox_add_module(poly_terrains);
 #ifdef zox_tests

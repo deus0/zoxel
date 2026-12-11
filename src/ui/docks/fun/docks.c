@@ -27,7 +27,7 @@ static entity4 docks_find_except(ecs* world, entity canvas, entity excluded) {
     return docks;
 }
 
-static entity4 docks_find(ecs* world, entity canvas) {
+entity4 docks_find(ecs* world, entity canvas) {
     return docks_find_except(world, canvas, 0);
 }
 
@@ -60,7 +60,7 @@ static void dock_hide_preview(ecs* world, entity canvas, entity drag) {
     }
 }
 
-static void dock_close(ecs* world, entity canvas, entity element) {
+void dock_close(ecs* world, entity canvas, entity element) {
     if (zox_valid(canvas) && zox_has(canvas, Canvas)) {
         dock_hide_preview(world, canvas, zox_get_link(world, element, DockDragLink));
     }

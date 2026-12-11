@@ -285,7 +285,7 @@ static byte zox_tst_meshing_face_direction(ecs* world, const zox_tst_mesh_face* 
     return 255;
 }
 
-static void zox_tst_meshing_underside_light(ecs* world, entity terrain, const zox_tst_mesh_face* face, void* data) {
+void zox_tst_meshing_underside_light(ecs* world, entity terrain, const zox_tst_mesh_face* face, void* data) {
     (void) world;
     (void) terrain;
     (void) data;

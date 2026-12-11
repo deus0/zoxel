@@ -4,10 +4,10 @@
 //  - spawned in a system the new entities' components aren't there yet (deferred), so the 3D ones spawned this frame
 //    are remembered (ui3_spawned): their children, spawned the same frame, find them 3D
 #define ui3_spawned_max 1024
-static entity ui3_spawned[ui3_spawned_max];
-static double ui3_spawned_time[ui3_spawned_max];
+entity ui3_spawned[ui3_spawned_max];
+double ui3_spawned_time[ui3_spawned_max];
 static int ui3_spawned_next = 0;
-static double ui3_spawned_last = -1;     // when one was last remembered: none this frame, no search (2D's spawns)
+double ui3_spawned_last = -1;     // when one was last remembered: none this frame, no search (2D's spawns)
 
 static inline void ui3_spawned_add(entity e) {
     ui3_spawned_last = zox_current_time;

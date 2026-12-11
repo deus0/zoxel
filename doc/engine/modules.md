@@ -1,25 +1,61 @@
 # Engine modules
 
-A top-level module owns one build object. Its submodules share that object and have their own public headers so their interfaces can be reviewed separately. For example, the transforms header includes hierarchy, layouts, transforms2 and transforms3. Layouts includes containers. [Transforms interface](../../src/transforms/_.h)
+A top-level module owns one build object and one public header, `<module>/_.h`, its submodules included (transforms'
+header has hierarchy, layouts, transforms2 and transforms3). [Transforms interface](../../src/transforms/_.h)
 
-## Generating interfaces
+## Generated headers
 
-Edit declarations and function definitions in their owning source files. Run `bash bsh/build_headers.sh` to regenerate the headers for the foundation and transforms trees. The desktop build also runs this script. Generated headers identify the script on their first line. An unchanged header keeps its timestamp.
+`bash bsh/devops/headers.sh` writes every module's header; every build runs it (desktop, web, android), it takes milliseconds, and an unchanged header keeps its timestamp. Headers are
+not in git: edit the module's sources. [Header generator](../../bsh/devops/header.c)
 
-The component scan expands the Zoxel declaration macros. A value component exports its value type and shared ID. A custom component exports the struct and its shared ID. A tag exports the tag and ID declarations.
+The generator reads the module's `_.c` and the files it includes from inside the module, nothing else, and keeps:
 
-The function scan asks GCC for signatures from the foundation and transforms sources in the generator's baseline configuration. It emits a prototype in the owning header when another module or game source names the function. Function pointer assignments count as references. Static functions remain local. The scan uses source identifiers, so macro-built call names and platform-specific branches need explicit verification when migrating a module. The generator emits typedefs required by the prototypes, including callback types. [Header generator](../../bsh/build_headers.sh)
+| In the source | In the header |
+|---|---|
+| `#define`, `#if`.. `#endif`, `#include <system>` | as they are, so one header fits every build config |
+| `typedef`, `struct`, `enum` | as they are |
+| `static inline` functions, `static const` values | as they are |
+| a function | its prototype |
+| a global (`__thread` too) | an `extern`, its initializer taken out |
+| a `static` function or variable | left out: private to the module (a `static` function the header calls is kept, `static inline`) |
+| a macro call at the top (`zoxc_byte(Foo);`) | expanded (flecs' macros and the lower modules' headers), then by these rules, under a `// zoxc_byte(Foo);` line |
 
-Run `bash bsh/tools/test_component_headers.sh` to exercise component moves, type changes and a separate caller whose function signature changes. Run `bash bsh/tst.sh transform_hierarchy` to exercise the linked game.
+A module's sources need nothing for their header. A header has no `#include` of project files: whoever includes it
+includes the lower modules' headers first (main.c: `defines.c`, `includes.c`, `_/_.h`, then the modules).
+
+## Module objects
+
+Every module compiles on its own: core, then the modules in the order they use each other (`src/modules.h`, written every
+build by `module_deps.sh --write` from the scanner's inferred dependencies; `split_modules` in
+[objects.sh](../../bsh/devops/objects.sh)). The build writes each one's unit (`obj/<key>/units/maths.c`): `defines.c`,
+`includes.c`, core's header, the headers of the modules before it, then its `_.c`; the
+module's own files stay as they are. `main.c` and a module build's universe include only headers. A target links the
+modules its units include the headers of (their `.d` files). Module objects are shared by every target with the same
+flags (`obj/<key>/`); a target's own unit and link sit in `obj/<key>/<target>/`, and so does a module that reads
+`zox_module_universe` or `zox_game`.
+
+What a module shares has to be public: a `static` function or variable another module uses isn't `static`, and a
+`static inline` function using the module's `static` state stays private to it.
+
+Run `bash bsh/tools/test_headers.sh` to check the generator on a probe module: what its header keeps and leaves out,
+and a second unit linking against it.
 
 ## Build state and the next split
 
-Keep engine compilation in the existing Bash build and let the compiler report dependencies. When changing the build, count both the tools a contributor must install and the project-specific code they must maintain. Header generation currently requires Bash, GCC and Python 3 with its standard library.
+Keep engine compilation in the existing Bash build and let the compiler report dependencies. When changing the build,
+count both the tools a contributor must install and the project-specific code they must maintain. Header generation
+needs a C compiler, nothing else.
 
-The desktop build caches `core.o`, `transforms.o`, `main.o` and library objects under `obj/<build-key>/`. Each object defines its own module's component IDs (in its com/_.c); others see them as `extern` through the generated headers. Dependency files track included source and header changes. [Bash object build](../../bsh/objects.sh)
+The desktop build caches `core.o`, `maths.o`, `transforms.o` and flecs under `obj/<build-key>/`, a target's `main.o` in its folder. Each object
+defines its own module's component IDs (in its com/_.c); others see them as `extern` through the generated headers.
+Dependency files track included source and header changes. [Bash object build](../../bsh/devops/objects.sh)
 
-Run `bash bsh/build.sh zoxel --opengl --logs --check-modules` to compile each module entry point independently with the selected target flags. Transforms consumes the foundation header during this check. Each failure reports its first compiler error and the command exits unsuccessfully if either module fails. Linking and incremental rebuild behavior are separate checks.
+Run `bash bsh/build.sh zoxel --opengl --logs --check-modules` to compile each module entry point independently with the
+selected target flags (the units the build writes). Each failure reports its first
+compiler error and the command exits unsuccessfully if either module fails. Linking and incremental rebuild behavior
+are separate checks.
 
-To finish the split, start with the foundation. Export the globals other modules access using extern declarations. Put shared macros and inline helpers where callers can see their definitions. Check any function-local static state before sharing an inline definition across translation units.
+A new module needs nothing listed: a folder with a `_.c` and its import, the build orders and compiles it.
 
-Compile the foundation entry point once with the target's flags and have the unity entry point consume its header. Then do the same for transforms, keeping its submodules in the parent object. Verify symbol ownership with the linker and run the module tests. Change a private function body and confirm only the owning object recompiles before linking. Repeat with no edits and confirm compilation and linking are skipped. Repeat the build for the supported target configurations before extending the split to other modules.
+A game (`gam/<game>`) is a module on top: its header `gam/<game>/_.h` is generated too, and its unit (every module's
+header, then its `_.c`) compiles in the target's folder; `main.c` includes its header (`zox_nexus_game`).

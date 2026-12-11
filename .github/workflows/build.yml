@@ -131,7 +131,7 @@ jobs:
           path: |
             ext
             lib
-          key: libs-linux_x64-${{ hashFiles('bsh/libs-download.sh', 'bsh/libs-compile.sh', 'bsh/deps.sh') }}
+          key: libs-linux_x64-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
       - name: cache flecs
         uses: actions/cache@v5
         with:
@@ -229,7 +229,7 @@ jobs:
             and/sdk
             and/gradle
             ext
-          key: android-${{ hashFiles('bsh/android/prepare.sh', 'bsh/libs-download.sh', 'bsh/xr.sh') }}
+          key: android-${{ hashFiles('bsh/android/prepare.sh', 'bsh/devops/libs-download.sh', 'bsh/xr.sh') }}
       - name: cache gradle
         uses: actions/cache@v5
         with:
@@ -248,7 +248,7 @@ jobs:
           path: and/cache/shaderc/*/*/libshaderc.a
           key: shaderc-${{ hashFiles('bsh/android/prepare.sh', 'bsh/android/shaderc.sh') }}
       - name: sdl3
-        run: bash bsh/libs-download.sh --sdl3
+        run: bash bsh/devops/libs-download.sh --sdl3
       - name: sdk, ndk, gradle
         run: bash bsh/android/prepare.sh
       - name: build emulator tests
@@ -331,7 +331,7 @@ jobs:
       matrix:
         include:
           # vulkan first, the flagship (doc/features/vulkan.md): their zips carry shaderc beside the binary
-          #  windows' own libs (its vulkan loader's import lib, headers and shaderc are msys2's, bsh/libs-download.sh)
+          #  windows' own libs (its vulkan loader's import lib, headers and shaderc are msys2's, bsh/devops/libs-download.sh)
           - target: windows_x64_vulkan
             runner: ubuntu-latest
             deps: --windows --vulkan
@@ -376,7 +376,7 @@ jobs:
           path: |
             ext
             lib
-          key: libs-${{ matrix.libs || matrix.target }}-${{ hashFiles('bsh/libs-download.sh', 'bsh/libs-compile.sh', 'bsh/deps.sh') }}
+          key: libs-${{ matrix.libs || matrix.target }}-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
       - name: cache flecs
         uses: actions/cache@v5
         with:
@@ -421,7 +421,7 @@ jobs:
             and/sdk
             and/gradle
             ext
-          key: android-${{ hashFiles('bsh/android/prepare.sh', 'bsh/libs-download.sh', 'bsh/xr.sh') }}
+          key: android-${{ hashFiles('bsh/android/prepare.sh', 'bsh/devops/libs-download.sh', 'bsh/xr.sh') }}
       - name: cache gradle
         uses: actions/cache@v5
         with:
@@ -440,7 +440,7 @@ jobs:
           path: and/cache/shaderc/*/*/libshaderc.a
           key: shaderc-${{ hashFiles('bsh/android/prepare.sh', 'bsh/android/shaderc.sh') }}
       - name: sdl3
-        run: bash bsh/libs-download.sh --sdl3
+        run: bash bsh/devops/libs-download.sh --sdl3
       - name: sdk, ndk, gradle
         run: bash bsh/android/prepare.sh
       # signs with the repo's keystore if its secrets are set (doc/devops.md), else android.sh makes a new key

@@ -19,17 +19,17 @@ static void virtual_list_row_unlinked(ecs* world, entity row, entity target) {
     }
 }
 
-static void scroll_virtual_list_rows(ecs* world, entity list, int rows) {
+void scroll_virtual_list_rows(ecs* world, entity list, int rows) {
     zox_setv(list, ListScrollRows, rows);
     zox_add(list, Dirty);
 }
 
-static void scroll_virtual_list_fraction(ecs* world, entity list, float fraction) {
+void scroll_virtual_list_fraction(ecs* world, entity list, float fraction) {
     zox_setv(list, ListScrollFraction, float_min(1, float_max(0, fraction)));
     zox_add(list, Dirty);
 }
 
-static int virtual_list_start(ecs* world, entity list, int count, int anchor) {
+int virtual_list_start(ecs* world, entity list, int count, int anchor) {
     const int max_start = int_max(0, count - zox_getv(list, ListVisible));
     int start = int_max(0, anchor);
     if (zox_has(list, ListScrollFraction)) {
@@ -43,7 +43,7 @@ static int virtual_list_start(ecs* world, entity list, int count, int anchor) {
     return int_clamp(start, 0, max_start);
 }
 
-static byte virtual_list_prepare_slots(ecs* world, entity list, VirtualListPage* page) {
+byte virtual_list_prepare_slots(ecs* world, entity list, VirtualListPage* page) {
     page->capacity = zox_getv(list, ListVisible) + 1;
     const int count = get_list_children_ordered(world, list, page->slots, UINT8_MAX + 1);
     if (count == page->capacity) {
@@ -55,7 +55,7 @@ static byte virtual_list_prepare_slots(ecs* world, entity list, VirtualListPage*
     return 1;
 }
 
-static void virtual_list_bind(ecs* world, VirtualListPage* page, entity target) {
+void virtual_list_bind(ecs* world, VirtualListPage* page, entity target) {
     const entity slot = page->slots[page->filled++];
     zox_set_link(world, slot, RowTargetLink, target);
     if (target) {
@@ -66,7 +66,7 @@ static void virtual_list_bind(ecs* world, VirtualListPage* page, entity target) 
     zox_add(slot, Dirty);
 }
 
-static void virtual_list_finish(ecs* world, entity list, VirtualListPage* page, entity first, int count, int start) {
+void virtual_list_finish(ecs* world, entity list, VirtualListPage* page, entity first, int count, int start) {
     while (page->filled < page->capacity) {
         virtual_list_bind(world, page, 0);
     }

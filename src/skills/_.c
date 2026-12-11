@@ -30,6 +30,8 @@ static void process_launch_skills(iter* it) {
 
 void import_skills(ecs* world) {
     zox_module(skills);
+    zox_launch_help("Debugging",
+        "        --blackplague       damage every npc every 5s (stress test)\n");
     zox_components_skills(world);
     zox_systems_skills(world);
     spawn_prefabs_skills(world);

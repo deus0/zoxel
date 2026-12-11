@@ -332,7 +332,7 @@ static void window_tabs_fit(ecs* world, entity strip, int width) {
 
 // a tabs window's pages (its scrollview's parent, not its body: ins/tabs.c): it fills the body under the strip (the
 //  body's other children), the shown tab's scrollview fills it; returns its size, the body's if it has none
-static int2 window_tab_pages_fit(ecs* world, entity body, entity scrollview, int2 body_size) {
+int2 window_tab_pages_fit(ecs* world, entity body, entity scrollview, int2 body_size) {
     const entity pages = zox_valid(scrollview) ? zox_get_parent(world, scrollview) : 0;
     if (!pages || pages == body || !zox_has(pages, LayoutSize)) {
         return body_size;
@@ -360,7 +360,7 @@ static int2 window_tab_pages_fit(ecs* world, entity body, entity scrollview, int
     return size;
 }
 
-static void window_layout(ecs* world, entity window, int2 size) {
+void window_layout(ecs* world, entity window, int2 size) {
     const entity header = zox_get_child_by_id(world, window, zox_id(Header));
     const entity body = zox_get_child_by_id(world, window, zox_id(WindowBody));
     const entity scrollview = zox_get_link(world, window, ScrollviewLink);
@@ -471,7 +471,7 @@ static void window_layout_event(iter* it) {
 
 // a docked window's list got the core Dirty (set up last in a window's spawn, so everything spawned with it is there): its
 //  insides fit the window again (in a spawn frame the scroll view's own spawn size can land after the dock layout)
-static void window_list_layout_event(iter* it) {
+void window_list_layout_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         const entity window = zox_get_parent_by_id(world, it->entities[i], zox_id(Window));

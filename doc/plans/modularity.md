@@ -24,7 +24,7 @@ on master (every step builds and passes its tests).
   is needed. `--check` finds drift, and `--module <m>` reports a module's dependencies and cycles.
 - Core compiles as cached `core.o` from `src/_/_.c`; both `main.c` and isolated `module_main.c` consume the generated
   `src/_/_.h`, and all 16 isolated Core shards pass through that object. Transforms remains separately compiled too.
-  `bsh/objects.sh` caches objects per build configuration. Other modules still share the main translation unit.
+  `bsh/devops/objects.sh` caches objects per build configuration. Other modules still share the main translation unit.
 - Imports was removed (2026-12-10): Saves discovers module-owned file types, Rendering processes shader/material request
   entities, and GPU owners react to lifecycle events. No central module function list replaced the old hooks
 - Octrees moved out of core into their own module, `src/collections/octrees`, with their tests (2026-12-04). Nothing in core
@@ -253,7 +253,7 @@ object and its header, as they're included now.
 
 ## Phase 6: keep it that way
 
-- `bash bsh/lint_builds.sh` (it already compiles variants): build each module alone, `gcc -fsyntax-only` on
+- `bash bsh/devops/lint_builds.sh` (it already compiles variants): build each module alone, `gcc -fsyntax-only` on
   `src/m/_.c`, so a missing include shows in the module that's missing it.
 - A check that fails on a new backward dependency: a module's `_.h` including a later module's `_.h`, or an
   `extern` line naming a later module's function (module_deps.sh, in tst.sh's lint step).

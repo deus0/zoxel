@@ -59,8 +59,8 @@ static const byte3 side_offsets[6] = {
     {0,0,-1},
     {0,0, 1}
 };
-static byte has_side_child_indices = 0;
-static byte side_child_indices[3][2][4];
+byte has_side_child_indices = 0;
+byte side_child_indices[3][2][4];
 
 static inline void init_side_child_indices() {
     if (has_side_child_indices) {

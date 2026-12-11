@@ -10,7 +10,7 @@
 #define navigator_frames_max 32
 
 // the taskbar's frames in the row's order
-static int navigator_frames(ecs* world, entity canvas, entity* frames) {
+int navigator_frames(ecs* world, entity canvas, entity* frames) {
     const entity taskbar = zox_get_child_by_id(world, canvas, zox_id(Taskbar));
     const entity body = zox_valid(taskbar) ? zox_get_child_by_id(world, taskbar, zox_id(WindowBody)) : 0;
     if (!zox_valid(body)) {
@@ -39,7 +39,7 @@ static int navigator_frames(ecs* world, entity canvas, entity* frames) {
     return count;
 }
 
-static entity navigator_opened = 0;     // the ui it last opened or moved into (the local player's)
+entity navigator_opened = 0;     // the ui it last opened or moved into (the local player's)
 static byte navigator_opened_kept = 0;  // it was open already (a hud: the action bar): left open when moved off
 
 // steps the player's taskbar uis by direction (1 RT, -1 LT), returns the ui opened

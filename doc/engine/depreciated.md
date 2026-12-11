@@ -33,7 +33,3 @@ an ordinary byte state.
 ## More
 
 This is bad dependency loops here
-- remove controllers/tst/depreciated.c
-
-Remove these when module work is done:
-- remove module_dependencies.txt

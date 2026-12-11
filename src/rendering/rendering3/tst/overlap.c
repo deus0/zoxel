@@ -21,7 +21,7 @@ static inline int3 zox_tst_overlap_position(float3 p) {
 }
 
 // sorts the spots, returns the copies past the first at each place, and records up to max adjacent pairs
-static int zox_tst_overlap_pairs(zox_tst_overlap_spot* spots, int count, int2* pairs, int max) {
+int zox_tst_overlap_pairs(zox_tst_overlap_spot* spots, int count, int2* pairs, int max) {
     if (count < 2) {
         return 0;
     }

@@ -235,8 +235,6 @@ graphics (a first test), dialogues (a real bug found), particles (opted in).
   (stage [2])"; for the vodes audit
 - home_glow (towns) is flaky: 1 of 3 runs failed before the core polish, 2 of 3 after ("[n] of [7-10] glow stones
   don't light the room under them", the count varying); for the towns audit
-- bsh/tools/test_component_headers.sh fails at its first compile at HEAD as before: the generated maths/_.h calls
-  randf_range before declaring it, then returns int for int2
 - rendering, next: gpu_restore's assertion needs a populated app (every gpu resource a live app holds comes back), the
   main menu is its scene, but its 60-frame settle can wait on the gpu link counts holding still; vox_instance_render
   (18s in CI) waits for the game to show any vox instance, its check needs only one instance, its mesh and a camera:

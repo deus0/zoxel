@@ -33,7 +33,7 @@ void gravity_debug_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(gravity_debug_system);
 
-static void set_gravity_gizmos(ecs* world, byte enabled) {
+void set_gravity_gizmos(ecs* world, byte enabled) {
     zox_debug_gravity = enabled;
     zox_set_enabled(gravity_debug_system, zox_debug_gravity);
     zox_log("+ Debug Gravity [%s]", zox_debug_gravity ? "on" : "off");

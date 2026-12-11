@@ -272,7 +272,7 @@ static void d_TerrainSpawnQueue(
 }
 
 // Empties the queue, keep its positions hash in sync, a position left in it can never be queued again
-static void clear_TerrainSpawnQueue(
+void clear_TerrainSpawnQueue(
     TerrainSpawnQueue* q)
 {
     q->count = 0;
@@ -457,7 +457,7 @@ void define_terrain_spawn_queue(ecs* world) {
     zoxd_queue(TerrainSpawnQueue);
 }
 
-static TerrainSpawnUpdate* get_TerrainSpawnQueue(
+TerrainSpawnUpdate* get_TerrainSpawnQueue(
     TerrainSpawnQueue* q,
     int2 position)
 {
@@ -490,7 +490,7 @@ static TerrainSpawnUpdate* get_TerrainSpawnQueue(
     return NULL;
 }
 
-static byte add_or_set_TerrainSpawnQueue(
+byte add_or_set_TerrainSpawnQueue(
     TerrainSpawnQueue* q,
     TerrainSpawnUpdate item)
 {
@@ -585,7 +585,7 @@ static inline TerrainSpawnUpdate remove_at_TerrainSpawnQueue(
 //  - kills first (past terrain_lod_far), they're cheap and free memory
 //  - otherwise closest distance first; age breaks ties at that distance, never letting an older far update jump a
 //    nearer one while flying
-static TerrainSpawnUpdate remove_next_TerrainSpawnQueue(
+TerrainSpawnUpdate remove_next_TerrainSpawnQueue(
     TerrainSpawnQueue* q,
     double now,
     float aging)

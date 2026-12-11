@@ -37,6 +37,9 @@ void handle_segfault(int sig) {
 //  logs the exception, the module it was in and the offset there (addr2line -f -e <module> <offset> for ours)
 //  - nvoglv64 (nvidia's opengl) raises and handles access violations of its own, gdb stops on those: this only runs
 //    for ones nothing handled, the crash itself
+// a crash's last words from a module (graphics sets the last gl calls), before the crash handler exits
+void (*zox_crash_log)(void) = NULL;
+
 LONG WINAPI handle_unhandled_exception(EXCEPTION_POINTERS* info) {
     const DWORD code = info->ExceptionRecord->ExceptionCode;
     void* address = info->ExceptionRecord->ExceptionAddress;
@@ -54,9 +57,9 @@ LONG WINAPI handle_unhandled_exception(EXCEPTION_POINTERS* info) {
         zox_loge("  %s at [0x%llx]", kind == 0 ? "reading" : (kind == 1 ? "writing" : "executing"),
             (unsigned long long) info->ExceptionRecord->ExceptionInformation[1]);
     }
-#if defined(zox_logs) && defined(zox_opengl)   // gl calls only
-    zox_gl_log_last();
-#endif
+    if (zox_crash_log) {
+        zox_crash_log();    // what a module adds (graphics: the last gl calls)
+    }
     fflush(stdout);
     fflush(stderr);
     _exit(128 + SIGSEGV);

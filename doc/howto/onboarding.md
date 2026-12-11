@@ -93,7 +93,7 @@ Useful game flags (pass them to the binary, the full list is in [Commands](../en
 ```text
 src/
     main.c          the entry point: init flecs, add modules, spawn the game, run the loop
-    modules.c       which modules the engine imports
+    modules.h       generated every build: the modules in the order they use each other, and their imports
     _/              core, the foundation: flecs wrapper, fundamental numeric types, collections, logs, memory, and core.c, the
                     first flecs module (timing, settings, events, the test harness)
     maths/          vector and matrix operations, rotations, geometry, random distributions and noise
@@ -104,17 +104,15 @@ doc/                docs index (_.md), engine/, modules/, features/, design/, pl
 res/                resources (textures, models, sounds)
 ```
 
-There are about 90 modules (`src` has 92 folders). [modules.c](../../src/modules.c) includes them in depth order,
-from foundations (`core`, `transforms`, `inputs`) up to gameplay (`npcs`, `quests`, `combat`),
-so a module can use anything included before it.
+There are about 90 modules (`src` has 92 folders). The build works out their order from their sources, each after
+the modules it uses (`bsh/devops/module_deps.sh --write` writes `src/modules.h`, every build): from foundations
+(`core`, `transforms`, `inputs`) up to gameplay (`npcs`, `quests`, `combat`). There is no module list to keep.
 
 ### Inside a module
 
-Every folder has a `_.c` that `#include`s its contents. Most game modules share `src/main.c` as one translation unit;
-Core (`src/_/_.c`), Transforms and Flecs compile as separate cached objects linked into the same executable. Public
-module declarations are generated in `_.h` files. Include order still matters for modules sharing `main.c`. Something
-defined in a module is visible to everything included after it. Do not edit the generated `modules.c` to force an include order. Dependencies are inferred from source;
-there is no hand-maintained dependency list. Generate [stats/dependencies.md](../stats/dependencies.md) with
+Every folder has a `_.c` that `#include`s its contents. Every module compiles on its own, an object of its own, and
+sees the modules below it through their generated headers (`_.h`, [modules](../engine/modules.md)). Dependencies are
+inferred from source; there is no hand-maintained dependency list or module order. Generate [stats/dependencies.md](../stats/dependencies.md) with
 `bash bsh/devops/module_deps_doc.sh`. Move code to its owning layer or use an existing lower-layer interface rather than
 making an invalid upward reference compile.
 

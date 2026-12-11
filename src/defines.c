@@ -1,6 +1,9 @@
 // #### INCLUDES ####
 #define _POSIX_C_SOURCE 200809L
 // Platforms
+#if defined(__EMSCRIPTEN__) && !defined(zox_web)
+    #define zox_web     // the web build
+#endif
 #ifdef zox_windows
     #define max_args 64
     #define max_arg_len 256
@@ -14,7 +17,7 @@
         #define zox_game zoxel
     #endif
     #define str_macro(x) #x
-    #define inc_nexus_game(x) str_macro(../gam/x/_.c)
+    #define inc_nexus_game(x) str_macro(../gam/x/_.h)     // the game, a module on top: its generated header
     #define zox_nexus_game inc_nexus_game(zox_game)
 #endif
 

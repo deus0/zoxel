@@ -7,14 +7,14 @@ typedef struct { \
 } T; \
 zoxc_custom(T); \
 \
-static void i_##T(T* q) { \
+void i_##T(T* q) { \
     q->ptr = zox_malloc(sizeof(T2) * (initial_capacity)); \
     q->count = 0; \
     q->capacity = (initial_capacity); \
     spinlock_init(&q->lock); \
 } \
 \
-static void dispose_##T(T* q) { \
+void dispose_##T(T* q) { \
     spin_lock(&q->lock); \
     if (q->ptr) {\
         zox_free(q->ptr); \
@@ -25,7 +25,7 @@ static void dispose_##T(T* q) { \
     spin_unlock(&q->lock); \
 } \
 \
-static void a_##T(T* q, T2 item) { \
+void a_##T(T* q, T2 item) { \
     if (!q->ptr || q->count == q->capacity) { \
         size_t new_cap = q->capacity ? q->capacity * 2 : 1; \
         q->ptr = q->ptr ? zox_realloc(q->ptr, sizeof(T2) * new_cap) \
@@ -77,7 +77,7 @@ ECS_COPY(T, dst, src, { \
 })
 
 #define zoxc_queue_remove(T, T2) \
-static T2 remove_##T(T* q) { \
+T2 remove_##T(T* q) { \
     if (q->count == 0) { \
         T2 empty = {0}; \
         return empty; \
@@ -86,7 +86,7 @@ static T2 remove_##T(T* q) { \
 }
 
 #define zoxc_queue_remove_at(T, T2) \
-static void remove_at_##T(T* q, size_t index) { \
+void remove_at_##T(T* q, size_t index) { \
     if (index >= q->count) return; \
     \
     if (index < q->count - 1) { \

@@ -1,6 +1,6 @@
 // a room hosting on the first free host port, as net_host opens one, without a game: discovers find it
 //  - seed: its realm's, for a room whose clients load it (games/net sends its host player's game's realm), 0 for none
-static entity zox_tst_netui_spawn_room(ecs* world, const char* name, uint id, lint seed) {
+entity zox_tst_netui_spawn_room(ecs* world, const char* name, uint id, lint seed) {
     zox_tst_network_begin();
     int port = 0;
     const int sock = open_host_socket(&port);
@@ -25,7 +25,7 @@ static entity zox_tst_netui_spawn_room(ecs* world, const char* name, uint id, li
 }
 
 // a multiplayer menu row's text, by its index
-static entity zox_tst_netui_row_text_in(ecs* world, entity e, int index) {
+entity zox_tst_netui_row_text_in(ecs* world, entity e, int index) {
     if (zox_has(e, NetRoomRow)) {
         const entity row = zox_get_parent(world, e);
         return zox_has(row, ChildIndex) && zox_getv(row, ChildIndex) == index ? e : 0;
@@ -43,7 +43,7 @@ static entity zox_tst_netui_row_text_in(ecs* world, entity e, int index) {
 }
 
 // whether a text says this
-static byte zox_tst_netui_text_is(ecs* world, entity text, const char* expected) {
+byte zox_tst_netui_text_is(ecs* world, entity text, const char* expected) {
     if (!zox_valid(text) || !zox_has(text, TextData)) {
         return 0;
     }
@@ -53,7 +53,7 @@ static byte zox_tst_netui_text_is(ecs* world, entity text, const char* expected)
     return same;
 }
 
-static byte zox_tst_netui_text_starts(ecs* world, entity text, const char* start) {
+byte zox_tst_netui_text_starts(ecs* world, entity text, const char* start) {
     if (!zox_valid(text) || !zox_has(text, TextData)) {
         return 0;
     }

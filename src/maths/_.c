@@ -1,5 +1,4 @@
 // Vectors, column-major matrices, quaternions, geometry and noise.
-#define zox_maths_implementation_visible
 #include "dat/_.c"
 #include "fun/_.c"
 #include "bounds/_.c"

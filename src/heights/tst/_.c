@@ -164,24 +164,24 @@ static entity zox_tst_landfill_priority_chunk(ecs* world, int3 position, byte di
 
 static byte zox_tst_landfill_priority_ready(ecs* world) {
     static int stage;
-    static entity far, near;
+    static entity farther, nearer;
     zox_tst_progress(stage);
     if (stage == 0) {
         zox_tst_lr_spawn(world);
         zox_tst_lr_maps(world, 5);
         zox_delete(zox_tst_lr_chunk);
-        far = zox_tst_landfill_priority_chunk(world, (int3) { 1, 0, 0 }, 5);
-        near = zox_tst_landfill_priority_chunk(world, int3_zero, 0);
+        farther = zox_tst_landfill_priority_chunk(world, (int3) { 1, 0, 0 }, 5);
+        nearer = zox_tst_landfill_priority_chunk(world, int3_zero, 0);
         stage++;
         return 0;
     }
-    if (zox_has(near, PreInitialize) || zox_has(near, Initialize) || zox_has(far, PreInitialize) || zox_has(far, Initialize)) {
+    if (zox_has(nearer, PreInitialize) || zox_has(nearer, Initialize) || zox_has(farther, PreInitialize) || zox_has(farther, Initialize)) {
         zox_tst_waiting = "the two landfill chunks to initialize";
         return 0;
     }
     zox_run(world, zox_id(landfill_chunk_system));
-    zox_tst_check(zox_getv(near, GenerateChunk) == zox_generate_terrain_vegetation &&
-        zox_getv(far, GenerateChunk) == zox_generate_terrain_landfill,
+    zox_tst_check(zox_getv(nearer, GenerateChunk) == zox_generate_terrain_vegetation &&
+        zox_getv(farther, GenerateChunk) == zox_generate_terrain_landfill,
         "the far chunk created first was landfilled before the nearest one");
     return 1;
 }

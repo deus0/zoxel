@@ -72,16 +72,16 @@ void zox_tst_spawn_queue_check(ecs* world) {
     }
     zox_tst_check(ordered, "positions didnt come out closest first");
     zox_tst_check(out == side * side, "[%i] of [%i] positions came out", out, side * side);
-    TerrainSpawnUpdate far = zox_tst_spawn_update(20, 0, 3);
-    far.time = 10;
-    add_or_set_TerrainSpawnQueue(&q, far);
-    get_TerrainSpawnQueue(&q, far.position)->queued = 0;
-    TerrainSpawnUpdate near = zox_tst_spawn_update(1, 0, 1);
-    near.time = 10;
-    add_or_set_TerrainSpawnQueue(&q, near);
+    TerrainSpawnUpdate farther = zox_tst_spawn_update(20, 0, 3);
+    farther.time = 10;
+    add_or_set_TerrainSpawnQueue(&q, farther);
+    get_TerrainSpawnQueue(&q, farther.position)->queued = 0;
+    TerrainSpawnUpdate nearer = zox_tst_spawn_update(1, 0, 1);
+    nearer.time = 10;
+    add_or_set_TerrainSpawnQueue(&q, nearer);
     const TerrainSpawnUpdate picked = remove_next_TerrainSpawnQueue(&q, 10, 1);
     zox_tst_check(picked.distance == 1, "an old far update at [%i] beat the camera's near update at [%i]",
-        far.distance, near.distance);
+        farther.distance, nearer.distance);
     clear_TerrainSpawnQueue(&q);
     // churn: lots of add / remove, the hash must keep empty slots so lookups end
     int accepted = 0;

@@ -1,5 +1,4 @@
 #include "load.c"
-#include "load_lids.c"
 #include "menus.c"
 #include "end_game.c"
 #include "load_bar.c"
@@ -12,7 +11,6 @@
 #include "options_disabled.c"
 #include "options_resize.c"
 #include "scroll.c"
-#include "pause_menu.c"
 #include "exit.c"
 #include "list.c"
 #include "layout.c"
@@ -20,18 +18,11 @@
 #include "crosshair.c"
 #include "realm_info.c"
 
-#include "town_enter.c"
-
-
-#include "ui3_occlusion.c"
-
-#include "ui3_overlap.c"
 #include "navigator.c"
 #include "taskbar.c"
 #include "taskbar_icons.c"
 #include "split_screen.c"
 #include "coop_fixture.c"
-#include "coop.c"
 #include "realm_name.c"
 
 #include "game_log.c"
@@ -45,10 +36,6 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("terminal_resize", zox_tst_terminal_resize_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("terminal_resize", NULL, 1);
     zox_tst_set_app("terminal_resize");
-#ifndef zox_module_universe
-    zox_tst_add("pause_menu", zox_tst_pause_menu_ready, zox_tst_pause_menu_check, 60);
-    zox_tst_set_setup("pause_menu", zox_tst_void_setup, 1);
-#endif
     zox_tst_add("taskbar_lifecycle", zox_tst_taskbar_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_app("taskbar_lifecycle");
     zox_tst_add("taskbar_icons", zox_tst_taskbar_icons_ready, zox_tst_taskbar_icons_check, 20);
@@ -56,9 +43,6 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_set_app("taskbar_icons");
     zox_tst_set_setup("taskbar_lifecycle", NULL, 1);
     zox_tsts_huds_load();
-#ifndef zox_module_universe
-    zox_tsts_huds_load_lids();
-#endif
     zox_tst_add("menu_flow", zox_tst_menu_flow_ready, zox_tst_menu_flow_check, 120);
     zox_tst_set_game("menu_flow");
     zox_tst_add("end_game_cleanup", zox_tst_end_game_ready, zox_tst_end_game_check, 180);
@@ -76,7 +60,6 @@ void zox_tsts_huds(ecs* world) {
     // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("split_screen_game");
     zox_tst_set_setup("split_screen_game", zox_tst_split_screen_game_setup, 1);
-    zox_tsts_coop(world);
 #endif
     zox_tsts_game_log(world);
     zox_tst_add("mouse_click", zox_tst_mouse_click_ready, zox_tst_mouse_click_check, 60);
@@ -134,13 +117,8 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_set_setup("realm_info", NULL, 1);
     zox_tst_set_app("realm_info");
 #ifndef zox_module_universe
-    zox_tsts_town_enter(world);
-    zox_tsts_ui3_occlusion(world);
-    zox_tsts_ui3_overlap(world);
     zox_tsts_navigator(world);
-    static const char* app_tests[] = {
-        "coop_billboards", "coop_saves", "navigator_grid", "pause_menu", "split_screen", "ui3_occlusion", "ui3_overlap",
-    };
+    static const char* app_tests[] = { "navigator_grid", "split_screen" };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
     }

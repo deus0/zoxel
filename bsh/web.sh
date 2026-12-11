@@ -40,6 +40,7 @@ src_path="${root}/src"
 gam_path="${root}/gam/${game_name}"
 flecs_path="${root}/inc/flecs"
 main_file="${src_path}/main.c"
+bash "${root}/bsh/devops/headers.sh"
 package_path="${root}/zip/${game_name}_web_${date_str}.zip"
 
 # Emscripten SDK
@@ -154,7 +155,7 @@ if [[ " $* " == *" --logs "* && "${profile}" == "release" ]] || [[ "${tests}" ==
     dflags+=" -Dzox_logs"
 fi
 
-# --tests: the tst harness (--tst <name>, from the page's ?args=, src/_/platforms/web/pre.js)
+# --tests: the tst harness (--tst <name>, from the page's ?args=, src/platforms/web/pre.js)
 if [[ "${tests}" == "1" ]]; then
     echo "+ Tests"
     dflags+=" -Dzox_tests"
@@ -184,9 +185,13 @@ echo "  Output: ${web_path}"
 rm -rf "${web_path}"
 mkdir -p "${web_path}"
 
+mapfile -t split_units < <(cd "${root}" && source bsh/devops/objects.sh && write_split_units obj/web_units && write_game_unit obj/web_units "${game_name}")
+split_units=("${split_units[@]/#/${root}/}")
 emcc \
     "${main_file}" \
-    "${src_path}/_/_.c" \
+    "${split_units[@]}" \
+    -I"${root}" \
+    -I"${src_path}" \
     "${flecs_path}/flecs.c" \
     ${includes} \
     ${cflags} \
@@ -198,7 +203,7 @@ emcc \
     -s ALLOW_MEMORY_GROWTH=1 \
     -s STACK_SIZE=1048576 \
     -lidbfs.js \
-    --pre-js "${src_path}/_/platforms/web/pre.js" \
+    --pre-js "${src_path}/platforms/web/pre.js" \
     --preload-file "${root}/res@/res" \
     -o "${web_path}/index.html"
 

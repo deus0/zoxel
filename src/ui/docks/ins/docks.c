@@ -22,7 +22,7 @@ static void dock_float(ecs* world, entity element, float2 anchor, int2 position)
 }
 
 // a regular floating window: a quarter of the canvas wide, half high, toward the side it was docked on
-static void dock_undock(ecs* world, entity element) {
+void dock_undock(ecs* world, entity element) {
     const float2 anchor = zox_getv(element, Anchor);
     const entity canvas = zox_get_parent(world, element);
     const int2 canvas_size = zox_valid(canvas) ? zox_getv(canvas, LayoutSize) : zox_getv(element, LayoutSize);

@@ -2,7 +2,7 @@ static entity item_list_popup(ecs* world, entity list) {
     return zox_get_child_by_id(world, list, zox_id(ItemListPopup));
 }
 
-static entity item_list_item_at(ecs* world, entity list, uint index) {
+entity item_list_item_at(ecs* world, entity list, uint index) {
     const entity popup = item_list_popup(world, list);
     if (!popup) {
         return 0;
@@ -20,7 +20,7 @@ static entity item_list_item_at(ecs* world, entity list, uint index) {
     return 0;
 }
 
-static byte item_list_is_open(ecs* world, entity list) {
+byte item_list_is_open(ecs* world, entity list) {
     const entity popup = item_list_popup(world, list);
     return popup && !zox_getv(popup, Invisible);
 }
@@ -53,7 +53,7 @@ static void item_list_open(ecs* world, entity list) {
     zox_set_link(world, canvas, OpenItemList, list);
 }
 
-static void item_list_toggle(ecs* world, ClickEventData event) {
+void item_list_toggle(ecs* world, ClickEventData event) {
     if (item_list_is_open(world, event.clicked)) {
         item_list_close(world, event.clicked);
     } else {

@@ -3,11 +3,11 @@
 #   source bsh/deps_windows.sh     what build.sh does on a windows host (and web.sh, for python)
 #   bash bsh/deps_windows.sh       just install
 # winlibs (winget) is gcc with posix threads (build.sh links winpthread), and it brings cmake, ninja and make
-#   for bsh/libs-compile.sh, so one package covers the whole build
+#   for bsh/devops/libs-compile.sh, so one package covers the whole build
 
 winlibs_id="BrechtSanders.WinLibs.POSIX.UCRT"
 
-source "$(dirname "${BASH_SOURCE[0]}")/host.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/devops/host.sh"
 
 # winget unzips winlibs into its packages folder: mingw64/bin holds gcc, cmake and ninja
 find_winlibs_bin() {

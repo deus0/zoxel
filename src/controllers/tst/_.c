@@ -1,16 +1,4 @@
 #include "void_player.c"
-#include "wheel.c"
-#include "split.c"
-#include "punch.c"
-#include "tooltip_flick.c"
-extern char zox_screenshot_request[256];
-#include "music.c"
-#include "crouch.c"
-#include "walk_bob.c"
-#include "auto_jump.c"
-#include "physics_turn.c"
-#include "physics_turn_gravity.c"
-#include "spawn_gate.c"
 // tst: player_spawn, a new realm spawns the player's character standing in the terrain
 //  - waits for the player's character to be grounded, outside solid blocks and above ground
 //  - the character's block is air (not stuck in the ground) and it hasn't fallen out of the world
@@ -226,6 +214,40 @@ byte zox_tst_player_spawn_ready(ecs* world) {
     zox_tst_waiting = "the player's character to settle";
     return zox_current_time - zox_tst_spawn_seen >= zox_tst_spawn_settle;
 }
+
+// local coop (--splitscreen): both players' characters spawned and playing (tst coop_*, coop_map_markers)
+byte zox_tst_coop_playing(ecs* world) {
+    if (!zox_tst_player_spawn_ready(world)) {
+        return 0;
+    }
+    zox_tst_waiting = "the second player playing";
+    return players_playing >= 2 && zox_getv(zox_players[1], PlayerState) == zox_player_state_playing &&
+        zox_valid(zox_get_link(world, zox_players[1], CharacterLink));
+}
+
+// the region of the player's column (tst town_enter, npcs_after_load, home_door and the town game tests)
+entity zox_tst_player_region(ecs* world) {
+    const entity character = zox_tst_player_character(world);
+    const entity terrain = zox_get_link(world, character, TerrainLink);
+    const int chunk_length = octree_size(zox_getv(terrain, NodeDepth));
+    const int3 chunk = real_position_to_chunk_position(zox_getv(character, Position3D), chunk_length, zox_getv(terrain, BlockScale));
+    const entity tunk = int2_hashmap_get(zox_get(terrain, TunkLinks)->value, (int2) { chunk.x, chunk.z });
+    return zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0;
+}
+
+// the tests, after the player fixtures they wait on
+#include "wheel.c"
+#include "split.c"
+#include "punch.c"
+#include "tooltip_flick.c"
+extern char zox_screenshot_request[256];
+#include "music.c"
+#include "crouch.c"
+#include "walk_bob.c"
+#include "auto_jump.c"
+#include "physics_turn.c"
+#include "physics_turn_gravity.c"
+#include "spawn_gate.c"
 
 byte zox_tst_player_spawn_stand_ready(ecs* world) {
     if (!zox_tst_spawn_character(world)) {

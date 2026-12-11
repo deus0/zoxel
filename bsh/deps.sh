@@ -8,7 +8,7 @@ set -euo pipefail
 #   bash bsh/deps.sh --web      adds python, git and xz for emscripten's sdk (bsh/web.sh), venv for bsh/web_tst.sh
 #   bash bsh/deps.sh --tests    adds mesa's software rendering (llvmpipe egl and gles, lavapipe) and procps, for bsh/tst.sh
 
-# build tools, curl/unzip/patch for bsh/flecs.sh and bsh/libs-download.sh
+# build tools, curl/unzip/patch for bsh/flecs.sh and bsh/devops/libs-download.sh
 packages=(build-essential cmake zip unzip curl patch pkg-config)
 # opengl
 packages+=(libgl1-mesa-dev)

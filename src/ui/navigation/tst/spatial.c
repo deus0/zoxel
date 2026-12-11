@@ -69,7 +69,7 @@ static void zox_tst_navigation_spatial_check(ecs* world) {
     const entity middle = zox_tst_nspatial_element(world, first_window, (float2) { -0.1f, 0 });
     const entity top = zox_tst_nspatial_element(world, first_window, (float2) { 0, 0.3f });
     const entity wrong = zox_tst_nspatial_element(world, first_window, (float2) { -0.4f, -0.3f });
-    const entity near = zox_tst_nspatial_element(world, first_window, (float2) { 0, -0.1f });
+    const entity close = zox_tst_nspatial_element(world, first_window, (float2) { 0, -0.1f });
     const entity other = zox_tst_nspatial_element(world, second_window, (float2) { 0.4f, -0.1f });
     const entity player = zox_new();
     zox_setv(player, DeviceMode, zox_device_mode_gamepad);
@@ -94,8 +94,8 @@ static void zox_tst_navigation_spatial_check(ecs* world) {
     zox_tst_check(zox_getv(pad, Target) == middle, "outside a grid, right didn't pick the element immediately right");
     zox_setv(pad, Target, top);
     zox_tst_nspatial_step(world, &input, 0, (float2) { 0, -1 });
-    zox_tst_check(zox_getv(pad, Target) == near, "down picked child order's far diagonal instead of the element directly below");
-    zox_setv(pad, Target, near);
+    zox_tst_check(zox_getv(pad, Target) == close, "down picked child order's far diagonal instead of the element directly below");
+    zox_setv(pad, Target, close);
     zox_tst_nspatial_step(world, &input, 0, (float2) { -1, 0 });
     zox_tst_check(zox_getv(pad, Target) == other, "right at a window's edge didn't reach the next window's element");
     zox_setv(pad, Target, left);
@@ -108,7 +108,7 @@ static void zox_tst_navigation_spatial_check(ecs* world) {
     zox_tst_check(zox_getv(pad, Target) == left, "dpad left didn't navigate back left");
     zox_setv(pad, Target, top);
     zox_tst_nspatial_dpad(world, &input, zox_btn_dpad_down);
-    zox_tst_check(zox_getv(pad, Target) == near, "dpad down selected [%lu], expected [%lu]", zox_getv(pad, Target), near);
+    zox_tst_check(zox_getv(pad, Target) == close, "dpad down selected [%lu], expected [%lu]", zox_getv(pad, Target), close);
     zox_tst_nspatial_dpad(world, &input, zox_btn_dpad_up);
     zox_tst_check(zox_getv(pad, Target) == middle, "dpad up didn't choose the nearer element above");
     zox_tst_nspatial_dpad(world, &input, zox_btn_dpad_up);

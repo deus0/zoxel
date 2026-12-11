@@ -78,7 +78,7 @@ was. In practice:
 - **A feature lives in the module that owns that kind of thing, with its tests there**: docking in `src/ui/docks`, the search bar
   in `src/ui/windows`, masks in `src/ui/masks`, the dropdown and virtual list in `src/ui/elements2`; the editor only
   uses them. Don't add code to whichever module happens to need it first.
-- **Load order is the module order** (`src/modules.c`, each `_.c`): don't reach into another module's includes to
+- **Load order is the module order** (`src/modules.h`, worked out from what each module uses): don't reach into another module's includes to
   get at something early. Move the code to the module that owns it.
 - **`zox_` wrappers, not `ecs_*`**, outside `src/_/flecs`. Add a wrapper there when one is missing (i.e. `zox_is_scene_root`, src/_/flecs/mcr/children.c).
 

@@ -48,6 +48,8 @@ static void process_launch_saves(iter* it) {
 
 void import_saves(ecs* world) {
     zox_module(saves);
+    zox_launch_help("Game",
+        "        --nosaves           saves go to a temp folder, real saves untouched\n");
     zox_systems_settings(world);
 #ifdef zox_tests
     zox_tst_add("binary_size", zox_tst_binary_size_ready, zox_tst_binary_size_check, 30);

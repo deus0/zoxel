@@ -517,6 +517,10 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
 - Codeberg: all the builds there (.forgejo/workflows/build.yml builds linux x64 vulkan and windows, copies the rest
   from github), see doc/engine/devops.md Todo
 
+# Engine
+- Dynamic modules: hot swap games in the editor (a shared library it loads; flecs can't unregister components, a swap
+	may restart the world), add and remove modules with an editor ui
+
 # Platforms
 - A glut build: glut spawns the window, every sdl call we use wrapped for it
 - Steam release pipeline (`src/platforms/steam`), for the upcoming launch:

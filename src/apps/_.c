@@ -41,6 +41,25 @@ static void process_launch_apps(iter* it) {
 
 void import_apps(ecs* world) {
     zox_module(apps);
+    zox_launch_help("Game",
+        "        --autostart         skip the menus, start a new game\n");
+    zox_launch_help("Graphics",
+        "        --gles              opengl es, skips the desktop gl check\n"
+        "        --es                opengl es (--opengles)\n"
+        "        --openglcore        desktop opengl core\n");
+    zox_launch_help("Window",
+        "    -w  --windowed          windowed mode\n"
+        "    -f  --fullscreen        fullscreen, overrides the saved setting\n"
+        "    -g  --halfscreen        half screen window\n"
+        "    -s  --splitscreen       split screen local coop\n"
+        "        --nodecor           no window decorations\n"
+        "        --background        hidden window, no sound (used by tests)\n"
+        "        --1080p             a 1920x1080 window (tests: screenshots at the game's size)\n"
+        "        --nohud             no ui (--noui), for screenshots of the world\n"
+        "        --noskybox          no skybox (tests: a plain camera background)\n"
+        "    -z  --headless          no window\n"
+        "        --vsync             vsync on (--enablevsync)\n"
+        "        --novsync           vsync off (--disablevsync)\n");
     zox_module_dispose(module_dispose_apps);
     zox_components_apps(world);
     zox_systems_apps(world);

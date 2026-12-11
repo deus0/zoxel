@@ -5,7 +5,7 @@ set -euo pipefail
 #   bash bsh/web_tst.sh colors_hsv maths_vectors
 #   bash bsh/web_tst.sh --nobuild colors_hsv    use the last build (bin/zoxel_web_tst)
 # - builds bsh/web.sh --release --tests, serves it on 127.0.0.1, opens index.html?args=--tst <name> (the page's
-#   args are the game's, src/_/platforms/web/pre.js) and reads the test's PASSED / FAILED from the console
+#   args are the game's, src/platforms/web/pre.js) and reads the test's PASSED / FAILED from the console
 # - each test's console in tst/web_<name>.log, exit 0 if all passed
 # - playwright and its chromium go in web/ (gitignored): web/tst_venv, web/playwright, the first run downloads them
 # - webgl in a headless browser is software (swiftshader), slow: keep web tests small

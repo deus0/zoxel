@@ -189,7 +189,7 @@ void terrain_intersect_debug_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(terrain_intersect_debug_system);
 
-static void set_intersect_gizmos(ecs* world, byte enabled) {
+void set_intersect_gizmos(ecs* world, byte enabled) {
     zox_dbg_intersect = enabled;
     zox_log("Debugging Intersects [%s]",
         zox_dbg_intersect ?
