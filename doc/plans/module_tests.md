@@ -83,7 +83,7 @@ what it lacks.
 | huds | 41 | 1 | 40 | 416.9 | - |  |
 | editor | 18 | 0 | 18 | 45.8 | - |  |
 | maps | 1 | 1 | 0 | 0.6 | done | map_pixel already minimal: headless, hand filled tunk colours, condition waits only, 0.6s; new map_markers (headless, bare map, view and 4 markers, 0.63s): east, north as flipped, off the map on its edge (level and diagonal), facing. Antitheses: flip ignored, no edge, block scale ignored: each fails |
-| stats | 6 | 1 | 5 | 169.4 | - |  |
+| stats | 6 | 1 | 5 | 169.4 | done | window_toggle (36.4s, a level, 1s waits) moved to ui on its fixture (0.7s, waits on scale and deletion). statbars_hide: its bars' idle moved back once, not waited (5s); 16s, the rest the level (antithesis: never hiding fails, its first check). Still app, game flow over a real player: id_window (its mug shot rendered), player_respawn, coop_respawn (death fast-forwarded already, the time is the level), stat_icon_overlays. sleep_regen headless |
 | items | 8 | 2 | 6 | 71.1 | - |  |
 | skills | 2 | 2 | 0 | 46.1 | done | punch_wind_up headless on the arm skeleton (45s -> 3.4s); antithesis recorded below; suite 2/2. Open: swings on wall clock |
 | crafting | 0 | 0 | 0 | 0.0 | done | a prefab and spawn_player_menu_crafting, which nothing calls (dead, to remove or wire up) |

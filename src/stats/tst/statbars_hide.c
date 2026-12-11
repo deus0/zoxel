@@ -7,6 +7,7 @@
 //  - run: bash bsh/tst.sh statbars_hide
 byte zox_tst_hide_stage = 0;
 double zox_tst_hide_time = 0;
+int zox_tst_hide_frames = 0;
 byte zox_tst_hide_hid = 0;          // every bar hidden and shrunk once idle
 float zox_tst_hide_health = -1;     // its health bar's scale once hurt
 int zox_tst_hide_others = 0;        // the other bars still hidden then
@@ -19,6 +20,19 @@ int zox_tst_hide_health_settled = 0;
 static inline entity zox_tst_statbars(ecs* world) {
     const entity canvas = zox_get_link(world, dbg_player, CanvasLink);
     return zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(StatBars)) : 0;
+}
+
+// idle as long as they hide after, once: each bar's last change moved back its delay (it hid after waiting it, 5s)
+static inline void zox_tst_hide_fast_forward(ecs* world, entity e) {
+    if (zox_has(e, AutoHide) && zox_has(e, Statbar) && zox_has(e, AutoHideTime)) {
+        zox_setv(e, AutoHideTime, zox_current_time - zox_getv(e, AutoHide) - 0.01);
+    }
+    iter it = zox_children(world, e);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            zox_tst_hide_fast_forward(world, it.entities[i]);
+        }
+    }
 }
 
 // the panel's bars (AutoHide), how many are hidden, and the health bar
@@ -90,6 +104,11 @@ byte zox_tst_statbars_hide_ready(ecs* world) {
     zox_tst_hide_bars = zox_tst_hide_scan(world, panel, &hidden, &health);
     if (zox_tst_hide_stage == 1) {
         zox_tst_waiting = "the stat bars to hide";
+        // a few frames after its stats were filled (their bars poked), not waiting out their delay; one still poked
+        //  after stays shown, as it would
+        if (++zox_tst_hide_frames == 4) {
+            zox_tst_hide_fast_forward(world, panel);
+        }
         if (zox_tst_hide_bars && hidden == zox_tst_hide_bars) {
             zox_tst_hide_hid = 1;
             zox_tst_hide_height_idle = zox_getv(zox_get_child_by_id(world, panel, zox_id(WindowBody)), LayoutSize).y;
