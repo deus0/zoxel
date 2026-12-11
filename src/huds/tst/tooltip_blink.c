@@ -34,7 +34,9 @@ byte zox_tst_tooltip_blink_ready(ecs* world) {
         zox_tst_waiting = "the main menu's layout";
         // the mouse off in a corner, so the raycast leaves the buttons alone
         zox_tst_mouse((int2) { 1, 1 }, 0);
-        if (!main_menu || zox_tst_tb_frames < 10) {
+        static zox_tst_ui_settle settle;
+        if (!main_menu || (!zox_tst_ui_settled(world, canvas, zox_tst_find_click(world, main_menu, &button_event_new_game),
+            &settle) && zox_tst_tb_frames < 120)) {
             return 0;
         }
         zox_tst_tb_button = zox_tst_find_click(world, main_menu, &button_event_new_game);

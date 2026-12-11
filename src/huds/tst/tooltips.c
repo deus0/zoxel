@@ -77,7 +77,10 @@ byte zox_tst_tooltips_ready(ecs* world) {
     if (zox_tst_tooltips_stage == 1) {
         zox_tst_waiting = "the main menu's layout";
         zox_tst_mouse((int2) { 100, 100 }, 0);
-        if (!main_menu || zox_tst_tooltips_frames < 10) {
+        // its buttons placed: the last one holding still (they're laid out top down)
+        static zox_tst_ui_settle settle;
+        if (!main_menu || (!zox_tst_ui_settled(world, canvas, zox_tst_find_click(world, main_menu, &button_event_exit_app),
+            &settle) && zox_tst_tooltips_frames < 120)) {
             return 0;
         }
         zox_tst_tooltips_add_button(world, canvas, main_menu, &button_event_continue_game);

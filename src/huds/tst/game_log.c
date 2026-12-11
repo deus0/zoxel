@@ -51,11 +51,15 @@ byte zox_tst_game_log_ready(ecs* world) {
     }
     if (zox_tst_glog_stage == 1) {
         zox_tst_waiting = "the lines laid out";
-        if (zox_tst_glog_frames < 10) {
-            return 0;
-        }
         entity lines[64];
         const int count = zox_tst_glog_lines(world, canvas, lines, 64);
+        // its first and last lines holding still (each line placed by the ones before it), a cap for its checks
+        static zox_tst_ui_settle first, last;
+        const byte settled = count && zox_tst_ui_settled(world, canvas, lines[0], &first) &
+            zox_tst_ui_settled(world, canvas, lines[count - 1], &last);
+        if (!settled && zox_tst_glog_frames < 120) {
+            return 0;
+        }
         zox_tst_glog_open = count;
         zox_tst_glog_left_off = 0;
         zox_tst_glog_order_bad = 0;

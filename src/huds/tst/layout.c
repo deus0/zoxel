@@ -65,11 +65,20 @@ byte zox_tst_ui_layout_ready(ecs* world) {
         return 0;
     }
     zox_tst_layout_frames++;
-    if (zox_tst_layout_frames < 10) {
-        return 0;
-    }
     const entity main_menu = zox_tst_menu(world, canvas, zox_id(MenuMain));
     const entity options = zox_tst_menu(world, canvas, zox_id(MenuOptions));
+    // each stage after the first waits on its menu laid out (options at stage 2, else the main menu)
+    static zox_tst_ui_settle settle;
+    static int settle_stage = -1;
+    if (settle_stage != zox_tst_layout_stage) {
+        settle = (zox_tst_ui_settle) { 0 };
+        settle_stage = zox_tst_layout_stage;
+    }
+    if (zox_tst_layout_stage && !zox_tst_menu_settled(world, canvas, zox_tst_layout_stage == 2 ? options : main_menu,
+        &settle, zox_tst_layout_frames)) {
+        zox_tst_waiting = zox_tst_layout_stage == 2 ? "the options menu's layout" : "the main menu's layout";
+        return 0;
+    }
     switch (zox_tst_layout_stage) {
         case 0:
             zox_tst_waiting = "the main menu";

@@ -17,7 +17,7 @@ byte zox_tst_exit_menu_ready(ecs* world) {
     if (zox_tst_exit_stage == 0) {
         zox_tst_waiting = "the main menu";
         const entity main_menu = zox_tst_main_menu(world, player, canvas);
-        if (!main_menu || zox_tst_exit_frames < 10) {
+        if (!main_menu) {      // its button's click event is called directly: no layout needed
             return 0;
         }
         if (!zox_tst_menus_click(world, player, main_menu, &button_event_exit_app, "exit")) {

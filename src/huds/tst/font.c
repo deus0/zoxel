@@ -4,6 +4,7 @@
 extern char zox_screenshot_request[256];
 int zox_tst_font_stage = 0;
 int zox_tst_font_frames = 0;
+entity zox_tst_font_label = 0;
 
 byte zox_tst_font_glyphs_ready(ecs* world) {
     const entity player = dbg_player;
@@ -16,11 +17,11 @@ byte zox_tst_font_glyphs_ready(ecs* world) {
     if (zox_tst_font_stage == 0) {
         zox_tst_waiting = "the main menu";
         const entity main_menu = zox_tst_main_menu(world, player, canvas);
-        if (!main_menu || zox_tst_font_frames < 10) {
+        if (!main_menu) {
             return 0;
         }
         zox_delete(main_menu);
-        spawn_label(world, prefab_label2t, canvas, int2_zero, float2_half, byte2_single(8),
+        zox_tst_font_label = spawn_label(world, prefab_label2t, canvas, int2_zero, float2_half, byte2_single(8),
             "gqypj aod", 48, zox_alignment_centre, 200,
             button_fill, button_outline, button_font_fill, button_font_outline);
         zox_tst_font_stage = 1;
@@ -29,7 +30,8 @@ byte zox_tst_font_glyphs_ready(ecs* world) {
     }
     zox_tst_waiting = "the screenshot";
     if (zox_tst_font_stage == 1) {
-        if (zox_tst_font_frames < 20) {
+        zox_tst_waiting = "the label drawn";
+        if (!zox_tst_ui_text_drawn(world, zox_tst_font_label)) {
             return 0;
         }
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("font_glyphs.bmp"));

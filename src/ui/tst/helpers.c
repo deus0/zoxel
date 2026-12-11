@@ -97,6 +97,29 @@ byte zox_tst_ui_pointer_position(
     return 1;
 }
 
+// an element laid out and holding still, for a test to wait on in place of a count of frames: a size, and its pointer
+//  position the same three frames running (a menu lays out over a few frames, its size then its children's places,
+//  and scales in). settle keeps the frames before: zero it to start; it starts again if e changes
+typedef struct {
+    entity e;
+    int2 position;
+    byte held;
+} zox_tst_ui_settle;
+
+byte zox_tst_ui_settled(ecs* world, entity canvas, entity e, zox_tst_ui_settle* settle) {
+    int2 position;
+    if (!zox_valid(e) || !zox_tst_ui_pointer_position(world, canvas, e, &position) ||
+        zox_getv(e, LayoutSize).x <= 0 || zox_getv(e, LayoutSize).y <= 0) {
+        *settle = (zox_tst_ui_settle) { 0 };
+        return 0;
+    }
+    if (settle->e != e || !int2_equals(settle->position, position)) {
+        *settle = (zox_tst_ui_settle) { .e = e, .position = position };
+        return 0;
+    }
+    return ++settle->held >= 2;
+}
+
 // moves the fake mouse, and sets its left button, it replaces the os mouse until zox_tst_mouse_end
 static inline void zox_tst_mouse(
     int2 position,
@@ -206,4 +229,37 @@ int zox_tst_mouse_lock(
 {
     const entity mouse = zox_get_child_by_id(world, player, zox_id(Mouse));
     return zox_valid(mouse) ? zox_getv(mouse, MouseLock) : -1;
+}
+
+// a text drawn: shown, its characters set and refreshed, its own texture (if it has one) and each glyph's on the gpu
+//  and meshed, for a test to wait on before it looks at it
+byte zox_tst_ui_text_drawn(ecs* world, entity text) {
+    if (!zox_valid(text) || (zox_has(text, Invisible) && zox_getv(text, Invisible)) || !zox_has(text, TextData) ||
+        !zox_get(text, TextData)->length || zox_has(text, Refresh))
+    {
+        return 0;
+    }
+    if (zox_has(text, TextureData) && (!zox_has(text, TextureGPULink) || !zox_getv(text, TextureGPULink) ||
+        zox_has(text, TextureDirty) || zox_has(text, MeshDirty)))
+    {
+        return 0;
+    }
+    int glyphs = 0;
+    iter it = zox_children(world, text);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity glyph = it.entities[i];
+            if (!zox_has(glyph, TextureData)) {
+                continue;
+            }
+            glyphs++;
+            if (!zox_has(glyph, TextureGPULink) || !zox_getv(glyph, TextureGPULink) || zox_has(glyph, TextureDirty) ||
+                zox_has(glyph, MeshDirty))
+            {
+                zox_children_end(it);
+                return 0;
+            }
+        }
+    }
+    return glyphs > 0;
 }

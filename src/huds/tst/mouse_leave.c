@@ -30,7 +30,9 @@ byte zox_tst_mouse_leave_ready(ecs* world) {
             zox_tst_ml_frames = 0;
             return 0;
         }
-        if (zox_tst_ml_frames < 10) {
+        static zox_tst_ui_settle settle;
+        if (!zox_tst_ui_settled(world, canvas, zox_tst_find_click(world, main_menu, &button_event_new_game), &settle) &&
+            zox_tst_ml_frames < 120) {
             return 0;
         }
         zox_tst_ml_button = zox_tst_find_click(world, main_menu, &button_event_new_game);
@@ -46,7 +48,7 @@ byte zox_tst_mouse_leave_ready(ecs* world) {
     if (zox_tst_ml_stage == 1) {
         zox_tst_waiting = "hovering new game";
         zox_tst_mouse(zox_tst_ml_on_button, 0);
-        if (zox_tst_ml_frames < 4) {
+        if (target != zox_tst_ml_button && zox_tst_ml_frames < 30) {      // a cap: its check says it didn't
             return 0;
         }
         zox_tst_ml_hovered = target == zox_tst_ml_button;
@@ -56,7 +58,7 @@ byte zox_tst_mouse_leave_ready(ecs* world) {
     }
     zox_tst_waiting = "the mouse off the canvas";
     zox_tst_mouse(int2_hidden, 0);
-    if (zox_tst_ml_frames < 4) {
+    if (target && zox_tst_ml_frames < 30) {
         return 0;
     }
     zox_tst_ml_left = !target;

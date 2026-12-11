@@ -225,7 +225,14 @@ byte zox_tst_options_tabs_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the options menu";
-    if (!options || zox_tst_otabs_frames < 10) {
+    // each stage waits on its menu laid out again (a tab's click relays out its rows)
+    static zox_tst_ui_settle settle;
+    static int settle_stage = -1;
+    if (settle_stage != zox_tst_otabs_stage) {
+        settle = (zox_tst_ui_settle) { 0 };
+        settle_stage = zox_tst_otabs_stage;
+    }
+    if (!zox_tst_menu_settled(world, canvas, options, &settle, zox_tst_otabs_frames)) {
         return 0;
     }
     if (zox_tst_otabs_stage == 2) {

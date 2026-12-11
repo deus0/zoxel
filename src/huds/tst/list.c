@@ -87,7 +87,8 @@ byte zox_tst_list_order_ready(ecs* world) {
             break;
         case 2:
             zox_tst_waiting = "the options menu's layout";
-            if (!options || zox_tst_list_frames < 10) {
+            static zox_tst_ui_settle settle;
+            if (!zox_tst_menu_settled(world, canvas, options, &settle, zox_tst_list_frames)) {
                 return 0;
             }
             zox_tst_list_view = zox_get_link(world, options, ScrollviewLink);

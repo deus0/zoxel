@@ -38,8 +38,9 @@ byte zox_tst_realm_info_ready(ecs* world) {
     zox_tst_realm_info_frames++;
     zox_tst_progress(zox_tst_realm_info_stage);
     if (zox_tst_realm_info_stage == 0) {
-        zox_tst_waiting = "a player with a canvas";
-        if (!zox_valid(canvas) || zox_tst_realm_info_frames < 10) {
+        // the main menu up (the start menu pressed, like a player), so the load menu replaces it
+        zox_tst_waiting = "a player with a canvas, its main menu";
+        if (!zox_valid(canvas) || !zox_tst_main_menu(world, player, canvas)) {
             return 0;
         }
         char saves[512];
@@ -77,11 +78,13 @@ byte zox_tst_realm_info_ready(ecs* world) {
         zox_tst_realm_info_frames = 0;
         return 0;
     }
-    zox_tst_waiting = "the load menu";
-    if (zox_tst_realm_info_frames < 10) {
+    zox_tst_waiting = "the load menu laid out";
+    const entity menu = zox_get_child_by_id(world, canvas, zox_id(MenuLoad));
+    static zox_tst_ui_settle settle;
+    if (!zox_tst_menu_settled(world, canvas, zox_valid(menu) ? menu : 0, &settle, zox_tst_realm_info_frames) &&
+        zox_tst_realm_info_frames < 120) {
         return 0;
     }
-    const entity menu = zox_get_child_by_id(world, canvas, zox_id(MenuLoad));
     zox_tst_check(zox_valid(menu), "no load menu");
     if (!zox_valid(menu)) {
         return 1;

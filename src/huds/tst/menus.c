@@ -52,6 +52,22 @@ static inline entity zox_tst_menu(ecs* world, entity canvas, entity id) {
     return zox_valid(e) ? e : 0;
 }
 
+// a menu's scrollview's list (the options menu's settings), 0 until it has one
+static inline entity zox_tst_menu_list(ecs* world, entity menu) {
+    const entity view = zox_valid(menu) ? zox_get_link(world, menu, ScrollviewLink) : 0;
+    return zox_valid(view) ? zox_get_link(world, view, ListUILink) : 0;
+}
+
+// a menu laid out: its scrollview's list holding still if it has one (its rows are placed after it), else the menu,
+//  in place of waiting out frames; a 120 frame cap, the test's own checks then say what's missing
+static inline byte zox_tst_menu_settled(ecs* world, entity canvas, entity menu, zox_tst_ui_settle* settle, int frames) {
+    if (!zox_valid(menu)) {
+        return 0;
+    }
+    const entity list = zox_tst_menu_list(world, menu);
+    return zox_tst_ui_settled(world, canvas, list ? list : menu, settle) || frames >= 120;
+}
+
 // the main menu, pressing any key on the start menu first, like a player
 entity zox_tst_main_menu(ecs* world, entity player, entity canvas) {
     if (zox_valid(zox_get_link(world, player, MenuStart))) {

@@ -110,14 +110,13 @@ byte zox_tst_coop_pause_ready(ecs* world) {
             }
             return f > 600;
         case 3:
+            // both overlays clear, or the fade's time and a half second more for the check to say which isn't
             zox_tst_waiting = "both screens faded back";
-            if (zox_current_time - zox_tst_cp_resumed_time < pause_fade_time + 0.5) {
-                return 0;
-            }
             for (byte i = 0; i < 2; i++) {
                 zox_tst_cp_light[i] = zox_tst_cp_overlay(world, i);
             }
-            return 1;
+            return (!zox_tst_cp_light[0] && !zox_tst_cp_light[1]) ||
+                zox_current_time - zox_tst_cp_resumed_time >= pause_fade_time + 0.5;
     }
     return 1;
 }

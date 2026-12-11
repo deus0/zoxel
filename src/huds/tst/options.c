@@ -80,11 +80,14 @@ byte zox_tst_options_toggle_ready(ecs* world) {
             }
             break;
         case 2: {
-            zox_tst_waiting = "the options menu's layout";
-            if (!options || zox_tst_options_frames < 10) {
+            zox_tst_waiting = "the options menu's toggle laid out";
+            static zox_tst_ui_settle settle;
+            zox_tst_options_toggle = options ? zox_tst_options_find_toggle(world, options) : 0;
+            // a cap: no toggle at all fails its check below
+            if (!options || (!zox_tst_ui_settled(world, canvas, zox_tst_options_toggle, &settle) &&
+                zox_tst_options_frames < 120)) {
                 return 0;
             }
-            zox_tst_options_toggle = zox_tst_options_find_toggle(world, options);
             zox_tst_check(zox_tst_options_toggle, "options menu has no visible setting toggle");
             if (!zox_tst_options_toggle) {
                 return 1;

@@ -74,7 +74,8 @@ byte zox_tst_options_disabled_ready(ecs* world) {
             break;
         case 2: {
             zox_tst_waiting = "the options menu's layout";
-            if (!options || zox_tst_odisabled_frames < 10) {
+            static zox_tst_ui_settle settle;
+            if (!zox_tst_menu_settled(world, canvas, options, &settle, zox_tst_odisabled_frames)) {
                 return 0;
             }
             zox_tst_odisabled_toggle = zox_tst_odisabled_find(world, options, hdr);
