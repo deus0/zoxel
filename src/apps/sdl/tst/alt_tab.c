@@ -3,7 +3,8 @@
 //  - wayland may never send restored, so gaining focus again restores it (apps/sdl/sys/events.c)
 //  - pushes real sdl window events (minimized, focus lost, then focus gained) through sdl_events_system
 //  - checks: minimized, it stops rendering; focus loss unlocks the mouse; focus back restores rendering, time and only
-//    a previously locked mouse's lock
+//    a previously locked mouse's lock (time: enable_time and disable_time are stubs now, timing/set, it never pauses);
+//    each stage capped at 120 frames, the checks say what stuck
 //  - run: bash bsh/tst.sh sdl_alt_tab
 int zox_tst_sat_stage = 0;
 int zox_tst_sat_frames = 0;
@@ -48,10 +49,11 @@ byte zox_tst_sdl_alt_tab_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_sat_stage == 1) {
+        // frozen and unlocked, or a 120 frame cap for the checks to say which isn't
         zox_tst_waiting = "the minimize";
         zox_tst_sat_froze = !rendering && minimized;
         zox_tst_sat_unlocked = zox_getv(zox_tst_sat_mouse, MouseLock) == 0;
-        if (!zox_tst_sat_froze || !zox_tst_sat_unlocked) {
+        if ((!zox_tst_sat_froze || !zox_tst_sat_unlocked) && zox_tst_sat_frames < 120) {
             return 0;
         }
         // back in: only focus, no restored (as wayland)
@@ -77,7 +79,8 @@ byte zox_tst_sdl_alt_tab_ready(ecs* world) {
             zox_has(zox_tst_sat_mouse, MouseLockOnFocus), zox_getv(zox_tst_sat_mouse_free, MouseLock),
             (unsigned long) SDL_GetWindowFlags(window));
     }
-    return zox_tst_sat_rendering && zox_tst_sat_time && zox_tst_sat_relocked && !zox_getv(zox_tst_sat_mouse_free, MouseLock);
+    return (zox_tst_sat_rendering && zox_tst_sat_time && zox_tst_sat_relocked &&
+        !zox_getv(zox_tst_sat_mouse_free, MouseLock)) || zox_tst_sat_frames >= 120;
 }
 
 void zox_tst_sdl_alt_tab_check(ecs* world) {

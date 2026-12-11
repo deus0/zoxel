@@ -1,4 +1,3 @@
-#ifndef zox_module_universe
 static const char* zox_tst_poly_view_files[] = {
     "poly_view_1.bmp", "poly_view_2.bmp", "poly_view_3.bmp", "poly_view_4.bmp"
 };
@@ -77,4 +76,3 @@ static void zox_tst_poly_views_check(ecs* world) {
         free(pixels);
     }
 }
-#endif

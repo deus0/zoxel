@@ -151,6 +151,7 @@ entity zox_tst_tdelete_terrain = 0;
 entity zox_tst_tdelete_chunk = 0;
 
 void zox_tst_terrain_delete_setup() {
+    zox_tst_renderer_setup();
     zox_tst_world_setup();
     terrain_lod_far = 1;
     render_distance_y = 1;

@@ -140,8 +140,12 @@ byte zox_tst_tables_stream_ready(ecs* world) {
         zox_tst_perf_settled_frames = 0;
         return 0;
     }
-    zox_tst_waiting = "a small terrain stream step to settle";
     const int busy = zox_tst_terrain_busy(world, terrain);
+    static char waiting[160];
+    snprintf(waiting, sizeof(waiting), "a small terrain stream step to settle: queued [%i] generating [%i] meshing [%i] "
+        "lods [%i] lighting [%i] editing [%i]", zox_tst_perf_queued, zox_tst_perf_generating, zox_tst_perf_meshing,
+        zox_tst_perf_swapping, zox_tst_perf_lighting, zox_tst_perf_editing);
+    zox_tst_waiting = waiting;
     zox_tst_progress(zox_tst_perf_step * 100000.0 + busy);
     if (!zox_tst_perf_step_time) {
         zox_tst_perf_settled_frames = busy ? 0 : zox_tst_perf_settled_frames + 1;

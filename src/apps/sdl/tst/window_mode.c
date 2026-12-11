@@ -76,6 +76,9 @@ byte zox_tst_wm_windowed_ok(ecs* world, SDL_Window* window, int toggle) {
 // sdl_window_restore: the same, from a window that isn't maximized (back to its restore size and position)
 void zox_tst_sdl_window_restore_setup() {
     maximized = 0;
+#ifdef zox_module_universe
+    zox_tst_app_setup();
+#endif
 }
 
 byte zox_tst_sdl_window_mode_ready(ecs* world) {

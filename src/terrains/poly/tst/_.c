@@ -91,9 +91,7 @@ void zox_tsts_poly_terrains(void) {
     zox_tst_set_setup("poly_heights", NULL, 1);
     zox_tst_add("poly_mesh", zox_tst_poly_mesh_ready, zox_tst_poly_mesh_check, 30);
     zox_tst_set_setup("poly_mesh", NULL, 1);
-#ifndef zox_module_universe
     zox_tst_add("poly_views", zox_tst_poly_views_ready, zox_tst_poly_views_check, 30);
-    zox_tst_set_setup("poly_views", NULL, 1);
+    zox_tst_set_setup("poly_views", zox_tst_ui_screen_setup_or(NULL), 1);  // a game camera as the menu's
     zox_tst_set_app("poly_views");
-#endif
 }

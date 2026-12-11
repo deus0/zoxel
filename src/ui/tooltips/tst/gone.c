@@ -57,5 +57,5 @@ void zox_tst_tooltip_gone_check(ecs* world) {
 
 void zox_tsts_tooltip_gone(ecs* world) {
     zox_tst_add("tooltip_gone", zox_tst_tooltip_gone_ready, zox_tst_tooltip_gone_check, 60);
-    zox_tst_set_setup("tooltip_gone", NULL, 1);
+    zox_tst_set_setup("tooltip_gone", zox_tst_ui_setup_or(NULL), 1);
 }

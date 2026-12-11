@@ -1,11 +1,13 @@
 // tst: tilemap
-//  - waits for a new realm's tilemap + a built textured terrain chunk mesh
+//  - an all air chunk (air_chunk.c: the fixture realm's blocks, no game), a bricks block placed in it; waits for its
+//    realm's tilemap + its built textured chunk mesh
 //  - every baked block texture is linked to the tilemap once
 //  - tilemap pixels at tile i == linked texture i (generation order)
 //  - each block face's tilemap uvs point at the tile of its texture (uv order)
 //  - every face of the chunk mesh samples a used tile
 //  - zox_tst_tilemap_dump=1 writes it to tst/tilemap.bmp (the baked block faces, to look at)
-entity zox_tst_tilemap_mesh = 0;   // found by tst_tilemap_probe_system
+entity zox_tst_tilemap_mesh = 0;   // the bricks' chunk's solid mesh
+byte zox_tst_tilemap_placed = 0;
 
 // tile index of a uv inside a map of map_size x map_size tiles
 static inline int zox_tst_tilemap_tile(float2 uv, int map_size) {
@@ -34,9 +36,27 @@ byte zox_tst_tilemap_is_ready(ecs* world, entity tilemap) {
 }
 
 byte zox_tst_tilemap_ready(ecs* world) {
-    entity mesh = zox_tst_tilemap_mesh;
-    return zox_valid(mesh) &&
-        zox_tst_tilemap_is_ready(world, zox_get_link(world, mesh, MaterialLink));
+    const entity chunk = zox_tst_air_chunk(world);
+    if (!chunk) {
+        return 0;
+    }
+    if (!zox_tst_tilemap_placed) {
+        const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
+        a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex),
+            .position = (byte3) { 8, 8, 8 } });
+        zox_tst_tilemap_placed = 1;
+        return 0;
+    }
+    // its own chunk's mesh: on the menus another realm's (the start scene's) can be drawn too
+    zox_tst_waiting = "the bricks' textured chunk mesh and its tilemap";
+    const entity material = get_chunk_material(world, chunk, zox_block_material_solid);
+    const entity mesh = zox_valid(material) ? zox_get_link(world, material, ActiveMesh) : 0;
+    if (!zox_valid(mesh) || !zox_getv(mesh, MeshRenderCount) || (zox_has(mesh, GpuMesh) ? !zox_getv(mesh, UvsGPULink) :
+        !(zox_has(mesh, MeshUVs) && zox_get(mesh, MeshUVs)->length))) {
+        return 0;
+    }
+    zox_tst_tilemap_mesh = mesh;
+    return zox_tst_tilemap_is_ready(world, zox_get_link(world, mesh, MaterialLink));
 }
 
 // Checks a tilemap against its realm's blocks
@@ -210,44 +230,12 @@ void zox_tst_tilemap_check(ecs* world) {
     zox_tst_tilemap_check_mesh(world, mesh, tilemap);
 }
 
-// Remembers a built textured terrain chunk mesh, only while the test runs
-void tst_tilemap_probe_system(iter* it) {
-    zox_sys_on_begin();
-    if (!zox_tst_active || zox_tst_active->check != zox_tst_tilemap_check) {
-        return;
-    }
-    zox_sys_world();
-    if (zox_valid(zox_tst_tilemap_mesh)) {
-        return;
-    }
-    zox_sys_begin();
-    zox_sys_in(MeshRenderCount);
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        zox_sys_i(MeshRenderCount, count);
-        if (!count->value || (zox_has(e, GpuMesh) && !zox_getv(e, UvsGPULink))) {
-            continue;
-        }
-        if (zox_has(e, GpuMesh) || (zox_has(e, MeshUVs) && zox_get(e, MeshUVs)->length)) {
-            zox_tst_tilemap_mesh = e;
-            return;
-        }
-    }
-    zox_sys_on_end();
-} zoxd_system(tst_tilemap_probe_system);
-
 void zox_tsts_tilemap(ecs* world) {
+    (void) world;
     zox_tst_add(
         "tilemap",
         zox_tst_tilemap_ready,
         zox_tst_tilemap_check,
         90);
-    // main thread, in zoxp_render with the other main thread systems: no merges of its own (tst pipeline_syncs)
-    zox_system_1(
-        tst_tilemap_probe_system,
-        zoxp_render,
-        [in] rendering.MeshRenderCount,
-        [none] rendering.ChunkMesh,
-        [none] rendering3.TexturedMesh3
-    );
+    zox_tst_set_setup("tilemap", NULL, 1);
 }

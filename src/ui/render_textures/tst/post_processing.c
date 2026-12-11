@@ -180,8 +180,13 @@ void zox_tst_post_processing_raw_setup() {
 }
 
 void zox_tsts_post_processing(ecs* world) {
+#ifndef zox_module_universe
+    // the full app: in ui's build the camera drawn straight to the screen (post processing off) is blank
     zox_tst_add("post_processing_toggle", zox_tst_post_processing_ready, zox_tst_post_processing_check, 40);
     zox_tst_set_setup("post_processing_toggle", zox_tst_post_processing_setup, 1);
+    zox_tst_set_full("post_processing_toggle");
     zox_tst_add("post_processing_toggle_raw", zox_tst_post_processing_ready, zox_tst_post_processing_check, 40);
     zox_tst_set_setup("post_processing_toggle_raw", zox_tst_post_processing_raw_setup, 1);
+    zox_tst_set_full("post_processing_toggle_raw");
+#endif
 }

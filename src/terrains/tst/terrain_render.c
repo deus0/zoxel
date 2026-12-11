@@ -70,7 +70,7 @@ void zox_tsts_terrain_render(ecs* world) {
     zox_tst_add("terrain_render", zox_tst_terrain_ready, zox_tst_terrain_check, 90);
     // the test level: flat, one chunk far, a chunk is all it draws
     zox_tst_set_setup("terrain_render", zox_tst_level_setup, 0);
-    zox_tst_set_app("terrain_render");
+    zox_tst_set_full("terrain_render");    // the level
     // main thread, in zoxp_render with the other main thread systems: no merges of its own (tst pipeline_syncs)
     zox_system_1(
         tst_terrain_render_probe_system,

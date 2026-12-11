@@ -31,6 +31,23 @@ entity zox_tst_st_find(ecs* world) {
     return 0;
 }
 
+// a module build has no players to spawn devices: the app fixture and a touchscreen on it
+#ifdef zox_module_universe
+void zox_tst_sdl_touch_setup(void) {
+    ecs* world = zox_tst_world;
+    const entity app = zox_tst_app_boot(world, "apps");
+    if (!app) {
+        return;
+    }
+    local_touchscreen = spawn_touchscreen(world, prefab_touchscreen);
+    zox_set_parent(world, local_touchscreen, app);
+    zox_link(world, local_touchscreen, AppLink, app);
+}
+#define zox_tst_sdl_touch_setup_or(fun) zox_tst_sdl_touch_setup
+#else
+#define zox_tst_sdl_touch_setup_or(fun) fun
+#endif
+
 byte zox_tst_sdl_touch_ready(ecs* world) {
     if (!zox_valid(local_touchscreen) || !zox_valid(main_app)) {
         zox_tst_waiting = "the touchscreen";

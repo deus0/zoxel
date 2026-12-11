@@ -188,5 +188,5 @@ void zox_tst_camera_viewport_spawn_check(ecs* world) {
 
 void zox_tsts_viewport_cameras() {
     zox_tst_add("camera_viewport_spawn", zox_tst_camera_viewport_spawn_ready, zox_tst_camera_viewport_spawn_check, 30);
-    zox_tst_set_setup("camera_viewport_spawn", NULL, 1);
+    zox_tst_set_setup("camera_viewport_spawn", zox_tst_ui_screen_setup_or(NULL), 1);
 }

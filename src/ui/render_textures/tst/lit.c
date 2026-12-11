@@ -138,6 +138,10 @@ void zox_tst_lit_mesh_check(ecs* world) {
 
 void zox_tsts_lit_mesh(ecs* world) {
     (void) world;
+#ifndef zox_module_universe
+    // the full app: in ui's build its faces are lit alike [42 36 36], the sun's light is set up above ui
     zox_tst_add("lit_mesh", zox_tst_lit_mesh_ready, zox_tst_lit_mesh_check, 30);
     zox_tst_set_setup("lit_mesh", NULL, 1);
+    zox_tst_set_full("lit_mesh");
+#endif
 }

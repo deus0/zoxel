@@ -9,6 +9,17 @@
  * +------------------------------------------------------+
  **/
 byte is_log_dragging = 0;
+#if defined(zox_tests) && defined(zox_module_universe) && defined(zox_sdl)
+// a test's setup in a module build (a full app boots its own): the ui fixture (tst/fixtures.c), or with its game
+//  camera's screen; named by tests registered before it's included
+void zox_tst_ui_fixture_setup(void);
+void zox_tst_ui_screen_setup(void);
+#define zox_tst_ui_setup_or(fun) zox_tst_ui_fixture_setup
+#define zox_tst_ui_screen_setup_or(fun) zox_tst_ui_screen_setup
+#else
+#define zox_tst_ui_setup_or(fun) fun
+#define zox_tst_ui_screen_setup_or(fun) fun
+#endif
 #include "set/_.c"
 #include "com/_.c"
 #include "dat/_.c"
@@ -87,21 +98,18 @@ void import_ui(ecs* world) {
 #ifdef zox_tests
     zox_tsts_ui_containers();
     zox_tsts_docks();
-#ifndef zox_module_universe
     zox_tsts_masks();
     zox_tsts_ui(world);
-#endif
     static const char* app_tests[] = {
         "font_glyphs_fill", "text_order", "ui_scale", "tooltip_gone", "tooltip_back_to_back", "texture_update",
         "texture_update_stress", "list_layout", "virtual_list", "slider_drag", "scroll_mask", "scroll_track", "fold_arrow",
         "dropdown", "menubar", "menu", "input_field_boundaries", "input_focus_lifecycle", "input_field", "ui3_cube_lines",
         "window_search", "window_toggle", "header_touch", "window_resize", "window_resize_frames", "window_grid_resize", "window_resize_layout", "window_title_fit",
         "window_stack_input", "scrollview_overlap", "scroll_corner", "window_past_edge", "navigation_begin", "eyelids",
-        "hdr_output_screen", "hdr_target", "hdr_bloom", "hdr_viewport_bloom", "lit_mesh", "post_processing_toggle",
-        "post_processing_toggle_raw", "camera_viewport_spawn",
+        "hdr_output_screen", "camera_viewport_spawn",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
-        zox_tst_set_app(app_tests[i]);
+        zox_tst_ui_set_app(app_tests[i]);
     }
 #endif
 }

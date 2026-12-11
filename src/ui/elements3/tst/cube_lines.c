@@ -8,6 +8,9 @@ static uint zox_tst_ucl_passes, zox_tst_ucl_draws;
 static void zox_tst_ucl_setup(void) {
     noskybox = 1;
     zox_disable_post_processing = 1;
+#if defined(zox_module_universe) && defined(zox_sdl)
+    zox_tst_ui_screen_setup();
+#endif
 }
 
 static byte zox_tst_ucl_uploaded(ecs* world) {

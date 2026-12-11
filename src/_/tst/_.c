@@ -86,7 +86,7 @@ void zox_tst_add(
         zox_loge("[tst] too many tests, raise zox_tsts_max");
         return;
     }
-    zox_tsts[zox_tsts_count] = (zox_tst) { name, ready, check, timeout, NULL, 0, 0, 0, 0,
+    zox_tsts[zox_tsts_count] = (zox_tst) { name, ready, check, timeout, NULL, 0, 0, 0, 0, 0,
         zox_tst_world ? ecs_get_scope(zox_tst_world) : 0 };
     zox_tsts_count++;
 }
@@ -102,6 +102,34 @@ void zox_tst_set_game(const char* name) {
         }
     }
     zox_loge("[tst] can't make a game test, no test [%s]", name);
+}
+
+// Gives a test a setup if it has none of its own: a module build's fixture, for tests a full app boots for
+void zox_tst_set_setup_default(const char* name, void (*setup)(void)) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (strcmp(zox_tsts[i].name, name) == 0) {
+            if (!zox_tsts[i].setup) {
+                zox_tsts[i].setup = setup;
+                zox_tsts[i].menus = 1;
+            }
+            return;
+        }
+    }
+    zox_loge("[tst] can't set a default setup, no test [%s]", name);
+}
+
+// Makes a test a full app test: it needs what only the game boots (its menus, its screen), so the full app's shards
+//  keep it once its module is opted in (bsh/tst.sh verified_modules), where its module's other app tests leave them;
+//  register it under #ifndef zox_module_universe
+void zox_tst_set_full(const char* name) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (strcmp(zox_tsts[i].name, name) == 0) {
+            zox_tsts[i].app = 1;
+            zox_tsts[i].full = 1;
+            return;
+        }
+    }
+    zox_loge("[tst] can't mark a full app test, no test [%s]", name);
 }
 
 void zox_tst_set_app(const char* name) {
@@ -257,7 +285,7 @@ void zox_tst_start() {
     for (int i = 0; i < zox_tsts_count; i++) {
         zox_log("[tst] %s: %s", zox_tsts[i].game ? "game" : "test", zox_tsts[i].name);
         zox_log("[tst] module-test: %s %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
-            zox_tsts[i].name, zox_tsts[i].game ? "game" : zox_tsts[i].app ? "app" : "headless");
+            zox_tsts[i].name, zox_tsts[i].game ? "game" : zox_tsts[i].full ? "full" : zox_tsts[i].app ? "app" : "headless");
     }
     fflush(stdout);
     zox_sample_write(); // ZOX_SAMPLE, _exit skips atexit

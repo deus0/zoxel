@@ -3,6 +3,7 @@
 static byte zox_tst_title_icon_ready(ecs* world) {
     static entity window, header, icon, title;
     static int step, wait;
+    static zox_tst_ui_settle settle;
     const entity canvas = get_editor_canvas(world);
     if (!canvas) {
         return 0;
@@ -15,10 +16,10 @@ static byte zox_tst_title_icon_ready(ecs* world) {
         header = zox_get_child_by_id(world, window, zox_id(Header));
         icon = header ? zox_get_child_by_id(world, header, zox_id(HeaderIcon)) : 0;
         title = header ? zox_get_child_by_id(world, header, zox_id(TextFit)) : 0;
-        if (!icon || !title || !zox_has(window, Docked) || wait++ < 20) {
+        // docked and its title laid out (held still), not a count of frames
+        if (!icon || !title || !zox_has(window, Docked) || !zox_tst_ui_settled(world, canvas, title, &settle)) {
             return 0;
         }
-        wait = 0;
         int2 size = zox_getv(window, LayoutSize);
         size.x = 120;
         zox_setv(window, LayoutSize, size);

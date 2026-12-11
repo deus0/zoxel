@@ -13,6 +13,13 @@ Tests:
 - reorganize bsh folder, theres alot of loose files, needs more folders
 - minimize bash files etc
 - fix githubs tests page (pages project) - atm shows no tests
+- flaky under a full run (pass alone): door_rays (the player waited 110s on terrain loading, 8 shards), stream_npcs
+  (once: an inactive chunk kept an npc outside its spawn margin, a race in chunk deactivation), network_join_game,
+  touch_actions
+- tilemap in the full game: with the game's 51 blocks its dirt tiles don't match their textures (84 checks), in
+  terrains' own build it passes; the tilemap baked before the textures change, or a real bug
+- water_flow, oil_flow step on a 0.25s wall clock (~7s), stream_unload counts frames as progress (its stall check
+  never fires)
 
 Ponderings:
 - coding style: do we need const, it seems to take up alot of eye space atm

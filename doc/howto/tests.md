@@ -110,7 +110,8 @@ After a module's complete isolated app suite passes, opt the module in through `
 `dialogues` and `sounds`). The runner discovers owned `app` registrations automatically and builds a rendered binary only when an
 opted-in module has any. It checks their ownership in the rendered registry and includes them with the headless tests; no
 per-test selection is maintained. Full-app shards exclude app tests owned by opted-in modules and all module-owned headless
-tests. Other modules' app fixtures continue to run in the full host. A test excluded by `#ifndef zox_module_universe` but
+tests. Other modules' app fixtures continue to run in the full host. A test that needs the full game (its menus, its screen) in an opted-in module is registered under
+`#ifndef zox_module_universe` and marked `zox_tst_set_full`: the full-app shards keep it (marked `app` it ran in no suite). A test excluded by `#ifndef zox_module_universe` but
 not marked `app` runs in neither suite. When moving a module, run both `bash bsh/tst.sh all --module <module>` and the
 full-app list check; do not accept a missing test as a speedup.
 

@@ -7,6 +7,9 @@ static int zox_tst_ul_near_red = -1, zox_tst_ul_near_blue = -1, zox_tst_ul_far_r
 static void zox_tst_ul_setup(void) {
     noskybox = 1;
     zox_disable_post_processing = 1;
+#if defined(zox_module_universe) && defined(zox_sdl)
+    zox_tst_ui_screen_setup();
+#endif
 }
 
 static byte zox_tst_ul_uploaded(ecs* world) {

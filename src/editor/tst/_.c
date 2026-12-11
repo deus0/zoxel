@@ -1,4 +1,4 @@
-// tst: editor, opens and uses the editor tools from the main menu (no realm, so it's quick)
+// tst: editor, opens and uses the editor tools on the ui fixture's canvas (no realm, so it's quick)
 //  - hierarchy (y): lists scene roots in slots, each targeting a unique, valid entity
 //  - clicking a hierarchy row opens the inspector on its entity
 //  - inspector: a row for the name, parent, children, then one per id (component, tag, pair),
@@ -7,8 +7,8 @@
 //  - closing the inspector, then inspect_entity, doesn't touch the deleted window (no errors)
 //  - fps display (z) and debug label toggle on and off; the label's glyphs match its text and have finished textures
 //  - with every tool closed, only the persistent menubar remains from the editor
+//  - each stage waits on what it checks, not frames; the inspector's rows capped at 30 frames for the checks to say
 //  - run: bash bsh/tst.sh editor
-#define zox_tst_editor_settle_frames 10
 int zox_tst_editor_stage = 0;
 int zox_tst_editor_frames = 0;
 int zox_tst_editor_baseline = 0;
@@ -61,16 +61,12 @@ byte zox_tst_editor_ready(ecs* world) {
         return 0;
     }
     zox_tst_editor_frames++;
-    if (zox_tst_editor_frames < zox_tst_editor_settle_frames) {
-        return 0;
-    }
     const entity hierarchy = zox_tst_menu(world, canvas, zox_id(HierarchyUI));
     const entity inspector = zox_tst_menu(world, canvas, zox_id(InspectorUI));
     switch (zox_tst_editor_stage) {
         case 0:
-            zox_tst_waiting = "the main menu";
-            if (!zox_tst_main_menu(world, player, canvas)) {
-                zox_tst_editor_frames = 0;
+            zox_tst_waiting = "the ui fixture's canvas";
+            if (!zox_tst_ui_fixture_canvas(world)) {
                 return 0;
             }
             break;
@@ -116,7 +112,7 @@ byte zox_tst_editor_ready(ecs* world) {
             int wrong;
             const int rows = zox_tst_editor_rows(world, list, zox_tst_editor_target, &wrong);
             const int expected = 3 + zox_get_ids_count(world, zox_tst_editor_target);
-            if (rows != expected && zox_tst_editor_frames < 3 * zox_tst_editor_settle_frames) {
+            if (rows != expected && zox_tst_editor_frames < 30) {
                 return 0;
             }
             zox_log("[tst] inspector of [%s] has [%i] rows", zox_getn(zox_tst_editor_target), rows);
@@ -205,8 +201,7 @@ byte zox_tst_editor_ready(ecs* world) {
                 return 0;
             }
             const entity bar = zox_get_child_by_id(world, canvas, zox_id(Menubar));
-            const int entities = zox_tst_count_descendants(world, canvas) - 1 - zox_tst_count_descendants(world, bar);
-            zox_tst_check(entities == zox_tst_editor_baseline,
+            const int entities = zox_tst_count_descendants(world, canvas) - 1 - zox_tst_count_descendants(world, bar);            zox_tst_check(entities == zox_tst_editor_baseline,
                 "with the editor closed the canvas has [%i] entities, it started with [%i]", entities, zox_tst_editor_baseline);
             return 1;
         }
@@ -218,6 +213,16 @@ byte zox_tst_editor_ready(ecs* world) {
 void zox_tst_editor_check(ecs* world) {
     (void) world;
 }
+
+#if defined(zox_module_universe) && defined(zox_sdl)
+// the ui fixture, its player a Player as a game's: the fps display shows on players' canvases (fps_display_show_system)
+void zox_tst_editor_setup(void) {
+    zox_tst_ui_fixture_setup();
+    ecs* world = zox_tst_world;
+    zox_add(dbg_player, Player);
+    zox_setv(dbg_player, PlayerState, zox_player_state_main_menu);   // the menus; players' systems read it (virtual_joystick_system)
+}
+#endif
 
 #include "hierarchy_fold.c"
 #include "file_window.c"
@@ -235,9 +240,12 @@ void zox_tst_editor_check(ecs* world) {
 
 void zox_tsts_editor() {
     zox_tst_add("editor_menubar", zox_tst_editor_menubar_ready, zox_tst_ui_fixture_check, 20);
-    zox_tst_set_setup("editor_menubar", NULL, 1);
+#ifndef zox_module_universe
+    // its realm is a game's (local_game): the full app
     zox_tst_add("editor_realm", zox_tst_editor_realm_ready, zox_tst_ui_fixture_check, 60);
     zox_tst_set_setup("editor_realm", NULL, 1);
+    zox_tst_set_full("editor_realm");
+#endif
     zox_tst_add("hierarchy_big", zox_tst_hierarchy_big_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("hierarchy_spawned", zox_tst_hierarchy_spawned_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("hierarchy_slots_hidden", zox_tst_hierarchy_slots_hidden_ready, zox_tst_hierarchy_search_check, 20);
@@ -246,30 +254,26 @@ void zox_tsts_editor() {
     zox_tst_add("hierarchy_prefabs", zox_tst_hierarchy_prefabs_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("inspector_tooltip", zox_tst_inspector_tooltip_ready, zox_tst_ui_fixture_check, 15);
     zox_tst_add("title_icon", zox_tst_title_icon_ready, zox_tst_hierarchy_search_check, 20);
-    zox_tst_set_setup("hierarchy_big", NULL, 1);
     zox_tst_add("editor", zox_tst_editor_ready, zox_tst_editor_check, 60);
-    zox_tst_set_setup("editor", NULL, 1);
     zox_tst_add("hierarchy_fold", zox_tst_hierarchy_fold_ready, zox_tst_hierarchy_fold_check, 20);
-    zox_tst_set_setup("hierarchy_fold", NULL, 1);
     zox_tst_add("hierarchy_roots", zox_tst_hierarchy_roots_ready, zox_tst_hierarchy_search_check, 20);
-    zox_tst_set_setup("hierarchy_roots", NULL, 1);
     zox_tst_add("file_window", zox_tst_file_window_ready, zox_tst_file_window_check, 20);
-    zox_tst_set_setup("file_window", NULL, 1);
     zox_tst_add("file_window_resources", zox_tst_file_window_resources_ready, zox_tst_file_window_resources_check, 20);
-    zox_tst_set_setup("file_window_resources", NULL, 1);
     zox_tst_add("hierarchy_search", zox_tst_hierarchy_search_ready, zox_tst_hierarchy_search_check, 20);
-    zox_tst_set_setup("hierarchy_search", NULL, 1);
     zox_tst_add("files_search", zox_tst_files_search_ready, zox_tst_files_search_check, 20);
-    zox_tst_set_setup("files_search", NULL, 1);
     zox_tst_add("inspector_search", zox_tst_inspector_search_ready, zox_tst_hierarchy_search_check, 20);
-    zox_tst_set_setup("inspector_search", NULL, 1);
     static const char* app_tests[] = {
-        "editor_menubar", "editor_realm", "hierarchy_big", "hierarchy_spawned", "hierarchy_slots_hidden",
+        "editor_menubar", "hierarchy_big", "hierarchy_spawned", "hierarchy_slots_hidden",
         "inspector_shrink", "files_move", "hierarchy_prefabs", "inspector_tooltip", "title_icon", "editor",
         "hierarchy_fold", "hierarchy_roots", "file_window", "file_window_resources", "hierarchy_search",
         "files_search", "inspector_search"
     };
+    // the menus, no game; in editor's own build the ui fixture
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
-        zox_tst_set_app(app_tests[i]);
+        zox_tst_set_setup(app_tests[i], zox_tst_ui_setup_or(NULL), 1);
+        zox_tst_ui_set_app(app_tests[i]);
     }
+#if defined(zox_module_universe) && defined(zox_sdl)
+    zox_tst_set_setup("editor", zox_tst_editor_setup, 1);
+#endif
 }

@@ -9,6 +9,7 @@
 //  - wait on the rebuilt hole's faces, with a bounded cap for slow meshing; 60 frames can finish before the upload
 //  - run: bash bsh/tst.sh dig_light
 void zox_tst_dig_light_setup(void) {
+    zox_tst_renderer_setup();
     zox_chunks3_gpu_meshing = 0;
 }
 

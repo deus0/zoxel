@@ -10,6 +10,21 @@ byte zox_tst_ui_click_at(int2 point, int* step) {
 }
 
 #if defined(zox_module_universe) && defined(zox_sdl)
+// a player's screen as the game's (huds' spawn_player_screen): a game camera under its ui camera, drawn to the canvas'
+//  render texture (zox_tst_ui_screen_setup); else the ui camera alone
+static byte zox_tst_ui_fixture_screen;
+
+// the screen's render texture once the shaders load (huds' game_ui_shaders_ready_event in a game)
+void update_render_texture_post_processing(ecs* world, entity app);    // render_textures/fun, included after
+extern entity prefab_label2t;   // elements2, included after
+
+static void zox_tst_ui_fixture_shaders_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        update_render_texture_post_processing(world, zox_get_parent(world, it->entities[i]));
+    }
+}
+
 static void zox_tst_ui_fixture_boot(ecs* world) {
     static byte spawned;
     if (spawned) {
@@ -27,22 +42,63 @@ static void zox_tst_ui_fixture_boot(ecs* world) {
     zox_set_name_spawned(world, dbg_player, "ui_fixture_player");
     zox_setv(dbg_player, DeviceMode, zox_device_mode_keyboardmouse);
     zox_set_parent(world, local_mouse, dbg_player);
+    local_keyboard = spawn_keyboard(world, prefab_keyboard);
+    zox_link(world, local_keyboard, AppLink, app);
+    zox_set_parent(world, local_keyboard, dbg_player);
+    // in keyboard and mouse mode, its devices enabled as a game's first input does (the player has no
+    //  device_switch_system: it's a bare entity); a disabled mouse's pointer hit nothing
+    zox_set_tag(local_mouse, Disabled, 0);
+    zox_set_tag(local_keyboard, Disabled, 0);
+    // a touch switches it to touchscreen (device_switch_system, as a game's player), on its own touchscreen
+    zox_setv(dbg_player, DeviceModeDirty, 0);
+    zox_setv(dbg_player, LastDeviceMode, zox_device_mode_none);
+    local_touchscreen = spawn_touchscreen(world, prefab_touchscreen);
+    zox_link(world, local_touchscreen, AppLink, app);
+    zox_set_parent(world, local_touchscreen, dbg_player);
     zox_players[0] = dbg_player;
     players_playing = 1;
     const int2 size = zox_getv(app, WindowSize);
-    const entity camera = spawn_camera_ui(world, prefab_camera_ui, int2_zero, size, single_screen_to_canvas);
-    zox_set_parent(world, camera, app);
-    zox_link(world, app, ViewportCamera, camera);
+    entity camera;
+    if (zox_tst_ui_fixture_screen) {
+        set_main_cameras(1);
+        const entity2 cameras = spawn_player_cameras(world, app, dbg_player, zox_game_camera_mode,
+            main_menu_camera_position, main_menu_camera_rotation, single_screen_to_canvas, int2_zero,
+            scale_viewport(size), size);
+        main_cameras[0] = cameras.x;
+        ui_cameras[0] = cameras.y;
+        camera = cameras.y;
+        zox_on_add(zox_tst_ui_fixture_shaders_event, [none] rendering.ShadersReady);
+    } else {
+        camera = spawn_camera_ui(world, prefab_camera_ui, int2_zero, size, single_screen_to_canvas);
+        zox_set_parent(world, camera, app);
+        zox_link(world, app, ViewportCamera, camera);
+    }
     const entity canvas = spawn_canvas(world, prefab_canvas, camera, size, single_screen_to_canvas, app);
     zox_link(world, app, CanvasLink, canvas);
     zox_link(world, dbg_player, CanvasLink, canvas);
     zox_link(world, canvas, PlayerLink, dbg_player);
+    const entity pointer = zox_get_child_by_id(world, local_mouse, zox_id(ZevicePointer));
+    // the tooltip's prefab is huds' (spawn_prefabs_game_ui), above ui
+    spawn_tooltip(world, spawn_prefab_tooltip(world, prefab_label2t), canvas, local_mouse, pointer);
 }
 
-static void zox_tst_ui_fixture_setup(void) {
+void zox_tst_ui_fixture_setup(void) {
+    zox_tst_ui_fixture_boot(zox_tst_world);
+}
+
+void zox_tst_ui_screen_setup(void) {
+    zox_tst_ui_fixture_screen = 1;
     zox_tst_ui_fixture_boot(zox_tst_world);
 }
 #endif
+
+// marks an app test; in a module build (no app booted) one without a setup of its own boots the ui fixture
+void zox_tst_ui_set_app(const char* name) {
+    zox_tst_set_app(name);
+#if defined(zox_module_universe) && defined(zox_sdl)
+    zox_tst_set_setup_default(name, zox_tst_ui_fixture_setup);
+#endif
+}
 
 // Reuse the boot canvas and devices. An empty click activates mouse mode first (on the start menu it opens the main
 //  menu, as any key does), then the canvas is cleared, so no boot menu covers the fixture's widgets.
@@ -81,7 +137,7 @@ entity zox_tst_ui_fixture_canvas(ecs* world) {
         while (zox_children_next(children)) {
             for (int i = 0; i < children.count; i++) {
                 const entity child = children.entities[i];
-                if (!zox_has(child, Tooltip)) {
+                if (!zox_has(child, Tooltip) && !zox_has(child, RenderTexture)) {   // the game screen's view stays
                     zox_delete(child);
                 }
             }

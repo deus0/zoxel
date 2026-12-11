@@ -26,6 +26,7 @@ typedef struct zox_tst {
     byte exits;
     byte game;
     byte app;
+    byte full;      // an app test the full game's shards keep, though its module's own suite runs the rest
     ecs_entity_t module;
 } zox_tst;
 extern ecs* zox_tst_world;

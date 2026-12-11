@@ -38,6 +38,12 @@ byte zox_tst_eyelids_ready(ecs* world) {
         zox_tst_waiting = "the menu's camera";
         return 0;
     }
+    // its screen's render texture made (as the menu's is before the fader goes), else the views are black
+    const entity texture = zox_get_link(world, camera, RenderTextureLink);
+    if (!zox_disable_post_processing && (!zox_valid(texture) || !zox_getv(texture, TextureGPULink))) {
+        zox_tst_waiting = "the camera's render texture";
+        return 0;
+    }
     if (!zox_tst_lids_void) {
         zox_tst_lids_make_void(world, camera);
         zox_tst_lids_void = 1;
@@ -145,7 +151,7 @@ void zox_tst_eyelids_check(ecs* world) {
 
 void zox_tsts_render_textures(ecs* world) {
     zox_tst_add("eyelids", zox_tst_eyelids_ready, zox_tst_eyelids_check, 30);
-    zox_tst_set_setup("eyelids", NULL, 1);
+    zox_tst_set_setup("eyelids", zox_tst_ui_screen_setup_or(NULL), 1);
     zox_tsts_render_textures_hdr(world);
     zox_tsts_lit_mesh(world);
     zox_tsts_post_processing(world);

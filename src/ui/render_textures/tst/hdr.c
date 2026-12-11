@@ -268,18 +268,27 @@ void zox_tst_hdr_output_screen_check(ecs* world) {
 
 void zox_tsts_render_textures_hdr(ecs* world) {
     zox_tst_add("hdr_output_screen", zox_tst_hdr_output_screen_ready, zox_tst_hdr_output_screen_check, 30);
-    zox_tst_set_setup("hdr_output_screen", NULL, 1);
+    zox_tst_set_setup("hdr_output_screen", zox_tst_renderer_setup_or(NULL), 1);
+#ifndef zox_module_universe
+    // the full app: in ui's build (the ui fixture's screen) the target clamps at 1, brightness 1.5 and 3 the same
+    //  [556 556], bloom adds nothing; its targets are made as the game's settings load them (to look into)
 #ifdef zox_vulkan
     // hdr10 output is vulkan's (graphics/vulkan/fun/target.c): an opengl build has none to check
     zox_tst_add("hdr_output_switch", zox_tst_hdr_output_switch_ready, zox_tst_hdr_output_switch_check, 30);
     zox_tst_set_setup("hdr_output_switch", NULL, 1);
     zox_tst_add("hdr_output", zox_tst_hdr_output_ready, zox_tst_hdr_output_check, 30);
     zox_tst_set_setup("hdr_output", zox_tst_hdr_output_setup, 1);
+    zox_tst_set_full("hdr_output_switch");
+    zox_tst_set_full("hdr_output");
 #endif
     zox_tst_add("hdr_target", zox_tst_hdr_ready, zox_tst_hdr_check, 30);
     zox_tst_set_setup("hdr_target", NULL, 1);
+    zox_tst_set_full("hdr_target");
     zox_tst_add("hdr_bloom", zox_tst_bloom_ready, zox_tst_bloom_check, 30);
     zox_tst_set_setup("hdr_bloom", NULL, 1);
+    zox_tst_set_full("hdr_bloom");
     zox_tst_add("hdr_viewport_bloom", zox_tst_viewport_bloom_ready, zox_tst_viewport_bloom_check, 30);
     zox_tst_set_setup("hdr_viewport_bloom", NULL, 1);
+    zox_tst_set_full("hdr_viewport_bloom");
+#endif
 }

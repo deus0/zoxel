@@ -118,7 +118,7 @@ static void zox_tst_tooltip_bounds_check(ecs* world) {
 void zox_tsts_tooltip_back_to_back(ecs* world) {
     (void) world;
     zox_tst_add("tooltip_back_to_back", zox_tst_tbb_ready, zox_tst_tbb_check, 60);
-    zox_tst_set_setup("tooltip_back_to_back", NULL, 1);
+    zox_tst_set_setup("tooltip_back_to_back", zox_tst_ui_setup_or(NULL), 1);
     zox_tst_add("tooltip_bounds", zox_tst_tooltip_bounds_ready, zox_tst_tooltip_bounds_check, 10);
-    zox_tst_set_setup("tooltip_bounds", NULL, 1);
+    zox_tst_set_setup("tooltip_bounds", zox_tst_ui_setup_or(NULL), 1);
 }

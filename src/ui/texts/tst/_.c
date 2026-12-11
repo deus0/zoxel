@@ -248,6 +248,7 @@ int zox_tst_scale_frames = 0;
 int zox_tst_scale_glyphs = 0;       // glyphs checked at half scale
 int zox_tst_scale_wrong = 0;        // of them, wrong scale, matrix or position
 float zox_tst_scale_popped = 0;     // its LocalScale1 after popping in
+double zox_tst_scale_started = 0;   // its pop's start: the pops are tweens in time (0.22s in, 0.16s out), capped at 2s
 
 byte zox_tst_ui_scale_ready(ecs* world) {
     zox_tst_scale_frames++;
@@ -290,28 +291,30 @@ byte zox_tst_ui_scale_ready(ecs* world) {
             return 0;
         }
         ui_pop_in(world, zox_tst_scale_text);
+        zox_tst_scale_started = zox_current_time;
         zox_tst_scale_stage = 2;
         zox_tst_scale_frames = 0;
         return 0;
     }
     if (zox_tst_scale_stage == 2) {
         zox_tst_waiting = "it to pop in";
-        // its pop ended at 1 (held there two frames: ease out back overshoots past 1 on the way), or a 240 frame
-        //  cap for the check to say where it stopped
+        // its pop ended at 1 (held there two frames: ease out back overshoots past 1 on the way), or a 2s cap
+        //  for the check to say where it stopped (a frame cap ran out first at a module build's frame rate)
         static float last = -1;
         last = zox_tst_scale_popped;
         zox_tst_scale_popped = zox_getv(zox_tst_scale_text, LocalScale1);
         const byte held = fabsf(zox_tst_scale_popped - 1) < 0.001f && fabsf(last - 1) < 0.001f;
-        if (!held && zox_tst_scale_frames < 240) {
+        if (!held && zox_current_time - zox_tst_scale_started < 2) {
             return 0;
         }
         ui_pop_out(world, zox_tst_scale_text);
+        zox_tst_scale_started = zox_current_time;
         zox_tst_scale_stage = 3;
         zox_tst_scale_frames = 0;
         return 0;
     }
     zox_tst_waiting = "it to pop out and be deleted";
-    return !zox_valid(zox_tst_scale_text) || zox_tst_scale_frames > 120;
+    return !zox_valid(zox_tst_scale_text) || zox_current_time - zox_tst_scale_started >= 2;
 }
 
 void zox_tst_ui_scale_check(ecs* world) {
@@ -324,5 +327,7 @@ void zox_tst_ui_scale_check(ecs* world) {
 void zox_tsts_texts() {
     zox_tst_add("text_data", zox_tst_text_data_ready, zox_tst_text_data_check, 30);
     zox_tst_add("text_order", zox_tst_text_order_ready, zox_tst_text_order_check, 60);
+    zox_tst_set_setup("text_order", zox_tst_ui_setup_or(NULL), 1);
     zox_tst_add("ui_scale", zox_tst_ui_scale_ready, zox_tst_ui_scale_check, 60);
+    zox_tst_set_setup("ui_scale", zox_tst_ui_setup_or(NULL), 1);
 }

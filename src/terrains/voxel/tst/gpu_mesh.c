@@ -1,4 +1,3 @@
-#ifndef zox_module_universe
 // tst: terrain_gpu_mesh, manual terrain chunks' solid meshes made on the gpu (lights3/sys/gpu_mesh.c)
 //  - gpu meshing on (its setup, as --gpu_meshing), the shared 27-chunk fixture, no realm or streamer
 //  - waits till every gpu mesh revision is built (counted, it fit) and none is meshing, then for each active one: no cpu mesh was
@@ -18,6 +17,7 @@ double zox_tst_gpu_terrain_settled = 0;
 int zox_tst_gpu_terrain_meshes = 0;
 
 void zox_tst_gpu_terrain_setup() {
+    zox_tst_renderer_setup();
     zox_tst_world_setup();
     zox_chunks3_gpu_meshing = 1;
 }
@@ -146,8 +146,6 @@ void zox_tst_gpu_terrain_check(ecs* world) {
 //  - waits till every chunk mesh is built and lit for 3 frames, then the shot
 //  - terrain_meshing_underside uses two low free-roam views, exposing internal faces the top-down shots miss;
 //    terrain_meshing_depth5 uses those views with 32³ terrain chunks
-extern byte nohud;
-extern char zox_screenshot_request[256];
 byte zox_tst_meshing_view_stage = 0;
 int zox_tst_meshing_view_meshes = 0;
 uint zox_tst_meshing_view_drawn = 0;
@@ -175,6 +173,7 @@ static inline byte zox_tst_meshing_view_underside() {
 }
 
 void zox_tst_meshing_view_setup() {
+    zox_tst_renderer_setup();
     zox_tst_world_setup();
 }
 
@@ -230,11 +229,7 @@ byte zox_tst_meshing_view_ready(ecs* world) {
             zox_setv(camera, StreamerLevel, 1);
             zox_setv(camera, Color, ((color) { 96, 120, 160, 255 }));
         }
-        nohud = 1;
-        const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
-        if (zox_valid(game_view)) {
-            zox_setv(game_view, Invisible, 1);
-        }
+        zox_tst_views_only(world);
         zox_tst_meshing_view_drawn = zox_drawn_chunks;
         zox_tst_meshing_view_stage = 2;
         return 0;
@@ -396,4 +391,3 @@ void zox_tsts_terrain_gpu_mesh(ecs* world) {
     zox_tst_add("terrain_meshing_depth5", zox_tst_meshing_view_ready, zox_tst_meshing_view_check, 120);
     zox_tst_set_setup("terrain_meshing_depth5", zox_tst_meshing_depth5_setup, 1);
 }
-#endif

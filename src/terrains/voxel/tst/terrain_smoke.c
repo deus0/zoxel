@@ -1,13 +1,8 @@
-#ifndef zox_module_universe
 // tst: terrain_smoke, one textured block in a small chunk fixture, drawn in the centre of a camera
 //  - no game, player, terrain streaming or generated land; a minimal chunk mesh check on every platform
 //  - waits for the block's mesh to draw, then checks the screenshot isn't the camera's background
 //  - liquid_smoke uses the same fixture for a full liquid block, its own texture and transparent renderer
 //  - liquids_smoke places four in neighbouring chunks, checking per-mesh transforms and transparent ordering
-extern byte nohud;
-extern byte noskybox;
-extern byte zox_disable_post_processing;
-extern char zox_screenshot_request[256];
 byte zox_tst_terrain_smoke_stage = 0;
 entity zox_tst_terrain_smoke_chunk = 0;
 entity zox_tst_terrain_smoke_camera = 0;
@@ -17,6 +12,7 @@ byte zox_tst_terrain_smoke_count = 1;
 const char* zox_tst_terrain_smoke_file = "terrain_smoke.bmp";
 
 void zox_tst_terrain_smoke_setup() {
+    zox_tst_renderer_setup();
     noskybox = 1;
     zox_disable_post_processing = 1;
     zox_tst_chunks_y_min = 0;
@@ -76,11 +72,7 @@ byte zox_tst_terrain_smoke_ready(ecs* world) {
         zox_tst_terrain_smoke_camera = spawn_viewport_camera(world, main_app, eye, camera_look_at(eye, target), 60,
             viewport_grid_cell(0, 1, 1));
         zox_setv(zox_tst_terrain_smoke_camera, Color, ((color) { 20, 24, 32, 255 }));
-        nohud = 1;
-        const entity game_view = zox_get_link(world, main_cameras[0], RenderTextureLink);
-        if (zox_valid(game_view)) {
-            zox_setv(game_view, Invisible, 1);
-        }
+        zox_tst_views_only(world);
         zox_tst_terrain_smoke_drawn = zox_drawn_chunks;
         zox_tst_terrain_smoke_stage = 2;
         return 0;
@@ -138,4 +130,3 @@ void zox_tst_terrain_smoke_check(ecs* world) {
     }
     free(pixels);
 }
-#endif

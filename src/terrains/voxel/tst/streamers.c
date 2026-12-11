@@ -1,12 +1,24 @@
 // tst: two_streamers, the terrain streams round every streamer, not just the last one to move
 //  - no player: a realm and terrain of its own (world_only.c), two streamers 20 chunks apart (spawn_streamer, level 1)
-//  - both places load at full detail, then the second moves a chunk a second for 4 seconds: the first's land stays
-//      loaded every frame (it would unload if the terrain streamed only round the last streamer to move)
+//  - both places load at full detail, then the second steps a chunk along z 4 times, each step streamed and its land
+//      loaded before the next: the first's land stays loaded every frame (it would unload if the terrain streamed
+//      only round the last streamer to move)
 //  - run: bash bsh/tst.sh two_streamers
+#define zox_tst_streamers_steps 4
 byte zox_tst_streamers_stage = 0;
 double zox_tst_streamers_time = 0;
 entity zox_tst_streamers[2];
 int zox_tst_streamers_first_lost = 0;
+byte zox_tst_streamers_step = 0;
+
+// a streamer's stream caught up with it: its stream position its chunk, not dirty, the terrain's queue empty
+static inline byte zox_tst_streamer_caught_up(ecs* world, entity terrain, entity streamer) {
+    const int3 at = real_position_to_chunk_position(zox_getv(streamer, Position3D),
+        octree_size(zox_getv(terrain, NodeDepth)), zox_getv(terrain, BlockScale));
+    const int3 stream = zox_getv(streamer, StreamPosition);
+    return at.x == stream.x && at.z == stream.z && !zox_getv(streamer, StreamDirty) &&
+        !zox_get(terrain, TerrainSpawnQueue)->count;
+}
 
 // a place's chunk columns within a chunk of it: how many are generated at full detail
 static inline int zox_tst_streamers_loaded(ecs* world, entity terrain, float3 position) {
@@ -27,7 +39,10 @@ byte zox_tst_two_streamers_ready(ecs* world) {
         return 0;
     }
     const float chunk = octree_size(zox_getv(terrain, NodeDepth)) * zox_getv(terrain, BlockScale);
-    zox_tst_progress(zox_tst_streamers_stage * 100 + (int) (zox_current_time - zox_tst_streamers_time));
+    const float3 first = zox_tst_streamers_stage ? zox_getv(zox_tst_streamers[0], Position3D) : float3_zero;
+    const float3 second = zox_tst_streamers_stage ? zox_getv(zox_tst_streamers[1], Position3D) : float3_zero;
+    zox_tst_progress(zox_tst_streamers_stage * 100 + zox_tst_streamers_step * 10 +
+        zox_tst_streamers_loaded(world, terrain, first) + zox_tst_streamers_loaded(world, terrain, second));
     if (zox_tst_streamers_stage == 0) {
         for (byte i = 0; i < 2; i++) {
             zox_tst_streamers[i] = spawn_streamer(world, prefab_streamer, terrain, (float3) { i * 20 * chunk, chunk, 0 });
@@ -37,23 +52,27 @@ byte zox_tst_two_streamers_ready(ecs* world) {
         zox_tst_streamers_time = zox_current_time;
         return 0;
     }
-    const float3 first = zox_getv(zox_tst_streamers[0], Position3D);
-    const float3 second = zox_getv(zox_tst_streamers[1], Position3D);
     if (zox_tst_streamers_stage == 1) {
         zox_tst_waiting = "both streamers' land to load";
         if (zox_tst_streamers_loaded(world, terrain, first) < 9 || zox_tst_streamers_loaded(world, terrain, second) < 9) {
             return zox_current_time - zox_tst_streamers_time > 60;
         }
         zox_tst_streamers_stage = 2;
-        zox_tst_streamers_time = zox_current_time;
         return 0;
     }
-    // the second moving a chunk a second, the first's land must stay
-    zox_tst_waiting = "the second streamer moving, the first's land kept";
-    const double t = zox_current_time - zox_tst_streamers_time;
-    zox_setv(zox_tst_streamers[1], Position3D, float3_add(second, (float3) { 0, 0, (float) (t > 4 ? 0 : 0.0167 * chunk) }));
+    // the second stepping a chunk at a time, the first's land must stay
+    zox_tst_waiting = "the second streamer stepping, the first's land kept";
     zox_tst_streamers_first_lost += zox_tst_streamers_loaded(world, terrain, first) < 9;
-    return t > 6;
+    if (!zox_tst_streamer_caught_up(world, terrain, zox_tst_streamers[1]) ||
+        zox_tst_streamers_loaded(world, terrain, second) < 9) {
+        return 0;
+    }
+    if (zox_tst_streamers_step == zox_tst_streamers_steps) {
+        return 1;
+    }
+    zox_setv(zox_tst_streamers[1], Position3D, float3_add(second, (float3) { 0, 0, chunk }));
+    zox_tst_streamers_step++;
+    return 0;
 }
 
 void zox_tst_two_streamers_check(ecs* world) {
@@ -67,6 +86,8 @@ void zox_tst_two_streamers_check(ecs* world) {
     zox_log("[tst] [metric] two_streamers loaded at full detail of 9: by the first [%i], by the second [%i]; frames the first's weren't [%i]",
         first, second, zox_tst_streamers_first_lost);
     zox_tst_check(zox_tst_streamers_stage == 2, "the streamers' land never loaded");
+    zox_tst_check(zox_tst_streamers_step == zox_tst_streamers_steps, "the second streamer stepped [%i] of [%i] chunks",
+        zox_tst_streamers_step, zox_tst_streamers_steps);
     zox_tst_check(second == 9, "only [%i] of 9 columns by the second streamer are loaded", second);
     zox_tst_check(first == 9 && !zox_tst_streamers_first_lost, "the first streamer's land unloaded while the second moved ([%i] of 9, [%i] frames)",
         first, zox_tst_streamers_first_lost);
@@ -76,14 +97,18 @@ void zox_tst_two_streamers_check(ecs* world) {
 //  column's lod is its closest streamer's, the middle one moving doesn't fight the others' lods
 //  - each streamer set the columns round it to its own distance when it moved, a closer streamer's land dropped
 //      lods (and swapped back when that one moved): the lods fought, laggy, in split screen
-//  - the middle one moves a chunk on and back each second for 6 seconds: the outer two's columns keep distance 0 and
-//      their lod every frame
-//  - settled: every column within the far lod of a streamer has its closest streamer's distance
+//  - the middle one steps a chunk on and back 6 times, each step streamed before the next: the outer two's columns
+//      keep distance 0 and their lod every frame
+//  - settled (the stream queue empty 3 frames): every column within the far lod of a streamer has its closest
+//      streamer's distance
 //  - run: bash bsh/tst.sh coop_streamers
 #define zox_tst_coop_streamers_count 3
 #define zox_tst_coop_streamers_apart 2
+#define zox_tst_coop_steps 6
 byte zox_tst_coop_stage = 0;
 double zox_tst_coop_time = 0;
+byte zox_tst_coop_step = 0;
+byte zox_tst_coop_settled = 0;
 entity zox_tst_coop_streamers[zox_tst_coop_streamers_count];
 byte zox_tst_coop_depths[zox_tst_coop_streamers_count];
 int zox_tst_coop_fights = 0;
@@ -137,7 +162,7 @@ byte zox_tst_coop_streamers_ready(ecs* world) {
     }
     const float chunk = octree_size(zox_getv(terrain, NodeDepth)) * zox_getv(terrain, BlockScale);
     const double t = zox_current_time - zox_tst_coop_time;
-    zox_tst_progress(zox_tst_coop_stage * 100 + (int) t);
+    zox_tst_progress(zox_tst_coop_stage * 100 + zox_tst_coop_step * 10 + zox_tst_coop_settled);
     if (zox_tst_coop_stage == 0) {
         for (byte i = 0; i < zox_tst_coop_streamers_count; i++) {
             zox_tst_coop_streamers[i] = spawn_streamer(world, prefab_streamer, terrain,
@@ -164,33 +189,30 @@ byte zox_tst_coop_streamers_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_coop_stage == 2) {
-        // the middle one a chunk on, then back, each second
-        zox_tst_waiting = "the middle streamer moving, the others' lods kept";
+        // the middle one a chunk on, then back, each step once streamed
+        zox_tst_waiting = "the middle streamer stepping, the others' lods kept";
         const entity middle = zox_tst_coop_streamers[1];
-        const float3 position = zox_getv(middle, Position3D);
-        const float z = ((int) t % 2 ? 1.5f : 0.5f) * chunk;
-        if (position.z != z) {
-            zox_setv(middle, Position3D, ((float3) { position.x, position.y, z }));
-        }
         for (byte i = 0; i < zox_tst_coop_streamers_count; i += 2) {
             const entity tunk = zox_tst_coop_tunk(world, terrain, zox_tst_coop_point(world, i));
             zox_tst_coop_fights += !tunk || zox_getv(tunk, RenderDistance) != 0;
             zox_tst_coop_lod_swaps += !tunk || zox_getv(tunk, RenderDepth) != zox_tst_coop_depths[i];
         }
-        if (t < 6) {
+        if (!zox_tst_streamer_caught_up(world, terrain, middle)) {
             return 0;
         }
-        zox_tst_coop_stage = 3;
-        zox_tst_coop_time = zox_current_time;
+        if (zox_tst_coop_step == zox_tst_coop_steps) {
+            zox_tst_coop_stage = 3;
+            return 0;
+        }
+        const float3 position = zox_getv(middle, Position3D);
+        zox_tst_coop_step++;
+        zox_setv(middle, Position3D, ((float3) { position.x, position.y, (zox_tst_coop_step % 2 ? 1.5f : 0.5f) * chunk }));
         return 0;
     }
-    // settled: the queue empty a second
+    // settled: the queue empty 3 frames
     zox_tst_waiting = "the stream queue to empty";
-    if (zox_get(terrain, TerrainSpawnQueue)->count) {
-        zox_tst_coop_time = zox_current_time;
-        return 0;
-    }
-    if (t < 1) {
+    zox_tst_coop_settled = zox_get(terrain, TerrainSpawnQueue)->count ? 0 : zox_tst_coop_settled + 1;
+    if (zox_tst_coop_settled < 3) {
         return 0;
     }
     zox_tst_coop_wrong = zox_tst_coop_wrong_distances(world, terrain, &zox_tst_coop_columns);
