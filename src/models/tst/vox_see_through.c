@@ -7,7 +7,6 @@
 //  - run: bash bsh/tst.sh vox_see_through
 entity zox_tst_vst_model = 0;
 entity zox_tst_vst_material = 0;
-int zox_tst_vst_frames = 0;
 
 // a model's full detail mesh of a kind (see through or not), 0 if none yet
 static inline entity zox_tst_vst_mesh(ecs* world, byte see_through) {
@@ -51,7 +50,6 @@ static inline void zox_tst_vst_spawn(ecs* world) {
 }
 
 byte zox_tst_vox_see_through_ready(ecs* world) {
-    zox_tst_vst_frames++;
     if (!zox_tst_vst_model) {
         zox_tst_vst_spawn(world);
         return 0;
@@ -60,7 +58,7 @@ byte zox_tst_vox_see_through_ready(ecs* world) {
     const entity solid = zox_tst_vst_mesh(world, 0);
     const entity see_through = zox_tst_vst_mesh(world, 1);
     // built, and a gpu mesh's merged count back (greedy)
-    return zox_tst_vst_frames > 3 && solid && see_through && !zox_has(solid, BuildMesh) && !zox_has(see_through, BuildMesh) &&
+    return solid && see_through && !zox_has(solid, BuildMesh) && !zox_has(see_through, BuildMesh) &&
         !vox_gpu_pending(world, solid) && !vox_gpu_pending(world, see_through);
 }
 

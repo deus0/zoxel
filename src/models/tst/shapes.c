@@ -153,7 +153,7 @@ byte zox_tst_model_shapes_ready(ecs* world) {
     zox_tst_progress(zox_tst_shapes_stage * 10000 + zox_tst_shapes_frames);
     if (zox_tst_shapes_stage == 0) {
         zox_tst_waiting = "the game and app to spawn a realm into";
-        if (!zox_valid(local_game) || !zox_valid(main_app) || zox_tst_shapes_frames < 5) {
+        if (!zox_valid(local_game) || !zox_valid(main_app)) {
             return 0;
         }
         zox_tst_shapes_realm = spawn_realm(world, local_game, 666);

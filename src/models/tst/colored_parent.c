@@ -7,7 +7,6 @@
 #define zox_tst_cp_depth 4
 entity zox_tst_cpar_parent = 0;
 entity zox_tst_cpar_chunks[8];
-int zox_tst_cpar_frames = 0;
 
 static inline byte zox_tst_cpar_value(int x, int y, int z) {
     const float c = 15.5f;
@@ -15,7 +14,6 @@ static inline byte zox_tst_cpar_value(int x, int y, int z) {
 }
 
 byte zox_tst_colored_parent_ready(ecs* world) {
-    zox_tst_cpar_frames++;
     if (!zox_tst_cpar_parent) {
         color_rgb colors[2] = { { 180, 60, 60 }, { 60, 60, 180 } };
         const ColorRGBs palette = { .value = colors, .length = 2 };
@@ -42,7 +40,7 @@ byte zox_tst_colored_parent_ready(ecs* world) {
             return 0;
         }
     }
-    return zox_tst_cpar_frames > 3;
+    return 1;
 }
 
 void zox_tst_colored_parent_check(ecs* world) {
@@ -94,7 +92,6 @@ static inline entity zox_tst_cpar_shell_of(ecs* world, entity chunk) {
 }
 
 byte zox_tst_colored_parent_shell_ready(ecs* world) {
-    zox_tst_cpar_frames++;
     if (!zox_tst_cpar_parent) {
         color_rgb colors[2] = { { 200, 60, 60 }, { 90, 220, 110 } };
         const ColorRGBs palette = { .value = colors, .length = 2 };
@@ -124,7 +121,7 @@ byte zox_tst_colored_parent_shell_ready(ecs* world) {
             return 0;
         }
     }
-    return zox_tst_cpar_frames > 5;
+    return 1;
 }
 
 void zox_tst_colored_parent_shell_check(ecs* world) {

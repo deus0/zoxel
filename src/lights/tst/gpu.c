@@ -361,8 +361,12 @@ byte zox_tst_gpu_light_views_ready(ecs* world) {
     if (zox_tst_gpu_light_views_stage == 1) {
         // drawn a few frames after its cameras are placed: their screen textures are made on their first (doc/plans/hdr.md
         //  A5), then the screenshot at the end of a frame they drew in
-        zox_tst_waiting = "the light views drawn";
-        if (++zox_tst_gpu_light_views_frames < 5) {
+        zox_tst_waiting = "the light views drawn twice";
+        static uint passes = 0;
+        if (!zox_tst_gpu_light_views_frames++) {
+            passes = zox_tst_camera_render_passes;
+        }
+        if (zox_tst_camera_render_passes < passes + 2) {
             return 0;
         }
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("gpu_light_views.bmp"));

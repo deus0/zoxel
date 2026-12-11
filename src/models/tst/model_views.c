@@ -186,13 +186,15 @@ void zox_tst_model_views_screenshot(const char* path) {
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", path);
 }
 
+uint zox_tst_model_views_passes = 0;    // camera passes when a view changed: shot after two more (as hdr's tests)
+
 byte zox_tst_model_views_ready(ecs* world) {
     zox_tst_model_views_frames++;
     zox_tst_progress(zox_tst_model_views_stage * 10000 + zox_tst_model_views_frames);
     // a realm of its own, generated on the main menu (no game, no terrain)
     if (zox_tst_model_views_stage == 0) {
         zox_tst_waiting = "the game and app to spawn a realm into";
-        if (!zox_valid(local_game) || !zox_valid(main_app) || zox_tst_model_views_frames < 5) {
+        if (!zox_valid(local_game) || !zox_valid(main_app)) {
             return 0;
         }
         const char* seed_text = getenv("zox_tst_seed");    // a realm's seed to look at its own (a gravity cube's)
@@ -285,11 +287,20 @@ byte zox_tst_model_views_ready(ecs* world) {
     }
     // the empty views, to compare with
     if (zox_tst_model_views_stage == 2) {
-        zox_tst_waiting = "the empty views' screenshot";
-        if (zox_tst_model_views_frames == 10) {
-            zox_tst_model_views_screenshot(zox_tst_path(zox_tst_model_views_empty_file));
+        zox_tst_waiting = "the empty views drawn twice, then their screenshot";
+        static byte empty_shot = 0;
+        if (zox_tst_model_views_frames == 1) {
+            zox_tst_model_views_passes = zox_tst_camera_render_passes;
         }
-        if (zox_tst_model_views_frames <= 10 || zox_screenshot_request[0]) {
+        if (!empty_shot) {
+            if (zox_tst_camera_render_passes < zox_tst_model_views_passes + 2) {
+                return 0;
+            }
+            zox_tst_model_views_screenshot(zox_tst_path(zox_tst_model_views_empty_file));
+            empty_shot = 1;
+            return 0;
+        }
+        if (zox_screenshot_request[0]) {
             return 0;
         }
         // a copy of the model for each view, filtered to its camera
@@ -315,11 +326,19 @@ byte zox_tst_model_views_ready(ecs* world) {
         }
         zox_tst_model_views_stage = 3;
         zox_tst_model_views_frames = 0;
+        zox_tst_model_views_passes = zox_tst_camera_render_passes;
         return 0;
     }
-    zox_tst_waiting = "the model views' screenshot";
+    zox_tst_waiting = "the model views' clones uploaded and drawn twice, then their screenshot";
     if (zox_tst_model_views_stage == 3) {
-        if (zox_tst_model_views_frames < 10) {
+        for (int i = 0; i < zox_tst_model_views_count; i++) {
+            const entity clone = zox_tst_model_views_clones[i];
+            if (zox_has(clone, MeshGPULink) && !zox_getv(clone, MeshGPULink).x) {
+                zox_tst_model_views_passes = zox_tst_camera_render_passes;
+                return 0;
+            }
+        }
+        if (zox_tst_camera_render_passes < zox_tst_model_views_passes + 2) {
             return 0;
         }
         zox_tst_model_views_screenshot(zox_tst_path(zox_tst_model_views_file));
