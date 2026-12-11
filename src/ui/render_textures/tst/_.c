@@ -64,12 +64,14 @@ byte zox_tst_eyelids_ready(ecs* world) {
     if (zox_tst_lids_stage >= 3) {
         return 1;
     }
-    // set, then a few frames to draw with it, then saved
+    // set, then two camera render passes drawn with it (as hdr's views), then saved
+    static uint passes = 0;
     if (zox_tst_lids_frames == 1) {
         zox_setv(camera, CameraLids, zox_tst_lids_values[zox_tst_lids_stage]);
+        passes = zox_tst_camera_render_passes;
         return 0;
     }
-    if (zox_tst_lids_frames < 10) {
+    if (zox_tst_camera_render_passes < passes + 2) {
         return 0;
     }
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_lids_files[zox_tst_lids_stage]));

@@ -240,9 +240,13 @@ void zox_tst_hdr_output_switch_check(ecs* world) {
 int zox_tst_hdr_screen_frames = 0;
 
 byte zox_tst_hdr_output_screen_ready(ecs* world) {
-    (void) world;
+    // the HDR setting greyed as its support says, and off when greyed, or a 120 frame cap for the checks to say
     zox_tst_waiting = "the settings applied";
-    return ++zox_tst_hdr_screen_frames > 30;
+    const entity setting = zox_valid(main_app) ? zox_get_child_by_id(world, main_app, zox_id(SettingHdr)) : 0;
+    const byte supported = zox_gpu_hdr_output_supported();
+    const byte applied = zox_valid(setting) && zox_has(setting, SettingUnsupported) == !supported &&
+        (supported || (zox_hdr_output == zox_hdr_output_off && zox_hdr_output_asked == zox_hdr_output_off));
+    return applied || ++zox_tst_hdr_screen_frames > 120;
 }
 
 void zox_tst_hdr_output_screen_check(ecs* world) {

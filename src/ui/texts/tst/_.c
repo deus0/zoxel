@@ -267,9 +267,8 @@ byte zox_tst_ui_scale_ready(ecs* world) {
     }
     if (zox_tst_scale_stage == 1) {
         zox_tst_waiting = "its glyphs at half scale";
-        if (zox_tst_scale_frames < 30) {
-            return 0;
-        }
+        zox_tst_scale_glyphs = 0;
+        zox_tst_scale_wrong = 0;
         const float2 origin = zox_getv(zox_tst_scale_text, Position2);
         iter it = zox_children(world, zox_tst_scale_text);
         while (zox_children_next(it)) {
@@ -286,6 +285,10 @@ byte zox_tst_ui_scale_ready(ecs* world) {
                     float2_distance(offset, expected) > 0.0001f;
             }
         }
+        // all 7 glyphs at half scale, or a 60 frame cap for the checks to say which weren't
+        if ((zox_tst_scale_glyphs != 7 || zox_tst_scale_wrong) && zox_tst_scale_frames < 60) {
+            return 0;
+        }
         ui_pop_in(world, zox_tst_scale_text);
         zox_tst_scale_stage = 2;
         zox_tst_scale_frames = 0;
@@ -293,10 +296,15 @@ byte zox_tst_ui_scale_ready(ecs* world) {
     }
     if (zox_tst_scale_stage == 2) {
         zox_tst_waiting = "it to pop in";
-        if (zox_tst_scale_frames < 60) {
+        // its pop ended at 1 (held there two frames: ease out back overshoots past 1 on the way), or a 240 frame
+        //  cap for the check to say where it stopped
+        static float last = -1;
+        last = zox_tst_scale_popped;
+        zox_tst_scale_popped = zox_getv(zox_tst_scale_text, LocalScale1);
+        const byte held = fabsf(zox_tst_scale_popped - 1) < 0.001f && fabsf(last - 1) < 0.001f;
+        if (!held && zox_tst_scale_frames < 240) {
             return 0;
         }
-        zox_tst_scale_popped = zox_getv(zox_tst_scale_text, LocalScale1);
         ui_pop_out(world, zox_tst_scale_text);
         zox_tst_scale_stage = 3;
         zox_tst_scale_frames = 0;

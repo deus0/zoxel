@@ -21,10 +21,6 @@ byte zox_tst_sdl_text_input_ready(ecs* world) {
     }
     zox_tst_sdl_text_frames++;
     if (zox_tst_sdl_text_stage == 0) {
-        zox_tst_waiting = "a few frames";
-        if (zox_tst_sdl_text_frames < 10) {
-            return 0;
-        }
         // an input field (as input_field)
         zox_tst_sdl_field = spawn_button(world, prefab_button, canvas, "Realm", int2_zero, int2_zero, float2_half,
             zox_alignment_centre, 24, (byte2) { 6, 4 }, button_fill, button_outline, button_font_fill, button_font_outline).x;
@@ -35,8 +31,12 @@ byte zox_tst_sdl_text_input_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_sdl_text_stage == 1) {
-        zox_tst_waiting = "the field";
-        if (zox_tst_sdl_text_frames < 5) {
+        zox_tst_waiting = "the field's label";
+        const entity label = input_field_label(world, zox_tst_sdl_field);
+        char* text = zox_valid(label) ? get_zext_text(zox_get(label, TextData)) : NULL;
+        const byte shown = text && !strcmp(text, "Realm");
+        free(text);
+        if (!shown) {
             return 0;
         }
         on_click_input_field(world, (ClickEventData) { .clicker = dbg_player, .clicked = zox_tst_sdl_field });

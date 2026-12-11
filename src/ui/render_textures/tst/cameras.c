@@ -28,6 +28,40 @@ void zox_tst_viewport_check_sizes(ecs* world, int2 window, const char* label) {
     }
 }
 
+// whether every viewport camera is its cell of window, its projection's aspect its size's, and its far distance in its
+//  matrix (camera 0's is 10, the rest the default: a point 20 ahead seen by all but camera 0), as the checks want
+byte zox_tst_viewport_settled(ecs* world, int2 window, byte far_set) {
+    for (int i = 0; i < zox_tst_viewports; i++) {
+        const entity camera = zox_tst_viewport_cameras[i];
+        if (!zox_valid(camera) || !zox_has(camera, RenderCamera) || !zox_valid(zox_get_link(world, camera, RenderTextureLink))) {
+            return 0;
+        }
+        const float4 cell = viewport_grid_cell(i, 2, 2);
+        const int2 expected_size = screen_to_canvas_size(window, cell);
+        if (!int2_equals(zox_getv(camera, PixelSize), expected_size) ||
+            !int2_equals(zox_getv(camera, ScreenPosition), screen_to_canvas_position(window, cell))) {
+            return 0;
+        }
+        const float4x4 projection = zox_getv(camera, ProjectionMatrix);
+        const float aspect = expected_size.y ? expected_size.x / (float) expected_size.y : 0;
+        if (!projection.x.x || fabsf(projection.y.y / projection.x.x - aspect) >= zox_tst_camera_epsilon) {
+            return 0;
+        }
+        const float4x4 view_projection = zox_getv(camera, ViewProjectionMatrix);
+        const float4 seen = camera_project_point(view_projection, (float3) { 0, 0, 0 });
+        if (seen.w <= 0 || fabsf(seen.x) + fabsf(seen.y) >= zox_tst_camera_epsilon) {
+            return 0;
+        }
+        if (far_set) {
+            const float4 ahead = camera_project_point(view_projection, (float3) { 0, 0, 4 + i - 20 });
+            if ((ahead.w > 0 && ahead.z > -1 && ahead.z < 1) != (i != 0)) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
 byte zox_tst_camera_viewport_spawn_ready(ecs* world) {
     if (!zox_valid(main_app) || !zox_has(main_app, WindowSize)) {
         main_app = zox_new();
@@ -55,8 +89,9 @@ byte zox_tst_camera_viewport_spawn_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_viewport_stage == 1) {
+        // their textures, cells and matrices, or a 60 frame cap for the checks to say which aren't
         zox_tst_waiting = "the viewport cameras' matrices";
-        if (zox_tst_viewport_frames < 5) {
+        if (!zox_tst_viewport_settled(world, zox_tst_viewport_window, 0) && zox_tst_viewport_frames < 60) {
             return 0;
         }
         for (int i = 0; i < zox_tst_viewports; i++) {
@@ -86,7 +121,7 @@ byte zox_tst_camera_viewport_spawn_ready(ecs* world) {
     }
     if (zox_tst_viewport_stage == 2) {
         zox_tst_waiting = "the viewports to resize";
-        if (zox_tst_viewport_frames < 5) {
+        if (!zox_tst_viewport_settled(world, zox_tst_viewport_resized, 1) && zox_tst_viewport_frames < 60) {
             return 0;
         }
         zox_tst_viewport_check_sizes(world, zox_tst_viewport_resized, "resized");
@@ -114,8 +149,15 @@ byte zox_tst_camera_viewport_spawn_ready(ecs* world) {
         zox_tst_viewport_frames = 0;
         return 0;
     }
+    // the cameras, their textures and links gone, or a 60 frame cap for the checks to say what's left
     zox_tst_waiting = "the viewport cameras to be deleted";
-    return zox_tst_viewport_frames >= 5;
+    byte gone = 1;
+    for (int i = 0; i < zox_tst_viewports; i++) {
+        gone &= !zox_valid(zox_tst_viewport_cameras[i]) &&
+            !(zox_tst_viewport_textures[i] && zox_valid(zox_tst_viewport_textures[i]));
+    }
+    gone &= !zox_get_link_index(world, app, ViewportCamera, zox_tst_viewport_links_before);
+    return gone || zox_tst_viewport_frames >= 60;
 }
 
 void zox_tst_camera_viewport_spawn_check(ecs* world) {

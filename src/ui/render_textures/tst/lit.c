@@ -84,9 +84,13 @@ byte zox_tst_lit_mesh_ready(ecs* world) {
     if (zox_tst_lit_stage >= 2) {
         return 1;
     }
-    // the sun from behind the camera, then from in front of it; a few frames drawn with it, then saved
+    // the sun from behind the camera, then from in front of it; two camera render passes drawn with it, then saved
+    static uint passes = 0;
     render_sun_direction = float4_rotate_float3(rotation, zox_tst_lit_stage == 0 ? (float3) { 0.5f, 0, 1 } : (float3) { 0, 0, -1 });
-    if (zox_tst_lit_frames < 10) {
+    if (zox_tst_lit_frames == 1) {
+        passes = zox_tst_camera_render_passes;
+    }
+    if (zox_tst_camera_render_passes < passes + 2) {
         return 0;
     }
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_lit_files[zox_tst_lit_stage]));

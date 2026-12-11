@@ -1,7 +1,7 @@
 // tst: tooltip_gone, a tooltip clears when the element it shows for goes (deleted, i.e. its window closed under the
 //  mouse, or popping out): tooltips stuck in game
 //  - links the canvas' tooltip to a stand in element with text, as hovering does, then deletes the element
-//  - a few frames later the tooltip has no text
+//  - the tooltip then clears its text (waited on, capped at 60 frames)
 //  - on the menus (no game, no player character)
 //  - run: bash bsh/tst.sh tooltip_gone
 byte zox_tst_tg_stage = 0;
@@ -34,20 +34,19 @@ byte zox_tst_tooltip_gone_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_tg_stage == 1) {
-        if (zox_tst_tg_frames < 5) {
+        // its text shown, or a 60 frame cap for the check to say it didn't
+        zox_tst_tg_shown = zox_get(tooltip, TextData)->length;
+        if (!zox_tst_tg_shown && zox_tst_tg_frames < 60) {
             return 0;
         }
-        zox_tst_tg_shown = zox_get(tooltip, TextData)->length;
         zox_delete(element);
         zox_tst_tg_stage = 2;
         zox_tst_tg_frames = 0;
         return 0;
     }
-    if (zox_tst_tg_frames < 10) {
-        return 0;
-    }
+    // cleared, or a 60 frame cap for the check to say it kept its text
     zox_tst_tg_left = zox_get(tooltip, TextData)->length;
-    return 1;
+    return !zox_tst_tg_left || zox_tst_tg_frames >= 60;
 }
 
 void zox_tst_tooltip_gone_check(ecs* world) {

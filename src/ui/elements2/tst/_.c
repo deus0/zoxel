@@ -28,7 +28,7 @@ byte zox_tst_input_field_ready(ecs* world) {
     if (zox_tst_input_stage == 0) {
         zox_tst_waiting = "a player with a canvas";
         const entity canvas = zox_valid(dbg_player) ? zox_get_link(world, dbg_player, CanvasLink) : 0;
-        if (!zox_valid(canvas) || zox_tst_input_frames < 10) {
+        if (!zox_valid(canvas)) {
             return 0;
         }
         zox_tst_input = spawn_button(world, prefab_button, canvas, "Realm", int2_zero, int2_zero, float2_half,
@@ -40,7 +40,10 @@ byte zox_tst_input_field_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_input_stage == 1) {
-        if (zox_tst_input_frames < 5) {
+        zox_tst_waiting = "the field's label";
+        char label[64];
+        zox_tst_input_label(world, label, sizeof(label));
+        if (strcmp(label, "Realm")) {
             return 0;
         }
         // clicked, as a click event gives it
@@ -50,10 +53,12 @@ byte zox_tst_input_field_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_input_stage == 2) {
-        if (zox_tst_input_frames < 3) {
+        // its focused label, or a 30 frame cap for the check to say what it shows
+        zox_tst_waiting = "the field to show it's focused";
+        zox_tst_input_label(world, zox_tst_input_focused, sizeof(zox_tst_input_focused));
+        if (strcmp(zox_tst_input_focused, "Realm_") && zox_tst_input_frames < 30) {
             return 0;
         }
-        zox_tst_input_label(world, zox_tst_input_focused, sizeof(zox_tst_input_focused));
         zox_tst_input_wanted_on = zox_text_input_wanted;
         // typed, as SDL's text events add it, taken by input_field_system
         add_text_typed(" Zo");
@@ -85,11 +90,10 @@ byte zox_tst_input_field_ready(ecs* world) {
         zox_tst_input_frames = 0;
         return 0;
     }
-    if (zox_tst_input_frames < 3) {
-        return 0;
-    }
+    // unfocused, its label, or a 30 frame cap for the check to say what it shows
+    zox_tst_waiting = "the field to show its unfocused value";
     zox_tst_input_label(world, zox_tst_input_after, sizeof(zox_tst_input_after));
-    return 1;
+    return !strcmp(zox_tst_input_after, "Realm Zox") || zox_tst_input_frames >= 30;
 }
 
 void zox_tst_input_field_check(ecs* world) {
