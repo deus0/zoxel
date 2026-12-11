@@ -93,18 +93,23 @@ void zox_tst_stream_verify(ecs* world, const char* label) {
             }
             if (!active && !dirty) {
                 int outside_current_margin = 0;
+                entity first_current = 0;
                 zox_each_link(world, chunk, ChunkCharacters, npc) {
                     const entity current = zox_valid(npc) ? zox_get_link(world, npc, ChunkLink) : 0;
                     if (zox_valid(npc) && (!zox_valid(current) || !zox_has(current, RenderDistance) ||
                         zox_getv(current, RenderDistance) > character_spawn_distance + 1))
                     {
+                        first_current = outside_current_margin ? first_current : current;
                         outside_current_margin++;
                     }
                 }
                 if (outside_current_margin) {
                     if (!inactive_with_npcs++) snprintf(first_error, sizeof(first_error),
-                        "inactive chunk [%s] kept [%i] npcs already outside their current chunks' spawn margin",
-                        zox_getn(chunk), outside_current_margin);
+                        "inactive chunk [%s] kept [%i] npcs already outside their current chunks' spawn margin, the "
+                        "first in chunk [%s] at distance [%i] (margin [%i])", zox_getn(chunk), outside_current_margin,
+                        zox_valid(first_current) ? zox_getn(first_current) : "none (unloaded)",
+                        zox_valid(first_current) && zox_has(first_current, RenderDistance) ? zox_getv(first_current, RenderDistance) : -1,
+                        character_spawn_distance + 1);
                 } else if (!npcs && zox_tst_stream_had_npcs_has(chunk)) {
                     zox_tst_stream_despawned_chunks++;
                     // count each despawn once
