@@ -23,6 +23,25 @@ static inline byte zox_tst_splash_pool_at(int x, int y, int z) {
 
 entity zox_tst_splash_body = 0;
 
+// the pool's voxels all in its chunk, its edits applied
+static inline byte zox_tst_splash_built(ecs* world, entity realm) {
+    const entity chunk = zox_tst_splash_chunk;
+    if (zox_has(chunk, ChunkUpdate) || zox_get(chunk, VoxelNodeQueue)->count) {
+        return 0;
+    }
+    const byte water = zox_getv(zox_get_child_by_id(world, realm, zox_id(BlockWater)), BlockIndex);
+    const byte bricks = zox_getv(zox_get_child_by_id(world, realm, zox_id(BlockBricks)), BlockIndex);
+    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
+    const byte depth = zox_getv(chunk, NodeDepth);
+    for (byte x = 5; x <= 9; x++) for (byte y = 4; y <= 7; y++) for (byte z = 5; z <= 9; z++) {
+        const byte at = zox_tst_splash_pool_at(x, y, z);
+        if (at && getv_VoxelNode(voxels, depth, (byte3) { x, y, z }) != (at == 2 ? water : bricks)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 // a bare body (no character): it falls (physics3), knows the block it's in (inside.c), splashes (water_splash.c)
 static inline entity zox_tst_splash_spawn_body(ecs* world, entity terrain, float3 position) {
     const float scale = zox_getv(terrain, BlockScale);
@@ -75,7 +94,7 @@ byte water_splash_ready(ecs* world) {
     }
     if (zox_tst_splash_stage == 1) {
         zox_tst_waiting = "the pool to be built";
-        if (zox_current_time - zox_tst_splash_time < 1 || zox_has(zox_tst_splash_chunk, ChunkUpdate)) {
+        if (!zox_tst_splash_built(world, realm)) {
             return zox_current_time - zox_tst_splash_time > 15;
         }
         zox_tst_splash_body = zox_tst_splash_spawn_body(world, terrain, zox_tst_splash_drop);
@@ -111,7 +130,12 @@ byte water_splash_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "a splash coming out";
-    // its splash out, a few frames for any more, before it falls back in (12 frames, 0.2s)
+    // its splash out (under load it came after 12 frames), then a few frames for any more, before it falls back in
+    //  (12 frames, 0.2s)
+    if (!zox_water_splashes_out) {
+        zox_tst_splash_frames = 0;
+        return zox_current_time - zox_tst_splash_time > 15;
+    }
     if (zox_tst_splash_frames < 12) {
         return 0;
     }

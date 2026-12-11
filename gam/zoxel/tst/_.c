@@ -11,6 +11,7 @@
 #include "stats/_.c"
 #include "terrains/_.c"
 #include "towns/_.c"
+#include "models/_.c"
 #include "npc_clothes.c"
 
 // tst: boot_menu, zoxel boots into its start menu (eve/, on zox_game_boot), once, and no other menu
@@ -128,6 +129,7 @@ void zox_tsts_zoxel(ecs* world) {
     zox_tsts_zoxel_stats(world);
     zox_tsts_zoxel_terrains(world);
     zox_tsts_zoxel_towns(world);
+    zox_tsts_zoxel_models(world);
     zox_tst_add("boot_menu", zox_tst_boot_menu_ready, zox_tst_boot_menu_check, 60);
     zox_tst_set_setup("boot_menu", NULL, 1);
     zox_tst_add("start_scene", zox_tst_boot_menu_ready, zox_tst_start_scene_check, 60);

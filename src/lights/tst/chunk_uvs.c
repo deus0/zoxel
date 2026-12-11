@@ -196,4 +196,7 @@ void zox_tst_chunk_uvs_check(ecs* world) {
 
 void zox_tst_chunk_uvs_setup() {
     zox_chunks3_gpu_meshing = 0;
+#ifdef zox_tst_renderer_fixture
+    zox_tst_renderer_setup();
+#endif
 }

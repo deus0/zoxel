@@ -11,6 +11,8 @@ void zox_tst_player_spawn_setup() {
 }
 double zox_tst_spawn_seen = 0;
 double zox_tst_spawn_start = 0;
+uint zox_tst_spawn_drawn = 0;       // skeleton meshes drawn when the character spawned
+byte zox_tst_spawn_settled = 0;
 uint zox_tst_spawn_mesh_work = 0;
 uint zox_tst_spawn_visible = 0;
 uint zox_tst_spawn_near = 0;
@@ -209,10 +211,28 @@ byte zox_tst_player_spawn_ready(ecs* world) {
                 }
             }
         }
+        zox_tst_spawn_drawn = zox_drawn_skeleton_meshes;
         zox_log("[tst] player character spawned after [%.1fs]", zox_tst_spawn_seen - zox_tst_spawn_start);
     }
-    zox_tst_waiting = "the player's character to settle";
-    return zox_current_time - zox_tst_spawn_seen >= zox_tst_spawn_settle;
+    // settled: playing (its controls on, the game's ui spawned at play begin), standing on the ground and its body
+    //  drawn; the old fixed settle is the cap, so a test whose player never stands (mid air, coop's others) waits as
+    //  before
+    //  - once settled it stays so: the test then moves, jumps or pauses it
+    if (zox_tst_spawn_settled) {
+        return 1;
+    }
+    zox_tst_waiting = "the player's character to settle (playing, standing, its body drawn)";
+    const entity character = zox_tst_spawn_character(world);
+    if (zox_getv(dbg_player, PlayerState) == zox_player_state_playing && zox_drawn_skeleton_meshes > zox_tst_spawn_drawn &&
+        zox_tst_player_spawn_standing(world, character))
+    {
+        zox_log("[tst] player character settled after [%.2fs]", zox_current_time - zox_tst_spawn_seen);
+        zox_tst_spawn_settled = 1;
+    } else if (zox_current_time - zox_tst_spawn_seen >= zox_tst_spawn_settle) {
+        zox_log("[tst] player character not settled in [%.1fs], going on", zox_tst_spawn_settle);
+        zox_tst_spawn_settled = 1;
+    }
+    return zox_tst_spawn_settled;
 }
 
 // local coop (--splitscreen): both players' characters spawned and playing (tst coop_*, coop_map_markers)
@@ -437,6 +457,7 @@ void zox_tsts_controllers(ecs* world) {
 #ifdef zox_android
 #endif
     zox_tst_add("pipeline_syncs", zox_tst_player_spawn_ready, zox_tst_pipeline_syncs_check, 120);
+    zox_tst_set_setup("pipeline_syncs", zox_tst_level_setup, 0);  // the level turns no systems off
     zox_on_add(zox_tst_spawn_mesh_work_event, [none] rendering.MeshDirty);
     zox_tsts_third_person_moves(world);
     zox_tsts_move_feel(world);
@@ -484,6 +505,7 @@ void zox_tsts_controllers(ecs* world) {
     }
     (void) world;
     zox_tst_add("action_wheel", zox_tst_action_wheel_ready, zox_tst_action_wheel_check, 60);
+    zox_tst_set_setup("action_wheel", zox_tst_level_setup, 0);
     zox_tst_add("item_split", zox_tst_item_split_ready, zox_tst_item_split_check, 90);
     zox_tst_add("resume_no_punch", zox_tst_resume_no_punch_ready, zox_tst_resume_no_punch_check, 90);
     // game flow (play, pause, the pause menu's buttons), timed out in ci waiting for the pause menu (2026-11-29):

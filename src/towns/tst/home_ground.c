@@ -73,18 +73,7 @@ static byte zox_tst_home_ground_ready(ecs* world) {
             zox_tst_hg_visual_colors(world, zox_tst_hg_terrain);
         }
         const byte depth = zox_getv(zox_tst_hg_terrain, NodeDepth);
-        const int length = octree_size(depth);
-        entity region = 0;
-        for (int x = -1; x <= 0; x++) for (int y = -1; y <= 0; y++) {
-            const int2 region_position = { x, y };
-            const entity current = spawn_region(world, prefab_region, zox_tst_hg_terrain, 666 + x * 31 + y, region_position,
-                int2_one, int2_scale1(region_position, length * region_dividor), int2_single(length * region_dividor));
-            zox_setv(current, GenerateRegion, 0);
-            int2_hashmap_add(zox_getm(zox_tst_hg_terrain, RegionLinks)->value, region_position, current);
-            if (!x && !y) {
-                region = current;
-            }
-        }
+        const entity region = zox_tst_town_regions(world, zox_tst_hg_terrain);
         const entity town = spawn_town(world, prefab_town, region, 666, (int2) { 8, 8 }, (byte2) { 12, 12 }, 4, 1);
         zox_setv(town, GenerateTown, 0);
         if (zox_tst_hg_visual) {
@@ -92,22 +81,7 @@ static byte zox_tst_home_ground_ready(ecs* world) {
         }
         zox_tst_hg_home = spawn_home(world, prefab_home, town, 666, (int2) { 8, 8 }, (byte2) { 6, 6 },
             home_floor_level(zox_tst_hg_ground), 0);
-        zox_tst_hg_tunk = spawn_tunk(world, prefab_tunk2, zox_tst_hg_terrain, region, int2_zero, 0, depth);
-        HeightMap* heights = zox_getm(zox_tst_hg_tunk, HeightMap);
-        BiomeMap* biomes = zox_getm(zox_tst_hg_tunk, BiomeMap);
-        TownMap* towns = zox_getm(zox_tst_hg_tunk, TownMap);
-        VegetationMap* vegetation = zox_getm(zox_tst_hg_tunk, VegetationMap);
-        resize_HeightMap(heights, length * length);
-        resize_BiomeMap(biomes, length * length);
-        resize_TownMap(towns, length * length);
-        resize_VegetationMap(vegetation, length * length);
-        for (int i = 0; i < length * length; i++) {
-            heights->value[i] = zox_tst_hg_ground;
-            biomes->value[i] = 0;
-            towns->value[i] = 0;
-            vegetation->value[i] = 0;
-        }
-        zox_setv(zox_tst_hg_tunk, GenerateTunk, zox_generate_tunk_towns);
+        zox_tst_hg_tunk = zox_tst_town_tunk(world, zox_tst_hg_terrain, region, int2_zero, zox_tst_hg_ground);
         zox_tst_hg_chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_lit, zox_tst_hg_terrain, int3_zero, depth);
         zox_add(zox_tst_hg_chunk, TerrainChunk);
         zox_add(zox_tst_hg_chunk, BottomChunk);
@@ -236,6 +210,34 @@ static void zox_tst_home_ground_check(ecs* world) {
     }
 }
 
+// tst: town_fixture_empty, a tunk in a region with no towns still finishes (the rare terrain loading stall)
+//  - the home_ground fixture's regions and tunk (a world of its own, no player, no streaming), no towns: the tunk at
+//    its towns step ends (GenerateTunk 0, or its end step), a 60 frame cap
+//  - it used to stay at the towns step forever, its chunks waited on it and the player's spawn on them
+//  - run: bash bsh/tst.sh town_fixture_empty
+static entity zox_tst_empty_tunk = 0;
+static int zox_tst_empty_frames = 0;
+
+static byte zox_tst_town_fixture_empty_ready(ecs* world) {
+    const entity terrain = zox_tst_world_ready(world);
+    if (!terrain) {
+        return 0;
+    }
+    if (!zox_tst_empty_tunk) {
+        zox_tst_empty_tunk = zox_tst_town_tunk(world, terrain, zox_tst_town_regions(world, terrain), int2_zero, zox_tst_hg_ground);
+        return 0;
+    }
+    zox_tst_waiting = "the tunk to finish";
+    const byte generate = zox_getv(zox_tst_empty_tunk, GenerateTunk);
+    return generate == zox_generate_tunk_end || !generate || ++zox_tst_empty_frames > 60;
+}
+
+static void zox_tst_town_fixture_empty_check(ecs* world) {
+    const byte generate = zox_getv(zox_tst_empty_tunk, GenerateTunk);
+    zox_log("[tst] town_fixture_empty: the tunk at step [%i] after [%i] frames", generate, zox_tst_empty_frames);
+    zox_tst_check(generate == zox_generate_tunk_end || !generate, "the tunk in a region with no towns is stuck at step [%i]", generate);
+}
+
 void zox_tsts_home_ground(ecs* world) {
     (void) world;
     zox_tst_add("home_ground", zox_tst_home_ground_ready, zox_tst_home_ground_check, 60);
@@ -244,4 +246,6 @@ void zox_tsts_home_ground(ecs* world) {
     zox_tst_add("home_ground_view", zox_tst_home_ground_ready, zox_tst_home_ground_check, 60);
     zox_tst_set_setup("home_ground_view", zox_tst_home_ground_view_setup, 1);
     zox_tst_set_game("home_ground_view");
+    zox_tst_add("town_fixture_empty", zox_tst_town_fixture_empty_ready, zox_tst_town_fixture_empty_check, 30);
+    zox_tst_set_setup("town_fixture_empty", NULL, 1);
 }

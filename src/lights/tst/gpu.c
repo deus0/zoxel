@@ -312,7 +312,7 @@ byte zox_tst_gpu_light_views_ready(ecs* world) {
     zox_tst_progress(zox_tst_gpu_light_views_stage);
     if (zox_tst_gpu_light_views_stage == 0) {
         zox_tst_waiting = "the app and a compute capable gl context";
-        if (!zox_valid(main_app) || !zox_valid(main_cameras[0]) || !zox_gpu_compute_supported()) {
+        if (!zox_tst_views_app_ready(world) || !zox_gpu_compute_supported()) {
             return 0;
         }
         const byte depth = zox_tst_gpu_light_depth;
@@ -348,11 +348,7 @@ byte zox_tst_gpu_light_views_ready(ecs* world) {
             const entity camera = spawn_viewport_camera(world, main_app, eye, camera_look_at(eye, target), 60, viewport_grid_cell(i, 2, 2));
             zox_setv(camera, Color, ((color) { 96, 96, 96, 255 }));
         }
-        nohud = 1;
-        const entity game_view = zox_get_link(world, main_cameras[0], RenderTextureLink);
-        if (zox_valid(game_view)) {
-            zox_setv(game_view, Invisible, 1);
-        }
+        zox_tst_views_only(world);
         const entity e = zox_new();
         zox_add(e, GpuLightViews);
         zox_tst_gpu_light_views_stage = 1;
@@ -440,10 +436,10 @@ void gpu_light_views_render_system(iter* it) {
 void zox_tsts_lights_gpu(ecs* world) {
     zoxd_tag(GpuLightViews);
     zox_tst_add("gpu_mesh_lights", zox_tst_gpu_mesh_lights_ready, zox_tst_gpu_mesh_lights_check, 60);
-    zox_tst_set_setup("gpu_mesh_lights", NULL, 1);
+    zox_tst_set_setup("gpu_mesh_lights", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_app("gpu_mesh_lights");
     zox_tst_add("gpu_light_views", zox_tst_gpu_light_views_ready, zox_tst_gpu_light_views_check, 60);
-    zox_tst_set_setup("gpu_light_views", NULL, 1);
+    zox_tst_set_setup("gpu_light_views", zox_tst_views_setup, 1);
     zox_tst_set_app("gpu_light_views");
     zox_render3_system(2,
         gpu_light_views_render_system,
@@ -574,7 +570,7 @@ byte zox_tst_gpu_light_stress_ready(ecs* world) {
     zox_tst_progress(zox_tst_gpu_stress_stage * 100000 + zox_tst_gpu_stress_second_frames + zox_tst_gpu_stress_seconds_logged * 1000);
     if (zox_tst_gpu_stress_stage == 0) {
         zox_tst_waiting = "the app and a compute capable gl context";
-        if (!zox_valid(main_app) || !zox_valid(main_cameras[0]) || !zox_gpu_compute_supported()) {
+        if (!zox_tst_views_app_ready(world) || !zox_gpu_compute_supported()) {
             return 0;
         }
         const char* count_text = getenv("zox_tst_gpu_chunks");
@@ -607,11 +603,7 @@ byte zox_tst_gpu_light_stress_ready(ecs* world) {
             const entity camera = spawn_viewport_camera(world, main_app, eye, camera_look_at(eye, centre), 55, viewport_grid_cell(i, 2, 2));
             zox_setv(camera, Color, ((color) { 24, 26, 40, 255 }));
         }
-        nohud = 1;
-        const entity game_view = zox_get_link(world, main_cameras[0], RenderTextureLink);
-        if (zox_valid(game_view)) {
-            zox_setv(game_view, Invisible, 1);
-        }
+        zox_tst_views_only(world);
         const entity e = zox_new();
         zox_add(e, GpuLightStress);
         zox_tst_gpu_stress_start = zox_current_time;
@@ -672,7 +664,7 @@ void gpu_light_stress_render_system(iter* it) {
 void zox_tsts_lights_gpu_stress(ecs* world) {
     zoxd_tag(GpuLightStress);
     zox_tst_add("gpu_light_stress", zox_tst_gpu_light_stress_ready, zox_tst_gpu_light_stress_check, 120);
-    zox_tst_set_setup("gpu_light_stress", NULL, 1);
+    zox_tst_set_setup("gpu_light_stress", zox_tst_views_setup, 1);
     zox_tst_set_app("gpu_light_stress");
     zox_render3_system(2,
         gpu_light_stress_render_system,

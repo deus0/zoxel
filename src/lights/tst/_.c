@@ -322,9 +322,6 @@ static inline uint zox_tst_gpu_lod_mesh(const smooth_grid* grid, byte depth, uin
 // tst: gpu_compute_minimal, one invocation writes four known vec4s to a storage buffer
 void zox_tst_gpu_compute_minimal_check(ecs* world) {
     (void) world;
-    if (!zox_gpu_compute_supported()) {
-        return;
-    }
     GpuMesher mesher;
     zox_tst_check(gpu_mesher_create(&mesher, 1), "could not create the minimal compute fixture");
     if (!mesher.program) {
@@ -366,9 +363,6 @@ void zox_tst_gpu_compute_minimal_check(ecs* world) {
 // tst: gpu_mesh_minimal, one voxel makes one upward face with exact corners, no neighbours, lights or lods
 void zox_tst_gpu_mesh_minimal_check(ecs* world) {
     (void) world;
-    if (!zox_gpu_compute_supported()) {
-        return;
-    }
     GpuMesher mesher;
     if (!gpu_mesher_create(&mesher, 1)) {
         zox_tst_check(0, "could not create the minimal gpu mesher");
@@ -398,9 +392,6 @@ void zox_tst_gpu_mesh_minimal_check(ecs* world) {
 // tst: gpu_liquid_minimal, one liquid voxel at full and half height keeps its corners and whole-texture uvs
 void zox_tst_gpu_liquid_minimal_check(ecs* world) {
     (void) world;
-    if (!zox_gpu_compute_supported()) {
-        return;
-    }
     GpuMesher mesher;
     if (!gpu_mesher_create(&mesher, 1)) {
         zox_tst_check(0, "could not create the minimal liquid mesher");
@@ -663,23 +654,27 @@ void zox_tst_gpu_mesh_plan_check(ecs* world) {
 void zox_tsts_lights() {
     zox_tst_add("dark_last_step", zox_tst_dark_last_step_ready, zox_tst_dark_last_step_check, 10);
     zox_tst_add("water_light", zox_tst_water_light_ready, zox_tst_water_light_check, 60);
-    zox_tst_set_setup("water_light", NULL, 1);
-    zox_tst_set_app("water_light");
     zox_tst_add("chunk_uvs", zox_tst_chunk_uvs_ready, zox_tst_chunk_uvs_check, 60);
     zox_tst_set_setup("chunk_uvs", zox_tst_chunk_uvs_setup, 1);
     zox_tst_set_app("chunk_uvs");
     zox_tst_add("block_sides", zox_tst_block_sides_ready, zox_tst_block_sides_check, 60);
-    zox_tst_set_setup("block_sides", NULL, 1);
-    zox_tst_set_app("block_sides");
     zox_tst_add("glow_view", zox_tst_glow_view_ready, zox_tst_glow_view_check, 60);
     zox_tst_set_setup("glow_view", zox_tst_glow_view_setup, 1);
     zox_tst_set_app("glow_view");
     zox_tst_add("lod_lights", zox_tst_smooth_lights_ready, zox_tst_lod_lights_check, 30);
-    zox_tst_add("gpu_compute_minimal", zox_tst_smooth_lights_ready, zox_tst_gpu_compute_minimal_check, 10);
-    zox_tst_add("gpu_mesh_minimal", zox_tst_smooth_lights_ready, zox_tst_gpu_mesh_minimal_check, 10);
-    zox_tst_add("gpu_liquid_minimal", zox_tst_smooth_lights_ready, zox_tst_gpu_liquid_minimal_check, 10);
-    zox_tst_add("gpu_lod_borders", zox_tst_smooth_lights_ready, zox_tst_gpu_lod_borders_check, 10);
-    zox_tst_add("gpu_lod_depths", zox_tst_smooth_lights_ready, zox_tst_gpu_lod_depths_check, 30);
+    // the gpu ones wait on a compute context (they passed with no checks headless)
+    zox_tst_add("gpu_compute_minimal", zox_tst_gpu_mesh_lights_ready, zox_tst_gpu_compute_minimal_check, 10);
+    zox_tst_add("gpu_mesh_minimal", zox_tst_gpu_mesh_lights_ready, zox_tst_gpu_mesh_minimal_check, 10);
+    zox_tst_add("gpu_liquid_minimal", zox_tst_gpu_mesh_lights_ready, zox_tst_gpu_liquid_minimal_check, 10);
+    zox_tst_add("gpu_lod_borders", zox_tst_gpu_mesh_lights_ready, zox_tst_gpu_lod_borders_check, 10);
+    zox_tst_add("gpu_lod_depths", zox_tst_gpu_mesh_lights_ready, zox_tst_gpu_lod_depths_check, 30);
     zox_tst_add("gpu_mesh_plan", zox_tst_gpu_mesh_plan_ready, zox_tst_gpu_mesh_plan_check, 10);
     zox_tst_add("smooth_lights", zox_tst_smooth_lights_ready, zox_tst_smooth_lights_check, 30);
+    // chunks meshed and drawn, or a compute context, no game: the renderer fixture in lights' own build
+    static const char* app_tests[] = { "water_light", "block_sides", "gpu_compute_minimal", "gpu_mesh_minimal",
+        "gpu_liquid_minimal", "gpu_lod_borders", "gpu_lod_depths" };
+    for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
+        zox_tst_set_app(app_tests[i]);
+        zox_tst_set_setup(app_tests[i], zox_tst_renderer_setup_or(NULL), 1);
+    }
 }

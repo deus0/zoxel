@@ -71,4 +71,5 @@ void zox_tst_gamepad_reconnect_keyboard_check(ecs* world) {
 
 void zox_tsts_gamepad_reconnect_keyboard(ecs* world) {
     zox_tst_add("gamepad_reconnect_keyboard", zox_tst_gamepad_reconnect_keyboard_ready, zox_tst_gamepad_reconnect_keyboard_check, 120);
+    zox_tst_set_setup("gamepad_reconnect_keyboard", zox_tst_level_setup, 0);    // devices only: no towns or npcs
 }

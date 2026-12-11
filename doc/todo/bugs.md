@@ -21,8 +21,8 @@ its fresh CPU/GPU playtests are recorded in [done.md](done.md).
 Failing tests from full runs, worked through slowly; making tests smaller and faster is ongoing too (onboarding
 section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what's known.
 - terrain_smoke, liquid_smoke and liquids_smoke wait for a real terrain draw; terrain_meshing_view,
-  terrain_meshing_depth5 and chunk_mesh_faces stall waiting for viewport terrain draws; glow_view/glow_views fail their
-  light pixel checks; xr_sim_eyes draws only its clear colour. All reproduce solo on base commit 2dd05d3a6 as well as the
+  terrain_meshing_depth5 and chunk_mesh_faces stall waiting for viewport terrain draws; glow_views passes (2026-12-12, its stone
+  brighter than the room's corner; glow_view passed vacuously: fixed, module_tests.md lights); xr_sim_eyes draws only its clear colour. All reproduce solo on base commit 2dd05d3a6 as well as the
   resource-refactor tree, so they are pre-existing rendering failures, not parallel-load flakes. gpu_light_views also failed
   during the refactor but was fixed by requiring nonzero MaterialGPULink values before creating render-texture materials
 - xr stick facing a flat wall directly: the body's own shallow collision bounds can put the near-plane probe in the
@@ -156,3 +156,8 @@ From playing the game: confirm, reproduce in a test, then fix.
 - Web: the debug build was stuck loading a game because it combined -O0 with unconditional verbose logs. web.sh now
   uses -O1, keeps ordinary debug logs and makes verbose opt-in. Needs browser verification (Emscripten is unavailable
   locally); bsh/web.sh --release --logs remains the known path meanwhile
+- dark_relight_emitter (lights3/sys/dark.c) has no test that fails without it: glow_relight's covered tunnel keeps
+  blocks' light whether it runs or not (the sun's dark floods the sky's channel). A case where a dark crosses a glow
+  stone's block light is needed (dark_last_step covers dark_flood_light's last step only); module_tests.md terrains
+- tables_stream (terrains, headless) stalls in terrains' module build at master 68e914d3a + these commits: "a small
+  terrain stream step to settle (gpu buffers [0] ...)"; not touched here (2026-12-12)

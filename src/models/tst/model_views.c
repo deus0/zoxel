@@ -1,10 +1,11 @@
-// tst: model_views, spawns one of the realm's models up in the sky and looks at it from 4 viewports
-//  - runs on the main menu: spawns and generates a realm of its own, no player or terrain
-//  - for looking at a model: bash bsh/tst.sh model_views, then look at tst/model_views.bmp, or
-//      tst/models/<model name>.bmp (kept per model, to compare them)
-//      (top left +z, top right +x, bottom left -z, bottom right above at an angle)
+// tst: model_views, spawns a model and looks at it from 4 viewports
+//  - its own model: a two coloured ball, 16 voxels across (spawn_vox_lods), no realm, player or terrain; the renderer
+//      fixture in models' own build, the menus in the full app (lights/tst/chunk3_parent.c zox_tst_views_setup)
+//  - for looking at a realm's model (a tool, bsh/model.sh): zox_tst_model or zox_tst_seed set, it generates a realm of
+//      its own on the main menu (the full app), then look at tst/model_views.bmp, or tst/models/<model name>.bmp (kept
+//      per model, to compare them) (top left +z, top right +x, bottom left -z, bottom right above at an angle)
 //  - zox_tst_model=<name> picks the model whose realm entity's name holds it, i.e. zox_tst_model=sword
-//      (the realm's models are logged), else the first one
+//      (the realm's models are logged), else (empty) the first one
 //  - zox_tst_seed=<seed>: its realm's seed (666 else), each realm's own models
 //  - zox_tst_model_variant=<i>: its group's i-th model from the 4 sides, its full detail (an animation's frame: zox_tst_model="gravity cube on")
 //  - zox_tst_model_variants=1: a model group's first 4 variants side by side, each from the same angle (chooks)
@@ -35,6 +36,32 @@ int zox_tst_model_views_models = 0;        // model meshes found last frame
 int zox_tst_model_views_settled = 0;       // frames that count stayed the same
 const float3 zox_tst_model_views_spot = { 0, 0, 0 };  // where it goes
 const color zox_tst_model_views_background = { 96, 96, 96, 255 };
+
+// the test's own model: a ball 16 voxels across, a red core in a yellow band (palette 1 and 2), all solid
+entity zox_tst_model_views_spawn_own(ecs* world) {
+    const byte depth = 4;
+    const int length = octree_size(depth);
+    ModelLods lods = { 0 };
+    const entity model = spawn_vox_lods(world, 0, "model_views", depth, &lods);
+    VoxelNode* voxels = zox_getm(model, VoxelNode);
+    const float c = (length - 1) * 0.5f;
+    for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
+        const float d = sqrtf((x - c) * (x - c) + (y - c) * (y - c) + (z - c) * (z - c));
+        set_VoxelNode(voxels, depth, (byte3) { x, y, z }, d <= 4.5f ? 1 : (d <= 7.5f ? 2 : 0));
+    }
+    optimize_reduce_VoxelNode(voxels);
+    ColorRGBs colors = { 0 };
+    resize_ColorRGBs(&colors, 2);
+    colors.value[0] = (color_rgb) { 200, 60, 60 };
+    colors.value[1] = (color_rgb) { 230, 200, 70 };
+    zox_set_ptr(model, ColorRGBs, colors);
+    dispose_ColorRGBs(&colors);
+    // its lods built from those voxels (as set_vox_lods_materials does)
+    for (byte d = 0; d <= depth; d++) {
+        zox_add(lods.value[d], BuildMesh);
+    }
+    return model;
+}
 
 // a realm child's model mesh (a model group, a model, or something linking one), if it has one ready to copy
 entity zox_tst_model_views_mesh_of(ecs* world, entity e) {
@@ -191,15 +218,22 @@ uint zox_tst_model_views_passes = 0;    // camera passes when a view changed: sh
 byte zox_tst_model_views_ready(ecs* world) {
     zox_tst_model_views_frames++;
     zox_tst_progress(zox_tst_model_views_stage * 10000 + zox_tst_model_views_frames);
-    // a realm of its own, generated on the main menu (no game, no terrain)
     if (zox_tst_model_views_stage == 0) {
-        zox_tst_waiting = "the game and app to spawn a realm into";
-        if (!zox_valid(local_game) || !zox_valid(main_app)) {
+        if (!zox_tst_views_app_ready(world)) {
             return 0;
         }
         const char* seed_text = getenv("zox_tst_seed");    // a realm's seed to look at its own (a gravity cube's)
-        zox_tst_model_views_realm = spawn_realm(world, local_game, seed_text ? strtoul(seed_text, NULL, 10) : 666);
-        zox_setv(zox_tst_model_views_realm, GenerateRealm, zox_generate_realm_start);
+        if (!zox_tst_model_views_model && (getenv("zox_tst_model") || (seed_text && seed_text[0]))) {
+            // a realm of its own, generated on the main menu (no game, no terrain)
+            zox_tst_waiting = "the game to spawn a realm into";
+            if (!zox_valid(local_game)) {
+                return 0;
+            }
+            zox_tst_model_views_realm = spawn_realm(world, local_game, seed_text ? strtoul(seed_text, NULL, 10) : 666);
+            zox_setv(zox_tst_model_views_realm, GenerateRealm, zox_generate_realm_start);
+        } else if (!zox_tst_model_views_model) {
+            zox_tst_model_views_model = zox_tst_model_views_spawn_own(world);
+        }
         zox_tst_model_views_stage = 1;
         zox_tst_model_views_frames = 0;
         return 0;
@@ -208,7 +242,7 @@ byte zox_tst_model_views_ready(ecs* world) {
     if (zox_tst_model_views_stage == 1) {
         zox_tst_waiting = "the realm to generate, and its models' meshes";
         // generated (GenerateRealm counts back to 0), then no new model meshes for a while
-        if (zox_getv(zox_tst_model_views_realm, GenerateRealm)) {
+        if (zox_tst_model_views_realm && zox_getv(zox_tst_model_views_realm, GenerateRealm)) {
             return 0;
         }
         int count = 0;
@@ -273,12 +307,7 @@ byte zox_tst_model_views_ready(ecs* world) {
             zox_tst_model_views_cameras[i] = camera;
         }
         // only the 4 views on the screen: no hud, no menu's view
-        nohud = 1;
-        const entity game_camera = main_cameras[0];
-        const entity game_view = zox_valid(game_camera) ? zox_get_link(world, game_camera, RenderTextureLink) : 0;
-        if (zox_valid(game_view)) {
-            zox_setv(game_view, Invisible, 1);
-        }
+        zox_tst_views_only(world);
         zox_log("[tst] looking at [%s] mesh [%s] radius [%.2f] from [%.2f] away",
             zox_getn(zox_tst_model_views_source), zox_getn(zox_tst_model_views_mesh), radius, distance);
         zox_tst_model_views_stage = 2;
@@ -362,8 +391,8 @@ void zox_tst_model_views_check(ecs* world) {
     byte* pixels = zox_load_bmp(zox_tst_path(zox_tst_model_views_file), &size);
     zox_tst_check(empty, "no empty views screenshot [%s]", zox_tst_path(zox_tst_model_views_empty_file));
     zox_tst_check(pixels, "no model views screenshot [%s]", zox_tst_path(zox_tst_model_views_file));
-    // kept by the model's name too
-    if (pixels && !zox_tst_model_views_instanced) {
+    // a realm model's kept by its name too
+    if (pixels && !zox_tst_model_views_instanced && zox_tst_model_views_model_file[0]) {
         const byte copied = zox_copy_file(
             zox_tst_path(zox_tst_model_views_file),
             zox_tst_path(zox_tst_model_views_model_file));

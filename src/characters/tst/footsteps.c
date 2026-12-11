@@ -1,5 +1,6 @@
 // tst: footsteps, the player walking on the ground plays footsteps (characters/jump/sys/footsteps.c)
-//  - a character (characters/tst/character.c) on a brick floor in an air chunk (no game, no player), pushed along for a few seconds (its velocity, as if walking), it's grounded
+//  - a character (characters/tst/character.c) on a brick floor in an air chunk (no game, no player), pushed along (its
+//    velocity, as if walking) until two footsteps played (a 3s cap), it's grounded
 //  - its FootstepDistance adds up and footsteps play, the block underfoot's hit sound (doc/sounds.md)
 //  - run: bash bsh/tst.sh footsteps
 double zox_tst_footsteps_start = 0;
@@ -54,7 +55,7 @@ byte zox_tst_footsteps_ready(ecs* world) {
     }
     zox_tst_waiting = "the character to walk";
     float3 velocity = zox_getv(character, Velocity3D);
-    if (zox_current_time - zox_tst_footsteps_start >= zox_tst_footsteps_seconds) {
+    if (zox_footsteps_played - zox_tst_footsteps_before >= 2 || zox_current_time - zox_tst_footsteps_start >= zox_tst_footsteps_seconds) {
         velocity.x = 0;
         zox_setv(character, Velocity3D, velocity);
         zox_tst_waiting = "the walked character grounded again";
@@ -70,11 +71,11 @@ void zox_tst_footsteps_check(ecs* world) {
     const entity character = zox_tst_body;
     const uint steps = zox_footsteps_played - zox_tst_footsteps_before;
     const float3 at = zox_getv(character, Position3D);
-    zox_log("[tst] [metric] footsteps [%u] in [%.0fs], grounded [%i], at [%.2f %.2f %.2f]",
-        steps, zox_tst_footsteps_seconds, zox_getv(character, Grounded), at.x, at.y, at.z);
+    zox_log("[tst] [metric] footsteps [%u] in [%.2fs], grounded [%i], at [%.2f %.2f %.2f]",
+        steps, zox_current_time - zox_tst_footsteps_start, zox_getv(character, Grounded), at.x, at.y, at.z);
     zox_tst_check(zox_has(character, Footsteps), "the character has no Footsteps tag");
     zox_tst_check(zox_getv(character, Grounded) == ground_state_grounded, "the character walked off the fixture floor");
-    zox_tst_check(steps >= 2, "only [%u] footsteps walking for [%.0fs]", steps, zox_tst_footsteps_seconds);
+    zox_tst_check(steps >= 2, "only [%u] footsteps walking for up to [%.0fs]", steps, zox_tst_footsteps_seconds);
 }
 
 void zox_tsts_footsteps(ecs* world) {

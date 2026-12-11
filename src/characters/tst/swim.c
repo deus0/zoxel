@@ -2,8 +2,10 @@
 //  - a character (character.c) dropped into a pool in an air chunk (air_chunk.c, no game, no player): water x z 4..11,
 //    y 3..10, a brick floor (y 2) and walls (x z 12, y 2..11); land as the shore at x 0..3 up to y 11 (one over the water)
 //  - it falls in: InWater, then it sinks slower than 1m a second (the water holds it up, drags it)
-//  - jump held (JumpState triggered whenever CanJump, as the player's controls do): it rises to the surface, not far over it
-//  - then by the shore, walking at it with jump held: it climbs out, standing on the shore, out of the water
+//  - jump held (JumpState triggered whenever CanJump, as the player's controls do): it rises to the surface, not far over
+//    it (its highest once it rose and turned back down, a 5s cap)
+//  - then by the shore, walking at it with jump held: it climbs out, standing on the shore, out of the water (until
+//    then, a 4s cap)
 //  - and the camera's check (terrain_water_at): in the pool's middle, not over it
 //  - run: bash bsh/tst.sh swim
 byte zox_tst_swim_stage = 0;
@@ -12,6 +14,7 @@ entity zox_tst_swim_chunk = 0;
 byte zox_tst_swim_was_in = 0, zox_tst_swim_left = 0, zox_tst_swim_out = 0, zox_tst_swim_grounded = 0;
 byte zox_tst_swim_view_in = 0, zox_tst_swim_view_over = 1;
 float zox_tst_swim_sink = 0, zox_tst_swim_top = -1000, zox_tst_swim_end_x = 0;
+byte zox_tst_swim_rising = 0;
 
 // local to the chunk: 1 brick, 2 water, 0 air
 static inline byte zox_tst_swim_at(int x, int y, int z) {
@@ -104,11 +107,15 @@ byte zox_tst_swim_ready(ecs* world) {
     if (zox_tst_swim_stage == 4) {
         zox_tst_waiting = "the character to swim up";
         zox_tst_swim_hold_jump(world, e);
-        if (zox_current_time - zox_tst_swim_time > 1.5) {
+        // from when it rises (falling in it was over the surface), to its top: rising, then turned back down
+        const float rising = zox_getv(e, Velocity3D).y;
+        zox_tst_swim_rising |= rising > 0;
+        if (zox_tst_swim_rising) {
             zox_tst_swim_top = float_max(zox_tst_swim_top, position.y);
             zox_tst_swim_left |= !zox_has(e, InWater);
         }
-        if (zox_current_time - zox_tst_swim_time < 5) {
+        const float surface = zox_tst_air_position(world, chunk, (float3) { 0, 10.5f, 0 }).y;
+        if (!(zox_tst_swim_top > surface - scale && rising <= 0) && zox_current_time - zox_tst_swim_time < 5) {
             return 0;
         }
         // by the shore, at the surface
@@ -126,18 +133,14 @@ byte zox_tst_swim_ready(ecs* world) {
     if (zox_tst_swim_end_x > 2) {
         zox_tst_swim_hold_jump(world, e);
     }
-    if (zox_current_time - zox_tst_swim_time > 3) {
-        zox_tst_swim_grounded |= zox_getv(e, Grounded) != 0 && zox_tst_swim_end_x < 4;
-    }
     // walking at the shore (-x), until it's on it (the land is 4 wide)
     float3 velocity = zox_getv(e, Velocity3D);
     velocity.x = zox_tst_swim_end_x > 2 ? -1.5f : 0;
     zox_setv(e, Velocity3D, velocity);
-    if (zox_current_time - zox_tst_swim_time < 4) {
-        return 0;
-    }
+    // on the shore, jump let go: grounded, out of the water
+    zox_tst_swim_grounded = zox_getv(e, Grounded) != 0 && zox_tst_swim_end_x <= 2;
     zox_tst_swim_out = !zox_has(e, InWater);
-    return 1;
+    return (zox_tst_swim_grounded && zox_tst_swim_out) || zox_current_time - zox_tst_swim_time >= 4;
 }
 
 void zox_tst_swim_check(ecs* world) {

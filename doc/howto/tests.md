@@ -123,15 +123,19 @@ Tests to minimize or repair gradually, keeping their assertions and antithesis i
   `spawn_projectile` currently calls the shader-dependent `spawn_cube`, and combat also creates health-bar text. Separate
   those incidental UI/GPU resources from the combat data before moving it. `stream_npcs` currently stalls with pending
   NPC work headlessly; determine whether that work is rendering-dependent, then extract the spawn/despawn assertions.
-- **Characters:** `arm_reach`, `arms_in_step`, `guard_pitch` and `guard_steady` should use `zox_tst_body_ready` rather
-  than a generated player and terrain. `head_camera` and `skeleton_render` remain visual app tests.
+- **Characters:** `arm_reach`, `arms_in_step` and `guard_steady` (game tests, gam/zoxel/tst/characters) have headless
+  twins in bones on the arm skeleton (`skeleton_reach`, `skeleton_arms_step`, `skeleton_guard_steady`:
+  `zox_tst_arm_skeleton_spawn`, a fixed dt where time matters); the game copies stay until they move back. `guard_pitch` stays on the player in the void: its
+  checks (the forearm in front of the camera, the lean) hold only for the generated body's proportions, the arm
+  skeleton passes them with the lean off. `head_camera` and `skeleton_render` remain visual app tests.
 - **Actions:** `held_block`, `held_item`, `held_view`, `eat_swing`, `castbar`, `bone_rebuild` and `mirror_hat` should
   reuse the held-item/body fixtures where possible instead of requiring the full game flow.
 - **UI:** `hold_animation` now proves the isolated SDL/OpenGL fixture with the same eight checks used in the game host.
   Migrate `canvas_fade`, `shared_canvas_input`, `ui_mask` and `window_docks` only as focused follow-ups, keeping their
   assertions intact; this proof does not migrate the whole UI suite.
-- **Items and world logic:** review `item_sizes`, `ground_removed`, `sky_day`, `vegetation_chunks` and `chunk_mesh_faces`
-  for direct model, block or chunk fixtures. Keep generation, save/reload and screenshot integration at app level unless
+- **Items and world logic:** `item_sizes` and `bite_hitch` run in items' own build; `ground_removed` crashes there and
+  `furniture_fillers`' breaks leave their fillers (multi block removal needs the app), so both stay app. Review `sky_day`
+  and `chunk_mesh_faces` for direct model, block or chunk fixtures. Keep generation, save/reload and screenshot integration at app level unless
   the isolated check still exercises the same behavior.
 - **Intentional app coverage:** SDL input/window tests, GPU restore/render tests, XR simulator flows, generated towns,
   cooperative scenarios and game tools are not unit-test candidates merely because their default metadata once said

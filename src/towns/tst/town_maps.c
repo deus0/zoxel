@@ -1,3 +1,184 @@
+// Town fixtures: a world of its own (world_only.c), regions and tunks by hand, no player or streaming
+// the four regions round the origin (done generating, highways need their neighbours), the origin's returned
+static entity zox_tst_town_regions(ecs* world, entity terrain) {
+    const int length = octree_size(zox_getv(terrain, NodeDepth));
+    entity region = 0;
+    for (int x = -1; x <= 0; x++) for (int y = -1; y <= 0; y++) {
+        const int2 region_position = { x, y };
+        const entity current = spawn_region(world, prefab_region, terrain, 666 + x * 31 + y, region_position,
+            int2_one, int2_scale1(region_position, length * region_dividor), int2_single(length * region_dividor));
+        zox_setv(current, GenerateRegion, 0);
+        int2_hashmap_add(zox_getm(terrain, RegionLinks)->value, region_position, current);
+        if (!x && !y) {
+            region = current;
+        }
+    }
+    return region;
+}
+
+// a full detail tunk in a region, its maps flat at a height, at its towns step (town_map_system)
+static entity zox_tst_town_tunk(ecs* world, entity terrain, entity region, int2 position, byte height) {
+    const byte depth = zox_getv(terrain, NodeDepth);
+    const int length = octree_size(depth);
+    const entity tunk = spawn_tunk(world, prefab_tunk2, terrain, region, position, 0, depth);
+    HeightMap* heights = zox_getm(tunk, HeightMap);
+    BiomeMap* biomes = zox_getm(tunk, BiomeMap);
+    TownMap* towns = zox_getm(tunk, TownMap);
+    VegetationMap* vegetation = zox_getm(tunk, VegetationMap);
+    resize_HeightMap(heights, length * length);
+    resize_BiomeMap(biomes, length * length);
+    resize_TownMap(towns, length * length);
+    resize_VegetationMap(vegetation, length * length);
+    for (int i = 0; i < length * length; i++) {
+        heights->value[i] = height;
+        biomes->value[i] = 0;
+        towns->value[i] = 0;
+        vegetation->value[i] = 0;
+    }
+    zox_setv(tunk, GenerateTunk, zox_generate_tunk_towns);
+    return tunk;
+}
+
+// tst: town_fixture_maps, towns draw into every tunk they cross, walls join up across tunk edges
+//  - a town of its own (homes and roads by their systems) crossing a 5x5 of full detail tunks at their towns step, on
+//    the town fixture (no player, streaming or generated world), until every tunk's maps are drawn (a 300 frame cap)
+//  - each tunk, for every town in its region, every column of the tunk inside it (not region_tunk_box, which the maps
+//    use to draw)
+//  - its wall's band (its curve, fun/town.c) is wall (a wall, edge, spike or the gate), every column inside it marked
+//  - counts towns crossing tunks, so walls drawn by more than one tunk are checked
+//  - run: bash bsh/tst.sh town_fixture_maps
+#define zox_tst_town_fixture_maps_side 5
+entity zox_tst_town_fixture_maps_terrain = 0;
+entity zox_tst_town_fixture_maps_tunks[zox_tst_town_fixture_maps_side * zox_tst_town_fixture_maps_side];
+int zox_tst_town_fixture_maps_frames = 0;
+
+byte zox_tst_town_fixture_maps_ready(ecs* world) {
+    const entity terrain = zox_tst_world_ready(world);
+    if (!terrain) {
+        return 0;
+    }
+    if (!zox_tst_town_fixture_maps_terrain) {
+        zox_tst_town_fixture_maps_terrain = terrain;
+        const entity region = zox_tst_town_regions(world, terrain);
+        spawn_town(world, prefab_town, region, 4321, (int2) { 40, 40 }, (byte2) { 64, 64 }, 6, 6);
+        for (int x = 0; x < zox_tst_town_fixture_maps_side; x++) for (int y = 0; y < zox_tst_town_fixture_maps_side; y++) {
+            zox_tst_town_fixture_maps_tunks[x * zox_tst_town_fixture_maps_side + y] = zox_tst_town_tunk(world, terrain, region, (int2) { x, y }, 20);
+        }
+        return 0;
+    }
+    // every tunk drawn (GenerateTunk on from its towns step once its town map is drawn), a 300 frame cap for the
+    //  checks to say what's missing
+    zox_tst_waiting = "the town to draw into its tunks";
+    int generating = 0;
+    for (int i = 0; i < zox_tst_town_fixture_maps_side * zox_tst_town_fixture_maps_side; i++) {
+        generating += zox_getv(zox_tst_town_fixture_maps_tunks[i], GenerateTunk) == zox_generate_tunk_towns;
+    }
+    zox_tst_progress(generating);
+    return !generating || ++zox_tst_town_fixture_maps_frames > 300;
+}
+
+static inline byte zox_tst_town_fixture_is_wall(byte value) {
+    return value == zox_town_type_wall || value == zox_town_type_wall_edge ||
+        value == zox_town_type_wall_spike || value == zox_town_type_gate;
+}
+
+void zox_tst_town_fixture_maps_check(ecs* world) {
+    int tunks = 0, columns = 0, ring_wrong = 0, inside_unmarked = 0;
+    int grass_zones = 0, bare_zones = 0;
+    // towns seen, and how many tunks each was drawn in
+    entity towns_seen[256];
+    int towns_tunks[256];
+    int towns_count = 0;
+    zox_tst_check(zox_tst_town_fixture_maps_frames <= 300, "tunks never finished drawing their towns");
+    iter it2 = zox_children(world, zox_tst_town_fixture_maps_terrain);
+    while (zox_children_next(it2)) {
+        for (int i = 0; i < it2.count; i++) {
+            const entity tunk = it2.entities[i];
+            // drawn tunks (GenerateTunk on from its towns step once a tunk is done, its town map is sized)
+            if (!zox_has(tunk, TownMap) || !zox_has(tunk, TunkPosition) || !zox_has(tunk, TunkLod) ||
+                zox_getv(tunk, GenerateTunk) == zox_generate_tunk_towns)
+            {
+                continue;
+            }
+            RegionTunk rt;
+            if (!region_tunk_begin(world, tunk, zox_getv(tunk, TunkLod), zox_getv(tunk, TunkPosition), &rt) ||
+                rt.depth_difference != 1)
+            {
+                continue;
+            }
+            const TownMap* town_map = zox_get(tunk, TownMap);
+            const VegetationMap* vegetation = zox_get(tunk, VegetationMap);
+            if (town_map->length != rt.length * rt.length) {
+                continue;
+            }
+            tunks++;
+            entity towns[zox_children_capacity];
+            const uint towns_length = zox_get_children_by_id(world, rt.region, towns, zox_children_capacity, zox_id(Town));
+            for (uint j = 0; j < towns_length; j++) {
+                const TownShape shape = town_shape_of(world, towns[j]);
+                const int2 center = zox_getv(towns[j], BlockPosition2);
+                const byte2 size = zox_getv(towns[j], TownSize);
+                const int left = center.x - size.x / 2, right = center.x + size.x / 2;
+                const int bottom = center.y - size.y / 2, top = center.y + size.y / 2;
+                // every column of the tunk, not region_tunk_box (the maps use it, a bug there would hide here)
+                int2 position;
+                byte in_tunk = 0;
+                for (position.x = 0; position.x < rt.length && !in_tunk; position.x++) {
+                    for (position.y = 0; position.y < rt.length && !in_tunk; position.y++) {
+                        const int2 g = region_tunk_global(&rt, position);
+                        in_tunk = g.x >= left && g.x <= right && g.y >= bottom && g.y <= top;
+                    }
+                }
+                if (!in_tunk) {
+                    continue;
+                }
+                int t = 0;
+                for (; t < towns_count && towns_seen[t] != towns[j]; t++) { }
+                if (t == towns_count && towns_count < 256) {
+                    towns_seen[towns_count] = towns[j];
+                    towns_tunks[towns_count++] = 0;
+                }
+                if (t < 256) {
+                    towns_tunks[t]++;
+                }
+                for (position.x = 0; position.x < rt.length; position.x++) {
+                    for (position.y = 0; position.y < rt.length; position.y++) {
+                        const int2 g = region_tunk_global(&rt, position);
+                        if (g.x < left || g.x > right || g.y < bottom || g.y > top) {
+                            continue;
+                        }
+                        const int index = int2_array_index(position, rt.map_size);
+                        const byte value = town_map->value[index];
+                        if (value == zox_town_type_zone && vegetation && index < vegetation->length) {
+                            grass_zones++;
+                            bare_zones += vegetation->value[index] != zox_vegetation_grass;
+                        }
+                        const float depth = town_shape_depth(&shape, g);
+                        columns++;
+                        if (depth >= 0 && depth < shape.thickness) {
+                            ring_wrong += !zox_tst_town_fixture_is_wall(value);
+                        } else if (depth >= shape.thickness) {
+                            inside_unmarked += value == zox_town_type_none;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    int crossing = 0;
+    for (int t = 0; t < towns_count; t++) {
+        crossing += towns_tunks[t] > 1;
+    }
+    zox_log("[tst] [metric] town_maps tunks [%i] towns [%i] crossing tunks [%i] columns checked [%i], grass zones [%i] bare [%i]",
+        tunks, towns_count, crossing, columns, grass_zones, bare_zones);
+    zox_tst_check(towns_count > 0, "no towns drawn in [%i] tunks", tunks);
+    zox_tst_check(crossing > 0, "no town crosses tunks, the across tunks case isn't checked");
+    zox_tst_check(!ring_wrong, "[%i] columns in a town's wall band aren't wall", ring_wrong);
+    zox_tst_check(!inside_unmarked, "[%i] columns inside a town aren't marked", inside_unmarked);
+    zox_tst_check(grass_zones > 0, "no open town ground checked for grass");
+    zox_tst_check(!bare_zones, "[%i] of [%i] open town columns are bare dirt, not grass", bare_zones, grass_zones);
+}
+
 // tst: home_roofs, roof shapes (build_home, towns/fun/home.c): flat is flat, peaked rises a block a column in from its
 //  long sides to a ridge, symmetric, gables at its ends, a turned home's ridge turns with it
 //  - run: bash bsh/tst.sh home_roofs
@@ -179,7 +360,152 @@ static inline const char* zox_tst_block_name(ecs* world, entity realm, byte id) 
     return "unknown";
 }
 
+// tst: town_fixture_homes, homes are placed inside their towns, apart from each other, a few a town, styles mixed
+//  - off their town's square, a road from each door, its gate on its wall (towns/fun/town.c)
+//  - its roads go round its homes: no road's middle line crosses a home (they cut through them before)
+//  - bare regions of their own seeds on the explicit world's terrain (world_only.c: its heights, no player, no
+//    streaming), from their towns step: the real region_towns_system, homes_spawn_system and town_roads_system, until
+//    every region is past its towns and every town's roads are done (a 300 frame cap); regions stopped there (no
+//    dungeons or population)
+//  - run: bash bsh/tst.sh town_fixture_homes
+#define zox_tst_homes_regions_count 4
+entity zox_tst_homes_regions[zox_tst_homes_regions_count];
+int zox_tst_homes_frames = 0;
+
+byte zox_tst_town_fixture_homes_ready(ecs* world) {
+    const entity terrain = zox_tst_world_ready(world);
+    if (!terrain) {
+        return 0;
+    }
+    const int length = octree_size(zox_getv(terrain, NodeDepth)) * region_dividor;
+    if (!zox_tst_homes_regions[0]) {
+        for (int i = 0; i < zox_tst_homes_regions_count; i++) {
+            const int2 position = { 4 + i * 2, 3 };
+            zox_tst_homes_regions[i] = spawn_region(world, prefab_region, terrain, 1234 + i * 7919, position, int2_one,
+                int2_scale1(position, length), int2_single(length));
+            zox_setv(zox_tst_homes_regions[i], GenerateRegion, zox_generate_region_towns);
+        }
+        return 0;
+    }
+    zox_tst_waiting = "the regions' towns, homes and roads";
+    byte busy = 0;
+    for (int i = 0; i < zox_tst_homes_regions_count; i++) {
+        const entity region = zox_tst_homes_regions[i];
+        const byte generate = zox_getv(region, GenerateRegion);
+        if (generate >= zox_generate_region_dungeons) {
+            zox_setv(region, GenerateRegion, zox_generate_region_end);
+        } else if (generate) {
+            busy = 1;
+        }
+        entity towns[zox_children_capacity];
+        const uint count = zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town));
+        for (uint j = 0; j < count; j++) {
+            busy |= zox_getv(towns[j], GenerateTown) != 0;
+        }
+    }
+    zox_tst_progress(zox_tst_homes_frames);
+    return !busy || ++zox_tst_homes_frames > 300;
+}
+
+void zox_tst_town_fixture_homes_check(ecs* world) {
+    entity towns[256];
+    uint towns_count = 0;
+    for (int i = 0; i < zox_tst_homes_regions_count; i++) {
+        towns_count += zox_get_children_by_id(world, zox_tst_homes_regions[i], towns + towns_count, 256 - towns_count, zox_id(Town));
+    }
+    zox_tst_check(zox_tst_homes_frames <= 300, "the regions' towns, homes and roads never finished");
+    int homes_total = 0, outside = 0, overlaps = 0, peaked = 0, on_square = 0, doors_off_road = 0, gates_off_wall = 0;
+    int road_segments = 0, roads_through_homes = 0, homes_in_walls = 0;
+    int road_crossings_logged = 0;
+    for (uint t = 0; t < towns_count; t++) {
+        const int2 tc = zox_getv(towns[t], BlockPosition2);
+        const byte2 ts = zox_getv(towns[t], TownSize);
+        // its gate in a wall: on its edge, and its roads (fun/town.c)
+        const int2 gate = town_gate_point(world, towns[t]);
+        const TownShape shape = town_shape_of(world, towns[t]);
+        gates_off_wall += town_shape_depth(&shape, gate) < 0 || town_shape_depth(&shape, gate) >= 1.5f;
+        gates_off_wall += abs(gate.x - tc.x) > ts.x / 2 || abs(gate.y - tc.y) > ts.y / 2;
+        // its homes inside its walls' curve
+        {
+            entity hs[zox_children_capacity];
+            const uint hc = zox_get_children_by_id(world, towns[t], hs, zox_children_capacity, zox_id(Home));
+            for (uint a = 0; a < hc; a++) {
+                const TownHome h = town_home(world, hs[a]);
+                for (byte c = 0; c < 4; c++) {
+                    homes_in_walls += !town_inside(&shape, (int2) { h.center.x + (c & 1 ? 1 : -1) * h.half.x,
+                        h.center.y + (c & 2 ? 1 : -1) * h.half.y }, 0);
+                }
+            }
+        }
+        const RoadSegments* roads = zox_get(towns[t], RoadSegments);
+        road_segments += roads->length / 2;
+        entity homes[zox_children_capacity];
+        const uint count = zox_get_children_by_id(world, towns[t], homes, zox_children_capacity, zox_id(Home));
+        for (uint a = 0; a < count; a++) {
+            const int2 c = zox_getv(homes[a], BlockPosition2);
+            const byte2 s = zox_getv(homes[a], HomeSize);
+            outside += c.x - s.x / 2 < tc.x - ts.x / 2 || c.x + s.x / 2 > tc.x + ts.x / 2 ||
+                c.y - s.y / 2 < tc.y - ts.y / 2 || c.y + s.y / 2 > tc.y + ts.y / 2;
+            peaked += zox_getv(homes[a], HomeStyle);
+            // off the square, a road from its door
+            on_square += abs(c.x - tc.x) <= s.x / 2 + town_square_half && abs(c.y - tc.y) <= s.y / 2 + town_square_half;
+            const TownHome h = town_home(world, homes[a]);
+            const int2 door = int2_add(h.center, build_turn(h.facing, 0, home_half_local(&h).y + 1));
+            const byte off_road = !road_segments_at(roads, door, town_road_half + 0.5f, NULL);
+            doors_off_road += off_road;
+            if (off_road) {
+                zox_log("[tst] town_homes a door off road: home [%ix%i] half [%ix%i] facing [%i], its door [%ix%i], the town at [%ix%i] size [%ix%i]",
+                    h.center.x, h.center.y, h.half.x, h.half.y, h.facing, door.x, door.y, tc.x, tc.y, s.x, s.y);
+            }
+            // along each road's middle a block at a time, not inside this home (its own door's road starts in its margin)
+            for (int r = 0; r + 1 < roads->length; r += 2) {
+                const int3 p = roads->value[r], q = roads->value[r + 1];
+                const int steps = int_max(abs(q.x - p.x), abs(q.z - p.z));
+                for (int k = 0; k <= steps; k++) {
+                    const float f = steps ? (float) k / steps : 0;
+                    const int2 g = { (int) roundf(p.x + (q.x - p.x) * f), (int) roundf(p.z + (q.z - p.z) * f) };
+                    const byte crossing = abs(g.x - h.center.x) <= h.half.x && abs(g.y - h.center.y) <= h.half.y;
+                    roads_through_homes += crossing;
+                    if (crossing && road_crossings_logged++ < 4) {
+                        zox_log("[tst] town_homes crossing: town seed [%i] centre [%i %i] size [%i %i] walls [%i] gate [%i %i], home [%i %i] half [%i %i] facing [%i], road [%i %i] > [%i %i] at [%i %i]",
+                            zox_getv(towns[t], Seed), tc.x, tc.y, ts.x, ts.y, zox_getv(towns[t], WallThickness),
+                            zox_getv(towns[t], TownGateSide), zox_getv(towns[t], TownGateAt), h.center.x, h.center.y,
+                            h.half.x, h.half.y, h.facing, p.x, p.z, q.x, q.z, g.x, g.y);
+                        if (road_crossings_logged == 1) {
+                            for (uint b = 0; b < count; b++) {
+                                const TownHome other = town_home(world, homes[b]);
+                                zox_log("[tst] town_homes fixture: home [%i %i] half [%i %i] style [%i] floor [%i] facing [%i] height [%i]",
+                                    other.center.x, other.center.y, other.half.x, other.half.y, other.style, other.floor,
+                                    other.facing, other.height);
+                            }
+                        }
+                    }
+                }
+            }
+            for (uint b = 0; b < a; b++) {
+                const int2 d = zox_getv(homes[b], BlockPosition2);
+                const byte2 r = zox_getv(homes[b], HomeSize);
+                overlaps += abs(c.x - d.x) <= (s.x + r.x) / 2 && abs(c.y - d.y) <= (s.y + r.y) / 2;
+            }
+        }
+        homes_total += count;
+    }
+    zox_log("[tst] [metric] town_homes [%i] towns [%i] homes, [%i] peaked, [%i] road segments", towns_count, homes_total, peaked, road_segments);
+    zox_tst_check(!roads_through_homes, "[%i] road blocks cross homes", roads_through_homes);
+    zox_tst_check(homes_total, "no homes in the region's towns");
+    zox_tst_check(!outside, "[%i] homes outside their towns", outside);
+    zox_tst_check(!overlaps, "[%i] homes overlap", overlaps);
+    zox_tst_check(!on_square, "[%i] homes on their town's square", on_square);
+    zox_tst_check(!doors_off_road, "[%i] homes' doors have no road", doors_off_road);
+    zox_tst_check(!gates_off_wall, "[%i] gates aren't on their town's wall", gates_off_wall);
+    zox_tst_check(!homes_in_walls, "[%i] home corners in or past their town's walls", homes_in_walls);
+}
+
 void zox_tsts_town_maps(ecs* world) {
+    zox_tst_add("town_fixture_maps", zox_tst_town_fixture_maps_ready, zox_tst_town_fixture_maps_check, 60);
+    zox_tst_set_setup("town_fixture_maps", NULL, 1);
+    zox_tst_add("town_fixture_homes", zox_tst_town_fixture_homes_ready, zox_tst_town_fixture_homes_check, 60);
+    zox_tst_set_setup("town_fixture_homes", NULL, 1);
     zox_tst_add("home_roofs", zox_tst_home_roofs_ready, zox_tst_home_roofs_check, 120);
     zox_tst_set_setup("home_roofs", NULL, 1);
     zox_tst_add("glow_light", zox_tst_glow_light_ready, zox_tst_glow_light_check, 120);

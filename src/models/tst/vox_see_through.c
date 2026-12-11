@@ -90,7 +90,7 @@ void zox_tst_vox_see_through_check(ecs* world) {
 //  - look at tst/slime_view/slime_view.bmp; checks as instance_views: each view drew it
 //  - run: bash bsh/tst.sh slime_view
 byte zox_tst_slime_view_ready(ecs* world) {
-    if (!zox_tst_vst_model && zox_valid(local_game)) {
+    if (!zox_tst_vst_model) {
         zox_tst_vst_spawn(world);
         zox_tst_model_views_model = zox_tst_vst_model;
     }

@@ -239,46 +239,76 @@ void zox_tst_npc_attacks_check(ecs* world) {
     zox_tst_check(health < zox_tst_attacks_health, "the npc didn't hurt the player in [%.0fs]", zox_tst_attacks_seconds);
 }
 
-// tst: region_population, the player's region has its population map, busy at its towns (npcs/sys/population.c)
-//  - one cell a chunk column, every cell at least the base, a town's column full
-//  - run: bash bsh/tst.sh region_population
+// tst: region_population, a region's population map, made once its towns are placed (npcs/sys/population.c)
+//  - a bare region (512 blocks a side, from -256 x 0) under a bare terrain (chunks 16 blocks), two towns in it, and a
+//      region not waiting on its population
+//  - one cell a chunk column, every cell at least the base, the wild's corner the base, each town's column full, its
+//      state on to the end; the other region untouched
+//  - headless: it was the whole game's first region (2026-12-11), its towns as the world made them (none some seeds)
+#define zox_tst_rp_towns 2
+entity zox_tst_rp_regions[2];
+const int2 zox_tst_rp_centers[zox_tst_rp_towns] = { { -150, 60 }, { 120, 400 } };
+
+static inline entity zox_tst_rp_region(ecs* world, entity terrain, byte state) {
+    const entity e = zox_new();
+    zox_add(e, Region);
+    zox_set_parent(world, e, terrain);
+    zox_setv(e, BlockPosition2, ((int2) { -256, 0 }));
+    zox_setv(e, BlockSize2, int2_single(512));
+    zox_setv(e, GenerateRegion, state);
+    zox_set(e, PopulationMap, { 0 });
+    return e;
+}
+
 byte zox_tst_region_population_ready(ecs* world) {
-    return zox_tst_player_spawn_ready(world);
+    if (zox_tst_rp_regions[0]) {
+        return 1;   // a frame on: population_map_system ran
+    }
+    const entity terrain = zox_new();
+    zox_setv(terrain, NodeDepth, 4);
+    zox_tst_rp_regions[0] = zox_tst_rp_region(world, terrain, zox_generate_region_population);
+    zox_tst_rp_regions[1] = zox_tst_rp_region(world, terrain, zox_generate_region_end);
+    for (int i = 0; i < zox_tst_rp_towns; i++) {
+        const entity town = zox_new();
+        zox_add(town, Town);
+        zox_set_parent(world, town, zox_tst_rp_regions[0]);
+        zox_setv(town, BlockPosition2, zox_tst_rp_centers[i]);
+        zox_setv(town, TownSize, ((byte2) { 24, 32 }));
+    }
+    return 0;
 }
 
 void zox_tst_region_population_check(ecs* world) {
-    const entity character = zox_tst_player_character(world);
-    const entity terrain = zox_get_link(world, character, TerrainLink);
-    const int chunk_length = octree_size(zox_getv(terrain, NodeDepth));
-    // the region under the player's tunk
-    const float3 position = zox_getv(character, Position3D);
-    const int3 chunk = real_position_to_chunk_position(position, chunk_length, zox_getv(terrain, BlockScale));
-    const TunkLinks* tunks = zox_get(terrain, TunkLinks);
-    const entity tunk = int2_hashmap_get(tunks->value, (int2) { chunk.x, chunk.z });
-    const entity region = zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0;
-    zox_tst_check(zox_valid(region), "no region under the player");
-    if (!zox_valid(region)) {
-        return;
-    }
+    const entity region = zox_tst_rp_regions[0];
+    const int chunk_length = 16;
     const PopulationMap* map = zox_get(region, PopulationMap);
     const int2 size = population_map_size(zox_getv(region, BlockSize2), chunk_length);
     zox_log("[tst] [metric] region_population [%ix%i] cells, map [%i]", size.x, size.y, map->length);
+    zox_tst_check(size.x == 32 && size.y == 32, "the map is [%ix%i] cells, not a chunk column each [32x32]", size.x, size.y);
     zox_tst_check(map->length && map->length == size.x * size.y, "the map is [%i], not [%ix%i]", map->length, size.x, size.y);
+    zox_tst_check(zox_getv(region, GenerateRegion) == zox_generate_region_end, "its state is [%i], not on to the end",
+        zox_getv(region, GenerateRegion));
+    if (map->length != size.x * size.y) {
+        return;
+    }
     int below = 0;
     for (int i = 0; i < map->length; i++) {
         below += map->value[i] < population_base;
     }
     zox_tst_check(!below, "[%i] cells under the base", below);
-    entity towns[zox_children_capacity];
-    const uint towns_count = zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town));
-    for (uint i = 0; i < towns_count; i++) {
-        const int p = region_population_at(world, region, zox_getv(towns[i], BlockPosition2), chunk_length);
+    for (int i = 0; i < zox_tst_rp_towns; i++) {
+        const int p = region_population_at(world, region, zox_tst_rp_centers[i], chunk_length);
         zox_tst_check(p == population_town, "town [%i]'s column is [%i], not full", i, p);
     }
+    // the corner furthest from both towns, in the wild
+    const int wild = region_population_at(world, region, (int2) { 250, 8 }, chunk_length);
+    zox_tst_check(wild == population_base, "the wild's corner is [%i], not the base [%i]", wild, population_base);
+    zox_tst_check(!zox_get(zox_tst_rp_regions[1], PopulationMap)->length, "a region not waiting on its population got a map");
 }
 
 // tst: npc_leash, an npc wandering far from home walks back towards it (ai/sys/wander_system.c)
-//  - its home set 30 units away (+x), wandering 6 simulated seconds it walks towards it (at peace, half a unit a second)
+//  - its home set 30 units away (+x), wandering it walks towards it (at peace, half a unit a second): 1.5 units nearer
+//    within 6 simulated seconds
 //  - run: bash bsh/tst.sh npc_leash
 entity zox_tst_leash_npc = 0;
 double zox_tst_leash_time = 0;
@@ -332,7 +362,9 @@ byte zox_tst_npc_leash_ready(ecs* world) {
         zox_log("[tst] leash [%is] home [%.1f] behaviour [%i] move [%i] velocity [%.2f %.2f %.2f]", logged,
             zox_tst_leash_distance(world, npc), zox_getv(npc, Behaviour), zox_getv(npc, MoveForwards), v.x, v.y, v.z);
     }
-    return zox_tst_leash_elapsed > 6;
+    // until it's headed home past the check's margin, 6 simulated seconds at most
+    const byte home = zox_tst_leash_distance(world, npc) < zox_tst_leash_start - 1.5f && zox_getv(npc, Velocity3D).x > 0;
+    return home || zox_tst_leash_elapsed > 6;
 }
 
 void zox_tst_npc_leash_check(ecs* world) {
@@ -396,7 +428,9 @@ byte zox_tst_npc_flee_hurt_ready(ecs* world) {
     }
     zox_tst_waiting = "the hurt npc to run";
     zox_tst_flee_elapsed += zox_delta_time;
-    return zox_tst_flee_elapsed > 3;
+    // until it flees 2 further away, 3 simulated seconds at most
+    const byte fled = zox_getv(npc, Behaviour) == zox_behaviour_flee && zox_tst_flee_distance(world, npc) > zox_tst_flee_start + 2;
+    return fled || zox_tst_flee_elapsed > 3;
 }
 
 void zox_tst_npc_flee_hurt_check(ecs* world) {
@@ -653,11 +687,12 @@ void zox_tsts_npc_attacks(ecs* world) {
     zox_tst_add("npc_attack_void", zox_tst_npc_attack_void_ready, zox_tst_npc_attack_void_check, 30);
     zox_tst_set_setup("npc_attack_void", zox_tst_world_setup, 0);
     zox_tst_set_app("npc_attack_void");
+    zox_tst_add("region_population", zox_tst_region_population_ready, zox_tst_region_population_check, 30);
+    zox_tst_set_setup("region_population", NULL, 1);
 #ifndef zox_module_universe
     zox_tst_add("npc_attacks", zox_tst_npc_attacks_ready, zox_tst_npc_attacks_check, 120);
     zox_tst_set_setup("npc_attacks", zox_tst_level_setup, 0);
     zox_tst_set_game("npc_attacks");
-    zox_tst_add("region_population", zox_tst_region_population_ready, zox_tst_region_population_check, 120);
     zox_tst_add("npc_leash", zox_tst_npc_leash_ready, zox_tst_npc_leash_check, 120);
     zox_tst_set_setup("npc_leash", zox_tst_level_setup, 0);
     zox_tst_add("npc_flee_hurt", zox_tst_npc_flee_hurt_ready, zox_tst_npc_flee_hurt_check, 120);

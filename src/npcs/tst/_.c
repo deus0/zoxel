@@ -136,7 +136,7 @@ void zox_tsts_npcs(ecs* world) {
     static const char* app_tests[] = {
         "aura_poison", "body_drops", "chest_weights", "find_quest", "hit_sound_links", "monster_sight",
         "npc_flee_hurt", "npc_glance", "npc_leash", "npc_quests", "npc_skeletons", "npc_skill_switch", "npc_speed",
-        "npc_stats", "quest_dialogue", "quest_marker", "region_population", "settings_apply", "settings_drag",
+        "npc_stats", "quest_dialogue", "quest_marker", "settings_apply", "settings_drag",
         "settings_load", "settings_spawn", "shoot_burn", "slime_pounce", "slime_tentacle", "slime_tentacle_wall",
         "villager_guard",
     };

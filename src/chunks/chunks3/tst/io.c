@@ -260,7 +260,105 @@ void zox_tst_block_datas_io_check(ecs* world) {
     collapse_VoxelNode(&old);
 }
 
+// tst: block_table_save, a generated realm saves its block table (io/sys/block_table.c): blocks.txt in its folder, a
+//  line a block (its name and seed) in BlockLinks order; a table saved before in another order remaps its saved chunks
+//  - a bare realm (Realm, GenerateRealm 0, BlockTableDirty, a folder under the test dir) and three bare blocks, no game
+//  - its folder holds an old table (dirt, grass, a block since gone) and a saved chunk of those three indices: after
+//    the system the chunk's dirt is 2, grass 1, the gone block air, and the table is the realm's
+//  - run: bash bsh/tst.sh block_table_save
+entity zox_tst_block_table_save_realm = 0;
+char* zox_tst_block_table_save_folder = NULL;
+VoxelNode zox_tst_block_table_save_chunk;
+int zox_tst_block_table_save_frames = 0;
+
+static entity zox_tst_block_table_save_block(ecs* world, const char* name, int seed) {
+    const entity e = zox_new();
+    set_ZoxName(world, e, name);
+    zox_setv(e, Seed, seed);
+    return e;
+}
+
+byte zox_tst_block_table_save_ready(ecs* world) {
+    if (!zox_tst_block_table_save_realm) {
+        zox_tst_block_table_save_folder = join_paths(zox_tst_dir(), "block_table_save");
+        create_new_directory(zox_tst_block_table_save_folder);
+        char* path = join_path(zox_tst_block_table_save_folder, "blocks.txt");
+        FILE* file = fopen(path, "w");
+        if (file) {
+            fprintf(file, "dirt 2\ngrass 1\ngone 9\n");
+            fclose(file);
+        }
+        free(path);
+        zox_tst_io_random_tree(&zox_tst_block_table_save_chunk, 3000, 4);
+        path = join_path(zox_tst_block_table_save_folder, "chunk_0_0_0.dat");
+        file = fopen(path, "wb");
+        if (file) {
+            BlockDatas datas = zox_tst_datas_new();
+            save_voxel_node(file, &zox_tst_block_table_save_chunk);
+            save_block_datas(file, &datas);
+            fclose(file);
+        }
+        free(path);
+        const entity realm = zox_new();
+        zox_add(realm, Realm);
+        zox_setv(realm, GenerateRealm, 0);
+        zox_set(realm, BlockLinks, { 0 });
+        BlockLinks* blocks = zox_getm(realm, BlockLinks);
+        add_to_BlockLinks(blocks, zox_tst_block_table_save_block(world, "grass", 1));
+        add_to_BlockLinks(blocks, zox_tst_block_table_save_block(world, "dirt", 2));
+        add_to_BlockLinks(blocks, zox_tst_block_table_save_block(world, "stone", 3));
+        set_FolderPath(world, realm, zox_tst_block_table_save_folder);
+        zox_add(realm, BlockTableDirty);
+        zox_tst_block_table_save_realm = realm;
+        return 0;
+    }
+    zox_tst_waiting = "the realm's block table saved";
+    return !zox_has(zox_tst_block_table_save_realm, BlockTableDirty) || ++zox_tst_block_table_save_frames > 30;
+}
+
+void zox_tst_block_table_save_check(ecs* world) {
+    const entity realm = zox_tst_block_table_save_realm;
+    zox_tst_check(!zox_has(realm, BlockTableDirty), "the realm's block table wasn't saved");
+    char* path = join_path(zox_tst_block_table_save_folder, "blocks.txt");
+    static char keys[block_table_max][block_table_key];
+    const int lines = block_table_read(path, keys);
+    const BlockLinks* blocks = zox_get(realm, BlockLinks);
+    zox_log("[tst] block_table_save [%i] lines, [%i] blocks, [%s]", lines, blocks->length, path);
+    zox_tst_check(lines == blocks->length, "[%s] has [%i] lines for [%i] blocks", path, lines, blocks->length);
+    int wrong = 0;
+    for (int i = 0; i < lines && i < blocks->length; i++) {
+        char key[block_table_key];
+        block_table_key_of(world, blocks->value[i], key);
+        wrong += strcmp(key, keys[i]) != 0;
+    }
+    zox_tst_check(!wrong, "[%i] lines don't match their block", wrong);
+    free(path);
+    // the saved chunk: old dirt (1) now 2, old grass (2) now 1, the gone block (3) air
+    path = join_path(zox_tst_block_table_save_folder, "chunk_0_0_0.dat");
+    FILE* in = fopen(path, "rb");
+    free(path);
+    zox_tst_check(in != NULL, "the saved chunk is gone");
+    if (!in) {
+        return;
+    }
+    VoxelNode loaded;
+    create_VoxelNode(&loaded);
+    load_voxel_node(world, in, &loaded);
+    fclose(in);
+    const byte remap[4] = { 0, 2, 1, 0 };
+    int unmapped = 0;
+    for (int i = 0; i < zox_tst_io_volume; i++) {
+        const byte3 p = zox_tst_io_position(i);
+        unmapped += getv_VoxelNode(&loaded, zox_tst_io_depth, p) != remap[getv_VoxelNode(&zox_tst_block_table_save_chunk, zox_tst_io_depth, p)];
+    }
+    zox_tst_check(!unmapped, "[%i] of the saved chunk's voxels weren't remapped to the realm's blocks", unmapped);
+    collapse_VoxelNode(&loaded);
+    collapse_VoxelNode(&zox_tst_block_table_save_chunk);
+}
+
 void zox_tsts_chunks3_io() {
+    zox_tst_add("block_table_save", zox_tst_block_table_save_ready, zox_tst_block_table_save_check, 30);
+    zox_tst_set_setup("block_table_save", NULL, 1);
     zox_tst_add("block_datas_io", zox_tst_chunk_io_ready, zox_tst_block_datas_io_check, 30);
     zox_tst_add("chunk_io", zox_tst_chunk_io_ready, zox_tst_chunk_io_check, 30);
     zox_tst_add("block_table_remap", zox_tst_chunk_io_ready, zox_tst_block_table_remap_check, 30);

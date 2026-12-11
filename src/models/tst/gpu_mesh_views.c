@@ -7,7 +7,8 @@
 //      buffers by an indirect draw (gpu_mesh_views_render_system): no mesh comes back to the cpu
 //  - logs [tst] [metric] lines each second: models meshed a second, the cpu's part (the octree) and the gpu's
 //      (one model, waited for), the frame time
-//  - 4 viewports on gray round the grid (spawn_viewport_camera), the menu's view hidden, as tst body_views
+//  - 4 viewports on gray round the grid (spawn_viewport_camera), the menu's view hidden (the renderer fixture in
+//      models' own build: lights/tst/chunk3_parent.c zox_tst_views_setup)
 //  - checks: models were meshed every second it ran, and each view drew them (its middle isn't all gray)
 //  - no lights (each face direction a fixed shade), no lods, models have no neighbours
 extern char zox_screenshot_request[256];
@@ -145,7 +146,7 @@ byte zox_tst_gpu_mesh_views_ready(ecs* world) {
     zox_tst_progress(zox_tst_gpu_views_stage * 100000 + zox_tst_gpu_second_frames + zox_tst_gpu_seconds_logged * 1000);
     if (zox_tst_gpu_views_stage == 0) {
         zox_tst_waiting = "the app, a compute capable gl context and the vox file";
-        if (!zox_valid(main_app) || !zox_valid(main_cameras[0]) || !zox_gpu_compute_supported() || !files_hashmap_voxes) {
+        if (!zox_tst_views_app_ready(world) || !zox_gpu_compute_supported() || !files_hashmap_voxes) {
             return 0;
         }
         const char* name = getenv("zox_tst_vox");
@@ -182,11 +183,7 @@ byte zox_tst_gpu_mesh_views_ready(ecs* world) {
             const entity camera = spawn_viewport_camera(world, main_app, position, camera_look_at(position, zox_tst_gpu_views_spot), fov, viewport_grid_cell(i, 2, 2));
             zox_setv(camera, Color, ((color) { 96, 96, 96, 255 }));
         }
-        nohud = 1;
-        const entity game_view = zox_get_link(world, main_cameras[0], RenderTextureLink);
-        if (zox_valid(game_view)) {
-            zox_setv(game_view, Invisible, 1);
-        }
+        zox_tst_views_only(world);
         // the render system draws the meshes while this exists
         zox_tst_gpu_views_entity = zox_new();
         zox_add(zox_tst_gpu_views_entity, GpuMeshViews);
@@ -258,7 +255,7 @@ void gpu_mesh_views_render_system(iter* it) {
 void zox_tsts_models_gpu(ecs* world) {
     zoxd_tag(GpuMeshViews);
     zox_tst_add("gpu_mesh_views", zox_tst_gpu_mesh_views_ready, zox_tst_gpu_mesh_views_check, 60);
-    zox_tst_set_setup("gpu_mesh_views", NULL, 1);
+    zox_tst_set_setup("gpu_mesh_views", zox_tst_views_setup, 1);
     zox_tst_set_app("gpu_mesh_views");
     zox_render3_system(2,
         gpu_mesh_views_render_system,

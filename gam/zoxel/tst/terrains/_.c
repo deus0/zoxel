@@ -9,7 +9,7 @@
 
 void zox_tsts_zoxel_terrains(ecs* world) {
     zox_tst_add("glow_relight", zox_tst_glow_relight_ready, zox_tst_glow_relight_check, 120);
-    zox_tst_set_setup("glow_relight", zox_tst_level_setup, 0);
+    zox_tst_set_setup("glow_relight", NULL, 1);    // an air chunk of its own, no level
     zox_tst_add("lod_chunk_lights", zox_tst_lod_chunk_lights_ready, zox_tst_lod_chunk_lights_check, 120);
     // a random world's: its homes' dark rooms in a coarse lod failed it now and then. A game test, a tool to look at a
     //  world with; its checks are tst lod_floor_lights' (set by hand) and lod_lights' (the stale read)

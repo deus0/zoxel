@@ -116,5 +116,5 @@ void zox_tst_music_crossfade_check(ecs* world) {
 
 void zox_tsts_music(ecs* world) {
     zox_tst_add("music_crossfade", zox_tst_music_crossfade_ready, zox_tst_music_crossfade_check, 120);
-    zox_tst_set_setup("music_crossfade", NULL, 1);
+    zox_tst_set_setup("music_crossfade", zox_tst_level_setup, 1);   // its new game on the level: the music only
 }

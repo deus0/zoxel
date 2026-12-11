@@ -103,6 +103,7 @@ entity zox_tst_chunk3_parent_ready(ecs* world) {
         const entity glow = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_yellow);
         zox_add(glow, BlockGlowStone);
         zox_setv(glow, BlockLight, 230);
+        zox_setv(glow, BlockGlow, 85);  // drawn 2x white, as the game's (gam/zoxel/sys/blocks.c)
         const entity lamp = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_yellow);
         zox_add(lamp, BlockLamp);
         zox_setv(lamp, BlockLight, 220);
@@ -146,4 +147,38 @@ entity zox_tst_chunk3_parent_ready(ecs* world) {
         zox_tst_perf_lighting, zox_tst_perf_editing);
     zox_tst_waiting = waiting;
     return 0;
+}
+
+// views of a test's own drawn straight to the screen: in a module build the renderer fixture (no menus, no ui to show
+//  a render texture, so no post processing, as render_smoke), in the full app the menus (its camera's view hidden)
+//  - its setup: zox_tst_set_setup(name, zox_tst_views_setup, 1), or call it from a setup of its own
+void zox_tst_views_setup() {
+#ifdef zox_tst_renderer_fixture
+    zox_disable_post_processing = 1;
+    zox_tst_renderer_setup();
+#endif
+}
+
+// the app ready to spawn views in: its shaders (module build), the menu's camera to hide (full app)
+static inline byte zox_tst_views_app_ready(ecs* world) {
+    zox_tst_waiting = "the app and its shaders";
+    if (!zox_valid(main_app) || !zox_has(main_app, ShadersReady)) {
+        return 0;
+    }
+#ifdef zox_tst_renderer_fixture
+    apply_post_processing_setting(world, main_app, 0);
+    return 1;
+#else
+    zox_tst_waiting = "the menu's camera";
+    return zox_valid(main_cameras[0]);
+#endif
+}
+
+// only the test's views on the screen: no hud, the menu camera's view hidden (none in a module build)
+static inline void zox_tst_views_only(ecs* world) {
+    nohud = 1;
+    const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
+    if (zox_valid(game_view)) {
+        zox_setv(game_view, Invisible, 1);
+    }
 }

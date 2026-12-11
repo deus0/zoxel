@@ -9,6 +9,7 @@ float3 zox_tst_coop_continue_spawned[2];
 
 void zox_tst_coop_continue_setup() {
     zox_tst_load_games_setup();
+    zox_tst_level_setup();      // where each spawns only: no towns or npcs
     is_split_screen = 1;
     char folder[640];
     snprintf(folder, sizeof(folder), "%s/realm_%03i", zox_tst_load_saves_path, zox_tst_load_saves - 1);

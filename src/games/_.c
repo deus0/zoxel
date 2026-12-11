@@ -47,7 +47,6 @@ void import_games(ecs* world) {
     zox_launch_help("Game",
         "        --freeroam          free camera, not attached to the character\n");
 #ifdef zox_tests
-    zox_on_add(zox_tst_level_boot_event, [none] core.Booted);
     zox_tsts_game_states(world);
 #endif
     zox_components_games(world);

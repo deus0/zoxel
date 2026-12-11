@@ -11,16 +11,17 @@
 
 void zox_tsts_items(ecs* world) {
 #ifndef zox_module_universe
+    // in items' own build ground_removed crashes and furniture_fillers' breaks leave their fillers: app for now
     zox_tsts_furniture(world);
     zox_tsts_furniture_fillers(world);
     zox_tsts_ground_removed(world);
-    zox_tsts_item_sizes(world);
-    zox_tsts_bite_hitch(world);
-    static const char* app_tests[] = { "bite_hitch", "furniture_fillers", "furniture_place", "ground_removed", "item_sizes" };
+    static const char* app_tests[] = { "furniture_fillers", "furniture_place", "ground_removed" };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
     }
 #endif
+    zox_tsts_item_sizes(world);
+    zox_tsts_bite_hitch(world);
     zox_tsts_block_data_queue(world);
     zox_tst_add("quantity_zero_swing", zox_tst_quantity_zero_ready, zox_tst_quantity_zero_check, 20);
     zox_tst_set_setup("quantity_zero_swing", NULL, 1);

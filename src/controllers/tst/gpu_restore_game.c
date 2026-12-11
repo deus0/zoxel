@@ -70,8 +70,13 @@ byte zox_tst_gpu_restore_game_ready(ecs* world) {
         if (!zox_tst_player_spawn_ready(world)) {
             return 0;
         }
-        zox_tst_grg_settled = busy ? 0 : zox_tst_grg_settled + 1;
-        zox_tst_waiting = "the terrain and game to settle";
+        // the play begin's vignette and blur eased in (2.5s): the picture is the same before and after
+        const entity camera = zox_get_link(world, dbg_player, CameraLink);
+        const byte eased = !zox_valid(camera) || !zox_has(camera, CameraVignette) ||
+            (fabsf(zox_getv(camera, CameraVignette) - game_vignette) < 0.001f &&
+            fabsf(zox_getv(camera, CameraBlur) - game_blur) < 0.001f);
+        zox_tst_grg_settled = busy || !eased ? 0 : zox_tst_grg_settled + 1;
+        zox_tst_waiting = "the terrain and game to settle, the camera's vignette and blur eased in";
         zox_tst_grg_errors_before |= zox_gpu_error_bits();
         if (zox_tst_grg_settled < 3) {
             return 0;

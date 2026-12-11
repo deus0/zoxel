@@ -3,18 +3,20 @@
 //      mesh's vertices' extent, logged; they match, or it's scaled by the wrong size (grass was half a mushroom)
 //  - a realm of its own (world_only.c, no game, no player)
 //  - run: bash bsh/tst.sh item_sizes
-int zox_tst_item_sizes_frames = 0;
 
-// the realm's vox items with a mesh
-static inline int zox_tst_item_sizes_meshed(ecs* world, entity realm) {
+// the realm's vox items with a mesh, and their meshes' vertices
+static inline int zox_tst_item_sizes_meshed(ecs* world, entity realm, int* vertices) {
     int count = 0;
+    *vertices = 0;
     iter it = zox_children(world, realm);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity item = it.entities[i];
             if (zox_has(item, Item) && zox_has(item, ItemVox)) {
                 const entity mesh = get_max_model_mesh(world, zox_get_link(world, item, ModelLink));
-                count += zox_valid(mesh) && zox_has(mesh, MeshVertices) && zox_get(mesh, MeshVertices)->length;
+                const int length = zox_valid(mesh) && zox_has(mesh, MeshVertices) ? zox_get(mesh, MeshVertices)->length : 0;
+                count += length > 0;
+                *vertices += length;
             }
         }
     }
@@ -39,16 +41,15 @@ byte zox_tst_item_sizes_ready(ecs* world) {
         }
         return 0;
     }
+    // both meshed, their vertices held 3 frames (a remesh done), a 300 frame cap
     zox_tst_waiting = "the realm's vox items' meshes";
-    static int last = -1;
-    static double steady = 0;
-    const int count = zox_tst_item_sizes_meshed(world, zox_tst_world_realm);
+    static int last = -1, steady = 0, frames = 0;
+    int vertices;
+    const int count = zox_tst_item_sizes_meshed(world, zox_tst_world_realm, &vertices);
     zox_tst_progress(count);
-    if (count != last) {
-        last = count;
-        steady = zox_current_time;
-    }
-    return count >= 2 && zox_current_time - steady > 1;
+    steady = count >= 2 && vertices == last ? steady + 1 : 0;
+    last = vertices;
+    return steady >= 3 || ++frames > 300;
 }
 
 void zox_tst_item_sizes_check(ecs* world) {

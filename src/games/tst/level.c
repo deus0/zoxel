@@ -15,25 +15,15 @@ void zox_tst_add_level(zox_tst_level_fun fun) {
     }
 }
 
+// applied in the test's setup (after the terminal arguments, before boot), once: a setup's own changes after it win
+//  (at boot, core.Booted, it undid them: a level with block voxes on turned them off again)
 void zox_tst_level_setup() {
-    zox_tst_level = 1;
-}
-
-void zox_tst_level_boot(ecs* world, entity app) {
-    (void) world;
-    (void) app;
-    if (!zox_tst_level) {
+    if (zox_tst_level) {
         return;
     }
+    zox_tst_level = 1;
     for (int i = 0; i < zox_tst_level_count; i++) {
         zox_tst_level_funs[i]();
     }
     zox_log("+ [tst] the test level: [%i] modules shrunk", zox_tst_level_count);
-}
-
-void zox_tst_level_boot_event(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        zox_tst_level_boot(world, it->entities[i]);
-    }
 }
