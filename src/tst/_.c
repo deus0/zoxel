@@ -1,3 +1,16 @@
+// the game's tests: what plays the game, the player (controllers/tst) or the whole of it, by the module it tests
+#include "sky/_.c"
+#include "actions/_.c"
+#include "characters/_.c"
+#include "parts/_.c"
+#include "quests/_.c"
+#include "huds/_.c"
+#include "items/_.c"
+#include "pickups/_.c"
+#include "vodes/_.c"
+#include "stats/_.c"
+#include "terrains/_.c"
+#include "towns/_.c"
 #include "npc_clothes.c"
 
 // tst: boot_menu, zoxel boots into its start menu (eve/, on zox_game_boot), once, and no other menu
@@ -103,6 +116,18 @@ void zox_tst_menu_music_check(ecs* world) {
 
 void zox_tsts_zoxel(ecs* world) {
     zox_tsts_npc_clothes(world);
+    zox_tsts_zoxel_sky(world);
+    zox_tsts_zoxel_actions(world);
+    zox_tsts_zoxel_characters(world);
+    zox_tsts_zoxel_parts(world);
+    zox_tsts_zoxel_quests(world);
+    zox_tsts_zoxel_huds(world);
+    zox_tsts_zoxel_items(world);
+    zox_tsts_zoxel_pickups(world);
+    zox_tsts_zoxel_vodes(world);
+    zox_tsts_zoxel_stats(world);
+    zox_tsts_zoxel_terrains(world);
+    zox_tsts_zoxel_towns(world);
     zox_tst_add("boot_menu", zox_tst_boot_menu_ready, zox_tst_boot_menu_check, 60);
     zox_tst_set_setup("boot_menu", NULL, 1);
     zox_tst_add("start_scene", zox_tst_boot_menu_ready, zox_tst_start_scene_check, 60);
