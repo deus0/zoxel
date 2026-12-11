@@ -121,18 +121,11 @@ entity spawn_datagrid_tabs(ecs* world, entity prefab, entity prefab_frame, entit
     const int2 first_size = datagrid_measure(first_count, label_font_size, &cells[0]);
     const int2 second_size = datagrid_measure(second_count, label_font_size, &cells[1]);
     const int2 size = { int_max(first_size.x, second_size.x), int_max(first_size.y, second_size.y) };
-    const byte2 button_padding = { 6 * ui_scale, 3 * ui_scale };
-    const int margin = 4 * ui_scale;
-    const int strip_height = label_font_size + button_padding.y * 2 + margin * 2;
+    const int strip_height = window_tab_strip_height(size.x, 2, names, label_font_size);
     const int2 window_size = { size.x, size.y + strip_height };
     const entity3 spawned = spawn_window(world, prefab, prefab_body, header, canvas, int2_zero, window_size,
         float2_half, 8 * ui_scale, (byte2) { 10 * ui_scale, 4 * ui_scale }, on_closed_taskbar_window);
     const entity window = spawned.x;
-    const entity strip = spawn_uic(world, prefab_element_frame, spawned.z, (float2) { 0.5f, 1 },
-        (int2) { 0, -strip_height / 2 }, (int2) { size.x, strip_height }, (int2) { size.x, strip_height },
-        window_fill, window_outline);
-    zox_set_unique_name(strip, "tabs");
-    zox_add(strip, ActiveSingle);
     const entity pages = spawn_uic(world, prefab_element_frame, spawned.z, float2_half, (int2) { 0, -strip_height / 2 },
         size, size, (color) { 0, 0, 0, 0 }, (color) { 0, 0, 0, 0 });
     zox_set_unique_name(pages, "pages");
@@ -141,26 +134,9 @@ entity spawn_datagrid_tabs(ecs* world, entity prefab, entity prefab_frame, entit
         prefab_label, label_font_size, cells[0], icon_id);
     views[1] = spawn_datagrid_page(world, pages, size, character, second, second_count, prefab_frame, prefab_icon,
         prefab_label, label_font_size, cells[1], icon_id);
-    int x = margin;
-    for (byte t = 0; t < 2; t++) {
-        const int width = (int) strlen(names[t]) * label_font_size + button_padding.x * 2;
-        const entity2 button = spawn_button(world, prefab_button, strip, names[t], (int2) { x + width / 2, 0 },
-            int2_zero, (float2) { 0, 0.5f }, zox_alignment_centre, label_font_size, button_padding,
-            button_fill, button_outline, button_font_fill, button_font_outline);
-        zox_add(button.x, TabButton);
-        zox_setv(button.x, ClickEvent, &on_click_window_tab);
-        zox_set(button.x, Target, { views[t].x });
-        zox_setv(button.x, ChildIndex, t);
-        zox_set(button.x, ActiveColor, { button_outline_active });
-        zox_set(button.x, ActiveState, { t == active });
-        if (t == active) {
-            zox_add(button.x, ActiveStateDirty);
-            zox_set_link(world, window, ScrollviewLink, views[t].x);
-        } else {
-            zox_setv(views[t].x, Invisible, 1);
-        }
-        x += width + margin;
-    }
+    const entity view_entities[2] = { views[0].x, views[1].x };
+    const entity strip = spawn_window_tab_strip(world, window, spawned.z, size.x, strip_height, 2, names, view_entities,
+        label_font_size, active, (ClickEvent) { 0 });
     window_tabs_show_delayed(world, strip);
     return window;
 }

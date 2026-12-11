@@ -278,6 +278,57 @@ static void window_canvas_fit(ecs* world, entity window, int2* size) {
     }
 }
 
+// a tab strip spans its window's body: its buttons spread across it again (fun/tabs.c), their texts fit their share
+//  (text_fit_system sizes them), else it kept its first width, hanging out of a narrower window (tst options_resize)
+static void window_tabs_fit(ecs* world, entity strip, int width) {
+    entity buttons[window_tabs_max], texts[window_tabs_max];
+    int characters[window_tabs_max], centres[window_tabs_max], widths[window_tabs_max];
+    byte count = 0, full = 0;
+    byte2 padding = byte2_zero;
+    iter it = zox_children(world, strip);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity button = it.entities[i];
+            if (!zox_has(button, TabButton) || !zox_has(button, ChildIndex)) {
+                continue;
+            }
+            const int index = zox_getv(button, ChildIndex);
+            const entity text = zox_get_child_by_id(world, button, zox_id(TextFit));
+            // not all there yet (its spawn deferred): as it spawned
+            if (index >= window_tabs_max || !zox_valid(text) || !zox_has(text, TextData)) {
+                zox_children_end(it);
+                return;
+            }
+            const TextData* data = zox_get(text, TextData);
+            buttons[index] = button;
+            texts[index] = text;
+            characters[index] = get_zext_max_x(data->value, data->length);
+            full = zox_getv(text, TextFitFontSize);
+            padding = zox_getv(text, TextPadding);
+            count = (byte) int_max(count, index + 1);
+        }
+    }
+    if (!count) {
+        return;     // not a tab strip
+    }
+    const int2 size = zox_getv(strip, LayoutSize);
+    if (size.x != width) {
+        zox_setv(strip, LayoutSize, ((int2) { width, size.y }));
+        zox_add(strip, LayoutSizeDirty);
+    }
+    window_tabs_spread(width, count, characters, full, padding, centres, widths);
+    for (byte t = 0; t < count; t++) {
+        const int2 at = { centres[t], 0 };
+        if (!int2_equals(zox_getv(buttons[t], LayoutPosition), at)) {
+            zox_setv(buttons[t], LayoutPosition, at);
+            zox_add(buttons[t], LayoutSizeDirty);
+        }
+        if (zox_getv(texts[t], TextFitWidth) != widths[t]) {
+            zox_setv(texts[t], TextFitWidth, widths[t]);
+        }
+    }
+}
+
 // a tabs window's pages (its scrollview's parent, not its body: ins/tabs.c): it fills the body under the strip (the
 //  body's other children), the shown tab's scrollview fills it; returns its size, the body's if it has none
 static int2 window_tab_pages_fit(ecs* world, entity body, entity scrollview, int2 body_size) {
@@ -291,6 +342,7 @@ static int2 window_tab_pages_fit(ecs* world, entity body, entity scrollview, int
         for (int i = 0; i < it.count; i++) {
             if (it.entities[i] != pages && zox_has(it.entities[i], LayoutSize)) {
                 strip = int_max(strip, zox_getv(it.entities[i], LayoutSize).y);
+                window_tabs_fit(world, it.entities[i], body_size.x);
             }
         }
     }

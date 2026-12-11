@@ -3,6 +3,8 @@
 //  - opens options from the main menu, resizes the app's window (as SDL does, canvas_resize_input), twice
 //  - before: a resize laid the shown tab's scrollview out as big as the body, left where it was under the strip: it
 //    and its scrollbar hung below the window
+//  - the tab strip spans the body as it resizes, its tab buttons in it: the window itself resized too, as its handles
+//    do, narrower then wider (the strip kept its first width, over then short)
 //  - run: bash bsh/tst.sh options_resize
 static byte zox_tst_ores_bounds(ecs* world, const CanvasViewport* viewport, entity e, int4* b) {
     if (!zox_valid(e) || !zox_has(e, Position2) || !zox_has(e, LayoutSize)) {
@@ -40,6 +42,19 @@ static void zox_tst_ores_check(ecs* world, entity canvas, entity options, int2 s
     zox_tst_check(pages != body, "[%ix%i]: the tab's scrollview isn't in pages", size.x, size.y);
     zox_tst_check(zox_tst_ores_within(p, b) && p.w <= s.z + 1, "[%ix%i]: pages [%i %i %i %i] isn't in the body [%i %i %i %i] "
         "under the strip [%i %i %i %i]", size.x, size.y, p.x, p.y, p.z, p.w, b.x, b.y, b.z, b.w, s.x, s.y, s.z, s.w);
+    // bounds: left, right, bottom, top
+    zox_tst_check(abs(s.x - b.x) <= 1 && abs(s.y - b.y) <= 1, "[%ix%i]: the strip [%i %i] doesn't span the body [%i %i]",
+        size.x, size.y, s.x, s.y, b.x, b.y);
+    iter tabs = zox_children(world, strip);
+    while (zox_children_next(tabs)) {
+        for (int i = 0; i < tabs.count; i++) {
+            int4 t;
+            if (zox_has(tabs.entities[i], TabButton) && zox_tst_ores_bounds(world, &viewport, tabs.entities[i], &t)) {
+                zox_tst_check(t.x >= s.x && t.y <= s.y, "[%ix%i]: a tab [%i %i] is out of its strip [%i %i]",
+                    size.x, size.y, t.x, t.y, s.x, s.y);
+            }
+        }
+    }
     zox_tst_check(zox_tst_ores_within(v, p), "[%ix%i]: the scrollview [%i %i %i %i] isn't in pages [%i %i %i %i]",
         size.x, size.y, v.x, v.y, v.z, v.w, p.x, p.y, p.z, p.w);
     if (zox_valid(scrollbar) && !zox_getv(scrollbar, Invisible) && zox_tst_ores_bounds(world, &viewport, scrollbar, &bar)) {
@@ -75,6 +90,8 @@ static byte zox_tst_ores_settled(ecs* world, entity canvas, entity options) {
     same = moved ? 0 : same + 1;
     return same >= 3;
 }
+
+int zox_tst_ores_first;    // the window's width before it's resized
 
 byte zox_tst_options_resize_ready(ecs* world) {
     static int stage, frames;
@@ -114,10 +131,44 @@ byte zox_tst_options_resize_ready(ecs* world) {
             }
             zox_tst_ores_check(world, canvas, options, zox_getv(canvas, LayoutSize));
             break;
+        // the window itself, as its handles resize it: narrower, then wider than it was
         case 3:
         case 5: {
+            static int2 first;
+            const int2 now = zox_getv(options, LayoutSize);
+            first = stage == 3 ? now : first;
+            zox_tst_ores_first = first.x;
+            // past what it allows (its least, the canvas): it stops there, narrower or wider all the same
+            zox_setv(options, LayoutSize, ((int2) { first.x + (stage == 3 ? -80 : 40), now.y }));
+            zox_add(options, Dirty);
+            break;
+        }
+        case 4:
+        case 6: {
+            zox_tst_waiting = "the options window resized, laid out (the same bounds 3 frames running)";
+            if (!zox_tst_ores_settled(world, canvas, options)) {
+                return 0;
+            }
+            static byte captured;
+            if (captured != stage) {
+                captured = stage;
+                zox_tst_ui_capture(stage == 4 ? "options_narrow.bmp" : "options_wide.bmp");
+                return 0;
+            }
+            if (zox_screenshot_request[0]) {
+                return 0;
+            }
+            const int width = zox_getv(options, LayoutSize).x;
+            zox_tst_check(stage == 4 ? width < zox_tst_ores_first : width > zox_tst_ores_first,
+                "the options window is [%i] wide, not %s than [%i]", width, stage == 4 ? "narrower" : "wider",
+                zox_tst_ores_first);
+            zox_tst_ores_check(world, canvas, options, zox_getv(canvas, LayoutSize));
+            break;
+        }
+        case 7:
+        case 9: {
 #ifdef zox_sdl
-            const int2 size = sizes[(stage - 3) / 2];
+            const int2 size = sizes[(stage - 7) / 2];
             const entity app = zox_get_link(world, canvas, AppLink);
             zox_sdl_window_size(zox_getv(app, SDLWindow), size);
             on_window_resized(world, app, size, 0);
@@ -126,15 +177,15 @@ byte zox_tst_options_resize_ready(ecs* world) {
 #endif
             break;
         }
-        case 4:
-        case 6: {
-            const int2 size = sizes[(stage - 4) / 2];
+        case 8:
+        case 10: {
+            const int2 size = sizes[(stage - 8) / 2];
             zox_tst_waiting = "the canvas resized, the options laid out (the same bounds 3 frames running)";
             if (!int2_equals(zox_getv(canvas, LayoutSize), size) || !zox_tst_ores_settled(world, canvas, options)) {
                 return 0;
             }
             zox_tst_ores_check(world, canvas, options, size);
-            if (stage == 6) {
+            if (stage == 10) {
                 zox_tst_mouse_end();
                 return 1;
             }
