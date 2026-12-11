@@ -37,6 +37,34 @@ static inline int terrain_stream_distance(int2 position, int distance, const int
     return distance;
 }
 
+// The incoming sweep only visits the new window. Queue columns that fell outside every loading streamer's range.
+static void terrain_stream_queue_departures(ecs* world, const int2_hashmap* tunks, TerrainSpawnQueue* queue,
+    const int2* points, byte count, int size)
+{
+    const int outside = size + 1;
+    for (size_t i = 0; i < queue->count; i++) {
+        TerrainSpawnUpdate* update = &queue->ptr[i];
+        if (update->level >= 1) {
+            update->distance = terrain_stream_distance(update->position, outside, points, count);
+        }
+    }
+    for (uint bucket = 0; bucket < tunks->size; bucket++) {
+        for (const int2_hashmap_pair* pair = tunks->data[bucket]; pair; pair = pair->next) {
+            const entity tunk = pair->value;
+            const int2 position = zox_getv(tunk, TunkPosition);
+            if (!zox_has(tunk, TunkUnloading) && terrain_stream_distance(position, outside, points, count) == outside) {
+                add_or_set_TerrainSpawnQueue(queue, (TerrainSpawnUpdate) {
+                    .position = position,
+                    .distance = outside,
+                    .tunk = tunk,
+                    .level = 1,
+                    .time = zox_current_time,
+                });
+            }
+        }
+    }
+}
+
 // the row offset (z) of a sweep's row r: the centre first, then out each side (0, -1, 1, -2, 2 ..)
 static inline int terrain_stream_row_offset(int r) {
     return r == 0 ? 0 : (r & 1 ? -(r + 1) / 2 : r / 2);
@@ -64,6 +92,7 @@ void terrain_stream_system(iter* it) {
         zox_sys_o(TerrainSpawnQueue, queue);
         int2 points[terrain_streamers_max];
         const byte points_count = terrain_stream_points(world, query, e, points);
+        byte queued_departures = 0;
         const double budget_start = get_time_ms();
         zox_sys_query_begin();
         while (zox_sys_query_loop()) {
@@ -85,6 +114,10 @@ void terrain_stream_system(iter* it) {
                 // a sweep from where it is: when it's moved since its last (StreamSwept), or restreamed (StreamDirty
                 //  triggered: a game start, a town placed); waiting on one StreamDirty frame missed some (two_streamers)
                 if (!int3_equals(swept->value, stream_position->value) || dirty->value == zox_dirty_trigger) {
+                    if (level->value >= 1 && !queued_departures) {
+                        terrain_stream_queue_departures(world, tunks->value, queue, points, points_count, size);
+                        queued_departures = 1;
+                    }
                     swept->value = stream_position->value;
                     row->value = 0;
                 }
@@ -283,10 +316,11 @@ void terrain_stream_queue_system(iter* it) {
 
             byte new_distance = update.distance;
             byte is_kill = new_distance > terrain_lod_far;
-            // if update
-            if (update.tunk) {
-                // TODO: Validate if safetychecks
-                entity tunk = update.tunk;
+            // An earlier unload can have removed a column while its next update was queued.
+            const entity existing = zox_valid(update.tunk) ? update.tunk :
+                int2_hashmap_get(tunks->value, update.position);
+            if (zox_valid(existing)) {
+                const entity tunk = existing;
                 const Chunk3Stack* stack = zox_get(tunk, Chunk3Stack);
                 // left: unloaded a little a frame (sys/stream_unload.c); back before it's gone: kept
                 if (is_kill) {
@@ -326,15 +360,8 @@ void terrain_stream_queue_system(iter* it) {
                 continue;
             }
             // int new_distance = int2_distance(stream_position2, position);
-            entity tunk = int2_hashmap_get(
-                tunks->value,
-                update.position);
-            // NOTE: If tunk doesnt exist, spawn new terrain pillar here!
-            if (zox_valid(tunk)) {
-                continue;
-            }
             byte new_depth = camera_distance_to_terrain_render_depth(new_distance);
-            tunk = spawn_tunk(
+            const entity tunk = spawn_tunk(
                 world,
                 prefab_tunk2,
                 e,

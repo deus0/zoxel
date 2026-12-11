@@ -60,10 +60,10 @@ if [[ ! -x "${venv_python}" ]]; then
     "${python}" -m venv web/tst_venv
     "${venv_python}" -m pip install --quiet --disable-pip-version-check playwright
 fi
-if ! ls "${PLAYWRIGHT_BROWSERS_PATH}" 2> /dev/null | grep -q chromium; then
-    echo "> installing chromium into [web/playwright]"
-    "${venv_python}" -m playwright install chromium
-fi
+# every run: it's a no-op when this playwright's chromium build is there, and ci's cached web/playwright can hold an
+#  older build than the pip playwright it installs fresh (chromium_headless_shell-1259 missing, 2026-12-11)
+echo "> chromium into [web/playwright], if this playwright's build isn't there"
+"${venv_python}" -m playwright install chromium
 # linux ci (root): chromium's system libraries, every run: ci caches web/playwright but each container is fresh (a
 #  cached chromium found no libglib, 2026-11-21)
 if [[ "$(uname -s)" == "Linux" && "$(id -u)" == "0" ]]; then

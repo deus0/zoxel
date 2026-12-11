@@ -128,7 +128,8 @@ byte zox_tst_xr_options_ready(ecs* world) {
             return 0;
         case 2:
             zox_tst_waiting = "a slider selected";
-            if (f > 20 && zox_valid(target) && zox_has(target, SliderLabel) && zox_get_link(world, target, SettingLink)) {
+            if (f > 20 && zox_valid(target) && zox_has(target, SliderLabel) && !ui_disabled(world, target) &&
+                zox_get_link(world, target, SettingLink)) {
                 xr_sim_script_stick = float2_zero;
                 zox_tst_xr_options_setting = zox_get_link(world, target, SettingLink);
                 zox_tst_xr_options_before = zox_tst_xr_options_value(world, zox_tst_xr_options_setting);

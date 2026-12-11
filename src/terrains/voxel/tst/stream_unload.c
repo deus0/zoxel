@@ -38,7 +38,11 @@ static inline entity zox_tst_unload_find(ecs* world) {
 }
 
 static inline byte zox_tst_unload_settle(ecs* world, entity terrain) {
-    zox_tst_unload_settled = zox_tst_terrain_busy(world, terrain) ? 0 : zox_tst_unload_settled + 1;
+    const entity streamer = zox_tst_unload_streamer;
+    const int3 position = real_position_to_chunk_position(zox_getv(streamer, Position3D),
+        octree_size(zox_getv(terrain, NodeDepth)), zox_getv(terrain, BlockScale));
+    const byte swept = int3_equals(position, zox_getv(streamer, StreamSwept)) && zox_getv(streamer, StreamRow) < 0;
+    zox_tst_unload_settled = !swept || zox_tst_terrain_busy(world, terrain) ? 0 : zox_tst_unload_settled + 1;
     return zox_tst_unload_settled >= 3;
 }
 
@@ -117,7 +121,7 @@ byte zox_tst_stream_unload_ready(ecs* world) {
     zox_tst_unload_most = gone > zox_tst_unload_most ? gone : zox_tst_unload_most;
     zox_tst_unload_chunks_last = chunks;
     const int unloading = zox_count_types(TunkUnloading);
-    if (unloading) {
+    if (unloading || zox_valid(zox_tst_unload_tunk)) {
         return zox_tst_unload_frames > 1200;
     }
     return 1;
@@ -126,6 +130,7 @@ byte zox_tst_stream_unload_ready(ecs* world) {
 void zox_tst_stream_unload_check(ecs* world) {
     (void) world;
     zox_tst_check(!zox_count_types(TunkUnloading), "[%i] columns still unloading", zox_count_types(TunkUnloading));
+    zox_tst_check(!zox_valid(zox_tst_unload_tunk), "the old column survived after the streamer moved away");
     zox_tst_check(zox_tst_unload_most <= 64 + zox_tst_unload_stack, "a frame deleted [%i] chunks, over [%i] and a stack [%i]",
         zox_tst_unload_most, 64, zox_tst_unload_stack);
     zox_log("[tst] stream_unload: the most chunks one frame deleted [%i] (budget [64], a stack [%i]), took [%i] frames",
