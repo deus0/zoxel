@@ -91,12 +91,17 @@ byte zox_tst_furniture_fillers_ready(ecs* world) {
         }
         return zox_tst_ffill_frames > 600;
     }
-    if (zox_tst_ffill_frames < 10) {
-        return 0;
-    }
+    // waits on the placed and broken voxels (a 120 frame cap, for the checks to say which didn't)
     if (zox_tst_ffill_stage == 1) {
         const byte bed = zox_tst_ffill_values[0], door = zox_tst_ffill_values[1], filler = zox_tst_ffill_values[2];
         const int3 b = zox_tst_ffill_bed, d = zox_tst_ffill_door, e = zox_tst_ffill_edge;
+        zox_tst_waiting = "the bed, door and edge bed placed with their fillers";
+        const byte placed = zox_tst_ffill_at(world, terrain, b, 0, 0, 0) == bed && zox_tst_ffill_at(world, terrain, b, 1, 0, 0) &&
+            zox_tst_ffill_at(world, terrain, d, 0, 0, 0) == door && zox_tst_ffill_at(world, terrain, d, 0, 1, 0) &&
+            zox_tst_ffill_at(world, terrain, e, 0, 0, 0) == bed && zox_tst_ffill_at(world, terrain, e, 1, 0, 0);
+        if (!placed && zox_tst_ffill_frames < 120) {
+            return 0;
+        }
         zox_log("[tst] bed [%i %i] door [%i %i] edge bed [%i %i], filler [%i]", zox_tst_ffill_at(world, terrain, b, 0, 0, 0),
             zox_tst_ffill_at(world, terrain, b, 1, 0, 0), zox_tst_ffill_at(world, terrain, d, 0, 0, 0), zox_tst_ffill_at(world, terrain, d, 0, 1, 0),
             zox_tst_ffill_at(world, terrain, e, 0, 0, 0), zox_tst_ffill_at(world, terrain, e, 1, 0, 0), filler);
@@ -121,10 +126,15 @@ byte zox_tst_furniture_fillers_ready(ecs* world) {
         zox_tst_ffill_frames = 0;
         return 0;
     }
-    if (zox_tst_ffill_frames < 20) {
+    const int3 b = zox_tst_ffill_bed, d = zox_tst_ffill_door;
+    zox_tst_waiting = "the bed, door and edge bed broken whole";
+    const int3 e0 = zox_tst_ffill_edge;
+    const byte broken = !zox_tst_ffill_at(world, terrain, b, 0, 0, 0) && !zox_tst_ffill_at(world, terrain, b, 1, 0, 0) &&
+        !zox_tst_ffill_at(world, terrain, d, 0, 0, 0) && !zox_tst_ffill_at(world, terrain, d, 0, 1, 0) &&
+        !zox_tst_ffill_at(world, terrain, e0, 0, 0, 0) && !zox_tst_ffill_at(world, terrain, e0, 1, 0, 0);
+    if (!broken && zox_tst_ffill_frames < 120) {
         return 0;
     }
-    const int3 b = zox_tst_ffill_bed, d = zox_tst_ffill_door;
     zox_tst_check(!zox_tst_ffill_at(world, terrain, b, 0, 0, 0) && !zox_tst_ffill_at(world, terrain, b, 1, 0, 0),
         "breaking the bed's filler left [%i %i]", zox_tst_ffill_at(world, terrain, b, 0, 0, 0), zox_tst_ffill_at(world, terrain, b, 1, 0, 0));
     zox_tst_check(!zox_tst_ffill_at(world, terrain, d, 0, 0, 0) && !zox_tst_ffill_at(world, terrain, d, 0, 1, 0),

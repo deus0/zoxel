@@ -43,10 +43,16 @@ byte zox_tst_ground_removed_ready(ecs* world) {
         }
         return zox_tst_ground_frames > 600;
     }
-    if (zox_tst_ground_frames < 10) {
-        return 0;
-    }
+    // waits on the edits applied (a 120 frame cap, for the checks to say which didn't)
     if (zox_tst_ground_stage == 1) {
+        zox_tst_waiting = "grass, a flower and a block placed";
+        byte placed = 1;
+        for (int i = 0; i < 3; i++) {
+            placed &= terrain_voxel_at(world, terrain, zox_tst_ground_cells[i]) > 0;
+        }
+        if (!placed && zox_tst_ground_frames < 120) {
+            return 0;
+        }
         for (int i = 0; i < 3; i++) {
             zox_tst_check(terrain_voxel_at(world, terrain, zox_tst_ground_cells[i]) > 0, "block [%i] isn't there", i);
             const int3 c = zox_tst_ground_cells[i];
@@ -54,6 +60,16 @@ byte zox_tst_ground_removed_ready(ecs* world) {
         }
         zox_tst_ground_stage = 2;
         zox_tst_ground_frames = 0;
+        return 0;
+    }
+    zox_tst_waiting = "their ground gone, the grass and flower with it";
+    byte settled = 1;
+    for (int i = 0; i < 3; i++) {
+        const int3 c = zox_tst_ground_cells[i];
+        const int voxel = terrain_voxel_at(world, terrain, c);
+        settled &= !terrain_voxel_at(world, terrain, (int3) { c.x, c.y - 1, c.z }) && (i < 2 ? voxel == 0 : voxel > 0);
+    }
+    if (!settled && zox_tst_ground_frames < 120) {
         return 0;
     }
     const char* names[3] = { "grass", "the flower", "the solid block" };

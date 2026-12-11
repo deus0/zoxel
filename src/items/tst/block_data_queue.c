@@ -40,12 +40,14 @@ byte zox_tst_block_data_queue_ready(ecs* world) {
         }
         return zox_tst_bdq_frames > 600;
     }
-    if (zox_tst_bdq_frames < 10) {
-        return 0;
-    }
+    // waits on the queue applied (a 120 frame cap, for the checks to say it wasn't)
     const entity chunk = zox_tst_bdq_chunk;
     if (zox_tst_bdq_stage == 1) {
+        zox_tst_waiting = "the queued voxel's block data";
         zox_tst_bdq_set = get_block_data(zox_get(chunk, BlockDatas), zox_tst_bdq_at);
+        if (zox_tst_bdq_set != 6 && zox_tst_bdq_frames < 120) {
+            return 0;
+        }
         // saved as chunk3_save_system does, then loaded back by load_chunk
         char filename[128];
         get_chunk_filename(filename, zox_getv(chunk, ChunkPosition));
@@ -72,7 +74,11 @@ byte zox_tst_block_data_queue_ready(ecs* world) {
         zox_tst_bdq_frames = 0;
         return 0;
     }
+    zox_tst_waiting = "the removed voxel's block data cleared";
     zox_tst_bdq_cleared = !get_block_data(zox_get(chunk, BlockDatas), zox_tst_bdq_at);
+    if (!zox_tst_bdq_cleared && zox_tst_bdq_frames < 120) {
+        return 0;
+    }
     zox_tst_bdq_stage = 3;
     return 1;
 }
