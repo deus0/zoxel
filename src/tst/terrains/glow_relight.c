@@ -1,20 +1,23 @@
 // tst: glow_relight, a glow stone in a room relights after a hole in its ceiling is dug and covered, and when its
 //  chunk is loaded (lights3/sys/dark.c dark_relight_emitter, lights3/sys/emitters.c)
-//  - the player's game; under a sunlit surface, a sealed tunnel dug two below it, a glow stone at its end
+//  - an all air chunk under the sky (air_chunk.c, no player): a stone box built in it (x 2 to 9, y 3 to 7, z 6 to 8,
+//    its top sunlit), then a tunnel dug through it (x 3 to 7, y 5, z 7), a glow stone at its end (x 8)
 //  - lit: beside the glow stone bright
 //  - a hole dug down from the sky into the tunnel's other end: the sun comes in; covered: its dark floods the tunnel,
 //    and the glow stone lights it back (the dark took its light, nothing lit it again)
 //  - loaded: the tunnel's light cleared as a loaded chunk's is, its emitters lit (GenerateEmitterLight): bright again
+//  - each step waits on the chunk's lights settled (zox_tst_room_settled)
+//  - no player since 2026-12-12 (it was the test level's): a module test in all but where it lives
 //  - run: bash bsh/tst.sh glow_relight
 #define zox_tst_room_tunnel 5   // tunnel voxels, x0 to x0 + 4, the glow stone at x0 + 5
 byte zox_tst_relight_stage = 0;
 int zox_tst_relight_settled = 0;
-double zox_tst_relight_time = 0;
 entity zox_tst_relight_chunk = 0;
-byte3 zox_tst_relight_at;           // the tunnel's start, its top voxel (the surface over it at y + 2)
+const byte3 zox_tst_relight_at = { 3, 5, 7 };   // the tunnel's start (the surface over it at y + 2)
 byte zox_tst_relight_top = 0;       // the surface voxel, put back to cover the hole
 byte zox_tst_relight_lit[4][zox_tst_room_tunnel];  // lit, sun in, covered, loaded
 
+// finding such a room in a generated world near the player, as this test once did (unused here)
 // a box under a sunlit surface, all solid, inside a chunk: its corner at (x0, ty - height + 1, z), its tunnel's top
 //  row ty, the surface at ty + 2 over x0 (sunlit above), rows ty + 1 solid over it all (a sealed ceiling)
 //  - width: voxels along x past x0 (the tunnel and what ends it), height: the tunnel's rows
@@ -80,30 +83,38 @@ static inline void zox_tst_relight_read(ecs* world, byte* lights) {
 }
 
 byte zox_tst_glow_relight_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    const entity air = zox_tst_air_chunk(world);
+    if (!air) {
         return 0;
     }
     zox_tst_progress(zox_tst_relight_stage * 100 + zox_tst_relight_settled);
     const entity chunk = zox_tst_relight_chunk;
     const byte3 at = zox_tst_relight_at;
+    const byte stone = zox_getv(zox_tst_air_block(world, zox_id(BlockStone)), BlockIndex);
     if (zox_tst_relight_stage == 0) {
-        zox_tst_waiting = "a sealed room under sunlit ground near the player";
-        zox_tst_relight_chunk = zox_tst_room_chunk(world, zox_tst_room_tunnel + 1, 1, 1, &zox_tst_relight_at);
-        if (!zox_tst_relight_chunk) {
-            return 0;
+        // the box, solid under the sky, each voxel set once this frame
+        zox_tst_relight_chunk = air;
+        for (byte x = 2; x <= 9; x++) for (byte y = 3; y <= 7; y++) for (byte z = 6; z <= 8; z++) {
+            zox_tst_room_set(world, air, (byte3) { x, y, z }, stone, 0);
         }
-        const entity character = zox_tst_player_character(world);
-        const entity glow = zox_get_child_by_id(world, zox_get_link(world, character, RealmLink), zox_id(BlockGlowStone));
-        const byte3 a = zox_tst_relight_at;
-        zox_log("[tst] room at [%ix%ix%i]", a.x, a.y, a.z);
-        for (byte i = 0; i < zox_tst_room_tunnel; i++) {
-            zox_tst_room_set(world, zox_tst_relight_chunk, (byte3) { a.x + i, a.y, a.z }, 0, 0);
-        }
-        zox_tst_room_set(world, zox_tst_relight_chunk, (byte3) { a.x + zox_tst_room_tunnel, a.y, a.z }, zox_getv(glow, BlockIndex), 0);
         zox_tst_relight_stage = 1;
         return 0;
     }
     if (zox_tst_relight_stage == 1) {
+        zox_tst_waiting = "the stone box built and dark inside";
+        if (!zox_tst_room_settled(world, chunk, &zox_tst_relight_settled)) {
+            return 0;
+        }
+        const byte glow = zox_getv(zox_tst_air_block(world, zox_id(BlockGlowStone)), BlockIndex);
+        for (byte i = 0; i < zox_tst_room_tunnel; i++) {
+            zox_tst_room_set(world, chunk, (byte3) { at.x + i, at.y, at.z }, 0, 0);
+        }
+        zox_tst_room_set(world, chunk, (byte3) { at.x + zox_tst_room_tunnel, at.y, at.z }, glow, 0);
+        zox_tst_relight_settled = 0;
+        zox_tst_relight_stage = 2;
+        return 0;
+    }
+    if (zox_tst_relight_stage == 2) {
         zox_tst_waiting = "the glow stone to light the room";
         if (!zox_tst_room_settled(world, chunk, &zox_tst_relight_settled)) {
             return 0;
@@ -114,10 +125,10 @@ byte zox_tst_glow_relight_ready(ecs* world) {
         zox_tst_room_set(world, chunk, (byte3) { at.x, at.y + 2, at.z }, 0, 0);
         zox_tst_room_set(world, chunk, (byte3) { at.x, at.y + 1, at.z }, 0, 0);
         zox_tst_relight_settled = 0;
-        zox_tst_relight_stage = 2;
+        zox_tst_relight_stage = 3;
         return 0;
     }
-    if (zox_tst_relight_stage == 2) {
+    if (zox_tst_relight_stage == 3) {
         zox_tst_waiting = "the sun to come in";
         if (!zox_tst_room_settled(world, chunk, &zox_tst_relight_settled)) {
             return 0;
@@ -125,10 +136,10 @@ byte zox_tst_glow_relight_ready(ecs* world) {
         zox_tst_relight_read(world, zox_tst_relight_lit[1]);
         zox_tst_room_set(world, chunk, (byte3) { at.x, at.y + 2, at.z }, zox_tst_relight_top, 0);
         zox_tst_relight_settled = 0;
-        zox_tst_relight_stage = 3;
+        zox_tst_relight_stage = 4;
         return 0;
     }
-    if (zox_tst_relight_stage == 3) {
+    if (zox_tst_relight_stage == 4) {
         zox_tst_waiting = "the covered room to relight";
         if (!zox_tst_room_settled(world, chunk, &zox_tst_relight_settled)) {
             return 0;
@@ -147,7 +158,7 @@ byte zox_tst_glow_relight_ready(ecs* world) {
         spin_unlock(lock);
         zox_add(chunk, GenerateEmitterLight);
         zox_tst_relight_settled = 0;
-        zox_tst_relight_stage = 4;
+        zox_tst_relight_stage = 5;
         return 0;
     }
     zox_tst_waiting = "the loaded room's glow stone to light it";
@@ -160,7 +171,7 @@ byte zox_tst_glow_relight_ready(ecs* world) {
 
 void zox_tst_glow_relight_check(ecs* world) {
     (void) world;
-    zox_tst_check(zox_tst_relight_stage == 4, "never got to the end, at stage [%i]", zox_tst_relight_stage);
+    zox_tst_check(zox_tst_relight_stage == 5, "never got to the end, at stage [%i]", zox_tst_relight_stage);
     const char* names[4] = { "lit", "sun in", "covered", "loaded" };
     for (byte s = 0; s < 4; s++) {
         const byte* l = zox_tst_relight_lit[s];

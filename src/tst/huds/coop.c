@@ -50,7 +50,8 @@ void zox_tst_coop_saves_check(ecs* world) {
 
 // tst: coop_billboards, split screen: a 3D ui faces each camera that draws it, not only the closest one
 //  - billboard_system turns it to the closest camera; each camera's draw turns it on to face itself (element3_draw)
-//  - the test level, a canvas between the players, the second camera turned a quarter round
+//  - the test level, a canvas between the players (waited on till its frame's matrix holds still), the second camera
+//    turned a quarter round
 //  - for each camera, the matrix it draws the canvas's frame with: facing as the camera does, at the same place, level
 //      (the camera's roll left out, a VR head's tilt tilted them)
 //  - run: bash bsh/tst.sh coop_billboards
@@ -70,8 +71,15 @@ byte zox_tst_coop_billboards_ready(ecs* world) {
             int2_zero, int2_single(64));
         zox_tst_coop_frames = 0;
     }
+    // its frame's matrix built (placed off the origin) and held 3 frames (turned to the closest camera), a 120 cap
     zox_tst_waiting = "the billboard to turn";
-    return ++zox_tst_coop_frames >= 20;
+    static float4x4 last;
+    static int still = 0;
+    const float4x4 built = zox_getv(zox_tst_coop_billboard_frame, TransformMatrix);
+    const byte placed = built.w.x || built.w.y || built.w.z;
+    still = placed && !memcmp(&built, &last, sizeof(float4x4)) ? still + 1 : 0;
+    last = built;
+    return still >= 3 || ++zox_tst_coop_frames >= 120;
 }
 
 void zox_tst_coop_billboards_check(ecs* world) {
