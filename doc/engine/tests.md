@@ -7,7 +7,7 @@ bash bsh/tst.sh list                     # every test
 bash bsh/tests/core.sh                   # build and run only Core and Flecs (Linux)
 bash bsh/lint_base.sh                    # pure base-library tests: standard C, no ECS or game
 bash bsh/tst.sh player_spawn             # build debug, run one
-bash bsh/tst.sh all                       # parallel shards across all available CPUs (before every commit)
+bash bsh/tst.sh all                       # parallel shards, one per two cores (zox_tst_jobs=<n>), before every commit
 zox_tst_jobs=8 bash bsh/tst.sh all        # override the worker count; timing guards scale with parallel load
 zox_tst_jobs=1 bash bsh/tst.sh all        # run serially
 bash bsh/tst.sh stream_npcs --repeat 5   # intermittent bugs

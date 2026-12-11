@@ -35,6 +35,7 @@ static inline int zox_tst_xr_sim_coloured(const char* path, int coloured[2]) {
 
 void zox_tst_xr_sim_setup() {
     zox_tst_level_setup();
+    terrain_size_tiny = 0;  // flat, but tiny's distance: its check wants ground to the horizon, under it
     zox_xr_sim = 1;
     zox_xr_active = 1;
     zox_huds3D = 1;

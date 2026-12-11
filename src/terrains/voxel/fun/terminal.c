@@ -9,6 +9,9 @@
 }*/
 
 // args win over the settings file (see zox_settings_set_by_args)
+// --tiny, tst.sh's default size: the test level (zox_tst_level_terrain) shrinks it further, a size of the user's wins
+byte terrain_size_tiny = 0;
+
 static inline void zox_terrain_size_set_by_args() {
     if (terrain_lod_near > terrain_lod_far) {
         terrain_lod_near = terrain_lod_far;
@@ -44,6 +47,7 @@ void process_arguments_terrain(ecs *world, char* args[], int count) {
             zox_flatlands = 1;
             zox_log("+ [flatlands] flat terrain")
         } else if (strcmp(args[i], "--tiny") == 0) {
+            terrain_size_tiny = 1;
             terrain_lod_far = 3;
             if (!zox_settings_is_from_args("Near RD")) {
                 terrain_lod_near = 1;
@@ -52,6 +56,7 @@ void process_arguments_terrain(ecs *world, char* args[], int count) {
             zox_logv("+ [tiny terrain] [%ix%i]", terrain_lod_far, render_distance_y)
             zox_terrain_size_set_by_args();
         } else if (strcmp(args[i], "--medium") == 0) {
+            terrain_size_tiny = 0;
             terrain_lod_far = 6;
             render_distance_y = 3;
             zox_logv("+ [medium terrain] [%ix%i]", terrain_lod_far, render_distance_y)
@@ -67,17 +72,20 @@ void process_arguments_terrain(ecs *world, char* args[], int count) {
             requested_near = (int) radius;
             i++;
         } else if (strcmp(args[i], "--far") == 0 && i + 1 < count) {
+            terrain_size_tiny = 0;
             // a far distance of its own, i.e. tests on the user's (--stress --far 8)
             terrain_lod_far = (byte) atoi(args[++i]);
             zox_logv("+ [far terrain] [%i]", terrain_lod_far)
             zox_terrain_size_set_by_args();
         } else if (strcmp(args[i], "--vertical") == 0 && i + 1 < count) {
+            terrain_size_tiny = 0;
             // chunks streamed up and down, the land's highest is this many chunks tall (heights/fun, heights are bytes:
             //  past 255 blocks only more sky)
             render_distance_y = (byte) atoi(args[++i]);
             zox_logv("+ [vertical terrain] [%i]", render_distance_y)
             zox_terrain_size_set_by_args();
         } else if (strcmp(args[i], "--large") == 0) {
+            terrain_size_tiny = 0;
             terrain_lod_far = 12;
             render_distance_y = 4;
             zox_logv("+ [large terrain] [%ix%i]", terrain_lod_far, render_distance_y)

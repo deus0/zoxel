@@ -93,7 +93,7 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 ## Reports and isolated runs
 
 - Run `bash bsh/tests/core.sh` on Linux to compile Core with Flecs alone and run every test Core registers.
-- Run `bash bsh/tests/all.sh` to verify the game across the same eight native test shards as CI. The runner builds once and launches all eight in parallel. Each shard gets a share of the host's CPU cores, one software rendering thread, its own fixture directory and eight network ports.
+- Run `bash bsh/tests/all.sh` to verify the game in parallel native test shards, one for every two cores (`zox_tst_jobs=<n>` sets them). The runner builds once; each shard gets two cores, one software rendering thread, its own fixture directory and eight network ports.
   Follow the first shard with `tail -f tst/shard_1/run.log`. Results go to `tst/results_1.tsv` through `tst/results_8.tsv`. The runner waits for every shard, prints its ordinary per-test output and returns nonzero if any failed. Empty suites fail unless `zox_tst_allow_empty=1` is explicit.
   Use `bash bsh/tests/all.sh --nobuild` to repeat a run against the same binary. CI checks platform builds separately. To include that check locally, also run `bash bsh/tst.sh lint_builds`.
 - **Build and test in separate targets when runs overlap**: `zox_tst_dir=<name>` writes logs under `tst/<name>/` and the executable under `bin/tst_<name>/`. Two runners must not use the same output target. To reuse that binary with `--nobuild` and fresh logs, set both explicitly: `zox_tst_out=tst_<build> zox_tst_dir=tst/<logs> bash bsh/tst.sh <test> --nobuild`.

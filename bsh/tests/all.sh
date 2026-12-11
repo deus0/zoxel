@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build once and run native test shards in parallel, using all available CPUs by default.
+# Build once and run native test shards in parallel, a shard for every two cores by default (zox_tst_jobs).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -8,7 +8,10 @@ mkdir -p "$results_dir"
 export zox_tst_out="${zox_tst_out:-tst_$(basename "$results_dir")}"
 # Share the host's CPUs across the games and their software renderers.
 cores=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 8)
-workers="${zox_tst_jobs:-$cores}"
+# half the cores: each game also renders in software, a shard a core oversubscribed it (2026-12-12, 16 cores: 16
+#  shards took 17 minutes, 55 tests timed out; 8 shards took 14, 3 failed)
+half=$((cores / 2))
+workers="${zox_tst_jobs:-$((half > 1 ? half : 1))}"
 if ! [[ $workers =~ ^[1-9][0-9]*$ ]]; then
     echo "zox_tst_jobs needs a positive worker count, got [$workers]" >&2
     exit 2
