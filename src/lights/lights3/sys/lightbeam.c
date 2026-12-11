@@ -121,7 +121,7 @@ void light_beam_system(iter* it) {
         update_light_liquids(world, zox_get_link(world, e, BlockManagerLink), &liquids_realm, liquids);
         SunlightQueue* chunk_below_sunlight_queue =
             zox_valid(chunkd) ?
-                zox_gett_mut(chunkd, SunlightQueue) :
+                zox_getm(chunkd, SunlightQueue) :
                 NULL;
         if (dbg_log) {
             zox_log("[%s] Extended Sunbeams l[%i]", zox_get_name(e), sunlight);

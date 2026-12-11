@@ -4,7 +4,7 @@ void fps_curve_system(iter* it) {
     if (!zox_valid(fps_curve)) {
         return;
     }
-    zox_muter(fps_curve, DoubleData, data);
+    DoubleData* data = zox_getm(fps_curve, DoubleData);
     for (int j = 0; j < data->length - 1; j++) {
         data->value[j] = data->value[j + 1];
     }

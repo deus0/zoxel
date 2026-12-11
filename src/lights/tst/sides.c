@@ -520,7 +520,7 @@ byte zox_tst_neighbor_rebuild_ready(ecs* world) {
             zox_tst_neighbor_meshes[i] = mesh;
             zox_add(mesh, ChunkMesh);
             zox_set_parent(world, mesh, material);
-            int3_hashmap_add(zox_get_mut(zox_tst_neighbor_parent, ChunkLinks)->value, (int3) { i, 0, 0 }, chunk);
+            int3_hashmap_add(zox_getm(zox_tst_neighbor_parent, ChunkLinks)->value, (int3) { i, 0, 0 }, chunk);
         }
         zox_add(zox_tst_neighbor_chunks[1], FindNeighbors);
         zox_tst_neighbor_stage = 1;
@@ -582,7 +582,7 @@ byte zox_tst_lod_toggle_side_ready(ecs* world) {
         zox_setv(zox_tst_lod_neighbor, ChunkLodDirty, zox_chunk_lod_dirty_generating);
         zox_tst_lod_generate_faces = zox_tst_lod_side_faces(world, zox_tst_lod_chunk, 0, depth);
         if (zox_tst_lod_use_plan) {
-            zox_get_mut(zox_tst_lod_side_mesh, MeshBorderDepths)->value[direction_right] = chunk_side_open;
+            zox_getm(zox_tst_lod_side_mesh, MeshBorderDepths)->value[direction_right] = chunk_side_open;
             zox_tst_lod_planned_generate_faces = zox_tst_lod_side_faces(world, zox_tst_lod_chunk, zox_tst_lod_side_mesh, depth);
         }
         zox_delete(zox_tst_lod_neighbor_old);
@@ -630,7 +630,7 @@ byte zox_tst_lod_toggle_side_ready(ecs* world) {
     zox_setv(chunk, VoxelNodeLock, 0);
     zox_setv(neighbor, VoxelNodeLock, 0);
     zox_set(chunk, ChunkNeighbors, { 0 });
-    zox_get_mut(chunk, ChunkNeighbors)->value[direction_right] = neighbor;
+    zox_getm(chunk, ChunkNeighbors)->value[direction_right] = neighbor;
     zox_setv(neighbor, ChunkLodDirty, zox_chunk_lod_dirty_toggle);
     return 0;
 }
@@ -768,8 +768,8 @@ byte zox_tst_mesh_commit_ready(ecs* world) {
             zox_link(world, material, ActiveMesh, old);
             zox_link(world, material, PreparingMesh, prepared);
         }
-        zox_get_mut(zox_tst_commit_chunks[0], ChunkNeighbors)->value[direction_right] = zox_tst_commit_chunks[1];
-        zox_get_mut(zox_tst_commit_chunks[1], ChunkNeighbors)->value[direction_left] = zox_tst_commit_chunks[0];
+        zox_getm(zox_tst_commit_chunks[0], ChunkNeighbors)->value[direction_right] = zox_tst_commit_chunks[1];
+        zox_getm(zox_tst_commit_chunks[1], ChunkNeighbors)->value[direction_left] = zox_tst_commit_chunks[0];
         zox_setv(zox_tst_commit_chunks[0], ChunkLodDirty, zox_chunk_lod_dirty_toggle);
         zox_setv(zox_tst_commit_chunks[0], GenerateChunk, 0);
         zox_tst_commit_outside_chunk = zox_new();
@@ -788,8 +788,8 @@ byte zox_tst_mesh_commit_ready(ecs* world) {
         zox_setv(zox_tst_commit_outside_mesh, RenderDepth, 2);
         zox_set_parent(world, zox_tst_commit_outside_mesh, zox_tst_commit_outside_material);
         zox_link(world, zox_tst_commit_outside_material, ActiveMesh, zox_tst_commit_outside_mesh);
-        zox_get_mut(zox_tst_commit_chunks[1], ChunkNeighbors)->value[direction_right] = zox_tst_commit_outside_chunk;
-        zox_get_mut(zox_tst_commit_outside_chunk, ChunkNeighbors)->value[direction_left] = zox_tst_commit_chunks[1];
+        zox_getm(zox_tst_commit_chunks[1], ChunkNeighbors)->value[direction_right] = zox_tst_commit_outside_chunk;
+        zox_getm(zox_tst_commit_outside_chunk, ChunkNeighbors)->value[direction_left] = zox_tst_commit_chunks[1];
         zox_tst_commit_stage = 1;
         return 0;
     }
@@ -924,10 +924,10 @@ byte zox_tst_first_group_ready(ecs* world) {
             zox_setv(chunk, GenerateChunk, 0);
         }
     }
-    zox_get_mut(zox_tst_first_chunks[0], ChunkNeighbors)->value[direction_right] = zox_tst_first_chunks[1];
-    zox_get_mut(zox_tst_first_chunks[1], ChunkNeighbors)->value[direction_left] = zox_tst_first_chunks[0];
-    zox_get_mut(zox_tst_first_chunks[1], ChunkNeighbors)->value[direction_right] = zox_tst_first_chunks[2];
-    zox_get_mut(zox_tst_first_chunks[2], ChunkNeighbors)->value[direction_left] = zox_tst_first_chunks[1];
+    zox_getm(zox_tst_first_chunks[0], ChunkNeighbors)->value[direction_right] = zox_tst_first_chunks[1];
+    zox_getm(zox_tst_first_chunks[1], ChunkNeighbors)->value[direction_left] = zox_tst_first_chunks[0];
+    zox_getm(zox_tst_first_chunks[1], ChunkNeighbors)->value[direction_right] = zox_tst_first_chunks[2];
+    zox_getm(zox_tst_first_chunks[2], ChunkNeighbors)->value[direction_left] = zox_tst_first_chunks[1];
     zox_tst_first_material = zox_new();
     zox_add(zox_tst_first_material, ChunkMaterial);
     zox_set_parent(world, zox_tst_first_material, zox_tst_first_chunks[2]);

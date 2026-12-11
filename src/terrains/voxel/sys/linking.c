@@ -41,16 +41,15 @@ byte set_entity_chunk(
     }
     // remove entity from old chunk
     if (zox_valid(old_chunk)) {
-        zox_muter(old_chunk, ChunkEntities, entites);
+        ChunkEntities* entites = zox_getm(old_chunk, ChunkEntities);
         remove_from_ChunkEntities(entites, e);
         if (dbg_log) {
             zox_log_chunk_removed(world, old_chunk, e);
         }
     }
     // add entity to new chunk
-    zox_mut_begin(new_chunk, ChunkEntities, entites);
+    ChunkEntities* entites = zox_getm(new_chunk, ChunkEntities);
     if (add_to_ChunkEntities(entites, e)) {
-        zox_mut_end(new_chunk, ChunkEntities)
         if (dbg_log) {
             zox_log_chunk_added(world, new_chunk, e);
         }

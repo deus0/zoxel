@@ -16,7 +16,7 @@ void process_node_model_generate_colors(
         return;
     }
     color_rgb vcolor_rgb = color_to_color_rgb(node_color);
-    zox_muter(vox, ColorRGBs, colors);
+    ColorRGBs* colors = zox_getm(vox, ColorRGBs);
     // the complement of the model's first colour (its base): the hue turned round, a seeded nudge to it, and its
     //  brightness the other way, so it always stands out (a cookie's chips on its dough), alien but readable
     if (zox_has(node, HueComplement) && colors->length) {

@@ -16,6 +16,6 @@ static inline void zox_tst_level_up(
     }
     float max = zox_getv(soul, ExperienceMax);
     zox_log("Giving [%s] Level Up (test) - [%f] Experience", zox_getn(character), max);
-    ExperienceValue* value = zox_mut(soul, ExperienceValue);
+    ExperienceValue* value = zox_getm(soul, ExperienceValue);
     value->value += max;
 }

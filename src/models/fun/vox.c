@@ -8,9 +8,9 @@
     const VoxelNode* chunk_octree_source = zox_get(source, VoxelNode);
     const NodeDepth* source_node_depth = zox_get(source, NodeDepth);
     const ColorRGBs* colors_source = zox_get(source, ColorRGBs);
-    zox_muter(e, VoxelNode, dest);
-    zox_muter(e, NodeDepth, nodeDepth);
-    zox_muter(e, ColorRGBs, colors_dest);
+    VoxelNode* dest = zox_getm(e, VoxelNode);
+    NodeDepth* nodeDepth = zox_getm(e, NodeDepth);
+    ColorRGBs* colors_dest = zox_getm(e, ColorRGBs);
     // clone_VoxelNode(dest, chunk_octree_source);
     nodeDepth->value = source_node_depth->value;
     clone_depth_VoxelNode(dest, chunk_octree_source, max_depth, 0);

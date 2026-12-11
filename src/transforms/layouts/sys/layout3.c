@@ -48,7 +48,7 @@ static inline void update_layout3_recursive(
         byte layer = zox_has(e, Layer) ? zox_getv(e, Layer) : 0;
         int2 layout_position = zox_getv(e, LayoutPosition);
         float2 position_anchor = zox_getv(e, Anchor);
-        zox_mut_begin(e, LocalPosition3D, local_position);
+        LocalPosition3D* local_position = zox_getm(e, LocalPosition3D);
         float2 local_position2 = get_layout_local_position(
             parent_size,
             // parent_scale,

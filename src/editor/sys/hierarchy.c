@@ -173,7 +173,7 @@ static void hierarchy_slot_event(iter* it) {
         if (!label) {
             continue;
         }
-        zox_muter(label, TextData, data);
+        TextData* data = zox_getm(label, TextData);
         if (!data->value) {
             // Reserve the label buffer when the slot is created, including initially empty slots.
             initialize_TextData(data, hierarchy_max_line_characters);

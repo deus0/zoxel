@@ -16,9 +16,9 @@ byte stack_items(ecs* world, entity a, entity b) {
         return 0;
     }
     const byte quantity = zox_getv(a, Quantity) + zox_getv(b, Quantity);
-    zox_muter(a, Quantity, a_quantity);
+    Quantity* a_quantity = zox_getm(a, Quantity);
     a_quantity->value = quantity;
-    zox_muter(b, Quantity, b_quantity);
+    Quantity* b_quantity = zox_getm(b, Quantity);
     b_quantity->value = 0;
     zox_add(a, QuantityDirty);
     zox_add(b, QuantityDirty);

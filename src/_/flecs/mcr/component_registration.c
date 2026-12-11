@@ -101,12 +101,6 @@
     entity_array_d_add(component_ids_##type, ecs_id(T)); \
     zoxd_reflect_##dimensions(T, primitive)
 
-#define zoxd_base_dest_old(T, type, primitive, dimensions) \
-    extern entity_array_d* component_ids_##type; \
-    zoxd_dest_old(T) \
-    entity_array_d_add(component_ids_##type, ecs_id(T)); \
-    zoxd_reflect_##dimensions(T, primitive)
-
 #define zoxd_byte(T) zoxd_base(T, byte, ecs_u8_t, 1)
 #define zoxd_byte2(T) zoxd_base(T, byte2, ecs_u8_t, 2)
 #define zoxd_byte3(T) zoxd_base(T, byte3, ecs_u8_t, 3)
@@ -152,11 +146,5 @@
 #define zoxd_entity4(T) zoxd_base(T, entity4, ecs_entity_t, 4)
 #define zoxd_Ray(T) zoxd_base(T, Ray, ecs_f32_t, 0)
 
-#define zoxd_uint_dest(T) zoxd_base_dest_old(T, uint, ecs_u32_t, 0)
-#define zoxd_uint2_dest(T) zoxd_base_dest_old(T, uint2, ecs_u32_t, 0)
-#define zoxd_ushort_dest(T) zoxd_base_dest_old(T, ushort, ecs_u16_t, 0)
-#define zoxd_gint_dest(T) zoxd_base_dest_old(T, gint, ecs_i32_t, 1)
 #define zoxd_guint_dest(T) zoxd_base_dest(T, guint, ecs_u32_t, 1)
-#define zoxd_guint_dest_old(T) zoxd_base_dest_old(T, guint, ecs_u32_t, 0)
 #define zoxd_guint2_dest(T) zoxd_base_dest(T, guint2, ecs_u32_t, 2)
-#define zoxd_guint2_dest_old(T) zoxd_base_dest_old(T, guint2, ecs_u32_t, 0)

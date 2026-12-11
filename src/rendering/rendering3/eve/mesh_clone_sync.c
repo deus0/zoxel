@@ -42,9 +42,9 @@ void mesh_clone_sync_event(iter* it) {
             {
                 continue;
             }
-            clone_MeshIndicies(zox_get_mut(clone, MeshIndicies), indicies);
-            clone_MeshVertices(zox_get_mut(clone, MeshVertices), verts);
-            clone_MeshColors(zox_get_mut(clone, MeshColors), colors);
+            clone_MeshIndicies(zox_getm(clone, MeshIndicies), indicies);
+            clone_MeshVertices(zox_getm(clone, MeshVertices), verts);
+            clone_MeshColors(zox_getm(clone, MeshColors), colors);
             zox_add(clone, MeshDirty);
             if (dbg_log) {
                 zox_log("Synced Mesh Clone [%s] from [%s] [%i]",

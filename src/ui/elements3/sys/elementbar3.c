@@ -46,8 +46,8 @@
         if (!zox_has(front_bar, MeshVertices)) {
             continue;
         }
-        zox_mut_begin(front_bar, MeshVertices, verts);
-        zox_mut_begin(front_bar, MeshDirty, mesh_dirty);
+        MeshVertices* verts = zox_getm(front_bar, MeshVertices);
+        MeshDirty* mesh_dirty = zox_getm(front_bar, MeshDirty);
         mesh_dirty->value = mesh_state_trigger;
         for (byte j = 0; j < 4; j++) {
             verts->value[j] = (float3) { left_offset + square_vertices[j].x * scale.x * percentage, square_vertices[j].y * scale.y, 0 };

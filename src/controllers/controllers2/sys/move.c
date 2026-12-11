@@ -79,7 +79,7 @@ void controller2_move_system(iter* it) {
             movement.y *= run_speed2D;
         }
         const Velocity2D* velocity2D = zox_get(character, Velocity2D);
-        zox_muter(character, Acceleration2D, acceleration2D);
+        Acceleration2D* acceleration2D = zox_getm(character, Acceleration2D);
         float2 max_speed = max_velocity2D;
         if (is_running) {
             max_speed.x *= run_speed2D;

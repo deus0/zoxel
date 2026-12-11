@@ -33,7 +33,7 @@ void experience_system(iter* it) {
         }
         // if either player has no soul, xp cannot be transferred
         const StatValue* my_level = zox_get(my_soul, StatValue);
-        zox_muter(enemy_soul, ExperienceValue, experience);
+        ExperienceValue* experience = zox_getm(enemy_soul, ExperienceValue);
         // base xp
         float experience_gain = experience_gain_base + my_level->value * randf_range(experience_per_level_min, experience_per_level_max);
         // add to victor

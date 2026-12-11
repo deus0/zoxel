@@ -23,7 +23,7 @@ void process_node_model_paint(
     byte paint_type = zox_getv(node, NodeVoxel);
     byte model_depth = zox_getv(vox, NodeDepth);
     const ColorRGBs* colors = zox_get(vox, ColorRGBs);
-    zox_muter(vox, VoxelNode, voctree);
+    VoxelNode* voctree = zox_getm(vox, VoxelNode);
     if (!paint_type) {
         zox_loge("Cannot paint air type.");
         return;

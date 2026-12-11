@@ -22,7 +22,7 @@ void shake_position_system(iter* it) {
             zox_delete(e);
             continue;
         }
-        zox_muter(target->value, LocalPosition3D, local);
+        LocalPosition3D* local = zox_getm(target->value, LocalPosition3D);
         // moved by something else (ie camera mode change), accept that as the origin
         if (!float3_equals(local->value, float3_add(origin->value, offset->value))) {
             origin->value = local->value;

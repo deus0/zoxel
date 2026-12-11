@@ -39,7 +39,7 @@ static byte zox_tst_files_move_ready(ecs* world) {
                 return 1;
             }
         }
-        zox_muter(window, LayoutPosition, position);
+        LayoutPosition* position = zox_getm(window, LayoutPosition);
         position->value.x += 3;
         if (step > 60) {
             return 1;

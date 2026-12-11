@@ -6,7 +6,7 @@ static int chunk_transition_update_compare(const void* a, const void* b) {
 
 // Near chunks first, with one second of queue age counting as one closer distance, as the stream queue does.
 static inline void chunk_mesh_queue_fill(ecs* world, entity terrain) {
-    ChunkTransitionQueue* queue = zox_get_mut(terrain, ChunkTransitionQueue);
+    ChunkTransitionQueue* queue = zox_getm(terrain, ChunkTransitionQueue);
     if (!queue) {
         return;
     }

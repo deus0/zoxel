@@ -94,7 +94,7 @@ static inline byte set_entity_text(
             zox_getn(e));
         return 0;
     }
-    zox_muter(e, TextData, text_data);
+    TextData* text_data = zox_getm(e, TextData);
     if (!is_zext(text_data, text)) {
         set_zext(text_data, text);
         zox_add(e, Refresh);

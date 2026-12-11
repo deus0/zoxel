@@ -22,7 +22,7 @@ byte zox_tst_colored_parent_ready(ecs* world) {
         int n = 0;
         for (int cx = 0; cx < 2; cx++) for (int cy = 0; cy < 2; cy++) for (int cz = 0; cz < 2; cz++) {
             const entity chunk = spawn_chunk3_parent_colored_chunk(world, prefab_vox, zox_tst_cpar_parent, (int3) { cx, cy, cz });
-            VoxelNode* voxels = zox_get_mut(chunk, VoxelNode);
+            VoxelNode* voxels = zox_getm(chunk, VoxelNode);
             for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
                 set_VoxelNode(voxels, zox_tst_cp_depth, (byte3) { x, y, z },
                     zox_tst_cpar_value(cx * length + x, cy * length + y, cz * length + z));
@@ -100,7 +100,7 @@ byte zox_tst_colored_parent_shell_ready(ecs* world) {
         int n = 0;
         for (int cx = 0; cx < 2; cx++) for (int cy = 0; cy < 2; cy++) for (int cz = 0; cz < 2; cz++) {
             const entity chunk = spawn_chunk3_parent_colored_chunk(world, prefab_vox, zox_tst_cpar_parent, (int3) { cx, cy, cz });
-            VoxelNode* voxels = zox_get_mut(chunk, VoxelNode);
+            VoxelNode* voxels = zox_getm(chunk, VoxelNode);
             for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
                 set_VoxelNode(voxels, zox_tst_cp_depth, (byte3) { x, y, z },
                     zox_tst_cpar_shell_value(cx * length + x, cy * length + y, cz * length + z));

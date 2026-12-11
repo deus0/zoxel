@@ -37,7 +37,7 @@ void handle_touch_drag(
     const LayoutPosition* virtual_joystick_position = zox_get(joystick_ui, LayoutPosition);
     const LayoutSize* joystick_size = zox_get(joystick_ui, LayoutSize);
     const LayoutSize* joystick_pointer_size = zox_get(joystick_pointer, LayoutSize);
-    zox_muter(joystick_pointer, LayoutPosition, pointer_position);
+    LayoutPosition* pointer_position = zox_getm(joystick_pointer, LayoutPosition);
     int2 delta_position = int2_sub(finger_position->value, virtual_joystick_position->value);
     int2 size_limits = int2_multiply_float(int2_sub(joystick_size->value, joystick_pointer_size->value), 0.5f);
     // Set Pointer Position
@@ -45,7 +45,7 @@ void handle_touch_drag(
     pointer_position->value.y = delta_position.y;
     int2_limit(&pointer_position->value, size_limits);
     // Set Pointer Value
-    zox_muter(virtual_joystick, ZeviceStick, stick);
+    ZeviceStick* stick = zox_getm(virtual_joystick, ZeviceStick);
     stick->value = (float2) {
         - pointer_position->value.x / (float) size_limits.x,
         pointer_position->value.y / (float) size_limits.y
@@ -76,7 +76,7 @@ void handle_touch_release(
     zox_delete(joystick_ui)  // assume not touching
     zox_set_link(world, zevice, ElementLink, 0);
     // Reset on release
-    zox_muter(zevice, ZeviceStick, stick);
+    ZeviceStick* stick = zox_getm(zevice, ZeviceStick);
     stick->value = float2_zero;
 }
 

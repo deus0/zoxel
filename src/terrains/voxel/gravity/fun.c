@@ -95,7 +95,7 @@ void gravity_rebuild(ecs* world, entity chunk) {
         return;
     }
     const byte depth = zox_getv(terrain, NodeDepth);
-    zox_muter(chunk, GravityOctree, field);
+    GravityOctree* field = zox_getm(chunk, GravityOctree);
     collapse_GravityOctree(field);
     field->value = gravity_default;
     if (zox_getv(chunk, NodeDepth) != depth) {

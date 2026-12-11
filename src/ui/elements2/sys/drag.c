@@ -58,7 +58,7 @@ void element_drag_system(iter* it) {
         }
         entity e2 = !dragged ? e : dragged;
         // TODO: We should check new position equals before setting
-        zox_muter(e2, LayoutPosition, position);
+        LayoutPosition* position = zox_getm(e2, LayoutPosition);
         int2 new_position = position->value;
         new_position.x += delta->value.x;
         new_position.y += delta->value.y;

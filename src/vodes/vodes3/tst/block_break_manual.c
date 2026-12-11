@@ -30,7 +30,7 @@ static inline void zox_tst_bb_unload(ecs* world, int index) {
         return;
     }
     const int3 position = { index, 0, 0 };
-    chunk3_unload(world, chunk, zox_get_mut(zox_tst_bb_parent, ChunkLinks), position, 0);
+    chunk3_unload(world, chunk, zox_getm(zox_tst_bb_parent, ChunkLinks), position, 0);
     zox_tst_bb_chunk[index] = 0;
 }
 

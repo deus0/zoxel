@@ -43,7 +43,7 @@ void item_consume(ecs* world, entity e, entity user) {
     if (!stat) {
         return;
     }
-    StatValue* value = zox_mut(stat, StatValue);
+    StatValue* value = zox_getm(stat, StatValue);
     value->value += zox_getv(e, ConsumeValue);
     if (zox_has(stat, StatValueMax) && value->value > zox_getv(stat, StatValueMax)) {
         value->value = zox_getv(stat, StatValueMax);

@@ -165,9 +165,9 @@ static inline byte stream_tunk_distance(ecs* world, entity terrain, entity tunk,
     if (zox_has(tunk, TunkUnloading)) {
         zox_remove(tunk, TunkUnloading);
     }
-    RenderDistance* tunk_distance = zox_mut(tunk, RenderDistance);
+    RenderDistance* tunk_distance = zox_getm(tunk, RenderDistance);
     const byte new_tunk_render_depth = camera_distance_to_terrain_render_depth(new_distance);
-    RenderDepth* tunk_render_depth = zox_mut(tunk, RenderDepth);
+    RenderDepth* tunk_render_depth = zox_getm(tunk, RenderDepth);
     const byte distance_dirty = tunk_distance->value != new_distance;
     const byte tunk_render_depth_dirty = tunk_render_depth->value != new_tunk_render_depth;
     if (!distance_dirty && !tunk_render_depth_dirty) {
@@ -181,7 +181,7 @@ static inline byte stream_tunk_distance(ecs* world, entity terrain, entity tunk,
     /*if (lod->value == tunk_render_depth) {
         continue;
     }*/
-    TunkLod* lod = zox_mut(tunk, TunkLod);
+    TunkLod* lod = zox_getm(tunk, TunkLod);
     if (new_tunk_render_depth > lod->value) {
         lod->value = new_tunk_render_depth;
         zox_setv(tunk, GenerateTunk, zox_generate_tunk_start);

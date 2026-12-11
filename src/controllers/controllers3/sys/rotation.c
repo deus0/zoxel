@@ -113,7 +113,7 @@ void player3_rotate_system(iter* it) {
             zox_setv(character, FaceDirection, face);
             euler.y = 0;
         }
-        zox_muter(character, Rotation3D, character_rotation);
+        Rotation3D* character_rotation = zox_getm(character, Rotation3D);
         if (zox_xr_active) {
             xr_stick_turn += euler.y;
         }
@@ -132,7 +132,7 @@ void player3_rotate_system(iter* it) {
         if (!zox_valid(head_bone)) {
             continue;
         }
-        zox_muter(head_bone, LocalRotation3D, head_rotation);
+        LocalRotation3D* head_rotation = zox_getm(head_bone, LocalRotation3D);
         // NOTE: Positive for headbone, negative for camera
         head_rotation->value = camera_pitch_add(head_rotation->value, euler.x, 89 * degrees_to_radians);
     }

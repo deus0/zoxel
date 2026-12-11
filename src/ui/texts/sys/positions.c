@@ -87,7 +87,7 @@ void texts_position_system(iter* it) {
                 }
                 uint index = child_index_to_text_array_index(text_data->value, text_data->length, child_index);
                 int2 position = calculate_position(text_data->value, text_data->length, index, size->value, alignment->value, padding->value, default_line_padding);
-                zox_mut_begin(e2, LayoutPosition, lposition);
+                LayoutPosition* lposition = zox_getm(e2, LayoutPosition);
                 if (!int2_equals(lposition->value, position)) {
                     lposition->value = position;
                     if (is_log) {

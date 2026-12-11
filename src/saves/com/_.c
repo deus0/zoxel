@@ -21,13 +21,20 @@ zoxc_fixed_string(FolderPath, 512);
 zoxc_fixed_string(SaveGamePath, 32); // TODO: Reduce this size for FilePaths
 zoxc(FileLink, FILE*);
 
-ECS_DTOR(FileLink, ptr, {
-    if (ptr->value) {
-        if (fclose(ptr->value)) {
-            zox_loge("Failed to close file (FileLink)");
+// closes its handle when removed or its entity deleted (zoxd_dest)
+void on_destroyed_FileLink(iter* it) {
+    zox_sys_begin();
+    zox_sys_out(FileLink);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_o(FileLink, ptr);
+        if (ptr->value) {
+            if (fclose(ptr->value)) {
+                zox_loge("Failed to close file (FileLink)");
+            }
         }
+        ptr->value = 0;
     }
-})
+}
 
 void zox_components_saves(ecs* world) {
     zoxd_tag(Saver);
@@ -51,5 +58,5 @@ void zox_components_saves(ecs* world) {
     zoxd_nf_link(FolderPathLink);
     zoxd_fixed_string(FolderPath);
     zoxd_fixed_string(SaveGamePath);
-    zoxd_dest_old(FileLink);
+    zoxd_dest(FileLink);
 }

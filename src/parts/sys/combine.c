@@ -28,7 +28,7 @@ void build_body_parts(ecs *world, entity slot, CombineList* voxes, CombinePositi
     byte anchor = zox_getv(slot, SlotAnchor);
     // none until it's placed (a part removed, or out of bounds)
     if (zox_has(slot, PartIndex)) {
-        zox_muter(slot, PartIndex, part_reset);
+        PartIndex* part_reset = zox_getm(slot, PartIndex);
         part_reset->value = 0;
     }
     if (!zox_valid(part)) {
@@ -166,7 +166,7 @@ void build_body_parts(ecs *world, entity slot, CombineList* voxes, CombinePositi
         for (uint k = 0; k < positions->length; k++) {
             byte3 position = positions->value[k];
             entity slot_used = slots_used->data[k];
-            zox_muter(slot_used, PartPosition, slot_position);
+            PartPosition* slot_position = zox_getm(slot_used, PartPosition);
             position.y += boost;
             slot_position->value.y += boost;
             positions->value[k] = position;
@@ -186,7 +186,7 @@ void build_body_parts(ecs *world, entity slot, CombineList* voxes, CombinePositi
         for (uint k = 0; k < positions->length; k++) {
             byte3 position = positions->value[k];
             entity slot_used = slots_used->data[k];
-            zox_muter(slot_used, PartPosition, slot_position);
+            PartPosition* slot_position = zox_getm(slot_used, PartPosition);
             position.x += boost;
             slot_position->value.x += boost;
             positions->value[k] = position;
@@ -206,7 +206,7 @@ void build_body_parts(ecs *world, entity slot, CombineList* voxes, CombinePositi
         for (uint k = 0; k < positions->length; k++) {
             byte3 position = positions->value[k];
             entity slot_used = slots_used->data[k];
-            zox_muter(slot_used, PartPosition, slot_position);
+            PartPosition* slot_position = zox_getm(slot_used, PartPosition);
             position.z += boost;
             slot_position->value.z += boost;
             positions->value[k] = position;
@@ -215,12 +215,12 @@ void build_body_parts(ecs *world, entity slot, CombineList* voxes, CombinePositi
     // Set position and size here
     byte3 part_position_b3 = int3_to_byte3(part_position);
     byte3 part_size_b3 = int3_to_byte3(part_size);
-    zox_muter(slot, PartPosition, part_position_com);
-    zox_muter(slot, PartSize, part_size_com);
+    PartPosition* part_position_com = zox_getm(slot, PartPosition);
+    PartSize* part_size_com = zox_getm(slot, PartSize);
     part_position_com->value = part_position_b3;
     part_size_com->value = part_size_b3;
     // Store them, the slot keeps its entry (its bone maps to it, CombineBones)
-    zox_muter(slot, PartIndex, part_index);
+    PartIndex* part_index = zox_getm(slot, PartIndex);
     part_index->value = positions->length + 1;
     add_to_CombineOver(overs, anchor == body_anchor_over);
     add_to_CombineList(voxes, vox);
@@ -320,7 +320,7 @@ static inline void body_parts_fit_height(ecs* world, CombinePositions* positions
             continue;
         }
         positions->value[k].y -= over;
-        zox_muter(slot, PartPosition, slot_position);
+        PartPosition* slot_position = zox_getm(slot, PartPosition);
         slot_position->value.y -= over;
     }
     body_size->y -= over;

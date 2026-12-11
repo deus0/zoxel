@@ -82,7 +82,7 @@ static inline void net_voxel_apply(ecs* world, entity terrain, NetVoxelEdit edit
     if (!chunk) {
         return;
     }
-    zox_muter(chunk, VoxelNodeQueue, queue);
+    VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
     a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .position = local, .value = edit.value, .data = edit.data,
         .active = edit.active, .origin = zox_voxel_origin_net });
 }
@@ -147,7 +147,7 @@ void net_voxel_collect_system(iter* it) {
                 .data = update->data,
                 .active = update->active,
             };
-            add_to_NetVoxelOutbox(zox_get_mut(link, NetVoxelOutbox), edit);
+            add_to_NetVoxelOutbox(zox_getm(link, NetVoxelOutbox), edit);
         }
     }
     zox_sys_on_end();

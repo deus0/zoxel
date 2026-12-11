@@ -43,7 +43,7 @@ void add_music(ecs *world, entity playlist, entity music) {
         return;
     }
     // zox_log(" + added music to playlist [%lu]\n", music)
-    zox_muter(playlist, MusicLinks, musicLinks);
+    MusicLinks* musicLinks = zox_getm(playlist, MusicLinks);
     add_to_MusicLinks(musicLinks, music);
 }
 

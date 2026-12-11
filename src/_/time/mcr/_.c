@@ -4,7 +4,6 @@ extern double zox_current_time;
 extern double zox_delta_time_system;
 extern byte updating_time;
 extern byte target_fps;
-extern byte profiler_logs;
 extern byte zox_delta_time_override_count;
 extern double zox_delta_time_override;
 extern int frames_count, frames_per_second;

@@ -1,7 +1,7 @@
 /*#ifdef zox_bulk_spawn_terrain
 
 void set_chunk_neighbors_six_directions(ecs *world, entity e, entity chunk_left,entity chunk_right, entity chunk_down, entity chunk_up, entity chunk_back, entity chunk_front) {
-    zox_muter(e, ChunkNeighbors, chunkNeighbors);
+    ChunkNeighbors* chunkNeighbors = zox_getm(e, ChunkNeighbors);
     chunkNeighbors->value[0] = chunk_left;
     chunkNeighbors->value[1] = chunk_right;
     chunkNeighbors->value[2] = chunk_down;
@@ -90,7 +90,7 @@ entity create_terrain_bulk(ecs *world, const entity prefab, const int3 center_po
         }
     }
 
-    ChunkLinks *chunkLinks = zox_get_mut(terrain_world, ChunkLinks)
+    ChunkLinks *chunkLinks = zox_getm(terrain_world, ChunkLinks)
     chunkLinks->value = create_int3_hashmap(chunks_total_length);
 
     for (int i = 0; i < chunks_total_length; i++) {

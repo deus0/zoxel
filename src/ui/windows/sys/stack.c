@@ -3,7 +3,7 @@
     if (!zox_has(e, Layer)) {
         return;
     }
-    zox_muter(e, Layer, layer2);
+    Layer* layer2 = zox_getm(e, Layer);
     layer2->value = value;
     value++;
     iter it2 = zox_children(world, e);

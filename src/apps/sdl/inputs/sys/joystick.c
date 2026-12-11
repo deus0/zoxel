@@ -111,15 +111,15 @@ void extract_sdl_gamepad_button(ecs* world, entity e, SDL_Joystick* joystick, by
     if (zox_has(e, ZeviceBumper)) {
         const byte pressed = rindex < joystick_axes &&
             get_gamepad_bumper(joystick, rindex, dbg_log) >= bumper_button_cutoff;
-        zox_muter(e, ZeviceButton, button);
+        ZeviceButton* button = zox_getm(e, ZeviceButton);
         button->value = process_input_button(button->value, pressed);
     } else if (zox_has(e, ZeviceStick)) {
-        zox_muter(e, ZeviceStick, stick);
+        ZeviceStick* stick = zox_getm(e, ZeviceStick);
         if (get_gamepad_axis(joystick, stick, rindex, rindex + 1, dbg_log)) {
             // zox_log whats going on here
         }
     } else if (zox_has(e, ZeviceButton)) {
-        zox_muter(e, ZeviceButton, button);
+        ZeviceButton* button = zox_getm(e, ZeviceButton);
         byte new_value;
         if (is_dpad_button(rindex)) {
             new_value = get_gamepad_dpad(button->value, joystick, rindex);

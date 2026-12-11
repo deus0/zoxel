@@ -34,7 +34,7 @@ void dialogue_face_system(iter* it) {
         const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
         const entity camera = zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
         if (zox_valid(camera)) {
-            zox_muter(camera, LocalRotation3D, camera_rotation);
+            LocalRotation3D* camera_rotation = zox_getm(camera, LocalRotation3D);
             const float4 level = euler_to_quaternion((float3) { 0, is_camera_positive_z ? M_PI : 0, 0 });
             camera_rotation->value = quaternion_slerp(camera_rotation->value, level, blend);
         }

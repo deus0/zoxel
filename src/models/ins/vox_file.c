@@ -1,9 +1,9 @@
 void set_as_debug_vox(ecs *world, entity e) {
-    zox_muter(e, ColorRGBs, colorRGBs);
+    ColorRGBs* colorRGBs = zox_getm(e, ColorRGBs);
     resize_memory_component(ColorRGBs, colorRGBs, color_rgb, 1);
     colorRGBs->value[0] = (color_rgb) { 223, 239, 2 };
     zox_set(e, ChunkSize, { { 1, 1, 1 } });
-    zox_muter(e, VoxelNode, voxelNode);
+    VoxelNode* voxelNode = zox_getm(e, VoxelNode);
     fill_octree(voxelNode, 1, 1);
 }
 
@@ -63,7 +63,7 @@ void set_vox_file(
     zox_setv(e, BlockScale, bscale);
     zox_setv(e, NodeDepth, node_depth);
     zox_setv(e, ChunkSize, rsize);
-    zox_muter(e, VoxelNode, node);
+    VoxelNode* node = zox_getm(e, VoxelNode);
     // wheres our offset for our vox model into a new grid??
     byte3 position;
     int vox_index;
@@ -95,7 +95,7 @@ void set_vox_file(
     zox_add(e, VoxelNodeDirty);
     // Copy our file into our colors
     int clength = vox->palette.values_length;
-    zox_muter(e, ColorRGBs, colors);
+    ColorRGBs* colors = zox_getm(e, ColorRGBs);
     resize_ColorRGBs(colors, clength);
     memcpy(colors->value, vox->palette.values_rgb, clength * sizeof(color_rgb));
 }

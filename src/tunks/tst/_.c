@@ -15,7 +15,7 @@ static entity zox_tst_tunk_chunk(ecs* world) {
 }
 
 static void zox_tst_tunk_voxel(ecs* world, entity chunk, byte3 position, byte value) {
-    zox_muter(chunk, VoxelNode, node);
+    VoxelNode* node = zox_getm(chunk, VoxelNode);
     set_VoxelNode(node, zox_tst_tunk_depth, position, value);
 }
 

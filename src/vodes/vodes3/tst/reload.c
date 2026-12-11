@@ -8,7 +8,7 @@ static byte zox_tst_reload_stage;
 
 static entity zox_tst_vodes_fixture_block(ecs* world, byte depth) {
     const entity realm = zox_tst_reload_realm;
-    zox_muter(realm, BlockLinks, blocks);
+    BlockLinks* blocks = zox_getm(realm, BlockLinks);
     const entity block = zox_new();
     zox_setv(block, BlockIndex, 1);
     zox_set_parent(world, block, realm);

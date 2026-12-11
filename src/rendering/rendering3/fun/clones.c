@@ -157,9 +157,9 @@ static inline void mesh_clones_fill(ecs* world, entity source, const entity* clo
         if (!zox_valid(clone) || !zox_has(clone, MeshIndicies) || !indicies->value || !verts->value || !colors->value) {
             continue;
         }
-        clone_MeshIndicies(zox_get_mut(clone, MeshIndicies), indicies);
-        clone_MeshVertices(zox_get_mut(clone, MeshVertices), verts);
-        clone_MeshColors(zox_get_mut(clone, MeshColors), colors);
+        clone_MeshIndicies(zox_getm(clone, MeshIndicies), indicies);
+        clone_MeshVertices(zox_getm(clone, MeshVertices), verts);
+        clone_MeshColors(zox_getm(clone, MeshColors), colors);
         zox_setv(clone, MeshRenderCount, indicies->length);
         zox_add(clone, MeshDirty);
     }

@@ -112,26 +112,26 @@ static inline void chunk_voxel_grid(ecs* world, entity chunk, entity mesh, byte 
         }
         neighbor_depths[j] = planned ? planned->value[j] : chunk_border_depth(world, neighbor);
         neighbor_voxels[j] = zox_get(neighbor, VoxelNode);
-        neighbor_locks[j] = &(zox_mut(neighbor, VoxelNodeLock)->value);
+        neighbor_locks[j] = &(zox_getm(neighbor, VoxelNodeLock)->value);
     }
     if (zox_valid(mesh) && zox_has(mesh, MeshBuiltBorder)) {
-        MeshBuiltBorder* built = zox_get_mut(mesh, MeshBuiltBorder);
+        MeshBuiltBorder* built = zox_getm(mesh, MeshBuiltBorder);
         for (byte j = 0; j < 6; j++) {
             built->value[j] = neighbor_voxels[j] ? neighbor_depths[j] : chunk_side_open;
         }
     }
 #ifdef zox_tests
     if (zox_valid(mesh) && zox_has(mesh, TestMeshBuiltRevisions)) {
-        TestMeshBuiltRevisions* built_revisions = zox_get_mut(mesh, TestMeshBuiltRevisions);
+        TestMeshBuiltRevisions* built_revisions = zox_getm(mesh, TestMeshBuiltRevisions);
         for (byte j = 0; j < 6; j++) {
             built_revisions->value[j] = chunk_draw_revision(world, neighbors->value[j]);
         }
-        zox_get_mut(mesh, TestMeshBuiltFrame)->value = ecs_run_count;
-        zox_get_mut(mesh, TestMeshBuiltPlanned)->value = planned != NULL;
+        zox_getm(mesh, TestMeshBuiltFrame)->value = ecs_run_count;
+        zox_getm(mesh, TestMeshBuiltPlanned)->value = planned != NULL;
     }
 #endif
     spinlock* locked[7];
-    const byte locked_count = zox_lock_voxel_trees(&(zox_mut(chunk, VoxelNodeLock)->value), neighbor_locks, locked);
+    const byte locked_count = zox_lock_voxel_trees(&(zox_getm(chunk, VoxelNodeLock)->value), neighbor_locks, locked);
     voxel_grid_fill(grid, buffer, zox_get(chunk, VoxelNode), neighbor_voxels, neighbor_depths, depth, hides);
     zox_unlock_voxel_trees(locked, locked_count);
     // voxels drawn by entities of their own (fun/drawn.c): its, and its neighbours' in its border

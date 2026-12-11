@@ -142,7 +142,7 @@ void zox_tst_lod_lights_check(ecs* world) {
     const byte directions[] = { direction_right, direction_up, direction_front };
     sbyte3 offset = sbyte3_zero;
     for (int i = 0; i < 3; i++) {
-        zox_get_mut(path[i], ChunkNeighbors)->value[directions[i]] = path[i + 1];
+        zox_getm(path[i], ChunkNeighbors)->value[directions[i]] = path[i + 1];
         offset = sbyte3_add(offset, neighbor_offsets[directions[i]]);
     }
     entity nearby[27];

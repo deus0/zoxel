@@ -44,7 +44,7 @@ void player_fly_system(iter* it) {
             }
         }
         if (input) {
-            zox_muter(character, Acceleration3D, acc);
+            Acceleration3D* acc = zox_getm(character, Acceleration3D);
             acc->value.y += input;
         }
     }

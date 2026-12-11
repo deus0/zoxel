@@ -12,9 +12,6 @@
 #define zox_get_id(e, id) \
     ecs_get_id(world, e, id)
 
-#define zox_geter_id(e, id, type, name) \
-    type name = zox_get_id(e, id)->value
-
 #define zox_has_id_flag(id, flag) \
     ECS_HAS_ID_FLAG(id, flag)
 

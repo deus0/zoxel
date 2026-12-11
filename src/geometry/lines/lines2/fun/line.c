@@ -13,7 +13,7 @@ void set_line_element_real_position2(ecs *world, entity e, float2 positionf, int
         float aspect_ratio = canvas_size_f.x / canvas_size_f.y;
         const LineLocalPosition2* localPoints = zox_get(e, LineLocalPosition2);
         int4 points = get_new_line_position(positionf, canvas_size_f, aspect_ratio, parent_position, localPoints->value);
-        zox_muter(e, LinePosition2, linePosition2);
+        LinePosition2* linePosition2 = zox_getm(e, LinePosition2);
         linePosition2->value = points;
     }*/
 }

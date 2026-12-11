@@ -37,7 +37,7 @@ void level_up_system(iter* it) {
                 if (reward <= 0) {
                     continue;
                 }
-                zox_muter(currency, StatValue, value);
+                StatValue* value = zox_getm(currency, StatValue);
                 value->value += reward;
                 zox_add(currency, Dirty);
                 zox_add(currency, DataDirty);

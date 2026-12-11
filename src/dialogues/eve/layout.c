@@ -29,7 +29,7 @@ void dialogue_ui_layout_event(iter* it) {
         dialogue_text_wrap(world, text_ui, box, zox_getv(node, DialogueText), wrapped, sizeof(wrapped));
         set_TargetText(world, text_ui, wrapped);
         // as far as it was typed, the rest typed on
-        zox_muter(text_ui, TextData, data);
+        TextData* data = zox_getm(text_ui, TextData);
         const uint typed = int_min(data->length, strlen(wrapped));
         set_zext_cut(data, wrapped, typed);
         zox_add(text_ui, Refresh);

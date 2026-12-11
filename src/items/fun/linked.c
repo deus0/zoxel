@@ -13,7 +13,7 @@ void link_as_new_item(
     if (frame.z) {
         zox_link(world, frame.z, ItemLink, element);
         // Clear Label
-        zox_muter(frame.z, TextData, text_data);
+        TextData* text_data = zox_getm(frame.z, TextData);
         dispose_TextData(text_data);
         zox_add(frame.z, Refresh);
     }

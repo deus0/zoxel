@@ -61,7 +61,7 @@ void dots_system(iter* it) {
         }
         // const entity health_stat = statLinks->value[0];
         float stat_value_max = zox_getv(health_stat, StatValueMax);
-        zox_muter(health_stat, StatValue, stat);
+        StatValue* stat = zox_getm(health_stat, StatValue);
         stat->value -= delta_time * apply_damage;
         if (stat->value < 0) {
             stat->value = 0;

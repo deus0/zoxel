@@ -58,8 +58,8 @@ static inline byte net_send_reliable_from(ecs* world, entity e, byte4 ip, ushort
     if (sock < 0) {
         return 0;
     }
-    zox_muter(e, ReliableQueue, queue);
-    zox_muter(e, NetSequence, sequence);
+    ReliableQueue* queue = zox_getm(e, ReliableQueue);
+    NetSequence* sequence = zox_getm(e, NetSequence);
     return net_send_reliable(sock, queue, sequence, ip, port, w);
 }
 

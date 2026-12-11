@@ -453,9 +453,9 @@ void chunk_colors_build_system(iter* it) {
                 };
                 build_voxel_mesh_material(voxels, noctrees, palette, glows, &shell_mesh, ndepth->value, rdepth->value, position,
                     cscale, 1, materials, zox_block_material_liquid);
-                MeshIndicies* shell_indicies = zox_get_mut(shell, MeshIndicies);
-                MeshVertices* shell_vertices = zox_get_mut(shell, MeshVertices);
-                MeshColors* shell_colors = zox_get_mut(shell, MeshColors);
+                MeshIndicies* shell_indicies = zox_getm(shell, MeshIndicies);
+                MeshVertices* shell_vertices = zox_getm(shell, MeshVertices);
+                MeshColors* shell_colors = zox_getm(shell, MeshColors);
                 clear_mesh(shell_indicies, shell_vertices, shell_colors);
                 shell_indicies->length = shell_mesh.indicies->size;
                 shell_vertices->length = shell_mesh.vertices->size;

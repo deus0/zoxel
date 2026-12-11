@@ -4,7 +4,7 @@
     }
     float4 anchor = zox_getv(e, LineAnchor);
     int4 points = zox_getv(e, LineLocalPosition2);
-    zox_muter(e, LinePosition2, canvas_points);
+    LinePosition2* canvas_points = zox_getm(e, LinePosition2);
     // anchoring - point starts from bottom left, then we add 0 to 1 of parent size
     canvas_points->value = (int4) {
         parent_position.x + points.x + parent_size.x * anchor.x - parent_size.x / 2,

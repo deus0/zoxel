@@ -1,8 +1,0 @@
-#define zox_debug_id(component) {\
-    const entity _id = zox_id(component);\
-    if (!_id) {\
-        zox_loge("❌ %s is NOT registered", #component)\
-    } else {\
-        zox_log("✅ %s is registered [%s]", #component, zox_get_path(_id))\
-    }\
-}

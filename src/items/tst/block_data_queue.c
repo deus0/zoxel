@@ -31,7 +31,7 @@ byte zox_tst_block_data_queue_ready(ecs* world) {
             if (!getv_VoxelNode(zox_get(chunk, VoxelNode), depth, at)) {
                 zox_tst_bdq_chunk = chunk;
                 zox_tst_bdq_at = at;
-                zox_muter(chunk, VoxelNodeQueue, queue);
+                VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
                 a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = realm_filler_voxel(world, realm), .data = 6, .position = at });
                 zox_tst_bdq_stage = 1;
                 zox_tst_bdq_frames = 0;
@@ -68,7 +68,7 @@ byte zox_tst_block_data_queue_ready(ecs* world) {
         }
         dispose_BlockDatas(&datas);
         collapse_VoxelNode(&node);
-        zox_muter(chunk, VoxelNodeQueue, queue);
+        VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = 0, .position = zox_tst_bdq_at });
         zox_tst_bdq_stage = 2;
         zox_tst_bdq_frames = 0;

@@ -162,18 +162,6 @@ static inline entity zox_system_entity(ecs* world, entity id, const char* name, 
     zox_system_on_new(world, zox_id(id_)); \
 };
 
-#define zox_system_cached(id_, phase, ...) { \
-    ecs_system_desc_t desc = {0}; \
-    desc.entity = zox_system_entity(world, ecs_id(id_), #id_, (phase)); \
-    desc.query.expr = #__VA_ARGS__; \
-    desc.query.cache_kind = EcsQueryCacheAll; \
-    desc.callback = id_; \
-    desc.multi_threaded = 1; \
-    desc.ctx = 0; \
-    ecs_id(id_) = ecs_system_init(world, &desc); \
-    zox_system_on_new(world, zox_id(id_)); \
-}
-
 #define zox_system(id_, phase, ...)\
     zox_system_internal(id_, phase, 1, 0, __VA_ARGS__)
 

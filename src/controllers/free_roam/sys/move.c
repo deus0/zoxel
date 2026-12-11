@@ -45,7 +45,7 @@ void free_camera_move_system(iter* it) {
         }
         movement = float3_scale(movement, movement_power);
         float4 rotation = zox_getv(camera, Rotation3D);
-        zox_muter(camera, Position3D, position);
+        Position3D* position = zox_getm(camera, Position3D);
         position->value =
             float3_add(position->value,
                 float4_rotate_float3(rotation, movement));

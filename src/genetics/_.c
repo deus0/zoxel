@@ -17,7 +17,7 @@ entity spawn_genome(ecs* world, const byte* bytes, int length) {
     }
     entity e = zox_new();
     zox_add(e, Genome);
-    Genome* genome = zox_get_mut(e, Genome);
+    Genome* genome = zox_getm(e, Genome);
     resize_Genome(genome, length);
     if (genome->length != length) {
         zox_delete(e);

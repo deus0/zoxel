@@ -36,7 +36,7 @@ void on_settings_slide(
     if (zox_has(e2, SettingByte)) {
         // byte2 bounds = zox_getv(e2, SettingByteBounds);
         byte value = round(data->value); // bounds.x + round(data->value * (bounds.y - bounds.x));
-        zox_muter(e2, SettingByte, setting);
+        SettingByte* setting = zox_getm(e2, SettingByte);
         if (setting->value == value) {
             return;
         }
@@ -51,7 +51,7 @@ void on_settings_slide(
     }
     zox_add(e2, Dirty);
     zox_add(e2, Refresh);   // the save (setting_save_system on Update), once a frame
-    zox_muter(text, TextData, text_data);
+    TextData* text_data = zox_getm(text, TextData);
     if (!is_zext(text_data, new_text)) {
         set_zext(text_data, new_text);
         zox_add(text, Refresh);

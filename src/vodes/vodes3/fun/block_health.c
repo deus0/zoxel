@@ -48,13 +48,13 @@ byte block_crack_hit(ecs* world, entity crack, float3 local, float3 normal) {
         // its cracks on its faces' texture: frames from the one shown on drawn again
         const int length = zox_crack_side_size;
         const byte shown = zox_getv(crack, TextureFrame);
-        zox_muter(crack, VoxCracks, cracks);
+        VoxCracks* cracks = zox_getm(crack, VoxCracks);
         if (cracks->length != length * length * length || !vox_crack_add(cracks->value, length, local, normal, shown,
             zox_getv(crack, Count), (uint) zox_getv(crack, Seed))) {
             return 0;
         }
         const int2 size = zox_getv(crack, TextureSize);
-        zox_muter(crack, TextureFrames, frames);
+        TextureFrames* frames = zox_getm(crack, TextureFrames);
         if (frames->length > shown * size.x * size.y) {
             resize_TextureFrames(frames, shown * size.x * size.y);
         }
@@ -64,7 +64,7 @@ byte block_crack_hit(ecs* world, entity crack, float3 local, float3 normal) {
     const byte frames = zox_getv(crack, Count);
     const entity source = zox_get_link(world, crack, CloneVoxLink);
     const int length = zox_valid(source) ? octree_size(zox_getv(source, NodeDepth)) : 0;
-    zox_muter(crack, VoxCracks, cracks);
+    VoxCracks* cracks = zox_getm(crack, VoxCracks);
     if (!length || cracks->length != length * length * length) {
         return 0;
     }
@@ -207,7 +207,7 @@ void remove_block_health(ecs* world, entity block) {
     }
     spinlock* write_lock = zox_octree_lock(world, chunk);
     zox_octree_lock_begin(write_lock);
-    VoxelNode* root = zox_get_mut(chunk, VoxelNode);
+    VoxelNode* root = zox_getm(chunk, VoxelNode);
     VoxelNode* leaf = root ? open_VoxelNode(root, depth, position) : NULL;
     if (leaf && get_node_entity_VoxelNode(leaf) == block) {
         destroy_node_link_VoxelNode(world, leaf);

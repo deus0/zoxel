@@ -17,9 +17,9 @@ byte grow_bounds3(
         // Assume that gravity is downwards for now
         // If new bounds is greater, we move the entity up!
         float difference_y = new_bounds.y - old_bounds.y;
-        zox_muter(e, Position3D, position);
+        Position3D* position = zox_getm(e, Position3D);
         position->value.y += difference_y;
-        zox_muter(e, LastPosition3D, last_position);
+        LastPosition3D* last_position = zox_getm(e, LastPosition3D);
         last_position->value.y += difference_y;
     }
     return 1;

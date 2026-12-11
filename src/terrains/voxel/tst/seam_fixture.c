@@ -129,7 +129,7 @@ static inline void zox_tst_sf_layer_depth(ecs* world, int y, byte depth) {
 }
 
 static inline void zox_tst_sf_unload(ecs* world, int x) {
-    ChunkLinks* links = zox_get_mut(zox_tst_sf_parent, ChunkLinks);
+    ChunkLinks* links = zox_getm(zox_tst_sf_parent, ChunkLinks);
     for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
         const int3 p = { x, y, z };
         const int i = zox_tst_sf_index(p);

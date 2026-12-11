@@ -13,7 +13,7 @@ static void zox_tst_raycast_stability_check(ecs* world) {
     zox_setv(block, BlockCollider, zox_block_solid);
     const entity realm = zox_new();
     zox_add(realm, BlockLinks);
-    zox_muter(realm, BlockLinks, blocks);
+    BlockLinks* blocks = zox_getm(realm, BlockLinks);
     add_to_BlockLinks(blocks, block);
     zox_set_parent(world, block, realm);
     const entity terrain = zox_new();
@@ -27,7 +27,7 @@ static void zox_tst_raycast_stability_check(ecs* world) {
     zox_setv(chunk, RenderDepth, depth);
     zox_add(chunk, ChunkEntities);
     zox_add(chunk, VoxelNode);
-    zox_muter(chunk, VoxelNode, voxels);
+    VoxelNode* voxels = zox_getm(chunk, VoxelNode);
     create_VoxelNode(voxels);
     const int length = octree_size(depth);
     for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {

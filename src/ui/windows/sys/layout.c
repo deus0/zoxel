@@ -113,7 +113,7 @@ static void window_grid_fit(ecs* world, entity window, entity scrollview, int2* 
     }
     // its bar: in place, the layout reads it next (scrollview_bar_size)
     if (bar && zox_getv(bar, Invisible) == shown) {
-        zox_muter(bar, Invisible, hidden);
+        Invisible* hidden = zox_getm(bar, Invisible);
         hidden->value = !shown;
         set_children_render_disabled(world, bar, !shown);
     }
@@ -253,7 +253,7 @@ static void window_grown_keeps_side(ecs* world, entity window, int2 asked, int2 
     }
     // in place: window_canvas_fit reads it next (a deferred set was undone by its); the far edge stays on its pixel
     const float2 anchor = zox_getv(window, Anchor);
-    zox_muter(window, LayoutPosition, position);
+    LayoutPosition* position = zox_getm(window, LayoutPosition);
     position->value.x = layout_resized_centre(position->value.x, asked.x, size.x, sign.x, anchor.x);
     position->value.y = layout_resized_centre(position->value.y, asked.y, size.y, sign.y, anchor.y);
 }

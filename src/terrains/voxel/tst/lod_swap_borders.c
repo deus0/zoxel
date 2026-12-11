@@ -277,7 +277,7 @@ static inline void zox_tst_lsb_stream_action(ecs* world, entity parent, int acti
         if (action == 1) {
             changed += zox_tst_lsb_column_depth(world, 1, full);
         }
-        ChunkLinks* links = zox_get_mut(parent, ChunkLinks);
+        ChunkLinks* links = zox_getm(parent, ChunkLinks);
         for (int i = 0; i < zox_tst_lsb_chunks; i++) {
             const entity chunk = zox_tst_lsb_chunk[i];
             if (!zox_valid(chunk) || zox_getv(chunk, ChunkPosition).x != -1) {

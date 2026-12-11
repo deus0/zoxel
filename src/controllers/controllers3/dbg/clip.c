@@ -11,6 +11,6 @@ void test_fall_through_terrain(ecs *world, int32_t keycode) {
         return;
     }
     zox_log("- falling player character");
-    zox_muter(character, Position3D, position);
+    Position3D* position = zox_getm(character, Position3D);
     position->value.y -= 1.0f;
 }

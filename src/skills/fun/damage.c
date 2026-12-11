@@ -58,7 +58,7 @@ byte damage_character(
         return 0;
     }
     float stat_value_max = zox_getv(health, StatValueMax);
-    zox_muter(health, StatValue, state);
+    StatValue* state = zox_getm(health, StatValue);
     state->value -= damage;
     if (state->value < 0) {
         state->value = 0;
@@ -124,6 +124,6 @@ void damage_terrain_block(
         .hit = hit,
         .normal = normal
     };
-    zox_muter(chunk, BlockDamageQueue, damage_queue);
+    BlockDamageQueue* damage_queue = zox_getm(chunk, BlockDamageQueue);
     a_BlockDamageQueue(damage_queue, update);
 }

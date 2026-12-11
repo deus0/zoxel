@@ -46,9 +46,9 @@ static void build_poly_mesh(ecs* world, entity e, const PolyHeights* heights, in
         zox_loge("[poly] height grid does not match cell counts");
         return;
     }
-    MeshVertices* vertices = zox_get_mut(e, MeshVertices);
-    MeshIndicies* indices = zox_get_mut(e, MeshIndicies);
-    MeshColors* colors = zox_get_mut(e, MeshColors);
+    MeshVertices* vertices = zox_getm(e, MeshVertices);
+    MeshIndicies* indices = zox_getm(e, MeshIndicies);
+    MeshColors* colors = zox_getm(e, MeshColors);
     const int ground_count = cells.x * cells.y * 6;
     const int count = ground_count + 6;
     resize_MeshVertices(vertices, count);

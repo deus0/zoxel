@@ -1,8 +1,18 @@
 // #### INCLUDES ####
 #define _POSIX_C_SOURCE 200809L
 // Platforms
-#if defined(__EMSCRIPTEN__) && !defined(zox_web)
-    #define zox_web     // the web build
+#if defined(__EMSCRIPTEN__)
+    #ifndef zox_web
+        #define zox_web     // the web build
+    #endif
+    // custom defines for web
+    #define zox_disable_module_networking
+    // #define zox_disable_terrain_textures // this kinda breaks
+    #define zox_disable_render_element3D
+    // #define zox_disable_post_processing
+#endif
+#if defined(STEAMDECK)
+    #define zoxel_on_steamdeck
 #endif
 #ifdef zox_windows
     #define max_args 64

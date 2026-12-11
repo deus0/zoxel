@@ -26,7 +26,7 @@ entity split_item_stack(ecs* world, entity item) {
     if (!zox_valid(item) || !zox_has(item, Quantity)) {
         return 0;
     }
-    zox_muter(item, Quantity, quantity);
+    Quantity* quantity = zox_getm(item, Quantity);
     if (quantity->value < 2) {
         return 0;
     }
@@ -45,7 +45,7 @@ entity take_one_item(ecs* world, entity item) {
     if (!zox_valid(item) || !zox_has(item, Quantity)) {
         return 0;
     }
-    zox_muter(item, Quantity, quantity);
+    Quantity* quantity = zox_getm(item, Quantity);
     if (!quantity->value) {
         return 0;
     }
@@ -66,8 +66,8 @@ byte add_one_item(ecs* world, entity to, entity from) {
     {
         return 0;
     }
-    zox_muter(to, Quantity, to_quantity);
-    zox_muter(from, Quantity, from_quantity);
+    Quantity* to_quantity = zox_getm(to, Quantity);
+    Quantity* from_quantity = zox_getm(from, Quantity);
     if (!from_quantity->value || to_quantity->value >= max_stack_quantity) {
         return 0;
     }

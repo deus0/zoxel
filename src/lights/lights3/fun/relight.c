@@ -24,7 +24,7 @@ static inline byte chunk_relight_border_light(const LightOctree* lights, byte th
 
 // a chunk's light lock (its sky's and blocks' trees), NULL if it has none: light passes write them under it on workers
 static inline spinlock* chunk_light_lock(ecs* world, entity e) {
-    return zox_valid(e) && zox_has(e, LightLock) ? &(zox_mut(e, LightLock)->value) : NULL;
+    return zox_valid(e) && zox_has(e, LightLock) ? &(zox_getm(e, LightLock)->value) : NULL;
 }
 
 // a chunk's lights cleared dark, its sky's and blocks' trees: as a lod's voxels regenerate (terrains render_depth.c),
@@ -35,13 +35,13 @@ static inline void chunk_lights_clear(ecs* world, entity chunk) {
     if (!zox_has(chunk, LightOctree) || !zox_has(chunk, LightLock)) {
         return;
     }
-    zox_muter(chunk, LightOctree, lights);
-    zox_muter(chunk, LightLock, lock);
+    LightOctree* lights = zox_getm(chunk, LightOctree);
+    LightLock* lock = zox_getm(chunk, LightLock);
     spin_lock(&lock->value);
     lights->value = darklight;
     collapse_LightOctree(lights);
     if (zox_has(chunk, BlockLightOctree)) {     // blocks' light too: its emitters light it again
-        zox_muter(chunk, BlockLightOctree, block_lights);
+        BlockLightOctree* block_lights = zox_getm(chunk, BlockLightOctree);
         block_lights->value = darklight;
         collapse_BlockLightOctree(block_lights);
     }
@@ -57,7 +57,7 @@ void chunk_relight_from_neighbors(ecs* world, entity chunk) {
     const ChunkNeighbors* neighbors = zox_get(chunk, ChunkNeighbors);
     // sunlight from above: the chunk above's bottom row, at its own depth (the beam converts)
     const entity above = neighbors->value[direction_up];
-    SunlightQueue* sunlight_queue = zox_get_mut(chunk, SunlightQueue);
+    SunlightQueue* sunlight_queue = zox_getm(chunk, SunlightQueue);
     if (zox_valid(above) && zox_has(above, LightOctree)) {
         const LightOctree* lights = zox_get(above, LightOctree);
         const byte their_depth = zox_getv(above, NodeDepth);
@@ -90,7 +90,7 @@ void chunk_relight_from_neighbors(ecs* world, entity chunk) {
         spin_unlock(&sunlight_queue->lock);
     }
     // floods from each side: its border voxels, this chunk's at its depth, the sky's and blocks' light
-    LightQueue* light_queue = zox_get_mut(chunk, LightQueue);
+    LightQueue* light_queue = zox_getm(chunk, LightQueue);
     for (byte channel = zox_light_sky; channel <= zox_light_block; channel++)
     for (byte d = 0; d < 6; d++) {
         const entity neighbor = neighbors->value[d];

@@ -142,7 +142,7 @@ static void terminal_resize_event(iter* it) {
 }
 
 static void terminal_output(ecs* world, entity panel, const char* text) {
-    zox_muter(panel, TerminalHistory, history);
+    TerminalHistory* history = zox_getm(panel, TerminalHistory);
     const size_t length = strlen(text);
     if (length >= sizeof(history->value)) {
         return;

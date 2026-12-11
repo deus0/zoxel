@@ -20,7 +20,7 @@ static inline void set_position_rotation_scale2_recursive(
         zox_has(e, LocalLinePoints2))
     {
         const LocalLinePoints2* local_line = zox_get(e, LocalLinePoints2);
-        zox_mut_begin(e, LinePoints2, line);
+        LinePoints2* line = zox_getm(e, LinePoints2);
         line->start = float2_add(
             parent_position,
             float2_rotate(
@@ -64,7 +64,7 @@ static inline void set_position_rotation_scale2_recursive(
     float2 world_scale = float2_multiply(
         parent_scale,
         local_scale);
-    zox_mut_begin(e, Position2, old_position);
+    Position2* old_position = zox_getm(e, Position2);
     if (!float2_equals(world_position, old_position->value))
     {
         old_position->value = world_position;
@@ -76,20 +76,20 @@ static inline void set_position_rotation_scale2_recursive(
         }
     }
     if (zox_has(e, Rotation2)) {
-        zox_mut_begin(e, Rotation2, old_rotation);
+        Rotation2* old_rotation = zox_getm(e, Rotation2);
         if (world_rotation != old_rotation->value) {
             old_rotation->value = world_rotation;
             updated = 1;
         }
     }
     if (zox_has(e, Scale2)) {
-        zox_mut_begin(e, Scale2, scale);
+        Scale2* scale = zox_getm(e, Scale2);
         if (!float2_equals(scale->value, world_scale)) {
             scale->value = world_scale;
             updated = 1;
         }
     } else if (zox_has(e, Scale1)) {
-        zox_mut_begin(e, Scale1, scale);
+        Scale1* scale = zox_getm(e, Scale1);
         if (scale->value != world_scale.y) {
             scale->value = world_scale.y;
             updated = 1;

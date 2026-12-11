@@ -15,7 +15,7 @@ void set_font(ecs* world, entity e, const byte2* points, byte length) {
 }
 
 void set_font_direct(ecs* world, entity e, byte2* points, byte length) {
-    zox_muter(e, FontData, data);
+    FontData* data = zox_getm(e, FontData);
     dispose_FontData(data);
     data->length = length;
     data->value = points;

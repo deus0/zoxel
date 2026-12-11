@@ -29,7 +29,7 @@ void inspector_label_system(iter* it) {
             continue;
         }
         char* label = fetch_component_label(world, target->value, component->value);
-        zox_muter(text, TextData, text_data);
+        TextData* text_data = zox_getm(text, TextData);
         if (set_text_component(text_data, label)) {
             zox_add(text, Refresh);
         }

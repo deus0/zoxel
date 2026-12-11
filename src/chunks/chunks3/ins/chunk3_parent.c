@@ -33,7 +33,7 @@ entity spawn_chunk3_parent_chunk(ecs* world, entity prefab, entity parent, int3 
     const entity tilemap = zox_get_link(world, parent, Tilemap);
     const entity chunk = spawn_chunk3_textured(world, prefab, blocks, parent, tilemap, 0, position,
         zox_getv(parent, NodeDepth), zox_getv(parent, BlockScale), 0, render_depth);
-    int3_hashmap_add(zox_get_mut(parent, ChunkLinks)->value, position, chunk);
+    int3_hashmap_add(zox_getm(parent, ChunkLinks)->value, position, chunk);
     return chunk;
 }
 
@@ -79,13 +79,13 @@ entity spawn_chunk3_parent_colored_chunk(ecs* world, entity prefab, entity paren
         (position.z + 0.5f) * length * scale }));
     initialize_voxel_lock(world, e);
     zox_set_parent(world, e, parent);
-    int3_hashmap* chunks = zox_get_mut(parent, ChunkLinks)->value;
+    int3_hashmap* chunks = zox_getm(parent, ChunkLinks)->value;
     ChunkNeighbors neighbors = { 0 };
     for (byte d = 0; d < 6; d++) {
         const entity neighbor = int3_hashmap_get(chunks, move_position(position, d));
         if (zox_valid(neighbor)) {
             neighbors.value[d] = neighbor;
-            zox_get_mut(neighbor, ChunkNeighbors)->value[reverse_direction(d)] = e;
+            zox_getm(neighbor, ChunkNeighbors)->value[reverse_direction(d)] = e;
         }
     }
     zox_set_ptr(e, ChunkNeighbors, neighbors);

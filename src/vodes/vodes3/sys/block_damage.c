@@ -42,7 +42,7 @@ void block_damage_queue_system(iter* it) {
             byte3 position = update.position;
             entity chunk = e;
             // First check Vode:
-            zox_mut_begin(chunk, VoxelNode, root);
+            VoxelNode* root = zox_getm(chunk, VoxelNode);
             VoxelNode* leaf = open_VoxelNode(root, depth->value, position); //  getm
             // TODO: Subdivide Octree if not lowest level! we need it at lowest level for destruction
             if (!leaf) {
@@ -91,10 +91,9 @@ void block_damage_queue_system(iter* it) {
                     }
                     zox_delete(world_block);
                     dispose_node_link_VoxelNode(leaf);
-                    zox_mut_end(chunk, VoxelNode);
                 }
                 // finally remove from chunk
-                zox_muter(chunk, VoxelNodeQueue, queue);
+                VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
                 a_VoxelNodeQueue(queue, (VoxelNodeUpdate) {
                     .value = 0,
                     .position = position,
@@ -107,12 +106,11 @@ void block_damage_queue_system(iter* it) {
                     positionf, terrain_block_scale, block_crack_local(update.hit, positionf, terrain_block_scale),
                     update.normal);
                 link_node_VoxelNode(leaf, world_block);
-                zox_mut_end(chunk, VoxelNode);
                 if (dbg_log) {
                     zox_log("- New Block Health [%s]:%f", zox_get_name(world_block), block_health);
                 }
             } else if (is_block_health && zox_valid(health_stat)) {
-                zox_muter(health_stat, StatValue, health);
+                StatValue* health = zox_getm(health_stat, StatValue);
                 health->value = block_health;
                 // its cracks: a new one where it hit (unless one's near), their frame (block_health_event)
                 block_crack_hit(world, block_health_crack(world, world_block),

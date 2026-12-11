@@ -10,24 +10,12 @@ void system_name(iter* it) {\
     zox_sys_on_end(); \
 } zoxd_system(system_name);
 
-#define zox_reset_system(component_name) \
-    zox_set_system(component_name##ResetSystem, component_name, 1, 0)
-
 // This needs to update before EcsPreStore as that's when chunks terrain spawn
 #define zox_define_reset_system_pip(component_name, pip)    zox_system(component_name##ResetSystem, pip, [out] component_name)
-
-#define zox_define_reset_system(component_name) \
-    zox_define_reset_system_pip(component_name, zoxp_reset)
-
-#define zox_define_reset_system_pip2(system_name, component_name, pip) \
-    zox_system(system_name, pip, [out] component_name)
 
 
 // create systems that call function when state hits
 
-
-#define zox_define_system_state_event(system_name, pip, component, ...)\
-    zox_system(system_name##StateEventSystem, pip, [in] component, __VA_ARGS__)
 
 #define zox_define_system_state_event_1(system_name, pip, component, ...)\
     zox_system_1(system_name##StateEventSystem, pip, [in] component, __VA_ARGS__)

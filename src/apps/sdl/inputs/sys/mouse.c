@@ -78,8 +78,8 @@ void mouse_input_system(iter* it) {
                     SDL_Window* sdl_window = zox_getv(app, SDLWindow);
                     SDL_WarpMouseInWindow(sdl_window, position2.x, position2.y);
                 } else {
-                    zox_muter(e2, ZevicePointerPosition, position);
-                    zox_muter(e2, ZevicePointerDelta, delta);
+                    ZevicePointerPosition* position = zox_getm(e2, ZevicePointerPosition);
+                    ZevicePointerDelta* delta = zox_getm(e2, ZevicePointerDelta);
                     // no jump leaving or coming back into the window
                     byte hidden = int2_equals(mouse_position, int2_hidden) || int2_equals(position->value, int2_hidden);
 #ifdef zox_web
@@ -98,14 +98,14 @@ void mouse_input_system(iter* it) {
                 continue;  // does this break it?
             }
             if (zox_has(e2, ZevicePointer)) {
-                zox_muter(e2, ZevicePointer, clicker);
+                ZevicePointer* clicker = zox_getm(e2, ZevicePointer);
                 clicker->value = get_button_click_state(clicker->value, button_pressed_left);
                 if (dbg_log && clicker->value) {
                     zox_log("Mouse Left Clicked [%ix%i]", clicker->value);
                 }
                 // Mouse Pointer also has this
                 if (zox_has(e2, ZevicePointerRight)) {
-                    zox_muter(e2, ZevicePointerRight, clicker);
+                    ZevicePointerRight* clicker = zox_getm(e2, ZevicePointerRight);
                     clicker->value = get_button_click_state(clicker->value, button_pressed_right);
                     if (dbg_log && clicker->value) {
                         zox_log("Mouse Right Clicked [%ix%i]", clicker->value);
@@ -114,7 +114,7 @@ void mouse_input_system(iter* it) {
             }
             // can be both
             if (zox_has(e2, ZeviceWheel)) {
-                zox_muter(e2, ZeviceWheel, wheel);
+                ZeviceWheel* wheel = zox_getm(e2, ZeviceWheel);
                 const int2 mouse_wheel = zox_mouse_fake ? zox_mouse_fake_wheel : static_mouse_wheel;
                 if (!int2_equals(
                     mouse_wheel,

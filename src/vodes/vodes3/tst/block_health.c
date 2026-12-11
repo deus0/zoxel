@@ -174,7 +174,7 @@ byte zox_tst_block_health_ready(ecs* world) {
         const float scale = zox_getv(zox_tst_chunks_parent, BlockScale);
         const float3 center = local_block_position_to_real_position(zox_tst_bh_position, (int3) { 0, 1, 0 },
             terrain_depth, scale);
-        zox_muter(zox_tst_bh_chunk, BlockDamageQueue, queue);
+        BlockDamageQueue* queue = zox_getm(zox_tst_bh_chunk, BlockDamageQueue);
         a_BlockDamageQueue(queue, (BlockDamageUpdate) { .position = zox_tst_bh_position, .damage = 0.5f * least,
             .hit = float3_add(center, (float3) { 0, scale * 0.5f, 0 }), .normal = { 0, 1, 0 } });
         zox_tst_bh_stage = 1;

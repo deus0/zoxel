@@ -4,7 +4,7 @@ void set_children_render_disabled(
     byte disabled)
 {
     if (zox_has(e, Invisible)) {
-        zox_muter(e, Invisible, render_disabled);
+        Invisible* render_disabled = zox_getm(e, Invisible);
         render_disabled->value = disabled;
     }
     iter it2 = zox_children(world, e);

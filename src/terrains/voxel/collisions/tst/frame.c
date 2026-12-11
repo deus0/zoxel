@@ -88,7 +88,7 @@ static inline entity zox_tst_tc_spawn_chunk(ecs* world, int3_hashmap* chunks, co
     const entity chunk = zox_new();
     zox_set(chunk, NodeDepth, { zox_tst_tc_depth });
     zox_add(chunk, VoxelNode);
-    zox_muter(chunk, VoxelNode, node);
+    VoxelNode* node = zox_getm(chunk, VoxelNode);
     create_VoxelNode(node);
     const int length = 1 << zox_tst_tc_depth;
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
@@ -111,7 +111,7 @@ static inline entity zox_tst_tc_spawn_terrain(ecs* world, const int3* local_chun
     zox_set(block, BlockCollider, { zox_block_solid });
     const entity realm = zox_new();
     zox_add(realm, BlockLinks);
-    zox_muter(realm, BlockLinks, blocks);
+    BlockLinks* blocks = zox_getm(realm, BlockLinks);
     add_to_BlockLinks(blocks, block);
     const entity terrain = zox_new();
     zox_set(terrain, BlockScale, { zox_tst_tc_scale });
@@ -119,7 +119,7 @@ static inline entity zox_tst_tc_spawn_terrain(ecs* world, const int3* local_chun
     ChunkLinks chunk_links = { .value = create_int3_hashmap(64) };
     zox_set_ptr(terrain, ChunkLinks, chunk_links);
     zox_link(world, terrain, RealmLink, realm);
-    int3_hashmap* chunks = zox_get_mut(terrain, ChunkLinks)->value;
+    int3_hashmap* chunks = zox_getm(terrain, ChunkLinks)->value;
     for (int i = 0; i < count; i++) {
         zox_tst_tc_spawn_chunk(world, chunks, local_chunks[i], is_solid);
     }

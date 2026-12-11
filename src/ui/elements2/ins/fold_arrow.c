@@ -54,7 +54,7 @@ void set_fold_arrow(ecs* world, entity arrow, entity target, byte open, byte hid
         return;     // still spawning, with the texture it was spawned with
     }
     const TextureData* source = zox_get(fold_arrow_textures[!!open], TextureData);
-    zox_muter(image, TextureData, texture);
+    TextureData* texture = zox_getm(image, TextureData);
     const size_t bytes = source->length * sizeof(color);
     if (memcmp(texture->value, source->value, bytes)) {
         memcpy(texture->value, source->value, bytes);

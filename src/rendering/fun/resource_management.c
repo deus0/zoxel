@@ -19,7 +19,7 @@ static inline void zox_disposed_add(entity_array_d** list, entity e) {
     if (list) {\
         for (size_t list_i = 0; list_i < list->size; list_i++) {\
             const entity e = list->data[list_i];\
-            T* name = zox_valid(e) ? zox_get_mut(e, T) : NULL;\
+            T* name = zox_valid(e) ? zox_getm(e, T) : NULL;\
             if (!name) continue
 
 #define zox_disposed_end(list)\

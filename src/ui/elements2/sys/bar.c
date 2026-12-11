@@ -42,7 +42,7 @@ void elementbar_system(iter* it) {
             }
             continue;
         }
-        zox_muter(frontbar, LayoutSize, size);
+        LayoutSize* size = zox_getm(frontbar, LayoutSize);
         int new_size = (int) floor(parent_size->value.x * percentage->value);
         if (size->value.x != new_size) {
             size->value.x = new_size;

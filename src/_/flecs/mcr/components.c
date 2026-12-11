@@ -9,18 +9,9 @@
     } name; \
     zoxc_custom(name)
 
-#define zox_define_destruction(name)\
-    ecs_set_hooks(world, name, { .dtor = ecs_dtor(name) });
-
 #define zox_define_entity_parent_component2(name, ...)\
     zoxd(name)\
     zox_observe(on_destroyed##_##name, EcsOnRemove, __VA_ARGS__)
-
-#define zox_define_entity_parent_component(name) \
-    zox_define_entity_parent_component2(name, [out] name)
-
-#define zox_debug_component(T)\
-    zox_log(" + component [%s] > [%s]\n", #T, zox_get_name(T));
 
 #define zoxd_inherited(T) \
     ecs_add_pair(world, ecs_id(T), EcsOnInstantiate, EcsInherit)

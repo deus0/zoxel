@@ -4,12 +4,12 @@ void clear_animation_sequence(ecs *world, entity e) {
             zox_getn(e));
         return;
     }
-    zox_muter(e, AnimationSequence, animationSequence);
+    AnimationSequence* animationSequence = zox_getm(e, AnimationSequence);
     if (animationSequence->value) {
         clear_memory_component(AnimationSequence, animationSequence);
-        zox_muter(e, AnimationTimes, animationTimes);
+        AnimationTimes* animationTimes = zox_getm(e, AnimationTimes);
         clear_memory_component(AnimationTimes, animationTimes);
-        zox_muter(e, AnimationTargets, animationTargets);
+        AnimationTargets* animationTargets = zox_getm(e, AnimationTargets);
         clear_memory_component(AnimationTargets, animationTargets);
         zox_set(e, AnimationIndex, { 255 });
     }
@@ -63,9 +63,9 @@ void trigger_canvas_fade_transition(ecs* world, entity canvas, double fade_time,
     zox_set(e, AnimationDelay, { 0 });
     zox_set(e, Invisible, { 0 });
     // i should add multiple animationions as children or something
-    zox_muter(e, AnimationSequence, animationSequence);
-    zox_muter(e, AnimationTimes, animationTimes);
-    zox_muter(e, AnimationTargets, animationTargets);
+    AnimationSequence* animationSequence = zox_getm(e, AnimationSequence);
+    AnimationTimes* animationTimes = zox_getm(e, AnimationTimes);
+    AnimationTargets* animationTargets = zox_getm(e, AnimationTargets);
     resize_memory_component(AnimationSequence, animationSequence, byte, 3);
     resize_memory_component(AnimationTimes, animationTimes, double, 3);
     resize_memory_component(AnimationTargets, animationTargets, float, 3);

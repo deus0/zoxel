@@ -68,7 +68,7 @@ byte zox_tst_block_crack_light_ready(ecs* world) {
         const int last = octree_size(zox_getv(ray->chunk, NodeDepth)) - 1;
         byte3 beside = ray->positionl;
         beside.x = beside.x < last ? beside.x + 1 : beside.x - 1;
-        zox_muter(ray->chunk, VoxelNodeQueue, queue);
+        VoxelNodeQueue* queue = zox_getm(ray->chunk, VoxelNodeQueue);
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = glow, .position = beside });
         zox_tst_bcl_stage = 1;
         zox_tst_bcl_frames = 0;
@@ -84,7 +84,7 @@ byte zox_tst_block_crack_light_ready(ecs* world) {
             return 0;
         }
         const float least = 1;
-        zox_muter(zox_tst_bcl_chunk, BlockDamageQueue, queue);
+        BlockDamageQueue* queue = zox_getm(zox_tst_bcl_chunk, BlockDamageQueue);
         a_BlockDamageQueue(queue, (BlockDamageUpdate) { .position = zox_tst_bcl_position, .damage = 0.05f * least,
             .hit = ray ? ray->hit : float3_zero, .normal = ray ? ray->normal : float3_zero });
         zox_tst_bcl_stage = 2;

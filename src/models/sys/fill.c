@@ -45,7 +45,7 @@ void process_node_model_fill(ecs* world, entity node, entity vox, lint seed, byt
         zox_loge("fill type is out of bounds [%i]", fill_type, colors->length);
         fill_type = 0;
     }
-    zox_muter(vox, VoxelNode, voctree);
+    VoxelNode* voctree = zox_getm(vox, VoxelNode);
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
     const byte node_type = zox_getv(node, NodeType);

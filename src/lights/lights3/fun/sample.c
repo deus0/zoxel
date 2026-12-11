@@ -17,7 +17,7 @@ static inline float chunk_light_at(ecs* world, entity chunk, float3 position, by
     if (scale <= 0 || local.x < 0 || local.y < 0 || local.z < 0 || local.x >= size || local.y >= size || local.z >= size) {
         return -1;
     }
-    LightLock* lock = zox_mut(chunk, LightLock);
+    LightLock* lock = zox_getm(chunk, LightLock);
     spin_lock(&lock->value);
     const LightOctree* lights = chunk_lights(world, chunk, channel);
     const byte light = lights ? getv_LightOctree(lights, depth, (byte3) { local.x, local.y, local.z }) : 0;

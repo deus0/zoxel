@@ -14,7 +14,7 @@ void vox_file_load_system(iter* it) {
                 scale_vox_file(&data, powers_of_two[vox_import_depth - made_depth]);
             }
             set_vox_file(world, model, &data, 0, vox_model_scale);
-            zox_muter(model, VoxelNode, voxels);
+            VoxelNode* voxels = zox_getm(model, VoxelNode);
             optimize_reduce_VoxelNode(voxels);
             iter children = zox_children(world, model);
             while (zox_children_next(children)) {

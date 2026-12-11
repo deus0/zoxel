@@ -86,17 +86,17 @@ void text_update_system(iter* it) {
                 if (child_index >= glyphs_count) {
                     continue;
                 }
-                zox_mut_begin(e2, DataIndex, data_index);
+                DataIndex* data_index = zox_getm(e2, DataIndex);
                 uint new_data_index = child_index_to_text_array_index(
                     text->value,
                     text->length,
                     child_index);
                 data_index->value = new_data_index;
-                zox_mut_begin(e2, GlyphIndex, zigel_index);
+                GlyphIndex* zigel_index = zox_getm(e2, GlyphIndex);
                 byte new_index = text->value[new_data_index];
                 if (zigel_index->value != new_index) {
                     zigel_index->value = new_index;
-                    zox_muter(e2, GenerateTexture, generate);
+                    GenerateTexture* generate = zox_getm(e2, GenerateTexture);
                     generate->value = zox_generate_texture_run;
                     if (dbg_log) {
                         zox_log("+ Text [%s]:[%i] New [%i] Old [%i]",

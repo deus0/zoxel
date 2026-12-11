@@ -18,3 +18,13 @@
 
 #define zox_set_ptr(e, T, c) \
     ecs_set_ptr(world, e, T, &c)
+#define zox_modified(e, T) \
+    ecs_modified(world, e, T)
+
+// a component to change in place: T* name = zox_getm(e, T)
+#define zox_getm(e, T) \
+    ecs_get_mut(world, e, T)
+
+// sets a component's value in place (no set event): zox_setm(e, T, v)
+#define zox_setm(e, T, v) \
+    zox_getm(e, T)->value = v

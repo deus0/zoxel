@@ -36,11 +36,11 @@ void on_click_stat_plus(
     if (!zox_valid(points)) {
         return;
     }
-    StatValue* points_value = zox_mut(points, StatValue);
+    StatValue* points_value = zox_getm(points, StatValue);
     if (points_value->value < 1) {
         return;
     }
-    StatValue* attribute_value = zox_mut(attribute, StatValue);
+    StatValue* attribute_value = zox_getm(attribute, StatValue);
     points_value->value -= 1;
     attribute_value->value += 1;
     zox_add(points, Dirty);

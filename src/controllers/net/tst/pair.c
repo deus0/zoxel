@@ -38,7 +38,7 @@ static byte zox_tst_net_pair_place(ecs* world, entity player, int3 offset, int3*
     if (!zox_valid(chunk) || !zox_has(chunk, VoxelNodeQueue)) {
         return 0;
     }
-    zox_muter(chunk, VoxelNodeQueue, queue);
+    VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
     a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .position = local, .value = 1, .origin = zox_voxel_origin_player });
     *placed = block;
     return 1;

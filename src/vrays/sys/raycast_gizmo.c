@@ -69,7 +69,7 @@ void raycast_gizmo_system(iter* it) {
                 zox_link(world, e, Gizmo, gizmo);
                 zox_link(world, gizmo, GizmoOwnerLink, e);
             } else {
-                zox_muter(gizmo, Position3D, position3);
+                Position3D* position3 = zox_getm(gizmo, Position3D);
                 if (!float3_equals(position3->value, position)) {
                     position3->value = position;
                     if (dbg_log) {
@@ -80,9 +80,9 @@ void raycast_gizmo_system(iter* it) {
                     }
                 }
                 if (gizmo_type == 0) {
-                    zox_muter(gizmo, Rotation3D, rotation);
+                    Rotation3D* rotation = zox_getm(gizmo, Rotation3D);
                     rotation->value = quad_rotation;
-                    zox_muter(gizmo, QuadLineSize, scale);
+                    QuadLineSize* scale = zox_getm(gizmo, QuadLineSize);
                     scale->value = quad_scale;
                 } else {
                     // CubeLineSides
@@ -122,7 +122,7 @@ void raycast_gizmo_system(iter* it) {
         }
         if (ray_hit != rayhit_terrain) {
             if (zox_valid(gizmo)) {
-                zox_muter(gizmo, Position3D, position);
+                Position3D* position = zox_getm(gizmo, Position3D);
                 if (!float3_equals(position->value, hide_position)) {
                     position->value = hide_position;
                     if (dbg_log) {

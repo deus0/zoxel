@@ -6,7 +6,7 @@
 #ifdef zox_tests
 static void capture_test_mesh_border(ecs* world, entity e, const VoxelNode* voxels, VoxelNodeLock* voxels_lock, byte depth) {
     // Store the voxels used by this build. The live tree may change while its old mesh still draws.
-    TestMeshBorder* border = zox_get_mut(e, TestMeshBorder);
+    TestMeshBorder* border = zox_getm(e, TestMeshBorder);
     const int length = 1 << depth;
     resize_TestMeshBorder(border, 6 * length * length);
     if (border->length != 6 * length * length) {
@@ -223,7 +223,7 @@ void chunk_textured_build_system(iter* it) {
             tilemap_cache = tilemap;
         }
         const VoxelNode* voxels = zox_get(chunk, VoxelNode);
-        VoxelNodeLock* voxels_lock = zox_mut(chunk, VoxelNodeLock);
+        VoxelNodeLock* voxels_lock = zox_getm(chunk, VoxelNodeLock);
         float block_scale = get_chunk_scale(
             depth->value,
             terrain_depth,

@@ -43,7 +43,7 @@ void stat_regen_system(iter* it) {
             continue;
         }
         const float max = zox_getv(stat, StatValueMax);
-        StatValue* value = zox_mut(stat, StatValue);
+        StatValue* value = zox_getm(stat, StatValue);
         if (!value ||
             value->value >= max)
         {

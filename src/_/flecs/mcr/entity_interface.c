@@ -50,14 +50,6 @@
 extern unsigned char is_warn_capacity;
 extern unsigned int zox_children_capacity;
 
-#define zox_children_by_id(e, T) \
-    ecs_query_iter(world, ecs_query(world, { \
-        .terms = { \
-            { ecs_pair(zox_parent_query_id, e) }, \
-            { ecs_id(T) } \
-        } \
-    }))
-
 #define zox_query_next(it) \
     ecs_query_next(&it)
 

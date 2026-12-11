@@ -27,7 +27,7 @@ void link_feed_forward_system(iter* it) {
         if (neuron_b) {
             // const float weighted_signal = sigmoid((signal->value + 0.1f) * weight->value);
             const float weighted_signal = signal->value * weight->value;
-            Signal *neuron_signal = zox_get_mut(neuron_b, Signal);
+            Signal *neuron_signal = zox_getm(neuron_b, Signal);
             neuron_signal->value += weighted_signal;
             if (zox_has(neuron_b, OutputNeuron)) reached_end = 1;
 #ifdef zox_log_neurals

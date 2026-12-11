@@ -43,11 +43,11 @@ void apply_attribute_bonus(
             if (delta == 0) {
                 continue;
             }
-            StatValue* value = zox_mut(stat, StatValue);
+            StatValue* value = zox_getm(stat, StatValue);
             if (zox_has(stat, StatState) &&
                 zox_has(stat, StatValueMax))
             {
-                StatValueMax* max = zox_mut(stat, StatValueMax);
+                StatValueMax* max = zox_getm(stat, StatValueMax);
                 max->value += delta;
                 value->value += delta;
                 if (value->value > max->value) {

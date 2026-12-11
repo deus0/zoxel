@@ -19,12 +19,6 @@
         zox_delete(e)\
     }
 
-#define zox_delete_and_set(e)\
-    if (e) {\
-        zox_delete(e)\
-        e = 0;\
-    }
-
 // Queues changes until zox_defer_end, like inside a system (tests use it to batch like the game does)
 //  - world becomes its first stage, so zox_ calls in between are queued, zox_defer_end merges them
 #define zox_defer_begin()\

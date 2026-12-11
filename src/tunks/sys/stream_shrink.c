@@ -32,7 +32,7 @@ void tunk2_death_system(iter* it) {
             continue;
         }
         // Remove Chunks too
-        zox_muter(terrain, ChunkLinks, chunks);
+        ChunkLinks* chunks = zox_getm(terrain, ChunkLinks);
         for (int k = 0; k < stack->length; k++) {
             const int j = k - stack->length / 2;
             entity chunk = stack->value[k];
@@ -48,7 +48,7 @@ void tunk2_death_system(iter* it) {
             zox_delete(chunk);
         }
         // remove from hash - can i do this better?
-        zox_muter(terrain, TunkLinks, tunks);
+        TunkLinks* tunks = zox_getm(terrain, TunkLinks);
         int2_hashmap_remove(tunks->value, position->value);
         zox_delete(e);
         // zox_log("Deleted Tunk2 [%ix%i]", position->value.x, position->value.y);

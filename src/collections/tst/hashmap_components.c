@@ -29,7 +29,7 @@ static inline void zox_tst_hashmap_component_round(ecs* world) {
 
     zox_clone(source);
     const entity clone = e;
-    int_hashmap_remove(zox_get_mut(source, hashmap_component_test)->value, 10);
+    int_hashmap_remove(zox_getm(source, hashmap_component_test)->value, 10);
     const int_hashmap* cloned = zox_getv(clone, hashmap_component_test);
     zox_tst_check(cloned && int_hashmap_get(cloned, 10) == 100,
         "removing an original's key changed its clone");

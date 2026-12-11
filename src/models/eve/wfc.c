@@ -32,7 +32,7 @@ void process_node_model_wfc(ecs* world, entity node, entity source, entity model
     if (!wfc_generate(source_grid, source_size, grid, size, seed, zox_getv(node, WfcRules), wfc_patch_size)) {
         zox_logw("[wfc] no model from [%s] in [%ix%ix%i] for seed [%u]", zox_getn(source), size.x, size.y, size.z, seed);
     }
-    zox_muter(model, VoxelNode, tree);
+    VoxelNode* tree = zox_getm(model, VoxelNode);
     spinlock* write_lock = zox_octree_lock(world, model);
     zox_octree_lock_begin(write_lock);
     for (int z = 0; z < size.z; z++)
@@ -45,7 +45,7 @@ void process_node_model_wfc(ecs* world, entity node, entity source, entity model
     }
     zox_octree_lock_end(write_lock);
     const ColorRGBs* source_colors = zox_get(source, ColorRGBs);
-    zox_muter(model, ColorRGBs, colors);
+    ColorRGBs* colors = zox_getm(model, ColorRGBs);
     resize_ColorRGBs(colors, source_colors->length);
     memcpy(colors->value, source_colors->value, source_colors->length * sizeof(color_rgb));
     free(source_grid);

@@ -67,7 +67,7 @@ static inline void fetch_nearby_voxels(
             continue;
         }
         voxels[i] = zox_get(chunk, VoxelNode);
-        VoxelNodeLock* lock = zox_mut(chunk, VoxelNodeLock);
+        VoxelNodeLock* lock = zox_getm(chunk, VoxelNodeLock);
         locks[i] = &(lock->value);
     }
 }
@@ -86,7 +86,7 @@ static inline void fetch_nearby_lights(
             continue;
         }
         lights[i] = zox_get(chunk, LightOctree);
-        LightLock* lock = zox_mut(chunk, LightLock);
+        LightLock* lock = zox_getm(chunk, LightLock);
         locks[i] = &(lock->value);
     }
 }

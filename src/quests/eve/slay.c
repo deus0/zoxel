@@ -11,7 +11,7 @@ void check_quest_slay(
         return;
     }
     if (target == meta) {
-        zox_muter(quest, QuestValue, value);
+        QuestValue* value = zox_getm(quest, QuestValue);
         const QuestTarget* target_value = zox_get(quest, QuestTarget);
         if (value->value < target_value->value) {
             value->value++;

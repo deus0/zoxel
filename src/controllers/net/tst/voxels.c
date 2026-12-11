@@ -99,7 +99,7 @@ byte zox_tst_network_voxels_ready(ecs* world) {
             zox_tst_waiting = "the explicit chunk's edit queue";
             return 0;
         }
-        zox_muter(chunk, VoxelNodeQueue, queue);
+        VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .position = local, .value = zox_tst_net_voxels_value,
             .origin = zox_voxel_origin_player });
         zox_tst_net_voxels_stage = 4;

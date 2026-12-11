@@ -13,15 +13,15 @@ entity spawn_binary_brain(ecs* world, entity genome_entity) {
     zox_link(world, brain, GenomeLink, genome_entity);
     entity output = spawn_neuron(world, prefab_neuron, brain, (float2) { 1, 0 });
     zox_add(output, OutputNeuron);
-    BrainOutputs* outputs = zox_get_mut(brain, BrainOutputs);
+    BrainOutputs* outputs = zox_getm(brain, BrainOutputs);
     resize_BrainOutputs(outputs, 1);
     if (outputs->length != 1) {
         zox_delete(brain);
         return 0;
     }
     outputs->value[0] = output;
-    BrainInputs* inputs = zox_get_mut(brain, BrainInputs);
-    BrainLinks* links = zox_get_mut(brain, BrainLinks);
+    BrainInputs* inputs = zox_getm(brain, BrainInputs);
+    BrainLinks* links = zox_getm(brain, BrainLinks);
     resize_BrainInputs(inputs, count);
     resize_BrainLinks(links, count);
     if (inputs->length != count || links->length != count) {
@@ -58,7 +58,7 @@ void binary_brain_reinforce(ecs* world, entity brain, const float* sensors,
     const BrainLinks* links = zox_get(brain, BrainLinks);
     const float update = rate * reward * (action - probability);
     for (int i = 0; i < links->length; i++) {
-        Weight* weight = zox_get_mut(links->value[i], Weight);
+        Weight* weight = zox_getm(links->value[i], Weight);
         weight->value = clampf(weight->value + update * sensors[i], -8, 8);
     }
 }

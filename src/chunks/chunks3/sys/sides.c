@@ -191,7 +191,7 @@ static inline void chunk3_unload(ecs* world, entity chunk, ChunkLinks* links, in
         if ((column && (d == direction_up || d == direction_down)) || !zox_valid(neighbor)) {
             continue;
         }
-        zox_muter(neighbor, ChunkNeighbors, back);
+        ChunkNeighbors* back = zox_getm(neighbor, ChunkNeighbors);
         if (back->value[reverse_direction(d)] == chunk) {
             back->value[reverse_direction(d)] = 0;
             chunk_meshes_rebuild(world, neighbor);

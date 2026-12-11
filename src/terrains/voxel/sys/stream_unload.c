@@ -23,7 +23,7 @@ void tunk_unload_system(iter* it) {
             zox_delete(e);
             continue;
         }
-        zox_muter(terrain, ChunkLinks, chunks);
+        ChunkLinks* chunks = zox_getm(terrain, ChunkLinks);
         for (int k = 0; k < stack->length; k++) {
             const entity chunk = stack->value[k];
             if (!zox_valid(chunk)) {
@@ -33,7 +33,7 @@ void tunk_unload_system(iter* it) {
             chunk3_unload(world, chunk, chunks, (int3) { position->value.x, k - stack->length / 2, position->value.y }, 1);
             deleted++;
         }
-        zox_muter(terrain, TunkLinks, tunks);
+        TunkLinks* tunks = zox_getm(terrain, TunkLinks);
         int2_hashmap_remove(tunks->value, position->value);
         zox_delete(e);
     }

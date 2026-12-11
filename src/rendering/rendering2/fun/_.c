@@ -13,9 +13,9 @@ void gpu_restore_rendering2(ecs* world) {
     zox_gpu_relocate(MaterialTextured2D);
     zox_each_begin(MaterialBlur);
         const MaterialGPULink* material = zox_get(e, MaterialGPULink);
-        MaterialVignette* vignette = zox_get_mut(e, MaterialVignette);
-        MaterialTint* tint = zox_get_mut(e, MaterialTint);
-        MaterialLids* lids = zox_get_mut(e, MaterialLids);
+        MaterialVignette* vignette = zox_getm(e, MaterialVignette);
+        MaterialTint* tint = zox_getm(e, MaterialTint);
+        MaterialLids* lids = zox_getm(e, MaterialLids);
         if (!material || !material->value || !vignette || !tint || !lids) continue;
         zox_each_o(MaterialBlur, blur);
         blur->value = zox_gpu_get_material_property(material->value, "blur");

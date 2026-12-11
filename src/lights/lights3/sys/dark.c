@@ -404,7 +404,7 @@ void dark_light_system(iter* it) {
         fetch_neightbor_dark_queues(world, neighbors, n_dark_queues);
         byte dirty = 0;
         entity chunkd = neighbors->value[direction_down];
-        DarkQueue* dark_queued = zox_valid(chunkd) ? zox_gett_mut(chunkd, DarkQueue) : NULL;
+        DarkQueue* dark_queued = zox_valid(chunkd) ? zox_getm(chunkd, DarkQueue) : NULL;
         while (dark_queue->count) {
             DarkUpdate update = remove_DarkQueue(dark_queue);
             darkened++;
@@ -499,7 +499,6 @@ void dark_light_system(iter* it) {
                 }
             }
         }
-        zox_mut_end(chunkd, DarkQueue);
         if (dirty) {
             light_node_dirty->value = zox_dirty_trigger;
             /*zox_sys_world();

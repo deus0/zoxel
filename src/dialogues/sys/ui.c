@@ -43,7 +43,7 @@ void dialogue_speech_system(iter* it) {
         // said in the speaker's voice (the npc, not the player)
         zox_set_link(world, text_ui, SpeakerLink, get_speaker_b(world, e));
         zox_setv(text_ui, VoiceIndex, 0);
-        zox_muter(text_ui, TextData, text_data);
+        TextData* text_data = zox_getm(text_ui, TextData);
         resize_TextData(text_data, 0);
         zox_add(text_ui, Refresh);
         zox_setv(text_ui, AnimateTextBegin, zox_current_time);

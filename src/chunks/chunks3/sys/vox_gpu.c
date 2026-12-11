@@ -288,11 +288,11 @@ uint vox_gpu_mesh(ecs* world, entity vox, byte depth, byte kind, guint2 mesh, gu
 
 // a gpu mesh's count buffers and fence (MeshCommandGPULink, MeshFence) for greedy meshing, NULL without them
 static inline guint2* vox_gpu_command_of(ecs* world, entity e) {
-    return zox_has(e, MeshCommandGPULink) ? &zox_get_mut(e, MeshCommandGPULink)->value : NULL;
+    return zox_has(e, MeshCommandGPULink) ? &zox_getm(e, MeshCommandGPULink)->value : NULL;
 }
 
 static inline ulong* vox_gpu_fence_of(ecs* world, entity e) {
-    return zox_has(e, MeshFence) ? &zox_get_mut(e, MeshFence)->value : NULL;
+    return zox_has(e, MeshFence) ? &zox_getm(e, MeshFence)->value : NULL;
 }
 
 // is a mesh's count coming back (greedy: its faces merged, vox_gpu_count_system reads it)
@@ -471,10 +471,10 @@ void chunk_colors_gpu_system(iter* it) {
             if (shell_mesh.x && shell_mesh.y && shell_colors) {
                 faces = vox_gpu_mesh_tree(voxels, noctrees, palette, glows, materials, ndepth->value, depth,
                     zox_block_material_liquid, csize->value, scale->value, shell_mesh, shell_colors,
-                    &zox_get_mut(shell, MeshFaceRoom)->value, bounds, NULL, NULL, vox_gpu_command_of(world, shell),
+                    &zox_getm(shell, MeshFaceRoom)->value, bounds, NULL, NULL, vox_gpu_command_of(world, shell),
                     vox_gpu_fence_of(world, shell));
-                vox_gpu_meshed(world, shell, faces, bounds, zox_get_mut(shell, MeshRenderCount),
-                    zox_get_mut(shell, MeshVertices));
+                vox_gpu_meshed(world, shell, faces, bounds, zox_getm(shell, MeshRenderCount),
+                    zox_getm(shell, MeshVertices));
             }
         }
         zox_unlock_voxel_trees(locked, locked_count);

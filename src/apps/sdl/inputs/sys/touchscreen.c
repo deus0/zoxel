@@ -56,13 +56,13 @@ byte sdl_extract_finger(ecs *world, int2 screen_size, entity e, byte dbg_log) {
         }
         return 0;
     } else if (devices_get_pressed_last_frame(clicked)) {
-        zox_muter(e, ZevicePointer, clickedm);
+        ZevicePointer* clickedm = zox_getm(e, ZevicePointer);
         devices_set_pressed_last_frame(&clickedm->value, 0);
         if (dbg_log) {
             zox_log("Finger Pressed Last, Last Frame [%s]", zox_getn(e));
         }
     } else if (devices_get_pressed_this_frame(clicked)) {
-        zox_muter(e, ZevicePointer, clickedm);
+        ZevicePointer* clickedm = zox_getm(e, ZevicePointer);
         devices_set_pressed_this_frame(&clickedm->value, 0);
         devices_set_pressed_last_frame(&clickedm->value, 1);
         if (dbg_log) {
@@ -73,7 +73,7 @@ byte sdl_extract_finger(ecs *world, int2 screen_size, entity e, byte dbg_log) {
     zox_touch_finger finger_data;
     zox_touch_finger* finger = find_finger(zevice_id, &finger_data) ? &finger_data : NULL;
     if (!finger) {
-        zox_muter(e, ZevicePointer, clickedm);
+        ZevicePointer* clickedm = zox_getm(e, ZevicePointer);
         clickedm->value = 0;
         devices_set_released_this_frame(&clickedm->value, 1);
         if (dbg_log) {
@@ -81,8 +81,8 @@ byte sdl_extract_finger(ecs *world, int2 screen_size, entity e, byte dbg_log) {
         }
         return 1;
     }
-    zox_muter(e, ZevicePointerPosition, position);
-    zox_muter(e, ZevicePointerDelta, delta);
+    ZevicePointerPosition* position = zox_getm(e, ZevicePointerPosition);
+    ZevicePointerDelta* delta = zox_getm(e, ZevicePointerDelta);
     int2 new_position = (int2) { (int) (finger->x * screen_size.x), (int) (finger->y * screen_size.y) };
     int2_flip_y(&new_position, screen_size);
     if (!int2_equals(position->value, int2_hidden)) {

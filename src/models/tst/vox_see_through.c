@@ -31,7 +31,7 @@ static inline void zox_tst_vst_spawn(ecs* world) {
     const byte depth = 4;
     const int length = octree_size(depth);
     zox_tst_vst_model = spawn_vox_lods(world, 0, "see_through", depth, NULL);
-    VoxelNode* voxels = zox_get_mut(zox_tst_vst_model, VoxelNode);
+    VoxelNode* voxels = zox_getm(zox_tst_vst_model, VoxelNode);
     const float c = (length - 1) * 0.5f;
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         const float d = sqrtf((x - c) * (x - c) + (y - c) * (y - c) + (z - c) * (z - c));

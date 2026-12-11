@@ -46,7 +46,7 @@ void limit_element(ecs *world, entity e) {
     if (!zox_valid(e) || !zox_has(e, LayoutPosition) || !zox_has(e, LayoutConstraints)) {
         return;
     }
-    zox_muter(e, LayoutPosition, pixel_position);
+    LayoutPosition* pixel_position = zox_getm(e, LayoutPosition);
     int4 drag_bounds = zox_getv(e, LayoutConstraints);
     bound_position2(&pixel_position->value, drag_bounds);
 }

@@ -29,7 +29,7 @@
         }
 #endif
         // remove from hash - can i do this better?
-        zox_muter(terrain, ChunkLinks, chunks);
+        ChunkLinks* chunks = zox_getm(terrain, ChunkLinks);
         int3_hashmap_remove(chunks->value, position->value);
         zox_delete(e);
     }

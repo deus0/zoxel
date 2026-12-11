@@ -194,7 +194,7 @@ void set_element_dragged(
     if (ui_disabled(world, e)) {
         return;     // greyed: not dragged (a disabled slider's handle), as it isn't clicked
     }
-    DraggableState* state = zox_get_mut(e, DraggableState);
+    DraggableState* state = zox_getm(e, DraggableState);
     if (!state->value) {
         state->value = drag_mode;
         zox_link(world, e, DraggerLink, dragger);

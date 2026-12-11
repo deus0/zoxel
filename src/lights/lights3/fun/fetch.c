@@ -38,7 +38,7 @@ void fetch_neightbor_propogation_queues(ecs* world,
     for (int i = 0; i < 6; i++) {
         const entity e = neighbors->value[i];
         if (zox_valid(e)) {
-            queues[i] = zox_gett_mut(e, LightQueue);
+            queues[i] = zox_getm(e, LightQueue);
         } else {
             queues[i] = NULL;
         }
@@ -53,7 +53,7 @@ void fetch_neighbors_sunlight_queues(
     for (int i = 0; i < 6; i++) {
         entity e = neighbors[i];
         if (zox_valid(e)) {
-            queues[i] = zox_gett_mut(e, SunlightQueue);
+            queues[i] = zox_getm(e, SunlightQueue);
         } else {
             queues[i] = NULL;
         }
@@ -68,7 +68,7 @@ void fetch_neightbor_dark_queues(
     for (int i = 0; i < 6; i++) {
         entity e = neighbors->value[i];
         if (zox_valid(e)) {
-            queues[i] = zox_gett_mut(e, DarkQueue);
+            queues[i] = zox_getm(e, DarkQueue);
         } else {
             queues[i] = NULL;
         }
@@ -84,7 +84,7 @@ void fetch_neighbors_light_locks(
         entity e = neighbors[i];
         locks[i] = zox_valid(e) &&
             zox_has(e, LightLock) ?
-                &(zox_mut(e, LightLock)->value) :
+                &(zox_getm(e, LightLock)->value) :
                 NULL;
     }
 }

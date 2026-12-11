@@ -80,7 +80,7 @@ static byte zox_tst_home_ground_ready(ecs* world) {
             const entity current = spawn_region(world, prefab_region, zox_tst_hg_terrain, 666 + x * 31 + y, region_position,
                 int2_one, int2_scale1(region_position, length * region_dividor), int2_single(length * region_dividor));
             zox_setv(current, GenerateRegion, 0);
-            int2_hashmap_add(zox_get_mut(zox_tst_hg_terrain, RegionLinks)->value, region_position, current);
+            int2_hashmap_add(zox_getm(zox_tst_hg_terrain, RegionLinks)->value, region_position, current);
             if (!x && !y) {
                 region = current;
             }

@@ -4,11 +4,11 @@ void build_brain_test(ecs *world, const entity e, const int2 size) {
     int total_connections = connections_per_layer * (size.x - 1);
     int children_length = neurons_per_layer * size.x + total_connections;
     entity* spawned = zox_malloc(children_length * sizeof(entity));  // in spawn order: neurons, then their links
-    BrainInputs *brain_inputs = zox_get_mut(e, BrainInputs);
+    BrainInputs *brain_inputs = zox_getm(e, BrainInputs);
     resize_memory_component(BrainInputs, brain_inputs, entity, neurons_per_layer);
-    BrainOutputs *brain_outputs = zox_get_mut(e, BrainOutputs);
+    BrainOutputs *brain_outputs = zox_getm(e, BrainOutputs);
     resize_memory_component(BrainOutputs, brain_outputs, entity, neurons_per_layer);
-    BrainLinks *brain_links = zox_get_mut(e, BrainLinks);
+    BrainLinks *brain_links = zox_getm(e, BrainLinks);
     resize_memory_component(BrainLinks, brain_links, entity, total_connections);
     int k = 0; // total index for child
     int l = 0; // link array index

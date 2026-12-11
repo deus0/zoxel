@@ -6,11 +6,7 @@ void zox_log_prefix(const char*, const char*, const char*, ...);
 
 #define zox_log_colors_reset    "\x1b[0m"
 #define zox_log_colors_red      "\x1b[31m"
-#define zox_log_colors_green    "\x1b[32m"
 #define zox_log_colors_yellow   "\x1b[33m"
-#define zox_log_colors_blue     "\x1b[34m"
-#define zox_log_colors_cyan     "\x1b[36m"
-
 #ifdef zox_logs
 
     #define zox_log(...) \

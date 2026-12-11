@@ -44,7 +44,7 @@ void text_fit_system(iter* it) {
             if (anchor != 0.5f && zox_has(e, LayoutPosition)) {
                 const int before = calculate_zext_size(text->value, text->length, font_size->value, padding->value, default_line_padding).x;
                 const int after = calculate_zext_size(text->value, text->length, fits, padding->value, default_line_padding).x;
-                zox_muter(e, LayoutPosition, position);
+                LayoutPosition* position = zox_getm(e, LayoutPosition);
                 position->value.x += (anchor < 0.5f ? 1 : -1) * (after - before) / 2;
                 zox_add(e, LayoutSizeDirty);
             }

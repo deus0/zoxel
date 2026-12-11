@@ -10,7 +10,7 @@ static void capsule_mesh_event(iter* it) {
         zox_sys_i(RadiusFloat, radius);
         zox_sys_i(HeightFloat, height);
         zox_sys_i(ColorRGB, tint);
-        build_capsule_mesh(zox_get_mut(e, MeshVertices), zox_get_mut(e, MeshIndicies), zox_get_mut(e, MeshColors),
+        build_capsule_mesh(zox_getm(e, MeshVertices), zox_getm(e, MeshIndicies), zox_getm(e, MeshColors),
             radius->value, height->value, capsule_mesh_segments, tint->value);
         zox_add(e, MeshDirty);
     }

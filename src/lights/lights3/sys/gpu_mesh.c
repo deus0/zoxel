@@ -95,7 +95,7 @@ static inline guint chunk_gpu_tilemap_uvs(ecs* world, entity tilemap) {
         return 0;
     }
     const guint buffer = zox_gpu_storage_buffer(uvs->length * sizeof(float2), uvs->value);
-    zox_get_mut(tilemap, TilemapUVsGPULink)->value = buffer;
+    zox_getm(tilemap, TilemapUVsGPULink)->value = buffer;
     return buffer;
 }
 
@@ -114,8 +114,8 @@ static inline guint chunk_gpu_terrain(ecs* world, entity terrain, guint2* grid) 
         return 0;
     }
     *grid = (guint2) { zox_gpu_storage_buffer(zox_chunk_gpu_grid_bytes, NULL), zox_gpu_storage_buffer(zox_chunk_gpu_grid_bytes, NULL) };
-    zox_get_mut(terrain, ComputeGPULink)->value = program;
-    zox_get_mut(terrain, GridGPULink)->value = *grid;
+    zox_getm(terrain, ComputeGPULink)->value = program;
+    zox_getm(terrain, GridGPULink)->value = *grid;
     zox_setv(terrain, MaterialGPULink, gpu_mesh_textured_program());
     return program;
 }
@@ -128,7 +128,7 @@ static inline void smooth_grid_drawn_depths(ecs* world, smooth_grid* grid, const
     grid->use_neighbor_depths = 1;
     const MeshBorderDepths* planned = zox_valid(mesh) && zox_has(mesh, MeshBorderDepths) ? zox_get(mesh, MeshBorderDepths) : NULL;
     // what it read beside it (MeshBuiltBorder, sys/border_heal.c)
-    MeshBuiltBorder* built = zox_valid(mesh) && zox_has(mesh, MeshBuiltBorder) ? zox_get_mut(mesh, MeshBuiltBorder) : NULL;
+    MeshBuiltBorder* built = zox_valid(mesh) && zox_has(mesh, MeshBuiltBorder) ? zox_getm(mesh, MeshBuiltBorder) : NULL;
     if (built) {
         memset(built->value, chunk_side_open, sizeof(built->value));
     }
@@ -310,7 +310,7 @@ static void capture_test_gpu_mesh_border(ecs* world, entity e, byte depth, const
         return;
     }
     const int size = octree_size(depth);
-    TestMeshBorder* border = zox_get_mut(e, TestMeshBorder);
+    TestMeshBorder* border = zox_getm(e, TestMeshBorder);
     resize_TestMeshBorder(border, 6 * size * size);
     if (border->length != 6 * size * size) {
         return;

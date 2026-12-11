@@ -10,7 +10,7 @@ static void zox_tst_low_lod_coarsen(ecs* world, entity terrain) {
     if (!zox_valid(chunk)) {
         return;
     }
-    VoxelNode* node = zox_get_mut(chunk, VoxelNode);
+    VoxelNode* node = zox_getm(chunk, VoxelNode);
     close_VoxelNode(node);
     create_VoxelNode(node);
     const byte depth = 2;

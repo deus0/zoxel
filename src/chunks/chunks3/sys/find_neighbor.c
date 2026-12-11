@@ -25,7 +25,7 @@ void chunk_neighbors_system(iter* it) {
             continue;
         }
         // link up neighbors if they need to be
-        zox_muter(terrain, ChunkLinks, chunks);
+        ChunkLinks* chunks = zox_getm(terrain, ChunkLinks);
         // Just reversing directions
         const byte neighbor_indexes[] = { 1, 0, 3, 2, 5, 4 };
         for (byte j = 0; j < chunk_neighbors_length; j++) {
@@ -53,7 +53,7 @@ void chunk_neighbors_system(iter* it) {
             chunk_meshes_rebuild(world, e);
             chunk_meshes_rebuild(world, neighbor);
             // we can add ourself to the neighbor here
-            byte neighbor_index = neighbor_indexes[j];zox_muter(neighbor, ChunkNeighbors, neighbor_neighbors);
+            byte neighbor_index = neighbor_indexes[j];ChunkNeighbors* neighbor_neighbors = zox_getm(neighbor, ChunkNeighbors);
             entity old_neighbors_neighbor =
                 neighbor_neighbors->value[neighbor_index];
             if (!zox_valid(old_neighbors_neighbor)) {

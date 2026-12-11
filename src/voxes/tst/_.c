@@ -16,7 +16,7 @@ extern entity get_linked_terrain(ecs*, entity);
                 entity chunk = pair->value;
                 if (zox_valid(chunk)) {
                     int3 position = zox_getv(chunk, ChunkPosition);
-                    zox_muter(chunk, VoxelNode, node);
+                    VoxelNode* node = zox_getm(chunk, VoxelNode);
                     load_chunk(world, position, node);
                     // make sure flagged
                     zox_set(chunk, VoxelNodeEdited, { 1 });

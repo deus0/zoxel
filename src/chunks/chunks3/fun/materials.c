@@ -125,7 +125,7 @@ static inline byte chunk_mesh_material_mask(ecs* world, entity chunk) {
     }
     byte table[256];
     get_block_materials(world, zox_get_link(world, chunk, BlockManagerLink), table);
-    spinlock* lock = zox_has(chunk, VoxelNodeLock) ? &zox_mut(chunk, VoxelNodeLock)->value : NULL;
+    spinlock* lock = zox_has(chunk, VoxelNodeLock) ? &zox_getm(chunk, VoxelNodeLock)->value : NULL;
     if (lock) {
         spin_lock(lock);
     }
@@ -193,7 +193,7 @@ static inline byte get_chunk_sides(ecs* world, entity chunk, byte depth, byte3 p
     }
     byte materials[256];
     get_block_materials(world, zox_get_link(world, chunk, BlockManagerLink), materials);
-    spinlock* lock = &(zox_mut(chunk, VoxelNodeLock)->value);
+    spinlock* lock = &(zox_getm(chunk, VoxelNodeLock)->value);
     spin_lock(lock);
     const byte voxel = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, position);
     spin_unlock(lock);
@@ -214,7 +214,7 @@ static inline byte get_chunk_sides(ecs* world, entity chunk, byte depth, byte3 p
             }
             n = (int3) { (n.x + length) % length, (n.y + length) % length, (n.z + length) % length };
         }
-        spinlock* holder_lock = &(zox_mut(holder, VoxelNodeLock)->value);
+        spinlock* holder_lock = &(zox_getm(holder, VoxelNodeLock)->value);
         spin_lock(holder_lock);
         const byte other = getv_VoxelNode(zox_get(holder, VoxelNode), depth, (byte3) { n.x, n.y, n.z });
         spin_unlock(holder_lock);

@@ -42,7 +42,7 @@ static byte zox_tst_texture_update_ready(ecs* world) {
         }
         zox_tst_ui_capture("before.bmp");
     } else if (zox_tst_texture_step == 2) {
-        zox_muter(zox_tst_texture_button, TextureData, data);
+        TextureData* data = zox_getm(zox_tst_texture_button, TextureData);
         zox_tst_texture_updates++;
         const color next = zox_tst_texture_updates & 1 ? zox_tst_ui_green : zox_tst_ui_red;
         for (int i = 0; i < data->length; i++) {

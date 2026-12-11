@@ -28,7 +28,7 @@ void process_node_model_sprinkle(ecs* world, entity node, entity vox, lint seed,
     // Count is the most: each model rolls two thirds to all of it, so variants differ in how many too
     const int fewest = (2 * count + 2) / 3;
     count = fewest + (int) (seed_rand(node_seed + 101) % (uint) (count - fewest + 1));
-    zox_muter(vox, VoxelNode, voctree);
+    VoxelNode* voctree = zox_getm(vox, VoxelNode);
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
     // a dot is one voxel at the node's depth (NodeDepth), else one of the model's

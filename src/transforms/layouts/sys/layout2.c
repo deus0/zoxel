@@ -67,7 +67,7 @@ static inline void update_layout_recursive(
         const int2 start = { points->start.x - scroll_x, points->start.y + scroll_y };
         const int2 end = { points->end.x - scroll_x, points->end.y + scroll_y };
         float2 anchor = zox_getv(e, LineAnchor);
-        zox_mut_begin(e, LocalLinePoints2, line);
+        LocalLinePoints2* line = zox_getm(e, LocalLinePoints2);
         line->start = get_layout_local_position(
             parent_size,
             start,
@@ -92,7 +92,7 @@ static inline void update_layout_recursive(
         layout_position.x -= scroll_x;
         layout_position.y += scroll_y;
         float2 position_anchor = zox_getv(e, Anchor);
-        zox_mut_begin(e, LocalPosition2, local_position);
+        LocalPosition2* local_position = zox_getm(e, LocalPosition2);
         local_position->value = get_layout_pixel_position(
             world,
             e,

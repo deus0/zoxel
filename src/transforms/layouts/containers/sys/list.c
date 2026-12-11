@@ -12,12 +12,12 @@ static inline int list_fit_height(ecs* world, const entity* children, uint count
 
 // an element grown by delta in height, its anchored edge kept (Anchor y: 0 its bottom, 1 its top, else its middle)
 static inline void list_grow(ecs* world, entity e, int delta) {
-    zox_muter(e, LayoutSize, size);
+    LayoutSize* size = zox_getm(e, LayoutSize);
     size->value.y += delta;
     zox_add(e, LayoutSizeDirty);
     const float anchor = zox_has(e, Anchor) ? zox_getv(e, Anchor).y : 0.5f;
     if (anchor != 0.5f) {
-        zox_muter(e, LayoutPosition, position);
+        LayoutPosition* position = zox_getm(e, LayoutPosition);
         position->value.y += anchor < 0.5f ? delta / 2 : -delta / 2;
     }
 }
@@ -51,7 +51,7 @@ void list_system(iter* it) {
                 zox_add(e, LayoutSizeDirty);
                 const float anchor = zox_has(e, Anchor) ? zox_getv(e, Anchor).y : 0.5f;
                 if (anchor != 0.5f) {
-                    zox_muter(e, LayoutPosition, position);
+                    LayoutPosition* position = zox_getm(e, LayoutPosition);
                     position->value.y += anchor < 0.5f ? delta / 2 : -delta / 2;
                 }
                 const entity parent = zox_get_parent(world, e);
@@ -82,7 +82,7 @@ void list_system(iter* it) {
                 list_position_y -= padding->value.y;
                 list_position_y -= child_size.y / 2;
             }
-            zox_muter(e2, LayoutPosition, position);
+            LayoutPosition* position = zox_getm(e2, LayoutPosition);
             position->value.y = list_position_y;
             if (alignment->value == zox_alignment_left) {
                 position->value.x = margins->value.x - size->value.x / 2 + child_size.x / 2;

@@ -129,7 +129,7 @@ byte zox_tst_coop_block_crack_ready(ecs* world) {
             const RaycastVoxelData* ray = zox_has(character, RaycastVoxelData) ? zox_get(character, RaycastVoxelData) : NULL;
             if (ray && ray->result == rayhit_terrain && zox_valid(ray->chunk)) {
                 // as damage_terrain_block (skills, after huds) queues it
-                zox_muter(ray->chunk, BlockDamageQueue, queue);
+                BlockDamageQueue* queue = zox_getm(ray->chunk, BlockDamageQueue);
                 const float least = zox_valid(ray->hit_block) && zox_has(ray->hit_block, BlockHealth) ? zox_getv(ray->hit_block, BlockHealth).x : 1;
                 a_BlockDamageQueue(queue, (BlockDamageUpdate) { .position = ray->positionl, .damage = 0.8f * least, .hit = ray->hit,
                     .normal = ray->normal });

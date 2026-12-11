@@ -59,7 +59,7 @@ static byte zox_tst_dialogue_resize_ready(ecs* world) {
             char wrapped[512];
             dialogue_text_wrap(world, text, zox_getv(text, LayoutSize), zox_tst_dresize_line, wrapped, sizeof(wrapped));
             set_TargetText(world, text, wrapped);
-            zox_muter(text, TextData, data);
+            TextData* data = zox_getm(text, TextData);
             set_zext_cut(data, wrapped, strlen(wrapped));
             zox_add(text, Refresh);
             break;

@@ -21,8 +21,8 @@ void shoulder_raise_system(iter* it) {
             }
             continue;
         }
-        zox_muter(shoulder, LocalRotation3D, rotation);
-        zox_muter(shoulder, SwingState, swing);
+        LocalRotation3D* rotation = zox_getm(shoulder, LocalRotation3D);
+        SwingState* swing = zox_getm(shoulder, SwingState);
         if (!state->value) {
             // NOTE: Hands back to the swing system, which slerps it back down
             if (!swing->value) {

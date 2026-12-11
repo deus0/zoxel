@@ -8,7 +8,7 @@ static inline spinlock* zox_octree_lock(ecs* world, entity e) {
     if (!zox_valid(e) || !zox_has(e, VoxelNodeLock)) {
         return NULL;
     }
-    return &(zox_mut(e, VoxelNodeLock)->value);
+    return &(zox_getm(e, VoxelNodeLock)->value);
 }
 
 static inline void zox_octree_lock_begin(spinlock* lock) {

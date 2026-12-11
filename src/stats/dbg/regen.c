@@ -20,7 +20,7 @@ static inline void zox_tst_regen_up(
             {
                 continue;
             }
-            StatValue* value = zox_mut(stat, StatValue);
+            StatValue* value = zox_getm(stat, StatValue);
             value->value += 1;
             zox_add(stat, Dirty);
             zox_add(stat, DataDirty);

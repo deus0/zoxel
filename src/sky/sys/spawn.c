@@ -67,7 +67,7 @@ void clouds_spawn_system(iter* it) {
         if (!zox_valid(realm) || zox_getv(realm, GenerateRealm) != zox_generate_realm_none) {
             continue;
         }
-        CloudCentre* centre = zox_get_mut(realm, CloudCentre);
+        CloudCentre* centre = zox_getm(realm, CloudCentre);
         if (centre) {
             centre->value = position->value;
             continue;

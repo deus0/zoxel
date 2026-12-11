@@ -13,9 +13,9 @@ static void zox_tst_player_spawn_gate_ground(ecs* world, entity realm) {
     zox_set_link(world, realm, TerrainLink, terrain);
     zox_tst_psg_chunk = spawn_chunk3_textured(world, prefab_chunk_textured, realm, terrain, tilemap, 666,
         int3_zero, 2, 0.5f, 0, 2);
-    zox_muter(zox_tst_psg_chunk, VoxelNode, voxels);
+    VoxelNode* voxels = zox_getm(zox_tst_psg_chunk, VoxelNode);
     set_VoxelNode(voxels, 2, byte3_zero, 1);
-    int3_hashmap_add(zox_get_mut(terrain, ChunkLinks)->value, int3_zero, zox_tst_psg_chunk);
+    int3_hashmap_add(zox_getm(terrain, ChunkLinks)->value, int3_zero, zox_tst_psg_chunk);
 }
 
 static byte zox_tst_player_spawn_gate_ready(ecs* world) {

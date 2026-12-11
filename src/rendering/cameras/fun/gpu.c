@@ -20,7 +20,7 @@ void gpu_dispose_render_cameras(ecs* world) {
 void gpu_restore_render_cameras(ecs* world) {
     zox_disposed_begin(disposed_render_cameras, FrameBufferLink, fbo);
         const PixelSize* size = zox_get(e, PixelSize);
-        RenderBufferLink* rbo = zox_get_mut(e, RenderBufferLink);
+        RenderBufferLink* rbo = zox_getm(e, RenderBufferLink);
         if (!size || !rbo) continue;
         fbo->value = zox_gpu_create_fbo();
         rbo->value = gpu_spawn_render_buffer(size->value);

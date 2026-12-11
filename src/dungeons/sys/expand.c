@@ -137,13 +137,13 @@ void dungeon_block_system(iter* it) {
             continue;
         }
         // add to queue
-        zox_muter(place_chunk, VoxelNodeQueue, queue);
+        VoxelNodeQueue* queue = zox_getm(place_chunk, VoxelNodeQueue);
         a_VoxelNodeQueue(queue,
             (VoxelNodeUpdate) {
                 .value = place_id,
                 .position = place_positionl
             });
-        /*zox_mut_begin(place_chunk, VoxelNode, place_node); // get node function
+        /*VoxelNode* place_node = zox_getm(place_chunk, VoxelNode); // get node function
         // float3 positionf = positionv_to_real_position(voxel_position, int3_to_byte3(chunk_bounds), default_vox_scale);
         place_block(world,
             place_chunk,
@@ -152,7 +152,7 @@ void dungeon_block_system(iter* it) {
             place_positionv,
             place_type
         );
-        zox_mut_end(place_chunk, VoxelNode);*/
+        */
         // zox_log("+ Dungeon Block Placing: %s [%ix%ix%i]: %i", zox_get_name(e), position.x, position.y, position.z, place_type)
     }
     zox_sys_on_end();

@@ -14,4 +14,3 @@ void zox_log__(const char* log) {
 
 /*#define zox_log_android(...) ((void)__android_log_print(ANDROID_LOG_INFO, "SDL", __VA_ARGS__))
 
-#define zox_log_() ((void)__android_log_print(ANDROID_LOG_INFO, "SDL")*/

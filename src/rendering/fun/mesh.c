@@ -37,7 +37,7 @@ void prefab_set_mesh3D_vertices(
     int length,
     float2 scale)
 {
-    zox_mut_begin(e, MeshVertices, verts);
+    MeshVertices* verts = zox_getm(e, MeshVertices);
     if (verts->value) {
         dispose_MeshVertices(verts);
     }

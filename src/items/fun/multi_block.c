@@ -22,7 +22,7 @@ static inline byte terrain_queue_voxel_from(ecs* world, entity terrain, int3 blo
     if (!chunk) {
         return 0;
     }
-    zox_muter(chunk, VoxelNodeQueue, queue);
+    VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
     a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = value, .data = data, .position = local, .origin = origin });
     return 1;
 }
@@ -101,7 +101,7 @@ static inline byte terrain_set_active(ecs* world, entity terrain, int3 block, by
     }
     spinlock* lock = zox_octree_lock(world, chunk);
     zox_octree_lock_begin(lock);
-    zox_muter(chunk, ActiveOctree, actives);
+    ActiveOctree* actives = zox_getm(chunk, ActiveOctree);
     set_ActiveOctree(actives, zox_getv(chunk, NodeDepth), local, value);
     zox_octree_lock_end(lock);
     if (!zox_has(chunk, Edited)) {

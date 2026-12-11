@@ -13,7 +13,7 @@ void model_mutate_node_event(iter* it) {
             const uint seed = seed_rand((uint) zox_getv(model, Seed) + 7177);
             const float turn = seed_rangef(seed, -range.x, range.x);
             const float tint = seed_rangef(seed + 1, 0, 360);
-            zox_muter(model, ColorRGBs, colors);
+            ColorRGBs* colors = zox_getm(model, ColorRGBs);
             for (int j = 0; j < colors->length; j++) {
                 colors->value[j] = mutate_color(colors->value[j], seed + 2 + j * 7919u, turn, tint, range);
             }

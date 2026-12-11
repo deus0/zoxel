@@ -53,7 +53,7 @@ void grid_system(iter* it) {
                 if (!zox_valid(child)) {
                     continue;
                 }
-                zox_muter(child, LayoutPosition, position);
+                LayoutPosition* position = zox_getm(child, LayoutPosition);
 
                 if (x == 0) {
                     pos.x += frame_size.x / 2;

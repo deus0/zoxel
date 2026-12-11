@@ -136,7 +136,7 @@ void melee_hit(ecs* world, entity e, entity user) {
         byte3 positionl = raycast->positionl;
         entity chunk = raycast->chunk;
         // First check Vode:
-        zox_mut_begin(chunk, VoxelNode, root);
+        VoxelNode* root = zox_getm(chunk, VoxelNode);
         VoxelNode* leaf = open_VoxelNode(root, raycast->depth, positionl, 0); //  getm
         // TODO: Subdivide Octree if not lowest level! we need it at lowest level for destruction
         if (!leaf) {
@@ -163,13 +163,12 @@ void melee_hit(ecs* world, entity e, entity user) {
             if (zox_valid(world_block)) {
                 zox_delete(world_block);
                 dispose_node_link_VoxelNode(leaf);
-                zox_mut_end(chunk, VoxelNode);
                 if (dbg_log_block) {
                     zox_log("Disposing of Block");
                 }
             }
             // finally remove from chunk
-            zox_muter(chunk, VoxelNodeQueue, queue);
+            VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
             a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = 0, .pos = positionl, .origin = zox_voxel_origin_player });
         } else {
             if (!zox_valid(world_block)) {
@@ -178,7 +177,6 @@ void melee_hit(ecs* world, entity e, entity user) {
                 world_block = zox_new();
                 zox_set_unique_name(world_block, "block_health");
                 link_node_VoxelNode(leaf, world_block);
-                zox_mut_end(chunk, VoxelNode);
                 zox_set(world_block, StatValue, { block_health });
                 if (dbg_log_block) {
                     zox_log("- New Block Health [%s]:%f", zox_get_name(world_block), block_health);
@@ -189,14 +187,14 @@ void melee_hit(ecs* world, entity e, entity user) {
                     zox_log("- Grass Block Health [%s]:%f", zox_get_name(world_block), block_health);
                 }
             } else {
-                zox_muter(world_block, StatValue, health);
+                StatValue* health = zox_getm(world_block, StatValue);
                 health->value = block_health;
                 if (dbg_log_block) {
                     zox_log("- Block Health [%s]:%f", zox_get_name(world_block), block_health);
                 }
             }
         }
-        // zox_muter(chunk, VoxelNodeQueue, queue);
+        // VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
         // a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = 0, .pos = positionl });
         // add health to block child
         // destroy voxel sound

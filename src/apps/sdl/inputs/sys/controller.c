@@ -92,7 +92,7 @@ void sdl_controller_extract_button(
             trigger,
             dbg_log);
         byte button_value = value >= bumper_button_cutoff;
-        zox_muter(e, ZeviceButton, button);
+        ZeviceButton* button = zox_getm(e, ZeviceButton);
         byte new_value = process_input_button(
             button->value,
             button_value);
@@ -106,7 +106,7 @@ void sdl_controller_extract_button(
             }
         }
     } else if (zox_has(e, ZeviceStick)) {
-        zox_mut_begin(e, ZeviceStick, stick);
+        ZeviceStick* stick = zox_getm(e, ZeviceStick);
         zox_sdl_gamepad_axis x, y;
         if (rindex == zox_stk_left) {
             x = ZOX_GAMEPAD_AXIS_LEFTX;
@@ -122,7 +122,7 @@ void sdl_controller_extract_button(
             y,
             dbg_log);
     } else if (zox_has(e, ZeviceButton)) {
-        ZeviceButton* button = zox_mut(e, ZeviceButton);
+        ZeviceButton* button = zox_getm(e, ZeviceButton);
         byte value = get_controller_button(
             button->value,
             controller,

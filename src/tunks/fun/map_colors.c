@@ -43,7 +43,7 @@ byte tunk_map_colors(ecs* world, entity tunk) {
     }
     const int side = powers_of_two[chunk_depth];
     const float height_div = (stack->length - 1) * side;
-    zox_muter(tunk, TunkMapColors, cache);
+    TunkMapColors* cache = zox_getm(tunk, TunkMapColors);
     resize_TunkMapColors(cache, side * side);
     byte3 position = byte3_zero;
     for (position.x = 0; position.x < side; position.x++) {
@@ -87,7 +87,7 @@ void tunk_map_colors_dirty(iter* it) {
         if (!zox_valid(tunk) || !zox_has(tunk, TunkMapColors) || !zox_get(tunk, TunkMapColors)->length) {
             continue;
         }
-        zox_muter(tunk, TunkMapColors, cache);
+        TunkMapColors* cache = zox_getm(tunk, TunkMapColors);
         resize_TunkMapColors(cache, 0);
         const int version = zox_has(terrain, TunkMapsVersion) ? zox_getv(terrain, TunkMapsVersion) : 0;
         zox_setv(terrain, TunkMapsVersion, version + 1);

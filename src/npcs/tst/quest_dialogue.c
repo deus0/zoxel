@@ -175,7 +175,7 @@ static inline byte zox_tst_qd_talk(ecs* world, int talk) {
         zox_tst_qd_settled = 0;
     }
     if (line[0]) {
-        zox_muter(label, TextData, data);
+        TextData* data = zox_getm(label, TextData);
         const uint length = strlen(typed);
         if (data->length < length) {
             set_zext_cut(data, typed, length);

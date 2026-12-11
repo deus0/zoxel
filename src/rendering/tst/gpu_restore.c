@@ -244,10 +244,10 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
 #ifndef zox_headless
         check_opengl_error("gpu_restore before");
 #endif
-        MaterialBasic3D* locations = zox_get_mut(material_basic3D, MaterialBasic3D);
+        MaterialBasic3D* locations = zox_getm(material_basic3D, MaterialBasic3D);
         zox_tst_gr_locations = *locations;
         memset(locations, 0xee, sizeof(MaterialBasic3D));
-        MaterialTextured2D* locations_2d = zox_get_mut(material_textured2D, MaterialTextured2D);
+        MaterialTextured2D* locations_2d = zox_getm(material_textured2D, MaterialTextured2D);
         if (locations_2d) {
             zox_tst_gr_locations_2d = *locations_2d;
             memset(locations_2d, 0xee, sizeof(MaterialTextured2D));
