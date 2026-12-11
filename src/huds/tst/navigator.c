@@ -95,11 +95,11 @@ static inline void zox_tst_nav2_next() {
     zox_tst_nav2_frames = 0;
 }
 
-#ifndef zox_module_universe
 // tst: navigator_grid, a gamepad's stick steps a grid (element_navigation_system): a window of 4 x 3 frames on the
-//  standalone UI canvas, their icons NavigationElements as a datagrid's; the first selected, one-frame stick impulses
-//  right one along and down a row (4), shorter than the held-stick repeat; the stick's x as SDL's (right is -x); the
-//  selected icon's tooltip under it (tooltip_position_system), not at the still mouse
+//  standalone UI canvas, their icons NavigationElements as a datagrid's; laid out, the first selected, one-frame stick
+//  impulses right one along and down a row (4), shorter than the held-stick repeat, each waited on its move; the
+//  stick's x as SDL's (right is -x); the selected icon's tooltip under it (tooltip_position_system), not at the
+//  still mouse
 #define zox_tst_nav2_grid_size ((byte2) { 4, 3 })
 entity zox_tst_nav2_grid = 0;
 int2 zox_tst_nav2_tip_off = { 999, 999 };   // the tooltip's top right from the selected icon's bottom right
@@ -144,41 +144,72 @@ byte zox_tst_navigator_grid_ready(ecs* world) {
     zox_tst_progress(zox_tst_nav2_stage * 1000 + f);
     memset(zox_tst_pad_held, 0, sizeof(zox_tst_pad_held));
     zox_tst_pad_stick = float2_zero;
+    const entity canvas = zox_get_link(world, player, CanvasLink);
+    const int index = zox_tst_nav2_grid_index(world, zox_tst_nav2_grid);
     static entity first = 0;
+    static zox_tst_ui_settle settle;
+    // each step waits on its state, a 60 frame cap: the checks then say what's wrong
+    const byte capped = f >= 60;
     switch (zox_tst_nav2_stage) {
         case 1:
             zox_tst_waiting = "the grid fixture";
-            first = zox_tst_nav2_grid_spawn(world, zox_get_link(world, player, CanvasLink));
-            zox_tst_nav2_next();
-            return 0;
+            first = zox_tst_nav2_grid_spawn(world, canvas);
+            break;
         case 2:
-            zox_tst_waiting = "the grid's first icon selected, the stick right, then down";
-            if (f == 20) {
-                raycaster_select_element(world, zox_tst_pad, first);
+            zox_tst_waiting = "the grid laid out";
+            if (!zox_tst_ui_settled(world, canvas, first, &settle) && !capped) {
+                return 0;
             }
-            if (f == 30) {
-                zox_tst_nav2_grid_first = zox_tst_nav2_grid_index(world, zox_tst_nav2_grid);
+            raycaster_select_element(world, zox_tst_pad, first);
+            break;
+        case 3:
+            zox_tst_waiting = "the grid's first icon selected";
+            if (index < 0 && !capped) {
+                return 0;
             }
-            zox_tst_pad_stick = f == 32 ? (float2) { -1, 0 } : f == 62 ? (float2) { 0, -1 } : float2_zero;
-            if (f == 58) {
-                zox_tst_nav2_grid_right = zox_tst_nav2_grid_index(world, zox_tst_nav2_grid);
+            zox_tst_nav2_grid_first = index;
+            zox_tst_pad_stick = (float2) { -1, 0 };     // one frame right
+            break;
+        case 4:
+            zox_tst_waiting = "the stick right to move the selection";
+            if (index == zox_tst_nav2_grid_first && !capped) {
+                return 0;
             }
-            if (f == 90) {
-                zox_tst_nav2_grid_down = zox_tst_nav2_grid_index(world, zox_tst_nav2_grid);
-                const entity canvas = zox_get_link(world, player, CanvasLink);
-                const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
-                const entity icon = zox_getv(zox_tst_pad, Target);
-                CanvasViewport viewport;
-                if (zox_valid(tooltip) && zox_valid(icon) && get_canvas_viewport(world, canvas, &viewport) &&
-                    zox_has(tooltip, Position2) && zox_has(icon, Position2)) {
-                    const int4 t = get_element_pointer_bounds(world, &viewport, tooltip, zox_getv(tooltip, Position2), zox_getv(tooltip, LayoutSize));
-                    const int4 b = get_element_pointer_bounds(world, &viewport, icon, zox_getv(icon, Position2), zox_getv(icon, LayoutSize));
-                    zox_tst_nav2_tip_off = (int2) { t.y - b.y, t.w - b.z };
-                }
-                return 1;
+            zox_tst_nav2_grid_right = index;
+            break;
+        case 5:
+            // the navigator let go of the last move (a neutral stick), as a player's stick between moves
+            zox_tst_waiting = "the navigator released";
+            if (zox_getv(zox_tst_pad, NavigatorState) && !capped) {
+                return 0;
             }
-            return 0;
+            zox_tst_pad_stick = (float2) { 0, -1 };     // one frame down
+            break;
+        case 6:
+            zox_tst_waiting = "the stick down to move the selection";
+            if (index == zox_tst_nav2_grid_right && !capped) {
+                return 0;
+            }
+            zox_tst_nav2_grid_down = index;
+            break;
+        default: {
+            zox_tst_waiting = "the tooltip under the selected icon";
+            const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
+            const entity icon = zox_getv(zox_tst_pad, Target);
+            if (!zox_tst_ui_settled(world, canvas, tooltip, &settle) && !capped) {
+                return 0;
+            }
+            CanvasViewport viewport;
+            if (zox_valid(tooltip) && zox_valid(icon) && get_canvas_viewport(world, canvas, &viewport) &&
+                zox_has(tooltip, Position2) && zox_has(icon, Position2)) {
+                const int4 t = get_element_pointer_bounds(world, &viewport, tooltip, zox_getv(tooltip, Position2), zox_getv(tooltip, LayoutSize));
+                const int4 b = get_element_pointer_bounds(world, &viewport, icon, zox_getv(icon, Position2), zox_getv(icon, LayoutSize));
+                zox_tst_nav2_tip_off = (int2) { t.y - b.y, t.w - b.z };
+            }
+            return 1;
+        }
     }
+    zox_tst_nav2_next();
     return 0;
 }
 
@@ -198,9 +229,8 @@ void zox_tst_navigator_grid_check(ecs* world) {
 
 void zox_tsts_navigator(ecs* world) {
     zox_tst_add("navigator_grid", zox_tst_navigator_grid_ready, zox_tst_navigator_grid_check, 120);
-    zox_tst_set_setup("navigator_grid", NULL, 1);
+    zox_tst_huds_set_app("navigator_grid");
     // before the main thread readers in zoxp_spawn (navigator_shift_system), no merge between them: it writes in
     //  place, as gamepad_extract_system does
     zox_system_1(zox_tst_pad_system, zoxp_begin, 0);
 }
-#endif

@@ -110,16 +110,14 @@ byte zox_tst_options_resize_ready(ecs* world) {
     switch (stage) {
         case 0:
             zox_tst_waiting = "a mouse click to open the main menu";
-            zox_tst_mouse((int2) { 100, 100 }, (frames / 4) % 2);
+            zox_tst_mouse_click_start(world, player, (int2) { 100, 100 });
             if (!main_menu) {
                 return 0;
             }
             break;
         case 1:
+            // its button's click event is called directly: no layout needed
             zox_tst_mouse((int2) { 100, 100 }, 0);
-            if (frames < 4) {
-                return 0;
-            }
             if (!zox_tst_menus_click(world, player, main_menu, &button_event_menu_options, "options")) {
                 return 1;
             }

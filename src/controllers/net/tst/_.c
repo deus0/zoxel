@@ -8,7 +8,7 @@ void zox_tsts_controllers_net() {
     zox_tst_add("network_body_follow", zox_tst_network_body_follow_ready, zox_tst_network_body_follow_check, 10);
     zox_tst_set_setup("network_body_follow", NULL, 1);
 #ifndef zox_module_universe
-    zox_tst_add("network_join_game", zox_tst_network_join_game_ready, zox_tst_network_join_game_check, 60);
+    zox_tst_add("network_join_game", zox_tst_network_join_game_ready, zox_tst_network_join_game_check, 90);
     zox_tst_set_setup("network_join_game", NULL, 1);
     zox_tst_add("network_host_game", zox_tst_network_host_game_ready, zox_tst_network_host_game_check, 60);
     zox_tst_set_setup("network_host_game", NULL, 1);

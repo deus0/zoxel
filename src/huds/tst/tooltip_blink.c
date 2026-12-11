@@ -1,13 +1,15 @@
 // tst: tooltip_blink, a ui selected and deselected in the same frame (a fast mouse flick over it) leaves no tooltip
 //  - the deselect's unlink ran before the select's deferred link landed, the link stayed and its text stuck
 //  - on the main menu: a button with a tooltip gets its select and deselect triggers in one frame, as the raycast
-//      sets them, then a few frames later the tooltip must have no text and no link
+//      sets them, then once they're through (its select and deselect tags gone) and a frame on, for what they
+//      deferred, the tooltip must have no text and no link
 //  - run: bash bsh/tst.sh tooltip_blink
 #define zox_tst_tb_rounds 10
 int zox_tst_tb_stage = 0;
 int zox_tst_tb_frames = 0;
 int zox_tst_tb_round = 0;
 int zox_tst_tb_stuck = 0;
+int zox_tst_tb_through = 0;      // frames since its triggers went
 entity zox_tst_tb_button = 0;
 
 byte zox_tst_tooltip_blink_ready(ecs* world) {
@@ -22,7 +24,7 @@ byte zox_tst_tooltip_blink_ready(ecs* world) {
     if (zox_tst_tb_stage == 0) {
         // clicks until the start menu opens the main menu, like a player
         zox_tst_waiting = "a mouse click to open the main menu";
-        zox_tst_mouse((int2) { 100, 100 }, (zox_tst_tb_frames / 4) % 2);
+        zox_tst_mouse_click_start(world, player, (int2) { 100, 100 });
         if (main_menu) {
             zox_tst_tb_stage = 1;
             zox_tst_tb_frames = 0;
@@ -57,11 +59,18 @@ byte zox_tst_tooltip_blink_ready(ecs* world) {
         zox_add(button, TriggerSelect);
         zox_setm(button, SelectState, zox_state_deselect_trigger);
         zox_add(button, Deselect);
+        zox_tst_tb_through = 0;
         zox_tst_tb_stage = 3;
         zox_tst_tb_frames = 0;
         return 0;
     }
-    if (zox_tst_tb_frames < 10) {
+    // the triggers through, then a frame on (their deferred links land), a 60 frame cap
+    if (zox_has(button, TriggerSelect) || zox_has(button, Select) || zox_has(button, Deselect)) {
+        zox_tst_tb_through = 0;
+    } else {
+        zox_tst_tb_through++;
+    }
+    if (zox_tst_tb_through < 2 && zox_tst_tb_frames < 60) {
         return 0;
     }
     const TextData* text = zox_get(tooltip, TextData);

@@ -232,7 +232,9 @@ static byte zox_tst_taskbar_ready(ecs* world) {
             }
             const entity window = zox_get_child_by_id(world, canvas, zox_tst_taskbar_ids[index]);
             if (closing) {
-                const byte closed = window == zox_tst_taskbar_windows[index] && zox_has(window, UIClosing) &&
+                // closing, or already gone (its pop out is timed: a slow frame under load ends it at once)
+                const entity stored = zox_tst_taskbar_windows[index];
+                const byte closed = ((window == stored && zox_has(window, UIClosing)) || !zox_valid(stored)) &&
                     !zox_getv(frames[index], ActiveState);
                 zox_tst_check(closed, "%s close did not dismiss its window and clear its frame", zox_tst_taskbar_names[index]);
                 if (!closed) {

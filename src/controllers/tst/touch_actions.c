@@ -16,6 +16,7 @@ static byte zox_tst_ta_icon_visible, zox_tst_ta_icon_matches, zox_tst_ta_quantit
 static byte zox_tst_ta_ripple_captured, zox_tst_ta_tap_captured, zox_tst_ta_ready_captured, zox_tst_ta_held_captured, zox_tst_ta_quantity_layered;
 static byte zox_tst_ta_held_onscreen, zox_tst_ta_quantity_onscreen;
 static float zox_tst_ta_radius, zox_tst_ta_rotation;
+static int zox_tst_ta_hold_frozen;    // frames the hold was held still for its capture
 
 #define zox_tst_ta_target 2
 #define zox_tst_ta_next(stage) { zox_tst_ta_stage = stage; zox_tst_ta_frames = 0; return 0; }
@@ -191,7 +192,10 @@ byte zox_tst_touch_actions_ready(ecs* world) {
         return 0;
     }
     zox_tst_ta_frames++;
-    zox_tst_progress(zox_tst_ta_stage);
+    // progress: each stage's conditions met, its hold's time (a stage of seconds a frame, loaded, isn't a stall)
+    if (zox_tst_ta_stage < 3) {
+        zox_tst_progress(zox_tst_ta_stage);
+    }
     if (zox_tst_ta_stage == 1) {
         zox_tst_waiting = "a tap to switch to touch input";
         zox_tst_tp_touch(0.5f, 0.5f, zox_tst_ta_frames < 3);
@@ -254,6 +258,9 @@ byte zox_tst_touch_actions_ready(ecs* world) {
             color_equals(zox_getv(zox_tst_ta_frame, OutlineColor), zox_getv(zox_tst_ta_frame, ActiveColor));
         zox_tst_ta_index = zox_getv(character, ActionIndex);
         zox_tst_ta_quick_held = zox_tst_split_mouse_data(world, canvas);
+        zox_tst_progress(3000 + (zox_tst_ta_index == zox_tst_ta_target) + zox_tst_ta_tooltip + zox_tst_ta_tooltip_positioned +
+            zox_tst_ta_highlighted + zox_tst_ta_tap_color + (zox_tst_ta_tooltip && zox_tst_ta_text_drawn(world, tooltip)) +
+            zox_tst_ta_tap_captured);
         if (zox_tst_ta_frames == 10 || zox_tst_ta_frames == 60) {
             const entity target = zox_tst_touch_target(world, dbg_player);
             zox_log("[tst] touch quick tap: action [%i], held [%lu], target [%s], same [%i], select [%i], tooltip [%i %i], highlight [%i], tooltip entity [%lu], invisible [%i], text [%i], y [%.1f / %.1f]",
@@ -286,22 +293,27 @@ byte zox_tst_touch_actions_ready(ecs* world) {
         zox_tst_waiting = "the hold's expanding orbit and item pickup";
         zox_tst_tp_touch(zox_tst_ta_at.x, zox_tst_ta_at.y, 1);
         zox_tst_ta_track_effect(world, canvas);
-        if (zox_tst_ta_expanded && zox_getv(zox_tst_ta_icon, HoldTime) >= ui_hold_click_delay * 0.5f &&
-            !zox_tst_ta_ready_captured) {
-            if (zox_tst_ta_particles_drawn(world) < 8) {
+        const float held = zox_valid(zox_tst_ta_icon) && zox_has(zox_tst_ta_icon, HoldTime) ? zox_getv(zox_tst_ta_icon, HoldTime) : 0;
+        zox_tst_progress(4000 + held * 1000 + zox_tst_ta_hold_frozen + zox_tst_ta_ready_captured);
+        // touch_hold.bmp, the ring half way: the hold held still till 8 of its dots are drawn, 30 frames at most (at a few
+        //  frames a second its dots fade on the wall clock before their meshes are made: it held still forever)
+        if (zox_tst_ta_expanded && held >= ui_hold_click_delay * 0.5f && !zox_tst_ta_ready_captured) {
+            const int drawn = zox_tst_ta_particles_drawn(world);
+            if (drawn < 8 && zox_tst_ta_hold_frozen++ < 30) {
                 zox_set_enabled(hold_click_system, 0);
                 return 0;
             }
             zox_tst_ta_ready_captured = 1;
-            zox_tst_ui_capture("touch_hold.bmp");
-            return 0;
+            if (drawn >= 8) {
+                zox_tst_ui_capture("touch_hold.bmp");
+                return 0;
+            }
+            zox_log("[tst] touch_hold.bmp not captured: [%i] of the hold's dots drawn in [30] frames", drawn);
         }
         if (zox_screenshot_request[0]) {
             return 0;
         }
-        if (zox_tst_ta_ready_captured) {
-            zox_set_enabled(hold_click_system, 1);
-        }
+        zox_set_enabled(hold_click_system, 1);
         if (zox_valid(mouse) && zox_get_link(world, mouse, DataLink) == zox_tst_ta_item) {
             zox_tst_ta_held = zox_tst_ta_item;
             zox_tst_ta_next(5);
@@ -332,6 +344,8 @@ byte zox_tst_touch_actions_ready(ecs* world) {
                 label_bounds.w <= viewport.position.y + viewport.size.y;
         }
         zox_tst_ta_effect_cleaned = !zox_has(zox_tst_ta_icon, HoldEffectLink) || !zox_getv(zox_tst_ta_icon, HoldEffectLink);
+        zox_tst_progress(5000 + zox_tst_ta_icon_visible + zox_tst_ta_icon_matches + zox_tst_ta_quantity +
+            zox_tst_ta_effect_cleaned + zox_tst_ta_text_drawn(world, label) + zox_tst_ta_held_captured);
         if (zox_tst_ta_icon_visible && zox_tst_ta_icon_matches && zox_tst_ta_quantity && zox_tst_ta_effect_cleaned) {
             if (!zox_has(mouse, TextureGPULink) || !zox_getv(mouse, TextureGPULink) || zox_has(mouse, TextureDirty) ||
                 zox_has(mouse, MeshDirty) ||
@@ -353,6 +367,9 @@ byte zox_tst_touch_actions_ready(ecs* world) {
     }
     zox_tst_waiting = "a completed hold placing the held item back";
     zox_tst_tp_touch(zox_tst_ta_at.x, zox_tst_ta_at.y, 1);
+    const entity menu = zox_get_child_by_id(world, canvas, zox_id(MenuActions));
+    const entity icon = zox_valid(menu) ? zox_tst_split_find_icon(world, menu, zox_tst_ta_slot) : 0;
+    zox_tst_progress(6000 + (zox_valid(icon) && zox_has(icon, HoldTime) ? zox_getv(icon, HoldTime) * 1000 : 0));
     if (zox_valid(mouse) && !zox_get_link(world, mouse, DataLink) &&
         zox_get_link(world, zox_tst_ta_slot, DataLink) == zox_tst_ta_item)
     {

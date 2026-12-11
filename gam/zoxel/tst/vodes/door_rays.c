@@ -1,6 +1,7 @@
 // tst: door_rays, rays at a door find that door, not its neighbour or nothing (block_activate_system's ray)
-//  - two doors side by side (the second a block along x), in a game near its player (block voxes spawn only then): 4
-//    blocks along x from it, out of the rays' way; streamed npcs off (one stood in a lower ray, it found nothing on ci)
+//  - two doors side by side (the second a block along x), in an all air chunk (air_chunk.c: block voxes spawn in it,
+//    no player, no streaming, no npcs in the rays' way: in a game one stood in a lower ray, and a full run waited 110s
+//    for the player's terrain)
 //  - rays at the first's face from in front (-z) and behind (+z), across it (a tenth, the middle, nine tenths) at
 //    its base's and its top's height: each finds the first door's base (multi_block_base_at), closed; open, the same
 //    rays moved onto its panel along its block's side
@@ -44,39 +45,20 @@ static inline void zox_tst_dr_measure(ecs* world, entity terrain, entity realm, 
 }
 
 byte zox_tst_door_rays_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    const entity air = zox_tst_air_chunk(world);
+    if (!air) {
         return 0;
     }
-    const entity character = zox_tst_player_character(world);
-    const entity terrain = zox_get_link(world, character, TerrainLink);
-    const entity realm = zox_get_link(world, character, RealmLink);
+    const entity terrain = zox_tst_world_terrain;
+    const entity realm = zox_tst_world_realm;
     const float block = zox_getv(terrain, BlockScale);
     zox_tst_dr_frames++;
     zox_tst_progress(zox_tst_dr_stage * 1000 + zox_tst_dr_frames);
     if (zox_tst_dr_stage == 0) {
-        zox_tst_waiting = "air for two doors";
-        // air round them, up to their tops and one over, 4 blocks along x from the player, in its chunk column's
-        //  heights (as tst doors)
+        // in the air chunk's middle, nothing round it (as block_activate's door)
         const int length = octree_size(zox_getv(terrain, NodeDepth));
-        const float3 feet = zox_getv(character, Position3D);
-        const int3 chunk = real_position_to_chunk_position(feet, length, block);
-        const int px = (int) floorf(feet.x / block), pz = (int) floorf(feet.z / block);
-        byte placed = 0;
-        for (int y = 0; y < length * 2 - 4 && !placed; y++) {
-            const int3 base = { px + 4, chunk.y * length + y, pz };
-            int solid = 0;
-            for (int x = -1; x <= 2; x++) for (int h = 0; h < 3; h++) for (int z = -2; z <= 3; z++) {
-                solid += terrain_voxel_at(world, terrain, (int3) { base.x + x, base.y + h, base.z + z }) != 0;
-            }
-            if (solid) {
-                continue;
-            }
-            zox_tst_dr_base = base;
-            placed = 1;
-        }
-        if (!placed) {
-            return zox_tst_dr_frames > 600;
-        }
+        const int3 chunk = zox_getv(air, ChunkPosition);
+        zox_tst_dr_base = (int3) { chunk.x * length + 6, chunk.y * length + 4, chunk.z * length + 8 };
         const byte door = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
         zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_dr_base, door, 0), "the first door wasn't placed");
         const int3 second = { zox_tst_dr_base.x + 1, zox_tst_dr_base.y, zox_tst_dr_base.z };
@@ -154,8 +136,4 @@ void zox_tst_door_rays_check(ecs* world) {
         zox_tst_check(zox_tst_dr_found[open] == zox_tst_dr_rays, "%s, [%i] rays at the door found its neighbour, [%i] nothing",
             open ? "open" : "closed", zox_tst_dr_other[open], zox_tst_dr_missed[open]);
     }
-}
-
-void zox_tst_door_rays_setup() {
-    disable_npcs = 1;
 }

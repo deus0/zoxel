@@ -35,6 +35,15 @@ static entity zox_tst_otabs_button(ecs* world, entity e, entity tab) {
     return found;
 }
 
+// how many settings a tab has
+static int zox_tst_otabs_settings(ecs* world, entity tab) {
+    int count = 0;
+    zox_each_begin(Setting);
+        count += zox_has_id(e, tab);
+    zox_each_end();
+    return count;
+}
+
 // the window first opened: picking a tab keeps it (it respawned the menu), only the picked tab's list shown
 entity zox_tst_otabs_window = 0;
 static void zox_tst_otabs_shown(ecs* world, entity menu, entity tab, const char* when) {
@@ -204,7 +213,7 @@ byte zox_tst_options_tabs_ready(ecs* world) {
     }
     if (zox_tst_otabs_stage == 0) {
         zox_tst_waiting = "a mouse click to open the main menu";
-        zox_tst_mouse((int2) { 100, 100 }, (zox_tst_otabs_frames / 4) % 2);
+        zox_tst_mouse_click_start(world, player, (int2) { 100, 100 });
         if (!main_menu) {
             return 0;
         }
@@ -213,10 +222,7 @@ byte zox_tst_options_tabs_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_otabs_stage == 1) {
-        zox_tst_mouse((int2) { 100, 100 }, 0);
-        if (zox_tst_otabs_frames < 4) {
-            return 0;
-        }
+        zox_tst_mouse((int2) { 100, 100 }, 0);     // its button's click event is called directly: no layout needed
         if (!zox_tst_menus_click(world, player, main_menu, &button_event_menu_options, "options")) {
             return 1;
         }
@@ -285,6 +291,12 @@ byte zox_tst_options_tabs_ready(ecs* world) {
     }
     if (k % 2 == 0) {
         const entity button = zox_tst_otabs_button(world, options, rest[k / 2]);
+        // a tab with no settings has no button (a module build: the game tab's are controllers')
+        if (!button && !zox_tst_otabs_settings(world, rest[k / 2])) {
+            zox_log("[tst] options_tabs: [%s] has no settings, no tab", rest_names[k / 2]);
+            zox_tst_otabs_stage += 2;
+            return 0;
+        }
         zox_tst_check(button, "no [%s] tab button", rest_names[k / 2]);
         if (!button) {
             return 1;

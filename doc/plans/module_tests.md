@@ -80,7 +80,7 @@ what it lacks.
 | mountains | 1 | 1 | 0 | 0.5 | done | mountain_vegetation already minimal: headless, ready at once, 0.5s |
 | projectiles | 0 | 0 | 0 | 0.0 | done | spawn_projectile only (its flight and hits are skills'): covered by skills' plague and npcs' npc_attacks |
 | towns | 19 | 7 | 12 | 184.4 | done | town_maps (44.9s in CI), town_maps_empty (43.9s), town_homes (37.5s) have headless twins on the town fixture (town_fixture_maps, town_fixture_empty, town_fixture_homes) (a world of its own, hand made regions and tunks, the real towns, homes, roads and map systems; no player), 0.03-0.08s each; block_table (39.4s) has a twin in chunks, block_table_save, on a bare realm, also remapping a saved chunk; the game copies stay in gam/zoxel/tst/towns for now; antitheses below. Still app: sea_level (a generated coast), aesthetic_town/particles (captures); its game tests unchanged, home_glow still flaky; suite 7/7 |
-| huds | 41 | 1 | 40 | 416.9 | - | fixed waits (2026-12-11 pass): 14 tests wait on their menus or elements settled (zox_tst_ui_settled, zox_tst_ui_text_drawn in ui/tst/helpers.c, zox_tst_menu_settled): exit_menu, font_glyphs, options_toggle, list_order, scroll_wheel, options_disabled, options_tabs, ui_layout, tooltips, tooltip_blink, mouse_leave, game_log, realm_info, coop_pause. Antitheses: game_log lines not moving up fails "[8] lines up, not 1 to 6", coop_pause no fade back fails "player [1]'s screen is still dark [0.72]". Left: input hold frames, coop_billboards' 20 frames, exit_game's 30 (closing while streaming is its point). 2026-12-12: coop_billboards' 20 frames are its frame's matrix held 3 frames (antithesis: the camera's roll kept fails "draws the billboard tilted, its right [0.50] off level"); its other app tests not yet audited |
+| huds | 41 | 2 | 39 | 416.9 | done | opted in (verified_modules): 24 app tests in huds' own build on a huds fixture (huds/tst/fixture.c, zox_tst_huds_set_app: the renderer fixture's app, a game, its devices, players and screen, the start menu on the game's boot state, as a game boots), 0.6-6s each alone; crosshair_scale headless (its tweens run by hand). Full app: exit_game, split_screen (zox_tst_set_full: a game played, a level); menu_flow, end_game_cleanup, split_screen_game game tools. Mouse holds (4 frames a press or release) now wait on the input taken in (zox_tst_mouse_taken, ui/tst/helpers.c: pointer at the point, button settled this frame and the last), wheel notches on the wheel back to none (zox_tst_mouse_notch), the start menu clicked once it's up (zox_tst_mouse_click_start); ui_leaks' 5 frames a step, realm_name_input's 35, tooltips' rests, tooltip_blink's 10, navigator_grid's frame script (f == 20..90), load_games' 5: their states. Antitheses below; suite 26/26. Left: split_screen's settle and pad frames, exit_game's 30 (its point), game_log's caps |
 | editor | 18 | 0 | 18 | 45.8 | done | opted in: 17 in editor's own build on the ui fixture (0.6-1.2s each, editor ~3s; 24.7s for the 17), editor_realm full app (a game's realm); 7 tests had no setup (booted a whole game in the full app), all on the menus now; editor: 10 frames before every stage dropped, the main menu no longer needed (the fixture's canvas); title_icon's 20 frame floor is its title settled. Antitheses below; suite 17/17 |
 | maps | 1 | 1 | 0 | 0.6 | done | map_pixel already minimal: headless, hand filled tunk colours, condition waits only, 0.6s; new map_markers (headless, bare map, view and 4 markers, 0.63s): east, north as flipped, off the map on its edge (level and diagonal), facing. Antitheses: flip ignored, no edge, block scale ignored: each fails |
 | stats | 6 | 1 | 5 | 169.4 | done | window_toggle (36.4s, a level, 1s waits) moved to ui on its fixture (0.7s, waits on scale and deletion). statbars_hide: its bars' idle moved back once, not waited (5s); 16s, the rest the level (antithesis: never hiding fails, its first check). Still app, game flow over a real player: id_window (its mug shot rendered), player_respawn, coop_respawn (death fast-forwarded already, the time is the level), stat_icon_overlays. sleep_regen headless |
@@ -416,6 +416,48 @@ Per module: times before and after, what moved, what still needs the App and why
   meshes; all_items needs the generated realm's items (oil, the last block)
 - antitheses: the model's BlockScale halved in item_vox_bounds: item_sizes fails "mesh is [0.250] across, its model
   [0.125]: scaled to [2.00]"; a swing mark skipped: bite_hitch fails "chewed [2] of [3] bites after a hitch"
+
+### huds (2026-12-12)
+
+- before: 41 tests, 1 headless (load_bar_progress), the app ones in the full app (CI 416.9s). Not opted in; navigator_grid
+  and split_screen sat under `#ifndef zox_module_universe` marked app: opted in, they'd have run in no suite
+- the huds fixture (huds/tst/fixture.c): zox_tst_renderer_boot, a game linked to the app before its boot (Booted spawns
+  its players on it, players' spawn_player takes the devices), spawn_devices_on_app, game_ui_players_ready_event (the
+  first player's screen, as gam's) and the start menu on the game's boot state (gam's game_state observer,
+  spawn_boot_menu). load_games' own setup boots it after making its saves (#ifdef zox_tst_huds_fixture). The ui
+  fixture's canvas (terminal_*, taskbar_lifecycle, navigator_grid) reuses that player when a game's booted (ui fixture
+  boot skipped on local_game, as the full app's boot canvas)
+- module build fixes: options_tabs skips a tab with no settings (the game tab's are controllers'); terminal_args'
+  debug setting is bone-gizmos (bones, below huds), was gravity-gizmos (debug's)
+- mouse scripts: zox_tst_mouse_taken (ui/tst/helpers.c): the local mouse's pointer at the point, its button down or up
+  with no edge this frame and the last (ZevicePointerOld), so raycast, click and what a click spawns have run; a
+  negative check ("pressing didn't click") reads after it. zox_tst_mouse_step / _notch / _click_start (huds menus.c):
+  a step till taken (60 frame cap), a wheel notch till the wheel's back to none, the start menu clicked once it's up
+  (a click before it opened nothing: device_mode_ui_system opens the main menu on a device mode switch, the first click
+  had switched it). Used by mouse_click, options_toggle, options_disabled, scroll_wheel, list_order, mouse_leave,
+  tooltips, tooltip_blink, options_resize, options_tabs
+- other waits: ui_leaks measures on the options settled (was 5 frames a step; ~6s alone); realm_name_input on its label
+  drawn and it and the window held still (was 35 frames); tooltips' rests on the tooltip right or cleared (12 frames,
+  now a 60 cap); tooltip_blink on its select and deselect tags through and a frame on (10); navigator_grid on the grid
+  laid out, each move and the navigator released (frame 20, 30, 32, 58, 62, 90); load_games' 5 frame floor dropped;
+  scroll_wheel's drag till the handle's at the top (12 frames); taskbar_lifecycle's close counts a window already gone
+  (its timed pop out ended in one slow frame under load: failed 1 suite run)
+- antitheses: every element ClickOnPress (ui/interaction/fun): mouse_click "pressing new game clicked it before
+  release" (and 2 more), options_toggle "pressing the toggle toggled it before release"; ClickDisabled ignored:
+  options_disabled "click [1]: the greyed HDR toggle turned on"; the wheel scrolling anywhere: scroll_wheel "wheel over
+  empty space scrolled to [1]"; a list's first shown row off by one: list_order "scrolled down: [1] rows shown or
+  hidden wrong" (its ChildIndex sort skipped passes, before and after: hovered rows don't move tables any more);
+  tooltip_deselect_system's unlink of an unselected ui gone: tooltip_blink "the tooltip stuck after [10] of [10]
+  blinks"; its text never cleared: tooltips "tooltip wasn't cleared after [40] of [40] sweeps"; the raycast keeping
+  its target off the canvas: mouse_leave "off the canvas, new game is still the target"; text_fit never shrinking:
+  realm_name_input "the name field [33 to 671] leaves its window"; an entity left on the canvas per options open:
+  ui_leaks "canvas entities [423] after [9] cycles, baseline [414]"; saves unsorted: load_games "load menu's oldest
+  save is [0]"; the stick's x unflipped: navigator_grid "the stick right went to [0], not [1]"; the crosshair tween
+  from air: crosshair_scale "the terrain tween's midpoint is [1.500]"; close leaving its frame lit: taskbar_lifecycle
+  "Fixture Alpha close did not dismiss its window and clear its frame"
+- suite (huds' build, zox_tst_jobs=4, terrains' tests running alongside): 26/26 (taskbar_lifecycle failed once before
+  its fix, passed 4/4 alone); the full app: the 20 changed or moved (split_screen, exit_game among them) pass, 1.5-3s
+  each on the menus (ui_leaks 10s), split_screen 25s, exit_game 22s
 
 ### parts (2026-12-12)
 

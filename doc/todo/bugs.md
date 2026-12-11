@@ -29,6 +29,7 @@ section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what
   wall even with no stick lead; the original angled staircase wall doesn't. Head-in-wall fading is still not done
   (doc/features/vr.md): decide the body clearance / fade behavior together and give direct penetration and recovery a test
 - aesthetic_town, aesthetic_particles: the player spawns after ~80s (far 16), slower since b53bd6fac's light budgets
+  (2026-12-12: over 5 minutes on llvmpipe at far 16, 1080p, a loaded machine; a full run frames them small now)
 - coop_pause: its shared canvas only sometimes takes a low id (logged), a sure way needs flecs: ask first
 - worlds: tests on the whole game get a random world each run, so some fail only on some worlds; give a test a seed
   (zox_tst_seed in its setup, as vegetation_chunks) where its check needs a kind of land
@@ -79,8 +80,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   start (zox_tst_seed), or the town's generation checked on a region set by hand, then its view
 - particles_render (ci, once): "the particles weren't drawn: [782] magenta pixels, [782] before". Particles
   spawned in front of a camera in the void, their pixels read, no game or player
-- realm_pause (ci, once): "resumed, the screen's middle is black [32.7]". A realm's clock paused and resumed on its
-  own (realm_clock), what draws after, without the pause menu's flow
 
 ### Other test failures
 

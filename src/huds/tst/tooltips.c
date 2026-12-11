@@ -1,12 +1,12 @@
 // tst: tooltips, sweeps the fake mouse quickly over the main menu's buttons, then rests on one
 //  - each round hovers a few buttons (and empty space) for 1 or 2 frames each, like a fast mouse
 //  - then rests on a button: the canvas tooltip must show that button's tooltip text, linked to it,
-//      visible (not Invisible) with a glyph for each character
-//  - then rests on empty space: the tooltip must be cleared
+//      visible (not Invisible) with a glyph for each character (waited on, a 60 frame cap)
+//  - then rests on empty space: the tooltip must be cleared (waited on, a 60 frame cap)
 //  - run: bash bsh/tst.sh tooltips
 #define zox_tst_tooltips_rounds 40
 #define zox_tst_tooltips_sweep 6        // hovers per round, before resting
-#define zox_tst_tooltips_rest_frames 12
+#define zox_tst_tooltips_rest_frames 60     // a cap: what's wrong by then fails
 #define zox_tst_tooltips_max_buttons 8
 int zox_tst_tooltips_stage = 0;
 int zox_tst_tooltips_frames = 0;
@@ -67,7 +67,7 @@ byte zox_tst_tooltips_ready(ecs* world) {
     if (zox_tst_tooltips_stage == 0) {
         // clicks until the start menu opens the main menu, like a player
         zox_tst_waiting = "a mouse click to open the main menu";
-        zox_tst_mouse((int2) { 100, 100 }, (zox_tst_tooltips_frames / 4) % 2);
+        zox_tst_mouse_click_start(world, player, (int2) { 100, 100 });
         if (main_menu) {
             zox_tst_tooltips_stage = 1;
             zox_tst_tooltips_frames = 0;
@@ -135,9 +135,7 @@ byte zox_tst_tooltips_ready(ecs* world) {
         zox_tst_tooltips_stage = 3;
         return 0;
     }
-    if (zox_tst_tooltips_frames < zox_tst_tooltips_rest_frames) {
-        return 0;
-    }
+    const byte resting = zox_tst_tooltips_frames < zox_tst_tooltips_rest_frames;
     if (zox_tst_tooltips_stage == 3) {
         // resting on a button
         const entity button = zox_tst_tooltips_buttons[zox_tst_tooltips_rest];
@@ -149,6 +147,9 @@ byte zox_tst_tooltips_ready(ecs* world) {
         const int glyphs = zox_get_children_count_by_id(world, tooltip, zox_id(Glyph));
         const int expected_glyphs = calculate_total_zigels(text->value, text->length);
         if (!has_text || linked != button || hidden || glyphs != expected_glyphs) {
+            if (resting) {
+                return 0;
+            }
             zox_tst_tooltips_failed_rounds++;
             if (zox_tst_tooltips_failed_rounds <= 5) {
                 char* shown = get_zext_text(text);
@@ -176,6 +177,9 @@ byte zox_tst_tooltips_ready(ecs* world) {
     // resting on empty space
     const TextData* text = zox_get(tooltip, TextData);
     if (text->length || zox_is_linked_any(world, tooltip, TooltipLink)) {
+        if (resting) {
+            return 0;
+        }
         zox_tst_tooltips_failed_clears++;
         if (zox_tst_tooltips_failed_clears <= 5) {
             zox_loge("[tst] round [%i]: off the buttons, the tooltip still has [%i] characters", zox_tst_tooltips_round, text->length);

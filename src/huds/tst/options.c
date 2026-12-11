@@ -6,7 +6,6 @@
 //  - clicking again flips both back
 //  - settings save to the test's throwaway saves folder (--nosaves), never the user's
 //  - run: bash bsh/tst.sh options_toggle
-#define zox_tst_options_hold_frames 4
 int zox_tst_options_stage = 0;
 int zox_tst_options_frames = 0;
 entity zox_tst_options_toggle = 0;
@@ -49,6 +48,11 @@ static inline byte zox_tst_options_setting(ecs* world, entity toggle) {
     return zox_getv(zox_get_link(world, toggle, SettingLink), SettingByte);
 }
 
+// the mouse on the toggle (zox_tst_mouse_step)
+static inline byte zox_tst_options_hold(ecs* world, byte left) {
+    return zox_tst_mouse_step(world, zox_tst_options_position, left, zox_tst_options_frames);
+}
+
 byte zox_tst_options_toggle_ready(ecs* world) {
     const entity player = dbg_player;
     const entity canvas = zox_valid(player) ? zox_get_link(world, player, CanvasLink) : 0;
@@ -64,17 +68,14 @@ byte zox_tst_options_toggle_ready(ecs* world) {
         case 0:
             // clicks until the start menu opens the main menu, like a player
             zox_tst_waiting = "a mouse click to open the main menu";
-            zox_tst_mouse((int2) { 100, 100 }, (zox_tst_options_frames / zox_tst_options_hold_frames) % 2);
+            zox_tst_mouse_click_start(world, player, (int2) { 100, 100 });
             if (!main_menu) {
                 return 0;
             }
             break;
         case 1:
-            zox_tst_waiting = "the main menu to settle";
+            // its button's click event is called directly: no layout needed
             zox_tst_mouse((int2) { 100, 100 }, 0);
-            if (zox_tst_options_frames < zox_tst_options_hold_frames) {
-                return 0;
-            }
             if (!zox_tst_menus_click(world, player, main_menu, &button_event_menu_options, "options")) {
                 return 1;
             }
@@ -108,15 +109,13 @@ byte zox_tst_options_toggle_ready(ecs* world) {
         }
         case 3:
             zox_tst_waiting = "hovering the toggle";
-            zox_tst_mouse(zox_tst_options_position, 0);
-            if (zox_tst_options_frames < zox_tst_options_hold_frames) {
+            if (!zox_tst_options_hold(world, 0)) {
                 return 0;
             }
             break;
         case 4:
             zox_tst_waiting = "pressing the toggle";
-            zox_tst_mouse(zox_tst_options_position, 1);
-            if (zox_tst_options_frames < zox_tst_options_hold_frames) {
+            if (!zox_tst_options_hold(world, 1)) {
                 return 0;
             }
             zox_tst_check(zox_getv(toggle, ActiveState) == zox_tst_options_start_state, "pressing the toggle toggled it before release");
@@ -124,8 +123,7 @@ byte zox_tst_options_toggle_ready(ecs* world) {
         case 5:
         case 7: {
             zox_tst_waiting = "releasing the toggle";
-            zox_tst_mouse(zox_tst_options_position, 0);
-            if (zox_tst_options_frames < zox_tst_options_hold_frames) {
+            if (!zox_tst_options_hold(world, 0)) {
                 return 0;
             }
             // flipped once after the first click, back after the second
@@ -142,8 +140,7 @@ byte zox_tst_options_toggle_ready(ecs* world) {
         }
         case 6:
             zox_tst_waiting = "pressing the toggle again";
-            zox_tst_mouse(zox_tst_options_position, 1);
-            if (zox_tst_options_frames < zox_tst_options_hold_frames) {
+            if (!zox_tst_options_hold(world, 1)) {
                 return 0;
             }
             break;

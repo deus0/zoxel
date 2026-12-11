@@ -8,7 +8,6 @@
 //  - run: bash bsh/tst.sh load_games
 #define zox_tst_load_saves (huds_max_list_elements + 12)
 #define zox_tst_load_seed 5000
-#define zox_tst_load_settle_frames 5
 #define zox_tst_load_time 777.0          // each save's clock (realm.txt time)
 char zox_tst_load_saves_path[512];
 int zox_tst_load_stage = 0;
@@ -77,6 +76,9 @@ void zox_tst_load_games_setup() {
             save_realm_info(newest, &info);
         }
     }
+#ifdef zox_tst_huds_fixture
+    zox_tst_huds_setup();   // a module build's game, on its menus
+#endif
 }
 
 // counts descendants with a FolderPath, and finds the newest save's button
@@ -131,9 +133,6 @@ byte zox_tst_load_games_ready(ecs* world) {
         return 0;
     }
     zox_tst_load_frames++;
-    if (zox_tst_load_frames < zox_tst_load_settle_frames) {
-        return 0;
-    }
     if (zox_tst_load_stage == 1) {
         zox_tst_waiting = "the load menu";
         const entity menu = zox_get_child_by_id(world, canvas, zox_id(MenuLoad));

@@ -59,7 +59,7 @@ if [[ "${name}" == "code_stats" ]]; then
     exec bash bsh/stats/code.sh "$@"
 fi
 # Opted-in modules may build a rendered binary for discovered app tests; the rest always stay headless.
-verified_modules=(dialogues sounds apps rendering textures geometry chunks particles lights models ui editor terrains)
+verified_modules=(dialogues sounds apps rendering textures geometry chunks particles lights models ui editor terrains huds)
 module_rendered_optin=0
 [[ -n $module_name && " ${verified_modules[*]} " == *" $module_name "* ]] && module_rendered_optin=1
 module_has_app_tests=0
@@ -335,12 +335,18 @@ run_game() {
     local seed_env=()
     [[ " ${seeded_tests[*]} " == *" ${tst} "* ]] && seed_env=(env "zox_tst_seed=${zox_tst_seed:-666}")
     if [[ " ${aesthetic_tests[*]} " == *" ${tst} "* ]]; then
-        test_args+=(--fog 0.025 --1080p --nohud --nouis --tst-timescale 3)
-        if [[ "${tst}" == "aesthetic_town" ]]; then
-            test_args+=(--far 16 --vertical 8)
-        fi
+        test_args+=(--fog 0.025 --nohud --nouis --tst-timescale 3)
         seed_env=(env "zox_tst_seed=${zox_tst_seed:-375758414}")
         seconds=$(( timeout_seconds > 300 ? timeout_seconds : 300 ))
+        # the readme's framing run alone (or --readme); in a full run a smoke run, as perf tests: far 16 at 1080p
+        #   took llvmpipe over 5 minutes to spawn, past this kill, a loaded machine more
+        if [[ "${name}" != "all" || ${readme} == "1" ]]; then
+            test_args+=(--1080p)
+            if [[ "${tst}" == "aesthetic_town" ]]; then
+                test_args+=(--far 16 --vertical 8)
+                seconds=750     # past its own timeout (240s, timescale 3): its stall check says why first
+            fi
+        fi
     fi
     if [[ ${gdb} == "1" ]]; then
         debugger=(gdb -q -batch -ex "handle SIGPIPE nostop" -ex run -ex bt --args)

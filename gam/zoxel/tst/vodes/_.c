@@ -10,7 +10,7 @@
 void zox_tsts_zoxel_vodes(ecs* world) {
     // activations
     zox_tst_add("door_rays", zox_tst_door_rays_ready, zox_tst_door_rays_check, 120);
-    zox_tst_set_setup("door_rays", zox_tst_door_rays_setup, 0);
+    zox_tst_set_setup("door_rays", NULL, 1);
     zox_tst_set_app("door_rays");
     // beds
     zox_tst_add("bed_respawn", zox_tst_bed_respawn_ready, zox_tst_bed_respawn_check, 120);

@@ -5,10 +5,10 @@
 //      shown rows are exactly [ListStart, ListStart + ListVisible) by ChildIndex,
 //      and they're laid out top to bottom in ChildIndex order
 //  - run: bash bsh/tst.sh list_order
-#define zox_tst_list_hold_frames 3
 int zox_tst_list_stage = 0;
 int zox_tst_list_frames = 0;
 int zox_tst_list_hover = 0;
+int2 zox_tst_list_at;            // the row hovered
 entity zox_tst_list_view = 0;
 entity zox_tst_list_list = 0;
 
@@ -71,16 +71,14 @@ byte zox_tst_list_order_ready(ecs* world) {
     switch (zox_tst_list_stage) {
         case 0:
             zox_tst_waiting = "a mouse click to open the main menu";
-            zox_tst_mouse((int2) { 100, 100 }, (zox_tst_list_frames / 4) % 2);
+            zox_tst_mouse_click_start(world, player, (int2) { 100, 100 });
             if (!main_menu) {
                 return 0;
             }
             break;
         case 1:
+            // its button's click event is called directly: no layout needed
             zox_tst_mouse((int2) { 100, 100 }, 0);
-            if (zox_tst_list_frames < 4) {
-                return 0;
-            }
             if (!zox_tst_menus_click(world, player, main_menu, &button_event_menu_options, "options")) {
                 return 1;
             }
@@ -102,7 +100,7 @@ byte zox_tst_list_order_ready(ecs* world) {
         case 3: {
             // hovers each shown row in turn (rows move tables as they're selected / deselected)
             zox_tst_waiting = "hovering the rows";
-            if (zox_tst_list_frames < zox_tst_list_hold_frames) {
+            if (zox_tst_list_hover && !zox_tst_mouse_step(world, zox_tst_list_at, 0, zox_tst_list_frames)) {
                 return 0;
             }
             zox_tst_list_frames = 0;
@@ -118,6 +116,7 @@ byte zox_tst_list_order_ready(ecs* world) {
             }
             int2 position;
             if (row && zox_tst_ui_pointer_position(world, canvas, row, &position)) {
+                zox_tst_list_at = position;
                 zox_tst_mouse(position, 0);
             }
             zox_tst_list_hover++;
@@ -131,8 +130,7 @@ byte zox_tst_list_order_ready(ecs* world) {
         case 5:
             // scrolls down then back up a notch, relaying out the hovered rows
             zox_tst_waiting = "scrolling";
-            zox_tst_mouse_wheel(zox_tst_list_frames == 1 ? (zox_tst_list_stage == 4 ? -1 : 1) : 0);
-            if (zox_tst_list_frames < 6) {
+            if (!zox_tst_mouse_notch(world, zox_tst_list_at, zox_tst_list_stage == 4 ? -1 : 1, zox_tst_list_frames)) {
                 return 0;
             }
             zox_tst_list_check_order(world, zox_tst_list_stage == 4 ? "scrolled down" : "scrolled back up");

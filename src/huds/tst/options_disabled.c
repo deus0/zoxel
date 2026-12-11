@@ -46,21 +46,17 @@ byte zox_tst_options_disabled_ready(ecs* world) {
     const entity main_menu = zox_tst_menu(world, canvas, zox_id(MenuMain));
     const entity options = zox_tst_menu(world, canvas, zox_id(MenuOptions));
     const entity toggle = zox_tst_odisabled_toggle;
-    const int hold = zox_tst_options_hold_frames;
     switch (zox_tst_odisabled_stage) {
         case 0:
             zox_tst_waiting = "a mouse click to open the main menu";
-            zox_tst_mouse((int2) { 100, 100 }, (zox_tst_odisabled_frames / hold) % 2);
+            zox_tst_mouse_click_start(world, player, (int2) { 100, 100 });
             if (!main_menu) {
                 return 0;
             }
             break;
         case 1:
-            zox_tst_waiting = "the main menu to settle";
+            // its button's click event is called directly: no layout needed
             zox_tst_mouse((int2) { 100, 100 }, 0);
-            if (zox_tst_odisabled_frames < hold) {
-                return 0;
-            }
             zox_tst_check(zox_valid(hdr) && zox_valid(tonemap), "no HDR or Tonemap setting");
             if (!zox_valid(hdr) || !zox_valid(tonemap)) {
                 return 1;
@@ -87,9 +83,11 @@ byte zox_tst_options_disabled_ready(ecs* world) {
             break;
         }
         case 3: {
-            zox_tst_waiting = "the HDR toggle scrolled into view";
+            zox_tst_waiting = "the HDR toggle scrolled into view, laid out";
             const entity t = zox_tst_odisabled_toggle;
-            if (zox_tst_odisabled_frames < hold || !zox_has(t, Invisible) || zox_getv(t, Invisible)) {
+            static zox_tst_ui_settle settle;
+            if (!zox_has(t, Invisible) || zox_getv(t, Invisible) ||
+                (!zox_tst_ui_settled(world, canvas, t, &settle) && zox_tst_odisabled_frames < 120)) {
                 return 0;
             }
             zox_tst_check(zox_has(t, ClickDisabled) && zox_getv(t, ClickDisabled) && zox_has(t, TooltipText),
@@ -105,16 +103,14 @@ byte zox_tst_options_disabled_ready(ecs* world) {
         case 4:
         case 6:
             zox_tst_waiting = "pressing the greyed toggle";
-            zox_tst_mouse(zox_tst_odisabled_position, 1);
-            if (zox_tst_odisabled_frames < hold) {
+            if (!zox_tst_mouse_step(world, zox_tst_odisabled_position, 1, zox_tst_odisabled_frames)) {
                 return 0;
             }
             break;
         case 5:
         case 7:
             zox_tst_waiting = "releasing the greyed toggle";
-            zox_tst_mouse(zox_tst_odisabled_position, 0);
-            if (zox_tst_odisabled_frames < hold) {
+            if (!zox_tst_mouse_step(world, zox_tst_odisabled_position, 0, zox_tst_odisabled_frames)) {
                 return 0;
             }
             zox_tst_check(!zox_getv(toggle, ActiveState), "click [%i]: the greyed HDR toggle turned on", (zox_tst_odisabled_stage - 3) / 2);
@@ -145,9 +141,11 @@ byte zox_tst_options_disabled_ready(ecs* world) {
             break;
         }
         case 9: {
-            zox_tst_waiting = "the Tonemap slider in view";
+            zox_tst_waiting = "the Tonemap slider in view, laid out";
             const entity handle = zox_tst_odisabled_handle;
-            if (zox_tst_odisabled_frames < hold || !zox_has(handle, Invisible) || zox_getv(handle, Invisible)) {
+            static zox_tst_ui_settle settle;
+            if (!zox_has(handle, Invisible) || zox_getv(handle, Invisible) ||
+                (!zox_tst_ui_settled(world, canvas, handle, &settle) && zox_tst_odisabled_frames < 120)) {
                 return 0;
             }
             zox_tst_check(ui_disabled(world, zox_tst_odisabled_slider) && ui_disabled(world, handle) &&
@@ -161,8 +159,7 @@ byte zox_tst_options_disabled_ready(ecs* world) {
         }
         case 10:
             zox_tst_waiting = "pressing the greyed handle";
-            zox_tst_mouse(zox_tst_odisabled_position, 1);
-            if (zox_tst_odisabled_frames < hold) {
+            if (!zox_tst_mouse_step(world, zox_tst_odisabled_position, 1, zox_tst_odisabled_frames)) {
                 return 0;
             }
             break;
@@ -175,8 +172,7 @@ byte zox_tst_options_disabled_ready(ecs* world) {
             break;
         case 12: {
             zox_tst_waiting = "releasing the greyed handle";
-            zox_tst_mouse((int2) { zox_tst_odisabled_position.x + 80, zox_tst_odisabled_position.y }, 0);
-            if (zox_tst_odisabled_frames < hold) {
+            if (!zox_tst_mouse_step(world, (int2) { zox_tst_odisabled_position.x + 80, zox_tst_odisabled_position.y }, 0, zox_tst_odisabled_frames)) {
                 return 0;
             }
             const int2 at = zox_getv(zox_tst_odisabled_handle, LayoutPosition);

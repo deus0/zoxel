@@ -141,6 +141,25 @@ byte zox_tst_player_spawn_standing(ecs* world, entity character) {
     return 0;
 }
 
+// the realm's work before a new player is placed (player_town_finder_system): textures and regions generating
+//  - a loaded machine, far 16, spent over a minute here with no chunk yet (tst aesthetic_town stalled)
+static inline int zox_tst_spawn_realm_work(ecs* world) {
+    int count = 0;
+    ecs_iter_t it = ecs_each_id(world, zox_id(GenerateTexture));
+    while (ecs_each_next(&it)) {
+        for (int i = 0; i < it.count; i++) {
+            count += zox_getv(it.entities[i], GenerateTexture) != 0;
+        }
+    }
+    it = ecs_each_id(world, zox_id(GenerateRegion));
+    while (ecs_each_next(&it)) {
+        for (int i = 0; i < it.count; i++) {
+            count += zox_getv(it.entities[i], GenerateRegion) != 0;
+        }
+    }
+    return count;
+}
+
 byte zox_tst_player_spawn_ready(ecs* world) {
     if (zox_tst_void) {
         return zox_tst_void_player_ready(world);
@@ -187,7 +206,8 @@ byte zox_tst_player_spawn_ready(ecs* world) {
             const ChunkLinks* chunks = zox_get(local_terrain, ChunkLinks);
             const int count = count_int3_hashmap(chunks->value);
             const int generating = zox_count_types(GenerateChunk);
-            zox_tst_progress(count * 100000000.0 + loaded_most * 10000.0 + generating + zox_tst_spawn_mesh_work);
+            zox_tst_progress(count * 100000000.0 + loaded_most * 10000.0 + generating + zox_tst_spawn_mesh_work +
+                zox_tst_spawn_realm_work(world) / 1024.0);
         }
         return 0;
     }

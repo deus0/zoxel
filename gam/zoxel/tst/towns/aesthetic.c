@@ -4,12 +4,17 @@
 //      inside: from the wall's inner edge, over the town and on to the far wall
 //      outside: from its outer edge, out over the land
 //  - each to tst/town/aesthetic/<shot>.bmp; with --readme bsh/tst.sh converts them to doc/screenshot/<shot>.jpg
-//  - run: bash bsh/tools/view_town.sh --readme (far, tall terrain, 1080p, little fog, no hud or labels, seed 375758414)
+//  - waits on the world, not seconds: a town, then each shot once its columns are loaded and the terrain streamed
+//    around the camera, settled 5 frames (a loaded machine ran out its 30s wait still streaming)
+//  - run: bash bsh/tools/view_town.sh --readme (far, tall terrain, 1080p, little fog, no hud or labels, seed 375758414);
+//    bash bsh/tst.sh aesthetic_town frames it so too, a full run (all) on small terrain, a smoke run
 #define zox_tst_aesthetic_shots 3
+#define zox_tst_aesthetic_settle_frames 5
 const char* zox_tst_aesthetic_names[zox_tst_aesthetic_shots] = { "wall", "inside", "outside" };
 byte zox_tst_aesthetic_stage = 0;
 double zox_tst_aesthetic_time = 0;
 entity zox_tst_aesthetic_town = 0;
+int zox_tst_aesthetic_settled = 0;  // frames a shot's view has been settled
 
 // the highest solid voxel in a column (unloaded chunks skipped), -1 if none
 static inline int zox_tst_aesthetic_top(ecs* world, entity terrain, int2 column) {
@@ -21,12 +26,12 @@ static inline int zox_tst_aesthetic_top(ecs* world, entity terrain, int2 column)
     return -1;
 }
 
-// a column's top as a position, a block over it (its middle), -1 tops held high until they load
+// a column's top as a position, a block over it (its middle), -1 tops held high until they load (unsettled)
 static inline float3 zox_tst_aesthetic_at(ecs* world, entity terrain, int2 column, float above, float scale) {
     int top = zox_tst_aesthetic_top(world, terrain, column);
     if (top < 0) {
         top = 120;
-        zox_tst_aesthetic_time = zox_current_time;
+        zox_tst_aesthetic_settled = 0;
     }
     return (float3) { (column.x + 0.5f) * scale, (top + 1 + above) * scale, (column.y + 0.5f) * scale };
 }
@@ -53,7 +58,8 @@ static inline entity zox_tst_aesthetic_find_town(ecs* world, entity character, f
 }
 
 // the player spawned and a town found (zox_tst_aesthetic_town), stage 1 after: 0 waiting, 1 found, 2 none
-//  - a big world spawns its towns after the player lands: waits for one, a minute at most
+//  - a big world spawns its towns after the player lands: waits for one while its realm generates (regions, their
+//    towns in a stage of it) and its terrain streams, none once both have settled 5 frames
 static inline byte zox_tst_aesthetic_wait_town(ecs* world, entity character) {
     if (zox_tst_aesthetic_stage) {
         return 1;
@@ -61,22 +67,23 @@ static inline byte zox_tst_aesthetic_wait_town(ecs* world, entity character) {
     if (!zox_tst_player_spawn_ready(world)) {
         return 0;
     }
-    if (!zox_tst_aesthetic_time) {
-        zox_tst_aesthetic_time = zox_current_time;
-    }
-    zox_tst_waiting = "a town";
-    zox_tst_progress((int) (zox_current_time - zox_tst_aesthetic_time));
     zox_tst_aesthetic_town = zox_tst_aesthetic_find_town(world, character, zox_getv(zox_get_link(world, character, TerrainLink), BlockScale));
-    if (!zox_valid(zox_tst_aesthetic_town)) {
-        if (zox_current_time - zox_tst_aesthetic_time < 60) {
-            return 0;
-        }
-        zox_tst_check(0, "no town");
-        return 2;
+    if (zox_valid(zox_tst_aesthetic_town)) {
+        zox_tst_aesthetic_stage = 1;
+        return 1;
     }
-    zox_tst_aesthetic_stage = 1;
-    zox_tst_aesthetic_time = zox_current_time;
-    return 1;
+    static char waiting[128];
+    const int regions = zox_tst_spawn_realm_work(world);
+    const int busy = zox_tst_terrain_busy(world, local_terrain);
+    snprintf(waiting, sizeof(waiting), "a town (realm generating [%i], terrain busy [%i])", regions, busy);
+    zox_tst_waiting = waiting;
+    zox_tst_aesthetic_settled = regions || busy ? 0 : zox_tst_aesthetic_settled + 1;
+    zox_tst_progress(regions * 100000.0 + busy * 10 + zox_tst_aesthetic_settled);
+    if (zox_tst_aesthetic_settled < zox_tst_aesthetic_settle_frames) {
+        return 0;
+    }
+    zox_tst_check(0, "no town: its realm generated and its terrain streamed, none near");
+    return 2;
 }
 
 // the wall across from the town's gate: its middle, out of the town and along it
@@ -116,15 +123,16 @@ byte zox_tst_aesthetic_town_ready(ecs* world) {
     if (town_found != 1) {
         return town_found == 2;
     }
-    zox_tst_waiting = "the aesthetic shots";
-    zox_tst_progress(zox_tst_aesthetic_stage * 100 + (int) (zox_current_time - zox_tst_aesthetic_time));
     if (zox_screenshot_request[0]) {
+        zox_tst_waiting = "the aesthetic shot's screenshot";
         return 0;
     }
     const byte shot = zox_tst_aesthetic_stage - 1;
     if (shot >= zox_tst_aesthetic_shots) {
         return 1;
     }
+    // settled: its columns' tops loaded (zox_tst_aesthetic_at), the camera's stream done, no terrain left to stream
+    zox_tst_aesthetic_settled++;
     const entity terrain = zox_get_link(world, character, TerrainLink);
     const float scale = zox_getv(terrain, BlockScale);
     int2 middle, out, along, inner, outer;
@@ -144,16 +152,23 @@ byte zox_tst_aesthetic_town_ready(ecs* world) {
         eye = zox_tst_aesthetic_at(world, terrain, zox_tst_aesthetic_step(from, along, 6), 6, scale);
         target = float3_add(eye, (float3) { facing.x * 40 * scale, -6 * scale, facing.y * 40 * scale });
     }
-    zox_tst_aesthetic_camera(world, eye, target);
-    // the first waits for the far land, the others for the camera to settle
-    if (zox_current_time - zox_tst_aesthetic_time < (shot ? 3 : 30)) {
+    const entity camera = zox_tst_aesthetic_camera(world, eye, target);
+    const int busy = zox_tst_terrain_busy(world, local_terrain);
+    if (!camera || zox_getv(camera, StreamDirty) || zox_getv(camera, StreamDirty2) || busy) {
+        zox_tst_aesthetic_settled = 0;
+    }
+    static char waiting[128];
+    snprintf(waiting, sizeof(waiting), "the aesthetic shot [%s] to settle (terrain busy [%i])", zox_tst_aesthetic_names[shot], busy);
+    zox_tst_waiting = waiting;
+    zox_tst_progress(zox_tst_aesthetic_stage * 1000000.0 + busy * 10 + zox_tst_aesthetic_settled);
+    if (zox_tst_aesthetic_settled < zox_tst_aesthetic_settle_frames) {
         return 0;
     }
     char name[64];
     snprintf(name, sizeof(name), "aesthetic/%s.bmp", zox_tst_aesthetic_names[shot]);
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
     zox_tst_aesthetic_stage++;
-    zox_tst_aesthetic_time = zox_current_time;
+    zox_tst_aesthetic_settled = 0;
     return 0;
 }
 

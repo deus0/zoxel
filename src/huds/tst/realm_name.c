@@ -24,9 +24,6 @@ byte zox_tst_realm_name_input_ready(ecs* world) {
         return 0;
     }
     zox_tst_rname_frames++;
-    if (zox_tst_rname_frames < zox_tst_menus_settle_frames) {
-        return 0;
-    }
     zox_tst_progress(zox_tst_rname_stage * 1000 + zox_tst_rname_frames);
     const entity main_menu = zox_tst_menu(world, canvas, zox_id(MenuMain));
     const entity menu = zox_tst_menu(world, canvas, zox_id(MenuNewRealm));
@@ -56,17 +53,23 @@ byte zox_tst_realm_name_input_ready(ecs* world) {
         input_field_set_value(world, name, "");
         input_field_type(world, text);
     } else if (zox_tst_rname_stage == 2) {
-        zox_tst_waiting = "the name typed, laid out";
-        if (zox_tst_rname_frames < zox_tst_menus_settle_frames + 30) {
-            return 0;
-        }
-        if (zox_tst_rname_frames == zox_tst_menus_settle_frames + 30) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("realm_name.bmp"));
-            return 0;
-        }
+        zox_tst_waiting = "the name typed, drawn and laid out";
         entity name = 0, seed = 0;
         menu_new_realm_fields(world, menu, &name, &seed);
         const entity label = input_field_label(world, name);
+        // its text drawn, it and the window holding still, then the screenshot taken (a 120 frame cap)
+        static zox_tst_ui_settle settle_label, settle_menu;
+        static byte shot;
+        const byte laid = zox_tst_ui_text_drawn(world, label) & zox_tst_ui_settled(world, canvas, label, &settle_label) &
+            zox_tst_ui_settled(world, canvas, menu, &settle_menu);
+        if (!laid && zox_tst_rname_frames < 120) {
+            return 0;
+        }
+        if (!shot) {
+            shot = 1;
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("realm_name.bmp"));
+            return 0;
+        }
         CanvasViewport viewport;
         if (!zox_valid(label) || !get_canvas_viewport(world, canvas, &viewport)) {
             zox_tst_check(0, "no name label or canvas viewport");

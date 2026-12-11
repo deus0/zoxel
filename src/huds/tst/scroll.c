@@ -6,7 +6,6 @@
 //  - the wheel over the scrollview but between elements (over the window body) still scrolls
 //  - dragging the handle back to the top scrolls back to 0
 //  - run: bash bsh/tst.sh scroll_wheel
-#define zox_tst_scroll_hold_frames 4
 int zox_tst_scroll_stage = 0;
 int zox_tst_scroll_frames = 0;
 entity zox_tst_scroll_view = 0;
@@ -26,11 +25,9 @@ static inline int zox_tst_scroll_handle_y(ecs* world) {
     return zox_getv(zox_tst_scroll_handle, LayoutPosition).y;
 }
 
-// scrolls the wheel for one frame, then rests for a few, returns 1 once rested
-static inline byte zox_tst_scroll_notch(int2 position, int notch) {
-    zox_tst_mouse(position, 0);
-    zox_tst_mouse_wheel(zox_tst_scroll_frames == 1 ? notch : 0);
-    return zox_tst_scroll_frames >= zox_tst_scroll_hold_frames;
+// a wheel notch, 1 once it's taken in (zox_tst_mouse_notch)
+static inline byte zox_tst_scroll_notch(ecs* world, int2 position, int notch) {
+    return zox_tst_mouse_notch(world, position, notch, zox_tst_scroll_frames);
 }
 
 byte zox_tst_scroll_wheel_ready(ecs* world) {
@@ -46,17 +43,14 @@ byte zox_tst_scroll_wheel_ready(ecs* world) {
     switch (zox_tst_scroll_stage) {
         case 0:
             zox_tst_waiting = "a mouse click to open the main menu";
-            zox_tst_mouse((int2) { 100, 100 }, (zox_tst_scroll_frames / zox_tst_scroll_hold_frames) % 2);
+            zox_tst_mouse_click_start(world, player, (int2) { 100, 100 });
             if (!main_menu) {
                 return 0;
             }
             break;
         case 1:
-            zox_tst_waiting = "the main menu to settle";
+            // its button's click event is called directly: no layout needed
             zox_tst_mouse((int2) { 100, 100 }, 0);
-            if (zox_tst_scroll_frames < zox_tst_scroll_hold_frames) {
-                return 0;
-            }
             if (!zox_tst_menus_click(world, player, main_menu, &button_event_menu_options, "options")) {
                 return 1;
             }
@@ -113,7 +107,7 @@ byte zox_tst_scroll_wheel_ready(ecs* world) {
         }
         case 3:
             zox_tst_waiting = "a wheel notch down over the list";
-            if (!zox_tst_scroll_notch(zox_tst_scroll_on_list, -1)) {
+            if (!zox_tst_scroll_notch(world, zox_tst_scroll_on_list, -1)) {
                 return 0;
             }
             zox_tst_check(zox_tst_scroll_start(world) == 1, "one notch down: start is [%i], expected 1", zox_tst_scroll_start(world));
@@ -122,14 +116,14 @@ byte zox_tst_scroll_wheel_ready(ecs* world) {
             break;
         case 4:
             zox_tst_waiting = "wheel notches past the end";
-            if (!zox_tst_scroll_notch(zox_tst_scroll_on_list, -(zox_tst_scroll_max + 5))) {
+            if (!zox_tst_scroll_notch(world, zox_tst_scroll_on_list, -(zox_tst_scroll_max + 5))) {
                 return 0;
             }
             zox_tst_check(zox_tst_scroll_start(world) == zox_tst_scroll_max, "past the end: start is [%i], expected [%i]", zox_tst_scroll_start(world), zox_tst_scroll_max);
             break;
         case 5:
             zox_tst_waiting = "wheel notches up past the top";
-            if (!zox_tst_scroll_notch(zox_tst_scroll_on_list, zox_tst_scroll_max + 5)) {
+            if (!zox_tst_scroll_notch(world, zox_tst_scroll_on_list, zox_tst_scroll_max + 5)) {
                 return 0;
             }
             {
@@ -142,14 +136,14 @@ byte zox_tst_scroll_wheel_ready(ecs* world) {
             break;
         case 6:
             zox_tst_waiting = "a wheel notch over empty space";
-            if (!zox_tst_scroll_notch(zox_tst_scroll_on_empty, -1)) {
+            if (!zox_tst_scroll_notch(world, zox_tst_scroll_on_empty, -1)) {
                 return 0;
             }
             zox_tst_check(zox_tst_scroll_start(world) == 0, "wheel over empty space scrolled to [%i]", zox_tst_scroll_start(world));
             break;
         case 7: {
             zox_tst_waiting = "a wheel notch between list elements";
-            if (!zox_tst_scroll_notch(zox_tst_scroll_on_gap, -1)) {
+            if (!zox_tst_scroll_notch(world, zox_tst_scroll_on_gap, -1)) {
                 return 0;
             }
             const entity target = zox_tst_mouse_target(world, player);
@@ -175,8 +169,7 @@ byte zox_tst_scroll_wheel_ready(ecs* world) {
                 }
                 zox_tst_scroll_on_list = (int2) { (bounds.x + right) / 2, (bounds.z + bounds.w) / 2 };
             }
-            zox_tst_mouse(zox_tst_scroll_on_list, 0);
-            if (zox_tst_scroll_frames < zox_tst_scroll_hold_frames) {
+            if (!zox_tst_mouse_step(world, zox_tst_scroll_on_list, 0, zox_tst_scroll_frames)) {
                 return 0;
             }
             const entity target = zox_tst_mouse_target(world, player);
@@ -186,23 +179,22 @@ byte zox_tst_scroll_wheel_ready(ecs* world) {
         }
         case 9:
             zox_tst_waiting = "pressing the scrollbar handle";
-            zox_tst_mouse(zox_tst_scroll_on_list, 1);
-            if (zox_tst_scroll_frames < zox_tst_scroll_hold_frames) {
+            if (!zox_tst_mouse_step(world, zox_tst_scroll_on_list, 1, zox_tst_scroll_frames)) {
                 return 0;
             }
             break;
         case 10:
             zox_tst_waiting = "dragging the scrollbar handle to the top";
+            // up 8 a frame, a drag's path, till it's at the top (the handle stops there)
             zox_tst_scroll_on_list.y += 8;
             zox_tst_mouse(zox_tst_scroll_on_list, 1);
-            if (zox_tst_scroll_frames < 3 * zox_tst_scroll_hold_frames) {
+            if (zox_tst_scroll_handle_y(world) != zox_tst_scroll_handle_top && zox_tst_scroll_frames < 60) {
                 return 0;
             }
             break;
         default:
             zox_tst_waiting = "releasing the scrollbar handle";
-            zox_tst_mouse(zox_tst_scroll_on_list, 0);
-            if (zox_tst_scroll_frames < zox_tst_scroll_hold_frames) {
+            if (!zox_tst_mouse_step(world, zox_tst_scroll_on_list, 0, zox_tst_scroll_frames)) {
                 return 0;
             }
             zox_tst_check(zox_tst_scroll_start(world) == 0, "dragging the handle to the top: start is [%i], expected 0 (handle at [%i], top [%i])",

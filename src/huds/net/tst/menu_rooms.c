@@ -1,6 +1,6 @@
 // tst: network_menu_rooms, the main menu's Multiplayer lists the rooms hosting, its footer's Host picks how to host
-//  - a room hosting on a host port (no game), named [Tst Room]
-//  - Multiplayer clicked on the main menu: its window, a row showing [Tst Room [1]] (found by the player's browsing
+//  - a room hosting on a host port (no game), named [Tst Room <port>] (other tests on the machine list theirs too)
+//  - Multiplayer clicked on the main menu: its window, a row showing [Tst Room <port> [1]] (found by the player's browsing
 //    net player), a footer with Back and Host
 //  - Host clicked: the host pick (New Realm), the multiplayer window gone, browsing stopped (its net player deleted)
 //  - run: bash bsh/tst.sh network_menu_rooms
@@ -32,11 +32,9 @@ byte zox_tst_network_menu_rooms_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_netui_rooms_stage == 1) {
-        zox_tst_waiting = "the multiplayer menu to list [Tst Room [1]]";
+        zox_tst_waiting = "the multiplayer menu to list [Tst Room <port> [1]]";
         zox_tst_netui_rooms_window = zox_tst_menu(world, canvas, zox_id(MenuMultiplayer));
-        if (!zox_tst_netui_rooms_window ||
-            !zox_tst_netui_text_is(world, zox_tst_netui_row_text_in(world, zox_tst_netui_rooms_window, 0), "Tst Room [1]"))
-        {
+        if (!zox_tst_netui_room_row(world, zox_tst_netui_rooms_window, zox_tst_netui_rooms_room, 1)) {
             return 0;
         }
         const entity footer = zox_get_child_by_id(world, zox_tst_netui_rooms_window, zox_id(WindowFooter));

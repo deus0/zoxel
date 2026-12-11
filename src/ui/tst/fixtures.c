@@ -27,7 +27,7 @@ static void zox_tst_ui_fixture_shaders_event(iter* it) {
 
 static void zox_tst_ui_fixture_boot(ecs* world) {
     static byte spawned;
-    if (spawned) {
+    if (spawned || zox_valid(local_game)) {    // a game booted (huds' fixture): its player's canvas, as a full app's
         return;
     }
     spawned = 1;

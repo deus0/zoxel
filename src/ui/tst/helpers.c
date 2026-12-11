@@ -183,6 +183,27 @@ entity zox_tst_mouse_target(
     return zox_valid(pointer) ? zox_getv(pointer, Target) : 0;
 }
 
+// a button's state down or up, not this frame's edge
+static inline byte zox_tst_button_held(byte state, byte down) {
+    return !devices_get_pressed(state) == !down && !devices_get_pressed_this_frame(state) &&
+        !devices_get_released_this_frame(state);
+}
+
+// the fake mouse taken in: the mouse's pointer at position, its left button down or up as set, this frame and the one
+//  before (ZevicePointerOld): the frame that pressed or released it and the next are over, so the raycast, click
+//  systems and what a click spawns have run on it. A step waits on this in place of holding the mouse a count of
+//  frames. The local mouse, whoever's it is (on the start menu it's no player's yet)
+byte zox_tst_mouse_taken(
+    ecs* world,
+    int2 position,
+    byte left)
+{
+    const entity pointer = zox_valid(local_mouse) ? zox_get_child_by_id(world, local_mouse, zox_id(MousePointer)) : 0;
+    return zox_valid(pointer) && int2_equals(zox_getv(pointer, ZevicePointerPosition), position) &&
+        zox_tst_button_held(zox_getv(pointer, ZevicePointer), left) &&
+        zox_tst_button_held(zox_getv(pointer, ZevicePointerOld), left);
+}
+
 static inline void zox_tst_touch(int2 screen_size, int2 position, byte down) {
     zox_touch_fake = 1;
     zox_touch_fake_count = down ? 1 : 0;

@@ -103,14 +103,15 @@ static byte zox_tst_terminal_ready(ecs* world) {
         zox_delete(hidden);
         zox_tst_check(!strstr(zox_get(panel, TerminalHistory)->value, "/help"),
             "help should stay in the submitting terminal");
-        const entity gravity_arg = find_arg(world, main_app, "gravity-gizmos");
-        const entity gravity = gravity_arg ? zox_get_link(world, gravity_arg, SettingLink) : 0;
-        const byte old_gravity = zox_getv(gravity, SettingByte);
-        input_field_set_value(world, second_field, "/toggle gravity-gizmos");
+        // a debug setting (bones', below huds: in its module build too)
+        const entity gizmos_arg = find_arg(world, main_app, "bone-gizmos");
+        const entity gizmos = gizmos_arg ? zox_get_link(world, gizmos_arg, SettingLink) : 0;
+        const byte old_gizmos = zox_valid(gizmos) ? zox_getv(gizmos, SettingByte) : 0;
+        input_field_set_value(world, second_field, "/toggle bone-gizmos");
         zox_add(second_field, TextInputSubmitted);
-        zox_tst_check(zox_valid(gravity) && zox_getv(gravity, SettingByte) == !old_gravity,
+        zox_tst_check(zox_valid(gizmos) && zox_getv(gizmos, SettingByte) == !old_gizmos,
             "debug settings should be accessible through the in-game terminal");
-        input_field_set_value(world, second_field, "/toggle gravity-gizmos");
+        input_field_set_value(world, second_field, "/toggle bone-gizmos");
         zox_add(second_field, TextInputSubmitted);
         terminal_output(world, panel, "Earlier line");
         terminal_output(world, panel, "Latest line");

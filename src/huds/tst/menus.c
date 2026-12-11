@@ -77,6 +77,38 @@ entity zox_tst_main_menu(ecs* world, entity player, entity canvas) {
     return zox_tst_menu(world, canvas, zox_id(MenuMain));
 }
 
+// clicks the start menu with the fake mouse once it's up (any input opens the main menu, on a device mode switch: a
+//  click before it's up opens nothing), again till it goes: its button flips each time the last was taken in
+//  (zox_tst_mouse_taken), not each count of frames
+static inline void zox_tst_mouse_click_start(ecs* world, entity player, int2 position) {
+    static byte left;
+    if (!zox_valid(zox_get_link(world, player, MenuStart))) {
+        left = 0;
+    } else if (zox_tst_mouse_taken(world, position, left)) {
+        left = !left;
+    }
+    zox_tst_mouse(position, left);
+}
+
+// a step of a mouse script: the fake mouse at position, its button set, till it's taken in (zox_tst_mouse_taken), in
+//  place of holding it a count of frames; 1 when its result can be checked, a 60 frame cap: the checks then say
+static inline byte zox_tst_mouse_step(ecs* world, int2 position, byte left, int frames) {
+    zox_tst_mouse(position, left);
+    return zox_tst_mouse_taken(world, position, left) || frames >= 60;
+}
+
+// a wheel notch from the fake mouse at position on a step's first frame, then till it's taken in: the pointer's wheel
+//  had it and is back to none, the mouse still (zox_tst_mouse_taken), not a count of frames; a 60 frame cap
+static inline byte zox_tst_mouse_notch(ecs* world, int2 position, int notch, int frames) {
+    static byte seen;
+    const entity pointer = zox_valid(local_mouse) ? zox_get_child_by_id(world, local_mouse, zox_id(MousePointer)) : 0;
+    const int wheel = zox_valid(pointer) ? zox_getv(pointer, ZeviceWheel).y : 0;
+    seen = frames > 1 && (seen || wheel == notch);
+    zox_tst_mouse(position, 0);
+    zox_tst_mouse_wheel(frames == 1 ? notch : 0);
+    return (seen && !wheel && zox_tst_mouse_taken(world, position, 0)) || frames >= 60;
+}
+
 static inline byte zox_tst_game_state(ecs* world, entity player) {
     const entity game = zox_get_link(world, player, GameLink);
     return zox_valid(game) ? zox_getv(game, GameState) : 0;
@@ -348,9 +380,6 @@ byte zox_tst_ui_leaks_ready(ecs* world) {
         return 0;
     }
     zox_tst_menus_frames++;
-    if (zox_tst_menus_frames < zox_tst_menus_settle_frames) {
-        return 0;
-    }
     if (zox_tst_menus_stage == 0) {
         zox_tst_menus_quiet = 1;
         zox_tst_waiting = "the main menu";
@@ -367,9 +396,11 @@ byte zox_tst_ui_leaks_ready(ecs* world) {
     zox_tst_progress(zox_tst_leaks_cycle);
     if (zox_tst_menus_stage == 1) {
         // options is open
-        zox_tst_waiting = "the options menu";
+        zox_tst_waiting = "the options menu, laid out";
         const entity options = zox_tst_menu(world, canvas, zox_id(MenuOptions));
-        if (!options || zox_tst_menu(world, canvas, zox_id(MenuMain))) {
+        static zox_tst_ui_settle settle;
+        if (!options || zox_tst_menu(world, canvas, zox_id(MenuMain)) ||
+            !zox_tst_menu_settled(world, canvas, options, &settle, zox_tst_menus_frames)) {
             return 0;
         }
         const int entities = zox_tst_count_descendants(world, canvas);

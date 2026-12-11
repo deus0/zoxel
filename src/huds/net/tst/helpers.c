@@ -1,5 +1,7 @@
 // a room hosting on the first free host port, as net_host opens one, without a game: discovers find it
 //  - seed: its realm's, for a room whose clients load it (games/net sends its host player's game's realm), 0 for none
+//  - its name and id carry its port: tests running at once each host a room and browsing lists them all (rooms are
+//    told apart by id: one id was one room, the first heard, and a test joined another test's room)
 entity zox_tst_netui_spawn_room(ecs* world, const char* name, uint id, lint seed) {
     zox_tst_network_begin();
     int port = 0;
@@ -9,8 +11,10 @@ entity zox_tst_netui_spawn_room(ecs* world, const char* name, uint id, lint seed
     }
     const entity room = spawn_net_room(world, port);
     zox_setv(room, SocketLink, sock);
-    zox_setv(room, NetRoomId, id);
-    set_ZoxName(world, room, name);
+    zox_setv(room, NetRoomId, id * 100000 + port);
+    char named[64];
+    snprintf(named, sizeof(named), "%s %i", name, port);
+    set_ZoxName(world, room, named);
     if (seed) {
         // a host player of its own: its game, its realm with the seed
         const entity realm = zox_new();
@@ -62,3 +66,16 @@ byte zox_tst_netui_text_starts(ecs* world, entity text, const char* start) {
     free(value);
     return same;
 }
+// the multiplayer menu's row text listing a room ("Tst Room 12346 [1]": its name, its players), 0 till it's listed
+entity zox_tst_netui_room_row(ecs* world, entity window, entity room, int players) {
+    char text[80];
+    snprintf(text, sizeof(text), "%s [%i]", zox_get(room, ZoxName)->value, players);
+    for (int i = 0; zox_valid(window) && i < zox_net_menu_rows; i++) {
+        const entity row = zox_tst_netui_row_text_in(world, window, i);
+        if (zox_tst_netui_text_is(world, row, text)) {
+            return row;
+        }
+    }
+    return 0;
+}
+
