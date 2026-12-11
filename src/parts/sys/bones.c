@@ -389,6 +389,8 @@ void character_bone_spawn_system(iter* it) {
             zox_setv(spawned[j], Rotation3D, old_pose[from].rotation);
             zox_setv(spawned[j], Position3D, old_pose[from].position);
             zox_setv(spawned[j], TransformMatrix, old_pose[from].matrix);
+            // its deletion is deferred, the old bone still reads
+            ik_carry(world, old_bones[from], spawned[j]);
         }
         // the riders (the camera too) on the bone at their index (a hat's on the head)
         for (int k = 0; k < riders_length; k++) {

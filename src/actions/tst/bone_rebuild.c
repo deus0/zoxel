@@ -4,6 +4,8 @@
 //      index): every bone still there is at its index from before
 //  - the drawn skeleton mesh never changes under it (rebuilt in place, or reweighted for new voxels)
 //  - the held item stays held, the camera keeps its look on the head, no bone jumps (from the character)
+//  - no bone turns sharply (from the character): the raised arm holding the cookie keeps its ik, it dropped to its
+//      swing and eased back up as its new bone's weight started at 0 (bones/ik/fun/carry.c)
 //  - logs a line a frame: the bones, the skeleton meshes (drawn or not)
 //  - run: bash bsh/tst.sh bone_rebuild
 #define zox_tst_rebuild_off_frames 60
@@ -20,6 +22,7 @@ int zox_tst_rebuild_moved = 0;         // frames a bone still there moved index
 int zox_tst_rebuild_undrawn = 0;       // frames the skeleton had no mesh to draw
 int zox_tst_rebuild_item_gone = 0;     // frames the held item was missing
 int zox_tst_rebuild_jumps = 0;         // frames a bone's transform jumped
+int zox_tst_rebuild_turns = 0;         // frames a bone turned sharply
 int zox_tst_rebuild_unready = 0;       // frames a drawn skeleton mesh changed under it
 int zox_tst_rebuild_look_lost = 0;     // frames the camera wasn't on the head with the look it had
 int zox_tst_rebuild_meshes = 0;        // skeleton meshes swapped in
@@ -27,6 +30,7 @@ entity zox_tst_rebuild_drawn_mesh = 0;
 int zox_tst_rebuild_drawn_length = 0;
 float4 zox_tst_rebuild_look;
 float4x4 zox_tst_rebuild_last[64];
+float4 zox_tst_rebuild_last_turn[64];   // each bone's rotation from the character's
 int zox_tst_rebuild_last_length = 0;
 
 // how far a bone moved from the last frame, from the character (a new bone drawn at identity is far off, a leg
@@ -88,6 +92,9 @@ byte zox_tst_rebuild_ready(ecs* world) {
     int distinct = 0;
     float max_jump = 0;
     int jump_bone = -1;
+    float max_turn = 0;     // degrees
+    int turn_bone = -1;
+    const float4 facing = quaternion_inverse(zox_getv(character, Rotation3D));
     entity slots[64];
     const int length = bones->length < 64 ? bones->length : 64;
     const float3 origin = zox_getv(character, Position3D);
@@ -115,6 +122,16 @@ byte zox_tst_rebuild_ready(ecs* world) {
             }
         }
         zox_tst_rebuild_last[i] = m;
+        const float4 turn = quaternion_rotate(facing, zox_getv(bone, Rotation3D));
+        if (i < zox_tst_rebuild_last_length) {
+            const float d = fabsf(float4_dot(turn, zox_tst_rebuild_last_turn[i]));
+            const float degrees = 2 * acosf(d > 1 ? 1 : d) * 57.2958f;
+            if (degrees > max_turn) {
+                max_turn = degrees;
+                turn_bone = i;
+            }
+        }
+        zox_tst_rebuild_last_turn[i] = turn;
     }
     zox_tst_rebuild_last_length = length;
     zox_tst_rebuild_off_seen |= distinct && distinct < zox_tst_rebuild_hat_bones;
@@ -196,11 +213,16 @@ byte zox_tst_rebuild_ready(ecs* world) {
     if (max_jump > 0.5f && jump_bone >= 0) {
         zox_log("[tst]   jump bone [%i] [%s] [%.3f]", jump_bone, zox_get_name(bones->value[jump_bone]), max_jump);
     }
+    // idle, a bone turns well under this a frame (the guard held, the walk still)
+    if (max_turn > 8 && turn_bone >= 0) {
+        zox_log("[tst]   turn bone [%i] [%s] [%.1f degrees]", turn_bone, zox_get_name(bones->value[turn_bone]), max_turn);
+    }
     zox_log("[tst]   frame [%i] body [%i] bones [%i/%i] jump [%.3f] held [%i] look [%i] drawn [%i]%s", zox_tst_rebuild_frame,
         zox_getv(character, BodyDirty), distinct, bones->length, max_jump, held, look, drawn, meshes);
     zox_tst_rebuild_undrawn += !drawn;
     zox_tst_rebuild_item_gone += !held;
     zox_tst_rebuild_jumps += max_jump > 0.5f;
+    zox_tst_rebuild_turns += max_turn > 8;
     zox_tst_rebuild_frame++;
     return zox_tst_rebuild_frame > zox_tst_rebuild_frames;
 }
@@ -218,6 +240,7 @@ void zox_tst_rebuild_check(ecs* world) {
     zox_tst_check(!zox_tst_rebuild_item_gone, "the held item was gone for [%i] frames", zox_tst_rebuild_item_gone);
     zox_tst_check(!zox_tst_rebuild_look_lost, "the camera lost its look (or the head) for [%i] frames", zox_tst_rebuild_look_lost);
     zox_tst_check(!zox_tst_rebuild_jumps, "a bone's transform jumped on [%i] frames", zox_tst_rebuild_jumps);
+    zox_tst_check(!zox_tst_rebuild_turns, "a bone turned sharply on [%i] frames", zox_tst_rebuild_turns);
 }
 
 void zox_tsts_bone_rebuild(ecs* world) {

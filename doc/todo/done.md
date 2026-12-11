@@ -4,6 +4,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-11
+- [x] Taking a part off or putting one on flickered the pose: a held item's raised arm dropped to its swing and eased
+  back up. The rebuild carried each bone's rotation, but a new shoulder's IKWeight started at 0 (the guard's ik came
+  after the rebuild fix). A bone's ik (weight, target, pole, hold, a planted foot) now carries to the bone replacing
+  it (bones/ik/fun/carry.c); tst bone_rebuild checks no bone turns sharply, not only that none jumps.
 - [x] Render textures flashed at the bottom left as the mirror or id window opened (vulkan): a render camera drew onto
   the screen, its grey clear and its scene, and blanked the view, for the two frames until its texture was linked.
   zox_gpu_bind_fbo now reports whether it bound, and a render camera that can't bind draws nothing. Flickers are
