@@ -25,7 +25,8 @@ void dialogue_ui_layout_event(iter* it) {
             continue;
         }
         char wrapped[512];
-        dialogue_text_wrap(world, text_ui, zox_getv(node, DialogueText), wrapped, sizeof(wrapped));
+        // to box, not its LayoutSize: set just above, in an observer, that's deferred (it wrapped to the old box)
+        dialogue_text_wrap(world, text_ui, box, zox_getv(node, DialogueText), wrapped, sizeof(wrapped));
         set_TargetText(world, text_ui, wrapped);
         // as far as it was typed, the rest typed on
         zox_muter(text_ui, TextData, data);

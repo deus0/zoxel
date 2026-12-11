@@ -52,11 +52,11 @@ void on_closed_dialogue_ui(ecs* world, ClickEventData data) {
     request_node_exit(world, runner);
 }
 
-// a speech line wrapped to its text box's width, cut to its rows (... if it doesn't fit), into out
-static inline void dialogue_text_wrap(ecs* world, entity text_ui, const char* text, char* out, int size) {
+// a speech line wrapped to a text box of box's size, cut to its rows (... if it doesn't fit), into out
+static inline void dialogue_text_wrap(ecs* world, entity text_ui, int2 box, const char* text, char* out, int size) {
     snprintf(out, size, "%s", text);
     if (zox_has(text_ui, TextWrap)) {
-        text_wrap(out, text_columns(world, text_ui));
-        text_truncate(out, text_rows(world, text_ui));
+        text_wrap(out, text_columns_in(world, text_ui, box));
+        text_truncate(out, text_rows_in(world, text_ui, box));
     }
 }

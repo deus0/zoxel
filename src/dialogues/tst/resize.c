@@ -1,11 +1,12 @@
 // tst: dialogue_resize, a dialogue window resized keeps its speech inside it (eve/layout.c dialogue_ui_layout_event)
 //  - a dialogue window on the fixture canvas, a long line said in it (a speech node of its own, typed out whole)
-//  - its right side dragged in: the text's box fits its body inside its margins, the line wrapped again to it (no
-//      line past the box but a word too long for it), drawn inside the body
+//  - the line wrapped to the laid out window first, then its right side dragged in: the text's box fits its body
+//      inside its margins, the line wrapped again to it (as dialogue_text_wrap wraps it there), drawn inside the body
 //  - before: the text kept its spawn place and wrap, it ran past the window's right edge
 //  - run: bash bsh/tst.sh dialogue_resize
-static const char* zox_tst_dresize_line = "Greetings traveller, the road north is long and the hills are full of "
-    "slimes, take care as you go and come back when you are done";
+// short words: the fixture's window shows two lines, long ones wrap and cut the same at any width
+static const char* zox_tst_dresize_line = "go up the hill to the old oak by the mill and wait for me there at dusk, "
+    "we go on at dawn";
 
 static entity zox_tst_dresize_handle(ecs* world, entity window, float2 anchor) {
     iter it = zox_children(world, window);
@@ -18,24 +19,6 @@ static entity zox_tst_dresize_handle(ecs* world, entity window, float2 anchor) {
         }
     }
     return 0;
-}
-
-// its lines wider than columns that could have wrapped (a space in them: one long word can't), from its TargetText
-//  (TextData holds glyph codes)
-static int zox_tst_dresize_overflows(const char* text, int columns) {
-    int overflows = 0, line = 0;
-    byte space = 0;
-    for (int i = 0; text && text[i]; i++) {
-        if (text[i] == '\n') {
-            line = 0;
-            space = 0;
-            continue;
-        }
-        line++;
-        space |= text[i] == ' ';
-        overflows += line == columns + 1 && space;
-    }
-    return overflows;
 }
 
 static byte zox_tst_dialogue_resize_ready(ecs* world) {
@@ -54,13 +37,19 @@ static byte zox_tst_dialogue_resize_ready(ecs* world) {
             window = spawn_dialogue_ui(world, canvas, 0, 0);
             break;
         case 1: {
-            zox_tst_waiting = "the dialogue's text and resize handle";
+            zox_tst_waiting = "the dialogue's text and resize handle, its text's box fit to its laid out body";
             text = zox_get_link(world, window, DialogueLabel);
             handle = zox_tst_dresize_handle(world, window, (float2) { 1, 0.5f });
-            if (!zox_valid(text) || !handle) {
+            const entity body = zox_get_child_by_id(world, window, zox_id(WindowBody));
+            if (!zox_valid(text) || !handle || !zox_valid(body) || !zox_has(text, LayoutSize)) {
                 return 0;
             }
-            // a speech node of its own, its line said whole
+            const int margin = dialogue_text_margin * ui_scale;
+            const int2 body_size = zox_getv(body, LayoutSize);
+            if (body_size.x <= 2 * margin || zox_getv(text, LayoutSize).x != body_size.x - 2 * margin) {
+                return 0;
+            }
+            // a speech node of its own, its line said whole, wrapped to the window before it's resized
             const entity node = zox_new();
             zox_add(node, SpeechNode);
             set_DialogueText(world, node, zox_tst_dresize_line);
@@ -68,7 +57,7 @@ static byte zox_tst_dialogue_resize_ready(ecs* world) {
             zox_set_link(world, process, CurrentNodeLink, node);
             zox_set_link(world, window, DialogueProcess, process);
             char wrapped[512];
-            dialogue_text_wrap(world, text, zox_tst_dresize_line, wrapped, sizeof(wrapped));
+            dialogue_text_wrap(world, text, zox_getv(text, LayoutSize), zox_tst_dresize_line, wrapped, sizeof(wrapped));
             set_TargetText(world, text, wrapped);
             zox_muter(text, TextData, data);
             set_zext_cut(data, wrapped, strlen(wrapped));
@@ -76,10 +65,9 @@ static byte zox_tst_dialogue_resize_ready(ecs* world) {
             break;
         }
         case 2:
-            zox_tst_waiting = "a few frames";
-            if (frames < 4) {
-                return 0;
-            }
+            zox_tst_waiting = "the line wrapped to the window's width";
+            zox_tst_check(text_columns(world, text) > 8, "the dialogue's text fits only [%i] columns before its resize",
+                text_columns(world, text));
             before = zox_getv(window, LayoutSize);
             zox_setv(handle, DraggingDelta, ((int2) { -before.x / 2, 0 }));
             zox_setv(handle, DraggableState, 1);
@@ -98,9 +86,10 @@ static byte zox_tst_dialogue_resize_ready(ecs* world) {
             const int2 body_size = zox_getv(body, LayoutSize);
             const int2 box = zox_getv(text, LayoutSize);
             const int margin = dialogue_text_margin * ui_scale;     // as its spawn's, ui_scale a float
-            const int columns = text_columns(world, text);
             const char* said = zox_getv(text, TargetText);
-            const int overflows = zox_tst_dresize_overflows(said, columns);
+            char wrapped[512];   // the line as its box now wraps it
+            dialogue_text_wrap(world, text, zox_getv(text, LayoutSize), zox_tst_dresize_line, wrapped, sizeof(wrapped));
+            const byte rewrapped = said && said[0] && !strcmp(said, wrapped);
             CanvasViewport viewport;
             byte inside = 0;
             if (get_canvas_viewport(world, canvas, &viewport)) {
@@ -108,15 +97,16 @@ static byte zox_tst_dialogue_resize_ready(ecs* world) {
                 const int4 b = get_element_pointer_bounds(world, &viewport, body, zox_getv(body, Position2), body_size);
                 inside = t.x >= b.x && t.y <= b.y && t.z >= b.z && t.w <= b.w;
             }
-            if (box.x != body_size.x - 2 * margin || box.y != body_size.y - 2 * margin || !said || !said[0] ||
-                overflows || !inside) {
+            // laid out and wrapped again, or a 120 frame cap for the checks to say which isn't
+            if ((box.x != body_size.x - 2 * margin || box.y != body_size.y - 2 * margin || !rewrapped || !inside) &&
+                frames < 120) {
                 return 0;
             }
             zox_tst_check(box.x == body_size.x - 2 * margin && box.y == body_size.y - 2 * margin,
                 "the text's box [%ix%i] doesn't fit the [%ix%i] body inside its margins", box.x, box.y, body_size.x,
                 body_size.y);
-            zox_tst_check(said[0] && !overflows, "[%i] lines run past the [%i] characters its box fits: [%s]", overflows,
-                columns, said);
+            zox_tst_check(rewrapped, "the line isn't wrapped to its [%i] column box: [%s], not [%s]",
+                text_columns(world, text), said, wrapped);
             if (get_canvas_viewport(world, canvas, &viewport)) {
                 const int4 t = get_element_pointer_bounds(world, &viewport, text, zox_getv(text, Position2), box);
                 const int4 b = get_element_pointer_bounds(world, &viewport, body, zox_getv(body, Position2), body_size);

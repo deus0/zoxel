@@ -113,21 +113,24 @@ void text_wrap(char* text, int columns) {
 }
 
 // how many characters fit across a text ui: its LayoutSize less its padding (glyphs are font size wide)
-int text_columns(ecs* world, entity e) {
+//  - _in: in a box of size, i.e. one just set and not yet merged (set inside an observer it is deferred)
+int text_columns_in(ecs* world, entity e, int2 size) {
     const byte font_size = zox_getv(e, TextFontSize);
-    if (!font_size || !zox_has(e, LayoutSize)) {
-        return 0;
-    }
-    return (zox_getv(e, LayoutSize).x - zox_getv(e, TextPadding).x * 2) / font_size;
+    return font_size ? (size.x - zox_getv(e, TextPadding).x * 2) / font_size : 0;
+}
+
+int text_columns(ecs* world, entity e) {
+    return zox_has(e, LayoutSize) ? text_columns_in(world, e, zox_getv(e, LayoutSize)) : 0;
 }
 
 // how many lines fit down a text ui: its LayoutSize less its padding (lines are font size tall, line padding between)
-int text_rows(ecs* world, entity e) {
+int text_rows_in(ecs* world, entity e, int2 size) {
     const byte font_size = zox_getv(e, TextFontSize);
-    if (!font_size || !zox_has(e, LayoutSize)) {
-        return 0;
-    }
-    return (zox_getv(e, LayoutSize).y - zox_getv(e, TextPadding).y * 2 + default_line_padding) / (font_size + default_line_padding);
+    return font_size ? (size.y - zox_getv(e, TextPadding).y * 2 + default_line_padding) / (font_size + default_line_padding) : 0;
+}
+
+int text_rows(ecs* world, entity e) {
+    return zox_has(e, LayoutSize) ? text_rows_in(world, e, zox_getv(e, LayoutSize)) : 0;
 }
 
 // cuts a text to its first rows lines, the last ending in ... if it was cut (a box too short for it)
