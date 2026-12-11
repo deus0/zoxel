@@ -2,7 +2,15 @@
 //  ecs here but the render (render.c, included by xr/_.c), so tst/cube.c builds from it alone
 //  - its graphics: opengl es (gl.c, EGL's context) or vulkan (vulkan.c, XR_KHR_vulkan_enable2: OpenXR makes the
 //    backend's instance and device), each the same xr_graphics_ functions
-#include "_.h"
+#include <jni.h>
+#ifdef zox_vulkan
+    #include <vulkan/vulkan.h>
+#else
+    #include <EGL/egl.h>
+    #include <GLES3/gl3.h>
+#endif
+#include <openxr/openxr.h>
+#include <openxr/openxr_platform.h>
 
 // --------------------------------------------------
 // XR Globals

@@ -2,7 +2,7 @@
 #include "includes.c"
 #include "_/_.h"
 #ifdef zox_tests
-#include "controllers/tst/fixtures.h"
+#include "controllers/tst/depreciated.c"
 #endif
 #include "universe.h"
 

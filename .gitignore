@@ -26,10 +26,10 @@
 # app settings
 /.build_settings
 /.game
-# files
+# file types
 *.kate-swp
 *.bak
 *.out
-
-# Local code stats report
-/doc/stats/code_report.txt
+*.h
+# files
+/bsh/devops/module_dependencies.txt

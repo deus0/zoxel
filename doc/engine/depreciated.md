@@ -29,3 +29,11 @@ component. `RenderDepthDirty` uses it; the much more frequent `RenderDistanceDir
 
 Use the event, observer and readiness forms in [States and Change Events](states.md) for new code rather than adding
 an ordinary byte state.
+
+## More
+
+This is bad dependency loops here
+- remove controllers/tst/depreciated.c
+
+Remove these when module work is done:
+- remove module_dependencies.txt

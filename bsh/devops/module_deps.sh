@@ -150,7 +150,7 @@ compile_order() {
         -Dzox_linux -Dzox_debug -Dzox_tests -Dzox_logs -Dzox_opengl -Dzox_sdl -Dzox_sdl3 -Dflecssource)
     local header="$temporary/prefix.h"
     printf '%s\n' '#include "defines.c"' '#include "includes.c"' '#include "_/_.c"' \
-        '#include "controllers/tst/fixtures.h"' '#include "maths/_.c"' > "$header"
+        '#include "controllers/tst/depreciated.c"' '#include "maths/_.c"' > "$header"
     includes=(maths)
     declare -A pending=()
     local module
