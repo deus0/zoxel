@@ -47,6 +47,9 @@ static inline void zox_gpu_run_system(ecs* world, entity system, byte parallel) 
 #include "fun/screenshot.c"
 #include "fun/gif.c"
 #include "fun/frames.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 void import_graphics(ecs* world) {
     zox_module(graphics);
@@ -56,5 +59,8 @@ void import_graphics(ecs* world) {
     zox_add_module(vulkan);
 #else
     zox_add_module(headless);
+#endif
+#ifdef zox_tests
+    zox_tsts_graphics();
 #endif
 }
