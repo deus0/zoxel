@@ -13,7 +13,6 @@ void music_realm_spawn_system(iter* it) {
             continue;
         }
         entity playlist_game = spawn_playlist(world, e);
-        MusicLinks musics_game = (MusicLinks) { 0 };
         entity generated_music = spawn_music_generated(
             world,
             prefab_music_generated,
@@ -21,11 +20,10 @@ void music_realm_spawn_system(iter* it) {
             instrument_soft_piano,
             (float2) { 1.0f, 1.4f }
         );
-        add_to_MusicLinks(&musics_game, generated_music);
+        add_music(world, playlist_game, generated_music);
         // in towns (track 1, town_music_entered): its own tune, a calmer flute
-        add_to_MusicLinks(&musics_game, spawn_music_generated(world, prefab_music_generated, 4242, instrument_flute,
+        add_music(world, playlist_game, spawn_music_generated(world, prefab_music_generated, 4242, instrument_flute,
             (float2) { 0.8f, 1.0f }));
-        zox_set_ptr(playlist_game, MusicLinks, musics_game);
         zox_logv("Realm [musics] [X] spawned.");
     }
     zox_sys_on_end();

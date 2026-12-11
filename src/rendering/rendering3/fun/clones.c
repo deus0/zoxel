@@ -64,6 +64,9 @@ entity spawn_mesh3_clone(
         zox_set_ptr(e, MeshIndicies, indicies);
         zox_set_ptr(e, MeshVertices, verts);
         zox_set_ptr(e, MeshColors, colors);
+        dispose_MeshIndicies(&indicies);   // copied in
+        dispose_MeshVertices(&verts);
+        dispose_MeshColors(&colors);
         zox_add(e, MeshDirty);
         zox_link(world, e, MeshCloneLink, clonee);
         zox_add(clonee, MeshCloned);
@@ -118,6 +121,9 @@ entity spawn_mesh3_clone(
     zox_set_ptr(e, MeshIndicies, indicies);
     zox_set_ptr(e, MeshVertices, verts);
     zox_set_ptr(e, MeshColors, colors);
+    dispose_MeshIndicies(&indicies);   // copied in
+    dispose_MeshVertices(&verts);
+    dispose_MeshColors(&colors);
     zox_setv(e, MeshRenderCount, zox_getv(clonee, MeshRenderCount));
     zox_add(e, MeshDirty);
     // keep clone in sync with source, see mesh_clone_sync_event

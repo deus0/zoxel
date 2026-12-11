@@ -14,7 +14,8 @@ entity spawn_prefab_animating_chunk(ecs *world, entity p) {
             255 - (zox_rand() % 60)
         };
     }
-    zox_set_ptr(e, ColorRGBs, colors);
+    zox_set_ptr(e, ColorRGBs, colors);  // copied in
+    dispose_ColorRGBs(&colors);
     zox_set(e, ColorsGPULink, { 0 });
     return e;
 }

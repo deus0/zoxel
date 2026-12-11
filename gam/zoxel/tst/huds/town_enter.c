@@ -16,9 +16,9 @@ char zox_tst_te_toast[96];
 static inline int zox_tst_te_track(ecs* world, entity realm) {
     const entity playing = zox_get_link(world, zox_get_link(world, realm, GameLink), MusicPlayingLink);
     const entity playlist = zox_get_child_by_id(world, realm, zox_id(Playlist));
-    const MusicLinks* musics = zox_valid(playlist) ? zox_get(playlist, MusicLinks) : NULL;
-    for (int i = 0; musics && i < musics->length; i++) {
-        if (musics->value[i] == playing) {
+    const ordered_children musics = zox_get_ordered_children(world, playlist);
+    for (int i = 0; i < musics.length; i++) {
+        if (musics.value[i] == playing) {
             return i;
         }
     }

@@ -14,11 +14,10 @@ zoxc_float(MusicVolumeTarget);
 zox_tag(MusicPlayingLink);  // holder (the game) -> the music it's playing
 zox_tag(MenuMusicLink);     // game -> its main menu music (the realm's music plays in game)
 zox_tag(MenuTheme);         // composed as the menu theme (fun/theme.c), not a realm song
-// playlist
+// playlist: its musics are its ordered children, track 0 first
 zox_tag(Playlist);
 zoxc_byte(PlaylistEnabled);
 zoxc_byte(MusicPlaying);
-zoxc_entities(MusicLinks)
 // playlist mode
 zoxc_byte(PlaylistMode);
 // zoxc_arrayd(MusicData, int);
@@ -45,7 +44,6 @@ void zox_components_musics(ecs* world) {
     zoxd_tag(Playlist);
     zoxd_byte(PlaylistEnabled);
     zoxd_byte(MusicPlaying);
-    zoxd_entities(MusicLinks);
     // realm
     zoxd_byte(PlaylistMode);
 }

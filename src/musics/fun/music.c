@@ -4,12 +4,12 @@ void stop_music(ecs *world, entity playlist) {
         return;
     }
     byte old_index = zox_getv(playlist, MusicPlaying);
-    const MusicLinks* musicLinks = zox_get(playlist, MusicLinks);
-    if (old_index >= musicLinks->length) {
-        zox_loge("old_index out of bounds [%i] >= [%i]", old_index, musicLinks->length)
+    const ordered_children musics = zox_get_ordered_children(world, playlist);
+    if (old_index >= musics.length) {
+        zox_loge("old_index out of bounds [%i] >= [%i]", old_index, musics.length)
         return;
     }
-    zox_set(musicLinks->value[old_index], MusicEnabled, { 0 });
+    zox_set(musics.value[old_index], MusicEnabled, { 0 });
     if (is_log_playlists) {
         zox_log("- playlist stopped track [%i]", old_index);
     }
@@ -22,13 +22,13 @@ void play_music(ecs *world, entity playlist, byte new_index) {
     }
     byte old_index = zox_getv(playlist, MusicPlaying);
     // set previous music off and new one on
-    const MusicLinks* musics = zox_get(playlist, MusicLinks);
-    if (new_index >= musics->length) {
-        zox_loge("new_index out of bounds [%i] >= [%i]", new_index, musics->length);
+    const ordered_children musics = zox_get_ordered_children(world, playlist);
+    if (new_index >= musics.length) {
+        zox_loge("new_index out of bounds [%i] >= [%i]", new_index, musics.length);
         return;
     }
-    zox_set(musics->value[old_index], MusicEnabled, { 0 });
-    zox_set(musics->value[new_index], MusicEnabled, { 1 });
+    zox_set(musics.value[old_index], MusicEnabled, { 0 });
+    zox_set(musics.value[new_index], MusicEnabled, { 1 });
     zox_set(playlist, MusicPlaying, { new_index });
     if (is_log_playlists) {
         zox_log("+ playlist playing new track [%i] -> [%i]",
@@ -42,9 +42,7 @@ void add_music(ecs *world, entity playlist, entity music) {
         zox_loge("cannot add music to null playlist");
         return;
     }
-    // zox_log(" + added music to playlist [%lu]\n", music)
-    MusicLinks* musicLinks = zox_getm(playlist, MusicLinks);
-    add_to_MusicLinks(musicLinks, music);
+    zox_set_parent(world, music, playlist);
 }
 
 // Fades from the music holder is playing to music, over music_fade_seconds (music_fade_system)
@@ -118,9 +116,9 @@ void play_realm_track(ecs* world, entity realm, byte track) {
         zox_loge("[play_realm_track] realm [%s] has no game or playlist", zox_getn(realm));
         return;
     }
-    const MusicLinks* musics = zox_get(playlist, MusicLinks);
-    track = track < musics->length ? track : 0;
-    crossfade_music(world, game, musics->length ? musics->value[track] : 0);
+    const ordered_children musics = zox_get_ordered_children(world, playlist);
+    track = track < musics.length ? track : 0;
+    crossfade_music(world, game, musics.length ? musics.value[track] : 0);
 }
 
 // the realm's overworld music

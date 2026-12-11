@@ -65,7 +65,9 @@ void vulkan_dispose() {
         vulkan_dispose_framebuffers();
         vkDestroyRenderPass(vk_device, vk_pass_clear, NULL);
         vkDestroyRenderPass(vk_device, vk_pass_load, NULL);
-        vkDestroySwapchainKHR(vk_device, vk_swapchain, NULL);
+        if (vk_swapchain) {     // headless (--background): no surface, the swapchain extension never enabled
+            vkDestroySwapchainKHR(vk_device, vk_swapchain, NULL);
+        }
         vulkan_dispose_frames();
         vkDestroyDevice(vk_device, NULL);
         vk_device = VK_NULL_HANDLE;
