@@ -40,6 +40,18 @@ void player_state_quest_tracker(
     }
 }
 
+// a quest handed in is done: tracked, its tracker clears and its icon stops showing it's tracked
+void quest_tracker_handedin_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        const entity character = zox_get_parent(world, e);
+        if (zox_valid(character) && zox_get_link(world, character, QuestTracked) == e) {
+            track_quest(world, character, 0);
+        }
+    }
+}
+
 void quest_tracker_updated(iter* it) {
     byte dbg_log = 0;
     zox_sys_world();

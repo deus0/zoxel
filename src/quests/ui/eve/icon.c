@@ -131,6 +131,10 @@ void quest_icon_click_event(iter* it) {
             zox_log("Quest Clicked %s",
                 zox_getn(quest));
         }
+        // a handed in quest can't be tracked, it's done
+        if (zox_has(quest, QuestHandedin)) {
+            continue;
+        }
         entity character = zox_get_parent(world, quest);
         if (!zox_valid(character)) {
             zox_loge("Quest has no Character.");

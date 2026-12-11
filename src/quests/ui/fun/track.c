@@ -2,6 +2,7 @@
 //  - untracks the old quest: unlinks it from the tracker (so its updates stop changing the text)
 //      and hides its quest icon's overlay
 //  - used when clicking a quest icon, and when a quest is given (the newest quest is tracked)
+//  - a handed in quest isn't tracked: it's done, the tracker clears (quest_tracker_handedin_event)
 void track_quest(
     ecs* world,
     entity character,
@@ -9,6 +10,9 @@ void track_quest(
 {
     if (!zox_valid(character)) {
         return;
+    }
+    if (zox_valid(quest) && zox_has(quest, QuestHandedin)) {
+        quest = 0;
     }
     const entity player = zox_get_link(world, character, PlayerLink);
     const entity canvas = zox_valid(player) ? zox_get_link(world, player, CanvasLink) : 0;
