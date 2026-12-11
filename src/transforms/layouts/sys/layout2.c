@@ -21,6 +21,30 @@ static inline float2 get_layout_local_position(
     return p;
 }
 
+// a 2D element's local position, its edges on whole pixels (fun/pixels.c): its anchor a whole pixel in from its
+//  parent's low edge, half a pixel over if its size is odd
+static inline float2 get_layout_pixel_position(
+    ecs* world,
+    entity e,
+    int2 parent_size,
+    int2 layout_position,
+    float2 anchor,
+    float2 canvas_sizef,
+    float aspect_ratio
+) {
+    const int2 size = zox_has(e, LayoutSize) ? zox_getv(e, LayoutSize) : int2_zero;
+    const float4 mesh = alignment_to_scaler(zox_has(e, MeshAlignment) ? zox_getv(e, MeshAlignment) : zox_alignment_centre);
+    float2 p = {
+        -parent_size.x * 0.5f + floorf(parent_size.x * anchor.x) + layout_position.x +
+            layout_pixel_offset(size.x, anchor.x, mesh.x),
+        -parent_size.y * 0.5f + floorf(parent_size.y * anchor.y) + layout_position.y +
+            layout_pixel_offset(size.y, anchor.y, mesh.z),
+    };
+    p = float2_divide(p, canvas_sizef);
+    p.x *= aspect_ratio;
+    return p;
+}
+
 static inline void update_layout_recursive(
     ecs *world,
     entity e,
@@ -69,7 +93,9 @@ static inline void update_layout_recursive(
         layout_position.y += scroll_y;
         float2 position_anchor = zox_getv(e, Anchor);
         zox_mut_begin(e, LocalPosition2, local_position);
-        local_position->value = get_layout_local_position(
+        local_position->value = get_layout_pixel_position(
+            world,
+            e,
             parent_size,
             layout_position,
             position_anchor,

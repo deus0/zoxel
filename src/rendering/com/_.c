@@ -38,7 +38,6 @@ zoxc_float(Brightness);
 zoxc_float(BlockBrightness);    // blocks' light on it (glow stones, lamps), 0 to 1: Brightness is the sky's (doc/features/day_night.md)
 zoxc_float(Alpha);
 zoxc_byte(RenderOrder);
-zoxc_byte(MeshAlignment);
 zoxc_byte(RenderDepth);
 zoxc_byte(MaxRenderDepth);
 zoxc_byte(RenderDistance);
@@ -137,7 +136,6 @@ void zox_components_rendering(ecs *world) {
     zoxd_byte(RenderOrder);
     // Properties
     zoxd_int2(TextureSize);
-    zoxd_byte(MeshAlignment);
     zoxd_byte(RenderDepth);
     zoxd_byte(MaxRenderDepth);
     zoxd_byte(RenderDistance);

@@ -251,10 +251,11 @@ static void window_grown_keeps_side(ecs* world, entity window, int2 asked, int2 
     if (!sign.x && !sign.y) {
         return;
     }
-    // in place: window_canvas_fit reads it next (a deferred set was undone by its)
+    // in place: window_canvas_fit reads it next (a deferred set was undone by its); the far edge stays on its pixel
+    const float2 anchor = zox_getv(window, Anchor);
     zox_muter(window, LayoutPosition, position);
-    position->value.x += sign.x * (size.x - asked.x) / 2;
-    position->value.y += sign.y * (size.y - asked.y) / 2;
+    position->value.x = layout_resized_centre(position->value.x, asked.x, size.x, sign.x, anchor.x);
+    position->value.y = layout_resized_centre(position->value.y, asked.y, size.y, sign.y, anchor.y);
 }
 
 // a floating window stays reachable on its canvas: no larger than it, its header on it (bound_to_parent)

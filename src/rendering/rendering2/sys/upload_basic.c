@@ -5,6 +5,7 @@ void mesh2_update_system(iter* it) {
     zox_sys_in(MeshIndicies);
     zox_sys_in(MeshVertices2D);
     zox_sys_in(MeshGPULink);
+    zox_sys_out(MeshRenderCount);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(MeshGPULink, meshGPULink);
@@ -16,7 +17,11 @@ void mesh2_update_system(iter* it) {
             meshIndicies->length,
             meshVertices2D->value,
             meshVertices2D->length);
-        zox_setv(e, MeshRenderCount, meshIndicies->length);
+        // in place: drawn this phase (zoxp_render), a deferred set landed after its cameras drew, a frame late
+        if (MeshRenderCount_) {
+            zox_sys_o(MeshRenderCount, render_count);
+            render_count->value = meshIndicies->length;
+        }
         zox_remove(e, MeshDirty);
     }
     zox_sys_on_end();

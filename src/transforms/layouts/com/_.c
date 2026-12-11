@@ -18,6 +18,7 @@ zoxc_float2(Anchor);            // TODO: Rename: AnchorPosition
 // Sizes
 zoxc_int2(LayoutSize);
 zoxc_float2(AnchorSize);
+zoxc_byte(MeshAlignment);      // where its mesh sits on its position: centred, or from an edge or corner (dat/alignment.c)
 // Windows - Top level in canvas
 zoxc_entity(WindowToTop);
 // Lines
@@ -52,6 +53,7 @@ void zox_components_layouts2(ecs* world) {
     // sizes
     zoxd_int2(LayoutSize);
     zoxd_float2(AnchorSize);
+    zoxd_byte(MeshAlignment);
     // Windows
     zoxd_entity(WindowToTop);
     // hmm

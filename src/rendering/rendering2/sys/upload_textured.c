@@ -8,6 +8,7 @@ void mesh_uvs2_upload_system(iter* it) {
     zox_sys_in(MeshIndicies);
     zox_sys_in(MeshVertices2D);
     zox_sys_in(MeshUVs);
+    zox_sys_out(MeshRenderCount);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(MeshGPULink, mesh_id);
@@ -33,7 +34,11 @@ void mesh_uvs2_upload_system(iter* it) {
         zox_gpu_set_buffer_array(uvs->value, uvs->length * sizeof(float2));
         zox_gpu_bind_buffer_element(0);
         zox_gpu_bind_buffer_array(0);
-        zox_setv(e, MeshRenderCount, indicies->length);
+        // in place: drawn this phase (zoxp_render), a deferred set landed after its cameras drew, a frame late
+        if (MeshRenderCount_) {
+            zox_sys_o(MeshRenderCount, render_count);
+            render_count->value = indicies->length;
+        }
         zox_remove(e, MeshDirty);
         if (dbg_log) {
             entity parent = zox_get_parent(world, e);

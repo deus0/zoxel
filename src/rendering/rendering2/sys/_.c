@@ -4,12 +4,15 @@
 #include "render_ui.c"
 
 void zox_systems_basics2D(ecs *world) {
+    // in zoxp_render (main thread already), before the cameras draw: a ui mesh resized this frame (zoxp_layouts) is
+    //  drawn this frame, with its position (ui layout_mesh_update_system)
     zox_system_1(
         mesh2_update_system,
-        zoxp_gpu_upload,
+        zoxp_render,
         [in] rendering.MeshIndicies,
         [in] rendering.MeshVertices2D,
         [in] rendering.MeshGPULink,
+        [out] ?rendering.MeshRenderCount,
         [none] rendering.MeshDirty,
         [none] !rendering.MeshUVs,
         [none] !rendering.MeshColors,
@@ -17,12 +20,13 @@ void zox_systems_basics2D(ecs *world) {
     );
     zox_system_1(
         mesh_uvs2_upload_system,
-        zoxp_gpu_upload,
+        zoxp_render,
         [in] rendering.MeshGPULink,
         [in] rendering.UvsGPULink,
         [in] rendering.MeshIndicies,
         [in] rendering.MeshVertices2D,
         [in] rendering.MeshUVs,
+        [out] ?rendering.MeshRenderCount,
         [none] rendering.MeshDirty,
         [none] !core.Initialize,
     );

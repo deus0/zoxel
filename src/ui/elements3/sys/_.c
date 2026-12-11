@@ -15,7 +15,7 @@ void zox_systems_elements3D(ecs *world) {
         layout3_mesh_begin_system,
         zoxp_initialize,
         [in] layouts.LayoutSize,
-        [in] rendering.MeshAlignment,
+        [in] layouts.MeshAlignment,
         [out] rendering.MeshVertices,
         [none] core.Initialize,
     );
@@ -23,7 +23,7 @@ void zox_systems_elements3D(ecs *world) {
         layout3_mesh_update_system,
         zoxp_update,
         [in] layouts.LayoutSize,
-        [in] rendering.MeshAlignment,
+        [in] layouts.MeshAlignment,
         [out] rendering.MeshVertices,
         [none] layouts.LayoutSizeUpdate,
         [none] !core.Initialize,

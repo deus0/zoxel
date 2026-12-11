@@ -5,6 +5,7 @@
 - [3D lists and scrolling](#3d-lists-and-scrolling)
 - [The navigator](#the-navigator-lt-and-rt-through-the-taskbar): LT and RT through the taskbar, every navigator alike
 - [Grids](#grids), [tooltips in 3D](#tooltips-in-3d), [render textures in 3D](#render-textures-in-3d)
+- [Pixel edges and resizing](#pixel-edges-and-resizing): odd sizes, keeping an edge, a resize drawn the frame it happens
 - [Gotchas](#gotchas) and [testing uis](#testing-uis)
 
 # 3D UIs: Layers and Depth
@@ -192,6 +193,31 @@ follows (list3's own) is history, kept for its learnings: the list systems, scro
   window (every 3D ui vanished from the eyes) and the filmed mesh away from its camera (blank). They get
   `DisableParentTransform`: kept in the tree (deleted with it) but placed by themselves.
 - Camera filtering (`CameraFilter`, `CameraRenderer`) wasn't the problem: 3D uis don't filter.
+
+# Pixel edges and resizing
+
+A 2D element's layout is its centre (`LayoutPosition`) and size (`LayoutSize`), whole pixels. Its edges are kept on
+whole pixels too, so they never land half way across one and get rounded either way by the rasteriser:
+
+- **An odd size is drawn half a pixel over**, its odd pixel on the side away from its `Anchor` (layout_system,
+  `layout_pixel_offset` in src/transforms/layouts/fun/pixels.c). A child placed `size / 2` in from its parent's edge,
+  the usual way, sits flush with that edge whichever edge it is. A mesh drawn from an edge or corner (`MeshAlignment`,
+  now in layouts: texts, tooltips) is already on whole pixels and isn't moved.
+- **An anchor point is a whole pixel** in from its parent's low edge (`floor(parent * anchor)`): a centred child of an
+  odd parent sits half a pixel left and down, not across pixels.
+- **Resizing keeps an edge on its pixel**: `layout_resized_centre(position, size, resized, sign, anchor)` is the new
+  centre with the low (sign 1) or high (-1) edge where it was. A window's resize handles use it (elements2
+  element_drag_system), and so does a window grown to fit its rows (windows `window_grown_keeps_side`).
+- **A resize is drawn the frame it happens.** The mesh is rebuilt in `zoxp_layouts` on `LayoutSizeDirty`
+  (`layout_mesh_update_system`), the same frame its position is laid out, and rendering2 uploads 2D meshes in
+  `zoxp_render` before the cameras draw, writing `MeshRenderCount` in place (a deferred set there landed after the
+  draw: a new element showed a frame late). It used to be rebuilt on `LayoutSizeUpdate` the frame after and uploaded the
+  one after that: a resized window was drawn with its new centre and a size two frames old, its kept edge off by half
+  the change, and dragged by a mouse it wobbled.
+- `LayoutSizeDirty` must be added by `zoxp_update` (all its producers are): one added after `zoxp_layouts` becomes
+  `LayoutSizeUpdate` at `zoxp_remove` and its mesh isn't rebuilt.
+- tst `window_resize_frames` reads back every frame while each side is dragged a pixel a frame, and finds the edges in
+  the pixels: the kept edge never moves, the dragged one moves a pixel a frame (`zox_tst_save_frames=1` saves them).
 
 # Gotchas
 

@@ -28,6 +28,14 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   select: containers' generic data icon tooltip (its data's entity name) and items' own ("[cokie] x3"). A data icon
   holding data now leaves its tooltip to its data's module, its own only an empty slot's ("Empty Hat slot"); tst
   item_names, data_transfer.
+- [x] Resizing a window by a handle no longer moves or flickers the opposite edge (it came back after the fix below,
+  which kept it within half a pixel). Two causes: an odd size's edges were half way across pixels, so a pixel a frame
+  drag flipped the kept edge a pixel back and forth; and a resized mesh was rebuilt the frame after its size changed
+  and uploaded the one after that, drawn two frames behind its new position, the kept edge off by half the change (a
+  mouse's uneven drag wobbled it). Edges are now on whole pixels (an odd size drawn half a pixel over, layouts
+  fun/pixels.c, `layout_resized_centre` keeps an edge exactly), the mesh is rebuilt in zoxp_layouts and 2D meshes
+  upload in zoxp_render, drawn the frame they change. `MeshAlignment` moved from rendering to layouts. tst
+  window_resize_frames reads back every frame of each side dragged a pixel a frame (replaces window_resize_slow).
 - [x] Resizing a window by one edge no longer creeps the opposite edge (dragging the bottom moved the top). Each
   frame moved its centre by half the size change, rounded: a pixel a frame lost half a pixel every frame (10.5 over a
   21 pixel drag). The kept edge is now worked out exactly, within half a pixel (`drag_resize_centre`, tst

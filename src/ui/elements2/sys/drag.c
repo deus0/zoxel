@@ -2,17 +2,6 @@
 // if it updates, also update any childrens positions too
 // has to also move children and their children
 
-// a resized window's centre on one axis, its edge opposite the handle kept: sign 1 grows from the low edge (a right
-//  or top handle), -1 from the high one; whole pixels, so an odd change moves that edge half a pixel, back on the next
-//  odd change (alternating by its size's parity), never creeping
-static inline int drag_resize_centre(int position, int size, int resized, int sign) {
-    int edge = 2 * position - sign * size;     // twice the kept edge
-    if ((resized - size) & 1) {
-        edge += size & 1 ? 1 : -1;
-    }
-    return (edge + sign * resized) / 2;
-}
-
 void element_drag_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0 || is_log_dragging;
@@ -39,7 +28,7 @@ void element_drag_system(iter* it) {
             }
             const float2 anchor = zox_getv(e, Anchor);
             const int2 before = zox_getv(dragged, LayoutSize);
-            // a side changes one axis, a corner both; the opposite edge stays (drag_resize_centre)
+            // a side changes one axis, a corner both; the opposite edge stays
             const int2 sign = { anchor.x == 0 ? -1 : anchor.x == 1 ? 1 : 0, anchor.y == 0 ? -1 : anchor.y == 1 ? 1 : 0 };
             int2 size = before;
             if (sign.x) {
@@ -55,13 +44,11 @@ void element_drag_system(iter* it) {
                 size.x = int_min(size.x, int_max(before.x, canvas_size.x));
                 size.y = int_min(size.y, int_max(before.y, canvas_size.y));
             }
+            // its edges are on whole pixels (layouts fun/pixels.c), the kept one stays on its pixel
+            const float2 window_anchor = zox_getv(dragged, Anchor);
             int2 position = zox_getv(dragged, LayoutPosition);
-            if (sign.x) {
-                position.x = drag_resize_centre(position.x, before.x, size.x, sign.x);
-            }
-            if (sign.y) {
-                position.y = drag_resize_centre(position.y, before.y, size.y, sign.y);
-            }
+            position.x = layout_resized_centre(position.x, before.x, size.x, sign.x, window_anchor.x);
+            position.y = layout_resized_centre(position.y, before.y, size.y, sign.y, window_anchor.y);
             if (!int2_equals(size, before)) {
                 zox_setv(dragged, LayoutSize, size);
                 zox_setv(dragged, LayoutPosition, position);

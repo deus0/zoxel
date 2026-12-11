@@ -20,6 +20,7 @@ zoxc_extern(LayoutClip, int4);
 zoxc_extern(Anchor, float2);
 zoxc_extern(LayoutSize, int2);
 zoxc_extern(AnchorSize, float2);
+zoxc_extern(MeshAlignment, byte);
 zoxc_extern(WindowToTop, entity);
 zoxc_extern(LineAnchor, float2);
 typedef struct {
@@ -41,6 +42,7 @@ void bound_position2(int2 *position, int4 b);
 int4 bound_to_parent(int2 parent, int2 size, float2 anchor);
 const int4 *get_layout_clip(ecs *world, entity e);
 int4 intersect_layout_clips(int4 a, int4 b);
+int layout_resized_centre(int position, int size, int resized, int sign, float anchor);
 typedef struct {
     entity e;
     int2 position;

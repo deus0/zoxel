@@ -40,17 +40,20 @@ void zox_systems_elements(ecs *world) {
         layout_mesh_begin_system,
         zoxp_initialize,
         [in] layouts.LayoutSize,
-        [in] rendering.MeshAlignment,
+        [in] layouts.MeshAlignment,
         [out] rendering.MeshVertices2D,
         [none] core.Initialize,
     );
+    // in zoxp_layouts, the frame its size changes: its position changes then (layout_system), and its mesh is uploaded
+    //  before it's drawn (rendering2's uploads, zoxp_render); a frame later its kept edges were drawn off by half the
+    //  change, a window resized by the mouse wobbled (tst window_resize_frames). Its size is set by zoxp_update.
     zox_system(
         layout_mesh_update_system,
-        zoxp_update,
+        zoxp_layouts,
         [in] layouts.LayoutSize,
-        [in] rendering.MeshAlignment,
+        [in] layouts.MeshAlignment,
         [out] rendering.MeshVertices2D,
-        [none] layouts.LayoutSizeUpdate,
+        [none] layouts.LayoutSizeDirty,
     );
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
     ui_settings_events(world);
