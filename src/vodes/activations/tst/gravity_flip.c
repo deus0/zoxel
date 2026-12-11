@@ -45,7 +45,7 @@ byte zox_tst_gravity_flip_ready(ecs* world) {
     }
     if (zox_tst_gflip_stage == 1) {
         zox_tst_waiting = "the room to be built";
-        if (zox_current_time - zox_tst_gflip_time < 1 || zox_has(chunk, ChunkUpdate)) {
+        if (!terrain_voxel_at(world, terrain, zox_tst_gflip_cube) || zox_has(chunk, ChunkUpdate)) {
             return 0;
         }
         zox_tst_gflip_stage = 2;

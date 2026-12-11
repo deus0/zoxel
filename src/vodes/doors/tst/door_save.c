@@ -160,7 +160,7 @@ byte zox_tst_door_save_ready(ecs* world) {
         char* path = zox_tst_dsave_path(world, chunk);
         const byte saved = file_exists(path);
         free(path);
-        if (!saved || zox_tst_dsave_frames < 10) {
+        if (!saved) {
             return zox_tst_dsave_frames > 600;
         }
         // its block data and light wiped, loaded from the file over it, as chunk3_load_system

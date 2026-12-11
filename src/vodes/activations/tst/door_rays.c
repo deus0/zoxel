@@ -104,7 +104,7 @@ byte zox_tst_door_rays_ready(ecs* world) {
     }
     zox_tst_waiting = "the doors' block voxes and the rays";
     const entity vode = terrain_vode_at(world, terrain, zox_tst_dr_base);
-    if (zox_tst_dr_frames < 10 || !zox_valid(vode) || !zox_has(vode, DoorSwing)) {
+    if (!zox_valid(vode) || !zox_has(vode, DoorSwing)) {
         return zox_tst_dr_frames > 600;
     }
     if (zox_tst_dr_stage == 1) {

@@ -74,6 +74,12 @@ static inline void zox_tst_gc_record(ecs* world, entity terrain, entity chunk, i
     zox_tst_gc_pull[step] = zox_getv(zox_tst_gc_body, Gravity3D).y;
 }
 
+// records a step, then whether its fields are the cubes' and (if pulled) the body's pull is pull
+static inline byte zox_tst_gc_settled(ecs* world, entity terrain, entity chunk, int step, byte a, byte b, byte pulled, float pull) {
+    zox_tst_gc_record(world, terrain, chunk, step, a, b);
+    return zox_tst_gc_wrong[step] == 0 && (!pulled || zox_tst_gc_pull[step] == pull);
+}
+
 byte zox_tst_gravity_cube_ready(ecs* world) {
     const entity chunk = zox_tst_air_chunk(world);
     if (!chunk) {
@@ -102,7 +108,9 @@ byte zox_tst_gravity_cube_ready(ecs* world) {
     }
     if (zox_tst_gc_stage == 1) {
         zox_tst_waiting = "the floor and cubes to be built";
-        if (zox_current_time - zox_tst_gc_time < 1 || zox_has(chunk, ChunkUpdate)) {
+        const int3 floor = { c.x * length + 8, c.y * length + 3, c.z * length + 8 };
+        if (!terrain_voxel_at(world, terrain, zox_tst_gc_a) || !terrain_voxel_at(world, terrain, zox_tst_gc_b) ||
+            !terrain_voxel_at(world, terrain, floor) || zox_has(chunk, ChunkUpdate)) {
             return 0;
         }
         // a body on the floor by A, pulled by the field (as a character is)
@@ -139,12 +147,16 @@ byte zox_tst_gravity_cube_ready(ecs* world) {
     if (y > zox_tst_gc_top_y) {
         zox_tst_gc_top_y = y;
     }
+    // each step: until its fields and pull are as the cubes make them, a cap for the checks to say they weren't
+    const float g = zox_default_gravity.y;
+    const float scale = zox_getv(terrain, BlockScale);
     if (zox_tst_gc_stage == 3) {
-        zox_tst_waiting = "the body to rise, A on";
-        if (zox_tst_gc_frames == 3) {
-            zox_tst_gc_record(world, terrain, chunk, 1, 1, 0);
+        zox_tst_waiting = "A's field, the body's pull flipped, it risen a block";
+        static byte a_on = 0;
+        if (!a_on) {
+            a_on = zox_tst_gc_settled(world, terrain, chunk, 1, 1, 0, 1, -g);
         }
-        if (zox_current_time - zox_tst_gc_time < 1.5) {
+        if ((!a_on || zox_tst_gc_top_y - zox_tst_gc_start_y <= scale) && zox_current_time - zox_tst_gc_time < 3) {
             return 0;
         }
         block_use(world, 0, terrain, realm, zox_tst_gc_b);
@@ -154,10 +166,9 @@ byte zox_tst_gravity_cube_ready(ecs* world) {
     }
     if (zox_tst_gc_stage == 4) {
         zox_tst_waiting = "A and B on";
-        if (zox_tst_gc_frames < 3) {
+        if (!zox_tst_gc_settled(world, terrain, chunk, 2, 1, 1, 0, 0) && zox_tst_gc_frames < 60) {
             return 0;
         }
-        zox_tst_gc_record(world, terrain, chunk, 2, 1, 1);
         block_use(world, 0, terrain, realm, zox_tst_gc_b);
         zox_tst_gc_stage = 5;
         zox_tst_gc_frames = 0;
@@ -165,10 +176,9 @@ byte zox_tst_gravity_cube_ready(ecs* world) {
     }
     if (zox_tst_gc_stage == 5) {
         zox_tst_waiting = "B off";
-        if (zox_tst_gc_frames < 3) {
+        if (!zox_tst_gc_settled(world, terrain, chunk, 3, 1, 0, 0, 0) && zox_tst_gc_frames < 60) {
             return 0;
         }
-        zox_tst_gc_record(world, terrain, chunk, 3, 1, 0);
         // A dug out while it's on
         byte3 local = { 14, 6, 8 };
         a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = 0, .position = local });
@@ -177,10 +187,9 @@ byte zox_tst_gravity_cube_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "A dug out";
-    if (zox_tst_gc_frames < 6 || zox_has(chunk, ChunkUpdate)) {
-        return zox_tst_gc_frames > 600;
+    if (!zox_tst_gc_settled(world, terrain, chunk, 4, 0, 0, 1, g) && zox_tst_gc_frames < 600) {
+        return 0;
     }
-    zox_tst_gc_record(world, terrain, chunk, 4, 0, 0);
     zox_tst_gc_stage = 7;
     return 1;
 }

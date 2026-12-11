@@ -64,7 +64,7 @@ byte zox_tst_bed_sleep_ready(ecs* world) {
     }
     if (zox_tst_bsleep_stage == 1) {
         zox_tst_waiting = "the bed placed";
-        if (zox_tst_bsleep_frames < 10 || !terrain_voxel_at(world, terrain, zox_tst_bsleep_base)) {
+        if (!terrain_voxel_at(world, terrain, zox_tst_bsleep_base)) {
             return zox_tst_bsleep_frames > 600;
         }
         // beside it first, in reach, as a player clicking it stands
@@ -122,8 +122,9 @@ byte zox_tst_bed_sleep_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_bsleep_stage == 3) {
-        zox_tst_waiting = "asleep for 2 seconds";
-        if (zox_current_time - zox_tst_bsleep_time < 2) {
+        // until its eyes shut (held still all the while), a 3s cap for the checks to say they didn't
+        zox_tst_waiting = "asleep, its eyes shut";
+        if (zox_getv(camera, CameraLids) < 1 && zox_current_time - zox_tst_bsleep_time < 3) {
             return 0;
         }
         const float moved = float3_distance(zox_getv(character, Position3D), zox_tst_bsleep_lying);
@@ -167,8 +168,10 @@ byte zox_tst_bed_sleep_ready(ecs* world) {
         zox_tst_bsleep_stage = 5;
         return 0;
     }
+    // until its eyes open, the Wake window gone and its mouse locked, a 3s cap for the checks to say which didn't
     zox_tst_waiting = "awake, the eyes open";
-    if (zox_current_time - zox_tst_bsleep_time < 1.5) {
+    if ((zox_getv(camera, CameraLids) > 0 || zox_valid(zox_tst_bsleep_ui(world, player)) ||
+        zox_tst_bsleep_mouse_lock(world, player) != 1) && zox_current_time - zox_tst_bsleep_time < 3) {
         return 0;
     }
     zox_tst_check(zox_getv(camera, CameraLids) <= 0, "awake its eyes aren't open [%.2f]", zox_getv(camera, CameraLids));
