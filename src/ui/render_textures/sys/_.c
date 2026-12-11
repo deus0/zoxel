@@ -27,7 +27,7 @@ void zox_systems_render_textures(ecs* world) {
         zoxp_render,
         [in] rendering.TextureSize,
         [in] rendering.TextureGPULink,
-        [none] cameras.RenderTexture,
+        [none] rendering.RenderTexture,
         [none] layouts.LayoutSizeUpdate,
         [none] !core.Initialize,
     );
@@ -36,7 +36,7 @@ void zox_systems_render_textures(ecs* world) {
         zoxp_gpu_upload,
         [in] rendering.TextureSize,
         [in] rendering.TextureGPULink,
-        [none] cameras.RenderTexture,
+        [none] rendering.RenderTexture,
         [none] rendering.RenderTextureDirty,
         [none] !core.Initialize,
         [none] !core.PreInitialize,     // its texture is made the frame after (Initialize)

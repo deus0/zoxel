@@ -4,6 +4,8 @@ Refactors (after the build work, before the test work: healthy code first):
 - cleanup old / dead code: only code already implemented another way (a duplicate), not unfinished work (neurals, 2D)
 
 Tests:
+- model_shapes (gam/zoxel/tst/models) back to the engine, a test of general model shapes: it relies on game content now
+- the game tests in gam/zoxel/tst back to their modules one at a time, each with a fixture of what it uses
 - gpu restore should register both opengl / vulkan as tests
 	- the binary / shard needs to respond to this when building
 - cleanup tst folder, each module should make a sub folder with its test output

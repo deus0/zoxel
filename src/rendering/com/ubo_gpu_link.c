@@ -1,10 +1,5 @@
 zoxc_guint(UboGPULink);
 
-// actually this gets called during flecs table changes
-ECS_DTOR(UboGPULink, ptr, {
-    // if (ptr->value != 0) glDeleteBuffers(1, &ptr->value);
-})
-
 void on_destroyed_UboGPULink(iter* it) {
     byte dbg_log = 0;
     zox_sys_begin();

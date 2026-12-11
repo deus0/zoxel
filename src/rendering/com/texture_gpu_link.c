@@ -7,11 +7,6 @@ zoxc_guint(TextureGPULink);
     table migration
 */
 
-ECS_DTOR(TextureGPULink, ptr, {
-    zox_log("TextureGPULink DTOR [%i]", ptr->value);
-    zox_gpu_dispose_texture(ptr->value);
-})
-
 void on_destroyed_TextureGPULink(iter* it) {
     byte dbg_log = 0;
     zox_sys_begin();

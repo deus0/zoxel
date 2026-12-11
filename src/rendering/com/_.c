@@ -1,5 +1,6 @@
 // Types
 zox_tag(Mesh);
+zox_tag(RenderTexture);     // a ui quad showing what a camera drew (ui/render_textures spawns them)
 // a render system that can be split across threads (vulkan records each part apart): its draws need no order
 //  between its entities and it keeps no state across them (i.e. opaque chunks, not sorted see through ones)
 zox_tag(RenderParallel);
@@ -93,6 +94,7 @@ void zox_components_rendering(ecs *world) {
     zoxd_tag(SettingDownscale);
 
     zoxd_tag(Mesh);
+    zoxd_tag(RenderTexture);
     zoxd_tag(RenderParallel);
     zoxd_tag(Shader);
     zoxd_tag(Material);

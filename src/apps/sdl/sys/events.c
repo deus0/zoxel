@@ -89,7 +89,6 @@ void sdl_events_system(iter* it) {
             }
         } else if (sdl_event_window_focus_gained(&event)) {
             mouse_focus = 1;
-            enable_time();
             // back from a minimize (fullscreen minimizes on focus loss) too: wayland may never send restored,
             //  and it stayed frozen (not rendering, time paused). Does nothing if nothing was disposed
 #if defined(zox_vulkan) && defined(zox_android)
@@ -103,7 +102,6 @@ void sdl_events_system(iter* it) {
         } else if (sdl_event_window_restored(&event) ||
             sdl_event_background_left(&event)
         ) {
-            enable_time();
 #if defined(zox_vulkan) && defined(zox_android)
             zox_sdl_vulkan_found(zox_getv(e, SDLWindow));
 #endif
@@ -117,7 +115,6 @@ void sdl_events_system(iter* it) {
             mouse_focus = 0;
             opengl_dispose_resources(world);
             if (!background) {
-                disable_time();
             }
             if (dbg_log) {
                 zox_log("App Frozen [%s]", zox_getn(e));
@@ -125,7 +122,6 @@ void sdl_events_system(iter* it) {
         } else if (sdl_event_window_focus_lost(&event)) {
             mouse_focus = 0;
             if (!background) {
-                disable_time();
             }
 #ifdef zox_android
             opengl_dispose_resources(world);

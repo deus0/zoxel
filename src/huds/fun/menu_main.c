@@ -19,7 +19,6 @@ void engine_end_delayed(ecs* world, entity e) {
 }
 
 void button_event_exit_app(ecs *world, ClickEventData event) {
-    disable_time_pausing();
     // close on all players
     entity player = event.clicker;
     entity game = zox_get_link(world, player, GameLink);

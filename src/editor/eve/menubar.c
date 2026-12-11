@@ -22,7 +22,6 @@ static void editor_menu_open_files(ecs* world, ClickEventData event) {
 static void editor_menu_quit(ecs* world, ClickEventData event) {
     (void) world;
     (void) event;
-    disable_time_pausing();
     engine_end();
 }
 
