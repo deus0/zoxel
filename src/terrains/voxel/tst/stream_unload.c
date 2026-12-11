@@ -194,8 +194,14 @@ byte zox_tst_terrain_delete_ready(ecs* world) {
         zox_tst_tdelete_frames = 0;
         return 0;
     }
+    // the realm, terrain and every chunk gone, a 120 frame cap for the check to say what outlived it
     zox_tst_waiting = "the deleted terrain's work to drain";
-    if (++zox_tst_tdelete_frames < 12) {
+    int chunks = 0;
+    zox_each_begin(TerrainChunk);
+        chunks += !zox_is_prefab(e);
+    zox_each_end();
+    if ((zox_valid(zox_tst_tdelete_realm) || zox_valid(zox_tst_tdelete_terrain) || zox_valid(zox_tst_tdelete_chunk) || chunks) &&
+        ++zox_tst_tdelete_frames < 120) {
         return 0;
     }
     if (zox_tst_tdelete_rounds < 3) {

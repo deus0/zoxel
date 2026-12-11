@@ -4,7 +4,7 @@ static const char* zox_tst_poly_view_files[] = {
 };
 enum { zox_tst_poly_view_count = sizeof(zox_tst_poly_view_files) / sizeof(zox_tst_poly_view_files[0]) };
 static int zox_tst_poly_view;
-static double zox_tst_poly_view_time;
+static uint zox_tst_poly_view_passes;
 static byte zox_tst_poly_view_positioned;
 
 static void zox_tst_poly_position_camera(ecs* world, entity camera, int view) {
@@ -42,11 +42,12 @@ static byte zox_tst_poly_views_ready(ecs* world) {
     }
     if (!zox_tst_poly_view_positioned) {
         zox_tst_poly_position_camera(world, camera, zox_tst_poly_view);
-        zox_tst_poly_view_time = zox_current_time;
+        zox_tst_poly_view_passes = zox_tst_camera_render_passes;
         zox_tst_poly_view_positioned = 1;
         return 0;
     }
-    if (zox_current_time - zox_tst_poly_view_time >= 1) {
+    // drawn from its new place: two camera passes after it moved (rendering/cameras/sys/render3.c), not a fixed 1s
+    if (zox_tst_camera_render_passes >= zox_tst_poly_view_passes + 2) {
         const char* name = zox_tst_poly_view_files[zox_tst_poly_view++];
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
         zox_tst_poly_view_positioned = 0;

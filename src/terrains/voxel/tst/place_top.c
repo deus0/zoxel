@@ -36,10 +36,16 @@ byte zox_tst_place_mesh_top_ready(ecs* world) {
         zox_tst_ptop_time = zox_current_time;
         return 0;
     }
+    // its upward face meshed, a 15s cap for the check to say it isn't
     zox_tst_waiting = "the top block's upward mesh face";
     int shown;
-    if (zox_tst_pmesh_vertices(world, zox_tst_ptop_chunk, &shown) && !zox_has(zox_tst_ptop_chunk, ChunkUpdate)) {
-        return zox_current_time - zox_tst_ptop_time > 1;
+    const int vertices = zox_tst_pmesh_vertices(world, zox_tst_ptop_chunk, &shown);
+    if (shown && vertices >= 24 && !zox_has(zox_tst_ptop_chunk, ChunkUpdate)) {
+        zox_tst_ptop_found = 0;
+        zox_tst_chunk_mesh_faces(world, zox_tst_world_terrain, zox_tst_ptop_chunk, zox_tst_ptop_face, NULL);
+        if (zox_tst_ptop_found) {
+            return 1;
+        }
     }
     return zox_current_time - zox_tst_ptop_time > 15;
 }
@@ -48,6 +54,7 @@ void zox_tst_place_mesh_top_check(ecs* world) {
     int shown = 0;
     const int vertices = zox_valid(zox_tst_ptop_chunk) ? zox_tst_pmesh_vertices(world, zox_tst_ptop_chunk, &shown) : 0;
     zox_tst_check(shown && vertices >= 24, "the top block has no shown full cube mesh");
+    zox_tst_ptop_found = 0;
     zox_tst_chunk_mesh_faces(world, zox_tst_world_terrain, zox_tst_ptop_chunk, zox_tst_ptop_face, NULL);
     zox_tst_check(zox_tst_ptop_found, "no upward face at the world's top voxel [%i]", zox_tst_ptop_target);
 }

@@ -25,6 +25,18 @@ static inline int zox_tst_pmesh_vertices(ecs* world, entity chunk, int* shown) {
     return vertices;
 }
 
+// its shown meshes at the chunk's depth
+static inline int zox_tst_pmesh_at_depth(ecs* world, entity chunk) {
+    entity meshes[zox_chunk_meshes_max];
+    const uint count = get_chunk_meshes(world, chunk, meshes);
+    const byte depth = zox_getv(chunk, RenderDepth);
+    int at_depth = 0;
+    for (uint i = 0; i < count; i++) {
+        at_depth += !zox_has(meshes[i], Disabled) && zox_getv(meshes[i], RenderDepth) == depth;
+    }
+    return at_depth;
+}
+
 byte zox_tst_place_mesh_ready(ecs* world) {
     const entity air = zox_tst_air_chunk(world);
     if (!air) {
@@ -48,10 +60,13 @@ byte zox_tst_place_mesh_ready(ecs* world) {
         zox_tst_pmesh_time = zox_current_time;
         return 0;
     }
+    // its mesh as the check wants it (both blocks' faces, shown, at its depth), a 15s cap for the check to say what's missing
     zox_tst_waiting = "a mesh in the chunk the blocks were placed in";
     int shown;
-    if (zox_tst_pmesh_vertices(world, zox_tst_pmesh_chunk, &shown) && !zox_has(zox_tst_pmesh_chunk, ChunkUpdate)) {
-        return zox_current_time - zox_tst_pmesh_time > 1;
+    const int vertices = zox_tst_pmesh_vertices(world, zox_tst_pmesh_chunk, &shown);
+    if (shown && vertices >= 2 * 6 * 4 && zox_tst_pmesh_at_depth(world, zox_tst_pmesh_chunk) &&
+        !zox_has(zox_tst_pmesh_chunk, ChunkUpdate)) {
+        return 1;
     }
     return zox_current_time - zox_tst_pmesh_time > 15;
 }
@@ -67,10 +82,7 @@ void zox_tst_place_mesh_check(ecs* world) {
     int shown;
     const int vertices = zox_tst_pmesh_vertices(world, chunk, &shown);
     const byte depth = zox_getv(chunk, RenderDepth);
-    int at_depth = 0;
-    for (uint i = 0; i < count; i++) {
-        at_depth += !zox_has(meshes[i], Disabled) && zox_getv(meshes[i], RenderDepth) == depth;
-    }
+    const int at_depth = zox_tst_pmesh_at_depth(world, chunk);
     zox_log("[tst] [metric] place_mesh [%s]: [%i] meshes, [%i] shown ([%i] at its depth [%i]), [%i] vertices, after [%.1fs]",
         zox_getn(chunk), count, shown, at_depth, depth, vertices, zox_current_time - zox_tst_pmesh_time);
     zox_tst_check(shown, "the chunk shows no mesh after a block was placed in it");
