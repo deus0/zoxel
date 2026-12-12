@@ -1,4 +1,5 @@
-// Generates furniture models: a bed (vox_type_bed), a door (vox_type_door) and a street lamp (vox_type_lamp),
+// Generates furniture models: a bed (vox_type_bed), a door (vox_type_door), a street lamp (vox_type_lamp) and a chest
+//  (vox_type_chest),
 //  models/gen/furniture.c
 //  - colours from its seed: its fill is the wood, a darker wood, a pale sheet and pillow, a blanket in the wood's
 //      complement, a gray metal
@@ -23,7 +24,8 @@ void furniture_model_generation_system(iter* it) {
         zox_sys_o(NodeDepth, depth);
         zox_sys_o(ColorRGBs, colors);
         if (generate->value != zox_generate_model_run ||
-            (gentype->value != vox_type_bed && gentype->value != vox_type_door && gentype->value != vox_type_lamp))
+            (gentype->value != vox_type_bed && gentype->value != vox_type_door && gentype->value != vox_type_lamp &&
+            gentype->value != vox_type_chest))
         {
             continue;
         }
@@ -46,6 +48,22 @@ void furniture_model_generation_system(iter* it) {
             zox_octree_lock_begin(lamp_lock);
             build_vox_lamp(node, depth->value);
             zox_octree_lock_end(lamp_lock);
+            generate->value = zox_has(e, BakeModel) ? zox_generate_model_bake : zox_generate_model_end;
+            zox_add(e, VoxelNodeDirty);
+            continue;
+        }
+        if (gentype->value == vox_type_chest) {
+            // a chest: its fill the wood, a darker wood, gold
+            color_rgb dark = color_to_color_rgb(fill->value);
+            color_rgb_multiply_float(&dark, fracture_dark_multiplier);
+            resize_ColorRGBs(colors, 0);
+            add_to_ColorRGBs(colors, color_to_color_rgb(fill->value));
+            add_to_ColorRGBs(colors, dark);
+            add_to_ColorRGBs(colors, ((color_rgb) { 222, 178, 58 }));
+            spinlock* chest_lock = zox_octree_lock(world, e);
+            zox_octree_lock_begin(chest_lock);
+            build_vox_chest(node, depth->value);
+            zox_octree_lock_end(chest_lock);
             generate->value = zox_has(e, BakeModel) ? zox_generate_model_bake : zox_generate_model_end;
             zox_add(e, VoxelNodeDirty);
             continue;

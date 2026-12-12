@@ -6,6 +6,7 @@ zox_tag(BlockDungeon);
 zox_tag(BlockWood);
 zox_tag(BlockLeaves);
 zox_tag(BlockBed);
+zox_tag(BlockChest);         // a chest, 1 x 1 x 1, its direction in its block data (dungeons' treasure rooms)
 zox_tag(BlockDoor);
 zox_tag(BlockLamp);
 zox_tag(BlockFiller);
@@ -79,6 +80,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockWood);
     zoxd_tag(BlockLeaves);
     zoxd_tag(BlockBed);
+    zoxd_tag(BlockChest);
     zoxd_tag(BlockDoor);
     zoxd_tag(BlockLamp);
     zoxd_tag(BlockFiller);

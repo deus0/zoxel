@@ -78,3 +78,33 @@ void build_vox_lamp(VoxelNode* node, byte depth) {
     furniture_fill(node, depth, (int3) { 4 * u, 46 * u, 4 * u }, (int3) { 12 * u, 47 * u, 12 * u }, lamp_metal_dark);
     furniture_fill(node, depth, (int3) { 6 * u, 47 * u, 6 * u }, (int3) { 10 * u, 48 * u, 10 * u }, lamp_metal_dark);
 }
+
+#define chest_wood 1
+#define chest_wood_dark 2
+#define chest_gold 3
+
+// a chest, 1 x 1 x 1 in a cube a block a side, its front (its latch) +z: a body of planks, a lid over it, dark bands
+//  round both, a gold latch and corners
+void build_vox_chest(VoxelNode* node, byte depth) {
+    const int block = octree_size(depth), u = block / 16 ? block / 16 : 1;
+    // the body, its planks every other one darker, then the lid
+    for (int y = 0; y < 9 * u; y += 3 * u) {
+        furniture_fill(node, depth, (int3) { u, y, 2 * u }, (int3) { 15 * u, y + 3 * u, 14 * u },
+            (y / (3 * u)) & 1 ? chest_wood_dark : chest_wood);
+    }
+    furniture_fill(node, depth, (int3) { u, 9 * u, 2 * u }, (int3) { 15 * u, 13 * u, 14 * u }, chest_wood);
+    furniture_fill(node, depth, (int3) { 2 * u, 13 * u, 3 * u }, (int3) { 14 * u, 14 * u, 13 * u }, chest_wood);
+    // bands over the lid and down its sides, the lid's rim
+    for (byte i = 0; i < 2; i++) {
+        const int x = i ? 11 * u : 3 * u;
+        furniture_fill(node, depth, (int3) { x, 0, u }, (int3) { x + 2 * u, 14 * u, 15 * u }, chest_wood_dark);
+    }
+    furniture_fill(node, depth, (int3) { 0, 8 * u, u }, (int3) { 16 * u, 9 * u, 15 * u }, chest_wood_dark);
+    // gold corners at its feet, and its latch on the front
+    for (byte i = 0; i < 4; i++) {
+        const int x = i & 1 ? 14 * u : u, z = i & 2 ? 13 * u : 2 * u;
+        furniture_fill(node, depth, (int3) { x - (i & 1 ? 0 : u), 0, z - (i & 2 ? 0 : u) },
+            (int3) { x + (i & 1 ? 2 * u : u), 2 * u, z + (i & 2 ? 2 * u : u) }, chest_gold);
+    }
+    furniture_fill(node, depth, (int3) { 7 * u, 6 * u, 14 * u }, (int3) { 9 * u, 10 * u, 15 * u }, chest_gold);
+}
