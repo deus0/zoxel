@@ -7,7 +7,7 @@
 //  - waits on the world, not seconds: a town, then each shot once its columns are loaded and the terrain streamed
 //    around the camera, settled 5 frames (a loaded machine ran out its 30s wait still streaming)
 //  - run: bash bsh/tools/view_town.sh --readme (far, tall terrain, 1080p, little fog, no hud or labels, seed 375758414);
-//    bash bsh/tst.sh aesthetic_town frames it so too, a full run (all) on small terrain, a smoke run
+//    a tool (zox_tst_set_tool), in no suite
 #define zox_tst_aesthetic_shots 3
 #define zox_tst_aesthetic_settle_frames 5
 const char* zox_tst_aesthetic_names[zox_tst_aesthetic_shots] = { "wall", "inside", "outside" };
