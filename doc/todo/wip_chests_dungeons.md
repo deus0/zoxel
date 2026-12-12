@@ -10,7 +10,7 @@
   per call (clone_at_depth_VoxelNode), so the parts are likely empty or unmeshed
 - TODO: docs (doc/modules/vodes.md Chests still describes LidModelLink/ItemModelLink), rerun bsh/tools/view_chest.sh
 
-## Dungeons (code written, untested)
+## Dungeons (walls and glow stones tested and passing; stairs written, not yet wired in or tested)
 - Walls 2-5 thick per dungeon (dungeon_wall_thickness, DungeonBox.wall), rooms margin dungeon_wall_max
 - Glow stones in walls (geometry.c dungeon_box_lights, dungeon_voxel_light), written at full detail
 - Stairs exit (layout.c dungeon_layout_stairs, surface callback), shaft fallback
