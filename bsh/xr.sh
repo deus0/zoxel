@@ -57,7 +57,10 @@ if [[ ! -f "${xr_include_path}/openxr/openxr.h" ]]; then
     curl \
         --fail \
         --location \
-        --retry 3 \
+        --retry 10 \
+        --retry-delay 15 \
+        --retry-max-time 300 \
+        --retry-all-errors \
         --output "${xr_archive}" \
         "${xr_url}"
 
@@ -121,7 +124,10 @@ if [[ ! -f "${xr_loader}" ]]; then
     curl \
         --fail \
         --location \
-        --retry 3 \
+        --retry 10 \
+        --retry-delay 15 \
+        --retry-max-time 300 \
+        --retry-all-errors \
         --output "${xr_aar}" \
         "${xr_aar_url}"
 
