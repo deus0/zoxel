@@ -44,3 +44,40 @@ static inline float seed_rangef(uint seed, float min, float max) {
     float t = (float) seed_rand(seed) / (float) UINT_MAX;
     return min + t * (max - min);
 }
+
+// Seeded streams: a generator that draws many values from one seed (a dungeon's rooms) keeps a uint state and draws
+//  the next value from it, so the same seed always draws the same sequence, whatever else runs (zox_rand is shared,
+//  its draws depend on who drew before)
+//  - seed_stream: a stream's first state from a seed and a salt (each use of one seed its own salt)
+//  - seed_next: the next value, seed_next_range from min to max (exclusive, as seed_range), seed_next_chance a
+//    percent, seed_next_shuffle a seeded order of bytes
+//  - tst maths_seed_stream
+static inline uint seed_stream(uint seed, uint salt) {
+    return seed_rand(seed ^ seed_rand(salt + 0x6A09E667u));
+}
+
+static inline uint seed_next(uint* state) {
+    *state += 0x9E3779B9u;  // a weyl step: no state repeats before 2^32 draws, even from a zero seed
+    return seed_rand(*state);
+}
+
+// min to max, max exclusive; min when the range is empty
+static inline int seed_next_range(uint* state, int min, int max) {
+    const uint value = seed_next(state);
+    return max > min ? min + (int) (value % (uint) (max - min)) : min;
+}
+
+// 1 percent of the time out of 100
+static inline byte seed_next_chance(uint* state, byte percent) {
+    return seed_next(state) % 100 < percent;
+}
+
+// a seeded order of count bytes (Fisher Yates)
+static inline void seed_next_shuffle(uint* state, byte* values, int count) {
+    for (int i = count - 1; i > 0; i--) {
+        const int j = seed_next_range(state, 0, i + 1);
+        const byte swap = values[i];
+        values[i] = values[j];
+        values[j] = swap;
+    }
+}

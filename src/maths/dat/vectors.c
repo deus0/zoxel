@@ -6,6 +6,7 @@ static const int2 int2_four   = { 4, 4 };
 static const int2 int2_hidden = { -666, -666 };
 
 static const int3 int3_zero     = { 0, 0, 0 };
+static const int3 int3_one      = { 1, 1, 1 };
 static const int3 int3_chaos    = { -666, -666, -666 };
 static const int3 int3_left     = { -1, 0, 0 };
 static const int3 int3_right    = {  1, 0, 0 };
