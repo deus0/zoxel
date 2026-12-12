@@ -52,12 +52,23 @@ bash bsh/tst.sh vulkan_clear --vulkan    # the vulkan build (bin/tst_vulkan), on
 
 ## Timing-sensitive tests
 
-The first 16-shard run failed `id_window`, `punch_wind_up`, `eat_swing`, `spawn_particles`, `slime_tentacle`,
-`npc_flee_hurt`, `pickup_pop`, `town_enter`, `coop_gamepad_reconnect`, `shoot_burn`, `npc_leash`, `slime_pounce`,
-`sdl_alt_tab`, `vegetation_chunks`, `castbar`, and `perf_terrain`; every one passed a focused rerun without parallel
-contention. Watch for recurrence and compare a focused rerun before changing their timing or assertions. A failure that
-reproduces alone needs investigation, not classification as a runner issue. Wall-clock benchmarks are informational in
-correctness tests; performance budgets belong in explicitly measured, controlled performance runs.
+A test that passes alone and fails in a full run waits on time, not on what it needs. Reproduce it under load first:
+`for i in 1 2 3 4 5 6; do bash bsh/tst.sh <name> & done; wait` (6 copies at once). Then:
+
+- **Wait on the condition, not frames or seconds**: the mesh drawn, the chunk loaded, the click taken, the clock's time.
+  A frame count or a timer that's enough alone runs out on a loaded machine (`tst realm_pause` waits on the camera's
+  blur eased back, not 1s; `tst block_break_player` on the block's health, not 1.5s a break).
+- **Progress on the condition too**: `zox_tst_progress(value)` with what the test is waiting for (chunks loaded,
+  a life counting down, calls made). Its stall check fails a test whose value hasn't changed for
+  `zox_tst_stall_seconds` and says what it waited on (`zox_tst_waiting`); a frame count as progress never stalls,
+  it only times out.
+- **Settled, not first seen**: judge terrain once it has stopped changing for a few frames (`tst terrain_playtest`,
+  `tst town_light`), not on its first frames while chunks still swap detail.
+- **Its own things**: parallel copies share nothing but the machine; a test that finds things by a fixed id or the
+  first row can find another's (`tst network_join_game`: each room's id is its port).
+- **The smallest fixture**: a test that boots a game to check two doors waits on the whole game under load
+  (`tst door_rays` now runs on the air chunk, 110s to 1.3s).
+- **Prove it**: break the behaviour, see it fail with a message that says why, restore. Then 6 copies x 2 rounds.
 
 ## Writing one
 
@@ -112,6 +123,8 @@ void zox_tsts_my_module() {
   (`tst quest_dialogue` makes an npc a quest giver).
 - **The fake mouse**: [src/ui/tst/helpers.c](../../src/ui/tst/helpers.c), `zox_tst_mouse(position, pressed)`,
   `zox_tst_find_click`, `zox_tst_ui_pointer_position`. Press and release on different frames.
+  `zox_tst_mouse_taken(position, pressed)` waits until the pointer is there and its button state has been through the
+  click systems (this frame and the last), in place of holding the mouse a count of frames.
 - **The fake keyboard**: tests read no real keyboard (`zox_keyboard_fake`, on for every `--tst`). Find a key child with
   `keyboard_get_key(world, keyboard, zox_key_w)` and hold or release its `ZeviceButton` with `keyboard_set_key`; the state
   stays until changed (`tst keyboard_events`). Before, SDL overwrote the monolithic keyboard state each frame and tests pushed velocity.
@@ -146,6 +159,13 @@ void zox_tsts_my_module() {
   model from 4 viewports on gray (`spawn_viewport_camera`, `CameraFilter`, see [src/models/tst/model_views.c](../../src/models/tst/model_views.c)).
   `zox_tst_model_variants=1` shows a model group's first 4 variants side by side instead (i.e. `zox_tst_model=chook`).
 
+- **Fixtures by module** (a module build boots only what its module has): `zox_tst_set_setup(name, NULL, 1)` a
+  headless test with no app; `zox_tst_renderer_set_app` an app test needing only a gpu context
+  (rendering/tst/fixture.c); `zox_tst_ui_set_app` one on a canvas (ui/tst/fixtures.c); `zox_tst_huds_set_app` one on
+  the game's menus (huds/tst/fixture.c); `zox_tst_set_full` one only the full game can run, kept in its shards;
+  `zox_tst_air_chunk` one empty chunk, `zox_tst_world_ready` a world with no player, `zox_tst_player_spawn_ready` a
+  spawned player (controllers/tst/_.c). `zox_tst_views_only` hides the hud and the menu camera's view for a test's
+  own viewports. Pick the lowest that has what the test checks.
 - **Chunk lighting**: [src/terrains/voxel/tst/light_helpers.c](../../src/terrains/voxel/tst/light_helpers.c), with the
   room helpers in glow_relight.c: a block's light by channel (`zox_tst_light_at`), a hollow box written as an edit or
   as generation writes (`zox_tst_box_write`), its walls' and inside's light (`zox_tst_box_lights`), a chunk's light

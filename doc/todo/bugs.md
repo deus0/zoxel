@@ -68,8 +68,10 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   (controllers/sys/game.c) logged. A second player's devices and canvas spawned alone, then its split view checked
 - block_crack_light (ci only, llvmpipe): "it never got its crack vox drawn and seen (stage [2])". A crack vox in an
   air chunk lit by hand (vodes3/fun/lights.c), its face lights read, no player or test level
-- block_break_player (ci, now and then): "break [4] still has voxel [45] and GPU faces [0] after five seconds". A
-  block hit to breaking in an air chunk (its health, the chunk's edit and its gpu mesh), no player or game
+- block_break_player (ci, now and then; local under load once, 2026-12-12): "break [0] still has voxel [44] and GPU
+  faces [0] with its terrain settled": the lethal hit's voxel stayed with its block health there. Its steps wait on
+  state now (no 0.25s, 1.5s, 5s), the failure logs the chunk's depth, edits and damages queued. A block hit to
+  breaking in an air chunk (its health, the chunk's edit and its gpu mesh), no player or game
 - feet_planted (ci, now and then): "walking, the feet stayed planted [0.171469]". A body walked at a set speed in the
   void by the test clock, its feet's steps checked
 - dialogue_aim (ci, now and then): "the view is [2.39] degrees off the npc's head's middle". The view's aim at a

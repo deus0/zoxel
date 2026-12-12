@@ -1,6 +1,9 @@
 // Break the block under the player's crosshair in a live game, and hold the next edit
 // until the old faces vanish. Capture the first before/after pair and any stuck frame.
-static int play_break_count, play_break_phase, play_break_aim_frames;
+//  - each step waits on its state, not the wall clock: the first hit's block health, then the voxel and its faces
+//    gone; stuck is the terrain settled (nothing streaming, lighting or meshing) with them still there (it waited
+//    0.25s, 1.5s and failed at 5s: under load the 32 breaks outran the runner's timeout, or a slow mesh failed)
+static int play_break_count, play_break_phase, play_break_aim_frames, play_break_settled;
 static entity play_break_chunk;
 static byte3 play_break_pos;
 static double play_break_at;
@@ -59,6 +62,14 @@ static void play_break_setup(void) {
     zox_chunks3_gpu_meshing = 1;
 }
 
+// the first hit's block health (vodes3 block_health.c, as tst block_break): a stat child of its voxel's block entity
+static byte play_break_hurt(ecs* world) {
+    const VoxelNode* leaf = get_VoxelNode(zox_get(play_break_chunk, VoxelNode), zox_getv(play_break_chunk, NodeDepth), play_break_pos);
+    const entity block = leaf && is_linked_VoxelNode(leaf) ? get_entity_VoxelNode(leaf) : 0;
+    const entity health = zox_valid(block) ? zox_get_child_by_id(world, block, zox_id(StatState)) : 0;
+    return zox_valid(health) && zox_has(health, StatValue);
+}
+
 static byte play_break_ready(ecs* world) {
     if (!zox_tst_player_spawn_ready(world)) return 0;
     const entity player = zox_tst_player_character(world);
@@ -108,17 +119,18 @@ static byte play_break_ready(ecs* world) {
         play_break_phase = 4;
         return 0;
     }
-    if (play_break_phase == 4) {
-        if (zox_current_time - play_break_at < 0.25) return 0;
-        damage_terrain_block(world, play_break_chunk, play_break_pos, 1000, float3_zero, float3_zero);
-        play_break_at = zox_current_time;
-        play_break_phase = 2;
-        return 0;
-    }
-    if (zox_current_time - play_break_at < 1.5) return 0;
     if (!zox_valid(play_break_chunk)) {
         zox_tst_check(0, "target chunk unloaded during the observation");
         return 1;
+    }
+    if (play_break_phase == 4) {
+        zox_tst_waiting = "the first hit's block health";
+        if (!play_break_hurt(world)) return 0;
+        damage_terrain_block(world, play_break_chunk, play_break_pos, 1000, float3_zero, float3_zero);
+        play_break_at = zox_current_time;
+        play_break_settled = 0;
+        play_break_phase = 2;
+        return 0;
     }
     const byte voxel = getv_VoxelNode(zox_get(play_break_chunk, VoxelNode), zox_getv(play_break_chunk, NodeDepth), play_break_pos);
     const int faces = punched_faces(world, play_break_chunk, play_break_pos);
@@ -132,12 +144,19 @@ static byte play_break_ready(ecs* world) {
         return 1;
     }
     if (voxel || faces || surface == 1) {
-        if (zox_current_time - play_break_at < 5) return 0;
+        // stuck once its terrain has settled a few frames with them there (a stall fails a terrain never settling)
+        play_break_settled = zox_tst_terrain_busy(world, local_terrain) ? 0 : play_break_settled + 1;
+        if (play_break_settled < 5) return 0;
 #if defined(zox_opengl) && defined(zox_windows)
         zox_log("[tst] writer is target chunk [%i], mesh [%llu], render depth [%u], draw scale [%f], voxel scale [%f], local [%u %u %u]", probe_chunk == play_break_chunk, (unsigned long long)probe_mesh, probe_lod, probe_draw_scale, probe_scale, play_break_pos.x, play_break_pos.y, play_break_pos.z);
         zox_log("[tst] player camera depth at original block surface [%i], depth writer [%s]", surface, probe_writer ? probe_writer : "clear");
 #endif
-        zox_tst_check(0, "break [%i] still has voxel [%i] and GPU faces [%i] after five seconds", play_break_count, voxel, faces);
+        zox_tst_check(0, "break [%i] still has voxel [%i] and GPU faces [%i] with its terrain settled, [%.1fs] after",
+            play_break_count, voxel, faces, zox_current_time - play_break_at);
+        zox_log("[tst] its chunk [%s] depth [%i] of [%i] edited [%i] queued edits [%i] damages [%i], its block health [%i]",
+            zox_getn(play_break_chunk), zox_getv(play_break_chunk, NodeDepth), zox_getv(local_terrain, NodeDepth),
+            zox_has(play_break_chunk, Edited), zox_get(play_break_chunk, VoxelNodeQueue)->count,
+            zox_get(play_break_chunk, BlockDamageQueue)->count, play_break_hurt(world));
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("player_stuck.bmp"));
         const byte depth = zox_getv(play_break_chunk, NodeDepth);
         const VoxelNode* tree = zox_get(play_break_chunk, VoxelNode);

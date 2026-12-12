@@ -124,6 +124,12 @@ static entity zox_tst_world_spawn(ecs* world) {
     zox_tst_world_model(world, biome, zox_id(BlockLamp), vox_type_lamp, (int3) { 1, 3, 1 }, 2,
         (color) { 70, 65, 60, 255 });
     zox_tst_world_gravity(world, biome);
+    // a door's filler, as the game's (gam/zoxel/sys/blocks.c): light passes and it's walked through while its door's
+    //  open (block_filler_voxel picks it for a door); without it a door's top was the solid filler, open or shut
+    const entity door_filler = zox_tst_world_block(world, biome, zox_id(BlockFiller), zox_block_material_solid, color_white);
+    zox_setv(door_filler, BlockModel, zox_block_vox);
+    zox_setv(door_filler, BlockLightPass, block_light_pass_open);
+    zox_setv(door_filler, BlockCollider, zox_block_open);
     const entity second = zox_ins(world, prefab_biome);
     zox_set_parent(world, second, zox_tst_world_realm);
     zox_link(world, second, RealmLink, zox_tst_world_realm);

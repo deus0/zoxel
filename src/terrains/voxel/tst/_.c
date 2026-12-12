@@ -33,6 +33,7 @@ static inline void zox_tst_room_set(ecs* world, entity chunk, byte3 position, by
 #include "stream_seams_world.c"
 #include "water_border.c"
 #include "lod_floor_lights.c"
+#include "lod_border_light.c"
 #include "lod_swap_borders.c"
 #include "chunk_mesh_flicker.c"
 #include "lod_flyby.c"
@@ -77,6 +78,8 @@ void zox_tsts_terrain(ecs* world) {
     zox_tsts_streamers(world);
     zox_tst_add("lod_floor_lights", zox_tst_lod_floor_lights_ready, zox_tst_lod_floor_lights_check, 60);
     zox_tst_set_setup("lod_floor_lights", zox_tst_lod_floor_lights_setup, 1);
+    zox_tst_add("lod_border_light", zox_tst_lod_border_light_ready, zox_tst_lod_border_light_check, 60);
+    zox_tst_set_setup("lod_border_light", zox_tst_lod_border_light_setup, 1);
     zox_tst_add("lod_swap_borders", zox_tst_lod_swap_borders_ready, zox_tst_lod_swap_borders_check, 90);
     zox_tst_set_setup("lod_swap_borders", zox_tst_lod_swap_borders_setup, 1);
     zox_tst_add("lod_refine_borders", zox_tst_lod_swap_borders_ready, zox_tst_lod_swap_borders_check, 90);

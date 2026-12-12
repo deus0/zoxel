@@ -28,4 +28,5 @@ void zox_tsts_lines2_render(void) {
     zox_tst_add("lines2_render", zox_tst_lines2_render_ready, zox_tst_lines2_render_check, 30);
     zox_tst_set_setup("lines2_render", NULL, 1);
     zox_tst_set_app("lines2_render");
+    zox_tst_set_full("lines2_render");     // its ui line needs a canvas (ui): kept in the full app's shards
 }

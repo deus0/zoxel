@@ -1,4 +1,5 @@
-// tst: doors, a door opens and closes (vodes/doors), in a game near its player (block voxes spawn only while it plays)
+// tst: doors, a door opens and closes (vodes/doors), in an all air chunk (terrain tst air_chunk.c: no game or player,
+//  block voxes spawn in it)
 //  - placed (turned a quarter) with ground under it, its block vox spawns closed: its parts solid to collisions
 //  - toggled through its top (a filler): both parts' block data open, collisions pass through both
 //  - its sound plays (DoorSound handled); its block vox swings a quarter turn about its hinge: the hinge stays, the door's middle ends half a block to its back
@@ -57,37 +58,26 @@ static inline void zox_tst_doors_check_swing(ecs* world, entity vode, float bloc
 }
 
 byte zox_tst_doors_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    const entity chunk = zox_tst_air_chunk(world);
+    if (!chunk) {
         return 0;
     }
-    const entity character = zox_tst_player_character(world);
-    const entity terrain = zox_get_link(world, character, TerrainLink);
-    const entity realm = zox_get_link(world, character, RealmLink);
+    const entity terrain = zox_tst_world_terrain;
+    const entity realm = zox_tst_world_realm;
     const float block = zox_getv(terrain, BlockScale);
     zox_tst_doors_frames++;
     zox_tst_progress(zox_tst_doors_stage * 1000 + zox_tst_doors_frames);
     if (zox_tst_doors_stage == 0) {
-        zox_tst_waiting = "air for a door";
-        // air a block round it, up to its top and one over, in the player's chunk column
+        // in the air chunk, its ground written under it
         const int length = octree_size(zox_getv(terrain, NodeDepth));
-        const int3 chunk = real_position_to_chunk_position(zox_getv(character, Position3D), length, block);
-        for (int y = 0; y < length * 2 - 4; y++) {
-            const int3 base = { chunk.x * length + 6, chunk.y * length + y, chunk.z * length + 8 };
-            int solid = 0;
-            for (int x = -1; x <= 1; x++) for (int h = 0; h < 3; h++) for (int z = -1; z <= 1; z++) {
-                solid += terrain_voxel_at(world, terrain, (int3) { base.x + x, base.y + h, base.z + z }) != 0;
-            }
-            if (solid) {
-                continue;
-            }
-            const byte door = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
-            zox_tst_check(zox_tst_place_supported(world, terrain, realm, base, door, zox_tst_doors_direction), "the door wasn't placed");
-            zox_tst_doors_base = base;
-            zox_tst_doors_stage = 1;
-            zox_tst_doors_frames = 0;
-            return 0;
-        }
-        return zox_tst_doors_frames > 600;
+        const int3 c = zox_getv(chunk, ChunkPosition);
+        const int3 base = { c.x * length + 6, c.y * length + 4, c.z * length + 8 };
+        const byte door = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
+        zox_tst_check(zox_tst_place_supported(world, terrain, realm, base, door, zox_tst_doors_direction), "the door wasn't placed");
+        zox_tst_doors_base = base;
+        zox_tst_doors_stage = 1;
+        zox_tst_doors_frames = 0;
+        return 0;
     }
     if (zox_tst_doors_stage == 1) {
         zox_tst_waiting = "the door's block vox";

@@ -1,7 +1,7 @@
 #include "slot_layout.c"
 #include "slot_definitions.c"
 
-// tst: parts, every body part item's model generated voxels, and its icon texture has pixels
+// tst: parts, every realm body part item's model generated voxels, and its icon texture has pixels
 //  - bash bsh/tst.sh parts
 #define zox_tst_parts_max 128
 entity zox_tst_parts[zox_tst_parts_max];
@@ -34,16 +34,37 @@ byte zox_tst_part_done(ecs* world, entity item) {
     return zox_get(texture, TextureData)->length && zox_getv(texture, GenerateTexture) != zox_generate_texture_run;
 }
 
+// the realm's body part items (prefabs, spawned at once in its items stage): what characters' body items copy
+//  - was a probe of every BodyPart item seen while it waited, characters' copies too: their count was how many
+//    characters had spawned by then (87 or 172 checks), and it stalled at [0/0] while a loaded machine booted
+static inline int zox_tst_parts_collect(ecs* world, entity realm) {
+    zox_tst_parts_count = 0;
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int j = 0; j < it.count; j++) {
+            if (zox_has(it.entities[j], BodyPart) && zox_tst_parts_count < zox_tst_parts_max) {
+                zox_tst_parts[zox_tst_parts_count++] = it.entities[j];
+            }
+        }
+    }
+    return zox_tst_parts_count;
+}
+
 byte zox_tst_parts_ready(ecs* world) {
+    const entity realm = local_realm;
+    if (!zox_valid(realm) || zox_getv(realm, GenerateRealm) != zox_generate_realm_none || !zox_tst_parts_collect(world, realm)) {
+        zox_tst_waiting = "the realm to generate its body parts";
+        return 0;
+    }
     int done = 0;
     for (int i = 0; i < zox_tst_parts_count; i++) {
-        done += !zox_valid(zox_tst_parts[i]) || zox_tst_part_done(world, zox_tst_parts[i]);
+        done += zox_tst_part_done(world, zox_tst_parts[i]);
     }
     static char waiting[128];
-    snprintf(waiting, sizeof(waiting), "body part items generated with their icons: [%i/%i]", done, zox_tst_parts_count);
+    snprintf(waiting, sizeof(waiting), "the realm's body part items generated with their icons: [%i/%i]", done, zox_tst_parts_count);
     zox_tst_waiting = waiting;
     zox_tst_progress(zox_tst_parts_count * 1000 + done);
-    return zox_tst_parts_count && done == zox_tst_parts_count;
+    return done == zox_tst_parts_count;
 }
 
 void zox_tst_parts_check(ecs* world) {
@@ -94,41 +115,11 @@ void zox_tst_parts_check(ecs* world) {
     zox_tst_check(checked < 2 || seeds_differ, "every body part model has the same seed [%lld]", (long long) first_seed);
 }
 
-// collects realm body part items, only while the test runs
-void tst_parts_probe_system(iter* it) {
-    zox_sys_on_begin();
-    if (!zox_tst_active || zox_tst_active->check != zox_tst_parts_check) {
-        return;
-    }
-    zox_sys_world();
-    zox_sys_begin();
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        if (!zox_valid(zox_get_link(world, e, ModelLink))) {
-            continue;
-        }
-        byte seen = 0;
-        for (int j = 0; j < zox_tst_parts_count && !seen; j++) {
-            seen = zox_tst_parts[j] == e;
-        }
-        if (!seen && zox_tst_parts_count < zox_tst_parts_max) {
-            zox_tst_parts[zox_tst_parts_count++] = e;
-        }
-    }
-    zox_sys_on_end();
-} zoxd_system(tst_parts_probe_system);
-
 void zox_tsts_parts(ecs* world) {
     zox_tsts_parts_slot_layout(world);
     zox_tsts_part_slot_definitions(world);
 #ifndef zox_module_universe
     zox_tst_add("parts", zox_tst_parts_ready, zox_tst_parts_check, 90);
     zox_tst_set_app("parts");
-    // main thread, in zoxp_render with the other main thread systems: no merges of its own (tst pipeline_syncs)
-    zox_system_1(
-        tst_parts_probe_system,
-        zoxp_render,
-        [none] parts.BodyPart
-    );
 #endif
 }

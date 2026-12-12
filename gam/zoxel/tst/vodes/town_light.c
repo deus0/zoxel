@@ -9,8 +9,9 @@
 //    the 3x3 cells in front of it in the light trees: a corner is an average of those, never brighter
 //  - and every face against air in its chunks, outside it, the same (counted apart)
 //  - logs each home: its inside's brightest air, sky and blocks', its faces' brightest corners, how many over, the first
-//  - each home checked every second from 2s till none's over (how long it lasted logged), at 20s: its meshes relit by
-//    hand (BuildMeshColors) and checked again, a missed relight told from wrong light
+//  - the homes found, and each home checked, once the terrain has settled (nothing streaming, lighting or meshing:
+//    zox_tst_terrain_busy), how long it took logged; still over: its meshes relit by hand (BuildMeshColors) and
+//    checked again once settled, a missed relight told from wrong light
 //  - an offender's log: where in its chunk, its 3x3 in front (sky light, # solid, its chunk's drawn depth), the blocks
 //  - found (2026-11-28): solids holding sky light from before their chunk's voxels were made (a neighbour's flood into
 //    it while generating, a town's roof written over it), a corner beside one averaged it in; fixed by clearing a
@@ -30,7 +31,7 @@ int zox_tst_tlight_over = 0, zox_tst_tlight_faces = 0, zox_tst_tlight_homes = 0;
 int zox_tst_tlight_outside[2];      // a home's faces against air outside it, and those over their light
 int zox_tst_tlight_over_outside = 0;
 byte zox_tst_tlight_quiet = 0;      // a check while waiting: no logs, no totals
-double zox_tst_tlight_checked = 0;  // the last quiet check's time
+int zox_tst_tlight_calm = 0;        // frames in a row its terrain wasn't busy
 entity zox_tst_tlight_realm = 0;
 byte zox_tst_tlight_forced = 0;     // stale at 20s: its chunks' meshes relit by hand, rechecked (missed trigger or not)
 float zox_tst_tlight_stale_most = 0;    // the longest a home's faces stayed brighter than their light
@@ -223,6 +224,18 @@ static inline int zox_tst_tlight_check_home(ecs* world, entity terrain, int inde
     return over + zox_tst_tlight_outside[1];
 }
 
+// its terrain settled: nothing streaming, lighting or meshing for 3 frames in a row (its meshes built from its lights)
+static inline byte zox_tst_tlight_settled(ecs* world, entity terrain) {
+    const int busy = zox_tst_terrain_busy(world, terrain);
+    zox_tst_tlight_calm = busy ? 0 : zox_tst_tlight_calm + 1;
+    zox_tst_progress(zox_tst_tlight_stage * 1000000 + zox_tst_tlight_home * 10000 + zox_tst_tlight_forced * 1000 + busy);
+    static char waiting[96];
+    snprintf(waiting, sizeof(waiting), "home [%i]'s terrain settled: busy [%i] settled [%i/3]", zox_tst_tlight_home, busy,
+        zox_tst_tlight_calm);
+    zox_tst_waiting = waiting;
+    return zox_tst_tlight_calm >= 3;
+}
+
 byte zox_tst_town_light_ready(ecs* world) {
     if (!zox_tst_player_spawn_ready(world)) {
         return 0;
@@ -231,13 +244,9 @@ byte zox_tst_town_light_ready(ecs* world) {
     const entity terrain = zox_get_link(world, character, TerrainLink);
     const entity realm = zox_get_link(world, character, RealmLink);
     zox_tst_tlight_realm = realm;
-    zox_tst_progress(zox_tst_tlight_stage * 1000 + zox_tst_tlight_home * 10 + (int) (zox_current_time - zox_tst_tlight_time));
     if (zox_tst_tlight_stage == 0) {
-        zox_tst_waiting = "a town's homes, lights flooded";
-        if (!zox_tst_tlight_time) {
-            zox_tst_tlight_time = zox_current_time;
-        }
-        if (zox_current_time - zox_tst_tlight_time < 3) {
+        // the homes round the player, once its terrain (their voxels and lights) has settled
+        if (!zox_tst_tlight_settled(world, terrain)) {
             return 0;
         }
         zox_tst_hdoor_find(world, terrain, realm);
@@ -262,22 +271,20 @@ byte zox_tst_town_light_ready(ecs* world) {
             zox_setv(character, Velocity3D, float3_zero);
         }
         zox_tst_tlight_time = zox_current_time;
-    }
-    // checked each second from 2s: once none's brighter than its light (its meshes caught up with the light), or 20s,
-    //  checked and logged; how long it took is how long a player sees it
-    zox_tst_waiting = "a home's faces as bright as their light";
-    const double waited = zox_current_time - zox_tst_tlight_time;
-    if (waited < 2 || (waited < 20 && zox_current_time - zox_tst_tlight_checked < 1)) {
+        zox_tst_tlight_calm = 0;
         return 0;
     }
-    zox_tst_tlight_checked = zox_current_time;
+    // checked once its terrain has settled (its meshes caught up with its lights): how long that took is how long a
+    //  player sees it (it checked each second from 2s to 20s: under load not settled by then, it failed)
+    if (!zox_tst_tlight_settled(world, terrain)) {
+        return 0;
+    }
+    const double waited = zox_current_time - zox_tst_tlight_time;
     zox_tst_tlight_quiet = 1;
     const int over = zox_tst_tlight_check_home(world, terrain, zox_tst_tlight_home);
     zox_tst_tlight_quiet = 0;
-    if (over > 0 && waited < 20) {
-        return 0;
-    }
-    // still stale: relight its chunks' meshes by hand (BuildMeshColors, as a light change does), and once more after
+    // still over, settled: relight its chunks' meshes by hand (BuildMeshColors, as a light change does), and once
+    //  more after they settle: a missed relight told from wrong light
     if (over > 0 && !zox_tst_tlight_forced) {
         const zox_tst_hdoor_home* h = &zox_tst_hdoor[zox_tst_tlight_home];
         for (int x = -24; x <= 24; x += 8) for (int y = -16; y <= 8; y += 8) for (int z = -24; z <= 24; z += 8) {
@@ -289,9 +296,10 @@ byte zox_tst_town_light_ready(ecs* world) {
                 zox_add(meshes[m], BuildMeshColors);
             }
         }
-        zox_log("[tst] town_light: home [%i] stale [%i] faces at 20s, its meshes relit by hand", zox_tst_tlight_home, over);
+        zox_log("[tst] town_light: home [%i] stale [%i] faces, settled after [%.1fs], its meshes relit by hand",
+            zox_tst_tlight_home, over, waited);
         zox_tst_tlight_forced = 1;
-        zox_tst_tlight_time = zox_current_time - 17;    // checked again in 3s
+        zox_tst_tlight_calm = 0;
         return 0;
     }
     if (zox_tst_tlight_forced) {

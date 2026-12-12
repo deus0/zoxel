@@ -2,6 +2,7 @@
 #include "door_sky.c"
 #include "door_save.c"
 #include "door_glow.c"
+#include "doors.c"
 
 void zox_tsts_doors(ecs* world) {
     zox_tst_add("door_light", zox_tst_door_light_ready, zox_tst_door_light_check, 30);
@@ -12,8 +13,10 @@ void zox_tsts_doors(ecs* world) {
     zox_tst_set_setup("door_glow", NULL, 1);
     zox_tst_add("door_sky", zox_tst_door_sky_ready, zox_tst_door_sky_check, 30);
     zox_tst_set_setup("door_sky", NULL, 1);
+    zox_tst_add("doors", zox_tst_doors_ready, zox_tst_doors_check, 60);
+    zox_tst_set_setup("doors", NULL, 1);
 #ifndef zox_module_universe
-    static const char* app_tests[] = { "door_glow", "door_light", "door_save", "door_sky" };
+    static const char* app_tests[] = { "door_glow", "door_light", "door_save", "door_sky", "doors" };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
     }

@@ -173,7 +173,9 @@ Fast, minimal tests should prove geometry as data before launching a streamed wo
 - `chunk_mesh_flicker`: audit loading and continuous movement, using the voxel snapshot behind each drawn mesh. Missing
   cells and stable excess faces are separate assertions; pending builds, uploads, fences and LOD transitions are not
   stable geometry.
-- `terrain_playtest`: audit every drawn underside frame for 120 frames, including transient unneeded faces. With seed
+- `terrain_playtest`: once the camera's move under the terrain has settled (nothing streaming, lighting or meshing:
+  judged mid swap under load it failed on pending meshes), audit every drawn underside frame for 120 frames, including
+  transient unneeded faces (pending builds and lod swaps are `chunk_mesh_flicker`'s). With seed
   `531765983`, one reproduced run produced 36,575 unneeded faces over 15 frames and a dark internal-face grid;
   sampling only four frames missed it. The same seed with `--gpu_meshing` now passes ten checks with zero unneeded
   faces over all 120 frames. Streaming can select a different spawn on another run, so the direct fixture is the

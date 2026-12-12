@@ -5,17 +5,21 @@
 #define zox_tst_light_both 255
 
 // a block's light by its terrain position, a channel's (or the brighter of both), 0 where no chunk is
+//  - read at the terrain's depth, as its local is (a coarser chunk's node holding it): at the chunk's own depth a lod's
+//    tree read another cell (game test town_light's faces by a coarse chunk "brighter than their air", tst
+//    lod_border_light)
 static inline byte zox_tst_light_at(ecs* world, entity terrain, int3 block, byte channel) {
     byte3 local;
     const entity chunk = terrain_chunk_local(world, terrain, block, &local);
     if (!zox_valid(chunk)) {
         return 0;
     }
+    const byte depth = zox_getv(terrain, NodeDepth);
     if (channel == zox_tst_light_both) {
-        return chunk_light_brightest(world, chunk, zox_getv(chunk, NodeDepth), local);
+        return chunk_light_brightest(world, chunk, depth, local);
     }
     const LightOctree* lights = chunk_lights(world, chunk, channel);
-    return lights ? getv_LightOctree(lights, zox_getv(chunk, NodeDepth), local) : 0;
+    return lights ? getv_LightOctree(lights, depth, local) : 0;
 }
 
 // a voxel on a box's shell (min to max, both in): a wall, its floor or its roof

@@ -1,17 +1,11 @@
 // game tests of vodes: they play the game (the player, controllers/tst)
-#include "door_rays.c"
 #include "beds.c"
-#include "doors.c"
 #include "home_door.c"
 #include "town_light.c"
 #include "block_crack_light.c"
 #include "block_break_player.c"
 
 void zox_tsts_zoxel_vodes(ecs* world) {
-    // activations
-    zox_tst_add("door_rays", zox_tst_door_rays_ready, zox_tst_door_rays_check, 120);
-    zox_tst_set_setup("door_rays", NULL, 1);
-    zox_tst_set_app("door_rays");
     // beds
     zox_tst_add("bed_respawn", zox_tst_bed_respawn_ready, zox_tst_bed_respawn_check, 120);
     zox_tst_set_setup("bed_respawn", zox_tst_level_setup, 0);
@@ -23,8 +17,6 @@ void zox_tsts_zoxel_vodes(ecs* world) {
     // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("bed_sleep");
     // doors
-    zox_tst_add("doors", zox_tst_doors_ready, zox_tst_doors_check, 120);
-    zox_tst_set_app("doors");
     zox_tst_add("home_door_glow", zox_tst_home_door_glow_ready, zox_tst_home_door_glow_check, 150);
     zox_tst_set_app("home_door_glow");
     zox_tst_add("town_light", zox_tst_town_light_ready, zox_tst_town_light_check, 240);

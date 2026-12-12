@@ -17,64 +17,6 @@ const byte3 zox_tst_relight_at = { 3, 5, 7 };   // the tunnel's start (the surfa
 byte zox_tst_relight_top = 0;       // the surface voxel, put back to cover the hole
 byte zox_tst_relight_lit[4][zox_tst_room_tunnel];  // lit, sun in, covered, loaded
 
-// finding such a room in a generated world near the player, as this test once did (unused here)
-// a box under a sunlit surface, all solid, inside a chunk: its corner at (x0, ty - height + 1, z), its tunnel's top
-//  row ty, the surface at ty + 2 over x0 (sunlit above), rows ty + 1 solid over it all (a sealed ceiling)
-//  - width: voxels along x past x0 (the tunnel and what ends it), height: the tunnel's rows
-//  - sunlit: the surface over it under the sky (a hole dug there lets the sun in), else any solid box will do
-static inline byte zox_tst_room_find(ecs* world, entity chunk, int width, int height, byte sunlit, byte3* at) {
-    const byte depth = zox_getv(chunk, NodeDepth);
-    const int length = octree_size(depth);
-    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
-    const LightOctree* lights = zox_get(chunk, LightOctree);
-    for (int x = 1; x + width + 1 < length; x++) for (int z = 1; z < length - 1; z++) {
-        for (int y = length - 2; y >= height + 2; y--) {
-            if (!getv_VoxelNode(voxels, depth, (byte3) { x, y, z })) {
-                continue;
-            }
-            // the column's surface: sunlit over it
-            if (sunlit && (getv_VoxelNode(voxels, depth, (byte3) { x, y + 1, z }) ||
-                getv_LightOctree(lights, depth, (byte3) { x, y + 1, z }) != sunlight))
-            {
-                break;
-            }
-            const int ty = y - 2;
-            byte solid = 1;
-            for (int bx = x - 1; bx <= x + width && solid; bx++) for (int by = ty - height; by <= ty + 1 && solid; by++)
-            for (int bz = z - 1; bz <= z + 1 && solid; bz++) {
-                solid = getv_VoxelNode(voxels, depth, (byte3) { bx, by, bz }) != 0;
-            }
-            if (solid) {
-                *at = (byte3) { x, ty, z };
-                return 1;
-            }
-            if (sunlit) {
-                break;  // the column's surface wasn't one
-            }
-        }
-    }
-    return 0;
-}
-
-// a chunk near the player at full detail with such a box, the nearest first (5 x 5 x 5 round it)
-static inline entity zox_tst_room_chunk(ecs* world, int width, int height, byte sunlit, byte3* at) {
-    const entity character = zox_tst_player_character(world);
-    const entity terrain = zox_get_link(world, character, TerrainLink);
-    const byte depth = zox_getv(terrain, NodeDepth);
-    const int3 c = real_position_to_chunk_position(zox_getv(character, Position3D), octree_size(depth), zox_getv(terrain, BlockScale));
-    for (int d = 0; d < 125; d++) {
-        const int3 o = { d % 5 - 2, (d / 5) % 5 - 2, d / 25 - 2 };
-        const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, int3_add(c, o));
-        if (zox_valid(chunk) && zox_has(chunk, LightOctree) && zox_has(chunk, VoxelNodeQueue) &&
-            zox_getv(chunk, NodeDepth) == depth && !zox_chunk_lighting_busy(world, chunk) &&
-            zox_tst_room_find(world, chunk, width, height, sunlit, at))
-        {
-            return chunk;
-        }
-    }
-    return 0;
-}
-
 static inline void zox_tst_relight_read(ecs* world, byte* lights) {
     for (byte i = 0; i < zox_tst_room_tunnel; i++) {
         const byte3 p = { zox_tst_relight_at.x + i, zox_tst_relight_at.y, zox_tst_relight_at.z };
