@@ -89,7 +89,8 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   (codex exec) every other running test's pid looks dead, so a parallel test lost its save folder mid run
   (coop_respawn_navigator, 100 save errors, 2026-11-26)
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
-  chunk), so tests of them use a game (tst doors) or a no-player world of their own (gravity_cube_vode)
+  chunk), so tests of them use a no-player world of their own (doors, door_rays, gravity_cube_vode: the air chunk)
+- npcs_after_load_world (src/npcs/tst/npcs_after_load.c) fails on master (seen 2026-12-12, not looked into)
 
 ## Play test findings
 From playing the game: confirm, reproduce in a test, then fix.
@@ -112,6 +113,8 @@ From playing the game: confirm, reproduce in a test, then fix.
   Seen while refreshing an open Parts window after removing an arm: the close and respawn calls both ran, but the player had
   no usable replacement link. Parts now reconciles existing pages instead of recreating the window. Add a minimal Flecs
   regression for delete/respawn id reuse, link cleanup and child lookup; the engine-level lifecycle issue remains open.
+- Particles fade by the wall clock (fadeout_system) but die by the capped frame delta (DestroyInTime): below ~3 fps they
+  fade out before they're drawn (seen 2026-12-12, not changed)
 
 ## Game bugs
 
