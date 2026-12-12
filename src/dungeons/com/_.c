@@ -3,6 +3,12 @@ zox_tag(DungeonCore);
 zox_tag(BlockDungeonCore);
 zox_tag(BlockDungeonBricks);
 zoxc_entity(DungeonWallType);
+// a dungeon's layout (dat/_.c), its children: boxes of open space, BlockPosition (lowest corner) and BlockSize
+zox_tag(DungeonRoom);
+zox_tag(DungeonEntrance);   // the room its tree of corridors grew from, the shaft's
+zox_tag(DungeonCorridor);   // a straight corridor, linked to the rooms it joins (RoomLinks)
+zox_tag(DungeonShaft);      // a corridor up from the entrance to the ground, linked to the entrance alone
+zox_tag(RoomLinks);         // a corridor's rooms
 
 void zox_components_dungeons(ecs* world) {
     zoxd_tag(Dungeon);
@@ -10,4 +16,9 @@ void zox_components_dungeons(ecs* world) {
     zoxd_tag(BlockDungeonCore);
     zoxd_tag(BlockDungeonBricks);
     zoxd_entity(DungeonWallType);
+    zoxd_tag(DungeonRoom);
+    zoxd_tag(DungeonEntrance);
+    zoxd_tag(DungeonCorridor);
+    zoxd_tag(DungeonShaft);
+    zoxd_nf_links(RoomLinks);
 }

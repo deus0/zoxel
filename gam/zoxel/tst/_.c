@@ -11,6 +11,7 @@
 #include "stats/_.c"
 #include "terrains/_.c"
 #include "towns/_.c"
+#include "dungeons/_.c"
 #include "models/_.c"
 #include "npc_clothes.c"
 
@@ -127,6 +128,7 @@ void zox_tsts_zoxel(ecs* world) {
     zox_tsts_zoxel_pickups(world);
     zox_tsts_zoxel_vodes(world);
     zox_tsts_zoxel_stats(world);
+    zox_tsts_zoxel_dungeons(world);
     zox_tsts_zoxel_terrains(world);
     zox_tsts_zoxel_towns(world);
     zox_tsts_zoxel_models(world);

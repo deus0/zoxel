@@ -4,6 +4,12 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-12
+- [x] Dungeon graphs: each dungeon a seeded graph of rooms and corridors (fun/layout.c), spawned as its children with
+  it, before its region finishes; chunks carve the boxes reaching them at a new generation step after towns
+  (GenerateChunk dungeons, sys/chunks.c), at any lod, no neighbours needed, saved chunks untouched. Seeded streams in
+  maths (seed_next_*), bsh/tools/dungeon_map.sh draws layouts, view_dungeon.sh drops the player in one
+  ([dungeons.md](../modules/dungeons.md)). Found on the way: zox_tst_add's positional initializer had shifted every
+  test's module into `full` once `tool` was added (each test owned by none, module suites empty): by name now.
 - [x] Core knows nothing above it: the player fixtures (controllers/tst/depreciated.c, declared into every module)
   are gone, the 51 game tests below controllers that waited on the player live with the game (gam/zoxel/tst/<module>);
   gpu counts and render_backend are graphics', the launch help each module's, platforms' pieces with their users,

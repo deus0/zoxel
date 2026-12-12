@@ -1,4 +1,23 @@
-// NOTE: Spawns Dungeons per Region
+// NOTE: Spawns Dungeons per Region: each a zone apart from the region's others, its layout (fun/layout.c) spawned
+//  with it as its children, before the region goes on (chunks carve them once it's done, sys/chunks.c)
+//  - under the ground: its floor beneath the lowest ground over its zone (fun/layout.c dungeon_floor_level), over the
+//    terrain's bottom chunk (its obsidian)
+//  - a shaft from its entrance up to the ground, where the ground there is dry (not under the sea or a lake)
+#define dungeon_ground_step 8   // blocks between the ground heights sampled over a zone
+
+// the lowest ground over a zone, sampled every dungeon_ground_step blocks and along its edges
+static inline int dungeon_ground_low(const TerrainHeights* th, int2 center, byte2 zone) {
+    const int2 low = { center.x - zone.x / 2, center.y - zone.y / 2 };
+    int ground = INT_MAX;
+    for (int x = 0; x <= zone.x; x += dungeon_ground_step) {
+        for (int z = 0; z <= zone.y; z += dungeon_ground_step) {
+            const int2 column = { low.x + int_min(x, zone.x - 1), low.y + int_min(z, zone.y - 1) };
+            ground = int_min(ground, terrain_height_at(th, column));
+        }
+    }
+    return ground;
+}
+
 void dungeons_spawn_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -14,6 +33,7 @@ void dungeons_spawn_system(iter* it) {
     zox_sys_in(BlockPosition2);
     zox_sys_in(BlockSize2);
     zox_sys_out(GenerateRegion);
+    const int sea = terrain_sea_height * render_distance_y;
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Seed, seed);
@@ -24,16 +44,14 @@ void dungeons_spawn_system(iter* it) {
             continue;
         }
         byte spawn_count = seed_range(seed->value, spawn_counts.x, spawn_counts.y);
-        if (dbg_log) {
-            zox_log("[%s] Is Spawning [%i] Towns", zox_get_name(e), spawn_count);
-        };
         entity terrain = zox_get_parent(world, e);
         if (!zox_valid(terrain)) {
             continue;
         }
-        if (dbg_log) {
-            zox_log("   - Region Position [%ix%i]", block_position->value.x, block_position->value.y);
-        };
+        // the ground over each dungeon, if the terrain has heights (a bare terrain has none: no shaft, floor at 0)
+        TerrainHeights th;
+        const byte has_heights = terrain_heights_begin(world, terrain, &th);
+        const int bottom = zox_has(terrain, NodeDepth) ? -render_distance_y * octree_size(zox_getv(terrain, NodeDepth)) + 2 : INT_MIN / 2;
         // the region's placement zones (mountains, towns, earlier dungeons), each dungeon a rect apart from them
         RegionZones zones;
         region_zones_find(world, e, &zones);
@@ -44,16 +62,22 @@ void dungeons_spawn_system(iter* it) {
                 margins, min_size, max_size, padding, max_attempts, &position, &size)) {
                 continue;
             }
-            lint dungeon_seed = position_seed2(seed->value, position);
-            spawn_dungeon(
-                world,
-                prefab_dungeon,
-                e,
-                dungeon_seed,
-                position,
-                size);
+            const lint dungeon_seed = position_seed2(seed->value, position);
+            const int ground = has_heights ? dungeon_ground_low(&th, position, size) : 0;
+            DungeonLayout layout;
+            dungeon_layout(&layout, dungeon_seed, position, size, dungeon_floor_level(dungeon_seed, ground, bottom));
+            if (has_heights) {
+                const int2 column = dungeon_shaft_column(&layout);
+                const int surface = terrain_height_at(&th, column);
+                if (surface >= terrain_water_level_at(&th, column, sea)) {
+                    dungeon_layout_shaft(&layout, surface);
+                }
+            }
+            const entity dungeon = spawn_dungeon(world, prefab_dungeon, e, dungeon_seed, position, size);
+            spawn_dungeon_layout(world, dungeon, &layout);
             if (dbg_log) {
-                zox_log(" + Dungeon [%ix%i] Size [%ix%i]", position.x, position.y, size.x, size.y);
+                zox_log(" + Dungeon [%ix%i] Size [%ix%i] rooms [%i] corridors [%i]", position.x, position.y, size.x, size.y,
+                    layout.rooms_count, layout.corridors_count);
             }
         }
         generate->value = zox_generate_region_population;

@@ -56,6 +56,32 @@ right and z down from the regions' low corner, in `tst/maps/`:
 - Game flags: `--maps`, `--maps-chunks`, `--maps-seed <n>`, `--maps-out <folder>` ([commands.md](commands.md)).
 - Code: [towns/dbg/maps_dump.c](../../src/towns/dbg/maps_dump.c).
 
+## dungeon_map: dungeon layouts as an image
+
+```bash
+bash bsh/tools/dungeon_map.sh              # seeds 666 to 681 (~1s after the build)
+bash bsh/tools/dungeon_map.sh --seed 42    # others
+bash bsh/tools/dungeon_map.sh --nobuild    # the last build
+```
+
+`tst/dungeons/layouts.png`: 4 x 4 layouts, each zone sized by its seed (48 to 128 blocks a side, the spawner's range),
+2 pixels a block, x right and z down, seen through the floor's first air layer. Each block is drawn as chunks carve it
+(`dungeon_voxel_at`): rock dark, walls grey, rooms sand, the entrance green, corridors brown, the shaft red, the zone's
+edge yellow, its grid's cells faint. Each layout's rooms, corridors and loops are logged (`[dungeon]` lines).
+
+- Pure: the layout from its seed alone, no world, written at boot, then the game quits; png from graphics' own writer.
+- The same seed draws the same image: compare a change to the generator before and after.
+- Game flags: `--dungeon-map`, `--dungeon-seed <n>`, `--dungeon-out <folder>` ([commands.md](commands.md)).
+- Code: [dungeons/dbg/map.c](../../src/dungeons/dbg/map.c), the module: [dungeons.md](../modules/dungeons.md).
+
+## view_dungeon: a real dungeon from inside
+
+`bash bsh/tools/view_dungeon.sh` (`zox_tst_seed=<n>` for one world): the player's game, then the player dropped down
+the nearest dungeon's shaft into its entrance room. Its view goes to `tst/dungeon/dungeon_view/dungeon_view.png`, and
+it logs what it found: the shaft, the room, where the player landed, the solid voxels inside, the floor's blocks.
+Dungeons have no light yet, so the view is dark. Tool `dungeon_view`
+([gam/zoxel/tst/dungeons](../../gam/zoxel/tst/dungeons/view.c)).
+
 ## poly_terrain: a poly terrain's heights as an image
 
 ```bash

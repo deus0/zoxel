@@ -148,7 +148,7 @@ A tool is a capture or recording to look at, with no check of its own: `zox_tst_
 lists it as `[tst] tool: <name>`, in no suite (`tst.sh all`, a module's or the game tests'), run only by name, through
 `bash bsh/tool.sh <tool>` (bsh/tools/). Tools: `screenshot` (the player's view to `tst/screenshot/`, `--xr-sim` for two
 eyes), `aesthetic_town` and `aesthetic_particles` (the readme's, view_town.sh and view_particles.sh), `lod_flyby`
-(flyby.sh). A screenshot test that checks what it drew (glow_views, poly_views) is a test.
+(flyby.sh), `dungeon_view` (view_dungeon.sh). A screenshot test that checks what it drew (glow_views, poly_views) is a test.
 
 A test playing the whole game (towns, homes, a player walking) is slow and depends on what the world made: make it a
 game test (`zox_tst_set_game`) with a minimal test for the case it found: `home_door_glow` the game test,

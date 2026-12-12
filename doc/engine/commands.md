@@ -128,6 +128,8 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--maps` | draws the maps of 3 x 3 regions round region 0, 0 (height, biome, vegetation, town, lod, overview) as images and quits: a world of its own, no player, tunks only (`bash bsh/tools/maps.sh [--seed n] [--chunks]`, into `tst/maps`) | [towns](../../src/towns/dbg/maps_dump.c) |
 | `--maps-chunks` | `--maps` with chunks too, for the top blocks map | towns |
 | `--maps-seed <n>` / `--maps-out <folder>` | `--maps`' seed (666, the same seed draws the same maps) and where it writes | towns |
+| `--dungeon-map` | writes 16 dungeon layouts as an image and quits: pure, no world (`bash bsh/tools/dungeon_map.sh [--seed n]`, into `tst/dungeons`) | [dungeons](../../src/dungeons/dbg/map.c) |
+| `--dungeon-seed <n>` / `--dungeon-out <folder>` | `--dungeon-map`'s first seed (666, the same seed draws the same image) and where it writes (dungeons) | dungeons |
 | `--poly-map` | writes a poly terrain's heights as an image (bsh/tools/poly_terrain.sh) and quits | terrains/poly |
 | `--poly-seed <n>` / `--poly-out <folder>` | `--poly-map`'s seed (666) and where it writes (poly) | terrains/poly |
 | `--tst-errors <n>` | fails a test once it logs this many errors (default 100) | _/tst |

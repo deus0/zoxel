@@ -1,7 +1,6 @@
 #include "expand.c"
 #include "spawn.c"
-#include "maps.c"
-#include "place.c"
+#include "chunks.c"
 
 void zox_systems_dungeons(ecs* world) {
     // Spawns new blocks
@@ -12,7 +11,7 @@ void zox_systems_dungeons(ecs* world) {
         [in] DungeonWallType,
         [none] blocks.BlockDungeon
     );
-    // A region has manyy dungeons
+    // A region has many dungeons, each spawned with its layout (main thread: it spawns them)
     zox_system_1(
         dungeons_spawn_system,
         zoxp_spawn,
@@ -22,27 +21,14 @@ void zox_systems_dungeons(ecs* world) {
         [out] regions.GenerateRegion,
         [none] regions.Region
     );
-    // 2D layout for dungeons
-    /*zox_system(
-        DungeonMapSystem,
-        zoxp_update,
-        [in] tunks.TunkLod,
-        [in] tunks.TunkPosition,
-        [in] tunks.BiomeMap,
-        [out] tunks.GenerateTunk,
-        [out] tunks.HeightMap,
-        [out] vegetation.VegetationMap,
-        [out] towns.TownMap,
-        [none] tunks.Tunk
-    );
-    // NOTE: Before vegetation atm
+    // Carves them into chunks as they generate, after towns (towns/sys/walls.c), before their light
     zox_system(
-        town_walls_system,
+        dungeon_chunk_system,
         zoxp_octree_write,
         [in] chunks.NodeDepth,
         [in] chunks3.ChunkPosition,
         [out] chunks.GenerateChunk,
         [out] chunks3.VoxelNode,
         [none] voxel_terrains.TerrainChunk
-    );*/
+    );
 }

@@ -26,7 +26,7 @@ void town_walls_system(iter* it) {
             continue;
         }
         if (zox_disable_towns) {
-            generate->value = zox_generate_terrain_sunlight;
+            generate->value = zox_generate_terrain_dungeons;
             continue;
         }
         entity terrain = zox_get_parent(world, e);
@@ -203,7 +203,7 @@ void town_walls_system(iter* it) {
             build_in_chunk(voctree, datas, build_depth, chunk_block_position, hmultiplier, length, &building);
         }
         zox_octree_lock_end(write_lock);
-        generate->value = zox_generate_terrain_sunlight;
+        generate->value = zox_generate_terrain_dungeons;
     }
     zox_sys_on_end();
 } zoxd_system(town_walls_system);
