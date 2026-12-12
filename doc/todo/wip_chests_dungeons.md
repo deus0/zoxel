@@ -10,10 +10,10 @@
   per call (clone_at_depth_VoxelNode), so the parts are likely empty or unmeshed
 - TODO: docs (doc/modules/vodes.md Chests still describes LidModelLink/ItemModelLink), rerun bsh/tools/view_chest.sh
 
-## Dungeons (walls and glow stones tested and passing; stairs written, not yet wired in or tested)
+## Dungeons (walls, glow stones and stairs wired in and tested; still to do below)
 - Walls 2-5 thick per dungeon (dungeon_wall_thickness, DungeonBox.wall), rooms margin dungeon_wall_max
 - Glow stones in walls (geometry.c dungeon_box_lights, dungeon_voxel_light), written at full detail
 - Stairs exit (layout.c dungeon_layout_stairs, surface callback), shaft fallback
 - TODO: real bounds in
-  dungeons_reaching (stairs leave the zone); sys/spawn.c call dungeon_layout_stairs with a TerrainHeights surface fn
-  before the shaft; tests (layout spacing/stairs, chunks lights), dungeon_view tool on stairs, map.c, docs
+  dungeons_reaching (stairs leave the zone); 
+  dungeon_view tool on stairs (screenshots), map.c, docs; dungeon bounds (dungeons_reaching widened by the stairs reach for now)

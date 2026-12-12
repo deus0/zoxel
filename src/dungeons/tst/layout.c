@@ -178,7 +178,53 @@ static inline void zox_tst_dungeon_zone(uint seed, int2* center, byte2* zone) {
     *center = (int2) { seed_next_range(&rng, -2000, 2000), seed_next_range(&rng, -2000, 2000) };
 }
 
+// grounds for stairs: flat at a height (context), and all under water
+static int zox_tst_dungeon_flat(const void* context, int2 column) {
+    (void) column;
+    return *(const int*) context;
+}
+
+static int zox_tst_dungeon_wet(const void* context, int2 column) {
+    (void) context;
+    (void) column;
+    return dungeon_no_surface;
+}
+
+// stairs out of 64 layouts under flat ground 20 over their floor: added, each step a block up and on from the last,
+//  the top one stood over the ground, every step clear of the other boxes; none under water (the antithesis)
+static void zox_tst_dungeon_stairs(void) {
+    int missing = 0, bad = 0, wet = 0;
+    for (uint seed = 1; seed <= 64; seed++) {
+        DungeonLayout l;
+        dungeon_layout(&l, seed, int2_zero, (byte2) { 96, 96 }, 0);
+        const int ground = 20;
+        DungeonLayout dry = l;
+        if (!dungeon_layout_stairs(&dry, seed, zox_tst_dungeon_flat, &ground) || !dry.exit_stairs) {
+            missing++;
+            continue;
+        }
+        for (byte k = 0; k < dry.exit_count; k++) {
+            const DungeonBox* step = &dry.corridors[dry.exit_first + k];
+            bad += step->min.y != k || step->wall != dry.wall;
+            if (k) {
+                const DungeonBox* last = &dry.corridors[dry.exit_first + k - 1];
+                bad += abs(step->min.x - last->min.x) + abs(step->min.z - last->min.z) != 1;
+            }
+            DungeonLayout others = l;
+            bad += !dungeon_box_clear(&others, step, 0);
+        }
+        bad += dry.corridors[dry.exit_first + dry.exit_count - 1].min.y <= ground;
+        DungeonLayout wet_layout = l;
+        wet += dungeon_layout_stairs(&wet_layout, seed, zox_tst_dungeon_wet, NULL);
+    }
+    zox_log("[tst] [metric] dungeon stairs: [%i] of 64 layouts without, [%i] bad steps, [%i] under water", missing, bad, wet);
+    zox_tst_check(missing < 16, "[%i] of 64 layouts found no stairs (a shaft then)", missing);
+    zox_tst_check(!bad, "[%i] stairs steps wrong", bad);
+    zox_tst_check(!wet, "[%i] stairs dug under water", wet);
+}
+
 void zox_tst_dungeon_layouts_check(ecs* world) {
+    zox_tst_dungeon_stairs();
     (void) world;
     const int floor_y = -9;
     int roles_changed = 0, roles_unequal = 0, bad_roles = 0, chests = 0, monster_rooms = 0, monsters = 0;

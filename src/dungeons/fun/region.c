@@ -11,8 +11,10 @@ static inline uint dungeons_reaching(ecs* world, entity region, int3 low, int3 h
     for (uint d = 0; d < count; d++) {
         const int2 center = zox_getv(dungeons[d], BlockPosition2);
         const byte2 zone = zox_getv(dungeons[d], ZoneSize);
-        if (center.x + zone.x / 2 + 1 < low.x || center.x - zone.x / 2 - 1 > high.x ||
-            center.y + zone.y / 2 + 1 < low.z || center.y - zone.y / 2 - 1 > high.z) {
+        // its stairs reach out past its zone, walled
+        const int reach = dungeon_stairs_max + dungeon_wall_max + 2;
+        if (center.x + zone.x / 2 + reach < low.x || center.x - zone.x / 2 - reach > high.x ||
+            center.y + zone.y / 2 + reach < low.z || center.y - zone.y / 2 - reach > high.z) {
             continue;
         }
         reached_dungeons[reached++] = dungeons[d];

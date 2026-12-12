@@ -18,6 +18,18 @@ static inline int dungeon_ground_low(const TerrainHeights* th, int2 center, byte
     return ground;
 }
 
+// the ground over a column for its stairs, dungeon_no_surface where it's wet
+typedef struct {
+    const TerrainHeights* heights;
+    int sea;
+} DungeonSurface;
+
+static int dungeon_surface_at(const void* context, int2 column) {
+    const DungeonSurface* s = context;
+    const int height = terrain_height_at(s->heights, column);
+    return height >= terrain_water_level_at(s->heights, column, s->sea) ? height : dungeon_no_surface;
+}
+
 void dungeons_spawn_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -66,7 +78,8 @@ void dungeons_spawn_system(iter* it) {
             const int ground = has_heights ? dungeon_ground_low(&th, position, size) : 0;
             DungeonLayout layout;
             dungeon_layout(&layout, dungeon_seed, position, size, dungeon_floor_level(dungeon_seed, ground, bottom));
-            if (has_heights) {
+            const DungeonSurface surface = { &th, sea };
+            if (has_heights && !dungeon_layout_stairs(&layout, dungeon_seed, dungeon_surface_at, &surface)) {
                 const int2 column = dungeon_shaft_column(&layout);
                 const int surface = terrain_height_at(&th, column);
                 if (surface >= terrain_water_level_at(&th, column, sea)) {
