@@ -80,6 +80,10 @@ void build_vox_lamp(VoxelNode* node, byte depth) {
 }
 
 #define chest_wood 1
+#define chest_lid_y 9               // u: a chest's lid from here up, its body under (the mask)
+#define chest_part_whole 0
+#define chest_part_body 1
+#define chest_part_lid 2
 #define chest_wood_dark 2
 #define chest_gold 3
 
@@ -107,4 +111,19 @@ void build_vox_chest(VoxelNode* node, byte depth) {
             (int3) { x + (i & 1 ? 2 * u : u), 2 * u, z + (i & 2 ? 2 * u : u) }, chest_gold);
     }
     furniture_fill(node, depth, (int3) { 7 * u, 6 * u, 14 * u }, (int3) { 9 * u, 10 * u, 15 * u }, chest_gold);
+}
+
+// a chest's part: the whole built, then the other part masked away (cleared), so its body and lid are always the
+//  whole's voxels, split at chest_lid_y (their bands, latch and rim cut where they cross it)
+void build_vox_chest_part(VoxelNode* node, byte depth, byte part) {
+    build_vox_chest(node, depth);
+    if (part == chest_part_whole) {
+        return;
+    }
+    const int block = octree_size(depth), u = block / 16 ? block / 16 : 1;
+    if (part == chest_part_body) {
+        furniture_fill(node, depth, (int3) { 0, chest_lid_y * u, 0 }, int3_single(block), 0);
+    } else {
+        furniture_fill(node, depth, int3_zero, (int3) { block, chest_lid_y * u, block }, 0);
+    }
 }

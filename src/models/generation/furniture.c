@@ -25,7 +25,7 @@ void furniture_model_generation_system(iter* it) {
         zox_sys_o(ColorRGBs, colors);
         if (generate->value != zox_generate_model_run ||
             (gentype->value != vox_type_bed && gentype->value != vox_type_door && gentype->value != vox_type_lamp &&
-            gentype->value != vox_type_chest))
+            gentype->value != vox_type_chest && gentype->value != vox_type_chest_body && gentype->value != vox_type_chest_lid))
         {
             continue;
         }
@@ -52,7 +52,7 @@ void furniture_model_generation_system(iter* it) {
             zox_add(e, VoxelNodeDirty);
             continue;
         }
-        if (gentype->value == vox_type_chest) {
+        if (gentype->value == vox_type_chest || gentype->value == vox_type_chest_body || gentype->value == vox_type_chest_lid) {
             // a chest: its fill the wood, a darker wood, gold
             color_rgb dark = color_to_color_rgb(fill->value);
             color_rgb_multiply_float(&dark, fracture_dark_multiplier);
@@ -62,7 +62,8 @@ void furniture_model_generation_system(iter* it) {
             add_to_ColorRGBs(colors, ((color_rgb) { 222, 178, 58 }));
             spinlock* chest_lock = zox_octree_lock(world, e);
             zox_octree_lock_begin(chest_lock);
-            build_vox_chest(node, depth->value);
+            build_vox_chest_part(node, depth->value, gentype->value == vox_type_chest ? chest_part_whole :
+                gentype->value == vox_type_chest_body ? chest_part_body : chest_part_lid);
             zox_octree_lock_end(chest_lock);
             generate->value = zox_has(e, BakeModel) ? zox_generate_model_bake : zox_generate_model_end;
             zox_add(e, VoxelNodeDirty);

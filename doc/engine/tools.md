@@ -82,6 +82,13 @@ it logs what it found: the shaft, the room, where the player landed, the solid v
 Dungeons have no light yet, so the view is dark. Tool `dungeon_view`
 ([gam/zoxel/tst/dungeons](../../gam/zoxel/tst/dungeons/view.c)).
 
+## view_chest: a chest opening
+
+`bash bsh/tools/view_chest.sh`: the test level, a chest placed in front of the player. Captures to
+`tst/chest/chest_view/`: `chest_shut.png`, its lid alone half way (`chest_swing.png`) and open (`chest_lid.png`), then
+opened by the player with its "Chest" window and the inventory's (`chest_open.png`). Tool `chest_view`
+([gam/zoxel/tst/vodes](../../gam/zoxel/tst/vodes/chest_view.c)), the chests: [vodes.md](../modules/vodes.md).
+
 ## poly_terrain: a poly terrain's heights as an image
 
 ```bash

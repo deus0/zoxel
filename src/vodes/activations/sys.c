@@ -12,6 +12,9 @@ byte block_use(ecs* world, entity user, entity terrain, entity realm, int3 block
     } else if (zox_has(kind, BlockBed)) {
         character_sleep(world, user, base);
         return 1;
+    } else if (zox_has(kind, BlockChest)) {
+        chest_use(world, user, base);
+        return 1;
     } else if (zox_has(kind, BlockGravity)) {
         block_toggle(world, terrain, realm, base);
         gravity_dirty_around(world, terrain, base);

@@ -1,5 +1,7 @@
 // game tests of vodes: they play the game (the player, controllers/tst)
 #include "beds.c"
+#include "chests.c"
+#include "chest_view.c"
 #include "home_door.c"
 #include "town_light.c"
 #include "block_crack_light.c"
@@ -16,6 +18,13 @@ void zox_tsts_zoxel_vodes(ecs* world) {
     zox_tst_add("bed_sleep", zox_tst_bed_sleep_ready, zox_tst_bed_sleep_check, 120);
     // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("bed_sleep");
+    // chests
+    zox_tst_add("chest_open", zox_tst_chest_open_ready, zox_tst_chest_open_check, 120);
+    zox_tst_set_setup("chest_open", zox_tst_chest_open_setup, 0);
+    zox_tst_set_app("chest_open");
+    zox_tst_add("chest_view", zox_tst_chest_view_ready, zox_tst_chest_view_check, 120);
+    zox_tst_set_setup("chest_view", zox_tst_chest_open_setup, 0);
+    zox_tst_set_tool("chest_view");     // bsh/tools/view_chest.sh
     // doors
     zox_tst_add("home_door_glow", zox_tst_home_door_glow_ready, zox_tst_home_door_glow_check, 150);
     zox_tst_set_app("home_door_glow");

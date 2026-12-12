@@ -25,7 +25,9 @@ entity spawn_block_item(
     zox_setv(e, SwingTime, 0.25f);
     zox_setv(e, RaycastRange, block_place_range);
     zox_setv(e, RaycastType, zox_raycast_type_place);
-    entity model = zox_get_link(world, block, ModelLink);
+    // its item's own model if it has one (a chest's whole, its placed vox lidless), else its placed one
+    const entity item_model = zox_get_link(world, block, ItemModelLink);
+    entity model = zox_valid(item_model) ? item_model : zox_get_link(world, block, ModelLink);
     byte is_block_vox = zox_has(block, BlockVox);
     if (model) {
         zox_set_link(world, e, ModelLink, model);

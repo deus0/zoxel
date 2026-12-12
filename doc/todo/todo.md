@@ -40,8 +40,8 @@ New features, by module. Bugs are in [bugs.md](bugs.md), refactors and optimizat
 - More natural grass and mushroom placement
 - Dungeon zones: a zone like mountains and towns, where a dungeon core spawns and slowly builds its dungeon
 	- its layout (rooms, corridors, a shaft) is generated and carved into chunks ([dungeons.md](../modules/dungeons.md)):
-	  monster rooms and treasure chests placed; next, chests opening (lid, items window, loot), other room shapes and
-	  levels, stairs, light, doors, traps and the core's growth
+	  monster rooms and treasure chests placed, chests open (lid, items window, loot); next, chest contents saved,
+	  other room shapes and levels, stairs, light, doors, traps and the core's growth
 	- a dungeon entity exists only inside a region at SimulationLod 0 (the player's region and those next to it)
 - Structures across chunks: trees stay in their tunk by design (cells line up with tunks), their trunks and
   canopies cross chunks vertically fine (tst vegetation_across), but anything bigger than a cell (big trees,
@@ -666,7 +666,7 @@ New modules and features, each its own module.
 
 # Future
 Bigger ideas for later.
-- From the Unity version's list, not built yet: chests (storage), shields, planets, merchant npcs, monsters
+- From the Unity version's list, not built yet: chests as storage (placed by a player, saved contents), shields, planets, merchant npcs, monsters
   respawning, a more animated main menu
 
 ## Alien Languages

@@ -4,6 +4,11 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-12
+- [x] Chests open: a right click swings the lid up about its back edge (the chest's model masked at generation into a
+  body and a lid, a vox of its own) and shows a "Chest" window of its loot beside the inventory; loot seeded by its
+  block, rolled once (its block marked looted, saved); items taken become the character's; Escape, the window
+  closed, walking off or dying shuts it. bsh/tools/view_chest.sh shows it. Found on the way: inside a deferred
+  system new slots' children aren't found till next frame, so the window waits a frame for its contents.
 - [x] Dungeon rooms have roles: monster rooms (their monsters spawned by the npc spawner as their floor's chunk
   comes near, Monster types, the same spots each time) and treasure rooms, a chest (a new 1 x 1 x 1 vox block)
   against a wall facing in; the entrance safe, the farthest room treasure. Found on the way: a draw skipped for a

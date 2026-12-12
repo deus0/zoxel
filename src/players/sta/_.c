@@ -23,3 +23,5 @@
 #define zox_player_state_dialogue_end 23
 // Sleeping: in a bed (vodes/beds), its controls off, its "Wake" window navigated
 #define zox_player_state_sleeping 24
+// Looting: a chest open (vodes/chests), its controls off, its windows clicked
+#define zox_player_state_looting 25

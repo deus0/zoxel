@@ -60,7 +60,8 @@ chunk    GenerateChunk: landfill → vegetation → towns → dungeons → sunli
   front of it keep clear of every corridor and the shaft. Its direction is block data's (quarter turns of the
   model's +z front).
 - The chest block (`BlockChest`, `vox_type_chest`, `models/gen/furniture.c`) is the realm's last block
-  (`gam/zoxel/sys/blocks.c`): 1 x 1 x 1, wood, dark bands, a gold latch.
+  (`gam/zoxel/sys/blocks.c`): 1 x 1 x 1, wood, dark bands, a gold latch. It opens, its lid swinging, its loot
+  rolled from its block and the realm's seed ([vodes.md](vodes.md), Chests).
 
 ## Boxes and voxels (fun/geometry.c)
 
@@ -119,5 +120,5 @@ dungeon's shaft, then beside its first chest, each view captured, its chests and
 
 ## Later
 
-Chests opening (a lid swinging, their items window, loot), rooms of other shapes and levels, stairs instead of a
+Rooms of other shapes and levels, stairs instead of a
 shaft, light, doors, traps, bosses, and the dungeon core growing its dungeon ([todo.md](../todo/todo.md), Dungeon zones).

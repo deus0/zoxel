@@ -3,6 +3,7 @@
 #include "shapes.c"
 #include "gpu_mesh_views.c"
 #include "furniture.c"
+#include "chest_mask.c"
 #include "vox_import.c"
 #include "grass_tufts.c"
 #include "wfc.c"
@@ -24,6 +25,7 @@ void zox_tsts_models() {
     zox_tst_set_app("model_views");
     zox_tst_set_app("instance_views");
     zox_tst_add("furniture_models", zox_tst_furniture_models_ready, zox_tst_furniture_models_check, 60);
+    zox_tst_add("chest_mask", zox_tst_chest_mask_ready, zox_tst_chest_mask_check, 30);
     zox_tst_add("gravity_cube_model", zox_tst_gravity_cube_model_ready, zox_tst_gravity_cube_model_check, 60);
     zox_tst_set_setup("gravity_cube_model", NULL, 1);
     zox_tst_set_setup("furniture_models", NULL, 1);

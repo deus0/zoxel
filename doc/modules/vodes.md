@@ -4,8 +4,8 @@ Voxel entities: entities that stand in for, or sit in, a chunk's voxels. Block v
 a hit block's health and its cracks.
 
 - Module: [src/vodes](../../src/vodes): [vodes3](../../src/vodes/vodes3) (block voxes, block health, cracks),
-  [doors](../../src/vodes/doors), [beds](../../src/vodes/beds), [activations](../../src/vodes/activations) (using a
-  block), its settings in [set/_.c](../../src/vodes/set/_.c)
+  [doors](../../src/vodes/doors), [beds](../../src/vodes/beds), [chests](../../src/vodes/chests),
+  [activations](../../src/vodes/activations) (using a block), its settings in [set/_.c](../../src/vodes/set/_.c)
 - Where a placed block's data lives (its voxel, `BlockDatas`, its entity): [blocks.md](blocks.md)
 - The cracks' data and textures: [textures/gen/crack.c](../../src/textures/gen/crack.c); a crack vox's frames:
   [models/fun/crack.c](../../src/models/fun/crack.c)
@@ -26,6 +26,36 @@ A block with a model of its own (grass, a bed, a door) is drawn by an entity, no
 - Gone once its chunk drops below full detail (`vodes_despawn_system`), or its voxel turns to air
   (`vodes_remove_system`); nothing on it is saved
 - The test level has none (`zox_tst_level_vodes`), the debug setting No Vodes turns them off
+
+## Chests
+
+A chest (`BlockChest`) opens: its lid swings up about its back edge and a "Chest" window shows its items beside the
+inventory's. One model, masked: the whole chest's voxels (`vox_type_chest`, `models/gen/furniture.c`) split at
+`chest_lid_y` (9 of 16) into a body (`vox_type_chest_body`, below) and a lid (`vox_type_chest_lid`, above), at
+generation (`build_vox_chest_part`). Its block's `ModelLink` is the body, `LidModelLink` the lid, `ItemModelLink` the
+whole (its item's model, `items/ins/block.c`).
+
+- Its block vox spawned, its lid spawned over it (`chest_on_spawned`): the same instanced prefab, a child of the
+  block vox (gone with it), shut; its rest pose on the block vox (`ChestRestPosition`, `ChestRestRotation`,
+  `ChestScale`), `ChestLidLink` to it
+- `chest_lid_system` eases `ChestSwing` to `ChestOpen` (0.45s): `chest_lid_pose` turns it about its hinge (its bottom
+  back edge stays put) past a quarter turn, popped up a little half way; lit as its body (the chunk's relight reaches
+  only the chunk's children)
+- A right click (`block_use`, `chest_use`, from a worker too) puts `ChestUse` on the character; `chest_use_system`
+  (main thread) opens it for a player:
+	- its contents (`ChestContents`): an entity under its chunk at its voxel, its 16 slots (`ChestSlotsLink`), made the
+	  first time it's opened, then its window a frame later (its slots and loot are deferred till then)
+	- its loot rolled then (`chest_loot_roll`, from `chest_seed`: its realm's seed and its block): 2 to 5 items,
+	  consumables, blocks' items or a hat, each kind the realm lacks another; its block's active bit set (looted,
+	  saved with its chunk), so a looted chest gets no more
+	- its window (`ChestWindow`, on the screen's left) and the inventory's if it was shut (closed with it,
+	  `ChestOpenedInventory`); its lid opened, the door's sound; the player's mouse let go, `movement_lock_chest`,
+	  `zox_player_state_looting`
+- Items move by the usual clicks (a slot's `DataLink` moved). `chest_window_system` keeps their owners: an item in the
+  chest's slots its contents' child, one in the character's slots its character's
+- It shuts (`chest_close`) on Escape, its window closed, its character dead or out of reach (4 blocks), or its contents
+  gone: its windows popped out, its lid swung shut, the mouse held again, the player playing
+- Its contents aren't saved: a chunk unloaded and loaded keeps its looted bit, so an opened chest comes back empty
 
 ## A hit block's health
 
@@ -132,6 +162,12 @@ lines fall away: set in gam/zoxel/sys/biome_blocks.c), `BlockInvinsible`.
 | `vox_crack` | walks wrap edges, frames only add, widening covers it by the last, crumble, popping (no world) |
 | `texture_crack` | the textured faces: cracks bleed round edges, every pixel black on the last (no world) |
 | `block_break` | breaking blocks across a chunk seam, the faces left |
+| `chest_mask` | the chest's body and lid split its whole exactly at the lid's line, the latch's top on the lid (a lid cut low fails) |
+| `chest_lid` | its lid's hinge fixed as it swings, each way at two scales; shut at rest, open its front up and back (a lid off its pose fails) |
+| `chest_loot` | 256 chests: the same block the same loot, in its ranges, every kind; other blocks and realms other loot |
+| `chest_open` | the player opens a chest: its windows, its loot its contents', looted, the player looting, its lid open and lit as its body; an item taken becomes the character's (unkept, it stays the contents'); shut, playing again; opened again, no new loot |
+
+`bash bsh/tools/view_chest.sh`: a chest on the test level shut, its lid half way and open, then with its windows.
 
 ## Things that caught us
 
@@ -147,3 +183,4 @@ lines fall away: set in gam/zoxel/sys/biome_blocks.c), `BlockInvinsible`.
 - Breaking off parts of a block vox (minivoxes) with the same frames, and parts of other models
 - Per block kind regen (its meta, beside `BlockHealth`)
 - Particles from a hit block in its voxels' colours (todo.md, Blocks)
+- Chests: their contents saved with their chunk, npcs' chests, a chest placed by a player empty (not looted)

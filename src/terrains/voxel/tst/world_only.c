@@ -130,6 +130,13 @@ static entity zox_tst_world_spawn(ecs* world) {
     zox_setv(door_filler, BlockModel, zox_block_vox);
     zox_setv(door_filler, BlockLightPass, block_light_pass_open);
     zox_setv(door_filler, BlockCollider, zox_block_open);
+    // a chest, as the game's: placed lidless, its lid a model of its own (vodes/chests), its item whole; last
+    const color chest_fill = { 110, 75, 45, 255 };
+    const entity chest = zox_tst_world_model(world, biome, zox_id(BlockChest), vox_type_chest_body, int3_single(1), 0, chest_fill);
+    zox_link(world, chest, LidModelLink, spawn_model_lods_generated(world, zox_tst_world_realm, "fixture chest lid",
+        vox_type_chest_lid, chest_fill, block_depth_limits.y, 666));
+    zox_link(world, chest, ItemModelLink, spawn_model_lods_generated(world, zox_tst_world_realm, "fixture chest",
+        vox_type_chest, chest_fill, block_depth_limits.y, 666));
     const entity second = zox_ins(world, prefab_biome);
     zox_set_parent(world, second, zox_tst_world_realm);
     zox_link(world, second, RealmLink, zox_tst_world_realm);
