@@ -1,7 +1,9 @@
 // tst: terrain_playtest, a scripted free-roam playtest through the real game, for console-driven visual verification
 //  - spawns a player normally, releases its camera, then moves around and below that terrain
 //  - saves surface, settled, roaming and underside captures, including the first stale underside frame; inspect them
-//  - audits every drawn underside border for 120 frames: a one-frame stale solid mesh still fails, even mid lod swap
+//  - under it, waits for its chunks meshed and settled (the terrain not busy: nothing streaming, lighting or meshing;
+//    the camera's move swaps their lods, and under load its first frames judged them mid swap: missing [555] faces)
+//  - then audits every drawn underside border for 120 frames: a one-frame stale solid mesh still fails
 //  - run visible on the real gpu: bash bsh/game_tests/run.sh terrain_playtest --vulkan --gpu --visible
 extern byte nohud;
 extern char zox_screenshot_request[256];
@@ -16,6 +18,14 @@ int zox_tst_tp_underside_frames = 0;
 int zox_tst_tp_underside_bad_frames = 0;
 byte zox_tst_tp_underside_stale_captured = 0;
 uint zox_tst_tp_underside_drawn = 0;
+int zox_tst_tp_underside_settled = 0;
+
+// under the spawn, a chunk down, looking up at it
+static inline void zox_tst_tp_underside_view(ecs* world) {
+    const float3 eye = float3_add(zox_tst_tp_origin, (float3) { 0, -zox_tst_tp_span, 0 });
+    zox_setv(zox_tst_tp_camera, Position3D, eye);
+    zox_setv(zox_tst_tp_camera, Rotation3D, camera_look_at(eye, zox_tst_tp_origin));
+}
 
 static inline void zox_tst_tp_audit(ecs* world, entity character, zox_tst_seam_result* result) {
     const entity terrain = zox_get_link(world, character, TerrainLink);
@@ -117,19 +127,30 @@ byte zox_tst_terrain_playtest_ready(ecs* world) {
         zox_setv(zox_tst_tp_camera, Rotation3D, camera_look_at(eye, zox_tst_tp_origin));
         if (elapsed < 4) return 0;
         zox_tst_tp_photo("roaming.bmp");
+        zox_tst_tp_time = zox_current_time;
         zox_tst_terrain_playtest_stage = 4;
         return 0;
     }
     if (zox_tst_terrain_playtest_stage == 4) {
+        // a few drawn frames with nothing busy in a row, the camera kept under it
+        zox_tst_tp_underside_view(world);
+        const int busy = zox_tst_terrain_busy(world, zox_get_link(world, character, TerrainLink));
+        static char waiting[96];
+        snprintf(waiting, sizeof(waiting), "the underside's chunks meshed and settled: busy [%i] settled [%i/3]", busy,
+            zox_tst_tp_underside_settled);
+        zox_tst_waiting = waiting;
+        if (zox_drawn_chunks == zox_tst_tp_underside_drawn) return 0;
+        zox_tst_tp_underside_drawn = zox_drawn_chunks;
+        zox_tst_tp_underside_settled = busy ? 0 : zox_tst_tp_underside_settled + 1;
+        if (zox_tst_tp_underside_settled < 3) return 0;
+        zox_log("[tst] underside settled after [%.1fs]", elapsed);
         zox_tst_tp_time = zox_current_time;
         zox_tst_terrain_playtest_stage = 5;
         return 0;
     }
     if (zox_tst_terrain_playtest_stage == 5) {
         zox_tst_waiting = "120 drawn underside frames without stale meshes";
-        const float3 eye = float3_add(zox_tst_tp_origin, (float3) { 0, -zox_tst_tp_span, 0 });
-        zox_setv(zox_tst_tp_camera, Position3D, eye);
-        zox_setv(zox_tst_tp_camera, Rotation3D, camera_look_at(eye, zox_tst_tp_origin));
+        zox_tst_tp_underside_view(world);
         const uint drawn = zox_drawn_chunks;
         if (drawn == zox_tst_tp_underside_drawn) return 0;
         zox_tst_seam_result faces = { 0 };

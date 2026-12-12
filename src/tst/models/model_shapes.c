@@ -7,7 +7,6 @@
 //  - zoxel's realm content (gam/zoxel/sys: body_parts.c, food.c): a realm of its own on the menus, so a game test
 //    (helpers in src/models/tst/shapes.c)
 //  - logs each model's size and pieces; run: bash bsh/tst.sh model_shapes (models to look at: bash bsh/model.sh <name>)
-#define zox_tst_shapes_max 32
 byte zox_tst_shapes_stage = 0;
 int zox_tst_shapes_frames = 0;
 entity zox_tst_shapes_realm = 0;

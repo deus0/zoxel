@@ -1,11 +1,11 @@
 // tst: held_item, a vox item (a cookie) held in the hand sits in it: its mesh centred on the hand bone
 //  - gives the player a cookie, selects it, the held mesh (HeldAction on the hand bone) spawns
 //  - its vertices' middle, scaled, is near its origin (its model's voxels centred, not its grid)
-//  - saves tst/held_item.bmp, the hand in first person (--nohud from tst.sh)
+//  - the player's body in the void (zox_tst_void_setup): the hand and what it holds, no terrain
+//  - saves tst/held_item.bmp, the hand in first person (--nohud from tst.sh), once its mesh is built and the arm raised
 //  - held_block: a block item, to compare (tst/held_block.bmp)
 //  - run: bash bsh/tst.sh held_item
 byte zox_tst_held_stage = 0;
-double zox_tst_held_time = 0;
 entity zox_tst_held_mesh = 0;
 
 byte zox_tst_held_item_ready(ecs* world) {
@@ -14,7 +14,6 @@ byte zox_tst_held_item_ready(ecs* world) {
             return 0;
         }
         zox_tst_held_stage = 1;
-        zox_tst_held_time = zox_current_time;
     }
     zox_tst_progress(zox_tst_held_stage);
     const entity character = zox_tst_player_character(world);
@@ -40,7 +39,6 @@ byte zox_tst_held_item_ready(ecs* world) {
             if (zox_valid(data) && zox_getp(world, data) == cookie) {
                 zox_setv(character, ActionIndex, zox_getv(slots[i], ChildIndex));
                 zox_tst_held_stage = 3;
-                zox_tst_held_time = zox_current_time;
             }
         }
         return 0;
@@ -50,9 +48,13 @@ byte zox_tst_held_item_ready(ecs* world) {
     zox_tst_head_camera_pitch(world, skeleton, -0.35f);
     const entity hand = zox_valid(skeleton) ? zox_get_link(world, skeleton, HandBoneLink) : 0;
     zox_tst_held_mesh = zox_valid(hand) ? zox_get_child_by_id(world, hand, zox_id(HeldAction)) : 0;
-    zox_tst_waiting = "the held cookie";
+    zox_tst_waiting = "the held cookie: its mesh on the hand, the arm raised";
     if (zox_tst_held_stage == 3) {
-        if (zox_current_time - zox_tst_held_time < 2) {
+        // its mesh built and the arm raised to hold it (IKWeight, as held_view), not 2 seconds
+        const entity shoulder = zox_valid(skeleton) ? zox_get_link(world, skeleton, ShoulderBoneLink) : 0;
+        const float weight = zox_valid(shoulder) && zox_has(shoulder, IKWeight) ? zox_getv(shoulder, IKWeight) : 0;
+        if (!zox_valid(zox_tst_held_mesh) || !zox_has(zox_tst_held_mesh, MeshVertices) ||
+            !zox_get(zox_tst_held_mesh, MeshVertices)->length || weight < 0.999f) {
             return 0;
         }
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_held_block ? "held_block.bmp" : "held_item.bmp"));
@@ -107,8 +109,8 @@ void zox_tst_held_item_check(ecs* world) {
 
 void zox_tsts_held_item(ecs* world) {
     zox_tst_add("held_item", zox_tst_held_item_ready, zox_tst_held_item_check, 120);
-    zox_tst_set_setup("held_item", zox_tst_level_setup, 0);
+    zox_tst_set_setup("held_item", zox_tst_void_setup, 1);     // the body alone: no terrain to hold it over
     zox_tst_add("held_block", zox_tst_held_block_ready, zox_tst_held_item_check, 120);
-    zox_tst_set_setup("held_block", zox_tst_level_setup, 0);
+    zox_tst_set_setup("held_block", zox_tst_void_setup, 1);
 
 }
