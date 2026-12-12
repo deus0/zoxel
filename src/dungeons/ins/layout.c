@@ -10,6 +10,7 @@ static inline entity spawn_dungeon_box(ecs* world, entity prefab, entity dungeon
 }
 
 void spawn_dungeon_layout(ecs* world, entity dungeon, const DungeonLayout* layout) {
+    zox_set(dungeon, DungeonWall, { layout->wall });
     entity rooms[dungeon_rooms_max];
     for (byte i = 0; i < layout->rooms_count; i++) {
         rooms[i] = spawn_dungeon_box(world, prefab_dungeon_room, dungeon, &layout->rooms[i]);

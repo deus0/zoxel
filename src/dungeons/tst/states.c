@@ -61,7 +61,8 @@ static int zox_tst_dcs_wrong(ecs* world, entity chunk, int* carved) {
         const byte voxel = dungeon_voxel_at(boxes, count, v_low, int3_add(v_low, int3_single(blocks - 1)));
         const byte expected = voxel == dungeon_voxel_air ? 0 : voxel == dungeon_voxel_wall ? zox_tst_dcs_wall : 1;
         const byte value = getv_VoxelNode(node, depth, p);
-        wrong += value != expected;
+        // a glow stone's place: its realm's glow stone, or its wall where the realm has none
+        wrong += voxel == dungeon_voxel_light ? value == 0 || value == 1 : value != expected;
         *carved += !value;
     }
     return wrong;

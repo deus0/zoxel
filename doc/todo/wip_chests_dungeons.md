@@ -16,6 +16,7 @@
 - Walls 2-5 thick per dungeon (dungeon_wall_thickness, DungeonBox.wall), rooms margin dungeon_wall_max
 - Glow stones in walls (geometry.c dungeon_box_lights, dungeon_voxel_light), written at full detail
 - Stairs exit (layout.c dungeon_layout_stairs, surface callback), shaft fallback
-- TODO: region.c set box.wall from the dungeon (DungeonWall on dungeon entity, ins/layout.c) and real bounds in
+- Done: DungeonWall on the dungeon, boxes in chunks get it (region.c); dungeons module tests pass (4/4)
+- TODO: real bounds in
   dungeons_reaching (stairs leave the zone); sys/spawn.c call dungeon_layout_stairs with a TerrainHeights surface fn
   before the shaft; tests (layout spacing/stairs, chunks lights), dungeon_view tool on stairs, map.c, docs

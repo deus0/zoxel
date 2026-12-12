@@ -27,9 +27,10 @@ static inline int dungeon_boxes_in(ecs* world, entity region, int3 low, int3 hig
     for (uint d = 0; d < dungeons_count; d++) {
         entity parts[zox_children_capacity];
         const uint parts_count = zox_get_children_by_id(world, dungeons[d], parts, zox_children_capacity, zox_id(BlockSize));
+        const byte wall = zox_has(dungeons[d], DungeonWall) ? zox_getv(dungeons[d], DungeonWall) : 1;
         for (uint p = 0; p < parts_count && count < max; p++) {
-            const DungeonBox box = { zox_getv(parts[p], BlockPosition), zox_getv(parts[p], BlockSize) };
-            if (dungeon_box_overlaps(&box, low, high, 1)) {
+            const DungeonBox box = { zox_getv(parts[p], BlockPosition), zox_getv(parts[p], BlockSize), wall };
+            if (dungeon_box_overlaps(&box, low, high, wall)) {
                 boxes[count++] = box;
             }
         }

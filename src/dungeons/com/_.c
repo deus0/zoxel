@@ -11,6 +11,7 @@ zox_tag(DungeonShaft);      // a corridor up from the entrance to the ground, li
 zox_tag(RoomLinks);         // a corridor's rooms
 zoxc_byte(DungeonMonsters); // a room where monsters spawn: how many (npcs spawn them as its chunks come near)
 zox_tag(DungeonTreasure);   // a room with a chest
+zoxc_byte(DungeonWall);     // a dungeon's walls' thickness (its layout's), its boxes' in chunks
 zoxc_byte(DungeonChest);    // a chest (a child of its dungeon, at its BlockPosition): its direction, block data's
 
 void zox_components_dungeons(ecs* world) {
@@ -26,5 +27,6 @@ void zox_components_dungeons(ecs* world) {
     zoxd_nf_links(RoomLinks);
     zoxd_byte(DungeonMonsters);
     zoxd_tag(DungeonTreasure);
+    zoxd_byte(DungeonWall);
     zoxd_byte(DungeonChest);
 }
