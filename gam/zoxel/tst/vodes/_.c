@@ -19,6 +19,7 @@ void zox_tsts_zoxel_vodes(ecs* world) {
     // doors
     zox_tst_add("home_door_glow", zox_tst_home_door_glow_ready, zox_tst_home_door_glow_check, 150);
     zox_tst_set_app("home_door_glow");
+    zox_tst_set_game("home_door_glow");     // the whole game (tst dark_last_step is its minimal case)
     zox_tst_add("town_light", zox_tst_town_light_ready, zox_tst_town_light_check, 240);
     zox_tst_set_game("town_light");
     // vodes3

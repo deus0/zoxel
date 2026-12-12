@@ -661,15 +661,14 @@ if [[ "${name}" != "all" ]]; then
     fi
     tsts=("${name}")
 else
-    # README captures are run on demand through bsh/tools/view_town.sh and view_particles.sh; home_door_glow is a
-    #   tool, a whole game to check by hand (tst dark_last_step is its minimal case); screenshot is bsh/tools/screenshot.sh
+    # tools (zox_tst_set_tool: captures to look at, bsh/tool.sh) aren't listed as tests, run only by name
     # a paired test's client runs beside it, not alone
     partners=()
     for paired in "${paired_tests[@]}"; do
         partners+=(-e "${paired}_client")
     done
     list_tsts > "${log_dir}/suite.list" || exit $?
-    tsts=("${lints[@]}" $(grep -vxF -e aesthetic_town -e aesthetic_particles -e home_door_glow -e screenshot "${partners[@]}" "${log_dir}/suite.list"))
+    tsts=("${lints[@]}" $(grep -vxF "${partners[@]}" "${log_dir}/suite.list"))
     if [[ ${#skips[@]} != 0 ]]; then
         skip_args=()
         for skip in "${skips[@]}"; do

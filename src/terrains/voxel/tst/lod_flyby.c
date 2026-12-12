@@ -367,4 +367,5 @@ void zox_tsts_lod_flyby(ecs* world) {
     (void) world;
     zox_tst_add("lod_flyby", zox_tst_lod_flyby_ready, zox_tst_lod_flyby_check, 400);
     zox_tst_set_setup("lod_flyby", zox_tst_lod_flyby_setup, 1);
+    zox_tst_set_tool("lod_flyby");     // a recording to look at (bsh/tools/flyby.sh)
 }

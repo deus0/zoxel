@@ -25,6 +25,7 @@ typedef struct zox_tst {
     byte menus;
     byte exits;
     byte game;
+    byte tool;      // a capture to look at (bsh/tool.sh), not a check: run by name, in no suite
     byte app;
     byte full;      // an app test the full game's shards keep, though its module's own suite runs the rest
     ecs_entity_t module;

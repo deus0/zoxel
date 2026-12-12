@@ -179,6 +179,8 @@ A game test plays the game as a player would: a whole game, input, a flow throug
 npc, talk it through). They're slow and broad, so they're kept out of `bash bsh/tst.sh all` and pre release runs:
 
 - `zox_tst_set_game(name)` after `zox_tst_add` makes one; it's listed as `[tst] game: <name>`, not `[tst] test:`
+- a capture with no check is a tool, not a test: `zox_tst_set_tool(name)`, `[tst] tool: <name>`, in no suite, run
+  by name (bsh/tool.sh, doc/howto/tests.md)
 - non-gameplay tests suppress the app's start-scene vox before boot, so it cannot contaminate visual comparisons; game
   tests and ordinary startup keep it. The decision uses stable test metadata, not the transient test-name string
 - `bash bsh/game_tests/run.sh` runs them all, `run.sh list` lists them, `run.sh <name> [tst.sh options]` runs one

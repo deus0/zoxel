@@ -104,6 +104,18 @@ void zox_tst_set_game(const char* name) {
     zox_loge("[tst] can't make a game test, no test [%s]", name);
 }
 
+// Makes a test a tool: a capture or recording to look at (bsh/tools/), not a check, so it's listed apart
+//  ("[tst] tool: <name>") and only run by name, in no suite
+void zox_tst_set_tool(const char* name) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (strcmp(zox_tsts[i].name, name) == 0) {
+            zox_tsts[i].tool = 1;
+            return;
+        }
+    }
+    zox_loge("[tst] can't make a tool, no test [%s]", name);
+}
+
 // Gives a test a setup if it has none of its own: a module build's fixture, for tests a full app boots for
 void zox_tst_set_setup_default(const char* name, void (*setup)(void)) {
     for (int i = 0; i < zox_tsts_count; i++) {
@@ -281,11 +293,13 @@ void zox_tst_start() {
         zox_loge("[tst] unknown test [%s]", zox_tst_name);
         zox_exit_code = 1;
     }
-    // NOTE: bsh/tst.sh parses "[tst] test: <name>", bsh/game_tests/run.sh "[tst] game: <name>"
+    // NOTE: bsh/tst.sh parses "[tst] test: <name>", bsh/game_tests/run.sh "[tst] game: <name>" (a tool's in neither)
     for (int i = 0; i < zox_tsts_count; i++) {
-        zox_log("[tst] %s: %s", zox_tsts[i].game ? "game" : "test", zox_tsts[i].name);
+        const char* kind = zox_tsts[i].tool ? "tool" : zox_tsts[i].game ? "game" : "test";
+        zox_log("[tst] %s: %s", kind, zox_tsts[i].name);
         zox_log("[tst] module-test: %s %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
-            zox_tsts[i].name, zox_tsts[i].game ? "game" : zox_tsts[i].full ? "full" : zox_tsts[i].app ? "app" : "headless");
+            zox_tsts[i].name, zox_tsts[i].tool ? "tool" : zox_tsts[i].game ? "game" : zox_tsts[i].full ? "full" :
+            zox_tsts[i].app ? "app" : "headless");
     }
     fflush(stdout);
     zox_sample_write(); // ZOX_SAMPLE, _exit skips atexit
