@@ -86,8 +86,9 @@ void zox_tst_add(
         zox_loge("[tst] too many tests, raise zox_tsts_max");
         return;
     }
-    zox_tsts[zox_tsts_count] = (zox_tst) { name, ready, check, timeout, NULL, 0, 0, 0, 0, 0,
-        zox_tst_world ? ecs_get_scope(zox_tst_world) : 0 };
+    // named fields: a field added to zox_tst shifted the module into full (every module suite found no tests)
+    zox_tsts[zox_tsts_count] = (zox_tst) { .name = name, .ready = ready, .check = check, .timeout = timeout,
+        .module = zox_tst_world ? ecs_get_scope(zox_tst_world) : 0 };
     zox_tsts_count++;
 }
 
