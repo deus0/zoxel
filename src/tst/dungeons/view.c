@@ -1,18 +1,22 @@
-// tool: dungeon_view (bsh/tools/view_dungeon.sh), a real dungeon in the player's game, to look at: no checks (the
-//  dungeon's voxels are tst dungeon_chunks' and dungeon_chunk_states', its graph dungeon_layouts')
-//  - the player's game; once its terrain settles, the nearest dungeon with a shaft (its regions' Dungeon children)
-//  - the player dropped into the shaft's top, a block over the ground; waits for it to land and its terrain to settle
-//  - captures dungeon_view.png, the player's view from where it landed; then walks to its first chest (two blocks in
-//    front of it, facing it) and captures dungeon_chest.png
-//  - logs what it found: the shaft and entrance room, where the player landed, the solid voxels in the room and shaft,
-//    the floor blocks not the wall block (read from the terrain's chunks)
+// Captures a real dungeon from its entrance looking up the stairs, or after dropping down its shaft.
+// A second capture shows its first chest when present.
 static byte zox_tst_dview_stage = 0;
 static int zox_tst_dview_calm = 0;
-static DungeonBox zox_tst_dview_room, zox_tst_dview_shaft;
+static DungeonBox zox_tst_dview_room, zox_tst_dview_exit;
 static entity zox_tst_dview_dungeon;
+static byte zox_tst_dview_stairs;
 static double zox_tst_dview_time = 0;
 
 static void zox_tst_dview_log_room(ecs* world);
+
+static void zox_tst_dview_face(ecs* world, entity character, int x, int z) {
+    const float sign = is_camera_positive_z ? 1 : -1;
+    const float yaw = atan2f(sign * x, sign * z);
+    zox_setv(character, Rotation3D, quaternion_from_axis_angle(float3_up, yaw));
+    if (zox_has(character, FaceDirection)) {
+        zox_setv(character, FaceDirection, ((float3) { x, 0, z }));
+    }
+}
 
 static inline byte zox_tst_dview_settled(ecs* world, entity terrain) {
     const int busy = zox_tst_terrain_busy(world, terrain);
@@ -21,7 +25,7 @@ static inline byte zox_tst_dview_settled(ecs* world, entity terrain) {
     return zox_tst_dview_calm >= 3;
 }
 
-// the nearest dungeon to a column with a shaft: its entrance room and shaft, 0 if none
+// Prefer stairs for the capture, then take the nearest exit of that kind.
 static byte zox_tst_dview_find(ecs* world, entity terrain, int2 near_to) {
     byte found = 0;
     int best = INT_MAX;
@@ -31,17 +35,20 @@ static byte zox_tst_dview_find(ecs* world, entity terrain, int2 near_to) {
         entity dungeons[zox_children_capacity];
         const uint count = zox_get_children_by_id(world, regions[r], dungeons, zox_children_capacity, zox_id(Dungeon));
         for (uint d = 0; d < count; d++) {
-            const entity shaft = zox_get_child_by_id(world, dungeons[d], zox_id(DungeonShaft));
+            const entity landing = zox_get_child_by_id(world, dungeons[d], zox_id(DungeonStairLanding));
+            const byte stairs = zox_valid(landing);
+            const entity exit = stairs ? landing : zox_get_child_by_id(world, dungeons[d], zox_id(DungeonShaft));
             const entity room = zox_get_child_by_id(world, dungeons[d], zox_id(DungeonEntrance));
-            if (!zox_valid(shaft) || !zox_valid(room)) {
+            if (!zox_valid(exit) || !zox_valid(room)) {
                 continue;
             }
-            const int3 at = zox_getv(shaft, BlockPosition);
+            const int3 at = zox_getv(exit, BlockPosition);
             const int distance = abs(at.x - near_to.x) + abs(at.z - near_to.y);
-            if (distance < best) {
+            if (!found || stairs > zox_tst_dview_stairs || (stairs == zox_tst_dview_stairs && distance < best)) {
+                zox_tst_dview_stairs = stairs;
                 best = distance;
                 zox_tst_dview_dungeon = dungeons[d];
-                zox_tst_dview_shaft = (DungeonBox) { at, zox_getv(shaft, BlockSize) };
+                zox_tst_dview_exit = (DungeonBox) { at, zox_getv(exit, BlockSize) };
                 zox_tst_dview_room = (DungeonBox) { zox_getv(room, BlockPosition), zox_getv(room, BlockSize) };
                 found = 1;
             }
@@ -63,18 +70,29 @@ byte zox_tst_dungeon_view_ready(ecs* world) {
             return 0;
         }
         const float3 p = zox_getv(character, Position3D);
-        if (!zox_tst_dview_find(world, terrain, (int2) { (int) (p.x / block), (int) (p.z / block) })) {
-            zox_log("[tst] dungeon_view: no dungeon with a shaft in the player's regions");
+        const int3 near = real_position_to_block_position(p, block);
+        if (!zox_tst_dview_find(world, terrain, (int2) { near.x, near.z })) {
+            zox_tst_check(0, "no dungeon with a surface exit in the player's regions");
             return 1;
         }
-        const int3 top = dungeon_box_max(&zox_tst_dview_shaft);
-        zox_log("[tst] dungeon_view: shaft at [%i %i %i] to [%i], entrance room at [%i %i %i] size [%i %i %i]",
-            zox_tst_dview_shaft.min.x, zox_tst_dview_shaft.min.y, zox_tst_dview_shaft.min.z, top.y,
-            zox_tst_dview_room.min.x, zox_tst_dview_room.min.y, zox_tst_dview_room.min.z,
-            zox_tst_dview_room.size.x, zox_tst_dview_room.size.y, zox_tst_dview_room.size.z);
-        // into the shaft's middle, a block over its top
-        zox_setv(character, Position3D, ((float3) { (zox_tst_dview_shaft.min.x + 1) * block, (top.y + 1) * block,
-            (zox_tst_dview_shaft.min.z + 1) * block }));
+        const DungeonBox* exit = &zox_tst_dview_exit;
+        const DungeonBox* room = &zox_tst_dview_room;
+        const int3 top = dungeon_box_max(exit);
+        const float x = exit->min.x + exit->size.x * 0.5f;
+        const float z = exit->min.z + exit->size.z * 0.5f;
+        zox_log("[tst] dungeon_view: %s at [%i %i %i], entrance room at [%i %i %i] size [%i %i %i]",
+            zox_tst_dview_stairs ? "stair landing" : "shaft", exit->min.x, exit->min.y, exit->min.z,
+            room->min.x, room->min.y, room->min.z, room->size.x, room->size.y, room->size.z);
+        if (zox_tst_dview_stairs) {
+            const int3 room_max = dungeon_box_max(room);
+            const int dx = (exit->min.x > room_max.x) - (top.x < room->min.x);
+            const int dz = (exit->min.z > room_max.z) - (top.z < room->min.z);
+            zox_setv(character, Position3D, ((float3) { (x - 2 * dx) * block, (exit->min.y + 1) * block,
+                (z - 2 * dz) * block }));
+            zox_tst_dview_face(world, character, dx, dz);
+        } else {
+            zox_setv(character, Position3D, ((float3) { x * block, (top.y + 1) * block, z * block }));
+        }
         if (zox_has(character, Velocity3D)) {
             zox_setv(character, Velocity3D, float3_zero);
         }
@@ -88,6 +106,9 @@ byte zox_tst_dungeon_view_ready(ecs* world) {
         if (!zox_tst_dview_settled(world, terrain) || !zox_tst_player_spawn_standing(world, character) ||
             zox_current_time - zox_tst_dview_time < 2) {
             return 0;
+        }
+        if (zox_tst_dview_stairs) {
+            zox_tst_head_camera_pitch(world, get_skeleton(world, character), 0.25f);
         }
         zox_tst_ui_capture("dungeon_view.png");
         zox_tst_dview_stage = 2;
@@ -107,7 +128,8 @@ byte zox_tst_dungeon_view_ready(ecs* world) {
         const int3 facing = block_direction_offset(zox_getv(chest, DungeonChest), (int3) { 0, 0, 1 });
         const int3 stand = int3_add(at, int3_scale(facing, 2));
         zox_setv(character, Position3D, ((float3) { (stand.x + 0.5f) * block, (stand.y + 1) * block, (stand.z + 0.5f) * block }));
-        zox_setv(character, Rotation3D, camera_look_at(float3_zero, (float3) { -facing.x, 0, -facing.z }));
+        zox_tst_dview_face(world, character, -facing.x, -facing.z);
+        zox_tst_head_camera_pitch(world, get_skeleton(world, character), -0.2f);
         if (zox_has(character, Velocity3D)) {
             zox_setv(character, Velocity3D, float3_zero);
         }
@@ -129,7 +151,7 @@ byte zox_tst_dungeon_view_ready(ecs* world) {
     return !zox_screenshot_request[0];
 }
 
-// what the landing found: the room's and shaft's voxels, the floor's blocks, the monsters in its zone
+// The entrance and exit voxels, the floor blocks, and monsters in the dungeon's zone.
 static void zox_tst_dview_log_room(ecs* world) {
     const entity character = zox_tst_player_character(world);
     const entity terrain = zox_get_link(world, character, TerrainLink);
@@ -143,10 +165,10 @@ static void zox_tst_dview_log_room(ecs* world) {
     const int3 room_max = dungeon_box_max(room);
     const byte in_room = at.x >= room->min.x && at.x <= room_max.x && at.z >= room->min.z && at.z <= room_max.z &&
         at.y >= room->min.y && at.y <= room_max.y;
-    zox_log("[tst] dungeon_view: the player landed at block [%i %i %i], %s", at.x, at.y, at.z,
+    zox_log("[tst] dungeon_view: the player stood at block [%i %i %i], %s", at.x, at.y, at.z,
         in_room ? "in the entrance room" : "outside the entrance room");
     int solid_inside = 0, unloaded = 0, not_wall = 0, floor_blocks = 0;
-    const DungeonBox* insides[2] = { room, &zox_tst_dview_shaft };
+    const DungeonBox* insides[2] = { room, &zox_tst_dview_exit };
     for (byte b = 0; b < 2; b++) {
         const int3 max = dungeon_box_max(insides[b]);
         for (int x = insides[b]->min.x; x <= max.x; x++) for (int y = insides[b]->min.y; y <= max.y; y++)
