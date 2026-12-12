@@ -270,8 +270,13 @@ void blocks_realm_spawn_system(iter* it) {
             const color wood_color = color_rgb_to_color(seed_to_color_rgb_range(block_seed,
                 (float2) { 20, 40 }, (float2) { 45, 70 }, (float2) { 36, 55 }));
             const byte max_depth = block_depth_limits.y;
-            entity model = spawn_model_lods_generated(world, e, "chest", vox_type_chest, wood_color, max_depth, block_seed);
-            entity e2 = spawn_realm_block_model(world, e, block_seed, "chest", wood_color, 1, max_depth, model, model, direction_front);
+            // placed lidless (its lid a vox of its own that opens, vodes/chests), its item whole: one model masked
+            entity whole = spawn_model_lods_generated(world, e, "chest", vox_type_chest, wood_color, max_depth, block_seed);
+            entity body = spawn_model_lods_generated(world, e, "chest body", vox_type_chest_body, wood_color, max_depth, block_seed);
+            entity lid = spawn_model_lods_generated(world, e, "chest lid", vox_type_chest_lid, wood_color, max_depth, block_seed);
+            entity e2 = spawn_realm_block_model(world, e, block_seed, "chest", wood_color, 1, max_depth, body, body, direction_front);
+            zox_set_link(world, e2, ItemModelLink, whole);
+            zox_set_link(world, e2, LidModelLink, lid);
             zox_add(e2, BlockChest);
             link_hit_sound(world, e2, e, &hit_sound_wood);
         }
