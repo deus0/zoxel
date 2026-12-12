@@ -263,21 +263,18 @@ void blocks_realm_spawn_system(iter* it) {
             zox_add(e2, BlockPointed);   // pulls the way its placer looked, any of 6
             link_hit_sound(world, e2, e, &hit_sound_stone);
         }
-        // a chest: 1 x 1 x 1, its front its block data's direction, in dungeons' treasure rooms (dungeons/sys/chunks.c);
-        //  last, the blocks before it keep their indices
+        // a chest: 1 x 1 x 1, one model, placed facing its placer (BlockFacing, its block data), in dungeons' treasure
+        //  rooms (dungeons/sys/chunks.c); opened, its lid cut from that model swings (vodes/chests); last, the blocks
+        //  before it keep their indices
         {
             lint block_seed = seed->value + (seed_offset+=seed_shift);
             const color wood_color = color_rgb_to_color(seed_to_color_rgb_range(block_seed,
                 (float2) { 20, 40 }, (float2) { 45, 70 }, (float2) { 36, 55 }));
             const byte max_depth = block_depth_limits.y;
-            // placed lidless (its lid a vox of its own that opens, vodes/chests), its item whole: one model masked
-            entity whole = spawn_model_lods_generated(world, e, "chest", vox_type_chest, wood_color, max_depth, block_seed);
-            entity body = spawn_model_lods_generated(world, e, "chest body", vox_type_chest_body, wood_color, max_depth, block_seed);
-            entity lid = spawn_model_lods_generated(world, e, "chest lid", vox_type_chest_lid, wood_color, max_depth, block_seed);
-            entity e2 = spawn_realm_block_model(world, e, block_seed, "chest", wood_color, 1, max_depth, body, body, direction_front);
-            zox_set_link(world, e2, ItemModelLink, whole);
-            zox_set_link(world, e2, LidModelLink, lid);
+            entity model = spawn_model_lods_generated(world, e, "chest", vox_type_chest, wood_color, max_depth, block_seed);
+            entity e2 = spawn_realm_block_model(world, e, block_seed, "chest", wood_color, 1, max_depth, model, model, direction_front);
             zox_add(e2, BlockChest);
+            zox_add(e2, BlockFacing);
             link_hit_sound(world, e2, e, &hit_sound_wood);
         }
         zox_add(e, BlocksDirty);

@@ -1,16 +1,18 @@
 // tst: chest_open, the player opens a chest, takes an item, shuts it (vodes/chests), on the test level (its player,
 //  camera and canvas), block voxes on
-//  - a chest placed (its front +z) with ground under it near the player, its lid spawned over its block vox
+//  - a chest placed (turned a quarter, its front +x) with ground under it near the player: its block vox its one
+//    model whole, turned as its block data says, no parts yet
 //  - chest_use, as a right click on it: a "Chest" window (ChestWindow) and the inventory's up, its contents holding
 //    its loot (2 to 5 items, each the contents'), its block's active bit on (looted), the player looting (its mouse
-//    let go, its controls off); its lid swung open, posed as chest_lid_pose says, its front edge up, lit as its body
+//    let go, its controls off); its whole hidden, its two parts (copies of its model, cut) shown in its place, its lid
+//    swung open, posed as chest_lid_pose says, its front edge up, lit as its body
 //  - an item moved from its slot to the player's inventory's: next frame it's the character's (it was the
 //    contents': the antithesis, a moved slot link alone leaves it to go with the chunk)
-//  - its window closed: the lid swings shut, the player playing again (its mouse taken, its controls back), the
+//  - its window closed: the lid swings shut, its whole shown again, its parts hidden, the player playing again (its mouse taken, its controls back), the
 //    taken item still the character's
 //  - opened again: the same contents, no loot rolled again (one item fewer), shut again
 //  - run: bash bsh/tst.sh chest_open
-#define zox_tst_chest_direction 0
+#define zox_tst_chest_direction 1
 static byte zox_tst_chest_stage = 0;
 static int zox_tst_chest_frames = 0;
 static int3 zox_tst_chest_base;
@@ -33,7 +35,7 @@ static inline byte zox_tst_chest_place(ecs* world, entity character, int3* place
     for (int y = 0; y < length * 2 - 4; y++) {
         const int3 base = { chunk.x * length + 6, chunk.y * length + y, chunk.z * length + 8 };
         int solid = 0;
-        for (int x = -2; x <= 2; x++) for (int h = 0; h < 3; h++) for (int z = -2; z <= 3; z++) {
+        for (int x = -3; x <= 3; x++) for (int h = 0; h < 3; h++) for (int z = -3; z <= 3; z++) {
             solid += terrain_voxel_at(world, terrain, (int3) { base.x + x, base.y + h, base.z + z }) != 0;
         }
         if (solid) {
@@ -81,7 +83,6 @@ byte zox_tst_chest_open_ready(ecs* world) {
     const entity character = zox_tst_player_character(world);
     const entity player = zox_get_link(world, character, PlayerLink);
     const entity terrain = zox_get_link(world, character, TerrainLink);
-    const entity realm = zox_get_link(world, character, RealmLink);
     zox_tst_chest_frames++;
     zox_tst_progress(zox_tst_chest_stage * 1000 + zox_tst_chest_frames);
     if (zox_tst_chest_stage == 0) {
@@ -95,15 +96,17 @@ byte zox_tst_chest_open_ready(ecs* world) {
     }
     const entity vox = terrain_vode_at(world, terrain, zox_tst_chest_base);
     if (zox_tst_chest_stage == 1) {
-        static char waiting[160];
-        snprintf(waiting, sizeof(waiting), "the chest placed [%i], its vode [%i] (chest block [%i] model [%i]), its lid [%i]",
-            terrain_voxel_at(world, terrain, zox_tst_chest_base), zox_valid(vox), zox_valid(vox) && zox_has(vox, ChestOpen),
-            zox_valid(zox_get_link(world, zox_tst_fplace_block(world, realm, zox_id(BlockChest)), LidModelLink)),
-            zox_valid(vox) && zox_valid(zox_get_link(world, vox, ChestLidLink)));
-        zox_tst_waiting = waiting;
-        if (!zox_valid(vox) || !zox_valid(zox_get_link(world, vox, ChestLidLink))) {
+        zox_tst_waiting = "the chest placed, its block vox spawned";
+        if (!zox_valid(vox) || !zox_has(vox, ChestRestRotation)) {
             return zox_tst_chest_frames > 600;
         }
+        const float4 turn = block_direction_rotation(zox_tst_chest_direction);
+        const float4 at = zox_getv(vox, Rotation3D);
+        zox_tst_check(fabsf(float4_dot(turn, at)) > 0.999f, "its vox isn't turned as its block data says: [%.2f %.2f %.2f %.2f]",
+            at.x, at.y, at.z, at.w);
+        zox_tst_check(!zox_getv(vox, Invisible) && !zox_valid(zox_get_link(world, vox, ChestLidLink)),
+            "shut, it isn't its one model whole: hidden [%i], parts [%i]", zox_getv(vox, Invisible),
+            zox_valid(zox_get_link(world, vox, ChestLidLink)));
         // in front of it (its front: +z turned), two blocks off, as a player clicking it stands
         zox_tst_chest_stand(world, character, zox_tst_chest_base, 2);
         chest_use(world, character, zox_tst_chest_base);
@@ -128,8 +131,14 @@ byte zox_tst_chest_open_ready(ecs* world) {
         zox_tst_check(zox_getv(player, PlayerState) == zox_player_state_looting && !zox_tst_chest_mouse_lock(world, player) &&
             zox_has(character, DisableMovement), "open, the player isn't looting: state [%i] mouse lock [%i] movement off [%i]",
             zox_getv(player, PlayerState), zox_tst_chest_mouse_lock(world, player), zox_has(character, DisableMovement));
-        // its lid posed open, its front edge up
+        // its whole hidden, its parts shown; its lid posed open, its front edge up
         const entity lid = zox_get_link(world, vox, ChestLidLink);
+        const entity body = zox_get_link(world, vox, ChestBodyLink);
+        zox_tst_check(zox_getv(vox, Invisible) && !zox_getv(lid, Invisible) && !zox_getv(body, Invisible) &&
+            zox_getv(lid, ChestPartMasked) && zox_getv(body, ChestPartMasked), "open, its parts don't stand in for it: whole hidden [%i] lid shown [%i] body shown [%i]",
+            zox_getv(vox, Invisible), !zox_getv(lid, Invisible), !zox_getv(body, Invisible));
+        zox_tst_check(zox_get_link(world, lid, CloneVoxLink) == zox_get_link(world, zox_get_link(world, vox, BlockLink), ModelLink) &&
+            zox_get_link(world, body, CloneVoxLink) == zox_get_link(world, lid, CloneVoxLink), "its parts aren't copies of its one model");
         float3 expected;
         float4 rotation;
         chest_lid_pose(zox_getv(vox, ChestRestPosition), zox_getv(vox, ChestRestRotation), zox_getv(vox, ChestScale), 1, &expected, &rotation);
@@ -179,6 +188,10 @@ byte zox_tst_chest_open_ready(ecs* world) {
         if (zox_tst_chest_stage == 6) {
             return 1;
         }
+        const entity lid = zox_get_link(world, vox, ChestLidLink), body = zox_get_link(world, vox, ChestBodyLink);
+        zox_tst_check(!zox_getv(vox, Invisible) && zox_getv(lid, Invisible) && zox_getv(body, Invisible),
+            "shut, it isn't whole again: whole hidden [%i] lid hidden [%i] body hidden [%i]", zox_getv(vox, Invisible),
+            zox_getv(lid, Invisible), zox_getv(body, Invisible));
         zox_tst_check(zox_tst_chest_mouse_lock(world, player) == 1, "shut, its mouse wasn't taken back");
         zox_tst_check(!zox_has(character, MovementLocks) || !(zox_getv(character, MovementLocks) & movement_lock_chest), "shut, its controls weren't given back");
         zox_tst_check(zox_valid(zox_tst_chest_item) && zox_get_parent(world, zox_tst_chest_item) == character,
