@@ -25,6 +25,11 @@ section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what
   brighter than the room's corner; glow_view passed vacuously: fixed, module_tests.md lights); xr_sim_eyes draws only its clear colour. All reproduce solo on base commit 2dd05d3a6 as well as the
   resource-refactor tree, so they are pre-existing rendering failures, not parallel-load flakes. gpu_light_views also failed
   during the refactor but was fixed by requiring nonzero MaterialGPULink values before creating render-texture materials
+- module tests run by name in the full app (no --module) fail, their fixtures assume a module build: game_states and
+  player_spawn_gate crash (game observers on a realm with no Seed, a camera with no RaycastOrigin), tilemap counts the
+  game's textures, window_resize_frames' far edge wobbles 1-5px (the game's ui, maybe a real bug). They pass in their
+  module builds; CI ran them in the full shards only while 19f419a16's tool field shifted every module into full
+  (fixed 945f054f5). Decide: tst.sh runs a module-owned test in its module build by default, or refuses without --module
 - xr stick facing a flat wall directly: the body's own shallow collision bounds can put the near-plane probe in the
   wall even with no stick lead; the original angled staircase wall doesn't. Head-in-wall fading is still not done
   (doc/features/vr.md): decide the body clearance / fade behavior together and give direct penetration and recovery a test
