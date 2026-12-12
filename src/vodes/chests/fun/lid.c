@@ -24,6 +24,8 @@ entity spawn_prefab_chest_part(ecs* world, entity prefab) {
     zox_prefab_child(prefab);
     zox_prefab_name("chest_part");
     zox_add(e, VoxMesh);
+    // The lid animation writes world poses. Parenting only ties the parts' lifetime to the block vox.
+    zox_add(e, DisableParentTransform);
     zox_setv(e, CloneVox, 0);
     zox_setv(e, BlockIndex, 0);
     zox_setv(e, VoxelLocalPosition, byte3_zero);
@@ -64,7 +66,8 @@ static inline void chest_parts_make(ecs* world, entity vox) {
 
 // a part cut and meshed: shown in its vox's place without a gap
 static inline byte chest_part_ready(ecs* world, entity part) {
-    return zox_valid(part) && zox_getv(part, ChestPartMasked) && zox_getv(part, MeshRenderCount) > 0;
+    return zox_valid(part) && zox_getv(part, ChestPartMasked) && !zox_has(part, BuildMesh) &&
+        !zox_has(part, MeshDirty) && zox_getv(part, MeshRenderCount) > 0;
 }
 
 // a chest's block vox spawned: its rest pose (its turn its block data's, as vodes3 spawned it: BlockFacing), shut

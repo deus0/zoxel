@@ -1,6 +1,5 @@
 // todo: make use TargetChunkLod -> and load/unload depth based on that
 // todo: set lod here instead of just applying RenderDepth only with BuildMesh -> keeps memory down
-// NOTE: This uses ChunkLod to increment the build per level
 void clone_vox_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -28,7 +27,6 @@ void clone_vox_system(iter* it) {
         if (!zox_has(src, VoxelNode)) {
             continue;
         }
-        // clone one depth at a time
         const VoxelNode* soctree = zox_get(src, VoxelNode);
         const NodeDepth* source_voctree_depth = zox_get(src, NodeDepth);
         float src_scale = zox_getv(src, BlockScale);
@@ -43,17 +41,16 @@ void clone_vox_system(iter* it) {
         spinlock* other_locks[6] = { zox_octree_lock(world, src), NULL, NULL, NULL, NULL, NULL };
         spinlock* locked[7];
         const byte locked_count = zox_lock_voxel_trees(zox_octree_lock(world, e), other_locks, locked);
-        clone_at_depth_VoxelNode(voctree, soctree, ndepth->value, 0);
+        // Each level allocates the branches the next level descends into.
+        for (byte depth = 0; depth <= ndepth->value; depth++) {
+            clone_at_depth_VoxelNode(voctree, soctree, depth, 0);
+        }
         zox_unlock_voxel_trees(locked, locked_count);
-        colors->length = colors_source->length;
-        int clength = sizeof(color_rgb) * colors_source->length;
-        resize_ColorRGBs(colors, clength);
-        memcpy(colors->value, colors_source->value, clength);
+        clone_ColorRGBs(colors, colors_source);
         if (zox_has(src, ColorGlows) && zox_has(e, ColorGlows)) {
             const ColorGlows* glows_source = zox_get(src, ColorGlows);
             ColorGlows* glows = zox_getm(e, ColorGlows);
-            resize_ColorGlows(glows, glows_source->length);
-            memcpy(glows->value, glows_source->value, glows_source->length);
+            clone_ColorGlows(glows, glows_source);
         }
         csize->value = source_chunk_size->value;
         state->value = 0;

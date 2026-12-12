@@ -30,17 +30,17 @@ A block with a model of its own (grass, a bed, a door) is drawn by an entity, no
 ## Chests
 
 A chest (`BlockChest`) opens: its lid swings up about its back edge and a "Chest" window shows its items beside the
-inventory's. One model, masked: the whole chest's voxels (`vox_type_chest`, `models/gen/furniture.c`) split at
-`chest_lid_y` (9 of 16) into a body (`vox_type_chest_body`, below) and a lid (`vox_type_chest_lid`, above), at
-generation (`build_vox_chest_part`). Its block's `ModelLink` is the body, `LidModelLink` the lid, `ItemModelLink` the
-whole (its item's model, `items/ins/block.c`).
+inventory's. The block's `ModelLink` points to the complete chest model (`vox_type_chest`, in
+`models/gen/furniture.c`). Its inventory item uses the same model.
 
-- Its block vox spawned, its lid spawned over it (`chest_on_spawned`): the same instanced prefab, a child of the
-  block vox (gone with it), shut; its rest pose on the block vox (`ChestRestPosition`, `ChestRestRotation`,
-  `ChestScale`), `ChestLidLink` to it
-- `chest_lid_system` eases `ChestSwing` to `ChestOpen` (0.45s): `chest_lid_pose` turns it about its hinge (its bottom
-  back edge stays put) past a quarter turn, popped up a little half way; lit as its body (the chunk's relight reaches
-  only the chunk's children)
+- A placed chest faces its placer. `BlockFacing` makes placement write the direction to the voxel's block data.
+  When the block vox spawns, `chest_on_spawned` records its position, direction and scale for the lid animation.
+- The first time it opens, two child voxes clone the complete model. `chest_part_mask_system` keeps voxels at and
+  above `chest_lid_y` (9 of 16) for the lid and below it for the body. `ChestLidLink` and `ChestBodyLink` link
+  the parts to the block vox, and both use its lighting.
+- Once both parts are meshed, they replace the complete model for the swing. `chest_lid_system` moves `ChestSwing`
+  toward `ChestOpen` over 0.45 seconds. `chest_lid_pose` eases the rotation around the back edge and lifts the lid
+  slightly midway through the swing. The complete model returns when the lid shuts.
 - A right click (`block_use`, `chest_use`, from a worker too) puts `ChestUse` on the character; `chest_use_system`
   (main thread) opens it for a player:
 	- its contents (`ChestContents`): an entity under its chunk at its voxel, its 16 slots (`ChestSlotsLink`), made the

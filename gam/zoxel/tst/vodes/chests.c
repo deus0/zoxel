@@ -101,8 +101,10 @@ byte zox_tst_chest_open_ready(ecs* world) {
             return zox_tst_chest_frames > 600;
         }
         const float4 turn = block_direction_rotation(zox_tst_chest_direction);
-        const float4 at = zox_has(vox, Rotation3D) ? zox_getv(vox, Rotation3D) : zox_getv(vox, ChestRestRotation);
-        zox_tst_check(fabsf(float4_dot(turn, at)) > 0.999f, "its vox isn't turned as its block data says: [%.2f %.2f %.2f %.2f]",
+        const byte data = terrain_block_data_at(world, terrain, zox_tst_chest_base);
+        zox_tst_check(block_data_direction(data) == zox_tst_chest_direction, "placement stored the wrong direction: [%i]", data);
+        const float4 at = zox_getv(vox, ChestRestRotation);
+        zox_tst_check(fabsf(float4_dot(turn, at)) > 0.999f, "the lid's rest turn differs from the block direction: [%.2f %.2f %.2f %.2f]",
             at.x, at.y, at.z, at.w);
         zox_tst_check(!zox_getv(vox, Invisible) && !zox_valid(zox_get_link(world, vox, ChestLidLink)),
             "shut, it isn't its one model whole: hidden [%i], parts [%i]", zox_getv(vox, Invisible),

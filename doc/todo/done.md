@@ -4,6 +4,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-12
+- [x] Chests: clone the whole octree before masking the body and lid, and keep their world transforms as the lid
+  swings. The chest test places a quarter-turned block with its direction stored in block data and checks the
+  full open, loot, shut and reopen sequence. `view_chest.sh` captures all four stages. [Chest docs](../modules/vodes.md#chests)
 - [x] Dungeon stairs reach dry ground, with a shaft fallback. Chunk lookup uses the inclusive bounds of the rooms,
   corridors and exit walls. The dungeon map shows the stairs from landing to surface, and the dungeon view tool
   captures them from the entrance. [Dungeon module](../modules/dungeons.md)

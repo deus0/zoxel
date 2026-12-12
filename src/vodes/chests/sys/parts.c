@@ -40,7 +40,7 @@ void chest_part_mask_system(iter* it) {
         chest_mask_part(voxels, depth->value, part->value);
         zox_octree_lock_end(lock);
         masked->value = 1;
-        zox_add(e, VoxelNodeDirty);
+        zox_add(e, BuildMesh);
     }
     zox_sys_on_end();
 } zoxd_system(chest_part_mask_system);
