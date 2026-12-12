@@ -1,13 +1,13 @@
 // --dungeon-map: dungeon layouts as an image, written at boot, then the game quits (bsh/tools/dungeon_map.sh)
 //  - a sheet of 4 x 4 layouts, seeds from --dungeon-seed on (666), each zone sized by its seed as the spawner's range
 //  - seen from above through its floor's first air layer, each block what a chunk makes of it (dungeon_voxel_at, the
-//    voxels chunks carve): rock dark, walls grey, rooms sand, the entrance green, corridors brown, the shaft red;
+//    voxels chunks carve): rock dark, walls grey, rooms sand, the entrance green, corridors brown, shafts red, stairs blue from dark at the landing to bright at the surface;
 //    its zone's edge yellow, its grid's cells faint; monster rooms' floors red tinted, chests gold, a dark mark on
 //    their front block (the way they face)
 //  - pure: no world, the same seed draws the same image (compare a change's sheet before and after)
 //  - logs each layout's rooms, corridors, loops, monster rooms, monsters and chests ([dungeon] lines)
 #define dungeon_map_tiles 4
-#define dungeon_map_tile 136    // blocks a tile: the largest zone and its walls
+#define dungeon_map_tile (128 + 2 * (dungeon_stairs_max + dungeon_wall_max + 2))
 #define dungeon_map_scale 2     // pixels a block
 byte dungeon_map_enabled = 0;
 uint dungeon_map_seed = 666;
@@ -29,13 +29,13 @@ void process_arguments_dungeon_map(ecs* world, char* args[], int count) {
 static inline color_rgb dungeon_map_color(const DungeonLayout* l, const DungeonBox* boxes, int count, int3 block,
     int2 center, byte2 zone, int2 origin, int2 cells)
 {
-    // the shaft from above, through every height (it rises from the entrance's ceiling)
-    for (byte i = 0; i < l->corridors_count; i++) {
-        const DungeonBox* c = &l->corridors[i];
+    // Project the whole exit onto the floor slice, including steps above it.
+    for (byte i = 0; i < l->exit_count; i++) {
+        const DungeonBox* c = &l->corridors[l->exit_first + i];
         const int3 max = dungeon_box_max(c);
-        if (l->corridor_to[i] == dungeon_room_surface && block.x >= c->min.x && block.x <= max.x &&
-            block.z >= c->min.z && block.z <= max.z) {
-            return (color_rgb) { 200, 50, 40 };
+        if (block.x >= c->min.x && block.x <= max.x && block.z >= c->min.z && block.z <= max.z) {
+            return l->exit_stairs ? (color_rgb) { 50, 90 + 130 * i / (l->exit_count - 1), 230 } :
+                (color_rgb) { 200, 50, 40 };
         }
     }
     for (byte i = 0; i < l->chests_count; i++) {
@@ -77,6 +77,12 @@ static inline color_rgb dungeon_map_color(const DungeonLayout* l, const DungeonB
     return (color_rgb) { 32, 30, 34 };
 }
 
+static int dungeon_map_surface(const void* context, int2 column) {
+    (void) context;
+    (void) column;
+    return 16;
+}
+
 static byte dungeon_map_save(const char* path) {
     const int side = dungeon_map_tiles * dungeon_map_tile * dungeon_map_scale;
     byte* rgb = malloc((size_t) side * side * 3);
@@ -91,16 +97,19 @@ static byte dungeon_map_save(const char* path) {
         const int2 center = int2_single(dungeon_map_tile / 2);
         DungeonLayout layout;
         dungeon_layout(&layout, seed, center, zone, 0);
-        const byte shaft = dungeon_layout_shaft(&layout, 16);
+        if (!dungeon_layout_stairs(&layout, seed, dungeon_map_surface, NULL)) {
+            dungeon_layout_shaft(&layout, 16);
+        }
         dungeon_layout_roles(&layout, seed);
-        const int loops = layout.corridors_count - shaft - (layout.rooms_count - 1);
+        const int loops = layout.corridors_count - layout.exit_count - (layout.rooms_count - 1);
         int monster_rooms = 0, monsters = 0;
         for (byte i = 0; i < layout.rooms_count; i++) {
             monster_rooms += (layout.room_roles[i] & dungeon_role_monsters) != 0;
             monsters += layout.room_monsters[i];
         }
-        zox_log("[dungeon] seed [%u] zone [%ix%i] rooms [%i] corridors [%i] loops [%i] monster rooms [%i] monsters [%i] chests [%i]",
-            seed, zone.x, zone.y, layout.rooms_count, layout.corridors_count, loops, monster_rooms, monsters, layout.chests_count);
+        zox_log("[dungeon] seed [%u] zone [%ix%i] rooms [%i] corridors [%i] loops [%i] monster rooms [%i] monsters [%i] chests [%i] exit [%s, %i boxes]",
+            seed, zone.x, zone.y, layout.rooms_count, layout.corridors_count, loops, monster_rooms, monsters, layout.chests_count,
+            layout.exit_stairs ? "stairs" : "shaft", layout.exit_count);
         const int2 cells = dungeon_grid_cells(zone);
         const int2 origin = dungeon_grid_origin(center, cells);
         DungeonBox boxes[dungeon_rooms_max + dungeon_corridors_max];

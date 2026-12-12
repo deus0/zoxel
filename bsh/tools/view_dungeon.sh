@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Drop the player down the nearest dungeon's shaft and capture its view to tst/dungeon/dungeon_view/.
+# Capture the view up a dungeon's stairs, or drop down its shaft, under tst/dungeon/dungeon_view/.
 #   bash bsh/tools/view_dungeon.sh [bsh/tst.sh args]   (zox_tst_seed=<n> for one world, --nobuild for the last build)
-#   - the player's game: once spawned and settled, into the nearest dungeon with a shaft (gam/zoxel/tst/dungeons)
-#   - logs the shaft, the entrance room, where the player landed and its voxels; the layouts alone: dungeon_map.sh
+#   - prefers the nearest dungeon with stairs, then the nearest with a shaft (gam/zoxel/tst/dungeons)
+#   - logs the exit, the entrance room, the player's position and its voxels; see dungeon_map.sh for layouts.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export zox_tst_dir="${zox_tst_dir:-tst/dungeon}"
-bash bsh/tst.sh dungeon_view "$@"
+export zox_tst_seed="${zox_tst_seed:-579667459}"
+bash bsh/tst.sh dungeon_view --nohud "$@"
 echo "> Screenshot [${zox_tst_dir}/dungeon_view/dungeon_view.png]"

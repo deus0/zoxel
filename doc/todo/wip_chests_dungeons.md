@@ -1,4 +1,4 @@
-# WIP: chest fixes and dungeon walls, light, stairs (branch wip/chests-dungeons)
+# WIP: chest fixes
 
 ## Chests (nearly done)
 - One model: the block's ModelLink is the whole chest; opened, two clones of it (prefab_chest_part, CloneVox) are cut
@@ -9,11 +9,3 @@
   swings: its parts never ready (chest_part_ready: masked and MeshRenderCount > 0); clone_vox_system copies one depth
   per call (clone_at_depth_VoxelNode), so the parts are likely empty or unmeshed
 - TODO: docs (doc/modules/vodes.md Chests still describes LidModelLink/ItemModelLink), rerun bsh/tools/view_chest.sh
-
-## Dungeons (walls, glow stones and stairs wired in and tested; still to do below)
-- Walls 2-5 thick per dungeon (dungeon_wall_thickness, DungeonBox.wall), rooms margin dungeon_wall_max
-- Glow stones in walls (geometry.c dungeon_box_lights, dungeon_voxel_light), written at full detail
-- Stairs exit (layout.c dungeon_layout_stairs, surface callback), shaft fallback
-- TODO: real bounds in
-  dungeons_reaching (stairs leave the zone); 
-  dungeon_view tool on stairs (screenshots), map.c, docs; dungeon bounds (dungeons_reaching widened by the stairs reach for now)

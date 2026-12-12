@@ -11,6 +11,14 @@ static inline entity spawn_dungeon_box(ecs* world, entity prefab, entity dungeon
 
 void spawn_dungeon_layout(ecs* world, entity dungeon, const DungeonLayout* layout) {
     zox_set(dungeon, DungeonWall, { layout->wall });
+    DungeonBox boxes[dungeon_rooms_max + dungeon_corridors_max];
+    const int count = dungeon_layout_boxes(layout, boxes);
+    if (count) {
+        int3 low, high;
+        dungeon_bounds(boxes, count, &low, &high);
+        zox_setv(dungeon, DungeonBoundsMin, low);
+        zox_setv(dungeon, DungeonBoundsMax, high);
+    }
     entity rooms[dungeon_rooms_max];
     for (byte i = 0; i < layout->rooms_count; i++) {
         rooms[i] = spawn_dungeon_box(world, prefab_dungeon_room, dungeon, &layout->rooms[i]);
@@ -22,7 +30,11 @@ void spawn_dungeon_layout(ecs* world, entity dungeon, const DungeonLayout* layou
         const entity e = spawn_dungeon_box(world, prefab_dungeon_corridor, dungeon, &layout->corridors[i]);
         zox_link(world, e, RoomLinks, rooms[layout->corridor_from[i]]);
         if (layout->corridor_to[i] == dungeon_room_surface) {
-            zox_add(e, DungeonShaft);
+            if (!layout->exit_stairs) {
+                zox_add(e, DungeonShaft);
+            } else if (i == layout->exit_first) {
+                zox_add(e, DungeonStairLanding);
+            }
         } else {
             zox_link(world, e, RoomLinks, rooms[layout->corridor_to[i]]);
         }

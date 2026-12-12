@@ -8,6 +8,9 @@ zox_tag(DungeonRoom);
 zox_tag(DungeonEntrance);   // the room its tree of corridors grew from, the shaft's
 zox_tag(DungeonCorridor);   // a straight corridor, linked to the rooms it joins (RoomLinks)
 zox_tag(DungeonShaft);      // a corridor up from the entrance to the ground, linked to the entrance alone
+zox_tag(DungeonStairLanding); // the first step, at the entrance floor
+zoxc_int3(DungeonBoundsMin); // inclusive, including walls and exit
+zoxc_int3(DungeonBoundsMax);
 zox_tag(RoomLinks);         // a corridor's rooms
 zoxc_byte(DungeonMonsters); // a room where monsters spawn: how many (npcs spawn them as its chunks come near)
 zox_tag(DungeonTreasure);   // a room with a chest
@@ -24,6 +27,9 @@ void zox_components_dungeons(ecs* world) {
     zoxd_tag(DungeonEntrance);
     zoxd_tag(DungeonCorridor);
     zoxd_tag(DungeonShaft);
+    zoxd_tag(DungeonStairLanding);
+    zoxd_int3(DungeonBoundsMin);
+    zoxd_int3(DungeonBoundsMax);
     zoxd_nf_links(RoomLinks);
     zoxd_byte(DungeonMonsters);
     zoxd_tag(DungeonTreasure);

@@ -3,18 +3,16 @@
 //  - dungeon_chests_in: chests in a block range
 //  - dungeon_monster_rooms_in: monster rooms whose floor (their lowest air) is in a block range, and how many
 
-// a region's dungeons whose zone (a block of rock round it) reaches a block range, how many
+// a region's dungeons whose walled layout bounds overlap an inclusive block range
 static inline uint dungeons_reaching(ecs* world, entity region, int3 low, int3 high, entity* reached_dungeons) {
     entity dungeons[zox_children_capacity];
     const uint count = zox_valid(region) ? zox_get_children_by_id(world, region, dungeons, zox_children_capacity, zox_id(Dungeon)) : 0;
     uint reached = 0;
     for (uint d = 0; d < count; d++) {
-        const int2 center = zox_getv(dungeons[d], BlockPosition2);
-        const byte2 zone = zox_getv(dungeons[d], ZoneSize);
-        // its stairs reach out past its zone, walled
-        const int reach = dungeon_stairs_max + dungeon_wall_max + 2;
-        if (center.x + zone.x / 2 + reach < low.x || center.x - zone.x / 2 - reach > high.x ||
-            center.y + zone.y / 2 + reach < low.z || center.y - zone.y / 2 - reach > high.z) {
+        const DungeonBoundsMin* min = zox_get(dungeons[d], DungeonBoundsMin);
+        const DungeonBoundsMax* max = zox_get(dungeons[d], DungeonBoundsMax);
+        if (!min || !max || max->value.x < low.x || min->value.x > high.x ||
+            max->value.y < low.y || min->value.y > high.y || max->value.z < low.z || min->value.z > high.z) {
             continue;
         }
         reached_dungeons[reached++] = dungeons[d];

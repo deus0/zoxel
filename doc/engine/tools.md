@@ -66,8 +66,9 @@ bash bsh/tools/dungeon_map.sh --nobuild    # the last build
 
 `tst/dungeons/layouts.png`: 4 x 4 layouts, each zone sized by its seed (48 to 128 blocks a side, the spawner's range),
 2 pixels a block, x right and z down, seen through the floor's first air layer. Each block is drawn as chunks carve it
-(`dungeon_voxel_at`): rock dark, walls grey, rooms sand, the entrance green, corridors brown, the shaft red, the zone's
-edge yellow, its grid's cells faint. Each layout's rooms, corridors and loops are logged (`[dungeon]` lines).
+(`dungeon_voxel_at`). Blue steps brighten toward the surface, shaft openings are red, and the placement zone is
+outlined in yellow. The exits use a synthetic flat surface. The log lists each layout's rooms, corridors, loops
+and exit type.
 
 - Pure: the layout from its seed alone, no world, written at boot, then the game quits; png from graphics' own writer.
 - The same seed draws the same image: compare a change to the generator before and after.
@@ -76,10 +77,11 @@ edge yellow, its grid's cells faint. Each layout's rooms, corridors and loops ar
 
 ## view_dungeon: a real dungeon from inside
 
-`bash bsh/tools/view_dungeon.sh` (`zox_tst_seed=<n>` for one world): the player's game, then the player dropped down
-the nearest dungeon's shaft into its entrance room. Its view goes to `tst/dungeon/dungeon_view/dungeon_view.png`, and
-it logs what it found: the shaft, the room, where the player landed, the solid voxels inside, the floor's blocks.
-Dungeons have no light yet, so the view is dark. Tool `dungeon_view`
+`bash bsh/tools/view_dungeon.sh` (`zox_tst_seed=<n>` for one world) moves the player into the nearest generated
+dungeon with stairs and looks up from the entrance room. If only shafts are available, the player drops in
+through the nearest shaft. The tool saves `dungeon_view.png` and, when present, `dungeon_chest.png` under
+`tst/dungeon/dungeon_view/`. It logs the exit, the room, where the player stood and the voxels inside.
+Tool `dungeon_view`
 ([gam/zoxel/tst/dungeons](../../gam/zoxel/tst/dungeons/view.c)).
 
 ## view_chest: a chest opening

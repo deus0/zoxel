@@ -13,6 +13,18 @@
 #define dungeon_chunk_boxes_max 96
 #define dungeon_chunk_chests_max 16  // boxes crossing one chunk
 
+// The inclusive bounds of a nonempty layout, including every box's walls.
+static inline void dungeon_bounds(const DungeonBox* boxes, int count, int3* low, int3* high) {
+    *low = int3_sub(boxes[0].min, int3_single(boxes[0].wall));
+    *high = int3_add(dungeon_box_max(&boxes[0]), int3_single(boxes[0].wall));
+    for (int i = 1; i < count; i++) {
+        const int3 min = int3_sub(boxes[i].min, int3_single(boxes[i].wall));
+        const int3 max = int3_add(dungeon_box_max(&boxes[i]), int3_single(boxes[i].wall));
+        *low = (int3) { int_min(low->x, min.x), int_min(low->y, min.y), int_min(low->z, min.z) };
+        *high = (int3) { int_max(high->x, max.x), int_max(high->y, max.y), int_max(high->z, max.z) };
+    }
+}
+
 // a box, grown by grow blocks each way, overlaps blocks low to high
 static inline byte dungeon_box_overlaps(const DungeonBox* box, int3 low, int3 high, int grow) {
     const int3 max = dungeon_box_max(box);

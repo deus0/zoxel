@@ -2,7 +2,7 @@
 //  with it as its children, before the region goes on (chunks carve them once it's done, sys/chunks.c)
 //  - under the ground: its floor beneath the lowest ground over its zone (fun/layout.c dungeon_floor_level), over the
 //    terrain's bottom chunk (its obsidian)
-//  - a shaft from its entrance up to the ground, where the ground there is dry (not under the sea or a lake)
+//  - stairs to dry ground inside the region, with a shaft where stairs cannot fit
 #define dungeon_ground_step 8   // blocks between the ground heights sampled over a zone
 
 // the lowest ground over a zone, sampled every dungeon_ground_step blocks and along its edges
@@ -22,10 +22,15 @@ static inline int dungeon_ground_low(const TerrainHeights* th, int2 center, byte
 typedef struct {
     const TerrainHeights* heights;
     int sea;
+    int2 low, high;
 } DungeonSurface;
 
 static int dungeon_surface_at(const void* context, int2 column) {
     const DungeonSurface* s = context;
+    // A chunk only carves the layouts owned by its region. Keep the stair walls inside it too.
+    if (column.x < s->low.x || column.x > s->high.x || column.y < s->low.y || column.y > s->high.y) {
+        return dungeon_no_surface;
+    }
     const int height = terrain_height_at(s->heights, column);
     return height >= terrain_water_level_at(s->heights, column, s->sea) ? height : dungeon_no_surface;
 }
@@ -78,7 +83,11 @@ void dungeons_spawn_system(iter* it) {
             const int ground = has_heights ? dungeon_ground_low(&th, position, size) : 0;
             DungeonLayout layout;
             dungeon_layout(&layout, dungeon_seed, position, size, dungeon_floor_level(dungeon_seed, ground, bottom));
-            const DungeonSurface surface = { &th, sea };
+            const int2 wall = int2_single(layout.wall);
+            const DungeonSurface surface = {
+                &th, sea, int2_add(block_position->value, wall),
+                int2_sub(int2_add(block_position->value, block_size->value), int2_add(wall, int2_single(1)))
+            };
             if (has_heights && !dungeon_layout_stairs(&layout, dungeon_seed, dungeon_surface_at, &surface)) {
                 const int2 column = dungeon_shaft_column(&layout);
                 const int surface = terrain_height_at(&th, column);

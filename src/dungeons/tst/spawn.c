@@ -176,7 +176,36 @@ static byte zox_tst_dungeons_layout_matches(ecs* world, entity dungeon) {
     return 1;
 }
 
+// An exit can leave its placement zone. Its outermost wall still reaches the chunk lookup.
+static void zox_tst_dungeons_exit_bounds(ecs* world) {
+    const entity region = zox_new();
+    const entity dungeon = spawn_dungeon(world, prefab_dungeon, region, 0, int2_zero, (byte2) { 48, 48 });
+    DungeonLayout layout = {
+        .rooms = { { { -4, -2, -4 }, { 8, 5, 8 }, 3 } }, .rooms_count = 1, .wall = 3
+    };
+    const int ground = 28;
+    zox_tst_check(dungeon_layout_stairs(&layout, 0, zox_tst_dungeon_flat, &ground), "no stairs in the bounds fixture");
+    if (layout.exit_stairs) {
+        spawn_dungeon_layout(world, dungeon, &layout);
+        zox_tst_check(zox_get_child_by_id(world, dungeon, zox_id(DungeonStairLanding)) &&
+            !zox_get_child_by_id(world, dungeon, zox_id(DungeonShaft)), "stairs did not spawn a landing");
+        const DungeonBox* top = &layout.corridors[layout.exit_first + layout.exit_count - 1];
+        const int3 edge = int3_add(dungeon_box_max(top), (int3) { 0, layout.wall, 0 });
+        zox_tst_check(abs(edge.x) >= 24 || abs(edge.z) >= 24, "the bounds fixture's stairs stayed inside the zone");
+        entity reached[zox_children_capacity];
+        zox_tst_check(dungeons_reaching(world, region, edge, edge, reached) == 1 && reached[0] == dungeon,
+            "the top stair's outer wall was culled");
+        DungeonBox boxes[dungeon_chunk_boxes_max];
+        zox_tst_check(dungeon_boxes_in(world, region, edge, edge, boxes, dungeon_chunk_boxes_max) == 1,
+            "the top stair's outer wall was missing from the chunk's boxes");
+        const int3 above = int3_add(edge, (int3) { 0, 1, 0 });
+        zox_tst_check(!dungeons_reaching(world, region, above, above, reached), "the dungeon reached above its walls");
+    }
+    zox_delete(region);
+}
+
 static void zox_tst_dungeons_spawn_check(ecs* world) {
+    zox_tst_dungeons_exit_bounds(world);
     RegionZones zones[zox_tst_dungeons_count];
     for (int i = 0; i < zox_tst_dungeons_count; i++) {
         region_zones_find(world, zox_tst_dungeons_regions[i], &zones[i]);

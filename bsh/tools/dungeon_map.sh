@@ -5,7 +5,7 @@
 #   - a sheet of 4 x 4 layouts, seeds <n> to <n> + 15 (666 unless --seed), each zone sized by its seed
 #   - writes tst/dungeons/layouts.png (graphics' own png writer, no imagemagick); 2 pixels a block, x right, z down, through
 #     each dungeon's floor's first air layer: rock dark, walls grey, rooms sand, the entrance green, corridors brown,
-#     the shaft red, the zone's edge yellow
+#     stairs blue, shafts red and the zone's edge yellow; exits use a synthetic flat surface
 #   - pure: no world is made, the same seed draws the same image (compare a change before and after)
 set -uo pipefail
 cd "$(dirname "$0")/../.."

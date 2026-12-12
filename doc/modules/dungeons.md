@@ -12,7 +12,8 @@ region   GenerateRegion: mountains → towns → homes → dungeons → populati
                 zone        region_zones_place_rect: a rect apart from mountains, towns, earlier dungeons
                 floor       dungeon_floor_level: under the lowest ground over its zone, over the bottom chunk
                 layout      dungeon_layout (fun/layout.c): pure, from its seed
-                shaft       dungeon_layout_shaft: up to the ground at the entrance, if it's dry
+                exit        dungeon_layout_stairs: from the entrance to dry ground within the region
+                            dungeon_layout_shaft: vertical exit where stairs cannot fit and the ground is dry
                 roles       dungeon_layout_roles: monster rooms, treasure rooms and their chests
                 spawn       spawn_dungeon + spawn_dungeon_layout (ins/): its rooms and corridors as its children,
                             deferred, in the same merge as the dungeon, before its region moves on
@@ -21,7 +22,7 @@ chunk    GenerateChunk: landfill → vegetation → towns → dungeons → sunli
                                                           │
               dungeon_chunk_system (sys/chunks.c) ────────┘  zoxp_octree_write, threaded
                 waits       until its region (chunk → TunkLink → RegionLink) is at end: its layouts are all in
-                gathers     dungeon_boxes_in (fun/region.c): its region's dungeons' boxes reaching the chunk
+                gathers     dungeon_boxes_in (fun/region.c): checks each dungeon's 3D bounds, then its boxes
                 carves      dungeon_boxes_in_chunk (fun/geometry.c), under its octree lock, at the chunk's depth
                 chests      dungeon_chests_in_chunk: at full detail with block data, the chest block and its direction
                 passes      on to sunlight, carved or not
@@ -41,13 +42,16 @@ chunk    GenerateChunk: landfill → vegetation → towns → dungeons → sunli
 ## The layout (fun/layout.c, dat/_.c)
 
 - Its zone (48 to 128 blocks a side) holds a grid of 24 block cells, one room per used cell. Each room's inside
-  stays 2 blocks inside its cell's edges and crosses the cell's middle lines.
+  stays at least 5 blocks inside its cell's edges and crosses the cell's middle lines.
 - A tree grows from the entrance (`rooms[0]`): a random room joined to a random empty neighbouring cell, until its seed's
   room count. Every room is reachable from the entrance. Neighbouring rooms not yet joined get a corridor 25% of the
   time, which makes loops.
 - Corridors are straight. They run along the middle line two neighbouring cells share, from one block inside one room
   to one inside the other, so they open both rooms' walls. They are 2 wide and 3 tall.
-- The shaft rises from the entrance room's ceiling, 2 x 2, to a block over the ground.
+- Stairs rise one block at a time from a landing in the entrance wall. Each step is 2 blocks wide and has 4 blocks
+  of headroom. The layout tries several positions around the entrance. The run can extend outside its placement
+  zone, but its walls stay within the owning region so every step can be carved.
+- Where stairs cannot fit, a 2 × 2 shaft can rise from the entrance room's ceiling to a block over dry ground.
 - All its randomness is one seeded stream (`seed_stream`, `seed_next_*` in `maths/fun/seed.c`): the same seed gives
   the same layout, whatever else runs.
 
@@ -57,7 +61,7 @@ chunk    GenerateChunk: landfill → vegetation → towns → dungeons → sunli
 - The entrance is safe. Each other room spawns monsters 60% of the time, one and one more each 64 blocks of floor,
   4 at most. The farthest room from the entrance (corridors walked) holds treasure, and 20% of the others.
 - A treasure room's chest stands on its floor against a wall, facing in, away from the corners. It and the block in
-  front of it keep clear of every corridor and the shaft. Its direction is block data's (quarter turns of the
+  front of it keep clear of corridors and the surface exit. Its direction is block data's (quarter turns of the
   model's +z front).
 - The chest block (`BlockChest`, `vox_type_chest`, `models/gen/furniture.c`) is the realm's last block
   (`gam/zoxel/sys/blocks.c`): 1 x 1 x 1, wood, dark bands, a gold latch. It opens, its lid swinging, its loot
@@ -65,12 +69,14 @@ chunk    GenerateChunk: landfill → vegetation → towns → dungeons → sunli
 
 ## Boxes and voxels (fun/geometry.c)
 
-A box (`DungeonBox`: lowest corner, size) is open space. Its walls, floor and ceiling are the blocks one block round
-it. The rules for each voxel, given its blocks:
+A box (`DungeonBox`) gives the lowest corner and size of an open space. Each dungeon has a seeded wall thickness of
+2 to 5 blocks, used for walls, floors and ceilings. Its inclusive carving bounds enclose every box and its walls,
+including the surface exit. The rules for each voxel, given its blocks:
 
 | Voxel | Becomes |
 |---|---|
 | any box's inside reaches it | air |
+| a glow stone site in solid wall at full detail | the realm's `BlockGlowStone` block |
 | else a box's walls reach it, and it's solid | the realm's `BlockDungeonBricks` block |
 | else | unchanged (the terrain's) |
 
@@ -80,9 +86,9 @@ Walls only replace solid voxels, so a shaft opens to the sky and a cave beside a
 
 | Entity | Components | Parent |
 |---|---|---|
-| dungeon | `Dungeon`, `Seed`, `BlockPosition2` (its middle), `PlacementZone`, `ZoneSize` | its region |
+| dungeon | `Dungeon`, `Seed`, `BlockPosition2` (its middle), `PlacementZone`, `ZoneSize`, `DungeonWall`, `DungeonBoundsMin`, `DungeonBoundsMax` | its region |
 | room | `DungeonRoom`, `BlockPosition`, `BlockSize`; the entrance also `DungeonEntrance` | its dungeon (non fragmenting) |
-| corridor | `DungeonCorridor`, `BlockPosition`, `BlockSize`, `RoomLinks` to the rooms it joins; the shaft also `DungeonShaft`, linked to the entrance alone | its dungeon |
+| corridor | `DungeonCorridor`, `BlockPosition`, `BlockSize`, `RoomLinks` to the rooms it joins; exit boxes link to the entrance alone, with `DungeonStairLanding` on the first step or `DungeonShaft` on a shaft | its dungeon |
 | chest | `DungeonChest` (its direction), `BlockPosition` | its dungeon |
 
 A monster room also has `DungeonMonsters` (how many), a treasure room `DungeonTreasure`.
@@ -98,7 +104,7 @@ corridors.
 | `fun/geometry.c` | boxes into voxels: pure, an octree and boxes |
 | `fun/region.c` | a chunk's view of its region's dungeon entities |
 | `ins/layout.c` | a layout as entities |
-| `sys/spawn.c` | placing dungeons in a region, their floor and shaft from the terrain's heights |
+| `sys/spawn.c` | placing dungeons in a region, their floor and exit from the terrain's heights |
 | `sys/chunks.c` | the chunk generation step |
 | `dbg/map.c` | `--dungeon-map`: layouts as an image |
 | `sys/expand.c` | a dungeon core block's slow growth (older, separate) |
@@ -109,16 +115,16 @@ corridors.
 |---|---|
 | `dungeon_layouts` | 256 seeds, roles too (the same each time, rooms unchanged by them, the entrance safe, the farthest room treasure, chests on floors against walls facing in, clear of corridors): one layout per seed, different for other seeds; every room reachable; corridors straight, opening both rooms and crossing no other; rooms apart; boxes inside their zone; the shaft only through ground. Each checker is also proven against a broken layout |
 | `dungeon_chunks` | a layout at negative blocks, crossing x, y and z chunk borders, carved chunk by chunk, matches `dungeon_voxel_at`. Also: reverse order, a chunk unloaded and carved again, lods at 2 and 4 blocks a voxel, a far chunk untouched, a shaft's walls left as air above ground, and the antithesis (a corridor short fails) |
-| `dungeons_spawn` | each dungeon's roles and chests as its layout's (a moved chest fails it); regions place dungeons apart from their zones and each other. Each dungeon's children match its layout, with one entrance, corridors linked to two rooms, every room reached over links, and no octrees. A deleted region takes its dungeons and rooms with it |
+| `dungeons_spawn` | each dungeon's roles and chests as its layout's (a moved chest fails it); regions place dungeons apart from their zones and each other. Each dungeon's children match its layout, with one entrance, corridors linked to two rooms, every room reached over links, and no octrees. An out-of-zone stair wall is found at the top bound. A deleted region takes its dungeons and rooms with it |
 | `dungeon_chunk_states` | a chest written at full detail with its direction, none at a lod; bare chunks wait while their region generates. Once it's done, full detail and lod chunks carve as the layout says, a far chunk passes untouched, and a chunk regenerated carves the same. An edit in a carved chunk is saved by `chunk3_save_system`, and a new chunk there is loaded by `chunk3_load_system` exactly as saved, not carved again |
 | `dungeon_monsters` | a chunk over monster rooms' floors spawns their count, each a Monster on its room's floor in the chunk; none again while they live; respawned, the same spots (the antithesis: a draw skipped for a live one moved the rest); a chunk with no floor, none |
 | `maths_seed_stream` | the seeded streams the layout draws from |
 
 `bash bsh/tools/dungeon_map.sh [--seed n]`: 16 layouts as `tst/dungeons/layouts.png`, drawn through `dungeon_voxel_at`
-(~1s): monster rooms tinted red, chests gold. `bash bsh/tools/view_dungeon.sh`: the player dropped down a real
-dungeon's shaft, then beside its first chest, each view captured, its chests and monsters logged.
+with a synthetic flat surface. Stairs are blue, shafts red, monster rooms tinted red and chests gold.
+`bash bsh/tools/view_dungeon.sh` captures a real dungeon from inside its entrance, looking up the stairs when
+available, then beside its first chest. The tool logs the entrance, exit, chests and monsters.
 
 ## Later
 
-Rooms of other shapes and levels, stairs instead of a
-shaft, light, doors, traps, bosses, and the dungeon core growing its dungeon ([todo.md](../todo/todo.md), Dungeon zones).
+Rooms of other shapes and levels, doors, traps, bosses, and the dungeon core growing its dungeon ([todo.md](../todo/todo.md), Dungeon zones).
