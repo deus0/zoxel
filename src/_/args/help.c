@@ -102,5 +102,5 @@ static void arg_help_event(iter* it) {
 
 void run_launch_help(ecs* world, const char* executable) {
     const entity manager = zox_new();
-    invoke_arg(world, spawn_help_arg(world, manager), 0, executable);
+    zox_delete(invoke_arg(world, spawn_help_arg(world, manager), 0, executable));
 }

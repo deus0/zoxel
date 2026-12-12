@@ -209,11 +209,12 @@ static void terminal_arg_result_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         const entity request = it->entities[i];
+        // only the terminal's own requests: another caller reads its reply, then deletes it (settings tst)
         const entity panel = zox_get_link(world, request, ArgReplyLink);
         if (panel && zox_has(panel, MenuTerminal)) {
             terminal_output(world, panel, zox_get(request, ArgResult)->value);
+            zox_delete(request);
         }
-        zox_delete(request);
     }
 }
 
