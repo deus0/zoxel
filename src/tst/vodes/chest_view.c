@@ -1,5 +1,5 @@
-// tool: chest_view (bsh/tools/view_chest.sh), a chest opened on the lit test level, to look at: no checks (its
-//  checks are tst chest_open's, chest_lid's)
+// tool: chest_view (bsh/tools/view_chest.sh), a chest opened on the lit test level for screenshots.
+//  The behavior checks are chest_open and chest_lid.
 //  - a chest placed near the player (as tst chest_open), the player stood 3.5 blocks in front (in reach) of it facing it
 //  - captures chest_shut.png once its terrain settles; its lid alone swung (no windows: on a small screen they hide
 //    it), chest_swing.png half way, chest_lid.png open; then opened by its player, chest_open.png, its "Chest"
@@ -53,44 +53,37 @@ byte zox_tst_chest_view_ready(ecs* world) {
         if (zox_getv(vox, ChestSwing) < 0.5f) {
             return 0;
         }
-        zox_setv(vox, ChestOpen, 0);    // held there a frame: shut and open at once
-        zox_setv(vox, ChestSwing, 0.5f);
         zox_tst_ui_capture("chest_swing.png");
         zox_tst_cview_stage = 4;
         return 0;
     }
     if (zox_tst_cview_stage == 4) {
-        zox_setv(vox, ChestOpen, 1);
-        zox_tst_cview_stage = 5;
-        return 0;
-    }
-    if (zox_tst_cview_stage == 5) {
         zox_tst_waiting = "the lid open";
         if (zox_getv(vox, ChestSwing) < 1) {
             return 0;
         }
         zox_tst_ui_capture("chest_lid.png");
         zox_setv(vox, ChestOpen, 0);
-        zox_tst_cview_stage = 6;
+        zox_tst_cview_stage = 5;
         return 0;
     }
-    if (zox_tst_cview_stage == 6) {
+    if (zox_tst_cview_stage == 5) {
         zox_tst_waiting = "the lid shut again";
         if (zox_getv(vox, ChestSwing) > 0) {
             return 0;
         }
         chest_use(world, character, zox_tst_cview_base);    // opened by its player: its windows
-        zox_tst_cview_stage = 7;
+        zox_tst_cview_stage = 6;
         zox_tst_cview_time = zox_current_time;
         return 0;
     }
-    if (zox_tst_cview_stage == 7) {
+    if (zox_tst_cview_stage == 6) {
         zox_tst_waiting = "the chest open, its windows up";
         if (zox_getv(vox, ChestSwing) < 1 || zox_current_time - zox_tst_cview_time < 1) {
             return 0;
         }
         zox_tst_ui_capture("chest_open.png");
-        zox_tst_cview_stage = 8;
+        zox_tst_cview_stage = 7;
         return 0;
     }
     return 1;
@@ -98,4 +91,9 @@ byte zox_tst_chest_view_ready(ecs* world) {
 
 void zox_tst_chest_view_check(ecs* world) {
     (void) world;
+    zox_tst_check(zox_tst_cview_stage == 7, "chest_view stopped at stage [%i]", zox_tst_cview_stage);
+    const char* captures[] = { "chest_shut.png", "chest_swing.png", "chest_lid.png", "chest_open.png" };
+    for (byte i = 0; i < sizeof(captures) / sizeof(captures[0]); i++) {
+        zox_tst_check(file_exists(zox_tst_path(captures[i])), "chest_view did not write [%s]", captures[i]);
+    }
 }
