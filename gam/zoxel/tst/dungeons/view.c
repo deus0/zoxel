@@ -2,13 +2,17 @@
 //  dungeon's voxels are tst dungeon_chunks' and dungeon_chunk_states', its graph dungeon_layouts')
 //  - the player's game; once its terrain settles, the nearest dungeon with a shaft (its regions' Dungeon children)
 //  - the player dropped into the shaft's top, a block over the ground; waits for it to land and its terrain to settle
-//  - captures dungeon_view.png, the player's view from where it landed
+//  - captures dungeon_view.png, the player's view from where it landed; then walks to its first chest (two blocks in
+//    front of it, facing it) and captures dungeon_chest.png
 //  - logs what it found: the shaft and entrance room, where the player landed, the solid voxels in the room and shaft,
 //    the floor blocks not the wall block (read from the terrain's chunks)
 static byte zox_tst_dview_stage = 0;
 static int zox_tst_dview_calm = 0;
 static DungeonBox zox_tst_dview_room, zox_tst_dview_shaft;
+static entity zox_tst_dview_dungeon;
 static double zox_tst_dview_time = 0;
+
+static void zox_tst_dview_log_room(ecs* world);
 
 static inline byte zox_tst_dview_settled(ecs* world, entity terrain) {
     const int busy = zox_tst_terrain_busy(world, terrain);
@@ -36,6 +40,7 @@ static byte zox_tst_dview_find(ecs* world, entity terrain, int2 near_to) {
             const int distance = abs(at.x - near_to.x) + abs(at.z - near_to.y);
             if (distance < best) {
                 best = distance;
+                zox_tst_dview_dungeon = dungeons[d];
                 zox_tst_dview_shaft = (DungeonBox) { at, zox_getv(shaft, BlockSize) };
                 zox_tst_dview_room = (DungeonBox) { zox_getv(room, BlockPosition), zox_getv(room, BlockSize) };
                 found = 1;
@@ -88,13 +93,44 @@ byte zox_tst_dungeon_view_ready(ecs* world) {
         zox_tst_dview_stage = 2;
         return 0;
     }
+    if (zox_tst_dview_stage == 2) {
+        if (zox_screenshot_request[0]) {
+            return 0;
+        }
+        zox_tst_dview_log_room(world);
+        // to the first chest: on the floor in front of it, looking at it
+        const entity chest = zox_get_child_by_id(world, zox_tst_dview_dungeon, zox_id(DungeonChest));
+        if (!zox_valid(chest)) {
+            return 1;
+        }
+        const int3 at = zox_getv(chest, BlockPosition);
+        const int3 facing = block_direction_offset(zox_getv(chest, DungeonChest), (int3) { 0, 0, 1 });
+        const int3 stand = int3_add(at, int3_scale(facing, 2));
+        zox_setv(character, Position3D, ((float3) { (stand.x + 0.5f) * block, (stand.y + 1) * block, (stand.z + 0.5f) * block }));
+        zox_setv(character, Rotation3D, camera_look_at(float3_zero, (float3) { -facing.x, 0, -facing.z }));
+        if (zox_has(character, Velocity3D)) {
+            zox_setv(character, Velocity3D, float3_zero);
+        }
+        zox_tst_dview_stage = 3;
+        zox_tst_dview_calm = 0;
+        zox_tst_dview_time = zox_current_time;
+        return 0;
+    }
+    if (zox_tst_dview_stage == 3) {
+        zox_tst_waiting = "the player beside the chest and the terrain settled round it";
+        if (!zox_tst_dview_settled(world, terrain) || !zox_tst_player_spawn_standing(world, character) ||
+            zox_current_time - zox_tst_dview_time < 2) {
+            return zox_current_time - zox_tst_dview_time > 60;
+        }
+        zox_tst_ui_capture("dungeon_chest.png");
+        zox_tst_dview_stage = 4;
+        return 0;
+    }
     return !zox_screenshot_request[0];
 }
 
-void zox_tst_dungeon_view_check(ecs* world) {
-    if (!zox_tst_dview_stage) {
-        return;     // nothing found
-    }
+// what the landing found: the room's and shaft's voxels, the floor's blocks, the monsters in its zone
+static void zox_tst_dview_log_room(ecs* world) {
     const entity character = zox_tst_player_character(world);
     const entity terrain = zox_get_link(world, character, TerrainLink);
     const entity realm = zox_get_link(world, character, RealmLink);
@@ -127,6 +163,46 @@ void zox_tst_dungeon_view_check(ecs* world) {
     }
     zox_log("[tst] dungeon_view: [%i] solid voxels inside, [%i] unloaded, [%i] of [%i] floor blocks not the wall block [%i]",
         solid_inside, unloaded, not_wall, floor_blocks, wall_id);
+    int monster_rooms = 0, monsters = 0;
+    entity found[zox_children_capacity];
+    monster_rooms = zox_get_children_by_id(world, zox_tst_dview_dungeon, found, zox_children_capacity, zox_id(DungeonMonsters));
+    const int2 center = zox_getv(zox_tst_dview_dungeon, BlockPosition2);
+    const byte2 zone = zox_getv(zox_tst_dview_dungeon, ZoneSize);
+    ecs_query_t* q = ecs_query(world, { .terms = { { zox_id(Monster) }, { zox_id(Position3D) } } });
+    ecs_iter_t qi = ecs_query_iter(world, q);
+    while (ecs_query_next(&qi)) {
+        for (int i = 0; i < qi.count; i++) {
+            const int3 b = real_position_to_block_position(zox_getv(qi.entities[i], Position3D), block);
+            monsters += abs(b.x - center.x) <= zone.x / 2 && abs(b.z - center.y) <= zone.y / 2 && b.y < room_max.y + 8;
+        }
+    }
+    ecs_query_fini(q);
+    zox_log("[tst] dungeon_view: monster rooms [%i], monsters in its zone [%i]", monster_rooms, monsters);
+}
+
+void zox_tst_dungeon_view_check(ecs* world) {
+    if (!zox_tst_dview_stage) {
+        return;     // nothing found
+    }
+    const entity character = zox_tst_player_character(world);
+    const entity terrain = zox_get_link(world, character, TerrainLink);
+    const entity realm = zox_get_link(world, character, RealmLink);
+    // its chests in the terrain (the chest block, its direction in its block data), the player beside the first
+    const entity chest_block = zox_get_child_by_id(world, realm, zox_id(BlockChest));
+    const int chest_id = zox_valid(chest_block) ? zox_getv(chest_block, BlockIndex) : -2;
+    int chests = 0, chests_placed = 0, chests_unloaded = 0;
+    entity found[zox_children_capacity];
+    const uint found_count = zox_get_children_by_id(world, zox_tst_dview_dungeon, found, zox_children_capacity, zox_id(DungeonChest));
+    for (uint i = 0; i < found_count; i++) {
+        const int3 at = zox_getv(found[i], BlockPosition);
+        const int v = terrain_voxel_at(world, terrain, at);
+        chests++;
+        chests_placed += v == chest_id;
+        chests_unloaded += v < 0;
+        zox_log("[tst] dungeon_view: chest at [%i %i %i] direction [%i]: voxel [%i]", at.x, at.y, at.z,
+            zox_getv(found[i], DungeonChest), v);
+    }
+    zox_log("[tst] dungeon_view: chests [%i] placed [%i] unloaded [%i] (block [%i])", chests, chests_placed, chests_unloaded, chest_id);
 }
 
 void zox_tsts_zoxel_dungeons(ecs* world) {

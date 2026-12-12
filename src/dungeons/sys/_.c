@@ -29,6 +29,7 @@ void zox_systems_dungeons(ecs* world) {
         [in] chunks3.ChunkPosition,
         [out] chunks.GenerateChunk,
         [out] chunks3.VoxelNode,
+        [out] ?chunks3.BlockDatas,
         [none] voxel_terrains.TerrainChunk
     );
 }

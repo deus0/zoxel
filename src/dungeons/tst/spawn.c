@@ -87,6 +87,7 @@ static byte zox_tst_dungeons_layout_matches(ecs* world, entity dungeon) {
     const lint seed = zox_getv(dungeon, Seed);
     dungeon_layout(&layout, seed, zox_getv(dungeon, BlockPosition2), zox_getv(dungeon, ZoneSize),
         dungeon_floor_level(seed, 0, INT_MIN / 2));
+    dungeon_layout_roles(&layout, seed);
     entity parts[zox_children_capacity];
     const uint count = zox_get_children_by_id(world, dungeon, parts, zox_children_capacity, zox_id(BlockSize));
     if (count != (uint) (layout.rooms_count + layout.corridors_count)) {
@@ -94,7 +95,22 @@ static byte zox_tst_dungeons_layout_matches(ecs* world, entity dungeon) {
         return 0;
     }
     entity entrance = 0;
-    int entrances = 0, rooms = 0, unmatched = 0, bad_links = 0, octrees = 0;
+    int entrances = 0, rooms = 0, unmatched = 0, bad_links = 0, octrees = 0, bad_roles = 0;
+    // its chests, each its layout's at its block, its direction
+    entity chests[zox_children_capacity];
+    const uint chests_count = zox_get_children_by_id(world, dungeon, chests, zox_children_capacity, zox_id(DungeonChest));
+    int chests_matched = 0;
+    for (uint i = 0; i < chests_count; i++) {
+        for (byte c = 0; c < layout.chests_count; c++) {
+            chests_matched += int3_equals(zox_getv(chests[i], BlockPosition), layout.chests[c].at) &&
+                zox_getv(chests[i], DungeonChest) == layout.chests[c].direction;
+        }
+    }
+    if (chests_count != layout.chests_count || chests_matched != (int) chests_count) {
+        zox_log("[tst]   [%s] has [%i] chests ([%i] matched), its layout [%i]", zox_getn(dungeon), chests_count, chests_matched,
+            layout.chests_count);
+        return 0;
+    }
     for (uint i = 0; i < count; i++) {
         const entity e = parts[i];
         const DungeonBox box = { zox_getv(e, BlockPosition), zox_getv(e, BlockSize) };
@@ -104,6 +120,11 @@ static byte zox_tst_dungeons_layout_matches(ecs* world, entity dungeon) {
             rooms++;
             for (byte r = 0; r < layout.rooms_count && !found; r++) {
                 found = zox_tst_dungeon_box_equal(&box, &layout.rooms[r]);
+                // its roles as its layout's room's
+                if (found && ((zox_has(e, DungeonMonsters) ? zox_getv(e, DungeonMonsters) : 0) != layout.room_monsters[r] ||
+                    zox_has(e, DungeonTreasure) != ((layout.room_roles[r] & dungeon_role_treasure) != 0))) {
+                    bad_roles++;
+                }
             }
             if (zox_has(e, DungeonEntrance)) {
                 entrances++;
@@ -147,9 +168,9 @@ static byte zox_tst_dungeons_layout_matches(ecs* world, entity dungeon) {
             }
         }
     }
-    if (entrances != 1 || unmatched || bad_links || octrees || rooms != layout.rooms_count || reached_count != rooms) {
-        zox_log("[tst]   [%s] entrances [%i] unmatched [%i] bad links [%i] octrees [%i] rooms [%i of %i] reached [%i]",
-            zox_getn(dungeon), entrances, unmatched, bad_links, octrees, rooms, layout.rooms_count, reached_count);
+    if (entrances != 1 || unmatched || bad_links || octrees || bad_roles || rooms != layout.rooms_count || reached_count != rooms) {
+        zox_log("[tst]   [%s] entrances [%i] unmatched [%i] bad links [%i] octrees [%i] bad roles [%i] rooms [%i of %i] reached [%i]",
+            zox_getn(dungeon), entrances, unmatched, bad_links, octrees, bad_roles, rooms, layout.rooms_count, reached_count);
         return 0;
     }
     return 1;
@@ -194,6 +215,18 @@ static void zox_tst_dungeons_spawn_check(ecs* world) {
     if (dungeons_count) {
         zox_delete(zox_get_child_by_id(world, dungeons[0], zox_id(DungeonRoom)));
         zox_tst_check(!zox_tst_dungeons_layout_matches(world, dungeons[0]), "a dungeon missing a room still matched its layout");
+        // and one whose chest moved
+        entity chest = 0;
+        for (uint i = 0; i < dungeons_count && !chest; i++) {
+            chest = zox_get_child_by_id(world, dungeons[i], zox_id(DungeonChest));
+        }
+        zox_tst_check(zox_valid(chest), "none of A's dungeons has a chest, no antithesis");
+        if (zox_valid(chest)) {
+            const entity owner = zox_get_parent(world, chest);
+            zox_tst_check(zox_tst_dungeons_layout_matches(world, owner) || owner == dungeons[0], "a dungeon with a chest didn't match before");
+            zox_setv(chest, BlockPosition, int3_add(zox_getv(chest, BlockPosition), int3_one));
+            zox_tst_check(!zox_tst_dungeons_layout_matches(world, owner), "a dungeon whose chest moved still matched its layout");
+        }
     }
     zox_tst_check(!zox_valid(zox_tst_dungeons_e) && !zox_valid(zox_tst_dungeons_e_dungeon) && !zox_valid(zox_tst_dungeons_e_room),
         "E deleted left its dungeon [%i] or its room [%i]", zox_valid(zox_tst_dungeons_e_dungeon), zox_valid(zox_tst_dungeons_e_room));

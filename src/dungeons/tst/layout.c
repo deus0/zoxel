@@ -4,6 +4,10 @@
 //  - every room reachable from the entrance; each corridor joins two rooms through both their walls, straight,
 //    crossing no other room; rooms apart (their walls never touch); every box and its walls inside its zone
 //  - a shaft: from the entrance up through the ground, only when the ground is over the entrance's ceiling
+//  - roles (dungeon_layout_roles): the same each time, the rooms and corridors unchanged by them; the entrance holds
+//    neither monsters nor treasure, the farthest room from it treasure; each monster room 1 to 4 monsters, more for
+//    bigger floors; each treasure room one chest, on its floor against a wall, facing into it (its direction turning
+//    +z there), it and the block in front clear of every corridor (the shaft too)
 //  - each checker proven on a broken layout too (a corridor dropped, a room moved out, a corridor bent): the
 //    antithesis, so a checker that passes anything fails the test
 
@@ -93,6 +97,58 @@ static byte zox_tst_dungeon_inside(const DungeonLayout* l, int2 center, byte2 zo
     return 1;
 }
 
+// the first role or chest breaking its rules, -1 if none
+static int zox_tst_dungeon_bad_roles(const DungeonLayout* l) {
+    if (l->rooms_count && (l->room_roles[0] || l->room_monsters[0])) {
+        return 0;
+    }
+    byte steps[dungeon_rooms_max];
+    dungeon_room_steps(l, steps);
+    byte farthest_steps = 0;
+    for (byte i = 1; i < l->rooms_count; i++) {
+        farthest_steps = steps[i] != 255 && steps[i] > farthest_steps ? steps[i] : farthest_steps;
+    }
+    byte farthest_treasure = l->rooms_count < 2;
+    byte chests_in[dungeon_rooms_max] = { 0 };
+    for (byte c = 0; c < l->chests_count; c++) {
+        const DungeonChestSpot* chest = &l->chests[c];
+        if (chest->room >= l->rooms_count) {
+            return 1;
+        }
+        const DungeonBox* room = &l->rooms[chest->room];
+        const int3 max = dungeon_box_max(room);
+        if (!dungeon_box_has(room, chest->at) || chest->at.y != room->min.y) {
+            return 2;
+        }
+        // facing in from the wall it's against: +z turned by its direction
+        const int3 facing = block_direction_offset(chest->direction, (int3) { 0, 0, 1 });
+        const int3 behind = int3_sub(chest->at, facing);
+        const int3 front = int3_add(chest->at, facing);
+        if (dungeon_box_has(room, behind) || !dungeon_box_has(room, front) ||
+            (behind.x != room->min.x - 1 && behind.x != max.x + 1 && behind.z != room->min.z - 1 && behind.z != max.z + 1)) {
+            return 3;
+        }
+        for (byte k = 0; k < l->corridors_count; k++) {
+            if (dungeon_box_has(&l->corridors[k], chest->at) || dungeon_box_has(&l->corridors[k], front)) {
+                return 4;
+            }
+        }
+        chests_in[chest->room]++;
+    }
+    for (byte i = 1; i < l->rooms_count; i++) {
+        const byte treasure = (l->room_roles[i] & dungeon_role_treasure) != 0;
+        if (treasure != (chests_in[i] == 1) || chests_in[i] > 1) {
+            return 5;
+        }
+        const byte monsters = (l->room_roles[i] & dungeon_role_monsters) != 0;
+        if (monsters != (l->room_monsters[i] > 0) || l->room_monsters[i] > dungeon_monsters_max) {
+            return 6;
+        }
+        farthest_treasure |= treasure && steps[i] == farthest_steps;
+    }
+    return farthest_treasure ? -1 : 7;
+}
+
 static byte zox_tst_dungeon_box_equal(const DungeonBox* a, const DungeonBox* b) {
     return int3_equals(a->min, b->min) && int3_equals(a->size, b->size);
 }
@@ -125,6 +181,7 @@ static inline void zox_tst_dungeon_zone(uint seed, int2* center, byte2* zone) {
 void zox_tst_dungeon_layouts_check(ecs* world) {
     (void) world;
     const int floor_y = -9;
+    int roles_changed = 0, roles_unequal = 0, bad_roles = 0, chests = 0, monster_rooms = 0, monsters = 0;
     int unequal = 0, disconnected = 0, bad = 0, touching = 0, outside = 0, rooms = 0, loops = 0, most = 0;
     DungeonLayout a, b;
     for (uint seed = 1; seed <= 256; seed++) {
@@ -135,6 +192,18 @@ void zox_tst_dungeon_layouts_check(ecs* world) {
         dungeon_layout(&b, seed, center, zone, floor_y);
         unequal += !zox_tst_dungeon_equal(&a, &b);
         dungeon_layout_shaft(&a, floor_y + 30);
+        b = a;
+        dungeon_layout_roles(&a, seed);
+        roles_changed += !zox_tst_dungeon_equal(&a, &b);
+        dungeon_layout_roles(&b, seed);
+        roles_unequal += memcmp(a.room_roles, b.room_roles, sizeof(a.room_roles)) || a.chests_count != b.chests_count ||
+            memcmp(a.chests, b.chests, sizeof(DungeonChestSpot) * a.chests_count);
+        bad_roles += zox_tst_dungeon_bad_roles(&a) >= 0;
+        chests += a.chests_count;
+        for (byte i = 0; i < a.rooms_count; i++) {
+            monster_rooms += (a.room_roles[i] & dungeon_role_monsters) != 0;
+            monsters += a.room_monsters[i];
+        }
         disconnected += !zox_tst_dungeon_connected(&a);
         bad += zox_tst_dungeon_bad_corridor(&a) >= 0;
         touching += zox_tst_dungeon_rooms_touching(&a) > 0;
@@ -150,6 +219,11 @@ void zox_tst_dungeon_layouts_check(ecs* world) {
     zox_tst_check(!touching, "[%i] layouts have rooms whose walls touch", touching);
     zox_tst_check(!outside, "[%i] layouts reach out of their zone", outside);
     zox_tst_check(loops > 0, "no layout has a loop");
+    zox_log("[tst] [metric] dungeon_layouts roles: chests [%i], monster rooms [%i], monsters [%i]", chests, monster_rooms, monsters);
+    zox_tst_check(!roles_changed, "[%i] layouts' rooms or corridors changed with their roles", roles_changed);
+    zox_tst_check(!roles_unequal, "[%i] seeds gave different roles", roles_unequal);
+    zox_tst_check(!bad_roles, "[%i] layouts break a role's rules", bad_roles);
+    zox_tst_check(chests > 0 && monster_rooms > 0, "no chests [%i] or monster rooms [%i]", chests, monster_rooms);
     // other seeds, other layouts (the same zone)
     const int2 center = { -300, 140 };
     const byte2 zone = { 100, 100 };
@@ -186,6 +260,25 @@ void zox_tst_dungeon_layouts_check(ecs* world) {
     b.rooms[1] = b.rooms[0];
     b.rooms[1].min.x += b.rooms[0].size.x + 1;
     zox_tst_check(zox_tst_dungeon_rooms_touching(&b), "the apart check passed rooms with a shared wall");
+    // roles' antitheses: monsters in the entrance, a chest in a corridor's way, a chest off its wall, treasure gone
+    dungeon_layout_shaft(&a, floor_y + 30);
+    dungeon_layout_roles(&a, 1000);
+    zox_tst_check(zox_tst_dungeon_bad_roles(&a) < 0 && a.chests_count, "seed 1000's roles [%i] broken or no chest",
+        zox_tst_dungeon_bad_roles(&a));
+    b = a;
+    b.room_roles[0] = dungeon_role_monsters;
+    b.room_monsters[0] = 1;
+    zox_tst_check(zox_tst_dungeon_bad_roles(&b) == 0, "the roles check passed monsters in the entrance");
+    b = a;
+    b.corridors[0].min = b.chests[0].at;
+    b.corridors[0].size = int3_one;
+    zox_tst_check(zox_tst_dungeon_bad_roles(&b) == 4, "the roles check passed a chest in a corridor's way");
+    b = a;
+    b.chests[0].direction = (b.chests[0].direction + 2) & 3;
+    zox_tst_check(zox_tst_dungeon_bad_roles(&b) == 3, "the roles check passed a chest facing its wall");
+    b = a;
+    b.chests_count = 0;
+    zox_tst_check(zox_tst_dungeon_bad_roles(&b) == 5, "the roles check passed a treasure room with no chest");
     b = a;
     b.rooms[0].min.x = center.x + zone.x / 2 - 2;
     zox_tst_check(!zox_tst_dungeon_inside(&b, center, zone), "the zone check passed a room over its zone's edge");

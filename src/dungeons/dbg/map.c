@@ -2,9 +2,10 @@
 //  - a sheet of 4 x 4 layouts, seeds from --dungeon-seed on (666), each zone sized by its seed as the spawner's range
 //  - seen from above through its floor's first air layer, each block what a chunk makes of it (dungeon_voxel_at, the
 //    voxels chunks carve): rock dark, walls grey, rooms sand, the entrance green, corridors brown, the shaft red;
-//    its zone's edge yellow, its grid's cells faint
+//    its zone's edge yellow, its grid's cells faint; monster rooms' floors red tinted, chests gold, a dark mark on
+//    their front block (the way they face)
 //  - pure: no world, the same seed draws the same image (compare a change's sheet before and after)
-//  - logs each layout's rooms, corridors and loops ([dungeon] lines)
+//  - logs each layout's rooms, corridors, loops, monster rooms, monsters and chests ([dungeon] lines)
 #define dungeon_map_tiles 4
 #define dungeon_map_tile 136    // blocks a tile: the largest zone and its walls
 #define dungeon_map_scale 2     // pixels a block
@@ -37,11 +38,24 @@ static inline color_rgb dungeon_map_color(const DungeonLayout* l, const DungeonB
             return (color_rgb) { 200, 50, 40 };
         }
     }
+    for (byte i = 0; i < l->chests_count; i++) {
+        const DungeonChestSpot* chest = &l->chests[i];
+        if (chest->at.x == block.x && chest->at.z == block.z) {
+            return (color_rgb) { 250, 200, 40 };
+        }
+        const int3 front = int3_add(chest->at, block_direction_offset(chest->direction, (int3) { 0, 0, 1 }));
+        if (front.x == block.x && front.z == block.z) {
+            return (color_rgb) { 150, 110, 40 };
+        }
+    }
     const byte voxel = dungeon_voxel_at(boxes, count, block, block);
     if (voxel == dungeon_voxel_air) {
         for (byte i = 0; i < l->rooms_count; i++) {
             if (dungeon_box_overlaps(&l->rooms[i], block, block, 0)) {
-                return i ? (color_rgb) { 225, 205, 160 } : (color_rgb) { 120, 210, 110 };
+                if (!i) {
+                    return (color_rgb) { 120, 210, 110 };
+                }
+                return l->room_roles[i] & dungeon_role_monsters ? (color_rgb) { 225, 150, 130 } : (color_rgb) { 225, 205, 160 };
             }
         }
         return (color_rgb) { 160, 120, 70 };
@@ -78,9 +92,15 @@ static byte dungeon_map_save(const char* path) {
         DungeonLayout layout;
         dungeon_layout(&layout, seed, center, zone, 0);
         const byte shaft = dungeon_layout_shaft(&layout, 16);
+        dungeon_layout_roles(&layout, seed);
         const int loops = layout.corridors_count - shaft - (layout.rooms_count - 1);
-        zox_log("[dungeon] seed [%u] zone [%ix%i] rooms [%i] corridors [%i] loops [%i]", seed, zone.x, zone.y,
-            layout.rooms_count, layout.corridors_count, loops);
+        int monster_rooms = 0, monsters = 0;
+        for (byte i = 0; i < layout.rooms_count; i++) {
+            monster_rooms += (layout.room_roles[i] & dungeon_role_monsters) != 0;
+            monsters += layout.room_monsters[i];
+        }
+        zox_log("[dungeon] seed [%u] zone [%ix%i] rooms [%i] corridors [%i] loops [%i] monster rooms [%i] monsters [%i] chests [%i]",
+            seed, zone.x, zone.y, layout.rooms_count, layout.corridors_count, loops, monster_rooms, monsters, layout.chests_count);
         const int2 cells = dungeon_grid_cells(zone);
         const int2 origin = dungeon_grid_origin(center, cells);
         DungeonBox boxes[dungeon_rooms_max + dungeon_corridors_max];

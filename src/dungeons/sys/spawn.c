@@ -73,6 +73,7 @@ void dungeons_spawn_system(iter* it) {
                     dungeon_layout_shaft(&layout, surface);
                 }
             }
+            dungeon_layout_roles(&layout, dungeon_seed);
             const entity dungeon = spawn_dungeon(world, prefab_dungeon, e, dungeon_seed, position, size);
             spawn_dungeon_layout(world, dungeon, &layout);
             if (dbg_log) {

@@ -30,6 +30,7 @@ void zox_prefabs_dungeons(ecs* world) {
     zox_add(prefab_dungeon_room, DungeonRoom);
     prefab_dungeon_corridor = spawn_prefab_dungeon_box(world, "prefab_dungeon_corridor");
     zox_add(prefab_dungeon_corridor, DungeonCorridor);
+    prefab_dungeon_chest = spawn_prefab_dungeon_chest(world);
 }
 
 void import_dungeons(ecs* world) {

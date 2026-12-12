@@ -92,6 +92,9 @@ static const int2 dungeon_directions[4] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, 
 void dungeon_layout(DungeonLayout* l, uint seed, int2 center, byte2 zone, int floor_y) {
     l->rooms_count = 0;
     l->corridors_count = 0;
+    l->chests_count = 0;
+    memset(l->room_roles, 0, sizeof(l->room_roles));
+    memset(l->room_monsters, 0, sizeof(l->room_monsters));
     uint rng = seed_stream(seed, 1);
     const int2 cells = dungeon_grid_cells(zone);
     const int2 origin = dungeon_grid_origin(center, cells);
@@ -158,6 +161,104 @@ byte dungeon_layout_shaft(DungeonLayout* l, int surface_y) {
     l->corridor_to[l->corridors_count] = dungeon_room_surface;
     l->corridors_count++;
     return 1;
+}
+
+// each room's corridors from the entrance (over corridors, not the shaft), 255 for none reached
+static inline void dungeon_room_steps(const DungeonLayout* l, byte* steps) {
+    memset(steps, 255, dungeon_rooms_max);
+    if (!l->rooms_count) {
+        return;
+    }
+    byte queue[dungeon_rooms_max];
+    byte head = 0, tail = 0;
+    steps[0] = 0;
+    queue[tail++] = 0;
+    while (head < tail) {
+        const byte room = queue[head++];
+        for (byte i = 0; i < l->corridors_count; i++) {
+            const byte a = l->corridor_from[i], b = l->corridor_to[i];
+            const byte other = a == room ? b : b == room ? a : 255;
+            if (other != 255 && other != dungeon_room_surface && steps[other] == 255) {
+                steps[other] = steps[room] + 1;
+                queue[tail++] = other;
+            }
+        }
+    }
+}
+
+static inline byte dungeon_box_has(const DungeonBox* box, int3 p) {
+    const int3 max = dungeon_box_max(box);
+    return p.x >= box->min.x && p.x <= max.x && p.y >= box->min.y && p.y <= max.y && p.z >= box->min.z && p.z <= max.z;
+}
+
+// a wall of a room (0 -x, 1 +x, 2 -z, 3 +z): the way a chest against it faces, into the room, and its direction (the
+//  quarter turns taking +z there: block_direction_offset)
+static const int2 dungeon_wall_facing[4] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+static const byte dungeon_wall_direction[4] = { 1, 3, 0, 2 };
+
+// a chest against a room's wall, on its floor, facing in; its block and the one in front of it clear of every
+//  corridor (a corridor's box reaches a block into the rooms it opens), 1 if one fits
+static inline byte dungeon_place_chest(DungeonLayout* l, uint* rng, byte room) {
+    const DungeonBox* box = &l->rooms[room];
+    const int3 max = dungeon_box_max(box);
+    byte walls[4] = { 0, 1, 2, 3 };
+    seed_next_shuffle(rng, walls, 4);
+    for (byte w = 0; w < 4; w++) {
+        const byte wall = walls[w];
+        const byte along_x = wall >= 2;
+        // a seeded spot along it, then the rest of it in order, its corners left clear
+        const int from = (along_x ? box->min.x : box->min.z) + 1, to = (along_x ? max.x : max.z) - 1;
+        if (from > to) {
+            continue;
+        }
+        const int start = seed_next_range(rng, from, to + 1);
+        for (int k = 0; k <= to - from; k++) {
+            const int along = from + (start - from + k) % (to - from + 1);
+            const int3 at = along_x ?
+                (int3) { along, box->min.y, wall == 2 ? box->min.z : max.z } :
+                (int3) { wall == 0 ? box->min.x : max.x, box->min.y, along };
+            const int3 front = { at.x + dungeon_wall_facing[wall].x, at.y, at.z + dungeon_wall_facing[wall].y };
+            byte clear = 1;
+            for (byte c = 0; c < l->corridors_count && clear; c++) {
+                clear = !dungeon_box_has(&l->corridors[c], at) && !dungeon_box_has(&l->corridors[c], front);
+            }
+            for (byte c = 0; c < l->chests_count && clear; c++) {
+                clear = !int3_equals(l->chests[c].at, at);
+            }
+            if (clear) {
+                l->chests[l->chests_count++] = (DungeonChestSpot) { at, room, dungeon_wall_direction[wall] };
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// its rooms' roles, after its corridors and shaft (chests keep clear of them), from a stream of their own: the same
+//  rooms and corridors whatever the roles; the entrance is safe, the farthest room from it holds treasure
+void dungeon_layout_roles(DungeonLayout* l, uint seed) {
+    uint rng = seed_stream(seed, 4);
+    l->chests_count = 0;
+    memset(l->room_roles, 0, sizeof(l->room_roles));
+    memset(l->room_monsters, 0, sizeof(l->room_monsters));
+    byte steps[dungeon_rooms_max];
+    dungeon_room_steps(l, steps);
+    byte farthest = 0;
+    for (byte i = 1; i < l->rooms_count; i++) {
+        if (steps[i] != 255 && (farthest == 0 || steps[i] > steps[farthest])) {
+            farthest = i;
+        }
+    }
+    for (byte i = 1; i < l->rooms_count; i++) {
+        if (seed_next_chance(&rng, dungeon_monster_chance)) {
+            const DungeonBox* room = &l->rooms[i];
+            l->room_roles[i] |= dungeon_role_monsters;
+            l->room_monsters[i] = int_min(1 + room->size.x * room->size.z / dungeon_monster_floor, dungeon_monsters_max);
+        }
+        if ((i == farthest || seed_next_chance(&rng, dungeon_treasure_chance)) && dungeon_place_chest(l, &rng, i)) {
+            l->room_roles[i] |= dungeon_role_treasure;
+        }
+    }
 }
 
 // a layout as one list of boxes, rooms then corridors (as chunks read its entities: fun/region.c)

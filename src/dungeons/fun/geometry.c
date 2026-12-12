@@ -9,7 +9,8 @@
 #define dungeon_voxel_none 0
 #define dungeon_voxel_wall 1
 #define dungeon_voxel_air 2
-#define dungeon_chunk_boxes_max 96  // boxes crossing one chunk
+#define dungeon_chunk_boxes_max 96
+#define dungeon_chunk_chests_max 16  // boxes crossing one chunk
 
 // a box, grown by grow blocks each way, overlaps blocks low to high
 static inline byte dungeon_box_overlaps(const DungeonBox* box, int3 low, int3 high, int grow) {
@@ -76,4 +77,21 @@ static inline int dungeon_boxes_in_chunk(VoxelNode* voctree, byte depth, int3 ch
         }
     }
     return changed;
+}
+
+// chests in a chunk at full detail (its first block chunk_block): the chest block, its direction in its block data
+static inline int dungeon_chests_in_chunk(VoxelNode* voctree, BlockDatas* datas, byte depth, int3 chunk_block,
+    const DungeonChestSpot* chests, int count, byte chest) {
+    const int length = octree_size(depth);
+    int written = 0;
+    for (int i = 0; i < count; i++) {
+        const int3 p = int3_sub(chests[i].at, chunk_block);
+        if (p.x < 0 || p.y < 0 || p.z < 0 || p.x >= length || p.y >= length || p.z >= length) {
+            continue;
+        }
+        set_VoxelNode(voctree, depth, int3_to_byte3(p), chest);
+        set_block_data(datas, int3_to_byte3(p), 1 + chests[i].direction);
+        written++;
+    }
+    return written;
 }

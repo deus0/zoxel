@@ -13,6 +13,7 @@ region   GenerateRegion: mountains → towns → homes → dungeons → populati
                 floor       dungeon_floor_level: under the lowest ground over its zone, over the bottom chunk
                 layout      dungeon_layout (fun/layout.c): pure, from its seed
                 shaft       dungeon_layout_shaft: up to the ground at the entrance, if it's dry
+                roles       dungeon_layout_roles: monster rooms, treasure rooms and their chests
                 spawn       spawn_dungeon + spawn_dungeon_layout (ins/): its rooms and corridors as its children,
                             deferred, in the same merge as the dungeon, before its region moves on
 
@@ -22,6 +23,7 @@ chunk    GenerateChunk: landfill → vegetation → towns → dungeons → sunli
                 waits       until its region (chunk → TunkLink → RegionLink) is at end: its layouts are all in
                 gathers     dungeon_boxes_in (fun/region.c): its region's dungeons' boxes reaching the chunk
                 carves      dungeon_boxes_in_chunk (fun/geometry.c), under its octree lock, at the chunk's depth
+                chests      dungeon_chests_in_chunk: at full detail with block data, the chest block and its direction
                 passes      on to sunlight, carved or not
 ```
 
@@ -29,6 +31,10 @@ chunk    GenerateChunk: landfill → vegetation → towns → dungeons → sunli
   regenerating an unloaded chunk all give the same voxels.
 - A loaded chunk (a save, `chunks3/io/sys/load.c`) goes straight to sunlight: dungeons never touch saved edits. A
   chunk changing lod regenerates from landfill unless it's `Loaded` (`terrains/voxel/sys/render_depth.c`).
+- Monsters: once a chunk can spawn npcs (near, full detail, generated), the npc spawner
+  (`npcs/sys/spawn.c` `npcs_spawn_dungeon_monsters`) spawns each monster room whose floor is in it: its count of the
+  realm's Monster types, on its floor, spots from the chunk's seed; they despawn and come back with the chunk as
+  other npcs do (homes from 200 up).
 - One layout for every lod: the entities are read at whatever depth the chunk has. A lod voxel is what its full detail
   blocks would make: air if any is, else wall if any is.
 
@@ -44,6 +50,17 @@ chunk    GenerateChunk: landfill → vegetation → towns → dungeons → sunli
 - The shaft rises from the entrance room's ceiling, 2 x 2, to a block over the ground.
 - All its randomness is one seeded stream (`seed_stream`, `seed_next_*` in `maths/fun/seed.c`): the same seed gives
   the same layout, whatever else runs.
+
+## Roles (fun/layout.c `dungeon_layout_roles`)
+
+- From a stream of their own (salt 4): the rooms and corridors are the same with or without them.
+- The entrance is safe. Each other room spawns monsters 60% of the time, one and one more each 64 blocks of floor,
+  4 at most. The farthest room from the entrance (corridors walked) holds treasure, and 20% of the others.
+- A treasure room's chest stands on its floor against a wall, facing in, away from the corners. It and the block in
+  front of it keep clear of every corridor and the shaft. Its direction is block data's (quarter turns of the
+  model's +z front).
+- The chest block (`BlockChest`, `vox_type_chest`, `models/gen/furniture.c`) is the realm's last block
+  (`gam/zoxel/sys/blocks.c`): 1 x 1 x 1, wood, dark bands, a gold latch.
 
 ## Boxes and voxels (fun/geometry.c)
 
@@ -65,6 +82,9 @@ Walls only replace solid voxels, so a shaft opens to the sky and a cave beside a
 | dungeon | `Dungeon`, `Seed`, `BlockPosition2` (its middle), `PlacementZone`, `ZoneSize` | its region |
 | room | `DungeonRoom`, `BlockPosition`, `BlockSize`; the entrance also `DungeonEntrance` | its dungeon (non fragmenting) |
 | corridor | `DungeonCorridor`, `BlockPosition`, `BlockSize`, `RoomLinks` to the rooms it joins; the shaft also `DungeonShaft`, linked to the entrance alone | its dungeon |
+| chest | `DungeonChest` (its direction), `BlockPosition` | its dungeon |
+
+A monster room also has `DungeonMonsters` (how many), a treasure room `DungeonTreasure`.
 
 None of them has voxels. Deleting a region deletes its dungeons and their rooms; deleting a room unlinks it from its
 corridors.
@@ -86,16 +106,18 @@ corridors.
 
 | Name | Checks |
 |---|---|
-| `dungeon_layouts` | 256 seeds: one layout per seed, different for other seeds; every room reachable; corridors straight, opening both rooms and crossing no other; rooms apart; boxes inside their zone; the shaft only through ground. Each checker is also proven against a broken layout |
+| `dungeon_layouts` | 256 seeds, roles too (the same each time, rooms unchanged by them, the entrance safe, the farthest room treasure, chests on floors against walls facing in, clear of corridors): one layout per seed, different for other seeds; every room reachable; corridors straight, opening both rooms and crossing no other; rooms apart; boxes inside their zone; the shaft only through ground. Each checker is also proven against a broken layout |
 | `dungeon_chunks` | a layout at negative blocks, crossing x, y and z chunk borders, carved chunk by chunk, matches `dungeon_voxel_at`. Also: reverse order, a chunk unloaded and carved again, lods at 2 and 4 blocks a voxel, a far chunk untouched, a shaft's walls left as air above ground, and the antithesis (a corridor short fails) |
-| `dungeons_spawn` | regions place dungeons apart from their zones and each other. Each dungeon's children match its layout, with one entrance, corridors linked to two rooms, every room reached over links, and no octrees. A deleted region takes its dungeons and rooms with it |
-| `dungeon_chunk_states` | bare chunks wait while their region generates. Once it's done, full detail and lod chunks carve as the layout says, a far chunk passes untouched, and a chunk regenerated carves the same. An edit in a carved chunk is saved by `chunk3_save_system`, and a new chunk there is loaded by `chunk3_load_system` exactly as saved, not carved again |
+| `dungeons_spawn` | each dungeon's roles and chests as its layout's (a moved chest fails it); regions place dungeons apart from their zones and each other. Each dungeon's children match its layout, with one entrance, corridors linked to two rooms, every room reached over links, and no octrees. A deleted region takes its dungeons and rooms with it |
+| `dungeon_chunk_states` | a chest written at full detail with its direction, none at a lod; bare chunks wait while their region generates. Once it's done, full detail and lod chunks carve as the layout says, a far chunk passes untouched, and a chunk regenerated carves the same. An edit in a carved chunk is saved by `chunk3_save_system`, and a new chunk there is loaded by `chunk3_load_system` exactly as saved, not carved again |
+| `dungeon_monsters` | a chunk over monster rooms' floors spawns their count, each a Monster on its room's floor in the chunk; none again while they live; respawned, the same spots (the antithesis: a draw skipped for a live one moved the rest); a chunk with no floor, none |
 | `maths_seed_stream` | the seeded streams the layout draws from |
 
 `bash bsh/tools/dungeon_map.sh [--seed n]`: 16 layouts as `tst/dungeons/layouts.png`, drawn through `dungeon_voxel_at`
-(~1s). `bash bsh/tools/view_dungeon.sh`: the player dropped down a real dungeon's shaft, its view captured.
+(~1s): monster rooms tinted red, chests gold. `bash bsh/tools/view_dungeon.sh`: the player dropped down a real
+dungeon's shaft, then beside its first chest, each view captured, its chests and monsters logged.
 
 ## Later
 
-Rooms of other shapes and levels, stairs instead of a shaft, light, doors, monsters, traps, loot, bosses, and the
-dungeon core growing its dungeon ([todo.md](../todo/todo.md), Dungeon zones).
+Chests opening (a lid swinging, their items window, loot), rooms of other shapes and levels, stairs instead of a
+shaft, light, doors, traps, bosses, and the dungeon core growing its dungeon ([todo.md](../todo/todo.md), Dungeon zones).

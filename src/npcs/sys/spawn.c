@@ -10,6 +10,69 @@ static inline byte npc_spawn_movement_locks(ecs* world, entity npc) {
     return movement_lock_chunk | ((zox_has(npc, CharacterUnique) || zox_has(npc, SkeletonOwner)) ? movement_lock_bounds : 0);
 }
 
+// dungeon monsters: the monster rooms of its region's dungeons whose floor is in this chunk (dungeons
+//  dungeon_monster_rooms_in), each its count of monsters on its floor, the realm's Monster types by their SpawnChance
+//  - their homes from npc_dungeon_home up (a room's first, its count after), alive ones not spawned again
+//  - spots from the chunk's seed and the room's index: the same chunk, the same monsters
+#define npc_dungeon_home 200
+#define npc_dungeon_rooms_max 8
+static inline byte npcs_spawn_dungeon_monsters(ecs* world, entity chunk, entity realm, entity terrain, entity region,
+    int3 chunk_block, int length, float scale, uint seed, const entity* types, uint types_count,
+    byte distance, byte invisible) {
+    float total = 0;
+    for (uint k = 0; k < types_count; k++) {
+        total += zox_has(types[k], Monster) ? zox_getv(types[k], SpawnChance) : 0;
+    }
+    DungeonBox rooms[npc_dungeon_rooms_max];
+    byte counts[npc_dungeon_rooms_max];
+    const int rooms_count = total > 0 ? dungeon_monster_rooms_in(world, region, chunk_block,
+        int3_add(chunk_block, int3_single(length - 1)), rooms, counts, npc_dungeon_rooms_max) : 0;
+    if (!rooms_count) {
+        return 0;
+    }
+    uint alive[(256 - npc_dungeon_home + 31) / 32] = { 0 };
+    zox_each_link(world, chunk, ChunkCharacters, npc) {
+        if (zox_valid(npc) && zox_has(npc, NpcHome) && zox_getv(npc, NpcHome) >= npc_dungeon_home) {
+            const byte h = zox_getv(npc, NpcHome) - npc_dungeon_home;
+            alive[h / 32] |= 1u << (h & 31);
+        }
+    }
+    byte spawned = 0, home = 0;
+    for (int r = 0; r < rooms_count; r++) {
+        // its floor in this chunk
+        const int3 max = dungeon_box_max(&rooms[r]);
+        const int x0 = int_max(rooms[r].min.x, chunk_block.x), x1 = int_min(max.x, chunk_block.x + length - 1);
+        const int z0 = int_max(rooms[r].min.z, chunk_block.z), z1 = int_min(max.z, chunk_block.z + length - 1);
+        uint rng = seed_stream(seed, 1000 + r);
+        for (byte m = 0; m < counts[r] && home < 256 - npc_dungeon_home; m++, home++) {
+            const int3 at = { seed_next_range(&rng, x0, x1 + 1), rooms[r].min.y, seed_next_range(&rng, z0, z1 + 1) };
+            float rolled = total * (seed_next(&rng) % 10000) / 10000.0f;
+            entity type = 0;
+            for (uint k = 0; k < types_count && !type; k++) {
+                rolled -= zox_has(types[k], Monster) ? zox_getv(types[k], SpawnChance) : 0;
+                type = rolled < 0 && zox_has(types[k], Monster) ? types[k] : 0;
+            }
+            const float turn = seed_next_range(&rng, 0, 360) * degreesToRadians;
+            const uint npc_seed = seed_next(&rng) % 10000;  // every draw made, spawned or not: the rest stay put
+            if (!type || (alive[home / 32] & (1u << (home & 31)))) {
+                continue;
+            }
+            const float3 position = { (at.x + 0.5f) * scale, (at.y + 0.5f) * scale, (at.z + 0.5f) * scale };
+            const entity npc = spawn_character3_npc(world, type, realm, terrain, npc_seed, distance, invisible,
+                position, quaternion_from_euler((float3) { 0, turn, 0 }), NULL);
+            if (!npc) {
+                continue;
+            }
+            movement_lock(world, npc, npc_spawn_movement_locks(world, npc));
+            zox_link(world, chunk, ChunkCharacters, npc);
+            zox_setv(npc, NpcHome, npc_dungeon_home + home);
+            zox_setv(npc, HomePosition, position);
+            spawned++;
+        }
+    }
+    return spawned;
+}
+
 // we need to check if chunk has generated yet - is there a component for this?
 void terrain_characters_spawn_system(iter* it) {
     zox_sys_on_begin();
@@ -113,13 +176,19 @@ void terrain_characters_spawn_system(iter* it) {
             weights[k] = npc_spawn_weight(zox_getv(type, SpawnChance), zox_has(type, Villager), zox_has(type, Monster), town);
             weights_total += weights[k];
         }
+        // its dungeons' monster rooms first: dungeons are dark under towns too, their monsters there
+        npcs_spawned_this_frame += npcs_spawn_dungeon_monsters(world, e, realm, terrain,
+            zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0,
+            int3_scale(chunk_position->value, chunk_length), chunk_length, cscale->value, seed->value,
+            realm_characters, realm_characters_count, render_distance->value, render_disabled->value);
         if (weights_total <= 0) {
+            zox_add(e, CharactersSpawned);
             continue;
         }
         // its npcs still alive (out walking), by home index: the same rolls are made, they aren't spawned again
         uint alive = 0;
         zox_each_link(world, e, ChunkCharacters, npc) {
-            if (zox_valid(npc) && zox_has(npc, NpcHome)) {
+            if (zox_valid(npc) && zox_has(npc, NpcHome) && zox_getv(npc, NpcHome) < npc_dungeon_home) {
                 alive |= 1u << (zox_getv(npc, NpcHome) & 31);
             }
         }

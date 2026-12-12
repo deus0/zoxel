@@ -26,4 +26,19 @@ void spawn_dungeon_layout(ecs* world, entity dungeon, const DungeonLayout* layou
             zox_link(world, e, RoomLinks, rooms[layout->corridor_to[i]]);
         }
     }
+    // its roles: monster rooms, treasure rooms and their chests
+    for (byte i = 0; i < layout->rooms_count; i++) {
+        if (layout->room_roles[i] & dungeon_role_monsters) {
+            zox_set(rooms[i], DungeonMonsters, { layout->room_monsters[i] });
+        }
+        if (layout->room_roles[i] & dungeon_role_treasure) {
+            zox_add(rooms[i], DungeonTreasure);
+        }
+    }
+    for (byte i = 0; i < layout->chests_count; i++) {
+        zox_instance(prefab_dungeon_chest);
+        zox_set_parent_non_fragment(world, e, dungeon);
+        zox_setv(e, BlockPosition, layout->chests[i].at);
+        zox_setv(e, DungeonChest, layout->chests[i].direction);
+    }
 }

@@ -7,6 +7,7 @@
 #include "npc_skeletons.c"
 #include "spawn_locks.c"
 #include "body_drops.c"
+#include "dungeon_monsters.c"
 #include "block_vox_hits.c"
 #include "furniture_rotation.c"
 #include "quest_dialogue.c"
@@ -126,6 +127,7 @@ void zox_tsts_npcs(ecs* world) {
     zox_tsts_npc_wander(world);
     zox_tsts_npc_skeletons(world);
     zox_tsts_body_drops(world);
+    zox_tsts_dungeon_monsters(world);
     zox_tsts_npc_stats(world);
     zox_tsts_hit_sound_links(world);
     zox_tsts_chest_weights(world);
@@ -134,7 +136,7 @@ void zox_tsts_npcs(ecs* world) {
     zox_tsts_quest_dialogue(world);
     zox_tsts_find_quest(world);
     static const char* app_tests[] = {
-        "aura_poison", "body_drops", "chest_weights", "find_quest", "hit_sound_links", "monster_sight",
+        "aura_poison", "body_drops", "chest_weights", "dungeon_monsters", "find_quest", "hit_sound_links", "monster_sight",
         "npc_flee_hurt", "npc_glance", "npc_leash", "npc_quests", "npc_skeletons", "npc_skill_switch", "npc_speed",
         "npc_stats", "quest_dialogue", "quest_marker", "settings_apply", "settings_drag",
         "settings_load", "settings_spawn", "shoot_burn", "slime_pounce", "slime_tentacle", "slime_tentacle_wall",

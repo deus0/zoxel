@@ -9,6 +9,9 @@ zox_tag(DungeonEntrance);   // the room its tree of corridors grew from, the sha
 zox_tag(DungeonCorridor);   // a straight corridor, linked to the rooms it joins (RoomLinks)
 zox_tag(DungeonShaft);      // a corridor up from the entrance to the ground, linked to the entrance alone
 zox_tag(RoomLinks);         // a corridor's rooms
+zoxc_byte(DungeonMonsters); // a room where monsters spawn: how many (npcs spawn them as its chunks come near)
+zox_tag(DungeonTreasure);   // a room with a chest
+zoxc_byte(DungeonChest);    // a chest (a child of its dungeon, at its BlockPosition): its direction, block data's
 
 void zox_components_dungeons(ecs* world) {
     zoxd_tag(Dungeon);
@@ -21,4 +24,7 @@ void zox_components_dungeons(ecs* world) {
     zoxd_tag(DungeonCorridor);
     zoxd_tag(DungeonShaft);
     zoxd_nf_links(RoomLinks);
+    zoxd_byte(DungeonMonsters);
+    zoxd_tag(DungeonTreasure);
+    zoxd_byte(DungeonChest);
 }

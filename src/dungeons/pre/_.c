@@ -5,3 +5,4 @@
 entity prefab_dungeon;
 entity prefab_dungeon_room;
 entity prefab_dungeon_corridor;
+entity prefab_dungeon_chest;

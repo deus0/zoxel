@@ -5,6 +5,8 @@
 //    corridors join rooms in neighbouring cells along those lines, so each is straight
 //  - rooms[0] is the entrance; every room is joined to it (a tree grown from it), a few corridors more make loops
 //  - a shaft: a corridor up from the entrance room to the ground, joined to it alone (dungeon_room_surface)
+//  - roles, from a stream of their own (dungeon_layout_roles): rooms where monsters spawn, treasure rooms with a chest
+//    against a wall facing in; the farthest room from the entrance always treasure, the entrance neither
 #define dungeon_rooms_max 32
 #define dungeon_corridors_max 64
 #define dungeon_cell 24                 // blocks along a grid cell
@@ -18,14 +20,32 @@
 #define dungeon_loop_chance 25          // percent of neighbouring rooms not yet joined that get a corridor
 #define dungeon_room_surface 255        // a shaft's second room: none, it ends at the ground
 #define dungeon_no_surface INT_MIN      // no ground above to reach: no shaft
+#define dungeon_role_monsters 1         // a room's roles (room_roles), bits
+#define dungeon_role_treasure 2
+#define dungeon_monster_chance 60       // percent of rooms past the entrance where monsters spawn
+#define dungeon_treasure_chance 20      // percent of rooms past the entrance, besides the farthest, with treasure
+#define dungeon_monsters_max 4          // monsters a room spawns at most: one, and one more each 64 blocks of floor
+#define dungeon_monster_floor 64
 
 typedef struct {
     int3 min;   // its lowest corner, blocks
     int3 size;  // its blocks along each axis, all air
 } DungeonBox;
 
+// a chest: its block, the room it's in, its direction (block data's, a quarter turn about up: its model's front, +z,
+//  turned to face into its room)
+typedef struct {
+    int3 at;
+    byte room;
+    byte direction;
+} DungeonChestSpot;
+
 typedef struct {
     DungeonBox rooms[dungeon_rooms_max];
+    byte room_roles[dungeon_rooms_max];             // dungeon_role_ bits
+    byte room_monsters[dungeon_rooms_max];          // monsters a monster room spawns
+    DungeonChestSpot chests[dungeon_rooms_max];
+    byte chests_count;
     byte rooms_count;
     DungeonBox corridors[dungeon_corridors_max];
     byte corridor_from[dungeon_corridors_max];     // the rooms a corridor joins (indices into rooms)
