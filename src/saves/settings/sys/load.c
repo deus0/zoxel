@@ -87,6 +87,22 @@ byte set_app_setting_float(
     return 0;
 }
 
+#ifndef zox_debug_settings
+// a setting of the options' Debug tab (the gizmos): a release build keeps its default, the file is shared with debug's
+static inline byte setting_is_debug(ecs* world, entity app, const char* name) {
+    iter it = zox_children(world, app);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (zox_has(e, SettingTabDebug) && zox_has(e, ZoxName) && !strcmp(zox_get(e, ZoxName)->value, name)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#endif
+
 // Loads a simple settings file for users
 void settings_load_system(iter* it) {
     zox_sys_on_begin();
@@ -144,6 +160,11 @@ void settings_load_system(iter* it) {
                 }
                 continue;
             }
+#ifndef zox_debug_settings
+            if (setting_is_debug(world, e, name)) {
+                continue;
+            }
+#endif
             if (strcmp(type, "byte") == 0) {
                 byte value = (byte)atoi(raw);
                 set_app_setting_byte(world, e, name, value);
