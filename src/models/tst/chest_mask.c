@@ -1,5 +1,7 @@
-// tst: chest_mask, a chest's body and lid are its whole model masked at chest_lid_y (models/gen/furniture.c), pure
-//  - built at depth 5 (2 voxels a u): every voxel of the whole is in exactly one of body and lid, neither holds one
+// tst: chest_mask, a chest's body and lid are copies of its one model cut by its lid's mask (models/gen/furniture.c
+//  chest_mask_part, at chest_lid_y), as an opened chest's parts are (vodes/chests), pure
+//  - its model built at depth 5 (2 voxels a u), copied twice (clone_at_depth_VoxelNode, as clone_vox_system), each cut:
+//    every voxel of the whole is in exactly one of body and lid, neither holds one
 //    the whole doesn't; the body all under the lid line, the lid all over it; both hold voxels, the lid its latch's top
 //  - the antithesis: a lid masked a u lower overlaps the body (the check catches a wrong cut)
 //  - run: bash bsh/tst.sh chest_mask
@@ -8,10 +10,18 @@ static byte zox_tst_chest_mask_ready(ecs* world) {
     return 1;
 }
 
-static inline void zox_tst_chest_mask_build(VoxelNode* node, byte depth, byte part) {
+static inline void zox_tst_chest_mask_new(VoxelNode* node) {
     memset(node, 0, sizeof(VoxelNode));
     octree_create(node, sizeof(VoxelNode), 0);
-    build_vox_chest_part(node, depth, part);
+}
+
+// a part: a copy of the model, cut
+static inline void zox_tst_chest_mask_part(VoxelNode* node, const VoxelNode* model, byte depth, byte part) {
+    zox_tst_chest_mask_new(node);
+    for (byte d = 0; d <= depth; d++) {
+        clone_at_depth_VoxelNode(node, model, d, 0);
+    }
+    chest_mask_part(node, depth, part);
 }
 
 // voxels of the whole in neither or both, voxels not in the whole, body over the line, lid under it
@@ -35,9 +45,10 @@ static void zox_tst_chest_mask_check(ecs* world) {
     const byte depth = 5;
     const int u = octree_size(depth) / 16;
     VoxelNode whole, body, lid;
-    zox_tst_chest_mask_build(&whole, depth, chest_part_whole);
-    zox_tst_chest_mask_build(&body, depth, chest_part_body);
-    zox_tst_chest_mask_build(&lid, depth, chest_part_lid);
+    zox_tst_chest_mask_new(&whole);
+    build_vox_chest(&whole, depth);
+    zox_tst_chest_mask_part(&body, &whole, depth, chest_part_body);
+    zox_tst_chest_mask_part(&lid, &whole, depth, chest_part_lid);
     int body_count, lid_count;
     const int wrong = zox_tst_chest_mask_wrong(&whole, &body, &lid, depth, chest_lid_y * u, &body_count, &lid_count);
     zox_log("[tst] [metric] chest_mask body [%i] lid [%i] voxels, [%i] wrong", body_count, lid_count, wrong);
@@ -46,7 +57,10 @@ static void zox_tst_chest_mask_check(ecs* world) {
     zox_tst_check(getv_VoxelNode(&lid, depth, (byte3) { 8 * u, 9 * u, 14 * u }) == chest_gold, "the lid lost its latch's top");
     // the antithesis: a lid cut a u low overlaps the body
     VoxelNode low_lid;
-    zox_tst_chest_mask_build(&low_lid, depth, chest_part_whole);
+    zox_tst_chest_mask_new(&low_lid);
+    for (byte d = 0; d <= depth; d++) {
+        clone_at_depth_VoxelNode(&low_lid, &whole, d, 0);
+    }
     furniture_fill(&low_lid, depth, int3_zero, (int3) { 16 * u, (chest_lid_y - 1) * u, 16 * u }, 0);
     zox_tst_check(zox_tst_chest_mask_wrong(&whole, &body, &low_lid, depth, chest_lid_y * u, &body_count, &lid_count) > 0,
         "the split check passed a lid overlapping the body");

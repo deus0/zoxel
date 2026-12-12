@@ -1,5 +1,6 @@
-// A chest's lid: masked from its whole model (models/gen/furniture.c chest_lid_y), a vox of its own over its body,
-//  it pops up a little and swings back about its back edge (its hinge) as it opens
+// A chest's lid: one model, placed whole; opened, two copies of it cut by its lid's mask (models/gen/furniture.c
+//  chest_mask_part, at chest_lid_y) stand in for it, its lid popping up a little and swinging back about its back edge
+//  (its hinge)
 #define chest_swing_time 0.45f                          // seconds to open or shut
 #define chest_open_angle (-0.58f * (float) M_PI)        // its front up and over: past a quarter turn, about its +x
 #define chest_pop 0.06f                                 // of a block: its hop up, at its swing's middle
@@ -18,52 +19,71 @@ static inline void chest_lid_pose(float3 rest, float4 rest_rotation, float scale
     position->y += sinf(t * (float) M_PI) * chest_pop * scale;
 }
 
-static inline void chest_lid_place(ecs* world, entity lid, float3 rest, float4 rest_rotation, float scale, float swing) {
-    float3 position;
-    float4 rotation;
-    chest_lid_pose(rest, rest_rotation, scale, swing, &position, &rotation);
-    zox_setv(lid, Position3D, position);
-    zox_setv(lid, Rotation3D, rotation);
-    zox_setv(lid, TransformMatrix, float4x4_transform_scale(position, rotation, 1));    // instanced: scale 1
+// its parts' prefab: a vox drawn by itself (prefab_vox), cloned from its block's model as a crack vox is
+entity spawn_prefab_chest_part(ecs* world, entity prefab) {
+    zox_prefab_child(prefab);
+    zox_prefab_name("chest_part");
+    zox_add(e, VoxMesh);
+    zox_setv(e, CloneVox, 0);
+    zox_setv(e, BlockIndex, 0);
+    zox_setv(e, VoxelLocalPosition, byte3_zero);
+    zox_setv(e, BlockBrightness, 0);
+    zox_setv(e, ChestPart, 0);
+    zox_setv(e, ChestPartMasked, 0);
+    return e;
 }
 
-// a chest's block vox spawned: its lid spawned over it (its block's LidModelLink, the same instanced prefab), a
-//  child of it (gone with it), shut; lit as its body
+entity prefab_chest_part;
+
+// a part of a chest's vox: its block's model cloned (spawn_block_vox), hidden till cut and meshed, a child of the vox
+static inline entity spawn_chest_part(ecs* world, entity vox, byte part) {
+    const entity block = zox_get_link(world, vox, BlockLink);
+    const entity model = zox_valid(block) ? zox_get_link(world, block, ModelLink) : 0;
+    if (!zox_valid(model) || !zox_has(model, VoxelNode) || !zox_has(model, NodeDepth)) {
+        return 0;
+    }
+    const byte depth = zox_getv(model, NodeDepth);
+    const entity e = spawn_block_vox(world, prefab_chest_part, block, model, zox_getv(vox, BlockIndex), depth, 1,
+        zox_getv(vox, VoxelLocalPosition), zox_getv(vox, ChestRestPosition), zox_getv(vox, ChestScale) / octree_size(depth));
+    zox_set_parent_non_fragment(world, e, vox);
+    zox_setv(e, Rotation3D, zox_getv(vox, ChestRestRotation));
+    zox_setv(e, ChestPart, part);
+    zox_setv(e, Brightness, zox_getv(vox, Brightness));
+    zox_setv(e, BlockBrightness, zox_getv(vox, BlockBrightness));
+    return e;
+}
+
+// its parts, made the first time it opens
+static inline void chest_parts_make(ecs* world, entity vox) {
+    if (zox_valid(zox_get_link(world, vox, ChestBodyLink))) {
+        return;
+    }
+    zox_set_link(world, vox, ChestBodyLink, spawn_chest_part(world, vox, chest_part_body));
+    zox_set_link(world, vox, ChestLidLink, spawn_chest_part(world, vox, chest_part_lid));
+}
+
+// a part cut and meshed: shown in its vox's place without a gap
+static inline byte chest_part_ready(ecs* world, entity part) {
+    return zox_valid(part) && zox_getv(part, ChestPartMasked) && zox_getv(part, MeshRenderCount) > 0;
+}
+
+// a chest's block vox spawned: its rest pose (its turn its block data's, as vodes3 spawned it: BlockFacing), shut
 void chest_on_spawned(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         const entity block = zox_get_link(world, e, BlockLink);
-        const entity lid_model = zox_has(block, BlockChest) ? zox_get_link(world, block, LidModelLink) : 0;
-        if (!zox_valid(lid_model)) {
-            continue;
-        }
-        const entity prefab = zox_get_link(world, block, BlockPrefabLink);
         const entity chunk = zox_get_link(world, e, ChunkLink);
-        const entity terrain = zox_get_parent(world, chunk);
-        if (!zox_valid(lid_model) || !zox_valid(prefab) || !zox_has(prefab, RendererInstance) || !zox_valid(terrain)) {
+        const entity terrain = zox_valid(chunk) ? zox_get_parent(world, chunk) : 0;
+        if (!zox_valid(block) || !zox_has(block, BlockChest) || !zox_valid(terrain)) {
             continue;
         }
         const byte3 local = zox_getv(e, VoxelLocalPosition);
-        const float scale = get_chunk_scale(zox_getv(chunk, NodeDepth), zox_getv(terrain, NodeDepth), zox_getv(terrain, BlockScale));
-        const float3 rest = zox_getv(e, Position3D);
         const byte block_data = zox_has(chunk, BlockDatas) ? get_block_data(zox_get(chunk, BlockDatas), local) : 0;
-        const float4 rest_rotation = block_direction_rotation(block_data_direction(block_data));
-        const entity lid = spawn_block_vox_instanced(world, prefab, block, lid_model, zox_getv(e, BlockIndex),
-            zox_getv(e, RenderDepth), zox_getv(e, Invisible), local, int3_zero, rest, rest_rotation);
-        if (!lid) {
-            continue;
-        }
-        zox_set_parent_non_fragment(world, lid, e);
-        zox_add(lid, ChestLid);
-        zox_setv(lid, Rotation3D, rest_rotation);
-        chest_lid_place(world, lid, rest, rest_rotation, scale, 0);
-        set_block_vox_brightness(world, chunk, local, lid);
         zox_set(e, ChestOpen, { 0 });
         zox_set(e, ChestSwing, { 0 });
-        zox_set(e, ChestRestPosition, { rest });
-        zox_set(e, ChestRestRotation, { rest_rotation });
-        zox_set(e, ChestScale, { scale });
-        zox_set_link(world, e, ChestLidLink, lid);
+        zox_set(e, ChestRestPosition, { zox_getv(e, Position3D) });
+        zox_set(e, ChestRestRotation, { block_direction_rotation(block_data_direction(block_data)) });
+        zox_set(e, ChestScale, { get_chunk_scale(zox_getv(chunk, NodeDepth), zox_getv(terrain, NodeDepth), zox_getv(terrain, BlockScale)) });
     }
 }

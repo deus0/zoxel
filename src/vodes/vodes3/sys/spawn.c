@@ -181,12 +181,15 @@ void spawn_vodes_dive(
         chunk_block_position);
     entity block = blocks[block_index];
     // a model bigger than a block grows from this voxel, its base: its cube's corner at the voxel's, not centred on it,
-    //  turned about the base to its direction (its block data, items/fun/multi_block.c)
+    //  turned about the base to its direction (its block data, items/fun/multi_block.c); a facing one (BlockFacing, a
+    //  chest) a block a side turned about its middle
     const byte extra = block_model_extra_depth(world, zox_get_link(world, block, ModelLink));
     byte direction = 0;
-    if (extra) {
+    if (extra || zox_has(block, BlockFacing)) {
         const byte block_data = zox_has(chunk, BlockDatas) ? get_block_data(zox_get(chunk, BlockDatas), position) : 0;
         direction = block_data_direction(block_data);
+    }
+    if (extra) {
         const float3 to_centre = float3_single(((1 << extra) - 1) * 0.5f * data->terrain_block_scale);
         positionf = float3_add(positionf, float4_rotate_float3(block_direction_rotation(direction), to_centre));
     }

@@ -1,6 +1,7 @@
 // A dungeon's graph and its boxes, from its seed alone (dat/_.c): pure, no world, the same seed the same layout
 //  - dungeon_layout: rooms in a grid over its zone, a tree of corridors grown from its entrance, then loops
-//  - dungeon_layout_shaft: a shaft from the entrance room up to the ground (its height asked by the spawner)
+//  - dungeon_layout_stairs: its exit, stairs from the entrance room up to the ground (the ground's heights asked of
+//    the spawner); dungeon_layout_shaft, a shaft straight up, where no stairs fit
 //  - every draw from one seeded stream (maths seed_next), so nothing else running changes it (tst dungeon_layouts)
 
 static inline int3 dungeon_box_max(const DungeonBox* box) {
@@ -38,6 +39,7 @@ static inline byte dungeon_add_room(DungeonLayout* l, uint* rng, int2 origin, in
     dungeon_room_span(rng, origin.y + cell.y * dungeon_cell, &room->min.z, &room->size.z);
     room->min.y = floor_y;
     room->size.y = seed_next_range(rng, dungeon_room_height_min, dungeon_room_height_max + 1);
+    room->wall = l->wall;
     return l->rooms_count++;
 }
 
@@ -59,6 +61,7 @@ static inline void dungeon_add_corridor(DungeonLayout* l, byte a, byte b, int2 c
     const int3 a_max = dungeon_box_max(&l->rooms[a]);
     const int3 b_min = l->rooms[b].min;
     DungeonBox* corridor = &l->corridors[l->corridors_count];
+    corridor->wall = l->wall;
     corridor->min.y = floor_y;
     corridor->size.y = dungeon_corridor_height;
     if (cell_a.x != cell_b.x) {
@@ -88,13 +91,21 @@ static inline byte dungeon_joined(const DungeonLayout* l, byte a, byte b) {
 
 static const int2 dungeon_directions[4] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
 
+// its walls' thickness, from a stream of its own (salt 5)
+static inline byte dungeon_wall_thickness(uint seed) {
+    uint rng = seed_stream(seed, 5);
+    return seed_next_range(&rng, dungeon_wall_min, dungeon_wall_max + 1);
+}
+
 // a dungeon in a zone (its middle, its size) with its floor at floor_y (the lowest air), no shaft yet
 void dungeon_layout(DungeonLayout* l, uint seed, int2 center, byte2 zone, int floor_y) {
     l->rooms_count = 0;
     l->corridors_count = 0;
     l->chests_count = 0;
+    l->exit_first = l->exit_count = l->exit_stairs = 0;
     memset(l->room_roles, 0, sizeof(l->room_roles));
     memset(l->room_monsters, 0, sizeof(l->room_monsters));
+    l->wall = dungeon_wall_thickness(seed);
     uint rng = seed_stream(seed, 1);
     const int2 cells = dungeon_grid_cells(zone);
     const int2 origin = dungeon_grid_origin(center, cells);
@@ -156,11 +167,120 @@ byte dungeon_layout_shaft(DungeonLayout* l, int surface_y) {
     }
     const int2 column = dungeon_shaft_column(l);
     // from the room's top air block, through its ceiling and the rock, to a block over the ground
-    l->corridors[l->corridors_count] = (DungeonBox) { { column.x, top, column.y }, { 2, surface_y + 2 - top, 2 } };
+    l->corridors[l->corridors_count] = (DungeonBox) { { column.x, top, column.y }, { 2, surface_y + 2 - top, 2 }, l->wall };
     l->corridor_from[l->corridors_count] = 0;
     l->corridor_to[l->corridors_count] = dungeon_room_surface;
-    l->corridors_count++;
+    l->exit_first = l->corridors_count++;
+    l->exit_count = 1;
+    l->exit_stairs = 0;
     return 1;
+}
+
+// the ground's height over a column (its top solid block), dungeon_no_surface where it's under water (no exit there)
+typedef int (*dungeon_surface_fn)(const void* context, int2 column);
+
+// a box clear of a layout's others: its inside never within a wall of theirs (skip: a room it may open, 255 none)
+static inline byte dungeon_box_clear(const DungeonLayout* l, const DungeonBox* box, byte skip) {
+    const int3 max = dungeon_box_max(box);
+    const int grow = box->wall;
+    for (byte i = 0; i < l->rooms_count + l->corridors_count; i++) {
+        if (i == skip) {
+            continue;
+        }
+        const DungeonBox* other = i < l->rooms_count ? &l->rooms[i] : &l->corridors[i - l->rooms_count];
+        const int3 omax = dungeon_box_max(other);
+        if (other->min.x - grow <= max.x && omax.x + grow >= box->min.x && other->min.y - grow <= max.y &&
+            omax.y + grow >= box->min.y && other->min.z - grow <= max.z && omax.z + grow >= box->min.z) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// the stairs out of the entrance room through its wall w (0 -x, 1 +x, 2 -z, 3 +z), across from block across: a
+//  landing at its floor, then a step up a block each block on, till a step stands over the ground; into steps, 0 if
+//  they don't fit (deeper than dungeon_stairs_max, under water, or within a wall of another box)
+static inline byte dungeon_stairs_try(const DungeonLayout* l, byte w, int across, dungeon_surface_fn surface,
+    const void* context, DungeonBox* steps)
+{
+    const DungeonBox* room = &l->rooms[0];
+    const int3 max = dungeon_box_max(room);
+    const byte along_x = w < 2;
+    const int sign = w % 2 ? 1 : -1;
+    const int edge = along_x ? (sign > 0 ? max.x : room->min.x) : (sign > 0 ? max.z : room->min.z);
+    const int floor_y = room->min.y;
+    for (int k = 0; k <= dungeon_stairs_max; k++) {
+        const int along = edge + sign * (1 + k);
+        DungeonBox* step = &steps[k];
+        step->wall = l->wall;
+        step->min.y = floor_y + k;
+        step->size.y = dungeon_stair_height;
+        if (along_x) {
+            step->min = (int3) { along, step->min.y, across };
+            step->size = (int3) { 1, step->size.y, dungeon_stair_width };
+        } else {
+            step->min = (int3) { across, step->min.y, along };
+            step->size = (int3) { dungeon_stair_width, step->size.y, 1 };
+        }
+        if (!dungeon_box_clear(l, step, 0)) {
+            return 0;
+        }
+        // its ground, the higher of its two columns
+        int ground = INT_MIN;
+        for (int c = 0; c < dungeon_stair_width; c++) {
+            const int2 column = along_x ? (int2) { along, across + c } : (int2) { across + c, along };
+            const int height = surface(context, column);
+            if (height == dungeon_no_surface) {
+                return 0;
+            }
+            ground = int_max(ground, height);
+        }
+        if (k > 0 && step->min.y > ground) {
+            return k + 1;   // stood on the ground: out
+        }
+    }
+    return 0;
+}
+
+// its exit: stairs from the entrance room's wall up to the ground, trying its walls in a seeded order (salt 6), at
+//  three places along each, 1 if added (boxes clear of the rest, its steps corridors to dungeon_room_surface)
+byte dungeon_layout_stairs(DungeonLayout* l, uint seed, dungeon_surface_fn surface, const void* context) {
+    if (!l->rooms_count || !surface || l->corridors_count + dungeon_stairs_max + 1 > dungeon_corridors_max) {
+        return 0;
+    }
+    uint rng = seed_stream(seed, 6);
+    byte walls[4] = { 0, 1, 2, 3 };
+    seed_next_shuffle(&rng, walls, 4);
+    const DungeonBox* room = &l->rooms[0];
+    DungeonBox steps[dungeon_stairs_max + 1];
+    for (byte i = 0; i < 4; i++) {
+        const byte w = walls[i];
+        // across the wall, its corners kept: from a block in, to the far side less its width
+        const int low = (w < 2 ? room->min.z : room->min.x) + 1;
+        const int high = (w < 2 ? room->min.z + room->size.z : room->min.x + room->size.x) - 1 - dungeon_stair_width;
+        if (low > high) {
+            continue;
+        }
+        const int start = seed_next_range(&rng, low, high + 1);
+        for (byte t = 0; t < 3; t++) {
+            const int across = low + (start - low + t * (high - low + 1) / 3) % (high - low + 1);
+            const int count = dungeon_stairs_try(l, w, across, surface, context, steps);
+            if (!count) {
+                continue;
+            }
+            l->exit_first = l->corridors_count;
+            for (int k = 0; k < count; k++) {
+                l->corridors[l->corridors_count] = steps[k];
+                l->corridor_from[l->corridors_count] = 0;
+                l->corridor_to[l->corridors_count] = dungeon_room_surface;
+                l->corridors_count++;
+            }
+            l->exit_count = count;
+            l->exit_stairs = 1;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 // each room's corridors from the entrance (over corridors, not the shaft), 255 for none reached
@@ -274,9 +394,10 @@ static inline int dungeon_layout_boxes(const DungeonLayout* l, DungeonBox* boxes
 }
 
 // the floor (its lowest air) for a dungeon under ground_low (the lowest ground over its zone): its tallest room,
-//  its ceiling and rock over it, deeper by its seed, kept over bottom (the lowest block it may use)
+//  its thickest ceiling and rock over it (its walls never break the ground), deeper by its seed, kept over bottom
+//  (the lowest block it may use)
 static inline int dungeon_floor_level(uint seed, int ground_low, int bottom) {
     uint rng = seed_stream(seed, 2);
-    const int depth = dungeon_room_height_max + 4 + seed_next_range(&rng, 0, 6);
+    const int depth = dungeon_room_height_max + dungeon_wall_max + 3 + seed_next_range(&rng, 0, 6);
     return int_max(ground_low - depth, bottom);
 }

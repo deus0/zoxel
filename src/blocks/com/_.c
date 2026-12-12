@@ -47,6 +47,8 @@ zoxc_byte(BlockVoxOffset);
 zoxc_byte(BlockIndex);      // NOTE: This includes Air in the index
 zoxc_int3(BlockPosition);
 zox_tag(BlockPointed);     // placed pointing any of 6 ways, the way its placer looked: its block data (block_pointing)
+zox_tag(BlockFacing);      // a block a side placed facing its placer (a chest): its front, +z, to them, turned by its
+                           //  block data (1 + its direction, as a bed's or door's base)
 zoxc_int3(BlockSize);
 zoxc_int2(BlockPosition2);
 zoxc_int2(BlockSize2);
@@ -62,8 +64,6 @@ zoxc_double(InsideBlockTime);
 zoxc_byte(InsideBlockLast);
 zox_tag(BlockSoundTrigger);
 zoxc_entity(BlockSound);        // Links Block to a Sound
-zox_tag(ItemModelLink);         // its item's model when it isn't its placed one's (a chest: whole, placed lidless)
-zox_tag(LidModelLink);          // a lid its placed vox opens (a chest's, vodes/chests): masked from its whole model
 zoxc_float2(BlockHealth);
 zoxc_byte(BlockCrumble);      // how much it falls apart as it cracks: of 255, its cracked voxels gone (sand most)
 #include "queue.c"
@@ -125,6 +125,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_int2(BlockSize2);
     zoxd_int3(BlockPosition);
     zoxd_tag(BlockPointed);
+    zoxd_tag(BlockFacing);
     zoxd_int3(BlockSize);
     zoxd_int3(InsideBlockPosition);
     zoxd_float(BlockScale);
@@ -136,8 +137,6 @@ void zox_components_blocks(ecs *world) {
     zoxd_nf_link(BlockPrefabLink);
     zoxd_nf_link(BlockManagerLink);
     zoxd_entity(BlockSound);
-    zoxd_nf_link(ItemModelLink);
-    zoxd_nf_link(LidModelLink);
     zoxd_entities(BlockLinks);
     zoxd_queue(BlockDamageQueue);
     zoxd_nf_tag(InsideBlockDirty);

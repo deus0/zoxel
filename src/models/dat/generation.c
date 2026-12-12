@@ -12,6 +12,4 @@
 #define vox_type_bed 10
 #define vox_type_door 11
 #define vox_type_lamp 12    // four blocks a side, a street lamp three tall
-#define vox_type_chest 13   // a block a side, its front +z: whole
-#define vox_type_chest_body 14  // its body alone (placed, its lid a vox of its own)
-#define vox_type_chest_lid 15   // its lid alone, from chest_lid_y up
+#define vox_type_chest 13   // a block a side, its front +z

@@ -1,7 +1,7 @@
 // A dungeon's boxes as voxels: what each voxel of a chunk becomes, from the boxes alone, at any detail
 //  - a voxel is a block at full detail, hmultiplier blocks a side at lods (blocks low to high)
-//  - air: any box's inside reaches it; wall: no inside does, but a box's walls (a block round its inside) do;
-//    none: neither, the terrain's own
+//  - air: any box's inside reaches it; wall: no inside does, but a box's walls (its wall thick round its inside) do;
+//    light: a wall block at full detail that's a glow stone of a box's (dungeon_box_lights); none: the terrain's own
 //  - walls only replace solid voxels: rock becomes dungeon walls, air stays air (a shaft opens to the sky, a cave
 //    beside a room stays open)
 //  - the same at every chunk border and in any order: a voxel looks only at the boxes, never its neighbours, and a
@@ -9,6 +9,7 @@
 #define dungeon_voxel_none 0
 #define dungeon_voxel_wall 1
 #define dungeon_voxel_air 2
+#define dungeon_voxel_light 3
 #define dungeon_chunk_boxes_max 96
 #define dungeon_chunk_chests_max 16  // boxes crossing one chunk
 
@@ -20,6 +21,73 @@ static inline byte dungeon_box_overlaps(const DungeonBox* box, int3 low, int3 hi
         box->min.z - grow <= high.z && max.z + grow >= low.z;
 }
 
+// a box's glow stones, in its walls' inner face (a block out from its inside), seeded by its place, how many
+//  - along each side every dungeon_light_spacing blocks from a seeded start, its corners left: a room's sides, a
+//    corridor's long sides; at its middle's height (two blocks up in a box 4 tall or more, else one)
+//  - a side a block long (a stair's step): one of its two sides now and then (a step in 4)
+//  - a room 8 x 8 or more: one in its ceiling, near its middle
+//  - one inside a box's air (a corridor opening it) or over terrain air isn't placed (the caller's, as walls)
+static inline int dungeon_box_lights(const DungeonBox* box, int3* lights) {
+    uint rng = seed_stream(position_seed(0x6C696768u, box->min), (uint) (box->size.x * 131 + box->size.y * 17 + box->size.z));
+    const int3 max = dungeon_box_max(box);
+    const int y = box->min.y + (box->size.y >= 4 ? 2 : 1);
+    int count = 0;
+    for (byte side = 0; side < 4; side++) {
+        const byte runs_z = side < 2;   // -x and +x sides run along z, -z and +z along x
+        const int length = runs_z ? box->size.z : box->size.x;
+        const int out = side == 0 ? box->min.x - 1 : side == 1 ? max.x + 1 : side == 2 ? box->min.z - 1 : max.z + 1;
+        const int start = runs_z ? box->min.z : box->min.x;
+        if (length == 1) {
+            const uint roll = seed_next(&rng);
+            if (side % 2 == 0 && roll % 4 == 0 && count < dungeon_lights_max) {
+                const int pick = side + (int) ((roll >> 8) & 1);
+                const int at = pick == 0 ? box->min.x - 1 : pick == 1 ? max.x + 1 : pick == 2 ? box->min.z - 1 : max.z + 1;
+                lights[count++] = pick < 2 ? (int3) { at, y, start } : (int3) { start, y, at };
+            }
+            continue;
+        }
+        if (length < 3) {
+            continue;
+        }
+        for (int p = 1 + seed_next_range(&rng, 0, int_min(dungeon_light_spacing, length - 2)); p <= length - 2 &&
+            count < dungeon_lights_max; p += dungeon_light_spacing) {
+            lights[count++] = runs_z ? (int3) { out, y, start + p } : (int3) { start + p, y, out };
+        }
+    }
+    if (box->size.x >= 8 && box->size.z >= 8 && count < dungeon_lights_max) {
+        lights[count++] = (int3) { box->min.x + box->size.x / 2 - 1 + seed_next_range(&rng, 0, 3), max.y + 1,
+            box->min.z + box->size.z / 2 - 1 + seed_next_range(&rng, 0, 3) };
+    }
+    return count;
+}
+
+// a block inside any box's air
+static inline byte dungeon_boxes_inside(const DungeonBox* boxes, int count, int3 p) {
+    for (int i = 0; i < count; i++) {
+        if (dungeon_box_overlaps(&boxes[i], p, p, 0)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// a block a glow stone of a box's (one a block from it)
+static inline byte dungeon_boxes_light(const DungeonBox* boxes, int count, int3 p) {
+    int3 lights[dungeon_lights_max];
+    for (int i = 0; i < count; i++) {
+        if (!dungeon_box_overlaps(&boxes[i], p, p, 1)) {
+            continue;
+        }
+        const int n = dungeon_box_lights(&boxes[i], lights);
+        for (int k = 0; k < n; k++) {
+            if (int3_equals(lights[k], p)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 // what blocks low to high (a voxel) become
 static inline byte dungeon_voxel_at(const DungeonBox* boxes, int count, int3 low, int3 high) {
     byte voxel = dungeon_voxel_none;
@@ -27,9 +95,12 @@ static inline byte dungeon_voxel_at(const DungeonBox* boxes, int count, int3 low
         if (dungeon_box_overlaps(&boxes[i], low, high, 0)) {
             return dungeon_voxel_air;
         }
-        if (dungeon_box_overlaps(&boxes[i], low, high, 1)) {
+        if (dungeon_box_overlaps(&boxes[i], low, high, boxes[i].wall)) {
             voxel = dungeon_voxel_wall;
         }
+    }
+    if (voxel == dungeon_voxel_wall && int3_equals(low, high) && dungeon_boxes_light(boxes, count, low)) {
+        return dungeon_voxel_light;
     }
     return voxel;
 }
@@ -42,17 +113,19 @@ static inline byte dungeon_span(int min, int max, int grow, int chunk_start, byt
 }
 
 // fills boxes into a chunk's voxels: chunk_block its first block, length voxels a side, hmultiplier blocks a voxel,
-//  wall its walls' block; walls over solid voxels first, then insides carved (so the result is dungeon_voxel_at's);
-//  the caller holds its octree lock. Returns its writes
+//  wall its walls' block, glow its glow stones' (0 none); walls over solid voxels first, then insides carved, then
+//  at full detail glow stones in walls (so the result is dungeon_voxel_at's); the caller holds its octree lock.
+//  Returns its writes
 static inline int dungeon_boxes_in_chunk(VoxelNode* voctree, byte depth, int3 chunk_block, byte hmultiplier, byte length,
-    const DungeonBox* boxes, int count, byte wall)
+    const DungeonBox* boxes, int count, byte wall, byte glow)
 {
     int changed = 0;
     for (byte pass = 0; pass < 2; pass++) {
-        const int grow = pass ? 0 : 1;
+        const int grow_all = pass ? 0 : -1;
         for (int i = 0; i < count; i++) {
             const DungeonBox* box = &boxes[i];
             const int3 max = dungeon_box_max(box);
+            const int grow = grow_all < 0 ? box->wall : grow_all;
             int3 from, to;
             if (!dungeon_span(box->min.x, max.x, grow, chunk_block.x, hmultiplier, length, &from.x, &to.x) ||
                 !dungeon_span(box->min.y, max.y, grow, chunk_block.y, hmultiplier, length, &from.y, &to.y) ||
@@ -73,6 +146,25 @@ static inline int dungeon_boxes_in_chunk(VoxelNode* voctree, byte depth, int3 ch
                         changed++;
                     }
                 }
+            }
+        }
+    }
+    if (hmultiplier != 1 || !glow) {
+        return changed;
+    }
+    int3 lights[dungeon_lights_max];
+    for (int i = 0; i < count; i++) {
+        const int n = dungeon_box_lights(&boxes[i], lights);
+        for (int k = 0; k < n; k++) {
+            const int3 p = int3_sub(lights[k], chunk_block);
+            if (p.x < 0 || p.y < 0 || p.z < 0 || p.x >= length || p.y >= length || p.z >= length ||
+                dungeon_boxes_inside(boxes, count, lights[k])) {
+                continue;
+            }
+            const byte3 position = int3_to_byte3(p);
+            if (getv_VoxelNode(voctree, depth, position) == wall) {
+                set_VoxelNode(voctree, depth, position, glow);
+                changed++;
             }
         }
     }

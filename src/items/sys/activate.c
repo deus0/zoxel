@@ -69,8 +69,8 @@ void item_place(ecs* world, entity e, entity user) {
     const int3 size = zox_has(block, BlockSize) ? zox_getv(block, BlockSize) : (int3) { 1, 1, 1 };
     const float3 forward = block_placer_forward(world, user);
     const byte direction = block_direction_from_forward(forward, size);
-    // a pointed block (a gravity cube) the way its placer looks, any of 6
-    const byte data = zox_has(block, BlockPointed) ? block_pointing(forward) : 0;
+    // a pointed block (a gravity cube) the way its placer looks, any of 6; a facing one (a chest) to its placer
+    const byte data = block_place_data(world, block, forward);
     // the cell aimed at its near end, it sticks out away
     const int3 base = block_base_from_target(chunk_block_position(world, chunk, positionl), size, direction);
     if (!multi_block_place(world, terrain, zox_get_parent(world, terrain), base, block_index, direction, data)) {

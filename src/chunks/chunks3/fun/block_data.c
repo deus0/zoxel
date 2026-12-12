@@ -203,3 +203,14 @@ static inline int3 block_offset_decode(byte data) {
     const int i = data - 1;
     return (int3) { i % w - r, (i / w) % w - r, i / (w * w) - r };
 }
+
+// a single block's placed data: a pointed one's way (block_pointing), a facing one's turn (BlockFacing: 1 + the
+//  direction putting its front, +z, to its placer), else none
+static inline byte block_place_data(ecs* world, entity block, float3 forward) {
+    if (zox_has(block, BlockPointed)) {
+        return block_pointing(forward);
+    } else if (zox_has(block, BlockFacing)) {
+        return 1 + block_direction_from_forward_axis(forward, (float3) { 0, 0, -1 });
+    }
+    return 0;
+}

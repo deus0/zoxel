@@ -11,6 +11,7 @@
 #define zox_tst_dc_depth 4     // a chunk's full detail: 16 blocks
 #define zox_tst_dc_ground 15   // the ground's top block
 #define zox_tst_dc_wall 7
+#define zox_tst_dc_glow 9
 
 typedef struct {
     int3 from;      // chunk positions, inclusive
@@ -47,13 +48,13 @@ static inline int zox_tst_dc_carve(const zox_tst_dc_grid* g, int index, const Du
     DungeonBox reaching[dungeon_chunk_boxes_max];
     int reaching_count = 0;
     for (int i = 0; i < count && reaching_count < dungeon_chunk_boxes_max; i++) {
-        if (dungeon_box_overlaps(&boxes[i], low, high, 1)) {
+        if (dungeon_box_overlaps(&boxes[i], low, high, boxes[i].wall)) {
             reaching[reaching_count++] = boxes[i];
         }
     }
     const byte length = octree_size(g->depth);
     return dungeon_boxes_in_chunk(&g->chunks[index], g->depth, low, octree_size(zox_tst_dc_depth - g->depth), length,
-        reaching, reaching_count, zox_tst_dc_wall);
+        reaching, reaching_count, zox_tst_dc_wall, zox_tst_dc_glow);
 }
 
 static inline void zox_tst_dc_make(zox_tst_dc_grid* g, int3 from, int3 to, byte depth) {
@@ -88,7 +89,8 @@ static inline int zox_tst_dc_wrong(const zox_tst_dc_grid* g, const DungeonBox* b
             const int3 v_high = int3_add(v_low, int3_single(blocks - 1));
             const byte terrain = zox_tst_dc_terrain(v_low.y);
             const byte voxel = dungeon_voxel_at(boxes, count, v_low, v_high);
-            const byte expected = voxel == dungeon_voxel_air ? 0 : voxel == dungeon_voxel_wall && terrain ? zox_tst_dc_wall : terrain;
+            const byte expected = voxel == dungeon_voxel_air ? 0 : voxel == dungeon_voxel_wall && terrain ? zox_tst_dc_wall :
+                voxel == dungeon_voxel_light && terrain ? zox_tst_dc_glow : terrain;
             if (getv_VoxelNode(&g->chunks[i], g->depth, p) != expected) {
                 if (!wrong) {
                     *first = v_low;
