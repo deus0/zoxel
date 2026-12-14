@@ -172,3 +172,18 @@ GPU meshing unless noted, the machine loaded by other builds (uptime ~15).
   departure must unlink lateral neighbours, rebuild surviving border meshes, remove `ChunkLinks` entries and release
   mesh/fence resources. Retaining departed chunks instead would need explicit memory bounds, cleanup and stale-work
   invalidation, plus idle and re-entry benchmarks. Don't add a persistent chunk pool without that measured proposal.
+
+## Quest 3 at 90 Hz (2026-12-14)
+
+Release APK, far 10, Block Res 6, a new game, read from the app's `[XR] fps` line and VrApi's (`App=` is the gpu's
+time a frame). The frame is one thread: xrWaitFrame, the sim, both eyes, xrEndFrame, so sim plus eyes must fit 11.1ms.
+
+| change | display | fps (town / away) | sim ms | eyes ms | gpu ms |
+|---|---|---|---|---|---|
+| master `532f53db8` | 72 | 58-68 / 70-72 | 5.5-6.6 | 7.6-8.2 | 9.4 |
+| ask for 90 Hz only | 72 | (offered only 72) | | | |
+| + the Quest models in the manifest | 90 | 69-70 / 74-76 | 5.6 | 8.1 / 7.3 | 10.0 |
+
+- Without `com.oculus.supportedDevices` a Quest runs the app in compatibility mode: XR_FB_display_refresh_rate offers
+  72 alone.
+- At 90 the cpu is the limit (no time in xrWaitFrame), the gpu at 82%: about 3ms of cpu has to go.
