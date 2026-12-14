@@ -105,7 +105,7 @@ void import_xr(ecs* world) {
     xr_lower_graphics_defaults(world);
     xr_runtime_now = &xr_openxr_runtime;
 #ifndef zox_vulkan
-    zox_gpu_multiview_wanted = 1;   // both eyes in one pass (doc/plans/multiview.md), --no-multiview each alone
+    zox_gpu_multiview_wanted = 0;   // off till the headset view is fixed (it moved with the head), --multiview to try it
 #endif
     zox_module_dispose(module_dispose_xr);
 #endif
