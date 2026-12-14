@@ -1,0 +1,221 @@
+// tst: perf_place, a block placed in a chunk just walked into: its frames' times (the bug: placing a block in the next
+//  chunk lags)
+//  - each round moves the player a chunk along x, waits for streaming to settle, then places a block where it looks
+//    (item_place, as a place swing's hit does) twice: the chunk's first edit, then a second in the same chunk
+//  - from each place until the terrain settles again: the slowest frame, the slowest frame's systems other than
+//    rendering (software rendering's frames hide the rest), their time summed, and the most meshes building at once;
+//    each over the settled frames before the place
+//  - a place the stream stepped in (the camera crossed a chunk's edge as it settled) is logged, not averaged
+//  - --profile logs the slow frames' systems, merges, observers and tables made
+//  - run: bash bsh/tst.sh perf_place --release (perf tests run by bsh/perf.sh, not the full suite)
+#define zox_tst_pfp_rounds 3
+#define zox_tst_pfp_idle_frames 20
+#define zox_tst_pfp_max_frames 120
+byte zox_tst_pfp_stage = 0;
+int zox_tst_pfp_round = 0;
+int zox_tst_pfp_frames = 0;         // frames in this stage
+int zox_tst_pfp_settled = 0;
+double zox_tst_pfp_last = 0;        // the last frame's time, ms
+double zox_tst_pfp_idle_wall = 0, zox_tst_pfp_idle_work = 0;  // settled frames before placing, summed
+int zox_tst_pfp_idle_count = 0;
+double zox_tst_pfp_wall = 0, zox_tst_pfp_work = 0, zox_tst_pfp_work_sum = 0;   // this place's
+int zox_tst_pfp_meshes = 0;
+int zox_tst_pfp_refused = 0;        // places refused, its cell taken
+byte zox_tst_pfp_streamed = 0;      // the stream moved while a place settled
+int3 zox_tst_pfp_stream;            // where it streamed from at the place
+entity zox_tst_pfp_item = 0;
+byte zox_tst_pfp_first_edit = 0;    // the chunk wasn't edited before
+// by place kind (0 a chunk's first edit, 1 its second): summed over rounds
+double zox_tst_pfp_sums[2][4];      // wall, work, work summed, meshes
+int zox_tst_pfp_counts[2];
+
+// the actionbar's slot data of the realm's first block item (given in stage 0)
+static inline entity zox_tst_pfp_slot_item(ecs* world, entity actionbar, entity realm_item) {
+    entity slots[zox_children_capacity];
+    const uint count = zox_get_children_by_id(world, actionbar, slots, zox_children_capacity, zox_id(Slot));
+    for (uint i = 0; i < count; i++) {
+        const entity data = zox_get_link(world, slots[i], DataLink);
+        if (zox_valid(data) && zox_getp(world, data) == realm_item) {
+            return data;
+        }
+    }
+    return 0;
+}
+
+// the player's aim is on terrain in reach: the chunk it places into, 0 if not
+static inline entity zox_tst_pfp_aim(ecs* world, entity character) {
+    const RaycastVoxelData* ray = zox_get(character, RaycastVoxelData);
+    if (ray->result != rayhit_terrain || ray->distance > zox_getv(character, RaycastRange) || !zox_valid(ray->chunk_last)) {
+        return 0;
+    }
+    return ray->chunk_last;
+}
+
+// this frame's systems but rendering (and the wait on the gpu): the cpu work an edit adds, summed over threads
+static inline double zox_tst_pfp_work_ms(ecs* world) {
+    double ms = 0;
+    for (int i = 0; i < zox_tst_profile_systems_count; i++) {
+        const char* name = zox_get_name(zox_tst_profile_systems[i].system);
+        if (name && !strstr(name, "render") && !strstr(name, "gpu_end")) {
+            ms += zox_tst_profile_systems[i].frame_ms;
+        }
+    }
+    return ms;
+}
+
+byte zox_tst_perf_place_ready(ecs* world) {
+    if (!zox_tst_player_spawn_ready(world)) {
+        return 0;
+    }
+    zox_tst_profile_frame(world);
+    const double now = get_time_ms();
+    const double wall = zox_tst_pfp_last ? now - zox_tst_pfp_last : 0;
+    const double work = zox_tst_pfp_work_ms(world);
+    const entity character = zox_tst_player_character(world);
+    zox_tst_head_camera_pitch(world, get_skeleton(world, character), -1.1f);
+    zox_tst_pfp_frames++;
+    zox_tst_progress(zox_tst_pfp_round * 1000 + zox_tst_pfp_stage * 100 + zox_tst_pfp_frames % 100);
+    // the settle check walks every chunk: the test's time, not the frame's
+    const double busy_start = get_time_ms();
+    const int busy = zox_tst_perf_busy(world);
+    zox_tst_pfp_last = now + (get_time_ms() - busy_start);
+    zox_tst_pfp_settled = busy ? 0 : zox_tst_pfp_settled + 1;
+    if (zox_tst_pfp_stage == 0) {
+        zox_tst_waiting = "blocks given";
+        const entity actionbar = zox_get_child_by_id(world, character, zox_id(Actionbar));
+        const entity realm_item = zox_tst_phit_block_item(world, zox_get_link(world, character, RealmLink));
+        if (!zox_valid(zox_tst_pfp_item)) {
+            if (!zox_valid(realm_item) || !add_item_to_slot_manager(world, actionbar, character, realm_item, 50)) {
+                return 1;   // the checks say so
+            }
+            zox_tst_pfp_item = realm_item;
+            return 0;
+        }
+        zox_tst_pfp_item = zox_tst_pfp_slot_item(world, actionbar, realm_item);
+        if (!zox_valid(zox_tst_pfp_item)) {
+            return 1;
+        }
+        zox_tst_pfp_stage = 1;
+        zox_tst_pfp_frames = 0;
+        return 0;
+    }
+    if (zox_tst_pfp_stage == 1) {
+        // a chunk along x, then streaming settles and the player stands aiming at the ground
+        if (zox_tst_pfp_frames == 1) {
+            const entity terrain = local_terrain;
+            const float scale = zox_getv(terrain, BlockScale);
+            float3 position = zox_getv(character, Position3D);
+            position.x += octree_size(zox_getv(terrain, NodeDepth)) * scale;
+            position.y += scale * 2;
+            zox_setv(character, Position3D, position);
+            zox_tst_pfp_settled = 0;
+            return 0;
+        }
+        static char waiting[192];
+        snprintf(waiting, sizeof(waiting), "streaming to settle after a step (queued [%i] generating [%i] lods [%i] lighting [%i] editing [%i] meshing [%i]), aimed at the ground",
+            zox_tst_perf_queued, zox_tst_perf_generating, zox_tst_perf_swapping, zox_tst_perf_lighting, zox_tst_perf_editing, zox_tst_perf_meshing);
+        zox_tst_waiting = waiting;
+        if (zox_tst_pfp_settled < 3 || !zox_tst_pfp_aim(world, character)) {
+            zox_tst_pfp_idle_wall = zox_tst_pfp_idle_work = 0;
+            zox_tst_pfp_idle_count = 0;
+            return 0;
+        }
+        // settled frames, the place frames' baseline
+        zox_tst_pfp_idle_wall += wall;
+        zox_tst_pfp_idle_work += work;
+        zox_tst_pfp_idle_count++;
+        if (zox_tst_pfp_idle_count < zox_tst_pfp_idle_frames) {
+            return 0;
+        }
+        zox_tst_pfp_stage = 2;
+    }
+    if (zox_tst_pfp_stage == 2 || zox_tst_pfp_stage == 4) {
+        // places a block where it aims (its swing's hit)
+        zox_tst_waiting = "aimed at the ground to place";
+        const entity chunk = zox_tst_pfp_aim(world, character);
+        if (!chunk) {
+            return 0;
+        }
+        zox_tst_pfp_first_edit = !zox_has(chunk, Edited);
+        const byte quantity = zox_getv(zox_tst_pfp_item, Quantity);
+        item_place(world, zox_tst_pfp_item, character);
+        if (zox_getv(zox_tst_pfp_item, Quantity) == quantity) {
+            // its cell taken (grass, a flower): on a chunk along
+            zox_log("[tst] perf_place: the block wasn't placed (round [%i]), moving on", zox_tst_pfp_round);
+            zox_tst_pfp_refused++;
+            zox_tst_pfp_stage = 1;
+            zox_tst_pfp_frames = 0;
+            return zox_tst_pfp_refused >= 10;
+        }
+        zox_tst_pfp_wall = zox_tst_pfp_work = zox_tst_pfp_work_sum = 0;
+        zox_tst_pfp_meshes = 0;
+        zox_tst_pfp_streamed = 0;
+        const entity camera = zox_get_link(world, dbg_player, CameraLink);
+        zox_tst_pfp_stream = zox_valid(camera) ? zox_getv(camera, StreamPosition) : int3_zero;
+        zox_tst_pfp_frames = 0;
+        zox_tst_pfp_settled = 0;
+        zox_tst_pfp_stage++;
+        return 0;
+    }
+    // stage 3 or 5: the place's frames till it settles
+    zox_tst_waiting = "the terrain to settle after a place";
+    const double idle_wall = zox_tst_pfp_idle_wall / zox_tst_pfp_idle_count;
+    const double idle_work = zox_tst_pfp_idle_work / zox_tst_pfp_idle_count;
+    zox_tst_pfp_wall = fmax(zox_tst_pfp_wall, wall);
+    zox_tst_pfp_work = fmax(zox_tst_pfp_work, work);
+    zox_tst_pfp_work_sum += work - idle_work;
+    // a stream step while it settles (the camera crossing a chunk's edge): its work isn't the place's
+    const entity camera = zox_get_link(world, dbg_player, CameraLink);
+    zox_tst_pfp_streamed |= zox_valid(camera) && !int3_equals(zox_getv(camera, StreamPosition), zox_tst_pfp_stream);
+    // meshes building their faces again (BuildMesh), not only relit
+    const int rebuilding = zox_count_types(BuildMesh);
+    zox_tst_pfp_meshes = rebuilding > zox_tst_pfp_meshes ? rebuilding : zox_tst_pfp_meshes;
+    if ((zox_tst_pfp_settled < 5 || zox_tst_pfp_frames < 10) && zox_tst_pfp_frames < zox_tst_pfp_max_frames) {
+        return 0;
+    }
+    const byte kind = zox_tst_pfp_stage == 3 ? 0 : 1;
+    zox_log("[tst] [metric] perf_place round [%i] %s place (chunk edited before [%i]): slowest frame [%.2fms] (settled [%.2fms]), its systems but rendering [%.2fms] (settled [%.2fms]), summed over settled [%.2fms], meshes rebuilding faces [%i], frames [%i], stream step [%i]",
+        zox_tst_pfp_round, kind ? "second" : "first", !zox_tst_pfp_first_edit, zox_tst_pfp_wall, idle_wall, zox_tst_pfp_work,
+        idle_work, zox_tst_pfp_work_sum, zox_tst_pfp_meshes, zox_tst_pfp_frames, zox_tst_pfp_streamed);
+    // counted only as what it is: the first place in a chunk edited before (from another round) isn't a first edit,
+    //  and one with a stream step isn't the place's alone
+    if (zox_tst_pfp_first_edit == !kind && !zox_tst_pfp_streamed) {
+        zox_tst_pfp_sums[kind][0] += zox_tst_pfp_wall - idle_wall;
+        zox_tst_pfp_sums[kind][1] += zox_tst_pfp_work - idle_work;
+        zox_tst_pfp_sums[kind][2] += zox_tst_pfp_work_sum;
+        zox_tst_pfp_sums[kind][3] += zox_tst_pfp_meshes;
+        zox_tst_pfp_counts[kind]++;
+    }
+    if (!kind) {
+        zox_tst_pfp_stage = 4;
+        return 0;
+    }
+    zox_tst_pfp_round++;
+    zox_tst_pfp_stage = 1;
+    zox_tst_pfp_frames = 0;
+    return zox_tst_pfp_round >= zox_tst_pfp_rounds;
+}
+
+void zox_tst_perf_place_check(ecs* world) {
+    zox_tst_check(zox_valid(zox_tst_pfp_item), "no blocks given to place");
+    zox_tst_check(zox_tst_pfp_round >= zox_tst_pfp_rounds, "placed in [%i] of [%i] rounds", zox_tst_pfp_round, zox_tst_pfp_rounds);
+    zox_tst_check(zox_tst_pfp_counts[0] > 0, "no place was a chunk's first edit");
+    // each over the settled frames before it: the place's own cost
+    static const char* names[2][4] = {
+        { "first_edit_frame", "first_edit_work", "first_edit_work_total", "first_edit_meshes" },
+        { "second_edit_frame", "second_edit_work", "second_edit_work_total", "second_edit_meshes" } };
+    static const char* units[4] = { "ms", "ms", "ms", "meshes" };
+    for (byte kind = 0; kind < 2; kind++) {
+        const int count = zox_tst_pfp_counts[kind] ? zox_tst_pfp_counts[kind] : 1;
+        for (byte m = 0; m < 4; m++) {
+            zox_tst_perf(names[kind][m], zox_tst_pfp_sums[kind][m] / count, units[m]);
+        }
+    }
+    zox_tst_profile_log(world, "perf_place");
+}
+
+void zox_tsts_perf_place(ecs* world) {
+    zox_tst_add("perf_place", zox_tst_perf_place_ready, zox_tst_perf_place_check, 300);
+    zox_tst_set_game("perf_place");
+    zox_tst_set_perf("perf_place");
+}
