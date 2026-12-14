@@ -51,7 +51,7 @@ static entity zox_tst_world_model(ecs* world, entity biome, entity tag, entity g
     zox_setv(block, BlockSize, size);
     zox_link(world, block, BlockPrefabLink, prefab_block_vox_instanced);
     const entity model = spawn_model_lods_generated(world, zox_tst_world_realm, "fixture block", graph, fill,
-        block_depth_limits.y + extra_depth, 666 + extra_depth);
+        block_model_depth() + extra_depth, 666 + extra_depth);
     if (tag == zox_id(BlockLamp)) {
         zox_add(model, ColorGlows);
         zox_setv(block, BlockLight, 220);
@@ -76,9 +76,9 @@ static void zox_tst_world_gravity(ecs* world, entity biome) {
     zox_link(world, block, BlockPrefabLink, prefab_block_vox_instanced);
     const entity graph = spawn_model_nodegraph_gravity_cube(world, zox_tst_world_realm);
     const entity2 off = spawn_blueprint_animation(world, zox_tst_world_realm, graph, 666, "fixture gravity off",
-        block_depth_limits.y, gravity_cube_frames, gravity_cube_fps, 0);
+        block_model_depth(), gravity_cube_frames, gravity_cube_fps, 0);
     const entity2 on = spawn_blueprint_animation(world, zox_tst_world_realm, graph, 666, "fixture gravity on",
-        block_depth_limits.y, gravity_cube_frames, gravity_cube_fps, 1);
+        block_model_depth(), gravity_cube_frames, gravity_cube_fps, 1);
     zox_link(world, block, ModelLink, off.x);
     zox_link(world, block, ActiveModelLink, on.x);
 }
