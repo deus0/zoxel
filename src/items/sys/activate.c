@@ -1,5 +1,19 @@
-// NOTE: A block item used (Activate, its press): aimed at terrain in range its user's place swing starts, the block
-//  placed at the swing's hit (item_place, eve/place.c)
+// where a user aims to place a block: the cell before the block it hits (terrain, or a model: a bed), or grass it hits
+//  (a model you walk through, replaced: aimed at the ground the aim catches grass as often as not); 0 if out of range
+static inline byte item_place_aim(ecs* world, entity user, entity* chunk, byte3* local) {
+    const RaycastVoxelData* ray = zox_get(user, RaycastVoxelData);
+    if (ray->distance > zox_getv(user, RaycastRange) ||
+        (ray->result != rayhit_terrain && ray->result != rayhit_block_vox)) {
+        return 0;
+    }
+    const byte replace = ray->result == rayhit_block_vox && block_walk_through(world, ray->hit_block);
+    *chunk = replace ? ray->chunk : ray->chunk_last;
+    *local = replace ? ray->positionl : ray->positionl_last;
+    return 1;
+}
+
+// NOTE: A block item used (Activate, its press): aimed at a block in range (item_place_aim) its user's place swing
+//  starts, the block placed at the swing's hit (item_place, eve/place.c)
 void item_activate_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -24,17 +38,14 @@ void item_activate_system(iter* it) {
             continue;
         }
         entity user = zox_get_parent(world, e);
-        const RaycastVoxelData* raycast_data = zox_get(user, RaycastVoxelData);
-        const RaycastRange* range = zox_get(user, RaycastRange);
-        byte hit_block = raycast_data->result == rayhit_terrain;
-        byte in_range = raycast_data->distance <= range->value;
-        if (!hit_block ||
-            !in_range)
-        {
+        entity chunk;
+        byte3 local;
+        if (!item_place_aim(world, user, &chunk, &local)) {
             continue;
         }
         // the swing: the block goes in at its hit (item_place, eve/place.c), where they aim then
-        skeleton_swing_begin(world, user, e, zox_current_time, zox_getv(e, SwingTime), zox_swing_place, raycast_data->hit);
+        skeleton_swing_begin(world, user, e, zox_current_time, zox_getv(e, SwingTime), zox_swing_place,
+            zox_get(user, RaycastVoxelData)->hit);
     }
     zox_sys_on_end();
 } zoxd_system(item_activate_system);
@@ -48,14 +59,12 @@ void item_place(ecs* world, entity e, entity user) {
     if (!zox_valid(block) || !zox_has(block, BlockIndex)) {
         return;
     }
-    const RaycastVoxelData* raycast_data = zox_get(user, RaycastVoxelData);
-    if (raycast_data->result != rayhit_terrain || raycast_data->distance > zox_getv(user, RaycastRange)) {
+    entity chunk;
+    byte3 positionl;
+    if (!item_place_aim(world, user, &chunk, &positionl)) {
         return;
     }
     byte block_index = zox_getv(block, BlockIndex);
-    // Place Block
-    byte3 positionl = raycast_data->positionl_last;
-    entity chunk = raycast_data->chunk_last;
     if (!zox_valid(chunk) ||
         !zox_has(chunk, VoxelNodeQueue)
     ) {
@@ -63,7 +72,7 @@ void item_place(ecs* world, entity e, entity user) {
             zox_getn(user));
         return;
     }
-    // a bed or door fills its box, refused unless it's all air (multi_block_place)
+    // a bed or door fills its box, refused unless it's all air or grass (multi_block_place)
     const entity terrain = zox_get_parent(world, chunk);
     // turned to the way the placer faces
     const int3 size = zox_has(block, BlockSize) ? zox_getv(block, BlockSize) : (int3) { 1, 1, 1 };

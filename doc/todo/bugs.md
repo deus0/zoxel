@@ -47,8 +47,6 @@ Game flow tests failing in full runs (local or ci), made game tests (`zox_tst_se
 doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or goes if the minimal one covers it.
 - lod_swap: "[1] times a chunk drew nothing the frame after it drew (a hole)". One chunk in a chunk3 parent
   (zox_tst_chunk3_parent_ready) swapped between lods by hand, checked to draw something every frame
-- place_hit: "it never swung (aimed at the ground? stage [2])". A void player (zox_tst_void_setup) holding a block,
-  its place action triggered: it swings, whatever's under it
 - navigator: "Start again didn't resume the game, the pause menu gone". With item_split's pause menu test: its Start
   button pressed by a navigator, the player state back to playing
 - walk_bob: "the head turned [37] times in [11.6] steps, more than down and up once each". A body in the void walked

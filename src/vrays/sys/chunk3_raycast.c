@@ -232,6 +232,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
             return rayhit_character;
         }
         byte hit_voxel = 0;
+        byte cell_free = 1;
         byte is_in_bounds = byte3_in_bounds(positionl, chunk_size);
         if (is_in_bounds) {
             VoxelNode* sub_octree = getm_VoxelNode((VoxelNode*) root_voctree, chunk_depth, positionl);
@@ -286,6 +287,8 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                 result = rayhit_terrain;
                 break;
             }
+            // a model passed through (its voxels missed) is a place's cell only if it's walked through (grass)
+            cell_free = zox_has(hit_block, BlockCollider) && zox_getv(hit_block, BlockCollider) == zox_block_air;
             entity block_spawn = get_node_entity_VoxelNode(node_voxel);
             // a solid model block not spawned yet stops it like a cube (it went through, a bed just placed)
             if ((!zox_valid(block_spawn) || !zox_has(block_spawn, Position3D)) &&
@@ -414,12 +417,15 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                 hit_normal = int3_forward;
             }
         }
-        // NOTE: Cache last, used for placement of blocks
-        positionl_last = positionl;
-        positionv_last = positionv;
-        positionf_last = voxel_to_real_position(positionv, terrain_scalev, chunk_scalev);
-        chunk_last = chunk;
-        node_last = node_voxel;
+        // NOTE: Cache last, used for placement of blocks: the last cell passed a block can go in (air, grass), not a
+        //  model's the ray went through (a table's, the floor under it hit: the block went nowhere)
+        if (cell_free || !raycasting_terrain || !checks) {
+            positionl_last = positionl;
+            positionv_last = positionv;
+            positionf_last = voxel_to_real_position(positionv, terrain_scalev, chunk_scalev);
+            chunk_last = chunk;
+            node_last = node_voxel;
+        }
         // safety first - limit our function total
         checks++;
     }
