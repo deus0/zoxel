@@ -4,6 +4,55 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-14
+- [x] XR: one game window open at a time: opening one by its taskbar frame closes the others open (their huds,
+  the action bar, stay), windows can't be moved in VR yet (huds/ins/taskbar.c). tst xr_one_window
+- [x] XR: the action bar stays shown with the game menus open (VR only for now): a navigating player's was closed
+  as they opened (controllers3/eve/actionbar.c, kept on 3D huds). tst xr_menus_actionbar
+- [x] XR: LT and RT stepped the navigator in pointer mode: a gamepad device beside the controllers (a headset's)
+  navigating let any device's triggers step. A pointer's (a device with a ray) step only while a pointer's navigator's
+  on (L3 R3), else they only click (huds/sys/navigator.c). tst xr_pointer_triggers
+- [x] Quest: homes dim inside in daytime: decided as it is (the user, 2026-12-14): a home's light is the light
+  simulation's (sky light in through its windows, its lamps), never brightened or faked; tst home_light measures it
+  (a 7 x 7 hut: 223 beside a window, 95 to 127 in the far corner)
+- [x] XR lean (play test, worn): one foot stepped alone, the body moved while leaning in place. The body crept after a
+  real neck 2cm past the spine's reach (a wearer's spine longer than the body's), a foot at a time (feet stepped one
+  at a time past 5% of the leg). Now leaning in place leans the spine, then shifts the hips (HipsShift), both feet
+  planted, the body still; the neck past xr_lean_step_reach (0.8 of the spine's line across the ground) steps the
+  body under it; feet.c queues the other feet after a step (FootStep under 0), so both step. tst xr_lean_step (fails
+  5/9 before), xr_lean, xr_body
+- [x] XR post processing "still broken": on the Quest (per eye and multiview, after a sleep) the pause's fade and the
+  vignette draw in both eyes; what was broken was the PostProcessing setting, greyed (unsupported) in VR while the
+  eyes' pass drew anyway. It's a setting there now, turning the eyes' pass off and on (tst xr_post, its 5th shot)
+- [x] XR height was a setting ("XR Height", options' Game tab) though it's measured: the headset's height above the
+  floor each session and after a view reset (openxr/runtime.c xr_measure_height) set it. The setting's gone (spawn,
+  its Dirty branch, SettingXRHeight); xr_player_height stays the data path (the body's height and arms, fun/hands.c)
+- [x] XR stat bars over the right wrist: the pane on its hand bone's joint (xr fun/wrist.c), at the view's top left
+  with no right wrist; it showed only while looking at the hand before (removed). Its 3D bars never followed their
+  stats: the 3D twin of statbar2 wasn't a Statbar (its own twin now). tst xr_wrist_stats, replacing xr_stats
+- [x] XR debug hands: the cube on each hand in menus became line gizmos, a controller or a hand with its fingers
+  posed from XrFingers, shown with no body (fun/gizmo.c, tst xr_gizmo_hands)
+- [x] Terrain chunks and block voxes popped in at short distances. They fade now (doc/design/blocks.md): MeshFade, a
+  mesh's hidden part, and MeshFading while it changes (rendering/sys/mesh_fade.c, over mesh_fade_time 0.4s). A chunk
+  mesh shown (chunk_mesh_show: streamed in, a lod swap) fades in, and the one it replaces fades out on the other
+  pixels: it's still Disabled (the lod bookkeeping unchanged) but MeshFadeOut, drawn by its own render system (gpu and
+  cpu meshes) till hidden. A block vox spawns hidden and fades in (its instance matrix's [2][3]). The shaders drop
+  pixels by a 4x4 ordered dither (view.glsl zox_faded: terrain's gpu and cpu shaders, vox instances and their sway),
+  no sorting or blending, GL and Vulkan. tst mesh_fade: a chunk mesh first drawn hidden (~0.8) fades to whole; the
+  level's chunks held half in drop half their pixels, half out draws those, faded out they're gone (GL, Vulkan 5/5);
+  furniture_place: block voxes spawned hidden, faded in. Block voxes leaving still pop (bugs.md)
+- [x] Npcs popped in and out as they streamed. One spawned (spawn_character3_npc) fades in, one despawned
+  (npc_despawn: past its spawn distance, its chunk unloaded under it, or its home chunk unloaded) fades out and is
+  deleted after (DestroyInTime, mesh_fade_time), one near again (shown past terrain_lod_near) fades in; its skinned
+  body (bone.frag, bonet.frag) reads its MeshFade. tst stream_npcs sees npcs fading in and out (a 2s fade, its
+  steps settled once they're gone); vode_links_stream sees block voxes streamed back fading in
+- [x] A street lamp drew half its size at Block Res 5 and 6 (the Quest's). Its model is a cube 4 blocks a side, 2
+  depths past a block's, but a model's depth is capped at the lods' last (7): at Res 5 and 6 (block models at 6) it
+  was built at 7, its voxels twice a block's share, while block_model_scale (e8a47bda5) scaled every model by
+  block_model_depth's voxels a block, and its spawn centred it by its depth's extra (1, not 2). Now a model's scale is
+  its cube (its block's BlockSize up to a power of two, block_cube_blocks) over its own voxels, and its spawn centres
+  it by that cube. block_furniture_depth (the cap) is the models module's, the test fixture's lamp capped as the
+  game's. tst furniture_place (_res5, _res6) place a street lamp too: three blocks tall, its cube's middle 2 blocks
+  from its base's corner
 - [x] Deferred delete/respawn of a UI window "recycled its id and left the replacement unlinked or undiscoverable"
   (a Parts refresh, before Parts reconciled its pages). Not the ids: tst window_respawn deletes and respawns a window
   in one deferred block (delete first, open first, the delete merged first so the new one takes the freed id, and a
@@ -25,6 +74,15 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   player_spawn_gate crashed on game observers, tilemap counted the game's textures, window_resize_frames' far edge
   wobbled in the game's ui). Decided: `tst.sh <name>` runs a module-owned test in its module build by default (its
   module found from the full app's registry, as CI's `all --module`), `--unity` runs it in the full app as a fallback
+- [x] A house's inside half fully lit, loading a game (play test 2026-11-15): light flooded into a chunk still being
+  made (its voxels air, its homes' walls not written yet) and back out round where its walls would be, into the
+  half of the home in the chunk lit first; the late chunk's light stage cleared only its own light, the stale half
+  stayed. Floods skip a neighbour still generating (`chunk_unmade`, lights3/fun/fetch.c: GenerateChunk before its
+  light stage, the rule sunbeams already had) and a chunk's light stage takes none from one
+  (chunk_relight_from_neighbors); it's lit from its neighbours at its own light stage. tst home_light_border (a
+  sealed room across two chunks, one held at its towns stage: both halves were lit, 239 and 223, now darklight); tst
+  home_light (a generated home and a sealed room in one chunk: lit as built, then saved and loaded, the same light,
+  sky and blocks', in every voxel: already right). The terrains tst world has the home's table, lamp and window now
 - [x] lod_swap (a game test, "[1] times a chunk drew nothing the frame after it drew"): its minimal test is tst
   lod_swap_borders (and lod_refine_borders, lod_refine_overlap, lod_light_flash): a chunk3 parent's chunks swapped
   between lods by hand, no hole and no dark swap checked every frame; 3/3 passed, 0 holes over ~320 swaps each. The
