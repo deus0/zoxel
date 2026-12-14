@@ -94,13 +94,19 @@ void skills_realm_spawn_system(iter* it) {
         // Tentacle: a slime's whip, now and then (its long cooldown), more than its pounce
         {
             meta_skill_tentacle = spawn_realm_skill(world, e, prefab_skill_tentacle, "tentacle", "tentacle",
-                (color) { 110, 210, 120, 255 });
+                realm_color(world, e, (theme_pick) theme_pick_plant));
             zox_link(world, meta_skill_tentacle, SkillResource, energy);
             zox_setv(meta_skill_tentacle, SkillCost, 2);
             zox_setv(meta_skill_tentacle, SkillDamage, 2);
             zox_setv(meta_skill_tentacle, SkillDamageMax, 3);
             zox_setv(meta_skill_tentacle, SkillRange, 4);
             skill_set_cast(world, meta_skill_tentacle, 0, 5);
+        }
+        // Play dead: lie still till you move or use it again, hostile npcs leave you be (/give skill me play_dead)
+        {
+            const entity play_dead = spawn_realm_skill(world, e, prefab_skill_play_dead, "play dead", "play_dead",
+                realm_color(world, e, (theme_pick) theme_pick_magic));
+            skill_set_cast(world, play_dead, 0, 1);
         }
         // Aura Skill
         {

@@ -1,7 +1,7 @@
 // tst: item_names, every item the player holds is named as its realm item, not its entity's name with its id
 //  - the starting inventory, then every realm item (the All Items cheat): each slot's item has a ZoxName, its
 //    realm item's, as its icon's tooltip shows it (items/ui/eve/icon.c)
-//  - was: a held cokie's tooltip read "cokie_<id>" until it was picked up and put down
+//  - was: a held cookie's tooltip read "cookie_<id>" until it was picked up and put down
 //  - run: bash bsh/tst.sh item_names
 byte zox_tst_in_stage = 0;
 int zox_tst_in_items = 0, zox_tst_in_unnamed = 0;

@@ -50,6 +50,7 @@ void zox_tst_perf_idle_check(ecs* world) {
         frames ? (zox_drawn_vox_instances - zox_tst_perf_idle_instances) / frames : 0, using_gpu);
     const uint mesh_work = zox_tst_chunk_mesh_work - zox_tst_perf_idle_mesh_work;
     zox_log("[tst] [metric] perf_idle: [%u] chunk mesh dirty events while standing still", mesh_work);
+    zox_tst_perf("mesh_dirty_idle", mesh_work, "events");
     zox_tst_check(frames > 0, "no frames drawn");
     zox_tst_check(!mesh_work, "[%u] chunk meshes were dirtied while standing still", mesh_work);
     zox_tst_frames_dispose(&zox_tst_perf_idle_frames);

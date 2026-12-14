@@ -78,6 +78,8 @@ byte zox_tst_perf_stream_ready(ecs* world) {
                 label, zox_tst_perf_steps, zox_tst_perf_total / zox_tst_perf_steps, zox_tst_perf_fastest, zox_tst_perf_slowest);
             zox_log("[tst] [metric] perf_stream steps [%i] average [%.3fs] slowest [%.3fs] tables [%i]",
                 zox_tst_perf_steps, zox_tst_perf_total / zox_tst_perf_steps, zox_tst_perf_slowest, zox_get_tables_count(world));
+            zox_tst_perf("step_average", zox_tst_perf_total / zox_tst_perf_steps, "s");
+            zox_tst_perf("step_slowest", zox_tst_perf_slowest, "s");
             zox_tst_frames_log(&zox_tst_perf_frames, "perf_stream");
             zox_tst_frames_dispose(&zox_tst_perf_frames);
             zox_tst_profile_log(world, "perf_stream");
@@ -237,5 +239,8 @@ void zox_tst_perf_fly_check(ecs* world) {
     zox_log("[tst] [metric] perf_fly near lod latency: crossings [%i] caught up [%i] average [%.2fs] most [%.2fs] behind at the end [%.2fs]",
         zox_tst_fly_crossings, zox_tst_fly_caught, zox_tst_fly_caught ? zox_tst_fly_latency_total / zox_tst_fly_caught : 0,
         zox_tst_fly_latency_most, zox_tst_fly_crossed ? zox_current_time - zox_tst_fly_crossed : 0);
+    zox_tst_perf("near_lod_latency", zox_tst_fly_caught ? zox_tst_fly_latency_total / zox_tst_fly_caught : 0, "s");
+    zox_tst_perf("near_lod_latency_most", zox_tst_fly_latency_most, "s");
+    zox_tst_perf("near_lod_behind_at_end", zox_tst_fly_crossed ? zox_current_time - zox_tst_fly_crossed : 0, "s");
     zox_tst_profile_log(world, "perf_fly");
 }

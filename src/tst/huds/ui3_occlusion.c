@@ -1,6 +1,7 @@
 // tst: ui3_occlusion, a 3D ui behind the world is hidden by it, at a distance too
 //  - on the flat one-column fixture, holds the player's character above ground, its head camera looking down
-//  - a red 3D frame past where the view meets ground has no red; near the camera, in front of ground, it shows
+//  - a blue 3D frame past where the view meets ground has no blue; near the camera, in front of ground, it shows
+//    (blue: the hud's crosshair is red on a block, the old red frame counted it once drawn)
 //  - nested layer separation has its own no-game ui3_layers fixture (ui/elements3/tst/layers.c)
 //  - run: bash bsh/tst.sh ui3_occlusion
 #define zox_tst_u3_height 24
@@ -70,14 +71,27 @@ static inline entity zox_tst_u3_frame_canvas(ecs* world, float3 at, color c, byt
     return canvas;
 }
 
+// its frames drawn (their graphs done, nodes/texture_nodes.md: a few frames after they spawn)
+static inline byte zox_tst_u3_drawn(ecs* world, entity canvas) {
+    byte drawn = 1;
+    iter it = zox_children(world, canvas);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            drawn &= !texture_generating(world, it.entities[i]) && !zox_has(it.entities[i], TextureDirty);
+        }
+    }
+    return drawn;
+}
+
 static inline void zox_tst_u3_spawn(ecs* world, float3 at) {
-    zox_tst_u3_canvas = zox_tst_u3_frame_canvas(world, at, (color) { 255, 0, 0, 255 }, 2);
+    zox_tst_u3_canvas = zox_tst_u3_frame_canvas(world, at, (color) { 0, 0, 255, 255 }, 2);
 }
 
 static byte zox_tst_u3_capture(ecs* world, entity terrain, const char* name) {
     if (!zox_tst_u3_shot) {
         if (!zox_valid(zox_tst_u3_canvas) || zox_has(zox_tst_u3_canvas, Initialize) ||
-            zox_has(zox_tst_u3_canvas, PreInitialize) || zox_tst_terrain_busy(world, terrain)) {
+            zox_has(zox_tst_u3_canvas, PreInitialize) || zox_tst_terrain_busy(world, terrain) ||
+            !zox_tst_u3_drawn(world, zox_tst_u3_canvas)) {
             return 0;
         }
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
@@ -119,7 +133,9 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
     zox_setv(character, Position3D, zox_tst_u3_at);
     zox_setv(character, Velocity3D, float3_zero);
     zox_setv(character, Invisible, 1);
-    zox_setv(camera, LocalRotation3D, euler_to_quaternion((float3) { -0.5f, is_camera_positive_z ? M_PI : 0, 0 }));
+    // steeply down: its view meets the ground ~9 blocks off, in the fixture's one column (at 0.5 it met it ~44 off,
+    //  past its height maps, where far terrain drew the frame through: "its ground [-1]")
+    zox_setv(camera, LocalRotation3D, euler_to_quaternion((float3) { -1.2f, is_camera_positive_z ? M_PI : 0, 0 }));
     if (zox_tst_u3_stage == 1) {
         zox_tst_waiting = "the camera and terrain to settle";
         zox_tst_u3_settled = zox_tst_terrain_busy(world, terrain) ? 0 : zox_tst_u3_settled + 1;
@@ -150,6 +166,10 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
             (int) floorf(hidden.z / scale) });
         zox_log("[tst] ui3_occlusion hidden at [%.2f %.2f %.2f], player ground [%i], its ground [%i]",
             hidden.x, hidden.y, hidden.z, zox_tst_u3_ground, hidden_ground);
+        if (hidden_ground < 0) {
+            zox_tst_check(0, "the hidden frame is past the fixture's terrain (no height map there)");
+            return 1;
+        }
         zox_tst_u3_spawn(world, hidden);
         zox_tst_u3_stage = 2;
         zox_tst_u3_frames = 0;
@@ -160,7 +180,7 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
         if (!zox_tst_u3_capture(world, terrain, "ui3_hidden.bmp")) {
             return 0;
         }
-        zox_tst_u3_hidden_red = zox_tst_u3_pixels(zox_tst_path("ui3_hidden.bmp"), 0);
+        zox_tst_u3_hidden_red = zox_tst_u3_pixels(zox_tst_path("ui3_hidden.bmp"), 2);
         // near the camera, in front of the ground
         zox_setv(zox_tst_u3_canvas, Position3D, zox_tst_u3_along(world, camera, 6 * scale));
         zox_tst_u3_stage = 3;
@@ -172,7 +192,7 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
     if (!zox_tst_u3_capture(world, terrain, "ui3_shown.bmp")) {
         return 0;
     }
-    zox_tst_u3_shown_red = zox_tst_u3_pixels(zox_tst_path("ui3_shown.bmp"), 0);
+    zox_tst_u3_shown_red = zox_tst_u3_pixels(zox_tst_path("ui3_shown.bmp"), 2);
     zox_delete(zox_tst_u3_canvas);
     zox_setv(character, Invisible, 0);
     return 1;
@@ -180,7 +200,7 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
 
 void zox_tst_ui3_occlusion_check(ecs* world) {
     (void) world;
-    zox_log("[tst] [metric] ui3_occlusion red pixels: under the ground [%i] blocks away [%i], in front [%i]",
+    zox_log("[tst] [metric] ui3_occlusion blue pixels: under the ground [%i] blocks away [%i], in front [%i]",
         zox_tst_u3_hidden_distance, zox_tst_u3_hidden_red, zox_tst_u3_shown_red);
     zox_tst_check(zox_tst_u3_shown_red > 200, "the 3D ui in front isn't seen (the test can't see it)");
     zox_tst_check(zox_tst_u3_hidden_red >= 0 && zox_tst_u3_hidden_red < 20, "the 3D ui under the ground shows through it");

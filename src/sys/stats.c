@@ -18,16 +18,11 @@ void stats_realm_spawn_system(iter* it) {
         if (state->value != zox_generate_realm_stats) {
             continue;
         }
-        float sat = 1.4f;
-        float dark = 0.4f;
-        color_rgb soul_c = color_rgb_purple;
-        color_rgb health_c = color_rgb_red;
-        color_rgb energy_c = color_rgb_yellow;
-        color_rgb mana_c = color_rgb_cyan;
-        soul_c = color_rgb_darken(color_rgb_saturate(soul_c, sat), dark);
-        health_c = color_rgb_darken(color_rgb_saturate(health_c, sat), dark);
-        energy_c = color_rgb_darken(color_rgb_saturate(energy_c, sat), dark);
-        mana_c = color_rgb_darken(color_rgb_saturate(mana_c, sat), dark);
+        // each state its realm colour (theme_pick_health..): every realm's bars its own
+        const color_rgb soul_c = color_to_color_rgb(realm_color(world, e, (theme_pick) theme_pick_soul));
+        const color_rgb health_c = color_to_color_rgb(realm_color(world, e, (theme_pick) theme_pick_health));
+        const color_rgb energy_c = color_to_color_rgb(realm_color(world, e, (theme_pick) theme_pick_energy));
+        const color_rgb mana_c = color_to_color_rgb(realm_color(world, e, (theme_pick) theme_pick_mana));
         // levels
         entity soul = spawn_realm_stat(
             world,

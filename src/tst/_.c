@@ -1,5 +1,6 @@
 // the game's tests: what plays the game, the player (controllers/tst) or the whole of it, by the module it tests
 #include "sky/_.c"
+#include "maps/_.c"
 #include "actions/_.c"
 #include "characters/_.c"
 #include "parts/_.c"
@@ -119,6 +120,7 @@ void zox_tst_menu_music_check(ecs* world) {
 void zox_tsts_zoxel(ecs* world) {
     zox_tsts_npc_clothes(world);
     zox_tsts_zoxel_sky(world);
+    zox_tsts_zoxel_maps(world);
     zox_tsts_zoxel_actions(world);
     zox_tsts_zoxel_characters(world);
     zox_tsts_zoxel_parts(world);

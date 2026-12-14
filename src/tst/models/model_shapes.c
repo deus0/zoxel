@@ -3,17 +3,17 @@
 //  - body parts mirror left to right (solid or not, colours may differ: eyes)
 //  - Chest: no waist pinch, no layer much smaller than the layers above and below it (the belly joined to the ribs)
 //  - Head: a neck at the bottom, centred, narrower than the head, the widest above it; eyes showing on the face
-//  - cokie: chips in it (both shades), standing out from the dough (HueComplement), and crumbs on it
+//  - cookie: chips in it (both shades), standing out from the dough (HueComplement), and crumbs on it
 //  - zoxel's realm content (gam/zoxel/sys: body_parts.c, food.c): a realm of its own on the menus, so a game test
 //    (helpers in src/models/tst/shapes.c)
 //  - logs each model's size and pieces; run: bash bsh/tst.sh model_shapes (models to look at: bash bsh/model.sh <name>)
 byte zox_tst_shapes_stage = 0;
 int zox_tst_shapes_frames = 0;
 entity zox_tst_shapes_realm = 0;
-const char* zox_tst_shapes_needed[] = { "Head", "Chest", "cokie" };
+const char* zox_tst_shapes_needed[] = { "head", "chest", "cookie" };
 #define zox_tst_shapes_needed_count 3
 // mirrored left to right (the realm's body parts that are symmetric on their own, not a left or right limb's)
-const char* zox_tst_shapes_mirrored[] = { "Head", "Chest", "Hips", "Head2", "Chest2" };
+const char* zox_tst_shapes_mirrored[] = { "head", "chest", "hips", "head2", "chest2" };
 #define zox_tst_shapes_mirrored_count 5
 
 byte zox_tst_model_shapes_ready(ecs* world) {
@@ -30,7 +30,7 @@ byte zox_tst_model_shapes_ready(ecs* world) {
         zox_tst_shapes_frames = 0;
         return 0;
     }
-    zox_tst_waiting = "the realm to generate its models (Head, Chest, cokie)";
+    zox_tst_waiting = "the realm to generate its models (Head, Chest, cookie)";
     if (zox_getv(zox_tst_shapes_realm, GenerateRealm)) {
         return 0;
     }
@@ -76,7 +76,7 @@ void zox_tst_model_shapes_check(ecs* world) {
                     zox_tst_check(differ == 0, "model [%s] isn't mirrored left to right, [%i] voxels differ", name, differ);
                 }
             }
-            if (zox_tst_shapes_named(name, "Head")) {
+            if (zox_tst_shapes_named(name, "head")) {
                 // the neck: the bottom layer, centred and narrower than the widest layer
                 int bottom = -1, widest = 0, widest_y = 0, top = -1;
                 int3 middle = { 0, 0, 0 };
@@ -126,7 +126,7 @@ void zox_tst_model_shapes_check(ecs* world) {
                 zox_tst_check(eyes_seen >= 2, "the head's eyes don't show on its face ([%i] voxels)", eyes_seen);
                 zox_tst_check(widest_y - bottom >= height / 3, "the head's widest is at [%i] of [%i] high, not above a neck", widest_y - bottom, height);
             }
-            if (zox_tst_shapes_named(name, "Chest")) {
+            if (zox_tst_shapes_named(name, "chest")) {
                 // each layer's solid voxels, a pinch is a layer under 70% of the smaller of the biggest below and above
                 int areas[256];
                 for (int y = 0; y < g.length; y++) {
@@ -163,7 +163,7 @@ void zox_tst_model_shapes_check(ecs* world) {
                 zox_log("[tst] chest: narrowest layer [%i]%% of the layers around it, at [%i]", worst, worst_y);
                 zox_tst_check(worst >= 70, "the chest pinches to [%i]%% at layer [%i]: its parts don't join", worst, worst_y);
             }
-            if (zox_tst_shapes_named(name, "cokie")) {
+            if (zox_tst_shapes_named(name, "cookie")) {
                 // voxels: 1 dough, 2 crumbs (the dough's second shade), 3 and 4 chips (its complement's two shades)
                 int chips[5] = { 0, 0, 0, 0, 0 };
                 for (int i = 0; i < g.length * g.length * g.length; i++) {

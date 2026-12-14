@@ -65,7 +65,7 @@ byte zox_tst_ui3_overlap_ready(ecs* world) {
         byte ready = 1;
         for (byte i = 0; i < 2; i++) {
             ready &= zox_valid(zox_tst_uo_canvases[i]) && !zox_has(zox_tst_uo_canvases[i], Initialize) &&
-                !zox_has(zox_tst_uo_canvases[i], PreInitialize);
+                !zox_has(zox_tst_uo_canvases[i], PreInitialize) && zox_tst_u3_drawn(world, zox_tst_uo_canvases[i]);
         }
         if (!ready) {
             return 0;

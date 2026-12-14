@@ -1,0 +1,155 @@
+// a realm's colour theme (src/colors/ins/color.c), made at its clear step, before biomes and blocks read it; what each
+//  material is in it (its harmony, lightness and chroma tags): game data, the colours the realm's own
+//  - soil the base, grass across from it, sand near it and light, stone and mortar near grey, petals and ores a third
+//    round: every realm its own hues, the same relations
+typedef struct {
+    entity* harmony;
+    entity* lightness;
+    entity* chroma;
+} theme_pick;
+
+#define theme_pick_soil { &zox_id(ColorBase), &zox_id(ColorMid), &zox_id(ColorMuted) }
+#define theme_pick_grass { &zox_id(ColorComplement), &zox_id(ColorMid), &zox_id(ColorVivid) }
+#define theme_pick_sand { &zox_id(ColorAnalogous), &zox_id(ColorLight), &zox_id(ColorMuted) }
+#define theme_pick_stone { &zox_id(ColorNeutral), &zox_id(ColorMid), &zox_id(ColorMuted) }
+#define theme_pick_obsidian { &zox_id(ColorNeutral), &zox_id(ColorDark), &zox_id(ColorMuted) }
+#define theme_pick_wood { &zox_id(ColorBase), &zox_id(ColorMid), &zox_id(ColorVivid) }
+#define theme_pick_brick { &zox_id(ColorBase), &zox_id(ColorMid), &zox_id(ColorVivid) }
+#define theme_pick_mortar { &zox_id(ColorNeutral), &zox_id(ColorDark), &zox_id(ColorVivid) }
+#define theme_pick_road { &zox_id(ColorNeutral), &zox_id(ColorMid), &zox_id(ColorVivid) }
+#define theme_pick_plant { &zox_id(ColorComplement), &zox_id(ColorDark), &zox_id(ColorVivid) }
+#define theme_pick_petal { &zox_id(ColorTriadic), &zox_id(ColorLight), &zox_id(ColorVivid) }
+#define theme_pick_metal { &zox_id(ColorSplit), &zox_id(ColorDark), &zox_id(ColorMuted) }
+#define theme_pick_water { &zox_id(ColorSplit), &zox_id(ColorMid), &zox_id(ColorVivid) }
+#define theme_pick_oil { &zox_id(ColorAnalogous), &zox_id(ColorDark), &zox_id(ColorMuted) }
+#define theme_pick_glow { &zox_id(ColorAnalogous), &zox_id(ColorLight), &zox_id(ColorVivid) }
+#define theme_pick_magic { &zox_id(ColorTriadic), &zox_id(ColorMid), &zox_id(ColorVivid) }
+#define theme_pick_ore { &zox_id(ColorSplit), &zox_id(ColorLight), &zox_id(ColorVivid) }
+// stats: each its own place round the realm's wheel, vivid (bars, icons, potions)
+#define theme_pick_health { &zox_id(ColorComplement), &zox_id(ColorMid), &zox_id(ColorVivid) }
+#define theme_pick_energy { &zox_id(ColorAnalogous), &zox_id(ColorLight), &zox_id(ColorVivid) }
+#define theme_pick_mana { &zox_id(ColorSplit), &zox_id(ColorMid), &zox_id(ColorVivid) }
+#define theme_pick_soul { &zox_id(ColorTriadic), &zox_id(ColorDark), &zox_id(ColorVivid) }
+#define theme_pick_sky { &zox_id(ColorSplit), &zox_id(ColorLight), &zox_id(ColorMuted) }
+#define theme_pick_ghost { &zox_id(ColorTriadic), &zox_id(ColorLight), &zox_id(ColorMuted) }   // a ghost's streams
+
+// the realm's colour for a material (theme_pick_soil..), white if it has no theme (or the game's, its owner)
+static inline color realm_color(ecs* world, entity realm, const theme_pick pick) {
+    return find_color(world, realm, *pick.harmony, *pick.lightness, *pick.chroma, color_white);
+}
+
+// the ui's style picks from its theme (VR glass, doc/design/ui.md: dark panels three quarters opaque, thin light borders
+//  in the base hue, a selection's border bright): an element style (its tag), its colour (FillColor..), the theme colour's tags, its alpha
+void spawn_zoxel_style_picks(ecs* world) {
+    const entity base = zox_id(ColorBase), analogous = zox_id(ColorAnalogous), complement = zox_id(ColorComplement),
+        split = zox_id(ColorSplit), triadic = zox_id(ColorTriadic), neutral = zox_id(ColorNeutral);
+    const entity dark = zox_id(ColorDark), mid = zox_id(ColorMid), light = zox_id(ColorLight);
+    const entity muted = zox_id(ColorMuted), vivid = zox_id(ColorVivid);
+    const entity fill = zox_id(FillColor), outline = zox_id(OutlineColor), font = zox_id(FontFillColor),
+        font_outline = zox_id(FontOutlineColor), selected_fill = zox_id(SelectedFillColor),
+        selected_outline = zox_id(SelectedOutlineColor), active = zox_id(ActiveColor);
+    spawn_style_pick(world, zox_id(Window), fill, neutral, dark, muted, 191);
+    spawn_style_pick(world, zox_id(Window), outline, base, light, muted, 230);
+    spawn_style_pick(world, zox_id(Header), fill, base, dark, vivid, 191);
+    spawn_style_pick(world, zox_id(Header), outline, base, light, muted, 230);
+    spawn_style_pick(world, zox_id(Header), font, analogous, light, vivid, 172);
+    spawn_style_pick(world, zox_id(Header), font_outline, complement, dark, vivid, 222);
+    spawn_style_pick(world, zox_id(WindowFooter), fill, neutral, dark, vivid, 191);
+    spawn_style_pick(world, zox_id(WindowFooter), outline, base, light, muted, 230);
+    spawn_style_pick(world, zox_id(Button), fill, neutral, dark, muted, 66);
+    spawn_style_pick(world, zox_id(Button), outline, base, light, muted, 150);
+    spawn_style_pick(world, zox_id(Button), font, complement, light, vivid, 172);
+    spawn_style_pick(world, zox_id(Button), font_outline, complement, dark, vivid, 222);
+    spawn_style_pick(world, zox_id(Button), selected_fill, split, mid, muted, 66);
+    spawn_style_pick(world, zox_id(Button), selected_outline, complement, light, vivid, 255);
+    spawn_style_pick(world, zox_id(Button), active, analogous, light, vivid, 172);
+    spawn_style_pick(world, zox_id(ButtonDisabled), fill, neutral, dark, vivid, 40);
+    spawn_style_pick(world, zox_id(ButtonDisabled), font, neutral, mid, muted, 172);
+    spawn_style_pick(world, zox_id(ButtonDisabled), outline, base, mid, muted, 66);
+    spawn_style_pick(world, zox_id(ButtonDisabled), font_outline, complement, dark, vivid, 222);
+    spawn_style_pick(world, zox_id(CloseButton), fill, neutral, dark, muted, 66);
+    spawn_style_pick(world, zox_id(CloseButton), outline, base, mid, muted, 200);
+    spawn_style_pick(world, zox_id(CloseButton), font, neutral, light, muted, 172);
+    spawn_style_pick(world, zox_id(CloseButton), font_outline, neutral, mid, muted, 222);
+    spawn_style_pick(world, zox_id(Frame), fill, neutral, light, muted, 66);
+    spawn_style_pick(world, zox_id(Frame), outline, neutral, dark, muted, 66);
+    spawn_style_pick(world, zox_id(ElementHandle), fill, neutral, mid, vivid, 66);
+    spawn_style_pick(world, zox_id(ElementHandle), outline, neutral, mid, muted, 200);
+    spawn_style_pick(world, zox_id(Tooltip), fill, neutral, dark, muted, 222);
+    spawn_style_pick(world, zox_id(Tooltip), outline, neutral, dark, muted, 222);
+    spawn_style_pick(world, zox_id(Tooltip), font, neutral, light, muted, 222);
+    spawn_style_pick(world, zox_id(Tooltip), font_outline, complement, dark, vivid, 222);
+    // map markers: villagers in the base's neighbour, monsters across the wheel (they stand out), critters plain
+    spawn_style_pick(world, zox_id(MapMarkerVillager), fill, analogous, mid, vivid, 230);
+    spawn_style_pick(world, zox_id(MapMarkerVillager), outline, analogous, dark, muted, 233);
+    spawn_style_pick(world, zox_id(MapMarkerMonster), fill, complement, mid, vivid, 240);
+    spawn_style_pick(world, zox_id(MapMarkerMonster), outline, complement, dark, muted, 233);
+    spawn_style_pick(world, zox_id(MapMarkerCritter), fill, neutral, light, muted, 220);
+    spawn_style_pick(world, zox_id(MapMarkerCritter), outline, neutral, dark, muted, 233);
+    spawn_style_pick(world, zox_id(Element), fill, neutral, dark, muted, 66);
+    spawn_style_pick(world, zox_id(Element), outline, base, mid, muted, 200);
+    spawn_style_pick(world, zox_id(IconOverlay), fill, triadic, mid, vivid, 144);
+    spawn_style_pick(world, zox_id(IconOverlay), outline, neutral, dark, muted, 144);
+}
+
+// the game's own theme (its menus, before a realm), a realm's replacing it as it's made
+#define zoxel_theme_seed 3691
+entity zoxel_theme_owner = 0;
+
+void spawn_zoxel_theme(ecs* world) {
+    zoxel_theme_owner = zox_new();
+    zox_set_unique_name(zoxel_theme_owner, "zoxel_theme");
+    spawn_color_theme(world, zoxel_theme_owner, zoxel_theme_seed);
+    spawn_zoxel_style_picks(world);
+    restyle_from_theme(world, zoxel_theme_owner);
+}
+
+// a realm's theme seed, from its seed
+#define realm_theme_seed(seed) ((seed) + 7919)
+
+// the new realm window shows its realm's look: a theme from the seed it shows (its Seed), restyled by a frame later
+//  (once made, as realm_colors_spawn_system's two steps); the main menu the game's own again
+entity realm_preview_theme_owner = 0;
+
+void realm_preview_restyle(ecs* world, entity owner) {
+    restyle_from_theme(world, owner);
+}
+
+void realm_preview_theme_event(iter* it) {
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(Seed);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_i(Seed, seed);
+        if (!zox_valid(realm_preview_theme_owner)) {
+            realm_preview_theme_owner = zox_new();
+            zox_set_unique_name(realm_preview_theme_owner, "realm_preview_theme");
+        }
+        spawn_color_theme(world, realm_preview_theme_owner, realm_theme_seed(seed->value));
+        delay_event(world, &realm_preview_restyle, realm_preview_theme_owner, 0.01);
+    }
+}
+
+void main_menu_theme_event(iter* it) {
+    zox_sys_world();
+    restyle_from_theme(world, zoxel_theme_owner);
+}
+
+void realm_colors_spawn_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(GenerateRealm);
+    zox_sys_in(Seed);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(GenerateRealm, state);
+        zox_sys_i(Seed, seed);
+        if (state->value == zox_generate_realm_clear) {
+            spawn_color_theme(world, e, realm_theme_seed(seed->value));
+        } else if (state->value == zox_generate_realm_biomes) {
+            restyle_from_theme(world, e);   // its theme made the step before
+        }
+    }
+    zox_sys_on_end();
+} zoxd_system(realm_colors_spawn_system);

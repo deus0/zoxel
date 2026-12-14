@@ -127,59 +127,25 @@ void biome_blocks_system(iter* it) {
         uint variant_shift = 369;
         uint seed_offset = seed_shift;
         lint sky_seed = seed->value + (seed_offset+=seed_shift);
-        sky->value = seed_to_color_rgb_range(
-            sky_seed,
-            (float2) { 0, 360 },
-            (float2) { 30, 70 },
-            (float2) { 30, 70 });
+        const entity realm = zox_get_link(world, e, RealmLink);
+        sky->value = color_to_color_rgb(vary_color(realm_color(world, realm, (theme_pick) theme_pick_sky), sky_seed, 0.3f));
         lint dirt_seed = seed->value + (seed_offset+=seed_shift);
-        color dirt_color = color_rgb_to_color(
-            seed_to_color_rgb_range(
-                dirt_seed,
-                (float2) { 0, 360 },
-                (float2) { 10, 90 },
-                (float2) { 25, 75 }));
+        color dirt_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_soil), dirt_seed, 0.4f);
         lint grass_seed = seed->value + (seed_offset+=seed_shift);
-        color grass_color = color_rgb_to_color(
-            seed_to_color_rgb_range(
-                grass_seed,
-                (float2) { 0, 360 },
-                (float2) { 10, 90 },
-                (float2) { 30, 70 }));
+        color grass_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_grass), grass_seed, 0.4f);
         lint sand_seed = seed->value + (seed_offset+=seed_shift);
-        color sand_color = color_rgb_to_color(
-            seed_to_color_rgb_range(
-                sand_seed,
-                (float2) { 0, 360 },
-                (float2) { 35, 70 },
-                (float2) { 40, 75 }));
+        color sand_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_sand), sand_seed, 0.4f);
         lint stone_seed = seed->value + (seed_offset+=seed_shift);
-        color stone_color = color_rgb_to_color(
-            seed_to_color_rgb_range(stone_seed,
-                (float2) { 0, 360 },
-                (float2) { 15, 45 },
-                (float2) { 30, 60 }));
+        // near grey, tinted a little by the realm's base (its soil) so each realm's stone differs
+        const color stone_grey = realm_color(world, realm, (theme_pick) theme_pick_stone);
+        color stone_color = vary_color(color_mix(stone_grey, realm_color(world, realm, (theme_pick) theme_pick_soil), 0.3f),
+            stone_seed, 0.4f);
         lint wood_seed = seed->value + (seed_offset+=seed_shift);
-        color wood_color = color_rgb_to_color(
-            seed_to_color_rgb_range(
-                wood_seed,
-                (float2) { 0, 360 },
-                (float2) { 10, 90 },
-                (float2) { 20, 50 }));
+        color wood_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_wood), wood_seed, 0.4f);
         lint road_seed = seed->value + (seed_offset+=seed_shift);
-        color road_color = color_rgb_to_color(
-            seed_to_color_rgb_range(
-                road_seed,
-                (float2) { 0, 360 },
-                (float2) { 10, 40 },
-                (float2) { 20, 50 }));
+        color road_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_road), road_seed, 0.4f);
         lint flowers_seed = seed->value + (seed_offset+=seed_shift);
-        color flowers_color = color_rgb_to_color(
-            seed_to_color_rgb_range(
-                flowers_seed,
-                (float2) { 0, 360 },
-                (float2) { 10, 90 },
-                (float2) { 30, 70 }));
+        color flowers_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_plant), flowers_seed, 0.4f);
         {
             entity model = spawn_model_soil(
                 world,
@@ -188,7 +154,7 @@ void biome_blocks_system(iter* it) {
                 dirt_seed,
                 dirt_color,
                 0.44f,
-                vox_type_soil);
+                block_graph_soil);
             entity block = spawn_realm_block_solid(
                 world,
                 prefab_block_baked,
@@ -212,7 +178,7 @@ void biome_blocks_system(iter* it) {
                 sand_seed,
                 sand_color,
                 0.14f,
-                vox_type_sand);
+                block_graph_sand);
             entity block = spawn_realm_block_solid(
                 world,
                 prefab_block_baked,
@@ -270,11 +236,12 @@ void biome_blocks_system(iter* it) {
             zox_setv(block, BlockHealth,
                 ((float2) { 4, 8 }));
         }
-        // Leaves, a tree's canopy: a dark noisy green of the biome's grass and wood
+        // Leaves, a tree's canopy: a dark noisy shade of the realm's plant colour
         //  (its seed from wood's, so the other blocks' seeds stay as they were)
         {
             const lint leaves_seed = wood_seed + 7771;
-            const color leaves_color = color_mix(grass_color, wood_color, 0.25f);
+            // the realm's plant colour (grass's hue, darker): mixing grass with wood (across the wheel) greyed it
+            const color leaves_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_plant), leaves_seed, 0.4f);
             entity model = spawn_model_soil(
                 world,
                 "leaves",
@@ -282,7 +249,7 @@ void biome_blocks_system(iter* it) {
                 leaves_seed,
                 leaves_color,
                 0.6f,
-                vox_type_soil);
+                block_graph_leaves);
             entity block = spawn_realm_block_solid(
                 world,
                 prefab_block_baked,
@@ -342,7 +309,7 @@ void biome_blocks_system(iter* it) {
         }
         // Grass Model
         {
-            byte max_depth = block_depth_limits.y;
+            byte max_depth = block_model_depth();
             color weed_color = color_mix(grass_color, stone_color, 0.8f);
             byte grass_color_mutation = 15;
             // create model group for grass
@@ -385,12 +352,12 @@ void biome_blocks_system(iter* it) {
         }
         // Dirt Piles on ground
         {
-            byte max_depth = block_depth_limits.y;
+            byte max_depth = block_model_depth();
             entity model = spawn_model_lods_generated(
                 world,
                 e,
                 "debris",
-                vox_type_rubble,
+                block_graph_debris,
                 dirt_color,
                 max_depth,
                 dirt_seed);
@@ -412,12 +379,12 @@ void biome_blocks_system(iter* it) {
         // A noisey block
         {
             char* block_name = "decayed";
-            byte max_depth = block_depth_limits.y;
+            byte max_depth = block_model_depth();
             entity model = spawn_model_lods_generated(
                 world,
                 e,
                 block_name,
-                vox_type_noisey,
+                block_graph_noisey,
                 dirt_color,
                 max_depth,
                 dirt_seed);
@@ -438,15 +405,18 @@ void biome_blocks_system(iter* it) {
         // Biome Flora
         {
             char* block_name = "stalks";
-            byte max_depth = block_depth_limits.y;
+            byte max_depth = block_model_depth();
             entity model = spawn_model_lods_generated(
                 world,
                 e,
                 block_name,
-                vox_type_flowers,
+                block_graph_flowers,
                 flowers_color,
                 max_depth,
                 flowers_seed);
+            // its petals' hue the realm's (the hue node, models/sys/block_patterns.c)
+            zox_setv(model, SecondaryColor, vary_color(realm_color(world, realm, (theme_pick) theme_pick_petal),
+                flowers_seed + 1, 0.4f));
             entity texture_model = model;
             entity block = spawn_realm_block_model(
                 world,

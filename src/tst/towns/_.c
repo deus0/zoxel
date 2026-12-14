@@ -2,6 +2,7 @@
 #include "town_maps.c"
 #include "town_furniture.c"
 #include "aesthetic.c"
+#include "view_home.c"
 
 void zox_tsts_zoxel_towns(ecs* world) {
     zox_tst_add("town_maps", zox_tst_town_maps_ready, zox_tst_town_maps_check, 120);
@@ -31,4 +32,7 @@ void zox_tsts_zoxel_towns(ecs* world) {
     zox_tst_set_app("aesthetic_particles");
     zox_tst_set_tool("aesthetic_town");        // the readme screenshots (bsh/tools/view_town.sh)
     zox_tst_set_tool("aesthetic_particles");   // bsh/tools/view_particles.sh
+    zox_tst_add("view_home", zox_tst_view_home_ready, zox_tst_view_home_check, 240);
+    zox_tst_set_app("view_home");
+    zox_tst_set_tool("view_home");
 }

@@ -76,12 +76,15 @@ byte zox_tst_navigator_ready(ecs* world) {
     switch (zox_tst_nav2_stage) {
         case 1:
             zox_tst_waiting = "Y opening the game menus";
-            // a first touch (the stick) switches the player to the gamepad, then Y
+            // a first touch (the stick) switches the player to the gamepad, then Y once its body's made
             {
                 static int moded = 0;
                 if (!moded) {
                     zox_tst_pad_stick = (float2) { 0, (f % 20) < 4 ? 0.5f : 0 };
-                    if (zox_getv(player, DeviceMode) == zox_device_mode_gamepad) {
+                    // its body made first (the mirror shows it: with no mesh yet it doesn't open)
+                    const entity skeleton = get_skeleton(world, get_linked_character(world, player));
+                    if (zox_getv(player, DeviceMode) == zox_device_mode_gamepad && zox_valid(skeleton) &&
+                        zox_valid(zox_get_link(world, skeleton, ActiveMesh))) {
                         moded = f;
                     }
                     return f > 600;

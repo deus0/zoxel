@@ -220,7 +220,7 @@ void zox_tst_town_homes_check(ecs* world) {
             const byte2 s = zox_getv(homes[a], HomeSize);
             outside += c.x - s.x / 2 < tc.x - ts.x / 2 || c.x + s.x / 2 > tc.x + ts.x / 2 ||
                 c.y - s.y / 2 < tc.y - ts.y / 2 || c.y + s.y / 2 > tc.y + ts.y / 2;
-            peaked += zox_getv(homes[a], HomeStyle);
+            peaked += home_type(zox_getv(homes[a], HomeStyle))->peaked;
             // off the square, a road from its door
             on_square += abs(c.x - tc.x) <= s.x / 2 + town_square_half && abs(c.y - tc.y) <= s.y / 2 + town_square_half;
             const TownHome h = town_home(world, homes[a]);
@@ -363,7 +363,7 @@ void zox_tst_block_table_check(ecs* world) {
 // tst: home_foundations, homes stand level on their ground (towns/fun/home.c): the ground under them levelled to
 //  their floor (the terrain at their middle), steps a block at a time from their doors
 //  - each home in full detail chunks (near the player): inside, its floor block is solid and the room over it air or
-//    furniture (its beds)
+//    furniture (its beds, tables, stairs)
 void zox_tst_home_foundations_setup() {
     terrain_lod_near = 3;
     zox_settings_set_by_args("Near RD");
@@ -379,6 +379,8 @@ void zox_tst_home_foundations_check(ecs* world) {
     const int door_id = zox_tst_block_id(world, realm, zox_id(BlockDoor));
     const int bed_id = zox_tst_block_id(world, realm, zox_id(BlockBed));
     const int filler_id = zox_tst_block_id(world, realm, zox_id(BlockFiller));
+    const int table_id = zox_tst_block_id(world, realm, zox_id(BlockTable));
+    const int stairs_id = zox_tst_block_id(world, realm, zox_id(BlockStairs));
     const float3 player = float3_divide_float(zox_getv(character, Position3D), zox_getv(terrain, BlockScale));
     const entity region = zox_tst_player_region(world);
     TerrainHeights heights;
@@ -409,7 +411,7 @@ void zox_tst_home_foundations_check(ecs* world) {
                 for (int z = h.center.y - h.half.y + 1; z < h.center.y + h.half.y; z++) {
                     floors_wrong += terrain_voxel_at(world, terrain, (int3) { x, floor + 1, z }) == 0;
                     const int room = terrain_voxel_at(world, terrain, (int3) { x, floor + 2, z });
-                    const int filled = room > 0 && room != bed_id && room != filler_id;
+                    const int filled = room > 0 && room != bed_id && room != filler_id && room != table_id && room != stairs_id;
                     rooms_filled += filled;
                     if (filled && rooms_logged++ < 12) {
                         const TownShape shape = town_shape_of(world, towns[t]);
