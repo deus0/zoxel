@@ -104,9 +104,9 @@ static int xr_setup_session(void) {
     return 1;
 }
 
-// the display's refresh rate: the highest offered up to xr_refresh_rate_max (90 on a Quest 3, its default is 72)
+// the display's refresh rate: the highest offered (120 on a Quest 3, its default is 72), the game draws as fast as it
+//  can, paced by the display as vsync is (xrWaitFrame)
 //  - XR_FB_display_refresh_rate, where the runtime has it; otherwise the runtime's own rate
-#define xr_refresh_rate_max 90.0f
 
 static void xr_setup_refresh_rate() {
     PFN_xrEnumerateDisplayRefreshRatesFB enumerate = NULL;
@@ -123,7 +123,7 @@ static void xr_setup_refresh_rate() {
     }
     float best = 0;
     for (uint32_t i = 0; i < count; i++) {
-        if (rates[i] <= xr_refresh_rate_max && rates[i] > best) {
+        if (rates[i] > best) {
             best = rates[i];
         }
     }
