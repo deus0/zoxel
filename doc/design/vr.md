@@ -34,6 +34,10 @@
 - the head's ray doesn't run while a hand is tracked; it's the fallback with none (a gamepad, controllers lost)
 - the player's own uis (menus, their tooltips, the action bar) draw over the world, never hidden by a wall nearer
   than them (a small room); uis placed in the world (npc names, speech) hide behind walls
+- a ray on both picks the player's own ui (it's drawn over), never an npc's name or marker nearer than it
+- talking: the dialogue sits fixed over the npc's head, facing the player, not ahead of the view (following the head it
+  orbited, its buttons hard to point at); the npc's name label and marker rise over it while it's open, back down
+  after; the rays stay the input, the navigator stays as it was
 - the action bar: small and close, just under the view (a third of a metre ahead), following the head
 - the FPS setting's display (debugging on the headset): small, at the view's top right half a metre ahead, following
   the head, toggled as on desktop (the setting, z)
