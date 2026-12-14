@@ -20,8 +20,19 @@ static void click_file_window_folder(ecs* world, ClickEventData event) {
     click_file_window_row(world, event, 1);
 }
 
+// a file selected; a .graph also loaded and opened (a new graph each click, saved over its file by its menu's save)
 static void click_file_window_file(ecs* world, ClickEventData event) {
+    char path[sizeof(((FolderPath*) 0)->value)];   // before the row's respawned
+    snprintf(path, sizeof(path), "%s", zox_get(event.clicked, FolderPath)->value);
+    const entity canvas = zox_get_parent_by_id(world, event.clicked, zox_id(Canvas));
     click_file_window_row(world, event, 0);
+    const char* dot = strrchr(path, '.');
+    if (dot && !strcmp(dot, ".graph") && canvas) {
+        const entity graph = load_nodegraph(world, 0, path);
+        if (graph) {
+            editor_open_graph(world, event.clicker, canvas, graph);
+        }
+    }
 }
 
 static void spawn_file_window_row(

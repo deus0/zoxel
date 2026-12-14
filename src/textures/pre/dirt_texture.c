@@ -3,5 +3,6 @@ entity spawn_texture_dirt(ecs *world, entity p, int seed, color fill_color) {
     zox_name("texture");
     zox_set(e, Seed, { seed });
     zox_set(e, FillColor, { fill_color });
+    set_texture_graph(world, e, texture_mode == zox_texture_mode_graybox ? texture_graph_graybox : texture_graph_noise);
     return e;
 }

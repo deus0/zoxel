@@ -4,6 +4,7 @@
 #include "label.c"
 
 entity prefab_inspector;
+entity prefab_nodegraph_window;
 entity prefab_hierarchy;
 entity prefab_files;
 entity prefab_button_hierarchy;
@@ -21,7 +22,7 @@ void prefab_add_active_state(ecs* world, entity e, color active) {
 entity spawn_prefab_button_hierarchy(ecs* world, entity p) {
     zox_prefab_child(p);
     zox_prefab_name("button_hierarchy");
-    prefab_add_active_state(world, e, active_outline);
+    prefab_add_active_state(world, e, style_active(world, zox_id(Button)));
     return e;
 }
 
@@ -29,6 +30,7 @@ void spawn_prefabs_editor(ecs* world) {
     prefab_hierarchy = spawn_prefab_hierarchy(world, prefab_window_textured);
     prefab_files = spawn_prefab_files(world, prefab_window_textured);
     prefab_inspector = spawn_prefab_inspector(world, prefab_window_textured);
+    prefab_nodegraph_window = spawn_prefab_nodegraph_window(world, prefab_window_textured);
     prefab_button_hierarchy = spawn_prefab_button_hierarchy(world, prefab_button);
     prefab_game_debug_label = spawn_prefab_game_debug_label(world, prefab_label2t);
 }

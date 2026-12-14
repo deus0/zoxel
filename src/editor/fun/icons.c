@@ -1,5 +1,5 @@
 // The editor windows' header icons, drawn here as pixels (white on clear, like the fold arrows)
-enum { editor_icon_hierarchy, editor_icon_inspector, editor_icon_files, editor_icons_count };
+enum { editor_icon_hierarchy, editor_icon_inspector, editor_icon_files, editor_icon_nodegraph, editor_icons_count };
 static entity editor_icons[editor_icons_count];
 
 // is pixel x, y (from the bottom left, of a 15 square) lit in the icon
@@ -20,6 +20,13 @@ static byte editor_icon_pixel(int icon, int x, int y) {
             return 0;
         }
         return (x >= 1 && x <= 2) || (x >= 5 && x <= 13 - (row / 4) * 3);
+    }
+    if (icon == editor_icon_nodegraph) {
+        // two boxes, a line from the first to the second
+        const byte first = x >= 1 && x <= 5 && top >= 2 && top <= 6;
+        const byte second = x >= 9 && x <= 13 && top >= 8 && top <= 12;
+        const byte line = (top == 4 && x >= 6 && x <= 7) || (x == 7 && top >= 4 && top <= 10) || (top == 10 && x == 8);
+        return first || second || line;
     }
     // a folder: its tab, then its body
     const byte tab = top >= 2 && top <= 3 && x >= 1 && x <= 6;

@@ -16,18 +16,13 @@ void tilemap_generation_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TilemapSize);
-    zox_sys_out(GenerateTexture);
     zox_sys_out(TextureSize);
     zox_sys_out(TextureData);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TilemapSize, map_size);
-        zox_sys_o(GenerateTexture, generate);
         zox_sys_o(TextureSize, size);
         zox_sys_o(TextureData, data);
-        if (generate->value != zox_generate_texture_run) {
-            continue;
-        }
         if (!map_size->value.x) {
             zox_loge("Invalid Textures for Tilemap");
             continue;
@@ -63,10 +58,7 @@ void tilemap_generation_system(iter* it) {
                 first_texture = texture;
             }
             // NOTE: THese are the texture_file entities
-            if (!zox_has(texture, GenerateTexture)) {
-                continue;
-            }
-            if (zox_getv(texture, GenerateTexture)) {
+            if (texture_generating(world, texture)) {
                 if (dbg_log) {
                     zox_log("Tilemap still generating...");
                 }
@@ -121,7 +113,8 @@ void tilemap_generation_system(iter* it) {
             }
             tilemap_blit(data->value, size->value, tilemap_position, texture_data->value, texture_size);
         }
-        generate->value = zox_generate_texture_uvs;
+zox_remove(e, GenerateTilemap);     // its uvs next (blocks), still Generating
+        zox_add(e, GenerateTilemapUVs);
         zox_add(e, TextureDirty);
         if (dbg_log) {
             zox_log("Tilemap Generated!");

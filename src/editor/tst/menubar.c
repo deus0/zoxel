@@ -20,11 +20,11 @@ static byte zox_tst_editor_menubar_ready(ecs* world) {
     const entity4 docks = docks_find(world, editor_canvas);
     const entity bar = docks.w;
     const ordered_children menus = zox_get_ordered_children(world, bar);
-    if (!bar || menus.length != 4) {
-        zox_tst_waiting = "the four docked editor menus";
+    if (!bar || menus.length != 5) {
+        zox_tst_waiting = "the five docked editor menus";
         return 0;
     }
-    const entity window = menus.value[2];
+    const entity window = menus.value[3];
     const entity hierarchy = item_list_item_at(world, window, 0);
     const entity tick = zox_get_child_by_id(world, hierarchy, zox_id(ItemListTick));
     const entity dock = zox_get_child_by_id(world, editor_canvas, zox_id(HierarchyUI));
@@ -47,14 +47,14 @@ static byte zox_tst_editor_menubar_ready(ecs* world) {
         zox_tst_check(!dock && !zox_getv(hierarchy, ItemListChecked), "Hierarchy item did not close and untick the window");
         zox_tst_click(world, dbg_player, window);
         zox_tst_editor_menu_item_click(world, hierarchy);
-    } else {
+    } else if (step == 3) {
         zox_tst_check(dock && zox_getv(hierarchy, ItemListChecked), "Hierarchy item did not open and tick the window");
         const entity close = zox_get_child_by_id_recursive(world, dock, zox_id(CloseButton));
         zox_tst_click(world, dbg_player, close);
         zox_tst_click(world, dbg_player, window);
         zox_tst_check(!zox_valid(dock) && !zox_getv(hierarchy, ItemListChecked) && is_zext(zox_get(tick, TextData), ""),
             "the hierarchy close button left its item ticked");
-        const entity edit = menus.value[1];
+        const entity edit = menus.value[2];
         zox_tst_click(world, dbg_player, edit);
         const entity undo = item_list_item_at(world, edit, 0);
         const int descendants = zox_tst_count_descendants(world, editor_canvas);
@@ -62,6 +62,28 @@ static byte zox_tst_editor_menubar_ready(ecs* world) {
         zox_tst_check(zox_has(undo, ItemListDisabled) && zox_getv(undo, ClickDisabled) &&
             item_list_is_open(world, edit) && zox_tst_count_descendants(world, editor_canvas) == descendants,
             "disabled Undo reacted to a click");
+        // New > Graph: a graph, opened, selected (the inspector's target, its hierarchy row highlighted)
+        const entity new = menus.value[1];
+        zox_tst_click(world, dbg_player, new);
+        zox_tst_editor_menu_item_click(world, item_list_item_at(world, new, 0));
+    } else {
+        const entity inspector = get_canvas_inspector(world, editor_canvas);
+        const entity graph = inspector ? zox_getv(inspector, Target) : 0;
+        const entity view = get_canvas_nodegraph_window(world, editor_canvas);
+        const entity list = dock ? get_editor_window_list(world, dock) : 0;
+        entity row = 0;
+        entity rows[UINT8_MAX + 1];
+        const int count = list ? get_list_children_ordered(world, list, rows, UINT8_MAX + 1) : 0;
+        for (int i = 0; i < count && !row; i++) {
+            row = zox_get_link(world, rows[i], RowTargetLink) == graph && zox_getv(rows[i], ActiveState) ? rows[i] : 0;
+        }
+        if (!zox_valid(graph) || !view || !row) {
+            zox_tst_waiting = !zox_valid(graph) ? "New > Graph's graph inspected" : !view ? "New > Graph's graph opened" :
+                "New > Graph's graph highlighted in the hierarchy";
+            return 0;
+        }
+        zox_tst_check(zox_has(graph, NodeGraph) && zox_getv(view, Target) == graph,
+            "New > Graph opened something else");
         return 1;
     }
     step++;

@@ -1,16 +1,95 @@
 zox_tag(Model);
+zox_tag(PinSource);     // pin roles of model nodes: a wfc's source, a hollow fill's cutout
+zox_tag(PinCutout);
 zox_tag(VoxFile);
 zox_tag(ModelGroup);
-zox_tag(HueComplement);    // a colors node: its colour the complement of the model's first (seeded hue, contrast)
+zox_tag(HueComplement);    // a colors node: its colour the complement of the model's first (seeded hue, contrast); a
+                           //  tint node: the vox's Color's (sys/block.c block_node_tint)
 zox_tag(ModelCharacter);
 zox_tag(BakeModel);
-zox_tag(ModelRun);
+// a model node's kind (set_model_node_kind): its process's events and systems filter on it
+zox_tag(ModelColorsNode);
+zox_tag(ModelFillNode);         // an ellipsoid in each box of its "shape" input
+zox_tag(ModelPaintNode);
+zox_tag(ModelSizeNode);
+zox_tag(ModelBoxNode);          // a fill as a box from a corner, voxel 0 cuts air (a shirt's neck)
+zox_tag(ModelSprinkleNode);     // Count seeded dots of its voxel in the air on a surface (crumbs, sprinkles)
+zox_tag(ModelSpeckleNode);      // Count seeded spots painted on a surface (chocolate chips, freckles)
+zox_tag(ModelWfcNode);          // a new model from a source model's patches (wave function collapse: eve/wfc.c, sys/wfc.c)
+zox_tag(ModelEndNode);
+zox_tag(ModelMutateNode);       // the model's colours mutated by its seed (eve/mutate.c)
+zox_tag(ModelTracesNode);       // Count circuit traces of its voxel over the model's surface (eve/traces.c)
+zox_tag(ModelLedsNode);         // lights chasing along the box's 12 edges, a step a frame (eve/leds.c)
+zox_tag(ModelRuneNode);         // a seeded rune on its core through each face's middle, on active frames (eve/rune.c)
+zox_tag(ModelHollowNode);       // a box in MaskOctree, its visible inside cut away leaving NodeThickness
+zox_tag(ModelFillShapeNode);    // fill boxes from its "shape" input, a Shape3Union or scaled shape output
+zox_tag(ModelShapeNode);        // makes a box shape (its "position" and "size" inputs) for its "shape" output (eve/shape.c)
+// a block's (sys/block.c, doc/plans/block_vox_nodes.md): its vox's settings, its palette's layout
+zox_tag(ModelShadesNode);       // the palette: VoxUniqueColors shades of Color (VoxColorRange), the fracture dark
+zox_tag(ModelVoronoiNode);      // VRegions seeded regions, their borders the dark (voronoi3)
+zox_tag(ModelNoiseNode);        // a random shade per voxel, not the dark (vnoise3)
+zox_tag(ModelOutlineNode);      // the cube's 12 edges black (vox_outlines)
+zox_tag(ModelRampNode);         // the palette: Count brightening steps of Color (sand)
+zox_tag(ModelErodeNode);        // air eaten 1 to 5 deep into every side but the bottom (vnoise3_spray_side)
+zox_tag(ModelDarkNode);         // the palette's dark the vox's SecondaryColor (bricks' mortar)
+zox_tag(ModelCellsNode);        // a grid of cells (CellGrid), gaps and chipped edges the dark, rows staggered (bricks)
+zox_tag(ModelRingsNode);        // rings about the y axis in the shades' lower half, brighter and darker by turns (wood)
+zox_tag(ModelBandNode);         // a shell on the 4 sides in the shades' upper half, darkened, streaked (wood's bark)
+zox_tag(ModelFieldNode);        // waves through the cube, a voxel's height on the palette (sand)
+zox_tag(ModelLayerNode);        // a band of random shades over the top (a grass top)
+zox_tag(ModelBorderNode);       // the latest shades' voxels next to another layer above or below: their dark (a seam)
+zox_tag(ModelTuftsNode);        // RubbleCount seeded stalks up to RubbleHeight (grass: build_vox_tufts)
+zox_tag(ModelFallNode);         // its voxels fall: dropped, then slid off heaps' edges till they settle (debris)
+zox_tag(ModelRubbleNode);       // piles of small stones on the floor, chips around them (rubble, debris)
+zox_tag(ModelGrowthRingsNode);  // rings about the y axis, light wood and a dark line by turns, wavering (wood's ends)
+zox_tag(ModelBarkNode);         // bark shades added, a shell on the 4 sides of plates and vertical grooves (wood)
+zox_tag(ModelStrataNode);       // bands across the cube a shade lighter or darker (rock, earth)
+zox_tag(ModelPebblesNode);      // Count stones, a greyed lighter colour added, darker rims (ShadeSecondary: of SecondaryColor)
+zox_tag(ModelRootsNode);        // Count thin dark roots down from the top (dirt under grass)
+zox_tag(ModelSunNode);          // lit from above: the top lighter, the bottom darker, under air lighter
+zox_tag(ModelGrainNode);        // each voxel a shade up or down at random (fine grain)
+zox_tag(ModelVeinsNode);        // veins of the latest shades wandering over the faces, more, longer, glinting for a rarer
+                                //  vox (rarity_level: an ore's)
+zox_tag(ShadeSorted);           // a shades node: its shades darkest first, all of them in its range
+zox_tag(ShadeSecondary);        // a shades node: of the vox's SecondaryColor (a grass block's soil)
+// furniture's (a bed, a door, a lamp, a chest): a palette colour a node, a box a node
+zox_tag(ModelTintNode);         // a colour: the vox's Color times its Brightness (HueComplement: the wood's complement)
+zox_tag(ModelSwatchNode);       // a colour: its own Color
+zox_tag(ModelBlockBoxNode);     // a box of NodeVoxel, Shape3Position and Shape3Size in u (a 16th of a block)
+zoxc_byte(NodeBlocks);          // a block box node's cube: its blocks a side (1 if none: a bed's 2, a lamp's 4)
+zoxc_byte(NodeGlow);            // a tint, swatch or shades node: its colours' glow (ColorGlows)
+zox_tag(EndCubeSize);           // an end node: its vox's ChunkSize the whole cube, not its voxels' bounds (furniture
+                                //  sits in its cube's low corner, its mesh placed by the cube)
+zox_tag(ModelHueNode);          // the shades' upper half a hue of its own, each shade near it (flowers' petals)
+zox_tag(ModelStemsNode);        // stems up from the bottom in the shades' lower half, tops in the upper (flowers)
+zox_tag(GenerateWfc);       // a model's wfc to do, its run waiting for it (sys/stack.c, sys/wfc.c)
+#define model_run_values_max 4
+#define model_run_shapes_max 4
+typedef struct {
+    entity pin;                 // a create shape node's output
+    byte3 position, size;
+} ModelRunShape;
+typedef struct {
+    entity graph;
+    lint seed;                  // its random state, 0 till a node seeds it from its model's
+    byte step;                  // its next step: it goes on from it after a wfc (GenerateWfc) or past a frame's budget
+    byte waiting;               // its step before a wfc, its snapshot (a preview's) taken once it's done
+    byte palette;               // its palette nodes set: range, dark (model_run_has_range, model_run_has_dark: sys/block.c)
+    byte2 range;
+    byte dark;
+    byte count;
+    StackValue values[model_run_values_max];    // its own values by name ("size": its size node's), not its graph's
+    byte shapes_count;
+    ModelRunShape shapes[model_run_shapes_max];
+} ModelRun;                 // a model's graph run by its stack (sys/stack.c), on the model till it's done
+zoxc_custom(ModelRun);
+zox_tag(ModelGraph);        // a model graph (spawn_model_graph): it can be previewed (eve/snapshot.c)
 zox_tag(SameXZ);
 zox_tag(SameXY);
-zoxc_byte3(ModelSize);
 zoxc_float6(ModelRatio);
 zoxc_byte(EyeRidge);
 zoxc_byte3(EyeSize);
+zoxc_byte3(CellGrid);         // a cells node's cells across the block on each axis (bricks 4, 8, 4)
 zoxc_byte(PlaceType);
 zoxc_byte(NodeVoxel);
 zoxc_byte(NodeThickness);
@@ -29,7 +108,6 @@ zox_tag(ModelActive);         // a frame of an animation shown while its block i
 zox_tag(ActiveModelLink);     // a block's model while it's on (its chunk's ActiveOctree), its ModelLink while off
 zox_tag(ModelAnimated);       // a block (and its block voxes) whose models are VoxAnimations (vodes3 animate)
 // voxes
-zoxc_byte(VoxType);
 zoxc_byte(RubbleHeight);
 zoxc_byte(VoxUniqueColors);
 zoxc_int(RubbleCount);
@@ -48,17 +126,71 @@ void zox_components_models(ecs* world) {
     zoxd_tag(SettingTerrainRes);
 
     zoxd_tag(Model);
+    zoxd_tag(PinSource);
+    zoxd_tag(PinCutout);
     zoxd_tag(ModelGroup);
     zoxd_tag(HueComplement);
     zoxd_tag(ModelCharacter);
     zoxd_tag(BakeModel);
-    zoxd_tag(ModelRun);
+    zoxd_tag(ModelColorsNode);
+    zoxd_tag(ModelFillNode);
+    zoxd_tag(ModelPaintNode);
+    zoxd_tag(ModelSizeNode);
+    zoxd_tag(ModelBoxNode);
+    zoxd_tag(ModelSprinkleNode);
+    zoxd_tag(ModelSpeckleNode);
+    zoxd_tag(ModelWfcNode);
+    zoxd_tag(ModelEndNode);
+    zoxd_tag(ModelMutateNode);
+    zoxd_tag(ModelTracesNode);
+    zoxd_tag(ModelLedsNode);
+    zoxd_tag(ModelRuneNode);
+    zoxd_tag(ModelHollowNode);
+    zoxd_tag(ModelFillShapeNode);
+    zoxd_tag(ModelShapeNode);
+    zoxd_tag(ModelShadesNode);
+    zoxd_tag(ModelVoronoiNode);
+    zoxd_tag(ModelNoiseNode);
+    zoxd_tag(ModelOutlineNode);
+    zoxd_tag(ModelRampNode);
+    zoxd_tag(ModelErodeNode);
+    zoxd_tag(ModelFieldNode);
+    zoxd_tag(ModelDarkNode);
+    zoxd_tag(ModelCellsNode);
+    zoxd_tag(ModelRingsNode);
+    zoxd_tag(ModelBandNode);
+    zoxd_tag(ModelLayerNode);
+    zoxd_tag(ModelBorderNode);
+    zoxd_tag(ModelTuftsNode);
+    zoxd_tag(ModelFallNode);
+    zoxd_tag(ModelRubbleNode);
+    zoxd_tag(ModelGrowthRingsNode);
+    zoxd_tag(ModelBarkNode);
+    zoxd_tag(ModelStrataNode);
+    zoxd_tag(ModelPebblesNode);
+    zoxd_tag(ModelRootsNode);
+    zoxd_tag(ModelSunNode);
+    zoxd_tag(ModelGrainNode);
+    zoxd_tag(ModelVeinsNode);
+    zoxd_tag(ShadeSorted);
+    zoxd_tag(ShadeSecondary);
+    zoxd_tag(ModelTintNode);
+    zoxd_tag(ModelSwatchNode);
+    zoxd_tag(ModelBlockBoxNode);
+    zoxd_byte(NodeBlocks);
+    zoxd_byte(NodeGlow);
+    zoxd_tag(EndCubeSize);
+    zoxd_tag(ModelHueNode);
+    zoxd_tag(ModelStemsNode);
+    zoxd_tag(GenerateWfc);
+    zoxd(ModelRun);
+    zoxd_tag(ModelGraph);
     zoxd_tag(SameXZ);
     zoxd_tag(SameXY);
-    zoxd_byte3(ModelSize);
     zoxd_float6(ModelRatio);
     zoxd_byte(EyeRidge);
     zoxd_byte3(EyeSize);
+    zoxd_byte3(CellGrid);
     zoxd_byte(PlaceType);
     zoxd_byte(NodeVoxel);
     zoxd_byte(NodeThickness);
@@ -75,7 +207,6 @@ void zox_components_models(ecs* world) {
     zoxd_nf_link(ActiveModelLink);
     zoxd_tag(ModelAnimated);
     // TODO: Voxes
-    zoxd_byte(VoxType);
     zoxd_byte(RubbleHeight);
     zoxd_byte(VoxUniqueColors);
     zoxd_byte(VRegions);

@@ -2,12 +2,12 @@
 //  - how many depths past a block's it is
 static inline byte block_model_extra_depth(ecs* world, entity model) {
     const byte depth = zox_valid(model) && zox_has(model, MaxRenderDepth) ? zox_getv(model, MaxRenderDepth) : 0;
-    return depth > block_depth_limits.y ? depth - block_depth_limits.y : 0;
+    return depth > block_model_depth() ? depth - block_model_depth() : 0;
 }
 
 //  - its render depth: the chunk's shifted by its extra depths, so it keeps a block's detail (the same voxels a block)
 static inline byte block_model_render_depth(ecs* world, entity model, byte render_depth) {
-    return render_depth <= block_depth_limits.y ? render_depth + block_model_extra_depth(world, model) : render_depth;
+    return render_depth <= block_model_depth() ? render_depth + block_model_extra_depth(world, model) : render_depth;
 }
 
 entity spawn_block_vox_instanced(

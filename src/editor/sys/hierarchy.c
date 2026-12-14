@@ -4,6 +4,8 @@ typedef struct {
     entity list;
     entity root;
     entity anchor;
+    entity selected;    // the inspector's target: its row highlighted
+    int selected_index;
     char search[input_field_max_length + 2];
     byte search_type;
     int index;
@@ -51,13 +53,17 @@ static byte hierarchy_walk_tree(ecs* world, HierarchyWalk* walk, entity e, int d
         if (e == walk->anchor) {
             walk->anchor_index = index;
         }
+        if (e == walk->selected) {
+            walk->selected_index = index;
+        }
         if (walk->page && index >= walk->start) {
             if (!walk->first) {
                 walk->first = e;
             }
             const entity row = walk->page->slots[walk->page->filled];
-            if (zox_has(row, ActiveState) && zox_getv(row, ActiveState) && e != zox_get_link(world, row, RowTargetLink)) {
-                zox_setv(row, ActiveState, 0);
+            const byte active = e == walk->selected;    // set on a new slot too (its ActiveState isn't there to read yet)
+            if (active || (zox_has(row, ActiveState) && zox_getv(row, ActiveState))) {
+                zox_setv(row, ActiveState, active);
                 zox_add(row, ActiveStateDirty);
             }
             zox_setv(row, ListIndent, searching ? 0 : int_min(depth, UINT8_MAX));
@@ -100,11 +106,14 @@ static void hierarchy_walk(ecs* world, HierarchyWalk* walk) {
 }
 
 static HierarchyWalk hierarchy_walk_begin(ecs* world, entity window, entity list) {
+    const entity inspector = get_canvas_inspector(world, zox_get_parent_by_id(world, window, zox_id(Canvas)));
     HierarchyWalk walk = {
+        .selected = inspector ? zox_getv(inspector, Target) : 0,
         .list = list,
         .root = zox_getv(window, Target),
         .anchor = zox_get_link(world, list, ListStartLink),
         .anchor_index = -1,
+        .selected_index = -1,
     };
     window_search_get(world, window, walk.search, sizeof(walk.search), &walk.search_type);
     return walk;
@@ -212,7 +221,19 @@ static void hierarchy_spawn_event(iter* it) {
         HierarchyWalk walk = hierarchy_walk_begin(world, window, list);
         hierarchy_walk(world, &walk);
         const int count = walk.index;
+        const byte scrolled = zox_has(list, ListScrollRows) || zox_has(list, ListScrollFraction);
         walk.start = virtual_list_start(world, list, count, walk.anchor_index);
+        if (scrolled) {
+            zox_remove(list, HierarchyReveal);
+        } else if (zox_has(list, HierarchyReveal) && walk.selected_index >= 0) {
+            // the selected row kept in view while rows come and go before it
+            const int visible = zox_getv(list, ListVisible);
+            if (walk.selected_index < walk.start) {
+                walk.start = walk.selected_index;
+            } else if (walk.selected_index >= walk.start + visible) {
+                walk.start = walk.selected_index - visible + 1;
+            }
+        }
         VirtualListPage page = { 0 };
         hierarchy_slots(world, window, list, &page);
         walk.page = &page;

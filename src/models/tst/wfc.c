@@ -70,7 +70,7 @@ void zox_tst_wfc_check(ecs* world) {
     const int3 sides[3] = { { 2, 2, 2 }, { 3, 3, 3 }, wfc_patch_size };
     for (int j = 0; j < 3; j++) {
         const int3 n = sides[j];
-        wfc_patches patches = wfc_patches_make(source, s, n);
+        wfc_patches patches = wfc_patches_make(source, s, n, 0);
         zox_log("[tst] wfc: [%i] patches of [%ix%ix%i] from [%i] voxels", patches.count, n.x, n.y, n.z, source_solid);
         zox_tst_check(wfc_generate(source, s, a, size, 7, rules, n), "no output for seed 7, patches of [%ix%ix%i]", n.x, n.y, n.z);
         int foreign = 0;

@@ -1,6 +1,6 @@
 // tst: chest_mask, a chest's body and lid are copies of its one model cut by its lid's mask (models/gen/furniture.c
 //  chest_mask_part, at chest_lid_y), as an opened chest's parts are (vodes/chests), pure
-//  - its model built at depth 5 (2 voxels a u), copied twice (clone_at_depth_VoxelNode, as clone_vox_system), each cut:
+//  - a chest's shape built at depth 5 (2 voxels a u), copied twice (clone_at_depth_VoxelNode, as clone_vox_system), each cut:
 //    every voxel of the whole is in exactly one of body and lid, neither holds one
 //    the whole doesn't; the body all under the lid line, the lid all over it; both hold voxels, the lid its latch's top
 //  - the antithesis: a lid masked a u lower overlaps the body (the check catches a wrong cut)
@@ -46,7 +46,9 @@ static void zox_tst_chest_mask_check(ecs* world) {
     const int u = octree_size(depth) / 16;
     VoxelNode whole, body, lid;
     zox_tst_chest_mask_new(&whole);
-    build_vox_chest(&whole, depth);
+    // a chest's shape: a body and lid of wood, a gold latch across the lid line on its front
+    furniture_fill(&whole, depth, (int3) { u, 0, 2 * u }, (int3) { 15 * u, 14 * u, 14 * u }, chest_wood);
+    furniture_fill(&whole, depth, (int3) { 7 * u, 6 * u, 14 * u }, (int3) { 9 * u, 10 * u, 15 * u }, chest_gold);
     zox_tst_chest_mask_part(&body, &whole, depth, chest_part_body);
     zox_tst_chest_mask_part(&lid, &whole, depth, chest_part_lid);
     int body_count, lid_count;

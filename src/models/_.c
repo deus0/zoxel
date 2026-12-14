@@ -32,22 +32,6 @@
 */
 byte zox_dbg_model_nodes = 0;
 byte zox_block_outlines = 1;
-#define zox_model_node_none 0
-#define zox_model_node_colors 1
-#define zox_model_node_fill 2
-#define zox_model_node_paint 3
-#define zox_model_node_size 4
-#define zox_model_node_box 5     // a fill as a box from a corner, voxel 0 cuts air (a shirt's neck)
-#define zox_model_node_sprinkle 6    // Count seeded dots of its voxel in the air on a surface (crumbs, sprinkles)
-#define zox_model_node_speckle 7     // Count seeded spots painted on a surface (chocolate chips, freckles)
-#define zox_model_node_wfc 8         // a new model from a source model's patches (wave function collapse, eve/wfc.c)
-#define zox_model_node_end 9
-#define zox_model_node_mutate 10      // the model's colours mutated by its seed (eve/mutate.c)
-#define zox_model_node_traces 11      // Count circuit traces of its voxel over the model's surface (eve/traces.c)
-#define zox_model_node_leds 12        // lights chasing along the box's 12 edges, a step a frame (eve/leds.c)
-#define zox_model_node_rune 13        // a seeded rune on its core through each face's middle, on active frames (eve/rune.c)
-#define zox_model_node_hollow 14      // a box in MaskOctree, its visible inside cut away leaving NodeThickness
-#define zox_model_node_fill_shape 15  // fill boxes from its Shape3Link, a Shape3Union or scaled shape output
 
 #include "dat/_.c"
 #include "set/_.c"
@@ -58,8 +42,9 @@ byte zox_block_outlines = 1;
 #include "gen/_.c"
 #include "io/_.c"
 #include "ins/files.c"
-#include "sys/_.c"
+#include "ins/potion.c"     // runs its graph (fun/run.c)
 #include "eve/_.c"
+#include "sys/_.c"
 #include "generation/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
@@ -87,8 +72,11 @@ void import_models(ecs* world) {
     zox_components_models(world);
     zox_systems_models(world);
     zox_systems_models_generation(world);
-    zox_events_models(world);
     spawn_prefabs_models(world);
+    spawn_block_graphs(world);
+    add_node_kind("shape3", spawn_node_model_shape_default);   // the graph editor's create menu
+    add_node_preview(spawn_model_preview);                      // and its previews (eve/snapshot.c)
+    node_graph_spawn_new = spawn_model_graph_new;               // and its New > Graph
     spawn_file_type_voxes(world);
     zox_on_add(vox_file_initialize_event, [none] models.VoxFile, [none] core.Initialize);
     zox_on_add(vox_file_register_event, [none] models.VoxFile, [none] saves.Loaded);

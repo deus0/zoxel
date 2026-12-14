@@ -4,29 +4,44 @@ zox_tag(FixToLayout);   // snap texture to layout size
 zox_tag(TextureDirty);
 // types of textures
 zox_tag(NoiseTexture);
-zox_tag(IconTexture);
-zox_tag(FrameTexture);
 zox_tag(DirtTexture);
 zox_tag(GrassTexture);
 zox_tag(SandTexture);
 zox_tag(StoneTexture);
 zox_tag(ObsidianTexture);
-zox_tag(FillTexture);
-zox_tag(TextureAddNoise);
 zox_tag(TextureRGB);
-zox_tag(ArrowTexture);
-zox_tag(PlusTexture);
-zox_tag(WaterTexture);      // animated ripples (gen/water.c)
-zoxc_byte(GenerateTexture);
+zox_tag(GenerateTilemap);    // a tilemap's pixels from its textures, then its uvs (GenerateTilemapUVs, blocks)
+zox_tag(GenerateTilemapUVs);
+zox_tag(GenerateVoxTexture); // a vox texture baked from its model's side (chunks3)
 zoxc_byte(OutlineThickness);
 zoxc_byte(FrameCorner);
-zoxc_float(IconRadius);
 zoxc_double(AnimateTexture);    // a time an animated texture last changed (cracks' last frame step)
 // zoxc_uint(TilemapIndex);
 zoxc_int2(TilemapSize);
-zoxc_color(FillColor);
-zoxc_color(OutlineColor);
 zox_tag(TextureLink);
+zox_tag(TextureGraph);       // a texture's graph (ins/graph.c): its processes' variables set from their texture (eve/_.c)
+// texture graphs' nodes (ins/graph.c): each draws on its "texture" input, out its "texture" output to the next
+zox_tag(FillNode);           // its "color" over the whole texture, made its size
+zox_tag(FillShape2Node);     // its "color" over its region: its "shape" (shapes2), "inset", "width", "corner"; "gradient"
+zox_tag(BevelNode);          // its region's first ring raised: "light", "dark"
+zox_tag(NoiseNode);          // its region brightened by up to its "amount", by its "seed"
+zox_tag(OutlineNode);        // its "fill" coloured shape's edge, "thickness" wide, its "color"
+zox_tag(VaryNode);           // each pixel's channels varied up to its "amount" either side, by its "seed"; its "edge"
+                             //  shaded (zox_outline_type_*)
+zox_tag(WaterNode);          // ripple frames over its "color", by its "seed", animated (gen/water.c)
+zox_tag(TextureOutputNode);  // a texture graph's last node: its "texture" input drawn, uploaded
+// pin roles of texture nodes (nodes' common ones: PinColor, PinShape, PinSeed)
+zox_tag(PinTexture);
+zox_tag(PinCorner);
+zox_tag(PinInset);
+zox_tag(PinWidth);
+zox_tag(PinGradient);
+zox_tag(PinLight);
+zox_tag(PinDark);
+zox_tag(PinAmount);
+zox_tag(PinFill);
+zox_tag(PinThickness);
+zox_tag(PinEdge);
 zox_tag(TilemapTextureLinks); // links a tilemap to all its block textures, in order
 zoxc_arrayd(TextureData, color)
 zoxc_arrayd(TilemapUVs, float2)
@@ -59,17 +74,36 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(FixToLayout);
     // Events
     zoxd_tag(TextureDirty);
-    zoxd_byte(GenerateTexture);
+    zoxd_tag(GenerateTilemap);
+    zoxd_tag(GenerateTilemapUVs);
+    zoxd_tag(GenerateVoxTexture);
     // Data
     // zoxd_uint(TilemapIndex);
     zoxd_byte(OutlineThickness);
     zoxd_byte(FrameCorner);
-    zoxd_float(IconRadius);
     zoxd_double(AnimateTexture);
     zoxd_int2(TilemapSize);
-    zoxd_color(FillColor);
-    zoxd_color(OutlineColor);
     zoxd_nf_link(TextureLink);
+    zoxd_tag(TextureGraph);
+    zoxd_tag(FillNode);
+    zoxd_tag(FillShape2Node);
+    zoxd_tag(BevelNode);
+    zoxd_tag(NoiseNode);
+    zoxd_tag(OutlineNode);
+    zoxd_tag(VaryNode);
+    zoxd_tag(WaterNode);
+    zoxd_tag(TextureOutputNode);
+    zoxd_tag(PinTexture);
+    zoxd_tag(PinCorner);
+    zoxd_tag(PinInset);
+    zoxd_tag(PinWidth);
+    zoxd_tag(PinGradient);
+    zoxd_tag(PinLight);
+    zoxd_tag(PinDark);
+    zoxd_tag(PinAmount);
+    zoxd_tag(PinFill);
+    zoxd_tag(PinThickness);
+    zoxd_tag(PinEdge);
     zoxd_nf_links(TilemapTextureLinks);
     zoxd_arrayd(TextureData);
     zoxd_arrayd(TilemapUVs);
@@ -81,17 +115,10 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(CrackTexture);
     // Generation Types (obsolete)
     zoxd_tag(NoiseTexture);
-    zoxd_tag(IconTexture);
-    zoxd_tag(FrameTexture);
     zoxd_tag(DirtTexture);
     zoxd_tag(GrassTexture);
     zoxd_tag(SandTexture);
     zoxd_tag(StoneTexture);
     zoxd_tag(ObsidianTexture);
-    zoxd_tag(FillTexture);
-    zoxd_tag(TextureAddNoise);
     zoxd_tag(CenterVoxTexture);
-    zoxd_tag(ArrowTexture);
-    zoxd_tag(PlusTexture);
-    zoxd_tag(WaterTexture);
 }

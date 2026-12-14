@@ -20,8 +20,7 @@ entity spawn_model_grass(
         max_depth,
         &lods);
     zox_setv(e, Seed, seed);
-    zox_setv(e, VoxType, vox_type_rubble);
-    zox_setv(e, GenerateModel, zox_generate_model_run);
+    set_block_vox_graph(world, e, block_graph_rubble);
     zox_setv(e, Color, vox_color);
     zox_setv(e, RubbleHeight, length - 1);
     zox_setv(e, RubbleCount, place_count);

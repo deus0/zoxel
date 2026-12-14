@@ -180,7 +180,8 @@ byte zox_tst_editor_ready(ecs* world) {
             }
             const TextData* debug_text = zox_get(debug_label, TextData);
             const uint debug_glyphs = calculate_total_zigels(debug_text->value, debug_text->length);
-            if (!debug_glyphs || zox_get_children_count_by_id(world, debug_label, zox_id(Glyph)) != debug_glyphs) {
+            if (!debug_glyphs || zox_get_children_count_by_id(world, debug_label, zox_id(Glyph)) != debug_glyphs ||
+                !zox_tst_text_drawn(world, debug_label)) {
                 return 0;
             }
             zox_tst_text_verify(world, debug_label, "debug label");
@@ -236,6 +237,7 @@ void zox_tst_editor_setup(void) {
 #include "files_move.c"
 #include "hierarchy_prefabs.c"
 #include "inspector_tooltip.c"
+#include "nodegraph_view.c"
 #include "title_icon.c"
 
 void zox_tsts_editor() {
@@ -253,6 +255,13 @@ void zox_tsts_editor() {
     zox_tst_add("files_move", zox_tst_files_move_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("hierarchy_prefabs", zox_tst_hierarchy_prefabs_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("inspector_tooltip", zox_tst_inspector_tooltip_ready, zox_tst_ui_fixture_check, 15);
+    zox_tst_add("nodegraph_view", zox_tst_nodegraph_view_ready, zox_tst_nodegraph_view_check, 30);
+    zox_tst_add("nodegraph_layout", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_layout_check, 20);
+    zox_tst_add("nodegraph_edit", zox_tst_nodegraph_edit_ready, zox_tst_nodegraph_edit_check, 40);
+    zox_tst_add("nodegraph_values", zox_tst_nodegraph_values_ready, zox_tst_nodegraph_values_check, 40);
+    zox_tst_add("nodegraph_save", zox_tst_nodegraph_save_ready, zox_tst_nodegraph_save_check, 30);
+    zox_tst_add("graph_files", zox_tst_graph_files_ready, zox_tst_graph_files_check, 30);
+    zox_tst_set_setup("nodegraph_layout", NULL, 1);
     zox_tst_add("title_icon", zox_tst_title_icon_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("editor", zox_tst_editor_ready, zox_tst_editor_check, 60);
     zox_tst_add("hierarchy_fold", zox_tst_hierarchy_fold_ready, zox_tst_hierarchy_fold_check, 20);
@@ -264,7 +273,7 @@ void zox_tsts_editor() {
     zox_tst_add("inspector_search", zox_tst_inspector_search_ready, zox_tst_hierarchy_search_check, 20);
     static const char* app_tests[] = {
         "editor_menubar", "hierarchy_big", "hierarchy_spawned", "hierarchy_slots_hidden",
-        "inspector_shrink", "files_move", "hierarchy_prefabs", "inspector_tooltip", "title_icon", "editor",
+        "inspector_shrink", "files_move", "hierarchy_prefabs", "inspector_tooltip", "nodegraph_view", "nodegraph_edit", "nodegraph_values", "nodegraph_save", "graph_files", "title_icon", "editor",
         "hierarchy_fold", "hierarchy_roots", "file_window", "file_window_resources", "hierarchy_search",
         "files_search", "inspector_search"
     };

@@ -24,10 +24,10 @@ entity spawn_fps_display(
         font_size,
         zox_alignment_top_right,
         layer,
-        button_fill,
-        button_outline,
-        button_font_fill,
-        button_font_outline);
+        style_fill(world, zox_id(Button)),
+        style_outline(world, zox_id(Button)),
+        style_font(world, zox_id(Button)),
+        style_font_outline(world, zox_id(Button)));
     zox_set_unique_name(e, "fps_viewer");
     zox_add(e, FPSDisplay);
     zox_setv(e, FPSDisplayTicker, 0);

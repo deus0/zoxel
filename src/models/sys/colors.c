@@ -42,72 +42,27 @@ void process_node_model_generate_colors(
     }
 }
 
-// Runs from a Model Node Process
-//      This system will simply fill the voxes
-void colors_model_node_system(iter* it) {
-    zox_sys_on_begin();
-    byte dbg_log = zox_dbg_model_nodes;
-    ushort inner_seed_shift = 39393;
-    zox_sys_world();
-    zox_sys_begin();
-    zox_sys_out(Seed);
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        entity model = zox_get_link(world, e, ModelLink);
-        zox_sys_o(Seed, seed);
-        if (!zox_valid(model)) {
-            zox_logw("[colors_model_node_system] Node has Invalid Model [%s]", zox_getn(e));
-            delayed_node_end(world, e);
-            continue;
-        }
-        entity node = zox_get_link(world, e, CurrentNodeLink);
-        if (!node) {
-            continue;
-        }
-        byte node_type = zox_getv(node, NodeType);
-        if (node_type != zox_model_node_colors) {
-            continue;
-        }
-        if (!zox_has(node, NodeColors)) {
-            zox_loge("Node (colors) [%s] has invalid components.",
-                zox_getn(node));
-            continue;
-        }
-        // for each model LOD, run shapes
-        zox_logv(" - Node: Model Colors [%s]",
-            zox_getn(model));
-        lint model_seed = zox_has(model, Seed) ?
-            zox_getv(model, Seed) : 0;
-        if (!seed->value) {
-            seed->value = model_seed;
-        }
-        if (dbg_log) {
-            zox_log("[Colors] ModelNode [%s] Seed %i",
-                zox_getn(model),
-                seed);
-        }
-        // a fixed colour, a seeded one in a range (ColorHSV: dark metal, neon), or any seeded one
-        color node_color;
-        if (zox_has(node, Color)) {
-            node_color = zox_getv(node, Color);
-        } else if (zox_has(node, ColorHSV)) {
-            const float6 r = zox_getv(node, ColorHSV);
-            const uint s = seed_rand((uint) seed->value + inner_seed_shift);
-            seed->value = s;
-            node_color = hsv_to_color((float3) { zox_fmod(seed_rangef(s, r.x, r.y) + 360, 360),
-                seed_rangef(s + 1, r.z, r.w), seed_rangef(s + 2, r.u, r.v) });
-        } else {
-            node_color = seed_color(&seed->value, inner_seed_shift);
-        }
-        byte color_count = zox_getv(node, NodeColors);
-        process_node_model_generate_colors(
-            world,
-            node,
-            model,
-            seed->value,
-            node_color,
-            color_count);
-        delayed_node_end(world, e);
+// a colors node: NodeColors shades of a colour (its own Color, a seeded one in its ColorHSV range, or any seeded one)
+void model_colors_step(ecs* world, ModelRun* run, entity node, entity vox) {
+    const ushort inner_seed_shift = 39393;
+    if (!zox_has(node, NodeColors)) {
+        zox_loge("Node (colors) [%s] has invalid components.", zox_getn(node));
+        return;
     }
-    zox_sys_on_end();
-} zoxd_system(colors_model_node_system);
+    if (!run->seed) {
+        run->seed = zox_has(vox, Seed) ? zox_getv(vox, Seed) : 0;
+    }
+    color node_color;
+    if (zox_has(node, Color)) {
+        node_color = zox_getv(node, Color);
+    } else if (zox_has(node, ColorHSV)) {
+        const float6 r = zox_getv(node, ColorHSV);
+        const uint s = seed_rand((uint) run->seed + inner_seed_shift);
+        run->seed = s;
+        node_color = hsv_to_color((float3) { zox_fmod(seed_rangef(s, r.x, r.y) + 360, 360),
+            seed_rangef(s + 1, r.z, r.w), seed_rangef(s + 2, r.u, r.v) });
+    } else {
+        node_color = seed_color(&run->seed, inner_seed_shift);
+    }
+    process_node_model_generate_colors(world, node, vox, run->seed, node_color, zox_getv(node, NodeColors));
+}

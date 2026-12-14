@@ -82,7 +82,7 @@ entity spawn_vox_material_see_through(ecs* world, float alpha) {
 //  rebuild without them; the see through ones link their material (MaterialLink: TransparentMaterial, its Alpha). Only
 //  for models with more than solid (others need no ids, no second meshes)
 // a see through lod mesh of a vox at depth, linking its material
-static inline void spawn_vox_lod_see_through(ecs* world, entity vox, byte depth, entity see_through_material) {
+static inline entity spawn_vox_lod_see_through(ecs* world, entity vox, byte depth, entity see_through_material) {
     const entity mesh = zox_ins(world, vox_lod_mesh_prefab());
     zox_set_unique_name(mesh, "vox_mesh_see_through");
     zox_add(mesh, TransparentMesh);
@@ -92,6 +92,7 @@ static inline void spawn_vox_lod_see_through(ecs* world, entity vox, byte depth,
     if (zox_valid(see_through_material)) {
         zox_link(world, mesh, MaterialLink, see_through_material);
     }
+    return mesh;
 }
 
 static inline void set_vox_material_ids(ecs* world, entity vox, const byte* ids, int count) {
@@ -103,13 +104,16 @@ static inline void set_vox_material_ids(ecs* world, entity vox, const byte* ids,
 }
 
 // a model just spawned (in a system: none of its components readable yet), depth its NodeDepth: its ids and a see
-//  through mesh a lod, before any are built
+//  through mesh a lod, before any are built (out_lods returns them, as spawn_vox_lods' lods)
 void set_new_vox_lods_materials(ecs* world, entity vox, byte max_depth, const byte* ids, int count,
-    entity see_through_material)
+    entity see_through_material, ModelLods* out_lods)
 {
     set_vox_material_ids(world, vox, ids, count);
     for (byte depth = 0; depth <= max_depth && depth < model_lods_max_length; depth++) {
-        spawn_vox_lod_see_through(world, vox, depth, see_through_material);
+        const entity mesh = spawn_vox_lod_see_through(world, vox, depth, see_through_material);
+        if (out_lods) {
+            out_lods->value[depth] = mesh;
+        }
     }
 }
 

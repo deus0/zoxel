@@ -1,6 +1,6 @@
 void editor_key_down_event(iter* it) {
     zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
+    for (int i = 0; i < it->count && !input_field_focus; i++) {    // typed into a field: the field's
         zox_sys_e();
         switch (zox_getv(e, DeviceButtonType)) {
             case zox_key_z:

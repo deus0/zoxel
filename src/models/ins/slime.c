@@ -35,17 +35,16 @@ entity spawn_model_nodegraph_slime(
     new_link_single_node(world, colors_node1, colors_node2);
     entity colors_node3 = spawn_node_model_colors_seed(world, 1);
     new_link_single_node(world, colors_node2, colors_node3);
-    entity shell_node = spawn_node_model_at(world, prefab, zox_model_node_fill, core_position, size, 3);
+    entity shell_node = spawn_node_model_at(world, prefab, zox_id(ModelFillNode), core_position, size, 3);
     new_link_single_node(world, colors_node3, shell_node);
-    entity fill_node = spawn_node_model_at(world, prefab, zox_model_node_fill, core_position, core_size, 1);
+    entity fill_node = spawn_node_model_at(world, prefab, zox_id(ModelFillNode), core_position, core_size, 1);
     new_link_single_node(world, shell_node, fill_node);
-    entity left_eye_node = spawn_node_model_at(world, prefab, zox_model_node_paint, leye_position, eye_size, 2);
+    entity left_eye_node = spawn_node_model_at(world, prefab, zox_id(ModelPaintNode), leye_position, eye_size, 2);
     new_link_single_node(world, fill_node, left_eye_node);
-    entity right_eye_node = spawn_node_model_at(world, prefab, zox_model_node_paint, reye_position, eye_size, 2);
+    entity right_eye_node = spawn_node_model_at(world, prefab, zox_id(ModelPaintNode), reye_position, eye_size, 2);
     new_link_single_node(world, left_eye_node, right_eye_node);
     // Everything good must come to an end
     entity end_node = spawn_node_model_end(world);
     new_link_single_node(world, right_eye_node, end_node);
-    zox_set_parent(world, root_node, parent);
-    return root_node;
+    return spawn_model_graph(world, parent, "slime", root_node);
 }

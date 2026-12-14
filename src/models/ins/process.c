@@ -1,23 +1,14 @@
-entity spawn_process_model(
-    ecs* world,
-    entity node,
-    entity model)
-{
-    if (!zox_valid(model)) { //|| !zox_has(model, Model)) {
-        zox_loge("Invalid model [%s] in model process [%s]",
-            zox_getn(model),
-            zox_getn(node));
-        return 0;
+// model made by graph (a model graph): its run on it (ModelRun) from its first step, its stack's steps run in order
+//  (sys/stack.c); Generating while it runs, its voxels and ChunkSize not done (bodies wait). A run on it already
+//  starts again
+void model_graph_run(ecs* world, entity graph, entity model) {
+    if (!zox_valid(model) || !zox_valid(graph)) {
+        zox_loge("[model_graph_run] invalid model [%s] or graph [%s]", zox_getn(model), zox_getn(graph));
+        return;
     }
-    zox_instance(prefab_process);
-    zox_name("process_model");
-    zox_add(e, ModelRun);
-    zox_setv(e, Seed, 0);
-    zox_setv(e, ModelSize, byte3_zero);
-    zox_link(world, e, NodeLink, node);
-    zox_set_link(world, e, ModelLink, model);
-    zox_set_parent_non_fragment(world, e, model);
-    // Generating while its blueprint runs, its voxels and ChunkSize not done (bodies wait), its end node removes it
+    if (!zox_has(graph, GraphStack)) {
+        zox_add(graph, GraphStack);     // a loaded graph's (not saved)
+    }
+    zox_set(model, ModelRun, { .graph = graph });
     zox_add(model, Generating);
-    return e;
 }

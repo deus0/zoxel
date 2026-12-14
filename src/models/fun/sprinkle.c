@@ -1,6 +1,6 @@
 // Sprinkles: count seeded dots on a model's surface, within a box (position, size: from the corner, voxels)
-//  - raised (zox_model_node_sprinkle): sets air touching the surface, bits sitting on it (crumbs, sprinkles)
-//  - not raised (zox_model_node_speckle): paints solid voxels touching air, spots in it (chocolate chips)
+//  - raised (ModelSprinkleNode): sets air touching the surface, bits sitting on it (crumbs, sprinkles)
+//  - not raised (ModelSpeckleNode): paints solid voxels touching air, spots in it (chocolate chips)
 //  - the same seed, shape and box give the same dots; a box with fewer places than count fills them all
 //  - dot: each dot's side in voxels, dots snapped to a grid of it (so a dot is one voxel of a coarser depth,
 //      and stays when the model's drawn at that lod); a dot fills only air (raised) or paints only solid (speckle)

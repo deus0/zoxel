@@ -2,6 +2,7 @@
 //  (EditorThemeDirty, eve/_.c): headers, bodies, scroll views, buttons, menus and their texts. Lists are skipped, their
 //  rows are the hierarchy's, inspector's and files' own (an inspector row's colour is its component's)
 static void editor_theme_element(ecs* world, entity e, color fill, color outline) {
+    zox_unlink_all(world, e, ElementStyleLink);    // the editor's own colours: a game's style change leaves it
     zox_setv(e, FillColor, fill);
     zox_setv(e, ElementFillColor, fill);
     zox_setv(e, OutlineColor, outline);
@@ -9,9 +10,7 @@ static void editor_theme_element(ecs* world, entity e, color fill, color outline
     if (zox_has(e, SelectedFillColor)) {
         zox_setv(e, SelectedFillColor, editor_hover_fill);
     }
-    if (zox_has(e, GenerateTexture)) {
-        zox_setv(e, GenerateTexture, zox_generate_texture_run);
-    }
+    texture_recolor(world, e);
 }
 
 static void editor_theme(ecs* world, entity e) {

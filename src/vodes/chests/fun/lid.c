@@ -5,7 +5,7 @@
 #define chest_open_angle (-0.58f * (float) M_PI)        // its front up and over: past a quarter turn, about its +x
 #define chest_pop 0.06f                                 // of a block: its hop up, at its swing's middle
 // its hinge from the chest's centre, in the chest's frame (blocks): the lid's bottom (chest_lid_y of 16), its back
-//  (build_vox_chest: its lid from 2 to 14 of 16 in z, its front +z)
+//  (spawn_block_graph_chest: its lid from 2 to 14 of 16 in z, its front +z)
 static const float3 chest_hinge = { 0, 9.0f / 16 - 0.5f, 2.0f / 16 - 0.5f };
 
 // its lid's centre and turn swung (0 shut to 1 open): eased, turned about its hinge, popped up as it goes

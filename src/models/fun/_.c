@@ -1,7 +1,6 @@
 const byte max_vox_file_lods = 5;
 string_hashmap *files_hashmap_voxes;
 const byte is_generate_vox_airs = 1;
-const float fracture_dark_multiplier = 0.6f; // 0.13f
 const float grass_blend_dark_multiplier = 0.8f; // 0.13f
 byte disable_block_voxes = 0;
 byte disable_block_vox_generation = 0;
@@ -199,3 +198,5 @@ entity get_max_model_mesh(
         model_depth);
 }
 #include "crack.c"
+
+#include "run.c"

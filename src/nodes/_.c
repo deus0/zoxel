@@ -17,6 +17,7 @@
 #include "pre/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -25,6 +26,7 @@ void import_nodes(ecs* world) {
     zox_module(nodes);
     zox_components_nodes(world);
     zox_systems_nodes(world);
+    zox_events_nodes(world);
     spawn_prefabs_nodes(world);
 #ifdef zox_tests
     zox_tsts_nodes(world);

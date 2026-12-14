@@ -45,6 +45,7 @@ static inline int get_closest_index3(
     return smallest_index;
 }
 
+#define voronoi3_points 64
 void voronoi3(
     VoxelNode* node,
     byte depth,
@@ -58,7 +59,8 @@ void voronoi3(
     }
 
     byte length = powers_of_two[depth];
-    int points_length = (length * 8) / 5;
+    // as many points at every depth, its regions as big against the cube (depth 4's were a third of it, 6's a fifth)
+    const int points_length = voronoi3_points;
     int voxels_length = length * length * length;
 
     byte3 points[points_length];
@@ -66,7 +68,7 @@ void voronoi3(
     byte region_voxels[voxels_length];
 
     uint mask = (uint) length - 1;
-    int point_closeness = (length * 2 + 4) / 5;
+    int point_closeness = int_max(1, length / 6);
 
     for (int i = 0; i < points_length; i++) {
         byte3 point;

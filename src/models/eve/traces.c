@@ -67,34 +67,25 @@ static inline void traces_walk(VoxelNode* voxels, byte depth, byte voxel, uint* 
     }
 }
 
-void model_traces_node_event(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        const entity node = zox_get_link(world, e, CurrentNodeLink);
-        if (!zox_valid(node) || !zox_has(node, NodeType) || zox_getv(node, NodeType) != zox_model_node_traces) {
-            continue;
-        }
-        const entity model = zox_get_link(world, e, ModelLink);
-        if (zox_valid(model) && zox_has(model, VoxelNode) && zox_has(model, NodeDepth)) {
-            const byte depth = zox_getv(model, NodeDepth);
-            const byte voxel = zox_getv(node, NodeVoxel);
-            const int count = zox_getv(node, Count);
-            uint seed = seed_rand((uint) zox_getv(model, Seed) + 4099 + voxel * 131u);
-            spinlock* lock = zox_octree_lock(world, model);
-            zox_octree_lock_begin(lock);
-            VoxelNode* voxels = zox_getm(model, VoxelNode);
-            for (int t = 0; t < count; t++) {
-                int3 start, normal;
-                for (int tries = 0; tries < traces_start_tries; tries++) {
-                    if (traces_start(voxels, depth, &seed, &start, &normal)) {
-                        traces_walk(voxels, depth, voxel, &seed, start, normal);
-                        break;
-                    }
-                }
-            }
-            zox_octree_lock_end(lock);
-        }
-        delayed_node_end(world, e);
+void model_traces_step(ecs* world, entity node, entity model) {
+    if (!zox_has(model, VoxelNode) || !zox_has(model, NodeDepth)) {
+        return;
     }
+    const byte depth = zox_getv(model, NodeDepth);
+    const byte voxel = zox_getv(node, NodeVoxel);
+    const int count = zox_getv(node, Count);
+    uint seed = seed_rand((uint) zox_getv(model, Seed) + 4099 + voxel * 131u);
+    spinlock* lock = zox_octree_lock(world, model);
+    zox_octree_lock_begin(lock);
+    VoxelNode* voxels = zox_getm(model, VoxelNode);
+    for (int t = 0; t < count; t++) {
+        int3 start, normal;
+        for (int tries = 0; tries < traces_start_tries; tries++) {
+            if (traces_start(voxels, depth, &seed, &start, &normal)) {
+                traces_walk(voxels, depth, voxel, &seed, start, normal);
+                break;
+            }
+        }
+    }
+    zox_octree_lock_end(lock);
 }

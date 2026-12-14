@@ -110,7 +110,7 @@ void zox_tst_grid_layer(const zox_tst_grid* g, int y, int* lower, int* upper) {
     }
 }
 
-// a realm child named base (its name, or base_<id>): Head, not Head2
+// a realm child named base (its name, or base_<id>): head, not head2
 byte zox_tst_shapes_named(const char* name, const char* base) {
     const size_t length = strlen(base);
     if (!name || strncmp(name, base, length) != 0) {

@@ -18,8 +18,8 @@ entity spawn_game_debug_label(ecs* world, entity canvas) {
     // Style
     byte font_size = 4 * ui_scale;
     byte2 padding = byte2_single(3 * ui_scale);
-    color fill = button_fill;
-    color font_fill = button_font_fill;
+    color fill = style_fill(world, zox_id(Button));
+    color font_fill = style_font(world, zox_id(Button));
     fill.a = 222;
     font_fill.a = 255;
     entity e = spawn_label(
@@ -34,9 +34,9 @@ entity spawn_game_debug_label(ecs* world, entity canvas) {
         alignment,
         layer,
         fill,
-        button_outline,
+        style_outline(world, zox_id(Button)),
         font_fill,
-        button_font_outline);
+        style_font_outline(world, zox_id(Button)));
     zox_set_unique_name(e, "debug_label");
     zox_add(e, EditorElement);
     zox_add(e, GameDebugLabel);

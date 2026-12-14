@@ -7,7 +7,6 @@ void texture_animate_system(iter* it) {
     zox_sys_in(TextureSize);
     zox_sys_in(TextureFrames);
     zox_sys_in(TextureFrameRate);
-    zox_sys_in(GenerateTexture);
     zox_sys_out(TextureFrame);
     zox_sys_out(TextureData);
     for (int i = 0; i < it->count; i++) {
@@ -15,12 +14,11 @@ void texture_animate_system(iter* it) {
         zox_sys_i(TextureSize, size);
         zox_sys_i(TextureFrames, frames);
         zox_sys_i(TextureFrameRate, rate);
-        zox_sys_i(GenerateTexture, generate);
         zox_sys_o(TextureFrame, shown);
         zox_sys_o(TextureData, data);
         const int length = size->value.x * size->value.y;
         const int count = length ? frames->length / length : 0;
-        if (generate->value || count < 2 || data->length != length) {
+        if (count < 2 || data->length != length) {
             continue;
         }
         const byte frame = texture_frame_at(zox_current_time, rate->value, count);

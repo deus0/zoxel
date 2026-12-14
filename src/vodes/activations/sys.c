@@ -32,22 +32,26 @@ void block_activate_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(TriggerActionB);
     zox_sys_in(RaycastVoxelData);
-    zox_sys_in(RaycastRange);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TriggerActionB, trigger);
         zox_sys_i(RaycastVoxelData, ray);
-        zox_sys_i(RaycastRange, range);
         if (trigger->value != zox_dirty_active) {
             continue;
         }
-        if ((ray->result != rayhit_terrain && ray->result != rayhit_block_vox) || ray->distance > range->value ||
+        // a caster for a character (an XR hand: CharacterLink) uses it for it, in its reach (sleeps it, opens its chests)
+        const entity linked = zox_get_link(world, e, CharacterLink);
+        const entity user = zox_valid(linked) ? linked : e;
+        if (!zox_has(user, RaycastRange)) {
+            continue;
+        }
+        if ((ray->result != rayhit_terrain && ray->result != rayhit_block_vox) || ray->distance > zox_getv(user, RaycastRange) ||
             !zox_valid(ray->chunk) || !zox_has(ray->chunk, ChunkPosition)) {
             continue;
         }
         const entity terrain = zox_get_parent(world, ray->chunk);
         const entity realm = zox_get_parent(world, terrain);
-        block_use(world, e, terrain, realm, chunk_block_position(world, ray->chunk, ray->positionl));
+        block_use(world, user, terrain, realm, chunk_block_position(world, ray->chunk, ray->positionl));
     }
     zox_sys_on_end();
 } zoxd_system(block_activate_system);

@@ -150,7 +150,7 @@ byte zox_tst_block_health_ready(ecs* world) {
             const entity meta = blocks->value[solid - 1];
             zox_setv(meta, BlockHealth, ((float2) { 3, 3 }));
             if (!zox_get_link(world, meta, ModelLink)) {
-                const entity model = spawn_model_lods_generated(world, realm, "fixture solid", vox_type_bricks,
+                const entity model = spawn_model_lods_generated(world, realm, "fixture solid", block_graph_bricks,
                     color_white, block_depth, 666);
                 zox_setv(model, SecondaryColor, color_gray);
                 zox_link(world, meta, ModelLink, model);

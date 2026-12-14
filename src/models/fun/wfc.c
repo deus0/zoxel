@@ -21,6 +21,12 @@
 #define wfc_anchor_slack 0.2f
 #define wfc_shape_bias 1000
 #define wfc_tries 24
+// tries with all of the feet: a seed that fits made it on its first or second, the rest fit none (a foot stretched
+//  wider than the source's patches make), 22 more contradictions cost 20x its time (tst perf_wfc), less of the feet next
+#define wfc_feet_tries 2
+// tries in a row that lose a feature before it's given up: made without the features rule, still wfc (a pengu's side
+//  markings fit no 12 wide box: 72 tries, then the source stretched, 2.3s)
+#define wfc_feature_tries 12
 #define wfc_n_max 3
 #define wfc_patch_size (int3) { 2, 3, 2 }    // the nodes' patches
 
@@ -89,7 +95,9 @@ static inline int wfc_table_size(int count) {
 }
 
 // the source's n x n x n patches, placed on every voxel of it and the air shell around it
-wfc_patches wfc_patches_make(const byte* source, int3 size, int3 n) {
+//  - flip_x (mirrored models): its x flipped too, each patch's mirror image at its mirrored place: a feature on one
+//    side only (a mark on a cheek) then fits the made half, which is mirrored; without, it fit no cell there
+wfc_patches wfc_patches_make(const byte* source, int3 size, int3 n, byte flip_x) {
     n = (int3) { int_max(2, int_min(n.x, wfc_n_max)), int_max(2, int_min(n.y, wfc_n_max)), int_max(2, int_min(n.z, wfc_n_max)) };
     wfc_patches p = { .source = source, .source_size = size, .n = n, .volume = n.x * n.y * n.z };
     p.offset = (int3) { -(n.x - 1) / 2, -(n.y - 1) / 2, -(n.z - 1) / 2 };
@@ -107,7 +115,7 @@ wfc_patches wfc_patches_make(const byte* source, int3 size, int3 n) {
     for (int v = 1; v < 256; v++) {
         p.rare[v] = voxel_counts[v] && voxel_counts[v] * 10 < solid;
     }
-    const int most = (size.x + 2) * (size.y + 2) * (size.z + 2);
+    const int most = (size.x + 2) * (size.y + 2) * (size.z + 2) * (flip_x ? 2 : 1);
     const int table_size = wfc_table_size(most);
     int* table = malloc(sizeof(int) * table_size);
     memset(table, -1, sizeof(int) * table_size);
@@ -117,11 +125,13 @@ wfc_patches wfc_patches_make(const byte* source, int3 size, int3 n) {
     p.place = malloc(sizeof(float) * 6 * most);
     byte patch[wfc_n_max * wfc_n_max * wfc_n_max];
     // cells from the shell below to the shell above: a patch on each reaches the source
+    for (byte flip = 0; flip <= flip_x; flip++)
     for (int cz = -1; cz <= size.z; cz++)
     for (int cy = -1; cy <= size.y; cy++)
     for (int cx = -1; cx <= size.x; cx++) {
         for (int i = 0; i < p.volume; i++) {
-            patch[i] = wfc_get(source, size, cx + wfc_axis(&p, i, 0) + p.offset.x, cy + wfc_axis(&p, i, 1) + p.offset.y,
+            const int x = cx + wfc_axis(&p, i, 0) + p.offset.x;
+            patch[i] = wfc_get(source, size, flip ? size.x - 1 - x : x, cy + wfc_axis(&p, i, 1) + p.offset.y,
                 cz + wfc_axis(&p, i, 2) + p.offset.z);
         }
         const int id = wfc_intern(table, table_size, p.voxels, &p.count, patch, p.volume);
@@ -352,7 +362,9 @@ static void wfc_propagate(wfc_state* s) {
 }
 
 // one try at filling cells (size) with patches, 0 on a contradiction
-static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, ushort rules, int* chosen) {
+//  - possible (if given): the voxels some cell can still take once the box's rules have spread, before any pick: the
+//    same for every seed, so a feature missing from it is lost by every try
+static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, ushort rules, int* chosen, byte* possible) {
     const int words = p->words;
     const int cells = size.x * size.y * size.z;
     wfc_state s = { .p = p, .size = size };
@@ -385,10 +397,27 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
     }
     // shaped: cells on the source's features (its rare voxels at their share of the box), collapsed first so a face
     //  is placed while all around it is still open (last, it was often left no room: a pengu lost its face 1 in 3)
+    //  - each its feature's voxel, wanted there: every rare voxel of the source put on the cell it falls in, so a box
+    //    smaller than the source (sampled, it skipped a one voxel eye) still has a cell for each, at any size
     byte* feature = calloc(cells, 1);
     for (int c = 0; c < cells && rules & wfc_rule_shaped; c++) {
         const int3 cell = { c % size.x, (c / size.x) % size.y, c / (size.x * size.y) };
-        feature[c] = p->rare[wfc_source_at(p, cell, full, -1)];
+        const byte voxel = wfc_source_at(p, cell, full, -1);
+        feature[c] = p->rare[voxel] ? voxel : 0;
+    }
+    const int3 ss = p->source_size;
+    for (int i = 0; i < ss.x * ss.y * ss.z && rules & wfc_rule_shaped; i++) {
+        if (!p->rare[p->source[i]]) {
+            continue;
+        }
+        int3 cell = { (int) ((i % ss.x + 0.5f) / ss.x * full.x), (int) (((i / ss.x) % ss.y + 0.5f) / ss.y * full.y),
+            (int) ((i / (ss.x * ss.y) + 0.5f) / ss.z * full.z) };
+        if (cell.x >= size.x) {
+            cell.x = full.x - 1 - cell.x;   // mirrored: its made half's
+        }
+        if (cell.x >= 0 && cell.x < size.x && cell.y < size.y && cell.z < size.z) {
+            feature[cell.x + cell.y * size.x + cell.z * size.x * size.y] = p->source[i];
+        }
     }
     // patches with no support from a neighbour go
     for (int c = 0; c < cells && !s.failed; c++) {
@@ -410,15 +439,30 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         }
     }
     wfc_propagate(&s);
+    for (int c = 0; c < cells && possible && !s.failed; c++) {
+        const uint64_t* bits = s.wave + (size_t) c * words;
+        for (int k = 0; k < p->count; k++) {
+            if ((bits[k / 64] >> (k % 64)) & 1) {
+                possible[p->voxels[k * p->volume + p->middle]] = 1;
+            }
+        }
+    }
     while (!s.failed) {
-        // the least sure cell left (a seeded nudge breaks ties), shaped: where the source has a feature first
+        // the least sure cell left (a seeded nudge breaks ties), shaped: where the source has a feature first, the one
+        //  with the fewest patches of its feature left first (by entropy, common features placed first narrowed a rare
+        //  crest's cells to none of it: a pengu lost its crest every try); one with none left waits as any cell
         int best = -1;
         float lowest = 0;
         for (int c = 0; c < cells; c++) {
             if (s.remaining[c] <= 1) {
                 continue;
             }
-            const float entropy = logf(s.sum[c]) - s.sum_log[c] / s.sum[c] - (feature[c] ? 1000 : 0) +
+            int feature_left = 0;
+            const uint64_t* cell_bits = s.wave + (size_t) c * words;
+            for (int k = 0; k < p->count && feature[c]; k++) {
+                feature_left += (cell_bits[k / 64] >> (k % 64)) & 1 && p->voxels[k * p->volume + p->middle] == feature[c];
+            }
+            const float entropy = (feature_left ? feature_left - 100000.0f : logf(s.sum[c]) - s.sum_log[c] / s.sum[c]) +
                 (seed_rand(seed ^ (uint) c * 2654435761u) & 1023) * 0.000001f;
             if (best < 0 || entropy < lowest) {
                 best = c;
@@ -431,10 +475,16 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         // it takes one of its patches, by their weights (shaped: the source's voxel at its share of the box favoured)
         uint64_t* bits = s.wave + (size_t) best * words;
         const int3 cell = { best % size.x, (best / size.x) % size.y, best / (size.x * size.y) };
-        const byte wanted = wfc_source_at(p, cell, full, -1);
+        const byte wanted = feature[best] ? feature[best] : wfc_source_at(p, cell, full, -1);
+        // a feature's cell takes a patch of its feature while one's left: weighted, a crest's few patches (each once
+        //  in the source) lost to the common ones on all its cells, every try, and the model was lost
+        byte only = 0;
+        for (int k = 0; k < p->count && feature[best] && !only; k++) {
+            only = (bits[k / 64] >> (k % 64)) & 1 && p->voxels[k * p->volume + p->middle] == wanted;
+        }
         float total = 0;
         for (int k = 0; k < p->count; k++) {
-            if ((bits[k / 64] >> (k % 64)) & 1) {
+            if ((bits[k / 64] >> (k % 64)) & 1 && (!only || p->voxels[k * p->volume + p->middle] == wanted)) {
                 const float bias = wfc_shape_weight(p, k, wanted, rules);
                 total += p->weights[k] * bias;
             }
@@ -443,7 +493,7 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         float roll = (float) seed / (float) UINT_MAX * total;
         int pick = -1;
         for (int k = 0; k < p->count; k++) {
-            if ((bits[k / 64] >> (k % 64)) & 1) {
+            if ((bits[k / 64] >> (k % 64)) & 1 && (!only || p->voxels[k * p->volume + p->middle] == wanted)) {
                 const float bias = wfc_shape_weight(p, k, wanted, rules);
                 pick = k;
                 roll -= p->weights[k] * bias;
@@ -546,14 +596,18 @@ byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, ui
     if (!source_solid || !cells_out) {
         return 0;
     }
-    wfc_patches p = wfc_patches_make(source, source_size, n);
+    wfc_patches p = wfc_patches_make(source, source_size, n, (rules & wfc_rule_mirror_x) != 0);
     // mirrored, the made half is the lower x, the line on its last column (odd) or after it (even)
     const int3 half = { rules & wfc_rule_mirror_x ? (size.x + 1) / 2 : size.x, size.y, size.z };
     const int cells = half.x * half.y * half.z;
     int* chosen = malloc(sizeof(int) * cells);
     byte made = 0;
-    for (int t = 0; t < wfc_tries && !made; t++) {
-        if (!wfc_collapse(&p, half, size, seed_rand(seed + t * 7919u), rules, chosen)) {
+    byte possible[256] = { 0 };
+    int features_lost = 0;
+    const int tries = rules & wfc_rule_feet && !(rules & wfc_rule_feet_middle) ? wfc_feet_tries : wfc_tries;
+    for (int t = 0; t < tries && !made && features_lost < wfc_feature_tries; t++) {
+        if (!wfc_collapse(&p, half, size, seed_rand(seed + t * 7919u), rules, chosen, t ? NULL : possible)) {
+            features_lost = 0;
             continue;
         }
         for (int c = 0; c < cells; c++) {
@@ -570,15 +624,19 @@ byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, ui
         if (rules & wfc_rule_one_piece && (wfc_keep_one_piece(out, size, &grounded) * 2 < source_solid ||
             (rules & wfc_rule_feet && !grounded))) {
             made = 0;
+            features_lost = 0;
         }
         if (made && rules & wfc_rule_features) {
             byte kept[256] = { 0 };
             for (int c = 0; c < cells_out; c++) {
                 kept[out[c]] = 1;
             }
+            // only features the box can hold: one its rules ruled out everywhere (a side marking squeezed out of a
+            //  narrow box) is lost by every try, and every stage after, to the source stretched: not wfc's
             for (int v = 1; v < 256 && made; v++) {
-                made = !p.rare[v] || kept[v];
+                made = !p.rare[v] || !possible[v] || kept[v];
             }
+            features_lost = made ? 0 : features_lost + 1;
         }
         if (!made) {
             memset(out, 0, cells_out);
@@ -586,6 +644,10 @@ byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, ui
     }
     free(chosen);
     wfc_patches_dispose(&p);
+    // a feature lost try after try: made without it, the rest of its rules kept
+    if (!made && features_lost >= wfc_feature_tries) {
+        return wfc_generate(source, source_size, out, size, seed, rules & ~wfc_rule_features, n);
+    }
     // never made: with less of the feet, then without (its features kept), then the source stretched to the box;
     //  without feet, in pieces rather than nothing
     if (!made && rules & wfc_rule_feet && !(rules & wfc_rule_feet_middle)) {

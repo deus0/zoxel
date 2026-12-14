@@ -1,9 +1,22 @@
 zox_tag(HierarchySlot);
+zox_tag(HierarchyReveal);    // a hierarchy list keeps its selected row in view, until scrolled (editor_select)
 zox_tag(EditorElement);
 zox_tag(EditorMenubarDirty);
 zox_tag(EditorThemeDirty);   // the editor's look on a window or the menubar, once (fun/theme.c)
 zox_tag(EditorWindowMenu);
 zox_tag(InspectorUI);
+zox_tag(NodegraphUI);       // the nodegraph window (ins/nodegraph.c)
+zox_tag(NodegraphView);     // its pan view: a right click there its menu (eve/_.c)
+zox_tag(NodegraphSourceLink);   // the pin or variable it's wiring from, until an input is clicked
+zox_tag(NodegraphPreviewLink);  // its graph's preview (node_preview_spawn): each node's step drawn above it
+zox_tag(NodegraphSelectedLink); // the node clicked last: its step drawn bigger
+zoxc_lint(NodegraphPreviewSeed);    // its preview's seed (the menu's "next seed")
+zox_tag(NodegraphStepsHidden);  // its steps' icons folded away (the menu's "hide steps")
+zox_tag(NodegraphValueField);   // a variable's value typed in, set on Enter (its Target the variable)
+zox_tag(NodegraphStepIcon);     // a node's step in its preview, over its panel
+zoxc_int2(NodegraphPlace);      // a created node's place in its view (zoom 1): where it was made, until it's wired in
+zoxc_byte(NodegraphMenuKind);
+zoxc_byte(NodegraphRedraw);     // a redraw pending (written in place): requests in one frame draw it once   // a create menu item: 0 a variable, else a registered node kind (add_node_kind) + 1
 zox_tag(InspectorLabel);
 zox_tag(InspectorDirty);
 zox_tag(HierarchyUI);
@@ -24,9 +37,22 @@ void zox_components_editor(ecs* world) {
     zoxd_tag(EditorWindowMenu);
     zoxd_tag(InspectorLabel);
     zoxd_tag(InspectorUI);
+    zoxd_tag(NodegraphUI);
+    zoxd_tag(NodegraphView);
+    zoxd_nf_link(NodegraphSourceLink);
+    zoxd_nf_link(NodegraphPreviewLink);
+    zoxd_nf_link(NodegraphSelectedLink);
+    zoxd_lint(NodegraphPreviewSeed);
+    zoxd_tag(NodegraphStepsHidden);
+    zoxd_tag(NodegraphValueField);
+    zoxd_tag(NodegraphStepIcon);
+    zoxd_int2(NodegraphPlace);
+    zoxd_byte(NodegraphMenuKind);
+    zoxd_byte(NodegraphRedraw);
     zoxd_tag(HierarchyUI);
     zoxd_tag(HierarchyPrefabs);
     zoxd_tag(HierarchySlot);
+    zoxd_tag(HierarchyReveal);
     zoxd_tag(FileWindowUI);
     zoxd_nf_tag(InspectorDirty);
     zoxd_tag(MaxSystemTimeLabel);

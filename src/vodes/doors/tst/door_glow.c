@@ -2,9 +2,10 @@
 //  to the glow's light (lights3/sys/dark.c, lights3/sys/emitters.c)
 //  - an all air chunk in the void (terrain tst air_chunk.c, no player), sunlit: a sealed brick hall (inside x 2 to its
 //    end, the chunk's length - 3, y 4 to 6, z 6 to 8), a shut door in its +z wall at x 4, a glow stone at its far end
-//    (end, 4, 7), past the sun's reach from the door (a voxel's air loses light_air_decay)
-//  - built: lit by the glow alone; opened (door_toggle): brighter by the door, the glow's last 5 voxels as they were
-//    (the sun meets the edge of the glow's reach, not past it); shut: by the door darker again, and every voxel inside as the glow lit it, its whole reach checked
+//    (end, 4, 7), where its light outshines the sun's from the door (the sky's loses light_sky_decay a voxel of air,
+//    blocks' light_air_decay)
+//  - built: lit by the glow alone; opened (door_toggle): brighter by the door, the glow's last 2 voxels as they were
+//    (the sun's light there under the glow's); shut: by the door darker again, and every voxel inside as the glow lit it, its whole reach checked
 //    (was: the dark took the glow's light at the edge of its reach and nothing lit it again)
 //  - run: bash bsh/tst.sh door_glow
 #define zox_tst_dglow_door_x 4
@@ -96,7 +97,7 @@ void zox_tst_door_glow_check(ecs* world) {
             continue;   // the glow stone
         }
         const byte before = zox_tst_dglow_lit[0][x][y][z], during = zox_tst_dglow_lit[1][x][y][z], after = zox_tst_dglow_lit[2][x][y][z];
-        reached += x >= end - 4 && during != before;
+        reached += x >= end - 1 && during != before;
         lost += after + 4 < before;
         kept += after > before + 4;
     }

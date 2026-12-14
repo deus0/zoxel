@@ -7,6 +7,21 @@ void models_settings(ecs* world, entity e) {
 #endif
 }
 
+// Block Res: blocks' depth, their prefabs' sizes to it (bodies follow, parts/fun/depth.c)
+void block_depth_set(ecs* world, byte depth) {
+    block_depth = depth;
+    const int2 size = int2_single(powers_of_two[block_depth]);
+    const int3 size3 = int3_single(powers_of_two[block_depth]);
+    zox_set(prefab_texture, TextureSize, { size });
+    zox_set(prefab_vox_texture, TextureSize, { size });
+    zox_set(prefab_vox, NodeDepth, { block_depth });
+    zox_set(prefab_vox, ChunkSize, { size3 });
+    zox_set(prefab_vox_generated, NodeDepth, { block_depth });
+    zox_set(prefab_vox_generated, ChunkSize, { size3 });
+    zox_set(prefab_block_vox, NodeDepth, { block_depth });
+    zox_set(prefab_block_vox, ChunkSize, { size3 });
+}
+
 // a setting changed (its Dirty, added again each frame it changes: a slider dragged)
 void models_settings_on_dirty(iter* it) {
     byte dbg_log = 0;
@@ -24,17 +39,7 @@ void models_settings_on_dirty(iter* it) {
             if (zox_has(e, SettingOutlines)) {
                 zox_block_outlines = value;
             } else if (zox_has(e, SettingBlockRes)) {
-                block_depth = value;
-                int2 size = int2_single(powers_of_two[block_depth]);
-                int3 size3 = int3_single(powers_of_two[block_depth]);
-                zox_set(prefab_texture, TextureSize, { size });
-                zox_set(prefab_vox_texture, TextureSize, { size });
-                zox_set(prefab_vox, NodeDepth, { block_depth });
-                zox_set(prefab_vox, ChunkSize, { size3 });
-                zox_set(prefab_vox_generated, NodeDepth, { block_depth });
-                zox_set(prefab_vox_generated, ChunkSize, { size3 });
-                zox_set(prefab_block_vox, NodeDepth, { block_depth });
-                zox_set(prefab_block_vox, ChunkSize, { size3 });
+                block_depth_set(world, value);
             } else if (zox_has(e, SettingTerrainRes)) {
                 terrain_depth = value;
             }

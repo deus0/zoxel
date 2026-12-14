@@ -1,7 +1,7 @@
 // Doors: opening, closing and where a swung door is
 #define door_swing_angle (-0.5f * (float) M_PI)    // a quarter turn, its free edge to its back (+z), away from its placer
 #define door_swing_time 0.4f                     // seconds to open or close
-#define door_hinge_z (3.0f / 16)                 // the door's middle in z, a block's 3/16 from its front (build_vox_door)
+#define door_hinge_z (3.0f / 16)                 // the door's middle in z, a block's 3/16 from its front (spawn_block_graph_door)
 
 // its centre and turn swung (0 closed to 1 open, eased): turned about its hinge
 static inline void door_swung(float3 rest, float4 rest_rotation, float3 hinge, float swing, float3* position, float4* rotation) {
@@ -23,7 +23,7 @@ static inline void door_place(ecs* world, entity e, float3 rest, float4 rest_rot
 
 // a door's block vox spawned: its rest, its hinge, swung as its block data says
 //  - its model is two blocks a side from its base's corner, the door the base's x (0 to 1 block), thin about
-//    door_hinge_z (its front edge, models/gen/furniture.c build_vox_door): the hinge is on its x 0 edge, a block from
+//    door_hinge_z (its front edge, models/ins/block_graphs.c spawn_block_graph_door): the hinge is on its x 0 edge, a block from
 //    the centre in x and a block less door_hinge_z in z
 void door_on_spawned(iter* it) {
     zox_sys_world();
@@ -48,8 +48,12 @@ void door_on_spawned(iter* it) {
         zox_setv(e, DoorRestPosition, rest);
         zox_setv(e, DoorRestRotation, rest_rotation);
         zox_setv(e, DoorHinge, hinge);
+        // its box round its panel (half a block in from its hinge), not its vox's middle: a block over (the wall beside
+        //  it closed), swung open it stood in the doorway (tst doorway_open)
         zox_setv(e, Bounds3D, ((float3) { 0.5f * scale, scale, 0.125f * scale }));
+        zox_setv(e, ColliderOffset, float3_add(hinge, (float3) { 0.5f * scale, 0, 0 }));
         zox_add(e, DynamicCollider);
+        zox_setv(e, CollisionDisabled, open);   // open, walked past (sys/swing.c)
         // an unturned block vox has no Rotation3D until the door needs one
         zox_setv(e, Rotation3D, rest_rotation);
         if (open) {

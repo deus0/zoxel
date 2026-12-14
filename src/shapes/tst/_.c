@@ -1,3 +1,5 @@
+#include "shapes2.c"
+
 typedef struct {
     int count;
     byte3 positions[4];
@@ -50,4 +52,6 @@ static void zox_tst_shape_scale_check(ecs* world) {
 void zox_tsts_shapes() {
     zox_tst_add("shape_scale", zox_tst_shape_scale_ready, zox_tst_shape_scale_check, 30);
     zox_tst_set_setup("shape_scale", NULL, 1);
+    zox_tst_add("shape2_depth", zox_tst_shape_scale_ready, zox_tst_shape2_depth_check, 30);
+    zox_tst_set_setup("shape2_depth", NULL, 1);
 }

@@ -85,8 +85,8 @@ entity spawn_profiler(
             zox_alignment_top_left,
             label_margins,
             "",
-            button_font_fill,
-            button_font_outline);
+            style_font(world, zox_id(Button)),
+            style_font_outline(world, zox_id(Button)));
         zox_add(e2, MaxSystemTimeLabel);
     }
     return e;

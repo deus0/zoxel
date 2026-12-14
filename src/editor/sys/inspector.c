@@ -184,6 +184,13 @@ void inspector_spawn_event(iter* it) {
         byte search_type;
         const byte searching = window_search_get(world, e, search, sizeof(search), &search_type) && search[0];
         int shown = 0;
+        // a nodegraph, or a node in one: a row first to open its graph (ins/nodegraph.c)
+        if (!searching && zox_valid(target->value) && (zox_has(target->value, NodeGraph) || zox_has(target->value, Node))) {
+            const entity open = spawn_editor_list_row(world, list, prefab_button, "open graph", font_size->value,
+                color_yellow, shown++, 0);
+            zox_setv(open, Target, target->value);
+            zox_setv(open, ClickEvent, ((ClickEvent) { &button_event_open_nodegraph }).value);
+        }
         for (int j = 0; j < count; j++) {
             const InspectorRow row = rows[j];
             if (searching && !inspector_search_match(world, row, search, search_type)) {

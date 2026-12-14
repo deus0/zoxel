@@ -4,12 +4,13 @@
 #include "vox_generated.c"
 #include "vox_file.c"
 #include "block.c"
-#include "blocks_solids.c"
 #include "block_meta.c"
 #include "block_instanced.c"
 // models
 #include "node.c"
 #include "process.c"
+#include "block_graphs.c"
+#include "blocks_solids.c"
 #include "models.c"
 #include "node_colors.c"
 // TODO: Refactor to model_lods + blueprint for grass
@@ -19,3 +20,4 @@
 #include "cookie.c"
 #include "wfc.c"
 #include "block_blueprint.c"
+#include "coin.c"

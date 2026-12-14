@@ -19,6 +19,19 @@ static void editor_menu_open_files(ecs* world, ClickEventData event) {
     toggle_files(world, zox_key_n);
 }
 
+// New > Graph: an empty graph (a module's kind: node_graph_spawn_new), opened in the nodegraph window and selected
+static void editor_menu_new_graph(ecs* world, ClickEventData event) {
+    const entity canvas = zox_get_parent_by_id(world, event.clicked, zox_id(Canvas));
+    if (!zox_valid(canvas)) {
+        return;
+    }
+    static int count;
+    char name[32];
+    snprintf(name, sizeof(name), "graph %i", ++count);
+    const entity graph = node_graph_spawn_new ? node_graph_spawn_new(world, name) : spawn_nodegraph(world, 0, name);
+    editor_open_graph(world, event.clicker, canvas, graph);
+}
+
 static void editor_menu_quit(ecs* world, ClickEventData event) {
     (void) world;
     (void) event;
@@ -98,6 +111,9 @@ static void spawn_editor_menubar(ecs* world, entity canvas) {
     spawn_menu_item(world, file, "Open", (ClickEvent) { editor_menu_open_files });
     editor_disabled_menu_items(world, file, (const char*[]) { "Save" }, 1);
     spawn_menu_item(world, file, "Quit", (ClickEvent) { editor_menu_quit });
+
+    const entity new = spawn_menubar_menu(world, bar, "New");
+    spawn_menu_item(world, new, "Graph", (ClickEvent) { editor_menu_new_graph });
 
     const entity edit = spawn_menubar_menu(world, bar, "Edit");
     editor_disabled_menu_items(world, edit, (const char*[]) { "Undo", "Redo", "Copy", "Paste" }, 4);

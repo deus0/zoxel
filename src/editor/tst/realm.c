@@ -14,11 +14,11 @@ static byte zox_tst_editor_realm_ready(ecs* world) {
     const entity canvas = get_editor_canvas(world);
     const entity bar = docks_find(world, canvas).w;
     const ordered_children menus = zox_get_ordered_children(world, bar);
-    if (menus.length != 4) {
+    if (menus.length != 5) {
         zox_tst_waiting = "the Realm menu";
         return 0;
     }
-    const entity menu = menus.value[3];
+    const entity menu = menus.value[4];     // Realm
     const entity item = item_list_item_at(world, menu, 0);
     const entity label = zox_get_child_by_id(world, item, zox_id(TextLabel));
     const entity realm = zox_get_link(world, local_game, RealmLink);

@@ -1,7 +1,4 @@
 // 0 no outline, 1 full outline, 2 half outline, 3 5/6 outline
-#define zox_generate_texture_run 1
-#define zox_generate_texture_uvs 2
-#define zox_generate_texture_end 0
 #define zox_upload_texture 1
 // textures
 #define zox_texture_none 0
@@ -22,5 +19,7 @@
 // pipelines
 // settings
 byte terrain_texture_outline_type = zox_outline_type_full;
+#define texture_noise_amount 24     // a noise texture's channels within this of its fill
+#define texture_graybox_color (color) { 125, 125, 125, 255 }
 const double noise_animation_speed = 0.5;
 byte texture_mode = 0;

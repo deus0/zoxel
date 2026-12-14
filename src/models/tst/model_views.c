@@ -92,7 +92,7 @@ void zox_tst_model_views_file_name(const char* name, char* out, size_t out_size)
             *underscore = 0;
         }
     }
-    snprintf(out, out_size, "models/%s.bmp", base);
+    snprintf(out, out_size, "%s.bmp", base);
 }
 
 

@@ -10,7 +10,7 @@ entity spawn_node_model_colors_hsv(ecs* world, byte count, float6 hsv) {
 
 // a traces node: count circuit traces of voxel over the model's surface (eve/traces.c)
 entity spawn_node_model_traces(ecs* world, byte voxel, byte count) {
-    entity e = spawn_node_model(world, prefab_node_model, zox_model_node_traces);
+    entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelTracesNode));
     zox_name("node_model_traces");
     zox_setv(e, NodeVoxel, voxel);
     zox_setv(e, Count, count);
@@ -19,7 +19,7 @@ entity spawn_node_model_traces(ecs* world, byte voxel, byte count) {
 
 // a leds node: lights of voxel chasing along the box's edges, every spacing'th, a step a frame (eve/leds.c)
 entity spawn_node_model_leds(ecs* world, byte voxel, byte spacing) {
-    entity e = spawn_node_model(world, prefab_node_model, zox_model_node_leds);
+    entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelLedsNode));
     zox_name("node_model_leds");
     zox_setv(e, NodeVoxel, voxel);
     zox_setv(e, Count, spacing);
@@ -28,7 +28,7 @@ entity spawn_node_model_leds(ecs* world, byte voxel, byte spacing) {
 
 // a rune node: a seeded rune of voxel lit on each face's middle, on the frames shown while on (eve/rune.c)
 entity spawn_node_model_rune(ecs* world, byte voxel) {
-    entity e = spawn_node_model(world, prefab_node_model, zox_model_node_rune);
+    entity e = spawn_node_model(world, prefab_node_model, zox_id(ModelRuneNode));
     zox_name("node_model_rune");
     zox_setv(e, NodeVoxel, voxel);
     return e;
@@ -36,7 +36,7 @@ entity spawn_node_model_rune(ecs* world, byte voxel) {
 
 // a box of voxel from a corner, in blueprint voxels (voxel 0 cuts)
 static inline entity spawn_node_model_box(ecs* world, byte3 position, byte3 size, byte voxel) {
-    return spawn_node_model_at(world, prefab_node_model, zox_model_node_box, position, size, voxel);
+    return spawn_node_model_at(world, prefab_node_model, zox_id(ModelBoxNode), position, size, voxel);
 }
 
 // links b after a in a chain, returns b
@@ -89,7 +89,7 @@ entity spawn_model_nodegraph_gravity_cube(ecs* world, entity parent) {
     //  exactly down to a 16 model: an odd size lost the outer layer, the window didn't show on its + faces)
     const byte center = l / 2, core = l * 5 / 8, window = l * 3 / 8, deep = l / 4;
     const byte w0 = center - window / 2;
-    n = node_chain(world, n, spawn_node_model_at(world, prefab_node_model, zox_model_node_fill, byte3_single(center),
+    n = node_chain(world, n, spawn_node_model_at(world, prefab_node_model, zox_id(ModelFillNode), byte3_single(center),
         byte3_single(core), 5));
     for (byte face = 0; face < 6; face++) {
         for (int frame = 1; frame >= 0; frame--) {   // its frame, then the window cut through it
@@ -102,12 +102,11 @@ entity spawn_model_nodegraph_gravity_cube(ecs* world, entity parent) {
         }
     }
     n = node_chain(world, n, spawn_node_model_traces(world, 4, 24));
-    n = node_chain(world, n, spawn_node_model_sprinkle(world, zox_model_node_speckle, 3, 8, 0, byte3_zero, size));
+    n = node_chain(world, n, spawn_node_model_sprinkle(world, zox_id(ModelSpeckleNode), 3, 8, 0, byte3_zero, size));
     n = node_chain(world, n, spawn_node_model_leds(world, 7, gravity_cube_frames));
     n = node_chain(world, n, spawn_node_model_rune(world, 6));
     node_chain(world, n, spawn_node_model_end(world));
-    zox_set_parent(world, root, parent);
-    return root;
+    return spawn_model_graph(world, parent, "gravity cube", root);
 }
 
 // a realm's solid block whose model is a blueprint, its faces baked from it (as a stone's from its model), the

@@ -12,9 +12,7 @@ void hierarchy_prefabs_toggle(ecs* world, ClickEventData event) {
         zox_remove(list, HierarchyPrefabs);
     }
     zox_setv(event.clicked, FillColor, shown ? editor_hover_fill : editor_button_fill);
-    if (zox_has(event.clicked, GenerateTexture)) {
-        zox_setv(event.clicked, GenerateTexture, zox_generate_texture_run);    // shows it's on
-    }
+    texture_recolor(world, event.clicked);    // shows it's on
     zox_add(list, Dirty);
 }
 
@@ -40,8 +38,8 @@ entity spawn_window_hierarchy(
     zox_add(list, ActiveSingle);
     zox_add(list, VirtualList);
     const entity prefabs = spawn_button(world, prefab_clickable, e4.y, "p", int2_zero, (int2) { 20, 20 },
-        (float2) { 1, 0.5f }, zox_alignment_centre, 12, byte2_single(0), header_fill, header_outline,
-        header_font_fill, header_font_outline).x;
+        (float2) { 1, 0.5f }, zox_alignment_centre, 12, byte2_single(0), style_fill(world, zox_id(Header)), style_outline(world, zox_id(Header)),
+        style_font(world, zox_id(Header)), style_font_outline(world, zox_id(Header))).x;
     zox_add(prefabs, HeaderButton);
     zox_setv(prefabs, ClickEvent, hierarchy_prefabs_toggle);
     hierarchy_list_open = list;

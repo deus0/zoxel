@@ -1,4 +1,5 @@
-// NOTE: Swings a door's block vox about its hinge to its open state, door_swing_time to open or close
+// NOTE: Swings a door's block vox about its hinge to its open state, door_swing_time to open or close; open (swung all
+//  the way) it's walked past, no collider (CollisionDisabled): its panel stood a little into the doorway
 void door_swing_system(iter* it) {
     zox_sys_on_begin();
     const float step = zox_delta_time / door_swing_time;
@@ -12,6 +13,7 @@ void door_swing_system(iter* it) {
     zox_sys_out(Position3D);
     zox_sys_out(Rotation3D);
     zox_sys_out(TransformMatrix);
+    zox_sys_out(CollisionDisabled);
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(DoorOpen, open);
         zox_sys_i(DoorRestPosition, rest);
@@ -22,6 +24,7 @@ void door_swing_system(iter* it) {
         zox_sys_o(Position3D, position);
         zox_sys_o(Rotation3D, rotation);
         zox_sys_o(TransformMatrix, matrix);
+        zox_sys_o(CollisionDisabled, disabled);
         const float target = open->value ? 1 : 0;
         if (swing->value == target) {
             continue;
@@ -29,6 +32,7 @@ void door_swing_system(iter* it) {
         swing->value = target > swing->value ? fminf(target, swing->value + step) : fmaxf(target, swing->value - step);
         door_swung(rest->value, rest_rotation->value, hinge->value, swing->value, &position->value, &rotation->value);
         matrix->value = float4x4_transform_scale(position->value, rotation->value, scale->value);
+        disabled->value = swing->value == 1;
     }
     zox_sys_on_end();
 } zoxd_system(door_swing_system);

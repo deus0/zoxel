@@ -27,11 +27,11 @@ void clear_editor_list(
     ecs* world,
     entity list)
 {
-    iter it2 = zox_children(world, list);
-    while (zox_children_next(it2)) {
-        for (int j = 0; j < it2.count; j++) {
-            zox_delete(it2.entities[j]);
-        }
+    // gathered, then deleted: deleting while iterating its children broke the iteration outside a deferred system
+    entity children[zox_children_capacity];
+    const uint count = zox_get_children(world, list, children, zox_children_capacity);
+    for (uint i = 0; i < count; i++) {
+        zox_delete(children[i]);
     }
 }
 

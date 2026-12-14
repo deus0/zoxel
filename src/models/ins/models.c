@@ -34,10 +34,10 @@ entity2 spawn_blueprint_models_materials(
             NULL);
         zox_setv(model, Seed, variant_seed);
         if (materials) {
-            set_new_vox_lods_materials(world, model, depth, materials->ids, materials->count, materials->see_through);
+            set_new_vox_lods_materials(world, model, depth, materials->ids, materials->count, materials->see_through, NULL);
         }
         // NOTE: Kicks off model generaiton using the blueprint
-        spawn_process_model(
+        model_graph_run(
             world,
             nodegraph,
             model);
@@ -76,7 +76,7 @@ entity2 spawn_blueprint_animation(ecs *world, entity parent, entity nodegraph, l
         if (active) {
             zox_add(frame, ModelActive);
         }
-        spawn_process_model(world, nodegraph, frame);
+        model_graph_run(world, nodegraph, frame);
         if (!i) {
             first_frame = frame;
         }

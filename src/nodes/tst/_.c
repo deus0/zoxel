@@ -154,10 +154,13 @@ void zox_tst_node_graphs_check(ecs* world) {
 #include "reentry.c"
 #include "cleanup.c"
 #include "removed_choice.c"
+#include "variables.c"
+#include "immutable.c"
 
 void zox_tsts_nodes(ecs* world) {
     zox_on_add(zox_tst_nodes_on_begin, [none] nodes.NodeRun, [none] core.Begin);
     zox_on_add(zox_tst_node_reentry_begin, [none] nodes.NodeRun, [none] core.Begin);
+    zox_on_add(zox_tst_node_variables_begin, [none] nodes.NodeRun, [none] core.Begin);
     zox_tst_add("node_graphs", zox_tst_node_graphs_ready, zox_tst_node_graphs_check, 30);
     zox_tst_set_setup("node_graphs", NULL, 1);
     zox_tst_add("node_parallel", zox_tst_node_parallel_ready, zox_tst_node_parallel_check, 30);
@@ -168,4 +171,18 @@ void zox_tsts_nodes(ecs* world) {
     zox_tst_set_setup("node_graph_cleanup", NULL, 1);
     zox_tst_add("node_removed_choice", zox_tst_node_removed_choice_ready, zox_tst_node_removed_choice_check, 30);
     zox_tst_set_setup("node_removed_choice", NULL, 1);
+    zox_tst_add("node_variables", zox_tst_node_prefabs_ready, zox_tst_node_variables_check, 30);
+    zox_tst_set_setup("node_variables", NULL, 1);
+    zox_tst_add("node_variables_run", zox_tst_node_variables_run_ready, zox_tst_node_variables_run_check, 30);
+    zox_tst_set_setup("node_variables_run", NULL, 1);
+    zox_tst_add("node_inputs", zox_tst_node_prefabs_ready, zox_tst_node_inputs_check, 30);
+    zox_tst_set_setup("node_inputs", NULL, 1);
+    zox_tst_add("node_insert", zox_tst_node_prefabs_ready, zox_tst_node_insert_check, 30);
+    zox_tst_set_setup("node_insert", NULL, 1);
+    zox_tst_add("node_remove", zox_tst_node_prefabs_ready, zox_tst_node_remove_check, 30);
+    zox_tst_set_setup("node_remove", NULL, 1);
+    zox_tst_add("node_save", zox_tst_node_prefabs_ready, zox_tst_node_save_check, 30);
+    zox_tst_set_setup("node_save", NULL, 1);
+    zox_tst_add("node_graph_starts", zox_tst_node_graph_starts_ready, zox_tst_node_graph_starts_check, 30);
+    zox_tst_set_setup("node_graph_starts", NULL, 1);
 }

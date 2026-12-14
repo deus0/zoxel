@@ -6,12 +6,13 @@ entity zox_tst_furniture_bed = 0, zox_tst_furniture_door = 0;
 
 byte zox_tst_furniture_models_ready(ecs* world) {
     if (!zox_tst_furniture_bed) {
-        zox_tst_furniture_bed = spawn_model_lods_generated(world, 0, "tst_bed", vox_type_bed, (color) { 140, 90, 50, 255 }, 6, 666);
-        zox_tst_furniture_door = spawn_model_lods_generated(world, 0, "tst_door", vox_type_door, (color) { 120, 80, 45, 255 }, 6, 667);
+        zox_tst_furniture_bed = spawn_model_lods_generated(world, 0, "tst_bed", block_graph_bed, (color) { 140, 90, 50, 255 }, 6, 666);
+        zox_tst_furniture_door = spawn_model_lods_generated(world, 0, "tst_door", block_graph_door, (color) { 120, 80, 45, 255 }, 6, 667);
         return 0;
     }
     zox_tst_waiting = "the bed and door models to generate";
-    return zox_getv(zox_tst_furniture_bed, GenerateModel) == zox_generate_model_end &&
+    return !zox_has(zox_tst_furniture_bed, Generating) && !zox_has(zox_tst_furniture_door, Generating) &&
+        zox_getv(zox_tst_furniture_bed, GenerateModel) == zox_generate_model_end &&
         zox_getv(zox_tst_furniture_door, GenerateModel) == zox_generate_model_end;
 }
 
@@ -57,7 +58,7 @@ void zox_tst_furniture_models_check(ecs* world) {
         max.x, max.y, max.z, kinds);
     zox_tst_check(solid > 0 && !min.x && !min.y, "the door doesn't start at its base block's corner");
     zox_tst_check(max.x == block && max.y == block * 2, "the door is [%i] by [%i] voxels, not 1 block by 2", max.x, max.y);
-    // on its block's front edge, it swings from the corner (build_vox_door)
+    // on its block's front edge, it swings from the corner (spawn_block_graph_door)
     zox_tst_check(min.z == 0 && max.z <= block / 2, "the door is [%i] to [%i] deep, not thin on its block's front edge", min.z, max.z);
     zox_tst_check(kinds == 3, "the door uses [%i] colours, not its wood, dark wood and handle", kinds);
 }
