@@ -10,6 +10,7 @@
 //      window drawn over the pause menu, its walls 0.7m away, the menu 1.2m)
 #define canvas3_elements_max 512
 byte canvas3_pass = 0;      // the canvases drawn: 0 all, 1 those in the world, 2 the player's
+static element3_drawn canvas3_drawn[canvas3_elements_max];     // a canvas's elements as drawn, its two passes'
 
 // the player's own: a child of its 2D canvas (spawn_window, huds3_spawn_root)
 static inline byte canvas3_over_world(ecs* world, entity e) {
@@ -64,6 +65,7 @@ void canvas3_render_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(Invisible);
     const MaterialTextured3D* attributes = NULL;
+    element3_drawn* drawn = canvas3_drawn;
     plane planes[6];
     planes_from_view_projection(render_camera_matrix, planes);
     for (int i = 0; i < it->count; i++) {
@@ -103,13 +105,18 @@ void canvas3_render_system(iter* it) {
         float4x4 turn_matrix;
         const float4x4* turn = element3_billboard_turn(world, e, &turn_matrix) ? &turn_matrix : NULL;
         element3_alpha = alpha;
-        element3_draw_pass(attributes, 0);
+        zox_gpu_float(attributes->alpha, alpha);
+        int shown = 0;
         for (int a = 0; a < count; a++) {
-            element3_draw(world, elements[a], attributes, turn);
+            shown += element3_prepare(world, elements[a], turn, &drawn[shown]);
+        }
+        element3_draw_pass(attributes, 0);
+        for (int a = 0; a < shown; a++) {
+            element3_draw(attributes, &drawn[a], 0);
         }
         element3_draw_pass(attributes, 1);
-        for (int a = 0; a < count; a++) {
-            element3_draw(world, elements[a], attributes, turn);
+        for (int a = 0; a < shown; a++) {
+            element3_draw(attributes, &drawn[a], 1);
         }
     }
     if (attributes) {

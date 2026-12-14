@@ -239,7 +239,10 @@ static int xr_gl_eye_bind(byte i) {
     return 1;
 }
 
+// its depth isn't kept: a tiled gpu (a Quest's) then never writes it out to memory
 static void xr_gl_eye_unbind(byte i) {
+    const GLenum depth = GL_DEPTH_ATTACHMENT;
+    glInvalidateFramebuffer(GL_FRAMEBUFFER, 1, &depth);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     xr_swapchain_release(&xr_eyes[i]);
 }

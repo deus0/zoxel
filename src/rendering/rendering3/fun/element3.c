@@ -55,45 +55,70 @@ static inline byte element3_billboard_turn(ecs* world, entity canvas, float4x4* 
     return 1;
 }
 
+// an element as drawn: gathered once a canvas (element3_prepare), drawn twice, its colour then its depth
+typedef struct {
+    float4x4 mvp;
+    float4 clip;
+    float4 fill;
+    float4 outline;
+    float brightness;
+    float mask;
+    uint indices, vertices, uvs, colors, texture, count;
+} element3_drawn;
+
 // one element, if it's shown and on the gpu; turn: a billboard's, to face this camera (NULL none)
-void element3_draw(ecs* world, entity e, const MaterialTextured3D* attributes, const float4x4* turn) {
+byte element3_prepare(ecs* world, entity e, const float4x4* turn, element3_drawn* d) {
     if (zox_getv(e, Invisible) || (zox_has(e, Alpha) && !zox_getv(e, Alpha))) {
-        return;
+        return 0;
     }
     const MeshGPULink* mesh_link = zox_get(e, MeshGPULink);
-    const uint mesh_x = mesh_link->value.x, mesh_y = mesh_link->value.y;
-    const uint uvs = zox_getv(e, UvsGPULink);
-    const uint colors = zox_getv(e, ColorsGPULink);
+    d->indices = mesh_link->value.x;
+    d->vertices = mesh_link->value.y;
+    d->uvs = zox_getv(e, UvsGPULink);
+    d->colors = zox_getv(e, ColorsGPULink);
     // what's uploaded: drawn before its upload, its 6 indices overran empty buffers (webgl refused it)
-    const uint count = zox_getv(e, MeshRenderCount);
+    d->count = zox_getv(e, MeshRenderCount);
     // its texture, or the one it links (a glyph mapped text's glyph map: ui texts' TextGlyphMap)
     const entity owner = zox_has(e, TextureGPULink) ? e : zox_get_link(world, e, MeshTextureLink);
-    const uint texture = zox_valid(owner) ? zox_getv(owner, TextureGPULink) : 0;
-    if (!mesh_x || !mesh_y || !uvs || !colors || !count || !texture) {
-        return;
+    d->texture = zox_valid(owner) ? zox_getv(owner, TextureGPULink) : 0;
+    if (!d->indices || !d->vertices || !d->uvs || !d->colors || !d->count || !d->texture) {
+        return 0;
     }
     float4x4 model = zox_getv(e, TransformMatrix);
     if (turn) {
         model = float4x4_multiply(model, *turn);
     }
-    zox_gpu_float4x4(attributes->mvp_matrix, float4x4_multiply(model, render_camera_matrix));
+    d->mvp = float4x4_multiply(model, render_camera_matrix);
     // its own brightness (a selected icon brighter: SelectedBrighter, as a 2D one's) on all of theirs
-    const float brightness = zox_has(e, Brightness) ? zox_getv(e, Brightness) : 1;
-    zox_gpu_float(attributes->brightness, element3_brightness * brightness);
-    zox_gpu_float(attributes->alpha, element3_alpha);
-    const float mask = ui_mask_uniform(world, e);
-    zox_gpu_float(attributes->mask, mask);
-    if (mask) {
-        zox_gpu_float4(attributes->fill_color, color_to_float4(zox_getv(e, FillColor)));
-        zox_gpu_float4(attributes->outline_color, color_to_float4(zox_getv(e, OutlineColor)));
+    d->brightness = element3_brightness * (zox_has(e, Brightness) ? zox_getv(e, Brightness) : 1);
+    d->mask = ui_mask_uniform(world, e);
+    if (d->mask) {
+        d->fill = color_to_float4(zox_getv(e, FillColor));
+        d->outline = color_to_float4(zox_getv(e, OutlineColor));
     }
-    zox_gpu_float4(attributes->clip, element3_clip(world, e));
-    zox_gpu_bind_buffer_element(mesh_x);
-    opengl_enable_vertex_buffer(attributes->vertex_position, mesh_y);
-    opengl_enable_uv_buffer(attributes->vertex_uv, uvs);
-    opengl_enable_color_buffer(attributes->vertex_color, colors);
-    zox_gpu_bind_texture(texture);
-    zox_gpu_render3(count);
+    d->clip = element3_clip(world, e);
+    return 1;
+}
+
+// its colour, or its depth (depth_only: what tints it isn't set)
+void element3_draw(const MaterialTextured3D* attributes, const element3_drawn* d, byte depth_only) {
+    zox_gpu_float4x4(attributes->mvp_matrix, d->mvp);
+    zox_gpu_float(attributes->mask, d->mask);
+    if (!depth_only) {
+        zox_gpu_float(attributes->brightness, d->brightness);
+    }
+    if (d->mask) {
+        zox_gpu_float4(attributes->fill_color, d->fill);
+        zox_gpu_float4(attributes->outline_color, d->outline);
+    }
+    zox_gpu_float4(attributes->clip, d->clip);
+    zox_gpu_bind_buffer_element(d->indices);
+    opengl_enable_vertex_buffer(attributes->vertex_position, d->vertices);
+    opengl_enable_uv_buffer(attributes->vertex_uv, d->uvs);
+    opengl_enable_color_buffer(attributes->vertex_color, d->colors);
+    zox_gpu_bind_texture(d->texture);
+    zox_gpu_render3(d->count);
+    zox_drawn_elements3++;
 }
 
 // layers painting over each other (depth writes off), or only depth (colour off, its solid parts: alpha over half)

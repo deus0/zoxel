@@ -343,6 +343,17 @@ static void control_run(ecs* world, entity e, char* line) {
         } else {
             control_reply("head yaw pitch [roll]");
         }
+    } else if (!strcmp(verb, "profile")) {
+        if (!strcmp(rest, "log")) {
+            zox_tst_profile_log(world, "quest");
+        } else if (!strncmp(rest, "match ", 6)) {
+            zox_tst_profile_log_matching(world, "quest", rest + 6);
+        } else {
+            zox_profile_spikes = 1;
+            zox_profile_spike_ms = 100000;
+            ecs_enable(world, ecs_id(zox_tst_system), true);
+            ecs_enable(world, ecs_id(zox_tst_frame_begin_system), true);
+        }
     } else if (!strcmp(verb, "hands")) {
         control_xr_hands(world);
     } else if (!strcmp(verb, "mode")) {
