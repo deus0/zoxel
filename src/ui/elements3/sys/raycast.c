@@ -42,6 +42,8 @@ static inline byte ui3_hidden(ecs* world, entity e) {
 
 // a tracked device's ray hits a canvas3 first; its pointer gets the canvas-pixel point and CanvasLink, then the shared
 // 2D element_raycast_system picks the element by its ordinary bounds and layers
+//  - the player's own uis (canvas3_over_world) before those in the world, as they're drawn over them: an npc's marker
+//    nearer than the menus took the ray off them (it stood beside the player after a talk)
 void ui3_raycast_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -68,6 +70,7 @@ void ui3_raycast_system(iter* it) {
         const float3 direction = float4_rotate_float3(zox_getv(device, Rotation3D), (float3) { 0, 0, -1 });
         entity closest = 0;
         float nearest = 0;
+        byte closest_over = 0;
         float2 point = float2_zero;
         zox_sys_query_begin();
         while (zox_sys_query_loop()) {
@@ -83,15 +86,27 @@ void ui3_raycast_system(iter* it) {
                 }
                 float distance;
                 float2 hit;
-                if (ui3_ray_hit(origin, direction, model->value, size->value, &distance, &hit) && (!closest || distance < nearest)) {
+                if (!ui3_ray_hit(origin, direction, model->value, size->value, &distance, &hit)) {
+                    continue;
+                }
+                const byte over = canvas3_over_world(world, canvas);
+                if (!closest || over > closest_over || (over == closest_over && distance < nearest)) {
                     closest = canvas;
+                    closest_over = over;
                     nearest = distance;
                     point = hit;
                 }
             }
         }
         zox_sys_query_end();
-        zox_set_link(world, e, CanvasLink, closest);
+        // its one canvas: CanvasLink is a link of many, setting one adds it (the first, kept, was read: a ray moved
+        //  from an npc's marker onto the menus stayed on the marker, its clicks lost)
+        if (zox_get_link(world, e, CanvasLink) != closest) {
+            zox_set_link(world, e, CanvasLink, 0);
+            if (closest) {
+                zox_link(world, e, CanvasLink, closest);
+            }
+        }
         if (closest) {
             pointer->value = float2_to_int2(point);
         } else if (zox_getv(e, Target)) {
