@@ -2,11 +2,14 @@
 //  the same shaders (xr_views_per_eye, the per eye path): the simulator's window the same, near enough pixel for pixel
 //  - the world as xr_sim_eyes stands in it, the vignette on (each eye's post processing on its own layer)
 //  - the head turned and tipped (xr_script_head_euler) once the world settles
+//  - like with like: the terrain done meshing (a chunk's crease remeshed between the shots), then game time stopped
+//    for both (updating_time: the body settling moved them a pixel); 2 runs in 5 failed
 //  - its setup asks for multiview: it needs GL_OVR_multiview2 (mesa's llvmpipe has it)
 #define zox_tst_xr_mv_wait 4    // frames drawn after a switch before its shot
 #define zox_tst_xr_mv_settle 90 // frames more after the head turns
 int zox_tst_xr_mv_stage = 0;    // 0 the world settling, 1 each eye alone, 2 both in one pass, 3 done
 int zox_tst_xr_mv_frames = 0;
+static inline int zox_tst_terrain_busy(ecs* world, entity terrain);
 
 static inline const char* zox_tst_xr_mv_path(byte views) {
     return zox_tst_path(views ? "xr_multiview_views.bmp" : "xr_multiview_eyes.bmp");
@@ -35,7 +38,15 @@ byte zox_tst_xr_multiview_ready(ecs* world) {
     }
     if (zox_tst_xr_mv_stage == 3) {
         xr_views_per_eye = 0;
+        updating_time = 1;
         return 1;
+    }
+    if (zox_tst_xr_mv_frames == 0 && zox_tst_xr_mv_stage == 1) {
+        if (zox_tst_terrain_busy(world, local_terrain)) {
+            zox_tst_waiting = "the terrain to finish meshing";
+            return 0;
+        }
+        updating_time = 0;  // the head turned and settled: nothing moves till both are shot
     }
     xr_views_per_eye = zox_tst_xr_mv_stage == 1;
     if (++zox_tst_xr_mv_frames < zox_tst_xr_mv_wait) {
