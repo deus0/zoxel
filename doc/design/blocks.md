@@ -8,6 +8,7 @@
 
 ## Transparent Blocks
 * Liquid blocks that render over the solids
+* See-through: what's under them shows (water's sand bed, a fish in it)
 - Water
 - Blood
 - Acid

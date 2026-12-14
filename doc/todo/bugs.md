@@ -95,7 +95,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 	- fps in play 37-50 (sim ~7ms, eyes ~14.8ms): now 63-69 at far 10 (eyes cull by their own view, chunks drawn
 	  direct); far 4 holds 72. Left at far 10: sim 5.3ms, 3D ui draws ~2.8ms (two passes, ~20 gl calls an element),
 	  chunk draws ~2.8ms: a steady 72 needs batched ui or chunk draws
-	- water drawn see-through, the sand under it (31m from the home); walking into it to check on the headset
 	- scripted: `aim right ui` gets in with the controllers asleep; `near`/`goto` reach 64 blocks; goto walks
 	  straight (stuck on the home's wall with its door shut)
 - play test 2026-12-13 (Quest 3, driven by the control pipe):
