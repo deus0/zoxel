@@ -88,7 +88,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 From playing the game: confirm, reproduce in a test, then fix.
 
 - play test 2026-12-14 (Quest 3, the control pipe, master 51ab84d15):
-	- the ghost body shows while playing dead (faint, particles at the hips), gone once up; the pause fade even
 	- fixed: the pause menu behind the home's wall: the window block's frame and glass drawn over it (the "square, a hole"):
 	  the player's 3D menus were depth tested against the world, now drawn over it (tst xr_ui_over)
 	- fixed: can't walk out of the starting home: at its open door (0.43 away, facing it), the stick moves nothing (the
