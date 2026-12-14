@@ -31,7 +31,10 @@ section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what
   (doc/features/vr.md): decide the body clearance / fade behavior together and give direct penetration and recovery a test
 - aesthetic_town, aesthetic_particles: the player spawns after ~80s (far 16), slower since b53bd6fac's light budgets
   (2026-12-12: over 5 minutes on llvmpipe at far 16, 1080p, a loaded machine; a full run frames them small now)
-- coop_pause: its shared canvas only sometimes takes a low id (logged), a sure way needs flecs: ask first
+- A player's CanvasLink order (a latent bug, refactors.md): flecs sorts a link's targets by the whole id, generation
+  first; a later game's own canvases (recycled, a newer generation) can sort after the shared pause canvas, and the
+  ~200 `zox_get_link(player, CanvasLink)` readers then get the shared one while paused. tst coop_pause can't make that
+  order (its own canvases are a first game's). Decide: CanvasLink one own canvas again, the shared one apart
 - worlds: tests on the whole game get a random world each run, so some fail only on some worlds; give a test a seed
   (zox_tst_seed in its setup, as vegetation_chunks) where its check needs a kind of land
 - making them faster: the biggest test times first, a world of their own or the void where they don't need a player

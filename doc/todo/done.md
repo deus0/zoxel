@@ -18,6 +18,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   fades over its last FadeOutTime seconds by the same countdown (particles, hold sparks, cracks, the device gizmo);
   without one it fades by AnimationStart as before. tst particle_fade_fps: dt fixed at 0.1s, a life of 1s is half
   faded at frame 5 (alpha 0.5; 0.86 before the fix) and gone at frame 10, 5/5
+- [x] tst coop_pause's low ids: flecs sorts a link's targets by the whole id (generation in the top bits), a recycled
+  low id always sorts last, so zox_tst_recycle_low_ids could never put the shared canvas first; not a flecs bug. The
+  trick is gone, the order logged; the real risk (a later game's canvases) is in bugs.md
 - [x] Module tests run by name in the full app failed, their fixtures assume a module build (game_states and
   player_spawn_gate crashed on game observers, tilemap counted the game's textures, window_resize_frames' far edge
   wobbled in the game's ui). Decided: `tst.sh <name>` runs a module-owned test in its module build by default (its

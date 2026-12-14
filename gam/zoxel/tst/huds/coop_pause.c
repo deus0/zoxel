@@ -4,8 +4,8 @@
 //  - its gamepad's selection goes into it (it has no window of its own open), A on its first button (Wander) resumes
 //    the game for both, the shared canvas gone
 //  - paused both players link the shared canvas too (CanvasLink, many): their first link is still their own canvas
-//  - the shared canvas is given low ids if it can (zox_tst_recycle_low_ids), as in a long game: sorted before the
-//    players' own (deferred frees: it often takes others first, logged)
+//  - a player's links' order is flecs': by the whole id, its generation in the top bits, so a recycled low id sorts
+//    last; the shared canvas sorts first only when their own has a newer generation (a later game's): logged
 //  - each player's own canvas darkens paused and fades back resumed (the fades went to the shared canvas: one stayed dark)
 //  - a screenshot paused: tst/coop_pause.bmp
 //  - run: bash bsh/tst.sh coop_pause
@@ -16,7 +16,6 @@ int2 zox_tst_cp_canvas_size, zox_tst_cp_window_size;
 byte zox_tst_cp_selected = 0, zox_tst_cp_resumed = 0;
 float zox_tst_cp_dark[2] = { -1, -1 }, zox_tst_cp_light[2] = { -1, -1 };    // each own overlay's alpha, paused and resumed
 double zox_tst_cp_resumed_time = 0;
-int zox_tst_cp_recycled = 0;
 entity zox_tst_cp_shared_id = 0, zox_tst_cp_own_id = 0;
 int zox_tst_cp_own_first = -1;     // players whose first CanvasLink is their own canvas, paused (the shared one's linked too)
 
@@ -58,8 +57,6 @@ byte zox_tst_coop_pause_ready(ecs* world) {
             zox_setv(player, DeviceMode, zox_device_mode_gamepad);
             zox_set_link(world, player, GamepadLink, zox_tst_pad);
             zox_remove(zox_tst_pad, Disabled);
-            // the shared camera and canvas take these as the game pauses
-            zox_tst_cp_recycled = zox_tst_recycle_low_ids(world, player_own_canvas(world, zox_players[0]), 2);
             zox_tst_cp_stage = 1;
             zox_tst_cp_frames = 0;
             return 0;
@@ -135,12 +132,10 @@ void zox_tst_coop_pause_check(ecs* world) {
     zox_tst_check(zox_tst_cp_selected, "the second player's gamepad didn't select in the shared pause menu");
     zox_tst_check(zox_tst_cp_resumed, "A on Wander didn't resume the game");
     zox_log("[tst] coop_pause: shared canvas [%lu], player 1's own [%lu]", zox_tst_cp_shared_id, zox_tst_cp_own_id);
-    // the low ids are freed (deferred) frames before the pause, entities deleted since are reused first, so the shared
-    //  canvas only sometimes gets one: logged, the players' first link (own_first, above) is what's checked either way
-    if ((uint) zox_tst_cp_shared_id >= (uint) zox_tst_cp_own_id) {
-        zox_log("[tst] coop_pause: the shared canvas [%lu] didn't take a low id (under [%lu]), its order isn't tested this run",
-            zox_tst_cp_shared_id, zox_tst_cp_own_id);
-    }
+    // flecs keeps a link's targets sorted by the whole id (generation first): a first game's own canvas sorts before
+    //  the shared one; a later game's (a newer generation) can sort after it, the order own_first can't test here
+    zox_log("[tst] coop_pause: the shared canvas sorts [%s] player 1's own", zox_tst_cp_shared_id < zox_tst_cp_own_id ?
+        "before" : "after");
     for (byte i = 0; i < 2; i++) {
         zox_log("[tst] coop_pause: player [%i]'s overlay paused [%.2f] resumed [%.2f]", i + 1, zox_tst_cp_dark[i], zox_tst_cp_light[i]);
         zox_tst_check(zox_tst_cp_dark[i] > 0, "paused, player [%i]'s screen isn't darkened [%.2f]", i + 1, zox_tst_cp_dark[i]);
