@@ -8,6 +8,12 @@ tunk makes only coarse levels, a tunk coming nearer refines instead of regenerat
 code, fewer macros, easier to debug and maintain), then a quadtrees sub module in collections by the same patterns,
 then tunk maps on it. The cost findings below still stand (towns and climates are the real per tunk costs).
 
+**Next (2026-12-15):** the quadtrees module (collections/quadtrees, the octrees' patterns in 2D) with its tests;
+then, in a worktree, a trial of tunk maps on quadtrees instead of the arrays, measured against them. The map
+algorithms change to work by node, not by sample: a uniform area (one biome, sea, a flat field) settles as one
+coarse node and is never sampled finer; a node refines only where its values differ (edges, slopes, towns); readers
+walk to a column's leaf.
+
 **The first answer was: no quadtree. The maps already are one level of a mip chain, and they cost under 1% of streaming.** Keep
 flat arrays; the cheaper wins are elsewhere (below).
 
