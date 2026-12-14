@@ -7,3 +7,5 @@
       character moves away from you (playing dead, knocked down)
     - when your character dies you stay on as its ghost
     - a ghost monster, haunting places, the same body
+- hit, a ghost sounds ethereal: an airy, hollow breath swelling and fading with a soft high shimmer, not a body's thump
+  or grunt

@@ -1,6 +1,6 @@
 // tst: hit_sound_links, blocks and npcs link what they sound like hit (sounds/bop/hits.c, doc/sounds.md)
 //  - every realm block kind links a sound entity with its effect, stone ones a knock, dirt a thud
-//  - every npc links its kind's sound, slimes a squelch, the rest voiced flesh (they grunt)
+//  - every npc links its kind's sound, slimes a squelch, ghosts an unvoiced ethereal breath, the rest voiced flesh (they grunt)
 //  - one npc of each kind spawned in the void of a realm of its own (no game, no player)
 //  - run: bash bsh/tst.sh hit_sound_links
 entity zox_tst_hsl_npcs[16];
@@ -37,7 +37,7 @@ byte zox_tst_hit_sound_links_ready(ecs* world) {
 
 void zox_tst_hit_sound_links_check(ecs* world) {
     entity realm = 0;
-    int npcs = 0, npcs_unlinked = 0, slimes_wrong = 0, flesh_wrong = 0;
+    int npcs = 0, npcs_unlinked = 0, slimes_wrong = 0, flesh_wrong = 0, ghosts = 0, ghosts_wrong = 0;
     ecs_iter_t it = ecs_each_id(world, zox_id(Character));
     while (ecs_each_next(&it)) {
         for (int i = 0; i < it.count; i++) {
@@ -55,6 +55,9 @@ void zox_tst_hit_sound_links_check(ecs* world) {
             const byte instrument = zox_get(sound, SoundEffectData)->value.instrument;
             if (zox_has(e, CharacterSlime)) {
                 slimes_wrong += instrument != instrument_squelch;
+            } else if (zox_has(e, Ghost)) {
+                ghosts++;
+                ghosts_wrong += instrument != instrument_ethereal || zox_has(sound, HitSoundVoiced);
             } else if (instrument == instrument_impact) {
                 flesh_wrong += !zox_has(sound, HitSoundVoiced);
             }
@@ -65,6 +68,8 @@ void zox_tst_hit_sound_links_check(ecs* world) {
     zox_tst_check(!npcs_unlinked, "[%i] of [%i] npcs have no hit sound", npcs_unlinked, npcs);
     zox_tst_check(!slimes_wrong, "[%i] slimes don't squelch", slimes_wrong);
     zox_tst_check(!flesh_wrong, "[%i] flesh npcs don't grunt", flesh_wrong);
+    zox_tst_check(ghosts, "no ghost npcs");
+    zox_tst_check(!ghosts_wrong, "[%i] of [%i] ghosts don't sound ethereal, or grunt", ghosts_wrong, ghosts);
     zox_tst_check(zox_valid(realm), "no realm");
     if (!zox_valid(realm)) {
         return;

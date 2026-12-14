@@ -25,6 +25,7 @@ Named effects in [src/sounds/fun/effects.c](../../src/sounds/fun/effects.c), ins
 | `hit_sound_sand` | crunch | grainy noise | sand |
 | `hit_sound_wood` | tock | a hollow ring at 1 and 2.76 times its note | wood |
 | `hit_sound_leaves` | rustle | noise that swells and fades | leaves, grass, flowers |
+| `hit_sound_ghost` | ethereal | an airy breath and a hollow whistle swelling and fading, a soft high shimmer, no grunt | ghosts |
 
 Doors (vodes/doors) have two effects: `sound_effect_door_open`, a creak (a buzz gliding up, rough, through a wooden
 ring), and `sound_effect_door_close`, a shut (a heavy wooden thump and its latch's click).
@@ -76,7 +77,7 @@ ring), and `sound_effect_door_close`, a shut (a heavy wooden thump and its latch
   - writes `tst/instruments/grunt_N.wav`
 - `sound_balance`: every material is at least 2x the music under it, on small speakers.
 - `sound_instruments`: writes `tst/instruments/knock.wav`, `thud.wav` and so on, to listen to.
-- `hit_sound_links` (in game): every realm block and npc links a sound, slimes squelch, stone knocks, dirt thuds.
+- `hit_sound_links` (in game): every realm block and npc links a sound, slimes squelch, ghosts breathe (ethereal), stone knocks, dirt thuds.
 
 ## Footsteps
 

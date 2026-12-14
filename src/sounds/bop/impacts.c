@@ -92,6 +92,16 @@ float rustle_sound(float time, float frequency) {
     return (leaves + twigs) * swell;
 }
 
+// a ghost, an airy hollow breath: muffled breath and a hollow whistle (noise in a band at its note) swelling and fading,
+//  a soft high shimmer wavering over it
+float ethereal_sound(float time, float frequency) {
+    const float swell = sinf(fminf(1, time / 0.2f) * M_PI);
+    const float breath = 0.5f * impact_noise(time, frequency * 6, 4.1f);
+    const float hollow = impact_noise(time, frequency * 0.5f, 5.3f) * sinf(2 * M_PI * frequency * time);
+    const float shimmer = 0.2f * sinf(2 * M_PI * frequency * 4.02f * time) * (0.6f + 0.4f * sinf(2 * M_PI * 9 * time));
+    return (breath + hollow + shimmer) * swell;
+}
+
 // Doors (vodes/doors)
 
 // a door opening, a hinge's creak: stick and slip, a buzz at frequency gliding up and wavering, its loudness rough,
