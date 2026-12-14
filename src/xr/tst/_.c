@@ -88,7 +88,7 @@ void zox_tsts_xr(ecs* world) {
     zox_tsts_xr_taskbar(world);
     static const char* app_tests[] = {
         "xr_actionbar", "xr_actions", "xr_hand_rays", "xr_billboards", "xr_door", "xr_door_down", "xr_grip", "xr_huds", "xr_look_down", "xr_menu", "xr_menu_hands",
-        "xr_options", "xr_pointing", "xr_reach", "xr_hand_point", "xr_hand_axes", "xr_hand_rest", "xr_ghost_hand", "xr_sim_eyes", "xr_multiview", "xr_post", "xr_stats", "xr_stick", "xr_talk", "xr_taskbar", "xr_talk_taskbar", "xr_terminal", "xr_wall_lids", "xr_window_follow",
+        "xr_options", "xr_pointing", "xr_reach", "xr_hand_point", "xr_hand_axes", "xr_hand_rest", "xr_ghost_hand", "xr_sim_eyes", "xr_multiview", "xr_post", "xr_stats", "xr_stick", "xr_talk", "xr_taskbar", "xr_talk_taskbar", "xr_nav_taskbar", "xr_terminal", "xr_wall_lids", "xr_window_follow",
         "xr_ui_over", "xr_ui_steady", "xr_fps",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {

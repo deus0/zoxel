@@ -167,6 +167,14 @@ static void navigator_back(ecs* world, entity player, entity button) {
     toggle_game_menus(world, player);
 }
 
+// a device's ray (an XR hand's) on a ui element: its trigger clicks that, it doesn't step; a navigating device's ray is
+//  off (ui3_raycast_system), its selection the stick's
+static byte navigator_ray_on_ui(ecs* world, entity device) {
+    const entity pointer = zox_has(device, ElementRaycaster) && !zox_has(device, Navigator) ?
+        zox_get_child_by_id(world, device, zox_id(ZevicePointer)) : 0;
+    return zox_valid(pointer) && zox_valid(zox_getv(pointer, Target));
+}
+
 // LT or RT pressed this frame on any of the player's devices, while it navigates (player_navigates_uis); B on a
 //  gamepad (XR's controllers too) with nothing to close: navigator_back
 void navigator_shift_system(iter* it) {
@@ -180,7 +188,7 @@ void navigator_shift_system(iter* it) {
         if (state->value != zox_player_state_paused || zox_getv(e, DeviceMode) != zox_device_mode_gamepad) {
             continue;
         }
-        // a pointer's triggers (an XR hand's ray, its navigator off) click, they don't step
+        // a pointer's triggers (an XR hand's ray, its navigator off, or on a ui) click, they don't step
         const byte navigating = player_navigates_uis(world, e);
         entity back = 0;    // B pressed
         int direction = 0;
@@ -190,6 +198,7 @@ void navigator_shift_system(iter* it) {
             if (!zox_valid(devices[j]) || zox_has(devices[j], Disabled)) {
                 continue;
             }
+            const byte ray_on_ui = navigator_ray_on_ui(world, devices[j]);
             entity zevices[zox_children_capacity];
             const uint zevices_length = zox_get_children(world, devices[j], zevices, zox_children_capacity);
             for (uint k = 0; k < zevices_length; k++) {
@@ -200,6 +209,8 @@ void navigator_shift_system(iter* it) {
                 const byte type = zox_getv(e3, DeviceButtonType);
                 if (type == zox_btn_b && !zox_has(devices[j], Keyboard)) {
                     back = e3;
+                } else if (ray_on_ui) {
+                    continue;
                 } else if (type == zox_btn_lt) {
                     direction--;
                 } else if (type == zox_btn_rt) {

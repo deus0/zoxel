@@ -2,7 +2,7 @@
 //  through its uis one at a time (huds/sys/navigator.c, huds/ins/taskbar.c spawn_taskbar)
 //  - Y (the left hand's) opens the game menus: the taskbar's a Canvas3, its first frame lit (its ui open)
 //  - RT: the frame after it lit, the first's not (it closed: a hud, the action bar, stays open); LT: the first
-//    frame lit again
+//    frame lit again; the left ray held down off the menus (a trigger with its ray on a ui clicks it, doesn't step)
 //  - screenshot in the menus, the taskbar over the first ui: tst/xr_navigator.bmp
 //  - on the inventory (its action bar shown with it: a navigator's is hidden in the menus, 9005ce1bb) the action bar's
 //    punch icon is selected (as navigation or a hand's ray will): its window's 3D tooltip
@@ -134,7 +134,9 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
             return 0;
         case 3:
             zox_tst_waiting = "LT";
-            xr_script_buttons[zox_btn_lt] = f >= 2 && f < 6;
+            xr_script_point_on[xr_hand_left] = f < 30;
+            xr_script_point_euler[xr_hand_left] = (float3) { -1.4f, 0, 0 };
+            xr_script_buttons[zox_btn_lt] = f >= 10 && f < 14;
             if (f == 30) {
                 zox_tst_xr_nav_lb_lit = zox_tst_xr_nav_is_lit(world, canvas, zox_tst_xr_nav_paused_lit) ? zox_tst_xr_nav_paused_lit : -1;
                 zox_tst_xr_nav_menu_back = zox_tst_xr_nav_is_lit(world, canvas, 0);

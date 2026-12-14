@@ -23,6 +23,11 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   dropped on them), no player, town or search for air; its npcs' landing waited on frames, not seconds. Passes 5/5 in
   ~5s, and the game version passed 3/3 on master after block_model_scale and item_place_aim: the failure was the
   world round the player (a town's wall or npc in a ray's way), no ray bug. In tst.sh all again
+- [x] XR, the navigator on: a left ray's LT click on a taskbar tab also stepped the taskbar, the tab toggled twice.
+  navigator_shift_system stepped on any device's LT or RT while navigating; now a trigger whose device's ray is on a
+  ui element (its pointer's Target, the device not navigating) only clicks (huds/sys/navigator.c
+  navigator_ray_on_ui). tst xr_nav_taskbar (each click toggles its tab alone); xr_navigator holds the left ray down
+  off the menus for its LT step
 - [x] XR arms stretched across the view, long and pink, to where the controllers were with them asleep (Quest play
   test): a hand counted as tracked while its pose was valid, and an asleep controller keeps its last pose valid,
   untracked. Now its orientation must be tracked too (openxr/input.c xr_locate_hand; the position may be inferred),
