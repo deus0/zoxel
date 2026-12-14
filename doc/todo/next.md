@@ -81,6 +81,12 @@ Bugs:
 	- vox model difference
 	- e.g. if character becomes shorter by removing feet, it shouldn't move
 
+## Trees (doc/plans/tunk_quadtrees.md)
+
+- audit and refine the octrees (src/collections/octrees and their users): less code, fewer macros, easier to debug
+- then a quadtrees sub module in collections by the same patterns
+- then tunk maps as quadtrees; also cache climates per terrain, towns skip tunks with no town near
+
 ## Paused (resume as agents free up, 4 at a time)
 
 - XR player body at depth 6 and better hands (branch in ../zoxel-depth, hands worktree)

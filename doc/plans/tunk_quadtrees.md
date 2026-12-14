@@ -4,7 +4,11 @@ The question: store a tunk's 2D maps (`BiomeMap`, `HeightMap`, `VegetationMap`, 
 tunk makes only coarse levels, a tunk coming nearer refines instead of regenerating, and generation gets faster
 (`// TODO: Add quadtree data and chunk2 tag` in tunks/ins/tunk.c, streaming.md plan 8).
 
-**Answer: no quadtree. The maps already are one level of a mip chain, and they cost under 1% of streaming.** Keep
+**Decided (2026-12-14): quadtrees, in this order.** First audit and refine the octrees in collections/octrees (less
+code, fewer macros, easier to debug and maintain), then a quadtrees sub module in collections by the same patterns,
+then tunk maps on it. The cost findings below still stand (towns and climates are the real per tunk costs).
+
+**The first answer was: no quadtree. The maps already are one level of a mip chain, and they cost under 1% of streaming.** Keep
 flat arrays; the cheaper wins are elsewhere (below).
 
 ## How the maps work now
