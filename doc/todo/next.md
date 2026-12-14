@@ -23,8 +23,7 @@ Ponderings:
 
 XR play test (2026-12-14):
 - blank icons (tabs, stats, items, actionbar) on the headset; the game menu's 7th tab opens nothing: check again
-- the head goes into walls (the view inside the next room); the character wedged in a one block hole (a step back
-  frees it)
+- the character wedged in a one block hole (a step back frees it)
 - no villagers met in town at night, none on the map; xr halves npc spawning (src/xr/_.c character_spawn_rate_max 2)
 - later: the 3D huds over the closing lids (only the load ui over them); a calibrate scene
 
