@@ -68,8 +68,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   breaking in an air chunk (its health, the chunk's edit and its gpu mesh), no player or game
 - feet_planted (ci, now and then): "walking, the feet stayed planted [0.171469]". A body walked at a set speed in the
   void by the test clock, its feet's steps checked
-- dialogue_aim (ci, now and then): "the view is [2.39] degrees off the npc's head's middle". The view's aim at a
-  head from a body and a camera placed by hand, no npc spawning or talking
 - third_person_inputs (ci, two runs): "touch dragged right turned the view [-0.22] radians right". The orbit
   camera's turn from a drag set by hand, its sign and size, no level or player spawn
 - town_view (ci, and some seeds, Test Fixes above): "no town in the player's region". A seed with a town by its
