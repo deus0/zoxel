@@ -129,7 +129,7 @@ Tests to minimize or repair gradually, keeping their assertions and antithesis i
   `zox_tst_arm_skeleton_spawn`, a fixed dt where time matters); the game copies stay until they move back. `guard_pitch` stays on the player in the void: its
   checks (the forearm in front of the camera, the lean) hold only for the generated body's proportions, the arm
   skeleton passes them with the lean off. `head_camera` and `skeleton_render` remain visual app tests.
-- **Actions:** `held_block`, `held_item`, `held_view`, `eat_swing`, `castbar`, `bone_rebuild` and `mirror_hat` should
+- **Actions:** `held_block`, `held_item`, `held_view`, `eat_swing`, `drink_swing`, `castbar`, `bone_rebuild` and `mirror_hat` should
   reuse the held-item/body fixtures where possible instead of requiring the full game flow.
 - **UI:** `hold_animation` now proves the isolated SDL/OpenGL fixture with the same eight checks used in the game host.
   Migrate `canvas_fade`, `shared_canvas_input`, `ui_mask` and `window_docks` only as focused follow-ups, keeping their

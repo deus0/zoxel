@@ -40,9 +40,6 @@ section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what
   (zox_tst_seed in its setup, as vegetation_chunks) where its check needs a kind of land
 - making them faster: the biggest test times first, a world of their own or the void where they don't need a player
   (onboarding "Small and fast"), keep the latest times to compare (doc/stats/results.md, by module: done to ui)
-- every realm's wave function collapse (4 chooks, 4 pengus) takes ~2.6s of a debug realm's ~3.5s, in an observer on
-  the main thread (models/eve/wfc.c): every test with a game or the void waits on it. On worker threads (a system, or
-  the 8 models in parallel) it'd be a fraction: ask first, it changes how model nodes run
 
 ### Game tests to reduce
 Game flow tests failing in full runs (local or ci), made game tests (`zox_tst_set_game`, out of `tst.sh all`,
@@ -67,8 +64,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - xr_body: "looking about the feet moved [0.048338]"; xr_lean: "the eyes went into the body [5] frames". The xr
   body in the void (zox_tst_void_setup with the xr sim's head), the head turned and leant by hand, feet and eyes
   checked, no menus or game
-- xr_play: "still dark playing [0.54]". The fade from the menus into play on its own: the eyelids' state at play
-  begin, stepped by frames
 - split_screen_game (ci, killed at 200s): two players from the menus into a game, "No Mouse Found on player"
   (controllers/sys/game.c) logged. A second player's devices and canvas spawned alone, then its split view checked
 - block_crack_light (ci only, llvmpipe): "it never got its crack vox drawn and seen (stage [2])". A crack vox in an
@@ -95,11 +90,82 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   (coop_respawn_navigator, 100 save errors, 2026-11-26)
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
   chunk), so tests of them use a no-player world of their own (doors, door_rays, gravity_cube_vode: the air chunk)
-- npcs_after_load_world (src/npcs/tst/npcs_after_load.c) fails on master (seen 2026-12-12, not looked into)
+- end_game_cleanup is flaky (2026-12-12): one run in three "heap grew [15.9mb] in a game, over [8]mb" on 9b861e533 (before
+  the node pins), and now and then "+8" entities left, all UI (5 texts, a text, a scrollview, a list: the metric lines
+  list them)
 
 ## Play test findings
 From playing the game: confirm, reproduce in a test, then fix.
 
+- play test 2026-12-14 (Quest 3, the control pipe, master 51ab84d15):
+	- the ghost body shows while playing dead (faint, particles at the hips), gone once up; the pause fade even
+	- fixed: the pause menu behind the home's wall: the window block's frame and glass drawn over it (the "square, a hole"):
+	  the player's 3D menus were depth tested against the world, now drawn over it (tst xr_ui_over)
+	- fixed: can't walk out of the starting home: at its open door (0.43 away, facing it), the stick moves nothing (the
+	  view's lead was held out of the open door's blocks; the stick walked the body's lagging facing into the frame): walked out on the Quest (0373c58bf), LT opened the door on its left ray
+	- fps in play 37-50 (sim ~7ms, eyes ~14.8ms): now 63-69 at far 10 (eyes cull by their own view, chunks drawn
+	  direct); far 4 holds 72. Left at far 10: sim 5.3ms, 3D ui draws ~2.8ms (two passes, ~20 gl calls an element),
+	  chunk draws ~2.8ms: a steady 72 needs batched ui or chunk draws
+	- water drawn see-through, the sand under it (31m from the home); walking into it to check on the headset
+	- with the controllers asleep (untracked) the arms stretch across the view, long and pink, to where they were
+	- scripted: `aim right ui` gets in with the controllers asleep; `near`/`goto` reach 64 blocks; goto walks
+	  straight (stuck on the home's wall with its door shut)
+- play test 2026-12-13 (Quest 3, driven by the control pipe):
+	- fixed: the "Loading" label swept off view for seconds as the camera jumped (followers snap past 8m); the
+	  player's own name label over their head (none in first person); music on with the app away (audio paused)
+	- the eyelids: two seen, not one (each eye's lids by its viewport, a headset's views are off centre): by view
+	  angle now; recorded on the headset (adb screenrecord, 2026-12-14): one almond opening an eye, alike, closing
+	  ~0.5s, opening ~0.7s. To confirm wearing it
+	- the game's 3D huds (the actionbar, name labels) draw over the lids as they open and close (all 3D uis are drawn
+	  over the lids for the "Loading" label): only the load ui over them? (render order: ask)
+	- looking down past ~70 degrees: the view inside the body (arms, chest's gear; maybe the controllers lying on
+	  the desk, the arms reaching for them). tst xr_look_down checks the chest bone to 1.3 rad, not its gear; the realm's
+	  shirt is no deeper than the chest (its front 0.117, the bone's 0.125) and in the simulator the eyes stay 0.05 out
+	  of both at 1.3 rad: to look at on the headset, controllers held up (sleeves near the face), the head forward
+	- the load ui's bar between "Loading" and the chunks text in 3D, gone in the load's second part
+	- the release build (org.zoxel.xr) is "very buggy": what, to list
+	- fps on the Quest 3 (72 Hz): the release build 72 in play (sim ~2.7ms, eyes ~5.8ms) and menus; the debug build
+	  ~45 in play (sim ~10ms, eyes ~10ms). Loading drops to 8-30 fps (debug)
+	- tst xr_lean fails 1/15 at the old scale and the new: the eyes 0.001 within a part's near margin (frame 690)
+	- the world was scaled by the character's height over the player's (menus far and small in play): now fixed, a
+	  metre a block (doc/design/vr.md); menus' size in play to check on the headset
+	- walkthrough, every ui by the pipe (shots were in a scratch folder, retake):
+		- the aim ray does nothing: A clicks the stick's selection, RT nothing, no hover in play, no ray drawn
+		- fixed on the simulator (2026-12-14, the control pipe on xr_idle_saves): the stick steps Continue, New Game,
+		  Multiplayer in order, and the realm window's Name, seed, Randomise, Enter; the realm window shows its whole
+		  list (no scrollbar), editing the seed shows all its digits, B while editing only ends the editing; the
+		  options' tabs under its title; Continue clear of the header; after B the main menu's selection on the
+		  button that left it
+		- every 3D window drew at the world's origin since 80b8bfb78 (twins' DisableTransform left them out of the 3D
+		  hierarchy too): fixed by 861b0f474, tst window3_placed
+		- the selected button's tooltip over the next one: a 3D tooltip's beside its window now (tst tooltip3_beside)
+		- no keyboard in VR
+		- options: slider knobs over their values: on the simulator the value's glyphs draw over the knob (a layer
+		  above it), to check on the headset; Inputs lists only "Right Touch Joystick": a headset's Inputs has Stick
+		  Select (the right stick's selection) instead, to check on the headset
+		- multiplayer: the start cube passes through the window
+		- game menus (Y): tab icons blank circles (fixed: icon prefab's graph drew over clones, tst icon_clone); the
+		  tab between Parts and Questlog is the Actionbar, toggling the hud already shown (opens nothing new)
+		- game menus, fixed on the simulator (2026-12-14): the tab strip over tall windows' titles (centred 3D windows
+		  fit between the taskbar and the action bar, tst window_fit3); the actionbar over their bottoms (it's under
+		  the view since 8b4e8eca2, and hidden in the menus); stat and item icons drawn; tooltips beside their windows;
+		  B with nothing selected (after a window closed, the map) closes the opened ui, then the menus (tst
+		  xr_menu_buttons)
+		- game menus: a part's tooltip ("[Thigh] - Slot ...") cut at its right edge: not its fit (tst tooltip_fit3, every
+		  glyph inside it; on the simulator it shows whole), likely the world in front of it (3D uis are depth tested,
+		  the tooltip sits right of its window, the home's walls under a metre off): check on the headset
+		- actionbar: blank slots (fixed, as the tab icons), an empty tan bar over them, the Punch tooltip always shown, cut off
+		- a hand ahead draws the character's arm over the menus; walking into a wall the camera against it
+		- loading reads "Chunks [0/0]" throughout; its bar ran past its frame: fixed, counting and in its frame on the
+		  simulator (tst xr_play checks the count)
+		- new players start in their homes (by design, doc/design/starting.md): its door opens by an action; the play
+		  test didn't find it (the room dark, walls all round): windows coming, the door to check
+	- tst xr_body (the body under the view half a second after) and xr_navigator (flecs abort, slots.DataLink on
+	  Poly) failed once each, passed rerun: flaky
+- play test 2026-12-13 (the control pipe, zoxel, F1 then the editor):
+	- the hud's stat bars ("soul Lvl 1") draw over the editor menubar's open popup (New > Graph), though the popup's
+	  layer is 240 and theirs ~50: statbars render after the popup? The popup is clickable, it just looks covered
+	- HUD text shows faintly through editor window bodies; step icons tiny at the graph's fitted zoom (0.5)
 - play test 2026-12-01:
 - play test 2026-11-20:
 	- the crack overlay is missing in coop (the second player's screen), not reproduced: tst coop_block_crack shows
@@ -155,6 +221,7 @@ From playing the game: confirm, reproduce in a test, then fix.
   if it's still laggy, read the headset's frame timing log ([XR] fps, openxr/render.c)
 - XR lean feels 2-3 times larger than real life (on the build that slid the whole body): tst xr_body has it 1:1
   scaled at 72 fps, the body now leans its spine first (xr_lean_angle_max); check again in the headset
+- Quest: homes dim inside in daytime, windows let little sky light in
 
 ### Platforms
 
@@ -170,3 +237,25 @@ From playing the game: confirm, reproduce in a test, then fix.
   stone's block light is needed (dark_last_step covers dark_flood_light's last step only); module_tests.md terrains
 - tables_stream (terrains, headless) stalls in terrains' module build at master 68e914d3a + these commits: "a small
   terrain stream step to settle (gpu buffers [0] ...)"; not touched here (2026-12-12)
+
+- tst player_spawn_gate segfaults (after "Canvas is missing for Player"), touch_play aborts (flecs: entities created
+  in multithreaded mode); both the same on 98e2cb72d, before the texture blueprints (2026-12-13)
+- ui3_occlusion: a 3D ui under the ground shows through only inside the crosshair (its empty centre, ~60 pixels),
+  the old code the same once its frames are drawn (it shot before). Not a 2D depth write (render_ui.c draws with depth
+  mask 0), not the crosshair (hidden, the square stays). Its frame is placed where its ground lookup has no height
+  map ("its ground [-1]" in every run, old too): past the fixture's loaded tunks, where far terrain is a low LOD or
+  missing; 12 blocks deeper it still shows. Next: the fixture's terrain reach, or the frame placed within it.
+  The test's frame is blue now, the crosshair red on a block counted before
+
+## Quest playtest 2026-12-14
+
+- the 3D pointer stops early sideways (x), so you get stuck in the options window
+- can't walk through a doorway
+- talking to an npc crashed the game
+- RT didn't attack: it should use the selected action
+- no way to open the game menu: a left controller button should
+- end_game_cleanup: one entity left after ending a game (fails on master)
+- clothes skinning: shorts following the arms reproduced at Block Res 6 (VR's, tst clothes_vr): the forearms hang
+  against the shorts there, and 388 shorts vertices kept the forearm's bone (50 voxels off with the arms up). Fixed by
+  clothes taking only the parts they cover (2a2131aa6); clothes and clothes_vr now check every clothes vertex's bones
+  and pose the body (arms up, out, a stride, sitting...) at both arm lengths. Confirm on the Quest

@@ -7,15 +7,61 @@ entities, and [Voxel Meshing](../features/voxel_meshing.md) for turning the resu
 
 A model owns its `VoxelNode`, palette (`ColorRGBs` and optional glow), `NodeDepth`, `ChunkSize`, and generation state.
 `prefab_vox_data` is the data-only base; other prefabs add LOD meshes, rendering, animation, or block behaviour.
-`Generating` remains on the model while its blueprint runs. The end node computes bounds, reduces any `MaskOctree`,
-marks `VoxelNodeDirty`, and removes `Generating`.
+`Generating` remains on the model while its blueprint runs. The end node computes bounds, reduces any `MaskOctree`
+and marks `VoxelNodeDirty`; `Generating` goes when the run ends.
 
-A model process is a separate entity with `ModelLink`, its current execution node, seed, and optional `ModelSize`.
-Shared blueprint nodes must not hold per-process state. One process runs per variant or animation frame.
+A model's run is a component on the model (`ModelRun`): its graph, its next step, its seed, its palette range, its
+own values of the graph's variables (its "size") and its create shape nodes' boxes. Shared blueprint nodes must not
+hold per-run state. One run per variant or animation frame, no process entity.
+
+## Node architecture
+
+How a model graph is built and run, from the graph down (nodes module: [nodes.md](nodes.md), "Graphs and variables").
+
+```text
+NodeGraph "head"  (spawn_model_graph: a "size" variable, Byte3Value zero)
+├── NodeVariable "size"                     graph defaults; a run has its own (model_run_set)
+├── NodeVariable "box" → ValueLink / value  more variables a game adds: values, or references (a shape)
+└── start: size node → colors → shape node → fill node → ... → end   (NodeLink chain, each the last one's child)
+                              │  NodeOutput "shape"      ▲ NodeInput "shape" wired to it (wire_node_input)
+                              └──────────────────────────┘
+```
+
+- **The graph** (`spawn_model_graph(world, parent, name, first)`): a `NodeGraph` root owning its nodes and variables,
+  named (`ZoxName`) for the editor. Every model blueprint is one: slime, cookie, critters (wfc), the gravity cube, body
+  parts and clothes. `model_graph_run(world, graph, model)` runs it on a model: its stack (`GraphStack`, nodes/fun/stack.c,
+  compiled once per graph, again after an edit) runs its nodes in order, all at once (sys/stack.c), within a frame
+  budget (4 ms, 30 in debug builds); a run past it goes on next frame from its next step.
+- **Pins**: a node's `NodeInput` and `NodeOutput` children, tagged by role (`PinShape`, `PinSize`; models' own
+  `PinSource`, `PinCutout`), found by `find_node_pin` (architecture.md "Types are tags"). An input is wired (`VariableLink`) to a graph
+  variable or a node's output, or holds its own value (a value component, or `ValueLink` to an entity), like an
+  unwired Unreal pin with a default. A step reads an input (`stack_input`) as the run's own value by the variable's name, else the graph's
+  variable, else the input itself.
+- **Shapes are inputs**: fill, box, fill shape, hollow, paint, sprinkle and speckle nodes read their box from their
+  `PinShape` input (hollow also `PinCutout`). `spawn_node_model_at` gives a node its own box shape as that input's value;
+  `spawn_node_model_fill_shape` / `_hollow_shape` reference a union or scaled shape. Fill draws an ellipsoid in each
+  box, box and fill shape the box; paint and sprinkle use the shape's bounds.
+- **Create shape node** (`spawn_node_model_shape(world, position, size)`, eve/shape.c): a box from its "position" and
+  "size" inputs out of its "shape" output, the run's own box (`ModelRun` shapes). Wire a fill's "shape" to it, and
+  its inputs to graph variables, and each run can have its own shape (tst model_shape_node). A graph made in a system
+  (a realm's) can't find its new pins to wire till the merge: make its pins wired (`spawn_node_input` with the
+  variable or output) as the potion's liquid does.
+- **Run again with an input** (a potion, ins/potion.c): one graph, its liquid's box the graph's "liquid";
+  `potion_model_run` runs it on a model at a level, again on the same model as it's drunk (its colours cleared first:
+  colour nodes add theirs), no model per level (tst potion_level)
+- **Size**: the size node sets the run's "size" (`model_run_set`), `model_run_size` reads it, and shapes scale to it
+  before the depth shift. It replaced the `ModelSize` component.
+- **Threads**: the stack runs on the main thread (a preview's snapshots are entities). A wfc step is the exception:
+  it adds `GenerateWfc` and the run waits, `model_wfc_system` makes it on worker threads (a realm's critters together),
+  then the run goes on from the step after.
+- **Previews** (eve/snapshot.c, the editor's graph view): `spawn_model_preview(world, graph, holder)` runs a model
+  graph on a model of its own, tagged `StackSnapshots`: as each step finishes it's copied to a `NodeSnapshot` with a
+  baked icon; runs without the tag make none. Registered with `add_node_preview` (texture graphs have theirs), and
+  "shape3" as a node kind (`add_node_kind`) for the editor's menu.
 
 ## Operations
 
-Model `NodeType` operations include colours, ellipsoid fill, box fill/cut, paint, size, sprinkle/speckle, WFC, palette
+Model node operations (a tag each: `ModelFillNode`, `ModelBoxNode`...) include colours, ellipsoid fill, box fill/cut, paint, size, sprinkle/speckle, WFC, palette
 mutation, traces, LEDs, runes, hollow, Fill Shape, and end. Their data and catalogue are in
 [howto/nodes.md](../howto/nodes.md).
 
@@ -25,7 +71,7 @@ exception: union and scale nodes produce separate shape entities, which Fill Sha
 - `spawn_node_model_fill_shape(world, outer, voxel, depth)` fills every box produced by `outer` and owns that shape.
 - `spawn_node_model_hollow_shape(world, outer, inner, depth)` writes every outer box into `MaskOctree`, cuts every box
   produced by `inner`, and owns `inner`. It shares rather than owns `outer`.
-- The unlinked box and hollow operations remain for existing single-box blueprints.
+- A hollow with no "cutout" input cuts its box's inside `NodeThickness` voxels in, after scaling (the gear's hollows).
 
 The shirt uses one outer union for its torso and sleeves and one centred scaled output for its inner cutout. This avoids
 cutting each overlapping piece independently. Its outer mask still covers shell and enclosed empty cells for bone
@@ -40,13 +86,16 @@ model's write lock, matching other generation paths.
 ## Ownership and tests
 
 Node links own the operation graph through non-fragmenting parents. Shape ownership is described in
-[Shapes](shapes.md). Model processes are owned by their model and are cleaned up with it.
+[Shapes](shapes.md). A model's run is its own component, gone with it.
 
 Useful checks:
 
 ```sh
 bash bsh/tst.sh model_nodes
-bash bsh/tst.sh model_process_cleanup
+bash bsh/tst.sh model_shape_node
+bash bsh/tst.sh model_wfc_node
+bash bsh/tst.sh perf_wfc
+bash bsh/tst.sh model_snapshots
 bash bsh/tst.sh all --module shapes
 bash bsh/tst.sh model_views
 bash bsh/tst.sh clothes

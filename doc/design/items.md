@@ -8,3 +8,19 @@
 - Keys: Open locked doors, like zelda, the chains unlock animation
 - Weapons: they are attached to hand, but are not combined, in order to do things like throw them
 - Throwing Weapons: They are released and thrown, the character will do a animation, like grabbing another from their backpack
+
+## Coins
+
+- made from metals: the realm's ores forged into metals, each metal a level of coin worth more (bronze, silver,
+  gold levels), coloured by the realm's own ores so every realm's coins look its own
+- one global currency to start; later local ones, each bank's coins stamped with its own sigil
+- dropped coins fall to the ground with physics: they bounce, roll and settle, never hover; they turn as they fall
+- picked up like any item, with a generated coin sound (a bright metallic clink, its pitch by the metal)
+
+## Potions
+
+- glass jars with a liquid inside, see-through, the liquid seen through the glass
+- several types, one a stat state each restores (health, energy, mana..), the liquid that stat's colour (the realm's)
+- drinking: a sip at a time, the liquid's level falls in the jar as you drink, an empty jar left (to refill later)
+- a drinking sound (generated: gulps, a glassy clink as it's lowered)
+- restoring shows: particles in the stat's colour rising round the drinker, and its bar filling

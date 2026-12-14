@@ -36,6 +36,17 @@ character (characters)          gameplay, transform, LOD state, VoxLink, Rendere
 - Gameplay variants derive from these: `prefab_character3_npc`, `prefab_character3_skeleton_npc`, `prefab_character3_player`.
 - Unique vs instanced is data, not a prefab. Gam adds `CharacterUnique` to realm metas when `is_characters_instanced` is 0.
 
+### Ghosts
+
+- The realm's ghost kind is a skeleton meta (npcs/fun/ghost.c `spawn_character3_meta_ghost`, made by gam's characters.c with
+  theme colours `theme_pick_ghost`): `Ghost` (parts skip its legs), `DisableGravity`, a see-through material
+  (`MaterialLink`, `spawn_vox_material_see_through`, its alpha) and a `ParticleStreamer` from the hips.
+- `setup_character3` copies the kind's `MaterialLink` and its streamer to each one. A see-through owner's skeleton draws in
+  `skeleton3_transparent_render_system` (bonet, blended, no depth writes).
+- `ghost_hover_system` floats it `ghost_hover` (0.25m) over the ground under it (npcs/sys/ghost.c, tst ghost_body).
+- XR uses it as the player's ghost body while theirs lies (xr/fun/body.c `xr_ghost_body`, tst xr_play_dead); a ghost
+  monster is the same kind with `Monster` added.
+
 ---
 
 ## Where Things Live

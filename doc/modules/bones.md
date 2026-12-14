@@ -39,7 +39,8 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 | zoxp_trails | `swing_ik_system` | the arms' ik targets: a guard while raised, a swing's motion, the off hand in a punch; `SpineTwist` |
 | zoxp_trails | `spine_lean_system`, `spine_twist_system`, `feet_plant_system` | XR's lean and crouch, a punch's twist, planted feet |
 | zoxp_layouts | `arm_ik_system`, `leg_ik_system` | two bone ik by `IKWeight` (0: the walk's) |
-| zoxp_post_update | `xr_head_bone_system` | a headset's head turn |
+| zoxp_layouts | `xr_head_bone_system` | a headset's head turn, the head on the view's neck |
+| zoxp_bodies | `bone_bodies_system` | a near body's bones as bodies on their joints (`Jointed`), the pose their target |
 
 - One system poses a skeleton's walking limbs, with the skeleton, on its thread. As systems of their own (they were
   `arm_swing_system`, `leg_swing_system`) the limbs were split across workers and some read the skeleton's phase

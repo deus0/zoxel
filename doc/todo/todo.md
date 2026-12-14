@@ -89,6 +89,13 @@ New features, by module. Bugs are in [bugs.md](bugs.md), refactors and optimizat
 - Thicker walls, gates that overhang more
 - The spawn and respawn point inside a home, facing out the door
 - Villagers: a tag for npcs living in a town, and roles (a mayor..), a jobs module
+- Districts (design/towns.md): housing, trade, industrial, slums, nobles; each its own homes, look and people, as data
+- A town square at the heart, with market stalls (traders selling the town's goods)
+- Signposts at crossings, pointing the way to districts, the square, the guild, the gate
+- Town themes and levels: each town's theme, level, industries and local specialty from its seed, as data
+- Clothing cultures: a town's people dressed in its own styles (equipment colours and parts by the town)
+- Adventurers guild: a building in town, general quests that pay coin (kill slimes, gather, deliver)
+- Coin: earned by quests, spent on food and on better gear from blacksmiths and other trades
 
 # Blocks
 - play test: particles when you hit blocks (see block destruction below)
@@ -117,6 +124,18 @@ New features, by module. Bugs are in [bugs.md](bugs.md), refactors and optimizat
 - Power (doc/modules/blocks.md, ActiveOctree): manawires and power generator blocks. A PowerOctree beside the
   ActiveOctree (worked out on load, not saved, as light is): power spreads from generators through wires, and
   switches doors, lamps and gravity cubes; a coarse lod reads its children's max
+
+# Textures from node graphs (doc/plans/texture_nodes.md: fill, frame, icon, arrow, plus, water done)
+- Speed: a node costs about two frames (a frame graph ~14, a hovered button's colour shows that late): later flatten a
+  texture graph into one gpu compute pass (its nodes a shader's steps); a cpu time budget running nodes within a frame
+  works but can be slow
+- End says whose work it was: a texture regenerated mid run, the old step's End can end the new process's step
+- ui3_occlusion only passed by taking its shot before its frame was drawn: waiting for it (as it does now), a 3D ui
+  under the ground shows through (the old code fails the same with 30 frames' wait): a real depth bug to find
+- Texture graph cpu: pins looked up by name each draw, ~9 process variables made per run (3.4x the old cpu,
+  texture_nodes.md "Performance"): cache a node's pins, set only the variables that differ from the graph's
+- An icon's radius per texture (IconRadius went, every icon had the default): a "radius" pin, as "corner"
+- Graphs of more than one texture (layers, masks): scratch textures the process owns, the output node copying in
 
 # Models and Vox
 - Node graph variables, set per process: i.e. a head blueprint's l_eye_size and r_eye_size feeding its paint
@@ -190,7 +209,6 @@ New features, by module. Bugs are in [bugs.md](bugs.md), refactors and optimizat
 	- look at: the head and then the spine turn to what the eyes look at (npcs to the player, the player to its aim)
 	- hands on the world: a hand on a door it opens, on a wall it walks by close, on a ledge it climbs
 	- idles: breathing (the chest's scale), weight shifts, a look around; each character kind its own
-	- death: a ragdoll (the bones to physics bodies, joints limited), or a fall animation into it
 	- first person viewmodel: the arms sway with the look's speed (inertia), bob with the steps, a recoil kick
 	- the camera: a small shake on hits and landings, a dip on landing, a kick on punching (settings to turn them down)
 	- silhouettes readable from far: poses that say what a character's doing (a raised guard, a wind up)
@@ -429,6 +447,8 @@ New features, by module. Bugs are in [bugs.md](bugs.md), refactors and optimizat
 - File window grid view: folders and files as icon tiles in a grid (like most file viewers), a toggle with the list
   view it has now
 - Editor play controls (doc/plans/editor.md): a play / pause toggle and a stop button
+- Revisit later: save other entities from the hierarchy's right click menu (graphs only for now). The saver
+  (nodes/fun/save.c) is generic but skips components with hooks (arrays), so a character or chunk comes back partial
 - Editor docks: stacking several windows on one side (split it), then an editor option for what a drop on a
   taken side does: swap (the default now) or stack
 - Hierarchy rows indented instead of prefixed with "-"
@@ -459,6 +479,14 @@ New features, by module. Bugs are in [bugs.md](bugs.md), refactors and optimizat
 - Input prompts for new characters (less than a day old), by device, i.e. "X to Talk" at the bottom right
 
 # Saves, Realms and Game States
+
+- Saves stress tested: a long played world (many chunks edited, npcs, items, bodies, quests) saved and loaded
+  repeatedly, checked unchanged and timed, so the live world survives saving
+- Stats saved: save base values without gear bonuses (or skip bonuses on load) so equipped gear's stats aren't
+  added twice when reapplied on load
+- Ragdoll: a shoulders-first squeeze for big bodies needs a limb-chain contact model (parts turning their chain, not
+  pushing the body back); patch in scratchpad step4_all.patch
+- Bodies (ragdolls) saved and loaded with their chunk, so they stay until looted; until then an unlooted body is removed after 120s (a stop gap)
 - Clean up the legacy importer implementations: separate parsing from lookup registration, remove remaining global
   file-index arrays, and keep format-specific tests beside each owning module; the new file/type/Loaded flow is not a reason
   to leave old parser structure unreviewed

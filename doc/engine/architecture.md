@@ -14,6 +14,10 @@ touch it.
 - **The core `Dirty` is the most common one** (`src/_/com`, non fragmenting, `dirty_cleanup_event` removes it): use
   it for "this entity changed" when no more specific tag says what changed:
   `zox_on_add(fn, [in] players.PlayerState, [none] players.Player, [none] core.Dirty)`.
+- **Keep event state even when nothing reads it yet** (`Dirty`, `Begin`, `End`, `Initialize` on a changed entity):
+  it makes update state consistent within a phase, so a module reacts by observer without depending on which phase
+  the change happened in or planning around phase order. Don't remove it to save time
+  ([mistakes](../howto/mistakes.md), event state removed for speed).
 - **No listener lists** (the old `*Event` components a module added function pointers to, i.e. `GameStateEvent`,
   `PlayerStateEvent`), **no global function pointer hooks**, **no system that scans for a change** ("is it dirty
   this frame?"). A system that only reacts is an observer.
@@ -33,6 +37,19 @@ touch it.
 - **Links have no order.** When order matters (a list's rows), use ordered children (`ChildIndex`), and links for
   what each one points at (a virtual list's slots: `RowTargetLink` to the entity a slot shows, `ListStartLink` to
   the first shown row).
+
+### Types are tags
+
+- **A kind of thing is a tag, not a string or a byte to compare.** Flecs stores types as ids: a tag is matched by
+  queries and found among children (`zox_get_children_by_id`) with no lookups of our own. A node's pin is its child
+  tagged with its role (`PinShape`, `PinColor`, a module adds its own: `PinTexture`), found by `find_node_pin`; its
+  `ZoxName` is only a label for the editor.
+- **Work for a system is its own tag** (`DrawFill`, `DrawBevel`, a `GenerateX` per generator): added when it's
+  needed, removed when done, the system's query matching it. Not one shared byte (`GenerateTexture`) that every
+  system walks and checks by value: no query benefit, more code, and an inherited one gets written through its
+  prefab ([Mistakes](../howto/mistakes.md)). What waits on any of them looks at core `Generating`, non fragmenting
+  (no system filters on it): `generate_begin(world, e, zox_id(GenerateTilemap))` adds both, `generate_end` removes them.
+- **No hashmaps or caches over entities**: a tag or a link already is the index.
 
 ### Data lives in entities
 

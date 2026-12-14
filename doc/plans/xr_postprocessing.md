@@ -29,9 +29,9 @@ No headset screenshot path is needed. Tests set `zox_screenshot_request` with `z
 request. Its extension picks the format: `.bmp` for pixel checks, `.png` to look at.
 
 `--xr-sim` draws both eyes side by side, normally 1440x720. `tst xr_sim_eyes` (src/xr/tst/sim.c) requests
-`tst/xr_sim_eyes/xr_sim.bmp`, reads it back, and checks both halves drew, the ground is upright, and the eyes differ by
+`tst/xr/xr_sim_eyes/xr_sim.bmp`, reads it back, and checks both halves drew, the ground is upright, and the eyes differ by
 parallax. Other XR tests use the same request; `zox_tst_xr_eyes_screenshot` (src/xr/tst/eyes.c) writes named views to
-`tst/<test>/xr_eyes/`.
+`tst/xr/xr_eyes/`.
 
 A new outline test can therefore use the ordinary screenshot hook and inspect each half independently.
 

@@ -1,0 +1,54 @@
+# VR
+
+## Scale
+
+- a block is a metre, fixed: the world its real size
+- the player's character is the wearer's height, measured automatically (from the floor, each session and after a view
+  reset); 1.7m (average human) only by default: play tests, non XR players
+- the eyes, their distance apart, walking in the room and the hands are tracked in metres onto blocks
+- the player's height ("XR Height") is measured from the floor each session and after a view reset; it maps their
+  arm onto the body's
+
+## Heads in walls
+
+- the head can go where the body can't (leaning, walking in the room): when the eyes are inside a block the view fades
+  to black, back as they leave it; the body isn't pushed, the view isn't moved (agreed, 2026-12)
+
+## Calibration (later)
+
+- a calibrate scene (new game / new character): your height logged as you stand, a skeleton gizmo showing you
+  (the body as tracked), it shows you stretching your arms out; hold both triggers to confirm once they're
+  stretched out: height and arm span onto the character (research other VR games first, doc/todo/next.md)
+- a body's arms are generated at the wearer's arm length, so its hands are where the controllers are (an average
+  human's until calibrated); stretching arms is a special power's animation only
+- when a body's arms can't reach your real hands (short arms, or none: a part removed or missing), a ghost hand shows
+  at each real hand: the hand's voxels, very faint, so you still see where your hands are
+
+## Inputs
+
+- the 3D pointer (each hand's ray, the trigger or a pinch to click) is the default in VR, not the navigator
+- the navigator (the stick's selection, A to click) is a fallback: L3 and R3 pressed together toggle it on and off
+- each hand's ray is its trigger's ray, in menus and in play: LT acts on what the left ray points at, RT on the right's
+  (3D ui, blocks, doors, beds, characters); drawn always, ending where it hits
+- a hand's ray is its controller's aim as tracked while held, the tracked hand's aim when they're put down
+- the head's ray doesn't run while a hand is tracked; it's the fallback with none (a gamepad, controllers lost)
+- the player's own uis (menus, their tooltips, the action bar) draw over the world, never hidden by a wall nearer
+  than them (a small room); uis placed in the world (npc names, speech) hide behind walls
+- the action bar: small and close, just under the view (half a metre ahead), following the head
+- the selected action: a hand's ray on an action bar slot, its trigger selects it (the trigger on the bar clicks it,
+  it doesn't use the action); the grips step it, RB on one, LB back (as a gamepad's bumpers)
+
+- text fields pull up the system's keyboard (the OS keyboard on Android, Meta's virtual keyboard in VR) while edited,
+  as well as any keyboard connected (bluetooth, usb)
+
+- the view is the head's, always: never moved or turned by the body's physics; the body does its best to keep up
+  (turned and stepped toward the head); knocked over it gets up, the player's movement waits for it, the view stays
+
+## Controllers
+
+- play tests use virtual controllers and virtual hands (the pipe's scripted aim, hand, buttons, pinch), the ray and the
+  trigger as a player does; gamepad shortcuts (the stick's selection, A) only as a fallback
+- optional: hand tracking binds a pinch as the trigger, a grasp as the grip
+- buttons named as a gamepad's (A B X Y, LB RB grips, LT RT triggers, menu as start)
+- the left menu button pauses and resumes (the pause menu); Y opens and closes the game menus (inventory, stats...)
+- debug cube hands in menus, hidden once there's a body

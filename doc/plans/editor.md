@@ -2,7 +2,8 @@
 
 The goal: zox usable as an engine for games other than zoxel, like godot, with an editor to inspect and later edit
 them. The foundations exist (flecs, modules, ui, `src/editor`'s hierarchy, inspector and profiler, `gam/zedit`).
-This is a checklist of features, then a detailed plan per feature with notes as each is started.
+This is a checklist of features, then a detailed plan per feature with notes as each is started. What's built is
+documented in [doc/editor](../editor/_.md).
 
 Order: inspection flows first, perfect them, then editing, then the engine wide changes.
 
@@ -22,7 +23,10 @@ Order: inspection flows first, perfect them, then editing, then the engine wide 
 ### 2. Windows and docks
 - [ ] Resizable windows (corner drag)
 - [x] UI docks: hierarchy left, inspector right, files along the bottom, and the game viewport in the remaining space
-- [x] Menubar: File, Edit, Window and Realm menus docked above the editor
+- [x] Menubar: File, New, Edit, Window and Realm menus docked above the editor; New > Graph makes an empty graph
+  (a model graph in zoxel: `node_graph_spawn_new`), opens it and selects it (`editor_select`: the inspector's target,
+  its hierarchy row highlighted and kept in view until scrolled: HierarchyReveal)
+- [x] Right click menus (`spawn_context_menu`): a hierarchy row's graph: open graph, save graph. Files opens a .graph
 - [ ] Detachable windows: a window dragged out becomes its own SDL window
 
 ### 3. Editing
@@ -37,7 +41,7 @@ Order: inspection flows first, perfect them, then editing, then the engine wide 
 - [ ] Modularity: modules compiled separately (doc/plans/modularity.md)
 - [ ] Refactored games: each game in `gam/` picks its modules, engine core vs kits (voxel, rpg)
 - [ ] Reloading modules from core: rebuild a module and reload it without restarting
-- [ ] Node graph ui for nodes and blueprints
+- [ ] Node graph ui for nodes and blueprints: viewing done (the inspector's "open graph"), editing next ([nodes.md](nodes.md))
 
 ## Plans
 

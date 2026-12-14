@@ -30,7 +30,7 @@ A block with a model of its own (grass, a bed, a door) is drawn by an entity, no
 ## Chests
 
 A chest (`BlockChest`) opens: its lid swings up about its back edge and a "Chest" window shows its items beside the
-inventory's. The block's `ModelLink` points to the complete chest model (`vox_type_chest`, in
+inventory's. The block's `ModelLink` points to the complete chest model (`block_graph_chest`, in
 `models/gen/furniture.c`). Its inventory item uses the same model.
 
 - A placed chest faces its placer. `BlockFacing` makes placement write the direction to the voxel's block data.

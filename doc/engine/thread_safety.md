@@ -61,7 +61,8 @@ the phases before it before any start the phases after, with **one merge and no 
 - a main thread system as a barrier makes 2 merges, and the other cores wait while it runs
 
 Barriers (2026-11-12), the transform chain: physics ->
-`zoxp_trails_sync` -> trails -> `zoxp_layouts_sync` -> 3D layouts -> `zoxp_hierarchy_sync` -> hierarchy ->
+`zoxp_trails_sync` -> trails -> `zoxp_layouts_sync` -> 3D layouts and ik -> `zoxp_bodies_sync` -> bone bodies ->
+`zoxp_hierarchy_sync` -> hierarchy ->
 `zoxp_billboards_sync` -> billboards -> `zoxp_transform_end_sync` -> matrices. Each step reads what the one before
 wrote. `trail_system`, `layout3_system`, `transform3_children_system` and `billboard_system` were main thread to be
 those syncs (the 2026-09-18 crash fixes), now multi threaded: each root writes only its own subtree (the roots

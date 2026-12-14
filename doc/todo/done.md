@@ -1,7 +1,45 @@
 # Done
 Finished work, newest first: what was done, the cause and the fix. Technical writeups are in [features/](../features/_.md).
 
-**Contents:** [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+**Contents:** [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+
+## 2026-12-14
+- [x] Quest play test, confirmed on the headset: out of the starting home by its door (LT opens it, the stick walks
+  the head's heading), water drawn see-through, the pause menu over walls, XR hands along the grip, the ghost body
+  while playing dead. Fixed today in the simulator first: the aim ray clicks 3D menus (RT, drawn, `target`), menus
+  by the stick, the realm window's seed edit, tooltips beside windows, `/set` by the pipe (the terminal's parser),
+  open doors walked through, new games in the realm's ui style, bark colours, quests' collect objectives with an
+  accept / decline choice, homes by type with bedside tables, lamps and stairs
+- [x] 3D lists clipped: the Parts window's scrolled grid drew past its window's top and bottom (XR walkthrough). A 2D
+  list's Mask gives its rows a LayoutClip (canvas pixels) for the scissor; 3D ones had none: the list twin had no
+  Position2, and the mask read a 3D element's Position2 as a 2D one's (heights, not a share of its width). Now an
+  element3 with a LayoutClip passes it to ui3D.frag as a rectangle in its mesh's plane, its pixels past it discarded
+  (a uniform and a compare a pixel, no extra pass). Rays use the same clip. tst window_list_clip3
+- [x] tst navigator failed (4/8, after Y no game menu): the first ui, the mirror, doesn't open before its character's
+  mesh is made, and the navigator kept at it (Y opened nothing, RT reopened it). A ui that doesn't open is passed
+  for the next (navigator_enter); the test presses Y once the body's made. tst navigator_skip
+- [x] Ghost bodies (doc/design/ghosts.md): a realm ghost kind, a see-through legless body streaming particles from
+  its hips, floating 0.25m over the ground; data (a meta, theme colours), so a ghost monster is the same kind.
+  In XR it's the player's ghost body while theirs lies, its neck on the view's (doc/modules/characters.md Ghosts).
+  tst ghost_body, xr_play_dead
+- [x] Limp limbs sank up to 0.38 blocks into the floor (body_death flaky): a hinge's lift turned some the wrong way,
+  limits clamped others, fingers weren't counted as limbs. Each limb bone over a sunk part now lifts a share of it, the
+  part's box counts, a turn deeper is undone (bones/sys/bodies.c). tst body_death
+- [x] XR post processing: the eyes drew straight to their swapchains, past the render texture pass that adds the
+  desktop's effects. Each eye now gets its vignette, under water tint and canvas fade blended over its world (two
+  blended triangles, no extra target, xr/fun/eye_post.c). Blur and noise are left out for comfort; outlines, bloom and the
+  tonemap for cost (doc/features/vr.md). tst xr_post
+- [x] 3D windows drew nothing: the 3D twins took DisableTransform (80b8bfb78, for their Position2), which kept the 3D
+  hierarchy off them too, so their parts sat at a zero matrix. The 2D hierarchy already skips 3D elements
+  (transform2_is3D), so the tag went. Found reproducing the XR pause UI. tst window3_placed
+- [x] Potions (doc/design/items.md): a realm potion per state stat (health, energy, mana), a glass jar of the stat's
+  colour with a cork, its glass see through (the realm's sand, made clear). Drunk a sip at a time (a drink swing: 3
+  sips and a lowering): each restores a third, gulps (a generated gulp instrument), and rises in the stat's colour
+  round the drinker; a glassy clink as it's lowered. The held jar's liquid falls: its own model, the one potion graph
+  run again at its level, the held mesh and its glass following it. Held items and the items view show see through
+  glass, and icons show what's behind it. Found on the way: a graph made in a system can't wire its pins
+  (wire_node_input finds none till the merge), and a deferred unlink and link of an exclusive pair left none.
+  Tests potion_level, drink_sips, drink_swing.
 
 ## 2026-12-12
 - [x] Chests: clone the whole octree before masking the body and lid, and keep their world transforms as the lid

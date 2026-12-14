@@ -11,6 +11,21 @@ apks: [Android](../engine/android.md); the body and its stepping: [Bones](../mod
   eyes see motion the inner ear doesn't). Moving the view by the stick: a steady speed, on at once, stopped at once.
 - **Shake and bob make it worse**: keep what the view rides on steady.
 
+## Post processing
+
+The desktop draws its view into a render texture and one pass adds the effects (render_texture_rgb.frag). The eyes
+draw straight into their swapchains, so `xr_eye_post` (src/xr/fun/eye_post.c) blends a triangle over each eye's world
+instead, before the 3D uis. There's no extra target or copy, and it skips when nothing is on. The first draw multiplies
+the world by the vignette, the water's soak and the fade's dark. A second draw adds the water's blue and the fade's
+colour, and only runs when there's one. Each eye works out the vignette from its view angles, so both eyes match:
+- kept: the vignette (CameraVignette: menus, a pause, talking), under water (CameraTint) and the canvas's fade
+  (CanvasOverlay: a pause, game menus, dying, a game's end), each uniform or fixed to the view's angles
+- left out for comfort: the blur. The whole view blurs with the head, the eyes try to focus it and strain. The noise is
+  left out too: a grain stuck to the lenses at one depth in both eyes
+- left out for cost: outlines (a depth texture an eye, 64 taps a pixel), bloom and the tonemap (an hdr target an eye,
+  mips). Colours past 1 clamp
+- tst xr_post: each effect alone in the simulator's eyes
+
 ## Walls and ledges
 
 How VR games handle them (Half-Life: Alyx and most others):
@@ -24,6 +39,8 @@ How VR games handle them (Half-Life: Alyx and most others):
 The body walks by the move like every character; the view doesn't (2026-11-27):
 - **the view** moves at the stick's speed at once, steady, and stops at once (`xr_stick_velocity`, written by
   controllers3/sys/movement.c `player3_move_xr`)
+- **its way** is the head's heading (`xr_stick_ahead`, flat), not the body's: the body eases after the head up to 20
+  degrees off it, and walked a player looking out a doorway into its frame (tst xr_door)
 - **the body** walks after it by the move (character3_move_system: physics, speeding up, sliding, collisions, the
   speed stat), pushed toward the view: its move is the stick's and `xr_stick_catch` (6) metres a second for each
   metre it's behind; a push past the walk's top speed is allowed to half again, so it catches up walking
@@ -34,7 +51,8 @@ The body walks by the move like every character; the view doesn't (2026-11-27):
 - **the room walk runs after physics** (`zoxp_layouts`, multi threaded on the xr camera): a frame late, the body
   catching up anyway; its lean (`SpineLean`, `HipsShift`) is read next frame by the head, spine, feet and hands alike
 - **never into a block**: the lead is shortened till the eyes (the camera) led, and 6cm past them its way (the near
-  plane), are in the air (`xr_stick_lead_clear`). Without it a body stopped at a wall led the eyes 21cm into it
+  plane), are in the air (`xr_stick_lead_clear`); an open door's blocks are air to it (`block_is_solid_at`), as to
+  collisions: held out of them, the lead pulled the body back at the doorway's threshold (tst xr_door, xr_door_down). Without it a body stopped at a wall led the eyes 21cm into it
 - **turning by the right stick turns the view about the head**: rotation.c turns the body about its middle, the eyes
   ~12cm ahead of it swung sideways (~0.3m/s turning on the spot); the lead takes the swing back (`xr_stick_turn`,
   only the stick's turn: the body following the real head turns the room back itself), the body walks back under
@@ -49,6 +67,21 @@ The body walks by the move like every character; the view doesn't (2026-11-27):
   stick walking uses them as is. To try by play tests: the stop's overshoot, the hands lagging the real ones as the
   body starts (they're the body's, on the arms' IK)
 - the real head leaning into a wall fading the view (above): not done yet
+
+## Input
+
+- controllers: a device a hand (`src/xr/pre/controller.c`), buttons named as a gamepad's (right A B, left X Y, grips
+  LB RB, triggers LT RT, menu as start), sticks, an aim pose (its ray at 3D menus) and a grip pose (the body's hand)
+- optional: hand tracking in the manifest (`bsh/xr.sh`, not required), hands bound by `XR_EXT_hand_interaction`
+  (a pinch the trigger and A, a grasp the grip) and the simple controller profile (`src/xr/openxr/input.c`)
+- fingers: `XrFingers` on each controller, curls 0 to 1 (thumb, index, middle, ring, pinky) from touches and presses
+- debug hands: a cube on each hand in menus (no body), smaller as the fingers close
+- height: measured from the floor each session and after a view reset ("XR Height")
+- scripted input (`src/xr/fun/script.c`): tests and the control pipe (`doc/howto/playtest.md`) set buttons, sticks,
+  the head and the hands, read by both runtimes, so a script drives the simulator or a headset
+- a headset: `setprop debug.zoxel.control /data/user/0/<package>/files/control` (a `--tests` build, release ones
+  debuggable), lines through `run-as <package>`: `pad a`, `stick right 0 -1` (menus), `head 0 -30`, `aim right 10 -20`,
+  `hand right 0.2 -0.3 -0.3`; `adb exec-out screencap -p` shows both eyes
 
 ## Code
 

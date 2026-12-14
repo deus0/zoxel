@@ -116,7 +116,7 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 |---|---|---|
 | `--profile` | logs every frame over 25ms: its systems, merges, observers, commands, and the components moved most |
 | `--profile-ms <ms>` | the frame time `--profile` logs over, i.e. 16 for 60fps | _/tst | [_/tst](../../src/_/tst/profile.c) |
-| `--maxnpcs` | every chunk spawns the most npcs, a worst case to profile (`tst perf_fly`) | characters |
+| `--maxnpcs` | every surface chunk spawns the most npcs, a worst case to profile (`tst perf_fly`) | characters |
 | `--nouis` | no name labels or healthbars over characters, to compare | _/tst |
 | `ZOX_VK_WORKERS=<n>` (env) | vulkan: at most n threads record parallel render systems (0: the main thread records all), to compare or debug | [vulkan](../../src/graphics/vulkan/fun/workers.c) |
 | `ZOX_SAMPLE=<file>` (env) | samples the main thread's stack every 2ms, `bash bsh/sample_report.sh <file> <binary>` shows where slow frames go (no perf needed) | _/flecs |

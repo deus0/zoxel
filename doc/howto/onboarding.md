@@ -34,6 +34,9 @@ If ECS is new to you, this is all you need to start:
 The whole game is entities: the window, the player, the camera, every chunk of
 terrain, every NPC, every UI button.
 
+To write one of each, copy from [Patterns](../patterns/_.md): a module, components, systems, events, prefabs,
+instances and a spawn system, each a small example with the real macros.
+
 ## 2. Build and Run
 
 Do this once, to fetch and patch Flecs into `inc/flecs`:
@@ -251,6 +254,9 @@ These matter more than they first look:
   and skills link it. Prefer tags to byte states (`SkillHit`, not a
   stage of 2): systems filter on tags. More in [Coding Standards](../engine/coding_standards.md) (Generic Components and Tags). Spot old code that could share or drop components? Suggest it, but ask first:
   it changes the design.
+- **Measure what you add.** Run `bash bsh/stats/code.sh` before and after a change (lines per module) and keep growth
+  small: reuse a component with a tag before adding one, delete what your change makes redundant, simplify a change
+  that's big for what it does. More in [Coding Standards](../engine/coding_standards.md) (Code Size).
 - **Links, not raw entity fields.** To point one entity at another, use `zox_link`, see [Links](../engine/links.md).
   For parents and children, see [Children](../engine/hierarchy.md).
 - **Cleanup goes in unlink callbacks** (`zox_on_unlink`), not at every place that deletes something.
@@ -353,6 +359,9 @@ What a test starts with, cheapest first (times measured 2026-11-20, debug build)
 
 ### Playtesting
 
+Every zoxer playtests regularly: playing finds bugs faster than tests do. How, by hand or from a shell (the control
+pipe, no window needed): [playtest.md](playtest.md).
+
 For a UI, rendering, input or complex gameplay bug, a passing ECS check does not prove the real interaction works. Use this loop:
 
 1. Reproduce the symptom in the real rendered flow first. Reuse an existing visible scenario where possible.
@@ -447,6 +456,8 @@ The loop:
 - [Nodes](../modules/nodes.md) and [Shapes](../modules/shapes.md): execution graphs, model blueprints, unions and scale outputs;
   [Nodes how-to](nodes.md) covers the catalogue, limitations and future visual editor
 - [Tests](../engine/tests.md): writing tests, patterns, every test by area
+- [Editor](../editor/_.md): the hierarchy, inspector, files and graph editor, in any debug build and zedit
+- [Playtesting](playtest.md): play often, by hand or through the control pipe (`bash bsh/tool.sh play`)
 - [Metrics](../stats/metrics.md): rendering speed per backend and how alike they draw, a report a run
 - [Tools](../engine/tools.md): scripts that look into the game (world generation's maps as images), bsh/tools
 - [Systems](../engine/systems.md): the phases in a frame, kinds of systems, budgets, profiling

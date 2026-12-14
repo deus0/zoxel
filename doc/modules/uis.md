@@ -6,6 +6,7 @@
 - [The navigator](#the-navigator-lt-and-rt-through-the-taskbar): LT and RT through the taskbar, every navigator alike
 - [Grids](#grids), [tooltips in 3D](#tooltips-in-3d), [render textures in 3D](#render-textures-in-3d)
 - [Pixel edges and resizing](#pixel-edges-and-resizing): odd sizes, keeping an edge, a resize drawn the frame it happens
+- [Texture masks](#texture-masks): frames drawn once, coloured as they're drawn
 - [Gotchas](#gotchas) and [testing uis](#testing-uis)
 
 # 3D UIs: Layers and Depth
@@ -29,6 +30,14 @@ Code: [src/ui/elements3/sys/render.c](../../src/ui/elements3/sys/render.c) (`can
      layer painting over the one below. Any number of layers, no offsets.
   3. Then its depth is written (a depth only pass, colour off, `alpha_cutoff` 0.5), so canvases drawn after it hide
      behind it, whatever order the canvases draw in.
+- The player's own canvases (3D huds: its menus, windows and their tooltips, the actionbar, loading; a canvas3 under
+  its 2D canvas: `canvas3_over_world`) draw over the world: xr's eye render (`xr_eye_uis`) draws the world's canvases,
+  clears the depth, then the player's, so a wall nearer than a menu never hides it, and they still sort among
+  themselves; a hand's ray on one is drawn again over them. Name labels, speech and popups stay depth tested (tst
+  `xr_ui_over`).
+- A canvas with a `DistanceFade` (x, y metres) fades by its distance to the camera drawing it: whole within x, gone
+  past y (not drawn), between them its `alpha` uniform (ui3D.frag) scales it, depth pass too; worked out each draw, so
+  each eye and split screen camera sees its own. Name labels fade from 8 to 12 metres (tst `ui3_distance_fade`).
 - A hidden element hides its subtree (`canvas3_gather` skips it): texts set their own `RenderDisabled` from their
   text (empty is hidden), so a hidden row's text came back when relabelled. The gather's cap is 512 elements: every
   glyph is an element, a nine row list of 20 letter labels overflowed the old 128.
@@ -176,8 +185,9 @@ follows (list3's own) is history, kept for its learnings: the list systems, scro
 - A 2D canvas has one tooltip following the mouse; each 3D window gets its own (spawned by `spawn_window`, from
   `prefab_tooltip`'s 3D twin: a 3D text with a frame behind it). Uis link to the nearest `Canvas`'s tooltip as in 2D
   (a canvas3 is a Canvas).
-- `tooltip3_follow_system` puts it centred under the ui it shows, a little nearer the eye, turned as its window is;
-  metres a pixel are the window's `Scale1 / LayoutSize.y`. It has its own transform (`DisableParentTransform`).
+- `tooltip3_follow_system` puts it beside its window, right of it at the height of the ui it shows (under the ui it
+  covered the next one), a little nearer the eye, turned as its window is; metres a pixel are the window's
+  `Scale1 / LayoutSize.y`. It has its own transform (`DisableParentTransform`).
 - A 3D canvas without a tooltip isn't an error (the tooltip lookup logged for every icon).
 - It's centred (`MeshAlignment`, `TextAlignment`): a 2D one's top right corner sits at the mouse.
 - Its follow system is multithreaded, writing only its own transform: as a main thread system in `zoxp_update` it
@@ -249,6 +259,21 @@ whole pixels too, so they never land half way across one and get rounded either 
   - Check the bug back: the test failed on the old offset (125+ red pixels through the ground 50 blocks off), and an
     earlier version passed on both (too near, the old offset held up there).
 
+## Styles
+
+The ui style (`ui_style`, src/ui/fun/style.c) groups the ui's colours, decoupled from the code that spawns it:
+- Its children are element styles, each tagged as the element it styles (`Element`, `Button`, `ButtonDisabled`,
+  `Header`, `Window`, `WindowFooter`, `CloseButton`, `Frame`, `ElementHandle`, `Tooltip`, `IconOverlay`), holding
+  that element's colours: `FillColor`, `OutlineColor`, `FontFillColor`, `FontOutlineColor`, `SelectedFillColor`,
+  `SelectedOutlineColor`, `ActiveColor`. Each ui module spawns its own at its import (`zox_styles_elements2`..), the
+  engine's defaults; they're disabled, so no element system matches them.
+- Spawns read them, `style_fill(world, zox_id(Button))`, `style_font(..)`, and link the element to its style
+  (`link_element_style`, `ElementStyleLink`).
+- The ui style links its canvases (`UiStyleLinks`, spawn_canvas). `Dirty` on it restyles them: every linked element
+  takes its style's colours and its texts its fonts (eve/style.c, tst `window_restyle`).
+- A game sets them: zoxel picks each from its theme (gam/zoxel/sys/colors.c), its own at boot, its realm's as it's
+  made, the open menus restyled. The editor's windows keep the editor's colours (the editor theme unlinks them).
+
 ## Masks
 
 Add `Mask` to any 2D UI element to clip its descendants to its rectangle.
@@ -256,6 +281,10 @@ The masks module observes `Dirty` after layout and transform changes and stores
 the intersection of all ancestor masks in `LayoutClip`, in canvas pixels from
 the bottom left. OpenGL and Vulkan use it as a scissor rectangle. UI raycasts
 intersect pointer bounds with the same rectangle.
+3D windows (a canvas3 each) use the same masks: a scissor can't cut a panel in the world, so `element3_clip` turns
+the clip into a rectangle in the element's own mesh plane and `ui3D.frag` discards the pixels outside it (tst
+window_list_clip3). A 3D element's `Position2` is a share of its canvas's width and height (layout3), a 2D one's in
+canvas heights: `mask_rectangle` reads each its way.
 
 ## Scroll areas
 The list is the scroll view's viewport (like Unity's): it has the `Mask`, sized to the area between the scroll
@@ -270,6 +299,18 @@ Scrollviews add `Mask`. Lists still disable rows outside their visible index
 range. When rows extend past the viewport width, the bottom scrollbar sizes
 its handle to the visible fraction of the content. Dragging the handle changes
 `ListScrollX`, which offsets the rows during layout.
+
+## Pan views
+A freeform list (`ListFreeform`) made pannable (`make_list_pannable`, `src/ui/elements2/fun/pan.c`): right drag pans
+it, the wheel zooms about the pointer in steps (`pan_zooms`), `pan_view_set_zoom` zooms to fit. Its children are
+placed by hand at zoom 1; zooming scales their positions, sizes, lines (`LayoutLinePoints`) and fitted texts
+(`TextFit`), from the zoom 1 places each keeps the first time it's placed (`PanBase`, `PanFontSize`): spawn at zoom 1,
+then `pan_view_apply`. In a scrollview it has no scrollbars and shows all its children, its `Mask` clips them.
+In a system the zoom is set deferred: `pan_view_zoom` places with the new zoom, not by reading `ListZoom` back.
+A gamepad pans the one its navigator's selection is in: the right stick, LT and RT zoom (`pan_view_stick`).
+A right click released without dragging adds its `RightClick` (`Clicker` the player, `PanMenuPoint` where, at zoom 1): its owner observes it (the nodegraph window's create menu, editor `NodegraphView`).
+The editor's nodegraph window is one (tst `pan_view`, `pan_view_stick`, `nodegraph_view`). The big map's view is one
+with no children: one texture, it reads its scroll and zoom itself (`map_view_look`, src/maps/sys/view.c, tst map_pan).
 
 ## Virtual lists
 
@@ -304,7 +345,13 @@ checked item shows a tick.
 `spawn_menubar(world, canvas, parent, size, position, anchor)` creates a frame with the supplied width.
 `spawn_menubar_menu(world, menubar, "File")` adds a named menu button to the strip.
 `spawn_menu_item(world, menu, "Open", click)` returns the new item. One menu opens at a time. With a menu open,
-hovering another button on the same bar switches to its menu. Tests cover `dropdown`, `menu`, and `menubar`.
+hovering another button on the same bar switches to its menu. The bar and its menus sit at `menubar_layer` (224): over
+the canvas's windows (a game's hud under the editor's bar), under the popups (240). Tests cover `dropdown`, `menu`,
+and `menubar`.
+
+A right click's menu: `spawn_context_menu(world, canvas, player, title, target, items)` puts a menu titled `title` at
+the mouse (moved to fit its `items` in the canvas), opens it, and deletes it once it closes; its items are
+`spawn_menu_item`s, their clicks read `context_menu_target(world, event.clicked)`. Test: `context_menu`.
 
 ## Window search
 
@@ -324,3 +371,12 @@ it. Tests: `window_search`, `hierarchy_search`, `files_search`, `inspector_searc
 The left and right docks run below the strip, with the bottom dock between them.
 The game view fills the remaining rectangle in single-player. Windows fit their own
 contents on `Dirty` after their dock size changes. Test: `window_docks`.
+
+# Texture masks
+
+Frames (`TextureMask`: buttons, windows' headers and bodies, 3D frames) are drawn once by the frame graph as a mask:
+its fill red, its outline green, each 180 (`texture_mask_base`) shaded by the graph's gradient and bevel. The ui
+shaders (`ui.frag`, `ui3D.frag`, `zox_ui_mask` in view.glsl) colour it by the element's `FillColor` and `OutlineColor`
+as it's drawn, premultiplied (blended one, one minus its alpha). A select, an active outline or a theme change sets
+the colours and draws nothing (`texture_recolor`); a resize still draws it again. An element with its own pixels
+leaves the tag off. Tests: `texture_mask` (a mask coloured equals the frame drawn in its colours), `mask_select`.

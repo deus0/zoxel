@@ -227,5 +227,5 @@ After realm colour generation is redone (the user, 2026-11-27):
 
 - Local AI (opencode, qwen3-coder-32k): the tonemap and bloom shader drafts from the formulas above with
   render_texture_rgb.frag as the template; the three test files from a template test ("no #include lines"); the
-  B encode maths as a pure function and its test. Reviewed, fixed and built by Claude.
-- Claude: the format plumbing across gl, vulkan and headless (exact signatures), the setting, restore paths.
+  B encode maths as a pure function and its test. Reviewed, fixed and built after.
+- By hand: the format plumbing across gl, vulkan and headless (exact signatures), the setting, restore paths.

@@ -8,7 +8,7 @@ How things move, spin, fall and hit the terrain, and the traps along the way.
 | `src/physics/physics2/` | 2D: `Velocity2D`, `Acceleration2D`, `Gravity2D`, `Torque2D` (spin), `Alpha2D`, `Bounds2D` |
 | `src/physics/physics3/` | 3D: `Velocity3D`, `Acceleration3D`, `Gravity3D`, `Omega3D` (spin), `Alpha3D`, `Rolling3D`, `InitializePhysics3D` |
 | `src/physics/physics3/collisions3/` | sphere overlaps (`SphereCollider`, `OverlapEvent`), bounds growing for voxel entities |
-| `src/terrains/voxel/collisions/` | boxes against voxel terrain: push-out, tunneling sweep, `Grounded` |
+| `src/terrains/voxel/collisions/` | turned boxes (`obb`, src/maths/bounds/obb.c) against voxel terrain and doors: push-out along the contact, tunneling sweep, contact spin, `Grounded` |
 | `src/maths/` | vectors, quaternions (tested in `src/maths/tst`) |
 
 ## The one idea: exact steps
@@ -54,7 +54,7 @@ total once: a walk, gravity, a knockback and the wind all land. A system that se
 pushes away, and two that change it in place race (below).
 
 - Wanted motion goes through the move: `MoveDirection`, `FaceDirection` (characters3), it pushes and turns.
-- Exceptions: physics' own steps (`zoxp_physics`), collision response (the bounce, `intersect.c`; the capsule's
+- Exceptions: physics' own steps (`zoxp_physics`), collision response (the bounce and the contacts' spin, `intersect2.c`; the capsule's
   slide, `capsule.c`), a body taken out of physics (`InitializePhysics3D`'s spawn hold, laid on a bed), the first
   person mouse look (turns `Rotation3D` at once, as aiming wants).
 - Kicks: `physics3_kick(world, e, dv)` (knockback, the pounce's leap). Still to move over: XR's body turning after
@@ -68,7 +68,8 @@ Everything is in `zoxp_physics`, in this order:
    `zoxp_physics` (controllers and AI in `zoxp_update`).
 2. **Spawn hold**: `InitializePhysics3D` clears velocity and forces for a body's first 8 frames.
 3. **Linear step**: velocity and position, friction included, then `Acceleration3D` is cleared.
-4. **Spin**: `Rolling3D` sets the spin, then a spin step turns `Rotation3D` and clears `Alpha3D`.
+4. **Spin**: `Rolling3D` sets the spin, `Balanced` adds its righting torque (`balance3_system`), then a spin step
+   turns `Rotation3D` and clears `Alpha3D`.
 5. `Position3DBounds` clamps.
 6. **Terrain collision** (`src/terrains/voxel/collisions`, a later module, so it runs after).
 
@@ -101,6 +102,11 @@ Everything is in `zoxp_physics`, in this order:
 - **Spin**: `Omega3D` is angular velocity, `Alpha3D` angular acceleration, both **in the body's frame**
   (`rotation = rotation * delta`). For a world space spin, i.e. a hit from the side, use
   `physics3_add_alpha_world(rotation, &alpha, world_alpha)`, or `physics3_world_to_body` / `physics3_body_to_world`.
+- **Contacts**: a body collides as its box turned (an oriented box): pushed out along the separating axis of least
+  overlap, its touching corners stop moving into the surface by impulses that also turn it (`Omega3D`), so bodies
+  tip and settle on their faces (tst terrain_tipping).
+- **Balance**: the `Balanced` tag (characters) holds a body upright on its gravity by a capped torque, so a knock
+  tips it and it rights itself; grounded, its heading isn't turned by contacts (its feet grip), only by its steering.
 - **Rolling**: the `Rolling3D` tag (with `Grounded`, `Bounds3D`, `Omega3D`). While grounded it spins
   `up × v / radius`, so the point touching the ground stays still. Up is against its `Gravity3D` (`physics3_up`,
   +y without one), the radius its half extent along up (`physics3_half_along`).
@@ -118,7 +124,8 @@ turned by `Rotation3D`) linked to a terrain (`TerrainLink`), not `NoClip`:
 2. **Push-out**: out of every solid voxel it overlaps, along the smallest overlap. A face buried in another
    solid voxel (a seam) is skipped, so bodies don't snag or bob on block and chunk seams.
 3. **Last line of defence**: if the centre is still in a solid block, walk it back the way it came (or up).
-4. **Bounce**: velocity into a face is flipped and scaled by `bounce_lost_force` (x and z keep 32%, y 0).
+4. **Bounce**: velocity into a face is flipped and scaled by `bounce_lost_force` (x and z keep 32%, y 0). A body with a
+   `Bounce` (a coin's 0.35) keeps that much of a landing faster than 0.6 m/s, so it hops and then settles.
 5. **Grounded**: `ground_state_grounded` on a top face, then `ground_state_leaving` for a frame, then `ground_state_air`.
 
 **Up is against the body's `Gravity3D`**, any direction, snapped to the nearest axis (`physics3_up_axis`, its
@@ -138,6 +145,52 @@ gravity +y, +x and -z, checked in the turned frame.
   of a whole block is past the limit), and a gap narrower than the box stays shut. Colliders keep their size.
 
 The sweep does the same when a sideways axis is blocked, with the rest of its move (up to a safe step) past it.
+
+**Parts** (`collision_parts`): a body with a skeleton collides as its parts too. Each bone's box (round its
+`BoneCentre`, `BoneSize` half sizes, as last placed, carried by the body's move) is pushed out of blocks, and what
+sticks out of the body's box (a head ahead of it) pushes the body out sideways; floors and ceilings stay the body
+box's. The head's box reaches `collision_part_eyes` past its face, so a view never sees into a block. Limbs a driver
+holds (`IKHeld`: XR hands on their controllers) go where they're held. Worn gear's bones (`WornBone`: a hat, a guard,
+from an `EquipSlot`) are drawn, not collided; clothes have no bones. A swung door's box is round its panel
+(`ColliderOffset`, off its vox's middle); open, it has none (`CollisionDisabled`, doors/sys/swing.c).
+
+**Squeezing**: a body pressed from both sides (a door frame's edges, `collision_squeezed`) is turned about its up, the
+least way up to 45 degrees, to fit where it's going (`collision_turn_fit`): a body turned too wide for a doorway gets
+through shoulders first, and its facing (a torque, or XR's head) turns it back after (tst doorway_turned).
+
+**Stairs by the feet**: the collider still steps a whole block up (`collision_unblock`), but its skeleton (drawn, an
+XR view on its head) is held where it was and eases up after it (`collision_step_ease`, `LocalPosition3D` on the
+skeleton). Each planted foot (`PlantFeet`) gets the ground under it over the body's feet (`FootLift` on its thigh,
+`collision_feet`), and `feet.c` stands it there: a foot stays on the step below as the body rises (tst body_stairs).
+
+**Limp** (dead, playing dead): `Limp` on the skeleton turns its muscles off (bones/sys/bodies.c `bone_limp_step`):
+a limb's bones sag to hang under their joints, within their limits, and an end under the ground (the body box's
+bottom) is turned up out of it, its parent asked to help (`Alpha3D` as a lift request). Spins are set each frame, not
+carried, so a body settles and never swings. A death (`Dead` added, bones/eve/bodies.c) makes it limp and tips it
+back to fall by its physics, no animation; it lies `death_body_time` (2 minutes) before it's removed (tst body_death).
+In XR the view leaves a downed body as its ghost: the room's walk carries it, up to `xr_ghost_leash` (2m, scaled)
+away, never turned; up again it's back in the body (xr/fun/body.c `xr_ghost_off`, tst xr_play_dead). Meanwhile the
+realm's ghost kind (doc/modules/characters.md Ghosts) is spawned there as the ghost's body (`xr_ghost_body_system`,
+zoxp_spawn), its neck on the view's.
+
+**Bodies by distance** (doc/design/physics.md Bodies): a body in a chunk nearer than `simulation_distance` (chunks,
+the World tab's Sim Distance, 2) is `SimulationNear` (bones/sys/simulation.c: as it moves chunks, as its chunk's
+distance changes, as the setting does); observers make its bones bodies (`Jointed`, `Omega3D`, `Alpha3D`, `Mass`) and
+back. A bone body is in joint space: its `LocalRotation3D` its turn on its parent, its spin its joint's in its own
+frame, so the hierarchy keeps it on its pivot and a joint never comes apart; the spin systems leave it.
+`bone_bodies_system` (`zoxp_bodies`, after every pose writer, before the hierarchy) reads the pose the animation wrote
+as its target. Its `Mass` is its part's voxels as water (the body's `BoneNode`), the skeleton's their sum; its inertia
+is its box's (`physics3_box_inertia`), not stored. **Pose matching** (`bone_body_step`): a part's spin turns it toward
+its pose (what the animation wrote, `bone_pose_rate` of the gap a second), its change capped by its muscles
+(`bone_muscle`, radians a second squared); it's integrated there (`physics3_turn`), within its joint's limits. A reach
+(ik, a held head) or a tracked body (XR's) is joined to its pose. Contacts turning parts (shoulders first in a door
+frame) come next.
+
+**Joints** come from generation (parts/sys/bones.c `part_joints`, by the part's slot): a hinge (`JointHinge`: elbows,
+knees, ankles, fingers) turns about `JointAxis` (x, the walk's bends) within `JointLimits`, a little off it up to
+`JointCone`; a ball (`JointBall`: the neck, waist, collarbones, shoulders, wrists, hips) twists about its line
+within `JointLimits` and swings off it up to `JointCone`. `joint_limit` (physics3/fun) splits a turn into its twist
+and swing and clamps both; a near body's pose is kept within them, the clamp's turn back its joint's impulse.
 
 **Where it started is worked back from the velocity, no stored position.** That keeps teleports safe:
 nothing ever sweeps from an old position to a new one. With drag, an exact step moves `v_end * g / keep`,

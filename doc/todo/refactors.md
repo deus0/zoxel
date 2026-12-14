@@ -9,6 +9,9 @@ Code to restructure, cleanup and optimizations. New features are in [todo.md](to
 - [Optimizations](#optimizations)
 
 ## Larger refactors
+
+- Pipeline phases reoptimized (approved later work): zoxp_bodies (ragdoll bone bodies, between zoxp_layouts and the
+  transform hierarchy) added 2026-12-14 as its own barrier; review the phases and merges per frame as a whole
 The bigger, current ones, with the most detail.
 
 - Split block_damage_queue_system's health/edit work from its sounds, popups and crack effects; terrain damage should be
@@ -178,8 +181,8 @@ profile each, systems and observers counted together):
 
 **Byte states to event tags** (the way: an event tag added and removed instead of a byte set, a system removing
 it, an Update variant tag the update systems read as a [none] term)
-- GenerateTexture (started, still a byte: GenerateTexture's zox_getv in lights3/sys/gpu_mesh.c); the Generate
-  components (GenerateTexture, GenerateRealm, GenerateTunk) one core one, a GenerateProgress while it runs
+- GenerateTexture done (2026-12-13): a GenerateX tag per generator, core `Generating` (non fragmenting) while busy
+  (`generate_begin`, `generate_end`); next the same for GenerateRealm, GenerateTunk, GenerateRegion
 - PlayerStateDirty, NpcSpawnZoneDirty, ActiveActionDirty, StreamDirty, RenderDepthDirty (set per system, not a
   zoxc_state, for terrain chunks too), ChunkLodDirty, RenderDistanceDirty, GlyphSpawnedDirty, ListPositionDirty
 - MeshDirty a tag; BuildMesh a tag, BuildSkeletonMesh after it
@@ -349,8 +352,8 @@ it, an Update variant tag the update systems read as a [none] term)
 - MeshDirty as a bitfield per data (mesh, uvs, colours..), kept by the systems uploading each, centralized in
   rendering so the work isn't repeated
 - Multi chunk characters, their updates lag (see todo.md Future, Multi Chunk Models): max depth 4-5 for build times
-- Model nodes: one observer on Begin calling the node's function by its NodeType (a table), in place of a system or
-  observer a node type each that all check every node (sys/fill.c, colors.c, size.c, eve/mutate.c, traces.c)
+- Model nodes: their kinds are tags now (`ModelFillNode`...), but each system or observer still takes every model
+  process's Begin and checks its node's tag (sys/fill.c, colors.c, size.c, eve/mutate.c, traces.c)
 
 **Nodes**
 - The colour node: hsv limits (like the size node's), and a reference name the fill node uses instead of set
@@ -577,6 +580,6 @@ Performance work: measured first, compared after.
 - Nodegraph shape groups: let a group own related fill, cutout, paint, and hollow-mask nodes and their shared fitting
   data, instead of apparel functions managing long parallel lists of individual fill nodes. Connect the group's data
   into its nodes so garments and other models can describe regions and volumes more directly. Follow-up from the
-  apparel `MaskOctree` and `zox_model_node_hollow` work; not part of the initial bone-fitting fix.
+  apparel `MaskOctree` and `ModelHollowNode` work; not part of the initial bone-fitting fix.
 - 3D uis: canvas3_render_system gathers and sorts each canvas's elements every frame; keep the order on the canvas,
   rebuilt when its children or layers change (doc/modules/uis.md)

@@ -650,6 +650,17 @@ The default log stays short: what someone needs to see, and nothing every frame 
 - The details (why, how, what a value means, what a test checks) go in the code's comments, where the next reader
   finds them, not in the commit.
 
+## Code Size
+
+The codebase stays manageable by staying small. Measure what a change adds:
+
+- `bash bsh/stats/code.sh` before and after: lines of code per module, tests apart, modules over their baseline flagged
+  (`--save` sets a new baseline after a deliberate change, committed)
+- reuse functions and components before adding (a tag says what an existing value means on its entity, Generic
+  Components and Tags); no duplicated logic; delete what the change makes redundant
+- a change that looks big for what it does gets simplified before it's committed; a new component says why no existing
+  one fits
+
 ## General Principle
 
 Zox code should be organized around responsibility.

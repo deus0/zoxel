@@ -4,6 +4,27 @@ Node graphs: a process walks from node to node. Dialogue and quests use them, an
 
 [src/nodes](../../src/nodes)
 
+## Where graphs are used
+
+A rough map of the content built from graphs, to see what a change to nodes touches.
+
+| Content | Graph | Built in | Run by |
+|---|---|---|---|
+| Quest giver dialogue | speech, has quest branches, Accept and Decline options, give and hand in actions | [quests/ins/dialogue.c](../../src/quests/ins/dialogue.c), [quests/ins/nodes.c](../../src/quests/ins/nodes.c), its lines in [gam/zoxel/sys/quests.c](../../gam/zoxel/sys/quests.c) | a dialogue process, talking to an npc ([controllers3/sys/dialogue_begin.c](../../src/controllers/controllers3/sys/dialogue_begin.c)) |
+| Plain dialogue | a line of speech per node | [dialogues/ins/tree.c](../../src/dialogues/ins/tree.c) | the same |
+| Body parts | head, chest, hips, limbs: size, colours, boxes, eyes | [parts/ins](../../src/parts/ins) (head.c, chest.c, hips.c, limb.c), from [gam/zoxel/sys/body_parts.c](../../gam/zoxel/sys/body_parts.c) | a model process per part ([parts/ins/realm.c](../../src/parts/ins/realm.c)) |
+| Clothes | shirt and gear: shapes filled, hollowed, bevelled, painted | [parts/ins/clothes.c](../../src/parts/ins/clothes.c) | the same |
+| Slimes | a coloured blob | [models/ins/slime.c](../../src/models/ins/slime.c), from [gam/zoxel/sys/characters.c](../../gam/zoxel/sys/characters.c) | `spawn_blueprint_models_materials`, a variant each |
+| Critters (chooks, pengus) | size, wfc, mutate | [models/ins/wfc.c](../../src/models/ins/wfc.c), from gam/zoxel/sys/characters.c | `spawn_blueprint_models`, 4 variants each |
+| Food (cookies) | a cookie | [models/ins/cookie.c](../../src/models/ins/cookie.c), from [gam/zoxel/sys/food.c](../../gam/zoxel/sys/food.c) | `spawn_blueprint_models` |
+| Gravity cube | panels, traces, leds, rune | [models/ins/block_blueprint.c](../../src/models/ins/block_blueprint.c), from [gam/zoxel/sys/blocks.c](../../gam/zoxel/sys/blocks.c) | `spawn_blueprint_animation`, a frame each, played by [vodes3/sys/animate.c](../../src/vodes/vodes3/sys/animate.c) |
+| Blocks from blueprints | a block's model, its faces baked | models/ins/block_blueprint.c | `spawn_realm_block_blueprint` |
+| Generic models | a type's graph | [models/fun/nodegraph.c](../../src/models/fun/nodegraph.c) | a model process |
+
+Icons of blueprint models (item icons) wait on their graphs: [chunks3/sys/vox_texture.c](../../src/chunks/chunks3/sys/vox_texture.c)
+bakes once the model's `Generating` is gone. Each is a `NodeGraph` entity (models: `spawn_model_graph`, dialogues: `spawn_dialogue_tree_texts` and the quest
+giver's, their graph tagged `Dialogue`).
+
 ## Pieces
 
 | Entity | What it is |
@@ -16,6 +37,46 @@ Node graphs: a process walks from node to node. Dialogue and quests use them, an
 | `NodeLink` | many | a node to its next nodes (a branch has several), a process to its first node |
 | `CurrentNodeLink` | one (exclusive) | the node a process is at |
 | `NextNodeLink` | one (exclusive) | the node a process moves to next, chosen by a branch |
+| `NodeGraphLink` | one (exclusive) | a process's graph |
+| `VariableLink` | one (exclusive) | a process's own value to the graph variable it overrides |
+
+## Graphs and variables
+
+A **nodegraph** (`NodeGraph`, `spawn_nodegraph(world, parent, name)`) is a root for a graph: its nodes and variables
+are its children, so deleting it deletes them. Its starts are its `NodeLink`s (`new_link_single_node(world, graph,
+node)`), more than one for more ways in. `spawn_process(world, graph, start)` walks it from `start`, or its first start.
+
+A **variable** is a named value: a `NodeVariable` child with a `ZoxName` and one generic value component from core
+(`ByteValue`, `Byte3Value`, `IntValue`, `Int3Value`, `FloatValue`, `Float3Value`).
+
+```c
+const entity count = spawn_node_variable(world, graph, "count");  // the graph's default
+zox_setv(count, IntValue, 0);   // into a local: zox_setv uses its entity more than once
+...
+// in a node's event, on its process
+const entity v = node_variable(world, process, "count");          // its own value, else the graph's default
+const int n = v ? zox_getv(v, IntValue) : 0;
+const entity own = node_variable_write(world, process, "count");  // its own, made the first time
+zox_setv(own, IntValue, n + 1);
+```
+
+- Graphs are shared and never written while running: `node_variable_write` takes a process (0 for a graph), and
+  makes the process's own value only when it first writes, linked to the graph's with `VariableLink`. A process that
+  only reads makes nothing
+- A value made in a system (deferred) is found from the next merge: write a variable once per node
+- Its values are the process's children, deleted with it
+- Names are found by a scan of the children: graphs have a few
+
+To look at a graph: select it (or any node in it) in the editor's hierarchy, then the inspector's "open graph" row:
+its nodes as panels with their pins, links and wires as lines, variables down the left, a pan view (right drag,
+wheel). To edit it: right click (without dragging) for the create menu (a variable, or a kind a module registered with
+`add_node_kind`, models' "shape3"), then click an output pin or a variable and an input pin to wire them; a created
+node goes into the chain before the node it feeds (`insert_node_before`). A model graph shows each node's step as
+an icon over it (a preview run, `node_preview_spawn`). Its menu saves the graph to res/graphs/<name>.graph and opens
+the saved one (`save_nodegraph`, `load_nodegraph`: any module's nodes, their plain data components saved as bytes). A
+graph's hierarchy row (or a node's in one) right clicked: open graph, save graph; a .graph clicked in Files loads and
+opens it; New > Graph in the menubar makes an empty one (`tst graph_files`). A realm's graphs: `bash bsh/tool.sh
+view_graph`.
 
 `NodeLink` **must** be many. When it was exclusive, every branch kept only the last node linked to it,
 so has quest always took its true path (`tst node_graphs` checks this).
@@ -67,10 +128,11 @@ variant. Nodes go between the first (size) and the last (end): more nodes there 
 
 | Node | Does |
 |---|---|
-| size | the variant's box, a seeded ratio of the blueprint's length (`ModelSize` on the process) |
+| size | the variant's box, a seeded ratio of the blueprint's length (its process's "size" variable) |
 | colors | adds seeded colours: any, a fixed `Color`, or in a hue, saturation and value range (`ColorHSV`: dark metal, neon) |
 | fill / box / paint | an ellipsoid or box of a voxel, or paints solid voxels |
-| fill shape | fills every box from a `Shape3Link`, including unions and scaled outputs |
+| fill shape | fills every box from its "shape" input, including unions and scaled outputs |
+| shape | a create shape node: a box from its "position" and "size" inputs out of its "shape" output (wire a fill to it) |
 | hollow | writes its outer shape to `MaskOctree` and cuts its linked inner shape; legacy nodes use `NodeThickness` |
 | sprinkle / speckle | seeded dots on or in the surface |
 | wfc | a new model from a source model's patches (wave function collapse), its source's colours |
@@ -110,11 +172,11 @@ To look at a frame: `zox_tst_model="gravity cube on" zox_tst_model_variant=<i> b
 ### WFC (wave function collapse)
 
 [src/models/fun/wfc.c](../../src/models/fun/wfc.c) is pure C (`wfc_generate`), the node is
-[src/models/eve/wfc.c](../../src/models/eve/wfc.c) (an observer on `Begin`), the blueprint
+[src/models/eve/wfc.c](../../src/models/eve/wfc.c) (on its process's `Begin`: adds the model's `GenerateWfc`, links its process), the work [src/models/sys/wfc.c](../../src/models/sys/wfc.c) (`model_wfc_system` on the models, worker threads; `End` on the model ends the node, nodes/eve), the blueprint
 `spawn_model_nodegraph_wfc(world, parent, source, rules, size_min, size_max, mutation)`: size, wfc, mutate (if
 `mutation` isn't zero), end. Critters use a mutation of 60 degrees, 40 saturation and a fifth lighter or darker.
 
-- the node: `ModelLink` its source model, `Shape3Size` the box (the source's, scaled by the size node), `WfcRules`
+- the node: its "source" input the source model (wired to the graph's "source" variable, a `ValueLink`), `Shape3Size` the box (the source's, scaled by the size node), `WfcRules` (tst model_wfc_node)
 - patches are 2 wide and 3 tall (`wfc_patch_size`): 3 a side keeps the details but only remakes a small source, 3 tall
   lets a leg see it goes on up
 - rules (`wfc_rule_*`): air outside the box, the floor, mirrored on x, one piece, anchored (a patch near where it is
@@ -133,8 +195,11 @@ To look at a frame: `zox_tst_model="gravity cube on" zox_tst_model_variant=<i> b
 
 ## Examples
 
-- [gam/zoxel/sys/dialogues.c](../../gam/zoxel/sys/dialogues.c): the quest giver's dialogue, speech with
-  has quest, has done, has handed in branches, and give and hand in actions.
+- [src/quests/ins/dialogue.c](../../src/quests/ins/dialogue.c): the quest giver's dialogue, speech with
+  has quest, has done, has handed in branches, an Accept or Decline choice, and give and hand in actions.
+- a choice: option nodes (`spawn_node_option`, `DialogueOptionNode`, named by their label) after a speech line show
+  as buttons on the dialogue's footer once it's typed out; picking one (`dialogue_choose`) sets the process's
+  `NextNodeLink`, Next (with no choice made) takes the first.
 - [src/quests/eve/has.c](../../src/quests/eve/has.c): a branch node's event.
 - [src/quests/eve/action.c](../../src/quests/eve/action.c): an action node's event.
 - [src/dialogues/sys/ui.c](../../src/dialogues/sys/ui.c): speech nodes shown in the dialogue window (only
@@ -146,4 +211,9 @@ To look at a frame: `zox_tst_model="gravity cube on" zox_tst_model_variant=<i> b
 |---|---|
 | `wfc` | outputs only use the source's voxels and patches (2, 3 and 2x3x2), seeded, and with every rule: a floor, mirrored, one piece on its feet |
 | `node_graphs` | start, advance, branches keep their links, choosing a branch, the end, `Begin` once per node |
+| `node_graph_starts` | a graph with two starts, a process from each walks its own way, deleting the graph deletes its nodes |
+| `node_variables` | defaults read from the graph, a process's own value only once written, other processes and the graph unchanged, a graph can't be written, deleting cleans up |
+| `node_variables_run` | nodes count in a variable as processes walk one graph: each reads 0 1 2 apart, one written 10 first reads 10 11 12, the graph unchanged after |
+| `node_inputs` | inputs wired to a graph variable, to a node's output, or holding their own reference; a process's own value read first |
+| `node_insert` | a node put in the chain before another, ownership following |
 | `quest_dialogue` | a quest giver: offer, already commanded, slay, reward and hand in, done |

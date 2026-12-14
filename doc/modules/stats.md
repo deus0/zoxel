@@ -74,6 +74,13 @@ gam/zoxel/sys/stats.c (`attribute_health_scale`...).
   (`npc_speed_base`) plus its agility times the realm speed's `StatScaleAmount`, at most `npc_speed_max`. A low level
   slime moves at 0.58 of a player, a villager (level 16) at 1.03.
 
+## Gear's stats
+
+Gear carries stats as children of its realm item, each an instance of a realm stat (gam/zoxel/sys/equipment.c: the
+Top Hat's +3 strength, +2 agility). Put in an equip slot, `add_source_stats` adds them to the wearer's own stats of
+each; taken off, it takes them back (observers on an `EquipSlot`'s `DataLink`, parts/equipment/sys/stats.c). An
+attribute's bonuses follow (`DataDirty`).
+
 ## A character's stats
 
 `fill_character_base_stats(world, character, realm, soul, health, is_player)` gives it every realm stat it doesn't

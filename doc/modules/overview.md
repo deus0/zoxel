@@ -17,8 +17,8 @@
 
 ## pickups (draft)
 - Does: handles item collection, spawning, and animation for collectible items in the game world
-- Components: Pickup - tags entities as collectible items; PickUpperer - tags entities that can pick up items; PickedUp - tracks the pickup state of an item; PickupPop - tags items that are currently popping after being dropped; PickupPopStart - stores the start position for a pop animation; PickupPopEnd - stores the end position for a pop animation; PickupPopHeight - stores the height of the pop arc; PickupPopTime - stores when the pop animation started
-- Systems: pickup_sound_system - plays pickup sounds when items are collected; pickup_pop_system - animates dropped items popping to nearby positions
+- Components: Pickup - tags entities as collectible items; PickUpperer - tags entities that can pick up items; PickedUp - tracks the pickup state of an item; a dropped item is a physics body on its terrain (fun/body.c): it pops out turning, falls, tumbles and settles, a coin bouncing (Bounce)
+- Systems: pickup_sound_system - plays pickup sounds when items are collected, a coin a clink by its metal
 - Missing: item stacking and inventory management, visual effects for item collection, or particle effects for pickups
 
 ## particles (draft)

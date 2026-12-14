@@ -76,7 +76,11 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
    apart on, the middle of their overlap on the others; the chest, the root, its centre), `BoneCentre` the slot's
    centre, its `BoneSize` the part model's half size plus half a voxel. At their centres the limbs turned about their
    middles: a bent elbow pulled the forearm a gap off the upper arm, the skin between in strips (tst punch_views). The `BoneLinks` index is the bone's index in
-   the shader. Then `SkeletonDirty`.
+   the shader (64 at most: `bone_rows`, 3 vec4 a bone, under GLES's 256 vertex uniforms). Then `SkeletonDirty`.
+   A hand's fingers (parts/fun/hand.c): the combine puts its realm hand's finger model on after its palm, an entry a
+   segment (the thumb's 2, the others' 3, a gap between fingers), and each segment gets its own bone off the one above
+   (`FingerBone`, its finger in `ByteValue`, its curl in `FloatValue`: bones/eve/finger.c turns it to the palm; XR
+   curls them from the controller's fingers, `hand_bone_curl`). Tst `finger_curl`, tool `hand_poses`.
 4. **Meshes** (`skeleton_mesh_build_system`): builds a mesh per render depth from the vox (`build_vox_mesh_at_depth`:
    4 vertices a face, no sharing), then `BuildMeshWeights`.
 5. **Weights** (`bone_index_generate_system2` → `generate_weights`): for every vertex, every bone gets a score from its

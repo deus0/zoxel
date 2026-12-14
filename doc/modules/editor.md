@@ -1,6 +1,7 @@
 # Editor
-The editor tools inside the game: the visual tests window and gizmos. The editor app (zedit) is planned in
-[plans/editor.md](../plans/editor.md); its tasks are in [todo.md](../todo/todo.md#editor).
+The debug tools inside the game: the visual tests window and gizmos. The editor itself (its windows, menus and the
+graph editor) is documented in [doc/editor](../editor/_.md); its plans in [plans/editor.md](../plans/editor.md), its
+tasks in [todo.md](../todo/todo.md#editor).
 
 ## Visual tests
 

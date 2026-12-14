@@ -3,6 +3,9 @@
 While playing or paused, open the terminal with the backquote key (`` ` ``). It captures text input and releases the mouse. Press backquote or
 Escape to close it; closing restores the previous mouse-lock state.
 
+In XR (3D huds) it opens as a window ahead of the head, typed into the same way (the focused field, Enter submits).
+Its drag-resize grip is 2D only.
+
 ## Commands
 
 Commands start with `/`:
@@ -16,6 +19,8 @@ Commands start with `/`:
 - `/help` lists the commands available in the current build.
 - `/set <setting> <value>` changes a named setting, with its normal bounds checked.
 - `/toggle <setting>` switches a boolean setting.
+- `/give skill me <skill>`, `/give item me <item> [count]` give the player's character a realm skill or item
+  (`play_dead`: `_` for a space), as play gives them ([skills.md](../modules/skills.md)).
 
 ## Developer panels
 

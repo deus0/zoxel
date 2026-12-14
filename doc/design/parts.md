@@ -11,3 +11,18 @@
 - when we remove foot, it should remove the shoe slot, and be removed from the ui
 - if we had shoe equiped, it should go to inventory or be dropped from the player character into the world
 - only gear can do this, but the parts, you need to remove the end of limbs first
+
+## Gear slots
+
+Each body part carries the gear slots that fit it:
+- head: a hat or helm; neck: an amulet
+- shoulders: shoulder guards
+- upper arms: bicep guards; forearms: forearm guards; wrists: bracers or bands; hands: gloves, and what's held
+- chest: a shirt, armour, a backpack
+- legs: guards over the thighs or the calves; feet: shoes
+
+## Held
+
+- each hand holds a weapon, a shield, a tool or nothing
+- how it's held sets the stance and its animations: one weapon, two weapons (dual), a weapon and a shield, a two
+  handed weapon each hold and swing differently

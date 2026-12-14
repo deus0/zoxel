@@ -1,5 +1,48 @@
 # Mistakes to avoid
 
+## Follow the codebase's patterns, don't fracture it, 2026-12-13
+
+One review found these in a day's work; each makes a second way of doing something the codebase already does:
+- **Raw flecs outside `src/_/flecs`.** `ecs_new_w_pair(.., EcsIsA, ..)` in a module, `ecs_id(..)` in a call: use
+  `zox_instance`, `zox_id`. Grep your diff for `ecs_` and `Ecs` before committing.
+- **A system that only reacts.** A right click's menu was a normal tag and a main thread system in the spawn phase;
+  a one off reaction is a non fragmenting tag and an observer that removes it. Reuse the generic one when it exists
+  (`RightClick` and `Clicker`, not `PanMenuPending` and a player link).
+- **Function pointer components as hooks.** A view held its menu's function (`PanMenuEvent`): the owner observes a
+  tag on its own entity instead (the editor's `NodegraphView` with `RightClick`).
+- **Ids indexing arrays.** `block_graphs[vox_type]` with byte `vox_type_*` defines: pass the entity
+  (`block_graph_bricks`), a kind is an entity or a tag, not a number.
+- **Sentinel values.** A colour's alpha 0 meaning "not set": use a link or a tag for "has one".
+- **C tables of picks where entities fit.** Data that names entities (a theme colour per ui part) is entities and
+  links, so a change follows by relinking.
+- **Comments the code already says.** A `zox_system_1` in `zoxp_spawn` needs no "main thread because it spawns".
+
+## Node graphs: lessons from texture blueprints, 2026-12-13
+
+- **A graph is shared and immutable.** Never write a graph's variables or nodes from a run: a process writes its own
+  (`node_variable_write`, `node_output_write`). `zox_tst_graph_unchanged` saves a graph's text before and after its runs.
+- **Never pass a spawning call into `zox_setv`.** It's a macro that uses its entity more than once:
+  `zox_setv(node_variable_write(...), ...)` made two variables and the value landed on the wrong one. Store it first.
+- **Set a process's variables on `ProcessStart`, not where it's spawned.** In the spawning system its links aren't
+  there yet (an observer on a tag added there saw graph 0). `ProcessStart` is added by `node_start_system`, links set.
+- **Check a value's type both ways.** An override from a texture of another type than its graph variable, or a pin
+  read as the wrong type, silently drew the wrong colour; `node_input_typed` and the override check log an error.
+- **A process waits on its entity: delete one, delete the other.** A texture deleted mid run left its process waiting
+  on an `End` that never came (`node_graph_linker_removed_event`). One run per entity at a time (`NodeGraphRerun`),
+  as `End` doesn't say whose work it was.
+- **Don't parent a process to what it draws.** UI code walking an element's children found it (a glyph without its
+  index); a link (`NodeProcessLink`) is enough.
+- **Per texture values in pixels are pins, not shape data.** A graph's shapes are fractions (one graph, every size);
+  a frame's corner and thickness are pixels per texture, so they're node pins wired to process variables.
+- **Compare before deleting.** Capture the old generator's output (refs, same seeds and parameters) before removing
+  it; the comparison found the plus bars' rounding and the icon circle's odd radius quirk.
+- **Work is a tag per system, not a shared byte.** Writing `Generate`/`GenerateTexture` bytes as `[out]` fields
+  (to save a merge from the commands) widened queries: every system walks every entity with the byte and checks its
+  value, more query time, more code, and an inherited byte got written through its prefab. Keep the codebase's one way:
+  a `GenerateX`/`DrawX` tag added for its system, removed when done (the Draw tags), even at a merge's cost.
+- **Latency is the cost.** A node is about two frames; a 7 node frame redraw is ~14 frames. Anything regenerated often
+  (hover colours) shows it; plan for flattening, don't hide it with special cases.
+
 ## Do not replace Flecs modules with non-Flecs runtime code, 2026-12-10
 
 Core refinement must not create a separate non-Flecs runtime or base-object layer. Runtime behavior belongs in core and
@@ -133,3 +176,11 @@ The corrected chunk fixture exposed omissions in all six directions. In the Open
 ## Terrain playtest startup
 
 The terrain camera playtest was registered with the menu-only flag and waited for a character that could never spawn. Use normal game startup for this scenario. Inspect fresh surface, roaming and underside captures and use the same world seed when comparing meshers. A saved screenshot alone only establishes that a frame was captured.
+
+## Event state isn't dead because nothing reads it today, 2026-12-13
+
+To speed up texture graphs, `Dirty` was dropped from node processes (and `PreInitialize`) because no observer read
+them. That was wrong: an entity's events (`Dirty`, `Begin`, `End`, `Initialize`) are the design that lets any module
+react by observer without knowing or planning around the phases they happen in. Removing them for a few percent
+loses that phase independence: modules depend on phase order again, and the next module to need them has to add them back. Keep event state;
+when something's slow, cut work elsewhere, and stop once its speed is acceptable (plans/nodes2.md, branch nodes2).

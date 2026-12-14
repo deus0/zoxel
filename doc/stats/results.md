@@ -75,6 +75,24 @@ Realm generation takes ~3.5s in a debug build, ~3s of it wave function collapse 
 models, one after another in an observer on the main thread, models/eve/wfc.c): every test with a game or the void
 pays it. wfc.c is built -O2 in debug builds too now (3.2s to 2.6s); on threads it'd be a fraction (asked, bugs.md).
 
+## WFC speed, perf_wfc (2026-12-12)
+wfc_generate on a made up critter (src/models/tst/perf_wfc.c, the critters' rules), seeds 1 to 12, three runs within 1%:
+318 ms in all. Boxes 10 wide (seeds 2, 5, 8, 11) took 65 to 81 ms each, the rest 3 to 5 ms: their feet, stretched to 3
+cells from the source's 2, fit no patches, and all 24 tries with all of the feet contradicted. With 2 tries for that
+stage (wfc_feet_tries: over 200 seeds every seed that fit made it on its first or second) they take 9 to 23 ms, the
+same models: 88.5 ms in all. A realm's whole test (free_roam_pose) 6.98s to 6.53s.
+- Features (2026-12-13): perf_wfc's source has a one voxel mark on one side now, boxes from smaller than the source
+  (6 wide) up; every model must be wfc's (not the source stretched) and keep its eyes, beak and mark. Fixes, for any vox:
+  mirrored models take the source's patches flipped too (a one sided feature fit no cell of the made half), each rare
+  voxel gets its own feature cell (sampling skipped one voxel features), a feature cell takes its feature while it can,
+  the most constrained feature first, features the box's rules rule out aren't asked for, and one lost 12 tries in a
+  row is given up (made without it, still wfc). perf_wfc 341 ms, all kept.
+- A realm's critters: the slow pengu (seed 335508, 12x16x11, a crest and side markings) 2.3s to 0.48s, the stretched
+  source before, wfc now; other pengus 63 to 73 ms (112 to 129), chooks 15 to 21 ms (14 to 107). free_roam_pose 6.53s
+  to 5.33s
+In a realm the 8 critter variants run in parallel since a83681ac4 (2.5s to 2.1s at realm start); one pengu variant
+(seed 335508, 12x16x11) took 2.1s of it, the others 14 to 160 ms.
+
 ## Meshing speed, perf_meshing (2026-11-25)
 The cpu meshers on the same voxels every run (src/chunks/chunks3/tst/perf_meshing.c): ms a mesh, the fastest of 5
 rounds, runs within 1% of each other. The baseline for doc/plans/chunks_refactor.md: each step's run compared to this.

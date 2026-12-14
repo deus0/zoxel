@@ -26,6 +26,23 @@ It runs the screenshot capture through `bsh/tst.sh` (`zox_tst_screenshot=<file>`
 game's. A screenshot's format is its extension: `.png` to look at, `.bmp` for tests to read back
 ([graphics/fun/screenshot.c](../../src/graphics/fun/screenshot.c)).
 
+## play: the game played from a shell
+
+`bash bsh/tool.sh play start`, then `bash bsh/tool.sh play <shot> "click 230 230" "key f1" ..`: the game offscreen,
+played through its control pipe (`--control`), a screenshot after each batch in `tst/play/`. It keeps running until
+`play stop`. See [playtest.md](../howto/playtest.md).
+
+## view_graph: a realm's graph in the editor
+
+```bash
+bash bsh/tool.sh view_graph                        # the biggest graph in a generated realm (seed 666)
+zox_tst_graph=head bash bsh/tool.sh view_graph     # the first graph named "head"
+```
+
+A zoxel realm generated on the menus, one of its graphs opened in the editor's nodegraph window
+([editor/ins/nodegraph.c](../../src/editor/ins/nodegraph.c)), saved to `tst/graph_view/graph_view.bmp`. A tool test
+(`zox_tst_set_tool`, gam/zoxel/tst/models/graph_view.c). In the game itself: the inspector's "open graph" row.
+
 ## maps: world generation as images
 
 ```bash
@@ -90,6 +107,15 @@ Tool `dungeon_view`
 `tst/vodes/chests/chest_view/`: `chest_shut.png`, its lid alone half way (`chest_swing.png`) and open (`chest_lid.png`), then
 opened by the player with its "Chest" window and the inventory's (`chest_open.png`). Tool `chest_view`
 ([gam/zoxel/tst/vodes](../../gam/zoxel/tst/vodes/chest_view.c)), the chests: [vodes.md](../modules/vodes.md).
+
+## view_blocks: every block kind's vox
+
+`bash bsh/tool.sh view_blocks` (one kind: `zox_tst_block=dirt bash bsh/tool.sh view_blocks`): each block kind's vox,
+made by its node graph (models/ins/block_graphs.c), drawn by the game. A screenshot a kind,
+`tst/debug/block_views/<kind>.png`, and all of them on one sheet, `blocks.png`. A shot is a grid of 12 views: a row a
+depth (4, 5, 6: 16, 32, 64 voxels a side), a column an angle (4 corners, from above), a label in each view's bottom
+right naming its kind and depth. The kinds are tst block_vox_graphs'. Tool `block_views`
+([src/debug/tol](../../src/debug/tol/block_views.c)), the graphs: [block_vox_nodes.md](../plans/block_vox_nodes.md).
 
 ## poly_terrain: a poly terrain's heights as an image
 

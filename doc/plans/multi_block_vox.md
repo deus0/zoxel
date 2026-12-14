@@ -95,7 +95,7 @@ lamp comes after, on the same support. What the code looks like today, read for 
 
 Steps, each with its test:
 
-1. **Models.** `vox_type_bed` (a frame, a mattress, a pillow at one end, a blanket) and `vox_type_door` (planks, a
+1. **Models.** `block_graph_bed` (a frame, a mattress, a pillow at one end, a blanket) and `block_graph_door` (planks, a
    frame, a handle), seeded colours like the other generated blocks. tst: a model_views style screenshot, and the
    voxels' bounds are 2 x 1 x 1 and 1 x 2 x 1 blocks.
 2. **Size and anchor.** `BlockSize` (byte3, blocks) on the block; the vode's transform placed from the base voxel
