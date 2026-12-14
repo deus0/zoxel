@@ -34,7 +34,8 @@ void zox_dbg_spawn_label3(ecs *world, ClickEventData data) {
         font_outline,
         zox_ui_scale3,
         0,
-        0);
+        0,
+        prefab_text3);
     zox_set_unique_name(e2.x, "dbg_label");
     zox_set_unique_name(e2.y, "dbg_label_text");
     zox_setv(e2.x, Position3D, spawn_position);

@@ -20,7 +20,8 @@ entity spawn_marker(
         outline,
         ui_scale,
         parent,
-        trail_offset);
+        trail_offset,
+        prefab_text3_mapped);   // one mesh, its letters from a glyph map (texts' TextGlyphMap)
     entity marker = e2.x;
     entity text = e2.y;
     zox_set_unique_name(marker, "marker");

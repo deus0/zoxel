@@ -7,6 +7,7 @@
 - [Grids](#grids), [tooltips in 3D](#tooltips-in-3d), [render textures in 3D](#render-textures-in-3d)
 - [Pixel edges and resizing](#pixel-edges-and-resizing): odd sizes, keeping an edge, a resize drawn the frame it happens
 - [Texture masks](#texture-masks): frames drawn once, coloured as they're drawn
+- [Glyph maps](#glyph-maps): a 3D text as one mesh, its letters from one texture (name labels, markers)
 - [Gotchas](#gotchas) and [testing uis](#testing-uis)
 
 # 3D UIs: Layers and Depth
@@ -380,3 +381,27 @@ shaders (`ui.frag`, `ui3D.frag`, `zox_ui_mask` in view.glsl) colour it by the el
 as it's drawn, premultiplied (blended one, one minus its alpha). A select, an active outline or a theme change sets
 the colours and draws nothing (`texture_recolor`); a resize still draws it again. An element with its own pixels
 leaves the tag off. Tests: `texture_mask` (a mask coloured equals the frame drawn in its colours), `mask_select`.
+
+# Glyph maps
+
+A text's letters are glyph entities by default: an element each, its own texture drawn by the glyph graph, its own
+draw calls (menus, windows, everything else). A 3D text can opt in to a glyph map instead (`TextGlyphMap`, the
+`prefab_text3_mapped` prefab): name labels (src/stats/sys/world_labels.c) and markers (src/markers/ins/marker.c) do,
+through `spawn_label3`'s text prefab. A name label went from 17 entities and 15 elements drawn (its canvas, frame,
+text and 14 glyphs) to 3 entities and 2 elements.
+
+- The map (glyphs' `GlyphMap`, src/ui/glyphs/pre/glyph_map.c): one texture, a cell a glyph, 16 a row, each cell drawn
+  by `glyph_draw` as a glyph's own texture is (the same pixels, a mask: fill red, outline green). One a look, its
+  key its cell size (the text's `TextResolution`, at least `font_texture_min_size`), `FontThickness`,
+  `OutlineThickness` and `CentredGlyph`; found by `glyph_map_find`, spawned the first time, kept. Drawn by
+  `glyph_map_draw_system` (`GenerateGlyphMap`), again when the font file loads.
+- The text (src/ui/texts/sys/glyph_map.c, `text_glyph_map_system`, when its text changes: `Update`): one element3,
+  its mesh a quad a shown letter, placed and sized as its glyphs would be (`calculate_position`: alignment, padding,
+  font size), its uvs its letter's cell. It links its map as its texture (`MeshTextureLink`, `element3_draw` binds
+  that when it has no texture of its own), and is coloured as a glyph is: a mask on a backdrop, its `FillColor` and
+  `OutlineColor` its font's (`set_entity_text_fill` sets both).
+- It draws as any element3 does: a canvas's layers, `DistanceFade`, the per eye culling, opengl and vulkan.
+- A look is fixed once it has its map: a text whose thickness changes later keeps its first map.
+- Tests: `ui3_glyph_map` (a quad a letter, uvs in their cells, the cells equal the glyphs' textures, a plain text
+  still spawns glyphs), `ui3_glyph_map_pixels` (a plain and a mapped label drawn at one place: the same pixels),
+  `name_labels` (a name label is three entities).

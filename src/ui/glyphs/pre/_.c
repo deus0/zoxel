@@ -16,6 +16,7 @@ entity get_font_style_using() {
 #include "font_style.c"
 #include "glyph.c"
 #include "ttf.c"
+#include "glyph_map.c"
 
 int get_zigels_count(ecs *world) {
     return zox_count_types(Glyph);
@@ -30,4 +31,5 @@ void zox_spawn_prefabs_zigels(ecs *world) {
     prefab_zigel = spawn_prefab_glyph(
         world,
         prefab_element);
+    prefab_glyph_map = spawn_prefab_glyph_map(world);
 }

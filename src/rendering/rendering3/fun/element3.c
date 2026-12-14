@@ -66,7 +66,10 @@ void element3_draw(ecs* world, entity e, const MaterialTextured3D* attributes, c
     const uint colors = zox_getv(e, ColorsGPULink);
     // what's uploaded: drawn before its upload, its 6 indices overran empty buffers (webgl refused it)
     const uint count = zox_getv(e, MeshRenderCount);
-    if (!mesh_x || !mesh_y || !uvs || !colors || !count) {
+    // its texture, or the one it links (a glyph mapped text's glyph map: ui texts' TextGlyphMap)
+    const entity owner = zox_has(e, TextureGPULink) ? e : zox_get_link(world, e, MeshTextureLink);
+    const uint texture = zox_valid(owner) ? zox_getv(owner, TextureGPULink) : 0;
+    if (!mesh_x || !mesh_y || !uvs || !colors || !count || !texture) {
         return;
     }
     float4x4 model = zox_getv(e, TransformMatrix);
@@ -89,7 +92,7 @@ void element3_draw(ecs* world, entity e, const MaterialTextured3D* attributes, c
     opengl_enable_vertex_buffer(attributes->vertex_position, mesh_y);
     opengl_enable_uv_buffer(attributes->vertex_uv, uvs);
     opengl_enable_color_buffer(attributes->vertex_color, colors);
-    zox_gpu_bind_texture(zox_getv(e, TextureGPULink));
+    zox_gpu_bind_texture(texture);
     zox_gpu_render3(count);
 }
 

@@ -8,7 +8,8 @@ entity2 spawn_label3(
     color font_outline,
     float scale,
     entity owner,
-    float trail_offset)
+    float trail_offset,
+    entity text_prefab)     // prefab_text3, or prefab_text3_mapped: one mesh from a glyph map
 {
     entity2 output = { };
     byte2 padding = byte2_single(12);
@@ -40,7 +41,7 @@ entity2 spawn_label3(
         {
             entity e2 = spawn_text(
                 world,
-                prefab_text3,
+                text_prefab,
                 panel,
                 int2_zero,
                 float2_centre,

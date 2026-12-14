@@ -26,3 +26,9 @@ static void font_file_initialize_event(iter* it) {
         }
     }
 }
+
+// the font loaded: its glyph maps drawn again with it
+static void font_file_loaded_event(iter* it) {
+    zox_sys_world();
+    zox_each_add(GlyphMap, GenerateGlyphMap);
+}

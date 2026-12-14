@@ -18,6 +18,7 @@ void zox_systems_elements3D(ecs *world) {
         [in] layouts.MeshAlignment,
         [out] rendering.MeshVertices,
         [none] core.Initialize,
+        [none] !texts.TextGlyphMap,     // a quad a letter (texts' text_glyph_map_system)
     );
     zox_system(
         layout3_mesh_update_system,
@@ -27,6 +28,7 @@ void zox_systems_elements3D(ecs *world) {
         [out] rendering.MeshVertices,
         [none] layouts.LayoutSizeUpdate,
         [none] !core.Initialize,
+        [none] !texts.TextGlyphMap,
     );
     motion_billboards_register(world);
     zox_filter(

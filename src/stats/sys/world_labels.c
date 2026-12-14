@@ -4,8 +4,8 @@ const color label3D_font_color_outline = { 155, 12, 12, 0 };
 
 // TODO: Sometimes this doesnt spawn!
 
-// name labels spawned a frame at most: a label is a glyph entity per letter, npcs streaming in together
-//  spawned their labels in one frame (lag spikes), the rest keep SpawnNameLabel for next frame
+// name labels spawned a frame at most: a label was a glyph entity per letter (one mesh from a glyph map now), npcs
+//  streaming in together spawned their labels in one frame (lag spikes), the rest keep SpawnNameLabel for next frame
 #define name_labels_per_frame_max 3
 // name labels only near a player's camera (any player, local coop): spawned within show, deleted past hide
 //  (a little further, so walking the edge doesn't spawn and delete them), far npcs carry no label trees; each
@@ -111,7 +111,8 @@ void character_name_labels_system(iter* it) {
             font_outline,
             ui_scale,
             e,
-            name_trail_offset);
+            name_trail_offset,
+            prefab_text3_mapped);   // one mesh, its letters from a glyph map (texts' TextGlyphMap)
         zox_set_unique_name(e2.x, "name_label3");
         zox_setv(e2.x, DistanceFade, name_label_fade);
         zox_setv(e2.y, OutlineThickness, 1);

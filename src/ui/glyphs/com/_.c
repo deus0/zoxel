@@ -5,6 +5,9 @@ zox_tag(Font);
 zox_tag(GlyphNode);      // a glyph's character drawn on its texture (ins/graph.c, glyph_step)
 zox_tag(Glyph);
 zox_tag(CentredGlyph);
+// a font's glyphs in one texture, a cell each (ins/glyph_map.c): a glyph mapped text's quads take their uvs from it
+zox_tag(GlyphMap);
+zox_tag(GenerateGlyphMap);   // work: its cells drawn (glyph_map_draw_system), again when the font loads
 zoxc_byte(FontThickness);
 zoxc_byte(GlyphIndex);
 zoxc_ushort(DataIndex);
@@ -27,6 +30,8 @@ void zox_components_zigels(ecs *world) {
     zoxd_tag(GlyphNode);
     zoxd_tag(Glyph);
     zoxd_tag(CentredGlyph);
+    zoxd_tag(GlyphMap);
+    zoxd_tag(GenerateGlyphMap);
     zoxd_byte(FontThickness);
     zoxd_byte(GlyphIndex);
     zoxd_ushort(DataIndex);

@@ -4,6 +4,7 @@
 #include "text_panel_child.c"
 #include "fit.c"
 #include "positions.c"
+#include "glyph_map.c"
 #include "update.c"
 #include "animate.c"
 
@@ -64,6 +65,23 @@ void zox_systems_texts(ecs *world) {
         [in] layouts.Layer,
         [out] core.Invisible,
         [none] texts.Text,
+        [none] !texts.TextGlyphMap,
+        [none] core.Update,
+    );
+    // main thread: it spawns a look's glyph map the first time
+    zox_system_1(
+        text_glyph_map_system,
+        zoxp_spawn,
+        [in] texts.TextData,
+        [in] texts.TextFontSize,
+        [in] texts.TextAlignment,
+        [in] texts.TextPadding,
+        [in] texts.TextResolution,
+        [out] rendering.MeshIndicies,
+        [out] rendering.MeshVertices,
+        [out] rendering.MeshUVs,
+        [out] rendering.MeshColors,
+        [none] texts.TextGlyphMap,
         [none] core.Update,
     );
     zox_system(

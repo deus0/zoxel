@@ -117,6 +117,9 @@ static inline void set_entity_text_fill(
         return;
     }
     zox_setv(e, FontFillColor, fill);
+    if (zox_has(e, TextGlyphMap)) {
+        zox_setv(e, FillColor, fill);   // its letters' mask, its own (sys/glyph_map.c)
+    }
     iter it2 = zox_children(world, e);
     while (zox_children_next(it2)) {
         for (int j = 0; j < it2.count; j++) {

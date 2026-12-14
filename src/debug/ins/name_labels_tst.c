@@ -10,6 +10,21 @@ float3 zox_tst_nl_home;
 int zox_tst_nl_labelled[3];     // npcs labelled: in town, far off, back in town
 int zox_tst_nl_most[3];         // the most labels on one npc
 int zox_tst_nl_same[3];         // pairs of labelled villagers with the same name
+int zox_tst_nl_tree = 0;        // the most entities in one name label (its canvas and all under it)
+int zox_tst_nl_drawn = 0;       // and its elements drawn (Element3: a draw each, twice with its depth pass)
+
+// e and the entities under it, and its elements among them
+static int zox_tst_nl_tree_count(ecs* world, entity e, int* elements) {
+    int count = 1;
+    *elements += zox_has(e, Element3);
+    iter it = zox_children(world, e);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            count += zox_tst_nl_tree_count(world, it.entities[i], elements);
+        }
+    }
+    return count;
+}
 
 // each labelled character's name labels: the npcs labelled, the most on one, the villager pairs named the same
 static void zox_tst_nl_count(ecs* world, int stage) {
@@ -33,6 +48,12 @@ static void zox_tst_nl_count(ecs* world, int stage) {
         if (i < count) {
             counts[i]++;
         }
+        int elements = 0;
+        const int tree = zox_tst_nl_tree_count(world, e, &elements);
+        if (tree > zox_tst_nl_tree) {
+            zox_tst_nl_tree = tree;
+            zox_tst_nl_drawn = elements;
+        }
     zox_each_end();
     zox_tst_nl_labelled[stage] = count;
     zox_tst_nl_most[stage] = 0;
@@ -45,6 +66,8 @@ static void zox_tst_nl_count(ecs* world, int stage) {
     }
     zox_log("[tst] name_labels: stage [%i] npcs labelled [%i] most on one [%i] pairs named the same [%i]", stage,
         count, zox_tst_nl_most[stage], zox_tst_nl_same[stage]);
+    zox_log("[tst] [metric] name_labels: the most entities in a label [%i], its elements drawn [%i]", zox_tst_nl_tree,
+        zox_tst_nl_drawn);
 }
 
 // the player in town, far off, then back: 150 frames each, counted at their end
@@ -88,6 +111,8 @@ static byte zox_tst_xr_name_labels_ready(ecs* world) {
 }
 
 static void zox_tst_name_labels_check(ecs* world) {
+    // a canvas, its frame and its text: one mesh from a glyph map (texts' TextGlyphMap), not a glyph entity a letter
+    zox_tst_check(zox_tst_nl_tree > 0 && zox_tst_nl_tree <= 3, "a name label is [%i] entities", zox_tst_nl_tree);
     for (int stage = 0; stage < 3; stage += 2) {
         zox_tst_check(zox_tst_nl_labelled[stage] > 1, "stage [%i]: under two npcs in town have name labels", stage);
         zox_tst_check(zox_tst_nl_most[stage] == 1, "stage [%i]: an npc has [%i] name labels", stage, zox_tst_nl_most[stage]);

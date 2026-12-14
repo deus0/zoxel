@@ -42,7 +42,8 @@ Most of a spawn's cost comes after the system, when flecs merges the frame's cha
   against 77ms one at a time (`tst mass_spawn`). It can't run deferred (inside normal systems), only from an
   immediate system or between frames, so it isn't used in game yet. Children need their parent set after
   (`zox_bulk_parent`), bulk data skips registering them. A batch can be capped by its size.
-- **Fewer entities.** A label as one mesh, not a glyph entity per letter (todo).
+- **Fewer entities.** A label as one mesh, not a glyph entity per letter: name labels and markers use glyph maps
+  (`TextGlyphMap`, [uis.md](../modules/uis.md#glyph-maps)), 3 entities a label, not 17; other texts keep their glyphs.
 
 ## Measuring
 
