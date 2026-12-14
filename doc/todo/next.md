@@ -83,8 +83,8 @@ Bugs:
 
 ## Settings (doc/design/settings.md)
 
-- a Target FPS slider in set steps (0 as fast as it can, 30 to 240), sets the frame cap; in VR the headset's refresh
-  rate by it (the rates it offers), changed live
+- a Refresh Rate slider, its steps the display's rates (the screen's modes on a desktop, the headset's in VR), the
+  highest by default, changed live; disabled with VSync off (the game runs as fast as it can)
 
 ## Trees (doc/plans/tunk_quadtrees.md)
 
