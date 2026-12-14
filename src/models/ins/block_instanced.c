@@ -10,6 +10,16 @@ static inline byte block_model_render_depth(ecs* world, entity model, byte rende
     return render_depth <= block_model_depth() ? render_depth + block_model_extra_depth(world, model) : render_depth;
 }
 
+// its scale: a mesh's voxels are its BlockScale (vox_model_scale) at any depth, a block model's a block's at
+//  block_model_depth (Block Res 5 and 6 build them a depth finer: their meshes twice a block); a vox file's (under
+//  that depth) its own size
+static inline float block_model_scale(ecs* world, entity model, float block) {
+    if (zox_getv(model, MaxRenderDepth) < block_model_depth() || !zox_has(model, BlockScale)) {
+        return 1;
+    }
+    return block / (octree_size(block_model_depth()) * zox_getv(model, BlockScale));
+}
+
 entity spawn_block_vox_instanced(
     ecs* world,
     entity prefab,
@@ -21,6 +31,7 @@ entity spawn_block_vox_instanced(
     byte3 positionl,
     int3 positionv,
     float3 positionf,
+    float block_scale,
     float4 rotation)
 {
     if (!zox_valid(vox)) {
@@ -48,9 +59,7 @@ entity spawn_block_vox_instanced(
         return 0;
     }
     byte mdepth = zox_getv(model, MaxRenderDepth);
-    //byte ddepth = mdepth - block_depth; // block_depth;
-    // float scale = 1.0f / (powers_of_two[ddepth]); // scale *
-    float scale = 1.0f;
+    const float scale = block_model_scale(world, model, block_scale);
     // Spawn part
     zox_instance(prefab);
     zox_name("block_vox_instanced");

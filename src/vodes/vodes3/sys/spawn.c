@@ -49,6 +49,7 @@ void spawned_block_vox(
             positionl,
             positionv,
             positionf,
+            scale,
             rotation);
     } else if (zox_has(prefab, WorldBlock)) {
         zox_instance(prefab);

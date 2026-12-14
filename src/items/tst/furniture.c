@@ -1,10 +1,11 @@
 // tst: furniture_place, a bed and a door placed in the world are bigger than a block (doc/plans/multi_block_vox.md)
-//  - places a flower, a bed and a door 4 voxels apart in the all-air chunk fixture (no player), the same block-vox
+//  - places grass, a bed and a door 4 voxels apart in the all-air chunk fixture (no player), the same block-vox
 //    spawn path as a placed world block
-//  - each spawns one block vox at its voxel; the bed's and door's sit half a block further along every axis than a
-//      one block model would (their cube's corner at the base voxel's), and draw a mesh two blocks long or tall
-//      starting at the base voxel's corner, at a block's detail (their render depth a depth past the chunk's)
-//  - run: bash bsh/tst.sh furniture_place
+//  - each spawns one block vox at its voxel, in the middle of its cube (one block, the bed two along x, the door two
+//      up); its mesh in the world (its transform) sits on its block's bottom, inside its cube, the bed and door two
+//      blocks long or tall from the base voxel's corner, at a block's detail (their render depth a depth past the chunk's)
+//  - at Block Res 5 and 6 too (their models a depth finer, vox_model_scale voxels: the meshes twice the size)
+//  - run: bash bsh/tst.sh furniture_place (furniture_place_res5, furniture_place_res6)
 byte zox_tst_fplace_stage = 0;
 entity zox_tst_fplace_chunk = 0;
 byte3 zox_tst_fplace_at;
@@ -43,6 +44,10 @@ byte zox_tst_furniture_place_ready(ecs* world) {
             if (!zox_valid(blocks[i])) {
                 return 1;
             }
+            // the one block model grass, as the game's (gam/zoxel/sys/biome_blocks.c)
+            if (!i) {
+                zox_set_link(world, blocks[i], ModelLink, spawn_model_grass(world, 666, block_model_depth(), color_green));
+            }
             a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(blocks[i], BlockIndex), .position = { 2 + i * 4, 6, 8 } });
         }
         zox_tst_fplace_chunk = chunk;
@@ -63,55 +68,78 @@ byte zox_tst_furniture_place_ready(ecs* world) {
 }
 
 void zox_tst_furniture_place_check(ecs* world) {
-    zox_tst_check(zox_tst_fplace_stage == 2, "the flower, bed and door never all had a block vox with a mesh");
+    zox_tst_check(zox_tst_fplace_stage == 2, "the grass, bed and door never all had a block vox with a mesh");
     if (zox_tst_fplace_stage != 2) {
         return;
     }
     const float block = zox_getv(zox_tst_world_terrain, BlockScale);
     const entity chunk = zox_tst_fplace_chunk;
-    const byte chunk_depth = zox_has(chunk, RenderDepth) ? zox_getv(chunk, RenderDepth) : 0;
-    float3 positions[3];
+    const int length = octree_size(zox_getv(chunk, NodeDepth));
+    const int3 chunk_position = zox_getv(chunk, ChunkPosition);
+    const char* names[3] = { "grass", "bed", "door" };
     for (byte i = 0; i < 3; i++) {
         const byte3 at = { zox_tst_fplace_at.x + i * 4, zox_tst_fplace_at.y, zox_tst_fplace_at.z };
         const entity vode = zox_tst_fplace_vode(world, chunk, at);
         const entity mesh = zox_get_link(world, vode, InstanceLink);
         const MeshVertices* vertices = zox_get(mesh, MeshVertices);
-        float3 min = vertices->value[0], max = vertices->value[0];
+        // its mesh in the world (its instance's transform), from its base voxel's low corner, in blocks
+        const float4x4 matrix = zox_getv(vode, TransformMatrix);
+        const float3 corner = {
+            (chunk_position.x * length + at.x) * block,
+            (chunk_position.y * length + at.y) * block,
+            (chunk_position.z * length + at.z) * block };
+        float3 min = float3_sub(float4x4_multiply_float3(matrix, vertices->value[0]), corner), max = min;
         for (int j = 1; j < vertices->length; j++) {
-            const float3 v = vertices->value[j];
+            const float3 v = float3_sub(float4x4_multiply_float3(matrix, vertices->value[j]), corner);
             min = (float3) { v.x < min.x ? v.x : min.x, v.y < min.y ? v.y : min.y, v.z < min.z ? v.z : min.z };
             max = (float3) { v.x > max.x ? v.x : max.x, v.y > max.y ? v.y : max.y, v.z > max.z ? v.z : max.z };
         }
-        positions[i] = zox_getv(vode, Position3D);
-        const float3 p = positions[i];
+        min = float3_scale(min, 1 / block);
+        max = float3_scale(max, 1 / block);
+        const float3 p = float3_scale(float3_sub(zox_getv(vode, Position3D), corner), 1 / block);
         const byte depth = zox_getv(vode, RenderDepth);
-        const entity block_entity = zox_tst_fplace_block(world, zox_tst_world_realm,
-            i == 0 ? zox_id(BlockFlower) : i == 1 ? zox_id(BlockBed) : zox_id(BlockDoor));
-        const entity model = zox_valid(block_entity) ? zox_get_link(world, block_entity, ModelLink) : 0;
-        zox_log("[tst] [metric] %s at [%.3f %.3f %.3f] render depth [%i] (chunk [%i], model max [%i]) mesh [%.3f %.3f %.3f] to [%.3f %.3f %.3f] in blocks", i == 0 ? "flower" :
-            i == 1 ? "bed" : "door", p.x, p.y, p.z, depth, chunk_depth, zox_valid(model) && zox_has(model, MaxRenderDepth) ?
-            zox_getv(model, MaxRenderDepth) : -1, min.x / block, min.y / block, min.z / block, max.x / block, max.y / block, max.z / block);
+        const entity model = zox_get_link(world, vode, ModelLink);
+        zox_log("[tst] [metric] Block Res [%i] %s at [%.3f %.3f %.3f] blocks from its voxel's corner, scale [%.3f], render depth [%i] (model max [%i]), mesh [%.3f %.3f %.3f] to [%.3f %.3f %.3f] blocks",
+            block_depth, names[i], p.x, p.y, p.z, zox_getv(vode, Scale1), depth, zox_valid(model) && zox_has(model, MaxRenderDepth) ?
+            zox_getv(model, MaxRenderDepth) : -1, min.x, min.y, min.z, max.x, max.y, max.z);
+        // at its model's cube's middle (one block, the bed's and door's two a side), the cube's corner at its voxel's
+        const float middle = i ? 1 : 0.5f;
+        zox_tst_check(fabsf(p.x - middle) < 0.01f && fabsf(p.y - middle) < 0.01f && fabsf(p.z - middle) < 0.01f,
+            "the %s is at [%.3f %.3f %.3f] blocks from its voxel's corner, not its cube's middle [%.1f]", names[i],
+            p.x, p.y, p.z, middle);
+        // its blocks: one (grass), two along x (bed) or up (door)
+        const float3 cube = { i == 1 ? 2 : 1, i == 2 ? 2 : 1, 1 };
+        // its bottom on its block's, inside its cube
+        zox_tst_check(fabsf(min.y) < 0.05f, "the %s's bottom is [%.2f] blocks off its block's", names[i], min.y);
+        zox_tst_check(min.x > -0.01f && min.z > -0.01f && max.x < cube.x + 0.01f && max.y < cube.y + 0.01f && max.z < cube.z + 0.01f,
+            "the %s's mesh [%.2f %.2f %.2f] to [%.2f %.2f %.2f] blocks is out of its cube [%.0f %.0f %.0f]", names[i],
+            min.x, min.y, min.z, max.x, max.y, max.z, cube.x, cube.y, cube.z);
         if (!i) {
             continue;
         }
-        // half a block further along every axis than the one block model, 4 voxels along x a model
-        const float3 expected = { positions[0].x + (i * 4 + 0.5f) * block, positions[0].y + 0.5f * block, positions[0].z + 0.5f * block };
-        zox_tst_check(fabsf(p.x - expected.x) < 0.01f && fabsf(p.y - expected.y) < 0.01f && fabsf(p.z - expected.z) < 0.01f,
-            "the %s is at [%.3f %.3f %.3f], not [%.3f %.3f %.3f]: its cube's corner isn't at its base voxel's", i == 1 ? "bed" : "door",
-            p.x, p.y, p.z, expected.x, expected.y, expected.z);
-        // its mesh from the cube's low corner (a block below its middle), two blocks along x (bed) or y (door)
+        // two blocks long (bed) or tall (door) from its base voxel's corner
         const float long_axis = i == 1 ? max.x - min.x : max.y - min.y;
-        const float short_axis = i == 1 ? max.y - min.y : max.x - min.x;
-        zox_tst_check(fabsf(min.x + block) < 0.05f * block && fabsf(min.y + block) < 0.05f * block, "the %s's mesh starts at [%.2f %.2f] blocks, not its cube's corner [-1 -1]",
-            i == 1 ? "bed" : "door", min.x / block, min.y / block);
-        zox_tst_check(fabsf(long_axis - 2 * block) < 0.05f * block, "the %s is [%.2f] blocks long, not 2", i == 1 ? "bed" : "door", long_axis / block);
-        zox_tst_check(short_axis <= 1.01f * block, "the %s is [%.2f] blocks across, more than 1", i == 1 ? "bed" : "door", short_axis / block);
+        zox_tst_check(fabsf(min.x) < 0.05f && fabsf(long_axis - 2) < 0.05f, "the %s starts at [%.2f] and is [%.2f] blocks long, not 0 and 2",
+            names[i], min.x, long_axis);
         zox_tst_check(depth == zox_getv(zox_tst_fplace_vode(world, chunk, zox_tst_fplace_at), RenderDepth) + 1,
-            "the %s's render depth is [%i], not a depth past a one block model's", i == 1 ? "bed" : "door", depth);
+            "the %s's render depth is [%i], not a depth past a one block model's", names[i], depth);
     }
+}
+
+// Block Res 5 and 6 (VR's): block models a depth finer than a block's, the same size and place
+void zox_tst_furniture_place_res5() {
+    block_depth_set(local_world, 5);
+}
+
+void zox_tst_furniture_place_res6() {
+    block_depth_set(local_world, block_depth_limits.y);
 }
 
 void zox_tsts_furniture(ecs* world) {
     zox_tst_add("furniture_place", zox_tst_furniture_place_ready, zox_tst_furniture_place_check, 60);
     zox_tst_set_setup("furniture_place", NULL, 1);
+    zox_tst_add("furniture_place_res5", zox_tst_furniture_place_ready, zox_tst_furniture_place_check, 60);
+    zox_tst_set_setup("furniture_place_res5", zox_tst_furniture_place_res5, 1);
+    zox_tst_add("furniture_place_res6", zox_tst_furniture_place_ready, zox_tst_furniture_place_check, 60);
+    zox_tst_set_setup("furniture_place_res6", zox_tst_furniture_place_res6, 1);
 }
