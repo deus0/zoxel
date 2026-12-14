@@ -62,6 +62,7 @@ void zox_systems_animations(ecs* world) {
         zoxp_update,
         [in] FadeOutTime,
         [in] AnimationStart,
+        [in] ?timing.DestroyInTime,
         [out] rendering.Alpha
     );
     zox_system(

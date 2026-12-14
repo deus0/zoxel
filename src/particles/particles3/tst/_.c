@@ -7,6 +7,7 @@ static byte zox_tst_particle_prefabs_ready(ecs* world) {
 #include "emit.c"
 #include "stream.c"
 #include "lifetime.c"
+#include "fade_fps.c"
 
 void zox_tsts_particles3(ecs* world) {
     zox_tst_add("particle_burst", zox_tst_particle_prefabs_ready, zox_tst_particle_burst_check, 30);
@@ -17,6 +18,8 @@ void zox_tsts_particles3(ecs* world) {
     zox_tst_set_setup("particle_stream", NULL, 1);
     zox_tst_add("particle_lifetime", zox_tst_particle_lifetime_ready, zox_tst_particle_lifetime_check, 30);
     zox_tst_set_setup("particle_lifetime", NULL, 1);
+    zox_tst_add("particle_fade_fps", zox_tst_particle_fade_fps_ready, zox_tst_particle_fade_fps_check, 30);
+    zox_tst_set_setup("particle_fade_fps", NULL, 1);
     zox_tst_add("particle_glow", zox_tst_particle_glow_ready, zox_tst_particle_glow_check, 60);
     zox_tst_set_setup("particle_glow", zox_tst_particle_glow_setup, 1);
     zox_tst_set_app("particle_glow");

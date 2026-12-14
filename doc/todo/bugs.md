@@ -167,8 +167,6 @@ From playing the game: confirm, reproduce in a test, then fix.
 
 ## Engine bugs
 
-- Particles fade by the wall clock (fadeout_system) but die by the capped frame delta (DestroyInTime): below ~3 fps they
-  fade out before they're drawn (seen 2026-12-12, not changed)
 
 ## Game bugs
 
