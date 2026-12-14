@@ -18,6 +18,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   fades over its last FadeOutTime seconds by the same countdown (particles, hold sparks, cracks, the device gizmo);
   without one it fades by AnimationStart as before. tst particle_fade_fps: dt fixed at 0.1s, a life of 1s is half
   faded at frame 5 (alpha 0.5; 0.86 before the fix) and gone at frame 10, 5/5
+- [x] Module tests run by name in the full app failed, their fixtures assume a module build (game_states and
+  player_spawn_gate crashed on game observers, tilemap counted the game's textures, window_resize_frames' far edge
+  wobbled in the game's ui). Decided: `tst.sh <name>` runs a module-owned test in its module build by default (its
+  module found from the full app's registry, as CI's `all --module`), `--unity` runs it in the full app as a fallback
 - [x] lod_swap (a game test, "[1] times a chunk drew nothing the frame after it drew"): its minimal test is tst
   lod_swap_borders (and lod_refine_borders, lod_refine_overlap, lod_light_flash): a chunk3 parent's chunks swapped
   between lods by hand, no hole and no dark swap checked every frame; 3/3 passed, 0 holes over ~320 swaps each. The

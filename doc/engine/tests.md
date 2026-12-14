@@ -321,6 +321,12 @@ shard's ordinary per-test log and fails if discovered and completed counts diffe
 by default rather than reporting a false green; `zox_tst_allow_empty=1` explicitly permits an empty suite. CI sets that
 allowance for dynamically enrolled compile-only modules.
 
+By name with no `--module`, `bash bsh/tst.sh <name>` runs a module-owned test (one its module's suite runs, as CI does:
+headless, or app in an opted-in module) in its module build: it lists the full app's registry, finds the test's module
+and runs it as `<name> --module <module>`. Their fixtures assume a module build (a realm with no seed, a camera with no
+raycast origin), the full app's observers crash on them. `--unity` runs it in the full (unified) app instead, a fallback.
+Other tests (game, tools, perf, app tests of modules not opted in) run in the full app as before.
+
 Tests that need the full app or a render fixture call `zox_tst_set_app(name)` after registration. Game tests are app
 tests automatically. The module runner always discovers its owned headless tests. A module whose complete isolated app suite
 has passed is opted in through `verified_modules` in `bsh/tst.sh` (currently `dialogues` and `sounds`). If the registry discovers app

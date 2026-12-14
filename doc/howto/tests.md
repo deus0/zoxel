@@ -112,7 +112,8 @@ opted-in module has any. It checks their ownership in the rendered registry and 
 per-test selection is maintained. Full-app shards exclude app tests owned by opted-in modules and all module-owned headless
 tests. Other modules' app fixtures continue to run in the full host. A test that needs the full game (its menus, its screen) in an opted-in module is registered under
 `#ifndef zox_module_universe` and marked `zox_tst_set_full`: the full-app shards keep it (marked `app` it ran in no suite). A test excluded by `#ifndef zox_module_universe` but
-not marked `app` runs in neither suite. When moving a module, run both `bash bsh/tst.sh all --module <module>` and the
+not marked `app` runs in neither suite. `bash bsh/tst.sh <name>` runs a module-owned test in its module build, as CI does
+(`--unity` runs it in the full app). When moving a module, run both `bash bsh/tst.sh all --module <module>` and the
 full-app list check; do not accept a missing test as a speedup.
 
 Tests to minimize or repair gradually, keeping their assertions and antithesis intact:

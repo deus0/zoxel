@@ -5,6 +5,8 @@
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
 #   bash bsh/tst.sh list
 #   bash bsh/tst.sh <name|list|all> --module <module>   (all tests owned by that isolated module)
+#     a module-owned test (one its module's suite runs, as CI does) runs by name in its module build by default,
+#     --unity runs it in the full (unified) app instead
 #   bash bsh/tst.sh code_stats [--save]   (src's size per module: bsh/stats/code.sh)
 #   --repeat <n>: runs the test(s) n times, for intermittent bugs (i.e. player_spawn --repeat 5)
 #   --gdb: runs under gdb, prints a backtrace on crash
@@ -83,6 +85,7 @@ release=0
 repeat=1
 readme=0
 vulkan=0
+unity=0
 shard=""
 skips=()
 args=()
@@ -125,6 +128,8 @@ for arg in "$@"; do
         keepsaves=1
     elif [[ "${arg}" == "--vulkan" ]]; then
         vulkan=1
+    elif [[ "${arg}" == "--unity" ]]; then
+        unity=1
     else
         args+=("${arg}")
         # a size of terrain asked for: it wins over a perf test's own scale
@@ -213,7 +218,8 @@ out_name="${zox_tst_out:-}"
 build_target=("${zox_tst_game:-zoxel}")
 if [[ -n $module_name ]]; then
     build_target=(--module "$module_name")
-    out_name="${out_name:-tst_module_$module_name}"
+    # beside the full app's build, not over it (zox_tst_dir=tst/mine: bin/tst_mine_module_<module>)
+    [[ -z ${zox_tst_out:-} ]] && out_name="${out_name:-tst}_module_$module_name"
 fi
 out_args=()
 [[ -n "${out_name}" ]] && out_args=(--out "${out_name}")
@@ -647,6 +653,30 @@ list_tsts() {
 if [[ "${name}" == "list" ]]; then
     list_tsts
     exit $?
+fi
+
+# the source module whose suite runs a test (all --module, as CI): its headless tests, and its app tests if verified;
+#  empty if the full app's suite runs it (games', tools, perf, other modules' app tests)
+tst_source_module() {
+    local owner kind source
+    read -r owner kind < <(grep -aoP "\[tst\] module-test: \K\S+ ${1} \S+$" "${log_dir}/list.log" | awk '{ print $1, $3 }')
+    grep -aqP "\[tst\] perf: ${1}$" "${log_dir}/list.log" && return 0
+    [[ -z ${owner} ]] && return 0
+    source=_
+    [[ ${owner} != core ]] && source=$(grep -rlP "^\s*zox_module\(${owner}\)" src --include='*.c' | head -1 | cut -d/ -f2)
+    if [[ ${kind} == headless || ( ${kind} == app && " ${verified_modules[*]} " == *" ${source} "* ) ]]; then
+        printf '%s' "${source}"
+    fi
+}
+
+# by name, a module-owned test runs in its module build (where CI runs it), --unity in the full app
+if [[ ${name} != all && -z $module_name && ${unity} == 0 ]]; then
+    discover_tests "${log_dir}/list.log" || exit $?
+    test_module=$(tst_source_module "${name}")
+    if [[ -n ${test_module} ]]; then
+        echo "> [${name}] is [${test_module}]'s, its module build (--unity for the full app)"
+        exec bash bsh/tst.sh "${name}" --module "${test_module}" "$@"
+    fi
 fi
 
 if ! [[ "${repeat}" =~ ^[1-9][0-9]*$ ]]; then
