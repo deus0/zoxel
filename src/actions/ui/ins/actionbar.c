@@ -18,7 +18,7 @@ entity spawn_menu_actions(
         zox_loge("Character not found on player");
         return 0;
     }
-    entity old_menu = zox_get_child_by_id(world, canvas, zox_id(MenuActions));
+    entity old_menu = ui_open_child_by_id(world, canvas, zox_id(MenuActions));  // one popping out is passed over
     if (zox_valid(old_menu)) {
         return 0;
     }
