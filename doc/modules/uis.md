@@ -385,6 +385,10 @@ leaves the tag off. Tests: `texture_mask` (a mask coloured equals the frame draw
 
 # Glyph maps
 
+Glyphs always draw on a transparent background: a letter is its fill and outline only, never a box behind it (the
+VR glass look's backdrop under 3D text made name labels solid white boxes, their white outline at half alpha), in 2D,
+3D, by glyph or by glyph map (tst `ui3_glyph_map_pixels` counts backdrop pixels: none).
+
 A text's letters are glyph entities by default: an element each, its own texture drawn by the glyph graph, its own
 draw calls (menus, windows, everything else). A 3D text can opt in to a glyph map instead (`TextGlyphMap`, the
 `prefab_text3_mapped` prefab): name labels (src/stats/sys/world_labels.c) and markers (src/markers/ins/marker.c) do,

@@ -70,6 +70,7 @@ static void zox_tst_glyph_map_check(ecs* world) {
     const MeshVertices* vertices = zox_get(text, MeshVertices);
     const MeshUVs* uvs = zox_get(text, MeshUVs);
     const MeshIndicies* indicies = zox_get(text, MeshIndicies);
+    zox_tst_check(!zox_has(prefab_zigel, MaskBackdrop), "glyphs have a backdrop: always a transparent background");
     zox_tst_check(zox_has(map, GlyphMap), "the mapped text's texture isn't a glyph map");
     zox_tst_check(vertices->length == letters * 4 && uvs->length == letters * 4 && indicies->length == letters * 6,
         "[%i] letters made [%i] vertices [%i] uvs [%i] indices", letters, vertices->length, uvs->length, indicies->length);

@@ -8,6 +8,6 @@
 
 ## Look
 
-- VR glass: panels a translucent fill (about three quarters) with a vertical gradient, a thin bright outline, text on a
-  dark backdrop; the selection glows its outline
+- VR glass: panels a translucent fill (about three quarters) with a vertical gradient, a thin bright outline; text on a
+  transparent background, never a box behind its letters; the selection glows its outline
 - a hover, a selection or a theme change shows at once
