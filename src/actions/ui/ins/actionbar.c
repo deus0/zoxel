@@ -1,6 +1,7 @@
-#define actionbar3_distance 0.5f   // metres ahead of the head (3D huds)
-#define actionbar3_drop 0.2f       // metres below it
-#define actionbar3_height 0.03f    // metres tall (a menu's ~0.13 at 1.2 metres: about half its look)
+// 3D huds: close under the view, the same look nearer (Quest play tests: at 0.5m still a bit far)
+#define actionbar3_distance 0.35f  // metres ahead of the head
+#define actionbar3_drop 0.14f      // metres below it (22 degrees down, as 0.2 at 0.5m)
+#define actionbar3_height 0.021f   // metres tall (a menu's ~0.13 at 1.2 metres: about half its look)
 
 // TODO: Just spawn tthis when player character first loads, add new state for that
 entity spawn_menu_actions(

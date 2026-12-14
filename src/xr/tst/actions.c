@@ -264,12 +264,13 @@ void zox_tsts_xr_stats(ecs* world) {
     zox_tst_set_setup("xr_stats", zox_tst_xr_sim_setup, 1);
 }
 
-// tst: xr_actionbar, the 3D actionbar stays below the head and follows the player moving in the room
+// tst: xr_actionbar, the 3D actionbar stays close below the head and follows the player moving in the room
 byte zox_tst_xr_actionbar_started = 0;
 byte zox_tst_xr_actionbar_below = 0;
 float3 zox_tst_xr_actionbar_before;
 float3 zox_tst_xr_actionbar_camera_before;
 byte zox_tst_xr_actionbar_moved = 0;
+byte zox_tst_xr_actionbar_close = 0;
 
 byte zox_tst_xr_actionbar_ready(ecs* world) {
     if (zox_tst_xr_play_stage < 3) {
@@ -284,7 +285,9 @@ byte zox_tst_xr_actionbar_ready(ecs* world) {
     const float3 at = zox_getv(actionbar, Position3D);
     const float3 head = zox_getv(xr_camera, Position3D);
     const float3 up = float4_rotate_float3(zox_getv(xr_camera, Rotation3D), float3_up);
-    const byte below = float3_dot(float3_sub(at, head), up) < -0.2f;
+    // under the view by its drop, and close once it's eased there (doc/design/vr.md)
+    const byte below = float3_dot(float3_sub(at, head), up) < -actionbar3_drop * 0.9f;
+    zox_tst_xr_actionbar_close |= float3_distance(at, head) < actionbar3_distance * 1.2f;
     if (!zox_tst_xr_actionbar_started) {
         zox_tst_xr_actionbar_below = below;
         zox_tst_xr_actionbar_before = at;
@@ -296,12 +299,13 @@ byte zox_tst_xr_actionbar_ready(ecs* world) {
     zox_tst_progress(float3_distance(head, zox_tst_xr_actionbar_camera_before) + float3_distance(at, zox_tst_xr_actionbar_before));
     zox_tst_xr_actionbar_moved = below && float3_distance(head, zox_tst_xr_actionbar_camera_before) > 0.2f &&
         float3_distance(at, zox_tst_xr_actionbar_before) > 0.2f;
-    return zox_tst_xr_actionbar_moved;
+    return zox_tst_xr_actionbar_moved && zox_tst_xr_actionbar_close;
 }
 
 void zox_tst_xr_actionbar_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_xr_actionbar_below, "the actionbar wasn't below the head");
+    zox_tst_check(zox_tst_xr_actionbar_close, "the actionbar wasn't close to the head");
     zox_tst_check(zox_tst_xr_actionbar_moved, "the actionbar didn't follow the head moving in the room");
 }
 
