@@ -81,6 +81,11 @@ Bugs:
 	- vox model difference
 	- e.g. if character becomes shorter by removing feet, it shouldn't move
 
+## XR debugging
+
+- the FPS setting's display in VR: a 3D hud at the view's top right (the player's 3D huds), toggled the same way,
+  for debugging on the headset
+
 ## Streaming
 
 - the streamer its own entity, a child of the player's body, of the camera once detached (a ghost, a free camera):
