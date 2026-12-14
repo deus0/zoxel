@@ -227,6 +227,14 @@ if ! grep -q 'oculus.software.handtracking' "${manifest_path}"; then
         "${manifest_path}"
 fi
 
+# the headsets it runs on: without them a Quest runs it as for the first Quest (compatibility mode), 72 Hz its only
+#  refresh rate (src/xr/openxr/init.c xr_setup_refresh_rate asks for 90)
+if ! grep -q 'com.oculus.supportedDevices' "${manifest_path}"; then
+    sed -i \
+        '0,/<activity/s//<meta-data android:name="com.oculus.supportedDevices" android:value="quest2|questpro|quest3|quest3s" \/>\n        <activity/' \
+        "${manifest_path}"
+fi
+
 echo "- OpenXR manifest configured"
 
 # would be good if we can

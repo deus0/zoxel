@@ -22,6 +22,7 @@ static XrSession xr_session;
 static XrSpace space;
 static XrSpace stage_space = XR_NULL_HANDLE;
 static byte xr_height_measured = 0;    // the player's height read from the floor (runtime.c), again after a view reset
+static byte xr_refresh_rates = 0;      // XR_FB_display_refresh_rate enabled (init.c): the display's rate chosen
 static byte xr_hand_interaction = 0;   // XR_EXT_hand_interaction enabled (init.c): hands bound as controllers (input.c)    // the floor's (the play area's), to measure the player's height
 static int xr_session_running;
 static XrTime previous_display_time = 0;

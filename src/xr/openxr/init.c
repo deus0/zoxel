@@ -104,6 +104,34 @@ static int xr_setup_session(void) {
     return 1;
 }
 
+// the display's refresh rate: the highest offered up to xr_refresh_rate_max (90 on a Quest 3, its default is 72)
+//  - XR_FB_display_refresh_rate, where the runtime has it; otherwise the runtime's own rate
+#define xr_refresh_rate_max 90.0f
+
+static void xr_setup_refresh_rate() {
+    PFN_xrEnumerateDisplayRefreshRatesFB enumerate = NULL;
+    PFN_xrRequestDisplayRefreshRateFB request = NULL;
+    if (!xr_refresh_rates ||
+        xrGetInstanceProcAddr(xr_instance, "xrEnumerateDisplayRefreshRatesFB", (PFN_xrVoidFunction*) &enumerate) != XR_SUCCESS ||
+        xrGetInstanceProcAddr(xr_instance, "xrRequestDisplayRefreshRateFB", (PFN_xrVoidFunction*) &request) != XR_SUCCESS) {
+        return;
+    }
+    float rates[16];
+    uint32_t count = 0;
+    if (enumerate(xr_session, 16, &count, rates) != XR_SUCCESS) {
+        return;
+    }
+    float best = 0;
+    for (uint32_t i = 0; i < count; i++) {
+        if (rates[i] <= xr_refresh_rate_max && rates[i] > best) {
+            best = rates[i];
+        }
+    }
+    if (best > 0 && request(xr_session, best) == XR_SUCCESS) {
+        zox_log("+ [XR] display refresh rate [%.0f hz] of %u offered", best, count);
+    }
+}
+
 static int xr_setup_swapchains() {
     uint32_t format_count = 0;
     XrResult result = xrEnumerateSwapchainFormats(
@@ -223,6 +251,7 @@ static int xr_setup() {
     if (!xr_setup_session()) {
         return 0;
     }
+    xr_setup_refresh_rate();
     if (!xr_setup_swapchains()) {
         return 0;
     }
@@ -305,6 +334,7 @@ static int xr_init(void) {
     int found_android = 0;
     int found_graphics = 0;
     xr_hand_interaction = 0;
+    xr_refresh_rates = 0;
     for (uint32_t i = 0; i < returned_extension_count; i++) {
         if (strcmp(
             extensions[i].extensionName,
@@ -321,6 +351,9 @@ static int xr_init(void) {
         if (!strcmp(extensions[i].extensionName, XR_EXT_HAND_INTERACTION_EXTENSION_NAME)) {
             xr_hand_interaction = 1;    // hands without controllers (input.c), optional
         }
+        if (!strcmp(extensions[i].extensionName, XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME)) {
+            xr_refresh_rates = 1;       // the display's rate chosen (xr_setup_refresh_rate), optional
+        }
     }
     free(extensions);
     if (!found_android) {
@@ -331,11 +364,14 @@ static int xr_init(void) {
         zox_loge("[XR] %s unavailable", xr_graphics_extension);
         return 0;
     }
-    const char *enabled_extensions[] = {
-        XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME,
-        xr_graphics_extension,
-        XR_EXT_HAND_INTERACTION_EXTENSION_NAME,
-    };
+    const char *enabled_extensions[4] = { XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME, xr_graphics_extension };
+    uint32_t enabled_count = 2;
+    if (xr_hand_interaction) {
+        enabled_extensions[enabled_count++] = XR_EXT_HAND_INTERACTION_EXTENSION_NAME;
+    }
+    if (xr_refresh_rates) {
+        enabled_extensions[enabled_count++] = XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME;
+    }
     XrInstanceCreateInfoAndroidKHR android_info = {
         .type = XR_TYPE_INSTANCE_CREATE_INFO_ANDROID_KHR,
         .next = NULL,
@@ -354,7 +390,7 @@ static int xr_init(void) {
         },
         .enabledApiLayerCount = 0,
         .enabledApiLayerNames = NULL,
-        .enabledExtensionCount = xr_hand_interaction ? 3 : 2,
+        .enabledExtensionCount = enabled_count,
         .enabledExtensionNames = enabled_extensions
     };
     result = xrCreateInstance(&create_info, &xr_instance);
