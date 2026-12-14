@@ -2,36 +2,35 @@
 void app_initialize_post_processing(ecs* world, entity app) {
     const entity post_processing = spawn_setting_byte(world, app, "PostProcessing", !zox_disable_post_processing);
     setting_tags(world, post_processing, zox_id(SettingTabVideo), zox_id(SettingPostProcessing));
-    apply_post_processing_setting(world, app, !zox_disable_post_processing);
-    if (zox_xr_active) {
-        zox_add(post_processing, SettingUnsupported);
-    }
+    apply_post_processing_setting(world, app, !zox_disable_post_processing);    // xr: its eyes' pass on or off
     const entity outlines = spawn_setting_byte(world, app, "Camera Outlines", zox_camera_outlines);
     setting_tags(world, outlines, zox_id(SettingTabVideo), zox_id(SettingCameraOutlines));
-    // xr's eyes draw straight to their swapchains, no pass yet (todo.md)
-    if (!zox_gpu_outlines_supported() || zox_xr_active) {
+    // xr: each eye drawn into a target of its own while one's on (xr/fun/eye_target.c)
+    if (!zox_gpu_outlines_supported()) {
         zox_add(outlines, SettingUnsupported);
     }
     // doc/plans/hdr.md: 0 clamp, 1 soft, 2 filmic, for a float target's colours past 1
     const entity tonemap = spawn_setting_byte_slider(world, app, "Tonemap", zox_tonemap, (byte2) { 0, 2 });
     setting_tags(world, tonemap, zox_id(SettingTabVideo), zox_id(SettingTonemap));
-    if (!zox_gpu_hdr_supported() || zox_xr_active) {
+    if (!zox_gpu_hdr_supported()) {
         zox_add(tonemap, SettingUnsupported);
     }
     const entity bloom = spawn_setting_byte(world, app, "Bloom", zox_bloom);
     setting_tags(world, bloom, zox_id(SettingTabVideo), zox_id(SettingBloom));
-    if (!zox_gpu_hdr_supported() || !zox_gpu_bloom_supported() || zox_xr_active) {
+    if (!zox_gpu_hdr_supported() || !zox_gpu_bloom_supported()) {
         zox_add(bloom, SettingUnsupported);
     }
-    // the screen itself in hdr (fun/output.c): vulkan with an hdr screen; off on others shows the same
-    const byte hdr_supported = zox_gpu_hdr_output_supported() && !zox_xr_active;
+    // the screen itself in hdr (fun/output.c): vulkan with an hdr screen; off on others shows the same. In xr (no
+    //  screen, a headset's images sdr) the eyes' colours kept past white in half floats (zox_xr_hdr)
+    const byte hdr_supported = zox_xr_active ? zox_gpu_hdr_supported() : zox_gpu_hdr_output_supported();
     zox_logv("[hdr] output supported [%i]", hdr_supported);
     const entity hdr = spawn_setting_byte(world, app, "HDR", zox_hdr_output_asked != zox_hdr_output_off);
+    zox_xr_hdr = zox_xr_active && hdr_supported && zox_hdr_output_asked != zox_hdr_output_off;
     setting_tags(world, hdr, zox_id(SettingTabVideo), zox_id(SettingHdr));
     if (!hdr_supported) {
         zox_add(hdr, SettingUnsupported);
         // greyed means off: not asked for, whatever --hdr or the settings file said
-        if (zox_hdr_output_asked != zox_hdr_output_canvas) {
+        if (zox_hdr_output_asked != zox_hdr_output_canvas && !zox_xr_active) {
             zox_gpu_set_hdr_output(zox_hdr_output_off);
         }
     }
@@ -54,6 +53,8 @@ void post_processing_settings_on_dirty(iter* it) {
             zox_set_tonemap(world, value);
         } else if (zox_has(e, SettingBloom)) {
             zox_set_bloom(world, value);
+        } else if (zox_has(e, SettingHdr) && zox_xr_active) {
+            zox_set_post_setting(world, &zox_xr_hdr, value && !zox_has(e, SettingUnsupported));
         } else if (zox_has(e, SettingHdr) && zox_hdr_output_asked != zox_hdr_output_canvas) {
             // unsupported (greyed): kept off, a saved or passed on value ignored
             const byte supported = !zox_has(e, SettingUnsupported);

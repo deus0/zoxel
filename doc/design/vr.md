@@ -6,8 +6,8 @@
 - the player's character is the wearer's height, measured automatically (from the floor, each session and after a view
   reset); 1.7m (average human) only by default: play tests, non XR players
 - the eyes, their distance apart, walking in the room and the hands are tracked in metres onto blocks
-- the player's height ("XR Height") is measured from the floor each session and after a view reset; it maps their
-  arm onto the body's
+- the player's height is measured from the floor each session and after a view reset, automatic: no setting; it
+  maps their arm onto the body's
 
 ## Heads in walls
 
@@ -28,6 +28,10 @@
 
 - the 3D pointer (each hand's ray, the trigger or a pinch to click) is the default in VR, not the navigator
 - the navigator (the stick's selection, A to click) is a fallback: L3 and R3 pressed together toggle it on and off
+- LT and RT step the navigator only while it's on; in pointer mode (the default) they only click with their rays
+- one game window open at a time in VR: opening one closes the one before (windows can't be moved in VR yet)
+- the action bar stays shown with the game menus open (in VR only, for now; the 2D and VR views to be made one
+  later)
 - each hand's ray is its trigger's ray, in menus and in play: LT acts on what the left ray points at, RT on the right's
   (3D ui, blocks, doors, beds, characters); drawn always, ending where it hits
 - a hand's ray is its controller's aim as tracked while held, the tracked hand's aim when they're put down
@@ -39,6 +43,8 @@
   orbited, its buttons hard to point at); the npc's name label and marker rise over it while it's open, back down
   after; the rays stay the input, the navigator stays as it was
 - the action bar: small and close, just under the view (a third of a metre ahead), following the head
+- the stat bars (health, mana, energy, as the 2D ones): a small pane over the right wrist, following its bone, facing
+  the view; with no right wrist (the arm removed: parts) at the view's top left, following the head
 - the FPS setting's display (debugging on the headset): small, at the view's top right half a metre ahead, following
   the head, toggled as on desktop (the setting, z)
 - the selected action: a hand's ray on an action bar slot, its trigger selects it (the trigger on the bar clicks it,
@@ -49,6 +55,9 @@
 
 - the view is the head's, always: never moved or turned by the body's physics; the body does its best to keep up
   (turned and stepped toward the head); knocked over it gets up, the player's movement waits for it, the view stays
+- leaning in place leans the body: the spine first, then the hips, both feet planted, the body never drifting; only
+  the head past a clear reach (most of the spine's length across the ground) steps the body under it, both feet
+  stepping after, never one
 
 ## Controllers
 
@@ -65,5 +74,8 @@
 	  and pick it up again
 - buttons named as a gamepad's (A B X Y, LB RB grips, LT RT triggers, menu as start)
 - the left menu button pauses and resumes (the pause menu); Y opens and closes the game menus (inventory, stats...)
-- debug cube hands in menus, hidden once there's a body
+- debug hands with no body (the main menu, other menus, the roam): a gizmo at each tracked device, all the time there,
+  hidden once there's a body; a controller drawn as a controller (its handle and ring), a hand as a hand (its palm and
+  five fingers of two segments, posed as tracked: XrFingers now, a hand device's joints once hands are their own); not
+  the ghost avatar
 - a controller untracked (asleep, put down, lost): its arm rests at the body's side until it's tracked again

@@ -12,5 +12,4 @@ zoxc_float4(XrFingers);
 byte xr_recentred = 0;      // the tracking space was recentred (a headset's event, openxr/frames.c): the body takes it up
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
-zox_tag(SettingXRHeight);
 zox_tag(SettingXRStickSelect);

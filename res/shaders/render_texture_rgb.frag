@@ -6,6 +6,7 @@ uniform float blur;
 uniform float vignette;
 uniform float tint;     // under water, 0 to 1: deep blue
 uniform float lids;     // the eyes closing, 0 open to 1 shut
+uniform float noiseless;    // 1: no grain (a headset's eyes: a grain stuck on the lenses, src/xr/fun/eye_target.c)
 out vec4 frag_color;    // alpha 1: the ui draws it blended (a vec3 left alpha undefined, the view black)
 #ifdef zox_outlines
 // outlines (doc/features/outlines.md): the render camera's depth, and its mask (outlined models' id and own depth)
@@ -184,7 +185,7 @@ void main() {
     color = mix(
         color,
         vec3(noise),
-        NOISE_STRENGTH);
+        NOISE_STRENGTH * (1.0 - noiseless));
 
     // Under water: reds and greens soaked up a little, the view blue (light: it multiplies the dark)
     color = mix(color, color * vec3(0.6, 0.82, 1.05) + vec3(0.0, 0.03, 0.07), tint);

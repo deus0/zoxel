@@ -4,8 +4,10 @@
 //  blocks' textures (textures/gen/noise.c, zox_outline_type_full), so models and terrain match
 float zox_outline_width = 0.5f / 16.0f;
 
-// returns whether it bound the camera's depth and mask (unbound after the draw)
-byte render_texture_outlines(ecs* world, entity render_texture, guint material) {
+// a pass' outline uniforms (its material bound): depth an rbo (its mask beside it), focal the pixels a world unit spans
+//  at a depth of 1, projection the view's (its near and far); returns whether it bound the depth and mask (unbound
+//  after the draw). Desktop's render textures and xr's eyes (xr/fun/eye_target.c)
+byte post_outlines_bind(guint material, guint depth, float focal, float4x4 projection) {
     const gint data = zox_gpu_get_material_property(material, "outline_data");
     if (data < 0) {
         return 0;   // a shader without the pass (gles2)
@@ -14,8 +16,6 @@ byte render_texture_outlines(ecs* world, entity render_texture, guint material) 
     //  zexture's unit, and webgl refuses the draw (two textures of different types on one unit)
     zox_gpu_int(zox_gpu_get_material_property(material, "depth_texture"), 1);
     zox_gpu_int(zox_gpu_get_material_property(material, "mask_texture"), 2);
-    const entity camera = zox_get_link(world, render_texture, CameraLink);
-    const guint depth = zox_valid(camera) && zox_has(camera, RenderBufferLink) ? zox_getv(camera, RenderBufferLink) : 0;
     if (!zox_gpu_outlines_supported() || !depth || !zox_gpu_rbo_mask(depth)) {
         zox_gpu_float4(data, float4_zero);
         return 0;
@@ -27,15 +27,24 @@ byte render_texture_outlines(ecs* world, entity render_texture, guint material) 
         zox_gpu_float4(data, float4_zero);
         return 1;
     }
-    // pixels a world unit spans at a depth of 1: the texture's height over the view's
-    const float height = zox_getv(render_texture, TextureSize).y;
-    const float focal = height / (2 * tanf(zox_getv(camera, FieldOfView) * 0.5f * degreesToRadians));
     // near and far as the projection has them (its z column), so depth matches the mask's exactly
-    const float4x4 projection = zox_getv(camera, ProjectionMatrix);
     const float plane_near = projection.w.z / (projection.z.z - 1);
     const float plane_far = projection.w.z / (projection.z.z + 1);
     zox_gpu_float4(data, (float4) { 1, plane_near, plane_far, zox_outline_width * focal });
     return 1;
+}
+
+// returns whether it bound the camera's depth and mask (unbound after the draw)
+byte render_texture_outlines(ecs* world, entity render_texture, guint material) {
+    const entity camera = zox_get_link(world, render_texture, CameraLink);
+    const guint depth = zox_valid(camera) && zox_has(camera, RenderBufferLink) ? zox_getv(camera, RenderBufferLink) : 0;
+    if (!depth) {
+        return post_outlines_bind(material, 0, 0, float4x4_identity);
+    }
+    // pixels a world unit spans at a depth of 1: the texture's height over the view's
+    const float height = zox_getv(render_texture, TextureSize).y;
+    const float focal = height / (2 * tanf(zox_getv(camera, FieldOfView) * 0.5f * degreesToRadians));
+    return post_outlines_bind(material, depth, focal, zox_getv(camera, ProjectionMatrix));
 }
 
 // a render texture's tonemap (doc/plans/hdr.md): the setting, set on its pass' material each draw

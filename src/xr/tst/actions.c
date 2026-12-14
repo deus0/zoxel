@@ -208,62 +208,6 @@ void zox_tsts_xr_huds(ecs* world) {
     zox_tst_set_setup("xr_huds", zox_tst_xr_sim_setup, 1);
 }
 
-// tst: xr_stats, looking at the right hand reveals its stats over it, then they fade while still looking
-byte zox_tst_xr_stats_stage = 0;
-byte zox_tst_xr_stats_initial = 0;
-byte zox_tst_xr_stats_shown = 0;
-byte zox_tst_xr_stats_above = 0;
-byte zox_tst_xr_stats_faded = 0;
-
-byte zox_tst_xr_stats_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
-        return 0;
-    }
-    const entity canvas = zox_get_link(world, zox_players[0], CanvasLink);
-    const entity panel = zox_get_child_by_id(world, canvas, zox_id(StatBars));
-    const entity hand = xr_controllers[xr_hand_right];
-    if (!zox_valid(panel) || !zox_valid(hand) || !zox_has(hand, Position3D)) {
-        return 0;
-    }
-    const float3 hand_at = zox_getv(hand, Position3D);
-    if (!zox_tst_xr_stats_stage) {
-        zox_tst_xr_stats_initial = zox_has(panel, AutoHidden) && zox_getv(panel, LocalScale1) == 0;
-        zox_tst_xr_stats_stage = 1;
-        xr_script_head_euler = float3_zero;
-        xr_sim_script_hands_on = 1;
-        xr_sim_script_hands[1] = (float3) { 0, 0, -0.4f };
-    }
-    const byte shown = !zox_has(panel, AutoHidden) && zox_getv(panel, LocalScale1) > 0.99f;
-    if (shown && zox_tst_xr_stats_stage == 1) {
-        const float3 at = zox_getv(panel, Position3D);
-        zox_tst_xr_stats_above = at.y > hand_at.y && fabsf(at.x - hand_at.x) < 0.01f && fabsf(at.z - hand_at.z) < 0.01f;
-        zox_tst_xr_stats_shown = 1;
-        zox_tst_xr_stats_stage = 2;
-    }
-    zox_tst_progress(zox_tst_xr_stats_stage * 1000 + zox_getv(panel, LocalScale1));
-    if (zox_tst_xr_stats_stage == 2 && zox_has(panel, AutoHidden) && zox_getv(panel, LocalScale1) < 0.01f) {
-        zox_tst_xr_stats_faded = 1;
-        xr_sim_script_hands_on = 0;
-        xr_script_head_euler = float3_zero;
-        return 1;
-    }
-    return 0;
-}
-
-void zox_tst_xr_stats_check(ecs* world) {
-    (void) world;
-    zox_tst_check(zox_tst_xr_stats_initial, "the XR stats weren't hidden before the right-hand look");
-    zox_tst_check(zox_tst_xr_stats_shown, "looking at the right hand didn't show the stats");
-    zox_tst_check(zox_tst_xr_stats_above, "the stats didn't appear above the right hand");
-    zox_tst_check(zox_tst_xr_stats_faded, "the stats didn't fade after their hold");
-}
-
-void zox_tsts_xr_stats(ecs* world) {
-    zox_tst_add("xr_stats", zox_tst_xr_stats_ready, zox_tst_xr_stats_check, 120);
-    zox_tst_set_setup("xr_stats", zox_tst_xr_sim_setup, 1);
-}
-
 // tst: xr_actionbar, the 3D actionbar stays close below the head and follows the player moving in the room
 byte zox_tst_xr_actionbar_started = 0;
 byte zox_tst_xr_actionbar_below = 0;

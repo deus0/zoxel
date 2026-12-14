@@ -36,10 +36,10 @@ static void camera_set_post_processing(ecs* world, entity camera, byte enabled, 
 }
 
 void apply_post_processing_setting(ecs* world, entity app, byte enabled) {
-    if (zox_xr_active) {
-        return;
-    }
     zox_disable_post_processing = !enabled;
+    if (zox_xr_active) {
+        return;     // the eyes' own pass reads it (xr/fun/eye_post.c), no render textures
+    }
     const entity prefabs[3] = { prefab_camera3, prefab_camera_game, prefab_camera_viewport };
     for (byte i = 0; i < 3; i++) {
         camera_set_post_processing(world, prefabs[i], enabled, i < 2, 1);

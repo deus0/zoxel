@@ -5,8 +5,7 @@
 //  - two draws: the world times a colour (the vignette, the water's soak, the fade's dark), then one added (the
 //    water's blue, the fade's colour), only when there's one
 //  - left out: the blur (a view blurred with the head can't be focused, eye strain), the noise (grain stuck on the
-//    lenses), outlines, bloom and the tonemap (a depth texture and an hdr target each eye, too slow); the lids are
-//    eye_render.c's
+//    lenses); outlines, bloom and the tonemap are eye_target.c's pass (each eye's target), the lids eye_render.c's
 guint xr_eye_post_program = 0;
 
 static const char* xr_eye_post_vertex_source =
@@ -48,8 +47,12 @@ static inline float xr_eye_tint(ecs* world) {
     return zox_valid(xr_camera) && zox_has(xr_camera, CameraTint) ? zox_getv(xr_camera, CameraTint) : 0;
 }
 
-// whether there's any (a multiview pass binds each eye's layer for it, eye_render.c)
+// whether there's any (a multiview pass binds each eye's layer for it, eye_render.c): none with the PostProcessing
+//  setting off (it was greyed in VR, unsupported, while this pass drew anyway)
 byte xr_eye_post_shows(ecs* world) {
+    if (zox_disable_post_processing) {
+        return 0;
+    }
     const entity overlay = xr_eye_fade(world);
     return xr_eye_vignette(world) > 0 || xr_eye_tint(world) > 0 || (overlay && zox_getv(overlay, Alpha) > 0);
 }

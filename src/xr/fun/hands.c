@@ -29,7 +29,7 @@ static entity xr_hands_shoulder(ecs* world, entity skeleton, byte hand) {
     return 0;
 }
 
-// the player's arm, shoulder to grip, as a 1.7m player's, scaled by their height (XR Height): an average person's until
+// the player's arm, shoulder to grip, as a 1.7m player's, scaled by their height (measured): an average person's until
 //  calibrated (doc/design/vr.md), the body's arms built to it (ArmLength, parts' combine)
 #define xr_player_arm 0.6f
 
@@ -66,7 +66,7 @@ static void xr_hands_curls(ecs* world, byte hand, float* curls) {
     memcpy(curls, from, sizeof(from));
 }
 
-// the player's character as tall as they are (XR Height, measured from the floor) and its arms as long: set once its
+// the player's character as tall as they are (measured from the floor) and its arms as long: set once its
 //  body's built, the body built again to them (parts' combine, its HeightFloat and ArmLength)
 static void xr_hands_height(ecs* world, entity character) {
     const float arm = xr_player_arm * xr_player_height / 1.7f;

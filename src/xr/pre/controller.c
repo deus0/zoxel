@@ -1,11 +1,9 @@
 // XR controllers, a device a hand (fun/controller.c)
 entity xr_controllers[2];
-entity xr_hand_cubes[2];        // debug hands: a cube on each hand's aim while there's no body (menus), fun/controller.c
 entity prefab_xr_controller;
 byte xr_navigating = 0;          // the right hand navigates (its stick, A), a fallback to the rays: L3 R3 toggle it
 entity xr_hand_rays[2];         // each hand's ray, a thin line from its aim (fun/controller.c xr_hand_ray)
 byte xr_hand_rays_over[2];       // its ray on the player's own ui, drawn over it (eye_render.c xr_eye_uis)
-#define xr_hand_cube_size 0.03f
 
 entity spawn_prefab_xr_controller(ecs* world) {
     zox_prefab_child(prefab_device);
@@ -55,17 +53,6 @@ entity spawn_xr_controller(ecs* world, entity player, byte hand) {
         zox_add(e, RightHand);
     }
     return e;
-}
-
-// a hand's debug cube, spawned once its shader's on the gpu (the controllers spawn before it)
-entity xr_hand_cube(ecs* world, byte hand) {
-    if (!zox_valid(xr_hand_cubes[hand]) && zox_valid(shader_basic3) && zox_getv(shader_basic3, ShaderGPULink).x) {
-        xr_hand_cubes[hand] = spawn_cube(world, prefab_cube, float3_zero, xr_hand_cube_size);
-        if (zox_valid(xr_hand_cubes[hand])) {
-            zox_setv(xr_hand_cubes[hand], Color, (hand == xr_hand_left ? (color) { 80, 160, 255, 255 } : (color) { 255, 140, 60, 255 }));
-        }
-    }
-    return xr_hand_cubes[hand];
 }
 
 void xr_spawn_controllers(ecs* world, entity player) {

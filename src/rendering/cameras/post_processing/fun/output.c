@@ -91,10 +91,11 @@ byte zox_hdr_output_was = zox_hdr_output_off;
 //  hdr's turned on or off: off while greyed, its value back when it isn't (reopen options to see it change)
 static inline void hdr_output_sync_setting(ecs* world) {
     const entity setting = zox_valid(main_app) ? zox_get_child_by_id(world, main_app, zox_id(SettingHdr)) : 0;
-    if (!zox_valid(setting) || zox_hdr_output_asked == zox_hdr_output_canvas) {
+    // xr: the eyes' half floats, no screen (eve/_.c, zox_xr_hdr)
+    if (!zox_valid(setting) || zox_hdr_output_asked == zox_hdr_output_canvas || zox_xr_active) {
         return;
     }
-    const byte supported = zox_gpu_hdr_output_supported() && !zox_xr_active;
+    const byte supported = zox_gpu_hdr_output_supported();
     if (supported == !zox_has(setting, SettingUnsupported)) {
         return;
     }

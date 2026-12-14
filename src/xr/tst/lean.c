@@ -3,8 +3,8 @@
 //  - crouching 0.3m: the eyes go 0.3m lower (scaled), the hips down (and a little back), the knees bent, the body stays
 //  - turning round in the room (the head 180 degrees): the body turns after it, to within xr_body_follow_start, the
 //    room (and the view) still in the world (the head bone twisted round alone)
-//  - leaning 0.8m at a headset's frame rate (dt 1/72): the eyes all the way, the body moving after past the spine's
-//    reach
+//  - leaning 0.8m at a headset's frame rate (dt 1/72): the eyes all the way, the body stepping after past the spine's
+//    reach in one step (it slides up to a fifth past, then steps back)
 //  - bending down (the neck 0.3m ahead, 0.5m lower): the hips back, the spine pitched down, the body still, the eyes
 //    on the player's, the view on the body's neck (bending read as leaning: the body walked, the eyes in the chest)
 //  - recentred (the system button): the body steers to the view's straight ahead, the view still
@@ -48,7 +48,7 @@ void zox_tst_xr_lean_check(ecs* world) {
         zox_tst_check(fabsf(zox_tst_xr_body_turned - ((float) M_PI - xr_body_follow_start)) < 0.1f, "turning round, the body turned [%f]", zox_tst_xr_body_turned);
         zox_tst_check(zox_tst_xr_body_turn_room_moved < 0.01f, "turning round, the room swung [%f]", zox_tst_xr_body_turn_room_moved);
         zox_log("[tst] xr_lean: leaning 0.8m at 72 fps the body moved [%.3f] (of [%.3f])", zox_tst_xr_body_far_moved, 0.8f * scale);
-        zox_tst_check(zox_tst_xr_body_far_moved > 0.3f * scale && zox_tst_xr_body_far_moved < 0.8f * scale, "leaning 0.8m at 72 fps moved the body [%f]", zox_tst_xr_body_far_moved);
+        zox_tst_check(zox_tst_xr_body_far_moved > 0.3f * scale && zox_tst_xr_body_far_moved < 0.96f * scale, "leaning 0.8m at 72 fps moved the body [%f]", zox_tst_xr_body_far_moved);
         zox_log("[tst] xr_lean: bending down, the hips back [%.3f], the spine pitched [%.3f], the body moved [%.3f], the eyes off the player's [%.4f], the view off the body's neck [%.3f]",
             zox_tst_xr_body_bend_back, zox_tst_xr_body_bend_pitch, zox_tst_xr_body_bend_moved, zox_tst_xr_body_bend_eyes, zox_tst_xr_body_bend_view_off);
         zox_tst_check(zox_tst_xr_body_bend_back < -0.01f, "bending down the hips didn't go back [%f]", zox_tst_xr_body_bend_back);

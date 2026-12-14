@@ -22,9 +22,29 @@ colour, and only runs when there's one. Each eye works out the vignette from its
   (CanvasOverlay: a pause, game menus, dying, a game's end), each uniform or fixed to the view's angles
 - left out for comfort: the blur. The whole view blurs with the head, the eyes try to focus it and strain. The noise is
   left out too: a grain stuck to the lenses at one depth in both eyes
-- left out for cost: outlines (a depth texture an eye, 64 taps a pixel), bloom and the tonemap (an hdr target an eye,
-  mips). Colours past 1 clamp
+- the PostProcessing setting turns it on and off (it was greyed in VR, unsupported, though the pass drew)
 - tst xr_post: each effect alone in the simulator's eyes
+
+Camera Outlines, Bloom, Tonemap and HDR work in VR as on the desktop, on by the same defaults (HDR off), the player
+turns them off. While one is on each eye draws into a target of its own first (`src/xr/fun/eye_target.c`), then one
+pass draws it into the eye's image: res/shaders/eye_pass.vert (a triangle over the eye, flipped into a headset's top
+down images) and the desktop's render_texture_rgb.frag, its outlines, bloom and tonemap, its grain off (`noiseless`):
+- an eye's target: a colour (bytes; half floats while the tonemap, bloom or HDR is on, with mips for bloom), a depth
+  and the outline mask (the rbo's, as a render camera's). Made while a setting needs them, made again for another
+  size or format, freed when none is on (or PostProcessing is off), and at a gpu dispose
+- the whole eye is drawn into it (the world, the pass above, the lids, the 3D uis), y up; the outlines' near, far and
+  width from the eye's own projection
+- HDR: a headset's images are sdr, so in VR it keeps the eyes' colours past white in half floats (`zox_xr_hdr`); alone,
+  clamped, it draws the same
+- multiview: gl draws both eyes in one pass into an offscreen 2 layer target, each layer copied into its eye's target
+  (its programs draw 2 views); vulkan draws each eye alone into its target (its pipelines draw one outside a views
+  pass); then each layer of the image gets its eye's pass
+- with none on, no targets: each eye draws straight into its image as before
+- tst xr_post_targets: each on alone in both eyes (outlines round a model, the filmic curve, bloom round a bright
+  cube, HDR alone the same as none), the targets made and freed
+- measured on a Quest 3 (2026-12-15, GLES per eye, a level's room, the display at 120 Hz, the `[XR] fps` log): none
+  on 71 to 76 fps; HDR alone 67; Tonemap alone 68; Bloom alone 60; Camera Outlines alone 31; the defaults (outlines,
+  the soft tonemap, bloom) 26. The outline pass' 64 taps a pixel are most of it
 
 ## Walls and ledges
 
@@ -75,8 +95,11 @@ The body walks by the move like every character; the view doesn't (2026-11-27):
 - optional: hand tracking in the manifest (`bsh/xr.sh`, not required), hands bound by `XR_EXT_hand_interaction`
   (a pinch the trigger and A, a grasp the grip) and the simple controller profile (`src/xr/openxr/input.c`)
 - fingers: `XrFingers` on each controller, curls 0 to 1 (thumb, index, middle, ring, pinky) from touches and presses
-- debug hands: a cube on each hand in menus (no body), smaller as the fingers close
-- height: measured from the floor each session and after a view reset ("XR Height")
+- stat bars (`src/xr/fun/wrist.c`): the stats pane over the right wrist, at the view's top left without one; tst
+  `xr_wrist_stats`
+- debug hands (`src/xr/fun/gizmo.c`): with no body, line gizmos at each grip, a controller (handle, ring) or a hand
+  (palm, five fingers of two segments curled by `XrFingers`) by the device mode; tst `xr_gizmo_hands`
+- height: measured from the floor each session and after a view reset, automatic (no setting)
 - scripted input (`src/xr/fun/script.c`): tests and the control pipe (`doc/howto/playtest.md`) set buttons, sticks,
   the head and the hands, read by both runtimes, so a script drives the simulator or a headset
 - a headset: `setprop debug.zoxel.control /data/user/0/<package>/files/control` (a `--tests` build, release ones
@@ -87,4 +110,4 @@ The body walks by the move like every character; the view doesn't (2026-11-27):
 
 - `src/xr/fun`: `body.c` (the body under the head), `hands.c` and `controller.c`, `roam.c`, `eye_render.c` (each eye's
   view), `scale.c`, `runtime.c`; `src/xr/openxr` (the runtime), `src/xr/sim` (a headset simulated for tests)
-- tests: `src/xr/tst` (xr_body, xr_stick, xr_lean, xr_grip, xr_look_down)
+- tests: `src/xr/tst` (xr_body, xr_stick, xr_lean, xr_lean_step, xr_grip, xr_look_down)

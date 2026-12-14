@@ -4,7 +4,6 @@
 #include "tooltip.c"
 #include "players.c"
 #include "plus_buttons.c"
-#include "hand.c"
 
 void zox_systems_stats_ui(ecs *world) {
     zox_system(
@@ -33,11 +32,5 @@ void zox_systems_stats_ui(ecs *world) {
         zoxp_spawn,
         [in] combat.CombatState,
         [none] characters.Character,
-    );
-    zox_system_1(
-        stat_hand_system,
-        zoxp_spawn,
-        [out] StatHandLookAt,
-        [none] StatBars,
     );
 }

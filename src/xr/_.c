@@ -62,6 +62,7 @@ static void xr_players_ready_event(iter* it) {
             continue;
         }
         xr_spawn_camera(world, app);
+        xr_eye_pass_spawn(world);
         xr_feed_devices(world, app);
         xr_systems_boot(world, app);
     }
@@ -84,17 +85,18 @@ void import_xr(ecs* world) {
     spawn_launch_arg(world, zox_lookup(world, "xr"), "--no-multiview");
     zox_on_add(process_launch_xr, [none] args.ArgInvoke);
     zoxd_tag(XrController);
-    zoxd_tag(SettingXRHeight);
     zoxd_tag(SettingXRStickSelect);
     zoxd_byte(XrHand);
     zoxd_float4(XrFingers);
     zox_spawn_prefabs_xr(world);
     zox_on_add(xr_players_ready_event, [none] players.PlayersReady);
     zox_on_add(xr_eye_post_dispose_event, [none] apps.GpuDispose);
+    zox_on_add(xr_eye_targets_dispose_event, [none] apps.GpuDispose);
     zox_systems_xr_hands(world);
     zox_systems_xr_body(world);
     zox_systems_xr_scale(world);
     zox_systems_xr_runtime(world);
+    zox_systems_xr_wrist(world);
 #ifdef zox_tests
     zox_tsts_xr(world);
 #endif

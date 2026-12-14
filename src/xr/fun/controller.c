@@ -119,17 +119,23 @@ void xr_hand_ray(ecs* world, entity device, float3 origin, float3 direction, byt
 float3 xr_hand_aim_position[2];
 float4 xr_hand_aim_rotation[2] = { { 0, 0, 0, 1 }, { 0, 0, 0, 1 } };
 
+// the frame tracked poses are put in: the body's (the character in a game, fun/body.c), else the roam's; whether
+//  it's a body's
+static byte xr_controller_frame(ecs* world, xr_body_frame* frame) {
+    if (xr_body_frame_get(world, xr_camera, xr_head_now_rotation, xr_head_now_position, frame)) {
+        return 1;
+    }
+    frame->position = xr_roam.position;
+    frame->rotation = free_roam_rotation(&xr_roam);
+    frame->scale = 1;
+    return 0;
+}
+
 // the controller device's pose, its aim (where it points: rays at 3D ui) in the world: tracked on top of the body
-//  (the character in a game, fun/body.c, else the roam)
-//  - without a body (menus, the roam) its debug hand, a cube, on it (xr_hand_cubes), smaller as its fingers close
+//  (or the roam: xr_controller_frame); without a body its debug hand drawn (fun/gizmo.c)
 void xr_controller_pose(ecs* world, entity device, float3 position, float4 rotation) {
     xr_body_frame frame;
-    const byte body = xr_body_frame_get(world, xr_camera, xr_head_now_rotation, xr_head_now_position, &frame);
-    if (!body) {
-        frame.position = xr_roam.position;
-        frame.rotation = free_roam_rotation(&xr_roam);
-        frame.scale = 1;
-    }
+    xr_controller_frame(world, &frame);
     const float3 world_position = xr_body_frame_point(frame, position);
     const float4 world_rotation = quaternion_rotate(frame.rotation, rotation);
     zox_setv(device, Position3D, world_position);
@@ -137,16 +143,6 @@ void xr_controller_pose(ecs* world, entity device, float3 position, float4 rotat
     const byte hand = zox_getv(device, XrHand) ? 1 : 0;
     xr_hand_aim_position[hand] = world_position;
     xr_hand_aim_rotation[hand] = world_rotation;
-    const entity cube = xr_hand_cube(world, zox_getv(device, XrHand) ? 1 : 0);
-    if (zox_valid(cube)) {
-        zox_setv(cube, Position3D, world_position);
-        zox_setv(cube, Rotation3D, world_rotation);
-        zox_setv(cube, Invisible, body);
-        // the fingers seen: a closed hand (XrFingers) half the size
-        const float4 fingers = zox_getv(device, XrFingers);
-        const float closed = (fingers.x + fingers.y + fingers.z + fingers.w) / 4;
-        zox_setv(cube, Scale1, xr_hand_cube_size * (1 - 0.5f * closed));
-    }
 }
 
 // sticks drive the menus while one's open, so the head doesn't fly off from them

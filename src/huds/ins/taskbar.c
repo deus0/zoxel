@@ -2,6 +2,38 @@
 //  - 3D huds (zox_huds3D): spawn_window makes it a panel ahead of the player, raised above the menus
 //  - LT and RT step through its uis, one open at a time (huds/sys/navigator.c)
 
+entity taskbar_frame_toggle(ecs* world, entity frame, entity player);
+
+// a taskbar ui's a hud (the action bar): it stays open beside the game windows
+static byte taskbar_window_hud(ecs* world, entity window_id) {
+    byte hud = 0;
+    iter it = zox_children(world, taskbar_manager);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const TaskbarData* data = zox_has(it.entities[i], TaskbarData) ? zox_get(it.entities[i], TaskbarData) : NULL;
+            hud |= data && data->component_id == window_id && data->hud;
+        }
+    }
+    return hud;
+}
+
+// 3D huds: one game window open at a time (they can't be moved out of the way in VR yet): opening one closes the
+//  others open by their frames, beside frame (its huds stay)
+static void taskbar_close_others(ecs* world, entity frame, entity player) {
+    if (!zox_huds3D || zox_getv(frame, ActiveState) || taskbar_window_hud(world, zox_getv(frame, TaskbarWindowID))) {
+        return;
+    }
+    entity frames[zox_children_capacity];
+    const uint count = zox_get_children(world, zox_get_parent(world, frame), frames, zox_children_capacity);
+    for (uint i = 0; i < count; i++) {
+        const entity other = frames[i];
+        if (other != frame && zox_has(other, TaskbarWindowID) && zox_has(other, ActiveState) &&
+            zox_getv(other, ActiveState) && !taskbar_window_hud(world, zox_getv(other, TaskbarWindowID))) {
+            taskbar_frame_toggle(world, other, player);
+        }
+    }
+}
+
 // toggles a taskbar frame's ui for the player, returns it if opened
 entity taskbar_frame_toggle(
     ecs* world,
@@ -16,6 +48,7 @@ entity taskbar_frame_toggle(
         zox_loge("[taskbar_frame_toggle] Invalid [frame]");
         return 0;
     }
+    taskbar_close_others(world, frame, player);
     entity window_id = zox_getv(frame, TaskbarWindowID);
     entity_fun window_fun = zox_getv(frame, SpawnWindowEvent);
     entity window = toggle_ui_with_id(

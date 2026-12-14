@@ -1,8 +1,9 @@
 // tst: xr_post, an eye's post processing on the simulator (fun/eye_post.c): the xr camera's vignette darkens an eye's
 //  corners, under water tints it blue (its reds soaked), its canvas's fade (CanvasOverlay) darkens it all
-//  - shots before the game (the start menu over the sky): none, then each alone (tst/xr_post_<n>.bmp)
+//  - shots before the game (the start menu over the sky): none, then each alone (tst/xr_post_<n>.bmp), then the
+//    vignette with the PostProcessing setting turned off (supported in VR, not greyed): none drawn
 //  - each set every frame, so a lerp (the main menu's vignette) can't undo it
-#define zox_tst_xr_post_shots 4
+#define zox_tst_xr_post_shots 5
 int zox_tst_xr_post_frames = 0;
 int zox_tst_xr_post_shot = 0;
 float3 zox_tst_xr_post_mean[zox_tst_xr_post_shots];      // the left eye's mean colour
@@ -14,9 +15,12 @@ static inline void zox_tst_xr_post_path(char* path, int size, int shot) {
     snprintf(path, size, "%s", zox_tst_path(name));
 }
 
-// the shot's effect: 0 none, 1 the vignette, 2 under water, 3 the fade
+// the shot's effect: 0 none, 1 the vignette, 2 under water, 3 the fade, 4 the vignette with post processing off
 static void zox_tst_xr_post_set(ecs* world, int shot) {
-    zox_setv(xr_camera, CameraVignette, shot == 1 ? 2 : 0);
+    zox_setv(xr_camera, CameraVignette, shot == 1 || shot == 4 ? 2 : 0);
+    if ((shot == 4) != zox_disable_post_processing) {
+        set_app_setting_byte(world, main_app, "PostProcessing", shot != 4);     // as the options' toggle sets it
+    }
     zox_setv(xr_camera, CameraTint, shot == 2 ? 1 : 0);
     const entity canvas = zox_get_link(world, zox_players[0], CanvasLink);
     const entity overlay = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(CanvasOverlay)) : 0;
@@ -82,8 +86,22 @@ byte zox_tst_xr_post_ready(ecs* world) {
     return 0;
 }
 
+// the app's PostProcessing setting, 0 none
+static entity zox_tst_xr_post_setting(ecs* world) {
+    iter it = zox_children(world, main_app);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            if (zox_has(it.entities[i], SettingPostProcessing)) {
+                return it.entities[i];
+            }
+        }
+    }
+    return 0;
+}
+
 void zox_tst_xr_post_check(ecs* world) {
-    (void) world;
+    const entity setting = zox_tst_xr_post_setting(world);
+    zox_tst_check(zox_valid(setting) && !zox_has(setting, SettingUnsupported), "in VR the PostProcessing setting is greyed (unsupported)");
     const float3* mean = zox_tst_xr_post_mean;
     const float* corners = zox_tst_xr_post_corners;
     zox_tst_check(mean[0].x > 10, "no eye drawn [%.1f]", mean[0].x);
@@ -91,6 +109,7 @@ void zox_tst_xr_post_check(ecs* world) {
     zox_tst_check(mean[2].x < mean[0].x * 0.8f && mean[2].z > mean[2].x, "under water isn't blue: [%.1f %.1f %.1f] from [%.1f %.1f %.1f]",
         mean[2].x, mean[2].y, mean[2].z, mean[0].x, mean[0].y, mean[0].z);
     zox_tst_check(mean[3].y < mean[0].y * 0.8f, "the fade didn't darken the eye [%.1f] from [%.1f]", mean[3].y, mean[0].y);
+    zox_tst_check(fabsf(corners[4] - corners[0]) < 2, "post processing off, the vignette still drew [%.1f] from [%.1f]", corners[4], corners[0]);
 }
 
 void zox_tsts_xr_post(ecs* world) {

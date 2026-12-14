@@ -175,6 +175,17 @@ static byte navigator_ray_on_ui(ecs* world, entity device) {
     return zox_valid(pointer) && zox_valid(zox_getv(pointer, Target));
 }
 
+// a pointer (a device with a ray: an XR hand) of the player's navigates (its navigator on: L3 R3); off, the pointers'
+//  triggers only click with their rays (doc/design/vr.md Inputs)
+static byte navigator_pointer_on(ecs* world, const entity* devices, uint length) {
+    for (uint i = 0; i < length; i++) {
+        if (zox_has(devices[i], ElementRaycaster) && zox_has(devices[i], DeviceNavigator)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // LT or RT pressed this frame on any of the player's devices, while it navigates (player_navigates_uis); B on a
 //  gamepad (XR's controllers too) with nothing to close: navigator_back
 void navigator_shift_system(iter* it) {
@@ -194,11 +205,13 @@ void navigator_shift_system(iter* it) {
         int direction = 0;
         entity devices[zox_children_capacity];
         const uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Device));
+        const byte pointer_on = navigator_pointer_on(world, devices, length);
         for (uint j = 0; j < length; j++) {
             if (!zox_valid(devices[j]) || zox_has(devices[j], Disabled)) {
                 continue;
             }
-            const byte ray_on_ui = navigator_ray_on_ui(world, devices[j]);
+            const byte clicks_only = navigator_ray_on_ui(world, devices[j]) ||
+                (zox_has(devices[j], ElementRaycaster) && !pointer_on);
             entity zevices[zox_children_capacity];
             const uint zevices_length = zox_get_children(world, devices[j], zevices, zox_children_capacity);
             for (uint k = 0; k < zevices_length; k++) {
@@ -209,7 +222,7 @@ void navigator_shift_system(iter* it) {
                 const byte type = zox_getv(e3, DeviceButtonType);
                 if (type == zox_btn_b && !zox_has(devices[j], Keyboard)) {
                     back = e3;
-                } else if (ray_on_ui) {
+                } else if (clicks_only) {
                     continue;
                 } else if (type == zox_btn_lt) {
                     direction--;

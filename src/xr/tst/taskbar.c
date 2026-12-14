@@ -1,6 +1,7 @@
 // tst: xr_taskbar, in a game on the simulator Y opens the game menus, a hand's ray clicks each taskbar tab (its icon)
 //  with its trigger, twice: its window opens or closes each click, nothing crashes (XR play test: a click on the
 //  taskbar crashed); the ray comes to each tab straight off an open window, the trigger pressed as a player does
+//  - opening one closes the game window open before it (one at a time in VR), its huds stay
 //  - xr_taskbar: the right ray and RT, the navigator off (the rays' default); its ray, moved off a window, kept that
 //    window as its canvas (a link of many, the first read), its clicks lost on the tabs
 //  - xr_talk_taskbar: after xr_talk's talk, the npc beside the player: its marker, nearer, took the ray off the tabs
@@ -134,7 +135,9 @@ byte zox_tst_xr_taskbar_ready(ecs* world) {
         const byte is = zox_getv(frame, ActiveState);
         int lit;
         zox_tst_xr_tb_frames_lit(world, -1, NULL, &lit);
-        zox_tst_xr_tb_toggled += is != zox_tst_xr_tb_was && abs(lit - zox_tst_xr_tb_lit) == 1;
+        // closed: one fewer lit; opened: one more, or as many (the one open before closed: one game window at a time)
+        zox_tst_xr_tb_toggled += is != zox_tst_xr_tb_was && (is ? lit - zox_tst_xr_tb_lit == 1 || lit == zox_tst_xr_tb_lit :
+            zox_tst_xr_tb_lit - lit == 1);
         zox_log("[tst] xr_taskbar: tab [%i] [%s] clicked, its window open [%i] to [%i], tabs lit [%i] to [%i]",
             zox_tst_xr_tb_tab / 2, zox_getn(zox_getv(frame, TaskbarWindowID)), zox_tst_xr_tb_was, is, zox_tst_xr_tb_lit, lit);
         zox_tst_xr_tb_tab++;
@@ -149,7 +152,7 @@ void zox_tst_xr_taskbar_check(ecs* world) {
     const int clicks = zox_tst_xr_tb_tabs * 2;
     zox_tst_check(zox_tst_xr_tb_tabs > 1, "the 3D taskbar had [%i] tabs", zox_tst_xr_tb_tabs);
     zox_tst_check(zox_tst_xr_tb_clicked == clicks, "the ray clicked [%i] of [%i] times", zox_tst_xr_tb_clicked, clicks);
-    zox_tst_check(zox_tst_xr_tb_toggled == clicks, "[%i] of [%i] clicks toggled their tab's window alone", zox_tst_xr_tb_toggled, clicks);
+    zox_tst_check(zox_tst_xr_tb_toggled == clicks, "[%i] of [%i] clicks toggled their tab's window (and closed the one open before)", zox_tst_xr_tb_toggled, clicks);
 }
 
 void zox_tst_xr_talk_taskbar_setup() {

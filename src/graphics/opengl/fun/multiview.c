@@ -126,3 +126,72 @@ void zox_gpu_views_blit(const zox_gpu_views* views, byte layer, int2 position) {
 GLuint zox_gpu_views_color(int2 size) {
     return zox_gpu_views_texture(size, GL_RGBA8);
 }
+
+// an offscreen views target (xr's eye targets, src/xr/fun/eye_target.c): both eyes drawn into its own 2 layer colour
+//  (bytes or half floats), depth and outline mask (rg32ui, colour attachment 1), each layer then copied into an eye's
+//  own 2D target for its post pass to read
+typedef struct {
+    zox_gpu_views views;
+    GLuint color;
+    GLuint mask;
+    GLuint reads[2];    // each layer's colour, mask and depth, read by the copies
+    byte hdr;
+} zox_gpu_views_offscreen;
+
+void zox_gpu_views_offscreen_dispose(zox_gpu_views_offscreen* target) {
+    if (target->color) {
+        glDeleteTextures(1, &target->color);
+        glDeleteTextures(1, &target->mask);
+        glDeleteFramebuffers(2, target->reads);
+    }
+    zox_gpu_views_dispose(&target->views);
+    *target = (zox_gpu_views_offscreen) { 0 };
+}
+
+static inline void zox_gpu_views_offscreen_create(zox_gpu_views_offscreen* target, int2 size, byte hdr) {
+    zox_gpu_views_create(&target->views, size);
+    target->hdr = hdr;
+    target->color = zox_gpu_views_texture(size, hdr ? GL_RGBA16F : GL_RGBA8);
+    target->mask = zox_gpu_views_texture(size, GL_RG32UI);
+    glGenFramebuffers(2, target->reads);
+    for (byte i = 0; i < 2; i++) {
+        glBindFramebuffer(GL_FRAMEBUFFER, target->reads[i]);
+        glFramebufferTextureLayer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, target->color, 0, i);
+        glFramebufferTextureLayer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, target->mask, 0, i);
+        glFramebufferTextureLayer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, target->views.depth, 0, i);
+    }
+    zox_gpu_views_bind(&target->views, target->color);
+    zox_gl_framebuffer_texture_multiview(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, target->mask, 0, 0, 2);
+    const GLenum buffers[2] = { GL_COLOR_ATTACHMENT0, GL_NONE };    // the mask only by outlined models'
+    glDrawBuffers(2, buffers);
+}
+
+// made (again for another size or format) and bound: both layers drawn from here
+void zox_gpu_views_offscreen_bind(zox_gpu_views_offscreen* target, int2 size, byte hdr) {
+    if (target->color && (!int2_equals(target->views.size, size) || target->hdr != hdr)) {
+        zox_gpu_views_offscreen_dispose(target);
+    }
+    if (!target->color) {
+        zox_gpu_views_offscreen_create(target, size, hdr);
+    }
+    zox_gpu_views_bind(&target->views, target->color);
+}
+
+// a layer's colour, depth and mask copied into fbo (an eye's target: its size and formats)
+void zox_gpu_views_offscreen_copy(const zox_gpu_views_offscreen* target, byte layer, guint fbo) {
+    const int2 size = target->views.size;
+    const GLenum colors[2] = { GL_COLOR_ATTACHMENT0, GL_NONE };
+    const GLenum masks[2] = { GL_NONE, GL_COLOR_ATTACHMENT1 };
+    zox_gpu_views_bound = NULL;     // drawn (its depth kept: copied)
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, target->reads[layer]);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
+    glReadBuffer(GL_COLOR_ATTACHMENT0);
+    glDrawBuffers(2, colors);
+    glBlitFramebuffer(0, 0, size.x, size.y, 0, 0, size.x, size.y, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+    glReadBuffer(GL_COLOR_ATTACHMENT1);
+    glDrawBuffers(2, masks);
+    glBlitFramebuffer(0, 0, size.x, size.y, 0, 0, size.x, size.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    glDrawBuffers(2, colors);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, zox_gpu_default_fbo);
+}

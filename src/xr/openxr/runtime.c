@@ -63,8 +63,8 @@ static byte xr_openxr_frame_begin(ecs* world, byte* running) {
 }
 
 // the player's height measured once a session and again on each view reset (xr_height_measured): the head above the floor (the stage space, the play area's) as eye
-//  height, about 93.6% of a person's; XR Height (fun/scale.c) set from it, so the body fits whoever wears it
-//  - a headset lying on a desk measures short, held to the setting's range
+//  height, about 93.6% of a person's; xr_player_height (fun/scale.c) set from it, no setting, so the body fits whoever wears it
+//  - a headset lying on a desk measures short, held to a person's range
 #define xr_eye_height_share 0.936f
 
 static void xr_measure_height() {

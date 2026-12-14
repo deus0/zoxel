@@ -1,7 +1,8 @@
 # XR post processing
 
-Deferred 2026-12-01: other XR issues come first. This records how rendering and screenshots work now, and a plan for
-when this is picked up. Start with Camera Outlines; do not turn on the whole desktop post stack as part of that change.
+Done 2026-12-14: Camera Outlines, Bloom, Tonemap and HDR work in VR through each eye's target
+(src/xr/fun/eye_target.c, doc/features/vr.md Post processing, tst xr_post_targets). The notes below are the plan as it
+was written; "Now" describes the code before it.
 
 ## Now
 

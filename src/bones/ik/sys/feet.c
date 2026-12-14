@@ -3,7 +3,8 @@
 //  - a foot's rest: where it stands with its leg straight, under its hip, now (ik_leg_rest)
 //  - too far (feet_step_distance of the leg's length, across the ground; feet_settle_distance with the body still,
 //    the feet shuffle back under it after moving, a step lands where the hip was) it steps there: an arc over feet_step_time,
-//    landing on the rest as it is then; one foot at a time, the farther first
+//    landing on the rest as it is then; one foot at a time, the farther first, the others off their rests at all
+//    (feet_pair_distance) queued to step after it (FootStep under 0): a step is both feet, never one left behind
 //  - its height follows the rest's (the ground under the body, the hips' shift taken off), and the ground under it
 //    over the body's (FootLift, a stair's step: terrains' collision_feet), only across the ground held
 //  - walking (fast) or in the air (falling, jumping) the walk's swing has the legs: the weight eases off, and back on planting the
@@ -12,6 +13,7 @@
 #define feet_step_distance 0.3f     // of the leg's length, from its rest, across the ground
 #define feet_step_time 0.25f        // seconds
 #define feet_settle_distance 0.05f  // of the leg's length: still, a foot this far off its rest steps home
+#define feet_pair_distance 0.01f    // of the leg's length: another foot this far off its rest steps after one
 #define feet_still_speed 0.05f      // metres a second across the ground: the body still
 #define feet_step_lift 0.15f        // of the leg's length, the step's arc
 #define feet_walk_speed 0.8f        // metres a second: faster the swing has the legs
@@ -63,20 +65,27 @@ void feet_plant_system(iter* it) {
             stepping |= zox_getv(thigh, FootStep) > 0;
             count++;
         }
-        // the farthest foot past its step, if none is stepping
+        // the farthest foot past its step, if none is stepping, the others off their rests queued after it
         int step = -1;
         float farthest = 0;
+        float reaches[feet_legs_max];
         for (byte j = 0; j < count && planting && !stepping; j++) {
             const entity thigh = legs[j].thigh;
-            if (zox_getv(thigh, IKWeight) <= 0.001f) {
-                continue;   // planted afresh below
-            }
             const float3 plant = zox_getv(thigh, FootPlant);
             const float dx = plant.x - rests[j].x, dz = plant.z - rests[j].z;
-            const float reach = sqrtf(dx * dx + dz * dz) / lengths[j];
-            if (reach > step_distance && reach > farthest) {
-                farthest = reach;
+            reaches[j] = zox_getv(thigh, IKWeight) <= 0.001f ? 0 : sqrtf(dx * dx + dz * dz) / lengths[j];   // planted afresh below
+            if (reaches[j] > step_distance && reaches[j] > farthest) {
+                farthest = reaches[j];
                 step = j;
+            }
+        }
+        for (byte j = 0; j < count && planting && !stepping; j++) {
+            FootStep* queued = zox_getm(legs[j].thigh, FootStep);
+            if (step >= 0 && j != step && reaches[j] > feet_pair_distance) {
+                queued->value = -1;
+            } else if (step < 0 && queued->value < 0) {
+                step = reaches[j] > feet_pair_distance ? j : step;     // the queued one's turn, if still off its rest
+                queued->value = 0;
             }
         }
         for (byte j = 0; j < count; j++) {

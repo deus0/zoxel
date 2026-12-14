@@ -5,8 +5,9 @@ void player_state_actionbar(
 {
     byte dbg_log = 0;
     byte is_spawn = state == zox_player_state_play_begin;
+    // a navigator's hidden in the game menus, but on 3D huds (VR: kept with them, for now, doc/design/vr.md Inputs)
     byte is_destroy = state == zox_player_state_respawn_begin ||
-        (state == zox_player_state_paused && player_navigates_uis(world, player));
+        (state == zox_player_state_paused && player_navigates_uis(world, player) && !zox_huds3D);
     if (!is_destroy && !is_spawn) {
         return;
     }
@@ -59,7 +60,7 @@ void actionbar_inventory_closed(iter* it) {
         const entity canvas = zox_get_parent(world, it->entities[i]);
         const entity player = zox_valid(canvas) ? zox_get_link(world, canvas, PlayerLink) : 0;
         const entity actionbar = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(MenuActions)) : 0;
-        if (zox_valid(actionbar) && player_navigates_uis(world, player) &&
+        if (zox_valid(actionbar) && player_navigates_uis(world, player) && !zox_huds3D &&
             zox_getv(player, PlayerState) == zox_player_state_paused) {
             zox_delete(actionbar);
         }

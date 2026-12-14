@@ -14,9 +14,11 @@
 //  - the spine follows the real neck (xr_spine_solve): the chest's line, hips to neck, turned at the neck
 //    (SpineLean, bones/ik sys/spine.c), the hips shifted (HipsShift): a neck closer to the hips than the line is long
 //    bends, the hips back and the chest pitched down (to xr_bend_angle_max), then the rest crouches, the hips down
-//    (the knees bend); one farther leans the line its way (to xr_lean_angle_max); the feet planted (PlantFeet,
-//    sys/feet.c) under all of it; the neck still past the body's reach across the ground moves the body (the hips),
-//    its feet stepping after; it leaned only by the neck's x z (bending down read as leaning forward, the body walked
+//    (the knees bend); one farther leans the line its way (to xr_lean_angle_max), what the spine can't reach across
+//    the ground the hips take (HipsShift); the feet planted (PlantFeet, sys/feet.c) under all of it, the body still:
+//    leaning in place never moves it (it crept after a neck 2cm past the spine's reach, a foot at a time); the neck
+//    past xr_lean_step_reach across the ground is a step: the hips under it again, the body moved there, both feet
+//    stepping after; it leaned only by the neck's x z (bending down read as leaning forward, the body walked
 //    forward, the drop crouched it), before that it slid the whole upright body (the eyes sank into the chest)
 //  - the view rides the real neck: what the body can't reach (xr_body_view_off) moves the head and eyes the rest
 //  - the eyes inside a solid block close the lids (xr_wall_lids, eye_render.c), open out of it: the body not pushed
@@ -49,8 +51,8 @@ float3 xr_body_view_off = { 0, 0, 0 };  // the real neck past where the body's r
 #define xr_look_bend_start 0.35f        // radians below the horizon before it bends
 #define xr_look_bend_rate 1.2f          // the upper body's pitch per radian past it
 #define xr_look_bend_max 0.3f           // radians, the most it pitches looking down
-#define xr_body_slack 0.02f             // the body's space, the real neck past the body's reach across the ground
-                                        //  before the body moves after it
+#define xr_lean_step_reach 0.8f         // of the spine's line, the real neck across the ground off the hips before
+                                        //  the body steps under it (leaning in place: the spine, then the hips)
 #define xr_body_view_off_max 0.1f       // the body's space, the most the view leaves the body's neck
 
 // the stick's view (doc/features/vr.md): the view moves at the stick's speed at once (xr_stick_velocity, movement.c), the
@@ -372,6 +374,12 @@ static void xr_wall_lids_update(ecs* world, entity character, float delta) {
 //  - closer: bending, the hips back (away from the neck across the ground, behind if it's straight over them) to
 //    xr_bend_back_max, then crouching, the hips down to crouch_max, the line pitched down to it (to
 //    xr_bend_angle_max from up)
+// the real neck off the body's hips, in the body's space (scaled), from the hips' pivot at rest
+static inline float3 xr_body_neck_off(float4 room_to_body, float3 neck_room, float scale) {
+    return float4_rotate_float3(room_to_body, float3_scale((float3) {
+        neck_room.x - xr_body_hips_room.x, neck_room.y, neck_room.z - xr_body_hips_room.z }, scale));
+}
+
 static float3 xr_spine_solve(float3 line, float3 neck, float crouch_max, float bend_min, float3* to_neck, float3* shift) {
     const float length = float3_length(line);
     const float3 across = { neck.x, 0, neck.z };
@@ -413,10 +421,10 @@ static float3 xr_spine_solve(float3 line, float3 neck, float crouch_max, float b
     return float3_add(*shift, *to_neck);
 }
 
-// the room's walk: the spine follows the real neck (xr_spine_solve: leaning, bending, crouching), what it can't reach
-//  across the ground moves the body (the hips) through physics (turned to the body's facing, as velocity over this
-//  frame's dt, last frame's taken off what's left of it), the feet stepping
-//  after; what's left the view takes (xr_body_view_off); a tracking jump (lost, recentred) isn't a step
+// the room's walk: the spine follows the real neck (xr_spine_solve: leaning, bending, crouching), the hips what it
+//  can't reach across the ground; past xr_lean_step_reach a step moves the body (the hips under the neck again) through
+//  physics (the view's lead), the feet stepping after; what's left the view takes (xr_body_view_off); a tracking jump
+//  (lost, recentred) isn't a step
 // the ghost's body while the body's down (doc/design/ghosts.md): the realm's ghost kind (npcs/fun/ghost.c), spawned as
 //  it goes down, gone once it's up (xr_ghost_body_system); placed with its neck on the view's, facing the body's heading
 //  (xr_ghost_body_place, DisableMovement: it doesn't float or walk itself). Only it is placed: the view is the player's
@@ -529,29 +537,25 @@ void xr_room_walk_system(iter* it) {
     const float3 head_ahead = float4_rotate_float3(xr_head_now_rotation, (float3) { 0, 0, -1 });
     const float look_down = asinf(float_max(-1, float_min(1, -head_ahead.y)));
     const float look_bend = float_min(xr_look_bend_max, float_max(0, (look_down - xr_look_bend_start) * xr_look_bend_rate));
-    float3 to_neck, shift, wanted, reached;
+    float3 off = xr_body_neck_off(room_to_body, neck_room, scale);
     float3 step = float3_zero;
-    for (int i = 0; i < 3; i++) {
-        // the real neck off the body's hips, in the body's space (scaled), from the hips' pivot at rest
-        const float3 off = float4_rotate_float3(room_to_body,
-            float3_scale((float3) { neck_room.x - xr_body_hips_room.x, neck_room.y, neck_room.z - xr_body_hips_room.z }, scale));
-        wanted = float3_add(line, off);
-        reached = xr_spine_solve(line, wanted, xr_crouch_max * leg, look_bend, &to_neck, &shift);
-        // past the body's reach across the ground: the hips move after the neck
-        const float3 past = { wanted.x - reached.x, 0, wanted.z - reached.z };
-        const float beyond = float3_length(past);
-        if (beyond <= xr_body_slack) {
-            break;
-        }
-        const float3 move_body = float3_scale(past, (beyond - xr_body_slack) / beyond);
-        const float3 move_room = float3_scale(float4_rotate_float3(quaternion_inverse(room_to_body), move_body), 1 / scale);
-        xr_body_hips_room = float3_add(xr_body_hips_room, (float3) { move_room.x, 0, move_room.z });
-        step = float3_add(step, float4_rotate_float3(level, move_body));
-    }
-    if (float3_length(step) > 0.5f) {
-        step = float3_zero;     // a tracking jump: recentred under the neck
+    // the neck past a lean's reach across the ground: a step, the hips under it again (the feet both after it)
+    if (sqrtf(off.x * off.x + off.z * off.z) > xr_lean_step_reach * float3_length(line)) {
+        step = float4_rotate_float3(level, (float3) { off.x, 0, off.z });
         xr_body_hips_room = room;
+        off = xr_body_neck_off(room_to_body, neck_room, scale);
     }
+    if (float3_length(step) > 0.5f + xr_lean_step_reach * float3_length(line)) {
+        step = float3_zero;     // a tracking jump: recentred under the neck
+    }
+    float3 to_neck, shift;
+    const float3 wanted = float3_add(line, off);
+    float3 reached = xr_spine_solve(line, wanted, xr_crouch_max * leg, look_bend, &to_neck, &shift);
+    // within it, what the spine can't reach across the ground the hips take (HipsShift), the feet planted: the body
+    //  never drifts leaning
+    const float3 past = { wanted.x - reached.x, 0, wanted.z - reached.z };
+    shift = float3_add(shift, past);
+    reached = float3_add(reached, past);
     // what the body can't reach the view takes, so the eyes are where the player's are
     xr_body_view_off = float3_sub(wanted, reached);
     if (float3_length(xr_body_view_off) > xr_body_view_off_max) {

@@ -81,7 +81,7 @@ void ui3_raycast_system(iter* it) {
                 zox_sys_i_2(TransformMatrix, model);
                 zox_sys_i_2(LayoutSize, size);
                 const entity canvas = it2.entities[j];
-                if (ui3_hidden(world, canvas)) {
+                if (ui3_hidden(world, canvas) || zox_has(canvas, RayThrough)) {
                     continue;
                 }
                 float distance;

@@ -12,3 +12,11 @@
   display modes), in VR the headset's; by default the highest (120 on a Quest 3)
 - with VSync off the game runs as fast as it can and the slider is disabled (later, maybe: any fps cap there, to save
   power)
+
+## VR
+
+- Camera Outlines, Bloom, Tonemap and HDR work in VR as on the desktop, the same defaults, the player can turn them
+  off. A headset's display is sdr: HDR there keeps the view's colours past white for the tonemap and bloom
+
+- no height setting: the wearer's height is measured from the floor each session and after a view reset
+  (doc/design/vr.md); only VR's input choices (Stick Select) are settings

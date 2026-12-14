@@ -115,6 +115,7 @@ void xr_controllers_system(iter* it) {
             xr_controller_pose(world, e, position, rotation);
         }
         xr_hand_raycast(world, e, hand, tracked);
+        xr_gizmo_update(world, hand);
     }
     xr_hand_rays_sync(world);
     // both sticks pressed (L3 R3) toggle the navigator
@@ -126,6 +127,45 @@ void xr_controllers_system(iter* it) {
     sticks_pressed = sticks;
     zox_sys_on_end();
 } zoxd_system(xr_controllers_system);
+
+// both eyes into the one image (multiview), through their targets or straight
+static void xr_render_both(ecs* world, const xr_runtime* runtime, const xr_eye_view eyes[2], float4x4 body, byte targets) {
+    if (targets) {
+        xr_eye_targets_draw(world, eyes, body);
+    }
+    if (!runtime->eye_begin(world, xr_eyes_both)) {
+        return;
+    }
+    if (targets) {
+        for (byte i = 0; i < 2; i++) {
+            zox_gpu_views_layer(i);
+            xr_eye_target_pass(world, i, &eyes[i], runtime->flip_y);
+        }
+        zox_gpu_views_layer(2);
+    } else {
+        xr_render_views(world, eyes, body, runtime->flip_y);
+    }
+    runtime->eye_end(world, xr_eyes_both);
+}
+
+// an eye alone, through its target or straight
+static void xr_render_one(ecs* world, const xr_runtime* runtime, byte i, const xr_eye_view eyes[2], float4x4 body, byte targets) {
+    const xr_eye_view* eye = &eyes[i];
+    if (targets) {
+        xr_eye_target_draw(world, i, eyes, body);
+    }
+    if (!runtime->eye_begin(world, i)) {
+        return;
+    }
+    if (targets) {
+        zox_gpu_views_layer(0);     // multiview, each eye alone: its layer 0 shown (a single view program)
+        xr_eye_target_pass(world, i, eye, runtime->flip_y);
+        zox_gpu_views_layer(2);
+    } else {
+        xr_render_eye(world, eye->matrix, eye->fov, body, eye->viewport_position, eye->viewport_size, runtime->flip_y);
+    }
+    runtime->eye_end(world, i);
+}
 
 void xr_render_system(iter* it) {
     zox_sys_on_begin();
@@ -150,17 +190,16 @@ void xr_render_system(iter* it) {
     xr_roam_update(world, xr_camera, move, turn, head_rotation, head_position, delta);
     if (runtime->should_render(world)) {
         const float4x4 body = xr_view_body;
+        // the eyes' targets while outlines, bloom, a tonemap or hdr is on (fun/eye_target.c): drawn into first, each
+        //  eye's image then given its pass
+        const byte targets = xr_eye_targets_update(world, eyes);
+        const byte both = zox_gpu_multiview && !xr_views_per_eye;
         // both eyes in one pass (multiview, doc/plans/multiview.md), else each eye alone
-        if (zox_gpu_multiview && !xr_views_per_eye && runtime->eye_begin(world, xr_eyes_both)) {
-            xr_render_views(world, eyes, body, runtime->flip_y);
-            runtime->eye_end(world, xr_eyes_both);
+        if (both) {
+            xr_render_both(world, runtime, eyes, body, targets);
         }
-        for (byte i = 0; i < 2 && (!zox_gpu_multiview || xr_views_per_eye); i++) {
-            if (!runtime->eye_begin(world, i)) {
-                continue;
-            }
-            xr_render_eye(world, eyes[i].matrix, eyes[i].fov, body, eyes[i].viewport_position, eyes[i].viewport_size, runtime->flip_y);
-            runtime->eye_end(world, i);
+        for (byte i = 0; i < 2 && !both; i++) {
+            xr_render_one(world, runtime, i, eyes, body, targets);
         }
     }
     runtime->frame_end(world);

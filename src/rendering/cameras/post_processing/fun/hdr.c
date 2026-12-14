@@ -2,7 +2,7 @@
 //  what's past 1, so bytes there (half the memory)
 static inline byte zox_camera_hdr() {
     const byte output = zox_hdr_output == zox_hdr_output_hdr10 || zox_hdr_output == zox_hdr_output_scrgb;
-    return (zox_tonemap || zox_bloom || output) && zox_gpu_hdr_supported();
+    return (zox_tonemap || zox_bloom || output || zox_xr_hdr) && zox_gpu_hdr_supported();
 }
 
 // bloom: the target's mips, made after each draw, blurred into the view by its pass
