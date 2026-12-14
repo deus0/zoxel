@@ -74,6 +74,9 @@ Bugs:
 	- move to next chunk
 	- place a block
 	- notice visible lag
+	- a place rebuilt all 6 neighbours' meshes, now only those past the edge it's on (tst perf_place, edit_neighbours)
+	- left: the head camera crossing into the next chunk steps the whole stream (doc/engine/experiments.md), check
+	  on the Quest if the lag's still there
 - pose jump when rebuild body
 	- vox model difference
 	- e.g. if character becomes shorter by removing feet, it shouldn't move

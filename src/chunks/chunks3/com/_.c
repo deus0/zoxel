@@ -14,6 +14,10 @@ zox_tag(LinkChunk);
 zox_tag(VoxelNodeDirty);
 zox_tag(VoxelNodePostDirty);
 zox_tag(ChunkUpdate);
+// the sides a chunk's edits touched since its last ChunkUpdate (bit d: ChunkNeighbors' d), chunk_edit_sides_edited set
+//  once any edit is: only those neighbours mesh again (sys/trigger.c), the rest of its update's causes (load) all six
+#define chunk_edit_sides_edited 64
+zoxc_byte(ChunkEditSides);
 zoxc_int3(ChunkPosition);
 zoxc_int3(ChunkSize);
 zoxc_byte(ChunkLodDirty);
@@ -137,6 +141,7 @@ void zox_components_chunks3(ecs* world) {
     zoxd_tag(ChunkUpdate);
     // Data
     zoxd_byte(ChunkLodDirty);
+    zoxd_byte(ChunkEditSides);
     zoxd_tag(BlocksSpawned);
     zoxd_int3(ChunkPosition);
     zoxd_int3(ChunkSize);

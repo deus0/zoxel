@@ -197,6 +197,7 @@ void zox_systems_chunks3(ecs *world) {
         chunk_neighbors_sides_trigger_system,
         zoxp_update,
         [in] chunks3.ChunkNeighbors,
+        [out] ?chunks3.ChunkEditSides,
         [none] chunks3.ChunkUpdate,
         [none] chunks.ChunkTextured
     );
@@ -260,6 +261,7 @@ void zox_systems_chunks3(ecs *world) {
         [out] chunks3.VoxelNodeLock,
         [out] ?chunks3.BlockDatas,
         [out] ?chunks3.ActiveOctree,
+        [out] ?chunks3.ChunkEditSides,
         [none] chunks3.Chunk3,
     );
     zox_system(

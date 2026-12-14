@@ -4,6 +4,7 @@
 #include "eat_swing.c"
 #include "drink_swing.c"
 #include "place_hit.c"
+#include "perf_place.c"
 #include "castbar.c"
 #include "bone_rebuild.c"
 #include "mirror_hat.c"
@@ -15,6 +16,7 @@ void zox_tsts_zoxel_actions(ecs* world) {
     zox_tsts_eat_swing(world);
     zox_tsts_drink_swing(world);
     zox_tsts_place_hit(world);
+    zox_tsts_perf_place(world);
     zox_tsts_castbar(world);
     zox_tsts_bone_rebuild(world);
     zox_tst_add("mirror_hat", zox_tst_mirror_hat_ready, zox_tst_mirror_hat_check, 60);

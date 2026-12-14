@@ -115,6 +115,26 @@ it was 48% of all samples, its time is already excluded from the frame times):
 - `wfc_generate` (in `model_wfc_node_event`, an `OnAdd` observer, so inside a merge on the main thread) took 3.1s in
   one frame at the realm's start: the known load hitch, not a streaming one.
 
+## Block placement after walking into a chunk (2026-12-14)
+
+`perf_place` (gam/zoxel/tst/actions/perf_place.c, `zox_tst_set_perf`): a chunk along x, streaming settles, then a block
+placed where the player looks (`item_place`), twice; `--release --tiny`, llvmpipe (no desktop GPU in the session),
+GPU meshing unless noted, the machine loaded by other builds (uptime ~15).
+
+- Llvmpipe frames are 55-75ms, a place adds 2-5ms to its slowest frame and 1-3ms of systems other than rendering, at
+  noise level: on the desktop's CPU a place isn't a visible hitch. Meshing that's GPU work on a real GPU is in the
+  render time here, so the count of meshes rebuilt is the measure that carries to a Quest.
+- No first edit cost: a chunk's first edit and its second measured the same (meshes, frames, ms). The first edit makes
+  one table (`saves.Edited` on a chunk), once a game.
+- The cause found: every `ChunkUpdate` rebuilt all six neighbours' meshes (`chunk_neighbors_sides_trigger_system`), an
+  edit anywhere in the chunk. Their lights already relight on their own (`chunk_neighbor_light_trigger_system`), only
+  an edit on a chunk's edge changes a neighbour's faces.
+
+| Experiment | Evidence | Decision |
+|---|---|---|
+| An edit rebuilds only the neighbours past the edges it touched (`ChunkEditSides`, set by `voxel_update_queue_system`, read and cleared by the neighbour trigger); a `ChunkUpdate` with no edit (a load) still rebuilds all six | Meshes rebuilding faces at once after a place (the most in a frame, ~5 of them other meshes always building), seeds 1-4, three rounds each: before 32-54 (averages 32-38), after 7-26 (averages 10-17); seed 666 after: 9-19. Place ms unchanged within noise (first edit's slowest frame over settled 2.2-3.7ms before, 2.1-3.0ms after). `edit_neighbours` fails without it (an inside edit rebuilt both neighbours, an edge edit the far one) | Kept |
+| Seed 1, round 1: the camera crossed into the next chunk as the block went in (the step left the body 0.2 blocks past the edge, the head camera just behind it, drifting over) | A stream step in the place's frames: 254-267 meshes rebuilding, lods swapping in 150 chunks, 87 frames to settle, before and after the change alike | Not a place cost: the likely lag the bug describes (walk just into a chunk, the head crosses as you place). The stream has no margin at a chunk's edge (`stream_position_system`), a head moving over it steps the whole stream; a margin is a streaming design change, proposed, not made. `perf_place` logs such places with `stream step [1]` and leaves them out of its averages |
+
 ## Vulkan texture uploads
 
 - Busy uploads originally stayed dirty every frame. This removed allocation spikes but could starve a texture that was

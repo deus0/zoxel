@@ -11,6 +11,7 @@ void voxel_update_queue_system(iter* it) {
     zox_sys_out(VoxelNodeLock);
     zox_sys_out(BlockDatas);
     zox_sys_out(ActiveOctree);
+    zox_sys_out(ChunkEditSides);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(NodeDepth, depth);
@@ -20,6 +21,8 @@ void voxel_update_queue_system(iter* it) {
         // optional: only terrain chunks have block datas (vox models don't)
         BlockDatas* datas = BlockDatas_ ? &BlockDatas_[i] : NULL;
         ActiveOctree* actives = ActiveOctree_ ? &ActiveOctree_[i] : NULL;
+        ChunkEditSides* sides = ChunkEditSides_ ? &ChunkEditSides_[i] : NULL;
+        const int last = octree_size(depth->value) - 1;
         byte updated = 0;
         for (int j = queue->count - 1; j >= 0; j--) {
             VoxelNodeUpdate* update = &queue->ptr[j];
@@ -44,6 +47,12 @@ void voxel_update_queue_system(iter* it) {
                 update->value))
             {
                 updated = 1;
+                // the sides it's on: their neighbours' faces against it change
+                if (sides) {
+                    const byte3 p = update->position;
+                    sides->value |= chunk_edit_sides_edited | (p.x == 0) | (p.x == last) << 1 | (p.y == 0) << 2 |
+                        (p.y == last) << 3 | (p.z == 0) << 4 | (p.z == last) << 5;
+                }
                 // its block data with it, 0 clears a removed or replaced block's
                 if (datas) {
                     update->old_data = get_block_data(datas, update->position);

@@ -297,7 +297,7 @@ far_tests=(lod_light_flash_world)
 # performance tests: alone they run at far 8 (their measuring scale: not --tiny, whose numbers aren't the game's, the
 #   far lods are most of the terrain; far 16 is too slow for a debug build's step limits, pass it with --release), kept
 #   out of a full run (all, list_tsts); a size passed (--far 16) wins
-perf_tests=(perf_terrain perf_stream perf_fly tables_stream perf_idle)
+perf_tests=(perf_terrain perf_stream perf_fly tables_stream perf_idle perf_place)
 # tests that screenshot the world, the hud hidden
 nohud_tests=(sky_clouds sky_day head_camera town_view held_item held_block held_view eat_swing)
 # README captures share framing settings and a seed. The town panorama needs far, tall terrain.
@@ -313,7 +313,7 @@ paired_tests=(network_pair)
 # app-restart tests pass only when their second process also passes; its marker/file survives between the two
 restart_tests=(settings_restart)
 net_port="${zox_tst_net_port:-23460}"
-seeded_tests=(gpu_restore_game move_feel move_feel_10fps move_feel_turn tables_stream network_pair network_pair_client vode_overlap coop_block_crack npc_attacks player_spawn quest_dialogue)
+seeded_tests=(gpu_restore_game move_feel move_feel_10fps move_feel_turn tables_stream network_pair network_pair_client vode_overlap coop_block_crack npc_attacks player_spawn quest_dialogue perf_place)
 run_game() {
     local tst="$1"
     local log="$2"
