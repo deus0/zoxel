@@ -29,3 +29,5 @@
 - buy a boss monster, put in a big fancy room
 - dungeons can get stronger overtime but rate mostly depends on how many kills they get
 - world should have time so it can generate them based on that and danger levels of regions
+- mossy dirt: soil in the dark turns mossy over time, a lit block (doc/plans/lit_blocks.md), so old dungeons are
+  mossier; brought into sunlight it dries back to soil
