@@ -86,6 +86,8 @@ Bugs:
 - the streamer its own entity, a child of the player's body, of the camera once detached (a ghost, a free camera):
   no streaming components on cameras; a head moving over a chunk edge (XR) no longer steps the whole stream
   (block placement lag, doc/engine/experiments.md)
+- the streamer keeps its chunk until it's half a block past the edge (its own margin, in the streamer's position
+  system), so walking along an edge doesn't step the stream back and forth
 
 ## Vulkan XR (Vulkan is the flagship)
 
