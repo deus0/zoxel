@@ -7,7 +7,6 @@ const color default_fill_color_frame = { 6, 55, 55, 122 };
 // nothing uses these? wait taskbar?
 const color default_outline_color_icon = { 0, 122, 66, 166 };
 const color default_fill_color_icon = { 22, 44, 66, 122 };
-const float default_icon_radius = 0.569f; // 16 outt  of 48 originally
 // blue + red = purple
 #define frame_alpha 188
 #define window_alpha 82

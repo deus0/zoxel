@@ -37,6 +37,22 @@ static void terminal_restore_mouse(ecs* world, entity panel, entity player) {
     }
 }
 
+// its panel: on 3D huds a window ahead of the player (spawn_window), its body the panel's fill, found on the canvas
+//  as a 2D one is
+static entity terminal_spawn_panel(ecs* world, entity canvas, int2 size, byte layer) {
+    if (zox_huds3D) {
+        const entity window = spawn_window(world, prefab_window, prefab_body, "", canvas, int2_zero, size,
+            (float2) { 0.5f, 1 }, 0, byte2_zero, NULL).x;
+        zox_add(window, MenuTerminal);
+        return window;
+    }
+    const entity panel = spawn_uic(world, prefab_menu_terminal, canvas, (float2) { 0.5f, 1 },
+        (int2) { 0, -size.y / 2 - terminal_margin }, size, size, style_fill(world, zox_id(Header)), style_outline(world, zox_id(Header)));
+    link_element_style(world, panel, zox_id(Header));
+    zox_setv(panel, Layer, layer);
+    return panel;
+}
+
 entity spawn_menu_terminal(ecs* world, entity canvas) {
     if (!zox_valid(canvas) || !zox_has(canvas, Canvas)) {
         return 0;
@@ -45,9 +61,7 @@ entity spawn_menu_terminal(ecs* world, entity canvas) {
     const int2 size = { int_max(64, canvas_size.x - 24),
         int_min(144, int_max(80, canvas_size.y - 2 * terminal_margin - terminal_handle_height)) };
     const byte layer = get_game_overlay_layer();
-    const entity panel = spawn_uic(world, prefab_menu_terminal, canvas, (float2) { 0.5f, 1 },
-        (int2) { 0, -size.y / 2 - terminal_margin }, size, size, header_fill, header_outline);
-    zox_setv(panel, Layer, layer);
+    const entity panel = terminal_spawn_panel(world, canvas, size, layer);
     if (zox_valid(main_app)) {
         zox_link(world, panel, ArgManagerLink, main_app);
     }
@@ -57,7 +71,7 @@ entity spawn_menu_terminal(ecs* world, entity canvas) {
     const entity2 field = spawn_button(world, prefab_button, panel, "",
         (int2) { 0, 17 }, (int2) { size.x - 12, 24 }, (float2) { 0.5f, 0 },
         zox_alignment_left, 12, byte2_single(4),
-        button_fill, button_outline, button_font_fill, button_font_outline);
+        style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
     zox_add(field.x, TextLabel);
     zox_add(field.x, TextInput);
     zox_add(field.x, Mask);
@@ -68,14 +82,19 @@ entity spawn_menu_terminal(ecs* world, entity canvas) {
     zox_setv(field.y, Anchor, ((float2) { 0, 0.5f }));
     zox_setv(field.y, LayoutPosition, ((int2) { 4, 0 }));
     const int2 log_size = terminal_log_size(size);
-    const entity log = spawn_layout2(world, prefab_layout2, panel, (int2) { 0, -terminal_log_top - log_size.y / 2 },
-        log_size, (float2) { 0.5f, 1 }, layer + 1);
+    const entity log = spawn_layout2(world, ui_prefab_for(world, prefab_layout2, panel), panel,
+        (int2) { 0, -terminal_log_top - log_size.y / 2 }, log_size, (float2) { 0.5f, 1 }, layer + 1);
+    ui_layer3_set(world, log, panel);   // its text 3D too
+    zox_setv(log, Layer, layer + 1);
     zox_add(log, TerminalLog);
     zox_add(log, Mask);
     const entity output = spawn_text(world, prefab_text, log, int2_zero, (float2) { 0, 1 },
-        terminal_font_size, zox_alignment_top_left, byte2_single(terminal_log_padding), "", header_font_fill, header_font_outline);
+        terminal_font_size, zox_alignment_top_left, byte2_single(terminal_log_padding), "", style_font(world, zox_id(Header)), style_font_outline(world, zox_id(Header)));
     zox_setv(output, Layer, layer + 1);
 
+    if (zox_huds3D) {
+        return panel;   // resized only in 2D
+    }
     const color grip = { 86, 94, 105, 255 };
     const entity handle = spawn_handle(world, prefab_handle, panel, size, (int2) { 0, -terminal_handle_height / 2 },
         (int2) { size.x, terminal_handle_height }, (float2) { 0.5f, 0 }, grip, grip, 1);
@@ -163,16 +182,9 @@ static void terminal_output(ecs* world, entity panel, const char* text) {
     terminal_show_history(world, panel, 0);
 }
 
-static void terminal_dispatch(ecs* world, entity panel, char* line) {
-    if (*line != '/') {
-        terminal_output(world, panel, line);
-        return;
-    }
-    const entity manager = zox_get_link(world, panel, ArgManagerLink);
-    if (!manager) {
-        terminal_output(world, panel, "Commands are unavailable");
-        return;
-    }
+// a command line's arg (/name argument, /set <setting> <value>), its argument trimmed; 0 and why if none (the terminal's
+//  and the control pipe's, debug/ins/control.c)
+entity terminal_command(ecs* world, entity manager, char* line, char** argument_out, const char** error) {
     char* name = line + 1;
     char* argument = name + strcspn(name, " \t");
     if (*argument) {
@@ -188,8 +200,8 @@ static void terminal_dispatch(ecs* world, entity panel, char* line) {
             argument += strspn(argument, " \t");
         }
         if (!*name || !*argument) {
-            terminal_output(world, panel, "Usage: /set <setting> <value>");
-            return;
+            *error = "Usage: /set <setting> <value>";
+            return 0;
         }
     }
     argument[strcspn(argument, "\r\n")] = 0;
@@ -198,10 +210,31 @@ static void terminal_dispatch(ecs* world, entity panel, char* line) {
         argument[--length] = 0;
     }
     const entity arg = find_arg(world, manager, name);
-    if (arg && setting == zox_has(arg, SetSetting)) {
+    if (!arg || setting != zox_has(arg, SetSetting)) {
+        *error = setting ? "Unknown setting. Type /help" : "Unknown command. Type /help";
+        return 0;
+    }
+    *argument_out = argument;
+    return arg;
+}
+
+static void terminal_dispatch(ecs* world, entity panel, char* line) {
+    if (*line != '/') {
+        terminal_output(world, panel, line);
+        return;
+    }
+    const entity manager = zox_get_link(world, panel, ArgManagerLink);
+    if (!manager) {
+        terminal_output(world, panel, "Commands are unavailable");
+        return;
+    }
+    char* argument;
+    const char* error;
+    const entity arg = terminal_command(world, manager, line, &argument, &error);
+    if (arg) {
         invoke_arg(world, arg, panel, argument);
     } else {
-        terminal_output(world, panel, setting ? "Unknown setting. Type /help" : "Unknown command. Type /help");
+        terminal_output(world, panel, error);
     }
 }
 

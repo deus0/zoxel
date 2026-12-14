@@ -1,3 +1,4 @@
+#include "style.c"
 #include "character.c"
 #include "text.c"
 

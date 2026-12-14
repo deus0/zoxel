@@ -95,8 +95,8 @@ void stat_icon_tooltip_event(iter* it) {
             continue;
         }
         char result[128];
-        const char *name = zox_has(stat, ZoxName) ?
-            zox_getv(stat, ZoxName) : "none";
+        char name[64];
+        name_text(zox_has(stat, ZoxName) ? zox_getv(stat, ZoxName) : "none", name, sizeof(name));
         if (zox_has(stat, StatLevel)) {
             float value = zox_getv(stat, StatValue);
             float experience = zox_getv(stat, ExperienceValue);

@@ -28,7 +28,7 @@ static void item_list_update_item(ecs* world, entity item) {
     const entity label = zox_get_child_by_id(world, item, zox_id(TextLabel));
     const entity tick = zox_get_child_by_id(world, item, zox_id(ItemListTick));
     // its own text colour (a theme's), dimmed while disabled
-    color fill = label && zox_has(label, FontFillColor) ? zox_getv(label, FontFillColor) : button_font_fill;
+    color fill = label && zox_has(label, FontFillColor) ? zox_getv(label, FontFillColor) : style_font(world, zox_id(Button));
     fill.a = disabled ? item_list_disabled_alpha : 255;
     zox_setm(item, ClickDisabled, disabled);
     set_entity_text_fill(world, label, fill);

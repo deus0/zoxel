@@ -1,8 +1,8 @@
 // tst: input_focus_lifecycle, real clicks transfer focus and deleting the focused panel releases text input.
 static entity zox_tst_focus_field(ecs* world, entity parent, int x) {
     const entity field = spawn_button(world, prefab_button, parent, "", (int2) { x, 0 }, (int2) { 120, 32 },
-        float2_half, zox_alignment_centre, 16, byte2_single(4), button_fill, button_outline,
-        button_font_fill, button_font_outline).x;
+        float2_half, zox_alignment_centre, 16, byte2_single(4), style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)),
+        style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button))).x;
     zox_add(field, TextInput);
     zox_setv(field, ClickEvent, &on_click_input_field);
     return field;

@@ -6,7 +6,7 @@
 #define ui3_spawned_max 1024
 entity ui3_spawned[ui3_spawned_max];
 double ui3_spawned_time[ui3_spawned_max];
-static int ui3_spawned_next = 0;
+int ui3_spawned_next = 0;
 double ui3_spawned_last = -1;     // when one was last remembered: none this frame, no search (2D's spawns)
 
 static inline void ui3_spawned_add(entity e) {
@@ -43,7 +43,7 @@ static inline entity ui_prefab_for(ecs* world, entity prefab, entity parent) {
 }
 
 // a 3D element's layer, above its parent's
-static byte ui3_spawned_layer[ui3_spawned_max];
+byte ui3_spawned_layer[ui3_spawned_max];
 
 static inline byte ui3_layer_of(ecs* world, entity e) {
     for (int i = 0; i < ui3_spawned_max && ui3_spawned_last == zox_current_time; i++) {

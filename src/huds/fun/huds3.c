@@ -36,11 +36,23 @@ static inline float3 huds3_anchor_offset(float2 anchor) {
     return (float3) { (anchor.x - 0.5f) * 1.2f, (anchor.y - 0.5f) * 0.8f, 0 };
 }
 
-// a 3D window ahead of its canvas's player (spawn_window on 3D huds: ui_window3_pose)
-void huds3_window_pose(ecs* world, entity window, entity canvas, float2 anchor, float3* position, float4* rotation) {
+// a window's room at huds3_distance: under the taskbar, over the action bar (0.2m under the head at 0.5m: ~0.44 at 1.2)
+#define taskbar3_above 0.36f        // metres above the menus' middle, on 3D huds
+#define taskbar3_height 0.09f       // metres high (a window's own height in 3D made it about an eye's width)
+#define huds3_window_top (taskbar3_above - taskbar3_height / 2 - 0.02f)
+#define huds3_window_bottom -0.42f
+
+// a 3D window ahead of its canvas's player (spawn_window on 3D huds: ui_window3_pose); a centred one (the menus')
+//  fitted between the taskbar and the action bar: shrunk to their gap, moved off them (Quest play test: the tab strip
+//  over windows' titles)
+void huds3_window_pose(ecs* world, entity window, entity canvas, float2 anchor, float* height, float3* position, float4* rotation) {
     const entity player = zox_get_link(world, canvas, PlayerLink);
     huds3_pose(world, player, huds3_distance, position, rotation);
-    const float3 offset = float3_add(huds3_anchor_offset(anchor), (float3) { 0, 0, -huds3_distance });
+    float3 offset = float3_add(huds3_anchor_offset(anchor), (float3) { 0, 0, -huds3_distance });
+    if (anchor.y == 0.5f) {     // the menus' (a hud at an edge stays there)
+        *height = float_min(*height, huds3_window_top - huds3_window_bottom);
+        offset.y = float_max(float_min(offset.y, huds3_window_top - *height / 2), huds3_window_bottom + *height / 2);
+    }
     *position = float3_add(*position, float4_rotate_float3(*rotation, offset));
     zox_link(world, window, PlayerLink, player);
     const entity camera = zox_get_link(world, player, CameraLink);

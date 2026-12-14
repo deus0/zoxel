@@ -39,6 +39,24 @@ void taskbar_button_click_event(
     taskbar_frame_toggle(world, zox_get_parent(world, event.clicked), event.clicker);
 }
 
+// a ui with a frame in the taskbar: a hud (the actionbar) has none for a player navigating (player_navigates_uis), a
+//  mouse or pointer opens it by its frame
+static inline byte taskbar_shows(ecs* world, entity e, byte navigating) {
+    return zox_has(e, TaskbarData) && !(navigating && zox_get(e, TaskbarData)->hud);
+}
+
+// its frames' count
+static inline byte taskbar_shown_count(ecs* world, byte navigating) {
+    byte count = 0;
+    iter it = zox_children(world, taskbar_manager);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            count += taskbar_shows(world, it.entities[i], navigating);
+        }
+    }
+    return count;
+}
+
 // the taskbar's frames on body, a ui each, in a row (2D or 3D: the prefabs)
 static void taskbar_spawn_frames(
     ecs* world,
@@ -49,7 +67,8 @@ static void taskbar_spawn_frames(
     int frame_size,
     int icon_size,
     int padding,
-    byte taskbar_count)
+    byte taskbar_count,
+    byte navigating)
 {
     byte dbg_log = 0;
     const int2 fsize = int2_single(frame_size);
@@ -59,7 +78,7 @@ static void taskbar_spawn_frames(
     while (zox_children_next(it2)) {
         for (int j = 0; j < it2.count; j++) {
             entity e2 = it2.entities[j];
-            if (!zox_has(e2, TaskbarData)) {
+            if (!taskbar_shows(world, e2, navigating)) {
                 continue;
             }
             const TaskbarData* data = zox_get(e2, TaskbarData);
@@ -136,8 +155,6 @@ static void taskbar_spawn_frames(
     }
 }
 
-#define taskbar3_above 0.36f        // metres above the menus' middle, on 3D huds
-#define taskbar3_height 0.09f       // metres high (a window's own height in 3D made it about an eye's width)
 
 static int taskbar_width(int frame_count, int frame, byte hints) {
     const int gap = 4 * ui_scale;
@@ -165,7 +182,8 @@ static void taskbar_trigger_hints(ecs* world, entity body, byte show) {
     for (int i = 0; i < 2; i++) {
         const int inset = size.x / 2 + 4 * ui_scale;
         const entity hint = spawn_uic(world, prefab_element_frame, body, (float2) { i, 0.5f },
-            (int2) { i ? -inset : inset, 0 }, size, size, header_fill, header_outline);
+            (int2) { i ? -inset : inset, 0 }, size, size, style_fill(world, zox_id(Header)), style_outline(world, zox_id(Header)));
+        link_element_style(world, hint, zox_id(Header));
         zox_add(hint, TaskbarTriggerHint);
         spawn_text(world, prefab_text, hint, int2_zero, float2_half, font_size,
             zox_alignment_centre, byte2_zero, i ? "RT" : "LT", color_white, color_black);
@@ -176,10 +194,11 @@ entity spawn_taskbar(
     ecs* world,
     entity canvas)
 {
-    byte taskbar_count = zox_get_children_count(world, taskbar_manager);
     entity prefab_frame = prefab_frame_selectable;
     const entity player = zox_get_link(world, canvas, PlayerLink);
     const byte hints = zox_valid(player) && zox_getv(player, DeviceMode) == zox_device_mode_gamepad;
+    const byte navigating = player_navigates_uis(world, player);
+    const byte taskbar_count = taskbar_shown_count(world, navigating);
     const int margin_y = 6 * ui_scale;
     byte2 padding = byte2_single(4 * ui_scale);
     int frame_size = (default_frame_size / 4) * ui_scale;
@@ -225,13 +244,14 @@ entity spawn_taskbar(
     entity body = e2.z;
     zox_set_unique_name(e, "taskbar");
     zox_add(e, Taskbar);
-    taskbar_spawn_frames(world, canvas, body, prefab_frame, prefab_icon, frame_size, icon_size, padding.x, taskbar_count);
+    taskbar_spawn_frames(world, canvas, body, prefab_frame, prefab_icon, frame_size, icon_size, padding.x, taskbar_count, navigating);
     taskbar_trigger_hints(world, body, hints);
     // 3D huds: the window's a panel ahead of the player (spawn_window); raised above the menus
     if (zox_huds3D && ui_window3_pose) {
         float3 position;
         float4 rotation;
-        ui_window3_pose(world, e, canvas, float2_half, &position, &rotation);
+        float height = taskbar3_height;
+        ui_window3_pose(world, e, canvas, float2_half, &height, &position, &rotation);
         zox_setv(e, Position3D, float3_add(position, float4_rotate_float3(rotation, (float3) { 0, taskbar3_above, 0 })));
         zox_setv(e, FollowOffset, ((float3) { 0, taskbar3_above, -huds3_distance }));
         zox_setv(e, Scale1, taskbar3_height);

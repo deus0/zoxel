@@ -59,6 +59,7 @@ static void zox_tst_taskbar_bindings(ecs* world) {
     const entity initial = navigator_opened;
     const entity expected[] = { initial, zox_tst_taskbar_windows[1], zox_tst_taskbar_windows[1], 0 };
     zox_setv(dbg_player, PlayerState, zox_player_state_paused);
+    zox_setv(dbg_player, DeviceMode, zox_device_mode_gamepad);   // LT and RT step for a navigating player
     for (uint i = 0; i < sizeof(types); i++) {
         for (uint j = 0; j < count; j++) {
             byte state = 0;

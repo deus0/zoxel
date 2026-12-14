@@ -12,10 +12,10 @@ entity spawn_prefab_scrollbar(ecs *world, entity prefab) {
     zox_set(e, ClickDisabled, { 0 });
     zox_set(e, ElementMargins, { int2_zero });
     zox_add(e, FixToLayout);
-    zox_add(e, FrameTexture);
+    set_texture_graph(world, e, texture_graph_frame);
     zox_set(e, FrameCorner, { default_button_corner });
     zox_set(e, OutlineThickness, { default_button_frame_thickness });
-    zox_set(e, FillColor, { button_fill });
-    zox_set(e, OutlineColor, { default_outline_color });
+    zox_set(e, FillColor, { style_fill(world, zox_id(Button)) });
+    zox_set(e, OutlineColor, { style_outline(world, zox_id(Element)) });
     return e;
 }

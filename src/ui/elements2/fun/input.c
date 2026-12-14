@@ -55,6 +55,16 @@ void input_field_unfocus(ecs* world) {
     input_field_focus = 0;
 }
 
+// its screen rect (pointer space), the platform's keyboard placed by it; zero for a 3D field (ahead of the player)
+static inline int4 input_field_area(ecs* world, entity field) {
+    CanvasViewport viewport;
+    if (zox_get_parent_by_id(world, field, zox_id(Canvas3)) ||
+        !get_canvas_viewport(world, zox_get_parent_by_id(world, field, zox_id(Canvas)), &viewport)) {
+        return int4_zero;
+    }
+    return get_element_pointer_bounds(world, &viewport, field, zox_getv(field, Position2), zox_getv(field, LayoutSize));
+}
+
 void input_field_set_focus(ecs* world, entity field) {
     if (field == input_field_focus) {
         return;
@@ -64,6 +74,7 @@ void input_field_set_focus(ecs* world, entity field) {
         return;
     }
     input_field_refresh(world, field, field);
+    zox_text_input_area = input_field_area(world, field);
     zox_text_input_wanted = 1;
 }
 

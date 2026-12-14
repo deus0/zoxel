@@ -17,7 +17,7 @@ entity spawn_prefab_button_icon(
     // texture
     zox_setv(e, FrameCorner, default_button_corner);
     zox_setv(e, OutlineThickness, default_button_frame_thickness);
-    zox_setv(e, FillColor, default_fill_color);
-    zox_setv(e, OutlineColor, { default_outline_color);
+    zox_setv(e, FillColor, style_fill(world, zox_id(Element)));
+    zox_setv(e, OutlineColor, { style_outline(world, zox_id(Element)));
     return e;
 }

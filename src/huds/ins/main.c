@@ -22,6 +22,7 @@ typedef struct {
 #define main_menu_buttons_max 4
 MainMenuButton main_menu_buttons[main_menu_buttons_max];
 byte main_menu_buttons_count = 0;
+byte main_menu_odd_labels = 1;  // 1 in 10 menus says "Fresh meat"; off, a test's menus are the same each time
 
 void add_main_menu_button(const char* text, const char* tooltip, void (*on_click)(ecs*, ClickEventData)) {
     if (main_menu_buttons_count >= main_menu_buttons_max) {
@@ -52,7 +53,7 @@ entity spawn_main_menu(
     char *label_new;            // "fresh meat / Wander
     char *label_options;
     char *label_exit;
-    if (zox_rand() % 100 >= 90) {
+    if (main_menu_odd_labels && zox_rand() % 100 >= 90) {
         label_continue = "Old blood";     // "old blood";
         label_new = "Fresh meat";            // "fresh meat / Wander
         label_options = "Beep boops";
@@ -165,5 +166,6 @@ entity spawn_main_menu(
     for (int i = 0; i < elements_count; i++) {
         zox_set_unique_name(spawned[i], "main_menu_button");
     }
+    zox_add(spawned[int_min(main_menu_left_by, elements_count - 1)], NavigationStart);
     return e;
 }

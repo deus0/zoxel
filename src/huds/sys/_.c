@@ -14,7 +14,8 @@ void zox_systems_game_ui(ecs *world) {
         raycast_crosshair_system,
         zoxp_spawn,
         [in] vrays.RaycastVoxelData,
-        [none] players.PlayerCharacter
+        [none] players.PlayerCharacter,
+        [none] !raycasts.RaycastHanded
     );
     zox_system(
         taskbar_begin_system,

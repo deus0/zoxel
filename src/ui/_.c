@@ -33,6 +33,7 @@ void zox_tst_ui_screen_setup(void);
 #include "texts/_.c"
 #include "tst/helpers.c"
 #include "tooltips/_.c"
+#include "eve/style.c"
 #ifdef zox_tests
 #include "tst/fixtures.c"
 #endif
@@ -76,12 +77,16 @@ void import_ui(ecs* world) {
         "    -tu --tinyui            ui scale 1\n"
         "    -su --smallui           ui scale 2\n");
     zox_components_elements(world);
+    zox_components_ui_style(world);
     zox_systems_elements(world);
     static const char* launch_args[] = { "-tu", "--tinyui", "-su", "--smallui" };
     spawn_launch_args(world, zox_lookup(world, "ui"), launch_args, 4);
     zox_on_add(process_launch_ui, [none] args.ArgInvoke);
+    ui_style = spawn_ui_style(world);
+    spawn_element_style(world, zox_id(Element), (color) { 60, 60, 64, 144 }, (color) { 120, 120, 128, 200 });
     spawn_prefabs_elements(world);
     zox_on_add(ui_scale_boot_event, [none] core.Booted);
+    zox_on_add(ui_style_dirty_event, [none] ui.UiStyle, [none] core.Dirty);
     zox_add_module(glyphs);
     zox_add_module(texts);
     zox_add_module(masks);
@@ -103,8 +108,8 @@ void import_ui(ecs* world) {
     static const char* app_tests[] = {
         "font_glyphs_fill", "text_order", "ui_scale", "tooltip_gone", "tooltip_back_to_back", "texture_update",
         "texture_update_stress", "list_layout", "virtual_list", "slider_drag", "scroll_mask", "scroll_track", "fold_arrow",
-        "dropdown", "menubar", "menu", "input_field_boundaries", "input_focus_lifecycle", "input_field", "ui3_cube_lines",
-        "window_search", "window_toggle", "header_touch", "window_resize", "window_resize_frames", "window_grid_resize", "window_resize_layout", "window_title_fit",
+        "dropdown", "menubar", "menu", "context_menu", "input_field_boundaries", "input_focus_lifecycle", "input_field", "ui3_cube_lines",
+        "window_search", "window_toggle", "window_restyle", "header_touch", "window_resize", "window_resize_frames", "window_grid_resize", "window_resize_layout", "window_title_fit",
         "window_stack_input", "scrollview_overlap", "scroll_corner", "window_past_edge", "navigation_begin", "eyelids",
         "hdr_output_screen", "camera_viewport_spawn",
     };

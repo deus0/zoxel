@@ -42,6 +42,19 @@ int navigator_frames(ecs* world, entity canvas, entity* frames) {
 entity navigator_opened = 0;     // the ui it last opened or moved into (the local player's)
 static byte navigator_opened_kept = 0;  // it was open already (a hud: the action bar): left open when moved off
 
+// the ui of frame index moved into (open already, a hud: left open after) or opened; one that doesn't open (the mirror
+//  before its character's mesh is made) is passed for the next in direction
+static entity navigator_enter(ecs* world, entity player, entity canvas, entity* frames, int count, int index, int direction) {
+    entity window = 0;
+    for (int tries = 0; tries < count && !zox_valid(window); tries++, index = (index + direction + count) % count) {
+        navigator_opened_kept = zox_getv(frames[index], ActiveState);
+        window = navigator_opened_kept ? zox_get_child_by_id(world, canvas, zox_getv(frames[index], TaskbarWindowID)) :
+            taskbar_frame_toggle(world, frames[index], player);
+    }
+    navigator_opened = window;
+    return window;
+}
+
 // steps the player's taskbar uis by direction (1 RT, -1 LT), returns the ui opened
 entity navigator_shift(ecs* world, entity player, int direction) {
     const entity canvas = zox_get_link(world, player, CanvasLink);
@@ -86,15 +99,7 @@ entity navigator_shift(ecs* world, entity player, int direction) {
     if (current >= 0 && current != next && !current_kept) {
         taskbar_frame_toggle(world, frames[current], player);  // closed
     }
-    entity window = 0;
-    navigator_opened_kept = zox_getv(frames[next], ActiveState);
-    if (navigator_opened_kept) {
-        // open already: moved into, left open after
-        window = zox_get_child_by_id(world, canvas, zox_getv(frames[next], TaskbarWindowID));
-    } else {
-        window = taskbar_frame_toggle(world, frames[next], player);
-    }
-    navigator_opened = window;
+    const entity window = navigator_enter(world, player, canvas, frames, count, next, direction);
     // the navigators select within the new ui
     for (uint i = 0; i < length; i++) {
         raycaster_select_element(world, devices[i], 0);
@@ -107,13 +112,11 @@ entity navigator_shift(ecs* world, entity player, int direction) {
 entity navigator_open_first(ecs* world, entity player) {
     const entity canvas = zox_get_link(world, player, CanvasLink);
     entity frames[navigator_frames_max];
-    if (!zox_valid(canvas) || !navigator_frames(world, canvas, frames)) {
+    const int count = zox_valid(canvas) ? navigator_frames(world, canvas, frames) : 0;
+    if (!count) {
         return 0;
     }
-    entity window = zox_getv(frames[0], ActiveState) ?
-        zox_get_child_by_id(world, canvas, zox_getv(frames[0], TaskbarWindowID)) : taskbar_frame_toggle(world, frames[0], player);
-    navigator_opened_kept = zox_getv(frames[0], ActiveState);
-    navigator_opened = window;
+    const entity window = navigator_enter(world, player, canvas, frames, count, 0, 1);
     entity devices[zox_children_capacity];
     const uint length = zox_get_children_by_id(world, player, devices, zox_children_capacity, zox_id(DeviceNavigator));
     for (uint i = 0; i < length; i++) {
@@ -137,7 +140,35 @@ void delayed_open_game_menu(ecs* world, entity e) {
     navigator_open_first(world, e);
 }
 
-// LT or RT pressed this frame on any of the player's devices
+// B's selection (its device's, else its own, as cancel_menu_system finds it) in a window with a close button: B closes
+//  that (cancel_menu_system)
+static byte navigator_selection_closes(ecs* world, entity button) {
+    const entity device = zox_get_parent(world, button);
+    entity target = zox_has(device, Target) ? zox_getv(device, Target) : 0;
+    if (!target && zox_has(button, Target)) {
+        target = zox_getv(button, Target);
+    }
+    const entity window = zox_valid(target) ? zox_get_parent_by_id(world, target, zox_id(Window)) : 0;
+    return zox_valid(window) && zox_valid(zox_get_child_by_id_recursive(world, window, zox_id(CloseButton)));
+}
+
+// B in the game menus with nothing to close by a close button (none selected: a window just opened or closed, the
+//  map's pan view, the taskbar): the ui the navigator opened closes, else the game menus (a gamepad's and XR's way out)
+static void navigator_back(ecs* world, entity player, entity button) {
+    if (navigator_selection_closes(world, button)) {
+        return;
+    }
+    const entity frame = zox_valid(navigator_opened) ? zox_get_link(world, navigator_opened, ToggleLink) : 0;
+    if (zox_valid(frame) && !zox_has(navigator_opened, UIClosing) && !navigator_opened_kept) {
+        taskbar_frame_toggle(world, frame, player);
+        navigator_opened = 0;
+        return;
+    }
+    toggle_game_menus(world, player);
+}
+
+// LT or RT pressed this frame on any of the player's devices, while it navigates (player_navigates_uis); B on a
+//  gamepad (XR's controllers too) with nothing to close: navigator_back
 void navigator_shift_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -146,9 +177,12 @@ void navigator_shift_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(PlayerState, state);
-        if (state->value != zox_player_state_paused) {
+        if (state->value != zox_player_state_paused || zox_getv(e, DeviceMode) != zox_device_mode_gamepad) {
             continue;
         }
+        // a pointer's triggers (an XR hand's ray, its navigator off) click, they don't step
+        const byte navigating = player_navigates_uis(world, e);
+        entity back = 0;    // B pressed
         int direction = 0;
         entity devices[zox_children_capacity];
         const uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Device));
@@ -164,14 +198,18 @@ void navigator_shift_system(iter* it) {
                     continue;
                 }
                 const byte type = zox_getv(e3, DeviceButtonType);
-                if (type == zox_btn_lt) {
+                if (type == zox_btn_b && !zox_has(devices[j], Keyboard)) {
+                    back = e3;
+                } else if (type == zox_btn_lt) {
                     direction--;
                 } else if (type == zox_btn_rt) {
                     direction++;
                 }
             }
         }
-        if (direction) {
+        if (back) {
+            navigator_back(world, e, back);
+        } else if (direction && navigating) {
             navigator_shift(world, e, direction > 0 ? 1 : -1);
         }
     }

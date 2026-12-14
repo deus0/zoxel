@@ -35,16 +35,18 @@ entity spawn_list(
     for (int i = 0; i < list_data.count; i++) {
         byte visible = (i >= 0 && i < list_data.visible_count);
         SpawnListElement child_data = list_data.elements[i];
+        const entity kind = child_data.disabled ? zox_id(ButtonDisabled) : zox_id(Button);    // its style
         ElementSpawnData child_element_data = {
             .prefab = prefab_button,
             .anchor = float2_half,
             .render_disabled = !visible,
         };
         entity child = 0;
-        if (child_data.type == list_element_type_button || child_data.type == list_element_type_input) {
+        if (child_data.type == list_element_type_button || child_data.type == list_element_type_input ||
+            child_data.type == list_element_type_label) {
             const entity2 button = spawn_button(
                 world,
-                prefab_button,
+                child_data.type == list_element_type_label ? prefab_clickable : prefab_button,
                 e,
                 child_data.text,
                 int2_zero,
@@ -53,10 +55,10 @@ entity spawn_list(
                 zox_alignment_centre,
                 list_data.font_size,
                 list_data.button_padding,
-                button_fill,
-                button_outline,
-                button_font_fill,
-                button_font_outline);
+                style_fill(world, kind),
+                style_outline(world, kind),
+                style_font(world, kind),
+                style_font_outline(world, kind));
             child = button.x;
             if (child_data.on_click.value) {
                 zox_setv(child, ClickEvent, child_data.on_click.value);
@@ -107,11 +109,11 @@ entity spawn_list(
                 child_parent_data,
                 child_element_data,
                 slider_data,
-                child_data.disabled ? button_fill_disabled : button_fill,
-                button_outline,
+                style_fill(world, kind),
+                style_outline(world, kind),
                 list_data.font_size,
-                child_data.disabled ? button_font_fill_disabled : button_font_fill,
-                button_font_outline);
+                style_font(world, kind),
+                style_font_outline(world, kind));
             if (child_data.on_slide.value) {
                 zox_setv(e2.y, SlideEvent, child_data.on_slide.value);
             }
@@ -129,15 +131,15 @@ entity spawn_list(
                 .font_size = list_data.font_size,
                 .margins = list_data.button_padding,
                 .font_resolution = list_data.font_size,
-                .font_fill_color = child_data.disabled ? button_font_fill_disabled : button_font_fill,
-                .font_outline_color = button_font_outline,
+                .font_fill_color = style_font(world, kind),
+                .font_outline_color = style_font_outline(world, kind),
                 .font_thickness = button_font_thickness_fill,
                 .font_outline_thickness = button_font_thickness_outline,
             };
             SpawnButtonData child_button_data = {
                 .prefab_text = prefab_text,
-                .fill = child_data.disabled ? button_fill_disabled : button_fill,
-                .outline = button_outline,
+                .fill = style_fill(world, kind),
+                .outline = style_outline(world, kind),
             };
             entity toggle = spawn_toggle(
                 world,
@@ -160,6 +162,7 @@ entity spawn_list(
             zox_add_tooltip_text(world, child, child_data.tooltip);
         }
         if (child) {
+            link_element_style(world, child, kind);
             zox_setv(child, ChildIndex, i);
             zox_set_parent_non_fragment(world, child, e);
         } else {

@@ -22,7 +22,10 @@ entity find_child_with_mtag_rec(ecs* world, entity e, entity tag, entity mtag, e
 
 void raycaster_select_first_button(ecs *world, entity e, entity window) {
     // entity button = find_child_with_mtag_rec(world, window, zox_id(NavigationElement), zox_id(Header), zox_id(CloseButton));
-    entity button = zox_get_child_by_id_recursive(world, window, zox_id(NavigationElement));
+    entity button = zox_get_child_by_id_recursive(world, window, zox_id(NavigationStart));
+    if (!button) {
+        button = zox_get_child_by_id_recursive(world, window, zox_id(NavigationElement));
+    }
     if (!button) {
         return;     // nothing in it to select (i.e. a stats window), or its elements not spawned yet
     }
@@ -109,7 +112,7 @@ void element_navigation_begin_system(iter* it) {
                 while (zox_children_next(it2)) {
                     for (int j = 0; j < it2.count; j++) {
                         const entity e2 = it2.entities[j];
-                        if (zox_has(e2, Window) && !zox_has(e2, UIClosing) &&
+                        if (zox_has(e2, Window) && !zox_has(e2, UIClosing) && !zox_has(e2, NavigationAside) &&
                             zox_get_child_by_id_recursive(world, e2, zox_id(NavigationElement))) {
                             window = e2;
                         }

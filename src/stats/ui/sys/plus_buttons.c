@@ -102,11 +102,11 @@ void stat_plus_button_system(iter* it) {
                 position,
                 size,
                 size,
-                button_fill,
-                button_outline);
+                style_fill(world, zox_id(Button)),
+                style_outline(world, zox_id(Button)));
             zox_set_unique_name(button, "stat_plus_button");
-            zox_setv(button, ElementFillColor, button_fill);
-            zox_setv(button, ElementOutlineColor, button_outline);
+            zox_setv(button, ElementFillColor, style_fill(world, zox_id(Button)));
+            zox_setv(button, ElementOutlineColor, style_outline(world, zox_id(Button)));
             zox_add(button, StatPlusButton);
             zox_set_link(world, button, DataLink, stat);
             zox_setv(button, ClickEvent, &on_click_stat_plus);
@@ -127,7 +127,8 @@ void stat_plus_button_system(iter* it) {
                 stat_plus_fill,
                 stat_plus_outline);
             zox_set_unique_name(plus, "stat_plus_icon");
-            zox_add(plus, PlusTexture);
+            zox_add(plus, NodeGraphLinker);
+            zox_link(world, plus, NodeGraphLink, texture_graph_plus);
             zox_setv(plus, OutlineThickness, plus_thickness);
             zox_setv(plus, Layer, frame_layer + 3);
             zox_setv(plus, Generate, zox_dirty_trigger);

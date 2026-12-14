@@ -157,6 +157,11 @@ void zox_tst_ui_fixture_check(ecs* world) {
 static const color zox_tst_ui_red = { 255, 0, 0, 255 };
 static const color zox_tst_ui_green = { 0, 255, 0, 255 };
 
+// no texture still drawn by its graph (core Generating: a few frames after a spawn, a resize or a colour change)
+byte zox_tst_ui_drawn(ecs* world) {
+    return !zox_count_types(Generating);
+}
+
 void zox_tst_ui_capture(const char* name) {
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
 }

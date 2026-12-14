@@ -10,11 +10,12 @@ entity spawn_zigel(ecs* world, entity prefab, entity parent, float2 position_anc
     zox_set(e, ChildIndex, { child_index });
     zox_set(e, Anchor, { position_anchor });
     zox_set(e, LayoutSize, { size });
-    zox_set(e, TextureSize, { texture_size });
+    zox_set(e, TextureSize, { (int2) { int_max(texture_size.x, font_texture_min_size), int_max(texture_size.y, font_texture_min_size) } });
     zox_set(e, FontThickness, { thickness });
     zox_set(e, OutlineThickness, { othickness });
     zox_set(e, FillColor, { fill });
     zox_set(e, OutlineColor, { outline });
     zox_set(e, Layer, { layer });
+    texture_generate(world, e);     // drawn by the glyph graph (pre/graph.c)
     return e;
 }

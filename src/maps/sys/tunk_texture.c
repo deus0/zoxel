@@ -5,15 +5,10 @@ void tunk_texture_system(iter* it) {
     zox_sys_begin();
     zox_sys_out(TextureData);
     zox_sys_out(TextureSize);
-    zox_sys_out(GenerateTexture);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_o(TextureData, data);
         zox_sys_o(TextureSize, size);
-        zox_sys_o(GenerateTexture, generate);
-        if (generate->value != zox_generate_texture_run) {
-            continue;
-        }
         const entity tunk = zox_get_link(world, e, TunkLink);
         if (!zox_valid(tunk) || !zox_has(tunk, HeightMap)) {
             size->value = int2_zero;
@@ -36,7 +31,7 @@ void tunk_texture_system(iter* it) {
                 data->value[x + z * side] = colors->value[fx + fz * side];
             }
         }
-        generate->value = 0;
+generate_end(world, e, zox_id(GenerateTunkTexture));
         zox_add(e, TextureDirty);
     }
     zox_sys_on_end();

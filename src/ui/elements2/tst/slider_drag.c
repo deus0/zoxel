@@ -29,7 +29,7 @@ static byte zox_tst_slider_drag_ready(ecs* world) {
                 (ElementSpawnData) { .prefab = prefab_slider, .anchor = float2_half, .size = { 184, 32 } },
                 (SpawnSliderData) { .name = "Fixture slider", .prefab_handle = prefab_handle,
                     .value = 2, .bounds = bounds, .handle_width = 24 },
-                button_fill, button_outline, 12, color_white, color_black);
+                style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), 12, color_white, color_black);
             slider = spawned.x;
             handle = spawned.y;
             zox_setv(handle, SlideEvent, zox_tst_slider_slid);
@@ -97,8 +97,8 @@ static byte zox_tst_slider_drag_ready(ecs* world) {
                 zox_getv(slider, SelectState) != zox_state_deselect_idle) {
                 return 0;
             }
-            zox_tst_check(color_equals(zox_getv(slider, FillColor), button_fill) &&
-                color_equals(zox_getv(slider, OutlineColor), button_outline),
+            zox_tst_check(color_equals(zox_getv(slider, FillColor), style_fill(world, zox_id(Button))) &&
+                color_equals(zox_getv(slider, OutlineColor), style_outline(world, zox_id(Button))),
                 "the slider track did not restore its original colors");
             return 1;
     }

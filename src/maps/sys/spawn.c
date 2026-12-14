@@ -59,7 +59,15 @@ void map_initialize_system(iter* it) {
             1 + zoom->value * 2);
         // the land: one view, drawn round the player (map_view_system); the debug maps keep a piece a tunk
         if (!zox_dbg_maps) {
-            spawn_map_view(world, body, terrain, zoom->value, used_size, layer + 1, alpha->value);
+            const entity view = spawn_map_view(world, body, terrain, zoom->value, used_size, layer + 1, alpha->value);
+            // the big map pans and zooms (a pan view, ui elements2 fun/pan.c: right drag, the wheel), the minimap
+            //  stays on its player
+            if (zox_has(e, MenuMap)) {
+                zox_add(view, ListPannable);
+                zox_setv(view, ListZoom, 1);
+                zox_setv(view, ListScrollX, 0);
+                zox_setv(view, ListScrollY, 0);
+            }
         } else
         for (int x = -zoom->value; x <= zoom->value; x++)
         for (int y = -zoom->value; y <= zoom->value; y++)
@@ -97,7 +105,7 @@ void map_initialize_system(iter* it) {
             if (zox_valid(tunk)) {
                 zox_link(world, e2, TunkLink, tunk);
             }
-            zox_setv(e2, GenerateTexture, zox_generate_texture_run);
+            generate_begin(world, e2, zox_id(GenerateTunkTexture));
             zox_setv(e2, MapPiecePosition, grid_position);
             if (dbg_log >= 2) {
                 zox_log("   - Piece [%ix%i], Tunk [%ix%i], Layout [%ix%i]: %s",
@@ -138,7 +146,8 @@ void map_initialize_system(iter* it) {
                 arrow_outline);
             zox_set_unique_name(e3, "map_player_arrow");
             zox_add(e3, MapArrow);
-            zox_add(e3, ArrowTexture);
+            zox_add(e3, NodeGraphLinker);
+            zox_link(world, e3, NodeGraphLink, texture_graph_arrow);
             zox_setv(e3, Layer, layer + 2);
             zox_setv(e3, Rotation2, 0);
             zox_setv(e3, LocalRotation2, 0);
@@ -158,7 +167,8 @@ void map_initialize_system(iter* it) {
                 fill, outline);
             zox_set_unique_name(marker, "map_party_marker");
             zox_add(marker, MapMarker);
-            zox_add(marker, ArrowTexture);
+            zox_add(marker, NodeGraphLinker);
+            zox_link(world, marker, NodeGraphLink, texture_graph_arrow);
             zox_setv(marker, Layer, layer + 2);
             zox_setv(marker, Rotation2, 0);
             zox_setv(marker, LocalRotation2, 0);

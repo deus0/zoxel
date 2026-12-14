@@ -40,7 +40,7 @@ static byte zox_tst_window_stack_ready(ecs* world) {
             if (zox_getv(zox_tst_stack_windows[0], LocalScale1) != 1 ||
                 zox_getv(zox_tst_stack_windows[1], LocalScale1) != 1 ||
                 !zox_tst_ui_pointer_position(world, canvas, zox_tst_stack_buttons[1], &overlap) ||
-                !zox_tst_ui_pointer_position(world, canvas, rear_header, &header)) {
+                !zox_tst_ui_pointer_position(world, canvas, rear_header, &header) || !zox_tst_ui_drawn(world)) {
                 return 0;
             }
             header.x -= 48;

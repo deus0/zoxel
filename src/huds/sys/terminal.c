@@ -25,10 +25,8 @@ void player_terminal_system(iter* it) {
         entity keyboards[zox_children_capacity];
         uint length = zox_get_children_by_id(world, e, keyboards, zox_children_capacity, zox_id(Keyboard));
         for (uint j = 0; j < length; j++) {
-            entity e2 = keyboards[j];
-            if (zox_has(e2, Disabled)) {
-                continue;
-            }
+            // a Disabled one's too: XR's controllers keep the keyboard Disabled (device_switch_system)
+            const entity e2 = keyboards[j];
             toggle |= keyboard_key_pressed(world, e2, zox_key_back_quote);
             escape |= keyboard_key_pressed(world, e2, zox_key_escape);
             scroll += keyboard_key_pressed(world, e2, zox_key_up) - keyboard_key_pressed(world, e2, zox_key_down);

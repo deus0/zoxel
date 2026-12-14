@@ -66,8 +66,7 @@ void zox_systems_interaction(ecs* world) {
         [in] interactions.SelectState,
         [in] ui.ElementFillColor,
         [in] interactions.SelectedFillColor,
-        [out] textures.FillColor,
-        [out] textures.GenerateTexture,
+        [out] rendering.FillColor,
         [none] ui.Element
     );
     zox_system(
@@ -76,8 +75,7 @@ void zox_systems_interaction(ecs* world) {
         [in] interactions.SelectState,
         [in] ui.ElementOutlineColor,
         [in] interactions.SelectedOutlineColor,
-        [out] textures.OutlineColor,
-        [out] textures.GenerateTexture,
+        [out] rendering.OutlineColor,
         [none] ui.Element
     );
     // Active
@@ -86,8 +84,7 @@ void zox_systems_interaction(ecs* world) {
         [in] interactions.ActiveState,
         [in] ui.ElementOutlineColor,
         [in] interactions.ActiveColor,
-        [out] textures.OutlineColor,
-        [out] textures.GenerateTexture,
+        [out] rendering.OutlineColor,
         [none] ui.Element,
         [none] interactions.ActiveStateDirty
     );

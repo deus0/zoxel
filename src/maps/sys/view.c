@@ -9,6 +9,40 @@ static inline int map_floor_div(int a, int b) {
     return a >= 0 ? a / b : -((-a + b - 1) / b);
 }
 
+// what a map view shows: the block at its middle, blocks a texel and texels across
+//  - round the player, its blocks (texels x blocks a texel) as its map's zoom sets; a pan view (the big map,
+//    ListPannable: ui elements2 fun/pan.c) its scroll moves it off the player, its zoom shows its blocks / zoom, at the
+//    fewest blocks a texel that keep it to its texels (zoomed in: fewer, bigger texels)
+typedef struct {
+    int2 centre;
+    int blocks_per_texel;
+    int texels;
+} MapLook;
+
+MapLook map_view_look(int2 player, int blocks_per_texel, int texels, int2 view_size, float zoom, int2 scroll) {
+    const int blocks = int_max(1, (int) roundf(texels * blocks_per_texel / (zoom > 0 ? zoom : 1)));
+    const int bpt = int_max(1, (blocks + texels - 1) / int_max(1, texels));
+    const int shown = int_max(1, blocks / bpt);
+    const float ppt = view_size.x / (float) shown;      // pixels a texel
+    const int sx = zox_maps_flip_x ? -1 : 1, sz = zox_maps_flip_z ? -1 : 1;
+    // scrolled right shows what's right of the player, up what's up (pan_view_pan: content follows the pointer)
+    const int2 at = { player.x + (int) roundf(scroll.x / ppt) * bpt * sx, player.y + (int) roundf(-scroll.y / ppt) * bpt * sz };
+    return (MapLook) { { map_floor_div(at.x, bpt) * bpt, map_floor_div(at.y, bpt) * bpt }, bpt, shown };
+}
+
+// where a block is on a view (pixels from its middle): its player's arrow, the other players' markers; round player,
+//  or a pan view (the big map) as it was drawn, off the player
+float2 map_view_pixel(ecs* world, entity view, float2 block, float2 player) {
+    const int texels = zox_getv(view, TextureSize).x;
+    const byte drawn = zox_has(view, ListPannable) && zox_has(view, MapDrawnBlocks) && zox_getv(view, MapDrawnBlocks);
+    const int bpt = drawn ? zox_getv(view, MapDrawnBlocks) : zox_getv(view, MapBlocksPerTexel);
+    const float2 centre = drawn ? int2_to_float2(zox_getv(view, MapDrawnAt)) : player;
+    const float ppb = (zox_has(view, LayoutSize) ? zox_getv(view, LayoutSize).x : texels) / (float) int_max(1, texels * bpt);
+    return (float2) {
+        (block.x - centre.x) * ppb * (zox_maps_flip_x ? -1 : 1),
+        (block.y - centre.y) * ppb * (zox_maps_flip_z ? -1 : 1) };
+}
+
 // draws the view round block at, returns 1 if every tunk it shows had its colours
 byte draw_map_view(ecs* world, entity terrain, int2 at, int texels, int blocks_per_texel, TextureData* data, const color* old, int2 old_at) {
     const int tunk_length = octree_size(zox_getv(terrain, NodeDepth));
@@ -78,35 +112,39 @@ void map_view_system(iter* it) {
         if (!zox_valid(terrain) || !zox_valid(character) || !zox_has(terrain, TunkLinks)) {
             continue;
         }
+        const int texels_base = (2 * zox_getv(map, MapZoom) + 1) * octree_size(zox_getv(terrain, NodeDepth)) /
+            blocks_per_texel->value;
         const float scale = zox_getv(terrain, BlockScale);
         const float3 position = zox_getv(character, Position3D);
-        const int bpt = blocks_per_texel->value;
-        // the texel it's on: a block, floored to blocks per texel
-        const int2 texel = {
-            map_floor_div((int) floorf(position.x / scale), bpt),
-            map_floor_div((int) floorf(position.z / scale), bpt)
-        };
+        const int2 block = { (int) floorf(position.x / scale), (int) floorf(position.z / scale) };
+        const byte pans = zox_has(e, ListPannable);
+        const int2 view_size = zox_has(e, LayoutSize) ? zox_getv(e, LayoutSize) : int2_single(texels_base);
+        const MapLook look = map_view_look(block, blocks_per_texel->value, texels_base, view_size,
+            pans ? zox_getv(e, ListZoom) : 1, pans ? (int2) { zox_getv(e, ListScrollX), zox_getv(e, ListScrollY) } : int2_zero);
+        const int texels = look.texels;
         const int version = zox_has(terrain, TunkMapsVersion) ? zox_getv(terrain, TunkMapsVersion) : 0;
-        const byte moved = !int2_equals(texel, drawn_at->value) || version != drawn_version->value;
+        const byte zoomed = !zox_has(e, MapDrawnBlocks) || zox_getv(e, MapDrawnBlocks) != look.blocks_per_texel;
+        const byte moved = zoomed || !int2_equals(look.centre, drawn_at->value) || version != drawn_version->value;
         if (!moved && (drawn_whole->value || zox_current_time - drawn_time->value < map_view_retry)) {
             continue;
         }
-        const int tunk_length = octree_size(zox_getv(terrain, NodeDepth));
-        const int texels = (2 * zox_getv(map, MapZoom) + 1) * tunk_length / bpt;
         color* old = NULL;
         if (size->value.x == texels && data->length == texels * texels) {
-            old = malloc(sizeof(color) * data->length);
-            memcpy(old, data->value, sizeof(color) * data->length);
+            if (!zoomed) {
+                old = malloc(sizeof(color) * data->length);
+                memcpy(old, data->value, sizeof(color) * data->length);
+            }
         } else {
             size->value = int2_single(texels);
             resize_TextureData(data, texels * texels);
         }
-        drawn_whole->value = draw_map_view(world, terrain, int2_multiply1(texel, bpt), texels, bpt, data,
-            old, int2_multiply1(drawn_at->value, bpt));
+        drawn_whole->value = draw_map_view(world, terrain, look.centre, texels, look.blocks_per_texel, data, old,
+            drawn_at->value);
         if (old) {
             free(old);
         }
-        drawn_at->value = texel;
+        drawn_at->value = look.centre;
+        zox_setv(e, MapDrawnBlocks, look.blocks_per_texel);
         drawn_version->value = version;
         drawn_time->value = zox_current_time;
         zox_add(e, TextureDirty);

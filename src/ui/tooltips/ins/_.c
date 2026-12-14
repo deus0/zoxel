@@ -1,7 +1,3 @@
-color tooltip_fill = color_white;
-color tooltip_fillo = color_black;
-color tooltip_font_fill = color_black;
-color tooltip_font_fillo = color_white;
 
 entity spawn_tooltip(
     ecs *world,
@@ -31,11 +27,12 @@ entity spawn_tooltip(
         font_size,
         alignment,
         layer,
-        tooltip_fill,
-        tooltip_fillo,
-        tooltip_font_fill,
-        tooltip_font_fillo);
+        style_fill(world, zox_id(Tooltip)),
+        style_outline(world, zox_id(Tooltip)),
+        style_font(world, zox_id(Tooltip)),
+        style_font_outline(world, zox_id(Tooltip)));
     zox_name("tooltip");
+    link_element_style(world, e, zox_id(Tooltip));
     zox_setv(e, Invisible, 1);
     zox_setv(e, OutlineThickness, 0);
     if (zox_valid(device)) {

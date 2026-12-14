@@ -9,38 +9,28 @@ entity spawn_menu_start(
         return 0;
     }
     char* text = "Cube is End";
-    byte layer = 1;
     byte font_size = 18 * ui_scale;
     byte2 padding = (byte2) {
         8 * ui_scale,
         4 * ui_scale
     };
-    color fill = button_fill;
+    color fill = style_fill(world, zox_id(Button));
     fill.a = 177;
-    color outline = button_outline;
-    color font_fill = button_font_fill;
-    color font_outline = button_font_outline;
+    color outline = style_outline(world, zox_id(Button));
+    color font_fill = style_font(world, zox_id(Button));
+    color font_outline = style_font_outline(world, zox_id(Button));
     // 3D huds: the same label on a root ahead of the head (huds3_spawn_root), its 3D twin, a canvas3 its size
     entity parent = canvas;
     if (zox_huds3D) {
         const int2 size = { (int) strlen(text) * font_size + padding.x * 2, font_size + padding.y * 2 };
         parent = huds3_spawn_root(world, player, canvas, size, huds3_label_height);
     }
-    const entity label = spawn_label(
-        world,
-        prefab_label2t,
-        parent,
-        int2_zero,
-        float2_half,
-        padding,
-        text,
-        font_size,
-        zox_alignment_centre,
-        layer,
-        fill,
-        outline,
-        font_fill,
-        font_outline);
+    // a button: any input starts (device_mode_ui_system), a click on it too (a mouse, an XR hand's ray with no
+    //  controllers: no A, no device mode change)
+    const entity label = spawn_button(world, prefab_button, parent, text, int2_zero, int2_zero, float2_half,
+        zox_alignment_centre, font_size, padding, fill, outline, font_fill, font_outline).x;
+    zox_setv(label, ClickEvent, &button_event_menu_start);
+    link_element_style(world, label, zox_id(Button));
     const entity e = zox_huds3D ? parent : label;
     zox_set_unique_name(e, "menu_start_label");
     zox_add(e, MenuStart);

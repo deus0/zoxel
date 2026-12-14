@@ -170,3 +170,38 @@ void navigation_tabs_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(navigation_tabs_system);
+
+// a gamepad on a pan view (ui elements2 fun/pan.c) its selection is in: the right stick pans it, LT and RT zoom out and in
+void navigation_pan_view_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(Target);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(Target, target);
+        if (!zox_valid(target->value) || !navigator_in_gamepad_mode(world, e) || !get_pan_view(world, target->value)) {
+            continue;
+        }
+        float2 stick = float2_zero;
+        entity zevices[zox_children_capacity];
+        const uint count = zox_get_children(world, e, zevices, zox_children_capacity);
+        for (uint k = 0; k < count; k++) {
+            if (zox_has(zevices[k], ZeviceStick) && !zox_has(zevices[k], Disabled) && zox_has(zevices[k], DeviceButtonType) &&
+                zox_getv(zevices[k], DeviceButtonType) == zox_device_stick_right) {
+                stick = float2_add(stick, zox_getv(zevices[k], ZeviceStick));
+            }
+        }
+        if (float_abs(stick.x) <= ui_navigation_joystick_cutoff) {
+            stick.x = 0;
+        }
+        if (float_abs(stick.y) <= ui_navigation_joystick_cutoff) {
+            stick.y = 0;
+        }
+        const entity player = zox_get_parent(world, e);
+        const int zoom = player_button_pressed(world, player, zox_btn_rt) ? 1 :
+            (player_button_pressed(world, player, zox_btn_lt) ? -1 : 0);
+        pan_view_stick(world, target->value, stick, zoom, (float) zox_delta_time);
+    }
+    zox_sys_on_end();
+} zoxd_system(navigation_pan_view_system);

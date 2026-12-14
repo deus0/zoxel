@@ -1,10 +1,10 @@
 entity spawn_menubar(ecs* world, entity canvas, entity parent, int2 size, int2 position, float2 anchor) {
-    const entity bar = spawn_uic(world, prefab_frame, parent, anchor, position, size, size, frame_fill, frame_outline);
+    const entity bar = spawn_uic(world, prefab_frame, parent, anchor, position, size, size, style_fill(world, zox_id(Frame)), style_outline(world, zox_id(Frame)));
     zox_add(bar, Menubar);
     zox_add_ordered_children(bar);
     zox_set_link(world, bar, ItemListCanvas, canvas);
     if (!ui_is3D(world, parent)) {
-        zox_setv(bar, Layer, 32);
+        zox_setv(bar, Layer, menubar_layer);
     }
     return bar;
 }

@@ -18,12 +18,13 @@ entity spawn_toast(ecs* world, entity canvas, const char* text) {
     const int2 size = { (int) strlen(text) * font_size + padding.x * 2, font_size + padding.y * 2 };
     // under the hud along the top, over it (the overlay layer, its text above)
     const entity e = spawn_uic(world, prefab_element_frame, canvas, (float2) { 0.5f, 0.86f }, int2_zero, size, size,
-        header_fill, header_outline);
+        style_fill(world, zox_id(Header)), style_outline(world, zox_id(Header)));
+    link_element_style(world, e, zox_id(Header));
     zox_setv(e, Layer, get_game_overlay_layer());
     zox_set_unique_name(e, "toast");
     zox_add(e, Toast);
     const entity label = spawn_text(world, prefab_text, e, int2_zero, float2_half, font_size, zox_alignment_centre,
-        byte2_zero, text, header_font_fill, header_font_outline);
+        byte2_zero, text, style_font(world, zox_id(Header)), style_font_outline(world, zox_id(Header)));
     zox_setv(label, Layer, get_game_overlay_layer() + 1);
     ui_pop_in(world, e);
     delay_event(world, &toast_end, e, toast_seconds);

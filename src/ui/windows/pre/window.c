@@ -13,8 +13,8 @@ entity spawn_prefab_window_textured(ecs *world, entity prefab) {
     set_prefab_window(world, e);
     zox_add(e, FixToLayout);
     zox_setv(e, FrameCorner, default_window_corner);
-    zox_setv(e, FillColor, window_fill);
-    zox_setv(e, OutlineColor, window_outline);
+    zox_setv(e, FillColor, style_fill(world, zox_id(Window)));
+    zox_setv(e, OutlineColor, style_outline(world, zox_id(Window)));
     return e;
 }
 

@@ -1,3 +1,5 @@
+// its rectangle in canvas pixels: a 2D element's Position2 is in canvas heights off its centre, a 3D one's (layout3)
+//  a share of each side
 static int4 mask_rectangle(ecs* world, entity e, int2 canvas_size) {
     const float2 position = zox_getv(e, Position2);
     const int2 size = zox_getv(e, LayoutSize);
@@ -8,7 +10,7 @@ static int4 mask_rectangle(ecs* world, entity e, int2 canvas_size) {
     const float h = fabsf(size.y * scale.y) * 0.5f;
     const float half_width = fabsf(cosf(rotation)) * w + fabsf(sinf(rotation)) * h;
     const float half_height = fabsf(sinf(rotation)) * w + fabsf(cosf(rotation)) * h;
-    const float x = canvas_size.x * 0.5f + position.x * canvas_size.y;
+    const float x = canvas_size.x * 0.5f + position.x * (transform2_is3D(world, e) ? canvas_size.x : canvas_size.y);
     const float y = (position.y + 0.5f) * canvas_size.y;
     return (int4) { roundf(x - half_width), roundf(x + half_width),
         roundf(y - half_height), roundf(y + half_height) };

@@ -49,6 +49,7 @@ void import_maps(ecs* world) {
     zox_module(maps);
     zox_components_maps(world);
     zox_systems_maps(world);
+    zox_styles_maps(world);
     spawn_prefabs_maps(world);
     zox_events_maps(world);
     add_taskbar_button(world, (TaskbarData) {

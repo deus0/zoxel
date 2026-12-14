@@ -18,6 +18,6 @@ entity spawn_toggle(
     zox_add(e, Toggle);
     zox_setv(e, ActiveState, value);
     zox_add(e, ActiveStateDirty);
-    zox_setv(e, ActiveColor, button_outline_active);
+    zox_setv(e, ActiveColor, style_active(world, zox_id(Button)));
     return e;
 }

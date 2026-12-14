@@ -113,6 +113,7 @@ void on_randomise_new_realm_seed(ecs *world, ClickEventData event) {
     char text[16];
     snprintf(text, sizeof(text), "%u", seed);
     input_field_set_value(world, seed_field, text);
+    zox_setv(menu, Seed, seed);
     char* name = input_field_value(world, name_field);
     if (!strcmp(name, old_name)) {
         char new_name[realm_name_length];
@@ -186,6 +187,7 @@ entity spawn_menu_new_realm(
         elements_count,
         elements_count).x;
     zox_add(e, MenuNewRealm);
+    zox_setv(e, Seed, seed);    // the seed it shows: a game can preview its realm's look by it
     return e;
 }
 

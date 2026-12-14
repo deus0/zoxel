@@ -180,32 +180,21 @@ void element_navigation_system(iter* it) {
         }
         const byte sideways = float_abs(left_stick.x) > float_abs(left_stick.y);
         const float amount = sideways ? float_abs(left_stick.x) : float_abs(left_stick.y);
-        // If no input
+        // released (back near the middle, not only under the push's cutoff: a stick wobbling round it stepped twice):
+        //  its next push steps at once (timer < 0)
         if (amount <= restore_joystick_cutoff) {
-            timer->value = 0;
-            if (state->value) {
-                state->value = 0;
-                zox_log("Released Navigation");
-            }
+            timer->value = -1;
+            state->value = 0;
             continue;
         }
-        // if stops input
+        // waiting for the stick to be let go, as it was held when gamepad mode began
         if (state->value) {
-            // zox_log("Going Down Town %f : %i", left_stick.y, state->value);
-            // here we are waiting for gamepad to stop moving, as didn't start within gamepad mode
             continue;
         }
-        // If no input, reset timer
-        else if (amount < ui_navigation_joystick_cutoff) {
-            timer->value = 0;
-            continue;
+        if (timer->value > 0) {
+            timer->value = float_max(0, timer->value - delta_time);
         }
-        // If timer still cooling down, continue
-        else if (timer->value > 0) {
-            timer->value -= delta_time;
-            if (timer->value < 0) {
-                timer->value = 0;
-            }
+        if (amount < ui_navigation_joystick_cutoff || timer->value > 0) {
             continue;
         }
         if (dbg_log) {
@@ -264,11 +253,8 @@ void element_navigation_system(iter* it) {
                 e,
                 target);
             scroll_list_to_child(world, target);    // a list's hidden element scrolled into view (2D and 3D)
-            if (timer->value < -ui_navigation_timing / 2) {
-                timer->value = ui_navigation_timing;
-            } else {
-                timer->value += ui_navigation_timing;
-            }
+            // held, it repeats: later after the first step than between the rest
+            timer->value = timer->value < 0 ? ui_navigation_delay : ui_navigation_timing;
             if (dbg_log) {
                 zox_log("New Navigation Target UI [%s]",
                     zox_getn(target));

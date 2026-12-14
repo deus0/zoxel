@@ -21,11 +21,7 @@ void button_event_new_game(ecs *world, ClickEventData event) {
     if (!zox_valid(canvas)) {
         return;
     }
-    entity main_menu = zox_get_child_by_id(world, canvas, zox_id(MenuMain));
-    if (zox_valid(main_menu)) {
-        close_ui_related_tooltip(world, main_menu);
-        zox_delete(main_menu);
-    }
+    main_menu_leave(world, event);
     spawn_new_realm(world, player);
     // the new realm menu, 3D on 3D huds (spawn_window_list): its name and seed typed (todo: XR has no keyboard yet,
     //  Randomise and Enter work), or randomised

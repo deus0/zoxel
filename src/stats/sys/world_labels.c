@@ -7,10 +7,12 @@ const color label3D_font_color_outline = { 155, 12, 12, 0 };
 // name labels spawned a frame at most: a label is a glyph entity per letter, npcs streaming in together
 //  spawned their labels in one frame (lag spikes), the rest keep SpawnNameLabel for next frame
 #define name_labels_per_frame_max 3
-// name labels only near a player's camera (any player, local coop): shown within show, deleted past hide
-//  (a little further, so walking the edge doesn't spawn and delete them), far npcs carry no label trees
-float name_label_show_distance = 16.0f;
-float name_label_hide_distance = 20.0f;
+// name labels only near a player's camera (any player, local coop): spawned within show, deleted past hide
+//  (a little further, so walking the edge doesn't spawn and delete them), far npcs carry no label trees; each
+//  camera sees them whole to half a chunk, fading out by three quarters (DistanceFade)
+float name_label_show_distance = 12.0f;
+float name_label_hide_distance = 14.0f;
+#define name_label_fade ((float2) { 8, 12 })
 uint name_labels_frame = UINT32_MAX;
 uint name_labels_this_frame = 0;
 
@@ -31,8 +33,9 @@ void character_name_labels_system(iter* it) {
     color font_outline = (color) { 255, 255, 255, 233 };
     float ui_scale = zox_ui_scale3 * 1.6f   ;
     zox_sys_world();
-    // the players' cameras
+    // the players' cameras, and the characters seen from inside (first person, a headset): no label over their own heads
     float3 cameras[8];
+    entity inside[8];
     int cameras_count = 0;
     byte playing = 0;
     zox_sys_query();
@@ -44,6 +47,8 @@ void character_name_labels_system(iter* it) {
             playing |= game_state == zox_game_state_playing || game_state == zox_game_state_paused;
             const entity camera = zox_get_link(world, it2.entities[j], CameraLink);
             if (zox_valid(camera) && zox_has(camera, Position3D)) {
+                const byte first = zox_has(camera, CameraState) && zox_getv(camera, CameraState) == zox_camera_state_first_person;
+                inside[cameras_count] = first ? zox_get_link(world, it2.entities[j], CharacterLink) : 0;
                 cameras[cameras_count++] = zox_getv(camera, Position3D);
             }
         }
@@ -65,7 +70,9 @@ void character_name_labels_system(iter* it) {
             continue;
         }
         float closest = -1;
+        byte own = 0;
         for (int j = 0; j < cameras_count; j++) {
+            own |= inside[j] == e;
             const float distance = float3_distance(position->value, cameras[j]);
             if (closest < 0 || distance < closest) {
                 closest = distance;
@@ -73,12 +80,12 @@ void character_name_labels_system(iter* it) {
         }
         const entity label = zox_get_link(world, e, NameLabelLink);
         if (zox_valid(label)) {
-            if (closest < 0 || closest > name_label_hide_distance) {
+            if (own || closest < 0 || closest > name_label_hide_distance) {
                 zox_delete(label);
             }
             continue;
         }
-        if (closest < 0 || closest > name_label_show_distance) {
+        if (own || closest < 0 || closest > name_label_show_distance) {
             continue;
         }
         if (name_labels_this_frame >= name_labels_per_frame_max) {
@@ -93,7 +100,8 @@ void character_name_labels_system(iter* it) {
         char text[128];
         int souli = floorf(soul_value);
         // zox_log("+ soul [%i]", souli)
-        sprintf(text, "%s lvl %i", name->value, souli);
+        char shown[64];
+        snprintf(text, sizeof(text), "%s lvl %i", name_text(name->value, shown, sizeof(shown)), souli);
         entity2 e2 = spawn_label3(
             world, text,
             text3D_resolution,
@@ -105,6 +113,7 @@ void character_name_labels_system(iter* it) {
             e,
             name_trail_offset);
         zox_set_unique_name(e2.x, "name_label3");
+        zox_setv(e2.x, DistanceFade, name_label_fade);
         zox_setv(e2.y, OutlineThickness, 1);
         zox_link(world, e, ElementLinks, e2.x);
         zox_link(world, e, NameLabelLink, e2.x);

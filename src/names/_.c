@@ -1,6 +1,7 @@
 
 #include "com/_.c"
 #include "sys/_.c"
+#include "fun/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif

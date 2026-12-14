@@ -1,6 +1,7 @@
 #include "drag.c"
 #include "bar.c"
 #include "scrolling.c"
+#include "pan.c"
 #include "slide_event.c"
 #include "toggle_event.c"
 #include "toggle_state.c"
@@ -46,11 +47,36 @@ void zox_systems_elements2(ecs *world) {
         [none] !core.Disabled,
     );
     zox_system(
+        scrollview_stick_system,
+        zoxp_update,
+        [in] core.Target,
+        [none] inputs.ZevicePointer,
+        [none] !core.Disabled,
+    );
+    zox_filter(
+        pan_view_query,
+        [in] transforms2.Position2,
+        [in] layouts.LayoutSize,
+        [none] elements2.ListPannable,
+    );
+    zox_system_ctx(
+        pan_view_input_system,
+        zoxp_update,
+        pan_view_query,
+        [in] inputs.ZevicePointerRight,
+        [in] inputs.ZevicePointerPosition,
+        [in] inputs.ZevicePointerDelta,
+        [in] inputs.ZeviceWheel,
+        [in] core.Target,
+        [none] !core.Disabled,
+    );
+    zox_system(
         scrollbar_track_press_system,
         zoxp_update,
         [in] inputs.ZevicePointer,
         [in] inputs.ZevicePointerPosition,
         [in] core.Target,
+        [in] interactions.ClickingEntity,
         [none] !core.Disabled,
     );
     // make elements visible/invisible within list
@@ -104,9 +130,8 @@ void zox_systems_elements2(ecs *world) {
         [in] elements2.ToggleState,
         [in] elements2.ToggleStateDirty,
         [in] ui.ElementOutlineColor,
-        [out] textures.OutlineColor,
+        [out] rendering.OutlineColor,
         // [out] rendering.Brightness,
-        [out] textures.GenerateTexture,
         [none] Toggle
     );*/
 }

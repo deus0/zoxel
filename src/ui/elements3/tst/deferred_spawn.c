@@ -13,7 +13,7 @@ static byte zox_tst_ui3_deferred_ready(ecs* world) {
         zox_tst_check(!zox_has(canvas, Canvas3), "fixture spawned the canvas outside the deferred queue");
         frame = spawn_ui(world, prefab_frame, canvas, float2_half, int2_zero, size, size);
         button = spawn_button(world, prefab_button, frame, "Deferred", int2_zero, size, float2_half,
-            zox_alignment_centre, 12, byte2_single(2), button_fill, button_outline, color_white, color_black).x;
+            zox_alignment_centre, 12, byte2_single(2), style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), color_white, color_black).x;
         zox_defer_end();
         label = zox_get_child_by_id(world, button, zox_id(Text));
         zox_tst_check(zox_has(canvas, Canvas3), "merged canvas has no Canvas3");

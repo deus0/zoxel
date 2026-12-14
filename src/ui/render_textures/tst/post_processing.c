@@ -85,7 +85,8 @@ byte zox_tst_post_processing_ready(ecs* world) {
         zox_tst_pp_fixture(world, zox_tst_pp_camera);
         zox_tst_pp_window = zox_getv(main_app, WindowSize);
         zox_tst_pp_setting = zox_tst_pp_find_setting(world);
-        if (zox_tst_pp_frames < 10 || !zox_tst_pp_state(world, zox_tst_pp_initial)) {
+        // the menu's textures drawn (their graphs take a few frames: doc/plans/texture_nodes.md)
+        if (zox_tst_pp_frames < 10 || zox_count_types(Generating) || !zox_tst_pp_state(world, zox_tst_pp_initial)) {
             return 0;
         }
         zox_tst_check(zox_valid(zox_tst_pp_setting), "no PostProcessing setting");

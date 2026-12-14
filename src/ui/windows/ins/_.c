@@ -1,3 +1,4 @@
+#include "style.c"
 #include "close_button.c"
 #include "header.c"
 #include "resize.c"

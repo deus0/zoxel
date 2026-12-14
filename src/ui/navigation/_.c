@@ -6,6 +6,7 @@
 #include "sys/_.c"
 #ifdef zox_tests
 #include "tst/spatial.c"
+#include "tst/close_nav.c"
 #include "tst/selection.c"
 #endif
 

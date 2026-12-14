@@ -6,8 +6,7 @@ void menu_start_triggered(
 {
     entity start_menu = zox_get_link(world, player, MenuStart);
     if (!zox_valid(start_menu)) {
-        zox_loge("Start Menu not found on player");
-        return;
+        return;     // started already: a click on it is a device mode change too
     }
     zox_delete(start_menu);
     spawn_main_menu(

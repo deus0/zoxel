@@ -4,7 +4,41 @@
 //  - its elements come in tree order (a parent before its children), nearly layer order already: an insertion sort
 //  - a hidden element (Invisible) hides its children too, i.e. a scrolled list's rows (texts set their own
 //      Invisible when respawned)
+//  - the player's own (its menus, their tooltips, the actionbar, loading: a canvas3 under its 2D canvas) draw over the
+//      world, never hidden by it; those placed in it (name labels, speech, popups) hide behind walls: xr's eye render
+//      draws them apart (canvas3_pass), the world's, then the depth cleared, then the player's (Quest: the home's
+//      window drawn over the pause menu, its walls 0.7m away, the menu 1.2m)
 #define canvas3_elements_max 512
+byte canvas3_pass = 0;      // the canvases drawn: 0 all, 1 those in the world, 2 the player's
+
+// the player's own: a child of its 2D canvas (spawn_window, huds3_spawn_root)
+static inline byte canvas3_over_world(ecs* world, entity e) {
+    const entity parent = zox_get_parent(world, e);
+    return zox_valid(parent) && zox_has(parent, Canvas) && !zox_has(parent, Canvas3);
+}
+
+// its fade by the camera drawing it (DistanceFade: whole to x metres, gone at y), 1 without one: per camera, an eye's
+//  or a split screen's own, no state kept
+static inline float canvas3_alpha(ecs* world, entity e) {
+    if (!zox_has(e, DistanceFade) || !zox_valid(renderer_camera) || !zox_has(renderer_camera, Position3D)) {
+        return 1;
+    }
+    const float2 fade = zox_getv(e, DistanceFade);
+    const float distance = float3_distance(zox_getv(e, Position3D), zox_getv(renderer_camera, Position3D));
+    return clampf(1 - (distance - fade.x) / float_max(fade.y - fade.x, 0.001f), 0, 1);
+}
+
+// could it be in view (planes: the view's, planes_from_view_projection): a sphere round it, its canvas's half diagonal
+//  doubled and a margin (its elements can sit past its edges, a tooltip beside its window); those behind the view
+//  aren't gathered or drawn (an XR eye drew every name label and health bar round it, a Quest's frame time)
+#define canvas3_cull_margin 0.5f
+static inline byte canvas3_in_view(ecs* world, entity e, const plane* planes) {
+    const int2 size = zox_getv(e, LayoutSize);
+    const float3 scale = zox_has(e, Scale3) ? zox_getv(e, Scale3) : float3_single(zox_getv(e, Scale1));
+    const float width = size.y ? scale.x * size.x / size.y : scale.x;
+    const float radius = sqrtf(width * width + scale.y * scale.y) + canvas3_cull_margin;
+    return is_sphere_in_frustum(planes, float4x4_get_position(zox_getv(e, TransformMatrix)), radius);
+}
 
 // its shown elements under e, in tree order
 static inline int canvas3_gather(ecs* world, entity e, entity* elements, int count) {
@@ -30,10 +64,19 @@ void canvas3_render_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(Invisible);
     const MaterialTextured3D* attributes = NULL;
+    plane planes[6];
+    planes_from_view_projection(render_camera_matrix, planes);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Invisible, disabled);
-        if (disabled->value) {
+        if (disabled->value || (canvas3_pass && canvas3_over_world(world, e) != (canvas3_pass == 2))) {
+            continue;
+        }
+        if (!canvas3_in_view(world, e, planes)) {
+            continue;
+        }
+        const float alpha = canvas3_alpha(world, e);
+        if (alpha <= 0) {
             continue;
         }
         entity elements[canvas3_elements_max];
@@ -59,6 +102,7 @@ void canvas3_render_system(iter* it) {
         }
         float4x4 turn_matrix;
         const float4x4* turn = element3_billboard_turn(world, e, &turn_matrix) ? &turn_matrix : NULL;
+        element3_alpha = alpha;
         element3_draw_pass(attributes, 0);
         for (int a = 0; a < count; a++) {
             element3_draw(world, elements[a], attributes, turn);

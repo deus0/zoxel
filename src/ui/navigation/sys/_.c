@@ -9,6 +9,14 @@ void zox_systems_navigation(ecs* world) {
     zox_system(navigation_pending_clear_system, zoxp_remove, [none] ui.NavigationPending);
     // main thread: slide and tab events set settings and texts
     zox_system_1(
+        navigation_pan_view_system,
+        zoxp_spawn,
+        [in] core.Target,
+        [none] inputs.DeviceNavigator,
+        [none] !core.Disabled,
+        [none] ui.Navigator
+    );
+    zox_system_1(
         navigation_slider_system,
         zoxp_spawn,
         [in] core.Target,

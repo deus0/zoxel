@@ -17,7 +17,7 @@ static byte zox_tst_scroll_overlap_ready(ecs* world) {
                 { .text = "Third", .type = list_element_type_button },
                 { .text = "Fourth", .type = list_element_type_button }
             };
-            const SpawnList data = window_list_data(rows, 4, 2, 16, byte2_single(4));
+            const SpawnList data = window_list_data(world, rows, 4, 2, 16, byte2_single(4));
             const int2 size = { 192, 112 };
             for (int i = 0; i < 2; i++) {
                 const entity3 window = spawn_window(world, prefab_window, prefab_body, i ? "Front" : "Rear", canvas,

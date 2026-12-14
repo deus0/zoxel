@@ -63,8 +63,8 @@ entity spawn_menu_multiplayer(ecs* world, entity player, entity canvas, entity n
         const int2 position = { 0, -margin - i * (row_height + row_gap) - row_height / 2 };
         const entity2 row = spawn_button(world, prefab_button, e3.z, i == 0 ? "Looking for rooms..." : "", position,
             (int2) { int_min(row_size.x, body_size.x - margin * 2), row_height }, (float2) { 0.5f, 1 },
-            zox_alignment_centre, font_size, button_padding, button_fill, button_outline, button_font_fill,
-            button_font_outline);
+            zox_alignment_centre, font_size, button_padding, style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)),
+            style_font_outline(world, zox_id(Button)));
         zox_setv(row.x, ChildIndex, i);
         zox_setv(row.x, ClickEvent, &button_event_net_join_row);
         zox_set_unique_name(row.x, "net_room_row");
@@ -72,14 +72,14 @@ entity spawn_menu_multiplayer(ecs* world, entity player, entity canvas, entity n
     }
     // Back on the footer's left, Host on its right
     const entity2 back = spawn_button(world, prefab_button, footer, "Back", (int2) { footer_margin, 0 }, int2_zero,
-        (float2) { 0, 0.5f }, zox_alignment_left, font_size, button_padding, button_fill, button_outline,
-        button_font_fill, button_font_outline);
+        (float2) { 0, 0.5f }, zox_alignment_left, font_size, button_padding, style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)),
+        style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
     zox_setv(back.x, MeshAlignment, zox_alignment_left);
     zox_setv(back.x, ClickEvent, &button_event_net_back);
     zox_set_unique_name(back.x, "net_back");
     const entity2 host = spawn_button(world, prefab_button, footer, "Host", (int2) { -footer_margin, 0 }, int2_zero,
-        (float2) { 1, 0.5f }, zox_alignment_right, font_size, button_padding, button_fill, button_outline,
-        button_font_fill, button_font_outline);
+        (float2) { 1, 0.5f }, zox_alignment_right, font_size, button_padding, style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)),
+        style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
     zox_setv(host.x, MeshAlignment, zox_alignment_right);
     zox_setv(host.x, ClickEvent, &button_event_net_host);
     zox_set_unique_name(host.x, "net_host");
@@ -125,7 +125,7 @@ void button_event_menu_multiplayer(ecs* world, ClickEventData event) {
     if (!zox_valid(canvas)) {
         return;
     }
-    net_menu_close(world, canvas, zox_id(MenuMain));
+    main_menu_leave(world, event);
     spawn_menu_multiplayer(world, player, canvas, net_browse(world, player));
 }
 
@@ -271,7 +271,7 @@ void net_pause_label_event(iter* it) {
         }
         const byte font_size = zox_huds_element_font_size * ui_scale;
         const entity label = spawn_text(world, prefab_text, e, (int2) { 0, -font_size }, (float2) { 0.5f, 0 }, font_size,
-            zox_alignment_centre, byte2_single(2 * ui_scale), text, header_font_fill, header_font_outline);
+            zox_alignment_centre, byte2_single(2 * ui_scale), text, style_font(world, zox_id(Header)), style_font_outline(world, zox_id(Header)));
         zox_set_unique_name(label, "net_room_label");
         zox_add(label, NetRoomLabel);
     }

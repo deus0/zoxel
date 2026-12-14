@@ -216,7 +216,7 @@ void game_ui_shaders_ready_event(iter* it) {
 }
 
 // premade for games, on zox_game_boot: the first player's start menu, or a new realm with --autostart
-//  - tests that check the menus ignore --autostart
+//  - tests that check the menus ignore --autostart; a tool with neither has an empty canvas
 void spawn_boot_menu(ecs* world) {
     const entity player = zox_players[0];
     const entity canvas = zox_get_link(world, player, CanvasLink);
@@ -225,6 +225,8 @@ void spawn_boot_menu(ecs* world) {
     }
     if (zox_autostart && (!zox_tst_selected || !zox_tst_selected->menus)) {
         autostart_new_realm(world, player);
+    } else if (zox_tst_selected && zox_tst_selected->tool && !zox_tst_selected->menus) {
+        return;     // a tool (bsh/tools) not in a game nor its menus: its canvas empty, for its own views and labels
     } else {
         spawn_menu_start(world, player, canvas);
     }

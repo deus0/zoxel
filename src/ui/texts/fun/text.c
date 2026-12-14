@@ -121,11 +121,11 @@ static inline void set_entity_text_fill(
     while (zox_children_next(it2)) {
         for (int j = 0; j < it2.count; j++) {
             const entity glyph = it2.entities[j];
-            if (!zox_has(glyph, FillColor) || !zox_has(glyph, GenerateTexture)) {
+            if (!zox_has(glyph, FillColor) || !zox_has(glyph, GlyphIndex)) {
                 continue;
             }
             zox_setv(glyph, FillColor, fill);
-            zox_setv(glyph, GenerateTexture, zox_generate_texture_run);
+            texture_recolor(world, glyph);
         }
     }
 }

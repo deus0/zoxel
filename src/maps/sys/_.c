@@ -1,9 +1,10 @@
 #include "spawn.c"
 #include "update.c"
+#include "view.c"
 #include "arrow.c"
 #include "move.c"
-#include "view.c"
 #include "marker.c"
+#include "npc_marker.c"
 #include "tunk_texture.c"
 
 void zox_systems_maps(ecs* world) {
@@ -12,8 +13,8 @@ void zox_systems_maps(ecs* world) {
         zoxp_update,
         [out] textures.TextureData,
         [out] rendering.TextureSize,
-        [out] textures.GenerateTexture,
-        [none] tunks.TunkTexture
+        [none] tunks.TunkTexture,
+        [none] tunks.GenerateTunkTexture
     );
     zox_system_1(
         map_initialize_system,
@@ -51,10 +52,19 @@ void zox_systems_maps(ecs* world) {
         [out] transforms2.LocalRotation2,
         [none] maps.MapMarker
     );
+    zox_filter(npcs, [in] transforms3.Position3D, [none] ai.Npc);
+    zox_system_ctx_1(
+        map_npc_marker_system,
+        zoxp_spawn,
+        npcs,
+        [in] layouts.LayoutSize,
+        [none] maps.MapView
+    );
     zox_system(
         map_arrow_system,
         zoxp_update,
         [out] transforms2.LocalRotation2,
+        [out] layouts.LayoutPosition,
         [none] maps.MapArrow
     );
 }

@@ -1,5 +1,3 @@
-color icon_overlay_fill = { 191, 107, 6, 144 };
-color icon_overlay_outline = { 0, 0, 0, 144 };
 
 // List and tab visibility can change Invisible independently of whether the overlay is active.
 void set_icon_overlay_visible(ecs* world, entity overlay, byte shown) {
@@ -41,8 +39,8 @@ entity2 spawn_icon(
         icon_overlay_position,
         icon_overlay_size,
         icon_overlay_size,
-        icon_overlay_fill,
-        icon_overlay_outline);
+        style_fill(world, zox_id(IconOverlay)),
+        style_outline(world, zox_id(IconOverlay)));
     zox_set_unique_name(overlay, "icon_overlay");
     zox_add(overlay, IconOverlay);
     set_icon_overlay_visible(world, overlay, 0);

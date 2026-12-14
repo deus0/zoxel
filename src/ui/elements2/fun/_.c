@@ -7,3 +7,4 @@
 #include "scroll.c"
 #include "input.c"
 #include "virtual_list.c"
+#include "pan.c"

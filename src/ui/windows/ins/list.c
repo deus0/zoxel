@@ -80,9 +80,10 @@ static inline void window_list_fit(ecs* world, entity canvas, const char* header
         window_list_view_sizes(list_data, min_width, scrollbar_width, *scrollbar_visible, list_size, scrollview_size);
         *size = (int2) { int_max(scrollview_size->x, header_size.x), list_size->y };
     }
-    // and never taller: shows fewer elements at once (the list scrolls), at least one
+    // and never taller: shows fewer elements at once (the list scrolls), at least one; a 3D window isn't on its
+    //  canvas's screen (ahead of the player, ui_window3_pose): it shows them all (the realm window's Enter was clipped)
     const int max_height = zox_getv(canvas, LayoutSize).y - 2 * (int) (4 * ui_scale);
-    if (max_height > 0 && size->y + header_size.y > max_height && list_data->visible_count > 1) {
+    if (!zox_huds3D && max_height > 0 && size->y + header_size.y > max_height && list_data->visible_count > 1) {
         const int element_height = list_data->font_size + list_data->button_padding.y * 2;
         const int list_space = max_height - header_size.y - list_data->margins.y * 2 + list_data->padding.y;
         const int fit = int_max(1, list_space / (element_height + list_data->padding.y));
@@ -96,7 +97,7 @@ static inline void window_list_fit(ecs* world, entity canvas, const char* header
 }
 
 // a window list's list data: its elements and fonts, the paddings and margins every one has
-static inline SpawnList window_list_data(SpawnListElement* elements, byte count, byte visible_count, byte font_size,
+static inline SpawnList window_list_data(ecs* world, SpawnListElement* elements, byte count, byte visible_count, byte font_size,
     byte2 padding)
 {
     return (SpawnList) {
@@ -104,8 +105,8 @@ static inline SpawnList window_list_data(SpawnListElement* elements, byte count,
         .count = count,
         .elements = elements,
         .font_size = font_size,
-        .fill = window_fill,
-        .outline = window_outline,
+        .fill = style_fill(world, zox_id(Window)),
+        .outline = style_outline(world, zox_id(Window)),
         .button_padding = (byte2) { 8 * ui_scale, 4 * ui_scale },
         .padding = padding,
         .margins = (byte2) { 24 * ui_scale, 8 * ui_scale },
@@ -167,7 +168,7 @@ entity3 spawn_window_list_on(
     }
     const byte2 header_padding = (byte2) { 10 * ui_scale, 4 * ui_scale };
     const byte scrollbar_width = window_list_bar_width * ui_scale;     // drawn, the view scales it
-    SpawnList list_data = window_list_data(elements, elements_count, visible_count, list_font_size, padding);
+    SpawnList list_data = window_list_data(world, elements, elements_count, visible_count, list_font_size, padding);
     int2 list_size, scrollview_size, size;
     byte scrollbar_visible;
     window_list_fit(world, canvas, header, &header_font_size, header_padding, &list_data, min_width, scrollbar_width,
@@ -220,8 +221,8 @@ entity4 spawn_window_list_at(
     // # List #
     SpawnList list_data = (SpawnList) {
         .font_size = list_font_size,
-        .fill = window_fill,
-        .outline = window_outline,
+        .fill = style_fill(world, zox_id(Window)),
+        .outline = style_outline(world, zox_id(Window)),
         .button_padding = button_padding,
         .padding = padding,
         .margins = list_margins,

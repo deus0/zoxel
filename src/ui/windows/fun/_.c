@@ -6,6 +6,15 @@ static inline void window_dockable(ecs* world, entity window, entity header) {
     }
 }
 
+// a window with nothing else to select (a mug shot, a render): its close button is selectable, so a navigator lands
+//  on it (A closes it) rather than on nothing
+static inline void window_close_navigable(ecs* world, entity window) {
+    const entity close = zox_get_child_by_id_recursive(world, window, zox_id(CloseButton));
+    if (zox_valid(close)) {
+        zox_add(close, NavigationElement);
+    }
+}
+
 void raycaster_select_window_children(ecs *world, entity e, entity window) {
     iter it2 = zox_children(world, e);
     while (zox_children_next(it2)) {

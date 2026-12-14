@@ -24,6 +24,7 @@ void import_windows(ecs* world) {
     zox_components_windows(world);
     zox_systems_windows(world);
     zox_events_windows(world);
+    zox_styles_windows(world);
     spawn_prefabs_windows(world);
 #ifdef zox_tests
     zox_tsts_windows();

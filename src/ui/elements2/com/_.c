@@ -2,6 +2,8 @@
 // Most
 zox_tag(Label);
 zox_tag(Button);
+zox_tag(ButtonDisabled);    // a button that can't be clicked, its style (a list's disabled rows)
+zox_tag(ElementHandle);     // a slider's or scrollbar's handle, its style
 zox_tag(Elementbar);
 zox_tag(BarFront);
 zox_tag(DragResizes);
@@ -41,7 +43,17 @@ zox_tag(ItemListDisabled);
 zoxc_byte(ItemListChecked);
 zox_tag(ItemListTick);
 zox_tag(Menu);
+zox_tag(ContextMenu);    // a right click's menu: deleted once it closes (ins/context_menu.c)
 zox_tag(Menubar);
+// Pan views (fun/pan.c): a freeform list right dragged to pan, its wheel zooms everything in it
+zox_tag(ListPannable);
+zoxc_float(ListZoom);
+zox_tag(PanDraggerLink);    // the pointer zevice right dragging it
+zoxc_int4(PanBase);         // in a pan view at zoom 1: an element's LayoutPosition and LayoutSize, a line's ends
+zoxc_int2(PanFontSize);     // in a pan view at zoom 1: a fitted text's TextFitFontSize and TextFitWidth
+zox_tag(PanFixedSize);      // in a pan view: only its place zooms, it and its insides keep their size (a menu)
+zoxc_int(PanMoved);         // how far its right drag has moved: a right click released without moving opens its menu
+zoxc_int2(PanMenuPoint);        // a pan view's last right click (its RightClick, Clicker the player), at zoom 1
 
 void zox_components_elements2(ecs *world) {
     zox_components_virtual_list(world);
@@ -55,9 +67,20 @@ void zox_components_elements2(ecs *world) {
     zoxd_byte(ItemListChecked);
     zoxd_tag(ItemListTick);
     zoxd_tag(Menu);
+    zoxd_tag(ContextMenu);
     zoxd_tag(Menubar);
+    zoxd_tag(ListPannable);
+    zoxd_float(ListZoom);
+    zoxd_nf_link(PanDraggerLink);
+    zoxd_int4(PanBase);
+    zoxd_int2(PanFontSize);
+    zoxd_tag(PanFixedSize);
+    zoxd_int(PanMoved);
+    zoxd_int2(PanMenuPoint);
     zoxd_tag(Label);
     zoxd_tag(Button);
+    zoxd_tag(ButtonDisabled);
+    zoxd_tag(ElementHandle);
     zoxd_tag(Icon);
     zoxd_tag(Frame);
     zoxd_tag(IconOverlay);

@@ -19,6 +19,7 @@ void import_elements2(ecs* world) {
     zox_components_elements2(world);
     zox_systems_elements2(world);
     zox_events_elements2(world);
+    zox_styles_elements2(world);
     spawn_prefabs_elements2(world);
     spawn_fold_arrow_textures(world);
 #ifdef zox_tests

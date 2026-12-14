@@ -227,7 +227,101 @@ void zox_tst_navigator_grid_check(ecs* world) {
         zox_tst_nav2_grid_down, 1 + columns);
 }
 
+// tst: navigator_shift_pointer, RT steps the game menus only for a player navigating (a DeviceNavigator): an XR hand's
+//  ray, its navigator off, clicks with its trigger instead (navigator_shift_system)
+//  - a taskbar with one frame, its ui open: RT moves into it (navigator_opened); without the navigator it doesn't
+static byte zox_tst_navigator_shift_pointer_ready(ecs* world) {
+    (void) world;
+    return 1;
+}
+
+static void zox_tst_navigator_shift_pointer_check(ecs* world) {
+    const entity canvas = zox_new();
+    const entity menu = zox_new();
+    zox_add(menu, MenuMain);
+    zox_set_parent(world, menu, canvas);
+    const entity taskbar = zox_new();
+    zox_add(taskbar, Taskbar);
+    zox_set_parent(world, taskbar, canvas);
+    const entity body = zox_new();
+    zox_add(body, WindowBody);
+    zox_set_parent(world, body, taskbar);
+    const entity frame = zox_new();
+    zox_setv(frame, TaskbarWindowID, zox_id(MenuMain));
+    zox_setv(frame, ChildIndex, 0);
+    zox_setv(frame, ActiveState, 1);
+    zox_set_parent(world, frame, body);
+    const entity player = zox_new();
+    zox_add(player, Player);
+    zox_setv(player, DeviceMode, zox_device_mode_gamepad);
+    zox_setv(player, PlayerState, zox_player_state_paused);
+    zox_set_link(world, player, CanvasLink, canvas);
+    const entity hand = zox_new();
+    zox_add(hand, Device);
+    zox_setv(hand, Target, 0);
+    zox_set_parent(world, hand, player);
+    const entity rt = zox_new();
+    zox_setv(rt, DeviceButtonType, zox_btn_rt);
+    byte pressed = 0;
+    devices_set_pressed_this_frame(&pressed, 1);
+    zox_setv(rt, ZeviceButton, pressed);
+    zox_set_parent(world, rt, hand);
+    navigator_opened = 0;
+    zox_run(world, zox_id(navigator_shift_system));
+    zox_tst_check(!navigator_opened, "a pointer's RT (no navigator) stepped the game menus");
+    zox_add(hand, DeviceNavigator);
+    zox_run(world, zox_id(navigator_shift_system));
+    zox_tst_check(navigator_opened == menu, "a navigator's RT didn't step into the open ui");
+    navigator_opened = 0;
+    zox_delete(player);
+    zox_delete(canvas);
+}
+
+// tst: navigator_skip, the game menus' first ui that doesn't open (the mirror before its character's mesh is made:
+//  the 2D navigator test's Y opened nothing, and RT kept on at it) is passed for the next (navigator_open_first)
+static entity zox_tst_navigator_skip_spawn(ecs* world, entity player) {
+    (void) world;
+    (void) player;
+    return 0;
+}
+
+static byte zox_tst_navigator_skip_ready(ecs* world) {
+    (void) world;
+    return 1;
+}
+
+static void zox_tst_navigator_skip_check(ecs* world) {
+    const entity canvas = zox_new();
+    const entity menu = zox_new();
+    zox_add(menu, MenuMain);
+    zox_set_parent(world, menu, canvas);
+    const entity taskbar = zox_new();
+    zox_add(taskbar, Taskbar);
+    zox_set_parent(world, taskbar, canvas);
+    const entity body = zox_new();
+    zox_add(body, WindowBody);
+    zox_set_parent(world, body, taskbar);
+    for (int i = 0; i < 2; i++) {
+        const entity frame = zox_new();
+        zox_setv(frame, TaskbarWindowID, i ? zox_id(MenuMain) : zox_id(MenuMirror));
+        zox_setv(frame, SpawnWindowEvent, &zox_tst_navigator_skip_spawn);
+        zox_setv(frame, ChildIndex, i);
+        zox_setv(frame, ActiveState, i);
+        zox_set_parent(world, frame, body);
+    }
+    const entity player = zox_new();
+    zox_set_link(world, player, CanvasLink, canvas);
+    navigator_opened = 0;
+    navigator_open_first(world, player);
+    zox_tst_check(navigator_opened == menu, "the first ui didn't open and the next wasn't moved into");
+    navigator_opened = 0;
+    zox_delete(player);
+    zox_delete(canvas);
+}
+
 void zox_tsts_navigator(ecs* world) {
+    zox_tst_add("navigator_skip", zox_tst_navigator_skip_ready, zox_tst_navigator_skip_check, 10);
+    zox_tst_add("navigator_shift_pointer", zox_tst_navigator_shift_pointer_ready, zox_tst_navigator_shift_pointer_check, 10);
     zox_tst_add("navigator_grid", zox_tst_navigator_grid_ready, zox_tst_navigator_grid_check, 120);
     zox_tst_huds_set_app("navigator_grid");
     // before the main thread readers in zoxp_spawn (navigator_shift_system), no merge between them: it writes in

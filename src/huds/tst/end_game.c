@@ -24,6 +24,7 @@ double zox_tst_end_game_play_start = 0;
 
 void zox_tst_end_game_setup() {
     nomusic = 1;    // the menu theme's changing notes otherwise move the heap between rounds
+    main_menu_odd_labels = 0;   // 1 in 10 menus had 8 more glyphs, read as 24 gpu buffers and 8 textures leaked
 }
 
 typedef struct {
@@ -42,6 +43,23 @@ int zox_tst_end_game_alive_count = 0;
 static int zox_tst_entity_compare(const void* a, const void* b) {
     const entity x = *(const entity*) a, y = *(const entity*) b;
     return x < y ? -1 : (x > y);
+}
+
+// what the counts leave out: ui (the main menu's labels are random), what deletes itself (debug lines, menu fades),
+//  the menu's music (its notes grow as it plays: 800 then 804, +4 read as a leak); each once (a glyph is an element
+//  too, taken off twice the count went down by a label's letters)
+static inline byte zox_tst_end_game_left_out(ecs* world, entity e) {
+    return zox_has(e, Element) || zox_has(e, GlyphIndex) || zox_has(e, DestroyInTime) || zox_has(e, AnimationTarget) ||
+        zox_has(e, Note);
+}
+
+static inline int zox_tst_end_game_entities(ecs* world) {
+    const ecs_entities_t all = ecs_get_entities(world);
+    int count = 0;
+    for (int i = 0; i < all.alive_count; i++) {
+        count += !zox_tst_end_game_left_out(world, all.ids[i]);
+    }
+    return count;
 }
 
 // keeps the entities alive now, the next round's are compared with them
@@ -75,8 +93,7 @@ static inline void zox_tst_end_game_log_leaks(ecs* world) {
         if (bsearch(&e, zox_tst_end_game_alive, zox_tst_end_game_alive_count, sizeof(entity), zox_tst_entity_compare)) {
             continue;
         }
-        // what the counts leave out (ui, what deletes itself)
-        if (zox_has(e, Element) || zox_has(e, GlyphIndex) || zox_has(e, DestroyInTime) || zox_has(e, AnimationTarget)) {
+        if (zox_tst_end_game_left_out(world, e)) {
             continue;
         }
         // its name without the id, and its type
@@ -146,11 +163,7 @@ static inline double zox_tst_resident_mb() {
 static inline ZoxTstEndGameCounts zox_tst_end_game_count(ecs* world, entity canvas, const char* when) {
     (void) canvas;
     const ZoxTstEndGameCounts counts = {
-        // not ui (the main menu's labels are random, a glyph each letter), nor what deletes itself (debug
-        //  lines, menu fades)
-        //  - nor the menu's music: its notes grow as it plays (800 then 804, +4 read as a leak)
-        .entities = ecs_get_entities(world).alive_count - zox_count_types(Element) - zox_count_types(GlyphIndex) -
-            zox_count_types(DestroyInTime) - zox_count_types(AnimationTarget) - zox_count_types(Note),
+        .entities = zox_tst_end_game_entities(world),
         .buffers = zox_gpu_buffers_live,
         .textures = zox_gpu_textures_live,
         .memory_mb = zox_tst_resident_mb(),

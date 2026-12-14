@@ -168,7 +168,24 @@ void list_render_dirty_system(iter* it) {
         entity children[layouts2_children_capacity + 1];
         const uint children_count = get_list_children_ordered(world, e, children, layouts2_children_capacity + virtual);
         if (zox_valid(scrollview)) {
-            if (zox_has(e, ListFreeform)) {
+            if (zox_has(e, ListPannable)) {
+                // a pan view pans freely (fun/pan.c): no bars, nothing clamps its scroll to its contents
+                for (int b = 0; b < 2; b++) {
+                    const entity bar = zox_get_child_by_id(world, scrollview, b ? zox_id(HorizontalScrollbar) : zox_id(Scrollbar));
+                    const entity handle = zox_valid(bar) ? zox_get_child_by_id(world, bar, zox_id(ScrollbarHandle)) : 0;
+                    if (zox_valid(bar) && !zox_getv(bar, Invisible)) {
+                        zox_setv(bar, Invisible, 1);
+                    }
+                    if (zox_valid(handle) && !zox_getv(handle, Invisible)) {
+                        zox_setv(handle, Invisible, 1);
+                    }
+                }
+                // all of it shown, its Mask clips it (not rows by ListStart and ListVisible)
+                for (uint k = 0; k < children_count; k++) {
+                    set_children_render_disabled(world, children[k], hidden);
+                }
+                continue;
+            } else if (zox_has(e, ListFreeform)) {
                 update_freeform_scrollbars(world, scrollview, e, children, children_count, hidden);
             } else {
                 update_horizontal_scrollbar(world, scrollview, e, children, children_count, hidden);

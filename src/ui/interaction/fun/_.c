@@ -1,3 +1,4 @@
+#include "style.c"
 void clear_hold_effect(ecs* world, entity e) {
     const entity effect = zox_has(e, HoldEffectLink) ? zox_getv(e, HoldEffectLink) : 0;
     if (!zox_valid(effect)) {

@@ -1,3 +1,12 @@
+// a player navigating its uis by stick or dpad: gamepad mode and a navigator on (an XR hand's DeviceNavigator is off in
+//  its pointer mode); a mouse or a pointer clicks instead. Its actionbar's hidden in its menus, shown with its inventory,
+//  no taskbar frame (doc/design/ui.md), LT and RT step its menus
+byte player_navigates_uis(ecs* world, entity player) {
+    entity navigators[1];
+    return zox_valid(player) && zox_has(player, DeviceMode) && zox_getv(player, DeviceMode) == zox_device_mode_gamepad &&
+        zox_get_children_by_id(world, player, navigators, 1, zox_id(DeviceNavigator));
+}
+
 // nested function (GCC extension)
 void on_closed_taskbar_window(
     ecs *world,

@@ -10,8 +10,8 @@ entity3 spawn_frame(
     byte font_size,
     byte index)
 {
-    color fill = frame_fill;
-    color outline = frame_outline;
+    color fill = style_fill(world, zox_id(Frame));
+    color outline = style_outline(world, zox_id(Frame));
     entity e = spawn_uic(
         world,
         prefab,

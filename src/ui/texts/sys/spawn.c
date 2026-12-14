@@ -86,8 +86,24 @@ void glyph_spawn_system(iter* it) {
             }
         } else if (new_length > old_length) {
             // NOTE: Glyph Data Index just removes new lines out of the data
+            // the indices missing: glyphs deleted this frame (text_fit_system's new font size) still count, only the
+            //  last ones respawned (a seed's first digit was lost once its '_' shrank its font)
+            byte present[new_length];
+            memset(present, 0, new_length);
+            iter it2 = zox_children(world, e);
+            while (zox_children_next(it2)) {
+                for (int j = 0; j < it2.count; j++) {
+                    const entity e2 = it2.entities[j];
+                    if (zox_has(e2, Glyph) && zox_has(e2, ChildIndex) && zox_getv(e2, ChildIndex) < new_length) {
+                        present[zox_getv(e2, ChildIndex)] = 1;
+                    }
+                }
+            }
             byte centred = zox_has(e, CentredGlyph);
-            for (uint j = old_length; j < new_length; j++) {
+            for (uint j = 0; j < new_length; j++) {
+                if (present[j]) {
+                    continue;
+                }
                 byte zigel = calculate_zigel_index(text_data->value, text_data->length, j);
                 uint child_index = j;
                 entity e2 = spawn_zigel(

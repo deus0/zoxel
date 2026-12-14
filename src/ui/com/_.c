@@ -1,3 +1,4 @@
+#include "style.c"
 // Core Elements
 zox_tag(Element);
 zox_tag(Element2D);
@@ -12,6 +13,8 @@ zoxc_color(ElementOutlineColor);
 zox_tag(CanvasOverlay);
 // Navigating
 zox_tag(NavigationElement);
+zox_tag(NavigationStart);         // the element a new window's navigation begins on, else its first
+zox_tag(NavigationAside);         // a window opened beside another (the actionbar with the inventory): no selection begins in it
 zox_tag(NavigationPending);       // a new window awaiting initial navigator selection
 zoxc_byte(NavigatorState);
 zoxc_double(NavigatorTimer);
@@ -50,6 +53,8 @@ void zox_components_elements(ecs *world) {
     zoxd_color(ElementOutlineColor);
     // Navigation
     zoxd_tag(NavigationElement);
+    zoxd_tag(NavigationStart);
+    zoxd_tag(NavigationAside);
     zoxd_nf_tag(NavigationPending);
     zoxd_double(NavigatorTimer);
     zoxd_byte(NavigatorState);

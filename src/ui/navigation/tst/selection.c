@@ -1,4 +1,5 @@
 // tst: navigation_begin, enabling a navigator selects the open window's first NavigationElement without another input
+//  - a window opened after selects its NavigationStart, not its first element (a menu back on the button it was left by)
 //  - a generic two-button window on the standalone UI canvas, no game or dialogue flow
 //  - run: bash bsh/tst.sh navigation_begin
 static entity zox_tst_navigation_pad = 0;
@@ -24,10 +25,10 @@ static byte zox_tst_navigation_begin_ready(ecs* world) {
         const entity3 window = spawn_window_grid(world, prefab_window, canvas, "Navigation", int2_zero,
             (int2) { 160, 80 }, float2_half, 8, byte2_single(4), NULL);
         zox_tst_navigation_first = spawn_button(world, prefab_button, window.z, "First", int2_zero, int2_single(32),
-            float2_half, zox_alignment_centre, 8, byte2_single(4), button_fill, button_outline, button_font_fill,
-            button_font_outline).x;
+            float2_half, zox_alignment_centre, 8, byte2_single(4), style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)),
+            style_font_outline(world, zox_id(Button))).x;
         spawn_button(world, prefab_button, window.z, "Second", int2_zero, int2_single(32), float2_half,
-            zox_alignment_centre, 8, byte2_single(4), button_fill, button_outline, button_font_fill, button_font_outline);
+            zox_alignment_centre, 8, byte2_single(4), style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
         zox_add(zox_tst_navigation_pad, Navigator);
         stage = 1;
         return 0;
@@ -39,9 +40,13 @@ static byte zox_tst_navigation_begin_ready(ecs* world) {
             const entity canvas = zox_get_parent_by_id(world, zox_tst_navigation_first, zox_id(Canvas));
             const entity3 window = spawn_window_grid(world, prefab_window, canvas, "Second window", int2_zero,
                 (int2) { 160, 80 }, float2_half, 8, byte2_single(4), NULL);
-            zox_tst_navigation_second = spawn_button(world, prefab_button, window.z, "New selection", int2_zero, int2_single(32),
-                float2_half, zox_alignment_centre, 8, byte2_single(4), button_fill, button_outline, button_font_fill,
-                button_font_outline).x;
+            for (byte k = 0; k < 2; k++) {
+                zox_tst_navigation_second = spawn_button(world, prefab_button, window.z, k ? "New selection" : "Above it",
+                    int2_zero, int2_single(32), float2_half, zox_alignment_centre, 8, byte2_single(4),
+                    style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)),
+                    style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button))).x;
+            }
+            zox_add(zox_tst_navigation_second, NavigationStart);
             stage = 2;
         }
         return 0;
@@ -82,6 +87,7 @@ static void zox_tst_navigation_slider_check(ecs* world) {
 }
 
 // tst: navigation_cancel, a selected window's navigation close button responds to a gamepad's B release
+//  - while a field's edited, B ends its editing instead
 static void zox_tst_navigation_cancel_check(ecs* world) {
     const entity canvas = zox_new();
     zox_add(canvas, Canvas);
@@ -109,6 +115,9 @@ static void zox_tst_navigation_cancel_check(ecs* world) {
     byte released = 0;
     devices_set_released_this_frame(&released, 1);
     zox_setv(button, ZeviceButton, released);
+    input_field_focus = close;     // a field being edited: B ends its editing, the window stays
+    zox_run(world, zox_id(cancel_menu_system));
+    zox_tst_check(zox_valid(window) && !input_field_focus, "B while editing a field didn't only end its editing");
     zox_run(world, zox_id(cancel_menu_system));
     zox_tst_check(!zox_valid(window), "B didn't close the selected button's window");
     zox_delete(player);
@@ -118,9 +127,14 @@ static void zox_tst_navigation_cancel_check(ecs* world) {
 static void zox_tsts_navigation() {
     zox_tst_add("navigation_cancel", zox_tst_navigation_spatial_ready, zox_tst_navigation_cancel_check, 10);
     zox_tst_add("navigation_slider", zox_tst_navigation_spatial_ready, zox_tst_navigation_slider_check, 10);
+    zox_tst_add("navigation_repeat", zox_tst_navigation_spatial_ready, zox_tst_navigation_repeat_check, 10);
     zox_tst_add("navigation_scroll", zox_tst_navigation_spatial_ready, zox_tst_navigation_scroll_check, 10);
     zox_tst_add("navigation_begin", zox_tst_navigation_begin_ready, zox_tst_navigation_begin_check, 20);
     zox_tst_set_setup("navigation_begin", NULL, 1);
+    zox_tst_add("window_close_navigable", zox_tst_window_close_navigable_ready, zox_tst_ui_fixture_check, 10);
+    zox_tst_set_setup("window_close_navigable", NULL, 1);
     zox_tst_add("navigation_spatial", zox_tst_navigation_spatial_ready, zox_tst_navigation_spatial_check, 20);
+    zox_tst_add("navigation_pan_view", zox_tst_navigation_spatial_ready, zox_tst_navigation_pan_view_check, 10);
+    zox_tst_set_setup("navigation_pan_view", NULL, 1);
     zox_tst_set_setup("navigation_spatial", NULL, 1);
 }

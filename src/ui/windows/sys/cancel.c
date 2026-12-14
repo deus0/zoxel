@@ -44,8 +44,10 @@ void cancel_menu_system(iter* it) {
             }
         }
         // released
-        if (is_cancel) {
-            // zox_log("Canceling Menu [%s]", zox_get_name(menu));
+        // B ends a field's editing, as escape does (input_field_system), not its window
+        if (is_cancel && zox_valid(input_field_focus)) {
+            input_field_unfocus(world);
+        } else if (is_cancel) {
             entity player = zox_get_parent(world, device);
             // clicked state?
             if (dbg_log) {

@@ -25,11 +25,26 @@ byte item_list_is_open(ecs* world, entity list) {
     return popup && !zox_getv(popup, Invisible);
 }
 
-static void item_list_close(ecs* world, entity list) {
+// a closed context menu, gone the next frame (its item's ClickEvent runs after the item closes it)
+static void context_menu_delete_delayed(ecs* world, entity menu) {
+    if (zox_valid(menu)) {
+        zox_delete(menu);
+    }
+}
+
+// its popup hidden (a context menu's deleted)
+static void item_list_hide(ecs* world, entity list) {
     const entity popup = item_list_popup(world, list);
     if (popup) {
         set_children_render_disabled(world, popup, 1);
     }
+    if (zox_has(list, ContextMenu)) {
+        delay_event(world, &context_menu_delete_delayed, list, 0);
+    }
+}
+
+static void item_list_close(ecs* world, entity list) {
+    item_list_hide(world, list);
     const entity canvas = zox_get_link(world, list, ItemListCanvas);
     if (canvas && zox_get_link(world, canvas, OpenItemList) == list) {
         zox_set_link(world, canvas, OpenItemList, 0);
@@ -44,10 +59,7 @@ static void item_list_open(ecs* world, entity list) {
     const entity canvas = zox_get_link(world, list, ItemListCanvas);
     const entity previous = zox_get_link(world, canvas, OpenItemList);
     if (previous && previous != list) {
-        const entity previous_popup = item_list_popup(world, previous);
-        if (previous_popup) {
-            set_children_render_disabled(world, previous_popup, 1);
-        }
+        item_list_hide(world, previous);
     }
     set_children_render_disabled(world, popup, 0);
     zox_set_link(world, canvas, OpenItemList, list);
@@ -77,7 +89,7 @@ static entity2 spawn_item_list_button(ecs* world, entity prefab, entity parent, 
     int2 position, int2 size, float2 anchor, byte font, byte layer, byte alignment)
 {
     const entity2 button = spawn_button(world, prefab, parent, label, position, size, anchor,
-        alignment, font, byte2_single(alignment == zox_alignment_left ? 4 : 0), button_fill, button_outline, button_font_fill, button_font_outline);
+        alignment, font, byte2_single(alignment == zox_alignment_left ? 4 : 0), style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
     zox_add(button.y, TextLabel);
     if (alignment == zox_alignment_left) {
         zox_setv(button.y, Anchor, float2_left);    // its text from the button's left edge, not its centre

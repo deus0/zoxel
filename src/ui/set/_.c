@@ -1,7 +1,6 @@
 // TODO: Scale UI based on screen size
 float ui_scale = 1;
 byte keyboard_navigation_mode = 0;
-color active_outline = (color) { 100, 222, 150, 155 };
 #include "animations.c"
 #include "buttons.c"
 #include "icons.c"

@@ -43,7 +43,7 @@ static byte zox_tst_ui_mask_ready(ecs* world) {
             CanvasViewport viewport;
             if (!get_canvas_viewport(world, canvas, &viewport) || !get_layout_clip(world, nested_child) ||
                 !get_layout_clip(world, wide) || !zox_getv(nested, Position2).x ||
-                !zox_getv(wide, TextureGPULink) || !zox_getv(underneath, TextureGPULink)) {
+                !zox_getv(wide, TextureGPULink) || !zox_getv(underneath, TextureGPULink) || !zox_tst_ui_drawn(world)) {
                 return 0;
             }
             const int4 bounds = zox_tst_mask_bounds(world, &viewport, mask);

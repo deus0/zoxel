@@ -1,5 +1,3 @@
-color handle_outline = color_white;
-color handle_fill = color_black;
 
 entity spawn_handle(
     ecs* world,

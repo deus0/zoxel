@@ -19,19 +19,12 @@ entity3 spawn_window_footer(
     entity* footer)
 {
     entity3 output;
-    color fill = window_fill;
-    color outline = window_outline;
+    color fill = style_fill(world, zox_id(Window));
+    color outline = style_outline(world, zox_id(Window));
     const byte is3D = zox_huds3D;
     entity e;
     if (is3D) {
-        float3 position3 = float3_zero;
-        float4 rotation3 = quaternion_identity;
-        e = spawn_canvas3(world, prefab_canvas3, position3, 1, body_size);
-        if (ui_window3_pose) {
-            ui_window3_pose(world, e, parent, anchor, &position3, &rotation3);
-        }
-        zox_setv(e, Position3D, position3);
-        zox_setv(e, Rotation3D, rotation3);
+        e = spawn_canvas3(world, prefab_canvas3, float3_zero, 1, body_size);   // placed once its size is known, below
         zox_add(e, Window);
         zox_add(e, PreInitialize);  // as a 2D window's: its spawn systems run (Initialize next: a map's, a taskbar's link)
         zox_set_parent(world, e, parent);   // its close button as a 2D one's: a gamepad's B clicks it (cancel_menu_system)
@@ -45,8 +38,6 @@ entity3 spawn_window_footer(
     // NOTE: Header Anchored to top of window
     {
         byte is_close_button = on_closed != NULL;
-        color header_font_fill = header_font_fill;
-        color header_font_outline = header_font_outline;
         if (header == NULL || header[0] == '\0') {
             header_font_size = 0;
         }
@@ -98,15 +89,17 @@ entity3 spawn_window_footer(
             outline);
         zox_set_unique_name(body, "body");
         zox_add(body, WindowBody);  // a grid's too (prefab_grid): window_layout fits it
+        link_element_style(world, body, zox_id(Window));
         output.z = body;
     }
     // its footer, under its body
     if (footer_height) {
         const int2 footer_size = { body_size.x, footer_height };
         const entity e2 = spawn_uic(world, prefab_element_frame, e, (float2) { 0.5f, 0 }, (int2) { 0, footer_height / 2 },
-            footer_size, footer_size, footer_fill, footer_outline);
+            footer_size, footer_size, style_fill(world, zox_id(WindowFooter)), style_outline(world, zox_id(WindowFooter)));
         zox_set_unique_name(e2, "footer");
         zox_add(e2, WindowFooter);
+        link_element_style(world, e2, zox_id(WindowFooter));
         if (footer) {
             *footer = e2;
         }
@@ -116,7 +109,7 @@ entity3 spawn_window_footer(
     size.y += header_height + footer_height;
     if (is3D) {
         // its own tooltip (a 2D canvas has one for all): its uis link to it as a 2D canvas's do (the nearest Canvas),
-        //  shown under the selected one (tooltip3_follow_system)
+        //  shown beside it at the selected one's height (tooltip3_follow_system)
         if (zox_valid(ui_window3_tooltip_prefab)) {
             const entity tooltip = spawn_tooltip(world, ui_window3_tooltip_prefab, e, 0, 0);
             zox_add(tooltip, DisableParentTransform);
@@ -124,8 +117,17 @@ entity3 spawn_window_footer(
             zox_setv(tooltip, MeshAlignment, zox_alignment_centre);
             zox_setv(tooltip, TextAlignment, zox_alignment_centre);
         }
+        // ahead of the player, its height in metres (the pose may shrink it to fit between the huds)
+        float height = size.y * ui_window3_metres_per_pixel / (ui_scale > 0 ? ui_scale : 1);
+        float3 position3 = float3_zero;
+        float4 rotation3 = quaternion_identity;
+        if (ui_window3_pose) {
+            ui_window3_pose(world, e, parent, anchor, &height, &position3, &rotation3);
+        }
+        zox_setv(e, Position3D, position3);
+        zox_setv(e, Rotation3D, rotation3);
         zox_setv(e, LayoutSize, size);
-        zox_setv(e, Scale1, size.y * ui_window3_metres_per_pixel / (ui_scale > 0 ? ui_scale : 1));
+        zox_setv(e, Scale1, height);
         return output;
     }
     // NOTE: [0,1] => [-0.5, +0.5]
@@ -190,8 +192,8 @@ entity2 spawn_window_old(
             .font_resolution = window_data.header_font_size, // header_font_resolution,
             .font_thickness = header_font_thickness_s,
             .font_outline_thickness = header_fonto_thickness_s,
-            .font_fill_color = header_font_fill,
-            .font_outline_color = header_font_outline,
+            .font_fill_color = style_font(world, zox_id(Header)),
+            .font_outline_color = style_font_outline(world, zox_id(Header)),
             .margins = window_data.header_padding,
         };
         header = spawn_header_old(

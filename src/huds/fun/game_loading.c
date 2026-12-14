@@ -6,10 +6,6 @@ void button_event_continue_game(ecs *world, ClickEventData event) {
     if (!zox_valid(canvas)) {
         return;
     }
-    entity main_menu = zox_get_child_by_id(world, canvas, zox_id(MenuMain));
-    if (zox_valid(main_menu)) {
-        close_ui_related_tooltip(world, main_menu);
-        zox_delete(main_menu);
-    }
+    main_menu_leave(world, event);
     spawn_menu_load(world, player);
 }

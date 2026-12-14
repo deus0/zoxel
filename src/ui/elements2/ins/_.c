@@ -1,3 +1,4 @@
+#include "style.c"
 #include "image.c"
 #include "button_icon.c"
 #include "fold_arrow.c"
@@ -16,4 +17,5 @@
 #include "dropdown.c"
 #include "menu.c"
 #include "menubar.c"
+#include "context_menu.c"
 #include "overlay.c"

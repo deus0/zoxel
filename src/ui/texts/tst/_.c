@@ -32,6 +32,19 @@ static inline void zox_tst_text_for_step(int step, char* buffer, int size) {
     }
 }
 
+// a text's glyphs all drawn (their glyph graph's stack run: a few frames past a budget)
+byte zox_tst_text_drawn(ecs* world, entity text) {
+    byte drawn = 1;
+    iter it = zox_children(world, text);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            drawn &= !zox_has(e, Glyph) || (!texture_generating(world, e) && zox_get(e, TextureData)->length);
+        }
+    }
+    return drawn;
+}
+
 // checks the text's glyphs against its TextData, one check per step so a broken text doesn't spam
 void zox_tst_text_verify(ecs* world, entity text, const char* label) {
     const TextData* data = zox_get(text, TextData);
@@ -68,7 +81,7 @@ void zox_tst_text_verify(ecs* world, entity text, const char* label) {
                     child_index, convert_to_ascii(glyph), convert_to_ascii(character));
                 continue;
             }
-            if (!zox_get(e2, TextureData)->length || zox_getv(e2, GenerateTexture) != zox_generate_texture_end) {
+            if (!zox_get(e2, TextureData)->length || texture_generating(world, e2)) {
                 if (!errors++) snprintf(first_error, sizeof(first_error), "glyph [%u] [%c] has no finished font texture",
                     child_index, convert_to_ascii(character));
                 continue;
@@ -109,7 +122,9 @@ byte zox_tst_text_order_ready(ecs* world) {
     }
     zox_tst_waiting = "the text animation steps to finish";
     zox_tst_text_frames++;
-    if (zox_tst_text_frames < zox_tst_text_settle_frames) {
+    // settled, its glyphs drawn (a frame or two after they're made: their stacks run as Generate's active)
+    if (zox_tst_text_frames < zox_tst_text_settle_frames ||
+        (!zox_tst_text_drawn(world, zox_tst_text) && zox_tst_text_frames < 60)) {
         return 0;
     }
     char text[128];
@@ -324,10 +339,50 @@ void zox_tst_ui_scale_check(ecs* world) {
     zox_tst_check(!zox_valid(zox_tst_scale_text), "it wasn't deleted after popping out");
 }
 
+// tst: text_fit_grow, a fitted text grown past its width the frame its glyphs update (an input field's '_' added):
+//  its font shrinks (text_fit_system deletes its glyphs) as glyph_spawn_system grows it; every glyph's back after
+//  (a seed's first digit was lost: the deleted glyphs still counted, only the new last one spawned)
+//  - run: bash bsh/tst.sh text_fit_grow
+entity zox_tst_fit_text = 0;
+int zox_tst_fit_frames = 0;
+
+byte zox_tst_text_fit_grow_ready(ecs* world) {
+    if (!zox_valid(zox_tst_fit_text)) {
+        zox_tst_waiting = "a player with a canvas";
+        const entity canvas = zox_valid(dbg_player) ? zox_get_link(world, dbg_player, CanvasLink) : 0;
+        if (!zox_valid(canvas)) {
+            return 0;
+        }
+        zox_tst_fit_text = spawn_text(world, prefab_text, canvas, int2_zero, float2_half, 24, zox_alignment_centre,
+            (byte2) { 4, 4 }, "0123456789", color_white, color_black);
+        zox_add(zox_tst_fit_text, TextFit);
+        zox_setv(zox_tst_fit_text, TextFitFontSize, 24);
+        zox_setv(zox_tst_fit_text, TextFitWidth, 10 * 24 + 8);
+        return 0;
+    }
+    zox_tst_waiting = "the grown text to settle";
+    if (++zox_tst_fit_frames == 4) {
+        set_zext(zox_getm(zox_tst_fit_text, TextData), "0123456789_");
+        zox_add(zox_tst_fit_text, Update);
+    }
+    return zox_tst_fit_frames >= 10;
+}
+
+void zox_tst_text_fit_grow_check(ecs* world) {
+    zox_tst_check(zox_getv(zox_tst_fit_text, TextFontSize) < 24, "the grown text's font didn't shrink to fit");
+    zox_tst_text_verify(world, zox_tst_fit_text, "0123456789_");
+}
+
+#include "recolor.c"
+
 void zox_tsts_texts() {
+    zox_tst_add("text_recolor", zox_tst_text_recolor_ready, zox_tst_text_recolor_check, 30);
+    zox_tst_set_setup("text_recolor", zox_tst_text_recolor_setup, 1);
     zox_tst_add("text_data", zox_tst_text_data_ready, zox_tst_text_data_check, 30);
     zox_tst_add("text_order", zox_tst_text_order_ready, zox_tst_text_order_check, 60);
     zox_tst_set_setup("text_order", zox_tst_ui_setup_or(NULL), 1);
+    zox_tst_add("text_fit_grow", zox_tst_text_fit_grow_ready, zox_tst_text_fit_grow_check, 30);
+    zox_tst_set_setup("text_fit_grow", zox_tst_ui_setup_or(NULL), 1);
     zox_tst_add("ui_scale", zox_tst_ui_scale_ready, zox_tst_ui_scale_check, 60);
     zox_tst_set_setup("ui_scale", zox_tst_ui_setup_or(NULL), 1);
 }

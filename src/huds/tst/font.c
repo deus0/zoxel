@@ -23,7 +23,7 @@ byte zox_tst_font_glyphs_ready(ecs* world) {
         zox_delete(main_menu);
         zox_tst_font_label = spawn_label(world, prefab_label2t, canvas, int2_zero, float2_half, byte2_single(8),
             "gqypj aod", 48, zox_alignment_centre, 200,
-            button_fill, button_outline, button_font_fill, button_font_outline);
+            style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
         zox_tst_font_stage = 1;
         zox_tst_font_frames = 0;
         return 0;

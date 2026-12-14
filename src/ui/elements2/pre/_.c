@@ -46,7 +46,7 @@ void spawn_prefabs_elements2(ecs *world) {
     // icons
     prefab_icon = spawn_prefab_icon(world, prefab_element);
     prefab_frame = spawn_prefab_frame(world, prefab_element_frame);
-    prefab_frame_selectable = spawn_prefab_frame_toggleable(world, prefab_frame, default_outline_color_frame, button_outline_active);
+    prefab_frame_selectable = spawn_prefab_frame_toggleable(world, prefab_frame, default_outline_color_frame, style_active(world, zox_id(Button)));
     // handles
     prefab_handle = spawn_prefab_handle(world, prefab_clickable);
     prefab_slider = spawn_prefab_slider(world, prefab_element_frame);

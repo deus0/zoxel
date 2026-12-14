@@ -18,6 +18,7 @@
 #include "font.c"
 #include "crosshair.c"
 #include "realm_info.c"
+#include "datagrid_empty.c"
 
 #include "navigator.c"
 #include "taskbar.c"
@@ -28,6 +29,7 @@
 
 #include "game_log.c"
 #include "terminal.c"
+#include "window_fit3.c"
 
 void zox_tsts_huds(ecs* world) {
     zox_tsts_load_bar(world);
@@ -60,6 +62,7 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_set_setup("split_screen_game", zox_tst_split_screen_game_setup, 1);
 #endif
     zox_tsts_game_log(world);
+    zox_tsts_window_fit3();
     zox_tst_add("mouse_click", zox_tst_mouse_click_ready, zox_tst_mouse_click_check, 60);
     zox_tst_huds_set_app("mouse_click");
     zox_tst_add("mouse_leave", zox_tst_mouse_leave_ready, zox_tst_mouse_leave_check, 60);
@@ -100,5 +103,7 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("crosshair_scale", zox_tst_crosshair_ready, zox_tst_crosshair_check, 30);    // headless: its tweens run by hand
     zox_tst_add("realm_info", zox_tst_realm_info_ready, zox_tst_realm_info_check, 60);
     zox_tst_huds_set_app("realm_info");
+    zox_tst_add("datagrid_empty", zox_tst_datagrid_empty_ready, zox_tst_datagrid_empty_check, 30);
+    zox_tst_huds_set_app("datagrid_empty");
     zox_tsts_navigator(world);
 }

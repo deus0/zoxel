@@ -21,8 +21,8 @@ entity spawn_close_button(
         },
         .button = {
             .prefab_text = prefab_text,
-            .fill = close_button_fill,
-            .outline = close_button_outline,
+            .fill = style_fill(world, zox_id(CloseButton)),
+            .outline = style_outline(world, zox_id(CloseButton)),
         },
         .zext = {
             .alignment = alignment,
@@ -32,8 +32,8 @@ entity spawn_close_button(
             .margins = byte2_single(padding),
             .font_thickness = font_thickness,
             .font_outline_thickness = fonto_thickness,
-            .font_fill_color = close_button_font_fill,
-            .font_outline_color = close_button_font_outline
+            .font_fill_color = style_font(world, zox_id(CloseButton)),
+            .font_outline_color = style_font_outline(world, zox_id(CloseButton))
         },
     };
     entity e = spawn_button_old(
@@ -44,6 +44,7 @@ entity spawn_close_button(
         button_data.zext,
         button_data.button);
     zox_set_unique_name(e, "close_button");
+    link_element_style(world, e, zox_id(CloseButton));
     zox_setv(e, MeshAlignment, alignment);
     if (on_click.value) {
         zox_setv(e, ClickEvent, on_click.value);

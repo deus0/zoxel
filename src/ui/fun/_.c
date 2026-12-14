@@ -1,3 +1,4 @@
+#include "style.c"
 #include "prefab3.c"
 #include "anchor.c"
 #include "canvas.c"

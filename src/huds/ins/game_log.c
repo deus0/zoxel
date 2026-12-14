@@ -67,12 +67,13 @@ entity game_log(ecs* world, entity player, const char* text) {
     // its left edge at the margin (an element's position is its middle)
     const int2 position = { margin + size.x / 2, bottom + size.y / 2 };
     const entity e = spawn_uic(world, prefab_element_frame, canvas, float2_zero, position, size, size,
-        header_fill, header_outline);
+        style_fill(world, zox_id(Header)), style_outline(world, zox_id(Header)));
+    link_element_style(world, e, zox_id(Header));
     zox_setv(e, Layer, get_game_overlay_layer());
     zox_set_unique_name(e, "game_log_line");
     zox_add(e, GameLogLine);
     const entity label = spawn_text(world, prefab_text, e, int2_zero, float2_half, font_size, zox_alignment_centre,
-        byte2_zero, text, header_font_fill, header_font_outline);
+        byte2_zero, text, style_font(world, zox_id(Header)), style_font_outline(world, zox_id(Header)));
     zox_setv(label, Layer, get_game_overlay_layer() + 1);
     delay_event(world, &game_log_end, e, game_log_seconds);
     return e;

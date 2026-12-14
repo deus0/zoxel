@@ -1,6 +1,17 @@
-// the other players on a map (MapMarker, its PlayerLink theirs): where they are from the map's player, a block as
-//  the map's view draws it (its texels flipped as maps are, zox_maps_flip_x and z), turned as they face (as the
-//  map's arrow); off the map, on its edge the way they are
+// where a character is on a map's view from its player's (world positions), in pixels from its middle (map_view_pixel)
+float2 map_view_offset(ecs* world, entity view, entity terrain, float3 from, float3 to) {
+    const float scale = zox_getv(terrain, BlockScale);
+    return map_view_pixel(world, view, (float2) { to.x / scale, to.z / scale }, (float2) { from.x / scale, from.z / scale });
+}
+
+// a marker's character: another player's (its PlayerLink), or an npc (its CharacterLink)
+static inline entity map_marker_character(ecs* world, entity marker) {
+    const entity player = zox_get_link(world, marker, PlayerLink);
+    return zox_valid(player) ? zox_get_link(world, player, CharacterLink) : zox_get_link(world, marker, CharacterLink);
+}
+
+// the markers on a map (MapMarker): where their characters are from the map's player; off the map, on its edge the
+//  way they are; another player's turned as they face (as the map's arrow)
 void map_marker_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -17,29 +28,20 @@ void map_marker_system(iter* it) {
         const entity map = zox_valid(body) ? zox_get_parent(world, body) : 0;
         const entity view = zox_valid(body) ? zox_get_child_by_id(world, body, zox_id(MapView)) : 0;
         const entity player = zox_valid(map) ? zox_get_link(world, map, PlayerLink) : 0;
-        const entity other = zox_get_link(world, e, PlayerLink);
         const entity character = zox_valid(player) ? zox_get_link(world, player, CharacterLink) : 0;
-        const entity other_character = zox_valid(other) ? zox_get_link(world, other, CharacterLink) : 0;
+        const entity other_character = map_marker_character(world, e);
         const entity terrain = zox_valid(map) ? zox_get_link(world, map, TerrainLink) : 0;
         if (!zox_valid(view) || !zox_valid(character) || !zox_valid(other_character) || !zox_valid(terrain)) {
             continue;
         }
-        // pixels a block: the view's size over the blocks it shows
-        const int2 view_size = zox_getv(view, LayoutSize);
-        const int texels = zox_getv(view, TextureSize).x;
-        const int blocks = texels * zox_getv(view, MapBlocksPerTexel);
-        if (blocks <= 0) {
+        // where they are on the view as it was drawn (a panned, zoomed big map too: map_view_pixel)
+        if (zox_getv(view, TextureSize).x <= 0) {
             continue;
         }
-        const float pixels_per_block = (float) view_size.x / blocks;
-        const float scale = zox_getv(terrain, BlockScale);
-        const float3 a = zox_getv(character, Position3D);
-        const float3 b = zox_getv(other_character, Position3D);
-        // a texel's row up the screen is along z (its sign flipped as the view draws it)
-        float2 at = {
-            (b.x - a.x) / scale * pixels_per_block * (zox_maps_flip_x ? -1 : 1),
-            (b.z - a.z) / scale * pixels_per_block * (zox_maps_flip_z ? -1 : 1) };
+        float2 at = map_view_offset(world, view, terrain, zox_getv(character, Position3D),
+            zox_getv(other_character, Position3D));
         // off the map: on its edge, the way they are
+        const int2 view_size = zox_getv(view, LayoutSize);
         const float2 half = { view_size.x / 2.0f - marker_size->value.x / 2.0f, view_size.y / 2.0f - marker_size->value.y / 2.0f };
         const float fit = fminf(at.x != 0 ? half.x / fabsf(at.x) : 1e9f, at.y != 0 ? half.y / fabsf(at.y) : 1e9f);
         if (fit < 1) {
@@ -49,6 +51,9 @@ void map_marker_system(iter* it) {
         const int2 next = { (int) roundf(at.x), (int) roundf(at.y) };
         if (!int2_equals(position->value, next)) {
             position->value = next;
+        }
+        if (!zox_valid(zox_get_link(world, e, PlayerLink))) {
+            continue;
         }
         float3 euler = quaternion_to_euler(zox_getv(other_character, Rotation3D));
         if (zox_maps_flip_z) {

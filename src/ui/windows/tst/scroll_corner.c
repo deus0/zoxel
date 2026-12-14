@@ -11,7 +11,7 @@ static void zox_tst_window_scrollbar_fit_check(ecs* world) {
         rows[i].text = "Realm";
     }
     for (byte count = 1; count <= 5; count += 4) {
-        SpawnList data = window_list_data(rows, count, 4, 16, byte2_single(4));
+        SpawnList data = window_list_data(world, rows, count, 4, 16, byte2_single(4));
         int2 list_size, view_size, window_size;
         byte visible;
         byte header_size = 16;
@@ -43,7 +43,7 @@ static byte zox_tst_scroll_corner_ready(ecs* world) {
             { .text = "Seventh", .type = list_element_type_button },
             { .text = "Eighth", .type = list_element_type_button }
         };
-        const SpawnList data = window_list_data(rows, 8, 2, 16, byte2_single(4));
+        const SpawnList data = window_list_data(world, rows, 8, 2, 16, byte2_single(4));
         const int2 size = { 160, 112 };
         const entity3 window = spawn_window(world, prefab_window, prefab_body, "Corner", canvas,
             int2_zero, size, float2_half, 12, byte2_single(4), NULL);

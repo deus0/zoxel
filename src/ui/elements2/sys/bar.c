@@ -30,7 +30,7 @@ void elementbar_system(iter* it) {
             }
             continue;
         }
-        if (zox_has(frontbar, GenerateTexture) && zox_getv(frontbar, GenerateTexture)) {
+        if (texture_generating(world, frontbar)) {
             if (dbg_log >= 2) {
                 zox_log("Frontbar [%s] busy", zox_getn(e));
             }

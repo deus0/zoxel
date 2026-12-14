@@ -122,7 +122,7 @@ entity spawn_window_tab_strip(ecs* world, entity window, entity body, int width,
     const byte2 padding = window_tab_padding;
     const int2 strip_size = { width, height };
     const entity strip = spawn_uic(world, prefab_element_frame, body, (float2) { 0.5f, 1 },
-        (int2) { 0, -height / 2 }, strip_size, strip_size, window_fill, window_outline);
+        (int2) { 0, -height / 2 }, strip_size, strip_size, style_fill(world, zox_id(Window)), style_outline(world, zox_id(Window)));
     zox_set_unique_name(strip, "tabs");
     zox_add(strip, ActiveSingle);
     zox_set(strip, ClickEvent, { on_tab.value });
@@ -134,8 +134,8 @@ entity spawn_window_tab_strip(ecs* world, entity window, entity body, int width,
     const byte font = window_tabs_spread(width, count, characters, full, padding, centres, widths);
     for (byte t = 0; t < count; t++) {
         const entity2 button = spawn_button(world, prefab_button, strip, names[t], (int2) { centres[t], 0 },
-            int2_zero, (float2) { 0, 0.5f }, zox_alignment_centre, font, padding, button_fill,
-            button_outline, button_font_fill, button_font_outline);
+            int2_zero, (float2) { 0, 0.5f }, zox_alignment_centre, font, padding, style_fill(world, zox_id(Button)),
+            style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
         zox_add(button.y, TextFit);
         zox_add(button.y, TextFitParent);
         zox_setv(button.y, TextFitFontSize, full);
@@ -144,7 +144,7 @@ entity spawn_window_tab_strip(ecs* world, entity window, entity body, int width,
         zox_setv(button.x, ClickEvent, &on_click_window_tab);
         zox_set(button.x, Target, { views[t] });
         zox_setv(button.x, ChildIndex, t);
-        zox_set(button.x, ActiveColor, { button_outline_active });
+        zox_set(button.x, ActiveColor, { style_active(world, zox_id(Button)) });
         zox_set(button.x, ActiveState, { t == active });
         if (t == active) {
             zox_add(button.x, ActiveStateDirty);
@@ -210,7 +210,7 @@ entity2 spawn_window_tabs(
         byte visible = int_min(visible_count, int_max(1, tab_counts[t]));
         int2 tab_size;
         for (;;) {
-            lists[t] = window_list_data(tab_elements[t], tab_counts[t], visible, list_font_size, padding);
+            lists[t] = window_list_data(world, tab_elements[t], tab_counts[t], visible, list_font_size, padding);
             window_list_fit(world, canvas, header, &header_font_size, header_padding, &lists[t], 0, scrollbar_width,
                 &list_sizes[t], &scrollview_sizes[t], &scrollbars[t], &tab_size);
             if (visible <= 1 || list_sizes[t].y <= max_list_height) {

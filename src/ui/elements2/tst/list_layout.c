@@ -5,6 +5,7 @@
 //  - before: only a list scrolling sideways (ListScrollX) placed again when a row resized, so a row sized after the
 //      list's one layout stayed where it spawned (the main menu's buttons on top of each other); antitest: the second
 //      wait times out
+//  - its third row a label: not a NavigationElement (the realm window's Name and Seed stopped the stick)
 //  - run: bash bsh/tst.sh list_layout
 #define zox_tst_list_layout_rows 4
 
@@ -35,7 +36,7 @@ static byte zox_tst_list_layout_ready(ecs* world) {
                 return 0;
             }
             const LayoutParentData root = { .e = canvas };
-            SpawnListElement elements[] = { { .text = "New Game" }, { .text = "Options" }, { .text = "Credits" },
+            SpawnListElement elements[] = { { .text = "New Game" }, { .text = "Options" }, { .text = "Credits", .type = list_element_type_label },
                 { .text = "Exit" } };
             list = spawn_list(world, root, root,
                 (ElementSpawnData) { .prefab = prefab_list, .anchor = float2_half, .size = { 200, 200 } },
@@ -43,6 +44,9 @@ static byte zox_tst_list_layout_ready(ecs* world) {
                     .visible_count = zox_tst_list_layout_rows, .font_size = 12, .margins = { 4, 4 },
                     .padding = { 6, 6 }, .button_padding = { 4, 4 } },
                 zox_alignment_centre, rows);
+            // a label row is laid out as a button, but the navigator passes over it
+            zox_tst_check(!zox_has(rows[2], NavigationElement) && zox_has(rows[3], NavigationElement),
+                "the label row is navigable, or the button after it isn't");
             break;
         }
         case 1:

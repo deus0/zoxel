@@ -41,8 +41,8 @@ entity2 spawn_slider(
         handle_position,
         handle_size,
         float2_half,
-        handle_fill,
-        handle_outline,
+        style_fill(world, zox_id(ElementHandle)),
+        style_outline(world, zox_id(ElementHandle)),
         0);
     zox_set(handle, SlideBounds, { slider_data.bounds });
     zox_set_parent_non_fragment(world, handle, e);

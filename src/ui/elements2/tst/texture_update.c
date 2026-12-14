@@ -30,12 +30,13 @@ static byte zox_tst_texture_update_ready(ecs* world) {
         if (zox_tst_texture_canvas) {
             zox_tst_texture_button = zox_tst_ui_color_button(world, zox_tst_texture_canvas, int2_zero, float2_half,
                 zox_tst_ui_red, NULL);
+            zox_remove(zox_tst_texture_button, TextureMask);    // its own pixels, uploaded as they are
         }
         return 0;
     }
     if (zox_tst_texture_step == 0) {
         if (!zox_getv(zox_tst_texture_button, TextureGPULink) || zox_has(zox_tst_texture_button, TextureDirty) ||
-            !zox_get(zox_tst_texture_button, TextureData)->length ||
+            !zox_get(zox_tst_texture_button, TextureData)->length || !zox_tst_ui_drawn(world) ||
             !zox_tst_ui_pointer_position(world, zox_tst_texture_canvas, zox_tst_texture_button, &zox_tst_texture_point))
         {
             return 0;

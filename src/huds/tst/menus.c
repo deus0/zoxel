@@ -1,5 +1,6 @@
 // tst: menu_flow, walks the menus like a player, from the start menu into a game and back out
 //  - start > main > options > back > main > new game > enter realm > playing
+//  - back from options, the main menu's navigation begins on Options (NavigationStart)
 //  - pause > return to game > pause > end game > main menu > new game > playing again
 //  - each step: exactly one menu is open, the last one was closed, and the mouse lock suits it
 //      (unlocked in menus and paused, locked while playing)
@@ -68,15 +69,6 @@ static inline byte zox_tst_menu_settled(ecs* world, entity canvas, entity menu, 
     return zox_tst_ui_settled(world, canvas, list ? list : menu, settle) || frames >= 120;
 }
 
-// the main menu, pressing any key on the start menu first, like a player
-entity zox_tst_main_menu(ecs* world, entity player, entity canvas) {
-    if (zox_valid(zox_get_link(world, player, MenuStart))) {
-        menu_start_triggered(world, player, canvas);
-        return 0;
-    }
-    return zox_tst_menu(world, canvas, zox_id(MenuMain));
-}
-
 // clicks the start menu with the fake mouse once it's up (any input opens the main menu, on a device mode switch: a
 //  click before it's up opens nothing), again till it goes: its button flips each time the last was taken in
 //  (zox_tst_mouse_taken), not each count of frames
@@ -134,6 +126,16 @@ byte zox_tst_menus_click(
     return 1;
 }
 
+// the main menu, clicking the start menu first (a mouse, or an XR hand's ray with no controllers to press)
+entity zox_tst_main_menu(ecs* world, entity player, entity canvas) {
+    const entity start = zox_get_link(world, player, MenuStart);
+    if (zox_valid(start)) {
+        zox_tst_menus_click(world, player, start, &button_event_menu_start, "start");
+        return 0;
+    }
+    return zox_tst_menu(world, canvas, zox_id(MenuMain));
+}
+
 byte zox_tst_menu_flow_ready(ecs* world) {
     const entity player = dbg_player;
     const entity canvas = zox_valid(player) ? zox_get_link(world, player, CanvasLink) : 0;
@@ -182,6 +184,9 @@ byte zox_tst_menu_flow_ready(ecs* world) {
             }
             zox_tst_check(!options, "back: options menu wasn't closed");
             zox_tst_check(menus == 1, "back: [%i] menus open, expected 1", menus);
+            zox_tst_check(zox_tst_find_click(world, main_menu, &button_event_menu_options) ==
+                zox_get_child_by_id_recursive(world, main_menu, zox_id(NavigationStart)),
+                "back: the main menu's navigation doesn't begin on Options, the button it was left by");
             if (!zox_tst_menus_click(world, player, main_menu, &button_event_new_game, "new game")) {
                 return 1;
             }

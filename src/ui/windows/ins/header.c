@@ -27,6 +27,7 @@ entity spawn_header(
     zox_instance(ui_prefab_for(world, prefab_header, parent));
     zox_name("header");
     zox_set_parent_non_fragment(world, e, parent);
+    link_element_style(world, e, zox_id(Header));
     ui_layer3_set(world, e, parent);
     zox_setv(e, LayoutPosition, position);
     zox_setv(e, LayoutSize, size);
@@ -44,8 +45,8 @@ entity spawn_header(
             zox_alignment_centre,
             padding,
             text,
-            header_font_fill,
-            header_font_outline);
+            style_font(world, zox_id(Header)),
+            style_font_outline(world, zox_id(Header)));
         zox_add(text_e, TextFit);
         zox_setv(text_e, TextFitFontSize, font_size);
         zox_setv(text_e, TextFitMinSize, font_size * window_title_least);

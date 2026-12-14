@@ -20,7 +20,7 @@ entity spawn_window_search_button(ecs* world, entity window, entity header) {
     }
     const entity button = spawn_button(world, prefab_clickable, header, "s",
         (int2) { -68, 0 }, (int2) { 20, 20 }, (float2) { 1, 0.5f }, zox_alignment_centre,
-        12, byte2_single(0), header_fill, header_outline, header_font_fill, header_font_outline).x;
+        12, byte2_single(0), style_fill(world, zox_id(Header)), style_outline(world, zox_id(Header)), style_font(world, zox_id(Header)), style_font_outline(world, zox_id(Header))).x;
     zox_setv(button, ClickEvent, window_search_toggle);
     zox_add(button, WindowSearchButton);
     return button;
@@ -34,13 +34,13 @@ static entity spawn_window_search_bar(ecs* world, entity window) {
     const int2 size = { zox_getv(window, LayoutSize).x, window_search_bar_height };
     const byte layer = zox_getv(window, Layer) + 2;
     const entity bar = spawn_uic(world, prefab_element_frame, window, (float2) { 0.5f, 1 },
-        (int2) { 0, -header_height - size.y / 2 }, size, size, footer_fill, footer_outline);
+        (int2) { 0, -header_height - size.y / 2 }, size, size, style_fill(world, zox_id(WindowFooter)), style_outline(world, zox_id(WindowFooter)));
     zox_set_unique_name(bar, "search");
     zox_add(bar, WindowSearchBar);
     const int2 field_size = { int_max(20, size.x - window_search_type_width - 6), size.y - 4 };
     const entity field = spawn_button(world, prefab_button, bar, "", (int2) { field_size.x / 2 + 2, 0 },
         field_size, (float2) { 0, 0.5f }, zox_alignment_centre, 12, byte2_single(2),
-        button_fill, button_outline, button_font_fill, button_font_outline).x;
+        style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button))).x;
     zox_add(field, TextLabel);
     zox_add(field, TextInput);
     zox_setv(field, ClickEvent, &on_click_input_field);

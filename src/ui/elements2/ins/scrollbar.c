@@ -29,8 +29,8 @@ entity spawn_scrollbar(
     zox_setv(e, LayoutSize, size);
     zox_setv(e, Anchor, position_anchor);
     zox_setv(e, BonusLayer, 1); // increment it above the body of the window
-    zox_setv(e, FillColor, button_fill);
-    zox_setv(e, OutlineColor, button_outline);
+    zox_setv(e, FillColor, style_fill(world, zox_id(Button)));
+    zox_setv(e, OutlineColor, style_outline(world, zox_id(Button)));
     zox_setv(e, ElementMargins, margins);
     zox_setv(e, Invisible, !visible);
     entity handle = spawn_handle(
@@ -41,8 +41,8 @@ entity spawn_scrollbar(
         handle_position,
         handle_size,
         float2_half,
-        handle_fill,
-        handle_outline,
+        style_fill(world, zox_id(ElementHandle)),
+        style_outline(world, zox_id(ElementHandle)),
         !horizontal);
     zox_add(handle, ScrollbarHandle);
     zox_setv(handle, BonusLayer, 7);    // above the window's invisible resize handles (6)

@@ -80,6 +80,7 @@ entity zox_tst_render_texture_character(
     entity e = e2.x;
     entity body = e2.z;
     zox_add(e, MenuMirror);
+    window_close_navigable(world, e);
     entity ui = spawn_render_frame_at(
         world,
         body,

@@ -26,7 +26,8 @@ void spawn_datagrid_cells(ecs* world, entity grid, entity character, const entit
     uint array_index = 0;
     for (int j = cells_size.y - 1; j >= 0; j--) {
         for (int i = 0; i < cells_size.x; i++) {
-            const entity dat = datas[array_index];
+            // an empty list (an empty quest tab) still has its one cell, with no data
+            const entity dat = array_index < dlength ? datas[array_index] : 0;
             const entity3 spawn = spawn_frame(world, prefab_frame, prefab_icon, prefab_label, grid, position,
                 frame_size, icon_size, label_font_size, array_index);
             const entity icon = spawn.y;

@@ -71,7 +71,7 @@ static byte zox_tst_ul_ready(ecs* world) {
     }
     if (zox_tst_ul_stage == 1 || zox_tst_ul_stage == 3) {
         zox_tst_waiting = zox_tst_ul_stage == 1 ? "near layers uploaded and drawn" : "far layers transformed and drawn";
-        if (!zox_tst_ul_uploaded(world)) {
+        if (!zox_tst_ul_uploaded(world) || !zox_tst_ui_drawn(world)) {
             return 0;
         }
         zox_tst_ui_capture(zox_tst_ul_stage == 1 ? "ui3_layers_near.bmp" : "ui3_layers_far.bmp");

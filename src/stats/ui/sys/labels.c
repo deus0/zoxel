@@ -34,7 +34,8 @@ void stat_text_system(iter* it) {
             continue;
         }
         const StatValue* value = zox_get(stat, StatValue);
-        const ZoxName* stat_name = zox_get(stat, ZoxName);
+        char stat_name[64];
+        name_text(zox_get(stat, ZoxName)->value, stat_name, sizeof(stat_name));
         int value_floored = floor(value->value);
         char text[label_text_count];
         if (zox_has(stat, StatState)) {
@@ -44,7 +45,7 @@ void stat_text_system(iter* it) {
                 text,
                 label_text_count,
                 "%s [%i/%i]",
-                stat_name->value,
+                stat_name,
                 value_floored,
                 max_value);
         } else if (zox_has(stat, StatLevel)) {
@@ -57,7 +58,7 @@ void stat_text_system(iter* it) {
                     text,
                     label_text_count,
                     "%s Lvl %i [%i/%i]",
-                    stat_name->value,
+                    stat_name,
                     value_floored,
                     experience_i,
                     experience_max_i);
@@ -66,7 +67,7 @@ void stat_text_system(iter* it) {
                     text,
                     label_text_count,
                     "%s Lvl %i",
-                    stat_name->value,
+                    stat_name,
                     value_floored);
             }
         } else {
@@ -74,7 +75,7 @@ void stat_text_system(iter* it) {
                 text,
                 label_text_count,
                 "%s [%i]",
-                stat_name->value,
+                stat_name,
                 value_floored);
         }
         if (!is_zext(data, text)) {

@@ -69,7 +69,7 @@ static byte zox_tst_ucl_ready(ecs* world) {
     }
     if (zox_tst_ucl_stage == 1 || zox_tst_ucl_stage == 3) {
         zox_tst_waiting = zox_tst_ucl_stage == 1 ? "the overlay over lines behind it" : "the lines in front";
-        if (!zox_tst_ucl_uploaded(world)) {
+        if (!zox_tst_ucl_uploaded(world) || !zox_tst_ui_drawn(world)) {
             return 0;
         }
         zox_tst_ui_capture(zox_tst_ucl_stage == 1 ? "ui3_cube_lines_behind.bmp" : "ui3_cube_lines_front.bmp");

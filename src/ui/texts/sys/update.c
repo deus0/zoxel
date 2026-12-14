@@ -6,13 +6,11 @@
     zox_sys_in(ChildIndex);
     zox_sys_out(GlyphDirty);
     zox_sys_out(GlyphIndex);
-    zox_sys_out(GenerateTexture);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ChildIndex, child_index);
         zox_sys_o(GlyphDirty, dirty);
         zox_sys_o(GlyphIndex, zigel_index);
-        zox_sys_o(GenerateTexture, generate);
         if (dirty->value != zox_zigel_dirty_update) {
             continue;
         }
@@ -31,7 +29,7 @@
         byte new_zigel_index = calculate_zigel_index(text->value, text->length, child_index->value);
         if (zigel_index->value != new_zigel_index) {
             zigel_index->value = new_zigel_index;
-            generate->value = zox_generate_texture_run;
+            texture_generate(world, e);
             if (dbg_log) {
                 zox_log("Text [%s]:[%i] New [%i] Old [%i]", zox_get_name(e), child_index->value, new_zigel_index, zigel_index->value);
             }
@@ -96,8 +94,7 @@ void text_update_system(iter* it) {
                 byte new_index = text->value[new_data_index];
                 if (zigel_index->value != new_index) {
                     zigel_index->value = new_index;
-                    GenerateTexture* generate = zox_getm(e2, GenerateTexture);
-                    generate->value = zox_generate_texture_run;
+                    texture_generate(world, e2);
                     if (dbg_log) {
                         zox_log("+ Text [%s]:[%i] New [%i] Old [%i]",
                             zox_get_name(e),

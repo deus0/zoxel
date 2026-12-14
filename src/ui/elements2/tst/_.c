@@ -32,7 +32,7 @@ byte zox_tst_input_field_ready(ecs* world) {
             return 0;
         }
         zox_tst_input = spawn_button(world, prefab_button, canvas, "Realm", int2_zero, int2_zero, float2_half,
-            zox_alignment_centre, 24, (byte2) { 6, 4 }, button_fill, button_outline, button_font_fill, button_font_outline).x;
+            zox_alignment_centre, 24, (byte2) { 6, 4 }, style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button))).x;
         zox_add(zox_tst_input, TextInput);
         zox_setv(zox_tst_input, ClickEvent, &on_click_input_field);
         zox_tst_input_stage = 1;
@@ -124,22 +124,31 @@ static entity zox_tst_ui_color_button(ecs* world, entity parent, int2 position, 
 }
 
 #include "texture_update.c"
+#include "mask_select.c"
+#include "icon_clone.c"
 #include "hold_animation.c"
 #include "focus_lifecycle.c"
 #include "input_boundaries.c"
 #include "slider_drag.c"
+#include "slider_track.c"
 #include "scroll_mask.c"
 #include "scroll_track.c"
 #include "fold_arrow.c"
 #include "dropdown.c"
 #include "menu.c"
 #include "menubar.c"
+#include "context_menu.c"
 #ifdef zox_sdl3
     #include "sdl_text.c"
 #endif
 
 #include "virtual_list.c"
 #include "list_layout.c"
+#include "pan_view.c"
+static byte zox_tst_ui_ready_now(ecs* world) {
+    (void) world;
+    return 1;
+}
 
 void zox_tsts_elements2() {
     zox_tst_add("hold_animation", zox_tst_hold_animation_ready, zox_tst_hold_animation_check, 30);
@@ -149,12 +158,23 @@ void zox_tsts_elements2() {
     zox_tst_set_setup("texture_update", zox_tst_texture_update_normal_setup, 1);
     zox_tst_add("texture_update_stress", zox_tst_texture_update_ready, zox_tst_ui_fixture_check, 60);
     zox_tst_set_setup("texture_update_stress", zox_tst_texture_update_stress_setup, 1);
+    zox_tst_add("mask_select", zox_tst_mask_select_ready, zox_tst_ui_fixture_check, 20);
+    zox_tst_set_setup("mask_select", zox_tst_mask_select_setup, 1);
+    zox_tst_add("icon_clone", zox_tst_icon_clone_ready, zox_tst_ui_fixture_check, 20);
+    zox_tst_set_setup("icon_clone", NULL, 1);
     zox_tst_add("list_layout", zox_tst_list_layout_ready, zox_tst_ui_fixture_check, 20);
     zox_tst_set_setup("list_layout", NULL, 1);
     zox_tst_add("virtual_list", zox_tst_virtual_list_ready, zox_tst_ui_fixture_check, 20);
     zox_tst_set_setup("virtual_list", NULL, 1);
     zox_tst_add("slider_drag", zox_tst_slider_drag_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("slider_drag", NULL, 1);
+    zox_tst_add("slider_track", zox_tst_slider_track_ready, zox_tst_ui_fixture_check, 20);
+    zox_tst_set_setup("slider_track", NULL, 1);
+    zox_tst_add("pan_view", zox_tst_pan_view_ready, zox_tst_ui_fixture_check, 30);
+    zox_tst_set_setup("pan_view", NULL, 1);
+    zox_tst_ui_set_app("pan_view");     // the fixture's player and its mouse
+    zox_tst_add("pan_view_stick", zox_tst_ui_ready_now, zox_tst_pan_view_stick_check, 20);
+    zox_tst_set_setup("pan_view_stick", NULL, 1);
     zox_tst_add("scroll_mask", zox_tst_scroll_mask_ready, zox_tst_ui_fixture_check, 20);
     zox_tst_set_setup("scroll_mask", NULL, 1);
     zox_tst_add("scroll_track", zox_tst_scroll_track_ready, zox_tst_ui_fixture_check, 20);
@@ -167,6 +187,8 @@ void zox_tsts_elements2() {
     zox_tst_set_setup("menubar", NULL, 1);
     zox_tst_add("menu", zox_tst_menu_ready, zox_tst_ui_fixture_check, 20);
     zox_tst_set_setup("menu", NULL, 1);
+    zox_tst_add("context_menu", zox_tst_context_menu_ready, zox_tst_ui_fixture_check, 20);
+    zox_tst_set_setup("context_menu", NULL, 1);
     zox_tst_add("input_field_boundaries", zox_tst_input_boundaries_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("input_field_boundaries", NULL, 1);
     zox_tst_add("input_focus_lifecycle", zox_tst_input_focus_ready, zox_tst_ui_fixture_check, 30);

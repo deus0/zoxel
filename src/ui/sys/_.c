@@ -33,7 +33,6 @@ void zox_systems_elements(ecs *world) {
     zox_system(
         texture_size_generate_system,
         zoxp_update,
-        [out] textures.GenerateTexture,
         [none] layouts.LayoutSizeUpdate,
     );
     zox_system(

@@ -2,7 +2,7 @@ zox_tag(FontStyle);
 zox_tag(FontFile);
 zox_tag(TTFFontStyle);
 zox_tag(Font);
-zox_tag(FontTexture);
+zox_tag(GlyphNode);      // a glyph's character drawn on its texture (ins/graph.c, glyph_step)
 zox_tag(Glyph);
 zox_tag(CentredGlyph);
 zoxc_byte(FontThickness);
@@ -24,7 +24,7 @@ void zox_components_zigels(ecs *world) {
     zoxd_tag(FontStyle);
     zoxd_tag(TTFFontStyle);
     zoxd_tag(Font);
-    zoxd_tag(FontTexture);
+    zoxd_tag(GlyphNode);
     zoxd_tag(Glyph);
     zoxd_tag(CentredGlyph);
     zoxd_byte(FontThickness);

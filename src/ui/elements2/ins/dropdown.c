@@ -24,7 +24,7 @@ entity spawn_dropdown(ecs* world, entity parent, entity canvas, int2 position, i
     zox_set_link(world, button, ItemListCanvas, canvas);
     const entity arrow = spawn_text(world, prefab_text, button, (int2) { -font_size / 2 - 2, 0 },
         (float2) { 1, 0.5f }, font_size, zox_alignment_centre, byte2_single(0), "v",
-        button_font_fill, button_font_outline);
+        style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
     if (!ui_is3D(world, parent)) {
         zox_setv(arrow, Layer, layer + 1);
     }

@@ -75,7 +75,7 @@ void map_position_system(iter* it) {
                 } else {
                     zox_link(world, e2, TunkLink, tunk);
                 }
-                zox_setv(e2, GenerateTexture, zox_generate_texture_run);
+                generate_begin(world, e2, zox_id(GenerateTunkTexture));
                 if (dbg_log >= 2) {
                     zox_log("Map [%s] Piece [%ix%i] Updated [%ix%i]",
                         zox_sys_e_name,

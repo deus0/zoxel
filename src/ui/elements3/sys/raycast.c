@@ -1,5 +1,8 @@
 // a ray at a canvas3's local quad, returning its canvas-pixel point and positive ray distance
+//  - the quad is its height across (its scale) and its aspect wide (layout3_system places x by it): a wide window's
+//      sides were past the hit's +-0.5, the ray stopped early sideways (Quest play test)
 static inline byte ui3_ray_hit(float3 origin, float3 direction, const float4x4 model, int2 size, float* distance, float2* point) {
+    const float aspect = size.y > 0 ? size.x / (float) size.y : 1;
     if (float3_length(float4_xyz(model.x)) < 0.000001f || float3_length(float4_xyz(model.y)) < 0.000001f ||
         float3_length(float4_xyz(model.z)) < 0.000001f) {
         return 0;
@@ -15,12 +18,12 @@ static inline byte ui3_ray_hit(float3 origin, float3 direction, const float4x4 m
         return 0;
     }
     const float3 hit = float3_add(local_origin, float3_scale(local_direction, t));
-    if (fabsf(hit.x) > 0.5f || fabsf(hit.y) > 0.5f) {
+    if (fabsf(hit.x) > 0.5f * aspect || fabsf(hit.y) > 0.5f) {
         return 0;
     }
     *distance = t;
     if (point) {
-        *point = (float2) { (hit.x + 0.5f) * size.x, (hit.y + 0.5f) * size.y };
+        *point = (float2) { (hit.x / aspect + 0.5f) * size.x, (hit.y + 0.5f) * size.y };
     }
     return 1;
 }
@@ -49,9 +52,16 @@ void ui3_raycast_system(iter* it) {
         zox_sys_e();
         zox_sys_o(ZevicePointerPosition, pointer);
         const entity device = zox_get_parent(world, e);
-        if (!zox_valid(device) || !zox_has(device, ElementRaycaster) || zox_has(device, Navigator) || zox_has(device, Disabled) ||
+        if (!zox_valid(device) || !zox_has(device, ElementRaycaster) || zox_has(device, Disabled) ||
             !zox_has(device, Position3D) || !zox_has(device, Rotation3D))
         {
+            continue;
+        }
+        // a navigating device's ray is off (its stick selects): on nothing
+        if (zox_has(device, Navigator)) {
+            if (zox_get_link(world, e, CanvasLink)) {
+                zox_set_link(world, e, CanvasLink, 0);
+            }
             continue;
         }
         const float3 origin = zox_getv(device, Position3D);

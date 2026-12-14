@@ -2,7 +2,12 @@ zox_tag(MenuMap);
 zox_tag(Map);
 zox_tag(Minimap);
 zox_tag(MapArrow);
-zox_tag(MapMarker);      // another player on the map (its PlayerLink), at the map's edge when off it (sys/marker.c)
+zox_tag(MapMarker);      // another player (its PlayerLink) or an npc (its CharacterLink) on the map (sys/marker.c)
+zox_tag(MapMarkerLinks);
+// an npc marker's style kinds (ui styles: the engine's neutral, a game's from its theme)
+zox_tag(MapMarkerVillager);
+zox_tag(MapMarkerMonster);
+zox_tag(MapMarkerCritter); // an npc's markers on maps, one a map that shows it (sys/npc_marker.c)
 zoxc_byte(MapZoom);
 zoxc_int2(MapPosition);
 zoxc_int2(MapPiecePosition);
@@ -10,23 +15,37 @@ zoxc_int2(MapPiecePosition);
 //  texel (map_view_system): it moves per texel, not per tunk
 zox_tag(MapView);
 zoxc_byte(MapBlocksPerTexel);
-zoxc_int2(MapDrawnAt);          // the texel (block / blocks per texel) it was last drawn round
+zoxc_int2(MapDrawnAt);          // the block it was last drawn round (its centre, MapLook)
+zoxc_byte(MapDrawnBlocks);      // its blocks a texel when drawn (a zoomed big map draws more)
 zoxc_int(MapDrawnVersion);      // its terrain's TunkMapsVersion when drawn
 zoxc_byte(MapDrawnWhole);       // every tunk it shows had its colours (else it redraws every map_view_retry seconds)
 zoxc_double(MapDrawnTime);
+
+// an npc's markers go with it
+void on_unlink_MapMarkerLinks(ecs* world, entity npc, entity marker) {
+    if (!zox_valid(npc) && zox_valid(marker)) {
+        zox_delete(marker);
+    }
+}
 
 void zox_components_maps(ecs* world) {
     zoxd_tag(MenuMap);
     zoxd_tag(Map);
     zoxd_tag(Minimap);
+    zoxd_tag(MapMarkerVillager);
+    zoxd_tag(MapMarkerMonster);
+    zoxd_tag(MapMarkerCritter);
     zoxd_tag(MapArrow);
     zoxd_tag(MapMarker);
+    zoxd_nf_links(MapMarkerLinks);
+    zox_on_unlink(on_unlink_MapMarkerLinks, MapMarkerLinks);
     zoxd_byte(MapZoom);
     zoxd_int2(MapPosition);
     zoxd_int2(MapPiecePosition);
     zoxd_tag(MapView);
     zoxd_byte(MapBlocksPerTexel);
     zoxd_int2(MapDrawnAt);
+    zoxd_byte(MapDrawnBlocks);
     zoxd_int(MapDrawnVersion);
     zoxd_byte(MapDrawnWhole);
     zoxd_double(MapDrawnTime);

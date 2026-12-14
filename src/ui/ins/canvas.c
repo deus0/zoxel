@@ -15,5 +15,8 @@ entity spawn_canvas(
     zox_setv(e, ScreenToCanvas, screen_to_canvas);
     zox_link(world, e, AppLink, app);
     zox_link(world, e, CameraLink, camera);
+    if (ui_style) {
+        zox_link(world, ui_style, UiStyleLinks, e);    // restyled with it
+    }
     return e;
 }

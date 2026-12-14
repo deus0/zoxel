@@ -83,3 +83,27 @@ void attribute_bonus_event(iter* it) {
         apply_attribute_bonus(world, e);
     }
 }
+
+// a source's stats (gear's: its realm item's stat children, each an instance of a realm stat) added to its user's own
+//  stat of each, sign 1 as it's worn, -1 as it's taken off; an attribute's bonuses follow (DataDirty)
+void add_source_stats(ecs* world, entity user, entity source, float sign) {
+    if (!zox_valid(user) || !zox_valid(source)) {
+        return;
+    }
+    iter it = zox_children(world, source);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity stat = it.entities[i];
+            if (!zox_has(stat, Stat) || !zox_has(stat, StatValue)) {
+                continue;
+            }
+            const entity user_stat = get_user_stat_from_realm(world, user, zox_get_prefab(world, stat));
+            if (!zox_valid(user_stat)) {
+                continue;
+            }
+            zox_getm(user_stat, StatValue)->value += sign * zox_getv(stat, StatValue);
+            zox_add(user_stat, Dirty);
+            zox_add(user_stat, DataDirty);
+        }
+    }
+}

@@ -87,7 +87,7 @@ void spawn_player_join_ui(ecs* world, entity canvas, byte can_join) {
         }
         const int2 label_position = (int2) { i < players_playing ? x + 8 * ui_scale : x, y };
         entity label = spawn_label(world, prefab_label2t, canvas, label_position, anchor, padding, text,
-            font_size, zox_alignment_centre, 0, button_fill, button_outline, button_font_fill, button_font_outline);
+            font_size, zox_alignment_centre, 0, style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
         zox_set_unique_name(label, "player_join_label");
         zox_add(label, PlayerJoinUI);
     }

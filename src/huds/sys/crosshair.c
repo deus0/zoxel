@@ -23,7 +23,7 @@ void crosshair_set_type(ecs* world, entity e, byte new) {
     if (zox_valid(e)) {
         zox_set(e, HitType, { new });
         zox_set(e, OutlineColor, { crosshair_fill });
-        zox_set(e, GenerateTexture, { zox_generate_texture_run });
+        texture_generate(world, e);
         zox_lerp_float_ins(e, Scale1, zox_getv(e, Scale1), scale, crosshair_scale_time);
     }
 }
