@@ -1,10 +1,9 @@
-// where a user aims to place a block: the cell before the block it hits (terrain, or a model: a bed, grass, which is
-//  never replaced); 0 if out of range
+// where a user aims to place a block: the cell before the solid ground it hits; 0 if out of range or aimed at a model
+//  (a bed, grass: not solid ground, never placed on, doc/design/blocks.md; exceptions, pipes on pipes, later)
 static inline byte item_place_aim(ecs* world, entity user, entity* chunk, byte3* local) {
     (void) world;
     const RaycastVoxelData* ray = zox_get(user, RaycastVoxelData);
-    if (ray->distance > zox_getv(user, RaycastRange) ||
-        (ray->result != rayhit_terrain && ray->result != rayhit_block_vox)) {
+    if (ray->distance > zox_getv(user, RaycastRange) || ray->result != rayhit_terrain) {
         return 0;
     }
     *chunk = ray->chunk_last;

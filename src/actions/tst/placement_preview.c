@@ -5,15 +5,15 @@
 //      - terrain: a block's preview a block on the aimed cell; a bed's two long, turned to the user's facing (+z)
 //      - a blocked spot: a bed whose other half is in a block, hidden
 //      - a bed needing ground: one of its bottom cells over air, hidden
-//      - a model (a bed): the cell before it, above it
-//      - grass (a flower): never replaced, its cell never previewed
+//      - a model (a bed): not solid ground, hidden (never placed on)
+//      - grass (a flower): never replaced nor placed on, hidden
 //  - each once its ray and gizmo settle (states), then item_place: placed exactly when it was shown
 //  - run: bash bsh/tst.sh placement_preview
 typedef struct {
     const char* name;
     int3 at;            // the cell under the user, local to the chunk
     byte bed;           // holding a bed, else a block
-    byte shown;         // 2 for either (grass: its model hit or the ground under it)
+    byte shown;         // 1 shown (and placed), 0 hidden
     float3 centre;      // its box, in blocks local to the chunk
     float3 half;
 } ZoxTstPreview;
@@ -24,8 +24,8 @@ const ZoxTstPreview zox_tst_pprevs[zox_tst_pprev_count] = {
     { "a bed on terrain", { 11, 4, 4 }, 1, 1, { 11.5f, 4.5f, 5.0f }, { 0.5f, 0.5f, 1 } },
     { "a bed into a block", { 5, 4, 4 }, 1, 0 },
     { "a bed half over air", { 8, 4, 4 }, 1, 0 },
-    { "a block on a bed", { 2, 4, 10 }, 0, 1, { 2.5f, 5.5f, 10.5f }, { 0.5f, 0.5f, 0.5f } },
-    { "a block at grass", { 8, 4, 10 }, 0, 2, { 8.5f, 5.5f, 10.5f }, { 0.5f, 0.5f, 0.5f } },
+    { "a block on a bed", { 2, 4, 10 }, 0, 0 },
+    { "a block at grass", { 8, 4, 10 }, 0, 0 },
 };
 byte zox_tst_pprev_stage = 0;
 byte zox_tst_pprev_index = 0;
@@ -188,7 +188,7 @@ void zox_tst_placement_preview_check(ecs* world) {
         zox_log("[tst] [%s] shown [%i] placed [%i], box [%.2f %.2f %.2f] half [%.2f %.2f %.2f]", p->name, shown,
             zox_tst_pprev_placed[i], c.x, c.y, c.z, h.x, h.y, h.z);
         zox_tst_check(shown == zox_tst_pprev_placed[i], "[%s] shown [%i] but placed [%i]", p->name, shown, zox_tst_pprev_placed[i]);
-        zox_tst_check(p->shown == 2 || shown == p->shown, "[%s] shown [%i], not [%i]", p->name, shown, p->shown);
+        zox_tst_check(shown == p->shown, "[%s] shown [%i], not [%i]", p->name, shown, p->shown);
         if (shown) {
             zox_tst_check(float3_distance(c, p->centre) < 0.01f && float3_distance(h, p->half) < 0.01f,
                 "[%s] its box [%.2f %.2f %.2f] half [%.2f %.2f %.2f], not [%.2f %.2f %.2f] half [%.2f %.2f %.2f]", p->name,
@@ -204,4 +204,5 @@ void zox_tst_placement_preview_check(ecs* world) {
 void zox_tsts_placement_preview(ecs* world) {
     zox_tst_add("placement_preview", zox_tst_placement_preview_ready, zox_tst_placement_preview_check, 60);
     zox_tst_set_setup("placement_preview", NULL, 1);
+    zox_tst_set_full("placement_preview");    // the realm's bed and flower models (models): the full app, until fixture blocks
 }
