@@ -81,6 +81,11 @@ Bugs:
 	- vox model difference
 	- e.g. if character becomes shorter by removing feet, it shouldn't move
 
+## Settings (doc/design/settings.md)
+
+- a Target FPS slider in set steps (0 as fast as it can, 30 to 240), sets the frame cap; in VR the headset's refresh
+  rate by it (the rates it offers), changed live
+
 ## Trees (doc/plans/tunk_quadtrees.md)
 
 - audit and refine the octrees (src/collections/octrees and their users): less code, fewer macros, easier to debug
