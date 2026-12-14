@@ -46,6 +46,11 @@ Polish:
 - chop (doc/design/skills.md), after the gear slots and held weapons: a sharp weapon equipped, trees knocked down and
   cut up into logs; better as a lumberjack (jobs)
 - xr ghost hands (doc/design/vr.md): a faint voxel hand at each real hand when the body's arms can't reach it
+- xr hands and controllers as separate devices (doc/design/vr.md Controllers): now hands share the controllers'
+  actions (hand_interaction_ext binds them to one pose a side, xr/openxr/input.c). A hand device each (prefab_device,
+  as xr_controller), from XR_EXT_hand_tracking's joints, simultaneous with controllers (Quest's multimodal); held or
+  put down by whether the controller is in its hand; the arm follows the hand, fingers posed; a put down controller
+  shows as a ghost controller. Controllers alone still work. Needs the headset
 - after the graph stack: a multi wfc node (wave function collapse over several input models: a head model and a chicken
   makes chicken heads, a wearable); a chicken drops one 10% of the time
 - run performance tests on git and add to reports

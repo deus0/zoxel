@@ -55,6 +55,14 @@
 - play tests use virtual controllers and virtual hands (the pipe's scripted aim, hand, buttons, pinch), the ray and the
   trigger as a player does; gamepad shortcuts (the stick's selection, A) only as a fallback
 - optional: hand tracking binds a pinch as the trigger, a grasp as the grip
+- hands and controllers are both devices, always separate (a hand device and a controller device each side, its own
+  transform and xr source; a hand's fingers' joints), both tracked at once (a Quest tracks hands and controllers
+  together): don't merge them into one pose a side
+	- the controllers still work alone (no hand tracking: a controller is the hand, as now)
+	- a controller is held or put down: checked by whether it's in its hand (its tracked hand round it); a body's arm
+	  follows the hand holding it, or the bare hand once it's down
+	- a controller put down shows as a ghost controller where it lies (faint, as a ghost hand), so you can find it
+	  and pick it up again
 - buttons named as a gamepad's (A B X Y, LB RB grips, LT RT triggers, menu as start)
 - the left menu button pauses and resumes (the pause menu); Y opens and closes the game menus (inventory, stats...)
 - debug cube hands in menus, hidden once there's a body
