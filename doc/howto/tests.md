@@ -52,6 +52,8 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 - `zox_tst_clock_prepare` / `zox_tst_clock_tick` (`physics/tst/common.c`): fixed-dt frames and simulated time.
 - `zox_tst_world_ready` (`terrains/voxel/tst/world_only.c`): an explicit realm and terrain without an app or player.
 - `zox_tst_air_chunk` (`terrains/voxel/tst/air_chunk.c`): one direct, full-detail empty chunk; no streaming or world generation.
+- `zox_tst_vox_value` (`terrains/voxel/tst/vox_blocks.c`): block voxes of the fixture's own in `zox_tst_world_ready`'s realm,
+  a single, a wide (2 x 1 x 1) and a tall (1 x 2 x 1), their models filled by hand, and a ground block; no realm content looked up.
 - `zox_tst_body_ready` (`characters/tst/character.c`): a model-less character with explicit collision dimensions and a skeleton; it does not require generated heads or other body parts.
 - `zox_tst_combat_character` / `zox_tst_combat_health` (`skills/tst/combat_fixture.c`): stationary void characters with health, no terrain or generated game data.
 - `zox_tst_tc_spawn_terrain` / `zox_tst_tc_spawn_body` (`terrains/voxel/collisions/tst/frame.c`): hand-built terrain and bodies.
@@ -142,6 +144,13 @@ Tests to minimize or repair gradually, keeping their assertions and antithesis i
 - **Intentional app coverage:** SDL input/window tests, GPU restore/render tests, XR simulator flows, generated towns,
   cooperative scenarios and game tools are not unit-test candidates merely because their default metadata once said
   `headless`. Mark them `app` (or `game`) explicitly so the runner retains them.
+
+## Stress, not perf
+
+A test that loads the engine heavily (many chunks, block voxes, edits) and checks it holds (nothing lost, no dangling
+links, no frame past a cap) is a stress test: `zox_tst_set_stress("name")`, run with `bash bsh/tst.sh stress`, kept out
+of `tst.sh all` and CI. Keep a small fixed workload of it as a perf test (`zox_tst_set_perf`) to compare before and
+after, sharing its code: `vode_edits_stress` and `perf_vode_edits` (items/tst/vode_edits_perf.c).
 
 ## Tools, not tests
 

@@ -226,15 +226,23 @@ Add a test that would have caught it, small: when the bug is in one function, ca
 | Streaming | `terrain_delete` / `terrain_delete_large` (three active-spawn deletion cycles; run the large case with `--stress` so the runner doesn't add `--tiny`) `place_mesh_top` `no_lods` (the setting refines and restores a stationary loaded column, including block-vox depth; new tunks start at their requested LOD) `stream_unload` (land the stream leaves is unloaded a little a frame, kept if the streamer comes back first) `stream_seams` (27 manual chunks, exact border counts, LODs on all axes, staged replacement, edits and liquid; actual cpu or gpu meshes against an independent oracle on transition and settled frames) `stream_seams_world` (the procedural streaming soak, a game test) `chunk_mesh_flicker` (the procedural walking soak, a game test: no chunk blank, half-built gpu mesh, new seam, dark/early face flash or never-lit swap; upward-surface and mixed-geometry brightness means logged separately) `lod_light_flash` (27 manual chunks, adjacent refines, unload/replacement and coarsening: drawn-face flashes, early light bakes, never-lit chunks and the swap's neighbour-light wait) `lod_light_flash_world` (the far-16 procedural walk, a game test; 17906 flashes before its fix, 0 after) `lod_flyby` (a camera flying the terrain, recorded, its frames' blinks and light pops: `bash bsh/tools/flyby.sh`, unfinished, todo) |
 | Performance | `perf_terrain` (terrain alone, no player, npcs, hud or particles: its load, 8 seconds idle, 6 stream steps,
 each phase's frames; the cleanest numbers for terrain and meshing, `tst/perf_terrain.bmp` its view) `perf_place` (a block placed in a chunk just walked into, and again: its slowest frame, its systems but rendering, the meshes it rebuilds; doc/engine/experiments.md) `perf_idle` (idle rendering: frames a second standing still once streaming settles, either backend; was `render_fps`, numbers in [metrics.md](../stats/metrics.md)) `perf_stream` (stream remeshing: how long each chunk step takes to settle, the frames while it streams; reading
-both: "Reading the perf numbers" below) `perf_fly` `mass_spawn` `mass_delete` `physics2_perf` `physics3_perf` |
+both: "Reading the perf numbers" below) `perf_fly` `perf_stream_game` (the whole game on a fixed seed, walked then flown along a set path through a town at a fixed dt: stream steps (wall seconds from a tunk crossing till its chunks settle at their lod, unsettled if the next crossing comes first) median, p95 and unsettled count, chunks a second, frame ms median, p95 and slowest, hitches over 33ms) `perf_vode_edits` (block voxes placed, spawned, removed, deleted: each phase's median and spread over rounds) `mass_spawn` `mass_delete` `physics2_perf` `physics3_perf` |
 
 Perf tests: `zox_tst_set_perf(name)` marks one (`[tst] perf: <name>`), `zox_tst_perf("what", value, "ms")` logs each
 headline number (`[tst] [perf] <test> <what> [<value>] <unit>`, lower is better). `bash bsh/perf.sh` runs them all and
 prints each number against its last, `--save` adds that as a section for the commit to doc/stats/perf.md (newest first,
 committed with the change it measures, so git keeps the history; >10% flagged). `bash bsh/perf.sh perf_wfc` runs one.
 
+Stress tests: `zox_tst_set_stress(name)` marks one (`[tst] stress: <name>`). A stress test puts a big load on (many
+chunks, block voxes, edits) and checks correctness under it: nothing lost, no dangling links, a frame budget kept (no
+frame past a cap); it logs its numbers as a perf test does. Out of `tst.sh all`, `bsh/perf.sh` and CI:
+`bash bsh/tst.sh stress` runs them all, each alone at far 10 (a size passed wins). A perf test measures a fixed workload
+for before and after; a stress test checks a big one holds. `vode_edits_stress` (perf_vode_edits' rounds over six
+chunks, 4608 block voxes a round) and `vox_instances_stress` (1000 to 16000 instances) are stress tests;
+`perf_vode_edits` stays the perf benchmark (768 block voxes, the same code).
+
 Perf runs: compare on the same land and machine state. `zox_tst_seed=666` gives new games a fixed seed (random land
-swung perf_fly 319 to 851 frames), `--stress --far 8` the user's far distance, `--gpu` the real gpu (stop ollama first,
+swung perf_fly 319 to 851 frames), `--stress --far 8` the user's far distance, `--gpu` the real gpu (stop Moss first,
 it shares it), e.g. `zox_tst_seed=666 bash bsh/tst.sh perf_fly --gpu --stress --far 8`. perf_fly logs the queue, its
 slots by kind and the near lod latency (doc/features/streaming.md).
 

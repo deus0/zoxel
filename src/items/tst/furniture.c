@@ -1,11 +1,15 @@
 // tst: furniture_place, a bed and a door placed in the world are bigger than a block (doc/plans/multi_block_vox.md)
-//  - places grass, a bed and a door 4 voxels apart in the all-air chunk fixture (no player), the same block-vox
-//    spawn path as a placed world block
-//  - each spawns one block vox at its voxel, in the middle of its cube (one block, the bed two along x, the door two
-//      up); its mesh in the world (its transform) sits on its block's bottom, inside its cube, the bed and door two
-//      blocks long or tall from the base voxel's corner, at a block's detail (their render depth a depth past the chunk's)
-//  - at Block Res 5 and 6 too (their models a depth finer, vox_model_scale voxels: the meshes twice the size)
+//  - places grass, a bed, a door and a street lamp 4 voxels apart in the all-air chunk fixture (no player), the same
+//    block-vox spawn path as a placed world block
+//  - each spawns one block vox at its voxel, in the middle of its cube (one block, the bed's and door's two a side,
+//      the lamp's four); its mesh in the world (its transform) sits on its block's bottom, inside its cube, the bed and
+//      door two blocks long or tall from the base voxel's corner, at a block's detail (their render depth a depth past
+//      the chunk's), the lamp three tall
+//  - at Block Res 5 and 6 too (their models a depth finer, vox_model_scale voxels: the meshes twice the size; the
+//      lamp's capped at the lods' last, its voxels bigger: it drew half its size)
 //  - run: bash bsh/tst.sh furniture_place (furniture_place_res5, furniture_place_res6)
+#define zox_tst_fplace_count 4
+const char* zox_tst_fplace_names[zox_tst_fplace_count] = { "grass", "bed", "door", "street lamp" };
 byte zox_tst_fplace_stage = 0;
 entity zox_tst_fplace_chunk = 0;
 byte3 zox_tst_fplace_at;
@@ -34,13 +38,14 @@ byte zox_tst_furniture_place_ready(ecs* world) {
     const entity realm = zox_tst_world_realm;
     zox_tst_progress(zox_tst_fplace_stage);
     if (zox_tst_fplace_stage == 0) {
-        zox_tst_waiting = "three blocks placed in the all-air chunk";
+        zox_tst_waiting = "four blocks placed in the all-air chunk";
         zox_tst_fplace_at = (byte3) { 2, 6, 8 };
         VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
-        const entity blocks[3] = { zox_tst_fplace_block(world, realm, zox_id(BlockFlower)), zox_tst_fplace_block(world, realm, zox_id(BlockBed)),
-            zox_tst_fplace_block(world, realm, zox_id(BlockDoor)) };
-        for (byte i = 0; i < 3; i++) {
-            zox_tst_check(zox_valid(blocks[i]), "the realm has no %s block", i == 0 ? "flower" : i == 1 ? "bed" : "door");
+        const entity tags[zox_tst_fplace_count] = { zox_id(BlockFlower), zox_id(BlockBed), zox_id(BlockDoor), zox_id(BlockLamp) };
+        entity blocks[zox_tst_fplace_count];
+        for (byte i = 0; i < zox_tst_fplace_count; i++) {
+            blocks[i] = zox_tst_fplace_block(world, realm, tags[i]);
+            zox_tst_check(zox_valid(blocks[i]), "the realm has no %s block", zox_tst_fplace_names[i]);
             if (!zox_valid(blocks[i])) {
                 return 1;
             }
@@ -54,8 +59,8 @@ byte zox_tst_furniture_place_ready(ecs* world) {
         zox_tst_fplace_stage = 1;
         return 0;
     }
-    zox_tst_waiting = "the bed's and door's block voxes and their meshes";
-    for (byte i = 0; i < 3; i++) {
+    zox_tst_waiting = "the blocks' block voxes and their meshes";
+    for (byte i = 0; i < zox_tst_fplace_count; i++) {
         const byte3 at = { zox_tst_fplace_at.x + i * 4, zox_tst_fplace_at.y, zox_tst_fplace_at.z };
         const entity vode = zox_tst_fplace_vode(world, chunk, at);
         const entity mesh = zox_valid(vode) ? zox_get_link(world, vode, InstanceLink) : 0;
@@ -68,7 +73,7 @@ byte zox_tst_furniture_place_ready(ecs* world) {
 }
 
 void zox_tst_furniture_place_check(ecs* world) {
-    zox_tst_check(zox_tst_fplace_stage == 2, "the grass, bed and door never all had a block vox with a mesh");
+    zox_tst_check(zox_tst_fplace_stage == 2, "the grass, bed, door and lamp never all had a block vox with a mesh");
     if (zox_tst_fplace_stage != 2) {
         return;
     }
@@ -76,8 +81,8 @@ void zox_tst_furniture_place_check(ecs* world) {
     const entity chunk = zox_tst_fplace_chunk;
     const int length = octree_size(zox_getv(chunk, NodeDepth));
     const int3 chunk_position = zox_getv(chunk, ChunkPosition);
-    const char* names[3] = { "grass", "bed", "door" };
-    for (byte i = 0; i < 3; i++) {
+    const char** names = zox_tst_fplace_names;
+    for (byte i = 0; i < zox_tst_fplace_count; i++) {
         const byte3 at = { zox_tst_fplace_at.x + i * 4, zox_tst_fplace_at.y, zox_tst_fplace_at.z };
         const entity vode = zox_tst_fplace_vode(world, chunk, at);
         const entity mesh = zox_get_link(world, vode, InstanceLink);
@@ -102,19 +107,24 @@ void zox_tst_furniture_place_check(ecs* world) {
         zox_log("[tst] [metric] Block Res [%i] %s at [%.3f %.3f %.3f] blocks from its voxel's corner, scale [%.3f], render depth [%i] (model max [%i]), mesh [%.3f %.3f %.3f] to [%.3f %.3f %.3f] blocks",
             block_depth, names[i], p.x, p.y, p.z, zox_getv(vode, Scale1), depth, zox_valid(model) && zox_has(model, MaxRenderDepth) ?
             zox_getv(model, MaxRenderDepth) : -1, min.x, min.y, min.z, max.x, max.y, max.z);
-        // at its model's cube's middle (one block, the bed's and door's two a side), the cube's corner at its voxel's
-        const float middle = i ? 1 : 0.5f;
+        // at its model's cube's middle (one block, the bed's and door's two a side, the lamp's four), the cube's corner
+        //  at its voxel's
+        const float middle = i == 3 ? 2 : i ? 1 : 0.5f;
         zox_tst_check(fabsf(p.x - middle) < 0.01f && fabsf(p.y - middle) < 0.01f && fabsf(p.z - middle) < 0.01f,
             "the %s is at [%.3f %.3f %.3f] blocks from its voxel's corner, not its cube's middle [%.1f]", names[i],
             p.x, p.y, p.z, middle);
-        // its blocks: one (grass), two along x (bed) or up (door)
-        const float3 cube = { i == 1 ? 2 : 1, i == 2 ? 2 : 1, 1 };
+        // its blocks: one (grass), two along x (bed) or up (door), three up (lamp)
+        const float3 cube = { i == 1 ? 2 : 1, i == 2 ? 2 : i == 3 ? 3 : 1, 1 };
         // its bottom on its block's, inside its cube
         zox_tst_check(fabsf(min.y) < 0.05f, "the %s's bottom is [%.2f] blocks off its block's", names[i], min.y);
         zox_tst_check(min.x > -0.01f && min.z > -0.01f && max.x < cube.x + 0.01f && max.y < cube.y + 0.01f && max.z < cube.z + 0.01f,
             "the %s's mesh [%.2f %.2f %.2f] to [%.2f %.2f %.2f] blocks is out of its cube [%.0f %.0f %.0f]", names[i],
             min.x, min.y, min.z, max.x, max.y, max.z, cube.x, cube.y, cube.z);
-        if (!i) {
+        if (i == 3) {
+            // three blocks tall (its block box), not half (its model capped at the lods' last at Block Res 5 and 6)
+            zox_tst_check(fabsf(max.y - 3) < 0.05f, "the street lamp is [%.2f] blocks tall, not 3", max.y);
+        }
+        if (!i || i == 3) {
             continue;
         }
         // two blocks long (bed) or tall (door) from its base voxel's corner

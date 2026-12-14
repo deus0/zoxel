@@ -147,6 +147,19 @@ void zox_tst_set_perf(const char* name) {
     zox_loge("[tst] can't make a perf test, no test [%s]", name);
 }
 
+// Makes a test a stress test: a big load (many chunks, block voxes, edits) checked for correctness under it (nothing
+//  lost, no dangling links, a frame budget kept), its numbers logged; listed ("[tst] stress: <name>"), out of a full run
+//  and perf.sh: bash bsh/tst.sh stress runs them, each alone
+void zox_tst_set_stress(const char* name) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (strcmp(zox_tsts[i].name, name) == 0) {
+            zox_tsts[i].stress = 1;
+            return;
+        }
+    }
+    zox_loge("[tst] can't make a stress test, no test [%s]", name);
+}
+
 // A perf test's number for the report (bsh/perf.sh), lower is better: "[tst] [perf] <test> <what> [<value>] <unit>"
 void zox_tst_perf(const char* what, double value, const char* unit) {
     zox_log("[tst] [perf] %s %s [%.3f] %s", zox_tst_active ? zox_tst_active->name : "none", what, value, unit);
@@ -337,6 +350,9 @@ void zox_tst_start() {
         zox_log("[tst] %s: %s", kind, zox_tsts[i].name);
         if (zox_tsts[i].perf) {
             zox_log("[tst] perf: %s", zox_tsts[i].name);
+        }
+        if (zox_tsts[i].stress) {
+            zox_log("[tst] stress: %s", zox_tsts[i].name);
         }
         zox_log("[tst] module-test: %s %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
             zox_tsts[i].name, zox_tsts[i].tool ? "tool" : zox_tsts[i].game ? "game" : zox_tsts[i].full ? "full" :

@@ -1,4 +1,5 @@
 #include "arguments.c"
+#include "vox_blocks.c"
 #include "world_only.c"
 #include "air_chunk.c"
 #include "tilemap.c"

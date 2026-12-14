@@ -24,11 +24,6 @@ static inline entity spawn_home_block(ecs* world, entity realm, lint seed, const
 }
 
 // NOTE: Spawns Realm Specific Blocks (Global ones)
-// a model bigger than a block: extra depths past a block's (block_model_depth), at most a model's lods' last (models' vox_lods)
-static inline byte block_furniture_depth(byte extra) {
-    return block_model_depth() + extra < model_lods_max_length ? block_model_depth() + extra : model_lods_max_length - 1;
-}
-
 void blocks_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;

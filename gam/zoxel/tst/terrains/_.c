@@ -1,6 +1,7 @@
 // game tests of terrains: they play the game (the player, controllers/tst)
 #include "glow_relight.c"
 #include "perf.c"
+#include "perf_stream_game.c"
 #include "lod_chunk_lights.c"
 #include "lod_swap.c"
 #include "perf_idle.c"
@@ -23,6 +24,9 @@ void zox_tsts_zoxel_terrains(ecs* world) {
     zox_tst_add("perf_fly", zox_tst_perf_fly_ready, zox_tst_perf_fly_check, 120);
     zox_tst_set_game("perf_fly");       // continuous game-flow profiling, like perf_stream
     zox_tst_set_perf("perf_fly");
+    zox_tst_add("perf_stream_game", zox_tst_perf_stream_game_ready, zox_tst_perf_stream_game_check, 300);
+    zox_tst_set_game("perf_stream_game");   // the whole game walked then flown, a fixed path
+    zox_tst_set_perf("perf_stream_game");
     zox_tst_add("terrain_faces", zox_tst_terrain_faces_ready, zox_tst_terrain_faces_check, 120);
     zox_tst_set_game("terrain_faces");
     zox_tst_add("terrain_playtest", zox_tst_terrain_playtest_ready, zox_tst_terrain_playtest_check, 90);

@@ -29,10 +29,9 @@ static inline byte zox_tst_ground_voxel(ecs* world, entity realm) {
 }
 
 // places a sized block with ground written under its bottom cells first (straight into the octree, so placing sees it)
-static inline byte zox_tst_place_supported(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction) {
+static inline byte zox_tst_place_on(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction, byte ground) {
     const entity block = realm_voxel_block(world, realm, value);
     const int3 size = block_size_of(world, block);
-    const byte ground = zox_tst_ground_voxel(world, realm);
     for (int x = 0; x < size.x; x++)
     for (int z = 0; z < size.z; z++) {
         const int3 o = block_direction_offset(direction, (int3) { x, 0, z });
@@ -49,6 +48,10 @@ static inline byte zox_tst_place_supported(ecs* world, entity terrain, entity re
     }
     const byte data = zox_has(block, BlockFacing) ? 1 + direction : 0;
     return multi_block_place(world, terrain, realm, base, value, direction, data);
+}
+
+static inline byte zox_tst_place_supported(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction) {
+    return zox_tst_place_on(world, terrain, realm, base, value, direction, zox_tst_ground_voxel(world, realm));
 }
 
 byte zox_tst_furniture_fillers_ready(ecs* world) {

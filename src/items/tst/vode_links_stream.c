@@ -1,9 +1,11 @@
-// tst: vode_links_stream, a bed and a door across chunk edges in streamed land, the streamer leaves and comes back
-//  - a world of its own (world_only.c) and a streamer; the bed's base and filler either side of an x chunk edge, the
-//    door's base and top either side of a y edge where there's air (else within a chunk, logged)
+// tst: vode_links_stream, a wide and a tall block vox across chunk edges in streamed land, the streamer leaves and
+//  comes back
+//  - a world of its own (world_only.c) and a streamer; the fixture's own blocks (vox_blocks.c, no realm content): the
+//    wide one's base and filler either side of an x chunk edge, the tall one's base and top either side of a y edge
+//    where there's air (else within a chunk, logged)
 //  - the streamer goes far (their chunks unloaded, their block voxes gone with them) and back (loaded from their saves)
 //  - then the same state checks as vode_links_unload (vode_links.c): parts, lookups, no dangling links; and removing
-//    the bed's filler takes its base and block vox
+//    the wide one's filler takes its base and block vox
 //  - run: bash bsh/tst.sh vode_links_stream
 byte zox_tst_vls_stage = 0;
 int zox_tst_vls_frames = 0;
@@ -43,7 +45,7 @@ static inline void zox_tst_vls_add_chunk(int3 block, int length) {
     zox_tst_vl_chunk_at[zox_tst_vl_chunks++] = c;
 }
 
-// the bed across the x edge at x 0, the door across a y edge if there's air, the highest air found
+// the wide one across the x edge at x 0, the tall one across a y edge if there's air, the highest air found
 static inline byte zox_tst_vls_find(ecs* world, int length) {
     byte found = 0;
     for (int y = length * 2 - 2; y > -length && !found; y--) {
@@ -60,7 +62,7 @@ static inline byte zox_tst_vls_find(ecs* world, int length) {
     if (!edge) {
         zox_tst_vl_base[1] = (int3) { 3, zox_tst_vl_base[0].y, 8 };
         zox_tst_vl_filler[1] = (int3) { 3, zox_tst_vl_base[0].y + 1, 8 };
-        zox_log("[tst] no air across a y chunk edge, the door is within a chunk");
+        zox_log("[tst] no air across a y chunk edge, the tall block is within a chunk");
     }
     zox_tst_vl_chunks = 0;
     for (byte i = 0; i < zox_tst_vl_parts; i++) {
@@ -68,19 +70,6 @@ static inline byte zox_tst_vls_find(ecs* world, int length) {
         zox_tst_vls_add_chunk(zox_tst_vl_filler[i], length);
     }
     return found;
-}
-
-static inline byte zox_tst_vls_place(ecs* world) {
-    const entity terrain = zox_tst_world_terrain, realm = zox_tst_world_realm;
-    const entity tags[zox_tst_vl_parts] = { zox_id(BlockBed), zox_id(BlockDoor) };
-    for (byte i = 0; i < zox_tst_vl_parts; i++) {
-        const entity block = zox_tst_fplace_block(world, realm, tags[i]);
-        zox_tst_vl_value[i] = zox_getv(block, BlockIndex);
-        zox_tst_vl_filler_value[i] = block_filler_voxel(world, realm, block);
-        zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_vl_base[i], zox_tst_vl_value[i], 0),
-            "the %s wasn't placed", i ? "door" : "bed");
-    }
-    return 1;
 }
 
 static inline byte zox_tst_vls_unloaded(ecs* world) {
@@ -123,18 +112,19 @@ byte zox_tst_vode_links_stream_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_vls_stage == 1) {
-        zox_tst_waiting = "the land to load, air for a bed and a door";
+        zox_tst_waiting = "the land to load, air for a wide and a tall block";
         if (!zox_tst_vls_settle(world, terrain)) {
             return 0;
         }
-        zox_tst_check(zox_tst_vls_find(world, length), "no air for a bed across the x edge");
-        zox_tst_vls_place(world);
+        zox_tst_check(zox_tst_vls_find(world, length), "no air for the wide block across the x edge");
+        zox_tst_vl_place_one(world, 0);
+        zox_tst_vl_place_one(world, 1);
         zox_tst_vls_stage = 2;
         zox_tst_vls_frames = 0;
         return 0;
     }
     if (zox_tst_vls_stage == 2) {
-        zox_tst_waiting = "the bed and door's block voxes, their chunks saved";
+        zox_tst_waiting = "the wide and tall blocks' block voxes, their chunks saved";
         if (zox_tst_vl_wait(world, zox_tst_vls_frames, 30)) {
             return 0;
         }
@@ -156,7 +146,7 @@ byte zox_tst_vode_links_stream_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_vls_stage == 4) {
-        zox_tst_waiting = "the streamer back, the bed and door found again";
+        zox_tst_waiting = "the streamer back, the wide and tall blocks found again";
         if (!zox_tst_vls_settle(world, terrain) || zox_tst_vl_wait(world, zox_tst_vls_frames, 10)) {
             return zox_tst_vls_frames > 1200 ? (zox_tst_vls_checks(world), 1) : 0;
         }
@@ -168,12 +158,12 @@ byte zox_tst_vode_links_stream_ready(ecs* world) {
         zox_tst_vls_frames = 0;
         return 0;
     }
-    zox_tst_waiting = "the bed gone with its filler";
+    zox_tst_waiting = "the wide block gone with its filler";
     const byte gone = !terrain_voxel_at(world, terrain, zox_tst_vl_base[0]) && !zox_valid(zox_tst_vl_vode[0]);
     if (!gone && zox_tst_vls_frames < 300) {
         return 0;
     }
-    zox_tst_check(gone && !zox_tst_vl_vode_at(world, zox_tst_vl_base[0]), "removing the bed's filler left its base or block vox");
+    zox_tst_check(gone && !zox_tst_vl_vode_at(world, zox_tst_vl_base[0]), "removing the wide block's filler left its base or block vox");
     zox_tst_vl_links_ok(world, 1);
     zox_tst_vls_stage = 6;
     return 1;

@@ -51,7 +51,7 @@ static entity zox_tst_world_model(ecs* world, entity biome, entity tag, entity g
     zox_setv(block, BlockSize, size);
     zox_link(world, block, BlockPrefabLink, prefab_block_vox_instanced);
     const entity model = spawn_model_lods_generated(world, zox_tst_world_realm, "fixture block", graph, fill,
-        block_model_depth() + extra_depth, 666 + extra_depth);
+        block_furniture_depth(extra_depth), 666 + extra_depth);
     if (tag == zox_id(BlockLamp)) {
         zox_add(model, ColorGlows);
         zox_setv(block, BlockLight, 220);
@@ -144,6 +144,7 @@ static entity zox_tst_world_spawn(ecs* world) {
     zox_add(table, BlockFacing);
     zox_add(table_lamp, BlockFacing);
     zox_add(window, BlockFacing);
+    zox_tst_vox_blocks_add(world, zox_tst_world_realm, biome);
     const entity second = zox_ins(world, prefab_biome);
     zox_set_parent(world, second, zox_tst_world_realm);
     zox_link(world, second, RealmLink, zox_tst_world_realm);

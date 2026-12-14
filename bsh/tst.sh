@@ -17,6 +17,8 @@
 #     still opengl es 3.0 (--gles), the same render path the game takes on mali
 #   --stress: full terrain stream distance, tests default to --tiny terrain
 #   perf tests (perf_tests below, zox_tst_set_perf) run alone at far 8 (their measuring scale), never in a full run
+#   bash bsh/tst.sh stress: every stress test (zox_tst_set_stress: a big load checked), each alone at far 10 unless a
+#     size is passed; never in a full run, nor in CI
 #     (all): timings are flaky on shared servers, bsh/perf.sh runs them
 #   --release: an optimised build with the tests in it (bin/tst_release), for performance numbers (perf_fly,
 #     vox_instances_stress): debug builds are -O0, their cpu times are many times a player's
@@ -304,7 +306,7 @@ far_tests=(lod_light_flash_world)
 # performance tests: alone they run at far 8 (their measuring scale: not --tiny, whose numbers aren't the game's, the
 #   far lods are most of the terrain; far 16 is too slow for a debug build's step limits, pass it with --release), kept
 #   out of a full run (all, list_tsts); a size passed (--far 16) wins
-perf_tests=(perf_terrain perf_stream perf_fly tables_stream perf_idle perf_place)
+perf_tests=(perf_terrain perf_stream perf_fly perf_stream_game tables_stream perf_idle perf_place)
 # tests that screenshot the world, the hud hidden
 nohud_tests=(sky_clouds sky_day head_camera town_view held_item held_block held_view eat_swing)
 # README captures share framing settings and a seed. The town panorama needs far, tall terrain.
@@ -320,7 +322,7 @@ paired_tests=(network_pair)
 # app-restart tests pass only when their second process also passes; its marker/file survives between the two
 restart_tests=(settings_restart)
 net_port="${zox_tst_net_port:-23460}"
-seeded_tests=(gpu_restore_game move_feel move_feel_10fps move_feel_turn tables_stream network_pair network_pair_client vode_overlap coop_block_crack npc_attacks player_spawn quest_dialogue perf_place)
+seeded_tests=(gpu_restore_game move_feel move_feel_10fps move_feel_turn tables_stream network_pair network_pair_client vode_overlap coop_block_crack npc_attacks player_spawn quest_dialogue perf_place perf_stream_game)
 run_game() {
     local tst="$1"
     local log="$2"
@@ -335,6 +337,7 @@ run_game() {
     local perf_scale=0
     [[ " ${perf_tests[*]} " == *" ${tst} "* && "${name}" != "all" && ${user_size} == "0" ]] && perf_scale=1
     [[ ${perf_scale} == "1" ]] && test_args+=(--far 8)
+    [[ "${name}" == "stress" && ${user_size} == "0" ]] && test_args+=(--far 10) && perf_scale=1
     [[ " ${nohud_tests[*]} " == *" ${tst} "* ]] && test_args+=(--nohud)
     [[ " ${paired_tests[*]} " == *" ${tst%_client} "* ]] && test_args+=(--net-port "${net_port}")
     local seconds="${timeout_seconds}"
@@ -617,7 +620,7 @@ list_tsts() {
         owners=${owners//$'\n'/ }
         grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
             awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "headless" { print $2 }' |
-            grep -vxF -f <(grep -aoP "\[tst\] perf: \K\S+" "${log_dir}/list.log"; echo)
+            grep -vxF -f <(grep -aoP "\[tst\] (perf|stress): \K\S+" "${log_dir}/list.log"; echo)
         if (( ! module_has_app_tests )); then
             return 0
         fi
@@ -637,7 +640,7 @@ list_tsts() {
         local module owners
         grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log" |
             grep -vxF -f <(
-                grep -aoP "\[tst\] perf: \K\S+" "${log_dir}/list.log"
+                grep -aoP "\[tst\] (perf|stress): \K\S+" "${log_dir}/list.log"
                 grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
                     awk '$3 == "headless" { print $2 }'
                 for module in "${verified_modules[@]}"; do
@@ -677,6 +680,16 @@ if [[ ${name} != all && -z $module_name && ${unity} == 0 ]]; then
         echo "> [${name}] is [${test_module}]'s, its module build (--unity for the full app)"
         exec bash bsh/tst.sh "${name}" --module "${test_module}" "$@"
     fi
+fi
+
+# stress tests (zox_tst_set_stress): each alone, at their scale (run_game), none in all
+if [[ "${name}" == "stress" ]]; then
+    discover_tests "${log_dir}/list.log" || exit $?
+    failed=0
+    for tst in $(grep -aoP "\[tst\] stress: \K\S+" "${log_dir}/list.log"); do
+        run_tst "${tst}" || failed=1
+    done
+    exit ${failed}
 fi
 
 if ! [[ "${repeat}" =~ ^[1-9][0-9]*$ ]]; then

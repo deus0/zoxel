@@ -144,7 +144,8 @@ meshed on the main thread (a 2ms budget a frame) straight into their own buffers
 
 ### What it costs
 
-- A tall grass block at full detail was 18,032 triangles (tst `vox_instances_stress --gpu --release` logs it); every
+- A tall grass block at full detail was 18,032 triangles (tst `vox_instances_stress` drew it then; it draws a fixture
+  model of its own now, vodes3/tst/stress.c); every
   stalk voxel has its own shade, so even a merging mesher couldn't join them.
 - Drawn thousands of times (instanced grass), the triangles are the frame's cost now, not the cpu: on a 780M, 16000
   grass instances all in view take 117ms a frame with the render system under 1ms.
@@ -234,7 +235,7 @@ of each slice. So build it as a pass over the slices after the walkers, not insi
    - `greedy_mesh`: hand made voxes (a flat slab, a step, a crease, two colours side by side): the quad count
      expected (a 16 x 16 slab's top is 1 quad), and rendered with merging on and off, the screenshots identical
      (or the same vertex colour at every face corner, sampled)
-   - `vox_instances_stress --gpu --release`: grass triangles and frame time before and after
+   - `vox_instances_stress --gpu --release`: instanced frame time before and after (a fixture model, not grass)
 3. Grass stalks one colour each (a palette index a stalk, not a voxel), so their sides merge: an art choice, check
    with the user first.
 4. Skeleton meshes: same bone, no joint blend, bones emitted with the quad; body_poses passing.
@@ -244,6 +245,7 @@ of each slice. So build it as a pass over the slices after the walkers, not insi
 
 ### Measuring
 
-- `bash bsh/tst.sh vox_instances_stress --gpu --release`: triangles of a grass block, frame time at 1000 to 16000
+- `bash bsh/tst.sh vox_instances_stress --gpu --release`: a fixture model's triangles, its spawn, delete, render system
+  and frame ms at 1000 to 16000 (medians and spreads of 3 repeats)
 - `bash bsh/tst.sh perf_fly --release` (doc/todo/refactors.md, Optimizations has the profiling): mesh build time while streaming
-- compare runs on the same machine, ollama stopped (it shares the gpu)
+- compare runs on the same machine, Moss stopped (it shares the gpu)

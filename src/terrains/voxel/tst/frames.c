@@ -110,3 +110,13 @@ static inline void zox_tst_frames_dispose(zox_tst_frames* frames) {
     frames->times = NULL;
     frames->count = 0;
 }
+
+// a perf number over rounds: <what> its median (zox_tst_median, physics/tst), <what>_spread its slowest - fastest
+//  (bsh/perf.sh reads both); sorts the values
+static inline void zox_tst_perf_rounds(const char* what, double* values, int count, const char* unit) {
+    const double median = zox_tst_median(values, count);
+    char name[96];
+    snprintf(name, sizeof(name), "%s_spread", what);
+    zox_tst_perf(what, median, unit);
+    zox_tst_perf(name, count ? values[count - 1] - values[0] : 0, unit);
+}
