@@ -1,14 +1,14 @@
-// where a user aims to place a block: the cell before the block it hits (terrain, or a model: a bed), or grass it hits
-//  (a model you walk through, replaced: aimed at the ground the aim catches grass as often as not); 0 if out of range
+// where a user aims to place a block: the cell before the block it hits (terrain, or a model: a bed, grass, which is
+//  never replaced); 0 if out of range
 static inline byte item_place_aim(ecs* world, entity user, entity* chunk, byte3* local) {
+    (void) world;
     const RaycastVoxelData* ray = zox_get(user, RaycastVoxelData);
     if (ray->distance > zox_getv(user, RaycastRange) ||
         (ray->result != rayhit_terrain && ray->result != rayhit_block_vox)) {
         return 0;
     }
-    const byte replace = ray->result == rayhit_block_vox && block_walk_through(world, ray->hit_block);
-    *chunk = replace ? ray->chunk : ray->chunk_last;
-    *local = replace ? ray->positionl : ray->positionl_last;
+    *chunk = ray->chunk_last;
+    *local = ray->positionl_last;
     return 1;
 }
 

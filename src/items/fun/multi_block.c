@@ -1,8 +1,8 @@
 // blocks bigger than one (beds, doors, BlockSize): the base voxel holds the block, the rest of its box holds the
 //  realm's shared filler block (solid, draws nothing, BlockFiller), doc/plans/multi_block_vox.md
 //  - placing one turns it to the placer's facing: its box turned about its base, its base's block data its direction,
-//    each filler's its offset back to its base (chunks3/fun/block_data.c); refused unless its box is all air
-//    (or grass) and solid ground is under each of its bottom cells
+//    each filler's its offset back to its base (chunks3/fun/block_data.c); refused unless its box is all air (grass
+//    isn't replaced) and solid ground is under each of its bottom cells
 //  - removing any part removes the rest (multi_block_removed): a filler its base, a base its fillers, the base drops it;
 //    so does removing the ground under one, or under grass and flowers (block_needs_ground)
 //  - main thread only: they write other chunks' queues
@@ -136,27 +136,14 @@ static inline byte block_is_solid_at(ecs* world, entity terrain, entity realm, i
     return collider != zox_block_air && (collider != zox_block_open || !terrain_active_at(world, terrain, block));
 }
 
-// a model you walk through (grass, flowers): a block placed there replaces it
-static inline byte block_walk_through(ecs* world, entity b) {
-    return zox_valid(b) && zox_has(b, BlockVox) && !zox_has(b, BlockFiller) && zox_has(b, BlockCollider) &&
-        zox_getv(b, BlockCollider) == zox_block_air;
-}
-
-// a voxel a block can be placed into: air, or grass (the aim passes it: a block aimed at the ground before grass
-//  went nowhere)
-static inline byte block_place_free(ecs* world, entity terrain, entity realm, int3 block) {
-    const entity b = realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, block));
-    return !zox_valid(b) || block_walk_through(world, b);
-}
-
-// places a block at base, a sized one turned to direction with its fillers; 0 if any voxel of its box isn't free
-//  (block_place_free: air, or grass it replaces)
+// places a block at base, a sized one turned to direction with its fillers; 0 if any voxel of its box isn't air
+//  (grass is never replaced: aimed at, the block goes before it, item_place_aim)
 //  - a player's (activate): its edits are shared with its room (zox_voxel_origin_player)
 //  - a single one's block data is data (a pointed block's way, block_pointing), 0 for none
 byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction, byte data) {
     const int3 size = block_size_of(world, realm_voxel_block(world, realm, value));
     if (!block_is_multi(size)) {
-        if (!block_place_free(world, terrain, realm, base)) {
+        if (terrain_voxel_at(world, terrain, base) != 0) {
             return 0;
         }
         return terrain_queue_voxel_from(world, terrain, base, value, data, zox_voxel_origin_player);
@@ -170,7 +157,7 @@ byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, byte
     for (int y = 0; y < size.y; y++)
     for (int z = 0; z < size.z; z++) {
         const int3 o = block_direction_offset(direction, (int3) { x, y, z });
-        if (!block_place_free(world, terrain, realm, int3_add(base, o))) {
+        if (terrain_voxel_at(world, terrain, int3_add(base, o)) != 0) {
             return 0;
         }
         // stood on ground: a solid block under each of its bottom cells (half a bed hung over air)
