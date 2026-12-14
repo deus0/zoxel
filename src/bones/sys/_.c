@@ -10,6 +10,8 @@
 #include "arm_raise.c"
 #include "skeleton_meshes.c"
 #include "skeleton_gpu.c"
+#include "simulation.c"
+#include "bodies.c"
 zoxc_system_dirty(Skeleton);
 
 void zox_systems_bones(ecs *world) {
@@ -63,7 +65,6 @@ void zox_systems_bones(ecs *world) {
     zox_system(
         head_look_system,
         zoxp_update,
-        [in] LookTarget,
         [in] transforms3.Position3D,
         [out] transforms3.LocalRotation3D,
         [none] HeadBone,
@@ -114,5 +115,22 @@ void zox_systems_bones(ecs *world) {
         [in] transforms3.Position3D,
         [in] bones.BoneSize,
         [none] bones.Bone
+    );
+    zox_system(
+        body_simulation_chunk_system,
+        zoxp_update,
+        [in] rendering.RenderDistanceDirty,
+        [in] rendering.RenderDistance,
+        [in] chunks3.ChunkEntities,
+        [none] chunks3.Chunk3
+    );
+    // a near skeleton's bones as bodies on their joints (SimulationNear: fun/bodies.c), after every pose writer
+    zox_system(
+        bone_bodies_system,
+        zoxp_bodies,
+        [in] rendering3.BoneLinks,
+        [out] physics.Mass,
+        [none] bones.Skeleton,
+        [none] physics.SimulationNear
     );
 }

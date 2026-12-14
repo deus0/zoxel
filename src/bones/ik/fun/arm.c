@@ -81,3 +81,28 @@ static inline float4 skeleton_now_bone_rotation(ecs* world, const skeleton_now* 
     }
     return skeleton_now_rotation(s, zox_getv(bone, Rotation3D));
 }
+
+// a shoulder's place now at rest (RestPosition3D), before a shrug moves it (arm_ik.c): a pose from where it shrugged
+//  to chased it on, reaching further each frame (tst held_view)
+static inline float3 ik_shoulder_rest_point(ecs* world, const skeleton_now* s, entity skeleton, entity shoulder) {
+    const entity parent = zox_get_parent(world, shoulder);
+    if (!zox_has(shoulder, RestPosition3D) || !zox_valid(parent) || !zox_has(parent, Position3D)) {
+        return skeleton_now_point(s, zox_getv(shoulder, Position3D));
+    }
+    const float4 parent_rotation = zox_has(parent, Rotation3D) ?
+        skeleton_now_bone_rotation(world, s, skeleton, parent) : skeleton_now_rotation(s, quaternion_identity);
+    return float3_add(skeleton_now_point(s, zox_getv(parent, Position3D)),
+        float4_rotate_float3(parent_rotation, zox_getv(shoulder, RestPosition3D)));
+}
+
+// an arm stretched by k along its length (a stretch arms power's: not normal play, a body's arms are built to its
+//  ArmLength): its upper arm lengthened (LocalScale3, its length +y at rest), the bones down to the elbow drawn so
+//  (Scale3), the hand kept its size (its LocalScale3 undoes it, its fingers too); k 1 leaves it as built
+void ik_arm_stretch(ecs* world, const ik_arm* arm, float k) {
+    const float scale = zox_getv(arm->bones[0], Scale1);
+    zox_setv(arm->bones[1], LocalScale3, ((float3) { 1, k, 1 }));
+    for (byte i = 1; i < arm->length - 1; i++) {
+        zox_setv(arm->bones[i], Scale3, ((float3) { scale, scale * k, scale }));
+    }
+    zox_setv(arm->bones[arm->length - 1], LocalScale3, ((float3) { 1, 1 / k, 1 }));
+}

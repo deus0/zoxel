@@ -1,4 +1,5 @@
 #include "character.c"
+#include "stats.c"
 
 void zox_systems_equipment(ecs* world) {
     zox_system_1(
@@ -8,4 +9,7 @@ void zox_systems_equipment(ecs* world) {
         [out] parts.BodyDirty,
         [none] players.PlayerCharacter
     );
+    // gear's stats on its wearer: equipped, taken off
+    zox_observer(equip_stats_added, EcsOnAdd, [none] (slots.DataLink, *), [none] parts.EquipSlot);
+    zox_observer(equip_stats_removed, EcsOnRemove, [none] (slots.DataLink, *), [none] parts.EquipSlot);
 }

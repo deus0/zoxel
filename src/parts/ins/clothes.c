@@ -10,17 +10,18 @@ static inline entity link_blueprint_nodes(ecs* world, color cloth_color, entity*
         new_link_single_node(world, previous, nodes[i]);
         previous = nodes[i];
     }
-    return e;
+    return spawn_model_graph(world, 0, "clothes", e);
 }
 
 static inline entity spawn_blueprint_box(ecs* world, byte3 corner, byte3 size, byte voxel, byte depth) {
-    const entity e = spawn_node_model_at(world, prefab_node_model, zox_model_node_box, corner, size, voxel);
+    const entity e = spawn_node_model_at(world, prefab_node_model, zox_id(ModelBoxNode), corner, size, voxel);
     zox_setv(e, NodeDepth, depth);
     return e;
 }
 
+// a box hollowed to thickness in the model's voxels (NodeThickness, its inside cut after scaling: no "cutout" input)
 static inline entity spawn_blueprint_hollow(ecs* world, byte3 corner, byte3 size, byte thickness, byte depth) {
-    const entity e = spawn_node_model_at(world, prefab_node_model, zox_model_node_hollow, corner, size, 0);
+    const entity e = spawn_node_model_at(world, prefab_node_model, zox_id(ModelHollowNode), corner, size, 0);
     zox_setv(e, NodeThickness, thickness);
     zox_setv(e, NodeDepth, depth);
     return e;
@@ -49,7 +50,7 @@ static inline byte spawn_blueprint_bevel(ecs* world, entity* nodes, byte count, 
 
 // paint is a corner and a size (inclusive), over voxels already there
 static inline entity spawn_blueprint_paint(ecs* world, byte3 corner, byte3 size) {
-    return spawn_node_model_at(world, prefab_node_model, zox_model_node_paint, corner, size, 2);
+    return spawn_node_model_at(world, prefab_node_model, zox_id(ModelPaintNode), corner, size, 2);
 }
 
 // a shirt, worn over a chest, cubey but shaped like it: a box round each of the chest's blobs (get_chest_blobs), so it

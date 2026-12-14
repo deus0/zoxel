@@ -25,6 +25,7 @@ zoxc_byte3(PartPosition);
 zoxc_byte3(PartSize);
 zoxc_byte(PartIndex);  // its CombineList entry + 1 on the body's vox (0 none), for its bone (CombineBones)
 zoxc_int3(PartOffset); // for now
+zoxc_float(ArmLength);  // a body's arm, shoulder to grip, metres (its wearer's, XR): its arms built to it (sys/combine.c)
 
 #define zox_generate_body_start 1
 #define zox_generate_body_combine 1
@@ -56,4 +57,5 @@ void zox_components_bodys(ecs* world) {
     zoxd_byte3(PartSize);
     zoxd_byte(PartIndex);
     zoxd_int3(PartOffset);
+    zoxd_float(ArmLength);
 }

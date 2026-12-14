@@ -8,7 +8,8 @@
 #define zox_swing_punch 0
 #define zox_swing_place 1
 #define zox_swing_eat 2
-#define zox_swing_kinds 3
+#define zox_swing_drink 3
+#define zox_swing_kinds 4
 #define zox_swing_marks_max 4
 
 // the hand's place, of the arm's reach: out along the look, in to the body's middle, up; the body's turn (radians,
@@ -66,6 +67,11 @@ const swing_data swings[zox_swing_kinds] = {
         .out = { 0.5f, 0.45f, 0.3f, -0.05f, 0.35f },        // at the mouth, under the eyes, in to the middle
         .back_end = 0.2f, .held_end = 0.82f, .strike_ease = zox_ease_in_out,
         .marks_count = 3, .marks = { 0.5f, 0.65f, 0.8f } },   // bites, the first eats it
+    [zox_swing_drink] = {
+        .back = { 0.7f, 0.2f, -0.05f, 0, 0.35f },           // drawn in low by the chest
+        .out = { 0.5f, 0.45f, 0.35f, -0.05f, 0.9f },        // at the mouth, tipped
+        .back_end = 0.2f, .held_end = 0.84f, .strike_ease = zox_ease_in_out,
+        .marks_count = 4, .marks = { 0.4f, 0.55f, 0.7f, 0.86f } },  // sips, then lowered (its last)
 };
 
 static inline swing_pose swing_pose_lerp(swing_pose a, swing_pose b, float t) {

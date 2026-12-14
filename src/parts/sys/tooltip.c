@@ -15,7 +15,9 @@ void slot_item_tooltip_system(iter* it) {
         }
         entity slot = zox_get_link(world, e, SlotLink);
         entity e2 = data;
-        if (!zox_valid(e2) || !zox_has(e2, SlotType)) {
+        // a body or gear slot's (SlotType) only: an inventory's or action bar's shows its item (items/ui/eve/icon.c),
+        //  this one raced it, a hat in the inventory showed either (tst navigator_inventory)
+        if (!zox_valid(slot) || !zox_has(slot, SlotType) || !zox_valid(e2) || !zox_has(e2, SlotType)) {
             continue;
         }
         entity canvas = zox_get_parent_by_id(world, e, zox_id(Canvas));
@@ -31,9 +33,8 @@ void slot_item_tooltip_system(iter* it) {
             world,
             slot,
             zox_id(Body));
-        const char* name = zox_has(e2, ZoxName) ?
-            zox_getv(e2, ZoxName) :
-            zox_get_name(e2);
+        char name[64];
+        name_text(zox_has(e2, ZoxName) ? zox_getv(e2, ZoxName) : zox_get_name(e2), name, sizeof(name));
         byte slot_type = zox_getv(e2, SlotType);
         const char* slot_name =
             slot_type < slot_names_length ?

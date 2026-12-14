@@ -1,5 +1,6 @@
 #include "slot_layout.c"
 #include "slot_definitions.c"
+#include "body_height.c"
 
 // tst: parts, every realm body part item's model generated voxels, and its icon texture has pixels
 //  - bash bsh/tst.sh parts
@@ -31,7 +32,7 @@ byte zox_tst_part_done(ecs* world, entity item) {
     if (!zox_valid(model) || zox_has(model, Generating) || !zox_valid(texture) || !zox_has(texture, TextureData)) {
         return 0;
     }
-    return zox_get(texture, TextureData)->length && zox_getv(texture, GenerateTexture) != zox_generate_texture_run;
+    return zox_get(texture, TextureData)->length && !zox_has(texture, Generating);
 }
 
 // the realm's body part items (prefabs, spawned at once in its items stage): what characters' body items copy
@@ -118,6 +119,7 @@ void zox_tst_parts_check(ecs* world) {
 void zox_tsts_parts(ecs* world) {
     zox_tsts_parts_slot_layout(world);
     zox_tsts_part_slot_definitions(world);
+    zox_tsts_body_height(world);
 #ifndef zox_module_universe
     zox_tst_add("parts", zox_tst_parts_ready, zox_tst_parts_check, 90);
     zox_tst_set_app("parts");

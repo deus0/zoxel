@@ -9,6 +9,7 @@ zox_tag(Villager);         // a character meta living in towns, spawns most ther
 zox_tag(Monster);          // a character meta of the wild, none spawn in towns, villagers fight them (npcs/fun/population.c)
 zox_tag(Critter);          // a character meta of animals (chickens, penguins), spawns the same anywhere
 zox_tag(Sleeping);         // a character asleep, its regeneration faster and controls off
+zox_tag(Ghost);            // a ghost's body, on its kind (doc/design/ghosts.md): no legs, see through, floating (npcs/fun/ghost.c)
 // who a character is (its id window, stats/ui/ins/id.c), each links to its data (races, classes, jobs, clans modules),
 //  none until they're made
 zox_tag(RaceLink);
@@ -28,6 +29,7 @@ void zox_components_characters(ecs* world) {
     zoxd_tag(Monster);
     zoxd_tag(Critter);
     zoxd_tag(Sleeping);
+    zoxd_tag(Ghost);
     zoxd_nf_link(RaceLink);
     zoxd_nf_link(ClassLink);
     zoxd_nf_link(JobLink);

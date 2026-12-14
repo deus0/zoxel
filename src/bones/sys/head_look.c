@@ -1,4 +1,4 @@
-// Heads turn to their LookTarget (a speaker in a dialogue), eased, and back ahead without one (the body's twist off)
+// Heads turn to their skeleton's LookTarget (a speaker in a dialogue), eased, and back ahead without one (the body's twist off)
 //  - placing a block the head turns part way to it (SwingTarget, head_place_nudge); not a first person head: the
 //    camera on it already aims there, turning it would move the view
 //  - camera_look_at turns -z to a point, so it's given the point mirrored: the face (+z) turns to the target
@@ -25,16 +25,15 @@ void head_look_system(iter* it) {
     zox_sys_world();
     const float blend = float_min(1, zox_delta_time * head_look_speed);
     zox_sys_begin();
-    zox_sys_in(LookTarget);
     zox_sys_in(Position3D);
     zox_sys_out(LocalRotation3D);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(LookTarget, target);
         zox_sys_i(Position3D, position);
         zox_sys_o(LocalRotation3D, rotation);
         // ahead: the body's twist (a punch's) turned back off it, so the look holds (ik/sys/spine.c)
         const entity skeleton = zox_get_link(world, e, SkeletonLink);
+        const entity target = zox_valid(skeleton) ? zox_getv(skeleton, LookTarget) : 0;
         const float twist = zox_valid(skeleton) ? zox_getv(skeleton, SpineTwistHead) : 0;
         float4 ahead = twist ? quaternion_from_euler((float3) { 0, -twist, 0 }) : quaternion_identity;
         // a first person body's lean (back looking up) turned back off it too, so the view holds (ik/sys/spine.c)
@@ -46,9 +45,9 @@ void head_look_system(iter* it) {
         float4 look = ahead;
         float3 point;
         float share = 1;
-        byte has_point = zox_valid(target->value);
+        byte has_point = zox_valid(target);
         if (has_point) {
-            point = look_point(world, target->value);
+            point = look_point(world, target);
         } else if (head_place_point(world, e, skeleton, &point)) {
             has_point = 1;
             share = head_place_nudge;

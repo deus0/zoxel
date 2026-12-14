@@ -11,7 +11,7 @@
 //    last frame's, carried to where the body is now (skeleton_now), so a moving body's hand stays on its target
 #define ik_elbow_return_rate 18.0f
 #define ik_forearm_twist 0.5f       // of the hand's twist about the forearm, the forearm's
-#define ik_shoulder_reach 0.2f      // of the arm's reach, the shoulder moving after a target past it (a shrug, a push)
+#define ik_shoulder_reach 0.3f      // of the arm's reach, the shoulder moving after a target past it (a shrug, a push)
 
 // the hand at rest onto its target's turn (a controller's, a fist's): its fingers along the target's forward (-z), its
 //  thumb up (+y), the palm in (the handshake grip). A hand rests in the anatomical position: fingers down its length
@@ -81,9 +81,7 @@ void arm_ik_system(iter* it) {
             zox_setv(e, RestPosition3D, local->value);
         }
         const float3 rest = zox_has(e, RestPosition3D) ? zox_getv(e, RestPosition3D) : local->value;
-        const float3 rest_point = zox_valid(parent) && zox_has(parent, Position3D) ?
-            float3_add(skeleton_now_point(&now, zox_getv(parent, Position3D)), float4_rotate_float3(parent_rotation, rest)) :
-            skeleton_now_point(&now, position->value);
+        const float3 rest_point = ik_shoulder_rest_point(world, &now, skeleton, e);
         const float3 to_target = float3_sub(target->value, rest_point);
         const float target_distance = float3_length(to_target);
         float shrug = target_distance - (a + b) * 0.999f;

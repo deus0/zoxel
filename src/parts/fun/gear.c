@@ -1,6 +1,6 @@
-// Gear blueprints use body voxels at block_depth 4; a finer Block Res doubles the body's voxel count.
+// Gear blueprints use body voxels at limb depth 4 (body_limb_depth); a finer body doubles the body's voxel count.
 static inline int gear_body_shift() {
-    return (int) block_depth + 1 - (int) nodegraph_max_depth;
+    return (int) body_limb_depth() + 1 - (int) nodegraph_max_depth;
 }
 
 static inline int body_to_gear_blueprint(int body_voxels) {

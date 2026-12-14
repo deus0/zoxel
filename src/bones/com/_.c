@@ -6,10 +6,13 @@ zoxc_float3(BoneSize);
 zoxc_float3(RestPosition3D);    // on a bone the rig moves: its LocalPosition3D at rest (a chest leaning, ik/sys/spine.c; a shoulder reaching, ik/sys/arm_ik.c)
 zoxc_float3(BoneCentre);    // its part's middle, the skeleton's space at rest (BonePosition is its pivot, the joint)
 zox_tag(HeadBone);
+zox_tag(WornBone);      // worn gear's (a hat, a guard, a cape): drawn, not collided (doc/design/physics.md Colliders)
+zox_tag(Limp);          // on a skeleton: no muscles (dead, playing dead), its bones sag within their joints (sys/bodies.c)
 zox_tag(HeadHeld);      // a head turned by something else (xr's headset, xr_head_bone_system): head_look_system leaves it
 zox_tag(HipsBone);
 zox_tag(ArmBone);
 zox_tag(HandBone);
+zox_tag(FingerBone);     // a finger's segment (parts/sys/bones.c): its finger ByteValue (0 the thumb), its curl FloatValue 0 to 1
 zox_tag(ShoulderBone);
 zox_tag(ThighBone);
 zox_tag(SkeletonLink);     // links to a skeleton, from its owner or its bones
@@ -39,15 +42,16 @@ zoxc_float(SpineTwistHead); // the twist the head was turned back by, last set (
 zox_tag(HoldingItem);      // on a skeleton: its hand holds an item (actions/sys/hold.c), its guard further out (dat/swings.c)
 zoxc_float4(LookHeld);     // on a skeleton: its first person look held while its camera roams (free roam), the body keeps its pose
 zoxc_float3(LookHeldEye);  // on a skeleton: its camera's place on its head, held with LookHeld (the eyes it posed from)
-zoxc_entity(LookTarget);
+zoxc_entity(LookTarget);    // on a skeleton: its head turns to look at it (its head, if it has one), 0 looks ahead
 zoxc_entity(BoneSlot);      // the slot a bone is from: a rebuild keeps its index (parts/sys/bones.c)
-#define zox_bones_max 32    // bone_matrix[32] in res/shaders/bone.vert    // on a head bone: it turns to look at it (its head, if it has one), 0 looks ahead
+#define zox_bones_max 64    // bone_rows[64 * 3] in res/shaders/bone.vert
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
 zox_tag(SettingDisableBones);
 zox_tag(SettingTransparentMesh);
 zox_tag(SettingBoneGizmos);
 zox_tag(SettingPaintWeights);
+zox_tag(SettingSimDistance);
 
 void zox_components_bones(ecs* world) {
     zoxd_tag(HoldingItem);
@@ -57,6 +61,7 @@ void zox_components_bones(ecs* world) {
     zoxd_tag(SettingTransparentMesh);
     zoxd_tag(SettingBoneGizmos);
     zoxd_tag(SettingPaintWeights);
+    zoxd_tag(SettingSimDistance);
 
     zoxd_tag(Bone);
     zoxd_tag(Skeleton);
@@ -65,10 +70,13 @@ void zox_components_bones(ecs* world) {
     zoxd_float3(BoneCentre);
     zoxd_float3(RestPosition3D);
     zoxd_tag(HeadBone);
+    zoxd_tag(WornBone);
+    zoxd_tag(Limp);
     zoxd_nf_tag(HeadHeld);
     zoxd_tag(HipsBone);
     zoxd_tag(ArmBone);
     zoxd_tag(HandBone);
+    zoxd_tag(FingerBone);
     zoxd_tag(ShoulderBone);
     zoxd_tag(ThighBone);
     zoxd_nf_link(SkeletonLink);

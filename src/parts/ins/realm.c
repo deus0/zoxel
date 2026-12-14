@@ -48,7 +48,7 @@ entity2 spawn_realm_blueprint_item(
             vcolor,
             max_depth,
             vseed);
-        spawn_process_model(
+        model_graph_run(
             world,
             blueprint,
             model);

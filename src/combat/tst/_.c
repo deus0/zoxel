@@ -27,8 +27,8 @@ static void zox_tst_combat_states_check(ecs* world) {
     zox_tst_check(zox_getv(zox_tst_combatant, CombatState) == zox_combat_peace, "it never made peace");
 }
 
-// tst: death_cleanup, the dead are deleted 2 seconds after they died, their camera kept (death_clean_system)
-//  - bare dead: one died 2 seconds ago with a camera child (CameraLink), one just now
+// tst: death_cleanup, the dead are deleted death_body_time (2 minutes) after they died, their camera kept (death_clean_system)
+//  - bare dead: one died death_body_time ago with a camera child (CameraLink), one just now
 //  - after a frame: the old one is gone, its camera unparented and alive; the fresh one stays
 static entity zox_tst_dead_old, zox_tst_dead_new, zox_tst_dead_camera;
 
@@ -39,12 +39,12 @@ static byte zox_tst_death_cleanup_ready(ecs* world) {
     zox_tst_dead_camera = zox_new();
     zox_tst_dead_old = zox_new();
     zox_add(zox_tst_dead_old, Dead);
-    zox_setv(zox_tst_dead_old, DiedTime, zox_current_time - 2);
+    zox_setv(zox_tst_dead_old, DiedTime, zox_current_time - death_body_time);
     zox_set_parent(world, zox_tst_dead_camera, zox_tst_dead_old);
     zox_set_link(world, zox_tst_dead_old, CameraLink, zox_tst_dead_camera);
     zox_tst_dead_new = zox_new();
     zox_add(zox_tst_dead_new, Dead);
-    zox_setv(zox_tst_dead_new, DiedTime, zox_current_time);
+    zox_setv(zox_tst_dead_new, DiedTime, zox_current_time - 2);
     return 0;
 }
 

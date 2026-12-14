@@ -1,6 +1,7 @@
 #include "acceleration.c"
 #include "velocity.c"
 #include "rolling.c"
+#include "balance.c"
 #include "alpha.c"
 #include "gravity.c"
 #include "disabler.c"
@@ -9,7 +10,7 @@
 // all in zoxp_physics, one frame:
 //  - forces: gravity (and anything added before zoxp_physics: controllers, ai in zoxp_update)
 //  - an exact step of velocity and position (see physics/fun), friction included
-//  - spin: rolling sets it, then an exact step of omega and rotation, angular drag included
+//  - spin: rolling sets it, balance adds its righting torque, then an exact step of omega and rotation, angular drag included
 //  - forces added in zoxp_physics by later modules (i.e. jump_force_system) land next frame
 //  - each body moves in exactly one linear and one spin system, picked by its components
 //  - by its clock (?ClockDelta: its realm's, 0 paused), the frame's without one (physics_body_dt)
@@ -94,13 +95,25 @@ void zox_systems_physics3(ecs *world) {
         [none] physics.Frictioned
     );
     zox_system(
+        balance3_system,
+        zoxp_physics,
+        [in] physics3.Gravity3D,
+        [in] transforms3.Rotation3D,
+        [in] physics3.Omega3D,
+        [out] physics3.Alpha3D,
+        [in] ?timing.ClockDelta,
+        [none] physics3.Balanced,
+        [none] !physics.DisableMovement
+    );
+    zox_system(
         spin3_system,
         zoxp_physics,
         [out] physics3.Alpha3D,
         [out] physics3.Omega3D,
         [out] transforms3.Rotation3D,
         [in] ?timing.ClockDelta,
-        [none] !physics.Frictioned
+        [none] !physics.Frictioned,
+        [none] !physics3.Jointed
     );
     zox_system(
         spin3_damped_system,
@@ -109,7 +122,8 @@ void zox_systems_physics3(ecs *world) {
         [out] physics3.Omega3D,
         [out] transforms3.Rotation3D,
         [in] ?timing.ClockDelta,
-        [none] physics.Frictioned
+        [none] physics.Frictioned,
+        [none] !physics3.Jointed
     );
     zox_system(
         omega3_system,
@@ -118,7 +132,8 @@ void zox_systems_physics3(ecs *world) {
         [out] transforms3.Rotation3D,
         [in] ?timing.ClockDelta,
         [none] !physics3.Alpha3D,
-        [none] !physics.Frictioned
+        [none] !physics.Frictioned,
+        [none] !physics3.Jointed
     );
     zox_system(
         omega3_damped_system,
@@ -127,7 +142,8 @@ void zox_systems_physics3(ecs *world) {
         [out] transforms3.Rotation3D,
         [in] ?timing.ClockDelta,
         [none] !physics3.Alpha3D,
-        [none] physics.Frictioned
+        [none] physics.Frictioned,
+        [none] !physics3.Jointed
     );
     zox_system(
         position3d_bounds_system,

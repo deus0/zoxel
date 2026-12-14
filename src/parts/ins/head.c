@@ -16,18 +16,18 @@ entity spawn_blueprint_head(
     //  (a box's corner and size round apart when scaled to the model, it came out lopsided)
     const byte3 neck_centre = { nsize.x / 2, 0, (11 * nsize.z) / 25 };
     const byte3 neck_size = { (9 * nsize.x) / 25, (16 * nsize.y) / 25, (9 * nsize.z) / 25 };
-    entity e2 = spawn_node_model_at(world, prefab_node_model, zox_model_node_fill, cranium_centre, cranium_size, 1);
+    entity e2 = spawn_node_model_at(world, prefab_node_model, zox_id(ModelFillNode), cranium_centre, cranium_size, 1);
     zox_set(e2, NodeDepth, { depth });
     new_link_single_node(world, e, e2);
-    entity jaw = spawn_node_model_at(world, prefab_node_model, zox_model_node_fill, jaw_centre, jaw_size, 1);
+    entity jaw = spawn_node_model_at(world, prefab_node_model, zox_id(ModelFillNode), jaw_centre, jaw_size, 1);
     zox_set(jaw, NodeDepth, { depth });
     new_link_single_node(world, e2, jaw);
-    entity neck = spawn_node_model_at(world, prefab_node_model, zox_model_node_fill, neck_centre, neck_size, 1);
+    entity neck = spawn_node_model_at(world, prefab_node_model, zox_id(ModelFillNode), neck_centre, neck_size, 1);
     zox_set(neck, NodeDepth, { depth });
     new_link_single_node(world, jaw, neck);
     e2 = neck;
     // spawn eyes
-    byte eye_place_type = zox_model_node_paint; // fill | paint;
+    entity eye_place_type = zox_id(ModelPaintNode); // fill | paint;
     byte eye_ridge = nsize.x / 8;
     byte eye_size = nsize.x / 7;
     // mid face, the neck's under it
@@ -64,5 +64,5 @@ entity spawn_blueprint_head(
     // Finish Him!
     entity end_node = spawn_node_model_end(world);
     new_link_single_node(world, e5, end_node);
-    return e;
+    return spawn_model_graph(world, 0, "head", e);
 }

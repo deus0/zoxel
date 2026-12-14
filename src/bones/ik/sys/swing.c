@@ -28,7 +28,7 @@ static inline IKWeight* swing_weight_of(ecs* world, entity shoulder) {
         zox_getm(shoulder, IKWeight) : NULL;
 }
 
-// an arm's hand to a pose: from its shoulder (as the body is now), along the look, in to the body's middle, up
+// an arm's hand to a pose: from its shoulder at rest (as the body is now, not shrugged), along the look, in to the body's middle, up
 //  - looking up, posed as looking level then turned up about the eyes, not the shoulder, and no further from the
 //    shoulder than the pose is level (in along its line from the eyes): turned about the shoulder its up went back with the head's, the hand over and
 //    behind the head, out of view, the arm locked straight (tst guard_pitch)
@@ -39,7 +39,7 @@ static inline byte swing_arm_target(ecs* world, const skeleton_now* now, entity 
     if (!ik_arm_find(world, shoulder, &arm)) {
         return 0;
     }
-    const float3 from = skeleton_now_point(now, zox_getv(shoulder, Position3D));
+    const float3 from = ik_shoulder_rest_point(world, now, zox_get_link(world, shoulder, SkeletonLink), shoulder);
     // the arm's length from its bones as the hierarchy left them, all last frame's: from the shoulder carried to
     //  now to an elbow not carried it read short by however far the body moved or turned since, the guard
     //  (a share of the reach) pulled in and out turning and walking (choppy, tst guard_steady)
@@ -58,11 +58,13 @@ static inline byte swing_arm_target(ecs* world, const skeleton_now* now, entity 
     target = float3_add(target, float3_scale(side, pose.in * reach));
     target = float3_add(target, float3_scale(up, pose.up * reach));
     if (looking_up) {
-        // turned up about the eyes, all the way: past the arm's reach the shoulder turns up to it, the hand along
-        //  its line from the shoulder, the arm reaching into the sky (pulled in to the eyes instead it came so
-        //  close it filled the view's centre looking at the sky; held back from the look the arm hung low, tst guard_pitch)
+        // turned up about the eyes, all the way: past the arm's reach the shoulder shrugs up to it (arm_ik.c), past
+        //  that the hand along its line from the shoulder, the arm reaching into the sky (a 1.7m body's arm is only
+        //  1.5 times its eyes' distance from its shoulder: held to 0.9 of it the block sat by the cheek, tst held_view;
+        //  pulled in to the eyes instead it came so close it filled the view's centre looking at the sky; held back
+        //  from the look the arm hung low, tst guard_pitch)
         target = float3_add(eye, float4_rotate_float3(lift, float3_sub(target, eye)));
-        const float most = 0.9f * reach;
+        const float most = (0.9f + ik_shoulder_reach) * reach;
         const float3 d = float3_sub(target, from);
         const float length = float3_length(d);
         if (length > most) {

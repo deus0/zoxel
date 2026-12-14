@@ -66,6 +66,16 @@ static inline void setup_character3(
     if (hit_sound) {
         zox_link(world, e, HitSoundLink, hit_sound);
     }
+    // its kind's material (a ghost's see through one: its body drawn blended, rendering3/sys/weights_render.c)
+    const entity material = zox_get_link(world, prefab, MaterialLink);
+    if (zox_valid(material)) {
+        zox_link(world, e, MaterialLink, material);
+    }
+    // its kind's streamer (a ghost's particles off its hips), its own: a kind's children aren't its instances'
+    const entity streamer = zox_get_child_by_id(world, prefab, zox_id(ParticleStreamer));
+    if (zox_valid(streamer) && !zox_valid(zox_get_child_by_id(world, e, zox_id(ParticleStreamer)))) {
+        zox_set_parent(world, zox_ins(world, streamer), e);
+    }
     zox_setv(e, Position3D, position);
     zox_setv(e, Rotation3D, rotation);
     zox_setv(e, LastPosition3D, position);

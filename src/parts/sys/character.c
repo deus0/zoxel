@@ -103,7 +103,7 @@ void character_body_spawn_system(iter* it) {
             // Sub Slots
             entity eslot_lthigh = spawn_part_slot_child(world, eslot_hips, realm_hips, zox_slot_lthigh);
             entity eslot_rthigh = spawn_part_slot_child(world, eslot_hips, realm_hips, zox_slot_rthigh);
-            if (realm_thigh) {
+            if (realm_thigh && !zox_has(e, Ghost)) {    // a ghost has none: below its hips it streams away
                 // Attach Parts [Thighs]
                 entity lthigh = spawn_user_item_body(world, e, realm_thigh, zox_slot_lthigh);
                 entity rthigh = spawn_user_item_body(world, e, realm_thigh, zox_slot_rthigh);

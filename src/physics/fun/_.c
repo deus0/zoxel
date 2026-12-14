@@ -5,6 +5,7 @@ enum {
     movement_lock_sleep = 8,
     movement_lock_dead = 16,
     movement_lock_chest = 32,
+    movement_lock_play_dead = 64,
 };
 
 // Independent owners hold movement without releasing one another (terrain linking versus sleep, dialogue or death).

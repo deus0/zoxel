@@ -43,120 +43,209 @@ static inline float3 part_bone_pivot(float3 centre, float3 size, float3 parent_c
     return pivot;
 }
 
-// Spawns a bone for the item part, and children
-//  - parent_position: the parent bone's pivot; parent_centre, parent_size: its part's middle and half size
-entity spawn_part_bones(
-    ecs* world,
-    entity skeleton,
-    BoneLinks* bones,
-    float3 half_bounds,
-    float bscale,
-    entity parent,
-    float3 parent_position,
-    float3 parent_centre,
-    float3 parent_size,
-    entity slot,
-    entity part,
-    CombineBones* table,
-    byte parent_bone,
-    entity* bone_slots,
-    byte* bone_parents)
+// a body's bones as they spawn from its parts (character_bone_spawn_system)
+typedef struct {
+    entity skeleton;
+    BoneLinks* bones;
+    float3 half_bounds;
+    float bscale;
+    entity vox;             // the body's: its parts' entries (CombineList), their bones (CombineBones)
+    CombineBones* table;
+    entity* slots;          // each bone's slot, by index
+    byte* parents;          // each bone's parent's index
+} part_bones;
+
+// a bone spawned: its entity, index, pivot, and its part's middle and half size (the skeleton's space)
+typedef struct {
+    entity e;
+    byte index;
+    float3 position;
+    float3 centre;
+    float3 size;
+} part_bone;
+
+// a bone for a box of the body's voxels (its corner and size), jointed to its parent's (the skeleton's root: none),
+//  for the body's entry (+ 1, 0 none)
+static part_bone part_bone_spawn(ecs* world, part_bones* b, const part_bone* parent, int3 corner, int3 vsize, entity slot,
+    byte entry)
 {
-    byte dbg_log = 0;
+    const float3 size = float3_add(float3_scale(int3_to_float3(vsize), b->bscale * 0.5f), float3_single(b->bscale * 0.5f));
+    const int3 middle = int3_add(corner, (int3) { vsize.x / 2, vsize.y / 2, vsize.z / 2 });
+    const float3 centre = float3_add(float3_sub(float3_scale(int3_to_float3(middle), b->bscale), b->half_bounds),
+        float3_single(b->bscale * 0.5f));
+    // the root (the chest) turns about its middle
+    const float3 position = parent ? part_bone_pivot(centre, size, parent->centre, parent->size) : centre;
+    const float3 local_position = float3_sub(position, parent ? parent->position : float3_zero);
+    const entity e = spawn_body_bone(world, prefab_bone, b->skeleton, parent ? parent->e : b->skeleton, position,
+        local_position, size);
+    zox_setv(e, BoneCentre, centre);
+    zox_set_unique_name(e, "bbone");
+    add_to_BoneLinks(b->bones, e);
+    const byte index = b->bones->length - 1;
+    // its slot (what it is, kept over rebuilds) and parent, by index: zox_setv is deferred, read back as it spawns
+    zox_setv(e, BoneSlot, slot);
+    b->slots[index] = slot;
+    b->parents[index] = parent ? parent->index : index;
+    if (b->table && entry && entry <= b->table->length) {
+        b->table->value[entry - 1] = index;
+    }
+    return (part_bone) { e, index, position, centre, size };
+}
+
+// a part's joint with its parent's, from what it is (its slot): a hinge (one axis, a bend's range) or a ball (a cone
+//  about its line, a twist's range); radians, the body's space at rest (+x its left, +z ahead). The walk bends knees +x,
+//  elbows and fingers -x (bones/sys/arm_swing.c, bones/eve/finger.c); a hinge's small cone leaves ik's slight off axis
+//  bends (doc/design/physics.md Bodies: joints from generation, never by hand)
+typedef struct {
+    byte slot;
+    byte hinge;
+    float min;      // its twist's (a hinge's bend's) range
+    float max;
+    float cone;     // its swing off its axis
+} part_joint;
+
+static const part_joint part_joints[] = {
+    { zox_slot_head, 0, -1.4f, 1.4f, 1.1f },          // the neck
+    { zox_slot_hips, 0, -0.8f, 0.8f, 1.6f },          // the waist
+    { zox_slot_lshoulder, 0, -0.4f, 0.4f, 0.4f },     // the collarbones
+    { zox_slot_rshoulder, 0, -0.4f, 0.4f, 0.4f },
+    { zox_slot_lbicep, 0, -1.8f, 1.8f, 3.0f },        // the shoulders
+    { zox_slot_rbicep, 0, -1.8f, 1.8f, 3.0f },
+    { zox_slot_lforearm, 1, -2.8f, 0.3f, 0.4f },      // the elbows
+    { zox_slot_rforearm, 1, -2.8f, 0.3f, 0.4f },
+    { zox_slot_lhand, 0, -1.6f, 1.6f, 1.4f },         // the wrists
+    { zox_slot_rhand, 0, -1.6f, 1.6f, 1.4f },
+    { zox_slot_lthigh, 0, -1.0f, 1.0f, 2.2f },        // the hips
+    { zox_slot_rthigh, 0, -1.0f, 1.0f, 2.2f },
+    { zox_slot_lcalf, 1, -0.3f, 3.0f, 0.4f },         // the knees
+    { zox_slot_rcalf, 1, -0.3f, 3.0f, 0.4f },
+    { zox_slot_lfoot, 1, -1.0f, 1.0f, 0.6f },         // the ankles
+    { zox_slot_rfoot, 1, -1.0f, 1.0f, 0.6f },
+};
+static const part_joint part_joint_finger = { 0, 1, -2.0f, 0.4f, 0.8f };   // a finger's knuckles, the thumb's cross
+
+// its joint by its part's slot: a hinge about x (the body's sideways: the walk's bends), a ball about its line (its
+//  pivot to its middle); the skeleton's root (the chest) has none
+static void part_joint_set(ecs* world, const part_bone* bone, const part_joint* joint) {
+    if (!joint) {
+        return;
+    }
+    const float3 line = float3_sub(bone->centre, bone->position);
+    const float3 axis = joint->hinge ? (float3) { 1, 0, 0 } :
+        float3_length(line) > 1e-5f ? float3_normalize(line) : (float3) { 0, -1, 0 };
+    zox_add_id(bone->e, joint->hinge ? zox_id(JointHinge) : zox_id(JointBall));
+    zox_setv(bone->e, JointAxis, axis);
+    zox_setv(bone->e, JointLimits, ((float2) { joint->min, joint->max }));
+    zox_setv(bone->e, JointCone, joint->cone);
+}
+
+static const part_joint* part_joint_find(byte slot) {
+    for (uint i = 0; i < sizeof(part_joints) / sizeof(*part_joints); i++) {
+        if (part_joints[i].slot == slot) {
+            return &part_joints[i];
+        }
+    }
+    return NULL;
+}
+
+// a hand's fingers' bones, a segment each (fun/hand.c), from the entries the combine put after its palm's: each finger
+//  bends from the one above it (the palm, its knuckle), its finger in ByteValue, its curl in FloatValue (bones/eve/finger.c)
+static void spawn_finger_bones(ecs* world, part_bones* b, const part_bone* hand, entity slot, entity part) {
+    const entity finger = hand_finger_item(world, part);
+    const entity vox = item_get_max_depth_vox(world, finger);
+    const byte palm = zox_getv(slot, PartIndex);
+    if (!zox_valid(vox) || !palm || !zox_has(b->vox, CombineList)) {
+        return;
+    }
+    const CombineList* entries = zox_get(b->vox, CombineList);
+    const CombinePositions* positions = zox_get(b->vox, CombinePositions);
+    const int3 vsize = get_item_model_size(world, finger, vox);
+    part_bone above = *hand;
+    for (byte i = 0; i < hand_segments && palm + i < entries->length && entries->value[palm + i] == vox; i++) {
+        const part_bone* parent = hand_segment_index(i) ? &above : hand;
+        above = part_bone_spawn(world, b, parent, byte3_to_int3(positions->value[palm + i]), vsize, slot, palm + i + 1);
+        zox_add(above.e, FingerBone);
+        part_joint_set(world, &above, &part_joint_finger);
+        zox_setv(above.e, ByteValue, hand_segment_finger(i));
+        zox_setv(above.e, FloatValue, 0);
+    }
+}
+
+// Spawns a bone for the item part, and children
+static void spawn_part_bones(ecs* world, part_bones* b, const part_bone* parent, entity slot, entity part) {
     if (!zox_valid(slot)) {
         zox_logw("Invalid Slot for Bones");
-        return 0;
+        return;
     }
     // Many slots on bodys can have no parts
     if (!zox_valid(part)) {
-        // zox_logw("Invalid Part for Slot [%s]", zox_get_name(slot));
-        return 0;
+        return;
     }
     if (!zox_has(slot, PartPosition)) {
         zox_logw("Invalid Part [%s]", zox_get_name(part));
-        return 0;
+        return;
     }
     // clothes (a shirt) move with what they cover: no bone, else a voxel picks the last bone around it
     //  (generate_weights) and a shirt's bone, wider than the chest, would hold the shoulders still
     if (zox_getv(slot, SlotAnchor) == body_anchor_over) {
-        part_bone_set(world, table, slot, parent_bone);
-        return 0;
+        part_bone_set(world, b->table, slot, parent ? parent->index : 0);
+        return;
     }
-    byte3 part_position = zox_getv(slot, PartPosition);
-    byte3 part_size = zox_getv(slot, PartSize);
-    byte3 part_centre_position = byte3_add(part_position, byte3_half(part_size));
     entity vox = get_item_model(world, part);
     if (!zox_valid(vox) || !zox_has(vox, ChunkSize)) {
         zox_logw("Model components invalid for part [%s]", zox_get_name(part));
-        return 0;
+        return;
     }
-    int3 vsize = get_item_model_size(world, part, vox);
-    float3 size = float3_scale(int3_to_float3(vsize), bscale * 0.5f);
-    size = float3_add(size, float3_single(bscale * 0.5f));
-    float3 centre = float3_scale(byte3_to_float3(part_centre_position), bscale);
-    centre = float3_sub(centre, half_bounds);
-    centre = float3_add(centre, float3_single(bscale * 0.5f));
-    // the root (the chest) turns about its middle
-    const float3 position = parent == skeleton ? centre : part_bone_pivot(centre, size, parent_centre, parent_size);
-    const float3 local_position = float3_sub(position, parent_position);
-    entity bone = spawn_body_bone(world, prefab_bone, skeleton, parent, position, local_position, size);
-    zox_setv(bone, BoneCentre, centre);
-    zox_set_unique_name(bone, "bbone");
-    add_to_BoneLinks(bones, bone);
-    const byte bone_index = bones->length - 1;
-    // its slot (what it is, kept over rebuilds) and parent, by index: zox_setv is deferred, read back as it spawns
-    zox_setv(bone, BoneSlot, slot);
-    bone_slots[bone_index] = slot;
-    bone_parents[bone_index] = parent == skeleton ? bone_index : parent_bone;
-    part_bone_set(world, table, slot, bone_index);
+    // its size as placed (PartSize: an arm built to its wearer's longer than its model)
+    const part_bone bone = part_bone_spawn(world, b, parent, byte3_to_int3(zox_getv(slot, PartPosition)),
+        byte3_to_int3(zox_getv(slot, PartSize)), slot, zox_has(slot, PartIndex) ? zox_getv(slot, PartIndex) : 0);
+    const entity e = bone.e;
+    if (zox_has(slot, EquipSlot)) {
+        zox_add(e, WornBone);
+    }
+    part_joint_set(world, &bone, parent ? part_joint_find(zox_getv(part, SlotType)) : NULL);
     // TODO: FLip models around
-    byte is_right_side = centre.x < 0;
+    byte is_right_side = bone.centre.x < 0;
     if (zox_has(part, Head)) {
-        zox_add(bone, HeadBone);
-        zox_link(world, skeleton, HeadBoneLink, bone);
+        zox_add(e, HeadBone);
+        zox_link(world, b->skeleton, HeadBoneLink, e);
     }
     if (zox_has(part, ArmPart)) {
-        zox_add(bone, ArmBone);
+        zox_add(e, ArmBone);
     }
     if (zox_has(part, Hips)) {
-        zox_add(bone, HipsBone);
+        zox_add(e, HipsBone);
     }
     if (zox_has(part, Shoulder)) {
-        zox_add(bone, ShoulderBone);
-        zox_setv(bone, SwingState, 1);
-        zox_setv(bone, SwingAngle, 28);     // the walk's arm swing each way, degrees (110 swung them up level, a march)
-        zox_setv(bone, IKTarget, float3_zero);  // its hand reaches with ik (bones/ik), off until a driver weighs in
-        zox_setv(bone, IKWeight, 0);
+        zox_add(e, ShoulderBone);
+        zox_setv(e, SwingState, 1);
+        zox_setv(e, SwingAngle, 28);     // the walk's arm swing each way, degrees (110 swung them up level, a march)
+        zox_setv(e, IKTarget, float3_zero);  // its hand reaches with ik (bones/ik), off until a driver weighs in
+        zox_setv(e, IKWeight, 0);
         // the right swings (actions), the left is the off hand
         if (is_right_side) {
-            zox_link(world, skeleton, ShoulderBoneLink, bone);
+            zox_link(world, b->skeleton, ShoulderBoneLink, e);
         } else {
-            zox_link(world, skeleton, OffShoulderBoneLink, bone);
+            zox_link(world, b->skeleton, OffShoulderBoneLink, e);
         }
     }
     if (zox_has(part, Hand)) {
-        zox_add(bone, HandBone);
-        // NOTE: For Right Hand
+        zox_add(e, HandBone);
         if (is_right_side) {
-            zox_link(world, skeleton, HandBoneLink, bone);
-            // zox_log("Added RightHandBone to Part's Bone [%s]", zox_get_name(part));
+            zox_link(world, b->skeleton, HandBoneLink, e);
         }
+        spawn_finger_bones(world, b, &bone, slot, part);
     }
     if (zox_has(part, Thigh)) {
-        zox_add(bone, ThighBone);
-        zox_set(bone, SwingState, { 1 });
-        zox_set(bone, SwingAngle, { 25 });  // the walk's stride each way, degrees (60 scissored, tst walk_views)
-        zox_setv(bone, IKTarget, float3_zero);  // its foot plants with ik (bones/ik), off until a skeleton plants its feet
-        zox_setv(bone, IKWeight, 0);
-        zox_setv(bone, FootPlant, float3_zero);
-        zox_setv(bone, FootStepFrom, float3_zero);
-        zox_setv(bone, FootStep, 0);
-        // zox_log("Added ThighBone to Part's Bone [%s]", zox_get_name(part));
-    }
-    if (dbg_log) {
-        zox_log("Spawned Part [%s] Bone:", zox_get_name(part));
-        zox_log("   # size  b [%ix%ix%i] f [%fx%fx%f]", vsize.x, vsize.y, vsize.z, size.x, size.y, size.z);
-        zox_log("   @ pivot b [%ix%ix%i] f [%fx%fx%f] l [%fx%fx%f]", part_centre_position.x, part_centre_position.y, part_centre_position.z, position.x, position.y, position.z, local_position.x, local_position.y, local_position.z);
+        zox_add(e, ThighBone);
+        zox_set(e, SwingState, { 1 });
+        zox_set(e, SwingAngle, { 25 });  // the walk's stride each way, degrees (60 scissored, tst walk_views)
+        zox_setv(e, IKTarget, float3_zero);  // its foot plants with ik (bones/ik), off until a skeleton plants its feet
+        zox_setv(e, IKWeight, 0);
+        zox_setv(e, FootPlant, float3_zero);
+        zox_setv(e, FootStepFrom, float3_zero);
+        zox_setv(e, FootLift, 0);
+        zox_setv(e, FootStep, 0);
     }
     // Now Recursively add parts
     iter it2 = zox_children(world, slot);
@@ -166,14 +255,11 @@ entity spawn_part_bones(
             if (!zox_valid(e2) || !zox_has(e2, Slot)) {
                 continue;
             }
-            entity child_part = zox_get_link(world, e2, DataLink);
             // its parent is set as it spawns (spawn_body_bone, non fragmenting): a ChildOf here too gave every
             //  humanoid ~45 tables of its own (tst tables_stream)
-            spawn_part_bones(world, skeleton, bones, half_bounds, bscale, bone, position, centre, size, e2, child_part, table, bone_index,
-                bone_slots, bone_parents);
+            spawn_part_bones(world, b, &bone, e2, zox_get_link(world, e2, DataLink));
         }
     }
-    return bone;
 }
 
 // Spawns bones under the characters skeleton child, from its body parts
@@ -290,8 +376,8 @@ void character_bone_spawn_system(iter* it) {
         }
         entity new_slots[256];
         byte new_parents[256];
-        spawn_part_bones(world, skeleton, bones, half_bounds, bscale->value, skeleton, float3_zero, float3_zero, float3_zero, chest_slot, chest_part,
-            table, 0, new_slots, new_parents);
+        part_bones spawning = { skeleton, bones, half_bounds, bscale->value, vox, table, new_slots, new_parents };
+        spawn_part_bones(world, &spawning, NULL, chest_slot, chest_part);
         // the spawned bones (in spawn order) placed at their old indexes
         const int new_length = bones->length;
         entity spawned[256];
@@ -400,6 +486,10 @@ void character_bone_spawn_system(iter* it) {
                 zox_delete(riders[k]);  // the hold system makes a held item again
             }
             // else the camera is put on the new head when the skeleton updates (its look reset)
+        }
+        // near, its new bones bodies too (bones/fun/bodies.c)
+        if (zox_has(e, SimulationNear)) {
+            bone_bodies_add(world, skeleton);
         }
         body_dirty->value = zox_generate_body_end;
         zox_add(skeleton, SkeletonDirty);

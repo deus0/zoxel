@@ -5,7 +5,7 @@ void part_item_attachment(ecs* world, entity item, byte anchor, int3 offset) {
 
 void part_item_attachment_type(ecs* world, entity item, byte type) {
     if (type == zox_slot_hat) {
-        part_item_attachment(world, item, body_anchor_top, (int3) { 0, -octree_size(block_depth) / 5, 0 });
+        part_item_attachment(world, item, body_anchor_top, (int3) { 0, -octree_size(body_limb_depth()) / 5, 0 });
     } else if (type == zox_slot_shorts) {
         part_item_attachment(world, item, body_anchor_over, (int3) { 0, -gear_blueprint_to_body(zox_shorts_leg), 0 });
     } else {

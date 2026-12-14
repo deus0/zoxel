@@ -4,7 +4,8 @@
 //  - too far (feet_step_distance of the leg's length, across the ground; feet_settle_distance with the body still,
 //    the feet shuffle back under it after moving, a step lands where the hip was) it steps there: an arc over feet_step_time,
 //    landing on the rest as it is then; one foot at a time, the farther first
-//  - its height follows the rest's (the ground under the body, the hips' shift taken off), only across the ground held
+//  - its height follows the rest's (the ground under the body, the hips' shift taken off), and the ground under it
+//    over the body's (FootLift, a stair's step: terrains' collision_feet), only across the ground held
 //  - walking (fast) or in the air (falling, jumping) the walk's swing has the legs: the weight eases off, and back on planting the
 //    feet afresh where they stand
 //  - zoxp_trails: after physics moved the body, before the solve (zoxp_layouts)
@@ -110,7 +111,7 @@ void feet_plant_system(iter* it) {
                     plant->value = rests[j];
                 }
             } else {
-                plant->value.y = rests[j].y;    // on the ground under the body
+                plant->value.y = rests[j].y + zox_getv(thigh, FootLift);    // on the ground under it (a step)
                 target = plant->value;
             }
             zox_getm(thigh, IKTarget)->value = target;

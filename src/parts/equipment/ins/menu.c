@@ -169,7 +169,7 @@ static entity spawn_player_menu_parts(ecs* world, entity player, byte active) {
     const entity window = spawned.x;
     const entity strip = spawn_uic(world, prefab_element_frame, spawned.z, (float2) { 0.5f, 1 },
         (int2) { 0, -strip_height / 2 }, (int2) { content_size.x, strip_height },
-        (int2) { content_size.x, strip_height }, window_fill, window_outline);
+        (int2) { content_size.x, strip_height }, style_fill(world, zox_id(Window)), style_outline(world, zox_id(Window)));
     zox_set_unique_name(strip, "tabs");
     zox_add(strip, ActiveSingle);
     const entity pages = spawn_uic(world, prefab_element_frame, spawned.z, float2_half, (int2) { 0, -strip_height / 2 },
@@ -187,12 +187,12 @@ static entity spawn_player_menu_parts(ecs* world, entity player, byte active) {
         const int button_width = (int) strlen(names[t]) * label_font_size + button_padding.x * 2;
         const entity2 button = spawn_button(world, prefab_button, strip, names[t],
             (int2) { x + button_width / 2, 0 }, int2_zero, (float2) { 0, 0.5f }, zox_alignment_centre,
-            label_font_size, button_padding, button_fill, button_outline, button_font_fill, button_font_outline);
+            label_font_size, button_padding, style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
         zox_add(button.x, TabButton);
         zox_setv(button.x, ClickEvent, &on_click_window_tab);
         zox_set(button.x, Target, { views[t] });
         zox_setv(button.x, ChildIndex, t);
-        zox_set(button.x, ActiveColor, { button_outline_active });
+        zox_set(button.x, ActiveColor, { style_active(world, zox_id(Button)) });
         zox_set(button.x, ActiveState, { t == active });
         if (t == active) {
             zox_add(button.x, ActiveStateDirty);

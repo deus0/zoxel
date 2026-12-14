@@ -129,8 +129,8 @@ byte zox_tst_outline_views_ready(ecs* world) {
         zox_tst_waiting = "the realm's body parts and the slime's mesh";
         const entity slime_mesh = get_max_model_mesh(world, zox_tst_vst_model);
         const entity grass_mesh = get_max_model_mesh(world, zox_tst_ov_grass_model);
-        if (zox_getv(realm, GenerateRealm) || !zox_tst_shapes_find(world, realm, "Chest") ||
-            !zox_tst_shapes_find(world, realm, "Head") || !zox_valid(slime_mesh) || !mesh_index_count(world, slime_mesh) ||
+        if (zox_getv(realm, GenerateRealm) || !zox_tst_shapes_find(world, realm, "chest") ||
+            !zox_tst_shapes_find(world, realm, "head") || !zox_valid(slime_mesh) || !mesh_index_count(world, slime_mesh) ||
             !zox_valid(grass_mesh) || !mesh_index_count(world, grass_mesh)) {
             return 0;
         }

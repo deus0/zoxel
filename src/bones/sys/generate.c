@@ -283,23 +283,29 @@ void bone_index_generate_system2(iter* it) {
         zox_sys_o(BoneIndexes, weights);
         zox_sys_o(MeshIndicies, indicies);
         zox_sys_o(MeshColors, colors);
-        zox_remove(e, BuildMeshWeights);
         entity skeleton = zox_get_parent(world, e);
         if (!zox_valid(skeleton) || !zox_has(skeleton, BoneLinks)) {
+            zox_remove(e, BuildMeshWeights);
             zox_loge("SkeletonMesh [%s] has no parent skeleton", zox_sys_e_name);
             continue;
         }
         // its vertices are the old voxels when they've changed (the change reaches ChunkUpdate a couple of frames after
         //  the parts table, and the stale tag after that): weighted with the new table they drew wrong (a flicker).
-        //  it keeps its old weights, a new mesh is built and weighted for the new voxels (skeleton_meshes.c)
+        //  a stale one keeps its old weights, a new mesh is built and weighted for the new voxels (skeleton_meshes.c)
+        if (zox_has(e, SkeletonMeshStale)) {
+            zox_remove(e, BuildMeshWeights);
+            continue;
+        }
+        // a mesh built while its vox still changes waits for it to settle: dropped, a new player's body (built in the
+        //  frame of its ChunkUpdate) was never weighted nor swapped in (tst free_roam_pose)
         const entity vox = get_skeleton_vox(world, skeleton);
-        if (zox_has(e, SkeletonMeshStale) ||
-            zox_has(vox, VoxelNodeDirty) ||
+        if (zox_has(vox, VoxelNodeDirty) ||
             zox_has(vox, VoxelNodePostDirty) ||
             zox_has(vox, ChunkUpdate))
         {
             continue;
         }
+        zox_remove(e, BuildMeshWeights);
         const BoneLinks* bones = zox_get(skeleton, BoneLinks);
         generate_weights(world, e, vox, zox_getv(e, RenderDepth), verts, bones, weights);
         // faces merged where they draw and move the same: one colour and one weight at all corners (fun/greedy.c)

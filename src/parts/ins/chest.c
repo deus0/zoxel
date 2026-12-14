@@ -30,14 +30,14 @@ static inline void get_chest_blobs(byte3 nsize, chest_blob* blobs) {
 
 // how far the shoulders sit above centred on the chest, in body voxels (character_body_spawn_system): level with the yoke
 static inline int body_shoulder_offset_y() {
-    const short chest_width = octree_size(block_depth);
+    const short chest_width = octree_size(body_limb_depth());
     return (5 * int_floorf(0.56f * chest_width)) / 8;
 }
 
 // how far the shoulders dig into the chest's sides, in body voxels: 2 at Block Res 4, scaled with it so a finer body
 //  keeps its shape (the shoulders' tips under the shirt's sleeves)
 static inline byte body_shoulder_dig() {
-    return block_depth > 4 ? 2 << (block_depth - 4) : 2;
+    return body_limb_depth() > 4 ? 2 << (body_limb_depth() - 4) : 2;
 }
 
 // the box a blob fills: its corner and size, in voxels
@@ -58,12 +58,12 @@ entity spawn_blueprint_chest(
     entity previous = e;
     for (byte i = 0; i < chest_blobs_count; i++) {
         const byte3 size = byte3_scale(blobs[i].radius, 2);
-        const entity node = spawn_node_model_at(world, prefab_node_model, zox_model_node_fill, blobs[i].center, size, 1);
+        const entity node = spawn_node_model_at(world, prefab_node_model, zox_id(ModelFillNode), blobs[i].center, size, 1);
         zox_set(node, NodeDepth, { depth });
         new_link_single_node(world, previous, node);
         previous = node;
     }
     entity end_node = spawn_node_model_end(world);
     new_link_single_node(world, previous, end_node);
-    return e;
+    return spawn_model_graph(world, 0, "chest", e);
 }

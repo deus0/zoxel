@@ -63,3 +63,43 @@ static inline float3 physics3_rolling_omega(const float3 velocity, const float3 
     }
     return float3_scale(float3_cross(up, velocity), 1 / radius);
 }
+
+// a turn's rotation vector (its axis * its angle), the shorter way round: a spin's over a step (physics3_turn's inverse)
+static inline float3 physics3_rotation_turn(float4 q) {
+    const float sign = q.w < 0 ? -1 : 1;
+    const float3 v = { q.x * sign, q.y * sign, q.z * sign };
+    const float s = float3_length(v);
+    if (s < 1e-6f) {
+        return float3_scale(v, 2);
+    }
+    return float3_scale(v, 2 * atan2f(s, q.w * sign) / s);
+}
+
+// a box's inertia about its middle, each axis (its half sizes, its mass spread evenly): m (b² + c²) / 3
+static inline float3 physics3_box_inertia(float mass, float3 half) {
+    const float3 h = { half.x * half.x, half.y * half.y, half.z * half.z };
+    return float3_scale((float3) { h.y + h.z, h.x + h.z, h.x + h.y }, mass / 3);
+}
+
+// a joint's turn kept within its limits: split into its twist about the joint's axis (JointAxis) and its swing off it,
+//  the twist clamped to JointLimits (radians, min and max), the swing to JointCone (radians off the axis)
+//  - a hinge (JointHinge: elbows, knees, fingers, ankles): its axis the bend's, its limits the bend, a small cone
+//  - a ball (JointBall: shoulders, hips, the neck, wrists): its axis the part's line, its limits its twist, a wide cone
+static inline float4 joint_limit(float4 q, float3 axis, float2 limits, float cone) {
+    if (q.w < 0) {
+        q = (float4) { -q.x, -q.y, -q.z, -q.w };
+    }
+    const float d = q.x * axis.x + q.y * axis.y + q.z * axis.z;
+    float4 twist = { axis.x * d, axis.y * d, axis.z * d, q.w };
+    const float length = sqrtf(twist.x * twist.x + twist.y * twist.y + twist.z * twist.z + twist.w * twist.w);
+    twist = length > 1e-6f ? float4_multiply_float(twist, 1 / length) : quaternion_identity;
+    const float4 swing = quaternion_rotate(q, quaternion_inverse(twist));
+    // the twist's angle about the axis, signed
+    const float angle = 2 * atan2f(twist.x * axis.x + twist.y * axis.y + twist.z * axis.z, twist.w);
+    const float clamped = clampf(angle, limits.x, limits.y);
+    const float3 swing_vector = physics3_rotation_turn(swing);
+    const float swing_angle = float3_length(swing_vector);
+    const float4 swing_clamped = swing_angle > cone ?
+        quaternion_from_axis_angle(float3_scale(swing_vector, 1 / swing_angle), cone) : swing;
+    return quaternion_rotate(swing_clamped, quaternion_from_axis_angle(axis, clamped));
+}

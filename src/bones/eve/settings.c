@@ -1,4 +1,6 @@
 void zox_settings_bones(ecs* world, entity app) {
+    setting_tags(world, spawn_setting_byte_slider(world, app, "Sim Distance", simulation_distance, (byte2) { 0, 8 }),
+        zox_id(SettingTabWorld), zox_id(SettingSimDistance));
 #ifdef zox_debug_settings
         setting_tags(world, spawn_setting_byte(world, app, "Disable Bones", disable_bones), zox_id(SettingTabDebug), zox_id(SettingDisableBones));
         setting_tags(world, spawn_setting_byte(world, app, "Transparent Mesh", transparent_meshes), zox_id(SettingTabDebug), zox_id(SettingTransparentMesh));
@@ -32,6 +34,9 @@ void zox_settings_dirty_bones(iter* it) {
                 render_bones = value;
             } else if (zox_has(e, SettingPaintWeights)) {
                 paint_weights = value;
+            } else if (zox_has(e, SettingSimDistance)) {
+                simulation_distance = value;
+                bodies_simulation_refresh(world);
             }
         }
     }

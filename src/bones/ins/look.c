@@ -1,10 +1,11 @@
 // turns a character's head to look at a target (its head, if it has one), 0 looks ahead again
 //  - i.e. both speakers in a dialogue, the player's camera turns with its head
+//  - on its skeleton: a body whose bones build (or rebuild) after the dialogue began still turns
+//  - not an xr player's: its head is the headset's, its view never turned for it
 void look_at(ecs* world, entity character, entity target) {
     const entity skeleton = get_skeleton(world, character);
-    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    if (zox_valid(head)) {
-        zox_setv(head, LookTarget, target);
+    if (zox_valid(skeleton) && !(zox_xr_active && zox_has(character, PlayerCharacter))) {
+        zox_setv(skeleton, LookTarget, target);
     }
 }
 
@@ -39,6 +40,5 @@ byte first_person_look(ecs* world, entity skeleton, entity head, float4* look) {
 // who a character's head is looking at (a speaker, in a dialogue), else 0
 entity looking_at(ecs* world, entity character) {
     const entity skeleton = get_skeleton(world, character);
-    const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    return zox_valid(head) ? zox_getv(head, LookTarget) : 0;
+    return zox_valid(skeleton) ? zox_getv(skeleton, LookTarget) : 0;
 }

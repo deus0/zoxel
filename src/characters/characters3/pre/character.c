@@ -47,6 +47,7 @@ entity spawn_prefab_character3(ecs *world) {
     zox_setv(e, MoveDirection, float3_zero);
     zox_setv(e, FaceDirection, float3_zero);
     zox_setv(e, Gravity3D, zox_default_gravity);
+    zox_add(e, Balanced);    // stands by its balance, tipped by hits (balance3_system)
     // Bounds
     zox_setv(e, Bounds3D, float3_single(0.5f));
     // zox_setv(e, DisableMovement, 0);

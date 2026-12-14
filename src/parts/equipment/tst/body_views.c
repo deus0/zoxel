@@ -50,8 +50,8 @@ byte zox_tst_body_views_ready(ecs* world) {
     const entity realm = zox_tst_body_views_realm;
     if (zox_tst_body_views_stage == 1) {
         zox_tst_waiting = "the realm to generate its body parts";
-        if (zox_getv(realm, GenerateRealm) || !zox_tst_shapes_find(world, realm, "Chest") ||
-            !zox_tst_shapes_find(world, realm, "Head")) {
+        if (zox_getv(realm, GenerateRealm) || !zox_tst_shapes_find(world, realm, "chest") ||
+            !zox_tst_shapes_find(world, realm, "head")) {
             return 0;
         }
         // the gear finishes a little after
@@ -84,6 +84,12 @@ byte zox_tst_body_views_ready(ecs* world) {
     }
     if (zox_tst_body_views_stage == 2) {
         zox_tst_waiting = "the body and gear to settle";
+        // from its body built (slow under load: its bounds were still its prefab's 0.5)
+        const entity skeleton = get_skeleton(world, character);
+        const BoneLinks* bones = zox_valid(skeleton) ? zox_get(skeleton, BoneLinks) : NULL;
+        if (zox_getv(character, BodyDirty) != zox_generate_body_end || !bones || !bones->length) {
+            zox_tst_body_views_time = zox_current_time;
+        }
         if (zox_current_time - zox_tst_body_views_time < zox_tst_body_views_settle) {
             return 0;
         }

@@ -1,5 +1,7 @@
+#include "depth.c"
 #include "gear.c"
 #include "slot_layout.c"
+#include "hand.c"
 
 // NOTE: entity_array_d* parts = create_entity_array_d(1);
 // NOTE: dispose_entity_array_d(parts);

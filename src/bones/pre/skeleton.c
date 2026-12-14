@@ -21,6 +21,7 @@ entity spawn_prefab_skeleton(ecs *world) {
     zox_setv(e, SwingMark, 0);
     zox_setv(e, SpineTwist, 0);
     zox_setv(e, SpineTwistHead, 0);
+    zox_setv(e, LookTarget, 0);     // its head turns to it (head_look_system), kept over its bones rebuilding
     zox_setv(e, SwingPhase, 0);   // its limbs swing in step by these (arm_control.c)
     zox_setv(e, SwingBlend, 0);
     // Transforms
