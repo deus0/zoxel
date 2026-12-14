@@ -83,6 +83,7 @@ void character3_realm_spawn_system(iter* it) {
             // a ghost (doc/design/ghosts.md): XR's while its body's down, never spawned (a ghost monster: Monster too)
             const entity ghost = spawn_character3_meta_ghost(world, prefab_character3_skeleton_npc, e, character_seed,
                 "ghost", ghost_alpha, realm_color(world, e, (theme_pick) theme_pick_ghost));
+            link_hit_sound(world, ghost, e, &hit_sound_flesh);   // the same body, its voice
             zox_link(world, e, CharacterLinks, ghost);
             character_seed += seed_shift;
         }

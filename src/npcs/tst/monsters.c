@@ -60,6 +60,20 @@ static inline float zox_tst_monsters_player_health(ecs* world) {
     return zox_valid(health) ? zox_getv(health, StatValue) : -1;
 }
 
+// the player playing and on the ground before its slimes spawn beside it (the spawn's settle gives up after a few
+//  seconds: a slow machine's player was still landing, a tentacle missed it)
+static inline byte zox_tst_monsters_player_ready(ecs* world) {
+    if (!zox_tst_player_spawn_ready(world)) {
+        return 0;
+    }
+    if (zox_tst_monsters_stage) {
+        return 1;
+    }
+    zox_tst_waiting = "the player playing and standing, before the slimes spawn";
+    return zox_getv(dbg_player, PlayerState) == zox_player_state_playing &&
+        zox_tst_player_spawn_standing(world, zox_tst_player_character(world));
+}
+
 // spawns count slimes beside the player at offsets, facing ways; 1 once they're ready
 static inline byte zox_tst_monsters_spawn(ecs* world, byte count, const float3* offsets, const float3* facings) {
     const entity character = zox_tst_player_character(world);
@@ -92,7 +106,7 @@ static inline byte zox_tst_monsters_spawn(ecs* world, byte count, const float3* 
 }
 
 byte zox_tst_monster_sight_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    if (!zox_tst_monsters_player_ready(world)) {
         return 0;
     }
     const float3 offsets[2] = { { 5, 0, 0 }, { -5, 0, 0 } };
@@ -127,7 +141,7 @@ void zox_tst_monster_sight_check(ecs* world) {
 }
 
 byte zox_tst_slime_pounce_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    if (!zox_tst_monsters_player_ready(world)) {
         return 0;
     }
     const float3 offsets[1] = { { 1, 0, 0 } };      // closer than its tentacle reaches
@@ -207,7 +221,7 @@ void zox_tst_slime_pounce_check(ecs* world) {
 }
 
 byte zox_tst_slime_tentacle_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    if (!zox_tst_monsters_player_ready(world)) {
         return 0;
     }
     const float3 offsets[1] = { { 3, 0, 0 } };
@@ -217,6 +231,12 @@ byte zox_tst_slime_tentacle_ready(ecs* world) {
     }
     if (zox_tst_monsters_stage < 2) {
         if (zox_tst_monsters_spawn(world, 1, offsets, facings) && zox_tst_monsters_stage == 1) {
+            // its tentacle green (its skill's colour, a realm's by theme): it stands out from any realm's land
+            const entity skill = zox_get_child_by_id(world, zox_tst_monsters[0], zox_id(Tentacle));
+            zox_tst_check(zox_valid(skill), "the slime has no tentacle skill");
+            if (zox_valid(skill)) {
+                zox_setv(skill, Color, ((color) { 110, 210, 120, 255 }));
+            }
             combat_on_hit(world, zox_tst_monsters[0], zox_tst_player_character(world));
             zox_tst_monsters_time = zox_current_time;
             zox_tst_monsters_stage = 2;
@@ -317,7 +337,7 @@ static inline byte zox_tst_tentacle_wall(ecs* world, byte build) {
 }
 
 byte zox_tst_slime_tentacle_wall_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    if (!zox_tst_monsters_player_ready(world)) {
         return 0;
     }
     const float3 offsets[1] = { { 3, 0, 0 } };
@@ -371,7 +391,7 @@ void zox_tst_slime_tentacle_wall_check(ecs* world) {
 }
 
 byte zox_tst_villager_guard_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    if (!zox_tst_monsters_player_ready(world)) {
         return 0;
     }
     const float3 offsets[1] = { { 3, 0, 4 } };

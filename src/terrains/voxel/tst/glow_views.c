@@ -120,7 +120,8 @@ byte zox_tst_gviews_ready(ecs* world, byte lamp) {
             return 0;
         }
         if (lamp) {
-            // the lamp's model, spawned by the vodes spawner (vodes3/sys/spawn.c) and linked to its base voxel
+            // the lamp's model, spawned by the vodes spawner (vodes3/sys/spawn.c) and linked to its base voxel; its
+            //  colours on the cpu, or a gpu mesh's on the gpu (its MeshColors stay empty)
             zox_tst_waiting = "the street lamp's model to spawn";
             const VoxelNode* base = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), (byte3) { 7, 4, 7 });
             if (!base || !is_linked_VoxelNode(base)) {
@@ -132,7 +133,8 @@ byte zox_tst_gviews_ready(ecs* world, byte lamp) {
             if (!zox_valid(model) || zox_getv(model, GenerateModel) != zox_generate_model_end || zox_has(model, Generating) ||
                 !zox_valid(mesh) ||
                 !zox_getv(mesh, MeshRenderCount) || zox_has(mesh, BuildMesh) || zox_has(mesh, MeshDirty) ||
-                (zox_has(mesh, MeshColors) && !zox_get(mesh, MeshColors)->length))
+                (zox_has(mesh, GpuMesh) ? zox_getv(mesh, MeshFence) || !zox_getv(mesh, ColorsGPULink) :
+                    zox_has(mesh, MeshColors) && !zox_get(mesh, MeshColors)->length))
             {
                 return 0;
             }

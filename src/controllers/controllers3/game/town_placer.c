@@ -13,7 +13,8 @@ void player_town_finder_system(iter* it) {
         zox_sys_e();
         zox_sys_o(PlayerState, state);
         zox_sys_o(PlayerStateDirty, dirty);
-        if (state->value != zox_player_state_new) {
+        // once observers saw it new (its Dirty, applied this frame): placed sooner, they saw starting twice
+        if (state->value != zox_player_state_new || dirty->value == zox_dirty_trigger || dirty->value == zox_dirty_active) {
             continue;
         }
         entity camera = zox_get_link(world, e, CameraLink);
