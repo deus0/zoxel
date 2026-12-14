@@ -30,6 +30,15 @@ From the pipe: `/toggle face-view`. On a Quest: backquote on a paired keyboard o
 face_view checks it, the tool face_views (`bash bsh/tst.sh face_views`) shoots a stair block and a flight of stairs
 from the side in it.
 
+## A headset's power
+
+Scripted play on a Quest drains it: nobody is charging it, and a session kept awake (`prox_close`) runs flat in a few
+hours, ending the test with the headset off adb. Watch its battery:
+- before each launch: `adb shell dumpsys battery` (level, powered); under about 30% and not charging, don't launch
+- while playing: the game logs `[XR] battery [n%] drain [n%/h]` every 2s with its fps (`adb logcat | grep battery`);
+  stop before it runs out, and say it needs charging
+- after: force stop the game and let it sleep (`adb shell input keyevent KEYCODE_SLEEP`), don't leave it awake
+
 ## Playing from a shell: the control pipe
 
 `--control <fifo>` (src/debug/ins/control.c) plays the game from lines written to a pipe, a line a frame, as a
