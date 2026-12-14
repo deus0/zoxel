@@ -15,8 +15,7 @@ static byte zox_tst_dropped_vox_item_ready(ecs* world) {
         }
         const float3 position = float3_add(zox_getv(camera, Position3D),
             float4_rotate_float3(zox_getv(camera, Rotation3D), (float3) { 0, 0, -1.5f }));
-        pickup = spawn_item_world_from_meta(world, realm, cookie, position, 0.3f);
-        zox_remove(pickup, PickupPop);
+        pickup = spawn_item_world_from_meta(world, realm, 0, cookie, position, 0.3f);   // no terrain: held in view
         return 0;
     }
     if (!captured) {

@@ -3,6 +3,8 @@
 const float3 player_chest_scale = { 0.5f, 0.54f, 0.44f };
 // a foot's blueprint scale, flat, a shoe covers it (spawn_realm_shoes)
 const float3 player_foot_scale = { 0.3f, 0.3f, 0.86f };
+// a finger segment's blueprint scale: 3 down a finger, 4 fingers across a hand's palm (parts/sys/combine.c)
+const float3 player_finger_scale = { 0.08f, 0.1f, 0.08f };
 
 // a realm's skin (hue, saturation, value), from its seed: its gear's colours are picked against it
 //  (realm_gear_colors, equipment.c)
@@ -13,8 +15,8 @@ static inline float3 realm_skin_hsv(lint realm_seed) {
 static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) {
     const byte shoulder_y = body_shoulder_offset_y();
     const byte shoulder_dig = body_shoulder_dig();
-    const byte thigh_offset = octree_size(block_depth) / 4;
-    const byte hat_offset = octree_size(block_depth) / 5;
+    const byte thigh_offset = octree_size(body_limb_depth()) / 4;
+    const byte hat_offset = octree_size(body_limb_depth()) / 5;
     const entity head = 0, hips = 0, thigh = 0, calf = 0, foot = 0, shoulder = 0, bicep = 0, forearm = 0, hand = 0;
     switch (slot_type) {
             case zox_slot_core:
@@ -117,7 +119,7 @@ void bodys_realm_spawn_system(iter* it) {
         }
         lint spawn_count = 0;
         // byte variants = 1;
-        byte max_part_depth = block_depth + 2;
+        byte max_part_depth = body_limb_depth() + 2;
         byte blueprint_depth = nodegraph_max_depth;
         short blueprint_length = octree_size(blueprint_depth);
         if (max_part_depth >= model_lods_max_length) {
@@ -154,7 +156,7 @@ void bodys_realm_spawn_system(iter* it) {
                 e,
                 seed,
                 model_depth,
-                "Chest",
+                "chest",
                 zox_slot_core,
                 blueprint,
                 blueprint_scale,
@@ -178,7 +180,7 @@ void bodys_realm_spawn_system(iter* it) {
                 e,
                 seed,
                 model_depth,
-                "Head",
+                "head",
                 zox_slot_head,
                 blueprint,
                 blueprint_scale,
@@ -202,7 +204,7 @@ void bodys_realm_spawn_system(iter* it) {
                 e,
                 seed,
                 model_depth,
-                "Hips",
+                "hips",
                 zox_slot_hips,
                 blueprint,
                 blueprint_scale,
@@ -225,7 +227,7 @@ void bodys_realm_spawn_system(iter* it) {
                 e,
                 seed,
                 model_depth,
-                "Thigh",
+                "thigh",
                 zox_slot_lthigh,
                 blueprint,
                 blueprint_scale,
@@ -248,7 +250,7 @@ void bodys_realm_spawn_system(iter* it) {
                 e,
                 seed,
                 model_depth,
-                "Calf",
+                "calf",
                 zox_slot_lcalf,
                 blueprint,
                 blueprint_scale,
@@ -271,7 +273,7 @@ void bodys_realm_spawn_system(iter* it) {
                 e,
                 seed,
                 model_depth,
-                "Foot",
+                "foot",
                 zox_slot_lfoot,
                 blueprint,
                 blueprint_scale,
@@ -294,7 +296,7 @@ void bodys_realm_spawn_system(iter* it) {
                 e,
                 seed,
                 model_depth,
-                "Shoulder",
+                "shoulder",
                 zox_slot_lshoulder,
                 blueprint,
                 blueprint_scale,
@@ -317,7 +319,7 @@ void bodys_realm_spawn_system(iter* it) {
                 e,
                 seed,
                 model_depth,
-                "Bicep",
+                "bicep",
                 zox_slot_lbicep,
                 blueprint,
                 blueprint_scale,
@@ -340,31 +342,28 @@ void bodys_realm_spawn_system(iter* it) {
                 e,
                 seed,
                 model_depth,
-                "Forearm",
+                "forearm",
                 zox_slot_lforearm,
                 blueprint,
                 blueprint_scale,
                 dbg_log);
         }
-        // Hands
+        // Hands: a palm (a box, its fingers flush along its bottom) about as long as wide, thin as a hand, a finger
+        //  segment's model under it (its fingers and thumb, parts/fun/hand.c)
         {
-            float3 blueprint_scale = (float3) { 0.32f, 0.42f, 0.18f };
+            float3 blueprint_scale = (float3) { 0.32f, 0.3f, 0.14f };
             lint seed = 3363 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
-            entity blueprint = spawn_blueprint_flesh_part(world, blueprint_size, blueprint_depth, skin_color, (uint) body_seed + spawn_count * 7919u);
-            // Spawn Model Item
-            spawn_zoxel_body_part(
-                world,
-                e,
-                seed,
-                model_depth,
-                "Hand",
-                zox_slot_lhand,
-                blueprint,
-                blueprint_scale,
-                dbg_log);
+            entity blueprint = spawn_blueprint_flesh_box(world, blueprint_size, blueprint_depth, skin_color, (uint) body_seed + spawn_count * 7919u);
+            const entity2 hand = spawn_zoxel_body_part(world, e, seed, model_depth, "hand", zox_slot_lhand, blueprint,
+                blueprint_scale, dbg_log);
+            const byte3 finger_size = byte3_scale3f(byte3_single(blueprint_length), player_finger_scale);
+            const entity finger = spawn_blueprint_finger(world, finger_size, blueprint_depth, skin_color,
+                (uint) body_seed + spawn_count * 7919u);
+            spawn_realm_blueprint_item(world, hand.x, 1, model_depth, finger, "finger", seed + 1,
+                byte2_single(octree_size(model_depth)), zox_slot_lhand);
         }
         float3 skin_hsv2 = (float3) {
             frand_range(0, 360),
@@ -396,7 +395,7 @@ void bodys_realm_spawn_system(iter* it) {
                 e,
                 seed,
                 model_depth,
-                "Chest2",
+                "chest2",
                 zox_slot_core,
                 blueprint,
                 blueprint_scale,
@@ -420,7 +419,7 @@ void bodys_realm_spawn_system(iter* it) {
                 e,
                 seed,
                 model_depth,
-                "Head2",
+                "head2",
                 zox_slot_head,
                 blueprint,
                 blueprint_scale,

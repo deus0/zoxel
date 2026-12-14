@@ -27,10 +27,12 @@ byte spawn_realm_critter_wfc(ecs* world, entity realm, entity prefab, const char
     return chance;
 }
 
+#define ghost_alpha 0.3f   // a ghost's body: faint
+
 void character3_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     byte is_add_stats = 1;
-    byte character_depth = block_depth_limits.y;
+    byte character_depth = block_model_depth();
     uint seed_shift = 36936;
     char character_name[64];
     // uint inner_seed_shift = 33;
@@ -77,6 +79,11 @@ void character3_realm_spawn_system(iter* it) {
             // Links
             chance_max += chance;
             zox_link(world, e, CharacterLinks, e2);
+            character_seed += seed_shift;
+            // a ghost (doc/design/ghosts.md): XR's while its body's down, never spawned (a ghost monster: Monster too)
+            const entity ghost = spawn_character3_meta_ghost(world, prefab_character3_skeleton_npc, e, character_seed,
+                "ghost", ghost_alpha, realm_color(world, e, (theme_pick) theme_pick_ghost));
+            zox_link(world, e, CharacterLinks, ghost);
             character_seed += seed_shift;
         }
         // SLIMES

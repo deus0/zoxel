@@ -19,14 +19,18 @@ void zox_tsts_zoxel_terrains(ecs* world) {
     zox_tst_set_game("lod_swap");
     zox_tst_add("perf_stream", zox_tst_perf_stream_ready, zox_tst_perf_stream_check, 180);
     zox_tst_set_game("perf_stream");    // the longer game-flow profiling tool, run explicitly
+    zox_tst_set_perf("perf_stream");
     zox_tst_add("perf_fly", zox_tst_perf_fly_ready, zox_tst_perf_fly_check, 120);
     zox_tst_set_game("perf_fly");       // continuous game-flow profiling, like perf_stream
+    zox_tst_set_perf("perf_fly");
     zox_tst_add("terrain_faces", zox_tst_terrain_faces_ready, zox_tst_terrain_faces_check, 120);
     zox_tst_set_game("terrain_faces");
     zox_tst_add("terrain_playtest", zox_tst_terrain_playtest_ready, zox_tst_terrain_playtest_check, 90);
     zox_tst_set_game("terrain_playtest");
+    zox_tst_set_tool("terrain_playtest");  // a scripted playtest, its screenshots to look at: in no suite, run by name
     zox_tst_add("perf_idle", zox_tst_perf_idle_ready, zox_tst_perf_idle_check, 600);
     zox_tst_set_setup("perf_idle", zox_tst_level_setup, 0);
     zox_tst_set_app("glow_relight");
     zox_tst_set_app("perf_idle");
+    zox_tst_set_perf("perf_idle");
 }

@@ -16,6 +16,7 @@ void import_zoxgame(ecs* world) {
     zox_on_add(menu_music_boot_event, [none] core.Booted);
     // Initial Zoxel Settings
     initialize_zoxel_settings(world);
+    spawn_zoxel_theme(world);   // its menus' colours, before a realm's (sys/colors.c)
     zox_events_zoxel(world);
     prefab_characters3_add_voxels(world);  // its characters walk voxel terrain
 #ifdef zox_tests

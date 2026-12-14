@@ -1,9 +1,12 @@
+#include "colors.c"
 #include "models.c"
 #include "stats.c"
 #include "skills.c"
 #include "items_blocks.c"
 #include "body_parts.c"
 #include "equipment.c"
+#include "coins.c"
+#include "potions.c"
 #include "food.c"
 #include "quests.c"
 #include "dialogues.c"
@@ -72,6 +75,13 @@ void zox_systems_zoxel(ecs *world) {
         [in] realms.GenerateRealm,
         [in] core.Seed,
         [out] biomes.BiomeLinks,
+        [none] realms.Realm
+    );
+    zox_system_1(
+        realm_colors_spawn_system,
+        zoxp_spawn,
+        [in] realms.GenerateRealm,
+        [in] core.Seed,
         [none] realms.Realm
     );
     zox_system_1(

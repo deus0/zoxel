@@ -44,4 +44,6 @@ void zox_events_zoxel(ecs* world) {
     zox_on_add(app_initialize_zoxel_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(town_music_entered, [none] towns.InTown, [none] players.PlayerCharacter);
     zox_on_add(town_music_left, [none] towns.TownLeft, [none] players.PlayerCharacter);
+    zox_observer(realm_preview_theme_event, EcsOnSet, [in] core.Seed, [none] huds.MenuNewRealm);
+    zox_on_add(main_menu_theme_event, [none] huds.MenuMain);
 }

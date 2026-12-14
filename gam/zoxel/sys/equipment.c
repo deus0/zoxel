@@ -19,8 +19,8 @@ entity spawn_realm_model_item_filename(
         return 0;
     }
     byte model_depth = zox_getv(model_base, MaxRenderDepth);
-    if (block_depth < model_depth) {
-        model_depth = block_depth;
+    if (body_limb_depth() < model_depth) {
+        model_depth = body_limb_depth();
     }
     // NOTE: Texture bakes from the voxels, reduced to model_depth
     entity vox = get_model_vox(world, model_base);
@@ -54,7 +54,7 @@ entity spawn_realm_model_item_filename(
 }
 
 // the size in body voxels of a realm part, from its blueprint scale (gam/zoxel/sys/body_parts.c)
-//  - a fill spans its blueprint size and one, parts at the limbs' depth (block_depth) are half that, the chest's all of it
+//  - a fill spans its blueprint size and one, parts at the limbs' depth (body_limb_depth) are half that, the chest's all of it
 static inline byte3 body_part_voxels(float3 scale, byte half) {
     const byte3 size = byte3_add(byte3_scale3f(byte3_single(octree_size(nodegraph_max_depth)), scale), byte3_single(1));
     return half ? (byte3) { (size.x + 1) / 2, (size.y + 1) / 2, (size.z + 1) / 2 } : size;
@@ -74,7 +74,7 @@ static inline void realm_gear_colors(lint realm_seed, lint seed, color* cloth, c
 
 // cubey gear, from blueprints at the chest's depth (body_parts.c), so its voxels line up with the body's
 static inline entity spawn_realm_gear(ecs* world, entity realm, lint seed, const char* name, byte slot_type, entity blueprint) {
-    return spawn_realm_item_equip_blueprint(world, realm, seed, block_depth + 1, name, slot_type, blueprint);
+    return spawn_realm_item_equip_blueprint(world, realm, seed, body_parts_depth(), name, slot_type, blueprint);
 }
 
 // a realm shirt from a blueprint: margin its looseness over the chest, sleeve whether it has sleeves
@@ -117,7 +117,7 @@ entity spawn_realm_shorts(ecs* world, entity realm, const char* name, lint seed_
     const byte3 hips_size = body_part_voxels((float3) { 0.92f, 0.4f, 0.6f }, 1);
     const byte3 thigh_size = body_part_voxels((float3) { 0.42f, 0.76f, 0.42f }, 1);
     // the thighs' corners in the hips (bottom anchor, their PartOffset), a leg's corner is its thigh's in the shorts
-    const byte thigh_offset = body_to_gear_blueprint(octree_size(block_depth) / 4);
+    const byte thigh_offset = body_to_gear_blueprint(octree_size(body_limb_depth()) / 4);
     const byte thigh_x = (hips_size.x - thigh_size.x) / 2;
     const byte2 legs_x = { thigh_x - thigh_offset, thigh_x + thigh_offset };
     const lint seed = zox_getv(realm, Seed) * seed_shift;
@@ -159,7 +159,7 @@ void equips_realm_spawn_system(iter* it) {
             entity hatty = spawn_realm_model_item_filename(
                 world,
                 e,
-                "Hatty",
+                "hatty",
                 "hatty",
                 zox_slot_hat);
             zox_add(hatty, Hat);
@@ -168,7 +168,7 @@ void equips_realm_spawn_system(iter* it) {
             entity fancyhat = spawn_realm_model_item_filename(
                 world,
                 e,
-                "Magician Hat",
+                "magician hat",
                 "cavalier_hat",
                 zox_slot_hat);
             zox_add(fancyhat, Hat);
@@ -177,21 +177,24 @@ void equips_realm_spawn_system(iter* it) {
             entity tophat = spawn_realm_model_item_filename(
                 world,
                 e,
-                "Top Hat",
+                "top hat",
                 "top_hat",
                 zox_slot_hat);
             zox_add(tophat, Hat);
+            // worn: +3 strength, +2 agility (the cookie collector's reward)
+            spawn_stat_attribute(world, tophat, child_named(world, e, zox_id(Stat), "strength"), 3);
+            spawn_stat_attribute(world, tophat, child_named(world, e, zox_id(Stat), "agility"), 2);
         }
         // cubey gear, generated from blueprints like body parts (doc/features/body_equips.md): the first of each is worn by players
-        spawn_realm_shirt(world, e, "Shirt", 4441, 0, 1);   // with sleeves over the shoulders
-        spawn_realm_shirt(world, e, "Vest", 5557, 0, 0);    // sleeveless, the player's spare shirt
-        spawn_realm_shirt(world, e, "Loose Shirt", 6991, 1, 1);
-        spawn_realm_shirt(world, e, "Loose Vest", 7919, 1, 0);
-        spawn_realm_shirt_rips(world, e, "Ripped Shirt", 8501, 0, 1, 1);
-        spawn_realm_shorts(world, e, "Shorts", 6673, 0);
-        spawn_realm_shorts(world, e, "Loose Shorts", 8887, 1);
-        spawn_realm_shorts(world, e, "Town Shorts", 9973, 0);
-        spawn_realm_shoes(world, e, "Shoes", 7789, 1);
+        spawn_realm_shirt(world, e, "shirt", 4441, 0, 1);   // with sleeves over the shoulders
+        spawn_realm_shirt(world, e, "vest", 5557, 0, 0);    // sleeveless, the player's spare shirt
+        spawn_realm_shirt(world, e, "loose shirt", 6991, 1, 1);
+        spawn_realm_shirt(world, e, "loose vest", 7919, 1, 0);
+        spawn_realm_shirt_rips(world, e, "ripped shirt", 8501, 0, 1, 1);
+        spawn_realm_shorts(world, e, "shorts", 6673, 0);
+        spawn_realm_shorts(world, e, "loose shorts", 8887, 1);
+        spawn_realm_shorts(world, e, "town shorts", 9973, 0);
+        spawn_realm_shoes(world, e, "shoes", 7789, 1);
         zox_logv("Realm [bodys] [X] spawned.");
     }
     zox_sys_on_end();

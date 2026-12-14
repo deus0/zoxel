@@ -1,10 +1,13 @@
 // tst: clothes, the player wears the realm's cubey gear: a shirt over the chest, shorts over the hips, a shoe over each foot
 //  - each slot (ShirtSlot, ShortsSlot, ShoeSlot) is worn over its part (body_anchor_over) and holds the right item
 //  - each piece covers its part: as wide on x and z or wider, its voxels from 0 (else it sits off it), its model has voxels, its colours are merged into the body
+//  - its skin (clothes_skin.c), built with its arms and again with an XR wearer's long arms: each piece's vertices weighted
+//      to only the parts under it, and posed (arms up, out, a stride, sitting...) they stay on them, no edge stretched
 //  - none have a bone of their own; their MaskOctree includes the hollow inside and guides fitting without weighting air
 //  - the shirt never follows a forearm or hand; its torso and sleeves use the body volumes they enclose
 //  - logs the body from the front and the side, and a slice through each piece from above: S shirt, P shorts, B shoes, o skin
-//  - run: bash bsh/tst.sh clothes
+//  - clothes_vr: the same at VR's Block Res 6, where the shorts followed the arms
+//  - run: bash bsh/tst.sh clothes (clothes_vr)
 
 // slots holding a part, under (and with) a slot, over anchored ones (clothes) apart
 static inline int zox_tst_clothes_part_slots(ecs* world, entity slot, int* over) {
@@ -24,6 +27,8 @@ static inline int zox_tst_clothes_part_slots(ecs* world, entity slot, int* over)
     return count;
 }
 
+byte zox_tst_clothes_long_arms = 0;
+
 byte zox_tst_clothes_ready(ecs* world) {
     if (!zox_tst_player_spawn_ready(world)) {
         return 0;
@@ -38,6 +43,15 @@ byte zox_tst_clothes_ready(ecs* world) {
     if (!zox_valid(body) || zox_has(body, CombineVox)) {
         return 0;
     }
+    // its skeleton mesh weighted (its clothes' vertices checked), none newer building
+    const entity skeleton = get_skeleton(world, character);
+    const entity mesh = zox_valid(skeleton) ? zox_get_link(world, skeleton, ActiveMesh) : 0;
+    //  - and meshed from its new voxels: the old mesh (its vertices the last build's) stays active until then
+    if (!zox_valid(mesh) || !zox_has(mesh, BoneIndexes) || zox_valid(zox_get_link(world, skeleton, PreparingMesh)) ||
+        zox_has(mesh, SkeletonMeshStale) || !is_skeleton_mesh_ready(world, mesh) || zox_has(body, VoxelNodeDirty) ||
+        zox_has(body, VoxelNodePostDirty) || zox_has(body, ChunkUpdate)) {
+        return 0;
+    }
     zox_tst_cloth clothes[zox_tst_clothes_max];
     int count = 0;
     zox_tst_clothes_find(world, chest_slot, clothes, &count);
@@ -45,6 +59,14 @@ byte zox_tst_clothes_ready(ecs* world) {
         if (!zox_valid(clothes[i].item) || !zox_getv(clothes[i].slot, PartSize).x) {
             return 0;
         }
+    }
+    // built again with an XR wearer's long arms (ArmLength): its hands hang past the shorts' sides
+    if (count && !zox_tst_clothes_long_arms) {
+        zox_tst_clothes_skin(world, character, clothes, count, "arms");
+        zox_tst_clothes_long_arms = 1;
+        zox_setv(character, ArmLength, 0.8f);
+        zox_setv(character, BodyDirty, zox_generate_body_start);
+        return 0;
     }
     return count > 0;
 }
@@ -210,7 +232,9 @@ void zox_tst_clothes_check(ecs* world) {
                             continue;
                         }
                         covered_front++;
-                        skin_holes += zox_tst_clothes_letter(world, body_colors->value[value - 1], clothes, count) == 'o';
+                        // the chest's skin (an arm's in front of it, Block Res 6's shoulders dug into its sides, isn't)
+                        skin_holes += zox_tst_clothes_letter(world, body_colors->value[value - 1], clothes, count) == 'o' &&
+                            getv_BoneNode(parts, depth, (byte3) { x, y, z }) == zox_getv(parent_slot, PartIndex);
                         break;
                     }
                 }
@@ -220,14 +244,18 @@ void zox_tst_clothes_check(ecs* world) {
         }
     }
     zox_tst_check(shirts == 1 && shorts == 1 && shoes == 2, "wearing [%i] shirts [%i] shorts [%i] shoes, not 1 1 2", shirts, shorts, shoes);
-    // no bones of their own: one bone a part slot
-    int over = 0;
-    const int parts = zox_tst_clothes_part_slots(world, chest_slot, &over);
+    // no bones of their own (a hand's fingers are bones of its slot too)
     const entity skeleton = zox_get_link(world, character, SkeletonLink);
     if (zox_valid(skeleton) && zox_has(skeleton, BoneLinks)) {
-        const int bones = zox_get(skeleton, BoneLinks)->length;
-        zox_tst_check(bones == parts, "[%i] bones for [%i] part slots, clothes shouldn't have one", bones, parts);
+        const BoneLinks* bones = zox_get(skeleton, BoneLinks);
+        int cloth_bones = 0;
+        for (int i = 0; i < bones->length; i++) {
+            const entity slot = zox_valid(bones->value[i]) ? zox_getv(bones->value[i], BoneSlot) : 0;
+            cloth_bones += zox_valid(slot) && zox_getv(slot, SlotAnchor) == body_anchor_over;
+        }
+        zox_tst_check(!cloth_bones, "[%i] of [%i] bones are clothes', they shouldn't have one", cloth_bones, bones->length);
     }
+    zox_tst_clothes_skin(world, character, clothes, count, "long arms");
     zox_tst_clothes_log_parts(world, chest_slot);
     zox_tst_clothes_log_body(world, character, clothes, count);
     for (int i = 0; i < count; i++) {
@@ -238,8 +266,17 @@ void zox_tst_clothes_check(ecs* world) {
     }
 }
 
+// clothes_vr: the same at VR's Block Res 6 (its bodies a depth finer: the Quest's, where the shorts followed the arms)
+void zox_tst_clothes_vr_setup() {
+    zox_tst_level_setup();
+    block_depth = block_depth_limits.y - 1;
+}
+
 void zox_tsts_clothes(ecs* world) {
     zox_tst_add("clothes", zox_tst_clothes_ready, zox_tst_clothes_check, 120);
     zox_tst_set_game("clothes");
     zox_tst_set_setup("clothes", zox_tst_level_setup, 0);
+    zox_tst_add("clothes_vr", zox_tst_clothes_ready, zox_tst_clothes_check, 160);
+    zox_tst_set_game("clothes_vr");
+    zox_tst_set_setup("clothes_vr", zox_tst_clothes_vr_setup, 0);
 }

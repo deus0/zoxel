@@ -1,7 +1,7 @@
 //  NOTE: Spawns the food items as children of Realm
 void food_generate_system(iter* it) {
     byte dbg_log = 0;
-    byte depth = block_depth_limits.y;
+    byte depth = block_model_depth();
     uint seed_shift = 236913;
     byte variants = 1;
     float cookie_heal = 5;
@@ -21,9 +21,12 @@ void food_generate_system(iter* it) {
         // cookies restore health
         entity realm_health = zox_get_child_by_id(world, e, zox_id(StatHealth));
         if (!zox_valid(realm_health)) {
-            zox_logw("Realm has no health stat for [cokie]");
+            zox_logw("Realm has no health stat for [cookie]");
         }
-        entity cookie_nodegraph = spawn_model_nodegraph_cookie(world, e);
+        // dough the realm's sand colour, chips its wood darkened: each realm's cookies its own (alien ones too)
+        const color dough = realm_color(world, e, (theme_pick) theme_pick_sand);
+        const color chips = color_mix(realm_color(world, e, (theme_pick) theme_pick_wood), color_black, 0.45f);
+        entity cookie_nodegraph = spawn_model_nodegraph_cookie(world, e, dough, chips);
         // Spawn a Cookies Item
         {
             entity2 models = spawn_blueprint_models(
@@ -31,7 +34,7 @@ void food_generate_system(iter* it) {
                 e,
                 cookie_nodegraph,
                 seed,
-                "cokie",
+                "cookie",
                 depth,
                 variants);
             entity model = models.y;
@@ -39,7 +42,7 @@ void food_generate_system(iter* it) {
             spawn_item_consumable(
                 world,
                 e,
-                "cokie",
+                "cookie",
                 model,
                 depth,
                 texture_vox,
@@ -48,6 +51,8 @@ void food_generate_system(iter* it) {
                 cookie_heal,
                 dbg_log);
         }
+        spawn_realm_potions(world, e, seed + 2, depth);
+        spawn_realm_coins(world, e, seed + 1, depth);
     }
     zox_sys_on_end();
 } zoxd_system(food_generate_system);
