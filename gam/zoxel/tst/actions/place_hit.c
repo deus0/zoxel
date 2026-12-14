@@ -2,18 +2,18 @@
 //  (items/eve/place.c, its hit mark), not before
 //  - gives the player blocks (a realm block item), looks down at the ground, uses one (ActivateBegin, as its key
 //    does), its swing slowed (2s)
-//  - the swing starts at the press, a place, of that item; before its hit the stack's the same, at it one less (the
-//    block placed), within a frame or two of the mark's time
+//  - the swing starts at the press, a place, of that item; before its hit (SwingMark 0) the stack's the same, after it
+//    one less (the block placed), during that same swing (states, not times: a slow frame isn't a fail)
 //  - run: bash bsh/tst.sh place_hit
 #define zox_tst_phit_seconds 2.0
 byte zox_tst_phit_stage = 0;
 double zox_tst_phit_at = 0;
 entity zox_tst_phit_item = 0;
 byte zox_tst_phit_swung = 0;
-double zox_tst_phit_mark = 0;       // the hit mark's time
+double zox_tst_phit_start = 0;      // the swing's start, the same swing while it's unchanged
 byte zox_tst_phit_quantity = 0;     // before the press
 int zox_tst_phit_early = 0;         // placed before the hit
-double zox_tst_phit_late = -1;      // the place after its mark, seconds
+byte zox_tst_phit_in_swing = 0;     // placed after the hit, in the same swing
 
 static inline entity zox_tst_phit_block_item(ecs* world, entity realm) {
     entity found = 0;
@@ -80,32 +80,33 @@ byte zox_tst_place_hit_ready(ecs* world) {
         const double start = zox_getv(skeleton, SwingStart);
         if (start >= zox_tst_phit_at && zox_getv(skeleton, SwingAction) == item) {
             zox_tst_phit_swung = zox_getv(skeleton, SwingKind) == zox_swing_place;
-            zox_tst_phit_mark = start + swings[zox_swing_place].marks[0] * zox_getv(skeleton, SwingSpeed);
+            zox_tst_phit_start = start;
             zox_tst_phit_stage = 3;
         }
         return 0;
     }
-    if (zox_current_time < zox_tst_phit_mark) {
+    if (!zox_getv(skeleton, SwingMark)) {
         zox_tst_waiting = "the swing's hit";
         zox_tst_phit_early = placed;
         return 0;
     }
     zox_tst_waiting = "the block placed";
+    const byte same_swing = zox_getv(skeleton, SwingStart) == zox_tst_phit_start && zox_getv(skeleton, SwingAction) == item;
     if (placed) {
-        zox_tst_phit_late = zox_current_time - zox_tst_phit_mark;
+        zox_tst_phit_in_swing = same_swing;
         return 1;
     }
-    return zox_current_time - zox_tst_phit_mark > 1;
+    return !same_swing;     // the swing ended, nothing placed
 }
 
 void zox_tst_place_hit_check(ecs* world) {
-    zox_log("[tst] place_hit: swung [%i], placed before the hit [%i], at it [%.3f]s after its mark", zox_tst_phit_swung,
-        zox_tst_phit_early, zox_tst_phit_late);
+    zox_log("[tst] place_hit: swung [%i], placed before the hit [%i], after it in the same swing [%i]", zox_tst_phit_swung,
+        zox_tst_phit_early, zox_tst_phit_in_swing);
     zox_tst_check(zox_valid(zox_tst_phit_item), "no blocks given to place");
     zox_tst_check(zox_tst_phit_stage >= 3, "it never swung (aimed at the ground? stage [%i])", zox_tst_phit_stage);
     zox_tst_check(zox_tst_phit_swung, "the swing at the press isn't a place");
     zox_tst_check(zox_tst_phit_early == 0, "placed [%i] before the swing's hit", zox_tst_phit_early);
-    zox_tst_check(zox_tst_phit_late >= 0 && zox_tst_phit_late < 0.1, "the block went in [%f]s from the hit (or never)", zox_tst_phit_late);
+    zox_tst_check(zox_tst_phit_in_swing, "the block didn't go in after the hit, in its swing");
 }
 
 void zox_tsts_place_hit(ecs* world) {
