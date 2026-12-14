@@ -1,4 +1,5 @@
 // tst: furniture_rotation, a bed turned to each of four directions (items/fun/multi_block.c, block data)
+//  - in an all air chunk (air_chunk.c: no player or town; in a game the search for air took the world's luck)
 //  - placed with a direction: its filler in its turned cell, the filler's data its offset back to the base
 //  - its mesh as drawn (its TransformMatrix) covers its base and filler cells, no more
 //  - rays straight down onto its base and its filler hit the bed's voxels (the filler's through its base's model)
@@ -14,40 +15,29 @@ static inline int3 zox_tst_frot_filler(byte direction, int3 base) {
 }
 
 byte zox_tst_furniture_rotation_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    const entity air = zox_tst_air_chunk(world);
+    if (!air) {
         return 0;
     }
-    const entity character = zox_tst_player_character(world);
-    const entity terrain = zox_get_link(world, character, TerrainLink);
-    const entity realm = zox_get_link(world, character, RealmLink);
+    const entity terrain = zox_tst_world_terrain;
+    const entity realm = zox_tst_world_realm;
     const float scale = zox_getv(terrain, BlockScale);
     zox_tst_frot_frames++;
     zox_tst_progress(zox_tst_frot_stage * 10000 + zox_tst_frot_frames);
     if (zox_tst_frot_stage == 0) {
-        zox_tst_waiting = "air for four beds";
+        zox_tst_waiting = "four beds placed in the air chunk";
         const int length = octree_size(zox_getv(terrain, NodeDepth));
-        const int3 chunk = real_position_to_chunk_position(zox_getv(character, Position3D), length, scale);
-        const int3 origin = { chunk.x * length, chunk.y * length, chunk.z * length };
+        const int3 chunk = zox_getv(air, ChunkPosition);
+        const int3 origin = { chunk.x * length, chunk.y * length + 4, chunk.z * length };
         const int2 spots[zox_tst_frot_beds] = { { 3, 3 }, { 9, 3 }, { 3, 10 }, { 9, 10 } };
-        for (int y = 0; y < length * 2 - 4; y++) {
-            int solid = 0;
-            for (int i = 0; i < zox_tst_frot_beds; i++)
-            for (int x = -1; x <= 1; x++) for (int h = 0; h < 4; h++) for (int z = -1; z <= 1; z++) {
-                solid += terrain_voxel_at(world, terrain, (int3) { origin.x + spots[i].x + x, origin.y + y + h, origin.z + spots[i].y + z }) != 0;
-            }
-            if (solid) {
-                continue;
-            }
-            const byte bed = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockBed)), BlockIndex);
-            for (byte i = 0; i < zox_tst_frot_beds; i++) {
-                zox_tst_frot_bases[i] = (int3) { origin.x + spots[i].x, origin.y + y, origin.z + spots[i].y };
-                zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_frot_bases[i], bed, i), "bed [%i] wasn't placed", i);
-            }
-            zox_tst_frot_stage = 1;
-            zox_tst_frot_frames = 0;
-            return 0;
+        const byte bed = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockBed)), BlockIndex);
+        for (byte i = 0; i < zox_tst_frot_beds; i++) {
+            zox_tst_frot_bases[i] = (int3) { origin.x + spots[i].x, origin.y, origin.z + spots[i].y };
+            zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_frot_bases[i], bed, i), "bed [%i] wasn't placed", i);
         }
-        return zox_tst_frot_frames > 600;
+        zox_tst_frot_stage = 1;
+        zox_tst_frot_frames = 0;
+        return 0;
     }
     if (zox_tst_frot_stage == 1) {
         zox_tst_waiting = "the beds' block voxes and meshes";
@@ -145,7 +135,6 @@ void zox_tst_furniture_rotation_check(ecs* world) {
 }
 
 void zox_tsts_furniture_rotation(ecs* world) {
-    zox_tst_add("furniture_rotation", zox_tst_furniture_rotation_ready, zox_tst_furniture_rotation_check, 180);
-    // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
-    zox_tst_set_game("furniture_rotation");
+    zox_tst_add("furniture_rotation", zox_tst_furniture_rotation_ready, zox_tst_furniture_rotation_check, 60);
+    zox_tst_set_setup("furniture_rotation", NULL, 1);   // an air chunk of its own, no player or town
 }

@@ -4,6 +4,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-14
+- [x] tst furniture_rotation (a game test: "a ray onto bed [2]'s base hit [none]"): its four turned beds are placed in
+  an all air chunk now, no player or search for air (the world round the player decided where they went). Passes 5/5
+  in ~3s; the game version passed 3/3 on master: no rotation or ray bug left, the failure was the world. In tst.sh all
 - [x] tst block_vox_hits (a game test, 17 of 37 failing once: "a ray at door [0]'s top from the side hit [door
   filler]"): its bed and four doors are placed in an all air chunk now (air_chunk.c, zox_tst_npc_world for the npcs
   dropped on them), no player, town or search for air; its npcs' landing waited on frames, not seconds. Passes 5/5 in
