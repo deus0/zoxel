@@ -9,4 +9,4 @@
   for the display's highest refresh rate (120 on a Quest 3) and runs as fast as it can up to it; the VSync setting
   doesn't apply there
 - a Target FPS slider (Video) in set steps: 0 (as fast as it can), 30, 60, 72, 90, 120, 144, 240; in VR it picks the
-  headset's refresh rate, the highest it offers at or under the target (0: its highest)
+  headset's refresh rate, the highest it offers at or under the target; by default its highest (120 on a Quest 3)
