@@ -2,6 +2,9 @@
 #ifdef zox_tests
 #include "furniture.c"
 #include "furniture_fillers.c"
+#include "vode_links.c"
+#include "vode_links_stream.c"
+#include "vode_edits_perf.c"
 #include "ground_removed.c"
 #include "item_sizes.c"
 
@@ -17,7 +20,10 @@ void zox_tsts_items(ecs* world) {
     zox_tsts_furniture(world);
     zox_tsts_furniture_fillers(world);
     zox_tsts_ground_removed(world);
-    static const char* app_tests[] = { "furniture_fillers", "furniture_place", "ground_removed" };
+    zox_tsts_vode_links(world);
+    zox_tsts_vode_links_stream(world);
+    zox_tsts_perf_vode_edits(world);
+    static const char* app_tests[] = { "furniture_fillers", "furniture_place", "ground_removed", "vode_links_unload", "vode_links_stream", "perf_vode_edits" };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
     }

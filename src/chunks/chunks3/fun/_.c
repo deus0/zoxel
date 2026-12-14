@@ -8,6 +8,7 @@
 #include "ao27.c"
 #include "locks.c"
 #include "voxel_at.c"
+#include "voxel_links.c"
 #include "block_data.c"
 #include "active.c"
 #include "flatten.c"
