@@ -33,9 +33,10 @@ Code: [src/ui/elements3/sys/render.c](../../src/ui/elements3/sys/render.c) (`can
      behind it, whatever order the canvases draw in.
 - The player's own canvases (3D huds: its menus, windows and their tooltips, the actionbar, loading; a canvas3 under
   its 2D canvas: `canvas3_over_world`) draw over the world: xr's eye render (`xr_eye_uis`) draws the world's canvases,
-  clears the depth, then the player's, so a wall nearer than a menu never hides it, and they still sort among
-  themselves; a hand's ray on one is drawn again over them. Name labels, speech and popups stay depth tested (tst
-  `xr_ui_over`).
+  then the eyes' lids over them, clears the depth, then the player's, so a wall nearer than a menu never hides it, and
+  they still sort among themselves; a hand's ray on one is drawn again over them. Name labels, speech and popups stay
+  depth tested, and under the lids (they clear the depth they cover: a label behind a wall showed on them) (tst
+  `xr_ui_over`). Frame to frame, still, they draw the same elements and pixels (tst `xr_ui_steady`).
 - A canvas with a `DistanceFade` (x, y metres) fades by its distance to the camera drawing it: whole within x, gone
   past y (not drawn), between them its `alpha` uniform (ui3D.frag) scales it, depth pass too; worked out each draw, so
   each eye and split screen camera sees its own. Name labels fade from 8 to 12 metres (tst `ui3_distance_fade`).
