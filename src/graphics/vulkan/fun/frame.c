@@ -182,8 +182,8 @@ void vulkan_frame_end() {
     vk_frames_presented++;
 }
 
-// clears a rect of the target, in gl's coordinates (from the bottom left)
-void vulkan_clear_rect(float2 position, float2 size) {
+// clears a rect of the target (its depth only: depth_only), in gl's coordinates (from the bottom left)
+void vulkan_clear_rect(float2 position, float2 size, byte depth_only) {
     if (!vulkan_frame_begin()) {
         return;
     }
@@ -206,7 +206,7 @@ void vulkan_clear_rect(float2 position, float2 size) {
         .layerCount = 1,
     };
     if (rect.rect.extent.width > 0 && rect.rect.extent.height > 0) {
-        vkCmdClearAttachments(vk_contexts[0].commands, 2, clears, 1, &rect);
+        vkCmdClearAttachments(vk_contexts[0].commands, depth_only ? 1 : 2, clears + depth_only, 1, &rect);
     }
 }
 
@@ -215,11 +215,15 @@ static inline void zox_gpu_set_clear_color(float4 clear) {
 }
 
 static inline void zox_gpu_clear_viewport() {
-    vulkan_clear_rect(float2_zero, (float2) { vk_target_extent.width, vk_target_extent.height });
+    vulkan_clear_rect(float2_zero, (float2) { vk_target_extent.width, vk_target_extent.height }, 0);
 }
 
 static inline void zox_gpu_clear_rect(float2 position, float2 size) {
-    vulkan_clear_rect(position, size);
+    vulkan_clear_rect(position, size, 0);
+}
+
+static inline void zox_gpu_clear_depth_rect(float2 position, float2 size) {
+    vulkan_clear_rect(position, size, 1);
 }
 
 // waits for the gpu to finish all it was given (gl's glFinish)

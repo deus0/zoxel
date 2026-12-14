@@ -25,32 +25,10 @@ static inline float instance_mesh_radius(ecs* world, entity mesh) {
     return sqrtf(most) + 0.1f;  // and the sway (grass tips move zox_grass_sway_strength)
 }
 
-// a model mesh's see through sibling at its lod (TransparentMesh, set_vox_lods_materials), 0 if its model has none
-static inline entity instance_see_through_of(ecs* world, entity mesh) {
-    const entity model = zox_get_parent(world, mesh);
-    if (!zox_valid(model) || !zox_has(mesh, RenderDepth)) {
-        return 0;
-    }
-    const byte depth = zox_getv(mesh, RenderDepth);
-    entity found = 0;
-    iter it = zox_children(world, model);
-    while (zox_children_next(it)) {
-        for (int i = 0; i < it.count && !found; i++) {
-            const entity child = it.entities[i];
-            if (child != mesh && zox_has(child, TransparentMesh) && zox_has(child, RenderDepth) &&
-                zox_getv(child, RenderDepth) == depth)
-            {
-                found = child;
-            }
-        }
-    }
-    return found;
-}
-
-// the command for a mesh this frame, a new one if it has none (-1 when full)
-static inline int instance_command_of(ecs* world, entity mesh, byte sway) {
+// the command for a mesh at an alpha this frame, a new one if it has none (-1 when full)
+static inline int instance_command_of(ecs* world, entity mesh, byte sway, float alpha) {
     for (int i = 0; i < zox_instance_commands_count; i++) {
-        if (zox_instance_commands[i].mesh == mesh) {
+        if (zox_instance_commands[i].mesh == mesh && zox_instance_commands[i].alpha == alpha) {
             return i;
         }
     }
@@ -64,8 +42,9 @@ static inline int instance_command_of(ecs* world, entity mesh, byte sway) {
     }
     command->transforms->size = 0;
     command->mesh = mesh;
-    command->sway = sway;
-    command->see_through = instance_see_through_of(world, mesh);
+    command->sway = sway && alpha >= 1;
+    command->alpha = alpha;
+    command->see_through = mesh_see_through_of(world, mesh);
     zox_instance_radius[i] = instance_mesh_radius(world, mesh);
     return i;
 }
@@ -144,6 +123,7 @@ void vox_instance_render_system(iter* it) {
     zox_sys_in(Invisible);
     zox_sys_in(Brightness);
     zox_sys_in(BlockBrightness);
+    zox_sys_in(Alpha);      // optional: faint instances (a ghost hand)
     camera_filtering_begin();
     guint material_link = zox_getv(material_vox_instance, MaterialGPULink);
     if (!material_link) {
@@ -157,11 +137,17 @@ void vox_instance_render_system(iter* it) {
         zox_instance_ubo_max = zox_get_safe_ubo_size();
     }
     const MaterialVoxInstance* material_attributes = zox_get(material_vox_instance, MaterialVoxInstance);
-    // the camera's view to cull by, none for one without planes (XR's eyes: renderer_camera is 0)
+    // the camera's view to cull by; one without planes (XR's eyes: renderer_camera is 0) by its view projection's
+    plane view_planes[6];
     const plane* planes = zox_valid(renderer_camera) && zox_has(renderer_camera, CameraPlanes) ?
         zox_get(renderer_camera, CameraPlanes)->value : NULL;
+    if (!planes) {
+        planes_from_view_projection(render_camera_matrix, view_planes);
+        planes = view_planes;
+    }
     zox_instance_commands_count = 0;
     entity last_mesh = 0;
+    float last_alpha = 1;
     int index = -1;
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(Invisible, disabled);
@@ -177,11 +163,13 @@ void vox_instance_render_system(iter* it) {
         }
         camera_filtering_check();
         // a table's instances are mostly the same mesh in a row
-        if (instance != last_mesh) {
+        const float alpha = Alpha_ ? Alpha_[i].value : 1;
+        if (instance != last_mesh || alpha != last_alpha) {
             // NOTE: sway meshes (grass) use the sway material, if animation is on
             const byte sway = zox_grass_animation && material_vox_instance_sway && zox_has(instance, SwayMesh);
-            index = instance_command_of(world, instance, sway);
+            index = instance_command_of(world, instance, sway, alpha);
             last_mesh = instance;
+            last_alpha = alpha;
         }
         if (index < 0) {
             continue;
@@ -211,7 +199,10 @@ void vox_instance_render_system(iter* it) {
     byte has_see_through = 0;
     for (int i = 0; i < zox_instance_commands_count; i++) {
         InstanceRenderCommand command = zox_instance_commands[i];
-        has_see_through |= command.see_through != 0;
+        has_see_through |= command.see_through != 0 || command.alpha < 1;
+        if (command.alpha < 1) {
+            continue;
+        }
         if (command.sway) {
             has_sway = 1;
             continue;
@@ -260,7 +251,7 @@ void vox_instance_render_system(iter* it) {
         }
         outline_mask_end();
     }
-    // see through meshes (a slime's shell): after every solid one, the same instances, blended; tested against depth
+    // see through meshes (a slime's shell) and faint instances (a ghost hand, its Alpha): after every solid one, the same instances, blended; tested against depth
     //  but not writing it, so a shell's far faces aren't hidden by its near ones drawn first (thin lines through it)
     if (has_see_through) {
         zox_gpu_material(material_link);
@@ -271,11 +262,14 @@ void vox_instance_render_system(iter* it) {
         outline_mask_begin(material_attributes->outline);
         for (int i = 0; i < zox_instance_commands_count; i++) {
             InstanceRenderCommand command = zox_instance_commands[i];
-            if (!command.see_through) {
+            if (command.alpha < 1) {
+                zox_gpu_float(material_attributes->alpha, command.alpha);
+            } else if (command.see_through) {
+                command.mesh = command.see_through;
+                zox_gpu_float(material_attributes->alpha, instance_see_through_alpha(world, command.mesh));
+            } else {
                 continue;
             }
-            command.mesh = command.see_through;
-            zox_gpu_float(material_attributes->alpha, instance_see_through_alpha(world, command.mesh));
             render_vox_instance_command(world, command, material_attributes->vertex_position,
                 material_attributes->vertex_color, ubo->value);
         }

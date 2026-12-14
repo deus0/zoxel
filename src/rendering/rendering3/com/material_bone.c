@@ -3,13 +3,14 @@ typedef struct {
     gint vertex_color;
     gint bone_index;
     gint mvp_matrix;
-    gint bone_matrix;
-    gint bone_positions;
+    gint bone_rows;
     gint brightness;
     gint block_brightness;  // blocks' light on its character (BlockBrightness), brightness the sky's
     gint paint_weights;
     gint outline;           // its outline id in the mask (doc/features/outlines.md)
+    gint alpha;             // bonet.frag's: a see through body's (a ghost's material Alpha), the debug view's bonet_debug_alpha
 } MaterialBone;
+#define bonet_debug_alpha 0.35f
 zoxc_custom(MaterialBone);
 
 MaterialBone create_MaterialBone(guint material) {
@@ -18,12 +19,12 @@ MaterialBone create_MaterialBone(guint material) {
         zox_gpu_get_material_attribute(material, "vertex_color"),
         zox_gpu_get_material_attribute(material, "bone_index"),
         zox_gpu_get_material_property(material, "mvp_matrix"),
-        zox_gpu_get_material_property(material, "bone_matrix"),
-        zox_gpu_get_material_property(material, "bone_positions"),
+        zox_gpu_get_material_property(material, "bone_rows"),
         zox_gpu_get_material_property(material, "brightness"),
         zox_gpu_get_material_property(material, "block_brightness"),
         zox_gpu_get_material_property(material, "paint_weights"),
-        zox_gpu_get_material_property(material, "outline")
+        zox_gpu_get_material_property(material, "outline"),
+        zox_gpu_get_material_property(material, "alpha")
     };
 }
 

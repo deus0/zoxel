@@ -199,27 +199,18 @@ void chunk_textured_build_system(iter* it) {
 #ifdef zox_safety_checks
             if (!zox_valid(tilemap) ||
                 !zox_has(tilemap, TilemapUVs) ||
-                !zox_has(tilemap, GenerateTexture))
+                !zox_has(tilemap, TilemapSize))
             {
                 zox_loge("Tilemap not found on Chunk Terrain [%s]", zox_sys_e_name);
                 continue;
             }
 #endif
-            if (zox_getv(tilemap, GenerateTexture)) {
-                if  (dbg_log) {
-                    zox_log("Tilemap Still Generating [%s]: %i",
-                        zox_getn(tilemap),
-                        zox_getv(tilemap, GenerateTexture));
-                }
-                continue;
-            }
+            // its uvs not made yet (Generating, or its realm's blocks' textures still baking: the tilemap not begun,
+            //  slower at depth 6), the chunk waits
             tilemap_uvs = zox_get(tilemap, TilemapUVs);
-#ifdef zox_safety_checks
-            if (!tilemap_uvs->value || !tilemap_uvs->length) {
-                zox_loge("Tilemap TilemapUVs on Chunk Terrain [%s] has not generated", zox_get_name(e));
+            if (zox_has(tilemap, Generating) || !tilemap_uvs->value || !tilemap_uvs->length) {
                 continue;
             }
-#endif
             tilemap_cache = tilemap;
         }
         const VoxelNode* voxels = zox_get(chunk, VoxelNode);

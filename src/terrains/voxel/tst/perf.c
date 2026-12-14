@@ -209,6 +209,7 @@ void zox_tst_tables_stream_check(ecs* world) {
     zox_tst_log_child_tables(world, "tables_stream");
     zox_log("[tst] [metric] tables_stream steps [%i] tables made [%i], most in a step [%i]",
         zox_tst_perf_steps, zox_tst_perf_tables_total, zox_tst_perf_tables_most);
+    zox_tst_perf("tables_made", zox_tst_perf_tables_total, "tables");
     zox_tst_check(zox_tst_perf_tables_most <= zox_tst_tables_per_step_max,
         "a chunk step made [%i] tables, over [%i]", zox_tst_perf_tables_most, zox_tst_tables_per_step_max);
 }
@@ -216,4 +217,5 @@ void zox_tst_tables_stream_check(ecs* world) {
 void zox_tsts_perf(ecs* world) {
     zox_tst_add("tables_stream", zox_tst_tables_stream_ready, zox_tst_tables_stream_check, 200);
     zox_tst_set_setup("tables_stream", zox_tst_tables_stream_setup, 1);
+    zox_tst_set_perf("tables_stream");
 }

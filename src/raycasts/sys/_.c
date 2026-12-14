@@ -5,6 +5,7 @@ void zox_systems_raycasts(ecs* world) {
         camera_ray_system,
         zoxp_update,
         [out] raycasts.RaycastOrigin,
-        [out] raycasts.RaycastNormal
+        [out] raycasts.RaycastNormal,
+        [none] !raycasts.RaycastHanded
     );
 }

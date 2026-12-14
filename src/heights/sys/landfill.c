@@ -11,6 +11,31 @@ short terrain_sea_height = 5;
 //       Traverse the quadtree and octree together, subdividing only where
 //       terrain or material boundaries require it.
 
+#define landfill_ores_max 16
+
+static inline uint landfill_hash(int3 p, uint seed) {
+    uint h = seed ^ ((uint) p.x * 0x8da6b343u) ^ ((uint) p.y * 0xd8163841u) ^ ((uint) p.z * 0xcb1ab31fu);
+    h ^= h >> 15;
+    h *= 0x2c1b3c6du;
+    h ^= h >> 12;
+    h *= 0x297a2d39u;
+    return h ^ (h >> 15);
+}
+
+// a block in the stone: an ore's (ids, its rarities) or the stone; a cell of 4 blocks a side is one ore's patch at 1 in
+//  32 << its rarity, half its blocks the ore
+static inline byte landfill_ore(int3 block, uint seed, const byte* ids, const byte* rarities, byte count, byte stone) {
+    if (!count) {
+        return stone;
+    }
+    const uint cell = landfill_hash((int3) { block.x >> 2, block.y >> 2, block.z >> 2 }, seed);
+    const byte k = cell % count;
+    if ((cell >> 8) % (32u << rarities[k])) {
+        return stone;
+    }
+    return landfill_hash(block, seed ^ 0x5bd1e995u) & 1 ? ids[k] : stone;
+}
+
 // NOTE: Fills land with Soils based on biomes
 void landfill_chunk_system(iter* it) {
     zox_sys_on_begin();
@@ -147,6 +172,19 @@ void landfill_chunk_system(iter* it) {
                 zox_get_name(realm));
         }
 #endif
+        // the realm's ores (BlockOre, gam/zoxel/sys/blocks.c): patches in the stone, by their rarity
+        byte ore_ids[landfill_ores_max], ore_rarities[landfill_ores_max], ore_count = 0;
+        const uint ore_seed = (uint) zox_getv(realm, Seed);
+        iter ores_it = zox_children(world, realm);
+        while (zox_children_next(ores_it)) {
+            for (int j = 0; j < ores_it.count && ore_count < landfill_ores_max; j++) {
+                const entity ore = ores_it.entities[j];
+                if (zox_has(ore, BlockOre) && zox_has(ore, BlockIndex)) {
+                    ore_ids[ore_count] = zox_getv(ore, BlockIndex);
+                    ore_rarities[ore_count++] = rarity_level(world, ore);
+                }
+            }
+        }
         const entity water = zox_get_child_by_id(world, realm, zox_id(BlockWater));
         const byte water_id = zox_valid(water) ? zox_getv(water, BlockIndex) : 0;
         // lakes: their levels, one a cell (a chunk spans 4 cells at most), worked out once a chunk
@@ -275,14 +313,16 @@ void landfill_chunk_system(iter* it) {
                     spin_unlock(&lock->value);
                     position.y = 1;
                 }
-                // Fill all stone.
+                // Fill all stone, ores in it
                 for (; position.y <= stone_end; position.y++) {
+                    const int3 block = { chunk_block_position.x + (position.x << shift),
+                        chunk_block_position.y + (position.y << shift), chunk_block_position.z + (position.z << shift) };
                     spin_lock(&lock->value);
                     set_clean_VoxelNode(
                         voctree,
                         build_depth,
                         position,
-                        stone_id
+                        landfill_ore(block, ore_seed, ore_ids, ore_rarities, ore_count, stone_id)
                     );
                     spin_unlock(&lock->value);
                 }

@@ -33,6 +33,20 @@ static inline void zox_gpu_clear_rect(
     glDisable(GL_SCISSOR_TEST);
 }
 
+// clears only a rect's depth: what's drawn after goes over what's there (xr: the player's uis over the world)
+static inline void zox_gpu_clear_depth_rect(float2 position, float2 size) {
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(position.x, position.y, size.x, size.y);
+    glDepthMask(GL_TRUE);
+#ifndef zox_gles2
+    const GLfloat cleared = 1.0f;
+    glClearBufferfv(GL_DEPTH, 0, &cleared);
+#else
+    glClear(GL_DEPTH_BUFFER_BIT);
+#endif
+    glDisable(GL_SCISSOR_TEST);
+}
+
 static inline void zox_gpu_set_viewport(
     float2 position,
     float2 size)

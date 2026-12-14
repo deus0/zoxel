@@ -102,6 +102,19 @@ void zox_systems_basics3(ecs* world) {
         [none] !core.Disabled,
         [none] !core.Initialize,
     );
+    // see through skinned bodies (a ghost's): after the solid things, blended
+    zox_render3_system(
+        2,
+        skeleton3_transparent_render_system,
+        [in] rendering.MeshGPULink,
+        [in] rendering.ColorsGPULink,
+        [in] rendering3.BoneIndexGPULink,
+        [in] transforms.TransformMatrix,
+        [in] core.Invisible,
+        [none] rendering3.SkeletonMesh,
+        [none] !core.Disabled,
+        [none] !core.Initialize,
+    );
     // unique textured meshes - Items
     // NOTE: These are materials themselves
     //  order 0: solid things that aren't outlined draw before the outlined vox models (order 1), nothing hides
@@ -148,6 +161,7 @@ void zox_systems_basics3(ecs* world) {
         [in] core.Invisible,
         [in] rendering.Brightness,
         [in] rendering.BlockBrightness,
+        [in] ?rendering.Alpha,
         [none] rendering.RendererInstance
     );
 #endif

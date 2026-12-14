@@ -132,6 +132,54 @@ entity spawn_mesh3_clone(
     return e;
 }
 
+// a model mesh's see through sibling at its lod (TransparentMesh, set_vox_lods_materials), 0 if its model has none
+static inline entity mesh_see_through_of(ecs* world, entity mesh) {
+    const entity model = zox_valid(mesh) ? zox_get_parent(world, mesh) : 0;
+    if (!zox_valid(model) || !zox_has(mesh, RenderDepth)) {
+        return 0;
+    }
+    const byte depth = zox_getv(mesh, RenderDepth);
+    entity found = 0;
+    iter it = zox_children(world, model);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count && !found; i++) {
+            const entity child = it.entities[i];
+            if (child != mesh && zox_has(child, TransparentMesh) && zox_has(child, RenderDepth) &&
+                zox_getv(child, RenderDepth) == depth)
+            {
+                found = child;
+            }
+        }
+    }
+    return found;
+}
+
+// a clone of a model mesh's see through sibling (a potion's glass), clone's child, if its sibling has faces
+entity spawn_mesh3_clone_see_through(ecs* world, entity mesh, entity clone) {
+    const entity see_through = mesh_see_through_of(world, mesh);
+    const entity e = see_through && mesh_index_count(world, see_through) ? spawn_mesh3_clone(world, see_through) : 0;
+    if (!e) {
+        return 0;
+    }
+    zox_add(e, VoxMesh);
+    zox_add(e, TransparentMesh);
+    zox_link(world, e, MaterialLink, zox_get_link(world, see_through, MaterialLink));
+    zox_setv(e, LocalPosition3D, float3_zero);
+    zox_setv(e, LocalScale1, 1);
+    zox_setv(e, Rotation3D, quaternion_identity);
+    zox_set_parent(world, e, clone);
+    return e;
+}
+
+// a clone follows another source from its next build (a held potion's own model, its level falling)
+void mesh_clone_follow(ecs* world, entity clone, entity source) {
+    if (!zox_valid(clone) || !zox_valid(source)) {
+        return;
+    }
+    zox_link(world, clone, MeshCloneLink, source);  // replaces its old one (exclusive; unlinking it too, deferred, left none)
+    zox_add(source, MeshCloned);
+}
+
 // a source's clones, those linked to it (MeshCloneLink), up to max
 static inline int mesh_clones_of(ecs* world, entity source, entity* clones, int max) {
     int count = 0;

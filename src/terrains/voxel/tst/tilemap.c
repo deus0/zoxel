@@ -28,7 +28,7 @@ static inline float2 zox_tst_quad_center(const float2* uvs) {
 }
 
 byte zox_tst_tilemap_is_ready(ecs* world, entity tilemap) {
-    if (!zox_valid(tilemap) || zox_getv(tilemap, GenerateTexture)) {
+    if (!zox_valid(tilemap) || zox_has(tilemap, Generating)) {
         return 0;
     }
     const TilemapUVs* uvs = zox_get(tilemap, TilemapUVs);

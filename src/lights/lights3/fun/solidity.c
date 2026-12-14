@@ -94,6 +94,11 @@ static inline byte light_dim(byte light, byte min_light) {
     return light > light_water_decay + min_light ? light - light_water_decay : min_light;
 }
 
+// light lost a step through air by a channel (zox_light_sky, zox_light_block)
+static inline byte light_channel_decay(byte channel) {
+    return channel == zox_light_sky ? light_sky_decay : light_air_decay;
+}
+
 // light flooding into a voxel, a step from light: less air_decay, and light_water_decay more into a liquid
 static inline byte light_flood_decay(byte light, byte voxel, const byte* liquids, byte air_decay, byte min_light) {
     const byte decay = air_decay + (voxel && liquids[voxel - 1] ? light_water_decay : 0);

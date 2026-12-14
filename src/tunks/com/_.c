@@ -1,5 +1,6 @@
 zox_tag(Tunk);
 zox_tag(TunkTexture);
+zox_tag(GenerateTunkTexture);    // a map piece's texture drawn by its kind's system (TunkTexture, RegionTexture, towns' TownTexture)
 zox_tag(RegionTexture);
 zox_tag(HeightsTexture);
 zoxc_byte(GenerateTunk);
@@ -23,6 +24,7 @@ zox_tag(TunkLink);
 void zox_components_tunks(ecs *world) {
     zoxd_tag(Tunk);
     zoxd_tag(TunkTexture);
+    zoxd_tag(GenerateTunkTexture);
     zoxd_tag(RegionTexture);
     zoxd_tag(HeightsTexture);
     zoxd_byte(GenerateTunk);

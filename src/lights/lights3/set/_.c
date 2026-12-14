@@ -4,7 +4,8 @@ byte sunlight = 255;        // full sunlight
 byte zox_debug_lights = 0;
 byte darklight = 16;        // min light
 // NOTE: Hello Darkness my old friend!
-byte light_air_decay = 32; // 32;
+byte light_air_decay = 32;      // light lost a step through air: blocks' (lamps, glow stones)
+byte light_sky_decay = 16;      // the sky's: less, so it spreads further indoors (a room lit from its windows by day)
 byte light_water_decay = 24;    // a sunbeam's light lost in each liquid block it passes (doc/features/water.md)
 byte light_propogation_distance = 12;
 byte darklight_propogation_distance = 64;  // just keep going?

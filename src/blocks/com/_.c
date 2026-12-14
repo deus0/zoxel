@@ -9,6 +9,10 @@ zox_tag(BlockBed);
 zox_tag(BlockChest);         // a chest, 1 x 1 x 1, its direction in its block data (dungeons' treasure rooms)
 zox_tag(BlockDoor);
 zox_tag(BlockLamp);
+zox_tag(BlockTable);         // a bedside table, 1 x 1 x 1 (towns' homes)
+zox_tag(BlockTableLamp);     // a lamp stood on a table, 1 x 1 x 1, it gives off light
+zox_tag(BlockStairs);        // stairs, 1 x 1 x 1, walked up (its collider zox_block_stairs)
+zox_tag(BlockWindow);        // a window, 1 x 1 x 1, a frame round see through glass, light passes it (BlockLightPass)
 zox_tag(BlockFiller);
 zox_tag(BlockGlowStone);
 zox_tag(BlockGravity);
@@ -16,6 +20,7 @@ zox_tag(BlockSoil);
 zox_tag(BlockSoilGrass);
 zox_tag(BlockGrass);
 zox_tag(BlockStone);
+zox_tag(BlockOre);   // in the ground's stone (heights/sys/landfill.c), as often as its rarity tag says
 zox_tag(BlockSand);
 zox_tag(BlockObsidian);
 zox_tag(BlockBricks);
@@ -38,7 +43,7 @@ zoxc_byte(BlockLight);      // light a block gives off, 0 none (glow stone), it 
 zoxc_byte3(BlockLightOffset); // where from, blocks from its base (a street lamp's head), turned with it; none: its base
 zox_tag(BlockTableDirty);   // a realm's block indices changed, its saved chunks remap (chunks3/io/sys/block_table.c)
 zoxc_byte(BlockModel);
-zoxc_byte(BlockCollider); // zox_block_air | zox_block_solid | zox_block_open (solid unless switched on)
+zoxc_byte(BlockCollider); // zox_block_air | zox_block_solid | zox_block_open (solid unless switched on) | zox_block_stairs
 zoxc_byte(BlockMaterial);  // zox_block_material_*: what a cube block's faces draw with, and a ChunkMaterial's blocks
 zox_tag(BlocksDirty);
 zox_tag(BlocksTilemapUpdate);
@@ -85,6 +90,10 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockChest);
     zoxd_tag(BlockDoor);
     zoxd_tag(BlockLamp);
+    zoxd_tag(BlockTable);
+    zoxd_tag(BlockTableLamp);
+    zoxd_tag(BlockStairs);
+    zoxd_tag(BlockWindow);
     zoxd_tag(BlockFiller);
     zoxd_tag(BlockGlowStone);
     zoxd_tag(BlockGravity);
@@ -92,6 +101,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockSoilGrass);
     zoxd_tag(BlockGrass);
     zoxd_tag(BlockStone);
+    zoxd_tag(BlockOre);
     zoxd_tag(BlockSand);
     zoxd_tag(BlockObsidian);
     zoxd_tag(BlockBricks);

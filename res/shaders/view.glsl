@@ -11,6 +11,7 @@ layout(std140) uniform RenderView {
     mediump vec4 camera_position;   // the camera's place (xyz)
     mediump vec4 frag_viewport; // gl_FragCoord back to the viewport: (frag - xy) / zw is 0 to 1 across it
     mediump mat4 clip_to_view;  // clip space back to a point's offset from the camera, world axes
+    mediump vec4 face_view;     // the face view (x on, y its grid's unit in metres): zox_face_view
 };
 
 const float FOG_BASE = 16.0;    // metres up: below it the fog is its thickest
@@ -79,8 +80,42 @@ vec3 zox_fog_color() {
     return zox_horizon(normalize(zox_view_offset()));
 }
 
-// a colour fogged: the end of every 3D fragment shader
+// the face view (a dev tool, doc/howto/playtest.md): flat, its face's direction's colour (x red, y green, z blue, the
+//  negative side dark) from the screen's derivatives, a grid of face_view.y squares on it, no light, texture or fog
+vec3 zox_face_view() {
+    highp vec3 offset = zox_view_offset();
+    highp vec3 normal = cross(dFdx(offset), dFdy(offset));
+    normal *= dot(normal, offset) > 0.0 ? -1.0 : 1.0;  // turned to the camera
+    vec3 a = abs(normal);
+    vec3 axis = a.x >= a.y && a.x >= a.z ? vec3(1.0, 0.0, 0.0) : (a.y >= a.z ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0));
+    vec3 color = (axis * 0.7 + 0.25) * (dot(normal, axis) < 0.0 ? 0.45 : 1.0);
+    highp vec3 cell = (offset + camera_position.xyz) / max(face_view.y, 0.001);
+    highp vec3 pixels = abs(fract(cell + 0.5) - 0.5) / max(fwidth(cell), vec3(0.00001));  // pixels to a grid line
+    pixels += axis * 1000.0;    // its lines along the face, not across it
+    return color * mix(0.3, 1.0, smoothstep(0.5, 1.5, min(min(pixels.x, pixels.y), pixels.z)));
+}
+
+// a colour fogged: the end of every 3D fragment shader (the face view in its place)
 vec3 zox_fog(vec3 color) {
+    if (face_view.x > 0.5) {
+        return zox_face_view();
+    }
     return mix(color, zox_fog_color(), zox_fog_amount());
+}
+// a ui mask's pixel coloured (textures' TextureMask): red its fill, green its outline, each 180 (MASK_BASE) shaded by
+//  the graph's gradient and bevel; its colours' alphas by which it is, premultiplied
+const float MASK_BASE = 180.0 / 255.0;
+vec4 zox_ui_mask(vec4 m, vec4 fill, vec4 outline) {
+    float fill_part = m.r / max(m.r + m.g, 0.001);
+    float a = m.a * mix(outline.a, fill.a, fill_part);
+    return vec4((fill.rgb * m.r + outline.rgb * m.g) / MASK_BASE * a, a);
+}
+
+// a ui's mask coloured (mask 1), on its backdrop (mask over 1, the rest its alpha: a text's letters on their outline
+//  colour) behind it
+vec4 zox_ui_masked(vec4 m, float mask, vec4 fill, vec4 outline) {
+    vec4 c = zox_ui_mask(m, fill, outline);
+    float b = mask - 1.0;
+    return c + vec4(outline.rgb * b, b) * (1.0 - c.a);
 }
 #endif

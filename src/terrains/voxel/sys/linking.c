@@ -69,6 +69,7 @@ byte set_entity_chunk(
         // NOTE: Sets render children too
         set_entity_render_disabled(world, e, chunk_render_disabled);
     }
+    body_simulation_set(world, e, chunk_render_distance);
     // now lod
     // calculate_lods
     // byte node_depth = zox_getv(e, NodeDepth);

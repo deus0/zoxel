@@ -50,7 +50,7 @@ entity spawn_realm_block_baked_model(
         zox_link(world, e2, BlockLink, e);
         zox_set_parent(world, e2, e);
         if (bake_on_done) {
-            zox_setv(e2, GenerateTexture, zox_generate_texture_run);
+            generate_begin(world, e2, zox_id(GenerateVoxTexture));
         }
     }
     return e;
@@ -59,5 +59,7 @@ entity spawn_realm_block_baked_model(
 entity spawn_realm_block_solid(ecs *world, entity prefab, entity parent, lint seed, const char* name, color primary,
     entity model, byte dbg_log)
 {
-    return spawn_realm_block_baked_model(world, prefab, parent, seed, name, primary, model, 0, dbg_log);
+    // its faces generating from the start (Generating): a tilemap waits on them, they wait on the model (a graph's
+    //  over frames)
+    return spawn_realm_block_baked_model(world, prefab, parent, seed, name, primary, model, 1, dbg_log);
 }

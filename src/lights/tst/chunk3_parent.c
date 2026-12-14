@@ -116,6 +116,10 @@ entity zox_tst_chunk3_parent_ready(ecs* world) {
         const entity flowing = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_liquid, color_cyan);
         zox_setv(flowing, BlockWaterLevel, 4);
         zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_oil, color_black);
+        // a window, as the game's: solid, light passes it (BlockLightPass)
+        const entity window = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_cyan);
+        zox_add(window, BlockWindow);
+        zox_setv(window, BlockLightPass, 1);
         zox_tst_blocks_tilemap(world, zox_tst_chunks_realm);
         return 0;
     }

@@ -10,17 +10,12 @@ void tilemap_uv_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(TilemapSize);
     zox_sys_in(TextureSize);
-    zox_sys_out(GenerateTexture);
     zox_sys_out(TilemapUVs);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TilemapSize, map_size);
         zox_sys_i(TextureSize, size);
-        zox_sys_o(GenerateTexture, generate);
         zox_sys_o(TilemapUVs, uvs);
-        if (generate->value != zox_generate_texture_uvs) {
-            continue;
-        }
         if (!map_size->value.x) {
             zox_loge("Invalid Textures for Tilemap");
             continue;
@@ -41,9 +36,7 @@ void tilemap_uv_system(iter* it) {
             if (!first_texture) {
                 first_texture = texture;
             }
-            if (zox_has(texture, GenerateTexture) &&
-                zox_getv(texture, GenerateTexture)
-            ) {
+            if (texture_generating(world, texture)) {
                 // zox_logw("Block [%s:%i]'s Texture [%s] still generating...", zox_get_name(block), j, zox_get_name(texture));
                 generating = 1;
                 break;
@@ -149,7 +142,7 @@ void tilemap_uv_system(iter* it) {
                     uv_index);
             }
         }
-        generate->value = 0; // zox_generate_texture_run;
+generate_end(world, e, zox_id(GenerateTilemapUVs));
         if (dbg_log) {
             zox_log("Tilemap UVs Generated: Unit Size [%ix%i] Blocks [%i] Textures [%i] MapSize [%ix%i]",
                 unit_size.x,

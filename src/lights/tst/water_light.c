@@ -5,8 +5,8 @@
 //  - filled a layer at a time from the bottom (each placed water dims the beam under it): its middle column is one
 //      light_dim less each block down, the air over it full sunlight
 //  - its top layer taken out (drained): the two left are lit a block brighter
-//  - a brick over its middle (in the beam): the column under it is lit from the beams beside it, a flood step (into
-//      water light_water_decay more than air)
+//  - a brick over its middle (in the beam): the column under it is lit a flood step (into water light_water_decay more
+//      than air) from the beams beside it or the block over it, the brighter
 //  - run: bash bsh/tst.sh water_light
 byte zox_tst_wlight_stage = 0;
 entity zox_tst_wlight_chunk = 0;
@@ -88,11 +88,14 @@ void zox_tst_water_light_check(ecs* world) {
     zox_tst_check(d[0] == sunlight && d[1] == sunlight, "drained: the air over the water is lit [%i, %i], not full sunlight", d[0], d[1]);
     zox_tst_check(d[2] == light_dim(sunlight, darklight) && d[3] == light_dim(d[2], darklight),
         "drained: the water left is lit [%i, %i], not [%i, %i]", d[2], d[3], light_dim(sunlight, darklight), light_dim(light_dim(sunlight, darklight), darklight));
-    // covered: lit from the beams beside it, a flood step each (light_flood_decay: more into water)
+    // covered: a flood step (light_flood_decay: more into water) from the beam beside it or the block over it, the brighter
     const byte side[3] = { sunlight, light_dim(sunlight, darklight), light_dim(light_dim(sunlight, darklight), darklight) };
     for (byte i = 1; i < 4; i++) {
-        const byte expected = light_flood_decay(side[i - 1], i == 1 ? 0 : 1, (const byte[]) { 1 }, light_air_decay, darklight);
-        zox_tst_check(c[i] == expected, "covered: [%i] under the brick is lit [%i], not [%i] (a flood step from the beam beside it)",
+        const byte water = i == 1 ? 0 : 1;
+        const byte beside = light_flood_decay(side[i - 1], water, (const byte[]) { 1 }, light_sky_decay, darklight);
+        const byte over = i == 1 ? 0 : light_flood_decay(c[i - 1], water, (const byte[]) { 1 }, light_sky_decay, darklight);
+        const byte expected = beside > over ? beside : over;
+        zox_tst_check(c[i] == expected, "covered: [%i] under the brick is lit [%i], not [%i] (a flood step from beside or over it)",
             i, c[i], expected);
     }
 }

@@ -30,9 +30,7 @@ void realm_tilemap_system(iter* it) {
                     if (!zox_has(texture, Texture)) {
                         continue;
                     }
-                    if (zox_has(texture, GenerateTexture) &&
-                        zox_getv(texture, GenerateTexture))
-                    {
+                    if (texture_generating(world, texture)) {
                         // zox_logw("Block [%s:%i]'s Texture [%s] still generating...", zox_get_name(block), j, zox_get_name(texture));
                         generating = 1;
                         break;
@@ -82,7 +80,7 @@ void realm_tilemap_system(iter* it) {
         }
         int length = next_power_of_two_root(tilemap_textures_length);
         zox_setv(tilemap, TilemapSize, int2_single(length));
-        zox_setv(tilemap, GenerateTexture, zox_generate_texture_run);
+        generate_begin(world, tilemap, zox_id(GenerateTilemap));
         zox_remove(e, BlocksTilemapUpdate);
         if (dbg_log) {
             zox_log("Tilemap linked [%i] Textures",

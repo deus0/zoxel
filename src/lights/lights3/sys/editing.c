@@ -137,7 +137,7 @@ void voxel_light_system(iter* it) {
                     if (sides > max_nlight) {
                         max_nlight = sides;
                     }
-                    byte decayed_light = (max_nlight > light_air_decay) ? (byte) (max_nlight - light_air_decay) : darklight;
+                    byte decayed_light = (max_nlight > light_sky_decay) ? (byte) (max_nlight - light_sky_decay) : darklight;
                     if (dbg_log) {
                         zox_log("[%s] Removed Block: + Light Flood at [%ix%ix%i] max nlight [%i]",
                             zox_sys_e_name,

@@ -30,6 +30,12 @@ MaterialBasic3D zox_tst_gr_locations;      // material_basic3D's, before
 MaterialTextured2D zox_tst_gr_locations_2d;
 byte zox_tst_gr_relocated = 0;
 byte zox_tst_gr_relocated_2d = 0;
+int zox_tst_gr_busy_before = 0;     // generating or waiting to upload as the picture before was taken (prefabs' too)
+
+// textures generating (their graphs: frames each, uploaded the frame after), meshes waiting to upload
+static int zox_tst_gr_busy(ecs* world) {
+    return zox_count_types(Generating) + zox_count_types(MeshDirty);
+}
 float zox_tst_gr_moves = 0, zox_tst_gr_changed = 0;   // average colour changes (0 to 765): on its own, and by a restore
 
 // how many of a gpu link's entities hold something
@@ -80,7 +86,8 @@ byte zox_tst_gr_settled(ecs* world) {
     memcpy(zox_tst_gr_settle_links, links, sizeof(links));
     memcpy(zox_tst_gr_settle_live, live, sizeof(live));
     zox_tst_gr_settle_frames = same ? zox_tst_gr_settle_frames + 1 : 0;
-    return zox_tst_gr_settle_frames >= 5 && links[0] > 0 && links[3] > 0;
+    // nothing generating too: the menu's cube (a model) and its textures drew after the gpu counts held still
+    return zox_tst_gr_settle_frames >= 5 && links[0] > 0 && links[3] > 0 && !zox_count_types(Generating);
 }
 
 void zox_tst_gr_screenshot(const char* file) {
@@ -211,6 +218,12 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
         zox_delta_time_override = 0;
         zox_delta_time_override_count = 2;
     }
+    // time held still once settled: the menu's cube spins and its label fades with time, and a restore under load took
+    //  longer than the 5 frames between the shots before it, so the pictures differed by that (14 in a loaded suite)
+    if (zox_tst_gr_stage > 0) {
+        zox_delta_time_override = 0;
+        zox_delta_time_override_count = 2;
+    }
     if (zox_tst_gr_stage == 0) {
         // the main menu settled and rendering (a test's window may start frozen as minimized)
         zox_tst_waiting = "the main menu's gpu resources to hold still";
@@ -229,6 +242,7 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
             return 0;
         }
         zox_tst_gr_screenshot("gpu_restore_b.bmp");
+        zox_tst_gr_busy_before = zox_tst_gr_busy(world);
         zox_tst_gr_stage = 2;
         zox_tst_gr_frames = 0;
         return 0;
@@ -292,6 +306,8 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
             for (int i = 0; i < zox_tst_gr_kinds; i++) {
                 ready &= zox_tst_gr_live_restored[i] >= zox_tst_gr_live_before[i];
             }
+            // redrawn and uploaded, not only their gpu objects back: under load the shot came first (a loaded suite)
+            ready &= zox_tst_gr_busy(world) <= zox_tst_gr_busy_before;
             zox_tst_gr_ready_frames = ready ? zox_tst_gr_ready_frames + 1 : 0;
             if (zox_tst_gr_ready_frames < 2) {
                 return 0;

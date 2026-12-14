@@ -30,7 +30,7 @@ void bake_vox_system(iter* it) {
                 if (!zox_has(texture, Texture)) {
                     continue;
                 }
-                zox_setv(texture, GenerateTexture,  zox_generate_texture_run);
+                generate_begin(world, texture, zox_id(GenerateVoxTexture));
                 if (dbg_log) {
                     zox_log(" - Vox Texture: %s",
                         zox_getn(texture));

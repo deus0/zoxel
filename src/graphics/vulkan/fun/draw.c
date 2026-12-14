@@ -59,12 +59,13 @@ VkPipeline vulkan_create_pipeline(const vk_program* program, const vk_pipeline_k
         .depthCompareOp = VK_COMPARE_OP_LESS_OR_EQUAL,
     };
     const VkPipelineColorBlendAttachmentState blend_attachment = {
-        .blendEnable = key->blend,
-        .srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA,
-        .dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,
+        .blendEnable = key->blend != 0,
+        // 3 multiplies: what's there times the colour (gl's DST_COLOR, ZERO)
+        .srcColorBlendFactor = key->blend == 3 ? VK_BLEND_FACTOR_DST_COLOR : key->blend == 2 ? VK_BLEND_FACTOR_ONE : VK_BLEND_FACTOR_SRC_ALPHA,
+        .dstColorBlendFactor = key->blend == 3 ? VK_BLEND_FACTOR_ZERO : VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,
         .colorBlendOp = VK_BLEND_OP_ADD,
-        .srcAlphaBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA,
-        .dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,
+        .srcAlphaBlendFactor = key->blend == 3 ? VK_BLEND_FACTOR_DST_ALPHA : key->blend == 2 ? VK_BLEND_FACTOR_ONE : VK_BLEND_FACTOR_SRC_ALPHA,
+        .dstAlphaBlendFactor = key->blend == 3 ? VK_BLEND_FACTOR_ZERO : VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,
         .alphaBlendOp = VK_BLEND_OP_ADD,
         .colorWriteMask = key->color_write ? 0xF : 0,
     };

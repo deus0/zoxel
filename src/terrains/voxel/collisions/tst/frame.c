@@ -3,8 +3,8 @@
 //  - a frame turns that local frame into the world one (axes swapped and flipped): the terrain, the bodies' positions,
 //      velocities, forces, gravity and boxes are all turned, so the same run happens against the turned terrain
 //  - checks turn what they read back into the local frame (zox_tst_tc_local), so they're the same in every frame
-//  - the terrain: a realm with one solid block, a terrain (block scale 0.5, chunks of 16), solid where a test's
-//      zox_tst_tc_is_solid says (local block positions)
+//  - the terrain: a realm with a solid block (voxel 1) and stairs (voxel 2), a terrain (block scale 0.5, chunks of
+//      16), each voxel what a test's zox_tst_tc_is_solid says (local block positions)
 
 #define zox_tst_tc_depth 4           // 16 blocks a chunk
 #define zox_tst_tc_scale 0.5f
@@ -96,8 +96,9 @@ static inline entity zox_tst_tc_spawn_chunk(ecs* world, int3_hashmap* chunks, co
             chunk_position.x * length + x,
             chunk_position.y * length + y,
             chunk_position.z * length + z };
-        if (is_solid(zox_tst_tc_local_block(block))) {
-            set_VoxelNode(node, zox_tst_tc_depth, (byte3) { x, y, z }, 1);
+        const byte voxel = is_solid(zox_tst_tc_local_block(block));
+        if (voxel) {
+            set_VoxelNode(node, zox_tst_tc_depth, (byte3) { x, y, z }, voxel);
         }
     }
     reduce_VoxelNode(node);
@@ -113,6 +114,9 @@ static inline entity zox_tst_tc_spawn_terrain(ecs* world, const int3* local_chun
     zox_add(realm, BlockLinks);
     BlockLinks* blocks = zox_getm(realm, BlockLinks);
     add_to_BlockLinks(blocks, block);
+    const entity stairs = zox_new();
+    zox_set(stairs, BlockCollider, { zox_block_stairs });
+    add_to_BlockLinks(blocks, stairs);
     const entity terrain = zox_new();
     zox_set(terrain, BlockScale, { zox_tst_tc_scale });
     zox_set(terrain, NodeDepth, { zox_tst_tc_depth });

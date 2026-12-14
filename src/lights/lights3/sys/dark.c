@@ -167,8 +167,8 @@ static inline byte dark_flood_light(
         } else {
             if (light_queue) {
                 byte decayed_light =
-                    (current_light > light_air_decay) ?
-                        (byte) (current_light - light_air_decay) :
+                    (current_light > air_decay) ?
+                        (byte) (current_light - air_decay) :
                         darklight;
                 zox_logv("     + Dark Flood Light Source [%ix%ix%i] new [%i] old [%i] decayed [%i]",
                     pos.x,
@@ -455,7 +455,7 @@ void dark_light_system(iter* it) {
                     update.light,
                     update.distance,
                     darklight,
-                    light_air_decay,
+                    light_channel_decay(update.channel),
                     solidity,
                     glows,
                     update.channel))
@@ -489,7 +489,7 @@ void dark_light_system(iter* it) {
                     update.pos,
                     update.light,
                     darklight,
-                    light_air_decay,
+                    light_sky_decay,
                     update.type,
                     solidity,
                     liquids,

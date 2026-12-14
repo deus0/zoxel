@@ -18,7 +18,7 @@ void process_disabled_block_vox(
         prefab_vox_generated,
         color_gray);
     zox_set_unique_name(vox, "unknown");
-    zox_setv(vox, VoxType, vox_type_soil);
+    set_block_vox_graph(world, vox, block_graph_soil);
     // settings!
     data->model = vox;
     data->prefab_texture = prefab_vox_texture;
@@ -68,7 +68,7 @@ entity spawn_realm_block_model(
             prefab_vox_texture,
             texture_size);
         zox_set_unique_name(texture, name);
-        zox_setv(texture, GenerateTexture, zox_generate_texture_run);
+        generate_begin(world, texture, zox_id(GenerateVoxTexture));
         zox_setv(texture, VoxBakeSide, texture_direction);
         zox_set_link(world, texture, ModelLink, texture_vox);
         zox_link(world, block, TextureLink, texture);

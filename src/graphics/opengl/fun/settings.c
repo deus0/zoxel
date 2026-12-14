@@ -40,9 +40,16 @@ static inline void zox_gpu_enable_blend() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
-static inline void zox_gpu_enable_blend2() {
+// colours already times their alpha (uis: ui.frag)
+static inline void zox_gpu_enable_blend_premultiplied() {
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+}
+
+// what's drawn there times the colour (an XR eye's post: xr/fun/eye_post.c)
+static inline void zox_gpu_enable_blend_multiply() {
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_DST_COLOR, GL_ZERO);
 }
 
 static inline void zox_gpu_disable_blend() {

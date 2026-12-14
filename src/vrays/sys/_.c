@@ -6,7 +6,8 @@ void zox_systems_vrays(ecs* world) {
         chunk3_raycast_system,
         zoxp_update,
         [in] vrays.RaycastRange,
-        [out] vrays.RaycastVoxelData
+        [out] vrays.RaycastVoxelData,
+        [none] !raycasts.RaycastHanded
     );
     zox_system_1(
         raycast_gizmo_system,

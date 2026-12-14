@@ -11,7 +11,6 @@ entity zox_tst_blocks_manager(ecs* world) {
 entity zox_tst_blocks_texture(ecs* world, entity block, color fill) {
     const int2 size = int2_single(4);
     const entity texture = spawn_texture(world, prefab_texture, size);
-    zox_setv(texture, GenerateTexture, 0);
     zox_set_parent(world, texture, block);
     zox_link(world, texture, BlockLink, block);
     TextureData data = { 0 };
@@ -57,7 +56,6 @@ entity zox_tst_blocks_tilemap(ecs* world, entity manager) {
     const int2 size = int2_single(4);
     zox_setv(tilemap, TilemapSize, int2_one);
     zox_setv(tilemap, TextureSize, size);
-    zox_setv(tilemap, GenerateTexture, 0);
     TextureData data = { 0 };
     initialize_TextureData(&data, size.x * size.y);
     generate_texture_fill(data.value, size, color_white);

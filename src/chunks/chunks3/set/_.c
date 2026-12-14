@@ -12,21 +12,12 @@ int fill_octree_random_rate3 = 30;
 // gpu meshing (doc/features/gpu_meshing.md): solid and liquid chunk meshes meshed by a compute shader (fun/gpu_mesh.c,
 //  lights3/sys/gpu_mesh.c), cpu meshing (sides, build_textured) stays as the fallback, also when the context has no
 //  compute (ES 3.1+): its meshes go back to the cpu
-//  - on by default with vulkan (faster there, doc/metrics.md perf_terrain), off with opengl (slower to draw there yet,
-//    doc/todo/todo.md); --gpu_meshing and --cpu_meshing choose
-#ifdef zox_vulkan
+//  - on by default (vulkan and opengl); --gpu_meshing and --cpu_meshing choose
 byte zox_chunks3_gpu_meshing = 1;
-#else
-byte zox_chunks3_gpu_meshing = 0;
-#endif
 
 // vox models' lod meshes meshed by a compute shader (sys/vox_gpu.c, phase 4 of doc/plans/chunks_refactor.md), as
 //  chunks: --vox_gpu_meshing and --vox_cpu_meshing choose
-#ifdef zox_vulkan
 byte zox_vox_gpu_meshing = 1;
-#else
-byte zox_vox_gpu_meshing = 0;
-#endif
 
 // solid and liquid chunk materials mesh on the gpu with it on; their render passes keep their own order and blending
 static inline byte chunk_material_gpu(byte block_material) {

@@ -2,6 +2,7 @@
 #define zox_block_solid 1
 #define zox_block_vox 2
 #define zox_block_open 3     // a collider: solid unless it's on (its chunk's ActiveOctree: a door, its filler)
+#define zox_block_stairs 4   // a collider: solid, a body walking into it steps a whole block up onto it (stairs)
 
 // block materials: a chunk's cube faces are built and meshed per material (chunks3 ChunkMaterial)
 //  - a face draws against air, a block with no material, or a see through material that isn't its own

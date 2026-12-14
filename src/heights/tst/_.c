@@ -190,10 +190,56 @@ static void zox_tst_landfill_priority_check(ecs* world) {
     (void) world;
 }
 
+// tst: landfill_ores, ores in the stone (landfill_ore), pure: a common and a legendary ore over a 128 block cube
+//  - each in patches (4 blocks a side cells, half their blocks), the common at about 1 in 128 blocks (2 ores), the legendary
+//    rarer still, at least 4x so; most ore blocks have an ore block of theirs beside them (patches, not specks)
+//  - the same seed the same blocks; no ores, all stone
+//  - run: bash bsh/tst.sh landfill_ores
+static byte zox_tst_landfill_ores_ready(ecs* world) {
+    (void) world;
+    return 1;
+}
+
+static void zox_tst_landfill_ores_check(ecs* world) {
+    (void) world;
+    const byte ids[2] = { 7, 9 }, rarities[2] = { 0, 4 }, stone = 3;
+    const uint seed = 666;
+    int counts[2] = { 0 }, beside = 0, total = 0, differ = 0, empty = 0;
+    for (int x = 0; x < 128; x++) for (int y = -64; y < 64; y++) for (int z = 0; z < 128; z++) {
+        const int3 b = { x, y, z };
+        const byte v = landfill_ore(b, seed, ids, rarities, 2, stone);
+        total++;
+        differ += v != landfill_ore(b, seed, ids, rarities, 2, stone);
+        empty += landfill_ore(b, seed, ids, rarities, 0, stone) != stone;
+        if (v == stone) {
+            continue;
+        }
+        counts[v == ids[1]]++;
+        const int3 sides[6] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
+        byte near = 0;
+        for (byte d = 0; d < 6 && !near; d++) {
+            near = landfill_ore(int3_add(b, sides[d]), seed, ids, rarities, 2, stone) == v;
+        }
+        beside += near;
+    }
+    const int ores = counts[0] + counts[1];
+    zox_log("[tst] [metric] landfill_ores [%i] blocks: common [%i] legendary [%i], [%i] beside their own", total, counts[0],
+        counts[1], beside);
+    zox_tst_check(counts[0] * 200 > total && counts[0] * 30 < total, "the common ore is [%i] of [%i] blocks, not about 1 in 128",
+        counts[0], total);
+    zox_tst_check(counts[1] > 0 && counts[1] * 4 < counts[0], "the legendary ore [%i] isn't rarer than the common [%i]",
+        counts[1], counts[0]);
+    zox_tst_check(beside * 10 > ores * 8, "only [%i] of [%i] ore blocks have their own beside them", beside, ores);
+    zox_tst_check(!differ, "[%i] blocks differ for the same seed", differ);
+    zox_tst_check(!empty, "[%i] blocks are ore with no ores", empty);
+}
+
 void zox_tsts_heights(ecs* world) {
     (void) world;
     zox_tst_add("landfill_refine", zox_tst_landfill_refine_ready, zox_tst_landfill_refine_check, 30);
     zox_tst_set_setup("landfill_refine", zox_tst_world_setup, 1);
     zox_tst_add("landfill_priority", zox_tst_landfill_priority_ready, zox_tst_landfill_priority_check, 30);
     zox_tst_set_setup("landfill_priority", zox_tst_world_setup, 1);
+    zox_tst_add("landfill_ores", zox_tst_landfill_ores_ready, zox_tst_landfill_ores_check, 10);
+    zox_tst_set_setup("landfill_ores", NULL, 1);
 }

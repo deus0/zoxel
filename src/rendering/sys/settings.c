@@ -3,6 +3,9 @@ void rendering_settings(ecs* world, entity e) {
     setting_tags(world, spawn_setting_float(world, e, "Fog", fog_density / fog_settings_mul,
         fog_setting_bounds), zox_id(SettingTabVideo), zox_id(SettingFog));
     setting_tags(world, spawn_setting_byte_slider(world, e, "Downscale", viewport_downscale, (byte2) { 1, 8 }), zox_id(SettingTabVideo), zox_id(SettingDownscale));
+    setting_tags(world, spawn_setting_byte(world, e, "Face View", render_face_view), zox_id(SettingTabDebug), zox_id(SettingFaceView));
+    setting_tags(world, spawn_setting_float(world, e, "Face Grid", render_face_grid, (float2) { 0.001f, 8 }),
+        zox_id(SettingTabDebug), zox_id(SettingFaceGrid));
 }
 
 // a setting changed (its Dirty, added again each frame it changes: a slider dragged)
@@ -21,6 +24,8 @@ void rendering_settings_on_dirty(iter* it) {
             }
             if (zox_has(e, SettingFog)) {
                 fog_density = value * fog_settings_mul;
+            } else if (zox_has(e, SettingFaceGrid)) {
+                render_face_grid = value;
             }
         } else if (zox_has(e, SettingByte)) {
             byte value = zox_getv(e, SettingByte);
@@ -31,6 +36,8 @@ void rendering_settings_on_dirty(iter* it) {
                 viewport_downscale = value;
                 entity app = zox_get_parent(world, e);
                 zox_add(app, WindowSizeDirty);
+            } else if (zox_has(e, SettingFaceView)) {
+                render_face_view = value;
             }
         }
     }

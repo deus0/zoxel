@@ -6,7 +6,8 @@ static inline void zox_gpu_disable_depth_test() { }
 static inline void zox_gpu_set_depth_mask(byte is_depth_mask) { }
 static inline void zox_gpu_set_color_mask(byte is_color) { }
 static inline void zox_gpu_enable_blend() { }
-static inline void zox_gpu_enable_blend2() { }
+static inline void zox_gpu_enable_blend_premultiplied() { }
+static inline void zox_gpu_enable_blend_multiply() { }
 static inline void zox_gpu_disable_blend() { }
 static inline void zox_gpu_enable_polyoffset() { }
 static inline void zox_gpu_disable_polyoffset() { }

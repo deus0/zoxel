@@ -30,7 +30,6 @@ static entity zox_tst_world_block(ecs* world, entity biome, entity tag, byte mat
     }
     if (tag == zox_id(BlockWater)) {
         const entity texture = zox_get_child_by_id(world, block, zox_id(Texture));
-        zox_add(texture, WaterTexture);
         zox_setv(texture, TextureFrames, 0);
         zox_setv(texture, TextureFrameRate, zox_water_frame_rate);
         zox_setv(texture, TextureSize, int2_single(powers_of_two[block_depth]));
@@ -39,19 +38,19 @@ static entity zox_tst_world_block(ecs* world, entity biome, entity tag, byte mat
         zox_setv(texture, TextureFrame, 255);
         zox_setv(texture, TextureGPULink, 0);
         zox_add(texture, PreInitialize);
-        zox_setv(texture, GenerateTexture, zox_generate_texture_run);
+        set_texture_graph(world, texture, texture_graph_water);
     }
     return block;
 }
 
-static entity zox_tst_world_model(ecs* world, entity biome, entity tag, byte type, int3 size, byte extra_depth, color fill) {
+static entity zox_tst_world_model(ecs* world, entity biome, entity tag, entity graph, int3 size, byte extra_depth, color fill) {
     const entity block = zox_tst_world_block(world, biome, tag, zox_block_material_solid, fill);
     zox_add(block, BlockVox);
     zox_setv(block, BlockModel, zox_block_vox);
     zox_setv(block, BlockLightPass, 1);
     zox_setv(block, BlockSize, size);
     zox_link(world, block, BlockPrefabLink, prefab_block_vox_instanced);
-    const entity model = spawn_model_lods_generated(world, zox_tst_world_realm, "fixture block", type, fill,
+    const entity model = spawn_model_lods_generated(world, zox_tst_world_realm, "fixture block", graph, fill,
         block_depth_limits.y + extra_depth, 666 + extra_depth);
     if (tag == zox_id(BlockLamp)) {
         zox_add(model, ColorGlows);
@@ -116,12 +115,12 @@ static entity zox_tst_world_spawn(ecs* world) {
     }
     const entity filler = zox_tst_world_block(world, biome, zox_id(BlockFiller), zox_block_material_solid, color_white);
     zox_setv(filler, BlockModel, zox_block_vox);
-    zox_tst_world_model(world, biome, zox_id(BlockFlower), vox_type_flowers, int3_single(1), 0, color_green);
-    zox_tst_world_model(world, biome, zox_id(BlockBed), vox_type_bed, (int3) { 2, 1, 1 }, 1,
+    zox_tst_world_model(world, biome, zox_id(BlockFlower), block_graph_flowers, int3_single(1), 0, color_green);
+    zox_tst_world_model(world, biome, zox_id(BlockBed), block_graph_bed, (int3) { 2, 1, 1 }, 1,
         (color) { 140, 90, 50, 255 });
-    zox_tst_world_model(world, biome, zox_id(BlockDoor), vox_type_door, (int3) { 1, 2, 1 }, 1,
+    zox_tst_world_model(world, biome, zox_id(BlockDoor), block_graph_door, (int3) { 1, 2, 1 }, 1,
         (color) { 120, 80, 45, 255 });
-    zox_tst_world_model(world, biome, zox_id(BlockLamp), vox_type_lamp, (int3) { 1, 3, 1 }, 2,
+    zox_tst_world_model(world, biome, zox_id(BlockLamp), block_graph_lamp, (int3) { 1, 3, 1 }, 2,
         (color) { 70, 65, 60, 255 });
     zox_tst_world_gravity(world, biome);
     // a door's filler, as the game's (gam/zoxel/sys/blocks.c): light passes and it's walked through while its door's
@@ -131,7 +130,7 @@ static entity zox_tst_world_spawn(ecs* world) {
     zox_setv(door_filler, BlockLightPass, block_light_pass_open);
     zox_setv(door_filler, BlockCollider, zox_block_open);
     // a chest, as the game's: one model, placed facing its placer (vodes/chests); last
-    const entity chest = zox_tst_world_model(world, biome, zox_id(BlockChest), vox_type_chest, int3_single(1), 0,
+    const entity chest = zox_tst_world_model(world, biome, zox_id(BlockChest), block_graph_chest, int3_single(1), 0,
         (color) { 110, 75, 45, 255 });
     zox_add(chest, BlockFacing);
     const entity second = zox_ins(world, prefab_biome);

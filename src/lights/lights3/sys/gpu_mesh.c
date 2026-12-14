@@ -81,7 +81,7 @@ static inline GpuMesher chunk_gpu_mesher(guint program, guint2 grid, guint2 mesh
 
 // a tilemap's uvs on the gpu (its TilemapUVsGPULink, written in place), 0 while it generates
 static inline guint chunk_gpu_tilemap_uvs(ecs* world, entity tilemap) {
-    if (!zox_valid(tilemap) || !zox_has(tilemap, TilemapUVs) || zox_getv(tilemap, GenerateTexture)) {
+    if (!zox_valid(tilemap) || !zox_has(tilemap, TilemapUVs) || zox_has(tilemap, Generating)) {
         return 0;
     }
     if (!zox_has(tilemap, TilemapUVsGPULink)) {
@@ -541,6 +541,7 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
     zox_sys_in(MeshCommandGPULink);
     zox_sys_in(MeshRenderCount);
     zox_sys_in(VaoGPULink);
+    zox_sys_in(MeshFence);
     uint drawn = 0;
     int order[it->count];
     if (transparent) {
@@ -563,6 +564,7 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
         zox_sys_i(MeshCommandGPULink, command);
         zox_sys_i(MeshRenderCount, count);
         zox_sys_i(VaoGPULink, vao);
+        zox_sys_i(MeshFence, fence);
         // built once (its count's read, its vertex array made): a mesh meshed again draws its new faces from then
         if (disabled->value || !count->value || !vao->value) {
             continue;
@@ -612,7 +614,9 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
         const float4x4 mvp = float4x4_multiply(matrix->value, render_camera_matrix);
         zox_gpu_program_float4x4(program, "mvp_matrix", mvp);
         zox_gpu_program_float4(program, "transform", (float4) { 0, 0, 0, scale });
-        zox_gpu_draw_indirect(vao->value, command->value.x, count->value);
+        // its count read back and no mesh since (no fence): drawn by it, the same as its command's (an indirect draw
+        //  cost a Quest ~1.5ms a frame at far 10); meshing again, by its command
+        zox_gpu_draw_indirect(vao->value, command->value.x, fence->value ? 0 : count->value);
 #if defined(zox_tests) && defined(zox_opengl) && defined(zox_windows)
         if (test_chunk_draw) {
             test_chunk_draw(renderer_camera, chunk, e, depth->value, scale);

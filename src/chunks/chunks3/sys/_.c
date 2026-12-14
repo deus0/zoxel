@@ -37,9 +37,9 @@ void zox_systems_chunks3(ecs *world) {
         zoxp_update,
         [in] rendering.TextureSize,
         [in] blocks.VoxBakeSide,
-        [out] textures.GenerateTexture,
         [out] textures.TextureData,
-        [none] textures.VoxTexture
+        [none] textures.VoxTexture,
+        [none] textures.GenerateVoxTexture
     );
     // ColoredChunk, triggers mesh to update
     zox_system(

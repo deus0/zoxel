@@ -7,7 +7,6 @@ entity spawn_prefab_vox_texture(
     zox_prefab_name("vox_texture");
     zox_add(e, VoxTexture);
     zox_set(e, VoxBakeSide, { 0 });
-    zox_set(e, GenerateTexture, { 0 });
     zox_set(e, Busy, { 1 });
     byte vlength = powers_of_two[depth];
     zox_set(e, TextureSize, { int2_single(vlength) });

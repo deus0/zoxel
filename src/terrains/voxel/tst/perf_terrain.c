@@ -84,6 +84,7 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
             return 0;
         }
         zox_log("[tst] [metric] perf_terrain load: settled in [%.3fs]", (now - zox_tst_perf_terrain_time) / 1000.0);
+        zox_tst_perf("load", (now - zox_tst_perf_terrain_time) / 1000.0, "s");
         zox_tst_frames_log(&zox_tst_perf_terrain_frames, "perf_terrain load");
         zox_tst_frames_begin(&zox_tst_perf_terrain_frames);
         zox_tst_perf_terrain_time = now;
@@ -145,6 +146,8 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
         zox_log("[tst] [metric] perf_terrain stream %s: steps [%i] settle in seconds average [%.3f] fastest [%.3f] slowest [%.3f]",
             label, zox_tst_perf_terrain_steps, zox_tst_perf_terrain_steps_total / zox_tst_perf_terrain_steps,
             zox_tst_perf_terrain_steps_fastest, zox_tst_perf_terrain_steps_slowest);
+        zox_tst_perf("step_average", zox_tst_perf_terrain_steps_total / zox_tst_perf_terrain_steps, "s");
+        zox_tst_perf("step_slowest", zox_tst_perf_terrain_steps_slowest, "s");
         zox_tst_frames_log(&zox_tst_perf_terrain_frames, "perf_terrain stream");
         zox_tst_profile_log(world, "perf_terrain stream");
         return 1;
@@ -222,4 +225,5 @@ void zox_tsts_perf_terrain(ecs* world) {
     (void) world;
     zox_tst_add("perf_terrain", zox_tst_perf_terrain_ready, zox_tst_perf_terrain_check, 600);
     zox_tst_set_setup("perf_terrain", zox_tst_perf_terrain_setup, 1);
+    zox_tst_set_perf("perf_terrain");
 }

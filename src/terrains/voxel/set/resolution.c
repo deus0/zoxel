@@ -5,5 +5,5 @@ void on_terrain_settings_changed(
 {
     if (!zox_has(realm, BlockLinks)) return;
     entity tilemap = zox_get_link(world, realm, Tilemap);
-    zox_setv(tilemap, GenerateTexture, zox_dirty_trigger);
+    generate_begin(world, tilemap, zox_id(GenerateTilemap));
 }

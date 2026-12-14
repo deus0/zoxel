@@ -19,6 +19,9 @@ typedef struct {
     guint2 mesh;
     guint uvs;
     guint texture;
+    float mask;
+    color fill;
+    color outline;
 } ui_render_data;
 
 typedef struct {
@@ -40,7 +43,7 @@ static inline void clear_ui_layers() {
 }
 
 entity spawn_material_matrixui(ecs* world) {
-    material_matrixui = spawn_material_request(world, "material_matrixui", "matrixui.vert", "textured2D.frag");
+    material_matrixui = spawn_material_request(world, "material_matrixui", "matrixui.vert", "ui.frag");
     if (material_matrixui) {
         shader_matrixui = zox_get_link(world, material_matrixui, ShaderLink);
         zox_add(material_matrixui, attributes_matrixui);
@@ -101,7 +104,12 @@ void render_uis(ecs* world, ui_render_queue* uis, int2 viewport_position, int2 v
                 guint material_id = zox_getv(material, MaterialGPULink);
                 zox_gpu_material(material_id);
                 zox_gpu_float4x4(attributes->camera_matrix, render_camera_matrix);
-                zox_gpu_enable_blend();
+                // its own premultiplied (ui.frag), render textures' straight
+                if (material == material_matrixui) {
+                    zox_gpu_enable_blend_premultiplied();
+                } else {
+                    zox_gpu_enable_blend();
+                }
                 zox_gpu_enable_depth_test();
                 zox_gpu_set_depth_mask(0);
             }
@@ -141,6 +149,11 @@ void render_uis(ecs* world, ui_render_queue* uis, int2 viewport_position, int2 v
             zox_gpu_float4x4(attributes->matrix, matrix2);
             zox_gpu_float(attributes->brightness, data.brightness);
             zox_gpu_float(attributes->alpha, data.alpha);
+            zox_gpu_float(attributes->mask, data.mask);
+            if (data.mask) {
+                zox_gpu_float4(attributes->fill_color, color_to_float4(data.fill));
+                zox_gpu_float4(attributes->outline_color, color_to_float4(data.outline));
+            }
             const byte outlines = zox_has(data.e, RenderTexture) && render_texture_post(world, data.e, material);
             zox_gpu_render(6);
             if (outlines) {
@@ -244,7 +257,12 @@ void element_render_system(iter* it) {
             .mesh = mesh->value,
             .uvs = uvs->value,
             .texture = texture->value,
+            .mask = ui_mask_uniform(world, e),
         };
+        if (data.mask) {
+            data.fill = zox_getv(e, FillColor);
+            data.outline = zox_getv(e, OutlineColor);
+        }
         queue->data[queue->count] = data;
         queue->count++;
     }

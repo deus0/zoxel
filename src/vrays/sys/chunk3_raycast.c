@@ -470,6 +470,37 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
 // ECS system iterating entities with camera & voxel links to perform raycasting
 // Sets up raycast parameters and executes raycast_voxel_node with proper inputs
 // Stores result in RaycastVoxelData component for consumption by gameplay logic
+// a caster's ray through a terrain's blocks and characters (passing through the caster), up to range: the hit in data
+//  (chunk3_raycast_system's, an XR hand's: xr/fun/controller.c)
+byte raycast_terrain(ecs* world, entity caster, entity terrain, float3 ray_origin, float3 ray_normal, float range, RaycastVoxelData* data) {
+    const entity realm = zox_get_parent(world, terrain);
+    if (!zox_valid(realm)) {
+        return 0;
+    }
+    const BlockLinks* voxels = zox_get(realm, BlockLinks);
+    const byte terrain_depth = zox_getv(terrain, NodeDepth);
+    CharacterRaycast character_raycast = { 0 };
+    data->result = raycast_voxel_node(
+        world,
+        caster,
+        voxels,
+        zox_get(terrain, ChunkLinks),
+        int3_zero,
+        float3_zero,
+        terrain_depth,
+        int3_single(octree_size(terrain_depth)),
+        0,
+        ray_origin,
+        ray_normal,
+        int3_zero,
+        zox_getv(terrain, BlockScale),
+        !debug_ray_big_range ? range : 128,
+        data,
+        &character_raycast);
+    data->depth = terrain_depth;
+    return data->result;
+}
+
 void chunk3_raycast_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -487,10 +518,6 @@ void chunk3_raycast_system(iter* it) {
                 zox_getn(e));
             continue;
         }
-        entity realm = zox_get_parent(world, terrain);
-        if (!zox_valid(realm)) {
-            continue;
-        }
         float3 ray_origin;
         float3 ray_normal;
         entity camera = zox_get_link(world, e, CameraLink);
@@ -503,37 +530,12 @@ void chunk3_raycast_system(iter* it) {
                 float3_normalize(float3_subtract(zox_getv(e, RaycastAim), ray_origin)) :
                 quaternion_to_normal(zox_getv(e, Rotation3D));
         }
-        const BlockLinks* voxels = zox_get(realm, BlockLinks);
-        float block_scale = zox_getv(terrain, BlockScale);
-        byte terrain_depth = zox_getv(terrain, NodeDepth);
-        byte length = octree_size(terrain_depth);
-        int3 size = int3_single(length);
-        const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
-        CharacterRaycast character_raycast = { 0 };
-        float range = !debug_ray_big_range ? raycast_range->value : 128;
-        data->result = raycast_voxel_node(
-            world,
-            e,
-            voxels,
-            chunks,
-            int3_zero,
-            float3_zero,
-            terrain_depth,
-            size,
-            0,
-            ray_origin,
-            ray_normal,
-            int3_zero,
-            block_scale,
-            range,
-            data,
-            &character_raycast);
-        data->depth = terrain_depth;
+        raycast_terrain(world, e, terrain, ray_origin, ray_normal, raycast_range->value, data);
         if (dbg_log == 1) {
             if (data->result) {
                 zox_log("[%s] User Raycasted, Range [%f], Result [%i]",
                     zox_getn(e),
-                    range,
+                    raycast_range->value,
                     data->result);
             }
         }
@@ -541,7 +543,7 @@ void chunk3_raycast_system(iter* it) {
             if (!data->result) {
                 zox_log("[%s] User Raycast Missed, Range [%f] Camera [%s]",
                     zox_getn(e),
-                    range,
+                    raycast_range->value,
                     zox_getn(camera));
                 zox_log(" at [%fx%fx%f]",
                     ray_origin.x,

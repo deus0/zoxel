@@ -15,11 +15,12 @@ void zox_systems_terrain_collisions(ecs* world) {
     zox_system(
         terrain_collision_system,
         zoxp_physics,
-        [in] transforms3.Rotation3D,
+        [out] transforms3.Rotation3D,
         [in] transforms3.Bounds3D,
         [out] transforms3.Position3D,
         [out] physics3.Velocity3D,
         [out] physics.Grounded,
+        [out] ?physics3.Omega3D,
         [none] !physics.NoClip
     );
     /*zox_system(

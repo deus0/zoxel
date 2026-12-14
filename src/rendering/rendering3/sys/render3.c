@@ -2,6 +2,21 @@
 // where each main camera last drew a RenderAtCamera mesh (tst coop_skybox)
 float3 render_at_camera_drawn[max_cameras];
 
+// could its mesh be in the view's planes: a sphere round its origin out to its farthest vertex, scaled as its matrix
+//  scales; one without vertices kept is drawn (the clouds, a field of boxes all round, were sent behind the view too)
+static inline byte basic3_in_view(ecs* world, entity e, const float4x4* matrix, const plane* planes) {
+    const MeshVertices* vertices = zox_has(e, MeshVertices) ? zox_get(e, MeshVertices) : NULL;
+    if (!vertices || !vertices->length) {
+        return 1;
+    }
+    float most = 0;
+    for (int i = 0; i < vertices->length; i++) {
+        most = float_max(most, float3_dot(vertices->value[i], vertices->value[i]));
+    }
+    const float scale = float_max(float4_length(matrix->x), float_max(float4_length(matrix->y), float4_length(matrix->z)));
+    return is_sphere_in_frustum(planes, float4x4_get_position(*matrix), sqrtf(most) * scale);
+}
+
 void basic3_render_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_gl = 0;
@@ -20,6 +35,8 @@ void basic3_render_system(iter* it) {
     zox_sys_in(MaterialGPULink);
     zox_sys_in(MaterialBasic3D);
     camera_filtering_begin();
+    plane planes[6];
+    planes_from_view_projection(render_camera_matrix, planes);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TransformMatrix, matrix);
@@ -33,6 +50,9 @@ void basic3_render_system(iter* it) {
         if (noskybox && zox_has(e, RenderAtCamera)) {
             continue;
         }
+        if (zox_has(e, Invisible) && zox_getv(e, Invisible)) {
+            continue;   // hidden (xr's debug hands once there's a body)
+        }
         if (!indicies->length || (zox_has(e, MeshRenderCount) && !zox_getv(e, MeshRenderCount))) {
             continue;
         }
@@ -43,6 +63,9 @@ void basic3_render_system(iter* it) {
             continue;
         }
         camera_filtering_check();
+        if (!zox_has(e, RenderAtCamera) && !basic3_in_view(world, e, &matrix->value, planes)) {
+            continue;
+        }
         if (!material->value) {
             zox_loge("(Basic3) Gpu Link [material] broken [%s]", zox_getn(e));
             continue;

@@ -12,7 +12,20 @@ zox_tag(VoxMesh);
 zox_tag(ChunkMesh);
 zox_tag(TransparentMesh);
 zox_tag(TransparentMaterial);   // a see through material: the meshes linking it (MaterialLink) drawn blended at its Alpha   // drawn blended, after the solid ones (a water chunk mesh)
-zox_tag(MeshTextureLink);   // a mesh's own texture, bound instead of its material's (a liquid's chunk mesh)
+zox_tag(MeshTextureLink);
+// a texture's colours: a mask's (TextureMask) drawn as it's drawn, the rest drawn into its pixels (textures' graphs)
+zoxc_color(FillColor);
+zoxc_color(OutlineColor);
+// a mask, drawn once: its graph's fill red, outline green (texture_mask_base, shaded), coloured as it's drawn by its
+//  FillColor and OutlineColor (ui.frag): their changes draw nothing
+zox_tag(TextureMask);
+#define texture_mask_base 180   // a mask's full fill or outline (red, green), shaded darker and lighter round it
+zox_tag(MaskBackdrop);      // a mask on a dark backdrop (a text's letters, ui_text_backdrop): its outline colour behind
+#define ui_text_backdrop 0.5f   // its backdrop's alpha
+// a ui's mask uniform: 0 a texture, 1 a mask, 1 plus its backdrop's alpha a mask on a backdrop (view.glsl)
+static inline float ui_mask_uniform(ecs* world, entity e) {
+    return !zox_has(e, TextureMask) ? 0 : 1 + (zox_has(e, MaskBackdrop) ? ui_text_backdrop : 0);
+}
 zox_tag(RenderAtCamera);    // drawn round each camera that renders it, its position the camera's (the skybox)
 // Events
 zox_tag(ShadersCompiled);
@@ -88,10 +101,14 @@ static inline int2 get_texture_size(ecs* world, entity e) {
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
 zox_tag(SettingFog);
 zox_tag(SettingDownscale);
+zox_tag(SettingFaceView);
+zox_tag(SettingFaceGrid);
 
 void zox_components_rendering(ecs *world) {
     zoxd_tag(SettingFog);
     zoxd_tag(SettingDownscale);
+    zoxd_tag(SettingFaceView);
+    zoxd_tag(SettingFaceGrid);
 
     zoxd_tag(Mesh);
     zoxd_tag(RenderTexture);
@@ -106,6 +123,10 @@ void zox_components_rendering(ecs *world) {
     zoxd_tag(TransparentMaterial);
     zoxd_tag(RenderAtCamera);
     zoxd_nf_link(MeshTextureLink);
+    zoxd_color(FillColor);
+    zoxd_color(OutlineColor);
+    zoxd_tag(TextureMask);
+    zoxd_tag(MaskBackdrop);
     // Properties
     zoxd_tag(DisableDepthTest);
     zoxd_nf_tag(ShadersCompiled);

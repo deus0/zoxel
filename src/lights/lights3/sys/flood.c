@@ -273,7 +273,7 @@ void light_flood_system(iter* it) {
                 if (source_lock) {
                     spin_unlock(source_lock);
                 }
-                const byte now = light_flood_decay(source_light, voxel, liquids, light_air_decay, darklight);
+                const byte now = light_flood_decay(source_light, voxel, liquids, light_channel_decay(update.channel), darklight);
                 if (now < spread_light) {
                     spread_light = now;
                 }
@@ -310,7 +310,7 @@ void light_flood_system(iter* it) {
                 spread_light,
                 update.distance,
                 darklight,
-                light_air_decay,
+                light_channel_decay(update.channel),
                 solidity,
                 liquids,
                 &flooded,

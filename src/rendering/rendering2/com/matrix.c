@@ -6,6 +6,9 @@ typedef struct {
     gint texture;
     gint brightness;
     gint alpha;
+    gint mask;
+    gint fill_color;
+    gint outline_color;
 } attributes_matrixui;
 zoxc_custom(attributes_matrixui);
 
@@ -17,6 +20,9 @@ static inline attributes_matrixui create_attributes_matrixui(guint id) {
         .camera_matrix = zox_gpu_get_material_property(id, "camera_matrix"),
         .texture = zox_gpu_get_material_property(id, "zexture"),
         .brightness = zox_gpu_get_material_property(id, "brightness"),
-        .alpha = zox_gpu_get_material_property(id, "alpha")
+        .alpha = zox_gpu_get_material_property(id, "alpha"),
+        .mask = zox_gpu_get_material_property(id, "mask"),
+        .fill_color = zox_gpu_get_material_property(id, "fill_color"),
+        .outline_color = zox_gpu_get_material_property(id, "outline_color")
     };
 }

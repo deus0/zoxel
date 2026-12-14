@@ -365,6 +365,7 @@ static void zox_tst_pm_print() {
     zox_log("[tst]   terrain: its 6 neighbours at its lod; * its neighbours at full detail, a lod border on every side");
     zox_log("[tst] [metric] world far 16: [%i] chunks (%s) meshed once: [%.2f] ms", zox_tst_pm_world.chunks,
         zox_tst_pm_world_lods, zox_tst_pm_world.grid_ms);
+    zox_tst_perf("world_meshed", zox_tst_pm_world.grid_ms, "ms");
 }
 
 void zox_tst_perf_meshing_check(ecs* world) {
@@ -475,4 +476,5 @@ void zox_tst_perf_meshing_check(ecs* world) {
 
 void zox_tsts_chunks3_perf_meshing() {
     zox_tst_add("perf_meshing", zox_tst_perf_meshing_ready, zox_tst_perf_meshing_check, 120);
+    zox_tst_set_perf("perf_meshing");
 }

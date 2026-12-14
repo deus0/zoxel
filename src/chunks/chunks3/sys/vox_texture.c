@@ -28,7 +28,27 @@ void generate_vox_debug_texture(
     }
 }
 
+// the first solid voxel behind a see through one at k along z, a step at a time (a potion's liquid behind its glass)
+static inline byte vox_texture_behind(const VoxelNode* chunk, byte depth, const byte* materials, int i, int j, int k,
+    int step, int length)
+{
+    for (k += step; k >= 0 && k < length; k += step) {
+        const byte voxel = getv_VoxelNode(chunk, depth, (byte3) { i, j, k });
+        if (voxel && materials[voxel] == zox_block_material_solid) {
+            return voxel;
+        }
+    }
+    return 0;
+}
+
+// a model's see through alpha (its see through mesh's material's: set_vox_lods_materials)
+static inline float vox_texture_see_through_alpha(ecs* world, entity vox) {
+    const entity mesh = zox_get_child_by_id(world, vox, zox_id(TransparentMesh));
+    return zox_valid(mesh) ? instance_see_through_alpha(world, mesh) : zox_see_through_alpha;
+}
+
 // TODO: Take in vox_size and texture_size
+//  - materials (NULL: all solid): a see through voxel's colour over the solid one behind it at alpha, front and back
 void generate_vox_texture(
     color* data,
     int2 size,
@@ -38,7 +58,9 @@ void generate_vox_texture(
     byte depth,
     int2 toffset,
     int2 vox_texture_size,
-    color air)
+    color air,
+    const byte* materials,
+    float alpha)
 {
     if (!chunk) {
         return;
@@ -134,12 +156,14 @@ void generate_vox_texture(
             for (int j = 0; j < tedge.y; j++) {
                 byte voxel = getv_VoxelNode(chunk, depth, (byte3) { i, j, d });
                 byte is_darken = 0;
+                int at = d;
                 if (!voxel) {
                     is_darken = 1;
                     if (side == direction_back) {
                         for (int k = 0; k < size.x; k++) {
                             voxel = getv_VoxelNode(chunk, depth, (byte3) { i, j, k });
                             if (voxel) {
+                                at = k;
                                 break;
                             }
                         }
@@ -147,6 +171,7 @@ void generate_vox_texture(
                         for (int k = size.x - 1; k >= 0; k--) {
                             voxel = getv_VoxelNode(chunk, depth, (byte3) { i, j, k });
                             if (voxel) {
+                                at = k;
                                 break;
                             }
                         }
@@ -158,6 +183,13 @@ void generate_vox_texture(
                     data[index] = air;
                 } else {
                     data[index] = color_rgb_to_color(colors[voxel - 1]);
+                }
+                if (voxel && materials && materials[voxel] != zox_block_material_solid) {
+                    const byte behind = vox_texture_behind(chunk, depth, materials, i, j, at,
+                        side == direction_back ? 1 : -1, size.x);
+                    if (behind) {
+                        data[index] = color_mix(data[index], color_rgb_to_color(colors[behind - 1]), alpha);
+                    }
                 }
                 if (is_darken) {
                     data[index] = color_multiply_float(data[index], 0.8f);
@@ -179,19 +211,14 @@ void vox_texture_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(TextureSize);
     zox_sys_in(VoxBakeSide);
-    zox_sys_out(GenerateTexture);
     zox_sys_out(TextureData);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TextureSize, size);
         zox_sys_i(VoxBakeSide, side);
         entity vox = zox_get_link(world, e, ModelLink);
-        zox_sys_o(GenerateTexture, generate);
         zox_sys_o(TextureData, data);
         // NOTE: It had to be delayed one frame due to the Generating Vox Time
-        if (generate->value != zox_generate_texture_run) {
-            continue;
-        }
         if (!zox_valid(vox)) {
             zox_loge("Invalid Vox on Texture [%s]", zox_getn(e));
             continue;
@@ -206,7 +233,7 @@ void vox_texture_system(iter* it) {
                 zox_getn(e));
             continue;
         }
-        // NOTE: Delays the texture until its done: a blueprint still running (Generating, spawn_process_model),
+        // NOTE: Delays the texture until its done: a blueprint still running (Generating, model_graph_run),
         //  or a model generating from its type (GenerateModel)
         if (zox_has(vox, Generating) ||
             (zox_has(vox, GenerateModel) && zox_getv(vox, GenerateModel)))
@@ -297,6 +324,8 @@ void vox_texture_system(iter* it) {
         }
         // Testing
         // the vox's octree locked while read, writers can run alongside (thread_safety.md)
+        byte materials[256];
+        const byte see_through = vox_material_table(zox_has(vox, MaterialIDs) ? zox_get(vox, MaterialIDs) : NULL, materials);
         spinlock* vlock = zox_octree_lock(world, vox);
         zox_octree_lock_begin(vlock);
         generate_vox_texture(
@@ -308,7 +337,9 @@ void vox_texture_system(iter* it) {
             bake_depth,
             texture_offset,
             vox_texture_size,
-            air_color);
+            air_color,
+            see_through ? materials : NULL,
+            see_through ? vox_texture_see_through_alpha(world, vox) : 0);
         zox_octree_lock_end(vlock);
         if (is_debug_sides != direction_none) {
             generate_vox_debug_texture(
@@ -319,7 +350,7 @@ void vox_texture_system(iter* it) {
         if (texture_offset.x || texture_offset.y) {
             add_texture_outline(data->value, size->value, air_color, color_black);
         }
-        generate->value = zox_generate_texture_end;
+generate_end(world, e, zox_id(GenerateVoxTexture));
         zox_add(e, TextureDirty);
         if (dbg_log) {
             zox_log("Generated Vox Texture [%s]: Model [%s] Offset [%ix%i] vox_texture_size [%ix%i] texture_size [%ix%i] vox_size [%ix%ix%i] pixels length [%i]",

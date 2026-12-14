@@ -17,7 +17,7 @@ byte zox_tst_block_frames_ready(ecs* world) {
     const BlockLinks* blocks = zox_get(zox_tst_world_realm, BlockLinks);
     for (int i = 0; i < blocks->length; i++) {
         const entity texture = zox_get_child_by_id(world, blocks->value[i], zox_id(TextureFrames));
-        if (zox_valid(texture) && zox_getv(texture, GenerateTexture)) {
+        if (zox_valid(texture) && zox_has(texture, Generating)) {
             return 0;
         }
     }
@@ -133,7 +133,7 @@ byte zox_tst_water_tile_ready(ecs* world) {
     const entity tilemap = zox_get_link(world, zox_tst_world_realm, Tilemap);
     const entity water = zox_get_child_by_id(world, zox_tst_world_realm, zox_id(BlockWater));
     const entity texture = zox_valid(water) ? zox_get_child_by_id(world, water, zox_id(Texture)) : 0;
-    return zox_valid(tilemap) && !zox_getv(tilemap, GenerateTexture) && zox_valid(texture) && !zox_getv(texture, GenerateTexture) &&
+    return zox_valid(tilemap) && !zox_has(tilemap, Generating) && zox_valid(texture) && !zox_has(texture, Generating) &&
         zox_getv(texture, TextureGPULink);
 }
 

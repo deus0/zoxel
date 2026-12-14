@@ -1,5 +1,5 @@
 entity shader_textured3D;      // the world's textured meshes (terrain's tilemaps, textured cubes): in the sky's light
-entity material_element3;      // the 3D uis' (element3): textured3D unlit, the same at night
+entity material_element3;      // the 3D uis' (element3): textured3D unlit, the same at night, masks coloured (ui3D.frag)
 
 typedef struct {
     gint vertex_position;
@@ -10,6 +10,10 @@ typedef struct {
     gint brightness;
     gint alpha_cutoff;
     gint alpha;         // see through ones' (textured3_overlay.frag), -1 for the rest
+    gint mask;          // 3D uis' (ui3D.frag): a mask's colours, -1 for the rest
+    gint fill_color;
+    gint outline_color;
+    gint clip;          // 3D uis' (ui3D.frag): a masked list's rows cut at its edges, -1 for the rest
 } MaterialTextured3D;
 zoxc_custom(MaterialTextured3D);
 
@@ -22,12 +26,16 @@ MaterialTextured3D create_MaterialTextured3D(guint material) {
         .texture = zox_gpu_get_material_property(material, "zexture"),
         .brightness = zox_gpu_get_material_property(material, "brightness"),
         .alpha_cutoff = zox_gpu_get_material_property(material, "alpha_cutoff"),
-        .alpha = zox_gpu_get_material_property(material, "alpha")
+        .alpha = zox_gpu_get_material_property(material, "alpha"),
+        .mask = zox_gpu_get_material_property(material, "mask"),
+        .fill_color = zox_gpu_get_material_property(material, "fill_color"),
+        .outline_color = zox_gpu_get_material_property(material, "outline_color"),
+        .clip = zox_gpu_get_material_property(material, "clip")
     };
 }
 
 entity spawn_material_element3(ecs *world) {
-    material_element3 = spawn_material_request(world, "material_element3", "textured3D_unlit.vert", "textured3D.frag");
+    material_element3 = spawn_material_request(world, "material_element3", "textured3D_unlit.vert", "ui3D.frag");
     if (material_element3) {
         zox_add(material_element3, MaterialTextured3D);
     }

@@ -22,8 +22,8 @@ void zox_systems_blocks(ecs* world) {
         // [in] textures.TextureLinks,
         [in] textures.TilemapSize,
         [in] rendering.TextureSize,
-        [out] textures.GenerateTexture,
         [out] textures.TilemapUVs,
+        [none] textures.GenerateTilemapUVs,
         [none] textures.Tilemap
     );
     zox_system(
