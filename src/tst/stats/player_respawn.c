@@ -2,7 +2,7 @@
 //  - waits for the player to be playing, then kills it (its health stat to 0)
 //  - waits for the player to leave playing (dying), then to play again after the 16s death screen (respawn.c)
 //  - its character is valid, not Dead, its health back at its max
-//  - first drafted by the local AI (opencode), its waits and stat names fixed
+//  - first drafted by Moss, its waits and stat names fixed
 //  - run: bash bsh/tst.sh player_respawn
 // tst: coop_respawn, the same for local coop's second player, the first keeps playing (bsh/tst.sh coop_respawn)
 // tst: xr_respawn, in XR, below
