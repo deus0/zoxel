@@ -8,7 +8,8 @@ void configure_android_test_arguments(int* argc, char*** argv) {
     static char android_vk_nocull[PROP_VALUE_MAX];
     static char android_cpu_meshing[PROP_VALUE_MAX];
     static char android_control[PROP_VALUE_MAX];   // a control pipe's fifo (debug/ins/control.c), i.e. in the app's files
-    static char* android_argv[8];
+    static char android_multiview[PROP_VALUE_MAX]; // 1: both eyes in one pass (--multiview), to try it on a headset
+    static char* android_argv[10];
     if (__system_property_get("debug.zoxel.vk_workers", android_vk_workers) > 0) {
         setenv("ZOX_VK_WORKERS", android_vk_workers, 1);
     }
@@ -21,6 +22,7 @@ void configure_android_test_arguments(int* argc, char*** argv) {
     const byte cpu_meshing = __system_property_get("debug.zoxel.cpu_meshing", android_cpu_meshing) > 0;
     const byte tst = __system_property_get("debug.zoxel.tst", android_tst) > 0;
     const byte control = __system_property_get("debug.zoxel.control", android_control) > 0;
+    const byte multiview = __system_property_get("debug.zoxel.multiview", android_multiview) > 0 && android_multiview[0] == '1';
     if (!tst && !control) {
         return;
     }
@@ -37,6 +39,9 @@ void configure_android_test_arguments(int* argc, char*** argv) {
     if (control) {
         android_argv[(*argc)++] = "--control";
         android_argv[(*argc)++] = android_control;
+    }
+    if (multiview) {
+        android_argv[(*argc)++] = "--multiview";
     }
     android_argv[*argc] = NULL;
     *argv = android_argv;

@@ -104,7 +104,6 @@ void import_xr(ecs* world) {
     zox_huds3D = 1;
     xr_lower_graphics_defaults(world);
     xr_runtime_now = &xr_openxr_runtime;
-    zox_gpu_multiview_wanted = 0;   // off till the headset view is fixed (it moved with the head), --multiview to try it
     zox_module_dispose(module_dispose_xr);
 #endif
 }
