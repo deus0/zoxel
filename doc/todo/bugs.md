@@ -45,8 +45,6 @@ section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what
 Game flow tests failing in full runs (local or ci), made game tests (`zox_tst_set_game`, out of `tst.sh all`,
 `bash bsh/game_tests/run.sh <name>` runs one). Each needs a minimal test of the same check (doc/plans/tests.md,
 doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or goes if the minimal one covers it.
-- lod_swap: "[1] times a chunk drew nothing the frame after it drew (a hole)". One chunk in a chunk3 parent
-  (zox_tst_chunk3_parent_ready) swapped between lods by hand, checked to draw something every frame
 - navigator: "Start again didn't resume the game, the pause menu gone". With item_split's pause menu test: its Start
   button pressed by a navigator, the player state back to playing
 - walk_bob: "the head turned [37] times in [11.6] steps, more than down and up once each". A body in the void walked

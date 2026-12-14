@@ -15,7 +15,7 @@ void zox_tsts_zoxel_terrains(ecs* world) {
     //  world with; its checks are tst lod_floor_lights' (set by hand) and lod_lights' (the stale read)
     zox_tst_set_game("lod_chunk_lights");
     zox_tst_add("lod_swap", zox_tst_lod_swap_ready, zox_tst_lod_swap_check, 120);
-    // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
+    // game flow: its checks by hand are tst lod_swap_borders' (a chunk3 parent's lods swapped, holes every frame)
     zox_tst_set_game("lod_swap");
     zox_tst_add("perf_stream", zox_tst_perf_stream_ready, zox_tst_perf_stream_check, 180);
     zox_tst_set_game("perf_stream");    // the longer game-flow profiling tool, run explicitly

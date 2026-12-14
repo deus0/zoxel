@@ -4,6 +4,11 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-14
+- [x] lod_swap (a game test, "[1] times a chunk drew nothing the frame after it drew"): its minimal test is tst
+  lod_swap_borders (and lod_refine_borders, lod_refine_overlap, lod_light_flash): a chunk3 parent's chunks swapped
+  between lods by hand, no hole and no dark swap checked every frame; 3/3 passed, 0 holes over ~320 swaps each. The
+  game version passed once (3 swaps, 0 holes) and once saw no swaps at all (its flight 27 frames under load): not
+  reproduced, it stays a game test (perf_fly's flight) to look with
 - [x] tst dialogue_aim (ci now and then: "the view is [2.39] degrees off the npc's head's middle"): the test held its
   npc at the player's height wherever it stood, so on a slope the npc was inside the hill; its collision lifted it
   0.58 blocks each frame and the test put it back, the head the view aims at jumping (logged on a failing game run,
