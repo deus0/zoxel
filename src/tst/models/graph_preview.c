@@ -88,8 +88,11 @@ byte zox_tst_graph_preview_ready(ecs* world) {
             break;
         }
         case 5:
-            zox_tst_waiting = "the preview run again from the next seed";
-            if (zox_get_link(world, window, NodegraphPreviewLink) == preview || frames < 3) {
+            // and redrawn with its steps once they're baked (that redraw closes a menu opened before it)
+            zox_tst_waiting = "the preview run again from the next seed, its steps drawn";
+            if (zox_get_link(world, window, NodegraphPreviewLink) == preview || frames < 3 || zox_getv(window, NodegraphRedraw) ||
+                zox_tst_graph_preview_icons(world, list, &biggest) != 3)
+            {
                 return 0;
             }
             zox_tst_check(zox_getv(window, NodegraphPreviewSeed) == 667, "the next seed is [%li], not 667",
