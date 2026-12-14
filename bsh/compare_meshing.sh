@@ -58,9 +58,11 @@ echo ""
 echo "| test | screenshot | diff |"
 echo "|---|---|---|"
 for tst in "${tests[@]}"; do
-    for cpu_shot in "${out}"/cpu/${tst}*.bmp; do
+    # a test's shots: <out>/<meshing>/<module>/<test>/*.bmp (zox_tst_path)
+    for cpu_shot in $(find "${out}/cpu" -path "*/${tst}/*.bmp" 2>/dev/null | sort); do
         [[ -f "${cpu_shot}" ]] || continue
-        name="$(basename "${cpu_shot}" .bmp)"
+        name="${cpu_shot#${out}/cpu/}"
+        name="${name%.bmp}"
         gpu_shot="${out}/gpu/${name}.bmp"
         if [[ ! -f "${gpu_shot}" ]]; then
             echo "| ${tst} | ${name} | no gpu shot |"

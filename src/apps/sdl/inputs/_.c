@@ -23,8 +23,9 @@ void import_sdl_inputs(ecs* world) {
     zox_components_sdl_inputs(world);
     spawn_prefabs_sdl_input(world);
     zox_systems_sdl_inputs(world);
-    disable_virtual_keyboard();
+    // the platform's keyboard (android's IME) shown while a field is edited, a physical keyboard's too (it types as
+    //  well: android hides its IME for one by default)
+    SDL_SetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD, "1");
     initialize_sdl_input();
-    // zox_logv("Virtual Keyboard Support? %i", can_virtual_keyboard());
 }
 

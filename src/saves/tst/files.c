@@ -16,7 +16,7 @@ const char* zox_tst_dir() {
     return "../../tst";
 }
 
-// a path in the tst folder, i.e. zox_tst_path("screenshot.bmp") or "models/cokie.bmp"
+// a path in the tst folder, i.e. zox_tst_path("screenshot.bmp") (tst/<module>/<test>/screenshot.bmp) or "views/a.bmp"
 //  - makes the folders on the way (zox_mkdir, saves/io), so a test can write to it straight away
 //  - copy a file with zox_copy_file (saves/io)
 //  - from a ring of buffers, a few can be held at once (copy one to keep it longer)
@@ -26,9 +26,15 @@ const char* zox_tst_path(const char* name) {
     static int next = 0;
     char* path = paths[next];
     next = (next + 1) % zox_tst_paths;
-    // in its test's folder (tst/held_view/held_view_level.bmp), unless it names one: each test's files together
-    if (!strchr(name, '/') && zox_tst_active && zox_tst_active->name) {
-        snprintf(path, sizeof(paths[0]), "%s/%s/%s", zox_tst_dir(), zox_tst_active->name, name);
+    // in its module's and test's folder (tst/parts/held_view/held_view_level.bmp; one it names in its module's,
+    //  tst/parts/walk_views/walk.gif): each test's files together, each module's tests together
+    if (zox_tst_active && zox_tst_active->name) {
+        const char* folder = zox_tst_folder(zox_tst_active);
+        if (strchr(name, '/')) {
+            snprintf(path, sizeof(paths[0]), "%s/%s/%s", zox_tst_dir(), folder, name);
+        } else {
+            snprintf(path, sizeof(paths[0]), "%s/%s/%s/%s", zox_tst_dir(), folder, zox_tst_active->name, name);
+        }
     } else {
         snprintf(path, sizeof(paths[0]), "%s/%s", zox_tst_dir(), name);
     }

@@ -1,4 +1,5 @@
 #include "aabb.c"
+#include "obb.c"
 
 byte is_bounds_in_position_bounds(const float6 limits, const bounds b) {
     const float3 min_b = float3_sub(b.center, b.extents);

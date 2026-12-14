@@ -22,6 +22,23 @@ static inline void line3D_count(uint lines, uint draws) {
     line3D_draw_calls += draws;
 }
 
+// a line drawn by itself, its width by its distance
+static inline void line3D_draw_data(const MaterialLine3D* line3D, const LineData3D* data, float thickness, color fill) {
+    const float3 a = (float3) { data->value.x, data->value.y, data->value.z };
+    const float3 b = (float3) { data->value.w, data->value.u, data->value.v };
+    const float distance = float3_length(float3_sub(render_camera_position, float3_mid(a, b)));
+    zox_gpu_line_thickness((thickness / distance) * get_viewport_scale());
+    zox_gpu_set_attribute_float3(line3D->position, &data->value);
+    zox_gpu_color(line3D->color, fill);
+    zox_gpu_render_lines(2);
+}
+
+static inline void line3D_draw_end(const MaterialLine3D* line3D) {
+    zox_gpu_disable_attribute(line3D->position);
+    zox_disable_material();
+    zox_gpu_disable_blend();
+}
+
 void line3d_render_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -119,18 +136,21 @@ void line3d_render_system(iter* it) {
         zox_sys_i(LineThickness, thickness);
         zox_sys_i(Color, fill);
         camera_filtering_check();
-        float3 position_a = (float3) { data->value.x, data->value.y,  data->value.z };
-        float3 position_b = (float3) { data->value.w, data->value.u,  data->value.v };
-        float distance = float3_length(float3_sub(render_camera_position, float3_mid(position_a, position_b)));
-        zox_gpu_line_thickness((thickness->value / distance) * get_viewport_scale());
-        zox_gpu_set_attribute_float3(line3D->position, &data->value);
-        zox_gpu_color(line3D->color, fill->value);
-        zox_gpu_render_lines(2);
+        line3D_draw_data(line3D, data, thickness->value, fill->value);
         drawn++;
     }
-    zox_gpu_disable_attribute(line3D->position);
-    zox_disable_material();
-    zox_gpu_disable_blend();
+    line3D_draw_end(line3D);
     line3D_count(drawn, drawn);
     zox_sys_on_end();
 } zoxd_system(line3d_render_system);
+
+// a line by itself, now (xr's hand rays over the player's uis: eye_render.c)
+void line3D_draw(ecs* world, entity e) {
+    const MaterialLine3D* line3D = line3D_material_begin(world);
+    if (!line3D) {
+        return;
+    }
+    zox_gpu_enable_blend();
+    line3D_draw_data(line3D, zox_get(e, LineData3D), zox_getv(e, LineThickness), zox_getv(e, Color));
+    line3D_draw_end(line3D);
+}

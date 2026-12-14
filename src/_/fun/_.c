@@ -33,5 +33,6 @@ void zero_memory(void* pointer, size_t size) {
 }
 
 #include "entity_names.c"
+#include "generate.c"
 #include "color.c"
 #include "color_rgb.c"

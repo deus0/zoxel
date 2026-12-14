@@ -16,7 +16,6 @@
 #include "opengl.c"
 #include "debug.c"
 #include "video.c"
-#include "virtual_keyboard.c"
 #include "orientation.c"
 
 byte initialize_sdl(const char* name) {

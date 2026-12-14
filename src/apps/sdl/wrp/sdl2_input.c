@@ -6,12 +6,16 @@ void zox_sdl_stop_text_input(SDL_Window* window) {
     SDL_StopTextInput();
 }
 
-byte zox_sdl_text_input_active(SDL_Window* window) {
-    return SDL_IsTextInputActive();
+// area: left, right, bottom, top, from the window's bottom left (pointer space); zero for none
+void zox_sdl_set_text_input_area(SDL_Window* window, int4 area) {
+    int width, height;
+    SDL_GetWindowSize(window, &width, &height);
+    const SDL_Rect rect = { area.x, height - area.w, area.y - area.x, area.w - area.z };
+    SDL_SetTextInputRect(area.y > area.x ? &rect : NULL);
 }
 
-byte zox_sdl_screen_keyboard_shown(SDL_Window* window) {
-    return SDL_IsScreenKeyboardShown(window);
+byte zox_sdl_text_input_active(SDL_Window* window) {
+    return SDL_IsTextInputActive();
 }
 
 void zox_sdl_set_relative_mouse_mode(SDL_Window *window, byte enabled) {

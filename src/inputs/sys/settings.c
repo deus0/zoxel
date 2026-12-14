@@ -1,6 +1,12 @@
+// Inputs: the touch screen's right joystick (a headset has no touch screen: its own, xr_settings)
 void inputs_settings(ecs* world, entity app) {
+#ifndef zox_xr
     setting_tags(world, spawn_setting_byte(world, app, "Right Touch Joystick", touch_look_joystick),
         zox_id(SettingTabInputs), zox_id(SettingTouchLookJoystick));
+#else
+    (void) world;
+    (void) app;
+#endif
 }
 
 void inputs_settings_on_dirty(iter* it) {

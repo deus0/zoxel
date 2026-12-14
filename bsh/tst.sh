@@ -14,7 +14,8 @@
 #     mali faults in a test run once crashed gnome-shell and logged the user out (2026-11-11)
 #     still opengl es 3.0 (--gles), the same render path the game takes on mali
 #   --stress: full terrain stream distance, tests default to --tiny terrain
-#   perf tests (perf_tests below) run alone at far 8 (their measuring scale), in a full run tiny (a smoke run)
+#   perf tests (perf_tests below, zox_tst_set_perf) run alone at far 8 (their measuring scale), never in a full run
+#     (all): timings are flaky on shared servers, bsh/perf.sh runs them
 #   --release: an optimised build with the tests in it (bin/tst_release), for performance numbers (perf_fly,
 #     vox_instances_stress): debug builds are -O0, their cpu times are many times a player's
 #   --readme: publish aesthetic captures to doc/screenshot/ or doc/gifs/
@@ -294,13 +295,16 @@ medium_tests=(lod_chunk_lights lod_swap stream_seams_world chunk_mesh_flicker la
 # tests that need the game's far lods (far chunks generated coarse, grown finer as the stream comes: lights cleared)
 far_tests=(lod_light_flash_world)
 # performance tests: alone they run at far 8 (their measuring scale: not --tiny, whose numbers aren't the game's, the
-#   far lods are most of the terrain; far 16 is too slow for a debug build's step limits, pass it with --release), in a
-#   full run (all) a quick smoke run at tiny; a size passed (--far 16) wins
+#   far lods are most of the terrain; far 16 is too slow for a debug build's step limits, pass it with --release), kept
+#   out of a full run (all, list_tsts); a size passed (--far 16) wins
 perf_tests=(perf_terrain perf_stream perf_fly tables_stream perf_idle)
 # tests that screenshot the world, the hud hidden
 nohud_tests=(sky_clouds sky_day head_camera town_view held_item held_block held_view eat_swing)
 # README captures share framing settings and a seed. The town panorama needs far, tall terrain.
 aesthetic_tests=(aesthetic_town aesthetic_particles)
+# shot tools touring the world (view_home: a dozen shots, each settling its streamed terrain): little fog, no hud, and
+#   time past the software default (200s killed it before its last shot)
+tour_tests=(view_home)
 # tests that need the same world every run (picture comparisons, movement and the two-process network pair);
 # seed 666, zox_tst_seed overrides it
 # two processes: each runs with its <name>_client beside it (a second game, its own log), both must pass; they meet on
@@ -347,6 +351,10 @@ run_game() {
                 seconds=750     # past its own timeout (240s, timescale 3): its stall check says why first
             fi
         fi
+    fi
+    if [[ " ${tour_tests[*]} " == *" ${tst} "* ]]; then
+        test_args+=(--fog 0.025 --nohud --nouis)
+        seconds=$(( timeout_seconds > 600 ? timeout_seconds : 600 ))
     fi
     if [[ ${gdb} == "1" ]]; then
         debugger=(gdb -q -batch -ex "handle SIGPIPE nostop" -ex run -ex bt --args)
@@ -601,7 +609,8 @@ list_tsts() {
         local owners="$(module_owners "$module_name")"
         owners=${owners//$'\n'/ }
         grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
-            awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "headless" { print $2 }'
+            awk -v owners="$owners" 'index(" " owners " ", " " $1 " ") && $3 == "headless" { print $2 }' |
+            grep -vxF -f <(grep -aoP "\[tst\] perf: \K\S+" "${log_dir}/list.log"; echo)
         if (( ! module_has_app_tests )); then
             return 0
         fi
@@ -621,6 +630,7 @@ list_tsts() {
         local module owners
         grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log" |
             grep -vxF -f <(
+                grep -aoP "\[tst\] perf: \K\S+" "${log_dir}/list.log"
                 grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
                     awk '$3 == "headless" { print $2 }'
                 for module in "${verified_modules[@]}"; do

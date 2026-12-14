@@ -42,6 +42,17 @@ byte initialize_sdl_audio(uint sample_rate) {
     return EXIT_SUCCESS;
 }
 
+// silent while the app's away (backgrounded, a headset taken off or its session stopped), playing again on return
+void zox_audio_pause(byte paused) {
+    if (zox_audio_stream) {
+        if (paused) {
+            SDL_PauseAudioStreamDevice(zox_audio_stream);
+        } else {
+            SDL_ResumeAudioStreamDevice(zox_audio_stream);
+        }
+    }
+}
+
 void zox_dispose_audio() {
     if (zox_audio_stream) {
         SDL_DestroyAudioStream(zox_audio_stream);
@@ -79,6 +90,12 @@ byte initialize_sdl_audio(uint sample_rate) {
     }
     SDL_PauseAudioDevice(zox_audio_device, 0);
     return EXIT_SUCCESS;
+}
+
+void zox_audio_pause(byte paused) {
+    if (zox_audio_device) {
+        SDL_PauseAudioDevice(zox_audio_device, paused);
+    }
 }
 
 void zox_dispose_audio() {

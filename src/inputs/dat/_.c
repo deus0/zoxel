@@ -12,6 +12,9 @@
 char zox_text_typed[64];
 // an input field is focused: the app turns text input on (SDL3 sends no text events without it)
 byte zox_text_input_wanted = 0;
+// its screen rect (left, right, bottom, top: pixels from the bottom left), the platform's keyboard (an IME) placed by
+//  it; zero for none (a 3D field)
+int4 zox_text_input_area = { 0 };
 
 static inline void add_text_typed(const char* text) {
     strncat(zox_text_typed, text, sizeof(zox_text_typed) - strlen(zox_text_typed) - 1);

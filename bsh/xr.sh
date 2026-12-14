@@ -218,6 +218,15 @@ if ! grep -q 'com.oculus.intent.category.VR' "${manifest_path}"; then
         "${manifest_path}"
 fi
 
+# the controllers optional: hand tracking supported (a headset asked for its controllers before)
+if ! grep -q 'oculus.software.handtracking' "${manifest_path}"; then
+    sed -i \
+        '/<application/i\
+    <uses-permission android:name="com.oculus.permission.HAND_TRACKING" />\
+    <uses-feature android:name="oculus.software.handtracking" android:required="false" />' \
+        "${manifest_path}"
+fi
+
 echo "- OpenXR manifest configured"
 
 # would be good if we can

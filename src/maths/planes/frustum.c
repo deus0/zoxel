@@ -22,6 +22,21 @@ static inline byte is_sphere_in_frustum(const plane* planes, float3 center, floa
     return 1;
 }
 
+// a view projection's 6 planes, normals in (as is_sphere_in_frustum's): its clip space's edges (x, y, z within w), a
+//  point times it (row vectors, the model then it) in clip space
+static inline void planes_from_view_projection(float4x4 m, plane* planes) {
+    const float4 w = { m.x.w, m.y.w, m.z.w, m.w.w };
+    const float4 axes[3] = { { m.x.x, m.y.x, m.z.x, m.w.x }, { m.x.y, m.y.y, m.z.y, m.w.y }, { m.x.z, m.y.z, m.z.z, m.w.z } };
+    for (int i = 0; i < 6; i++) {
+        const float sign = i % 2 ? -1 : 1;
+        const float4 a = axes[i / 2];
+        const float3 normal = { w.x + sign * a.x, w.y + sign * a.y, w.z + sign * a.z };
+        const float length = float3_length(normal);
+        const float inverse = length > 0 ? 1 / length : 0;
+        planes[i] = (plane) { float3_scale(normal, inverse), -(w.w + sign * a.w) * inverse };
+    }
+}
+
 // checks if any part of bounds is inside 6 planes
 
 byte is_in_frustum(const plane *planes, bounds b, byte inwards) {

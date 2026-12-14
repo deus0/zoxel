@@ -38,7 +38,8 @@ static inline void update_layout3_recursive(
         child_canvas_position.x += zox_getv(e, LayoutPosition).x + parent_size.x * (anchor.x - 0.5f);
         child_canvas_position.y += zox_getv(e, LayoutPosition).y + parent_size.y * (anchor.y - 0.5f);
         if (zox_has(e, Position2)) {
-            zox_setv(e, Position2, child_canvas_position);
+            // as a 2D element's, a share of its canvas off its centre: a ray picks it by it (element_raycast_system)
+            zox_setv(e, Position2, float2_divide(child_canvas_position, canvas_sizef));
         }
     }
     if (zox_has(e, LayoutPosition) &&

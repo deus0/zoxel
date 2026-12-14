@@ -968,6 +968,21 @@ EOF
     echo "+ Release signing configured"
 fi
 
+# a release with tests debuggable: its native code as optimised, run-as reaches its control pipe (doc/howto/playtest.md)
+if [[ "${profile}" == "release" && "${tests}" == "1" ]]; then
+    cat >> "${staging_path}/app/build.gradle" <<EOF
+
+android {
+    buildTypes {
+        release {
+            debuggable true
+        }
+    }
+}
+EOF
+    echo "+ Release debuggable [tests]"
+fi
+
 
 # ============================================================
 # Gradle environment

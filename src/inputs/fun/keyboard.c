@@ -68,3 +68,16 @@ byte keyboard_is_any_input(ecs* world, entity keyboard) {
     }
     return 0;
 }
+
+// the keys pressed this frame taken (a focused text field's): systems after it see them held, not pressed
+void keyboard_take_keys(ecs* world, entity keyboard) {
+    iter it = zox_children(world, keyboard);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity key = it.entities[i];
+            if (zox_has(key, ZeviceButton) && devices_get_pressed_this_frame(zox_getv(key, ZeviceButton))) {
+                devices_set_pressed_this_frame(&zox_getm(key, ZeviceButton)->value, 0);
+            }
+        }
+    }
+}

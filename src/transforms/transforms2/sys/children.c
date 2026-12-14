@@ -1,3 +1,7 @@
+// a 3D ui element (LocalPosition3D): its Position2 is layout3's, its canvas3 share, not its parent's (an xr dialogue's
+//  choices were all at its footer's middle, a ray flickered between them)
+byte transform2_is3D(ecs* world, entity e);     // transforms3/fun/_.c
+
 static inline void set_position_rotation_scale2_recursive(
     ecs* world,
     entity e,
@@ -12,7 +16,8 @@ static inline void set_position_rotation_scale2_recursive(
     }
     #endif
     if (zox_has(e, DisableTransform) ||
-        zox_has(e, DisableParentTransform))
+        zox_has(e, DisableParentTransform) ||
+        transform2_is3D(world, e))
     {
         return;
     }

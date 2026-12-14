@@ -76,7 +76,10 @@ void zox_tst_progress(double value) {
 
 // Logs and counts a failure when cond is false
 
-void zox_tst_add(
+// adds a test, from the source it's in (its outputs' folder, zox_tst_folder)
+#define zox_tst_add(...) zox_tst_add_from(__FILE__, __VA_ARGS__)
+void zox_tst_add_from(
+    const char* file,
     const char* name,
     byte (*ready)(ecs* world),
     void (*check)(ecs* world),
@@ -88,8 +91,22 @@ void zox_tst_add(
     }
     // named fields: a field added to zox_tst shifted the module into full (every module suite found no tests)
     zox_tsts[zox_tsts_count] = (zox_tst) { .name = name, .ready = ready, .check = check, .timeout = timeout,
-        .module = zox_tst_world ? ecs_get_scope(zox_tst_world) : 0 };
+        .module = zox_tst_world ? ecs_get_scope(zox_tst_world) : 0, .file = file };
     zox_tsts_count++;
+}
+
+// the folder of a test's outputs under tst/: a game test's in gam/<game>/tst/<folder>/ that folder (models, maps), else
+//  its module's name (models, npcs); tst/<folder>/<test>/ (zox_tst_path)
+const char* zox_tst_folder(const zox_tst* t) {
+    static char folder[64];
+    const char* tst = t->file && strstr(t->file, "gam/") ? strstr(t->file, "/tst/") : NULL;
+    const char* end = tst ? strchr(tst + 5, '/') : NULL;
+    if (end && end - (tst + 5) < (int) sizeof(folder)) {
+        snprintf(folder, sizeof(folder), "%.*s", (int) (end - (tst + 5)), tst + 5);
+        return folder;
+    }
+    const char* module = t->module && zox_tst_world ? ecs_get_name(zox_tst_world, t->module) : NULL;
+    return module ? module : "other";
 }
 
 // Makes a test a game test: it plays as a player would (input, a whole game), slow and broad, so it's listed apart
@@ -115,6 +132,24 @@ void zox_tst_set_tool(const char* name) {
         }
     }
     zox_loge("[tst] can't make a tool, no test [%s]", name);
+}
+
+// Makes a test a perf test: it measures, logging its numbers with zox_tst_perf; listed ("[tst] perf: <name>") for
+//  bsh/perf.sh, which runs them all and reports each number against its last (doc/stats/perf.md); kept out of a
+//  full run (bsh/tst.sh all): timings are flaky on shared servers
+void zox_tst_set_perf(const char* name) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (strcmp(zox_tsts[i].name, name) == 0) {
+            zox_tsts[i].perf = 1;
+            return;
+        }
+    }
+    zox_loge("[tst] can't make a perf test, no test [%s]", name);
+}
+
+// A perf test's number for the report (bsh/perf.sh), lower is better: "[tst] [perf] <test> <what> [<value>] <unit>"
+void zox_tst_perf(const char* what, double value, const char* unit) {
+    zox_log("[tst] [perf] %s %s [%.3f] %s", zox_tst_active ? zox_tst_active->name : "none", what, value, unit);
 }
 
 // Gives a test a setup if it has none of its own: a module build's fixture, for tests a full app boots for
@@ -248,7 +283,9 @@ void zox_tst_update(ecs* world) {
         return;
     }
     if (zox_tst_active->ready(world) && !zox_tst_active->exits) {
-        zox_tst_active->check(world);
+        if (zox_tst_active->check) {    // a tool can have none: nothing to check
+            zox_tst_active->check(world);
+        }
         zox_tst_end("");
         return;
     }
@@ -298,6 +335,9 @@ void zox_tst_start() {
     for (int i = 0; i < zox_tsts_count; i++) {
         const char* kind = zox_tsts[i].tool ? "tool" : zox_tsts[i].game ? "game" : "test";
         zox_log("[tst] %s: %s", kind, zox_tsts[i].name);
+        if (zox_tsts[i].perf) {
+            zox_log("[tst] perf: %s", zox_tsts[i].name);
+        }
         zox_log("[tst] module-test: %s %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
             zox_tsts[i].name, zox_tsts[i].tool ? "tool" : zox_tsts[i].game ? "game" : zox_tsts[i].full ? "full" :
             zox_tsts[i].app ? "app" : "headless");

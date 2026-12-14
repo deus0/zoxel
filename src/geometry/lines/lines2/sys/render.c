@@ -6,7 +6,9 @@ uint line2d_ui_total = 0;
 // cache camera?? todo: refactor!
 void line2D_render_iteration(iter *it, byte is_element_line) {
     byte dbg_log = 0;
-    float depth_per_layer = zox_depth_per_layer;
+    // an element's line at its layer's ui depth (rendering2 render_ui.c steps 3 a layer): at 1 a step, a line over a
+    //  window's body was drawn under it (the nodegraph view's links)
+    float depth_per_layer = is_element_line ? 3 * zox_depth_per_layer : zox_depth_per_layer;
     float depth_begin = depth_per_layer;
     byte clipped = 0;
     // gl settings

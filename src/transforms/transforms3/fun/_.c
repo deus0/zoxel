@@ -17,3 +17,8 @@ void set_position_from_parents(ecs *world, entity parent, float3 *position, floa
     float4_rotate_float3_p(parent_rotation, position);
     float3_add_float3_p(position, parent_position);
 }
+
+// a 3D ui element, left out of the 2D hierarchy (transforms2/sys/children.c)
+byte transform2_is3D(ecs* world, entity e) {
+    return zox_has(e, LocalPosition3D);
+}

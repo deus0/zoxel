@@ -59,9 +59,10 @@ echo ""
 echo "| test | screenshot | diff | noise opengl | noise vulkan |"
 echo "|---|---|---|---|---|"
 for tst in "${tests[@]}"; do
-    for gl_shot in tst/compare/opengl/${tst}*.bmp; do
+    # a test's shots: tst/compare/<backend>/<module>/<test>/*.bmp (zox_tst_path)
+    for gl_shot in $(find tst/compare/opengl -path "*/${tst}/*.bmp" 2>/dev/null | sort); do
         [[ -f "${gl_shot}" ]] || continue
-        local_name="$(basename "${gl_shot}")"
+        local_name="${gl_shot#tst/compare/opengl/}"
         vk_shot="tst/compare/vulkan/${local_name}"
         if [[ ! -f "${vk_shot}" ]]; then
             echo "| ${tst} | ${local_name} | no vulkan shot | | |"

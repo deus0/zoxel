@@ -1,7 +1,7 @@
 #pragma once
 
 extern ecs_entity_t zoxp_dbg_begin, zoxp_begin, zoxp_spawn, zoxp_octree_write, zoxp_octree_read;
-extern ecs_entity_t zoxp_pre_physics, zoxp_physics, zoxp_trails, zoxp_layouts, zoxp_transform_hierarchy;
+extern ecs_entity_t zoxp_pre_physics, zoxp_physics, zoxp_trails, zoxp_layouts, zoxp_bodies, zoxp_transform_hierarchy;
 extern ecs_entity_t zoxp_billboards, zoxp_transform_end, zoxp_cameras, zoxp_gpu_upload, zoxp_render;
 extern ecs_entity_t zoxp_pre_end, zoxp_end, zoxp_post_end, zoxp_dbg_end;
 
@@ -95,6 +95,8 @@ entity zoxp_trails;
 // Layout -> Local Space
 //entity zoxp_transform_sync;
 entity zoxp_layouts;
+// Bodies: bones as bodies on their joints, after every pose (physics bones/sys/bodies.c)
+entity zoxp_bodies;
 // Hierarchy, Local -> World Space
 //entity zoxp_transform_sync3;
 entity zoxp_transform_hierarchy;
@@ -128,12 +130,14 @@ void initialize_zox_phases(ecs* world) {
     zox_phase_after(zoxp_pre_physics, zoxp_octree_read);
     zox_phase_after(zoxp_physics, zoxp_pre_physics);
     // the transform chain, each step multi threaded, a barrier before each: physics -> trails -> layouts ->
-    //  hierarchy -> billboards -> matrices, each reads what the step before wrote
+    //  bodies -> hierarchy -> billboards -> matrices, each reads what the step before wrote
     const entity trails_sync = zox_phase_barrier(world, "zoxp_trails_sync", zoxp_physics);
     zox_phase_after(zoxp_trails, trails_sync);
     const entity layouts_sync = zox_phase_barrier(world, "zoxp_layouts_sync", zoxp_trails);
     zox_phase_after(zoxp_layouts, layouts_sync);
-    const entity hierarchy_sync = zox_phase_barrier(world, "zoxp_hierarchy_sync", zoxp_layouts);
+    const entity bodies_sync = zox_phase_barrier(world, "zoxp_bodies_sync", zoxp_layouts);
+    zox_phase_after(zoxp_bodies, bodies_sync);
+    const entity hierarchy_sync = zox_phase_barrier(world, "zoxp_hierarchy_sync", zoxp_bodies);
     zox_phase_after(zoxp_transform_hierarchy, hierarchy_sync);
     const entity billboards_sync = zox_phase_barrier(world, "zoxp_billboards_sync", zoxp_transform_hierarchy);
     zox_phase_after(zoxp_billboards, billboards_sync);

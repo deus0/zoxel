@@ -28,7 +28,9 @@ typedef struct zox_tst {
     byte tool;      // a capture to look at (bsh/tool.sh), not a check: run by name, in no suite
     byte app;
     byte full;      // an app test the full game's shards keep, though its module's own suite runs the rest
+    byte perf;      // measures: its numbers (zox_tst_perf) reported by bsh/perf.sh, it still runs in its suite
     ecs_entity_t module;
+    const char* file;   // the source it's added in (zox_tst_add's __FILE__): a game test's folder (zox_tst_folder)
 } zox_tst;
 extern ecs* zox_tst_world;
 extern zox_tst* zox_tst_active;

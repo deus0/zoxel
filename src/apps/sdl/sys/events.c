@@ -1,6 +1,23 @@
 // todo: link sdl app events to sub systems
 //  TODO: Use event's window to fetch the entity properly
 
+// text input on while an input field is focused (input_field_system takes its typing): the platform's keyboard
+//  shown at it (android's IME), none on desktops; placed again when the focus moves to another field
+static inline void sdl_text_input_follow(SDL_Window* window) {
+    static int4 area;
+    if (zox_text_input_wanted && !int4_equals(area, zox_text_input_area)) {
+        area = zox_text_input_area;
+        zox_sdl_set_text_input_area(window, area);
+    }
+    if (zox_text_input_wanted != zox_sdl_text_input_active(window)) {
+        if (zox_text_input_wanted) {
+            zox_sdl_start_text_input(window);
+        } else {
+            zox_sdl_stop_text_input(window);
+        }
+    }
+}
+
 void sdl_events_system(iter* it) {
     zox_sys_on_begin();
 #if defined(zox_android) && defined(zox_tests)
@@ -15,14 +32,7 @@ void sdl_events_system(iter* it) {
         return;
     }
     const SDLWindow* sdl_window = zox_get(e, SDLWindow);
-    // text input on while an input field is focused (input_field_system takes its typing)
-    if (zox_text_input_wanted != zox_sdl_text_input_active(sdl_window->value)) {
-        if (zox_text_input_wanted) {
-            zox_sdl_start_text_input(sdl_window->value);
-        } else {
-            zox_sdl_stop_text_input(sdl_window->value);
-        }
-    }
+    sdl_text_input_follow(sdl_window->value);
     SDL_PumpEvents();
     SDL_Event event = { 0 };
     sbyte mouse_focus = -1;
@@ -106,6 +116,7 @@ void sdl_events_system(iter* it) {
             zox_sdl_vulkan_found(zox_getv(e, SDLWindow));
 #endif
             opengl_restore_resources(world);
+            zox_audio_pause(0);
             if (dbg_log) {
                 zox_log("App Restored [%s]", zox_getn(e));
             }
@@ -114,6 +125,7 @@ void sdl_events_system(iter* it) {
         ) {
             mouse_focus = 0;
             opengl_dispose_resources(world);
+            zox_audio_pause(1);
             if (!background) {
             }
             if (dbg_log) {
