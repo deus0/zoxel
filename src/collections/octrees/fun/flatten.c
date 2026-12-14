@@ -18,24 +18,13 @@ static inline uint flat_node_children(uint node) {
     return node >> 8;
 }
 
-static uint flatten_octree_count(const void* node, size_t stride, size_t type_offset) {
-    uint count = 1;
-    const void* kids = octree_children(node, type_offset);
-    if (kids) {
-        for (byte i = 0; i < octree_length; i++) {
-            count += flatten_octree_count(octree_child((void*) kids, i, stride), stride, type_offset);
-        }
-    }
-    return count;
-}
-
 // returns the node count, the nodes malloced into *out (free them), 0 on failure
 uint flatten_octree(const void* root, size_t stride, size_t type_offset, byte max_values, uint** out) {
     *out = NULL;
     if (!root) {
         return 0;
     }
-    const uint count = flatten_octree_count(root, stride, type_offset);
+    const uint count = octree_count_nodes(root, stride, type_offset);
     if (count > zox_flat_node_children_max) {
         zox_loge("[flatten_octree] [%u] nodes, more than a flat node can index", count);
         return 0;
@@ -60,7 +49,7 @@ uint flatten_octree(const void* root, size_t stride, size_t type_offset, byte ma
                 order[next++] = octree_child((void*) kids, k, stride);
             }
         }
-        const byte value = *(const byte*) ((const char*) node + octree_value_offset);
+        const byte value = octree_value(node);
         nodes[i] = (uint) value | (children << 8);
     }
     free(order);

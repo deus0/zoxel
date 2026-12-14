@@ -7,6 +7,26 @@
 
 #define octree_value_offset sizeof(void*)
 
+// a node's value, at octree_value_offset in every node type
+static inline byte octree_value(const void* node) {
+    return *(const byte*)((const char*) node + octree_value_offset);
+}
+
+static inline void octree_set_value(void* node, byte value) {
+    *(byte*)((char*) node + octree_value_offset) = value;
+}
+
+// a child's position one depth down: its parent's doubled, plus its octree_positions offset
+static inline byte3 octree_child_position(byte3 parent, byte index) {
+    const byte3 o = octree_positions[index];
+    return (byte3) { parent.x * 2 + o.x, parent.y * 2 + o.y, parent.z * 2 + o.z };
+}
+
+static inline int3 octree_child_position_int3(int3 parent, byte index) {
+    const byte3 o = octree_positions[index];
+    return (int3) { parent.x * 2 + o.x, parent.y * 2 + o.y, parent.z * 2 + o.z };
+}
+
 static inline byte octree_is_linked(
     const void* node,
     size_t type_offset)
@@ -54,7 +74,7 @@ static inline void octree_create(
     byte value)
 {
     memset(node, 0, stride);
-    *(byte*)((char*) node + octree_value_offset) = value;
+    octree_set_value(node, value);
 }
 
 // allocates 8 children with value, node must be closed (not open or linked)
@@ -111,8 +131,7 @@ static inline void octree_close(
     size_t type_offset)
 {
     octree_collapse(node, stride, type_offset);
-    byte value = *(byte*)((char*) node + octree_value_offset);
-    octree_create(node, stride, value);
+    octree_create(node, stride, octree_value(node));
 }
 
 // deep copy, links are dropped: an entity lives in one place, the clone keeps the voxel value

@@ -2,5 +2,6 @@
 #include "base.c"
 #include "root.c"
 #include "tree.c"
+#include "debug.c"
 #include "flatten.c"
 #include "size.c"

@@ -4,13 +4,12 @@
 static inline byte get_octree_max_value(
     const void* node,
     size_t stride,
-    size_t value_offset,
     size_t type_offset)
 {
     if (!node) {
         return 0;
     }
-    byte max = *(const byte*)((const char*) node + value_offset);
+    byte max = octree_value(node);
     void* children = octree_children(node, type_offset);
     if (!children) {
         return max;
@@ -19,7 +18,6 @@ static inline byte get_octree_max_value(
         byte child_max = get_octree_max_value(
             octree_child(children, i, stride),
             stride,
-            value_offset,
             type_offset);
         if (child_max > max) {
             max = child_max;
@@ -32,7 +30,6 @@ static inline byte get_octree_max_value(
 static inline byte collapse_octree_branch(
     void* node,
     size_t stride,
-    size_t value_offset,
     size_t type_offset)
 {
     if (!node) {
@@ -42,18 +39,18 @@ static inline byte collapse_octree_branch(
     if (!kids) {
         return 0;
     }
-    byte first_value = *(byte*)((char*) kids + value_offset);
+    byte first_value = octree_value(kids);
     for (byte i = 0; i < octree_length; i++) {
         void* child = octree_child(kids, i, stride);
         // NOTE: a link or children both use ptr, so any ptr blocks the collapse
         if (*(void**) child ||
             octree_is_linked(child, type_offset) ||
-            *(byte*)((char*) child + value_offset) != first_value)
+            octree_value(child) != first_value)
         {
             return 0;
         }
     }
-    *(byte*)((char*) node + value_offset) = first_value;
+    octree_set_value(node, first_value);
     zox_free(kids);
     *(void**) node = NULL;
     return 1;
@@ -63,7 +60,6 @@ static inline byte collapse_octree_branch(
 static inline byte reduce_octree_node(
     void* node,
     size_t stride,
-    size_t value_offset,
     size_t type_offset)
 {
     if (!node) {
@@ -77,27 +73,24 @@ static inline byte reduce_octree_node(
         reduce_octree_node(
             octree_child(kids, i, stride),
             stride,
-            value_offset,
             type_offset);
     }
     return collapse_octree_branch(
         node,
         stride,
-        value_offset,
         type_offset);
 }
 
 static inline byte is_in_octree(
     const void* node,
     size_t stride,
-    size_t value_offset,
     size_t type_offset,
     byte check)
 {
     if (!node) {
         return 0;
     }
-    if (*(const byte*)((const char*) node + value_offset) == check) {
+    if (octree_value(node) == check) {
         return 1;
     }
     void* children = octree_children(node, type_offset);
@@ -108,7 +101,6 @@ static inline byte is_in_octree(
         if (is_in_octree(
             octree_child(children, i, stride),
             stride,
-            value_offset,
             type_offset,
             check))
         {
@@ -123,14 +115,13 @@ static inline byte is_in_octree(
 static inline byte octree_children_mode(
     void* kids,
     size_t stride,
-    size_t value_offset,
     byte skip_air)
 {
     byte child_values[octree_length];
     byte child_counts[octree_length] = { 0 };
     byte child_count = 0;
     for (byte i = 0; i < octree_length; i++) {
-        byte value = *(byte*)((char*) octree_child(kids, i, stride) + value_offset);
+        byte value = octree_value(octree_child(kids, i, stride));
         byte j;
         for (j = 0; j < child_count; j++) {
             if (child_values[j] == value) {
@@ -160,7 +151,6 @@ static inline byte octree_children_mode(
 static inline void optimize_octree_node(
     void* node,
     size_t stride,
-    size_t value_offset,
     size_t type_offset,
     byte skip_air)
 {
@@ -175,19 +165,16 @@ static inline void optimize_octree_node(
         optimize_octree_node(
             octree_child(kids, i, stride),
             stride,
-            value_offset,
             type_offset,
             skip_air);
     }
-    *(byte*)((char*) node + value_offset) =
-        octree_children_mode(kids, stride, value_offset, skip_air);
+    octree_set_value(node, octree_children_mode(kids, stride, skip_air));
 }
 
 // optimize + reduce in one bottom up pass, returns 1 if node itself collapsed
 static inline byte optimize_reduce_octree_node(
     void* node,
     size_t stride,
-    size_t value_offset,
     size_t type_offset,
     byte skip_air)
 {
@@ -202,16 +189,13 @@ static inline byte optimize_reduce_octree_node(
         optimize_reduce_octree_node(
             octree_child(kids, i, stride),
             stride,
-            value_offset,
             type_offset,
             skip_air);
     }
-    *(byte*)((char*) node + value_offset) =
-        octree_children_mode(kids, stride, value_offset, skip_air);
+    octree_set_value(node, octree_children_mode(kids, stride, skip_air));
     return collapse_octree_branch(
         node,
         stride,
-        value_offset,
         type_offset);
 }
 
@@ -219,7 +203,6 @@ static inline byte optimize_reduce_octree_node(
 static inline void reduce_to_max_octree_node(
     void* node,
     size_t stride,
-    size_t value_offset,
     size_t type_offset)
 {
     if (!node) {
@@ -235,20 +218,18 @@ static inline void reduce_to_max_octree_node(
         reduce_to_max_octree_node(
             child,
             stride,
-            value_offset,
             type_offset);
-        byte value = *(byte*)((char*) child + value_offset);
+        byte value = octree_value(child);
         if (value > max_value) {
             max_value = value;
         }
     }
-    *(byte*)((char*) node + value_offset) = max_value;
+    octree_set_value(node, max_value);
 }
 
 static inline void get_octree_bounds_node(
     const void* node,
     size_t stride,
-    size_t value_offset,
     size_t type_offset,
     byte3 position,
     byte size,
@@ -257,7 +238,7 @@ static inline void get_octree_bounds_node(
     if (!node) {
         return;
     }
-    byte value = *(const byte*)((const char*) node + value_offset);
+    byte value = octree_value(node);
     void* children = octree_children(node, type_offset);
     // Solid leaf fills entire region
     if (!children) {
@@ -279,7 +260,6 @@ static inline void get_octree_bounds_node(
         get_octree_bounds_node(
             octree_child(children, i, stride),
             stride,
-            value_offset,
             type_offset,
             child_position,
             half,
@@ -291,17 +271,48 @@ static inline byte3 get_octree_bounds(
     const void* node,
     byte depth,
     size_t stride,
-    size_t value_offset,
     size_t type_offset)
 {
     byte3 bounds = byte3_zero;
     get_octree_bounds_node(
         node,
         stride,
-        value_offset,
         type_offset,
         byte3_zero,
         (byte)(1 << depth),
         &bounds);
     return bounds;
+}
+
+// copies src's values at target_depth into dst, opening dst's root first if src has children (clone_vox_system)
+//  - depth: the depth the nodes are at, 0 for roots
+static inline void octree_clone_at_depth(
+    void* dst,
+    const void* src,
+    size_t stride,
+    size_t type_offset,
+    byte target_depth,
+    byte depth)
+{
+    if (target_depth > 0 && depth == target_depth - 1 && octree_children(src, type_offset)) {
+        open_octree_node(dst, 1, byte3_zero, stride, type_offset);
+    }
+    if (depth == target_depth) {
+        octree_set_value(dst, octree_value(src));
+        return;
+    }
+    void* src_kids = octree_children(src, type_offset);
+    void* dst_kids = octree_children(dst, type_offset);
+    if (!src_kids || !dst_kids) {
+        return;
+    }
+    for (byte i = 0; i < octree_length; i++) {
+        octree_clone_at_depth(
+            octree_child(dst_kids, i, stride),
+            octree_child(src_kids, i, stride),
+            stride,
+            type_offset,
+            target_depth,
+            depth + 1);
+    }
 }

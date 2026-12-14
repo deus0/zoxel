@@ -9,20 +9,14 @@ typedef struct {
     byte value;
 } BoneNode;
 
-zoxc_octree_basic(BoneNode, byte, 0);
-create_octree_setters(BoneNode);
-create_octree_accessors(BoneNode);
-create_octree_reducer(BoneNode);
+zoxc_octree_basic(BoneNode, 0);
 create_octree_optimizer(BoneNode, 1);
 // an optional voxel volume, 1 inside and 0 outside; apparel uses it for its cloth shell and enclosed empty space
 typedef struct {
     void* ptr;
     byte value;
 } MaskOctree;
-zoxc_octree_basic(MaskOctree, byte, 0);
-create_octree_setters(MaskOctree);
-create_octree_accessors(MaskOctree);
-create_octree_reducer(MaskOctree);
+zoxc_octree_basic(MaskOctree, 0);
 create_octree_optimizer(MaskOctree, 1);
 zoxc_arrayd(CombineOver, byte);     // 1 if the entry covers what's under it (clothes, anchor over)
 zoxc_arrayd(CombineBones, byte);    // an entry's bone index

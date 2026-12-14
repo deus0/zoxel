@@ -29,12 +29,7 @@ byte is_adjacent_all_solid(
     byte direction,
     byte depth)
 {
-    const VoxelNode* adjacent_node = get_adjacentn_VoxelNode(
-        neighbors,
-        node,
-        position,
-        depth,
-        direction);
+    const VoxelNode* adjacent_node = get_neighbor_VoxelNode(node, neighbors, direction, int3_to_byte3(position), depth);
     if (!adjacent_node) {
         return edge;
     }
@@ -78,7 +73,7 @@ static void fill_vox_pyramid(vox_pyramid* pyramid, const VoxelNode* node, byte d
     if (has_children_VoxelNode(node)) {
         const VoxelNode* kids = get_children_VoxelNode(node);
         for (byte i = 0; i < octree_length; i++) {
-            const int3 child_position = int3_add(int3_multiply_int(position, 2), byte3_to_int3(octree_positions[i]));
+            const int3 child_position = octree_child_position_int3(position, i);
             fill_vox_pyramid(pyramid, &kids[i], depth + 1, child_position);
         }
         return;

@@ -1,16 +1,9 @@
 zox_tag(SunnyChunk);
 zox_tag(BottomChunk);
-zoxc_octree_basic(LightOctree, byte, darklight);
-zoxc_octree_basic(BlockLightOctree, byte, darklight);  // blocks' light (dat/_.c), under the same LightLock
+zoxc_octree_basic(LightOctree, darklight);
+zoxc_octree_basic(BlockLightOctree, darklight);  // blocks' light (dat/_.c), under the same LightLock
 
-create_octree_setters(LightOctree);
-create_octree_accessors(LightOctree);
-create_octree_get_nearby(LightOctree);
-create_octree_get_nearby_max(LightOctree);
-create_octree_reducer(LightOctree);
 create_octree_optimizer(LightOctree, 0);
-create_optimize_by_max(LightOctree);
-create_node_neighbor(LightOctree);
 zoxc_byte(LightOctreeDepth);
 zoxc_state(LightOctreeDirty);
 

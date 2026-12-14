@@ -5,15 +5,10 @@ typedef enum {
     OCTREE_WALK_OPEN    // allocate missing children
 } octree_walk_mode;
 
-typedef void (*octree_open_hook) (
-    void *parent,
-    void *children,
-    size_t stride,
-    void *user);
-
 // walks from node to target_depth at position
 //  - STOP: returns the deepest existing node (a closed or linked node above target_depth)
 //  - OPEN: allocates missing children down to target_depth, NULL if a link is in the way
+//      - inherit: new children take their parent's value, else 0
 static inline void *walk_octree(
     void *node,
     byte target_depth,
@@ -21,8 +16,7 @@ static inline void *walk_octree(
     size_t stride,
     size_t type_offset,
     octree_walk_mode mode,
-    octree_open_hook hook,
-    void *hook_user)
+    byte inherit)
 {
     if (!node) {
         return NULL;
@@ -45,18 +39,11 @@ static inline void *walk_octree(
                 return node;
             }
             // NOTE: can't open through a link, unlink it first
-            if (octree_is_linked(node, type_offset)) {
+            if (octree_is_linked(node, type_offset) ||
+                !octree_open(node, stride, inherit ? octree_value(node) : 0)) {
                 return NULL;
             }
-            children = zox_malloc(stride * octree_length);
-            if (!children) {
-                return NULL;
-            }
-            memset(children, 0, stride * octree_length);
-            *(void **) node = children;
-            if (hook) {
-                hook(node, children, stride, hook_user);
-            }
+            children = *(void **) node;
         }
         byte shift = target_depth - depth - 1;
         byte index = byte3_octree_array_index((byte3){
@@ -82,46 +69,7 @@ static inline const void *get_octree(
     size_t stride,
     size_t type_offset)
 {
-    return walk_octree(
-        (void *)node,
-        target_depth,
-        position,
-        stride,
-        type_offset,
-        OCTREE_WALK_STOP,
-        NULL,
-        NULL);
-}
-
-static inline void* get_octree_mut(
-    void *node,
-    byte target_depth,
-    byte3 position,
-    size_t stride,
-    size_t type_offset)
-{
-    return walk_octree(
-        node,
-        target_depth,
-        position,
-        stride,
-        type_offset,
-        OCTREE_WALK_STOP,
-        NULL,
-        NULL);
-}
-
-static inline void inherit_parent_value(
-    void *parent,
-    void *children,
-    size_t stride,
-    void *user)
-{
-    size_t value_offset = (size_t)user;
-    byte value = *(byte *)((char *)parent + value_offset);
-    for (byte i = 0; i < 8; i++) {
-        *(byte *)((char *)children + i *stride + value_offset) = value;
-    }
+    return walk_octree((void *) node, target_depth, position, stride, type_offset, OCTREE_WALK_STOP, 0);
 }
 
 static inline void *open_octree_node(
@@ -129,41 +77,24 @@ static inline void *open_octree_node(
     byte target_depth,
     byte3 position,
     size_t stride,
-    size_t value_offset,
     size_t type_offset)
 {
-    return walk_octree(
-        node,
-        target_depth,
-        position,
-        stride,
-        type_offset,
-        OCTREE_WALK_OPEN,
-        inherit_parent_value,
-        (void *)value_offset);
+    return walk_octree(node, target_depth, position, stride, type_offset, OCTREE_WALK_OPEN, 1);
 }
 
-static inline void *set_octree_value2(
+// opens down to target_depth and sets value there, inherit: new children take their parent's value (else 0)
+static inline void *set_octree_value(
     void *node,
     byte target_depth,
     byte3 position,
     byte value,
-    byte inherit_parent_value_flag,
+    byte inherit,
     size_t stride,
-    size_t value_offset,
     size_t type_offset)
 {
-    node = walk_octree(
-        node,
-        target_depth,
-        position,
-        stride,
-        type_offset,
-        OCTREE_WALK_OPEN,
-        inherit_parent_value_flag ? inherit_parent_value : NULL,
-        (void *)value_offset);
+    node = walk_octree(node, target_depth, position, stride, type_offset, OCTREE_WALK_OPEN, inherit);
     if (node) {
-        *(byte *)((char *)node + value_offset) = value;
+        octree_set_value(node, value);
     }
     return node;
 }
@@ -173,22 +104,10 @@ static inline byte get_octree_value(
     byte target_depth,
     byte3 position,
     size_t stride,
-    size_t value_offset,
     size_t type_offset)
 {
-    node = walk_octree(
-        (void *)node,
-        target_depth,
-        position,
-        stride,
-        type_offset,
-        OCTREE_WALK_STOP,
-        NULL,
-        NULL);
-    if (!node) {
-        return 0;
-    }
-    return *(const byte *)((const char *)node + value_offset);
+    node = get_octree(node, target_depth, position, stride, type_offset);
+    return node ? octree_value(node) : 0;
 }
 
 static inline byte3 byte3_offset_wrap(
@@ -234,13 +153,11 @@ static inline byte3 byte3_offset_wrap(
     };
 }
 
-// NOTE: Gets voxel from neighbouring chunk if position crosses boundary
-
-// the max value of a node's leaves, an open node's own value is stale (set when it split), only its leaves count
+// the min value of a node's leaves, an open node's own value is stale (set when it split), only its leaves count
 static inline void octree_leaf_min(const void* node, size_t stride, size_t type_offset, byte* min) {
     const void* children = octree_children(node, type_offset);
     if (!children) {
-        const byte value = *(const byte*)((const char*) node + octree_value_offset);
+        const byte value = octree_value(node);
         *min = value < *min ? value : *min;
         return;
     }
@@ -254,7 +171,7 @@ static inline void octree_leaf_sum_above(const void* node, size_t stride, size_t
 {
     const void* children = octree_children(node, type_offset);
     if (!children) {
-        const byte value = *(const byte*)((const char*) node + octree_value_offset);
+        const byte value = octree_value(node);
         if (value > floor) {
             *sum += value * volume;
             *weight += volume;
@@ -272,7 +189,7 @@ static inline void octree_leaf_sum_above(const void* node, size_t stride, size_t
 //    (102 to 248 swapping to the coarsest), lights flashed as lods swapped (tst chunk_mesh_flicker)
 static inline byte octree_lit_leaf_mean(const void* node, size_t stride, size_t type_offset) {
     if (!octree_children(node, type_offset)) {
-        return *(const byte*)((const char*) node + octree_value_offset);
+        return octree_value(node);
     }
     byte min = 255;
     octree_leaf_min(node, stride, type_offset, &min);
@@ -284,7 +201,7 @@ static inline byte octree_lit_leaf_mean(const void* node, size_t stride, size_t 
 static inline byte octree_max_leaf_value(const void* node, size_t stride, size_t type_offset) {
     const void* children = octree_children(node, type_offset);
     if (!children) {
-        return *(const byte*)((const char*) node + octree_value_offset);
+        return octree_value(node);
     }
     byte max = 0;
     for (byte i = 0; i < octree_length; i++) {
@@ -323,14 +240,13 @@ static inline void octree_fill_grid_stop(
     const void* kids = depth < target && depth < stop ? octree_children(node, type_offset) : NULL;
     if (kids) {
         for (byte i = 0; i < octree_length; i++) {
-            const byte3 o = octree_positions[i];
             octree_fill_grid_stop(octree_child((void*) kids, i, stride), stride, type_offset, depth + 1, target,
-                (int3) { position.x * 2 + o.x, position.y * 2 + o.y, position.z * 2 + o.z }, origin, grid, length, leaf_max, stop);
+                octree_child_position_int3(position, i), origin, grid, length, leaf_max, stop);
         }
         return;
     }
     const byte value = leaf_max ? octree_lit_leaf_mean(node, stride, type_offset) :
-        *(const byte*)((const char*) node + octree_value_offset);
+        octree_value(node);
     const int x0 = start.x < 0 ? 0 : start.x, x1 = start.x + span > length ? length : start.x + span;
     const int y0 = start.y < 0 ? 0 : start.y, y1 = start.y + span > length ? length : start.y + span;
     const int z0 = start.z < 0 ? 0 : start.z, z1 = start.z + span > length ? length : start.z + span;
@@ -348,7 +264,7 @@ static inline void octree_fill_grid(const void* node, size_t stride, size_t type
 
 // NOTE: Gets voxel from neighbouring chunk if position crosses boundary
 //  - leaf_max: a node above the leaves (a coarse lod reading a detailed tree) gives its lit leaves' mean, not its own value
-static inline byte octree_getv_nearby_ex(
+static inline byte octree_getv_nearby(
     const void** octrees,
     spinlock** locks,
     byte3 position,
@@ -393,22 +309,9 @@ static inline byte octree_getv_nearby_ex(
     );
     const byte value = !octree ? oob_value :
         leaf_max ? octree_lit_leaf_mean(octree, stride, type_offset) :
-        *(const byte*)((const char*) octree + octree_value_offset);
+        octree_value(octree);
     spin_unlock(lock);
     return value;
-}
-
-static inline byte octree_getv_nearby(
-    const void** octrees,
-    spinlock** locks,
-    byte3 position,
-    byte depth,
-    sbyte3 offset,
-    size_t stride,
-    size_t type_offset,
-    byte oob_value)
-{
-    return octree_getv_nearby_ex(octrees, locks, position, depth, offset, stride, type_offset, oob_value, 0);
 }
 
 // dir ordering:

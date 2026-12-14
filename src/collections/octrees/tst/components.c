@@ -15,9 +15,7 @@ typedef struct {
 
 #define zox_tst_octree_component_default 7
 
-zoxc_octree_linked(TstOctree, byte, zox_tst_octree_component_default);
-create_octree_setters(TstOctree);
-create_octree_accessors(TstOctree);
+zoxc_octree_linked(TstOctree, zox_tst_octree_component_default);
 zox_tag(TstOctreeA);
 zox_tag(TstOctreeB);
 

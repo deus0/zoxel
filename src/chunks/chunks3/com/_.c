@@ -96,10 +96,7 @@ typedef struct {
     void* ptr;
     byte value;
 } ActiveOctree;
-zoxc_octree_basic(ActiveOctree, byte, 0);
-create_octree_setters(ActiveOctree);
-create_octree_accessors(ActiveOctree);
-create_octree_reducer(ActiveOctree);
+zoxc_octree_basic(ActiveOctree, 0);
 
 // ChunkLodDirty
 // - chunk_lod_system

@@ -18,20 +18,10 @@ typedef struct {
 } TstBasicNode;
 
 zox_octree_functions(TstNode, 0, offsetof(TstNode, type));
-create_octree_setters(TstNode);
-create_octree_accessors(TstNode);
-create_octree_reducer(TstNode);
 create_octree_optimizer(TstNode, 1);
-create_octree_queries(TstNode);
-create_node_neighbor(TstNode);
 zox_node_add_link(TstNode);
 zox_octree_functions(TstBasicNode, 0, 0);
-create_octree_setters(TstBasicNode);
-create_octree_accessors(TstBasicNode);
-create_octree_reducer(TstBasicNode);
 create_octree_optimizer(TstBasicNode, 0);
-create_optimize_by_max(TstBasicNode);
-create_octree_get_nearby(TstBasicNode);
 
 #define zox_tst_octree_depth 5
 #define zox_tst_octree_size (1 << zox_tst_octree_depth)
@@ -107,6 +97,8 @@ static inline void zox_tst_octree_compare(
             mismatches++;
         }
     }
+    const uint errors = validate_TstNode(root, zox_tst_octree_depth);
+    zox_tst_check(!errors, "[%s] tree broke [%u] invariants (octree_validate)", label, errors);
     byte3 p = zox_tst_octree_position(first == -1 ? 0 : first);
     zox_tst_check(!mismatches,
         "[%s] [%i] voxels differ from reference, first at [%ix%ix%i] tree [%i] reference [%i]",
@@ -115,18 +107,6 @@ static inline void zox_tst_octree_compare(
         p.x, p.y, p.z,
         getv_TstNode(root, zox_tst_octree_depth, p),
         reference[zox_tst_octree_index(p)]);
-}
-
-static inline int zox_tst_octree_count_nodes(const TstNode* node) {
-    if (!node->ptr) {
-        return 1;
-    }
-    const TstNode* kids = (const TstNode*) node->ptr;
-    int count = 1;
-    for (int i = 0; i < octree_length; i++) {
-        count += zox_tst_octree_count_nodes(&kids[i]);
-    }
-    return count;
 }
 
 // open nodes must have all 8 children uniform-free after a reduce
@@ -229,8 +209,8 @@ void zox_tst_octree_set_get_check(ecs* world) {
     zox_tst_check(getv_TstNode(&root, zox_tst_octree_depth, p) == 2, "getv after set");
     zox_tst_check(getv_TstNode(&root, zox_tst_octree_depth, (byte3) { 4, 9, 30 }) == 4, "inherited sibling lost the parent value");
     zox_tst_check(getv_TstNode(&root, zox_tst_octree_depth, (byte3) { 0, 0, 0 }) == 4, "far voxel lost the root value");
-    zox_tst_check(zox_tst_octree_count_nodes(&root) == 1 + 8 * zox_tst_octree_depth,
-        "one set opened [%i] nodes, expected [%i]", zox_tst_octree_count_nodes(&root), 1 + 8 * zox_tst_octree_depth);
+    zox_tst_check((int) count_nodes_TstNode(&root) == 1 + 8 * zox_tst_octree_depth,
+        "one set opened [%i] nodes, expected [%i]", (int) count_nodes_TstNode(&root), 1 + 8 * zox_tst_octree_depth);
     // shallower reads stop at the open node above
     zox_tst_check(get_TstNode(&root, 1, (byte3) { 0, 1, 1 }) == &((TstNode*) root.ptr)[6], "depth 1 get went to the wrong child");
     zox_tst_octree_free(&root);
@@ -286,16 +266,16 @@ void zox_tst_octree_reduce_check(ecs* world) {
         zox_tst_octree_seed = 99 + f;
         // few values, so plenty of uniform branches form
         zox_tst_octree_fill_random(&root, reference, fills[f], 2);
-        int before = zox_tst_octree_count_nodes(&root);
+        int before = (int) count_nodes_TstNode(&root);
         reduce_TstNode(&root);
-        int after = zox_tst_octree_count_nodes(&root);
+        int after = (int) count_nodes_TstNode(&root);
         zox_tst_octree_compare(&root, reference, "reduced");
         zox_tst_check(after <= before, "reduce grew the tree [%i] -> [%i]", before, after);
         zox_tst_check(!zox_tst_octree_count_reducible(&root),
             "reduce left [%i] uniform branches open", zox_tst_octree_count_reducible(&root));
         // reducing twice changes nothing
         reduce_TstNode(&root);
-        zox_tst_check(zox_tst_octree_count_nodes(&root) == after, "second reduce changed the tree");
+        zox_tst_check((int) count_nodes_TstNode(&root) == after, "second reduce changed the tree");
         zox_tst_octree_free(&root);
     }
     // a fully uniform tree collapses to its root
@@ -395,7 +375,7 @@ void zox_tst_octree_clone_move_check(ecs* world) {
     clone_TstNode(&dst, &src);
     zox_tst_octree_compare(&dst, reference, "clone");
     zox_tst_check(dst.ptr != src.ptr, "clone shares the children array");
-    zox_tst_check(zox_tst_octree_count_nodes(&dst) == zox_tst_octree_count_nodes(&src), "clone node count differs");
+    zox_tst_check((int) count_nodes_TstNode(&dst) == (int) count_nodes_TstNode(&src), "clone node count differs");
     // writing to the source leaves the clone alone
     for (int i = 0; i < 2000; i++) {
         set_TstNode(&src, zox_tst_octree_depth, zox_tst_octree_random_position(), 9);
@@ -857,6 +837,39 @@ void zox_tst_octree_leaks_check(ecs* world) {
 }
 #endif
 
+// --- octree_validate: the invariant check passes good trees, and catches each broken invariant once ---
+void zox_tst_octree_validate_check(ecs* world) {
+    (void) world;
+    static byte reference[zox_tst_octree_volume];
+    TstNode root;
+    zox_tst_octree_seed = 7;
+    zox_tst_octree_fill_random(&root, reference, 2000, 4);
+    zox_tst_check(!validate_TstNode(&root, zox_tst_octree_depth), "a random tree broke its invariants");
+    optimize_reduce_TstNode(&root);
+    zox_tst_check(!validate_TstNode(&root, zox_tst_octree_depth), "an optimized tree broke its invariants");
+    zox_tst_check(validate_TstNode(&root, zox_tst_octree_depth - 1) > 0, "children below a shallower depth passed");
+    TstNode* leaf = getm_TstNode(&root, zox_tst_octree_depth, (byte3) { 4, 4, 4 });
+    zox_tst_check(leaf && !leaf->ptr, "no closed leaf to break");
+    if (leaf && !leaf->ptr) {
+        leaf->type = 7;
+        zox_tst_check(validate_TstNode(&root, zox_tst_octree_depth) == 1, "an unknown type passed");
+        leaf->type = node_type_instance;
+        zox_tst_check(validate_TstNode(&root, zox_tst_octree_depth) == 1, "a link without its OctreeLink passed");
+        leaf->type = node_type_closed;
+        link_node_TstNode(leaf, 1);
+        zox_tst_check(!validate_TstNode(&root, zox_tst_octree_depth), "a linked leaf failed");
+        dispose_node_link_TstNode(leaf);
+    }
+    // the dump walks the same tree, a line a node to its depth
+    TstNode small;
+    zox_tst_octree_init(&small, 1);
+    set_TstNode(&small, 1, (byte3) { 1, 0, 0 }, 2);
+    dump_TstNode(&small, 1);
+    zox_tst_check(count_nodes_TstNode(&small) == 9, "a one depth tree has [%u] nodes", count_nodes_TstNode(&small));
+    collapse_TstNode(&small);
+    zox_tst_octree_free(&root);
+}
+
 #include "components.c"
 
 void zox_tsts_octrees(ecs* world) {
@@ -872,5 +885,6 @@ void zox_tsts_octrees(ecs* world) {
     zox_tst_add("octree_nearby", zox_tst_octrees_ready, zox_tst_octree_nearby_check, timeout);
     zox_tst_add("octree_links", zox_tst_octrees_ready, zox_tst_octree_links_check, timeout);
     zox_tst_add("octree_leaks", zox_tst_octrees_ready, zox_tst_octree_leaks_check, timeout);
+    zox_tst_add("octree_validate", zox_tst_octrees_ready, zox_tst_octree_validate_check, timeout);
     zox_tst_add("octree_components", zox_tst_octrees_ready, zox_tst_octree_components_check, timeout);
 }

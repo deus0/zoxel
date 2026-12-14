@@ -38,15 +38,22 @@ logic, and `octree_components` for the flecs hooks (ctor, copy, clone, table mov
 | `ActiveOctree` | basic | what's switched on (a door open, a gravity cube on), saved, doc/modules/blocks.md | 0 (off) |
 | `GravityOctree` | basic | where gravity pulls (terrain/gravity, doc/modules/physics.md) | 0 (the realm's) |
 
-`zoxc_octree_basic(T, byte, default)` or `zoxc_octree_linked(...)` ([com/octree.c](../../src/collections/octrees/com/octree.c))
-makes the component with its hooks (the tree is freed on remove, cloned on copy, moved on move) and its typed
-functions: `create_T`, `close_T`, `collapse_T`, `clone_T`, `get_children_T`, `has_children_T`, `getv_T`, setters,
-neighbour reads. `zox_octree_functions` alone gives the functions without a component, for tests.
+`zoxc_octree_basic(T, default)` or `zoxc_octree_linked(T, default)` ([com/octree.c](../../src/collections/octrees/com/octree.c))
+makes the component with its hooks (the tree is freed on remove, cloned on copy, moved on move) and every type's
+typed functions ([com/typed.c](../../src/collections/octrees/com/typed.c), one line wrappers passing `sizeof(T)` and its
+type offset): `create_T`, `close_T`, `collapse_T`, `clone_T`, `get_children_T`, `has_children_T`, `get_T`, `getv_T`,
+`set_T`, `reduce_T`, neighbour reads, `validate_T`, `dump_T`, `count_nodes_T`. Two extras a type adds when it needs
+them: `create_octree_optimizer(T, skip_air)` and `zox_node_add_link(T)` (VoxelNode's links).
+`zox_octree_functions` alone gives the functions without a component, for tests.
 Every typed function takes `(node, depth, position)` in that order (`get_T`, `getv_T`, `getm_T`, `set_T`).
 
 Debug: `debug_octree` ([geometry/lines/lines3/fun/octree.c](../../src/geometry/lines/lines3/fun/octree.c)) draws any type as line cubes,
 a plain function given the type's node size and type offset, a colour function, the value to leave out and, for
 lights, the chunk's voxels to skip solids (tst octree_debug). The lights' and gravity's gizmos use it.
+`octree_validate` ([fun/debug.c](../../src/collections/octrees/fun/debug.c), `validate_T(node, depth)`) counts a tree's broken
+invariants (children below its depth, a type neither closed nor linked, a link without its OctreeLink, unaligned
+children) and logs the first 8; the octree tests run it on every tree they compare. `octree_dump` / `dump_T` logs a
+tree a node a line.
 
 ## Reading and writing
 
@@ -54,7 +61,7 @@ lights, the chunk's voxels to skip solids (tst octree_debug). The lights' and gr
   node there is toward a position (a closed node above the depth answers for it), `OPEN` allocates down to the depth
   (NULL if a link is in the way).
 - `get_octree_value` / `getv_T(node, depth, position)`: a walk and a read, up to `depth` pointer hops.
-- `set_octree_value2` / the typed setters: open down, set, optionally collapse back up.
+- `set_octree_value` / the typed setters: open down, set, optionally collapse back up.
 - Neighbours: `octree_getv_nearby` reads across a chunk's edge from its neighbour's tree; with `leaf_max` a coarse
   lod reading a detailed tree gets its leaves' max.
 - After a batch of writes: `reduce` (8 equal closed children collapse into their parent), `optimize` (parents get lod
