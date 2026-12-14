@@ -40,7 +40,7 @@ float whoosh_sound(float time, float frequency) {
 }
 
 // Materials: what a hit sounds like by what it hits (hit_sounds in fun/effects.c, doc/sounds.md)
-//  - first drafts by the local model, the pitch sweeps fixed (a sweep's phase is its pitch's integral)
+//  - first drafts by Moss, the pitch sweeps fixed (a sweep's phase is its pitch's integral)
 
 // stone, a dry hard knock: a short click and three inharmonic rings that die fast
 float knock_sound(float time, float frequency) {
