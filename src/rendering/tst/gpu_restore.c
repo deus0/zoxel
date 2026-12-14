@@ -352,16 +352,17 @@ void zox_tst_gpu_restore_check(ecs* world) {
     zox_tst_check(!zox_tst_gr_errors, "opengl errors after restoring");
     zox_tst_check(zox_tst_gr_relocated, "restored, material_basic3D's uniform locations weren't looked up again");
     zox_tst_check(zox_tst_gr_relocated_2d, "restored, material_textured2D's uniform locations weren't looked up again");
-    const entity textured_shader = zox_get_link(world, material_textured2D, ShaderLink);
-    const entity vertex = zox_get_link(world, textured_shader, ShaderVertexLink);
-    const entity fragment = zox_get_link(world, textured_shader, ShaderFragmentLink);
+    // vox_instance and vox_instance_sway: one fragment file (one source entity), two vertex files
+    const entity instance_shader = zox_get_link(world, material_vox_instance, ShaderLink);
+    const entity vertex = zox_get_link(world, instance_shader, ShaderVertexLink);
+    const entity fragment = zox_get_link(world, instance_shader, ShaderFragmentLink);
     const ShaderSource* source = zox_get(fragment, ShaderSource);
-    zox_tst_check(source && source->length > 1, "the textured shader has no linked fragment source");
-    const entity ui_shader = zox_get_link(world, material_matrixui, ShaderLink);
-    zox_tst_check(zox_get_link(world, ui_shader, ShaderVertexLink) != vertex,
-        "the ui and textured shaders unexpectedly share a vertex source");
-    zox_tst_check(zox_get_link(world, ui_shader, ShaderFragmentLink) == fragment,
-        "the ui and textured shaders don't share their fragment source");
+    zox_tst_check(source && source->length > 1, "the instance shader has no linked fragment source");
+    const entity sway_shader = zox_get_link(world, material_vox_instance_sway, ShaderLink);
+    zox_tst_check(zox_get_link(world, sway_shader, ShaderVertexLink) != vertex,
+        "the instance and sway shaders unexpectedly share a vertex source");
+    zox_tst_check(zox_get_link(world, sway_shader, ShaderFragmentLink) == fragment,
+        "the instance and sway shaders don't share their fragment source");
     zox_log("[tst] [metric] screenshots' average colour: [%.1f] changed on its own, [%.1f] after a restore (tst/gpu_restore_b.bmp, c)",
         zox_tst_gr_moves, zox_tst_gr_changed);
     zox_tst_check(zox_tst_gr_changed <= zox_tst_gr_moves + 12, "restored, the picture's average colour changed [%.1f] (on its own [%.1f])",

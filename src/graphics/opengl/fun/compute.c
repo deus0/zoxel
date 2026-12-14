@@ -123,6 +123,7 @@ guint zox_gpu_compute_program(const char* source) {
         glDeleteProgram(program);
         return 0;
     }
+    zox_gpu_programs_live++;
     return program;
 #else
     (void) source;
@@ -130,8 +131,12 @@ guint zox_gpu_compute_program(const char* source) {
 #endif
 }
 
+// a compute or draw program (zox_dispose_material lets go of material programs)
 static inline void zox_gpu_dispose_program(guint program) {
-    glDeleteProgram(program);
+    if (program) {
+        glDeleteProgram(program);
+        zox_gpu_programs_live--;
+    }
 }
 
 // a storage buffer of size bytes, filled from data (NULL leaves it undefined)
@@ -322,6 +327,7 @@ guint zox_gpu_draw_program(const char* vertex_source, const char* fragment_sourc
         return 0;
     }
     zox_gpu_bind_shared_blocks(program);
+    zox_gpu_programs_live++;
     return program;
 #else
     (void) vertex_source; (void) fragment_source;

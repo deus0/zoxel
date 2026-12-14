@@ -3,11 +3,12 @@
 //    and queue MeshDirty; here the rest: each mesh's command, fence and vertex array, its terrain's compute program and
 //    grid buffers, the tilemaps' uvs (TilemapUVsGPULink)
 //  - restored, all made again in the same frame: each terrain's program, grids and draw program (chunk_gpu_terrain),
-//    the tilemaps' uvs (chunk_gpu_tilemap_uvs), each mesh's command; each gpu mesh meshes again from its grids
+//    the tilemaps' uvs (chunk_gpu_tilemap_uvs), each mesh's command it held; each gpu mesh meshes again from its grids
 //    (BuildMesh, not MeshDirty: its grids were freed once dispatched), its room 0 so its buffers grow again
 //  - disposed, chunk_gpu_mesh_system makes nothing (did_dispose_resources)
 //  - the terrain came back without its chunks after a vulkan restore on android (play test 2026-11-21)
 entity_array_d* disposed_gpu_meshes = NULL;
+entity_array_d* disposed_gpu_commands = NULL;   // the ones of them that held a command (one not meshed yet held none)
 entity_array_d* disposed_gpu_terrains = NULL;
 entity_array_d* disposed_gpu_tilemaps = NULL;
 
@@ -18,6 +19,7 @@ void gpu_dispose_gpu_meshing(ecs* world) {
             zox_gpu_dispose_buffer(command->value.x);
             zox_gpu_dispose_buffer(command->value.y);
             command->value = guint2_zero;
+            zox_disposed_add(&disposed_gpu_commands, e);
         }
         zox_disposed_add(&disposed_gpu_meshes, e);
     zox_each_end();
@@ -67,15 +69,16 @@ void gpu_restore_gpu_meshing(ecs* world) {
         guint2 grid;
         chunk_gpu_terrain(world, e, &grid);
     zox_disposed_end(disposed_gpu_terrains);
-    zox_disposed_begin(disposed_gpu_meshes, MeshFaceRoom, room);
-        room->value = 0;
-        MeshCommandGPULink* command = zox_getm(e, MeshCommandGPULink);
-        // every listed mesh had a command, including a vox mesh that emitted no faces and kept room at zero
-        if (command && !command->value.x) {
+    // the commands held, a vox mesh's that emitted no faces (room zero) too; one not meshed yet makes its own
+    zox_disposed_begin(disposed_gpu_commands, MeshCommandGPULink, command);
+        if (!command->value.x) {
             command->value = (guint2) {
                 zox_gpu_storage_buffer(sizeof(zox_gpu_mesh_command_reset), zox_gpu_mesh_command_reset),
                 zox_gpu_storage_buffer_read(sizeof(uint), &zox_gpu_mesh_count_reset) };
         }
+    zox_disposed_end(disposed_gpu_commands);
+    zox_disposed_begin(disposed_gpu_meshes, MeshFaceRoom, room);
+        room->value = 0;
         if (zox_has(e, MeshRenderCount)) {
             zox_setv(e, MeshRenderCount, 0);
         }
