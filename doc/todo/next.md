@@ -81,6 +81,12 @@ Bugs:
 	- vox model difference
 	- e.g. if character becomes shorter by removing feet, it shouldn't move
 
+## Streaming
+
+- the streamer its own entity, a child of the player's body, of the camera once detached (a ghost, a free camera):
+  no streaming components on cameras; a head moving over a chunk edge (XR) no longer steps the whole stream
+  (block placement lag, doc/engine/experiments.md)
+
 ## Vulkan XR (Vulkan is the flagship)
 
 - XR on Vulkan working on the Quest: both eyes upright, the frame loop, the same tests as OpenGL (bugs.md XR)
