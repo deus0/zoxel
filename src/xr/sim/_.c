@@ -15,33 +15,21 @@ byte zox_xr_sim = 0;
 #define xr_sim_hand_drop 0.3f
 #define xr_sim_hand_ahead 0.4f
 
-static float3 xr_sim_head_euler = { 0, 0, 0 };
-// scripted presses (tests), held on top of the keys: the right hand's A and stick, the left's stick, the head's
-//  place in the room (walking in it) and turn
-byte xr_sim_script_a = 0;
-byte xr_sim_script_start = 0;    // the left hand's menu button
-byte xr_sim_script_y = 0;        // the left hand's Y (the game menus)
-byte xr_sim_script_b = 0;        // the right hand's B (closes a window)
-byte xr_sim_script_lb = 0;       // the left grip (LB)
-byte xr_sim_script_rb = 0;       // the right grip (RB)
-byte xr_sim_script_lt = 0;       // the left trigger (LT)
-byte xr_sim_script_rt = 0;       // the right trigger (RT: the action)
-float2 xr_sim_script_stick = { 0, 0 };
-float2 xr_sim_script_left_stick = { 0, 0 };
 float3 xr_sim_script_head_position = { 0, 0, 0 };
 float3 xr_sim_script_hands[2];          // the hands' places in the room (tests), while xr_sim_script_hands_on
 byte xr_sim_script_hands_on = 0;
 float3 xr_sim_script_aims[2];           // the hands' aims (tests), apart from their grips, while xr_sim_script_aims_on
 float4 xr_sim_script_aim_rotations[2] = { { 0, 0, 0, 1 }, { 0, 0, 0, 1 } };
 byte xr_sim_script_aims_on = 0;
+byte xr_sim_script_lost = 0;              // the hands not tracked (tests: the head's ray, the fallback)
 
 void process_arguments_xr(ecs* world, char* args[], int count) {
-    (void) world;
     for (int i = 1; i < count; i++) {
         if (!strcmp(args[i], "--xr-sim")) {
             zox_xr_sim = 1;
             zox_xr_active = 1;
             zox_huds3D = 1;
+            xr_depth_defaults(world);
             // a window twice as wide as high, each eye square side by side (a square one squeezed each eye to a
             //  thin strip, i.e. bash bsh/tst.sh screenshot --xr-sim), unless one's set (--1080p)
             if (!window_size_override.x) {
@@ -84,7 +72,7 @@ static inline entity xr_sim_keyboard(ecs* world) {
 }
 
 static inline float4 xr_sim_head_rotation() {
-    return quaternion_from_euler(xr_sim_head_euler);
+    return quaternion_from_euler(xr_script_head_euler);
 }
 
 // the frame: the head turned by its keys
@@ -95,8 +83,8 @@ static byte xr_sim_frame_begin(ecs* world, byte* running) {
         return 0;
     }
     const float delta = (float) zox_delta_time;
-    xr_sim_head_euler.y += xr_sim_axis(world, zox_key_e, zox_key_q) * xr_sim_head_speed * delta;
-    xr_sim_head_euler.x += xr_sim_axis(world, zox_key_f, zox_key_r) * xr_sim_head_speed * delta;
+    xr_script_head_euler.y += xr_sim_axis(world, zox_key_e, zox_key_q) * xr_sim_head_speed * delta;
+    xr_script_head_euler.x += xr_sim_axis(world, zox_key_f, zox_key_r) * xr_sim_head_speed * delta;
     return 1;
 }
 
@@ -126,9 +114,9 @@ static byte xr_sim_inputs(ecs* world) {
 
 static float2 xr_sim_stick(ecs* world, byte hand) {
     if (hand == xr_hand_left) {
-        return float2_add(xr_sim_script_left_stick, (float2) { xr_sim_axis(world, zox_key_a, zox_key_d), xr_sim_axis(world, zox_key_s, zox_key_w) });
+        return float2_add(xr_script_stick(hand), (float2) { xr_sim_axis(world, zox_key_a, zox_key_d), xr_sim_axis(world, zox_key_s, zox_key_w) });
     }
-    return float2_add(xr_sim_script_stick, (float2) { xr_sim_axis(world, zox_key_left, zox_key_right), xr_sim_axis(world, zox_key_down, zox_key_up) });
+    return float2_add(xr_script_stick(hand), (float2) { xr_sim_axis(world, zox_key_left, zox_key_right), xr_sim_axis(world, zox_key_down, zox_key_up) });
 }
 
 // whether the simulator holds a hand's button, from its key (the right hand's A, the left's menu)
@@ -136,42 +124,66 @@ static byte xr_sim_button(ecs* world, byte hand, byte type) {
     (void) hand;
     const entity keyboard = xr_sim_keyboard(world);
     switch (type) {
-        case zox_btn_a: return xr_sim_script_a || keyboard_key_down(world, keyboard, zox_key_space) || keyboard_key_down(world, keyboard, zox_key_enter);
-        case zox_btn_b: return xr_sim_script_b || keyboard_key_down(world, keyboard, zox_key_backspace);
-        case zox_btn_start: return xr_sim_script_start || keyboard_key_down(world, keyboard, zox_key_escape);
-        case zox_btn_y: return xr_sim_script_y || keyboard_key_down(world, keyboard, zox_key_r);
-        case zox_btn_lb: return xr_sim_script_lb;
-        case zox_btn_rb: return xr_sim_script_rb;
-        case zox_btn_lt: return xr_sim_script_lt;
-        case zox_btn_rt: return xr_sim_script_rt;
-        default: return 0;
+        case zox_btn_a: return keyboard_key_down(world, keyboard, zox_key_space) || keyboard_key_down(world, keyboard, zox_key_enter) || xr_script_button(type);
+        case zox_btn_b: return keyboard_key_down(world, keyboard, zox_key_backspace) || xr_script_button(type);
+        case zox_btn_start: return keyboard_key_down(world, keyboard, zox_key_escape) || xr_script_button(type);
+        case zox_btn_y: return keyboard_key_down(world, keyboard, zox_key_r) || xr_script_button(type);
+        default: return xr_script_button(type);
     }
 }
 
-// a hand's grip: held ahead of the head, to its side (or where a test puts it)
-static byte xr_sim_hand(ecs* world, byte hand, float3* position, float4* rotation) {
-    (void) world;
+static float4 xr_sim_fingers(ecs* world, byte hand) {
+    const byte left = hand == xr_hand_left;
+    return xr_fingers_from_buttons(
+        xr_sim_button(world, hand, left ? zox_btn_y : zox_btn_a) || xr_sim_button(world, hand, left ? zox_btn_x : zox_btn_b),
+        xr_sim_button(world, hand, left ? zox_btn_lt : zox_btn_rt),
+        xr_sim_button(world, hand, left ? zox_btn_lb : zox_btn_rb));
+}
+
+// a hand held ahead of the head, to its side (or where a test puts it), its fingers ahead
+static void xr_sim_hand_pose(byte hand, float3* position, float4* rotation) {
     const byte left = hand == xr_hand_left;
     if (xr_sim_script_hands_on) {
         *position = xr_sim_script_hands[left ? 0 : 1];
         *rotation = quaternion_identity;
-        return 1;
+        return;
     }
     const float4 head_rotation = xr_sim_head_rotation();
     const float3 offset = { left ? -xr_sim_hand_side : xr_sim_hand_side, -xr_sim_hand_drop, -xr_sim_hand_ahead };
     *position = float4_rotate_float3(head_rotation, offset);
     *rotation = head_rotation;
+}
+
+// a hand's grip, as OpenXR's: the controller held in it
+static byte xr_sim_hand(ecs* world, byte hand, float3* position, float4* rotation) {
+    (void) world;
+    if (xr_sim_script_lost) {
+        return 0;
+    }
+    if (xr_script_grip(hand, position, rotation)) {
+        return 1;
+    }
+    xr_sim_hand_pose(hand, position, rotation);
+    *rotation = xr_hand_to_grip(*rotation);
     return 1;
 }
 
 // where a hand points: its grip's pose, unless a test puts it apart (a headset's aim is ahead of the grip, tilted)
 static byte xr_sim_aim(ecs* world, byte hand, float3* position, float4* rotation) {
+    (void) world;
+    if (xr_sim_script_lost) {
+        return 0;
+    }
+    if (xr_script_point(hand, position, rotation)) {
+        return 1;
+    }
     if (xr_sim_script_aims_on) {
         *position = xr_sim_script_aims[hand ? 1 : 0];
         *rotation = xr_sim_script_aim_rotations[hand ? 1 : 0];
         return 1;
     }
-    return xr_sim_hand(world, hand, position, rotation);
+    xr_sim_hand_pose(hand, position, rotation);
+    return 1;
 }
 
 static float xr_sim_delta(ecs* world) {
@@ -208,6 +220,7 @@ const xr_runtime xr_sim_runtime = {
     .button = xr_sim_button,
     .aim = xr_sim_aim,
     .grip = xr_sim_hand,
+    .fingers = xr_sim_fingers,
     .delta = xr_sim_delta,
     .should_render = xr_sim_should_render,
     .eye_begin = xr_sim_eye_begin,

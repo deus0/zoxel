@@ -37,6 +37,11 @@ static inline void xr_roam_step(free_roam* roam, float2 move, float2 turn, float
 // the eyes' body this frame: on the character in a game (fun/body.c), else the roam flown by the sticks
 static float4x4 xr_view_body;
 
+// the eyes' body (the tracking space in the world: a head's turn is in its room)
+float4x4 xr_view_body_get() {
+    return xr_view_body;
+}
+
 // the eyes kept shut (load_dark_hold) entering a game until the camera's on the body: loaded, the camera teleports
 //  to it (a pop, play test); once on it this game, never again (a body gone later doesn't black the view)
 static byte xr_body_seen = 0;

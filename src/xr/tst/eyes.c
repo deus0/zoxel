@@ -16,7 +16,6 @@ static void zox_tst_xr_eyes_measure(ecs* world, const char* doing) {
     if (!zox_valid(skeleton) || !xr_body_frame_get(world, xr_camera, xr_head_now_rotation, xr_head_now_position, &frame)) {
         return;
     }
-    const entity head = zox_get_link(world, skeleton, HeadBoneLink);
     const float3 eye = xr_body_frame_point(frame, xr_head_now_position);
     const float scale = zox_has(character, Scale1) ? zox_getv(character, Scale1) : 1;
     const BoneLinks* bones = zox_get(skeleton, BoneLinks);
@@ -42,10 +41,11 @@ static void zox_tst_xr_eyes_measure(ecs* world, const char* doing) {
     zox_tst_xr_eyes_inside += worst > -zox_tst_xr_eyes_near;
     if (worst > zox_tst_xr_eyes_worst) {
         zox_tst_xr_eyes_worst = worst;
+        // its part's name (its slot's, BoneSlot)
+        const entity slot = zox_valid(worst_bone) ? zox_getv(worst_bone, BoneSlot) : 0;
+        const entity part = zox_valid(slot) ? zox_get_link(world, slot, DataLink) : 0;
         snprintf(zox_tst_xr_eyes_part, sizeof(zox_tst_xr_eyes_part), "%s %s", doing,
-            !zox_valid(worst_bone) ? "?" : worst_bone == head ? "head" : zox_has(worst_bone, HipsBone) ? "hips" :
-            zox_has(worst_bone, ShoulderBone) ? "shoulder" : zox_has(worst_bone, ArmBone) ? "arm" : zox_has(worst_bone, ThighBone) ? "thigh" :
-            zox_get_parent(world, worst_bone) == skeleton ? "chest" : "a part");
+            zox_valid(part) ? zox_get_name(part) : "?");
     }
 }
 

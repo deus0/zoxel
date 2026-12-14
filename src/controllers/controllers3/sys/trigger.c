@@ -26,7 +26,8 @@ void player3d_trigger_system(iter* it) {
         {
             continue;
         }
-        if (zox_has(character, DisableMovement)) {
+        // playing dead it can still use play dead again (actions/sys/activate.c)
+        if (zox_has(character, DisableMovement) && !zox_has(character, PlayingDead)) {
             continue;
         }
         byte camera_state = zox_getv(camera, CameraState);
@@ -40,7 +41,9 @@ void player3d_trigger_system(iter* it) {
         uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Device));
         for (uint j = 0; j < length; j++) {
             entity e2 = devices[j];
-            if (zox_has(e2, Disabled)) {
+            // a hand whose ray is on a 3D ui (an XR hand's) clicks it, its trigger isn't the action's
+            const entity pointer = zox_get_child_by_id(world, e2, zox_id(ZevicePointer));
+            if (zox_has(e2, Disabled) || (zox_valid(pointer) && zox_valid(zox_get_link(world, pointer, CanvasLink)))) {
                 continue;
             }
             uint children_capacity = zox_children_capacity;

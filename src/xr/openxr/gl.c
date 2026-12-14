@@ -252,7 +252,33 @@ static int xr_graphics_eye_begin(byte i) {
     return 1;
 }
 
+// a requested screenshot (tests: zox_screenshot_request) from the left eye's image, its rows flipped back (it's drawn y
+//  flipped); the window isn't drawn in a headset, so nothing else takes it
+static void xr_gl_eye_screenshot(byte i) {
+    if (i != 0 || !zox_screenshot_request[0]) {
+        return;
+    }
+    const int2 size = xr_eyes[i].image_size;
+    byte* pixels = zox_gpu_read_screen(size);
+    if (pixels) {
+        const size_t row = (size_t) size.x * 3;
+        byte* swap = malloc(row);
+        for (int y = 0; y < size.y / 2; y++) {
+            memcpy(swap, &pixels[y * row], row);
+            memcpy(&pixels[y * row], &pixels[(size.y - 1 - y) * row], row);
+            memcpy(&pixels[(size.y - 1 - y) * row], swap, row);
+        }
+        free(swap);
+        if (zox_save_bmp(zox_screenshot_request, pixels, size)) {
+            zox_log("+ saved xr screenshot [%s]", zox_screenshot_request);
+        }
+        free(pixels);
+    }
+    zox_screenshot_request[0] = 0;
+}
+
 static void xr_graphics_eye_end(byte i) {
     glFrontFace(GL_CCW);
+    xr_gl_eye_screenshot(i);
     xr_gl_eye_unbind(i);
 }

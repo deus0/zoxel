@@ -1,32 +1,39 @@
-// XR scale: the player's real size onto their character's, so the body is theirs (its arms reach their hands)
-//  - the character is about 1m tall (a humanoid fits 2 blocks, tst body_views), the player isn't: everything
-//    tracked (the eyes, their distance apart, walking in the room, the hands) is scaled by the character's height
-//    over the player's real height ("XR Height", settings), rotations aren't
-//  - the world looks the size it does to the character (bigger), the hands land in the character's reach
-//  - in menus (the roam flies, no body) the scale is 1
+// XR scale: a metre is a block (default_vox_scale units), fixed, the world its real size (doc/design/vr.md): the
+//  eyes, their distance apart, walking in the room and the hands tracked in metres, never scaled by heights (a
+//  human 1.4 to 1.9m, a character ~2 blocks); the player's height ("XR Height", measured from the floor) maps their
+//  arm onto the body's (fun/hands.c), a calibration scene later (doc/todo/next.md)
 float xr_player_height = 1.7f;      // metres, setting: "XR Height"
 #define xr_player_height_range (float2) { 1.2f, 2.2f }
 float xr_view_scale = 1;            // the eyes' tracked positions scaled by it (fun/eye_render.c), this frame's
 
-// the character's height over the player's, 1 without a character
+#define xr_terrain_far 10           // a headset's far terrain (terrain_lod_far), chunks: perf_xr
+
+// VR's detail: blocks and bodies at the finest depth (block_depth_limits.y, 6: the hands close to the eyes)
+void xr_depth_defaults(ecs* world) {
+    block_depth_set(world, block_depth_limits.y);
+}
+
+// the tracked onto the world: a metre a block
 static inline float xr_body_scale(ecs* world, entity character) {
-    if (!zox_valid(character) || !zox_has(character, Bounds3D) || xr_player_height <= 0) {
-        return 1;
-    }
-    const float height = zox_getv(character, Bounds3D).y * 2;
-    return height > 0 ? height / xr_player_height : 1;
+    (void) world;
+    (void) character;
+    return default_vox_scale;
 }
 
 // its settings, spawned on the app (App Initialize): a headset's build only (zox_xr), regular builds and the
-//  simulator keep the default height
+//  simulator keep the defaults
+//  - Inputs: "Stick Select", the right hand's stick selection (the rays' fallback, L3 R3 toggle it too)
 void xr_settings(ecs* world, entity e) {
 #ifdef zox_xr
     setting_tags(world, spawn_setting_float(world, e, "XR Height", xr_player_height, xr_player_height_range), zox_id(SettingTabGame), zox_id(SettingXRHeight));
+    setting_tags(world, spawn_setting_byte(world, e, "Stick Select", xr_navigating), zox_id(SettingTabInputs), zox_id(SettingXRStickSelect));
 #else
     (void) world;
     (void) e;
 #endif
 }
+
+void xr_navigator_set(ecs* world, byte on);     // fun/controller.c
 
 // a setting changed (its Dirty, added again each frame it changes: a slider dragged)
 void xr_settings_on_dirty(iter* it) {
@@ -36,11 +43,11 @@ void xr_settings_on_dirty(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ZoxName, name);
-        if (!zox_has(e, SettingFloat)) {
-            continue;
-        }
-        if (zox_has(e, SettingXRHeight)) {
+        if (zox_has(e, SettingFloat) && zox_has(e, SettingXRHeight)) {
             xr_player_height = zox_getv(e, SettingFloat);
+        }
+        if (zox_has(e, SettingByte) && zox_has(e, SettingXRStickSelect) && zox_getv(e, SettingByte) != xr_navigating) {
+            xr_navigator_set(world, zox_getv(e, SettingByte));
         }
     }
 }

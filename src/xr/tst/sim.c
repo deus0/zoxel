@@ -2,8 +2,8 @@
 //  - on the menus with --xr-sim's setup, the test level (flat): the xr camera spawns, no screen camera
 //  - screenshots the window (tst/xr_sim.bmp): each half drew the world, not just its clear colour,
 //      and the halves differ a little (64mm apart), not a lot (the same view)
-//  - stood above the ground looking level: the ground (coloured, its texture and reach vary) under the horizon,
-//      the sky (grey) above, upright (the projection once flipped y: the ground drew on top, its faces inside out)
+//  - stood above the ground looking level: the ground (unlike the sky, its texture and reach vary) under the horizon,
+//      the sky above, upright (the projection once flipped y: the ground drew on top, its faces inside out)
 //  - run: bash bsh/tst.sh xr_sim_eyes
 extern char zox_screenshot_request[256];
 byte zox_tst_xr_sim_started = 0;
@@ -12,8 +12,20 @@ int zox_tst_xr_sim_shots = 0;
 int zox_tst_xr_sim_last[2] = { -1, -1 };  // the last screenshot's coloured pixels, top and bottom of the left eye
 #define zox_tst_xr_sim_shots_max 16
 
-// the left eye's coloured pixels (the ground's, the sky's grey has none) over and under its horizon, -1 without it
-// returns an eye's pixel count, 0 without a screenshot
+// the left eye's ground pixels (unlike its sky: the colour at its top middle, looking level) over and under its
+//  horizon; the realm's theme colours the ground, any hue or greyness
+static inline void zox_tst_xr_sim_ground(const byte* pixels, int2 size, int coloured[2]) {
+    const byte* sky = zox_tst_pixel(pixels, size, size.x / 4, 0);
+    coloured[0] = coloured[1] = 0;
+    for (int y = 0; y < size.y; y++) {
+        for (int x = 0; x < size.x / 2; x++) {
+            const byte* p = zox_tst_pixel(pixels, size, x, y);
+            coloured[y >= size.y / 2] += abs(p[0] - sky[0]) + abs(p[1] - sky[1]) + abs(p[2] - sky[2]) > 40;
+        }
+    }
+}
+
+// returns an eye's pixel count, 0 without a screenshot (coloured -1)
 static inline int zox_tst_xr_sim_coloured(const char* path, int coloured[2]) {
     coloured[0] = coloured[1] = -1;
     int2 size;
@@ -21,14 +33,7 @@ static inline int zox_tst_xr_sim_coloured(const char* path, int coloured[2]) {
     if (!pixels) {
         return 0;
     }
-    coloured[0] = coloured[1] = 0;
-    for (int y = 0; y < size.y; y++) {
-        for (int x = 0; x < size.x / 2; x++) {
-            const byte* p = zox_tst_pixel(pixels, size, x, y);
-            const int saturation = int_max(p[0], int_max(p[1], p[2])) - int_min(p[0], int_min(p[1], p[2]));
-            coloured[y >= size.y / 2] += saturation > 40;
-        }
-    }
+    zox_tst_xr_sim_ground(pixels, size, coloured);
     free(pixels);
     return size.x / 2 * size.y;
 }
@@ -40,6 +45,8 @@ void zox_tst_xr_sim_setup() {
     zox_xr_sim = 1;
     zox_xr_active = 1;
     zox_huds3D = 1;
+    xr_depth_defaults(local_world);
+    xr_navigating = 1;      // the tests' flows by the stick and A (the navigator, the rays' fallback); xr_menu_hands by rays
 }
 
 byte zox_tst_xr_sim_eyes_ready(ecs* world) {
@@ -66,7 +73,7 @@ byte zox_tst_xr_sim_eyes_ready(ecs* world) {
         xr_roam.euler = (float3) { -0.7f, 0, 0 };
         xr_roam_written = zox_getv(xr_camera, Position3D);
         xr_roam_written_rotation = quaternion_from_euler(xr_roam.euler);
-        xr_sim_head_euler = float3_zero;
+        xr_script_head_euler = float3_zero;
         zox_tst_lids_make_void(world, xr_camera);   // the orientation check assumes grey sky, not coloured skybox pixels
         prefab_add_streamer(world, xr_camera);
         zox_set_link(world, xr_camera, StreamLink, terrain);
@@ -129,17 +136,11 @@ void zox_tst_xr_sim_eyes_check(ecs* world) {
     difference /= total * 3;
     zox_log("[tst] [metric] xr_sim_eyes drawn [%.2f] [%.2f], halves differ by [%.1f] a channel", drawn[0] / total, drawn[1] / total, difference);
     zox_tst_check(drawn[0] > total * 0.3f && drawn[1] > total * 0.3f, "an eye drew little but its clear colour [%.2f] [%.2f]", drawn[0] / total, drawn[1] / total);
-    // coloured pixels (the ground's, the sky's grey has none) in each half of the left eye, all below the horizon
-    int coloured[2] = { 0, 0 };
-    for (int y = 0; y < size.y; y++) {
-        for (int x = 0; x < half; x++) {
-            const byte* p = zox_tst_pixel(pixels, size, x, y);
-            const int saturation = int_max(p[0], int_max(p[1], p[2])) - int_min(p[0], int_min(p[1], p[2]));
-            coloured[y >= size.y / 2] += saturation > 40;
-        }
-    }
-    zox_log("[tst] xr_sim_eyes coloured pixels, top half [%i] bottom half [%i]", coloured[0], coloured[1]);
-    zox_tst_check(coloured[1] > total * 0.01f && coloured[0] * 10 < coloured[1], "not upright: the ground (coloured) isn't under the horizon, top half [%i] bottom half [%i]", coloured[0], coloured[1]);
+    // ground pixels (unlike the sky) in each half of the left eye, all below the horizon
+    int coloured[2];
+    zox_tst_xr_sim_ground(pixels, size, coloured);
+    zox_log("[tst] xr_sim_eyes ground pixels, top half [%i] bottom half [%i]", coloured[0], coloured[1]);
+    zox_tst_check(coloured[1] > total * 0.01f && coloured[0] * 10 < coloured[1], "not upright: the ground isn't under the horizon, top half [%i] bottom half [%i]", coloured[0], coloured[1]);
     zox_tst_check(difference > 0.01f, "the eyes drew the same image, no parallax");
     zox_tst_check(difference < 40, "the eyes drew different things [%.1f]", difference);
     free(pixels);

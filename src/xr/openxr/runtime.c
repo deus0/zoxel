@@ -54,16 +54,48 @@ static byte xr_openxr_frame_begin(ecs* world, byte* running) {
     return begun;
 }
 
+// the player's height measured once a session and again on each view reset (xr_height_measured): the head above the floor (the stage space, the play area's) as eye
+//  height, about 93.6% of a person's; XR Height (fun/scale.c) set from it, so the body fits whoever wears it
+//  - a headset lying on a desk measures short, held to the setting's range
+#define xr_eye_height_share 0.936f
+
+static void xr_measure_height() {
+    if (xr_height_measured || stage_space == XR_NULL_HANDLE) {
+        return;
+    }
+    XrSpaceLocation location = { .type = XR_TYPE_SPACE_LOCATION };
+    if (xrLocateSpace(space, stage_space, xr_frame_state.predictedDisplayTime, &location) != XR_SUCCESS ||
+        !(location.locationFlags & XR_SPACE_LOCATION_POSITION_VALID_BIT)) {
+        return;
+    }
+    const float eyes = location.pose.position.y + xr_head_position.y;    // the local space's origin, then the head in it
+    if (eyes <= 0.3f) {
+        return;     // no floor yet (a stage not set up reads its origin at the head)
+    }
+    xr_height_measured = 1;
+    const float height = eyes / xr_eye_height_share;
+    xr_player_height = float_max(xr_player_height_range.x, float_min(xr_player_height_range.y, height));
+    zox_log("+ [XR] eyes [%.2fm] above the floor, height [%.2fm]", eyes, xr_player_height);
+}
+
 static byte xr_openxr_locate(ecs* world, float4* head_rotation, float3* head_position, xr_eye_view eyes[2]) {
     (void) world;
     if (!xr_frame_begun || !xr_get_eyes()) {
         return 0;
     }
-    *head_rotation = xr_head_rotation;
+    // a scripted head (the control pipe: xr_script_head_on) in place of the tracked one's turn, the eyes turned about it
+    //  (a headset lying on a desk, playtested remotely)
+    const float4 turn = xr_script_head_on ? quaternion_rotate(quaternion_from_euler(xr_script_head_euler),
+        quaternion_inverse(xr_head_rotation)) : float4_identity;
+    *head_rotation = quaternion_rotate(turn, xr_head_rotation);
     *head_position = xr_head_position;
+    xr_measure_height();
     for (byte i = 0; i < 2; i++) {
+        const float3 eye = xr_vector_to_float3(xr_eyes[i].pose.position);
+        const float3 position = float3_add(xr_head_position, float4_rotate_float3(turn, float3_sub(eye, xr_head_position)));
+        const float4 rotation = quaternion_rotate(turn, xr_quaternion_to_float4(xr_eyes[i].pose.orientation));
         eyes[i] = (xr_eye_view) {
-            .matrix = xr_eyes[i].matrix,
+            .matrix = float4x4_transform(position, rotation),
             .fov = xr_eyes[i].fov,
             .viewport_position = float2_zero,
             .viewport_size = int2_to_float2(xr_eyes[i].image_size),
@@ -74,29 +106,38 @@ static byte xr_openxr_locate(ecs* world, float4* head_rotation, float3* head_pos
 
 static byte xr_openxr_inputs(ecs* world) {
     (void) world;
-    return xr_session_running && xr_update_input();
+    if (!xr_session_running) {
+        return 0;
+    }
+    xr_update_input();  // its controllers asleep or gone: scripted inputs still come (xr_script_button)
+    return 1;
 }
 
 static float2 xr_openxr_stick(ecs* world, byte hand) {
     (void) world;
-    return hand == xr_hand_right ? xr_get_right_stick() : xr_get_left_stick();
+    return float2_add(hand == xr_hand_right ? xr_get_right_stick() : xr_get_left_stick(), xr_script_stick(hand));
 }
 
 static byte xr_openxr_button(ecs* world, byte hand, byte type) {
     (void) world;
+    if (xr_script_button(type)) {
+        return 1;
+    }
     switch (type) {
         case zox_btn_a:
         case zox_btn_x:
-            return xr_get_bool(primary_action, hand) ||
-                (type == zox_btn_a && xr_get_float(trigger_action, hand) >= xr_trigger_cutoff);
+            return xr_get_bool(primary_action, hand);
         case zox_btn_b:
         case zox_btn_y:
             return xr_get_bool(secondary_action, hand);
-        // pause: the menu button, or Y (a headset's menu button is often the system's, unseen by the app)
-        case zox_btn_start: return xr_get_bool(menu_action, hand) || (!hand && xr_get_bool(secondary_action, hand));
+        // pause: the left menu button (Y is the game menus': as a fallback for it they never opened, Quest play test)
+        case zox_btn_start: return xr_get_bool(menu_action, hand);
         case zox_btn_lb:
         case zox_btn_rb:
             return xr_get_float(grip_action, hand) >= xr_trigger_cutoff;
+        case zox_btn_left_stick_push:
+        case zox_btn_right_stick_push:
+            return xr_get_bool(stick_click_action, hand);
         case zox_btn_lt:
         case zox_btn_rt:
             return xr_get_float(trigger_action, hand) >= xr_trigger_cutoff;
@@ -120,12 +161,34 @@ static byte xr_openxr_pose(byte hand, byte grip, float3* position, float4* rotat
 
 static byte xr_openxr_aim(ecs* world, byte hand, float3* position, float4* rotation) {
     (void) world;
-    return xr_openxr_pose(hand, 0, position, rotation);
+    return xr_script_point(hand, position, rotation) || xr_openxr_pose(hand, 0, position, rotation);
+}
+
+// a hand's fingers off the controller: the index curls as the trigger's pulled (resting on it, a little), the thumb down
+//  while it touches a button, the stick or its rest, the others as the grip's squeezed; scripted buttons on top
+#define xr_finger_rest 0.3f
+static float4 xr_openxr_fingers(ecs* world, byte hand) {
+    (void) world;
+    const byte left = hand == xr_hand_left;
+    const float trigger = xr_get_float(trigger_action, hand);
+    const float squeeze = xr_get_float(grip_action, hand);
+    const float4 fingers = {
+        xr_get_bool(thumb_touch_action, hand),
+        float_max(trigger, xr_get_bool(trigger_touch_action, hand) ? xr_finger_rest : 0),
+        squeeze,
+        squeeze,
+    };
+    const float4 scripted = xr_fingers_from_buttons(
+        xr_script_button(left ? zox_btn_y : zox_btn_a) || xr_script_button(left ? zox_btn_x : zox_btn_b),
+        xr_script_button(left ? zox_btn_lt : zox_btn_rt),
+        xr_script_button(left ? zox_btn_lb : zox_btn_rb));
+    return (float4) { float_max(fingers.x, scripted.x), float_max(fingers.y, scripted.y),
+        float_max(fingers.z, scripted.z), float_max(fingers.w, scripted.w) };
 }
 
 static byte xr_openxr_grip(ecs* world, byte hand, float3* position, float4* rotation) {
     (void) world;
-    return xr_openxr_pose(hand, 1, position, rotation);
+    return xr_script_grip(hand, position, rotation) || xr_openxr_pose(hand, 1, position, rotation);
 }
 
 // the render's start: the frame's time step from its display times
@@ -174,6 +237,7 @@ const xr_runtime xr_openxr_runtime = {
     .button = xr_openxr_button,
     .aim = xr_openxr_aim,
     .grip = xr_openxr_grip,
+    .fingers = xr_openxr_fingers,
     .delta = xr_openxr_delta,
     .should_render = xr_openxr_should_render,
     .eye_begin = xr_openxr_eye_begin,

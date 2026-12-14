@@ -19,7 +19,10 @@ void dialogue_begin_system(iter* it) {
         {
             continue;
         }
-        entity player = zox_get_link(world, e, PlayerLink);
+        // a caster for a character (an XR hand: CharacterLink) talks for it
+        const entity linked = zox_get_link(world, e, CharacterLink);
+        const entity talker = zox_valid(linked) ? linked : e;
+        entity player = zox_get_link(world, talker, PlayerLink);
         byte player_state = zox_getv(player, PlayerState);
         // zox_player_state_dialogue_active
         if (player_state != zox_player_state_playing) {
@@ -74,9 +77,9 @@ void dialogue_begin_system(iter* it) {
             world,
             prefab_process_dialogue,
             tree,
-            e,
+            talker,
             npc);
-        zox_link(world, e, DialogueProcess, dialogue_process);
+        zox_link(world, talker, DialogueProcess, dialogue_process);
         entity dialogue_ui = spawn_dialogue_ui(
             world,
             canvas,
@@ -91,11 +94,11 @@ void dialogue_begin_system(iter* it) {
         follow_target(
             world,
             npc,
-            e,
+            talker,
             dialogue_follow_distance);
         if (dbg_log) {
             zox_log("Character [%s] spawned dialogue_run [%lu]",
-                zox_getn(e),
+                zox_getn(talker),
                 dialogue_process);
         }
     }

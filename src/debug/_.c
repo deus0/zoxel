@@ -8,6 +8,9 @@
 #include "ins/gizmos_tst.c"
 #include "ins/split_huds_tst.c"
 #include "ins/map_markers_tst.c"
+#include "ins/control_tst.c"
+#include "ins/name_labels_tst.c"
+#include "tol/_.c"
 #endif
 
 void dispose_debug(ecs* world, void* ctx) {
@@ -21,6 +24,9 @@ static void process_launch_debug(iter* it) {
         if (launch_argument(world, it->entities[i], zox_lookup(world, "debug"), argv) &&
             !strcmp(argv[1], "--camera-gizmos")) {
             zox_camera_gizmos = 1;
+        } else if (launch_argument(world, it->entities[i], zox_lookup(world, "debug"), argv) &&
+            !strcmp(argv[1], "--control") && argv[2][0]) {
+            control_pipe_open(world, argv[2]);
         }
     }
 }
@@ -28,6 +34,7 @@ static void process_launch_debug(iter* it) {
 void import_debug(ecs* world) {
     zox_module(debug);
     spawn_launch_arg(world, zox_lookup(world, "debug"), "--camera-gizmos");
+    spawn_launch_arg(world, zox_lookup(world, "debug"), "--control");
     zox_on_add(process_launch_debug, [none] args.ArgInvoke);
 #ifdef zox_debug
     zox_on_add(sound_debug_event, [in] sounds.SoundData, [none] sounds.Sound, [none] core.Dirty);
@@ -45,7 +52,9 @@ void import_debug(ecs* world) {
     register_visual_tests(world);
     register_gizmos_settings(world);
     register_debug_commands(world);
+    register_control_pipe(world);
 #ifdef zox_tests
+    zox_tols_debug(world);
 #ifndef zox_module_universe
     zox_tst_add("visual_tests", zox_tst_visual_tests_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("visual_tests", NULL, 1);
@@ -61,6 +70,19 @@ void import_debug(ecs* world) {
     zox_tst_set_game("split_screen_huds");
     zox_tst_set_app("visual_tests");
     zox_tst_set_app("gizmo_settings");
+    zox_tst_add("control_set", zox_tst_control_set_ready, zox_tst_ui_fixture_check, 30);
+    zox_tst_set_setup("control_set", NULL, 1);
+    zox_tst_set_app("control_set");
+    zox_tst_add("control_near", zox_tst_control_near_ready, zox_tst_control_near_check, 240);
+    zox_tst_set_setup("control_near", zox_tst_xr_door_setup, 1);
+    zox_tst_add("control_goto_door", zox_tst_control_goto_door_ready, zox_tst_control_goto_check, 240);
+    zox_tst_set_setup("control_goto_door", zox_tst_xr_door_setup, 1);
+    zox_tst_add("control_goto_npc", zox_tst_control_goto_npc_ready, zox_tst_control_goto_check, 240);
+    zox_tst_set_setup("control_goto_npc", zox_tst_level_setup, 0);
+    zox_tst_add("name_labels", zox_tst_name_labels_ready, zox_tst_name_labels_check, 240);
+    zox_tst_set_game("name_labels");
+    zox_tst_add("xr_name_labels", zox_tst_xr_name_labels_ready, zox_tst_name_labels_check, 240);
+    zox_tst_set_setup("xr_name_labels", zox_tst_xr_door_setup, 1);
     zox_tst_set_app("coop_map_markers");
 #endif
 #endif

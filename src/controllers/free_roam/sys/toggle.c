@@ -33,7 +33,9 @@ void free_camera_toggle_system(iter* it) {
                 if (zox_has(e3, Disabled)) {
                     continue;
                 }
-                if (zox_has(e3, ZevicePointerRight)) {
+                // a right press over ui is the ui's (an editor's pan view drags with it), unless roaming already
+                const byte over_ui = zox_has(e3, Target) && zox_valid(zox_getv(e3, Target)) && !zox_has(camera, Roaming);
+                if (zox_has(e3, ZevicePointerRight) && !over_ui) {
                     byte click = zox_getv(e3, ZevicePointerRight);
                     if (devices_get_pressed_this_frame(click)) {
                         is_triggered = 1;

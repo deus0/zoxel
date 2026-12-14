@@ -119,6 +119,7 @@ void zox_systems_controllers3(ecs *world) {
         zoxp_spawn,
         [in] core.TriggerActionB,
         [in] vrays.RaycastVoxelData,
+        [none] !raycasts.RaycastHanded
     );
     // Spawns animation events
     zox_system_1(

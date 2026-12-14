@@ -80,12 +80,12 @@ byte zox_tst_xr_frustum_world_ready(ecs* world) {
     zox_tst_progress(f);
     // turned and tilted, a different way every 30 frames
     const float3 turns[] = { { 0, 0, 0 }, { -0.5f, 1.2f, 0 }, { 0.6f, -2.0f, 0.3f }, { 0, 3.0f, -0.2f } };
-    xr_sim_head_euler = turns[(f / 30) % 4];
+    xr_script_head_euler = turns[(f / 30) % 4];
     if (f % 30 < 5) {
         return 0;   // the camera settles on the new turn
     }
     const plane* planes = zox_get(xr_camera, CameraPlanes)->value;
-    const float4 head_rotation = quaternion_from_euler(xr_sim_head_euler);
+    const float4 head_rotation = quaternion_from_euler(xr_script_head_euler);
     const int2 window = zox_getv(main_app, WindowSize);
     const float aspect = (window.x / 2) / (float) window.y;
     const float distances[] = { 1, 8, 40 };

@@ -18,12 +18,16 @@
 //    sys/feet.c) under all of it; the neck still past the body's reach across the ground moves the body (the hips),
 //    its feet stepping after; it leaned only by the neck's x z (bending down read as leaning forward, the body walked
 //    forward, the drop crouched it), before that it slid the whole upright body (the eyes sank into the chest)
-//  - the view rides the real neck: what the body can't reach (xr_body_view_off) moves the eyes the rest
-//  - turning round: the body turns after the head, easing from xr_body_follow_start off it, at once past
-//    xr_body_follow_angle (xr_body_follow), the room turned back on it (xr_body_room_turn) so the view stays; the feet
-//    step round
-//  - recentred (a headset's system button, xr_recentred): the body turns by the room's turn on it, the room straight,
-//    the head straight on the body (it kept the old turn: the head off), the view still
+//  - the view rides the real neck: what the body can't reach (xr_body_view_off) moves the head and eyes the rest
+//  - the eyes inside a solid block close the lids (xr_wall_lids, eye_render.c), open out of it: the body not pushed
+//  - the view is the head's (doc/design/vr.md): its facing (xr_view_rotation) is level and turned only by the player
+//    (the right stick, the headset), its place moved only by the player (the stick, the room) and the body's standing
+//    place: never turned or tipped by the body's physics; the body keeps up, steered by torque (FaceDirection), so a
+//    knock turns or tips it and it recovers; while it's down (not upright) the stick waits and the view holds its height
+//  - turning round: the body's heading (xr_body_heading) turns after the head, easing from xr_body_follow_start off it,
+//    at once past xr_body_follow_angle (xr_body_follow), the body steering after it; the feet step round
+//  - recentred (a headset's system button, xr_recentred): the body's heading to the view's straight ahead, the view
+//    still
 //  - walking by the stick the walk's swing has the legs
 //  - the real neck (xr_neck_room): the headset is the eyes, which swing about the player's neck as they look about
 //    (down: forward and lower); the body's head bone swings the eyes about the character's neck already, so only
@@ -61,44 +65,62 @@ float3 xr_body_view_off = { 0, 0, 0 };  // the real neck past where the body's r
                                     //  a solid block along its lead (a stopped body's lead took the eyes 21cm into a
                                     //  wall, tst xr_stick)
 static float3 xr_stick_body_from;       // the body's place at this frame's start
+static entity xr_stick_body = 0;        // the body it was: another (a respawn's) is placed, no lead
 static float3 xr_stick_frame_velocity;  // this frame's stick velocity and dt (they're the next frame's by the eyes' draw)
 static float xr_stick_frame_dt = 0;
-static byte xr_stick_started = 0;
+byte xr_stick_started = 0;
 
 static entity xr_body_head(ecs* world, entity camera);     // below: the camera's head bone
+static inline byte xr_body_is_upright(ecs* world, entity character);    // below: not knocked down
+static float3 xr_body_eyes_unled(ecs* world, entity camera, entity head, entity character, float4 head_rotation);
 
-// the lead now: the last frame's, the stick's move this frame less the body's (bar its room step), at most the max
+// of the stick's move (0 to 1) a lead can take: up to xr_stick_lead_max from the body (a body stopped by a wall stops the
+//  view that far on), a lead already past it (the body knocked away) only coming back
+static inline float xr_stick_lead_room(float3 base, float3 stick) {
+    const float a = float3_dot(stick, stick);
+    const float b = float3_dot(base, stick);
+    const float c = float3_dot(base, base) - xr_stick_lead_max * xr_stick_lead_max;
+    if (a <= 0 || float3_dot(float3_add(base, stick), float3_add(base, stick)) <= xr_stick_lead_max * xr_stick_lead_max) {
+        return 1;
+    }
+    if (c >= 0) {
+        return 0;
+    }
+    return clampf((-b + sqrtf(b * b - a * c)) / a, 0, 1);
+}
+
+// the lead now: the last frame's less the body's move since (bar its room step), the view staying where it was, and
+//  the stick's move this frame as far as it may go: never into a solid block (the eyes' place led, the camera on the head
+//  ~12cm ahead of the head bone, and a little past it its way, in the air), none while the body's down
+//  - water and grass aren't solid (their BlockCollider air): any voxel held the view still in a lake, the body pulled
+//    back under it, it couldn't walk or swim (play test)
 static inline float3 xr_stick_lead_now(ecs* world, entity character) {
     if (!xr_stick_started) {
         return float3_zero;
     }
     const float3 now = zox_getv(character, Position3D);
-    float3 moved = float3_sub(now, xr_stick_body_from);
-    moved.y = 0;
-    float3 lead = float3_add(xr_stick_lead, float3_sub(float3_scale(xr_stick_frame_velocity, xr_stick_frame_dt), moved));
-    lead.y = 0;
-    float length = float3_length(lead);
-    if (length > xr_stick_lead_max) {
-        lead = float3_scale(lead, xr_stick_lead_max / length);
-        length = xr_stick_lead_max;
-    }
-    // never into a block: the eyes' place led (the camera, on the head: ~12cm ahead of the head bone), and a little
-    //  past it its way, in the air (voxel terrains)
+    float3 base = character != xr_stick_body ? float3_zero : float3_sub(xr_stick_lead, float3_sub(now, xr_stick_body_from));
+    base.y = 0;
+    float3 stick = float3_scale(xr_stick_frame_velocity, xr_stick_frame_dt);
+    stick.y = 0;
+    float t = xr_body_is_upright(world, character) ? xr_stick_lead_room(base, stick) : 0;
     const entity terrain = zox_get_link(world, character, TerrainLink);
-    if (length > 0 && zox_valid(terrain) && zox_has(terrain, BlockScale) && zox_valid(xr_camera)) {
+    const entity head = xr_body_head(world, xr_camera);
+    if (t > 0 && zox_valid(terrain) && zox_has(terrain, BlockScale) && zox_valid(head)) {
         const float scale = zox_getv(terrain, BlockScale);
-        const float3 way = float3_scale(lead, 1 / length);
-        float3 head_now = float3_add(now, float3_sub(zox_getv(xr_camera, Position3D), zox_getv(character, Position3D)));
-        while (length > 0) {
-            const float3 probe = float3_add(head_now, float3_scale(way, length + xr_stick_lead_clear));
-            if (terrain_voxel_at(world, terrain, real_position_to_block_position(probe, scale)) <= 0) {
+        const entity realm = zox_get_link(world, terrain, RealmLink);
+        const float3 head_now = xr_body_eyes_unled(world, xr_camera, head, character, xr_head_now_rotation);
+        // the led eyes, and their near plane the stick's way (the lead can be sideways, a body slid along a wall)
+        const float3 ahead = float3_scale(stick, xr_stick_lead_clear / float_max(float3_length(stick), 0.0001f));
+        for (; t > 0; t = float_max(0, t - 0.1f)) {
+            const float3 led = float3_add(head_now, float3_add(base, float3_scale(stick, t)));
+            if (!block_is_solid_at(world, terrain, realm, real_position_to_block_position(led, scale)) &&
+                !block_is_solid_at(world, terrain, realm, real_position_to_block_position(float3_add(led, ahead), scale))) {
                 break;
             }
-            length = float_max(0, length - 0.01f);
         }
-        lead = float3_scale(way, length);
     }
-    return lead;
+    return float3_add(base, float3_scale(stick, t));
 }
 
 // the eyes from the neck's pivot, in the head's space (-z ahead): up and forward of it
@@ -119,70 +141,139 @@ static entity xr_body_character(ecs* world) {
     return zox_valid(player) ? zox_get_link(world, player, CharacterLink) : 0;
 }
 
-// the head bone the camera rides on, 0 when it's not on one (menus: the roam flies)
+// the bone the camera rides on (its head, the chest without one: camera_view_bone), 0 when it's not on one (menus:
+//  the roam flies)
 static entity xr_body_head(ecs* world, entity camera) {
     const entity parent = zox_valid(camera) ? zox_get_parent(world, camera) : 0;
-    return zox_valid(parent) && zox_has(parent, HeadBone) ? parent : 0;
+    return zox_valid(parent) && zox_has(parent, Bone) ? parent : 0;
 }
 
-// the tracking space's turn on the body: the body turning after the head (xr_body_follow) turns the room back, so
-//  the world doesn't swing; a stick's turn turns the body and the room with it
-float4 xr_body_room_turn = { 0, 0, 0, 1 };
+// the view's facing in the world (the tracking space's: the headset's -z its ahead), level: turned only by the player
+float4 xr_view_rotation = { 0, 0, 0, 1 };
+float3 xr_body_heading = { 0, 0, 1 };   // the way the body's steered to face (world, flat), after the head
+static float3 xr_body_stand;            // where the body last stood upright (the view holds its height while it's down)
+// its body down (dead, playing dead: doc/design/skills.md), the player walks off it in the room as its ghost (its body
+//  shown: xr_ghost_body_place): the view carried by the room's walk (flat, world), up to xr_ghost_leash from it; up
+//  again, the view's back in it
+static float3 xr_ghost_off;
+#define xr_ghost_leash 2.0f             // metres (scaled)
+entity xr_ghost_body = 0;               // its ghost's body (the realm's ghost kind: npcs/fun/ghost.c) while it's down
 #define xr_body_follow_angle 0.9f       // radians the head turns off the body: past it the body turns at once
 #define xr_body_follow_start 0.35f      // radians the head turns off the body before the body eases after it
 #define xr_body_follow_rate 4.0f        // per second, the body easing after the head
+#define xr_body_upright 0.9f            // the body's up along its gravity's up: under it, it's down
 
-// the room into the body's (the skeleton's) space: turned around (its +z, the headset's -z), and its turn on it
-static inline float4 xr_body_room_to_body() {
-    return quaternion_rotate(xr_body_turn_around(), xr_body_room_turn);
+// the body's rotation with its tilt off: its heading stood on its gravity's up
+static inline float4 xr_body_level(ecs* world, entity character) {
+    const float4 rotation = zox_getv(character, Rotation3D);
+    const float3 up = character_up(world, character);
+    const float3 body_up = float4_rotate_float3(rotation, float3_up);
+    if (float3_dot(body_up, up) < -0.999f) {
+        return quaternion_rotate(quaternion_from_axis_angle(float4_rotate_float3(rotation, (float3) { 0, 0, 1 }), (float) M_PI), rotation);
+    }
+    return float4_normalize(quaternion_rotate(quaternion_from_to(body_up, up), rotation));
 }
 
-// the body's facing in the tracking space's terms: the character's, the room on it
+static inline byte xr_body_is_upright(ecs* world, entity character) {
+    return float3_dot(float4_rotate_float3(zox_getv(character, Rotation3D), float3_up), character_up(world, character)) > xr_body_upright;
+}
+
+// the view's facing (the tracking space's in the world): its own once started, before that the body's level one
 static inline float4 xr_body_rotation(ecs* world, entity character) {
-    return quaternion_rotate(zox_getv(character, Rotation3D), xr_body_room_to_body());
+    return xr_stick_started ? xr_view_rotation : quaternion_rotate(xr_body_level(world, character), xr_body_turn_around());
+}
+
+// the room into the body's (the skeleton's) space: the view's facing on the body's, as it's turned and tipped now
+static inline float4 xr_body_room_to_body(ecs* world, entity character) {
+    return quaternion_rotate(quaternion_inverse(zox_getv(character, Rotation3D)), xr_body_rotation(world, character));
 }
 
 // the head bone's turn on the body: the headset's, from the room into the body, turned back to the bone's +z
-static inline float4 xr_body_head_local(float4 head_rotation) {
-    return quaternion_rotate(quaternion_rotate(xr_body_room_to_body(), head_rotation), xr_body_turn_around());
+static inline float4 xr_body_head_local(ecs* world, entity character, float4 head_rotation) {
+    return quaternion_rotate(quaternion_rotate(xr_body_room_to_body(world, character), head_rotation), xr_body_turn_around());
 }
 
-// the body turned about its up, the room turned back on it: the view still
-static void xr_body_turn_by(ecs* world, entity character, float turn) {
-    Rotation3D* rotation = zox_getm(character, Rotation3D);
-    rotation->value = float4_normalize(quaternion_rotate(rotation->value, quaternion_from_axis_angle(float3_up, turn)));
-    xr_body_room_turn = quaternion_normalize2(quaternion_rotate(quaternion_from_euler((float3) { 0, -turn, 0 }), xr_body_room_turn));
+// the eyes from the neck, world, for the view's facing: the camera's offset from the head bone (its space), turned
+//  by the head's tracked turn on the view
+static inline float3 xr_body_eyes(ecs* world, entity camera, entity head, float4 rotation, float4 head_rotation) {
+    const float3 offset = float4_rotate_float3(quaternion_inverse(zox_getv(head, Rotation3D)),
+        float3_sub(zox_getv(camera, Position3D), zox_getv(head, Position3D)));
+    return float4_rotate_float3(quaternion_rotate(rotation, head_rotation), float4_rotate_float3(xr_body_turn_around(), offset));
 }
 
-// the body turns after the head (the player turning round in the room): easing after it past xr_body_follow_start,
-//  at once past xr_body_follow_angle; it never turned (the head bone twisted round alone), then only past 57 degrees
+// the body's heading eases after the head (the player turning round in the room): from xr_body_follow_start off it,
+//  at once past xr_body_follow_angle; the body steers to it by torque (FaceDirection: controllers3 move.c), a knock
+//  turning it, it turns back
 static void xr_body_follow(ecs* world, entity character, float delta) {
-    if (!zox_has(character, Rotation3D)) {
+    if (!zox_has(character, FaceDirection)) {
         return;
     }
+    const float3 up = character_up(world, character);
     if (xr_recentred) {
-        // the room's turn on the body to the body: the room straight on it, the head with it, the view still
-        xr_recentred = 0;
-        const float room_yaw = 2 * atan2f(xr_body_room_turn.y, xr_body_room_turn.w);
-        xr_body_turn_by(world, character, room_yaw);
-        xr_body_room_turn = quaternion_identity;
+        xr_recentred = 0;   // the body to face the view's straight ahead, the view still
+        xr_body_heading = float3_normalize(physics3_flatten(float4_rotate_float3(xr_view_rotation, (float3) { 0, 0, -1 }), up));
         xr_body_room_started = 0;   // the hips under the neck again
     }
-    const float3 ahead = float4_rotate_float3(xr_body_head_local(xr_head_now_rotation), (float3) { 0, 0, 1 });
-    if (fabsf(ahead.y) > 0.9f) {
-        return;     // looking straight up or down: no facing to follow
+    const float3 ahead = physics3_flatten(float4_rotate_float3(quaternion_rotate(xr_view_rotation, xr_head_now_rotation),
+        (float3) { 0, 0, -1 }), up);
+    if (float3_length(ahead) > 0.1f) {
+        const float3 way = float3_normalize(ahead);
+        xr_stick_ahead = way;
+        const float yaw = atan2f(float3_dot(up, float3_cross(xr_body_heading, way)), float3_dot(xr_body_heading, way));
+        const float off = fabsf(yaw);
+        if (off > xr_body_follow_start) {
+            float turn = (off - xr_body_follow_start) * float_min(1, delta * xr_body_follow_rate);
+            if (off - turn > xr_body_follow_angle) {
+                turn = off - xr_body_follow_angle;
+            }
+            xr_body_heading = float4_rotate_float3(quaternion_from_axis_angle(up, yaw > 0 ? turn : -turn), xr_body_heading);
+        }
+    }   // looking straight up or down: no facing to follow
+    zox_getm(character, FaceDirection)->value = xr_body_heading;
+}
+
+// the view's start: the body's level facing and heading, where it stands
+static void xr_view_start(ecs* world, entity character) {
+    xr_view_rotation = quaternion_rotate(xr_body_level(world, character), xr_body_turn_around());
+    xr_body_heading = float3_normalize(physics3_flatten(float4_rotate_float3(xr_view_rotation, (float3) { 0, 0, -1 }),
+        character_up(world, character)));
+    xr_body_stand = zox_getv(character, Position3D);
+}
+
+// the right stick's turn: the view turns about the eyes (the lead takes the swing back), the body's heading with it
+static void xr_view_turn(ecs* world, entity character, float turn) {
+    const entity head = xr_body_head(world, xr_camera);
+    const float3 up = character_up(world, character);
+    const float4 by = quaternion_from_axis_angle(up, turn);
+    const float3 before = zox_valid(head) ? xr_body_eyes_unled(world, xr_camera, head, character, xr_head_now_rotation) : float3_zero;
+    xr_view_rotation = float4_normalize(quaternion_rotate(by, xr_view_rotation));
+    xr_body_heading = float4_rotate_float3(by, xr_body_heading);
+    if (zox_valid(head)) {
+        const float3 after = xr_body_eyes_unled(world, xr_camera, head, character, xr_head_now_rotation);
+        xr_stick_lead = physics3_flatten(float3_add(xr_stick_lead, float3_sub(before, after)), up);
     }
-    const float yaw = atan2f(ahead.x, ahead.z);
-    const float off = fabsf(yaw);
-    if (off <= xr_body_follow_start) {
-        return;
+}
+
+// where the view's body stands now (skeleton_now): carried to the view's facing and the body's standing place (its
+//  height held at the last upright one while it's down): the body's turning and tipping never move the view
+static skeleton_now xr_body_now(ecs* world, entity character, entity skeleton) {
+    skeleton_now now = skeleton_now_get(world, skeleton);
+    if (!zox_valid(skeleton)) {
+        return now;
     }
-    const float sign = yaw > 0 ? 1 : -1;
-    float turn = (off - xr_body_follow_start) * float_min(1, delta * xr_body_follow_rate);
-    if (off - turn > xr_body_follow_angle) {
-        turn = off - xr_body_follow_angle;
+    // the view's facing for the body's: the body turning after the view doesn't swing the neck
+    const float4 level = xr_stick_started ? quaternion_rotate(xr_view_rotation, quaternion_inverse(xr_body_turn_around())) :
+        xr_body_level(world, character);
+    float3 stand = zox_getv(character, Position3D);
+    if (xr_stick_started && !xr_body_is_upright(world, character)) {
+        const float3 up = character_up(world, character);
+        stand = float3_add(stand, float3_scale(up, float3_dot(float3_sub(xr_body_stand, stand), up)));
+        stand = float3_add(stand, xr_ghost_off);
     }
-    xr_body_turn_by(world, character, sign * turn);
+    const float3 local = zox_has(skeleton, LocalPosition3D) ? zox_getv(skeleton, LocalPosition3D) : float3_zero;
+    now.now_position = float3_add(stand, float4_rotate_float3(level, local));
+    now.now_rotation = zox_has(skeleton, LocalRotation3D) ? quaternion_rotate(level, zox_getv(skeleton, LocalRotation3D)) : level;
+    return now;
 }
 
 // the body the eyes and hands are on, in the world: the tracking space's origin and facing
@@ -207,33 +298,41 @@ static inline float3 xr_body_frame_point(xr_body_frame frame, float3 tracked) {
 //  - the eyes are the tracked eyes from the head's tracked place (their spread, turning with the head) on the
 //    character's eyes (the head bone's swing about its neck), the neck leaned and dropped (the real neck's place,
 //    xr_room_walk_system), lower still past the body's crouch
+// the view's neck, world, the stick's lead off: leaned and dropped as it is now (bones/ik sys/spine.c, from the head's
+//  rest place), the real neck past where the body's reaches (xr_body_view_off), else where the hierarchy left it
+static float3 xr_body_neck(ecs* world, entity head, entity character) {
+    const entity skeleton = get_skeleton(world, character);
+    const skeleton_now now = xr_body_now(world, character, skeleton);
+    spine_bones spine;
+    if (!zox_has(skeleton, SpineLean) || !spine_bones_find(world, skeleton, &spine) || !zox_has(spine.chest, RestPosition3D)
+        || !zox_has(head, RestPosition3D)) {
+        return skeleton_now_point(&now, zox_getv(head, Position3D));
+    }
+    const float3 neck = float3_add(spine_point_local(world, &spine, zox_getv(head, RestPosition3D),
+        zox_getv(skeleton, SpineLean), zox_getv(skeleton, HipsShift)), xr_body_view_off);
+    return float3_add(now.now_position, float4_rotate_float3(now.now_rotation, neck));
+}
+
+// the view's eyes, world, the stick's lead off (xr_body_frame_get): the neck's, the head on it as tracked (its bone
+//  placed there, xr_head_bone_system)
+static float3 xr_body_eyes_unled(ecs* world, entity camera, entity head, entity character, float4 head_rotation) {
+    // the eyes' offset from the neck, in the head's space (+z its face), turned to the tracking space's
+    const float3 eyes = xr_body_eyes(world, camera, head, xr_body_rotation(world, character), head_rotation);
+    return float3_add(xr_body_neck(world, head, character), eyes);
+}
+
 static byte xr_body_frame_get(ecs* world, entity camera, float4 head_rotation, float3 head_position, xr_body_frame* frame) {
     const entity head = xr_body_head(world, camera);
     const entity character = xr_body_character(world);
     if (!zox_valid(head) || !zox_valid(character)) {
         return 0;
     }
-    const skeleton_now now = skeleton_now_get(world, get_skeleton(world, character));
     const float4 rotation = xr_body_rotation(world, character);
     const float scale = xr_body_scale(world, character);
-    // the neck leaned and dropped as it is now (bones/ik sys/spine.c), else where the hierarchy left it
-    const entity skeleton = get_skeleton(world, character);
-    spine_bones spine;
-    float3 neck = skeleton_now_point(&now, zox_getv(head, Position3D));
-    if (zox_has(skeleton, SpineLean) && spine_bones_find(world, skeleton, &spine) && zox_has(spine.chest, RestPosition3D)) {
-        neck = float3_add(now.now_position, float4_rotate_float3(now.now_rotation,
-            spine_neck_local(world, &spine, zox_getv(skeleton, SpineLean), zox_getv(skeleton, HipsShift))));
-    }
-    // the eyes' offset from the neck, in the head's space (+z its face), turned to the tracking space's
-    const float3 offset = float4_rotate_float3(quaternion_inverse(zox_getv(head, Rotation3D)),
-        float3_sub(zox_getv(camera, Position3D), zox_getv(head, Position3D)));
-    const float3 eyes = float4_rotate_float3(quaternion_rotate(rotation, head_rotation),
-        float4_rotate_float3(xr_body_turn_around(), offset));
-    // the real neck past where the body's reaches: the eyes go the rest; the stick's lead on the body (world)
-    neck = float3_add(neck, float4_rotate_float3(now.now_rotation, xr_body_view_off));
-    neck = float3_add(neck, xr_stick_lead_now(world, character));
+    // the eyes, and the stick's lead on the body (world)
+    const float3 eyes = float3_add(xr_body_eyes_unled(world, camera, head, character, head_rotation), xr_stick_lead_now(world, character));
     const float3 off = float3_scale(head_position, -scale);
-    frame->position = float3_add(float3_add(neck, eyes), float4_rotate_float3(rotation, off));
+    frame->position = float3_add(eyes, float4_rotate_float3(rotation, off));
     frame->rotation = rotation;
     frame->scale = scale;
     return 1;
@@ -248,6 +347,22 @@ static byte xr_body_view(ecs* world, entity camera, float4 head_rotation, float3
     *body = xr_body_frame_matrix(frame);
     xr_view_scale = frame.scale;
     return 1;
+}
+
+#define xr_wall_lids_rate 8.0f      // per second, the lids closing in a wall and opening out of it
+
+// the eyes (between them, as drawn: the lead and the view's offset on) inside a solid block close the lids
+static void xr_wall_lids_update(ecs* world, entity character, float delta) {
+    const entity terrain = zox_get_link(world, character, TerrainLink);
+    xr_body_frame frame;
+    byte in = 0;
+    if (zox_valid(terrain) && zox_has(terrain, BlockScale) &&
+        xr_body_frame_get(world, xr_camera, xr_head_now_rotation, xr_head_now_position, &frame)) {
+        const float3 eyes = xr_body_frame_point(frame, xr_head_now_position);
+        in = block_is_solid_at(world, terrain, zox_get_link(world, terrain, RealmLink),
+            real_position_to_block_position(eyes, zox_getv(terrain, BlockScale)));
+    }
+    xr_wall_lids = float_max(0, float_min(1, xr_wall_lids + (in ? delta : -delta) * xr_wall_lids_rate));
 }
 
 // the spine's pose for a neck, in the body's space from the hips' pivot at rest (line: the chest's line at rest, hips
@@ -302,6 +417,46 @@ static float3 xr_spine_solve(float3 line, float3 neck, float crouch_max, float b
 //  across the ground moves the body (the hips) through physics (turned to the body's facing, as velocity over this
 //  frame's dt, last frame's taken off what's left of it), the feet stepping
 //  after; what's left the view takes (xr_body_view_off); a tracking jump (lost, recentred) isn't a step
+// the ghost's body while the body's down (doc/design/ghosts.md): the realm's ghost kind (npcs/fun/ghost.c), spawned as
+//  it goes down, gone once it's up (xr_ghost_body_system); placed with its neck on the view's, facing the body's heading
+//  (xr_ghost_body_place, DisableMovement: it doesn't float or walk itself). Only it is placed: the view is the player's
+static void xr_ghost_body_place(ecs* world, entity character, entity head) {
+    if (!zox_valid(xr_ghost_body)) {
+        return;
+    }
+    const float3 neck = xr_body_neck(world, head, character);
+    const entity skeleton = get_skeleton(world, xr_ghost_body);
+    const entity ghost_head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
+    const float3 off = zox_valid(ghost_head) ? float3_sub(zox_getv(ghost_head, Position3D), zox_getv(xr_ghost_body, Position3D)) :
+        float3_scale(character_up(world, character), zox_getv(xr_ghost_body, Bounds3D).y);
+    zox_setv(xr_ghost_body, Position3D, float3_sub(neck, off));
+    zox_setv(xr_ghost_body, Rotation3D, quaternion_from_to((float3) { 0, 0, 1 }, xr_body_heading));
+    zox_setv(xr_ghost_body, Velocity3D, float3_zero);
+}
+
+void xr_ghost_body_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    const entity character = xr_body_character(world);
+    const byte down = it->count && zox_xr_active && zox_valid(character) && xr_stick_started &&
+        !xr_body_is_upright(world, character);
+    if (!down) {
+        if (zox_valid(xr_ghost_body)) {
+            zox_delete(xr_ghost_body);
+        }
+        xr_ghost_body = 0;
+    } else if (!zox_valid(xr_ghost_body)) {
+        const entity realm = zox_get_link(world, character, RealmLink);
+        const entity kind = zox_valid(realm) ? realm_ghost_kind(world, realm) : 0;
+        if (zox_valid(kind)) {
+            xr_ghost_body = spawn_character3(world, kind, realm, zox_get_link(world, character, TerrainLink),
+                zox_getv(character, Seed), 0, 0, zox_getv(character, Position3D), zox_getv(character, Rotation3D), NULL);
+            zox_add(xr_ghost_body, DisableMovement);
+        }
+    }
+    zox_sys_on_end();
+} zoxd_system(xr_ghost_body_system);
+
 void xr_room_walk_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -312,34 +467,32 @@ void xr_room_walk_system(iter* it) {
     if (!zox_xr_active || !zox_valid(character) || !xr_body_head(world, xr_camera)) {
         xr_body_room_started = 0;
         xr_body_view_off = float3_zero;
-        xr_body_room_turn = quaternion_identity;
         xr_stick_started = 0;
         xr_stick_lead = float3_zero;
+        xr_ghost_off = float3_zero;
+        xr_wall_lids = 0;
         return;
+    }
+    if (!xr_stick_started) {
+        xr_view_start(world, character);
     }
     // the stick's lead carried over (the body's where last frame's physics left it), this frame's begun
     xr_stick_lead = xr_stick_lead_now(world, character);
-    // the right stick's turn since turns the body about its middle, the eyes ahead of it swung sideways: the lead
-    //  takes the swing back, the view turns about the head (the body walks back under it)
-    {
-        // only the stick's turn (rotation.c, xr_stick_turn): the body following the head turns the room back itself
-        const float4 rotation = zox_getv(character, Rotation3D);
-        if (xr_stick_started && zox_valid(xr_camera) && xr_stick_turn != 0) {
-            // the eyes' offset as the hierarchy left it (the camera, on the head: before this frame's turn; the head
-            //  bone's alone is near the middle, the eyes ~12cm ahead of it), in the body's own frame before the turn,
-            //  turned out by its rotation now
-            const float4 before = float4_normalize(quaternion_rotate(rotation, quaternion_from_axis_angle(float3_up, -xr_stick_turn)));
-            const float3 offset = float3_sub(zox_getv(xr_camera, Position3D), zox_getv(character, Position3D));
-            const float3 swung = float4_rotate_float3(rotation, float4_rotate_float3(float4_inverse(before), offset));
-            xr_stick_lead = float3_add(xr_stick_lead, float3_sub(offset, swung));
-            xr_stick_lead.y = 0;
-        }
+    // the right stick's turn since (rotation.c, xr_stick_turn) turns the view
+    if (xr_stick_turn != 0) {
+        xr_view_turn(world, character, xr_stick_turn);
         xr_stick_turn = 0;      // used up
+    }
+    if (xr_body_is_upright(world, character)) {
+        xr_body_stand = zox_getv(character, Position3D);
+        xr_ghost_off = float3_zero;
     }
     xr_stick_started = 1;
     xr_stick_body_from = zox_getv(character, Position3D);
+    xr_stick_body = character;
     xr_stick_frame_velocity = xr_stick_velocity;
     xr_stick_frame_dt = (float) zox_delta_time;
+    xr_wall_lids_update(world, character, xr_stick_frame_dt);
     const entity skeleton = get_skeleton(world, character);
     spine_bones spine;
     if (!zox_valid(skeleton) || !spine_bones_find(world, skeleton, &spine)) {
@@ -368,8 +521,10 @@ void xr_room_walk_system(iter* it) {
         }
     }
     // the chest's line, hips to neck, at rest (the chest's space is the skeleton's unleaned)
-    const float3 line = float3_sub(zox_getv(spine.head, LocalPosition3D), zox_getv(spine.hips, LocalPosition3D));
-    const float4 room_to_body = xr_body_room_to_body();
+    const float3 head_rest = zox_has(spine.head, RestPosition3D) ? zox_getv(spine.head, RestPosition3D) : zox_getv(spine.head, LocalPosition3D);
+    const float3 line = float3_sub(head_rest, zox_getv(spine.hips, LocalPosition3D));
+    const float4 level = xr_body_level(world, character);
+    const float4 room_to_body = quaternion_rotate(quaternion_inverse(level), xr_body_rotation(world, character));
     // looking down: how far the upper body pitches forward (the head below the horizon, room -z ahead)
     const float3 head_ahead = float4_rotate_float3(xr_head_now_rotation, (float3) { 0, 0, -1 });
     const float look_down = asinf(float_max(-1, float_min(1, -head_ahead.y)));
@@ -391,7 +546,7 @@ void xr_room_walk_system(iter* it) {
         const float3 move_body = float3_scale(past, (beyond - xr_body_slack) / beyond);
         const float3 move_room = float3_scale(float4_rotate_float3(quaternion_inverse(room_to_body), move_body), 1 / scale);
         xr_body_hips_room = float3_add(xr_body_hips_room, (float3) { move_room.x, 0, move_room.z });
-        step = float3_add(step, float4_rotate_float3(zox_getv(character, Rotation3D), move_body));
+        step = float3_add(step, float4_rotate_float3(level, move_body));
     }
     if (float3_length(step) > 0.5f) {
         step = float3_zero;     // a tracking jump: recentred under the neck
@@ -413,7 +568,14 @@ void xr_room_walk_system(iter* it) {
     // the step leads the view, the move walks the body after it (movement.c player3_move_xr)
     if (!zox_has(character, DisableMovement)) {
         xr_stick_lead = float3_add(xr_stick_lead, (float3) { step.x, 0, step.z });
+    } else if (!xr_body_is_upright(world, character)) {
+        xr_ghost_off = physics3_flatten(float3_add(xr_ghost_off, step), character_up(world, character));
+        const float leash = xr_ghost_leash * scale;
+        if (float3_length(xr_ghost_off) > leash) {
+            xr_ghost_off = float3_scale(float3_normalize(xr_ghost_off), leash);
+        }
     }
+    xr_ghost_body_place(world, character, xr_body_head(world, xr_camera));
     zox_sys_on_end();
 } zoxd_system(xr_room_walk_system);
 
@@ -422,10 +584,13 @@ void xr_room_walk_system(iter* it) {
 //    lean (SpineLean, its local turn: bones/ik sys/spine.c), so the head turns as the headset whatever the chest does
 //    (it turned by both: looking down the chest pitched forward and the head past the eyes, they went through the
 //    head to its back, tst xr_look_down)
-//  - after the head's own systems (zoxp_update: head_look eases it to ahead), before the hierarchy
-// multi threaded, the xr camera its one entity (one worker runs it): the head's rotation set, head_look_system leaving
-//  it (HeadHeld: they raced, zoxp_update and physics have no barrier), spine_twist_system turning it after (zoxp_trails,
-//  after the barrier); the lean read is the last frame's walk (xr_room_walk_system, zoxp_layouts), as the spine's
+//  - off its chest as it's turned this frame (spine_lean_system and spine_twist_system, zoxp_trails), not the walk's
+//    newer lean: the head drawn is where the eyes are (fun/body.c xr_body_eyes_unled)
+//  - the head goes where the view goes past the body's reach (xr_body_view_off), the eyes with it: they rose from its
+//    face into its hat's brim (tst xr_lean)
+// multi threaded, the xr camera its one entity (one worker runs it), zoxp_layouts after the walk (the same worker):
+//  after physics turned the body (in zoxp_physics it raced the spin, the head turned off the eyes, tst xr_lean), before
+//  the hierarchy; head_look_system leaves it (HeadHeld)
 void xr_head_bone_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -444,20 +609,55 @@ void xr_head_bone_system(iter* it) {
     if (!zox_has(head, HeadHeld)) {
         zox_add(head, HeadHeld);
     }
-    const float4 lean = zox_has(skeleton, SpineLean) ? zox_getv(skeleton, SpineLean) : quaternion_identity;
-    zox_getm(head, LocalRotation3D)->value = quaternion_rotate(quaternion_inverse(lean), xr_body_head_local(xr_head_now_rotation));
+    const entity chest = zox_get_parent(world, head);
+    const float4 chest_inverse = quaternion_inverse(zox_getv(chest, LocalRotation3D));
+    zox_getm(head, LocalRotation3D)->value = quaternion_rotate(chest_inverse, xr_body_head_local(world, character, xr_head_now_rotation));
+    if (!zox_has(head, RestPosition3D)) {
+        zox_setv(head, RestPosition3D, zox_getv(head, LocalPosition3D));
+        return;
+    }
+    // on the view's neck, the stick's lead on (xr_body_neck), from the chest as the hierarchy places it: the body
+    //  turned off the view, its lean a frame behind, its reach and the lead left the eyes off its face (tst xr_lean);
+    //  knocked down (the view holds its standing height) only its reach's
+    const float3 rest = zox_getv(head, RestPosition3D);
+    if (!xr_body_is_upright(world, character)) {
+        zox_getm(head, LocalPosition3D)->value = float3_add(rest, float4_rotate_float3(chest_inverse, xr_body_view_off));
+        return;
+    }
+    const skeleton_now now = skeleton_now_get(world, skeleton);
+    const float3 neck = float3_add(xr_body_neck(world, head, character), xr_stick_lead_now(world, character));
+    const float3 on_skeleton = float4_rotate_float3(quaternion_inverse(now.now_rotation), float3_sub(neck, now.now_position));
+    zox_getm(head, LocalPosition3D)->value = float4_rotate_float3(chest_inverse, float3_sub(on_skeleton, zox_getv(chest, LocalPosition3D)));
     zox_sys_on_end();
 } zoxd_system(xr_head_bone_system);
 
+// a body placed (its Position3D set, not moved by physics: a spawn, a load, a test's): the view goes with it, no lead
+//  left to walk it back to where it was
+void xr_body_placed_event(iter* it) {
+    zox_sys_begin();
+    zox_sys_in(Position3D);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(Position3D, position);
+        if (e == xr_stick_body) {
+            xr_stick_lead = float3_zero;
+            xr_stick_body_from = position->value;
+        }
+    }
+}
+
 void zox_systems_xr_body(ecs* world) {
+    zox_observer(xr_body_placed_event, EcsOnSet, [in] transforms3.Position3D, [none] characters.Character);
     // multi threaded, the xr camera its one entity (one worker runs it), after physics and the trails barrier: it
     //  leads the view (xr_stick_lead, read by the move next frame), turns the body (the hierarchy after its barrier
     //  places it), leans the spine (SpineLean, HipsShift: the head, spine, feet and hands read it next frame, all
     //  the same frame's); a frame late, the body catching up anyway. In zoxp_update it raced the move (Rotation3D),
     //  the stick (xr_stick_lead) and the mouse turn (xr_stick_turn)
     zox_system(xr_room_walk_system, zoxp_layouts, [none] cameras.XrCamera);
-    zox_system(xr_head_bone_system, zoxp_post_update, [none] cameras.XrCamera);
+    zox_system(xr_head_bone_system, zoxp_layouts, [none] cameras.XrCamera);
+    zox_system_1(xr_ghost_body_system, zoxp_spawn, [none] cameras.XrCamera);
     // off without a headset (xr_systems_boot)
     zox_set_enabled_id(ecs_id(xr_room_walk_system), 0);
     zox_set_enabled_id(ecs_id(xr_head_bone_system), 0);
+    zox_set_enabled_id(ecs_id(xr_ghost_body_system), 0);
 }

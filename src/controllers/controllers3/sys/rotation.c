@@ -96,6 +96,7 @@ void player3_rotate_system(iter* it) {
             euler.x = right_stick.y * gamepad_rotate_multiplier_y;
             euler.y = right_stick.x * gamepad_rotate_multiplier_x;
         }
+        euler.y += player_script_turn;
         // a headset looks up and down itself (xr/fun/body.c turns the head), a stick's pitch would fight it
         if (camera_mode == zox_camera_state_third_person || zox_xr_active) {
             euler.x = 0;
@@ -113,11 +114,12 @@ void player3_rotate_system(iter* it) {
             zox_setv(character, FaceDirection, face);
             euler.y = 0;
         }
-        Rotation3D* character_rotation = zox_getm(character, Rotation3D);
         if (zox_xr_active) {
-            xr_stick_turn += euler.y;
+            xr_stick_turn += euler.y;   // a headset's view turns (xr/fun/body.c), the body steers after it
+            continue;
         }
-        // turned about its own up (on a ceiling or a wall too: gravity_upright_system stands it on its gravity)
+        Rotation3D* character_rotation = zox_getm(character, Rotation3D);
+        // turned about its own up (on a ceiling or a wall too: its balance stands it on its gravity, balance3_system)
         character_rotation->value = float4_normalize(quaternion_rotate(character_rotation->value,
             quaternion_from_axis_angle(float3_up, euler.y)));
         // Set Rotation

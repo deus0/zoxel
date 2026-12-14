@@ -41,7 +41,7 @@ void player_town_finder_system(iter* it) {
         uint textures_length = zox_get_children_by_id(world, realm, textures, zox_children_capacity, zox_id(Texture));
         for (int j = 0; j < textures_length; j++) {
             entity texture = textures[j];
-            if (zox_has(texture, GenerateTexture) && zox_getv(texture, GenerateTexture)) {
+            if (zox_has(texture, Generating)) {
                 if (dbg_log) {
                     zox_log("Realm texture Still Loading [%s]", zox_get_name(texture));
                 }

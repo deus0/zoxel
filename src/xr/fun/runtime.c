@@ -32,6 +32,7 @@ typedef struct {
     byte (*button)(ecs* world, byte hand, byte type);
     byte (*aim)(ecs* world, byte hand, float3* position, float4* rotation);    // returns whether it's tracked
     byte (*grip)(ecs* world, byte hand, float3* position, float4* rotation);
+    float4 (*fingers)(ecs* world, byte hand);       // curled, 0 to 1: thumb, index, middle, ring and pinky (XrFingers)
     float (*delta)(ecs* world);                     // the frame's time step, the roam's
     byte (*should_render)(ecs* world);
     byte (*eye_begin)(ecs* world, byte eye);        // binds the eye's image, returns whether it can draw
@@ -104,19 +105,32 @@ void xr_controllers_system(iter* it) {
                     const byte held = runtime->button(world, hand, zox_getv(e2, DeviceButtonType));
                     xr_controller_button(world, e2, held);
                     any |= held;
+                } else if (zox_has(e2, ZevicePointer)) {
+                    xr_controller_ray_click(world, e2, runtime->button(world, hand, hand == xr_hand_right ? zox_btn_rt : zox_btn_lt));
                 }
             }
         }
         has_input->value = any;
+        zox_setv(e, XrFingers, runtime->fingers(world, hand));
         float3 position;
         float4 rotation;
         if (runtime->grip(world, hand, &position, &rotation)) {
             xr_hand_track(hand, position, rotation);
         }
-        if (runtime->aim(world, hand, &position, &rotation)) {
+        const byte tracked = runtime->aim(world, hand, &position, &rotation);
+        if (tracked) {
             xr_controller_pose(world, e, position, rotation);
         }
+        xr_hand_raycast(world, e, hand, tracked);
     }
+    xr_hand_rays_sync(world);
+    // both sticks pressed (L3 R3) toggle the navigator
+    static byte sticks_pressed = 0;
+    const byte sticks = runtime->button(world, xr_hand_left, zox_btn_left_stick_push) && runtime->button(world, xr_hand_right, zox_btn_right_stick_push);
+    if (sticks && !sticks_pressed) {
+        xr_navigator_set(world, !xr_navigating);
+    }
+    sticks_pressed = sticks;
     zox_sys_on_end();
 } zoxd_system(xr_controllers_system);
 

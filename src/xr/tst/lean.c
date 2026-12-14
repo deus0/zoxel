@@ -7,7 +7,7 @@
 //    reach
 //  - bending down (the neck 0.3m ahead, 0.5m lower): the hips back, the spine pitched down, the body still, the eyes
 //    on the player's, the view on the body's neck (bending read as leaning: the body walked, the eyes in the chest)
-//  - recentred (the system button): the room's turn goes to the body, the view still, the room straight on it
+//  - recentred (the system button): the body steers to the view's straight ahead, the view still
 //  - run: bash bsh/tst.sh xr_lean
 byte zox_tst_xr_lean_started = 0;
 
@@ -56,9 +56,9 @@ void zox_tst_xr_lean_check(ecs* world) {
         zox_tst_check(zox_tst_xr_body_bend_moved >= 0 && zox_tst_xr_body_bend_moved < 0.03f, "bending down the body walked [%f]", zox_tst_xr_body_bend_moved);
         zox_tst_check(zox_tst_xr_body_bend_eyes >= 0 && zox_tst_xr_body_bend_eyes < 0.01f, "bending down the eyes left the player's [%f]", zox_tst_xr_body_bend_eyes);
         zox_tst_check(zox_tst_xr_body_bend_view_off >= 0 && zox_tst_xr_body_bend_view_off < 0.03f, "bending down the view left the body's neck [%f] (into the body)", zox_tst_xr_body_bend_view_off);
-        zox_log("[tst] xr_lean: recentred, the view turned [%.4f], the room on the body [%.4f]", zox_tst_xr_body_recentre_room_moved, zox_tst_xr_body_recentre_turn);
+        zox_log("[tst] xr_lean: recentred, the view turned [%.4f], the body off its ahead [%.4f]", zox_tst_xr_body_recentre_room_moved, zox_tst_xr_body_recentre_turn);
         zox_tst_check(zox_tst_xr_body_recentre_room_moved >= 0 && zox_tst_xr_body_recentre_room_moved < 0.01f, "recentring turned the view [%f]", zox_tst_xr_body_recentre_room_moved);
-        zox_tst_check(zox_tst_xr_body_recentre_turn >= 0 && zox_tst_xr_body_recentre_turn < 0.01f, "recentred, the room's still turned on the body [%f]", zox_tst_xr_body_recentre_turn);
+        zox_tst_check(zox_tst_xr_body_recentre_turn >= 0 && zox_tst_xr_body_recentre_turn < 0.01f, "recentred, the body's heading off the view's ahead [%f]", zox_tst_xr_body_recentre_turn);
         zox_tst_check(zox_tst_xr_body_crouch_drift >= 0 && zox_tst_xr_body_crouch_drift < 0.01f, "crouching moved the body [%f]", zox_tst_xr_body_crouch_drift);
 }
 

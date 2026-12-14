@@ -9,3 +9,6 @@ float2 dbg_ui_alignment = float2_top_right;
 #include "gizmos.c"
 #include "overlays.c"
 #include "commands.c"
+#include "control_rays.c"
+#include "control_goto.c"
+#include "control.c"

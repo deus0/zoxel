@@ -96,6 +96,11 @@ static int xr_setup_session(void) {
     )) {
         return 0;
     }
+    // the floor's space (runtime.c xr_measure_height), optional: without one the height stays the setting's
+    space_info.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_STAGE;
+    if (xrCreateReferenceSpace(xr_session, &space_info, &stage_space) != XR_SUCCESS) {
+        stage_space = XR_NULL_HANDLE;
+    }
     return 1;
 }
 
@@ -299,6 +304,7 @@ static int xr_init(void) {
     }
     int found_android = 0;
     int found_graphics = 0;
+    xr_hand_interaction = 0;
     for (uint32_t i = 0; i < returned_extension_count; i++) {
         if (strcmp(
             extensions[i].extensionName,
@@ -312,6 +318,9 @@ static int xr_init(void) {
         ) == 0) {
             found_graphics = 1;
         }
+        if (!strcmp(extensions[i].extensionName, XR_EXT_HAND_INTERACTION_EXTENSION_NAME)) {
+            xr_hand_interaction = 1;    // hands without controllers (input.c), optional
+        }
     }
     free(extensions);
     if (!found_android) {
@@ -324,7 +333,8 @@ static int xr_init(void) {
     }
     const char *enabled_extensions[] = {
         XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME,
-        xr_graphics_extension
+        xr_graphics_extension,
+        XR_EXT_HAND_INTERACTION_EXTENSION_NAME,
     };
     XrInstanceCreateInfoAndroidKHR android_info = {
         .type = XR_TYPE_INSTANCE_CREATE_INFO_ANDROID_KHR,
@@ -344,7 +354,7 @@ static int xr_init(void) {
         },
         .enabledApiLayerCount = 0,
         .enabledApiLayerNames = NULL,
-        .enabledExtensionCount = 2,
+        .enabledExtensionCount = xr_hand_interaction ? 3 : 2,
         .enabledExtensionNames = enabled_extensions
     };
     result = xrCreateInstance(&create_info, &xr_instance);

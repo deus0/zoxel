@@ -5,8 +5,7 @@
 //    roam never takes the camera up (it did each frame, folding the head's turn into the body)
 //  - walking in the room at a wall: the body stops at it (physics, collisions), not through
 //  - the hands on their controllers: walking, a hand stays where it is on the body as standing (it trailed a frame)
-//  - everything tracked is scaled to the body (its height over the player's): leaning 0.3m in the room moves the
-//    eyes 0.3m scaled
+//  - everything tracked a metre a block (fun/scale.c): leaning 0.3m in the room moves the eyes 0.3m scaled
 //  - the left stick (doc/features/vr.md): the view (the eyes) at speed straight away and stopped straight away, each
 //    frame's move steady over its dt (a view speeding up or sliding sickens); the body walks after it by the move
 //    (physics), back under the view half a second after it stops (the view's lead on it under 3cm: it slides ~10cm
@@ -50,7 +49,8 @@ float zox_tst_xr_body_crouch_knee = 1;      // a calf's w crouched (bent: under 
 float zox_tst_xr_body_crouch_drop = 0;      // the hips' drop crouched
 float3 zox_tst_xr_body_eyes_from;
 float3 zox_tst_xr_body_head_from;
-float zox_tst_xr_body_lean_eyes = 0;        // the eyes moved leaning 0.3m
+#define zox_tst_xr_body_lean 0.3f      // metres leaned aside, within the body's reach (past it the body walks)
+float zox_tst_xr_body_lean_eyes = 0;        // the eyes moved leaning (zox_tst_xr_body_lean)
 float zox_tst_xr_body_lean_head = 0;        // the head bone moved leaning
 float zox_tst_xr_body_bend_back = 0;        // bending down: the hips back (the body's space, +z ahead)
 float zox_tst_xr_body_bend_pitch = 0;       // the spine's lean, radians
@@ -137,8 +137,8 @@ byte zox_tst_xr_body_ready(ecs* world) {
         zox_tst_xr_body_facing = zox_getv(character, Rotation3D);
     }
     if (f > 60 && f < 130) {
-        xr_sim_head_euler.y = 0.3f;     // looked left, short of the body easing after it (xr_body_follow_start)
-        xr_sim_head_euler.x = 0.3f;     // and up
+        xr_script_head_euler.y = 0.3f;     // looked left, short of the body easing after it (xr_body_follow_start)
+        xr_script_head_euler.x = 0.3f;     // and up
     }
     if (f == 60) {
         zox_tst_xr_body_look_from = zox_getv(character, Position3D);
@@ -159,7 +159,7 @@ byte zox_tst_xr_body_ready(ecs* world) {
         const float3 look = float4_rotate_float3(zox_getv(xr_camera, Rotation3D), float3_backward);
         const float3 want = float4_rotate_float3(quaternion_rotate(xr_body_rotation(world, character), xr_head_now_rotation), float3_backward);
         zox_tst_xr_body_look = float3_dot(look, want);
-        xr_sim_head_euler = float3_zero;
+        xr_script_head_euler = float3_zero;
     }
     if (f == 149) {
         zox_tst_xr_body_from = zox_getv(character, Position3D);
@@ -208,7 +208,7 @@ byte zox_tst_xr_body_ready(ecs* world) {
         zox_tst_xr_body_from = zox_getv(character, Position3D);
         zox_tst_xr_body_eyes_from = zox_tst_xr_body_eyes();
         zox_tst_xr_body_head_from = zox_getv(xr_body_head(world, xr_camera), Position3D);
-        xr_sim_script_head_position = (float3) { 0.3f, 0, 0 };
+        xr_sim_script_head_position = (float3) { zox_tst_xr_body_lean, 0, 0 };
     }
     if (f == 250) {
         const float3 moved = float3_sub(zox_getv(character, Position3D), zox_tst_xr_body_from);
@@ -276,13 +276,13 @@ byte zox_tst_xr_body_ready(ecs* world) {
         zox_tst_xr_body_turn_room = xr_body_rotation(world, character);
     }
     if (f >= 500 && f < 560) {
-        xr_sim_head_euler.y = (float) M_PI;     // turned round in the room
+        xr_script_head_euler.y = (float) M_PI;     // turned round in the room
     }
     if (f == 559) {
         const float4 now = zox_getv(character, Rotation3D);
         zox_tst_xr_body_turned = 2 * acosf(float_min(1, fabsf(float4_dot(now, zox_tst_xr_body_facing))));
         zox_tst_xr_body_turn_room_moved = 2 * acosf(float_min(1, fabsf(float4_dot(xr_body_rotation(world, character), zox_tst_xr_body_turn_room))));
-        xr_sim_head_euler = float3_zero;
+        xr_script_head_euler = float3_zero;
     }
     // a headset's frame rate from here
     if (f >= 572 && f < 620) {
@@ -301,7 +301,7 @@ byte zox_tst_xr_body_ready(ecs* world) {
     if (f == 640) {
         // less what it still owed the lean back (xr_stick_lead: room steps are lead, the move walks it after)
         zox_tst_xr_body_from = float3_add(zox_getv(character, Position3D), xr_stick_lead);
-        xr_sim_head_euler = (float3) { -0.8f, 0, 0 };   // looking down
+        xr_script_head_euler = (float3) { -0.8f, 0, 0 };   // looking down
         xr_sim_script_head_position = (float3) { 0, -0.5f, -0.3f };
     }
     if (f == 670) {
@@ -315,7 +315,7 @@ byte zox_tst_xr_body_ready(ecs* world) {
         if (xr_body_frame_get(world, xr_camera, xr_head_now_rotation, xr_head_now_position, &frame)) {
             zox_tst_xr_body_bend_eyes = float3_distance(zox_tst_xr_body_eyes(), xr_body_frame_point(frame, xr_head_now_position));
         }
-        xr_sim_head_euler = float3_zero;
+        xr_script_head_euler = float3_zero;
         xr_sim_script_head_position = float3_zero;
     }
     // recentred (the system button): the room's turn on the body goes to the body, the view still
@@ -325,7 +325,9 @@ byte zox_tst_xr_body_ready(ecs* world) {
     }
     if (f == 692) {
         zox_tst_xr_body_recentre_room_moved = 2 * acosf(float_min(1, fabsf(float4_dot(xr_body_rotation(world, character), zox_tst_xr_body_recentre_room))));
-        zox_tst_xr_body_recentre_turn = 2 * acosf(float_min(1, fabsf(xr_body_room_turn.w)));
+        // the body's heading to the view's straight ahead
+        const float3 ahead = float3_normalize(physics3_flatten(float4_rotate_float3(xr_view_rotation, (float3) { 0, 0, -1 }), float3_up));
+        zox_tst_xr_body_recentre_turn = acosf(float_min(1, float3_dot(ahead, xr_body_heading)));
     }
     return f > zox_tst_xr_body_end;
 }
@@ -338,11 +340,11 @@ void zox_tst_xr_body_check(ecs* world) {
         zox_tst_check(zox_tst_xr_body_feet_planting, "the body's feet aren't planted");
         zox_tst_check(zox_tst_xr_body_feet_moved >= 0 && zox_tst_xr_body_feet_moved < 0.01f, "looking about the feet moved [%f]", zox_tst_xr_body_feet_moved);
         zox_tst_check(zox_tst_xr_body_look_drift >= 0 && zox_tst_xr_body_look_drift < 0.01f, "looking about moved the body [%f]", zox_tst_xr_body_look_drift);
-        zox_log("[tst] xr_body: leaning 0.3m the eyes went [%.3f] (want [%.3f]), the head bone [%.3f], the body [%.3f]",
-            zox_tst_xr_body_lean_eyes, 0.3f * scale, zox_tst_xr_body_lean_head, zox_tst_xr_body_room);
-        zox_tst_check(fabsf(zox_tst_xr_body_lean_eyes - 0.3f * scale) < 0.02f, "leaning 0.3m moved the eyes [%f]", zox_tst_xr_body_lean_eyes);
+        zox_log("[tst] xr_body: leaning the eyes went [%.3f] (want [%.3f]), the head bone [%.3f], the body [%.3f]",
+            zox_tst_xr_body_lean_eyes, zox_tst_xr_body_lean * scale, zox_tst_xr_body_lean_head, zox_tst_xr_body_room);
+        zox_tst_check(fabsf(zox_tst_xr_body_lean_eyes - zox_tst_xr_body_lean * scale) < 0.02f, "leaning moved the eyes [%f]", zox_tst_xr_body_lean_eyes);
         zox_tst_check(zox_tst_xr_body_lean_head > zox_tst_xr_body_lean_eyes * 0.6f, "leaning, the head bone [%f] lagged the eyes [%f]", zox_tst_xr_body_lean_head, zox_tst_xr_body_lean_eyes);
-        zox_tst_check(zox_tst_xr_body_room < 0.3f * scale * 0.5f, "leaning 0.3m the body walked [%f], not leaned", zox_tst_xr_body_room);
+        zox_tst_check(zox_tst_xr_body_room < zox_tst_xr_body_lean * scale * 0.5f, "leaning the body walked [%f], not leaned", zox_tst_xr_body_room);
     }
     for (byte i = 0; i < 2; i++) {
         zox_tst_check(zox_valid(xr_controllers[i]) && !zox_has(xr_controllers[i], Disabled), "the xr controller [%i] is disabled playing", i);
@@ -376,10 +378,9 @@ void zox_tst_xr_body_check(ecs* world) {
     zox_log("[tst] xr_body: walked 2m in the room at a wall 1m away, got [%.3f]", zox_tst_xr_body_wall_moved);
     zox_tst_check(zox_tst_xr_body_wall_built, "no wall built");
     zox_tst_check(zox_tst_xr_body_wall_moved > 0.2f && zox_tst_xr_body_wall_moved < 0.95f, "the room's walk went [%f] at a wall 1m away", zox_tst_xr_body_wall_moved);
-    // scaled to the body: the character's height over the player's (fun/scale.c)
+    // a metre a block (fun/scale.c)
     const float scale = xr_body_scale(world, xr_body_character(world));
-    zox_log("[tst] xr_body: scale [%.3f] (the character [%.3f] tall, the player [%.2f])", scale, scale * xr_player_height, xr_player_height);
-    zox_tst_check(scale > 0.4f && scale < 0.8f, "the scale [%f] isn't a 1m character's over a 1.7m player's", scale);
+    zox_tst_check(scale == default_vox_scale && xr_view_scale == scale, "the scale [%f] [%f], not a metre a block", scale, xr_view_scale);
 }
 
 void zox_tsts_xr_body(ecs* world) {

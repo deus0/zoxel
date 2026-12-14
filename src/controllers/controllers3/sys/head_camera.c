@@ -3,10 +3,13 @@
 // NOTE: Runs on skeletons, its owner character holds the CameraLink and BlockScale
 
 // the camera at the eyes, in front of the face (+z), and in front of whatever is under it (a thick chest, a shirt):
-//  bones in the head's column (covering its middle on x) push it forward, so looking down doesn't see inside the
-//  body. Bones' sizes are half their size, about their parts' middles (BoneCentre, the skeleton's pose); the offset
-//  is from the head's pivot (BonePosition, the neck)
-float3 head_camera_offset(ecs* world, entity skeleton, entity head_bone, float block_scale) {
+//  bones in the head's column (covering its middle on x) and up to the neck push it forward, so looking down doesn't
+//  see inside the body (a foot, its toes ahead, put the eyes 0.2m before the face: tst xr_hand_point). Bones' sizes
+//  are half their size, about their parts' middles (BoneCentre, the skeleton's pose); the offset is from the head's
+//  pivot (BonePosition, the neck)
+#define head_eyes_ahead 0.054f      // metres (a block's a metre, default_vox_scale): two voxels of a depth 5 body
+
+float3 head_camera_offset(ecs* world, entity skeleton, entity head_bone) {
     const float3 head_centre = zox_getv(head_bone, BoneCentre);
     const float3 head_size = zox_getv(head_bone, BoneSize);
     const float3 pivot = zox_getv(head_bone, BonePosition);
@@ -19,13 +22,21 @@ float3 head_camera_offset(ecs* world, entity skeleton, entity head_bone, float b
         }
         const float3 centre = zox_getv(bone, BoneCentre);
         const float3 size = zox_getv(bone, BoneSize);
-        if (fabsf(centre.x - head_centre.x) < size.x && centre.z + size.z > front) {
+        if (fabsf(centre.x - head_centre.x) < size.x && centre.y + size.y > pivot.y && centre.z + size.z > front) {
             front = centre.z + size.z;
         }
     }
-    // eyes a little above the head's middle (parts/ins/head.c), a voxel in front of the face
-    const float z = front - pivot.z + block_scale;
+    // eyes a little above the head's middle (parts/ins/head.c), head_eyes_ahead in front of the face (a voxel of a
+    //  depth 5 body, bending, the near plane met a hat's brim: tst xr_lean), the same at any body depth
+    const float z = front - pivot.z + head_eyes_ahead * default_vox_scale;
     return (float3) { head_centre.x - pivot.x, head_centre.y - pivot.y + head_size.y * 0.15f, is_camera_positive_z ? z : -z };
+}
+
+// the bone the first person camera rides: the head, else the chest (the skeleton's root bone: a body built without a
+//  head still gets its view, the eyes open on it, load_dark_hold)
+static inline entity camera_view_bone(ecs* world, entity skeleton) {
+    const entity head = zox_get_link(world, skeleton, HeadBoneLink);
+    return zox_valid(head) ? head : zox_get_child_by_id(world, skeleton, zox_id(Bone));
 }
 
 void place_camera_head_system(iter* it) {
@@ -38,10 +49,8 @@ void place_camera_head_system(iter* it) {
         if (!zox_valid(character) || !zox_has(character, BlockScale)) {
             continue;
         }
-        float block_scale = zox_getv(character, BlockScale);
-        entity head_bone = zox_get_link(world, e, HeadBoneLink);
+        const entity head_bone = camera_view_bone(world, e);
         if (!zox_valid(head_bone)) {
-            zox_loge("Invalid Head on Skeleton");
             continue;
         }
         entity camera = zox_get_link(world, character, CameraLink);
@@ -54,7 +63,7 @@ void place_camera_head_system(iter* it) {
         if (camera_state != zox_camera_state_first_person) {
             continue;
         }
-        const float3 camera_offset = head_camera_offset(world, e, head_bone, block_scale);
+        const float3 camera_offset = head_camera_offset(world, e, head_bone);
         // A tracked headset keeps its eye offset over body/clothing rebuilds; bind-pose changes must not move the view
         if (!zox_has(camera, XrCamera) || float3_length_squared(zox_getv(camera, LocalPosition3D)) == 0) {
             zox_setv(camera, LocalPosition3D, camera_offset);

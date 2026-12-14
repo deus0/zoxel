@@ -15,6 +15,7 @@
 //   Left stick  -> Move,  Right stick -> Turn
 //   A B (right), X Y menu (left), each hand's trigger and grip (values), each hand's aim pose (where it points)
 //   and grip pose (where it's held)
+//   the fingers: the trigger and the thumb's touches (a b x y, the stick, its rest), with the trigger and grip values
 //
 // Flow:
 //   xr_input_init()
@@ -37,6 +38,9 @@ static XrAction trigger_action = XR_NULL_HANDLE;
 static XrAction grip_action = XR_NULL_HANDLE;
 static XrAction aim_action = XR_NULL_HANDLE;
 static XrAction grip_pose_action = XR_NULL_HANDLE;
+static XrAction trigger_touch_action = XR_NULL_HANDLE;  // the index finger on the trigger
+static XrAction thumb_touch_action = XR_NULL_HANDLE;    // the thumb on a face button, the stick or its rest
+static XrAction stick_click_action = XR_NULL_HANDLE;    // L3, R3: both toggle the navigator (fun/controller.c)
 static XrSpace aim_spaces[2] = { XR_NULL_HANDLE, XR_NULL_HANDLE };
 static XrSpace grip_spaces[2] = { XR_NULL_HANDLE, XR_NULL_HANDLE };
 static XrPath left_hand_path = XR_NULL_PATH;
@@ -47,6 +51,64 @@ static float xr_apply_deadzone(float value) {
         return 0;
     }
     return value;
+}
+
+// a profile's bindings, each an action and its input's path; optional: a runtime refusing one keeps the others
+typedef struct {
+    XrAction* action;
+    const char* path;
+} xr_binding;
+
+static void xr_suggest_profile(const char* profile, const xr_binding* bindings, int count) {
+    XrPath profile_path = XR_NULL_PATH;
+    XrActionSuggestedBinding suggested[16];
+    if (count > 16 || !XR_SUCCEEDED(xrStringToPath(xr_instance, profile, &profile_path))) {
+        return;
+    }
+    for (int i = 0; i < count; i++) {
+        suggested[i].action = *bindings[i].action;
+        if (!XR_SUCCEEDED(xrStringToPath(xr_instance, bindings[i].path, &suggested[i].binding))) {
+            return;
+        }
+    }
+    const XrResult result = xrSuggestInteractionProfileBindings(xr_instance, &(XrInteractionProfileSuggestedBinding) {
+        .type = XR_TYPE_INTERACTION_PROFILE_SUGGESTED_BINDING,
+        .interactionProfile = profile_path,
+        .countSuggestedBindings = (uint32_t) count,
+        .suggestedBindings = suggested });
+    if (!XR_SUCCEEDED(result)) {
+        zox_logw("[XR] bindings for [%s] refused [%d]", profile, result);
+    }
+}
+
+// the controllers optional: hands (XR_EXT_hand_interaction: a pinch as the trigger, a grasp as the grip) and the simple
+//  controller (its select as the trigger), as a headset tracks hands without controllers: the trigger clicks where its
+//  hand's ray points (fun/runtime.c), it's not A (A jumps in play)
+static void xr_suggest_hands() {
+    const xr_binding simple[] = {
+        { &trigger_action, "/user/hand/right/input/select/click" },
+        { &trigger_action, "/user/hand/left/input/select/click" },
+        { &menu_action, "/user/hand/left/input/menu/click" },
+        { &aim_action, "/user/hand/left/input/aim/pose" },
+        { &aim_action, "/user/hand/right/input/aim/pose" },
+        { &grip_pose_action, "/user/hand/left/input/grip/pose" },
+        { &grip_pose_action, "/user/hand/right/input/grip/pose" },
+    };
+    xr_suggest_profile("/interaction_profiles/khr/simple_controller", simple, sizeof(simple) / sizeof(*simple));
+    if (!xr_hand_interaction) {
+        return;
+    }
+    const xr_binding hands[] = {
+        { &trigger_action, "/user/hand/right/input/aim_activate_ext/value" },
+        { &trigger_action, "/user/hand/left/input/aim_activate_ext/value" },
+        { &grip_action, "/user/hand/right/input/grasp_ext/value" },
+        { &grip_action, "/user/hand/left/input/grasp_ext/value" },
+        { &aim_action, "/user/hand/left/input/aim/pose" },
+        { &aim_action, "/user/hand/right/input/aim/pose" },
+        { &grip_pose_action, "/user/hand/left/input/grip/pose" },
+        { &grip_pose_action, "/user/hand/right/input/grip/pose" },
+    };
+    xr_suggest_profile("/interaction_profiles/ext/hand_interaction_ext", hands, sizeof(hands) / sizeof(*hands));
 }
 
 static int xr_create_action(XrAction* action, const char* name, XrActionType type, const XrPath* subaction_paths) {
@@ -176,11 +238,14 @@ static int xr_input_init(void) {
         !xr_create_action(&trigger_action, "trigger", XR_ACTION_TYPE_FLOAT_INPUT, subaction_paths) ||
         !xr_create_action(&grip_action, "grip", XR_ACTION_TYPE_FLOAT_INPUT, subaction_paths) ||
         !xr_create_action(&aim_action, "aim", XR_ACTION_TYPE_POSE_INPUT, subaction_paths) ||
-        !xr_create_action(&grip_pose_action, "grip_pose", XR_ACTION_TYPE_POSE_INPUT, subaction_paths)) {
+        !xr_create_action(&grip_pose_action, "grip_pose", XR_ACTION_TYPE_POSE_INPUT, subaction_paths) ||
+        !xr_create_action(&trigger_touch_action, "trigger_touch", XR_ACTION_TYPE_BOOLEAN_INPUT, subaction_paths) ||
+        !xr_create_action(&thumb_touch_action, "thumb_touch", XR_ACTION_TYPE_BOOLEAN_INPUT, subaction_paths) ||
+        !xr_create_action(&stick_click_action, "stick_click", XR_ACTION_TYPE_BOOLEAN_INPUT, subaction_paths)) {
         return 0;
     }
-    XrPath paths[13];
-    const char* path_names[13] = {
+    XrPath paths[25];
+    const char* path_names[25] = {
         "/user/hand/right/input/a/click",
         "/user/hand/right/input/b/click",
         "/user/hand/left/input/x/click",
@@ -194,8 +259,20 @@ static int xr_input_init(void) {
         "/user/hand/right/input/aim/pose",
         "/user/hand/left/input/grip/pose",
         "/user/hand/right/input/grip/pose",
+        "/user/hand/left/input/trigger/touch",
+        "/user/hand/right/input/trigger/touch",
+        "/user/hand/right/input/a/touch",
+        "/user/hand/right/input/b/touch",
+        "/user/hand/left/input/x/touch",
+        "/user/hand/left/input/y/touch",
+        "/user/hand/left/input/thumbstick/touch",
+        "/user/hand/right/input/thumbstick/touch",
+        "/user/hand/left/input/thumbrest/touch",
+        "/user/hand/right/input/thumbrest/touch",
+        "/user/hand/left/input/thumbstick/click",
+        "/user/hand/right/input/thumbstick/click",
     };
-    for (int i = 0; i < 13; i++) {
+    for (int i = 0; i < 25; i++) {
         if (!xr_path(path_names[i], &paths[i])) {
             return 0;
         }
@@ -216,6 +293,18 @@ static int xr_input_init(void) {
         { .action = aim_action, .binding = paths[10] },
         { .action = grip_pose_action, .binding = paths[11] },
         { .action = grip_pose_action, .binding = paths[12] },
+        { .action = trigger_touch_action, .binding = paths[13] },
+        { .action = trigger_touch_action, .binding = paths[14] },
+        { .action = thumb_touch_action, .binding = paths[15] },
+        { .action = thumb_touch_action, .binding = paths[16] },
+        { .action = thumb_touch_action, .binding = paths[17] },
+        { .action = thumb_touch_action, .binding = paths[18] },
+        { .action = thumb_touch_action, .binding = paths[19] },
+        { .action = thumb_touch_action, .binding = paths[20] },
+        { .action = thumb_touch_action, .binding = paths[21] },
+        { .action = thumb_touch_action, .binding = paths[22] },
+        { .action = stick_click_action, .binding = paths[23] },
+        { .action = stick_click_action, .binding = paths[24] },
     };
     result = xrSuggestInteractionProfileBindings(xr_instance,
         &(XrInteractionProfileSuggestedBinding){
@@ -231,6 +320,7 @@ static int xr_input_init(void) {
     )) {
         return 0;
     }
+    xr_suggest_hands();
     const XrPath hands[2] = { left_hand_path, right_hand_path };
     for (int i = 0; i < 2; i++) {
         result = xrCreateActionSpace(xr_session,

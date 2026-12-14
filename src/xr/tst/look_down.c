@@ -28,7 +28,7 @@ byte zox_tst_xr_look_down_ready(ecs* world) {
     zox_tst_progress(f);
     zox_tst_waiting = "looking down";
     const float pitch = f < 30 ? 0 : float_min(1.3f, (f - 30) / 180.0f * 1.3f);
-    xr_sim_head_euler = (float3) { -pitch, 0, 0 };
+    xr_script_head_euler = (float3) { -pitch, 0, 0 };
     if (f < 40) {
         return 0;
     }
@@ -72,7 +72,7 @@ byte zox_tst_xr_look_down_ready(ecs* world) {
         zox_tst_xr_eyes_screenshot("crouch_look_down");
     }
     if (f > 350) {
-        xr_sim_head_euler = float3_zero;
+        xr_script_head_euler = float3_zero;
         xr_sim_script_head_position = float3_zero;
     }
     return f > 350;

@@ -16,16 +16,13 @@ void player_dialogue_system(iter* it) {
         if (state->value == zox_player_state_dialogue_begin) {
             entity camera = zox_get_link(world, e, CameraLink);
             state->value = zox_player_state_dialogue_active;
-            zox_lerp_float(
-                camera,
-                CameraVignette,
-                dialogue_vignette,
-                2.5f);
-            zox_lerp_float(
-                camera,
-                CameraBlur,
-                dialogue_blur,
-                2.5f);
+            // XR's camera has a vignette but no blur, cameras without post processing neither
+            if (zox_has(camera, CameraVignette)) {
+                zox_lerp_float(camera, CameraVignette, dialogue_vignette, 2.5f);
+            }
+            if (zox_has(camera, CameraBlur)) {
+                zox_lerp_float(camera, CameraBlur, dialogue_blur, 2.5f);
+            }
             entity mouse = zox_get_child_by_id(
                 world,
                 e,
@@ -63,20 +60,23 @@ void camera_player_state_event(iter* it) {
             zox_loge("Player's camera is invalid [%s]", zox_sys_e_name);
             continue;
         }
-        // cameras without post processing (XR's) have no blur or vignette
-        const byte post_processed = zox_has(camera, CameraBlur) && zox_has(camera, CameraVignette);
-        const byte main_menu_begin = state->value == zox_player_state_main_menu_begin;
-        if (!post_processed) {
+        // XR's camera has a vignette but no blur, cameras without post processing neither
+        if (!zox_has(camera, CameraVignette)) {
             continue;
         }
+        const byte blur = zox_has(camera, CameraBlur);
         if (state->value == zox_player_state_pause_begin) {
             zox_lerp_float(camera, CameraVignette, pause_vignette, 0.5f);
-        } else if (main_menu_begin) {
+        } else if (state->value == zox_player_state_main_menu_begin) {
             zox_lerp_float(camera, CameraVignette, main_menu_vignette, 2.5f);
-            zox_lerp_float(camera, CameraBlur, main_menu_blur, 2.5f);
+            if (blur) {
+                zox_lerp_float(camera, CameraBlur, main_menu_blur, 2.5f);
+            }
         } else if (state->value == zox_player_state_play_begin) {
             zox_lerp_float(camera, CameraVignette, game_vignette, 2.5f);
-            zox_lerp_float(camera, CameraBlur, game_blur, 2.5f);
+            if (blur) {
+                zox_lerp_float(camera, CameraBlur, game_blur, 2.5f);
+            }
         }
     }
 }

@@ -35,20 +35,23 @@ void module_dispose_xr(ecs *world, void *ctx) {
     xr_end();
 }
 #endif
-#ifdef zox_tests
-#include "tst/_.c"
-#endif
-
 // a headset draws two eyes at a high refresh rate, so its defaults are lighter than the desktop's (a saved
-//  settings.cfg still wins): a shorter view, no grass animation, fewer npcs closer in
-static inline void xr_lower_graphics_defaults() {
+//  settings.cfg still wins): a shorter view, no grass animation, fewer npcs a chunk
+// a headset's: near detail close, far terrain kept to what holds its frame rate (doc/design/vr.md)
+//  - npcs spawn as far out as the desktop's: spawned a chunk out only, the wild (population_base) held one or two,
+//    none seen out of towns (play test, tst xr_npc_defaults)
+static inline void xr_lower_graphics_defaults(ecs* world) {
+    xr_depth_defaults(world);
     terrain_lod_near = 2;
-    terrain_lod_far = 4;
+    terrain_lod_far = xr_terrain_far;
     render_distance_y = 2;
     zox_grass_animation = 0;
     character_spawn_rate_max = 2;
-    character_spawn_distance = 1;
 }
+
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 static void xr_players_ready_event(iter* it) {
     zox_sys_world();
@@ -79,9 +82,12 @@ void import_xr(ecs* world) {
     zox_on_add(process_launch_xr, [none] args.ArgInvoke);
     zoxd_tag(XrController);
     zoxd_tag(SettingXRHeight);
+    zoxd_tag(SettingXRStickSelect);
     zoxd_byte(XrHand);
+    zoxd_float4(XrFingers);
     zox_spawn_prefabs_xr(world);
     zox_on_add(xr_players_ready_event, [none] players.PlayersReady);
+    zox_on_add(xr_eye_post_dispose_event, [none] apps.GpuDispose);
     zox_systems_xr_hands(world);
     zox_systems_xr_body(world);
     zox_systems_xr_scale(world);
@@ -93,7 +99,7 @@ void import_xr(ecs* world) {
     zox_log("[XR] Engaged");
     zox_xr_active = 1;
     zox_huds3D = 1;
-    xr_lower_graphics_defaults();
+    xr_lower_graphics_defaults(world);
     xr_runtime_now = &xr_openxr_runtime;
     zox_module_dispose(module_dispose_xr);
 #endif

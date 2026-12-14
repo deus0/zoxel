@@ -126,6 +126,7 @@ static void xr_poll_events(byte* running) {
         if (event_buffer.type == XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING) {
             zox_log("[XR] the tracking space was recentred");
             xr_recentred = 1;
+            xr_height_measured = 0;     // a reset view resets the height too: measured again
             continue;
         }
         if (event_buffer.type != XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED) {
@@ -143,6 +144,7 @@ static void xr_poll_events(byte* running) {
                     });
                 if (XR_SUCCEEDED(begun)) {
                     xr_session_running = 1;
+                    zox_audio_pause(0);
                     zox_log("[XR] Session started");
                 } else {
                     zox_loge("[XR] xrBeginSession failed: %d", begun);
@@ -152,10 +154,12 @@ static void xr_poll_events(byte* running) {
             case XR_SESSION_STATE_STOPPING:
                 xrEndSession(xr_session);
                 xr_session_running = 0;
+                zox_audio_pause(1);     // the headset off or the app left: its music stopped with its view
                 zox_log("[XR] Session stopped");
                 break;
             case XR_SESSION_STATE_EXITING:
             case XR_SESSION_STATE_LOSS_PENDING:
+                zox_audio_pause(1);
                 *running = 0;
                 break;
             default:

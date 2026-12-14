@@ -1,9 +1,12 @@
 // shared by a headset (openxr/) and the simulator (sim/)
 #include "scale.c"
 #include "cull.c"
+#include "eye_post.c"
 #include "eye_render.c"
 #include "body.c"
+#include "script.c"
 #include "roam.c"
 #include "controller.c"
+#include "ghost.c"
 #include "hands.c"
 #include "runtime.c"

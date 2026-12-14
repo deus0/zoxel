@@ -86,10 +86,10 @@ byte zox_tst_xr_options_ready(ecs* world) {
     const int f = ++zox_tst_xr_options_frames;
     zox_tst_progress(zox_tst_xr_options_stage * 1000 + f);
     const entity target = zox_tst_xr_options_target(world);
-    xr_sim_script_a = 0;
-    xr_sim_script_b = 0;
-    xr_sim_script_lb = 0;
-    xr_sim_script_rb = 0;
+    xr_script_buttons[zox_btn_a] = 0;
+    xr_script_buttons[zox_btn_b] = 0;
+    xr_script_buttons[zox_btn_lb] = 0;
+    xr_script_buttons[zox_btn_rb] = 0;
     if (zox_tst_xr_options_stage >= 2 && zox_tst_xr_options_stage < 8 && zox_valid(target) && zox_has(target, Invisible)) {
         // a frame or two behind the selection (deferred), never more
         zox_tst_xr_options_hidden_frames = zox_getv(target, Invisible) ? zox_tst_xr_options_hidden_frames + 1 : 0;
@@ -100,7 +100,7 @@ byte zox_tst_xr_options_ready(ecs* world) {
     switch (zox_tst_xr_options_stage) {
         case 0:
             zox_tst_waiting = "the start menu";
-            xr_sim_script_a = f >= 20 && f < 24;
+            xr_script_buttons[zox_btn_a] = f >= 20 && f < 24;
             if (f > 30 && !zox_valid(zox_get_link(world, player, MenuStart))) {
                 zox_tst_xr_options_next();
             }
@@ -121,7 +121,7 @@ byte zox_tst_xr_options_ready(ecs* world) {
             }
             if (zox_valid(target) && zox_has(target, ClickEvent) && zox_getv(target, ClickEvent) == &button_event_menu_options) {
                 xr_sim_script_stick = float2_zero;
-                xr_sim_script_a = f % 30 >= 20 && f % 30 < 24;
+                xr_script_buttons[zox_btn_a] = f % 30 >= 20 && f % 30 < 24;
             } else {
                 zox_tst_xr_options_down(f);
             }
@@ -140,7 +140,7 @@ byte zox_tst_xr_options_ready(ecs* world) {
             // the list's end (a tab with no sliders, Video's toggles): RB to the next tab
             if (f % 96 >= 80 && f % 96 < 84) {
                 xr_sim_script_stick = float2_zero;
-                xr_sim_script_rb = 1;
+                xr_script_buttons[zox_btn_rb] = 1;
                 return 0;
             }
             zox_tst_xr_options_down(f);
@@ -178,7 +178,7 @@ byte zox_tst_xr_options_ready(ecs* world) {
             return f > 900;
         case 5:
             zox_tst_waiting = "A on the toggle";
-            xr_sim_script_a = f >= 4 && f < 8;
+            xr_script_buttons[zox_btn_a] = f >= 4 && f < 8;
             if (f > 24) {
                 zox_tst_xr_options_toggled = zox_tst_xr_options_value(world, zox_tst_xr_options_setting) !=
                     zox_tst_xr_options_before;
@@ -188,7 +188,7 @@ byte zox_tst_xr_options_ready(ecs* world) {
             return 0;
         case 6:
             zox_tst_waiting = "RB to the next tab";
-            xr_sim_script_rb = f >= 4 && f < 8;
+            xr_script_buttons[zox_btn_rb] = f >= 4 && f < 8;
             if (f > 24) {
                 const int tab = zox_tst_xr_options_shown_tab(world, canvas);
                 zox_tst_xr_options_tab_next = tab >= 0 && tab != zox_tst_xr_options_tab && zox_valid(target) &&
@@ -199,7 +199,7 @@ byte zox_tst_xr_options_ready(ecs* world) {
             return 0;
         case 7:
             zox_tst_waiting = "LB to the tab before";
-            xr_sim_script_lb = f >= 4 && f < 8;
+            xr_script_buttons[zox_btn_lb] = f >= 4 && f < 8;
             if (f > 24) {
                 zox_tst_xr_options_tab_back = zox_tst_xr_options_shown_tab(world, canvas) == zox_tst_xr_options_tab;
                 zox_tst_xr_options_next();
@@ -207,7 +207,7 @@ byte zox_tst_xr_options_ready(ecs* world) {
             return 0;
         case 8:
             zox_tst_waiting = "B back to the main menu";
-            xr_sim_script_b = f >= 4 && f < 8;
+            xr_script_buttons[zox_btn_b] = f >= 4 && f < 8;
             if (zox_valid(zox_get_child_by_id(world, canvas, zox_id(MenuMain)))) {
                 zox_tst_xr_options_back = 1;
                 return 1;

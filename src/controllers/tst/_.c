@@ -145,13 +145,8 @@ byte zox_tst_player_spawn_standing(ecs* world, entity character) {
 //  - a loaded machine, far 16, spent over a minute here with no chunk yet (tst aesthetic_town stalled)
 static inline int zox_tst_spawn_realm_work(ecs* world) {
     int count = 0;
-    ecs_iter_t it = ecs_each_id(world, zox_id(GenerateTexture));
-    while (ecs_each_next(&it)) {
-        for (int i = 0; i < it.count; i++) {
-            count += zox_getv(it.entities[i], GenerateTexture) != 0;
-        }
-    }
-    it = ecs_each_id(world, zox_id(GenerateRegion));
+    count += zox_count_types(Generating);
+    ecs_iter_t it = ecs_each_id(world, zox_id(GenerateRegion));
     while (ecs_each_next(&it)) {
         for (int i = 0; i < it.count; i++) {
             count += zox_getv(it.entities[i], GenerateRegion) != 0;
@@ -402,6 +397,7 @@ byte zox_tst_continue_game_ready(ecs* world) {
 //  - zox_tst_screenshot=<file> names it, its format from its extension (.png or .bmp)
 //  - waits for the player's character to stand in the terrain before the screenshot
 //  - zox_tst_save=<realm folder> loads a copy of a real save instead (same place every run, for before / after)
+//  - zox_tst_screenshot_menus=1: the player's game menus opened first (the ui's look: doc/design/ui.md)
 extern char zox_screenshot_request[256];
 byte zox_tst_screenshot_stage = 0;
 
@@ -417,6 +413,18 @@ byte zox_tst_screenshot_ready(ecs* world) {
             zox_tst_continue_game_ready(world) :
             zox_tst_player_spawn_ready(world);
         if (!spawned) {
+            return 0;
+        }
+        zox_tst_screenshot_stage = 1;
+        const char* menus = getenv("zox_tst_screenshot_menus");
+        if (menus && menus[0] == '1') {
+            toggle_game_menus(world, dbg_player);
+            zox_tst_screenshot_stage = 3;
+        }
+    }
+    if (zox_tst_screenshot_stage >= 3) {
+        zox_tst_waiting = "the game menus open";
+        if (++zox_tst_screenshot_stage < 3 + 40) {     // drawn and settled
             return 0;
         }
         zox_tst_screenshot_stage = 1;
@@ -458,11 +466,15 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "player_states.c"
 #include "particles_render.c"
 #include "spawn_particles.c"
+#include "view_bone.c"
+#include "xr_stick_speed.c"
 #ifndef zox_module_universe
 #include "action_shortcuts.c"
 #endif
 
 void zox_tsts_controllers(ecs* world) {
+    zox_tst_add("camera_view_bone", zox_tst_view_bone_ready, zox_tst_view_bone_check, 5);
+    zox_tst_add("xr_stick_speed", zox_tst_xr_stick_speed_ready, zox_tst_xr_stick_speed_check, 5);
 #ifndef zox_module_universe
     zox_tsts_player_states(world);
     zox_tst_add("action_shortcuts", zox_tst_action_shortcuts_ready, zox_tst_action_shortcuts_check, 30);

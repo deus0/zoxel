@@ -1,6 +1,7 @@
 // The XR camera: the game camera's parts (streaming, raycasts, biomes), rendered per eye
-//  - not the game camera's prefab: no render texture or its post processing (blur, vignette), its eyes draw
-//      straight to a swapchain or the window (inherited components can't be taken off a child prefab)
+//  - not the game camera's prefab: no render texture, its eyes draw straight to a swapchain or the window
+//      (inherited components can't be taken off a child prefab); its vignette and tint blended over each eye
+//      (fun/eye_post.c), no blur
 entity spawn_prefab_xr_camera(ecs* world) {
     entity e = zox_prefab_from_parent(world, prefab_camera);
     zox_prefab_name("camera_xr");
@@ -13,5 +14,7 @@ entity spawn_prefab_xr_camera(ecs* world) {
     zox_add(e, BiomeLinker);
     zox_setv(e, FieldOfViewAngles, xr_cull_angles_default);    // its eyes' views, set each frame (fun/cull.c)
     zox_setv(e, CameraLids, 0);                 // its eyes closing (eye_render.c: lids over each eye)
+    zox_setv(e, CameraVignette, main_menu_vignette);
+    zox_setv(e, CameraTint, 0);
     return e;
 }

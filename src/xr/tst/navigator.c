@@ -4,8 +4,9 @@
 //  - RT: the frame after it lit, the first's not (it closed: a hud, the action bar, stays open); LT: the first
 //    frame lit again
 //  - screenshot in the menus, the taskbar over the first ui: tst/xr_navigator.bmp
-//  - on the skills window its punch's icon is selected (as navigation or a hand's ray will): its window's 3D tooltip
-//    shows its text under it (tst/xr_tooltip.bmp)
+//  - on the inventory (its action bar shown with it: a navigator's is hidden in the menus, 9005ce1bb) the action bar's
+//    punch icon is selected (as navigation or a hand's ray will): its window's 3D tooltip
+//    shows its text beside its window at its height (tst/xr_tooltip.bmp)
 //  - then RT round every ui: each opens 3D (a Canvas3 with 3D elements: spawn_window's 3D twins), a screenshot each
 //    (tst/xr_window_<n>.bmp)
 //  - run: bash bsh/tst.sh xr_navigator
@@ -24,7 +25,7 @@ char zox_tst_xr_nav_flat[256] = "";     // the ones that weren't
 entity zox_tst_xr_nav_icon = 0;          // the skill icon selected
 byte zox_tst_xr_nav_icon_found = 0;
 float zox_tst_xr_nav_icon_bright = 0;   // the selected icon's brightness (SelectedBrighter, drawn in 3D: element3_draw)
-byte zox_tst_xr_nav_tooltip = 0;         // its tooltip shown, its text, under it
+byte zox_tst_xr_nav_tooltip = 0;         // its tooltip shown, its text, beside its window
 int zox_tst_xr_nav_glyphs_off = 1;       // its tooltip's glyphs not on it (none checked yet: 1)
 
 // the ui open for the lit frame (not one closing)
@@ -91,14 +92,14 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
     const entity canvas = zox_get_link(world, player, CanvasLink);
     const int f = ++zox_tst_xr_nav_frames;
     zox_tst_progress(zox_tst_xr_nav_stage * 1000 + f);
-    xr_sim_script_start = 0;
-    xr_sim_script_y = 0;
-    xr_sim_script_lt = 0;
-    xr_sim_script_rt = 0;
+    xr_script_buttons[zox_btn_start] = 0;
+    xr_script_buttons[zox_btn_y] = 0;
+    xr_script_buttons[zox_btn_lt] = 0;
+    xr_script_buttons[zox_btn_rt] = 0;
     switch (zox_tst_xr_nav_stage) {
         case 0:
             zox_tst_waiting = "Y, the game menus up";
-            xr_sim_script_y = f >= 20 && f < 24;
+            xr_script_buttons[zox_btn_y] = f >= 20 && f < 24;
             {
                 const entity taskbar = zox_get_child_by_id(world, canvas, zox_id(Taskbar));
                 if (f > 40 && zox_valid(taskbar) && zox_getv(player, PlayerState) == zox_player_state_paused &&
@@ -122,7 +123,7 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
             return 0;
         case 2:
             zox_tst_waiting = "RT";
-            xr_sim_script_rt = f >= 2 && f < 6;
+            xr_script_buttons[zox_btn_rt] = f >= 2 && f < 6;
             if (f == 30) {
                 const int pause = zox_tst_xr_nav_paused_lit;
                 const int next = (pause + 1) % zox_tst_xr_nav_frame_count;
@@ -133,7 +134,7 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
             return 0;
         case 3:
             zox_tst_waiting = "LT";
-            xr_sim_script_lt = f >= 2 && f < 6;
+            xr_script_buttons[zox_btn_lt] = f >= 2 && f < 6;
             if (f == 30) {
                 zox_tst_xr_nav_lb_lit = zox_tst_xr_nav_is_lit(world, canvas, zox_tst_xr_nav_paused_lit) ? zox_tst_xr_nav_paused_lit : -1;
                 zox_tst_xr_nav_menu_back = zox_tst_xr_nav_is_lit(world, canvas, 0);
@@ -147,13 +148,14 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
                 if (step >= zox_tst_xr_nav_frame_count) {
                     return 1;
                 }
-                xr_sim_script_rt = at >= 2 && at < 6;
+                xr_script_buttons[zox_btn_rt] = at >= 2 && at < 6;
                 {
-                    // the skills window: an icon holding a skill selected, its tooltip under it
+                    // the inventory, its action bar with it: an icon holding a skill selected, its tooltip under it
                     const entity open = zox_tst_xr_nav_open_ui(world, canvas);
-                    if (zox_valid(open) && zox_has(open, MenuSkills)) {
-                        if (at == 44) {
+                    if (zox_valid(open) && zox_has(open, MenuItems)) {
+                        if (at >= 44 && at < 52) {
                             // a skill's icon in a 3D window (the action bar's punch: the test level's skill book shows none)
+                            //  selected each frame for a while (the navigator keeps its own selection in the inventory), its tooltip placed by 56
                             entity icons[256];
                             const uint n = zox_get_children_by_id_recursive(world, canvas, icons, 256, zox_id(Tooltipper), 0);
                             zox_tst_xr_nav_icon = 0;
@@ -201,7 +203,9 @@ byte zox_tst_xr_navigator_ready(ecs* world) {
                                     zox_tst_xr_nav_glyphs_off += glyphs == 0;
                                 }
                                 zox_tst_xr_nav_icon_bright = zox_has(zox_tst_xr_nav_icon, Brightness) ? zox_getv(zox_tst_xr_nav_icon, Brightness) : 0;
-                                zox_tst_xr_nav_tooltip = text->length > 0 && !zox_getv(tooltip, Invisible) && off.y < 0 && fabsf(off.x) < 0.01f;
+                                // beside its window, right of it, at its height (the action bar's a row)
+                                const byte beside = off.x > 0 && fabsf(off.y) < 0.01f;
+                                zox_tst_xr_nav_tooltip = text->length > 0 && !zox_getv(tooltip, Invisible) && beside;
                             }
                             snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_tooltip.bmp"));
                         }
@@ -242,7 +246,7 @@ void zox_tst_xr_navigator_check(ecs* world) {
     zox_tst_check(zox_tst_xr_nav_lb_lit == zox_tst_xr_nav_paused_lit, "LT lit [%i], not back to the pause menu's", zox_tst_xr_nav_lb_lit);
     zox_tst_check(zox_tst_xr_nav_menu_back, "LT didn't bring the pause menu back");
     zox_tst_check(zox_tst_xr_nav_icon_found, "no skill icon to select");
-    zox_tst_check(zox_tst_xr_nav_tooltip, "the skill icon's 3D tooltip didn't show under it");
+    zox_tst_check(zox_tst_xr_nav_tooltip, "the skill icon's 3D tooltip didn't show beside its window at its height");
     zox_tst_check(!zox_tst_xr_nav_glyphs_off, "the 3D tooltip's text isn't on it (its glyphs elsewhere, or none)");
     zox_tst_check(zox_tst_xr_nav_icon_bright > 1, "the selected 3D icon isn't brighter [%.2f]", zox_tst_xr_nav_icon_bright);
     zox_log("[tst] xr_navigator: round the taskbar, [%i] of [%i] uis 3D, not:%s", zox_tst_xr_nav_round_3d, zox_tst_xr_nav_round, zox_tst_xr_nav_flat);

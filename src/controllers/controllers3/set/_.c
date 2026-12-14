@@ -14,6 +14,7 @@ float player_turn_max = 800;        // the most angular acceleration, radians a 
 //  speeding up or sliding sickens); the body walks after it by the move like any character (xr/fun/body.c)
 float3 xr_stick_velocity = { 0, 0, 0 };     // the view's this frame, world, flat (movement.c writes it)
 float3 xr_stick_lead = { 0, 0, 0 };         // how far the view is ahead of the body, world, flat (xr/fun/body.c)
+float3 xr_stick_ahead = { 0, 0, 0 };        // the head's heading, world, flat (xr/fun/body.c): the stick walks it
 float xr_stick_turn = 0;                    // the right stick's turn of the body this frame, radians about its up
                                             //  (rotation.c): xr/fun/body.c turns the view about the head by it
 float xr_stick_catch = 6;                   // the body's push toward the view: metres a second for each metre behind
@@ -35,4 +36,8 @@ double fly_run_acc_xz = 15.2;
 //  "Physics Turn"): it turns the way it wants to face (FaceDirection), the move turns it after by a torque
 //  (character3_turn); never in a headset (a turn easing sickens)
 byte player_physics_turn = 1;
+// a scripted input on every player's (the control pipe's goto, debug/ins/control_goto.c): a left stick and a turn
+//  (radians this frame, as the right stick's), set each frame
+float2 player_script_stick = { 0, 0 };
+float player_script_turn = 0;
 byte auto_jump = 0;             // jumps up a block walked into (setting "Auto Jump"), on by default with a touchscreen

@@ -4,6 +4,7 @@
 //  - punch selected (an action bar slot without an item): RT, the action's used (its cooldown begun)
 //  - a block selected (a block item, given to the action bar: the test level starts with none): RT, the cell before
 //    the aimed one turns solid
+//  - the trigger never jumps (it's not A)
 //  - run: bash bsh/tst.sh xr_actions
 int zox_tst_xr_act_stage = 0;
 int zox_tst_xr_act_frames = 0;
@@ -11,6 +12,7 @@ byte zox_tst_xr_act_punch_slot = 255;
 byte zox_tst_xr_act_block_slot = 255;
 byte zox_tst_xr_act_punched = 0;
 byte zox_tst_xr_act_triggered = 0;      // TriggerActionA seen
+byte zox_tst_xr_act_jumped = 0;         // the character jumped while the trigger was used (it's not A)
 byte zox_tst_xr_act_placed = 0;
 int zox_tst_xr_act_before = -1;
 int3 zox_tst_xr_act_cell;
@@ -62,11 +64,12 @@ byte zox_tst_xr_actions_ready(ecs* world) {
     }
     const int f = ++zox_tst_xr_act_frames;
     zox_tst_progress(zox_tst_xr_act_stage * 1000 + f);
-    xr_sim_head_euler = (float3) { -0.7f, 0, 0 };
-    xr_sim_script_rt = 0;
+    xr_script_head_euler = (float3) { -0.7f, 0, 0 };
+    xr_script_buttons[zox_btn_rt] = 0;
     if (zox_has(character, TriggerActionA) && zox_getv(character, TriggerActionA)) {
         zox_tst_xr_act_triggered = 1;
     }
+    zox_tst_xr_act_jumped |= zox_tst_xr_act_stage >= 1 && zox_getv(character, JumpState) != jump_state_none;
     const entity actionbar = zox_get_child_by_id(world, character, zox_id(Actionbar));
     entity slots[zox_children_capacity];
     const uint count = zox_valid(actionbar) ? zox_get_children_by_id(world, actionbar, slots, zox_children_capacity, zox_id(Slot)) : 0;
@@ -115,7 +118,7 @@ byte zox_tst_xr_actions_ready(ecs* world) {
                 return 0;
             }
             zox_setv(character, ActionIndex, zox_tst_xr_act_punch_slot);
-            xr_sim_script_rt = f >= 20 && f < 26;
+            xr_script_buttons[zox_btn_rt] = f >= 20 && f < 26;
             if (f > 20 && zox_tst_xr_act_used(world, zox_getv(character, ActiveAction))) {
                 zox_tst_xr_act_punched = 1;
             }
@@ -141,13 +144,13 @@ byte zox_tst_xr_actions_ready(ecs* world) {
                     zox_log("[tst] xr_actions: aiming result [%i], the cell before [%i %i %i] voxel [%i]", ray->result,
                         zox_tst_xr_act_cell.x, zox_tst_xr_act_cell.y, zox_tst_xr_act_cell.z, zox_tst_xr_act_before);
                 }
-                xr_sim_script_rt = f >= 30 && f < 36;
+                xr_script_buttons[zox_btn_rt] = f >= 30 && f < 36;
                 if (f == 120 && zox_valid(terrain) && zox_tst_xr_act_before == 0) {
                     zox_tst_xr_act_placed = terrain_voxel_at(world, terrain, zox_tst_xr_act_cell) > 0;
                 }
             }
             if (f > 120) {
-                xr_sim_head_euler = float3_zero;
+                xr_script_head_euler = float3_zero;
                 return 1;
             }
             return 0;
@@ -161,6 +164,7 @@ void zox_tst_xr_actions_check(ecs* world) {
         zox_tst_xr_act_punch_slot, zox_tst_xr_act_block_slot, zox_tst_xr_act_triggered, zox_tst_xr_act_punched,
         zox_tst_xr_act_placed, zox_tst_xr_act_before);
     zox_tst_check(zox_tst_xr_act_triggered, "the right trigger never triggered an action");
+    zox_tst_check(!zox_tst_xr_act_jumped, "the right trigger jumped (pressed A)");
     zox_tst_check(zox_tst_xr_act_punch_slot != 255, "no punch on the action bar");
     zox_tst_check(zox_tst_xr_act_punched, "the right trigger didn't punch");
     zox_tst_check(zox_tst_xr_act_block_slot != 255, "no block on the action bar");
@@ -226,7 +230,7 @@ byte zox_tst_xr_stats_ready(ecs* world) {
     if (!zox_tst_xr_stats_stage) {
         zox_tst_xr_stats_initial = zox_has(panel, AutoHidden) && zox_getv(panel, LocalScale1) == 0;
         zox_tst_xr_stats_stage = 1;
-        xr_sim_head_euler = float3_zero;
+        xr_script_head_euler = float3_zero;
         xr_sim_script_hands_on = 1;
         xr_sim_script_hands[1] = (float3) { 0, 0, -0.4f };
     }
@@ -241,7 +245,7 @@ byte zox_tst_xr_stats_ready(ecs* world) {
     if (zox_tst_xr_stats_stage == 2 && zox_has(panel, AutoHidden) && zox_getv(panel, LocalScale1) < 0.01f) {
         zox_tst_xr_stats_faded = 1;
         xr_sim_script_hands_on = 0;
-        xr_sim_head_euler = float3_zero;
+        xr_script_head_euler = float3_zero;
         return 1;
     }
     return 0;
@@ -383,7 +387,7 @@ byte zox_tst_xr_billboards_ready(ecs* world) {
         float4 rotation;
         huds3_pose(world, zox_players[0], 1, &at, &rotation);
         zox_tst_xr_billboard = spawn_canvas3(world, prefab_canvas3, at, 0.2f, int2_single(32));
-        xr_sim_head_euler = (float3) { -0.2f, 0.4f, 0 };
+        xr_script_head_euler = (float3) { -0.2f, 0.4f, 0 };
         return 0;
     }
     const float4 actual = zox_getv(zox_tst_xr_billboard, Rotation3D);

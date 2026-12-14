@@ -5,7 +5,8 @@ void player_state_actionbar(
 {
     byte dbg_log = 0;
     byte is_spawn = state == zox_player_state_play_begin;
-    byte is_destroy = state == zox_player_state_respawn_begin;
+    byte is_destroy = state == zox_player_state_respawn_begin ||
+        (state == zox_player_state_paused && player_navigates_uis(world, player));
     if (!is_destroy && !is_spawn) {
         return;
     }
@@ -36,3 +37,31 @@ void player_state_actionbar(
 }
 
 
+
+// the inventory opened by a navigating player: its actionbar with it
+void actionbar_inventory_opened(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity canvas = zox_get_parent(world, it->entities[i]);
+        const entity player = zox_valid(canvas) ? zox_get_link(world, canvas, PlayerLink) : 0;
+        const entity actionbar = player_navigates_uis(world, player) ?
+            spawn_menu_actions(world, player) : 0;
+        if (actionbar) {
+            zox_add(actionbar, NavigationAside);    // the inventory's selected, not it
+        }
+    }
+}
+
+// closed in its menus: its actionbar hidden again (closed as play resumes, it stays)
+void actionbar_inventory_closed(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity canvas = zox_get_parent(world, it->entities[i]);
+        const entity player = zox_valid(canvas) ? zox_get_link(world, canvas, PlayerLink) : 0;
+        const entity actionbar = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(MenuActions)) : 0;
+        if (zox_valid(actionbar) && player_navigates_uis(world, player) &&
+            zox_getv(player, PlayerState) == zox_player_state_paused) {
+            zox_delete(actionbar);
+        }
+    }
+}

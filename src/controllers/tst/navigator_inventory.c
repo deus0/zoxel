@@ -7,7 +7,8 @@
 //  - the stick down past its last row steps into the action bar (another window, element_navigation_system)
 //  - A's pick up puts the item on the player's held icon (DataMouse, every player's canvas has one: the second's had
 //      none, it couldn't pick up), top right of its screen (data_mouse_corner_system: no mouse to follow)
-//  - Y closes the game menus and its uis with them, the action bar kept (a navigator can't move them out of the way)
+//  - the action bar's hidden in the game menus (no taskbar frame either), shown with the inventory (doc/design/ui.md)
+//  - Y closes the game menus and its uis with them, the action bar back (a navigator can't move them out of the way)
 //  - playing, the stick selects nothing (its navigator's off: Navigator absent, huds/eve/navigator.c)
 //  - Y opens them again, the player dies: its open ui closes (left open on the respawn screen)
 //  - run: bash bsh/tst.sh navigator_inventory
@@ -34,6 +35,8 @@ byte zox_tst_navinv_tip_shown = 0;
 byte zox_tst_navinv_tip_background = 0;
 byte zox_tst_navinv_opened = 0;
 byte zox_tst_navinv_actionbar = 0;
+byte zox_tst_navinv_bar_hidden = 0;     // the action bar hidden in the game menus, no frame in the taskbar
+byte zox_tst_navinv_bar_shown = 0;      // shown with the inventory
 byte zox_tst_navinv_rb = 0;
 byte zox_tst_navinv_switched = 0;    // switched windows fast and lived
 char zox_tst_navinv_last[64] = "";
@@ -86,12 +89,20 @@ static inline int2 zox_tst_navinv_expected_layout(ecs* world, entity canvas, ent
     return output;
 }
 
+// a tooltip whose text just changed (Refresh, then Update): its glyphs, visibility and size follow a frame or two on
+//  (glyph_spawn_system), all together; a slot refilled the frame before a read (an item landing in it) read as text
+//  without its background
+static inline byte zox_tst_navinv_tip_settling(ecs* world, entity tooltip) {
+    return zox_valid(tooltip) && (zox_has(tooltip, Refresh) || zox_has(tooltip, Update));
+}
+
 // the selection's tooltip: shown, with its background, under it
 static inline void zox_tst_navinv_tip(ecs* world, entity canvas) {
     const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
     const entity icon = zox_getv(zox_tst_pad, Target);
     CanvasViewport viewport;
-    if (!zox_valid(tooltip) || !zox_valid(icon) || !zox_has(icon, Tooltipper) || !get_canvas_viewport(world, canvas, &viewport)) {
+    if (!zox_valid(tooltip) || !zox_valid(icon) || !zox_has(icon, Tooltipper) || !get_canvas_viewport(world, canvas, &viewport) ||
+        zox_tst_navinv_tip_settling(world, tooltip)) {
         return;
     }
     // an empty slot has none
@@ -115,11 +126,13 @@ static inline void zox_tst_navinv_tip(ecs* world, entity canvas) {
     const int4 t = get_element_pointer_bounds(world, &viewport, tooltip, zox_getv(tooltip, Position2), zox_getv(tooltip, LayoutSize));
     const int4 b = get_element_pointer_bounds(world, &viewport, icon, zox_getv(icon, Position2), zox_getv(icon, LayoutSize));
     const int2 off = { t.y - b.y, t.w - b.z };
-    // under it, or moved right, left or above to keep on its canvas, and on it
+    // under it, or moved right (from its left edge, zox_tst_navinv_expected_layout), left or above to keep on its canvas,
+    //  and on it
     const byte on_canvas = t.x >= viewport.position.x - 1 && t.z >= viewport.position.y - 1 &&
         t.y <= viewport.position.x + viewport.size.x + 1 && t.w <= viewport.position.y + viewport.size.y + 1;
     const byte kept_on = (t.x - viewport.position.x) <= 1 || t.y >= viewport.position.x + viewport.size.x - 1 || t.z > b.w;
-    const byte under = on_canvas && ((abs(off.x) <= 3 && off.y <= 0 && off.y >= -8) || kept_on);
+    const byte below = off.y <= 0 && off.y >= -8;
+    const byte under = on_canvas && (((abs(off.x) <= 3 || abs(t.x - b.x) <= 3) && below) || kept_on);
     char* shown = get_zext_text(text);
     char expected[128];
     item_icon_tooltip_text(world, icon, expected, sizeof(expected));
@@ -145,10 +158,26 @@ static inline void zox_tst_navinv_tip(ecs* world, entity canvas) {
 
 // an item in every empty slot of the character's inventory and action bar (the test level's items are random, an empty
 //  slot has no tooltip)
+//  - the first a gear or body part item (a SlotType: its tooltip was a body slot's, now and then)
 static inline void zox_tst_navinv_fill(ecs* world, entity character) {
-    const entity cookie = zox_tst_held_cookie(world, zox_get_link(world, character, RealmLink));
+    const entity realm = zox_get_link(world, character, RealmLink);
+    const entity cookie = zox_tst_held_cookie(world, realm);
     const entity managers[2] = { zox_get_child_by_id(world, character, zox_id(Inventory)),
         zox_get_child_by_id(world, character, zox_id(Actionbar)) };
+    entity gear = 0;
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count && !gear; i++) {
+            const entity item = it.entities[i];
+            gear = zox_has(item, Item) && zox_has(item, SlotType) ? item : 0;
+        }
+    }
+    const entity first = zox_valid(managers[0]) ? zox_get_child_by_index(world, managers[0], 0) : 0;
+    if (zox_valid(gear) && zox_valid(first)) {
+        zox_delete_safe(zox_get_link(world, first, DataLink));
+        zox_set_link(world, first, DataLink, spawn_item_pickedup(world, gear, character, 1));
+        zox_add(first, DataDirty);
+    }
     for (int m = 0; m < 2 && zox_valid(cookie); m++) {
         // each slot once (the links are deferred, an empty slot stays empty until the frame ends)
         entity slots[zox_children_capacity];
@@ -238,6 +267,13 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
             }
             zox_tst_pad_held[zox_btn_y] = f >= moded + 20 && f < moded + 24;
             if (f > moded + 60 && zox_getv(player, PlayerState) == zox_player_state_paused) {
+                entity frames[navigator_frames_max];
+                const int count = navigator_frames(world, canvas, frames);
+                byte framed = 0;
+                for (int k = 0; k < count; k++) {
+                    framed |= zox_getv(frames[k], TaskbarWindowID) == zox_id(MenuActions);
+                }
+                zox_tst_navinv_bar_hidden = !framed && !zox_valid(zox_get_child_by_id(world, canvas, zox_id(MenuActions)));
                 zox_tst_nav2_next();
             }
             return f > 600;
@@ -249,6 +285,7 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
                 const entity window = zox_tst_navinv_target_window(world);
                 if (at == zox_tst_navinv_read && zox_valid(window) && zox_has(window, MenuItems)) {
                     zox_tst_navinv_opened = 1;
+                    zox_tst_navinv_bar_shown = zox_valid(zox_get_child_by_id(world, canvas, zox_id(MenuActions)));
                     zox_tst_nav2_next();
                 }
                 return f > zox_tst_navinv_step * 12;
@@ -305,7 +342,8 @@ byte zox_tst_navigator_inventory_ready(ecs* world) {
                     const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
                     const entity slot = zox_valid(icon) ? zox_get_link(world, icon, SlotLink) : 0;
                     if (zox_valid(icon) && zox_has(icon, Tooltipper) && zox_valid(tooltip) && zox_valid(slot) &&
-                        zox_is_linked_any(world, slot, DataLink) && !zox_get(tooltip, TextData)->length) {
+                        zox_is_linked_any(world, slot, DataLink) && (!zox_get(tooltip, TextData)->length ||
+                        zox_tst_navinv_tip_settling(world, tooltip))) {
                         zox_tst_nav2_frames--;
                         return 0;
                     }
@@ -459,6 +497,8 @@ void zox_tst_navigator_inventory_check(ecs* world) {
     zox_tst_check(zox_tst_navinv_switched, "never finished switching windows fast");
     zox_tst_check(zox_tst_navinv_held, "A on an item didn't put it on the player's held icon");
     zox_tst_check(zox_tst_navinv_corner, "the held icon isn't top right of the player's screen");
+    zox_tst_check(zox_tst_navinv_bar_hidden, "the game menus opened, the action bar (or its taskbar frame) was there");
+    zox_tst_check(zox_tst_navinv_bar_shown, "the inventory opened, the action bar didn't");
     zox_tst_check(zox_tst_navinv_resumed, "Y closing the game menus left its ui open (or closed the action bar)");
     zox_tst_check(zox_tst_navinv_death, "the game ui stayed open on death");
     zox_tst_check(zox_tst_navinv_play_off, "the navigator wasn't off while playing");

@@ -34,8 +34,8 @@ byte zox_tst_xr_continue_ready(ecs* world) {
     zox_tst_progress(zox_tst_xr_continue_stage * 1000 + f);
     // A held a few frames then let go (a click is its release), again every 60 frames until the stage moves on
     const byte presses_a = zox_tst_xr_continue_stage <= 2 || zox_tst_xr_continue_stage == 5;
-    xr_sim_script_a = presses_a && f % 60 >= 20 && f % 60 < 24;
-    xr_sim_script_start = zox_tst_xr_continue_stage == 4 && f >= 20 && f < 24;
+    xr_script_buttons[zox_btn_a] = presses_a && f % 60 >= 20 && f % 60 < 24;
+    xr_script_buttons[zox_btn_start] = zox_tst_xr_continue_stage == 4 && f >= 20 && f < 24;
     switch (zox_tst_xr_continue_stage) {
         case 0:
             zox_tst_waiting = "the start menu";
