@@ -37,6 +37,8 @@ static void xr_timing_frame_end(double eyes_start) {
     }
     if (now - xr_timing_since >= 2) {
         const float n = (float) xr_timing_frames;
+        const int battery = power_percent();     // apps/fun/power.c: the headset's battery, its drain an hour
+        zox_log("[XR] battery [%i%%] drain [%.1f%%/h]", battery, power_drain(battery, now));
         zox_log("[XR] fps [%.1f] (display %.1f hz) ms: wait [%.2f] sim [%.2f] eyes [%.2f], late frames [%i], of eyes: images [%.2f] submit [%.2f], draws a frame: chunks [%.0f] uis [%.0f]",
             n / (now - xr_timing_since), period > 0 ? 1e9 / (double) period : 0,
             1000 * xr_timing_wait / n, 1000 * xr_timing_sim / n, 1000 * xr_timing_eyes / n, xr_timing_late, 1000 * xr_timing_images / n, 1000 * xr_timing_submit / n,
