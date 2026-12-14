@@ -189,16 +189,22 @@ byte zox_tst_vode_overlap_ready(ecs* world) {
     }
     if (zox_tst_overlap_stage == 2) {
         zox_tst_waiting = "the spawned chunks to save";
+        // found first, then marked: adding moved them to other tables while their query iterated (it crashed)
+        entity chunks[zox_tst_overlap_save_max];
+        int count = 0;
         zox_each_begin(TerrainChunk);
             if (!zox_is_prefab(e) && zox_get_parent(world, e) == terrain && zox_has(e, BlocksSpawned)) {
-                zox_add(e, Edited);
-                zox_add(e, SaveDirty);
-                if (zox_tst_overlap_saved < zox_tst_overlap_save_max) {
-                    zox_tst_overlap_save_positions[zox_tst_overlap_saved] = zox_getv(e, ChunkPosition);
+                if (count < zox_tst_overlap_save_max) {
+                    chunks[count++] = e;
                 }
                 zox_tst_overlap_saved++;
             }
         zox_each_end();
+        for (int i = 0; i < count; i++) {
+            zox_add(chunks[i], Edited);
+            zox_add(chunks[i], SaveDirty);
+            zox_tst_overlap_save_positions[i] = zox_getv(chunks[i], ChunkPosition);
+        }
         zox_tst_overlap_stage = 3;
         return 0;
     }
