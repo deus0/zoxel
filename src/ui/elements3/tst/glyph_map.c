@@ -3,7 +3,8 @@
 //    glyph entities: its label three entities
 //  - the plain text: a glyph entity a shown letter, as before
 //  - the map's cell of a letter equals the plain text's glyph texture of it, pixel for pixel (one glyph_draw)
-// tst: ui3_glyph_map_pixels, the two drawn at the same place, captured: their letters' pixels the same shapes
+// tst: ui3_glyph_map_pixels, the two drawn at the same place, captured: their letters' pixels the same shapes, on
+//  their frame with no backdrop (3D texts have none: a box of their outline colour behind each, play test)
 #define zox_tst_gm_text "Zox lvl 9"
 static entity zox_tst_gm_plain, zox_tst_gm_mapped;
 
@@ -133,6 +134,7 @@ static entity zox_tst_gmp_camera, zox_tst_gmp_label;
 static uint zox_tst_gmp_passes;
 static byte zox_tst_gmp_stage;
 static int zox_tst_gmp_same = -1, zox_tst_gmp_differ = -1;
+static int zox_tst_gmp_backdrop[2] = { -1, -1 };    // backdrop pixels: the font's green at half over the frame's blue
 
 static void zox_tst_gmp_setup(void) {
     noskybox = 1;
@@ -166,14 +168,16 @@ static byte zox_tst_gmp_uploaded(ecs* world, entity text) {
     return zox_tst_camera_render_passes >= zox_tst_gmp_passes + 4;
 }
 
-// letter pixels: the font's green over the frame's dark blue
-static byte* zox_tst_gmp_letters(const char* name, int2* size) {
+// letter pixels: the font's green over the frame's dark blue; backdrop: those mixed, green and blue
+static byte* zox_tst_gmp_letters(const char* name, int2* size, int* backdrop) {
     byte* pixels = zox_load_bmp(zox_tst_path(name), size);
     if (!pixels) {
         return NULL;
     }
+    *backdrop = 0;
     for (int i = 0; i < size->x * size->y; i++) {
         const byte* p = pixels + i * 3;
+        *backdrop += p[1] > 60 && p[1] < 180 && p[2] > 20 && p[0] < 20;
         pixels[i] = p[1] > 120 && p[1] > p[0] + 60 && p[1] > p[2] + 60;
     }
     return pixels;
@@ -217,8 +221,8 @@ static byte zox_tst_glyph_map_pixels_ready(ecs* world) {
         return 0;
     }
     int2 size_a = int2_zero, size_b = int2_zero;
-    byte* a = zox_tst_gmp_letters("ui3_glyph_map_plain.bmp", &size_a);
-    byte* b = zox_tst_gmp_letters("ui3_glyph_map_mapped.bmp", &size_b);
+    byte* a = zox_tst_gmp_letters("ui3_glyph_map_plain.bmp", &size_a, &zox_tst_gmp_backdrop[0]);
+    byte* b = zox_tst_gmp_letters("ui3_glyph_map_mapped.bmp", &size_b, &zox_tst_gmp_backdrop[1]);
     if (a && b && int2_equals(size_a, size_b)) {
         zox_tst_gmp_same = zox_tst_gmp_differ = 0;
         for (int i = 0; i < size_a.x * size_a.y; i++) {
@@ -232,10 +236,13 @@ static byte zox_tst_glyph_map_pixels_ready(ecs* world) {
 }
 
 static void zox_tst_glyph_map_pixels_check(ecs* world) {
-    zox_log("[tst] ui3_glyph_map_pixels: letter pixels in both [%i], in one only [%i]", zox_tst_gmp_same, zox_tst_gmp_differ);
+    zox_log("[tst] ui3_glyph_map_pixels: letter pixels in both [%i], in one only [%i], backdrop [%i] [%i]", zox_tst_gmp_same,
+        zox_tst_gmp_differ, zox_tst_gmp_backdrop[0], zox_tst_gmp_backdrop[1]);
     zox_tst_check(zox_tst_gmp_same > 200, "the letters weren't drawn: [%i] pixels", zox_tst_gmp_same);
     zox_tst_check(zox_tst_gmp_differ >= 0 && zox_tst_gmp_differ * 20 <= zox_tst_gmp_same,
         "the mapped letters' shapes differ: [%i] pixels in one only, [%i] in both", zox_tst_gmp_differ, zox_tst_gmp_same);
+    zox_tst_check(zox_tst_gmp_backdrop[0] == 0 && zox_tst_gmp_backdrop[1] == 0,
+        "3D letters drawn on a backdrop: [%i] plain, [%i] mapped pixels", zox_tst_gmp_backdrop[0], zox_tst_gmp_backdrop[1]);
     zox_delete(zox_get_parent(world, zox_get_parent(world, zox_tst_gmp_label)));
     zox_delete(zox_tst_gmp_camera);
 }

@@ -398,7 +398,7 @@ text and 14 glyphs) to 3 entities and 2 elements.
 - The text (src/ui/texts/sys/glyph_map.c, `text_glyph_map_system`, when its text changes: `Update`): one element3,
   its mesh a quad a shown letter, placed and sized as its glyphs would be (`calculate_position`: alignment, padding,
   font size), its uvs its letter's cell. It links its map as its texture (`MeshTextureLink`, `element3_draw` binds
-  that when it has no texture of its own), and is coloured as a glyph is: a mask on a backdrop, its `FillColor` and
+  that when it has no texture of its own), and is coloured as a 3D glyph is: a mask (no backdrop), its `FillColor` and
   `OutlineColor` its font's (`set_entity_text_fill` sets both).
 - It draws as any element3 does: a canvas's layers, `DistanceFade`, the per eye culling, opengl and vulkan.
 - A look is fixed once it has its map: a text whose thickness changes later keeps its first map.

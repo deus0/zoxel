@@ -67,9 +67,17 @@ static void xr_eye_lids(float2 position, float2 size, float4 fov, float closure,
 
 // the 3D uis: those in the world depth tested against it (name labels behind walls), then the player's own over it
 //  (its menus, tooltips, actionbar: canvas3_over_world), sorted among themselves, the hand rays on them over them
-static void xr_eye_uis(ecs* world, entity system, float2 viewport_position, float2 viewport_size) {
+static void xr_eye_uis(ecs* world, entity system, float2 viewport_position, float2 viewport_size, const float4* fovs,
+    byte count, float closure, byte flip_y)
+{
     canvas3_pass = 1;
     ecs_run(world, system, 0, NULL);
+    // the lids over the world's uis (a label behind a wall showed on them, tst xr_ui_over), under the player's
+    for (byte i = 0; i < count && closure > 0; i++) {
+        zox_gpu_views_layer(i);     // multiview: the eye's layer alone, else nothing
+        xr_eye_lids(viewport_position, viewport_size, fovs[i], closure, flip_y);
+    }
+    zox_gpu_views_layer(2);
     zox_gpu_clear_depth_rect(viewport_position, viewport_size);
     canvas3_pass = 2;
     ecs_run(world, system, 0, NULL);
@@ -122,7 +130,9 @@ static float xr_eye_begin(ecs* world, float2 viewport_position, float2 viewport_
 }
 
 // the 3D render systems by their order: the world's (ui 0), or the 3D uis' (ui 1)
-static void xr_eye_systems(ecs* world, byte ui, float2 viewport_position, float2 viewport_size) {
+static void xr_eye_systems(ecs* world, byte ui, float2 viewport_position, float2 viewport_size, const float4* fovs,
+    byte count, float closure, byte flip_y)
+{
     for (byte j = 0; j < max_render_loop_orders; j++) {
         for (size_t k = 0; k < render3D_systems->size; k++) {
             const entity system = render3D_systems->data[k];
@@ -131,7 +141,7 @@ static void xr_eye_systems(ecs* world, byte ui, float2 viewport_position, float2
                 continue;
             }
             if (ui) {
-                xr_eye_uis(world, system, viewport_position, viewport_size);
+                xr_eye_uis(world, system, viewport_position, viewport_size, fovs, count, closure, flip_y);
             } else {
                 ecs_run(world, system, 0, NULL);
             }
@@ -139,27 +149,24 @@ static void xr_eye_systems(ecs* world, byte ui, float2 viewport_position, float2
     }
 }
 
-// the camera set (render_camera_matrix, its position): the world (shut, none of it), then the overlays (an eye's post
-//  processing and lids, by its own angles: in a multiview pass each eye's layer alone), then the 3D uis over them
+// the camera set (render_camera_matrix, its position): the world (shut, none of it), then its post processing (by each
+//  eye's own angles: in a multiview pass each eye's layer alone), then the 3D uis: the world's, the lids, the player's
 static void xr_eye_draw(ecs* world, const float4* fovs, byte count, float closure, float2 viewport_position, float2 viewport_size, byte flip_y) {
     const byte shut = closure >= 1;
     render_underwater = terrain_water_at(world, local_terrain, render_camera_position);   // src/terrains/voxel/sys/water_view.c
     render_view_upload(world, xr_camera, viewport_position, viewport_size);
     if (!shut) {
-        xr_eye_systems(world, 0, viewport_position, viewport_size);
+        xr_eye_systems(world, 0, viewport_position, viewport_size, fovs, count, closure, flip_y);
     }
-    if (closure > 0 || (!shut && xr_eye_post_shows(world))) {
+    if (!shut && xr_eye_post_shows(world)) {
         for (byte i = 0; i < count; i++) {
             zox_gpu_views_layer(i);     // multiview: the eye's layer alone (its programs draw one view), else nothing
-            if (!shut) {
-                xr_eye_post(world, fovs[i], flip_y);    // the world's post processing (eye_post.c)
-            }
-            xr_eye_lids(viewport_position, viewport_size, fovs[i], closure, flip_y);
+            xr_eye_post(world, fovs[i], flip_y);    // the world's post processing (eye_post.c)
         }
         zox_gpu_views_layer(2);
     }
     element3_brightness = shut ? huds3_label_fade : 1;
-    xr_eye_systems(world, 1, viewport_position, viewport_size);
+    xr_eye_systems(world, 1, viewport_position, viewport_size, fovs, count, closure, flip_y);
     element3_brightness = 1;
     render_underwater = 0;
 }

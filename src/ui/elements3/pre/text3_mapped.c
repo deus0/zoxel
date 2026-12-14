@@ -1,5 +1,5 @@
 // a 3D text drawn as one element (texts' TextGlyphMap): its mesh a quad a letter, its texture its look's glyph map (a
-//  link, no texture of its own), coloured as a glyph's mask is; no glyph entities (name labels, markers)
+//  link, no texture of its own), coloured as a 3D glyph's mask is (no backdrop); no glyph entities (name labels, markers)
 entity spawn_prefab_text3_mapped(ecs* world, entity prefab) {
     zox_prefab_child(prefab);
     zox_prefab_name("text3_mapped");
@@ -18,7 +18,6 @@ entity spawn_prefab_text3_mapped(ecs* world, entity prefab) {
     zox_set(e, Brightness, { 1 });
     zox_set(e, Alpha, { 1 });
     zox_add(e, TextureMask);
-    zox_add(e, MaskBackdrop);
     zox_setv(e, FillColor, color_white);
     zox_setv(e, OutlineColor, color_black);
     zox_add(e, PreInitialize);

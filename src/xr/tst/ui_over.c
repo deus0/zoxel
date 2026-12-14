@@ -4,9 +4,10 @@
 //    hidden by it; a window's canvas 1.2m ahead (huds3_spawn_root) drawn over it, its pixels the same as without it;
 //    the pause menu the player's own too
 //  - shots (tst/xr_ui_over_<n>.bmp, the left eye's middle measured): the label, the label walled, the window, the
-//    window walled, the pause menu walled (to look at)
+//    window walled, the pause menu walled (to look at), the label walled under the lids nearly shut (a head in a wall: the
+//    world's uis showed on the lids, those behind walls too)
 //  - run: bash bsh/tst.sh xr_ui_over
-#define zox_tst_xr_uo_shots 5
+#define zox_tst_xr_uo_shots 6
 int zox_tst_xr_uo_stage = 0;    // the shot being set up and taken
 int zox_tst_xr_uo_frames = 0;
 byte zox_tst_xr_uo_shot = 0;    // its shot asked for
@@ -66,7 +67,8 @@ static entity zox_tst_xr_uo_spawn(ecs* world, byte own) {
     return e;
 }
 
-// the shot's scene: the label (0, 1), the window (2, 3), the pause menu (4); the wall in 1, 3 and 4; 0 till it's up
+// the shot's scene: the label (0, 1, 5), the window (2, 3), the pause menu (4); the wall in 1, 3, 4 and 5, the lids in 5;
+//  0 till it's up
 static byte zox_tst_xr_uo_set(ecs* world, int shot) {
     if (!zox_valid(zox_tst_xr_uo_wall)) {
         zox_tst_xr_uo_wall = spawn_cube(world, prefab_cube, float3_zero, 0.15f);
@@ -78,12 +80,18 @@ static byte zox_tst_xr_uo_set(ecs* world, int shot) {
         zox_delete(zox_tst_xr_uo_canvas);
         zox_tst_xr_uo_canvas = 0;
     }
-    if (shot < 4 && !zox_valid(zox_tst_xr_uo_canvas)) {
-        zox_tst_xr_uo_canvas = zox_tst_xr_uo_spawn(world, shot >= 2);
+    if ((shot < 4 || shot == 5) && !zox_valid(zox_tst_xr_uo_canvas)) {
+        zox_tst_xr_uo_canvas = zox_tst_xr_uo_spawn(world, shot >= 2 && shot < 5);
     }
-    xr_script_buttons[zox_btn_start] = shot == 4 && zox_tst_xr_uo_frames >= 2 && zox_tst_xr_uo_frames < 6;
+    zox_setv(xr_camera, CameraLids, shot == 5 ? 0.95f : 0);   // nearly shut: the top lid past the eye's middle
+    // paused in 4, resumed in 5
+    xr_script_buttons[zox_btn_start] = shot >= 4 && zox_tst_xr_uo_frames >= 2 && zox_tst_xr_uo_frames < 6;
     if (shot == 4 && !zox_valid(get_pause_menu(world))) {
         zox_tst_waiting = "the pause menu";
+        return 0;
+    }
+    if (shot == 5 && zox_valid(get_pause_menu(world))) {
+        zox_tst_waiting = "the pause menu closed";
         return 0;
     }
     return 1;
@@ -111,7 +119,9 @@ byte zox_tst_xr_ui_over_ready(ecs* world) {
         return 0;
     }
     const entity shown = shot == 4 ? get_pause_menu(world) : zox_tst_xr_uo_canvas;
-    zox_tst_xr_uo_over[shot / 2] = canvas3_over_world(world, shown);
+    if (shot < 5) {
+        zox_tst_xr_uo_over[shot / 2] = canvas3_over_world(world, shown);
+    }
     zox_tst_xr_uo_measure(shot);
     zox_tst_xr_uo_frames = 0;
     zox_tst_xr_uo_shot = 0;
@@ -135,6 +145,8 @@ void zox_tst_xr_ui_over_check(ecs* world) {
         mean[1].x, mean[1].y, mean[1].z);
     zox_tst_check(mean[2].x > mean[2].y + 60 && mean[2].x > mean[2].z + 60, "the window isn't seen [%.1f %.1f %.1f]",
         mean[2].x, mean[2].y, mean[2].z);
+    zox_tst_check(mean[5].x < 20 && mean[5].y < 20 && mean[5].z < 20, "the label showed on the lids [%.1f %.1f %.1f]",
+        mean[5].x, mean[5].y, mean[5].z);
     zox_tst_check(zox_tst_xr_uo_difference(mean[2], mean[3]) < 12, "the wall showed over the window [%.1f %.1f %.1f] from [%.1f %.1f %.1f]",
         mean[3].x, mean[3].y, mean[3].z, mean[2].x, mean[2].y, mean[2].z);
 }

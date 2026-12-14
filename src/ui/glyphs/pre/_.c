@@ -31,5 +31,8 @@ void zox_spawn_prefabs_zigels(ecs *world) {
     prefab_zigel = spawn_prefab_glyph(
         world,
         prefab_element);
+    // 2D letters on a dark backdrop (doc/design/ui.md, VR glass); 3D ones sit on their panels without one (Quest
+    //  play test: every 3D ui had boxes behind its texts, a name label's white outline a white box)
+    zox_add(prefab_zigel, MaskBackdrop);
     prefab_glyph_map = spawn_prefab_glyph_map(world);
 }

@@ -14,7 +14,7 @@ The feature: [design/graphs.md](../design/graphs.md). Modules: [nodes.md](../mod
 - dialogue and quest graphs run node by node as processes (the node lifecycle), as they're talked through
 - ui frames are texture masks (fill, outline, accent channels, shade in alpha), coloured in the ui shaders from
   FillColor and OutlineColor: a hover, a selection or a theme changes uniforms, not textures
-- a text's letters (MaskBackdrop) sit on a backdrop of their outline colour at half alpha (ui_text_backdrop), drawn
+- a 2D text's letters (MaskBackdrop, not 3D ones: their panels are behind them) sit on a backdrop of their outline colour at half alpha (ui_text_backdrop), drawn
   in the same pass (view.glsl zox_ui_masked); the look's alphas and colours are the game's style picks
   (gam/zoxel/sys/colors.c)
 - later option, if resize uploads ever show up: frame masks at a fixed small size, nine-sliced in the ui shaders (its
