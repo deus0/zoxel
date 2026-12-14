@@ -33,5 +33,7 @@
 #define instrument_synth_bass 29
 #define instrument_synth_lead 30
 #define instrument_synth_wind 31
-#define instrument_end 32
-#define instrument_piano_file 33   // the piano.wav sound file, re-pitched (not generated)
+#define instrument_clink 32      // a coin
+#define instrument_gulp 33       // a drink
+#define instrument_end 34
+#define instrument_piano_file 35   // the piano.wav sound file, re-pitched (not generated)

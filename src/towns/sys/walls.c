@@ -2,6 +2,13 @@
 //  - a street lamp: its base on the ground, two fillers over it (items/fun/multi_block.c), its head lights the street
 //  - highways paved on the ground, or at the sea's top over water (a bridge)
 // NOTE: Uses Height Map + Town Map to spawn Town Walls in chunks
+
+// a realm's block by its tag, its voxel (BlockIndex), 0 if it has none
+static inline byte town_block_index(ecs* world, entity realm, entity tag) {
+    const entity block = zox_get_child_by_id(world, realm, tag);
+    return zox_valid(block) ? zox_getv(block, BlockIndex) : 0;
+}
+
 void town_walls_system(iter* it) {
     zox_sys_on_begin();
     // TODO: Link the Chunk to Town and use hte town data
@@ -116,7 +123,9 @@ void town_walls_system(iter* it) {
         byte wood_id = bricks_id;
         HomeBlocks blocks = { .wall = bricks_id, .floor = bricks_id, .roof = wood_id, .glow = glow_id,
             .door = zox_valid(door) ? zox_getv(door, BlockIndex) : 0, .bed = zox_valid(bed) ? zox_getv(bed, BlockIndex) : 0,
-            .filler = zox_valid(filler) ? zox_getv(filler, BlockIndex) : 0, .door_filler = block_filler_voxel(world, realm, door) };
+            .filler = zox_valid(filler) ? zox_getv(filler, BlockIndex) : 0, .door_filler = block_filler_voxel(world, realm, door),
+            .table = town_block_index(world, realm, zox_id(BlockTable)), .table_lamp = town_block_index(world, realm, zox_id(BlockTableLamp)),
+            .stairs = town_block_index(world, realm, zox_id(BlockStairs)), .window = town_block_index(world, realm, zox_id(BlockWindow)) };
         if (!blocks.filler) {
             lamp_id = 0;
         }

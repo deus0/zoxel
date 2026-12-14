@@ -73,6 +73,39 @@ static inline byte npcs_spawn_dungeon_monsters(ecs* world, entity chunk, entity 
     return spawned;
 }
 
+// its column's population on its region's map (fun/population.c): towns busy, the wild quiet, all of it till the map's made
+static inline int npc_chunk_population(ecs* world, entity chunk) {
+    const entity tunk = zox_get_link(world, chunk, TunkLink);
+    const int length = octree_size(zox_getv(chunk, NodeDepth));
+    const int3 p = zox_getv(chunk, ChunkPosition);
+    return region_population_at(world, zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0,
+        (int2) { p.x * length, p.z * length }, length);
+}
+
+// npcs walk on the surface: its column's top chunk with voxels (the one above air, or none), buried ones spawn none
+//  (characters can't dig out of a cave yet), dungeon monsters aside
+static inline byte npc_chunk_is_surface(ecs* world, entity chunk) {
+    const entity above = zox_get(chunk, ChunkNeighbors)->value[direction_up];
+    if (!zox_valid(above)) {
+        return 1;
+    }
+    const VoxelNode* voxels = zox_get(above, VoxelNode);
+    return !voxels->value && is_closed_VoxelNode(voxels);
+}
+
+// the npcs a chunk spawns (fewer only if it runs out of ground), its dungeon monsters aside
+static inline byte npc_chunk_spawn_rate(ecs* world, entity chunk) {
+    if (!npc_chunk_is_surface(world, chunk)) {
+        return 0;
+    }
+    if (max_npcs) {
+        return character_spawn_rate_max;
+    }
+    const uint seed = zox_getv(chunk, Seed);
+    return npc_spawn_count(seed_range(seed, character_spawn_rate_min, character_spawn_rate_max),
+        npc_chunk_population(world, chunk), seed);
+}
+
 // we need to check if chunk has generated yet - is there a component for this?
 void terrain_characters_spawn_system(iter* it) {
     zox_sys_on_begin();
@@ -150,23 +183,18 @@ void terrain_characters_spawn_system(iter* it) {
             continue;
         }
         entity chunk_above = neighbors->value[direction_up];
+        // its surface is known once the chunk above has generated (npc_chunk_is_surface)
+        if (zox_valid(chunk_above) && zox_has(chunk_above, GenerateChunk)) {
+            continue;
+        }
         const VoxelNode* voctree_above =
             zox_valid(chunk_above) ?
                 zox_get(chunk_above, VoxelNode) :
                 NULL;
-        // calcs
-        // its column's population on its region's map scales the rolls (fun/population.c), towns busy, the wild
-        //  quiet, all of them until the map is made
         const entity tunk = zox_get_link(world, e, TunkLink);
         const int chunk_length = octree_size(depth->value);
-        const int population = region_population_at(world, zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0,
-            (int2) { chunk_position->value.x * chunk_length, chunk_position->value.z * chunk_length }, chunk_length);
-        byte character_spawn_rate = seed_range(seed->value, character_spawn_rate_min, character_spawn_rate_max);
-        if (max_npcs) {
-            character_spawn_rate = character_spawn_rate_max;
-        } else {
-            character_spawn_rate = npc_spawn_count(character_spawn_rate, population, seed->value);
-        }
+        const int population = npc_chunk_population(world, e);
+        const byte character_spawn_rate = npc_chunk_spawn_rate(world, e);
         // each type's weight here: villagers in towns, monsters in the wild (fun/population.c)
         const float town = population_town_share(population);
         float weights[zox_realm_characters_max];
@@ -202,17 +230,11 @@ void terrain_characters_spawn_system(iter* it) {
                 }
                 break;
             }
-            // a random character type, by its weight here
-            float rolled = weights_total * (zox_rand() / (RAND_MAX + 1.0f));
-            entity meta = 0;
-            for (uint k = 0; k < realm_characters_count && !meta; k++) {
-                rolled -= weights[k];
-                if (rolled < 0) {
-                    meta = realm_characters[k];
-                }
-            }
+            // a random character type, by its weight here, a town chunk's first a villager (every town has some)
+            const float rolled = zox_rand() / (RAND_MAX + 1.0f);
+            entity meta = npc_spawn_type(world, realm_characters, weights, realm_characters_count, rolled, !j && town >= 1);
             if (!meta) {
-                meta = realm_characters[realm_characters_count - 1];   // float rounding at the very end
+                meta = npc_spawn_type(world, realm_characters, weights, realm_characters_count, rolled, 0);
             }
             if (!meta) {
                 zox_loge("failed to find a spawn character_meta");

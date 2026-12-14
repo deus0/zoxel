@@ -20,8 +20,8 @@ void npc_glance_system(iter* it) {
             continue;
         }
         const entity look = zox_valid(sight->value) ? sight->value : 0;
-        if (zox_getv(head, LookTarget) != look) {
-            zox_setv(head, LookTarget, look);
+        if (zox_getv(skeleton, LookTarget) != look) {
+            zox_setv(skeleton, LookTarget, look);
         }
     }
     zox_sys_on_end();

@@ -24,7 +24,10 @@ zoxc_entity(SkillUsing);     // a user's skill in progress over time (a pounce, 
 zoxc_double(SkillUsedAt);    // its start
 zox_tag(SkillReleased);      // a skill in use let go (a pounce leapt)
 zox_tag(SkillHit);           // a skill in use tried its hit, once
-zoxc_float3(SkillTarget);    // where it's aimed, set as it starts (a tentacle's tip: a step aside dodges it)
+zoxc_float3(SkillTarget);
+zox_tag(PlayDead);           // a skill: its user plays dead (pre/play_dead.c)
+zox_tag(PlayingDead);        // a character playing dead: a state of its own (not Sleeping, Dead), its add and remove the
+                             //  events its pose, npcs and later a ragdoll hook (eve/play_dead.c, doc/modules/skills.md)    // where it's aimed, set as it starts (a tentacle's tip: a step aside dodges it)
 
 void zox_components_skills(ecs* world) {
     zoxd_tag(Skill);
@@ -54,4 +57,6 @@ void zox_components_skills(ecs* world) {
     zoxd_tag(SkillHit);
     zoxd_float3(SkillTarget);
     zoxd_byte(SkillActive);
+    zoxd_tag(PlayDead);
+    zoxd_nf_tag(PlayingDead);
 }

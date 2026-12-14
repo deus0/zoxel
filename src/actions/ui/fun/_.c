@@ -144,14 +144,21 @@ void player_action_ui_move(
         index);
 }
 
-// touch play: a tap on an action's frame selects it (there's no mouse to drag with, paused it drags as before)
+// a player that selects an action by clicking its frame in play: a touch's tap, an XR hand's ray (gamepad mode: its
+//  trigger); a mouse in play is locked (its wheel and keys select), paused its clicks drag
+static inline byte player_clicks_actions(ecs* world, entity player) {
+    const byte mode = zox_valid(player) ? zox_getv(player, DeviceMode) : 0;
+    return mode == zox_device_mode_touchscreen || mode == zox_device_mode_gamepad || zox_dbg_touch_with_mouse;
+}
+
+// in play, a click (a tap, a ray's trigger) on an action's frame selects it (there's no mouse to drag with, paused it
+//  drags as before)
 //  - used by data_ui_action_event before the generic transfer path, returns 1 if it selected
 byte touch_select_action(ecs *world, entity player, entity frame) {
     if (!zox_valid(player) || !is_action_frame(world, frame) || !zox_has(frame, ChildIndex)) {
         return 0;
     }
-    const byte is_touch = zox_getv(player, DeviceMode) == zox_device_mode_touchscreen || zox_dbg_touch_with_mouse;
-    if (!is_touch || zox_getv(player, PlayerState) != zox_player_state_playing) {
+    if (!player_clicks_actions(world, player) || zox_getv(player, PlayerState) != zox_player_state_playing) {
         return 0;
     }
     set_player_action(world, player, zox_getv(frame, ChildIndex));
@@ -160,11 +167,13 @@ byte touch_select_action(ecs *world, entity player, entity frame) {
 
 void data_ui_action_event(ecs* world, ClickEventData event) {
     const entity player = event.clicker;
+    if (touch_select_action(world, player, zox_get_parent(world, event.clicked))) {
+        return;
+    }
     const byte touch = zox_valid(player) &&
         (zox_getv(player, DeviceMode) == zox_device_mode_touchscreen || zox_dbg_touch_with_mouse);
     if (touch) {
         if (zox_getv(player, PlayerState) == zox_player_state_playing) {
-            touch_select_action(world, player, zox_get_parent(world, event.clicked));
             return;
         }
         if (zox_getv(player, PlayerState) != zox_player_state_paused || !zox_has(event.clicked, HoldCompleted)) {

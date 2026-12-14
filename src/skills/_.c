@@ -44,5 +44,6 @@ void import_skills(ecs* world) {
 #ifdef zox_tests
     zox_tsts_aura_particles(world);
     zox_tsts_punch_wind_up(world);
+    zox_tsts_play_dead(world);
 #endif
 }

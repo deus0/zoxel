@@ -9,6 +9,7 @@
 //  - the third talk: "You did well..." then "I shall reward thee.", the quest is handed in, "Go on, giitt."
 //  - the fourth talk: only "You did well..." (handed in already, no second reward)
 //  - then cancels two talks through the close button and exit action, checking both release the player's gaze
+//  - an xr player's head isn't turned to the npc (look_at), the npc's is
 //  - the npc babbles its lines in its voice (voice sounds spawn)
 //  - the test level and a made npc, no town or streamed world; typing itself is covered by text_order
 //  - run: bash bsh/tst.sh quest_dialogue
@@ -32,7 +33,7 @@ static inline entity zox_tst_qd_tree(ecs* world, entity realm) {
     const uint count = zox_get_children_by_id(world, realm, trees, 64, zox_id(QuestDialogue));
     for (uint i = 0; i < count; i++) {
         const entity quest = zox_get_link(world, trees[i], QuestLink);
-        if (zox_valid(quest) && !strcmp(zox_getv(quest, ZoxName), "Slem Infestation")) {
+        if (zox_valid(quest) && !strcmp(zox_getv(quest, ZoxName), "slem infestation")) {
             return trees[i];
         }
     }
@@ -112,7 +113,7 @@ int zox_tst_qd_looking = 0;     // moments both heads had the other as LookTarge
 static inline entity zox_tst_qd_look(ecs* world, entity character) {
     const entity skeleton = get_skeleton(world, character);
     const entity head = zox_valid(skeleton) ? zox_get_link(world, skeleton, HeadBoneLink) : 0;
-    return zox_valid(head) ? zox_getv(head, LookTarget) : 0;
+    return zox_valid(head) ? looking_at(world, character) : 0;
 }
 
 // how directly a character's head faces a target's, 1 straight at it
@@ -188,7 +189,7 @@ static inline byte zox_tst_qd_talk(ecs* world, int talk) {
     const TextData* shown = zox_get(label, TextData);
     if (line[0] && shown->length >= (int) strlen(typed)) {
         // typed out, a moment later press next, the first talk's second line (it wraps) saved to look at
-        if (zox_tst_qd_settled == 5) {
+        if (zox_tst_qd_settled == 1) {
             const entity character = zox_tst_player_character(world);
             // a boneless npc (a slime) has no head to turn, only the player looks then
             const entity npc_skeleton = get_skeleton(world, zox_tst_qd_npc);
@@ -312,8 +313,21 @@ byte zox_tst_quest_dialogue_ready(ecs* world) {
             snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("dialogue_closed.bmp"));
             break;
         }
-        case 15:
-            return !zox_screenshot_request[0];
+        case 15: {
+            if (zox_screenshot_request[0]) {
+                return 0;
+            }
+            // an xr player in a dialogue keeps its view (its head is the headset's), only the npc turns to it
+            const byte xr = zox_xr_active;
+            zox_xr_active = 1;
+            look_at(world, character, zox_tst_qd_npc);
+            look_at(world, zox_tst_qd_npc, character);
+            zox_xr_active = xr;
+            zox_tst_check(!zox_tst_qd_look(world, character), "an xr player's head turned to the npc");
+            zox_tst_check(zox_tst_qd_look(world, zox_tst_qd_npc) == character, "the npc didn't turn to an xr player");
+            look_at(world, zox_tst_qd_npc, 0);
+            return 1;
+        }
         default: {
             // between talks: playing again, then the next talk (the third after the quest is done)
             const int talk = (zox_tst_qd_stage - 2) / 2 + 1;
@@ -421,7 +435,8 @@ void zox_tst_quest_dialogue_check(ecs* world) {
     zox_tst_check(!zox_tst_qd_input_early, "input came back [%i] frames before the dialogue window was gone", zox_tst_qd_input_early);
     {
         const entity quest = zox_tst_qd_quest(world, zox_tst_qd_npc);
-        const char* name = zox_valid(quest) && zox_has(quest, ZoxName) ? zox_getv(quest, ZoxName) : "?";
+        char name[64];  // as game text shows it (name_text)
+        name_text(zox_valid(quest) && zox_has(quest, ZoxName) ? zox_getv(quest, ZoxName) : "?", name, sizeof(name));
         zox_tst_check(!strncmp(zox_tst_qd_tracker, name, strlen(name)), "after taking it, the tracker shows [%s], not [%s]", zox_tst_qd_tracker, name);
         // and what to slay (it showed "Slay [???]": the slime's name missing)
         zox_log("[tst] tracker: %s", zox_tst_qd_tracker);

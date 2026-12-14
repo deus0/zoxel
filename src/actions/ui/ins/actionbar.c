@@ -1,3 +1,7 @@
+#define actionbar3_distance 0.5f   // metres ahead of the head (3D huds)
+#define actionbar3_drop 0.2f       // metres below it
+#define actionbar3_height 0.03f    // metres tall (a menu's ~0.13 at 1.2 metres: about half its look)
+
 // TODO: Just spawn tthis when player character first loads, add new state for that
 entity spawn_menu_actions(
     ecs* world,
@@ -60,9 +64,11 @@ entity spawn_menu_actions(
         (ClickEvent) { data_ui_action_event });
     zox_add(e, MenuActions);
     zox_add(e, TouchAvoid);
+    // 3D: close under the face and small (Quest play test: too big and far)
     if (zox_huds3D) {
         zox_link(world, e, FollowTargetLink, zox_get_link(world, player, CameraLink));
-        zox_setv(e, FollowOffset, ((float3) { 0, -0.4f, -huds3_distance }));
+        zox_setv(e, FollowOffset, ((float3) { 0, -actionbar3_drop, -actionbar3_distance }));
+        zox_setv(e, Scale1, actionbar3_height);
     }
     spawn_castbar(world, e, character, frame_size, label_font_size);
     return e;

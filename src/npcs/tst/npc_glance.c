@@ -55,7 +55,7 @@ byte zox_tst_npc_glance_ready(ecs* world) {
         const entity head = zox_tst_glance_head(world, zox_tst_glance_npc);
         zox_tst_glance_player |= looking_at(world, zox_tst_player_character(world)) != 0;
         // its best facing over two seconds once it looks (it may wander and turn its body)
-        if (zox_valid(head) && zox_getv(head, LookTarget) == character) {
+        if (zox_valid(head) && looking_at(world, zox_tst_glance_npc) == character) {
             if (!zox_tst_glance_seen) {
                 zox_log("[tst] npc in chunk [%s], the player in [%s]", zox_getn(zox_get_link(world, zox_tst_glance_npc, ChunkLink)), zox_getn(zox_get_link(world, character, ChunkLink)));
                 zox_tst_glance_frames = 0;
@@ -78,7 +78,7 @@ byte zox_tst_npc_glance_ready(ecs* world) {
     }
     zox_tst_waiting = "the npc to look ahead";
     const entity head = zox_tst_glance_head(world, zox_tst_glance_npc);
-    zox_tst_glance_after = zox_valid(head) ? zox_getv(head, LookTarget) : 0;
+    zox_tst_glance_after = zox_valid(head) ? looking_at(world, zox_tst_glance_npc) : 0;
     return !zox_tst_glance_after || zox_tst_glance_frames > 300;
 }
 

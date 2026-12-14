@@ -4,6 +4,7 @@
 //  - a frame on: the healthy attacks (its first swing after observing, AttackAt), the hurt and the coward flee, the
 //      calm wander again, the follower follows, at their behaviour's speeds
 //  - a frame more: all but the idle move and turn; the coward's target is 4 away, level, away from its attacker
+#include "play_dead.c"
 enum { npc_healthy, npc_hurt, npc_coward, npc_calm, npc_follower, npc_idle, npc_count };
 static entity zox_tst_npcs[npc_count], zox_tst_npc_attacker;
 static int zox_tst_npc_frame;
@@ -93,4 +94,6 @@ static void zox_tst_npc_behaviours_check(ecs* world) {
 void zox_tsts_ai() {
     zox_tst_add("npc_behaviours", zox_tst_npc_behaviours_ready, zox_tst_npc_behaviours_check, 10);
     zox_tst_set_setup("npc_behaviours", NULL, 1);
+    zox_tst_add("play_dead_aggro", zox_tst_play_dead_aggro_ready, zox_tst_play_dead_aggro_check, 10);
+    zox_tst_set_setup("play_dead_aggro", NULL, 1);
 }

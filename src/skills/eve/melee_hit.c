@@ -16,7 +16,3 @@ void on_melee_hit(iter* it) {
         }
     }
 }
-
-void zox_events_skills(ecs* world) {
-    zox_observer(on_melee_hit, EcsOnSet, [in] bones.SwingMark, [none] bones.Skeleton);
-}

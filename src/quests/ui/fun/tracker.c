@@ -32,7 +32,8 @@ char* get_quest_tracker_text(
     if (!zox_valid(quest)) {
         return text;
     }
-    int index = snprintf(text, 512, "%s", get_quest_tracker_name(world, quest));
+    char name[64];
+    int index = snprintf(text, 512, "%s", name_text(get_quest_tracker_name(world, quest), name, sizeof(name)));
     if (index < 0 || index >= 512) {
         return text;
     }
@@ -46,7 +47,11 @@ char* get_quest_tracker_text(
         const byte value = zox_has(quest, QuestValue) ? zox_getv(quest, QuestValue) : 0;
         const byte target = zox_has(quest, QuestTarget) ? zox_getv(quest, QuestTarget) : 0;
         snprintf(text + index, 512 - index, "\n- Slay [%s] [%i/%i]",
-            get_quest_tracker_name(world, character), value, target);
+            name_text(get_quest_tracker_name(world, character), name, sizeof(name)), value, target);
+    } else if (zox_has(quest, CollectQuest)) {
+        snprintf(text + index, 512 - index, "\n- Collect [%s] [%i/%i]",
+            name_text(get_quest_tracker_name(world, get_quest_item(world, quest)), name, sizeof(name)),
+            zox_getv(quest, QuestValue), zox_getv(quest, QuestTarget));
     } else if (zox_has(quest, FindQuest)) {
         snprintf(text + index, 512 - index, "\n- Talk to a villager in a town");
     }

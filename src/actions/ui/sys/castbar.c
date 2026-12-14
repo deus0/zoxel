@@ -27,7 +27,9 @@ void castbar_system(iter* it) {
             cast->value = action;
             const entity text = zox_get_child_by_id(world, e, zox_id(CastbarText));
             if (zox_valid(text)) {
-                set_entity_text(world, text, zox_has(action, ZoxName) ? zox_getv(action, ZoxName) : zox_get_name(action));
+                char name[64];
+                set_entity_text(world, text, name_text(zox_has(action, ZoxName) ? zox_getv(action, ZoxName) :
+                    zox_get_name(action), name, sizeof(name)));
             }
         }
     }

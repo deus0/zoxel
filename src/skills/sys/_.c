@@ -7,6 +7,7 @@
 #include "pounce.c"
 #include "tentacle.c"
 #include "projectile_hit.c"
+#include "play_dead.c"
 
 void zox_systems_skills(ecs *world) {
     zox_system(
@@ -76,5 +77,11 @@ void zox_systems_skills(ecs *world) {
         [in] physics3.Velocity3D,
         [in] combat.Damage,
         [none] projectiles.Projectile
+    );
+    zox_system(
+        play_dead_system,
+        zoxp_update,
+        [in] timers.Activate,
+        [none] skills.PlayDead
     );
 }

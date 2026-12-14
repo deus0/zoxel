@@ -116,3 +116,30 @@ float shut_sound(float time, float frequency) {
     const float latch = latch_time > 0 ? 0.5f * impact_noise(latch_time, 6000, 6.7f) * expf(-latch_time * 90) : 0;
     return body + wood + slap + latch;
 }
+
+// a coin's clink: a small metal plate's inharmonic partials over frequency, ringing out fast (the higher the faster),
+//  a bright tick as it's struck, and a softer second strike as it settles against another
+static inline float clink_strike(float time, float frequency) {
+    static const float ratios[] = { 1.0f, 2.76f, 5.40f, 8.93f };
+    static const float amplitudes[] = { 1.0f, 0.6f, 0.35f, 0.2f };
+    float value = 0;
+    for (int i = 0; i < 4; i++) {
+        value += amplitudes[i] * sinf(2 * M_PI * frequency * ratios[i] * time) * expf(-time * (14 + 9 * i));
+    }
+    return value + 0.5f * impact_noise(time, 7000, 3.7f) * expf(-time * 160);
+}
+
+float clink_sound(float time, float frequency) {
+    const float again = time - 0.07f;
+    return clink_strike(time, frequency) + (again > 0 ? 0.45f * clink_strike(again, frequency * 1.06f) : 0);
+}
+
+// a gulp: a swallow's low bloop, its pitch rising as the throat closes (a bubble's, slower than slime's), and a soft
+//  wet click as it starts
+float gulp_sound(float time, float frequency) {
+    const float rise = 0.9f, rate = 14;
+    const float phase = 2 * M_PI * frequency * (time + rise * (time - (1 - expf(-time * rate)) / rate));
+    const float bloop = (sinf(phase) + 0.3f * sinf(2 * phase)) * expf(-time * 9);
+    const float click = 0.3f * impact_noise(time, 1800, 4.9f) * expf(-time * 90);
+    return bloop + click;
+}

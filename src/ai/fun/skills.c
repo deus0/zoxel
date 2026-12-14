@@ -1,7 +1,7 @@
-// where its attacker is (AttackerLink), 0 without one
+// where its attacker is (AttackerLink), 0 without one or one playing dead (no threat: no chase, swing or flight)
 static inline byte npc_threat_position(ecs* world, entity e, float3* position) {
     const entity attacker = zox_get_link(world, e, AttackerLink);
-    if (!zox_valid(attacker) || !zox_has(attacker, Position3D)) {
+    if (!zox_valid(attacker) || !zox_has(attacker, Position3D) || zox_has(attacker, PlayingDead)) {
         return 0;
     }
     *position = zox_getv(attacker, Position3D);

@@ -7,6 +7,25 @@ void link_dialogue_run_to_ui(
     zox_link(world, run, DialogueUI, ui);
 }
 
+// picks a choice of the line a dialogue is at (its option node, a DialogueOptionNode it links): it goes on to that reply
+void dialogue_choose(ecs* world, entity process, entity option) {
+    zox_link(world, process, NextNodeLink, option);
+    delayed_node_end(world, process);
+}
+
+// removes a dialogue footer's choice buttons (those with a NodeLink)
+void clear_dialogue_choices(ecs* world, entity footer) {
+    iter it = zox_children(world, footer);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            if (zox_has(it.entities[i], DialogueButton) && zox_get_link(world, it.entities[i], NodeLink)) {
+                zox_delete(it.entities[i]);
+            }
+        }
+    }
+}
+
+// Next, or a choice (its NodeLink)
 void on_click_dialogue_button(
     ecs *world,
     ClickEventData data)
@@ -26,6 +45,12 @@ void on_click_dialogue_button(
         zox_log("Window [%s] has Invalid dialogue_run [%s]",
             zox_getn(window),
             zox_getn(process));
+        return;
+    }
+    const entity option = zox_get_link(world, data.clicked, NodeLink);
+    if (option) {
+        clear_dialogue_choices(world, zox_get_parent(world, data.clicked));
+        dialogue_choose(world, process, option);
         return;
     }
     delayed_node_end(world, process);

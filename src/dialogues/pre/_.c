@@ -16,4 +16,6 @@ void zox_prefabs_dialogues(ecs* world) {
     prefab_dialogue_text = spawn_prefab_dialogue_text(
         world,
         prefab_text);
+    // its 3D twin (a 3D hud's dialogue): it'd be prefab_text's, untyped (Quest: its Next never came)
+    zox_setv(prefab_dialogue_text, Prefab3, spawn_prefab_dialogue_text(world, zox_getv(prefab_text, Prefab3)));
 }

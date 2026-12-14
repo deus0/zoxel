@@ -8,6 +8,7 @@
 #include "spawn_locks.c"
 #include "body_drops.c"
 #include "dungeon_monsters.c"
+#include "town_villagers.c"
 #include "block_vox_hits.c"
 #include "furniture_rotation.c"
 #include "quest_dialogue.c"
@@ -35,6 +36,11 @@
 #include "hit_sound_links.c"
 
 #include "chest_weights.c"
+#include "body_sim.c"
+#include "body_joints.c"
+#include "body_stairs.c"
+#include "body_death.c"
+#include "ghost_body.c"
 
 #include "links.c"
 #include "stream_npcs.c"
@@ -128,19 +134,28 @@ void zox_tsts_npcs(ecs* world) {
     zox_tsts_npc_skeletons(world);
     zox_tsts_body_drops(world);
     zox_tsts_dungeon_monsters(world);
+    zox_tsts_town_villagers(world);
     zox_tsts_npc_stats(world);
     zox_tsts_hit_sound_links(world);
     zox_tsts_chest_weights(world);
+    zox_tsts_body_sim(world);
+    zox_tsts_body_joints(world);
+    zox_tst_add("body_stairs", zox_tst_body_stairs_ready, zox_tst_body_stairs_check, 60);
+    zox_tst_set_setup("body_stairs", NULL, 1);
+    zox_tst_add("body_death", zox_tst_body_death_ready, zox_tst_body_death_check, 60);
+    zox_tst_set_setup("body_death", NULL, 1);
+    zox_tst_add("ghost_body", zox_tst_ghost_body_ready, zox_tst_ghost_body_check, 60);
+    zox_tst_set_setup("ghost_body", NULL, 1);
     zox_tsts_block_vox_hits(world);
     zox_tsts_furniture_rotation(world);
     zox_tsts_quest_dialogue(world);
     zox_tsts_find_quest(world);
     static const char* app_tests[] = {
-        "aura_poison", "body_drops", "chest_weights", "dungeon_monsters", "find_quest", "hit_sound_links", "monster_sight",
+        "aura_poison", "body_drops", "body_death", "body_joints", "body_stairs", "body_sim", "chest_weights", "dungeon_monsters", "find_quest", "ghost_body", "hit_sound_links", "monster_sight",
         "npc_flee_hurt", "npc_glance", "npc_leash", "npc_quests", "npc_skeletons", "npc_skill_switch", "npc_speed",
         "npc_stats", "quest_dialogue", "quest_marker", "settings_apply", "settings_drag",
         "settings_load", "settings_spawn", "shoot_burn", "slime_pounce", "slime_tentacle", "slime_tentacle_wall",
-        "villager_guard",
+        "town_villagers", "town_villagers_xr", "villager_guard",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);

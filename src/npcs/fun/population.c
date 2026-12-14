@@ -43,6 +43,24 @@ static inline float npc_spawn_weight(byte chance, byte villager, byte monster, f
     return chance * (1 + town * population_critter_boost);
 }
 
+// a character type by its weight (rolled 0 to 1), of villagers only if asked (0 if there are none)
+static inline entity npc_spawn_type(ecs* world, const entity* types, const float* weights, uint count, float rolled,
+    byte villagers) {
+    float total = 0;
+    for (uint k = 0; k < count; k++) {
+        total += !villagers || zox_has(types[k], Villager) ? weights[k] : 0;
+    }
+    rolled *= total;
+    entity type = 0;
+    for (uint k = 0; k < count && rolled >= 0; k++) {
+        if (weights[k] > 0 && (!villagers || zox_has(types[k], Villager))) {
+            type = types[k];    // the last, if float rounding leaves some at the end
+            rolled -= weights[k];
+        }
+    }
+    return type;
+}
+
 // a region's cells along a side: its blocks over a chunk's
 static inline int2 population_map_size(int2 region_blocks, int chunk_length) {
     return (int2) { region_blocks.x / chunk_length, region_blocks.y / chunk_length };

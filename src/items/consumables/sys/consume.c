@@ -32,27 +32,45 @@ void item_consume_system(iter* it) {
         if (!item_consume_stat(world, e, user)) {
             continue;
         }
-        skeleton_swing_begin(world, user, e, zox_current_time, zox_getv(e, SwingTime), zox_swing_eat, float3_zero);
+        const byte drink = zox_has(e, ItemDrink);
+        skeleton_swing_begin(world, user, e, zox_current_time, zox_getv(e, SwingTime), drink ? zox_swing_drink : zox_swing_eat,
+            float3_zero);
+        if (drink) {
+            drink_level_set(world, user, e, 1);     // its held jar's own model, full, made before its first sip
+        }
     }
     zox_sys_on_end();
 } zoxd_system(item_consume_system);
 
-// eaten, at the eat swing's first bite: its ConsumeValue added to its user's stat, one used up, its sound
-void item_consume(ecs* world, entity e, entity user) {
-    const entity stat = zox_valid(e) && zox_getv(e, Quantity) ? item_consume_stat(world, e, user) : 0;
+// its user's stat raised by amount, to its max; 0 if it can't be
+byte item_restore(ecs* world, entity e, entity user, float amount) {
+    const entity stat = item_consume_stat(world, e, user);
     if (!stat) {
-        return;
+        return 0;
     }
     StatValue* value = zox_getm(stat, StatValue);
-    value->value += zox_getv(e, ConsumeValue);
+    value->value += amount;
     if (zox_has(stat, StatValueMax) && value->value > zox_getv(stat, StatValueMax)) {
         value->value = zox_getv(stat, StatValueMax);
     }
     zox_add(stat, Dirty);
     zox_add(stat, DataDirty);
+    return 1;
+}
+
+// one of its stack used up
+void item_use_one(ecs* world, entity e) {
     zox_getm(e, Quantity)->value--;
     zox_add(e, QuantityDirty);
     zox_add(e, Dirty);
     zox_add(e, DataDirty);
+}
+
+// eaten, at the eat swing's first bite: its ConsumeValue added to its user's stat, one used up, its sound
+void item_consume(ecs* world, entity e, entity user) {
+    if (!zox_valid(e) || !zox_getv(e, Quantity) || !item_restore(world, e, user, zox_getv(e, ConsumeValue))) {
+        return;
+    }
+    item_use_one(world, e);
     spawn_sound_effect(world, sound_effect_consume, user);
 }

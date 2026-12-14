@@ -65,6 +65,7 @@ byte on_overlap_pickup(
     // animate + picked up state
     zox_setv(pickup, PickedUp, pickup_state_trigger);
     zox_setv(pickup, CollisionDisabled, 1);
+    pickup_body_stop(world, pickup);
     lerp_to_entity(world, pickup, user, 0.1f, 0.6f);
     delay_event2(
         world,

@@ -4,7 +4,7 @@
 //  - later boxes write over earlier ones, a box of air (0) carves (a doorway)
 //  - pieces: blocks with block data (a door's, a bed's parts, chunks3/fun/block_data.c), written after the boxes
 #define building_boxes_max 96
-#define building_pieces_max 16
+#define building_pieces_max 32
 
 typedef struct {
     int3 min;

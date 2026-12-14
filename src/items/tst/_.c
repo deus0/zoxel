@@ -8,6 +8,8 @@
 #include "block_data_queue.c"
 #include "bite_hitch.c"
 #include "quantity_zero.c"
+#include "drink_sips.c"
+#include "names.c"
 
 void zox_tsts_items(ecs* world) {
 #ifndef zox_module_universe
@@ -23,7 +25,10 @@ void zox_tsts_items(ecs* world) {
     zox_tsts_item_sizes(world);
     zox_tsts_bite_hitch(world);
     zox_tsts_block_data_queue(world);
+    zox_tsts_item_names_case(world);
     zox_tst_add("quantity_zero_swing", zox_tst_quantity_zero_ready, zox_tst_quantity_zero_check, 20);
     zox_tst_set_setup("quantity_zero_swing", NULL, 1);
+    zox_tst_add("drink_sips", zox_tst_drink_sips_ready, zox_tst_drink_sips_check, 20);
+    zox_tst_set_setup("drink_sips", NULL, 1);
 }
 #endif

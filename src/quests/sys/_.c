@@ -1,6 +1,7 @@
 #include "character.c"
 #include "dialogue.c"
 #include "marker.c"
+#include "map_marker.c"
 
 void zox_systems_quests(ecs* world) {
     zox_system_1(
@@ -21,5 +22,11 @@ void zox_systems_quests(ecs* world) {
         zoxp_spawn,
         [in] characters.GenerateCharacter,
         [none] characters.Character,
+    );
+    zox_system_1(
+        map_quest_marker_system,
+        zoxp_spawn,
+        [in] layouts.Layer,
+        [none] maps.MapMarker,
     );
 }

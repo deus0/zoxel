@@ -58,6 +58,20 @@ entity spawn_sound_effect(ecs* world, SoundEffectType type, entity source) {
     return e;
 }
 
+// a coin's clink, a bright metal ring, its note up 4 a level of its metal (a finer metal rings higher)
+const SoundEffect coin_clink = { "coin", instrument_clink, 56, 56, 0.4f, 0.4f, 1.3f, 1.3f };
+
+static inline float coin_clink_frequency(byte level) {
+    return note_frequencies[byte_min(coin_clink.note_min + 4 * level, 95)];
+}
+
+entity spawn_coin_clink(ecs* world, byte level, entity source) {
+    const entity e = spawn_sound_generated(world, prefab_sound_generated, coin_clink.instrument, coin_clink_frequency(level),
+        coin_clink.seconds_min, coin_clink.volume_min * get_volume_sfx());
+    set_sound_source(world, e, source);
+    return e;
+}
+
 // plays an effect from a place (3D), i.e. a block
 entity spawn_sound_effect_at(ecs* world, SoundEffectType type, float3 position) {
     const entity e = spawn_sound_effect_sound(world, type);

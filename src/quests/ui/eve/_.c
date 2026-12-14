@@ -44,6 +44,8 @@ void zox_events_quests_ui(ecs* world) {
         [none] core.Dirty,
     );
     zox_on_add(quest_log_filter_event, [none] quests.QuestHandedin, [none] quests.Quest);
+    // a quest given (or changed) while the quest log's open: its ToDo refilled (it showed only the quests it opened with)
+    zox_on_add(quest_log_filter_event, [none] quests.Quest, [none] core.Dirty);
     zox_on_add(quest_tracker_handedin_event, [none] quests.QuestHandedin, [none] quests.Quest);
     // for now...
     zox_on_add(player_state_quests_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);

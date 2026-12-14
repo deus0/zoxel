@@ -33,7 +33,7 @@ byte zox_tst_item_sizes_ready(ecs* world) {
         spawned = 1;
         for (byte i = 0; i < 2; i++) {
             const entity model = spawn_model_lods_generated(world, zox_tst_world_realm, i ? "fixture mushroom" : "fixture grass",
-                i ? vox_type_noisey : vox_type_rubble, i ? color_red : color_green, block_depth, 666 + i);
+                i ? block_graph_noisey : block_graph_rubble, i ? color_red : color_green, block_depth, 666 + i);
             const entity item = zox_ins(world, prefab_item);
             zox_add(item, ItemVox);
             zox_link(world, item, ModelLink, model);

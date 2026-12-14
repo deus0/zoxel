@@ -52,7 +52,8 @@ static inline byte item_icon_tooltip_text(ecs* world, entity icon, char* text, u
         text[0] = '\0';
         return 0;
     }
-    const char* name = zox_has(item, ZoxName) ? zox_getv(item, ZoxName) : zox_getn(item);
+    char name[64];
+    name_text(zox_has(item, ZoxName) ? zox_getv(item, ZoxName) : zox_getn(item), name, sizeof(name));
     snprintf(text, size, "[%s] x%i\n", name, zox_getv(item, Quantity));
     return 1;
 }

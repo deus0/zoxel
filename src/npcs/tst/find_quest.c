@@ -52,7 +52,7 @@ static inline int zox_tst_find_count_cookies(ecs* world, entity character) {
                 // a slot's item is its DataLink, an instance of the realm's item
                 const entity slot_item = zox_get_link(world, it.entities[i], DataLink);
                 const entity item = zox_valid(slot_item) ? zox_get_prefab(world, slot_item) : 0;
-                if (zox_valid(item) && zox_has(item, ZoxName) && !strcmp(zox_getv(item, ZoxName), "cokie")) {
+                if (zox_valid(item) && zox_has(item, ZoxName) && !strcmp(zox_getv(item, ZoxName), "cookie")) {
                     count += zox_has(slot_item, Quantity) ? zox_getv(slot_item, Quantity) : 1;
                 }
             }

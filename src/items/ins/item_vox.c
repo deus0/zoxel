@@ -24,6 +24,7 @@ entity spawn_item_vox_mesh(ecs* world, entity item) {
     zox_set_unique_name(e, "item_mesh");
     zox_setv(e, Position3D, float3_zero);
     zox_setv(e, Rotation3D, quaternion_identity);
+    spawn_mesh3_clone_see_through(world, mesh, e);  // a potion's glass
     return e;
 }
 

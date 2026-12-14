@@ -11,6 +11,11 @@ entity spawn_character3_npc(
     float4 rotation,
     const char* name)
 {
+    // a villager its own name, from its seed (its kind's name was every villager's: two near looked one label twice)
+    char named[64];
+    if (!name && zox_has(prefab, Villager)) {
+        name = generate_name((uint) seed, named);
+    }
     entity e = spawn_character3(
         world,
         prefab,

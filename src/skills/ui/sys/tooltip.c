@@ -1,7 +1,8 @@
 // a skill's tooltip: its name, its type (instant, or cast and its time) and its numbers as they're used: damage, swing
 //  (attack speed), cooldown
 void skill_tooltip_text(ecs* world, entity e, char* text, int size) {
-    const char* name = zox_has(e, ZoxName) ? zox_getv(e, ZoxName) : zox_get_name(e);
+    char name[64];
+    name_text(zox_has(e, ZoxName) ? zox_getv(e, ZoxName) : zox_get_name(e), name, sizeof(name));
     int length = snprintf(text, size, "[%s] lvl [1]\n", name);
     if (zox_has(e, SkillInstant)) {
         length += snprintf(text + length, size - length, "instant");

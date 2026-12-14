@@ -78,3 +78,36 @@ byte add_one_item(ecs* world, entity to, entity from) {
     return 1;
 }
 #include "multi_block.c"
+
+// how many of a realm item (its prefab) a user holds, all its stacks
+uint count_user_items(ecs* world, entity user, entity item) {
+    uint count = 0;
+    iter it = zox_children(world, user);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (zox_has(e, Item) && zox_get_prefab(world, e) == item) {
+                count += get_item_quantity(world, e);
+            }
+        }
+    }
+    return count;
+}
+
+// takes count of a realm item off a user's stacks (an emptied stack deletes itself, quantity_zero_system)
+void take_user_items(ecs* world, entity user, entity item, uint count) {
+    iter it = zox_children(world, user);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count && count; i++) {
+            const entity e = it.entities[i];
+            if (!zox_has(e, Item) || !zox_has(e, Quantity) || zox_get_prefab(world, e) != item) {
+                continue;
+            }
+            Quantity* quantity = zox_getm(e, Quantity);
+            const byte taken = quantity->value < count ? quantity->value : count;
+            quantity->value -= taken;
+            count -= taken;
+            zox_add(e, QuantityDirty);
+        }
+    }
+}

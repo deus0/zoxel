@@ -1,4 +1,4 @@
-// on the text entity, main thread: the next button pops in (ui_pop_in spawns a tween)
+// on the text entity, main thread: the next button, or the line's choices, pops in (ui_pop_in spawns a tween)
 // an observer on AnimateTextEnded (non fragmenting, removed after)
 void animate_text_end_event(iter* it) {
     zox_sys_world();
@@ -16,6 +16,12 @@ void animate_text_end_event(iter* it) {
             zox_id(DialogueButton));
         if (!zox_valid(next_button)) {
             zox_loge("Could not find next_button for Dialogue Text [%s]", zox_get_name(e));
+            continue;
+        }
+        // a line with choices: their buttons, not Next
+        const entity process = zox_get_link(world, window, DialogueProcess);
+        const entity node = zox_valid(process) ? zox_get_link(world, process, CurrentNodeLink) : 0;
+        if (node && spawn_dialogue_choices(world, zox_get_parent(world, next_button), node)) {
             continue;
         }
         set_children_by_id_byte(

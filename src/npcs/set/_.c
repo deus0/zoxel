@@ -1,7 +1,7 @@
 byte disable_npc_movement = 0;
 byte2 character_spawn_distance_limits = (byte2) { 1, 4 };
 byte2 character_spawn_rate_limits = (byte2) { 1, 8 };
-byte character_spawn_rate_min = 0;
+byte character_spawn_rate_min = 1;     // a town chunk spawns one at least, its first a villager (sys/spawn.c)
 byte character_spawn_rate_max = 4;
 byte character_spawn_distance = 2;
 

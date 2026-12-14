@@ -5,12 +5,9 @@ void dialogue_speech_system(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
+        // a process without a window runs unseen (scripted, tests)
         entity ui = zox_get_link(world, e, DialogueUI);
-        if (!zox_valid(ui))
-        {
-            zox_loge("Dialogue Runner [%s] Invalid UI [%s]",
-                zox_sys_e_name,
-                zox_getn(ui));
+        if (!zox_valid(ui)) {
             continue;
         }
         entity text_ui = zox_get_link(world, ui, DialogueLabel);
@@ -31,6 +28,7 @@ void dialogue_speech_system(iter* it) {
         if (!zox_has(node, SpeechNode)) {
             continue;
         }
+        clear_dialogue_choices(world, zox_get_parent(world, next_button));
         const char* text =
             zox_has(node, DialogueText) ?
                 zox_getv(node, DialogueText) :

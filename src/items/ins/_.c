@@ -5,3 +5,4 @@
 #include "pickedup.c"
 #include "item_vox.c"
 #include "mesh.c"
+#include "coin.c"

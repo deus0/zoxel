@@ -4,6 +4,7 @@
 #include "settings.c"
 #include "population.c"
 #include "items.c"
+#include "ghost.c"
 
 void zox_systems_characters3_terrain(ecs* world) {
     zox_system_1(
@@ -61,6 +62,15 @@ void zox_systems_characters3_terrain(ecs* world) {
         [in] blocks.BlockScale,
         [none] voxel_terrains.TerrainChunk,
         [none] !npcs.CharactersSpawned,
+    );
+    zox_system(
+        ghost_hover_system,
+        zoxp_update,
+        [in] transforms3.Position3D,
+        [in] transforms3.Bounds3D,
+        [out] physics3.Velocity3D,
+        [none] characters.Ghost,
+        [none] !physics.DisableMovement
     );
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
     npcs_settings_events(world);

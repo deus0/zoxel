@@ -225,23 +225,28 @@ void zox_tst_sea_level_check(ecs* world) {
         int2 a_size, b_size;
         byte* a = zox_load_bmp(zox_tst_path("sea.bmp"), &a_size);
         byte* b = zox_load_bmp(zox_tst_path("sea_later.bmp"), &b_size);
-        int changed = 0, blue = 0, pixels = 0;
+        // water by its block's hue (the realm's theme colours it, any hue), a pixel near it and coloured
+        const entity water = zox_get_child_by_id(world, zox_get_parent(world, terrain), zox_id(BlockWater));
+        const float water_hue = color_rgb_to_hue(color_to_color_rgb(zox_getv(water, Color)));
+        int changed = 0, wet = 0, pixels = 0;
         if (a && b && a_size.x == b_size.x && a_size.y == b_size.y) {
             for (int y = a_size.y * 3 / 8; y < a_size.y * 3 / 4; y++) for (int x = 0; x < a_size.x; x++) {
                 const byte* p = &a[(y * a_size.x + x) * 3];
                 const byte* q = &b[(y * a_size.x + x) * 3];
-                const byte is_blue = p[2] > p[0] + 40 && p[2] > p[1] + 20;
-                blue += is_blue;
-                changed += is_blue && abs(p[0] - q[0]) + abs(p[1] - q[1]) + abs(p[2] - q[2]) > 12;
+                const color_rgb c = { p[0], p[1], p[2] };
+                const float hue_off = float_abs(color_rgb_to_hue(c) - water_hue);
+                const byte is_water = color_rgb_to_saturation(c) > 20 && float_min(hue_off, 360 - hue_off) < 30;
+                wet += is_water;
+                changed += is_water && abs(p[0] - q[0]) + abs(p[1] - q[1]) + abs(p[2] - q[2]) > 12;
                 pixels++;
             }
         }
         zox_log("[tst] [metric] sea_level on screen: [%i%%] of the view's middle is water, [%i%%] of it changed in half a second",
-            pixels ? blue * 100 / pixels : 0, blue ? changed * 100 / blue : 0);
+            pixels ? wet * 100 / pixels : 0, wet ? changed * 100 / wet : 0);
         zox_tst_check(a && b, "the sea's screenshots weren't saved");
-        zox_tst_check(blue * 10 > pixels * 3, "under [30%%] of the view looking down at the sea is water ([%i] of [%i] pixels)", blue, pixels);
+        zox_tst_check(wet * 10 > pixels * 3, "under [30%%] of the view looking down at the sea is water ([%i] of [%i] pixels)", wet, pixels);
         // under it (zox_tst_sea_under) the fog hides the surface's ripples
-        zox_tst_check(getenv("zox_tst_sea_under") || changed * 10 > blue, "the water on screen barely moved in half a second ([%i] of [%i] water pixels)", changed, blue);
+        zox_tst_check(getenv("zox_tst_sea_under") || changed * 10 > wet, "the water on screen barely moved in half a second ([%i] of [%i] water pixels)", changed, wet);
         free(a);
         free(b);
     }

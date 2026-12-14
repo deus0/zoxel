@@ -22,5 +22,11 @@ entity get_user_quest(
     }
     return user_quest;
 }
+// the realm item a collect quest wants (a user quest's, from its realm quest)
+entity get_quest_item(ecs* world, entity user_quest) {
+    const entity quest = zox_get_prefab(world, user_quest);
+    return zox_valid(quest) ? zox_get_link(world, quest, ItemLink) : 0;
+}
+
 #include "reward.c"
 #include "marker.c"

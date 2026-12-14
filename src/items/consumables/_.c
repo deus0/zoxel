@@ -2,7 +2,7 @@
  * +------------------------------------------------------+
  * | Zox Module: Consumables (items submodule)            |
  * |                                                      |
- * |  Food - Eating - Bites                               |
+ * |  Food - Eating - Bites - Potions - Sips               |
  * |                                                      |
  * |  Uses: Items - Stats - Bones - Particles - Sounds    |
  * |                                                      |
@@ -12,9 +12,12 @@
  *  - used (its press) its user's eat swing starts (sys/consume.c), the hand to the mouth (bones/dat/swings.c)
  *  - at the swing's bites (SwingMark, eve/eat.c): the first eats it (the stat, the stack, its sound), each munches and
  *    drops crumbs in its colours
+ *  - a potion (ItemDrink, ins/potion.c) is drunk in sips (zox_swing_drink, eve/drink.c): each restores a share, gulps,
+ *    its stat's colour rising round the drinker, the liquid falling in the held jar (its graph run again at its level)
  */
 #include "com/_.c"
 #include "ins/_.c"
+#include "fun/_.c"
 #include "sys/_.c"
 #include "eve/_.c"
 

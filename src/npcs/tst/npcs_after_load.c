@@ -16,6 +16,8 @@ float3 zox_tst_nal_start;
 int zox_tst_nal_spot_near[zox_tst_nal_spots], zox_tst_nal_spot_population[zox_tst_nal_spots];
 byte zox_tst_nal_spot_town[zox_tst_nal_spots];
 int zox_tst_nal_spot_tunk[zox_tst_nal_spots], zox_tst_nal_spot_region[zox_tst_nal_spots], zox_tst_nal_spot_chunks[zox_tst_nal_spots];
+// the chunks round it: the npcs the spawner rolls (npc_chunk_spawn_rate), the ones linked to them (ChunkCharacters)
+int zox_tst_nal_spot_expected[zox_tst_nal_spots], zox_tst_nal_spot_homed[zox_tst_nal_spots];
 
 // npcs within distance blocks of p across the ground (any height)
 static inline int zox_tst_nal_count_near(ecs* world, float3 p, float distance) {
@@ -72,6 +74,25 @@ static inline byte zox_tst_npcs_spawn_settled(ecs* world, int* zones, int* spawn
     if (dirty_out) *dirty_out = dirty;
     if (pending_out) *pending_out = pending;
     return *zones > 0 && !dirty && !pending;
+}
+
+// a column's chunks that spawned theirs: the npcs they rolled (npc_chunk_spawn_rate, 0 under the surface), the ones
+//  homed in them (dungeon monsters aside)
+static inline void zox_tst_nal_column(ecs* world, entity tunk, int* expected, int* homed) {
+    if (!zox_valid(tunk)) {
+        return;
+    }
+    const Chunk3Stack* stack = zox_get(tunk, Chunk3Stack);
+    for (int k = 0; k < stack->length; k++) {
+        const entity c = stack->value[k];
+        if (!zox_valid(c) || !zox_has(c, CharactersSpawned)) {
+            continue;
+        }
+        *expected += npc_chunk_spawn_rate(world, c);
+        zox_each_link(world, c, ChunkCharacters, npc) {
+            *homed += zox_valid(npc) && zox_has(npc, NpcHome) && zox_getv(npc, NpcHome) < npc_dungeon_home;
+        }
+    }
 }
 
 byte zox_tst_npcs_after_load_ready(ecs* world) {
@@ -142,11 +163,18 @@ byte zox_tst_npcs_after_load_ready(ecs* world) {
     const entity tunk = int2_hashmap_get(zox_get(terrain, TunkLinks)->value, (int2) { chunk.x, chunk.z });
     zox_tst_nal_spot_tunk[s] = zox_valid(tunk);
     zox_tst_nal_spot_region[s] = zox_valid(tunk) && zox_valid(zox_get_link(world, tunk, RegionLink));
-    zox_tst_nal_spot_chunks[s] = 0;
+    zox_tst_nal_spot_chunks[s] = zox_tst_nal_spot_expected[s] = zox_tst_nal_spot_homed[s] = 0;
     if (zox_valid(tunk)) {
         const Chunk3Stack* stack = zox_get(tunk, Chunk3Stack);
         for (int k = 0; k < stack->length; k++) {
             zox_tst_nal_spot_chunks[s] += zox_valid(stack->value[k]) && zox_has(stack->value[k], CharactersSpawned);
+        }
+    }
+    // the columns round it (5x5): their chunks' npcs and rolls
+    for (int x = -2; x <= 2; x++) {
+        for (int z = -2; z <= 2; z++) {
+            const entity column = int2_hashmap_get(zox_get(terrain, TunkLinks)->value, (int2) { chunk.x + x, chunk.z + z });
+            zox_tst_nal_column(world, column, &zox_tst_nal_spot_expected[s], &zox_tst_nal_spot_homed[s]);
         }
     }
     zox_tst_nal_spot++;
@@ -160,22 +188,21 @@ void zox_tst_npcs_after_load_check(ecs* world) {
         zox_tst_nal_npcs, zox_tst_nal_zones, zox_tst_nal_spawned_chunks);
     zox_log("[tst] [metric] npcs_after_load [%i] npcs within 32 blocks, the population there [%i] of 255", zox_tst_nal_near, zox_tst_nal_population);
     for (int s = 0; s < zox_tst_nal_total; s++) {
-        zox_log("[tst] [metric] npcs_after_load spot [%i]: [%i] npcs within 48 blocks, population [%i] of 255, in a town [%i], tunk [%i] region [%i] chunks spawned [%i]",
-            s, zox_tst_nal_spot_near[s], zox_tst_nal_spot_population[s], zox_tst_nal_spot_town[s], zox_tst_nal_spot_tunk[s], zox_tst_nal_spot_region[s], zox_tst_nal_spot_chunks[s]);
+        zox_log("[tst] [metric] npcs_after_load spot [%i]: [%i] npcs within 48 blocks, population [%i] of 255, in a town [%i], tunk [%i] region [%i] chunks spawned [%i], the chunks round it have [%i] npcs of [%i] rolled",
+            s, zox_tst_nal_spot_near[s], zox_tst_nal_spot_population[s], zox_tst_nal_spot_town[s], zox_tst_nal_spot_tunk[s], zox_tst_nal_spot_region[s], zox_tst_nal_spot_chunks[s],
+            zox_tst_nal_spot_homed[s], zox_tst_nal_spot_expected[s]);
     }
     zox_tst_check(zox_tst_nal_zones > 0, "no chunks in the npc spawn zone after loading");
     zox_tst_check(zox_tst_nal_npcs > 0, "no npcs after loading");
-    // out in the wild (no town), where its chunks have spawned theirs: some npcs (the wild rounded its rolls down to 0)
-    int wild_spots = 0, wild_npcs = 0;
+    // each spot's chunks have the npcs their population rolled (none buried); out of towns some were rolled (the wild rounded
+    //  its rolls down to 0 once)
+    int wild_expected = 0;
     for (int s = 0; s < zox_tst_nal_total; s++) {
-        if (!zox_tst_nal_spot_town[s] && zox_tst_nal_spot_chunks[s]) {
-            wild_spots++;
-            wild_npcs += zox_tst_nal_spot_near[s];
-        }
+        zox_tst_check(zox_tst_nal_spot_homed[s] == zox_tst_nal_spot_expected[s], "spot [%i]: the chunks round it have [%i] npcs, they rolled [%i]",
+            s, zox_tst_nal_spot_homed[s], zox_tst_nal_spot_expected[s]);
+        wild_expected += zox_tst_nal_spot_town[s] ? 0 : zox_tst_nal_spot_expected[s];
     }
-    zox_tst_check(wild_spots > 0, "no wild spots with spawned chunks, the npc density check was vacuous");
-    // (14 at the wild spot on the play test save, 1 before: one wandered from a town)
-    zox_tst_check(wild_npcs >= 4 * wild_spots, "[%i] npcs at [%i] spots out in the wild, under 4 a spot", wild_npcs, wild_spots);
+    zox_tst_check(wild_expected > 0, "no npcs rolled out of towns, the spawn count check was vacuous");
 }
 
 void zox_tst_npcs_after_load_setup() {

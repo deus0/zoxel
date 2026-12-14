@@ -4,17 +4,12 @@ void town_texture_system(iter* it) {
     byte dbg_log = 0;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_out(GenerateTexture);
     zox_sys_out(TextureData);
     zox_sys_out(TextureSize);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_o(GenerateTexture, generate);
         zox_sys_o(TextureData, data);
         zox_sys_o(TextureSize, size);
-        if (generate->value != zox_generate_texture_run) {
-            continue;
-        }
         entity tunk = zox_get_link(world, e, TunkLink);
 #ifdef zox_safety_checks
         if (!zox_valid(tunk) ||
@@ -79,7 +74,7 @@ void town_texture_system(iter* it) {
                 }
             }
         }
-        generate->value = 0;
+generate_end(world, e, zox_id(GenerateTunkTexture));
         zox_add(e, TextureDirty);
     }
     zox_sys_on_end();

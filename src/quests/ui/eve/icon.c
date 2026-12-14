@@ -19,7 +19,7 @@ void quest_icon_label_event(iter* it) {
             continue;
         }
         char result[label_text_capacity];
-        if (zox_has(data, SlayQuest)) {
+        if (zox_has(data, SlayQuest) || zox_has(data, CollectQuest)) {
             byte value = zox_getv(data, QuestValue);
             byte target = zox_getv(data, QuestTarget);
             sprintf(result, "%i/%i", value, target);

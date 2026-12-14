@@ -41,7 +41,3 @@ void on_eat_bite(iter* it) {
         }
     }
 }
-
-void zox_events_consumables(ecs* world) {
-    zox_observer(on_eat_bite, EcsOnSet, [in] bones.SwingMark, [none] bones.Skeleton);
-}

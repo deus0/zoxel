@@ -1,8 +1,16 @@
 // quest rewards and the find quest
-//  - a realm quest rewards QuestRewardCount of its QuestRewardLink item, given as it's handed in
+//  - a realm quest rewards QuestRewardCount of its QuestRewardLink item, given as it's handed in (hand_in_quest), its
+//      ExperienceValue in xp (the character's soul) and QuestCoins of its QuestCoinLink coin item
 //  - the find quest (FindQuest): talking to anyone inside a town finishes and hands it in (quests_found_town)
 
-// gives a character its quest's reward (its realm quest's, a user quest is an instance of it), the actionbar first
+// gives a character count of a realm item, the actionbar first
+static inline void give_item(ecs* world, entity character, entity item, byte count) {
+    if (!add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Actionbar)), character, item, count)) {
+        add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Inventory)), character, item, count);
+    }
+}
+
+// gives a character its quest's reward (its realm quest's, a user quest is an instance of it)
 void give_quest_reward(ecs* world, entity character, entity user_quest) {
     const entity quest = zox_get_prefab(world, user_quest);
     const entity item = zox_valid(quest) ? zox_get_link(world, quest, QuestRewardLink) : 0;
@@ -10,20 +18,52 @@ void give_quest_reward(ecs* world, entity character, entity user_quest) {
     if (!zox_valid(item) || !count) {
         return;
     }
-    if (!add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Actionbar)), character, item, count)) {
-        add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Inventory)), character, item, count);
-    }
+    give_item(world, character, item, count);
     // the player's log says so
-    char text[96];
-    snprintf(text, sizeof(text), "Reward: %i %s", count, zox_has(item, ZoxName) ? zox_getv(item, ZoxName) : "?");
+    char text[96], name[64];
+    name_text(zox_has(item, ZoxName) ? zox_getv(item, ZoxName) : "?", name, sizeof(name));
+    snprintf(text, sizeof(text), "Reward: %i %s", count, name);
     game_log(world, zox_get_link(world, character, PlayerLink), text);
+}
+
+// a character's quest pays its xp and coins (its realm quest's), its log says so
+void give_quest_pay(ecs* world, entity character, entity user_quest) {
+    const entity quest = zox_get_prefab(world, user_quest);
+    const float xp = zox_valid(quest) && zox_has(quest, ExperienceValue) ? zox_getv(quest, ExperienceValue) : 0;
+    const byte coins = zox_valid(quest) && zox_has(quest, QuestCoins) ? zox_getv(quest, QuestCoins) : 0;
+    const entity soul = zox_get_child_by_id(world, character, zox_id(StatSoul));
+    if (xp > 0 && zox_valid(soul)) {
+        zox_getm(soul, ExperienceValue)->value += xp;
+        zox_add(soul, Dirty);
+    }
+    const entity coin = zox_valid(quest) ? zox_get_link(world, quest, QuestCoinLink) : 0;
+    if (coins && zox_valid(coin)) {
+        give_item(world, character, coin, coins);
+    }
+    if (xp > 0 || coins) {
+        char text[64];
+        snprintf(text, sizeof(text), "Reward: %i xp, %i coins", (int) xp, coins);
+        game_log(world, zox_get_link(world, character, PlayerLink), text);
+    }
 }
 
 // the player's log: a quest done (handed in)
 void log_quest_done(ecs* world, entity character, entity user_quest) {
-    char text[96];
-    snprintf(text, sizeof(text), "Quest done: %s", zox_has(user_quest, ZoxName) ? zox_getv(user_quest, ZoxName) : "?");
+    char text[96], name[64];
+    name_text(zox_has(user_quest, ZoxName) ? zox_getv(user_quest, ZoxName) : "?", name, sizeof(name));
+    snprintf(text, sizeof(text), "Quest done: %s", name);
     game_log(world, zox_get_link(world, character, PlayerLink), text);
+}
+
+// a character hands in its quest: its collect quest's items taken, rewarded, its log says so
+void hand_in_quest(ecs* world, entity character, entity user_quest) {
+    zox_add(user_quest, QuestHandedin);
+    if (zox_has(user_quest, CollectQuest)) {
+        take_user_items(world, character, get_quest_item(world, user_quest), zox_getv(user_quest, QuestTarget));
+    }
+    log_quest_done(world, character, user_quest);
+    give_quest_reward(world, character, user_quest);
+    give_quest_pay(world, character, user_quest);
 }
 
 // a villager (humanoid, not a critter or slime) standing inside a town's walls
@@ -54,10 +94,8 @@ void quests_found_town(ecs* world, entity character, entity npc) {
                 continue;
             }
             zox_add(user_quest, QuestDone);
-            zox_add(user_quest, QuestHandedin);
             zox_add(user_quest, Dirty);
-            log_quest_done(world, character, user_quest);
-            give_quest_reward(world, character, user_quest);
+            hand_in_quest(world, character, user_quest);
             spawn_jingle(world, jingle_quest_handed_in);
         }
     }

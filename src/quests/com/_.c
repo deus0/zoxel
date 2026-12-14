@@ -6,6 +6,7 @@ zox_tag(QuestDone);
 zox_tag(QuestHandedin);
 zox_tag(QuestGiven);
 zox_tag(SlayQuest);
+zox_tag(CollectQuest);       // hold QuestTarget of its realm quest's item (ItemLink), taken as it's handed in
 zox_tag(FindQuest);          // done by talking to someone in a town (quests_found_town)
 zox_tag(NodeActionQuest);
 zox_tag(NodeGiveQuest);
@@ -17,9 +18,11 @@ zox_tag(NodeHasQuestHandedin);
 zoxc_byte(QuestValue);
 zoxc_byte(QuestTarget);
 zoxc_byte(QuestRewardCount);  // how many of its QuestRewardLink item it gives, handed in
+zoxc_byte(QuestCoins);        // how many of its QuestCoinLink coin it pays, handed in (its xp: stats' ExperienceValue)
 // Links
 zox_tag(QuestLink);
 zox_tag(QuestRewardLink);     // a realm quest -> the item it rewards (give_quest_reward)
+zox_tag(QuestCoinLink);       // a realm quest -> the coin item it pays (its own: a quest's reward and its money)
 
 void zox_components_quests(ecs* world) {
     zoxd_tag(Quest);
@@ -28,6 +31,7 @@ void zox_components_quests(ecs* world) {
     zoxd_tag(QuestGiver);
     zoxd_tag(QuestGiven);
     zoxd_tag(SlayQuest);
+    zoxd_tag(CollectQuest);
     zoxd_tag(FindQuest);
     zoxd_tag(NodeActionQuest);
     zoxd_tag(NodeGiveQuest);
@@ -39,10 +43,12 @@ void zox_components_quests(ecs* world) {
     zoxd_byte(QuestValue);
     zoxd_byte(QuestTarget);
     zoxd_byte(QuestRewardCount);
+    zoxd_byte(QuestCoins);
     // Propreties
     zoxd_tag(QuestDone);
     zoxd_tag(QuestHandedin);
     // Links
     zoxd_nf_link(QuestLink);
     zoxd_nf_link(QuestRewardLink);
+    zoxd_nf_link(QuestCoinLink);
 }

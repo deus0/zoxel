@@ -10,9 +10,11 @@ entity spawn_home(ecs* world, entity prefab, entity parent, lint seed, int2 posi
     zox_set(e, Seed, { seed });
     zox_set(e, BlockPosition2, { position });
     zox_set(e, HomeSize, { size });
-    zox_setv(e, HomeStyle, (byte) (seed % 3 != 0));   // two in three peaked, the rest flat
+    const byte type = home_type_for(seed, size, facing);
+    zox_setv(e, HomeStyle, type);
     zox_setv(e, HomeFloor, floor);
     zox_setv(e, HomeFacing, facing);
+    zox_setv(e, HomeHeight, home_height_of(type));
     return e;
 }
 

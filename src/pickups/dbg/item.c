@@ -66,6 +66,7 @@ entity zox_tst_spawn_item_pickup(
     entity e = spawn_item_world_from_meta(
         world,
         realm,
+        zox_get_link(world, zox_get_link(world, player, CharacterLink), TerrainLink),
         item,
         spawn_position,
         item_pickup_scale);

@@ -360,7 +360,7 @@ static inline const char* zox_tst_block_name(ecs* world, entity realm, byte id) 
     return "unknown";
 }
 
-// tst: town_fixture_homes, homes are placed inside their towns, apart from each other, a few a town, styles mixed
+// tst: town_fixture_homes, homes are placed inside their towns, apart from each other, a few a town, of 3 types or more (home_types)
 //  - off their town's square, a road from each door, its gate on its wall (towns/fun/town.c)
 //  - its roads go round its homes: no road's middle line crosses a home (they cut through them before)
 //  - bare regions of their own seeds on the explicit world's terrain (world_only.c: its heights, no player, no
@@ -414,7 +414,7 @@ void zox_tst_town_fixture_homes_check(ecs* world) {
         towns_count += zox_get_children_by_id(world, zox_tst_homes_regions[i], towns + towns_count, 256 - towns_count, zox_id(Town));
     }
     zox_tst_check(zox_tst_homes_frames <= 300, "the regions' towns, homes and roads never finished");
-    int homes_total = 0, outside = 0, overlaps = 0, peaked = 0, on_square = 0, doors_off_road = 0, gates_off_wall = 0;
+    int homes_total = 0, outside = 0, overlaps = 0, peaked = 0, types = 0, on_square = 0, doors_off_road = 0, gates_off_wall = 0;
     int road_segments = 0, roads_through_homes = 0, homes_in_walls = 0;
     int road_crossings_logged = 0;
     for (uint t = 0; t < towns_count; t++) {
@@ -446,7 +446,8 @@ void zox_tst_town_fixture_homes_check(ecs* world) {
             const byte2 s = zox_getv(homes[a], HomeSize);
             outside += c.x - s.x / 2 < tc.x - ts.x / 2 || c.x + s.x / 2 > tc.x + ts.x / 2 ||
                 c.y - s.y / 2 < tc.y - ts.y / 2 || c.y + s.y / 2 > tc.y + ts.y / 2;
-            peaked += zox_getv(homes[a], HomeStyle);
+            peaked += home_type(zox_getv(homes[a], HomeStyle))->peaked;
+            types |= 1 << zox_getv(homes[a], HomeStyle);
             // off the square, a road from its door
             on_square += abs(c.x - tc.x) <= s.x / 2 + town_square_half && abs(c.y - tc.y) <= s.y / 2 + town_square_half;
             const TownHome h = town_home(world, homes[a]);
@@ -493,6 +494,7 @@ void zox_tst_town_fixture_homes_check(ecs* world) {
     zox_log("[tst] [metric] town_homes [%i] towns [%i] homes, [%i] peaked, [%i] road segments", towns_count, homes_total, peaked, road_segments);
     zox_tst_check(!roads_through_homes, "[%i] road blocks cross homes", roads_through_homes);
     zox_tst_check(homes_total, "no homes in the region's towns");
+    zox_tst_check(__builtin_popcount(types) >= 3, "the towns' homes are of [%i] types (mask [%i]), not 3 or more", __builtin_popcount(types), types);
     zox_tst_check(!outside, "[%i] homes outside their towns", outside);
     zox_tst_check(!overlaps, "[%i] homes overlap", overlaps);
     zox_tst_check(!on_square, "[%i] homes on their town's square", on_square);

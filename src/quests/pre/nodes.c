@@ -1,20 +1,9 @@
-/*entity spawn_prefab_node_give_quest(ecs* world) {
+// quest nodes of a dialogue graph: a prefab a kind, children of the nodes' node prefab (as speech and model nodes),
+//  their tags there; an instance links its quest and names itself (ins/nodes.c)
+static entity spawn_prefab_node_quest(ecs* world, const char* prefab_name, entity kind, entity kind2) {
     zox_prefab_child(prefab_node);
-    zox_prefab_name("node_give_quest");
-    zox_add(e, NodeGiveQuest);
+    zox_set_name_spawned(world, e, prefab_name);
+    zox_add_id(e, kind);
+    zox_add_id(e, kind2);
     return e;
 }
-
-entity spawn_prefab_node_has_quest(ecs* world) {
-    zox_prefab_child(prefab_node);
-    zox_prefab_name("node_has_quest");
-    zox_add(e, NodeHasQuest);
-    return e;
-}
-
-entity spawn_prefab_node_has_quest(ecs* world) {
-    zox_prefab_child(prefab_node);
-    zox_prefab_name("node_has_quest");
-    zox_add(e, NodeHasQuest);
-    return e;
-}*/

@@ -13,6 +13,7 @@ byte test_actions_skills = 0;
 #include "fun/_.c"
 #include "ui/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 
 #ifdef zox_tests
 #include "tst/_.c"
@@ -23,6 +24,7 @@ void import_actions(ecs* world) {
     zox_components_actions(world);
     zox_systems_actions(world);
     spawn_prefabs_actions(world);
+    zox_events_actions(world);
     zox_add_module(actions_ui);
 #ifdef zox_tests
     zox_tsts_actions(world);

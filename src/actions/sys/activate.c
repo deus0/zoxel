@@ -21,6 +21,10 @@ void action_activate_system(iter* it) {
             }
             continue;
         }
+        // playing dead, only play dead is used (getting up)
+        if (zox_has(e, PlayingDead) && !zox_has(e2, PlayDead)) {
+            continue;
+        }
         byte is_activate = zox_has(e2, Activate) ? zox_getv(e2, Activate) : 0;
         byte is_activate_begin = zox_has(e2, ActivateBegin) ? zox_getv(e2, ActivateBegin) : 0;
         byte warmup_state = zox_has(e2, WarmupState) ? zox_getv(e2, WarmupState) : 0;

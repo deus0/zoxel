@@ -120,6 +120,7 @@ void npc_sight_system(iter* it) {
 
 // Monsters (slimes) attack a player they see, villagers a monster they see: a battle with them (combat_on_hit), kept
 //  going while it sees its attacker (it chases till it loses them, then calms after exit_combat_time)
+//  - not one playing dead (skills' PlayingDead): no battle started or kept, it calms; later its aggro falls gradually
 void monster_aggro_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -130,7 +131,8 @@ void monster_aggro_system(iter* it) {
         zox_sys_e();
         zox_sys_i(Target, sight);
         zox_sys_i(CombatState, combat);
-        if (!zox_valid(sight->value) || !(zox_has(e, Monster) || zox_has(sight->value, Monster))) {
+        if (!zox_valid(sight->value) || !(zox_has(e, Monster) || zox_has(sight->value, Monster)) ||
+            zox_has(sight->value, PlayingDead)) {
             continue;
         }
         if (combat->value == zox_combat_peace) {

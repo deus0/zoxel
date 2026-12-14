@@ -58,6 +58,7 @@ void character_item_drop_system(iter* it) {
             spawn_item_world(
                 world,
                 realm,
+                zox_get_link(world, e, TerrainLink),
                 item,
                 position->value,
                 item_pickup_scale);
@@ -149,6 +150,7 @@ void terrain_item_drop_system(iter* it) {
             entity pickup = spawn_item_world_from_meta(
                 world,
                 realm,
+                terrain,
                 block_item,
                 positionf,
                 item_pickup_scale);

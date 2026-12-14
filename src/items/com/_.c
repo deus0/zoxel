@@ -2,6 +2,7 @@ zox_tag(Item);
 zox_tag(ItemBlock);
 zox_tag(ItemVox);
 zox_tag(ItemConsumable);
+zox_tag(Coin);              // money: a metal's coin, its value level a ByteValue (ins/coin.c)
 zoxc_byte(Quantity);
 zox_tag(QuantityDirty);
 // Links
@@ -12,6 +13,7 @@ void zox_components_items(ecs* world) {
     zoxd_tag(ItemBlock);
     zoxd_tag(ItemVox);
     zoxd_tag(ItemConsumable);
+    zoxd_tag(Coin);
     zoxd_byte(Quantity);
     zoxd_tag(QuantityDirty);
     // Links

@@ -1,5 +1,3 @@
-// extern entity spawn_dialogue_tree(ecs*, entity, char*);
-extern entity spawn_node_speech(ecs*, const char*);
 
 entity2 spawn_dialogue_tree_texts(
     ecs* world,
@@ -23,10 +21,15 @@ entity2 spawn_dialogue_tree_texts(
         }
         last_node = e2;
     }
-    zox_add(first_node, Dialogue);
-    zox_set_parent(world, first_node, parent);
+    // a graph (nodes/fun/graph.c) its speech starts: the editor opens it, tagged Dialogue for its npcs to link
+    const entity graph = spawn_nodegraph(world, 0, "dialogue");
+    new_link_single_node(world, graph, first_node);
+    zox_add(graph, Dialogue);
+    if (parent) {
+        zox_set_parent(world, graph, parent);
+    }
     return (entity2) {
-        first_node,
+        graph,
         last_node
     };
 }
