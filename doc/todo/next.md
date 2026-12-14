@@ -81,6 +81,12 @@ Bugs:
 	- vox model difference
 	- e.g. if character becomes shorter by removing feet, it shouldn't move
 
+## Vulkan XR (Vulkan is the flagship)
+
+- XR on Vulkan working on the Quest: both eyes upright, the frame loop, the same tests as OpenGL (bugs.md XR)
+- then multiview on Vulkan (doc/plans/multiview.md): a render pass view mask, a 2 layer swapchain, gl_ViewIndex
+- then the Quest build on Vulkan by default
+
 ## Settings (doc/design/settings.md)
 
 - a Refresh Rate slider, its steps the display's rates (the screen's modes on a desktop, the headset's in VR), the
