@@ -18,6 +18,9 @@
  */
 DebugLabelEvent local_debug_label;
 byte zox_fps_display = 0;       // setting "FPS": each player's fps display, top right (fps_display_show_system)
+float3 fps_display3_offset = { 0.14f, 0.11f, -0.5f };  // on 3D huds: metres from the head, top right of the view
+float fps_display3_height = 0.025f;                     // metres tall
+byte fps_display3_chars = 10;                           // its root's width in characters ("60 [58-61]")
 byte editor_overlay_layer = 232;
 double time_update_debug_label_system_rate = 5;
 #include "set/_.c"

@@ -57,7 +57,8 @@ void fps_display_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(fps_display_system);
 
-// each player's fps display, up while the "FPS" setting is on (zox_fps_display): on its 2D canvas, top right
+// each player's fps display, up while the "FPS" setting is on (zox_fps_display): on its 2D canvas, top right, or on
+//  3D huds a root following its camera (respawned when the huds switch, relinked when its camera changes)
 void fps_display_show_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -68,10 +69,16 @@ void fps_display_show_system(iter* it) {
             continue;
         }
         const entity display = zox_get_child_by_id(world, canvas, zox_id(FPSDisplay));
-        if (zox_fps_display && !zox_valid(display)) {
-            spawn_fps_display(world, canvas);
-        } else if (!zox_fps_display && zox_valid(display)) {
+        const byte is3D = zox_valid(display) && zox_has(display, Canvas3);
+        if (zox_valid(display) && (!zox_fps_display || is3D != zox_huds3D)) {
             zox_delete(display);
+        } else if (zox_fps_display && !zox_valid(display)) {
+            spawn_fps_display(world, e, canvas);
+        } else if (is3D) {
+            const entity camera = zox_get_link(world, e, CameraLink);
+            if (zox_valid(camera) && zox_get_link(world, display, FollowTargetLink) != camera) {
+                zox_link(world, display, FollowTargetLink, camera);
+            }
         }
     }
     zox_sys_on_end();

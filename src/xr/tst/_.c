@@ -35,6 +35,7 @@
 #include "npc_defaults.c"
 #include "ui_over.c"
 #include "ui_steady.c"
+#include "fps.c"
 #ifdef zox_tests
 #include "continue.c"     // load_games' saves (huds tests, zox_tests only)
 #endif
@@ -82,10 +83,11 @@ void zox_tsts_xr(ecs* world) {
     zox_tsts_xr_npc_defaults(world);
     zox_tsts_xr_ui_over(world);
     zox_tsts_xr_ui_steady(world);
+    zox_tsts_xr_fps(world);
     static const char* app_tests[] = {
         "xr_actionbar", "xr_actions", "xr_hand_rays", "xr_billboards", "xr_door", "xr_door_down", "xr_grip", "xr_huds", "xr_look_down", "xr_menu", "xr_menu_hands",
         "xr_options", "xr_pointing", "xr_reach", "xr_hand_point", "xr_hand_axes", "xr_hand_rest", "xr_ghost_hand", "xr_sim_eyes", "xr_multiview", "xr_post", "xr_stats", "xr_stick", "xr_talk", "xr_terminal", "xr_wall_lids", "xr_window_follow",
-        "xr_ui_over", "xr_ui_steady",
+        "xr_ui_over", "xr_ui_steady", "xr_fps",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);

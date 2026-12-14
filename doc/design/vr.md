@@ -35,6 +35,8 @@
 - the player's own uis (menus, their tooltips, the action bar) draw over the world, never hidden by a wall nearer
   than them (a small room); uis placed in the world (npc names, speech) hide behind walls
 - the action bar: small and close, just under the view (a third of a metre ahead), following the head
+- the FPS setting's display (debugging on the headset): small, at the view's top right half a metre ahead, following
+  the head, toggled as on desktop (the setting, z)
 - the selected action: a hand's ray on an action bar slot, its trigger selects it (the trigger on the bar clicks it,
   it doesn't use the action); the grips step it, RB on one, LB back (as a gamepad's bumpers)
 

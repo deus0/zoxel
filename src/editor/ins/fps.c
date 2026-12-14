@@ -1,5 +1,9 @@
+// the fps display: a label top right of the player's 2D canvas; on 3D huds the same label on a small root following
+//  the head, top right of the view (fps_display3_offset, fps_display3_height), found and deleted by its FPSDisplay tag
+//  as the 2D one is
 entity spawn_fps_display(
     ecs* world,
+    entity player,
     entity canvas)
 {
     if (!zox_valid(canvas) ||
@@ -8,17 +12,26 @@ entity spawn_fps_display(
         zox_loge("Invalid Canvas");
         return 0;
     }
-    byte layer = max_layers2D - 10; // editor_overlay_layer + 10;
-    byte font_size = 32;
-    byte2 padding = (byte2) { 12, 8 };
-    float2 anchor = float2_top_right;
+    const byte font_size = 32;
+    const byte2 padding = (byte2) { 12, 8 };
+    entity parent = canvas;
     int2 position = (int2) { -16, -16 };
+    byte layer = max_layers2D - 10; // editor_overlay_layer + 10;
+    if (zox_huds3D) {
+        const int2 size = { fps_display3_chars * font_size + padding.x * 2, font_size + padding.y * 2 };
+        parent = huds3_spawn_root(world, player, canvas, size, fps_display3_height);
+        zox_set_unique_name(parent, "fps_viewer3");
+        zox_add(parent, FPSDisplay);
+        zox_setv(parent, FollowOffset, fps_display3_offset);
+        position = int2_zero;
+        layer = ui3_layer_of(world, parent) + 1;
+    }
     entity e = spawn_label(
         world,
         prefab_label2t,
-        canvas,
+        parent,
         position,
-        anchor,
+        float2_top_right,
         padding,
         "",
         font_size,
@@ -31,7 +44,7 @@ entity spawn_fps_display(
     zox_set_unique_name(e, "fps_viewer");
     zox_add(e, FPSDisplay);
     zox_setv(e, FPSDisplayTicker, 0);
-    return e;
+    return parent == canvas ? e : parent;
 }
 
 // z: flips the "FPS" setting (saved), fps_display_show_system shows or hides the display
