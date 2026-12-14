@@ -5,6 +5,7 @@
 // RaycastType - what the raycast is used for, sets the gizmo
 #define zox_raycast_type_select 0   // selection gizmo, destroying blocks
 #define zox_raycast_type_place 1    // placement gizmo, placing blocks
+#define raycast_gizmo_hidden ((float3) { 0, -999, 0 })    // a gizmo out of sight
 #define zox_raycast_type_none 2     // no gizmo, ie consumables
 float raycaster_range = 2.5f;
 // this should be per scale of the quad?

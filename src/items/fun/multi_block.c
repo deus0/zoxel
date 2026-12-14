@@ -136,23 +136,22 @@ static inline byte block_is_solid_at(ecs* world, entity terrain, entity realm, i
     return collider != zox_block_air && (collider != zox_block_open || !terrain_active_at(world, terrain, block));
 }
 
-// places a block at base, a sized one turned to direction with its fillers; 0 if any voxel of its box isn't air
-//  (grass is never replaced: aimed at, the block goes before it, item_place_aim)
-//  - a player's (activate): its edits are shared with its room (zox_voxel_origin_player)
-//  - a single one's block data is data (a pointed block's way, block_pointing), 0 for none
-byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction, byte data) {
+// where a block goes: its terrain and realm, its base cell, its value, size, turn and block data (item_place_plan)
+typedef struct {
+    entity terrain;
+    entity realm;
+    int3 base;
+    int3 size;
+    byte value;
+    byte direction;
+    byte data;
+} BlockPlace;
+
+// does a block (value) fit at base turned to direction: every voxel of its box air (grass is never replaced: aimed at,
+//  the block goes before it, item_place_aim), and a sized one stood on ground, solid under each of its bottom cells
+//  - the rules of a place (multi_block_place) and of its preview (placement_gizmo_system)
+byte multi_block_fits(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction) {
     const int3 size = block_size_of(world, realm_voxel_block(world, realm, value));
-    if (!block_is_multi(size)) {
-        if (terrain_voxel_at(world, terrain, base) != 0) {
-            return 0;
-        }
-        return terrain_queue_voxel_from(world, terrain, base, value, data, zox_voxel_origin_player);
-    }
-    const byte filler = block_filler_voxel(world, realm, realm_voxel_block(world, realm, value));
-    if (!filler) {
-        zox_loge("[multi_block_place] the realm has no filler block");
-        return 0;
-    }
     for (int x = 0; x < size.x; x++)
     for (int y = 0; y < size.y; y++)
     for (int z = 0; z < size.z; z++) {
@@ -160,10 +159,29 @@ byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, byte
         if (terrain_voxel_at(world, terrain, int3_add(base, o)) != 0) {
             return 0;
         }
-        // stood on ground: a solid block under each of its bottom cells (half a bed hung over air)
-        if (!y && !block_is_solid_at(world, terrain, realm, int3_add(base, (int3) { o.x, o.y - 1, o.z }))) {
+        // half a bed hung over air
+        if (block_is_multi(size) && !y && !block_is_solid_at(world, terrain, realm, int3_add(base, (int3) { o.x, o.y - 1, o.z }))) {
             return 0;
         }
+    }
+    return 1;
+}
+
+// places a block at base, a sized one turned to direction with its fillers; 0 unless it fits (multi_block_fits)
+//  - a player's (activate): its edits are shared with its room (zox_voxel_origin_player)
+//  - a single one's block data is data (a pointed block's way, block_pointing), 0 for none
+byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, byte value, byte direction, byte data) {
+    if (!multi_block_fits(world, terrain, realm, base, value, direction)) {
+        return 0;
+    }
+    const int3 size = block_size_of(world, realm_voxel_block(world, realm, value));
+    if (!block_is_multi(size)) {
+        return terrain_queue_voxel_from(world, terrain, base, value, data, zox_voxel_origin_player);
+    }
+    const byte filler = block_filler_voxel(world, realm, realm_voxel_block(world, realm, value));
+    if (!filler) {
+        zox_loge("[multi_block_place] the realm has no filler block");
+        return 0;
     }
     for (int x = 0; x < size.x; x++)
     for (int y = 0; y < size.y; y++)

@@ -3,7 +3,6 @@ void raycast_gizmo_system(iter* it) {
     byte dbg_log = 0;
     byte gizmo_type = 1;
     byte disable_depth = 0; // 1;
-    float3 hide_position = (float3) { 0, -999, 0 };
     color hit_terrain_color = { 0, 0, 0, 255 };
     float extrude = 0.01f;  // 0.0001f;
     float shrink = 1;       // 0.99f;
@@ -123,8 +122,8 @@ void raycast_gizmo_system(iter* it) {
         if (ray_hit != rayhit_terrain) {
             if (zox_valid(gizmo)) {
                 Position3D* position = zox_getm(gizmo, Position3D);
-                if (!float3_equals(position->value, hide_position)) {
-                    position->value = hide_position;
+                if (!float3_equals(position->value, raycast_gizmo_hidden)) {
+                    position->value = raycast_gizmo_hidden;
                     if (dbg_log) {
                         zox_log("Hiding Gizmo Hit Type [%i]", ray_hit);
                     }

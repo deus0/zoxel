@@ -1,5 +1,7 @@
-// the placement gizmo covers a sized block's box (a bed, a door), turned to the holder's facing as placing will
-//  (multi_block_place): after raycast_gizmo_system puts it on the one block it would place at
+// the placement gizmo, a block item's preview: over the box it would place (a bed's, a door's turned to the holder's
+//  facing), only where placing would go in (item_place_fits: item_place's aim and rules); hidden elsewhere
+//  - after raycast_gizmo_system, which spawns it on a terrain hit
+
 // a sized block's box from its base cell, turned to direction: its centre's offset from the base cell's centre and
 //  its half size, in blocks
 void placement_box(int3 size, byte direction, float3* centre_offset, float3* extents) {
@@ -11,43 +13,40 @@ void placement_box(int3 size, byte direction, float3* centre_offset, float3* ext
     *extents = float3_scale(float3_add(float3_sub(high, low), float3_single(1)), 0.5f);
 }
 
+static inline void placement_gizmo_set(ecs* world, entity gizmo, float3 centre, float3 extents) {
+    if (!float3_equals(zox_getv(gizmo, Position3D), centre)) {
+        zox_setv(gizmo, Position3D, centre);
+    }
+    if (!float3_equals(zox_getv(gizmo, Bounds3D), extents)) {
+        zox_setv(gizmo, Bounds3D, extents);
+    }
+}
+
 void placement_gizmo_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RaycastVoxelData);
     zox_sys_in(RaycastType);
     zox_sys_in(ActiveAction);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RaycastVoxelData, data);
         zox_sys_i(RaycastType, rtype);
         zox_sys_i(ActiveAction, action);
         const entity gizmo = zox_get_link(world, e, Gizmo);
-        if (!zox_valid(gizmo) || !zox_has(gizmo, Bounds3D) || rtype->value != zox_raycast_type_place ||
-            data->result != rayhit_terrain) {
+        if (!zox_valid(gizmo) || !zox_has(gizmo, Bounds3D) || rtype->value != zox_raycast_type_place) {
             continue;
         }
-        const entity item = action->value;
-        const entity block = zox_valid(item) ? zox_get_link(world, item, BlockLink) : 0;
-        const int3 size = zox_valid(block) && zox_has(block, BlockSize) ? zox_getv(block, BlockSize) : (int3) { 1, 1, 1 };
-        const float scale = data->voxel_scale;
-        float3 extents = float3_single(0.5f * scale);
-        float3 centre = zox_getv(gizmo, Position3D);
-        if (size.x > 1 || size.y > 1 || size.z > 1) {
-            // its box, turned about the base cell as placing turns it
-            float3 offset, half;
-            const byte direction = block_direction_of_placer(world, e, size);
-            placement_box(size, direction, &offset, &half);
-            // from its base, where placing puts it for the aimed cell
-            const int3 base_shift = block_base_from_target(int3_zero, size, direction);
-            centre = float3_add(centre, float3_scale(float3_add(offset, int3_to_float3(base_shift)), scale));
-            extents = float3_scale(half, scale);
-            zox_setv(gizmo, Position3D, centre);
+        BlockPlace place;
+        if (!item_place_fits(world, action->value, e, &place)) {
+            placement_gizmo_set(world, gizmo, raycast_gizmo_hidden, zox_getv(gizmo, Bounds3D));
+            continue;
         }
-        if (!float3_equals(zox_getv(gizmo, Bounds3D), extents)) {
-            zox_setv(gizmo, Bounds3D, extents);
-        }
+        // its box, turned about its base cell as placing turns it
+        const float scale = zox_getv(place.terrain, BlockScale);
+        float3 offset, half;
+        placement_box(place.size, place.direction, &offset, &half);
+        const float3 cell = float3_add(int3_to_float3(place.base), float3_single(0.5f));
+        placement_gizmo_set(world, gizmo, float3_scale(float3_add(cell, offset), scale), float3_scale(half, scale));
     }
     zox_sys_on_end();
 } zoxd_system(placement_gizmo_system);

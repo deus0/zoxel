@@ -10,7 +10,6 @@ void zox_systems_actions(ecs* world) {
     zox_system_1(
         placement_gizmo_system,
         zoxp_spawn,
-        [in] vrays.RaycastVoxelData,
         [in] vrays.RaycastType,
         [in] actions.ActiveAction,
         [none] characters.Character

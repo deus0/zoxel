@@ -12,6 +12,35 @@ static inline byte item_place_aim(ecs* world, entity user, entity* chunk, byte3*
     return 1;
 }
 
+// where a user's block item would go now: the aimed cell (item_place_aim) its near end, turned to where its user looks;
+//  0 if it can't (none left, not aimed); the place (item_place) and its preview (placement_gizmo_system) share it
+byte item_place_plan(ecs* world, entity item, entity user, BlockPlace* place) {
+    const entity block = zox_valid(item) ? zox_get_link(world, item, BlockLink) : 0;
+    entity chunk;
+    byte3 local;
+    if (!zox_valid(block) || !zox_has(block, BlockIndex) || !zox_getv(item, Quantity) || !zox_valid(user) ||
+        !zox_has(user, RaycastVoxelData) || !item_place_aim(world, user, &chunk, &local) || !zox_valid(chunk) ||
+        !zox_has(chunk, VoxelNodeQueue)) {
+        return 0;
+    }
+    const float3 forward = block_placer_forward(world, user);
+    place->terrain = zox_get_parent(world, chunk);
+    place->realm = zox_get_parent(world, place->terrain);
+    place->size = block_size_of(world, block);
+    place->value = zox_getv(block, BlockIndex);
+    place->direction = block_direction_from_forward(forward, place->size);
+    // a pointed block (a gravity cube) the way its placer looks, any of 6; a facing one (a chest) to its placer
+    place->data = block_place_data(world, block, forward);
+    place->base = block_base_from_target(chunk_block_position(world, chunk, local), place->size, place->direction);
+    return 1;
+}
+
+// would placing go in now: exactly where item_place places (its plan, and multi_block_place's rules)
+byte item_place_fits(ecs* world, entity item, entity user, BlockPlace* place) {
+    return item_place_plan(world, item, user, place) &&
+        multi_block_fits(world, place->terrain, place->realm, place->base, place->value, place->direction);
+}
+
 // NOTE: A block item used (Activate, its press): aimed at a block in range (item_place_aim) its user's place swing
 //  starts, the block placed at the swing's hit (item_place, eve/place.c)
 void item_activate_system(iter* it) {
@@ -50,39 +79,14 @@ void item_activate_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(item_activate_system);
 
-// NOTE: A block item's place, at its swing's hit: into the terrain where its user aims now (the cell before the hit)
+// NOTE: A block item's place, at its swing's hit: into the terrain where its user aims now (item_place_plan), refused
+//  unless it fits (multi_block_place)
 void item_place(ecs* world, entity e, entity user) {
-    if (!zox_valid(e) || !zox_valid(user) || !zox_getv(e, Quantity) || !zox_has(user, RaycastVoxelData)) {
+    BlockPlace place;
+    if (!item_place_plan(world, e, user, &place)) {
         return;
     }
-    const entity block = zox_get_link(world, e, BlockLink);
-    if (!zox_valid(block) || !zox_has(block, BlockIndex)) {
-        return;
-    }
-    entity chunk;
-    byte3 positionl;
-    if (!item_place_aim(world, user, &chunk, &positionl)) {
-        return;
-    }
-    byte block_index = zox_getv(block, BlockIndex);
-    if (!zox_valid(chunk) ||
-        !zox_has(chunk, VoxelNodeQueue)
-    ) {
-        zox_loge("Invalid rayhit chunk on user [%s]",
-            zox_getn(user));
-        return;
-    }
-    // a bed or door fills its box, refused unless it's all air or grass (multi_block_place)
-    const entity terrain = zox_get_parent(world, chunk);
-    // turned to the way the placer faces
-    const int3 size = zox_has(block, BlockSize) ? zox_getv(block, BlockSize) : (int3) { 1, 1, 1 };
-    const float3 forward = block_placer_forward(world, user);
-    const byte direction = block_direction_from_forward(forward, size);
-    // a pointed block (a gravity cube) the way its placer looks, any of 6; a facing one (a chest) to its placer
-    const byte data = block_place_data(world, block, forward);
-    // the cell aimed at its near end, it sticks out away
-    const int3 base = block_base_from_target(chunk_block_position(world, chunk, positionl), size, direction);
-    if (!multi_block_place(world, terrain, zox_get_parent(world, terrain), base, block_index, direction, data)) {
+    if (!multi_block_place(world, place.terrain, place.realm, place.base, place.value, place.direction, place.data)) {
         spawn_sound_effect(world, sound_effect_out_of_range, user);
         return;
     }
