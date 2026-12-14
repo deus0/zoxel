@@ -584,7 +584,6 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
             terrain_scale = zox_getv(terrain, BlockScale);
             if (program) {
                 zox_gpu_material(program);
-                zox_gpu_program_float4(program, "shading", (float4) { 1, 0, 0, 0 });
             }
         }
         if (!program) {
@@ -614,6 +613,7 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
         const float4x4 mvp = float4x4_multiply(matrix->value, render_camera_matrix);
         zox_gpu_program_float4x4(program, "mvp_matrix", mvp);
         zox_gpu_program_float4(program, "transform", (float4) { 0, 0, 0, scale });
+        zox_gpu_program_float4(program, "shading", (float4) { 1, mesh_fade_of(world, e), 0, 0 });
         // its count read back and no mesh since (no fence): drawn by it, the same as its command's (an indirect draw
         //  cost a Quest ~1.5ms a frame at far 10); meshing again, by its command
         zox_gpu_draw_indirect(vao->value, command->value.x, fence->value ? 0 : count->value);
@@ -641,6 +641,13 @@ void chunk_gpu_render_system(iter* it) {
     process_count += chunk_gpu_render_meshes(it, 0);
     zox_sys_on_end();
 } zoxd_system(chunk_gpu_render_system);
+
+// an old lod's mesh still faded out (MeshFadeOut), hidden (Disabled) as its new one shows
+void chunk_gpu_fade_out_render_system(iter* it) {
+    zox_sys_on_begin();
+    process_count += chunk_gpu_render_meshes(it, 0);
+    zox_sys_on_end();
+} zoxd_system(chunk_gpu_fade_out_render_system);
 
 void chunk_gpu_transparent_render_system(iter* it) {
     zox_sys_on_begin();

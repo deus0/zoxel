@@ -7,10 +7,12 @@
 //      the chunk's), the lamp three tall
 //  - at Block Res 5 and 6 too (their models a depth finer, vox_model_scale voxels: the meshes twice the size; the
 //      lamp's capped at the lods' last, its voxels bigger: it drew half its size)
+//  - each spawned hidden, faded in (MeshFade 1 to 0, rendering/sys/mesh_fade.c)
 //  - run: bash bsh/tst.sh furniture_place (furniture_place_res5, furniture_place_res6)
 #define zox_tst_fplace_count 4
 const char* zox_tst_fplace_names[zox_tst_fplace_count] = { "grass", "bed", "door", "street lamp" };
 byte zox_tst_fplace_stage = 0;
+float zox_tst_fplace_first_fade = -1;
 entity zox_tst_fplace_chunk = 0;
 byte3 zox_tst_fplace_at;
 
@@ -57,16 +59,27 @@ byte zox_tst_furniture_place_ready(ecs* world) {
         }
         zox_tst_fplace_chunk = chunk;
         zox_tst_fplace_stage = 1;
+        mesh_fade_time = 1000;  // held hidden till all are seen
         return 0;
     }
-    zox_tst_waiting = "the blocks' block voxes and their meshes";
+    zox_tst_waiting = "the blocks' block voxes and their meshes, faded in";
+    byte fading = 0;
     for (byte i = 0; i < zox_tst_fplace_count; i++) {
         const byte3 at = { zox_tst_fplace_at.x + i * 4, zox_tst_fplace_at.y, zox_tst_fplace_at.z };
         const entity vode = zox_tst_fplace_vode(world, chunk, at);
+        // spawned hidden, faded in (MeshFade): the grass's when first seen
+        if (!i && zox_valid(vode) && zox_tst_fplace_first_fade < 0) {
+            zox_tst_fplace_first_fade = zox_getv(vode, MeshFade);
+        }
         const entity mesh = zox_valid(vode) ? zox_get_link(world, vode, InstanceLink) : 0;
         if (!zox_valid(mesh) || !zox_has(mesh, MeshVertices) || !zox_get(mesh, MeshVertices)->length) {
             return 0;
         }
+        fading |= zox_has(vode, MeshFading);
+    }
+    mesh_fade_time = 0.4f;
+    if (fading) {
+        return 0;
     }
     zox_tst_fplace_stage = 2;
     return 1;
@@ -77,6 +90,8 @@ void zox_tst_furniture_place_check(ecs* world) {
     if (zox_tst_fplace_stage != 2) {
         return;
     }
+    zox_tst_check(zox_tst_fplace_first_fade > 0.5f, "the grass was first seen at fade [%.2f], not hidden (near 1)",
+        zox_tst_fplace_first_fade);
     const float block = zox_getv(zox_tst_world_terrain, BlockScale);
     const entity chunk = zox_tst_fplace_chunk;
     const int length = octree_size(zox_getv(chunk, NodeDepth));
@@ -103,6 +118,7 @@ void zox_tst_furniture_place_check(ecs* world) {
         max = float3_scale(max, 1 / block);
         const float3 p = float3_scale(float3_sub(zox_getv(vode, Position3D), corner), 1 / block);
         const byte depth = zox_getv(vode, RenderDepth);
+        zox_tst_check(zox_getv(vode, MeshFade) == 0, "the %s faded in to [%.2f], not drawn whole", names[i], zox_getv(vode, MeshFade));
         const entity model = zox_get_link(world, vode, ModelLink);
         zox_log("[tst] [metric] Block Res [%i] %s at [%.3f %.3f %.3f] blocks from its voxel's corner, scale [%.3f], render depth [%i] (model max [%i]), mesh [%.3f %.3f %.3f] to [%.3f %.3f %.3f] blocks",
             block_depth, names[i], p.x, p.y, p.z, zox_getv(vode, Scale1), depth, zox_valid(model) && zox_has(model, MaxRenderDepth) ?

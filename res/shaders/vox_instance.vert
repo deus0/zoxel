@@ -11,6 +11,7 @@ uniform InstanceMatrices {
 };
 uniform mat4 camera_matrix;
 out vec3 vertex_color_frag;
+flat out float fade;     // [2][3]: its fade (zox_faded), 0 drawn whole
 
 void main() {
     mat4 model_matrix = matrices[gl_InstanceID];
@@ -18,6 +19,8 @@ void main() {
     model_matrix[0][3] = 0.0;
     float instance_block = model_matrix[1][3];    // blocks' light on it (BlockBrightness)
     model_matrix[1][3] = 0.0;
+    fade = model_matrix[2][3];
+    model_matrix[2][3] = 0.0;
     gl_Position = zox_eye(camera_matrix * (model_matrix * vec4(vertex_position, 1.0)));
     vertex_color_frag = vertex_color.rgb * (1.0 + vertex_color.a * GLOW) * zox_lit(instance_brightness, instance_block, vertex_color.a);
 }

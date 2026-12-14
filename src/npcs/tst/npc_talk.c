@@ -76,7 +76,7 @@ byte zox_tst_npc_talk_ready(ecs* world) {
                 while (ecs_each_next(&it)) {
                     for (int i = 0; i < it.count && !zox_tst_talk_npc; i++) {
                         const entity npc = it.entities[i];
-                        if (!zox_has(npc, Dead) && zox_valid(zox_get_link(world, npc, Dialogue))) {
+                        if (!zox_has(npc, Dead) && !zox_has(npc, MeshFadeOut) && zox_valid(zox_get_link(world, npc, Dialogue))) {
                             zox_tst_talk_npc = npc;
                         }
                     }

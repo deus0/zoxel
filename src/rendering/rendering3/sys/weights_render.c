@@ -87,6 +87,7 @@ static void skeleton3_render(iter* it, byte see_through) {
         if (material_attributes->alpha >= 0) {
             zox_gpu_float(material_attributes->alpha, glass && zox_has(glass, Alpha) ? zox_getv(glass, Alpha) : bonet_debug_alpha);
         }
+        zox_gpu_float(material_attributes->fade, zox_valid(owner) ? mesh_fade_of(world, owner) : 0);
         // its character's light (characters3/sys/light.c), 1 without one
         zox_gpu_float(material_attributes->brightness, zox_valid(owner) && zox_has(owner, Brightness) ? zox_getv(owner, Brightness) : 1);
         zox_gpu_float(material_attributes->block_brightness, zox_valid(owner) && zox_has(owner, BlockBrightness) ? zox_getv(owner, BlockBrightness) : 0);

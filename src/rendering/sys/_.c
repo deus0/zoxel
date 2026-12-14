@@ -1,6 +1,7 @@
 #include "initialize.c"
 #include "lod_instance_system.c"
 #include "settings.c"
+#include "mesh_fade.c"
 
 void zox_systems_rendering(ecs *world) {
     zox_system_1(
@@ -33,6 +34,13 @@ void zox_systems_rendering(ecs *world) {
         [in] rendering.RenderDepthDirty,
         [in] rendering.RenderDepth,
         [none] rendering.RendererInstance
+    );
+    zox_system(
+        mesh_fade_system,
+        zoxp_update,
+        [out] rendering.MeshFade,
+        [in] ?rendering.MeshRenderCount,
+        [none] rendering.MeshFading
     );
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
     rendering_settings_events(world);

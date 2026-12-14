@@ -8,6 +8,7 @@ typedef struct {
     gint block_brightness;  // blocks' light on its character (BlockBrightness), brightness the sky's
     gint paint_weights;
     gint outline;           // its outline id in the mask (doc/features/outlines.md)
+    gint fade;              // its character's (MeshFade: streamed in or out)
     gint alpha;             // bonet.frag's: a see through body's (a ghost's material Alpha), the debug view's bonet_debug_alpha
 } MaterialBone;
 #define bonet_debug_alpha 0.35f
@@ -24,6 +25,7 @@ MaterialBone create_MaterialBone(guint material) {
         zox_gpu_get_material_property(material, "block_brightness"),
         zox_gpu_get_material_property(material, "paint_weights"),
         zox_gpu_get_material_property(material, "outline"),
+        zox_gpu_get_material_property(material, "fade"),
         zox_gpu_get_material_property(material, "alpha")
     };
 }

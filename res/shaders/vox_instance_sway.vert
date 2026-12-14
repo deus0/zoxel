@@ -11,6 +11,7 @@ uniform InstanceMatrices {
 uniform mat4 camera_matrix;
 uniform vec4 sway_data; // x: time, y: strength, z: mesh bottom y, w: mesh height
 out vec3 vertex_color_frag;
+flat out float fade;     // [2][3]: its fade (zox_faded), 0 drawn whole
 
 float sway_hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -34,6 +35,8 @@ void main() {
     model_matrix[0][3] = 0.0;
     float instance_block = model_matrix[1][3];    // blocks' light on it (BlockBrightness)
     model_matrix[1][3] = 0.0;
+    fade = model_matrix[2][3];
+    model_matrix[2][3] = 0.0;
     vec4 world_position = model_matrix * vec4(vertex_position, 1.0);
     // 0 at mesh bottom, 1 at top - bottom verts stay planted
     float top = clamp((vertex_position.y - sway_data.z) / max(sway_data.w, 0.0001), 0.0, 1.0);

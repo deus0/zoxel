@@ -24,5 +24,6 @@ void import_terrains(ecs* world) {
     zox_add_module(poly_terrains);
 #ifdef zox_tests
     zox_tsts_terrain_render(world);
+    zox_tsts_mesh_fade(world);
 #endif
 }

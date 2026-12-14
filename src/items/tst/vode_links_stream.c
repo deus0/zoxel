@@ -6,14 +6,17 @@
 //  - the streamer goes far (their chunks unloaded, their block voxes gone with them) and back (loaded from their saves)
 //  - then the same state checks as vode_links_unload (vode_links.c): parts, lookups, no dangling links; and removing
 //    the wide one's filler takes its base and block vox
+//  - streamed back in, their block voxes fade in (seen hidden, MeshFade over half: rendering/sys/mesh_fade.c)
 //  - run: bash bsh/tst.sh vode_links_stream
 byte zox_tst_vls_stage = 0;
 int zox_tst_vls_frames = 0;
 int zox_tst_vls_settled = 0;
+int zox_tst_vls_fading = 0;     // block voxes seen hidden, fading in (the probe)
 entity zox_tst_vls_streamer = 0;
 
 void zox_tst_vode_links_stream_setup() {
     zox_tst_world_setup();
+    mesh_fade_time = 2;     // fades long enough to be seen at a test's frame rate
     terrain_lod_far = 1;
     render_distance_y = 1;
 }
@@ -172,9 +175,34 @@ byte zox_tst_vode_links_stream_ready(ecs* world) {
 void zox_tst_vode_links_stream_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_vls_stage == 6, "it stopped at stage [%i]", zox_tst_vls_stage);
+    zox_log("[tst] [metric] block voxes seen fading in [%i]", zox_tst_vls_fading);
+    zox_tst_check(zox_tst_vls_fading > 0, "no block vox streamed in was seen hidden, fading in");
 }
+
+// block voxes streamed in, hidden and fading in
+void tst_vls_fade_probe_system(iter* it) {
+    zox_sys_on_begin();
+    if (!zox_tst_active || zox_tst_active->check != zox_tst_vode_links_stream_check) {
+        return;
+    }
+    zox_sys_begin();
+    zox_sys_in(MeshFade);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_i(MeshFade, fade);
+        zox_tst_vls_fading += fade->value > 0.5f;
+    }
+    zox_sys_on_end();
+} zoxd_system(tst_vls_fade_probe_system);
 
 void zox_tsts_vode_links_stream(ecs* world) {
     zox_tst_add("vode_links_stream", zox_tst_vode_links_stream_ready, zox_tst_vode_links_stream_check, 300);
     zox_tst_set_setup("vode_links_stream", zox_tst_vode_links_stream_setup, 1);
+    zox_system_1(
+        tst_vls_fade_probe_system,
+        zoxp_render,
+        [in] rendering.MeshFade,
+        [none] rendering.MeshFading,
+        [none] !rendering.MeshFadeOut,
+        [none] blocks.VoxelLocalPosition
+    );
 }

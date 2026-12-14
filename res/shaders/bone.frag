@@ -7,8 +7,12 @@ uniform float outline;
 out vec4 frag_color;
 #endif
 in vec3 vertex_color_frag;
+uniform float fade;     // its character streaming in or out (zox_faded), 0 drawn whole
 
 void main() {
+    if (zox_faded(fade)) {
+        discard;
+    }
     frag_color = vec4(zox_fog(vertex_color_frag), 1.0);
 #ifdef zox_outlines
     // its depth exactly as the depth buffer has it: the pass drops it where something nearer hides it

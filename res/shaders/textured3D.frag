@@ -1,4 +1,5 @@
 uniform float brightness;
+uniform float fade;    // appearing or leaving (zox_faded), 0 drawn whole
 uniform float alpha_cutoff;    // 0 (see through pixels discarded), 0.5 writing a 3D ui's depth (only its solid parts)
 uniform sampler2D zexture;
 in vec3 vertex_color_frag;
@@ -7,7 +8,7 @@ out vec4 frag_color;
 
 void main() {
     vec4 texture_color = texture(zexture, uv);
-    if (texture_color.a <= alpha_cutoff) {
+    if (texture_color.a <= alpha_cutoff || zox_faded(fade)) {
         discard;
     }
     vec3 mix_color = texture_color.xyz * vertex_color_frag * brightness;

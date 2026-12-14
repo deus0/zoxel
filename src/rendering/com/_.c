@@ -51,6 +51,12 @@ zoxc_int2(TextureSize);
 zoxc_float(Brightness);
 zoxc_float(BlockBrightness);    // blocks' light on it (glow stones, lamps), 0 to 1: Brightness is the sky's (doc/features/day_night.md)
 zoxc_float(Alpha);
+// a mesh or instance appearing or leaving, dithered (doc/design/blocks.md): its hidden part, 0 drawn whole, 1 hidden;
+//  MeshFading while it changes (mesh_fade_system), MeshFadeOut leaving (the other pixels dropped: a lod swap's two
+//  meshes cross fade, no holes)
+zoxc_float(MeshFade);
+zox_tag(MeshFading);
+zox_tag(MeshFadeOut);
 zoxc_byte(RenderOrder);
 zoxc_byte(RenderDepth);
 zoxc_byte(MaxRenderDepth);
@@ -165,6 +171,9 @@ void zox_components_rendering(ecs *world) {
     zoxd_float(Brightness);
     zoxd_float(BlockBrightness);
     zoxd_float(Alpha);
+    zoxd_float(MeshFade);
+    zoxd_tag(MeshFading);
+    zoxd_tag(MeshFadeOut);
     // Links
     zoxd_nf_link(MaterialLink);
     zoxd_nf_link(InstanceLink);

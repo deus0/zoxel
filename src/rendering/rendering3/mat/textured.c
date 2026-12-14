@@ -9,6 +9,7 @@ typedef struct {
     gint texture;
     gint brightness;
     gint alpha_cutoff;
+    gint fade;          // chunk meshes' (MeshFade), -1 for the rest
     gint alpha;         // see through ones' (textured3_overlay.frag), -1 for the rest
     gint mask;          // 3D uis' (ui3D.frag): a mask's colours, -1 for the rest
     gint fill_color;
@@ -26,6 +27,7 @@ MaterialTextured3D create_MaterialTextured3D(guint material) {
         .texture = zox_gpu_get_material_property(material, "zexture"),
         .brightness = zox_gpu_get_material_property(material, "brightness"),
         .alpha_cutoff = zox_gpu_get_material_property(material, "alpha_cutoff"),
+        .fade = zox_gpu_get_material_property(material, "fade"),
         .alpha = zox_gpu_get_material_property(material, "alpha"),
         .mask = zox_gpu_get_material_property(material, "mask"),
         .fill_color = zox_gpu_get_material_property(material, "fill_color"),

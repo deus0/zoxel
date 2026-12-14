@@ -236,6 +236,21 @@ void zox_systems_lights3(ecs* world) {
         [none] !rendering.TransparentMesh,
         [none] !core.Disabled,
     );
+    zox_render3_system(
+        0,
+        chunk_gpu_fade_out_render_system,
+        [in] core.Invisible,
+        [in] rendering.RenderDepth,
+        [in] transforms.TransformMatrix,
+        [in] rendering.MeshCommandGPULink,
+        [in] rendering.MeshRenderCount,
+        [in] rendering.VaoGPULink,
+        [in] rendering.MeshFence,
+        [none] rendering.GpuMesh,
+        [none] rendering.MeshFadeOut,
+        [none] !rendering.TransparentMesh,
+        [none] core.Disabled,
+    );
     // liquid gpu meshes: after the solid things and sky, sorted far to near and blended
     zox_render3_system(
         2,

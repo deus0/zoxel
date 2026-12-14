@@ -56,23 +56,29 @@ void npc_despawn_system(iter* it) {
     zox_sys_begin();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
+        if (zox_has(e, MeshFadeOut)) {
+            continue;   // leaving
+        }
         const entity chunk = zox_get_link(world, e, ChunkLink);
         if (!zox_valid(chunk)) {
             if (npc_chunk_unloaded(world, e)) {
-                zox_delete(e);
+                npc_despawn(world, e);
             }
             continue;   // else not placed in a chunk yet
         }
         const byte hidden = zox_has(chunk, RenderDistance) && zox_getv(chunk, RenderDistance) > terrain_lod_near;
         if (zox_has(e, Invisible) && zox_getv(e, Invisible) != hidden) {
             set_entity_render_disabled(world, e, hidden);
+            if (!hidden) {
+                mesh_fade_in(world, e);     // near again: faded in
+            }
         }
         // past the spawn distance and its margin (can_spawn.c), by distance: a near chunk still settling its
         //  lods has no spawn zone yet, an npc walking into it stays
         if (!zox_has(chunk, RenderDistance) || zox_getv(chunk, RenderDistance) <= character_spawn_distance + 1) {
             continue;
         }
-        zox_delete(e);
+        npc_despawn(world, e);
     }
     zox_sys_on_end();
 } zoxd_system(npc_despawn_system);

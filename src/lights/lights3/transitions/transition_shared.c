@@ -57,8 +57,11 @@ static inline void chunk_mesh_show(ecs* world, entity material, entity target) {
         // ActiveMesh is exclusive. A single replacement also works across a deferred merge.
         zox_link(world, material, ActiveMesh, target);
     }
-    if (zox_has(target, Disabled)) {
+    // appearing, faded in (mesh_fade_system); the one it replaces faded out on the other pixels, still drawn
+    const byte appearing = zox_has(target, Disabled);
+    if (appearing) {
         zox_remove(target, Disabled);
+        mesh_fade_in(world, target);
     }
     if (zox_has(target, MeshBorderDepths)) {
         zox_remove(target, MeshBorderDepths);
@@ -72,6 +75,9 @@ static inline void chunk_mesh_show(ecs* world, entity material, entity target) {
         if (meshes[i] != target && !zox_has(meshes[i], Disabled)) {
             changed = 1;
             zox_add(meshes[i], Disabled);
+            if (appearing) {
+                mesh_fade_out(world, meshes[i]);
+            }
         }
     }
     if (changed) {

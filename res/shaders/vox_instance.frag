@@ -7,10 +7,14 @@ uniform float outline;
 out vec4 frag_color;
 #endif
 in vec3 vertex_color_frag;
+flat in float fade;
 uniform float brightness;
 uniform float alpha;    // 1 drawn solid, less for a see through mesh (drawn after, blended)
 
 void main() {
+    if (zox_faded(fade)) {
+        discard;
+    }
     vec3 color = vertex_color_frag * brightness;
     frag_color = vec4(zox_fog(color), alpha);
 #ifdef zox_outlines

@@ -27,6 +27,8 @@ entity spawn_character3_npc(
         position,
         rotation,
         name);
+    // streamed in: faded in (rendering/sys/mesh_fade.c), out as it despawns (npc_despawn_system)
+    mesh_fade_in(world, e);
     if (zox_rand() % 100 <= 6) {
         zox_setv(e, DefaultBehaviour, zox_behaviour_idle);
     }

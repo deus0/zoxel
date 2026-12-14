@@ -14,8 +14,9 @@ void dialogue_begin_system(iter* it) {
         if (state->value != zox_dirty_active) {
             continue;
         }
+        // a leaving npc (fading out as it streams out, npc_despawn) is never talked to
         if (raycast->result != rayhit_character ||
-            !zox_valid(raycast->chunk))
+            !zox_valid(raycast->chunk) || zox_has(raycast->chunk, MeshFadeOut))
         {
             continue;
         }

@@ -124,6 +124,7 @@ void vox_instance_render_system(iter* it) {
     zox_sys_in(Brightness);
     zox_sys_in(BlockBrightness);
     zox_sys_in(Alpha);      // optional: faint instances (a ghost hand)
+    zox_sys_in(MeshFade);   // optional: appearing ones (block voxes)
     camera_filtering_begin();
     guint material_link = zox_getv(material_vox_instance, MaterialGPULink);
     if (!material_link) {
@@ -187,6 +188,7 @@ void vox_instance_render_system(iter* it) {
         float4x4 instance_matrix = matrix->value;
         instance_matrix.x.w = brightness->value;
         instance_matrix.y.w = block_brightness->value;
+        instance_matrix.z.w = MeshFade_ ? MeshFade_[i].value : 0;   // appearing (MeshFade), 0 once in
         float4x4_array_d_add(zox_instance_commands[index].transforms, instance_matrix);
     }
     // Static vox instances

@@ -31,6 +31,21 @@ void zox_systems_basics3(ecs* world) {
         // [none] !core.Initialize,
     );
     add_system_process_counter(world, zox_id(chunk3_textured_render_system));
+    zox_render3_system(
+        0,
+        chunk3_fade_out_render_system,
+        [in] core.Invisible,
+        [in] transforms.TransformMatrix,
+        [in] rendering.MeshGPULink,
+        [in] rendering.UvsGPULink,
+        [in] rendering.ColorsGPULink,
+        [in] rendering.MeshRenderCount,
+        [none] rendering.ChunkMesh,
+        [none] rendering.MeshFadeOut,
+        [none] !rendering.GpuMesh,
+        [none] !rendering.TransparentMesh,
+        [none] core.Disabled,
+    );
     // skybox, block damage overlay!
     zox_render3_system(
         2,
@@ -162,6 +177,7 @@ void zox_systems_basics3(ecs* world) {
         [in] rendering.Brightness,
         [in] rendering.BlockBrightness,
         [in] ?rendering.Alpha,
+        [in] ?rendering.MeshFade,
         [none] rendering.RendererInstance
     );
 #endif

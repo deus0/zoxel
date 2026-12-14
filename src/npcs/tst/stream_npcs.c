@@ -7,6 +7,8 @@
 //      - npcs of chunks that stayed active survive the step (walking used to despawn + respawn them)
 //      - a deleted npc's 3D uis (ElementLinks) are deleted too
 //  - by the end, npcs were both spawned and despawned (by going inactive, or by their chunk unloading)
+//  - streamed in they fade in (seen hidden, MeshFade near 1), streamed out they fade out (seen alive, MeshFadeOut)
+//      before they're gone (rendering/sys/mesh_fade.c)
 //  - a crash while streaming fails it (bash bsh/tst.sh stream_npcs --gdb for a backtrace)
 static const sbyte2 zox_tst_stream_path[] = {
     { 1, 0 }, { 1, 0 }, { 1, 0 }, { 1, 0 },
@@ -21,6 +23,8 @@ int zox_tst_stream_settled = 0;
 int zox_tst_stream_most_npcs = 0;
 int zox_tst_stream_despawned_chunks = 0;    // chunks seen going inactive after having npcs
 int zox_tst_stream_failed_steps = 0;
+int zox_tst_stream_fading_in = 0, zox_tst_stream_fading_out = 0;   // npcs seen so, the most in a frame
+int zox_tst_stream_leaving = 0;     // npcs fading out this frame: not settled till they're gone
 // last verify's npcs (with their chunk) and their 3D uis, to check what changed after a step
 typedef struct {
     entity chunk;
@@ -253,18 +257,42 @@ static inline byte zox_tst_stream_npcs_spawn_ready(ecs* world, int* zones, int* 
 
 static inline byte zox_tst_stream_npcs_settled(ecs* world) {
     int zones = 0, spawned = 0, dirty = 0, pending = 0;
-    const byte settled = !zox_getv(zox_tst_stream_streamer, StreamDirty) && !zox_unlinks_count &&
+    const byte settled = !zox_getv(zox_tst_stream_streamer, StreamDirty) && !zox_unlinks_count && !zox_tst_stream_leaving &&
         zox_tst_stream_npcs_spawn_ready(world, &zones, &spawned, &dirty, &pending);
     static char waiting[256];
-    snprintf(waiting, sizeof(waiting), "npcs settling: active [%i] spawned [%i] dirty [%i] pending [%i] stream dirty [%i] unlinks [%i] disabled [%i]",
-        zones, spawned, dirty, pending, zox_getv(zox_tst_stream_streamer, StreamDirty), zox_unlinks_count, disable_npcs);
+    snprintf(waiting, sizeof(waiting), "npcs settling: active [%i] spawned [%i] dirty [%i] pending [%i] stream dirty [%i] unlinks [%i] disabled [%i] leaving [%i]",
+        zones, spawned, dirty, pending, zox_getv(zox_tst_stream_streamer, StreamDirty), zox_unlinks_count, disable_npcs, zox_tst_stream_leaving);
     zox_tst_waiting = waiting;
     zox_tst_progress((zox_tst_stream_step + 1) * 100000 + zones * 1000 + spawned);
     zox_tst_stream_settled = settled ? zox_tst_stream_settled + 1 : 0;
     return zox_tst_stream_settled >= 3;
 }
 
+// the realm's npcs fading in (hidden, MeshFade over half) and out (MeshFadeOut, still alive) this frame
+static inline void zox_tst_stream_fades(ecs* world) {
+    const entity realm = zox_tst_world_realm;
+    if (!zox_valid(realm)) {
+        return;
+    }
+    int in = 0, out = 0;
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int j = 0; j < it.count; j++) {
+            const entity npc = it.entities[j];
+            if (!zox_has(npc, Npc) || !zox_has(npc, MeshFading) || zox_is_prefab(npc)) {
+                continue;
+            }
+            out += zox_has(npc, MeshFadeOut);
+            in += !zox_has(npc, MeshFadeOut) && zox_getv(npc, MeshFade) > 0.5f;
+        }
+    }
+    zox_tst_stream_fading_in = int_max(zox_tst_stream_fading_in, in);
+    zox_tst_stream_fading_out = int_max(zox_tst_stream_fading_out, out);
+    zox_tst_stream_leaving = out;
+}
+
 byte zox_tst_stream_npcs_ready(ecs* world) {
+    zox_tst_stream_fades(world);
     zox_tst_stream_mark_deaths(world);
     const entity terrain = zox_tst_generated_world_ready(world);
     if (!terrain) {
@@ -311,9 +339,18 @@ void zox_tst_stream_npcs_check(ecs* world) {
     zox_tst_check(zox_tst_stream_step >= zox_tst_stream_steps, "only walked [%i] of [%i] steps", zox_tst_stream_step, zox_tst_stream_steps);
     zox_tst_check(zox_tst_stream_most_npcs > 0, "no npcs ever spawned");
     zox_tst_check(zox_tst_stream_despawned_chunks > 0, "no chunk ever despawned its npcs while walking");
+    zox_log("[tst] [metric] npcs seen fading in [%i], fading out [%i] (most in a frame)", zox_tst_stream_fading_in,
+        zox_tst_stream_fading_out);
+    zox_tst_check(zox_tst_stream_fading_in > 0, "no npc streamed in was seen hidden, fading in");
+    zox_tst_check(zox_tst_stream_fading_out > 0, "no npc streamed out was seen still drawn, fading out");
+}
+
+void zox_tst_stream_npcs_setup() {
+    zox_tst_world_setup();
+    mesh_fade_time = 2;     // fades long enough to be seen at a test's frame rate
 }
 
 void zox_tsts_stream_npcs(ecs* world) {
     zox_tst_add("stream_npcs", zox_tst_stream_npcs_ready, zox_tst_stream_npcs_check, 95);
-    zox_tst_set_setup("stream_npcs", zox_tst_world_setup, 1);
+    zox_tst_set_setup("stream_npcs", zox_tst_stream_npcs_setup, 1);
 }

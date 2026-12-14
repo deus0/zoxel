@@ -126,6 +126,7 @@ static inline uint render_chunk_meshes(iter* it, byte transparent) {
         zox_gpu_float4x4(
             attributes->mvp_matrix,
             mvp_matrix);
+        zox_gpu_float(attributes->fade, mesh_fade_of(world, e));
         zox_gpu_bind_buffer_element(mesh->value.x);
         opengl_enable_vertex_buffer(
             attributes->vertex_position,
@@ -184,6 +185,13 @@ void chunk3_textured_render_system(iter* it) {
     process_count += render_chunk_meshes(it, 0);
     zox_sys_on_end();
 } zoxd_system(chunk3_textured_render_system);
+
+// an old lod's mesh still faded out (MeshFadeOut), hidden (Disabled) as its new one shows
+void chunk3_fade_out_render_system(iter* it) {
+    zox_sys_on_begin();
+    process_count += render_chunk_meshes(it, 0);
+    zox_sys_on_end();
+} zoxd_system(chunk3_fade_out_render_system);
 
 void chunk3_transparent_render_system(iter* it) {
     zox_sys_on_begin();

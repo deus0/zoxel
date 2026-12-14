@@ -6,10 +6,19 @@ zox_tag(ChunkCharacters);  // links a terrain chunk to the npcs it spawned, thei
 zoxc_arrayd(PopulationMap, byte);  // a region's npc density a chunk column, 0 to 255 (sys/population.c)
 zoxc_byte(NpcHome);         // an npc's index in its home chunk's spawns, it comes back as itself
 
+// streamed out: faded out, deleted once hidden (DestroyInTime), not popped out (rendering/sys/mesh_fade.c)
+static inline void npc_despawn(ecs* world, entity e) {
+    if (zox_has(e, MeshFadeOut)) {
+        return;
+    }
+    mesh_fade_out(world, e);
+    zox_set(e, DestroyInTime, { mesh_fade_time });
+}
+
 // Npcs are deleted with the chunk that spawned them (their home), when it unloads
 void on_unlink_ChunkCharacters(ecs* world, entity chunk, entity npc) {
     if (!zox_valid(chunk) && zox_valid(npc)) {
-        zox_delete(npc);
+        npc_despawn(world, npc);
     }
 }
 

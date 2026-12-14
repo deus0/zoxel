@@ -124,6 +124,15 @@ vec3 zox_fog(vec3 color) {
     }
     return mix(color, zox_fog_color(), zox_fog_amount());
 }
+// a mesh's fade (MeshFade, rendering/sys/mesh_fade.c) drops this pixel: a 4x4 ordered dither, a coming mesh's hidden
+//  part (fade over 0) from the pattern's top, a leaving one's (under 0) from its bottom: the two never share a pixel
+bool zox_faded(float fade) {
+    ivec2 p = ivec2(gl_FragCoord.xy) & 3;
+    int b = (((p.x ^ p.y) & 1) << 3) | ((p.y & 1) << 2) | ((p.x ^ p.y) & 2) | ((p.y >> 1) & 1);
+    float d = (float(b) + 0.5) / 16.0;
+    return fade > 0.0 ? d >= 1.0 - fade : d < -fade;
+}
+
 // a ui mask's pixel coloured (textures' TextureMask): red its fill, green its outline, each 180 (MASK_BASE) shaded by
 //  the graph's gradient and bevel; its colours' alphas by which it is, premultiplied
 const float MASK_BASE = 180.0 / 255.0;

@@ -794,7 +794,7 @@ static const char* zox_gpu_mesh_fragment_source =
 
 // drawing a textured gpu chunk mesh, as textured3D draws a cpu one: the tilemap's texel times its light (its face's 4
 //  corner lights blended across the face, no diagonal seam), its glow (its voxel's, glows: BlockGlow), brightness and fog
-//  - transform: xyz unused, w a voxel's size; shading: x brightness
+//  - transform: xyz unused, w a voxel's size; shading: x brightness, y its fade (zox_faded: MeshFade)
 static const char* zox_gpu_mesh_textured_vertex_source =
 "layout(location = 0) in vec4 vertex;\n"
 "layout(location = 1) in uvec2 face_lighting;\n"  // its 4 corners' sky then blocks' light
@@ -835,7 +835,7 @@ static const char* zox_gpu_mesh_textured_fragment_source =
 "    return;\n"
 #endif
 "    vec4 texel = texture(zexture, uv);\n"
-"    if (texel.a <= 0.0) {\n"
+"    if (texel.a <= 0.0 || zox_faded(shading.y)) {\n"
 "        discard;\n"
 "    }\n"
 "    float light = mix(mix(corner_lights.x, corner_lights.y, side.x), mix(corner_lights.z, corner_lights.w, side.x), side.y);\n"
