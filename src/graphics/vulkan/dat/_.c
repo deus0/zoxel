@@ -102,6 +102,7 @@ typedef struct {
     byte cull;
     byte color_write;
     byte depth_bias;
+    byte views;                 // both views' pass (multiview, vk_target_views): vk_pass_views'
     byte mask;                  // a render texture's outline mask written (colour attachment 1, doc/features/outlines.md)
     uint frame_format;          // the frame's colour format its pass was made for, 0 a texture's (hdr output changes it)
     byte inputs_count;
@@ -169,6 +170,7 @@ typedef struct {
 #define vk_rings_max 16
 #define vk_pools_max 16
 #define vk_frames_max 2
+#define vk_submits_max 4       // submits a frame before it waits on its own: each eye's (external.c), read backs, the last
 
 // what a thread records with: gl's bound state (as zox_gpu_* calls leave it), its command buffer, and per frame in
 // flight its ring, descriptor pools and secondary command buffers; the main thread's is vk_contexts[0]

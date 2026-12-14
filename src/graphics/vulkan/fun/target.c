@@ -108,14 +108,16 @@ VkRenderPass vulkan_create_pass(byte clear) {
         .pColorAttachments = &color,
         .pDepthStencilAttachment = &depth,
     };
-    // waits for the image to be acquired, and for the last frame's depth writes (one depth buffer)
+    // waits for the image to be acquired, and for the last frame's depth writes (one depth buffer); the same as
+    //  external.c's passes (the frame's pipelines draw in them: a render pass's dependencies must match)
     const VkSubpassDependency dependency = {
         .srcSubpass = VK_SUBPASS_EXTERNAL,
         .dstSubpass = 0,
         .srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT
             | VK_PIPELINE_STAGE_TRANSFER_BIT,
         .dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
-        .srcAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_READ_BIT,
+        .srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT
+            | VK_ACCESS_TRANSFER_READ_BIT,
         .dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT
             | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT,
     };
@@ -198,7 +200,7 @@ byte vulkan_create_swapchain() {
     }
     // screenshots and tests read the image back
     const VkImageUsageFlags usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT
-        | (capabilities.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
+        | (capabilities.supportedUsageFlags & (VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT));
     vk_readable = (usage & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) != 0;
     const VkSwapchainKHR old = vk_swapchain;
     const VkSwapchainCreateInfoKHR info = {
@@ -245,7 +247,7 @@ byte vulkan_create_offscreen() {
     vk_images_count = 1;
     vk_readable = 1;
     return vulkan_create_image(vk_extent, vk_color_format,
-        VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
+        VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
         &vk_images[0], &vk_offscreen_memory);
 }
 

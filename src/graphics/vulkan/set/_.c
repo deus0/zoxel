@@ -45,15 +45,23 @@ byte vk_target_texture;
 byte vk_target_external;    // an external target's bound (OpenXR's eyes, fun/external.c)
 VkRenderPass vk_pass_external;          // an external target's, begun: its depth cleared
 VkRenderPass vk_pass_external_load;     // carried on after a split's secondaries (workers.c)
+VkRenderPass vk_pass_views;             // a views target's (multiview: both layers at once), begun
+VkRenderPass vk_pass_views_load;        // carried on
+byte vk_target_views;                   // a views target's both layers bound (its pipelines vk_pass_views')
+byte vk_multiview;                      // the device's multiview feature, enabled (zox_gpu_multiview_start)
 VkFramebuffer vk_target_framebuffer;
 VkExtent2D vk_target_extent;
 
 // frames in flight
 VkCommandPool vk_pool;
-VkCommandBuffer vk_commands[vk_frames_max];
-VkFence vk_fences[vk_frames_max];
+// a frame's submits (its parts) each their own command buffers and fence: a part submitted mid frame (an eye, a
+//  read back) may still run while the next records (adreno faulted re-recording one still running)
+VkCommandBuffer vk_commands[vk_frames_max * vk_submits_max];
+VkFence vk_fences[vk_frames_max * vk_submits_max];
 VkSemaphore vk_acquired[vk_frames_max];
 byte vk_frame;                  // which frame in flight
+byte vk_submit;                   // which of its submits is recording
+byte vk_submits_used[vk_frames_max];  // its submits since its fences were last waited
 uint vk_image;                  // the image drawn to this frame
 byte vk_recording;              // the frame's render pass is open
 byte vk_submitted;              // read back mid frame: submitted, the image still ours, not presented
@@ -72,12 +80,12 @@ int vk_validation_errors;
 // last one that read it, and is free to change once vk_serial_done passes it
 ulong vk_serial_submitted;
 ulong vk_serial_done;
-ulong vk_fence_serial[vk_frames_max];
+ulong vk_fence_serial[vk_frames_max * vk_submits_max];
 byte vk_frame_waited;           // this frame in flight's fence waited (its ring and pools free again)
 ulong vk_ring_epoch;            // counts frames waited, a copy into the ring is good while it matches
 
 // uploads (textures) recorded apart from the frame, submitted before it
-VkCommandBuffer vk_uploads[vk_frames_max];
+VkCommandBuffer vk_uploads[vk_frames_max * vk_submits_max];
 byte vk_uploading;
 
 VkDeviceSize vk_uniform_align;

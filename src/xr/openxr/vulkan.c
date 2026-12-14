@@ -100,6 +100,7 @@ static int xr_graphics_system() {
         return 0;
     }
     using_gpu = vk_on_gpu;
+    zox_gpu_multiview_start();  // before the swapchains (one of 2 layers) and any shader
     return 1;
 }
 
@@ -127,16 +128,17 @@ static int64_t xr_graphics_format(const int64_t* formats, uint32_t count) {
     return -1;
 }
 
-// an external target per swapchain image
+// an external target per swapchain image (multiview: the one swapchain's, both its layers)
 static int xr_graphics_eyes_begin() {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < (zox_gpu_multiview ? 1 : 2); i++) {
         xr_eye* eye = &xr_eyes[i];
         eye->targets = calloc(eye->image_count, sizeof(uint));
         if (!eye->targets) {
             return 0;
         }
         for (uint32_t j = 0; j < eye->image_count; j++) {
-            eye->targets[j] = vulkan_external_target(eye->images[j].image, VK_FORMAT_R8G8B8A8_UNORM, eye->image_size);
+            eye->targets[j] = vulkan_external_target(eye->images[j].image, VK_FORMAT_R8G8B8A8_UNORM, eye->image_size,
+                zox_gpu_multiview);
             if (!eye->targets[j]) {
                 zox_loge("[XR] eye [%i] image [%u]'s target failed", i, j);
                 return 0;
@@ -154,8 +156,9 @@ static void xr_graphics_eyes_end() {
     }
 }
 
+// an eye, or both (xr_eyes_both: the left's swapchain, both its layers)
 static int xr_graphics_eye_begin(byte i) {
-    xr_eye* eye = &xr_eyes[i];
+    xr_eye* eye = &xr_eyes[i == xr_eyes_both ? 0 : i];
     if (!xr_swapchain_acquire(eye)) {
         return 0;
     }
@@ -163,7 +166,12 @@ static int xr_graphics_eye_begin(byte i) {
     return 1;
 }
 
+// the last eye ends the backend's frame: nothing is presented in a headset (no window), its next frame in flight
+//  then, so its rings and descriptor pools are freed as they are on a desktop (they filled up)
 static void xr_graphics_eye_end(byte i) {
     vulkan_external_submit();
-    xr_swapchain_release(&xr_eyes[i]);
+    xr_swapchain_release(&xr_eyes[i == xr_eyes_both ? 0 : i]);
+    if (i) {
+        vulkan_frame_finish();
+    }
 }

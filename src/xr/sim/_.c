@@ -240,6 +240,33 @@ static void xr_sim_eye_end(ecs* world, byte eye) {
         }
     }
 }
+#elif defined(zox_vulkan)
+// multiview on vulkan: as gl's, its 2 layer target and copies (graphics/vulkan/fun/views.c)
+static int2 xr_sim_eye_size(ecs* world) {
+    const int2 window = zox_valid(main_app) && zox_has(main_app, WindowSize) ? zox_getv(main_app, WindowSize) : int2_zero;
+    return (int2) { window.x / 2, window.y };
+}
+
+static byte xr_sim_eye_begin(ecs* world, byte eye) {
+    (void) eye;
+    if (zox_gpu_multiview) {
+        vulkan_bind_external_target(vulkan_sim_views(xr_sim_eye_size(world)));
+    }
+    return 1;
+}
+
+static void xr_sim_eye_end(ecs* world, byte eye) {
+    if (!zox_gpu_multiview) {
+        return;
+    }
+    vulkan_external_submit();
+    const int2 size = xr_sim_eye_size(world);
+    for (byte i = 0; i < 2; i++) {
+        if (eye == xr_eyes_both || eye == i) {
+            vulkan_sim_views_copy(eye == xr_eyes_both ? i : 0, (int2) { i * size.x, 0 });
+        }
+    }
+}
 #else
 static byte xr_sim_eye_begin(ecs* world, byte eye) {
     (void) world;

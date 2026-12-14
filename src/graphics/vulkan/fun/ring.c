@@ -13,6 +13,23 @@ struct {
 } zox_tst_vulkan_fence_stats;
 #endif
 
+// the frame's command buffers and fence recording now (its part's)
+static inline uint vk_submit_slot() {
+    return vk_frame * vk_submits_max + vk_submit;
+}
+
+// the frame's submits so far waited on
+void vulkan_submits_wait() {
+    for (int i = 0; i < vk_submits_used[vk_frame]; i++) {
+        const uint slot = vk_frame * vk_submits_max + i;
+        vkWaitForFences(vk_device, 1, &vk_fences[slot], VK_TRUE, UINT64_MAX);
+        if (vk_fence_serial[slot] > vk_serial_done) {
+            vk_serial_done = vk_fence_serial[slot];
+        }
+    }
+    vk_submits_used[vk_frame] = 0;
+}
+
 void vulkan_frame_wait() {
     if (vk_frame_waited) {
         return;
@@ -20,16 +37,13 @@ void vulkan_frame_wait() {
 #ifdef zox_tests
     const double fence_begin = get_time_ms();
 #endif
-    vkWaitForFences(vk_device, 1, &vk_fences[vk_frame], VK_TRUE, UINT64_MAX);
+    vulkan_submits_wait();
 #ifdef zox_tests
     const double fence_ms = get_time_ms() - fence_begin;
     zox_tst_vulkan_fence_stats.count++;
     zox_tst_vulkan_fence_stats.total_ms += fence_ms;
     zox_tst_vulkan_fence_stats.max_ms = float_max(zox_tst_vulkan_fence_stats.max_ms, fence_ms);
 #endif
-    if (vk_fence_serial[vk_frame] > vk_serial_done) {
-        vk_serial_done = vk_fence_serial[vk_frame];
-    }
 #ifdef zox_tests
     const double garbage_begin = get_time_ms();
 #endif
@@ -145,7 +159,7 @@ VkDescriptorSet vulkan_allocate_set(VkDescriptorSetLayout layout) {
 // the frame's upload commands (copies into textures), begun on first use, submitted before the frame's
 VkCommandBuffer vulkan_upload_commands() {
     vulkan_frame_wait();
-    const VkCommandBuffer commands = vk_uploads[vk_frame];
+    const VkCommandBuffer commands = vk_uploads[vk_submit_slot()];
     if (!vk_uploading) {
         vkResetCommandBuffer(commands, 0);
         const VkCommandBufferBeginInfo begin = {

@@ -14,7 +14,7 @@ static inline byte* zox_gpu_read_screen(int2 size) {
         return NULL;
     }
     vulkan_target_frame_if_texture();
-    const VkCommandBuffer commands = vk_commands[vk_frame];
+    const VkCommandBuffer commands = vk_contexts[0].commands;
     const VkImage image = vk_images[vk_image];
     const uint width = vk_extent.width;
     const uint height = vk_extent.height;
@@ -51,8 +51,8 @@ static inline byte* zox_gpu_read_screen(int2 size) {
     barrier.newLayout = vk_final_layout;
     vkCmdPipelineBarrier(commands, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
         0, 0, NULL, 0, NULL, 1, &barrier);
-    vulkan_submit(0);
-    vkWaitForFences(vk_device, 1, &vk_fences[vk_frame], VK_TRUE, UINT64_MAX);
+    const VkFence fence = vulkan_submit(0);
+    vkWaitForFences(vk_device, 1, &fence, VK_TRUE, UINT64_MAX);
     vk_serial_done = vk_serial_submitted;
     byte* rgb = malloc((size_t) size.x * size.y * 3);
     const byte* rgba = NULL;

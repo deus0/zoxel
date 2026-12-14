@@ -97,7 +97,7 @@ VkPipeline vulkan_create_pipeline(const vk_program* program, const vk_pipeline_k
         .pColorBlendState = &blend,
         .pDynamicState = &dynamic,
         .layout = program->layout,
-        .renderPass = key->target ? vk_pass_texture_begin[key->target - 1] : vk_pass_clear,
+        .renderPass = key->views ? vk_pass_views : key->target ? vk_pass_texture_begin[key->target - 1] : vk_pass_clear,
     };
     VkPipeline pipeline = VK_NULL_HANDLE;
     vulkan_check(vkCreateGraphicsPipelines(vk_device, VK_NULL_HANDLE, 1, &info, NULL, &pipeline),
@@ -240,6 +240,7 @@ byte vulkan_draw_begin(byte topology, uint vertices, uint instances) {
     memset(&key, 0, sizeof(key));
     key.topology = topology;
     key.target = vk_target_texture;
+    key.views = vk_target_views;
     key.frame_format = vk_target_texture ? 0 : vk_color_format;
     key.blend = vk_ctx->blend;
     key.depth_test = vk_ctx->depth_test;

@@ -44,21 +44,19 @@ re-running every draw (~4ms cpu each). Multiview draws the world once, the gpu w
 - render cameras into textures (ui frames of 3D models) draw with the same programs: in a multiview run they'd
   need single view twins; none are drawn in a headset now
 
-## Vulkan (the flagship, later): what it needs
+## Vulkan
 
-The shaders and C are already shared: view.glsl reads the view through `zox_view_index`, the eye matrices are the
-RenderEyes block (a shared block by name, `zox_render_eyes_binding` 2, which vulkan's ubo slots bind as gl's do:
-vulkan/fun/ubo.c), and xr_render_views, the culling and the overlays don't know the backend. Still to do:
+The shaders and C are shared with gl: view.glsl reads the view through `zox_view_index`, the eye matrices are the
+RenderEyes block (vulkan/fun/ubo.c binds it as gl does); xr_render_views, the culling and the overlays don't know
+the backend. Vulkan's own parts:
 
-- **shaders** (vulkan/fun/shaders.c): with multiview on, `#extension GL_EXT_multiview : require`,
-  `#define zox_view_index gl_ViewIndex`, `#define zox_multiview` after its `#version 450`; no `num_views` layout
-  (Vulkan takes the view count from the render pass, not the shader)
-- **render pass**: the eye target's pass made with `VkRenderPassMultiviewCreateInfo` (viewMask and
-  correlationMask 0b11), its colour and depth image views 2D arrays of 2 layers; every pipeline drawn in it made
-  against that pass (a twin of each 3D pipeline, or one set while multiview is on)
-- **openxr/vulkan.c**: one swapchain of `arraySize` 2 (as init.c's GL one), its images' views 2 layer arrays, a
-  depth array to match, the external target (vulkan/fun/external.c) made multiview; frames.c already submits each
-  eye's layer (imageArrayIndex)
-- **per eye overlays**: a layer's own single view pass for eye_post and the lids (`zox_gpu_views_layer`), or both
-  drawn in the multiview pass picking the eye's angles by the view index
-- **startup**: `zox_gpu_multiview_start` for vulkan: the device's `multiview` feature (VkPhysicalDeviceMultiviewFeatures)
+- **shaders**: graphics/dat/multiview.c's header, `GL_EXT_multiview` and `zox_view_index gl_ViewIndex`, no
+  `num_views` layout (the render pass has the view count); draw programs (the gpu mesher's chunks) get it too
+- **startup** (device.c): `zox_gpu_multiview_start` checks VkPhysicalDeviceMultiviewFeatures, enables it
+- **passes** (external.c): a views pass (viewMask and correlationMask 0b11) beside each external pass, its targets'
+  views 2 layer arrays; a pipeline's key has `views`, made against that pass; their dependencies match the frame
+  pass's exactly (else pipelines aren't compatible)
+- **per eye overlays**: `zox_gpu_views_layer` binds a layer's own single view framebuffer, 2 the views one again
+- **openxr/vulkan.c**: one swapchain of 2 layers; the last eye ends the backend's frame (vulkan_frame_finish)
+- **simulator** (views.c): a 2 layer image drawn in one pass, each layer copied to its half of the window
+- tst xr_multiview passes on lavapipe, the head turned; on the headset it's off by default as gl's (--multiview)

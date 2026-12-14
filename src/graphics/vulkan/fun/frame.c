@@ -14,7 +14,7 @@ byte vulkan_create_frames() {
         .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
         .commandPool = vk_pool,
         .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
-        .commandBufferCount = vk_frames_max,
+        .commandBufferCount = vk_frames_max * vk_submits_max,
     };
     if (!vulkan_check(vkAllocateCommandBuffers(vk_device, &allocate, vk_commands), "vkAllocateCommandBuffers")
         || !vulkan_check(vkAllocateCommandBuffers(vk_device, &allocate, vk_uploads), "vkAllocateCommandBuffers"))
@@ -25,6 +25,8 @@ byte vulkan_create_frames() {
     const VkFenceCreateInfo fence = { .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO, .flags = VK_FENCE_CREATE_SIGNALED_BIT };
     for (int i = 0; i < vk_frames_max; i++) {
         vkCreateSemaphore(vk_device, &semaphore, NULL, &vk_acquired[i]);
+    }
+    for (int i = 0; i < vk_frames_max * vk_submits_max; i++) {
         vkCreateFence(vk_device, &fence, NULL, &vk_fences[i]);
     }
     return 1;
@@ -78,7 +80,7 @@ void vulkan_target_frame(VkRenderPass pass);
 // the pass carrying on the bound target's drawing (after secondaries, a compute dispatch): the frame's, a render
 //  texture's, or an external target's (its image kept in the layout its owner takes back)
 static inline VkRenderPass vulkan_target_load_pass() {
-    return vk_target_external ? vk_pass_external_load : vk_target_texture ? vk_pass_texture_load[vk_target_texture - 1] : vk_pass_load;
+    return vk_target_views ? vk_pass_views_load : vk_target_external ? vk_pass_external_load : vk_target_texture ? vk_pass_texture_load[vk_target_texture - 1] : vk_pass_load;
 }
 
 // a render texture left bound: its pass ended, the frame's image the target again
@@ -103,7 +105,7 @@ byte vulkan_frame_begin() {
             return 0;
         }
     }
-    const VkCommandBuffer commands = vk_commands[vk_frame];
+    const VkCommandBuffer commands = vk_commands[vk_submit_slot()];
     vkResetCommandBuffer(commands, 0);
     const VkCommandBufferBeginInfo begin = {
         .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
@@ -113,6 +115,7 @@ byte vulkan_frame_begin() {
     vk_fbo_bound = 0;
     vk_target_texture = 0;
     vk_target_external = 0;
+    vk_target_views = 0;
     vk_target_framebuffer = vk_framebuffers[vk_image];
     vk_target_extent = vk_extent;
     vulkan_pass_begin(commands, vk_submitted ? vk_pass_load : vk_pass_clear, VK_SUBPASS_CONTENTS_INLINE);
@@ -124,9 +127,11 @@ byte vulkan_frame_begin() {
 }
 
 // submits what's recorded (the pass already ended), after the uploads: the frame's first submit waits for its
-// image, the last signals the present
-void vulkan_submit(byte last) {
-    const VkCommandBuffer buffers[2] = { vk_uploads[vk_frame], vk_commands[vk_frame] };
+// image, the last signals the present; returns its fence, the next part recording apart (all its parts used: they're
+// waited, then reused)
+VkFence vulkan_submit(byte last) {
+    const uint slot = vk_submit_slot();
+    const VkCommandBuffer buffers[2] = { vk_uploads[slot], vk_commands[slot] };
     vkEndCommandBuffer(buffers[1]);
     if (vk_uploading) {
         vkEndCommandBuffer(buffers[0]);
@@ -144,12 +149,40 @@ void vulkan_submit(byte last) {
         .signalSemaphoreCount = signals,
         .pSignalSemaphores = &vk_rendered[vk_image],
     };
-    vkResetFences(vk_device, 1, &vk_fences[vk_frame]);
-    vulkan_check(vkQueueSubmit(vk_queue, 1, &submit, vk_fences[vk_frame]), "vkQueueSubmit");
-    vk_fence_serial[vk_frame] = ++vk_serial_submitted;
+    vkResetFences(vk_device, 1, &vk_fences[slot]);
+    vulkan_check(vkQueueSubmit(vk_queue, 1, &submit, vk_fences[slot]), "vkQueueSubmit");
+    vk_fence_serial[slot] = ++vk_serial_submitted;
     vk_uploading = 0;
     vk_recording = 0;
     vk_submitted = 1;
+    vk_submits_used[vk_frame] = vk_submit + 1;
+    vk_submit = (vk_submit + 1) % vk_submits_max;
+    if (!vk_submit) {
+        vulkan_submits_wait();
+    }
+    return vk_fences[slot];
+}
+
+// the next frame in flight recorded next
+static inline void vulkan_frame_next() {
+    vk_submitted = 0;
+    vk_submit = 0;
+    vk_frame = (vk_frame + 1) % vk_frames_max;
+    vk_frame_waited = 0;
+    vk_frames_presented++;
+}
+
+// the frame done with nothing presented (OpenXR's eyes, each submitted as drawn: xr/openxr/vulkan.c): what's left
+//  submitted, the next frame in flight's resources then (its fences waited before they're reused)
+void vulkan_frame_finish() {
+    if (vk_recording) {
+        vulkan_target_frame_if_texture();
+        vkCmdEndRenderPass(vk_contexts[0].commands);
+        vulkan_submit(1);
+    }
+    if (vk_submitted) {
+        vulkan_frame_next();
+    }
 }
 
 // submits and presents the frame (an empty one clears to vk_clear_color)
@@ -158,9 +191,8 @@ void vulkan_frame_end() {
         return;
     }
     vulkan_target_frame_if_texture();
-    vkCmdEndRenderPass(vk_commands[vk_frame]);
+    vkCmdEndRenderPass(vk_contexts[0].commands);
     vulkan_submit(1);
-    vk_submitted = 0;
     if (vk_surface) {
         const VkPresentInfoKHR present = {
             .sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
@@ -177,9 +209,7 @@ void vulkan_frame_end() {
             vulkan_check_extent();
         }
     }
-    vk_frame = (vk_frame + 1) % vk_frames_max;
-    vk_frame_waited = 0;
-    vk_frames_presented++;
+    vulkan_frame_next();
 }
 
 // clears a rect of the target (its depth only: depth_only), in gl's coordinates (from the bottom left)
@@ -236,6 +266,8 @@ static inline void zox_gpu_finish() {
 void vulkan_dispose_frames() {
     for (int i = 0; i < vk_frames_max; i++) {
         vkDestroySemaphore(vk_device, vk_acquired[i], NULL);
+    }
+    for (int i = 0; i < vk_frames_max * vk_submits_max; i++) {
         vkDestroyFence(vk_device, vk_fences[i], NULL);
     }
     vkDestroyCommandPool(vk_device, vk_pool, NULL);

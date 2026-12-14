@@ -91,7 +91,17 @@ guint zox_gpu_compute_program(const char* source) {
 
 // a draw program from gl sources (no #version), as zox_gpu_compile_shader and a material make one
 guint zox_gpu_draw_program(const char* vertex_source, const char* fragment_source) {
-    const guint2 shader = zox_gpu_compile_shader(vertex_source, fragment_source);
+    // multiview's header, as gl's (opengl/fun/compute.c): without it a chunk's zox_eye had no eye projection
+    char* sources[2];
+    const char* stages[2] = { vertex_source, fragment_source };
+    for (byte i = 0; i < 2; i++) {
+        sources[i] = malloc(strlen(zox_gpu_multiview_header()) + strlen(stages[i]) + 1);
+        strcpy(sources[i], zox_gpu_multiview_header());
+        strcat(sources[i], stages[i]);
+    }
+    const guint2 shader = zox_gpu_compile_shader(sources[0], sources[1]);
+    free(sources[0]);
+    free(sources[1]);
     if (!shader.x) {
         return 0;
     }
@@ -184,7 +194,7 @@ static inline byte zox_gpu_fence_done(ulong fence) {
     if (fence > vk_serial_submitted) {
         return 0;
     }
-    for (int f = 0; f < vk_frames_max; f++) {
+    for (int f = 0; f < vk_frames_max * vk_submits_max; f++) {
         if (vk_fence_serial[f] >= fence && vk_fences[f] && vkGetFenceStatus(vk_device, vk_fences[f]) == VK_SUCCESS) {
             if (vk_fence_serial[f] > vk_serial_done) {
                 vk_serial_done = vk_fence_serial[f];
@@ -261,8 +271,8 @@ byte zox_gpu_storage_read_many(const GpuStorageRead* reads, size_t count) {
                 vkCmdPipelineBarrier(commands, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_HOST_BIT,
                     0, 1, &after, 0, NULL, 0, NULL);
             }
-            vulkan_submit(0);
-            ready = vulkan_check(vkWaitForFences(vk_device, 1, &vk_fences[vk_frame], VK_TRUE, UINT64_MAX),
+            const VkFence fence = vulkan_submit(0);
+            ready = vulkan_check(vkWaitForFences(vk_device, 1, &fence, VK_TRUE, UINT64_MAX),
                 "wait for storage readback");
             if (ready) {
                 vk_serial_done = vk_serial_submitted;

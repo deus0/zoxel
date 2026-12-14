@@ -22,7 +22,7 @@ void dispose_shader_view() {
 char* shader_add_view(const char* source, byte fragment) {
     const char* view = shader_view_source ? shader_view_source : "";
     const byte views = zox_gpu_multiview && !fragment && strstr(source, "zox_eye(");
-    const char* stage = fragment ? "#define zox_fragment\n" : (views ? "layout(num_views = 2) in;\n" : "");
+    const char* stage = fragment ? "#define zox_fragment\n" : (views ? zox_gpu_multiview_vertex() : "");
     const char* line = "\n#line 1\n";
     char* output = malloc(strlen(stage) + strlen(view) + strlen(line) + strlen(source) + 1);
     if (!output) {

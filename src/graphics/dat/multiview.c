@@ -1,15 +1,35 @@
 // multiview (doc/plans/multiview.md): both XR eyes drawn in one pass, chosen once at startup before any shader
-//  compiles (opengl's zox_gpu_multiview_start: GL_OVR_multiview2), else each eye drawn alone
-byte zox_gpu_multiview_wanted = 0;  // asked for: a headset's GL eyes, or --multiview (the simulator)
-byte zox_gpu_multiview = 0;         // on: shaders pick their eye's matrix by gl_ViewID_OVR (view.glsl zox_eye)
+//  compiles (zox_gpu_multiview_start: opengl's GL_OVR_multiview2, vulkan's multiview feature), else each eye drawn alone
+byte zox_gpu_multiview_wanted = 0;  // asked for: a headset's eyes, or --multiview (the simulator)
+byte zox_gpu_multiview = 0;         // on: shaders pick their eye's matrix by the view drawn (view.glsl zox_eye)
 
-// before a shader's precision line (an #extension can't come after it): the extension and zox_multiview
+// before a shader's precision line (an #extension can't come after it): the extension and zox_multiview; vulkan's
+//  view index is gl_ViewIndex (GL_EXT_multiview)
 static inline const char* zox_gpu_multiview_header() {
-    return zox_gpu_multiview ? "#extension GL_OVR_multiview2 : require\n#define zox_multiview\n" : "";
+    if (!zox_gpu_multiview) {
+        return "";
+    }
+#ifdef zox_vulkan
+    return "#extension GL_EXT_multiview : require\n#define zox_view_index gl_ViewIndex\n#define zox_multiview\n";
+#else
+    return "#extension GL_OVR_multiview2 : require\n#define zox_multiview\n";
+#endif
+}
+
+// a vertex shader drawing both views says so on gl (its view count); vulkan's pass says it (its view mask)
+static inline const char* zox_gpu_multiview_vertex() {
+#ifdef zox_vulkan
+    return "";
+#else
+    return "layout(num_views = 2) in;\n";
+#endif
 }
 
 #if defined(zox_opengl) && !defined(zox_gles2) && !defined(zox_web)
     #define zox_multiview_gl    // its gl (graphics/opengl/fun/multiview.c): gles 3 and gl 3.3 up, not webgl
+#elif defined(zox_vulkan)
+void zox_gpu_multiview_start();         // graphics/vulkan/fun/device.c
+void zox_gpu_views_layer(byte layer);   // graphics/vulkan/fun/external.c
 #else
 static inline void zox_gpu_multiview_start() { }
 static inline void zox_gpu_views_layer(byte layer) { (void) layer; }

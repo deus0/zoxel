@@ -65,6 +65,38 @@ byte vulkan_pick_physical() {
     return 1;
 }
 
+// the multiview feature (vulkan 1.1, doc/plans/multiview.md: both XR eyes in one pass), multiview the features to
+//  enable it with
+static inline byte vulkan_multiview_supported(VkPhysicalDeviceMultiviewFeatures* multiview) {
+    VkPhysicalDeviceProperties properties;
+    vkGetPhysicalDeviceProperties(vk_physical, &properties);
+    const PFN_vkGetPhysicalDeviceFeatures2 get_features =
+        (PFN_vkGetPhysicalDeviceFeatures2) vkGetInstanceProcAddr(vk_instance, "vkGetPhysicalDeviceFeatures2");
+    if (properties.apiVersion < VK_API_VERSION_1_1 || !get_features) {
+        return 0;
+    }
+    VkPhysicalDeviceFeatures2 features = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, .pNext = multiview };
+    get_features(vk_physical, &features);
+    *multiview = (VkPhysicalDeviceMultiviewFeatures) {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_FEATURES,
+        .multiview = multiview->multiview,
+    };
+    return multiview->multiview;
+}
+
+// once, before any shader compiles: on if asked for (a headset, --multiview) and the device has it
+void zox_gpu_multiview_start() {
+    static byte started = 0;
+    if (started || !vk_device) {
+        return;
+    }
+    started = 1;
+    zox_gpu_multiview = zox_gpu_multiview_wanted && vk_multiview;
+    if (zox_gpu_multiview_wanted) {
+        zox_log("[multiview] %s", zox_gpu_multiview ? "on: both eyes in one pass" : "no multiview feature, each eye drawn alone");
+    }
+}
+
 byte vulkan_create_device() {
     if (!vulkan_pick_physical()) {
         return 0;
@@ -93,7 +125,10 @@ byte vulkan_create_device() {
     vkGetPhysicalDeviceProperties(vk_physical, &limits);
     zox_log("+ vulkan points: large [%i] size [%.1f to %.1f], wide lines [%i]", supported.largePoints,
         limits.limits.pointSizeRange[0], limits.limits.pointSizeRange[1], supported.wideLines);
+    VkPhysicalDeviceMultiviewFeatures multiview = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MULTIVIEW_FEATURES };
+    vk_multiview = vulkan_multiview_supported(&multiview);
     const VkDeviceCreateInfo info = {
+        .pNext = vk_multiview ? &multiview : NULL,
         .pEnabledFeatures = &features,
         .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
         .queueCreateInfoCount = 1,
@@ -133,12 +168,13 @@ int vulkan_host_memory_type(uint allowed) {
 }
 
 
-// an image of levels mips with its own memory, 0 if it couldn't
-byte vulkan_create_image_levels(
+// an image of levels mips and layers with its own memory, 0 if it couldn't
+byte vulkan_create_image_array(
     VkExtent2D extent,
     VkFormat format,
     VkImageUsageFlags usage,
     uint levels,
+    uint layers,
     VkImage* image,
     VkDeviceMemory* memory)
 {
@@ -148,7 +184,7 @@ byte vulkan_create_image_levels(
         .format = format,
         .extent = { extent.width, extent.height, 1 },
         .mipLevels = levels,
-        .arrayLayers = 1,
+        .arrayLayers = layers,
         .samples = VK_SAMPLE_COUNT_1_BIT,
         .tiling = VK_IMAGE_TILING_OPTIMAL,
         .usage = usage,
@@ -171,6 +207,12 @@ byte vulkan_create_image_levels(
     return 1;
 }
 
+byte vulkan_create_image_levels(VkExtent2D extent, VkFormat format, VkImageUsageFlags usage, uint levels, VkImage* image,
+    VkDeviceMemory* memory)
+{
+    return vulkan_create_image_array(extent, format, usage, levels, 1, image, memory);
+}
+
 // an image with its own memory, 0 if it couldn't
 byte vulkan_create_image(VkExtent2D extent, VkFormat format, VkImageUsageFlags usage, VkImage* image,
     VkDeviceMemory* memory)
@@ -186,6 +228,20 @@ VkImageView vulkan_create_view_levels(VkImage image, VkFormat format, VkImageAsp
         .viewType = VK_IMAGE_VIEW_TYPE_2D,
         .format = format,
         .subresourceRange = { aspect, 0, levels, 0, 1 },
+    };
+    VkImageView view = VK_NULL_HANDLE;
+    vulkan_check(vkCreateImageView(vk_device, &info, NULL, &view), "vkCreateImageView");
+    return view;
+}
+
+// a view of count layers from base, an array of them if more than one
+VkImageView vulkan_create_view_layers(VkImage image, VkFormat format, VkImageAspectFlags aspect, uint base, uint count) {
+    const VkImageViewCreateInfo info = {
+        .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+        .image = image,
+        .viewType = count > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D,
+        .format = format,
+        .subresourceRange = { aspect, 0, 1, base, count },
     };
     VkImageView view = VK_NULL_HANDLE;
     vulkan_check(vkCreateImageView(vk_device, &info, NULL, &view), "vkCreateImageView");

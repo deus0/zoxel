@@ -17,6 +17,7 @@
 #include "workers.c"
 #include "targets.c"
 #include "external.c"
+#include "views.c"
 #include "compute.c"
 #include "init.c"
 #include "todo.c"

@@ -1,8 +1,10 @@
 // tst: xr_multiview, both eyes drawn in one pass (multiview, doc/plans/multiview.md) against each eye drawn alone by
 //  the same shaders (xr_views_per_eye, the per eye path): the simulator's window the same, near enough pixel for pixel
 //  - the world as xr_sim_eyes stands in it, the vignette on (each eye's post processing on its own layer)
+//  - the head turned and tipped (xr_script_head_euler) once the world settles
 //  - its setup asks for multiview: it needs GL_OVR_multiview2 (mesa's llvmpipe has it)
 #define zox_tst_xr_mv_wait 4    // frames drawn after a switch before its shot
+#define zox_tst_xr_mv_settle 90 // frames more after the head turns
 int zox_tst_xr_mv_stage = 0;    // 0 the world settling, 1 each eye alone, 2 both in one pass, 3 done
 int zox_tst_xr_mv_frames = 0;
 
@@ -21,6 +23,10 @@ byte zox_tst_xr_multiview_ready(ecs* world) {
             return 0;
         }
         zox_tst_xr_mv_stage = 1;
+        // the head turned and tipped: on a headset multiview's world moved with the head (an eye's matrices
+        //  wrong only once it turns), the passes must still match; the uis that follow the head settled first
+        xr_script_head_euler = (float3) { -0.3f, 0.5f, 0.15f };
+        zox_tst_xr_mv_frames = -zox_tst_xr_mv_settle;
     }
     zox_setv(xr_camera, CameraVignette, 1);
     zox_tst_waiting = "the two shots";

@@ -8,6 +8,9 @@
 //    the frame's final layout, not the one OpenXR takes back
 //  - vulkan_external_submit after drawing one: its commands queued before the other api lets go of the image
 //    (xrReleaseSwapchainImage), the frame carries on after (vk_pass_load)
+//  - views (multiview, doc/plans/multiview.md): a 2 layer image, both layers drawn by one pass (vk_pass_views, its
+//    view mask both, its pipelines its own: vk_pipeline_key's views), or a layer alone (zox_gpu_views_layer: an
+//    eye's post processing and lids, by the frame's pipelines in vk_pass_external_load)
 #define vk_external_targets_max 32
 
 typedef struct {
@@ -17,12 +20,17 @@ typedef struct {
     VkImageView depth_view;
     VkFramebuffer framebuffer;
     VkExtent2D extent;
+    byte views;                     // 2 layers, its framebuffer vk_pass_views'
+    VkImageView layer_views[4];     // views: each layer's colour, then each layer's depth
+    VkFramebuffer layers[2];        // views: each layer's alone, vk_pass_external_load's
 } vk_external_target;
 
 vk_external_target vk_external_targets[vk_external_targets_max];
 uint vk_external_targets_count = 0;
+uint vk_external_bound = 0;         // the target drawn now
 
-static inline VkRenderPass vulkan_create_external_pass(VkFormat format, byte begin) {
+// an external target's pass: begin clears its depth, else it carries on; views draws both layers at once
+static inline VkRenderPass vulkan_create_external_pass(VkFormat format, byte begin, byte views) {
     const VkAttachmentDescription attachments[2] = {
         {
             .format = format,
@@ -56,14 +64,25 @@ static inline VkRenderPass vulkan_create_external_pass(VkFormat format, byte beg
     const VkSubpassDependency dependency = {
         .srcSubpass = VK_SUBPASS_EXTERNAL,
         .dstSubpass = 0,
-        .srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT,
+        .srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT
+            | VK_PIPELINE_STAGE_TRANSFER_BIT,
         .dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
-        .srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+        .srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT
+            | VK_ACCESS_TRANSFER_READ_BIT,
         .dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT
             | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
     };
+    const uint mask = 3;    // both views, drawn together
+    const VkRenderPassMultiviewCreateInfo multiview = {
+        .sType = VK_STRUCTURE_TYPE_RENDER_PASS_MULTIVIEW_CREATE_INFO,
+        .subpassCount = 1,
+        .pViewMasks = &mask,
+        .correlationMaskCount = 1,
+        .pCorrelationMasks = &mask,
+    };
     const VkRenderPassCreateInfo info = {
         .sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
+        .pNext = views ? &multiview : NULL,
         .attachmentCount = 2,
         .pAttachments = attachments,
         .subpassCount = 1,
@@ -76,44 +95,84 @@ static inline VkRenderPass vulkan_create_external_pass(VkFormat format, byte beg
     return pass;
 }
 
-// a target drawing into image (format, size), its id (1 up), 0 if it couldn't be made
-uint vulkan_external_target(VkImage image, VkFormat format, int2 size) {
-    if (vk_external_targets_count >= vk_external_targets_max || !vk_device) {
-        return 0;
-    }
+// the passes, made at the first target (their format the targets')
+static inline byte vulkan_external_passes(VkFormat format) {
     if (!vk_depth_format) {
         vk_depth_format = vulkan_pick_depth_format();
     }
     if (!vk_pass_external) {
-        vk_pass_external = vulkan_create_external_pass(format, 1);
-        vk_pass_external_load = vulkan_create_external_pass(format, 0);
-        if (!vk_pass_external || !vk_pass_external_load) {
+        vk_pass_external = vulkan_create_external_pass(format, 1, 0);
+        vk_pass_external_load = vulkan_create_external_pass(format, 0, 0);
+    }
+    if (zox_gpu_multiview && !vk_pass_views) {
+        vk_pass_views = vulkan_create_external_pass(format, 1, 1);
+        vk_pass_views_load = vulkan_create_external_pass(format, 0, 1);
+    }
+    return vk_pass_external && vk_pass_external_load && (!zox_gpu_multiview || (vk_pass_views && vk_pass_views_load));
+}
+
+static inline VkFramebuffer vulkan_external_framebuffer(VkRenderPass pass, VkImageView color, VkImageView depth,
+    VkExtent2D extent)
+{
+    const VkImageView attachments[2] = { color, depth };
+    const VkFramebufferCreateInfo info = {
+        .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
+        .renderPass = pass,
+        .attachmentCount = 2,
+        .pAttachments = attachments,
+        .width = extent.width,
+        .height = extent.height,
+        .layers = 1,
+    };
+    VkFramebuffer framebuffer = VK_NULL_HANDLE;
+    vulkan_check(vkCreateFramebuffer(vk_device, &info, NULL, &framebuffer), "vkCreateFramebuffer (external)");
+    return framebuffer;
+}
+
+// views: each layer's own views and framebuffer
+static inline byte vulkan_external_layers(vk_external_target* target, VkImage image, VkFormat format) {
+    for (byte i = 0; i < 2; i++) {
+        target->layer_views[i] = vulkan_create_view_layers(image, format, VK_IMAGE_ASPECT_COLOR_BIT, i, 1);
+        target->layer_views[2 + i] = vulkan_create_view_layers(target->depth, vk_depth_format, VK_IMAGE_ASPECT_DEPTH_BIT, i, 1);
+        target->layers[i] = vulkan_external_framebuffer(vk_pass_external_load, target->layer_views[i],
+            target->layer_views[2 + i], target->extent);
+        if (!target->layers[i]) {
             return 0;
         }
     }
+    return 1;
+}
+
+// a target drawing into image (format, size; views: its 2 layers, multiview), its id (1 up), 0 if it couldn't be made
+uint vulkan_external_target(VkImage image, VkFormat format, int2 size, byte views) {
+    if (vk_external_targets_count >= vk_external_targets_max || !vk_device || !vulkan_external_passes(format)) {
+        return 0;
+    }
     vk_external_target* target = &vk_external_targets[vk_external_targets_count];
-    *target = (vk_external_target) { .extent = { size.x, size.y } };
-    if (!vulkan_create_image(target->extent, vk_depth_format, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
-        &target->depth, &target->depth_memory))
+    *target = (vk_external_target) { .extent = { size.x, size.y }, .views = views };
+    const uint layers = views ? 2 : 1;
+    if (!vulkan_create_image_array(target->extent, vk_depth_format, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, 1,
+        layers, &target->depth, &target->depth_memory))
     {
         return 0;
     }
-    target->view = vulkan_create_view(image, format, VK_IMAGE_ASPECT_COLOR_BIT);
-    target->depth_view = vulkan_create_view(target->depth, vk_depth_format, VK_IMAGE_ASPECT_DEPTH_BIT);
-    const VkImageView attachments[2] = { target->view, target->depth_view };
-    const VkFramebufferCreateInfo info = {
-        .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
-        .renderPass = vk_pass_external,
-        .attachmentCount = 2,
-        .pAttachments = attachments,
-        .width = target->extent.width,
-        .height = target->extent.height,
-        .layers = 1,
-    };
-    if (!vulkan_check(vkCreateFramebuffer(vk_device, &info, NULL, &target->framebuffer), "vkCreateFramebuffer (external)")) {
+    target->view = vulkan_create_view_layers(image, format, VK_IMAGE_ASPECT_COLOR_BIT, 0, layers);
+    target->depth_view = vulkan_create_view_layers(target->depth, vk_depth_format, VK_IMAGE_ASPECT_DEPTH_BIT, 0, layers);
+    target->framebuffer = vulkan_external_framebuffer(views ? vk_pass_views : vk_pass_external, target->view,
+        target->depth_view, target->extent);
+    if (!target->framebuffer || (views && !vulkan_external_layers(target, image, format))) {
         return 0;
     }
     return ++vk_external_targets_count;
+}
+
+// draws go into the bound target from here: its framebuffer and pass (views: both layers, or layer alone)
+static inline void vulkan_external_pass(VkFramebuffer framebuffer, VkRenderPass pass, byte views) {
+    vk_target_views = views;
+    vk_target_framebuffer = framebuffer;
+    vulkan_pass_begin(vk_contexts[0].commands, pass, VK_SUBPASS_CONTENTS_INLINE);
+    vk_contexts[0].pipeline_bound = VK_NULL_HANDLE;
+    vk_contexts[0].dynamic_dirty = 1;
 }
 
 // draws go into the external target until vulkan_external_submit
@@ -126,11 +185,23 @@ void vulkan_bind_external_target(uint id) {
     vk_fbo_bound = 0;
     vk_target_texture = 0;
     vk_target_external = 1;
-    vk_target_framebuffer = target->framebuffer;
+    vk_external_bound = id;
     vk_target_extent = target->extent;
-    vulkan_pass_begin(vk_contexts[0].commands, vk_pass_external, VK_SUBPASS_CONTENTS_INLINE);
-    vk_contexts[0].pipeline_bound = VK_NULL_HANDLE;
-    vk_contexts[0].dynamic_dirty = 1;
+    vulkan_external_pass(target->framebuffer, target->views ? vk_pass_views : vk_pass_external, target->views);
+}
+
+// a views target's layer alone (an eye's overlays), or both again (layer 2): its pass carried on
+void zox_gpu_views_layer(byte layer) {
+    const vk_external_target* target = vk_external_bound ? &vk_external_targets[vk_external_bound - 1] : NULL;
+    if (!target || !target->views || !vk_recording || !vk_target_external) {
+        return;
+    }
+    vkCmdEndRenderPass(vk_contexts[0].commands);
+    if (layer < 2) {
+        vulkan_external_pass(target->layers[layer], vk_pass_external_load, 0);
+    } else {
+        vulkan_external_pass(target->framebuffer, vk_pass_views_load, 1);
+    }
 }
 
 // what's drawn so far submitted (the external target's pass ended): it may be let go of now; draws after begin the
@@ -142,6 +213,15 @@ void vulkan_external_submit() {
     vkCmdEndRenderPass(vk_contexts[0].commands);
     vulkan_submit(0);
     vk_target_external = 0;
+    vk_target_views = 0;
+    vk_external_bound = 0;
+}
+
+static inline void vulkan_destroy_pass(VkRenderPass* pass) {
+    if (*pass) {
+        vkDestroyRenderPass(vk_device, *pass, NULL);
+        *pass = VK_NULL_HANDLE;
+    }
 }
 
 void vulkan_dispose_external_targets() {
@@ -150,14 +230,19 @@ void vulkan_dispose_external_targets() {
         vkDestroyFramebuffer(vk_device, target->framebuffer, NULL);
         vkDestroyImageView(vk_device, target->view, NULL);
         vkDestroyImageView(vk_device, target->depth_view, NULL);
+        for (byte j = 0; j < 4 && target->views; j++) {
+            vkDestroyImageView(vk_device, target->layer_views[j], NULL);
+        }
+        for (byte j = 0; j < 2 && target->views; j++) {
+            vkDestroyFramebuffer(vk_device, target->layers[j], NULL);
+        }
         vkDestroyImage(vk_device, target->depth, NULL);
         vkFreeMemory(vk_device, target->depth_memory, NULL);
     }
     vk_external_targets_count = 0;
-    if (vk_pass_external) {
-        vkDestroyRenderPass(vk_device, vk_pass_external, NULL);
-        vkDestroyRenderPass(vk_device, vk_pass_external_load, NULL);
-        vk_pass_external = VK_NULL_HANDLE;
-        vk_pass_external_load = VK_NULL_HANDLE;
-    }
+    vk_external_bound = 0;
+    vulkan_destroy_pass(&vk_pass_external);
+    vulkan_destroy_pass(&vk_pass_external_load);
+    vulkan_destroy_pass(&vk_pass_views);
+    vulkan_destroy_pass(&vk_pass_views_load);
 }
