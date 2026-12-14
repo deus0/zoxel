@@ -223,6 +223,12 @@ it, an Update variant tag the update systems read as a [none] term)
 - Cost: a table lookup to get a voxel's entity, instead of the octree walk
 - History: links used a table before and were moved into the octree, as the table had speed issues. Benchmark (stress test) before trying again
 
+**Shared chunk data by hash (idea, 2026-12-14)**
+- chunks (and tunk maps) with the same contents share one copy, found by a hash of their data (a flat field, a sky
+  chunk, an ocean's), instead of each its own: less memory and generation
+- needs its own heavy testing (edits copy on write, hash collisions checked) and perf checks; it changes saving and
+  loading too (io: a shared copy saved once, or each chunk its own)
+
 ### Cleanup
 
 - Settings and tuning values as entities, not c globals (2026-11-27): i.e. the sun's defaults (sun_day_length,
