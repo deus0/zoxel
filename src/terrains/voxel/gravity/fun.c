@@ -37,9 +37,8 @@ static void gravity_sources_node(const gravity_source_search* search, const Acti
     const ActiveOctree* kids = get_children_ActiveOctree(node);
     if (kids) {
         for (byte i = 0; i < octree_length; i++) {
-            const byte3 o = octree_positions[i];
             gravity_sources_node(search, &kids[i], node_depth + 1,
-                (byte3) { position.x * 2 + o.x, position.y * 2 + o.y, position.z * 2 + o.z });
+                octree_child_position(position, i));
         }
         return;
     }

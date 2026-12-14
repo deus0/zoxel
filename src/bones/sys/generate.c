@@ -59,9 +59,8 @@ static inline void bone_parts_fill(byte* grid, int length, const CombineBones* t
     if (depth < target && has_children_BoneNode(node)) {
         const BoneNode* kids = get_children_BoneNode(node);
         for (byte i = 0; i < octree_length; i++) {
-            const byte3 o = octree_positions[i];
             bone_parts_fill(grid, length, table, &kids[i], depth + 1, target,
-                (int3) { position.x * 2 + o.x, position.y * 2 + o.y, position.z * 2 + o.z });
+                octree_child_position_int3(position, i));
         }
         return;
     }

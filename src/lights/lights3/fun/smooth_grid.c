@@ -66,14 +66,13 @@ static inline void smooth_surface_light_leaves(
     const void* children = octree_children(node, type_offset);
     if (children) {
         for (byte i = 0; i < octree_length; i++) {
-            const byte3 o = octree_positions[i];
             smooth_surface_light_leaves(octree_child((void*) children, i, stride), stride, type_offset, depth + 1,
-                (byte3) { position.x * 2 + o.x, position.y * 2 + o.y, position.z * 2 + o.z }, chunk, voxels,
+                octree_child_position(position, i), chunk, voxels,
                 voxels_locks, sum, weight);
         }
         return;
     }
-    const byte light = *(const byte*)((const char*) node + octree_value_offset);
+    const byte light = octree_value(node);
     if (light <= darklight || smooth_surface_voxel(voxels, voxels_locks, chunk, position, depth, sbyte3_zero)) {
         return;
     }
@@ -97,7 +96,7 @@ static inline byte smooth_surface_light_node(
     spinlock** voxels_locks)
 {
     if (!octree_children(node, type_offset)) {
-        return *(const byte*)((const char*) node + octree_value_offset);
+        return octree_value(node);
     }
     uint sum = 0, weight = 0;
     smooth_surface_light_leaves(node, stride, type_offset, depth, position, chunk, voxels, voxels_locks, &sum, &weight);
@@ -150,9 +149,8 @@ static inline void smooth_grid_surface_fill(
             return;
         }
         for (byte i = 0; i < octree_length; i++) {
-            const byte3 o = octree_positions[i];
             smooth_grid_surface_fill(octree_child((void*) children, i, stride), stride, type_offset, depth + 1, target,
-                (byte3) { position.x * 2 + o.x, position.y * 2 + o.y, position.z * 2 + o.z }, chunk, origin, grid,
+                octree_child_position(position, i), chunk, origin, grid,
                 length, voxels, voxels_locks);
         }
         return;

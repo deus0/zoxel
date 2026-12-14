@@ -45,8 +45,7 @@ static void vox_gpu_fill(const VoxelNode* node, const byte* materials, byte kind
     if (depth < target && has_children_VoxelNode(node)) {
         const VoxelNode* kids = get_children_VoxelNode(node);
         for (byte i = 0; i < octree_length; i++) {
-            const byte3 o = octree_positions[i];
-            vox_gpu_fill(&kids[i], materials, kind, depth + 1, target, (int3) { p.x * 2 + o.x, p.y * 2 + o.y, p.z * 2 + o.z },
+            vox_gpu_fill(&kids[i], materials, kind, depth + 1, target, octree_child_position_int3(p, i),
                 voxels, sides, length);
         }
         return;

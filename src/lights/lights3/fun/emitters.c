@@ -98,9 +98,8 @@ static void emitters_light_node(const VoxelNode* node, const BlockDatas* datas, 
     const VoxelNode* kids = node_depth < depth ? get_children_VoxelNode(node) : NULL;
     if (kids) {
         for (byte i = 0; i < octree_length; i++) {
-            const byte3 o = octree_positions[i];
             emitters_light_node(&kids[i], datas, node_depth + 1, depth,
-                (byte3) { position.x * 2 + o.x, position.y * 2 + o.y, position.z * 2 + o.z },
+                octree_child_position(position, i),
                 emission, emission_offset, own, sides, count);
         }
         return;
