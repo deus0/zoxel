@@ -109,7 +109,10 @@ entity zox_tst_ui_fixture_canvas(ecs* world) {
     static byte clicked, cleared;
     static int click_step, settle;
     if (!zox_valid(dbg_player) || !zox_valid(main_app) || !files_are_ready(world, main_app)) {
-        zox_tst_waiting = "the UI fixture player and assets";
+        static char waiting_assets[96];
+        snprintf(waiting_assets, sizeof(waiting_assets), "the UI fixture player [%i] app [%i] and assets [%i]",
+            zox_valid(dbg_player), zox_valid(main_app), zox_valid(main_app) && files_are_ready(world, main_app));
+        zox_tst_waiting = waiting_assets;
         return 0;
     }
     const entity canvas = zox_valid(dbg_player) ? zox_get_link(world, dbg_player, CanvasLink) : 0;

@@ -4,8 +4,8 @@
 //  - its gamepad's selection goes into it (it has no window of its own open), A on its first button (Wander) resumes
 //    the game for both, the shared canvas gone
 //  - paused both players link the shared canvas too (CanvasLink, many): their first link is still their own canvas
-//  - a player's links' order is flecs': by the whole id, its generation in the top bits, so a recycled low id sorts
-//    last; the shared canvas sorts first only when their own has a newer generation (a later game's): logged
+//  - a player's links' order is flecs': link targets are pairs, sorted by the target's index (a pair drops its
+//    generation), so which canvas sorts first is logged, not relied on
 //  - each player's own canvas darkens paused and fades back resumed (the fades went to the shared canvas: one stayed dark)
 //  - a screenshot paused: tst/coop_pause.bmp
 //  - run: bash bsh/tst.sh coop_pause
@@ -132,8 +132,7 @@ void zox_tst_coop_pause_check(ecs* world) {
     zox_tst_check(zox_tst_cp_selected, "the second player's gamepad didn't select in the shared pause menu");
     zox_tst_check(zox_tst_cp_resumed, "A on Wander didn't resume the game");
     zox_log("[tst] coop_pause: shared canvas [%lu], player 1's own [%lu]", zox_tst_cp_shared_id, zox_tst_cp_own_id);
-    // flecs keeps a link's targets sorted by the whole id (generation first): a first game's own canvas sorts before
-    //  the shared one; a later game's (a newer generation) can sort after it, the order own_first can't test here
+    // flecs keeps a link's targets as pairs sorted by the target's index (no generation): which sorts first is logged
     zox_log("[tst] coop_pause: the shared canvas sorts [%s] player 1's own", zox_tst_cp_shared_id < zox_tst_cp_own_id ?
         "before" : "after");
     for (byte i = 0; i < 2; i++) {
