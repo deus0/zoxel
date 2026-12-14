@@ -88,6 +88,8 @@ Bugs:
   (block placement lag, doc/engine/experiments.md)
 - the streamer keeps its chunk until it's half a block past the edge (its own margin, in the streamer's position
   system), so walking along an edge doesn't step the stream back and forth
+- perf test perf_stream_edge: the body walked back and forth over a chunk edge at far 10, logs the slowest frame,
+  frames to settle and meshes rebuilt per step (1 step with the margin, not one each way); on desktop and the Quest
 
 ## Vulkan XR (Vulkan is the flagship)
 
