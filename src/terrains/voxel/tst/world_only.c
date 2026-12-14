@@ -133,6 +133,17 @@ static entity zox_tst_world_spawn(ecs* world) {
     const entity chest = zox_tst_world_model(world, biome, zox_id(BlockChest), block_graph_chest, int3_single(1), 0,
         (color) { 110, 75, 45, 255 });
     zox_add(chest, BlockFacing);
+    // a home's table, table lamp and window, as the game's (spawn_home_block): facing their placer, light passing them
+    const entity table = zox_tst_world_model(world, biome, zox_id(BlockTable), block_graph_table, int3_single(1), 0,
+        (color) { 110, 75, 45, 255 });
+    const entity table_lamp = zox_tst_world_model(world, biome, zox_id(BlockTableLamp), block_graph_table_lamp,
+        int3_single(1), 0, (color) { 70, 65, 60, 255 });
+    zox_setv(table_lamp, BlockLight, 200);
+    const entity window = zox_tst_world_model(world, biome, zox_id(BlockWindow), block_graph_window, int3_single(1), 0,
+        (color) { 110, 75, 45, 255 });
+    zox_add(table, BlockFacing);
+    zox_add(table_lamp, BlockFacing);
+    zox_add(window, BlockFacing);
     const entity second = zox_ins(world, prefab_biome);
     zox_set_parent(world, second, zox_tst_world_realm);
     zox_link(world, second, RealmLink, zox_tst_world_realm);

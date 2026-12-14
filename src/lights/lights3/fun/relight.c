@@ -58,7 +58,7 @@ void chunk_relight_from_neighbors(ecs* world, entity chunk) {
     // sunlight from above: the chunk above's bottom row, at its own depth (the beam converts)
     const entity above = neighbors->value[direction_up];
     SunlightQueue* sunlight_queue = zox_getm(chunk, SunlightQueue);
-    if (zox_valid(above) && zox_has(above, LightOctree)) {
+    if (zox_valid(above) && zox_has(above, LightOctree) && !chunk_unmade(world, above)) {
         const LightOctree* lights = zox_get(above, LightOctree);
         const byte their_depth = zox_getv(above, NodeDepth);
         const int their_length = octree_size(their_depth);
@@ -95,7 +95,7 @@ void chunk_relight_from_neighbors(ecs* world, entity chunk) {
     for (byte d = 0; d < 6; d++) {
         const entity neighbor = neighbors->value[d];
         const LightOctree* lights = chunk_lights(world, neighbor, channel);
-        if (!lights || !zox_has(neighbor, NodeDepth)) {
+        if (!lights || !zox_has(neighbor, NodeDepth) || chunk_unmade(world, neighbor)) {
             continue;
         }
         const byte their_depth = zox_getv(neighbor, NodeDepth);

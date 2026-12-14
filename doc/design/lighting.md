@@ -11,3 +11,5 @@
     - So mana lines (like redstone) glows an eerie bluey white
 - Shadows (idk how this would work)
 - Move more processing to GPU for this
+- light inside is the simulation's: sky light through windows and doors, lamps and glowing blocks, never faked or
+  brightened to look right; a home with small windows is dim inside by day

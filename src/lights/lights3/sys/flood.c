@@ -199,6 +199,7 @@ void light_flood_system(iter* it) {
             world,
             neighbors,
             neighbor_voxels);
+        fetch_neighbors_unmade(world, neighbors, neighbor_voxels);
         fetch_neightbor_light_nodes(world, neighbors, neighbor_lights_of[zox_light_sky], zox_light_sky);
         fetch_neightbor_light_nodes(world, neighbors, neighbor_lights_of[zox_light_block], zox_light_block);
         fetch_neighbors_light_locks(

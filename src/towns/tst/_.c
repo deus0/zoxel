@@ -5,6 +5,7 @@
 #include "home_ground.c"
 #include "town_furniture.c"
 #include "home_furniture.c"
+#include "home_light.c"
 void zox_tsts_towns(ecs* world) {
     zox_tst_add("sea_level", zox_tst_sea_level_ready, zox_tst_sea_level_check, 120);
     zox_tst_set_setup("sea_level", zox_tst_sea_level_setup, 1);
@@ -24,4 +25,8 @@ void zox_tsts_towns(ecs* world) {
     zox_tst_set_setup("window_light", NULL, 1);
     zox_tst_add("home_furniture", zox_tst_home_furniture_ready, zox_tst_home_furniture_check, 30);
     zox_tst_set_setup("home_furniture", NULL, 1);
+    zox_tst_add("home_light", zox_tst_home_light_ready, zox_tst_home_light_check, 120);
+    zox_tst_set_setup("home_light", NULL, 1);
+    zox_tst_add("home_light_border", zox_tst_home_light_border_ready, zox_tst_home_light_border_check, 120);
+    zox_tst_set_setup("home_light_border", NULL, 1);
 }

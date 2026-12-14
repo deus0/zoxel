@@ -97,9 +97,7 @@ void light_beam_system(iter* it) {
             continue;
         }
         // NOTE: We wait for it to generate (its ground and water in), a beam through it before lit it as air
-        if (zox_has(e, GenerateChunk) && zox_getv(e, GenerateChunk) &&
-            zox_getv(e, GenerateChunk) < zox_generate_terrain_sunlight)
-        {
+        if (chunk_unmade(world, e)) {
             continue;
         }
         entity chunkd = neighbors->value[direction_down];

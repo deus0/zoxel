@@ -9,6 +9,26 @@ void fetch_neightbor_voxel_nodes(
     }
 }
 
+// a chunk still being made (GenerateChunk before its light stage): its voxels aren't all in, so no light goes into it,
+//  it's lit from its neighbours at its light stage (relight.c). Flooded through its air before its walls were written,
+//  light came back out round them: half a home lit inside, loading a game (tst home_light_border)
+static inline byte chunk_unmade(ecs* world, entity e) {
+    if (!zox_valid(e) || !zox_has(e, GenerateChunk)) {
+        return 0;
+    }
+    const byte stage = zox_getv(e, GenerateChunk);
+    return stage && stage < zox_generate_terrain_sunlight;
+}
+
+// neighbours still being made left out (their voxels NULL): a flood stops at them as at a chunk not there
+static inline void fetch_neighbors_unmade(ecs* world, const ChunkNeighbors* neighbors, const VoxelNode** nodes) {
+    for (int i = 0; i < 6; i++) {
+        if (chunk_unmade(world, neighbors->value[i])) {
+            nodes[i] = NULL;
+        }
+    }
+}
+
 // a chunk's lights of a channel (zox_light_sky, zox_light_block), NULL without
 static inline const LightOctree* chunk_lights(ecs* world, entity e, byte channel) {
     if (!zox_valid(e)) {

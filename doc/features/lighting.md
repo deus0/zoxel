@@ -41,7 +41,10 @@ edge (`fetch_neighbor_actives`).
   it).
 - **Flood** (sys/flood.c): a breadth first fill from a `LightQueue`. Each step goes to the 6 sides, minus
   `light_flood_decay` (air, plus water in a liquid). It stops at a voxel that `light_stops`, and only writes where it
-  makes a voxel brighter. A side past the chunk edge is queued on the neighbour chunk's queue.
+  makes a voxel brighter. A side past the chunk edge is queued on the neighbour chunk's queue, unless that chunk is
+  still being made (`chunk_unmade`: GenerateChunk before its light stage): light flooded through its air before its
+  walls were written came back out round them and stayed, half a home lit inside (tst home_light_border). It's lit
+  from its neighbours at its light stage instead, and gives them none before.
 - **Emitters** (fun/emitters.c, sys/emitters.c): a block with `BlockLight` (a glow stone) is solid, so it lights the
   air on its sides a step down. They light up when placed, when their chunk is generated or loaded
   (`GenerateEmitterLight`), and again when the dark passes them.
@@ -106,6 +109,7 @@ its chunk's or a neighbour's lights change (`block_vox_lights_system`):
 | `gpu_mesh_lights` | the gpu's corner lights against the cpu's |
 | `block_vox_light_sampling`, `block_vox_lights` | block vox brightness from its sides; brightness matches the lights round it |
 | `sealed_dark`, `sealed_dark_top` | a room walled in in sunlit air, at once, goes dark (its roof the top chunk's top row too) |
+| `home_light`, `home_light_border` | a generated home lit as built, the same saved and loaded; a sealed room across a chunk made later stays dark |
 | `glow_relight`, `glow_light`, `dig_light`, `water_light` | emitters relit after darkness, glow removal darkens a tunnel, digging and water dimming beams |
 
 `glow_light` uses the fixed-seed chunk3-parent fixture: an explicit solid shell seals its tunnel, with no player,
