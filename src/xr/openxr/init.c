@@ -178,7 +178,16 @@ static int xr_setup_swapchains() {
     }
     zox_log("[XR] Swapchain format: %lld", (long long) format);
     free(formats);
+    // multiview (doc/plans/multiview.md): one swapchain of 2 layer images, an eye a layer; its eyes must match
+    if (zox_gpu_multiview && !int2_equals(xr_eyes[0].image_size, xr_eyes[1].image_size)) {
+        zox_log("[XR] eyes of different sizes, each drawn alone");
+        zox_gpu_multiview = 0;
+    }
     for (int i = 0; i < 2; i++) {
+        if (i && zox_gpu_multiview) {
+            xr_eyes[1].swapchain = xr_eyes[0].swapchain;
+            break;
+        }
         XrSwapchainCreateInfo info = {
             .type = XR_TYPE_SWAPCHAIN_CREATE_INFO,
             .next = NULL,
@@ -192,7 +201,7 @@ static int xr_setup_swapchains() {
             .height =
                 xr_eyes[i].config.recommendedImageRectHeight,
             .faceCount = 1,
-            .arraySize = 1,
+            .arraySize = zox_gpu_multiview ? 2 : 1,
             .mipCount = 1
         };
         result = xrCreateSwapchain(

@@ -70,6 +70,7 @@ void import_rendering(ecs* world) {
     zox_on_add(gpu_dispose_rendering_event, [none] apps.GpuDispose);
     zox_on_add(gpu_restore_rendering_event, [none] apps.GpuRestore);
     zox_gpu_share_block("RenderView", zox_render_view_binding);
+    zox_gpu_share_block("RenderEyes", zox_render_eyes_binding);
     initialize_render_loop();
     // ecs defines
     zox_components_rendering(world);

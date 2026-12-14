@@ -11,14 +11,6 @@
 //      (--xr-sim, or a test's setup); neither, nothing runs
 //  - poses are in the tracking space (the room), a hand's or eye's
 
-// one eye this frame: in the head's space (the room's), its four angles, where it draws
-typedef struct {
-    float4x4 matrix;
-    float4 fov;
-    float2 viewport_position;
-    float2 viewport_size;
-} xr_eye_view;
-
 typedef struct {
     const char* name;
     // the frame's start: returns whether a frame began (a headset's paced by xrWaitFrame); running cleared when
@@ -35,12 +27,13 @@ typedef struct {
     float4 (*fingers)(ecs* world, byte hand);       // curled, 0 to 1: thumb, index, middle, ring and pinky (XrFingers)
     float (*delta)(ecs* world);                     // the frame's time step, the roam's
     byte (*should_render)(ecs* world);
-    byte (*eye_begin)(ecs* world, byte eye);        // binds the eye's image, returns whether it can draw
+    byte (*eye_begin)(ecs* world, byte eye);        // binds the eye's image (xr_eyes_both: both, multiview), returns whether it can draw
     void (*eye_end)(ecs* world, byte eye);
     void (*frame_end)(ecs* world);
     byte flip_y;                                    // its images read top down (a headset's swapchains)
 } xr_runtime;
 
+byte xr_views_per_eye = 0;  // multiview on, each eye drawn alone anyway (tst xr_multiview's reference)
 const xr_runtime* xr_runtime_now = NULL;
 static byte xr_runtime_frame_open = 0;
 extern byte zox_xr_sim;
@@ -157,7 +150,12 @@ void xr_render_system(iter* it) {
     xr_roam_update(world, xr_camera, move, turn, head_rotation, head_position, delta);
     if (runtime->should_render(world)) {
         const float4x4 body = xr_view_body;
-        for (byte i = 0; i < 2; i++) {
+        // both eyes in one pass (multiview, doc/plans/multiview.md), else each eye alone
+        if (zox_gpu_multiview && !xr_views_per_eye && runtime->eye_begin(world, xr_eyes_both)) {
+            xr_render_views(world, eyes, body, runtime->flip_y);
+            runtime->eye_end(world, xr_eyes_both);
+        }
+        for (byte i = 0; i < 2 && (!zox_gpu_multiview || xr_views_per_eye); i++) {
             if (!runtime->eye_begin(world, i)) {
                 continue;
             }

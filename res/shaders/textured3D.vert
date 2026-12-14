@@ -8,7 +8,7 @@ out vec2 uv;
 out vec3 vertex_color_frag;
 
 void main() {
-    gl_Position = mvp_matrix * vec4(vertex_position, 1);
+    gl_Position = zox_eye(mvp_matrix * vec4(vertex_position, 1));
     uv = vertex_uv;
     // its light: r the sky's, g blocks' (lights3/sys/build_smooth.c); a glowing face lit fully
     vec3 light = vertex_color.a > 0.0 ? vec3(1.0) : zox_light(vertex_color.r, vertex_color.g);

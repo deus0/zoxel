@@ -28,6 +28,6 @@ void main() {
     vec4 position_a = bone_skin(a, vec4(vertex_position, 1));
     vec4 position_b = bone_skin(b, vec4(vertex_position, 1));
     vec4 final_position = mix(position_a, position_b, bone_index.z);
-    gl_Position = mvp_matrix * final_position;
+    gl_Position = zox_eye(mvp_matrix * final_position);
     vertex_color_frag = paint_weights > 0.5 ? mix(bone_paint(a), bone_paint(b), bone_index.z) : vertex_color.rgb * (1.0 + vertex_color.a * GLOW) * zox_lit(brightness, block_brightness, vertex_color.a);
 }

@@ -20,6 +20,7 @@
  *    a standalone app (free roam among cubes), not part of the engine's build
  *  - plan: doc/plans/xr.md
  */
+#define xr_eyes_both 2      // a runtime's eye_begin and eye_end for both eyes in one pass (zox_gpu_multiview)
 #ifdef zox_xr
 #include "openxr/_.c"
 #endif
@@ -79,6 +80,8 @@ static void process_launch_xr(iter* it) {
 void import_xr(ecs* world) {
     zox_module(xr);
     spawn_launch_arg(world, zox_lookup(world, "xr"), "--xr-sim");
+    spawn_launch_arg(world, zox_lookup(world, "xr"), "--multiview");
+    spawn_launch_arg(world, zox_lookup(world, "xr"), "--no-multiview");
     zox_on_add(process_launch_xr, [none] args.ArgInvoke);
     zoxd_tag(XrController);
     zoxd_tag(SettingXRHeight);
@@ -101,6 +104,9 @@ void import_xr(ecs* world) {
     zox_huds3D = 1;
     xr_lower_graphics_defaults(world);
     xr_runtime_now = &xr_openxr_runtime;
+#ifndef zox_vulkan
+    zox_gpu_multiview_wanted = 1;   // both eyes in one pass (doc/plans/multiview.md), --no-multiview each alone
+#endif
     zox_module_dispose(module_dispose_xr);
 #endif
 }

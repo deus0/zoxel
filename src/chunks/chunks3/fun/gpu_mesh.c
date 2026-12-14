@@ -808,7 +808,7 @@ static const char* zox_gpu_mesh_textured_vertex_source =
 "flat out vec4 corner_blocks;\n"
 "flat out float glow;\n"
 "void main() {\n"
-"    gl_Position = mvp_matrix * vec4(vertex.xyz * transform.w, 1.0);\n"
+"    gl_Position = zox_eye(mvp_matrix * vec4(vertex.xyz * transform.w, 1.0));\n"
 "    uv = vertex_uv;\n"
 "    int voxel = int(vertex.w + 0.5) & 255;\n"
 "    glow = glows[voxel >> 2][voxel & 3];\n"

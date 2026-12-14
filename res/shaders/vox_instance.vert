@@ -18,6 +18,6 @@ void main() {
     model_matrix[0][3] = 0.0;
     float instance_block = model_matrix[1][3];    // blocks' light on it (BlockBrightness)
     model_matrix[1][3] = 0.0;
-    gl_Position = camera_matrix * (model_matrix * vec4(vertex_position, 1.0));
+    gl_Position = zox_eye(camera_matrix * (model_matrix * vec4(vertex_position, 1.0)));
     vertex_color_frag = vertex_color.rgb * (1.0 + vertex_color.a * GLOW) * zox_lit(instance_brightness, instance_block, vertex_color.a);
 }

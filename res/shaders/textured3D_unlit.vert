@@ -10,7 +10,7 @@ out vec2 local;     // its mesh's own plane (a 3D ui's, ui3D.frag's clip)
 out vec3 vertex_color_frag;
 
 void main() {
-    gl_Position = mvp_matrix * vec4(vertex_position, 1);
+    gl_Position = zox_eye(mvp_matrix * vec4(vertex_position, 1));
     uv = vertex_uv;
     local = vertex_position.xy;
     // a glowing face is lit fully (at night too), its glow how far past white

@@ -52,10 +52,38 @@ typedef struct {
 #define zox_render_view_binding 1
 guint render_view_ubo = 0;
 
+// multiview (doc/plans/multiview.md, zox_gpu_multiview): view.glsl's RenderEyes, each view's part of the camera
+//  - both eyes in one pass (render_views): render_camera_matrix the head's view, each eye's projection after it
+//  - else (one eye, a render texture) identity projections, the camera's own fog for both
+typedef struct {
+    float4x4 projections[2];    // the head's view to the eye's clip space
+    float4x4 clip_to_views[2];  // as RenderView's clip_to_view
+    float4 positions[2];        // the eye's place
+} RenderEyes;
+#define zox_render_eyes_binding 2
+guint render_eyes_ubo = 0;
+RenderEyes render_eyes;         // set before render_view_upload while render_views
+byte render_views = 0;          // both eyes drawing in one pass (xr_render_views)
+float4x4 render_cull_matrix;    // while render_views: a frustum holding both eyes
+
+// the frustum to cull by: the camera's, or one holding both eyes
+static inline float4x4 render_view_cull() {
+    return render_views ? render_cull_matrix : render_camera_matrix;
+}
+
+// clip space back to a point's offset from position (world axes), view_projection's
+static inline float4x4 render_clip_to_view(float3 position, float4x4 view_projection) {
+    return float4x4_inverse(float4x4_multiply(float4x4_position(position), view_projection));
+}
+
 // made before any material request is processed, again after a gpu restore
 void render_view_create() {
     render_view_ubo = zox_gpu_create_buffer();
     zox_gpu_ubo_initialize(render_view_ubo, zox_render_view_binding, sizeof(RenderView));
+    if (zox_gpu_multiview) {
+        render_eyes_ubo = zox_gpu_create_buffer();
+        zox_gpu_ubo_initialize(render_eyes_ubo, zox_render_eyes_binding, sizeof(RenderEyes));
+    }
     zox_gpu_ubo_reset();
 }
 
@@ -64,6 +92,25 @@ void render_view_dispose() {
         zox_gpu_dispose_buffer(render_view_ubo);
         render_view_ubo = 0;
     }
+    if (render_eyes_ubo) {
+        zox_gpu_dispose_buffer(render_eyes_ubo);
+        render_eyes_ubo = 0;
+    }
+}
+
+// the eyes' block: both eyes' (render_views), else this camera's alone in both
+static inline void render_eyes_upload(float4x4 clip_to_view) {
+    if (!render_eyes_ubo) {
+        return;
+    }
+    if (!render_views) {
+        for (byte i = 0; i < 2; i++) {
+            render_eyes.projections[i] = float4x4_identity;
+            render_eyes.clip_to_views[i] = clip_to_view;
+            render_eyes.positions[i] = float4_from_float3(render_camera_position, 1);
+        }
+    }
+    zox_gpu_ubo_set(render_eyes_ubo, sizeof(RenderEyes), &render_eyes);
 }
 
 // a camera starting to draw, its render_ values, viewport and target set: its view for every shader, its sky from
@@ -80,7 +127,7 @@ void render_view_upload(ecs* world, entity camera, float2 viewport_position, flo
     fog.y *= tint.y;
     fog.z *= tint.z;
     // the view projection with the camera at the origin, inverted: offsets stay small (mediump in the shaders)
-    const float4x4 relative = float4x4_multiply(float4x4_position(render_camera_position), render_camera_matrix);
+    const float4x4 clip_to_view = render_clip_to_view(render_camera_position, render_camera_matrix);
     const RenderView view = {
         fog,
         float4_from_float3(tint, 1),
@@ -88,10 +135,11 @@ void render_view_upload(ecs* world, entity camera, float2 viewport_position, flo
         float4_from_float3(sun_color, 1),
         float4_from_float3(render_camera_position, 1),
         zox_gpu_frag_viewport(viewport_position, viewport_size),
-        float4x4_inverse(relative),
+        clip_to_view,
         { render_face_view, render_face_grid, 0, 0 }
     };
     zox_gpu_ubo_set(render_view_ubo, sizeof(RenderView), &view);
+    render_eyes_upload(clip_to_view);
     zox_gpu_ubo_reset();
 }
 

@@ -1,6 +1,7 @@
 // tests: room scale (room.c), the simulator's (sim.c), its controllers on the 3D menus and into a game (menu.c); the shared maths are tested in cameras (cameras/tst/xr.c)
 //  - tst/cube.c, math.c, opengl.c, test_cubes.c are the standalone app's (bsh/android/build.sh --testxr), not these
 #include "sim.c"
+#include "multiview.c"
 #include "post.c"
 #include "eyes.c"
 #include "menu.c"
@@ -42,6 +43,7 @@ void zox_tsts_xr(ecs* world) {
     zox_tsts_xr_frustum(world);
 #ifndef zox_module_universe
     zox_tsts_xr_sim(world);
+    zox_tsts_xr_multiview(world);
     zox_tsts_xr_post(world);
     zox_tsts_xr_menu(world);
     zox_tsts_xr_menu_hands(world);
@@ -80,7 +82,7 @@ void zox_tsts_xr(ecs* world) {
     zox_tsts_xr_ui_over(world);
     static const char* app_tests[] = {
         "xr_actionbar", "xr_actions", "xr_hand_rays", "xr_billboards", "xr_door", "xr_door_down", "xr_grip", "xr_huds", "xr_look_down", "xr_menu", "xr_menu_hands",
-        "xr_options", "xr_pointing", "xr_reach", "xr_hand_point", "xr_hand_axes", "xr_hand_rest", "xr_ghost_hand", "xr_sim_eyes", "xr_post", "xr_stats", "xr_stick", "xr_talk", "xr_terminal", "xr_wall_lids", "xr_window_follow",
+        "xr_options", "xr_pointing", "xr_reach", "xr_hand_point", "xr_hand_axes", "xr_hand_rest", "xr_ghost_hand", "xr_sim_eyes", "xr_multiview", "xr_post", "xr_stats", "xr_stick", "xr_talk", "xr_terminal", "xr_wall_lids", "xr_window_follow",
         "xr_ui_over",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {

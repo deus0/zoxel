@@ -14,6 +14,28 @@ layout(std140) uniform RenderView {
     mediump vec4 face_view;     // the face view (x on, y its grid's unit in metres): zox_face_view
 };
 
+// the eye: a 3D vertex shader's clip position is zox_eye(its mvp times its vertex) (doc/plans/multiview.md)
+//  - multiview (both eyes in one pass): the mvp ends at the head (between the eyes), each view's eye projection
+//    after it, and the fog's clip_to_view and camera_position are the view's own (macros, after the block above)
+//  - else the mvp is the whole of it
+//  - zox_view_index: the view drawn, gl_ViewID_OVR (GL_OVR_multiview2); Vulkan's header would define it as
+//    gl_ViewIndex (GL_EXT_multiview), the rest the same
+#ifdef zox_multiview
+#ifndef zox_view_index
+#define zox_view_index gl_ViewID_OVR
+#endif
+layout(std140) uniform RenderEyes {
+    highp mat4 eye_projections[2];  // the head's view to each eye's clip space
+    highp mat4 eye_clip_to_views[2];
+    highp vec4 eye_positions[2];
+};
+#define zox_eye(p) (eye_projections[zox_view_index] * (p))
+#define clip_to_view eye_clip_to_views[zox_view_index]
+#define camera_position eye_positions[zox_view_index]
+#else
+#define zox_eye(p) (p)
+#endif
+
 const float FOG_BASE = 16.0;    // metres up: below it the fog is its thickest
 const float FOG_HEIGHT = 20.0;  // above that it halves each this much higher: hill tops and clouds fade less (clouds
                                 //  at 160m about 1/20th, as their own lighter fog was)

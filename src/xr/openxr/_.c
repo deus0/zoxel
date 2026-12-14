@@ -121,7 +121,7 @@ static void xr_end() {
     for (int i = 0; i < 2; i++) {
         free(xr_eyes[i].images);
         xr_eyes[i].images = NULL;
-        if (xr_eyes[i].swapchain != XR_NULL_HANDLE) {
+        if (xr_eyes[i].swapchain != XR_NULL_HANDLE && (!i || xr_eyes[1].swapchain != xr_eyes[0].swapchain)) {
             xrDestroySwapchain(xr_eyes[i].swapchain);
             xr_eyes[i].swapchain = XR_NULL_HANDLE;
         }

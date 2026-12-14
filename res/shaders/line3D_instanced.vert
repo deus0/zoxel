@@ -8,6 +8,6 @@ out vec4 vertex_color;
 
 void main() {
     vec3 position = mix(line_start, line_end, line_t);
-    gl_Position = camera_matrix * vec4(position, 1);
+    gl_Position = zox_eye(camera_matrix * vec4(position, 1));
     vertex_color = line_color;
 }

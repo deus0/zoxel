@@ -56,6 +56,9 @@
 #ifdef zox_gles2
     #include <GLES2/gl2.h>
 #endif
+#if defined(zox_android) && defined(zox_opengl)
+    #include <EGL/egl.h>    // eglGetProcAddress (graphics/opengl/fun/multiview.c)
+#endif
 #if defined(zox_windows) && defined(zox_opengl)   // glew: opengl builds only
     #ifdef zox_logs
         // every glew gl call checks it's on the main thread (src/graphics/opengl/dbg/thread.c)

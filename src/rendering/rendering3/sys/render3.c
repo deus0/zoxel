@@ -36,7 +36,7 @@ void basic3_render_system(iter* it) {
     zox_sys_in(MaterialBasic3D);
     camera_filtering_begin();
     plane planes[6];
-    planes_from_view_projection(render_camera_matrix, planes);
+    planes_from_view_projection(render_view_cull(), planes);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TransformMatrix, matrix);

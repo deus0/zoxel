@@ -39,7 +39,8 @@ static inline XrCompositionLayerProjectionView xr_end_eye(
     XrPosef pose,
     float4 fov,
     int2 image_size,
-    XrSwapchain swapchain
+    XrSwapchain swapchain,
+    uint32_t layer
 ) {
     return (XrCompositionLayerProjectionView) {
         .type = XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW,
@@ -51,7 +52,7 @@ static inline XrCompositionLayerProjectionView xr_end_eye(
                 .offset = { 0, 0 },
                 .extent = int2_to_xr2(image_size)
             },
-            .imageArrayIndex = 0
+            .imageArrayIndex = layer     // multiview: the eye's layer of the one swapchain
         }
     };
 }
@@ -82,7 +83,8 @@ static void xr_end_frame() {
             xr_eyes[i].pose,
             xr_eyes[i].fov,
             xr_eyes[i].image_size,
-            xr_eyes[i].swapchain
+            xr_eyes[i].swapchain,
+            zox_gpu_multiview ? i : 0
         );
     }
     XrCompositionLayerProjection layer = {

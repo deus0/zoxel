@@ -152,6 +152,7 @@ static int xr_graphics_begin() {
         zox_loge("[XR] EGL setup failed");
         return 0;
     }
+    zox_gpu_multiview_start();  // before the swapchains (one of 2 layers) and any shader
     return 1;
 }
 
@@ -211,8 +212,15 @@ static void set_camera_buffers_size(GLuint fbo, GLuint rbo, int2 size) {
     glBindRenderbuffer(GL_RENDERBUFFER, 0);
 }
 
-// each eye's fbo and depth, the swapchain's images attached as they're acquired
+// multiview (doc/plans/multiview.md): both eyes' target, the swapchain's 2 layer images attached as they're acquired
+static zox_gpu_views xr_gl_views;
+
+// each eye's fbo and depth, the swapchain's images attached as they're acquired (multiview: both eyes' target)
 static int xr_graphics_eyes_begin() {
+    if (zox_gpu_multiview) {
+        zox_gpu_views_create(&xr_gl_views, xr_eyes[0].image_size);
+        return 1;
+    }
     for (int i = 0; i < 2; i++) {
         glGenFramebuffers(1, &xr_eyes[i].fbo);
         glGenRenderbuffers(1, &xr_eyes[i].rbo);
@@ -222,7 +230,8 @@ static int xr_graphics_eyes_begin() {
 }
 
 static void xr_graphics_eyes_end() {
-    for (int i = 0; i < 2; i++) {
+    zox_gpu_views_dispose(&xr_gl_views);
+    for (int i = 0; i < 2 && !zox_gpu_multiview; i++) {
         glDeleteRenderbuffers(1, &xr_eyes[i].rbo);
         glDeleteFramebuffers(1, &xr_eyes[i].fbo);
     }
@@ -247,8 +256,18 @@ static void xr_gl_eye_unbind(byte i) {
     xr_swapchain_release(&xr_eyes[i]);
 }
 
+// both eyes (multiview): the one swapchain's image, both its layers
+static int xr_gl_views_bind() {
+    xr_eye* eye = &xr_eyes[0];
+    if (!xr_swapchain_acquire(eye)) {
+        return 0;
+    }
+    zox_gpu_views_bind(&xr_gl_views, eye->images[eye->image_index].image);
+    return 1;
+}
+
 static int xr_graphics_eye_begin(byte i) {
-    if (!xr_gl_eye_bind(i)) {
+    if (!(i == xr_eyes_both ? xr_gl_views_bind() : xr_gl_eye_bind(i))) {
         return 0;
     }
     glFrontFace(GL_CW);     // y flipped into the swapchain images (fun/eye_render.c), so the winding too
@@ -282,6 +301,13 @@ static void xr_gl_eye_screenshot(byte i) {
 
 static void xr_graphics_eye_end(byte i) {
     glFrontFace(GL_CCW);
+    if (i == xr_eyes_both) {
+        zox_gpu_views_layer(0);     // the left eye's layer read for a screenshot
+        xr_gl_eye_screenshot(0);
+        zox_gpu_views_end();
+        xr_swapchain_release(&xr_eyes[0]);
+        return;
+    }
     xr_gl_eye_screenshot(i);
     xr_gl_eye_unbind(i);
 }

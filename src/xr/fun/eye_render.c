@@ -9,6 +9,14 @@
 #define xr_near_distance 0.01f
 #define xr_far_distance 800.0f
 const color xr_clear_color = (color) { 33, 38, 38, 255 };
+
+// one eye this frame (a runtime's locate, fun/runtime.c): in the head's space (the room's), its four angles, where it draws
+typedef struct {
+    float4x4 matrix;
+    float4 fov;
+    float2 viewport_position;
+    float2 viewport_size;
+} xr_eye_view;
 // - the eyes closing (its camera's CameraLids: loading, sleeping): dark lids from the top and the bottom over the world, their edges
 //   curved (the corners shut first, an eye's almond opening: xr_eye_lids); shut, only the 3D uis are drawn (the "Loading" label, fading in:
 //   huds3_label_fade), not the world as it loads; the 3D uis drawn over the lids (the player's own over the world
@@ -73,13 +81,33 @@ static void xr_eye_uis(ecs* world, entity system, float2 viewport_position, floa
     }
 }
 
-void xr_render_eye(ecs* world, float4x4 eye, float4 fov, float4x4 body, float2 viewport_position, float2 viewport_size, byte flip_y) {
+// the eye's projection, y flipped into a headset's images
+static float4x4 xr_eye_projection(float4 fov, byte flip_y) {
+    float4x4 projection = camera_projection_from_angles(fov, xr_near_distance, xr_far_distance);
+    if (flip_y) {
+        projection.x.y = -projection.x.y;
+        projection.y.y = -projection.y.y;
+        projection.z.y = -projection.z.y;
+        projection.w.y = -projection.w.y;
+    }
+    return projection;
+}
+
+// the eye's tracked place scaled to the body (fun/scale.c): its height, its distance from the other eye
+static float4x4 xr_eye_scaled(float4x4 eye) {
+    eye.w.x *= xr_view_scale;
+    eye.w.y *= xr_view_scale;
+    eye.w.z *= xr_view_scale;
+    return eye;
+}
+
+// an eye's or both eyes' start: cleared, the camera's state; returns how closed the lids are
+static float xr_eye_begin(ecs* world, float2 viewport_position, float2 viewport_size) {
     zox_gpu_set_viewport(viewport_position, viewport_size);
     // its camera's lids (CameraLids: loading, sleeping), or the eyes in a wall
     const float closure = float_max(xr_wall_lids,
         zox_valid(xr_camera) && zox_has(xr_camera, CameraLids) ? zox_getv(xr_camera, CameraLids) : 0);
-    const byte shut = closure >= 1;
-    const color clear = shut ? (color) { 0, 0, 0, 255 } : xr_clear_color;
+    const color clear = closure >= 1 ? (color) { 0, 0, 0, 255 } : xr_clear_color;
     zox_gpu_set_clear_color(color_to_float4(clear));
     zox_gpu_clear_rect(viewport_position, viewport_size);
     zox_gpu_enable_depth_test();
@@ -88,50 +116,93 @@ void xr_render_eye(ecs* world, float4x4 eye, float4 fov, float4x4 body, float2 v
     renderer_camera = 0;
     render_camera_fov = 90;
     render_viewport_height = viewport_size.y;
-    float4x4 projection = camera_projection_from_angles(fov, xr_near_distance, xr_far_distance);
-    if (flip_y) {
-        projection.x.y = -projection.x.y;
-        projection.y.y = -projection.y.y;
-        projection.z.y = -projection.z.y;
-        projection.w.y = -projection.w.y;
-    }
-    // the eye's tracked place scaled to the body (fun/scale.c): its height, its distance from the other eye
-    eye.w.x *= xr_view_scale;
-    eye.w.y *= xr_view_scale;
-    eye.w.z *= xr_view_scale;
-    const float4x4 world_eye = float4x4_multiply(eye, body);    // the eye, then the body
-    render_camera_position = float4x4_get_position(world_eye);
-    render_camera_matrix = float4x4_multiply(float4x4_inverse(world_eye), projection);   // the view, then the projection
     // the camera's fog, the sky's colour (the clear colour's grey didn't blend the terrain into the sky)
     renderer_fog_color = zox_valid(xr_camera) && zox_has(xr_camera, FogColor) ? zox_getv(xr_camera, FogColor) : color_to_color_rgb(xr_clear_color);
-    render_underwater = terrain_water_at(world, local_terrain, render_camera_position);   // src/terrains/voxel/sys/water_view.c
-    render_view_upload(world, xr_camera, viewport_position, viewport_size);
-    // the world (shut, none of it), then the lids over it, then the 3D uis over them
-    for (byte ui = 0; ui < 2; ui++) {
-        if (ui) {
-            if (!shut) {
-                xr_eye_post(world, fov, flip_y);    // the world's post processing (eye_post.c)
+    return closure;
+}
+
+// the 3D render systems by their order: the world's (ui 0), or the 3D uis' (ui 1)
+static void xr_eye_systems(ecs* world, byte ui, float2 viewport_position, float2 viewport_size) {
+    for (byte j = 0; j < max_render_loop_orders; j++) {
+        for (size_t k = 0; k < render3D_systems->size; k++) {
+            const entity system = render3D_systems->data[k];
+            const byte order = zox_has(system, RenderOrder) ? zox_getv(system, RenderOrder) : 0;
+            if ((system == zox_id(canvas3_render_system)) != ui || order != j) {
+                continue;
             }
-            xr_eye_lids(viewport_position, viewport_size, fov, closure, flip_y);
-            element3_brightness = shut ? huds3_label_fade : 1;
-        } else if (shut) {
-            continue;
-        }
-        for (byte j = 0; j < max_render_loop_orders; j++) {
-            for (size_t k = 0; k < render3D_systems->size; k++) {
-                const entity system = render3D_systems->data[k];
-                if ((system == zox_id(canvas3_render_system)) != ui) {
-                    continue;
-                }
-                const byte order = zox_has(system, RenderOrder) ? zox_getv(system, RenderOrder) : 0;
-                if (order == j && ui) {
-                    xr_eye_uis(world, system, viewport_position, viewport_size);
-                } else if (order == j) {
-                    ecs_run(world, system, 0, NULL);
-                }
+            if (ui) {
+                xr_eye_uis(world, system, viewport_position, viewport_size);
+            } else {
+                ecs_run(world, system, 0, NULL);
             }
         }
     }
+}
+
+// the camera set (render_camera_matrix, its position): the world (shut, none of it), then the overlays (an eye's post
+//  processing and lids, by its own angles: in a multiview pass each eye's layer alone), then the 3D uis over them
+static void xr_eye_draw(ecs* world, const float4* fovs, byte count, float closure, float2 viewport_position, float2 viewport_size, byte flip_y) {
+    const byte shut = closure >= 1;
+    render_underwater = terrain_water_at(world, local_terrain, render_camera_position);   // src/terrains/voxel/sys/water_view.c
+    render_view_upload(world, xr_camera, viewport_position, viewport_size);
+    if (!shut) {
+        xr_eye_systems(world, 0, viewport_position, viewport_size);
+    }
+    if (closure > 0 || (!shut && xr_eye_post_shows(world))) {
+        for (byte i = 0; i < count; i++) {
+            zox_gpu_views_layer(i);     // multiview: the eye's layer alone (its programs draw one view), else nothing
+            if (!shut) {
+                xr_eye_post(world, fovs[i], flip_y);    // the world's post processing (eye_post.c)
+            }
+            xr_eye_lids(viewport_position, viewport_size, fovs[i], closure, flip_y);
+        }
+        zox_gpu_views_layer(2);
+    }
+    element3_brightness = shut ? huds3_label_fade : 1;
+    xr_eye_systems(world, 1, viewport_position, viewport_size);
     element3_brightness = 1;
     render_underwater = 0;
+}
+
+void xr_render_eye(ecs* world, float4x4 eye, float4 fov, float4x4 body, float2 viewport_position, float2 viewport_size, byte flip_y) {
+    const float closure = xr_eye_begin(world, viewport_position, viewport_size);
+    const float4x4 world_eye = float4x4_multiply(xr_eye_scaled(eye), body);    // the eye, then the body
+    render_camera_position = float4x4_get_position(world_eye);
+    render_camera_matrix = float4x4_multiply(float4x4_inverse(world_eye), xr_eye_projection(fov, flip_y));   // the view, then the projection
+    xr_eye_draw(world, &fov, 1, closure, viewport_position, viewport_size, flip_y);
+}
+
+// both eyes in one pass (multiview, doc/plans/multiview.md) into the bound 2 layer target, at its whole size
+//  - render_camera_matrix the head's view (between the eyes, turned as the left), each eye's projection after it
+//    (render_eyes, view.glsl zox_eye), the head to each eye worked out in the room (small numbers far out too)
+//  - culled by one frustum holding both: their angles' union, its apex an eye distance behind the head (both eyes'
+//    apexes inside it)
+void xr_render_views(ecs* world, const xr_eye_view eyes[2], float4x4 body, byte flip_y) {
+    const float2 size = eyes[0].viewport_size;
+    const float closure = xr_eye_begin(world, float2_zero, size);
+    const float4x4 room[2] = { xr_eye_scaled(eyes[0].matrix), xr_eye_scaled(eyes[1].matrix) };
+    const float3 left = float4x4_get_position(room[0]), right = float4x4_get_position(room[1]);
+    float4x4 head = room[0];
+    head.w.x = (left.x + right.x) * 0.5f;
+    head.w.y = (left.y + right.y) * 0.5f;
+    head.w.z = (left.z + right.z) * 0.5f;
+    const float4x4 world_head = float4x4_multiply(head, body);
+    render_camera_position = float4x4_get_position(world_head);
+    render_camera_matrix = float4x4_inverse(world_head);
+    for (byte i = 0; i < 2; i++) {
+        const float4x4 projection = xr_eye_projection(eyes[i].fov, flip_y);
+        const float4x4 world_eye = float4x4_multiply(room[i], body);
+        const float3 position = float4x4_get_position(world_eye);
+        render_eyes.projections[i] = float4x4_multiply(float4x4_multiply(head, float4x4_inverse(room[i])), projection);
+        render_eyes.clip_to_views[i] = render_clip_to_view(position, float4x4_multiply(float4x4_inverse(world_eye), projection));
+        render_eyes.positions[i] = float4_from_float3(position, 1);
+    }
+    const float4 a = eyes[0].fov, b = eyes[1].fov;
+    const float4 both = { float_min(a.x, b.x), float_max(a.y, b.y), float_min(a.z, b.z), float_max(a.w, b.w) };
+    const float4x4 behind = float4x4_multiply(float4x4_position((float3) { 0, 0, float3_distance(left, right) }), head);
+    render_cull_matrix = float4x4_multiply(float4x4_inverse(float4x4_multiply(behind, body)), xr_eye_projection(both, flip_y));
+    render_views = 1;
+    const float4 fovs[2] = { a, b };
+    xr_eye_draw(world, fovs, 2, closure, float2_zero, size, flip_y);
+    render_views = 0;
 }

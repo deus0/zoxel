@@ -14,6 +14,10 @@ static void shader_file_manager_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         const entity manager = it->entities[i];
         zox_set(manager, ShaderUboLimit, { zox_get_safe_ubo_size() });
+        // before any shader's source is made (its header, view.glsl's zox_eye); only with XR on: its 3D programs then
+        //  draw only into two view targets
+        zox_gpu_multiview_wanted &= zox_xr_active;
+        zox_gpu_multiview_start();
         char* path = concat_file_path(resources_path, directory_shaders);
         load_shader_view(path);
         free(path);

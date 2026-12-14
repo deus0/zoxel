@@ -21,10 +21,13 @@ char* load_file_shader_source(const char* path, const int ubo_size) {
     }
     // glsl 300 and up (not gles2): outlines' mask output (a second colour output, doc/features/outlines.md), bloom's
     //  textureLod (doc/plans/hdr.md)
+    //  and multiview's header (doc/plans/multiview.md), before the precision line
     if (shader_opengl_version >= 300) {
         const char* define = "#define zox_glsl300\n#define zox_outlines\n";
-        char* defined = malloc(strlen(define) + strlen(source_precision) + 1);
-        strcpy(defined, define);
+        const char* multiview = zox_gpu_multiview_header();
+        char* defined = malloc(strlen(multiview) + strlen(define) + strlen(source_precision) + 1);
+        strcpy(defined, multiview);
+        strcat(defined, define);
         strcat(defined, source_precision);
         free(source_precision);
         source_precision = defined;

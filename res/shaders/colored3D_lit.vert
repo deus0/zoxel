@@ -6,7 +6,7 @@ out vec4 vertex_color_frag;
 out vec3 world_position;
 
 void main() {
-    gl_Position = mvp_matrix * vec4(vertex_position, 1);
+    gl_Position = zox_eye(mvp_matrix * vec4(vertex_position, 1));
     world_position = (model_matrix * vec4(vertex_position, 1)).xyz;
     vertex_color_frag = vertex_color;
 }

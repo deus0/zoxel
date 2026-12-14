@@ -41,6 +41,9 @@ static inline void zox_gpu_render_triangles_instanced(gsizei indicies, gsizei le
 #include "shaders.c"
 #include "screenshot.c"
 #include "compute.c"
+#ifdef zox_multiview_gl
+    #include "multiview.c"
+#endif
 #include "geometry.c"
 #include "debug.c"
 #include "glew.c"

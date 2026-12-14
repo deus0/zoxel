@@ -40,15 +40,28 @@ static inline entity xr_eye_fade(ecs* world) {
     return zox_valid(e) && !zox_getv(e, Invisible) ? e : 0;
 }
 
-void xr_eye_post(ecs* world, float4 fov, byte flip_y) {
-    const byte camera = zox_valid(xr_camera);
-    const float vignette = camera && zox_has(xr_camera, CameraVignette) ? zox_getv(xr_camera, CameraVignette) : 0;
-    const float tint = camera && zox_has(xr_camera, CameraTint) ? zox_getv(xr_camera, CameraTint) : 0;
+static inline float xr_eye_vignette(ecs* world) {
+    return zox_valid(xr_camera) && zox_has(xr_camera, CameraVignette) ? zox_getv(xr_camera, CameraVignette) : 0;
+}
+
+static inline float xr_eye_tint(ecs* world) {
+    return zox_valid(xr_camera) && zox_has(xr_camera, CameraTint) ? zox_getv(xr_camera, CameraTint) : 0;
+}
+
+// whether there's any (a multiview pass binds each eye's layer for it, eye_render.c)
+byte xr_eye_post_shows(ecs* world) {
     const entity overlay = xr_eye_fade(world);
-    const float fade = overlay ? zox_getv(overlay, Alpha) : 0;
-    if (vignette <= 0 && tint <= 0 && fade <= 0) {
+    return xr_eye_vignette(world) > 0 || xr_eye_tint(world) > 0 || (overlay && zox_getv(overlay, Alpha) > 0);
+}
+
+void xr_eye_post(ecs* world, float4 fov, byte flip_y) {
+    if (!xr_eye_post_shows(world)) {
         return;
     }
+    const float vignette = xr_eye_vignette(world);
+    const float tint = xr_eye_tint(world);
+    const entity overlay = xr_eye_fade(world);
+    const float fade = overlay ? zox_getv(overlay, Alpha) : 0;
     if (!xr_eye_post_program) {
         xr_eye_post_program = zox_gpu_draw_program(xr_eye_post_vertex_source, xr_eye_post_fragment_source);
     }

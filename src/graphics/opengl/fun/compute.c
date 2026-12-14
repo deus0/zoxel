@@ -289,14 +289,15 @@ guint zox_gpu_draw_program(const char* vertex_source, const char* fragment_sourc
 #ifndef zox_disable_compute
     const char* version = (const char*) glGetString(GL_VERSION);
     const byte es = version && strstr(version, "ES") != NULL;
-    const char* header = es ? "#version 310 es\nprecision highp float;\nprecision highp int;\n" : "#version 430\n";
+    const char* version_line = es ? "#version 310 es\n" : "#version 430\n";
+    const char* precision = es ? "precision highp float;\nprecision highp int;\n" : "";
     const char* stages_sources[2] = { vertex_source, fragment_source };
     const GLenum stages[2] = { GL_VERTEX_SHADER, GL_FRAGMENT_SHADER };
     guint shaders[2] = { 0, 0 };
     for (byte i = 0; i < 2; i++) {
-        const char* sources[2] = { header, stages_sources[i] };
+        const char* sources[4] = { version_line, zox_gpu_multiview_header(), precision, stages_sources[i] };
         shaders[i] = glCreateShader(stages[i]);
-        glShaderSource(shaders[i], 2, sources, NULL);
+        glShaderSource(shaders[i], 4, sources, NULL);
         glCompileShader(shaders[i]);
         gint status = GL_FALSE;
         glGetShaderiv(shaders[i], GL_COMPILE_STATUS, &status);

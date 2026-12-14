@@ -12,5 +12,5 @@ vec3 float4_rotate_float3(vec4 rotation, vec3 value) {
 }
 
 void main() {
-    gl_Position = camera_matrix * vec4(position + float4_rotate_float3(rotation, vertex_position), 1);
+    gl_Position = zox_eye(camera_matrix * vec4(position + float4_rotate_float3(rotation, vertex_position), 1));
 }

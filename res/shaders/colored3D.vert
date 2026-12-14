@@ -8,6 +8,6 @@ uniform float block_brightness;    // blocks' light on it (BlockBrightness)
 out vec3 vertex_color_frag;
 
 void main() {
-    gl_Position = mvp_matrix * vec4(vertex_position, 1);
+    gl_Position = zox_eye(mvp_matrix * vec4(vertex_position, 1));
     vertex_color_frag = vertex_color.rgb * (1.0 + vertex_color.a * GLOW) * zox_lit(brightness, block_brightness, vertex_color.a);
 }

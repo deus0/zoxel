@@ -142,7 +142,7 @@ void vox_instance_render_system(iter* it) {
     const plane* planes = zox_valid(renderer_camera) && zox_has(renderer_camera, CameraPlanes) ?
         zox_get(renderer_camera, CameraPlanes)->value : NULL;
     if (!planes) {
-        planes_from_view_projection(render_camera_matrix, view_planes);
+        planes_from_view_projection(render_view_cull(), view_planes);
         planes = view_planes;
     }
     zox_instance_commands_count = 0;

@@ -25,7 +25,11 @@ byte xr_sim_script_lost = 0;              // the hands not tracked (tests: the h
 
 void process_arguments_xr(ecs* world, char* args[], int count) {
     for (int i = 1; i < count; i++) {
-        if (!strcmp(args[i], "--xr-sim")) {
+        if (!strcmp(args[i], "--multiview")) {
+            zox_gpu_multiview_wanted = 1;   // both eyes in one pass, if the gpu can (doc/plans/multiview.md)
+        } else if (!strcmp(args[i], "--no-multiview")) {
+            zox_gpu_multiview_wanted = 0;
+        } else if (!strcmp(args[i], "--xr-sim")) {
             zox_xr_sim = 1;
             zox_xr_active = 1;
             zox_huds3D = 1;
@@ -101,7 +105,7 @@ static byte xr_sim_locate(ecs* world, float4* head_rotation, float3* head_positi
         eyes[i] = (xr_eye_view) {
             .matrix = xr_sim_eye_matrix(i, *head_rotation),
             .fov = xr_sim_eye_fov(i, half.x / half.y),
-            .viewport_position = { i * half.x, 0 },
+            .viewport_position = { zox_gpu_multiview ? 0 : i * half.x, 0 },    // multiview: each its own target
             .viewport_size = half,
         };
     }
@@ -196,6 +200,47 @@ static byte xr_sim_should_render(ecs* world) {
     return rendering;
 }
 
+#ifdef zox_multiview_gl
+// multiview (--multiview, doc/plans/multiview.md): both eyes drawn into a 2 layer target of an eye's size, each layer
+//  then copied to its half of the window; drawing each eye alone (xr_views_per_eye) its layer 0 to its half
+static zox_gpu_views xr_sim_views;
+static GLuint xr_sim_views_color = 0;
+
+static int2 xr_sim_eye_size(ecs* world) {
+    const int2 window = zox_valid(main_app) && zox_has(main_app, WindowSize) ? zox_getv(main_app, WindowSize) : int2_zero;
+    return (int2) { window.x / 2, window.y };
+}
+
+static byte xr_sim_eye_begin(ecs* world, byte eye) {
+    (void) eye;
+    if (!zox_gpu_multiview) {
+        return 1;
+    }
+    const int2 size = xr_sim_eye_size(world);
+    if (!int2_equals(xr_sim_views.size, size)) {
+        if (xr_sim_views_color) {
+            glDeleteTextures(1, &xr_sim_views_color);
+        }
+        zox_gpu_views_create(&xr_sim_views, size);
+        xr_sim_views_color = zox_gpu_views_color(size);
+    }
+    zox_gpu_views_bind(&xr_sim_views, xr_sim_views_color);
+    return 1;
+}
+
+static void xr_sim_eye_end(ecs* world, byte eye) {
+    if (!zox_gpu_multiview) {
+        return;
+    }
+    zox_gpu_views_end();
+    const int2 size = xr_sim_eye_size(world);
+    for (byte i = 0; i < 2; i++) {
+        if (eye == xr_eyes_both || eye == i) {
+            zox_gpu_views_blit(&xr_sim_views, eye == xr_eyes_both ? i : 0, (int2) { i * size.x, 0 });
+        }
+    }
+}
+#else
 static byte xr_sim_eye_begin(ecs* world, byte eye) {
     (void) world;
     (void) eye;
@@ -206,6 +251,7 @@ static void xr_sim_eye_end(ecs* world, byte eye) {
     (void) world;
     (void) eye;
 }
+#endif
 
 static void xr_sim_frame_end(ecs* world) {
     (void) world;

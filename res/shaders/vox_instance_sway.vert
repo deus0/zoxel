@@ -44,6 +44,6 @@ void main() {
         sway_noise(wind),
         sway_noise(wind + vec2(17.3, 5.1))) * 2.0 - 1.0;
     world_position.xz += sway * sway_data.y * top;
-    gl_Position = camera_matrix * world_position;
+    gl_Position = zox_eye(camera_matrix * world_position);
     vertex_color_frag = vertex_color.rgb * (1.0 + vertex_color.a * GLOW) * zox_lit(instance_brightness, instance_block, vertex_color.a);
 }

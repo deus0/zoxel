@@ -67,7 +67,7 @@ void canvas3_render_system(iter* it) {
     const MaterialTextured3D* attributes = NULL;
     element3_drawn* drawn = canvas3_drawn;
     plane planes[6];
-    planes_from_view_projection(render_camera_matrix, planes);
+    planes_from_view_projection(render_view_cull(), planes);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Invisible, disabled);
