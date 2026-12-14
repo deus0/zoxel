@@ -11,7 +11,7 @@ frames drop well under that. This lists what's known (2026-11-25) and what to do
   systems of the stream (src/_/tst/profile.c).
 - `--profile` changes the timings (a profiled sides run settled steps in 0.86s at 201 fps, unprofiled ones 1.8s at
   100): profile to find what's slow, measure without it. Compare unprofiled runs, alternating the two things
-  compared, several runs each, the same seed, nothing else running (other sessions' builds, ollama).
+  compared, several runs each, the same seed, nothing else running (other sessions' builds, Moss).
 - Idle (standing still) fps is a weak signal for streaming work: flecs table and query changes move it, and the
   machine does (the same code drew 660 fps on 2026-11-20, 455 on 2026-11-25).
 - More in doc/stats/metrics.md (numbers by backend) and doc/engine/tests.md (the perf tests, their scale).

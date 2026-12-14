@@ -53,8 +53,8 @@ Commits 13d754ac2 and ce67cddb9. Measured with `zox_tst_seed=666 bash bsh/tst.sh
   723478c69), so geometry and its lit colours upload the same frame.
 - Cap 12 a frame was no better than 8 with the new swap. Left: some crossings still take 2-3s (the most), tunk map lods
   (plan 8).
-- Noise: random land, ollama on the gpu, and back to back runs all moved perf numbers 2-3x. Fix the seed, stop
-  ollama, compare a few runs.
+- Noise: random land, Moss on the gpu, and back to back runs all moved perf numbers 2-3x. Fix the seed, stop
+  Moss, compare a few runs.
 
 ## Summary (the analysis, before)
 
