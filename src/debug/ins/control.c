@@ -233,6 +233,17 @@ static void control_target(ecs* world, entity player) {
     control_reply(rays);
 }
 
+// "setting <name> <value>": an app setting by its name (a toggle 0 or 1, a slider's step), as the options set it
+static void control_setting(ecs* world, char* rest) {
+    char* space = strrchr(rest, ' ');
+    if (!space) {
+        control_reply("setting <name> <value>");
+        return;
+    }
+    *space = 0;
+    control_reply(set_app_setting_byte(world, main_app, rest, (byte) atoi(space + 1)) ? "set" : "no such setting");
+}
+
 static void control_run(ecs* world, entity e, char* line) {
     char reply[1100];
     snprintf(reply, sizeof(reply), "> %s", line);
@@ -377,6 +388,8 @@ static void control_run(ecs* world, entity e, char* line) {
         char said[200] = "";
         control_goto(world, player, rest, said, sizeof(said));
         control_reply(said);
+    } else if (!strcmp(verb, "setting")) {
+        control_setting(world, rest);
     } else if (strcmp(verb, "mouse")) {
         control_reply("unknown");
     }
