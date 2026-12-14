@@ -1,12 +1,13 @@
 // tst: block_vox_hits, the ray and collisions find all of a bed and a door (fillers, items/fun/multi_block.c)
-//  - places a bed and four doors in air, with air above and round the doors (the rays' starts)
+//  - places a bed and four doors in an all air chunk (air_chunk.c: no player, town or streaming; in a game a town's
+//    walls or npcs stood in the rays' way, and the search for air took up to 100s)
 //  - rays straight down onto the bed's filler, the bed's base and the door's top (its panel, on its front edge) stop there on the bed's or door's own
 //    voxels (a filler's into its base's model, raycast_voxel_node)
 //  - an npc dropped onto the bed's filler and one onto the door rest on top, not falling through
 //  - run: bash bsh/tst.sh block_vox_hits
 byte zox_tst_bvhits_stage = 0;
 int zox_tst_bvhits_frames = 0;
-double zox_tst_bvhits_time = 0;
+int zox_tst_bvhits_landed = 0;     // frames running both npcs stood still on their tops
 int3 zox_tst_bvhits_bed, zox_tst_bvhits_door;
 int3 zox_tst_bvhits_doors[4];    // a door turned each way (0 is zox_tst_bvhits_door)
 entity zox_tst_bvhits_npcs[2];
@@ -43,57 +44,36 @@ static inline float3 zox_tst_bvhits_panel(int3 block, byte direction, float scal
 }
 
 byte zox_tst_block_vox_hits_ready(ecs* world) {
-    if (!zox_tst_player_spawn_ready(world)) {
+    entity realm, terrain;
+    if (!zox_tst_npc_world(world, &realm, &terrain)) {
         return 0;
     }
-    const entity character = zox_tst_player_character(world);
-    const entity terrain = zox_get_link(world, character, TerrainLink);
-    const entity realm = zox_get_link(world, character, RealmLink);
+    const entity air = zox_tst_air_chunk(world);
+    if (!air) {
+        return 0;
+    }
     const float scale = zox_getv(terrain, BlockScale);
     zox_tst_bvhits_frames++;
     zox_tst_progress(zox_tst_bvhits_stage * 1000 + zox_tst_bvhits_frames);
     if (zox_tst_bvhits_stage == 0) {
-        zox_tst_waiting = "air for a bed and a door, with air above";
-        const byte depth = zox_getv(terrain, NodeDepth);
-        const int length = octree_size(depth);
-        const int3 chunk = real_position_to_chunk_position(zox_getv(character, Position3D), length, scale);
-        // in the player's chunk or the one above, else a column beside it (a town or hills round the player had no
-        //  room: it searched 100s, the world's different each run)
-        const int column = zox_tst_bvhits_frames % 9;
-        const int3 origin = { (chunk.x + column % 3 - 1) * length, chunk.y * length, (chunk.z + column / 3 - 1) * length };
-        for (int y = 0; y < length * 2 - 8; y++) {
-            const int3 bed = { origin.x + 3, origin.y + y, origin.z + 8 };
-            const int3 door = { origin.x + 9, origin.y + y, origin.z + 8 };
-            int solid = 0;
-            for (int h = 0; h < 8; h++) {
-                solid += zox_tst_ffill_at(world, terrain, bed, 0, h, 0) != 0 || zox_tst_ffill_at(world, terrain, bed, 1, h, 0) != 0 ||
-                        0;
-                // round the four doors, 2 out: the side and eye rays start 1.4 blocks off each (a town's wall there
-                //  was hit first, 1 run in 8)
-                for (int dx = -2; dx <= 2; dx++)
-                for (int dz = -2; dz <= 3 * 3 + 2; dz++) {
-                    solid += zox_tst_ffill_at(world, terrain, door, dx, h, dz) != 0;
-                }
-            }
-            if (solid) {
-                continue;
-            }
-            const byte bed_voxel = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockBed)), BlockIndex);
-            const byte door_voxel = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
-            zox_tst_check(zox_tst_place_supported(world, terrain, realm, bed, bed_voxel, 0), "the bed wasn't placed");
-            zox_tst_check(zox_tst_place_supported(world, terrain, realm, door, door_voxel, 0), "the door wasn't placed");
-            zox_tst_bvhits_doors[0] = door;
-            for (byte k = 1; k < 4; k++) {
-                zox_tst_bvhits_doors[k] = (int3) { door.x, door.y, door.z + k * 3 };
-                zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_bvhits_doors[k], door_voxel, k), "door [%i] wasn't placed", k);
-            }
-            zox_tst_bvhits_bed = bed;
-            zox_tst_bvhits_door = door;
-            zox_tst_bvhits_stage = 1;
-            zox_tst_bvhits_frames = 0;
-            return 0;
+        zox_tst_waiting = "a bed and four doors placed in the air chunk";
+        const int length = octree_size(zox_getv(terrain, NodeDepth));
+        const int3 chunk = zox_getv(air, ChunkPosition);
+        const int3 origin = { chunk.x * length, chunk.y * length + 4, chunk.z * length };
+        const int3 bed = { origin.x + 3, origin.y, origin.z + 2 };
+        const int3 door = { origin.x + 9, origin.y, origin.z + 2 };
+        const byte bed_voxel = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockBed)), BlockIndex);
+        const byte door_voxel = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockDoor)), BlockIndex);
+        zox_tst_check(zox_tst_place_supported(world, terrain, realm, bed, bed_voxel, 0), "the bed wasn't placed");
+        for (byte k = 0; k < 4; k++) {
+            zox_tst_bvhits_doors[k] = (int3) { door.x, door.y, door.z + k * 3 };
+            zox_tst_check(zox_tst_place_supported(world, terrain, realm, zox_tst_bvhits_doors[k], door_voxel, k), "door [%i] wasn't placed", k);
         }
-        return zox_tst_bvhits_frames > 600;
+        zox_tst_bvhits_bed = bed;
+        zox_tst_bvhits_door = door;
+        zox_tst_bvhits_stage = 1;
+        zox_tst_bvhits_frames = 0;
+        return 0;
     }
     if (zox_tst_bvhits_stage == 1) {
         zox_tst_waiting = "the bed's block vox and its mesh";
@@ -187,7 +167,6 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
         }
         zox_tst_bvhits_stage = 2;
         zox_tst_bvhits_frames = 0;
-        zox_tst_bvhits_time = zox_current_time;
         return 0;
     }
     zox_tst_waiting = "the npcs to land";
@@ -209,8 +188,8 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
         const float feet = zox_getv(npc, Position3D).y - zox_getv(npc, Bounds3D).y;
         landed &= feet < top + 1.5f * scale && fabsf(zox_getv(npc, Velocity3D).y) < 0.01f;
     }
-    const double waited = zox_current_time - zox_tst_bvhits_time;
-    return (waited > 2 && landed) || waited > 15;
+    zox_tst_bvhits_landed = landed ? zox_tst_bvhits_landed + 1 : 0;
+    return zox_tst_bvhits_landed >= 10 || zox_tst_bvhits_frames > 1800;
 }
 
 void zox_tst_block_vox_hits_check(ecs* world) {
@@ -218,8 +197,7 @@ void zox_tst_block_vox_hits_check(ecs* world) {
     if (zox_tst_bvhits_stage != 2) {
         return;
     }
-    const entity character = zox_tst_player_character(world);
-    const float scale = zox_getv(zox_get_link(world, character, TerrainLink), BlockScale);
+    const float scale = zox_getv(zox_tst_world_terrain, BlockScale);
     const float tops[2] = { (zox_tst_bvhits_bed.y + 1) * scale, (zox_tst_bvhits_door.y + 2) * scale };
     const char* names[2] = { "the bed's filler", "the door" };
     for (byte i = 0; i < 2; i++) {
@@ -236,7 +214,6 @@ void zox_tst_block_vox_hits_check(ecs* world) {
 }
 
 void zox_tsts_block_vox_hits(ecs* world) {
-    zox_tst_add("block_vox_hits", zox_tst_block_vox_hits_ready, zox_tst_block_vox_hits_check, 120);
-    // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
-    zox_tst_set_game("block_vox_hits");
+    zox_tst_add("block_vox_hits", zox_tst_block_vox_hits_ready, zox_tst_block_vox_hits_check, 60);
+    zox_tst_set_setup("block_vox_hits", NULL, 1);   // an air chunk of its own, no player or town
 }

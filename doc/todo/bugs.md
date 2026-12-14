@@ -51,8 +51,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   button pressed by a navigator, the player state back to playing
 - walk_bob: "the head turned [37] times in [11.6] steps, more than down and up once each". A body in the void walked
   at a set speed by the test clock (fixed dt), its head's bob counted per step
-- block_vox_hits: 17 of 37, "a ray at door [0]'s top from the side [1 0] hit [door filler], not its top". A door
-  block vox in an air chunk, rays at each face set by hand (no town or npcs)
 - furniture_rotation: "a ray onto bed [2]'s base hit [none] at [27.86] blocks". A bed vox in an air chunk at each
   rotation, rays at its base
 - coop_homes: "player [2] spawned [1.6] blocks from the closest home's door". The spawn spot picked for a player

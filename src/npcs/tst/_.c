@@ -151,7 +151,7 @@ void zox_tsts_npcs(ecs* world) {
     zox_tsts_quest_dialogue(world);
     zox_tsts_find_quest(world);
     static const char* app_tests[] = {
-        "aura_poison", "body_drops", "body_death", "body_joints", "body_stairs", "body_sim", "chest_weights", "dungeon_monsters", "find_quest", "ghost_body", "hit_sound_links", "monster_sight",
+        "aura_poison", "block_vox_hits", "body_drops", "body_death", "body_joints", "body_stairs", "body_sim", "chest_weights", "dungeon_monsters", "find_quest", "ghost_body", "hit_sound_links", "monster_sight",
         "npc_flee_hurt", "npc_glance", "npc_leash", "npc_quests", "npc_skeletons", "npc_skill_switch", "npc_speed",
         "npc_stats", "quest_dialogue", "quest_marker", "settings_apply", "settings_drag",
         "settings_load", "settings_spawn", "shoot_burn", "slime_pounce", "slime_tentacle", "slime_tentacle_wall",
