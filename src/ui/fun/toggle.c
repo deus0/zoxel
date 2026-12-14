@@ -16,16 +16,34 @@ entity player_toggle_ui(
     return 0;
 }
 
+// its child with the id that's open: one popping out (UIClosing) beside its reopened twin is passed over
+entity ui_open_child_by_id(ecs* world, entity parent, entity id) {
+    entity closing = 0;
+    iter it = zox_children(world, parent);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (!zox_has_id(e, id)) {
+                continue;
+            }
+            if (!zox_has(e, UIClosing)) {
+                zox_children_end(it);
+                return e;
+            }
+            closing = e;
+        }
+    }
+    return closing;
+}
+
 entity toggle_ui_with_id(
     ecs *world,
     entity (*spawn_ui)(ecs*, entity),
     entity id,
     entity player)
 {
-    entity canvas = zox_get_link(world, player, CanvasLink);
-    entity ui = zox_get_child_by_id(world, canvas, id);
-    // find_child_with_id(canvas, id, ui)
-    return player_toggle_ui(world, player, ui, spawn_ui);
+    const entity canvas = zox_get_link(world, player, CanvasLink);
+    return player_toggle_ui(world, player, ui_open_child_by_id(world, canvas, id), spawn_ui);
 }
 
 void toggle_ui(

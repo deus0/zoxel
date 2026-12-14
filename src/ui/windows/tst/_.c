@@ -15,6 +15,7 @@
 #include "twins3.c"
 #include "clip3.c"
 #include "tooltip_fit3.c"
+#include "respawn.c"
 
 static void zox_tsts_windows(void) {
     zox_tst_add("header_touch", zox_tst_header_touch_ready, zox_tst_ui_fixture_check, 20);
@@ -42,6 +43,8 @@ static void zox_tsts_windows(void) {
     zox_tst_set_setup("window_past_edge", NULL, 1);
     zox_tst_add("window_toggle", zox_tst_window_toggle_ready, zox_tst_window_toggle_check, 10);
     zox_tst_set_setup("window_toggle", NULL, 1);
+    zox_tst_add("window_respawn", zox_tst_window_respawn_ready, zox_tst_ui_fixture_check, 10);
+    zox_tst_set_setup("window_respawn", NULL, 1);
     zox_tst_add("window_restyle", zox_tst_window_restyle_ready, zox_tst_window_restyle_check, 10);
     zox_tst_set_setup("window_restyle", NULL, 1);
     zox_tst_add("window_list_fit3", zox_tst_window_list_fit3_ready, zox_tst_ui_fixture_check, 10);
