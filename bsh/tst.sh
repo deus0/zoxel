@@ -162,8 +162,9 @@ log_max="${zox_tst_log_max:-20000000}"  # 20MB, a healthy test logs a few KB
 # system wide guard: gpu driver memory (mali) isn't charged to the cgroup cap, so also
 # kill the run when the whole machine's MemAvailable drops below this (in KB)
 mem_floor_kb="${zox_tst_mem_floor:-1000000}"
-# small terrain unless stress testing it, streaming is the heaviest part of a run
-if [[ ${stress} == "0" && ( "${name}" != "aesthetic_particles" || ${user_size} == "0" ) ]]; then
+# small terrain unless stress testing it or a size is passed (--far 10 ran at --tiny's far 3), streaming is the
+#  heaviest part of a run
+if [[ ${stress} == "0" && ${user_size} == "0" ]]; then
     args+=("--tiny")
 fi
 # saves go to /tmp/zoxel_nosaves_<pid> (on windows %TEMP%, the same folder), so test runs don't fill the real save folder
