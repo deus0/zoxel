@@ -58,3 +58,4 @@
 - buttons named as a gamepad's (A B X Y, LB RB grips, LT RT triggers, menu as start)
 - the left menu button pauses and resumes (the pause menu); Y opens and closes the game menus (inventory, stats...)
 - debug cube hands in menus, hidden once there's a body
+- a controller untracked (asleep, put down, lost): its arm rests at the body's side until it's tracked again

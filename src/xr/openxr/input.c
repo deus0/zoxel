@@ -454,6 +454,8 @@ static float xr_get_float(XrAction action, int hand) {
 }
 
 // a hand's pose (its action space's) in the tracking space at a time, returns whether it's tracked
+//  - its orientation tracked too, not only valid: a controller asleep keeps its last pose valid, untracked (Quest play
+//    test: the arms reached across the view to where they were); its position may be inferred (out of the cameras)
 static int xr_locate_hand(XrSpace hand_space, XrTime time, XrPosef* pose) {
     if (hand_space == XR_NULL_HANDLE) {
         return 0;
@@ -462,7 +464,8 @@ static int xr_locate_hand(XrSpace hand_space, XrTime time, XrPosef* pose) {
     XrResult result = xrLocateSpace(hand_space, space, time, &location);
     if (!XR_SUCCEEDED(result) ||
         !(location.locationFlags & XR_SPACE_LOCATION_POSITION_VALID_BIT) ||
-        !(location.locationFlags & XR_SPACE_LOCATION_ORIENTATION_VALID_BIT)) {
+        !(location.locationFlags & XR_SPACE_LOCATION_ORIENTATION_VALID_BIT) ||
+        !(location.locationFlags & XR_SPACE_LOCATION_ORIENTATION_TRACKED_BIT)) {
         return 0;
     }
     *pose = location.pose;

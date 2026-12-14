@@ -23,6 +23,11 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   dropped on them), no player, town or search for air; its npcs' landing waited on frames, not seconds. Passes 5/5 in
   ~5s, and the game version passed 3/3 on master after block_model_scale and item_place_aim: the failure was the
   world round the player (a town's wall or npc in a ray's way), no ray bug. In tst.sh all again
+- [x] XR arms stretched across the view, long and pink, to where the controllers were with them asleep (Quest play
+  test): a hand counted as tracked while its pose was valid, and an asleep controller keeps its last pose valid,
+  untracked. Now its orientation must be tracked too (openxr/input.c xr_locate_hand; the position may be inferred),
+  so an asleep hand's arm rests at the body's side (xr_hands_rest, doc/design/vr.md Controllers). tst xr_hand_rest;
+  to confirm on the headset
 - [x] The FPS display in VR: on 3D huds the same label spawns on a small canvas3 root under the player's canvas,
   following the camera at the view's top right (fps_display3_offset, fps_display3_height in editor/_.c), found,
   toggled and deleted by its FPSDisplay tag as the 2D one; respawned if the huds switch. tst xr_fps
