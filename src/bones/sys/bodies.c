@@ -242,6 +242,9 @@ static void bone_body_step(ecs* world, entity bone, float dt, byte tracked, cons
     }
 }
 
+// a limp body's step at most this (seconds): a slow frame's whole step swung a parent past where its children checked
+//  the ground (they read its turn from the frame before), sinking them under it; it falls slower on such frames instead
+#define bone_limp_dt (1.0f / 60)
 void bone_bodies_system(iter* it) {
     zox_sys_on_begin();
     const float dt = (float) zox_delta_time;
@@ -266,7 +269,7 @@ void bone_bodies_system(iter* it) {
         const bone_ground ground = limp ? bone_ground_get(world, zox_get_parent(world, e)) : (bone_ground) { 0 };
         for (int j = 0; j < bones->length; j++) {
             if (zox_valid(bones->value[j])) {
-                bone_body_step(world, bones->value[j], dt, tracked, limp ? &ground : NULL);
+                bone_body_step(world, bones->value[j], limp ? float_min(dt, bone_limp_dt) : dt, tracked, limp ? &ground : NULL);
             }
         }
     }
