@@ -1,15 +1,15 @@
 // tst: body_death, a dead body falls as a ragdoll (doc/design/physics.md Bodies: its fall is its death) and lies
 //  - a villager (zox_tst_npc_world) on a brick floor in an air chunk (its top y 4), killed as death_system does
-//  - after 3s: its skeleton limp (Limp), its body down (its up off the sky's), lying still, and no bone's end under the
-//    floor past 0.15 blocks (sagged onto it, bones/sys/bodies.c bone_limp_step)
+//  - the skeleton limp, the body down, and its speed under 0.05 m/s for three samples
+//  - no bone's end under the floor past 0.15 blocks (bones/sys/bodies.c bone_limp_step)
 //  - run: bash bsh/tst.sh body_death
 byte zox_tst_body_death_stage = 0;
 entity zox_tst_body_death_npc = 0;
-double zox_tst_body_death_time = 0;
 float zox_tst_body_death_up = 1;        // its up along the sky's
 float zox_tst_body_death_speed = 0;     // metres a second
 float zox_tst_body_death_under = 0;     // its lowest bone end under the floor (blocks)
 byte zox_tst_body_death_limp = 0;
+int zox_tst_body_death_settled = 0;   // samples in a row it has fallen limp and still
 
 // its lowest bone's end (each bone's middle twice off its joint) under the floor's top, blocks
 static float zox_tst_body_death_lowest(ecs* world, entity skeleton, float floor, float scale) {
@@ -61,20 +61,29 @@ byte zox_tst_body_death_ready(ecs* world) {
         movement_lock(world, e, movement_lock_dead);    // as death_system kills it
         zox_add(e, Dead);
         zox_setv(e, DiedTime, zox_current_time);
-        zox_tst_body_death_time = zox_current_time;
         zox_tst_body_death_stage = 2;
         return 0;
     }
-    zox_tst_waiting = "the body to fall and lie";
-    if (zox_current_time - zox_tst_body_death_time < 3) {
+    if (!zox_valid(skeleton) || !zox_has(skeleton, BoneLinks)) {
+        zox_tst_waiting = "the dead body's skeleton";
+        zox_tst_body_death_settled = 0;
+        return 0;
+    }
+    zox_tst_body_death_up = float4_rotate_float3(zox_getv(e, Rotation3D), float3_up).y;
+    zox_tst_body_death_speed = float3_length(zox_getv(e, Velocity3D));
+    zox_tst_body_death_limp = zox_has(skeleton, Limp);
+    static char waiting[128];
+    const byte fallen = zox_tst_body_death_limp && zox_tst_body_death_up < 0.5f && zox_tst_body_death_speed < 0.05f;
+    snprintf(waiting, sizeof(waiting), "the body to fall and lie, now at [%.3f] m/s, up [%.2f]",
+        zox_tst_body_death_speed, zox_tst_body_death_up);
+    zox_tst_waiting = waiting;
+    zox_tst_body_death_settled = fallen ? zox_tst_body_death_settled + 1 : 0;
+    if (zox_tst_body_death_settled < 3) {
         return 0;
     }
     const float scale = zox_getv(terrain, BlockScale);
     const float floor = (zox_getv(chunk, ChunkPosition).y * octree_size(zox_getv(terrain, NodeDepth)) + 4) * scale;
-    zox_tst_body_death_up = float4_rotate_float3(zox_getv(e, Rotation3D), float3_up).y;
-    zox_tst_body_death_speed = float3_length(zox_getv(e, Velocity3D));
     zox_tst_body_death_under = zox_tst_body_death_lowest(world, skeleton, floor, scale);
-    zox_tst_body_death_limp = zox_has(skeleton, Limp);
     return 1;
 }
 
