@@ -200,7 +200,7 @@ entity spawn_blueprint_shorts(
 
 // a shoe, worn over a foot (one a foot), shaped like one: low at the toe, up round the ankle at the back
 //  - a margin wider and longer than the foot, its heel height tall, its toe a voxel lower (the foot under it)
-//  - rounded: its sides' upright edges, its toe's top 2 deep (a round toe), its heel's back edges, the step between
+//  - rounded: its sides' upright edges, its toe's edges, its heel's back edges, the step between
 //  - trim: a sole, a collar round the heel's top, laces down the toe's top (+z its front)
 entity spawn_blueprint_shoe(
     ecs* world,
@@ -217,7 +217,8 @@ entity spawn_blueprint_shoe(
     entity nodes[40];
     byte count = 0;
     nodes[count++] = spawn_blueprint_box(world, byte3_zero, toe, 1, depth);
-    count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, toe, 0, toe.y > 2 ? 2 : 1, depth);
+    // A deeper cut leaves the middle of the hollow toe's front wall detached.
+    count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, toe, 0, 1, depth);
     nodes[count++] = spawn_blueprint_box(world, byte3_zero, heel, 1, depth);
     count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, heel, 0, 1, depth);
     nodes[count++] = spawn_blueprint_hollow(world, byte3_zero, toe, 1, depth);

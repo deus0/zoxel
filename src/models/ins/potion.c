@@ -34,8 +34,9 @@ entity spawn_model_nodegraph_potion(ecs* world, entity parent, color glass, colo
     n = node_chain(world, n, spawn_node_model_colors(world, cork, 1));
     n = node_chain(world, n, spawn_node_model_box(world, (byte3) { 9, 0, 9 }, (byte3) { 14, 19, 14 }, 1));
     n = node_chain(world, n, spawn_node_model_box(world, (byte3) { 12, 19, 12 }, (byte3) { 8, 5, 8 }, 1));
-    n = node_chain(world, n, spawn_node_model_box(world, (byte3) { 10, 1, 10 }, (byte3) { 12, 18, 12 }, 0));
-    n = node_chain(world, n, spawn_node_model_box(world, (byte3) { 13, 19, 13 }, (byte3) { 6, 5, 6 }, 0));
+    // Leave a glass shoulder at y=18 to join the body to the neck around its opening.
+    n = node_chain(world, n, spawn_node_model_box(world, (byte3) { 10, 1, 10 }, (byte3) { 12, 17, 12 }, 0));
+    n = node_chain(world, n, spawn_node_model_box(world, (byte3) { 13, 18, 13 }, (byte3) { 6, 6, 6 }, 0));
     const entity liquid_first = spawn_node_model_potion_liquid(world, graph, &last);
     node_chain(world, n, liquid_first);
     n = last;
