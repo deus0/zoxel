@@ -1,8 +1,8 @@
 // tst: xr_door, in a new game's start home LT opens its door, faced from inside (TriggerActionB, block_activate_system),
 //  on the simulator with the navigator off once playing (the game's default; the menus are navigated to start it)
 //  - a whole world (towns aren't in the test level), at a headset's depth (6: the body built to the wearer's height):
-//    the player moved two blocks in from its home's door, the head turned (level) till its ray is on the door
-//  - LT held (20 frames) opens it
+//    the player moved two blocks in from its home's door, the head level and facing out
+//  - the left hand aims at the door and LT opens it
 //  - then the left stick walks the player out through it, the head facing out: a block past the door, out of the home
 //    (an open door let them through; its panel's box was off the panel, round its vox's middle, a Quest playtest's
 //    stuck doorway), its worn gear (a hat) made 1.5 blocks wide first: gear is drawn, not collided (WornBone)
@@ -14,7 +14,6 @@
 int zox_tst_xr_door_stage = 0;
 int zox_tst_xr_door_frames = 0;
 int3 zox_tst_xr_door_at;
-float zox_tst_xr_door_yaw = 0;
 byte zox_tst_xr_door_faced = 0;
 byte zox_tst_xr_door_opened = 0;
 int2 zox_tst_xr_door_way;        // the home's facing, out its door
@@ -50,9 +49,9 @@ static inline byte zox_tst_xr_door_home(ecs* world, entity character) {
     return 1;
 }
 
-// the character's ray is on the door (either of its blocks)
-static inline byte zox_tst_xr_door_aimed(ecs* world, entity character) {
-    const RaycastVoxelData* ray = zox_get(character, RaycastVoxelData);
+// the caster's ray is on the door (either of its blocks)
+static inline byte zox_tst_xr_door_aimed(ecs* world, entity caster) {
+    const RaycastVoxelData* ray = zox_get(caster, RaycastVoxelData);
     if ((ray->result != rayhit_terrain && ray->result != rayhit_block_vox) || !zox_valid(ray->chunk) ||
         !zox_has(ray->chunk, ChunkPosition)) {
         return 0;
@@ -61,6 +60,17 @@ static inline byte zox_tst_xr_door_aimed(ecs* world, entity character) {
     const entity realm = zox_get_parent(world, local_terrain);
     const entity kind = multi_block_base_at(world, local_terrain, realm, chunk_block_position(world, ray->chunk, ray->positionl), &base);
     return kind && zox_has(kind, BlockDoor) && int3_equals(base, zox_tst_xr_door_at);
+}
+
+static inline void zox_tst_xr_door_face(float pitch) {
+    const float3 view = float4_rotate_float3(xr_view_rotation, (float3) { 0, 0, -1 });
+    const float yaw = atan2f(-zox_tst_xr_door_way.x, -zox_tst_xr_door_way.y) - atan2f(-view.x, -view.z);
+    xr_script_head_euler = (float3) { pitch, yaw, 0 };
+}
+
+static inline byte zox_tst_xr_door_facing_out(void) {
+    const float along = xr_stick_ahead.x * zox_tst_xr_door_way.x + xr_stick_ahead.z * zox_tst_xr_door_way.y;
+    return along > 1.98f;   // the door is two blocks from the start, so a unit heading along it has a dot of two
 }
 
 byte zox_tst_xr_door_ready(ecs* world) {
@@ -87,28 +97,41 @@ byte zox_tst_xr_door_ready(ecs* world) {
                 zox_tst_xr_door_frames = 0;
             }
             return f > 600;
-        case 1:
-            zox_tst_waiting = "the head turned to the door";
-            zox_tst_xr_door_yaw = -3.1f + f * 0.04f;
-            xr_script_head_euler = (float3) { 0, zox_tst_xr_door_yaw, 0 };
-            if (f > 30 && zox_tst_xr_door_aimed(world, character)) {
+        case 1: {
+            zox_tst_waiting = "the head facing out and the left hand's ray on the start home's door";
+            const entity left = xr_controllers[xr_hand_left];
+            if (!zox_valid(left)) {
+                return 0;
+            }
+            zox_tst_xr_door_face(0);
+            const float scale = zox_getv(local_terrain, BlockScale);
+            zox_tst_xr_hand_aim_point(world, xr_hand_left, voxel_to_real_position(zox_tst_xr_door_at, scale, scale));
+            if (zox_tst_xr_door_facing_out() && zox_tst_xr_door_aimed(world, left)) {
                 zox_tst_xr_door_faced = 1;
                 zox_tst_xr_door_stage++;
                 zox_tst_xr_door_frames = 0;
             }
-            return f > 200;
-        case 2:
-            zox_tst_waiting = "LT on the door";
-            xr_script_buttons[zox_btn_lt] = f >= 40 && f < 60;
-            if (f == 90) {
-                zox_tst_xr_door_opened = zox_tst_xr_door_open(world);
+            return 0;
+        }
+        case 2: {
+            zox_tst_waiting = "the left hand aimed at the door and LT opening it";
+            const entity left = xr_controllers[xr_hand_left];
+            if (zox_tst_xr_door_open(world)) {
+                zox_tst_xr_door_opened = 1;
+                xr_script_point_on[xr_hand_left] = 0;
                 zox_tst_xr_door_stage++;
                 zox_tst_xr_door_frames = 0;
+                return 0;
+            }
+            if (zox_valid(left)) {
+                const float scale = zox_getv(local_terrain, BlockScale);
+                zox_tst_xr_hand_aim_point(world, xr_hand_left, voxel_to_real_position(zox_tst_xr_door_at, scale, scale));
+                xr_script_buttons[zox_btn_lt] = zox_tst_xr_door_aimed(world, left);
             }
             return 0;
+        }
         case 3: {
-            // walked out: its place past the door along the way out, in blocks
-            zox_tst_waiting = "the player walked out through the open door";
+            zox_tst_waiting = "the player grounded and facing out through the open door";
             if (f == 1) {
                 zox_tst_xr_door_home(world, character);  // back in line with it
                 const entity skeleton = get_skeleton(world, character);
@@ -123,13 +146,25 @@ byte zox_tst_xr_door_ready(ecs* world) {
                 }
             }
             // the head straight out its way, on the view's facing (turned as the body was), pitched down (xr_door_down)
-            const float3 view = float4_rotate_float3(xr_view_rotation, (float3) { 0, 0, -1 });
-            const float yaw = atan2f(-zox_tst_xr_door_way.x, -zox_tst_xr_door_way.y) - atan2f(-view.x, -view.z);
-            xr_script_head_euler = (float3) { -zox_tst_xr_door_look_down, yaw, 0 };
+            zox_tst_xr_door_face(-zox_tst_xr_door_look_down);
+            if (f > 1 && zox_getv(character, Grounded) && zox_tst_xr_door_facing_out()) {
+                zox_tst_xr_door_stage++;
+                zox_tst_xr_door_frames = 0;
+            }
+            return 0;
+        }
+        case 4: {
+            zox_tst_xr_door_face(-zox_tst_xr_door_look_down);
             xr_sim_script_left_stick = (float2) { 0, 1 };
             const float3 p = float3_scale(zox_getv(character, Position3D), 1 / zox_getv(local_terrain, BlockScale));
             const float2 way = { zox_tst_xr_door_way.x * 0.5f, zox_tst_xr_door_way.y * 0.5f };   // 2 blocks: a unit
             zox_tst_xr_door_out = (p.x - zox_tst_xr_door_at.x - 0.5f) * way.x + (p.z - zox_tst_xr_door_at.z - 0.5f) * way.y;
+            static char waiting[192];
+            const float3 move = zox_getv(character, MoveDirection);
+            snprintf(waiting, sizeof(waiting),
+                "walking through the door, distance [%.2f] blocks, position [%.2f %.2f %.2f], move [%.2f %.2f %.2f], grounded [%i]",
+                zox_tst_xr_door_out, p.x, p.y, p.z, move.x, move.y, move.z, zox_getv(character, Grounded));
+            zox_tst_waiting = waiting;
             if (zox_tst_xr_door_out > 1.0f || f > 300) {
                 xr_sim_script_left_stick = float2_zero;
                 xr_script_head_euler = float3_zero;
@@ -143,7 +178,7 @@ byte zox_tst_xr_door_ready(ecs* world) {
 
 void zox_tst_xr_door_check(ecs* world) {
     (void) world;
-    zox_tst_check(zox_tst_xr_door_faced, "the head never faced the home's door");
+    zox_tst_check(zox_tst_xr_door_faced, "the head never faced out with the left hand's ray on the home's door");
     zox_tst_check(zox_tst_xr_door_opened, "LT didn't open the door the player faced");
     zox_log("[tst] xr_door: walked [%.2f] blocks past the open door, looking down [%.2f] radians, [%i] worn bones 1.5 blocks wide",
         zox_tst_xr_door_out, zox_tst_xr_door_look_down, zox_tst_xr_door_worn);

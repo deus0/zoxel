@@ -47,16 +47,6 @@ static inline byte zox_tst_xr_qt_place(ecs* world, entity left) {
     return 0;
 }
 
-// a hand, held below the head, aimed at a point (in the head's frame: in play the room moves with the body)
-static inline void zox_tst_xr_hand_aim_point(ecs* world, byte hand, float3 point) {
-    const float3 from = zox_getv(xr_controllers[hand], Position3D);
-    const float3 along = float4_rotate_float3(quaternion_inverse(zox_getv(xr_camera, Rotation3D)),
-        float3_normalize(float3_sub(point, from)));
-    xr_script_point_place[hand] = (float3) { hand == xr_hand_right ? 0.18f : -0.18f, -0.25f, -0.25f };
-    xr_script_point_euler[hand] = (float3) { asinf(along.y), atan2f(-along.x, -along.z), 0 };
-    xr_script_point_on[hand] = 1;
-}
-
 // and at an element's middle on its canvas3
 static inline void zox_tst_xr_hand_aim(ecs* world, byte hand, entity element) {
     const entity canvas = zox_get_parent_by_id(world, element, zox_id(Canvas3));

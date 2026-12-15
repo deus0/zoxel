@@ -51,6 +51,16 @@ static inline byte zox_tst_xr_hr_door(ecs* world, entity caster, byte i) {
     return zox_tst_place_supported(world, local_terrain, realm, zox_tst_xr_hr_doors[i], door, 0);
 }
 
+// Aim a simulated hand from below the head at a point in the world.
+static inline void zox_tst_xr_hand_aim_point(ecs* world, byte hand, float3 point) {
+    const float3 from = zox_getv(xr_controllers[hand], Position3D);
+    const float3 along = float4_rotate_float3(quaternion_inverse(zox_getv(xr_camera, Rotation3D)),
+        float3_normalize(float3_sub(point, from)));
+    xr_script_point_place[hand] = (float3) { hand == xr_hand_right ? 0.18f : -0.18f, -0.25f, -0.25f };
+    xr_script_point_euler[hand] = (float3) { asinf(along.y), atan2f(-along.x, -along.z), 0 };
+    xr_script_point_on[hand] = 1;
+}
+
 static inline byte zox_tst_xr_hr_open(ecs* world, byte i) {
     return terrain_active_at(world, local_terrain, zox_tst_xr_hr_doors[i]) != 0;
 }
