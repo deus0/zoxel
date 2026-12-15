@@ -11,6 +11,7 @@ zox_tag(BlockDoor);
 zox_tag(BlockLamp);
 zox_tag(BlockTable);         // a bedside table, 1 x 1 x 1 (towns' homes)
 zox_tag(BlockTableLamp);     // a lamp stood on a table, 1 x 1 x 1, it gives off light
+zox_tag(BlockPotPlant);      // a pot plant stood on a table, 1 x 1 x 1
 zox_tag(BlockStairs);        // stairs, 1 x 1 x 1, walked up (its collider zox_block_stairs)
 zox_tag(BlockWindow);        // a window, 1 x 1 x 1, a frame round see through glass, light passes it (BlockLightPass)
 zox_tag(BlockFiller);
@@ -92,6 +93,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockLamp);
     zoxd_tag(BlockTable);
     zoxd_tag(BlockTableLamp);
+    zoxd_tag(BlockPotPlant);
     zoxd_tag(BlockStairs);
     zoxd_tag(BlockWindow);
     zoxd_tag(BlockFiller);

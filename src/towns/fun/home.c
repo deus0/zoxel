@@ -44,6 +44,7 @@ typedef struct {
     byte door_filler;   // its door's, it stops light while it's shut (block_filler_voxel)
     byte table;         // beside its beds, a table lamp on it (BlockTable, BlockTableLamp), 0 for none
     byte table_lamp;
+    byte pot_plant;     // on 1 in 5 homes' bedside tables, not a table lamp (BlockPotPlant), 0 for none
     byte stairs;        // to its upper floor (BlockStairs)
     byte window;        // in its walls (BlockWindow), 0 for none
 } HomeBlocks;
@@ -174,7 +175,7 @@ static inline void build_single(Building* b, int3 at, int2 way, byte block, byte
 
 // its furniture: a bed along its back wall, its pillow at a side wall, a table beside its head with a lamp on it;
 //  a second bed in the other corner for a wide home
-static inline void build_home_beds(Building* b, int x, int z, const HomeBlocks* blocks) {
+static inline void build_home_beds(Building* b, int x, int z, const HomeBlocks* blocks, byte lamp) {
     for (int side = -1; side <= 1; side += 2) {
         if (side == 1 && x < home_two_beds) {
             break;
@@ -182,7 +183,7 @@ static inline void build_home_beds(Building* b, int x, int z, const HomeBlocks* 
         build_multi(b, (int3) { side * (x - 1), 2, -z + 1 }, (int3) { 2, 1, 1 }, (int3) { 1, 0, 0 }, (int2) { -side, 0 },
             blocks->bed, blocks->filler);
         build_single(b, (int3) { side * (x - 1), 2, -z + 2 }, (int2) { 0, 1 }, blocks->table, blocks->filler);
-        build_single(b, (int3) { side * (x - 1), 3, -z + 2 }, (int2) { 0, 1 }, blocks->table_lamp, blocks->filler);
+        build_single(b, (int3) { side * (x - 1), 3, -z + 2 }, (int2) { 0, 1 }, lamp, blocks->filler);
     }
 }
 
@@ -233,7 +234,9 @@ static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* 
     // its doorway, in the middle of its front, a door in it: its face out, it swings in (its model's +z, inwards)
     build_box(b, (int3) { 0, 2, z }, (int3) { 0, 3, z }, 0);
     build_multi(b, (int3) { 0, 2, z }, (int3) { 1, 2, 1 }, (int3) { 0, 0, 1 }, (int2) { 0, -1 }, blocks->door, blocks->door_filler);
-    build_home_beds(b, x, z, blocks);
+    // 1 in 5 homes (by its place) a pot plant on its bedside tables, not a lamp
+    const byte potted = blocks->pot_plant && (uint) (h->center.x * 31 + h->center.y * 17) % 5 == 0;
+    build_home_beds(b, x, z, blocks, potted ? blocks->pot_plant : blocks->table_lamp);
     if (home_levels(h) > 1) {
         build_home_upper(b, x, z, type->stair_light, blocks);
     }
