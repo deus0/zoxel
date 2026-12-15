@@ -331,9 +331,9 @@ static void block_node_veins(VoxelNode* voxels, byte depth, byte2 range, byte co
     const int scale = int_max(1, length / 16);
     for (byte i = 0; i < count; i++) {
         // on a face, the first 6 one each: its axis held at that face, the others wander
-        const byte face = i < 6 ? i : noise_rand(random) % 6, axis = face / 2, far = face % 2;
+        const byte face = i < 6 ? i : noise_rand(random) % 6, axis = face / 2, is_far = face % 2;
         int p[3] = { noise_rand(random) % length, noise_rand(random) % length, noise_rand(random) % length };
-        p[axis] = far ? length - 1 : 0;
+        p[axis] = is_far ? length - 1 : 0;
         for (byte step = 0; step < steps; step++) {
             // a stroke: the voxels within scale steps of it (a plus at 16 a side)
             for (int x = -scale; x <= scale; x++) for (int y = -scale; y <= scale; y++) for (int z = -scale; z <= scale; z++) {

@@ -281,11 +281,11 @@ void zox_tst_gpu_mesh_check(ecs* world) {
         heights[1] = 3;     // voxel 2
         gpu_mesher_set_heights(&mesher, heights);
         VoxelNode voxels = { 0 };
-        const byte small = 2;
-        set_VoxelNode(&voxels, small, (byte3) { 1, 0, 1 }, 2);
-        set_VoxelNode(&voxels, small, (byte3) { 1, 1, 1 }, 2);
-        set_VoxelNode(&voxels, small, (byte3) { 2, 0, 2 }, 2);
-        gpu_mesh_VoxelNode(&mesher, &voxels, small);
+        const byte small_depth = 2;
+        set_VoxelNode(&voxels, small_depth, (byte3) { 1, 0, 1 }, 2);
+        set_VoxelNode(&voxels, small_depth, (byte3) { 1, 1, 1 }, 2);
+        set_VoxelNode(&voxels, small_depth, (byte3) { 2, 0, 2 }, 2);
+        gpu_mesh_VoxelNode(&mesher, &voxels, small_depth);
         const uint faces = gpu_mesher_read_faces(&mesher);
         float4 vertices[4 * 32];
         zox_gpu_storage_read(mesher.vertices, 0, sizeof(float4) * 4 * (faces < 32 ? faces : 32), vertices);

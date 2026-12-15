@@ -593,9 +593,10 @@ suffix (`lines2`, `lines3`, `rendering2`, `rendering3`, `particles3`); do not ad
 Do not replace `spawn_` with `request_` or `create_` merely because completion is deferred. The function still spawns
 the same kind of entity. Use `create_` for plain non-entity data, such as a material's uniform-location struct.
 
-Never name anything `near` or `far`. Windows' headers define both as empty macros (minwindef.h), so
-`const float far = 100;` becomes `const float = 100;` and the Windows build fails. Name what it is instead:
-`near_plane`, `far_distance`, `close`, `distant`. `bash bsh/tst.sh lint_builds` compiles with them defined.
+Never name anything `near`, `far` or `small`. Windows' headers define `near` and `far` as empty macros (minwindef.h)
+and `small` as `char` (rpcndr.h), so `const float far = 100;` becomes `const float = 100;` and the Windows build
+fails, a comma list's `axis = face / 2, far = face % 2` too. Name what it is instead: `near_plane`, `far_distance`,
+`is_far`, `small_depth`. `bash bsh/tst.sh lint_builds` builds for Windows (mingw) to catch them.
 
 ## Macros End With ;
 

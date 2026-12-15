@@ -78,8 +78,8 @@ static byte zox_tst_nl_walk(ecs* world, entity character) {
         if (zox_tst_nl_stage == 0) {
             zox_tst_nl_home = zox_getv(character, Position3D);
         }
-        const float3 far = float3_add(zox_tst_nl_home, (float3) { 48, 0, 0 });
-        zox_setv(character, Position3D, zox_tst_nl_stage == 1 ? far : zox_tst_nl_home);
+        const float3 away = float3_add(zox_tst_nl_home, (float3) { 48, 0, 0 });
+        zox_setv(character, Position3D, zox_tst_nl_stage == 1 ? away : zox_tst_nl_home);
         zox_setv(character, Velocity3D, float3_zero);
     }
     if (f < 150) {

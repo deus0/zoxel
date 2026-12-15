@@ -78,13 +78,13 @@ void zox_tst_texture_graphs_check(ecs* world) {
             continue;
         }
         color* diff = calloc(length, sizeof(color));
-        int different = 0, far = 0;
+        int different = 0, far_off = 0;
         for (int p = 0; p < length; p++) {
             const color a = before.value[p], b = after[p];
             const int most = int_max(int_max(abs_integer(a.r - b.r), abs_integer(a.g - b.g)),
                 int_max(abs_integer(a.b - b.b), abs_integer(a.a - b.a)));
             different += most > 0;
-            far += most > 1;
+            far_off += most > 1;
             diff[p] = most > 1 ? color_white : (most ? (color) { 128, 128, 128, 255 } : color_black);
         }
         zox_tst_tex_save(c->name, "after", after, image);
@@ -92,9 +92,9 @@ void zox_tst_texture_graphs_check(ecs* world) {
         zox_tst_tex_save(c->name, "diff", diff, image);
         free(diff);
         free(before.value);
-        zox_log("[tst] [%s] [%i] of [%i] pixels differ, [%i] by more than 1", c->name, different, length, far);
-        zox_tst_check(far <= zox_tst_tex_allowed[c->kind] * length, "[%s] [%i] of [%i] pixels differ from before",
-            c->name, far, length);
+        zox_log("[tst] [%s] [%i] of [%i] pixels differ, [%i] by more than 1", c->name, different, length, far_off);
+        zox_tst_check(far_off <= zox_tst_tex_allowed[c->kind] * length, "[%s] [%i] of [%i] pixels differ from before",
+            c->name, far_off, length);
     }
     zox_tst_graph_unchanged(world, texture_graph_frame, zox_tst_tex_frame_before);
     for (int i = 0; i < zox_tst_tex_cases; i++) {
