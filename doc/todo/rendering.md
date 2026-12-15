@@ -49,6 +49,13 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
   better or replaces them (doc/features/outlines.md)
 
 ## XR
+- XR exports on Vulkan only (CI's android_xr and desktop XR builds; the engine keeps OpenGL XR): once the Quest's
+  Vulkan checks pass (both eyes upright, fps against GL, multiview), and with xr_sim_test run on Vulkan (lavapipe), so
+  CI tests what ships
+- desktop XR builds, x64 and arm (linux, windows): OpenXR's start-up without its android parts (src/xr/openxr/init.c:
+  JNI, the android loader, XR_KHR_android_create_instance), the desktop loader in bsh/xr.sh, Vulkan only (its
+  XR_KHR_vulkan_enable2 path is the Quest's, not tied to a platform); CI jobs like android_xr, after the xr tests;
+  tested headless on Monado's simulated headset (no PC VR here)
 
 - XR on vulkan: openxr has it (XR_KHR_vulkan_enable2), our xr code is gl es (egl context, gl swapchain images,
   src/xr/openxr): a vulkan session and its swapchain images as the vulkan module's render targets; android.sh
