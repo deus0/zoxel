@@ -1,7 +1,19 @@
 # Done
 Finished work, newest first: what was done, the cause and the fix. Technical writeups are in [features/](../features/_.md).
 
-**Contents:** [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+**Contents:** [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+
+## 2026-12-15
+- [x] Reproduced the December 14 CI failures in their native or isolated module builds. UI tests that need a canvas run
+  with the rendered fixture. The leak check takes nine samples after a stable baseline. Suite discovery and shards use
+  the same test list, including shell lint checks.
+- [x] Generated potion jars have a shoulder connecting the neck to the body. The shoe toe bevel keeps its front wall
+  connected. `model_shapes` checks both shapes and `potion_level` checks the jar at each fill level.
+- [x] Mesh tests use GPU counts where the CPU arrays are empty, include prepared edit meshes, and capture finished
+  fades. Bone rebuilds wait for replacement mesh entities. The ghost and NPC tests wait for steady hover and despawn.
+- [x] The slime and potion tests sample production animation systems at defined phases so the screenshot and each
+  generated liquid level are ready in time. The XR doorway test uses the left controller ray that actually opens it
+  and waits for the character to be grounded before walking out.
 
 ## 2026-12-14
 - [x] XR: one game window open at a time: opening one by its taskbar frame closes the others open (their huds,

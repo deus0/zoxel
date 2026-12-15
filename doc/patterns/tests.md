@@ -88,8 +88,14 @@ void zox_tst_beacon_lit_check(ecs* world) {
 - `zox_tst_waiting` names what it's waiting for, so a timeout says where it stuck
 - a long wait reports progress (`zox_tst_progress(value)`, a value that changes as it gets closer), or the test
   fails fast as stalled
+- when a replacement should draw, remember the original mesh entity and wait for a different drawable one. Both
+  frames may have one drawable mesh. When a screenshot checks the finished result, also wait for its fade to end.
+- if the check needs samples between animation marks, drive the real system one mark at a time and wait for
+  generation or capture to finish before advancing. `zox_tst_animation_run_at` samples a system without advancing
+  the rest of the world.
 - real: [src/towns/tst/home_light.c](../../src/towns/tst/home_light.c),
-  [src/npcs/tst/npc_talk.c](../../src/npcs/tst/npc_talk.c)
+  [src/npcs/tst/npc_talk.c](../../src/npcs/tst/npc_talk.c),
+  [gam/zoxel/tst/actions/bone_rebuild.c](../../gam/zoxel/tst/actions/bone_rebuild.c)
 
 ## 3. Setup: a small world of its own
 

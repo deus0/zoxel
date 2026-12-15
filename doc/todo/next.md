@@ -19,11 +19,6 @@
 - outlines: a cheaper pass as a second option, compared by screenshots after the user's VR look
 - quadtrees (collections/quadtrees, doc/plans/tunk_quadtrees.md): the module and its tests, then a worktree trial
   of tunk maps on them, by node not by sample
-- after quadtrees, CI's failing tests (the 2026-12-14 run): rerun each in its module build as CI does, then Moss
-  fixes the ones still failing, one a run: block_break_dispatch, bone_rebuild, icon_clone, mask_select, model_shapes,
-  placement_preview, place_mesh, place_mesh_top, sky_clouds, slider_track, slime_tentacle, text_fit_grow,
-  text_recolor, tooltip_fit3, window3_placed, window_close_navigable, window_list_clip3, window_list_fit3,
-  window_respawn, xr_door, xr_door_down
 - then, by Moss with vision: a pot plant block, a home's table lamp a
   pot plant 1 in 5. Its graph as the table lamp's (models/ins/block_graphs.c: a pot of its Color, soil, leaves in
   two greens), a BlockPotPlant tag, spawned by spawn_home_block (gam/zoxel/sys/blocks.c), a case in tst

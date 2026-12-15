@@ -64,13 +64,13 @@ byte zox_tst_drink_swing_ready(ecs* world) {
         if (zox_valid(zox_tst_drink_stat)) {
             zox_setv(zox_tst_drink_stat, StatValue, 1);
         }
+        // Let each model finish before advancing the real swing-mark system. Keep the empty item until sampled.
+        zox_disable(zox_id(swing_mark_system));
+        zox_disable(zox_id(quantity_zero_system));
         zox_setv(zox_tst_drink_item, ActivateBegin, zox_dirty_trigger);
         zox_tst_drink_at = zox_current_time;
         zox_tst_drink_stage = 2;
         return 0;
-    }
-    if (zox_current_time - zox_tst_drink_at > 10) {
-        return 1;
     }
     zox_tst_head_camera_pitch(world, skeleton, -0.35f);
     if (zox_tst_drink_stage == 2) {
@@ -81,10 +81,25 @@ byte zox_tst_drink_swing_ready(ecs* world) {
         }
         return 0;
     }
+    if (zox_tst_drink_stage == 5) {
+        zox_tst_waiting = "the lowered empty potion to be removed";
+        return !zox_valid(zox_tst_drink_item) && !zox_screenshot_request[0];
+    }
     zox_tst_waiting = "the sips, the jar's level falling";
     const entity model = zox_tst_drink_own_model(world, held);
     zox_tst_drink_followed |= model != 0;
-    if (zox_valid(model) && !zox_has(model, Generating) && zox_drink_sips <= 3) {
+    if (!zox_valid(model) || zox_has(model, Generating) || zox_screenshot_request[0]) {
+        return 0;
+    }
+    const swing_data* swing = &swings[zox_swing_drink];
+    const byte mark = zox_getv(skeleton, SwingMark);
+    if (mark == swing->marks_count) {
+        zox_enable(zox_id(swing_mark_system));
+        zox_enable(zox_id(quantity_zero_system));
+        zox_tst_drink_stage = 5;
+        return 0;
+    }
+    if (zox_drink_sips <= 3) {
         zox_tst_drink_liquid[zox_drink_sips] = zox_tst_potion_count(world, model, 2);
     }
     if (zox_valid(zox_tst_drink_stat)) {
@@ -93,8 +108,12 @@ byte zox_tst_drink_swing_ready(ecs* world) {
     if (zox_tst_drink_stage == 3 && zox_drink_sips == 2 && zox_tst_drink_liquid[2] >= 0) {
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("drink_swing.bmp"));
         zox_tst_drink_stage = 4;
+        return 0;
     }
-    return zox_drink_sips == 3 && !zox_valid(zox_tst_drink_item) && !zox_screenshot_request[0];
+    const float phase = swing->marks[mark] + 0.001f;
+    zox_setv(skeleton, SwingStart, zox_current_time - phase * zox_getv(skeleton, SwingSpeed));
+    zox_run(world, zox_id(swing_mark_system));
+    return 0;
 }
 
 void zox_tst_drink_swing_check(ecs* world) {

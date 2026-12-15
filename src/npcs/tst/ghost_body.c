@@ -1,12 +1,12 @@
 // tst: ghost_body, the realm's ghost (doc/design/ghosts.md, fun/ghost.c): a humanoid with no legs, see through,
 //  streaming particles off its hips, floating over the ground
 //  - its kind (realm_ghost_kind) spawned over a brick floor in an air chunk (its top y 4), held over its middle
-//  - after 3s: no leg bones (ThighBone), its kind's see through material (a TransparentMaterial, Alpha under 1), its
+//  - once hovering steadily: no leg bones (ThighBone), its kind's see through material (a TransparentMaterial, Alpha under 1), its
 //    streamer (a child) letting particles out, and its bottom ghost_hover over the floor (within 0.1m), still
 //  - run: bash bsh/tst.sh ghost_body
 byte zox_tst_ghost_stage = 0;
 entity zox_tst_ghost = 0;
-double zox_tst_ghost_time = 0;
+byte zox_tst_ghost_steady = 0;
 int zox_tst_ghost_thighs = -1;
 float zox_tst_ghost_alpha = 1;
 byte zox_tst_ghost_streams = 0;
@@ -48,16 +48,24 @@ byte zox_tst_ghost_body_ready(ecs* world) {
         if (!zox_valid(skeleton) || !zox_has(skeleton, BoneLinks) || !zox_get(skeleton, BoneLinks)->length) {
             return 0;
         }
-        zox_tst_ghost_time = zox_current_time;
         zox_tst_ghost_stage = 2;
         return 0;
     }
-    zox_tst_waiting = "the ghost to float";
     Position3D* position = zox_getm(e, Position3D);  // kept over the floor's middle, not wandering off it
     const float3 middle = zox_tst_air_position(world, chunk, (float3) { 7, 6, 7 });
     position->value.x = middle.x;
     position->value.z = middle.z;
-    if (zox_current_time - zox_tst_ghost_time < 3) {
+    const float scale = zox_getv(terrain, BlockScale);
+    const float floor = (zox_getv(chunk, ChunkPosition).y * octree_size(zox_getv(terrain, NodeDepth)) + 4) * scale;
+    zox_tst_ghost_gap = position->value.y - zox_getv(e, Bounds3D).y - floor;
+    zox_tst_ghost_rising = zox_getv(e, Velocity3D).y;
+    static char waiting[128];
+    snprintf(waiting, sizeof(waiting), "steady hover at [%.3f] m, currently [%.3f] m at [%.3f] m/s",
+        ghost_hover, zox_tst_ghost_gap, zox_tst_ghost_rising);
+    zox_tst_waiting = waiting;
+    const byte hovering = fabsf(zox_tst_ghost_gap - ghost_hover) < 0.1f && fabsf(zox_tst_ghost_rising) < 0.05f;
+    zox_tst_ghost_steady = hovering ? zox_tst_ghost_steady + 1 : 0;
+    if (zox_tst_ghost_steady < 3) {
         return 0;
     }
     zox_tst_ghost_thighs = 0;
@@ -69,10 +77,6 @@ byte zox_tst_ghost_body_ready(ecs* world) {
     zox_tst_ghost_alpha = zox_valid(material) && zox_has(material, TransparentMaterial) ? zox_getv(material, Alpha) : 1;
     const entity streamer = get_particle3_streamer(world, e);
     zox_tst_ghost_streams = zox_valid(streamer) && zox_getv(streamer, ParticleEmitRate) > 0;
-    const float scale = zox_getv(terrain, BlockScale);
-    const float floor = (zox_getv(chunk, ChunkPosition).y * octree_size(zox_getv(terrain, NodeDepth)) + 4) * scale;
-    zox_tst_ghost_gap = zox_getv(e, Position3D).y - zox_getv(e, Bounds3D).y - floor;
-    zox_tst_ghost_rising = zox_getv(e, Velocity3D).y;
     return 1;
 }
 

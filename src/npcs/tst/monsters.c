@@ -20,9 +20,9 @@
 //  - run: bash bsh/tst.sh villager_guard
 entity zox_tst_monsters[2];
 entity zox_tst_guard = 0;
-int zox_tst_tentacle_bits = 0;          // the most particles seen out
-float zox_tst_tentacle_before = -1;     // the player's health as it started
-float zox_tst_tentacle_after = -1;      // as it ended
+int zox_tst_tentacle_bits = 0;          // particles in the extended tentacle
+float zox_tst_tentacle_before = -1;     // the player's health before sampling the extended pose
+float zox_tst_tentacle_after = -1;      // after its collision system has run
 byte zox_tst_monsters_stage = 0;
 double zox_tst_monsters_time = 0;
 float zox_tst_monsters_health = 0;
@@ -237,8 +237,9 @@ byte zox_tst_slime_tentacle_ready(ecs* world) {
             if (zox_valid(skill)) {
                 zox_setv(skill, Color, ((color) { 110, 210, 120, 255 }));
             }
+            // The slime still chooses and starts its skill. Sample its motion at defined phases even on slow frames.
+            zox_disable(zox_id(tentacle_system));
             combat_on_hit(world, zox_tst_monsters[0], zox_tst_player_character(world));
-            zox_tst_monsters_time = zox_current_time;
             zox_tst_monsters_stage = 2;
         }
         return 0;
@@ -248,41 +249,45 @@ byte zox_tst_slime_tentacle_ready(ecs* world) {
     if (!zox_valid(e)) {
         return 1;
     }
-    const byte out = zox_has(e, SkillUsing) && zox_has(zox_getv(e, SkillUsing), Tentacle);
-    if (out) {
-        entity bits[tentacle_bits + 8];
-        const int count = (int) zox_get_children_by_id(world, e, bits, tentacle_bits + 8, zox_id(Particle3D));
-        zox_tst_tentacle_bits = count > zox_tst_tentacle_bits ? count : zox_tst_tentacle_bits;
-        if (zox_tst_tentacle_before < 0) {
-            zox_tst_tentacle_before = zox_tst_monsters_player_health(world);
-        }
-        // side on, a shot as it's held out
-        const float t = zox_current_time - zox_getv(e, SkillUsedAt);
-        const entity camera = zox_get_link(world, dbg_player, CameraLink);
-        if (zox_valid(camera)) {
-            const float3 a = zox_getv(e, Position3D), b = zox_getv(zox_tst_player_character(world), Position3D);
-            const float3 mid = float3_scale(float3_add(a, b), 0.5f);
-            const float3 eye = float3_add(mid, (float3) { 0, 0.8f, 3 });
-            if (zox_get_parent(world, camera)) {
-                zox_set_parent(world, camera, 0);
-            }
-            zox_setv(camera, Position3D, eye);
-            zox_setv(camera, Rotation3D, camera_look_at(eye, mid));
-        }
-        // held out, then drawn back (its tip curling)
-        const double back_at = tentacle_windup + tentacle_out + tentacle_hold + tentacle_back * 0.4;
-        if (t > tentacle_windup + tentacle_out && !zox_tst_monsters_shots && !zox_screenshot_request[0]) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("slime_tentacle/out.bmp"));
-            zox_tst_monsters_shots = 1;
-        } else if (t > back_at && zox_tst_monsters_shots == 1 && !zox_screenshot_request[0]) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("slime_tentacle/back.bmp"));
-            zox_tst_monsters_shots = 2;
-        }
-    } else if (zox_tst_tentacle_before >= 0) {
-        zox_tst_tentacle_after = zox_tst_monsters_player_health(world);
-        return !zox_screenshot_request[0];
+    if (!zox_has(e, SkillUsing) || !zox_has(zox_getv(e, SkillUsing), Tentacle)) {
+        return 0;
     }
-    return zox_current_time - zox_tst_monsters_time > 12;
+    const entity camera = zox_get_link(world, dbg_player, CameraLink);
+    zox_tst_waiting = "the tentacle camera and pose capture";
+    if (!zox_valid(camera) || zox_screenshot_request[0]) {
+        return 0;
+    }
+    const double start = zox_getv(e, SkillUsedAt);
+    if (zox_tst_monsters_shots == 0) {
+        entity bits[tentacle_bits + 8];
+        zox_tst_tentacle_bits = (int) zox_get_children_by_id(world, e, bits, tentacle_bits + 8, zox_id(Particle3D));
+        if (!zox_tst_tentacle_bits) {
+            zox_tst_waiting = "the tentacle's particles to spawn";
+            return 0;
+        }
+        const float3 a = zox_getv(e, Position3D), b = zox_getv(zox_tst_player_character(world), Position3D);
+        const float3 mid = float3_scale(float3_add(a, b), 0.5f);
+        const float3 eye = float3_add(mid, (float3) { 0, 0.8f, 3 });
+        zox_set_parent(world, camera, 0);
+        zox_setv(camera, Position3D, eye);
+        zox_setv(camera, Rotation3D, camera_look_at(eye, mid));
+
+        zox_tst_tentacle_before = zox_tst_monsters_player_health(world);
+        const double held_at = tentacle_windup + tentacle_out + tentacle_hold * 0.5;
+        zox_tst_animation_run_at(world, zox_id(tentacle_system), start + held_at);
+        zox_tst_tentacle_after = zox_tst_monsters_player_health(world);
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("slime_tentacle/out.bmp"));
+    } else if (zox_tst_monsters_shots == 1) {
+        const double back_at = tentacle_windup + tentacle_out + tentacle_hold + tentacle_back * 0.4;
+        zox_tst_animation_run_at(world, zox_id(tentacle_system), start + back_at);
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("slime_tentacle/back.bmp"));
+    } else {
+        zox_tst_animation_run_at(world, zox_id(tentacle_system), start + tentacle_time + 0.01);
+        zox_enable(zox_id(tentacle_system));
+        return !zox_has(e, SkillUsing);
+    }
+    zox_tst_progress(++zox_tst_monsters_shots);
+    return 0;
 }
 
 // green pixels in the strip between the player (left) and the slime (right), out of a hundred
@@ -307,7 +312,8 @@ void zox_tst_slime_tentacle_check(ecs* world) {
     const int green = zox_tst_tentacle_green("slime_tentacle/out.bmp");
     zox_log("[tst] slime_tentacle bits [%i], player health [%.1f] to [%.1f], green [%i%%]", zox_tst_tentacle_bits,
         zox_tst_tentacle_before, zox_tst_tentacle_after, green);
-    zox_tst_check(zox_tst_tentacle_before >= 0, "the slime didn't whip its tentacle in 12s");
+    zox_tst_check(zox_tst_monsters_shots == 2 && zox_tst_tentacle_before >= 0,
+        "the slime didn't finish its tentacle, captured [%i] of [2] poses", zox_tst_monsters_shots);
     zox_tst_check(zox_tst_tentacle_bits == tentacle_bits, "its tentacle had [%i] particles, not [%i]", zox_tst_tentacle_bits, tentacle_bits);
     zox_tst_check(zox_tst_tentacle_after >= 0 && zox_tst_tentacle_after < zox_tst_tentacle_before, "its tentacle didn't hurt the player");
     zox_tst_check(green >= 2, "its tentacle wasn't drawn: [%i%%] green between the slime and the player", green);
