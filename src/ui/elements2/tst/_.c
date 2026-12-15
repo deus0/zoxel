@@ -159,9 +159,11 @@ void zox_tsts_elements2() {
     zox_tst_add("texture_update_stress", zox_tst_texture_update_ready, zox_tst_ui_fixture_check, 60);
     zox_tst_set_setup("texture_update_stress", zox_tst_texture_update_stress_setup, 1);
     zox_tst_add("mask_select", zox_tst_mask_select_ready, zox_tst_ui_fixture_check, 20);
-    zox_tst_set_setup("mask_select", zox_tst_mask_select_setup, 1);
+    zox_tst_set_setup("mask_select", zox_tst_ui_setup_or(zox_tst_mask_select_setup), 1);
+    zox_tst_ui_set_app("mask_select");
     zox_tst_add("icon_clone", zox_tst_icon_clone_ready, zox_tst_ui_fixture_check, 20);
     zox_tst_set_setup("icon_clone", NULL, 1);
+    zox_tst_ui_set_app("icon_clone");
     zox_tst_add("list_layout", zox_tst_list_layout_ready, zox_tst_ui_fixture_check, 20);
     zox_tst_set_setup("list_layout", NULL, 1);
     zox_tst_add("virtual_list", zox_tst_virtual_list_ready, zox_tst_ui_fixture_check, 20);
@@ -170,6 +172,7 @@ void zox_tsts_elements2() {
     zox_tst_set_setup("slider_drag", NULL, 1);
     zox_tst_add("slider_track", zox_tst_slider_track_ready, zox_tst_ui_fixture_check, 20);
     zox_tst_set_setup("slider_track", NULL, 1);
+    zox_tst_ui_set_app("slider_track");
     zox_tst_add("pan_view", zox_tst_pan_view_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("pan_view", NULL, 1);
     zox_tst_ui_set_app("pan_view");     // the fixture's player and its mouse

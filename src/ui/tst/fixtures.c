@@ -78,8 +78,10 @@ static void zox_tst_ui_fixture_boot(ecs* world) {
     zox_link(world, dbg_player, CanvasLink, canvas);
     zox_link(world, canvas, PlayerLink, dbg_player);
     const entity pointer = zox_get_child_by_id(world, local_mouse, zox_id(ZevicePointer));
-    // the tooltip's prefab is huds' (spawn_prefabs_game_ui), above ui
-    spawn_tooltip(world, spawn_prefab_tooltip(world, prefab_label2t), canvas, local_mouse, pointer);
+    // In the game, huds provides this prefab for the shared canvas tooltip and each 3D window's tooltip.
+    ui_window3_tooltip_prefab = spawn_prefab_tooltip(world, prefab_label2t);
+    zox_setv(ui_window3_tooltip_prefab, Prefab3, spawn_prefab_tooltip(world, zox_getv(prefab_label2t, Prefab3)));
+    spawn_tooltip(world, ui_window3_tooltip_prefab, canvas, local_mouse, pointer);
 }
 
 void zox_tst_ui_fixture_setup(void) {

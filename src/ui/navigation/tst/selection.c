@@ -133,6 +133,7 @@ static void zox_tsts_navigation() {
     zox_tst_set_setup("navigation_begin", NULL, 1);
     zox_tst_add("window_close_navigable", zox_tst_window_close_navigable_ready, zox_tst_ui_fixture_check, 10);
     zox_tst_set_setup("window_close_navigable", NULL, 1);
+    zox_tst_ui_set_app("window_close_navigable");
     zox_tst_add("navigation_spatial", zox_tst_navigation_spatial_ready, zox_tst_navigation_spatial_check, 20);
     zox_tst_add("navigation_pan_view", zox_tst_navigation_spatial_ready, zox_tst_navigation_pan_view_check, 10);
     zox_tst_set_setup("navigation_pan_view", NULL, 1);

@@ -9,12 +9,14 @@
 //
 // tst: ui_leaks, opens and closes the options menu many times from the main menu
 //  - measures the canvas while options is open (its contents are always the same,
-//      main menu labels are random), the first cycles warm up, then it's the baseline
-//  - after every cycle, the canvas's entity count, live gpu buffers and textures match the baseline
+//      main menu labels are random), the first cycles warm up, then the baseline is
+//      the first two consecutive settled samples with identical counts, required by cycle 6
+//  - each of the next nine cycles must match the baseline's canvas entities, live gpu buffers and textures
 //  - run: bash bsh/tst.sh ui_leaks
 #define zox_tst_menus_settle_frames 5
 #define zox_tst_leaks_warmup 3
-#define zox_tst_leaks_cycles 12
+#define zox_tst_leaks_samples 9
+#define zox_tst_leaks_baseline_by 6
 int zox_tst_menus_stage = 0;
 int zox_tst_menus_frames = 0;
 byte zox_tst_menus_quiet = 0;    // ui_leaks clicks too often to log each one
@@ -376,6 +378,30 @@ int zox_tst_leaks_entities = 0;
 int zox_tst_leaks_buffers = 0;
 int zox_tst_leaks_textures = 0;
 int zox_tst_leaks_failed_cycles = 0;
+int zox_tst_leaks_baseline_cycle = -1;
+
+// Layout may finish before the options rows have uploaded all of their buffers and textures.
+static byte zox_tst_leaks_rendered(ecs* world, entity canvas, entity options) {
+    static zox_tst_ui_settle layout;
+    static entity sampled;
+    static uint render_pass;
+    static int buffers, textures, freed;
+    const entity list = zox_tst_menu_list(world, options);
+    if (!zox_valid(list) || !zox_tst_ui_settled(world, canvas, list, &layout) || !zox_tst_ui_drawn(world)) {
+        sampled = 0;
+        return 0;
+    }
+    if (sampled != options || buffers != zox_gpu_buffers_live ||
+        textures != zox_gpu_textures_live || freed != zox_gpu_buffers_freed)
+    {
+        sampled = options;
+        buffers = zox_gpu_buffers_live;
+        textures = zox_gpu_textures_live;
+        freed = zox_gpu_buffers_freed;
+        render_pass = zox_tst_ui_render_passes;
+    }
+    return zox_tst_ui_render_passes - render_pass >= 2;
+}
 
 byte zox_tst_ui_leaks_ready(ecs* world) {
     const entity player = dbg_player;
@@ -401,48 +427,51 @@ byte zox_tst_ui_leaks_ready(ecs* world) {
     zox_tst_progress(zox_tst_leaks_cycle);
     if (zox_tst_menus_stage == 1) {
         // options is open
-        zox_tst_waiting = "the options menu, laid out";
+        zox_tst_waiting = "the options menu laid out, with its GPU resource counts stable across draws";
         const entity options = zox_tst_menu(world, canvas, zox_id(MenuOptions));
-        static zox_tst_ui_settle settle;
         if (!options || zox_tst_menu(world, canvas, zox_id(MenuMain)) ||
-            !zox_tst_menu_settled(world, canvas, options, &settle, zox_tst_menus_frames)) {
+            !zox_tst_leaks_rendered(world, canvas, options)) {
             return 0;
         }
         const int entities = zox_tst_count_descendants(world, canvas);
-        if (zox_tst_leaks_cycle == zox_tst_leaks_warmup) {
-            zox_tst_leaks_entities = entities;
-            zox_tst_leaks_buffers = zox_gpu_buffers_live;
-            zox_tst_leaks_textures = zox_gpu_textures_live;
-            zox_log("[tst] baseline: canvas entities [%i] gpu buffers [%i] textures [%i]",
-                entities, zox_gpu_buffers_live, zox_gpu_textures_live);
-        } else if (zox_tst_leaks_cycle > zox_tst_leaks_warmup) {
-            const byte leaked =
-                entities != zox_tst_leaks_entities ||
-                zox_gpu_buffers_live != zox_tst_leaks_buffers ||
-                zox_gpu_textures_live != zox_tst_leaks_textures;
-            if (leaked) {
+        const byte matches = entities == zox_tst_leaks_entities &&
+            zox_gpu_buffers_live == zox_tst_leaks_buffers && zox_gpu_textures_live == zox_tst_leaks_textures;
+        if (zox_tst_leaks_baseline_cycle < 0) {
+            if (zox_tst_leaks_cycle > zox_tst_leaks_warmup && matches) {
+                zox_tst_leaks_baseline_cycle = zox_tst_leaks_cycle;
+                zox_log("[tst] baseline at cycle [%i]: canvas entities [%i] gpu buffers [%i] textures [%i]",
+                    zox_tst_leaks_baseline_cycle, entities, zox_gpu_buffers_live, zox_gpu_textures_live);
+            } else {
+                if (zox_tst_leaks_cycle >= zox_tst_leaks_baseline_by) {
+                    zox_tst_check(0, "the baseline never settled by cycle [%i], its canvas entities [%i] gpu buffers [%i] textures [%i]",
+                        zox_tst_leaks_baseline_by, entities, zox_gpu_buffers_live, zox_gpu_textures_live);
+                    return 1;
+                }
+                zox_tst_leaks_entities = entities;
+                zox_tst_leaks_buffers = zox_gpu_buffers_live;
+                zox_tst_leaks_textures = zox_gpu_textures_live;
+            }
+        } else {
+            const int measured = zox_tst_leaks_cycle - zox_tst_leaks_baseline_cycle;
+            if (!matches) {
                 zox_tst_leaks_failed_cycles++;
             }
             // logs the first leak, and the end state
-            if ((leaked && zox_tst_leaks_failed_cycles == 1) || zox_tst_leaks_cycle == zox_tst_leaks_cycles) {
+            if ((!matches && zox_tst_leaks_failed_cycles == 1) || measured == zox_tst_leaks_samples) {
                 zox_log("[tst] cycle [%i]: canvas entities [%i] gpu buffers [%i] textures [%i]",
                     zox_tst_leaks_cycle, entities, zox_gpu_buffers_live, zox_gpu_textures_live);
             }
-        }
-        if (zox_tst_leaks_cycle == zox_tst_leaks_cycles) {
-            zox_tst_check(entities == zox_tst_leaks_entities,
-                "canvas entities [%i] after [%i] cycles, baseline [%i]",
-                entities, zox_tst_leaks_cycles - zox_tst_leaks_warmup, zox_tst_leaks_entities);
-            zox_tst_check(zox_gpu_buffers_live == zox_tst_leaks_buffers,
-                "gpu buffers [%i] after [%i] cycles, baseline [%i]",
-                zox_gpu_buffers_live, zox_tst_leaks_cycles - zox_tst_leaks_warmup, zox_tst_leaks_buffers);
-            zox_tst_check(zox_gpu_textures_live == zox_tst_leaks_textures,
-                "gpu textures [%i] after [%i] cycles, baseline [%i]",
-                zox_gpu_textures_live, zox_tst_leaks_cycles - zox_tst_leaks_warmup, zox_tst_leaks_textures);
-            zox_tst_check(zox_tst_leaks_failed_cycles == 0,
-                "[%i] of [%i] cycles didn't match the baseline",
-                zox_tst_leaks_failed_cycles, zox_tst_leaks_cycles - zox_tst_leaks_warmup);
-            return 1;
+            if (measured == zox_tst_leaks_samples) {
+                zox_tst_check(entities == zox_tst_leaks_entities,
+                    "canvas entities [%i] after [%i] cycles, baseline [%i]", entities, measured, zox_tst_leaks_entities);
+                zox_tst_check(zox_gpu_buffers_live == zox_tst_leaks_buffers,
+                    "gpu buffers [%i] after [%i] cycles, baseline [%i]", zox_gpu_buffers_live, measured, zox_tst_leaks_buffers);
+                zox_tst_check(zox_gpu_textures_live == zox_tst_leaks_textures,
+                    "gpu textures [%i] after [%i] cycles, baseline [%i]", zox_gpu_textures_live, measured, zox_tst_leaks_textures);
+                zox_tst_check(zox_tst_leaks_failed_cycles == 0,
+                    "[%i] of [%i] cycles differed from the baseline", zox_tst_leaks_failed_cycles, measured);
+                return 1;
+            }
         }
         if (!zox_tst_menus_click(world, player, options, &button_event_menu_main, "options back")) {
             return 1;

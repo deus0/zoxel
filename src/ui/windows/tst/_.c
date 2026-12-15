@@ -45,15 +45,20 @@ static void zox_tsts_windows(void) {
     zox_tst_set_setup("window_toggle", NULL, 1);
     zox_tst_add("window_respawn", zox_tst_window_respawn_ready, zox_tst_ui_fixture_check, 10);
     zox_tst_set_setup("window_respawn", NULL, 1);
+    zox_tst_ui_set_app("window_respawn");
     zox_tst_add("window_restyle", zox_tst_window_restyle_ready, zox_tst_window_restyle_check, 10);
     zox_tst_set_setup("window_restyle", NULL, 1);
     zox_tst_add("window_list_fit3", zox_tst_window_list_fit3_ready, zox_tst_ui_fixture_check, 10);
     zox_tst_set_setup("window_list_fit3", NULL, 1);
+    zox_tst_ui_set_app("window_list_fit3");
     zox_tst_add("window3_placed", zox_tst_window3_placed_ready, zox_tst_ui_fixture_check, 10);
     zox_tst_set_setup("window3_placed", NULL, 1);
+    zox_tst_ui_set_app("window3_placed");
     zox_tst_add("window_list_clip3", zox_tst_window_list_clip3_ready, zox_tst_ui_fixture_check, 10);
     zox_tst_set_setup("window_list_clip3", NULL, 1);
+    zox_tst_ui_set_app("window_list_clip3");
     zox_tst_add("tooltip_fit3", zox_tst_tooltip_fit3_ready, zox_tst_tooltip_fit3_check, 10);
     zox_tst_set_setup("tooltip_fit3", NULL, 1);
+    zox_tst_ui_set_app("tooltip_fit3");
     zox_tst_add("ui_style_seeds", zox_tst_ui_style_seeds_ready, zox_tst_ui_style_seeds_check, 10);
 }
