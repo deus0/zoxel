@@ -653,8 +653,19 @@ list_tsts() {
     fi
 }
 
+list_suite_tsts() {
+    local registered="${log_dir}/registered.list" paired
+    list_tsts > "$registered" || return $?
+    local excluded=("" "${skips[@]}")
+    for paired in "${paired_tests[@]}"; do
+        excluded+=("${paired}_client")
+    done
+    { printf '%s\n' "${lints[@]}"; cat "$registered"; } |
+        grep -vxF -f <(printf '%s\n' "${excluded[@]}") || [[ $? == 1 ]]
+}
+
 if [[ "${name}" == "list" ]]; then
-    list_tsts
+    list_suite_tsts
     exit $?
 fi
 
@@ -715,21 +726,8 @@ if [[ "${name}" != "all" ]]; then
     fi
     tsts=("${name}")
 else
-    # tools (zox_tst_set_tool: captures to look at, bsh/tool.sh) aren't listed as tests, run only by name
-    # a paired test's client runs beside it, not alone
-    partners=()
-    for paired in "${paired_tests[@]}"; do
-        partners+=(-e "${paired}_client")
-    done
-    list_tsts > "${log_dir}/suite.list" || exit $?
-    tsts=("${lints[@]}" $(grep -vxF "${partners[@]}" "${log_dir}/suite.list"))
-    if [[ ${#skips[@]} != 0 ]]; then
-        skip_args=()
-        for skip in "${skips[@]}"; do
-            skip_args+=(-e "${skip}")
-        done
-        mapfile -t tsts < <(printf '%s\n' "${tsts[@]}" | grep -vxF "${skip_args[@]}")
-    fi
+    list_suite_tsts > "${log_dir}/suite.list" || exit $?
+    mapfile -t tsts < "${log_dir}/suite.list"
     if [[ -n "${shard}" ]]; then
         shard_index="${shard%/*}"
         shard_count="${shard#*/}"
