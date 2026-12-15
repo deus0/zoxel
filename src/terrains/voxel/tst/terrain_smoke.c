@@ -4,7 +4,7 @@
 //  - liquid_smoke uses the same fixture for a full liquid block, its own texture and transparent renderer
 //  - liquids_smoke places four in neighbouring chunks, checking per-mesh transforms and transparent ordering
 byte zox_tst_terrain_smoke_stage = 0;
-entity zox_tst_terrain_smoke_chunk = 0;
+entity zox_tst_terrain_smoke_chunks[4];
 entity zox_tst_terrain_smoke_camera = 0;
 uint zox_tst_terrain_smoke_drawn = 0;
 byte zox_tst_terrain_smoke_material = zox_block_material_solid;
@@ -48,8 +48,8 @@ byte zox_tst_terrain_smoke_ready(ecs* world) {
         }
         const int3 positions[4] = { { 0, 0, 0 }, { 1, 0, 0 }, { 0, 0, 1 }, { 1, 0, 1 } };
         for (byte i = 0; i < zox_tst_terrain_smoke_count; i++) {
-            zox_tst_terrain_smoke_chunk = zox_tst_chunk_at(world, positions[i]);
-            VoxelNodeQueue* queue = zox_getm(zox_tst_terrain_smoke_chunk, VoxelNodeQueue);
+            zox_tst_terrain_smoke_chunks[i] = zox_tst_chunk_at(world, positions[i]);
+            VoxelNodeQueue* queue = zox_getm(zox_tst_terrain_smoke_chunks[i], VoxelNodeQueue);
             a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = block, .position = { 8, 8, 8 } });
         }
         zox_tst_terrain_smoke_stage = 1;
@@ -63,7 +63,7 @@ byte zox_tst_terrain_smoke_ready(ecs* world) {
         float3 target = voxel_to_real_position((int3) { 8, 8, 8 }, 0.5f, 0.5f);
         float3 eye = float3_add(target, (float3) { 0, 0.25f, 2.0f });
         if (zox_tst_terrain_smoke_count > 1) {
-            const entity terrain = zox_get_parent(world, zox_tst_terrain_smoke_chunk);
+            const entity terrain = zox_get_parent(world, zox_tst_terrain_smoke_chunks[0]);
             const float scale = zox_getv(terrain, BlockScale);
             const float chunk = octree_size(zox_getv(terrain, NodeDepth)) * scale;
             target = (float3) { chunk, 8.5f * scale, chunk };
@@ -89,6 +89,14 @@ byte zox_tst_terrain_smoke_ready(ecs* world) {
             zox_drawn_chunks == zox_tst_terrain_smoke_drawn)
         {
             return 0;
+        }
+        zox_tst_waiting = "all fixture meshes to finish fading in";
+        for (byte i = 0; i < zox_tst_terrain_smoke_count; i++) {
+            const entity material = get_chunk_material(world, zox_tst_terrain_smoke_chunks[i], zox_tst_terrain_smoke_material);
+            const entity mesh = zox_valid(material) ? zox_get_link(world, material, ActiveMesh) : 0;
+            if (!zox_valid(mesh) || zox_has(mesh, Disabled) || zox_has(mesh, MeshFading) || !mesh_index_count(world, mesh)) {
+                return 0;
+            }
         }
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_terrain_smoke_file));
         zox_tst_terrain_smoke_stage = 3;
