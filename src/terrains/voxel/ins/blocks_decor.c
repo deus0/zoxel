@@ -32,7 +32,7 @@ entity spawn_realm_block_model(
     ecs *world,
     entity parent,
     lint seed,
-    char* name,
+    const char* name,
     color block_color,
     byte is_collision,
     byte depth,
