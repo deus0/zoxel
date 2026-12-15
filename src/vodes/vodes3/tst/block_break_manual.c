@@ -198,9 +198,13 @@ static void zox_tst_bbm_position_for(ecs* world) {
 }
 
 static void zox_tst_bbm_dispatched(ecs* world, entity chunk, entity mesh, byte depth, const byte* grid) {
-    if (!zox_tst_bbm_awaiting || chunk != zox_tst_bbm_chunk || zox_has(mesh, Disabled) ||
+    if (!zox_tst_bbm_awaiting || chunk != zox_tst_bbm_chunk ||
         depth != zox_getv(chunk, NodeDepth) || zox_tst_bb_voxel(world, chunk, zox_tst_bbm_position))
     {
+        return;
+    }
+    // A border edit can dispatch into a hidden replacement before publishing the new meshes together.
+    if (zox_has(mesh, Disabled) && zox_get_link(world, zox_get_parent(world, mesh), PreparingMesh) != mesh) {
         return;
     }
     zox_tst_bbm_awaiting = 0;

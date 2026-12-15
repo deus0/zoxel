@@ -20,7 +20,11 @@ static inline int zox_tst_pmesh_vertices(ecs* world, entity chunk, int* shown) {
             continue;
         }
         (*shown)++;
-        vertices += zox_has(meshes[i], MeshVertices) ? zox_get(meshes[i], MeshVertices)->length : 0;
+        if (zox_has(meshes[i], GpuMesh)) {
+            vertices += mesh_index_count(world, meshes[i]) / 6 * 4;
+        } else if (zox_has(meshes[i], MeshVertices)) {
+            vertices += zox_get(meshes[i], MeshVertices)->length;
+        }
     }
     return vertices;
 }

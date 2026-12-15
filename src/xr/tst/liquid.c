@@ -35,17 +35,26 @@ byte zox_tst_xr_liquid_ready(ecs* world) {
             zox_tst_xr_liquid_stage = 1;
             return 0;
         }
-        case 1: case 3:
+        case 1: case 3: {
             zox_tst_waiting = "the chunk to settle and draw";
-            if (zox_tst_chunks_busy(world, zox_tst_chunks_parent) || zox_screenshot_request[0] ||
-                (zox_tst_xr_liquid_stage == 3 && zox_drawn_chunks == zox_tst_xr_liquid_drawn))
-            {
+            if (zox_tst_chunks_busy(world, zox_tst_chunks_parent) || zox_screenshot_request[0]) {
                 return 0;
+            }
+            if (zox_tst_xr_liquid_stage == 3) {
+                zox_tst_waiting = "the active liquid mesh to draw and finish fading in";
+                const entity material = get_chunk_material(world, chunk, zox_block_material_liquid);
+                const entity mesh = zox_valid(material) ? zox_get_link(world, material, ActiveMesh) : 0;
+                if (!zox_valid(mesh) || zox_has(mesh, Disabled) || zox_has(mesh, MeshFading) ||
+                    zox_drawn_chunks == zox_tst_xr_liquid_drawn)
+                {
+                    return 0;
+                }
             }
             snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s",
                 zox_tst_path(zox_tst_xr_liquid_files[zox_tst_xr_liquid_stage / 2]));
             zox_tst_xr_liquid_stage++;
             return 0;
+        }
         case 2: {
             zox_tst_waiting = "the screenshot without the block";
             if (zox_screenshot_request[0]) {

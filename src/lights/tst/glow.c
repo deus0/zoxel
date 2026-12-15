@@ -61,6 +61,15 @@ byte zox_tst_glow_view_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_gview_stage == 2) {
+        const entity chunk = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
+        const entity material = get_chunk_material(world, chunk, zox_block_material_solid);
+        const entity mesh = zox_valid(material) ? zox_get_link(world, material, ActiveMesh) : 0;
+        zox_tst_waiting = "the solid mesh to finish fading in";
+        if (!zox_valid(mesh) || zox_has(mesh, Disabled) || zox_has(mesh, MeshFading) ||
+            !mesh_index_count(world, mesh) || zox_tst_chunks_busy(world, zox_tst_chunks_parent))
+        {
+            return 0;
+        }
         // its screen texture is made on its first pass, then the screenshot at the end of a frame it drew in
         zox_tst_waiting = "the view drawn twice";
         static uint passes = 0;
@@ -71,7 +80,6 @@ byte zox_tst_glow_view_ready(ecs* world) {
             return 0;
         }
         // its light in blocks' tree (not the sky's), and in its chunk's mesh colours' g (lights3/sys/build_smooth.c)
-        const entity chunk = zox_tst_chunk_at(world, (int3) { 0, 1, 0 });
         const LightOctree* block = chunk_lights(world, chunk, zox_light_block);
         zox_tst_gview_block = block ? getv_LightOctree(block, zox_getv(chunk, NodeDepth), (byte3) { local.x, local.y + 1, local.z }) : 0;
         entity meshes[zox_chunk_meshes_max];
