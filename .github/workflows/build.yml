@@ -380,7 +380,7 @@ jobs:
 
   build:
     name: ${{ matrix.target }}
-    needs: [check, module_isolation, test, xr_sim_test]
+    needs: [check, module_isolation, test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ${{ matrix.runner }}
     container: ubuntu:24.04
@@ -452,18 +452,19 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # android phone builds; the Quest's (android_xr) share its steps (an anchor) and also wait on the xr tests
   android:
     name: android ${{ matrix.variant }} ${{ matrix.backend }}
-    needs: [check, module_isolation, test, xr_sim_test, android_test]
+    needs: [check, module_isolation, test, android_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04
     strategy:
       fail-fast: false
       matrix:
-        variant: [phone, xr]
+        variant: [phone]
         backend: [opengl, vulkan]
-    steps:
+    steps: &android_steps
       - uses: actions/checkout@v7
       - name: packages
         env:
@@ -551,9 +552,22 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  android_xr:
+    name: android ${{ matrix.variant }} ${{ matrix.backend }}
+    needs: [check, module_isolation, test, xr_sim_test, android_test]
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [xr]
+        backend: [opengl, vulkan]
+    steps: *android_steps
+
   # web (webgl 2, emscripten): the zip, after the tests (web_test runs bsh/web_tst.sh)
   web:
-    needs: [check, module_isolation, test, xr_sim_test, web_test]
+    needs: [check, module_isolation, test, web_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04
@@ -591,7 +605,7 @@ jobs:
           retention-days: 14
 
   nightly:
-    needs: [build, android, web]
+    needs: [build, android, android_xr, web]
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
