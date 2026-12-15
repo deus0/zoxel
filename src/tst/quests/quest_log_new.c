@@ -1,4 +1,4 @@
-// tst: quest_log_new, a quest given while the quest log's open shows in its ToDo (next.md: with the quest log open
+// tst: quest_log_new, a quest given while the quest log's open shows in its ToDo (current.md: with the quest log open
 //  a new quest didn't add)
 //  - a void character, the quest log opened with no quests, then a quest given and tracked as a quest giver does
 //  - its icon appears in the open log's ToDo
