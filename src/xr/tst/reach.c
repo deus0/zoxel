@@ -58,12 +58,12 @@ byte zox_tst_xr_reach_ready(ecs* world) {
 void zox_tst_xr_reach_check(ecs* world) {
     (void) world;
     for (int i = 0; i < xr_tst_reach_ways; i++) {
-        const byte far = zox_tst_xr_reach_held[i] > 1;
+        const byte is_far = zox_tst_xr_reach_held[i] > 1;
         zox_log("[tst] xr_reach: [%s] the arm out [%.3f] of its reach, the hand off its target [%.4f]",
             zox_tst_xr_reach_names[i], zox_tst_xr_reach_out[i], zox_tst_xr_reach_miss[i]);
-        zox_tst_check(zox_tst_xr_reach_out[i] > (far ? 0.95f : 0.5f), "reaching [%s] the arm's [%.3f] out",
+        zox_tst_check(zox_tst_xr_reach_out[i] > (is_far ? 0.95f : 0.5f), "reaching [%s] the arm's [%.3f] out",
             zox_tst_xr_reach_names[i], zox_tst_xr_reach_out[i]);
-        zox_tst_check(zox_tst_xr_reach_miss[i] < (far ? zox_tst_xr_reach_short : 0.01f), "reaching [%s] the hand's off its target [%.4f]",
+        zox_tst_check(zox_tst_xr_reach_miss[i] < (is_far ? zox_tst_xr_reach_short : 0.01f), "reaching [%s] the hand's off its target [%.4f]",
             zox_tst_xr_reach_names[i], zox_tst_xr_reach_miss[i]);
     }
 }

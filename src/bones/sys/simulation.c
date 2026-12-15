@@ -9,11 +9,11 @@ static inline void body_simulation_set(ecs* world, entity e, byte distance) {
     if (!zox_has(e, SkeletonOwner)) {
         return;
     }
-    const byte near = distance < simulation_distance;
-    if (near == zox_has(e, SimulationNear)) {
+    const byte is_near = distance < simulation_distance;
+    if (is_near == zox_has(e, SimulationNear)) {
         return;
     }
-    if (near) {
+    if (is_near) {
         zox_add(e, SimulationNear);
     } else {
         zox_remove(e, SimulationNear);

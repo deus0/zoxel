@@ -216,11 +216,11 @@ static void zox_tst_landfill_ores_check(ecs* world) {
         }
         counts[v == ids[1]]++;
         const int3 sides[6] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
-        byte near = 0;
-        for (byte d = 0; d < 6 && !near; d++) {
-            near = landfill_ore(int3_add(b, sides[d]), seed, ids, rarities, 2, stone) == v;
+        byte is_near = 0;
+        for (byte d = 0; d < 6 && !is_near; d++) {
+            is_near = landfill_ore(int3_add(b, sides[d]), seed, ids, rarities, 2, stone) == v;
         }
-        beside += near;
+        beside += is_near;
     }
     const int ores = counts[0] + counts[1];
     zox_log("[tst] [metric] landfill_ores [%i] blocks: common [%i] legendary [%i], [%i] beside their own", total, counts[0],
