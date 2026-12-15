@@ -126,4 +126,5 @@ void zox_tst_xr_action_select_check(ecs* world) {
 void zox_tsts_xr_action_select(ecs* world) {
     zox_tst_add("xr_action_select", zox_tst_xr_action_select_ready, zox_tst_xr_action_select_check, 120);
     zox_tst_set_setup("xr_action_select", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_game("xr_action_select");
 }

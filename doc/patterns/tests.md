@@ -129,7 +129,7 @@ Most tests are checks, run by `tst.sh all` and CI. Mark the others when you regi
 | (none) | a check | all, CI, its module's build |
 | `zox_tst_set_app(name)` | needs the app (a window, a gpu) | all, CI |
 | `zox_tst_set_full(name)` | needs every module (the full app) | all |
-| `zox_tst_set_game(name)` | a whole game flow (gam/) | `bsh/game_tests/run.sh` |
+| `zox_tst_set_game(name)` | a whole game flow | `bsh/game_tests/run.sh` and the XR job for simulator game flows |
 | `zox_tst_set_perf(name)` | measures speed, logs numbers | `bsh/perf.sh` |
 | `zox_tst_set_stress(name)` | lots of work at once, checks nothing breaks | `bash bsh/tst.sh stress` |
 | `zox_tst_set_tool(name)` | a capture to look at, checks nothing | by name only |

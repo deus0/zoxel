@@ -121,4 +121,5 @@ void zox_tst_xr_talk_punch_check(ecs* world) {
 void zox_tsts_xr_talk_punch(ecs* world) {
     zox_tst_add("xr_talk_punch", zox_tst_xr_talk_punch_ready, zox_tst_xr_talk_punch_check, 180);
     zox_tst_set_setup("xr_talk_punch", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_game("xr_talk_punch");
 }

@@ -102,7 +102,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # every test (bsh/tst.sh all), split in 8 by doc/stats/tests.md's times, on linux in software (llvmpipe, opengl es)
+  # native tests split in 8 by doc/stats/tests.md's times, on Linux in software (llvmpipe, OpenGL ES)
   #  lint_builds is left out, the build jobs check the same; the shard count is also in report's zox_tst_report_shards
   test:
     name: tests ${{ matrix.shard }}/8
@@ -155,6 +155,64 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: tst-logs-${{ matrix.shard }}
+          path: |
+            tst/*_failed_*.log
+            tst/build.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # XR simulator apps and game flows use their own shards. XR maths still run in module isolation.
+  xr_sim_test:
+    name: xr simulator ${{ matrix.shard }}/4
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - name: packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sed -i 's#http://\(archive\|security\).ubuntu.com#http://azure.archive.ubuntu.com#g' /etc/apt/sources.list.d/ubuntu.sources
+          apt-get -o Acquire::Retries=3 update
+          apt-get -o Acquire::Retries=3 install -y $(bash bsh/deps.sh --tests)
+      - name: cache libs
+        uses: actions/cache@v5
+        with:
+          path: |
+            ext
+            lib
+          key: libs-linux_x64-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
+      - name: cache flecs
+        uses: actions/cache@v5
+        with:
+          path: inc/flecs
+          key: flecs-${{ hashFiles('bsh/flecs.sh', 'bsh/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+      - name: flecs
+        run: bash bsh/flecs.sh
+      - name: simulator tests
+        env:
+          SDL_AUDIODRIVER: dummy
+          zox_tst_timeout: 750
+          zox_tst_results: tst/results_xr_${{ matrix.shard }}.tsv
+        run: bash bsh/tst.sh all --xr-suite --shard ${{ matrix.shard }}/4 --tst-timescale 3
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tst-results-xr-${{ matrix.shard }}
+          path: tst/results_xr_${{ matrix.shard }}.tsv
+          if-no-files-found: ignore
+          retention-days: 14
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tst-logs-xr-${{ matrix.shard }}
           path: |
             tst/*_failed_*.log
             tst/build.log
@@ -280,7 +338,7 @@ jobs:
   # the shards' results merged (bsh/tst_report.sh): a summary on the run's page, and on master the tests release's
   #  files, which the pages site (codeberg.org/deus/pages) serves for the readme's badges, red days included
   report:
-    needs: [check, test, module_isolation, web_test, android_test]
+    needs: [check, test, module_isolation, xr_sim_test, web_test, android_test]
     if: ${{ !cancelled() && needs.check.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
     permissions:
@@ -294,7 +352,7 @@ jobs:
           merge-multiple: true
       - name: report
         env:
-          zox_tst_report_shards: 8
+          zox_tst_report_shards: 12
           zox_tst_report_sha: ${{ github.sha }}
           zox_tst_report_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -322,7 +380,7 @@ jobs:
 
   build:
     name: ${{ matrix.target }}
-    needs: [check, module_isolation, test]
+    needs: [check, module_isolation, test, xr_sim_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ${{ matrix.runner }}
     container: ubuntu:24.04
@@ -396,7 +454,7 @@ jobs:
 
   android:
     name: android ${{ matrix.variant }} ${{ matrix.backend }}
-    needs: [check, module_isolation, test, android_test]
+    needs: [check, module_isolation, test, xr_sim_test, android_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04
@@ -495,7 +553,7 @@ jobs:
 
   # web (webgl 2, emscripten): the zip, after the tests (web_test runs bsh/web_tst.sh)
   web:
-    needs: [check, module_isolation, test, web_test]
+    needs: [check, module_isolation, test, xr_sim_test, web_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04

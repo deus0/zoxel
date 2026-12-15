@@ -1,5 +1,13 @@
 # Mistakes to avoid
 
+## Keep long player journeys in the game suite, 2026-12-15
+
+`xr_talk_taskbar` was registered as a regular check even though it starts a game, completes an NPC conversation,
+and opens and closes every taskbar tab through simulated controller input. CI killed it at the regular suite's
+200-second limit while it was still clicking tabs. Classify tests by the path they exercise. Mark full player
+journeys with `zox_tst_set_game` and run XR simulator scenarios in the XR job with `bash bsh/tst.sh all --xr-suite`.
+Keep quick layout, targeting and math checks on focused fixtures in their owning module.
+
 ## Follow the codebase's patterns, don't fracture it, 2026-12-13
 
 One review found these in a day's work; each makes a second way of doing something the codebase already does:

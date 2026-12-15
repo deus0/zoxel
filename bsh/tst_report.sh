@@ -4,7 +4,7 @@
 #   bash bsh/tst_report.sh <results dir> <out dir>
 #   out: results.tsv (every test by name: name, seconds, PASSED/FAILED, why it failed), badge.json and slow.json (shields.io's
 #     endpoint badges), meta.json (counts, when, which commit), summary.md (markdown for the run's page)
-#   zox_tst_report_shards=<n>: the shards expected, fewer files fails the report (a runner died before writing)
+#   zox_tst_report_shards=<n>: the native and XR shards expected, fewer files fails the report
 #   zox_tst_report_modules=<n>: isolated module suites expected (default: every module); results named <module>/<test>
 #   web and android runners write results_web.tsv / results_android.tsv, reported as web/<test> and android/<test>
 #   zox_tst_report_sha, zox_tst_report_url: the commit and run, put in meta.json and the summary
@@ -22,7 +22,7 @@ url="${zox_tst_report_url:-}"
 mkdir -p "${out}"
 shopt -s nullglob
 files=("${in}"/*.tsv)
-shard_files=("${in}"/results_[0-9]*.tsv)
+shard_files=("${in}"/results_[0-9]*.tsv "${in}"/results_xr_[0-9]*.tsv)
 module_files=("${in}"/results_module_*.tsv)
 {
     for file in "${files[@]}"; do

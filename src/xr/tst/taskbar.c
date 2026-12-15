@@ -7,7 +7,7 @@
 //  - xr_talk_taskbar: after xr_talk's talk, the npc beside the player: its marker, nearer, took the ray off the tabs
 //  - xr_nav_taskbar: the left ray and LT, the navigator on (L3 R3): LT on a tab clicked it and stepped the taskbar
 //    too (huds/sys/navigator.c), its window toggled twice
-//  - run: bash bsh/tst.sh xr_taskbar
+//  - run: bash bsh/game_tests/run.sh xr_taskbar
 int zox_tst_xr_tb_stage = 0;
 int zox_tst_xr_tb_frames = 0;
 byte zox_tst_xr_tb_hand = xr_hand_right;
@@ -169,8 +169,11 @@ void zox_tst_xr_nav_taskbar_setup() {
 void zox_tsts_xr_taskbar(ecs* world) {
     zox_tst_add("xr_nav_taskbar", zox_tst_xr_taskbar_ready, zox_tst_xr_taskbar_check, 240);
     zox_tst_set_setup("xr_nav_taskbar", zox_tst_xr_nav_taskbar_setup, 1);
+    zox_tst_set_game("xr_nav_taskbar");
     zox_tst_add("xr_talk_taskbar", zox_tst_xr_taskbar_ready, zox_tst_xr_taskbar_check, 240);
     zox_tst_set_setup("xr_talk_taskbar", zox_tst_xr_talk_taskbar_setup, 1);
+    zox_tst_set_game("xr_talk_taskbar");
     zox_tst_add("xr_taskbar", zox_tst_xr_taskbar_ready, zox_tst_xr_taskbar_check, 240);
     zox_tst_set_setup("xr_taskbar", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_game("xr_taskbar");
 }

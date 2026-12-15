@@ -90,4 +90,5 @@ void zox_tst_xr_menu_buttons_check(ecs* world) {
 void zox_tsts_xr_menu_buttons(ecs* world) {
     zox_tst_add("xr_menu_buttons", zox_tst_xr_menu_buttons_ready, zox_tst_xr_menu_buttons_check, 120);
     zox_tst_set_setup("xr_menu_buttons", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_game("xr_menu_buttons");
 }

@@ -4,6 +4,7 @@
 #   zox_tst_jobs=<n> overrides the worker count; --shard i/n runs only that shard
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
 #   bash bsh/tst.sh list
+#   bash bsh/tst.sh <list|all> --xr-suite   (native XR simulator checks and XR game flows)
 #   bash bsh/tst.sh <name|list|all> --module <module>   (all tests owned by that isolated module)
 #     a module-owned test (one its module's suite runs, as CI does) runs by name in its module build by default,
 #     --unity runs it in the full (unified) app instead
@@ -41,6 +42,7 @@
 set -uo pipefail
 
 module_name=""
+xr_suite=0
 test_args=()
 while (( $# )); do
     if [[ $1 == --module ]]; then
@@ -51,6 +53,9 @@ while (( $# )); do
             exit 2
         fi
         shift 2
+    elif [[ $1 == --xr-suite ]]; then
+        xr_suite=1
+        shift
     else
         test_args+=("$1")
         shift
@@ -59,6 +64,10 @@ done
 set -- "${test_args[@]}"
 name="${1:-all}"
 shift || true
+if (( xr_suite )) && [[ -n $module_name || ( $name != all && $name != list ) ]]; then
+    echo "Expected list or all with --xr-suite, without --module" >&2
+    exit 2
+fi
 # code_stats: src's size per module, no game run (bsh/stats/code.sh)
 if [[ "${name}" == "code_stats" ]]; then
     exec bash bsh/stats/code.sh "$@"
@@ -140,12 +149,14 @@ for arg in "$@"; do
 done
 
 if [[ "${name}" == "all" && -z $shard ]]; then
-    module_args=()
+    suite_args=()
     if [[ -n $module_name ]]; then
-        module_args=(--module "${module_name}")
+        suite_args=(--module "${module_name}")
         export zox_tst_out="${zox_tst_out:-tst_module_$module_name}"
+    elif (( xr_suite )); then
+        suite_args=(--xr-suite)
     fi
-    exec bash bsh/tests/all.sh "$@" "${module_args[@]}"
+    exec bash bsh/tests/all.sh "$@" "${suite_args[@]}"
 fi
 
 # windows host (git bash): no mesa or egl to render in software, so tests run hidden on the real gpu (--gpu), and
@@ -238,7 +249,7 @@ run_lint() {
     return ${code}
 }
 
-if [[ -n $module_name ]]; then lints=(); fi
+if [[ -n $module_name ]] || (( xr_suite )); then lints=(); fi
 if [[ -z $module_name && "${name}" == lint_* ]]; then
     run_lint "${name}"
     exit $?
@@ -613,6 +624,12 @@ build_rendered_module() {
     [[ -f $render_bin ]] || { echo "Missing rendered module binary $render_bin" >&2; return 2; }
 }
 
+list_xr_tsts() {
+    grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
+        awk '($1 == "xr" || $2 ~ /^xr_/) && ($3 == "app" || $3 == "full" || $3 == "game") { print $2 }' |
+        grep -vxF -f <(grep -aoP "\[tst\] (perf|stress): \K\S+" "${log_dir}/list.log"; echo)
+}
+
 list_tsts() {
     discover_tests "${log_dir}/list.log" || return $?
     if [[ -n $module_name ]]; then
@@ -636,11 +653,14 @@ list_tsts() {
             }
             printf '%s\n' "$test"
         done
+    elif (( xr_suite )); then
+        list_xr_tsts
     else
         local module owners
         grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log" |
             grep -vxF -f <(
                 grep -aoP "\[tst\] (perf|stress): \K\S+" "${log_dir}/list.log"
+                list_xr_tsts
                 grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
                     awk '$3 == "headless" { print $2 }'
                 for module in "${verified_modules[@]}"; do
