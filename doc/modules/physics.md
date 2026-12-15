@@ -295,4 +295,4 @@ khadas board: about 150ns a 2D body a frame, 470ns a 3D body (2026-11-12).
 - Spin about a changing axis (alpha not along omega) is very close, not exact.
 - Bodies against each other: only sphere overlap events (`sphere_collide_system`, O(n²)), no response.
 - Npcs' turning toward a target (ai rotate_towards) and the third person camera's offset still take up as +y.
-- Tumbling: collisions never make spin, so a cube can't tip, rock or roll over its edges (in doc/todo/todo.md, Physics).
+- Tumbling: collisions never make spin, so a cube can't tip, rock or roll over its edges (in doc/todo/next.md, Physics).

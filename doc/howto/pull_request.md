@@ -4,7 +4,7 @@ How to send a change to Zoxel. New here? Read [onboarding.md](onboarding.md) fir
 
 ## Before you start
 
-- Pick a task from [todo/next.md](../todo/next.md), [todo/bugs.md](../todo/bugs.md) or an open issue, and say on it
+- Pick a task from [todo/current.md](../todo/current.md), [todo/bugs.md](../todo/bugs.md) or an open issue, and say on it
   that you're taking it, so two people don't do the same work
 - Bigger or design changes: open an issue first ([issue_request.md](issue_request.md)) and agree the approach
 - Changes to core (`src/_`: components every module uses, a node's lifecycle, the phases) need the maintainer's

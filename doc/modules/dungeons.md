@@ -127,4 +127,4 @@ available, then beside its first chest. The tool logs the entrance, exit, chests
 
 ## Later
 
-Rooms of other shapes and levels, doors, traps, bosses, and the dungeon core growing its dungeon ([todo.md](../todo/todo.md), Dungeon zones).
+Rooms of other shapes and levels, doors, traps, bosses, and the dungeon core growing its dungeon ([next.md](../todo/next.md), Dungeon zones).

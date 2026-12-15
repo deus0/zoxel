@@ -1,7 +1,7 @@
 # Plan: saving entities (draft 2026-11-28)
 
 Entities save what they are, starting from a root entity, as light records that hold only what differs from what
-the realm would generate. Current formats are in [saves.md](../modules/saves.md); this plan covers the todo.md items
+the realm would generate. Current formats are in [saves.md](../modules/saves.md); this plan covers the next.md items
 "characters need io" and "save and load the player: items, stats, skills, quests".
 
 ## Today
@@ -150,7 +150,7 @@ entry   key (2 bytes), save id (1 byte), size (1 byte), size bytes
 5. Npcs: `Saver` on villagers, home logs, the despawn flush, `SaveTransform` on monsters. tst: villager_save (give an
    item, walk away until it despawns, come back, it has it).
 6. `SimulationLod` in core, `SaveLod` on components.
-7. A stress test: thousands of villagers with logs, write and read times, bytes on disk (the todo.md item).
+7. A stress test: thousands of villagers with logs, write and read times, bytes on disk (the next.md item).
 
 ## Decisions (2026-11-28)
 

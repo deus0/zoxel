@@ -186,4 +186,4 @@ magick /tmp/f_0[0-9].png -crop 960x540+0+0 +repage -resize 50% +append /tmp/stri
 - The upper body leaning a little crouched (the lean is the XR spine's now, it owns the root's place).
 - A smaller collision body crouched; not walking off edges crouched.
 - The first person head bob (3.5cm on a 1m body) might want the camera to take part of it.
-- A wider joint blend for sharp bends; animations to and from Blender (todo.md, Bodies and Animations).
+- A wider joint blend for sharp bends; animations to and from Blender (next.md, Bodies and Animations).

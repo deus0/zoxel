@@ -182,5 +182,5 @@ lines fall away: set in gam/zoxel/sys/biome_blocks.c), `BlockInvinsible`.
 
 - Breaking off parts of a block vox (minivoxes) with the same frames, and parts of other models
 - Per block kind regen (its meta, beside `BlockHealth`)
-- Particles from a hit block in its voxels' colours (todo.md, Blocks)
+- Particles from a hit block in its voxels' colours (next.md, Blocks)
 - Chests: their contents saved with their chunk, npcs' chests, a chest placed by a player empty (not looted)

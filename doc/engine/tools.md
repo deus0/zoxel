@@ -180,7 +180,7 @@ for reviewing the Body hierarchy, mirrored limb icons, empty Gear slots, both sc
 
 ## Still in bsh, to move here
 
-These look at the game through the test harness (they run a `*_views` test): [todo.md](../todo/todo.md) has moving them.
+These look at the game through the test harness (they run a `*_views` test): [next.md](../todo/next.md) has moving them.
 
 | Script | Runs | Saves |
 |---|---|---|

@@ -4,6 +4,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-15
+- [x] body_death sank a bone 0.26 blocks under the floor on CI's slow frames: a limp body's whole 0.1s step swung a
+  parent past where its children checked the ground. The limp step is capped at 1/60s (bone_limp_dt); at 6 fps it rests
+  above the floor.
 - [x] Reproduced the December 14 CI failures in their native or isolated module builds. UI tests that need a canvas run
   with the rendered fixture. The leak check takes nine samples after a stable baseline. Suite discovery and shards use
   the same test list, including shell lint checks.

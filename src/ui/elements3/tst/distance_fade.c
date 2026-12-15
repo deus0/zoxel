@@ -1,5 +1,5 @@
 // tst: ui3_distance_fade, a canvas3's DistanceFade by the camera drawing it: whole within x metres, gone past y,
-//  between them faded by distance (name labels whole to 8 metres, gone by 12, next.md)
+//  between them faded by distance (name labels whole to 8 metres, gone by 12, current.md)
 //  - a canvas at the origin fading from 8 to 12, the drawing camera at 4, 10 and 13 metres: 1, 0.5 and 0
 //  - a canvas without one stays whole
 

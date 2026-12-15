@@ -58,7 +58,7 @@ Tests: [src/chunks/chunks3/tst/gpu_mesh.c](../../src/chunks/chunks3/tst/gpu_mesh
 ## In the game (vulkan's default, opengl's with `--gpu_meshing`)
 
 Solid and liquid chunk meshes are meshed on the gpu ([src/lights/lights3/sys/gpu_mesh.c](../../src/lights/lights3/sys/gpu_mesh.c)).
-A setting, `zox_chunks3_gpu_meshing`: on with vulkan, off with opengl (slower to draw there yet, doc/todo/todo.md);
+A setting, `zox_chunks3_gpu_meshing`: on with vulkan, off with opengl (slower to draw there yet, doc/todo/next.md);
 `--gpu_meshing` and `--cpu_meshing` choose, for the game or any test.
 
 - A gpu chunk mesh is a `chunk_mesh_gpu` (a variant of the textured one) tagged `GpuMesh`, its own buffers in

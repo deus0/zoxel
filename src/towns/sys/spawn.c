@@ -61,7 +61,7 @@ void region_towns_system(iter* it) {
         region_zones_find(world, e, &zones);
         // the region's lakes too (heights/fun lakes), so no town stands in one (tst lakes)
         region_zones_add_lakes(world, terrain, block_position->value, block_size->value, &zones);
-        // and on dry land: a place with ground under the sea or a lake is tried again elsewhere (todo.md: towns stood
+        // and on dry land: a place with ground under the sea or a lake is tried again elsewhere (next.md: towns stood
         //  in the sea, their homes over the water)
         TerrainHeights th;
         const byte has_heights = terrain_heights_begin(world, terrain, &th);

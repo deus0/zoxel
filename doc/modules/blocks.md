@@ -86,5 +86,5 @@ gravity cube on; later a manawire's power level). `BlockDatas` keeps what doesn'
 - Read by collisions (doors walked through), lights (`light_stops`), the door hook (spawns open), gravity (the
   cubes on, terrain/gravity).
 - Saved as section 2 after the block data, only when something's on (doc/modules/saves.md).
-- Planned (doc/todo/todo.md): a `PowerOctree` beside it, worked out and not saved (as light), power spread from generator
+- Planned (doc/todo/next.md): a `PowerOctree` beside it, worked out and not saved (as light), power spread from generator
   blocks through manawires; a parent's value the max of its children for coarse lod checks.

@@ -1,6 +1,6 @@
 # Octrees: audit and refine
 
-The first step of "Trees" (doc/todo/next.md, [tunk_quadtrees.md](tunk_quadtrees.md)): make the octrees
+The first step of "Trees" (doc/todo/current.md, [tunk_quadtrees.md](tunk_quadtrees.md)): make the octrees
 (src/collections/octrees) less code, fewer macros, easier to debug, so a quadtrees module can copy the same patterns
 and tunk maps can sit on it. How the trees work and cost: [doc/modules/octrees.md](../modules/octrees.md).
 

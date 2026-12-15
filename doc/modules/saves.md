@@ -20,7 +20,7 @@ the existing pre-physics phase. Workers never create entities or keep `FILE*` ha
 Completion swaps `Loading` for `Loaded`; once no job is loading, the manager gains `FilesReady`. Apps and players initialize
 immediately, while HUDs observe `FilesReady` before emitting `ScreenReady` and starting the game menu. Thus importers share
 one IO/state boundary without a callback registry, and gameplay cannot start with half-loaded assets. `boot_menu` covers this
-readiness relationship; file modification watching is planned in todo.md.
+readiness relationship; file modification watching is planned in next.md.
 
 Shader sources use the same jobs. Rendering records the GPU's UBO limit on the manager from the main thread; workers only
 read and transform source text. Modules spawn `ShaderRequest` or `MaterialRequest` entities with their source filenames.
@@ -91,7 +91,7 @@ sections  zero or more, until the file ends:
 ### player.dat
 
 A raw `SaveDataCharacter`: position (3 floats) and euler rotation (3 floats), rounded to 0.01
-(src/characters/characters3/sys/saving.c). Items, stats and quests aren't saved yet (todo.md).
+(src/characters/characters3/sys/saving.c). Items, stats and quests aren't saved yet (next.md).
 
 ## Sizes
 

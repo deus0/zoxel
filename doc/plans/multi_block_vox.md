@@ -42,7 +42,7 @@ Nothing in drawing ties the model to its block's cube: the instance is a transfo
   faces but solid for collisions) or to streaming.
 - Hidden with the base's chunk: a lamp whose base chunk is culled or unloaded vanishes whole, its top can pop at
   the edge of view by a block or two. Fine for 2-3 blocks, not for a big tree (that's the "structures across
-  chunks" item in todo.md, a different problem: many voxels, drawn by chunks).
+  chunks" item in next.md, a different problem: many voxels, drawn by chunks).
 - One light value for the whole model (the base's). A lamp is a light source anyway: the lamp head's voxel can be
   a light emitting filler (glow stone's rule), which lights the street.
 
@@ -61,7 +61,7 @@ Nothing in drawing ties the model to its block's cube: the instance is a transfo
 
 - **Faces:** there's no translucent or "solid without faces" block material yet. The plan for materials is a
   refactor of chunk meshes by material: vox -> a chunk material with its sides -> mesh lods (water and others,
-  todo.md "Terrain and Chunks: Water Blocks / Chunk Materials"). So the filler is the first block that collides
+  next.md "Terrain and Chunks: Water Blocks / Chunk Materials"). So the filler is the first block that collides
   without drawing: either a small flag the sides skip now (step 2 below stays small), or it waits for chunk
   materials and becomes "a material with no mesh". Decide when starting step 2; the flag is cheaper and the
   materials refactor can absorb it.

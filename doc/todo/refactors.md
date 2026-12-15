@@ -1,5 +1,5 @@
 # Refactors
-Code to restructure, cleanup and optimizations. New features are in [todo.md](todo.md), bugs in
+Code to restructure, cleanup and optimizations. New features are in [next.md](next.md), bugs in
 [bugs.md](bugs.md). Done items move to [done.md](done.md).
 
 **Contents:**
@@ -314,7 +314,7 @@ it, an Update variant tag the update systems read as a [none] term)
 	- next: sides a stage per material (Chunk3Material, a sub entity of Chunk3), a second block with a lava material
 	  to test it
 	- lod mesh entities, not one chunk mesh: switching lods fades the meshes in and out, a mesh enabled as it fades
-	  in, disabled once faded out (todo.md, Terrain)
+	  in, disabled once faded out (next.md, Terrain)
 	- the vox test spawned without a renderer, a child renders it (the mesh builders refactored for it); a terrain
 	  chunk the same, its systems fixed for it
 	- meshes only spawn for chunks with visible faces (not air, materials a side > 0)
@@ -357,7 +357,7 @@ it, an Update variant tag the update systems read as a [none] term)
   both build meshes the same way (uvs added for the textured one)
 - MeshDirty as a bitfield per data (mesh, uvs, colours..), kept by the systems uploading each, centralized in
   rendering so the work isn't repeated
-- Multi chunk characters, their updates lag (see todo.md Future, Multi Chunk Models): max depth 4-5 for build times
+- Multi chunk characters, their updates lag (see next.md Future, Multi Chunk Models): max depth 4-5 for build times
 - Model nodes: their kinds are tags now (`ModelFillNode`...), but each system or observer still takes every model
   process's Begin and checks its node's tag (sys/fill.c, colors.c, size.c, eve/mutate.c, traces.c)
 

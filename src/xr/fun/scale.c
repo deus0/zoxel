@@ -1,7 +1,7 @@
 // XR scale: a metre is a block (default_vox_scale units), fixed, the world its real size (doc/design/vr.md): the
 //  eyes, their distance apart, walking in the room and the hands tracked in metres, never scaled by heights (a
 //  human 1.4 to 1.9m, a character ~2 blocks); the player's height (measured from the floor: openxr/runtime.c, no
-//  setting) maps their arm onto the body's (fun/hands.c), a calibration scene later (doc/todo/next.md)
+//  setting) maps their arm onto the body's (fun/hands.c), a calibration scene later (doc/todo/current.md)
 float xr_player_height = 1.7f;      // metres, measured (an average person's until then)
 #define xr_player_height_range (float2) { 1.2f, 2.2f }
 float xr_view_scale = 1;            // the eyes' tracked positions scaled by it (fun/eye_render.c), this frame's

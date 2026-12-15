@@ -84,7 +84,7 @@ capsule.
   would need `MeshNormals`.
 - Light: `(ambient + sun * max(0, n . sun)) * the sky's light`, times the colour; glow (the alpha) is added unlit.
   Its sun is still three settings ([light.c](../../src/rendering/set/light.c)): `render_sun_direction` (the shader's
-  `lit_sun_direction`), `render_sun_light`, `render_ambient_light`, till it reads the realm's sun (doc/todo/todo.md).
+  `lit_sun_direction`), `render_sun_light`, `render_ambient_light`, till it reads the realm's sun (doc/todo/next.md).
 - Spawning one: `spawn_lit_mesh(world, parent, position, vertices, indices, colors)` (prefab `lit_mesh`), or a
   variant of the prefab with an observer building its mesh, as [capsules](../../src/geometry/capsules/_.c) does:
   `spawn_capsule_mesh(world, parent, radius, height, color)`, its shape `RadiusFloat`, `HeightFloat`, `ColorRGB`,

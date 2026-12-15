@@ -22,7 +22,7 @@ Made in `src/editor/eve/menubar.c` from the ui's `spawn_menubar`, `spawn_menubar
 
 A right click on an editor row can open a menu titled with what it's for, at the mouse, moved to fit in the canvas.
 An item's click acts on it and closes the menu, as does a click anywhere else. Now: a graph's hierarchy row (open
-graph, save graph). Other entities have none yet (saving them is for later: [todo](../todo/todo.md#editor)).
+graph, save graph). Other entities have none yet (saving them is for later: [todo](../todo/ui.md#editor)).
 
 ![a graph's hierarchy row, right clicked](img/context_menu.png)
 

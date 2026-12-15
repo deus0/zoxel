@@ -60,7 +60,7 @@ Ordered by use. Keep to the engine's way: generic shared components and tags for
 
 1. **Draw order**: cameras draw in the ecs' order. Games give each a priority (Unity's `Camera.depth`), lower first,
    so a picture in picture (rear view mirror, portrait) draws over the main view, and mirror and portal cameras
-   draw their textures before the main camera uses them (todo.md: Mirrors, Portals; the minimap exists). A shared order value
+   draw their textures before the main camera uses them (next.md: Mirrors, Portals; the minimap exists). A shared order value
    (like `RenderOrder` on render systems), the render3 system drawing cameras sorted by it.
 2. **Culling masks / layers**: `CameraRenderer` is one camera or all. Games use a bit mask on cameras and things:
    the player's own body hidden from the first person camera but seen in mirrors, ui only objects, debug layers.

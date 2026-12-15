@@ -1,5 +1,5 @@
 // tst: xr_stick_speed, a headset's stick walks the view's way at the body's speed that way (xr_stick_move): its
-//  forward speed along the body, its side speed across it (next.md: the body walks slower sideways)
+//  forward speed along the body, its side speed across it (current.md: the body walks slower sideways)
 //  - side speed 2, forward 4; the stick pushed ahead
 //  - the body facing the view: 4 ahead (as before)
 //  - the body turned 90 degrees off the view: 2, still the view's way

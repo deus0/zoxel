@@ -10,7 +10,7 @@ need them.
 
 - Zoxel is a procedural voxel RPG written in **C (gnu99)**. Project code and build tooling are **C and shell only**;
   do not add new languages or dependencies, use the existing toolchain. The temporary Python interface generators are
-  already marked for removal in [todo.md](../todo/todo.md).
+  already marked for removal in [next.md](../todo/next.md).
 - It's built on **[Flecs](https://www.flecs.dev)**, an ECS (Entity Component System) library.
 - It uses **SDL3** for windows, input and audio, and renders with **OpenGL / OpenGL ES** or **Vulkan**:
   both backends draw everything and their screenshots match. Vulkan is the default (the flagship),
@@ -379,16 +379,17 @@ Tasks are tracked in plain markdown:
 
 | File | Holds |
 |---|---|
-| [todo.md](../todo/todo.md) | new features to do, by module |
+| [current.md](../todo/current.md) | this week's tasks, in priority order |
+| [next.md](../todo/next.md) | the features next; every other feature by area, linked from it |
 | [bugs.md](../todo/bugs.md) | bugs, failing and flaky tests, play test findings |
 | [refactors.md](../todo/refactors.md) | code to restructure, cleanup and performance work |
-| [todo.md](../todo/todo.md#future) | bigger ideas for later |
-| [Design overview](../design/overview.md#goals) / [todo.md](../todo/todo.md#new) | bigger features and new modules |
+| [ideas.md](../todo/ideas.md#future) | bigger ideas for later |
+| [Design overview](../design/overview.md#goals) / [ideas.md](../todo/ideas.md#new) | bigger features and new modules |
 | [done.md](../todo/done.md) | finished work: move items here, marked `-x`, with a line on the cause and fix |
 
 The loop:
 
-1. Pick a task from [todo.md](../todo/todo.md), [bugs.md](../todo/bugs.md) or [refactors.md](../todo/refactors.md).
+1. Pick a task from [next.md](../todo/next.md), [bugs.md](../todo/bugs.md) or [refactors.md](../todo/refactors.md).
 2. Find the module: search for a component or system name from the task (`grep -rn NpcSpawnZone src`).
 3. Read that module's `_.c` and `sys/_.c` first, to see what it owns and what runs.
 4. Make the change in the module's style. Logs help: `zox_log` behind a `dbg_log` flag in a debug build (section 6).

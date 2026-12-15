@@ -176,7 +176,7 @@ the mesh and its lights, so these two caps gate every swap.
 ### 5. Tunk maps on every LOD increase
 
 An LOD increase sets `GenerateTunk`, which regenerates the tunk's height and biome maps, and landfill waits for it
-(`heights/sys/landfill.c:72`). doc/todo/todo.md already notes `height_map_system` lagging and tunk generation needing LODs.
+(`heights/sys/landfill.c:72`). doc/todo/next.md already notes `height_map_system` lagging and tunk generation needing LODs.
 
 ### 6. Old meshes collecting `BuildMesh`
 
@@ -193,7 +193,7 @@ The test has to see the problem before anything is changed.
 - Tests run on `--tiny` (Far 3), where a crossing is a handful of slots. `bsh/tst.sh` adds `--tiny` after the extra
   arguments, so `--large` alone loses. Use `--stress --large`, or add `perf_stream` to a list like `medium_tests` that
   sets its own size.
-- Add a flying test (doc/todo/todo.md mentions `perf_fly`): move the player at a steady speed across ~10 tunks and log, per
+- Add a flying test (doc/todo/next.md mentions `perf_fly`): move the player at a steady speed across ~10 tunks and log, per
   second, the queue size, the slots used by kind (LOD, distance only, spawn), and, most important, **how long the
   tunks within 2 of the player take from crossing to their new LOD's mesh being active**. That last number is what
   the user feels.
@@ -219,7 +219,7 @@ Each step is its own commit, measured with the test above before and after.
    values if both are needed.
 7. **Clear `BuildMesh` on disabled meshes** when `BuildDisabled` is added (rebuild when re-enabled), or don't trigger
    builds on them.
-8. **Later:** tunk map LODs (5), and the existing doc/todo/todo.md terrain items (priority by LOD, update groups, the
+8. **Later:** tunk map LODs (5), and the existing doc/todo/next.md terrain items (priority by LOD, update groups, the
    flicker bugs) once the pipeline is measurable.
 
 ## Smaller things noticed

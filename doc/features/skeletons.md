@@ -178,4 +178,4 @@ The ground truth exists at the merge, so measure the current weights against it 
 - **Clothes past the body:** is nearest the right rule for a skirt or a cape (they'd follow the thighs or chest)? A
   slot could name its own bone later (capes, tails, hair).
 - **Held items** stay separate entities on the hand bone (`HandBoneLink`), unaffected.
-- **Animations exported to Blender** (todo.md) would want real per voxel bones: this gives them.
+- **Animations exported to Blender** (next.md) would want real per voxel bones: this gives them.

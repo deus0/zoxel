@@ -52,7 +52,7 @@ Then (2026-11-17, third pass):
 - **into a game** (tst xr_play): New Game goes straight in (no 3D text input for the realm menu yet), the XR
   camera streams terrain and raycasts as the game camera does, free roam starts at the spawn (it takes up the
   camera whenever something else places it). No player yet: the head roams free (step 5 is the player)
-- to do: rays from the hands (pointer zevices) at 3D uis: [doc/todo/todo.md](../todo/todo.md) (3D raycasting uis)
+- to do: rays from the hands (pointer zevices) at 3D uis: [doc/todo/next.md](../todo/next.md) (3D raycasting uis)
 
 Then (2026-11-17, lag and room scale):
 

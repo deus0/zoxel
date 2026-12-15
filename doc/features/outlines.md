@@ -1,6 +1,6 @@
 # Outlines
 
-Dark (or coloured) outlines on vox models: characters, npcs, items, slimes. todo.md: "Outline Rendering on Vox
+Dark (or coloured) outlines on vox models: characters, npcs, items, slimes. next.md: "Outline Rendering on Vox
 Models, dark outline", design overview: "Outlines on models". Built on gl and vulkan (2026-11-26): the screen space pass (A),
 the Camera Outlines setting (unsupported, greyed: gles2, web (webgl in software, as tests and ci run it, drew the menu at a fifth of its speed with the pass), a vulkan gpu without independentBlend). tst outline_views.
 

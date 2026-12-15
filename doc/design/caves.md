@@ -82,4 +82,4 @@ Underground spaces under the terrain, explored with the player's light, a home f
 
 ## Status
 
-- design only (2026-11-13), see doc/todo/todo.md, first step: a 3D noise function and its test
+- design only (2026-11-13), see doc/todo/next.md, first step: a 3D noise function and its test

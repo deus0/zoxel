@@ -1,5 +1,5 @@
 # Bugs
-Bugs, failing and flaky tests, and play test findings. New features are in [todo.md](todo.md), refactors
+Bugs, failing and flaky tests, and play test findings. New features are in [next.md](next.md), refactors
 and optimizations in [refactors.md](refactors.md). Fixed items move to [done.md](done.md), with a line on the
 cause and the fix.
 
@@ -14,8 +14,7 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 
 ### Flaky broken tests
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
-No current entries. Keep intermittent entries here until a full GitHub run passes; the fixed terrain-face regression and
-its fresh CPU/GPU playtests are recorded in [done.md](done.md).
+No current entries.
 
 ### Test fixes
 Failing tests from full runs, worked through slowly; making tests smaller and faster is ongoing too (onboarding

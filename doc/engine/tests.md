@@ -108,7 +108,7 @@ void zox_tsts_my_module() {
   raycast), its camera on its head in first person, the player set playing; `zox_tst_player_spawn_ready` and
   `zox_tst_player_character` work as in a game. For tests of the body, its poses and what it holds, isolated from
   streaming and physics, and without the terrain's wait: `held_view` `guard_pitch` `free_roam_pose`
-  (more to move: todo.md, Tests).
+  (more to move: next.md, Tests).
 - **Exits**: `zox_tst_set_exits(name)` passes when the app closes itself (exit buttons).
 - **Two processes**: a test in tst.sh's `paired_tests` runs with `<name>_client` beside it, a second game with its own
   log (`tst/<name>_client.log`); both must pass, and `all` doesn't run the client alone. They meet on a net port of
@@ -174,6 +174,13 @@ void zox_tsts_my_module() {
   stage (`zox_tst_chunk_light_stage`), each drawn face with its corner lights, gpu or cpu (`zox_tst_chunk_mesh_faces`),
   and the most light a face may have (`zox_tst_face_light_bound`). Start from the air chunk fixture (air_chunk.c), as
   tst generated_dark does.
+
+## Test the engine, not the content
+
+Engine features get tests; content made from them doesn't. A node graph is content: test each node and the node
+systems that run graphs (`model_nodes`, `node_graphs`), not each block's or model's graph built from them. A new block
+(a pot plant) is data from tested nodes: look at it with the block viewer (Looking at blocks and models), don't pin
+its shape in a test.
 
 ## Game tests
 

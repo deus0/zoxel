@@ -121,5 +121,5 @@ so they're research notes, not plans; each would need its own doc/plans doc and 
 4. **Sides without a tree.** Done (2026-11-25): `SidesOctree` is gone, faces come from a voxel grid
    (chunks3/sys/build_grid.c).
 
-For the user's larger draw distances the count of chunks matters more than a chunk's tree: see todo.md
+For the user's larger draw distances the count of chunks matters more than a chunk's tree: see next.md
 "Tests" for the 100k chunk stress test (event tags against a byte state).

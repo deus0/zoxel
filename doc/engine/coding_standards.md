@@ -728,3 +728,7 @@ That is fine.
 
 The architecture should still make sense.
 
+
+## Open questions
+
+- `const`: do locals need it? It takes a lot of eye space for what it catches.

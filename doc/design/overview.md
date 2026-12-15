@@ -21,7 +21,7 @@ Hyperlight Drifter.
   families. A world that runs without you, that you step into.
 - **Everything generated**: terrain, characters, their body parts, voices, songs. Every seed a new world.
 - **An alien place**: a world that feels foreign. Npcs babble their own languages (the dialogue is a
-  translator), only major cities share a common tongue (see [todo.md](../todo/todo.md#future)).
+  translator), only major cities share a common tongue (see [ideas.md](../todo/ideas.md#future)).
 - **Craft in the details**: sound and feel matter, Hollow Knight like instruments, songs composed like
   dungeons, a jingle for a level up, an item that pops when it drops.
 
@@ -34,12 +34,12 @@ Hyperlight Drifter.
 | Combat, skills, stats, levels | playable | [stats.md](../modules/stats.md) |
 | Quests and dialogue | playable | [nodes.md](../modules/nodes.md) |
 | Npc voices, music, 3D sound | playable | [audio.md](../modules/audio.md) |
-| Items, inventory, crafting | in progress | [todo.md](../todo/todo.md#items-and-placing) |
-| Towns and villager jobs | towns playable, jobs planned | [todo.md](../todo/todo.md#towns) |
-| Genetics, breeding, affection | planned | [todo.md](../todo/todo.md#new) |
-| Pets and raising creatures | planned | [todo.md](../todo/todo.md#new) |
+| Items, inventory, crafting | in progress | [gameplay.md](../todo/gameplay.md#items-and-placing) |
+| Towns and villager jobs | towns playable, jobs planned | [world.md](../todo/world.md#towns) |
+| Genetics, breeding, affection | planned | [ideas.md](../todo/ideas.md#new) |
+| Pets and raising creatures | planned | [ideas.md](../todo/ideas.md#new) |
 | Catching and summoning | planned | [Goals](#goals) |
-| Alien languages | future | [todo.md](../todo/todo.md#future) |
+| Alien languages | future | [ideas.md](../todo/ideas.md#future) |
 | Multiplayer | in progress: lan rooms, shared edits | [engine/networking.md](../modules/networking.md), [plans/networking.md](../plans/networking.md) |
 
 ## The Quest Loop

@@ -18,7 +18,7 @@
 
 - a calibrate scene (new game / new character): your height logged as you stand, a skeleton gizmo showing you
   (the body as tracked), it shows you stretching your arms out; hold both triggers to confirm once they're
-  stretched out: height and arm span onto the character (research other VR games first, doc/todo/next.md)
+  stretched out: height and arm span onto the character (research other VR games first, doc/todo/current.md)
 - a body's arms are generated at the wearer's arm length, so its hands are where the controllers are (an average
   human's until calibrated); stretching arms is a special power's animation only
 - when a body's arms can't reach your real hands (short arms, or none: a part removed or missing), a ghost hand shows

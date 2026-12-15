@@ -130,7 +130,7 @@ tried and dropped: one brightness for all, no glowing liquids, a mesh and a syst
   alpha still its see through and fade; an emitter's `Brightness` is given to what it spawns (emit and stream
   systems). Burn's flames 2. tst particle_glow (gl and vulkan): brightness 3's particles ~1.6x brightness 1's.
 - Next: gravity cores (a blueprint node to set a colour's glow), combined models (characters: glowing eyes that
-  animate, todo.md), fireflies round street lamps (an emitter, Brightness past 1).
+  animate, next.md), fireflies round street lamps (an emitter, Brightness past 1).
 
 ### A5. Viewport cameras and xr
 
