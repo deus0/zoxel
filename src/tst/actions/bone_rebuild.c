@@ -7,8 +7,6 @@
 //      swing and eased back up as its new bone's weight started at 0 (bones/ik/fun/carry.c)
 //  - logs a line a frame: the bones, the skeleton meshes (drawn or not)
 //  - run: bash bsh/tst.sh bone_rebuild
-#define zox_tst_rebuild_off_frames 60
-#define zox_tst_rebuild_frames 130
 byte zox_tst_rebuild_stage = 0;
 int zox_tst_rebuild_frame = 0;
 entity zox_tst_rebuild_hat_slot = 0;
@@ -27,6 +25,7 @@ int zox_tst_rebuild_look_lost = 0;     // frames the camera wasn't on the head w
 int zox_tst_rebuild_meshes = 0;        // skeleton meshes swapped in
 entity zox_tst_rebuild_drawn_mesh = 0;
 int zox_tst_rebuild_drawn_length = 0;
+entity zox_tst_rebuild_previous_mesh = 0;
 float4 zox_tst_rebuild_look;
 float4x4 zox_tst_rebuild_last[64];
 float4 zox_tst_rebuild_last_turn[64];   // each bone's rotation from the character's
@@ -38,6 +37,12 @@ static inline float zox_tst_rebuild_difference(float4x4 a, float4x4 b) {
     const float* x = (const float*) &a;
     const float* y = (const float*) &b;
     return fabsf(x[12] - y[12]) + fabsf(x[13] - y[13]) + fabsf(x[14] - y[14]);
+}
+
+// a skeleton mesh draws: visible, with a gpu mesh and a bone index, not disabled
+static inline byte zox_tst_rebuild_can_draw(ecs* world, entity mesh) {
+    return zox_has(mesh, SkeletonMesh) && !zox_getv(mesh, Invisible) && mesh_index_count(world, mesh) &&
+        zox_getv(mesh, MeshGPULink).x && zox_getv(mesh, BoneIndexGPULink) && !zox_has(mesh, Disabled);
 }
 
 static inline void zox_tst_rebuild_hat_set(ecs* world, entity character, entity hat) {
@@ -70,22 +75,29 @@ byte zox_tst_rebuild_ready(ecs* world) {
             return 0;
         }
         const entity skeleton = get_skeleton(world, character);
+        if (!zox_valid(skeleton)) {
+            zox_tst_waiting = "the player's skeleton";
+            return 0;
+        }
         zox_tst_rebuild_hat_bones = zox_get(skeleton, BoneLinks)->length;
         zox_tst_rebuild_look = zox_getv(zox_get_link(world, character, CameraLink), LocalRotation3D);
+        byte drawable = 0;
+        iter it = zox_children(world, skeleton);
+        while (zox_children_next(it)) {
+            for (int i = 0; i < it.count; i++) {
+                drawable |= zox_tst_rebuild_can_draw(world, it.entities[i]);
+            }
+        }
+        if (!drawable) {
+            zox_tst_waiting = "a mesh the hat draws with";
+            return 0;
+        }
         zox_tst_rebuild_stage = 2;
-        zox_tst_rebuild_frame = 0;
-        zox_tst_rebuild_hat_set(world, character, 0);
-        zox_log("[tst] bone_rebuild: the hat off, bones [%i]", zox_tst_rebuild_hat_bones);
-        return 0;
     }
     const entity character = zox_tst_player_character(world);
     const entity skeleton = get_skeleton(world, character);
-    zox_tst_waiting = "the hat off and on";
-    zox_tst_progress(zox_tst_rebuild_frame);
-    if (zox_tst_rebuild_frame == zox_tst_rebuild_off_frames) {
-        zox_tst_rebuild_hat_set(world, character, zox_tst_rebuild_hat);
-        zox_log("[tst] bone_rebuild: the hat on");
-    }
+    zox_tst_waiting = zox_tst_rebuild_stage == 4 ? "the hat mesh to draw again" : "the mesh without the hat to draw";
+    zox_tst_progress(zox_tst_rebuild_stage);
     const BoneLinks* bones = zox_get(skeleton, BoneLinks);
     // the bones: each still there at its index, none jumping
     int distinct = 0;
@@ -168,8 +180,7 @@ byte zox_tst_rebuild_ready(ecs* world) {
             if (!zox_has(mesh, SkeletonMesh)) {
                 continue;
             }
-            const byte can = !zox_getv(mesh, Invisible) && mesh_index_count(world, mesh) &&
-                zox_getv(mesh, MeshGPULink).x && zox_getv(mesh, BoneIndexGPULink) && !zox_has(mesh, Disabled);
+            const byte can = zox_tst_rebuild_can_draw(world, mesh);
             drawn += can;
             // the drawn mesh is never rebuilt in place (its index count over old gpu buffers), and an old one is
             //  never given weights from the new voxels; a gpu mesh is (meshed and weighted in one dispatch before it's
@@ -196,7 +207,7 @@ byte zox_tst_rebuild_ready(ecs* world) {
             strncat(meshes, line, sizeof(meshes) - strlen(meshes) - 1);
         }
     }
-    // the held item and the look (only while the rebuilds settle: later the player may look around)
+    // Observe the held item and camera before, during, and after both swaps.
     const entity hand = zox_get_link(world, skeleton, HandBoneLink);
     const byte held = zox_valid(hand) && zox_valid(zox_get_child_by_id(world, hand, zox_id(HeldAction)));
     const entity head = zox_get_link(world, skeleton, HeadBoneLink);
@@ -205,10 +216,7 @@ byte zox_tst_rebuild_ready(ecs* world) {
     const float4 l = zox_tst_rebuild_look;
     const byte look = zox_get_parent(world, camera) == head &&
         fabsf(c.x - l.x) + fabsf(c.y - l.y) + fabsf(c.z - l.z) + fabsf(c.w - l.w) < 0.01f;
-    const byte settling = zox_tst_rebuild_frame % zox_tst_rebuild_off_frames < 30;
-    if (settling) {
-        zox_tst_rebuild_look_lost += !look;
-    }
+    zox_tst_rebuild_look_lost += !look;
     if (max_jump > 0.5f && jump_bone >= 0) {
         zox_log("[tst]   jump bone [%i] [%s] [%.3f]", jump_bone, zox_get_name(bones->value[jump_bone]), max_jump);
     }
@@ -223,7 +231,24 @@ byte zox_tst_rebuild_ready(ecs* world) {
     zox_tst_rebuild_jumps += max_jump > 0.5f;
     zox_tst_rebuild_turns += max_turn > 8;
     zox_tst_rebuild_frame++;
-    return zox_tst_rebuild_frame > zox_tst_rebuild_frames;
+    if (zox_tst_rebuild_stage == 2) {
+        zox_tst_rebuild_previous_mesh = zox_tst_rebuild_drawn_mesh;
+        zox_tst_rebuild_hat_set(world, character, 0);
+        zox_tst_rebuild_stage = 3;
+        zox_log("[tst] bone_rebuild: the hat off, bones [%i]", zox_tst_rebuild_hat_bones);
+        return 0;
+    }
+    if (!drawn || zox_tst_rebuild_drawn_mesh == zox_tst_rebuild_previous_mesh) {
+        return 0;
+    }
+    if (zox_tst_rebuild_stage == 3 && distinct < zox_tst_rebuild_hat_bones) {
+        zox_tst_rebuild_previous_mesh = zox_tst_rebuild_drawn_mesh;
+        zox_tst_rebuild_hat_set(world, character, zox_tst_rebuild_hat);
+        zox_tst_rebuild_stage = 4;
+        zox_log("[tst] bone_rebuild: the hat on");
+        return 0;
+    }
+    return zox_tst_rebuild_stage == 4 && distinct >= zox_tst_rebuild_hat_bones;
 }
 
 void zox_tst_rebuild_check(ecs* world) {
