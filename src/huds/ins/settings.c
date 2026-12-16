@@ -172,6 +172,13 @@ static inline byte menu_options_tab_elements(ecs* world, entity app, entity tab,
     return count;
 }
 
+#define zox_discord_url "https://discord.gg/cQz3H3Nvt"
+
+// About's Discord button: the invite opened in the browser
+void on_menu_about_discord(ecs* world, const ClickEventData event) {
+    zox_app_open_url(zox_discord_url);
+}
+
 // the options menu: a window of tabs (ui/windows/ins/tabs.c), a tab's settings each, the last tab picked shown
 entity spawn_menu_options(
     ecs *world,
@@ -217,15 +224,17 @@ entity spawn_menu_options(
     snprintf(about_labels[1], 64, "Multiview [%s]", zox_gpu_multiview ? "on" : "off");
     snprintf(about_labels[2], 64, "Built [%s %s]", __DATE__, __TIME__);
     snprintf(about_labels[3], 64, "Flecs [%i.%i.%i]", FLECS_VERSION_MAJOR, FLECS_VERSION_MINOR, FLECS_VERSION_PATCH);
-    SpawnListElement about[4];
-    entity about_spawned[4];
+    SpawnListElement about[5];
+    entity about_spawned[5];
     for (byte k = 0; k < 4; k++) {
         about[k] = (SpawnListElement) { .type = list_element_type_label, .text = about_labels[k] };
     }
+    about[4] = (SpawnListElement) { .type = list_element_type_button, .text = "Discord",
+        .on_click = { &on_menu_about_discord } };
     names[shown] = "About";
     tab_elements[shown] = about;
     tab_spawned[shown] = about_spawned;
-    shown_counts[shown] = 4;
+    shown_counts[shown] = 5;
     shown++;
     const entity2 e2 = spawn_window_tabs(world, prefab_window, canvas, "Ponder", header_font_size, list_font_size,
         (ClickEvent) { &button_event_menu_main }, zox_huds_window_alignment, zox_huds_window_anchor, list_padding,

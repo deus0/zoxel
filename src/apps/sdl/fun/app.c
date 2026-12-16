@@ -189,3 +189,8 @@ byte spawn_window_icon(ecs *world, entity app, const char* texture_name) {
     free(icon_filepath);
     return 0;
 }
+
+// a link opened in the browser (sdl2 and sdl3 return failure differently, so it isn't checked)
+void zox_app_open_url(const char* url) {
+    SDL_OpenURL(url);
+}

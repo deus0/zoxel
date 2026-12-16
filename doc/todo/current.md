@@ -8,13 +8,13 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 2. [ ] [tests] GitHub's tests page (the pages project) shows no tests
 
 ## 2. XR wrap up
-3. [ ] [xr] multiview: the world moves with the head on the headset: find it (render_eyes, view.glsl, gl.c / vulkan.c)
+3. [x] [xr] multiview: the world moves with the head on the headset: find it (render_eyes, view.glsl, gl.c / vulkan.c)
        and fix it
-4. [ ] [xr] multiview on the headset: a head fixture (a scripted turn on the located pose), xr_multiview run on the
+4. [x] [xr] multiview on the headset: a head fixture (a scripted turn on the located pose), xr_multiview run on the
        Quest, its passes compared by screenshots, then its fps
 5. [ ] [xr] blank icons (tabs, stats, items, action bar) and the game menu's empty 7th tab: checked again on the Quest
        by scripted screenshots
-6. [ ] [xr] the Vulkan build: its eyes upright, its fps against GL, the battery watched (doc/howto/playtest.md)
+6. [ ] [xr] the Vulkan build: its eyes upright (done 2026-12-16, the eye pass flipped), its fps against GL, the battery watched (doc/howto/playtest.md)
 7. [ ] [xr] triggers click only in pointer mode
 8. [ ] [xr] one game window open at a time
 9. [ ] [xr] the action bar kept in the game menu

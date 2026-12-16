@@ -192,3 +192,17 @@ them. That was wrong: an entity's events (`Dirty`, `Begin`, `End`, `Initialize`)
 react by observer without knowing or planning around the phases they happen in. Removing them for a few percent
 loses that phase independence: modules depend on phase order again, and the next module to need them has to add them back. Keep event state;
 when something's slow, cut work elsewhere, and stop once its speed is acceptable (plans/nodes2.md, branch nodes2).
+
+## A platform call from a feature module, a hook, then over engineering, 2026-12-16
+
+The About tab's Discord button needed to open a link. Three tries before the plain one:
+- `SDL_OpenURL` called from huds behind `#ifdef zox_sdl`: a feature module tied to one platform (isolation builds,
+  headless and other backends break or silently lose it)
+- a hook, a function pointer in apps that sdl's import filled in: the same coupling hidden, NULL until an import
+  runs, depending on include order (it didn't build), and nothing to see
+- a component on the app (`AppOpenUrl`) with an sdl observer: it worked, but it was over engineered: a component,
+  an observer and finding the app, for a one off call with no state to keep
+
+The plain fix: the click event's callback calls `zox_app_open_url(url)`, an apps function each platform defines
+(sdl opens it, headless and glut do nothing), as `zox_set_app_fullscreen` is. Use what the codebase already does for
+the same kind of thing before inventing a mechanism; a component and observer are for state, not one off calls.

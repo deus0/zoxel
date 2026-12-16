@@ -88,3 +88,5 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
 - a shop building in towns: a sign out front, a merchant behind a counter with a register, display stands with items
 - clicking a stand's item: the merchant comes over, talks about it, offers its price; buy or decline as dialogue
   options (the quests' accept choice), buying takes coins and gives the item
+
+- [tests] audit the xr tests: all well over 20s, unnaturally long; most should be module tests with small fixtures, not game tests (2026-12-16)
