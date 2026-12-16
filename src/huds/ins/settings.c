@@ -65,6 +65,7 @@ const char* menu_options_tab_names[menu_options_tabs_count] = { "Video", "Sound"
 byte menu_options_tab = 0;      // the tab shown, kept while the game runs
 // The options menu's tabs. Debug settings are available through the in-game terminal.
 byte menu_options_shown[menu_options_tabs_count];
+byte menu_options_shown_count = 0;     // settings tabs shown, About after them
 
 static inline entity menu_options_tab_id(ecs* world, byte tab) {
     const entity ids[menu_options_tabs_count] = { zox_id(SettingTabVideo), zox_id(SettingTabSound),
@@ -93,7 +94,7 @@ static int menu_option_compare(const void* a, const void* b) {
 // the strip's tab picked: remembered for the menu's next opening
 void on_menu_options_tab(ecs* world, const ClickEventData event) {
     const int shown = zox_has(event.clicked, ChildIndex) ? zox_getv(event.clicked, ChildIndex) : -1;
-    if (shown >= 0 && shown < menu_options_tabs_count) {
+    if (shown >= 0 && shown < menu_options_shown_count) {
         menu_options_tab = menu_options_shown[shown];
     }
 }
@@ -190,10 +191,10 @@ entity spawn_menu_options(
     entity spawned[menu_options_tabs_count][menu_options_tab_max];
     byte counts[menu_options_tabs_count];
     // the tabs with settings, shown
-    const char* names[menu_options_tabs_count];
-    SpawnListElement* tab_elements[menu_options_tabs_count];
-    entity* tab_spawned[menu_options_tabs_count];
-    byte shown_counts[menu_options_tabs_count];
+    const char* names[menu_options_tabs_count + 1];
+    SpawnListElement* tab_elements[menu_options_tabs_count + 1];
+    entity* tab_spawned[menu_options_tabs_count + 1];
+    byte shown_counts[menu_options_tabs_count + 1];
     byte shown = 0, active = 0;
     for (byte t = 0; t < menu_options_tabs_count; t++) {
         counts[t] = menu_options_tab_elements(world, app, menu_options_tab_id(world, t), elements[t], labels[t], options[t]);
@@ -208,6 +209,24 @@ entity spawn_menu_options(
         shown_counts[shown] = counts[t];
         shown++;
     }
+    menu_options_shown_count = shown;
+    // About: what this build draws with, as labels (no settings)
+    const char* backends[] = { "Headless", "OpenGL", "Vulkan", "DirectX" };
+    char about_labels[4][64];
+    snprintf(about_labels[0], 64, "Renderer [%s]", backends[render_backend < 4 ? render_backend : 0]);
+    snprintf(about_labels[1], 64, "Multiview [%s]", zox_gpu_multiview ? "on" : "off");
+    snprintf(about_labels[2], 64, "Built [%s %s]", __DATE__, __TIME__);
+    snprintf(about_labels[3], 64, "Flecs [%i.%i.%i]", FLECS_VERSION_MAJOR, FLECS_VERSION_MINOR, FLECS_VERSION_PATCH);
+    SpawnListElement about[4];
+    entity about_spawned[4];
+    for (byte k = 0; k < 4; k++) {
+        about[k] = (SpawnListElement) { .type = list_element_type_label, .text = about_labels[k] };
+    }
+    names[shown] = "About";
+    tab_elements[shown] = about;
+    tab_spawned[shown] = about_spawned;
+    shown_counts[shown] = 4;
+    shown++;
     const entity2 e2 = spawn_window_tabs(world, prefab_window, canvas, "Ponder", header_font_size, list_font_size,
         (ClickEvent) { &button_event_menu_main }, zox_huds_window_alignment, zox_huds_window_anchor, list_padding,
         shown, names, tab_elements, shown_counts, 6, active,

@@ -255,7 +255,7 @@ byte zox_tst_options_tabs_ready(ecs* world) {
         }
         const entity video = zox_tst_otabs_button(world, options, zox_id(SettingTabVideo));
         const entity strip = zox_valid(video) ? zox_get_parent(world, video) : 0;
-        zox_tst_check(zox_valid(strip) && zox_get_children_count_by_id(world, strip, zox_id(TabButton)) == expected,
+        zox_tst_check(zox_valid(strip) && zox_get_children_count_by_id(world, strip, zox_id(TabButton)) == expected + 1,  // About last
             "the options menu has a non-public tab button");
         zox_tst_check(buttons == expected, "the options menu has [%i] of its [%i] tab buttons", buttons, expected);
         zox_tst_otabs_rows(world, options, zox_id(SettingTabVideo), "video");
