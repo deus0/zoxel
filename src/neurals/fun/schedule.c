@@ -7,7 +7,7 @@ enum {
 
 // Configure during immediate ECS setup. A zero budget means unlimited.
 byte neural_set_schedule_budget(ecs* world, entity brain, uint budget) {
-    if (!zox_valid(brain) || !zox_has(brain, Brain)) {
+    if (world != zox_world_of(world) || !zox_valid(brain) || !zox_has(brain, Brain)) {
         return 0;
     }
     const NeuralSchedule* current = zox_get(brain, NeuralSchedule);
@@ -38,7 +38,7 @@ static entity neural_scheduled_child(ecs* world, ordered_children children, uint
 }
 
 byte neural_schedule_cluster(ecs* world, entity cluster, neural_cluster_policy policy) {
-    if (!zox_valid(cluster) || !zox_has(cluster, NeuralCluster) ||
+    if (world != zox_world_of(world) || !zox_valid(cluster) || !zox_has(cluster, NeuralCluster) ||
         !(policy.baseline >= 0 && policy.baseline <= 1) ||
         !(policy.sleep_threshold >= 0 && policy.sleep_threshold < policy.wake_threshold &&
             policy.wake_threshold <= policy.active_threshold && policy.active_threshold <= 1) ||

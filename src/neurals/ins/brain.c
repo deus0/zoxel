@@ -82,7 +82,7 @@ entity spawn_neural_brain_with_modulation(ecs* world, const neural_group* groups
     const int* ends, int neuron_count, const neural_connection* connections, int connection_count,
     const neural_memory* memory, int memory_count, const neural_modulator* mods, int mod_count)
 {
-    if (mod_count < 0 || (mod_count && !mods)) {
+    if (world != zox_world_of(world) || mod_count < 0 || (mod_count && !mods)) {
         return 0;
     }
     byte needs_previous;

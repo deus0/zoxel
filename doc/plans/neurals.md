@@ -67,7 +67,7 @@ Enable edits on a hybrid brain with `neural_enable_growth`. The caller owns the 
 
 A split adds a unit-weight link into the inserted neuron and keeps the original weight and trace on the link out. A delayed original keeps its delay on the link in. This preserves the linear path when both parts evaluate together. A split across an independently scheduled or modulated cluster can change activation timing or magnitude. The builder stages and validates the edited graph before transferring ownership. Surviving ECS entities, stable IDs, activations, retained memory, schedules, learned weights and traces carry forward. Packed IDs are never reused. `neural_stable_signal` reads an editable brain by stable ID. The indexed evaluator retains its compact arrays and makes no heap allocations during inference or learning.
 
-The opt-in policy limits neurons, weighted connections, the interval between additions, and a conservative byte charge for graph-owned payload and transient staging buffers. The byte charge excludes ECS allocator metadata. Activity and performance state is allocated only for opted-in brains. Call `neural_growth_observe` once after a completed decision and reward to sample activation using a byte-sized moving average and to report performance. At most one automatic edit is attempted per configured window. When mean performance stalls below 95%, the brain's own seed stream chooses an active earlier individual source for a new zero-weight plastic link into a cluster. Otherwise the policy can prune a plastic link with low eligibility and either negligible weight or low sampled activity on a weak link. It keeps at least one incoming edge per target and leaves incoming edges on modulatory sources alone. [Edit transaction](../../src/neurals/fun/edit.c) · [Growth policy](../../src/neurals/fun/growth.c)
+The opt-in policy limits neurons, weighted connections, the interval between additions, and a conservative byte charge for graph-owned payload and transient staging buffers. The byte charge excludes ECS allocator metadata. Activity and performance state is allocated only for opted-in brains. Call `neural_growth_observe` once after a completed decision and reward to sample activation using a byte-sized moving average and to report performance. At most one automatic edit is attempted per configured window. When mean performance stalls below 95%, the brain's own seed stream chooses an active earlier individual source for a new zero-weight plastic link into a cluster. Otherwise the policy can prune a plastic link with low eligibility and either negligible weight or low sampled activity on a weak link. It keeps at least one incoming edge per target and leaves incoming edges on modulatory sources alone. [Edit transaction](../../src/neurals/fun/edit/_.c) · [Growth policy](../../src/neurals/fun/growth.c)
 
 Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_reward` checks the numeric policy update and private weights, and `neural_avoidance` trains twelve seeded policies in a two-lane simulation. `neural_actions` checks stable probabilities and seeded sampling. `neural_credit` checks signed and delayed rewards across clusters and an individual neuron, fixed edges, private weights and allocator calls. `neural_hybrid` compares mixed and individual graphs with hand-calculated signals, checks weight ownership, and counts allocator calls across repeated evaluations. `neural_recurrence` checks mixed cyclic paths, tick order and saturation. `neural_persistence` checks decay, thresholds, independent state and selective resets. `neural_cleanup` checks cascading deletion of recurrent and learning arrays and measures retained heap on glibc. `neural_modulation`, `neural_modulated_memory` and `neural_modulated_reward` check cross-representation targets, competing signals, isolated state, recurrent modulation and temporary learning rates. `neural_cluster_states`, `neural_budget`, `neural_dormant_memory` and `neural_scheduled_learning` cover adaptive cadence, fairness, held state and delayed credit. `neural_edits`, `neural_pruning`, `neural_growth_seed` and `neural_growth_cleanup` cover edit validation, stable IDs, learned and recurrent state, protected regulators and repeated release of staged buffers. [Neural tests](../../src/neurals/tst)
 
@@ -77,7 +77,7 @@ Connection owners keep contiguous source and weight arrays. Sources, packed-clus
 
 The forward pass collects action outputs as it visits their ECS neurons. `neural_action_probabilities_batch` evaluates a cohort with a common output count into the caller's existing probability buffer and normalizes its contiguous rows. It preserves brain order and individual schedule and memory ticks. Packed clusters keep adjacent weights and incoming ranges, and a dormant cluster skips the connection lookup and all weighted work. Learning reuses each brain's gradient scratch. Recurrent and plastic state remains optional.
 
-Immediate edge additions and removals inside a packed cluster validate the affected row and replace only that cluster's connection, range and eligibility buffers. Shared buffers stay valid for peers. Delayed edges, node changes, individual connections and splits use the whole-graph transaction because they can change execution slots or snapshots. [Shared storage](../../src/neurals/dat/storage.c) · [Cohort setup](../../src/neurals/fun/share.c) · [Batched decisions](../../src/neurals/fun/decision.c) · [Structural edits](../../src/neurals/fun/edit.c)
+Immediate edge additions and removals inside a packed cluster validate the affected row and replace only that cluster's connection, range and eligibility buffers. Shared buffers stay valid for peers. Delayed edges, node changes, individual connections and splits use the whole-graph transaction because they can change execution slots or snapshots. [Shared storage](../../src/neurals/com/storage.c) · [Cohort setup](../../src/neurals/fun/share.c) · [Batched decisions](../../src/neurals/fun/decision.c) · [Structural edits](../../src/neurals/fun/edit/_.c)
 
 ### Evaluation and memory benchmarks
 
@@ -189,6 +189,44 @@ Seeded scores matched in both builds. Competing actions reached 896/900. Recurre
 ```bash
 bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_population
 ```
+
+### ECS and module audit
+
+The module imports its components and tests. Evaluation, learning, scheduling and edits run through explicit calls from the brain owner, so the module adds no pipeline systems, observers, prefabs or frame merges. The graph builder creates individual neurons and compact clusters as non-fragmenting ordered children of the brain. Their tags identify their ECS roles. Stable neuron IDs and dense execution slots index graph data. The ECS parent relationship owns the entities. The binary brain's `GenomeLink` points to the genome owned by Genetics, and `BrainLink` remains available for brain owners.
+
+The brain owns signals, recurrent snapshots, gradient scratch, scheduling and structural state. A cluster owns its packed ranges, incoming weights and eligibility traces. Bounds and scheduling fields stay in their module-owned policy records. No system queries those fields independently. Immutable ranges, source indices and compiled settings can share reference-counted storage. ECS lifecycle hooks manage those allocations through the core wrappers and keep learned weights private. Graphviz export and fixtures stay in their own directories.
+
+The module entry point now includes the component, construction and runtime aggregators. Structural planning, staging, publication and the local connection edit live beside one another under `fun/edit/`. Staging writes retained eligibility straight to its owning array and prepares gradient scratch once. This removes the temporary edge-slot allocation from whole-graph trace reconstruction. The growth component uses 56 bytes on x86-64, down from 64, by grouping its fields to reduce padding. The generated interface exposes fewer helpers and both file-local edit and sharing macros stay in their implementation. Core, Collections, Genetics and Maths remain the four direct providers.
+
+| Source and ECS metric | Before | After |
+|---|---:|---:|
+| Production code lines | 2,545 | 2,557 |
+| Test code lines | 1,881 | 1,917 |
+| C source files | 30 | 37 |
+| Generated interface code lines | 484 | 432 |
+| Function matches in the module report | 147 | 141 |
+| External function matches | 24 | 23 |
+| Macros in the module report | 16 | 14 |
+| Data components and tags | 21 + 7 | 21 + 7 |
+| Systems, observers and prefabs | 0 | 0 |
+| Direct dependencies | 4 | 4 |
+| Hand-written externs and mutable globals | 0 | 0 |
+
+`bsh/stats/code.sh` counts C source and separates test code. `bsh/stats/module.sh neurals` includes the generated interface and counts functions with its same-line pattern. Its counts are source matches, including inline declarations in the generated interface. `bsh/devops/module_deps.sh --module neurals` reports direct providers, and `--check-isolation neurals` checks the boundary. The existing tools and population fixture cover these measurements.
+
+The new setup regression uses a two-neuron graph to check that construction, scheduling and plasticity setup decline deferred stages and succeed on the immediate world. Temporarily removing the budget guard made the test fail because the queued component appeared after merge. The shared-buffer test also exercises ECS copying and deletion directly. Seeded controls continue to check learning, memory, modulation, attention and growth without a rendered app or game boot.
+
+The runtime comparison uses the unchanged population fixture against `25adaeb80` in three paired Linux x86-64 release runs on one logical Ryzen 9 7940HS CPU. Live heap stayed at 294,720, 2,265,520 and 24,720,608 bytes for 100, 1,000 and 10,000 learning brains respectively, including ECS and allocator overhead. All runs reported zero inference and learning allocations. At 10,000 brains the measured times were:
+
+| CPU ms per population sweep | Before mean / p95 / p99 | After mean / p95 / p99 |
+|---|---:|---:|
+| Inference | 5.458 / 8.552 / 15.462 | 5.326 / 8.379 / 17.344 |
+| Learning | 8.715 / 10.894 / 14.626 | 8.536 / 12.250 / 15.603 |
+| Immediate add and prune | 3.653 / 6.168 / 7.949 | 3.732 / 6.541 / 8.381 |
+
+Per-run means overlapped. The median p99 rose in all three phases, so the measured gains are in interface size, component layout and setup safety. The isolated Linux test and production builds and the Windows cross-build passed, as did all 26 correctness tests and the existing benchmark checks.
+
+Callers serialize work on each brain and use immediate setup or structural publication between ticks. Whole-graph edits still allocate staged buffers, while steady-state evaluation and learning reuse entity-owned buffers. Shared immutable blocks still require their module-specific lifecycle hooks, and the generated header includes component types and hook declarations. The audit covers isolated headless builds and keeps gameplay integration with the owning module.
 
 ## What a child inherits
 

@@ -19,3 +19,8 @@ static int neural_find_slot(const NeuralIdentities* ids, uint stable) {
     }
     return -1;
 }
+
+static uint neural_source_slot(uint encoded, const NeuralPrevious* previous) {
+    return encoded & neural_delayed_bit
+        ? neural_delayed_bit | previous->value[encoded & ~neural_delayed_bit].neuron : encoded;
+}

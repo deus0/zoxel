@@ -38,7 +38,7 @@ void write_neural_graph(ecs* world, entity brain, FILE* stream) {
             for (; first < end; first++) {
                 const uint source = links->sources[first];
                 const byte delayed = (source & neural_delayed_bit) != 0;
-                const uint slot = delayed ? previous->value[source & ~neural_delayed_bit].neuron : source;
+                const uint slot = neural_source_slot(source, previous) & ~neural_delayed_bit;
                 const uint neuron = identities ? identities->value[slot].id : slot;
                 const uint target = identities ? identities->value[first_slot + j].id : first_slot + j;
                 fprintf(stream, "  n%u -> n%u [label=\"%g\"%s];\n",

@@ -1,3 +1,5 @@
+#include "storage.c"
+
 zox_tag(Brain);
 zox_tag(BinaryBrain);
 zox_tag(Neuron);
@@ -41,7 +43,7 @@ typedef struct {
 } NeuralSchedule;
 zoxc_custom(NeuralSchedule);
 
-// A stable cluster ID and its cached slot in the brain's ordered children.
+// A cluster's dense neuron offset and its cached ordered-child position.
 zoxc_arrayd(NeuralScheduledClusters, uint2)
 zoxc_arrayd(NeuralIdentities, neural_identity)
 
@@ -52,14 +54,14 @@ typedef struct {
     uint samples;
     uint ticks;
     uint last_added;
-    byte grew;
     float performance;
     float window;
+    byte grew;
     byte measured;
 } NeuralGrowth;
 zoxc_custom(NeuralGrowth);
 
-void zox_components_neurals(ecs* world) {
+static void zox_components_neurals(ecs* world) {
     zoxd_tag(Brain);
     zoxd_tag(BinaryBrain);
     zoxd_tag(Neuron);

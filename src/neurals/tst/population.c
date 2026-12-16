@@ -138,9 +138,17 @@ static void neural_shared_buffers_check(ecs* world) {
     neural_apply_reward(world, original, 1);
     zox_tst_check(good && left->weights[0] != weight && right->weights[0] == weight,
         "shared graph changed first-tick probabilities or suppressed private learning");
+    const entity holder = zox_new();
+    zox_set_ptr(holder, NeuralConnections, *right);
+    const NeuralConnections* cloned = zox_get(holder, NeuralConnections);
+    zox_tst_check(cloned && cloned->sources == right->sources && cloned->weights != right->weights &&
+        cloned->weights[0] == weight, "ECS copy did not retain the sources and copy the weights");
     zox_delete(original);
     zox_tst_check(neural_action_probabilities(world, copy, probabilities, 2), "deleting the source invalidated shared topology");
     zox_delete(copy);
+    zox_tst_check(cloned && cloned->length && cloned->weights[0] == weight,
+        "ECS copy did not own its storage after the peer was deleted");
+    zox_delete(holder);
 
     const entity first = neural_growth_fixture(world, 1);
     const entity second = neural_growth_fixture(world, 1);

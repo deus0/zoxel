@@ -66,6 +66,7 @@ static void neural_avoidance_check(ecs* world) {
 #include "attention.c"
 #include "growth.c"
 #include "population.c"
+#include "setup.c"
 
 static byte neural_ready(ecs* world) {
     (void) world;
@@ -94,6 +95,7 @@ static void zox_tsts_neurals(void) {
     zox_tst_add("neural_growth_seed", neural_ready, neural_growth_seed_check, 15);
     zox_tst_add("neural_growth_cleanup", neural_ready, neural_growth_cleanup_check, 15);
     zox_tst_add("neural_shared_buffers", neural_ready, neural_shared_buffers_check, 15);
+    zox_tst_add("neural_setup", neural_ready, neural_setup_check, 15);
     zox_tst_add("neural_recurrence", neural_ready, neural_recurrence_check, 15);
     zox_tst_add("neural_persistence", neural_ready, neural_persistence_check, 15);
     zox_tst_add("neural_delayed_cue", neural_ready, neural_delayed_cue_check, 15);

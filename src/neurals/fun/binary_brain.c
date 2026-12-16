@@ -1,6 +1,6 @@
 // Format 1 stores one offset-binary birth weight per sensor.
 entity spawn_binary_brain(ecs* world, entity genome_entity) {
-    if (!zox_valid(genome_entity) || !zox_has(genome_entity, Genome)) {
+    if (world != zox_world_of(world) || !zox_valid(genome_entity) || !zox_has(genome_entity, Genome)) {
         return 0;
     }
     const Genome* genome = zox_get(genome_entity, Genome);
