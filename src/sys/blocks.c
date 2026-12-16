@@ -334,6 +334,8 @@ void blocks_realm_spawn_system(iter* it) {
                 vary_color(realm_color(world, e, (theme_pick) theme_pick_metal), block_seed + 8, 0.3f), zox_id(BlockAnvil));
             spawn_home_block(world, e, block_seed + 9, "hay bale", block_graph_hay_bale,
                 vary_color(realm_color(world, e, (theme_pick) theme_pick_sand), block_seed + 9, 0.3f), zox_id(BlockHayBale));
+            spawn_home_block(world, e, block_seed + 10, "woodpile", block_graph_woodpile,
+                vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 10, 0.5f), zox_id(BlockWoodpile));
         }
         zox_add(e, BlocksDirty);
         if (dbg_log) {
