@@ -328,6 +328,8 @@ void blocks_realm_spawn_system(iter* it) {
                 vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 5, 0.5f), zox_id(BlockBookshelf));
             spawn_home_block(world, e, block_seed + 6, "barrel", block_graph_barrel,
                 vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 6, 0.5f), zox_id(BlockBarrel));
+            spawn_home_block(world, e, block_seed + 7, "crate", block_graph_crate,
+                vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 7, 0.5f), zox_id(BlockCrate));
         }
         zox_add(e, BlocksDirty);
         if (dbg_log) {

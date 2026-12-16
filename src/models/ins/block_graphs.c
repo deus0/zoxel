@@ -20,6 +20,7 @@ entity block_graph_table_lamp = 0;
 entity block_graph_pot_plant = 0;
 entity block_graph_bookshelf = 0;
 entity block_graph_barrel = 0;
+entity block_graph_crate = 0;
 entity block_graph_stairs = 0;
 entity block_graph_window = 0;
 entity block_graph_stone = 0;
@@ -389,6 +390,39 @@ entity spawn_block_graph_barrel(ecs* world) {
     return spawn_model_graph(world, 0, "block barrel", first);
 }
 
+// a block: a full wooden box, darker planks along its 12 edges, flush diagonal braces on each face
+entity spawn_block_graph_crate(ecs* world) {
+    entity last = 0;
+    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    block_graph_swatch(world, &last, (color) { 92, 64, 40, 255 }, 0);    // the planks' dark brown
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 0 }, (byte3) { 16, 16, 16 }, crate_wood);
+    // planks along the cube's 12 edges, 2 voxels thick
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 0 }, (byte3) { 16, 2, 2 }, crate_plank);
+    block_graph_box(world, &last, 1, (byte3) { 0, 14, 0 }, (byte3) { 16, 2, 2 }, crate_plank);
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 14 }, (byte3) { 16, 2, 2 }, crate_plank);
+    block_graph_box(world, &last, 1, (byte3) { 0, 14, 14 }, (byte3) { 16, 2, 2 }, crate_plank);
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 0 }, (byte3) { 2, 16, 2 }, crate_plank);
+    block_graph_box(world, &last, 1, (byte3) { 14, 0, 0 }, (byte3) { 2, 16, 2 }, crate_plank);
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 14 }, (byte3) { 2, 16, 2 }, crate_plank);
+    block_graph_box(world, &last, 1, (byte3) { 14, 0, 14 }, (byte3) { 2, 16, 2 }, crate_plank);
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 0 }, (byte3) { 2, 2, 16 }, crate_plank);
+    block_graph_box(world, &last, 1, (byte3) { 14, 0, 0 }, (byte3) { 2, 2, 16 }, crate_plank);
+    block_graph_box(world, &last, 1, (byte3) { 0, 14, 0 }, (byte3) { 2, 2, 16 }, crate_plank);
+    block_graph_box(world, &last, 1, (byte3) { 14, 14, 0 }, (byte3) { 2, 2, 16 }, crate_plank);
+    // a stepped diagonal brace on each face, flush with it
+    for (byte i = 0; i < 4; i++) {
+        const byte a = 2 + 3 * i;
+        block_graph_box(world, &last, 1, (byte3) { a, a, 0 }, (byte3) { 3, 3, 1 }, crate_plank);
+        block_graph_box(world, &last, 1, (byte3) { a, a, 15 }, (byte3) { 3, 3, 1 }, crate_plank);
+        block_graph_box(world, &last, 1, (byte3) { 0, a, a }, (byte3) { 1, 3, 3 }, crate_plank);
+        block_graph_box(world, &last, 1, (byte3) { 15, a, a }, (byte3) { 1, 3, 3 }, crate_plank);
+        block_graph_box(world, &last, 1, (byte3) { a, 0, a }, (byte3) { 3, 1, 3 }, crate_plank);
+        block_graph_box(world, &last, 1, (byte3) { a, 15, a }, (byte3) { 3, 1, 3 }, crate_plank);
+    }
+    block_graph_node(world, &last, zox_id(ModelEndNode));
+    return spawn_model_graph(world, 0, "block crate", first);
+}
+
 // a block: its low step over its front half (+z), its high step over its back half, their edges dark
 entity spawn_block_graph_stairs(ecs* world) {
     entity last = 0;
@@ -440,6 +474,7 @@ void spawn_block_graphs(ecs* world) {
     block_graph_pot_plant = spawn_block_graph_pot_plant(world);
     block_graph_bookshelf = spawn_block_graph_bookshelf(world);
     block_graph_barrel = spawn_block_graph_barrel(world);
+    block_graph_crate = spawn_block_graph_crate(world);
     block_graph_stairs = spawn_block_graph_stairs(world);
     block_graph_window = spawn_block_graph_window(world);
 }
