@@ -23,7 +23,7 @@ void configure_android_test_arguments(int* argc, char*** argv) {
     const byte tst = __system_property_get("debug.zoxel.tst", android_tst) > 0;
     const byte control = __system_property_get("debug.zoxel.control", android_control) > 0;
     const byte multiview = __system_property_get("debug.zoxel.multiview", android_multiview) > 0 && android_multiview[0] == '1';
-    if (!tst && !control) {
+    if (!tst && !control && !multiview) {
         return;
     }
     android_argv[0] = (*argv)[0];

@@ -160,7 +160,9 @@ void xr_eye_target_pass(ecs* world, byte i, const xr_eye_view* eye, byte flip_y)
     zox_gpu_disable_culling();
     zox_gpu_disable_blend();
     zox_gpu_material(program);
-    zox_gpu_float(zox_gpu_get_material_property(program, "flip_y"), flip_y);
+    // vulkan's render textures aren't flipped as its frame's images are (vulkan/fun/state.c): the target's drawn flipped
+    const byte flip = flip_y != (render_backend == zox_render_backend_vulkan);
+    zox_gpu_float(zox_gpu_get_material_property(program, "flip_y"), flip);
     zox_gpu_float(zox_gpu_get_material_property(program, "brightness"), 1);
     zox_gpu_float(zox_gpu_get_material_property(program, "alpha"), 1);
     zox_gpu_float(zox_gpu_get_material_property(program, "noiseless"), 1);

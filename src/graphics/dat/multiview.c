@@ -1,6 +1,11 @@
 // multiview (doc/plans/multiview.md): both XR eyes drawn in one pass, chosen once at startup before any shader
 //  compiles (zox_gpu_multiview_start: opengl's GL_OVR_multiview2, vulkan's multiview feature), else each eye drawn alone
-byte zox_gpu_multiview_wanted = 0;  // asked for: --multiview (a headset: off till its view is fixed, it moved with the head; android: debug.zoxel.multiview 1)
+// asked for: --multiview (android: debug.zoxel.multiview 1); on for a vulkan headset's build (tried on the Quest)
+#if defined(zox_android) && defined(zox_xr) && defined(zox_vulkan)
+byte zox_gpu_multiview_wanted = 1;
+#else
+byte zox_gpu_multiview_wanted = 0;
+#endif
 byte zox_gpu_multiview = 0;         // on: shaders pick their eye's matrix by the view drawn (view.glsl zox_eye)
 
 // before a shader's precision line (an #extension can't come after it): the extension and zox_multiview; vulkan's
