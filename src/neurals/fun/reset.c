@@ -23,9 +23,18 @@ void neural_reset_state(ecs* world, entity owner) {
             return;
         }
         neural_zero_range(world, owner, 0, signals->length);
+        NeuralSchedule* schedule = zox_getm(owner, NeuralSchedule);
+        if (schedule) {
+            schedule->cursor = 0;
+            schedule->phase = 0;
+        }
         const ordered_children children = zox_get_ordered_children(world, owner);
         for (int i = 0; i < children.length; i++) {
-            Signal* signal = zox_getm(children.value[i], Signal);
+            const entity child = children.value[i];
+            if (schedule) {
+                neural_reset_cluster_schedule(zox_getm(child, NeuralClusterSchedule));
+            }
+            Signal* signal = zox_getm(child, Signal);
             if (signal) {
                 signal->value = 0;
             }
@@ -39,6 +48,9 @@ void neural_reset_state(ecs* world, entity owner) {
     }
     const NeuralNeurons* cluster = zox_get(owner, NeuralNeurons);
     neural_zero_range(world, brain, id->value, cluster ? (uint) cluster->length : 1);
+    if (cluster) {
+        neural_reset_cluster_schedule(zox_getm(owner, NeuralClusterSchedule));
+    }
     Signal* signal = zox_getm(owner, Signal);
     if (signal) {
         signal->value = 0;

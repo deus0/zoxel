@@ -44,7 +44,7 @@ void write_neural_graph(ecs* world, entity brain, FILE* stream) {
     }
     const NeuralModulators* mods = zox_get(brain, NeuralModulators);
     if (mods) {
-        const char* labels[] = { "sensitivity", "threshold", "learning rate", "persistence", "excitation", "activity" };
+        const char* labels[] = { "sensitivity", "threshold", "learning rate", "persistence", "excitation", "activity", "attention" };
         for (int i = 0; i < mods->length; i++) {
             const neural_modulator mod = mods->value[i];
             fprintf(stream, "  n%u -> n%u [label=\"%s%s: %g\", style=dotted];\n",

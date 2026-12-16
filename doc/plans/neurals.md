@@ -34,10 +34,21 @@ Modulators always read the previous-tick snapshot, regardless of the source and 
 | Excitation and inhibition | Signed offset added to the weighted sum, with baseline 0 and bounds [−1,024, 1,024] |
 | Activation threshold | Existing deadband around zero, with bounds [0, 1,024] |
 | Persistence and decay | Existing retained fraction of the previous activation, with bounds [0, 1] |
-| Activity | Gain on the full activation, including excitation and retained state, with baseline 1 and bounds [0, 1] |
+| Activity | Gain on the full activation, including excitation and retained state, with baseline 1 and bounds [0, 1]. Also contributes to attention for a scheduled cluster. |
+| Attention | Cluster-only contribution to scheduling demand |
 | Learning rate | The existing brain rate or cluster override for incoming plastic edges, with bounds [0, 1] |
 
 The graph stores only the modulation connections and any extra snapshot slots needed for their sources or persistence targets. Temporary values are recomputed from that snapshot and leave baseline settings intact. A zero activity gain silences a cluster, and a zero effective learning rate freezes its affected plastic weights for that reward. The reverse pass uses sensitivity and activity in the activation derivative and treats regulatory snapshot values as constants. Apply a decision's reward before advancing or resetting the snapshot if it should use that decision's modulation. Graphs without modulation keep their existing settings and require no modulation array. [Setup](../../src/neurals/ins/modulation.c) · [Runtime modulation](../../src/neurals/fun/modulation.c)
+
+### Selective attention and cluster scheduling
+
+Call `neural_schedule_cluster` during setup for each cluster that can run on a schedule. The policy supplies baseline attention, sleep, wake and active thresholds, a priority from 0 to 31, and active and reduced evaluation periods in brain ticks. A brain without scheduled clusters evaluates its graph as usual. `neural_set_schedule_budget` limits the number of opted-in clusters that may evaluate each tick. Zero gives those clusters an unlimited budget. Individual neurons and clusters without a schedule still run every tick.
+
+The scheduler adds cluster-targeted attention and activity contributions from the previous-tick modulation snapshot to the policy's baseline, then clamps demand to [0, 1]. Demand at or below the sleep threshold makes the cluster dormant. A dormant cluster wakes at the higher wake threshold and is immediately eligible. Demand at or above the active threshold uses the active period. Other awake clusters use the reduced period. Once a cluster is due it stays eligible until served or until its state or period changes.
+
+The planner visits only scheduled clusters, indexed in the brain's existing ordered children. When demand exceeds the budget, it ranks eligible clusters by priority plus quantized demand and breaks ties in stable neuron ID order. Every fourth tick under contention, one slot rotates through eligible cluster IDs, so a continuously due cluster eventually runs even when stronger signals keep arriving. The planner uses a fixed-size rank histogram. It allocates no buffers during a tick.
+
+Skipping a cluster holds its published activations and freezes its internal memory. Incoming signals are neither accumulated nor replayed. When the cluster next runs, immediate edges see the current tick and delayed edges see the previous snapshot, which includes any held activations. Persistence and decay advance once per cluster evaluation. Consumers can use activity modulation when a held output should be gated off immediately. A skipped cluster records no fresh eligibility and passes no same-tick gradient through its held activations. Prior traces continue to decay and can still receive delayed reward. Resetting a brain or cluster resets its schedule and state while preserving the weights. [Scheduler](../../src/neurals/fun/schedule.c) · [Evaluator](../../src/neurals/fun/evaluate.c) · [Learning](../../src/neurals/fun/learning.c)
 
 ### Multi-action decisions and delayed credit
 
@@ -50,7 +61,7 @@ Select plastic edges during immediate setup with `neural_enable_plasticity`. It 
 
 For learning on a recurrent graph, a plastic delayed edge uses its saved source activation in the eligibility trace. Backpropagation is limited to the current tick. The previous-tick snapshot is treated as an input, and saturation or a closed threshold stops the local gradient. Eligibility traces still carry prior decisions forward for later reward.
 
-Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_reward` checks the numeric policy update and private weights, and `neural_avoidance` trains twelve seeded policies in a two-lane simulation. `neural_actions` checks stable probabilities and seeded sampling. `neural_credit` checks signed and delayed rewards across clusters and an individual neuron, fixed edges, private weights and allocator calls. `neural_hybrid` compares mixed and individual graphs with hand-calculated signals, checks weight ownership, and counts allocator calls across repeated evaluations. `neural_recurrence` checks mixed cyclic paths, tick order and saturation. `neural_persistence` checks decay, thresholds, independent state and selective resets. `neural_cleanup` checks cascading deletion of recurrent and learning arrays and measures retained heap on glibc. `neural_modulation`, `neural_modulated_memory` and `neural_modulated_reward` check cross-representation targets, competing signals, isolated state, recurrent modulation and temporary learning rates. [Neural tests](../../src/neurals/tst)
+Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_reward` checks the numeric policy update and private weights, and `neural_avoidance` trains twelve seeded policies in a two-lane simulation. `neural_actions` checks stable probabilities and seeded sampling. `neural_credit` checks signed and delayed rewards across clusters and an individual neuron, fixed edges, private weights and allocator calls. `neural_hybrid` compares mixed and individual graphs with hand-calculated signals, checks weight ownership, and counts allocator calls across repeated evaluations. `neural_recurrence` checks mixed cyclic paths, tick order and saturation. `neural_persistence` checks decay, thresholds, independent state and selective resets. `neural_cleanup` checks cascading deletion of recurrent and learning arrays and measures retained heap on glibc. `neural_modulation`, `neural_modulated_memory` and `neural_modulated_reward` check cross-representation targets, competing signals, isolated state, recurrent modulation and temporary learning rates. `neural_cluster_states`, `neural_budget`, `neural_dormant_memory` and `neural_scheduled_learning` cover adaptive cadence, fairness, held state and delayed credit. [Neural tests](../../src/neurals/tst)
 
 ### Evaluation and memory benchmarks
 
@@ -108,6 +119,20 @@ bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural
 ```
 
 In `neural_context`, a brief context signal selects which cluster can respond to an otherwise identical drive signal. By decision time both policies receive the same input values in either context. Both layouts get the same seeded training and evaluation schedule. The regulated policy reaches 478/512 correct decisions after 64 training trials and 507/512 after 512. The unregulated control scores 249/512 and 264/512 at the same checkpoints. Both start at 239/512.
+
+In the seeded selective-attention experiment, the cue changes 251 times across 512 decisions. The adaptive and always-active graphs produce identical action probabilities and both score 506/512 correct. The adaptive graph evaluates just the relevant cluster and skips 49,152 of 99,328 weighted inputs (49.5%) across those decisions. Both graphs use the same modulation on the outputs to gate the irrelevant signal.
+
+The scheduling benchmark uses that graph with 70 neurons, 194 weighted connections and two 32-neuron clusters per brain. Each sweep changes the cue and evaluates every brain. Times are median thread CPU milliseconds per sweep across five paired optimized Linux x86-64 runs on a Ryzen 9 7940HS. Each measurement averages 100 sweeps on one logical CPU. Live heap deltas include allocator and ECS overhead. Both layouts made zero steady-state allocator calls.
+
+| Brains | Always-active heap | Adaptive heap | Always-active CPU ms/sweep | Adaptive CPU ms/sweep | Adaptive weighted inputs skipped/sweep |
+|---:|---:|---:|---:|---:|---:|
+| 1,000 | 3.55 MiB | 3.69 MiB | 0.932 | 0.630 | 96,000 of 194,000 |
+| 10,000 | 37.24 MiB | 39.12 MiB | 11.202 | 9.266 | 960,000 of 1,940,000 |
+
+```bash
+bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_attention_control
+bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_attention
+```
 
 ## What a child inherits
 

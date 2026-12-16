@@ -15,6 +15,20 @@ static uint neural_memory_id(neural_memory settings, const neural_previous* prev
         : settings.neuron;
 }
 
+static int neural_memory_lower_bound(const NeuralMemory* memory, const neural_previous* previous, uint neuron) {
+    int first = 0;
+    int last = memory->length;
+    while (first < last) {
+        const int mid = first + (last - first) / 2;
+        if (neural_memory_id(memory->value[mid], previous) < neuron) {
+            first = mid + 1;
+        } else {
+            last = mid;
+        }
+    }
+    return first;
+}
+
 static float neural_bounded_activation(double value) {
     return isnan(value) ? 0 : fmax(-neural_activation_limit, fmin(neural_activation_limit, value));
 }
@@ -89,6 +103,11 @@ byte neural_evaluate(ecs* world, entity brain) {
         }
     }
     const ordered_children children = zox_get_ordered_children(world, brain);
+    const NeuralScheduledClusters* registry = zox_get(brain, NeuralScheduledClusters);
+    neural_schedule_plan plan = { 0 };
+    if (registry) {
+        plan = neural_plan_clusters(world, children, registry, zox_getm(brain, NeuralSchedule), mods, previous);
+    }
     uint next = 0;
     neural_activation_pass pass = { .previous = previous, .memory = memory, .mods = mods };
     for (int i = 0; i < children.length; i++) {
@@ -102,8 +121,22 @@ byte neural_evaluate(ecs* world, entity brain) {
         }
         if (zox_has(e, NeuralCluster)) {
             const NeuralNeurons* neurons = zox_get(e, NeuralNeurons);
+            if (!neurons || (uint) neurons->length > (uint) signals->length - next) {
+                return 0;
+            }
+            NeuralClusterSchedule* state = registry ? zox_getm(e, NeuralClusterSchedule) : NULL;
+            if (state && !neural_run_cluster(e, state, &plan)) {
+                next += neurons->length;
+                if (memory) {
+                    pass.memory_index = neural_memory_lower_bound(memory, previous->value, next);
+                }
+                if (mods) {
+                    pass.mod_index = neural_mod_lower_bound(mods, 2u * next);
+                }
+                continue;
+            }
             const NeuralConnections* edges = zox_get(e, NeuralConnections);
-            if (!neurons || !edges || (uint) neurons->length > (uint) signals->length - next) {
+            if (!edges) {
                 return 0;
             }
             neural_modulation cluster = { 0 };

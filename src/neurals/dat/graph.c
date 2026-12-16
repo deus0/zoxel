@@ -49,6 +49,7 @@ typedef enum {
     neural_mod_persistence,
     neural_mod_excitation,
     neural_mod_activity,
+    neural_mod_attention,
     neural_mod_property_count,
 } neural_mod_property;
 
@@ -58,3 +59,20 @@ typedef struct {
     float weight;
     neural_mod_property property;
 } neural_modulator;
+
+// Only opted-in clusters have scheduling state. Periods are in brain ticks.
+typedef enum {
+    neural_cluster_dormant,
+    neural_cluster_reduced,
+    neural_cluster_active,
+} neural_cluster_activity;
+
+typedef struct {
+    float baseline;
+    float sleep_threshold;
+    float wake_threshold;
+    float active_threshold;
+    uint16_t active_period;
+    uint16_t reduced_period;
+    byte priority;
+} neural_cluster_policy;

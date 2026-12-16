@@ -19,6 +19,25 @@ zoxc_arrayd(NeuralPrevious, neural_previous)
 zoxc_arrayd(NeuralMemory, neural_memory)
 zoxc_arrayd(NeuralModulators, neural_modulator)
 
+typedef struct {
+    neural_cluster_policy policy;
+    uint16_t elapsed;
+    byte activity;
+    byte rank;
+    byte evaluated;
+} NeuralClusterSchedule;
+zoxc_custom(NeuralClusterSchedule);
+
+typedef struct {
+    uint budget;
+    uint cursor;
+    byte phase;
+} NeuralSchedule;
+zoxc_custom(NeuralSchedule);
+
+// A stable cluster ID and its cached slot in the brain's ordered children.
+zoxc_arrayd(NeuralScheduledClusters, uint2)
+
 void zox_components_neurals(ecs* world) {
     zoxd_tag(Brain);
     zoxd_tag(BinaryBrain);
@@ -40,4 +59,7 @@ void zox_components_neurals(ecs* world) {
     zoxd_arrayd(NeuralPrevious);
     zoxd_arrayd(NeuralMemory);
     zoxd_arrayd(NeuralModulators);
+    zoxd(NeuralClusterSchedule);
+    zoxd(NeuralSchedule);
+    zoxd_arrayd(NeuralScheduledClusters);
 }

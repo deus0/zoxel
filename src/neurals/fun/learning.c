@@ -98,6 +98,7 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
     if (output != count) {
         return 0;
     }
+    const NeuralSchedule* schedule = zox_get(brain, NeuralSchedule);
     const NeuralPrevious* previous = zox_get(brain, NeuralPrevious);
     const NeuralMemory* memory = zox_get(brain, NeuralMemory);
     const NeuralModulators* mods = previous ? zox_get(brain, NeuralModulators) : NULL;
@@ -112,8 +113,21 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
         }
         const NeuralNeurons* neurons = zox_get(e, NeuralNeurons);
         if (neurons) {
-            const NeuralConnections* edges = zox_get(e, NeuralConnections);
             const NeuralTraces* cluster_traces = zox_get(e, NeuralTraces);
+            const NeuralClusterSchedule* state = schedule ? zox_get(e, NeuralClusterSchedule) : NULL;
+            if (state && !state->evaluated) {
+                // Held activations are inputs to this tick, like a delayed edge.
+                if (cluster_traces) {
+                    for (int j = 0; j < cluster_traces->length; j++) {
+                        cluster_traces->value[j].value *= decay;
+                    }
+                }
+                if (memory) {
+                    config = neural_memory_lower_bound(memory, prior, id->value) - 1;
+                }
+                continue;
+            }
+            const NeuralConnections* edges = zox_get(e, NeuralConnections);
             int next_cluster = cluster_traces ? cluster_traces->length - 1 : -1;
             neural_modulation cluster = { 0 };
             if (mods) {

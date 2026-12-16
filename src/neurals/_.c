@@ -5,6 +5,7 @@
 #include "ins/memory.c"
 #include "ins/brain.c"
 #include "fun/modulation.c"
+#include "fun/schedule.c"
 #include "fun/evaluate.c"
 #include "fun/reset.c"
 #include "ins/learning.c"

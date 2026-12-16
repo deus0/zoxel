@@ -95,6 +95,12 @@ static void neural_cleanup_check(ecs* world) {
                 zox_tst_check(0, "cleanup fixture failed to spawn");
                 return;
             }
+            const ordered_children cluster_children = zox_get_ordered_children(world, brains[i]);
+            if (!neural_schedule_cluster(world, cluster_children.value[4], neural_test_policy) ||
+                !neural_schedule_cluster(world, cluster_children.value[5], neural_test_policy)) {
+                zox_tst_check(0, "cleanup could not configure scheduling");
+                return;
+            }
         }
         const ordered_children children = zox_get_ordered_children(world, brains[0]);
         const entity input = children.value[0], cluster = children.value[4], output = children.value[7];

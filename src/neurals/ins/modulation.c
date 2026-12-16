@@ -44,7 +44,8 @@ static byte neural_mark_modulation(ecs* world, ordered_children children, uint* 
         const neural_modulator mod = mods[i];
         const uint target = mod.target & ~neural_mod_cluster_bit;
         if (mod.source >= neurons || target >= neurons || (uint) mod.property >= neural_mod_property_count ||
-            !isfinite(mod.weight)) {
+            !isfinite(mod.weight) ||
+            (mod.property == neural_mod_attention && !(mod.target & neural_mod_cluster_bit))) {
             return 0;
         }
         const int count = neural_mod_target_size(world, children, mod.target);
