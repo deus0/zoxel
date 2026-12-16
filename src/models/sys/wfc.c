@@ -71,7 +71,7 @@ static byte model_wfc_remap(ecs* world, entity model, int3 size, byte* grid, wfc
 }
 
 static byte model_wfc_generate_pair(wfc_sample first, wfc_sample second, byte* grid, int3 size, uint seed,
-    ushort rules, byte mode)
+    ushort rules, byte mode, wfc_measurement* metrics)
 {
     byte* first_scaled = NULL;
     byte* second_scaled = NULL;
@@ -89,7 +89,11 @@ static byte model_wfc_generate_pair(wfc_sample first, wfc_sample second, byte* g
         guide = model_wfc_blend(first_scaled, second_scaled, size, seed);
     }
     const wfc_sample samples[] = { { guide, guide_size }, first, second };
-    const byte made = wfc_generate_samples(samples, 3, grid, size, seed, rules, wfc_patch_size, mode == wfc2_shaped);
+    if (rules & wfc_rule_features) {
+        rules |= wfc_rule_shaped;
+    }
+    const int3 patch = mode == wfc2_shaped ? (int3) { 2, 2, 2 } : wfc_patch_size;
+    const byte made = wfc_generate_samples(samples, 3, grid, size, seed, rules, patch, mode == wfc2_shaped, metrics);
     free(first_scaled);
     free(second_scaled);
     free(guide);
@@ -140,7 +144,7 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
             model_wfc_remap(world, second, second_size, second_grid, &palette);
         if (made) {
             made = model_wfc_generate_pair((wfc_sample) { first_grid, first_size },
-                (wfc_sample) { second_grid, second_size }, grid, size, seed, rules, mode);
+                (wfc_sample) { second_grid, second_size }, grid, size, seed, rules, mode, NULL);
         }
     } else {
         made = wfc_generate(source_grid, source_size, grid, size, seed, rules, wfc_patch_size);

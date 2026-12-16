@@ -307,6 +307,9 @@ byte zox_tst_model_views_ready(ecs* world) {
         const float fov = 50;
         // far enough that its bounding sphere fits the view, with a margin
         float distance = radius / sinf(fov * 0.5f * degreesToRadians) * 1.15f;
+        const char* angle = getenv("zox_tst_model_compare_angle");
+        const float3 comparison_direction = angle && !strcmp(angle, "front") ? (float3) { 0, 0.2f, 1 } :
+            (float3) { 1.6f, 0.75f, 0.85f };
         const float3 directions[zox_tst_model_views_max] = {
             { 0, 0.25f, 1 },
             { 1, 0.25f, 0 },
@@ -318,7 +321,7 @@ byte zox_tst_model_views_ready(ecs* world) {
                 target = float3_add(spot, centre);
                 distance = radius / sinf(fov * 0.5f * degreesToRadians) * (zox_tst_model_views_count == 8 ? 1.65f : 1.4f);
             }
-            const float3 direction = zox_tst_model_views_comparison[0] ? (float3) { 1.6f, 0.75f, 0.85f } :
+            const float3 direction = zox_tst_model_views_comparison[0] ? comparison_direction :
                 (variants ? (float3) { 0.8f, 0.45f, 1 } : directions[i]);
             const float3 position = float3_add(target, float3_scale(float3_normalize(direction), distance));
             const entity camera = spawn_viewport_camera(

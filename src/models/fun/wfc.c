@@ -146,6 +146,9 @@ static wfc_patches wfc_patches_learn(const wfc_sample* samples, int sample_count
                 continue;
             }
             const int exemplar = p.geometry[1].grid[i] == source[i];
+            if (p.geometry[exemplar].grid[i] != source[i]) {
+                continue;
+            }
             const int centre_distance = abs(2 * (i % size.x) + 1 - size.x) +
                 abs(2 * ((i / size.x) % size.y) + 1 - size.y) + abs(2 * (i / (size.x * size.y)) + 1 - size.z);
             if (centre_distance < distance[exemplar]) {
@@ -365,7 +368,15 @@ static float wfc_patch_weight(const wfc_patches* p, int k, int3 cell, int3 full,
     const float geometry = (float) (1u << (matching / (2 * p->geometry_count)));
     const byte material = wfc_source_at(p, cell, full, -1);
     const float color_bias = material && patch[p->middle] == material ? 8 : 1;
-    return geometry * color_bias;
+    const float* place = p->place + k * 6;
+    const float share[] = { (cell.x + 0.5f) / full.x, (cell.y + 0.5f) / full.y, (cell.z + 0.5f) / full.z };
+    float position = 1;
+    for (int axis = 0; axis < 3; axis++) {
+        if (share[axis] < place[axis] - wfc_anchor_slack || share[axis] > place[axis + 3] + wfc_anchor_slack) {
+            position *= 0.5f;
+        }
+    }
+    return geometry * color_bias * position;
 }
 
 // a try's state: each cell's patches left (wave), and for each side of it how many of them have each slab there
@@ -477,13 +488,15 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
             cell.z < size.z - 1;
         const byte wanted = guided ? p->source[c] : 0;
         byte accent_air = 0;
-        if (guided && !wanted) {
-            for (int axis = 0; axis < 3 && !accent_air; axis++) {
-                for (byte upper = 0; upper < 2 && !accent_air; upper++) {
+        byte neighbours = 0;
+        if (guided) {
+            for (int axis = 0; axis < 3; axis++) {
+                for (byte upper = 0; upper < 2; upper++) {
                     const int beside = wfc_neighbour(&s, c, axis, upper);
                     if (beside >= 0) {
                         const byte near_voxel = p->source[beside];
-                        accent_air = near_voxel && near_voxel != p->base;
+                        neighbours += near_voxel != 0;
+                        accent_air |= near_voxel && near_voxel != p->base;
                     }
                 }
             }
@@ -495,7 +508,9 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         for (int k = 0; k < p->count; k++) {
             const byte voxel = p->voxels[k * p->volume + p->middle];
             if ((agree && occupied != (voxel != 0)) || (blend_material && voxel != blend_material) ||
-                (accent_air && voxel) || (guided && wanted && (!voxel || (wanted != p->base && voxel != wanted)))) {
+                (voxel && guided && !wanted && (!neighbours || accent_air)) ||
+                (guided && wanted && (wanted != p->base ? voxel != wanted :
+                    !voxel && (neighbours >= 4 || accent_air)))) {
                 continue;
             }
             if (inside || wfc_patch_fits(p, k, cell, size, full, rules)) {
@@ -701,9 +716,16 @@ static int wfc_keep_one_piece(byte* out, int3 size, byte* grounded) {
     return best_count;
 }
 
+typedef struct {
+    uint attempts;
+    uint collapses;
+    uint fallbacks;
+    size_t wave_bytes;  // peak solver workspace, excluding the learned patches
+} wfc_measurement;
+
 // makes out (size) from source's patches (n, 2 or 3 a side); returns 1 if it did, else out is left empty
 static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, byte* out, int3 size, uint seed,
-    ushort rules, int3 n, byte preserve_accents)
+    ushort rules, int3 n, byte preserve_accents, wfc_measurement* metrics)
 {
     const byte* source = samples[0].grid;
     const int3 source_size = samples[0].size;
@@ -720,15 +742,30 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
     // mirrored, the made half is the lower x, the line on its last column (odd) or after it (even)
     const int3 half = { rules & wfc_rule_mirror_x ? (size.x + 1) / 2 : size.x, size.y, size.z };
     const int cells = half.x * half.y * half.z;
+    if (metrics) {
+        const size_t slabs = int_max(p.slabs[0], int_max(p.slabs[1], p.slabs[2]));
+        const size_t bytes = sizeof(int) + (size_t) cells * (p.words * sizeof(uint64_t) +
+            sizeof(int) * (2 + p.count) + 2 * sizeof(float) + 6 * slabs * sizeof(ushort) + 1);
+        if (bytes > metrics->wave_bytes) {
+            metrics->wave_bytes = bytes;
+        }
+        metrics->fallbacks += metrics->attempts > 0;
+    }
     int* chosen = malloc(sizeof(int) * cells);
     byte made = 0;
     byte possible[256] = { 0 };
     int features_lost = 0;
     const int tries = rules & wfc_rule_feet && !(rules & wfc_rule_feet_middle) ? wfc_feet_tries : wfc_tries;
     for (int t = 0; t < tries && !made && features_lost < wfc_feature_tries; t++) {
+        if (metrics) {
+            metrics->attempts++;
+        }
         if (!wfc_collapse(&p, half, size, seed_rand(seed + t * 7919u), rules, chosen, t ? NULL : possible)) {
             features_lost = 0;
             continue;
+        }
+        if (metrics) {
+            metrics->collapses++;
         }
         for (int c = 0; c < cells; c++) {
             const int3 cell = { c % half.x, (c / half.x) % half.y, c / (half.x * half.y) };
@@ -769,19 +806,19 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
     wfc_patches_dispose(&p);
     // a feature lost try after try: made without it, the rest of its rules kept
     if (!made && features_lost >= wfc_feature_tries) {
-        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_features, n, preserve_accents);
+        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_features, n, preserve_accents, metrics);
     }
     // never made: with less of the feet, then without (its features kept), then the source stretched to the box;
     //  without feet, in pieces rather than nothing
     if (!made && rules & wfc_rule_feet && !(rules & wfc_rule_feet_middle)) {
-        return wfc_generate_samples(samples, sample_count, out, size, seed, rules | wfc_rule_feet_middle, n, preserve_accents);
+        return wfc_generate_samples(samples, sample_count, out, size, seed, rules | wfc_rule_feet_middle, n, preserve_accents, metrics);
     }
     if (!made && rules & wfc_rule_feet) {
         const ushort relaxed = rules & ~(wfc_rule_feet | wfc_rule_feet_middle);
         if (sample_count > 1) {
-            return wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, preserve_accents);
+            return wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, preserve_accents, metrics);
         }
-        if (rules & wfc_rule_features && wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, preserve_accents)) {
+        if (rules & wfc_rule_features && wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, preserve_accents, metrics)) {
             return 1;
         }
         for (int c = 0; c < cells_out; c++) {
@@ -792,12 +829,12 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
         return 1;
     }
     if (!made && rules & wfc_rule_one_piece) {
-        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_one_piece, n, preserve_accents);
+        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_one_piece, n, preserve_accents, metrics);
     }
     return made;
 }
 
 byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, uint seed, ushort rules, int3 n) {
     const wfc_sample sample = { source, source_size };
-    return wfc_generate_samples(&sample, 1, out, size, seed, rules, n, 0);
+    return wfc_generate_samples(&sample, 1, out, size, seed, rules, n, 0, NULL);
 }

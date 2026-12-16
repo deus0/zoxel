@@ -1,6 +1,6 @@
 // A painted surface detail follows the nearest silhouette face. Protruding details retain their projection.
 static void model_wfc_accent(wfc_sample shape, wfc_sample detail, int3 donor, int3 cell, byte* guide,
-    byte base, const int* counts)
+    byte base, const int* counts, byte surface_only)
 {
     const byte voxel = wfc_get(detail.grid, detail.size, donor.x, donor.y, donor.z);
     if (!voxel || voxel == base) {
@@ -26,18 +26,23 @@ static void model_wfc_accent(wfc_sample shape, wfc_sample detail, int3 donor, in
     const int stride[] = { 1, shape.size.x, shape.size.x * shape.size.y };
     int at = cell.x + cell.y * stride[1] + cell.z * stride[2];
     const int step = direction * stride[axis];
-    if (wfc_get(detail.grid, detail.size, inward.x, inward.y, inward.z) == base) {
+    if (surface_only || wfc_get(detail.grid, detail.size, inward.x, inward.y, inward.z) == base) {
         // Start at the outside of the box and use the first solid voxel on the ray, if any.
         const int edge = direction > 0 ? extent[axis] - 1 : 0;
         int ray = at + (edge - pos[axis]) * stride[axis];
+        byte hit = 0;
         for (int i = 0; i < extent[axis]; i++, ray -= step) {
             if (shape.grid[ray]) {
                 at = ray;
+                hit = 1;
                 break;
             }
         }
+        if (surface_only && !hit) {
+            return;
+        }
     }
-    if (!guide[at] || counts[voxel] <= counts[guide[at]]) {
+    if (!guide[at] || !counts[guide[at]] || counts[voxel] <= counts[guide[at]]) {
         guide[at] = voxel;
     }
 }
@@ -67,12 +72,12 @@ static byte* model_wfc_guide(wfc_sample shape, wfc_sample detail) {
     }
     for (int i = 0; i < cells; i++) {
         model_wfc_accent(shape, detail, model_wfc_sample_position(i, shape.size, detail.size),
-            model_wfc_sample_position(i, shape.size, shape.size), guide, base, counts);
+            model_wfc_sample_position(i, shape.size, shape.size), guide, base, counts, 0);
     }
     // Also project tiny accents that fall between sample centres.
     for (int i = 0; i < detail_cells; i++) {
         model_wfc_accent(shape, detail, model_wfc_sample_position(i, detail.size, detail.size),
-            model_wfc_sample_position(i, detail.size, shape.size), guide, base, counts);
+            model_wfc_sample_position(i, detail.size, shape.size), guide, base, counts, 0);
     }
     return guide;
 }
@@ -99,6 +104,39 @@ static byte* model_wfc_resample(wfc_sample sample, int3 size) {
     return grid;
 }
 
+static byte model_wfc_surface(wfc_sample sample, int3 p) {
+    return !wfc_get(sample.grid, sample.size, p.x - 1, p.y, p.z) ||
+        !wfc_get(sample.grid, sample.size, p.x + 1, p.y, p.z) ||
+        !wfc_get(sample.grid, sample.size, p.x, p.y - 1, p.z) ||
+        !wfc_get(sample.grid, sample.size, p.x, p.y + 1, p.z) ||
+        !wfc_get(sample.grid, sample.size, p.x, p.y, p.z - 1) ||
+        !wfc_get(sample.grid, sample.size, p.x, p.y, p.z + 1);
+}
+
+// Reapply small surface details after slicing the exemplars, so the split can change the material
+// arrangement without dropping every landmark on the discarded side.
+static void model_wfc_blend_details(wfc_sample shape, wfc_sample detail, byte* guide) {
+    const int cells = int3_array_size(detail.size);
+    int counts[256] = { 0 }, solid = 0;
+    for (int i = 0; i < cells; i++) {
+        if (detail.grid[i]) {
+            counts[detail.grid[i]]++;
+            solid++;
+        }
+    }
+    for (int i = 0; i < cells; i++) {
+        const byte v = detail.grid[i];
+        if (!v || counts[v] * 10 >= solid) {
+            continue;
+        }
+        const int3 p = model_wfc_sample_position(i, detail.size, detail.size);
+        if (!model_wfc_surface(detail, p) || (shape.grid[i] == v && model_wfc_surface(shape, p))) {
+            continue;
+        }
+        model_wfc_accent(shape, detail, p, p, guide, 0, counts, 1);
+    }
+}
+
 // A seeded split supplies transition patches between the two palettes. Both exemplars are sampled on the same grid.
 static byte* model_wfc_blend(const byte* first, const byte* second, int3 size, uint seed) {
     const int cells = int3_array_size(size);
@@ -113,7 +151,10 @@ static byte* model_wfc_blend(const byte* first, const byte* second, int3 size, u
     for (int i = 0; i < cells; i++) {
         const int3 p = model_wfc_sample_position(i, size, size);
         const int coord[] = { p.x, p.y, p.z };
-        const byte half = 2 * coord[axis] + 1 >= extent[axis] + (seed_rand(seed ^ (uint) i) & 1);
+        const int cross = (axis + 1) % 3;
+        const int slope = (seed & 2) ? 1 : -1;
+        const int tilt = slope * (2 * coord[cross] + 1 - extent[cross]) / 3;
+        const byte half = 2 * coord[axis] + 1 + tilt >= extent[axis];
         const byte side = half != reverse;
         guide[i] = side ? second[i] : first[i];
         used[side] |= guide[i];
@@ -124,5 +165,10 @@ static byte* model_wfc_blend(const byte* first, const byte* second, int3 size, u
             guide[i] = first[i] ? first[i] : second[i];
         }
     }
+    byte* surface = malloc(cells);
+    memcpy(surface, guide, cells);
+    model_wfc_blend_details((wfc_sample) { surface, size }, (wfc_sample) { first, size }, guide);
+    model_wfc_blend_details((wfc_sample) { surface, size }, (wfc_sample) { second, size }, guide);
+    free(surface);
     return guide;
 }

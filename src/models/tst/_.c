@@ -4,6 +4,7 @@
 #include "wfc_node.c"
 #include "wfc2_node.c"
 #include "perf_wfc.c"
+#include "perf_wfc2.c"
 #include "shapes.c"
 #include "gpu_mesh_views.c"
 #include "furniture.c"

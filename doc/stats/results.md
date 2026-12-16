@@ -155,3 +155,70 @@ Models on the gpu (2026-11-26, release, `perf_meshing --release --gpu`, the 780M
 
 stream_seams (36910 borders, 7022 between lods), chunk_mesh_flicker, lod_light_flash: no seams, blanks or flashes
 either way.
+
+## WFC2 chicken head quality
+
+Opt-in grid benchmark, using the generated human head and the chicken blueprint's region of `chicken.vox`.
+The existing preview prepares the models and runs the benchmark before it starts the rendered comparison.
+The timed section covers generation and patch learning for seeds 1 through 32 in each mode.
+
+```sh
+SDL_AUDIODRIVER=dummy zox_tst_wfc2_metrics=1 bash bsh/tst.sh chicken_head_views --release
+```
+
+Shape and donor similarity are occupancy intersection over union against each resampled input.
+Retention is the fraction of rare donor colours visible on a surface. Placement is mean
+normalised Manhattan distance between donor surface voxels of rare colours and matching
+output voxels with at least one exposed face in the same direction. A missing feature contributes 1.
+Connectivity is the fraction of voxels in the largest 26-connected piece. Roughness is
+exposed voxel face count divided by occupied volume to the power of two thirds.
+Compatibility is exact 2×3×2 material patch membership in either unchanged input, measured
+at occupied voxels. Seams count differing face-neighbouring materials per occupied voxel.
+Diversity is adjacent-seed voxel disagreement divided by pairwise occupied union.
+The peak byte count covers the active wave, supports, queue, features and selected indices.
+It excludes patch-library storage, temporary guides and rendering.
+
+Baseline solver from `3d7ce59ea`. Quality averages are over successful outputs.
+
+| Mode | Shape IoU | Donor IoU | Retention | Placement error | Connectivity | Roughness | Compatibility | Seams | Unique | Diversity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Blend | .595 | .629 | .656 | .376 | 1.000 | 8.537 | .653 | .264 | 32 | .579 |
+| Shaped | .901 | .354 | 1.000 | .049 | 1.000 | 8.001 | .330 | .255 | 21 | .053 |
+
+| Mode | Models | Collapse attempts | Successful collapses | Retries | Fallback stages | Total ms | Peak wave bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Blend | 32/32 | 35 | 35 | 3 | 0 | 571.2 | 4,127,764 |
+| Shaped | 32/32 | 32 | 32 | 0 | 0 | 374.0 | 2,261,452 |
+
+### Experiments
+
+- A sloped material boundary and surface transfer with 2×2×2 patches in both modes raised Blend retention to
+  .865, but took 208 attempts, 10 fallback stages and 1,729 ms. The six rendered outputs included more landmarks,
+  but the extra rejected collapses made this configuration unsuitable for Blend.
+- Restoring Blend's 2×3×2 patches and prioritising rare guide colours gave 32 accepted collapses in 32 attempts.
+  A soft positional penalty favours placements near those observed in the exemplars. The sloped boundary produces
+  continuous material regions while the transferred landmarks deliberately introduce local colour changes.
+- With Shaped's smaller patches, allowing every guide corner and edge to erode gave .087 seed disagreement
+  and .911 shape IoU. Limiting erosion to cells with three or fewer solid face-neighbours recovered shape IoU
+  to .930 with .068 disagreement, versus .053 at baseline.
+
+For a front view of the same comparison, run the existing preview with `zox_tst_model_compare_angle=front`.
+Its default view is oblique. Shaped occupies the top row and Blend the bottom row.
+
+Requiring two solid neighbours for growth in Shaped raised shape IoU to .946 but reduced seed disagreement
+to .040. The selected one-neighbour limit permits variation within a single face-connected surface layer
+while keeping distant protrusions out. Both modes retained all measured rare colour classes and kept all
+voxels in one 26-connected piece. The front and oblique renders show the main features with greater variety
+in the Shaped silhouettes and smoother Blend regions. Extra landmarks and new transitions reduced exact
+input-patch compatibility and raised the number of unlike-material faces. Shaped's area-normalised roughness
+rose slightly despite limiting outward growth.
+
+| Mode | Shape IoU | Donor IoU | Retention | Placement error | Connectivity | Roughness | Compatibility | Seams | Unique | Diversity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Blend | .591 | .595 | 1.000 | .084 | 1.000 | 8.535 | .558 | .333 | 22 | .625 |
+| Shaped | .930 | .370 | 1.000 | .048 | 1.000 | 8.038 | .296 | .283 | 32 | .068 |
+
+| Mode | Models | Collapse attempts | Successful collapses | Retries | Fallback stages | Total ms | Peak wave bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Blend | 32/32 | 32 | 32 | 0 | 0 | 519.6 | 4,081,684 |
+| Shaped | 32/32 | 32 | 32 | 0 | 0 | 155.6 | 908,268 |
