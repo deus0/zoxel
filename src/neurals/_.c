@@ -1,8 +1,10 @@
 //! Brain-local feed-forward graphs with individual neurons and compact clusters.
 #include "dat/graph.c"
 #include "com/_.c"
+#include "ins/memory.c"
 #include "ins/brain.c"
 #include "fun/evaluate.c"
+#include "fun/reset.c"
 #include "ins/learning.c"
 #include "fun/decision.c"
 #include "fun/learning.c"

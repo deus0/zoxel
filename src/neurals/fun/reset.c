@@ -1,0 +1,71 @@
+static void neural_zero_range(ecs* world, entity brain, uint first, uint count) {
+    const NeuralSignals* signals = zox_get(brain, NeuralSignals);
+    memset(signals->value + first, 0, count * sizeof(float));
+    const NeuralPrevious* previous = zox_get(brain, NeuralPrevious);
+    if (previous) {
+        for (int i = 0; i < previous->length; i++) {
+            neural_previous* state = &previous->value[i];
+            if (state->neuron >= first && state->neuron - first < count) {
+                state->value = 0;
+            }
+        }
+    }
+}
+
+// Reset a brain, a cluster, or an individual neuron entity.
+void neural_reset_state(ecs* world, entity owner) {
+    if (!zox_valid(owner)) {
+        return;
+    }
+    if (zox_has(owner, Brain)) {
+        const NeuralSignals* signals = zox_get(owner, NeuralSignals);
+        if (!signals) {
+            return;
+        }
+        neural_zero_range(world, owner, 0, signals->length);
+        const ordered_children children = zox_get_ordered_children(world, owner);
+        for (int i = 0; i < children.length; i++) {
+            Signal* signal = zox_getm(children.value[i], Signal);
+            if (signal) {
+                signal->value = 0;
+            }
+        }
+        return;
+    }
+    const NeuronId* id = zox_get(owner, NeuronId);
+    const entity brain = zox_get_parent(world, owner);
+    if (!id || !zox_valid(brain) || !zox_has(brain, Brain)) {
+        return;
+    }
+    const NeuralNeurons* cluster = zox_get(owner, NeuralNeurons);
+    neural_zero_range(world, brain, id->value, cluster ? (uint) cluster->length : 1);
+    Signal* signal = zox_getm(owner, Signal);
+    if (signal) {
+        signal->value = 0;
+    }
+}
+
+// Individual reset by stable ID, including neurons stored in clusters.
+byte neural_reset_neuron(ecs* world, entity brain, uint neuron) {
+    if (!zox_valid(brain) || !zox_has(brain, Brain)) {
+        return 0;
+    }
+    const ordered_children children = zox_get_ordered_children(world, brain);
+    for (int i = 0; i < children.length; i++) {
+        const entity e = children.value[i];
+        const NeuronId* id = zox_get(e, NeuronId);
+        if (!id || neuron < id->value) {
+            continue;
+        }
+        const NeuralNeurons* cluster = zox_get(e, NeuralNeurons);
+        if (cluster && neuron - id->value < (uint) cluster->length) {
+            neural_zero_range(world, brain, neuron, 1);
+            return 1;
+        }
+        if (!cluster && id->value == neuron) {
+            neural_reset_state(world, e);
+            return 1;
+        }
+    }
+    return 0;
+}

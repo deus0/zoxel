@@ -6,13 +6,21 @@ When a realm opens for the first time, its Smart NPCs already have ancestors. Re
 
 A `Brain` owns individual `Neuron` and compact `NeuralCluster` children. Sensory inputs and outputs use individual ECS entities with `Signal` and role tags. Regulation and other specialized neurons can use the same individual representation and attach their own components. A cluster keeps an array of compact neuron records, each holding the end of its incoming edge range, and an array of weighted connections. Connections into individual neurons live in one array on the brain. Every edge uses an indexed source ID, so the same storage supports individual, cluster-local and cross-cluster connections.
 
-The builder assigns dense, zero-based brain-local IDs in feed-forward order. An individual stores its ID in `NeuronId` and a cluster stores the first ID in its range. Every edge must start at a smaller ID than its destination. Construction validates ranges and endpoints before creating entities, and preserves the supplied order within each incoming range. IDs belong to the graph, independent of the ECS entity or cluster that hosts the neuron. Future builders can regroup consecutive IDs without rewriting connections. Runtime migration will need to preserve those IDs and update the layout at a boundary between evaluations.
+The builder assigns dense, zero-based brain-local IDs in feed-forward order. An individual stores its ID in `NeuronId` and a cluster stores the first ID in its range. Immediate edges start at a smaller ID than their destination. Delayed edges can start at any valid neuron ID. Construction validates ranges and endpoints before creating entities, and preserves the supplied order within each incoming range. IDs belong to the graph, independent of the ECS entity or cluster that hosts the neuron. Future builders can regroup consecutive IDs without rewriting connections. Runtime migration will need to preserve those IDs and update the layout at a boundary between evaluations.
 
-The caller supplies sensory signals, runs `neural_evaluate`, then reads the outputs. Evaluation walks the brain's existing ordered children, accumulates each indexed edge once and writes the resulting signal in one pass. One brain-owned float array provides signal lookup by ID. Graph storage is allocated at construction and released by the existing ECS array hooks when the owning entities are deleted. Each caller serializes writes and evaluation for its brain. The shared evaluator uses linear weighted sums. Policies can transform their output scores, as the binary policy does with a sigmoid. [Graph builder](../../src/neurals/ins/brain.c) · [Evaluator](../../src/neurals/fun/evaluate.c)
+The caller supplies sensory signals, runs `neural_evaluate`, then reads the outputs. Evaluation walks the brain's existing ordered children, accumulates each indexed edge once and writes the resulting signal in feed-forward order. One brain-owned float array provides signal lookup by ID. Graph storage is allocated at construction and released by the existing ECS array hooks when the owning entities are deleted. Each caller serializes writes and evaluation for its brain. The shared evaluator uses linear weighted sums. Policies can transform their output scores, as the binary policy does with a sigmoid. [Graph builder](../../src/neurals/ins/brain.c) · [Evaluator](../../src/neurals/fun/evaluate.c)
 
 Brain, cluster and individual neuron properties can be attached as ECS components or tags on the owners that use them. The compact representation keeps only an incoming offset per clustered neuron and a source ID and weight per edge. Optional properties can use separate components or arrays indexed by local neuron or edge slot on the owners that need them. A separate debug exporter writes Graphviz DOT from the compiled graph and evaluated signals. [Graph exporter](../../src/neurals/dbg/graph.c)
 
 The genetics module still owns the `Genome` byte array and the brain links to it with `GenomeLink`. The binary policy accepts format byte 1 followed by one offset-binary birth-weight byte per sensor in the original order. The decoder copies those weights into each brain's own graph. Immediate reinforcement uses the observation and probability recorded at sampling time and changes only that brain's weights. [Binary policy](../../src/neurals/fun/binary_brain.c)
+
+### Recurrent connections and neuron memory
+
+One call to `neural_evaluate` advances one tick. `neural_action_probabilities` also advances a tick through that evaluator. Immediate edges read the current tick and delayed edges read a snapshot of the preceding tick, including any previous sensory signals. Set a delayed edge by OR-ing `neural_delayed_bit` into its source ID when building the graph. Delayed edges can close cycles or connect a neuron to itself. DOT exports show those edges as dashed lines.
+
+Supply optional neuron settings to `spawn_neural_brain_with_memory`, sorted by neuron ID. A computed neuron's previous activation contributes `persistence * previous_activation` to its weighted sum. Persistence of 1 retains a signal in the absence of new input. Values below 1 decay by that fraction each tick, and zero disables retention. A threshold clears a computed activation whose magnitude falls below it. The caller continues to supply sensory signals directly. Recurrent and memory-enabled brains clamp routed signals to ±1,024 and treat NaN inputs as zero. Each tick is a single ordered evaluation with one snapshot, so a cycle can carry a signal into another tick while keeping it bounded.
+
+The builder assigns one snapshot slot per delayed source or persistent neuron, shared when a neuron serves both roles. A neuron with only a threshold requires no snapshot slot. Feed-forward graphs with default activation require no extra arrays. The brain owns the slots by stable ID and each cluster has its own range of neuron IDs. `neural_reset_state` clears the state of a brain, cluster or individual entity. `neural_reset_neuron` also addresses a packed neuron by ID. Resets clear live signals and matching snapshot values. They preserve learned weights, and callers can clear eligibility traces separately for a new task. [Memory setup](../../src/neurals/ins/memory.c) · [State reset](../../src/neurals/fun/reset.c)
 
 ### Multi-action decisions and delayed credit
 
@@ -23,7 +31,9 @@ The genetics module still owns the `Genome` byte array and the brain links to it
 
 Select plastic edges during immediate setup with `neural_enable_plasticity`. It takes a sorted list of edge slots local to the brain or destination cluster. Only those slots get an eligibility trace. The first plastic selection reserves the gradient buffer, and graphs with only fixed edges require no learning arrays. A cluster's learning rate overrides the brain rate for edges into that cluster. Rates are in [0, 1] and default to zero on a brain. Decay is in [0, 1), advances per recorded decision and defaults to zero. Weights, traces and scratch belong to each brain. Inference and learning reuse them without allocating. [Decision functions](../../src/neurals/fun/decision.c) · [Credit and reward](../../src/neurals/fun/learning.c) · [Setup](../../src/neurals/ins/learning.c)
 
-Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_reward` checks the numeric policy update and private weights, and `neural_avoidance` trains twelve seeded policies in a two-lane simulation. `neural_actions` checks stable probabilities and seeded sampling. `neural_credit` checks signed and delayed rewards across clusters and an individual neuron, fixed edges, private weights and allocator calls. `neural_hybrid` compares mixed and individual graphs with hand-calculated signals, checks weight ownership, and counts allocator calls across repeated evaluations. `neural_cleanup` checks cascading deletion and measures retained heap across repeated cohorts on glibc. [Neural tests](../../src/neurals/tst)
+For learning on a recurrent graph, a plastic delayed edge uses its saved source activation in the eligibility trace. Backpropagation is limited to the current tick. The previous-tick snapshot is treated as an input, and saturation or a closed threshold stops the local gradient. Eligibility traces still carry prior decisions forward for later reward.
+
+Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_reward` checks the numeric policy update and private weights, and `neural_avoidance` trains twelve seeded policies in a two-lane simulation. `neural_actions` checks stable probabilities and seeded sampling. `neural_credit` checks signed and delayed rewards across clusters and an individual neuron, fixed edges, private weights and allocator calls. `neural_hybrid` compares mixed and individual graphs with hand-calculated signals, checks weight ownership, and counts allocator calls across repeated evaluations. `neural_recurrence` checks mixed cyclic paths, tick order and saturation. `neural_persistence` checks decay, thresholds, independent state and selective resets. `neural_cleanup` checks cascading deletion of recurrent and learning arrays and measures retained heap on glibc. [Neural tests](../../src/neurals/tst)
 
 ### Evaluation and memory benchmarks
 
@@ -54,6 +64,19 @@ bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural
 ```
 
 In `neural_competing`, a three-action policy sees one of three cues. Each cue has a different correct action. Evaluation using the same 900 seeded trials went from 288 correct decisions (32.0%) to 896 (99.6%) after 1,200 training trials with a separate seed. Evaluation trials leave weights unchanged.
+
+The recurrent benchmark uses the same 22-neuron hybrid fixture. It switches three edges to delayed reads and adds persistence and thresholds to two neurons. Four distinct neuron IDs require snapshots. The graph gains 104 bytes per brain, including the two ECS array headers. The table compares three paired runs of the current optimized Linux x86-64 build on the Ryzen 9 7940HS. Each measurement times 100 sweeps, and both layouts made zero allocator calls during evaluation.
+
+| Brains | Feed-forward heap | Recurrent heap | Feed-forward ms/sweep | Recurrent ms/sweep |
+|---:|---:|---:|---:|---:|
+| 1,000 | 1.96 MiB | 2.09 MiB | 0.234 | 0.320 |
+| 10,000 | 21.08 MiB | 22.60 MiB | 3.270 | 4.740 |
+
+```bash
+bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_recurrent
+```
+
+In `neural_delayed_cue`, each episode shows a cue, runs one blank tick, then scores an action while the cue is still absent. After 800 seeded training episodes, the recurrent policy improved from 246/512 to 512/512 correct decisions on matched evaluation trials. The equivalent memoryless policy scored 246/512 after the same training schedule.
 
 ## What a child inherits
 

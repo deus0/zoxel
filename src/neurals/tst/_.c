@@ -59,6 +59,7 @@ static void neural_avoidance_check(ecs* world) {
 
 #include "hybrid.c"
 #include "learning.c"
+#include "memory.c"
 #include "benchmark.c"
 
 static byte neural_ready(ecs* world) {
@@ -73,11 +74,16 @@ static void zox_tsts_neurals(void) {
     zox_tst_add("neural_actions", neural_ready, neural_actions_check, 15);
     zox_tst_add("neural_credit", neural_ready, neural_credit_check, 15);
     zox_tst_add("neural_competing", neural_ready, neural_competing_check, 15);
+    zox_tst_add("neural_recurrence", neural_ready, neural_recurrence_check, 15);
+    zox_tst_add("neural_persistence", neural_ready, neural_persistence_check, 15);
+    zox_tst_add("neural_delayed_cue", neural_ready, neural_delayed_cue_check, 15);
     zox_tst_add("neural_cleanup", neural_ready, neural_cleanup_check, 15);
     zox_tst_add("neural_benchmark_hybrid", neural_ready, neural_benchmark_hybrid, 60);
     zox_tst_add("neural_benchmark_individual", neural_ready, neural_benchmark_individual, 60);
     zox_tst_add("neural_benchmark_learning", neural_ready, neural_benchmark_learning, 60);
     zox_tst_set_perf("neural_benchmark_learning");
+    zox_tst_add("neural_benchmark_recurrent", neural_ready, neural_benchmark_recurrent, 60);
+    zox_tst_set_perf("neural_benchmark_recurrent");
     zox_tst_set_perf("neural_benchmark_hybrid");
     zox_tst_set_perf("neural_benchmark_individual");
 }

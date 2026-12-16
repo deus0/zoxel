@@ -22,3 +22,19 @@ typedef struct {
     int edge;
     float value;
 } neural_trace;
+
+// Delayed descriptors encode a source neuron ID. Compiled edges use the
+// same flag with an index into the sparse previous-tick array instead.
+#define neural_delayed_bit (1u << 31)
+#define neural_activation_limit 1024.0f
+
+typedef struct {
+    uint neuron;
+    float value;
+} neural_previous;
+
+typedef struct {
+    uint neuron;
+    float persistence;
+    float threshold;
+} neural_memory;

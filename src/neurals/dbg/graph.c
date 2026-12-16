@@ -5,6 +5,7 @@ void write_neural_graph(ecs* world, entity brain, FILE* stream) {
         return;
     }
     const NeuralConnections* edges = zox_get(brain, NeuralConnections);
+    const NeuralPrevious* previous = zox_get(brain, NeuralPrevious);
     const ordered_children children = zox_get_ordered_children(world, brain);
     fprintf(stream, "digraph brain {\n");
     for (int i = 0; i < children.length; i++) {
@@ -33,8 +34,11 @@ void write_neural_graph(ecs* world, entity brain, FILE* stream) {
             const int end = neurons ? neurons->value[j] : range.y;
             const neural_connection* links = neurons ? cluster_edges->value : edges->value;
             for (; first < end; first++) {
-                fprintf(stream, "  n%u -> n%u [label=\"%g\"];\n",
-                    links[first].source, id->value + j, links[first].weight);
+                const uint source = links[first].source;
+                const byte delayed = (source & neural_delayed_bit) != 0;
+                const uint neuron = delayed ? previous->value[source & ~neural_delayed_bit].neuron : source;
+                fprintf(stream, "  n%u -> n%u [label=\"%g\"%s];\n",
+                    neuron, id->value + j, links[first].weight, delayed ? ", style=dashed" : "");
             }
         }
     }

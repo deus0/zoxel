@@ -1,11 +1,23 @@
 // Incoming edges are grouped by destination. ends[id] is the exclusive end
 // of that neuron's range. Smaller source IDs guarantee feed-forward order.
 static byte neural_graph_valid(const neural_group* groups, int group_count,
-    const int* ends, int neuron_count, const neural_connection* connections, int connection_count)
+    const int* ends, int neuron_count, const neural_connection* connections, int connection_count,
+    const neural_memory* memory, int memory_count, byte* needs_previous)
 {
     if (!groups || group_count <= 0 || !ends || neuron_count <= 0 ||
-        connection_count < 0 || (connection_count && !connections)) {
+        connection_count < 0 || (connection_count && !connections) ||
+        memory_count < 0 || (memory_count && !memory)) {
         return 0;
+    }
+    *needs_previous = memory_count != 0;
+    int config = 0;
+    for (int i = 0; i < memory_count; i++) {
+        const neural_memory settings = memory[i];
+        if (settings.neuron >= (uint) neuron_count || (i && settings.neuron <= memory[i - 1].neuron) ||
+            !(settings.persistence >= 0 && settings.persistence <= 1) ||
+            !(settings.threshold >= 0 && settings.threshold <= neural_activation_limit)) {
+            return 0;
+        }
     }
     int id = 0;
     int edge = 0;
@@ -16,14 +28,24 @@ static byte neural_graph_valid(const neural_group* groups, int group_count,
             return 0;
         }
         for (int i = 0; i < group.count; i++, id++) {
+            if (config < memory_count && memory[config].neuron == (uint) id) {
+                if (group.kind == neural_input) {
+                    return 0;
+                }
+                config++;
+            }
             const int end = ends[id];
             if (end < edge || end > connection_count || (group.kind == neural_input && end != edge)) {
                 return 0;
             }
             for (; edge < end; edge++) {
-                if (connections[edge].source >= (uint) id || !isfinite(connections[edge].weight)) {
+                const uint source = connections[edge].source;
+                const byte delayed = (source & neural_delayed_bit) != 0;
+                if ((source & ~neural_delayed_bit) >= (uint) (delayed ? neuron_count : id) ||
+                    !isfinite(connections[edge].weight)) {
                     return 0;
                 }
+                *needs_previous |= delayed;
             }
         }
     }
@@ -56,10 +78,13 @@ static byte spawn_neural_cluster(ecs* world, entity brain, uint first, int count
 }
 
 // Call during immediate ECS setup. The descriptors are copied into owned arrays.
-entity spawn_neural_brain(ecs* world, const neural_group* groups, int group_count,
-    const int* ends, int neuron_count, const neural_connection* connections, int connection_count)
+entity spawn_neural_brain_with_memory(ecs* world, const neural_group* groups, int group_count,
+    const int* ends, int neuron_count, const neural_connection* connections, int connection_count,
+    const neural_memory* memory, int memory_count)
 {
-    if (!neural_graph_valid(groups, group_count, ends, neuron_count, connections, connection_count)) {
+    byte needs_previous;
+    if (!neural_graph_valid(groups, group_count, ends, neuron_count, connections, connection_count,
+        memory, memory_count, &needs_previous)) {
         return 0;
     }
     const entity brain = zox_new();
@@ -125,5 +150,16 @@ entity spawn_neural_brain(ecs* world, const neural_group* groups, int group_coun
             zox_setv(e, NeuralIncoming, ((int2) { first, next_individual_edge }));
         }
     }
+    if (needs_previous && !neural_compile_memory(world, brain, neuron_count, memory, memory_count)) {
+        zox_delete(brain);
+        return 0;
+    }
     return brain;
+}
+
+entity spawn_neural_brain(ecs* world, const neural_group* groups, int group_count,
+    const int* ends, int neuron_count, const neural_connection* connections, int connection_count)
+{
+    return spawn_neural_brain_with_memory(world, groups, group_count, ends, neuron_count,
+        connections, connection_count, NULL, 0);
 }

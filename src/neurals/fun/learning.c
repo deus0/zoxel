@@ -6,17 +6,39 @@ static float neural_limit_credit(double value) {
 
 static void neural_backpropagate(const neural_connection* edges, int first, int end,
     const float* signals, float* gradients, float gradient, const NeuralTraces* traces,
-    int* next_trace, float decay)
+    int* next_trace, float decay, const neural_previous* previous)
 {
     for (int i = end - 1; i >= first; i--) {
         const neural_connection edge = edges[i];
         if (*next_trace >= 0 && traces->value[*next_trace].edge == i) {
             neural_trace* trace = &traces->value[(*next_trace)--];
             trace->value = neural_limit_credit((double) decay * trace->value +
-                (double) gradient * signals[edge.source]);
+                (double) gradient * neural_edge_signal(edge.source, signals, previous));
         }
-        gradients[edge.source] = neural_limit_credit(gradients[edge.source] + (double) gradient * edge.weight);
+        if (!(edge.source & neural_delayed_bit)) {
+            gradients[edge.source] = neural_limit_credit(gradients[edge.source] + (double) gradient * edge.weight);
+        }
     }
+}
+
+// Saturation and a closed threshold block the same-tick gradient. Previous
+// activations are treated as inputs to this tick, including persistence.
+static float neural_activation_gradient(uint id, const float* signals, const float* gradients,
+    const NeuralPrevious* previous, const NeuralMemory* memory, int* config)
+{
+    if (!previous) {
+        return gradients[id];
+    }
+    float threshold = 0;
+    if (*config >= 0) {
+        const neural_memory settings = memory->value[*config];
+        if (neural_memory_id(settings, previous->value) == id) {
+            threshold = settings.threshold;
+            (*config)--;
+        }
+    }
+    const float magnitude = fabsf(signals[id]);
+    return magnitude < threshold || magnitude >= neural_activation_limit ? 0 : gradients[id];
 }
 
 // Record the chosen action immediately after a successful probability pass.
@@ -66,6 +88,10 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
     if (output != count) {
         return 0;
     }
+    const NeuralPrevious* previous = zox_get(brain, NeuralPrevious);
+    const NeuralMemory* memory = zox_get(brain, NeuralMemory);
+    const neural_previous* prior = previous ? previous->value : NULL;
+    int config = memory ? memory->length - 1 : -1;
     int next_individual = traces ? traces->length - 1 : -1;
     for (int i = children.length - 1; i >= 0; i--) {
         const entity e = children.value[i];
@@ -80,14 +106,18 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
             int next_cluster = cluster_traces ? cluster_traces->length - 1 : -1;
             for (int j = neurons->length - 1; j >= 0; j--) {
                 const int first = j ? neurons->value[j - 1] : 0;
+                const float gradient = neural_activation_gradient(id->value + j, signals->value, gradients,
+                    previous, memory, &config);
                 neural_backpropagate(edges->value, first, neurons->value[j], signals->value,
-                    gradients, gradients[id->value + j], cluster_traces, &next_cluster, decay);
+                    gradients, gradient, cluster_traces, &next_cluster, decay, prior);
             }
         } else {
             const NeuralIncoming* incoming = zox_get(e, NeuralIncoming);
             if (incoming) {
+                const float gradient = neural_activation_gradient(id->value, signals->value, gradients,
+                    previous, memory, &config);
                 neural_backpropagate(individual_edges->value, incoming->value.x, incoming->value.y,
-                    signals->value, gradients, gradients[id->value], traces, &next_individual, decay);
+                    signals->value, gradients, gradient, traces, &next_individual, decay, prior);
             }
         }
     }

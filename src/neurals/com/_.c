@@ -15,6 +15,8 @@ zoxc_float(NeuralLearningRate);
 zoxc_float(NeuralTraceDecay);
 zoxc_arrayd(NeuralTraces, neural_trace)
 zoxc_arrayd(NeuralGradients, float)
+zoxc_arrayd(NeuralPrevious, neural_previous)
+zoxc_arrayd(NeuralMemory, neural_memory)
 
 void zox_components_neurals(ecs* world) {
     zoxd_tag(Brain);
@@ -34,4 +36,6 @@ void zox_components_neurals(ecs* world) {
     zoxd_float(NeuralTraceDecay);
     zoxd_arrayd(NeuralTraces);
     zoxd_arrayd(NeuralGradients);
+    zoxd_arrayd(NeuralPrevious);
+    zoxd_arrayd(NeuralMemory);
 }
