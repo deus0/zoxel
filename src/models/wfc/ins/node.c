@@ -1,19 +1,10 @@
-// a wfc node: a new model made from its "source" input's patches in a box (model voxels), rules wfc_rule_* (fun/wfc.c)
-entity spawn_node_model_wfc(ecs* world, byte3 box, ushort rules) {
+// a wfc node: a new model made from its "source" input's patches in a box (model voxels), rules wfc_rule_*
+static entity spawn_node_model_wfc(ecs* world, byte3 box, ushort rules) {
     zox_instance(prefab_node_model);
     zox_name("node_model_wfc");
     set_model_node_kind(world, e, zox_id(ModelWfcNode));
     zox_setv(e, Shape3Size, box);
     zox_setv(e, WfcRules, rules);
-    return e;
-}
-
-// a mutate node: the model's colours mutated by its seed, range: hue turn (degrees), saturation added, value change
-entity spawn_node_model_mutate(ecs* world, float3 range) {
-    zox_instance(prefab_node_model);
-    zox_name("node_model_mutate");
-    set_model_node_kind(world, e, zox_id(ModelMutateNode));
-    zox_setv(e, ColorMutation, range);
     return e;
 }
 
@@ -45,7 +36,7 @@ entity spawn_model_nodegraph_wfc(ecs* world, entity parent, entity source, ushor
 }
 
 // Two model variables can be wired independently, including when spawning the graph in a system.
-entity spawn_node_model_wfc2(ecs* world, entity source_variable, entity detail_variable, entity mode_variable, ushort rules) {
+static entity spawn_node_model_wfc2(ecs* world, entity source_variable, entity detail_variable, entity mode_variable, ushort rules) {
     zox_instance(prefab_node_model);
     zox_name("node_model_wfc2");
     set_model_node_kind(world, e, zox_id(ModelWfc2Node));

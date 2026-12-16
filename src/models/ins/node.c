@@ -163,3 +163,12 @@ entity spawn_node_model_sprinkle(
 entity spawn_node_model_shape_default(ecs* world) {
     return spawn_node_model_shape(world, byte3_zero, byte3_single(octree_size(nodegraph_max_depth) / 4));
 }
+
+// a mutate node: the model's colours mutated by its seed, range: hue turn (degrees), saturation added, value change
+static entity spawn_node_model_mutate(ecs* world, float3 range) {
+    zox_instance(prefab_node_model);
+    zox_name("node_model_mutate");
+    set_model_node_kind(world, e, zox_id(ModelMutateNode));
+    zox_setv(e, ColorMutation, range);
+    return e;
+}

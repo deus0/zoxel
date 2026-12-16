@@ -1,6 +1,6 @@
 // model graphs run by their stacks (nodes/fun/stack.c): a model's run (ModelRun, ins/process.c) its graph's nodes in
 //  order, each a step on its voxels and colours with its run's state (its seed, size, palette, shapes), no process
-//  - a wfc step waits for its wfc (GenerateWfc, sys/wfc.c: worker threads), the run going on from the next after
+//  - a wfc step waits for its wfc (GenerateWfc, wfc/sys/worker.c: worker threads), the run going on from the next after
 //  - a preview's (StackSnapshots: eve/snapshot.c) each step snapshotted as it finishes, none otherwise
 // seconds a frame running them, the rest go on next frame; debug builds (-O0) run many times slower
 //  - a realm's load (tst menu_flow, 2026-12-14): 232 runs, about 1 ms each in release (5 at -O0), done in 50 frames
@@ -47,9 +47,8 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
         model_block_pattern_step(world, run, node, vox);
     } else if (zox_has(node, ModelEndNode)) {
         model_end_step(world, node, vox);
-    } else if (zox_has(node, ModelWfcNode) || zox_has(node, ModelWfc2Node)) {
-        model_wfc_step(world, vox);
-        return 1;
+    } else {
+        return model_wfc_start(world, node, vox);
     }
     return 0;
 }

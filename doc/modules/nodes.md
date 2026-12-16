@@ -15,7 +15,7 @@ A rough map of the content built from graphs, to see what a change to nodes touc
 | Body parts | head, chest, hips, limbs: size, colours, boxes, eyes | [parts/ins](../../src/parts/ins) (head.c, chest.c, hips.c, limb.c), from [gam/zoxel/sys/body_parts.c](../../gam/zoxel/sys/body_parts.c) | a model process per part ([parts/ins/realm.c](../../src/parts/ins/realm.c)) |
 | Clothes | shirt and gear: shapes filled, hollowed, bevelled, painted | [parts/ins/clothes.c](../../src/parts/ins/clothes.c) | the same |
 | Slimes | a coloured blob | [models/ins/slime.c](../../src/models/ins/slime.c), from [gam/zoxel/sys/characters.c](../../gam/zoxel/sys/characters.c) | `spawn_blueprint_models_materials`, a variant each |
-| Critters (chooks, pengus) | size, wfc, mutate | [models/ins/wfc.c](../../src/models/ins/wfc.c), from gam/zoxel/sys/characters.c | `spawn_blueprint_models`, 4 variants each |
+| Critters (chooks, pengus) | size, wfc, mutate | [models/wfc/ins/node.c](../../src/models/wfc/ins/node.c), from gam/zoxel/sys/characters.c | `spawn_blueprint_models`, 4 variants each |
 | Food (cookies) | a cookie | [models/ins/cookie.c](../../src/models/ins/cookie.c), from [gam/zoxel/sys/food.c](../../gam/zoxel/sys/food.c) | `spawn_blueprint_models` |
 | Gravity cube | panels, traces, leds, rune | [models/ins/block_blueprint.c](../../src/models/ins/block_blueprint.c), from [gam/zoxel/sys/blocks.c](../../gam/zoxel/sys/blocks.c) | `spawn_blueprint_animation`, a frame each, played by [vodes3/sys/animate.c](../../src/vodes/vodes3/sys/animate.c) |
 | Blocks from blueprints | a block's model, its faces baked | models/ins/block_blueprint.c | `spawn_realm_block_blueprint` |
@@ -171,8 +171,10 @@ To look at a frame: `zox_tst_model="gravity cube on" zox_tst_model_variant=<i> b
 
 ### WFC (wave function collapse)
 
-[src/models/fun/wfc.c](../../src/models/fun/wfc.c) is pure C (`wfc_generate`), the node is
-[src/models/eve/wfc.c](../../src/models/eve/wfc.c) (on its process's `Begin`: adds the model's `GenerateWfc`, links its process), the work [src/models/sys/wfc.c](../../src/models/sys/wfc.c) (`model_wfc_system` on the models, worker threads; `End` on the model ends the node, nodes/eve), the blueprint
+The [WFC submodule](../../src/models/wfc/_.c) contains both solvers and their graph nodes. The
+[graph step](../../src/models/wfc/eve/step.c) adds `GenerateWfc` to the model, then the
+[worker system](../../src/models/wfc/sys/worker.c) generates the voxels and clears the tag so the stack can resume.
+The WFC blueprint is
 `spawn_model_nodegraph_wfc(world, parent, source, rules, size_min, size_max, mutation)`: size, wfc, mutate (if
 `mutation` isn't zero), end. Critters use a mutation of 60 degrees, 40 saturation and a fifth lighter or darker.
 

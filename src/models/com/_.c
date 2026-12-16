@@ -1,7 +1,6 @@
+#include "../wfc/com/_.c"
+
 zox_tag(Model);
-zox_tag(PinDetail);
-zox_tag(PinWfcMode);
-zox_tag(PinSource);     // pin roles of model nodes: a wfc's source, a hollow fill's cutout
 zox_tag(PinCutout);
 zox_tag(VoxFile);
 zox_tag(ModelGroup);
@@ -17,8 +16,6 @@ zox_tag(ModelSizeNode);
 zox_tag(ModelBoxNode);          // a fill as a box from a corner, voxel 0 cuts air (a shirt's neck)
 zox_tag(ModelSprinkleNode);     // Count seeded dots of its voxel in the air on a surface (crumbs, sprinkles)
 zox_tag(ModelSpeckleNode);      // Count seeded spots painted on a surface (chocolate chips, freckles)
-zox_tag(ModelWfc2Node);
-zox_tag(ModelWfcNode);          // a new model from a source model's patches (wave function collapse: eve/wfc.c, sys/wfc.c)
 zox_tag(ModelEndNode);
 zox_tag(ModelMutateNode);       // the model's colours mutated by its seed (eve/mutate.c)
 zox_tag(ModelTracesNode);       // Count circuit traces of its voxel over the model's surface (eve/traces.c)
@@ -65,7 +62,6 @@ zox_tag(EndCubeSize);           // an end node: its vox's ChunkSize the whole cu
                                 //  sits in its cube's low corner, its mesh placed by the cube)
 zox_tag(ModelHueNode);          // the shades' upper half a hue of its own, each shade near it (flowers' petals)
 zox_tag(ModelStemsNode);        // stems up from the bottom in the shades' lower half, tops in the upper (flowers)
-zox_tag(GenerateWfc);       // a model's wfc to do, its run waiting for it (sys/stack.c, sys/wfc.c)
 #define model_run_values_max 4
 #define model_run_shapes_max 4
 typedef struct {
@@ -97,7 +93,6 @@ zoxc_byte(PlaceType);
 zoxc_byte(NodeVoxel);
 zoxc_byte(NodeThickness);
 zoxc_byte(NodeColors);
-zoxc_ushort(WfcRules);        // a wfc node's rules (wfc_rule_*, fun/wfc.c)
 zoxc_float3(ColorMutation);   // a mutate node's range: hue turn (degrees), saturation added, value change (a share)
 zoxc_float6(ColorHSV);        // a colors node's colour seeded in this range: hue (degrees), saturation, value (0 to 100)
 // animations: a VoxAnimation (a model group) whose children are its frames (spawn_blueprint_animation)
@@ -129,9 +124,7 @@ void zox_components_models(ecs* world) {
     zoxd_tag(SettingTerrainRes);
 
     zoxd_tag(Model);
-    zoxd_tag(PinDetail);
-    zoxd_tag(PinWfcMode);
-    zoxd_tag(PinSource);
+    zox_components_wfc(world);
     zoxd_tag(PinCutout);
     zoxd_tag(ModelGroup);
     zoxd_tag(HueComplement);
@@ -144,8 +137,6 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelBoxNode);
     zoxd_tag(ModelSprinkleNode);
     zoxd_tag(ModelSpeckleNode);
-    zoxd_tag(ModelWfc2Node);
-    zoxd_tag(ModelWfcNode);
     zoxd_tag(ModelEndNode);
     zoxd_tag(ModelMutateNode);
     zoxd_tag(ModelTracesNode);
@@ -188,7 +179,6 @@ void zox_components_models(ecs* world) {
     zoxd_tag(EndCubeSize);
     zoxd_tag(ModelHueNode);
     zoxd_tag(ModelStemsNode);
-    zoxd_tag(GenerateWfc);
     zoxd(ModelRun);
     zoxd_tag(ModelGraph);
     zoxd_tag(SameXZ);
@@ -201,7 +191,6 @@ void zox_components_models(ecs* world) {
     zoxd_byte(NodeVoxel);
     zoxd_byte(NodeThickness);
     zoxd_byte(NodeColors);
-    zoxd_ushort(WfcRules);
     zoxd_float3(ColorMutation);
     zoxd_float6(ColorHSV);
     zoxd_tag(VoxAnimation);

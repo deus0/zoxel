@@ -77,6 +77,18 @@ The shirt uses one outer union for its torso and sleeves and one centred scaled 
 cutting each overlapping piece independently. Its outer mask still covers shell and enclosed empty cells for bone
 fitting; it is not a rendered surface and is not replaced by the inner cutout.
 
+### WFC submodule
+
+[WFC](../../src/models/wfc/_.c) owns the WFC and WFC2 nodes, components, worker, solver, tests, and
+benchmarks. Its node constructors build standard model graphs, and its components register under the
+`models` ECS scope. The parent stack queues WFC work and resumes when the worker clears `GenerateWfc`.
+The worker reads the source octrees and palettes, passes voxel grids to the solver, and writes the result
+back to the model.
+
+The [solver manifest](../../src/models/wfc/fun/_.c) separates patch extraction, overlap compatibility,
+constraints, propagation, feature placement, collapse, and generation. Both nodes use the same collapse
+and propagation code. WFC2 adds two-input guide and volume preparation.
+
 ### WFC2
 
 `ModelWfc2Node` takes two voxel models. Its `source` and `detail` input pins each resolve a `ValueLink`, normally

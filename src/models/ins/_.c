@@ -18,6 +18,5 @@
 #include "generated.c"
 #include "slime.c"
 #include "cookie.c"
-#include "wfc.c"
 #include "block_blueprint.c"
 #include "coin.c"

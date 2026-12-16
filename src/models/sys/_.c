@@ -1,6 +1,5 @@
 #include "colors.c"
 #include "fill.c"
-#include "wfc.c"
 #include "sprinkle.c"
 #include "paint.c"
 #include "merge.c"
@@ -53,13 +52,7 @@ void zox_systems_models(ecs* world) {
         [none] !models.GenerateWfc,
         [none] ?Prefab,
     );
-    zox_system(
-        model_wfc_system,
-        zoxp_update,
-        [in] models.ModelRun,
-        [none] models.GenerateWfc,
-        [none] ?Prefab,
-    );
+    zox_systems_wfc(world);
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
     models_settings_events(world);
 }

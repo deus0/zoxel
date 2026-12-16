@@ -76,7 +76,7 @@ models, one after another in an observer on the main thread, models/eve/wfc.c): 
 pays it. wfc.c is built -O2 in debug builds too now (3.2s to 2.6s); on threads it'd be a fraction (asked, bugs.md).
 
 ## WFC speed, perf_wfc (2026-12-12)
-wfc_generate on a made up critter (src/models/tst/perf_wfc.c, the critters' rules), seeds 1 to 12, three runs within 1%:
+wfc_generate on a made up critter (src/models/wfc/tst/perf_wfc.c, the critters' rules), seeds 1 to 12, three runs within 1%:
 318 ms in all. Boxes 10 wide (seeds 2, 5, 8, 11) took 65 to 81 ms each, the rest 3 to 5 ms: their feet, stretched to 3
 cells from the source's 2, fit no patches, and all 24 tries with all of the feet contradicted. With 2 tries for that
 stage (wfc_feet_tries: over 200 seeds every seed that fit made it on its first or second) they take 9 to 23 ms, the
@@ -287,3 +287,21 @@ These timings include learning and collapse and were collected while other rende
 The wave memory estimate excludes patch libraries, the final voxel buffer and rendering. The target-volume
 rule uses a bounded 2×2×2 patch lattice, then refines the original-resolution target surface from that guide.
 The lattice and relief scale from grid dimensions and occupied bounds, so the rule applies at every depth.
+
+## WFC submodule extraction
+
+`bsh/stats/code.sh` counted 6,886 to 6,917 production lines and 3,002 to 3,005 test lines in
+`models`. The dependency scan reported the same 41 candidate edges from `models`, and module
+isolation passed. The system linter reported 620 systems, 358 observers, and zero problems in
+both runs.
+
+A before-and-after solver comparison matched all 24 fixed-input runs, including WFC2 Blend and
+Shaped with and without the target-volume rule. It compared 675,724 bytes of voxel grids,
+palettes, and solver counters, with target-volume fixtures at depths 4 through 6. The actual
+chicken-head comparison BMPs also matched byte for byte at depths 4, 5, and 6. Depth 4 used
+three seeds per mode. Depths 5 and 6 also passed with one seed per mode. At depth 5, the three-seed run failed its
+Shaped variation assertion both before and after, and its comparison BMP matched.
+
+The isolated models suite passed all 24 tests. `perf_wfc` passed all 36 checks with the same
+per-seed voxel counts. The observed totals were 139.2 ms before and 142.7 ms after.
+The WFC2 depth-4 benchmark generated all 32 seeds in each mode, with no fallbacks.

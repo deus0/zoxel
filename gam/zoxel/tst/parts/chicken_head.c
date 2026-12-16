@@ -1,33 +1,43 @@
+static byte zox_tst_head_voxel(const VoxelNode* tree, byte depth, int3 size, int x, int y, int z) {
+    if (x < 0 || y < 0 || z < 0 || x >= size.x || y >= size.y || z >= size.z) {
+        return 0;
+    }
+    return getv_VoxelNode(tree, depth, (byte3) { x, y, z });
+}
+
 static uint zox_tst_chicken_head_features(ecs* world, entity model) {
     const ColorRGBs* palette = zox_get(model, ColorRGBs);
-    int3 size;
-    byte* grid = model_voxels_grid(world, model, &size);
+    const byte depth = zox_getv(model, NodeDepth);
+    const int length = octree_size(depth);
+    const int3 chunk = zox_getv(model, ChunkSize);
+    const int3 size = { int_min(chunk.x, length), int_min(chunk.y, length), int_min(chunk.z, length) };
+    const VoxelNode* tree = zox_get(model, VoxelNode);
+    spinlock* lock = zox_octree_lock(world, model);
+    zox_octree_lock_begin(lock);
+    uint hash = 2166136261u;
     int left_eye = 0, right_eye = 0, beak = 0, comb = 0;
     for (int z = 0; z < size.z; z++)
     for (int y = 0; y < size.y; y++)
     for (int x = 0; x < size.x; x++) {
-        const byte voxel = wfc_get(grid, size, x, y, z);
+        const byte voxel = zox_tst_head_voxel(tree, depth, size, x, y, z);
+        hash = (hash ^ voxel) * 16777619u;
         if (!voxel || voxel > palette->length) {
             continue;
         }
         const color_rgb color = palette->value[voxel - 1];
         if (color_rgb_equals(color, (color_rgb) { 34, 34, 34 })) {
-            left_eye += x < size.x / 2 && !wfc_get(grid, size, x - 1, y, z);
-            right_eye += x >= size.x / 2 && !wfc_get(grid, size, x + 1, y, z);
+            left_eye += x < size.x / 2 && !zox_tst_head_voxel(tree, depth, size, x - 1, y, z);
+            right_eye += x >= size.x / 2 && !zox_tst_head_voxel(tree, depth, size, x + 1, y, z);
         } else if (color_rgb_equals(color, (color_rgb) { 255, 102, 0 })) {
-            beak += !wfc_get(grid, size, x, y, z + 1);
+            beak += !zox_tst_head_voxel(tree, depth, size, x, y, z + 1);
         } else if (color_rgb_equals(color, (color_rgb) { 255, 0, 0 })) {
-            comb += y >= size.y * 2 / 3 && !wfc_get(grid, size, x, y + 1, z);
+            comb += y >= size.y * 2 / 3 && !zox_tst_head_voxel(tree, depth, size, x, y + 1, z);
         }
     }
+    zox_octree_lock_end(lock);
     zox_tst_check(left_eye && right_eye && beak && comb,
         "seed %u exposed features: eyes %i/%i, beak %i, comb %i",
         (uint) zox_getv(model, Seed), left_eye, right_eye, beak, comb);
-    uint hash = 2166136261u;
-    for (int i = 0; i < int3_array_size(size); i++) {
-        hash = (hash ^ grid[i]) * 16777619u;
-    }
-    free(grid);
     return hash;
 }
 
