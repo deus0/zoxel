@@ -2,6 +2,7 @@
 UI, map, inputs, editor: features to do, by module. The near queue is in [next.md](next.md).
 
 ## UI and Huds
+- xr: the options window is too big in view, its close button hard to reach; sized to the view (2026-12-16)
 - Sliders and scrollbars: click the track to jump there; sliders on integers snap to them on release, and show
   their points with little arrows
 - The ui scale setting applies as you drag it. Needs a design call first: a live resize ends the slider drag;

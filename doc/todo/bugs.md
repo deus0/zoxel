@@ -14,8 +14,11 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 
 ### Flaky broken tests
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
-No current entries.
-
+- npc_flee_hurt (CI 2026-12-16, once): the hurt npc went 3 to 5 away, not running; the player hadn't settled in 3s
+  and it went on. Passes 3 of 3 locally
+- xr_navigator (CI xr simulator, 2026-12-16, once): the taskbar never opened ([0] of [0] uis), every check after it
+  failed. Passes 3 of 3 locally
+- gpu_restore_android (CI android_test, 2026-12-16, once): failed on the emulator, its log isn't in the job's output
 ### Test fixes
 Failing tests from full runs, worked through slowly; making tests smaller and faster is ongoing too (onboarding
 section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what's known.

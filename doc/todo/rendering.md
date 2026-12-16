@@ -49,6 +49,8 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
   better or replaces them (doc/features/outlines.md)
 
 ## XR
+- walking round the room (room scale): the body catching up under the head should never tug the head (the view)
+  along; the head should only follow the tracked head, and move through the world only by the stick (a niche case)
 - XR exports on Vulkan only (CI's android_xr and desktop XR builds; the engine keeps OpenGL XR): once the Quest's
   Vulkan checks pass (both eyes upright, fps against GL, multiview), and with xr_sim_test run on Vulkan (lavapipe), so
   CI tests what ships
