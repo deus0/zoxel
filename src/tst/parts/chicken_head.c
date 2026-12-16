@@ -58,6 +58,9 @@ static byte zox_tst_chicken_head_views_ready(ecs* world) {
         const entity chicken = get_model_vox(world, models[1]);
         const entity shaped = spawn_blueprint_chicken_head(world, 0, models[0], chicken);
         const entity blend = spawn_blueprint_chicken_head(world, 0, models[0], chicken);
+        if (getenv("zox_tst_wfc2_metrics")) {
+            zox_tst_measure_wfc2(world, models[0], chicken, zox_get_link(world, shaped, NodeLink));
+        }
         const entity mode = find_node_variable(world, blend, "mode");
         zox_setv(mode, ByteValue, wfc2_blend);
         for (int i = 2; i < 8; i++) {
