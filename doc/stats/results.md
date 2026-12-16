@@ -222,3 +222,68 @@ rose slightly despite limiting outward growth.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Blend | 32/32 | 32 | 32 | 0 | 0 | 519.6 | 4,081,684 |
 | Shaped | 32/32 | 32 | 32 | 0 | 0 | 155.6 | 908,268 |
+
+### WFC2 depth consistency
+
+The original depth-6 preview passed output-space dimensions into the human blueprint. Model nodes already
+scale authoring coordinates from `nodegraph_max_depth` into the model depth. The preview applied that scale
+twice, producing a clipped crown even on the human source. This was visible with outlines and greedy
+meshing disabled. At extent 48 the clipped-input Blend reproduced the attached donor mass on seeds 23–25.
+It had .396 target IoU, .220 outside-target volume, and a .195 donor-only mass, despite being one component.
+
+The matched check below uses the corrected human blueprint, the same chicken region, and seeds 23–25.
+The fixture supplies an extent of 12, 24, or 48 in output voxels at depths 4, 5, and 6 respectively,
+which is 24 in authoring space every time. Each size uses the same model-view camera setup for before and after.
+
+```sh
+zox_tst_chicken_head_depth=6 zox_tst_chicken_head_extent=48 zox_tst_wfc2_depth_compare=1 \
+zox_tst_wfc2_metrics=1 bash bsh/tst.sh chicken_head_views --unity --release --1080p --nooutlines
+```
+
+Set `zox_tst_wfc2_structure_baseline=1` to replay the same inputs with the original WFC2 rules.
+The baseline Blend box is the mean of the input dimensions. The target-volume rule makes both output boxes
+use the first input. Shape IoU uses the first input resampled to the respective box. Bounds are occupied
+spans divided by the output box on X, Y, Z. The volume and connectivity averages use three successful
+models per row. Components use face adjacency. Donor-only mass is the largest face-connected piece
+that overlaps the normalised donor outside the intended shape, divided by output occupancy.
+
+| Depth | Mode | Rule | Shape IoU | Occupied voxels | Normalised bounds | Largest piece | Components | Outside target | Donor-only mass |
+| --- | --- | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 4 | Blend | before | 0.589 | 409 | 0.900/1.000/0.917 | 1.000 | 1.00 | 0.135 | 0.134 |
+| 4 | Blend | after | 0.994 | 544 | 0.818/1.000/1.000 | 1.000 | 1.00 | 0.006 | 0.002 |
+| 4 | Shaped | before | 0.897 | 536 | 0.818/1.000/1.000 | 1.000 | 1.00 | 0.050 | 0.009 |
+| 4 | Shaped | after | 0.994 | 544 | 0.818/1.000/1.000 | 1.000 | 1.00 | 0.006 | 0.002 |
+| 5 | Blend | before | 0.525 | 1060 | 0.867/1.000/0.804 | 1.000 | 1.00 | 0.117 | 0.091 |
+| 5 | Blend | after | 0.992 | 4050 | 0.864/1.000/0.955 | 1.000 | 1.00 | 0.008 | 0.002 |
+| 5 | Shaped | before | 0.932 | 3962 | 0.894/1.000/1.000 | 1.000 | 1.00 | 0.029 | 0.011 |
+| 5 | Shaped | after | 0.992 | 4050 | 0.864/1.000/0.955 | 1.000 | 1.00 | 0.008 | 0.002 |
+| 6 | Blend | before | 0.521 | 5445 | 0.872/1.000/0.821 | 1.000 | 1.00 | 0.165 | 0.140 |
+| 6 | Blend | after | 0.994 | 32649 | 0.886/1.000/0.955 | 1.000 | 1.00 | 0.006 | 0.003 |
+| 6 | Shaped | before | 0.961 | 32111 | 0.909/1.000/0.970 | 0.999 | 2.00 | 0.015 | 0.006 |
+| 6 | Shaped | after | 0.994 | 32649 | 0.886/1.000/0.955 | 1.000 | 1.00 | 0.006 | 0.003 |
+
+
+All rows reported zero invalid palette indices. The target-volume rule keeps donor-owned bulk out of the
+silhouette at every measured depth. The result retains all rare donor colours in this fixture.
+The tests compare a full donor block against the constrained result and verify seeded equality from 8³
+through 64³ output boxes. A separate run with three pinned islands checks that a relaxed result reports its fallback.
+
+| Depth | Mode | Rule | Accepted | Attempts | Collapses | Fallback stages | Total ms | Peak wave MiB |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | Blend | before | 3/3 | 4 | 3 | 0 | 373.7 | 9.76 |
+| 4 | Blend | after | 3/3 | 3 | 3 | 0 | 107.7 | 4.78 |
+| 4 | Shaped | before | 3/3 | 3 | 3 | 0 | 183.9 | 3.90 |
+| 4 | Shaped | after | 3/3 | 3 | 3 | 0 | 92.0 | 4.03 |
+| 5 | Blend | before | 3/3 | 3 | 3 | 0 | 1730.2 | 33.85 |
+| 5 | Blend | after | 3/3 | 3 | 3 | 0 | 634.3 | 22.12 |
+| 5 | Shaped | before | 3/3 | 3 | 3 | 0 | 3503.1 | 38.70 |
+| 5 | Shaped | after | 3/3 | 3 | 3 | 0 | 1252.2 | 19.18 |
+| 6 | Blend | before | 3/3 | 3 | 3 | 0 | 35396.0 | 242.67 |
+| 6 | Blend | after | 3/3 | 3 | 3 | 0 | 835.8 | 22.36 |
+| 6 | Shaped | before | 3/3 | 5 | 3 | 0 | 113337.7 | 345.24 |
+| 6 | Shaped | after | 3/3 | 3 | 3 | 0 | 1267.1 | 19.69 |
+
+These timings include learning and collapse and were collected while other render tests were active.
+The wave memory estimate excludes patch libraries, the final voxel buffer and rendering. The target-volume
+rule uses a bounded 2×2×2 patch lattice, then refines the original-resolution target surface from that guide.
+The lattice and relief scale from grid dimensions and occupied bounds, so the rule applies at every depth.

@@ -29,6 +29,8 @@ void zox_tsts_models() {
     zox_tst_set_setup("model_wfc_node", NULL, 1);
     zox_tst_add("model_wfc2_node", zox_tst_model_wfc2_node_ready, zox_tst_model_wfc2_node_check, 30);
     zox_tst_set_setup("model_wfc2_node", NULL, 1);
+    zox_tst_add("wfc2_volume", zox_tst_perf_wfc_ready, zox_tst_wfc2_volume_check, 30);
+    zox_tst_set_setup("wfc2_volume", NULL, 1);
     zox_tst_add("model_snapshots", zox_tst_model_snapshots_ready, zox_tst_model_snapshots_check, 30);
     zox_tst_set_setup("model_snapshots", NULL, 1);
     zox_tst_add("model_graph_save", zox_tst_model_graph_save_ready, zox_tst_model_graph_save_check, 30);

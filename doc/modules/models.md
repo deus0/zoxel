@@ -94,8 +94,15 @@ merged palette can represent up to 255 distinct materials. Material preferences 
 of occupancy weights. Both modes use the existing collapse solver on the worker threads. The model seed controls the
 result. Source models should be ready for reading before the graph runs.
 
-`spawn_blueprint_chicken_head` uses Shaped with a generated human head and the head region of `chicken.vox`.
-Run `bash bsh/tst.sh chicken_head_views` to compare the modes. Each row starts with a source model followed by seeds
+Blueprints can set `wfc_rule_target_volume` to use the first input's dimensions and occupied silhouette in
+either mode. WFC2 collapses on a lattice of at most 18 cells along the longest axis, then refines its surface
+against the original-resolution target. Donor relief starts on the target surface and is bounded by its size.
+Blend mixes the dominant materials, while Shaped uses the donor's dominant material. The policy has no model-depth
+threshold. Failed generation and relaxed-rule fallbacks are logged separately. The benchmark reports attempted and
+successful collapses alongside fallback stages.
+
+`spawn_blueprint_chicken_head` uses the target-volume rule in Shaped with a generated human head and the head
+region of `chicken.vox`. Run `bash bsh/tst.sh chicken_head_views` to compare the modes. Each row starts with a source model followed by seeds
 23, 24, and 25. The top row is Shaped and the bottom row is Blend.
 
 ## Scaling and writes

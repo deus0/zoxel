@@ -70,9 +70,39 @@ static byte model_wfc_remap(ecs* world, entity model, int3 size, byte* grid, wfc
     return occupied;
 }
 
+static byte model_wfc_volume_material(wfc_sample first, wfc_sample second, byte mode, wfc_palette* palette) {
+    int first_counts[256] = { 0 }, second_counts[256] = { 0 };
+    const byte donor = wfc_volume_material(second, second_counts);
+    const byte shape = wfc_volume_material(first, first_counts);
+    if (!donor || !shape) {
+        return 0;
+    }
+    if (mode != wfc2_blend) {
+        return donor;
+    }
+    const color_rgb a = palette->colors[shape - 1], b = palette->colors[donor - 1];
+    const color_rgb blended = { (a.r + b.r * 3) / 4, (a.g + b.g * 3) / 4, (a.b + b.b * 3) / 4 };
+    const byte glow = (palette->glows[shape - 1] + palette->glows[donor - 1] * 3) / 4;
+    for (int i = 0; i < palette->count; i++) {
+        if (color_rgb_equals(palette->colors[i], blended) && palette->glows[i] == glow) {
+            return i + 1;
+        }
+    }
+    if (palette->count == 255) {
+        return donor;
+    }
+    palette->colors[palette->count] = blended;
+    palette->glows[palette->count] = glow;
+    return ++palette->count;
+}
+
 static byte model_wfc_generate_pair(wfc_sample first, wfc_sample second, byte* grid, int3 size, uint seed,
-    ushort rules, byte mode, wfc_measurement* metrics)
+    ushort rules, byte mode, wfc_palette* palette, wfc_measurement* metrics)
 {
+    if (rules & wfc_rule_target_volume) {
+        const byte material = model_wfc_volume_material(first, second, mode, palette);
+        return wfc_volume_generate(first, second, grid, size, seed, rules, material, metrics);
+    }
     byte* first_scaled = NULL;
     byte* second_scaled = NULL;
     byte* guide;
@@ -112,8 +142,11 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
         const byte3 crop_start = byte3_equals(crop_size, byte3_zero) ? byte3_zero : zox_getv(node, Shape3Position);
         detail_grid = model_voxels_region(world, detail, &detail_size, crop_start, crop_size);
     }
+    const byte depth = zox_getv(model, NodeDepth);
+    const ushort rules = zox_getv(node, WfcRules);
+    const byte volume = (rules & wfc_rule_target_volume) != 0;
     byte3 box = detail ? int3_to_byte3(source_size) : zox_getv(node, Shape3Size);
-    if (detail && mode == wfc2_blend) {
+    if (detail && mode == wfc2_blend && !volume) {
         box = (byte3) { (source_size.x + detail_size.x + 1) / 2, (source_size.y + detail_size.y + 1) / 2,
             (source_size.z + detail_size.z + 1) / 2 };
     }
@@ -121,18 +154,17 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
     if (!byte3_equals(model_size, byte3_zero)) {
         scale_node_transform(model_size, &position, &box);
     }
-    const byte depth = zox_getv(model, NodeDepth);
     const int length = octree_size(depth);
     const int3 size = { int_min(box.x, length), int_min(box.y, length), int_min(box.z, length) };
     byte* grid = malloc(int3_array_size(size));
     const uint seed = (uint) zox_getv(model, Seed);
-    const ushort rules = zox_getv(node, WfcRules);
     const ColorRGBs* source_colors = zox_get(source, ColorRGBs);
     wfc_palette palette = { 0 };
+    wfc_measurement metrics = { 0 };
     byte made;
     if (detail) {
         // A stable order keeps the same seeded Blend when the two wires are swapped.
-        const byte swap = mode == wfc2_blend && source > detail;
+        const byte swap = mode == wfc2_blend && !volume && source > detail;
         const entity first = swap ? detail : source;
         const entity second = swap ? source : detail;
         byte* first_grid = swap ? detail_grid : source_grid;
@@ -144,14 +176,18 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
             model_wfc_remap(world, second, second_size, second_grid, &palette);
         if (made) {
             made = model_wfc_generate_pair((wfc_sample) { first_grid, first_size },
-                (wfc_sample) { second_grid, second_size }, grid, size, seed, rules, mode, NULL);
+                (wfc_sample) { second_grid, second_size }, grid, size, seed, rules, mode, &palette, &metrics);
         }
     } else {
         made = wfc_generate(source_grid, source_size, grid, size, seed, rules, wfc_patch_size);
     }
     free(detail_grid);
     if (!made) {
-        zox_logw("[wfc] no model from [%s] in [%ix%ix%i] for seed [%u]", zox_getn(source), size.x, size.y, size.z, seed);
+        zox_logw("[wfc] no model from [%s] in [%ix%ix%i] for seed [%u] after [%u] attempts",
+            zox_getn(source), size.x, size.y, size.z, seed, metrics.attempts);
+    } else if (metrics.fallbacks) {
+        zox_logw("[wfc2] model [%s] seed [%u] used [%u] fallback stages across [%u] attempts",
+            zox_getn(model), seed, metrics.fallbacks, metrics.attempts);
     }
     spinlock* write_lock = zox_octree_lock(world, model);
     zox_octree_lock_begin(write_lock);

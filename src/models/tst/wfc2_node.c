@@ -125,3 +125,78 @@ static void zox_tst_model_wfc2_node_check(ecs* world) {
         free(grid[i]);
     }
 }
+
+// Compare the target and output on the same resampled grid.
+static int zox_tst_wfc2_extra(const byte* output, const byte* target, int cells) {
+    int extra = 0;
+    for (int i = 0; i < cells; i++) {
+        extra += output[i] && !target[i];
+    }
+    return extra;
+}
+
+static void zox_tst_wfc2_volume_check(ecs* world) {
+    (void) world;
+    const int3 sample_size = { 8, 8, 8 };
+    byte shape[512] = { 0 }, detail[512];
+    memset(detail, 2, sizeof(detail));
+    for (int z = 2; z < 6; z++)
+    for (int y = 2; y < 6; y++)
+    for (int x = 2; x < 6; x++) {
+        shape[x + (y + z * 8) * 8] = 1;
+    }
+    detail[4 + (4 + 7 * 8) * 8] = 3;
+    const wfc_sample first = { shape, sample_size }, second = { detail, sample_size };
+
+    for (int length = 8; length <= 64; length *= 2) {
+        const int3 size = int3_single(length);
+        const int cells = int3_array_size(size);
+        byte* reference = model_wfc_resample(first, size);
+        byte* donor = model_wfc_resample(second, size);
+        byte* out = malloc(cells);
+        byte* repeated = malloc(cells);
+        const int outside = zox_tst_wfc2_extra(donor, reference, cells);
+        zox_tst_check(outside > cells / 2, "the donor control must fail the target occupancy check at %i", length);
+        for (byte mode = wfc2_blend; mode <= wfc2_shaped; mode++) {
+            wfc_palette palette = { .colors = { { 50, 80, 100 }, { 220, 220, 220 }, { 225, 20, 20 } }, .count = 3 };
+            const ushort rules = wfc_rule_air_border | wfc_rule_features | wfc_rule_one_piece | wfc_rule_target_volume;
+            wfc_measurement metrics = { 0 };
+            const byte made = model_wfc_generate_pair(first, second, out, size, 23, rules, mode, &palette, &metrics);
+            const byte again = model_wfc_generate_pair(first, second, repeated, size, 23, rules, mode, &palette, NULL);
+            int missing = 0, invalid = 0, accents = 0;
+            for (int i = 0; i < cells; i++) {
+                missing += reference[i] && !out[i];
+                invalid += out[i] > palette.count;
+                accents += out[i] == 3;
+            }
+            zox_tst_check(made && metrics.collapses && !metrics.fallbacks && again && !memcmp(out, repeated, cells),
+                "target-volume mode %i failed a seeded collapse at %i", mode, length);
+            zox_tst_check(!missing && !invalid && accents && zox_tst_wfc2_extra(out, reference, cells) < outside / 8,
+                "target-volume mode %i copied the donor bulk or lost the target or accent at %i", mode, length);
+        }
+        free(repeated);
+        free(out);
+        free(donor);
+        free(reference);
+    }
+    const byte empty[512] = { 0 };
+    byte out[512];
+    memset(out, 255, sizeof(out));
+    wfc_palette palette = { .count = 3 };
+    wfc_measurement metrics = { 0 };
+    const byte made = model_wfc_generate_pair((wfc_sample) { empty, sample_size }, second, out, sample_size, 23,
+        wfc_rule_target_volume, wfc2_shaped, &palette, &metrics);
+    zox_tst_check(!made && !metrics.attempts && !memcmp(out, empty, sizeof(out)),
+        "an empty target must fail without a collapse or stale output");
+
+    // Three pinned islands cannot satisfy the single-piece acceptance rule.
+    const byte islands[] = { 1, 0, 1, 0, 1 };
+    const int3 island_size = { 5, 1, 1 };
+    const wfc_sample sample = { islands, island_size };
+    const wfc_sample samples[] = { sample, sample, sample };
+    metrics = (wfc_measurement) { 0 };
+    const byte relaxed = wfc_generate_samples(samples, 3, out, island_size, 23, wfc_rule_air_border | wfc_rule_one_piece,
+        (int3) { 2, 2, 2 }, wfc_guide_accents | wfc_guide_volume, &metrics);
+    zox_tst_check(relaxed && metrics.fallbacks == 1 && metrics.attempts > 1 && !memcmp(out, islands, sizeof(islands)),
+        "a relaxed result must report the fallback that accepted the disconnected islands");
+}

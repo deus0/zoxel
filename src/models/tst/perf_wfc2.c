@@ -36,7 +36,41 @@ static byte wfc2_known_patch(const wfc_patches* patches, wfc_sample sample, int3
     return 0;
 }
 
+// Count face-connected masses and the largest donor-only region. A joined seam can still leave
+// a large contiguous region outside the target that is directly attributable to the donor.
+static int wfc2_measure_components(byte* mask, int3 size, int* queue, int* largest) {
+    int count = 0;
+    *largest = 0;
+    for (int i = 0; i < int3_array_size(size); i++) {
+        if (!mask[i]) {
+            continue;
+        }
+        int tail = 1;
+        queue[0] = i;
+        mask[i] = 0;
+        for (int head = 0; head < tail; head++) {
+            const int3 p = model_wfc_sample_position(queue[head], size, size);
+            for (int side = 0; side < 6; side++) {
+                const int3 d = wfc2_faces[side];
+                const int3 n = { p.x + d.x, p.y + d.y, p.z + d.z };
+                if (wfc_get(mask, size, n.x, n.y, n.z)) {
+                    const int j = n.x + n.y * size.x + n.z * size.x * size.y;
+                    queue[tail++] = j;
+                    mask[j] = 0;
+                }
+            }
+        }
+        *largest = int_max(*largest, tail);
+        count++;
+    }
+    return count;
+}
+
 void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) {
+    const byte depth = zox_getv(shape, NodeDepth);
+    const byte compare_depths = depth >= 6 || getenv("zox_tst_wfc2_depth_compare");
+    const int runs = compare_depths ? 3 : wfc2_benchmark_seeds;
+    const uint first_seed = compare_depths ? 23 : 1;
     int3 shape_size, detail_size;
     byte* a = model_voxels_grid(world, shape, &shape_size);
     byte* b = model_voxels_region(world, detail, &detail_size, zox_getv(node, Shape3Position), zox_getv(node, Shape3Size));
@@ -60,24 +94,35 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
         }
     }
     for (byte mode = wfc2_blend; mode <= wfc2_shaped; mode++) {
-        const int3 size = mode == wfc2_shaped ? shape_size : (int3) {
+        const byte volume = (rules & wfc_rule_target_volume) != 0;
+        const int3 size = mode == wfc2_shaped || volume ? shape_size : (int3) {
             (shape_size.x + detail_size.x + 1) / 2, (shape_size.y + detail_size.y + 1) / 2,
             (shape_size.z + detail_size.z + 1) / 2 };
         const int cells = int3_array_size(size);
-        byte* grids = calloc(wfc2_benchmark_seeds, cells);
+        byte* grids = calloc(runs, cells);
         byte* copy = malloc(cells);
+        int* queue = malloc(cells * sizeof(int));
         byte* reference = model_wfc_resample(samples[0], size);
         byte* other = model_wfc_resample(samples[1], size);
-        const byte order = mode == wfc2_blend && shape > detail;
+        const byte order = mode == wfc2_blend && !volume && shape > detail;
         int successes = 0, attempts = 0, collapses = 0, fallbacks = 0, unique = 0;
         size_t bytes = 0;
         double ms = 0, iou = 0, other_iou = 0, retained = 0, placement = 0, connected = 0, rough = 0, compatible = 0, diversity = 0, seams = 0;
-        for (uint seed = 1; seed <= wfc2_benchmark_seeds; seed++) {
-            byte* out = grids + (seed - 1) * cells;
+        double components = 0, donor_chunk = 0, outside = 0;
+        uint occupied = 0, invalid = 0;
+        float3 normal_bounds = float3_zero;
+        for (int run = 0; run < runs; run++) {
+            const uint seed = first_seed + run;
+            byte* out = grids + run * cells;
             wfc_measurement metrics = { 0 };
             const double start = get_time_ms();
-            const byte made = model_wfc_generate_pair(samples[order], samples[!order], out, size, seed, rules, mode, &metrics);
-            ms += get_time_ms() - start;
+            const byte made = model_wfc_generate_pair(samples[order], samples[!order], out, size, seed, rules, mode, &palette, &metrics);
+            const double elapsed = get_time_ms() - start;
+            ms += elapsed;
+            if (compare_depths) {
+                zox_log("[wfc2 depth] mode=%i seed=%u success=%i attempts=%u fallbacks=%u ms=%.1f",
+                    mode, seed, made, metrics.attempts, metrics.fallbacks, elapsed);
+            }
             successes += made;
             attempts += metrics.attempts;
             collapses += metrics.collapses;
@@ -98,6 +143,7 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
                 if (!out[i]) {
                     continue;
                 }
+                invalid += out[i] > palette.count;
                 const int3 p = model_wfc_sample_position(i, size, size);
                 const byte side = wfc2_measure_surface(result, p);
                 faces += wfc2_measure_popcount(side);
@@ -141,9 +187,20 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
                 distance += nearest;
                 landmarks++;
             }
+            const int3 bounds = wfc_volume_bounds(result).size;
+            normal_bounds = float3_add(normal_bounds,
+                (float3) { (float) bounds.x / size.x, (float) bounds.y / size.y, (float) bounds.z / size.z });
+            occupied += solid;
             memcpy(copy, out, cells);
-            byte grounded;
-            connected += (double) wfc_keep_one_piece(copy, size, &grounded) / int_max(solid, 1);
+            int largest;
+            components += wfc2_measure_components(copy, size, queue, &largest);
+            connected += (double) largest / int_max(solid, 1);
+            for (int i = 0; i < cells; i++) {
+                copy[i] = out[i] && !reference[i] && other[i];
+            }
+            wfc2_measure_components(copy, size, queue, &largest);
+            donor_chunk += (double) largest / int_max(solid, 1);
+            outside += (double) (solid - intersect) / int_max(solid, 1);
             iou += (double) intersect / int_max(combined, 1);
             other_iou += (double) other_intersect / int_max(other_combined, 1);
             retained += (double) found / int_max(colors, 1);
@@ -152,10 +209,10 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
             compatible += (double) known / int_max(solid, 1);
             seams += (double) boundaries / int_max(solid, 1);
             byte distinct = 1;
-            for (uint k = 0; k + 1 < seed; k++) {
+            for (int k = 0; k < run; k++) {
                 const byte* previous = grids + k * cells;
                 distinct &= memcmp(out, previous, cells) != 0;
-                if (k + 2 == seed) {
+                if (k + 1 == run) {
                     int different = 0, union_solid = 0;
                     for (int j = 0; j < cells; j++) {
                         different += out[j] != previous[j];
@@ -172,7 +229,14 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
             "seams=%.3f unique=%i diversity=%.3f", mode == wfc2_shaped ? "Shaped" : "Blend", successes,
             attempts, collapses, fallbacks, ms, bytes, iou / made, other_iou / made, retained / made,
             placement / made, connected / made, rough / made, compatible / made, seams / made, unique,
-            diversity / (wfc2_benchmark_seeds - 1));
+            diversity / (runs - 1));
+        zox_log("[wfc2 structure] %s depth=%i box=%ix%ix%i components=%.2f outside_target=%.3f donor_only_mass=%.3f",
+            mode == wfc2_shaped ? "Shaped" : "Blend", depth, size.x, size.y, size.z,
+            components / made, outside / made, donor_chunk / made);
+        zox_log("[wfc2 occupancy] %s voxels=%.0f bounds=%.3f/%.3f/%.3f invalid=%u",
+            mode == wfc2_shaped ? "Shaped" : "Blend", occupied / (float) made,
+            normal_bounds.x / made, normal_bounds.y / made, normal_bounds.z / made, invalid);
+        free(queue);
         free(other);
         free(reference);
         free(copy);

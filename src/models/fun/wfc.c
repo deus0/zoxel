@@ -17,6 +17,9 @@
 #define wfc_rule_feet 64        // solid on the floor under the source's feet, and (one piece) it stands on them
 #define wfc_rule_feet_middle 128 // with feet: only under the middle of the source's feet (tried when all of them fail)
 #define wfc_rule_features 256   // keeps every one of the source's features (rare voxels: eyes, a beak), anywhere near
+#define wfc_rule_target_volume 512 // WFC2: the first input supplies the structural volume
+#define wfc_guide_accents 1
+#define wfc_guide_volume 2
 #define wfc_rules_all 383
 #define wfc_anchor_slack 0.2f
 #define wfc_shape_bias 1000
@@ -53,6 +56,7 @@ typedef struct {
     byte geometry_count;
     int blend_pin[2];
     byte preserve_accents;
+    byte constrain_volume;
     byte base;
     float* place;       // 6 a patch: the lowest and highest share of the source's box it's placed on, per axis
     int* slab_lo[3];    // the id of a patch's lower slab on an axis (its side less the top layer)
@@ -111,7 +115,7 @@ static int wfc_sample_capacity(int3 size) {
 // the source's n x n x n patches, placed on every voxel of it and the air shell around it
 //  - flip_x (mirrored models): its x flipped too, each patch's mirror image at its mirrored place: a feature on one
 //    side only (a mark on a cheek) then fits the made half, which is mirrored; without, it fit no cell there
-static wfc_patches wfc_patches_learn(const wfc_sample* samples, int sample_count, int3 n, byte flip_x, byte preserve_accents) {
+static wfc_patches wfc_patches_learn(const wfc_sample* samples, int sample_count, int3 n, byte flip_x, byte guide_rules) {
     const byte* source = samples[0].grid;
     const int3 size = samples[0].size;
     n = (int3) { int_max(2, int_min(n.x, wfc_n_max)), int_max(2, int_min(n.y, wfc_n_max)), int_max(2, int_min(n.z, wfc_n_max)) };
@@ -128,11 +132,12 @@ static wfc_patches wfc_patches_learn(const wfc_sample* samples, int sample_count
             solid++;
         }
     }
-    p.preserve_accents = preserve_accents;
+    p.preserve_accents = guide_rules & wfc_guide_accents;
+    p.constrain_volume = (guide_rules & wfc_guide_volume) != 0;
     if (sample_count > 1) {
         p.geometry[0] = samples[1];
         p.geometry_count = 1;
-        if (!preserve_accents) {
+        if (!p.preserve_accents) {
             p.geometry[1] = samples[2];
             p.geometry_count = 2;
         }
@@ -507,7 +512,8 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         uint64_t* bits = s.wave + (size_t) c * words;
         for (int k = 0; k < p->count; k++) {
             const byte voxel = p->voxels[k * p->volume + p->middle];
-            if ((agree && occupied != (voxel != 0)) || (blend_material && voxel != blend_material) ||
+            if ((p->constrain_volume && guided && (wanted != 0) != (voxel != 0)) ||
+                (agree && occupied != (voxel != 0)) || (blend_material && voxel != blend_material) ||
                 (voxel && guided && !wanted && (!neighbours || accent_air)) ||
                 (guided && wanted && (wanted != p->base ? voxel != wanted :
                     !voxel && (neighbours >= 4 || accent_air)))) {
@@ -725,7 +731,7 @@ typedef struct {
 
 // makes out (size) from source's patches (n, 2 or 3 a side); returns 1 if it did, else out is left empty
 static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, byte* out, int3 size, uint seed,
-    ushort rules, int3 n, byte preserve_accents, wfc_measurement* metrics)
+    ushort rules, int3 n, byte guide_rules, wfc_measurement* metrics)
 {
     const byte* source = samples[0].grid;
     const int3 source_size = samples[0].size;
@@ -738,7 +744,7 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
     if (!source_solid || !cells_out) {
         return 0;
     }
-    wfc_patches p = wfc_patches_learn(samples, sample_count, n, (rules & wfc_rule_mirror_x) != 0, preserve_accents);
+    wfc_patches p = wfc_patches_learn(samples, sample_count, n, (rules & wfc_rule_mirror_x) != 0, guide_rules);
     // mirrored, the made half is the lower x, the line on its last column (odd) or after it (even)
     const int3 half = { rules & wfc_rule_mirror_x ? (size.x + 1) / 2 : size.x, size.y, size.z };
     const int cells = half.x * half.y * half.z;
@@ -806,19 +812,19 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
     wfc_patches_dispose(&p);
     // a feature lost try after try: made without it, the rest of its rules kept
     if (!made && features_lost >= wfc_feature_tries) {
-        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_features, n, preserve_accents, metrics);
+        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_features, n, guide_rules, metrics);
     }
     // never made: with less of the feet, then without (its features kept), then the source stretched to the box;
     //  without feet, in pieces rather than nothing
     if (!made && rules & wfc_rule_feet && !(rules & wfc_rule_feet_middle)) {
-        return wfc_generate_samples(samples, sample_count, out, size, seed, rules | wfc_rule_feet_middle, n, preserve_accents, metrics);
+        return wfc_generate_samples(samples, sample_count, out, size, seed, rules | wfc_rule_feet_middle, n, guide_rules, metrics);
     }
     if (!made && rules & wfc_rule_feet) {
         const ushort relaxed = rules & ~(wfc_rule_feet | wfc_rule_feet_middle);
         if (sample_count > 1) {
-            return wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, preserve_accents, metrics);
+            return wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, guide_rules, metrics);
         }
-        if (rules & wfc_rule_features && wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, preserve_accents, metrics)) {
+        if (rules & wfc_rule_features && wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, guide_rules, metrics)) {
             return 1;
         }
         for (int c = 0; c < cells_out; c++) {
@@ -829,7 +835,7 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
         return 1;
     }
     if (!made && rules & wfc_rule_one_piece) {
-        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_one_piece, n, preserve_accents, metrics);
+        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_one_piece, n, guide_rules, metrics);
     }
     return made;
 }
