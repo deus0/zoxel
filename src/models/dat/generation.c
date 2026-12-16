@@ -19,6 +19,8 @@ const float fracture_dark_multiplier = 0.6f; // a palette's dark: its colour tim
 #define bookshelf_book_red 2
 #define bookshelf_book_blue 3
 #define bookshelf_book_green 4
+#define barrel_wood 1
+#define barrel_hoop 2
 #define chest_wood 1
 #define chest_lid_y 9               // u: a chest's lid from here up, its body under (its mask, chest_mask_part)
 #define chest_part_body 1
