@@ -369,6 +369,10 @@ static void control_run(ecs* world, entity e, char* line) {
         control_xr_hands(world);
     } else if (!strcmp(verb, "mode")) {
         xr_script_hands = !strcmp(rest, "hands");
+    } else if (!strcmp(verb, "views")) {
+        xr_views_per_eye = !strcmp(rest, "eyes");  // eyes: each eye drawn alone, else both in one pass (multiview)
+    } else if (!strcmp(verb, "time")) {
+        updating_time = strcmp(rest, "off") != 0;  // off: the world held still, for like with like shots
     } else if (!strcmp(verb, "navigator")) {
         xr_navigator_set(world, !strcmp(rest, "on"));
     } else if (!strcmp(verb, "type")) {

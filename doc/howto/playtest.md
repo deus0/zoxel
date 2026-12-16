@@ -30,6 +30,13 @@ From the pipe: `/toggle face-view`. On a Quest: backquote on a paired keyboard o
 face_view checks it, the tool face_views (`bash bsh/tst.sh face_views`) shoots a stair block and a flight of stairs
 from the side in it.
 
+## A headset on adb
+
+`bash bsh/vr/quest.sh wake` keeps a Quest awake and muted, and dismisses its "Finding position in room" prompt if it
+lost tracking (seen after a reboot, 2026-12-16: a key event presses "Continue without tracking"); `sleep` puts it
+back to normal.
+`multiview` compares the app per eye and in multiview at scripted head turns (screenshots in tst/vr/).
+
 ## A headset's power
 
 Scripted play on a Quest drains it: nobody is charging it, and a session kept awake (`prox_close`) runs flat in a few
@@ -73,6 +80,8 @@ bash bsh/tool.sh play stop
 | `fingers left\|right t i m r p` / `fingers left\|right off` | an XR hand's fingers curled, 0 open to 1 closed (thumb, index, middle, ring, pinky), the body's hand too, until `off` |
 | `hands` | each XR hand: its grip and aim (position, forward, up in the world), its body hand bone's forward and up, its fingers' way and palm's facing as built, its ghost's turn: a hand turned off its controller |
 | `head yaw pitch [roll]` / `head off` | XR's head turned (degrees, pitch down is negative); a headset's in place of its tracking until `head off` |
+| `views eyes` / `views both` | XR drawn an eye at a time, or both in one pass (multiview, when it's on) |
+| `time off` / `time on` | the world held still (game time stopped), for shots to compare |
 | `mode hands\|controllers` | XR virtual hands (hand tracking: the aim, a pinch `pad rt`/`pad lt`, a grasp `pad rb`/`pad lb`; sticks and face buttons dropped) or virtual controllers (the default) |
 | `/<command>` | a terminal command ([terminal.md](terminal.md)), its reply too |
 
