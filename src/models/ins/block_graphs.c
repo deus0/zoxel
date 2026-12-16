@@ -23,6 +23,7 @@ entity block_graph_barrel = 0;
 entity block_graph_crate = 0;
 entity block_graph_anvil = 0;
 entity block_graph_hay_bale = 0;
+entity block_graph_woodpile = 0;
 entity block_graph_stairs = 0;
 entity block_graph_window = 0;
 entity block_graph_stone = 0;
@@ -450,6 +451,46 @@ entity spawn_block_graph_hay_bale(ecs* world) {
     return spawn_model_graph(world, 0, "block hay bale", first);
 }
 
+// a block: logs lying along x, three rows of 4, 3 and 2, each row offset 2 on z so its logs nest in the ones
+//  under it, each log's end faces lighter than its bark
+entity spawn_block_graph_woodpile(ecs* world) {
+    entity last = 0;
+    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    block_graph_swatch(world, &last, (color) { 200, 165, 110, 255 }, 0);    // the log ends' light wood
+    // the bottom row, 4 logs
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 0 }, (byte3) { 16, 4, 4 }, woodpile_bark);
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 0 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 15, 0, 0 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 4 }, (byte3) { 16, 4, 4 }, woodpile_bark);
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 4 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 15, 0, 4 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 8 }, (byte3) { 16, 4, 4 }, woodpile_bark);
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 8 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 15, 0, 8 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 12 }, (byte3) { 16, 4, 4 }, woodpile_bark);
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 12 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 15, 0, 12 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    // the middle row, 3 logs, offset 2 on z so they nest in the gaps below
+    block_graph_box(world, &last, 1, (byte3) { 0, 4, 2 }, (byte3) { 16, 4, 4 }, woodpile_bark);
+    block_graph_box(world, &last, 1, (byte3) { 0, 4, 2 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 15, 4, 2 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 0, 4, 6 }, (byte3) { 16, 4, 4 }, woodpile_bark);
+    block_graph_box(world, &last, 1, (byte3) { 0, 4, 6 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 15, 4, 6 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 0, 4, 10 }, (byte3) { 16, 4, 4 }, woodpile_bark);
+    block_graph_box(world, &last, 1, (byte3) { 0, 4, 10 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 15, 4, 10 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    // the top row, 2 logs
+    block_graph_box(world, &last, 1, (byte3) { 0, 8, 4 }, (byte3) { 16, 4, 4 }, woodpile_bark);
+    block_graph_box(world, &last, 1, (byte3) { 0, 8, 4 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 15, 8, 4 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 0, 8, 8 }, (byte3) { 16, 4, 4 }, woodpile_bark);
+    block_graph_box(world, &last, 1, (byte3) { 0, 8, 8 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_box(world, &last, 1, (byte3) { 15, 8, 8 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_node(world, &last, zox_id(ModelEndNode));
+    return spawn_model_graph(world, 0, "block woodpile", first);
+}
+
 // a block: its low step over its front half (+z), its high step over its back half, their edges dark
 entity spawn_block_graph_stairs(ecs* world) {
     entity last = 0;
@@ -504,6 +545,7 @@ void spawn_block_graphs(ecs* world) {
     block_graph_crate = spawn_block_graph_crate(world);
     block_graph_anvil = spawn_block_graph_anvil(world);
     block_graph_hay_bale = spawn_block_graph_hay_bale(world);
+    block_graph_woodpile = spawn_block_graph_woodpile(world);
     block_graph_stairs = spawn_block_graph_stairs(world);
     block_graph_window = spawn_block_graph_window(world);
 }
