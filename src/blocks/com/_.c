@@ -15,6 +15,7 @@ zox_tag(BlockPotPlant);      // a pot plant stood on a table, 1 x 1 x 1
 zox_tag(BlockBookshelf);     // a bookshelf stood on the one under it, 1 x 1 x 1
 zox_tag(BlockBarrel);        // a barrel stood on the one under it, 1 x 1 x 1
 zox_tag(BlockCrate);          // a crate stood on the one under it, 1 x 1 x 1
+zox_tag(BlockAnvil);          // an anvil stood on the one under it, 1 x 1 x 1
 zox_tag(BlockStairs);        // stairs, 1 x 1 x 1, walked up (its collider zox_block_stairs)
 zox_tag(BlockWindow);        // a window, 1 x 1 x 1, a frame round see through glass, light passes it (BlockLightPass)
 zox_tag(BlockFiller);
@@ -100,6 +101,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockBookshelf);
     zoxd_tag(BlockBarrel);
     zoxd_tag(BlockCrate);
+    zoxd_tag(BlockAnvil);
     zoxd_tag(BlockStairs);
     zoxd_tag(BlockWindow);
     zoxd_tag(BlockFiller);

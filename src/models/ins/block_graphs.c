@@ -21,6 +21,7 @@ entity block_graph_pot_plant = 0;
 entity block_graph_bookshelf = 0;
 entity block_graph_barrel = 0;
 entity block_graph_crate = 0;
+entity block_graph_anvil = 0;
 entity block_graph_stairs = 0;
 entity block_graph_window = 0;
 entity block_graph_stone = 0;
@@ -423,6 +424,19 @@ entity spawn_block_graph_crate(ecs* world) {
     return spawn_model_graph(world, 0, "block crate", first);
 }
 
+// a block: dark iron, a wide foot, a narrow waist, a long top with a horn stepping out of its end
+entity spawn_block_graph_anvil(ecs* world) {
+    entity last = 0;
+    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    block_graph_swatch(world, &last, (color) { 70, 70, 75, 255 }, 0);    // the iron's dark grey
+    block_graph_box(world, &last, 1, (byte3) { 2, 0, 4 }, (byte3) { 12, 3, 8 }, anvil_iron);     // the foot
+    block_graph_box(world, &last, 1, (byte3) { 5, 3, 6 }, (byte3) { 6, 5, 4 }, anvil_iron);     // the waist
+    block_graph_box(world, &last, 1, (byte3) { 0, 8, 4 }, (byte3) { 16, 4, 8 }, anvil_iron);    // the top
+    block_graph_box(world, &last, 1, (byte3) { 13, 10, 12 }, (byte3) { 3, 2, 4 }, anvil_iron);  // the horn
+    block_graph_node(world, &last, zox_id(ModelEndNode));
+    return spawn_model_graph(world, 0, "block anvil", first);
+}
+
 // a block: its low step over its front half (+z), its high step over its back half, their edges dark
 entity spawn_block_graph_stairs(ecs* world) {
     entity last = 0;
@@ -475,6 +489,7 @@ void spawn_block_graphs(ecs* world) {
     block_graph_bookshelf = spawn_block_graph_bookshelf(world);
     block_graph_barrel = spawn_block_graph_barrel(world);
     block_graph_crate = spawn_block_graph_crate(world);
+    block_graph_anvil = spawn_block_graph_anvil(world);
     block_graph_stairs = spawn_block_graph_stairs(world);
     block_graph_window = spawn_block_graph_window(world);
 }
