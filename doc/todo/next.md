@@ -37,11 +37,11 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
 - after the graph stack: a multi wfc node (wave function collapse over several input models: a head model and a chicken
   makes chicken heads, a wearable); a chicken drops one 10% of the time
 - run performance tests on git and add to reports
-	- new section on pages
+  - new section on pages
 - visual fly test, watch the camera fly, show a graph over the top of fps
-	- camera just flys through world
-	- visually see the speed ups
-	- /flytest - opens a window with the render texture to this test camera - running in a seperate thingo
+  - camera just flys through world
+  - visually see the speed ups
+  - /flytest - opens a window with the render texture to this test camera - running in a seperate thingo
 
 ## Streaming
 
@@ -90,3 +90,8 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   options (the quests' accept choice), buying takes coins and gives the item
 
 - [tests] audit the xr tests: all well over 20s, unnaturally long; most should be module tests with small fixtures, not game tests (2026-12-16)
+  - Build a shared rig-only fixture for the pose-maths tests: actions.c's six, xr_look_down, xr_fps, xr_wrist_stats
+  - Merge the variant pairs to one run: xr_door/xr_door_down, xr_taskbar/xr_nav_taskbar, xr_talk/xr_talk_taskbar
+  - Keep the play-stage gate only for the voxel readers (xr_actions, xr_hand_rays, xr_door); drop it for the rest
+  - Cut the screenshot settles in xr_ui_over and xr_ui_steady: one middle-pixel measure per state, not per shot
+  - Run the seven-file batch once: action_select, talk_punch, menu_buttons, hand_rays, list_scroll, door, terminal
