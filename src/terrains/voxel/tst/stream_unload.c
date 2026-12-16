@@ -12,6 +12,7 @@ entity zox_tst_unload_tunk = 0;     // a column left, then come back to
 int2 zox_tst_unload_tunk_position;
 int zox_tst_unload_settled = 0;
 int zox_tst_unload_frames = 0;
+int zox_tst_unload_unloaded = 0;      // chunks gone so far: real progress, not frames
 int zox_tst_unload_chunks_last = 0;
 int zox_tst_unload_most = 0;        // the most chunks one frame deleted
 int zox_tst_unload_stack = 0;
@@ -53,7 +54,7 @@ byte zox_tst_stream_unload_ready(ecs* world) {
     }
     const float chunk = octree_size(zox_getv(terrain, NodeDepth)) * zox_getv(terrain, BlockScale);
     const int far_distance = terrain_lod_far;
-    zox_tst_progress(zox_tst_unload_stage * 1000 + zox_tst_unload_frames);
+    zox_tst_progress(zox_tst_unload_stage * 1000 + zox_tst_unload_unloaded);
     zox_tst_unload_frames++;
     if (zox_tst_unload_stage == 0) {
         zox_tst_unload_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { chunk * 0.5f, chunk, chunk * 0.5f });
@@ -120,6 +121,9 @@ byte zox_tst_stream_unload_ready(ecs* world) {
     const int gone = zox_tst_unload_chunks_last - chunks;
     zox_tst_unload_most = gone > zox_tst_unload_most ? gone : zox_tst_unload_most;
     zox_tst_unload_chunks_last = chunks;
+    if (gone > 0) {   // progress only on real deletes, spawns can hide them
+    zox_tst_unload_unloaded += gone;
+}
     const int unloading = zox_count_types(TunkUnloading);
     if (unloading || zox_valid(zox_tst_unload_tunk)) {
         return zox_tst_unload_frames > 1200;

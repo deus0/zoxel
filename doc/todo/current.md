@@ -25,7 +25,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 
 ## 3. Test fixes
 13. [ ] [tests] water_flow, oil_flow: wait on states, not a 0.25s wall clock (~7s)
-14. [ ] [tests] stream_unload: its stall check never fires, frames count as progress
+14. [x] [tests] stream_unload: its stall check never fires, frames count as progress
 15. [ ] [tests] bugs.md: its test fixes, the light flood crash, place_hit's aim
 16. [ ] [tests] tilemap in the full game: with the game's 51 blocks its dirt tiles don't match their textures (84
         checks); in terrains' own build it passes: baked before the textures change, or a real bug
