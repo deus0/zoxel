@@ -2,6 +2,7 @@
 #include "nodes.c"
 #include "shape_node.c"
 #include "wfc_node.c"
+#include "wfc2_node.c"
 #include "perf_wfc.c"
 #include "shapes.c"
 #include "gpu_mesh_views.c"
@@ -25,6 +26,8 @@ void zox_tsts_models() {
     zox_tst_set_setup("model_shape_node", NULL, 1);
     zox_tst_add("model_wfc_node", zox_tst_model_wfc_node_ready, zox_tst_model_wfc_node_check, 30);
     zox_tst_set_setup("model_wfc_node", NULL, 1);
+    zox_tst_add("model_wfc2_node", zox_tst_model_wfc2_node_ready, zox_tst_model_wfc2_node_check, 30);
+    zox_tst_set_setup("model_wfc2_node", NULL, 1);
     zox_tst_add("model_snapshots", zox_tst_model_snapshots_ready, zox_tst_model_snapshots_check, 30);
     zox_tst_set_setup("model_snapshots", NULL, 1);
     zox_tst_add("model_graph_save", zox_tst_model_graph_save_ready, zox_tst_model_graph_save_check, 30);

@@ -98,6 +98,7 @@ editor name from the tag's: `ModelFillShapeNode` is "fill shape").
 | `sprinkle` | Adds seeded raised dots to a surface |
 | `speckle` | Adds seeded spots within the existing surface |
 | `wfc` | Generates from a source model with `WfcRules`, using wave function collapse |
+| `wfc2` | Learns patches from two model inputs in Blend or Shaped mode. Set the graph's `mode` variable to `0` or `1` respectively. |
 | `end` | Computes bounds, finishes and reduces `MaskOctree`, marks voxels dirty, and removes `Generating` |
 | `mutate` | Mutates palette colours from the model seed using `ColorMutation` |
 | `traces` | Places seeded circuit traces over the surface |

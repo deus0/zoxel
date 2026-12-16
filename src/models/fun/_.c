@@ -82,6 +82,7 @@ static inline void shift_node_transform(byte model_depth, byte3* position, byte3
 #pragma GCC optimize ("O2")
 #endif
 #include "wfc.c"
+#include "wfc_guide.c"
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC pop_options
 #endif

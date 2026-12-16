@@ -1,4 +1,6 @@
 zox_tag(Model);
+zox_tag(PinDetail);
+zox_tag(PinWfcMode);
 zox_tag(PinSource);     // pin roles of model nodes: a wfc's source, a hollow fill's cutout
 zox_tag(PinCutout);
 zox_tag(VoxFile);
@@ -15,6 +17,7 @@ zox_tag(ModelSizeNode);
 zox_tag(ModelBoxNode);          // a fill as a box from a corner, voxel 0 cuts air (a shirt's neck)
 zox_tag(ModelSprinkleNode);     // Count seeded dots of its voxel in the air on a surface (crumbs, sprinkles)
 zox_tag(ModelSpeckleNode);      // Count seeded spots painted on a surface (chocolate chips, freckles)
+zox_tag(ModelWfc2Node);
 zox_tag(ModelWfcNode);          // a new model from a source model's patches (wave function collapse: eve/wfc.c, sys/wfc.c)
 zox_tag(ModelEndNode);
 zox_tag(ModelMutateNode);       // the model's colours mutated by its seed (eve/mutate.c)
@@ -126,6 +129,8 @@ void zox_components_models(ecs* world) {
     zoxd_tag(SettingTerrainRes);
 
     zoxd_tag(Model);
+    zoxd_tag(PinDetail);
+    zoxd_tag(PinWfcMode);
     zoxd_tag(PinSource);
     zoxd_tag(PinCutout);
     zoxd_tag(ModelGroup);
@@ -139,6 +144,7 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelBoxNode);
     zoxd_tag(ModelSprinkleNode);
     zoxd_tag(ModelSpeckleNode);
+    zoxd_tag(ModelWfc2Node);
     zoxd_tag(ModelWfcNode);
     zoxd_tag(ModelEndNode);
     zoxd_tag(ModelMutateNode);

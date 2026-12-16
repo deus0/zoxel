@@ -17,20 +17,29 @@
 // tst: instance_views, the same views of the model drawn instanced (vox_instance_render_system, its own shader:
 //  slimes and characters), tst/instance_views.bmp; both compared across backends by bsh/compare_backends.sh
 extern char zox_screenshot_request[256];
-#define zox_tst_model_views_count 4
+#define zox_tst_model_views_max 8
+static int zox_tst_model_views_count = 4;
+static entity zox_tst_model_views_comparison[zox_tst_model_views_max];
+
+void zox_tst_model_views_compare(const entity* models, int count) {
+    if (count >= 4 && count <= zox_tst_model_views_max && count % 2 == 0) {
+        memcpy(zox_tst_model_views_comparison, models, count * sizeof(entity));
+        zox_tst_model_views_count = count;
+    }
+}
 const char* zox_tst_model_views_empty_file = "model_views_empty.bmp";
 const char* zox_tst_model_views_file = "model_views.bmp";
 byte zox_tst_model_views_instanced = 0;     // instance_views: each view's copy an instance renderer of the mesh
 char zox_tst_model_views_model_file[192] = "";    // models/<name>.bmp, a copy kept per model
-const char* zox_tst_model_views_names[zox_tst_model_views_count] = { "+z", "+x", "-z", "above" };
+const char* zox_tst_model_views_names[zox_tst_model_views_max] = { "+z", "+x", "-z", "above", "5", "6", "7", "8" };
 byte zox_tst_model_views_stage = 0;
 int zox_tst_model_views_frames = 0;
-entity zox_tst_model_views_cameras[zox_tst_model_views_count];
+entity zox_tst_model_views_cameras[zox_tst_model_views_max];
 entity zox_tst_model_views_source = 0;     // the realm entity holding the model
 entity zox_tst_model_views_model = 0;      // a model a test gives (slime_view), looked at instead of the realm's
 entity zox_tst_model_views_mesh = 0;       // its model's mesh
-entity zox_tst_model_views_meshes[zox_tst_model_views_count];  // each view's mesh (variants: a variant each)
-entity zox_tst_model_views_clones[zox_tst_model_views_count];  // a copy of it for each view
+entity zox_tst_model_views_meshes[zox_tst_model_views_max];  // each view's mesh (variants: a variant each)
+entity zox_tst_model_views_clones[zox_tst_model_views_max];  // a copy of it for each view
 entity zox_tst_model_views_realm = 0;
 int zox_tst_model_views_models = 0;        // model meshes found last frame
 int zox_tst_model_views_settled = 0;       // frames that count stayed the same
@@ -223,7 +232,9 @@ byte zox_tst_model_views_ready(ecs* world) {
             return 0;
         }
         const char* seed_text = getenv("zox_tst_seed");    // a realm's seed to look at its own (a gravity cube's)
-        if (!zox_tst_model_views_model && (getenv("zox_tst_model") || (seed_text && seed_text[0]))) {
+        if (zox_tst_model_views_comparison[0]) {
+            zox_tst_model_views_model = zox_tst_model_views_comparison[0];
+        } else if (!zox_tst_model_views_model && (getenv("zox_tst_model") || (seed_text && seed_text[0]))) {
             // a realm of its own, generated on the main menu (no game, no terrain)
             zox_tst_waiting = "the game to spawn a realm into";
             if (!zox_valid(local_game)) {
@@ -274,25 +285,41 @@ byte zox_tst_model_views_ready(ecs* world) {
             zox_tst_model_views_pick(world, zox_tst_model_views_realm, &count, 1);
         zox_tst_model_views_mesh = zox_tst_model_views_mesh_of(world, zox_tst_model_views_source);
         zox_tst_model_views_pick_meshes(world, zox_tst_model_views_source);
+        if (zox_tst_model_views_comparison[0]) {
+            for (int i = 0; i < zox_tst_model_views_count; i++) {
+                const entity model = get_model_first(world, zox_tst_model_views_comparison[i]);
+                const entity mesh = get_lodded_model(world, model, zox_getv(model, MaxRenderDepth));
+                if (!mesh_index_count(world, mesh)) {
+                    return 0;
+                }
+                zox_tst_model_views_meshes[i] = mesh;
+            }
+        }
         const byte variants = zox_tst_model_views_meshes[1] != zox_tst_model_views_meshes[0];   // variants side by side
         const float3 spot = zox_tst_model_views_spot;
         float3 centre;
         float radius;
         zox_tst_model_views_bounds(world, zox_tst_model_views_mesh, &centre, &radius);
-        const float3 target = float3_add(spot, centre);
+        float3 target = float3_add(spot, centre);
         if (variants) {
             radius *= 1.4f;     // the others can be bigger than the first
         }
         const float fov = 50;
         // far enough that its bounding sphere fits the view, with a margin
-        const float distance = radius / sinf(fov * 0.5f * degreesToRadians) * 1.15f;
-        const float3 directions[zox_tst_model_views_count] = {
+        float distance = radius / sinf(fov * 0.5f * degreesToRadians) * 1.15f;
+        const float3 directions[zox_tst_model_views_max] = {
             { 0, 0.25f, 1 },
             { 1, 0.25f, 0 },
             { 0, 0.25f, -1 },
             { 0.6f, 1, 0.6f } };
         for (int i = 0; i < zox_tst_model_views_count; i++) {
-            const float3 direction = variants ? (float3) { 0.8f, 0.45f, 1 } : directions[i];
+            if (zox_tst_model_views_comparison[0]) {
+                zox_tst_model_views_bounds(world, zox_tst_model_views_meshes[i], &centre, &radius);
+                target = float3_add(spot, centre);
+                distance = radius / sinf(fov * 0.5f * degreesToRadians) * (zox_tst_model_views_count == 8 ? 1.65f : 1.4f);
+            }
+            const float3 direction = zox_tst_model_views_comparison[0] ? (float3) { 1.6f, 0.75f, 0.85f } :
+                (variants ? (float3) { 0.8f, 0.45f, 1 } : directions[i]);
             const float3 position = float3_add(target, float3_scale(float3_normalize(direction), distance));
             const entity camera = spawn_viewport_camera(
                 world,
@@ -300,7 +327,7 @@ byte zox_tst_model_views_ready(ecs* world) {
                 position,
                 camera_look_at(position, target),
                 fov,
-                viewport_grid_cell(i, 2, 2));
+                viewport_grid_cell(i, zox_tst_model_views_count / 2, 2));
             // draws only what's linked to it (its copy of the model) on gray: no sky, menu or terrain
             zox_add(camera, CameraFilter);
             zox_setv(camera, Color, zox_tst_model_views_background);
@@ -404,9 +431,10 @@ void zox_tst_model_views_check(ecs* world) {
     if (empty && pixels && int2_equals(size, size_empty)) {
         // the middle half of each view: the model shows there, so pixels changed when it spawned
         //  (the screenshot's rows start at the top, as does viewport_grid_cell's index 0)
-        const int2 half = { size.x / 2, size.y / 2 };
+        const int columns = zox_tst_model_views_count / 2;
+        const int2 half = { size.x / columns, size.y / 2 };
         for (int i = 0; i < zox_tst_model_views_count; i++) {
-            const int2 corner = { (i % 2) * half.x, (i / 2) * half.y };
+            const int2 corner = { (i % columns) * half.x, (i / columns) * half.y };
             int changed = 0;
             int total = 0;
             for (int y = corner.y + half.y / 4; y < corner.y + half.y * 3 / 4; y++) {

@@ -43,3 +43,36 @@ entity spawn_model_nodegraph_wfc(ecs* world, entity parent, entity source, ushor
     wire_node_input(world, wfc_node, zox_id(PinSource), source_variable);
     return graph;
 }
+
+// Two model variables can be wired independently, including when spawning the graph in a system.
+entity spawn_node_model_wfc2(ecs* world, entity source_variable, entity detail_variable, entity mode_variable, ushort rules) {
+    zox_instance(prefab_node_model);
+    zox_name("node_model_wfc2");
+    set_model_node_kind(world, e, zox_id(ModelWfc2Node));
+    zox_setv(e, WfcRules, rules);
+    spawn_node_input(world, e, zox_id(PinSource), source_variable, 0);
+    spawn_node_input(world, e, zox_id(PinDetail), detail_variable, 0);
+    const entity mode = spawn_node_input(world, e, zox_id(PinWfcMode), mode_variable, 0);
+    if (!mode_variable) {
+        zox_setv(mode, ByteValue, wfc2_blend);
+    }
+    return e;
+}
+
+entity spawn_model_nodegraph_wfc2(ecs* world, entity parent, const char* name, entity source, entity detail, byte mode, ushort rules,
+    byte3 detail_start, byte3 detail_size)
+{
+    const entity graph = spawn_model_graph(world, parent, name, 0);
+    const entity source_variable = spawn_node_variable(world, graph, "source");
+    const entity detail_variable = spawn_node_variable(world, graph, "detail");
+    zox_link(world, source_variable, ValueLink, source);
+    zox_link(world, detail_variable, ValueLink, detail);
+    const entity mode_variable = spawn_node_variable(world, graph, "mode");
+    zox_setv(mode_variable, ByteValue, mode);
+    const entity node = spawn_node_model_wfc2(world, source_variable, detail_variable, mode_variable, rules);
+    zox_setv(node, Shape3Position, detail_start);
+    zox_setv(node, Shape3Size, detail_size);
+    new_link_single_node(world, node, spawn_node_model_end(world));
+    new_link_single_node(world, graph, node);
+    return graph;
+}

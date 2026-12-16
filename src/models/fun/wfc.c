@@ -31,6 +31,11 @@
 #define wfc_patch_size (int3) { 2, 3, 2 }    // the nodes' patches
 
 typedef struct {
+    const byte* grid;
+    int3 size;
+} wfc_sample;
+
+typedef struct {
     const byte* source;
     int3 source_size;
     int3 n;             // a patch's sides, 2 or 3
@@ -44,6 +49,11 @@ typedef struct {
     byte* floor;        // placed on the source's lowest solid row
     byte rare[256];     // a voxel under a tenth of the source's: its features (eyes, a beak, a comb)
     int floor_y;
+    wfc_sample geometry[2];
+    byte geometry_count;
+    int blend_pin[2];
+    byte preserve_accents;
+    byte base;
     float* place;       // 6 a patch: the lowest and highest share of the source's box it's placed on, per axis
     int* slab_lo[3];    // the id of a patch's lower slab on an axis (its side less the top layer)
     int* slab_hi[3];    // and its upper (less the bottom layer)
@@ -94,10 +104,16 @@ static inline int wfc_table_size(int count) {
     return size;
 }
 
+static int wfc_sample_capacity(int3 size) {
+    return (size.x + 2) * (size.y + 2) * (size.z + 2);
+}
+
 // the source's n x n x n patches, placed on every voxel of it and the air shell around it
 //  - flip_x (mirrored models): its x flipped too, each patch's mirror image at its mirrored place: a feature on one
 //    side only (a mark on a cheek) then fits the made half, which is mirrored; without, it fit no cell there
-wfc_patches wfc_patches_make(const byte* source, int3 size, int3 n, byte flip_x) {
+static wfc_patches wfc_patches_learn(const wfc_sample* samples, int sample_count, int3 n, byte flip_x, byte preserve_accents) {
+    const byte* source = samples[0].grid;
+    const int3 size = samples[0].size;
     n = (int3) { int_max(2, int_min(n.x, wfc_n_max)), int_max(2, int_min(n.y, wfc_n_max)), int_max(2, int_min(n.z, wfc_n_max)) };
     wfc_patches p = { .source = source, .source_size = size, .n = n, .volume = n.x * n.y * n.z };
     p.offset = (int3) { -(n.x - 1) / 2, -(n.y - 1) / 2, -(n.z - 1) / 2 };
@@ -112,10 +128,43 @@ wfc_patches wfc_patches_make(const byte* source, int3 size, int3 n, byte flip_x)
             solid++;
         }
     }
+    p.preserve_accents = preserve_accents;
+    if (sample_count > 1) {
+        p.geometry[0] = samples[1];
+        p.geometry_count = 1;
+        if (!preserve_accents) {
+            p.geometry[1] = samples[2];
+            p.geometry_count = 2;
+        }
+    }
+    p.blend_pin[0] = p.blend_pin[1] = -1;
+    if (p.geometry_count == 2 && !flip_x) {
+        // Keep one representative material from each half where the exemplars disagree.
+        int distance[2] = { INT_MAX, INT_MAX };
+        for (int i = 0; i < int3_array_size(size); i++) {
+            if (!source[i] || p.geometry[0].grid[i] == p.geometry[1].grid[i]) {
+                continue;
+            }
+            const int exemplar = p.geometry[1].grid[i] == source[i];
+            const int centre_distance = abs(2 * (i % size.x) + 1 - size.x) +
+                abs(2 * ((i / size.x) % size.y) + 1 - size.y) + abs(2 * (i / (size.x * size.y)) + 1 - size.z);
+            if (centre_distance < distance[exemplar]) {
+                p.blend_pin[exemplar] = i;
+                distance[exemplar] = centre_distance;
+            }
+        }
+    }
     for (int v = 1; v < 256; v++) {
+        if (voxel_counts[v] > voxel_counts[p.base]) {
+            p.base = v;
+        }
         p.rare[v] = voxel_counts[v] && voxel_counts[v] * 10 < solid;
     }
-    const int most = (size.x + 2) * (size.y + 2) * (size.z + 2) * (flip_x ? 2 : 1);
+    int most = 0;
+    for (int i = 0; i < sample_count; i++) {
+        most += wfc_sample_capacity(samples[i].size);
+    }
+    most *= flip_x ? 2 : 1;
     const int table_size = wfc_table_size(most);
     int* table = malloc(sizeof(int) * table_size);
     memset(table, -1, sizeof(int) * table_size);
@@ -124,29 +173,32 @@ wfc_patches wfc_patches_make(const byte* source, int3 size, int3 n, byte flip_x)
     p.floor = calloc(most, 1);
     p.place = malloc(sizeof(float) * 6 * most);
     byte patch[wfc_n_max * wfc_n_max * wfc_n_max];
-    // cells from the shell below to the shell above: a patch on each reaches the source
-    for (byte flip = 0; flip <= flip_x; flip++)
-    for (int cz = -1; cz <= size.z; cz++)
-    for (int cy = -1; cy <= size.y; cy++)
-    for (int cx = -1; cx <= size.x; cx++) {
-        for (int i = 0; i < p.volume; i++) {
-            const int x = cx + wfc_axis(&p, i, 0) + p.offset.x;
-            patch[i] = wfc_get(source, size, flip ? size.x - 1 - x : x, cy + wfc_axis(&p, i, 1) + p.offset.y,
-                cz + wfc_axis(&p, i, 2) + p.offset.z);
-        }
-        const int id = wfc_intern(table, table_size, p.voxels, &p.count, patch, p.volume);
-        const float share[3] = {
-            (cx + 0.5f) / size.x,
-            (cy + 0.5f) / size.y,
-            (cz + 0.5f) / size.z };
-        float* place = p.place + id * 6;
-        for (int axis = 0; axis < 3; axis++) {
-            place[axis] = counts[id] ? fminf(place[axis], share[axis]) : share[axis];
-            place[axis + 3] = counts[id] ? fmaxf(place[axis + 3], share[axis]) : share[axis];
-        }
-        counts[id]++;
-        if (cy == p.floor_y) {
-            p.floor[id] = 1;
+    for (int sample = 0; sample < sample_count; sample++) {
+        const int3 sample_size = samples[sample].size;
+        // cells from the shell below to the shell above: a patch on each reaches the source
+        for (byte flip = 0; flip <= flip_x; flip++)
+        for (int cz = -1; cz <= sample_size.z; cz++)
+        for (int cy = -1; cy <= sample_size.y; cy++)
+        for (int cx = -1; cx <= sample_size.x; cx++) {
+            for (int i = 0; i < p.volume; i++) {
+                const int x = cx + wfc_axis(&p, i, 0) + p.offset.x;
+                patch[i] = wfc_get(samples[sample].grid, sample_size, flip ? sample_size.x - 1 - x : x, cy + wfc_axis(&p, i, 1) + p.offset.y,
+                    cz + wfc_axis(&p, i, 2) + p.offset.z);
+            }
+            const int id = wfc_intern(table, table_size, p.voxels, &p.count, patch, p.volume);
+            const float share[3] = {
+                (cx + 0.5f) / sample_size.x,
+                (cy + 0.5f) / sample_size.y,
+                (cz + 0.5f) / sample_size.z };
+            float* place = p.place + id * 6;
+            for (int axis = 0; axis < 3; axis++) {
+                place[axis] = counts[id] ? fminf(place[axis], share[axis]) : share[axis];
+                place[axis + 3] = counts[id] ? fmaxf(place[axis + 3], share[axis]) : share[axis];
+            }
+            counts[id]++;
+            if (sample == 0 && cy == p.floor_y) {
+                p.floor[id] = 1;
+            }
         }
     }
     free(table);
@@ -191,6 +243,11 @@ wfc_patches wfc_patches_make(const byte* source, int3 size, int3 n, byte flip_x)
     free(table);
     free(keys);
     return p;
+}
+
+wfc_patches wfc_patches_make(const byte* source, int3 size, int3 n, byte flip_x) {
+    const wfc_sample sample = { source, size };
+    return wfc_patches_learn(&sample, 1, n, flip_x, 0);
 }
 
 void wfc_patches_dispose(wfc_patches* p) {
@@ -275,6 +332,40 @@ static inline float wfc_shape_weight(const wfc_patches* p, int k, byte wanted, u
         return 1;
     }
     return voxel == wanted ? wfc_shape_bias : (voxel != 0) == (wanted != 0) ? wfc_shape_bias / 30 : 1;
+}
+
+static byte wfc_sample_at(wfc_sample sample, int3 cell, int3 full) {
+    if (cell.x < 0 || cell.y < 0 || cell.z < 0 || cell.x >= full.x || cell.y >= full.y || cell.z >= full.z) {
+        return 0;
+    }
+    return wfc_get(sample.grid, sample.size,
+        (2 * cell.x + 1) * sample.size.x / (2 * full.x),
+        (2 * cell.y + 1) * sample.size.y / (2 * full.y),
+        (2 * cell.z + 1) * sample.size.z / (2 * full.z));
+}
+
+static float wfc_patch_weight(const wfc_patches* p, int k, int3 cell, int3 full, byte wanted, ushort rules) {
+    if (!p->geometry_count) {
+        return wfc_shape_weight(p, k, wanted, rules);
+    }
+    int matching = 0;
+    const byte* patch = p->voxels + k * p->volume;
+    for (int i = 0; i < p->volume; i++) {
+        const int3 at = {
+            cell.x + wfc_axis(p, i, 0) + p->offset.x,
+            cell.y + wfc_axis(p, i, 1) + p->offset.y,
+            cell.z + wfc_axis(p, i, 2) + p->offset.z,
+        };
+        for (int j = 0; j < p->geometry_count; j++) {
+            const byte voxel = wfc_sample_at(p->geometry[j], at, full);
+            matching += (patch[i] != 0) == (voxel != 0);
+        }
+    }
+    // Geometry votes only on occupancy. Material uses the colour guide, independently of those votes.
+    const float geometry = (float) (1u << (matching / (2 * p->geometry_count)));
+    const byte material = wfc_source_at(p, cell, full, -1);
+    const float color_bias = material && patch[p->middle] == material ? 8 : 1;
+    return geometry * color_bias;
 }
 
 // a try's state: each cell's patches left (wave), and for each side of it how many of them have each slab there
@@ -375,13 +466,38 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
     s.sum_log = calloc(cells, sizeof(float));
     s.support = calloc((size_t) cells * 6 * s.slabs, sizeof(ushort));
     s.queue = malloc(sizeof(int) * ((size_t) cells * p->count + 1));
+    // A native-size guide has matching learned patches. Hold its occupied cells, accent colours and exposed faces.
+    const byte native = int3_equals(full, p->source_size) && !(rules & wfc_rule_mirror_x);
+    const byte guided = native && p->preserve_accents;
+    const byte blended = native && p->geometry_count == 2;
     // what fits each cell: inside, all of them; on the box's sides, floor and mirror only some
     for (int c = 0; c < cells; c++) {
         const int3 cell = { c % size.x, (c / size.x) % size.y, c / (size.x * size.y) };
         const byte inside = !(rules & wfc_rule_anchored) && cell.x > 0 && cell.y > 0 && cell.z > 0 && cell.x < size.x - 1 && cell.y < size.y - 1 &&
             cell.z < size.z - 1;
+        const byte wanted = guided ? p->source[c] : 0;
+        byte accent_air = 0;
+        if (guided && !wanted) {
+            for (int axis = 0; axis < 3 && !accent_air; axis++) {
+                for (byte upper = 0; upper < 2 && !accent_air; upper++) {
+                    const int beside = wfc_neighbour(&s, c, axis, upper);
+                    if (beside >= 0) {
+                        const byte near_voxel = p->source[beside];
+                        accent_air = near_voxel && near_voxel != p->base;
+                    }
+                }
+            }
+        }
+        const byte blend_material = c == p->blend_pin[0] || c == p->blend_pin[1] ? p->source[c] : 0;
+        const byte occupied = blended && p->geometry[0].grid[c] != 0;
+        const byte agree = blended && occupied == (p->geometry[1].grid[c] != 0);
         uint64_t* bits = s.wave + (size_t) c * words;
         for (int k = 0; k < p->count; k++) {
+            const byte voxel = p->voxels[k * p->volume + p->middle];
+            if ((agree && occupied != (voxel != 0)) || (blend_material && voxel != blend_material) ||
+                (accent_air && voxel) || (guided && wanted && (!voxel || (wanted != p->base && voxel != wanted)))) {
+                continue;
+            }
             if (inside || wfc_patch_fits(p, k, cell, size, full, rules)) {
                 bits[k / 64] |= 1ull << (k % 64);
                 s.remaining[c]++;
@@ -485,7 +601,7 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         float total = 0;
         for (int k = 0; k < p->count; k++) {
             if ((bits[k / 64] >> (k % 64)) & 1 && (!only || p->voxels[k * p->volume + p->middle] == wanted)) {
-                const float bias = wfc_shape_weight(p, k, wanted, rules);
+                const float bias = wfc_patch_weight(p, k, cell, full, wanted, rules);
                 total += p->weights[k] * bias;
             }
         }
@@ -494,7 +610,7 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         int pick = -1;
         for (int k = 0; k < p->count; k++) {
             if ((bits[k / 64] >> (k % 64)) & 1 && (!only || p->voxels[k * p->volume + p->middle] == wanted)) {
-                const float bias = wfc_shape_weight(p, k, wanted, rules);
+                const float bias = wfc_patch_weight(p, k, cell, full, wanted, rules);
                 pick = k;
                 roll -= p->weights[k] * bias;
                 if (roll <= 0) {
@@ -586,7 +702,11 @@ static int wfc_keep_one_piece(byte* out, int3 size, byte* grounded) {
 }
 
 // makes out (size) from source's patches (n, 2 or 3 a side); returns 1 if it did, else out is left empty
-byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, uint seed, ushort rules, int3 n) {
+static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, byte* out, int3 size, uint seed,
+    ushort rules, int3 n, byte preserve_accents)
+{
+    const byte* source = samples[0].grid;
+    const int3 source_size = samples[0].size;
     const int cells_out = size.x * size.y * size.z;
     memset(out, 0, cells_out);
     int source_solid = 0;
@@ -596,7 +716,7 @@ byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, ui
     if (!source_solid || !cells_out) {
         return 0;
     }
-    wfc_patches p = wfc_patches_make(source, source_size, n, (rules & wfc_rule_mirror_x) != 0);
+    wfc_patches p = wfc_patches_learn(samples, sample_count, n, (rules & wfc_rule_mirror_x) != 0, preserve_accents);
     // mirrored, the made half is the lower x, the line on its last column (odd) or after it (even)
     const int3 half = { rules & wfc_rule_mirror_x ? (size.x + 1) / 2 : size.x, size.y, size.z };
     const int cells = half.x * half.y * half.z;
@@ -626,7 +746,7 @@ byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, ui
             made = 0;
             features_lost = 0;
         }
-        if (made && rules & wfc_rule_features) {
+        if (made && (rules & wfc_rule_features || p.blend_pin[0] >= 0 || p.blend_pin[1] >= 0)) {
             byte kept[256] = { 0 };
             for (int c = 0; c < cells_out; c++) {
                 kept[out[c]] = 1;
@@ -634,9 +754,12 @@ byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, ui
             // only features the box can hold: one its rules ruled out everywhere (a side marking squeezed out of a
             //  narrow box) is lost by every try, and every stage after, to the source stretched: not wfc's
             for (int v = 1; v < 256 && made; v++) {
-                made = !p.rare[v] || !possible[v] || kept[v];
+                made = !(rules & wfc_rule_features) || !p.rare[v] || !possible[v] || kept[v];
             }
             features_lost = made ? 0 : features_lost + 1;
+            for (int i = 0; i < 2 && made; i++) {
+                made = p.blend_pin[i] < 0 || kept[source[p.blend_pin[i]]];
+            }
         }
         if (!made) {
             memset(out, 0, cells_out);
@@ -646,19 +769,21 @@ byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, ui
     wfc_patches_dispose(&p);
     // a feature lost try after try: made without it, the rest of its rules kept
     if (!made && features_lost >= wfc_feature_tries) {
-        return wfc_generate(source, source_size, out, size, seed, rules & ~wfc_rule_features, n);
+        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_features, n, preserve_accents);
     }
     // never made: with less of the feet, then without (its features kept), then the source stretched to the box;
     //  without feet, in pieces rather than nothing
     if (!made && rules & wfc_rule_feet && !(rules & wfc_rule_feet_middle)) {
-        return wfc_generate(source, source_size, out, size, seed, rules | wfc_rule_feet_middle, n);
-    }
-    if (!made && rules & wfc_rule_feet && rules & wfc_rule_features) {
-        if (wfc_generate(source, source_size, out, size, seed, rules & ~(wfc_rule_feet | wfc_rule_feet_middle), n)) {
-            return 1;
-        }
+        return wfc_generate_samples(samples, sample_count, out, size, seed, rules | wfc_rule_feet_middle, n, preserve_accents);
     }
     if (!made && rules & wfc_rule_feet) {
+        const ushort relaxed = rules & ~(wfc_rule_feet | wfc_rule_feet_middle);
+        if (sample_count > 1) {
+            return wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, preserve_accents);
+        }
+        if (rules & wfc_rule_features && wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, preserve_accents)) {
+            return 1;
+        }
         for (int c = 0; c < cells_out; c++) {
             const int3 cell = { c % size.x, (c / size.x) % size.y, c / (size.x * size.y) };
             out[c] = wfc_get(source, source_size, cell.x * source_size.x / size.x, cell.y * source_size.y / size.y,
@@ -667,7 +792,12 @@ byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, ui
         return 1;
     }
     if (!made && rules & wfc_rule_one_piece) {
-        return wfc_generate(source, source_size, out, size, seed, rules & ~wfc_rule_one_piece, n);
+        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_one_piece, n, preserve_accents);
     }
     return made;
+}
+
+byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, uint seed, ushort rules, int3 n) {
+    const wfc_sample sample = { source, source_size };
+    return wfc_generate_samples(&sample, 1, out, size, seed, rules, n, 0);
 }

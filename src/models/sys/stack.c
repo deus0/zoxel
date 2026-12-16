@@ -47,7 +47,7 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
         model_block_pattern_step(world, run, node, vox);
     } else if (zox_has(node, ModelEndNode)) {
         model_end_step(world, node, vox);
-    } else if (zox_has(node, ModelWfcNode)) {
+    } else if (zox_has(node, ModelWfcNode) || zox_has(node, ModelWfc2Node)) {
         model_wfc_step(world, vox);
         return 1;
     }

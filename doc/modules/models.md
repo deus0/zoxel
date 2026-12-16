@@ -33,7 +33,7 @@ NodeGraph "head"  (spawn_model_graph: a "size" variable, Byte3Value zero)
   compiled once per graph, again after an edit) runs its nodes in order, all at once (sys/stack.c), within a frame
   budget (4 ms, 30 in debug builds); a run past it goes on next frame from its next step.
 - **Pins**: a node's `NodeInput` and `NodeOutput` children, tagged by role (`PinShape`, `PinSize`; models' own
-  `PinSource`, `PinCutout`), found by `find_node_pin` (architecture.md "Types are tags"). An input is wired (`VariableLink`) to a graph
+  `PinSource`, `PinDetail`, `PinCutout`), found by `find_node_pin` (architecture.md "Types are tags"). An input is wired (`VariableLink`) to a graph
   variable or a node's output, or holds its own value (a value component, or `ValueLink` to an entity), like an
   unwired Unreal pin with a default. A step reads an input (`stack_input`) as the run's own value by the variable's name, else the graph's
   variable, else the input itself.
@@ -62,7 +62,7 @@ NodeGraph "head"  (spawn_model_graph: a "size" variable, Byte3Value zero)
 ## Operations
 
 Model node operations (a tag each: `ModelFillNode`, `ModelBoxNode`...) include colours, ellipsoid fill, box fill/cut, paint, size, sprinkle/speckle, WFC, palette
-mutation, traces, LEDs, runes, hollow, Fill Shape, and end. Their data and catalogue are in
+mutation, traces, LEDs, runes, hollow, Fill Shape, WFC2, and end. Their data and catalogue are in
 [howto/nodes.md](../howto/nodes.md).
 
 Operations run in execution order and normally mutate the model's voxel or palette data. Shape operations are the
@@ -76,6 +76,27 @@ exception: union and scale nodes produce separate shape entities, which Fill Sha
 The shirt uses one outer union for its torso and sleeves and one centred scaled output for its inner cutout. This avoids
 cutting each overlapping piece independently. Its outer mask still covers shell and enclosed empty cells for bone
 fitting; it is not a rendered surface and is not replaced by the inner cutout.
+
+### WFC2
+
+`ModelWfc2Node` takes two voxel models. Its `source` and `detail` input pins each resolve a `ValueLink`, normally
+through separate graph variables. An optional box selects a region of the detail model. An empty box uses the
+whole model. In the graph editor, select the `mode` variable and enter `0` for Blend or `1` for Shaped.
+
+- **Blend** takes the mean of the two box sizes. It samples both models on that grid so they contribute equally to
+  patch learning and occupancy votes. A seeded split provides transition patches between their palettes.
+- **Shaped** uses the first model's box and silhouette. A colour guide carries the second model's materials and
+  surface details onto that silhouette. Native-size, asymmetric runs retain guide accents and their exposed faces
+  as the solver fills the remaining choices.
+
+Both modes merge referenced palette entries by RGB and glow before patch extraction. Voxel zero is air and the
+merged palette can represent up to 255 distinct materials. Material preferences and feature constraints are independent
+of occupancy weights. Both modes use the existing collapse solver on the worker threads. The model seed controls the
+result. Source models should be ready for reading before the graph runs.
+
+`spawn_blueprint_chicken_head` uses Shaped with a generated human head and the head region of `chicken.vox`.
+Run `bash bsh/tst.sh chicken_head_views` to compare the modes. Each row starts with a source model followed by seeds
+23, 24, and 25. The top row is Shaped and the bottom row is Blend.
 
 ## Scaling and writes
 
@@ -94,6 +115,7 @@ Useful checks:
 bash bsh/tst.sh model_nodes
 bash bsh/tst.sh model_shape_node
 bash bsh/tst.sh model_wfc_node
+bash bsh/tst.sh model_wfc2_node
 bash bsh/tst.sh perf_wfc
 bash bsh/tst.sh model_snapshots
 bash bsh/tst.sh all --module shapes
