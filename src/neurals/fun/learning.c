@@ -84,6 +84,7 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
         }
         gradients[i] = 0;
     }
+    const byte edited = zox_has(brain, NeuralGrowth);
     int output = 0;
     for (int i = 0; i < children.length; i++) {
         const entity e = children.value[i];
@@ -91,7 +92,7 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
             if (output == count) {
                 return 0;
             }
-            gradients[zox_getv(e, NeuronId)] = (output == action) - probabilities[output];
+            gradients[neural_child_slot(world, e, edited)] = (output == action) - probabilities[output];
             output++;
         }
     }
@@ -107,8 +108,8 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
     int next_individual = traces ? traces->length - 1 : -1;
     for (int i = children.length - 1; i >= 0; i--) {
         const entity e = children.value[i];
-        const NeuronId* id = zox_get(e, NeuronId);
-        if (!id) {
+        const uint id = neural_child_slot(world, e, edited);
+        if (id == UINT_MAX) {
             continue;
         }
         const NeuralNeurons* neurons = zox_get(e, NeuralNeurons);
@@ -123,7 +124,7 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
                     }
                 }
                 if (memory) {
-                    config = neural_memory_lower_bound(memory, prior, id->value) - 1;
+                    config = neural_memory_lower_bound(memory, prior, id) - 1;
                 }
                 continue;
             }
@@ -131,11 +132,11 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
             int next_cluster = cluster_traces ? cluster_traces->length - 1 : -1;
             neural_modulation cluster = { 0 };
             if (mods) {
-                neural_add_modulation(&cluster, mods, previous, 2u * id->value);
+                neural_add_modulation(&cluster, mods, previous, 2u * id);
             }
             for (int j = neurons->length - 1; j >= 0; j--) {
                 const int first = j ? neurons->value[j - 1] : 0;
-                const float gradient = neural_activation_gradient(id->value + j, signals->value, gradients,
+                const float gradient = neural_activation_gradient(id + j, signals->value, gradients,
                     previous, memory, &config, mods, &cluster);
                 neural_backpropagate(edges->value, first, neurons->value[j], signals->value,
                     gradients, gradient, cluster_traces, &next_cluster, decay, prior);
@@ -144,7 +145,7 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
             const NeuralIncoming* incoming = zox_get(e, NeuralIncoming);
             if (incoming) {
                 const neural_modulation ungrouped = { 0 };
-                const float gradient = neural_activation_gradient(id->value, signals->value, gradients,
+                const float gradient = neural_activation_gradient(id, signals->value, gradients,
                     previous, memory, &config, mods, &ungrouped);
                 neural_backpropagate(individual_edges->value, incoming->value.x, incoming->value.y,
                     signals->value, gradients, gradient, traces, &next_individual, decay, prior);
@@ -192,13 +193,14 @@ static void neural_reward_modulated(ecs* world, entity brain, const NeuralModula
     const NeuralTraces* individual_traces = zox_get(brain, NeuralTraces);
     const ordered_children children = zox_get_ordered_children(world, brain);
     int next_individual = 0;
+    const byte edited = zox_has(brain, NeuralGrowth);
     for (int i = 0; i < children.length; i++) {
         const entity e = children.value[i];
         const NeuralTraces* traces = zox_get(e, NeuralTraces);
         if (traces) {
             const NeuralConnections* edges = zox_get(e, NeuralConnections);
             const NeuralNeurons* neurons = zox_get(e, NeuralNeurons);
-            const uint first = zox_getv(e, NeuronId);
+            const uint first = neural_child_slot(world, e, edited);
             const NeuralLearningRate* rate = zox_get(e, NeuralLearningRate);
             neural_modulation cluster = { 0 };
             neural_add_modulation(&cluster, mods, previous, 2u * first);
@@ -213,7 +215,7 @@ static void neural_reward_modulated(ecs* world, entity brain, const NeuralModula
         } else if (individual_traces && next_individual < individual_traces->length) {
             const NeuralIncoming* incoming = zox_get(e, NeuralIncoming);
             if (incoming && individual_traces->value[next_individual].edge < incoming->value.y) {
-                const float effective = neural_modulated_rate(mods, previous, zox_getv(e, NeuronId), 0, base_rate);
+                const float effective = neural_modulated_rate(mods, previous, neural_child_slot(world, e, edited), 0, base_rate);
                 neural_reward_range(individual, individual_traces, &next_individual, incoming->value.y, effective, reward);
             }
         }

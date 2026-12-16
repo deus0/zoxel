@@ -108,15 +108,16 @@ byte neural_evaluate(ecs* world, entity brain) {
     if (registry) {
         plan = neural_plan_clusters(world, children, registry, zox_getm(brain, NeuralSchedule), mods, previous);
     }
+    NeuralGrowth* growth = zox_getm(brain, NeuralGrowth);
     uint next = 0;
     neural_activation_pass pass = { .previous = previous, .memory = memory, .mods = mods };
     for (int i = 0; i < children.length; i++) {
         const entity e = children.value[i];
-        const NeuronId* id = zox_get(e, NeuronId);
-        if (!id) {
+        const uint id = neural_child_slot(world, e, growth != NULL);
+        if (id == UINT_MAX) {
             continue;
         }
-        if (id->value != next || next >= (uint) signals->length) {
+        if (id != next || next >= (uint) signals->length) {
             return 0;
         }
         if (zox_has(e, NeuralCluster)) {
@@ -164,5 +165,11 @@ byte neural_evaluate(ecs* world, entity brain) {
             signals->value[next++] = previous && !incoming ? neural_bounded_activation(signal->value) : signal->value;
         }
     }
-    return next == (uint) signals->length;
+    if (next != (uint) signals->length) {
+        return 0;
+    }
+    if (growth) {
+        growth->ticks++;
+    }
+    return 1;
 }

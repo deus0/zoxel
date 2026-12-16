@@ -64,6 +64,7 @@ static void neural_avoidance_check(ecs* world) {
 #include "schedule.c"
 #include "benchmark.c"
 #include "attention.c"
+#include "growth.c"
 
 static byte neural_ready(ecs* world) {
     (void) world;
@@ -86,6 +87,11 @@ static void zox_tsts_neurals(void) {
     zox_tst_add("neural_selective_attention", neural_ready, neural_selective_attention_check, 15);
     zox_tst_add("neural_dormant_memory", neural_ready, neural_dormant_memory_check, 15);
     zox_tst_add("neural_scheduled_learning", neural_ready, neural_scheduled_learning_check, 15);
+    zox_tst_add("neural_edits", neural_ready, neural_edits_check, 15);
+    zox_tst_add("neural_pruning", neural_ready, neural_pruning_check, 15);
+    zox_tst_add("neural_growing_policy", neural_ready, neural_growing_policy_check, 15);
+    zox_tst_add("neural_growth_seed", neural_ready, neural_growth_seed_check, 15);
+    zox_tst_add("neural_growth_cleanup", neural_ready, neural_growth_cleanup_check, 15);
     zox_tst_add("neural_recurrence", neural_ready, neural_recurrence_check, 15);
     zox_tst_add("neural_persistence", neural_ready, neural_persistence_check, 15);
     zox_tst_add("neural_delayed_cue", neural_ready, neural_delayed_cue_check, 15);
@@ -104,6 +110,10 @@ static void zox_tsts_neurals(void) {
     zox_tst_add("neural_benchmark_attention_control", neural_ready, neural_benchmark_attention_control, 60);
     zox_tst_set_perf("neural_benchmark_attention");
     zox_tst_set_perf("neural_benchmark_attention_control");
+    zox_tst_add("neural_benchmark_growth", neural_ready, neural_benchmark_growth, 60);
+    zox_tst_add("neural_benchmark_growth_control", neural_ready, neural_benchmark_growth_control, 60);
+    zox_tst_set_perf("neural_benchmark_growth");
+    zox_tst_set_perf("neural_benchmark_growth_control");
     zox_tst_set_perf("neural_benchmark_hybrid");
     zox_tst_set_perf("neural_benchmark_individual");
 }

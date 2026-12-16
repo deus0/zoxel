@@ -76,3 +76,35 @@ typedef struct {
     uint16_t reduced_period;
     byte priority;
 } neural_cluster_policy;
+
+typedef struct {
+    uint neurons;
+    uint connections;
+    size_t bytes;
+    uint interval;
+    uint seed;
+} neural_growth_limits;
+
+typedef enum {
+    neural_add_neuron,
+    neural_remove_neuron,
+    neural_add_connection,
+    neural_remove_connection,
+    neural_split_connection,
+} neural_edit_kind;
+
+// Public IDs stay stable across compaction. A cluster is named by its ECS
+// entity. An edge is addressed by destination ID and incoming ordinal.
+typedef struct {
+    neural_edit_kind kind;
+    entity cluster;
+    uint destination;
+    uint ordinal;
+    neural_connection connection;
+    byte plastic;
+} neural_edit;
+
+typedef struct {
+    uint id;
+    byte activity;
+} neural_identity;

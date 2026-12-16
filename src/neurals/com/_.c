@@ -6,6 +6,7 @@ zox_tag(InputNeuron);
 zox_tag(OutputNeuron);
 zox_tag(BrainLink);
 zoxc_uint(NeuronId);
+zoxc_uint(NeuralSlot);
 zoxc_float(Signal);
 zoxc_int2(NeuralIncoming);
 zoxc_arrayd(NeuralSignals, float)
@@ -37,6 +38,21 @@ zoxc_custom(NeuralSchedule);
 
 // A stable cluster ID and its cached slot in the brain's ordered children.
 zoxc_arrayd(NeuralScheduledClusters, uint2)
+zoxc_arrayd(NeuralIdentities, neural_identity)
+
+typedef struct {
+    neural_growth_limits limits;
+    uint next_id;
+    uint seed;
+    uint samples;
+    uint ticks;
+    uint last_added;
+    byte grew;
+    float performance;
+    float window;
+    byte measured;
+} NeuralGrowth;
+zoxc_custom(NeuralGrowth);
 
 void zox_components_neurals(ecs* world) {
     zoxd_tag(Brain);
@@ -47,6 +63,7 @@ void zox_components_neurals(ecs* world) {
     zoxd_tag(OutputNeuron);
     zoxd_nf_link(BrainLink);
     zoxd_uint(NeuronId);
+    zoxd_uint(NeuralSlot);
     zoxd_float(Signal);
     zoxd_int2(NeuralIncoming);
     zoxd_arrayd(NeuralSignals);
@@ -62,4 +79,6 @@ void zox_components_neurals(ecs* world) {
     zoxd(NeuralClusterSchedule);
     zoxd(NeuralSchedule);
     zoxd_arrayd(NeuralScheduledClusters);
+    zoxd_arrayd(NeuralIdentities);
+    zoxd(NeuralGrowth);
 }

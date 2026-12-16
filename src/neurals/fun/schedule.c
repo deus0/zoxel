@@ -20,8 +20,7 @@ byte neural_set_schedule_budget(ecs* world, entity brain, uint budget) {
 static entity neural_scheduled_child(ecs* world, ordered_children children, uint2* slot) {
     if (slot->y < (uint) children.length) {
         const entity child = children.value[slot->y];
-        const NeuronId* id = zox_get(child, NeuronId);
-        if (id && id->value == slot->x) {
+        if (neural_child_slot(world, child, 1) == slot->x) {
             return child;
         }
     }
@@ -29,8 +28,7 @@ static entity neural_scheduled_child(ecs* world, ordered_children children, uint
     // unrelated child was inserted or removed, and tolerate deleted clusters.
     for (int i = 0; i < children.length; i++) {
         const entity child = children.value[i];
-        const NeuronId* id = zox_get(child, NeuronId);
-        if (id && id->value == slot->x) {
+        if (neural_child_slot(world, child, 1) == slot->x) {
             slot->y = i;
             return child;
         }
@@ -53,7 +51,7 @@ byte neural_schedule_cluster(ecs* world, entity cluster, neural_cluster_policy p
         return 0;
     }
     const ordered_children children = zox_get_ordered_children(world, brain);
-    uint2 slot = { zox_getv(cluster, NeuronId), UINT_MAX };
+    uint2 slot = { neural_child_slot(world, cluster, 1), UINT_MAX };
     if (neural_scheduled_child(world, children, &slot) != cluster) {
         return 0;
     }
