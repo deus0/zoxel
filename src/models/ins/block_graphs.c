@@ -18,6 +18,7 @@ entity block_graph_chest = 0;
 entity block_graph_table = 0;
 entity block_graph_table_lamp = 0;
 entity block_graph_pot_plant = 0;
+entity block_graph_bookshelf = 0;
 entity block_graph_stairs = 0;
 entity block_graph_window = 0;
 entity block_graph_stone = 0;
@@ -349,6 +350,28 @@ entity spawn_block_graph_pot_plant(ecs* world) {
     return spawn_model_graph(world, 0, "block pot plant", first);
 }
 
+// a block, stood on the one under it: a wooden frame, rows of books standing on its bottom and its shelf
+entity spawn_block_graph_bookshelf(ecs* world) {
+    entity last = 0;
+    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    block_graph_swatch(world, &last, (color) { 150, 60, 50, 255 }, 0);   // a book's red
+    block_graph_swatch(world, &last, (color) { 60, 90, 150, 255 }, 0);  // a book's blue
+    block_graph_swatch(world, &last, (color) { 80, 130, 60, 255 }, 0);  // a book's green
+    block_graph_box(world, &last, 1, byte3_zero, (byte3) { 16, 2, 16 }, bookshelf_wood);
+    block_graph_box(world, &last, 1, (byte3) { 0, 14, 0 }, (byte3) { 16, 2, 16 }, bookshelf_wood);
+    block_graph_box(world, &last, 1, (byte3) { 0, 2, 0 }, (byte3) { 16, 12, 2 }, bookshelf_wood);
+    block_graph_box(world, &last, 1, (byte3) { 0, 2, 2 }, (byte3) { 2, 12, 14 }, bookshelf_wood);
+    block_graph_box(world, &last, 1, (byte3) { 14, 2, 2 }, (byte3) { 2, 12, 14 }, bookshelf_wood);
+    block_graph_box(world, &last, 1, (byte3) { 2, 8, 2 }, (byte3) { 12, 1, 14 }, bookshelf_wood);
+    const byte books[] = { bookshelf_book_red, bookshelf_book_blue, bookshelf_book_green };
+    for (byte i = 0; i < 6; i++) {
+        block_graph_box(world, &last, 1, (byte3) { 2 + 2 * i, 2, 4 }, (byte3) { 2, 6, 10 }, books[i % 3]);
+        block_graph_box(world, &last, 1, (byte3) { 2 + 2 * i, 9, 4 }, (byte3) { 2, 5, 10 }, books[(i + 1) % 3]);
+    }
+    block_graph_node(world, &last, zox_id(ModelEndNode));
+    return spawn_model_graph(world, 0, "block bookshelf", first);
+}
+
 // a block: its low step over its front half (+z), its high step over its back half, their edges dark
 entity spawn_block_graph_stairs(ecs* world) {
     entity last = 0;
@@ -398,6 +421,7 @@ void spawn_block_graphs(ecs* world) {
     block_graph_table = spawn_block_graph_table(world);
     block_graph_table_lamp = spawn_block_graph_table_lamp(world);
     block_graph_pot_plant = spawn_block_graph_pot_plant(world);
+    block_graph_bookshelf = spawn_block_graph_bookshelf(world);
     block_graph_stairs = spawn_block_graph_stairs(world);
     block_graph_window = spawn_block_graph_window(world);
 }

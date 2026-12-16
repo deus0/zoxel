@@ -324,6 +324,8 @@ void blocks_realm_spawn_system(iter* it) {
             spawn_home_block(world, e, block_seed + 3, "window", block_graph_window, wood_color, zox_id(BlockWindow));
             spawn_home_block(world, e, block_seed + 4, "pot plant", block_graph_pot_plant,
                 vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 4, 0.5f), zox_id(BlockPotPlant));
+            spawn_home_block(world, e, block_seed + 5, "bookshelf", block_graph_bookshelf,
+                vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 5, 0.5f), zox_id(BlockBookshelf));
         }
         zox_add(e, BlocksDirty);
         if (dbg_log) {
