@@ -18,6 +18,8 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
   and it went on. Passes 3 of 3 locally
 - xr_navigator (CI xr simulator, 2026-12-16, once): the taskbar never opened ([0] of [0] uis), every check after it
   failed. Passes 3 of 3 locally
+- particle_glow (CI 2026-12-17, once): 'the particles weren't drawn: [4] and [68] lit pixels'. Passes 4 of 4
+  locally, slowed too (tst/ci_fails.md)
 - gpu_restore_android (CI android_test, 2026-12-16, once): failed on the emulator, its log isn't in the job's output
 - quest play test (scripted, 2026-12-16, unverified): no HUD in the world (no taskbar, stats or action bar); menu
   titles clipped by their panel ("Which", "Come"); the control pipe's `aim right yaw pitch` pitch unreliable.
