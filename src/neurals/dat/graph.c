@@ -16,3 +16,9 @@ typedef struct {
     int count;
     neural_group_kind kind;
 } neural_group;
+
+// Only plastic edges have a trace. Slots index the destination owner's edges.
+typedef struct {
+    int edge;
+    float value;
+} neural_trace;

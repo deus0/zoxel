@@ -3,6 +3,9 @@
 #include "com/_.c"
 #include "ins/brain.c"
 #include "fun/evaluate.c"
+#include "ins/learning.c"
+#include "fun/decision.c"
+#include "fun/learning.c"
 #include "fun/binary_brain.c"
 #include "dbg/graph.c"
 

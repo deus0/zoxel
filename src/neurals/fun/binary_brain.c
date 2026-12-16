@@ -25,7 +25,7 @@ entity spawn_binary_brain(ecs* world, entity genome_entity) {
 
 // Probability of action 1. Both actions share the same linear score.
 float binary_brain_probability(ecs* world, entity brain, const float* sensors) {
-    if (!zox_valid(brain) || !zox_has(brain, BinaryBrain)) {
+    if (!zox_valid(brain) || !zox_has(brain, BinaryBrain) || !sensors) {
         return 0.5f;
     }
     const NeuralConnections* edges = zox_get(brain, NeuralConnections);
@@ -38,13 +38,16 @@ float binary_brain_probability(ecs* world, entity brain, const float* sensors) {
         return 0.5f;
     }
     for (int i = 0; i < count; i++) {
+        if (!isfinite(sensors[i])) {
+            return 0.5f;
+        }
         zox_getm(children.value[i], Signal)->value = sensors[i];
     }
     if (!neural_evaluate(world, brain)) {
         return 0.5f;
     }
     const float score = zox_getv(children.value[count], Signal);
-    return 1.0f / (1.0f + expf(-score));
+    return isnan(score) ? 0.5f : 1.0f / (1.0f + expf(-score));
 }
 
 // Credit uses the observation and probability at sampling time.
@@ -52,16 +55,19 @@ float binary_brain_probability(ecs* world, entity brain, const float* sensors) {
 void binary_brain_reinforce(ecs* world, entity brain, const float* sensors,
     byte action, float probability, float reward, float rate)
 {
-    if (!zox_valid(brain) || !zox_has(brain, BinaryBrain)) {
+    if (!zox_valid(brain) || !zox_has(brain, BinaryBrain) || !sensors || action > 1 ||
+        !(probability >= 0 && probability <= 1) || !isfinite(reward) || !isfinite(rate)) {
         return;
     }
     const NeuralConnections* edges = zox_get(brain, NeuralConnections);
-    const float update = rate * reward * (action - probability);
+    const double update = (double) rate * reward * (action - probability);
     if (!edges || update == 0) {
         return;
     }
     for (int i = 0; i < edges->length; i++) {
         neural_connection* edge = &edges->value[i];
-        edge->weight = clampf(edge->weight + update * sensors[edge->source], -8, 8);
+        if (isfinite(sensors[edge->source])) {
+            edge->weight = fmax(-8, fmin(8, edge->weight + update * sensors[edge->source]));
+        }
     }
 }

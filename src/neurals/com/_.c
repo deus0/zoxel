@@ -11,6 +11,10 @@ zoxc_int2(NeuralIncoming);
 zoxc_arrayd(NeuralSignals, float)
 zoxc_arrayd(NeuralNeurons, int)
 zoxc_arrayd(NeuralConnections, neural_connection)
+zoxc_float(NeuralLearningRate);
+zoxc_float(NeuralTraceDecay);
+zoxc_arrayd(NeuralTraces, neural_trace)
+zoxc_arrayd(NeuralGradients, float)
 
 void zox_components_neurals(ecs* world) {
     zoxd_tag(Brain);
@@ -26,4 +30,8 @@ void zox_components_neurals(ecs* world) {
     zoxd_arrayd(NeuralSignals);
     zoxd_arrayd(NeuralNeurons);
     zoxd_arrayd(NeuralConnections);
+    zoxd_float(NeuralLearningRate);
+    zoxd_float(NeuralTraceDecay);
+    zoxd_arrayd(NeuralTraces);
+    zoxd_arrayd(NeuralGradients);
 }

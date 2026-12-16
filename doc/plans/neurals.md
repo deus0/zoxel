@@ -8,15 +8,24 @@ A `Brain` owns individual `Neuron` and compact `NeuralCluster` children. Sensory
 
 The builder assigns dense, zero-based brain-local IDs in feed-forward order. An individual stores its ID in `NeuronId` and a cluster stores the first ID in its range. Every edge must start at a smaller ID than its destination. Construction validates ranges and endpoints before creating entities, and preserves the supplied order within each incoming range. IDs belong to the graph, independent of the ECS entity or cluster that hosts the neuron. Future builders can regroup consecutive IDs without rewriting connections. Runtime migration will need to preserve those IDs and update the layout at a boundary between evaluations.
 
-The caller supplies sensory signals, runs `neural_evaluate`, then reads the outputs. Evaluation walks the brain's existing ordered children, accumulates each indexed edge once and writes the resulting signal in one pass. One brain-owned float array provides signal lookup by ID. All storage is allocated at construction and released by the existing ECS array hooks when the owning entities are deleted. Each caller serializes writes and evaluation for its brain. The shared evaluator uses linear weighted sums. Policies can transform their output scores, as the binary policy does with a sigmoid. [Graph builder](../../src/neurals/ins/brain.c) · [Evaluator](../../src/neurals/fun/evaluate.c)
+The caller supplies sensory signals, runs `neural_evaluate`, then reads the outputs. Evaluation walks the brain's existing ordered children, accumulates each indexed edge once and writes the resulting signal in one pass. One brain-owned float array provides signal lookup by ID. Graph storage is allocated at construction and released by the existing ECS array hooks when the owning entities are deleted. Each caller serializes writes and evaluation for its brain. The shared evaluator uses linear weighted sums. Policies can transform their output scores, as the binary policy does with a sigmoid. [Graph builder](../../src/neurals/ins/brain.c) · [Evaluator](../../src/neurals/fun/evaluate.c)
 
-Brain, cluster and individual neuron properties can be attached as ECS components or tags on the owners that use them. The compact representation keeps only an incoming offset per clustered neuron and a source ID and weight per edge. Future optional biases, activation functions, plasticity or eligibility traces can use separate arrays indexed by local neuron or edge slot on the owners that need them. The current evaluator and policy require no such arrays. A separate debug exporter writes Graphviz DOT from the compiled graph and evaluated signals. [Graph exporter](../../src/neurals/dbg/graph.c)
+Brain, cluster and individual neuron properties can be attached as ECS components or tags on the owners that use them. The compact representation keeps only an incoming offset per clustered neuron and a source ID and weight per edge. Optional properties can use separate components or arrays indexed by local neuron or edge slot on the owners that need them. A separate debug exporter writes Graphviz DOT from the compiled graph and evaluated signals. [Graph exporter](../../src/neurals/dbg/graph.c)
 
 The genetics module still owns the `Genome` byte array and the brain links to it with `GenomeLink`. The binary policy accepts format byte 1 followed by one offset-binary birth-weight byte per sensor in the original order. The decoder copies those weights into each brain's own graph. Immediate reinforcement uses the observation and probability recorded at sampling time and changes only that brain's weights. [Binary policy](../../src/neurals/fun/binary_brain.c)
 
-Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_reward` checks the numeric policy update and private weights, and `neural_avoidance` trains twelve seeded policies in a two-lane simulation. `neural_hybrid` compares mixed and individual graphs with hand-calculated signals, checks weight ownership, and counts allocator calls across repeated evaluations. `neural_cleanup` checks cascading deletion and measures retained heap across repeated cohorts on glibc. [Neural tests](../../src/neurals/tst)
+### Multi-action decisions and delayed credit
 
-### Evaluation and memory benchmark
+1. Set the input signals and call `neural_action_probabilities` with one caller-owned float per output. Outputs compete in ascending neuron ID order. Softmax subtracts the largest finite score before exponentiating and rejects non-finite scores.
+2. Call `neural_sample_action` with those probabilities and a private seed stream. The same weights and seed state produce the same draw. A weight of zero is never sampled.
+3. For a learning decision, call `neural_record_action` with the selected action and the probabilities from that evaluation, before evaluating again. It reuses the saved signals and one brain-local gradient buffer. It seeds each output with `(output == action) - probability` and walks the graph backwards, propagating through both fixed and plastic edges. Hidden and output neurons currently use linear weighted sums.
+4. Call `neural_apply_reward` when an outcome arrives. Each plastic edge accumulates `trace = decay * trace + destination_gradient * source_signal` when a decision is recorded. A reward applies `weight += rate * reward * trace`. Gradients and traces are bounded to ±1,024, reward updates clamp trained weights to ±8, and zero or non-finite rewards leave weights unchanged. Rewards leave traces available for later outcomes. Call `neural_clear_traces` at an episode or task boundary.
+
+Select plastic edges during immediate setup with `neural_enable_plasticity`. It takes a sorted list of edge slots local to the brain or destination cluster. Only those slots get an eligibility trace. The first plastic selection reserves the gradient buffer, and graphs with only fixed edges require no learning arrays. A cluster's learning rate overrides the brain rate for edges into that cluster. Rates are in [0, 1] and default to zero on a brain. Decay is in [0, 1), advances per recorded decision and defaults to zero. Weights, traces and scratch belong to each brain. Inference and learning reuse them without allocating. [Decision functions](../../src/neurals/fun/decision.c) · [Credit and reward](../../src/neurals/fun/learning.c) · [Setup](../../src/neurals/ins/learning.c)
+
+Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_reward` checks the numeric policy update and private weights, and `neural_avoidance` trains twelve seeded policies in a two-lane simulation. `neural_actions` checks stable probabilities and seeded sampling. `neural_credit` checks signed and delayed rewards across clusters and an individual neuron, fixed edges, private weights and allocator calls. `neural_hybrid` compares mixed and individual graphs with hand-calculated signals, checks weight ownership, and counts allocator calls across repeated evaluations. `neural_cleanup` checks cascading deletion and measures retained heap across repeated cohorts on glibc. [Neural tests](../../src/neurals/tst)
+
+### Evaluation and memory benchmarks
 
 The fixture gives each brain 22 neurons and 54 edges. The hybrid layout packs 16 intermediate neurons into two clusters. Both layouts keep four sensory neurons and two outputs as ECS entities. The following measurements use an optimized Linux x86-64 module build on a Ryzen 9 7940HS. Each run times 100 single-threaded sweeps at each population size. Times are medians of three runs per layout. Heap deltas come from glibc and include live ECS and allocator overhead. Graph payload is 800 bytes per hybrid brain and 888 bytes per all-individual brain, including array headers and component values.
 
@@ -32,6 +41,19 @@ zox_extra_dflags=-Dzox_tests bash bsh/build.sh --module neurals --headless --rel
 bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_hybrid
 bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_individual
 ```
+
+The learning benchmark uses the same hybrid graph with 18 of its 54 edges marked plastic. Its 340 bytes of learning data per brain include array headers, sparse traces, learning parameters and gradient scratch. The decision sweep includes inference, softmax and sampling. The full sweep also records the action and applies a reward. Both sweeps recorded zero allocator calls. The table reports median sweep times across three optimized Linux x86-64 runs on the Ryzen 9 7940HS, with 100 sweeps per measurement.
+
+| Brains | Live heap delta with learning | Decision ms/sweep | Decision and learning ms/sweep |
+|---:|---:|---:|---:|
+| 1,000 | 2.36 MiB | 0.314 | 1.052 |
+| 10,000 | 25.52 MiB | 4.592 | 11.640 |
+
+```bash
+bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_learning
+```
+
+In `neural_competing`, a three-action policy sees one of three cues. Each cue has a different correct action. Evaluation using the same 900 seeded trials went from 288 correct decisions (32.0%) to 896 (99.6%) after 1,200 training trials with a separate seed. Evaluation trials leave weights unchanged.
 
 ## What a child inherits
 
@@ -97,9 +119,7 @@ At a fixed simulation interval, read the AI's movement request, target offset in
 
 After the motor and physics have acted, reward progress toward the same target and penalize pushing into an obstacle. Count arrival once. If the target changes, discard the unfinished sample. For example, a villager that tries a sidestep around a wall can earn credit when the next steps bring it closer to home.
 
-As a first learning rule, keep a short decaying trace of how the sampled actions depended on each plastic weight (the gradient of their log probability). A positive outcome raises the probability of those actions in similar conditions. A negative one lowers it. Scale updates by each gene's learning rate and bound the resulting weight changes. Reset traces between tasks. Call the shared evaluator once per gameplay decision.
-
-**Decision and credit calculation.** At decision time, complete the previous action's feedback first. Then evaluate the new observation in topological order, using a weighted sum and tanh for hidden nodes and linear scores for actions. Subtract the largest score before applying softmax. Sample from those probabilities using the individual's random stream. For the sampled action, reverse the graph once, starting each output gradient at `indicator(output == action) - probability[output]`. Multiply through the hidden activation derivatives. For each plastic edge, accumulate `trace = decay * trace + gradient * source_activation`. At the next outcome apply `weight = clamp(weight + learning_rate * reward * trace)`. Deliver the arrival reward before clearing the trace. Both evaluation and the reverse pass visit each edge once per decision.
+Use the shared multi-action policy and eligibility traces. Apply outcomes from previous movement before recording the next decision, and clear traces when the task changes. Deliver the arrival reward before clearing the trace.
 
 ## Proposed ECS components and scheduling
 
@@ -108,7 +128,7 @@ As a first learning rule, keep a short decaying trace of how the sampled actions
 | Genetics, persistent individual | `Genome` (byte array), `IndividualId` (stable realm-local integer) and `LearnedWeights` (sparse array of expanded edge IDs and weight deltas for save/stream). Keep the individual under its realm roster when its body streams out. |
 | Realm population generation | A generation job per participating kind owns `Generation`, a trial cursor and two bounded cohort buffers. Each candidate has fitness, a genome and its private trial state. Keep these temporary buffers off live characters. |
 | NPC | Proposed `Smart` tag and exclusive `IndividualLink`. Reuse `BrainLink`, `MoveDirection` and `FaceDirection`. |
-| Neurals, live brain | Reuse `NeuronId`, `Signal` and the input and output tags. The destination owner already holds the compiled edges in `NeuralConnections`. Add eligibility traces only to the owners that learn, and keep the pending action sample on the brain. Give each weight one writer per decision. |
+| Neurals, live brain | Reuse `NeuronId`, `Signal` and the input and output tags. The destination owner already holds the compiled edges in `NeuralConnections`. Configure eligibility traces on the owners that learn. Keep pending movement outcomes with the gameplay owner. Give each weight one writer per decision. |
 
 1. A realm-stage observer creates generation jobs once the character kinds are ready. A proposed `population_trial_system` advances a bounded number of trial steps per update. `population_breed_system` consumes a fully scored cohort once, swaps buffers and advances its generation. Publish the final cohort once per kind before advancing the realm stage.
 2. A Smart NPC spawn observer resolves `IndividualLink`, decodes the genome, builds the body and publishes `BrainLink` after initialization. Saving or streaming out snapshots the learned deltas while the brain still exists.

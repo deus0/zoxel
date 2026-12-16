@@ -41,6 +41,27 @@ static entity neural_test_brain(ecs* world, byte hybrid) {
     return brain;
 }
 
+// Train one of the three incoming edges on each non-input neuron.
+static entity neural_test_training_brain(ecs* world) {
+    const entity brain = neural_test_brain(world, 1);
+    if (!brain) {
+        return 0;
+    }
+    const ordered_children children = zox_get_ordered_children(world, brain);
+    const int outputs[] = { 0, 3 };
+    const int cluster[] = { 0, 3, 6, 9, 12, 15, 18, 21 };
+    if (!neural_enable_plasticity(world, brain, outputs, 2) ||
+        !neural_enable_plasticity(world, children.value[4], cluster, 8) ||
+        !neural_enable_plasticity(world, children.value[5], cluster, 8) ||
+        !neural_set_learning_rate(world, brain, 0.01f) ||
+        !neural_set_learning_rate(world, children.value[4], 0.005f) ||
+        !neural_set_trace_decay(world, brain, 0.8f)) {
+        zox_delete(brain);
+        return 0;
+    }
+    return brain;
+}
+
 static void neural_cleanup_check(ecs* world) {
     enum { count = 256, rounds = 8 };
     entity brains[count];
@@ -48,7 +69,7 @@ static void neural_cleanup_check(ecs* world) {
     lint peak = 0;
     for (int round = 0; round < rounds; round++) {
         for (int i = 0; i < count; i++) {
-            brains[i] = neural_test_brain(world, 1);
+            brains[i] = neural_test_training_brain(world);
             if (!brains[i]) {
                 zox_tst_check(0, "cleanup fixture failed to spawn");
                 return;
@@ -131,7 +152,53 @@ static void neural_benchmark_sweep(ecs* world, const entity* brains, int count, 
         (long long) heap, neural_test_has_heap ? "glibc" : "unavailable", ms / rounds, ms * 1000 / (rounds * count));
 }
 
-static void neural_benchmark_check(ecs* world, byte hybrid) {
+static int neural_test_credit_bytes(ecs* world, entity owner) {
+    const NeuralTraces* traces = zox_get(owner, NeuralTraces);
+    int bytes = traces ? sizeof(*traces) + traces->length * sizeof(neural_trace) : 0;
+    if (zox_has(owner, NeuralLearningRate)) {
+        bytes += sizeof(NeuralLearningRate);
+    }
+    return bytes;
+}
+
+static void neural_learning_sweep(ecs* world, const entity* brains, int count, lint heap, byte learn) {
+    enum { rounds = 100 };
+    uint seed = 6471;
+    byte valid = 1;
+    const lint before = zox_allocation_count();
+    const double start = get_time_ms();
+    for (int round = 0; round < rounds; round++) {
+        for (int i = 0; i < count; i++) {
+            float probabilities[2];
+            if (!neural_action_probabilities(world, brains[i], probabilities, 2)) {
+                valid = 0;
+                continue;
+            }
+            const int action = neural_sample_action(probabilities, 2, &seed);
+            valid &= action >= 0;
+            if (learn) {
+                valid &= neural_record_action(world, brains[i], probabilities, 2, action);
+                neural_apply_reward(world, brains[i], action ? 0.05f : -0.05f);
+            }
+        }
+    }
+    const double elapsed = get_time_ms() - start;
+    zox_tst_check(valid && zox_allocation_count() == before, "decisions or learning failed or allocated");
+    const entity brain = brains[0];
+    const NeuralGradients* gradients = zox_get(brain, NeuralGradients);
+    int bytes = sizeof(*gradients) + gradients->length * sizeof(float) + sizeof(NeuralTraceDecay) +
+        neural_test_credit_bytes(world, brain);
+    const ordered_children children = zox_get_ordered_children(world, brain);
+    for (int i = 0; i < children.length; i++) {
+        bytes += neural_test_credit_bytes(world, children.value[i]);
+    }
+    zox_log("[tst] learning benchmark %s %i brains, %i bytes learning data/brain, "
+        "heap delta %lld bytes (%s), %.3f ms/sweep",
+        learn ? "decide+learn" : "decide", count, bytes, (long long) heap,
+        neural_test_has_heap ? "glibc" : "unavailable", elapsed / rounds);
+}
+
+static void neural_benchmark_check(ecs* world, byte hybrid, byte learning) {
     enum { limit = 10000 };
     const int sizes[] = { 1000, limit };
     entity* brains = zox_malloc(limit * sizeof(*brains));
@@ -143,7 +210,7 @@ static void neural_benchmark_check(ecs* world, byte hybrid) {
     int spawned = 0;
     for (int s = 0; s < 2; s++) {
         for (; spawned < sizes[s]; spawned++) {
-            brains[spawned] = neural_test_brain(world, hybrid);
+            brains[spawned] = learning ? neural_test_training_brain(world) : neural_test_brain(world, hybrid);
             if (!brains[spawned]) {
                 break;
             }
@@ -152,7 +219,13 @@ static void neural_benchmark_check(ecs* world, byte hybrid) {
         if (spawned != sizes[s]) {
             break;
         }
-        neural_benchmark_sweep(world, brains, spawned, hybrid, neural_test_heap() - before);
+        const lint heap = neural_test_heap() - before;
+        if (learning) {
+            neural_learning_sweep(world, brains, spawned, heap, 0);
+            neural_learning_sweep(world, brains, spawned, heap, 1);
+        } else {
+            neural_benchmark_sweep(world, brains, spawned, hybrid, heap);
+        }
     }
     for (int i = 0; i < spawned; i++) {
         zox_delete(brains[i]);
@@ -161,9 +234,13 @@ static void neural_benchmark_check(ecs* world, byte hybrid) {
 }
 
 static void neural_benchmark_hybrid(ecs* world) {
-    neural_benchmark_check(world, 1);
+    neural_benchmark_check(world, 1, 0);
 }
 
 static void neural_benchmark_individual(ecs* world) {
-    neural_benchmark_check(world, 0);
+    neural_benchmark_check(world, 0, 0);
+}
+
+static void neural_benchmark_learning(ecs* world) {
+    neural_benchmark_check(world, 1, 1);
 }
