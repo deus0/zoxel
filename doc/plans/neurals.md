@@ -2,11 +2,36 @@
 
 When a realm opens for the first time, its Smart NPCs already have ancestors. Realm generation breeds populations across several simulated generations. Each survivor’s DNA string encodes its body shape, neural structure and inherited memories. Those memories are the brain’s initial connection weights. During play, rewards and punishments shape how that individual moves. The existing AI supplies a goal and the brain supplies the character’s stick input. The wider controller refactor stays in the [movement plan](movement.md).
 
-## Implemented learning prototype
+## Implemented hybrid brain
 
-The genetics module owns a `Genome` byte array on a separate entity. A binary-action brain links to that entity with `GenomeLink` and instantiates the existing brain, neuron and connection prefabs. Each connection has its own floating-point `Weight`. The prototype encoding uses format byte 1 followed by one birth-weight byte per sensor. The larger body-and-circuit record format below is a proposal and will need its own version.
+A `Brain` owns individual `Neuron` and compact `NeuralCluster` children. Sensory inputs and outputs use individual ECS entities with `Signal` and role tags. Regulation and other specialized neurons can use the same individual representation and attach their own components. A cluster keeps an array of compact neuron records, each holding the end of its incoming edge range, and an array of weighted connections. Connections into individual neurons live in one array on the brain. Every edge uses an indexed source ID, so the same storage supports individual, cluster-local and cross-cluster connections.
 
-Run `bash bsh/tst.sh neural_reward` for the numeric update and ownership checks, and `bash bsh/tst.sh neural_avoidance` for a seeded population of twelve brains learning a two-lane avoidance task. These exercise immediate reinforcement in simulation. Breeding, delayed credit and the live character motor are later integration steps. [Binary policy](../../src/neurals/fun/binary_brain.c) · [Learning tests](../../src/neurals/tst/_.c)
+The builder assigns dense, zero-based brain-local IDs in feed-forward order. An individual stores its ID in `NeuronId` and a cluster stores the first ID in its range. Every edge must start at a smaller ID than its destination. Construction validates ranges and endpoints before creating entities, and preserves the supplied order within each incoming range. IDs belong to the graph, independent of the ECS entity or cluster that hosts the neuron. Future builders can regroup consecutive IDs without rewriting connections. Runtime migration will need to preserve those IDs and update the layout at a boundary between evaluations.
+
+The caller supplies sensory signals, runs `neural_evaluate`, then reads the outputs. Evaluation walks the brain's existing ordered children, accumulates each indexed edge once and writes the resulting signal in one pass. One brain-owned float array provides signal lookup by ID. All storage is allocated at construction and released by the existing ECS array hooks when the owning entities are deleted. Each caller serializes writes and evaluation for its brain. The shared evaluator uses linear weighted sums. Policies can transform their output scores, as the binary policy does with a sigmoid. [Graph builder](../../src/neurals/ins/brain.c) · [Evaluator](../../src/neurals/fun/evaluate.c)
+
+Brain, cluster and individual neuron properties can be attached as ECS components or tags on the owners that use them. The compact representation keeps only an incoming offset per clustered neuron and a source ID and weight per edge. Future optional biases, activation functions, plasticity or eligibility traces can use separate arrays indexed by local neuron or edge slot on the owners that need them. The current evaluator and policy require no such arrays. A separate debug exporter writes Graphviz DOT from the compiled graph and evaluated signals. [Graph exporter](../../src/neurals/dbg/graph.c)
+
+The genetics module still owns the `Genome` byte array and the brain links to it with `GenomeLink`. The binary policy accepts format byte 1 followed by one offset-binary birth-weight byte per sensor in the original order. The decoder copies those weights into each brain's own graph. Immediate reinforcement uses the observation and probability recorded at sampling time and changes only that brain's weights. [Binary policy](../../src/neurals/fun/binary_brain.c)
+
+Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_reward` checks the numeric policy update and private weights, and `neural_avoidance` trains twelve seeded policies in a two-lane simulation. `neural_hybrid` compares mixed and individual graphs with hand-calculated signals, checks weight ownership, and counts allocator calls across repeated evaluations. `neural_cleanup` checks cascading deletion and measures retained heap across repeated cohorts on glibc. [Neural tests](../../src/neurals/tst)
+
+### Evaluation and memory benchmark
+
+The fixture gives each brain 22 neurons and 54 edges. The hybrid layout packs 16 intermediate neurons into two clusters. Both layouts keep four sensory neurons and two outputs as ECS entities. The following measurements use an optimized Linux x86-64 module build on a Ryzen 9 7940HS. Each run times 100 single-threaded sweeps at each population size. Times are medians of three runs per layout. Heap deltas come from glibc and include live ECS and allocator overhead. Graph payload is 800 bytes per hybrid brain and 888 bytes per all-individual brain, including array headers and component values.
+
+| Brains | Hybrid heap | Individual heap | Hybrid ms/sweep | Individual ms/sweep |
+|---:|---:|---:|---:|---:|
+| 1,000 | 1.96 MiB | 2.76 MiB | 0.201 | 0.358 |
+| 10,000 | 21.08 MiB | 30.75 MiB | 2.691 | 3.946 |
+
+Build and run the benchmark from the repository with the module's headless test binary.
+
+```bash
+zox_extra_dflags=-Dzox_tests bash bsh/build.sh --module neurals --headless --release --logs --out neural_bench
+bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_hybrid
+bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_individual
+```
 
 ## What a child inherits
 
@@ -62,9 +87,9 @@ For initial mutation tuning, give each birth a 1-in-8 chance of moving one param
 
 ## Give each Smart NPC a brain
 
-Introduce the `Smart` tag on participating NPCs. When a Smart NPC is instantiated, create a private `Brain`, parent it to the NPC and point the NPC's existing single-target `BrainLink` relation at it. Make setup idempotent so reactivation retains learned weights. Parent both neurons and connections to the brain so despawning the NPC releases the whole graph. Publish the link once the graph is ready.
+Introduce the `Smart` tag on participating NPCs. When a Smart NPC is instantiated, create a private `Brain`, parent it to the NPC and point the NPC's existing single-target `BrainLink` relation at it. Make setup idempotent so reactivation retains learned weights. Despawning the NPC releases the brain and its neurons, clusters and connection arrays. Publish the link once the graph is ready.
 
-The neurals module already provides brain, neuron and connection prefabs, ordered `BrainInputs` and `BrainOutputs`, and weighted edges in `BrainLinks`. Decode the individual’s DNA and apply its saved lifetime weight changes by gene ID. The texture demo builds a 16-layer graph around a global `local_brain` and feeds random or uniform inputs. Gameplay needs distinct values per input and weights that survive successive decisions. [Neurals module](../../src/neurals/_.c) · [Demo builder](../../src/neurals/fun/build_test_brain.c)
+Decode the individual's DNA into the hybrid layout and apply its saved lifetime weight changes by gene ID. Gameplay supplies distinct values per input and keeps weights across decisions. [Neurals module](../../src/neurals/_.c)
 
 ## Learn from movement in play
 
@@ -72,7 +97,7 @@ At a fixed simulation interval, read the AI's movement request, target offset in
 
 After the motor and physics have acted, reward progress toward the same target and penalize pushing into an obstacle. Count arrival once. If the target changes, discard the unfinished sample. For example, a villager that tries a sidestep around a wall can earn credit when the next steps bring it closer to home.
 
-As a first learning rule, keep a short decaying trace of how the sampled actions depended on each plastic weight (the gradient of their log probability). A positive outcome raises the probability of those actions in similar conditions. A negative one lowers it. Scale updates by each gene's learning rate and bound the resulting weight changes. Reset traces between tasks. Run one evaluator per gameplay brain and exclude its graph from the demo's asynchronous signal propagation. [Neural systems](../../src/neurals/sys/_.c)
+As a first learning rule, keep a short decaying trace of how the sampled actions depended on each plastic weight (the gradient of their log probability). A positive outcome raises the probability of those actions in similar conditions. A negative one lowers it. Scale updates by each gene's learning rate and bound the resulting weight changes. Reset traces between tasks. Call the shared evaluator once per gameplay decision.
 
 **Decision and credit calculation.** At decision time, complete the previous action's feedback first. Then evaluate the new observation in topological order, using a weighted sum and tanh for hidden nodes and linear scores for actions. Subtract the largest score before applying softmax. Sample from those probabilities using the individual's random stream. For the sampled action, reverse the graph once, starting each output gradient at `indicator(output == action) - probability[output]`. Multiply through the hidden activation derivatives. For each plastic edge, accumulate `trace = decay * trace + gradient * source_activation`. At the next outcome apply `weight = clamp(weight + learning_rate * reward * trace)`. Deliver the arrival reward before clearing the trace. Both evaluation and the reverse pass visit each edge once per decision.
 
@@ -83,7 +108,7 @@ As a first learning rule, keep a short decaying trace of how the sampled actions
 | Genetics, persistent individual | `Genome` (byte array), `IndividualId` (stable realm-local integer) and `LearnedWeights` (sparse array of expanded edge IDs and weight deltas for save/stream). Keep the individual under its realm roster when its body streams out. |
 | Realm population generation | A generation job per participating kind owns `Generation`, a trial cursor and two bounded cohort buffers. Each candidate has fitness, a genome and its private trial state. Keep these temporary buffers off live characters. |
 | NPC | Proposed `Smart` tag and exclusive `IndividualLink`. Reuse `BrainLink`, `MoveDirection` and `FaceDirection`. |
-| Neurals, live brain | Reuse `BrainInputs`, `BrainOutputs`, `BrainLinks` and connection `Weight`. Keep compiled edge order, eligibility traces and the pending action sample on the brain. Give each weight one writer per decision. |
+| Neurals, live brain | Reuse `NeuronId`, `Signal` and the input and output tags. The destination owner already holds the compiled edges in `NeuralConnections`. Add eligibility traces only to the owners that learn, and keep the pending action sample on the brain. Give each weight one writer per decision. |
 
 1. A realm-stage observer creates generation jobs once the character kinds are ready. A proposed `population_trial_system` advances a bounded number of trial steps per update. `population_breed_system` consumes a fully scored cohort once, swaps buffers and advances its generation. Publish the final cohort once per kind before advancing the realm stage.
 2. A Smart NPC spawn observer resolves `IndividualLink`, decodes the genome, builds the body and publishes `BrainLink` after initialization. Saving or streaming out snapshots the learned deltas while the brain still exists.
@@ -150,7 +175,7 @@ Start with small harness cases that can run before loading a realm. Use the real
 | `genome_decode` | Golden byte array containing a mirrored limb and a repeated circuit. Assert exact byte length, stable expanded IDs, left/right attachments and quantized weights. Reject a truncated variable-length ID, oversize repeat and cyclic wire without partially spawning anything. |
 | `genome_breed` | Cross two aligned genomes with one novel wire. With learning and mutation disabled, trace every inherited record to a parent. With an eligible weight of 1 learned up to 2, a quarter inheritance yields 1.25 in the child. A fixed edge stays at 1. |
 | `population_evolution` | Run one seed with one and many trial steps per update. Compare final genome bytes and IDs. Use founder and final cohorts on the same held-out layouts to measure fitness, diversity, bytes per individual and expanded graph size. |
-| `neural_reward` | Use a two-action brain with known weights and a forced sampled action. Check its new probability against a hand-computed update for positive, negative and zero reward. Check that a target change discards old credit. |
+| Target change | Extend `neural_reward` when gameplay supplies targets. Check that a target change discards pending credit. |
 | `smart_character_move` | Spawn two Smart NPCs from the same genome. Train one and check independent weights, movement through the motor, and restoration of that individual's weights after streaming and save/load. |
 
 ### Integration checks

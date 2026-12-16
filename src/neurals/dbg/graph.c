@@ -1,0 +1,42 @@
+// Export the current graph for Graphviz. The caller supplies and owns the stream.
+void write_neural_graph(ecs* world, entity brain, FILE* stream) {
+    const NeuralSignals* signals = zox_get(brain, NeuralSignals);
+    if (!signals) {
+        return;
+    }
+    const NeuralConnections* edges = zox_get(brain, NeuralConnections);
+    const ordered_children children = zox_get_ordered_children(world, brain);
+    fprintf(stream, "digraph brain {\n");
+    for (int i = 0; i < children.length; i++) {
+        const entity e = children.value[i];
+        const NeuronId* id = zox_get(e, NeuronId);
+        if (!id) {
+            continue;
+        }
+        const NeuralNeurons* neurons = zox_get(e, NeuralNeurons);
+        const NeuralConnections* cluster_edges = zox_get(e, NeuralConnections);
+        const NeuralIncoming* incoming = zox_get(e, NeuralIncoming);
+        const int count = neurons ? neurons->length : 1;
+        const int2 range = incoming ? incoming->value : (int2) { 0, 0 };
+        if (neurons) {
+            fprintf(stream, "  subgraph cluster_%u {\n", id->value);
+        }
+        for (int j = 0; j < count; j++) {
+            const uint node = id->value + j;
+            fprintf(stream, "  n%u [label=\"%u: %g\"];\n", node, node, signals->value[node]);
+        }
+        if (neurons) {
+            fprintf(stream, "  }\n");
+        }
+        int first = range.x;
+        for (int j = 0; j < count; j++) {
+            const int end = neurons ? neurons->value[j] : range.y;
+            const neural_connection* links = neurons ? cluster_edges->value : edges->value;
+            for (; first < end; first++) {
+                fprintf(stream, "  n%u -> n%u [label=\"%g\"];\n",
+                    links[first].source, id->value + j, links[first].weight);
+            }
+        }
+    }
+    fprintf(stream, "}\n");
+}

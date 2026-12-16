@@ -1,29 +1,30 @@
-static byte neural_prefabs_ready(ecs* world) {
-    return zox_valid(prefab_brain) && zox_valid(prefab_neuron) && zox_valid(prefab_connection);
-}
-
 static void neural_reward_check(ecs* world) {
     const byte dna[] = { 1, 128, 128 };
     const entity genome = spawn_genome(world, dna, sizeof(dna));
     const entity brain = spawn_binary_brain(world, genome);
     const entity sibling = spawn_binary_brain(world, genome);
+    zox_tst_check(brain && sibling, "binary brain creation failed");
+    if (!brain || !sibling) {
+        return;
+    }
     const float sensors[] = { 1, -0.5f };
     const float probability = binary_brain_probability(world, brain, sensors);
     zox_tst_check(probability == 0.5f, "neutral weights should give equal odds");
     binary_brain_reinforce(world, brain, sensors, 1, probability, 1, 0.5f);
-    const BrainLinks* links = zox_get(brain, BrainLinks);
-    const entity edge = links->value[0];
-    zox_tst_check(zox_getv(edge, Weight) == 0.25f &&
-        zox_getv(links->value[1], Weight) == -0.125f, "incorrect policy gradient");
+    const NeuralConnections* edges = zox_get(brain, NeuralConnections);
+    zox_tst_check(edges->value[0].weight == 0.25f &&
+        edges->value[1].weight == -0.125f, "incorrect policy gradient");
+    zox_tst_check(fabsf(binary_brain_probability(world, brain, sensors) - 0.5774954f) < 0.000001f,
+        "policy probability did not use trained weights");
     zox_tst_check(zox_get_link(world, brain, GenomeLink) == genome &&
         zox_get(genome, Genome)->value[1] == 128 &&
         binary_brain_probability(world, sibling, sensors) == 0.5f, "birth weights changed");
     binary_brain_reinforce(world, brain, sensors, 0, 0.5f, 0, 0.5f);
-    zox_tst_check(zox_getv(edge, Weight) == 0.25f, "neutral outcome changed weight");
+    zox_tst_check(edges->value[0].weight == 0.25f, "neutral outcome changed weight");
     binary_brain_reinforce(world, brain, sensors, 1, 0.5f, -1, 0.5f);
-    zox_tst_check(zox_getv(edge, Weight) == 0, "penalty failed to reverse update");
+    zox_tst_check(edges->value[0].weight == 0, "penalty failed to reverse update");
     zox_delete(brain);
-    zox_tst_check(!zox_valid(edge) && zox_valid(genome) && zox_valid(sibling), "brain ownership");
+    zox_tst_check(zox_valid(genome) && zox_valid(sibling), "shared genome ownership");
 }
 
 static void neural_avoidance_check(ecs* world) {
@@ -56,7 +57,21 @@ static void neural_avoidance_check(ecs* world) {
     }
 }
 
+#include "hybrid.c"
+#include "benchmark.c"
+
+static byte neural_ready(ecs* world) {
+    (void) world;
+    return 1;
+}
+
 static void zox_tsts_neurals(void) {
-    zox_tst_add("neural_reward", neural_prefabs_ready, neural_reward_check, 15);
-    zox_tst_add("neural_avoidance", neural_prefabs_ready, neural_avoidance_check, 15);
+    zox_tst_add("neural_reward", neural_ready, neural_reward_check, 15);
+    zox_tst_add("neural_avoidance", neural_ready, neural_avoidance_check, 15);
+    zox_tst_add("neural_hybrid", neural_ready, neural_hybrid_check, 15);
+    zox_tst_add("neural_cleanup", neural_ready, neural_cleanup_check, 15);
+    zox_tst_add("neural_benchmark_hybrid", neural_ready, neural_benchmark_hybrid, 60);
+    zox_tst_add("neural_benchmark_individual", neural_ready, neural_benchmark_individual, 60);
+    zox_tst_set_perf("neural_benchmark_hybrid");
+    zox_tst_set_perf("neural_benchmark_individual");
 }
