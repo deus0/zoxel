@@ -71,6 +71,14 @@ The opt-in policy limits neurons, weighted connections, the interval between add
 
 Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_reward` checks the numeric policy update and private weights, and `neural_avoidance` trains twelve seeded policies in a two-lane simulation. `neural_actions` checks stable probabilities and seeded sampling. `neural_credit` checks signed and delayed rewards across clusters and an individual neuron, fixed edges, private weights and allocator calls. `neural_hybrid` compares mixed and individual graphs with hand-calculated signals, checks weight ownership, and counts allocator calls across repeated evaluations. `neural_recurrence` checks mixed cyclic paths, tick order and saturation. `neural_persistence` checks decay, thresholds, independent state and selective resets. `neural_cleanup` checks cascading deletion of recurrent and learning arrays and measures retained heap on glibc. `neural_modulation`, `neural_modulated_memory` and `neural_modulated_reward` check cross-representation targets, competing signals, isolated state, recurrent modulation and temporary learning rates. `neural_cluster_states`, `neural_budget`, `neural_dormant_memory` and `neural_scheduled_learning` cover adaptive cadence, fairness, held state and delayed credit. `neural_edits`, `neural_pruning`, `neural_growth_seed` and `neural_growth_cleanup` cover edit validation, stable IDs, learned and recurrent state, protected regulators and repeated release of staged buffers. [Neural tests](../../src/neurals/tst)
 
+### Population storage and execution
+
+Connection owners keep contiguous source and weight arrays. Sources, packed-cluster incoming ranges, and compiled memory and modulation settings are immutable after construction. During setup, `neural_share_topology` compares each block with a reference brain and lets matching blocks share one reference-counted allocation. The reference brain may be deleted while other brains continue to use its blocks. Weights, traces, previous activations, learning scratch, schedules and structural growth state stay private.
+
+The forward pass collects action outputs as it visits their ECS neurons. `neural_action_probabilities_batch` evaluates a cohort with a common output count into the caller's existing probability buffer and normalizes its contiguous rows. It preserves brain order and individual schedule and memory ticks. Packed clusters keep adjacent weights and incoming ranges, and a dormant cluster skips the connection lookup and all weighted work. Learning reuses each brain's gradient scratch. Recurrent and plastic state remains optional.
+
+Immediate edge additions and removals inside a packed cluster validate the affected row and replace only that cluster's connection, range and eligibility buffers. Shared buffers stay valid for peers. Delayed edges, node changes, individual connections and splits use the whole-graph transaction because they can change execution slots or snapshots. [Shared storage](../../src/neurals/dat/storage.c) · [Cohort setup](../../src/neurals/fun/share.c) · [Batched decisions](../../src/neurals/fun/decision.c) · [Structural edits](../../src/neurals/fun/edit.c)
+
 ### Evaluation and memory benchmarks
 
 The fixture gives each brain 22 neurons and 54 edges. The hybrid layout packs 16 intermediate neurons into two clusters. Both layouts keep four sensory neurons and two outputs as ECS entities. The following measurements use an optimized Linux x86-64 module build on a Ryzen 9 7940HS. Each run times 100 single-threaded sweeps at each population size. Times are medians of three runs per layout. Heap deltas come from glibc and include live ECS and allocator overhead. Graph payload is 800 bytes per hybrid brain and 888 bytes per all-individual brain, including array headers and component values.
@@ -154,6 +162,32 @@ The structural benchmark uses the same five-neuron task graph and applies one co
 ```bash
 bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_growth_control
 bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_growth
+```
+
+### Population optimization comparison
+
+`neural_benchmark_population` creates a learning cohort of 22-neuron, 54-edge hybrid brains with recurrence, modulation and 18 plastic edges each. The baseline is commit `31baf0fa1` plus the benchmark fixture, using one decision call per brain. The optimized cohort shares immutable topology blocks and uses batched decisions. Inference includes softmax. Learning is timed separately and includes recording an action and applying reward. A separate five-neuron cohort times adding and removing one immediate packed-cluster edge for each brain.
+
+Each cell reports mean, p95 and p99 thread CPU milliseconds per population sweep. The statistics are medians across three paired release runs on one logical CPU of an AMD Ryzen 9 7940HS, with 100 samples per phase in each run. The heap delta uses glibc and includes ECS and allocator overhead after the benchmark's own work buffers are allocated.
+
+| Brains | Live bytes/brain before → after | Phase | Before mean / p95 / p99 | After mean / p95 / p99 |
+|---:|---:|---|---:|---:|
+| 100 | 3379 → 2947 | Inference | 0.0534 / 0.0545 / 0.0549 | 0.0383 / 0.0518 / 0.0603 |
+| | | Learning | 0.1119 / 0.1132 / 0.1136 | 0.0707 / 0.0854 / 0.1180 |
+| | | Add and prune | 0.7189 / 0.8165 / 0.8883 | 0.0281 / 0.0290 / 0.0301 |
+| 1,000 | 2741 → 2266 | Inference | 0.5491 / 0.6149 / 0.6258 | 0.3850 / 0.4246 / 0.4503 |
+| | | Learning | 1.1237 / 1.2234 / 1.2649 | 0.6960 / 0.7795 / 0.8113 |
+| | | Add and prune | 7.3833 / 8.0391 / 8.7321 | 0.3037 / 0.3270 / 0.3365 |
+| 10,000 | 2972 → 2472 | Inference | 7.9803 / 16.2123 / 21.4211 | 5.5618 / 6.4054 / 18.4471 |
+| | | Learning | 13.0242 / 16.9203 / 19.1296 | 8.8726 / 10.5302 / 15.7313 |
+| | | Add and prune | 77.0164 / 85.5350 / 89.9506 | 3.5797 / 6.3295 / 8.0474 |
+
+Inference and learning reported zero allocator calls in both builds. At 10,000 brains the median retained heap change after 100 add/prune sweeps was 304 bytes in the optimized build. The cleanup tests also exercised repeated creation and destruction of shared cohorts and repeated structural edits. The 100-brain inference and learning p99 values rose by about 0.005 ms even though their means fell.
+
+Seeded scores matched in both builds. Competing actions reached 896/900. Recurrent memory reached 512/512 while the memoryless control stayed at 246/512. Contextual modulation reached 507/512 while its control reached 264/512. Selective attention stayed at 506/512 in both modes while skipping 49.5% of weighted inputs. Structural growth reached 511/512 while the fixed topology stayed at 260/512. `neural_shared_buffers` checks that sharing preserves probabilities, learning remains private, edits detach their affected topology and deleting a reference brain leaves peers usable.
+
+```bash
+bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_population
 ```
 
 ## What a child inherits

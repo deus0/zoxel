@@ -119,7 +119,7 @@ static void neural_persistence_check(ecs* world) {
     const lint allocated = zox_allocation_count() - before;
     zox_tst_check(evaluated && packed_reset && cluster_reset && individual_reset && signals[4] == 0 &&
         !zox_getv(individual, Signal) && !allocated, "selective or whole-brain reset failed");
-    zox_tst_check(zox_get(brain, NeuralConnections)->value[1].weight == 3,
+    zox_tst_check(zox_get(brain, NeuralConnections)->weights[1] == 3,
         "reset changed a weight");
 
     zox_setv(input, Signal, FLT_MAX);

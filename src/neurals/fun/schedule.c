@@ -73,7 +73,11 @@ byte neural_schedule_cluster(ecs* world, entity cluster, neural_cluster_policy p
     } else {
         registry->value[i] = slot;
     }
-    NeuralClusterSchedule settings = { .policy = policy, .rank = neural_not_due };
+    NeuralClusterSchedule settings = {
+        .baseline = policy.baseline, .sleep_threshold = policy.sleep_threshold, .wake_threshold = policy.wake_threshold,
+        .active_threshold = policy.active_threshold, .active_period = policy.active_period,
+        .reduced_period = policy.reduced_period, .priority = policy.priority, .rank = neural_not_due,
+    };
     zox_set_ptr(cluster, NeuralClusterSchedule, settings);
     return 1;
 }
@@ -88,16 +92,15 @@ static void neural_reset_cluster_schedule(NeuralClusterSchedule* state) {
 }
 
 static void neural_rank_cluster(NeuralClusterSchedule* state, float attention) {
-    const neural_cluster_policy policy = state->policy;
     state->evaluated = 0;
     state->rank = neural_not_due;
-    if (attention <= policy.sleep_threshold ||
-        (state->activity == neural_cluster_dormant && attention < policy.wake_threshold)) {
+    if (attention <= state->sleep_threshold ||
+        (state->activity == neural_cluster_dormant && attention < state->wake_threshold)) {
         neural_reset_cluster_schedule(state);
         return;
     }
-    const byte activity = attention >= policy.active_threshold ? neural_cluster_active : neural_cluster_reduced;
-    const uint16_t period = activity == neural_cluster_active ? policy.active_period : policy.reduced_period;
+    const byte activity = attention >= state->active_threshold ? neural_cluster_active : neural_cluster_reduced;
+    const uint16_t period = activity == neural_cluster_active ? state->active_period : state->reduced_period;
     if (state->activity == neural_cluster_dormant) {
         state->elapsed = period;
     } else if (state->elapsed < UINT16_MAX) {
@@ -105,7 +108,7 @@ static void neural_rank_cluster(NeuralClusterSchedule* state, float attention) {
     }
     state->activity = activity;
     if (state->elapsed >= period) {
-        state->rank = policy.priority + (byte) (attention * neural_max_priority);
+        state->rank = state->priority + (byte) (attention * neural_max_priority);
     }
 }
 
@@ -145,7 +148,7 @@ static neural_schedule_plan neural_plan_clusters(ecs* world, ordered_children ch
         if (mods) {
             neural_add_modulation(&deltas, mods, previous, 2u * id);
         }
-        neural_rank_cluster(state, neural_mod_value(state->policy.baseline,
+        neural_rank_cluster(state, neural_mod_value(state->baseline,
             deltas.value[neural_mod_attention] + deltas.value[neural_mod_activity], 0, 1));
         if (state->rank != neural_not_due && schedule->budget) {
             ranks[state->rank]++;

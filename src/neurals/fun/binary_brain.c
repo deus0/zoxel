@@ -65,9 +65,9 @@ void binary_brain_reinforce(ecs* world, entity brain, const float* sensors,
         return;
     }
     for (int i = 0; i < edges->length; i++) {
-        neural_connection* edge = &edges->value[i];
-        if (isfinite(sensors[edge->source])) {
-            edge->weight = fmax(-8, fmin(8, edge->weight + update * sensors[edge->source]));
+        const uint source = edges->sources[i];
+        if (isfinite(sensors[source])) {
+            edges->weights[i] = fmax(-8, fmin(8, edges->weights[i] + update * sensors[source]));
         }
     }
 }

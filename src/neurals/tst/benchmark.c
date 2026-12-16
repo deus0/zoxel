@@ -96,7 +96,8 @@ static void neural_cleanup_check(ecs* world) {
                 return;
             }
             const ordered_children cluster_children = zox_get_ordered_children(world, brains[i]);
-            if (!neural_schedule_cluster(world, cluster_children.value[4], neural_test_policy) ||
+            if ((i && !neural_share_topology(world, brains[i], brains[0])) ||
+                !neural_schedule_cluster(world, cluster_children.value[4], neural_test_policy) ||
                 !neural_schedule_cluster(world, cluster_children.value[5], neural_test_policy)) {
                 zox_tst_check(0, "cleanup could not configure scheduling");
                 return;

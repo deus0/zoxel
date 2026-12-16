@@ -1,7 +1,7 @@
-static float neural_sum(const float* signals, const neural_connection* edges, int first, int end) {
+static float neural_sum(const float* signals, const NeuralConnections* edges, int first, int end) {
     float value = 0;
     for (int i = first; i < end; i++) {
-        value += signals[edges[i].source] * edges[i].weight;
+        value += signals[edges->sources[i]] * edges->weights[i];
     }
     return value;
 }
@@ -30,7 +30,13 @@ static int neural_memory_lower_bound(const NeuralMemory* memory, const neural_pr
 }
 
 static float neural_bounded_activation(double value) {
-    return isnan(value) ? 0 : fmax(-neural_activation_limit, fmin(neural_activation_limit, value));
+    if (value > neural_activation_limit) {
+        return neural_activation_limit;
+    }
+    if (value < -neural_activation_limit) {
+        return -neural_activation_limit;
+    }
+    return isnan(value) ? 0 : (float) value;
 }
 
 typedef struct {
@@ -41,7 +47,7 @@ typedef struct {
     int mod_index;
 } neural_activation_pass;
 
-static float neural_activate(const float* signals, const neural_connection* edges, int first, int end,
+static float neural_activate(const float* signals, const NeuralConnections* edges, int first, int end,
     neural_activation_pass* pass, uint neuron, const neural_modulation* cluster)
 {
     const NeuralPrevious* previous = pass->previous;
@@ -50,7 +56,7 @@ static float neural_activate(const float* signals, const neural_connection* edge
     }
     double sum = 0;
     for (int i = first; i < end; i++) {
-        sum += (double) neural_edge_signal(edges[i].source, signals, previous->value) * edges[i].weight;
+        sum += (double) neural_edge_signal(edges->sources[i], signals, previous->value) * edges->weights[i];
     }
     float threshold = 0;
     float persistence = 0;
@@ -70,12 +76,14 @@ static float neural_activate(const float* signals, const neural_connection* edge
     if (pass->mods) {
         neural_modulation deltas = *cluster;
         pass->mod_index = neural_add_modulation_from(&deltas, pass->mods, previous, 2u * neuron + 1, pass->mod_index);
-        sum *= neural_mod_value(1, deltas.value[neural_mod_sensitivity], 0, 4);
-        sum += neural_mod_value(0, deltas.value[neural_mod_excitation],
-            -neural_activation_limit, neural_activation_limit);
-        threshold = neural_mod_value(threshold, deltas.value[neural_mod_threshold], 0, neural_activation_limit);
-        persistence = neural_mod_value(persistence, deltas.value[neural_mod_persistence], 0, 1);
-        activity = neural_mod_value(1, deltas.value[neural_mod_activity], 0, 1);
+        if (deltas.activation) {
+            sum *= neural_mod_value(1, deltas.value[neural_mod_sensitivity], 0, 4);
+            sum += neural_mod_value(0, deltas.value[neural_mod_excitation],
+                -neural_activation_limit, neural_activation_limit);
+            threshold = neural_mod_value(threshold, deltas.value[neural_mod_threshold], 0, neural_activation_limit);
+            persistence = neural_mod_value(persistence, deltas.value[neural_mod_persistence], 0, 1);
+            activity = neural_mod_value(1, deltas.value[neural_mod_activity], 0, 1);
+        }
     }
     if (persistence > 0) {
         const float prior = retained ? retained->value : neural_retained_signal(previous, neuron);
@@ -87,7 +95,7 @@ static float neural_activate(const float* signals, const neural_connection* edge
 
 // Callers write individual inputs before evaluating and read outputs afterwards.
 // The owner serializes input writes, evaluation and learning for each brain.
-byte neural_evaluate(ecs* world, entity brain) {
+static byte neural_evaluate_tick(ecs* world, entity brain, float* outputs, int expected) {
     if (!zox_valid(brain) || !zox_has(brain, Brain)) {
         return 0;
     }
@@ -110,6 +118,7 @@ byte neural_evaluate(ecs* world, entity brain) {
     }
     NeuralGrowth* growth = zox_getm(brain, NeuralGrowth);
     uint next = 0;
+    int output = 0;
     neural_activation_pass pass = { .previous = previous, .memory = memory, .mods = mods };
     for (int i = 0; i < children.length; i++) {
         const entity e = children.value[i];
@@ -120,9 +129,9 @@ byte neural_evaluate(ecs* world, entity brain) {
         if (id != next || next >= (uint) signals->length) {
             return 0;
         }
-        if (zox_has(e, NeuralCluster)) {
-            const NeuralNeurons* neurons = zox_get(e, NeuralNeurons);
-            if (!neurons || (uint) neurons->length > (uint) signals->length - next) {
+        const NeuralNeurons* neurons = zox_get(e, NeuralNeurons);
+        if (neurons) {
+            if ((uint) neurons->length > (uint) signals->length - next) {
                 return 0;
             }
             NeuralClusterSchedule* state = registry ? zox_getm(e, NeuralClusterSchedule) : NULL;
@@ -147,7 +156,7 @@ byte neural_evaluate(ecs* world, entity brain) {
             int first = 0;
             for (int j = 0; j < neurons->length; j++, next++) {
                 const int end = neurons->value[j];
-                signals->value[next] = neural_activate(signals->value, edges->value, first, end,
+                signals->value[next] = neural_activate(signals->value, edges, first, end,
                     &pass, next, &cluster);
                 first = end;
             }
@@ -159,10 +168,16 @@ byte neural_evaluate(ecs* world, entity brain) {
             const NeuralIncoming* incoming = zox_get(e, NeuralIncoming);
             if (incoming) {
                 const neural_modulation ungrouped = { 0 };
-                signal->value = neural_activate(signals->value, individual_edges->value,
+                signal->value = neural_activate(signals->value, individual_edges,
                     incoming->value.x, incoming->value.y, &pass, next, &ungrouped);
             }
             signals->value[next++] = previous && !incoming ? neural_bounded_activation(signal->value) : signal->value;
+            if (outputs && zox_has(e, OutputNeuron)) {
+                if (output < expected) {
+                    outputs[output] = signal->value;
+                }
+                output++;
+            }
         }
     }
     if (next != (uint) signals->length) {
@@ -171,5 +186,9 @@ byte neural_evaluate(ecs* world, entity brain) {
     if (growth) {
         growth->ticks++;
     }
-    return 1;
+    return !outputs || output == expected;
+}
+
+byte neural_evaluate(ecs* world, entity brain) {
+    return neural_evaluate_tick(world, brain, NULL, 0);
 }

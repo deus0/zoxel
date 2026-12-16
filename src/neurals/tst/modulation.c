@@ -38,7 +38,7 @@ static void neural_modulation_check(ecs* world) {
     zox_tst_check(first && second && restores && closed, "signed, competing or timed modulation was incorrect");
     zox_tst_check(independent && !allocated, "twin shared modulation or evaluation allocated");
     zox_tst_check(zox_get(brain, NeuralPrevious)->length == 3 &&
-        zox_get(brain, NeuralConnections)->value[0].weight == 1, "regulation duplicated state or changed a baseline");
+        zox_get(brain, NeuralConnections)->weights[0] == 1, "regulation duplicated state or changed a baseline");
 
     neural_modulator invalid = { 1, neural_mod_cluster_bit | 4, 1, neural_mod_activity };
     zox_tst_check(!spawn_neural_brain_with_modulation(world, groups, 4, ends, 6, edges, 4, NULL, 0, &invalid, 1),
@@ -114,8 +114,8 @@ static void neural_modulated_reward_check(ecs* world) {
     const float gradient = 2 * (1 - probabilities[0]);
     neural_apply_reward(world, brain, 1);
     const lint allocated = zox_allocation_count() - before;
-    zox_tst_check(tick && !allocated && fabsf(outputs->value[0].weight - (1 + 0.5f * gradient)) < 0.000001f &&
-        fabsf(upstream->value[0].weight - (1 + 0.375f * gradient)) < 0.000001f && outputs->value[1].weight == 0,
+    zox_tst_check(tick && !allocated && fabsf(outputs->weights[0] - (1 + 0.5f * gradient)) < 0.000001f &&
+        fabsf(upstream->weights[0] - (1 + 0.375f * gradient)) < 0.000001f && outputs->weights[1] == 0,
         "activation derivative or per-target reward rate was incorrect");
     zox_tst_check(zox_getv(cluster, NeuralLearningRate) == 0.125f &&
         zox_getv(brain, NeuralLearningRate) == 0.25f, "temporary rate altered baseline");

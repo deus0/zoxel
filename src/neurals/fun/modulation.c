@@ -2,6 +2,7 @@
 // target deltas when needed instead of storing mutable effective properties.
 typedef struct {
     double value[neural_mod_property_count];
+    byte activation;
 } neural_modulation;
 
 static int neural_mod_lower_bound(const NeuralModulators* mods, uint target) {
@@ -26,7 +27,9 @@ static int neural_add_modulation_from(neural_modulation* deltas, const NeuralMod
     }
     for (; next < mods->length && mods->value[next].target == target; next++) {
         const neural_modulator mod = mods->value[next];
-        deltas->value[mod.property] += (double) previous->value[mod.source].value * mod.weight;
+        const double contribution = (double) previous->value[mod.source].value * mod.weight;
+        deltas->value[mod.property] += contribution;
+        deltas->activation |= contribution != 0 && mod.property != neural_mod_rate && mod.property != neural_mod_attention;
     }
     return next;
 }
@@ -38,7 +41,8 @@ static void neural_add_modulation(neural_modulation* deltas, const NeuralModulat
 }
 
 static float neural_mod_value(float baseline, double delta, float low, float high) {
-    return delta == 0 ? baseline : fmax(low, fmin(high, baseline + delta));
+    const double value = baseline + delta;
+    return value < low ? low : value < high ? (float) value : high;
 }
 
 static float neural_retained_signal(const NeuralPrevious* previous, uint neuron) {

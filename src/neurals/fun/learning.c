@@ -1,15 +1,15 @@
 // Bound the reverse pass as well as the final update. Accumulate products in
 // double so even large finite signals and fixed weights cannot overflow.
 static float neural_limit_credit(double value) {
-    return fmax(-1024, fmin(1024, value));
+    return value < -1024 ? -1024 : value < 1024 ? (float) value : 1024;
 }
 
-static void neural_backpropagate(const neural_connection* edges, int first, int end,
+static void neural_backpropagate(const NeuralConnections* edges, int first, int end,
     const float* signals, float* gradients, float gradient, const NeuralTraces* traces,
     int* next_trace, float decay, const neural_previous* previous)
 {
     for (int i = end - 1; i >= first; i--) {
-        const neural_connection edge = edges[i];
+        const neural_connection edge = neural_connection_at(edges, i);
         if (*next_trace >= 0 && traces->value[*next_trace].edge == i) {
             neural_trace* trace = &traces->value[(*next_trace)--];
             trace->value = neural_limit_credit((double) decay * trace->value +
@@ -42,9 +42,11 @@ static float neural_activation_gradient(uint id, const float* signals, const flo
     if (mods) {
         neural_modulation deltas = *cluster;
         neural_add_modulation(&deltas, mods, previous, 2u * id + 1);
-        threshold = neural_mod_value(threshold, deltas.value[neural_mod_threshold], 0, neural_activation_limit);
-        slope = neural_mod_value(1, deltas.value[neural_mod_sensitivity], 0, 4) *
-            neural_mod_value(1, deltas.value[neural_mod_activity], 0, 1);
+        if (deltas.activation) {
+            threshold = neural_mod_value(threshold, deltas.value[neural_mod_threshold], 0, neural_activation_limit);
+            slope = neural_mod_value(1, deltas.value[neural_mod_sensitivity], 0, 4) *
+                neural_mod_value(1, deltas.value[neural_mod_activity], 0, 1);
+        }
     }
     const float magnitude = fabsf(signals[id]);
     return magnitude < threshold || magnitude >= neural_activation_limit ? 0
@@ -138,7 +140,7 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
                 const int first = j ? neurons->value[j - 1] : 0;
                 const float gradient = neural_activation_gradient(id + j, signals->value, gradients,
                     previous, memory, &config, mods, &cluster);
-                neural_backpropagate(edges->value, first, neurons->value[j], signals->value,
+                neural_backpropagate(edges, first, neurons->value[j], signals->value,
                     gradients, gradient, cluster_traces, &next_cluster, decay, prior);
             }
         } else {
@@ -147,7 +149,7 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
                 const neural_modulation ungrouped = { 0 };
                 const float gradient = neural_activation_gradient(id, signals->value, gradients,
                     previous, memory, &config, mods, &ungrouped);
-                neural_backpropagate(individual_edges->value, incoming->value.x, incoming->value.y,
+                neural_backpropagate(individual_edges, incoming->value.x, incoming->value.y,
                     signals->value, gradients, gradient, traces, &next_individual, decay, prior);
             }
         }
@@ -162,8 +164,9 @@ static void neural_reward_range(const NeuralConnections* edges, const NeuralTrac
     for (; *next < traces->length && traces->value[*next].edge < end; (*next)++) {
         const neural_trace trace = traces->value[*next];
         if (scale != 0 && trace.value != 0) {
-            neural_connection* edge = &edges->value[trace.edge];
-            edge->weight = fmax(-8, fmin(8, edge->weight + scale * trace.value));
+            float* weight = &edges->weights[trace.edge];
+            const double result = *weight + scale * trace.value;
+            *weight = result < -8 ? -8 : result < 8 ? (float) result : 8;
         }
     }
 }

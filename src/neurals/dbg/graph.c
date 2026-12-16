@@ -34,15 +34,15 @@ void write_neural_graph(ecs* world, entity brain, FILE* stream) {
         int first = range.x;
         for (int j = 0; j < count; j++) {
             const int end = neurons ? neurons->value[j] : range.y;
-            const neural_connection* links = neurons ? cluster_edges->value : edges->value;
+            const NeuralConnections* links = neurons ? cluster_edges : edges;
             for (; first < end; first++) {
-                const uint source = links[first].source;
+                const uint source = links->sources[first];
                 const byte delayed = (source & neural_delayed_bit) != 0;
                 const uint slot = delayed ? previous->value[source & ~neural_delayed_bit].neuron : source;
                 const uint neuron = identities ? identities->value[slot].id : slot;
                 const uint target = identities ? identities->value[first_slot + j].id : first_slot + j;
                 fprintf(stream, "  n%u -> n%u [label=\"%g\"%s];\n",
-                    neuron, target, links[first].weight, delayed ? ", style=dashed" : "");
+                    neuron, target, links->weights[first], delayed ? ", style=dashed" : "");
             }
         }
     }

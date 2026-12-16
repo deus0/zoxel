@@ -1,6 +1,6 @@
 static void neural_mark_sources(const NeuralConnections* edges, uint* slots) {
     for (int i = 0; i < edges->length; i++) {
-        const uint source = edges->value[i].source;
+        const uint source = edges->sources[i];
         if (source & neural_delayed_bit) {
             slots[source & ~neural_delayed_bit] = 1;
         }
@@ -9,9 +9,8 @@ static void neural_mark_sources(const NeuralConnections* edges, uint* slots) {
 
 static void neural_index_sources(const NeuralConnections* edges, const uint* slots) {
     for (int i = 0; i < edges->length; i++) {
-        neural_connection* edge = &edges->value[i];
-        if (edge->source & neural_delayed_bit) {
-            edge->source = neural_delayed_bit | slots[edge->source & ~neural_delayed_bit];
+        if (edges->sources[i] & neural_delayed_bit) {
+            edges->sources[i] = neural_delayed_bit | slots[edges->sources[i] & ~neural_delayed_bit];
         }
     }
 }

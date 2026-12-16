@@ -72,7 +72,7 @@ static byte neural_choose_pruning(ecs* world, entity brain, neural_edit* edit) {
                 destination++;
             }
             const int begin = destination ? neurons->value[destination - 1] : 0;
-            const neural_connection edge = edges->value[trace.edge];
+            const neural_connection edge = neural_connection_at(edges, trace.edge);
             const uint source = neural_source_slot(edge.source, previous) & ~neural_delayed_bit;
             const float strength = fabsf(edge.weight);
             const byte inactive = ids->value[source].activity < 16 || ids->value[first + destination].activity < 16;
@@ -114,7 +114,7 @@ static byte neural_choose_growth(ecs* world, entity brain, NeuralGrowth* growth,
                     continue;
                 }
                 int edge = begin;
-                while (edge < end && edges->value[edge].source != source) {
+                while (edge < end && edges->sources[edge] != source) {
                     edge++;
                 }
                 if (edge == end && seed_next(&growth->seed) % ++candidates == 0) {

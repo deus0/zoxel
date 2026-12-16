@@ -164,7 +164,7 @@ static void neural_dormant_memory_check(ecs* world) {
     valid &= neural_evaluate(world, brain) && signals[2] == 4 && signals[3] == 7 && signals[4] == 8;
     zox_setv(drive, Signal, 0);
     valid &= neural_evaluate(world, brain) && signals[2] == 2 && signals[4] == 6 &&
-        zox_get(cluster, NeuralConnections)->value[0].weight == 1;
+        zox_get(cluster, NeuralConnections)->weights[0] == 1;
     zox_tst_check(valid, "sleep failed to hold recurrent state, discard inputs or preserve downstream memory");
 }
 
@@ -201,8 +201,8 @@ static void neural_scheduled_learning_check(ecs* world) {
         zox_get(fast, NeuralClusterSchedule)->evaluated && !zox_get(slow, NeuralClusterSchedule)->evaluated &&
         neural_record_action(world, brain, probs, 2, 0);
     neural_apply_reward(world, brain, 1);
-    const float fast_weight = zox_get(fast, NeuralConnections)->value[0].weight;
-    const float slow_weight = zox_get(slow, NeuralConnections)->value[0].weight;
+    const float fast_weight = zox_get(fast, NeuralConnections)->weights[0];
+    const float slow_weight = zox_get(slow, NeuralConnections)->weights[0];
     const byte cadence = neural_evaluate(world, brain) && !zox_get(slow, NeuralClusterSchedule)->evaluated &&
         neural_evaluate(world, brain) && zox_get(slow, NeuralClusterSchedule)->evaluated;
     const lint allocated = zox_allocation_count() - before;

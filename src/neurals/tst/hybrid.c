@@ -76,7 +76,7 @@ static void neural_hybrid_check(ecs* world) {
     zox_tst_check(neural_evaluate(world, flat) &&
         !memcmp(zox_get(flat, NeuralSignals)->value, hybrid_signals->value, sizeof(expected)),
         "hybrid and individual layouts produced different signals");
-    zox_get(cluster, NeuralConnections)->value[0].weight = 4;
+    zox_get(cluster, NeuralConnections)->weights[0] = 4;
     zox_tst_check(neural_evaluate(world, brain) && zox_getv(output, Signal) == 25 &&
         neural_evaluate(world, sibling) && zox_getv(sibling_children.value[5], Signal) == 21,
         "cluster weight mutation affected another brain or failed to affect its owner");

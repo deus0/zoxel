@@ -71,8 +71,8 @@ static byte spawn_neural_cluster(ecs* world, entity brain, uint first, int count
     for (int i = 0; i < count; i++) {
         neurons->value[i] = ends[first + i] - edge;
     }
-    if (edge_count) {
-        memcpy(edges->value, connections + edge, edge_count * sizeof(*connections));
+    for (int i = 0; i < edge_count; i++) {
+        neural_initialize_edge(edges, i, connections[edge + i]);
     }
     return 1;
 }
@@ -148,7 +148,7 @@ entity spawn_neural_brain_with_modulation(ecs* world, const neural_group* groups
             const int end = ends[id];
             const int first = next_individual_edge;
             for (; edge < end; edge++) {
-                edges->value[next_individual_edge++] = connections[edge];
+                neural_initialize_edge(edges, next_individual_edge++, connections[edge]);
             }
             zox_setv(e, NeuralIncoming, ((int2) { first, next_individual_edge }));
         }

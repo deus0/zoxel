@@ -26,7 +26,7 @@ static void neural_edits_check(ecs* world) {
         neural_record_action(world, brain, probabilities, 2, 0);
     const float trace = zox_get(brain, NeuralTraces)->value[0].value;
     neural_apply_reward(world, brain, 1);
-    const float weight = zox_get(brain, NeuralConnections)->value[0].weight;
+    const float weight = zox_get(brain, NeuralConnections)->weights[0];
     const neural_edit split = { .kind = neural_split_connection, .cluster = cluster, .destination = 4 };
     const byte split_ok = neural_edit_brain(world, brain, split);
     float value = 0;
@@ -34,7 +34,7 @@ static void neural_edits_check(ecs* world) {
         neural_stable_signal(world, brain, 4, &value) && fabsf(value - 1) < 0.000001f &&
         neural_stable_signal(world, brain, 6, &value) && value == 0 &&
         zox_get(brain, NeuralTraces)->value[0].value == trace &&
-        zox_get(brain, NeuralConnections)->value[0].weight == weight, "split changed stable IDs, signals, weights or traces");
+        zox_get(brain, NeuralConnections)->weights[0] == weight, "split changed stable IDs, signals, weights or traces");
     zox_tst_check(!neural_edit_brain(world, brain, (neural_edit) { .kind = neural_add_neuron, .cluster = cluster }),
         "growth interval accepted another edit on the same tick");
     zox_setv(input, Signal, 0);
@@ -45,7 +45,7 @@ static void neural_edits_check(ecs* world) {
         neural_record_action(world, brain, probabilities, 2, 0);
     neural_apply_reward(world, brain, 1);
     const lint allocated = zox_allocation_count() - before;
-    zox_tst_check(learned && !allocated && zox_get(brain, NeuralConnections)->value[0].weight > weight,
+    zox_tst_check(learned && !allocated && zox_get(brain, NeuralConnections)->weights[0] > weight,
         "edited graph lost memory, scheduled execution, or allocation-free learning");
 
     const neural_edit remove = { .kind = neural_remove_neuron, .destination = 6 };
@@ -194,7 +194,7 @@ static int neural_seeded_edge(ecs* world, uint seed) {
     const byte grew = neural_evaluate(world, brain) && !neural_growth_observe(world, brain, 0.25f) &&
         neural_evaluate(world, brain) && neural_growth_observe(world, brain, 0.25f);
     const NeuralConnections* links = zox_get(children.value[3], NeuralConnections);
-    const int choice = grew && links->length == 2 ? (int) links->value[1].source : -1;
+    const int choice = grew && links->length == 2 ? (int) links->sources[1] : -1;
     zox_delete(brain);
     return choice;
 }

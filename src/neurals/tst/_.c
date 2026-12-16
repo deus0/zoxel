@@ -12,17 +12,17 @@ static void neural_reward_check(ecs* world) {
     zox_tst_check(probability == 0.5f, "neutral weights should give equal odds");
     binary_brain_reinforce(world, brain, sensors, 1, probability, 1, 0.5f);
     const NeuralConnections* edges = zox_get(brain, NeuralConnections);
-    zox_tst_check(edges->value[0].weight == 0.25f &&
-        edges->value[1].weight == -0.125f, "incorrect policy gradient");
+    zox_tst_check(edges->weights[0] == 0.25f &&
+        edges->weights[1] == -0.125f, "incorrect policy gradient");
     zox_tst_check(fabsf(binary_brain_probability(world, brain, sensors) - 0.5774954f) < 0.000001f,
         "policy probability did not use trained weights");
     zox_tst_check(zox_get_link(world, brain, GenomeLink) == genome &&
         zox_get(genome, Genome)->value[1] == 128 &&
         binary_brain_probability(world, sibling, sensors) == 0.5f, "birth weights changed");
     binary_brain_reinforce(world, brain, sensors, 0, 0.5f, 0, 0.5f);
-    zox_tst_check(edges->value[0].weight == 0.25f, "neutral outcome changed weight");
+    zox_tst_check(edges->weights[0] == 0.25f, "neutral outcome changed weight");
     binary_brain_reinforce(world, brain, sensors, 1, 0.5f, -1, 0.5f);
-    zox_tst_check(edges->value[0].weight == 0, "penalty failed to reverse update");
+    zox_tst_check(edges->weights[0] == 0, "penalty failed to reverse update");
     zox_delete(brain);
     zox_tst_check(zox_valid(genome) && zox_valid(sibling), "shared genome ownership");
 }
@@ -65,6 +65,7 @@ static void neural_avoidance_check(ecs* world) {
 #include "benchmark.c"
 #include "attention.c"
 #include "growth.c"
+#include "population.c"
 
 static byte neural_ready(ecs* world) {
     (void) world;
@@ -92,6 +93,7 @@ static void zox_tsts_neurals(void) {
     zox_tst_add("neural_growing_policy", neural_ready, neural_growing_policy_check, 15);
     zox_tst_add("neural_growth_seed", neural_ready, neural_growth_seed_check, 15);
     zox_tst_add("neural_growth_cleanup", neural_ready, neural_growth_cleanup_check, 15);
+    zox_tst_add("neural_shared_buffers", neural_ready, neural_shared_buffers_check, 15);
     zox_tst_add("neural_recurrence", neural_ready, neural_recurrence_check, 15);
     zox_tst_add("neural_persistence", neural_ready, neural_persistence_check, 15);
     zox_tst_add("neural_delayed_cue", neural_ready, neural_delayed_cue_check, 15);
@@ -114,6 +116,8 @@ static void zox_tsts_neurals(void) {
     zox_tst_add("neural_benchmark_growth_control", neural_ready, neural_benchmark_growth_control, 60);
     zox_tst_set_perf("neural_benchmark_growth");
     zox_tst_set_perf("neural_benchmark_growth_control");
+    zox_tst_add("neural_benchmark_population", neural_ready, neural_population_check, 180);
+    zox_tst_set_perf("neural_benchmark_population");
     zox_tst_set_perf("neural_benchmark_hybrid");
     zox_tst_set_perf("neural_benchmark_individual");
 }

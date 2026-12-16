@@ -1,5 +1,6 @@
 //! Brain-local graphs with individual neurons, compact clusters and tick-based feedback.
 #include "dat/graph.c"
+#include "dat/storage.c"
 #include "com/_.c"
 #include "ins/modulation.c"
 #include "ins/memory.c"
@@ -14,6 +15,7 @@
 #include "fun/learning.c"
 #include "fun/edit.c"
 #include "fun/growth.c"
+#include "fun/share.c"
 #include "fun/binary_brain.c"
 #include "dbg/graph.c"
 

@@ -79,23 +79,23 @@ static void neural_credit_check(ecs* world) {
         neural_record_action(world, brain, probs, 3, 1);
     neural_apply_reward(world, brain, 0);
     neural_apply_reward(world, brain, NAN);
-    const byte unchanged = a->value[0].weight == 1 && b->value[0].weight == 1 &&
-        head->value[1].weight == 1;
+    const byte unchanged = a->weights[0] == 1 && b->weights[0] == 1 &&
+        head->weights[1] == 1;
     neural_apply_reward(world, brain, 1);
-    const byte improved = fabsf(a->value[0].weight - (1 + 0.25f * delayed)) < 0.000001f &&
-        fabsf(b->value[0].weight - (1 + 0.75f * delayed)) < 0.000001f &&
-        fabsf(head->value[1].weight - (1 + 0.125f * inherited)) < 0.000001f;
+    const byte improved = fabsf(a->weights[0] - (1 + 0.25f * delayed)) < 0.000001f &&
+        fabsf(b->weights[0] - (1 + 0.75f * delayed)) < 0.000001f &&
+        fabsf(head->weights[1] - (1 + 0.125f * inherited)) < 0.000001f;
     neural_apply_reward(world, brain, -1);
-    const byte reversed = fabsf(a->value[0].weight - 1) < 0.000001f &&
-        fabsf(b->value[0].weight - 1) < 0.000001f;
+    const byte reversed = fabsf(a->weights[0] - 1) < 0.000001f &&
+        fabsf(b->weights[0] - 1) < 0.000001f;
     neural_apply_reward(world, brain, FLT_MAX);
-    const byte clamped = a->value[0].weight == 8 && b->value[0].weight == 8 && head->value[1].weight == 8;
+    const byte clamped = a->weights[0] == 8 && b->weights[0] == 8 && head->weights[1] == 8;
     neural_clear_traces(world, brain);
     neural_apply_reward(world, brain, -FLT_MAX);
     const lint allocated = zox_allocation_count() - before;
     zox_tst_check(recorded && unchanged && improved && reversed, "delayed, zero or signed credit was wrong");
-    zox_tst_check(clamped && a->value[0].weight == 8 && b->value[0].weight == 8, "clamping or trace reset failed");
-    zox_tst_check(head->value[0].weight == 1 && head->value[2].weight == 0 && head->value[3].weight == -1,
+    zox_tst_check(clamped && a->weights[0] == 8 && b->weights[0] == 8, "clamping or trace reset failed");
+    zox_tst_check(head->weights[0] == 1 && head->weights[2] == 0 && head->weights[3] == -1,
         "fixed individual edge changed while transmitting credit");
     zox_tst_check(allocated == 0, "multi-action inference and learning made allocator calls");
     const ordered_children sister = zox_get_ordered_children(world, sibling);
@@ -110,8 +110,8 @@ static void neural_credit_check(ecs* world) {
     zox_tst_check(sister_ready && neural_record_action(world, sibling, probs, 3, 0),
         "sibling failed to learn independently");
     neural_apply_reward(world, sibling, -1);
-    zox_tst_check(zox_get(sister_cluster, NeuralConnections)->value[0].weight < 1 &&
-        a->value[0].weight == 8, "sibling penalty affected the first brain");
+    zox_tst_check(zox_get(sister_cluster, NeuralConnections)->weights[0] < 1 &&
+        a->weights[0] == 8, "sibling penalty affected the first brain");
 }
 
 static int neural_competing_trials(ecs* world, entity brain, int rounds, uint seed, byte training) {

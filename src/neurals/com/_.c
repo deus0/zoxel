@@ -10,19 +10,24 @@ zoxc_uint(NeuralSlot);
 zoxc_float(Signal);
 zoxc_int2(NeuralIncoming);
 zoxc_arrayd(NeuralSignals, float)
-zoxc_arrayd(NeuralNeurons, int)
-zoxc_arrayd(NeuralConnections, neural_connection)
+zoxc_neural_shared(NeuralNeurons, int)
 zoxc_float(NeuralLearningRate);
 zoxc_float(NeuralTraceDecay);
 zoxc_arrayd(NeuralTraces, neural_trace)
 zoxc_arrayd(NeuralGradients, float)
 zoxc_arrayd(NeuralPrevious, neural_previous)
-zoxc_arrayd(NeuralMemory, neural_memory)
-zoxc_arrayd(NeuralModulators, neural_modulator)
+zoxc_neural_shared(NeuralMemory, neural_memory)
+zoxc_neural_shared(NeuralModulators, neural_modulator)
 
 typedef struct {
-    neural_cluster_policy policy;
+    float baseline;
+    float sleep_threshold;
+    float wake_threshold;
+    float active_threshold;
+    uint16_t active_period;
+    uint16_t reduced_period;
     uint16_t elapsed;
+    byte priority;
     byte activity;
     byte rank;
     byte evaluated;
