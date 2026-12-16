@@ -36,8 +36,11 @@ byte neural_softmax(float* values, int count) {
 
 // The caller supplies one slot per output, ordered by neuron ID.
 byte neural_action_probabilities(ecs* world, entity brain, float* probabilities, int count) {
-    return probabilities && count > 0 && neural_evaluate_tick(world, brain, probabilities, count) &&
-        neural_softmax(probabilities, count);
+    if (!probabilities || count <= 0 || !neural_validate_tick(world, brain, count)) {
+        return 0;
+    }
+    neural_evaluate_tick(world, brain, probabilities);
+    return neural_softmax(probabilities, count);
 }
 
 // A cohort with the same output count can reuse its existing probability
@@ -50,9 +53,12 @@ byte neural_action_probabilities_batch(ecs* world, const entity* brains, int pop
         return 0;
     }
     for (int i = 0; i < population; i++) {
-        if (!neural_evaluate_tick(world, brains[i], probabilities + (size_t) i * actions, actions)) {
+        if (!neural_validate_tick(world, brains[i], actions)) {
             return 0;
         }
+    }
+    for (int i = 0; i < population; i++) {
+        neural_evaluate_tick(world, brains[i], probabilities + (size_t) i * actions);
     }
     for (int i = 0; i < population; i++) {
         if (!neural_softmax(probabilities + (size_t) i * actions, actions)) {

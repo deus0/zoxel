@@ -14,7 +14,7 @@ static void neural_population_report(const char* phase, int count, double* times
         times[(99 * samples + 99) / 100 - 1]);
 }
 
-static void neural_population_check(ecs* world) {
+static void neural_population_benchmark(ecs* world, byte nonlinear) {
     enum { limit = 10000, samples = 100 };
     const int sizes[] = { 100, 1000, limit };
     entity* brains = zox_malloc(limit * sizeof(*brains));
@@ -35,7 +35,11 @@ static void neural_population_check(ecs* world) {
                 valid = 0;
                 break;
             }
-            if (count && !neural_share_topology(world, brains[count], brains[0])) {
+            const neural_activation settings[] = {
+                { 7, 0.15f, neural_activation_tanh }, { 16, -0.1f, neural_activation_relu },
+            };
+            if ((nonlinear && !neural_set_activations(world, brains[count], settings, 2)) ||
+                (count && !neural_share_topology(world, brains[count], brains[0]))) {
                 zox_delete(brains[count]);
                 valid = 0;
                 break;
@@ -69,7 +73,7 @@ static void neural_population_check(ecs* world) {
         zox_delete(brains[i]);
     }
     count = 0;
-    for (int s = 0; s < 3 && valid; s++) {
+    for (int s = 0; s < 3 && valid && !nonlinear; s++) {
         for (; count < sizes[s]; count++) {
             brains[count] = neural_growth_fixture(world, 1);
             if (!brains[count]) {
@@ -106,6 +110,14 @@ static void neural_population_check(ecs* world) {
     zox_free(probabilities);
     zox_free(brains);
     zox_tst_check(valid, "population workload failed");
+}
+
+static void neural_population_check(ecs* world) {
+    neural_population_benchmark(world, 0);
+}
+
+static void neural_population_nonlinear_check(ecs* world) {
+    neural_population_benchmark(world, 1);
 }
 
 static void neural_shared_buffers_check(ecs* world) {

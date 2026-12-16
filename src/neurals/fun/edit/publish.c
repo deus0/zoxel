@@ -86,6 +86,7 @@ static void neural_publish_edit(ecs* world, entity brain, entity staged, neural_
     neural_transfer_array(brain, staged, NeuralPrevious);
     neural_transfer_array(brain, staged, NeuralMemory);
     neural_transfer_array(brain, staged, NeuralModulators);
+    neural_transfer_array(brain, staged, NeuralActivations);
     neural_transfer_array(brain, staged, NeuralTraces);
     neural_transfer_array(brain, staged, NeuralGradients);
 #undef neural_transfer_array

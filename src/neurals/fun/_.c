@@ -1,5 +1,6 @@
 #include "modulation.c"
 #include "identity.c"
+#include "activation.c"
 #include "schedule.c"
 #include "evaluate.c"
 #include "reset.c"

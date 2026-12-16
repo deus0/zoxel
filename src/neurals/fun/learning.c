@@ -25,11 +25,8 @@ static void neural_backpropagate(const NeuralConnections* edges, int first, int 
 // activations are treated as inputs to this tick, including persistence.
 static float neural_activation_gradient(uint id, const float* signals, const float* gradients,
     const NeuralPrevious* previous, const NeuralMemory* memory, int* config,
-    const NeuralModulators* mods, const neural_modulation* cluster)
+    const NeuralModulators* mods, const neural_modulation* cluster, const NeuralActivations* activations)
 {
-    if (!previous) {
-        return gradients[id];
-    }
     float threshold = 0;
     if (*config >= 0) {
         const neural_memory settings = memory->value[*config];
@@ -48,9 +45,16 @@ static float neural_activation_gradient(uint id, const float* signals, const flo
                 neural_mod_value(1, deltas.value[neural_mod_activity], 0, 1);
         }
     }
-    const float magnitude = fabsf(signals[id]);
-    return magnitude < threshold || magnitude >= neural_activation_limit ? 0
-        : neural_limit_credit((double) slope * gradients[id]);
+    const float value = signals[id];
+    const float magnitude = fabsf(value);
+    if (magnitude < threshold || magnitude >= neural_activation_limit) {
+        return 0;
+    }
+    const neural_activation* setting = neural_activation_at(activations, id);
+    if (setting) {
+        slope *= neural_nonlinearity_slope(value, setting->kind);
+    }
+    return neural_limit_credit((double) slope * gradients[id]);
 }
 
 // Record the chosen action immediately after a successful probability pass.
@@ -102,6 +106,7 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
         return 0;
     }
     const NeuralSchedule* schedule = zox_get(brain, NeuralSchedule);
+    const NeuralActivations* activations = zox_get(brain, NeuralActivations);
     const NeuralPrevious* previous = zox_get(brain, NeuralPrevious);
     const NeuralMemory* memory = zox_get(brain, NeuralMemory);
     const NeuralModulators* mods = previous ? zox_get(brain, NeuralModulators) : NULL;
@@ -139,7 +144,7 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
             for (int j = neurons->length - 1; j >= 0; j--) {
                 const int first = j ? neurons->value[j - 1] : 0;
                 const float gradient = neural_activation_gradient(id + j, signals->value, gradients,
-                    previous, memory, &config, mods, &cluster);
+                    previous, memory, &config, mods, &cluster, activations);
                 neural_backpropagate(edges, first, neurons->value[j], signals->value,
                     gradients, gradient, cluster_traces, &next_cluster, decay, prior);
             }
@@ -148,7 +153,7 @@ byte neural_record_action(ecs* world, entity brain, const float* probabilities, 
             if (incoming) {
                 const neural_modulation ungrouped = { 0 };
                 const float gradient = neural_activation_gradient(id, signals->value, gradients,
-                    previous, memory, &config, mods, &ungrouped);
+                    previous, memory, &config, mods, &ungrouped, activations);
                 neural_backpropagate(individual_edges, incoming->value.x, incoming->value.y,
                     signals->value, gradients, gradient, traces, &next_individual, decay, prior);
             }

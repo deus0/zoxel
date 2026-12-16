@@ -23,7 +23,7 @@ entity spawn_binary_brain(ecs* world, entity genome_entity) {
     return brain;
 }
 
-// Probability of action 1. Both actions share the same linear score.
+// Probability of action 1 from the shared graph's single output.
 float binary_brain_probability(ecs* world, entity brain, const float* sensors) {
     if (!zox_valid(brain) || !zox_has(brain, BinaryBrain) || !sensors) {
         return 0.5f;
@@ -34,20 +34,20 @@ float binary_brain_probability(ecs* world, entity brain, const float* sensors) {
     }
     const int count = edges->length;
     const ordered_children children = zox_get_ordered_children(world, brain);
-    if (children.length != count + 1) {
+    if (children.length != count + 1 || !neural_validate_tick(world, brain, 1)) {
         return 0.5f;
     }
     for (int i = 0; i < count; i++) {
         if (!isfinite(sensors[i])) {
             return 0.5f;
         }
+    }
+    for (int i = 0; i < count; i++) {
         zox_getm(children.value[i], Signal)->value = sensors[i];
     }
-    if (!neural_evaluate(world, brain)) {
-        return 0.5f;
-    }
-    const float score = zox_getv(children.value[count], Signal);
-    return isnan(score) ? 0.5f : 1.0f / (1.0f + expf(-score));
+    float score;
+    neural_evaluate_tick(world, brain, &score);
+    return 1.0f / (1.0f + expf(-score));
 }
 
 // Credit uses the observation and probability at sampling time.
@@ -61,13 +61,29 @@ void binary_brain_reinforce(ecs* world, entity brain, const float* sensors,
     }
     const NeuralConnections* edges = zox_get(brain, NeuralConnections);
     const double update = (double) rate * reward * (action - probability);
-    if (!edges || update == 0) {
+    if (!edges || update == 0 || (uint) edges->length > 255) {
+        return;
+    }
+    float bounded[255];
+    for (int i = 0; i < edges->length; i++) {
+        if (!isfinite(sensors[i])) {
+            return;
+        }
+        bounded[i] = neural_bounded_activation(sensors[i]);
+    }
+    const neural_activation* setting = neural_activation_at(zox_get(brain, NeuralActivations), edges->length);
+    const float linear = neural_bounded_activation(neural_sum(bounded, edges, 0, edges->length) +
+        (setting ? setting->bias : 0));
+    if (fabsf(linear) >= neural_activation_limit) {
+        return;
+    }
+    const double slope = setting
+        ? neural_nonlinearity_slope(neural_nonlinearity(linear, setting->kind), setting->kind) : 1;
+    const double credit = update * slope;
+    if (credit == 0) {
         return;
     }
     for (int i = 0; i < edges->length; i++) {
-        const uint source = edges->sources[i];
-        if (isfinite(sensors[source])) {
-            edges->weights[i] = fmax(-8, fmin(8, edges->weights[i] + update * sensors[source]));
-        }
+        edges->weights[i] = fmax(-8, fmin(8, edges->weights[i] + credit * bounded[edges->sources[i]]));
     }
 }

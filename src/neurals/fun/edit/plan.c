@@ -195,7 +195,8 @@ static size_t neural_edit_budget(ecs* world, entity brain, int nodes, int edges)
     const NeuralMemory* memory = zox_get(brain, NeuralMemory);
     const NeuralModulators* mods = zox_get(brain, NeuralModulators);
     // Conservative upper bound for graph-owned data, old and new buffers,
-    // construction descriptors, alignment and per-owner array headers.
+    // construction descriptors, sparse activation settings (at most one per
+    // neuron), alignment and per-owner array headers.
     return 1024 + (size_t) nodes * 256 + (size_t) edges * 128 +
         (size_t) (memory ? memory->length : 0) * 128 + (size_t) (mods ? mods->length : 0) * 128;
 }

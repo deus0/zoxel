@@ -108,3 +108,16 @@ typedef struct {
     uint id;
     byte activity;
 } neural_identity;
+
+typedef enum {
+    neural_activation_linear,
+    neural_activation_relu,
+    neural_activation_tanh,
+} neural_activation_kind;
+
+// Sparse by neuron. Setup names stable IDs, compiled settings use slots.
+typedef struct {
+    uint neuron;
+    float bias;
+    neural_activation_kind kind;
+} neural_activation;

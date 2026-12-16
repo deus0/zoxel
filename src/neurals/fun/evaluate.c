@@ -1,9 +1,17 @@
-static float neural_sum(const float* signals, const NeuralConnections* edges, int first, int end) {
+static double neural_sum(const float* signals, const NeuralConnections* edges, int first, int end) {
     float value = 0;
     for (int i = first; i < end; i++) {
         value += signals[edges->sources[i]] * edges->weights[i];
     }
-    return value;
+    if (isfinite(value)) {
+        return value;
+    }
+    // Keep the ordinary float sum and recover cancellation after overflow.
+    double wide = 0;
+    for (int i = first; i < end; i++) {
+        wide += (double) signals[edges->sources[i]] * edges->weights[i];
+    }
+    return wide;
 }
 
 static float neural_edge_signal(uint source, const float* signals, const neural_previous* previous) {
@@ -43,6 +51,7 @@ typedef struct {
     const NeuralPrevious* previous;
     const NeuralMemory* memory;
     const NeuralModulators* mods;
+    const NeuralActivations* activations;
     int memory_index;
     int mod_index;
 } neural_activation_pass;
@@ -51,13 +60,21 @@ static float neural_activate(const float* signals, const NeuralConnections* edge
     neural_activation_pass* pass, uint neuron, const neural_modulation* cluster)
 {
     const NeuralPrevious* previous = pass->previous;
+    if (!previous && !pass->activations) {
+        return neural_bounded_activation(neural_sum(signals, edges, first, end));
+    }
+    const neural_activation* setting = neural_activation_at(pass->activations, neuron);
+    const neural_activation_kind kind = setting ? setting->kind : neural_activation_linear;
+    const double bias = setting ? setting->bias : 0;
     if (!previous) {
-        return neural_sum(signals, edges, first, end);
+        const float linear = neural_bounded_activation(neural_sum(signals, edges, first, end) + bias);
+        return neural_nonlinearity(linear, kind);
     }
     double sum = 0;
     for (int i = first; i < end; i++) {
         sum += (double) neural_edge_signal(edges->sources[i], signals, previous->value) * edges->weights[i];
     }
+    sum += bias;
     float threshold = 0;
     float persistence = 0;
     const neural_previous* retained = NULL;
@@ -89,21 +106,59 @@ static float neural_activate(const float* signals, const NeuralConnections* edge
         const float prior = retained ? retained->value : neural_retained_signal(previous, neuron);
         sum += (double) persistence * prior;
     }
-    const float activation = neural_bounded_activation(activity * sum);
+    const float activation = neural_nonlinearity(neural_bounded_activation(activity * sum), kind);
     return fabsf(activation) < threshold ? 0 : activation;
 }
 
-// Callers write individual inputs before evaluating and read outputs afterwards.
-// The owner serializes input writes, evaluation and learning for each brain.
-static byte neural_evaluate_tick(ecs* world, entity brain, float* outputs, int expected) {
+// Validate the ordered layout before snapshots or scheduling can advance.
+static byte neural_validate_tick(ecs* world, entity brain, int expected) {
     if (!zox_valid(brain) || !zox_has(brain, Brain)) {
         return 0;
     }
+    const NeuralSignals* signals = zox_get(brain, NeuralSignals);
+    if (!signals || signals->length <= 0 || !zox_has(brain, NeuralConnections) ||
+        (zox_has(brain, NeuralScheduledClusters) && !zox_has(brain, NeuralSchedule))) {
+        return 0;
+    }
+    const ordered_children children = zox_get_ordered_children(world, brain);
+    const byte edited = zox_has(brain, NeuralGrowth);
+    uint next = 0;
+    int outputs = 0;
+    for (int i = 0; i < children.length; i++) {
+        const entity e = children.value[i];
+        const uint id = neural_child_slot(world, e, edited);
+        if (id == UINT_MAX) {
+            continue;
+        }
+        if (id != next || next >= (uint) signals->length) {
+            return 0;
+        }
+        const NeuralNeurons* neurons = zox_get(e, NeuralNeurons);
+        if (neurons) {
+            if (neurons->length <= 0 || (uint) neurons->length > (uint) signals->length - next ||
+                !zox_has(e, NeuralConnections)) {
+                return 0;
+            }
+            next += neurons->length;
+        } else {
+            if (!zox_has(e, Signal) || (!zox_has(e, InputNeuron) && !zox_has(e, NeuralIncoming))) {
+                return 0;
+            }
+            outputs += expected && zox_has(e, OutputNeuron);
+            next++;
+        }
+    }
+    return next == (uint) signals->length && outputs == expected;
+}
+
+// The owner serializes validation, writes, evaluation and learning.
+static void neural_evaluate_tick(ecs* world, entity brain, float* outputs) {
     const NeuralSignals* signals = zox_get(brain, NeuralSignals);
     const NeuralConnections* individual_edges = zox_get(brain, NeuralConnections);
     const NeuralPrevious* previous = zox_get(brain, NeuralPrevious);
     const NeuralMemory* memory = zox_get(brain, NeuralMemory);
     const NeuralModulators* mods = previous ? zox_get(brain, NeuralModulators) : NULL;
+    const NeuralActivations* activations = zox_get(brain, NeuralActivations);
     if (previous) {
         for (int i = 0; i < previous->length; i++) {
             neural_previous* slot = &previous->value[i];
@@ -119,21 +174,15 @@ static byte neural_evaluate_tick(ecs* world, entity brain, float* outputs, int e
     NeuralGrowth* growth = zox_getm(brain, NeuralGrowth);
     uint next = 0;
     int output = 0;
-    neural_activation_pass pass = { .previous = previous, .memory = memory, .mods = mods };
+    neural_activation_pass pass = { .previous = previous, .memory = memory, .mods = mods, .activations = activations };
     for (int i = 0; i < children.length; i++) {
         const entity e = children.value[i];
         const uint id = neural_child_slot(world, e, growth != NULL);
         if (id == UINT_MAX) {
             continue;
         }
-        if (id != next || next >= (uint) signals->length) {
-            return 0;
-        }
         const NeuralNeurons* neurons = zox_get(e, NeuralNeurons);
         if (neurons) {
-            if ((uint) neurons->length > (uint) signals->length - next) {
-                return 0;
-            }
             NeuralClusterSchedule* state = registry ? zox_getm(e, NeuralClusterSchedule) : NULL;
             if (state && !neural_run_cluster(e, state, &plan)) {
                 next += neurons->length;
@@ -146,9 +195,6 @@ static byte neural_evaluate_tick(ecs* world, entity brain, float* outputs, int e
                 continue;
             }
             const NeuralConnections* edges = zox_get(e, NeuralConnections);
-            if (!edges) {
-                return 0;
-            }
             neural_modulation cluster = { 0 };
             if (mods) {
                 pass.mod_index = neural_add_modulation_from(&cluster, mods, previous, 2u * next, pass.mod_index);
@@ -162,33 +208,27 @@ static byte neural_evaluate_tick(ecs* world, entity brain, float* outputs, int e
             }
         } else {
             Signal* signal = zox_getm(e, Signal);
-            if (!signal) {
-                return 0;
-            }
             const NeuralIncoming* incoming = zox_get(e, NeuralIncoming);
             if (incoming) {
                 const neural_modulation ungrouped = { 0 };
                 signal->value = neural_activate(signals->value, individual_edges,
                     incoming->value.x, incoming->value.y, &pass, next, &ungrouped);
             }
-            signals->value[next++] = previous && !incoming ? neural_bounded_activation(signal->value) : signal->value;
+            signals->value[next++] = !incoming ? neural_bounded_activation(signal->value) : signal->value;
             if (outputs && zox_has(e, OutputNeuron)) {
-                if (output < expected) {
-                    outputs[output] = signal->value;
-                }
-                output++;
+                outputs[output++] = signal->value;
             }
         }
-    }
-    if (next != (uint) signals->length) {
-        return 0;
     }
     if (growth) {
         growth->ticks++;
     }
-    return !outputs || output == expected;
 }
 
 byte neural_evaluate(ecs* world, entity brain) {
-    return neural_evaluate_tick(world, brain, NULL, 0);
+    if (!neural_validate_tick(world, brain, 0)) {
+        return 0;
+    }
+    neural_evaluate_tick(world, brain, NULL);
+    return 1;
 }

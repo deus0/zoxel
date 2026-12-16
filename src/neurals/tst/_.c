@@ -67,6 +67,7 @@ static void neural_avoidance_check(ecs* world) {
 #include "growth.c"
 #include "population.c"
 #include "setup.c"
+#include "activation.c"
 
 static byte neural_ready(ecs* world) {
     (void) world;
@@ -100,6 +101,12 @@ static void zox_tsts_neurals(void) {
     zox_tst_add("neural_persistence", neural_ready, neural_persistence_check, 15);
     zox_tst_add("neural_delayed_cue", neural_ready, neural_delayed_cue_check, 15);
     zox_tst_add("neural_cleanup", neural_ready, neural_cleanup_check, 15);
+    zox_tst_add("neural_activation_gradient", neural_ready, neural_activation_gradient_check, 15);
+    zox_tst_add("neural_activation_edit", neural_ready, neural_activation_edit_check, 15);
+    zox_tst_add("neural_activation_binary", neural_ready, neural_activation_binary_check, 15);
+    zox_tst_add("neural_numeric", neural_ready, neural_numeric_check, 15);
+    zox_tst_add("neural_invalid_tick", neural_ready, neural_invalid_tick_check, 15);
+    zox_tst_add("neural_xor", neural_ready, neural_xor_check, 15);
     zox_tst_add("neural_benchmark_hybrid", neural_ready, neural_benchmark_hybrid, 60);
     zox_tst_add("neural_benchmark_individual", neural_ready, neural_benchmark_individual, 60);
     zox_tst_add("neural_benchmark_learning", neural_ready, neural_benchmark_learning, 60);
@@ -120,6 +127,8 @@ static void zox_tsts_neurals(void) {
     zox_tst_set_perf("neural_benchmark_growth_control");
     zox_tst_add("neural_benchmark_population", neural_ready, neural_population_check, 180);
     zox_tst_set_perf("neural_benchmark_population");
+    zox_tst_add("neural_benchmark_population_nonlinear", neural_ready, neural_population_nonlinear_check, 180);
+    zox_tst_set_perf("neural_benchmark_population_nonlinear");
     zox_tst_set_perf("neural_benchmark_hybrid");
     zox_tst_set_perf("neural_benchmark_individual");
 }

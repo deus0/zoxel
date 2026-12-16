@@ -8,17 +8,25 @@ A `Brain` owns individual `Neuron` and compact `NeuralCluster` children. Sensory
 
 The builder assigns initial brain-local IDs in feed-forward order. Editable graphs track stable IDs separately from dense evaluation slots. An individual stores its ID in `NeuronId` and a cluster stores the first ID in its range. Immediate edges start at an earlier evaluation slot. Delayed edges can start at any valid neuron. Construction validates ranges and endpoints before creating entities, and preserves the supplied order within each incoming range. IDs belong to the graph, independent of the ECS entity or cluster that hosts the neuron. Future builders can regroup consecutive IDs without rewriting connections. Runtime migration will need to preserve those IDs and update the layout at a boundary between evaluations.
 
-The caller supplies sensory signals, runs `neural_evaluate`, then reads the outputs. Evaluation walks the brain's existing ordered children, accumulates each indexed edge once and writes the resulting signal in feed-forward order. One brain-owned float array provides signal lookup by ID. Graph storage is allocated at construction and released by the existing ECS array hooks when the owning entities are deleted. Each caller serializes writes and evaluation for its brain. The shared evaluator uses linear weighted sums. Policies can transform their output scores, as the binary policy does with a sigmoid. [Graph builder](../../src/neurals/ins/brain.c) · [Evaluator](../../src/neurals/fun/evaluate.c)
+The caller supplies sensory signals, runs `neural_evaluate`, then reads the outputs. Evaluation validates the brain's ordered layout, then accumulates indexed edges and publishes signals in feed-forward order. One brain-owned float array provides signal lookup by ID. Graph storage is allocated at construction and released by the existing ECS array hooks when the owning entities are deleted. Each caller serializes writes and evaluation for its brain. Linear activation is the default. Policies can transform their output scores, as the binary policy does with a sigmoid. [Graph builder](../../src/neurals/ins/brain.c) · [Evaluator](../../src/neurals/fun/evaluate.c)
 
 Brain, cluster and individual neuron properties can be attached as ECS components or tags on the owners that use them. The compact representation keeps only an incoming offset per clustered neuron and a source ID and weight per edge. Optional properties can use separate components or arrays indexed by local neuron or edge slot on the owners that need them. A separate debug exporter writes Graphviz DOT from the compiled graph and evaluated signals. [Graph exporter](../../src/neurals/dbg/graph.c)
 
 The genetics module still owns the `Genome` byte array and the brain links to it with `GenomeLink`. The binary policy accepts format byte 1 followed by one offset-binary birth-weight byte per sensor in the original order. The decoder copies those weights into each brain's own graph. Immediate reinforcement uses the observation and probability recorded at sampling time and changes only that brain's weights. [Binary policy](../../src/neurals/fun/binary_brain.c)
 
+### Bias and nonlinear activation
+
+Use `neural_set_activations` between ticks to assign a fixed bias and linear, ReLU or tanh activation to a computed neuron. Pass stable neuron IDs for editable graphs. Each setting occupies 12 bytes on the measured x86-64 build and lives in a sparse, shareable brain-owned array. The default path needs no activation array. A zero-length call restores the default settings. Evaluate again before recording credit after a change.
+
+The bias joins the weighted sum before sensitivity, excitation, persistence and activity are applied. The evaluator bounds that result to ±1,024, applies the activation and then applies the threshold. It also bounds sensory signals to ±1,024 and maps NaN sensory values to zero. Feed-forward accumulation uses the ordinary float sum and retries in double precision after overflow. Recurrent accumulation uses double precision.
+
+Learning uses the same local derivative for each computed neuron. Linear contributes 1, ReLU contributes 1 on its positive side and 0 elsewhere, and tanh contributes `1 - activation²`. The derivative also includes sensitivity and activity. A closed threshold or saturated preactivation blocks local credit. For tanh, floating-point saturation produces an activation of ±1 and a zero derivative. [Activation setup](../../src/neurals/fun/activation.c) · [Evaluator](../../src/neurals/fun/evaluate.c) · [Learning](../../src/neurals/fun/learning.c)
+
 ### Recurrent connections and neuron memory
 
 One call to `neural_evaluate` advances one tick. `neural_action_probabilities` also advances a tick through that evaluator. Immediate edges read the current tick and delayed edges read a snapshot of the preceding tick, including any previous sensory signals. Set a delayed edge by OR-ing `neural_delayed_bit` into its source ID when building the graph. Delayed edges can close cycles or connect a neuron to itself. DOT exports show those edges as dashed lines.
 
-Supply optional neuron settings to `spawn_neural_brain_with_memory`, sorted by neuron ID. A computed neuron's previous activation contributes `persistence * previous_activation` to its weighted sum. Persistence of 1 retains a signal in the absence of new input. Values below 1 decay by that fraction each tick, and zero disables retention. A threshold clears a computed activation whose magnitude falls below it. The caller continues to supply sensory signals directly. Recurrent and memory-enabled brains clamp routed signals to ±1,024 and treat NaN inputs as zero. Each tick is a single ordered evaluation with one snapshot, so a cycle can carry a signal into another tick while keeping it bounded.
+Supply optional neuron settings to `spawn_neural_brain_with_memory`, sorted by neuron ID. A computed neuron's previous activation contributes `persistence * previous_activation` to its weighted sum. Persistence of 1 retains a signal in the absence of new input. Values below 1 decay by that fraction each tick, and zero disables retention. A threshold clears a computed activation whose magnitude falls below it. The caller continues to supply sensory signals directly. Each tick is a single ordered evaluation with one snapshot, so a cycle can carry a signal into another tick while keeping it bounded.
 
 The builder assigns one snapshot slot per delayed source or persistent neuron, shared when a neuron serves both roles. A neuron with only a threshold requires no snapshot slot. Feed-forward graphs with default activation require no extra arrays. The brain owns the slots by stable ID and each cluster has its own range of neuron IDs. `neural_reset_state` clears the state of a brain, cluster or individual entity. `neural_reset_neuron` also addresses a packed neuron by ID. Resets clear live signals and matching snapshot values. They preserve learned weights, and callers can clear eligibility traces separately for a new task. [Memory setup](../../src/neurals/ins/memory.c) · [State reset](../../src/neurals/fun/reset.c)
 
@@ -54,7 +62,7 @@ Skipping a cluster holds its published activations and freezes its internal memo
 
 1. Set the input signals and call `neural_action_probabilities` with one caller-owned float per output. Outputs compete in ascending neuron ID order. Softmax subtracts the largest finite score before exponentiating and rejects non-finite scores.
 2. Call `neural_sample_action` with those probabilities and a private seed stream. The same weights and seed state produce the same draw. A weight of zero is never sampled.
-3. For a learning decision, call `neural_record_action` with the selected action and the probabilities from that evaluation, before evaluating again. It reuses the saved signals and one brain-local gradient buffer. It seeds each output with `(output == action) - probability` and walks the graph backwards, propagating through both fixed and plastic edges. Hidden and output neurons currently use linear weighted sums.
+3. For a learning decision, call `neural_record_action` with the selected action and the probabilities from that evaluation, before evaluating again. It reuses the saved signals and one brain-local gradient buffer. It seeds each output with `(output == action) - probability` and walks the graph backwards, propagating through both fixed and plastic edges.
 4. Call `neural_apply_reward` when an outcome arrives. Each plastic edge accumulates `trace = decay * trace + destination_gradient * source_signal` when a decision is recorded. A reward applies `weight += rate * reward * trace`. Gradients and traces are bounded to ±1,024, reward updates clamp trained weights to ±8, and zero or non-finite rewards leave weights unchanged. Rewards leave traces available for later outcomes. Call `neural_clear_traces` at an episode or task boundary.
 
 Select plastic edges during immediate setup with `neural_enable_plasticity`. It takes a sorted list of edge slots local to the brain or destination cluster. Only those slots get an eligibility trace. The first plastic selection reserves the gradient buffer, and graphs with only fixed edges require no learning arrays. A cluster's learning rate overrides the brain rate for edges into that cluster. Rates are in [0, 1] and default to zero on a brain. Decay is in [0, 1), advances per recorded decision and defaults to zero. Weights, traces and scratch belong to each brain. Inference and learning reuse them without allocating. [Decision functions](../../src/neurals/fun/decision.c) · [Credit and reward](../../src/neurals/fun/learning.c) · [Setup](../../src/neurals/ins/learning.c)
@@ -65,7 +73,7 @@ For learning on a recurrent graph, a plastic delayed edge uses its saved source 
 
 Enable edits on a hybrid brain with `neural_enable_growth`. The caller owns the synchronization point and invokes `neural_edit_brain` after the current evaluation and reward cycle. Calls from a deferred ECS stage are rejected. Packed neurons can be appended to or removed from an existing cluster. Weighted links can be added to or removed from either representation. An edge address uses the destination's stable ID and incoming ordinal. Additions can refer to a delayed source with `neural_delayed_bit`. Removing a packed neuron removes its incident weighted links. Individual inputs, outputs and specialized neurons stay in place. Packed modulation sources and individually targeted regulatory neurons are protected from deletion.
 
-A split adds a unit-weight link into the inserted neuron and keeps the original weight and trace on the link out. A delayed original keeps its delay on the link in. This preserves the linear path when both parts evaluate together. A split across an independently scheduled or modulated cluster can change activation timing or magnitude. The builder stages and validates the edited graph before transferring ownership. Surviving ECS entities, stable IDs, activations, retained memory, schedules, learned weights and traces carry forward. Packed IDs are never reused. `neural_stable_signal` reads an editable brain by stable ID. The indexed evaluator retains its compact arrays and makes no heap allocations during inference or learning.
+A split adds a unit-weight link into the inserted neuron and keeps the original weight and trace on the link out. A delayed original keeps its delay on the link in. This preserves the linear path when both parts evaluate together. A split across an independently scheduled or modulated cluster can change activation timing or magnitude. The builder stages and validates the edited graph before transferring ownership. Surviving ECS entities, stable IDs, activation settings and signals, retained memory, schedules, learned weights and traces carry forward. Packed IDs are never reused. `neural_stable_signal` reads an editable brain by stable ID. The indexed evaluator retains its compact arrays and makes no heap allocations during inference or learning.
 
 The opt-in policy limits neurons, weighted connections, the interval between additions, and a conservative byte charge for graph-owned payload and transient staging buffers. The byte charge excludes ECS allocator metadata. Activity and performance state is allocated only for opted-in brains. Call `neural_growth_observe` once after a completed decision and reward to sample activation using a byte-sized moving average and to report performance. At most one automatic edit is attempted per configured window. When mean performance stalls below 95%, the brain's own seed stream chooses an active earlier individual source for a new zero-weight plastic link into a cluster. Otherwise the policy can prune a plastic link with low eligibility and either negligible weight or low sampled activity on a weak link. It keeps at least one incoming edge per target and leaves incoming edges on modulatory sources alone. [Edit transaction](../../src/neurals/fun/edit/_.c) · [Growth policy](../../src/neurals/fun/growth.c)
 
@@ -73,9 +81,9 @@ Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_rewar
 
 ### Population storage and execution
 
-Connection owners keep contiguous source and weight arrays. Sources, packed-cluster incoming ranges, and compiled memory and modulation settings are immutable after construction. During setup, `neural_share_topology` compares each block with a reference brain and lets matching blocks share one reference-counted allocation. The reference brain may be deleted while other brains continue to use its blocks. Weights, traces, previous activations, learning scratch, schedules and structural growth state stay private.
+Connection owners keep contiguous source and weight arrays. Sources, packed-cluster incoming ranges, and compiled memory, modulation and activation settings are immutable after construction. During setup, `neural_share_topology` compares each block with a reference brain and lets matching blocks share one reference-counted allocation. The reference brain may be deleted while other brains continue to use its blocks. Weights, traces, previous activations, learning scratch, schedules and structural growth state stay private.
 
-The forward pass collects action outputs as it visits their ECS neurons. `neural_action_probabilities_batch` evaluates a cohort with a common output count into the caller's existing probability buffer and normalizes its contiguous rows. It preserves brain order and individual schedule and memory ticks. Packed clusters keep adjacent weights and incoming ranges, and a dormant cluster skips the connection lookup and all weighted work. Learning reuses each brain's gradient scratch. Recurrent and plastic state remains optional.
+The forward pass collects action outputs as it visits their ECS neurons. `neural_action_probabilities_batch` evaluates a cohort with a common output count into the caller's existing probability buffer and normalizes its contiguous rows. It validates every brain and its output count before advancing any member. A rejected request leaves signals, recurrent snapshots, schedules, growth ticks and the caller’s probability buffer intact. Packed clusters keep adjacent weights and incoming ranges, and a dormant cluster skips the connection lookup and all weighted work. Learning reuses each brain's gradient scratch. Recurrent and plastic state remains optional.
 
 Immediate edge additions and removals inside a packed cluster validate the affected row and replace only that cluster's connection, range and eligibility buffers. Shared buffers stay valid for peers. Delayed edges, node changes, individual connections and splits use the whole-graph transaction because they can change execution slots or snapshots. [Shared storage](../../src/neurals/com/storage.c) · [Cohort setup](../../src/neurals/fun/share.c) · [Batched decisions](../../src/neurals/fun/decision.c) · [Structural edits](../../src/neurals/fun/edit/_.c)
 
@@ -227,6 +235,45 @@ The runtime comparison uses the unchanged population fixture against `25adaeb80`
 Per-run means overlapped. The median p99 rose in all three phases, so the measured gains are in interface size, component layout and setup safety. The isolated Linux test and production builds and the Windows cross-build passed, as did all 26 correctness tests and the existing benchmark checks.
 
 Callers serialize work on each brain and use immediate setup or structural publication between ticks. Whole-graph edits still allocate staged buffers, while steady-state evaluation and learning reuse entity-owned buffers. Shared immutable blocks still require their module-specific lifecycle hooks, and the generated header includes component types and hook declarations. The audit covers isolated headless builds and keeps gameplay integration with the owning module.
+
+### Activation and validation comparison
+
+`neural_xor` trains the two output connections of matched policies for 4,096 sampled actions with seed 6471 and signed reward. Both policies use the same fixed hidden weights and biases. The control uses linear hidden activations and the other policy uses ReLU. Greedy evaluation covers all four input combinations exactly once.
+
+| Policy | Before training | After training | Correct sampled actions during training |
+|---|---:|---:|---:|
+| Linear | 2/4 | 3/4 | 2,565/4,096 |
+| ReLU | 2/4 | 4/4 | 3,476/4,096 |
+
+The activation regressions check a tanh trace against a finite difference, the binary ReLU gate, ownership through sharing and structural edits, and matching saturation and bias after overflow cancellation in both evaluation paths. The invalid-request regression snapshots signals, previous activations, cluster and brain schedules, growth ticks and caller output before attempting rejected calls. The seeded competing-action and delayed-cue tests still reach 896/900 and 512/512 respectively.
+
+Use `neural_benchmark_population` for the default policy and `neural_benchmark_population_nonlinear` for the same modulated, recurrent fixture with two shared activation settings. The comparison uses three interleaved Linux x86-64 release runs per variant on one logical Ryzen 9 7940HS CPU, with 100 timed sweeps per cohort and a baseline built from `f7c30d828`. The figures show medians across runs. Timed inference and learning counted zero allocations in every run.
+
+| Live glibc heap, bytes | Baseline | Default linear | Two shared activation settings |
+|---|---:|---:|---:|
+| 100 brains | 294,720 | 294,608 | 299,968 |
+| 1,000 brains | 2,265,520 | 2,265,376 | 2,285,120 |
+| 10,000 brains | 24,720,608 | 24,720,464 | 24,985,840 |
+
+| CPU ms per 10,000-brain sweep, mean / p95 / p99 | Baseline | Default linear | Two shared activation settings |
+|---|---:|---:|---:|
+| Inference | 5.283 / 7.039 / 13.170 | 7.048 / 9.440 / 14.431 | 7.377 / 9.344 / 15.376 |
+| Learning | 8.554 / 11.879 / 14.558 | 8.957 / 11.213 / 14.933 | 8.967 / 12.312 / 14.780 |
+| Immediate add and prune | 3.816 / 5.578 / 7.178 | 3.749 / 6.353 / 8.027 | — |
+
+At 10,000 brains, the mean inference sweep took 33% longer with the up-front validation in the default policy. The nonlinear fixture used about 26.5 more live heap bytes per brain, including ECS and allocator overhead.
+
+Build and run the two current variants from the repository root.
+
+```bash
+zox_extra_dflags=-Dzox_tests bash bsh/build.sh --module neurals --headless --release --logs --out neural_activation_bench
+(
+    cd bin/neural_activation_bench || exit
+    for test in neural_benchmark_population neural_benchmark_population_nonlinear; do
+        taskset -c 2 ./neural_activation_bench.bin --headless --background --nosaves --tst "$test" || exit
+    done
+)
+```
 
 ## What a child inherits
 

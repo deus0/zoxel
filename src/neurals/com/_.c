@@ -20,6 +20,7 @@ zoxc_arrayd(NeuralGradients, float)
 zoxc_arrayd(NeuralPrevious, neural_previous)
 zoxc_neural_shared(NeuralMemory, neural_memory)
 zoxc_neural_shared(NeuralModulators, neural_modulator)
+zoxc_neural_shared(NeuralActivations, neural_activation)
 
 typedef struct {
     float baseline;
@@ -83,6 +84,7 @@ static void zox_components_neurals(ecs* world) {
     zoxd_arrayd(NeuralPrevious);
     zoxd_arrayd(NeuralMemory);
     zoxd_arrayd(NeuralModulators);
+    zoxd_arrayd(NeuralActivations);
     zoxd(NeuralClusterSchedule);
     zoxd(NeuralSchedule);
     zoxd_arrayd(NeuralScheduledClusters);

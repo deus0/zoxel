@@ -24,6 +24,7 @@ byte neural_share_topology(ecs* world, entity brain, entity reference) {
     neural_share_equal(NeuralConnections, sources, brain, reference);
     neural_share_equal(NeuralMemory, value, brain, reference);
     neural_share_equal(NeuralModulators, value, brain, reference);
+    neural_share_equal(NeuralActivations, value, brain, reference);
     for (int i = 0; i < a.length; i++) {
         neural_share_equal(NeuralNeurons, value, a.value[i], b.value[i]);
         neural_share_equal(NeuralConnections, sources, a.value[i], b.value[i]);

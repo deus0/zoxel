@@ -112,8 +112,32 @@ static entity neural_stage_edit(ecs* world, entity brain, const neural_edit_grap
         }
         b->mods[i] = mod;
     }
-    return spawn_neural_brain_with_modulation(world, b->groups, graph->group_count, b->ends,
+    const entity staged = spawn_neural_brain_with_modulation(world, b->groups, graph->group_count, b->ends,
         b->nodes, b->edges, b->count, b->memory, memory_count, b->mods, mod_count);
+    const NeuralActivations* source = zox_get(brain, NeuralActivations);
+    if (!staged || !source) {
+        return staged;
+    }
+    const int count = source->length - (plan.remove >= 0 && neural_activation_at(source, plan.remove));
+    if (count) {
+        zox_add(staged, NeuralActivations);
+        NeuralActivations* target = zox_getm(staged, NeuralActivations);
+        initialize_NeuralActivations(target, count);
+        if (target->length != count) {
+            zox_delete(staged);
+            return 0;
+        }
+        source = zox_get(brain, NeuralActivations);
+        int next = 0;
+        for (int i = 0; i < source->length; i++) {
+            neural_activation setting = source->value[i];
+            if ((int) setting.neuron != plan.remove) {
+                setting.neuron = neural_remap_slot(plan, setting.neuron);
+                target->value[next++] = setting;
+            }
+        }
+    }
+    return staged;
 }
 
 // Count or copy the traces for this range of the flattened descriptor.
