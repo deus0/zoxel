@@ -6,6 +6,36 @@ static inline byte body_parts_dropped(int roll) {
     return roll < drop_body_parts_two_chance ? 2 : roll < drop_body_part_chance ? 1 : 0;
 }
 
+// A character prefab's death loot entry. A non-fragmenting child keeps the data on the prefab.
+void spawn_character_drop(ecs* world, entity character, entity item, byte chance, byte quantity) {
+    const entity drop = zox_new();
+    zox_set_parent_non_fragment(world, drop, character);
+    zox_set_link(world, drop, ItemLink, item);
+    zox_setv(drop, SpawnChance, chance);
+    zox_setv(drop, Quantity, quantity);
+}
+
+static void character_drop_metadata(ecs* world, entity character, entity realm, entity terrain, float3 position) {
+    const entity meta = zox_get_prefab(world, character);
+    if (!zox_valid(meta)) {
+        return;
+    }
+    iter entries = zox_children(world, meta);
+    while (zox_children_next(entries)) {
+        for (int i = 0; i < entries.count; i++) {
+            const entity entry = entries.entities[i];
+            if (!zox_has(entry, SpawnChance) || !zox_has(entry, Quantity)) {
+                continue;
+            }
+            const entity item = zox_get_link(world, entry, ItemLink);
+            if (zox_valid(item) && zox_rand() % 100 < zox_getv(entry, SpawnChance)) {
+                const entity pickup = spawn_item_world_from_meta(world, realm, terrain, item, position, item_pickup_scale);
+                zox_setv(pickup, Quantity, zox_getv(entry, Quantity));
+            }
+        }
+    }
+}
+
 // NOTE: For now we just drop BlockItems!
 // we should drop from actions too!
 // TODO: Reparent the item to the new world item object
@@ -27,13 +57,15 @@ void character_item_drop_system(iter* it) {
             items,
             capacity,
             zox_id(Item));
+        const entity realm = zox_get_link(world, e, RealmLink);
+        const entity terrain = zox_get_link(world, e, TerrainLink);
+        character_drop_metadata(world, e, realm, terrain, position->value);
         if (!items_length) {
             continue;
         }
         if (dbg_log) {
             zox_log("Character dropping [%i] items", items_length);
         }
-        entity realm = zox_get_link(world, e, RealmLink);
         // its body parts kept aside, a few picked at random to drop (body_parts_dropped)
         entity parts[capacity];
         uint parts_length = 0, kept = 0;
@@ -58,7 +90,7 @@ void character_item_drop_system(iter* it) {
             spawn_item_world(
                 world,
                 realm,
-                zox_get_link(world, e, TerrainLink),
+                terrain,
                 item,
                 position->value,
                 item_pickup_scale);

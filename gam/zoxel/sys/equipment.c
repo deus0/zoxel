@@ -143,6 +143,20 @@ entity spawn_realm_shoes(ecs* world, entity realm, const char* name, lint seed_s
     return shoes;
 }
 
+// The head item is registered on the previous realm step with the body parts.
+static void spawn_realm_chicken_head(ecs* world, entity realm) {
+    const entity head_item = child_named(world, realm, zox_id(Head), "head");
+    const entity head = head_item ? zox_get_link(world, head_item, ModelLink) : 0;
+    const entity chicken = string_hashmap_get(files_hashmap_voxes, new_string_data("chicken"));
+    const entity detail = zox_valid(chicken) ? get_model_vox(world, chicken) : 0;
+    if (!zox_valid(head) || !zox_valid(detail)) {
+        return;
+    }
+    const entity blueprint = spawn_blueprint_chicken_head(world, realm, head, detail);
+    spawn_realm_item_equip_blueprint(world, realm, zox_getv(realm, Seed), zox_getv(head, NodeDepth),
+        "chicken head", zox_slot_hat, blueprint);
+}
+
 // NOTE: Spawns Gear from different vox files
 void equips_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
@@ -152,6 +166,10 @@ void equips_realm_spawn_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(GenerateRealm, state);
+        if (state->value == zox_generate_realm_equips) {
+            spawn_realm_chicken_head(world, e);
+            continue;
+        }
         if (state->value != zox_generate_realm_items) {
             continue;
         }

@@ -191,15 +191,21 @@ void model_wfc_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ModelRun, run);
-        zox_remove(e, GenerateWfc);
         const GraphStack* stack = zox_valid(run->graph) ? zox_get(run->graph, GraphStack) : NULL;
         if (!stack || !run->step || run->step > stack->count) {
+            zox_remove(e, GenerateWfc);
             continue;
         }
         const StackRun s = { world, &stack->steps[run->step - 1], run->values, run->count };
         const entity source = stack_input_link(&s, zox_id(PinSource));
         const byte two = zox_has(s.step->node, ModelWfc2Node);
         const entity detail = two ? stack_input_link(&s, zox_id(PinDetail)) : 0;
+        // Realm equipment can reference a body model whose graph is still running.
+        if (two && source != e && detail != e && zox_valid(source) && zox_valid(detail) &&
+            (zox_has(source, Generating) || zox_has(detail, Generating))) {
+            continue;
+        }
+        zox_remove(e, GenerateWfc);
         if (two && (!zox_valid(detail) || !zox_has(detail, VoxelNode) || detail == e || source == e)) {
             zox_logw("[wfc2] model [%s] needs two source models", zox_sys_e_name);
         } else if (!zox_valid(source) || !zox_has(source, VoxelNode) || !zox_has(e, VoxelNode)) {
