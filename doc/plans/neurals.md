@@ -22,6 +22,23 @@ Supply optional neuron settings to `spawn_neural_brain_with_memory`, sorted by n
 
 The builder assigns one snapshot slot per delayed source or persistent neuron, shared when a neuron serves both roles. A neuron with only a threshold requires no snapshot slot. Feed-forward graphs with default activation require no extra arrays. The brain owns the slots by stable ID and each cluster has its own range of neuron IDs. `neural_reset_state` clears the state of a brain, cluster or individual entity. `neural_reset_neuron` also addresses a packed neuron by ID. Resets clear live signals and matching snapshot values. They preserve learned weights, and callers can clear eligibility traces separately for a new task. [Memory setup](../../src/neurals/ins/memory.c) · [State reset](../../src/neurals/fun/reset.c)
 
+### Neural regulation
+
+Build optional modulatory connections with `spawn_neural_brain_with_modulation`. A connection names a source neuron ID, a property, a signed weight and a target. Use a stable neuron ID for an individual or packed neuron. For a cluster, use its first neuron ID with `neural_mod_cluster_bit`. Cluster properties apply to each packed neuron in the range, and each neuron can also receive its own modulators. Input signals are supplied by the caller and can act as sources. The DOT exporter draws modulatory connections as dotted lines.
+
+Modulators always read the previous-tick snapshot, regardless of the source and target's order. Each contributes `previous_source_signal * weight` to its property. Contributions sum in a fixed order. Cluster and neuron contributions combine before clamping the effective property. Activation, gradient recording and reward all use the same snapshot for the decision, so a regulator can be recurrent without creating a same-tick feedback loop.
+
+| Property | Baseline and bounds |
+|---|---|
+| Activation sensitivity | Gain on the incoming weighted sum, with baseline 1 and bounds [0, 4] |
+| Excitation and inhibition | Signed offset added to the weighted sum, with baseline 0 and bounds [−1,024, 1,024] |
+| Activation threshold | Existing deadband around zero, with bounds [0, 1,024] |
+| Persistence and decay | Existing retained fraction of the previous activation, with bounds [0, 1] |
+| Activity | Gain on the full activation, including excitation and retained state, with baseline 1 and bounds [0, 1] |
+| Learning rate | The existing brain rate or cluster override for incoming plastic edges, with bounds [0, 1] |
+
+The graph stores only the modulation connections and any extra snapshot slots needed for their sources or persistence targets. Temporary values are recomputed from that snapshot and leave baseline settings intact. A zero activity gain silences a cluster, and a zero effective learning rate freezes its affected plastic weights for that reward. The reverse pass uses sensitivity and activity in the activation derivative and treats regulatory snapshot values as constants. Apply a decision's reward before advancing or resetting the snapshot if it should use that decision's modulation. Graphs without modulation keep their existing settings and require no modulation array. [Setup](../../src/neurals/ins/modulation.c) · [Runtime modulation](../../src/neurals/fun/modulation.c)
+
 ### Multi-action decisions and delayed credit
 
 1. Set the input signals and call `neural_action_probabilities` with one caller-owned float per output. Outputs compete in ascending neuron ID order. Softmax subtracts the largest finite score before exponentiating and rejects non-finite scores.
@@ -33,7 +50,7 @@ Select plastic edges during immediate setup with `neural_enable_plasticity`. It 
 
 For learning on a recurrent graph, a plastic delayed edge uses its saved source activation in the eligibility trace. Backpropagation is limited to the current tick. The previous-tick snapshot is treated as an input, and saturation or a closed threshold stops the local gradient. Eligibility traces still carry prior decisions forward for later reward.
 
-Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_reward` checks the numeric policy update and private weights, and `neural_avoidance` trains twelve seeded policies in a two-lane simulation. `neural_actions` checks stable probabilities and seeded sampling. `neural_credit` checks signed and delayed rewards across clusters and an individual neuron, fixed edges, private weights and allocator calls. `neural_hybrid` compares mixed and individual graphs with hand-calculated signals, checks weight ownership, and counts allocator calls across repeated evaluations. `neural_recurrence` checks mixed cyclic paths, tick order and saturation. `neural_persistence` checks decay, thresholds, independent state and selective resets. `neural_cleanup` checks cascading deletion of recurrent and learning arrays and measures retained heap on glibc. [Neural tests](../../src/neurals/tst)
+Run `bash bsh/tst.sh all --module neurals` for the isolated suite. `neural_reward` checks the numeric policy update and private weights, and `neural_avoidance` trains twelve seeded policies in a two-lane simulation. `neural_actions` checks stable probabilities and seeded sampling. `neural_credit` checks signed and delayed rewards across clusters and an individual neuron, fixed edges, private weights and allocator calls. `neural_hybrid` compares mixed and individual graphs with hand-calculated signals, checks weight ownership, and counts allocator calls across repeated evaluations. `neural_recurrence` checks mixed cyclic paths, tick order and saturation. `neural_persistence` checks decay, thresholds, independent state and selective resets. `neural_cleanup` checks cascading deletion of recurrent and learning arrays and measures retained heap on glibc. `neural_modulation`, `neural_modulated_memory` and `neural_modulated_reward` check cross-representation targets, competing signals, isolated state, recurrent modulation and temporary learning rates. [Neural tests](../../src/neurals/tst)
 
 ### Evaluation and memory benchmarks
 
@@ -77,6 +94,20 @@ bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural
 ```
 
 In `neural_delayed_cue`, each episode shows a cue, runs one blank tick, then scores an action while the cue is still absent. After 800 seeded training episodes, the recurrent policy improved from 246/512 to 512/512 correct decisions on matched evaluation trials. The equivalent memoryless policy scored 246/512 after the same training schedule.
+
+The modulation benchmark adds five modulatory connections and one snapshot slot to the 22-neuron recurrent fixture with learning enabled. This adds 112 bytes of graph payload per brain, including the array header. Both layouts use 340 bytes of learning payload. The table gives median thread CPU time over five paired optimized Linux x86-64 runs on the Ryzen 9 7940HS. Each measurement averages 100 sweeps on one logical CPU. Decision sweeps include softmax and sampling. Full sweeps also record the decision and apply a reward. Both paths recorded zero allocator calls.
+
+| Brains | Unregulated heap | Regulated heap | Unregulated decision ms | Regulated decision ms | Unregulated full ms | Regulated full ms |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1,000 | 2.50 MiB | 2.61 MiB | 0.413 | 0.584 | 1.275 | 1.704 |
+| 10,000 | 27.05 MiB | 28.35 MiB | 6.316 | 8.387 | 16.064 | 20.103 |
+
+```bash
+bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_regulation_control
+bin/neural_bench/neural_bench.bin --headless --background --nosaves --tst neural_benchmark_modulation
+```
+
+In `neural_context`, a brief context signal selects which cluster can respond to an otherwise identical drive signal. By decision time both policies receive the same input values in either context. Both layouts get the same seeded training and evaluation schedule. The regulated policy reaches 478/512 correct decisions after 64 training trials and 507/512 after 512. The unregulated control scores 249/512 and 264/512 at the same checkpoints. Both start at 239/512.
 
 ## What a child inherits
 

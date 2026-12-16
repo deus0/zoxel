@@ -78,10 +78,13 @@ static byte spawn_neural_cluster(ecs* world, entity brain, uint first, int count
 }
 
 // Call during immediate ECS setup. The descriptors are copied into owned arrays.
-entity spawn_neural_brain_with_memory(ecs* world, const neural_group* groups, int group_count,
+entity spawn_neural_brain_with_modulation(ecs* world, const neural_group* groups, int group_count,
     const int* ends, int neuron_count, const neural_connection* connections, int connection_count,
-    const neural_memory* memory, int memory_count)
+    const neural_memory* memory, int memory_count, const neural_modulator* mods, int mod_count)
 {
+    if (mod_count < 0 || (mod_count && !mods)) {
+        return 0;
+    }
     byte needs_previous;
     if (!neural_graph_valid(groups, group_count, ends, neuron_count, connections, connection_count,
         memory, memory_count, &needs_previous)) {
@@ -150,11 +153,20 @@ entity spawn_neural_brain_with_memory(ecs* world, const neural_group* groups, in
             zox_setv(e, NeuralIncoming, ((int2) { first, next_individual_edge }));
         }
     }
-    if (needs_previous && !neural_compile_memory(world, brain, neuron_count, memory, memory_count)) {
+    if ((needs_previous || mod_count) &&
+        !neural_compile_memory(world, brain, neuron_count, memory, memory_count, mods, mod_count)) {
         zox_delete(brain);
         return 0;
     }
     return brain;
+}
+
+entity spawn_neural_brain_with_memory(ecs* world, const neural_group* groups, int group_count,
+    const int* ends, int neuron_count, const neural_connection* connections, int connection_count,
+    const neural_memory* memory, int memory_count)
+{
+    return spawn_neural_brain_with_modulation(world, groups, group_count, ends, neuron_count,
+        connections, connection_count, memory, memory_count, NULL, 0);
 }
 
 entity spawn_neural_brain(ecs* world, const neural_group* groups, int group_count,

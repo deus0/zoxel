@@ -14,7 +14,13 @@ static lint neural_test_heap(void) {
 
 enum { neural_test_inputs = 4, neural_test_nodes = 22, neural_test_edges = 54 };
 
-static entity neural_test_brain(ecs* world, byte hybrid, byte recurrent) {
+typedef enum {
+    neural_fixture_feed_forward,
+    neural_fixture_recurrent,
+    neural_fixture_modulated,
+} neural_fixture_mode;
+
+static entity neural_test_brain(ecs* world, byte hybrid, neural_fixture_mode mode) {
     const neural_group groups[] = {
         { neural_test_inputs, neural_input },
         { 8, hybrid ? neural_cluster : neural_individual },
@@ -31,13 +37,21 @@ static entity neural_test_brain(ecs* world, byte hybrid, byte recurrent) {
         ends[id] = edge;
     }
     const neural_memory memory[] = { { 7, 0.5f, 0.01f }, { 16, 0.75f, 0.02f } };
+    const byte recurrent = mode != neural_fixture_feed_forward;
     if (recurrent) {
         edges[1].source = neural_delayed_bit | 7;
         edges[19].source = neural_delayed_bit | 12;
         edges[37].source = neural_delayed_bit | 19;
     }
-    const entity brain = spawn_neural_brain_with_memory(world, groups, 4, ends, neural_test_nodes, edges, edge,
-        memory, recurrent ? 2 : 0);
+    const neural_modulator mods[] = {
+        { 7, neural_mod_cluster_bit | 4, -0.25f, neural_mod_activity },
+        { 2, 8, 0.25f, neural_mod_sensitivity },
+        { 12, neural_mod_cluster_bit | 12, 0.25f, neural_mod_rate },
+        { 12, 16, 0.25f, neural_mod_persistence },
+        { 19, 20, -0.25f, neural_mod_excitation },
+    };
+    const entity brain = spawn_neural_brain_with_modulation(world, groups, 4, ends, neural_test_nodes, edges, edge,
+        memory, recurrent ? 2 : 0, mods, mode == neural_fixture_modulated ? 5 : 0);
     if (brain) {
         const ordered_children children = zox_get_ordered_children(world, brain);
         for (int i = 0; i < neural_test_inputs; i++) {
@@ -49,8 +63,8 @@ static entity neural_test_brain(ecs* world, byte hybrid, byte recurrent) {
 }
 
 // Train one of the three incoming edges on each non-input neuron.
-static entity neural_test_training_brain(ecs* world, byte recurrent) {
-    const entity brain = neural_test_brain(world, 1, recurrent);
+static entity neural_test_training_brain(ecs* world, neural_fixture_mode mode) {
+    const entity brain = neural_test_brain(world, 1, mode);
     if (!brain) {
         return 0;
     }
@@ -76,7 +90,7 @@ static void neural_cleanup_check(ecs* world) {
     lint peak = 0;
     for (int round = 0; round < rounds; round++) {
         for (int i = 0; i < count; i++) {
-            brains[i] = neural_test_training_brain(world, 1);
+            brains[i] = neural_test_training_brain(world, neural_fixture_modulated);
             if (!brains[i]) {
                 zox_tst_check(0, "cleanup fixture failed to spawn");
                 return;
@@ -127,6 +141,10 @@ static int neural_test_graph_bytes(ecs* world, entity brain) {
     if (memory) {
         bytes += sizeof(*memory) + memory->length * sizeof(neural_memory);
     }
+    const NeuralModulators* mods = zox_get(brain, NeuralModulators);
+    if (mods) {
+        bytes += sizeof(*mods) + mods->length * sizeof(neural_modulator);
+    }
     const ordered_children children = zox_get_ordered_children(world, brain);
     for (int i = 0; i < children.length; i++) {
         const entity e = children.value[i];
@@ -176,12 +194,22 @@ static int neural_test_credit_bytes(ecs* world, entity owner) {
     return bytes;
 }
 
+static double neural_learning_clock_ms(void) {
+#if defined(zox_linux) && defined(CLOCK_THREAD_CPUTIME_ID)
+    struct timespec ts;
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts) == 0) {
+        return ts.tv_sec * 1000.0 + ts.tv_nsec / 1000000.0;
+    }
+#endif
+    return get_time_ms();
+}
+
 static void neural_learning_sweep(ecs* world, const entity* brains, int count, lint heap, byte learn) {
     enum { rounds = 100 };
     uint seed = 6471;
     byte valid = 1;
     const lint before = zox_allocation_count();
-    const double start = get_time_ms();
+    const double start = neural_learning_clock_ms();
     for (int round = 0; round < rounds; round++) {
         for (int i = 0; i < count; i++) {
             float probabilities[2];
@@ -197,7 +225,7 @@ static void neural_learning_sweep(ecs* world, const entity* brains, int count, l
             }
         }
     }
-    const double elapsed = get_time_ms() - start;
+    const double elapsed = neural_learning_clock_ms() - start;
     zox_tst_check(valid && zox_allocation_count() == before, "decisions or learning failed or allocated");
     const entity brain = brains[0];
     const NeuralGradients* gradients = zox_get(brain, NeuralGradients);
@@ -207,13 +235,13 @@ static void neural_learning_sweep(ecs* world, const entity* brains, int count, l
     for (int i = 0; i < children.length; i++) {
         bytes += neural_test_credit_bytes(world, children.value[i]);
     }
-    zox_log("[tst] learning benchmark %s %i brains, %i bytes learning data/brain, "
+    zox_log("[tst] learning benchmark %s %i brains, %i graph + %i learning bytes/brain, "
         "heap delta %lld bytes (%s), %.3f ms/sweep",
-        learn ? "decide+learn" : "decide", count, bytes, (long long) heap,
+        learn ? "decide+learn" : "decide", count, neural_test_graph_bytes(world, brain), bytes, (long long) heap,
         neural_test_has_heap ? "glibc" : "unavailable", elapsed / rounds);
 }
 
-static void neural_benchmark_check(ecs* world, byte hybrid, byte learning, byte recurrent) {
+static void neural_benchmark_check(ecs* world, byte hybrid, byte learning, neural_fixture_mode mode) {
     enum { limit = 10000 };
     const int sizes[] = { 1000, limit };
     entity* brains = zox_malloc(limit * sizeof(*brains));
@@ -225,8 +253,8 @@ static void neural_benchmark_check(ecs* world, byte hybrid, byte learning, byte 
     int spawned = 0;
     for (int s = 0; s < 2; s++) {
         for (; spawned < sizes[s]; spawned++) {
-            brains[spawned] = learning ? neural_test_training_brain(world, recurrent)
-                : neural_test_brain(world, hybrid, recurrent);
+            brains[spawned] = learning ? neural_test_training_brain(world, mode)
+                : neural_test_brain(world, hybrid, mode);
             if (!brains[spawned]) {
                 break;
             }
@@ -240,7 +268,8 @@ static void neural_benchmark_check(ecs* world, byte hybrid, byte learning, byte 
             neural_learning_sweep(world, brains, spawned, heap, 0);
             neural_learning_sweep(world, brains, spawned, heap, 1);
         } else {
-            const char* layout = recurrent ? "recurrent" : hybrid ? "hybrid" : "individual";
+            const char* layout = mode == neural_fixture_modulated ? "modulated" :
+                mode == neural_fixture_recurrent ? "recurrent" : hybrid ? "hybrid" : "individual";
             neural_benchmark_sweep(world, brains, spawned, layout, heap);
         }
     }
@@ -251,17 +280,25 @@ static void neural_benchmark_check(ecs* world, byte hybrid, byte learning, byte 
 }
 
 static void neural_benchmark_hybrid(ecs* world) {
-    neural_benchmark_check(world, 1, 0, 0);
+    neural_benchmark_check(world, 1, 0, neural_fixture_feed_forward);
 }
 
 static void neural_benchmark_individual(ecs* world) {
-    neural_benchmark_check(world, 0, 0, 0);
+    neural_benchmark_check(world, 0, 0, neural_fixture_feed_forward);
 }
 
 static void neural_benchmark_learning(ecs* world) {
-    neural_benchmark_check(world, 1, 1, 0);
+    neural_benchmark_check(world, 1, 1, neural_fixture_feed_forward);
 }
 
 static void neural_benchmark_recurrent(ecs* world) {
-    neural_benchmark_check(world, 1, 0, 1);
+    neural_benchmark_check(world, 1, 0, neural_fixture_recurrent);
+}
+
+static void neural_benchmark_regulation_control(ecs* world) {
+    neural_benchmark_check(world, 1, 1, neural_fixture_recurrent);
+}
+
+static void neural_benchmark_modulation(ecs* world) {
+    neural_benchmark_check(world, 1, 1, neural_fixture_modulated);
 }

@@ -19,7 +19,7 @@ static void neural_index_sources(const NeuralConnections* edges, const uint* slo
 // Share a snapshot slot between all delayed edges from a neuron and any
 // persistence on that neuron. The ID-to-slot map is only used at build time.
 static byte neural_compile_memory(ecs* world, entity brain, int neurons,
-    const neural_memory* memory, int memory_count)
+    const neural_memory* memory, int memory_count, const neural_modulator* mods, int mod_count)
 {
     uint* slots = zox_malloc(neurons * sizeof(*slots));
     if (!slots) {
@@ -28,6 +28,10 @@ static byte neural_compile_memory(ecs* world, entity brain, int neurons,
     memset(slots, 0, neurons * sizeof(*slots));
     const NeuralConnections* individual = zox_get(brain, NeuralConnections);
     const ordered_children children = zox_get_ordered_children(world, brain);
+    if (!neural_mark_modulation(world, children, slots, neurons, mods, mod_count)) {
+        zox_free(slots);
+        return 0;
+    }
     neural_mark_sources(individual, slots);
     for (int i = 0; i < children.length; i++) {
         const NeuralConnections* edges = zox_get(children.value[i], NeuralConnections);
@@ -78,6 +82,7 @@ static byte neural_compile_memory(ecs* world, entity brain, int neurons,
             neural_index_sources(edges, slots);
         }
     }
+    const byte ready = !mod_count || neural_compile_modulators(world, brain, slots, mods, mod_count);
     zox_free(slots);
-    return 1;
+    return ready;
 }

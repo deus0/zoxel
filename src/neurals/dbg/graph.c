@@ -42,5 +42,15 @@ void write_neural_graph(ecs* world, entity brain, FILE* stream) {
             }
         }
     }
+    const NeuralModulators* mods = zox_get(brain, NeuralModulators);
+    if (mods) {
+        const char* labels[] = { "sensitivity", "threshold", "learning rate", "persistence", "excitation", "activity" };
+        for (int i = 0; i < mods->length; i++) {
+            const neural_modulator mod = mods->value[i];
+            fprintf(stream, "  n%u -> n%u [label=\"%s%s: %g\", style=dotted];\n",
+                previous->value[mod.source].neuron, mod.target / 2, mod.target % 2 ? "" : "cluster ",
+                labels[mod.property], mod.weight);
+        }
+    }
     fprintf(stream, "}\n");
 }

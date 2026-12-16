@@ -38,3 +38,23 @@ typedef struct {
     float persistence;
     float threshold;
 } neural_memory;
+
+// OR this flag into a target cluster's first neuron ID to regulate its range.
+#define neural_mod_cluster_bit (1u << 31)
+
+typedef enum {
+    neural_mod_sensitivity,
+    neural_mod_threshold,
+    neural_mod_rate,
+    neural_mod_persistence,
+    neural_mod_excitation,
+    neural_mod_activity,
+    neural_mod_property_count,
+} neural_mod_property;
+
+typedef struct {
+    uint source;
+    uint target;
+    float weight;
+    neural_mod_property property;
+} neural_modulator;
