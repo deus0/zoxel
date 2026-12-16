@@ -201,6 +201,7 @@ static void block_graph_swatch(ecs* world, entity* last, color c, byte glow) {
     }
 }
 
+// a box of voxel: its corner (position) and its size, not two corners; inside the block's 16 cubed
 static void block_graph_box(ecs* world, entity* last, byte blocks, byte3 position, byte3 size, byte voxel) {
     const entity e = block_graph_node(world, last, zox_id(ModelBlockBoxNode));
     zox_setv(e, NodeBlocks, blocks);
