@@ -1,9 +1,9 @@
 // Spawns a realm's characters as prefabs (npc kinds), with their stats
 //  - the player's come from the same helper, fill_character_base_stats, when it spawns (player_character_stats_system)
 //  - every character's stats are made here once, instances copy them (no stats spawned per npc)
-// a realm's critter kind of 4 models made from a vox file (source) by wave function collapse, returns its chance
+// a realm's critter kind of 4 models made from a vox file (source) by wave function collapse
 //  - each variant its own box: a share of the source's, between size_min and size_max
-byte spawn_realm_critter_wfc(ecs* world, entity realm, entity prefab, const char* source_name, const char* name,
+static entity spawn_realm_critter_wfc(ecs* world, entity realm, entity prefab, const char* source_name, const char* name,
     uint seed, byte chance, float soul, float health, float3 size_min, float3 size_max)
 {
     const entity source = string_hashmap_get(files_hashmap_voxes, new_string_data(source_name));
@@ -24,7 +24,7 @@ byte spawn_realm_critter_wfc(ecs* world, entity realm, entity prefab, const char
     }
     fill_character_base_stats(world, e, realm, soul, health, 0);
     zox_link(world, realm, CharacterLinks, e);
-    return chance;
+    return e;
 }
 
 #define ghost_alpha 0.3f   // a ghost's body: faint
@@ -160,6 +160,7 @@ void character3_realm_spawn_system(iter* it) {
             // ecs_defer_begin(world);
             character_seed += seed_shift;
         }
+        const entity chicken_head = child_named(world, e, zox_id(EquipItem), "chicken head");
         // Spawn our Vox Files
         int count = 5; // count of below array
         char* vox_names[] = {
@@ -202,6 +203,9 @@ void character3_realm_spawn_system(iter* it) {
                 zox_add(e2, Monster);
             } else {
                 zox_add(e2, Critter);
+                if (chicken_head && !strcmp(name, "chicken")) {
+                    spawn_character_drop(world, e2, chicken_head, 10, 1);
+                }
             }
             if (!is_characters_instanced) {
                 zox_add(e2, CharacterUnique);
@@ -217,11 +221,20 @@ void character3_realm_spawn_system(iter* it) {
         }
         // critters made by wave function collapse from vox files (a blueprint, its 4 variants each one)
         const byte wfc_chance = mrpenguin_mode ? 0 : 10;
-        chance_max += spawn_realm_critter_wfc(world, e, prefab_character, "chicken", "chook", character_seed, wfc_chance, 1, 4,
-            (float3) { 0.9f, 0.8f, 0.8f }, (float3) { 1.3f, 1.2f, 1.4f });
+        const entity chook = spawn_realm_critter_wfc(world, e, prefab_character, "chicken", "chook", character_seed,
+            wfc_chance, 1, 4, (float3) { 0.9f, 0.8f, 0.8f }, (float3) { 1.3f, 1.2f, 1.4f });
+        if (chook) {
+            chance_max += wfc_chance;
+            if (chicken_head) {
+                spawn_character_drop(world, chook, chicken_head, 10, 1);
+            }
+        }
         character_seed += seed_shift;
-        chance_max += spawn_realm_critter_wfc(world, e, prefab_character, "mrpenguin", "pengu", character_seed, wfc_chance, 2, 8,
-            (float3) { 0.9f, 1, 0.8f }, (float3) { 1.3f, 1.25f, 1.4f });   // no shorter: its face on top needs the room
+        // No shorter than the source: its face on top needs the room.
+        if (spawn_realm_critter_wfc(world, e, prefab_character, "mrpenguin", "pengu", character_seed, wfc_chance, 2, 8,
+            (float3) { 0.9f, 1, 0.8f }, (float3) { 1.3f, 1.25f, 1.4f })) {
+            chance_max += wfc_chance;
+        }
         character_seed += seed_shift;
         chance->value = chance_max;
         zox_logv("Realm [characters] [X] spawned");
