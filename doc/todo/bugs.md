@@ -19,6 +19,9 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - xr_navigator (CI xr simulator, 2026-12-16, once): the taskbar never opened ([0] of [0] uis), every check after it
   failed. Passes 3 of 3 locally
 - gpu_restore_android (CI android_test, 2026-12-16, once): failed on the emulator, its log isn't in the job's output
+- quest play test (scripted, 2026-12-16, unverified): no HUD in the world (no taskbar, stats or action bar); menu
+  titles clipped by their panel ("Which", "Come"); the control pipe's `aim right yaw pitch` pitch unreliable.
+  The headset dropped off adb before the icon and 7th tab checks
 ### Test fixes
 Failing tests from full runs, worked through slowly; making tests smaller and faster is ongoing too (onboarding
 section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what's known.
