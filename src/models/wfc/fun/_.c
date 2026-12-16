@@ -13,6 +13,8 @@
 #include "collapse.c"
 #include "generate.c"
 #include "guide.c"
+#include "clusters.c"
+#include "projection.c"
 #include "volume.c"
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC pop_options

@@ -305,3 +305,53 @@ Shaped variation assertion both before and after, and its comparison BMP matched
 The isolated models suite passed all 24 tests. `perf_wfc` passed all 36 checks with the same
 per-seed voxel counts. The observed totals were 139.2 ms before and 142.7 ms after.
 The WFC2 depth-4 benchmark generated all 32 seeds in each mode, with no fallbacks.
+
+## WFC2 connected surface features
+
+The target-volume benchmark used the same human-head and cropped chicken inputs, seeds 23–54,
+and two modes at each depth. Before and after, every configuration completed 32 successful collapses
+in 32 attempts with zero fallbacks. The old depth-5 outputs were identical because full-resolution
+projection repainted individual donor voxels and consulted collapse only for longer outward rays.
+The new projection transfers connected surface regions, varies their footprints and relief as units,
+and reserves a bounded amount of space where raised features would otherwise be clipped.
+
+Mean target overlap is occupancy IoU against the original shape. Geometry diversity is pairwise occupancy
+difference over the occupied union. Colour diversity compares materials in mutually occupied cells.
+Time is the sum over 32 generator calls. Peak wave is the solver workspace estimate in bytes.
+
+| Depth | Mode | Unique grids | Unique silhouettes | Geometry diversity | Colour diversity | Target overlap | Time (ms) | Peak wave (bytes) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 4 | Blend | 2 → 25 | 2 → 16 | 0.003 → 0.038 | 0.000 → 0.033 | 0.997 → 0.957 | 137.3 → 151.3 | 1088588 → 1119948 |
+| 4 | Shaped | 2 → 25 | 2 → 16 | 0.003 → 0.038 | 0.000 → 0.033 | 0.997 → 0.957 | 118.4 → 136.3 | 914540 → 944332 |
+| 5 | Blend | 1 → 29 | 1 → 27 | 0.000 → 0.006 | 0.000 → 0.003 | 0.994 → 0.823 | 3298.8 → 3523.0 | 21853606 → 20480278 |
+| 5 | Shaped | 1 → 30 | 1 → 27 | 0.000 → 0.005 | 0.000 → 0.002 | 0.994 → 0.890 | 3047.7 → 2429.6 | 19023718 → 17088574 |
+| 6 | Blend | 2 → 31 | 2 → 30 | 0.000 → 0.004 | 0.000 → 0.001 | 0.994 → 0.825 | 3398.0 → 3496.7 | 21583102 → 20750782 |
+| 6 | Shaped | 2 → 29 | 2 → 28 | 0.000 → 0.003 | 0.000 → 0.001 | 0.994 → 0.848 | 3025.0 → 2842.7 | 18732406 → 17754430 |
+
+Visible clusters were matched one-to-one by material and normalized centroid. Volume and proportions
+compare normalized feature volume and bounding-box spans. Visibility is the exposed share of result
+voxels. Placement error is normalized centroid distance, with a penalty for an unmatched feature.
+The largest connected mass contained all occupied voxels in every configuration.
+
+| Depth | Mode | Cluster retention | Volume similarity | Proportional similarity | Surface visibility | Placement error | Roughness |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 4 | Blend | 1.000 → 1.000 | 0.427 → 0.510 | 0.659 → 0.679 | 1.000 → 0.982 | 0.050 → 0.059 | 8.058 → 7.951 |
+| 4 | Shaped | 1.000 → 1.000 | 0.427 → 0.510 | 0.659 → 0.679 | 1.000 → 0.982 | 0.050 → 0.059 | 8.058 → 7.951 |
+| 5 | Blend | 1.000 → 1.000 | 0.190 → 0.294 | 0.610 → 0.663 | 0.920 → 0.860 | 0.044 → 0.043 | 7.883 → 7.961 |
+| 5 | Shaped | 1.000 → 1.000 | 0.190 → 0.217 | 0.610 → 0.622 | 0.920 → 0.864 | 0.044 → 0.040 | 7.883 → 8.016 |
+| 6 | Blend | 1.000 → 1.000 | 0.105 → 0.181 | 0.615 → 0.528 | 0.852 → 0.772 | 0.044 → 0.048 | 7.893 → 8.015 |
+| 6 | Shaped | 1.000 → 1.000 | 0.105 → 0.155 | 0.615 → 0.453 | 0.852 → 0.776 | 0.044 → 0.043 | 7.893 → 7.989 |
+
+Room for the comb and beak cost some target overlap and exposed surface share at higher depths.
+The front and oblique comparisons show clearer relief and fewer misplaced colour patches.
+The eyes stay on the sides, as in the donor. The oblique views use seeds 23–25 and the front
+views use seed 23. In a separate synthetic target, switching from 2×2×2 to 2×3×2 patches
+produced the same 18 outputs and increased solver time from 1.76 to 3.02 seconds, so the compact
+patches were retained.
+
+A separate solver process with an ellipsoid target and the cropped chicken donor ran the same
+depths, modes, and 32 seeds. Its peak resident memory was 17,956 KiB before and 18,080 KiB after.
+
+The synthetic volume regression checks two separate visible clusters of the same material,
+raised relief, and exclusion of a detached donor group. The combined assertion fails in both
+modes against the old projection and passes in both modes with the new projection.

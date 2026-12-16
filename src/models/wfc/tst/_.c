@@ -1,6 +1,6 @@
 #include "wfc_node.c"
-#include "wfc2_node.c"
 #include "perf_wfc.c"
+#include "wfc2_node.c"
 #include "perf_wfc2.c"
 #include "wfc.c"
 

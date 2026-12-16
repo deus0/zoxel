@@ -106,16 +106,25 @@ merged palette can represent up to 255 distinct materials. Material preferences 
 of occupancy weights. Both modes use the existing collapse solver on the worker threads. The model seed controls the
 result. Source models should be ready for reading before the graph runs.
 
-Blueprints can set `wfc_rule_target_volume` to use the first input's dimensions and occupied silhouette in
-either mode. WFC2 collapses on a lattice of at most 18 cells along the longest axis, then refines its surface
-against the original-resolution target. Donor relief starts on the target surface and is bounded by its size.
-Blend mixes the dominant materials, while Shaped uses the donor's dominant material. The policy has no model-depth
-threshold. Failed generation and relaxed-rule fallbacks are logged separately. The benchmark reports attempted and
-successful collapses alongside fallback stages.
+Blueprints can set `wfc_rule_target_volume` to use the first input's box in either mode. WFC2 groups
+face-connected non-body materials into surface features, retaining the buried parts of each connected
+region when measuring its thickness. Its donor-facing support and exposed faces determine the direction
+of projection. Occupied bounds align the donor to the target, and relief starts at the target surface.
+Features detached from the donor body are excluded. When a supported feature would be clipped by the
+fixed output box, the target reserves limited space along that axis. Small grids expose the largest clipped feature by
+recessing adjacent supported body voxels on the outer layer.
+
+WFC2 collapses on a lattice of at most 18 cells along the longest axis. The final projection
+preserves connected feature footprints at the requested resolution. The seed varies relief by component,
+and the collapsed grid limits optional extension. Blend allows more relief and mixes the dominant
+materials. Shaped follows the target more closely and uses the donor's dominant material.
+The worker logs failed generation and relaxed-rule fallbacks separately.
 
 `spawn_blueprint_chicken_head` uses the target-volume rule in Shaped with a generated human head and the head
 region of `chicken.vox`. Run `bash bsh/tst.sh chicken_head_views` to compare the modes. Each row starts with a source model followed by seeds
-23, 24, and 25. The top row is Shaped and the bottom row is Blend.
+23, 24, and 25. The top row is Shaped and the bottom row is Blend. Set
+`zox_tst_chicken_head_depth` to 4, 5, or 6 and `zox_tst_model_compare_angle=front` for the front view.
+With `zox_tst_wfc2_metrics=1`, the fixture also benchmarks seeds 23–54 in each mode.
 
 ## Scaling and writes
 

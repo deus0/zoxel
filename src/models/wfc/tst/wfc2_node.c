@@ -135,6 +135,43 @@ static int zox_tst_wfc2_extra(const byte* output, const byte* target, int cells)
     return extra;
 }
 
+static void zox_tst_wfc2_cluster_check(void) {
+    const int3 size = { 16, 16, 16 }, detail_size = { 10, 12, 10 };
+    byte shape[16 * 16 * 16] = { 0 }, detail[10 * 12 * 10] = { 0 }, out[sizeof(shape)];
+    zox_tst_pw_box(shape, size, (int3) { 3, 0, 3 }, (int3) { 12, 15, 12 }, 1);
+    zox_tst_pw_box(detail, detail_size, (int3) { 2, 1, 2 }, (int3) { 7, 5, 7 }, 2);
+    zox_tst_pw_box(detail, detail_size, (int3) { 3, 6, 4 }, (int3) { 6, 9, 5 }, 3);
+    zox_tst_pw_box(detail, detail_size, (int3) { 1, 3, 4 }, (int3) { 1, 3, 4 }, 3);
+    zox_tst_pw_box(detail, detail_size, (int3) { 0, 9, 0 }, (int3) { 0, 10, 0 }, 4);
+    const wfc_sample first = { shape, size }, second = { detail, detail_size };
+    for (byte mode = wfc2_blend; mode <= wfc2_shaped; mode++) {
+        wfc_palette palette = { .colors = { { 40, 60, 80 }, { 200, 205, 205 }, { 180, 50, 90 }, { 3, 3, 3 } }, .count = 4 };
+        const byte body = model_wfc_volume_material(first, second, mode, &palette);
+        const ushort rules = wfc_rule_air_border | wfc_rule_features | wfc_rule_one_piece | wfc_rule_target_volume;
+        wfc_measurement metrics = { 0 };
+        const byte made = model_wfc_generate_pair(first, second, out, size, 23, rules, mode, &palette, &metrics);
+        int top = 0, detached = 0;
+        for (int i = 0; i < int3_array_size(size); i++) {
+            if (out[i] == body) {
+                top = int_max(top, i / size.x % size.y);
+            }
+            detached += out[i] == 4;
+        }
+        wfc_clusters clusters = wfc_find_clusters((wfc_sample) { out, size }, body);
+        int features = 0;
+        byte raised = 0;
+        for (int i = 0; i < clusters.count; i++) {
+            const wfc_cluster* feature = clusters.items + i;
+            features += feature->material == 3 && feature->visible;
+            raised |= feature->material == 3 && feature->high.y > top && feature->volume > 1;
+        }
+        wfc_free_clusters(&clusters);
+        zox_tst_check(made && metrics.collapses && !metrics.fallbacks && features == 2 && raised && !detached,
+            "mode %i should preserve two separate visible clusters, raise the relief and exclude the detached donor group",
+            mode);
+    }
+}
+
 static void zox_tst_wfc2_volume_check(ecs* world) {
     (void) world;
     const int3 sample_size = { 8, 8, 8 };
@@ -199,4 +236,5 @@ static void zox_tst_wfc2_volume_check(ecs* world) {
         (int3) { 2, 2, 2 }, wfc_guide_accents | wfc_guide_volume, &metrics);
     zox_tst_check(relaxed && metrics.fallbacks == 1 && metrics.attempts > 1 && !memcmp(out, islands, sizeof(islands)),
         "a relaxed result must report the fallback that accepted the disconnected islands");
+    zox_tst_wfc2_cluster_check();
 }

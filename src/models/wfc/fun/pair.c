@@ -41,7 +41,7 @@ static byte model_wfc_generate_pair(wfc_sample first, wfc_sample second, byte* g
 {
     if (rules & wfc_rule_target_volume) {
         const byte material = model_wfc_volume_material(first, second, mode, palette);
-        return wfc_volume_generate(first, second, grid, size, seed, rules, material, metrics);
+        return wfc_volume_generate(first, second, grid, size, seed, rules, material, mode, metrics);
     }
     byte* first_scaled = NULL;
     byte* second_scaled = NULL;
