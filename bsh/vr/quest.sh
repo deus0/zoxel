@@ -2,6 +2,8 @@
 # A Quest on adb, for scripted tests (its tracking prompt dismissed if it lost tracking, as after a reboot)
 #   bash bsh/vr/quest.sh wake          kept awake (its proximity sensor held), the "Finding position in room" prompt
 #                                      dismissed (Continue without tracking: a key event), muted
+#   bash bsh/vr/quest.sh play f.txt  each line of f.txt a control command or 'wait N', a screenshot after each
+#                                      (tst/vr/play_N.png); always ends asleep, even if stopped
 #   bash bsh/vr/quest.sh sleep         back to normal: the sensor its own again, the app stopped, the test props cleared
 #   bash bsh/vr/quest.sh multiview     at three scripted head turns (the control pipe's head), the world held still
 #                                      (time off), shot drawn each eye alone then both in one pass (views eyes|both):
@@ -71,9 +73,29 @@ multiview() {
     echo "each eye alone, head 0 against 25: [$(rmse $out/eyes_0_0.png $out/eyes_25_0.png)] (a turn, for scale)"
 }
 
+# a scripted play: each line of a file a control command (or "wait N"), a screenshot after each (tst/vr/play_N.png)
+play() {
+    local file=$1 n=0
+    mkdir -p $out
+    adb shell setprop debug.zoxel.control /data/user/0/$pkg/files/control
+    adb shell am force-stop $pkg
+    adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 > /dev/null
+    sleep 70
+    while read -r line; do
+        [[ -z $line || $line == \#* ]] && continue
+        if [[ $line == wait\ * ]]; then sleep "${line#wait }"; continue; fi
+        control "$line"
+        sleep 3
+        n=$((n + 1))
+        adb exec-out screencap -p > "$out/play_$n.png"
+        echo "play_$n: $line"
+    done < "$file"
+}
+
 case ${1:-} in
     wake) wake ;;
     sleep) sleep_quest ;;
-    multiview) wake; multiview; sleep_quest ;;
-    *) echo "usage: $0 wake|sleep|multiview" >&2; exit 2 ;;
+    multiview) trap sleep_quest EXIT; wake; multiview ;;
+    play) trap sleep_quest EXIT; wake; play "$2" ;;
+    *) echo "usage: $0 wake|sleep|multiview|play <commands file>" >&2; exit 2 ;;
 esac
