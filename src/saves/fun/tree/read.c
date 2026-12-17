@@ -16,8 +16,9 @@ static byte save_tree_read_fields(
         if (!save_tree_take_field(world, cursor, &field, 1)) return 0;
         if (field.operation == save_tree_end) return 1;
         const entity definition = field.definition;
+        if (!definition) continue;
         if (zox_has(definition, SavedLink)) {
-            if (field.operation != save_tree_clear_links && field.operation != save_tree_link) return 0;
+            if (field.operation != save_tree_clear_links && field.operation != save_tree_link) continue;
             if (!save_replay_link_add(links, member, definition,
                 field.operation == save_tree_link ? field.target : 0)) return 0;
             continue;
@@ -27,15 +28,15 @@ static byte save_tree_read_fields(
             continue;
         }
         if (field.operation == save_tree_reset) {
+            if (!saved_component_size(world, definition)) continue;
             if (!save_tree_reset_field(world, member, definition)) return 0;
             continue;
         }
         if (field.operation == save_tree_tag) {
-            if (zox_component_size(world, definition)) return 0;
-            zox_add_id(member, definition);
+            if (!zox_component_size(world, definition)) zox_add_id(member, definition);
             continue;
         }
-        if (field.operation != save_tree_value ||
+        if (field.operation == save_tree_value && field.size == saved_component_size(world, definition) &&
             !load_component(world, member, definition, field.value, field.size)) return 0;
     }
 }

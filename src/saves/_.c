@@ -47,6 +47,7 @@
 #include "tst/structure.c"
 #include "tst/multi_journal.c"
 #include "tst/unload.c"
+#include "tst/schema.c"
 #endif
 
 static void process_launch_saves(iter* it) {
@@ -67,6 +68,7 @@ void import_saves(ecs* world) {
 #ifdef zox_tests
     zox_tst_add("binary_size", zox_tst_binary_size_ready, zox_tst_binary_size_check, 30);
     zox_tst_add("save_journal_unload", zox_tst_save_roundtrip_ready, zox_tst_save_journal_unload_check, 30);
+    zox_tst_add("save_tree_schema", zox_tst_save_roundtrip_ready, zox_tst_save_tree_schema_check, 30);
     zox_tst_add("save_roundtrip", zox_tst_save_roundtrip_ready, zox_tst_save_roundtrip_check, 30);
     zox_tst_add("save_journal", zox_tst_save_roundtrip_ready, zox_tst_save_journal_check, 30);
     zox_tst_add("save_eligibility", zox_tst_save_roundtrip_ready, zox_tst_save_eligibility_check, 30);

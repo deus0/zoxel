@@ -89,11 +89,11 @@ static byte save_tree_take_id(save_tree_cursor* cursor, ulong* value) {
     return 1;
 }
 
-static byte save_tree_take_path(ecs* world, save_tree_cursor* cursor, entity* target) {
+static byte save_tree_take_path_lookup(ecs* world, save_tree_cursor* cursor, entity* target, byte prefab) {
     const byte* size = save_tree_take(cursor, 1);
     if (!size) return 0;
     *target = 0;
-    if (!*size) return 1;
+    if (!*size) return prefab;
     const byte* bytes = save_tree_take(cursor, *size);
     if (!bytes || memchr(bytes, 0, *size)) return 0;
     char name[UINT8_MAX + 2];
@@ -101,7 +101,11 @@ static byte save_tree_take_path(ecs* world, save_tree_cursor* cursor, entity* ta
     memcpy(name + 1, bytes, *size);
     name[1 + *size] = 0;
     *target = zox_lookup_namespace(world, name);
-    return zox_alive(*target);
+    return !prefab || zox_alive(*target);
+}
+
+static byte save_tree_take_path(ecs* world, save_tree_cursor* cursor, entity* target) {
+    return save_tree_take_path_lookup(world, cursor, target, 1);
 }
 
 typedef struct {
@@ -126,8 +130,9 @@ static byte save_tree_take_field(
     field->operation = *operation;
     if (*operation == save_tree_end) return 1;
     if (lookup) {
-        if (!save_tree_take_path(world, cursor, &field->definition) || !field->definition ||
-            field->definition == zox_id(ID) || !zox_has(field->definition, Saved)) return 0;
+        if (!save_tree_take_path_lookup(world, cursor, &field->definition, 0) ||
+            field->definition == zox_id(ID)) return 0;
+        if (!field->definition || !zox_has(field->definition, Saved)) field->definition = 0;
     } else if (!save_tree_skip_path(cursor)) {
         return 0;
     }

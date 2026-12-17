@@ -140,8 +140,11 @@ omitted, so they pick up the current prefab defaults on load. Mark value or tag 
 `Saved`. Mark relationship definitions with both `Saved` and `SavedLink`. Links store their target's
 persistent ID and are restored after the tree has been recreated.
 
-Replay requires a writable world, fresh identities, and the referenced prefab and component
-definitions. External link targets must already exist or be present in the same managed load
+Replay requires a writable world, fresh identities, and the referenced prefab definitions.
+Field records identify components by qualified ECS path. Replay skips absent definitions,
+definitions that have lost `Saved`, and values with incompatible widths. It still validates
+the record encoding. Legacy value records carry a width but cannot distinguish different types
+with the same width. External link targets must already exist or be present in the same managed load
 group. Failed replay deletes the partially
 recreated tree. This snapshot format supports a single prefab base per entity, up to 256 tree
 levels and 255 bytes per qualified path. Scalar payloads retain the native representation described
