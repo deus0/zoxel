@@ -15,13 +15,17 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 5. [ ] [xr] blank icons (tabs, stats, items, action bar) and the game menu's empty 7th tab: checked again on the Quest
        by scripted screenshots
 6. [ ] [xr] the Vulkan build: its eyes upright (done 2026-12-16, the eye pass flipped), its fps against GL, the battery watched (doc/howto/playtest.md)
-7. [ ] [xr] triggers click only in pointer mode
+7. [x] [xr] triggers click only in pointer mode
 8. [ ] [xr] one game window open at a time
-9. [ ] [xr] the action bar kept in the game menu
+9. [x] [xr] the action bar kept in the game menu (06f15ac45, tst xr_menus_actionbar)
 10. [ ] [xr] debug hands with fingers on the menu (in work)
 11. [ ] [xr] no villagers met in town at night, none on the map: xr halves npc spawning (src/xr/_.c
         character_spawn_rate_max)
 12. [ ] [xr] the black screen seen once on the headset: reproduce, or close it if it doesn't come back
+
+12a. [ ] [xr] turning post processing off flips the headset's view (2026-12-17; the eye pass flip, f587932aa,
+       src/xr/fun/eye_target.c: the view without the eye target drawn as before it)
+12b. [ ] [xr] the options window too big and set too high in view, hard to use (ui.md)
 
 ## 3. Test fixes
 13. [x] [tests] water_flow, oil_flow: wait on states, not a 0.25s wall clock (~7s)

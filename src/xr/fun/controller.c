@@ -43,9 +43,12 @@ void xr_controller_button(ecs* world, entity zevice, byte held) {
 }
 
 // a hand's trigger clicks its ray's pointer (zevice_click_system: what its ray's on), only while the ray's on a 3D ui
+//  and the hand's device (the pointer's parent) doesn't navigate (DeviceNavigator: its trigger doesn't click)
 void xr_controller_ray_click(ecs* world, entity pointer, byte trigger) {
+    const entity device = zox_get_parent(world, pointer);
+    const byte navigating = zox_valid(device) && zox_has(device, DeviceNavigator);
     const byte old = zox_getv(pointer, ZevicePointer);
-    const byte next = xr_button_next(old, trigger && zox_valid(zox_get_link(world, pointer, CanvasLink)));
+    const byte next = xr_button_next(old, trigger && !navigating && zox_valid(zox_get_link(world, pointer, CanvasLink)));
     if (next != old) {
         zox_setm(pointer, ZevicePointer, next);
     }
