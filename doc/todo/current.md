@@ -16,7 +16,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
        by scripted screenshots
 6. [ ] [xr] the Vulkan build: its eyes upright (done 2026-12-16, the eye pass flipped), its fps against GL, the battery watched (doc/howto/playtest.md)
 7. [x] [xr] triggers click only in pointer mode
-8. [ ] [xr] one game window open at a time
+8. [ ] [xr] one game window open at a time: taskbar_close_others already closes the rest (tst xr_one_window
+       passes); check on the headset which path opened two (the direct ActiveState writes only sync toggles)
 9. [x] [xr] the action bar kept in the game menu (06f15ac45, tst xr_menus_actionbar)
 10. [ ] [xr] debug hands with fingers on the menu (in work)
 11. [ ] [xr] no villagers met in town at night, none on the map: xr halves npc spawning (src/xr/_.c
