@@ -69,13 +69,22 @@ static entity save_journal_unwatched(ecs* world) {
     return 0;
 }
 
+static byte save_journal_watch_all(ecs* world) {
+    for (entity definition; (definition = save_journal_unwatched(world)); ) {
+        save_journal_watch(world, definition);
+        if (!zox_has(definition, SaveWatched)) return 0;
+    }
+    return 1;
+}
+
 // Begin owning a new journal. Exclusive creation prevents overwriting an existing save.
 byte save_journal_bind(ecs* world, entity root, const char* path) {
-    if (!path || !root || save_tree_owner(world, root) != root ||
+    if (!path || !*path || !zox_world_writable(world) || !root || save_tree_owner(world, root) != root ||
         zox_has(root, SaveJournal) || zox_has(root, FileLink)) return 0;
+    if (!save_journal_watch_all(world)) return 0;
     save_journal_state* state = calloc(1, sizeof(*state));
     if (!state) return 0;
-    FILE* file = fopen(path, "w+bx");
+    FILE* file = save_journal_open_managed(path, 1);
     if (!file) {
         free(state);
         return 0;
@@ -86,19 +95,37 @@ byte save_journal_bind(ecs* world, entity root, const char* path) {
         free(state);
         return 0;
     }
-    for (entity definition; (definition = save_journal_unwatched(world)); ) {
-        save_journal_watch(world, definition);
-        if (!zox_has(definition, SaveWatched)) {
-            fclose(file);
-            remove(path);
-            free(state);
-            return 0;
-        }
-    }
     zox_setv(root, FileLink, file);
     zox_setv(root, SaveJournal, state);
     zox_add(root, SaveDirty);
     return 1;
+}
+
+// Load and take ownership of an existing journal before publishing Loaded.
+entity save_journal_load(ecs* world, const char* path) {
+    if (!path || !*path || !zox_world_writable(world) || !save_journal_watch_all(world)) return 0;
+    FILE* file = save_journal_open_managed(path, 0);
+    if (!file) return 0;
+    save_journal_state* state = calloc(1, sizeof(*state));
+    entity root = 0;
+    if (state && setvbuf(file, NULL, _IONBF, 0) == 0) {
+        root = save_tree_read_prefix(world, file, &state->committed);
+        if (root) {
+            const long end = ftell(file);
+            const byte ready = end == state->committed ? fseek(file, end, SEEK_SET) == 0 :
+                end > state->committed && save_frame_discard_tail(file, state->committed);
+            if (ready) {
+                zox_setv(root, FileLink, file);
+                zox_setv(root, SaveJournal, state);
+                save_tree_publish_loaded(world, root);
+                return root;
+            }
+            zox_delete(root);
+        }
+    }
+    free(state);
+    fclose(file);
+    return 0;
 }
 
 static int save_journal_field_order(const void* left, const void* right) {

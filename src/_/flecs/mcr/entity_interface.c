@@ -6,6 +6,9 @@
 #define zox_lookup(world, name) \
     ecs_lookup(world, name)
 
+#define zox_world_writable(world) \
+    (!ecs_is_stage(world) && !ecs_stage_is_readonly(world))
+
 #define zox_children_next(it) \
     ecs_children_next(&it)
 

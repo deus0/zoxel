@@ -164,18 +164,23 @@ original file intact. Compaction is currently explicit.
 
 ## ECS-owned journal writes
 
-`save_journal_bind` exclusively creates a new journal for an identified `Saver`. The root owns
-its open file and pending field changes. Register `Saved` definitions before binding. Changes
-made with ECS set, remove, or relationship operations are observed automatically. A direct
-component write must also notify ECS that the component changed.
+`save_journal_bind` exclusively creates a new journal for an identified `Saver`.
+`save_journal_load` locks and replays an existing journal, discards an interrupted tail, and
+binds the file before publishing `Loaded`. The root owns the file, lock, and pending field
+changes. Compaction acquires the same lock. Managed journals use native file locking and are
+currently unavailable in Web builds.
+
+Register `Saved` definitions before binding. Changes made with ECS set, remove, or relationship
+operations are observed automatically. A direct component write must also notify ECS that
+the component changed.
 
 The save phase stages dirty roots as `Saving`, then independent workers write their journals.
 An unchanged frame writes nothing. A failed write keeps its pending changes and `SaveDirty`,
 and a retry discards any bytes after the last successful write before trying again. Changes
 above the current Save LOD stay pending until the root's detail level allows them.
 
-Automatic branch tracking, reopening existing journals for writes, and compaction scheduling
-remain future steps. The direct snapshot and append APIs still require the caller to own the stream.
+Automatic branch tracking and compaction scheduling remain future steps. The direct snapshot
+and append APIs still require the caller to own the stream.
 
 ## Sizes
 

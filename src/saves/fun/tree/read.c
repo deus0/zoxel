@@ -71,6 +71,7 @@ static byte save_tree_replay(ecs* world, save_tree_cursor cursor, entity* root, 
             if (!parent) {
                 *root = member;
                 zox_add(member, Saver);
+                zox_add(member, Loading);
             }
         }
         if (!member || !save_tree_read_fields(world, &cursor, member, links)) return 0;
@@ -102,8 +103,7 @@ static byte save_tree_apply_patch(ecs* world, save_tree_cursor cursor, entity* r
         save_tree_read_fields(world, &fields, member, 1);
 }
 
-// Recreates a fresh tree from the journal and ignores an interrupted final frame.
-entity save_tree_read(ecs* world, FILE* file) {
+static entity save_tree_read_prefix(ecs* world, FILE* file, long* committed) {
     if (!file) return 0;
     byte* data;
     size_t length;
@@ -116,8 +116,12 @@ entity save_tree_read(ecs* world, FILE* file) {
     }
     free(data);
     while (root) {
+        const long position = ftell(file);
         const enum save_frame_result result = save_frame_read(file, &data, &length);
-        if (result == save_frame_end || result == save_frame_incomplete) break;
+        if (position >= 0 && (result == save_frame_end || result == save_frame_incomplete)) {
+            *committed = position;
+            break;
+        }
         const save_tree_cursor patch = { data, length };
         const byte applied = result == save_frame_ready && save_tree_apply_patch(world, patch, &root);
         free(data);
@@ -126,5 +130,18 @@ entity save_tree_read(ecs* world, FILE* file) {
             root = 0;
         }
     }
+    return root;
+}
+
+static void save_tree_publish_loaded(ecs* world, entity root) {
+    zox_remove(root, Loading);
+    zox_add(root, Loaded);
+}
+
+// Recreates a fresh tree from the journal and ignores an interrupted final frame.
+entity save_tree_read(ecs* world, FILE* file) {
+    long committed;
+    const entity root = save_tree_read_prefix(world, file, &committed);
+    if (root) save_tree_publish_loaded(world, root);
     return root;
 }

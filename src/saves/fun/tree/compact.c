@@ -17,12 +17,15 @@ static byte save_tree_replace_file(const char* temporary, const char* path) {
 // Compact an unloaded journal under exclusive ownership. The temporary tree lives
 // in ECS during replay and is destroyed before returning.
 byte save_tree_compact(ecs* world, const char* path) {
-    if (!path || !*path) return 0;
-    FILE* source = fopen(path, "rb");
+    if (!path || !*path || !zox_world_writable(world)) return 0;
+    FILE* source = save_journal_open_managed(path, 0);
     if (!source) return 0;
-    const entity root = save_tree_read(world, source);
-    fclose(source);
-    if (!root) return 0;
+    long committed;
+    const entity root = save_tree_read_prefix(world, source, &committed);
+    if (!root) {
+        fclose(source);
+        return 0;
+    }
 
     // The loaded values already reflect the committed LOD history. Include them all.
     zox_setv(root, SaveLod, UINT8_MAX);
@@ -41,5 +44,6 @@ byte save_tree_compact(ecs* world, const char* path) {
         free(temporary);
     }
     zox_delete(root);
+    fclose(source);
     return done;
 }
