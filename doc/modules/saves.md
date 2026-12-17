@@ -141,7 +141,8 @@ omitted, so they pick up the current prefab defaults on load. Mark value or tag 
 persistent ID and are restored after the tree has been recreated.
 
 Replay requires a writable world, fresh identities, and the referenced prefab and component
-definitions. External link targets must already exist. Failed replay deletes the partially
+definitions. External link targets must already exist or be present in the same managed load
+group. Failed replay deletes the partially
 recreated tree. This snapshot format supports a single prefab base per entity, up to 256 tree
 levels and 255 bytes per qualified path. Scalar payloads retain the native representation described
 above.
@@ -171,6 +172,11 @@ publishing `Loaded`.
 binds the file before publishing `Loaded`. The root owns the file, lock, and pending field
 changes. Compaction acquires the same lock. Managed journals use native file locking and are
 currently unavailable in Web builds.
+
+`save_journal_load_many` takes a group of journal paths and returns their roots in path order.
+It reconstructs all trees before resolving their final relationships, including cycles between
+journals. A failed group load removes the new trees and releases their files. `Loaded` observers
+run after every root in a successful group owns its file and has its links.
 
 Register `Saved` definitions before binding. Changes made with ECS set, remove, or relationship
 operations are observed automatically. A direct component write must also notify ECS that

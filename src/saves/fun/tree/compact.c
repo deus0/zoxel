@@ -56,8 +56,11 @@ byte save_tree_compact(ecs* world, const char* path) {
     FILE* source = save_journal_open_managed(path, 0);
     if (!source) return 0;
     long committed;
-    const entity root = save_tree_read_prefix(world, source, &committed, NULL);
-    const byte done = root && save_tree_rewrite_journal(world, root, path, &source, &committed, 1);
+    save_replay_links links = { 0 };
+    const entity root = save_tree_read_prefix(world, source, &committed, NULL, &links);
+    const byte done = root && save_replay_links_resolve(world, &links) &&
+        save_tree_rewrite_journal(world, root, path, &source, &committed, 1);
+    free(links.records);
     if (root) zox_delete(root);
     fclose(source);
     return done;

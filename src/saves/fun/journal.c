@@ -101,35 +101,69 @@ byte save_journal_bind(ecs* world, entity root, const char* path) {
     return 1;
 }
 
-// Load and take ownership of an existing journal before publishing Loaded.
-entity save_journal_load(ecs* world, const char* path) {
-    if (!path || !*path || !zox_world_writable(world) || !save_journal_watch_all(world)) return 0;
-    FILE* file = save_journal_open_managed(path, 0);
-    if (!file) return 0;
-    save_journal_state* state = calloc(1, sizeof(*state));
-    entity root = 0;
-    if (state && setvbuf(file, NULL, _IONBF, 0) == 0) {
-        long snapshot;
-        root = save_tree_read_prefix(world, file, &state->committed, &snapshot);
-        if (root) {
-            const long end = ftell(file);
-            const byte ready = end == state->committed ? fseek(file, end, SEEK_SET) == 0 :
-                end > state->committed && save_frame_discard_tail(file, state->committed);
-            if (ready) {
-                if (snapshot > 0 && state->committed > snapshot) {
-                    save_tree_rewrite_journal(world, root, path, &file, &state->committed, 0);
-                }
-                zox_setv(root, FileLink, file);
-                zox_setv(root, SaveJournal, state);
-                save_tree_publish_loaded(world, root);
-                return root;
-            }
-            zox_delete(root);
+typedef struct {
+    FILE* file;
+    save_journal_state* state;
+    long snapshot;
+} save_journal_opening;
+
+// Load mutually linked journals together, publishing Loaded only after all
+// identities, links and file ownership have been established.
+byte save_journal_load_many(ecs* world, const char* const* paths, size_t count, entity* roots) {
+    if (!count) return 1;
+    if (!roots || count > SIZE_MAX / sizeof(save_journal_opening)) return 0;
+    memset(roots, 0, count * sizeof(*roots));
+    if (!paths || !zox_world_writable(world) || !save_journal_watch_all(world)) return 0;
+    save_journal_opening* opening = calloc(count, sizeof(*opening));
+    if (!opening) return 0;
+    save_replay_links links = { 0 };
+    byte ok = 1;
+    for (size_t i = 0; i < count && ok; i++) {
+        save_journal_opening* entry = &opening[i];
+        if (paths[i] && *paths[i]) entry->file = save_journal_open_managed(paths[i], 0);
+        entry->state = calloc(1, sizeof(*entry->state));
+        ok = entry->file && entry->state && setvbuf(entry->file, NULL, _IONBF, 0) == 0;
+        if (ok) {
+            roots[i] = save_tree_read_prefix(world, entry->file,
+                &entry->state->committed, &entry->snapshot, &links);
+            ok = roots[i] != 0;
         }
     }
-    free(state);
-    fclose(file);
-    return 0;
+    ok = ok && save_replay_links_resolve(world, &links);
+    free(links.records);
+    for (size_t i = 0; i < count && ok; i++) {
+        save_journal_opening* entry = &opening[i];
+        const long end = ftell(entry->file);
+        const long committed = entry->state->committed;
+        ok = end == committed ? fseek(entry->file, end, SEEK_SET) == 0 :
+            end > committed && save_frame_discard_tail(entry->file, committed);
+    }
+    for (size_t i = 0; i < count; i++) {
+        save_journal_opening* entry = &opening[i];
+        if (ok) {
+            if (entry->snapshot > 0 && entry->state->committed > entry->snapshot) {
+                save_tree_rewrite_journal(world, roots[i], paths[i], &entry->file, &entry->state->committed, 0);
+            }
+            zox_setv(roots[i], FileLink, entry->file);
+            zox_setv(roots[i], SaveJournal, entry->state);
+        } else {
+            if (roots[i]) zox_delete(roots[i]);
+            roots[i] = 0;
+            if (entry->file) fclose(entry->file);
+            free(entry->state);
+        }
+    }
+    free(opening);
+    if (ok) {
+        for (size_t i = 0; i < count; i++) save_tree_publish_loaded(world, roots[i]);
+    }
+    return ok;
+}
+
+entity save_journal_load(ecs* world, const char* path) {
+    entity root = 0;
+    save_journal_load_many(world, &path, 1, &root);
+    return root;
 }
 
 static int save_journal_field_order(const void* left, const void* right) {
