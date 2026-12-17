@@ -34,6 +34,7 @@
 #include "sys/_.c"
 #ifdef zox_tests
 #include "tst/roundtrip.c"
+#include "tst/component.c"
 #endif
 
 static void process_launch_saves(iter* it) {
@@ -56,6 +57,9 @@ void import_saves(ecs* world) {
     zox_tst_add("save_roundtrip", zox_tst_save_roundtrip_ready, zox_tst_save_roundtrip_check, 30);
 #endif
     zox_components_saves(world);
+#ifdef zox_tests
+    zox_tst_save_components_register(world);
+#endif
     zox_systems_saves(world);
     spawn_launch_arg(world, zox_lookup(world, "saves"), "--nosaves");
     zox_on_add(process_launch_saves, [none] args.ArgInvoke);

@@ -93,6 +93,18 @@ sections  zero or more, until the file ends:
 A raw `SaveDataCharacter`: position (3 floats) and euler rotation (3 floats), rounded to 0.01
 (src/characters/characters3/sys/saving.c). Items, stats and quests aren't saved yet (next.md).
 
+## Scalar component serialization
+
+After defining a component, opt in with `zox_add(zox_id(Component), Saved)`. `save_component` copies its value
+into a caller-owned buffer and returns the byte count, or zero if it cannot write it. `load_component` takes
+the component ID and a buffer of exactly that size. It can add the component to an existing entity or update
+its value, and returns zero on invalid input.
+
+Supported registrations are `byte`, `sbyte`, `ushort`, `int`, `uint`, `lint`, `ulong`, `float` and
+`double`. Payloads use native byte order and representation, carry no component ID, and require a matching
+type and ABI. Validation covers IDs, eligibility and buffer lengths. Interpretation of scalar values belongs
+to the caller. The gameplay save files continue to use the formats above.
+
 ## Sizes
 
 - realm.txt: a few dozen bytes. blocks.txt: a line a block (~50 blocks).

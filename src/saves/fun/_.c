@@ -1,5 +1,6 @@
 #include "save.c"
 #include "load.c"
+#include "component.c"
 #include "terminal.c"
 #include "realm_info.c"
 #include "files.c"
