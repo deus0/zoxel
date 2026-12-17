@@ -1,3 +1,46 @@
+static void zox_tst_save_journal_history(ecs* world) {
+    const char* path = zox_tst_path("history.zox");
+    const int rounds = 256;
+    remove(path);
+    entity root = zox_new();
+    zox_add(root, Saver);
+    const ulong id = assign_entity_id(world, root);
+    zox_setv(root, SaveTestInt, 0);
+    byte ok = save_journal_bind(world, root, path);
+    for (int cycle = 0; ok && cycle < 3; cycle++) {
+        save_journal_state* state = zox_getv(root, SaveJournal);
+        FILE* file = zox_getv(root, FileLink);
+        ok = save_journal_flush(world, root, file, state);
+        double early = 0, late = 0, worst = 0;
+        for (int i = 0; ok && i < rounds; i++) {
+            zox_setv(root, SaveTestInt, cycle * rounds + i + 1);
+            const long before = state->committed;
+            const double start = get_time_ms();
+            ok = save_journal_flush(world, root, file, state) && state->committed > before;
+            const double elapsed = get_time_ms() - start;
+            if (i < 32) early += elapsed;
+            if (i >= rounds - 32) late += elapsed;
+            if (elapsed > worst) worst = elapsed;
+        }
+        const long length = state->committed;
+        zox_delete(root);
+        root = 0;
+        if (!ok) break;
+        const double start = get_time_ms();
+        ok = save_tree_compact(world, path);
+        const double compact = get_time_ms() - start;
+        root = ok ? save_journal_load(world, path) : 0;
+        ok = root && resolve_entity_id(world, id) == root && zox_has(root, SaveTestInt) &&
+            zox_getv(root, SaveTestInt) == (cycle + 1) * rounds &&
+            zox_getv(root, SaveJournal)->committed < length;
+        zox_log("[metric] save history cycle=%d updates=%d bytes=%ld first_mean_ms=%.3f last_mean_ms=%.3f max_flush_ms=%.3f compact_ms=%.3f",
+            cycle + 1, rounds, length, early / 32, late / 32, worst, compact);
+    }
+    zox_tst_check(ok, "repeated small updates did not survive replay and compaction");
+    if (root) zox_delete(root);
+    remove(path);
+}
+
 static void zox_tst_save_edit_loaded(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -7,6 +50,7 @@ static void zox_tst_save_edit_loaded(iter* it) {
 }
 
 static void zox_tst_save_journal_reopen_check(ecs* world) {
+    zox_tst_save_journal_history(world);
     const char* path = zox_tst_path("reopen.zox");
     remove(path);
     const entity original = zox_new();

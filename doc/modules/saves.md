@@ -255,6 +255,11 @@ four-stage debug runs. Both runs verified every restored value. The one-million-
 fully dirty flush took 3.17 seconds and peak process RSS reached 112.4 MiB in that run.
 These are individual observations from the local stress fixture.
 
+`save_journal_reopen` also performs three cycles of 256 synchronized updates to a single
+field, each followed by compaction and a managed reopen. In one local debug run, each
+journal grew to 15,934 bytes before compaction. The last 32 flushes averaged 5.24–5.40 ms
+across the three cycles, and the slowest individual flush took 22.85 ms.
+
 ## Sizes
 
 - realm.txt: a few dozen bytes. blocks.txt: a line a block (~50 blocks).
