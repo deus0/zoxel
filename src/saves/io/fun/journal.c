@@ -82,3 +82,20 @@ static byte save_frame_discard_tail(FILE* file, long start) {
     return ftruncate(fileno(file), start) == 0;
 #endif
 }
+
+// Find the committed end of an exclusively owned update stream.
+// Discard only a torn final frame. A complete corrupt frame makes the journal unwritable.
+byte save_journal_resume(FILE* file) {
+    if (!file || fseek(file, 0, SEEK_SET) != 0) return 0;
+    for (;;) {
+        const long start = ftell(file);
+        if (start < 0) return 0;
+        byte* data;
+        size_t size;
+        const enum save_frame_result result = save_frame_read(file, &data, &size);
+        free(data);
+        if (result == save_frame_invalid) return 0;
+        if (result == save_frame_end) return fseek(file, start, SEEK_SET) == 0;
+        if (result == save_frame_incomplete) return save_frame_discard_tail(file, start);
+    }
+}

@@ -116,9 +116,10 @@ payload length and its complement, and a 64-bit payload checksum. The reader ver
 returning any transaction bytes. An interrupted final frame can be discarded at its starting offset while
 keeping the committed prefix. A corrupt frame reports an error. Frames are currently limited to 64 MiB.
 
-The frame writer flushes the C stream. File ownership, storage synchronization, and ECS replay belong to the
-save pipeline that will use these helpers. `save_tree_write` and `save_tree_read` use an exclusively owned
-stream to write or read one initial snapshot frame.
+The frame writer flushes the C stream. `save_tree_write` writes an initial snapshot, and `save_tree_read`
+restores it and applies subsequent patch frames. Both use an exclusively owned stream. On reopening an
+update stream, `save_journal_resume` verifies the frame boundaries and checksums, truncates an interrupted
+tail, and positions the stream for appending.
 
 ## Tree eligibility
 
@@ -143,7 +144,19 @@ Replay requires a writable world, fresh identities, and the referenced prefab an
 definitions. External link targets must already exist. Failed replay deletes the partially
 recreated tree. This snapshot format supports a single prefab base per entity, up to 256 tree
 levels and 255 bytes per qualified path. Scalar payloads retain the native representation described
-above. Incremental updates and journal compaction remain separate work.
+above.
+
+## Incremental tree records
+
+`save_tree_append_fields` records only the changed definitions supplied by the caller. Empty and
+LOD-filtered change sets leave the journal untouched. A patch can remove a component, reset a value
+to the prefab default, or replace a changed relationship's targets. `save_tree_append_branch` adds
+an identified subtree under an already saved parent. `save_tree_append_removal` records a descendant
+deletion using its persistent ID.
+
+Replay applies committed frames in order. An interrupted final frame leaves the committed prefix
+available, and a malformed complete frame fails the load. File ownership, dirty-state observation,
+parallel serialization, storage synchronization, and compaction are still pending.
 
 ## Sizes
 

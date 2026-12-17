@@ -1,3 +1,13 @@
+static byte save_tree_reset_field(ecs* world, entity member, entity definition) {
+    const entity base = zox_getp(world, member);
+    if (!base || !zox_copies_from_prefab(world, definition)) return 0;
+    byte value[sizeof(ulong) + sizeof(double)];
+    const size_t size = save_component(world, base, definition, value, sizeof(value));
+    if (size) return load_component(world, member, definition, value, size);
+    zox_remove_id(member, definition);
+    return 1;
+}
+
 static byte save_tree_read_fields(ecs* world, save_tree_cursor* cursor, entity member, byte links) {
     for (;;) {
         const byte* operation = save_tree_take(cursor, 1);
@@ -16,7 +26,19 @@ static byte save_tree_read_fields(ecs* world, save_tree_cursor* cursor, entity m
             }
             continue;
         }
-        if (zox_has(definition, SavedLink)) return 0;
+        if (zox_has(definition, SavedLink)) {
+            if (*operation != save_tree_clear_links) return 0;
+            if (links) zox_unlink_all_internal(world, member, definition);
+            continue;
+        }
+        if (*operation == save_tree_remove) {
+            if (!links) zox_remove_id(member, definition);
+            continue;
+        }
+        if (*operation == save_tree_reset) {
+            if (!links && !save_tree_reset_field(world, member, definition)) return 0;
+            continue;
+        }
         if (*operation == save_tree_tag) {
             if (zox_component_size(world, definition)) return 0;
             if (!links) zox_add_id(member, definition);
@@ -56,7 +78,31 @@ static byte save_tree_replay(ecs* world, save_tree_cursor cursor, entity* root, 
     return *root != 0;
 }
 
-// Recreates a fresh tree from one frame. Resolve link targets after all members exist.
+static byte save_tree_apply_patch(ecs* world, save_tree_cursor cursor, entity* root) {
+    ulong marker;
+    if (!save_tree_take_id(&cursor, &marker) || marker) return 0;
+    const byte* operation = save_tree_take(&cursor, 1);
+    if (!operation) return 0;
+    if (*operation == save_tree_patch_branch) {
+        return cursor.remaining && save_tree_replay(world, cursor, root, 0) &&
+            save_tree_replay(world, cursor, root, 1);
+    }
+    ulong id;
+    if (!save_tree_take_id(&cursor, &id) || !id) return 0;
+    const entity member = resolve_entity_id(world, id);
+    if (member && save_tree_owner(world, member) != *root) return 0;
+    if (*operation == save_tree_patch_remove) {
+        if (cursor.remaining || member == *root) return 0;
+        if (member) zox_delete(member);
+        return 1;
+    }
+    if (*operation != save_tree_patch_fields || !member) return 0;
+    save_tree_cursor fields = cursor;
+    return save_tree_read_fields(world, &cursor, member, 0) && !cursor.remaining &&
+        save_tree_read_fields(world, &fields, member, 1);
+}
+
+// Recreates a fresh tree from the journal and ignores an interrupted final frame.
 entity save_tree_read(ecs* world, FILE* file) {
     if (!file) return 0;
     byte* data;
@@ -69,5 +115,16 @@ entity save_tree_read(ecs* world, FILE* file) {
         root = 0;
     }
     free(data);
+    while (root) {
+        const enum save_frame_result result = save_frame_read(file, &data, &length);
+        if (result == save_frame_end || result == save_frame_incomplete) break;
+        const save_tree_cursor patch = { data, length };
+        const byte applied = result == save_frame_ready && save_tree_apply_patch(world, patch, &root);
+        free(data);
+        if (!applied) {
+            zox_delete(root);
+            root = 0;
+        }
+    }
     return root;
 }

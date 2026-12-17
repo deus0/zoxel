@@ -14,22 +14,33 @@ static byte save_tree_write_links(
 }
 
 static byte save_tree_write_definition(
-    ecs* world, save_tree_buffer* buffer, entity member, entity definition, entity base)
+    ecs* world, save_tree_buffer* buffer, entity member, entity definition, entity base, byte patch)
 {
     if (!zox_copies_from_prefab(world, definition)) base = 0;
     if (zox_has(definition, SavedLink)) {
+        if (patch) {
+            if (!save_tree_put_byte(buffer, save_tree_clear_links) ||
+                !save_tree_put_path(world, buffer, definition)) return 0;
+            base = 0;
+        }
         return save_tree_write_links(world, buffer, member, definition, base);
     }
-    if (!zox_has_id(member, definition)) return 1;
+    if (!zox_has_id(member, definition)) {
+        return !patch || (save_tree_put_byte(buffer, save_tree_remove) &&
+            save_tree_put_path(world, buffer, definition));
+    }
     const size_t size = zox_component_size(world, definition);
     if (!size) {
-        return (base && zox_has_id(base, definition)) ||
+        return (!patch && base && zox_has_id(base, definition)) ||
             (save_tree_put_byte(buffer, save_tree_tag) && save_tree_put_path(world, buffer, definition));
     }
     byte value[sizeof(ulong) + sizeof(double)];
     if (!save_component(world, member, definition, value, sizeof(value))) return 0;
     const void* inherited = base ? zox_get_id(base, definition) : NULL;
-    if (inherited && !memcmp(value, inherited, size)) return 1;
+    if (inherited && !memcmp(value, inherited, size)) {
+        return !patch || (save_tree_put_byte(buffer, save_tree_reset) &&
+            save_tree_put_path(world, buffer, definition));
+    }
     return save_tree_put_byte(buffer, save_tree_value) && save_tree_put_path(world, buffer, definition) &&
         save_tree_put_byte(buffer, (byte) size) && save_tree_put(buffer, value, size);
 }
@@ -51,7 +62,7 @@ static byte save_tree_encode(
         for (int i = 0; i < definitions.count; i++) {
             const entity definition = definitions.entities[i];
             if (definition == zox_id(ID) || !save_definition_at_lod(world, root, definition)) continue;
-            if (!save_tree_write_definition(world, buffer, member, definition, base)) {
+            if (!save_tree_write_definition(world, buffer, member, definition, base, 0)) {
                 zox_children_end(definitions);
                 return 0;
             }

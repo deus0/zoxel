@@ -13,9 +13,10 @@ the realm would generate. Current formats are in [saves.md](../modules/saves.md)
 - Nothing else of a character is saved: items, stats, skills, quests, villagers.
 - Tags already in saves/com: `Saver`, `SaveDirty`, `Saving`, `Loading`, `Loaded`, `SaveHash`. save_begin_system is
   generic but unused by characters.
-- The generic implementation has scalar serialization, persistent IDs, transaction framing with interrupted-tail
-  recovery, and initial tree snapshots with prefab differences and link replay. Snapshots currently use qualified
-  ECS paths directly. The planned component dictionary and incremental records are future steps.
+- The generic implementation has scalar serialization, persistent IDs, initial tree snapshots with
+  prefab differences, and framed incremental records for caller-supplied field changes and branch additions
+  or removals. Replay handles interrupted tails. The current records use qualified ECS paths directly.
+  Automatic dirty collection and the planned component dictionary remain future steps.
 - Npcs regenerate: a home chunk spawns its npcs from its seed (npcs/sys/spawn.c, `NpcHome`), they're deleted past the
   spawn distance (npc_despawn_system), and the home spawns the missing ones again when it's back.
 

@@ -2,7 +2,16 @@ enum {
     save_tree_end,
     save_tree_value,
     save_tree_link,
-    save_tree_tag
+    save_tree_tag,
+    save_tree_remove,
+    save_tree_reset,
+    save_tree_clear_links
+};
+
+enum {
+    save_tree_patch_fields = 1,
+    save_tree_patch_branch,
+    save_tree_patch_remove
 };
 
 typedef struct {

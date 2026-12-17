@@ -38,6 +38,7 @@
 #include "tst/journal.c"
 #include "tst/eligibility.c"
 #include "tst/tree.c"
+#include "tst/delta.c"
 #endif
 
 static void process_launch_saves(iter* it) {
@@ -62,6 +63,7 @@ void import_saves(ecs* world) {
     zox_tst_add("save_eligibility", zox_tst_save_roundtrip_ready, zox_tst_save_eligibility_check, 30);
     zox_tst_add("save_tree", zox_tst_save_roundtrip_ready, zox_tst_save_tree_check, 30);
     zox_tst_add("save_tree_missing_link", zox_tst_save_roundtrip_ready, zox_tst_save_tree_missing_link_check, 30);
+    zox_tst_add("save_tree_delta", zox_tst_save_roundtrip_ready, zox_tst_save_tree_delta_check, 30);
 #endif
     zox_components_saves(world);
 #ifdef zox_tests

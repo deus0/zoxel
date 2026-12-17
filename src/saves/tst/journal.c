@@ -36,7 +36,7 @@ static void zox_tst_save_journal_check(ecs* world) {
     zox_tst_check(save_frame_read(file, &data, &length) == save_frame_incomplete && !data && !length,
         "a partial frame reached replay");
     free(data);
-    zox_tst_check(save_frame_discard_tail(file, end) && save_frame_write(file, next, sizeof(next)),
+    zox_tst_check(save_journal_resume(file) && ftell(file) == end && save_frame_write(file, next, sizeof(next)),
         "could not append after recovering the journal");
     rewind(file);
     zox_tst_check(zox_tst_read_frame(file, first, sizeof(first)) && zox_tst_read_frame(file, next, sizeof(next)),
@@ -54,5 +54,8 @@ static void zox_tst_save_journal_check(ecs* world) {
         save_frame_read(file, &data, &length) == save_frame_invalid && !data && !length,
         "a corrupt length was misclassified as an interrupted append");
     free(data);
+    zox_tst_check(!save_journal_resume(file) && !fseek(file, 0, SEEK_END) &&
+        ftell(file) == end + save_frame_header_size + sizeof(next),
+        "resuming a corrupt journal altered its committed bytes");
     fclose(file);
 }
