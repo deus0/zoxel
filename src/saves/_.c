@@ -36,6 +36,7 @@
 #include "tst/roundtrip.c"
 #include "tst/component.c"
 #include "tst/journal.c"
+#include "tst/eligibility.c"
 #endif
 
 static void process_launch_saves(iter* it) {
@@ -57,6 +58,7 @@ void import_saves(ecs* world) {
     zox_tst_add("binary_size", zox_tst_binary_size_ready, zox_tst_binary_size_check, 30);
     zox_tst_add("save_roundtrip", zox_tst_save_roundtrip_ready, zox_tst_save_roundtrip_check, 30);
     zox_tst_add("save_journal", zox_tst_save_roundtrip_ready, zox_tst_save_journal_check, 30);
+    zox_tst_add("save_eligibility", zox_tst_save_roundtrip_ready, zox_tst_save_eligibility_check, 30);
 #endif
     zox_components_saves(world);
 #ifdef zox_tests

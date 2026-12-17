@@ -1,5 +1,6 @@
 zox_tag(Saver);
 zox_tag(Saved);
+zoxc_byte(SaveLod);
 zox_tag(Asset);
 zox_tag(AssetLink);
 zox_tag(FileType);
@@ -40,6 +41,7 @@ void on_destroyed_FileLink(iter* it) {
 void zox_components_saves(ecs* world) {
     zoxd_tag(Saver);
     zoxd_tag(Saved);
+    zoxd_byte(SaveLod);
     zox_add(zox_id(ID), Saved);
     zoxd_tag(Asset);
     zoxd_nf_link(AssetLink);

@@ -1,0 +1,21 @@
+// Every member of a persisted branch needs an identity, including the owning Saver.
+// Nested Savers establish their own file boundary.
+entity save_tree_owner(ecs* world, entity target) {
+    while (zox_alive(target) && !zox_is_prefab(target)) {
+        const ID* identity = zox_get(target, ID);
+        if (!identity || !identity->value) return 0;
+        if (zox_has(target, Saver)) return target;
+        target = zox_get_parent(world, target);
+    }
+    return 0;
+}
+
+// A Saver's detail level is compared with the saved definition's minimum detail level.
+// A component outside the current level is omitted from updates, not treated as removed.
+byte save_definition_at_lod(ecs* world, entity root, entity definition) {
+    if (!zox_alive(root) || !zox_alive(definition) || !zox_has(definition, Saved)) return 0;
+    const SaveLod* minimum = zox_get(definition, SaveLod);
+    if (!minimum || !minimum->value) return 1;
+    const SaveLod* detail = zox_get(root, SaveLod);
+    return detail && detail->value >= minimum->value;
+}

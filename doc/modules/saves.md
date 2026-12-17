@@ -119,6 +119,17 @@ keeping the committed prefix. A corrupt frame reports an error. Frames are curre
 The frame writer flushes the C stream. File ownership, storage synchronization, and ECS replay belong to the
 save pipeline that will use these helpers.
 
+## Tree eligibility
+
+A persistent branch consists of identified entities joined by ECS parent relationships. Its nearest
+identified `Saver` owns the branch. An unidentified parent breaks the branch, and a nested `Saver`
+starts its own tree. Prefab definitions are excluded from the live tree.
+
+The owner's `SaveLod` is the detail level available to the save. A `Saved` definition can also carry
+`SaveLod` to set its minimum detail. Both default to zero. Definitions above the available level are
+omitted from updates so their previous saved values can be preserved. Simulation and rendering levels
+are independent.
+
 ## Sizes
 
 - realm.txt: a few dozen bytes. blocks.txt: a line a block (~50 blocks).
