@@ -103,13 +103,20 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
             made = model_wfc_generate_pair_masked((wfc_sample) { first_grid, first_size },
                 (wfc_sample) { second_grid, second_size }, grid, size, seed, rules, mode, &palette, &metrics, mask);
         }
-    } else if (mask) {
+    } else if (mask || zox_has(model, ModelRunReport)) {
         const wfc_sample sample = { source_grid, source_size };
         made = wfc_generate_masked(&sample, 1, grid, size, seed, rules, wfc_patch_size, 0, &metrics, mask);
     } else {
         made = wfc_generate(source_grid, source_size, grid, size, seed, rules, wfc_patch_size);
     }
     free(detail_grid);
+    if (zox_has(model, ModelRunReport)) {
+        ModelRunReport* report = zox_getm(model, ModelRunReport);
+        report->attempts += metrics.attempts;
+        report->fallbacks += metrics.fallbacks;
+        report->failures += !made;
+        if (metrics.wave_bytes > report->peak_wave_bytes) report->peak_wave_bytes = metrics.wave_bytes;
+    }
     if (!made) {
         zox_logw("[wfc] no model from [%s] in [%ix%ix%i] for seed [%u] after [%u] attempts",
             zox_getn(source), size.x, size.y, size.z, seed, metrics.attempts);

@@ -65,8 +65,8 @@ entity spawn_model_nodegraph_wfc2_guided(ecs* world, entity parent, const char* 
     const entity graph = spawn_model_graph(world, parent, name, 0);
     const entity source_variable = spawn_node_variable(world, graph, "source");
     const entity detail_variable = spawn_node_variable(world, graph, "detail");
-    zox_link(world, source_variable, ValueLink, source);
-    zox_link(world, detail_variable, ValueLink, detail);
+    if (source) zox_link(world, source_variable, ValueLink, source);
+    if (detail) zox_link(world, detail_variable, ValueLink, detail);
     const entity mode_variable = spawn_node_variable(world, graph, "mode");
     zox_setv(mode_variable, ByteValue, mode);
     entity guide_variable = 0;

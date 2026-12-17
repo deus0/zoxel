@@ -589,7 +589,7 @@ static byte zox_tst_nodegraph_save_ready(ecs* world) {
             on_element_clicked(world, dbg_player, item);
             break;
         }
-        default: {
+        case 5: {
             zox_tst_waiting = "a new window on the loaded graph";
             const entity now = get_canvas_nodegraph_window(world, canvas);
             const entity loaded = now ? zox_getv(now, Target) : 0;
@@ -601,6 +601,25 @@ static byte zox_tst_nodegraph_save_ready(ecs* world) {
             zox_tst_check(start && !strcmp(zox_get(start, ZoxName)->value, "start"), "the loaded graph doesn't start at start");
             zox_tst_check(box && byte3_equals(zox_getv(box, Byte3Value), byte3_single(3)), "the loaded box isn't 3 3 3");
             zox_tst_check(!strcmp(zox_get(loaded, ZoxName)->value, "tst_menu_save"), "the loaded graph isn't named tst_menu_save");
+            const char* cli_graph = getenv("zox_tst_cli_graph");
+            if (!cli_graph || !*cli_graph) return 1;
+            const entity imported = load_nodegraph(world, 0, cli_graph);
+            const entity model_graph = ecs_lookup(world, "models.ModelGraph");
+            const byte valid = imported && zox_has(imported, NodeGraph) &&
+                (!model_graph || zox_has_id(imported, model_graph));
+            zox_tst_check(valid, "CLI export must load as a nodegraph");
+            if (!valid) return 1;
+            window = spawn_nodegraph_window(world, canvas, imported);
+            zox_tst_check(window && zox_getv(window, Target) == imported, "editor window must target the CLI graph");
+            break;
+        }
+        default: {
+            zox_tst_waiting = "the CLI graph's node list";
+            if (frames < 4) return 0;
+            const entity imported = window ? zox_getv(window, Target) : 0;
+            const entity start = imported ? zox_get_link(world, imported, NodeLink) : 0;
+            zox_tst_check(window && get_editor_window_list(world, window) && start,
+                "editor must show the CLI graph and retain its start node");
             return 1;
         }
     }

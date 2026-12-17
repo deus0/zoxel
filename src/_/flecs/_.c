@@ -1,6 +1,8 @@
 #include "mcr/component_ids.c"
 // Globals
 byte running = 1;
+byte zox_module_loop_requested = 0;
+double zox_module_start_ms = 0;
 int zox_exit_code = 0; // returned by main, i.e. tests set 1 on fail
 byte cores_count = 1;
 byte target_fps = 0;

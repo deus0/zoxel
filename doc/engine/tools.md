@@ -43,6 +43,69 @@ A zoxel realm generated on the menus, one of its graphs opened in the editor's n
 ([editor/ins/nodegraph.c](../../src/editor/ins/nodegraph.c)), saved to `tst/graph_view/graph_view.bmp`. A tool test
 (`zox_tst_set_tool`, gam/zoxel/tst/models/graph_view.c). In the game itself: the inspector's "open graph" row.
 
+## Nodegraph
+
+Run a saved model graph in the isolated Models module. The first run builds the
+headless binary. Later runs reuse it, so changing the graph or its properties
+does not require a rebuild.
+
+```bash
+bash bsh/tool.sh nodegraph --schema
+bash bsh/tool.sh nodegraph --template coin --output tst/nodegraph/coin
+bash bsh/tool.sh nodegraph --input head.graph --depth 6 --seed 666 --seeds 2 \
+    --snapshots --views --metrics --output tst/nodegraph/head-baseline
+bash bsh/tool.sh nodegraph --input head.graph --depth 6 --seed 666 --seeds 2 \
+    --set node:1:Shape3Size=8,11,12 --snapshots --views --metrics --nobuild \
+    --output tst/nodegraph/head-edited
+```
+
+Use an editable property on the specified step or target a named graph variable
+with `--set var:NAME:PROPERTY=VALUE`. Use `--bind NAME=FILE` for a voxel source
+in MagicaVoxel (`.vox`) or exported octree (`.zvox`) format, or a reusable
+shape saved as a native graph. Replay
+bindings from `settings.txt` when reopening a resolved graph that uses external
+assets.
+
+Each run writes its resolved graph, settings, generation log, JSONL metrics,
+octree models and front previews. Use `--views` for right and top previews or
+`--snapshots` for each completed step. Multi-seed runs write front previews
+side by side in `comparison.png`, in seed order.
+
+`metrics.jsonl` records elapsed generation time before export and WFC
+attempts, fallbacks, failures and peak solver workspace per seed. The process
+report records startup time and Linux peak RSS. The launcher records the
+binary size in `binary-bytes.txt`.
+
+An isolated Linux release run of the same depth-6 head graph across 16 seeds
+used a 4,011,696-byte binary. These timings include graph scheduling.
+
+| Snapshots | Startup | Mean generation per seed | Peak RSS |
+| --- | ---: | ---: | ---: |
+| Off | 40.8 ms | 4.73 ms | 31.5 MiB |
+| On | 40.9 ms | 7.68 ms | 40.8 MiB |
+
+Run `bash bsh/tests/nodegraph_cli.sh --build` for the focused CLI regression.
+To check editor compatibility, run the existing editor save test with a CLI
+export as an additional fixture:
+
+```bash
+zox_tst_cli_graph="$PWD/tst/nodegraph/coin/resolved.graph" \
+    bash bsh/tst.sh nodegraph_save --module editor
+```
+
+To generate a WFC2 chicken head, first export the base head graph at depth 4
+to `tst/nodegraph/head-source`, then create a guide and bind both models.
+
+```bash
+bash bsh/tool.sh nodegraph --template shape-box --depth 4 --output tst/nodegraph/guide
+bash bsh/tool.sh nodegraph --template wfc2 --depth 4 \
+    --bind source=tst/nodegraph/head-source/seed-666.zvox \
+    --bind detail=res/voxes/characters/chicken.vox \
+    --bind guide=tst/nodegraph/guide/resolved.graph \
+    --set node:1:Shape3Position=1,7,0 --set node:1:Shape3Size=8,11,12 \
+    --snapshots --views --metrics --output tst/nodegraph/chicken-head
+```
+
 ## maps: world generation as images
 
 ```bash

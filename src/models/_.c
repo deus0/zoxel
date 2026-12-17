@@ -47,6 +47,7 @@ byte zox_block_outlines = 1;
 #include "wfc/_.c"
 #include "sys/_.c"
 #include "generation/_.c"
+#include "tool/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -60,7 +61,11 @@ static void process_launch_models(iter* it) {
     for (int i = 0; i < it->count; i++) {
         char* argv[3];
         if (launch_argument(world, it->entities[i], zox_lookup(world, "models"), argv)) {
-            process_arguments_voxes(world, argv, 3);
+            if (!strcmp(argv[1], "--nodegraph-tool")) {
+                nodegraph_tool_launch(world, argv[2]);
+            } else {
+                process_arguments_voxes(world, argv, 3);
+            }
         }
     }
 }
@@ -71,6 +76,10 @@ void import_models(ecs* world) {
         "        --nominivoxes       no block voxes (--noblockvoxes)\n");
     zox_module_dispose(dispose_models);
     zox_components_models(world);
+    zoxd_tag(NodegraphTool);
+    zox_system_immediate(nodegraph_tool_system, zoxp_update,
+        [none] models.NodegraphTool
+    );
     zox_systems_models(world);
     zox_systems_models_generation(world);
     spawn_prefabs_models(world);
@@ -81,8 +90,8 @@ void import_models(ecs* world) {
     spawn_file_type_voxes(world);
     zox_on_add(vox_file_initialize_event, [none] models.VoxFile, [none] core.Initialize);
     zox_on_add(vox_file_register_event, [none] models.VoxFile, [none] saves.Loaded);
-    static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes" };
-    spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 2);
+    static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes", "--nodegraph-tool" };
+    spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 3);
     zox_on_add(process_launch_models, [none] args.ArgInvoke);
 #ifdef zox_tests
     zox_tsts_models();

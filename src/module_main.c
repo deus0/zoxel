@@ -10,6 +10,7 @@
 #include zox_module_universe_file(zox_module_universe)
 
 int main(int argc, char* argv[]) {
+    zox_module_start_ms = get_time_ms();
     ecs* world = zox_ecs(argc, argv);
     if (!world) {
         return EXIT_FAILURE;
@@ -21,6 +22,8 @@ int main(int argc, char* argv[]) {
     if (zox_tst_testing) {
         main_loop(world);
         zox_tst_main_ended();
+    } else if (zox_module_loop_requested) {
+        main_loop(world);
     } else {
         update_ecs(world);
     }

@@ -82,6 +82,11 @@ typedef struct {
     ModelRunShape shapes[model_run_shapes_max];
 } ModelRun;                 // a model's graph run by its stack (sys/stack.c), on the model till it's done
 zoxc_custom(ModelRun);
+typedef struct {
+    uint attempts, fallbacks, failures;
+    size_t peak_wave_bytes;
+} ModelRunReport;
+zoxc_custom(ModelRunReport);
 zox_tag(ModelGraph);        // a model graph (spawn_model_graph): it can be previewed (eve/snapshot.c)
 zox_tag(SameXZ);
 zox_tag(SameXY);
@@ -180,6 +185,7 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelHueNode);
     zoxd_tag(ModelStemsNode);
     zoxd(ModelRun);
+    zoxd(ModelRunReport);
     zoxd_tag(ModelGraph);
     zoxd_tag(SameXZ);
     zoxd_tag(SameXY);
