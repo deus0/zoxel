@@ -35,7 +35,7 @@ sleep_quest() {
 }
 
 # a line into the app's control pipe (debug/ins/control.c), given up if the app isn't reading it
-control() { timeout 10 adb shell "run-as $pkg sh -c 'echo \"$1\" > files/control'"; }
+control() { printf '%s\n' "$1" | timeout 10 adb shell -T "run-as $pkg sh -c 'cat > files/control'"; }
 
 # one launch, multiview on: the world held still at each head turn, shot drawn each eye alone then both in one pass
 capture() {
@@ -76,26 +76,33 @@ multiview() {
 # a scripted play: each line of a file a control command (or "wait N"), a screenshot after each (tst/vr/play_N.png)
 play() {
     local file=$1 n=0
-    mkdir -p $out
-    adb shell setprop debug.zoxel.control /data/user/0/$pkg/files/control
-    adb shell am force-stop $pkg
-    adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 > /dev/null
+    mkdir -p "$out" || return
+    adb shell setprop debug.zoxel.control /data/user/0/$pkg/files/control || return
+    adb shell am force-stop $pkg || return
+    adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 > /dev/null || return
     sleep 70
-    while read -r line; do
+    while IFS= read -r -u 3 line || [[ -n $line ]]; do
         [[ -z $line || $line == \#* ]] && continue
-        if [[ $line == wait\ * ]]; then sleep "${line#wait }"; continue; fi
-        control "$line"
+        if [[ $line == wait\ * ]]; then sleep "${line#wait }" || return; continue; fi
+        control "$line" || return
         sleep 3
         n=$((n + 1))
-        adb exec-out screencap -p > "$out/play_$n.png"
+        adb exec-out screencap -p > "$out/play_$n.png" || return
         echo "play_$n: $line"
-    done < "$file"
+    done 3< "$file"
 }
 
 case ${1:-} in
     wake) wake ;;
     sleep) sleep_quest ;;
     multiview) trap sleep_quest EXIT; wake; multiview ;;
-    play) trap sleep_quest EXIT; wake; play "$2" ;;
+    play)
+        if [[ $# != 2 || ! -f $2 || ! -r $2 ]]; then
+            echo "usage: $0 play <readable commands file>" >&2
+            exit 2
+        fi
+        trap sleep_quest EXIT
+        wake && play "$2"
+        ;;
     *) echo "usage: $0 wake|sleep|multiview|play <commands file>" >&2; exit 2 ;;
 esac
