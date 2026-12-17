@@ -69,9 +69,9 @@ static void zox_tst_save_journal_structure_check(ecs* world) {
     remove(path);
 }
 
-static void zox_tst_save_journal_transfer_check(ecs* world) {
-    const char* old_path = zox_tst_path("source.zox");
-    const char* new_path = zox_tst_path("destination.zox");
+static void zox_tst_save_journal_transfer_fixture(ecs* world, byte non_fragmenting) {
+    const char* old_path = zox_tst_path(non_fragmenting ? "source-parent.zox" : "source-childof.zox");
+    const char* new_path = zox_tst_path(non_fragmenting ? "destination-parent.zox" : "destination-childof.zox");
     remove(old_path);
     remove(new_path);
     const entity source = zox_new();
@@ -80,8 +80,13 @@ static void zox_tst_save_journal_transfer_check(ecs* world) {
     const entity child = zox_new();
     zox_add(source, Saver);
     zox_add(destination, Saver);
-    zox_set_parent(world, branch, source);
-    zox_set_parent(world, child, branch);
+    if (non_fragmenting) {
+        zox_set_parent_non_fragment(world, branch, source);
+        zox_set_parent_non_fragment(world, child, branch);
+    } else {
+        zox_set_parent(world, branch, source);
+        zox_set_parent(world, child, branch);
+    }
     assign_entity_id(world, source);
     assign_entity_id(world, destination);
     const ulong branch_id = assign_entity_id(world, branch);
@@ -94,7 +99,13 @@ static void zox_tst_save_journal_transfer_check(ecs* world) {
         zox_tst_check(save_journal_flush(world, source, zox_getv(source, FileLink), zox_getv(source, SaveJournal)) &&
             save_journal_flush(world, destination, zox_getv(destination, FileLink), zox_getv(destination, SaveJournal)),
             "could not write initial transfer snapshots");
-        zox_set_parent(world, branch, destination);
+        if (non_fragmenting) {
+            zox_defer_begin();
+            zox_set_parent_non_fragment(world, branch, destination);
+            zox_defer_end();
+        } else {
+            zox_set_parent(world, branch, destination);
+        }
         zox_tst_check(save_journal_flush(world, source, zox_getv(source, FileLink), zox_getv(source, SaveJournal)) &&
             save_journal_flush(world, destination, zox_getv(destination, FileLink), zox_getv(destination, SaveJournal)),
             "could not journal a branch transfer");
@@ -119,4 +130,9 @@ static void zox_tst_save_journal_transfer_check(ecs* world) {
     if (target_file) fclose(target_file);
     remove(old_path);
     remove(new_path);
+}
+
+static void zox_tst_save_journal_transfer_check(ecs* world) {
+    zox_tst_save_journal_transfer_fixture(world, 0);
+    zox_tst_save_journal_transfer_fixture(world, 1);
 }

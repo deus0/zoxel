@@ -41,6 +41,8 @@
 byte is_warn_capacity = 1;
 uint zox_children_capacity = 256;
 
+static void zox_notify_parent_change(ecs* world, entity child, entity previous, entity parent);
+
 // Returns the direct parent (zox_parent_id target), or 0 if none
 entity zox_get_parent(
     ecs *world,
@@ -135,7 +137,9 @@ byte zox_set_parent(
     if (current && current->value == parent) {
         return 1;
     }
+    const entity previous = current ? current->value : 0;
     zox_setv(child, EcsParent, parent);
+    zox_notify_parent_change(world, child, previous, parent);
 #else
     if (!parent) {
         return zox_remove_parent(world, child);
@@ -453,7 +457,9 @@ byte zox_set_parent_non_fragment(
     if (current && current->value == parent) {
         return 1;
     }
+    const entity previous = current ? current->value : 0;
     zox_setv(child, EcsParent, parent);
+    zox_notify_parent_change(world, child, previous, parent);
     return 1;
 }
 

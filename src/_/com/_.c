@@ -39,6 +39,7 @@ zoxc_state(Generate);
 zoxc_double(DiedTime);
 // identitys
 zoxc_ulong(ID); // Persistent entity identity; zero is unassigned.
+zoxc_entity2(ParentChanged);
 zoxc_lint(Seed);
 zoxc_fixed_string(ZoxName, 64);
 // generic values: data any module can hold, i.e. a nodegraph's variables (nodes/fun/variables.c)
@@ -133,6 +134,7 @@ void zox_components_core(ecs* world) {
     zoxd_double(DiedTime);
     // ids
     zoxd_ulong(ID);
+    zoxd_entity2(ParentChanged);
     zoxd_not_inherited(ID);
     zoxd_lint(Seed);
     zoxd_fixed_string(ZoxName);

@@ -182,12 +182,12 @@ An unchanged frame writes nothing. A failed write keeps its pending changes and 
 and a retry discards any bytes after the last successful write before trying again. Changes
 above the current Save LOD stay pending until the root's detail level allows them.
 
-Assigning or removing an identity beneath a bound `Saver`, or changing a `ChildOf` parent,
-queues a structural change. The journal creates new members before resolving their links.
+Assigning or removing an identity beneath a bound `Saver`, or changing its parent through a
+Zoxel hierarchy function, queues a structural change. This covers both `ChildOf` and
+non-fragmenting parents. The journal creates new members before resolving their links.
 A move within one journal changes the parent while preserving previously committed values.
 Changes to structure and fields in the same flush share one checksummed frame. Moving
-between journals commits separately in each file. In-place `EcsParent` replacement is
-outside the automatic reparenting path.
+between journals commits separately in each file.
 
 The direct snapshot and append APIs still require the caller to own the stream.
 
