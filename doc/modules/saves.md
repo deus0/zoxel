@@ -109,6 +109,16 @@ Saves marks Core's 64-bit `ID` for scalar serialization. An unassigned ID is omi
 it only when it is nonzero, the target has no conflicting identity, and no other live entity owns it.
 Identity writes require an immediate, writable world so subsequent lookups can see the result.
 
+## Transaction framing
+
+The generic journal foundation uses a 20-byte frame header containing a format marker, the little-endian
+payload length and its complement, and a 64-bit payload checksum. The reader verifies a complete frame before
+returning any transaction bytes. An interrupted final frame can be discarded at its starting offset while
+keeping the committed prefix. A corrupt frame reports an error. Frames are currently limited to 64 MiB.
+
+The frame writer flushes the C stream. File ownership, storage synchronization, and ECS replay belong to the
+save pipeline that will use these helpers.
+
 ## Sizes
 
 - realm.txt: a few dozen bytes. blocks.txt: a line a block (~50 blocks).
