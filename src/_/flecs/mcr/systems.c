@@ -194,6 +194,7 @@ static inline entity zox_system_entity(ecs* world, entity id, const char* name, 
 // a thread's stage of the world (stages are flecs' per thread command queues), and how many the world has
 #define zox_stage(world, index) ecs_get_stage(world, index)
 #define zox_stage_count(world) ecs_get_stage_count(world)
+#define zox_stage_index(world) ecs_stage_get_id(world)
 #define zox_world_of(stage) ((ecs*) ecs_get_world(stage))
 
 

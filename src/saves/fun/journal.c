@@ -1,0 +1,149 @@
+// Queue metadata only. Values remain in their owning entities until serialization.
+static byte save_journal_dirty(ecs* world, entity member, entity definition) {
+    const entity root = save_tree_owner(world, member);
+    if (!root || definition == zox_id(ID) || !zox_alive(definition) ||
+        !zox_has(definition, Saved)) return 0;
+    const SaveJournal* journal = zox_get(root, SaveJournal);
+    if (!journal || !journal->value) return 0;
+    save_journal_state* state = journal->value;
+    if (state->count && state->fields[state->count - 1].member == member &&
+        state->fields[state->count - 1].definition == definition) {
+        zox_add(root, SaveDirty);
+        return 1;
+    }
+    if (state->count == state->capacity) {
+        const size_t next = state->capacity ? state->capacity * 2 : 16;
+        save_pending_field* fields = next > state->capacity && next <= SIZE_MAX / sizeof(*fields) ?
+            realloc(state->fields, next * sizeof(*fields)) : NULL;
+        if (!fields) {
+            state->overflow = 1;
+            zox_add(root, SaveDirty);
+            return 0;
+        }
+        state->fields = fields;
+        state->capacity = next;
+    }
+    state->fields[state->count++] = (save_pending_field) { member, definition };
+    zox_add(root, SaveDirty);
+    return 1;
+}
+
+static void save_journal_field_changed(iter* it) {
+    zox_sys_world();
+    const entity definition = zox_has_id_flag(it->event_id, PAIR) ?
+        zox_pair_first(world, it->event_id) : it->event_id;
+    for (int i = 0; i < it->count; i++) {
+        save_journal_dirty(world, it->entities[i], definition);
+    }
+}
+
+static void save_journal_detail_changed(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity root = it->entities[i];
+        const SaveJournal* journal = zox_get(root, SaveJournal);
+        if (journal->value && journal->value->count) zox_add(root, SaveDirty);
+    }
+}
+
+static void save_journal_watch(ecs* world, entity definition) {
+    if (definition == zox_id(ID) || zox_has(definition, SaveWatched)) return;
+    const byte link = zox_has(definition, SavedLink);
+    const entity event = link || !zox_component_size(world, definition) ? EcsOnAdd : EcsOnSet;
+    const entity term = link ? zox_relationship_pattern(definition) : definition;
+    if (zox_observe_id_changes(world, term, event, save_journal_field_changed)) {
+        zox_add(definition, SaveWatched);
+    }
+}
+
+static entity save_journal_unwatched(ecs* world) {
+    iter definitions = zox_each(world, Saved);
+    while (zox_each_next(definitions)) {
+        for (int i = 0; i < definitions.count; i++) {
+            const entity definition = definitions.entities[i];
+            if (definition == zox_id(ID) || zox_has(definition, SaveWatched)) continue;
+            zox_children_end(definitions);
+            return definition;
+        }
+    }
+    return 0;
+}
+
+// Begin owning a new journal. Exclusive creation prevents overwriting an existing save.
+byte save_journal_bind(ecs* world, entity root, const char* path) {
+    if (!path || !root || save_tree_owner(world, root) != root ||
+        zox_has(root, SaveJournal) || zox_has(root, FileLink)) return 0;
+    save_journal_state* state = calloc(1, sizeof(*state));
+    if (!state) return 0;
+    FILE* file = fopen(path, "w+bx");
+    if (!file) {
+        free(state);
+        return 0;
+    }
+    if (setvbuf(file, NULL, _IONBF, 0) != 0) {
+        fclose(file);
+        remove(path);
+        free(state);
+        return 0;
+    }
+    for (entity definition; (definition = save_journal_unwatched(world)); ) {
+        save_journal_watch(world, definition);
+        if (!zox_has(definition, SaveWatched)) {
+            fclose(file);
+            remove(path);
+            free(state);
+            return 0;
+        }
+    }
+    zox_setv(root, FileLink, file);
+    zox_setv(root, SaveJournal, state);
+    zox_add(root, SaveDirty);
+    return 1;
+}
+
+static int save_journal_field_order(const void* left, const void* right) {
+    const save_pending_field* a = left;
+    const save_pending_field* b = right;
+    if (a->member != b->member) return a->member < b->member ? -1 : 1;
+    return (a->definition > b->definition) - (a->definition < b->definition);
+}
+
+static byte save_journal_flush(ecs* world, entity root, FILE* file, save_journal_state* state) {
+    if (!file || !state || state->overflow) return 0;
+    if (state->failed) {
+        clearerr(file);
+        if (!save_frame_discard_tail(file, state->committed)) return 0;
+    }
+    const size_t count = state->count;
+    if (count > 1) qsort(state->fields, count, sizeof(*state->fields), save_journal_field_order);
+    byte written = 1;
+    if (!state->committed) {
+        written = save_tree_write(world, root, file);
+    } else {
+        for (size_t i = 0; i < count && written; i++) {
+            const save_pending_field* field = &state->fields[i];
+            if (i && !save_journal_field_order(field - 1, field)) continue;
+            if (save_tree_owner(world, field->member) == root) {
+                written = save_tree_append_fields(world, file, field->member, &field->definition, 1);
+            }
+        }
+    }
+    const long end = written ? ftell(file) : -1;
+    if (end < state->committed || (end > state->committed && !save_tree_sync(file))) {
+        state->failed = 1;
+        return 0;
+    }
+    state->committed = end;
+    state->failed = 0;
+    size_t pending = 0;
+    for (size_t i = 0; i < state->count; i++) {
+        const save_pending_field field = state->fields[i];
+        if (i && i < count && !save_journal_field_order(&state->fields[i - 1], &field)) continue;
+        if (i >= count || (save_tree_owner(world, field.member) == root && zox_alive(field.definition) &&
+            zox_has(field.definition, Saved) && !save_definition_at_lod(world, root, field.definition))) {
+            state->fields[pending++] = field;
+        }
+    }
+    state->count = pending;
+    return 1;
+}

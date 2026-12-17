@@ -23,6 +23,14 @@ void zox_observer_internal(
     zox_observer_internal(world, #function, function, tag, #__VA_ARGS__, EcsQueryMatchDisabled, __FILE__, __LINE__);\
 }
 
+#define zox_observe_id_changes(world, id_, changed_, function_) \
+    ecs_observer_init(world, &(ecs_observer_desc_t) { \
+        .query = { .terms = {{ .id = id_, .inout = EcsInOutNone }}, .flags = EcsQueryMatchDisabled }, \
+        .events = { changed_, EcsOnRemove }, .callback = function_ \
+    })
+
+#define zox_relationship_pattern(definition) ecs_pair(definition, EcsWildcard)
+
 #define zox_observe(function, tag, ...)\
     zox_observe_expr(function, tag, #__VA_ARGS__)
 

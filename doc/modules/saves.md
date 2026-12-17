@@ -160,8 +160,22 @@ available, and a malformed complete frame fails the load.
 `save_tree_compact` requires exclusive access to an unloaded journal. It replays the committed
 state into a temporary ECS tree, includes detail saved at earlier LODs, and synchronizes a
 replacement file before renaming it over the journal. A replay or write failure leaves the
-original file intact. Compaction is currently explicit. The save pipeline still needs to own
-file access, observe dirty state, and schedule serialization and compaction.
+original file intact. Compaction is currently explicit.
+
+## ECS-owned journal writes
+
+`save_journal_bind` exclusively creates a new journal for an identified `Saver`. The root owns
+its open file and pending field changes. Register `Saved` definitions before binding. Changes
+made with ECS set, remove, or relationship operations are observed automatically. A direct
+component write must also notify ECS that the component changed.
+
+The save phase stages dirty roots as `Saving`, then independent workers write their journals.
+An unchanged frame writes nothing. A failed write keeps its pending changes and `SaveDirty`,
+and a retry discards any bytes after the last successful write before trying again. Changes
+above the current Save LOD stay pending until the root's detail level allows them.
+
+Automatic branch tracking, reopening existing journals for writes, and compaction scheduling
+remain future steps. The direct snapshot and append APIs still require the caller to own the stream.
 
 ## Sizes
 

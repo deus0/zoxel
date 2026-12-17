@@ -23,6 +23,39 @@ zox_tag(FolderPathLink); // Link our entities to realm for folder path
 zoxc_fixed_string(FolderPath, 512);
 zoxc_fixed_string(SaveGamePath, 32); // TODO: Reduce this size for FilePaths
 zoxc(FileLink, FILE*);
+zox_tag(SaveWatched);
+
+typedef struct {
+    entity member;
+    entity definition;
+} save_pending_field;
+
+typedef struct {
+    save_pending_field* fields;
+    size_t count;
+    size_t capacity;
+    long committed;
+    byte failed;
+    byte overflow;
+#ifdef zox_tests
+    int worker;
+#endif
+} save_journal_state;
+
+zoxc_dest(SaveJournal, save_journal_state*);
+
+static void on_destroyed_SaveJournal(iter* it) {
+    zox_sys_begin();
+    zox_sys_out(SaveJournal);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_o(SaveJournal, journal);
+        if (journal->value) {
+            free(journal->value->fields);
+            free(journal->value);
+            journal->value = NULL;
+        }
+    }
+}
 
 // closes its handle when removed or its entity deleted (zoxd_dest)
 void on_destroyed_FileLink(iter* it) {
@@ -43,6 +76,7 @@ void zox_components_saves(ecs* world) {
     zoxd_tag(Saver);
     zoxd_tag(Saved);
     zoxd_tag(SavedLink);
+    zoxd_tag(SaveWatched);
     zoxd_byte(SaveLod);
     zox_add(zox_id(ID), Saved);
     zoxd_tag(Asset);
@@ -65,5 +99,10 @@ void zox_components_saves(ecs* world) {
     zoxd_nf_link(FolderPathLink);
     zoxd_fixed_string(FolderPath);
     zoxd_fixed_string(SaveGamePath);
-    zoxd_dest(FileLink);
+    zoxd(FileLink);
+    zoxd_not_inherited(FileLink);
+    zox_observe_disabled(on_destroyed_FileLink, EcsOnRemove, [out] FileLink);
+    zoxd(SaveJournal);
+    zoxd_not_inherited(SaveJournal);
+    zox_observe_disabled(on_destroyed_SaveJournal, EcsOnRemove, [out] SaveJournal);
 }

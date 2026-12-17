@@ -1,6 +1,7 @@
 // Maybe a DebugSaveSystem and DebugLoadSystem just to log the actions
 #include "save_begin.c"
 #include "files_ready.c"
+#include "journal.c"
 
 void zox_systems_saves(ecs* world) {
     zox_system(
@@ -17,5 +18,23 @@ void zox_systems_saves(ecs* world) {
         [out] saves.Saving,
         [none] saves.SaveDirty,
         [none] saves.Saver,
+        [none] !saves.SaveJournal,
     );
+    zox_system_1(
+        save_journal_prepare_system,
+        zoxp_save,
+        [none] saves.SaveJournal,
+        [none] saves.SaveDirty,
+        [out] !saves.Saving,
+    );
+    zox_system(
+        save_journal_system,
+        zoxp_save,
+        [in] saves.FileLink,
+        [in] saves.SaveJournal,
+        [none] saves.Saver,
+        [none] saves.SaveDirty,
+        [out] saves.Saving,
+    );
+    zox_observe_disabled(save_journal_detail_changed, EcsOnSet, [in] saves.SaveLod, [in] saves.SaveJournal);
 }
