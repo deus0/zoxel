@@ -24,7 +24,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 12. [ ] [xr] the black screen seen once on the headset: reproduce, or close it if it doesn't come back
 
 ## 3. Test fixes
-13. [ ] [tests] water_flow, oil_flow: wait on states, not a 0.25s wall clock (~7s)
+13. [x] [tests] water_flow, oil_flow: wait on states, not a 0.25s wall clock (~7s)
 14. [x] [tests] stream_unload: its stall check never fires, frames count as progress
 15. [ ] [tests] bugs.md: its test fixes, the light flood crash, place_hit's aim
 16. [ ] [tests] tilemap in the full game: with the game's 51 blocks its dirt tiles don't match their textures (84
