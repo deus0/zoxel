@@ -246,6 +246,12 @@ main-thread edit notifications, 83.26 seconds of replay, and 110.2 MiB peak proc
 The four-stage, 100,000-child fully dirty flush took 326 ms. Dirty flushes now read the
 committed journal before appending, so their cost also depends on journal length.
 
+Resolving each restored identity once reduced replay from 2.38 to 1.79 seconds for
+100,000 children and from 83.26 to 51.24 seconds for one million children in subsequent
+four-stage debug runs. Both runs verified every restored value. The one-million-child
+fully dirty flush took 3.17 seconds and peak process RSS reached 112.4 MiB in that run.
+These are individual observations from the local stress fixture.
+
 ## Sizes
 
 - realm.txt: a few dozen bytes. blocks.txt: a line a block (~50 blocks).
