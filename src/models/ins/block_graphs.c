@@ -27,6 +27,7 @@ entity block_graph_woodpile = 0;
 entity block_graph_flower_box = 0;
 entity block_graph_lantern_post = 0;
 entity block_graph_beehive = 0;
+entity block_graph_cauldron = 0;
 entity block_graph_stairs = 0;
 entity block_graph_window = 0;
 entity block_graph_stone = 0;
@@ -554,6 +555,24 @@ entity spawn_block_graph_beehive(ecs* world) {
     return spawn_model_graph(world, 0, "block beehive", first);
 }
 
+// a block: three short legs (its Color), the pot's two stacked boxes, a rim, a glowing brew on top
+entity spawn_block_graph_cauldron(ecs* world) {
+    entity last = 0;
+    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    block_graph_swatch(world, &last, (color) { 120, 220, 80, 255 }, 255); // the brew's bright green glow
+    // the three legs, its iron the block's color
+    block_graph_box(world, &last, 1, (byte3) { 3, 0, 3 }, (byte3) { 2, 2, 2 }, cauldron_iron);
+    block_graph_box(world, &last, 1, (byte3) { 11, 0, 3 }, (byte3) { 2, 2, 2 }, cauldron_iron);
+    block_graph_box(world, &last, 1, (byte3) { 7, 0, 11 }, (byte3) { 2, 2, 2 }, cauldron_iron);
+    // the pot's body, its rim, the brew's surface over it
+    block_graph_box(world, &last, 1, (byte3) { 2, 2, 2 }, (byte3) { 12, 8, 12 }, cauldron_iron);
+    block_graph_box(world, &last, 1, (byte3) { 1, 4, 1 }, (byte3) { 14, 4, 14 }, cauldron_iron);
+    block_graph_box(world, &last, 1, (byte3) { 2, 10, 2 }, (byte3) { 12, 1, 12 }, cauldron_iron);
+    block_graph_box(world, &last, 1, (byte3) { 3, 10, 3 }, (byte3) { 10, 1, 10 }, cauldron_brew);   // in the rim, after it: the rim a ring
+    block_graph_node(world, &last, zox_id(ModelEndNode));
+    return spawn_model_graph(world, 0, "block cauldron", first);
+}
+
 // a block: its low step over its front half (+z), its high step over its back half, their edges dark
 entity spawn_block_graph_stairs(ecs* world) {
     entity last = 0;
@@ -612,6 +631,7 @@ void spawn_block_graphs(ecs* world) {
     block_graph_flower_box = spawn_block_graph_flower_box(world);
     block_graph_lantern_post = spawn_block_graph_lantern_post(world);
     block_graph_beehive = spawn_block_graph_beehive(world);
+    block_graph_cauldron = spawn_block_graph_cauldron(world);
     block_graph_stairs = spawn_block_graph_stairs(world);
     block_graph_window = spawn_block_graph_window(world);
 }
