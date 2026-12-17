@@ -137,7 +137,7 @@ entity spawn_realm_shoes(ecs* world, entity realm, const char* name, lint seed_s
     const lint seed = zox_getv(realm, Seed) * seed_shift;
     color cloth, trim;
     realm_gear_colors(zox_getv(realm, Seed), seed, &cloth, &trim);
-    const entity blueprint = spawn_blueprint_shoe(world, foot_size, nodegraph_max_depth, cloth, trim, margin, height);
+    const entity blueprint = spawn_blueprint_shoe(world, realm, foot_size, nodegraph_max_depth, cloth, trim, margin, height);
     const entity shoes = spawn_realm_gear(world, realm, seed, name, zox_slot_shoes, blueprint);
     zox_add(shoes, Shoes);
     return shoes;

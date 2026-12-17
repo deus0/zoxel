@@ -41,9 +41,24 @@ static uint zox_tst_chicken_head_features(ecs* world, entity model) {
     return hash;
 }
 
+static void zox_tst_head_matches(ecs* world, entity a, entity b, byte depth) {
+    const VoxelNode* first = zox_get(a, VoxelNode);
+    const VoxelNode* second = zox_get(b, VoxelNode);
+    const int length = octree_size(depth);
+    int different = 0;
+    for (int z = 0; z < length; z++)
+    for (int y = 0; y < length; y++)
+    for (int x = 0; x < length; x++) {
+        const byte3 p = { x, y, z };
+        different += getv_VoxelNode(first, depth, p) != getv_VoxelNode(second, depth, p);
+    }
+    zox_tst_check(!different, "shared head changed [%i] voxels at depth [%i]", different, depth);
+}
+
 // Compare the two WFC2 modes at the same three seeds, with the source models in the first column.
 static byte zox_tst_chicken_head_views_ready(ecs* world) {
     static entity models[8];
+    static entity reference;
     static double began;
     static byte generated;
     static byte depth = 4;
@@ -71,15 +86,32 @@ static byte zox_tst_chicken_head_views_ready(ecs* world) {
         const int authoring_limit = octree_size(nodegraph_max_depth);
         const int authoring_extent = extent_text ? (extent * authoring_limit + limit / 2) / limit :
             int_min(limit, authoring_limit);
-        const entity blueprint = spawn_blueprint_head(world, byte3_single(authoring_extent), nodegraph_max_depth,
-            (color) { 174, 121, 94, 255 }, (color) { 30, 30, 30, 255 });
+        const entity library = zox_new();
+        zox_set_parent_non_fragment(world, library, main_app);
+        spawn_realm_shapes(world, library);
+        const byte3 authoring_size = byte3_single(authoring_extent);
+        const color skin = { 174, 121, 94, 255 }, eyes = { 30, 30, 30, 255 };
+        const entity blueprint = spawn_blueprint_head_in_realm(world, library, authoring_size, nodegraph_max_depth, skin, eyes);
         model_graph_run(world, blueprint, models[0]);
+        reference = spawn_vox_lods(world, 0, "human_head_reference", depth, NULL);
+        const char* path = zox_tst_path("shared_head.graph");
+        if (!save_nodegraph(world, blueprint, path)) {
+            zox_tst_check(0, "a fitted head blueprint could not be saved");
+            return 1;
+        }
+        const entity loaded = load_nodegraph(world, library, path);
+        if (!zox_valid(loaded)) {
+            zox_tst_check(0, "a fitted head blueprint could not be reloaded");
+            return 1;
+        }
+        model_graph_run(world, loaded, reference);
         return 0;
     }
     if (!models[2]) {
-        if (zox_has(models[0], Generating)) {
+        if (zox_has(models[0], Generating) || zox_has(reference, Generating)) {
             return 0;
         }
+        zox_tst_head_matches(world, models[0], reference, depth);
         const entity chicken = get_model_vox(world, models[1]);
         const entity shaped = spawn_blueprint_chicken_head(world, 0, models[0], chicken);
         const entity blend = spawn_blueprint_chicken_head(world, 0, models[0], chicken);

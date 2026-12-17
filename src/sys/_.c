@@ -1,5 +1,6 @@
 #include "colors.c"
 #include "models.c"
+#include "shapes.c"
 #include "stats.c"
 #include "skills.c"
 #include "items_blocks.c"
@@ -99,6 +100,12 @@ void zox_systems_zoxel(ecs *world) {
         [in] core.Seed,
         [out] biomes.BiomeSkyColor,
         [none] biomes.Biome
+    );
+    zox_system_1(
+        realm_shapes_spawn_system,
+        zoxp_spawn,
+        [in] realms.GenerateRealm,
+        [none] realms.Realm
     );
     // NOTE: Blocks must be set before items spawn if this is the case!
     // TODO: Spawn Block Items when the Realm BlocksDirty is flagged
