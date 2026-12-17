@@ -16,3 +16,5 @@ static inline entity zox_ins(ecs* world, entity prefab) {
 
 // an instance of this prefab (directly)
 #define zox_is_instance_of(e, prefab) ecs_has_pair(world, e, EcsIsA, prefab)
+
+#define zox_apply_prefab(e, prefab) ecs_add_pair(world, e, EcsIsA, prefab)

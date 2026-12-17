@@ -41,6 +41,17 @@ static byte save_tree_read_fields(
     }
 }
 
+static entity save_tree_spawn_member(ecs* world, ulong id, entity base, entity parent) {
+    const entity member = zox_new();
+    // Validate identity once, before applying prefab defaults or parenting.
+    if (!restore_entity_id(world, member, id) || (parent && !zox_set_parent(world, member, parent))) {
+        zox_delete(member);
+        return 0;
+    }
+    if (base) zox_apply_prefab(member, base);
+    return member;
+}
+
 static byte save_tree_replay(
     ecs* world, save_tree_cursor cursor, entity* root, save_replay_links* links)
 {
@@ -49,15 +60,12 @@ static byte save_tree_replay(
         entity base;
         if (!save_tree_take_id(&cursor, &id) || !id || !save_tree_take_id(&cursor, &parent_id) ||
             !save_tree_take_path(world, &cursor, &base) || (base && !zox_is_prefab(base))) return 0;
-        if ((!!parent_id != !!*root) || resolve_entity_id(world, id)) return 0;
+        if (!!parent_id != !!*root) return 0;
         const entity parent = *root && parent_id == zox_getv(*root, ID) ?
             *root : resolve_entity_id(world, parent_id);
         if (*root && (!parent || save_tree_owner(world, parent) != *root)) return 0;
-        const entity member = base ? zox_ins(world, base) : zox_new();
-        if (!restore_entity_id(world, member, id) || (parent && !zox_set_parent(world, member, parent))) {
-            zox_delete(member);
-            return 0;
-        }
+        const entity member = save_tree_spawn_member(world, id, base, parent);
+        if (!member) return 0;
         if (!parent) {
             *root = member;
             zox_add(member, Saver);
@@ -75,7 +83,7 @@ static byte save_tree_replay_structure(
         const byte* operation = save_tree_take(&cursor, 1);
         ulong id;
         if (!operation || !save_tree_take_id(&cursor, &id) || !id) return 0;
-        entity member = resolve_entity_id(world, id);
+        const entity member = *operation == save_tree_structure_add ? 0 : resolve_entity_id(world, id);
         if (member && (member == root || save_tree_owner(world, member) != root)) return 0;
         if (*operation == save_tree_structure_remove) {
             if (member) {
@@ -99,13 +107,8 @@ static byte save_tree_replay_structure(
         entity base;
         if (*operation != save_tree_structure_add || !save_tree_take_path(world, &cursor, &base) ||
             (base && !zox_is_prefab(base))) return 0;
-        if (member) return 0;
-        member = base ? zox_ins(world, base) : zox_new();
-        if (!restore_entity_id(world, member, id) || !zox_set_parent(world, member, parent)) {
-            zox_delete(member);
-            return 0;
-        }
-        if (!save_tree_read_fields(world, &cursor, member, links)) return 0;
+        const entity added = save_tree_spawn_member(world, id, base, parent);
+        if (!added || !save_tree_read_fields(world, &cursor, added, links)) return 0;
     }
     return 1;
 }
