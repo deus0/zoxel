@@ -136,9 +136,8 @@ static int save_journal_field_order(const void* left, const void* right) {
 }
 
 static byte save_journal_append_batch(
-    ecs* world, entity root, FILE* file, const save_pending_field* fields, size_t count)
+    ecs* world, entity root, save_tree_buffer* buffer, const save_pending_field* fields, size_t count)
 {
-    save_tree_buffer buffer = { 0 };
     entity member = 0;
     entity base = 0;
     byte ok = 1;
@@ -148,18 +147,36 @@ static byte save_journal_append_batch(
             !save_definition_at_lod(world, root, field->definition)) continue;
         if (field->member != member) {
             if (save_tree_owner(world, field->member) != root) continue;
-            ok = buffer.length ? save_tree_put_byte(&buffer, save_tree_end) :
-                save_tree_patch_header(&buffer, save_tree_patch_batch_fields);
+            ok = buffer->length ? save_tree_put_byte(buffer, save_tree_end) :
+                save_tree_patch_header(buffer, save_tree_patch_batch_fields);
             member = field->member;
             base = zox_getp(world, member);
-            ok = ok && save_tree_put_id(&buffer, zox_getv(member, ID));
+            ok = ok && save_tree_put_id(buffer, zox_getv(member, ID));
         }
-        ok = ok && save_tree_write_definition(world, &buffer, member, field->definition, base, 1);
+        ok = ok && save_tree_write_definition(world, buffer, member, field->definition, base, 1);
     }
-    if (ok && buffer.length) {
-        ok = save_tree_put_byte(&buffer, save_tree_end) && save_frame_write(file, buffer.data, buffer.length);
+    return ok && (!buffer->length || save_tree_put_byte(buffer, save_tree_end));
+}
+
+static byte save_journal_write_pending(ecs* world, entity root, FILE* file, save_journal_state* state) {
+    save_tree_buffer structure = { 0 }, fields = { 0 };
+    byte ok = save_journal_encode_structure(world, root, &structure, state->branches, state->branch_count) &&
+        save_journal_append_batch(world, root, &fields, state->fields, state->count);
+    if (ok && structure.length && fields.length) {
+        save_tree_buffer combined = { 0 };
+        ok = save_tree_patch_header(&combined, save_tree_patch_transaction) &&
+            save_tree_put_id(&combined, structure.length) &&
+            save_tree_put(&combined, structure.data, structure.length) &&
+            save_tree_put(&combined, fields.data, fields.length) &&
+            save_frame_write(file, combined.data, combined.length);
+        free(combined.data);
+    } else if (ok && structure.length) {
+        ok = save_frame_write(file, structure.data, structure.length);
+    } else if (ok && fields.length) {
+        ok = save_frame_write(file, fields.data, fields.length);
     }
-    free(buffer.data);
+    free(structure.data);
+    free(fields.data);
     return ok;
 }
 
@@ -171,7 +188,7 @@ static byte save_journal_flush(ecs* world, entity root, FILE* file, save_journal
     }
     const size_t count = state->count;
     if (count > 1) qsort(state->fields, count, sizeof(*state->fields), save_journal_field_order);
-    const byte written = state->committed ? save_journal_append_batch(world, root, file, state->fields, count) :
+    const byte written = state->committed ? save_journal_write_pending(world, root, file, state) :
         save_tree_write(world, root, file);
     const long end = written ? ftell(file) : -1;
     if (end < state->committed || (end > state->committed && !save_tree_sync(file))) {
@@ -180,6 +197,7 @@ static byte save_journal_flush(ecs* world, entity root, FILE* file, save_journal
     }
     state->committed = end;
     state->failed = 0;
+    state->branch_count = 0;
     size_t pending = 0;
     for (size_t i = 0; i < state->count; i++) {
         const save_pending_field field = state->fields[i];

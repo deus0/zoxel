@@ -92,6 +92,49 @@ static byte save_tree_replay_nodes(ecs* world, save_tree_cursor cursor, entity* 
         (!links || save_tree_replay(world, cursor, root, 1, &links));
 }
 
+static byte save_tree_replay_structure(
+    ecs* world, save_tree_cursor cursor, entity root, byte links, byte* has_links)
+{
+    while (cursor.remaining) {
+        const byte* operation = save_tree_take(&cursor, 1);
+        ulong id;
+        if (!operation || !save_tree_take_id(&cursor, &id) || !id) return 0;
+        entity member = resolve_entity_id(world, id);
+        if (member && (member == root || save_tree_owner(world, member) != root)) return 0;
+        if (*operation == save_tree_structure_remove) {
+            if (!links && member) zox_delete(member);
+            continue;
+        }
+        ulong parent_id;
+        if (!save_tree_take_id(&cursor, &parent_id) || !parent_id) return 0;
+        const entity parent = resolve_entity_id(world, parent_id);
+        if (!parent || save_tree_owner(world, parent) != root) return 0;
+        if (*operation == save_tree_structure_move) {
+            if (!member) return 0;
+            if (!links) {
+                for (entity ancestor = parent; ancestor; ancestor = zox_get_parent(world, ancestor)) {
+                    if (ancestor == member) return 0;
+                }
+                if (!zox_set_parent(world, member, parent)) return 0;
+            }
+            continue;
+        }
+        entity base;
+        if (*operation != save_tree_structure_add || !save_tree_take_path(world, &cursor, &base) ||
+            (base && !zox_is_prefab(base))) return 0;
+        if (!links) {
+            if (member) return 0;
+            member = base ? zox_ins(world, base) : zox_new();
+            if (!restore_entity_id(world, member, id) || !zox_set_parent(world, member, parent)) {
+                zox_delete(member);
+                return 0;
+            }
+        }
+        if (!member || !save_tree_read_fields(world, &cursor, member, links, has_links)) return 0;
+    }
+    return 1;
+}
+
 static byte save_tree_apply_fields(ecs* world, save_tree_cursor* cursor, entity member) {
     save_tree_cursor fields = *cursor;
     byte links = 0;
@@ -106,6 +149,22 @@ static byte save_tree_apply_patch(ecs* world, save_tree_cursor cursor, entity* r
     if (!operation) return 0;
     if (*operation == save_tree_patch_branch) {
         return cursor.remaining && save_tree_replay_nodes(world, cursor, root);
+    }
+    if (*operation == save_tree_patch_structure) {
+        byte links = 0;
+        return cursor.remaining && save_tree_replay_structure(world, cursor, *root, 0, &links) &&
+            (!links || save_tree_replay_structure(world, cursor, *root, 1, &links));
+    }
+    if (*operation == save_tree_patch_transaction) {
+        ulong size;
+        if (!save_tree_take_id(&cursor, &size) || !size || size >= cursor.remaining) return 0;
+        const byte* structure = save_tree_take(&cursor, (size_t) size);
+        const size_t size_offset = 8;
+        if (size <= size_offset || cursor.remaining <= size_offset ||
+            structure[size_offset] != save_tree_patch_structure ||
+            cursor.next[size_offset] != save_tree_patch_batch_fields) return 0;
+        const save_tree_cursor structural = { structure, (size_t) size };
+        return save_tree_apply_patch(world, structural, root) && save_tree_apply_patch(world, cursor, root);
     }
     if (*operation == save_tree_patch_batch_fields) {
         while (cursor.remaining) {

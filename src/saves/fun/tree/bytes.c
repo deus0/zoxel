@@ -12,7 +12,15 @@ enum {
     save_tree_patch_fields = 1,
     save_tree_patch_branch,
     save_tree_patch_remove,
-    save_tree_patch_batch_fields
+    save_tree_patch_batch_fields,
+    save_tree_patch_structure,
+    save_tree_patch_transaction
+};
+
+enum {
+    save_tree_structure_add = 1,
+    save_tree_structure_move,
+    save_tree_structure_remove
 };
 
 typedef struct {

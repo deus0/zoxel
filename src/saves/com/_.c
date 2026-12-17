@@ -31,9 +31,21 @@ typedef struct {
 } save_pending_field;
 
 typedef struct {
+    entity member;
+    ulong id;
+    size_t sequence;
+    ulong origin;
+    byte leaving;
+    uint depth;
+} save_pending_branch;
+
+typedef struct {
     save_pending_field* fields;
     size_t count;
     size_t capacity;
+    save_pending_branch* branches;
+    size_t branch_count;
+    size_t branch_capacity;
     long committed;
     byte failed;
     byte overflow;
@@ -51,6 +63,7 @@ static void on_destroyed_SaveJournal(iter* it) {
         zox_sys_o(SaveJournal, journal);
         if (journal->value) {
             free(journal->value->fields);
+            free(journal->value->branches);
             free(journal->value);
             journal->value = NULL;
         }

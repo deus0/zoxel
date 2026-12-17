@@ -3,6 +3,7 @@
 #include "component.c"
 #include "eligibility.c"
 #include "tree/_.c"
+#include "structure.c"
 #include "journal.c"
 #include "terminal.c"
 #include "realm_info.c"

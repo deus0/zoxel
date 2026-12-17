@@ -17,8 +17,8 @@ the realm would generate. Current formats are in [saves.md](../modules/saves.md)
   prefab differences, and framed incremental records for caller-supplied field changes and branch additions
   or removals. Replay handles interrupted tails, and unloaded journals can be compacted explicitly.
   The current records use qualified ECS paths directly. An opt-in `Saver` owns its locked file,
-  can resume a recovered journal, and queues observed field changes for a parallel save phase. Automatic structural tracking,
-  compaction scheduling, and the planned component dictionary remain future steps.
+  can resume a recovered journal, and queues field and branch changes for a parallel save phase.
+  Compaction scheduling and the planned component dictionary remain future steps.
 - Npcs regenerate: a home chunk spawns its npcs from its seed (npcs/sys/spawn.c, `NpcHome`), they're deleted past the
   spawn distance (npc_despawn_system), and the home spawns the missing ones again when it's back.
 
