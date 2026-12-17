@@ -160,7 +160,9 @@ available, and a malformed complete frame fails the load.
 `save_tree_compact` requires exclusive access to an unloaded journal. It replays the committed
 state into a temporary ECS tree, includes detail saved at earlier LODs, and synchronizes a
 replacement file before renaming it over the journal. A replay or write failure leaves the
-original file intact. Compaction is currently explicit.
+original file intact. Managed load also compacts a journal when a fresh snapshot is at most
+half the committed file size. It transfers ownership to the locked replacement before
+publishing `Loaded`.
 
 ## ECS-owned journal writes
 
@@ -187,8 +189,7 @@ Changes to structure and fields in the same flush share one checksummed frame. M
 between journals commits separately in each file. In-place `EcsParent` replacement is
 outside the automatic reparenting path.
 
-Compaction scheduling remains a future step. The direct snapshot and append APIs still
-require the caller to own the stream.
+The direct snapshot and append APIs still require the caller to own the stream.
 
 ### Stress fixture
 

@@ -14,36 +14,51 @@ static byte save_tree_replace_file(const char* temporary, const char* path) {
 #endif
 }
 
-// Compact an unloaded journal under exclusive ownership. The temporary tree lives
-// in ECS during replay and is destroyed before returning.
-byte save_tree_compact(ecs* world, const char* path) {
-    if (!path || !*path || !zox_world_writable(world)) return 0;
-    FILE* source = save_journal_open_managed(path, 0);
-    if (!source) return 0;
-    long committed;
-    const entity root = save_tree_read_prefix(world, source, &committed);
-    if (!root) {
-        fclose(source);
+// Keep both locks through replacement, then retain the replacement stream for appending.
+static byte save_tree_rewrite_journal(
+    ecs* world, entity root, const char* path, FILE** source, long* committed, byte force)
+{
+    save_tree_buffer buffer = { 0 };
+    const byte encoded = save_tree_encode(world, &buffer, root, root, 0, 0, 1);
+    const size_t size = buffer.length + save_frame_header_size;
+    if (!encoded || !buffer.length || (!force && size > (size_t) *committed / 2)) {
+        free(buffer.data);
         return 0;
     }
-
-    // The loaded values already reflect the committed LOD history. Include them all.
-    zox_setv(root, SaveLod, UINT8_MAX);
     const size_t name_size = strlen(path) + sizeof(".compact.") + 20;
     char* temporary = malloc(name_size);
     byte done = 0;
     if (temporary) {
         snprintf(temporary, name_size, "%s.compact.%llu", path, (unsigned long long) zox_span_now());
-        FILE* dest = fopen(temporary, "wbx");
+        FILE* dest = save_journal_open_managed(temporary, 1);
         if (dest) {
-            const byte written = save_tree_write(world, root, dest) && save_tree_sync(dest);
-            const byte closed = fclose(dest) == 0;
-            done = written && closed && save_tree_replace_file(temporary, path);
-            if (!done) remove(temporary);
+            done = setvbuf(dest, NULL, _IONBF, 0) == 0 &&
+                save_frame_write(dest, buffer.data, buffer.length) && save_tree_sync(dest) &&
+                save_tree_replace_file(temporary, path);
+            if (done) {
+                fclose(*source);
+                *source = dest;
+                *committed = (long) size;
+            } else {
+                fclose(dest);
+                remove(temporary);
+            }
         }
         free(temporary);
     }
-    zox_delete(root);
+    free(buffer.data);
+    return done;
+}
+
+// Compact an unloaded journal under exclusive ownership.
+byte save_tree_compact(ecs* world, const char* path) {
+    if (!path || !*path || !zox_world_writable(world)) return 0;
+    FILE* source = save_journal_open_managed(path, 0);
+    if (!source) return 0;
+    long committed;
+    const entity root = save_tree_read_prefix(world, source, &committed, NULL);
+    const byte done = root && save_tree_rewrite_journal(world, root, path, &source, &committed, 1);
+    if (root) zox_delete(root);
     fclose(source);
     return done;
 }

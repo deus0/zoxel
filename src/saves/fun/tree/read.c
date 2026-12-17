@@ -189,11 +189,12 @@ static byte save_tree_apply_patch(ecs* world, save_tree_cursor cursor, entity* r
     return save_tree_apply_fields(world, &cursor, member) && !cursor.remaining;
 }
 
-static entity save_tree_read_prefix(ecs* world, FILE* file, long* committed) {
+static entity save_tree_read_prefix(ecs* world, FILE* file, long* committed, long* snapshot) {
     if (!file) return 0;
     byte* data;
     size_t length;
     if (save_frame_read(file, &data, &length) != save_frame_ready) return 0;
+    if (snapshot) *snapshot = ftell(file);
     entity root = 0;
     const save_tree_cursor cursor = { data, length };
     if (!save_tree_replay_nodes(world, cursor, &root)) {
@@ -227,7 +228,7 @@ static void save_tree_publish_loaded(ecs* world, entity root) {
 // Recreates a fresh tree from the journal and ignores an interrupted final frame.
 entity save_tree_read(ecs* world, FILE* file) {
     long committed;
-    const entity root = save_tree_read_prefix(world, file, &committed);
+    const entity root = save_tree_read_prefix(world, file, &committed, NULL);
     if (root) save_tree_publish_loaded(world, root);
     return root;
 }

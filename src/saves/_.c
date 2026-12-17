@@ -71,6 +71,7 @@ void import_saves(ecs* world) {
     zox_tst_add("save_tree_missing_link", zox_tst_save_roundtrip_ready, zox_tst_save_tree_missing_link_check, 30);
     zox_tst_add("save_tree_delta", zox_tst_save_roundtrip_ready, zox_tst_save_tree_delta_check, 30);
     zox_tst_add("save_tree_compact", zox_tst_save_roundtrip_ready, zox_tst_save_tree_compact_check, 30);
+    zox_tst_add("save_journal_auto_compact", zox_tst_save_roundtrip_ready, zox_tst_save_journal_auto_compact_check, 30);
     zox_tst_add("save_journal_pipeline", zox_tst_save_journal_pipeline_ready, zox_tst_save_journal_pipeline_check, 30);
     zox_tst_add("save_journal_concurrent", zox_tst_save_journal_concurrent_ready, zox_tst_save_journal_concurrent_check, 30);
     zox_tst_add("save_journal_reopen", zox_tst_save_roundtrip_ready, zox_tst_save_journal_reopen_check, 30);

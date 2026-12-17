@@ -51,3 +51,61 @@ static void zox_tst_save_tree_compact_check(ecs* world) {
     zox_remove(zox_id(SaveTestFloat), SaveLod);
     remove(path);
 }
+
+static void zox_tst_save_journal_auto_compact_check(ecs* world) {
+    const char* path = zox_tst_path("auto-compact.zox");
+    remove(path);
+    const entity root = zox_new();
+    zox_add(root, Saver);
+    const ulong id = assign_entity_id(world, root);
+    zox_setv(root, SaveLod, 2);
+    zox_setv(zox_id(SaveTestFloat), SaveLod, 2);
+    zox_setv(root, SaveTestFloat, 1.5f);
+    zox_setv(root, SaveTestInt, 1);
+    const byte bound = save_journal_bind(world, root, path);
+    zox_tst_check(bound, "could not bind the scheduled compaction fixture");
+    if (!bound) {
+        zox_delete(root);
+        zox_remove(zox_id(SaveTestFloat), SaveLod);
+        return;
+    }
+    FILE* file = zox_getv(root, FileLink);
+    save_journal_state* state = zox_getv(root, SaveJournal);
+    byte written = save_journal_flush(world, root, file, state);
+    zox_setv(root, SaveLod, 0);
+    for (int i = 2; i <= 12 && written; i++) {
+        zox_setv(root, SaveTestInt, i);
+        written = save_journal_flush(world, root, file, state);
+    }
+    const long expanded = state->committed;
+    zox_tst_check(written, "could not fill the scheduled compaction fixture");
+    zox_delete(root);
+
+    const entity loaded = save_journal_load(world, path);
+    zox_tst_check(loaded && resolve_entity_id(world, id) == loaded &&
+        zox_has(loaded, SaveTestFloat) && zox_getv(loaded, SaveTestFloat) == 1.5f &&
+        zox_has(loaded, SaveTestInt) && zox_getv(loaded, SaveTestInt) == 12,
+        "scheduled compaction lost the persistent state");
+    if (loaded) {
+        state = zox_getv(loaded, SaveJournal);
+        file = zox_getv(loaded, FileLink);
+        zox_tst_check(state->committed > 0 && state->committed <= expanded / 2 &&
+            ftell(file) == state->committed,
+            "managed load did not compact a journal larger than twice its snapshot");
+        FILE* other = save_journal_open_managed(path, 0);
+        zox_tst_check(!other, "compaction failed to retain the replacement file's lock");
+        if (other) fclose(other);
+        zox_setv(loaded, SaveTestInt, 39);
+        zox_tst_check(save_journal_flush(world, loaded, file, state),
+            "could not write to the replacement journal");
+        zox_delete(loaded);
+    }
+    file = fopen(path, "rb");
+    const entity restored = file ? save_tree_read(world, file) : 0;
+    zox_tst_check(restored && zox_has(restored, SaveTestInt) && zox_getv(restored, SaveTestInt) == 39,
+        "a post-compaction write did not reach the file at its original path");
+    if (restored) zox_delete(restored);
+    if (file) fclose(file);
+    zox_remove(zox_id(SaveTestFloat), SaveLod);
+    remove(path);
+}

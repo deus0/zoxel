@@ -109,12 +109,16 @@ entity save_journal_load(ecs* world, const char* path) {
     save_journal_state* state = calloc(1, sizeof(*state));
     entity root = 0;
     if (state && setvbuf(file, NULL, _IONBF, 0) == 0) {
-        root = save_tree_read_prefix(world, file, &state->committed);
+        long snapshot;
+        root = save_tree_read_prefix(world, file, &state->committed, &snapshot);
         if (root) {
             const long end = ftell(file);
             const byte ready = end == state->committed ? fseek(file, end, SEEK_SET) == 0 :
                 end > state->committed && save_frame_discard_tail(file, state->committed);
             if (ready) {
+                if (snapshot > 0 && state->committed > snapshot) {
+                    save_tree_rewrite_journal(world, root, path, &file, &state->committed, 0);
+                }
                 zox_setv(root, FileLink, file);
                 zox_setv(root, SaveJournal, state);
                 save_tree_publish_loaded(world, root);

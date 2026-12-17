@@ -46,7 +46,7 @@ static byte save_tree_write_definition(
 }
 
 static byte save_tree_encode_node(
-    ecs* world, save_tree_buffer* buffer, entity root, entity member, ulong id, ulong parent)
+    ecs* world, save_tree_buffer* buffer, entity root, entity member, ulong id, ulong parent, byte all_detail)
 {
     const entity base = zox_getp(world, member);
     if ((base && (!zox_is_prefab(base) || zox_get_link_index_internal(world, member, EcsIsA, 1))) ||
@@ -57,7 +57,7 @@ static byte save_tree_encode_node(
     while (zox_each_next(definitions)) {
         for (int i = 0; i < definitions.count; i++) {
             const entity definition = definitions.entities[i];
-            if (definition == zox_id(ID) || !save_definition_at_lod(world, root, definition)) continue;
+            if (definition == zox_id(ID) || (!all_detail && !save_definition_at_lod(world, root, definition))) continue;
             if (!save_tree_write_definition(world, buffer, member, definition, base, 0)) {
                 zox_children_end(definitions);
                 return 0;
@@ -68,16 +68,17 @@ static byte save_tree_encode_node(
 }
 
 static byte save_tree_encode(
-    ecs* world, save_tree_buffer* buffer, entity root, entity member, ulong parent, uint depth)
+    ecs* world, save_tree_buffer* buffer, entity root, entity member, ulong parent, uint depth, byte all_detail)
 {
     const ID* identity = zox_get(member, ID);
     if (!identity || !identity->value || zox_is_prefab(member) ||
         (member != root && zox_has(member, Saver))) return 1;
-    if (depth >= 256 || !save_tree_encode_node(world, buffer, root, member, identity->value, parent)) return 0;
+    if (depth >= 256 ||
+        !save_tree_encode_node(world, buffer, root, member, identity->value, parent, all_detail)) return 0;
     iter children = zox_children(world, member);
     while (zox_children_next(children)) {
         for (int i = 0; i < children.count; i++) {
-            if (!save_tree_encode(world, buffer, root, children.entities[i], identity->value, depth + 1)) {
+            if (!save_tree_encode(world, buffer, root, children.entities[i], identity->value, depth + 1, all_detail)) {
                 zox_children_end(children);
                 return 0;
             }
@@ -90,7 +91,7 @@ static byte save_tree_encode(
 byte save_tree_write(ecs* world, entity root, FILE* file) {
     if (!file || !root || save_tree_owner(world, root) != root) return 0;
     save_tree_buffer buffer = { 0 };
-    const byte written = save_tree_encode(world, &buffer, root, root, 0, 0) &&
+    const byte written = save_tree_encode(world, &buffer, root, root, 0, 0, 0) &&
         save_frame_write(file, buffer.data, buffer.length);
     free(buffer.data);
     return written;

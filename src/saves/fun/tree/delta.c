@@ -33,7 +33,7 @@ byte save_tree_append_branch(ecs* world, FILE* file, entity member) {
     const ulong parent = zox_getv(zox_get_parent(world, member), ID);
     save_tree_buffer buffer = { 0 };
     const byte ok = save_tree_patch_header(&buffer, save_tree_patch_branch) &&
-        save_tree_encode(world, &buffer, root, member, parent, 1) &&
+        save_tree_encode(world, &buffer, root, member, parent, 1, 0) &&
         save_frame_write(file, buffer.data, buffer.length);
     free(buffer.data);
     return ok;

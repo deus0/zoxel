@@ -125,7 +125,7 @@ static byte save_journal_encode_structure(
                 save_tree_put_id(buffer, change->id) && save_tree_put_id(buffer, parent);
         } else {
             ok = save_tree_put_byte(buffer, save_tree_structure_add) &&
-                save_tree_encode_node(world, buffer, root, change->member, change->id, parent);
+                save_tree_encode_node(world, buffer, root, change->member, change->id, parent, 0);
         }
     }
     free(changes);
