@@ -37,6 +37,7 @@
 #include "tst/component.c"
 #include "tst/journal.c"
 #include "tst/eligibility.c"
+#include "tst/tree.c"
 #endif
 
 static void process_launch_saves(iter* it) {
@@ -59,10 +60,13 @@ void import_saves(ecs* world) {
     zox_tst_add("save_roundtrip", zox_tst_save_roundtrip_ready, zox_tst_save_roundtrip_check, 30);
     zox_tst_add("save_journal", zox_tst_save_roundtrip_ready, zox_tst_save_journal_check, 30);
     zox_tst_add("save_eligibility", zox_tst_save_roundtrip_ready, zox_tst_save_eligibility_check, 30);
+    zox_tst_add("save_tree", zox_tst_save_roundtrip_ready, zox_tst_save_tree_check, 30);
+    zox_tst_add("save_tree_missing_link", zox_tst_save_roundtrip_ready, zox_tst_save_tree_missing_link_check, 30);
 #endif
     zox_components_saves(world);
 #ifdef zox_tests
     zox_tst_save_components_register(world);
+    zox_tst_save_tree_register(world);
 #endif
     zox_systems_saves(world);
     spawn_launch_arg(world, zox_lookup(world, "saves"), "--nosaves");

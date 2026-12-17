@@ -1,0 +1,87 @@
+enum {
+    save_tree_end,
+    save_tree_value,
+    save_tree_link,
+    save_tree_tag
+};
+
+typedef struct {
+    byte* data;
+    size_t length;
+    size_t capacity;
+} save_tree_buffer;
+
+typedef struct {
+    const byte* next;
+    size_t remaining;
+} save_tree_cursor;
+
+static byte save_tree_put(save_tree_buffer* buffer, const void* data, size_t size) {
+    if (size > save_frame_max_size - buffer->length) return 0;
+    const size_t required = buffer->length + size;
+    if (required > buffer->capacity) {
+        size_t capacity = buffer->capacity ? buffer->capacity : 256;
+        while (capacity < required) capacity *= 2;
+        byte* expanded = realloc(buffer->data, capacity);
+        if (!expanded) return 0;
+        buffer->data = expanded;
+        buffer->capacity = capacity;
+    }
+    memcpy(buffer->data + buffer->length, data, size);
+    buffer->length = required;
+    return 1;
+}
+
+static byte save_tree_put_byte(save_tree_buffer* buffer, byte value) {
+    return save_tree_put(buffer, &value, 1);
+}
+
+static byte save_tree_put_id(save_tree_buffer* buffer, ulong value) {
+    byte bytes[8];
+    for (size_t i = 0; i < sizeof(bytes); i++) bytes[i] = (byte) (value >> (8 * i));
+    return save_tree_put(buffer, bytes, sizeof(bytes));
+}
+
+static byte save_tree_put_path(ecs* world, save_tree_buffer* buffer, entity target) {
+    if (!target) return save_tree_put_byte(buffer, 0);
+    const char* local_name = zox_get_name(target);
+    if (!local_name) return 0;
+    char* name = zox_get_namespace(target);
+    if (!name) return 0;
+    const size_t size = strlen(name);
+    const byte written = size && size <= UINT8_MAX &&
+        save_tree_put_byte(buffer, (byte) size) && save_tree_put(buffer, name, size);
+    zox_free(name);
+    return written;
+}
+
+static const byte* save_tree_take(save_tree_cursor* cursor, size_t size) {
+    if (size > cursor->remaining) return NULL;
+    const byte* data = cursor->next;
+    cursor->next += size;
+    cursor->remaining -= size;
+    return data;
+}
+
+static byte save_tree_take_id(save_tree_cursor* cursor, ulong* value) {
+    const byte* bytes = save_tree_take(cursor, 8);
+    if (!bytes) return 0;
+    *value = 0;
+    for (int i = 0; i < 8; i++) *value |= (ulong) bytes[i] << (8 * i);
+    return 1;
+}
+
+static byte save_tree_take_path(ecs* world, save_tree_cursor* cursor, entity* target) {
+    const byte* size = save_tree_take(cursor, 1);
+    if (!size) return 0;
+    *target = 0;
+    if (!*size) return 1;
+    const byte* bytes = save_tree_take(cursor, *size);
+    if (!bytes || memchr(bytes, 0, *size)) return 0;
+    char name[UINT8_MAX + 2];
+    name[0] = '.';
+    memcpy(name + 1, bytes, *size);
+    name[1 + *size] = 0;
+    *target = zox_lookup_namespace(world, name);
+    return zox_alive(*target);
+}

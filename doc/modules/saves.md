@@ -117,7 +117,8 @@ returning any transaction bytes. An interrupted final frame can be discarded at 
 keeping the committed prefix. A corrupt frame reports an error. Frames are currently limited to 64 MiB.
 
 The frame writer flushes the C stream. File ownership, storage synchronization, and ECS replay belong to the
-save pipeline that will use these helpers.
+save pipeline that will use these helpers. `save_tree_write` and `save_tree_read` use an exclusively owned
+stream to write or read one initial snapshot frame.
 
 ## Tree eligibility
 
@@ -129,6 +130,20 @@ The owner's `SaveLod` is the detail level available to the save. A `Saved` defin
 `SaveLod` to set its minimum detail. Both default to zero. Definitions above the available level are
 omitted from updates so their previous saved values can be preserved. Simulation and rendering levels
 are independent.
+
+## Initial tree snapshots
+
+Snapshots write each eligible entity's persistent ID and its parent's ID, with parents first. A
+named prefab is referenced by its qualified ECS path. Values equal to copied prefab defaults are
+omitted, so they pick up the current prefab defaults on load. Mark value or tag definitions with
+`Saved`. Mark relationship definitions with both `Saved` and `SavedLink`. Links store their target's
+persistent ID and are restored after the tree has been recreated.
+
+Replay requires a writable world, fresh identities, and the referenced prefab and component
+definitions. External link targets must already exist. Failed replay deletes the partially
+recreated tree. This snapshot format supports a single prefab base per entity, up to 256 tree
+levels and 255 bytes per qualified path. Scalar payloads retain the native representation described
+above. Incremental updates and journal compaction remain separate work.
 
 ## Sizes
 

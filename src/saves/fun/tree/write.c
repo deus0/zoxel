@@ -1,0 +1,81 @@
+static byte save_tree_write_links(
+    ecs* world, save_tree_buffer* buffer, entity member, entity definition, entity base)
+{
+    for (int i = 0; ; i++) {
+        const entity target = zox_get_link_index_internal(world, member, definition, i);
+        if (!target) return 1;
+        if (base && zox_is_linked_internal(world, base, definition, target)) continue;
+        const ID* identity = zox_get(target, ID);
+        if (!identity || !identity->value ||
+            !save_tree_put_byte(buffer, save_tree_link) ||
+            !save_tree_put_path(world, buffer, definition) ||
+            !save_tree_put_id(buffer, identity->value)) return 0;
+    }
+}
+
+static byte save_tree_write_definition(
+    ecs* world, save_tree_buffer* buffer, entity member, entity definition, entity base)
+{
+    if (!zox_copies_from_prefab(world, definition)) base = 0;
+    if (zox_has(definition, SavedLink)) {
+        return save_tree_write_links(world, buffer, member, definition, base);
+    }
+    if (!zox_has_id(member, definition)) return 1;
+    const size_t size = zox_component_size(world, definition);
+    if (!size) {
+        return (base && zox_has_id(base, definition)) ||
+            (save_tree_put_byte(buffer, save_tree_tag) && save_tree_put_path(world, buffer, definition));
+    }
+    byte value[sizeof(ulong) + sizeof(double)];
+    if (!save_component(world, member, definition, value, sizeof(value))) return 0;
+    const void* inherited = base ? zox_get_id(base, definition) : NULL;
+    if (inherited && !memcmp(value, inherited, size)) return 1;
+    return save_tree_put_byte(buffer, save_tree_value) && save_tree_put_path(world, buffer, definition) &&
+        save_tree_put_byte(buffer, (byte) size) && save_tree_put(buffer, value, size);
+}
+
+static byte save_tree_encode(
+    ecs* world, save_tree_buffer* buffer, entity root, entity member, ulong parent, uint depth)
+{
+    const ID* identity = zox_get(member, ID);
+    if (!identity || !identity->value || zox_is_prefab(member) ||
+        (member != root && zox_has(member, Saver))) return 1;
+    if (depth >= 256) return 0;
+    const entity base = zox_getp(world, member);
+    if ((base && (!zox_is_prefab(base) || zox_get_link_index_internal(world, member, EcsIsA, 1))) ||
+        !save_tree_put_id(buffer, identity->value) || !save_tree_put_id(buffer, parent) ||
+        !save_tree_put_path(world, buffer, base)) return 0;
+
+    iter definitions = zox_each(world, Saved);
+    while (zox_each_next(definitions)) {
+        for (int i = 0; i < definitions.count; i++) {
+            const entity definition = definitions.entities[i];
+            if (definition == zox_id(ID) || !save_definition_at_lod(world, root, definition)) continue;
+            if (!save_tree_write_definition(world, buffer, member, definition, base)) {
+                zox_children_end(definitions);
+                return 0;
+            }
+        }
+    }
+    if (!save_tree_put_byte(buffer, save_tree_end)) return 0;
+    iter children = zox_children(world, member);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            if (!save_tree_encode(world, buffer, root, children.entities[i], identity->value, depth + 1)) {
+                zox_children_end(children);
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+// Writes one complete initial tree transaction to an exclusively owned stream.
+byte save_tree_write(ecs* world, entity root, FILE* file) {
+    if (!file || !root || save_tree_owner(world, root) != root) return 0;
+    save_tree_buffer buffer = { 0 };
+    const byte written = save_tree_encode(world, &buffer, root, root, 0, 0) &&
+        save_frame_write(file, buffer.data, buffer.length);
+    free(buffer.data);
+    return written;
+}

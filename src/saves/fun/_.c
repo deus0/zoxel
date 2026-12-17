@@ -2,6 +2,7 @@
 #include "load.c"
 #include "component.c"
 #include "eligibility.c"
+#include "tree/_.c"
 #include "terminal.c"
 #include "realm_info.c"
 #include "files.c"

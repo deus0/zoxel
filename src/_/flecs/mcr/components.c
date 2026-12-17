@@ -18,3 +18,6 @@
 
 #define zoxd_not_inherited(T) \
     ecs_add_pair(world, zox_id(T), EcsOnInstantiate, EcsDontInherit)
+
+#define zox_copies_from_prefab(world, id) \
+    (!ecs_has_pair(world, id, EcsOnInstantiate, EcsDontInherit))

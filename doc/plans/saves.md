@@ -14,7 +14,8 @@ the realm would generate. Current formats are in [saves.md](../modules/saves.md)
 - Tags already in saves/com: `Saver`, `SaveDirty`, `Saving`, `Loading`, `Loaded`, `SaveHash`. save_begin_system is
   generic but unused by characters.
 - The generic implementation has scalar serialization, persistent IDs, transaction framing with interrupted-tail
-  recovery, and tree ownership and Save LOD eligibility checks. The gameplay formats above use their existing paths.
+  recovery, and initial tree snapshots with prefab differences and link replay. Snapshots currently use qualified
+  ECS paths directly. The planned component dictionary and incremental records are future steps.
 - Npcs regenerate: a home chunk spawns its npcs from its seed (npcs/sys/spawn.c, `NpcHome`), they're deleted past the
   spawn distance (npc_despawn_system), and the home spawns the missing ones again when it's back.
 

@@ -72,7 +72,10 @@ extern unsigned int zox_children_capacity;
     zox_get_name(ecs_id(type))
 
 #define zox_get_namespace(e) \
-    ecs_get_fullpath(world, e)
+    ecs_get_path(world, e)
+
+#define zox_lookup_namespace(world, path) \
+    ecs_lookup_path_w_sep(world, 0, path, ".", ".", false)
 
 #define zox_set_unique_name(e, name) \
     zox_set_name_spawned(world, e, name)
