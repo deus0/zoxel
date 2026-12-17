@@ -68,6 +68,7 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         s.failed |= !s.remaining[c];
     }
     byte* feature = wfc_map_features(p, size, full, rules);
+    int* prototypes = wfc_feature_prototypes(p, size, full);
     // patches with no support from a neighbour go
     for (int c = 0; c < cells && !s.failed; c++) {
         for (int axis = 0; axis < 3; axis++) {
@@ -111,7 +112,9 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
             for (int k = 0; k < p->count && feature[c]; k++) {
                 feature_left += (cell_bits[k / 64] >> (k % 64)) & 1 && p->voxels[k * p->volume + p->middle] == feature[c];
             }
-            const float entropy = (feature_left ? feature_left - 100000.0f : logf(s.sum[c]) - s.sum_log[c] / s.sum[c]) +
+            const float priority = prototypes && prototypes[c] ?
+                p->discovery.cells[prototypes[c] - 1].score * p->feature_settings.anchor * p->feature_settings.strength * 0.000004f : 0;
+            const float entropy = (feature_left ? feature_left - 100000.0f : logf(s.sum[c]) - s.sum_log[c] / s.sum[c]) - priority +
                 (seed_rand(seed ^ (uint) c * 2654435761u) & 1023) * 0.000001f;
             if (best < 0 || entropy < lowest) {
                 best = c;
@@ -125,6 +128,7 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         uint64_t* bits = s.wave + (size_t) best * words;
         const int3 cell = { best % size.x, (best / size.x) % size.y, best / (size.x * size.y) };
         const byte constraint = wfc_mask_cell(mask, full, cell, rules);
+        const int prototype = prototypes ? prototypes[best] : 0;
         const byte wanted = feature[best] ? feature[best] : wfc_source_at(p, cell, full, -1);
         // a feature's cell takes a patch of its feature while one's left: weighted, a crest's few patches (each once
         //  in the source) lost to the common ones on all its cells, every try, and the model was lost
@@ -136,7 +140,7 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         for (int k = 0; k < p->count; k++) {
             if ((bits[k / 64] >> (k % 64)) & 1 && (!only || p->voxels[k * p->volume + p->middle] == wanted)) {
                 const float bias = wfc_patch_weight(p, k, cell, full, wanted, rules) *
-                    wfc_mask_bias(constraint, p->voxels[k * p->volume + p->middle]);
+                    wfc_mask_bias(constraint, p->voxels[k * p->volume + p->middle]) * wfc_feature_bias(p, k, prototype);
                 total += p->weights[k] * bias;
             }
         }
@@ -146,7 +150,7 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         for (int k = 0; k < p->count; k++) {
             if ((bits[k / 64] >> (k % 64)) & 1 && (!only || p->voxels[k * p->volume + p->middle] == wanted)) {
                 const float bias = wfc_patch_weight(p, k, cell, full, wanted, rules) *
-                    wfc_mask_bias(constraint, p->voxels[k * p->volume + p->middle]);
+                    wfc_mask_bias(constraint, p->voxels[k * p->volume + p->middle]) * wfc_feature_bias(p, k, prototype);
                 pick = k;
                 roll -= p->weights[k] * bias;
                 if (roll <= 0) {
@@ -178,5 +182,6 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
     free(s.support);
     free(s.queue);
     free(feature);
+    free(prototypes);
     return made;
 }

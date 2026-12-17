@@ -54,6 +54,17 @@ static byte model_wfc_remap(ecs* world, entity model, int3 size, byte* grid, wfc
     return occupied;
 }
 
+static wfc_feature_settings model_wfc_feature_settings(ecs* world, entity node) {
+    if (!zox_has(node, WfcAutoFeatures) || !zox_getv(node, WfcAutoFeatures)) return (wfc_feature_settings) { 0 };
+    return (wfc_feature_settings) {
+        zox_has(node, WfcFeatureStrength) ? int_min(100, zox_getv(node, WfcFeatureStrength)) : 65,
+        zox_has(node, WfcFeatureScale) ? int_clamp(zox_getv(node, WfcFeatureScale), 1, 8) : 3,
+        zox_has(node, WfcFeatureSensitivity) ? int_min(100, zox_getv(node, WfcFeatureSensitivity)) : 55,
+        zox_has(node, WfcAnchorStrength) ? int_min(100, zox_getv(node, WfcAnchorStrength)) : 65,
+        zox_has(node, WfcVariationStrength) ? int_min(100, zox_getv(node, WfcVariationStrength)) : 35,
+    };
+}
+
 // WFC uses its configured box. Shaped uses the first model's size, Blend the mean of both.
 static void process_node_model_wfc(ecs* world, entity node, entity source, entity detail, entity model, byte3 model_size,
     byte mode, const StackRun* run)
@@ -86,6 +97,9 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
     const ColorRGBs* source_colors = zox_get(source, ColorRGBs);
     wfc_palette palette = { 0 };
     wfc_measurement metrics = { 0 };
+    const wfc_feature_settings settings = model_wfc_feature_settings(world, node);
+    const byte measure = zox_has(model, ModelRunReport);
+    const double began = measure ? get_time_ms() : 0;
     byte made;
     if (detail) {
         // A stable order keeps the same seeded Blend when the two wires are swapped.
@@ -100,22 +114,24 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
             model_wfc_remap(world, first, first_size, first_grid, &palette) &&
             model_wfc_remap(world, second, second_size, second_grid, &palette);
         if (made) {
-            made = model_wfc_generate_pair_masked((wfc_sample) { first_grid, first_size },
-                (wfc_sample) { second_grid, second_size }, grid, size, seed, rules, mode, &palette, &metrics, mask);
+            made = model_wfc_generate_pair_configured((wfc_sample) { first_grid, first_size },
+                (wfc_sample) { second_grid, second_size }, grid, size, seed, rules, mode, &palette, &metrics, mask, settings);
         }
-    } else if (mask || zox_has(model, ModelRunReport)) {
+    } else if (settings.strength || mask || measure) {
         const wfc_sample sample = { source_grid, source_size };
-        made = wfc_generate_masked(&sample, 1, grid, size, seed, rules, wfc_patch_size, 0, &metrics, mask);
+        made = wfc_generate_configured(&sample, 1, grid, size, seed, rules, wfc_patch_size, 0, &metrics, mask, settings);
     } else {
         made = wfc_generate(source_grid, source_size, grid, size, seed, rules, wfc_patch_size);
     }
     free(detail_grid);
-    if (zox_has(model, ModelRunReport)) {
+    if (measure) {
         ModelRunReport* report = zox_getm(model, ModelRunReport);
+        report->wfc_ms += get_time_ms() - began;
         report->attempts += metrics.attempts;
         report->fallbacks += metrics.fallbacks;
         report->failures += !made;
         if (metrics.wave_bytes > report->peak_wave_bytes) report->peak_wave_bytes = metrics.wave_bytes;
+        if (made) model_wfc_measure(report, (wfc_sample) { source_grid, source_size }, (wfc_sample) { grid, size });
     }
     if (!made) {
         zox_logw("[wfc] no model from [%s] in [%ix%ix%i] for seed [%u] after [%u] attempts",

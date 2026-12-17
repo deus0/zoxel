@@ -8,9 +8,22 @@ typedef struct {
     NodegraphPropertyType type;
 } NodegraphProperty;
 
+#define nodegraph_tool_property_max 24
+
 static const char* nodegraph_tool_type_name(NodegraphPropertyType type) {
     const char* names[] = { "byte", "byte3", "ushort", "int", "float", "rgba" };
     return names[type];
+}
+
+static byte2 nodegraph_tool_byte_range(entity component) {
+    if (component == zox_id(NodeDepth)) return (byte2) { 1, 7 };
+    if (component == zox_id(WfcAutoFeatures)) return (byte2) { 0, 1 };
+    if (component == zox_id(WfcFeatureScale)) return (byte2) { 1, 8 };
+    if (component == zox_id(WfcFeatureStrength) || component == zox_id(WfcFeatureSensitivity) ||
+        component == zox_id(WfcAnchorStrength) || component == zox_id(WfcVariationStrength)) {
+        return (byte2) { 0, 100 };
+    }
+    return (byte2) { 0, UINT8_MAX };
 }
 
 static int nodegraph_tool_properties(NodegraphProperty* properties) {
@@ -23,6 +36,12 @@ static int nodegraph_tool_properties(NodegraphProperty* properties) {
         { "NodeColors", zox_id(NodeColors), tool_byte },
         { "Count", zox_id(Count), tool_int },
         { "WfcRules", zox_id(WfcRules), tool_ushort },
+        { "WfcAutoFeatures", zox_id(WfcAutoFeatures), tool_byte },
+        { "WfcFeatureStrength", zox_id(WfcFeatureStrength), tool_byte },
+        { "WfcFeatureScale", zox_id(WfcFeatureScale), tool_byte },
+        { "WfcFeatureSensitivity", zox_id(WfcFeatureSensitivity), tool_byte },
+        { "WfcAnchorStrength", zox_id(WfcAnchorStrength), tool_byte },
+        { "WfcVariationStrength", zox_id(WfcVariationStrength), tool_byte },
         { "Color", zox_id(Color), tool_color },
         { "ColorValue", zox_id(ColorValue), tool_color },
         { "ByteValue", zox_id(ByteValue), tool_byte },
@@ -65,7 +84,7 @@ static byte nodegraph_tool_set(ecs* world, entity graph, char* edit) {
     }
     if (!target) return 0;
 
-    NodegraphProperty list[16];
+    NodegraphProperty list[nodegraph_tool_property_max];
     const int count = nodegraph_tool_properties(list);
     for (int i = 0; i < count; i++) {
         const NodegraphProperty field = list[i];
@@ -89,8 +108,9 @@ static byte nodegraph_tool_set(ecs* world, entity graph, char* edit) {
             return 1;
         }
         if (trunc(parsed) != parsed) return 0;
-        if (field.type == tool_byte && parsed >= 0 && parsed <= 255) {
-            if (field.component == zox_id(NodeDepth) && (parsed < 1 || parsed > 7)) return 0;
+        if (field.type == tool_byte) {
+            const byte2 range = nodegraph_tool_byte_range(field.component);
+            if (parsed < range.x || parsed > range.y) return 0;
             const byte v = parsed;
             ecs_set_id(world, target, field.component, sizeof(v), &v);
             return 1;

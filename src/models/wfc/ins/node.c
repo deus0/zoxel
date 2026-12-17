@@ -1,3 +1,12 @@
+static void set_wfc_feature_defaults(ecs* world, entity node) {
+    if (!zox_has(node, WfcAutoFeatures)) zox_setv(node, WfcAutoFeatures, 0);
+    if (!zox_has(node, WfcFeatureStrength)) zox_setv(node, WfcFeatureStrength, 65);
+    if (!zox_has(node, WfcFeatureScale)) zox_setv(node, WfcFeatureScale, 3);
+    if (!zox_has(node, WfcFeatureSensitivity)) zox_setv(node, WfcFeatureSensitivity, 55);
+    if (!zox_has(node, WfcAnchorStrength)) zox_setv(node, WfcAnchorStrength, 65);
+    if (!zox_has(node, WfcVariationStrength)) zox_setv(node, WfcVariationStrength, 35);
+}
+
 static void spawn_wfc_shape_inputs(ecs* world, entity node, entity guide) {
     spawn_node_input(world, node, zox_id(PinShape), guide, 0);
     spawn_node_input(world, node, zox_id(PinWfcContain), 0, 0);
@@ -12,6 +21,7 @@ static entity spawn_node_model_wfc(ecs* world, byte3 box, ushort rules) {
     set_model_node_kind(world, e, zox_id(ModelWfcNode));
     zox_setv(e, Shape3Size, box);
     zox_setv(e, WfcRules, rules);
+    set_wfc_feature_defaults(world, e);
     spawn_wfc_shape_inputs(world, e, 0);
     return e;
 }
@@ -49,6 +59,7 @@ static entity spawn_node_model_wfc2(ecs* world, entity source_variable, entity d
     zox_name("node_model_wfc2");
     set_model_node_kind(world, e, zox_id(ModelWfc2Node));
     zox_setv(e, WfcRules, rules);
+    set_wfc_feature_defaults(world, e);
     spawn_node_input(world, e, zox_id(PinSource), source_variable, 0);
     spawn_node_input(world, e, zox_id(PinDetail), detail_variable, 0);
     const entity mode = spawn_node_input(world, e, zox_id(PinWfcMode), mode_variable, 0);

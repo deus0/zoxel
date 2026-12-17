@@ -63,8 +63,8 @@ typedef struct {
 } wfc_measurement;
 
 // makes out (size) from source's patches (n, 2 or 3 a side); returns 1 if it did, else out is left empty
-static byte wfc_generate_masked(const wfc_sample* samples, int sample_count, byte* out, int3 size, uint seed,
-    ushort rules, int3 n, byte guide_rules, wfc_measurement* metrics, const byte* mask)
+static byte wfc_generate_configured(const wfc_sample* samples, int sample_count, byte* out, int3 size, uint seed,
+    ushort rules, int3 n, byte guide_rules, wfc_measurement* metrics, const byte* mask, wfc_feature_settings settings)
 {
     const byte* source = samples[0].grid;
     const int3 source_size = samples[0].size;
@@ -84,6 +84,10 @@ static byte wfc_generate_masked(const wfc_sample* samples, int sample_count, byt
         }
     }
     wfc_patches p = wfc_patches_learn(samples, sample_count, n, (rules & wfc_rule_mirror_x) != 0, guide_rules);
+    if (settings.strength) {
+        p.feature_settings = settings;
+        p.discovery = wfc_discover(samples[0], settings.scale, settings.sensitivity);
+    }
     // mirrored, the made half is the lower x, the line on its last column (odd) or after it (even)
     const int3 half = { rules & wfc_rule_mirror_x ? (size.x + 1) / 2 : size.x, size.y, size.z };
     const int cells = half.x * half.y * half.z;
@@ -150,22 +154,23 @@ static byte wfc_generate_masked(const wfc_sample* samples, int sample_count, byt
         }
     }
     free(chosen);
+    free(p.discovery.cells);
     wfc_patches_dispose(&p);
     // a feature lost try after try: made without it, the rest of its rules kept
     if (!made && features_lost >= wfc_feature_tries) {
-        return wfc_generate_masked(samples, sample_count, out, size, seed, rules & ~wfc_rule_features, n, guide_rules, metrics, mask);
+        return wfc_generate_configured(samples, sample_count, out, size, seed, rules & ~wfc_rule_features, n, guide_rules, metrics, mask, settings);
     }
     // never made: with less of the feet, then without (its features kept), then the source stretched to the box;
     //  without feet, in pieces rather than nothing
     if (!made && rules & wfc_rule_feet && !(rules & wfc_rule_feet_middle)) {
-        return wfc_generate_masked(samples, sample_count, out, size, seed, rules | wfc_rule_feet_middle, n, guide_rules, metrics, mask);
+        return wfc_generate_configured(samples, sample_count, out, size, seed, rules | wfc_rule_feet_middle, n, guide_rules, metrics, mask, settings);
     }
     if (!made && rules & wfc_rule_feet) {
         const ushort relaxed = rules & ~(wfc_rule_feet | wfc_rule_feet_middle);
         if (sample_count > 1) {
-            return wfc_generate_masked(samples, sample_count, out, size, seed, relaxed, n, guide_rules, metrics, mask);
+            return wfc_generate_configured(samples, sample_count, out, size, seed, relaxed, n, guide_rules, metrics, mask, settings);
         }
-        if (rules & wfc_rule_features && wfc_generate_masked(samples, sample_count, out, size, seed, relaxed, n, guide_rules, metrics, mask)) {
+        if (rules & wfc_rule_features && wfc_generate_configured(samples, sample_count, out, size, seed, relaxed, n, guide_rules, metrics, mask, settings)) {
             return 1;
         }
         for (int c = 0; c < cells_out; c++) {
@@ -180,9 +185,16 @@ static byte wfc_generate_masked(const wfc_sample* samples, int sample_count, byt
         return 1;
     }
     if (!made && rules & wfc_rule_one_piece) {
-        return wfc_generate_masked(samples, sample_count, out, size, seed, rules & ~wfc_rule_one_piece, n, guide_rules, metrics, mask);
+        return wfc_generate_configured(samples, sample_count, out, size, seed, rules & ~wfc_rule_one_piece, n, guide_rules, metrics, mask, settings);
     }
     return made;
+}
+
+static byte wfc_generate_masked(const wfc_sample* samples, int sample_count, byte* out, int3 size, uint seed,
+    ushort rules, int3 n, byte guide_rules, wfc_measurement* metrics, const byte* mask)
+{
+    return wfc_generate_configured(samples, sample_count, out, size, seed, rules, n, guide_rules, metrics, mask,
+        (wfc_feature_settings) { 0 });
 }
 
 static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, byte* out, int3 size, uint seed,

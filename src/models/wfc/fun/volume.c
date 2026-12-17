@@ -39,8 +39,54 @@ static byte* wfc_shape_volume(wfc_sample original, const byte* mask, byte body) 
     return out;
 }
 
+// Coarse collapse can lose a one-voxel marking or extremity when restoring the full lattice.
+// Recover selected source sites that still have support on the projected result.
+static void wfc_volume_restore_features(wfc_sample source, byte* grid, int3 size, const byte* mask,
+    byte body, wfc_feature_settings settings, uint seed)
+{
+    if (!settings.strength) return;
+    wfc_discovery found = wfc_discover(source, settings.scale, settings.sensitivity);
+    if (!found.cells) return;
+    const int length = int3_array_size(size);
+    byte* projected = malloc(length);
+    if (!projected) {
+        free(found.cells);
+        return;
+    }
+    memcpy(projected, grid, length);
+    const wfc_volume_box bounds = wfc_volume_bounds(source);
+    const int choice = settings.strength * settings.anchor / 100;
+    for (int i = 0; i < int3_array_size(source.size); i++) {
+        const wfc_feature_cell feature = found.cells[i];
+        const byte accent = feature.flags & wfc_feature_material;
+        if (!accent && !(feature.flags & (wfc_feature_protrusion | wfc_feature_bridge))) continue;
+        const int3 p = model_wfc_sample_position(i, source.size, size);
+        const int cell = int3_array_index2(p, size);
+        if ((mask && mask[cell] & wfc_blocked) || (grid[cell] && (!accent || grid[cell] != body))) continue;
+        int3 group = model_wfc_sample_position(i, source.size, source.size);
+        for (int axis = 0; (feature.flags & wfc_feature_mirrored) && axis < 3; axis++) {
+            if (found.symmetry[axis] < 80) continue;
+            int* coord = int3_axis(&group, axis);
+            const int reflected = 2 * wfc_cluster_axis(bounds.start, axis) + wfc_cluster_axis(bounds.size, axis) - 1 - *coord;
+            *coord = int_min(*coord, reflected);
+        }
+        const uint key = int3_array_index2(group, source.size);
+        const uint roll = seed_rand(seed ^ (key * 2654435761u)) % 100;
+        const int keep = choice * (accent ? 100 : 100 - settings.variation / 2) / 100;
+        if (roll >= (uint) keep) continue;
+        byte attached = 0;
+        for (int side = 0; side < 6 && !attached; side++) {
+            const int3 q = int3_add(p, wfc_face_directions[side]);
+            attached = wfc_get(projected, size, q.x, q.y, q.z) != 0;
+        }
+        if (attached) grid[cell] = accent ? source.grid[i] : body;
+    }
+    free(projected);
+    free(found.cells);
+}
+
 static byte wfc_volume_generate(wfc_sample first, wfc_sample second, byte* out, int3 size, uint seed, ushort rules,
-    byte body, byte mode, wfc_measurement* metrics, const byte* mask)
+    byte body, byte mode, wfc_measurement* metrics, const byte* mask, wfc_feature_settings settings)
 {
     if (size.x <= 0 || size.y <= 0 || size.z <= 0) {
         return 0;
@@ -78,8 +124,8 @@ static byte wfc_volume_generate(wfc_sample first, wfc_sample second, byte* out, 
     projection.clearance = NULL;
     wfc_project_clusters(projection);
     const wfc_sample samples[] = { { guide, coarse }, shape, donor };
-    byte made = wfc_generate_samples(samples, 3, collapsed, coarse, seed, rules | wfc_rule_shaped,
-        (int3) { 2, 2, 2 }, wfc_guide_accents | wfc_guide_volume, metrics);
+    byte made = wfc_generate_configured(samples, 3, collapsed, coarse, seed, rules | wfc_rule_shaped,
+        (int3) { 2, 2, 2 }, wfc_guide_accents | wfc_guide_volume, metrics, NULL, settings);
     if (made) {
         const wfc_sample solved = { collapsed, coarse };
         projection.target = target;
@@ -88,6 +134,7 @@ static byte wfc_volume_generate(wfc_sample first, wfc_sample second, byte* out, 
         projection.mask = mask;
         wfc_project_clusters(projection);
         wfc_reveal_clipped_feature(out, size, body, &clearance);
+        wfc_volume_restore_features(first, out, size, mask, body, settings, seed);
         if (mask) {
             for (int i = 0; i < int3_array_size(size); i++) {
                 if (mask[i] & wfc_blocked) {

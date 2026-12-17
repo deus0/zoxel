@@ -212,9 +212,12 @@ static byte nodegraph_tool_collect(ecs* world, NodegraphToolRun* run) {
     const ModelRunReport* report = zox_get(run->model, ModelRunReport);
     if (report->failures) run->failed = 1;
     return fprintf(run->metrics, "{\"seed\":%lld,\"depth\":%i,\"generation_ms\":%.3f,"
-        "\"wfc_attempts\":%u,\"wfc_fallbacks\":%u,\"wfc_failures\":%u,\"peak_wave_bytes\":%zu}\n",
+        "\"wfc_attempts\":%u,\"wfc_fallbacks\":%u,\"wfc_failures\":%u,\"peak_wave_bytes\":%zu,\"wfc_ms\":%.3f,"
+        "\"feature_sites\":%u,\"feature_matches\":%u,\"feature_on_site\":%u,"
+        "\"solid_voxels\":%u,\"largest_piece_voxels\":%u,\"occupancy_hash\":\"%016llx\"}\n",
         (long long) seed, run->depth, elapsed, report->attempts, report->fallbacks, report->failures,
-        report->peak_wave_bytes) > 0;
+        report->peak_wave_bytes, report->wfc_ms, report->feature_sites, report->feature_matches, report->feature_on_site,
+        report->solid, report->largest_piece, (unsigned long long) report->occupancy_hash) > 0;
 }
 
 static byte nodegraph_tool_process_metrics(const NodegraphToolRun* run) {
@@ -254,11 +257,13 @@ static byte nodegraph_tool_edit(ecs* world, NodegraphToolRun* run) {
             return 0;
         }
         *newline = 0;
+        char edit[sizeof(line)];
+        memcpy(edit, line, (size_t) (newline - line) + 1);
         byte ok;
         if (!strncmp(line, "set ", 4)) {
-            ok = nodegraph_tool_set(world, run->graph, line + 4);
+            ok = nodegraph_tool_set(world, run->graph, edit + 4);
         } else if (!strncmp(line, "bind ", 5)) {
-            ok = nodegraph_tool_bind(world, run->graph, line + 5);
+            ok = nodegraph_tool_bind(world, run->graph, edit + 5);
         } else {
             ok = 0;
         }
@@ -371,12 +376,17 @@ static byte nodegraph_tool_schema(ecs* world, const NodegraphToolRun* run) {
     snprintf(path, sizeof(path), "%s/schema.json", run->output);
     FILE* file = fopen(path, "w");
     if (!file) return 0;
-    NodegraphProperty properties[16];
+    NodegraphProperty properties[nodegraph_tool_property_max];
     const int count = nodegraph_tool_properties(properties);
     fputs("{\"properties\":[", file);
     for (int i = 0; i < count; i++) {
-        fprintf(file, "%s{\"name\":\"%s\",\"type\":\"%s\"}", i ? "," : "",
+        fprintf(file, "%s{\"name\":\"%s\",\"type\":\"%s\"", i ? "," : "",
             properties[i].name, nodegraph_tool_type_name(properties[i].type));
+        if (properties[i].type == tool_byte) {
+            const byte2 range = nodegraph_tool_byte_range(properties[i].component);
+            fprintf(file, ",\"min\":%u,\"max\":%u", range.x, range.y);
+        }
+        fputc('}', file);
     }
     fputs("],\"nodes\":[", file);
     entity kinds[64];
@@ -436,6 +446,10 @@ void nodegraph_tool_system(iter* it) {
         }
         if (!nodegraph_tool_validate(world, run->graph)) {
             nodegraph_tool_finish("invalid model graph");
+            goto end;
+        }
+        if (!nodegraph_tool_feature_files(world, run->graph, run->output)) {
+            nodegraph_tool_finish("cannot export WFC feature analysis");
             goto end;
         }
         char path[4200];

@@ -28,6 +28,22 @@ typedef struct {
 } wfc_sample;
 
 typedef struct {
+    byte strength, scale, sensitivity, anchor, variation;
+} wfc_feature_settings;
+
+typedef struct {
+    uint cluster;
+    byte score, flags, support, mirror_axes;
+} wfc_feature_cell;
+
+typedef struct {
+    wfc_feature_cell* cells;
+    int count;
+    byte symmetry[3];
+    int3 low, high;
+} wfc_discovery;
+
+typedef struct {
     const byte* source;
     int3 source_size;
     int3 n;             // a patch's sides, 2 or 3
@@ -47,6 +63,8 @@ typedef struct {
     byte preserve_accents;
     byte constrain_volume;
     byte base;
+    wfc_discovery discovery;
+    wfc_feature_settings feature_settings;
     float* place;       // 6 a patch: the lowest and highest share of the source's box it's placed on, per axis
     int* slab_lo[3];    // the id of a patch's lower slab on an axis (its side less the top layer)
     int* slab_hi[3];    // and its upper (less the bottom layer)

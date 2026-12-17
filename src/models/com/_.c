@@ -85,6 +85,9 @@ zoxc_custom(ModelRun);
 typedef struct {
     uint attempts, fallbacks, failures;
     size_t peak_wave_bytes;
+    double wfc_ms;
+    uint feature_sites, feature_matches, feature_on_site, solid, largest_piece;
+    uint64_t occupancy_hash;
 } ModelRunReport;
 zoxc_custom(ModelRunReport);
 zox_tag(ModelGraph);        // a model graph (spawn_model_graph): it can be previewed (eve/snapshot.c)

@@ -36,12 +36,12 @@ static byte model_wfc_volume_material(wfc_sample first, wfc_sample second, byte 
     return index ? index : donor;
 }
 
-static byte model_wfc_generate_pair_masked(wfc_sample first, wfc_sample second, byte* grid, int3 size, uint seed,
-    ushort rules, byte mode, wfc_palette* palette, wfc_measurement* metrics, const byte* mask)
+static byte model_wfc_generate_pair_configured(wfc_sample first, wfc_sample second, byte* grid, int3 size, uint seed,
+    ushort rules, byte mode, wfc_palette* palette, wfc_measurement* metrics, const byte* mask, wfc_feature_settings settings)
 {
     if (rules & wfc_rule_target_volume) {
         const byte material = model_wfc_volume_material(first, second, mode, palette);
-        return wfc_volume_generate(first, second, grid, size, seed, rules, material, mode, metrics, mask);
+        return wfc_volume_generate(first, second, grid, size, seed, rules, material, mode, metrics, mask, settings);
     }
     byte* first_scaled = NULL;
     byte* second_scaled = NULL;
@@ -63,7 +63,7 @@ static byte model_wfc_generate_pair_masked(wfc_sample first, wfc_sample second, 
         rules |= wfc_rule_shaped;
     }
     const int3 patch = mode == wfc2_shaped ? (int3) { 2, 2, 2 } : wfc_patch_size;
-    const byte made = wfc_generate_masked(samples, 3, grid, size, seed, rules, patch, mode == wfc2_shaped, metrics, mask);
+    const byte made = wfc_generate_configured(samples, 3, grid, size, seed, rules, patch, mode == wfc2_shaped, metrics, mask, settings);
     free(first_scaled);
     free(second_scaled);
     free(guide);
@@ -72,6 +72,13 @@ static byte model_wfc_generate_pair_masked(wfc_sample first, wfc_sample second, 
 
 
 #ifdef zox_tests
+static byte model_wfc_generate_pair_masked(wfc_sample first, wfc_sample second, byte* grid, int3 size, uint seed,
+    ushort rules, byte mode, wfc_palette* palette, wfc_measurement* metrics, const byte* mask)
+{
+    return model_wfc_generate_pair_configured(first, second, grid, size, seed, rules, mode, palette, metrics, mask,
+        (wfc_feature_settings) { 0 });
+}
+
 static byte model_wfc_generate_pair(wfc_sample first, wfc_sample second, byte* grid, int3 size, uint seed,
     ushort rules, byte mode, wfc_palette* palette, wfc_measurement* metrics)
 {

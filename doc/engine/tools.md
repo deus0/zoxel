@@ -106,6 +106,28 @@ bash bsh/tool.sh nodegraph --template wfc2 --depth 4 \
     --snapshots --views --metrics --output tst/nodegraph/chicken-head
 ```
 
+For a matched automatic discovery comparison, keep the graph, input bindings,
+depth and seed range fixed and change only the enable byte.
+
+```bash
+for discovery in 0 1; do
+    bash bsh/tool.sh nodegraph --template wfc2 --depth 4 --seed 666 --seeds 32 \
+        --bind source=res/voxes/blocks/flower.vox --bind detail=res/voxes/blocks/flower.vox \
+        --set "node:1:WfcAutoFeatures=$discovery" --nobuild \
+        --output "tst/nodegraph/flower-features-$discovery"
+done
+```
+
+An enabled node writes `features-STEP-source` and, for WFC2, `features-STEP-detail`
+as CSV, JSON and a front projection PNG. The CSV gives each site's coordinates,
+material, score, class flags, material-cluster ID, occupied-neighbour mask and
+mirror-axis mask. Class flags are material 1, surface 2, protrusion 4, bridge 8,
+and mirror 16. The neighbour mask uses −X, +X, −Y, +Y, −Z, +Z in bit order.
+Red in the preview marks material sites, green marks thin structures, and blue
+marks mirror matches. `metrics.jsonl` records the feature and connectivity counts,
+occupancy hash, and WFC time per seed in both runs. See [Models](../modules/models.md#automatic-wfc-feature-discovery)
+for property ranges and benchmark results.
+
 ## maps: world generation as images
 
 ```bash

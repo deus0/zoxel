@@ -7,6 +7,12 @@ zox_tag(ModelWfc2Node);
 zox_tag(ModelWfcNode);
 zox_tag(GenerateWfc);
 zoxc_ushort(WfcRules);
+zoxc_byte(WfcAutoFeatures);
+zoxc_byte(WfcFeatureStrength);
+zoxc_byte(WfcFeatureScale);
+zoxc_byte(WfcFeatureSensitivity);
+zoxc_byte(WfcAnchorStrength);
+zoxc_byte(WfcVariationStrength);
 
 static void zox_components_wfc(ecs* world) {
     zoxd_tag(PinDetail);
@@ -18,4 +24,10 @@ static void zox_components_wfc(ecs* world) {
     zoxd_tag(ModelWfcNode);
     zoxd_tag(GenerateWfc);
     zoxd_ushort(WfcRules);
+    zoxd_byte(WfcAutoFeatures);
+    zoxd_byte(WfcFeatureStrength);
+    zoxd_byte(WfcFeatureScale);
+    zoxd_byte(WfcFeatureSensitivity);
+    zoxd_byte(WfcAnchorStrength);
+    zoxd_byte(WfcVariationStrength);
 }

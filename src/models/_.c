@@ -76,6 +76,7 @@ void import_models(ecs* world) {
         "        --nominivoxes       no block voxes (--noblockvoxes)\n");
     zox_module_dispose(dispose_models);
     zox_components_models(world);
+    zox_on_add(model_wfc_feature_properties_event, [none] models.ModelWfcNode || models.ModelWfc2Node);
     zoxd_tag(NodegraphTool);
     zox_system_immediate(nodegraph_tool_system, zoxp_update,
         [none] models.NodegraphTool

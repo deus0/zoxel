@@ -167,6 +167,49 @@ and comb keep their surface relief. Run `bash bsh/tst.sh chicken_head_views` to 
 With `zox_tst_wfc2_metrics=1`, the fixture also benchmarks seeds 23–54 in each mode.
 Set `zox_tst_wfc2_unconstrained=1` for the same comparison with the Guide input disconnected.
 
+### Automatic WFC feature discovery
+
+Enable `WfcAutoFeatures` on a WFC or WFC2 node to detect significant surface sites from its voxel input. The scan
+uses face-connected material regions, exposed faces, and local solid spans to find small markings, thin bridges, and
+protrusions. Sites record their material cluster, solid neighbours, and matching reflections around the occupied
+bounds. Collapse gives higher priority to anchored sites and weights compatible patches by material and local
+occupancy. Target-volume WFC2 can also restore selected source markings and extremities after projection, where a
+face neighbour supports them and shape constraints allow them.
+
+Select the WFC node in the editor inspector to change its byte properties. Use `--set node:STEP:PROPERTY=VALUE`
+to change the same properties in the Nodegraph CLI.
+
+| Property | Range | Default | Effect |
+| --- | --- | ---: | --- |
+| `WfcAutoFeatures` | 0 or 1 | 0 | Enables discovery and preservation. Existing WFC rules still apply. |
+| `WfcFeatureStrength` | 0–100 | 65 | Increases the weight of matching features. At 0, generation uses the legacy path. |
+| `WfcFeatureScale` | 1–8 voxels | 3 | Sets the radius of the local solid-span test. |
+| `WfcFeatureSensitivity` | 0–100 | 55 | Higher values admit weaker surface signals. |
+| `WfcAnchorStrength` | 0–100 | 65 | Prioritizes the feature's position relative to the input and controls full-resolution restoration. |
+| `WfcVariationStrength` | 0–100 | 35 | Higher values give the solver more freedom to change a feature's neighbourhood and restore fewer exact protrusion sites. |
+
+Start with the listed defaults after enabling discovery. In the chicken head run, strength 35, 65, and 90 put
+62%, 71%, and 79% of feature sites at the mapped coordinates. All three strengths produced 24 distinct occupancy
+grids. Keep strength 65 as a starting point across different inputs, or try 90 when exact placement is the priority.
+
+#### Depth-4 comparison
+
+Each off/on pair used identical inputs and seeds 666–697. Whole chicken, flower, and cavalier hat used the same
+imported model on both inputs. The chicken head used a generated base head and the cropped chicken donor.
+Retention counts mapped source sites with a matching feature class at the expected cell or one face-neighbour away.
+Placement counts matches at the expected cell. Diversity counts distinct occupancy grids by hash, and connectivity
+is the fraction of occupied voxels in the largest face-connected piece. Time is mean WFC time per seed, excluding
+diagnostics, and RSS is process peak. The four model batches ran concurrently.
+
+| Input | Retention off → on | Placement off → on | Distinct grids off → on | Connectivity off → on | WFC ms off → on | Peak RSS MiB off → on |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Chicken head | 50.0% → 86.3% | 50.0% → 71.1% | 24 → 24 | 100% → 100% | 70.7 → 45.9 | 36.8 → 38.2 |
+| Whole chicken | 99.4% → 99.9% | 41.4% → 63.3% | 3 → 32 | 100% → 100% | 22.6 → 22.9 | 34.5 → 32.4 |
+| Flower | 52.1% → 62.3% | 18.5% → 30.6% | 17 → 32 | 100% → 100% | 37.6 → 36.9 | 36.7 → 36.6 |
+| Cavalier hat | 86.9% → 96.9% | 66.2% → 80.0% | 4 → 4 | 99.3% → 99.3% | 38.8 → 38.4 | 32.2 → 31.2 |
+
+All 256 runs produced models. See [Nodegraph tooling](../engine/tools.md#nodegraph) for the command and feature exports.
+
 ## Scaling and writes
 
 A model-size node can scale blueprint coordinates to a variant's bounds. The model writer then shifts them from the

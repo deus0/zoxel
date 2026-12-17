@@ -1,4 +1,4 @@
-// A surface feature is a face-connected region of one non-body material.
+// A cluster is a face-connected region of one material. Pass zero to include all solid materials.
 // Keep its whole component, including buried voxels that give it thickness.
 typedef struct {
     byte material;
@@ -24,6 +24,11 @@ static wfc_clusters wfc_find_clusters(wfc_sample sample, byte body) {
     const int cells = int3_array_size(sample.size);
     wfc_clusters clusters = { .ids = calloc(cells, sizeof(int)) };
     int* queue = malloc(cells * sizeof(int));
+    if (!clusters.ids || !queue) {
+        free(clusters.ids);
+        free(queue);
+        return (wfc_clusters) { 0 };
+    }
     int capacity = 0;
     for (int i = 0; i < cells; i++) {
         const byte material = sample.grid[i];
@@ -63,7 +68,14 @@ static wfc_clusters wfc_find_clusters(wfc_sample sample, byte body) {
         region.volume = tail;
         if (clusters.count == capacity) {
             capacity = capacity ? capacity * 2 : 8;
-            clusters.items = realloc(clusters.items, capacity * sizeof(wfc_cluster));
+            wfc_cluster* items = realloc(clusters.items, (size_t) capacity * sizeof(wfc_cluster));
+            if (!items) {
+                free(queue);
+                free(clusters.ids);
+                free(clusters.items);
+                return (wfc_clusters) { 0 };
+            }
+            clusters.items = items;
         }
         clusters.items[clusters.count++] = region;
     }
