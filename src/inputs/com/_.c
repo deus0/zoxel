@@ -7,6 +7,7 @@ zox_tag(KeyUp);
 zox_tag(Touchscreen);
 zox_tag(Mouse);
 zox_tag(Finger);
+zoxc_ulong(TouchFingerID);
 zox_tag(TouchLookBlocked);   // this touch began on UI; it doesn't turn the camera until release
 zox_tag(ZeviceBumper);
 zox_tag(MousePointer);
@@ -47,6 +48,7 @@ void zox_components_inputs(ecs *world) {
     zoxd_tag(Gamepad);
     zoxd_tag(Touchscreen);
     zoxd_tag(Finger);
+    zoxd_ulong(TouchFingerID);
     zoxd_tag(TouchLookBlocked);
     zoxd_tag(Mouse);
     zoxd_tag(ZeviceBumper);

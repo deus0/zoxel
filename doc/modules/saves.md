@@ -105,6 +105,10 @@ Supported registrations are `byte`, `sbyte`, `ushort`, `int`, `uint`, `lint`, `u
 type and ABI. Validation covers IDs, eligibility and buffer lengths. Interpretation of scalar values belongs
 to the caller. The gameplay save files continue to use the formats above.
 
+Saves marks Core's 64-bit `ID` for scalar serialization. An unassigned ID is omitted. Loading an ID restores
+it only when it is nonzero, the target has no conflicting identity, and no other live entity owns it.
+Identity writes require an immediate, writable world so subsequent lookups can see the result.
+
 ## Sizes
 
 - realm.txt: a few dozen bytes. blocks.txt: a line a block (~50 blocks).

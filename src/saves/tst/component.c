@@ -72,7 +72,20 @@ static void zox_tst_save_components_check(ecs* world) {
     zox_remove(source, SaveTestInt);
     zox_tst_check(!save_component(world, source, component, buffer, sizeof(bytes) - 1),
         "absent scalar was written");
+    zox_setv(source, ID, 0);
+    const ID unassigned = { 0 };
+    zox_tst_check(!save_component(world, source, zox_id(ID), buffer, sizeof(bytes) - 1) &&
+        !load_component(world, target, zox_id(ID), (const byte*) &unassigned, sizeof(unassigned)) &&
+        !zox_has(target, ID), "an unassigned ID was serialized or restored");
+    const ulong identity = 0xfedcba9876543210ull;
+    zox_tst_check(restore_entity_id(world, source, identity), "could not assign the 64-bit identity fixture");
+    const size_t identity_size = save_component(world, source, zox_id(ID), buffer, sizeof(bytes) - 1);
+    zox_tst_check(identity_size == sizeof(ulong) &&
+        !load_component(world, target, zox_id(ID), buffer, identity_size) && !zox_has(target, ID),
+        "loading a duplicate identity was allowed or the payload size was wrong");
     zox_delete(source);
+    zox_tst_check(load_component(world, target, zox_id(ID), buffer, identity_size) &&
+        resolve_entity_id(world, identity) == target, "64-bit identity did not round trip");
     zox_delete(target);
 }
 

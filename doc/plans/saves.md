@@ -25,14 +25,23 @@ through those ids, using what flecs has (`ecs_get_name`, type info), nothing kep
 (reputation, memories, a pet's tricks) saves by registering its components: no format change, no code in saves.
 Components added, removed or changed in shape between builds still load (the dictionary, below).
 
+Core's `ID` is the unsigned 64-bit persistent alternative to Flecs runtime entity IDs. Zero means unassigned.
+Call `assign_entity_id` only for entities that need persistence and `restore_entity_id` when recreating a saved
+entity. Prefab instances acquire their own identities. `resolve_entity_id` queries ECS directly. ECS parent and
+link relationships describe ownership, and the component dictionary maps component definitions only. ECS
+remains the sole registry of live entities and their identities.
+
+Allocation currently checks the loaded world. A future realm loader must also account for IDs belonging to
+unloaded entities before accepting newly allocated values. Persistent records remain authoritative for those IDs.
+
 ## Pieces
 
 | Piece | What | Where |
 |---|---|---|
 | `Saver` | the root a file starts at (a player, a villager, a boss, a pet's owner) | saves/com, exists |
-| `SaveKey` | a 2 byte id unique in its root, given once when a child joins the tree, kept for life (0 the root) | saves/com |
+| `ID` | persistent identity for roots and children that need to be saved | core/com |
 | `Saved` | a tag on a component's entity, `zox_id(T)`: it saves. Name and size come from flecs | saves/com |
-| `SaveLod` | a byte on a component's entity, optional: the highest `SimulationLod` it's written at (default 0) | saves/com |
+| `SaveLod` | persistence detail level that selects which components to write, independent of simulation detail | saves/com |
 | `SaveFns` | on a component's entity, rare: write and read fns where raw bytes won't do (transforms) | saves/com |
 | `components.txt` | the dictionary: saved component names, a line each, matched at game start | a realm file |
 | `SaveDirty` | an entity with changes to write (nf tag) | saves/com, exists |
@@ -50,24 +59,23 @@ Components added, removed or changed in shape between builds still load (the dic
    again on load. An entity untouched since spawning saves nothing; a villager regenerated from its home seed
    with no entries is the villager as generated.
 4. **The file is an append log.** Changes append; nothing is rewritten mid play. On load entries apply in order, the
-   last for a key and save id wins. Compaction rewrites a file with only the live entries when it's over twice their
+   last for an entity ID and component code wins. Compaction rewrites a file with only the live entries when it's over twice their
    size: on load, at despawn or a game's end.
-5. **Lod and kind pick components, not code.** Each saved component has a `SaveLod`; a far root writes only
-   what it still simulates (its transform). A root tagged `SaveTransform` writes only its transform whatever its lod
-   (monsters: the rest regenerates from their seed); bosses and pets don't have it and save everything. Later,
-   headless simulation of outer chunks uses the same entries, fewer components written.
+5. **Persistence and simulation select detail independently.** Save LOD selects which components to write.
+   Simulation LOD selects which systems run. A root tagged `SaveTransform` writes only its transform. Bosses
+   and pets can retain more components according to their persistence policy.
 
 ## Entries
 
 ```
-entry   key (2 bytes), save id (1 byte), size (1 byte), size bytes
+entry   entity ID (8 bytes), component code (1 byte), size (1 byte), size bytes
 ```
 
-- Save id: the component's line in the realm's `components.txt`. Flecs ids change between builds and with module
+- Component code: the component's line in the realm's `components.txt`. Flecs ids change between builds and with module
   order; names don't.
 - The dictionary holds names only: sizes are already in every entry, and in flecs. It's loaded once, when the game
-  starts (the realm loads), and matched by name to this build's `Saved` components: an array save id to component
-  id (reading), and the save id of each saved component (writing). After that every entry is an array lookup.
+  starts (the realm loads), and matched by name to this build's `Saved` components: an array from component
+  code to component ID (reading), and the code of each saved component (writing).
 - Changes between builds, matched and dropped:
   - a new component tagged: appended to the dictionary (the next id); ids never move.
   - a component gone (untagged, renamed): its name maps to nothing, its entries are skipped by their size.
@@ -77,7 +85,6 @@ entry   key (2 bytes), save id (1 byte), size (1 byte), size bytes
     on the load (a message: what was lost, so a player knows their save changed). Dropped data on npcs is silent
     (`zox_logv`): they regenerate.
 
-- An npc home file prefixes each entry with the npc's slot in that home (1 byte).
 - Reading an entity: walk the saved components (collected once from the `Saved` tag at start), check the entity has
   each and get its bytes (`ecs_get_id`, the size from its type info). Walked, not the entity's type: non fragmenting tags and links (`DontFragment`, most links here)
   aren't in a table's type.
@@ -87,24 +94,22 @@ entry   key (2 bytes), save id (1 byte), size (1 byte), size bytes
 - The difference from the meta, checked dynamically: a component is written only if the entity owns it
   (`ecs_owns_id`) and its bytes differ from its meta's (memcmp), or the meta lacks it.
 - Tags: an entry of size 0 (present).
-- Links (flecs pairs, a registered relationship): a link to another saved entity is saved as its key (in the same root), or its root's id and key (another
-  root: a player, a home's npc). A link to a realm thing (a meta, a block, an item kind) is its index in a realm
+- Links (flecs pairs, a registered relationship): a link to another saved entity records that entity's persistent
+  ID. A link to a realm thing (a meta, a block, an item kind) is its index in a realm
   name table (`items.txt`, `stats.txt`, like blocks.txt), so realm edits remap instead of breaking saves. On load
   links resolve after the whole tree spawns.
 - Structure, a few reserved ids:
 
-| save id | Meaning | Data |
+| component code | Meaning | Data |
 |---|---|---|
-| 0 | meta: this key is an instance of a realm thing, and its parent | realm index (2), parent key (2) |
-| 1 | removed: a component or tag gone | the save id removed (1); removing 0 removes the entity and its children |
+| 0 | meta and ownership for this entity | realm index (2), parent ID (8) |
+| 1 | removed: a component or tag gone | the component code removed (1); removing 0 removes the entity and its children |
 | 2.. | registered components and tags, by their `components.txt` line | their bytes |
 
-- Load: entries are read, the tree built: each key with a meta spawns as an instance of it under its parent, then
-  its components are set (or removed). Removing 0 on key 0 drops the whole root (a villager dying, for now: its home
-  spawns it again as generated).
-- Sizes come from the data, not the format: the header is 4 bytes, a byte component 5 (an item's quantity), a new
-  item 8 + its changes, a moved villager 11.
-- An unknown save id is skipped by its size: older builds read newer saves, losing only what they don't know.
+- Load: each entity ID with a meta entry is recreated as an instance under its parent and restored with its
+  original ID. The root's ID identifies the tree. Removing the root's meta entry removes the tree.
+- The proposed entry header is 10 bytes. A one-byte scalar such as quantity would take 11 bytes.
+- An unknown component code is skipped by its size.
 
 ## Dirty
 
@@ -123,9 +128,8 @@ entry   key (2 bytes), save id (1 byte), size (1 byte), size bytes
 ## Files
 
 - Players: `player.dat`, `player_<n>.dat` as now, as logs.
-- Npcs: one log a home chunk, `npcs_<x>_<y>_<z>.dat` next to its chunk file, read when the home spawns its npcs. A
-  thousand villagers in a few hundred small files.
-- A root's id for links from other roots: a player by its file, an npc by its home and slot.
+- Persistent NPCs each have a log named by their Core `ID` within the realm. Home ownership is represented in
+  ECS when loaded and recorded with the NPC's state for later recreation.
 
 ## Flags (engine patterns bent)
 
@@ -141,13 +145,13 @@ entry   key (2 bytes), save id (1 byte), size (1 byte), size bytes
 1. saves: `Saved`, `SaveLod`, `SaveFns`, `components.txt` and its match, entries, log apply, compaction. tst: save_log
    (round trip, last wins, removals, a component added, gone and resized between two saves, compaction same result,
    byte counts).
-2. Trees: `SaveKey`, meta entries from `IsA`, spawning a tree on load, links resolved after. tst: save_tree (a root
+2. Trees: Core `ID`, meta entries from `IsA`, spawning a tree on load, links resolved after. tst: save_tree (a root
    with nested children and links between them, saved, deleted, loaded, the same).
 3. Dirty: the OnSet observers, the generic save system, `SaveBuffer`, flush. tst: one child of hundreds changed,
    only its bytes appended.
 4. The player as the first root: transform, items, stats, quests opt in; player.dat's struct and per frame hash go.
    tst: player_save (change items and stats, continue, match) and the existing continue tests.
-5. Npcs: `Saver` on villagers, home logs, the despawn flush, `SaveTransform` on monsters. tst: villager_save (give an
+5. Npcs: `Saver` on villagers, individual NPC logs, the despawn flush, `SaveTransform` on monsters. tst: villager_save (give an
    item, walk away until it despawns, come back, it has it).
 6. `SimulationLod` in core, `SaveLod` on components.
 7. A stress test: thousands of villagers with logs, write and read times, bytes on disk (the next.md item).

@@ -27,7 +27,7 @@ byte zox_keyboard_fake = 0;
 //  - x and y are 0 to 1 across the window, top left origin (as sdl's fingers), id is the finger's (0 up)
 #define zox_touch_fake_max 4
 typedef struct {
-    int id;
+    ulong id;
     float x;
     float y;
 } zox_touch_finger;

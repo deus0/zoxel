@@ -17,6 +17,7 @@ size_t save_component(ecs* world, entity target, entity component, byte* buffer,
     if (!size || size > capacity || !buffer || !zox_alive(target)) return 0;
     const void* value = zox_get_id(target, component);
     if (!value) return 0;
+    if (component == zox_id(ID) && !((const ID*) value)->value) return 0;
     memcpy(buffer, value, size);
     return size;
 }
@@ -25,6 +26,11 @@ size_t save_component(ecs* world, entity target, entity component, byte* buffer,
 byte load_component(ecs* world, entity target, entity component, const byte* buffer, size_t length) {
     const size_t size = saved_component_size(world, component);
     if (!size || size != length || !buffer || !zox_alive(target)) return 0;
+    if (component == zox_id(ID)) {
+        ID identity;
+        memcpy(&identity, buffer, sizeof(identity));
+        return restore_entity_id(world, target, identity.value);
+    }
     // Flecs hooks can read the incoming scalar through a typed pointer.
     byte value[size] __attribute__((aligned));
     memcpy(value, buffer, size);

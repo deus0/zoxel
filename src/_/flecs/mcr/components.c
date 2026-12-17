@@ -15,3 +15,6 @@
 
 #define zoxd_inherited(T) \
     ecs_add_pair(world, ecs_id(T), EcsOnInstantiate, EcsInherit)
+
+#define zoxd_not_inherited(T) \
+    ecs_add_pair(world, zox_id(T), EcsOnInstantiate, EcsDontInherit)

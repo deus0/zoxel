@@ -21,19 +21,19 @@ int touch_get_fingers(zox_touch_finger* fingers, int max) {
             if (!finger) {
                 continue;
             }
-            fingers[count++] = (zox_touch_finger) { (int) finger->id, finger->x, finger->y };
+            fingers[count++] = (zox_touch_finger) { (ulong) finger->id, finger->x, finger->y };
         }
     }
     return count;
 }
 
-// a finger down by its zevice id (its finger id + 1)
-byte find_finger(int id, zox_touch_finger* out) {
+// a finger down by its SDL finger ID
+byte find_finger(ulong id, zox_touch_finger* out) {
     zox_touch_finger fingers[zox_children_capacity];
     const int count = touch_get_fingers(fingers, zox_children_capacity);
     touch_fingers_count = count;
     for (int i = 0; i < count; i++) {
-        if (id == fingers[i].id + 1) {
+        if (id == fingers[i].id) {
             *out = fingers[i];
             return 1;
         }
@@ -50,7 +50,7 @@ byte sdl_extract_finger(ecs *world, int2 screen_size, entity e, byte dbg_log) {
         zox_set_tag(e, Disabled, 1);
         zox_setm(e, ZevicePointerPosition, int2_hidden);
         zox_setm(e, ZevicePointerDelta, int2_zero);
-        zox_setm(e, ID, 0);
+        zox_setm(e, TouchFingerID, 0);
         if (dbg_log) {
             zox_log("Finger Released Post Frame [%s]", zox_getn(e));
         }
@@ -69,7 +69,7 @@ byte sdl_extract_finger(ecs *world, int2 screen_size, entity e, byte dbg_log) {
             zox_log("Finger Pressed Last Frame [%s] - Value [%i]", zox_getn(e), clickedm->value);
         }
     }
-    int zevice_id = zox_getv(e, ID);
+    ulong zevice_id = zox_getv(e, TouchFingerID);
     zox_touch_finger finger_data;
     zox_touch_finger* finger = find_finger(zevice_id, &finger_data) ? &finger_data : NULL;
     if (!finger) {
@@ -77,7 +77,7 @@ byte sdl_extract_finger(ecs *world, int2 screen_size, entity e, byte dbg_log) {
         clickedm->value = 0;
         devices_set_released_this_frame(&clickedm->value, 1);
         if (dbg_log) {
-            zox_log("Finger Released [%s] ID [%i]", zox_getn(e), zevice_id);
+            zox_log("Finger Released [%s] ID [%llu]", zox_getn(e), (unsigned long long) zevice_id);
         }
         return 1;
     }
@@ -90,18 +90,18 @@ byte sdl_extract_finger(ecs *world, int2 screen_size, entity e, byte dbg_log) {
     }
     position->value = new_position;
     if (dbg_log) {
-        zox_log("   - Finger Touching [%s] ID [%i]", zox_getn(e), zevice_id);
+        zox_log("   - Finger Touching [%s] ID [%llu]", zox_getn(e), (unsigned long long) zevice_id);
     }
     return 1;
 }
 
-byte touchscreen_has_id(ecs *world, const entity* fingers, uint length, int id) {
+byte touchscreen_has_id(ecs *world, const entity* fingers, uint length, ulong id) {
     for (uint i = 0; i < length; i++) {
         entity finger = fingers[i];
         if (!zox_has(finger, Finger)) {
             continue;
         }
-        if (id == zox_getv(finger, ID)) {
+        if (zox_getv(finger, ZevicePointer) && id == zox_getv(finger, TouchFingerID)) {
             return 1;
         }
     }
@@ -114,7 +114,7 @@ byte find_new_finger(ecs *world, const entity* children, uint length, zox_touch_
     const int count = touch_get_fingers(fingers, zox_children_capacity);
     touch_fingers_count = count;
     for (int i = 0; i < count; i++) {
-        if (!touchscreen_has_id(world, children, length, fingers[i].id + 1)) {
+        if (!touchscreen_has_id(world, children, length, fingers[i].id)) {
             *out = fingers[i];
             return 1;
         }
@@ -132,7 +132,7 @@ byte link_sdl_new_finger(ecs *world, int2 screen_size, const entity* children, u
         }
         return 0;
     }
-    int finger_id = finger->id + 1;
+    ulong finger_id = finger->id;
     int2 position = (int2) { (int) (finger->x * screen_size.x), (int) (finger->y * screen_size.y) };
     int2_flip_y(&position, screen_size);
     byte clicked = 0;
@@ -141,12 +141,12 @@ byte link_sdl_new_finger(ecs *world, int2 screen_size, const entity* children, u
     zox_setm(e, ZevicePointer, clicked);
     zox_setm(e, ZevicePointerPosition, position);
     zox_setm(e, ZevicePointerDelta, int2_zero);
-    zox_setm(e, ID, finger_id);
+    zox_setm(e, TouchFingerID, finger_id);
     zox_setv(e, DeviceButtonType, position.x >= screen_size.x / 2 ? zox_device_stick_right : zox_device_stick_left);
     zox_set_tag(e, TouchLookBlocked, 0);
     zox_set_tag(e, Disabled, 0);
     if (dbg_log) {
-        zox_log("New Finger [%s] ID [%i] at [%ix%i] Clicked [%i]", zox_getn(e), finger_id, position.x, position.y, clicked);
+        zox_log("New Finger [%s] ID [%llu] at [%ix%i] Clicked [%i]", zox_getn(e), (unsigned long long) finger_id, position.x, position.y, clicked);
     }
     return 1;
 }
@@ -183,7 +183,7 @@ void touchscreen_extract_system(iter* it) {
                 continue;
             }
 #ifdef zox_safety_checks
-            if (!zox_has(e2, ID)) {
+            if (!zox_has(e2, TouchFingerID)) {
                 zox_loge("Zevice has wrong components [%s]", zox_getn(e2));
                 continue;
             }
