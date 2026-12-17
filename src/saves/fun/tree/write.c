@@ -4,6 +4,7 @@ static byte save_tree_write_links(
     for (int i = 0; ; i++) {
         const entity target = zox_get_link_index_internal(world, member, definition, i);
         if (!target) return 1;
+        if (!zox_is_linked_internal(world, member, definition, target)) continue;
         if (base && zox_is_linked_internal(world, base, definition, target)) continue;
         const ID* identity = zox_get(target, ID);
         if (!identity || !identity->value ||
@@ -13,12 +14,21 @@ static byte save_tree_write_links(
     }
 }
 
+static byte save_tree_lost_prefab_links(ecs* world, entity member, entity definition, entity base) {
+    if (!base) return 0;
+    for (int i = 0; ; i++) {
+        const entity target = zox_get_link_index_internal(world, base, definition, i);
+        if (!target) return 0;
+        if (!zox_is_linked_internal(world, member, definition, target)) return 1;
+    }
+}
+
 static byte save_tree_write_definition(
     ecs* world, save_tree_buffer* buffer, entity member, entity definition, entity base, byte patch)
 {
     if (!zox_copies_from_prefab(world, definition)) base = 0;
     if (zox_has(definition, SavedLink)) {
-        if (patch) {
+        if (patch || save_tree_lost_prefab_links(world, member, definition, base)) {
             if (!save_tree_put_byte(buffer, save_tree_clear_links) ||
                 !save_tree_put_path(world, buffer, definition)) return 0;
             base = 0;
@@ -26,7 +36,8 @@ static byte save_tree_write_definition(
         return save_tree_write_links(world, buffer, member, definition, base);
     }
     if (!zox_has_id(member, definition)) {
-        return !patch || (save_tree_put_byte(buffer, save_tree_remove) &&
+        return (!patch && (!base || !zox_has_id(base, definition))) ||
+            (save_tree_put_byte(buffer, save_tree_remove) &&
             save_tree_put_path(world, buffer, definition));
     }
     const size_t size = zox_component_size(world, definition);
