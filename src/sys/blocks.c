@@ -342,6 +342,8 @@ void blocks_realm_spawn_system(iter* it) {
                 vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 12, 0.5f), zox_id(BlockLanternPost));
             spawn_home_block(world, e, block_seed + 13, "beehive", block_graph_beehive,
                 vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 13, 0.5f), zox_id(BlockBeehive));
+            spawn_home_block(world, e, block_seed + 14, "cauldron", block_graph_cauldron,
+                vary_color(realm_color(world, e, (theme_pick) theme_pick_metal), block_seed + 14, 0.3f), zox_id(BlockCauldron));
         }
         zox_add(e, BlocksDirty);
         if (dbg_log) {
