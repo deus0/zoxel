@@ -155,8 +155,13 @@ an identified subtree under an already saved parent. `save_tree_append_removal` 
 deletion using its persistent ID.
 
 Replay applies committed frames in order. An interrupted final frame leaves the committed prefix
-available, and a malformed complete frame fails the load. File ownership, dirty-state observation,
-parallel serialization, storage synchronization, and compaction are still pending.
+available, and a malformed complete frame fails the load.
+
+`save_tree_compact` requires exclusive access to an unloaded journal. It replays the committed
+state into a temporary ECS tree, includes detail saved at earlier LODs, and synchronizes a
+replacement file before renaming it over the journal. A replay or write failure leaves the
+original file intact. Compaction is currently explicit. The save pipeline still needs to own
+file access, observe dirty state, and schedule serialization and compaction.
 
 ## Sizes
 

@@ -2,3 +2,4 @@
 #include "write.c"
 #include "read.c"
 #include "delta.c"
+#include "compact.c"
