@@ -59,7 +59,11 @@ typedef struct {
     uint attempts;
     uint collapses;
     uint fallbacks;
+    uint hierarchy_solved;
+    uint hierarchy_skipped;
     size_t wave_bytes;  // peak solver workspace, excluding the learned patches
+    void (*stage)(wfc_sample grid, int scale, void* context);
+    void* stage_context;
 } wfc_measurement;
 
 // makes out (size) from source's patches (n, 2 or 3 a side); returns 1 if it did, else out is left empty
@@ -84,8 +88,8 @@ static byte wfc_generate_configured(const wfc_sample* samples, int sample_count,
         }
     }
     wfc_patches p = wfc_patches_learn(samples, sample_count, n, (rules & wfc_rule_mirror_x) != 0, guide_rules);
+    p.feature_settings = settings;
     if (settings.strength) {
-        p.feature_settings = settings;
         p.discovery = wfc_discover(samples[0], settings.scale, settings.sensitivity);
     }
     // mirrored, the made half is the lower x, the line on its last column (odd) or after it (even)

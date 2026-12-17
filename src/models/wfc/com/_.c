@@ -13,6 +13,10 @@ zoxc_byte(WfcFeatureScale);
 zoxc_byte(WfcFeatureSensitivity);
 zoxc_byte(WfcAnchorStrength);
 zoxc_byte(WfcVariationStrength);
+zoxc_byte(WfcHierarchy);
+zoxc_byte(WfcHierarchyLevels);
+zoxc_byte(WfcPatternScale);
+zoxc_byte(WfcStructureStrength);
 
 static void zox_components_wfc(ecs* world) {
     zoxd_tag(PinDetail);
@@ -30,4 +34,8 @@ static void zox_components_wfc(ecs* world) {
     zoxd_byte(WfcFeatureSensitivity);
     zoxd_byte(WfcAnchorStrength);
     zoxd_byte(WfcVariationStrength);
+    zoxd_byte(WfcHierarchy);
+    zoxd_byte(WfcHierarchyLevels);
+    zoxd_byte(WfcPatternScale);
+    zoxd_byte(WfcStructureStrength);
 }

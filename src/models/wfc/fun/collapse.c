@@ -140,7 +140,8 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         for (int k = 0; k < p->count; k++) {
             if ((bits[k / 64] >> (k % 64)) & 1 && (!only || p->voxels[k * p->volume + p->middle] == wanted)) {
                 const float bias = wfc_patch_weight(p, k, cell, full, wanted, rules) *
-                    wfc_mask_bias(constraint, p->voxels[k * p->volume + p->middle]) * wfc_feature_bias(p, k, prototype);
+                    wfc_mask_bias(constraint, p->voxels[k * p->volume + p->middle], p->feature_settings.structure_weight) *
+                    wfc_feature_bias(p, k, prototype);
                 total += p->weights[k] * bias;
             }
         }
@@ -150,7 +151,8 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         for (int k = 0; k < p->count; k++) {
             if ((bits[k / 64] >> (k % 64)) & 1 && (!only || p->voxels[k * p->volume + p->middle] == wanted)) {
                 const float bias = wfc_patch_weight(p, k, cell, full, wanted, rules) *
-                    wfc_mask_bias(constraint, p->voxels[k * p->volume + p->middle]) * wfc_feature_bias(p, k, prototype);
+                    wfc_mask_bias(constraint, p->voxels[k * p->volume + p->middle], p->feature_settings.structure_weight) *
+                    wfc_feature_bias(p, k, prototype);
                 pick = k;
                 roll -= p->weights[k] * bias;
                 if (roll <= 0) {

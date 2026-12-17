@@ -29,7 +29,12 @@ typedef struct {
 
 typedef struct {
     byte strength, scale, sensitivity, anchor, variation;
+    byte structure_weight;
 } wfc_feature_settings;
+
+typedef struct {
+    byte levels, scale, strength, variation;
+} wfc_hierarchy_settings;
 
 typedef struct {
     uint cluster;

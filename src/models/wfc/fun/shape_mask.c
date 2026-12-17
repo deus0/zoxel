@@ -3,6 +3,8 @@ enum {
     wfc_required = 2,
     wfc_prefer_solid = 4,
     wfc_prefer_air = 8,
+    wfc_parent_solid = 16,
+    wfc_parent_air = 32,
 };
 
 static byte wfc_mask_allows(byte constraint, byte voxel) {
@@ -40,7 +42,10 @@ static byte wfc_mask_cell(const byte* mask, int3 full, int3 cell, ushort rules) 
     return rules & wfc_rule_mirror_x ? local | mask[row + full.x - 1 - cell.x] : local;
 }
 
-static float wfc_mask_bias(byte constraint, byte voxel) {
+static float wfc_mask_bias(byte constraint, byte voxel, byte structure_weight) {
     const byte preference = constraint & (wfc_prefer_solid | wfc_prefer_air);
-    return preference == (voxel ? wfc_prefer_solid : wfc_prefer_air) ? 4.0f : 1.0f;
+    const byte parent = constraint & (wfc_parent_solid | wfc_parent_air);
+    const float shape = preference == (voxel ? wfc_prefer_solid : wfc_prefer_air) ? 4.0f : 1.0f;
+    const float structure = parent == (voxel ? wfc_parent_solid : wfc_parent_air) ? 1 + structure_weight * 0.12f : 1;
+    return shape * structure;
 }

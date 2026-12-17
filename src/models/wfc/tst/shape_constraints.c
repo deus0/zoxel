@@ -42,6 +42,12 @@ static void zox_tst_wfc_shape_constraints_check(ecs* world) {
                     23, rules | wfc_rule_target_volume, mode, &palette, &metrics, mask);
                 zox_tst_check(result && metrics.collapses && wfc_mask_accepts(mask, out, cells),
                     "WFC2 mode [%i] lost the contained shell or filled the cavity", mode);
+                wfc_palette hierarchical = { .colors = { { 60, 90, 120 }, { 220, 90, 60 }, { 20, 60, 220 } }, .count = 3 };
+                const byte refined = model_wfc_generate_pair_configured((wfc_sample) { target, size }, (wfc_sample) { donor, size },
+                    out, size, 23, rules | wfc_rule_target_volume, mode, &hierarchical, NULL, mask,
+                    (wfc_feature_settings) { 0 }, (wfc_hierarchy_settings) { 2, 2, 75, 35 });
+                zox_tst_check(refined && wfc_mask_accepts(mask, out, cells),
+                    "hierarchical WFC2 mode [%i] must keep the contained shell and cavity", mode);
             }
             int first_required = 0;
             while (first_required < cells && !(mask[first_required] & wfc_required)) {

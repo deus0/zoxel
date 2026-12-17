@@ -65,6 +65,16 @@ static wfc_feature_settings model_wfc_feature_settings(ecs* world, entity node) 
     };
 }
 
+static wfc_hierarchy_settings model_wfc_hierarchy_settings(ecs* world, entity node) {
+    if (!zox_has(node, WfcHierarchy) || !zox_getv(node, WfcHierarchy)) return (wfc_hierarchy_settings) { 0 };
+    return (wfc_hierarchy_settings) {
+        int_clamp(zox_getv(node, WfcHierarchyLevels), 1, wfc_hierarchy_max_levels),
+        int_clamp(zox_getv(node, WfcPatternScale), 2, 4),
+        int_min(zox_getv(node, WfcStructureStrength), 100),
+        int_min(zox_getv(node, WfcVariationStrength), 100),
+    };
+}
+
 // WFC uses its configured box. Shaped uses the first model's size, Blend the mean of both.
 static void process_node_model_wfc(ecs* world, entity node, entity source, entity detail, entity model, byte3 model_size,
     byte mode, const StackRun* run)
@@ -98,7 +108,16 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
     wfc_palette palette = { 0 };
     wfc_measurement metrics = { 0 };
     const wfc_feature_settings settings = model_wfc_feature_settings(world, node);
+    const wfc_hierarchy_settings hierarchy = model_wfc_hierarchy_settings(world, node);
     const byte measure = zox_has(model, ModelRunReport);
+    ModelRunReport* report = measure ? zox_getm(model, ModelRunReport) : NULL;
+    WfcStageExport stage;
+    if (report && report->stage_folder && hierarchy.levels > 1) {
+        const ModelRun* active = zox_get(model, ModelRun);
+        stage = (WfcStageExport) { report, detail ? &palette : NULL, source_colors, zox_getv(model, Seed), active->step };
+        metrics.stage = model_wfc_stage_export;
+        metrics.stage_context = &stage;
+    }
     const double began = measure ? get_time_ms() : 0;
     byte made;
     if (detail) {
@@ -115,21 +134,22 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
             model_wfc_remap(world, second, second_size, second_grid, &palette);
         if (made) {
             made = model_wfc_generate_pair_configured((wfc_sample) { first_grid, first_size },
-                (wfc_sample) { second_grid, second_size }, grid, size, seed, rules, mode, &palette, &metrics, mask, settings);
+                (wfc_sample) { second_grid, second_size }, grid, size, seed, rules, mode, &palette, &metrics, mask, settings, hierarchy);
         }
-    } else if (settings.strength || mask || measure) {
+    } else if (hierarchy.levels > 1 || settings.strength || mask || measure) {
         const wfc_sample sample = { source_grid, source_size };
-        made = wfc_generate_configured(&sample, 1, grid, size, seed, rules, wfc_patch_size, 0, &metrics, mask, settings);
+        made = wfc_generate_hierarchical(&sample, 1, grid, size, seed, rules, wfc_patch_size, 0, &metrics, mask, settings, hierarchy);
     } else {
         made = wfc_generate(source_grid, source_size, grid, size, seed, rules, wfc_patch_size);
     }
     free(detail_grid);
-    if (measure) {
-        ModelRunReport* report = zox_getm(model, ModelRunReport);
+    if (report) {
         report->wfc_ms += get_time_ms() - began;
         report->attempts += metrics.attempts;
         report->fallbacks += metrics.fallbacks;
         report->failures += !made;
+        report->hierarchy_solved += metrics.hierarchy_solved;
+        report->hierarchy_skipped += metrics.hierarchy_skipped;
         if (metrics.wave_bytes > report->peak_wave_bytes) report->peak_wave_bytes = metrics.wave_bytes;
         if (made) model_wfc_measure(report, (wfc_sample) { source_grid, source_size }, (wfc_sample) { grid, size });
     }

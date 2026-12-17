@@ -210,14 +210,17 @@ static byte nodegraph_tool_collect(ecs* world, NodegraphToolRun* run) {
         }
     }
     const ModelRunReport* report = zox_get(run->model, ModelRunReport);
+    if (report->stage_export_failed) return 0;
     if (report->failures) run->failed = 1;
     return fprintf(run->metrics, "{\"seed\":%lld,\"depth\":%i,\"generation_ms\":%.3f,"
         "\"wfc_attempts\":%u,\"wfc_fallbacks\":%u,\"wfc_failures\":%u,\"peak_wave_bytes\":%zu,\"wfc_ms\":%.3f,"
         "\"feature_sites\":%u,\"feature_matches\":%u,\"feature_on_site\":%u,"
-        "\"solid_voxels\":%u,\"largest_piece_voxels\":%u,\"occupancy_hash\":\"%016llx\"}\n",
+        "\"solid_voxels\":%u,\"largest_piece_voxels\":%u,\"occupancy_hash\":\"%016llx\","
+        "\"hierarchy_solved\":%u,\"hierarchy_skipped\":%u,\"structure_overlap\":%u,\"structure_union\":%u}\n",
         (long long) seed, run->depth, elapsed, report->attempts, report->fallbacks, report->failures,
         report->peak_wave_bytes, report->wfc_ms, report->feature_sites, report->feature_matches, report->feature_on_site,
-        report->solid, report->largest_piece, (unsigned long long) report->occupancy_hash) > 0;
+        report->solid, report->largest_piece, (unsigned long long) report->occupancy_hash,
+        report->hierarchy_solved, report->hierarchy_skipped, report->structure_overlap, report->structure_union) > 0;
 }
 
 static byte nodegraph_tool_process_metrics(const NodegraphToolRun* run) {
@@ -484,7 +487,7 @@ void nodegraph_tool_system(iter* it) {
         goto end;
     }
     run->model = zox_ins(world, prefab_vox_data);
-    zox_set(run->model, ModelRunReport, { 0 });
+    zox_set(run->model, ModelRunReport, { .stage_folder = run->snapshots ? run->output : NULL });
     zox_setv(run->model, NodeDepth, run->depth);
     zox_setv(run->model, ChunkSize, int3_single(octree_size(run->depth)));
     zox_setv(run->model, Seed, run->seed + run->index);

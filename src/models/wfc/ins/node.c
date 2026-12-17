@@ -5,6 +5,10 @@ static void set_wfc_feature_defaults(ecs* world, entity node) {
     if (!zox_has(node, WfcFeatureSensitivity)) zox_setv(node, WfcFeatureSensitivity, 55);
     if (!zox_has(node, WfcAnchorStrength)) zox_setv(node, WfcAnchorStrength, 65);
     if (!zox_has(node, WfcVariationStrength)) zox_setv(node, WfcVariationStrength, 35);
+    if (!zox_has(node, WfcHierarchy)) zox_setv(node, WfcHierarchy, 0);
+    if (!zox_has(node, WfcHierarchyLevels)) zox_setv(node, WfcHierarchyLevels, 2);
+    if (!zox_has(node, WfcPatternScale)) zox_setv(node, WfcPatternScale, 2);
+    if (!zox_has(node, WfcStructureStrength)) zox_setv(node, WfcStructureStrength, 75);
 }
 
 static void spawn_wfc_shape_inputs(ecs* world, entity node, entity guide) {

@@ -17,10 +17,13 @@ static const char* nodegraph_tool_type_name(NodegraphPropertyType type) {
 
 static byte2 nodegraph_tool_byte_range(entity component) {
     if (component == zox_id(NodeDepth)) return (byte2) { 1, 7 };
-    if (component == zox_id(WfcAutoFeatures)) return (byte2) { 0, 1 };
+    if (component == zox_id(WfcAutoFeatures) || component == zox_id(WfcHierarchy)) return (byte2) { 0, 1 };
     if (component == zox_id(WfcFeatureScale)) return (byte2) { 1, 8 };
+    if (component == zox_id(WfcHierarchyLevels)) return (byte2) { 1, wfc_hierarchy_max_levels };
+    if (component == zox_id(WfcPatternScale)) return (byte2) { 2, 4 };
     if (component == zox_id(WfcFeatureStrength) || component == zox_id(WfcFeatureSensitivity) ||
-        component == zox_id(WfcAnchorStrength) || component == zox_id(WfcVariationStrength)) {
+        component == zox_id(WfcAnchorStrength) || component == zox_id(WfcVariationStrength) ||
+        component == zox_id(WfcStructureStrength)) {
         return (byte2) { 0, 100 };
     }
     return (byte2) { 0, UINT8_MAX };
@@ -42,6 +45,10 @@ static int nodegraph_tool_properties(NodegraphProperty* properties) {
         { "WfcFeatureSensitivity", zox_id(WfcFeatureSensitivity), tool_byte },
         { "WfcAnchorStrength", zox_id(WfcAnchorStrength), tool_byte },
         { "WfcVariationStrength", zox_id(WfcVariationStrength), tool_byte },
+        { "WfcHierarchy", zox_id(WfcHierarchy), tool_byte },
+        { "WfcHierarchyLevels", zox_id(WfcHierarchyLevels), tool_byte },
+        { "WfcPatternScale", zox_id(WfcPatternScale), tool_byte },
+        { "WfcStructureStrength", zox_id(WfcStructureStrength), tool_byte },
         { "Color", zox_id(Color), tool_color },
         { "ColorValue", zox_id(ColorValue), tool_color },
         { "ByteValue", zox_id(ByteValue), tool_byte },

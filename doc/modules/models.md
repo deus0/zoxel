@@ -210,6 +210,49 @@ diagnostics, and RSS is process peak. The four model batches ran concurrently.
 
 All 256 runs produced models. See [Nodegraph tooling](../engine/tools.md#nodegraph) for the command and feature exports.
 
+### Hierarchical WFC
+
+Set `WfcHierarchy` to 1 on a WFC or WFC2 node to solve successively finer lattices. Each coarse training cell
+pools the occupancy and dominant occupied material of its corresponding input region. The existing WFC solver
+solves the coarsest lattice first. Its occupancy then biases the next solve. Cells with competing patch
+choices can still vary their material and surface detail. The original feature and hard shape constraints
+continue to apply. Only unanimous hard shape constraints are transferred to coarse cells. The final pass
+uses the complete mask. A failed coarse solve is skipped, and the finer solve can retry without the parent
+preference. With target-volume WFC2, the finer solve refines the projected body while keeping the placement
+of donor markings and enforcing the full-resolution mask.
+
+| Property | Range | Default | Effect |
+| --- | --- | ---: | --- |
+| `WfcHierarchy` | 0 or 1 | 0 | Enables multi-scale generation. |
+| `WfcHierarchyLevels` | 1–4 | 2 | Counts the final solver lattice and any coarser passes. Lattices shorter than four cells along their longest side are skipped. |
+| `WfcPatternScale` | 2–4 | 2 | Sets the resolution step between passes. |
+| `WfcStructureStrength` | 0–100 | 75 | Increases the occupancy bias inherited from the previous pass. |
+| `WfcVariationStrength` | 0–100 | 35 | Reduces the inherited bias. At 100, there is no inherited bias. |
+| `WfcFeatureStrength` | 0–100 | 65 | Weights detected local features when `WfcAutoFeatures` is enabled. |
+
+Set the properties in the model node's inspector or pass them through
+`bsh/tool.sh nodegraph --set node:STEP:PROPERTY=VALUE`.
+
+#### Hierarchy comparison at depth 4
+
+Each pair used target-volume Shaped WFC2, automatic features enabled, and seeds 666–697. Flower and cavalier hat
+used the same model for both inputs. The chicken head used the generated base head and the cropped chicken donor.
+The hierarchical run used two levels, pattern scale 2, structural strength 75, and variation 35. Occupancy
+intersection-over-union measures similarity to the source in the output box. Retention counts source feature sites
+matched by class at their mapped cell or a face neighbour. Connectivity measures the share of solid voxels in the
+largest face-connected piece. WFC time excludes diagnostics. The three paired batches ran concurrently.
+
+| Input | Occupancy IoU off → on | Feature retention off → on | Distinct grids off → on | Connectivity off → on | Failures off → on | Mean WFC ms off → on | Peak RSS MiB off → on |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Chicken head | 98.9% → 98.5% | 86.3% → 85.9% | 24 → 32 | 100% → 100% | 0 → 0 | 65.6 → 71.9 | 38.0 → 41.3 |
+| Flower | 48.8% → 48.8% | 62.3% → 62.3% | 32 → 32 | 100% → 100% | 0 → 0 | 35.6 → 37.9 | 35.0 → 37.0 |
+| Cavalier hat | 95.4% → 95.1% | 96.9% → 96.9% | 4 → 32 | 99.3% → 99.3% | 0 → 0 | 36.7 → 56.9 | 34.4 → 33.7 |
+
+Use two levels at 75/35 when silhouette variety is the priority. Three levels at strength 90 and variation 15
+kept the head closer to the source (98.7% IoU and 86.3% retention) while making 31 distinct grids. That configuration
+produced 21 distinct hat grids at 95.3% IoU. Keep hierarchy off for the flower configuration above, where the
+additional pass did not change the results.
+
 ## Scaling and writes
 
 A model-size node can scale blueprint coordinates to a variant's bounds. The model writer then shifts them from the

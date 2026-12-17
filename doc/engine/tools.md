@@ -128,6 +128,21 @@ marks mirror matches. `metrics.jsonl` records the feature and connectivity count
 occupancy hash, and WFC time per seed in both runs. See [Models](../modules/models.md#automatic-wfc-feature-discovery)
 for property ranges and benchmark results.
 
+Enable hierarchy on the WFC step and request snapshots to inspect its passes.
+
+```bash
+bash bsh/tool.sh nodegraph --template wfc2 --depth 4 --seed 666 \
+    --bind source=res/voxes/blocks/flower.vox --bind detail=res/voxes/blocks/flower.vox \
+    --set node:1:WfcHierarchy=1 --set node:1:WfcHierarchyLevels=3 \
+    --snapshots --metrics --output tst/nodegraph/flower-hierarchy
+```
+
+Each `seed-N-step-STEP-scale-FACTOR.png` shows the front and right views of one solved lattice.
+Scale 1 is the finest solver lattice. The usual final model previews also include WFC2's full-volume projection.
+For an off/on comparison, hold all properties and the seed range fixed except for `WfcHierarchy`. Use
+`structure_overlap / structure_union` from `metrics.jsonl` for the occupancy intersection-over-union
+against the source sampled in the output box. The report also records solved and skipped coarse passes.
+
 ## maps: world generation as images
 
 ```bash

@@ -16,6 +16,7 @@
 #include "shape_mask.c"
 #include "collapse.c"
 #include "generate.c"
+#include "hierarchy.c"
 #include "projection.c"
 #include "volume.c"
 #if defined(__GNUC__) && !defined(__clang__)
