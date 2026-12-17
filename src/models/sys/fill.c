@@ -42,6 +42,59 @@ static void model_shape_write_box(byte3 position, byte3 size, void* data) {
     }
 }
 
+static void model_shape_write_voxel(int3 position, void* data) {
+    ModelShapeWrite* write = data;
+    const byte3 at = int3_to_byte3(position);
+    if (write->mask) {
+        set_MaskOctree(write->mask, write->depth, at, 1);
+    } else {
+        set_VoxelNode(write->voxels, write->depth, at, write->value);
+    }
+}
+
+typedef struct {
+    const ModelRunShape* local;
+    entity shape;
+} ModelFillInput;
+
+static ModelFillInput model_fill_input(const ModelRun* run, const StackRun* s, entity role) {
+    const entity source = stack_input_source(s, role);
+    const ModelRunShape* local = model_run_shape(run, source);
+    const entity shape = !local && source ? zox_get_link(s->world, source, ValueLink) : 0;
+    return (ModelFillInput) { local, shape && ecs_is_alive(s->world, shape) ? shape : 0 };
+}
+
+static void model_write_shape(ecs* world, entity node, ModelFillInput input, ModelShapeWrite* write) {
+    if (input.local) {
+        model_shape_write_box(input.local->position, input.local->size, write);
+        return;
+    }
+    const entity shape = input.shape;
+    if (!shape) {
+        return;
+    }
+    // Primitive nodes carry their own fitted centre/corner and extent.
+    // The linked definition selects the primitive and is shared by all fits.
+    const entity definition = shape == node ? zox_get_link(world, node, Shape3InputLink) : 0;
+    if (definition && zox_has(definition, Shape3Volume)) {
+        const Shape3Volume* volume = zox_get(definition, Shape3Volume);
+        if (volume->kind <= shape3_ellipsoid) {
+            write->ellipsoid = volume->kind == shape3_ellipsoid;
+            model_shape_write_box(zox_getv(node, Shape3Position), zox_getv(node, Shape3Size), write);
+            return;
+        }
+    }
+    if (!shape3_uses_occupancy(world, shape)) {
+        shape3_visit_boxes(world, shape, model_shape_write_box, write);
+        return;
+    }
+    const int length = octree_size(write->depth);
+    const float base = octree_size(nodegraph_max_depth);
+    const float3 bounds = byte3_equals(write->bounds, byte3_zero) ? float3_single(base) : byte3_to_float3(write->bounds);
+    const Shape3Transform transform = { float3_scale(bounds, length / (base * base)), float3_zero };
+    shape3_visit_occupied(world, shape, transform, int3_single(length), model_shape_write_voxel, write);
+}
+
 // a fill, box, fill shape or hollow node on its run's model: each box of its "shape" input, scaled to the run's size
 void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const entity node = s->step->node;
@@ -49,7 +102,8 @@ void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
         zox_loge("[fill] node [%s] or model [%s] has invalid components", zox_getn(node), zox_getn(vox));
         return;
     }
-    if (!model_input_boxes(run, s, zox_id(PinShape), NULL, NULL)) {
+    const ModelFillInput input = model_fill_input(run, s, zox_id(PinShape));
+    if (!input.local && !input.shape) {
         zox_loge("[fill] node [%s] has no shape input", zox_getn(node));
         return;
     }
@@ -67,17 +121,17 @@ void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const byte3 bounds = model_run_size(world, run);
     const byte hollow = zox_has(node, ModelHollowNode);
     ModelShapeWrite write = { model_depth, bounds, fill_type, zox_has(node, ModelFillNode), 0, zox_getm(vox, VoxelNode), NULL };
-    const byte cutout = hollow && model_input_boxes(run, s, zox_id(PinCutout), NULL, NULL);
+    const ModelFillInput cutout = hollow ? model_fill_input(run, s, zox_id(PinCutout)) : (ModelFillInput) { 0 };
     if (hollow) {
         write.mask = zox_getm(vox, MaskOctree);
-        write.thickness = !cutout && zox_has(node, NodeThickness) ? zox_getv(node, NodeThickness) : 0;
+        write.thickness = !cutout.local && !cutout.shape && zox_has(node, NodeThickness) ? zox_getv(node, NodeThickness) : 0;
     }
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
-    model_input_boxes(run, s, zox_id(PinShape), model_shape_write_box, &write);
-    if (cutout) {
+    model_write_shape(world, node, input, &write);
+    if (cutout.local || cutout.shape) {
         write = (ModelShapeWrite) { model_depth, bounds, 0, 0, 0, write.voxels, NULL };
-        model_input_boxes(run, s, zox_id(PinCutout), model_shape_write_box, &write);
+        model_write_shape(world, node, cutout, &write);
     }
     zox_octree_lock_end(write_lock);
 }

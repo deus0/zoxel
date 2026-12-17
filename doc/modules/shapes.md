@@ -1,79 +1,73 @@
 # Shapes
 
-Shape entities describe volumes independently of the model that will use them. They live in `src/shapes/shapes3`; model
-operations that consume them live in `src/models`. 2D shapes, for textures, are `src/shapes/shapes2` (below). For the practical node guide and editor direction, see
-[howto/nodes.md](../howto/nodes.md).
-
-## Entity model
-
-- A leaf box is an entity with `Shape3`, `Shape3Position`, and `Shape3Size`. Position is its minimum corner; size is its
-  extent, not its centre or radius.
-- A `Shape3Union` entity combines its child shapes. `shape3_union_add` uses a non-fragmenting parent link, so adding
-  differently targeted children does not create a table per parent.
-- A scale node is also a separate output entity. Its `Shape3Scale` is the per-axis factor and `Shape3InputLink` points
-  to its input. Nothing is copied onto the input or mutated in place.
-- A model fill or hollow node references its outer shape by its "shape" input, a hollow its inner by its "cutout"
-  input (node pins, [models.md](models.md) "Node architecture"): the input's `ValueLink`, or a graph variable or a
-  create shape node's output it's wired to.
-
-```text
-outer union ── owns ── box A, box B, ...
-    │                    │
-    │                    └──── leaf position + size
-    │
-    ├─ input to Fill Shape model node
-    └─ input to Scale node ── output entity ── "cutout" input to Hollow model node
-         (Shape3InputLink)
-
-Fill Shape and Hollow both reference the outer union by their "shape" input. Hollow writes that outer volume to MaskOctree
-and removes only the scaled output from VoxelNode.
-```
-
-## Construction and evaluation
-
-Use `spawn_shape3_box`, `spawn_shape3_union`, `shape3_union_add`, and `spawn_shape3_scale`.
-`spawn_shape3_inset(input, thickness)` builds a centred scale node from the input's combined bounds, reducing each axis
-by twice the requested thickness where there is room.
-
-`shape3_bounds` computes a union's bounds. `shape3_visit_boxes` evaluates a shape and calls its visitor once per output
-box. It handles unions and scale outputs recursively; model filling supplies the visitor that transforms the result to
-the model's depth and writes its octree.
-
-Scaling is centred on the input's combined bounds, not performed independently around each member. Positions and ends
-are rounded to the byte-voxel grid. An output with zero extent on any axis emits no box.
+Shapes owns reusable geometry. Models and Textures consume it through node pins. The Shapes module
+builds independently of both consumers. Game content belongs to the [realm shape library](../../gam/zoxel/sys/shapes.c).
 
 ## Ownership
 
-Parent links own shapes; input links do not. A union owns its member shapes. `spawn_node_model_fill_shape` takes
-ownership of its outer shape. `spawn_node_model_hollow_shape` takes ownership of its cutout, while sharing the outer
-shape by link. Deleting the model blueprint therefore deletes both outputs without double deletion.
+A parent owns a shape's lifetime. Input links, union references and node pin links borrow shapes.
+Deleting a consumer releases its references. Deleting the owner removes the shape and clears its
+incoming links.
 
-## Current boundaries
+- Use `shape2_union_add` or `shape3_union_add` when the union owns a newly created member.
+- Use `shape2_union_reference` or `shape3_union_reference` for a member that already has an owner.
+  A union can combine both kinds of member.
+- Fill and hollow constructors link their input shapes. Parent a private shape or cutout to the
+  graph or node that should dispose of it. Inline model nodes can still carry a box directly.
+- Scaling, translation and subtraction create new output shapes. Their inputs keep their owners.
+  Traversal skips cycles and missing links.
 
-- Unions currently visit box leaves; ellipsoid, cylinder, rotation, intersection, and subtraction shape nodes are not
-  implemented.
-- Shape output currently feeds model Fill Shape and Hollow. Paint, sprinkle, and older operations still use their own
-  position/size directly.
-- Scaling is axis-aligned and quantised to bytes. Nested transforms compose, but there is no general matrix transform.
-- The old single-box hollow path remains for unconverted shorts and shoes. It fills `MaskOctree` and cuts its interior
-  immediately using `NodeThickness`.
-- There is no serialized shape asset or visual graph editor yet. Graph construction is C data and entity construction.
+## Shape3 geometry
 
-## Tests
+`spawn_shape3_volume` takes an axis-aligned lower corner, extent and primitive kind. Its floating-point
+coordinates support fractions, including geometry authored in a unit box. `spawn_shape3_primitive`
+takes byte-grid coordinates for existing authoring code. Boxes, spheres, ellipsoids, cylinders and
+cones are available. Cylinders and cones run along Y, with the cone narrowing toward positive Y.
 
-`bash bsh/tst.sh all --module shapes` builds Shapes without Models and runs `shape_scale`: union bounds, centred inset
-outputs, and deletion of a blueprint's shape outputs. `model_nodes` covers model operations; `clothes` exercises the
-shirt's linked outer/inner shapes, visible body, mask, and bone assignment in the real generation flow.
+Use `spawn_shape3_union` to combine volumes, `spawn_shape3_scale` to scale about the input's bounds
+centre, `spawn_shape3_translation` to move a shape, and `spawn_shape3_subtraction` to cut one volume
+from another. `spawn_shape3_inset` provides the existing centred, integer-thickness inset.
 
-## Shapes2
+`shape3_bounds_f` gives continuous bounds and `shape3_bounds` rounds them out for legacy callers.
+Subtraction retains the minuend's conservative bounds. `shape3_contains` tests a point in authoring
+coordinates. `shape3_visit_occupied` applies a caller-supplied scale and offset and visits occupied voxel
+centres within the destination grid. The same unit-space volume can therefore be sampled at different
+depths. `shape3_visit_boxes` retains the old rounded-leaf convention for existing box graphs.
 
-The same architecture in 2D, for texture graphs' fill shape2 nodes ([texture_nodes.md](../plans/texture_nodes.md)):
-- A leaf: `Shape2`, `Shape2Position` (its lower corner), `Shape2Size`, as fractions of what it's drawn on (one graph
-  draws every texture size). `Shape2Circle` (its `Shape2Radius` of the texture's height, about its box's centre) and
-  `Shape2Triangle` (its point at its top centre) draw a box leaf as those.
-- `Shape2Union` combines its children (`shape2_union_add`, non-fragmenting parents, it owns them); `spawn_shape2_scale`
-  is an output entity scaling its input (`Shape2InputLink`, not owned) about its bounds' centre.
-- `shape2_depth(world, shape, size, corner, depth)` draws it: each pixel's depth in from its edge (0 its edge, negative
-  outside), a union its children's deepest, its boxes' corners cut by corner pixels (a frame's, per texture: a pin on
-  its node, as a texture's size and corner aren't the graph's). Nodes use depth for insets, rings and bevels.
-- Tested by `shape2_depth` (`bash bsh/tst.sh all --module shapes`).
+Model graph pins and dynamic create-shape outputs use the same stack data as before. `spawn_node_model_fit`
+links a shared primitive from a node with a private fit. The pin still points to the fit, so the
+editor can save a self-contained positioned node. The saved node retains its embedded fit when the
+external library is absent. Existing fitted ellipsoids preserve their centred half-voxel raster rule.
+Each run applies its own model-size and depth adjustments.
+
+## Shape2 geometry
+
+Shape2 coordinates are fractions of the destination texture. Boxes, circles and triangles have
+leaf entities. Unions combine owned and referenced members. A scale output borrows its input and
+scales about the input's combined centre. `shape2_depth` evaluates distance from the edge in pixels,
+including the run's corner setting for boxes. The icon blueprint's outline and inset fill borrow
+the same graph-owned circle.
+
+## Realm library
+
+Zoxel creates the named definitions during the realm's models stage, ahead of the items and
+equipment stages. The realm owns both the library entities and its generated blueprints. Consumers
+resolve definitions with `child_named` and link their pins to them.
+
+| Family | Definitions |
+|---|---|
+| Shape2 | Rectangle, disc, triangle |
+| Shape3 primitives | Box, sphere, ellipsoid, cylinder, cone |
+| Composites | Pedestal built from a slab and post |
+| Anatomy | Head with cranium, jaw and neck. Chest with belly, ribs, yoke and waist. Reusable limb. |
+| Equipment | Shoe shell and sole |
+
+The head, chest, limb and shoe blueprints borrow these definitions and supply their own fits and
+materials. The shirt's custom shell and inset stay local to its blueprint.
+
+## Validation
+
+Run `bash bsh/tst.sh all --module shapes` for isolated geometry and ownership tests. The game
+tests `realm_shapes` and `chicken_head_views` exercise generation order and the linked head
+blueprint. `model_shape_node`, `clothes`, and `texture_nodes` cover dynamic shape outputs, equipment
+masks, and texture graph consumers.

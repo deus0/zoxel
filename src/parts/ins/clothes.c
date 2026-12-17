@@ -116,9 +116,13 @@ entity spawn_blueprint_shirt(
         shape3_union_add(world, outer, spawn_shape3_box(world, caps[i], cap_size));
         shape3_union_add(world, outer, spawn_shape3_box(world, tubes[i], tube_size));
     }
-    nodes[count++] = spawn_node_model_fill_shape(world, outer, 1, depth);
+    const entity fill = spawn_node_model_fill_shape(world, outer, 1, depth);
+    zox_set_parent_non_fragment(world, outer, fill);
+    nodes[count++] = fill;
     const entity inner = spawn_shape3_inset(world, outer, 1);
-    nodes[count++] = spawn_node_model_hollow_shape(world, outer, inner, depth);
+    const entity hollow = spawn_node_model_hollow_shape(world, outer, inner, depth);
+    zox_set_parent_non_fragment(world, inner, hollow);
+    nodes[count++] = hollow;
     // the belly's and ribs' upright edges (the ribs' in steps), the yoke's and caps' long ones, the tubes' upright ones
     count = spawn_blueprint_bevel(world, nodes, count, corners[0], sizes[0], 1, 1, depth);
     count = spawn_blueprint_bevel(world, nodes, count, corners[1], sizes[1], 1, 2, depth);
@@ -204,6 +208,7 @@ entity spawn_blueprint_shorts(
 //  - trim: a sole, a collar round the heel's top, laces down the toe's top (+z its front)
 entity spawn_blueprint_shoe(
     ecs* world,
+    entity realm,
     byte3 foot_size,
     byte depth,
     color cloth_color,
@@ -216,15 +221,17 @@ entity spawn_blueprint_shoe(
     const byte3 heel = { size.x, height, size.z / 2 };
     entity nodes[40];
     byte count = 0;
-    nodes[count++] = spawn_blueprint_box(world, byte3_zero, toe, 1, depth);
+    const entity shell = child_named(world, realm, zox_id(Shape3), "shoe shell");
+    nodes[count++] = spawn_node_model_fit(world, zox_id(ModelBoxNode), shell, byte3_zero, toe, 1, depth);
     // A deeper cut leaves the middle of the hollow toe's front wall detached.
     count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, toe, 0, 1, depth);
-    nodes[count++] = spawn_blueprint_box(world, byte3_zero, heel, 1, depth);
+    nodes[count++] = spawn_node_model_fit(world, zox_id(ModelBoxNode), shell, byte3_zero, heel, 1, depth);
     count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, heel, 0, 1, depth);
     nodes[count++] = spawn_blueprint_hollow(world, byte3_zero, toe, 1, depth);
     nodes[count++] = spawn_blueprint_hollow(world, byte3_zero, heel, 1, depth);
     // a flat sole under it, the toe and heel bevels cut its bottom edges
-    nodes[count++] = spawn_blueprint_box(world, byte3_zero, (byte3) { size.x, 1, size.z }, 1, depth);
+    const entity sole = child_named(world, realm, zox_id(Shape3), "sole");
+    nodes[count++] = spawn_node_model_fit(world, zox_id(ModelBoxNode), sole, byte3_zero, (byte3) { size.x, 1, size.z }, 1, depth);
     count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, size, 1, 1, depth);
     nodes[count++] = spawn_node_model_colors(world, trim_color, 1);
     nodes[count++] = spawn_blueprint_paint(world, byte3_zero, (byte3) { size.x - 1, 0, size.z - 1 });

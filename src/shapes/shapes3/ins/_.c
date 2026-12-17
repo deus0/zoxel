@@ -6,11 +6,33 @@ entity spawn_shape3_box(ecs* world, byte3 position, byte3 size) {
     return e;
 }
 
+entity spawn_shape3_volume(ecs* world, byte kind, float3 position, float3 size) {
+    const entity e = zox_new();
+    zox_add(e, Shape3);
+    zox_set(e, Shape3Volume, { position, size, kind });
+    return e;
+}
+
+entity spawn_shape3_primitive(ecs* world, byte kind, byte3 position, byte3 size) {
+    return spawn_shape3_volume(world, kind, byte3_to_float3(position), byte3_to_float3(size));
+}
+
+entity spawn_shape3_sphere(ecs* world, byte3 position, byte diameter) {
+    return spawn_shape3_primitive(world, shape3_ellipsoid, position, byte3_single(diameter));
+}
+
 entity spawn_shape3_union(ecs* world) {
     const entity e = zox_new();
     zox_add(e, Shape3);
     zox_add(e, Shape3Union);
     return e;
+}
+
+// Shared members keep their existing owner.
+void shape3_union_reference(ecs* world, entity union_shape, entity shape) {
+    if (union_shape && shape && union_shape != shape) {
+        zox_link(world, union_shape, Shape3MemberLinks, shape);
+    }
 }
 
 void shape3_union_add(ecs* world, entity union_shape, entity shape) {
@@ -22,6 +44,22 @@ entity spawn_shape3_scale(ecs* world, entity input, float3 scale) {
     zox_add(e, Shape3);
     zox_setv(e, Shape3Scale, scale);
     zox_link(world, e, Shape3InputLink, input);
+    return e;
+}
+
+entity spawn_shape3_translation(ecs* world, entity input, float3 offset) {
+    const entity e = zox_new();
+    zox_add(e, Shape3);
+    zox_setv(e, Shape3Translation, offset);
+    zox_link(world, e, Shape3InputLink, input);
+    return e;
+}
+
+entity spawn_shape3_subtraction(ecs* world, entity input, entity cutout) {
+    const entity e = zox_new();
+    zox_add(e, Shape3);
+    zox_link(world, e, Shape3InputLink, input);
+    zox_link(world, e, Shape3CutoutLink, cutout);
     return e;
 }
 

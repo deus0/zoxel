@@ -23,18 +23,19 @@ static inline void shape2_bounds_add(Shape2Bounds* bounds, float2 lower, float2 
 }
 
 // its extent (fractions), upper below lower if it has none
-Shape2Bounds shape2_bounds(ecs* world, entity shape) {
+static Shape2Bounds shape2_bounds_path(ecs* world, entity shape, const ShapePath* parent) {
     Shape2Bounds bounds = { { 1e9f, 1e9f }, { -1e9f, -1e9f } };
-    if (!zox_valid(shape)) {
+    if (!zox_valid(shape) || shape_on_path(parent, shape)) {
         return bounds;
     }
+    const ShapePath path = { shape, parent };
     if (zox_has(shape, Shape2Position) && zox_has(shape, Shape2Size)) {
         const float2 position = zox_getv(shape, Shape2Position);
         const float2 size = zox_getv(shape, Shape2Size);
         shape2_bounds_add(&bounds, position, float2_add(position, size));
     }
     if (zox_has(shape, Shape2Scale)) {
-        const Shape2Bounds input = shape2_bounds(world, zox_get_link(world, shape, Shape2InputLink));
+        const Shape2Bounds input = shape2_bounds_path(world, zox_get_link(world, shape, Shape2InputLink), &path);
         if (input.upper.x >= input.lower.x) {
             const float2 scale = zox_getv(shape, Shape2Scale);
             const float2 centre = { (input.lower.x + input.upper.x) / 2, (input.lower.y + input.upper.y) / 2 };
@@ -43,10 +44,16 @@ Shape2Bounds shape2_bounds(ecs* world, entity shape) {
         }
     }
     if (zox_has(shape, Shape2Union)) {
+        zox_each_link(world, shape, Shape2MemberLinks, member) {
+            const Shape2Bounds child = shape2_bounds_path(world, member, &path);
+            if (child.upper.x >= child.lower.x) {
+                shape2_bounds_add(&bounds, child.lower, child.upper);
+            }
+        }
         iter it = zox_children(world, shape);
         while (zox_children_next(it)) {
             for (int i = 0; i < it.count; i++) {
-                const Shape2Bounds child = shape2_bounds(world, it.entities[i]);
+                const Shape2Bounds child = shape2_bounds_path(world, it.entities[i], &path);
                 if (child.upper.x >= child.lower.x) {
                     shape2_bounds_add(&bounds, child.lower, child.upper);
                 }
@@ -54,6 +61,10 @@ Shape2Bounds shape2_bounds(ecs* world, entity shape) {
         }
     }
     return bounds;
+}
+
+Shape2Bounds shape2_bounds(ecs* world, entity shape) {
+    return shape2_bounds_path(world, shape, NULL);
 }
 
 // a box's depth at x, y: its distance from its nearest side, and from its corners cut by corner
@@ -109,17 +120,18 @@ static void shape2_depth_leaf(ecs* world, entity shape, Shape2Transform transfor
     }
 }
 
-static void shape2_depth_transform(ecs* world, entity shape, Shape2Transform transform, int2 size, int corner, int* depth) {
-    if (!zox_valid(shape)) {
+static void shape2_depth_transform(ecs* world, entity shape, Shape2Transform transform, int2 size, int corner, int* depth, const ShapePath* parent) {
+    if (!zox_valid(shape) || shape_on_path(parent, shape)) {
         return;
     }
     if (zox_has(shape, Shape2Position) && zox_has(shape, Shape2Size)) {
         shape2_depth_leaf(world, shape, transform, size, corner, depth);
         return;
     }
+    const ShapePath path = { shape, parent };
     if (zox_has(shape, Shape2Scale)) {
         const entity input = zox_get_link(world, shape, Shape2InputLink);
-        const Shape2Bounds bounds = shape2_bounds(world, input);
+        const Shape2Bounds bounds = shape2_bounds_path(world, input, &path);
         if (bounds.upper.x < bounds.lower.x) {
             return;
         }
@@ -130,14 +142,17 @@ static void shape2_depth_transform(ecs* world, entity shape, Shape2Transform tra
         const Shape2Transform nested = {
             { transform.scale.x * scale.x, transform.scale.y * scale.y },
             { pivot.x + (transform.offset.x - pivot.x) * scale.x, pivot.y + (transform.offset.y - pivot.y) * scale.y } };
-        shape2_depth_transform(world, input, nested, size, corner, depth);
+        shape2_depth_transform(world, input, nested, size, corner, depth, &path);
         return;
     }
     if (zox_has(shape, Shape2Union)) {
+        zox_each_link(world, shape, Shape2MemberLinks, member) {
+            shape2_depth_transform(world, member, transform, size, corner, depth, &path);
+        }
         iter it = zox_children(world, shape);
         while (zox_children_next(it)) {
             for (int i = 0; i < it.count; i++) {
-                shape2_depth_transform(world, it.entities[i], transform, size, corner, depth);
+                shape2_depth_transform(world, it.entities[i], transform, size, corner, depth, &path);
             }
         }
     }
@@ -149,7 +164,7 @@ void shape2_depth(ecs* world, entity shape, int2 size, int corner, int* depth) {
     for (int i = 0; i < size.x * size.y; i++) {
         depth[i] = shape2_outside;
     }
-    shape2_depth_transform(world, shape, (Shape2Transform) { float2_one, float2_zero }, size, corner, depth);
+    shape2_depth_transform(world, shape, (Shape2Transform) { float2_one, float2_zero }, size, corner, depth, NULL);
 }
 
 // the whole texture as a box (no shape)

@@ -355,3 +355,35 @@ depths, modes, and 32 seeds. Its peak resident memory was 17,956 KiB before and 
 The synthetic volume regression checks two separate visible clusters of the same material,
 raised relief, and exclusion of a detached donor group. The combined assertion fails in both
 modes against the old projection and passes in both modes with the new projection.
+
+## Realm shape library
+
+The Shapes module grew from 370 to 630 production lines and from 100 to 171 test lines.
+`bsh/devops/module_deps.sh` reported the same direct dependencies on core and maths. The
+isolated build has no Models or Textures dependency.
+
+A realm now owns 23 named definitions, up from zero. Its two head blueprints use the same
+cranium with separate fits. The icon blueprint uses one local circle where it previously
+created two. The realm integration test checks that definitions exist before blueprint
+construction and that linked composites resolve after the ECS spawn phase.
+
+The `parts` fixture generated the same 12 body-part models and reported the same voxel
+count for every part. Its observed time from test start through generated icons was
+11.54 s before and 12.16 s after. Peak sampled process RSS was 411,160 KiB before
+and 427,612 KiB after. These whole-fixture measurements include renderer work and concurrent
+test load. In the same session, `perf_texture_graphs` passed before and after. Its observed
+wall times were 2,788 ms and 661 ms under different load, so the timings do not establish a speedup.
+
+The human-head, chicken donor and WFC2 composite rendered byte-identical comparison BMPs
+at depths 4, 5 and 6. At each depth the fitted head also matched its saved and reloaded
+model voxel for voxel. The shape tests count the occupied voxels of a half-subtracted
+unit volume at those depths. In a separate test build, changing shared links to ownership
+failed the Shape2 and Shape3 lifetime checks. Disabling subtraction failed all three
+normalized occupancy checks. The production versions passed.
+
+The first round of `end_game_cleanup` observed 14,182 live entities and 994.0 MB RSS
+during play before the change, and 14,218 live entities and 1,005.9 MB RSS after it.
+After that round, the counts were 5,574 and 5,578 entities. The app closed early on
+both builds during the four-round test, so those figures describe one round only.
+The focused realm test separately verifies that deleting one blueprint leaves the
+library alive and deleting the realm removes its Shape2 and Shape3 definitions.

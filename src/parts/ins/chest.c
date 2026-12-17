@@ -48,6 +48,7 @@ static inline void chest_blob_box(chest_blob blob, byte3* corner, byte3* size) {
 
 entity spawn_blueprint_chest(
     ecs* world,
+    entity realm,
     byte3 nsize,
     byte depth,
     color chest_color)
@@ -56,10 +57,11 @@ entity spawn_blueprint_chest(
     get_chest_blobs(nsize, blobs);
     entity e = spawn_node_model_colors(world, chest_color, 1);
     entity previous = e;
+    const char* names[] = { "belly", "ribs", "yoke", "waist" };
     for (byte i = 0; i < chest_blobs_count; i++) {
         const byte3 size = byte3_scale(blobs[i].radius, 2);
-        const entity node = spawn_node_model_at(world, prefab_node_model, zox_id(ModelFillNode), blobs[i].center, size, 1);
-        zox_set(node, NodeDepth, { depth });
+        const entity shape = child_named(world, realm, zox_id(Shape3), names[i]);
+        const entity node = spawn_node_model_fit(world, zox_id(ModelFillNode), shape, blobs[i].center, size, 1, depth);
         new_link_single_node(world, previous, node);
         previous = node;
     }

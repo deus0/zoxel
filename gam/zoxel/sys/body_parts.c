@@ -146,6 +146,7 @@ void bodys_realm_spawn_system(iter* it) {
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
             entity blueprint = spawn_blueprint_chest(
                 world,
+                e,
                 blueprint_size,
                 blueprint_depth,
                 skin_color);
@@ -169,8 +170,9 @@ void bodys_realm_spawn_system(iter* it) {
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
-            entity blueprint = spawn_blueprint_head(
+            entity blueprint = spawn_blueprint_head_in_realm(
                 world,
+                e,
                 blueprint_size,
                 blueprint_depth,
                 skin_color,
@@ -219,6 +221,7 @@ void bodys_realm_spawn_system(iter* it) {
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
             entity blueprint = spawn_blueprint_flesh_part(
                 world,
+                e,
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
@@ -242,6 +245,7 @@ void bodys_realm_spawn_system(iter* it) {
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
             entity blueprint = spawn_blueprint_flesh_part(
                 world,
+                e,
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
@@ -265,6 +269,7 @@ void bodys_realm_spawn_system(iter* it) {
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
             entity blueprint = spawn_blueprint_flesh_part(
                 world,
+                e,
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
@@ -288,6 +293,7 @@ void bodys_realm_spawn_system(iter* it) {
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
             entity blueprint = spawn_blueprint_flesh_part(
                 world,
+                e,
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
@@ -311,6 +317,7 @@ void bodys_realm_spawn_system(iter* it) {
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
             entity blueprint = spawn_blueprint_flesh_part(
                 world,
+                e,
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
@@ -334,6 +341,7 @@ void bodys_realm_spawn_system(iter* it) {
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
             entity blueprint = spawn_blueprint_flesh_part(
                 world,
+                e,
                 blueprint_size,
                 blueprint_depth,
                 skin_color, (uint) body_seed + spawn_count * 7919u);
@@ -384,6 +392,7 @@ void bodys_realm_spawn_system(iter* it) {
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
             entity blueprint = spawn_blueprint_chest(
                 world,
+                e,
                 blueprint_size,
                 blueprint_depth,
                 skin_color2);
@@ -408,8 +417,9 @@ void bodys_realm_spawn_system(iter* it) {
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
-            entity blueprint = spawn_blueprint_head(
+            entity blueprint = spawn_blueprint_head_in_realm(
                 world,
+                e,
                 blueprint_size,
                 blueprint_depth,
                 skin_color2,

@@ -5,6 +5,7 @@
  *      - Debugging tools to visualize them with lines
  *
  * */
+#include "path.c"
 #include "shapes2/_.c"
 #include "shapes3/_.c"
 #ifdef zox_tests

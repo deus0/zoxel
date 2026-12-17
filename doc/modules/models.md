@@ -68,9 +68,11 @@ mutation, traces, LEDs, runes, hollow, Fill Shape, WFC2, and end. Their data and
 Operations run in execution order and normally mutate the model's voxel or palette data. Shape operations are the
 exception: union and scale nodes produce separate shape entities, which Fill Shape and Hollow consume.
 
-- `spawn_node_model_fill_shape(world, outer, voxel, depth)` fills every box produced by `outer` and owns that shape.
-- `spawn_node_model_hollow_shape(world, outer, inner, depth)` writes every outer box into `MaskOctree`, cuts every box
-  produced by `inner`, and owns `inner`. It shares rather than owns `outer`.
+- `spawn_node_model_fill_shape(world, outer, voxel, depth)` fills the linked outer geometry.
+- `spawn_node_model_hollow_shape(world, outer, inner, depth)` writes the linked outer geometry into
+  `MaskOctree` and cuts the linked inner geometry from the model.
+- Parent any private geometry explicitly. Realm geometry can be linked from multiple blueprints.
+  See [Shapes ownership](shapes.md#ownership).
 - A hollow with no "cutout" input cuts its box's inside `NodeThickness` voxels in, after scaling (the gear's hollows).
 
 The shirt uses one outer union for its torso and sleeves and one centred scaled output for its inner cutout. This avoids

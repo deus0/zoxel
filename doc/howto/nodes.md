@@ -117,14 +117,18 @@ than changing the model immediately.
 | Shape | Role |
 |---|---|
 | Box | `Shape3Position` and `Shape3Size` define a leaf box |
-| `Shape3Union` | Combines its non-fragmenting child shapes into one outer shape |
+| `Shape3Union` | Combines owned children and linked members into one outer shape |
 | `Shape3Scale` | A scale node: reads `Shape3InputLink`, scales the input around its combined centre, and acts as the output entity |
 
 | Link | Meaning |
 |---|---|
 | "shape" input | A model fill or hollow node's outer/input shape (a node pin, models.md "Node architecture") |
-| `Shape3InputLink` | A scale node's input shape |
+| `Shape3InputLink` | A scale, translation, subtraction or fitted node's input shape |
 | "cutout" input | A hollow node's inner shape to remove |
+
+Shapes stay with their owners. Use `shape3_union_reference` to borrow a named realm shape,
+and `shape3_union_add` when the union should dispose of a new local member.
+See [Shapes](../modules/shapes.md) for primitive geometry, voxel occupancy and the realm library.
 
 Use the helpers in `src/shapes/shapes3`:
 

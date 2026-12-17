@@ -35,6 +35,13 @@ void zox_tst_shape2_depth_check(ecs* world) {
     }
     zox_tst_check(!outside && zox_tst_shape2_at(depth, 3, 4) == 0 && zox_tst_shape2_at(depth, 1, 4) == 1,
         "a union's depths are wrong ([%i] outside)", outside);
+    const entity shared = spawn_shape2_union(world);
+    shape2_union_reference(world, shared, left);
+    shape2_depth(world, shared, size, 0, depth);
+    zox_tst_check(zox_tst_shape2_at(depth, 1, 4) == 1 && zox_tst_shape2_at(depth, 7, 4) < 0,
+        "a referenced Shape2 member did not render");
+    zox_delete(shared);
+    zox_tst_check(zox_get_parent(world, left) == both, "deleting the reference changed its member's owner");
     const entity half = spawn_shape2_scale(world, left, (float2) { 0.5f, 1 });
     shape2_depth(world, half, size, 0, depth);
     zox_tst_check(zox_tst_shape2_at(depth, 0, 4) < 0 && zox_tst_shape2_at(depth, 1, 4) == 0 &&

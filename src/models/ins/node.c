@@ -74,6 +74,15 @@ entity spawn_node_model_at(
     return e;
 }
 
+entity spawn_node_model_fit(ecs* world, entity kind, entity shape, byte3 position, byte3 size, byte voxel, byte depth) {
+    const entity e = spawn_node_model_at(world, prefab_node_model, kind, position, size, voxel);
+    zox_setv(e, NodeDepth, depth);
+    if (shape) {
+        zox_link(world, e, Shape3InputLink, shape);
+    }
+    return e;
+}
+
 // a node of type on a shape it doesn't own (a union, a scaled output, a shape node's): its "shape" input
 static entity spawn_node_model_on(ecs* world, entity kind, entity shape, byte voxel, byte depth) {
     zox_instance(prefab_node_model);
@@ -86,16 +95,13 @@ static entity spawn_node_model_on(ecs* world, entity kind, entity shape, byte vo
 }
 
 entity spawn_node_model_fill_shape(ecs* world, entity shape, byte voxel, byte depth) {
-    const entity e = spawn_node_model_on(world, zox_id(ModelFillShapeNode), shape, voxel, depth);
-    zox_set_parent_non_fragment(world, shape, e);
-    return e;
+    return spawn_node_model_on(world, zox_id(ModelFillShapeNode), shape, voxel, depth);
 }
 
 // fills its outer "shape" into MaskOctree, cuts its "cutout"
 entity spawn_node_model_hollow_shape(ecs* world, entity shape, entity cutout, byte depth) {
     const entity e = spawn_node_model_on(world, zox_id(ModelHollowNode), shape, 0, depth);
     spawn_node_input(world, e, zox_id(PinCutout), 0, cutout);
-    zox_set_parent_non_fragment(world, cutout, e);
     return e;
 }
 

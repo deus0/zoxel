@@ -30,6 +30,13 @@ entity spawn_shape2_union(ecs* world) {
 }
 
 // union_shape owns shape
+// Shared members keep their existing owner.
+void shape2_union_reference(ecs* world, entity union_shape, entity shape) {
+    if (union_shape && shape && union_shape != shape) {
+        zox_link(world, union_shape, Shape2MemberLinks, shape);
+    }
+}
+
 void shape2_union_add(ecs* world, entity union_shape, entity shape) {
     zox_set_parent_non_fragment(world, shape, union_shape);
 }

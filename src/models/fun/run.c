@@ -43,42 +43,25 @@ byte3 model_run_size(ecs* world, const ModelRun* run) {
     return size && zox_has(size, Byte3Value) ? zox_getv(size, Byte3Value) : byte3_zero;
 }
 
-// the boxes of a step's shape input role visited (none: only whether it has one): a create shape node's box (the run's
-//  own), or its shape's (ValueLink); 0 if it has none
-byte model_input_boxes(const ModelRun* run, const StackRun* s, entity role, shape3_box_visitor visit, void* data) {
-    ecs* world = s->world;
-    const entity source = stack_input_source(s, role);
+// A create-shape node publishes its box in the run, independent of the graph.
+static const ModelRunShape* model_run_shape(const ModelRun* run, entity source) {
     for (byte i = 0; source && i < run->shapes_count; i++) {
         if (run->shapes[i].pin == source) {
-            if (visit) {
-                visit(run->shapes[i].position, run->shapes[i].size, data);
-            }
-            return 1;
+            return &run->shapes[i];
         }
     }
-    const entity shape = source ? zox_get_link(s->world, source, ValueLink) : 0;
-    if (!zox_valid(shape)) {
-        return 0;
-    }
-    if (visit) {
-        shape3_visit_boxes(s->world, shape, visit, data);
-    }
-    return 1;
+    return NULL;
 }
 
 // the box of a step's "shape" input (its bounds, a union's all of them), scaled to the run's size as a paint's or
 //  sprinkle's: 0 if it has none
 byte model_node_box(ecs* world, const ModelRun* run, const StackRun* s, byte3* position, byte3* size) {
     const entity source = stack_input_source(s, zox_id(PinShape));
-    byte found = 0;
-    for (byte i = 0; source && i < run->shapes_count && !found; i++) {
-        if (run->shapes[i].pin == source) {
-            *position = run->shapes[i].position;
-            *size = run->shapes[i].size;
-            found = 1;
-        }
-    }
-    if (!found) {
+    const ModelRunShape* local = model_run_shape(run, source);
+    if (local) {
+        *position = local->position;
+        *size = local->size;
+    } else {
         const entity shape = source ? zox_get_link(world, source, ValueLink) : 0;
         if (!zox_valid(shape)) {
             return 0;

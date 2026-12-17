@@ -91,12 +91,11 @@ void texture_node_wire(ecs* world, entity graph, entity node, entity role, const
     wire_node_input(world, node, role, find_node_variable(world, graph, name));
 }
 
-// a fill shape2 node over shape (its node owns it, 0 the whole texture), its colour the graph's variable
+// a fill shape2 node over a linked shape (0 the whole texture), its colour the graph's variable
 static entity texture_graph_fill_shape(ecs* world, entity graph, entity* last, entity shape, const char* color_name) {
     const entity e = texture_graph_node(world, graph, last, zox_id(FillShape2Node));
     if (shape) {
         spawn_node_input(world, e, zox_id(PinShape), 0, shape);
-        zox_set_parent_non_fragment(world, shape, e);
     }
     texture_node_wire(world, graph, e, zox_id(PinColor), color_name);
     return e;
@@ -151,9 +150,9 @@ entity spawn_texture_graph_icon(ecs* world) {
     entity last = 0;
     texture_node_color(world, texture_graph_node(world, graph, &last, zox_id(FillNode)), zox_id(PinColor), color_clear);
     const entity circle = spawn_shape2_circle(world, float2_zero, float2_one, texture_icon_radius);
+    zox_set_parent_non_fragment(world, circle, graph);
     texture_graph_fill_shape(world, graph, &last, circle, "outline");
-    const entity circle2 = spawn_shape2_circle(world, float2_zero, float2_one, texture_icon_radius);
-    texture_node_wire(world, graph, texture_graph_fill_shape(world, graph, &last, circle2, "fill"), zox_id(PinInset), "thickness_inner");
+    texture_node_wire(world, graph, texture_graph_fill_shape(world, graph, &last, circle, "fill"), zox_id(PinInset), "thickness_inner");
     texture_graph_node(world, graph, &last, zox_id(TextureOutputNode));
     return graph;
 }
@@ -180,7 +179,9 @@ entity spawn_texture_graph_arrow(ecs* world) {
     const entity arrow = spawn_shape2_union(world);
     shape2_union_add(world, arrow, spawn_shape2_box(world, (float2) { 0.35f, 0 }, (float2) { 0.35f, 0.5f }));
     shape2_union_add(world, arrow, spawn_shape2_triangle(world, (float2) { 0, 0.5f }, (float2) { 1, 0.5f }));
-    return texture_graph_outlined(world, "texture_arrow", arrow);
+    const entity graph = texture_graph_outlined(world, "texture_arrow", arrow);
+    zox_set_parent_non_fragment(world, arrow, graph);
+    return graph;
 }
 
 // two bars crossing at the centre, a third of it wide
@@ -189,7 +190,9 @@ entity spawn_texture_graph_plus(ecs* world) {
     const entity plus = spawn_shape2_union(world);
     shape2_union_add(world, plus, spawn_shape2_box(world, (float2) { third, 0 }, (float2) { width, 1 }));
     shape2_union_add(world, plus, spawn_shape2_box(world, (float2) { 0, third }, (float2) { 1, width }));
-    return texture_graph_outlined(world, "texture_plus", plus);
+    const entity graph = texture_graph_outlined(world, "texture_plus", plus);
+    zox_set_parent_non_fragment(world, plus, graph);
+    return graph;
 }
 
 entity spawn_texture_graph_water(ecs* world) {

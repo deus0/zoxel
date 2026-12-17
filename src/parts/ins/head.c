@@ -1,5 +1,6 @@
-entity spawn_blueprint_head(
+entity spawn_blueprint_head_in_realm(
     ecs* world,
+    entity realm,
     byte3 nsize,
     byte depth,
     color skin_color,
@@ -16,14 +17,14 @@ entity spawn_blueprint_head(
     //  (a box's corner and size round apart when scaled to the model, it came out lopsided)
     const byte3 neck_centre = { nsize.x / 2, 0, (11 * nsize.z) / 25 };
     const byte3 neck_size = { (9 * nsize.x) / 25, (16 * nsize.y) / 25, (9 * nsize.z) / 25 };
-    entity e2 = spawn_node_model_at(world, prefab_node_model, zox_id(ModelFillNode), cranium_centre, cranium_size, 1);
-    zox_set(e2, NodeDepth, { depth });
+    const entity cranium_shape = realm ? child_named(world, realm, zox_id(Shape3), "cranium") : 0;
+    entity e2 = spawn_node_model_fit(world, zox_id(ModelFillNode), cranium_shape, cranium_centre, cranium_size, 1, depth);
     new_link_single_node(world, e, e2);
-    entity jaw = spawn_node_model_at(world, prefab_node_model, zox_id(ModelFillNode), jaw_centre, jaw_size, 1);
-    zox_set(jaw, NodeDepth, { depth });
+    const entity jaw_shape = realm ? child_named(world, realm, zox_id(Shape3), "jaw") : 0;
+    entity jaw = spawn_node_model_fit(world, zox_id(ModelFillNode), jaw_shape, jaw_centre, jaw_size, 1, depth);
     new_link_single_node(world, e2, jaw);
-    entity neck = spawn_node_model_at(world, prefab_node_model, zox_id(ModelFillNode), neck_centre, neck_size, 1);
-    zox_set(neck, NodeDepth, { depth });
+    const entity neck_shape = realm ? child_named(world, realm, zox_id(Shape3), "neck") : 0;
+    entity neck = spawn_node_model_fit(world, zox_id(ModelFillNode), neck_shape, neck_centre, neck_size, 1, depth);
     new_link_single_node(world, jaw, neck);
     e2 = neck;
     // spawn eyes
@@ -65,4 +66,9 @@ entity spawn_blueprint_head(
     entity end_node = spawn_node_model_end(world);
     new_link_single_node(world, e5, end_node);
     return spawn_model_graph(world, 0, "head", e);
+}
+
+
+entity spawn_blueprint_head(ecs* world, byte3 nsize, byte depth, color skin_color, color eye_color) {
+    return spawn_blueprint_head_in_realm(world, 0, nsize, depth, skin_color, eye_color);
 }
