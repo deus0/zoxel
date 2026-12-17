@@ -23,7 +23,9 @@ static byte save_journal_dirty(ecs* world, entity member, entity definition) {
         state->fields = fields;
         state->capacity = next;
     }
-    state->fields[state->count++] = (save_pending_field) { member, definition };
+    state->fields[state->count++] = (save_pending_field) {
+        .member = member, .definition = definition, .id = zox_getv(member, ID)
+    };
     zox_add(root, SaveDirty);
     return 1;
 }
@@ -169,6 +171,7 @@ entity save_journal_load(ecs* world, const char* path) {
 static int save_journal_field_order(const void* left, const void* right) {
     const save_pending_field* a = left;
     const save_pending_field* b = right;
+    if (a->id != b->id) return a->id < b->id ? -1 : 1;
     if (a->member != b->member) return a->member < b->member ? -1 : 1;
     return (a->definition > b->definition) - (a->definition < b->definition);
 }
@@ -181,7 +184,7 @@ static byte save_journal_append_batch(
     byte ok = 1;
     for (size_t i = 0; i < count && ok; i++) {
         const save_pending_field* field = &fields[i];
-        if ((i && !save_journal_field_order(field - 1, field)) ||
+        if (field->unchanged || (i && !save_journal_field_order(field - 1, field)) ||
             !save_definition_at_lod(world, root, field->definition)) continue;
         if (field->member != member) {
             if (save_tree_owner(world, field->member) != root) continue;
@@ -198,7 +201,7 @@ static byte save_journal_append_batch(
 
 static byte save_journal_write_pending(ecs* world, entity root, FILE* file, save_journal_state* state) {
     save_tree_buffer structure = { 0 }, fields = { 0 };
-    byte ok = save_journal_encode_structure(world, root, &structure, state->branches, state->branch_count) &&
+    byte ok = save_journal_encode_structure(world, root, &structure, state) &&
         save_journal_append_batch(world, root, &fields, state->fields, state->count);
     if (ok && structure.length && fields.length) {
         save_tree_buffer combined = { 0 };
@@ -226,7 +229,8 @@ static byte save_journal_flush(ecs* world, entity root, FILE* file, save_journal
     }
     const size_t count = state->count;
     if (count > 1) qsort(state->fields, count, sizeof(*state->fields), save_journal_field_order);
-    const byte written = state->committed ? save_journal_write_pending(world, root, file, state) :
+    const byte written = state->committed ? save_journal_compare(world, root, file, state) &&
+        save_journal_write_pending(world, root, file, state) :
         save_tree_write(world, root, file);
     const long end = written ? ftell(file) : -1;
     if (end < state->committed || (end > state->committed && !save_tree_sync(file))) {

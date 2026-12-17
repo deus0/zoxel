@@ -103,3 +103,39 @@ static byte save_tree_take_path(ecs* world, save_tree_cursor* cursor, entity* ta
     *target = zox_lookup_namespace(world, name);
     return zox_alive(*target);
 }
+
+typedef struct {
+    byte operation;
+    entity definition;
+    const byte* value;
+    size_t size;
+    ulong target;
+} save_tree_field_record;
+
+static byte save_tree_skip_path(save_tree_cursor* cursor) {
+    const byte* size = save_tree_take(cursor, 1);
+    return size && save_tree_take(cursor, *size);
+}
+
+// Decode the record once for replay and for read-only journal comparison.
+static byte save_tree_take_field(
+    ecs* world, save_tree_cursor* cursor, save_tree_field_record* field, byte lookup)
+{
+    const byte* operation = save_tree_take(cursor, 1);
+    if (!operation || *operation > save_tree_clear_links) return 0;
+    field->operation = *operation;
+    if (*operation == save_tree_end) return 1;
+    if (lookup) {
+        if (!save_tree_take_path(world, cursor, &field->definition) || !field->definition ||
+            field->definition == zox_id(ID) || !zox_has(field->definition, Saved)) return 0;
+    } else if (!save_tree_skip_path(cursor)) {
+        return 0;
+    }
+    if (*operation == save_tree_link) return save_tree_take_id(cursor, &field->target) && field->target;
+    if (*operation != save_tree_value) return 1;
+    const byte* size = save_tree_take(cursor, 1);
+    if (!size || !*size) return 0;
+    field->size = *size;
+    field->value = save_tree_take(cursor, *size);
+    return field->value != NULL;
+}

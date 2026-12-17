@@ -55,7 +55,7 @@ static void zox_tst_save_journal_check(ecs* world) {
         "a corrupt length was misclassified as an interrupted append");
     free(data);
     zox_tst_check(!save_journal_resume(file) && !fseek(file, 0, SEEK_END) &&
-        ftell(file) == end + save_frame_header_size + sizeof(next),
+        ftell(file) == end + save_frame_header_size + (long) sizeof(next),
         "resuming a corrupt journal altered its committed bytes");
     fclose(file);
 }

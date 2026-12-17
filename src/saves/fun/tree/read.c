@@ -12,41 +12,31 @@ static byte save_tree_read_fields(
     ecs* world, save_tree_cursor* cursor, entity member, save_replay_links* links)
 {
     for (;;) {
-        const byte* operation = save_tree_take(cursor, 1);
-        if (!operation) return 0;
-        if (*operation == save_tree_end) return 1;
-        entity definition;
-        if (!save_tree_take_path(world, cursor, &definition) || !definition ||
-            definition == zox_id(ID) || !zox_has(definition, Saved)) return 0;
-        if (*operation == save_tree_link) {
-            ulong id;
-            if (!zox_has(definition, SavedLink) || !save_tree_take_id(cursor, &id) || !id) return 0;
-            if (!save_replay_link_add(links, member, definition, id)) return 0;
-            continue;
-        }
+        save_tree_field_record field;
+        if (!save_tree_take_field(world, cursor, &field, 1)) return 0;
+        if (field.operation == save_tree_end) return 1;
+        const entity definition = field.definition;
         if (zox_has(definition, SavedLink)) {
-            if (*operation != save_tree_clear_links) return 0;
-            if (!save_replay_link_add(links, member, definition, 0)) return 0;
+            if (field.operation != save_tree_clear_links && field.operation != save_tree_link) return 0;
+            if (!save_replay_link_add(links, member, definition,
+                field.operation == save_tree_link ? field.target : 0)) return 0;
             continue;
         }
-        if (*operation == save_tree_remove) {
+        if (field.operation == save_tree_remove) {
             zox_remove_id(member, definition);
             continue;
         }
-        if (*operation == save_tree_reset) {
+        if (field.operation == save_tree_reset) {
             if (!save_tree_reset_field(world, member, definition)) return 0;
             continue;
         }
-        if (*operation == save_tree_tag) {
+        if (field.operation == save_tree_tag) {
             if (zox_component_size(world, definition)) return 0;
             zox_add_id(member, definition);
             continue;
         }
-        if (*operation != save_tree_value) return 0;
-        const byte* size = save_tree_take(cursor, 1);
-        if (!size || !*size || *size != saved_component_size(world, definition)) return 0;
-        const byte* value = save_tree_take(cursor, *size);
-        if (!value || !load_component(world, member, definition, value, *size)) return 0;
+        if (field.operation != save_tree_value ||
+            !load_component(world, member, definition, field.value, field.size)) return 0;
     }
 }
 

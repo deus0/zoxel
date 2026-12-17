@@ -3,6 +3,7 @@
 #include "component.c"
 #include "eligibility.c"
 #include "tree/_.c"
+#include "journal_compare.c"
 #include "structure.c"
 #include "journal.c"
 #include "terminal.c"

@@ -28,6 +28,8 @@ zox_tag(SaveWatched);
 typedef struct {
     entity member;
     entity definition;
+    ulong id;
+    byte unchanged;
 } save_pending_field;
 
 typedef struct {

@@ -20,6 +20,8 @@ the realm would generate. Current formats are in [saves.md](../modules/saves.md)
   can resume a recovered journal, and queues field and branch changes for a parallel save phase.
   Managed loads compact journals when a fresh snapshot is at most half their committed size.
   A managed load group reconstructs its trees before resolving links, including cross-journal cycles.
+  Before appending, the dirty pipeline compares notified fields against committed records and
+  omits values and relationship targets that are already saved.
   The planned component dictionary remains a future step.
 - Npcs regenerate: a home chunk spawns its npcs from its seed (npcs/sys/spawn.c, `NpcHome`), they're deleted past the
   spawn distance (npc_despawn_system), and the home spawns the missing ones again when it's back.

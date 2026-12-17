@@ -50,6 +50,7 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
         if (zox_has(root, SaveDirty)) return 0;
         save_pipeline_offset = state->committed;
         zox_tst_check(save_pipeline_offset > 0, "initial snapshot was not committed by the system");
+        zox_setv(child, SaveTestInt, 1);
         zox_setv(root, SaveLod, 0);
         zox_setv(child, SaveTestFloat, 9.0f);
         save_pipeline_phase++;
@@ -64,6 +65,7 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
         zox_setv(child, SaveTestInt, 23);
         zox_remove(child, SaveTestTag);
         zox_link(world, child, SaveTestTreeLink, root);
+        zox_link(world, child, SaveTestTreeLink, child);
         zox_tst_check(state->count == 4 && zox_has(root, SaveDirty),
             "field observers did not coalesce entity and definition changes");
         save_pipeline_readonly = fopen(zox_tst_path("pipeline.zox"), "rb");
@@ -91,8 +93,20 @@ static byte zox_tst_save_journal_pipeline_ready(ecs* world) {
         save_pipeline_phase++;
         return 0;
     }
+    if (save_pipeline_phase == 5) {
+        zox_setv(child, SaveTestInt, 99);
+        zox_setv(child, SaveTestInt, 24);
+        zox_modified(child, SaveTestFloat);
+        zox_unlink(world, child, SaveTestTreeLink, root);
+        zox_unlink(world, child, SaveTestTreeLink, child);
+        zox_link(world, child, SaveTestTreeLink, child);
+        zox_link(world, child, SaveTestTreeLink, root);
+        zox_tst_check(zox_has(root, SaveDirty), "the equal-value fixture did not notify the saver");
+        save_pipeline_phase++;
+        return 0;
+    }
     zox_tst_check(state->committed == save_pipeline_offset,
-        "an unchanged frame appended to the journal");
+        "equal committed values appended to the journal");
     return 1;
 }
 
@@ -111,7 +125,8 @@ static void zox_tst_save_journal_pipeline_check(ecs* world) {
         const entity child = resolve_entity_id(world, save_pipeline_id);
         zox_tst_check(loaded && child && !zox_has(child, SaveTestTag) &&
             zox_getv(child, SaveTestInt) == 24 && zox_getv(child, SaveTestFloat) == 9.0f &&
-            zox_get_link(world, child, SaveTestTreeLink) == loaded,
+            zox_is_linked(world, child, SaveTestTreeLink, loaded) &&
+            zox_is_linked(world, child, SaveTestTreeLink, child),
             "observer-driven changes did not survive replay");
         rewind(file);
         size_t frames = 0;

@@ -177,6 +177,8 @@ currently unavailable in Web builds.
 It reconstructs all trees before resolving their final relationships, including cycles between
 journals. A failed group load removes the new trees and releases their files. `Loaded` observers
 run after every root in a successful group owns its file and has its links.
+When an uncompacted journal still contains a transferred branch's old identity, replay that
+source journal before its destination.
 
 Register `Saved` definitions before binding. Changes made with ECS set, remove, or relationship
 operations are observed automatically. A direct component write must also notify ECS that
@@ -184,6 +186,9 @@ the component changed.
 
 The save phase stages dirty roots as `Saving`, then independent workers write their journals.
 Each root packs its eligible dirty fields into one checksummed frame per flush.
+The writer compares notified scalar values, tags, and relationship targets against
+the committed stream. Restoring a field to its committed state before the flush
+needs no record. The journal remains the source of the committed values.
 An unchanged frame writes nothing. A failed write keeps its pending changes and `SaveDirty`,
 and a retry discards any bytes after the last successful write before trying again. Changes
 above the current Save LOD stay pending until the root's detail level allows them.
@@ -225,6 +230,12 @@ run used about 20.5 MiB peak process RSS. At one million children, the four-stag
 flush wrote 33,000,928 bytes at 17.0 MiB/s. Main-thread edit notifications took 3.04 seconds,
 the final journals totaled 78,634,000 bytes, and peak process RSS was about 81.8 MiB. No 0% case
 appended bytes. Replay is single-threaded and resolves persistent IDs against live ECS entities.
+
+After adding committed-value comparison, the four-stage debug run verified all one million
+values again. The fully dirty flush took 2.55 seconds at 12.35 MiB/s, with 3.16 seconds of
+main-thread edit notifications, 83.26 seconds of replay, and 110.2 MiB peak process RSS.
+The four-stage, 100,000-child fully dirty flush took 326 ms. Dirty flushes now read the
+committed journal before appending, so their cost also depends on journal length.
 
 ## Sizes
 
