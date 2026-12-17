@@ -195,6 +195,9 @@ needs no record. The journal remains the source of the committed values.
 An unchanged frame writes nothing. A failed write keeps its pending changes and `SaveDirty`,
 and a retry discards any bytes after the last successful write before trying again. Changes
 above the current Save LOD stay pending until the root's detail level allows them.
+If a pending queue cannot grow, the initial snapshot can still capture the live tree.
+After a snapshot is committed, lost notifications leave the journal dirty and block further
+writes and managed unload. The committed prefix stays readable.
 
 Assigning or removing an identity beneath a bound `Saver`, or changing its parent through a
 Zoxel hierarchy function, queues a structural change. This covers both `ChildOf` and

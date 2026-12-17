@@ -16,6 +16,7 @@ static byte save_journal_dirty(ecs* world, entity member, entity definition) {
         save_pending_field* fields = next > state->capacity && next <= SIZE_MAX / sizeof(*fields) ?
             realloc(state->fields, next * sizeof(*fields)) : NULL;
         if (!fields) {
+            if (!state->overflow) zox_loge("Could not queue changes for Saver [%llu]", (unsigned long long) root);
             state->overflow = 1;
             zox_add(root, SaveDirty);
             return 0;
@@ -39,12 +40,45 @@ static void save_journal_field_changed(iter* it) {
     }
 }
 
+static void save_journal_queue_detail(ecs* world, entity member, byte previous, byte detail) {
+    const ID* identity = zox_get(member, ID);
+    if (!identity || !identity->value || zox_is_prefab(member)) return;
+    const entity base = zox_getp(world, member);
+    iter definitions = zox_each(world, Saved);
+    while (zox_each_next(definitions)) {
+        for (int i = 0; i < definitions.count; i++) {
+            const entity definition = definitions.entities[i];
+            const SaveLod* minimum = zox_get(definition, SaveLod);
+            if (!minimum || minimum->value <= previous || minimum->value > detail) continue;
+            const entity field = zox_has(definition, SavedLink) ? zox_relationship_pattern(definition) : definition;
+            if (zox_has_id(member, field) ||
+                (base && zox_copies_from_prefab(world, definition) && zox_has_id(base, field))) {
+                save_journal_dirty(world, member, definition);
+            }
+        }
+    }
+    iter children = zox_children(world, member);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            const entity child = children.entities[i];
+            if (!zox_has(child, Saver)) save_journal_queue_detail(world, child, previous, detail);
+        }
+    }
+}
+
 static void save_journal_detail_changed(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         const entity root = it->entities[i];
         const SaveJournal* journal = zox_get(root, SaveJournal);
-        if (journal->value && journal->value->count) zox_add(root, SaveDirty);
+        if (!journal || !journal->value) continue;
+        save_journal_state* state = journal->value;
+        const byte previous = state->detail;
+        state->detail = it->event == EcsOnRemove ? 0 : zox_getv(root, SaveLod);
+        if (state->committed && state->detail > previous) {
+            save_journal_queue_detail(world, root, previous, state->detail);
+        }
+        if (it->event != EcsOnRemove && state->count) zox_add(root, SaveDirty);
     }
 }
 
@@ -86,6 +120,8 @@ byte save_journal_bind(ecs* world, entity root, const char* path) {
     if (!save_journal_watch_all(world)) return 0;
     save_journal_state* state = calloc(1, sizeof(*state));
     if (!state) return 0;
+    const SaveLod* detail = zox_get(root, SaveLod);
+    state->detail = detail ? detail->value : 0;
     FILE* file = save_journal_open_managed(path, 1);
     if (!file) {
         free(state);
@@ -226,7 +262,7 @@ static byte save_journal_write_pending(
 static byte save_journal_flush_detail(
     ecs* world, entity root, FILE* file, save_journal_state* state, byte closing)
 {
-    if (!file || !state || state->overflow) return 0;
+    if (!file || !state || (state->committed && state->overflow)) return 0;
     if (state->failed) {
         clearerr(file);
         if (!save_frame_discard_tail(file, state->committed)) return 0;
@@ -243,6 +279,7 @@ static byte save_journal_flush_detail(
     }
     state->committed = end;
     state->failed = 0;
+    state->overflow = 0;
     state->branch_count = 0;
     size_t pending = 0;
     for (size_t i = 0; i < state->count; i++) {

@@ -37,6 +37,7 @@ void zox_systems_saves(ecs* world) {
         [out] saves.Saving,
     );
     zox_observe_disabled(save_journal_detail_changed, EcsOnSet, [in] saves.SaveLod, [in] saves.SaveJournal);
+    zox_observe_disabled(save_journal_detail_changed, EcsOnRemove, [in] saves.SaveLod, [in] saves.SaveJournal);
     zox_observe_id_changes(world, zox_id(ID), EcsOnSet, save_journal_structure_changed);
     zox_observe_id_changes(world, zox_relationship_pattern(EcsChildOf), EcsOnAdd, save_journal_structure_changed);
     zox_observe_disabled(save_journal_parent_replaced, zox_id(ParentChanged), [none] flecs.core.Parent);

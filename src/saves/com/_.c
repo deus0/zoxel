@@ -49,6 +49,7 @@ typedef struct {
     size_t branch_count;
     size_t branch_capacity;
     long committed;
+    byte detail;
     byte failed;
     byte overflow;
 #ifdef zox_tests

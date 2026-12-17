@@ -42,7 +42,10 @@ static void save_journal_note_branch(ecs* world, entity member, entity parent, b
     if (!journal || !journal->value) return;
     save_journal_state* state = journal->value;
     const size_t before = state->branch_count;
-    if (!save_journal_track_branch(world, root, member, leaving, 0, 0)) state->overflow = 1;
+    if (!save_journal_track_branch(world, root, member, leaving, 0, 0)) {
+        if (!state->overflow) zox_loge("Could not queue changes for Saver [%llu]", (unsigned long long) root);
+        state->overflow = 1;
+    }
     if (state->overflow || state->branch_count != before) zox_add(root, SaveDirty);
 }
 
