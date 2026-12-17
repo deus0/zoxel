@@ -135,6 +135,34 @@ static int save_journal_field_order(const void* left, const void* right) {
     return (a->definition > b->definition) - (a->definition < b->definition);
 }
 
+static byte save_journal_append_batch(
+    ecs* world, entity root, FILE* file, const save_pending_field* fields, size_t count)
+{
+    save_tree_buffer buffer = { 0 };
+    entity member = 0;
+    entity base = 0;
+    byte ok = 1;
+    for (size_t i = 0; i < count && ok; i++) {
+        const save_pending_field* field = &fields[i];
+        if ((i && !save_journal_field_order(field - 1, field)) ||
+            !save_definition_at_lod(world, root, field->definition)) continue;
+        if (field->member != member) {
+            if (save_tree_owner(world, field->member) != root) continue;
+            ok = buffer.length ? save_tree_put_byte(&buffer, save_tree_end) :
+                save_tree_patch_header(&buffer, save_tree_patch_batch_fields);
+            member = field->member;
+            base = zox_getp(world, member);
+            ok = ok && save_tree_put_id(&buffer, zox_getv(member, ID));
+        }
+        ok = ok && save_tree_write_definition(world, &buffer, member, field->definition, base, 1);
+    }
+    if (ok && buffer.length) {
+        ok = save_tree_put_byte(&buffer, save_tree_end) && save_frame_write(file, buffer.data, buffer.length);
+    }
+    free(buffer.data);
+    return ok;
+}
+
 static byte save_journal_flush(ecs* world, entity root, FILE* file, save_journal_state* state) {
     if (!file || !state || state->overflow) return 0;
     if (state->failed) {
@@ -143,18 +171,8 @@ static byte save_journal_flush(ecs* world, entity root, FILE* file, save_journal
     }
     const size_t count = state->count;
     if (count > 1) qsort(state->fields, count, sizeof(*state->fields), save_journal_field_order);
-    byte written = 1;
-    if (!state->committed) {
-        written = save_tree_write(world, root, file);
-    } else {
-        for (size_t i = 0; i < count && written; i++) {
-            const save_pending_field* field = &state->fields[i];
-            if (i && !save_journal_field_order(field - 1, field)) continue;
-            if (save_tree_owner(world, field->member) == root) {
-                written = save_tree_append_fields(world, file, field->member, &field->definition, 1);
-            }
-        }
-    }
+    const byte written = state->committed ? save_journal_append_batch(world, root, file, state->fields, count) :
+        save_tree_write(world, root, file);
     const long end = written ? ftell(file) : -1;
     if (end < state->committed || (end > state->committed && !save_tree_sync(file))) {
         state->failed = 1;

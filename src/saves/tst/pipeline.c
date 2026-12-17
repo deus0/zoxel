@@ -113,6 +113,17 @@ static void zox_tst_save_journal_pipeline_check(ecs* world) {
             zox_getv(child, SaveTestInt) == 24 && zox_getv(child, SaveTestFloat) == 9.0f &&
             zox_get_link(world, child, SaveTestTreeLink) == loaded,
             "observer-driven changes did not survive replay");
+        rewind(file);
+        size_t frames = 0;
+        byte* payload;
+        size_t length;
+        enum save_frame_result result;
+        while ((result = save_frame_read(file, &payload, &length)) == save_frame_ready) {
+            frames++;
+            free(payload);
+        }
+        zox_tst_check(result == save_frame_end && frames == 2,
+            "the snapshot and dirty flush did not produce exactly two complete frames");
         if (loaded) zox_delete(loaded);
         fclose(file);
     }

@@ -8,7 +8,9 @@ static byte save_tree_reset_field(ecs* world, entity member, entity definition) 
     return 1;
 }
 
-static byte save_tree_read_fields(ecs* world, save_tree_cursor* cursor, entity member, byte links) {
+static byte save_tree_read_fields(
+    ecs* world, save_tree_cursor* cursor, entity member, byte links, byte* has_links)
+{
     for (;;) {
         const byte* operation = save_tree_take(cursor, 1);
         if (!operation) return 0;
@@ -17,6 +19,7 @@ static byte save_tree_read_fields(ecs* world, save_tree_cursor* cursor, entity m
         if (!save_tree_take_path(world, cursor, &definition) || !definition ||
             definition == zox_id(ID) || !zox_has(definition, Saved)) return 0;
         if (*operation == save_tree_link) {
+            *has_links = 1;
             ulong id;
             if (!zox_has(definition, SavedLink) || !save_tree_take_id(cursor, &id) || !id) return 0;
             if (links) {
@@ -28,6 +31,7 @@ static byte save_tree_read_fields(ecs* world, save_tree_cursor* cursor, entity m
         }
         if (zox_has(definition, SavedLink)) {
             if (*operation != save_tree_clear_links) return 0;
+            *has_links = 1;
             if (links) zox_unlink_all_internal(world, member, definition);
             continue;
         }
@@ -52,7 +56,9 @@ static byte save_tree_read_fields(ecs* world, save_tree_cursor* cursor, entity m
     }
 }
 
-static byte save_tree_replay(ecs* world, save_tree_cursor cursor, entity* root, byte links) {
+static byte save_tree_replay(
+    ecs* world, save_tree_cursor cursor, entity* root, byte links, byte* has_links)
+{
     while (cursor.remaining) {
         ulong id, parent_id;
         entity base;
@@ -61,7 +67,8 @@ static byte save_tree_replay(ecs* world, save_tree_cursor cursor, entity* root, 
         entity member = resolve_entity_id(world, id);
         if (!links) {
             if (member || (!!parent_id != !!*root)) return 0;
-            const entity parent = resolve_entity_id(world, parent_id);
+            const entity parent = *root && parent_id == zox_getv(*root, ID) ?
+                *root : resolve_entity_id(world, parent_id);
             if (*root && (!parent || save_tree_owner(world, parent) != *root)) return 0;
             member = base ? zox_ins(world, base) : zox_new();
             if (!restore_entity_id(world, member, id) || (parent && !zox_set_parent(world, member, parent))) {
@@ -74,9 +81,22 @@ static byte save_tree_replay(ecs* world, save_tree_cursor cursor, entity* root, 
                 zox_add(member, Loading);
             }
         }
-        if (!member || !save_tree_read_fields(world, &cursor, member, links)) return 0;
+        if (!member || !save_tree_read_fields(world, &cursor, member, links, has_links)) return 0;
     }
     return *root != 0;
+}
+
+static byte save_tree_replay_nodes(ecs* world, save_tree_cursor cursor, entity* root) {
+    byte links = 0;
+    return save_tree_replay(world, cursor, root, 0, &links) &&
+        (!links || save_tree_replay(world, cursor, root, 1, &links));
+}
+
+static byte save_tree_apply_fields(ecs* world, save_tree_cursor* cursor, entity member) {
+    save_tree_cursor fields = *cursor;
+    byte links = 0;
+    return save_tree_read_fields(world, cursor, member, 0, &links) &&
+        (!links || save_tree_read_fields(world, &fields, member, 1, &links));
 }
 
 static byte save_tree_apply_patch(ecs* world, save_tree_cursor cursor, entity* root) {
@@ -85,8 +105,17 @@ static byte save_tree_apply_patch(ecs* world, save_tree_cursor cursor, entity* r
     const byte* operation = save_tree_take(&cursor, 1);
     if (!operation) return 0;
     if (*operation == save_tree_patch_branch) {
-        return cursor.remaining && save_tree_replay(world, cursor, root, 0) &&
-            save_tree_replay(world, cursor, root, 1);
+        return cursor.remaining && save_tree_replay_nodes(world, cursor, root);
+    }
+    if (*operation == save_tree_patch_batch_fields) {
+        while (cursor.remaining) {
+            ulong id;
+            if (!save_tree_take_id(&cursor, &id) || !id) return 0;
+            const entity member = resolve_entity_id(world, id);
+            if (!member || save_tree_owner(world, member) != *root ||
+                !save_tree_apply_fields(world, &cursor, member)) return 0;
+        }
+        return 1;
     }
     ulong id;
     if (!save_tree_take_id(&cursor, &id) || !id) return 0;
@@ -98,9 +127,7 @@ static byte save_tree_apply_patch(ecs* world, save_tree_cursor cursor, entity* r
         return 1;
     }
     if (*operation != save_tree_patch_fields || !member) return 0;
-    save_tree_cursor fields = cursor;
-    return save_tree_read_fields(world, &cursor, member, 0) && !cursor.remaining &&
-        save_tree_read_fields(world, &fields, member, 1);
+    return save_tree_apply_fields(world, &cursor, member) && !cursor.remaining;
 }
 
 static entity save_tree_read_prefix(ecs* world, FILE* file, long* committed) {
@@ -110,7 +137,7 @@ static entity save_tree_read_prefix(ecs* world, FILE* file, long* committed) {
     if (save_frame_read(file, &data, &length) != save_frame_ready) return 0;
     entity root = 0;
     const save_tree_cursor cursor = { data, length };
-    if (!save_tree_replay(world, cursor, &root, 0) || !save_tree_replay(world, cursor, &root, 1)) {
+    if (!save_tree_replay_nodes(world, cursor, &root)) {
         if (root) zox_delete(root);
         root = 0;
     }

@@ -175,12 +175,42 @@ operations are observed automatically. A direct component write must also notify
 the component changed.
 
 The save phase stages dirty roots as `Saving`, then independent workers write their journals.
+Each root packs its eligible dirty fields into one checksummed frame per flush.
 An unchanged frame writes nothing. A failed write keeps its pending changes and `SaveDirty`,
 and a retry discards any bytes after the last successful write before trying again. Changes
 above the current Save LOD stay pending until the root's detail level allows them.
 
 Automatic branch tracking and compaction scheduling remain future steps. The direct snapshot
 and append APIs still require the caller to own the stream.
+
+### Stress fixture
+
+Run `zox_cores=4 zox_save_stress_count=100000 bash bsh/tst.sh stress --module saves`. The
+fixture distributes identified children over 32 journals and verifies the final restored value
+for each child. Set the count to `1000`, `10000`, `100000`, or `1000000`. Each run records a
+snapshot and profile samples for 0%, 1%, 10%, and 100% dirty. Notification time is measured on
+the main thread. Flush wall time includes the next pipeline tick, serialization, and file sync.
+The fixture also records file bytes, replay time, and Linux peak process RSS.
+
+Local Linux debug measurements after batching, in milliseconds:
+
+| Children | Stages | Snapshot | 0% flush | 1% flush | 10% flush | 100% flush | Replay |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1,000 | 1 | 207 | 0.24 | 64 | 149 | 169 | 16 |
+| 1,000 | 4 | 91 | 0.19 | 19 | 86 | 84 | 17 |
+| 10,000 | 1 | 341 | 0.08 | 200 | 207 | 282 | 150 |
+| 10,000 | 4 | 136 | 0.18 | 51 | 82 | 111 | 149 |
+| 100,000 | 1 | 1,452 | 0.12 | 192 | 240 | 836 | 1,990 |
+| 100,000 | 4 | 424 | 0.21 | 78 | 111 | 260 | 2,007 |
+| 1,000,000 | 1 | 12,603 | 0.09 | 278 | 829 | 6,659 | 71,915 |
+| 1,000,000 | 4 | 3,485 | 0.18 | 96 | 339 | 1,856 | 71,534 |
+
+At 100,000 children, batching reduced the full dirty write from 6,200,000 to 3,300,928 bytes.
+The four-stage flush fell from 437 to 260 ms and replay from 2,534 to 2,007 ms. The four-stage
+run used about 20.5 MiB peak process RSS. At one million children, the four-stage full dirty
+flush wrote 33,000,928 bytes at 17.0 MiB/s. Main-thread edit notifications took 3.04 seconds,
+the final journals totaled 78,634,000 bytes, and peak process RSS was about 81.8 MiB. No 0% case
+appended bytes. Replay is single-threaded and resolves persistent IDs against live ECS entities.
 
 ## Sizes
 
