@@ -91,6 +91,43 @@ The [solver manifest](../../src/models/wfc/fun/_.c) separates patch extraction, 
 constraints, propagation, feature placement, collapse, and generation. Both nodes use the same collapse
 and propagation code. WFC2 adds two-input guide and volume preparation.
 
+### WFC shape inputs
+
+Both WFC nodes accept four optional Shape3 inputs. Connect a graph variable's `ValueLink`
+to a shape entity and wire the variable to the corresponding pin. The same realm-owned
+shape can feed several graphs. Shapes is sampled on the worker into a private mask for
+the output box. The input shape keeps its parent, bounds and transforms.
+
+| Mode | Pin | Behaviour |
+|---|---|---|
+| Guide | `PinShape` | Favours solid cells inside and air outside. Target-volume WFC2 adjusts the body near its existing surface and can project donor relief beyond the guide. |
+| Contain | `PinWfcContain` | Allows solid cells only inside the shape. |
+| Exclude | `PinCutout` | Requires air inside the shape. |
+| Fill | `PinWfcFill` | Requires solid cells inside the shape. The solver or target-volume body supplies their material. |
+
+The inputs share the realm library's 16-unit authoring frame. For example, a box from
+`(4, 4, 4)` to `(12, 12, 12)` spans the middle half of each output axis at every depth.
+The output box clips the mask. Primitives, unions, translated or scaled shapes, and subtractions
+use the Shapes occupancy evaluator. Use one composite per pin to combine several regions
+with the same mode. For example, wire a shell volume to Fill and its inner cavity to Exclude.
+The required volume can also be the result of subtracting the cavity from its outer shape.
+
+Contain, Exclude, and Fill can act together. A voxel required both solid and air fails before
+collapse. Hard requirements continue to apply when generation retries or relaxes its WFC rules.
+With all four inputs disconnected, the node uses its existing generation path.
+
+For example, attach a realm shape to an existing WFC node's Contain input.
+
+```c
+const entity allowed = child_named(world, realm, zox_id(Shape3), "head");
+const entity volume = spawn_node_variable(world, graph, "allowed volume");
+zox_link(world, volume, ValueLink, allowed);
+wire_node_input(world, node, zox_id(PinWfcContain), volume);
+```
+
+If the blueprint is being built in a deferred system, give the variable to
+`spawn_node_input` when creating the pin.
+
 ### WFC2
 
 `ModelWfc2Node` takes two voxel models. Its `source` and `detail` input pins each resolve a `ValueLink`, normally
@@ -123,10 +160,12 @@ materials. Shaped follows the target more closely and uses the donor's dominant 
 The worker logs failed generation and relaxed-rule fallbacks separately.
 
 `spawn_blueprint_chicken_head` uses the target-volume rule in Shaped with a generated human head and the head
-region of `chicken.vox`. Run `bash bsh/tst.sh chicken_head_views` to compare the modes. Each row starts with a source model followed by seeds
+region of `chicken.vox`. Its Guide input borrows the realm's composite head shape. The donor eyes, beak
+and comb keep their surface relief. Run `bash bsh/tst.sh chicken_head_views` to compare the modes. Each row starts with a source model followed by seeds
 23, 24, and 25. The top row is Shaped and the bottom row is Blend. Set
 `zox_tst_chicken_head_depth` to 4, 5, or 6 and `zox_tst_model_compare_angle=front` for the front view.
 With `zox_tst_wfc2_metrics=1`, the fixture also benchmarks seeds 23–54 in each mode.
+Set `zox_tst_wfc2_unconstrained=1` for the same comparison with the Guide input disconnected.
 
 ## Scaling and writes
 

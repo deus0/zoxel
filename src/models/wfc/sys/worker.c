@@ -56,7 +56,7 @@ static byte model_wfc_remap(ecs* world, entity model, int3 size, byte* grid, wfc
 
 // WFC uses its configured box. Shaped uses the first model's size, Blend the mean of both.
 static void process_node_model_wfc(ecs* world, entity node, entity source, entity detail, entity model, byte3 model_size,
-    byte mode)
+    byte mode, const StackRun* run)
 {
     int3 source_size, detail_size = int3_zero;
     byte* source_grid = model_voxels_grid(world, source, &source_size);
@@ -81,6 +81,7 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
     const int length = octree_size(depth);
     const int3 size = { int_min(box.x, length), int_min(box.y, length), int_min(box.z, length) };
     byte* grid = malloc(int3_array_size(size));
+    byte* mask = model_wfc_shape_mask(run, size);
     const uint seed = (uint) zox_getv(model, Seed);
     const ColorRGBs* source_colors = zox_get(source, ColorRGBs);
     wfc_palette palette = { 0 };
@@ -99,9 +100,12 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
             model_wfc_remap(world, first, first_size, first_grid, &palette) &&
             model_wfc_remap(world, second, second_size, second_grid, &palette);
         if (made) {
-            made = model_wfc_generate_pair((wfc_sample) { first_grid, first_size },
-                (wfc_sample) { second_grid, second_size }, grid, size, seed, rules, mode, &palette, &metrics);
+            made = model_wfc_generate_pair_masked((wfc_sample) { first_grid, first_size },
+                (wfc_sample) { second_grid, second_size }, grid, size, seed, rules, mode, &palette, &metrics, mask);
         }
+    } else if (mask) {
+        const wfc_sample sample = { source_grid, source_size };
+        made = wfc_generate_masked(&sample, 1, grid, size, seed, rules, wfc_patch_size, 0, &metrics, mask);
     } else {
         made = wfc_generate(source_grid, source_size, grid, size, seed, rules, wfc_patch_size);
     }
@@ -117,7 +121,7 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
     zox_octree_lock_begin(write_lock);
     if (made) {
         VoxelNode* tree = zox_getm(model, VoxelNode);
-        if (detail) {
+        if (detail || mask) {
             close_VoxelNode(tree);
             create_VoxelNode(tree);
         }
@@ -142,6 +146,7 @@ static void process_node_model_wfc(ecs* world, entity node, entity source, entit
         }
     }
     zox_octree_lock_end(write_lock);
+    free(mask);
     free(source_grid);
     free(grid);
 }
@@ -177,7 +182,7 @@ void model_wfc_system(iter* it) {
         } else {
             const ByteValue* mode = two ? stack_input(&s, zox_id(PinWfcMode), zox_id(ByteValue)) : NULL;
             process_node_model_wfc(world, s.step->node, source, detail, e, model_run_size(world, run),
-                mode && mode->value == wfc2_shaped ? wfc2_shaped : wfc2_blend);
+                mode && mode->value == wfc2_shaped ? wfc2_shaped : wfc2_blend, &s);
         }
     }
     zox_sys_on_end();

@@ -84,6 +84,7 @@ typedef struct {
     const wfc_clusters* clusters;
     const wfc_sample* solved;
     wfc_clearance* clearance;
+    const byte* mask;
     byte* grid;
     byte body, donor_body, mode;
     uint seed;
@@ -129,7 +130,8 @@ static void wfc_project_column(const wfc_projection* projection, int3 p, int sid
         }
         for (int step = 0; step <= relief + extra && *coordinate >= 0 && *coordinate < limit; step++, *coordinate += direction) {
             const int index = int3_array_index2(p, target.size);
-            if (projection->grid[index] && projection->grid[index] != projection->body) {
+            if ((projection->mask && !wfc_mask_allows(projection->mask[index], paint)) ||
+                (projection->grid[index] && projection->grid[index] != projection->body)) {
                 break;
             }
             projection->grid[index] = paint;
@@ -202,6 +204,9 @@ static void wfc_project_clusters(wfc_projection projection) {
         for (int i = 0; i < int3_array_size(projection.target.size); i++) {
             projection.grid[i] = projection.target.grid[i] ? projection.body : 0;
         }
+    }
+    if (projection.frame.size.x <= 0 || projection.frame.size.y <= 0 || projection.frame.size.z <= 0) {
+        return;
     }
     for (int i = 0; i < projection.clusters->count; i++) {
         const wfc_cluster* feature = projection.clusters->items + i;

@@ -118,7 +118,7 @@ void zox_tst_wfc_check(ecs* world) {
     zox_tst_check(solid * 2 >= source_solid, "one piece kept [%i] voxels, under half the source's [%i]", solid, source_solid);
     memcpy(b, a, cells);
     byte grounded;
-    zox_tst_check(wfc_keep_one_piece(b, size, &grounded) == solid && grounded, "the output isn't one piece on the floor");
+    zox_tst_check(wfc_keep_one_piece(b, size, &grounded, 0) == solid && grounded, "the output isn't one piece on the floor");
     free(a);
     free(b);
 }

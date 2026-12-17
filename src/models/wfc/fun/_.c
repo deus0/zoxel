@@ -10,6 +10,7 @@
 #include "constraints.c"
 #include "propagation.c"
 #include "features.c"
+#include "shape_mask.c"
 #include "collapse.c"
 #include "generate.c"
 #include "guide.c"

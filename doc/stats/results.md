@@ -387,3 +387,72 @@ After that round, the counts were 5,574 and 5,578 entities. The app closed early
 both builds during the four-round test, so those figures describe one round only.
 The focused realm test separately verifies that deleting one blueprint leaves the
 library alive and deleting the realm removes its Shape2 and Shape3 definitions.
+
+
+## Shape-constrained WFC
+
+Before implementing constraint support, the chicken fixture rendered seeds 23–25 and
+benchmarked seeds 23–54 in each mode at depths 4, 5 and 6. After implementation, the
+same fixture exercised the head guide and the disconnected control with the same voxel
+inputs. The disconnected screenshots matched the original baseline byte for byte.
+All 192 runs per condition collapsed on their first attempt with zero fallbacks.
+
+Overlap columns measure occupied-volume intersection over union against the realm
+head geometry and the original voxel head. Geometry diversity compares pairwise
+occupancy in the union. Colour diversity compares materials where both runs are solid.
+
+| Depth | Mode | Guide overlap | Voxel-head overlap | Unique grids | Unique silhouettes | Geometry diversity | Colour diversity |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 4 | Blend | 0.6865 → 0.7414 | 0.957 → 0.895 | 25 → 25 | 16 → 16 | 0.038 → 0.035 | 0.033 → 0.033 |
+| 4 | Shaped | 0.6865 → 0.7414 | 0.957 → 0.895 | 25 → 25 | 16 → 16 | 0.038 → 0.035 | 0.033 → 0.033 |
+| 5 | Blend | 0.7146 → 0.7403 | 0.823 → 0.825 | 29 → 28 | 27 → 26 | 0.006 → 0.005 | 0.003 → 0.003 |
+| 5 | Shaped | 0.7242 → 0.7544 | 0.890 → 0.892 | 30 → 30 | 27 → 27 | 0.005 → 0.004 | 0.002 → 0.002 |
+| 6 | Blend | 0.7366 → 0.7486 | 0.825 → 0.828 | 31 → 31 | 30 → 30 | 0.004 → 0.004 | 0.001 → 0.001 |
+| 6 | Shaped | 0.7491 → 0.7609 | 0.848 → 0.850 | 29 → 29 | 28 → 28 | 0.003 → 0.003 | 0.001 → 0.001 |
+
+Retention and placement use the same exposed-cluster match as the connected-feature benchmark.
+All configurations retained every matched cluster and put all occupied voxels in one connected
+mass. The guide smoothed the head while leaving the side eyes, raised comb and protruding
+beak visible in the front and oblique comparisons. At depth 4, increased overlap with the
+realm shape traded away some overlap with the voxel head.
+
+| Depth | Mode | Feature volume similarity | Proportions | Visibility | Placement error | Surface roughness |
+|---|---|---:|---:|---:|---:|---:|
+| 4 | Blend | 0.510 → 0.443 | 0.679 → 0.699 | 0.982 → 0.972 | 0.059 → 0.063 | 7.951 → 7.527 |
+| 4 | Shaped | 0.510 → 0.443 | 0.679 → 0.699 | 0.982 → 0.972 | 0.059 → 0.063 | 7.951 → 7.527 |
+| 5 | Blend | 0.294 → 0.289 | 0.663 → 0.681 | 0.860 → 0.860 | 0.043 → 0.044 | 7.961 → 7.765 |
+| 5 | Shaped | 0.217 → 0.281 | 0.622 → 0.683 | 0.864 → 0.865 | 0.040 → 0.043 | 8.016 → 7.785 |
+| 6 | Blend | 0.181 → 0.181 | 0.528 → 0.540 | 0.772 → 0.772 | 0.048 → 0.049 | 8.015 → 7.878 |
+| 6 | Shaped | 0.155 → 0.155 | 0.453 → 0.465 | 0.776 → 0.775 | 0.043 → 0.044 | 7.989 → 7.854 |
+
+Times sum the 32 generator calls and exclude the fixture's mask rasterization. Peak wave
+is the solver's allocated workspace estimate. The mask itself adds one byte per output voxel.
+Observed process RSS includes the rendered test fixture and reflects the load during each run.
+
+| Depth | Mode | Generation time (ms) | Peak wave (bytes) |
+|---|---|---:|---:|
+| 4 | Blend | 148.4 → 149.1 | 1119948 → 1154444 |
+| 4 | Shaped | 130.6 → 128.8 | 944332 → 960012 |
+| 5 | Blend | 2614.5 → 3201.7 | 20480278 → 23913598 |
+| 5 | Shaped | 2222.6 → 2944.4 | 17088574 → 20750782 |
+| 6 | Blend | 2846.5 → 4244.3 | 20750782 → 23393398 |
+| 6 | Shaped | 2628.4 → 4395.6 | 17754430 → 20501086 |
+
+Sampled peak process RSS was 386.0 → 383.9 MiB at depth 4, 428.0 → 456.8 MiB at depth 5, 382.9 → 403.0 MiB at depth 6.
+
+The chicken uses one soft Guide input, so there were no hard-constraint violations to count
+in those runs. The second fixture instead pairs a full block with a smaller striped donor.
+With Contain, Exclude and Fill active, both WFC2 modes generated the required shell with no
+solid voxels outside the permitted region or inside the cavity. The same test checks
+single-input WFC, conflicts rejected at zero attempts, exact mask volumes at depths 4–6,
+and unchanged shared-shape bounds after the runs. Disabling the masks in a separate
+build failed the hard-output assertions for all three generator variants.
+
+
+A separate single-input WFC run used the same 32 seeds on the 16³ shell fixture.
+All 32 runs succeeded on their first attempt in both conditions. The unrestricted
+runs produced 32 unique grids with mean overlap 0.0144 and 17,908 cells differing
+from the requested shell across the runs. Requiring every shell cell and blocking
+the others produced one exact grid with zero deviations. Both reserved 1,576,964
+bytes of wave workspace. Observed solver CPU time was 4,430 ms and 468 ms,
+respectively. The second case has a fully specified occupancy mask.

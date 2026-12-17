@@ -1,7 +1,7 @@
 // one try at filling cells (size) with patches, 0 on a contradiction
 //  - possible (if given): the voxels some cell can still take once the box's rules have spread, before any pick: the
 //    same for every seed, so a feature missing from it is lost by every try
-static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, ushort rules, int* chosen, byte* possible) {
+static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, ushort rules, int* chosen, byte* possible, const byte* mask) {
     const int words = p->words;
     const int cells = size.x * size.y * size.z;
     wfc_state s = { .p = p, .size = size };
@@ -19,6 +19,8 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
     // what fits each cell: inside, all of them; on the box's sides, floor and mirror only some
     for (int c = 0; c < cells; c++) {
         const int3 cell = { c % size.x, (c / size.x) % size.y, c / (size.x * size.y) };
+        const byte constraint = wfc_mask_cell(mask, full, cell, rules);
+        const byte hard = constraint & (wfc_blocked | wfc_required);
         const byte inside = !(rules & wfc_rule_anchored) && cell.x > 0 && cell.y > 0 && cell.z > 0 && cell.x < size.x - 1 && cell.y < size.y - 1 &&
             cell.z < size.z - 1;
         const byte wanted = guided ? p->source[c] : 0;
@@ -42,11 +44,14 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         uint64_t* bits = s.wave + (size_t) c * words;
         for (int k = 0; k < p->count; k++) {
             const byte voxel = p->voxels[k * p->volume + p->middle];
-            if ((p->constrain_volume && guided && (wanted != 0) != (voxel != 0)) ||
+            if (!wfc_mask_allows(constraint, voxel)) {
+                continue;
+            }
+            if (!hard && ((p->constrain_volume && guided && (wanted != 0) != (voxel != 0)) ||
                 (agree && occupied != (voxel != 0)) || (blend_material && voxel != blend_material) ||
                 (voxel && guided && !wanted && (!neighbours || accent_air)) ||
                 (guided && wanted && (wanted != p->base ? voxel != wanted :
-                    !voxel && (neighbours >= 4 || accent_air)))) {
+                    !voxel && (neighbours >= 4 || accent_air))))) {
                 continue;
             }
             if (inside || wfc_patch_fits(p, k, cell, size, full, rules)) {
@@ -119,6 +124,7 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         // it takes one of its patches, by their weights (shaped: the source's voxel at its share of the box favoured)
         uint64_t* bits = s.wave + (size_t) best * words;
         const int3 cell = { best % size.x, (best / size.x) % size.y, best / (size.x * size.y) };
+        const byte constraint = wfc_mask_cell(mask, full, cell, rules);
         const byte wanted = feature[best] ? feature[best] : wfc_source_at(p, cell, full, -1);
         // a feature's cell takes a patch of its feature while one's left: weighted, a crest's few patches (each once
         //  in the source) lost to the common ones on all its cells, every try, and the model was lost
@@ -129,7 +135,8 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         float total = 0;
         for (int k = 0; k < p->count; k++) {
             if ((bits[k / 64] >> (k % 64)) & 1 && (!only || p->voxels[k * p->volume + p->middle] == wanted)) {
-                const float bias = wfc_patch_weight(p, k, cell, full, wanted, rules);
+                const float bias = wfc_patch_weight(p, k, cell, full, wanted, rules) *
+                    wfc_mask_bias(constraint, p->voxels[k * p->volume + p->middle]);
                 total += p->weights[k] * bias;
             }
         }
@@ -138,7 +145,8 @@ static byte wfc_collapse(const wfc_patches* p, int3 size, int3 full, uint seed, 
         int pick = -1;
         for (int k = 0; k < p->count; k++) {
             if ((bits[k / 64] >> (k % 64)) & 1 && (!only || p->voxels[k * p->volume + p->middle] == wanted)) {
-                const float bias = wfc_patch_weight(p, k, cell, full, wanted, rules);
+                const float bias = wfc_patch_weight(p, k, cell, full, wanted, rules) *
+                    wfc_mask_bias(constraint, p->voxels[k * p->volume + p->middle]);
                 pick = k;
                 roll -= p->weights[k] * bias;
                 if (roll <= 0) {

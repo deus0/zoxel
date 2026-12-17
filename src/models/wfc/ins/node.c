@@ -1,3 +1,10 @@
+static void spawn_wfc_shape_inputs(ecs* world, entity node, entity guide) {
+    spawn_node_input(world, node, zox_id(PinShape), guide, 0);
+    spawn_node_input(world, node, zox_id(PinWfcContain), 0, 0);
+    spawn_node_input(world, node, zox_id(PinCutout), 0, 0);
+    spawn_node_input(world, node, zox_id(PinWfcFill), 0, 0);
+}
+
 // a wfc node: a new model made from its "source" input's patches in a box (model voxels), rules wfc_rule_*
 static entity spawn_node_model_wfc(ecs* world, byte3 box, ushort rules) {
     zox_instance(prefab_node_model);
@@ -5,6 +12,7 @@ static entity spawn_node_model_wfc(ecs* world, byte3 box, ushort rules) {
     set_model_node_kind(world, e, zox_id(ModelWfcNode));
     zox_setv(e, Shape3Size, box);
     zox_setv(e, WfcRules, rules);
+    spawn_wfc_shape_inputs(world, e, 0);
     return e;
 }
 
@@ -36,7 +44,7 @@ entity spawn_model_nodegraph_wfc(ecs* world, entity parent, entity source, ushor
 }
 
 // Two model variables can be wired independently, including when spawning the graph in a system.
-static entity spawn_node_model_wfc2(ecs* world, entity source_variable, entity detail_variable, entity mode_variable, ushort rules) {
+static entity spawn_node_model_wfc2(ecs* world, entity source_variable, entity detail_variable, entity mode_variable, entity guide_variable, ushort rules) {
     zox_instance(prefab_node_model);
     zox_name("node_model_wfc2");
     set_model_node_kind(world, e, zox_id(ModelWfc2Node));
@@ -47,11 +55,12 @@ static entity spawn_node_model_wfc2(ecs* world, entity source_variable, entity d
     if (!mode_variable) {
         zox_setv(mode, ByteValue, wfc2_blend);
     }
+    spawn_wfc_shape_inputs(world, e, guide_variable);
     return e;
 }
 
-entity spawn_model_nodegraph_wfc2(ecs* world, entity parent, const char* name, entity source, entity detail, byte mode, ushort rules,
-    byte3 detail_start, byte3 detail_size)
+entity spawn_model_nodegraph_wfc2_guided(ecs* world, entity parent, const char* name, entity source, entity detail, byte mode, ushort rules,
+    byte3 detail_start, byte3 detail_size, entity guide)
 {
     const entity graph = spawn_model_graph(world, parent, name, 0);
     const entity source_variable = spawn_node_variable(world, graph, "source");
@@ -60,10 +69,22 @@ entity spawn_model_nodegraph_wfc2(ecs* world, entity parent, const char* name, e
     zox_link(world, detail_variable, ValueLink, detail);
     const entity mode_variable = spawn_node_variable(world, graph, "mode");
     zox_setv(mode_variable, ByteValue, mode);
-    const entity node = spawn_node_model_wfc2(world, source_variable, detail_variable, mode_variable, rules);
+    entity guide_variable = 0;
+    if (guide) {
+        guide_variable = spawn_node_variable(world, graph, "guide");
+        zox_link(world, guide_variable, ValueLink, guide);
+    }
+    const entity node = spawn_node_model_wfc2(world, source_variable, detail_variable, mode_variable, guide_variable, rules);
     zox_setv(node, Shape3Position, detail_start);
     zox_setv(node, Shape3Size, detail_size);
     new_link_single_node(world, node, spawn_node_model_end(world));
     new_link_single_node(world, graph, node);
     return graph;
+}
+
+
+entity spawn_model_nodegraph_wfc2(ecs* world, entity parent, const char* name, entity source, entity detail, byte mode, ushort rules,
+    byte3 detail_start, byte3 detail_size)
+{
+    return spawn_model_nodegraph_wfc2_guided(world, parent, name, source, detail, mode, rules, detail_start, detail_size, 0);
 }

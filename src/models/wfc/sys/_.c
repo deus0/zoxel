@@ -1,3 +1,4 @@
+#include "shape_mask.c"
 #include "worker.c"
 
 static void zox_systems_wfc(ecs* world) {

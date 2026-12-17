@@ -56,6 +56,7 @@ static void spawn_realm_shapes(ecs* world, entity realm) {
 }
 
 void realm_shapes_spawn_system(iter* it) {
+    zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(GenerateRealm);
@@ -66,4 +67,5 @@ void realm_shapes_spawn_system(iter* it) {
             spawn_realm_shapes(world, e);
         }
     }
+    zox_sys_on_end();
 } zoxd_system(realm_shapes_spawn_system);

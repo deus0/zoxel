@@ -1,6 +1,6 @@
 // keeps the biggest piece of out (touching by a face, edge or corner) and drops it onto the floor, returns its voxels
 //  - grounded: whether it reached the floor before it was dropped (it stood on its feet)
-static int wfc_keep_one_piece(byte* out, int3 size, byte* grounded) {
+static int wfc_keep_one_piece(byte* out, int3 size, byte* grounded, byte fixed_position) {
     const int cells = size.x * size.y * size.z;
     int* piece = calloc(cells, sizeof(int));
     int* queue = malloc(sizeof(int) * cells);
@@ -41,11 +41,12 @@ static int wfc_keep_one_piece(byte* out, int3 size, byte* grounded) {
         }
     }
     const int layer = size.x;
+    const int offset = fixed_position ? 0 : best_low;
     for (int z = 0; z < size.z; z++)
     for (int y = 0; y < size.y; y++)
     for (int x = 0; x < size.x; x++) {
         const int c = x + y * layer + z * layer * size.y;
-        const int above = y + best_low < size.y ? c + best_low * layer : -1;
+        const int above = y + offset < size.y ? c + offset * layer : -1;
         out[c] = above >= 0 && piece[above] == best ? out[above] : 0;
     }
     free(piece);
@@ -62,8 +63,8 @@ typedef struct {
 } wfc_measurement;
 
 // makes out (size) from source's patches (n, 2 or 3 a side); returns 1 if it did, else out is left empty
-static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, byte* out, int3 size, uint seed,
-    ushort rules, int3 n, byte guide_rules, wfc_measurement* metrics)
+static byte wfc_generate_masked(const wfc_sample* samples, int sample_count, byte* out, int3 size, uint seed,
+    ushort rules, int3 n, byte guide_rules, wfc_measurement* metrics, const byte* mask)
 {
     const byte* source = samples[0].grid;
     const int3 source_size = samples[0].size;
@@ -73,8 +74,14 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
     for (int i = 0; i < source_size.x * source_size.y * source_size.z; i++) {
         source_solid += source[i] != 0;
     }
-    if (!source_solid || !cells_out) {
+    if (!source_solid || !cells_out || wfc_mask_contradicts(mask, cells_out)) {
         return 0;
+    }
+    byte fixed_position = 0;
+    if (mask) {
+        for (int i = 0; i < cells_out; i++) {
+            fixed_position |= mask[i] & (wfc_blocked | wfc_required);
+        }
     }
     wfc_patches p = wfc_patches_learn(samples, sample_count, n, (rules & wfc_rule_mirror_x) != 0, guide_rules);
     // mirrored, the made half is the lower x, the line on its last column (odd) or after it (even)
@@ -98,7 +105,7 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
         if (metrics) {
             metrics->attempts++;
         }
-        if (!wfc_collapse(&p, half, size, seed_rand(seed + t * 7919u), rules, chosen, t ? NULL : possible)) {
+        if (!wfc_collapse(&p, half, size, seed_rand(seed + t * 7919u), rules, chosen, t ? NULL : possible, mask)) {
             features_lost = 0;
             continue;
         }
@@ -116,11 +123,12 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
         }
         made = 1;
         byte grounded;
-        if (rules & wfc_rule_one_piece && (wfc_keep_one_piece(out, size, &grounded) * 2 < source_solid ||
+        if (rules & wfc_rule_one_piece && (wfc_keep_one_piece(out, size, &grounded, fixed_position) * 2 < source_solid ||
             (rules & wfc_rule_feet && !grounded))) {
             made = 0;
             features_lost = 0;
         }
+        made &= wfc_mask_accepts(mask, out, cells_out);
         if (made && (rules & wfc_rule_features || p.blend_pin[0] >= 0 || p.blend_pin[1] >= 0)) {
             byte kept[256] = { 0 };
             for (int c = 0; c < cells_out; c++) {
@@ -133,7 +141,8 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
             }
             features_lost = made ? 0 : features_lost + 1;
             for (int i = 0; i < 2 && made; i++) {
-                made = p.blend_pin[i] < 0 || kept[source[p.blend_pin[i]]];
+                const int pin = p.blend_pin[i];
+                made = pin < 0 || (mask && !wfc_mask_allows(mask[pin], source[pin])) || kept[source[pin]];
             }
         }
         if (!made) {
@@ -144,19 +153,19 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
     wfc_patches_dispose(&p);
     // a feature lost try after try: made without it, the rest of its rules kept
     if (!made && features_lost >= wfc_feature_tries) {
-        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_features, n, guide_rules, metrics);
+        return wfc_generate_masked(samples, sample_count, out, size, seed, rules & ~wfc_rule_features, n, guide_rules, metrics, mask);
     }
     // never made: with less of the feet, then without (its features kept), then the source stretched to the box;
     //  without feet, in pieces rather than nothing
     if (!made && rules & wfc_rule_feet && !(rules & wfc_rule_feet_middle)) {
-        return wfc_generate_samples(samples, sample_count, out, size, seed, rules | wfc_rule_feet_middle, n, guide_rules, metrics);
+        return wfc_generate_masked(samples, sample_count, out, size, seed, rules | wfc_rule_feet_middle, n, guide_rules, metrics, mask);
     }
     if (!made && rules & wfc_rule_feet) {
         const ushort relaxed = rules & ~(wfc_rule_feet | wfc_rule_feet_middle);
         if (sample_count > 1) {
-            return wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, guide_rules, metrics);
+            return wfc_generate_masked(samples, sample_count, out, size, seed, relaxed, n, guide_rules, metrics, mask);
         }
-        if (rules & wfc_rule_features && wfc_generate_samples(samples, sample_count, out, size, seed, relaxed, n, guide_rules, metrics)) {
+        if (rules & wfc_rule_features && wfc_generate_masked(samples, sample_count, out, size, seed, relaxed, n, guide_rules, metrics, mask)) {
             return 1;
         }
         for (int c = 0; c < cells_out; c++) {
@@ -164,12 +173,22 @@ static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, by
             out[c] = wfc_get(source, source_size, cell.x * source_size.x / size.x, cell.y * source_size.y / size.y,
                 cell.z * source_size.z / size.z);
         }
+        if (!wfc_mask_accepts(mask, out, cells_out)) {
+            memset(out, 0, cells_out);
+            return 0;
+        }
         return 1;
     }
     if (!made && rules & wfc_rule_one_piece) {
-        return wfc_generate_samples(samples, sample_count, out, size, seed, rules & ~wfc_rule_one_piece, n, guide_rules, metrics);
+        return wfc_generate_masked(samples, sample_count, out, size, seed, rules & ~wfc_rule_one_piece, n, guide_rules, metrics, mask);
     }
     return made;
+}
+
+static byte wfc_generate_samples(const wfc_sample* samples, int sample_count, byte* out, int3 size, uint seed,
+    ushort rules, int3 n, byte guide_rules, wfc_measurement* metrics)
+{
+    return wfc_generate_masked(samples, sample_count, out, size, seed, rules, n, guide_rules, metrics, NULL);
 }
 
 static byte wfc_generate(const byte* source, int3 source_size, byte* out, int3 size, uint seed, ushort rules, int3 n) {

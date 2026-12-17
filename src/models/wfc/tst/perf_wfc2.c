@@ -131,7 +131,7 @@ static void wfc2_score_clusters(const wfc_clusters* donor, wfc_volume_box donor_
     totals->placement += scores.placement / n;
 }
 
-void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) {
+void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node, entity comparison_shape) {
     const byte depth = zox_getv(shape, NodeDepth);
     const byte log_seeds = getenv("zox_tst_wfc2_depth_compare") != NULL;
     const int runs = wfc2_benchmark_seeds;
@@ -147,6 +147,10 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
         return;
     }
     const wfc_sample samples[] = { { a, shape_size }, { b, detail_size } };
+    const entity pin = find_node_pin(world, node, zox_id(NodeInput), zox_id(PinShape));
+    const entity guide_variable = pin ? zox_get_link(world, pin, VariableLink) : 0;
+    const entity guide = guide_variable ? zox_get_link(world, guide_variable, ValueLink) : 0;
+    const entity reference_shapes[] = { comparison_shape, 0, 0, 0 };
     const ushort rules = zox_getv(node, WfcRules);
     const wfc_sample library[] = { samples[0], samples[0], samples[1] };
     wfc_patches patterns = wfc_patches_learn(library, 3, wfc_patch_size, 0, 1);
@@ -168,6 +172,10 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
             (shape_size.x + detail_size.x + 1) / 2, (shape_size.y + detail_size.y + 1) / 2,
             (shape_size.z + detail_size.z + 1) / 2 };
         const int cells = int3_array_size(size);
+        byte* guide_mask = model_wfc_raster_mask(world, reference_shapes, size);
+        const byte* applied = guide ? guide_mask : NULL;
+        int violations = 0;
+        double guide_overlap = 0;
         byte* grids = calloc(runs, cells);
         byte* copy = malloc(cells);
         int* queue = malloc(cells * sizeof(int));
@@ -189,7 +197,7 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
             byte* out = grids + run * cells;
             wfc_measurement metrics = { 0 };
             const double start = get_time_ms();
-            const byte made = model_wfc_generate_pair(samples[order], samples[!order], out, size, seed, rules, mode, &palette, &metrics);
+            const byte made = model_wfc_generate_pair_masked(samples[order], samples[!order], out, size, seed, rules, mode, &palette, &metrics, applied);
             const double elapsed = get_time_ms() - start;
             ms += elapsed;
             if (log_seeds) {
@@ -207,6 +215,7 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
             }
             int solid = 0, intersect = 0, combined = 0, other_intersect = 0, other_combined = 0;
             int faces = 0, known = 0, boundaries = 0;
+            int guide_intersection = 0, guide_union = 0;
             byte seen[256] = { 0 };
             const wfc_sample result = { out, size };
             int output_counts[256] = { 0 };
@@ -215,6 +224,10 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
             wfc2_score_clusters(&donor_clusters, donor_box, &output_clusters, target_box, &cluster_scores);
             wfc_free_clusters(&output_clusters);
             for (int i = 0; i < cells; i++) {
+                const byte inside = guide_mask && (guide_mask[i] & wfc_prefer_solid);
+                guide_intersection += out[i] && inside;
+                guide_union += out[i] || inside;
+                violations += applied && !wfc_mask_allows(applied[i], out[i]);
                 intersect += out[i] && reference[i];
                 combined += out[i] || reference[i];
                 other_intersect += out[i] && other[i];
@@ -280,6 +293,7 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
             wfc2_measure_components(copy, size, queue, &largest);
             donor_chunk += (double) largest / int_max(solid, 1);
             outside += (double) (solid - intersect) / int_max(solid, 1);
+            guide_overlap += (double) guide_intersection / int_max(guide_union, 1);
             iou += (double) intersect / int_max(combined, 1);
             other_iou += (double) other_intersect / int_max(other_combined, 1);
             retained += (double) found / int_max(colors, 1);
@@ -327,6 +341,9 @@ void zox_tst_measure_wfc2(ecs* world, entity shape, entity detail, entity node) 
         zox_log("[wfc2 clusters] %s retention=%.3f volume=%.3f proportions=%.3f visibility=%.3f placement_error=%.3f",
             mode == wfc2_shaped ? "Shaped" : "Blend", cluster_scores.retained / made, cluster_scores.volume / made,
             cluster_scores.proportions / made, cluster_scores.visibility / made, cluster_scores.placement / made);
+        zox_log("[wfc2 shape mask] %s guide=%i guide_iou=%.4f violations=%i mask_bytes=%i",
+            mode == wfc2_shaped ? "Shaped" : "Blend", guide != 0, guide_overlap / made, violations, applied ? cells : 0);
+        free(guide_mask);
         free(queue);
         free(other);
         free(reference);

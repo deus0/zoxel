@@ -3,6 +3,7 @@
 #include "wfc2_node.c"
 #include "perf_wfc2.c"
 #include "wfc.c"
+#include "shape_constraints.c"
 
 static void zox_tsts_wfc(void) {
     zox_tst_add("model_wfc_node", zox_tst_model_wfc_node_ready, zox_tst_model_wfc_node_check, 30);
@@ -11,6 +12,8 @@ static void zox_tsts_wfc(void) {
     zox_tst_set_setup("model_wfc2_node", NULL, 1);
     zox_tst_add("wfc2_volume", zox_tst_perf_wfc_ready, zox_tst_wfc2_volume_check, 30);
     zox_tst_set_setup("wfc2_volume", NULL, 1);
+    zox_tst_add("wfc_shape_constraints", zox_tst_perf_wfc_ready, zox_tst_wfc_shape_constraints_check, 30);
+    zox_tst_set_setup("wfc_shape_constraints", NULL, 1);
     zox_tst_add("wfc", zox_tst_wfc_ready, zox_tst_wfc_check, 30);
     zox_tst_add("perf_wfc", zox_tst_perf_wfc_ready, zox_tst_perf_wfc_check, 60);
     zox_tst_set_perf("perf_wfc");
