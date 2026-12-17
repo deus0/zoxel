@@ -58,7 +58,7 @@ static void zox_tst_head_matches(ecs* world, entity a, entity b, byte depth) {
 // Compare the two WFC2 modes at the same three seeds, with the source models in the first column.
 static byte zox_tst_chicken_head_views_ready(ecs* world) {
     static entity models[8];
-    static entity reference;
+    static entity reference, library;
     static double began;
     static byte generated;
     static byte depth = 4;
@@ -86,7 +86,7 @@ static byte zox_tst_chicken_head_views_ready(ecs* world) {
         const int authoring_limit = octree_size(nodegraph_max_depth);
         const int authoring_extent = extent_text ? (extent * authoring_limit + limit / 2) / limit :
             int_min(limit, authoring_limit);
-        const entity library = zox_new();
+        library = zox_new();
         zox_set_parent_non_fragment(world, library, main_app);
         spawn_realm_shapes(world, library);
         const byte3 authoring_size = byte3_single(authoring_extent);
@@ -113,8 +113,8 @@ static byte zox_tst_chicken_head_views_ready(ecs* world) {
         }
         zox_tst_head_matches(world, models[0], reference, depth);
         const entity chicken = get_model_vox(world, models[1]);
-        const entity shaped = spawn_blueprint_chicken_head(world, 0, models[0], chicken);
-        const entity blend = spawn_blueprint_chicken_head(world, 0, models[0], chicken);
+        const entity shaped = spawn_blueprint_chicken_head(world, getenv("zox_tst_wfc2_unconstrained") ? 0 : library, models[0], chicken);
+        const entity blend = spawn_blueprint_chicken_head(world, getenv("zox_tst_wfc2_unconstrained") ? 0 : library, models[0], chicken);
         graphs[0] = shaped;
         graphs[1] = blend;
         if (getenv("zox_tst_wfc2_structure_baseline")) {
@@ -124,7 +124,8 @@ static byte zox_tst_chicken_head_views_ready(ecs* world) {
             }
         }
         if (getenv("zox_tst_wfc2_metrics")) {
-            zox_tst_measure_wfc2(world, models[0], chicken, zox_get_link(world, shaped, NodeLink));
+            zox_tst_measure_wfc2(world, models[0], chicken, zox_get_link(world, shaped, NodeLink),
+                child_named(world, library, zox_id(Shape3), "head"));
         }
         const entity mode = find_node_variable(world, blend, "mode");
         zox_setv(mode, ByteValue, wfc2_blend);
