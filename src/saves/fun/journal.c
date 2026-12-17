@@ -177,7 +177,7 @@ static int save_journal_field_order(const void* left, const void* right) {
 }
 
 static byte save_journal_append_batch(
-    ecs* world, entity root, save_tree_buffer* buffer, const save_pending_field* fields, size_t count)
+    ecs* world, entity root, save_tree_buffer* buffer, const save_pending_field* fields, size_t count, byte closing)
 {
     entity member = 0;
     entity base = 0;
@@ -185,7 +185,7 @@ static byte save_journal_append_batch(
     for (size_t i = 0; i < count && ok; i++) {
         const save_pending_field* field = &fields[i];
         if (field->unchanged || (i && !save_journal_field_order(field - 1, field)) ||
-            !save_definition_at_lod(world, root, field->definition)) continue;
+            !save_definition_eligible(world, root, field->definition, closing)) continue;
         if (field->member != member) {
             if (save_tree_owner(world, field->member) != root) continue;
             ok = buffer->length ? save_tree_put_byte(buffer, save_tree_end) :
@@ -199,10 +199,12 @@ static byte save_journal_append_batch(
     return ok && (!buffer->length || save_tree_put_byte(buffer, save_tree_end));
 }
 
-static byte save_journal_write_pending(ecs* world, entity root, FILE* file, save_journal_state* state) {
+static byte save_journal_write_pending(
+    ecs* world, entity root, FILE* file, save_journal_state* state, byte closing)
+{
     save_tree_buffer structure = { 0 }, fields = { 0 };
-    byte ok = save_journal_encode_structure(world, root, &structure, state) &&
-        save_journal_append_batch(world, root, &fields, state->fields, state->count);
+    byte ok = save_journal_encode_structure(world, root, &structure, state, closing) &&
+        save_journal_append_batch(world, root, &fields, state->fields, state->count, closing);
     if (ok && structure.length && fields.length) {
         save_tree_buffer combined = { 0 };
         ok = save_tree_patch_header(&combined, save_tree_patch_transaction) &&
@@ -221,7 +223,9 @@ static byte save_journal_write_pending(ecs* world, entity root, FILE* file, save
     return ok;
 }
 
-static byte save_journal_flush(ecs* world, entity root, FILE* file, save_journal_state* state) {
+static byte save_journal_flush_detail(
+    ecs* world, entity root, FILE* file, save_journal_state* state, byte closing)
+{
     if (!file || !state || state->overflow) return 0;
     if (state->failed) {
         clearerr(file);
@@ -229,9 +233,9 @@ static byte save_journal_flush(ecs* world, entity root, FILE* file, save_journal
     }
     const size_t count = state->count;
     if (count > 1) qsort(state->fields, count, sizeof(*state->fields), save_journal_field_order);
-    const byte written = state->committed ? save_journal_compare(world, root, file, state) &&
-        save_journal_write_pending(world, root, file, state) :
-        save_tree_write(world, root, file);
+    const byte written = state->committed ? save_journal_compare(world, root, file, state, closing) &&
+        save_journal_write_pending(world, root, file, state, closing) :
+        save_tree_write_detail(world, root, file, closing);
     const long end = written ? ftell(file) : -1;
     if (end < state->committed || (end > state->committed && !save_tree_sync(file))) {
         state->failed = 1;
@@ -244,11 +248,54 @@ static byte save_journal_flush(ecs* world, entity root, FILE* file, save_journal
     for (size_t i = 0; i < state->count; i++) {
         const save_pending_field field = state->fields[i];
         if (i && i < count && !save_journal_field_order(&state->fields[i - 1], &field)) continue;
-        if (i >= count || (save_tree_owner(world, field.member) == root && zox_alive(field.definition) &&
+        if (i >= count || (!closing && save_tree_owner(world, field.member) == root && zox_alive(field.definition) &&
             zox_has(field.definition, Saved) && !save_definition_at_lod(world, root, field.definition))) {
             state->fields[pending++] = field;
         }
     }
     state->count = pending;
     return 1;
+}
+
+static byte save_journal_flush(ecs* world, entity root, FILE* file, save_journal_state* state) {
+    return save_journal_flush_detail(world, root, file, state, 0);
+}
+
+static byte save_journal_finish(ecs* world, entity root) {
+    const SaveJournal* journal = zox_get(root, SaveJournal);
+    const FileLink* file = zox_get(root, FileLink);
+    return journal && file && save_journal_flush_detail(world, root, file->value, journal->value, 1);
+}
+
+static byte save_journal_finish_roots(ecs* world, entity subtree) {
+    byte saved = 1;
+    iter journals = zox_each(world, SaveJournal);
+    while (zox_each_next(journals)) {
+        for (int i = 0; i < journals.count; i++) {
+            const entity root = journals.entities[i];
+            if (subtree) {
+                entity ancestor = root;
+                while (ancestor && ancestor != subtree) ancestor = zox_get_parent(world, ancestor);
+                if (!ancestor) continue;
+            }
+            if (!save_journal_finish(world, root)) {
+                zox_logw("Could not flush journal for Saver %llu", (unsigned long long) root);
+                saved = 0;
+            }
+        }
+    }
+    return saved;
+}
+
+// On failure the caller retains the live tree and its pending changes.
+byte save_journal_unload(ecs* world, entity root) {
+    if (!root || !zox_world_writable(world) || save_tree_owner(world, root) != root ||
+        !zox_has(root, SaveJournal) || !save_journal_finish_roots(world, root)) return 0;
+    zox_delete(root);
+    return 1;
+}
+
+// Called before world destruction, while all components are still accessible.
+byte save_journal_shutdown(ecs* world) {
+    return zox_world_writable(world) && save_journal_finish_roots(world, 0);
 }

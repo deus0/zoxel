@@ -88,11 +88,15 @@ static byte save_tree_encode(
 }
 
 // Writes one complete initial tree transaction to an exclusively owned stream.
-byte save_tree_write(ecs* world, entity root, FILE* file) {
+static byte save_tree_write_detail(ecs* world, entity root, FILE* file, byte all_detail) {
     if (!file || !root || save_tree_owner(world, root) != root) return 0;
     save_tree_buffer buffer = { 0 };
-    const byte written = save_tree_encode(world, &buffer, root, root, 0, 0, 0) &&
+    const byte written = save_tree_encode(world, &buffer, root, root, 0, 0, all_detail) &&
         save_frame_write(file, buffer.data, buffer.length);
     free(buffer.data);
     return written;
+}
+
+byte save_tree_write(ecs* world, entity root, FILE* file) {
+    return save_tree_write_detail(world, root, file, 0);
 }

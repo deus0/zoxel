@@ -197,13 +197,16 @@ static byte save_journal_compare_patch(ecs* world, save_tree_cursor cursor, save
         save_journal_compare_members(world, cursor, comparison, *kind);
 }
 
-static byte save_journal_compare(ecs* world, entity root, FILE* file, save_journal_state* state) {
+static byte save_journal_compare(
+    ecs* world, entity root, FILE* file, save_journal_state* state, byte closing)
+{
     byte compare = 0;
     size_t link_count = 0;
     for (size_t i = 0; i < state->count; i++) {
         save_pending_field* field = &state->fields[i];
         field->unchanged = 0;
-        if (!zox_alive(field->member) || !save_definition_at_lod(world, root, field->definition)) continue;
+        if (!zox_alive(field->member) ||
+            !save_definition_eligible(world, root, field->definition, closing)) continue;
         compare = 1;
         link_count += zox_has(field->definition, SavedLink);
     }
@@ -216,7 +219,8 @@ static byte save_journal_compare(ecs* world, entity root, FILE* file, save_journ
         ok = comparison.links != NULL;
         for (size_t i = 0; i < state->count && ok; i++) {
             const save_pending_field* field = &state->fields[i];
-            if (!zox_alive(field->member) || !save_definition_at_lod(world, root, field->definition) ||
+            if (!zox_alive(field->member) ||
+                !save_definition_eligible(world, root, field->definition, closing) ||
                 !zox_has(field->definition, SavedLink)) continue;
             save_journal_link_match* match = &comparison.links[comparison.link_count++];
             match->field = i;

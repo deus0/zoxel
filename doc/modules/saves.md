@@ -202,6 +202,12 @@ between journals commits separately in each file.
 
 The direct snapshot and append APIs still require the caller to own the stream.
 
+Use `save_journal_unload` to destroy a managed Saver and its descendants. It flushes
+the root and any nested managed Savers while the tree is still live, including pending
+fields held back by Save LOD. A failed flush leaves the tree available for retry.
+`save_journal_shutdown` drains all managed journals before engine teardown, and a
+shutdown failure is reported in the process exit status.
+
 ### Stress fixture
 
 Run `zox_cores=4 zox_save_stress_count=100000 bash bsh/tst.sh stress --module saves`. The

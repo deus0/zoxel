@@ -94,7 +94,7 @@ static byte save_journal_redundant_branch(
 }
 
 static byte save_journal_encode_structure(
-    ecs* world, entity root, save_tree_buffer* buffer, save_journal_state* state)
+    ecs* world, entity root, save_tree_buffer* buffer, save_journal_state* state, byte closing)
 {
     save_pending_branch* pending = state->branches;
     const size_t count = state->branch_count;
@@ -141,7 +141,7 @@ static byte save_journal_encode_structure(
                 save_tree_put_id(buffer, change->id) && save_tree_put_id(buffer, parent);
         } else {
             ok = save_tree_put_byte(buffer, save_tree_structure_add) &&
-                save_tree_encode_node(world, buffer, root, change->member, change->id, parent, 0);
+                save_tree_encode_node(world, buffer, root, change->member, change->id, parent, closing);
             // The new node already carries its eligible fields.
             for (size_t j = save_journal_first_field(comparison, change->id);
                 j < comparison.count && comparison.fields[j].id == change->id; j++) {

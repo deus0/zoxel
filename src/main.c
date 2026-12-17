@@ -93,6 +93,7 @@ int main(int argc, char* argv[]) {
     zox_logv("Running Main Loop [%s]", game_name);
     main_loop(world);
     zox_logv("Ended Main Loop [%s]", game_name);
+    if (!save_journal_shutdown(world)) zox_exit_code = EXIT_FAILURE;
     zox_tst_main_ended();
 #ifdef zox_xr
     SDL_Quit();
