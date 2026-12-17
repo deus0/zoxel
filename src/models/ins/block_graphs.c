@@ -24,6 +24,9 @@ entity block_graph_crate = 0;
 entity block_graph_anvil = 0;
 entity block_graph_hay_bale = 0;
 entity block_graph_woodpile = 0;
+entity block_graph_flower_box = 0;
+entity block_graph_lantern_post = 0;
+entity block_graph_beehive = 0;
 entity block_graph_stairs = 0;
 entity block_graph_window = 0;
 entity block_graph_stone = 0;
@@ -491,6 +494,66 @@ entity spawn_block_graph_woodpile(ecs* world) {
     return spawn_model_graph(world, 0, "block woodpile", first);
 }
 
+// a block: a wooden trough (its Color) on the one under it, soil in it, four flowers: a stem, a head on it
+entity spawn_block_graph_flower_box(ecs* world) {
+    entity last = 0;
+    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    block_graph_swatch(world, &last, (color) { 92, 64, 40, 255 }, 0);    // the soil's dark brown
+    block_graph_swatch(world, &last, (color) { 86, 160, 64, 255 }, 0);   // the stems' green
+    block_graph_swatch(world, &last, (color) { 215, 115, 160, 255 }, 0); // the petals' pink
+    // the trough, its wood the block's color
+    block_graph_box(world, &last, 1, (byte3) { 0, 0, 4 }, (byte3) { 16, 6, 8 }, flowerbox_wood);
+    block_graph_box(world, &last, 1, (byte3) { 1, 5, 5 }, (byte3) { 14, 1, 6 }, flowerbox_soil);
+    // the four flowers: a stem, a head on it
+    const byte stems[] = { 2, 6, 10, 13 };
+    for (byte i = 0; i < 4; i++) {
+        const byte x = stems[i];
+        block_graph_box(world, &last, 1, (byte3) { x, 6, 7 }, (byte3) { 1, 4, 1 }, flowerbox_leaf);
+        block_graph_box(world, &last, 1, (byte3) { x - 1, 10, 6 }, (byte3) { 3, 2, 3 }, flowerbox_petal);
+    }
+    block_graph_node(world, &last, zox_id(ModelEndNode));
+    return spawn_model_graph(world, 0, "block flower box", first);
+}
+
+// a block: a wooden post (its Color) on the one under it, a glowing glass lantern on it, a metal cap on top
+entity spawn_block_graph_lantern_post(ecs* world) {
+    entity last = 0;
+    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    block_graph_swatch(world, &last, (color) { 70, 70, 75, 255 }, 0);     // the metal's dark grey
+    block_graph_swatch(world, &last, (color) { 255, 226, 150, 255 }, 255); // the glass's warm yellow glow
+    // the post, its wood the block's color
+    block_graph_box(world, &last, 1, (byte3) { 7, 0, 7 }, (byte3) { 2, 12, 2 }, lantern_post);
+    // the lantern: its glass, a metal bar at each of its corners
+    block_graph_box(world, &last, 1, (byte3) { 5, 12, 5 }, (byte3) { 6, 3, 6 }, lantern_glow);
+    for (byte i = 0; i < 4; i++) {
+        block_graph_box(world, &last, 1, (byte3) { i & 1 ? 10 : 5, 12, i & 2 ? 10 : 5 }, (byte3) { 1, 3, 1 }, lantern_metal);
+    }
+    block_graph_box(world, &last, 1, (byte3) { 5, 15, 5 }, (byte3) { 6, 1, 6 }, lantern_metal);
+    block_graph_node(world, &last, zox_id(ModelEndNode));
+    return spawn_model_graph(world, 0, "block lantern post", first);
+}
+
+// a block: a wooden stand (its Color), three stacked boxes, dark lines between them, a roof, an entrance slot
+entity spawn_block_graph_beehive(ecs* world) {
+    entity last = 0;
+    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    block_graph_swatch(world, &last, (color) { 245, 226, 130, 255 }, 0); // the boxes' pale yellow
+    block_graph_swatch(world, &last, (color) { 25, 22, 18, 255 }, 0);    // the entrance's near black
+    // the stand, its wood the block's color
+    block_graph_box(world, &last, 1, (byte3) { 3, 0, 3 }, (byte3) { 10, 3, 10 }, hive_wood);
+    // the three boxes, a darker line between each pair
+    block_graph_box(world, &last, 1, (byte3) { 2, 3, 2 }, (byte3) { 12, 4, 12 }, hive_box);
+    block_graph_box(world, &last, 1, (byte3) { 2, 7, 2 }, (byte3) { 12, 4, 12 }, hive_box);
+    block_graph_box(world, &last, 1, (byte3) { 2, 11, 2 }, (byte3) { 12, 3, 12 }, hive_box);
+    block_graph_box(world, &last, 1, (byte3) { 2, 6, 2 }, (byte3) { 12, 1, 12 }, hive_wood);
+    block_graph_box(world, &last, 1, (byte3) { 2, 10, 2 }, (byte3) { 12, 1, 12 }, hive_wood);
+    // the roof over it all, the entrance slot at its front
+    block_graph_box(world, &last, 1, (byte3) { 1, 14, 1 }, (byte3) { 14, 2, 14 }, hive_wood);
+    block_graph_box(world, &last, 1, (byte3) { 6, 3, 1 }, (byte3) { 4, 1, 1 }, hive_dark);
+    block_graph_node(world, &last, zox_id(ModelEndNode));
+    return spawn_model_graph(world, 0, "block beehive", first);
+}
+
 // a block: its low step over its front half (+z), its high step over its back half, their edges dark
 entity spawn_block_graph_stairs(ecs* world) {
     entity last = 0;
@@ -546,6 +609,9 @@ void spawn_block_graphs(ecs* world) {
     block_graph_anvil = spawn_block_graph_anvil(world);
     block_graph_hay_bale = spawn_block_graph_hay_bale(world);
     block_graph_woodpile = spawn_block_graph_woodpile(world);
+    block_graph_flower_box = spawn_block_graph_flower_box(world);
+    block_graph_lantern_post = spawn_block_graph_lantern_post(world);
+    block_graph_beehive = spawn_block_graph_beehive(world);
     block_graph_stairs = spawn_block_graph_stairs(world);
     block_graph_window = spawn_block_graph_window(world);
 }

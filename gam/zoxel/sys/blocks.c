@@ -336,6 +336,12 @@ void blocks_realm_spawn_system(iter* it) {
                 vary_color(realm_color(world, e, (theme_pick) theme_pick_sand), block_seed + 9, 0.3f), zox_id(BlockHayBale));
             spawn_home_block(world, e, block_seed + 10, "woodpile", block_graph_woodpile,
                 vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 10, 0.5f), zox_id(BlockWoodpile));
+            spawn_home_block(world, e, block_seed + 11, "flower box", block_graph_flower_box,
+                vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 11, 0.5f), zox_id(BlockFlowerBox));
+            spawn_home_block(world, e, block_seed + 12, "lantern post", block_graph_lantern_post,
+                vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 12, 0.5f), zox_id(BlockLanternPost));
+            spawn_home_block(world, e, block_seed + 13, "beehive", block_graph_beehive,
+                vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed + 13, 0.5f), zox_id(BlockBeehive));
         }
         zox_add(e, BlocksDirty);
         if (dbg_log) {

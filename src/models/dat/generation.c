@@ -28,6 +28,16 @@ const float fracture_dark_multiplier = 0.6f; // a palette's dark: its colour tim
 #define hay_twine 2
 #define woodpile_bark 1
 #define woodpile_end 2
+#define flowerbox_wood 1
+#define flowerbox_soil 2
+#define flowerbox_leaf 3
+#define flowerbox_petal 4
+#define lantern_post 1
+#define lantern_metal 2
+#define lantern_glow 3
+#define hive_wood 1
+#define hive_box 2
+#define hive_dark 3
 #define chest_wood 1
 #define chest_lid_y 9               // u: a chest's lid from here up, its body under (its mask, chest_mask_part)
 #define chest_part_body 1
