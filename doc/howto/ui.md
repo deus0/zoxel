@@ -19,8 +19,9 @@ window on the screen, or a 3D one ahead of the player when `zox_huds3D` is on (X
 
 ## When a row doesn't fit
 
-- In a 3D window, nothing to do: a row wider than the window is cut to it and its text's font shrinks until the whole
-  label fits (`list_rows_fit_width`). The row keeps its height.
+- In a 3D window, nothing to do: a row wider than the window is cut to it, and every row's text (a button's label, a
+  slider's name and value) shrinks its font until the whole label fits inside its own row, clear of its bevelled ends
+  (`list_rows_fit_width`). A row keeps its height; a slider's text refits as its value changes.
 - Keep labels short anyway: a shrunk label is harder to read in a headset.
 - For your own text in a fixed width (a title, a field), add `TextFit` with `TextFitFontSize` (its full size) and
   `TextFitWidth` (the room): `text_fit_system` shrinks it.

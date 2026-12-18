@@ -16,4 +16,5 @@
 
 - a 2D floating window grows to fit its widest row; resized, it never gets narrower than its rows
 - a 3D window (XR's menus, ahead of the player) keeps the size it spawned at: grown, the options filled a headset's
-  view; a row wider than it shrinks its text so the whole label fits (until windows can be resized in VR)
+  view; a row wider than it is cut to it, and every row's text (a label, a slider's value) shrinks to fit inside its
+  row (until windows can be resized in VR)

@@ -91,8 +91,9 @@ the same spawn functions as 2D ones, so a window's code is written once (2026-11
 - Data systems don't care: grids lay out by `LayoutPosition` (layout3 reads it as layout2 does), icons get textures
   through `TextureData`, items, stats, quests, the map all fill their 3D twins unchanged.
 - A 3D window keeps its spawn size (`window_fixed`, windows/sys/layout.c): the layout doesn't grow it to its rows, its
-  grid or its header (2D floating windows still grow); a list row wider than it is cut to the room and its text's font
-  shrunk to fit (`list_rows_fit_width`, elements2/fun/list.c, with `TextFit`). huds caps a menu's size in metres as it
+  grid or its header (2D floating windows still grow); a list row wider than it is cut to the room, and every row's
+  text fits inside its own row, its glyphs a quarter of the row's height clear of each bevelled end, its padding
+  counting (`list_rows_fit_width`, elements2/fun/list.c, with `TextFit`: a slider's text refits as its value changes). huds caps a menu's size in metres as it
   spawns (`huds3_window_pose`). Test: `window_rows_fit3`.
 - Per parent, so a normal game's 2D windows stay 2D beside its 3D labels; a window spawned into a 3D parent without
   `zox_huds3D` isn't supported yet (it would need a 3D element root, not a canvas3).
