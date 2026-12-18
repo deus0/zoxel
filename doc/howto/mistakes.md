@@ -206,3 +206,11 @@ The About tab's Discord button needed to open a link. Three tries before the pla
 The plain fix: the click event's callback calls `zox_app_open_url(url)`, an apps function each platform defines
 (sdl opens it, headless and glut do nothing), as `zox_set_app_fullscreen` is. Use what the codebase already does for
 the same kind of thing before inventing a mechanism; a component and observer are for state, not one off calls.
+
+## XR changing game logic, not setting defaults, 2026-12-18
+
+XR's startup set `character_spawn_rate_max = 2` beside its graphics defaults, halving the npcs every chunk spawns on a
+headset. On the Quest no villagers were met in town, none on the map, and it read as a spawning bug. A platform's code
+sets its settings' defaults (graphics, lod, comfort) where the player can see and change them, nothing else; it
+never changes how a game system behaves. The world's content is the same on every platform; if a headset can't keep
+up, that's a setting the player picks (Npc Spawn), or a performance fix, not a quiet platform override.

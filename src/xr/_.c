@@ -47,7 +47,6 @@ static inline void xr_lower_graphics_defaults(ecs* world) {
     terrain_lod_far = xr_terrain_far;
     render_distance_y = 2;
     zox_grass_animation = 0;
-    character_spawn_rate_max = 2;
 }
 
 #ifdef zox_tests

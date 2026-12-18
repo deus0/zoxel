@@ -21,7 +21,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
        passes); check on the headset which path opened two (the direct ActiveState writes only sync toggles)
 9. [x] [xr] the action bar kept in the game menu (06f15ac45, tst xr_menus_actionbar)
 10. [ ] [xr] debug hands with fingers on the menu (in work)
-11. [ ] [xr] no villagers met in town at night, none on the map: xr halves npc spawning (src/xr/_.c
+11. [x] [xr] no villagers met in town at night, none on the map: xr halves npc spawning (src/xr/_.c
         character_spawn_rate_max)
 12. [ ] [xr] the black screen seen once on the headset: reproduce, or close it if it doesn't come back
 
