@@ -22,7 +22,8 @@ void zox_tsts_zoxel_actions(ecs* world) {
     zox_tst_add("mirror_hat", zox_tst_mirror_hat_ready, zox_tst_mirror_hat_check, 60);
     zox_tst_set_setup("mirror_hat", zox_tst_void_setup, 1);
     static const char* app_tests[] = {
-        "bone_rebuild", "castbar", "drink_swing", "eat_swing", "held_block", "held_item", "held_view", "mirror_hat",
+        "bone_rebuild", "castbar", "drink_swing", "eat_swing", "held_block", "held_item", "held_sword", "held_view",
+        "mirror_hat",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);

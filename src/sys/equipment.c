@@ -143,12 +143,17 @@ entity spawn_realm_shoes(ecs* world, entity realm, const char* name, lint seed_s
     return shoes;
 }
 
+// a metal's trim (a plate's rims, a sword's guard): its colour darker
+static inline color ore_trim_color(color metal) {
+    return color_multiply_float(metal, 0.6f);
+}
+
 // a plate piece of a set: its blueprint (spawn_blueprint_plate) a size over its part, named "<metal> <piece>"
-static inline entity spawn_realm_plate(ecs* world, entity realm, lint seed, const char* metal, const char* piece,
+static inline entity spawn_realm_plate(ecs* world, entity realm, lint seed, entity ore, const char* piece,
     byte slot_type, byte3 size, byte bevel, byte rims, color colour, color trim)
 {
     char name[64];
-    snprintf(name, sizeof(name), "%s %s", metal, piece);
+    ore_thing_name(world, ore, piece, name, sizeof(name));
     const entity blueprint = spawn_blueprint_plate(world, size, bevel, rims, nodegraph_max_depth, colour, trim);
     return spawn_realm_gear(world, realm, seed, name, slot_type, blueprint);
 }
@@ -156,13 +161,8 @@ static inline entity spawn_realm_plate(ecs* world, entity realm, lint seed, cons
 // a plate armour set (doc/design/items.md) of an ore's metal: a piece a slot, fitted to the part it covers (a margin
 //  round its blueprint size), the ore's colour, its trim darker; any ore makes the same set
 void spawn_realm_plate_set(ecs* world, entity realm, entity ore, lint seed) {
-    char metal[48];
-    snprintf(metal, sizeof(metal), "%s", zox_getv(ore, ZoxName));
-    for (char* c = metal; *c; c++) {
-        *c = (char) tolower(*c);    // data names lowercase (names/fun/names.c)
-    }
     const color colour = zox_getv(ore, Color);
-    const color trim = color_multiply_float(colour, 0.6f);
+    const color trim = ore_trim_color(colour);
     const byte m = 2;   // a voxel's gap each side
     const byte3 head = body_part_voxels(player_head_scale, 1);
     const byte3 chest = body_part_voxels(player_chest_scale, 0);
@@ -173,18 +173,42 @@ void spawn_realm_plate_set(ecs* world, entity realm, entity ore, lint seed) {
     // the helm a dome down over the head's top as far as a hat sits, the gauntlets up over the wrists, the greaves
     //  two thirds up the shins, the sabatons a voxel over the feet
     const byte helm_y = body_to_gear_blueprint(zoxel_hat_offset()) + 3;
-    spawn_realm_plate(world, realm, seed, metal, "helm", zox_slot_hat,
+    spawn_realm_plate(world, realm, seed, ore, "helm", zox_slot_hat,
         (byte3) { head.x + m, helm_y, head.z + m }, 2, 1, colour, trim);
-    spawn_realm_plate(world, realm, seed + 1, metal, "cuirass", zox_slot_armour,
+    spawn_realm_plate(world, realm, seed + 1, ore, "cuirass", zox_slot_armour,
         (byte3) { chest.x + m, chest.y, chest.z + m }, 2, 3, colour, trim);
-    spawn_realm_plate(world, realm, seed + 2, metal, "pauldron", zox_slot_shoulder_guard,
+    spawn_realm_plate(world, realm, seed + 2, ore, "pauldron", zox_slot_shoulder_guard,
         (byte3) { shoulder.x + m, shoulder.y + 1, shoulder.z + m }, 2, 1, colour, trim);
-    spawn_realm_plate(world, realm, seed + 3, metal, "gauntlet", zox_slot_gloves,
+    spawn_realm_plate(world, realm, seed + 3, ore, "gauntlet", zox_slot_gloves,
         (byte3) { hand.x + m, hand.y + 2, hand.z + m }, 1, 2, colour, trim);
-    spawn_realm_plate(world, realm, seed + 4, metal, "greave", zox_slot_leg_guard,
+    spawn_realm_plate(world, realm, seed + 4, ore, "greave", zox_slot_leg_guard,
         (byte3) { calf.x + m, (2 * calf.y) / 3, calf.z + m }, 1, 3, colour, trim);
-    spawn_realm_plate(world, realm, seed + 5, metal, "sabaton", zox_slot_shoes,
+    spawn_realm_plate(world, realm, seed + 5, ore, "sabaton", zox_slot_shoes,
         (byte3) { foot.x + m, foot.y + 1, foot.z + m }, 1, 1, colour, trim);
+}
+
+// a sword of each of the realm's ores (doc/design/items.md Swords), "<ore> sword": its blade the ore's colour, its
+//  guard and pommel its trim, its grip the realm's wood; held in the hand from the action bar like any item
+void spawn_realm_swords(ecs* world, entity realm, lint seed) {
+    const color grip = realm_color(world, realm, (theme_pick) theme_pick_wood);
+    const byte depth = block_model_depth();
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity ore = it.entities[i];
+            if (!zox_has(ore, BlockOre)) {
+                continue;
+            }
+            char name[48];
+            ore_thing_name(world, ore, "sword", name, sizeof(name));
+            const color metal = zox_getv(ore, Color);
+            // a blade 20 long, 4 wide, a guard 10 across, a grip 6 long (in the graph's 32)
+            const entity graph = spawn_model_nodegraph_sword(world, realm, 20, 4, 10, 6, metal, ore_trim_color(metal),
+                grip);
+            const entity model = spawn_blueprint_models(world, realm, graph, seed + i, name, depth, 1).y;
+            zox_add(spawn_item_model(world, prefab_item, realm, name, model, depth), Sword);
+        }
+    }
 }
 
 // The head item is registered on the previous realm step with the body parts.
@@ -263,6 +287,7 @@ void equips_realm_spawn_system(iter* it) {
         if (realm_coin_ores(world, e, &ore, 1)) {
             spawn_realm_plate_set(world, e, ore, zox_getv(e, Seed) * 9431);
         }
+        spawn_realm_swords(world, e, zox_getv(e, Seed) * 7121);
         zox_logv("Realm [bodys] [X] spawned.");
     }
     zox_sys_on_end();
