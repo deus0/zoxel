@@ -9,14 +9,19 @@ void save_journal_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(FileLink);
     zox_sys_in(SaveJournal);
+    zox_sys_budget(journal, zox_disable_process_skips ? 1000000 : 8);
     for (int i = 0; i < it->count; i++) {
+        if (zox_sys_budget_spent(journal)) break;
         zox_sys_e();
         zox_sys_i(FileLink, file);
         zox_sys_i(SaveJournal, journal);
 #ifdef zox_tests
         if (journal->value) journal->value->worker = zox_stage_index(world);
 #endif
-        if (save_journal_flush(world, e, file->value, journal->value)) {
+        zox_sys_budget_start(journal);
+        const byte written = save_journal_flush(world, e, file->value, journal->value);
+        zox_sys_budget_end(journal);
+        if (written) {
             zox_remove(e, SaveDirty);
         }
         zox_remove(e, Saving);

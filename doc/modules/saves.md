@@ -93,17 +93,18 @@ sections  zero or more, until the file ends:
 A raw `SaveDataCharacter`: position (3 floats) and euler rotation (3 floats), rounded to 0.01
 (src/characters/characters3/sys/saving.c). Items, stats and quests aren't saved yet (next.md).
 
-## Scalar component serialization
+## Component serialization
 
 After defining a component, opt in with `zox_add(zox_id(Component), Saved)`. `save_component` copies its value
 into a caller-owned buffer and returns the byte count, or zero if it cannot write it. `load_component` takes
 the component ID and a buffer of exactly that size. It can add the component to an existing entity or update
 its value, and returns zero on invalid input.
 
-Supported registrations are `byte`, `sbyte`, `ushort`, `int`, `uint`, `lint`, `ulong`, `float` and
-`double`. Payloads use native byte order and representation, carry no component ID, and require a matching
-type and ABI. Validation covers IDs, eligibility and buffer lengths. Interpretation of scalar values belongs
-to the caller. The gameplay save files continue to use the formats above.
+Supported registrations include the fixed-width numeric types and their vectors, float
+rotations and matrices, colors, and fixed strings. The caller-owned buffer APIs use
+native representation. Validation covers IDs, eligibility and buffer lengths. Runtime
+entity handles are represented by saved relationships. The gameplay save files continue
+to use the formats above.
 
 Saves marks Core's 64-bit `ID` for scalar serialization. An unassigned ID is omitted. Loading an ID restores
 it only when it is nonzero, the target has no conflicting identity, and no other live entity owns it.
@@ -147,8 +148,10 @@ the record encoding. Legacy value records carry a width but cannot distinguish d
 with the same width. External link targets must already exist or be present in the same managed load
 group. Failed replay deletes the partially
 recreated tree. This snapshot format supports a single prefab base per entity, up to 256 tree
-levels and 255 bytes per qualified path. Scalar payloads retain the native representation described
-above.
+levels and 255 bytes per qualified path. New value records carry a base-type code and
+a 32-bit length. Numeric lanes use little-endian encoding, and fixed strings preserve
+their registered bytes. Older native scalar records remain readable on a matching ABI.
+Builds that predate typed records cannot replay new snapshots.
 
 ## Incremental tree records
 
@@ -188,6 +191,9 @@ operations are observed automatically. A direct component write must also notify
 the component changed.
 
 The save phase stages dirty roots as `Saving`, then independent workers write their journals.
+Each worker starts more journal flushes while its elapsed save work for the frame is below
+8 ms. Skipped roots retain their pending changes. A transaction already in progress
+finishes atomically, so a large journal or slow disk sync can exceed the budget.
 Each root packs its eligible dirty fields into one checksummed frame per flush.
 The writer compares notified scalar values, tags, and relationship targets against
 the committed stream. Restoring a field to its committed state before the flush
@@ -262,6 +268,33 @@ across the three cycles, and the slowest individual flush took 22.85 ms.
 Using buffered journal streams reduced the mean unchanged flush at 256 updates from
 0.56 ms to 0.27 ms across three runs. Unchanged flushes read and compare the journal
 without appending or syncing, which isolates scan cost from disk synchronization.
+
+Goal 3.5 Linux debug runs, in milliseconds. Snapshot and replay columns show the
+Goal 3 committed-value baseline followed by the portable, budgeted result. The
+four-stage million-child row uses a repeat run without concurrent builds.
+
+| Children | Stages | Snapshot | Goal 3 full flush | Goal 3.5 flush at 0% / 1% / 10% / 100% | Replay | Peak RSS (MiB) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1,000 | 1 | 174 → 209 | 171 | 0.1 / 62.1 / 182.5 / 200.5 | 19 → 16 | 10.8 |
+| 1,000 | 4 | 86 → 73 | 70 | 0.1 / 18.5 / 49.0 / 65.9 | 22 → 16 | 10.7 |
+| 10,000 | 1 | 342 → 309 | 294 | 0.1 / 168.3 / 163.6 / 238.9 | 181 → 142 | 12.1 |
+| 10,000 | 4 | 141 → 109 | 122 | 0.1 / 41.4 / 47.7 / 73.9 | 178 → 143 | 11.7 |
+| 100,000 | 1 | 1,500 → 1,438 | 1,057 | 0.1 / 191.6 / 257.4 / 903.9 | 2,380 → 1,699 | 21.0 |
+| 100,000 | 4 | 430 → 638 | 326 | 0.2 / 73.5 / 117.4 / 379.3 | 2,379 → 1,701 | 22.0 |
+| 1,000,000 | 1 | 12,560 → 13,125 | 9,189 | 0.1 / 453.6 / 1,147.0 / 7,638.8 | 83,308 → 46,071 | 106.2 |
+| 1,000,000 | 4 | 3,492 → 5,509 | 2,548 | 0.2 / 200.5 / 487.3 / 3,197.0 | 83,256 → 44,850 | 114.4 |
+
+In the final four-stage million-child run, fully dirty flushes wrote 37.0 MB at
+11.04 MiB/s. Main-thread notifications took 2.81 seconds, total journal size was
+87.1 MB, and time spent synchronizing files across workers summed to 303 ms. The
+largest observed interval between save ticks was 405 ms. The budget applies between
+journals and one large atomic transaction can still dominate a frame. Typed value
+records add four bytes per value, and the final journals grew from 78.6 to 87.1 MB.
+
+An opt-out comparison uses `zox_save_stress_unbudgeted=1` with the stress fixture.
+At 1,000 children and four stages, one fully dirty run observed a worst tick of
+11 ms with the budget and 98 ms with it disabled. Aggregate synchronization time
+also differed between those runs. These are filesystem-dependent wall-clock results.
 
 ## Sizes
 

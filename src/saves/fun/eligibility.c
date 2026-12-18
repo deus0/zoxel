@@ -10,6 +10,11 @@ entity save_tree_owner(ecs* world, entity target) {
     return 0;
 }
 
+static byte save_detail_level(ecs* world, entity target) {
+    const SaveLod* detail = zox_get(target, SaveLod);
+    return detail ? detail->value : 0;
+}
+
 // A Saver's detail level is compared with the saved definition's minimum detail level.
 // A component outside the current level is omitted from updates, not treated as removed.
 static byte save_definition_eligible(ecs* world, entity root, entity definition, byte all_detail) {
@@ -17,8 +22,7 @@ static byte save_definition_eligible(ecs* world, entity root, entity definition,
     if (all_detail) return 1;
     const SaveLod* minimum = zox_get(definition, SaveLod);
     if (!minimum || !minimum->value) return 1;
-    const SaveLod* detail = zox_get(root, SaveLod);
-    return detail && detail->value >= minimum->value;
+    return save_detail_level(world, root) >= minimum->value;
 }
 
 byte save_definition_at_lod(ecs* world, entity root, entity definition) {

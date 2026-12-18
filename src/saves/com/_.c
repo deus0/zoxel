@@ -54,6 +54,8 @@ typedef struct {
     byte overflow;
 #ifdef zox_tests
     int worker;
+    double sync_ms;
+    byte fail_field_growth;
 #endif
 } save_journal_state;
 

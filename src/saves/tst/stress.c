@@ -12,6 +12,9 @@ static uint save_stress_phase;
 static ulong save_stress_bytes;
 static double save_stress_start;
 static double save_stress_notify_ms;
+static double save_stress_tick;
+static double save_stress_worst_frame;
+static double save_stress_sync_ms;
 
 static const char* save_stress_path(uint index) {
     char filename[48];
@@ -37,6 +40,8 @@ static byte zox_tst_save_journal_stress_ready(ecs* world) {
             return 1;
         }
         save_stress_count = (uint) requested;
+        const char* unbudgeted = getenv("zox_save_stress_unbudgeted");
+        if (unbudgeted && !strcmp(unbudgeted, "1")) zox_disable_process_skips = 1;
         save_stress_members = malloc(save_stress_count * sizeof(*save_stress_members));
         if (!save_stress_members) {
             zox_tst_check(0, "could not allocate the save stress fixture");
@@ -57,6 +62,7 @@ static byte zox_tst_save_journal_stress_ready(ecs* world) {
             zox_setv(child, SaveTestInt, (int) i);
         }
         save_stress_start = get_time_ms();
+        save_stress_tick = save_stress_start;
         for (uint i = 0; i < save_stress_roots; i++) {
             const char* path = save_stress_path(i);
             remove(path);
@@ -68,12 +74,21 @@ static byte zox_tst_save_journal_stress_ready(ecs* world) {
         return 0;
     }
 
+    const double now = get_time_ms();
+    const double tick = now - save_stress_tick;
+    if (tick > save_stress_worst_frame) save_stress_worst_frame = tick;
+    save_stress_tick = now;
     ulong bytes = 0;
+    double sync = 0;
     for (uint i = 0; i < save_stress_roots; i++) {
         const entity root = save_stress_owners[i];
         if (zox_has(root, SaveDirty)) return 0;
-        bytes += (ulong) zox_getv(root, SaveJournal)->committed;
+        const save_journal_state* state = zox_getv(root, SaveJournal);
+        bytes += (ulong) state->committed;
+        sync += state->sync_ms;
     }
+    zox_log("[metric] save stress phase=%u worst_tick_ms=%.3f worker_sync_ms=%.3f",
+        save_stress_phase, save_stress_worst_frame, sync - save_stress_sync_ms);
     const double elapsed = get_time_ms() - save_stress_start;
     if (save_stress_phase == 1) {
         zox_log("[metric] save stress count=%u stages=%d initial_ms=%.3f bytes=%llu peak_kib=%ld",
@@ -99,6 +114,9 @@ static byte zox_tst_save_journal_stress_ready(ecs* world) {
         zox_setv(save_stress_members[index], SaveTestInt, (int) (save_stress_phase * save_stress_count + index));
     }
     save_stress_start = get_time_ms();
+    save_stress_tick = save_stress_start;
+    save_stress_worst_frame = 0;
+    save_stress_sync_ms = sync;
     save_stress_notify_ms = save_stress_start - notify;
     save_stress_changed = change_count;
     save_stress_bytes = bytes;

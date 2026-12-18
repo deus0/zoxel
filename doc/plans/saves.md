@@ -13,7 +13,7 @@ the realm would generate. Current formats are in [saves.md](../modules/saves.md)
 - Nothing else of a character is saved: items, stats, skills, quests, villagers.
 - Tags already in saves/com: `Saver`, `SaveDirty`, `Saving`, `Loading`, `Loaded`, `SaveHash`. save_begin_system is
   generic but unused by characters.
-- The generic implementation has scalar serialization, persistent IDs, initial tree snapshots with
+- The generic implementation has portable typed serialization, persistent IDs, initial tree snapshots with
   prefab differences, and framed incremental records for caller-supplied field changes and branch additions
   or removals. Replay handles interrupted tails, and unloaded journals can be compacted explicitly.
   The current records use qualified ECS paths directly. An opt-in `Saver` owns its locked file,
@@ -25,7 +25,16 @@ the realm would generate. Current formats are in [saves.md](../modules/saves.md)
   Managed unload flushes the live tree before destroying it, and engine shutdown drains the
   remaining managed journals. Replay skips obsolete field definitions and validates each new
   member's persistent identity once before applying its prefab.
+  Snapshots record removed prefab defaults. Raising Save LOD queues newly eligible fields.
+  The save phase budgets work per worker between journal transactions.
   The planned component dictionary remains a future step.
+- Replay creates members in parent order and validates each identity in the live ECS.
+  A bulk creation pass would still need to detect collisions with all live entities and
+  make parent identities available before linking. Deferred link resolution supports
+  targets created later in replay or in another journal in the load group.
+- Unchanged-value checks scan the committed history. Managed reopen evaluates the existing
+  compaction threshold, and long-lived journals can be compacted after unload. Splitting an
+  oversized journal across frame budgets would require changes to transaction boundaries.
 - Npcs regenerate: a home chunk spawns its npcs from its seed (npcs/sys/spawn.c, `NpcHome`), they're deleted past the
   spawn distance (npc_despawn_system), and the home spawns the missing ones again when it's back.
 
