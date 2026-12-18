@@ -343,6 +343,8 @@ static void control_run(ecs* world, entity e, char* line) {
         } else {
             control_reply("fingers left|right thumb index middle ring pinky | fingers left|right off");
         }
+    } else if (!strcmp(verb, "options")) {
+        button_event_menu_options(world, (ClickEventData) { .clicker = player });    // as the main menu's Options button
     } else if (!strcmp(verb, "cubes")) {
         zox_dbg_spawn_cubes_up_down(world, zox_players[0]);     // red above, blue below: the view's way up
     } else if (!strcmp(verb, "head")) {

@@ -121,12 +121,12 @@ entity3 spawn_window_footer(
         float height = size.y * ui_window3_metres_per_pixel / (ui_scale > 0 ? ui_scale : 1);
         float3 position3 = float3_zero;
         float4 rotation3 = quaternion_identity;
+        zox_setv(e, LayoutSize, size);      // the pose reads it: a wide window's width kept in view
         if (ui_window3_pose) {
             ui_window3_pose(world, e, parent, anchor, &height, &position3, &rotation3);
         }
         zox_setv(e, Position3D, position3);
         zox_setv(e, Rotation3D, rotation3);
-        zox_setv(e, LayoutSize, size);
         zox_setv(e, Scale1, height);
         return output;
     }

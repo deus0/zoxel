@@ -41,16 +41,25 @@ static inline float3 huds3_anchor_offset(float2 anchor) {
 #define taskbar3_height 0.09f       // metres high (a window's own height in 3D made it about an eye's width)
 #define huds3_window_top (taskbar3_above - taskbar3_height / 2 - 0.02f)
 #define huds3_window_bottom -0.42f
+#define huds3_window_height_max 0.45f   // a menu's tallest (its width follows): a taller one filled the view, its close
+                                        //  button at the lens's edge (Quest play test, 2026-12-19)
+#define huds3_window_width_max 0.7f     // a menu's widest: its height shrunk to keep it (the options, wide, filled it)
+#define huds3_window_middle -0.05f      // a menu's middle, a little under the eyes, where looking's easy
 
 // a 3D window ahead of its canvas's player (spawn_window on 3D huds: ui_window3_pose); a centred one (the menus')
-//  fitted between the taskbar and the action bar: shrunk to their gap, moved off them (Quest play test: the tab strip
-//  over windows' titles)
+//  a little under the eyes, no taller than huds3_window_height_max, fitted between the taskbar and the action bar:
+//  shrunk to their gap, moved off them (Quest play test: the tab strip over windows' titles)
 void huds3_window_pose(ecs* world, entity window, entity canvas, float2 anchor, float* height, float3* position, float4* rotation) {
     const entity player = zox_get_link(world, canvas, PlayerLink);
     huds3_pose(world, player, huds3_distance, position, rotation);
     float3 offset = float3_add(huds3_anchor_offset(anchor), (float3) { 0, 0, -huds3_distance });
     if (anchor.y == 0.5f) {     // the menus' (a hud at an edge stays there)
-        *height = float_min(*height, huds3_window_top - huds3_window_bottom);
+        *height = float_min(*height, float_min(huds3_window_height_max, huds3_window_top - huds3_window_bottom));
+        const int2 size = zox_has(window, LayoutSize) ? zox_getv(window, LayoutSize) : int2_zero;
+        if (size.x > 0 && size.y > 0) {
+            *height = float_min(*height, huds3_window_width_max * size.y / size.x);
+        }
+        offset.y += huds3_window_middle;
         offset.y = float_max(float_min(offset.y, huds3_window_top - *height / 2), huds3_window_bottom + *height / 2);
     }
     *position = float3_add(*position, float4_rotate_float3(*rotation, offset));

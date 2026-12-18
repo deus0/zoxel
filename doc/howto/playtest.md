@@ -87,6 +87,7 @@ bash bsh/tool.sh play stop
 | `views eyes` / `views both` | XR drawn an eye at a time, or both in one pass (multiview, when it's on) |
 | `time off` / `time on` | the world held still (game time stopped), for shots to compare |
 | `cubes` | a red cube above the view's middle, a blue one below: which way up the view is drawn (gone in 60s) |
+| `options` | opens the options window, as the main menu's Options button does |
 | `mode hands\|controllers` | XR virtual hands (hand tracking: the aim, a pinch `pad rt`/`pad lt`, a grasp `pad rb`/`pad lb`; sticks and face buttons dropped) or virtual controllers (the default) |
 | `/<command>` | a terminal command ([terminal.md](terminal.md)), its reply too |
 
