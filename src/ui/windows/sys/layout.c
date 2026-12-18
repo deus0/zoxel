@@ -67,6 +67,12 @@ static inline entity scrollview_vertical_bar(ecs* world, entity scrollview) {
     return 0;
 }
 
+// a 3D window (a canvas3, spawn_window on 3D huds) keeps its spawn size: it's in metres ahead of the player, grown it
+//  filled a headset's view (no resizing in VR yet); what's in it fits it instead (ui_is3D: in its spawn frame too)
+static inline byte window_fixed(ecs* world, entity window) {
+    return ui_is3D(world, window);
+}
+
 // a grid's window (ins/grid.c, an inventory's slots): its columns fit its width, its rows follow, those that don't
 //  fit scroll (ListStart its first shown row, ListVisible how many fit, grid_system places them from it, the list's
 //  Mask clips the rest)
@@ -88,9 +94,9 @@ static void window_grid_fit(ecs* world, entity window, entity scrollview, int2* 
     const int count = zox_get_children_count(world, grid);
     const entity bar = scrollview_vertical_bar(world, scrollview);
     const int bar_width = bar ? zox_getv(bar, LayoutSize).x : 0;
-    // at least one cell, and its bar
+    // at least one cell, and its bar (a fixed window, 3D, keeps its size)
     const int2 least = { cell_size.x + 2 * margins.x + bar_width, chrome + cell_size.y + 2 * margins.y };
-    if (size->x < least.x || size->y < least.y) {
+    if (!window_fixed(world, window) && (size->x < least.x || size->y < least.y)) {
         *size = (int2) { int_max(size->x, least.x), int_max(size->y, least.y) };
         zox_setv(window, LayoutSize, *size);
     }
@@ -129,10 +135,16 @@ static void window_grid_fit(ecs* world, entity window, entity scrollview, int2* 
 }
 
 // a list's window (a game menu's) no narrower than its widest row, its margins and its scrollbar; a virtual list's rows
-//  (the editor's names) and a docked window's (the inspector's) are cut by its mask instead, scrolled sideways
+//  (the editor's names) and a docked window's (the inspector's) are cut by its mask instead, scrolled sideways; a fixed
+//  window's (3D) rows fit it, their texts shrunk (list_rows_fit_width)
 static void window_rows_fit(ecs* world, entity window, entity scrollview, int2* size) {
     const entity list = zox_valid(scrollview) ? zox_get_link(world, scrollview, ListUILink) : 0;
     if (!zox_valid(list) || zox_has(list, VirtualList) || zox_has(list, ListFreeform) || zox_has(window, Docked)) {
+        return;
+    }
+    const int sides = 2 * zox_getv(list, ListMargins).x + scrollview_bar_size(world, scrollview, 0);
+    if (window_fixed(world, window)) {
+        list_rows_fit_width(world, list, int_max(1, size->x - sides));
         return;
     }
     int widest = 0;
@@ -144,7 +156,7 @@ static void window_rows_fit(ecs* world, entity window, entity scrollview, int2* 
             }
         }
     }
-    const int least = widest + 2 * zox_getv(list, ListMargins).x + scrollview_bar_size(world, scrollview, 0);
+    const int least = widest + sides;
     if (widest && size->x < least) {
         size->x = least;
         zox_setv(window, LayoutSize, *size);
@@ -385,9 +397,10 @@ void window_layout(ecs* world, entity window, int2 size) {
     window_grown_keeps_side(world, window, asked, size);
     window_canvas_fit(world, window, &size);     // after: a grid's rows can grow it
     // its header's icon and buttons fit (they can spawn after its first layout): a floating window is no narrower than
-    //  them (a docked one's width is its dock's: growing it there fought the dock's limit, a layout loop)
+    //  them (a docked one's width is its dock's: growing it there fought the dock's limit, a layout loop; a fixed one,
+    //  3D, keeps its size, its title fits)
     const int least = window_header_fit(world, header, size.x);
-    if (size.x < least && !zox_has(window, Docked)) {
+    if (size.x < least && !zox_has(window, Docked) && !window_fixed(world, window)) {
         size.x = least;
         zox_setv(window, LayoutSize, size);
         window_header_fit(world, header, size.x);

@@ -12,6 +12,7 @@
 #include "toggle.c"
 #include "restyle.c"
 #include "fit3.c"
+#include "rows_fit3.c"
 #include "twins3.c"
 #include "clip3.c"
 #include "tooltip_fit3.c"
@@ -51,6 +52,9 @@ static void zox_tsts_windows(void) {
     zox_tst_add("window_list_fit3", zox_tst_window_list_fit3_ready, zox_tst_ui_fixture_check, 10);
     zox_tst_set_setup("window_list_fit3", NULL, 1);
     zox_tst_ui_set_app("window_list_fit3");
+    zox_tst_add("window_rows_fit3", zox_tst_window_rows_fit3_ready, zox_tst_ui_fixture_check, 10);
+    zox_tst_set_setup("window_rows_fit3", NULL, 1);
+    zox_tst_ui_set_app("window_rows_fit3");
     zox_tst_add("window3_placed", zox_tst_window3_placed_ready, zox_tst_ui_fixture_check, 10);
     zox_tst_set_setup("window3_placed", NULL, 1);
     zox_tst_ui_set_app("window3_placed");

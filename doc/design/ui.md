@@ -11,3 +11,9 @@
 - VR glass: panels a translucent fill (about three quarters) with a vertical gradient, a thin bright outline; text on a
   transparent background, never a box behind its letters; the selection glows its outline
 - a hover, a selection or a theme change shows at once
+
+## Windows
+
+- a 2D floating window grows to fit its widest row; resized, it never gets narrower than its rows
+- a 3D window (XR's menus, ahead of the player) keeps the size it spawned at: grown, the options filled a headset's
+  view; a row wider than it shrinks its text so the whole label fits (until windows can be resized in VR)
