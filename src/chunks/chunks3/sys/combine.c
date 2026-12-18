@@ -287,7 +287,8 @@ void combine_vox_system(iter* it) {
                 zox_loge("Combining Vox [%s] has no [ChunkSize]", zox_get_name(vox));
                 continue;
             }
-            const byte is_over = over && over->value[j];
+            const byte is_over = over && (over->value[j] & combine_over);
+            const byte flipped = over && (over->value[j] & combine_flipped);
             const MaskOctree* cloth_volume = is_over && zox_has(vox, MaskOctree) ? zox_get(vox, MaskOctree) : NULL;
             /*if (ndepth->value != zox_getv(vox, NodeDepth)) {
                 zox_logw("We don't support adding different depths yet");
@@ -352,6 +353,9 @@ void combine_vox_system(iter* it) {
                     for (lposition.z = 0, position.z = vposition.z; position.z < max_placement.z; position.z++, lposition.z++) {
                         byte3 local_position = ushort3_to_byte3(lposition);
                         local_position.y = (byte) (lposition.y * vox_size.y / placed);
+                        if (flipped) {
+                            local_position.y = vox_size.y - 1 - local_position.y;
+                        }
                         byte place_vox_value = getv_VoxelNode(vox_octree, vox_depth, local_position);
                         if (!place_vox_value) {
                             // enclosed empty apparel is fitting information too, but adds no visible voxel

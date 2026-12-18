@@ -158,11 +158,31 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     // Calculate Placement Position
     // set part position to parent
     int3 offset = zox_has(slot, PartOffset) ? zox_getv(slot, PartOffset) : int3_zero;
-    // moved by its own offset from there (a helm down over the head), its blueprint's voxels in the body's
+    const byte flipped = zox_has(slot, SlotFlipped);
+    // moved by its own offset from there (a helm down over the head), its blueprint's voxels in the body's, turned
+    //  over with it hung upside down (a sword's grip then at the slot's place)
     if (zox_has(part, ItemOffset)) {
         const int3 own = zox_getv(part, ItemOffset);
-        offset = int3_add(offset, (int3) { gear_blueprint_to_body(own.x), gear_blueprint_to_body(own.y),
-            gear_blueprint_to_body(own.z) });
+        offset = int3_add(offset, (int3) { gear_blueprint_to_body(own.x),
+            gear_blueprint_to_body(flipped ? -own.y : own.y), gear_blueprint_to_body(own.z) });
+    }
+    // gear on a part (not over it: clothes fit their grid) placed by its voxels, not its grid (a sword's grid starts at
+    //  0, its blade in its middle: it hung 5 voxels to the side and 4 off the back); its grid's whole put at the corner's
+    //  offset
+    const int3 grid_size = part_size;
+    int3 grid_low = int3_zero;
+    int3 low, high;
+    if (zox_has(slot, EquipSlot) && anchor != body_anchor_over && vox_filled_bounds(world, vox, &low, &high)) {
+        const byte shift = zox_getv(vox, NodeDepth) > part_depth ? zox_getv(vox, NodeDepth) - part_depth : 0;
+        low = (int3) { low.x >> shift, low.y >> shift, low.z >> shift };
+        high = (int3) { high.x >> shift, high.y >> shift, high.z >> shift };
+        if (flipped) {
+            const int top = grid_size.y - 1 - low.y;
+            low.y = grid_size.y - 1 - high.y;
+            high.y = top;
+        }
+        grid_low = low;
+        part_size = int3_add(int3_sub(high, low), int3_single(1));
     }
     int3 part_position = int3_add(byte3_to_int3(parent_position), offset);
     // Anchor position from parent: on its side, centred across the others (clothes over it from its bottom up)
@@ -185,9 +205,12 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     } else if (anchor == body_anchor_over) {
         part_position = (int3) { centred.x, part_position.y, centred.z };
     }
-    if (!body_build_add(world, b, slot, vox, part_depth, anchor == body_anchor_over, &part_position, part_size)) {
+    int3 grid_position = int3_sub(part_position, grid_low);
+    if (!body_build_add(world, b, slot, vox, part_depth, (anchor == body_anchor_over ? combine_over : 0) |
+        (flipped ? combine_flipped : 0), &grid_position, grid_size)) {
         return;
     }
+    part_position = int3_add(grid_position, grid_low);   // shifted to fit with the rest
     // the slot keeps its entry (its bone maps to it, CombineBones)
     zox_getm(slot, PartPosition)->value = int3_to_byte3(part_position);
     zox_getm(slot, PartSize)->value = int3_to_byte3(part_size);

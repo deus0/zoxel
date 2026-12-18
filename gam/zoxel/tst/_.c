@@ -15,6 +15,7 @@
 #include "dungeons/_.c"
 #include "models/_.c"
 #include "npc_clothes.c"
+#include "town_guards.c"
 
 // tst: boot_menu, zoxel boots into its start menu (eve/, on zox_game_boot), once, and no other menu
 //  - the game went boot, then none (the menu)
@@ -119,6 +120,7 @@ void zox_tst_menu_music_check(ecs* world) {
 
 void zox_tsts_zoxel(ecs* world) {
     zox_tsts_npc_clothes(world);
+    zox_tsts_town_guards(world);
     zox_tsts_zoxel_sky(world);
     zox_tsts_zoxel_maps(world);
     zox_tsts_zoxel_actions(world);

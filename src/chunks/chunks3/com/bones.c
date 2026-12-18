@@ -18,7 +18,11 @@ typedef struct {
 } MaskOctree;
 zoxc_octree_basic(MaskOctree, 0);
 create_octree_optimizer(MaskOctree, 1);
-zoxc_arrayd(CombineOver, byte);     // 1 if the entry covers what's under it (clothes, anchor over)
+// an entry's flags: combine_over (1) it covers what's under it (clothes, anchor over), combine_flipped (2) placed upside
+//  down (a sword hung on the back, hilt up)
+zoxc_arrayd(CombineOver, byte);
+#define combine_over 1
+#define combine_flipped 2
 zoxc_arrayd(CombineBones, byte);    // an entry's bone index
 zoxc_int3(FleshSize);               // the size of its parts without the clothes over them (bounds, collisions)
 zoxc_arrayd(CombineParents, byte);  // an entry's parent entry + 1 (0 none): parts joined to each other, the rest kept apart

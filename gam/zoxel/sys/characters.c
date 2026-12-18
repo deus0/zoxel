@@ -54,6 +54,19 @@ void character3_realm_spawn_system(iter* it) {
         entity prefab_character = prefab_character3_npc;
         // add our skeleton prefab
         if (!zox_no_humanoids) {
+            // guards (doc/design/towns.md): a villager kind in plate with a sword (sys/equipment.c), a third of a
+            //  town's people; made before the villager, the last villager kind its common one
+            generate_name(character_seed + 1, character_name);
+            const entity guard = spawn_character3_meta(world, prefab_character3_skeleton_npc, e, character_seed + 1,
+                character_name, 1);
+            if (guard) {
+                zox_add(guard, Villager);
+                zox_add(guard, Guard);
+                link_hit_sound(world, guard, e, &hit_sound_flesh);
+                fill_character_base_stats(world, guard, e, 16, 42, 0);
+                chance_max += 1;
+                zox_link(world, e, CharacterLinks, guard);
+            }
             byte chance = 2;
             generate_name(character_seed, character_name);
             entity e2 = spawn_character3_meta(

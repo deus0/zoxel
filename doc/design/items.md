@@ -40,9 +40,10 @@
 - its blade the metal's colour, its guard and pommel the metal darker, its grip the realm's wood
 - a blade to a point, a guard across, a grip, a pommel; the same shape whatever its metal
 - held in the hand when picked on the action bar, by its grip: the handle in the palm, the blade up from the hand
-- on the back when it's on the action bar but not picked (a punch picked): worn in the back slot, drawn there; picked,
-  it moves to the hand
-- used (a click), it swings the arm, the punch's swing; no hit of its own yet
+- on the back when it's on the action bar but not picked (a punch picked): worn in the back slot, down the middle of
+  the back, hilt up between the shoulders and the blade down; it goes there as soon as it's given, and picked it moves
+  to the hand
+- used (a click), it cuts: raised by the head, then down and across, the blade kept in view; no hit of its own yet
 
 ## Held items
 

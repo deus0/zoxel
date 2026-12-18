@@ -9,7 +9,8 @@
 #define zox_swing_place 1
 #define zox_swing_eat 2
 #define zox_swing_drink 3
-#define zox_swing_kinds 4
+#define zox_swing_cut 4
+#define zox_swing_kinds 5
 #define zox_swing_marks_max 4
 
 // the hand's place, of the arm's reach: out along the look, in to the body's middle, up; the body's turn (radians,
@@ -72,6 +73,13 @@ const swing_data swings[zox_swing_kinds] = {
         .out = { 0.5f, 0.45f, 0.35f, -0.05f, 0.9f },        // at the mouth, tipped
         .back_end = 0.2f, .held_end = 0.84f, .strike_ease = zox_ease_in_out,
         .marks_count = 4, .marks = { 0.4f, 0.55f, 0.7f, 0.86f } },  // sips, then lowered (its last)
+    [zox_swing_cut] = {
+        // a blade's cut: raised high by the head, then down and across to the left, the wrist not turned flat (the
+        //  blade up its thumb, kept in view through it; a punch's roll laid it flat out of sight)
+        .back = { 0.6f, -0.2f, 0.6f, -0.3f, -0.2f },        // raised over the right shoulder, the body turned away
+        .out = { 0.9f, 0.25f, 0.05f, 0.35f, 0.7f },         // cut down across to the left, the body into it
+        .back_end = 0.35f, .held_end = 0.6f, .strike_ease = zox_ease_out,
+        .marks_count = 1, .marks = { 0.5f } },      // the hit
 };
 
 static inline swing_pose swing_pose_lerp(swing_pose a, swing_pose b, float t) {

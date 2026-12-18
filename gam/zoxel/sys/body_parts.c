@@ -22,8 +22,10 @@ static inline float3 realm_skin_hsv(lint realm_seed) {
 
 // a gear slot definition on a part (doc/design/parts.md): what it holds (its SlotType), where (anchor, offset), its
 //  kind's tag (HatSlot); a part's gear slots spawn with it (part_slot_spawn_gear)
-static void zoxel_gear_slot(ecs* world, entity part, byte type, byte anchor, int3 offset, entity tag) {
-    zox_add_id(spawn_part_slot_definition(world, part, 0, type, anchor, offset, 1, part_side_any), tag);
+static entity zoxel_gear_slot(ecs* world, entity part, byte type, byte anchor, int3 offset, entity tag) {
+    const entity e = spawn_part_slot_definition(world, part, 0, type, anchor, offset, 1, part_side_any);
+    zox_add_id(e, tag);
+    return e;
 }
 
 // how far a hat sits down over the head's top, in body voxels
@@ -42,7 +44,10 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
                 part_item_attachment(world, item, body_anchor_core, int3_zero);
                 zoxel_gear_slot(world, item, zox_slot_shirt, body_anchor_over, int3_zero, zox_id(ShirtSlot));
                 zoxel_gear_slot(world, item, zox_slot_armour, body_anchor_over, int3_zero, zox_id(ArmourSlot));
-                zoxel_gear_slot(world, item, zox_slot_back, body_anchor_back, int3_zero, zox_id(BackSlot));
+                // a sword on the back hangs blade down, its grip between the shoulders (the chest's top)
+                zox_add(zoxel_gear_slot(world, item, zox_slot_back, body_anchor_back,
+                    (int3) { 0, (int) (octree_size(body_limb_depth()) * player_chest_scale.y) / 2, 0 }, zox_id(BackSlot)),
+                    SlotFlipped);
                 spawn_part_slot_definition(world, item, head, zox_slot_head, body_anchor_top, int3_zero, 0, part_side_any);
                 spawn_part_slot_definition(world, item, hips, zox_slot_hips, body_anchor_bottom, (int3) { 0, 2, 0 }, 0, part_side_any);
                 spawn_part_slot_definition(world, item, shoulder, zox_slot_lshoulder, body_anchor_left,

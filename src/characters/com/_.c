@@ -6,6 +6,7 @@ zox_tag(CharacterLink);      // links any entity to a character
 zox_tag(CharacterLinks);   // links to many character metas, i.e. from a realm
 zox_tag(CharacterSlime);   // a slime character meta
 zox_tag(Villager);         // a character meta living in towns, spawns most there (npcs/fun/population.c)
+zox_tag(Guard);           // a villager kind keeping its town: armoured, armed (the game dresses it)
 zox_tag(Monster);          // a character meta of the wild, none spawn in towns, villagers fight them (npcs/fun/population.c)
 zox_tag(Critter);          // a character meta of animals (chickens, penguins), spawns the same anywhere
 zox_tag(Sleeping);         // a character asleep, its regeneration faster and controls off
@@ -26,6 +27,7 @@ void zox_components_characters(ecs* world) {
     zoxd_nf_links(CharacterLinks);
     zoxd_tag(CharacterSlime);
     zoxd_tag(Villager);
+    zoxd_tag(Guard);
     zoxd_tag(Monster);
     zoxd_tag(Critter);
     zoxd_tag(Sleeping);

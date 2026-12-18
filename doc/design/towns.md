@@ -12,6 +12,10 @@
 - each town has a theme and a level, and its own industries and local specialty (what it makes, sells and eats)
 - clothing cultures: a town's people dress in its own styles
 
+## Guards
+
+- some of a town's people are guards: villagers in the realm's plate armour, a sword on their back
+
 ## Work and coin
 
 - an adventurers guild offers general quests that pay coin

@@ -10,7 +10,8 @@
 #define zox_tst_tv_chunks (zox_tst_tv_side * zox_tst_tv_side)
 static byte zox_tst_tv_stage = 0;
 static int zox_tst_tv_frames = 0, zox_tst_tv_length = 0;
-static entity zox_tst_tv_region, zox_tst_tv_chunk[zox_tst_tv_chunks];
+static entity zox_tst_tv_region;
+entity zox_tst_tv_chunk[zox_tst_tv_chunks];     // the town's chunks (gam's town_guards looks in them too)
 
 static void zox_tst_town_villagers_xr_setup() {
     character_spawn_rate_max = 2;
