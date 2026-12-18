@@ -29,7 +29,7 @@ void glyph_map_draw_system(iter* it) {
             glyph_draw(world, j < (int) count ? fonts[j] : 0, pixels, cell, line, fill, thickness->value,
                 outline->value, zox_has(e, CentredGlyph));
             const int2 at = { (j % glyph_map_columns) * cell.x, (j / glyph_map_columns) * cell.y };
-            tilemap_blit(data->value, size->value, at, pixels, cell);
+            tilemap_blit(data->value, size->value, at, pixels, cell, cell);
         }
         zox_remove(e, GenerateGlyphMap);
         zox_add(e, TextureDirty);

@@ -33,7 +33,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 13. [x] [tests] water_flow, oil_flow: wait on states, not a 0.25s wall clock (~7s)
 14. [x] [tests] stream_unload: its stall check never fires, frames count as progress
 15. [x] [tests] bugs.md: its test fixes, the light flood crash, place_hit's aim
-16. [ ] [tests] tilemap in the full game: with the game's 51 blocks its dirt tiles don't match their textures (84
+16. [x] [tests] tilemap in the full game: with the game's 51 blocks its dirt tiles don't match their textures (84
         checks); in terrains' own build it passes: baked before the textures change, or a real bug
 17. [ ] [tests] gpu restore registered as a test for both OpenGL and Vulkan (the binary / shard builds for it)
 
@@ -42,8 +42,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         check what's left after "blocks: limit placement to solid ground"
 19. [ ] [streaming] placing a block lags after moving into the next chunk: the camera crossing a chunk steps the
     whole stream (doc/engine/experiments.md); an engine bug, measured on desktop (tst perf_place)
-20. [ ] [blocks] the door model sits in its block's bounds when open, its animation too
-21. [ ] [bodies] a rebuilt body keeps its pose: removing its feet doesn't move it
+20. [x] [blocks] the door model sits in its block's bounds when open, its animation too
+21. [x] [bodies] a rebuilt body keeps its pose: removing its feet doesn't move it
 22. [ ] [physics] the character wedged in a one block hole (a step back frees it)
 23. [ ] [ui] windows that resize with their window: the map (its chunks' pixel size kept, more or fewer chunks shown),
         the id card (its image shrinks with its side, its text too), the mirror (scaled to fit)

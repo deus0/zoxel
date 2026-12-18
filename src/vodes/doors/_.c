@@ -28,7 +28,7 @@ void import_doors(ecs* world) {
     zox_on_add(door_on_spawned, [in] blocks.VoxelLocalPosition, [none] vodes3.BlockSpawned,
         (blocks.BlockLink, *), (chunks3.ChunkLink, *));
     zox_on_add(on_door_sound, [none] doors.DoorSound);
-#if defined(zox_tests) && !defined(zox_module_universe)
+#ifdef zox_tests
     zox_tsts_doors(world);
 #endif
 }

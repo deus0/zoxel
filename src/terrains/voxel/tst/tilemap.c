@@ -2,7 +2,7 @@
 //  - an all air chunk (air_chunk.c: the fixture realm's blocks, no game), a bricks block placed in it; waits for its
 //    realm's tilemap + its built textured chunk mesh
 //  - every baked block texture is linked to the tilemap once
-//  - tilemap pixels at tile i == linked texture i (generation order)
+//  - tilemap pixels at tile i == linked texture i (generation order), scaled to the largest texture's tile
 //  - each block face's tilemap uvs point at the tile of its texture (uv order)
 //  - every face of the chunk mesh samples a used tile
 //  - zox_tst_tilemap_dump=1 writes it to tst/tilemap.bmp (the baked block faces, to look at)
@@ -137,14 +137,16 @@ void zox_tst_tilemap_check_tilemap(ecs* world, entity tilemap) {
         // pixels
         const TextureData* texture_data = zox_get(texture, TextureData);
         const int2 texture_size = zox_getv(texture, TextureSize);
+        // its tile the largest texture's size, a smaller texture scaled up to fill it
+        const int2 tile = { size.x / map_size, size.y / map_size };
         const int2 tile_position = (int2) {
-            (i % map_size) * texture_size.x,
-            (i / map_size) * texture_size.y
+            (i % map_size) * tile.x,
+            (i / map_size) * tile.y
         };
         int bad_pixels = 0;
-        for (int x = 0; x < texture_size.x; x++) {
-            for (int y = 0; y < texture_size.y; y++) {
-                const int pixel_index = x + y * texture_size.x;
+        for (int x = 0; x < tile.x; x++) {
+            for (int y = 0; y < tile.y; y++) {
+                const int pixel_index = x * texture_size.x / tile.x + (y * texture_size.y / tile.y) * texture_size.x;
                 const int tile_index = (tile_position.x + x) + (tile_position.y + y) * size.x;
                 if (pixel_index >= texture_data->length ||
                     tile_index >= data->length ||

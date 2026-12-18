@@ -3,12 +3,41 @@
 #define door_swing_time 0.4f                     // seconds to open or close
 #define door_hinge_z (3.0f / 16)                 // the door's middle in z, a block's 3/16 from its front (spawn_block_graph_door)
 
-// its centre and turn swung (0 closed to 1 open, eased): turned about its hinge
+// its hinge from its vox's middle, in its own frame: its model is two blocks a side from its base's corner, the door
+//  the base's x (0 to 1 block), 2 door_hinge_z thick (models/ins/block_graphs.c spawn_block_graph_door); the hinge is
+//  door_hinge_z in from the corner in x and z, so swung open it lies along its cell's side as it lies along its front
+//  shut (tst door_in_cell); a hinge on its x 0 edge swung it 3/16 of a block into its wall and the next cell
+static inline float3 door_hinge(float block) {
+    return (float3) { (door_hinge_z - 1) * block, 0, (door_hinge_z - 1) * block };
+}
+
+// how far to move a span along an axis into its cell (-block to 0); wider than it (a door mid swing), centred
+static inline float door_into_cell(float low, float high, float block) {
+    if (high - low > block) {
+        return -0.5f * (block + low + high);
+    }
+    return low < -block ? -block - low : high > 0 ? -high : 0;
+}
+
+// its centre and turn swung (0 closed to 1 open, eased): turned about its hinge, its panel's box (its base's x,
+//  2 door_hinge_z thick at its front) moved back into its cell where it passes it mid swing (wider across than it)
 static inline void door_swung(float3 rest, float4 rest_rotation, float3 hinge, float swing, float3* position, float4* rotation) {
     const float t = swing * swing * (3 - 2 * swing);
-    *rotation = quaternion_rotate(rest_rotation, quaternion_from_axis_angle(float3_up, t * door_swing_angle));
-    // the hinge stays: rest + R h - R' h
-    *position = float3_add(rest, float3_sub(float4_rotate_float3(rest_rotation, hinge), float4_rotate_float3(*rotation, hinge)));
+    const float4 turn = quaternion_from_axis_angle(float3_up, t * door_swing_angle);
+    *rotation = quaternion_rotate(rest_rotation, turn);
+    const float block = hinge.x / (door_hinge_z - 1);
+    // in its rest's frame, the hinge staying: h - T h
+    float3 offset = float3_sub(hinge, float4_rotate_float3(turn, hinge));
+    float3 low = float3_single(block), high = float3_single(-2 * block);
+    for (byte i = 0; i < 4; i++) {
+        const float3 corner = float3_add(offset, float4_rotate_float3(turn,
+            (float3) { i & 1 ? 0 : -block, 0, (i & 2 ? 2 * door_hinge_z - 1 : -1) * block }));
+        low = (float3) { fminf(low.x, corner.x), 0, fminf(low.z, corner.z) };
+        high = (float3) { fmaxf(high.x, corner.x), 0, fmaxf(high.z, corner.z) };
+    }
+    offset.x += door_into_cell(low.x, high.x, block);
+    offset.z += door_into_cell(low.z, high.z, block);
+    *position = float3_add(rest, float4_rotate_float3(rest_rotation, offset));
 }
 
 // a just spawned one (its components still deferred): set, not read
@@ -21,10 +50,7 @@ static inline void door_place(ecs* world, entity e, float3 rest, float4 rest_rot
     zox_setv(e, TransformMatrix, float4x4_transform_scale(position, rotation, scale));
 }
 
-// a door's block vox spawned: its rest, its hinge, swung as its block data says
-//  - its model is two blocks a side from its base's corner, the door the base's x (0 to 1 block), thin about
-//    door_hinge_z (its front edge, models/ins/block_graphs.c spawn_block_graph_door): the hinge is on its x 0 edge, a block from
-//    the centre in x and a block less door_hinge_z in z
+// a door's block vox spawned: its rest, its hinge (door_hinge), swung as its block data says
 void door_on_spawned(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -42,16 +68,16 @@ void door_on_spawned(iter* it) {
         const byte open = zox_has(chunk, ActiveOctree) &&
             getv_ActiveOctree(zox_get(chunk, ActiveOctree), zox_getv(chunk, NodeDepth), local);
         const float4 rest_rotation = block_direction_rotation(block_data_direction(block_data));
-        const float3 hinge = { -scale, 0, (door_hinge_z - 1) * scale };
+        const float3 hinge = door_hinge(scale);
         zox_setv(e, DoorOpen, open);
         zox_setv(e, DoorSwing, open);
         zox_setv(e, DoorRestPosition, rest);
         zox_setv(e, DoorRestRotation, rest_rotation);
         zox_setv(e, DoorHinge, hinge);
-        // its box round its panel (half a block in from its hinge), not its vox's middle: a block over (the wall beside
+        // its box round its panel (its middle, half a block from its x 0 edge), not its vox's middle: a block over (the wall beside
         //  it closed), swung open it stood in the doorway (tst doorway_open)
         zox_setv(e, Bounds3D, ((float3) { 0.5f * scale, scale, 0.125f * scale }));
-        zox_setv(e, ColliderOffset, float3_add(hinge, (float3) { 0.5f * scale, 0, 0 }));
+        zox_setv(e, ColliderOffset, float3_add(hinge, (float3) { (0.5f - door_hinge_z) * scale, 0, 0 }));
         zox_add(e, DynamicCollider);
         zox_setv(e, CollisionDisabled, open);   // open, walked past (sys/swing.c)
         // an unturned block vox has no Rotation3D until the door needs one

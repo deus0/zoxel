@@ -1,6 +1,5 @@
 
 // uses terrain's texture links to generate a tilemap
-// todo: support for multiple sizes, would have to place them in? or something
 void tilemap_uv_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -55,7 +54,6 @@ void tilemap_uv_system(iter* it) {
             continue;
         }
         const BlockLinks* blocks = zox_get(realm, BlockLinks);
-        int2 unit_size = zox_getv(first_texture, TextureSize);
         // TODO: Recalculate this based on blocks of Baked Type
         uint uvs_length = blocks->length * 6 * 4;
         resize_TilemapUVs(uvs, uvs_length);
@@ -99,10 +97,8 @@ void tilemap_uv_system(iter* it) {
             tilemap_index % map_size->value.x;
             int y =
             tilemap_index / map_size->value.x;
-            float2 tile_uv = (float2) {
-                (x * unit_size.x) / (float) size->value.x,
-                (y * unit_size.y) / (float) size->value.y
-            };
+            // a tile's corner by its place in the map: its tiles all one size, the largest texture's (textures/sys/tilemap.c)
+            const float2 tile_uv = (float2) { x * unit_sizef, y * unit_sizef };
                 // face_index * uvs_per_face;
             // block_textures->length == 1 ? faces_per_block : 1;
             for (byte k = 0; k < faces; k++) {
@@ -145,8 +141,8 @@ void tilemap_uv_system(iter* it) {
 generate_end(world, e, zox_id(GenerateTilemapUVs));
         if (dbg_log) {
             zox_log("Tilemap UVs Generated: Unit Size [%ix%i] Blocks [%i] Textures [%i] MapSize [%ix%i]",
-                unit_size.x,
-                unit_size.y,
+                size->value.x / map_size->value.x,
+                size->value.y / map_size->value.y,
                 blocks->length,
                 texture_index,
                 map_size->value.x,

@@ -89,6 +89,8 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - natural towns: grass, stones, hedges (doc/design/towns.md)
 
 ## Realm variety (tools: view_realm_blocks, view_realm_items)
+- [ ] bodies: muscle and fat as sliders (a percentage each), smooth not five build types; the first pass's five
+      models per part blended or the part shaped from the values directly (doc/design/parts.md, Builds)
 
 - colours: each realm's blocks and items clearly its own (compare 10 seeds by eye, improve the colour generation)
 - shapes: a little shape difference per realm in models (proportions, edges, details), later each realm its own shape

@@ -55,6 +55,8 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 - `zox_tst_vox_value` (`terrains/voxel/tst/vox_blocks.c`): block voxes of the fixture's own in `zox_tst_world_ready`'s realm,
   a single, a wide (2 x 1 x 1) and a tall (1 x 2 x 1), their models filled by hand, and a ground block; no realm content looked up.
 - `zox_tst_body_ready` (`characters/tst/character.c`): a model-less character with explicit collision dimensions and a skeleton; it does not require generated heads or other body parts.
+- `zox_tst_box_body_add` (`parts/tst/box_body.c`): box body parts (chest, head, hips, thighs, calves, feet) put in a
+  fixture realm before `zox_tst_body_ready` spawns its character: a body built from parts, no generated models.
 - `zox_tst_combat_character` / `zox_tst_combat_health` (`skills/tst/combat_fixture.c`): stationary void characters with health, no terrain or generated game data.
 - `zox_tst_tc_spawn_terrain` / `zox_tst_tc_spawn_body` (`terrains/voxel/collisions/tst/frame.c`): hand-built terrain and bodies.
 - `zox_tst_ui_fixture_canvas` (`ui/tst/fixtures.c`): the game-hosted tests reuse the boot player's canvas. In an isolated

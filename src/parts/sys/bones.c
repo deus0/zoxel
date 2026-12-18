@@ -53,6 +53,7 @@ typedef struct {
     CombineBones* table;
     entity* slots;          // each bone's slot, by index
     byte* parents;          // each bone's parent's index
+    float3* locals;         // each bone's place on its parent at rest, by index
 } part_bones;
 
 // a bone spawned: its entity, index, pivot, and its part's middle and half size (the skeleton's space)
@@ -86,6 +87,7 @@ static part_bone part_bone_spawn(ecs* world, part_bones* b, const part_bone* par
     zox_setv(e, BoneSlot, slot);
     b->slots[index] = slot;
     b->parents[index] = parent ? parent->index : index;
+    b->locals[index] = local_position;
     if (b->table && entry && entry <= b->table->length) {
         b->table->value[entry - 1] = index;
     }
@@ -293,15 +295,16 @@ void character_bone_spawn_system(iter* it) {
         const int old_length = bones->length;
         entity old_bones[zox_bones_max];
         entity old_slots[zox_bones_max];
-        // the pose and rest anchors the old bones had, and the world transform the skeleton draws with (TransformMatrix),
-        //  else new bones draw a frame at identity and a tracked view jumps when a refresh recreates its chest
-        typedef struct { float4 local; float4 rotation; float3 position; float4x4 matrix; float3 rest; byte has_rest; } bone_pose;
+        // the pose the old bones had, whether they kept a rest place (RestPosition3D), and the world transform the
+        //  skeleton draws with (TransformMatrix), else new bones draw a frame at identity and a tracked view jumps when
+        //  a refresh recreates its chest
+        typedef struct { float4 local; float4 rotation; float3 position; float4x4 matrix; byte has_rest; } bone_pose;
         bone_pose old_pose[zox_bones_max];
         for (int k = 0; k < old_length && k < zox_bones_max; k++) {
             const entity old_bone = bones->value[k];
             old_bones[k] = old_bone;
             old_slots[k] = 0;
-            old_pose[k] = (bone_pose) { quaternion_identity, quaternion_identity, float3_zero, float4x4_identity, float3_zero, 0 };
+            old_pose[k] = (bone_pose) { quaternion_identity, quaternion_identity, float3_zero, float4x4_identity, 0 };
             if (zox_valid(old_bone) && zox_has(old_bone, TransformMatrix)) {
                 old_slots[k] = zox_getv(old_bone, BoneSlot);
                 old_pose[k] = (bone_pose) {
@@ -309,7 +312,6 @@ void character_bone_spawn_system(iter* it) {
                     zox_getv(old_bone, Rotation3D),
                     zox_getv(old_bone, Position3D),
                     zox_getv(old_bone, TransformMatrix),
-                    zox_has(old_bone, RestPosition3D) ? zox_getv(old_bone, RestPosition3D) : float3_zero,
                     zox_has(old_bone, RestPosition3D)
                 };
             }
@@ -376,7 +378,8 @@ void character_bone_spawn_system(iter* it) {
         }
         entity new_slots[256];
         byte new_parents[256];
-        part_bones spawning = { skeleton, bones, half_bounds, bscale->value, vox, table, new_slots, new_parents };
+        float3 new_locals[256];
+        part_bones spawning = { skeleton, bones, half_bounds, bscale->value, vox, table, new_slots, new_parents, new_locals };
         spawn_part_bones(world, &spawning, NULL, chest_slot, chest_part);
         // the spawned bones (in spawn order) placed at their old indexes
         const int new_length = bones->length;
@@ -469,8 +472,9 @@ void character_bone_spawn_system(iter* it) {
                 continue;
             }
             zox_setv(spawned[j], LocalRotation3D, old_pose[from].local);
+            // its rest place the new parts' (the old one held a body without its feet at its old height, floating)
             if (old_pose[from].has_rest) {
-                zox_setv(spawned[j], RestPosition3D, old_pose[from].rest);
+                zox_setv(spawned[j], RestPosition3D, new_locals[j]);
             }
             zox_setv(spawned[j], Rotation3D, old_pose[from].rotation);
             zox_setv(spawned[j], Position3D, old_pose[from].position);

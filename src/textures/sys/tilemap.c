@@ -1,15 +1,18 @@
 // uses terrain's texture links to generate a tilemap
-// todo: support for multiple sizes, would have to place them in? or something
-// copies a texture's pixels into a tilemap at a pixel position
-static inline void tilemap_blit(color* data, int2 size, int2 position, const color* pixels, int2 texture_size) {
-    for (int y = 0; y < texture_size.y && position.y + y < size.y; y++) {
-        for (int x = 0; x < texture_size.x && position.x + x < size.x; x++) {
-            data[(position.y + y) * size.x + position.x + x] = pixels[y * texture_size.x + x];
+//  - its tile the largest texture's size; a smaller texture scaled up to fill its tile (nearest), a realm's blocks
+//    baked at different depths (tst tilemap in the full game: 4px fixture blocks first, 16px game blocks after)
+// copies a texture's pixels into a tilemap's tile at a pixel position, scaled to the tile
+static inline void tilemap_blit(color* data, int2 size, int2 position, const color* pixels, int2 texture_size,
+    int2 tile_size)
+{
+    for (int y = 0; y < tile_size.y && position.y + y < size.y; y++) {
+        const int ty = y * texture_size.y / tile_size.y;
+        for (int x = 0; x < tile_size.x && position.x + x < size.x; x++) {
+            data[(position.y + y) * size.x + position.x + x] = pixels[ty * texture_size.x + x * texture_size.x / tile_size.x];
         }
     }
 }
 
-// NOTE: Relies on texture size
 void tilemap_generation_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -29,6 +32,7 @@ void tilemap_generation_system(iter* it) {
         }
         byte still_generating = 0;
         entity first_texture = 0;
+        int2 unit_size = int2_zero;     // the largest texture's
         uint texture_index = 0;
         while (1) {
             entity texture = zox_get_link_index(
@@ -57,6 +61,8 @@ void tilemap_generation_system(iter* it) {
             if (!first_texture) {
                 first_texture = texture;
             }
+            const int2 texture_size = zox_getv(texture, TextureSize);
+            unit_size = (int2) { int_max(unit_size.x, texture_size.x), int_max(unit_size.y, texture_size.y) };
             // NOTE: THese are the texture_file entities
             if (texture_generating(world, texture)) {
                 if (dbg_log) {
@@ -78,7 +84,6 @@ void tilemap_generation_system(iter* it) {
             zox_loge("Invalid First Texture for Tilemap");
             continue;
         }
-        int2 unit_size = zox_getv(first_texture, TextureSize);
         // for example, 1 / 8 if size is 8
         // zox_log("Tilemap Size %i - u%i", map_size->value.x, unit_size.x);
         size->value.x = map_size->value.x * unit_size.x;
@@ -111,7 +116,7 @@ void tilemap_generation_system(iter* it) {
             if (texture_data->length < texture_size.x * texture_size.y) {
                 continue;
             }
-            tilemap_blit(data->value, size->value, tilemap_position, texture_data->value, texture_size);
+            tilemap_blit(data->value, size->value, tilemap_position, texture_data->value, texture_size, unit_size);
         }
 zox_remove(e, GenerateTilemap);     // its uvs next (blocks), still Generating
         zox_add(e, GenerateTilemapUVs);
