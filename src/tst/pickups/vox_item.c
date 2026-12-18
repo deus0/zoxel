@@ -26,6 +26,12 @@ static byte zox_tst_dropped_vox_item_ready(ecs* world) {
         }
         const MeshVertices* vertices = zox_get(mesh, MeshVertices);
         const MeshIndicies* indices = zox_get(mesh, MeshIndicies);
+        // filled once its model's meshed (a clone of a model still meshing waits empty), a few seconds at most
+        static int waited = 0;
+        if (!(vertices && vertices->length) && ++waited < 300) {
+            return 0;
+        }
+        zox_log("[tst] [metric] dropped_vox_item its mesh filled after [%i] frames", waited);
         zox_tst_check(zox_get_link(world, mesh, MeshCloneLink) && vertices && vertices->length && indices && indices->length,
             "the dropped item did not get its voxel mesh");
         if (vertices && indices) {

@@ -20,6 +20,7 @@ float zox_tst_feet_held = 1;        // the legs' least weight while standing (he
 float zox_tst_feet_walk_weight = 1; // the legs' least weight walking fast
 float zox_tst_feet_walk_speed = 0;  // the body's top speed walking
 float zox_tst_feet_walk_time = 0;   // walking past the walk's speed, the time the feet saw it (frames' clamped deltas)
+float zox_tst_feet_walk_frame = 0;  // the longest of those frames
 
 static byte zox_tst_feet_legs(ecs* world, entity skeleton, ik_leg* legs) {
     const BoneLinks* bones = zox_get(skeleton, BoneLinks);
@@ -115,6 +116,7 @@ byte zox_tst_feet_planted_ready(ecs* world) {
                 const float3 was = zox_getv(character, Velocity3D);
                 if (sqrtf(was.x * was.x + was.z * was.z) >= feet_walk_speed) {
                     zox_tst_feet_walk_time += float_min(zox_delta_time, 0.1f);
+                    zox_tst_feet_walk_frame = float_max(zox_tst_feet_walk_frame, float_min(zox_delta_time, 0.1f));
                 }
                 Velocity3D* velocity = zox_getm(character, Velocity3D);
                 const float3 ahead = float4_rotate_float3(zox_getv(character, Rotation3D), (float3) { 0, 0, 2 });
@@ -146,10 +148,13 @@ void zox_tst_feet_planted_check(ecs* world) {
     zox_tst_check(zox_tst_feet_stepped >= 0 && zox_tst_feet_stepped <= feet_settle_distance * zox_tst_feet_leg + 0.005f,
         "still, the feet didn't settle back under the body [%f]", zox_tst_feet_stepped);
     zox_tst_check(zox_tst_feet_both_stepping == 0, "both feet stepped at once [%i frames]", zox_tst_feet_both_stepping);
-    // as much as its rate takes off in the time walking fast: under load (5 frames a second, deltas clamped to 0.1) the
-    //  body met a wall 2 frames in, its weight 0.135 after them, the right amount (not 0.1)
-    const float expected = expf(-feet_weight_rate * zox_tst_feet_walk_time);
-    zox_tst_check(zox_tst_feet_walk_time > 0 && zox_tst_feet_walk_weight <= expected * 1.2f + 0.01f,
+    // as much as its rate takes off in the time walking fast, but for a frame: the test sees the speed a frame apart
+    //  from the feet, their frame's delta not its (under load, 5 frames a second with deltas from 0.03 to 0.1, the body
+    //  met a wall 2 frames in: 0.2s seen, the feet eased 0.13s of it, 0.28 left not 0.135); the slack a frame's time,
+    //  under 0.02s at 60 frames a second; let go some at least (a walk a frame long, a wall at once under load)
+    const float expected = expf(-feet_weight_rate * (zox_tst_feet_walk_time - zox_tst_feet_walk_frame));
+    zox_tst_check(zox_tst_feet_walk_time > 0 && zox_tst_feet_walk_weight < 0.99f &&
+        zox_tst_feet_walk_weight <= expected * 1.2f + 0.01f,
         "walking [%.2fs] fast, the feet stayed planted [%f], not let go to [%f]", zox_tst_feet_walk_time,
         zox_tst_feet_walk_weight, expected);
 }
