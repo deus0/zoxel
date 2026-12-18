@@ -38,6 +38,36 @@ void zox_set_name_spawned(ecs *world, entity e, const char* name) {
 #endif
 }
 
+// a name that stays the same each session, without the entity id (a saved prefab's path, i.e. realm_42.Health)
+//  - always set (not only with zox_names), a char that would break a path (not a letter, digit or _) becomes _
+//  - unique among its parent's children: a second Sword is Sword_2 (set its parent first; made in the same order
+//    each session, i.e. from a seed, so it keeps its suffix)
+void zox_set_persistent_name(ecs* world, entity e, const char* key) {
+    if (!e || !key || !key[0]) {
+        return;
+    }
+    char base[56];
+    uint i = 0;
+    for (; key[i] && i < sizeof(base) - 1; i++) {
+        const char c = key[i];
+        const byte keep = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+        base[i] = keep ? c : '_';
+    }
+    base[i] = 0;
+    const EcsParent* non_fragment = ecs_get(world, e, EcsParent);     // a slot's parent doesn't fragment
+    const entity parent = non_fragment ? non_fragment->value : ecs_get_parent(world, e);
+    char name[64];
+    snprintf(name, sizeof(name), "%s", base);
+    for (int n = 2; n < 1000; n++) {
+        const entity other = ecs_lookup_child(world, parent, name);
+        if (!other || other == e) {
+            break;
+        }
+        snprintf(name, sizeof(name), "%s_%i", base, n);
+    }
+    ecs_set_name(world, e, name);
+}
+
 #define zox_set_unique_name(e, name)\
     zox_set_name_spawned(world, e, name)
 

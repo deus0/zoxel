@@ -117,4 +117,19 @@ void zox_each_add_id(ecs* world, ecs_entity_t with, ecs_entity_t tag);
 
 #define zox_each_end() } } }
 
+// Copies up to size entities with an id (not prefabs), to change them after: an immediate system that moves
+//  entities (adds, removes) can't while it iterates their table, so it has no query and collects them first
+static inline int zox_each_collect(ecs* world, entity id, entity* out, int size) {
+    int count = 0;
+    iter it = zox_each_id(world, id);
+    while (zox_each_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            if (count < size && !ecs_has_id(world, it.entities[i], EcsPrefab)) {
+                out[count++] = it.entities[i];
+            }
+        }
+    }
+    return count;
+}
+
 #define zox_each_add(T, tag) zox_each_add_id(world, ecs_id(T), ecs_id(tag))

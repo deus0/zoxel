@@ -443,6 +443,7 @@ static void process_launch_tst(iter* it) {
 #ifdef zox_tests
 #include "../flecs/tst/_.c"
 #include "identity.c"
+#include "persistent_names.c"
 #endif
 
 
@@ -464,6 +465,7 @@ void initialize_tst(ecs* world) {
 #ifdef zox_tests
     zox_tst_add("exit_engine", zox_tst_exit_engine_ready, NULL, 30);
     zox_tst_add("persistent_identity", zox_tst_identity_ready, zox_tst_identity_check, 30);
+    zox_tst_add("persistent_names", zox_tst_persistent_names_ready, zox_tst_persistent_names_check, 30);
     zox_tst_add("persistent_identity_scaling", zox_tst_identity_ready, zox_tst_identity_scaling, 30);
     zox_tst_set_exits("exit_engine");
 #endif

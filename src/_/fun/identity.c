@@ -26,6 +26,21 @@ byte restore_entity_id(ecs* world, entity target, ulong id) {
     return 1;
 }
 
+// Its own random numbers (splitmix64): rand() is world generation's, reseeded by each realm's seed, so it gave a realm
+//  the same IDs every session (a continued game's new members took ones its journal already had), and drawing
+//  from it changed what generation made. Seeded once a run, from the time and an address.
+static ulong entity_id_random_state = 0;
+
+static ulong entity_id_random() {
+    if (!entity_id_random_state) {
+        entity_id_random_state = ((ulong) time(NULL) << 21) ^ (ulong) clock() ^ (ulong) (size_t) &entity_id_random_state;
+    }
+    ulong z = (entity_id_random_state += 0x9E3779B97F4A7C15ULL);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    return z ^ (z >> 31);
+}
+
 // Assign on demand; callers that have a saved identity use restore_entity_id.
 ulong assign_entity_id(ecs* world, entity target) {
     if (!zox_alive(target) || ecs_is_stage(world) ||
@@ -34,11 +49,7 @@ ulong assign_entity_id(ecs* world, entity target) {
     if (current && current->value) return current->value;
     ulong id;
     do {
-        id = 0;
-        // Take 15 bits per draw to support implementations with RAND_MAX == 32767.
-        for (int i = 0; i < 5; i++) {
-            id = (id << 15) | ((uint) rand() & 0x7fffu);
-        }
+        id = entity_id_random();
     } while (!restore_entity_id(world, target, id));
     return id;
 }
