@@ -147,7 +147,8 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
 
 - A rare crash in the light flood (lights3/sys/flood.c:77, reading a neighbour chunk's voxels): seen once each in
   place_hit and load_lids by two runs (2026-12-14), not in 16 runs since. The flood reads a neighbour's VoxelNode
-  without its VoxelNodeLock (meshing, build_grid.c, takes it); a stress run with -fsanitize to catch it
+  without its VoxelNodeLock (meshing, build_grid.c, takes it). Fixed 2026-12-18: the read under the neighbour's
+  VoxelNodeLock (flood.c, fetch_neighbors_voxel_locks); move to done.md once a few runs pass without it
 
 ## Game bugs
 

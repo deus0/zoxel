@@ -10,6 +10,7 @@
 static inline byte flood_light(
     spinlock* lightlock,
     spinlock** neighbor_locks,
+    spinlock** neighbor_voxel_locks,    // read under: a neighbour's voxels can be rebuilt while it floods
     const VoxelNode* voxels,
     const ActiveOctree* actives,
     LightOctree* lights,
@@ -60,10 +61,17 @@ static inline byte flood_light(
                 continue;
             }
             // solid → no propagation
+            spinlock* voxel_lock = neighbor_voxel_locks[dir];
+            if (voxel_lock) {
+                spin_lock(voxel_lock);
+            }
             byte neighbor_voxel = getv_VoxelNode(
                 neighbor_voxels2,
                 depth,
                 pos);
+            if (voxel_lock) {
+                spin_unlock(voxel_lock);
+            }
             if (light_stops(solidity, neighbor_actives[dir], depth, neighbor_voxel, pos)) {
                 continue; // solid: hard stop
             }
@@ -124,6 +132,7 @@ static inline byte flood_light(
         flood_light(
             lightlock,
             neighbor_locks,
+            neighbor_voxel_locks,
             voxels,
             actives,
             lights,
@@ -195,6 +204,8 @@ void light_flood_system(iter* it) {
         const VoxelNode* neighbor_voxels[6];
         const LightOctree* neighbor_lights_of[2][6];     // each channel's
         spinlock* neighbor_locks[6];
+        spinlock* neighbor_voxel_locks[6];
+        fetch_neighbors_voxel_locks(world, neighbors->value, neighbor_voxel_locks);
         fetch_neightbor_voxel_nodes(
             world,
             neighbors,
@@ -299,6 +310,7 @@ void light_flood_system(iter* it) {
             if (flood_light(
                 &lightlock->value,
                 neighbor_locks,
+                neighbor_voxel_locks,
                 root_vnode,
                 actives,
                 root_lnode,

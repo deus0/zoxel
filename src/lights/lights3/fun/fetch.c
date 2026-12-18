@@ -116,3 +116,11 @@ void fetch_neighbor_actives(ecs* world, const ChunkNeighbors* neighbors, const A
         actives[i] = zox_valid(e) && zox_has(e, ActiveOctree) ? zox_get(e, ActiveOctree) : NULL;
     }
 }
+
+// each neighbour's voxels' lock (meshing and edits hold it while they change or rebuild them), NULL for none
+void fetch_neighbors_voxel_locks(ecs* world, const entity* neighbors, spinlock** locks) {
+    for (int i = 0; i < 6; i++) {
+        const entity e = neighbors[i];
+        locks[i] = zox_valid(e) && zox_has(e, VoxelNodeLock) ? &(zox_getm(e, VoxelNodeLock)->value) : NULL;
+    }
+}
