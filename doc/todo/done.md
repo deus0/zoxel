@@ -3838,3 +3838,5 @@ Disabling Lods means:
 -x First navigator selection missing in gamepad navigation mode
 -x Chunks or parts of them sometimes missing their render
 -x Move vox generation into the models module
+- place_hit flaky (its ray grazing a bed's edge at the hit): the place swing keeps the press's plan (ItemPlaceAim),
+  checked again at the hit (2026-12-18)

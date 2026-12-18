@@ -136,17 +136,6 @@ static inline byte block_is_solid_at(ecs* world, entity terrain, entity realm, i
     return collider != zox_block_air && (collider != zox_block_open || !terrain_active_at(world, terrain, block));
 }
 
-// where a block goes: its terrain and realm, its base cell, its value, size, turn and block data (item_place_plan)
-typedef struct {
-    entity terrain;
-    entity realm;
-    int3 base;
-    int3 size;
-    byte value;
-    byte direction;
-    byte data;
-} BlockPlace;
-
 // does a block (value) fit at base turned to direction: every voxel of its box air (grass is never replaced: aimed at,
 //  the block goes before it, item_place_aim), and a sized one stood on ground, solid under each of its bottom cells
 //  - the rules of a place (multi_block_place) and of its preview (placement_gizmo_system)

@@ -94,12 +94,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - ui3_occlusion: a 3D ui under the ground shows through only inside the crosshair (its empty centre, ~60 pixels).
   Its frame is placed where its ground lookup has no height map ("its ground [-1]" in every run): past the
   fixture's loaded tunks. Next: the fixture's terrain reach, or the frame placed within it
-- place_hit (a game test) fails 1 run in 3 to 5: "the block didn't go in after the hit": at the swing's hit the
-  ray reads a block vox 0.85 away (result block_vox) on some frames, terrain on others, so the place is refused;
-  the player spawns in its home and looking down the ray grazes its bed's edge, flipping between the floor and the
-  bed frame to frame. The test now looks further down until steady: no more refused places in 10 runs, but 2 timed
-  out before ready (spawn under load?). Proposed: the place swing keeps the press's target (what the preview
-  showed), checked again at the hit (asked, 2026-12-15)
 
 ## Play test findings
 From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to done.md.

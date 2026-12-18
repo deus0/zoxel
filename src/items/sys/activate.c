@@ -66,23 +66,30 @@ void item_activate_system(iter* it) {
             continue;
         }
         entity user = zox_get_parent(world, e);
-        entity chunk;
-        byte3 local;
-        if (!item_place_aim(world, user, &chunk, &local)) {
+        BlockPlace place;
+        if (!item_place_plan(world, e, user, &place)) {
             continue;
         }
-        // the swing: the block goes in at its hit (item_place, eve/place.c), where they aim then
+        // the swing: the block goes in at its hit (item_place, eve/place.c), where it was aimed now (what the preview
+        //  showed): the ray at the hit can graze something else (a bed's edge) frame to frame
+        zox_set(e, ItemPlaceAim, { place });
         skeleton_swing_begin(world, user, e, zox_current_time, zox_getv(e, SwingTime), zox_swing_place,
             zox_get(user, RaycastVoxelData)->hit);
     }
     zox_sys_on_end();
 } zoxd_system(item_activate_system);
 
-// NOTE: A block item's place, at its swing's hit: into the terrain where its user aims now (item_place_plan), refused
-//  unless it fits (multi_block_place)
+// NOTE: A block item's place, at its swing's hit: where it was aimed at the swing's start (ItemPlaceAim), else now; refused
+//  unless it still fits there (multi_block_place) and some are left
 void item_place(ecs* world, entity e, entity user) {
     BlockPlace place;
-    if (!item_place_plan(world, e, user, &place)) {
+    if (zox_has(e, ItemPlaceAim)) {
+        place = zox_getv(e, ItemPlaceAim);
+        zox_remove(e, ItemPlaceAim);
+        if (!zox_getv(e, Quantity)) {
+            return;
+        }
+    } else if (!item_place_plan(world, e, user, &place)) {    // no swing (placed directly): where it's aimed now
         return;
     }
     if (!multi_block_place(world, place.terrain, place.realm, place.base, place.value, place.direction, place.data)) {
