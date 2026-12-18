@@ -65,6 +65,10 @@ void character_journal_load_system(iter* it) {
         }
         const entity camera = zox_get_link(world, player, CameraLink);
         const entity realm = zox_get_link(world, zox_get_parent(world, player), RealmLink);
+        // its realm from the start: quit before its chunk came, a failed save still holds the realm (games state)
+        if (zox_valid(realm)) {
+            zox_link(world, character, RealmLink, realm);
+        }
         const entity terrain = zox_get_link(world, realm, TerrainLink);
         if (zox_valid(camera) && zox_valid(terrain)) {
             const float4 rotation = zox_getv(character, Rotation3D);
