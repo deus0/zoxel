@@ -82,6 +82,20 @@ static entity save_tree_restore_member(
     ecs* world, save_tree_cursor* cursor, ulong id, entity base, entity parent)
 {
     if (!save_tree_has_source(cursor)) {
+        const byte dynamic = save_tree_take_dynamic(cursor);
+        if (!parent && dynamic) return 0;
+        if (parent && !dynamic && save_tree_defaults(world, parent)) {
+            iter children = zox_children(world, parent);
+            while (zox_children_next(children)) {
+                for (int i = 0; i < children.count; i++) {
+                    const entity child = children.entities[i];
+                    if (!zox_has(child, ID) && zox_getp(world, child) == base) {
+                        zox_children_end(children);
+                        return 0;
+                    }
+                }
+            }
+        }
         return save_tree_spawn_member(world, id, base, parent);
     }
     const byte operation = *save_tree_take(cursor, 1);

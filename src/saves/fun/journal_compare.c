@@ -104,6 +104,7 @@ static byte save_journal_compare_member(
         if (!save_tree_take(cursor, 8)) return 0; // Parent ID.
         if (first == end) {
             if (!save_tree_skip_path(cursor)) return 0;
+            save_tree_take_dynamic(cursor);
             if (save_tree_has_source(cursor)) {
                 save_tree_take(cursor, 1);
                 if (!save_tree_skip_path(cursor)) return 0;
@@ -111,6 +112,7 @@ static byte save_journal_compare_member(
         } else {
             entity base;
             if (!save_tree_take_node_base(world, cursor, &base)) return 0;
+            save_tree_take_dynamic(cursor);
             if (save_tree_has_source(cursor)) {
                 save_tree_take(cursor, 1);
                 entity source;

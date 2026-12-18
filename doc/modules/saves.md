@@ -161,8 +161,12 @@ durable slot key. Two slots may reuse the same prefab base and carry distinct
 paths. Flecs copies the source relationship during instantiation. Saves checks
 for exactly one matching child under the restored parent, restores its ID, and
 applies its saved differences. The same rules apply through prefab variants and
-nested non-fragmenting hierarchies. A record without a slot key creates a dynamic
-member. Legacy journals without slot metadata retain that reconstruction behavior.
+nested non-fragmenting hierarchies. New records identify dynamic members under
+prefabs explicitly. A legacy record is rejected if an unclaimed generated child
+under the same parent has the same base, since the record cannot distinguish
+that child from a separately created member.
+Mark a generated slot before assigning its instance a persistent ID. The writer
+rejects identifiable generated slots that lack provenance.
 
 The snapshot records absent marked slots so initial snapshots and compaction
 preserve removals. New prefab children keep their current defaults, and live
@@ -325,14 +329,14 @@ also differed between those runs. These are filesystem-dependent wall-clock resu
 
 Goal 3.6's prefab stress fixture creates 512 prefab instances with nested slots,
 dynamic children, and persistent links. Run it with `bash bsh/tst.sh stress --module saves`.
-`zox_save_prefab_stress_legacy=1` omits slot provenance to reproduce the pre-reconciliation
-path. The baseline below used the same fixture against Goal 3.5 commit `c56ced26b`.
+The baseline below used the same fixture without slot metadata against Goal 3.5
+commit `c56ced26b`.
 Local headless debug results:
 
 | Mode | Entities before | Entities after | File bytes | Replay (ms) | Peak RSS (MiB) |
 |---|---:|---:|---:|---:|---:|
 | Legacy reconstruction | 2,049 | 3,585 | 99,338 | 134.0 | 19.1 |
-| Slot reconciliation | 2,049 | 2,049 | 101,386 | 46.9 | 13.6 |
+| Slot reconciliation | 2,049 | 2,049 | 101,898 | 45.8 | 17.4 |
 
 The existing eight-case journal matrix also passed. At one million dynamic children
 and four stages, replay was 45.10 seconds at baseline and 45.20 seconds after reconciliation.

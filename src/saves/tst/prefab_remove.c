@@ -309,13 +309,16 @@ static void zox_tst_save_shared_slot_base(ecs* world, byte non_fragment) {
     const byte found = save_tree_find_slot(world, root, left, &a) &&
         save_tree_find_slot(world, root, right, &b) && a && b;
     FILE* file = tmpfile();
-    ulong a_id = 0, b_id = 0;
+    ulong a_id = 0, b_id = 0, dynamic_id = 0;
     byte wrote = 0;
     if (found && file) {
         a_id = assign_entity_id(world, a);
         b_id = assign_entity_id(world, b);
         zox_setv(a, SaveTestInt, 21);
         zox_setv(b, SaveTestInt, 46);
+        const entity dynamic = zox_ins(world, reusable);
+        zox_set_parent(world, dynamic, root);
+        dynamic_id = assign_entity_id(world, dynamic);
         wrote = save_tree_write(world, root, file);
     }
     zox_delete(root);
@@ -323,7 +326,9 @@ static void zox_tst_save_shared_slot_base(ecs* world, byte non_fragment) {
     const entity restored = wrote ? save_tree_read(world, file) : 0;
     a = resolve_entity_id(world, a_id);
     b = resolve_entity_id(world, b_id);
-    zox_tst_check(restored && a && b && a != b && zox_get_children_count(world, restored) == 2 &&
+    const entity dynamic = resolve_entity_id(world, dynamic_id);
+    zox_tst_check(restored && a && b && a != b && zox_get_children_count(world, restored) == 3 &&
+        dynamic && zox_get_parent(world, dynamic) == restored && !zox_get_link(world, dynamic, SavePrefabSource) &&
         zox_get_parent(world, a) == restored && zox_get_parent(world, b) == restored &&
         zox_get_link(world, a, SavePrefabSource) == left && zox_get_link(world, b, SavePrefabSource) == right &&
         zox_getv(a, SaveTestInt) == 21 && zox_getv(b, SaveTestInt) == 46,
@@ -409,7 +414,44 @@ static void zox_tst_save_moved_slot(ecs* world) {
     zox_delete(prefab);
 }
 
+static void zox_tst_save_legacy_slot_collision(ecs* world) {
+    const entity prefab = zox_new();
+    zox_make_prefab(prefab);
+    zox_set_name(prefab, "legacy_slot_fixture");
+    const entity slot = zox_tst_save_slot(world, prefab, "socket");
+    const ulong root_id = 901, child_id = 902;
+    save_tree_buffer frame = { 0 };
+    FILE* file = tmpfile();
+    const byte written = file && save_tree_put_id(&frame, root_id) &&
+        save_tree_put_id(&frame, 0) && save_tree_put_path(world, &frame, prefab) &&
+        save_tree_put_byte(&frame, save_tree_end) && save_tree_put_id(&frame, child_id) &&
+        save_tree_put_id(&frame, root_id) && save_tree_put_path(world, &frame, slot) &&
+        save_tree_put_byte(&frame, save_tree_end) && save_frame_write(file, frame.data, frame.length);
+    free(frame.data);
+    if (file) rewind(file);
+    const entity legacy = written ? save_tree_read(world, file) : 0;
+    zox_tst_check(written && !legacy && !resolve_entity_id(world, root_id) &&
+        !resolve_entity_id(world, child_id), "ambiguous legacy slot replay did not fail cleanly");
+    if (legacy) zox_delete(legacy);
+    zox_unlink(world, slot, SavePrefabSource, slot);
+    const entity instance = zox_ins(world, prefab);
+    zox_add(instance, Saver);
+    assign_entity_id(world, instance);
+    iter children = zox_children(world, instance);
+    entity generated = 0;
+    if (zox_children_next(children)) {
+        if (children.count) generated = children.entities[0];
+        zox_children_end(children);
+    }
+    zox_tst_check(file && generated && assign_entity_id(world, generated) &&
+        !save_tree_write(world, instance, file), "unmarked prefab child was serialized as dynamic");
+    zox_delete(instance);
+    if (file) fclose(file);
+    zox_delete(prefab);
+}
+
 static void zox_tst_save_prefab_removals_check(ecs* world) {
+    zox_tst_save_legacy_slot_collision(world);
     zox_tst_save_prefab_reconcile_check(world);
     zox_tst_save_removed_slot_definition(world);
     zox_tst_save_reconcile_conflict(world);

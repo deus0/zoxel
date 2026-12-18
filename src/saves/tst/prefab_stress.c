@@ -11,7 +11,6 @@ static size_t zox_tst_save_tree_size(ecs* world, entity root) {
 
 static void zox_tst_save_prefab_stress_check(ecs* world) {
     enum { groups = 512 };
-    const byte legacy = getenv("zox_save_prefab_stress_legacy") != NULL;
     const entity prefab = zox_new();
     zox_make_prefab(prefab);
     zox_set_name(prefab, "stress_prefab");
@@ -19,10 +18,6 @@ static void zox_tst_save_prefab_stress_check(ecs* world) {
     const entity nested = zox_tst_save_slot(world, slot, "nested");
     zox_setv(slot, SaveTestInt, 12);
     zox_setv(nested, SaveTestUint, 81);
-    if (legacy) {
-        zox_unlink(world, slot, SavePrefabSource, slot);
-        zox_unlink(world, nested, SavePrefabSource, nested);
-    }
     const entity source = zox_new();
     zox_add(source, Saver);
     zox_setv(source, ID, (ulong) 1);
@@ -68,10 +63,9 @@ static void zox_tst_save_prefab_stress_check(ecs* world) {
             zox_get_parent(world, dynamic) == instance && zox_has(socket, SaveTestInt) &&
             zox_getv(socket, SaveTestInt) == i && zox_is_linked(world, dynamic, SaveTestPrefabLink, inner);
     }
-    zox_log("[metric] prefab stress legacy=%u groups=%d entities_before=%zu entities_after=%zu bytes=%ld load_ms=%.3f peak_kib=%ld",
-        legacy, groups, before, after, bytes, elapsed, save_stress_peak_kib());
-    zox_tst_check(verified == groups && before == groups * 4 + 1 &&
-        (legacy ? after > before : after == before),
+    zox_log("[metric] prefab stress groups=%d entities_before=%zu entities_after=%zu bytes=%ld load_ms=%.3f peak_kib=%ld",
+        groups, before, after, bytes, elapsed, save_stress_peak_kib());
+    zox_tst_check(verified == groups && before == groups * 4 + 1 && after == before,
         "prefab stress restored %d/%d identified branches and %zu/%zu entities", verified, groups, after, before);
     if (restored) zox_delete(restored);
     zox_delete(prefab);

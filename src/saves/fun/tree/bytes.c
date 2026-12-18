@@ -9,7 +9,8 @@ enum {
     save_tree_typed_value,
     save_tree_prefab_source,
     save_tree_omit_prefab_child,
-    save_tree_detached_prefab_source
+    save_tree_detached_prefab_source,
+    save_tree_dynamic_member
 };
 
 enum {
@@ -41,6 +42,13 @@ typedef struct {
 static byte save_tree_has_source(const save_tree_cursor* cursor) {
     return cursor->remaining && (*cursor->next == save_tree_prefab_source ||
         *cursor->next == save_tree_detached_prefab_source);
+}
+
+static byte save_tree_take_dynamic(save_tree_cursor* cursor) {
+    if (!cursor->remaining || *cursor->next != save_tree_dynamic_member) return 0;
+    cursor->next++;
+    cursor->remaining--;
+    return 1;
 }
 
 static byte save_tree_put(save_tree_buffer* buffer, const void* data, size_t size) {
