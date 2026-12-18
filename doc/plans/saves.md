@@ -137,17 +137,11 @@ entry   entity ID (8 bytes), component code (1 byte), size (1 byte), size bytes
 
 ## Dirty
 
-- `SaveDirty` on an entity is the one signal. Where it comes from:
-  - Components set with `zox_set`: an OnSet observer for each `Saved` component (made at start) adds it, nothing for
-    modules to do.
-  - Components written in place by systems (most hot data: transforms, stats): the writing system adds it where the
-    change is meaningful (an item used, a stat levelled), as chunks do now. Transforms: on settling, not every frame.
-  - A child spawned into or removed from a tree: its meta or removal entry, from an observer on its parent link.
-- The entity's save system (one, generic, on workers) writes its dirty saved components into its root's
-  `SaveBuffer` and flags the root. One flush system appends each flagged root's buffer to its file, one `fwrite` a
-  root, a capped number a frame (120fps budget).
-- An npc despawning with bytes not flushed: an OnRemove observer flushes first.
-- A game ending or the app closing: every buffer flushes.
+Saved component notifications and hierarchy changes enqueue work on the owning
+`Saver`. Systems that write fields in place notify Flecs when the persistent
+value changes. Independent journal owners flush on save-phase workers, with a
+time budget between transactions. Use `save_journal_unload` for despawn so a
+failed flush keeps the tree available for retry. Shutdown drains pending journals.
 
 ## Files
 
@@ -155,30 +149,18 @@ entry   entity ID (8 bytes), component code (1 byte), size (1 byte), size bytes
 - Persistent NPCs each have a log named by their Core `ID` within the realm. Home ownership is represented in
   ECS when loaded and recorded with the NPC's state for later recreation.
 
-## Flags (engine patterns bent)
+## Next steps
 
-- `SaveBuffer` has a lock: children of one root write into it from workers in the same frame. The other way, save
-  systems on the main thread, breaks the phase rules.
-- Saves read components by id (`ecs_get_id` with `zox_id`) instead of typed `zox_get`: the module stays generic, at
-  the cost of no type checks in it.
-- Renaming a saved component loses its saved values (alpha: accepted, like
-  blocks).
+Portable values, identified trees, prefab reconciliation, dirty journals and
+compaction are implemented and tested in Saves. The optional component dictionary
+and custom codecs remain proposals.
 
-## Steps
-
-1. saves: `Saved`, `SaveLod`, `SaveFns`, `components.txt` and its match, entries, log apply, compaction. tst: save_log
-   (round trip, last wins, removals, a component added, gone and resized between two saves, compaction same result,
-   byte counts).
-2. Trees: Core `ID`, meta entries from `IsA`, spawning a tree on load, links resolved after. tst: save_tree (a root
-   with nested children and links between them, saved, deleted, loaded, the same).
-3. Dirty: the OnSet observers, the generic save system, `SaveBuffer`, flush. tst: one child of hundreds changed,
-   only its bytes appended.
-4. The player as the first root: transform, items, stats, quests opt in; player.dat's struct and per frame hash go.
+1. The player as the first root: transform, items, stats, quests opt in; player.dat's struct and per frame hash go.
    tst: player_save (change items and stats, continue, match) and the existing continue tests.
-5. Npcs: `Saver` on villagers, individual NPC logs, the despawn flush, `SaveTransform` on monsters. tst: villager_save (give an
+2. Npcs: `Saver` on villagers, individual NPC logs, the despawn flush, `SaveTransform` on monsters. tst: villager_save (give an
    item, walk away until it despawns, come back, it has it).
-6. `SimulationLod` in core, `SaveLod` on components.
-7. A stress test: thousands of villagers with logs, write and read times, bytes on disk (the next.md item).
+3. `SimulationLod` in core, `SaveLod` on components.
+4. A stress test: thousands of villagers with logs, write and read times, bytes on disk (the next.md item).
 
 ## Decisions (2026-11-28)
 

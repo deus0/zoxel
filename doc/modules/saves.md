@@ -339,7 +339,8 @@ Local headless debug results:
 | Slot reconciliation | 2,049 | 2,049 | 101,898 | 45.8 | 17.4 |
 
 The existing eight-case journal matrix also passed. At one million dynamic children
-and four stages, replay was 45.10 seconds at baseline and 45.20 seconds after reconciliation.
+and four stages, replay was 45.10 seconds at baseline and 47.18 seconds in the
+final run.
 
 ## Sizes
 
