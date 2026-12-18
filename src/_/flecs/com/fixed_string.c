@@ -26,4 +26,5 @@ void set_##T(ecs* world, entity e, const char* value) { \
 
 // Declare/use component in world (in module)
 #define zoxd_fixed_string(T) \
-    zoxd(T)
+    zoxd(T); \
+    zox_add(zox_id(T), FixedString)

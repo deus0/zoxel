@@ -9,6 +9,10 @@ zoxc_float(SaveTestFloat);
 zoxc_double(SaveTestDouble);
 zoxc_int(SaveTestUntagged);
 zoxc_byte4(SaveTestVector);
+zoxc_float3(SaveTestPosition);
+zoxc_float4(SaveTestRotation);
+zoxc_color(SaveTestColor);
+zoxc_fixed_string(SaveTestString, 512);
 zoxc_entity(SaveTestReference);
 zox_tag(SaveTestTag);
 
@@ -42,7 +46,7 @@ static void zox_tst_save_components_check(ecs* world) {
     zox_setv(source, SaveTestVector, ((byte4) { 1, 2, 3, 4 }));
     zox_add(source, SaveTestTag);
     const entity excluded[] = {
-        zox_id(SaveTestUntagged), zox_id(SaveTestVector), zox_id(SaveTestReference), zox_id(SaveTestTag)
+        zox_id(SaveTestUntagged), zox_id(SaveTestReference), zox_id(SaveTestTag)
     };
     for (size_t i = 0; i < sizeof(excluded) / sizeof(excluded[0]); i++) {
         memset(buffer, 0xA5, sizeof(bytes) - 1);
@@ -89,6 +93,61 @@ static void zox_tst_save_components_check(ecs* world) {
     zox_delete(target);
 }
 
+static void zox_tst_save_portable_check(ecs* world) {
+    FILE* file = tmpfile();
+    zox_tst_check(file != NULL, "could not open portable snapshot");
+    if (!file) return;
+    const entity source = zox_new();
+    zox_add(source, Saver);
+    const ulong id = assign_entity_id(world, source);
+    zox_setv(source, SaveTestInt, 0x01020304);
+    zox_setv(source, SaveTestVector, ((byte4) { 1, 2, 3, 4 }));
+    zox_setv(source, SaveTestPosition, ((float3) { 1.5f, -2.25f, 3.75f }));
+    zox_setv(source, SaveTestRotation, ((float4) { 0, 0, 0.6f, 0.8f }));
+    zox_setv(source, SaveTestColor, ((color) { 67, 89, 123, 255 }));
+    char string[400];
+    memset(string, 's', sizeof(string) - 1);
+    string[sizeof(string) - 1] = 0;
+    set_SaveTestString(world, source, string);
+    const byte written = save_tree_write(world, source, file);
+    zox_delete(source);
+    rewind(file);
+    byte* data;
+    size_t size;
+    byte little_endian = 0;
+    if (written && save_frame_read(file, &data, &size) == save_frame_ready) {
+        save_tree_cursor cursor = { data, size };
+        if (save_tree_take(&cursor, 17)) {
+            save_tree_field_record field;
+            while (save_tree_take_field(world, &cursor, &field, 1) && field.operation != save_tree_end) {
+                const byte expected[] = { 4, 3, 2, 1 };
+                if (field.definition == zox_id(SaveTestInt)) {
+                    little_endian = field.operation == save_tree_typed_value && field.schema == 4 &&
+                        field.size == sizeof(expected) && !memcmp(field.value, expected, sizeof(expected));
+                    break;
+                }
+            }
+        }
+        free(data);
+    }
+    zox_tst_check(little_endian, "typed integer encoding did not match the portable wire bytes");
+    rewind(file);
+    const entity restored = written ? save_tree_read(world, file) : 0;
+    const SaveTestPosition* position = restored ? zox_get(restored, SaveTestPosition) : NULL;
+    const SaveTestRotation* rotation = restored ? zox_get(restored, SaveTestRotation) : NULL;
+    const SaveTestColor* tint = restored ? zox_get(restored, SaveTestColor) : NULL;
+    const SaveTestVector* vector = restored ? zox_get(restored, SaveTestVector) : NULL;
+    const SaveTestString* text = restored ? zox_get(restored, SaveTestString) : NULL;
+    zox_tst_check(restored && resolve_entity_id(world, id) == restored && position &&
+        position->value.x == 1.5f && position->value.y == -2.25f && position->value.z == 3.75f &&
+        rotation && rotation->value.z == 0.6f && rotation->value.w == 0.8f &&
+        tint && !memcmp(&tint->value, &(color) { 67, 89, 123, 255 }, sizeof(color)) &&
+        vector && !memcmp(&vector->value, &(byte4) { 1, 2, 3, 4 }, sizeof(byte4)) &&
+        text && !memcmp(text->value, string, sizeof(string)), "portable base types did not round trip");
+    if (restored) zox_delete(restored);
+    fclose(file);
+}
+
 static void zox_tst_save_components_register(ecs* world) {
     zoxd_byte(SaveTestByte);
     zoxd_sbyte(SaveTestSbyte);
@@ -101,16 +160,22 @@ static void zox_tst_save_components_register(ecs* world) {
     zoxd_double(SaveTestDouble);
     zoxd_int(SaveTestUntagged);
     zoxd_byte4(SaveTestVector);
+    zoxd_float3(SaveTestPosition);
+    zoxd_float4(SaveTestRotation);
+    zoxd_color(SaveTestColor);
+    zoxd_fixed_string(SaveTestString);
     zoxd_entity(SaveTestReference);
     zoxd_tag(SaveTestTag);
     const entity marked[] = {
         zox_id(SaveTestByte), zox_id(SaveTestSbyte), zox_id(SaveTestUshort),
         zox_id(SaveTestInt), zox_id(SaveTestUint), zox_id(SaveTestLint), zox_id(SaveTestUlong),
         zox_id(SaveTestFloat), zox_id(SaveTestDouble),
-        zox_id(SaveTestVector), zox_id(SaveTestReference), zox_id(SaveTestTag)
+        zox_id(SaveTestVector), zox_id(SaveTestPosition), zox_id(SaveTestRotation),
+        zox_id(SaveTestColor), zox_id(SaveTestString), zox_id(SaveTestReference), zox_id(SaveTestTag)
     };
     for (size_t i = 0; i < sizeof(marked) / sizeof(marked[0]); i++) {
         zox_add(marked[i], Saved);
     }
     zox_tst_add("save_components", zox_tst_save_roundtrip_ready, zox_tst_save_components_check, 30);
+    zox_tst_add("save_portable", zox_tst_save_roundtrip_ready, zox_tst_save_portable_check, 30);
 }

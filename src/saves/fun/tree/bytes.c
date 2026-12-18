@@ -5,7 +5,8 @@ enum {
     save_tree_tag,
     save_tree_remove,
     save_tree_reset,
-    save_tree_clear_links
+    save_tree_clear_links,
+    save_tree_typed_value
 };
 
 enum {
@@ -52,6 +53,22 @@ static byte save_tree_put(save_tree_buffer* buffer, const void* data, size_t siz
 
 static byte save_tree_put_byte(save_tree_buffer* buffer, byte value) {
     return save_tree_put(buffer, &value, 1);
+}
+
+static void save_tree_little_endian(byte* data, size_t size, byte lane) {
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    for (size_t i = 0; i < size; i += lane) {
+        for (size_t j = 0; j < lane / 2; j++) {
+            const byte other = data[i + j];
+            data[i + j] = data[i + lane - 1 - j];
+            data[i + lane - 1 - j] = other;
+        }
+    }
+#else
+    (void) data;
+    (void) size;
+    (void) lane;
+#endif
 }
 
 static byte save_tree_put_id(save_tree_buffer* buffer, ulong value) {
@@ -114,7 +131,14 @@ typedef struct {
     const byte* value;
     size_t size;
     ulong target;
+    byte schema;
 } save_tree_field_record;
+
+static byte save_tree_value_compatible(ecs* world, const save_tree_field_record* field) {
+    const save_component_format format = save_component_schema(world, field->definition);
+    return field->size == format.size && (field->operation == save_tree_typed_value ?
+        field->schema == format.code : format.code <= save_component_legacy_last);
+}
 
 static byte save_tree_skip_path(save_tree_cursor* cursor) {
     const byte* size = save_tree_take(cursor, 1);
@@ -126,7 +150,7 @@ static byte save_tree_take_field(
     ecs* world, save_tree_cursor* cursor, save_tree_field_record* field, byte lookup)
 {
     const byte* operation = save_tree_take(cursor, 1);
-    if (!operation || *operation > save_tree_clear_links) return 0;
+    if (!operation || *operation > save_tree_typed_value) return 0;
     field->operation = *operation;
     if (*operation == save_tree_end) return 1;
     if (lookup) {
@@ -137,6 +161,14 @@ static byte save_tree_take_field(
         return 0;
     }
     if (*operation == save_tree_link) return save_tree_take_id(cursor, &field->target) && field->target;
+    if (*operation == save_tree_typed_value) {
+        const byte* header = save_tree_take(cursor, 5);
+        if (!header || !header[0]) return 0;
+        field->schema = header[0];
+        field->size = 0;
+        for (int i = 0; i < 4; i++) field->size |= (size_t) header[i + 1] << (8 * i);
+        return field->size && (field->value = save_tree_take(cursor, field->size));
+    }
     if (*operation != save_tree_value) return 1;
     const byte* size = save_tree_take(cursor, 1);
     if (!size || !*size) return 0;

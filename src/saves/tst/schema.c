@@ -8,6 +8,7 @@ static void zox_tst_save_tree_schema_check(ecs* world) {
         const SaveTestInt value = { 83 };
         const SaveTestUint retired = { 250 };
         const byte obsolete[] = { 1, 2, 3 };
+        const byte wrong_type[] = { 8, 4, 0, 0, 0, 99, 0, 0, 0 };
         save_tree_buffer fixture = { 0 };
         const byte prefix = save_tree_put_id(&fixture, id) &&
             save_tree_put_id(&fixture, 0) && save_tree_put_byte(&fixture, 0) &&
@@ -30,6 +31,9 @@ static void zox_tst_save_tree_schema_check(ecs* world) {
             save_tree_put_path(world, &fixture, zox_id(SaveTestInt)) &&
             save_tree_put_byte(&fixture, sizeof(value)) &&
             save_tree_put(&fixture, &value, sizeof(value)) &&
+            save_tree_put_byte(&fixture, save_tree_typed_value) &&
+            save_tree_put_path(world, &fixture, zox_id(SaveTestInt)) &&
+            save_tree_put(&fixture, wrong_type, sizeof(wrong_type)) &&
             save_tree_put_byte(&fixture, save_tree_end) &&
             save_frame_write(file, fixture.data, fixture.length);
         free(fixture.data);

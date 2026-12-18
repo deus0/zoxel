@@ -1,11 +1,26 @@
 static byte save_tree_reset_field(ecs* world, entity member, entity definition) {
     const entity base = zox_getp(world, member);
     if (!base || !zox_copies_from_prefab(world, definition)) return 0;
-    byte value[sizeof(ulong) + sizeof(double)];
-    const size_t size = save_component(world, base, definition, value, sizeof(value));
-    if (size) return load_component(world, member, definition, value, size);
+    const void* value = zox_get_id(base, definition);
+    if (value) return load_component(world, member, definition, value, saved_component_size(world, definition));
     zox_remove_id(member, definition);
     return 1;
+}
+
+static byte save_tree_read_value(ecs* world, entity member, const save_tree_field_record* field) {
+    if (!save_tree_value_compatible(world, field)) return 1;
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    if (field->operation == save_tree_typed_value) {
+        byte* native = malloc(field->size);
+        if (!native) return 0;
+        memcpy(native, field->value, field->size);
+        save_tree_little_endian(native, field->size, save_component_schema(world, field->definition).lane);
+        const byte ok = load_component(world, member, field->definition, native, field->size);
+        free(native);
+        return ok;
+    }
+#endif
+    return load_component(world, member, field->definition, field->value, field->size);
 }
 
 static byte save_tree_read_fields(
@@ -36,8 +51,8 @@ static byte save_tree_read_fields(
             if (!zox_component_size(world, definition)) zox_add_id(member, definition);
             continue;
         }
-        if (field.operation == save_tree_value && field.size == saved_component_size(world, definition) &&
-            !load_component(world, member, definition, field.value, field.size)) return 0;
+        if ((field.operation == save_tree_value || field.operation == save_tree_typed_value) &&
+            !save_tree_read_value(world, member, &field)) return 0;
     }
 }
 
