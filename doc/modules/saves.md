@@ -326,11 +326,12 @@ also differed between those runs. These are filesystem-dependent wall-clock resu
 Goal 3.6's prefab stress fixture creates 512 prefab instances with nested slots,
 dynamic children, and persistent links. Run it with `bash bsh/tst.sh stress --module saves`.
 `zox_save_prefab_stress_legacy=1` omits slot provenance to reproduce the pre-reconciliation
-path. Local headless debug results:
+path. The baseline below used the same fixture against Goal 3.5 commit `c56ced26b`.
+Local headless debug results:
 
 | Mode | Entities before | Entities after | File bytes | Replay (ms) | Peak RSS (MiB) |
 |---|---:|---:|---:|---:|---:|
-| Legacy reconstruction | 2,049 | 3,585 | 99,338 | 134.1 | 18.9 |
+| Legacy reconstruction | 2,049 | 3,585 | 99,338 | 134.0 | 19.1 |
 | Slot reconciliation | 2,049 | 2,049 | 101,386 | 46.9 | 13.6 |
 
 The existing eight-case journal matrix also passed. At one million dynamic children

@@ -348,17 +348,20 @@ static void zox_tst_save_incremental_slot_removal(ecs* world) {
     zox_add(source, Saver);
     const ulong root_id = assign_entity_id(world, source);
     const entity socket = zox_get_child_by_id(world, source, zox_id(SaveTestInt));
-    const ulong socket_id = socket ? assign_entity_id(world, socket) : 0;
-    byte ok = socket_id && save_journal_bind(world, source, path);
+    ulong socket_id = 0;
+    byte ok = socket && save_journal_bind(world, source, path);
     if (ok) {
         save_journal_state* state = zox_getv(source, SaveJournal);
         FILE* journal = zox_getv(source, FileLink);
         ok = save_journal_flush(world, source, journal, state);
         const long snapshot = state->committed;
+        socket_id = assign_entity_id(world, socket);
+        ok = ok && socket_id && save_journal_flush(world, source, journal, state) && state->committed > snapshot;
+        const long adopted = state->committed;
         zox_modified(socket, SaveTestInt);
-        ok = ok && save_journal_flush(world, source, journal, state) && state->committed == snapshot;
+        ok = ok && save_journal_flush(world, source, journal, state) && state->committed == adopted;
         zox_delete(socket);
-        ok = ok && save_journal_flush(world, source, journal, state) && state->committed > snapshot;
+        ok = ok && save_journal_flush(world, source, journal, state) && state->committed > adopted;
     }
     zox_delete(source);
     for (int cycle = 0; cycle < 2 && ok; cycle++) {
