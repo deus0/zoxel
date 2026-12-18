@@ -19,6 +19,7 @@ zox_tag(LegGuardSlot);      // over a calf
 zox_tag(ArmGuardSlot);      // over an upper arm
 zox_tag(BracerSlot);        // over a forearm
 zox_tag(ThighGuardSlot);    // over a thigh
+zox_tag(BackSlot);          // on the chest's back: an action bar item worn there while not held (a sword)
 
 void add_tag_equip_slot(ecs* world, entity e) {
     if (zox_valid(e)) zox_add(e, EquipSlot);
@@ -62,4 +63,5 @@ void zox_components_equipment(ecs* world) {
     zoxd_tag(ArmGuardSlot);
     zoxd_tag(BracerSlot);
     zoxd_tag(ThighGuardSlot);
+    zoxd_tag(BackSlot);
 }

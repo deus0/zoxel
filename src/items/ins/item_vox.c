@@ -89,3 +89,27 @@ float3 item_mesh_offset(ecs* world, entity meta, float scale) {
     return float3_scale(float3_mid(low, high), -item_mesh_scale(world, meta, scale));
 }
 
+// a held item's biggest side in the world (the scale item_mesh_scale takes): its voxels voxel wide, its holder's body
+//  voxels, so their cubes line up with the hand's; scale if it has no voxels of its own, is a block (a block in hand, a
+//  small one) or there's no body
+float item_held_size(ecs* world, entity meta, float voxel, float scale) {
+    const entity model = zox_valid(meta) && zox_has(meta, ItemVox) ? zox_get_link(world, meta, ModelLink) : 0;
+    const float3 extent = item_vox_extent(world, meta);
+    if (voxel <= 0 || extent.x <= 0 || !zox_valid(model) || zox_has(meta, ItemBlock) || !zox_has(model, BlockScale)) {
+        return scale;
+    }
+    return fmaxf(extent.x, fmaxf(extent.y, extent.z)) * voxel / zox_getv(model, BlockScale);
+}
+
+// where to put a held item's mesh: its voxels' middle on its parent (item_mesh_offset), moved by its own ItemOffset (a
+//  sword's grip in the palm), from its blueprint's voxels to its model's
+float3 item_mesh_held_offset(ecs* world, entity meta, float scale) {
+    const float3 middle = item_mesh_offset(world, meta, scale);
+    const entity model = zox_valid(meta) && zox_has(meta, ItemOffset) ? zox_get_link(world, meta, ModelLink) : 0;
+    if (!zox_valid(model) || !zox_has(model, BlockScale) || !zox_has(model, NodeDepth)) {
+        return middle;
+    }
+    const float voxels = (float) octree_size(zox_getv(model, NodeDepth)) / octree_size(nodegraph_max_depth);
+    const float voxel = zox_getv(model, BlockScale) * item_mesh_scale(world, meta, scale);
+    return float3_add(middle, float3_scale(int3_to_float3(zox_getv(meta, ItemOffset)), voxels * voxel));
+}

@@ -1,5 +1,6 @@
 // a piece of plate armour (doc/design/items.md): a metal shell over a part, a size its game fits to the part
-//  - one shape for every piece (helm, cuirass, pauldron, gauntlet, greave, sabaton), its inputs fit it to its part
+//  - one shape for every piece (helm, cuirass, pauldron, rerebrace, vambrace, gauntlet, cuisse, greave, sabaton), its
+//    inputs fit it to its part
 //  - bevel: how far its 12 edges are rounded in (0 none), a dome over its top, a curve round its sides
 //  - rims: bands of trim round its bottom (1), its top (2), or both; a ridge of trim down its front's middle (+z)
 //  - metal and trim: its colours, its game's (a realm's ore), so a set is made of any metal

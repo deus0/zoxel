@@ -31,6 +31,36 @@ static inline void zox_tst_body_views_touch(ecs* world, int2 position, byte down
     zox_tst_touch(zox_getv(main_app, WindowSize), position, down);
 }
 
+// a dev tool: zox_tst_body_back=<name> wears the realm's item named so (i.e. sword) in its back slot, once dressed
+static byte zox_tst_body_views_wear_back(ecs* world, entity realm, entity character) {
+    static byte worn = 0;
+    const char* wanted = getenv("zox_tst_body_back");
+    if (worn || !wanted || !wanted[0]) {
+        return 0;
+    }
+    worn = 1;
+    entity backs[1];
+    const entity body = zox_get_child_by_id(world, character, zox_id(Body));
+    if (!zox_valid(body) || !get_equip_slots_in_children(world, body, zox_id(BackSlot), backs, 1)) {
+        zox_logw("[tst] no back slot to wear [%s] in", wanted);
+        return 0;
+    }
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity item = it.entities[i];
+            if (zox_has(item, Item) && zox_has(item, ZoxName) && strstr(zox_get_name(item), wanted)) {
+                zox_set_link(world, backs[0], DataLink, spawn_user_item(world, character, item));
+                zox_setv(character, BodyDirty, zox_generate_body_start);
+                zox_log("[tst] wearing [%s] on its back", zox_get_name(item));
+                return 1;
+            }
+        }
+    }
+    zox_logw("[tst] no realm item named [%s]", wanted);
+    return 0;
+}
+
 byte zox_tst_body_views_ready(ecs* world) {
     zox_tst_body_views_frames++;
     zox_tst_progress(zox_tst_body_views_stage * 10000 + zox_tst_body_views_frames);
@@ -88,6 +118,8 @@ byte zox_tst_body_views_ready(ecs* world) {
         const entity skeleton = get_skeleton(world, character);
         const BoneLinks* bones = zox_valid(skeleton) ? zox_get(skeleton, BoneLinks) : NULL;
         if (zox_getv(character, BodyDirty) != zox_generate_body_end || !bones || !bones->length) {
+            zox_tst_body_views_time = zox_current_time;
+        } else if (zox_tst_body_views_wear_back(world, realm, character)) {
             zox_tst_body_views_time = zox_current_time;
         }
         if (zox_current_time - zox_tst_body_views_time < zox_tst_body_views_settle) {
@@ -364,8 +396,9 @@ byte zox_tst_body_views_ready(ecs* world) {
                 cooldown_overlays += zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
             }
         }
-        // a hat, a shirt and armour, shorts, and a pair each of shoes, leg guards, shoulder guards and gloves
-        zox_tst_check(gear_count == 18 && !lines && !cooldown_overlays,
+        // a hat, a shirt, armour and the back, shorts, and a pair each of shoes, leg, thigh, arm and shoulder guards,
+        //  bracers and gloves
+        zox_tst_check(gear_count == 19 && !lines && !cooldown_overlays,
             "the real Gear page has [%i] slots, [%i] hierarchy lines and [%i] cooldown overlays", gear_count, lines, cooldown_overlays);
         const entity body_button = zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0);
         const entity body_page = zox_valid(body_button) ? zox_getv(body_button, Target) : 0;

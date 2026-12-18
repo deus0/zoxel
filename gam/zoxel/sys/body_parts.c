@@ -5,11 +5,14 @@ const float3 player_chest_scale = { 0.5f, 0.54f, 0.44f };
 const float3 player_foot_scale = { 0.3f, 0.3f, 0.86f };
 // a finger segment's blueprint scale: 3 down a finger, 4 fingers across a hand's palm (parts/sys/combine.c)
 const float3 player_finger_scale = { 0.08f, 0.1f, 0.08f };
-// the head's, shoulders', calves' and hands' blueprint scales, gear is fitted to them (spawn_realm_plate_set)
+// the head's, limbs' and hands' blueprint scales, gear is fitted to them (spawn_realm_plate_set)
 const float3 player_head_scale = { 0.82f, 0.82f, 0.82f };
 const float3 player_shoulder_scale = { 0.4f, 0.4f, 0.4f };
 const float3 player_calf_scale = { 0.34f, 0.86f, 0.34f };
 const float3 player_hand_scale = { 0.32f, 0.3f, 0.14f };
+const float3 player_thigh_scale = { 0.42f, 0.76f, 0.42f };
+const float3 player_bicep_scale = { 0.36f, 0.56f, 0.36f };   // arms reach as a person's do, for the body (XR hands)
+const float3 player_forearm_scale = { 0.36f, 0.66f, 0.36f };
 
 // a realm's skin (hue, saturation, value), from its seed: its gear's colours are picked against it
 //  (realm_gear_colors, equipment.c)
@@ -39,6 +42,7 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
                 part_item_attachment(world, item, body_anchor_core, int3_zero);
                 zoxel_gear_slot(world, item, zox_slot_shirt, body_anchor_over, int3_zero, zox_id(ShirtSlot));
                 zoxel_gear_slot(world, item, zox_slot_armour, body_anchor_over, int3_zero, zox_id(ArmourSlot));
+                zoxel_gear_slot(world, item, zox_slot_back, body_anchor_back, int3_zero, zox_id(BackSlot));
                 spawn_part_slot_definition(world, item, head, zox_slot_head, body_anchor_top, int3_zero, 0, part_side_any);
                 spawn_part_slot_definition(world, item, hips, zox_slot_hips, body_anchor_bottom, (int3) { 0, 2, 0 }, 0, part_side_any);
                 spawn_part_slot_definition(world, item, shoulder, zox_slot_lshoulder, body_anchor_left,
@@ -237,7 +241,7 @@ void bodys_realm_spawn_system(iter* it) {
         }
         // Thigh
         {
-            float3 blueprint_scale = (float3) { 0.42f, 0.76f, 0.42f };
+            float3 blueprint_scale = player_thigh_scale;
             lint seed = 3363 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
@@ -336,7 +340,7 @@ void bodys_realm_spawn_system(iter* it) {
         }
         // Bicep
         {
-            float3 blueprint_scale = (float3) { 0.36f, 0.56f, 0.36f };  // arms reach as a person's do, for the body (XR hands)
+            float3 blueprint_scale = player_bicep_scale;
             lint seed = 3363 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
@@ -361,7 +365,7 @@ void bodys_realm_spawn_system(iter* it) {
         }
         // Forearms
         {
-            float3 blueprint_scale = (float3) { 0.36f, 0.66f, 0.36f };
+            float3 blueprint_scale = player_forearm_scale;
             lint seed = 3363 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint

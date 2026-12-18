@@ -158,6 +158,12 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     // Calculate Placement Position
     // set part position to parent
     int3 offset = zox_has(slot, PartOffset) ? zox_getv(slot, PartOffset) : int3_zero;
+    // moved by its own offset from there (a helm down over the head), its blueprint's voxels in the body's
+    if (zox_has(part, ItemOffset)) {
+        const int3 own = zox_getv(part, ItemOffset);
+        offset = int3_add(offset, (int3) { gear_blueprint_to_body(own.x), gear_blueprint_to_body(own.y),
+            gear_blueprint_to_body(own.z) });
+    }
     int3 part_position = int3_add(byte3_to_int3(parent_position), offset);
     // Anchor position from parent: on its side, centred across the others (clothes over it from its bottom up)
     const int3 centred = int3_add(part_position, (int3) { (parent_size.x - part_size.x) / 2, (parent_size.y - part_size.y) / 2,

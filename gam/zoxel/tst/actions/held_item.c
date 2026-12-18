@@ -1,12 +1,18 @@
 // tst: held_item, a vox item (a cookie) held in the hand sits in it: its mesh centred on the hand bone
 //  - gives the player a cookie, selects it, the held mesh (HeldAction on the hand bone) spawns
-//  - its vertices' middle, scaled, is near its origin (its model's voxels centred, not its grid)
+//  - its vertices' middle, scaled, is near its origin (its model's voxels centred, not its grid), a sword's moved by
+//      its grip (ItemOffset); its voxels the body's voxels' size (a block 0.125 across)
 //  - the player's body in the void (zox_tst_void_setup): the hand and what it holds, no terrain
 //  - saves tst/held_item.bmp, the hand in first person (--nohud from tst.sh), once its mesh is built and the arm raised
-//  - held_block: a block item, to compare (tst/held_block.bmp); held_sword: a realm's sword (tst/held_sword.bmp)
+//  - held_block: a block item, to compare (tst/held_block.bmp); held_sword: a realm's sword (tst/held_sword.bmp),
+//      then used (it swings the arm), another action picked (it's worn on the back), picked again (in the hand)
 //  - run: bash bsh/tst.sh held_item
 byte zox_tst_held_stage = 0;
 entity zox_tst_held_mesh = 0;
+entity zox_tst_held_used = 0;   // held_sword: the sword used
+byte zox_tst_held_swung = 0;    // it swung the arm
+byte zox_tst_held_back = 0;     // another action picked, it was worn on the back
+byte zox_tst_held_index = 0;
 
 byte zox_tst_held_item_ready(ecs* world) {
     if (!zox_tst_held_stage) {
@@ -62,7 +68,46 @@ byte zox_tst_held_item_ready(ecs* world) {
         zox_tst_held_stage = 4;
         return 0;
     }
-    return !zox_screenshot_request[0];
+    if (!zox_tst_held_sword || zox_tst_held_stage == 4) {
+        if (zox_tst_held_sword && !zox_screenshot_request[0]) {
+            zox_tst_held_stage = 5;
+        }
+        return !zox_tst_held_sword && !zox_screenshot_request[0];
+    }
+    // held_sword: used, it swings; then another action picked, it's worn on the back
+    const entity sword = zox_getv(character, ActiveAction);
+    zox_tst_waiting = "the sword swung, then worn on the back";
+    if (zox_tst_held_stage == 5) {
+        zox_tst_held_used = sword;
+        zox_setv(sword, ActivateBegin, zox_dirty_trigger);
+        zox_tst_held_stage = 6;
+        return 0;
+    }
+    if (zox_tst_held_stage == 6) {
+        if (zox_valid(skeleton) && zox_getv(skeleton, SwingAction) == zox_tst_held_used) {
+            zox_tst_held_swung = 1;
+            zox_tst_held_index = zox_getv(character, ActionIndex);
+            zox_setv(character, ActionIndex, zox_tst_held_index ? 0 : 1);
+            zox_tst_held_stage = 7;
+        }
+        return 0;
+    }
+    const entity body = zox_get_child_by_id(world, character, zox_id(Body));
+    entity back = 0;
+    if (zox_valid(body)) {
+        get_equip_slots_in_children(world, body, zox_id(BackSlot), &back, 1);
+    }
+    const entity worn = zox_valid(back) ? zox_get_link(world, back, DataLink) : 0;
+    if (zox_tst_held_stage == 7) {
+        // on the back, then picked again: to the hand
+        if (worn == zox_tst_held_used) {
+            zox_tst_held_back = 1;
+            zox_setv(character, ActionIndex, zox_tst_held_index);
+            zox_tst_held_stage = 8;
+        }
+        return 0;
+    }
+    return !worn && zox_valid(zox_tst_held_mesh) && zox_get(zox_tst_held_mesh, MeshVertices)->length;
 }
 
 // held_sword: a realm's sword, held as any item is
@@ -101,17 +146,35 @@ void zox_tst_held_item_check(ecs* world) {
     const float3 pivot_off = zox_valid(hand) && zox_has(hand, BoneCentre) ?
         float3_sub(zox_getv(hand, BoneCentre), zox_getv(hand, BonePosition)) : float3_zero;
     zox_log("[tst] the hand's middle is [%.3f %.3f %.3f] from its pivot", pivot_off.x, pivot_off.y, pivot_off.z);
-    const float3 centre = float3_sub(float3_add(middle, local), pivot_off);
+    // held by its grip (its ItemOffset, a sword's): its middle that far along it from the hand (tst held_grip)
+    const entity meta = zox_getp(world, zox_getv(zox_tst_player_character(world), ActiveAction));
+    const float3 grip = float4_rotate_float3(turn, float3_sub(item_mesh_held_offset(world, meta, 1),
+        item_mesh_offset(world, meta, 1)));
+    const float3 centre = float3_sub(float3_sub(float3_add(middle, local), pivot_off),
+        float3_scale(grip, scale / item_mesh_scale(world, meta, 1)));
     const float off = sqrtf(centre.x * centre.x + centre.y * centre.y);
     const float out = centre.z - size.z / 2;   // out of the palm (+z, the hand's anatomical front)
     zox_log("[tst] [metric] held_item its middle [%.3f %.3f %.3f] from the hand, [%.3f] off centre, [%.3f] out of it, size [%.3f %.3f %.3f]",
         centre.x, centre.y, centre.z, off, out, size.x, size.y, size.z);
     zox_tst_check(vertices->length, "the held item has no mesh");
+    if (zox_tst_held_sword) {
+        zox_tst_check(zox_tst_held_swung, "the sword used didn't swing the arm");
+        zox_tst_check(zox_tst_held_back, "another action picked, the sword wasn't worn on the back");
+    }
     zox_tst_check(off < 0.01f, "the held item's middle is [%.3f] off the hand's centre", off);
-    zox_tst_check(out > 0 && out < 0.03f, "the held item is [%.3f] out of the hand, not just in front of it", out);
-    // sized from its voxels, its mesh (a lower detail one) rounds up a voxel or so
-    zox_tst_check(fabsf(float_max(size.x, float_max(size.y, size.z)) - 0.125f) < 0.01f, "the held item's biggest side is [%.3f], not a block's",
-        float_max(size.x, float_max(size.y, size.z)));
+    // sized from its voxels, its mesh (a lower detail one) rounds up a voxel or so: into the palm by under one
+    const entity model = zox_get_link(world, meta, ModelLink);
+    const float body_voxel = zox_getv(zox_tst_player_character(world), BlockScale);
+    zox_tst_check(out > -body_voxel && out < 0.03f, "the held item is [%.3f] out of the hand, not just in front of it", out);
+    if (zox_tst_held_block) {
+        zox_tst_check(fabsf(float_max(size.x, float_max(size.y, size.z)) - 0.125f) < 0.01f,
+            "the held block's biggest side is [%.3f], not 0.125", float_max(size.x, float_max(size.y, size.z)));
+    } else {
+        // its voxels its holder's body voxels' size, the cubes lined up
+        const float voxel = zox_valid(model) ? zox_getv(model, BlockScale) * scale : 0;
+        zox_tst_check(fabsf(voxel - body_voxel) < 0.0001f, "the held item's voxels are [%.4f], not its body's [%.4f]",
+            voxel, body_voxel);
+    }
 }
 
 void zox_tsts_held_item(ecs* world) {

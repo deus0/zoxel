@@ -170,11 +170,16 @@ void spawn_realm_plate_set(ecs* world, entity realm, entity ore, lint seed) {
     const byte3 hand = body_part_voxels(player_hand_scale, 1);
     const byte3 calf = body_part_voxels(player_calf_scale, 1);
     const byte3 foot = body_part_voxels(player_foot_scale, 1);
-    // the helm a dome down over the head's top as far as a hat sits, the gauntlets up over the wrists, the greaves
-    //  two thirds up the shins, the sabatons a voxel over the feet
-    const byte helm_y = body_to_gear_blueprint(zoxel_hat_offset()) + 3;
-    spawn_realm_plate(world, realm, seed, ore, "helm", zox_slot_hat,
-        (byte3) { head.x + m, helm_y, head.z + m }, 2, 1, colour, trim);
+    const byte3 thigh = body_part_voxels(player_thigh_scale, 1);
+    const byte3 bicep = body_part_voxels(player_bicep_scale, 1);
+    const byte3 forearm = body_part_voxels(player_forearm_scale, 1);
+    // the helm a dome down over the head's sides two thirds of the way (its own offset down from where a hat sits),
+    //  the gauntlets up over the wrists, the greaves two thirds up the shins, the sabatons a voxel over the feet, the
+    //  rerebraces over the upper arms, the vambraces two thirds up the forearms, the cuisses three quarters up the thighs
+    const byte helm_down = (2 * head.y) / 3;
+    const entity helm = spawn_realm_plate(world, realm, seed, ore, "helm", zox_slot_hat,
+        (byte3) { head.x + m, helm_down + 2, head.z + m }, 2, 1, colour, trim);
+    zox_setv(helm, ItemOffset, ((int3) { 0, body_to_gear_blueprint(zoxel_hat_offset()) - helm_down, 0 }));
     spawn_realm_plate(world, realm, seed + 1, ore, "cuirass", zox_slot_armour,
         (byte3) { chest.x + m, chest.y, chest.z + m }, 2, 3, colour, trim);
     spawn_realm_plate(world, realm, seed + 2, ore, "pauldron", zox_slot_shoulder_guard,
@@ -185,6 +190,12 @@ void spawn_realm_plate_set(ecs* world, entity realm, entity ore, lint seed) {
         (byte3) { calf.x + m, (2 * calf.y) / 3, calf.z + m }, 1, 3, colour, trim);
     spawn_realm_plate(world, realm, seed + 5, ore, "sabaton", zox_slot_shoes,
         (byte3) { foot.x + m, foot.y + 1, foot.z + m }, 1, 1, colour, trim);
+    spawn_realm_plate(world, realm, seed + 6, ore, "rerebrace", zox_slot_arm_guard,
+        (byte3) { bicep.x + m, bicep.y, bicep.z + m }, 1, 3, colour, trim);
+    spawn_realm_plate(world, realm, seed + 7, ore, "vambrace", zox_slot_bracer,
+        (byte3) { forearm.x + m, (2 * forearm.y) / 3, forearm.z + m }, 1, 3, colour, trim);
+    spawn_realm_plate(world, realm, seed + 8, ore, "cuisse", zox_slot_thigh_guard,
+        (byte3) { thigh.x + m, (3 * thigh.y) / 4, thigh.z + m }, 1, 3, colour, trim);
 }
 
 // a sword of each of the realm's ores (doc/design/items.md Swords), "<ore> sword": its blade the ore's colour, its
@@ -206,7 +217,14 @@ void spawn_realm_swords(ecs* world, entity realm, lint seed) {
             const entity graph = spawn_model_nodegraph_sword(world, realm, 20, 4, 10, 6, metal, ore_trim_color(metal),
                 grip);
             const entity model = spawn_blueprint_models(world, realm, graph, seed + i, name, depth, 1).y;
-            zox_add(spawn_item_model(world, prefab_item, realm, name, model, depth), Sword);
+            // used (a swing, no cast), held by its grip, worn on the back while not held
+            const entity sword = spawn_item_model(world, prefab_item_active, realm, name, model, depth);
+            zox_add(sword, Sword);
+            zox_setv(sword, ItemOffset, sword_grip_offset(20, 6));
+            zox_setv(sword, SlotType, zox_slot_back);
+            zox_setv(sword, WarmupTime, 0);
+            zox_setv(sword, CooldownTime, 0.5f);
+            zox_setv(sword, SwingTime, 0.5f);
         }
     }
 }

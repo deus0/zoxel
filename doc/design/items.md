@@ -27,8 +27,9 @@
 
 ## Armour
 
-- worn in the body's gear slots (parts.md): a helm on the head (where a hat goes), a cuirass over the chest (over the
-  shirt), pauldrons over the shoulders, gauntlets over the hands, greaves over the calves, sabatons on the feet (where
+- worn in the body's gear slots (parts.md): a helm on the head (where a hat goes, down over the head's sides), a
+  cuirass over the chest (over the shirt), pauldrons over the shoulders, rerebraces over the upper arms, vambraces over
+  the forearms, gauntlets over the hands, cuisses over the thighs, greaves over the calves, sabatons on the feet (where
   shoes go)
 - plate: a metal shell fitted to its part, rounded edges, a darker rim and a ridge down its front
 - a set is made of a metal: the same pieces from any of the realm's ores, coloured by it (an iron set, a copper set)
@@ -38,4 +39,14 @@
 - one of each of the realm's metals: a sword from every ore it has, named after it (an iron sword, a copper sword)
 - its blade the metal's colour, its guard and pommel the metal darker, its grip the realm's wood
 - a blade to a point, a guard across, a grip, a pommel; the same shape whatever its metal
-- held in the hand when picked on the action bar, like any item; no weapon slot
+- held in the hand when picked on the action bar, by its grip: the handle in the palm, the blade up from the hand
+- on the back when it's on the action bar but not picked (a punch picked): worn in the back slot, drawn there; picked,
+  it moves to the hand
+- used (a click), it swings the arm, the punch's swing; no hit of its own yet
+
+## Held items
+
+- a held item is at its holder's scale: its voxels the size of the body's, so the cubes line up (a block in hand stays a
+  small block)
+- an item says where it's held: its own offset, a point in its shape (a sword's grip); without one, its middle
+- the same offset places it worn: a piece moved from its slot's place (a helm down over the head's sides)

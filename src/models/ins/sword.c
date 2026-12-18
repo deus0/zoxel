@@ -39,3 +39,9 @@ entity spawn_model_nodegraph_sword(ecs* world, entity parent, byte blade_length,
     node_chain(world, n, spawn_node_model_end(world));
     return spawn_model_graph(world, parent, "sword", root);
 }
+
+// how far a sword is moved to be held by its grip (an item's ItemOffset): its grip's middle to its voxels', up its y
+static inline int3 sword_grip_offset(byte blade_length, byte grip_length) {
+    const int top = sword_pommel_height + grip_length + sword_guard_height + blade_length;
+    return (int3) { 0, (top - 2 * sword_pommel_height - grip_length) / 2, 0 };
+}
