@@ -48,7 +48,6 @@ entity spawn_realm_model_item_filename(
         texture,
         name,
         slot);
-    zox_set_unique_name(e2, vox_name);
     zox_setv(e2, MaxRenderDepth, model_depth);
     return e2;
 }
