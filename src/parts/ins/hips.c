@@ -15,5 +15,6 @@ entity spawn_blueprint_hips(
         { middle.x + dx, third, middle.z }, { 2 * dx, 2 * third, (4 * nsize.z) / 5 },
     };
     upper_lobe(nsize, &lobes[0], &lobes[1]);
-    return spawn_blueprint_lobes(world, "hips", skin_color, 0, depth, lobes, 4);
+    const entity shapes[4] = { 0 };
+    return spawn_blueprint_lobes(world, "hips", skin_color, shapes, depth, lobes, 4);
 }

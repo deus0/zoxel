@@ -37,7 +37,11 @@ depths. `shape3_visit_boxes` retains the old rounded-leaf convention for existin
 Model graph pins and dynamic create-shape outputs use the same stack data as before. `spawn_node_model_fit`
 links a shared primitive from a node with a private fit. The pin still points to the fit, so the
 editor can save a self-contained positioned node. The saved node retains its embedded fit when the
-external library is absent. Existing fitted ellipsoids preserve their centred half-voxel raster rule.
+external library is absent. The linked definition's kind picks the fill: a box fills from the node's corner, an
+ellipsoid, cylinder or cone fills round the node's centre, centre ± size / 2 on each axis (`voctree_fill_round`,
+src/models/fun/ellipsoid.c). The round kinds share the ellipsoid's half-voxel radii, so one fit has the same bounds
+whichever of them it is: a cylinder is the ellipsoid's middle layer at every height, a cone narrows from it at its base
+to one voxel at its top. Their geometry is `shape3_primitive_contains`, the definitions' own.
 Each run applies its own model-size and depth adjustments.
 
 ## Shape2 geometry

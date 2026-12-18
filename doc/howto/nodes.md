@@ -89,7 +89,7 @@ editor name from the tag's: `ModelFillShapeNode` is "fill shape").
 |---|---|
 | `none` | Unset/invalid; not an operation |
 | `colors` | Adds `NodeColors` palette entries from a fixed `Color`, `ColorHSV` range, or seed; `HueComplement` derives a contrasting colour |
-| `fill` | Fills an ellipsoid using `Shape3Position`, `Shape3Size`, and `NodeVoxel` |
+| `fill` | Fills an ellipsoid round `Shape3Position` of `Shape3Size` with `NodeVoxel`; a linked cylinder or cone definition fills that instead |
 | `paint` | Paints existing solid voxels in a box; cannot paint air or add voxels |
 | `size` | Chooses a seeded `ModelRatio` size; `SameXZ` or `SameXY` constrains axes |
 | `box` | Fills a box from a corner; voxel 0 cuts air |

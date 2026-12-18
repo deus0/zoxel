@@ -40,7 +40,8 @@ NodeGraph "head"  (spawn_model_graph: a "size" variable, Byte3Value zero)
 - **Shapes are inputs**: fill, box, fill shape, hollow, paint, sprinkle and speckle nodes read their box from their
   `PinShape` input (hollow also `PinCutout`). `spawn_node_model_at` gives a node its own box shape as that input's value;
   `spawn_node_model_fill_shape` / `_hollow_shape` reference a union or scaled shape. Fill draws an ellipsoid in each
-  box, box and fill shape the box; paint and sprinkle use the shape's bounds.
+  box (a cylinder or cone round its centre when it links a realm's cylinder or cone definition, `spawn_node_model_fit`),
+  box and fill shape the box; paint and sprinkle use the shape's bounds.
 - **Create shape node** (`spawn_node_model_shape(world, position, size)`, eve/shape.c): a box from its "position" and
   "size" inputs out of its "shape" output, the run's own box (`ModelRun` shapes). Wire a fill's "shape" to it, and
   its inputs to graph variables, and each run can have its own shape (tst model_shape_node). A graph made in a system

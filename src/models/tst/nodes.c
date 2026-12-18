@@ -93,6 +93,62 @@ void zox_tst_model_nodes_ellipsoid(void) {
     close_VoxelNode(&tree);
 }
 
+// a cylinder and a cone (voctree_fill_round) in their box, centre ± size / 2: the cylinder the same at every height, its
+//  layers the ellipsoid's middle one; the cone narrowing to +y, from that at its base to a voxel at its tip
+void zox_tst_model_nodes_round(void) {
+    const byte3 centre = { 8, 7, 8 };
+    const byte3 size = { 10, 8, 6 };   // radii 5, 4, 3: the box 3-13 3-11 5-11
+    int layers[2][16] = { { 0 } };
+    VoxelNode middle;
+    create_VoxelNode(&middle);
+    voctree_fill_ellipsoid(&middle, zox_tst_nodes_depth, 1, centre, size);
+    int middle_layer = 0;
+    for (int x = 0; x < 16; x++)
+    for (int z = 0; z < 16; z++) {
+        middle_layer += zox_tst_nodes_get(&middle, x, centre.y, z) != 0;
+    }
+    close_VoxelNode(&middle);
+    for (byte i = 0; i < 2; i++) {
+        const byte kind = i ? shape3_cone : shape3_cylinder;
+        const char* name = i ? "cone" : "cylinder";
+        VoxelNode tree;
+        create_VoxelNode(&tree);
+        voctree_fill_round(&tree, zox_tst_nodes_depth, 1, kind, centre, size);
+        const zox_tst_voxels v = zox_tst_nodes_scan(&tree, 0);
+        zox_tst_check(v.lower.x >= 3 && v.upper.x <= 13 && v.lower.y == 3 && v.upper.y == 11 && v.lower.z >= 5 && v.upper.z <= 11,
+            "the %s spans [%i-%i %i-%i %i-%i], its box is [3-13 3-11 5-11], its full height", name,
+            v.lower.x, v.upper.x, v.lower.y, v.upper.y, v.lower.z, v.upper.z);
+        int asymmetric = 0;
+        for (int y = 0; y < 16; y++)
+        for (int dx = 0; dx <= 6; dx++)
+        for (int dz = 0; dz <= 6; dz++) {
+            const byte a = zox_tst_nodes_get(&tree, centre.x + dx, y, centre.z + dz);
+            asymmetric += a != zox_tst_nodes_get(&tree, centre.x - dx, y, centre.z + dz);
+            asymmetric += a != zox_tst_nodes_get(&tree, centre.x + dx, y, centre.z - dz);
+        }
+        zox_tst_check(!asymmetric, "the %s isn't round its axis, [%i] mirrored voxels differ", name, asymmetric);
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++)
+            for (int z = 0; z < 16; z++) {
+                layers[i][y] += zox_tst_nodes_get(&tree, x, y, z) != 0;
+            }
+        }
+        close_VoxelNode(&tree);
+    }
+    int straight = 1, narrowing = 1;
+    for (int y = 3; y <= 11; y++) {
+        straight &= layers[0][y] == middle_layer;
+        narrowing &= y == 3 || layers[1][y] <= layers[1][y - 1];
+    }
+    zox_tst_check(straight, "the cylinder's layers aren't all the ellipsoid's middle one [%i]: [%i] at its base, [%i] at its top",
+        middle_layer, layers[0][3], layers[0][11]);
+    zox_tst_check(narrowing && layers[1][3] > layers[1][7] && layers[1][7] > layers[1][11],
+        "the cone doesn't narrow up: [%i] at its base, [%i] in the middle, [%i] at its tip", layers[1][3], layers[1][7], layers[1][11]);
+    zox_tst_check(layers[1][11] == 1, "the cone's tip is [%i] voxels, not one", layers[1][11]);
+    zox_tst_check(layers[1][3] <= middle_layer && layers[1][3] * 2 > middle_layer,
+        "the cone's base [%i] isn't near the cylinder's [%i]", layers[1][3], middle_layer);
+}
+
 void zox_tst_model_nodes_box_and_paint(void) {
     VoxelNode tree;
     create_VoxelNode(&tree);
@@ -215,6 +271,7 @@ void zox_tst_model_nodes_mutate(void) {
 void zox_tst_model_nodes_check(ecs* world) {
     (void) world;
     zox_tst_model_nodes_ellipsoid();
+    zox_tst_model_nodes_round();
     zox_tst_model_nodes_box_and_paint();
     zox_tst_model_nodes_sprinkle();
     zox_tst_model_nodes_mutate();

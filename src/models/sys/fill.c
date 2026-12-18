@@ -1,10 +1,11 @@
 // Uses a model node to fill with shape data
-// fill nodes: an ellipsoid around a centre, box nodes a box from a corner (voxel 0 is air, it cuts)
+// fill nodes: an ellipsoid around a centre, or the cylinder or cone their linked definition is (voctree_fill_round),
+//  box nodes a box from a corner (voxel 0 is air, it cuts)
 typedef struct {
     byte depth;
     byte3 bounds;
     byte value;
-    byte ellipsoid;     // a fill node: an ellipsoid in each box, else the box
+    byte round;         // a fill's kind round each box's centre (shape3_ellipsoid, cylinder, cone), else shape3_box
     byte thickness;     // a hollow with no cutout: its inside cut this far in, in the model's voxels
     VoxelNode* voxels;
     MaskOctree* mask;   // a hollow's outer: its MaskOctree, not voxels
@@ -35,8 +36,8 @@ static void model_shape_write_box(byte3 position, byte3 size, void* data) {
             voctree_fill_cube(write->voxels, write->depth, 0, byte3_add(position, byte3_single(t)),
                 (byte3) { size.x - 2 * t, size.y - 2 * t, size.z - 2 * t });
         }
-    } else if (write->ellipsoid) {
-        voctree_fill_ellipsoid(write->voxels, write->depth, write->value, position, size);
+    } else if (write->round) {
+        voctree_fill_round(write->voxels, write->depth, write->value, write->round, position, size);
     } else {
         voctree_fill_cube(write->voxels, write->depth, write->value, position, size);
     }
@@ -74,12 +75,13 @@ static void model_write_shape(ecs* world, entity node, ModelFillInput input, Mod
         return;
     }
     // Primitive nodes carry their own fitted centre/corner and extent.
-    // The linked definition selects the primitive and is shared by all fits.
+    // The linked definition selects the primitive and is shared by all fits: a box from its corner, an ellipsoid,
+    // cylinder or cone round its centre.
     const entity definition = shape == node ? zox_get_link(world, node, Shape3InputLink) : 0;
     if (definition && zox_has(definition, Shape3Volume)) {
         const Shape3Volume* volume = zox_get(definition, Shape3Volume);
-        if (volume->kind <= shape3_ellipsoid) {
-            write->ellipsoid = volume->kind == shape3_ellipsoid;
+        if (volume->kind <= shape3_cone) {
+            write->round = volume->kind;
             model_shape_write_box(zox_getv(node, Shape3Position), zox_getv(node, Shape3Size), write);
             return;
         }
@@ -120,7 +122,7 @@ void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     }
     const byte3 bounds = model_run_size(world, run);
     const byte hollow = zox_has(node, ModelHollowNode);
-    ModelShapeWrite write = { model_depth, bounds, fill_type, zox_has(node, ModelFillNode), 0, zox_getm(vox, VoxelNode), NULL };
+    ModelShapeWrite write = { model_depth, bounds, fill_type, zox_has(node, ModelFillNode) ? shape3_ellipsoid : shape3_box, 0, zox_getm(vox, VoxelNode), NULL };
     const ModelFillInput cutout = hollow ? model_fill_input(run, s, zox_id(PinCutout)) : (ModelFillInput) { 0 };
     if (hollow) {
         write.mask = zox_getm(vox, MaskOctree);
