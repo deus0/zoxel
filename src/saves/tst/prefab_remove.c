@@ -49,6 +49,18 @@ static void zox_tst_save_prefab_removals_check(ecs* world) {
             root ? zox_is_linked(world, root, SaveTestPrefabLink, kept) : 0);
         if (root) zox_delete(root);
     }
+    const entity managed = save_journal_load(world, path);
+    zox_tst_check(managed != 0, "could not reopen the managed prefab fixture");
+    if (managed) {
+        save_journal_state* state = zox_getv(managed, SaveJournal);
+        const long committed = state->committed;
+        zox_unlink(world, managed, SaveTestPrefabLink, kept);
+        zox_link(world, managed, SaveTestPrefabLink, kept);
+        zox_tst_check(state->count &&
+            save_journal_flush(world, managed, zox_getv(managed, FileLink), state) &&
+            state->committed == committed, "an unchanged copied relationship appended another frame");
+        zox_delete(managed);
+    }
     zox_delete(prefab);
     zox_delete(removed);
     zox_delete(kept);

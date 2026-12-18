@@ -40,8 +40,9 @@ static void save_journal_match_target(
     ecs* world, const save_pending_field* pending, save_journal_link_match* match, entity inherited, ulong id)
 {
     if (zox_has_id(pending->definition, EcsExclusive)) save_journal_clear_match(match);
+    int index = 0;
     for (size_t i = 0; i < match->count; i++) {
-        const entity target = zox_get_link_index_internal(world, pending->member, pending->definition, (int) i);
+        const entity target = save_tree_next_link(world, pending->member, pending->definition, &index);
         if (inherited ? target == inherited : target && zox_has(target, ID) && zox_getv(target, ID) == id) {
             if (!match->seen[i]) {
                 match->seen[i] = 1;
@@ -112,9 +113,8 @@ static byte save_journal_compare_member(
                 if (match) {
                     save_journal_clear_match(match);
                     if (base && zox_copies_from_prefab(world, pending->definition)) {
-                        for (int j = 0; ; j++) {
-                            const entity target = zox_get_link_index_internal(world, base, pending->definition, j);
-                            if (!target) break;
+                        int index = 0;
+                        for (entity target; (target = save_tree_next_link(world, base, pending->definition, &index)); ) {
                             save_journal_match_target(world, pending, match, target, 0);
                         }
                     }
@@ -239,7 +239,8 @@ static byte save_journal_compare(
                 !zox_has(field->definition, SavedLink)) continue;
             save_journal_link_match* match = &comparison.links[comparison.link_count++];
             match->field = i;
-            match->count = (size_t) zox_get_links_count_internal(world, field->member, field->definition);
+            int index = 0;
+            while (save_tree_next_link(world, field->member, field->definition, &index)) match->count++;
             if (match->count) {
                 match->seen = calloc(match->count, 1);
                 ok = match->seen != NULL;

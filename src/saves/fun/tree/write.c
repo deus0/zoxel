@@ -1,10 +1,24 @@
+// Flecs can enumerate a copied pair again through IsA.
+static entity save_tree_next_link(ecs* world, entity member, entity definition, int* index) {
+    const entity base = zox_getp(world, member);
+    for (entity target; (target = zox_get_link_index_internal(world, member, definition, (*index)++)); ) {
+        if (!zox_is_linked_internal(world, member, definition, target)) continue;
+        if (base && zox_is_linked_internal(world, base, definition, target)) {
+            int earlier = 0;
+            while (earlier < *index - 1 &&
+                zox_get_link_index_internal(world, member, definition, earlier) != target) earlier++;
+            if (earlier != *index - 1) continue;
+        }
+        return target;
+    }
+    return 0;
+}
+
 static byte save_tree_write_links(
     ecs* world, save_tree_buffer* buffer, entity member, entity definition, entity base)
 {
-    for (int i = 0; ; i++) {
-        const entity target = zox_get_link_index_internal(world, member, definition, i);
-        if (!target) return 1;
-        if (!zox_is_linked_internal(world, member, definition, target)) continue;
+    int index = 0;
+    for (entity target; (target = save_tree_next_link(world, member, definition, &index)); ) {
         if (base && zox_is_linked_internal(world, base, definition, target)) continue;
         const ID* identity = zox_get(target, ID);
         if (!identity || !identity->value ||
@@ -12,15 +26,16 @@ static byte save_tree_write_links(
             !save_tree_put_path(world, buffer, definition) ||
             !save_tree_put_id(buffer, identity->value)) return 0;
     }
+    return 1;
 }
 
 static byte save_tree_lost_prefab_links(ecs* world, entity member, entity definition, entity base) {
     if (!base) return 0;
-    for (int i = 0; ; i++) {
-        const entity target = zox_get_link_index_internal(world, base, definition, i);
-        if (!target) return 0;
+    int index = 0;
+    for (entity target; (target = save_tree_next_link(world, base, definition, &index)); ) {
         if (!zox_is_linked_internal(world, member, definition, target)) return 1;
     }
+    return 0;
 }
 
 static byte save_tree_write_definition(
