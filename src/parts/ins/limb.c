@@ -25,6 +25,61 @@ entity spawn_blueprint_flesh_part(ecs* world, entity realm, byte3 nsize, byte de
     return spawn_blueprint_flesh(world, nsize, depth, skin_color, seed, 0, child_named(world, realm, zox_id(Shape3), "limb"));
 }
 
+// a part of one colour from overlapping ellipsoid lobes (fills: centre ± size / 2), lobes[2i] a centre, lobes[2i + 1]
+//  its size, in one piece
+//  - its size is its voxels' bounds (its slots and clothes placed by it): one lobe on the one ellipsoid's centre and
+//    size along each axis keeps them (centre and size round apart when scaled to the model, a lobe off centre lost a
+//    voxel)
+static entity spawn_blueprint_lobes(ecs* world, const char* name, color skin_color, entity shape, byte depth,
+    const byte3* lobes, byte count)
+{
+    const entity e = spawn_node_model_colors(world, skin_color, 1);
+    entity previous = e;
+    for (byte i = 0; i < count; i++) {
+        const entity node = spawn_node_model_fit(world, zox_id(ModelFillNode), shape, lobes[2 * i], lobes[2 * i + 1], 1, depth);
+        new_link_single_node(world, previous, node);
+        previous = node;
+    }
+    new_link_single_node(world, previous, spawn_node_model_end(world));
+    return spawn_model_graph(world, 0, name, e);
+}
+
+// an upper lobe, the full width: up to the bounds' top, the one ellipsoid's, at any model depth (its centre raised an
+//  even step, its size cut by twice that, so both halve evenly when the model is half the blueprint's size)
+static inline void upper_lobe(byte3 nsize, byte3* centre, byte3* size) {
+    const byte step = 2 * (nsize.y / 12);
+    *centre = (byte3) { nsize.x / 2, nsize.y / 2 + step, nsize.z / 2 };
+    *size = (byte3) { nsize.x, nsize.y - 2 * step, nsize.z };
+}
+
+// a limb's segment (thigh, calf, bicep, forearm), hanging from its top: a muscle the full width over its upper two
+//  thirds, a slim column its full length, taper of its width (the game's data), down to a joint (a knee, an ankle, an
+//  elbow, a wrist): a dome centred on its bottom edge, its lower half cut off, so it ends flat, the column's width
+entity spawn_blueprint_limb(ecs* world, entity realm, byte3 nsize, byte depth, color skin_color, uint seed, float taper) {
+    const byte3 middle = byte3_half(nsize);
+    const byte3 slim = { (byte) (taper * nsize.x), nsize.y, (byte) (taper * nsize.z) };
+    byte3 lobes[] = {
+        middle, middle,
+        middle, slim,
+        { middle.x, 0, middle.z }, { slim.x, nsize.y / 3, slim.z },
+    };
+    upper_lobe(nsize, &lobes[0], &lobes[1]);
+    return spawn_blueprint_lobes(world, "limb", flesh_skin(skin_color, seed),
+        child_named(world, realm, zox_id(Shape3), "limb"), depth, lobes, 3);
+}
+
+// a foot (its toes to +z): a sole its full length and width, a heel and instep behind its middle up into the ankle
+entity spawn_blueprint_foot(ecs* world, entity realm, byte3 nsize, byte depth, color skin_color, uint seed) {
+    const byte3 middle = byte3_half(nsize);
+    const byte sole = (3 * nsize.y) / 8;
+    const byte3 lobes[] = {
+        { middle.x, sole, middle.z }, { nsize.x, 2 * sole, nsize.z },
+        { middle.x, middle.y, (3 * nsize.z) / 8 }, { (3 * nsize.x) / 4, nsize.y, nsize.z / 2 },
+    };
+    return spawn_blueprint_lobes(world, "limb", flesh_skin(skin_color, seed),
+        child_named(world, realm, zox_id(Shape3), "limb"), depth, lobes, 2);
+}
+
 entity spawn_blueprint_flesh_box(ecs* world, byte3 nsize, byte depth, color skin_color, uint seed) {
     return spawn_blueprint_flesh(world, nsize, depth, skin_color, seed, 1, 0);
 }

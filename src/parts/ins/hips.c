@@ -1,16 +1,19 @@
+// hips: a pelvis, the full width up high where the chest's waist sits in it, a narrower core its full height between
+//  the legs, and a socket each side below where the thighs hang (mirrored left to right, tst model_shapes)
 entity spawn_blueprint_hips(
     ecs* world,
     byte3 nsize,
     byte depth,
     color skin_color)
 {
-    entity e = spawn_node_model_colors(world, skin_color, 1);
-    byte3 nposition_1 = byte3_half(nsize);
-    entity e2 = spawn_node_model_at(world, prefab_node_model, zox_id(ModelFillNode), nposition_1, nsize, 1);
-    zox_set(e2, NodeDepth, { depth });
-    new_link_single_node(world, e, e2);
-    // Finish Him!
-    entity end_node = spawn_node_model_end(world);
-    new_link_single_node(world, e2, end_node);
-    return spawn_model_graph(world, 0, "hips", e);
+    const byte3 middle = byte3_half(nsize);
+    const byte dx = 2 * (nsize.x / 8), third = nsize.y / 3;    // even, so the sockets halve evenly (mirrored)
+    byte3 lobes[] = {
+        middle, middle,
+        middle, { nsize.x / 2, nsize.y, (4 * nsize.z) / 5 },
+        { middle.x - dx, third, middle.z }, { 2 * dx, 2 * third, (4 * nsize.z) / 5 },
+        { middle.x + dx, third, middle.z }, { 2 * dx, 2 * third, (4 * nsize.z) / 5 },
+    };
+    upper_lobe(nsize, &lobes[0], &lobes[1]);
+    return spawn_blueprint_lobes(world, "hips", skin_color, 0, depth, lobes, 4);
 }
