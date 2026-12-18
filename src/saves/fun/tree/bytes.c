@@ -6,7 +6,9 @@ enum {
     save_tree_remove,
     save_tree_reset,
     save_tree_clear_links,
-    save_tree_typed_value
+    save_tree_typed_value,
+    save_tree_prefab_source,
+    save_tree_omit_prefab_child
 };
 
 enum {
@@ -150,13 +152,14 @@ static byte save_tree_take_field(
     ecs* world, save_tree_cursor* cursor, save_tree_field_record* field, byte lookup)
 {
     const byte* operation = save_tree_take(cursor, 1);
-    if (!operation || *operation > save_tree_typed_value) return 0;
+    if (!operation || *operation == save_tree_prefab_source || *operation > save_tree_omit_prefab_child) return 0;
     field->operation = *operation;
     if (*operation == save_tree_end) return 1;
     if (lookup) {
         if (!save_tree_take_path_lookup(world, cursor, &field->definition, 0) ||
             field->definition == zox_id(ID)) return 0;
-        if (!field->definition || !zox_has(field->definition, Saved)) field->definition = 0;
+        if (*operation != save_tree_omit_prefab_child &&
+            (!field->definition || !zox_has(field->definition, Saved))) field->definition = 0;
     } else if (!save_tree_skip_path(cursor)) {
         return 0;
     }

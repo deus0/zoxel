@@ -1,6 +1,7 @@
 zox_tag(Saver);
 zox_tag(Saved);
 zox_tag(SavedLink);
+zox_tag(SavePrefabSource);
 zoxc_byte(SaveLod);
 zox_tag(Asset);
 zox_tag(AssetLink);
@@ -94,6 +95,7 @@ void zox_components_saves(ecs* world) {
     zoxd_tag(Saver);
     zoxd_tag(Saved);
     zoxd_tag(SavedLink);
+    zoxd_nf_link(SavePrefabSource);
     zoxd_tag(SaveWatched);
     zoxd_byte(SaveLod);
     zox_add(zox_id(ID), Saved);

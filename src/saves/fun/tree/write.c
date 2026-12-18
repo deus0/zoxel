@@ -1,3 +1,47 @@
+static entity save_tree_defaults(ecs* world, entity member) {
+    const entity source = zox_get_link(world, member, SavePrefabSource);
+    return source ? source : zox_getp(world, member);
+}
+
+static byte save_tree_find_slot(ecs* world, entity parent, entity source, entity* match) {
+    *match = 0;
+    iter children = zox_children(world, parent);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            const entity child = children.entities[i];
+            if (zox_get_link(world, child, SavePrefabSource) != source) continue;
+            if (*match) {
+                zox_children_end(children);
+                return 0;
+            }
+            *match = child;
+        }
+    }
+    return 1;
+}
+
+static byte save_tree_write_omitted_slots(
+    ecs* world, save_tree_buffer* buffer, entity member, entity defaults)
+{
+    for (entity prefab = defaults; prefab; prefab = zox_getp(world, prefab)) {
+        iter children = zox_children(world, prefab);
+        while (zox_children_next(children)) {
+            for (int i = 0; i < children.count; i++) {
+                const entity source = zox_get_link(world, children.entities[i], SavePrefabSource);
+                if (!source) continue;
+                entity live;
+                if (!save_tree_find_slot(world, member, source, &live) ||
+                    (!live && (!save_tree_put_byte(buffer, save_tree_omit_prefab_child) ||
+                        !save_tree_put_path(world, buffer, source)))) {
+                    zox_children_end(children);
+                    return 0;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 // Flecs can enumerate a copied pair again through IsA.
 static entity save_tree_next_link(ecs* world, entity member, entity definition, int* index) {
     const entity base = zox_getp(world, member);
@@ -84,13 +128,18 @@ static byte save_tree_encode_node(
     if ((base && (!zox_is_prefab(base) || zox_get_link_index_internal(world, member, EcsIsA, 1))) ||
         !save_tree_put_id(buffer, id) || !save_tree_put_id(buffer, parent) ||
         !save_tree_put_path(world, buffer, base)) return 0;
+    const entity source = zox_get_link(world, member, SavePrefabSource);
+    if (parent && source && (!save_tree_put_byte(buffer, save_tree_prefab_source) ||
+        !save_tree_put_path(world, buffer, source))) return 0;
+    const entity defaults = parent && source ? source : base;
+    if (defaults && !save_tree_write_omitted_slots(world, buffer, member, defaults)) return 0;
 
     iter definitions = zox_each(world, Saved);
     while (zox_each_next(definitions)) {
         for (int i = 0; i < definitions.count; i++) {
             const entity definition = definitions.entities[i];
             if (definition == zox_id(ID) || (!all_detail && !save_definition_at_lod(world, root, definition))) continue;
-            if (!save_tree_write_definition(world, buffer, member, definition, base, 0)) {
+            if (!save_tree_write_definition(world, buffer, member, definition, defaults, 0)) {
                 zox_children_end(definitions);
                 return 0;
             }

@@ -1,5 +1,5 @@
 static byte save_tree_reset_field(ecs* world, entity member, entity definition) {
-    const entity base = zox_getp(world, member);
+    const entity base = save_tree_defaults(world, member);
     if (!base || !zox_copies_from_prefab(world, definition)) return 0;
     const void* value = zox_get_id(base, definition);
     if (value) return load_component(world, member, definition, value, saved_component_size(world, definition));
@@ -32,6 +32,13 @@ static byte save_tree_read_fields(
         if (field.operation == save_tree_end) return 1;
         const entity definition = field.definition;
         if (!definition) continue;
+        if (field.operation == save_tree_omit_prefab_child) {
+            entity child;
+            if (!save_tree_find_slot(world, member, definition, &child) ||
+                (child && zox_has(child, ID))) return 0;
+            if (child) zox_delete(child);
+            continue;
+        }
         if (zox_has(definition, SavedLink)) {
             if (field.operation != save_tree_clear_links && field.operation != save_tree_link) continue;
             if (!save_replay_link_add(links, member, definition,
@@ -63,8 +70,27 @@ static entity save_tree_spawn_member(ecs* world, ulong id, entity base, entity p
         zox_delete(member);
         return 0;
     }
+    if (!parent) {
+        zox_add(member, Saver);
+        zox_add(member, Loading);
+    }
     if (base) zox_apply_prefab(member, base);
     return member;
+}
+
+static entity save_tree_restore_member(
+    ecs* world, save_tree_cursor* cursor, ulong id, entity base, entity parent)
+{
+    if (!cursor->remaining || *cursor->next != save_tree_prefab_source) {
+        return save_tree_spawn_member(world, id, base, parent);
+    }
+    save_tree_take(cursor, 1);
+    entity source;
+    if (!parent || !save_tree_take_path_lookup(world, cursor, &source, 0)) return 0;
+    if (!source) return save_tree_spawn_member(world, id, base, parent);
+    entity matched;
+    return save_tree_find_slot(world, parent, source, &matched) && matched && !zox_has(matched, ID) &&
+        restore_entity_id(world, matched, id) ? matched : 0;
 }
 
 static byte save_tree_replay(
@@ -79,12 +105,10 @@ static byte save_tree_replay(
         const entity parent = *root && parent_id == zox_getv(*root, ID) ?
             *root : resolve_entity_id(world, parent_id);
         if (*root && (!parent || save_tree_owner(world, parent) != *root)) return 0;
-        const entity member = save_tree_spawn_member(world, id, base, parent);
+        const entity member = save_tree_restore_member(world, &cursor, id, base, parent);
         if (!member) return 0;
         if (!parent) {
             *root = member;
-            zox_add(member, Saver);
-            zox_add(member, Loading);
         }
         if (!save_tree_read_fields(world, &cursor, member, links)) return 0;
     }
@@ -122,7 +146,7 @@ static byte save_tree_replay_structure(
         entity base;
         if (*operation != save_tree_structure_add || !save_tree_take_path(world, &cursor, &base) ||
             (base && !zox_is_prefab(base))) return 0;
-        const entity added = save_tree_spawn_member(world, id, base, parent);
+        const entity added = save_tree_restore_member(world, &cursor, id, base, parent);
         if (!added || !save_tree_read_fields(world, &cursor, added, links)) return 0;
     }
     return 1;

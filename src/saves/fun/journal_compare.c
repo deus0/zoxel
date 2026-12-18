@@ -104,9 +104,19 @@ static byte save_journal_compare_member(
         if (!save_tree_take(cursor, 8)) return 0; // Parent ID.
         if (first == end) {
             if (!save_tree_skip_path(cursor)) return 0;
+            if (cursor->remaining && *cursor->next == save_tree_prefab_source) {
+                save_tree_take(cursor, 1);
+                if (!save_tree_skip_path(cursor)) return 0;
+            }
         } else {
             entity base;
             if (!save_tree_take_path(world, cursor, &base)) return 0;
+            if (cursor->remaining && *cursor->next == save_tree_prefab_source) {
+                save_tree_take(cursor, 1);
+                entity source;
+                if (!save_tree_take_path_lookup(world, cursor, &source, 0)) return 0;
+                if (source) base = source;
+            }
             for (size_t i = first; i < end; i++) {
                 save_pending_field* pending = &comparison.fields[i];
                 save_journal_link_match* match = save_journal_find_match(comparison, i);
@@ -145,7 +155,7 @@ static byte save_journal_compare_member(
                 pending->unchanged = save_journal_matches_value(world, pending->member, &field);
             } else if (field.operation == save_tree_reset) {
                 pending->unchanged = saved_component_size(world, field.definition) &&
-                    save_journal_matches_prefab(world, pending, zox_getp(world, pending->member));
+                    save_journal_matches_prefab(world, pending, save_tree_defaults(world, pending->member));
             } else if (field.operation == save_tree_remove) {
                 pending->unchanged = !zox_has_id(pending->member, field.definition);
             } else if (field.operation == save_tree_tag) {

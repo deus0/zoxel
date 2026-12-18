@@ -223,7 +223,7 @@ static byte save_journal_append_batch(
             ok = buffer->length ? save_tree_put_byte(buffer, save_tree_end) :
                 save_tree_patch_header(buffer, save_tree_patch_batch_fields);
             member = field->member;
-            base = zox_getp(world, member);
+            base = save_tree_defaults(world, member);
             ok = ok && save_tree_put_id(buffer, zox_getv(member, ID));
         }
         ok = ok && save_tree_write_definition(world, buffer, member, field->definition, base, 1);

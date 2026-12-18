@@ -45,3 +45,12 @@ void zox_prefabs_beacons(ecs* world) {
 - give the prefab every component its instances get set later, so setting them doesn't move the instance between tables
 
 Real: [src/xr/pre/controller.c](../../src/xr/pre/controller.c), [src/ui/elements3/pre/element3.c](../../src/ui/elements3/pre/element3.c).
+
+## Persistent child slots
+
+Give a prefab-owned child a stable, scoped ECS name and link its definition
+to itself with `zox_link(world, child, SavePrefabSource, child)`. Use this
+on the concrete slot under its owning prefab. Sibling slots can share a
+reusable base and still have distinct source paths. Flecs copies the
+relationship when it builds the instance. Saves uses the path to find the
+child under its restored parent before assigning its persistent ID.
