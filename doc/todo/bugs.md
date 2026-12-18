@@ -96,6 +96,7 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   fixture's loaded tunks. Next: the fixture's terrain reach, or the frame placed within it
 
 ## Play test findings
+- sky_clouds failed once in CI (2026-12-18, run 50320927083: no cloud looking up, 0.03% of the band), passed locally
 - doorway_turned failed in CI (2026-12-18, run 50310456383, its module and shard runs both: stuck at x 7.9 before
   the wall at 8) but passed 4 of 4 locally: flaky under CI's load
 - towns/glow_light (module suite) segfaulted once in CI (2026-12-18, run 50301845324) in getv_LightOctree, before the
