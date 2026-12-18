@@ -17,7 +17,6 @@ entity spawn_block_item(
         world,
         prefab_item_active,
         voxel_name->value);
-    zox_set_unique_name(e, voxel_name->value);
     zox_add(e, ItemBlock);
     zox_prefab_addc_user_timings(world, e);
     zox_setv(e, WarmupTime, 0);         // no cast: placed at its swing's hit
@@ -41,6 +40,7 @@ entity spawn_block_item(
     // Links
     zox_link(world, e, BlockLink, block);
     zox_set_parent(world, e, parent);
+    zox_set_persistent_name(world, e, voxel_name->value);   // saved inventories name it by its path (saves)
     // actually for grass we want to set itemLink differently
     // zox_link(world, block, Item, e);
     // entity first_texture = zox_get_link(world, block, TextureLink);
@@ -68,7 +68,6 @@ entity spawn_block_item(
     // zox_setv(e, TextureLink, first_texture);
     // zox_set_name(item, zox_get_name(block));
     const char* meta_name = zox_getn(block);
-    zox_set_unique_name(e, meta_name);
     if (dbg_log) {
         zox_log("+ New Block Item [%s] Texture [%s] Meta [%s] BlockVox [%i]",
             voxel_name->value,

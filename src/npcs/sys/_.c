@@ -12,6 +12,7 @@ void zox_systems_characters3_terrain(ecs* world) {
         zoxp_spawn,
         [in] characters.GenerateCharacter,
         [none] characters.Character,
+        [none] !saves.Loaded     // a character its journal restored has its starting gifts
     );
     zox_system(
         population_map_system,

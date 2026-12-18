@@ -29,4 +29,7 @@ void zox_components_slots(ecs* world) {
     zoxd_tag(PickupDisabled);
     zoxd_nf_link(DataLink);
     zox_on_unlink(on_unlink_DataLink, DataLink);
+    // which item a slot holds, a link saved by its item's persistent ID (saves)
+    zox_add(zox_id(DataLink), Saved);
+    zox_add(zox_id(DataLink), SavedLink);
 }

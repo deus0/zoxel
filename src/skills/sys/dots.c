@@ -62,11 +62,15 @@ void dots_system(iter* it) {
         // const entity health_stat = statLinks->value[0];
         float stat_value_max = zox_getv(health_stat, StatValueMax);
         StatValue* stat = zox_getm(health_stat, StatValue);
+        const int shown = (int) stat->value;
         stat->value -= delta_time * apply_damage;
         if (stat->value < 0) {
             stat->value = 0;
         } else if (stat->value > stat_value_max) {
             stat->value = stat_value_max;
+        }
+        if ((int) stat->value != shown) {
+            zox_add(health_stat, DataDirty);    // its bar and journal, a whole number at a time
         }
         // rememer last to give xp - wait this tick rate - warlocks will always get xp lmao
         // its spawner may be gone (killed, a burn outlives its shooter)

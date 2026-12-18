@@ -6,7 +6,6 @@ entity spawn_realm_skill(ecs* world, entity parent, entity prefab, const char* n
     entity e = zox_ins_named(world, prefab);
     zox_make_prefab(e);
     if (name) {
-        zox_set_unique_name(e, name);
         set_ZoxName(world, e, name);
     }
     if (parent) {
@@ -17,6 +16,10 @@ entity spawn_realm_skill(ecs* world, entity parent, entity prefab, const char* n
     }
     if (!color_equals(ecolor, color_white)) {
         zox_set(e, Color, { ecolor });
+    }
+    // after its parent: a saved character's stat, skill, item or quest names it by its path (saves)
+    if (name) {
+        zox_set_persistent_name(world, e, name);
     }
     return e;
 }

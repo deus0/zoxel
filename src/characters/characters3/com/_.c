@@ -14,4 +14,9 @@ void zox_components_characters3(ecs* world) {
     zoxd_float3(FaceDirection);
     zoxd_nf_tag(Running);
     // zoxd_byte(Character3Type);
+    // a saved character's place and seed (its name, its looks), in its journal (saves: Saved)
+    //  - physics moves it without notifying: sys/saving.c tells saves when it moved
+    zox_add(zox_id(Position3D), Saved);
+    zox_add(zox_id(Rotation3D), Saved);
+    zox_add(zox_id(Seed), Saved);
 }

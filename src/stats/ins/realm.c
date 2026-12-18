@@ -17,7 +17,6 @@ entity spawn_realm_stat(
     // zox_make_prefab(e);
     // zox_add(e, RealmStat);
     if (name) {
-        zox_set_unique_name(e, name);
         set_ZoxName(world, e, name);
     }
     if (texture) {
@@ -28,6 +27,10 @@ entity spawn_realm_stat(
     }
     if (parent) {
         zox_set_parent(world, e, parent);
+    }
+    // after its parent: a saved character's stat, skill, item or quest names it by its path (saves)
+    if (name) {
+        zox_set_persistent_name(world, e, name);
     }
     return e;
 }

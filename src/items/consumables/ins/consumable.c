@@ -21,7 +21,6 @@ entity spawn_item_consumable(
         world,
         prefab_item_active,
         name);
-    zox_set_unique_name(e, name);
     zox_add(e, ItemVox);
     zox_add(e, ItemConsumable);
     zox_setv(e, RaycastRange, block_place_range);
@@ -38,6 +37,7 @@ entity spawn_item_consumable(
     // Links
     zox_set_link(world, e, ModelLink, model);
     zox_set_parent(world, e, parent);
+    zox_set_persistent_name(world, e, name);   // saved inventories name it by its path (saves)
     // actually for grass we want to set itemLink differently
     entity texture = spawn_texture_from_vox(
         world,

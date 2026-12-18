@@ -1,3 +1,18 @@
+// a journal still open in a realm (a character whose save failed, retrying): the realm can't go yet
+static inline byte game_realm_journals_open(ecs* world, entity realm) {
+    iter it = zox_each(world, SaveJournal);
+    while (zox_each_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (zox_get_link(world, e, RealmLink) == realm) {
+                zox_children_end(it);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 void game_state_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -59,6 +74,9 @@ void game_state_system(iter* it) {
                         zox_getn(terrain));
                 }
             }
+        } else if (target->value == zox_game_state_the_clean) {
+            // a save that failed is retried: its realm (its prefabs) waits for it
+            is_update = !game_realm_journals_open(world, realm);
         } else {
             is_update = 1;
         }

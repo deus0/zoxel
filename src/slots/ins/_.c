@@ -47,3 +47,19 @@ entity spawn_slots(ecs* world, entity parent, byte count) {
     }
     return e;
 }
+
+// a prefab's slots its instances save (saves reconciles them by their path on load, no duplicates): the manager
+//  and each slot keep a stable name, are their own source (SavePrefabSource), and their instances get IDs
+//  - call it on the prefab, after spawn_slots: its slots are its children
+void slots_saved(ecs* world, entity manager, const char* name) {
+    zox_set_persistent_name(world, manager, name);
+    zox_link(world, manager, SavePrefabSource, manager);
+    zox_add(manager, SaveIdentify);
+    entity slots[256];
+    const uint count = zox_get_children(world, manager, slots, 256);
+    for (uint i = 0; i < count; i++) {
+        zox_set_persistent_name(world, slots[i], "slot");
+        zox_link(world, slots[i], SavePrefabSource, slots[i]);
+        zox_add(slots[i], SaveIdentify);
+    }
+}

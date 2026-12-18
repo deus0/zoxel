@@ -4,7 +4,10 @@ entity spawn_realm(
     lint seed)
 {
     zox_instance(prefab_realm);
-    zox_name("realm");
+    // named by its seed, the same each session: its definitions' paths (realm_42.Health) are saved (saves)
+    char name[32];
+    snprintf(name, sizeof(name), "realm_%lld", (long long) seed);
+    zox_set_persistent_name(world, e, name);
     zox_setv(e, Seed, seed);
 #ifdef zox_tests
     // a test on a random world that fails runs again on it: zox_tst_seed=<seed> bash bsh/tst.sh <name>

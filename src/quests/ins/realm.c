@@ -9,7 +9,6 @@ entity spawn_realm_quest(
     entity e = zox_ins_named(world, prefab);
     zox_make_prefab(e);
     if (name) {
-        zox_set_unique_name(e, name);
         set_ZoxName(world, e, name);
     }
     entity texture = string_hashmap_get(
@@ -20,6 +19,10 @@ entity spawn_realm_quest(
     }
     if (parent) {
         zox_set_parent(world, e, parent);
+    }
+    // after its parent: a saved character's stat, skill, item or quest names it by its path (saves)
+    if (name) {
+        zox_set_persistent_name(world, e, name);
     }
     return e;
 }

@@ -6,6 +6,7 @@ entity spawn_user_quest(
     entity e = zox_ins_named(world, prefab);
     if (parent) {
         zox_set_parent(world, e, parent);
+        save_identify_child(world, e, parent);     // a saved character's quest is saved too
     }
     return e;
 }

@@ -5,6 +5,7 @@ entity spawn_item_model(ecs* world, entity prefab, entity realm, const char* nam
     zox_setv(e, MaxRenderDepth, depth);     // worn, its voxels at it (a sword on the back, parts combine)
     zox_set_link(world, e, ModelLink, model);
     zox_set_parent(world, e, realm);
+    zox_set_persistent_name(world, e, name);   // saved inventories name it by its path (saves)
     const entity texture = spawn_texture_from_vox(world, model, byte2_single(octree_size(depth)), direction_front);
     zox_set_parent(world, texture, realm);
     zox_link(world, e, TextureLink, texture);

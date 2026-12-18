@@ -36,4 +36,6 @@ void zox_components_items(ecs* world) {
     zoxd(ItemPlaceAim);
     // Links
     zoxd_nf_link(ItemLink);
+    // an item's count, saved in its owner's journal (saves)
+    zox_add(zox_id(Quantity), Saved);
 }

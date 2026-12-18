@@ -35,6 +35,7 @@ void give_quest_pay(ecs* world, entity character, entity user_quest) {
     if (xp > 0 && zox_valid(soul)) {
         zox_getm(soul, ExperienceValue)->value += xp;
         zox_add(soul, Dirty);
+        zox_add(soul, DataDirty);
     }
     const entity coin = zox_valid(quest) ? zox_get_link(world, quest, QuestCoinLink) : 0;
     if (coins && zox_valid(coin)) {

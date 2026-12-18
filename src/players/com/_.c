@@ -25,6 +25,7 @@ void zox_components_players(ecs* world) {
     zoxd_double(PlayerRespawn);
     zoxd_float3(SpawnPosition);
     zoxd_float3(HomePosition);
+    zox_add(zox_id(HomePosition), Saved);    // its bed, saved on its character (controllers3 character_journal.c)
     zoxd_nf_links(PlayerLinks);
     zoxd_nf_link(PlayerLink);
     zoxd_nf_tag(PlayersReady);

@@ -9,6 +9,7 @@ entity spawn_stat(
     // non fragmenting: every character's stats had their own tables (ChildOf), streaming npcs made
     //  hundreds of tables a chunk (lag spikes, tst tables_stream), needs flecs patched (bsh/flecs_fix.sh)
     zox_set_parent_non_fragment(world, e, parent);
+    save_identify_child(world, e, parent);     // a saved character's stat is saved too
     return e;
 }
 

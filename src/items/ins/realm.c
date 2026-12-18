@@ -8,7 +8,6 @@ entity spawn_realm_item(
     entity e = zox_ins_named(world, prefab);
     zox_make_prefab(e);
     if (name) {
-        zox_set_unique_name(e, name);
         set_ZoxName(world, e, name);
     }
     if (parent) {
@@ -18,6 +17,10 @@ entity spawn_realm_item(
     if (zox_valid(texture)) {
         // zox_set(e, TextureLink, { texture });
         zox_link(world, e, TextureLink, texture);
+    }
+    // after its parent: a saved character's stat, skill, item or quest names it by its path (saves)
+    if (name) {
+        zox_set_persistent_name(world, e, name);
     }
     return e;
 }
@@ -30,7 +33,6 @@ entity spawn_realm_item2(
     entity e = zox_ins_named(world, prefab);
     zox_make_prefab(e);
     if (name) {
-        zox_set_unique_name(e, name);
         set_ZoxName(world, e, name);
     }
     return e;

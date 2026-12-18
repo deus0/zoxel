@@ -1,8 +1,9 @@
-// tst: character_home_save, a player's bed respawn point saves and loads, including legacy saves without one
-//  - one saver character and realm folder, no terrain or game flow
+// tst: character_home_save, an older realm's player.dat (migrated into its journal on continue) loads its bed
+//  respawn point, and the oldest ones without one
+//  - player.dat isn't written any more (its journal is: tst player_continue), this reads the old formats
+//  - one realm folder, no terrain or game flow
 //  - run: bash bsh/tst.sh character_home_save
 static int zox_tst_chome_stage = 0;
-static entity zox_tst_chome_character = 0;
 static const float3 zox_tst_chome_position = { 12, 34, 56 };
 
 static byte zox_tst_character_home_save_ready(ecs* world) {
@@ -19,26 +20,14 @@ static byte zox_tst_character_home_save_ready(ecs* world) {
         free(file);
         set_FolderPath(world, realm, folder);
         free(folder);
-        zox_tst_chome_character = zox_new();
-        zox_add(zox_tst_chome_character, Saver);
-        zox_setv(zox_tst_chome_character, Position3D, zox_tst_chome_position);
-        zox_setv(zox_tst_chome_character, Rotation3D, quaternion_identity);
-        zox_setv(zox_tst_chome_character, SaveHash, 0);
-        zox_set_link(world, zox_tst_chome_character, RealmLink, realm);
-        zox_set_link(world, zox_tst_chome_character, PlayerLink, player);
-        zox_setv(player, HomePosition, zox_tst_chome_position);
         zox_tst_chome_stage = 1;
         return 0;
     }
     const FolderPath* path = zox_get(realm, FolderPath);
     if (zox_tst_chome_stage == 1) {
-        zox_tst_waiting = "the character save to reach disk";
-        if (!has_save_game_file(path->value, "player.dat")) {
-            return 0;
-        }
-        SaveDataCharacter save = { 0 };
-        zox_tst_check(load_file_struct(path->value, "player.dat", &save, sizeof(save)) && save.has_home &&
-            float3_equals(save.home, zox_tst_chome_position), "the save has no bed respawn point");
+        const SaveDataCharacter save = { .position = zox_tst_chome_position, .has_home = 1,
+            .home = zox_tst_chome_position };
+        zox_tst_check(save_file_struct(path->value, "player.dat", &save, sizeof(save)), "could not write the fixture");
         zox_remove(player, HomePosition);
         float3 position, euler;
         float4 rotation;
@@ -51,7 +40,6 @@ static byte zox_tst_character_home_save_ready(ecs* world) {
         load_character_player(world, realm, player, &position, &euler, &rotation);
         zox_tst_check(float3_equals(position, legacy.position) && !zox_has(player, HomePosition),
             "a legacy save didn't load or left a stale respawn point");
-        zox_delete(zox_tst_chome_character);
         zox_delete(player);
         zox_delete(realm);
         return 1;

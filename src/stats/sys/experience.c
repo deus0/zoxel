@@ -38,6 +38,7 @@ void experience_system(iter* it) {
         float experience_gain = experience_gain_base + my_level->value * randf_range(experience_per_level_min, experience_per_level_max);
         // add to victor
         experience->value += experience_gain;
+        zox_add(enemy_soul, DataDirty);
         float3 bounds3D = zox_getv(e, Bounds3D);
         float3 position = zox_getv(e, Position3D);
         float3 popup_position = (float3) {

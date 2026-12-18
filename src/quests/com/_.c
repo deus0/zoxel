@@ -51,4 +51,10 @@ void zox_components_quests(ecs* world) {
     zoxd_nf_link(QuestLink);
     zoxd_nf_link(QuestRewardLink);
     zoxd_nf_link(QuestCoinLink);
+    // a character's progress, saved in its journal (saves)
+    zox_add(zox_id(QuestValue), Saved);
+    zox_add(zox_id(QuestDoing), Saved);
+    zox_add(zox_id(QuestDone), Saved);
+    zox_add(zox_id(QuestHandedin), Saved);
+    zox_add(zox_id(QuestGiven), Saved);
 }

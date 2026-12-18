@@ -50,7 +50,8 @@ void zox_systems_actions(ecs* world) {
         character_actions_spawn_system,
         zoxp_spawn,
         [in] characters.GenerateCharacter,
-        [none] characters.Character
+        [none] characters.Character,
+        [none] !saves.Loaded     // a character its journal restored has its starting gifts
     );
     zox_system_1(
         active_action_hold_system,

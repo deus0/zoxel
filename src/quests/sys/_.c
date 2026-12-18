@@ -10,6 +10,7 @@ void zox_systems_quests(ecs* world) {
         [in] characters.GenerateCharacter,
         [none] characters.Character,
         [none] players.PlayerCharacter,
+        [none] !saves.Loaded     // a character its journal restored has its starting gifts
     );
     zox_system_1(
         character_dialogue_system,

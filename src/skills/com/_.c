@@ -59,4 +59,6 @@ void zox_components_skills(ecs* world) {
     zoxd_byte(SkillActive);
     zoxd_tag(PlayDead);
     zoxd_nf_tag(PlayingDead);
+    // a character's progress, saved in its journal (saves)
+    zox_add(zox_id(SkillActive), Saved);
 }

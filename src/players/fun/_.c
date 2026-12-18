@@ -44,6 +44,14 @@ static inline const char* get_player_save_file(entity player, char* name, uint s
     return name;
 }
 
+// a player's managed character journal: player.journal, then player2.journal.. (local coop)
+//  - player.dat (above) stays only to migrate older realms
+static inline const char* get_player_journal_file(entity player, char* name, uint size) {
+    const byte index = get_player_index(player);
+    snprintf(name, size, index ? "player%i.journal" : "player.journal", index + 1);
+    return name;
+}
+
 // local coop: a player joins with a device (a gamepad), no cameras or canvas until a game starts (huds)
 //  - device 0 joins with none (--splitscreen without a gamepad, tests)
 entity join_player(

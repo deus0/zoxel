@@ -65,4 +65,10 @@ void zox_components_stats(ecs *world) {
     zoxd_tag(StatAgility);
     zoxd_tag(StatIntelligence);
     zoxd_tag(StatDefence);
+    // a character's progress, saved in its journal (saves)
+    zox_add(zox_id(StatValue), Saved);
+    zox_add(zox_id(StatValueMax), Saved);
+    zox_add(zox_id(ExperienceValue), Saved);
+    zox_add(zox_id(ExperienceMax), Saved);
+    zox_add(zox_id(StatBonus), Saved);
 }
