@@ -25,7 +25,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         character_spawn_rate_max)
 12. [ ] [xr] the black screen seen once on the headset: reproduce, or close it if it doesn't come back
 
-12a. [ ] [xr] turning post processing off flips the headset's view (2026-12-17; the eye pass flip, f587932aa,
+12a. [x] [xr] turning post processing off flips the headset's view (2026-12-17; the eye pass flip, f587932aa,
        src/xr/fun/eye_target.c: the view without the eye target drawn as before it)
 12b. [ ] [xr] the options window too big and set too high in view, hard to use (ui.md)
 

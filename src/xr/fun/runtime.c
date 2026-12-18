@@ -129,6 +129,12 @@ void xr_controllers_system(iter* it) {
 } zoxd_system(xr_controllers_system);
 
 // both eyes into the one image (multiview), through their targets or straight
+// drawn straight into the frame's images (post processing off): flipped as the eye pass flips its target on vulkan
+//  (fun/eye_target.c), its frame images aren't flipped as its render textures are (vulkan/fun/state.c)
+static inline byte xr_direct_flip_y(const xr_runtime* runtime) {
+    return runtime->flip_y != (render_backend == zox_render_backend_vulkan);
+}
+
 static void xr_render_both(ecs* world, const xr_runtime* runtime, const xr_eye_view eyes[2], float4x4 body, byte targets) {
     if (targets) {
         xr_eye_targets_draw(world, eyes, body);
@@ -143,7 +149,7 @@ static void xr_render_both(ecs* world, const xr_runtime* runtime, const xr_eye_v
         }
         zox_gpu_views_layer(2);
     } else {
-        xr_render_views(world, eyes, body, runtime->flip_y);
+        xr_render_views(world, eyes, body, xr_direct_flip_y(runtime));
     }
     runtime->eye_end(world, xr_eyes_both);
 }
@@ -162,7 +168,7 @@ static void xr_render_one(ecs* world, const xr_runtime* runtime, byte i, const x
         xr_eye_target_pass(world, i, eye, runtime->flip_y);
         zox_gpu_views_layer(2);
     } else {
-        xr_render_eye(world, eye->matrix, eye->fov, body, eye->viewport_position, eye->viewport_size, runtime->flip_y);
+        xr_render_eye(world, eye->matrix, eye->fov, body, eye->viewport_position, eye->viewport_size, xr_direct_flip_y(runtime));
     }
     runtime->eye_end(world, i);
 }
