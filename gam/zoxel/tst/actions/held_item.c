@@ -3,7 +3,7 @@
 //  - its vertices' middle, scaled, is near its origin (its model's voxels centred, not its grid)
 //  - the player's body in the void (zox_tst_void_setup): the hand and what it holds, no terrain
 //  - saves tst/held_item.bmp, the hand in first person (--nohud from tst.sh), once its mesh is built and the arm raised
-//  - held_block: a block item, to compare (tst/held_block.bmp)
+//  - held_block: a block item, to compare (tst/held_block.bmp); held_sword: a realm's sword (tst/held_sword.bmp)
 //  - run: bash bsh/tst.sh held_item
 byte zox_tst_held_stage = 0;
 entity zox_tst_held_mesh = 0;
@@ -57,11 +57,18 @@ byte zox_tst_held_item_ready(ecs* world) {
             !zox_get(zox_tst_held_mesh, MeshVertices)->length || weight < 0.999f) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_held_block ? "held_block.bmp" : "held_item.bmp"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_held_sword ? "held_sword.bmp" :
+            zox_tst_held_block ? "held_block.bmp" : "held_item.bmp"));
         zox_tst_held_stage = 4;
         return 0;
     }
     return !zox_screenshot_request[0];
+}
+
+// held_sword: a realm's sword, held as any item is
+byte zox_tst_held_sword_ready(ecs* world) {
+    zox_tst_held_sword = 1;
+    return zox_tst_held_item_ready(world);
 }
 
 byte zox_tst_held_block_ready(ecs* world) {
@@ -112,5 +119,7 @@ void zox_tsts_held_item(ecs* world) {
     zox_tst_set_setup("held_item", zox_tst_void_setup, 1);     // the body alone: no terrain to hold it over
     zox_tst_add("held_block", zox_tst_held_block_ready, zox_tst_held_item_check, 120);
     zox_tst_set_setup("held_block", zox_tst_void_setup, 1);
+    zox_tst_add("held_sword", zox_tst_held_sword_ready, zox_tst_held_item_check, 120);
+    zox_tst_set_setup("held_sword", zox_tst_void_setup, 1);
 
 }

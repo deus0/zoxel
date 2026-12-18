@@ -20,3 +20,4 @@
 #include "cookie.c"
 #include "block_blueprint.c"
 #include "coin.c"
+#include "sword.c"

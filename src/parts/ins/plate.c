@@ -10,7 +10,16 @@ entity spawn_blueprint_plate(ecs* world, byte3 size, byte bevel, byte rims, byte
     for (byte axis = 0; axis < 3 && bevel; axis++) {
         count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, size, axis, bevel, depth);
     }
-    nodes[count++] = spawn_blueprint_hollow(world, byte3_zero, size, 1, depth);
+    // its wall 2 voxels thick (scaled with it): a bevel's cut through a 1 thick wall left its faces apart
+    //  (tst model_shapes), 2 keeps a voxel round each bevelled edge
+    if (size.x > 4 && size.y > 4 && size.z > 4) {
+        const entity outer = spawn_shape3_box(world, byte3_zero, size);
+        const entity inner = spawn_shape3_box(world, byte3_single(2), (byte3) { size.x - 4, size.y - 4, size.z - 4 });
+        const entity hollow = spawn_node_model_hollow_shape(world, outer, inner, depth);
+        zox_set_parent_non_fragment(world, outer, hollow);
+        zox_set_parent_non_fragment(world, inner, hollow);
+        nodes[count++] = hollow;
+    }
     nodes[count++] = spawn_node_model_colors(world, trim, 1);
     const byte3 band = { size.x - 1, 0, size.z - 1 };
     if (rims & 1) {

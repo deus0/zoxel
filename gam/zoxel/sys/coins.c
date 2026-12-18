@@ -25,15 +25,20 @@ static byte realm_coin_ores(ecs* world, entity realm, entity* ores, byte max) {
     return count;
 }
 
+// a thing of an ore's metal's name, "<ore> <thing>" (a coin, a sword), lowercase as data names are (names/fun/names.c)
+static inline void ore_thing_name(ecs* world, entity ore, const char* thing, char* name, size_t size) {
+    snprintf(name, size, "%s %s", zox_getv(ore, ZoxName), thing);
+    for (char* c = name; *c; c++) {
+        *c = (char) tolower(*c);
+    }
+}
+
 void spawn_realm_coins(ecs* world, entity realm, uint seed, byte depth) {
     entity ores[8];
     const byte count = realm_coin_ores(world, realm, ores, realm_coins_max);
     for (byte i = 0; i < count; i++) {
         char name[48];
-        snprintf(name, sizeof(name), "%s coin", zox_getv(ores[i], ZoxName));
-        for (char* c = name; *c; c++) {
-            *c = (char) tolower(*c);    // data names lowercase (names/fun/names.c)
-        }
+        ore_thing_name(world, ores[i], "coin", name, sizeof(name));
         const entity graph = spawn_model_nodegraph_coin(world, realm, zox_getv(ores[i], Color));
         const entity model = spawn_blueprint_models(world, realm, graph, seed + i, name, depth, 1).y;
         spawn_item_coin(world, realm, name, model, depth, i + 1);

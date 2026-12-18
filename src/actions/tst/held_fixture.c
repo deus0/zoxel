@@ -1,6 +1,7 @@
 byte zox_tst_held_block = 0;
 byte zox_tst_held_cube = 0;
 byte zox_tst_held_drink = 0;    // a potion (ItemDrink), not a cookie
+byte zox_tst_held_sword = 0;    // a sword (Sword), not a cookie
 
 static inline entity zox_tst_held_cookie(ecs* world, entity realm) {
     entity found = 0;
@@ -13,7 +14,8 @@ static inline entity zox_tst_held_cookie(ecs* world, entity realm) {
             }
             const byte food = zox_has(it.entities[i], ItemVox) && zox_has(it.entities[i], ItemConsumable) &&
                 zox_has(it.entities[i], ItemDrink) == zox_tst_held_drink;
-            if (zox_tst_held_block ? is_block : food) {
+            const byte sword = zox_has(it.entities[i], Sword);
+            if (zox_tst_held_sword ? sword : zox_tst_held_block ? is_block : food) {
                 found = it.entities[i];
             }
         }

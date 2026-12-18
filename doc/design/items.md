@@ -32,3 +32,10 @@
   shoes go)
 - plate: a metal shell fitted to its part, rounded edges, a darker rim and a ridge down its front
 - a set is made of a metal: the same pieces from any of the realm's ores, coloured by it (an iron set, a copper set)
+
+## Swords
+
+- one of each of the realm's metals: a sword from every ore it has, named after it (an iron sword, a copper sword)
+- its blade the metal's colour, its guard and pommel the metal darker, its grip the realm's wood
+- a blade to a point, a guard across, a grip, a pommel; the same shape whatever its metal
+- held in the hand when picked on the action bar, like any item; no weapon slot
