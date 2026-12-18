@@ -5,7 +5,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 
 ## 1. CI green
 1. [x] [bodies] body_death: a bone sinks under the floor on CI's slow frames (bugs.md)
-2. [ ] [tests] GitHub's tests page (the pages project) shows no tests
+2. [x] [tests] GitHub's tests page (the pages project) shows no tests (shows them: 830, 2026-12-18)
+2a. [ ] [tests] the badge red: "19 module suites lost" (meta.json missing_modules): which module jobs write no results
 
 ## 2. XR wrap up
 3. [x] [xr] multiview: the world moves with the head on the headset: find it (render_eyes, view.glsl, gl.c / vulkan.c)

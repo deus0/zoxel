@@ -776,7 +776,8 @@ else
 fi
 if [[ ${#tsts[@]} == 0 ]]; then
     if [[ -n $module_name ]]; then
-        : > "${zox_tst_results:-${log_dir}/results.tsv}"
+        # a line, not an empty file: an empty one isn't uploaded, its suite counted lost (tst_report.sh skips it)
+        echo "# ${module_name}: no tests" > "${zox_tst_results:-${log_dir}/results.tsv}"
         if [[ ${zox_tst_allow_empty:-0} == 1 ]]; then
             echo "> no tests registered by ${module_name}; isolation build explicitly allowed to pass"
             exit 0
