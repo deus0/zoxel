@@ -134,6 +134,7 @@ static byte save_tree_take_path_lookup(ecs* world, save_tree_cursor* cursor, ent
     memcpy(name + 1, bytes, *size);
     name[1 + *size] = 0;
     *target = zox_lookup_namespace(world, name);
+    if (!*target) zox_logw("saves, no prefab [%s] (renamed?)", name);
     return 1;
 }
 

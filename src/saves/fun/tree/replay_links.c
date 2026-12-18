@@ -81,7 +81,10 @@ static byte save_replay_links_resolve(ecs* world, save_replay_links* links) {
             const ulong id = links->records[j].target;
             const entity target = resolve_entity_id(world, id);
             if (target) zox_link_internal(world, member, definition, target);
-            else if (!save_replay_link_target_removed(links, removed, id)) return 0;
+            else if (!save_replay_link_target_removed(links, removed, id)) {
+                zox_logw("saves, [%s]'s [%s] links to [%lu], missing", zox_get_name(member), zox_get_name(definition), id);
+                return 0;
+            }
         }
     }
     return 1;

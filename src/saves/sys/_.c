@@ -2,6 +2,7 @@
 #include "save_begin.c"
 #include "files_ready.c"
 #include "journal.c"
+#include "identify.c"
 
 void zox_systems_saves(ecs* world) {
     zox_system(
@@ -19,6 +20,11 @@ void zox_systems_saves(ecs* world) {
         [none] saves.SaveDirty,
         [none] saves.Saver,
         [none] !saves.SaveJournal,
+    );
+    zox_system_immediate(
+        save_identify_system,
+        zoxp_save,
+        0
     );
     zox_system_1(
         save_journal_prepare_system,

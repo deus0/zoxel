@@ -25,6 +25,8 @@ zoxc_fixed_string(FolderPath, 512);
 zoxc_fixed_string(SaveGamePath, 32); // TODO: Reduce this size for FilePaths
 zoxc(FileLink, FILE*);
 zox_tag(SaveWatched);
+// waits for a persistent ID, given at the save phase (sys/identify.c): a new member of a persistent tree
+zox_tag(SaveIdentify);
 
 typedef struct {
     entity member;
@@ -97,6 +99,7 @@ void zox_components_saves(ecs* world) {
     zoxd_tag(SavedLink);
     zoxd_nf_link(SavePrefabSource);
     zoxd_tag(SaveWatched);
+    zoxd_tag(SaveIdentify);
     zoxd_byte(SaveLod);
     zox_add(zox_id(ID), Saved);
     zoxd_tag(Asset);
