@@ -1,3 +1,5 @@
+entity zoxel_skill_slash = 0;    // the realm's sword skill (its swords' WieldSkill, sys/equipment.c), as punch's global
+
 void skills_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     float base_death_aura_damage = 1;
@@ -68,6 +70,14 @@ void skills_realm_spawn_system(iter* it) {
                 zox_link(world, e2, SkillDamageStat, physical_damage);
             }
             meta_skill_punch = e2;
+            // Slash: a sword's (doc/design/items.md Swords), drawn from the back as it's picked, a cut or a stab at
+            //  random each use, its hit at the swing's; harder and further than a fist
+            zoxel_skill_slash = spawn_realm_skill_melee(world, e, prefab_skill_melee, "slash", "slash", ecolor,
+                3, 5, 2, energy, 0.7f, 0, 0.6f, 0.55f);
+            zox_setv(zoxel_skill_slash, SkillSwings, (1 << zox_swing_cut) | (1 << zox_swing_stab));
+            if (zox_valid(physical_damage)) {
+                zox_link(world, zoxel_skill_slash, SkillDamageStat, physical_damage);
+            }
         }
         // Shoot
         {

@@ -223,12 +223,15 @@ void spawn_realm_swords(ecs* world, entity realm, lint seed) {
             const entity graph = spawn_model_nodegraph_sword(world, realm, 20, 4, 10, 6, metal, ore_trim_color(metal),
                 grip);
             const entity model = spawn_blueprint_models(world, realm, graph, seed + i, name, depth, 1).y;
-            // used (a swing, no cast), held by its grip, worn on the back while not held
+            // worn on the back, its skill (slash) on the action bar draws it into the hand, held by its grip
             const entity sword = spawn_item_model(world, prefab_item_active, realm, name, model, depth);
             zox_add(sword, Sword);
             zox_setv(sword, ItemOffset, sword_grip_offset(20, 6));
             zox_setv(sword, SlotType, zox_slot_back);
-            zox_setv(sword, WarmupTime, 0);
+            zox_setv(sword, WarmupTime, 0.6f);   // its draw from the back (actions/fun/wield.c)
+            if (zox_valid(zoxel_skill_slash)) {
+                zox_link(world, sword, WieldSkill, zoxel_skill_slash);
+            }
             zox_setv(sword, CooldownTime, 0.5f);
             zox_setv(sword, SwingTime, 0.5f);
         }
