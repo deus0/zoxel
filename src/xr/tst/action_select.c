@@ -71,6 +71,7 @@ byte zox_tst_xr_action_select_ready(ecs* world) {
                 return 0;
             }
             if (f == 20) {
+                xr_navigator_set(world, 0);     // the ray clicks, the navigator's trigger doesn't (fun/controller.c)
                 zox_tst_xr_aims_hold();
             } else if (f >= 30) {
                 const entity canvas = zox_get_parent_by_id(world, frame, zox_id(Canvas3));

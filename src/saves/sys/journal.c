@@ -1,6 +1,8 @@
 void save_journal_prepare_system(iter* it) {
+    zox_sys_on_begin();
     zox_sys_world();
     for (int i = 0; i < it->count; i++) zox_add(it->entities[i], Saving);
+    zox_sys_on_end();
 } zoxd_system(save_journal_prepare_system);
 
 void save_journal_system(iter* it) {

@@ -36,6 +36,8 @@ zox_tst_dir="$results_dir" bash bsh/tst.sh list --skip lint_builds "$@" > "$resu
 mapfile -t discovered < <(awk '/^[a-z][a-z0-9_]*$/ { print }' "$results_dir/discovery.log")
 if (( ${#discovered[@]} == 0 )); then
     if [[ ${zox_tst_allow_empty:-0} == 1 ]]; then
+        # a line, not no file: CI uploads it, the report counts the suite run, not lost (tst_report.sh)
+        [[ -n ${zox_tst_results:-} ]] && echo "# no tests" > "$zox_tst_results"
         echo "No tests discovered; empty suite explicitly allowed."
         exit 0
     fi
