@@ -55,10 +55,9 @@ entity spawn_mesh3_clone(
         MeshIndicies indicies = { 0 };
         MeshVertices verts = { 0 };
         MeshColors colors = { 0 };
-        if (!mesh3_read_gpu(world, clonee, &indicies, &verts, &colors)) {
-            zox_loge("Mesh3 gpu source not meshed [%s]", zox_getn(clonee));
-            return 0;
-        }
+        // not meshed yet (its turn to come): empty till it is, filled then (mesh_clones_sync_gpu), its source meshed
+        //  first now it's shown (MeshCloned, vox_lod_gpu_mesh_system); a dropped item was a cube for good
+        mesh3_read_gpu(world, clonee, &indicies, &verts, &colors);
         entity e = zox_ins(world, prefab_mesh3);
         zox_setv(e, MeshRenderCount, indicies.length);
         zox_set_ptr(e, MeshIndicies, indicies);

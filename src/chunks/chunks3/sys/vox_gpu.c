@@ -9,8 +9,9 @@
 //  - its MeshVertices only its drawn voxels' two far corners: its size for culling (instance_mesh_radius) and framing
 //  - one mesher (the program and its grid, command and count buffers) for every model, made on the first mesh,
 //      disposed with the gpu (gpu_dispose_vox_gpu), its meshes meshed again after (gpu_restore_vox_gpu)
-//  - a main thread budget a frame shared by lods and skeleton meshes (a realm's models spawned at once), the rest next
-//      frame; at least one a frame
+//  - a main thread budget a frame shared by lods, chunks and skeleton meshes (a realm's models spawned at once), the rest
+//      next frame; each kind its turn, one a frame at least whatever's spent (vox_gpu_budget_turn), and a lod something
+//      shows (cloned: a dropped or held item) meshed at once
 GpuMesher zox_vox_gpu_mesher;
 double zox_vox_gpu_budget_ms = 2.0;
 uint zox_vox_gpu_budget_frame = UINT32_MAX;
@@ -25,6 +26,17 @@ static inline byte vox_gpu_budget_spent() {
         zox_vox_gpu_rush = zox_vox_gpu_rush == 1 ? 2 : 0;   // the frame after it was asked for
     }
     return zox_vox_gpu_budget_used >= zox_vox_gpu_budget_ms && !zox_disable_process_skips && !zox_vox_gpu_rush;
+}
+
+// a kind's turn (lods, chunks, skeleton meshes, its own turn frame): this frame's budget spent, unless the kind's
+//  meshed none yet this frame; whichever kind ran first used it all and the others starved (a realm's item models
+//  starved bodies, tst body_views; bodies then a dropped item's model, tst dropped_vox_item)
+static inline byte vox_gpu_budget_turn(uint* turn) {
+    if (vox_gpu_budget_spent() && *turn == ecs_run_count) {
+        return 0;
+    }
+    *turn = ecs_run_count;
+    return 1;
 }
 
 // a model's grids at depth (gpu_mesh_grid's layout, a cell of air round it): voxels its node values, sides each cell's
@@ -339,7 +351,9 @@ void vox_lod_gpu_mesh_system(iter* it) {
         if (zox_has(vox, ColorRGBs) && !zox_get(vox, ColorRGBs)->length) {
             continue;   // voxels not ready, built again on VoxelNodeDirty
         }
-        if (vox_gpu_budget_spent()) {
+        // shown (cloned: an item dropped or held, waiting on it) before the rest of the realm's models
+        static uint turn = UINT32_MAX;
+        if (!zox_has(e, MeshCloned) && !vox_gpu_budget_turn(&turn)) {
             continue;
         }
         const double begin = get_time_ms();
@@ -436,7 +450,8 @@ void chunk_colors_gpu_system(iter* it) {
         zox_sys_o(MeshFaceRoom, room);
         zox_sys_o(MeshRenderCount, count);
         zox_sys_o(MeshVertices, vertices);
-        if (!mesh->value.x || !mesh->value.y || !colors->value || vox_gpu_budget_spent()) {
+        static uint turn = UINT32_MAX;
+        if (!mesh->value.x || !mesh->value.y || !colors->value || !vox_gpu_budget_turn(&turn)) {
             continue;
         }
         const entity owner = vcolors->length ? e : zox_get_parent(world, e);
