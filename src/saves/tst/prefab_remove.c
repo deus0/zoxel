@@ -97,8 +97,147 @@ static void zox_tst_save_prefab_removals_register(ecs* world) {
     zox_add(zox_id(SaveTestPrefabLink), SavedLink);
 }
 
+static void zox_tst_save_removed_slot_definition(ecs* world) {
+    const char* path = zox_tst_path("retired-slot-definition.zox");
+    remove(path);
+    entity prefab = zox_new();
+    zox_make_prefab(prefab);
+    zox_set_name(prefab, "slot_evolution_fixture");
+    const entity slot = zox_tst_save_slot(world, prefab, "discontinued");
+    zox_setv(slot, SaveTestInt, 41);
+    const entity source = zox_ins(world, prefab);
+    zox_add(source, Saver);
+    const ulong root_id = assign_entity_id(world, source);
+    const entity member = zox_get_child_by_id(world, source, zox_id(SaveTestInt));
+    const ulong member_id = member ? assign_entity_id(world, member) : 0;
+    byte recorded = member_id && save_journal_bind(world, source, path);
+    if (recorded) {
+        save_journal_state* state = zox_getv(source, SaveJournal);
+        FILE* journal = zox_getv(source, FileLink);
+        zox_setv(member, SaveTestInt, 72);
+        recorded = save_journal_flush(world, source, journal, state);
+        zox_setv(member, SaveTestInt, 41);
+        zox_setv(member, SaveTestUint, 19);
+        recorded = recorded && save_journal_flush(world, source, journal, state);
+    }
+    zox_delete(source);
+    zox_delete(prefab);
+    prefab = zox_new();
+    zox_make_prefab(prefab);
+    zox_set_name(prefab, "slot_evolution_fixture");
+    zox_tst_check(recorded, "could not record the discontinued slot and its reset");
+
+    for (int cycle = 0; cycle < 2 && recorded; cycle++) {
+        FILE* file = fopen(path, "rb");
+        const entity root = file ? save_tree_read(world, file) : 0;
+        if (file) fclose(file);
+        const entity restored = resolve_entity_id(world, member_id);
+        recorded = root && resolve_entity_id(world, root_id) == root && restored &&
+            zox_get_parent(world, restored) == root && zox_get_children_count(world, root) == 1 &&
+            !zox_has(restored, SaveTestInt) && zox_has(restored, SaveTestUint) &&
+            zox_getv(restored, SaveTestUint) == 19;
+        zox_tst_check(recorded, "discontinued slot replay %d had root %d, child %d, integer %d, unsigned %u",
+            cycle, root != 0, restored != 0, restored && zox_has(restored, SaveTestInt),
+            restored && zox_has(restored, SaveTestUint) ? zox_getv(restored, SaveTestUint) : 0);
+        if (root) zox_delete(root);
+        if (!cycle) recorded = recorded && save_tree_compact(world, path);
+    }
+    zox_tst_check(recorded, "removed slot definition lost the persistent member or retained a reset default");
+    zox_delete(prefab);
+    remove(path);
+}
+
+static void zox_tst_save_reconcile_conflict(ecs* world) {
+    const entity prefab = zox_new();
+    zox_make_prefab(prefab);
+    zox_set_name(prefab, "slot_conflict_fixture");
+    const entity slot = zox_tst_save_slot(world, prefab, "socket");
+    zox_setv(slot, SaveTestInt, 12);
+    const entity original = zox_ins(world, prefab);
+    zox_add(original, Saver);
+    const ulong root_id = assign_entity_id(world, original);
+    const entity socket = zox_get_child_by_id(world, original, zox_id(SaveTestInt));
+    const ulong socket_id = socket ? assign_entity_id(world, socket) : 0;
+    FILE* file = tmpfile();
+    const byte written = file && socket_id && save_tree_write(world, original, file);
+    zox_delete(original);
+
+    const entity occupied = zox_new();
+    const byte collision = socket_id && restore_entity_id(world, occupied, socket_id);
+    if (file) rewind(file);
+    const entity restored = written && collision ? save_tree_read(world, file) : 0;
+    zox_tst_check(written && collision && !restored && !resolve_entity_id(world, root_id) &&
+        resolve_entity_id(world, socket_id) == occupied,
+        "prefab restore collision leaked its root or replaced an existing identity");
+    if (restored) zox_delete(restored);
+    zox_delete(occupied);
+    if (file) fclose(file);
+    zox_delete(prefab);
+}
+
+static void zox_tst_save_shared_slot_base(ecs* world, byte non_fragment) {
+    const entity reusable = zox_new();
+    zox_make_prefab(reusable);
+    zox_set_name(reusable, "shared_slot_type");
+    zox_setv(reusable, SaveTestInt, 12);
+    const entity prefab = zox_new();
+    zox_make_prefab(prefab);
+    zox_set_name(prefab, "shared_slot_root");
+    const entity left = zox_prefab_variant(world, reusable);
+    const entity right = zox_prefab_variant(world, reusable);
+    if (non_fragment) {
+        zox_set_parent_non_fragment(world, left, prefab);
+        zox_set_parent_non_fragment(world, right, prefab);
+    } else {
+        zox_set_parent(world, left, prefab);
+        zox_set_parent(world, right, prefab);
+    }
+    zox_set_name(left, "left");
+    zox_set_name(right, "right");
+    zox_link(world, left, SavePrefabSource, left);
+    zox_link(world, right, SavePrefabSource, right);
+    const entity variant = zox_prefab_variant(world, prefab);
+    zox_set_name(variant, "shared_slot_variant");
+    const entity root = zox_ins(world, variant);
+    zox_add(root, Saver);
+    assign_entity_id(world, root);
+    entity a = 0, b = 0;
+    const byte found = save_tree_find_slot(world, root, left, &a) &&
+        save_tree_find_slot(world, root, right, &b) && a && b;
+    FILE* file = tmpfile();
+    ulong a_id = 0, b_id = 0;
+    byte wrote = 0;
+    if (found && file) {
+        a_id = assign_entity_id(world, a);
+        b_id = assign_entity_id(world, b);
+        zox_setv(a, SaveTestInt, 21);
+        zox_setv(b, SaveTestInt, 46);
+        wrote = save_tree_write(world, root, file);
+    }
+    zox_delete(root);
+    if (file) rewind(file);
+    const entity restored = wrote ? save_tree_read(world, file) : 0;
+    a = resolve_entity_id(world, a_id);
+    b = resolve_entity_id(world, b_id);
+    zox_tst_check(restored && a && b && a != b && zox_get_children_count(world, restored) == 2 &&
+        zox_get_parent(world, a) == restored && zox_get_parent(world, b) == restored &&
+        zox_get_link(world, a, SavePrefabSource) == left && zox_get_link(world, b, SavePrefabSource) == right &&
+        zox_getv(a, SaveTestInt) == 21 && zox_getv(b, SaveTestInt) == 46,
+        "variant mixed up siblings sharing a base (non-fragmenting=%u, found=%u, wrote=%u, loaded=%d)",
+        non_fragment, found, wrote, restored != 0);
+    if (restored) zox_delete(restored);
+    if (file) fclose(file);
+    zox_delete(variant);
+    zox_delete(prefab);
+    zox_delete(reusable);
+}
+
 static void zox_tst_save_prefab_removals_check(ecs* world) {
     zox_tst_save_prefab_reconcile_check(world);
+    zox_tst_save_removed_slot_definition(world);
+    zox_tst_save_reconcile_conflict(world);
+    zox_tst_save_shared_slot_base(world, 0);
+    zox_tst_save_shared_slot_base(world, 1);
     const char* path = zox_tst_path("removed-prefab.zox");
     const entity prefab = zox_new();
     zox_make_prefab(prefab);

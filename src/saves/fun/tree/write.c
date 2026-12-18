@@ -125,7 +125,7 @@ static byte save_tree_encode_node(
     ecs* world, save_tree_buffer* buffer, entity root, entity member, ulong id, ulong parent, byte all_detail)
 {
     const entity base = zox_getp(world, member);
-    if ((base && (!zox_is_prefab(base) || zox_get_link_index_internal(world, member, EcsIsA, 1))) ||
+    if ((base && (!zox_is_prefab(base) || zox_has_multiple_prefab_bases(world, member))) ||
         !save_tree_put_id(buffer, id) || !save_tree_put_id(buffer, parent) ||
         !save_tree_put_path(world, buffer, base)) return 0;
     const entity source = zox_get_link(world, member, SavePrefabSource);

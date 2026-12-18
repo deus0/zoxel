@@ -54,3 +54,9 @@ on the concrete slot under its owning prefab. Sibling slots can share a
 reusable base and still have distinct source paths. Flecs copies the
 relationship when it builds the instance. Saves uses the path to find the
 child under its restored parent before assigning its persistent ID.
+
+Keep published slot paths stable across prefab versions. Reordering sibling
+definitions is safe. Removing the definition detaches its saved member from the
+slot and retains the persistent ID and explicit saved changes. Default fields
+from the obsolete definition are discarded. An existing slot key that fails
+to identify exactly one generated child under its restored parent stops replay.

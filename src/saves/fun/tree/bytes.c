@@ -123,8 +123,13 @@ static byte save_tree_take_path_lookup(ecs* world, save_tree_cursor* cursor, ent
     return !prefab || zox_alive(*target);
 }
 
-static byte save_tree_take_path(ecs* world, save_tree_cursor* cursor, entity* target) {
-    return save_tree_take_path_lookup(world, cursor, target, 1);
+static byte save_tree_take_node_base(ecs* world, save_tree_cursor* cursor, entity* target) {
+    if (!cursor->remaining) return 0;
+    const byte named = *cursor->next;
+    if (!save_tree_take_path_lookup(world, cursor, target, !named)) return 0;
+    // A saved slot can outlive its prefab definition.
+    return !named || *target ||
+        (cursor->remaining && *cursor->next == save_tree_prefab_source);
 }
 
 typedef struct {

@@ -110,7 +110,7 @@ static byte save_journal_compare_member(
             }
         } else {
             entity base;
-            if (!save_tree_take_path(world, cursor, &base)) return 0;
+            if (!save_tree_take_node_base(world, cursor, &base)) return 0;
             if (cursor->remaining && *cursor->next == save_tree_prefab_source) {
                 save_tree_take(cursor, 1);
                 entity source;

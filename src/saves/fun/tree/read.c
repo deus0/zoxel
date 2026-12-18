@@ -1,7 +1,7 @@
 static byte save_tree_reset_field(ecs* world, entity member, entity definition) {
     const entity base = save_tree_defaults(world, member);
-    if (!base || !zox_copies_from_prefab(world, definition)) return 0;
-    const void* value = zox_get_id(base, definition);
+    if (!zox_copies_from_prefab(world, definition)) return 0;
+    const void* value = base ? zox_get_id(base, definition) : NULL;
     if (value) return load_component(world, member, definition, value, saved_component_size(world, definition));
     zox_remove_id(member, definition);
     return 1;
@@ -100,7 +100,7 @@ static byte save_tree_replay(
         ulong id, parent_id;
         entity base;
         if (!save_tree_take_id(&cursor, &id) || !id || !save_tree_take_id(&cursor, &parent_id) ||
-            !save_tree_take_path(world, &cursor, &base) || (base && !zox_is_prefab(base))) return 0;
+            !save_tree_take_node_base(world, &cursor, &base) || (base && !zox_is_prefab(base))) return 0;
         if (!!parent_id != !!*root) return 0;
         const entity parent = *root && parent_id == zox_getv(*root, ID) ?
             *root : resolve_entity_id(world, parent_id);
@@ -144,7 +144,7 @@ static byte save_tree_replay_structure(
             continue;
         }
         entity base;
-        if (*operation != save_tree_structure_add || !save_tree_take_path(world, &cursor, &base) ||
+        if (*operation != save_tree_structure_add || !save_tree_take_node_base(world, &cursor, &base) ||
             (base && !zox_is_prefab(base))) return 0;
         const entity added = save_tree_restore_member(world, &cursor, id, base, parent);
         if (!added || !save_tree_read_fields(world, &cursor, added, links)) return 0;

@@ -18,3 +18,8 @@ static inline entity zox_ins(ecs* world, entity prefab) {
 #define zox_is_instance_of(e, prefab) ecs_has_pair(world, e, EcsIsA, prefab)
 
 #define zox_apply_prefab(e, prefab) ecs_add_pair(world, e, EcsIsA, prefab)
+
+static inline byte zox_has_multiple_prefab_bases(ecs* world, entity member) {
+    const entity second = ecs_get_target(world, member, EcsIsA, 1);
+    return second && ecs_owns_id(world, member, ecs_pair(EcsIsA, second));
+}
