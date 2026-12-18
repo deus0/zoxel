@@ -123,6 +123,10 @@ void active_action_hold_system(iter* it) {
             hand_position :
             body_position;
         entity meta = zox_getp(world, aaction->value);
+        // its model still meshing: held once it is (active_action_restore_system asks again), not a cube for now
+        if (!item_mesh_ready(world, meta)) {
+            continue;
+        }
         // its voxels its holder's body voxels' size (BlockScale), the cubes lined up with the hand's
         const float size = item_held_size(world, meta, zox_has(e, BlockScale) ? zox_getv(e, BlockScale) : 0, scale);
         // in the palm: the hand rests in the anatomical position (its palm +z, its fingers -y, the right thumb -x,

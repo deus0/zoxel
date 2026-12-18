@@ -73,9 +73,12 @@ void skeleton_mesh_gpu_system(iter* it) {
         {
             continue;
         }
-        if (vox_gpu_budget_spent()) {
+        // one a frame whatever's spent: a realm's models meshing used it all, a body waited unbuilt (tst body_views)
+        static uint meshed_frame = UINT32_MAX;
+        if (vox_gpu_budget_spent() && meshed_frame == ecs_run_count) {
             continue;
         }
+        meshed_frame = ecs_run_count;
         const double begin = get_time_ms();
         const BoneLinks* bones = zox_get(skeleton, BoneLinks);
         vox_gpu_skin skin = { .weights = weights->value, .bones_count = bones->length, .grid = skeleton_gpu_bones_grid };

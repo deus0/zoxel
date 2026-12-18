@@ -1,3 +1,12 @@
+// can its mesh be made now: not a vox item, or its model's mesh meshed (a gpu mesh still meshing gave a cube)
+byte item_mesh_ready(ecs* world, entity item) {
+    if (!zox_valid(item) || !zox_has(item, ItemVox)) {
+        return 1;
+    }
+    const entity mesh = get_max_model_mesh(world, zox_get_link(world, item, ModelLink));
+    return zox_valid(mesh) && (!zox_has(mesh, GpuMesh) || mesh_index_count(world, mesh));
+}
+
 entity spawn_item_vox_mesh(ecs* world, entity item) {
     entity model = zox_get_link(world, item, ModelLink);
     entity mesh = get_max_model_mesh(world, model);

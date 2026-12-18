@@ -2,6 +2,7 @@
 // tst: body_views, a whole character (body, clothes, hat) in the void from 4 viewports, to look at
 //  - bash bsh/body.sh (your settings, i.e. Block Res 5), then look at tst/body_views.png
 //      (top left +z, top right +x, bottom left -z, bottom right above at an angle)
+//  - zox_tst_body_wear=helm,cuirass,sword bash bsh/body.sh: the realm's items named so worn too (a dev tool)
 //  - on the main menu: its own realm (seed zox_tst_seed, else 666), a character of the player's kind (it wears
 //      the realm's gear) spawned in the void far from the menu's scene, held still (no ground), 4 viewport cameras
 //      round it on gray (spawn_viewport_camera, camera_look_at), the hud and menu view hidden
@@ -31,34 +32,49 @@ static inline void zox_tst_body_views_touch(ecs* world, int2 position, byte down
     zox_tst_touch(zox_getv(main_app, WindowSize), position, down);
 }
 
-// a dev tool: zox_tst_body_back=<name> wears the realm's item named so (i.e. sword) in its back slot, once dressed
-static byte zox_tst_body_views_wear_back(ecs* world, entity realm, entity character) {
+// a dev tool: zox_tst_body_wear=<names> (i.e. helm,cuirass,sword) wears the realm's items named so, once dressed:
+//  each in every gear slot of its SlotType (a pair of gauntlets, a sword on the back)
+static byte zox_tst_body_views_wear(ecs* world, entity realm, entity character) {
     static byte worn = 0;
-    const char* wanted = getenv("zox_tst_body_back");
-    if (worn || !wanted || !wanted[0]) {
+    const char* wanted = getenv("zox_tst_body_wear");
+    const entity body = zox_get_child_by_id(world, character, zox_id(Body));
+    if (worn || !wanted || !wanted[0] || !zox_valid(body)) {
         return 0;
     }
     worn = 1;
-    entity backs[1];
-    const entity body = zox_get_child_by_id(world, character, zox_id(Body));
-    if (!zox_valid(body) || !get_equip_slots_in_children(world, body, zox_id(BackSlot), backs, 1)) {
-        zox_logw("[tst] no back slot to wear [%s] in", wanted);
-        return 0;
-    }
+    entity slots[64];
+    const uint slots_count = get_equip_slots_in_children(world, body, zox_id(EquipSlot), slots, 64);
     iter it = zox_children(world, realm);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity item = it.entities[i];
-            if (zox_has(item, Item) && zox_has(item, ZoxName) && strstr(zox_get_name(item), wanted)) {
-                zox_set_link(world, backs[0], DataLink, spawn_user_item(world, character, item));
-                zox_setv(character, BodyDirty, zox_generate_body_start);
-                zox_log("[tst] wearing [%s] on its back", zox_get_name(item));
-                return 1;
+            if (!zox_has(item, Item) || !zox_has(item, SlotType) || !zox_has(item, ZoxName)) {
+                continue;
+            }
+            // its name's last word one of the wanted ("iron helm": helm)
+            const char* name = zox_get_name(item);
+            const char* word = strrchr(name, ' ') ? strrchr(name, ' ') + 1 : name;
+            const size_t length = strcspn(word, "_");
+            byte found = 0;
+            for (const char* token = wanted; *token && !found; token += strcspn(token, ",") + 1) {
+                found = strcspn(token, ",") == length && !strncmp(token, word, length);
+                if (!token[strcspn(token, ",")]) {
+                    break;
+                }
+            }
+            if (!found) {
+                continue;
+            }
+            for (uint k = 0; k < slots_count; k++) {
+                if (can_place_in_slot(world, slots[k], item)) {
+                    zox_set_link(world, slots[k], DataLink, spawn_user_item(world, character, item));
+                    zox_log("[tst] wearing [%s]", name);
+                }
             }
         }
     }
-    zox_logw("[tst] no realm item named [%s]", wanted);
-    return 0;
+    zox_setv(character, BodyDirty, zox_generate_body_start);
+    return 1;
 }
 
 byte zox_tst_body_views_ready(ecs* world) {
@@ -117,9 +133,18 @@ byte zox_tst_body_views_ready(ecs* world) {
         // from its body built (slow under load: its bounds were still its prefab's 0.5)
         const entity skeleton = get_skeleton(world, character);
         const BoneLinks* bones = zox_valid(skeleton) ? zox_get(skeleton, BoneLinks) : NULL;
-        if (zox_getv(character, BodyDirty) != zox_generate_body_end || !bones || !bones->length) {
+        // its mesh drawn too (meshing starved by the realm's models, the views shot the sky: the body undrawn)
+        entity mesh = 0;
+        iter meshes = zox_children(world, zox_valid(skeleton) ? skeleton : character);
+        while (zox_children_next(meshes)) {
+            for (int i = 0; i < meshes.count; i++) {
+                mesh = zox_has(meshes.entities[i], SkeletonMesh) ? meshes.entities[i] : mesh;
+            }
+        }
+        if (zox_getv(character, BodyDirty) != zox_generate_body_end || !bones || !bones->length || !zox_valid(mesh) ||
+            !zox_getv(mesh, MeshRenderCount)) {
             zox_tst_body_views_time = zox_current_time;
-        } else if (zox_tst_body_views_wear_back(world, realm, character)) {
+        } else if (zox_tst_body_views_wear(world, realm, character)) {
             zox_tst_body_views_time = zox_current_time;
         }
         if (zox_current_time - zox_tst_body_views_time < zox_tst_body_views_settle) {
@@ -513,20 +538,31 @@ void zox_tst_body_views_check(ecs* world) {
     if (!pixels) {
         return;
     }
-    // the middle half of each view isn't all the gray background
-    const byte gray[3] = { 96, 96, 96 };
+    // the middle half of each view isn't all its background: its corner's colour (the void's dark sky, its grain),
+    //  a pixel the character's if far off it (the grain's ±25 passed as the character: the body undrawn)
     const int2 half = { size.x / 2, size.y / 2 };
     for (int i = 0; i < zox_tst_body_views_count; i++) {
         const int2 corner = { (i % 2) * half.x, (i / 2) * half.y };
+        int sum[3] = { 0 }, samples = 0;
+        for (int y = corner.y + 4; y < corner.y + 20; y++) {
+            for (int x = corner.x + 4; x < corner.x + 20; x++) {
+                const byte* p = zox_tst_pixel(pixels, size, x, y);
+                for (int k = 0; k < 3; k++) {
+                    sum[k] += p[k];
+                }
+                samples++;
+            }
+        }
+        const byte background[3] = { sum[0] / samples, sum[1] / samples, sum[2] / samples };
         int drawn = 0, total = 0;
         for (int y = corner.y + half.y / 4; y < corner.y + half.y * 3 / 4; y++) {
             for (int x = corner.x + half.x / 4; x < corner.x + half.x * 3 / 4; x++) {
-                drawn += zox_tst_pixel_difference(zox_tst_pixel(pixels, size, x, y), gray) > 24;
+                drawn += zox_tst_pixel_difference(zox_tst_pixel(pixels, size, x, y), background) > 48;
                 total++;
             }
         }
         zox_log("[tst] view [%s]: [%.1f%%] of its middle is the character", zox_tst_body_views_names[i], 100.0f * drawn / total);
-        zox_tst_check(drawn * 50 > total, "view [%s] didn't draw the character", zox_tst_body_views_names[i]);
+        zox_tst_check(drawn * 10 > total, "view [%s] didn't draw the character", zox_tst_body_views_names[i]);
     }
     free(pixels);
 }

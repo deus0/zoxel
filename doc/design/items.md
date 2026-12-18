@@ -27,7 +27,7 @@
 
 ## Armour
 
-- worn in the body's gear slots (parts.md): a helm on the head (where a hat goes, down over the head's sides), a
+- worn in the body's gear slots (parts.md): a helm on the head (where a hat goes, down over the head's sides, open at the face), a
   cuirass over the chest (over the shirt), pauldrons over the shoulders, rerebraces over the upper arms, vambraces over
   the forearms, gauntlets over the hands, cuisses over the thighs, greaves over the calves, sabatons on the feet (where
   shoes go)

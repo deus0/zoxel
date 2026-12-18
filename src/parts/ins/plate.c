@@ -4,7 +4,11 @@
 //  - bevel: how far its 12 edges are rounded in (0 none), a dome over its top, a curve round its sides
 //  - rims: bands of trim round its bottom (1), its top (2), or both; a ridge of trim down its front's middle (+z)
 //  - metal and trim: its colours, its game's (a realm's ore), so a set is made of any metal
-entity spawn_blueprint_plate(ecs* world, byte3 size, byte bevel, byte rims, byte depth, color metal, color trim) {
+//  - face: an opening up its front from its bottom, wide and high (x, y), 0 none (a helm's face, its sides and brow
+//    still one piece round it)
+entity spawn_blueprint_plate_open(ecs* world, byte3 size, byte bevel, byte rims, byte depth, color metal, color trim,
+    byte2 face)
+{
     entity nodes[64];
     byte count = 0;
     nodes[count++] = spawn_blueprint_box(world, byte3_zero, size, 1, depth);
@@ -33,5 +37,13 @@ entity spawn_blueprint_plate(ecs* world, byte3 size, byte bevel, byte rims, byte
         nodes[count++] = spawn_blueprint_paint(world, (byte3) { size.x / 2, 1, size.z - 1 },
             (byte3) { 0, size.y - 3, 0 });
     }
+    if (face.x && face.y) {
+        nodes[count++] = spawn_blueprint_box(world, (byte3) { (size.x - face.x) / 2, 0, size.z - 2 },
+            (byte3) { face.x, face.y, 2 }, 0, depth);
+    }
     return link_blueprint_nodes(world, metal, nodes, count);
+}
+
+entity spawn_blueprint_plate(ecs* world, byte3 size, byte bevel, byte rims, byte depth, color metal, color trim) {
+    return spawn_blueprint_plate_open(world, size, bevel, rims, depth, metal, trim, (byte2) { 0, 0 });
 }
