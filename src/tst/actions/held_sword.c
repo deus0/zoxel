@@ -1,10 +1,11 @@
 // tst: held_sword, a sword worn on the back and drawn by its skill, slash (actions/fun/wield.c, doc/design/items.md)
 //  - given (into the action bar): worn on the back, slash in its slot
-//  - slash picked: the hand reaches over the shoulder (tst/held_sword/draw.bmp mid draw), used then it waits (the draw's
-//    pause, no attack), drawn into the hand (held_sword.bmp, held as held_item's checks)
+//  - slash picked: the hand reaches over the shoulder, used then it waits (the draw's pause, no attack); at the draw's
+//    mark the hand's middle is on the sword's grip on the back (by the arm's reach: any arm's size), shot from behind
+//    (held_sword/draw_behind.bmp); drawn into the hand (held_sword.bmp, held as held_item's checks)
 //  - used again and again: a cut and a stab both come (held_sword/cut.bmp, stab.bmp mid swing), their hits land
 //  - punch picked: the sword stays in the hand a moment (put back over the shoulder), then on the back, the hand empty
-//  - slash picked again: drawn again
+//  - slash picked again: drawn again, its mark shot from the side (held_sword/draw_side.bmp)
 //  - run: bash bsh/tst.sh held_sword
 byte zox_tst_sword_stage = 0;
 entity zox_tst_sword = 0;           // the player's sword
@@ -17,6 +18,48 @@ double zox_tst_sword_at = 0;
 byte zox_tst_sword_held_after = 0;  // punch picked, still in the hand a moment
 byte zox_tst_sword_sheathed = 0;    // then on the back, the hand empty
 byte zox_tst_sword_drawn_again = 0;
+float zox_tst_sword_reach = -1;     // held at the draw's mark, the hand's middle nearest the grip, of the arm's reach
+byte zox_tst_sword_shots = 0;
+#define zox_tst_sword_draw_time 3   // its draw slowed, seconds: some frames held at the grip
+
+// the hand's middle from the sword's grip on the back (the draw's target: its SwingTarget from the chest), of the
+//  arm's reach (shoulder to elbow to wrist)
+static float zox_tst_sword_grip_distance(ecs* world, entity skeleton) {
+    const BoneLinks* bones = zox_get(skeleton, BoneLinks);
+    const entity shoulder = zox_get_link(world, skeleton, ShoulderBoneLink);
+    ik_arm arm;
+    if (!bones || !bones->length || !zox_valid(shoulder) || !ik_arm_find(world, shoulder, &arm)) {
+        return -1;
+    }
+    const entity chest = bones->value[0];
+    const float3 grip = float3_add(zox_getv(chest, Position3D), float4_rotate_float3(zox_getv(chest, Rotation3D),
+        zox_getv(skeleton, SwingTarget)));
+    const entity hand = arm.bones[arm.length - 1];
+    const entity elbow = arm.bones[arm.length - 2];
+    const float3 middle = float3_add(zox_getv(hand, Position3D), float4_rotate_float3(zox_getv(hand, Rotation3D),
+        float3_sub(zox_getv(hand, BoneCentre), zox_getv(hand, BonePosition))));
+    const float reach = float3_distance(zox_getv(shoulder, Position3D), zox_getv(elbow, Position3D)) +
+        float3_distance(zox_getv(elbow, Position3D), zox_getv(hand, Position3D));
+    return reach > 0 ? float3_distance(middle, grip) / reach : -1;
+}
+
+// the camera off the head to look at the body from around it (its own eyes can't see its back), put back after
+static void zox_tst_sword_view(ecs* world, entity character, float3 from) {
+    const entity camera = zox_get_link(world, dbg_player, CameraLink);
+    const float3 head = float3_add(zox_getv(character, Position3D), (float3) { 0, 0.15f, 0 });
+    const float3 eye = float3_add(head, float4_rotate_float3(zox_getv(character, Rotation3D), from));
+    zox_set_parent(world, camera, 0);
+    zox_setv(camera, Position3D, eye);
+    zox_setv(camera, Rotation3D, camera_look_at(eye, head));
+}
+
+static void zox_tst_sword_view_end(ecs* world, entity character) {
+    const entity camera = zox_get_link(world, dbg_player, CameraLink);
+    if (!zox_get_parent(world, camera)) {
+        attach_camera_to_character(world, camera, character);
+        zox_setv(camera, CameraState, zox_camera_state_first_person);
+    }
+}
 
 // the back slot holding the sword
 static entity zox_tst_sword_back(ecs* world, entity character) {
@@ -56,6 +99,13 @@ byte zox_tst_held_sword_ready(ecs* world) {
         return 0;
     }
     zox_tst_head_camera_pitch(world, skeleton, -0.35f);
+    // the first draw held at the grip before its mark (dat/swings.c: from 0.4, its mark 0.45 rebuilds the body), the
+    //  hand's nearest (slowed: a frame under load lands where it eases in or out)
+    const float drawn = zox_tst_sword_swing(world, skeleton);
+    if (zox_tst_sword_stage == 3 && zox_getv(skeleton, SwingKind) == zox_swing_draw && drawn >= 0.4f && drawn < 0.45f) {
+        const float d = zox_tst_sword_grip_distance(world, skeleton);
+        zox_tst_sword_reach = zox_tst_sword_reach < 0 || (d >= 0 && d < zox_tst_sword_reach) ? d : zox_tst_sword_reach;
+    }
     if (zox_tst_sword_stage == 1) {
         zox_tst_waiting = "a sword given";
         const entity sword = zox_tst_held_cookie(world, zox_get_link(world, character, RealmLink));
@@ -80,6 +130,7 @@ byte zox_tst_held_sword_ready(ecs* world) {
         for (uint i = 0; i < count; i++) {
             if (wield_picked(world, weapon, zox_get_link(world, slots[i], DataLink))) {
                 zox_tst_sword = weapon;
+                zox_setv(weapon, WarmupTime, zox_tst_sword_draw_time);
                 zox_tst_sword_slash = zox_getv(slots[i], ChildIndex);
                 zox_setv(character, ActionIndex, zox_tst_sword_slash);
                 zox_tst_sword_stage = 3;
@@ -88,9 +139,10 @@ byte zox_tst_held_sword_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_sword_stage == 3) {
-        // reaching for it: used now, nothing; a shot halfway to the shoulder
+        // reaching for it: used now, nothing; at its mark the hand on the grip, shot
         zox_tst_waiting = "the hand reaching over the shoulder";
-        if (zox_getv(skeleton, SwingKind) != zox_swing_draw || !wield_drawing(world, character)) {
+        // drawing (till its mark), then its swing on through the mark (held there)
+        if (zox_getv(skeleton, SwingKind) != zox_swing_draw || (!zox_tst_sword_paused && !wield_drawing(world, character))) {
             return 0;
         }
         if (!zox_tst_sword_paused) {
@@ -98,28 +150,20 @@ byte zox_tst_held_sword_ready(ecs* world) {
             zox_tst_sword_paused = 1;
             return 0;
         }
-        if (zox_tst_sword_swing(world, skeleton) >= 0.38f) {
-            zox_tst_sword_paused = zox_getv(skeleton, SwingKind) == zox_swing_draw && !zox_has(back, SlotDrawn) ? 2 : 1;
-            // seen from behind its right shoulder (its own eyes can't), the camera put back after
-            const entity camera = zox_get_link(world, dbg_player, CameraLink);
-            const float3 head = float3_add(zox_getv(character, Position3D), (float3) { 0, 0.15f, 0 });
-            const float3 eye = float3_add(head, float4_rotate_float3(zox_getv(character, Rotation3D),
-                (float3) { -0.4f, 0.2f, 0.6f }));
-            zox_set_parent(world, camera, 0);
-            zox_setv(camera, Position3D, eye);
-            zox_setv(camera, Rotation3D, camera_look_at(eye, head));
-            zox_tst_sword_shoot("draw.bmp");
+        if (zox_tst_sword_paused == 1 && zox_tst_sword_swing(world, skeleton) >= 0.38f) {
+            zox_tst_sword_paused = zox_getv(skeleton, SwingKind) == zox_swing_draw && !zox_has(back, SlotDrawn) ? 2 : 3;
+        }
+        // at the grip (held there from 0.4, before its mark at 0.45 rebuilds the body), shot from behind
+        if (zox_tst_sword_swing(world, skeleton) >= 0.42f) {
+            zox_tst_sword_view(world, character, (float3) { 0.1f, 0.2f, -0.5f });
+            zox_tst_sword_shoot("draw_behind.bmp");
             zox_tst_sword_stage = 4;
         }
         return 0;
     }
     if (zox_tst_sword_stage == 4) {
         zox_tst_waiting = "the sword drawn into the hand";
-        const entity camera = zox_get_link(world, dbg_player, CameraLink);
-        if (!zox_get_parent(world, camera)) {
-            attach_camera_to_character(world, camera, character);
-            zox_setv(camera, CameraState, zox_camera_state_first_person);
-        }
+        zox_tst_sword_view_end(world, character);
         if (!zox_has(back, SlotDrawn)) {
             return 0;
         }
@@ -176,6 +220,16 @@ byte zox_tst_held_sword_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the sword drawn again";
+    if (!zox_tst_sword_shots && zox_getv(skeleton, SwingKind) == zox_swing_draw && zox_tst_sword_swing(world, skeleton) >= 0.41f &&
+        zox_tst_sword_swing(world, skeleton) < 0.45f) {
+        zox_tst_sword_shots = 1;
+        zox_tst_sword_view(world, character, (float3) { -0.55f, 0.2f, 0 });
+        zox_tst_sword_shoot("draw_side.bmp");
+        return 0;
+    }
+    if (zox_tst_sword_shots) {
+        zox_tst_sword_view_end(world, character);
+    }
     zox_tst_sword_drawn_again = zox_has(back, SlotDrawn) && zox_tst_sword_in_hand(world, character);
     const entity hand = zox_get_link(world, skeleton, HandBoneLink);
     zox_tst_held_mesh = zox_tst_sword_drawn_again ? zox_get_child_by_id(world, hand, zox_id(HeldAction)) : 0;
@@ -185,6 +239,10 @@ byte zox_tst_held_sword_ready(ecs* world) {
 void zox_tst_held_sword_check(ecs* world) {
     zox_tst_check(zox_valid(zox_tst_sword), "the sword given wasn't worn on the back with slash on the bar");
     zox_tst_check(zox_tst_sword_paused == 2, "used as it reached for the sword, it attacked or drew it at once");
+    zox_log("[tst] [metric] held_sword at the draw's mark the hand's middle [%.3f] of its reach from the grip",
+        zox_tst_sword_reach);
+    zox_tst_check(zox_tst_sword_reach >= 0 && zox_tst_sword_reach < 0.15f,
+        "at the draw's mark the hand's [%.3f] of its reach from the sword's grip on the back", zox_tst_sword_reach);
     zox_tst_check(zox_tst_sword_kinds & (1 << zox_swing_cut), "[%i] slashes, none cut", zox_tst_sword_uses);
     zox_tst_check(zox_tst_sword_kinds & (1 << zox_swing_stab), "[%i] slashes, none stabbed", zox_tst_sword_uses);
     zox_tst_check(zox_melee_hits > zox_tst_sword_hits, "the slashes landed no hits");
