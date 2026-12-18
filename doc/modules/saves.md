@@ -37,7 +37,8 @@ publication lets HUDs emit `ScreenReady`; render-texture creation still uses its
 | `realm.txt` | seed, name, seconds played, last played | a new realm, loading it, ending a game | the load menu, loading |
 | `blocks.txt` | each block index's key (name and seed), a line each | after the realm's blocks generate | the same, to remap chunks |
 | `chunk_<x>_<y>_<z>.dat` | a chunk's voxels and block data | edited chunks, on save | the chunk streaming in |
-| `player.dat` | the player's character: position, rotation | when it moves (its hash changes) | a continued game |
+| `player.journal` | the player's character tree: place, seed, bed, stats, skills, quests, items, slots | its changes, each save phase | a continued game |
+| `player.dat` | an older realm's character: position, heading, bed | no longer | migrating a realm without a journal |
 
 ### realm.txt
 
@@ -88,10 +89,55 @@ sections  zero or more, until the file ends:
 - tst: chunk_io (octrees), block_datas_io (sections, sizes), block_data_queue (in game: set, saved, loaded, cleared),
   doors and door_save (what's on, through a file).
 
+### player.journal
+
+A managed journal (below) of the player's character, `player2.journal`.. in local coop
+(players/fun/_.c `get_player_journal_file`). controllers3/game/character_journal.c owns it:
+
+- **Continue**: the game start finds the journal, the save phase loads it (`save_journal_load`). The character
+  waits disabled until its chunk streams in, then its runtime parts attach (model, realm, camera) as a new one's.
+- **New**: a new character (a new game, a respawn) binds the file at the save phase, replacing an older one.
+- **Leave**: the game's end (and a respawn's dead body) unloads it (`save_journal_unload`). A failed save keeps
+  the character alive and logs it.
+- **A failed load** keeps the file: the player plays a new character, unsaved (`CharacterJournalFailed`).
+- **Migration**: a realm with `player.dat` and no journal spawns its character at the saved place and bed, then
+  binds a journal. `player.dat` is read, never written. Older builds can't read journals.
+
 ### player.dat
 
-A raw `SaveDataCharacter`: position (3 floats) and euler rotation (3 floats), rounded to 0.01
-(src/characters/characters3/sys/saving.c). Items, stats and quests aren't saved yet (next.md).
+A raw `SaveDataCharacter`: position (3 floats) and euler rotation (3 floats), rounded to 0.01, and the bed
+(`has_home`, `home`). Only read now, to migrate (character_io.c, tst character_home_save).
+
+## Gameplay trees
+
+Gameplay modules declare what persists, Saves writes it:
+
+- A module marks its components `Saved` (links also `SavedLink`) after defining them: characters3 (Position3D,
+  Rotation3D, Seed), players (HomePosition), stats, skills, quests, items (Quantity), slots (DataLink).
+- A spawn function calls `save_identify_child(world, child, parent)`: a child of an identified (or waiting) parent
+  gets `SaveIdentify`, and the save phase gives it its ID (`save_identify_system`, immediate: an ID needs a
+  writable world). Npcs' children stay unidentified, unsaved.
+- A member names its prefab by path, so saved prefabs keep their names: `zox_set_persistent_name` (core),
+  set after the parent, unique under it (`Sword_2`). The realm is `realm_<seed>`, its stat, skill, item and quest
+  definitions their names.
+- A prefab's structural children (the player's actionbar, inventory, skillbook and craftspace slots) are marked
+  with `slots_saved`: persistent names, their own `SavePrefabSource`, IDs for instances. A restored character
+  reconciles them, none twice.
+- The body (its part slots, gear slots, body part items) regenerates from the realm each load, unsaved. Worn
+  gear carries a saved `Equipped` (parts/equipment), and a restored body wears it again
+  (`character_restored_equips_system`), its saved bonus taken off first so it counts once.
+- A restored root carries `Loaded`: one-time gifts (starting items, gear, quests, the punch skill) skip it, systems
+  that fill what's missing (base stats) run as for a new one.
+- Values written in place are notified (`zox_modified`) when they change meaningfully: the character's place at
+  most once a second when it moved 10 cm or turned (characters3/sys/saving.c), a stat on its `DataDirty` (a regenerating
+one when its whole number changes), an item on its `QuantityDirty`, a quest on its `DataDirty` (stats, items,
+quests eve).
+- A failed save keeps the character and retries each save phase; its realm waits (games/sys/state.c) while a
+  journal in it is open.
+- tst: player_continue (play, leave to the menu, continue 3 times: the same ID, place, bed, stats and their maxes,
+  currency, slots, worn gear; its first save fails and recovers; idle writes nothing).
+- Limits: a failed load plays a new character unsaved (logged, not shown); a save that keeps failing holds its
+  realm, so a new game waits; renaming a realm definition breaks saves naming it (a schema change).
 
 ## Component serialization
 

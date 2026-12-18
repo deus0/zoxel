@@ -6,11 +6,11 @@ the realm would generate. Current formats are in [saves.md](../modules/saves.md)
 
 ## Today
 
-- `player.dat`: a raw `SaveDataCharacter` (24 bytes: position, euler), written when its hash changes
-  (character_save_system, every frame it hashes).
+- `player.journal`: the player's character tree, a managed journal (Goal 4, see saves.md "Gameplay trees").
+  `player.dat` is only read, to migrate older realms.
 - Chunks: an octree, then sections `id, size, bytes`. An unknown id stops the read. `SaveDirty` writes once
   (chunk3_save_dirty_system).
-- Nothing else of a character is saved: items, stats, skills, quests, villagers.
+- The player's character saves its place, seed, bed, stats, skills, quests, items and slots. Npcs aren't saved.
 - Tags already in saves/com: `Saver`, `SaveDirty`, `Saving`, `Loading`, `Loaded`, `SaveHash`. save_begin_system is
   generic but unused by characters.
 - The generic implementation has portable typed serialization, persistent IDs, initial tree snapshots with
@@ -145,7 +145,7 @@ failed flush keeps the tree available for retry. Shutdown drains pending journal
 
 ## Files
 
-- Players: `player.dat`, `player_<n>.dat` as now, as logs.
+- Players: `player.journal`, `player<n>.journal` (local coop).
 - Persistent NPCs each have a log named by their Core `ID` within the realm. Home ownership is represented in
   ECS when loaded and recorded with the NPC's state for later recreation.
 
@@ -155,8 +155,8 @@ Portable values, identified trees, prefab reconciliation, dirty journals and
 compaction are implemented and tested in Saves. The optional component dictionary
 and custom codecs remain proposals.
 
-1. The player as the first root: transform, items, stats, quests opt in; player.dat's struct and per frame hash go.
-   tst: player_save (change items and stats, continue, match) and the existing continue tests.
+1. Done (Goal 4): the player as the first root, tst player_continue. Left: a load error shown to the player
+   (only logged), a save that keeps failing shown (it holds its realm).
 2. Npcs: `Saver` on villagers, individual NPC logs, the despawn flush, `SaveTransform` on monsters. tst: villager_save (give an
    item, walk away until it despawns, come back, it has it).
 3. `SimulationLod` in core, `SaveLod` on components.
