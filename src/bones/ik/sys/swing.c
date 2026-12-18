@@ -32,8 +32,9 @@ static inline IKWeight* swing_weight_of(ecs* world, entity shoulder) {
 //  - looking up, posed as looking level then turned up about the eyes, not the shoulder, and no further from the
 //    shoulder than the pose is level (in along its line from the eyes): turned about the shoulder its up went back with the head's, the hand over and
 //    behind the head, out of view, the arm locked straight (tst guard_pitch)
+//  - its elbow's way (IKPole) written to pole too, if given
 static inline byte swing_arm_target(ecs* world, const skeleton_now* now, entity shoulder, float4 head_rotation,
-    float3 look, float flip, swing_pose pose, float3 eye)
+    float3 look, float flip, swing_pose pose, float3 eye, float3* pole)
 {
     ik_arm arm;
     if (!ik_arm_find(world, shoulder, &arm)) {
@@ -86,8 +87,43 @@ static inline byte swing_arm_target(ecs* world, const skeleton_now* now, entity 
         zox_set(shoulder, IKTargetRotation, { quaternion_rotate(quaternion_rotate(fist, roll), pitch) });
     }
     // its elbow under the arm (down the view), a little out: it bent out to the side reaching up
-    zox_set(shoulder, IKPole, { float3_add(float3_scale(view_up, -1), float3_scale(side, -0.3f)) });
+    const float3 under = float3_add(float3_scale(view_up, -1), float3_scale(side, -0.3f));
+    zox_set(shoulder, IKPole, { under });
+    if (pole) {
+        *pole = under;
+    }
     return 1;
+}
+
+// a reach to a point on the body (zox_swing_draw with a SwingTarget: in its chest's rest space, a sword's grip on its
+//  back), not a pose ahead: the hand's middle to it, the elbow up and out over the shoulder (bent below the hand the
+//  forearm went through the head), eased from the guard by the swing's timing; follows the chest as it turns, and
+//  the point's from the body's parts, so any arm's size reaches it (its shoulder shrugs past its reach, arm_ik.c)
+static inline void swing_reach_body(ecs* world, const skeleton_now* now, entity skeleton, entity shoulder, float p,
+    float3 pole)
+{
+    const swing_data* swing = &swings[zox_swing_draw];
+    const float f = p < swing->back_end ? zox_ease_between(zox_ease_in_out, 0, swing->back_end, p) :
+        p < swing->held_end ? 1 : 1 - zox_ease_between(zox_ease_in_out, swing->held_end, 1, p);
+    const BoneLinks* bones = zox_get(skeleton, BoneLinks);
+    const entity chest = bones && bones->length ? bones->value[0] : 0;
+    ik_arm arm;
+    if (!zox_valid(chest) || !ik_arm_find(world, shoulder, &arm)) {
+        return;
+    }
+    const float4 chest_rotation = skeleton_now_bone_rotation(world, now, skeleton, chest);
+    const float3 grip = float3_add(skeleton_now_point(now, zox_getv(chest, Position3D)),
+        float4_rotate_float3(chest_rotation, zox_getv(skeleton, SwingTarget)));
+    // its wrist off the grip by the hand's middle (at rest in its own space), turned as it's held
+    const entity hand = arm.bones[arm.length - 1];
+    const byte right = zox_getv(shoulder, LocalPosition3D).x < 0;
+    const float4 hand_world = quaternion_rotate(zox_getv(shoulder, IKTargetRotation), ik_hand_rest_to_target(right));
+    const float3 middle = zox_has(hand, BoneCentre) ? float4_rotate_float3(hand_world,
+        float3_sub(zox_getv(hand, BoneCentre), zox_getv(hand, BonePosition))) : float3_zero;
+    IKTarget* target = zox_getm(shoulder, IKTarget);
+    target->value = float3_lerp(target->value, float3_sub(grip, middle), f);
+    const float3 up_out = float4_rotate_float3(chest_rotation, (float3) { right ? -0.6f : 0.6f, 1, 0.2f });
+    zox_set(shoulder, IKPole, { float3_lerp(pole, up_out, f) });
 }
 
 void swing_ik_system(iter* it) {
@@ -162,16 +198,22 @@ void swing_ik_system(iter* it) {
         const float p = (float) (passed / speed->value);
         // its guard: further out holding an item (HoldingItem, actions/sys/hold.c)
         const swing_pose guard = zox_has(e, HoldingItem) ? swing_guard_held : swing_guard;
-        const swing_pose pose = swinging ? swing_pose_at(&swings[kind->value], p, guard) : guard;
-        if (!swing_arm_target(world, &now, shoulder, head_rotation, look, flip, pose, eye)) {
+        // a reach to the body from the guard, else the swing's pose
+        const byte reach = swinging && kind->value == zox_swing_draw && !float3_equals(zox_getv(e, SwingTarget), float3_zero);
+        const swing_pose pose = swinging && !reach ? swing_pose_at(&swings[kind->value], p, guard) : guard;
+        float3 pole;
+        if (!swing_arm_target(world, &now, shoulder, head_rotation, look, flip, pose, eye, &pole)) {
             continue;
+        }
+        if (reach) {
+            swing_reach_body(world, &now, e, shoulder, p, pole);
         }
         const float side_sign = zox_getv(shoulder, LocalPosition3D).x < 0 ? 1 : -1;
         twist->value = pose.twist * side_sign * weight->value;
         swing_weight_ease(weight, 1, weight_t);
         if (off_active) {
             const swing_data off = swing_off(&swings[kind->value]);
-            if (swing_arm_target(world, &now, off_shoulder, head_rotation, look, flip, swing_pose_at(&off, p > 1 ? 1 : p, swing_guard), eye)) {
+            if (swing_arm_target(world, &now, off_shoulder, head_rotation, look, flip, swing_pose_at(&off, p > 1 ? 1 : p, swing_guard), eye, &pole)) {
                 swing_weight_ease(off_weight, 1, weight_t);
             }
         }
