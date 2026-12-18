@@ -5,6 +5,8 @@
 #   bash bsh/vr/quest.sh play f.txt  each line of f.txt a control command or 'wait N', a screenshot after each; the app
 #                                      launched silent (debug.zoxel.mute: --mute)
 #                                      (tst/vr/play_N.png); always ends asleep, even if stopped
+#   bash bsh/vr/quest.sh orient        which way up the view's drawn: red and blue cubes (control's cubes) shot with post
+#                                      processing on then off, red above blue in each eye or it fails (a flip, a new headset)
 #   bash bsh/vr/quest.sh sleep         back to normal: the sensor its own again, the app stopped, the test props cleared
 #   bash bsh/vr/quest.sh multiview     at three scripted head turns (the control pipe's head), the world held still
 #                                      (time off), shot drawn each eye alone then both in one pass (views eyes|both):
@@ -95,10 +97,43 @@ play() {
     done 3< "$file"
 }
 
+# the middle (mean row) of a colour's pixels in an eye (left 0, right 1) of a shot, -1 if none: a stray pixel
+#  elsewhere moves it little, where a box's top it would
+colour_row() {
+    local shot=$1 eye=$2 colour=$3 w
+    w=$(magick "$shot" -format %w info:) || return
+    magick "$shot" -crop $((w / 2))x+$((eye * w / 2))+0 +repage -fuzz 35% -fill black +opaque "$colour" \
+        -fill white -opaque "$colour" -alpha off -colorspace gray -scale '1x!' -depth 16 txt:- |
+        awk -F'[,:() ]+' 'NR > 1 { v = $3; s += v; m += v * $2 } END { print (s > 0 ? int(m / s) : -1) }'
+}
+
+# red above blue (their pixels' middles) in both eyes of each shot (play_1 post on, play_2 post off): 0 if all upright
+orient() {
+    local file=$out/orient.txt failed=0 shot eye red blue
+    mkdir -p "$out" || return
+    printf 'wait 20\nsetting PostProcessing 1\ncubes\nsetting PostProcessing 0\nsetting PostProcessing 1\n' > "$file"
+    rm -f "$out"/play_*.png
+    play "$file" || return
+    for shot in 2 3; do
+        for eye in 0 1; do
+            red=$(colour_row "$out/play_$shot.png" $eye '#ff0000')
+            blue=$(colour_row "$out/play_$shot.png" $eye '#0000ff')
+            if (( red < 0 || blue < 0 || red >= blue )); then
+                echo "!! play_$shot eye $eye: red at [$red], blue at [$blue], not red above blue"
+                failed=1
+            else
+                echo "play_$shot eye $eye: upright (red [$red], blue [$blue])"
+            fi
+        done
+    done
+    return $failed
+}
+
 case ${1:-} in
     wake) wake ;;
     sleep) sleep_quest ;;
     multiview) trap sleep_quest EXIT; wake; multiview ;;
+    orient) trap sleep_quest EXIT; wake && orient ;;
     play)
         if [[ $# != 2 || ! -f $2 || ! -r $2 ]]; then
             echo "usage: $0 play <readable commands file>" >&2
@@ -107,5 +142,5 @@ case ${1:-} in
         trap sleep_quest EXIT
         wake && play "$2"
         ;;
-    *) echo "usage: $0 wake|sleep|multiview|play <commands file>" >&2; exit 2 ;;
+    *) echo "usage: $0 wake|sleep|multiview|orient|play <commands file>" >&2; exit 2 ;;
 esac

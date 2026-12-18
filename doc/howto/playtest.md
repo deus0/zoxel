@@ -36,6 +36,10 @@ from the side in it.
 lost tracking (seen after a reboot, 2026-12-16: a key event presses "Continue without tracking"); `sleep` puts it
 back to normal.
 `multiview` compares the app per eye and in multiview at scripted head turns (screenshots in tst/vr/).
+`orient` checks which way up the view is drawn: red and blue cubes (control's `cubes`) shot with post processing on
+then off, red above blue in both eyes or it fails. Run it on a new headset, or after a change to the eyes' drawing.
+`play <file>` runs a file of control commands with a shot after each. Every mode but `wake` launches the app silent
+(`--mute`) and ends asleep.
 
 ## A headset's power
 
