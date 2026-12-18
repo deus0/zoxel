@@ -81,7 +81,9 @@ static inline byte swing_arm_target(ecs* world, const skeleton_now* now, entity 
         const float4 fist = ik_turn_to((float3) { 0, 0, -1 }, float3_up, float3_normalize(line), view_up);
         // the thumb rolled toward the body (the palm down), the right's toward the view's left
         const float4 roll = quaternion_from_axis_angle((float3) { 0, 0, 1 }, pose.roll * side_sign);
-        zox_set(shoulder, IKTargetRotation, { quaternion_rotate(fist, roll) });
+        // then tipped about its knuckles' line (a stab's point ahead)
+        const float4 pitch = quaternion_from_axis_angle((float3) { 1, 0, 0 }, pose.pitch);
+        zox_set(shoulder, IKTargetRotation, { quaternion_rotate(quaternion_rotate(fist, roll), pitch) });
     }
     // its elbow under the arm (down the view), a little out: it bent out to the side reaching up
     zox_set(shoulder, IKPole, { float3_add(float3_scale(view_up, -1), float3_scale(side, -0.3f)) });

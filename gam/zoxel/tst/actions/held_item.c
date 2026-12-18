@@ -4,17 +4,11 @@
 //      its grip (ItemOffset); its voxels the body's voxels' size (a block 0.125 across)
 //  - the player's body in the void (zox_tst_void_setup): the hand and what it holds, no terrain
 //  - saves tst/held_item.bmp, the hand in first person (--nohud from tst.sh), once its mesh is built and the arm raised
-//  - held_block: a block item, to compare (tst/held_block.bmp); held_sword: a realm's sword (tst/held_sword.bmp),
-//      given while punching (worn on the back at once), picked (to the hand), used (it swings
-//      the arm, tst/held_sword_swing.bmp mid swing), punch picked (back on the back), picked again (in the hand)
+//  - held_block: a block item, to compare (tst/held_block.bmp); held_sword (held_sword.c): a sword drawn by its skill
 //  - run: bash bsh/tst.sh held_item
 byte zox_tst_held_stage = 0;
 entity zox_tst_held_mesh = 0;
-entity zox_tst_held_used = 0;   // held_sword: the sword used
-byte zox_tst_held_swung = 0;    // it swung the arm
-byte zox_tst_held_back = 0;     // punch picked, it was worn on the back
-byte zox_tst_held_given = 0;    // given while punching, it was worn on the back
-byte zox_tst_held_index = 0;
+entity zox_tst_held_meta = 0;   // the held item's kind (the realm's cookie, block or sword)
 
 // the character's sword on its back (BackSlot's), 0 none
 static entity zox_tst_held_on_back(ecs* world, entity character) {
@@ -39,6 +33,8 @@ static byte zox_tst_held_punch_index(ecs* world, entity actionbar) {
     return 0;
 }
 
+byte zox_tst_held_shot(ecs* world, entity character, const char* name);
+
 byte zox_tst_held_item_ready(ecs* world) {
     if (!zox_tst_held_stage) {
         if (!zox_tst_player_spawn_ready(world)) {
@@ -60,16 +56,6 @@ byte zox_tst_held_item_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_held_stage == 2) {
-        // held_sword: punch selected as it's given, it goes on the back first (not at the next pick)
-        if (zox_tst_held_sword && !zox_tst_held_given) {
-            zox_tst_waiting = "the sword given while punching worn on the back";
-            if (zox_getv(character, ActionIndex) != zox_tst_held_punch_index(world, actionbar)) {
-                zox_tst_check(0, "punch isn't selected at the start");
-                return 1;
-            }
-            zox_tst_held_given = zox_valid(zox_tst_held_on_back(world, character));
-            return 0;
-        }
         // select its slot
         zox_tst_waiting = "the cookie selected";
         const entity cookie = zox_tst_held_cookie(world, zox_get_link(world, character, RealmLink));
@@ -84,12 +70,18 @@ byte zox_tst_held_item_ready(ecs* world) {
         }
         return 0;
     }
+    zox_tst_held_meta = zox_getp(world, zox_getv(character, ActiveAction));
+    return zox_tst_held_shot(world, character, zox_tst_held_block ? "held_block.bmp" : "held_item.bmp");
+}
+
+// the held item's mesh on the hand, built, the arm raised, drawn a few frames: shot (name), 1 once it's taken
+byte zox_tst_held_shot(ecs* world, entity character, const char* name) {
     // look a little down at the hand
     const entity skeleton = get_skeleton(world, character);
     zox_tst_head_camera_pitch(world, skeleton, -0.35f);
     const entity hand = zox_valid(skeleton) ? zox_get_link(world, skeleton, HandBoneLink) : 0;
     zox_tst_held_mesh = zox_valid(hand) ? zox_get_child_by_id(world, hand, zox_id(HeldAction)) : 0;
-    zox_tst_waiting = "the held cookie: its mesh on the hand, the arm raised";
+    zox_tst_waiting = "the held item: its mesh on the hand, the arm raised";
     if (zox_tst_held_stage == 3) {
         // its mesh built and the arm raised to hold it (IKWeight, as held_view), not 2 seconds
         const entity shoulder = zox_valid(skeleton) ? zox_get_link(world, skeleton, ShoulderBoneLink) : 0;
@@ -104,63 +96,11 @@ byte zox_tst_held_item_ready(ecs* world) {
         if (drawn < 3) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_held_sword ? "held_sword.bmp" :
-            zox_tst_held_block ? "held_block.bmp" : "held_item.bmp"));
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(name));
         zox_tst_held_stage = 4;
         return 0;
     }
-    if (!zox_tst_held_sword || zox_tst_held_stage == 4) {
-        if (zox_tst_held_sword && !zox_screenshot_request[0]) {
-            zox_tst_held_stage = 5;
-        }
-        return !zox_tst_held_sword && !zox_screenshot_request[0];
-    }
-    // held_sword: used, it swings; then another action picked, it's worn on the back
-    const entity sword = zox_getv(character, ActiveAction);
-    zox_tst_waiting = "the sword swung, then worn on the back";
-    if (zox_tst_held_stage == 5) {
-        zox_tst_held_used = sword;
-        zox_setv(sword, ActivateBegin, zox_dirty_trigger);
-        zox_tst_held_stage = 6;
-        return 0;
-    }
-    if (zox_tst_held_stage == 6) {
-        if (zox_valid(skeleton) && zox_getv(skeleton, SwingAction) == zox_tst_held_used) {
-            zox_tst_held_swung = 1;
-            // a screenshot mid swing (tst/held_sword_swing.bmp), to look at
-            if (zox_current_time - zox_getv(skeleton, SwingStart) < 0.4f * zox_getv(skeleton, SwingSpeed) ||
-                zox_screenshot_request[0]) {
-                return 0;
-            }
-            static byte shot = 0;
-            if (!shot) {
-                shot = 1;
-                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("held_sword_swing.bmp"));
-                return 0;
-            }
-            zox_tst_held_index = zox_getv(character, ActionIndex);
-            zox_setv(character, ActionIndex, zox_tst_held_punch_index(world, actionbar));
-            zox_tst_held_stage = 7;
-        }
-        return 0;
-    }
-    const entity worn = zox_tst_held_on_back(world, character);
-    if (zox_tst_held_stage == 7) {
-        // on the back, then picked again: to the hand
-        if (worn == zox_tst_held_used) {
-            zox_tst_held_back = 1;
-            zox_setv(character, ActionIndex, zox_tst_held_index);
-            zox_tst_held_stage = 8;
-        }
-        return 0;
-    }
-    return !worn && zox_valid(zox_tst_held_mesh) && zox_get(zox_tst_held_mesh, MeshVertices)->length;
-}
-
-// held_sword: a realm's sword, held as any item is
-byte zox_tst_held_sword_ready(ecs* world) {
-    zox_tst_held_sword = 1;
-    return zox_tst_held_item_ready(world);
+    return !zox_screenshot_request[0];
 }
 
 byte zox_tst_held_block_ready(ecs* world) {
@@ -194,7 +134,7 @@ void zox_tst_held_item_check(ecs* world) {
         float3_sub(zox_getv(hand, BoneCentre), zox_getv(hand, BonePosition)) : float3_zero;
     zox_log("[tst] the hand's middle is [%.3f %.3f %.3f] from its pivot", pivot_off.x, pivot_off.y, pivot_off.z);
     // held by its grip (its ItemOffset, a sword's): its middle that far along it from the hand (tst held_grip)
-    const entity meta = zox_getp(world, zox_getv(zox_tst_player_character(world), ActiveAction));
+    const entity meta = zox_tst_held_meta;
     const float3 grip = float4_rotate_float3(turn, float3_sub(item_mesh_held_offset(world, meta, 1),
         item_mesh_offset(world, meta, 1)));
     const float3 centre = float3_sub(float3_sub(float3_add(middle, local), pivot_off),
@@ -204,11 +144,6 @@ void zox_tst_held_item_check(ecs* world) {
     zox_log("[tst] [metric] held_item its middle [%.3f %.3f %.3f] from the hand, [%.3f] off centre, [%.3f] out of it, size [%.3f %.3f %.3f]",
         centre.x, centre.y, centre.z, off, out, size.x, size.y, size.z);
     zox_tst_check(vertices->length, "the held item has no mesh");
-    if (zox_tst_held_sword) {
-        zox_tst_check(zox_tst_held_swung, "the sword used didn't swing the arm");
-        zox_tst_check(zox_tst_held_given, "given while punching, the sword wasn't worn on the back");
-        zox_tst_check(zox_tst_held_back, "punch picked, the sword wasn't worn on the back");
-    }
     zox_tst_check(off < 0.01f, "the held item's middle is [%.3f] off the hand's centre", off);
     // sized from its voxels, its mesh (a lower detail one) rounds up a voxel or so: into the palm by under one
     const entity model = zox_get_link(world, meta, ModelLink);
@@ -230,7 +165,5 @@ void zox_tsts_held_item(ecs* world) {
     zox_tst_set_setup("held_item", zox_tst_void_setup, 1);     // the body alone: no terrain to hold it over
     zox_tst_add("held_block", zox_tst_held_block_ready, zox_tst_held_item_check, 120);
     zox_tst_set_setup("held_block", zox_tst_void_setup, 1);
-    zox_tst_add("held_sword", zox_tst_held_sword_ready, zox_tst_held_item_check, 120);
-    zox_tst_set_setup("held_sword", zox_tst_void_setup, 1);
 
 }

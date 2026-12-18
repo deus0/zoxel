@@ -124,7 +124,8 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
         PartIndex* part_reset = zox_getm(slot, PartIndex);
         part_reset->value = 0;
     }
-    if (!zox_valid(part)) {
+    // drawn (a sword out in the hand): not on the body
+    if (!zox_valid(part) || zox_has(slot, SlotDrawn)) {
         return;
     }
     if (!zox_has(part, MaxRenderDepth)) {

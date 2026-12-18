@@ -1,6 +1,25 @@
 // TODO: Move resource use out of this System
 // NOTE: A melee skill used (Activate): its cost paid, its user's swing started; the damage lands at the swing's hit
 //  (melee_hit, from the hit mark: eve/melee_hit.c), the windup is only animation
+// its swing this use: one of its kinds (SkillSwings) at random, a punch without any
+static inline byte melee_swing_pick(ecs* world, entity skill) {
+    const byte kinds = zox_has(skill, SkillSwings) ? zox_getv(skill, SkillSwings) : 0;
+    byte count = 0;
+    for (byte k = 0; k < 8; k++) {
+        count += (kinds >> k) & 1;
+    }
+    if (!count) {
+        return zox_swing_punch;
+    }
+    byte pick = zox_rand() % count;
+    for (byte k = 0; k < 8; k++) {
+        if (((kinds >> k) & 1) && !pick--) {
+            return k;
+        }
+    }
+    return zox_swing_punch;
+}
+
 void melee_system(iter* it) {
     byte dbg_log = 0;
     zox_sys_on_begin();
@@ -42,7 +61,8 @@ void melee_system(iter* it) {
         //  eve/melee_hit.c)
         //  one without a skeleton (a slime) pounces at it (sys/pounce.c)
         if (zox_valid(get_skeleton(world, user))) {
-            skeleton_swing_begin(world, user, e, zox_current_time, zox_getv(e, SwingTime), zox_swing_punch, float3_zero);
+            skeleton_swing_begin(world, user, e, zox_current_time, zox_getv(e, SwingTime), melee_swing_pick(world, e),
+                float3_zero);
         } else {
             pounce_begin(world, user, e);
         }

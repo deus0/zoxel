@@ -4,38 +4,6 @@ static inline float4 held_item_rotation() {
     return ik_turn_to(float3_up, (float3) { 0, 0, -1 }, (float3) { -1, 0, 0 }, (float3) { 0, -1, 0 });
 }
 
-// its action bar's items not held worn on its back (a sword): each BackSlot (the game's body data) holds the first one
-//  of its SlotType that isn't the active action, emptied as it's picked (to the hand); 1 if one changed (built again)
-static byte held_wear_back(ecs* world, entity character, entity active) {
-    const entity body = zox_get_child_by_id(world, character, zox_id(Body));
-    const entity actionbar = zox_get_child_by_id(world, character, zox_id(Actionbar));
-    if (!zox_valid(body) || !zox_valid(actionbar)) {
-        return 0;
-    }
-    entity backs[4];
-    const uint backs_count = get_equip_slots_in_children(world, body, zox_id(BackSlot), backs, 4);
-    entity actions[zox_children_capacity];
-    const uint actions_count = zox_get_children_by_id(world, actionbar, actions, zox_children_capacity, zox_id(Slot));
-    entity worn[4] = { 0 };
-    byte changed = 0;
-    for (uint b = 0; b < backs_count; b++) {
-        for (uint k = 0; k < actions_count && !worn[b]; k++) {
-            const entity item = zox_get_link(world, actions[k], DataLink);
-            byte taken = item == active || !zox_valid(item) || !zox_has(item, SlotType) || !can_place_in_slot(world,
-                backs[b], item);
-            for (uint w = 0; w < b && !taken; w++) {
-                taken = worn[w] == item;
-            }
-            worn[b] = taken ? 0 : item;
-        }
-        if (zox_get_link(world, backs[b], DataLink) != worn[b]) {
-            zox_set_link(world, backs[b], DataLink, worn[b]);
-            changed = 1;
-        }
-    }
-    return changed;
-}
-
 // NOTE: Uses slot index to equip a new action
 void active_action_hold_system(iter* it) {
     zox_sys_on_begin();
@@ -63,9 +31,23 @@ void active_action_hold_system(iter* it) {
         if (dirty->value != zox_dirty_active) {
             continue;
         }
-        if (held_wear_back(world, e, aaction->value) && zox_has(e, BodyDirty)) {
+        // its weapon (fun/wield.c): drawn as its skill's picked, put back as another is (an item: back at once)
+        entity back = 0;
+        const entity weapon = wield_weapon(world, e, &back);
+        byte drawn = zox_valid(weapon) && zox_has(back, SlotDrawn);
+        const byte picked = wield_picked(world, weapon, aaction->value);
+        const byte item_picked = zox_valid(aaction->value) && zox_has(aaction->value, Item);
+        if (zox_valid(weapon) && picked && !drawn && !wield_drawing(world, e)) {
+            wield_reach(world, e, weapon, aaction->value);
+        } else if (zox_valid(weapon) && !picked && drawn && item_picked) {
+            zox_remove(back, SlotDrawn);
             zox_setv(e, BodyDirty, zox_generate_body_start);
+            drawn = 0;
+        } else if (zox_valid(weapon) && !picked && drawn && !wield_drawing(world, e)) {
+            wield_reach(world, e, weapon, weapon);
         }
+        // held: the item picked, else its weapon while it's out
+        const entity held = item_picked ? aaction->value : drawn ? weapon : 0;
         entity skeleton = zox_get_link(world, e, SkeletonLink);
         if (!zox_valid(skeleton) || !zox_has(skeleton, RaiseShoulder)) {
             continue;
@@ -81,9 +63,7 @@ void active_action_hold_system(iter* it) {
                     zox_getn(aaction->value));
             }
         }
-        byte spawn_held =
-            zox_valid(aaction->value) &&
-            zox_has(aaction->value, Item);
+        byte spawn_held = zox_valid(held);
         entity hand = zox_get_link(world, skeleton, HandBoneLink);
         entity bone_parent;
         if (zox_valid(hand)) {
@@ -122,7 +102,7 @@ void active_action_hold_system(iter* it) {
         float3 position = zox_valid(hand) ?
             hand_position :
             body_position;
-        entity meta = zox_getp(world, aaction->value);
+        entity meta = zox_getp(world, held);
         // its model still meshing: held once it is (active_action_restore_system asks again), not a cube for now
         if (!item_mesh_ready(world, meta)) {
             continue;
@@ -181,8 +161,8 @@ void active_action_hold_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(active_action_hold_system);
 
-// the held item is a child of the hand bone, so rebuilding the body's bones (parts changing) deletes it:
-//  hold it again when the hand has none (the skeleton is there and its hand bone is made)
+// the held item (or drawn weapon) is a child of the hand bone, so rebuilding the body's bones (parts changing) deletes
+//  it: hold it again when the hand has none (the skeleton is there and its hand bone is made)
 void active_action_restore_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -193,7 +173,10 @@ void active_action_restore_system(iter* it) {
         zox_sys_e();
         zox_sys_i(ActiveAction, aaction);
         zox_sys_o(ActiveActionDirty, dirty);
-        if (dirty->value || !zox_valid(aaction->value) || !zox_has(aaction->value, Item)) {
+        entity back = 0;
+        const entity weapon = wield_weapon(world, e, &back);
+        const byte drawn = zox_valid(weapon) && zox_has(back, SlotDrawn);
+        if (dirty->value || ((!zox_valid(aaction->value) || !zox_has(aaction->value, Item)) && !drawn)) {
             continue;
         }
         entity skeleton = zox_get_link(world, e, SkeletonLink);

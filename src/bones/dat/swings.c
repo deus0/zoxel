@@ -3,25 +3,32 @@
 //    over the action's swing time (SwingSpeed: its attack speed)
 //  - its marks are its events (SwingMark, sys/swing_mark.c): the first is its hit, observers react (a punch's damage,
 //    a place's block, eating's bites); the hand lands at the first
-//  - a new skill's animation is a new kind here (and its observers in its module)
+//  - a new skill's animation is a new kind here (and its observers in its module); a skill picks among kinds at
+//    random each use (skills SkillSwings: a sword's cut or stab), its poses parameters, not frames: the arm's ik
+//    reaches them wherever the body looks
+//  - hits: its first mark lands an attack (melee_hit), not a draw's or a bite's
 //  - played by ik/sys/swing.c (the arm's target, the body's twist)
 #define zox_swing_punch 0
 #define zox_swing_place 1
 #define zox_swing_eat 2
 #define zox_swing_drink 3
 #define zox_swing_cut 4
-#define zox_swing_kinds 5
+#define zox_swing_stab 5
+#define zox_swing_draw 6     // over the shoulder to the back: a worn weapon taken or put back at its mark (actions)
+#define zox_swing_kinds 7
 #define zox_swing_marks_max 4
 
 // the hand's place, of the arm's reach: out along the look, in to the body's middle, up; the body's turn (radians,
 //  its arm's side forward); and the fist's roll about the arm's line (radians): 0 its thumb up the view (the palm in),
-//  a quarter turn flat (the palm down), less than 0 turned up and out
+//  a quarter turn flat (the palm down), less than 0 turned up and out; and its pitch (radians) about the knuckles'
+//  line: 0 the thumb up, less than 0 tipped forward along the arm (a stab's blade pointing ahead)
 typedef struct {
     float out;
     float in;
     float up;
     float twist;
     float roll;
+    float pitch;
 } swing_pose;
 
 typedef struct {
@@ -35,6 +42,7 @@ typedef struct {
     byte strike_ease;   // going out (zox_ease_*): out snaps a punch, in_out eases a place
     byte marks_count;
     float marks[zox_swing_marks_max];   // through the swing, its first the hit
+    byte hits;          // its first mark an attack's hit (a punch, a cut, a stab)
 } swing_data;
 
 // raised (an item or skill held): a fighting guard, the fist ahead of the chin and the elbow bent down (at 0.95 of the
@@ -57,7 +65,8 @@ const swing_data swings[zox_swing_kinds] = {
         .marks_count = 1, .marks = { 0.5f },        // the hit
         .has_off = 1,
         .off_back = { 0.8f, -0.03f, 0.25f, 0, 0.8f },   // the left reaching out ahead as the right winds up
-        .off_out = { 0.5f, 0.0f, 0.3f, 0, 0.35f } },    // and pulled back by the chin as it lands (the recoil)
+        .off_out = { 0.5f, 0.0f, 0.3f, 0, 0.35f },      // and pulled back by the chin as it lands (the recoil)
+        .hits = 1 },
     [zox_swing_place] = {
         .back = { 0.55f, 0.02f, 0.55f, -0.08f, 0.35f },     // the block lifted up by the head
         .out = { 0.95f, 0.02f, 0.05f, 0.15f, 1.2f },        // pressed out and down where the head looks, the palm down
@@ -79,12 +88,26 @@ const swing_data swings[zox_swing_kinds] = {
         .back = { 0.6f, -0.2f, 0.6f, -0.3f, -0.2f },        // raised over the right shoulder, the body turned away
         .out = { 0.9f, 0.25f, 0.05f, 0.35f, 0.7f },         // cut down across to the left, the body into it
         .back_end = 0.35f, .held_end = 0.6f, .strike_ease = zox_ease_out,
-        .marks_count = 1, .marks = { 0.5f } },      // the hit
+        .marks_count = 1, .marks = { 0.5f }, .hits = 1 },   // the hit
+    [zox_swing_stab] = {
+        // a blade's thrust: drawn back by the hip, then straight out where the head looks, the wrist tipped forward so
+        //  the blade points ahead along the arm
+        .back = { 0.4f, -0.05f, 0.1f, -0.35f, 0.2f, -1.2f },    // pulled back low, the point ahead
+        .out = { 1.0f, 0.1f, 0.15f, 0.35f, 0.2f, -1.4f },       // the arm straight out, the body into it
+        .back_end = 0.4f, .held_end = 0.62f, .strike_ease = zox_ease_out,
+        .marks_count = 1, .marks = { 0.5f }, .hits = 1 },   // the hit
+    [zox_swing_draw] = {
+        // over the right shoulder, behind the head, to the back's hilt: held there a moment (the weapon taken or put
+        //  back at the mark), then back to the guard
+        .back = { -0.15f, 0.15f, 0.85f, -0.2f, 0.0f, 0.6f },
+        .out = { -0.15f, 0.15f, 0.85f, -0.2f, 0.0f, 0.6f },
+        .back_end = 0.4f, .held_end = 0.55f, .strike_ease = zox_ease_in_out,
+        .marks_count = 1, .marks = { 0.45f } },     // its hand at the hilt
 };
 
 static inline swing_pose swing_pose_lerp(swing_pose a, swing_pose b, float t) {
     return (swing_pose) { a.out + (b.out - a.out) * t, a.in + (b.in - a.in) * t, a.up + (b.up - a.up) * t,
-        a.twist + (b.twist - a.twist) * t, a.roll + (b.roll - a.roll) * t };
+        a.twist + (b.twist - a.twist) * t, a.roll + (b.roll - a.roll) * t, a.pitch + (b.pitch - a.pitch) * t };
 }
 
 // the off hand's swing: its own back and out, through the same timing

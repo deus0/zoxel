@@ -39,11 +39,16 @@
 - one of each of the realm's metals: a sword from every ore it has, named after it (an iron sword, a copper sword)
 - its blade the metal's colour, its guard and pommel the metal darker, its grip the realm's wood
 - a blade to a point, a guard across, a grip, a pommel; the same shape whatever its metal
-- held in the hand when picked on the action bar, by its grip: the handle in the palm, the blade up from the hand
-- on the back when it's on the action bar but not picked (a punch picked): worn in the back slot, down the middle of
-  the back, hilt up between the shoulders and the blade down; it goes there as soon as it's given, and picked it moves
-  to the hand
-- used (a click), it cuts: raised by the head, then down and across, the blade kept in view; no hit of its own yet
+- worn on the back: down the middle of the back, hilt up between the shoulders and the blade down; given a sword, it
+  goes there, and its skill, Slash, goes on the action bar
+- Slash picked: the hand reaches over the shoulder and draws the sword (a moment's pause, no attack till it's out), then
+  holds it by its grip, the blade up from the hand
+- another picked (punch): the hand puts it back over the shoulder, the sword in the hand till then; an item picked
+  (food, a block) puts it back at once, the hand free for it
+- each Slash used is a cut or a stab at random: a cut raised by the head, then down and across; a stab drawn back by
+  the hip, then straight out, the point ahead; either hits what's aimed at, harder and further than a punch
+- the moves are made from poses (where the hand goes, the body's turn, the wrist's roll and tip, their timing), not
+  fixed frames, so other weapons' skills reuse them
 
 ## Held items
 

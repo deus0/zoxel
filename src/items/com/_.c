@@ -22,6 +22,8 @@ typedef struct {
 zoxc(ItemPlaceAim, BlockPlace);   // a block item's place, planned at its swing's start (what its preview showed)
 // Links
 zox_tag(ItemLink);
+zox_tag(WieldSkill);         // a weapon's skill (a sword's slash): given the weapon, it's worn on the back and its skill
+                             //  goes on the action bar, picked it's drawn (actions/eve/wield.c)
 
 void zox_components_items(ecs* world) {
     zoxd_tag(Item);
@@ -38,4 +40,5 @@ void zox_components_items(ecs* world) {
     zoxd_nf_link(ItemLink);
     // an item's count, saved in its owner's journal (saves)
     zox_add(zox_id(Quantity), Saved);
+    zoxd_nf_link(WieldSkill);
 }

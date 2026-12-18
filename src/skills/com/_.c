@@ -16,6 +16,8 @@ zoxc_float(SkillDamage);
 zoxc_float(SkillDamageMax);
 zoxc_float(SkillRange);
 zoxc_float(SkillCost);
+zoxc_byte(SkillSwings);       // the swings a melee skill picks from at random each use, a bit a kind (bones/dat/swings.c: a
+                                //  slash's cut or stab), 0 a punch
 zoxc_float2(SkillReach);     // the distances it lands at (min, max): an npc picks its skill by it (ai/fun/skills.c)
 zox_tag(Burn);               // a dot that burns (pre/burn.c)
 zoxc_double(DamageTime);     // seconds a debuff's damage goes on, 0 for as long as it's on (an aura's)
@@ -39,6 +41,7 @@ void zox_components_skills(ecs* world) {
     zoxd_tag(SkillInstant);
     zoxd_tag(Skillbook);
     zoxd_tag(Melee);
+    zoxd_byte(SkillSwings);
     zoxd_tag(Shoot);
     zoxd_tag(Tentacle);
     zoxd_tag(AuraDot);

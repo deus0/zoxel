@@ -25,6 +25,12 @@ void action_activate_system(iter* it) {
         if (zox_has(e, PlayingDead) && !zox_has(e2, PlayDead)) {
             continue;
         }
+        // a weapon's skill, its weapon not drawn yet (reaching for it: fun/wield.c), waits for it
+        entity back = 0;
+        const entity weapon = wield_weapon(world, e, &back);
+        if (wield_picked(world, weapon, e2) && !zox_has(back, SlotDrawn)) {
+            continue;
+        }
         byte is_activate = zox_has(e2, Activate) ? zox_getv(e2, Activate) : 0;
         byte is_activate_begin = zox_has(e2, ActivateBegin) ? zox_getv(e2, ActivateBegin) : 0;
         byte warmup_state = zox_has(e2, WarmupState) ? zox_getv(e2, WarmupState) : 0;

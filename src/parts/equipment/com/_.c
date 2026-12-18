@@ -22,6 +22,7 @@ zox_tag(BracerSlot);        // over a forearm
 zox_tag(ThighGuardSlot);    // over a thigh
 zox_tag(BackSlot);          // on the chest's back: an action bar item worn there while not held (a sword)
 zox_tag(Plate);             // a plate armour piece (ins/plate.c), a set of them worn together (a guard's)
+zox_tag(SlotDrawn);          // its item is out in the hand (a sword drawn), the slot still its own: not drawn on the body
 zox_tag(SlotFlipped);       // what it holds hangs upside down, its own offset turned with it (a sword on the back, hilt up)
 
 void add_tag_equip_slot(ecs* world, entity e) {
@@ -70,5 +71,6 @@ void zox_components_equipment(ecs* world) {
     zoxd_tag(ThighGuardSlot);
     zoxd_tag(BackSlot);
     zoxd_tag(SlotFlipped);
+    zoxd_tag(SlotDrawn);
     zoxd_tag(Plate);
 }
