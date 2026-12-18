@@ -5,7 +5,7 @@
 //  - the player's body in the void (zox_tst_void_setup): the hand and what it holds, no terrain
 //  - saves tst/held_item.bmp, the hand in first person (--nohud from tst.sh), once its mesh is built and the arm raised
 //  - held_block: a block item, to compare (tst/held_block.bmp); held_sword: a realm's sword (tst/held_sword.bmp),
-//      then used (it swings the arm), another action picked (it's worn on the back), picked again (in the hand)
+//      then used (it swings the arm, tst/held_sword_swing.bmp mid swing), another action picked (it's worn on the back), picked again (in the hand)
 //  - run: bash bsh/tst.sh held_item
 byte zox_tst_held_stage = 0;
 entity zox_tst_held_mesh = 0;
@@ -63,6 +63,12 @@ byte zox_tst_held_item_ready(ecs* world) {
             !zox_get(zox_tst_held_mesh, MeshVertices)->length || weight < 0.999f) {
             return 0;
         }
+        // on the gpu and drawn a few frames (shot as it spawned: its buffers not made yet, the hand empty)
+        static int drawn = 0;
+        drawn = zox_getv(zox_tst_held_mesh, MeshGPULink).x && !zox_has(zox_tst_held_mesh, Initialize) ? drawn + 1 : 0;
+        if (drawn < 3) {
+            return 0;
+        }
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_held_sword ? "held_sword.bmp" :
             zox_tst_held_block ? "held_block.bmp" : "held_item.bmp"));
         zox_tst_held_stage = 4;
@@ -86,6 +92,17 @@ byte zox_tst_held_item_ready(ecs* world) {
     if (zox_tst_held_stage == 6) {
         if (zox_valid(skeleton) && zox_getv(skeleton, SwingAction) == zox_tst_held_used) {
             zox_tst_held_swung = 1;
+            // a screenshot mid swing (tst/held_sword_swing.bmp), to look at
+            if (zox_current_time - zox_getv(skeleton, SwingStart) < 0.4f * zox_getv(skeleton, SwingSpeed) ||
+                zox_screenshot_request[0]) {
+                return 0;
+            }
+            static byte shot = 0;
+            if (!shot) {
+                shot = 1;
+                snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("held_sword_swing.bmp"));
+                return 0;
+            }
             zox_tst_held_index = zox_getv(character, ActionIndex);
             zox_setv(character, ActionIndex, zox_tst_held_index ? 0 : 1);
             zox_tst_held_stage = 7;

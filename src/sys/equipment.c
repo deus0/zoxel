@@ -177,8 +177,12 @@ void spawn_realm_plate_set(ecs* world, entity realm, entity ore, lint seed) {
     //  the gauntlets up over the wrists, the greaves two thirds up the shins, the sabatons a voxel over the feet, the
     //  rerebraces over the upper arms, the vambraces two thirds up the forearms, the cuisses three quarters up the thighs
     const byte helm_down = (2 * head.y) / 3;
-    const entity helm = spawn_realm_plate(world, realm, seed, ore, "helm", zox_slot_hat,
-        (byte3) { head.x + m, helm_down + 2, head.z + m }, 2, 1, colour, trim);
+    //  open at the face: the eyes and mouth seen, a brow over them
+    char helm_name[64];
+    ore_thing_name(world, ore, "helm", helm_name, sizeof(helm_name));
+    const entity helm = spawn_realm_gear(world, realm, seed, helm_name, zox_slot_hat, spawn_blueprint_plate_open(world,
+        (byte3) { head.x + m, helm_down + 2, head.z + m }, 2, 1, nodegraph_max_depth, colour, trim,
+        (byte2) { head.x - 4, helm_down - 3 }));
     zox_setv(helm, ItemOffset, ((int3) { 0, body_to_gear_blueprint(zoxel_hat_offset()) - helm_down, 0 }));
     spawn_realm_plate(world, realm, seed + 1, ore, "cuirass", zox_slot_armour,
         (byte3) { chest.x + m, chest.y, chest.z + m }, 2, 3, colour, trim);
