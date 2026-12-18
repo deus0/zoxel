@@ -61,6 +61,7 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
                 break;
             case zox_slot_lthigh:
                 part_item_attachment(world, item, body_anchor_bottom, (int3) { thigh_offset, 1, 0 });
+                zoxel_gear_slot(world, item, zox_slot_thigh_guard, body_anchor_over, int3_zero, zox_id(ThighGuardSlot));
                 spawn_part_slot_definition(world, item, calf, zox_slot_lcalf, body_anchor_bottom, (int3) { 1, 0, 1 }, 0,
                     part_side_left);
                 spawn_part_slot_definition(world, item, calf, zox_slot_rcalf, body_anchor_bottom, (int3) { 1, 0, 1 }, 0,
@@ -89,6 +90,7 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
                 break;
             case zox_slot_lbicep:
                 part_item_attachment(world, item, body_anchor_bottom, (int3) { -1, 1, 0 });
+                zoxel_gear_slot(world, item, zox_slot_arm_guard, body_anchor_over, int3_zero, zox_id(ArmGuardSlot));
                 spawn_part_slot_definition(world, item, forearm, zox_slot_lforearm, body_anchor_bottom, int3_zero, 0,
                     part_side_left);
                 spawn_part_slot_definition(world, item, forearm, zox_slot_rforearm, body_anchor_bottom, int3_zero, 0,
@@ -96,6 +98,7 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
                 break;
             case zox_slot_lforearm:
                 part_item_attachment(world, item, body_anchor_bottom, int3_zero);
+                zoxel_gear_slot(world, item, zox_slot_bracer, body_anchor_over, int3_zero, zox_id(BracerSlot));
                 spawn_part_slot_definition(world, item, hand, zox_slot_lhand, body_anchor_bottom, (int3) { 0, 1, 1 }, 0,
                     part_side_left);
                 spawn_part_slot_definition(world, item, hand, zox_slot_rhand, body_anchor_bottom, (int3) { 0, 1, 1 }, 0,
