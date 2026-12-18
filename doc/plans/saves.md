@@ -25,7 +25,9 @@ the realm would generate. Current formats are in [saves.md](../modules/saves.md)
   Managed unload flushes the live tree before destroying it, and engine shutdown drains the
   remaining managed journals. Replay skips obsolete field definitions and validates each new
   member's persistent identity once before applying its prefab.
-  Snapshots record removed prefab defaults. Raising Save LOD queues newly eligible fields.
+  Snapshots record removed prefab defaults and omitted structural slots. Replay reconciles
+  keyed prefab children before restoring IDs and resolves persistent links after the tree
+  exists. Raising Save LOD queues newly eligible fields.
   The save phase budgets work per worker between journal transactions.
   The planned component dictionary remains a future step.
 - Replay creates members in parent order and validates each identity in the live ECS.

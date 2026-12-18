@@ -104,14 +104,14 @@ static byte save_journal_compare_member(
         if (!save_tree_take(cursor, 8)) return 0; // Parent ID.
         if (first == end) {
             if (!save_tree_skip_path(cursor)) return 0;
-            if (cursor->remaining && *cursor->next == save_tree_prefab_source) {
+            if (save_tree_has_source(cursor)) {
                 save_tree_take(cursor, 1);
                 if (!save_tree_skip_path(cursor)) return 0;
             }
         } else {
             entity base;
             if (!save_tree_take_node_base(world, cursor, &base)) return 0;
-            if (cursor->remaining && *cursor->next == save_tree_prefab_source) {
+            if (save_tree_has_source(cursor)) {
                 save_tree_take(cursor, 1);
                 entity source;
                 if (!save_tree_take_path_lookup(world, cursor, &source, 0)) return 0;

@@ -8,7 +8,8 @@ enum {
     save_tree_clear_links,
     save_tree_typed_value,
     save_tree_prefab_source,
-    save_tree_omit_prefab_child
+    save_tree_omit_prefab_child,
+    save_tree_detached_prefab_source
 };
 
 enum {
@@ -36,6 +37,11 @@ typedef struct {
     const byte* next;
     size_t remaining;
 } save_tree_cursor;
+
+static byte save_tree_has_source(const save_tree_cursor* cursor) {
+    return cursor->remaining && (*cursor->next == save_tree_prefab_source ||
+        *cursor->next == save_tree_detached_prefab_source);
+}
 
 static byte save_tree_put(save_tree_buffer* buffer, const void* data, size_t size) {
     if (size > save_frame_max_size - buffer->length) return 0;
@@ -108,11 +114,11 @@ static byte save_tree_take_id(save_tree_cursor* cursor, ulong* value) {
     return 1;
 }
 
-static byte save_tree_take_path_lookup(ecs* world, save_tree_cursor* cursor, entity* target, byte prefab) {
+static byte save_tree_take_path_lookup(ecs* world, save_tree_cursor* cursor, entity* target, byte allow_empty) {
     const byte* size = save_tree_take(cursor, 1);
     if (!size) return 0;
     *target = 0;
-    if (!*size) return prefab;
+    if (!*size) return allow_empty;
     const byte* bytes = save_tree_take(cursor, *size);
     if (!bytes || memchr(bytes, 0, *size)) return 0;
     char name[UINT8_MAX + 2];
@@ -120,16 +126,15 @@ static byte save_tree_take_path_lookup(ecs* world, save_tree_cursor* cursor, ent
     memcpy(name + 1, bytes, *size);
     name[1 + *size] = 0;
     *target = zox_lookup_namespace(world, name);
-    return !prefab || zox_alive(*target);
+    return 1;
 }
 
 static byte save_tree_take_node_base(ecs* world, save_tree_cursor* cursor, entity* target) {
     if (!cursor->remaining) return 0;
     const byte named = *cursor->next;
-    if (!save_tree_take_path_lookup(world, cursor, target, !named)) return 0;
+    if (!save_tree_take_path_lookup(world, cursor, target, 1)) return 0;
     // A saved slot can outlive its prefab definition.
-    return !named || *target ||
-        (cursor->remaining && *cursor->next == save_tree_prefab_source);
+    return !named || *target || save_tree_has_source(cursor);
 }
 
 typedef struct {

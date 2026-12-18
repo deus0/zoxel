@@ -3,6 +3,15 @@ static entity save_tree_defaults(ecs* world, entity member) {
     return source ? source : zox_getp(world, member);
 }
 
+static byte save_tree_source_operation(ecs* world, entity member, entity source) {
+    const entity owner = zox_get_parent(world, source);
+    const entity parent = zox_get_parent(world, member);
+    for (entity base = save_tree_defaults(world, parent); base; base = zox_getp(world, base)) {
+        if (base == owner) return save_tree_prefab_source;
+    }
+    return save_tree_detached_prefab_source;
+}
+
 static byte save_tree_find_slot(ecs* world, entity parent, entity source, entity* match) {
     *match = 0;
     iter children = zox_children(world, parent);
@@ -125,13 +134,13 @@ static byte save_tree_encode_node(
     ecs* world, save_tree_buffer* buffer, entity root, entity member, ulong id, ulong parent, byte all_detail)
 {
     const entity base = zox_getp(world, member);
+    const entity source = parent ? zox_get_link(world, member, SavePrefabSource) : 0;
     if ((base && (!zox_is_prefab(base) || zox_has_multiple_prefab_bases(world, member))) ||
         !save_tree_put_id(buffer, id) || !save_tree_put_id(buffer, parent) ||
-        !save_tree_put_path(world, buffer, base)) return 0;
-    const entity source = zox_get_link(world, member, SavePrefabSource);
-    if (parent && source && (!save_tree_put_byte(buffer, save_tree_prefab_source) ||
+        !save_tree_put_path(world, buffer, base == source ? 0 : base)) return 0;
+    if (source && (!save_tree_put_byte(buffer, save_tree_source_operation(world, member, source)) ||
         !save_tree_put_path(world, buffer, source))) return 0;
-    const entity defaults = parent && source ? source : base;
+    const entity defaults = source ? source : base;
     if (defaults && !save_tree_write_omitted_slots(world, buffer, member, defaults)) return 0;
 
     iter definitions = zox_each(world, Saved);

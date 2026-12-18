@@ -81,13 +81,16 @@ static entity save_tree_spawn_member(ecs* world, ulong id, entity base, entity p
 static entity save_tree_restore_member(
     ecs* world, save_tree_cursor* cursor, ulong id, entity base, entity parent)
 {
-    if (!cursor->remaining || *cursor->next != save_tree_prefab_source) {
+    if (!save_tree_has_source(cursor)) {
         return save_tree_spawn_member(world, id, base, parent);
     }
-    save_tree_take(cursor, 1);
+    const byte operation = *save_tree_take(cursor, 1);
     entity source;
     if (!parent || !save_tree_take_path_lookup(world, cursor, &source, 0)) return 0;
     if (!source) return save_tree_spawn_member(world, id, base, parent);
+    if (operation == save_tree_detached_prefab_source) {
+        return zox_is_prefab(source) ? save_tree_spawn_member(world, id, source, parent) : 0;
+    }
     entity matched;
     return save_tree_find_slot(world, parent, source, &matched) && matched && !zox_has(matched, ID) &&
         restore_entity_id(world, matched, id) ? matched : 0;

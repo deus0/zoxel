@@ -153,6 +153,33 @@ a 32-bit length. Numeric lanes use little-endian encoding, and fixed strings pre
 their registered bytes. Older native scalar records remain readable on a matching ABI.
 Builds that predate typed records cannot replay new snapshots.
 
+### Prefab tree reconstruction
+
+Mark persistable structural slots on prefab definitions with a self-targeting
+`SavePrefabSource` relationship. The child's scoped ECS path serves as its
+durable slot key. Two slots may reuse the same prefab base and carry distinct
+paths. Flecs copies the source relationship during instantiation. Saves checks
+for exactly one matching child under the restored parent, restores its ID, and
+applies its saved differences. The same rules apply through prefab variants and
+nested non-fragmenting hierarchies. A record without a slot key creates a dynamic
+member. Legacy journals without slot metadata retain that reconstruction behavior.
+
+The snapshot records absent marked slots so initial snapshots and compaction
+preserve removals. New prefab children keep their current defaults, and live
+children without persistent IDs inherit defaults without writing a member record.
+A slot moved away from its prefab owner retains its ID and can reconstruct as
+a detached instance. When the slot definition is retired, its member retains
+its ID and explicit saved data. A reset against a retired default clears that
+field. Missing standalone root prefabs, ambiguous slot matches and identity
+collisions fail replay. Renaming or repurposing a published path is a schema
+change.
+
+Replay sets `Loading` on the root before applying its prefab. Initialization
+observers that create children should check the owning root's `Loading` state
+and handle restored trees on `Loaded`. Saves performs reconstruction in a
+writable world before the next gameplay update. It resolves persistent links
+after identities exist and publishes `Loaded` only after successful replay.
+
 ## Incremental tree records
 
 `save_tree_append_fields` records only the changed definitions supplied by the caller. Empty and
@@ -295,6 +322,19 @@ An opt-out comparison uses `zox_save_stress_unbudgeted=1` with the stress fixtur
 At 1,000 children and four stages, one fully dirty run observed a worst tick of
 11 ms with the budget and 98 ms with it disabled. Aggregate synchronization time
 also differed between those runs. These are filesystem-dependent wall-clock results.
+
+Goal 3.6's prefab stress fixture creates 512 prefab instances with nested slots,
+dynamic children, and persistent links. Run it with `bash bsh/tst.sh stress --module saves`.
+`zox_save_prefab_stress_legacy=1` omits slot provenance to reproduce the pre-reconciliation
+path. Local headless debug results:
+
+| Mode | Entities before | Entities after | File bytes | Replay (ms) | Peak RSS (MiB) |
+|---|---:|---:|---:|---:|---:|
+| Legacy reconstruction | 2,049 | 3,585 | 99,338 | 134.1 | 18.9 |
+| Slot reconciliation | 2,049 | 2,049 | 101,386 | 46.9 | 13.6 |
+
+The existing eight-case journal matrix also passed. At one million dynamic children
+and four stages, replay was 45.10 seconds at baseline and 45.20 seconds after reconciliation.
 
 ## Sizes
 

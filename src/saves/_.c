@@ -49,6 +49,7 @@
 #include "tst/unload.c"
 #include "tst/schema.c"
 #include "tst/prefab_remove.c"
+#include "tst/prefab_stress.c"
 #endif
 
 static void process_launch_saves(iter* it) {
@@ -87,6 +88,8 @@ void import_saves(ecs* world) {
     zox_tst_add("save_journal_group", zox_tst_save_roundtrip_ready, zox_tst_save_journal_group_check, 30);
     zox_tst_add("save_journal_stress", zox_tst_save_journal_stress_ready, zox_tst_save_journal_stress_check, 180);
     zox_tst_set_stress("save_journal_stress");
+    zox_tst_add("save_prefab_stress", zox_tst_save_roundtrip_ready, zox_tst_save_prefab_stress_check, 30);
+    zox_tst_set_stress("save_prefab_stress");
 #endif
     zox_components_saves(world);
 #ifdef zox_tests
