@@ -32,8 +32,7 @@ static byte save_tree_rewrite_journal(
         snprintf(temporary, name_size, "%s.compact.%llu", path, (unsigned long long) zox_span_now());
         FILE* dest = save_journal_open_managed(temporary, 1);
         if (dest) {
-            done = setvbuf(dest, NULL, _IONBF, 0) == 0 &&
-                save_frame_write(dest, buffer.data, buffer.length) && save_tree_sync(dest) &&
+            done = save_frame_write(dest, buffer.data, buffer.length) && save_tree_sync(dest) &&
                 save_tree_replace_file(temporary, path);
             if (done) {
                 fclose(*source);

@@ -11,7 +11,7 @@ static void zox_tst_save_journal_history(ecs* world) {
         save_journal_state* state = zox_getv(root, SaveJournal);
         FILE* file = zox_getv(root, FileLink);
         ok = save_journal_flush(world, root, file, state);
-        double early = 0, late = 0, worst = 0;
+        double early = 0, late = 0, worst = 0, short_scan = 0, long_scan = 0;
         for (int i = 0; ok && i < rounds; i++) {
             zox_setv(root, SaveTestInt, cycle * rounds + i + 1);
             const long before = state->committed;
@@ -21,6 +21,17 @@ static void zox_tst_save_journal_history(ecs* world) {
             if (i < 32) early += elapsed;
             if (i >= rounds - 32) late += elapsed;
             if (elapsed > worst) worst = elapsed;
+            if (i == 31 || i == rounds - 1) {
+                const long committed = state->committed;
+                const double scan_start = get_time_ms();
+                for (int sample = 0; ok && sample < 32; sample++) {
+                    zox_modified(root, SaveTestInt);
+                    ok = save_journal_flush(world, root, file, state) && state->committed == committed;
+                }
+                const double mean = (get_time_ms() - scan_start) / 32;
+                if (i == 31) short_scan = mean;
+                else long_scan = mean;
+            }
         }
         const long length = state->committed;
         zox_delete(root);
@@ -35,6 +46,7 @@ static void zox_tst_save_journal_history(ecs* world) {
             zox_getv(root, SaveJournal)->committed < length;
         zox_log("[metric] save history cycle=%d updates=%d bytes=%ld first_mean_ms=%.3f last_mean_ms=%.3f max_flush_ms=%.3f compact_ms=%.3f",
             cycle + 1, rounds, length, early / 32, late / 32, worst, compact);
+        zox_log("[metric] unchanged flush scan mean_ms at 32=%0.3f at %d=%0.3f", short_scan, rounds, long_scan);
     }
     zox_tst_check(ok, "repeated small updates did not survive replay and compaction");
     if (root) zox_delete(root);

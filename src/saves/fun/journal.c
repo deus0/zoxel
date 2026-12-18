@@ -127,12 +127,6 @@ byte save_journal_bind(ecs* world, entity root, const char* path) {
         free(state);
         return 0;
     }
-    if (setvbuf(file, NULL, _IONBF, 0) != 0) {
-        fclose(file);
-        remove(path);
-        free(state);
-        return 0;
-    }
     zox_setv(root, FileLink, file);
     zox_setv(root, SaveJournal, state);
     zox_add(root, SaveDirty);
@@ -160,7 +154,7 @@ byte save_journal_load_many(ecs* world, const char* const* paths, size_t count, 
         save_journal_opening* entry = &opening[i];
         if (paths[i] && *paths[i]) entry->file = save_journal_open_managed(paths[i], 0);
         entry->state = calloc(1, sizeof(*entry->state));
-        ok = entry->file && entry->state && setvbuf(entry->file, NULL, _IONBF, 0) == 0;
+        ok = entry->file && entry->state;
         if (ok) {
             roots[i] = save_tree_read_prefix(world, entry->file,
                 &entry->state->committed, &entry->snapshot, &links);

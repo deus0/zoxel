@@ -259,6 +259,9 @@ These are individual observations from the local stress fixture.
 field, each followed by compaction and a managed reopen. In one local debug run, each
 journal grew to 15,934 bytes before compaction. The last 32 flushes averaged 5.24–5.40 ms
 across the three cycles, and the slowest individual flush took 22.85 ms.
+Using buffered journal streams reduced the mean unchanged flush at 256 updates from
+0.56 ms to 0.27 ms across three runs. Unchanged flushes read and compare the journal
+without appending or syncing, which isolates scan cost from disk synchronization.
 
 ## Sizes
 
