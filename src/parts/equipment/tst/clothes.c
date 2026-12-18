@@ -7,11 +7,11 @@ typedef struct {
     entity model;
 } zox_tst_cloth;
 
-// every clothes slot (anchor over) under a slot, depth first
+// every worn clothes slot (anchor over, an item in it) under a slot, depth first: empty ones (armour's) aren't clothes
 static inline void zox_tst_clothes_find(ecs* world, entity slot, zox_tst_cloth* clothes, int* count) {
-    if (zox_getv(slot, SlotAnchor) == body_anchor_over && *count < zox_tst_clothes_max) {
-        const entity item = zox_get_link(world, slot, DataLink);
-        clothes[(*count)++] = (zox_tst_cloth) { slot, item, zox_valid(item) ? get_item_model(world, item) : 0 };
+    const entity item = zox_get_link(world, slot, DataLink);
+    if (zox_getv(slot, SlotAnchor) == body_anchor_over && zox_valid(item) && *count < zox_tst_clothes_max) {
+        clothes[(*count)++] = (zox_tst_cloth) { slot, item, get_item_model(world, item) };
     }
     entity slots[zox_children_capacity];
     const uint length = zox_get_children_by_id(world, slot, slots, zox_children_capacity, zox_id(Slot));

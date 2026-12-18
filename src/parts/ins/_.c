@@ -9,3 +9,4 @@
 #include "hips.c"
 #include "limb.c"
 #include "clothes.c"
+#include "plate.c"

@@ -111,7 +111,7 @@ entity spawn_part_slot_child(ecs* world, entity parent, entity item, byte type) 
     return 0;
 }
 
-static byte part_slot_spawn_from(ecs* world, entity slot, entity source, byte side) {
+static byte part_slot_spawn_from(ecs* world, entity slot, entity source, byte side, byte gear_only) {
     if (!zox_valid(source)) {
         return 0;
     }
@@ -120,7 +120,7 @@ static byte part_slot_spawn_from(ecs* world, entity slot, entity source, byte si
     while (zox_children_next(definitions)) {
         for (int i = 0; i < definitions.count; i++) {
             const entity definition = definitions.entities[i];
-            if (!zox_has(definition, PartSlot)) {
+            if (!zox_has(definition, PartSlot) || (gear_only && !zox_has(definition, EquipSlot))) {
                 continue;
             }
             const byte wanted = zox_getv(definition, PartSide);
@@ -154,11 +154,17 @@ byte part_slot_spawn_children(ecs* world, entity slot, entity item) {
         source = zox_get_prefab(world, item);
     }
     const byte side = part_slot_side(zox_getv(slot, SlotType));
-    byte spawned = part_slot_spawn_from(world, slot, source, side);
+    byte spawned = part_slot_spawn_from(world, slot, source, side, 0);
     if (source != item && !part_slot_definition_count(world, source)) {
-        spawned += part_slot_spawn_from(world, slot, item, side);
+        spawned += part_slot_spawn_from(world, slot, item, side, 0);
     }
     return spawned;
+}
+
+// a part's gear slots (its EquipSlot definitions, the game's data) on the slot it's attached to, those for its side
+//  - side given: a slot spawned this frame has no SlotType to read yet
+byte part_slot_spawn_gear(ecs* world, entity slot, entity part, byte side) {
+    return part_slot_spawn_from(world, slot, part, side, 1);
 }
 
 byte part_slot_remove_children(ecs* world, entity slot) {

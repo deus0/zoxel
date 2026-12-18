@@ -19,14 +19,18 @@ To change how a character looks, change what is in its slots and set `BodyDirty`
 character
 └─ chest slot (Body, anchor core) ── DataLink → chest item
    ├─ shirt slot (EquipSlot, ShirtSlot, anchor over) → shirt item
+   ├─ armour slot (EquipSlot, ArmourSlot, anchor over, after the shirt so drawn over it) → a cuirass
    ├─ head slot (anchor top) → head
    │  └─ hat slot (EquipSlot, HatSlot, anchor top) → hat item
    ├─ hips slot (anchor bottom) → hips
    │  ├─ shorts slot (EquipSlot, ShortsSlot, anchor over, PartOffset down zox_shorts_leg) → shorts item
    │  └─ thighs → calves → feet
-   │                       └─ shoe slot (EquipSlot, ShoeSlot, anchor over), one a foot → shoes item
+   │              │        └─ shoe slot (EquipSlot, ShoeSlot, anchor over), one a foot → shoes or sabatons
+   │              └─ leg guard slot (EquipSlot, LegGuardSlot, anchor over), one a calf → a greave
    └─ shoulder slots (anchor left / right) → shoulders
+      ├─ shoulder guard slot (EquipSlot, ShoulderGuardSlot, anchor over), one a shoulder → a pauldron
       └─ biceps → forearms → hands
+                             └─ gloves slot (EquipSlot, GloveSlot, anchor over), one a hand → a gauntlet
 ```
 
 ## Entities
@@ -56,6 +60,14 @@ character
   - Gear made from a blueprint tags it `EquipItem` (`spawn_realm_item_equip_blueprint`).
 - A model's size is the bounds of its voxels (`ChunkSize`, set when its node graph ends).
 
+## Plate armour
+
+`spawn_blueprint_plate` (`src/parts/ins/plate.c`) is one shape for every piece: a hollow metal box of a size, its
+edges bevelled, trim rims at its bottom or top and a ridge down its front. The game fits it to each part
+(`spawn_realm_plate_set`, `gam/zoxel/sys/equipment.c`): the part's blueprint scale (`player_head_scale`..) and a
+margin, the metal's colour an ore's `Color` (the realm's commonest, its basest coin's), its trim darker. A helm is a
+hat (`zox_slot_hat`), sabatons shoes (`zox_slot_shoes`), the others take the new slots. Nobody wears it yet.
+
 ## Building a character's body
 
 Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
@@ -64,8 +76,12 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
    - It finds the realm's part items by `SlotType` and links the chest to the chest slot.
    - It instantiates the item-owned slot definitions and links a user item in each. Attaching or removing a part later
      creates or removes its supplied child-slot subtree.
-   - The definitions include empty gear slots: the shirt over the chest, shorts over the hips, a shoe over each foot, the
-     hat on the head. Other anatomies can supply different slots, such as hips with a tail.
+   - The definitions include empty gear slots: the shirt and armour over the chest, shorts over the hips, a shoe over
+     each foot, a leg guard over each calf, a shoulder guard over each shoulder, gloves over each hand, the hat on the
+     head. Other anatomies can supply different slots, such as hips with a tail.
+   - Gear slots are the game's data (`zoxel_gear_slot`, `gam/zoxel/sys/body_parts.c`): a definition with
+     `EquipSlot`, its kind's tag and its `SlotType`. `part_slot_spawn_gear` spawns a part's gear definitions on the
+     slot it's attached to, for its side, so a new gear slot needs no engine code.
 2. Equipment systems run when generation ends:
    - `character_player_equips_system` (`src/parts/equipment/sys/character.c`) puts the realm's first `Hat`, `Shirt`, `Shorts`
      and `Shoes` in every player slot with the matching tag (a shoe in each `ShoeSlot`).

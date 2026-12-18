@@ -20,9 +20,13 @@
 #define zox_slot_shirt 18
 #define zox_slot_shorts 19
 #define zox_slot_shoes 20
+#define zox_slot_armour 21      // over the chest, over its shirt (a cuirass)
+#define zox_slot_shoulder_guard 22  // over a shoulder (a pauldron)
+#define zox_slot_gloves 23      // over a hand (a gauntlet)
+#define zox_slot_leg_guard 24   // over a calf (a greave)
 #define zox_shorts_leg 6        // how far shorts' legs hang below the hips, over the thighs (blueprint voxels)
 
-const byte slot_names_length = 21;
+const byte slot_names_length = 25;
 const char* slot_names[] = {
     "Core",
     "Head",
@@ -45,4 +49,8 @@ const char* slot_names[] = {
     "Shirt",
     "Shorts",
     "Shoes",
+    "Armour",
+    "Shoulder Guard",
+    "Gloves",
+    "Leg Guard",
 };

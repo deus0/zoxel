@@ -5,6 +5,11 @@ const float3 player_chest_scale = { 0.5f, 0.54f, 0.44f };
 const float3 player_foot_scale = { 0.3f, 0.3f, 0.86f };
 // a finger segment's blueprint scale: 3 down a finger, 4 fingers across a hand's palm (parts/sys/combine.c)
 const float3 player_finger_scale = { 0.08f, 0.1f, 0.08f };
+// the head's, shoulders', calves' and hands' blueprint scales, gear is fitted to them (spawn_realm_plate_set)
+const float3 player_head_scale = { 0.82f, 0.82f, 0.82f };
+const float3 player_shoulder_scale = { 0.4f, 0.4f, 0.4f };
+const float3 player_calf_scale = { 0.34f, 0.86f, 0.34f };
+const float3 player_hand_scale = { 0.32f, 0.3f, 0.14f };
 
 // a realm's skin (hue, saturation, value), from its seed: its gear's colours are picked against it
 //  (realm_gear_colors, equipment.c)
@@ -12,16 +17,28 @@ static inline float3 realm_skin_hsv(lint realm_seed) {
     return seed_to_hsv(666 * realm_seed, (float2) { 0, 360 }, (float2) { 22, 66 }, (float2) { 22, 66 });
 }
 
+// a gear slot definition on a part (doc/design/parts.md): what it holds (its SlotType), where (anchor, offset), its
+//  kind's tag (HatSlot); a part's gear slots spawn with it (part_slot_spawn_gear)
+static void zoxel_gear_slot(ecs* world, entity part, byte type, byte anchor, int3 offset, entity tag) {
+    zox_add_id(spawn_part_slot_definition(world, part, 0, type, anchor, offset, 1, part_side_any), tag);
+}
+
+// how far a hat sits down over the head's top, in body voxels
+static inline byte zoxel_hat_offset() {
+    return octree_size(body_limb_depth()) / 5;
+}
+
 static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) {
     const byte shoulder_y = body_shoulder_offset_y();
     const byte shoulder_dig = body_shoulder_dig();
     const byte thigh_offset = octree_size(body_limb_depth()) / 4;
-    const byte hat_offset = octree_size(body_limb_depth()) / 5;
+    const byte hat_offset = zoxel_hat_offset();
     const entity head = 0, hips = 0, thigh = 0, calf = 0, foot = 0, shoulder = 0, bicep = 0, forearm = 0, hand = 0;
     switch (slot_type) {
             case zox_slot_core:
                 part_item_attachment(world, item, body_anchor_core, int3_zero);
-                spawn_part_slot_definition(world, item, 0, zox_slot_shirt, body_anchor_over, int3_zero, 1, part_side_any);
+                zoxel_gear_slot(world, item, zox_slot_shirt, body_anchor_over, int3_zero, zox_id(ShirtSlot));
+                zoxel_gear_slot(world, item, zox_slot_armour, body_anchor_over, int3_zero, zox_id(ArmourSlot));
                 spawn_part_slot_definition(world, item, head, zox_slot_head, body_anchor_top, int3_zero, 0, part_side_any);
                 spawn_part_slot_definition(world, item, hips, zox_slot_hips, body_anchor_bottom, (int3) { 0, 2, 0 }, 0, part_side_any);
                 spawn_part_slot_definition(world, item, shoulder, zox_slot_lshoulder, body_anchor_left,
@@ -31,13 +48,12 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
                 break;
             case zox_slot_head:
                 part_item_attachment(world, item, body_anchor_top, int3_zero);
-                spawn_part_slot_definition(world, item, 0, zox_slot_hat, body_anchor_top, (int3) { 0, -hat_offset, 0 }, 1,
-                    part_side_any);
+                zoxel_gear_slot(world, item, zox_slot_hat, body_anchor_top, (int3) { 0, -hat_offset, 0 }, zox_id(HatSlot));
                 break;
             case zox_slot_hips:
                 part_item_attachment(world, item, body_anchor_bottom, (int3) { 0, 2, 0 });
-                spawn_part_slot_definition(world, item, 0, zox_slot_shorts, body_anchor_over,
-                    (int3) { 0, -gear_blueprint_to_body(zox_shorts_leg), 0 }, 1, part_side_any);
+                zoxel_gear_slot(world, item, zox_slot_shorts, body_anchor_over,
+                    (int3) { 0, -gear_blueprint_to_body(zox_shorts_leg), 0 }, zox_id(ShortsSlot));
                 spawn_part_slot_definition(world, item, thigh, zox_slot_lthigh, body_anchor_bottom,
                     (int3) { thigh_offset, 1, 0 }, 0, part_side_left);
                 spawn_part_slot_definition(world, item, thigh, zox_slot_rthigh, body_anchor_bottom,
@@ -52,6 +68,7 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
                 break;
             case zox_slot_lcalf:
                 part_item_attachment(world, item, body_anchor_bottom, (int3) { 1, 0, 1 });
+                zoxel_gear_slot(world, item, zox_slot_leg_guard, body_anchor_over, int3_zero, zox_id(LegGuardSlot));
                 spawn_part_slot_definition(world, item, foot, zox_slot_lfoot, body_anchor_bottom, (int3) { 0, 1, 4 }, 0,
                     part_side_left);
                 spawn_part_slot_definition(world, item, foot, zox_slot_rfoot, body_anchor_bottom, (int3) { 0, 1, 4 }, 0,
@@ -59,10 +76,12 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
                 break;
             case zox_slot_lfoot:
                 part_item_attachment(world, item, body_anchor_bottom, (int3) { 0, 1, 4 });
-                spawn_part_slot_definition(world, item, 0, zox_slot_shoes, body_anchor_over, int3_zero, 1, part_side_any);
+                zoxel_gear_slot(world, item, zox_slot_shoes, body_anchor_over, int3_zero, zox_id(ShoeSlot));
                 break;
             case zox_slot_lshoulder:
                 part_item_attachment(world, item, body_anchor_left, (int3) { shoulder_dig, shoulder_y, 0 });
+                zoxel_gear_slot(world, item, zox_slot_shoulder_guard, body_anchor_over, int3_zero,
+                    zox_id(ShoulderGuardSlot));
                 spawn_part_slot_definition(world, item, bicep, zox_slot_lbicep, body_anchor_bottom, (int3) { -1, 1, 0 }, 0,
                     part_side_left);
                 spawn_part_slot_definition(world, item, bicep, zox_slot_rbicep, body_anchor_bottom, (int3) { 1, 1, 0 }, 0,
@@ -84,6 +103,7 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
                 break;
             case zox_slot_lhand:
                 part_item_attachment(world, item, body_anchor_bottom, (int3) { 0, 1, 1 });
+                zoxel_gear_slot(world, item, zox_slot_gloves, body_anchor_over, int3_zero, zox_id(GloveSlot));
                 break;
             default:
                 break;
@@ -165,7 +185,7 @@ void bodys_realm_spawn_system(iter* it) {
         }
         // Head
         {
-            float3 blueprint_scale = float3_single(0.82f);    // a humanoid fits 2 blocks tall, its hat too (tst body_views)
+            float3 blueprint_scale = player_head_scale;    // a humanoid fits 2 blocks tall, its hat too (tst body_views)
             lint seed = 16663 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
@@ -238,7 +258,7 @@ void bodys_realm_spawn_system(iter* it) {
         }
         // Calf
         {
-            float3 blueprint_scale = (float3) { 0.34f, 0.86f, 0.34f };
+            float3 blueprint_scale = player_calf_scale;
             lint seed = 3363 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
@@ -286,7 +306,7 @@ void bodys_realm_spawn_system(iter* it) {
         }
         // Shoulder
         {
-            float3 blueprint_scale = (float3) { 0.4f, 0.4f, 0.4f };  // narrow, the body fits a doorway (tst doorway)
+            float3 blueprint_scale = player_shoulder_scale;  // narrow, the body fits a doorway (tst doorway)
             lint seed = 3363 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
@@ -359,7 +379,7 @@ void bodys_realm_spawn_system(iter* it) {
         // Hands: a palm (a box, its fingers flush along its bottom) about as long as wide, thin as a hand, a finger
         //  segment's model under it (its fingers and thumb, parts/fun/hand.c)
         {
-            float3 blueprint_scale = (float3) { 0.32f, 0.3f, 0.14f };
+            float3 blueprint_scale = player_hand_scale;
             lint seed = 3363 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint

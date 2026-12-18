@@ -24,3 +24,11 @@
 - drinking: a sip at a time, the liquid's level falls in the jar as you drink, an empty jar left (to refill later)
 - a drinking sound (generated: gulps, a glassy clink as it's lowered)
 - restoring shows: particles in the stat's colour rising round the drinker, and its bar filling
+
+## Armour
+
+- worn in the body's gear slots (parts.md): a helm on the head (where a hat goes), a cuirass over the chest (over the
+  shirt), pauldrons over the shoulders, gauntlets over the hands, greaves over the calves, sabatons on the feet (where
+  shoes go)
+- plate: a metal shell fitted to its part, rounded edges, a darker rim and a ridge down its front
+- a set is made of a metal: the same pieces from any of the realm's ores, coloured by it (an iron set, a copper set)

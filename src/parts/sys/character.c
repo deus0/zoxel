@@ -71,8 +71,8 @@ void character_body_spawn_system(iter* it) {
         // Trigger early, incase we cannot keep growing body
         // dirty->value = zox_dirty_trigger;
         body_dirty->value = zox_generate_body_start;
-        // the shirt slot, worn over the chest (equipment, body_anchor_over)
-        add_tag_shirt_slot(world, spawn_part_slot_child(world, chest_slot, realm_chest, zox_slot_shirt));
+        // each part's gear slots (a shirt's and armour's over the chest), from its definitions (the game's data)
+        part_slot_spawn_gear(world, chest_slot, realm_chest, part_side_any);
         // Given our chest spawned, we can spawn slots now
         // Sub Slots
         entity eslot_head = spawn_part_slot_child(world, chest_slot, realm_chest, zox_slot_head);
@@ -85,9 +85,7 @@ void character_body_spawn_system(iter* it) {
         {
             entity head = spawn_user_item_body(world, e, realm_head, zox_slot_head);
             zox_set_link(world, eslot_head, DataLink, head);
-            // Sub Slots
-            entity eslot_hat = spawn_part_slot_child(world, eslot_head, realm_head, zox_slot_hat);
-            add_tag_hat_slot(world, eslot_hat);
+            part_slot_spawn_gear(world, eslot_head, realm_head, part_side_any);
         }
         // Test slot systems
         // byte positions are limited
@@ -97,9 +95,7 @@ void character_body_spawn_system(iter* it) {
             entity hips = spawn_user_item_body(world, e, realm_hips, zox_slot_hips);
             zox_set_link(world, eslot_hips, DataLink, hips);
             zox_add(hips, Hips);
-            // the shorts slot, worn over the hips, their legs hang down over the thighs
-            const entity eslot_shorts = spawn_part_slot_child(world, eslot_hips, realm_hips, zox_slot_shorts);
-            add_tag_shorts_slot(world, eslot_shorts);
+            part_slot_spawn_gear(world, eslot_hips, realm_hips, part_side_any);
             // Sub Slots
             entity eslot_lthigh = spawn_part_slot_child(world, eslot_hips, realm_hips, zox_slot_lthigh);
             entity eslot_rthigh = spawn_part_slot_child(world, eslot_hips, realm_hips, zox_slot_rthigh);
@@ -120,6 +116,8 @@ void character_body_spawn_system(iter* it) {
                     const entity rcalf = spawn_user_item_body(world, e, realm_calf, zox_slot_rcalf);
                     zox_set_link(world, eslot_lcalf, DataLink, lcalf);
                     zox_set_link(world, eslot_rcalf, DataLink, rcalf);
+                    part_slot_spawn_gear(world, eslot_lcalf, realm_calf, part_side_left);
+                    part_slot_spawn_gear(world, eslot_rcalf, realm_calf, part_side_right);
                     // Sub Slots [Calfs]
                     entity eslot_lfoot = spawn_part_slot_child(world, eslot_lcalf, realm_calf, zox_slot_lfoot);
                     entity eslot_rfoot = spawn_part_slot_child(world, eslot_rcalf, realm_calf, zox_slot_rfoot);
@@ -129,9 +127,8 @@ void character_body_spawn_system(iter* it) {
                         const entity rfoot = spawn_user_item_body(world, e, realm_foot, zox_slot_rfoot);
                         zox_set_link(world, eslot_lfoot, DataLink, lfoot);
                         zox_set_link(world, eslot_rfoot, DataLink, rfoot);
-                        // a shoe slot over each foot
-                        add_tag_shoe_slot(world, spawn_part_slot_child(world, eslot_lfoot, realm_foot, zox_slot_shoes));
-                        add_tag_shoe_slot(world, spawn_part_slot_child(world, eslot_rfoot, realm_foot, zox_slot_shoes));
+                        part_slot_spawn_gear(world, eslot_lfoot, realm_foot, part_side_left);
+                        part_slot_spawn_gear(world, eslot_rfoot, realm_foot, part_side_right);
                     }
                 }
             }
@@ -148,6 +145,8 @@ void character_body_spawn_system(iter* it) {
             zox_add(rshoulder, ArmPart);
             zox_add(lshoulder, Shoulder);
             zox_add(rshoulder, Shoulder);
+            part_slot_spawn_gear(world, eslot_lshoulder, realm_shoulder, part_side_left);
+            part_slot_spawn_gear(world, eslot_rshoulder, realm_shoulder, part_side_right);
             // Sub Slots [Biceps]
             entity eslot_lbicep = spawn_part_slot_child(world, eslot_lshoulder, realm_shoulder, zox_slot_lbicep);
             entity eslot_rbicep = spawn_part_slot_child(world, eslot_rshoulder, realm_shoulder, zox_slot_rbicep);
@@ -184,6 +183,8 @@ void character_body_spawn_system(iter* it) {
                         zox_add(rhand, Hand);
                         zox_add(lhand, ArmPart);
                         zox_add(rhand, ArmPart);
+                        part_slot_spawn_gear(world, eslot_lhand, realm_hand, part_side_left);
+                        part_slot_spawn_gear(world, eslot_rhand, realm_hand, part_side_right);
                     }
                 }
             }
