@@ -43,6 +43,11 @@ void zox_tst_prefab_variants_check(ecs* world) {
         zox_tst_has_slot_child(world, from_base), zox_tst_has_slot_child(world, from_late), zox_tst_has_slot_child(world, from_early));
     zox_tst_check(zox_tst_has_slot_child(world, from_base), "an instance of the base didn't get its slot");
     zox_tst_check(zox_tst_has_slot_child(world, from_early), "an instance of a prefab variant didn't get its base's slot");
+    zox_tst_check(!zox_has_multiple_prefab_bases(world, from_early), "a variant ancestor counted as a direct prefab base");
+    const entity extra_base = zox_new();
+    zox_make_prefab(extra_base);
+    zox_apply_prefab(from_early, extra_base);
+    zox_tst_check(zox_has_multiple_prefab_bases(world, from_early), "a second direct prefab base was missed");
     // a variant with a non fragmenting child of its own (a realm character prefab with its stats)
     const entity with_stat = zox_prefab_variant(world, base);
     const entity stat = zox_new();
@@ -77,6 +82,7 @@ void zox_tst_prefab_variants_check(ecs* world) {
     zox_delete(from_base);
     zox_delete(from_late);
     zox_delete(from_early);
+    zox_delete(extra_base);
     zox_delete(late);
     zox_delete(early);
     zox_delete(base);
