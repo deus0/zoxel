@@ -2,7 +2,8 @@
 # A Quest on adb, for scripted tests (its tracking prompt dismissed if it lost tracking, as after a reboot)
 #   bash bsh/vr/quest.sh wake          kept awake (its proximity sensor held), the "Finding position in room" prompt
 #                                      dismissed (Continue without tracking: a key event), muted
-#   bash bsh/vr/quest.sh play f.txt  each line of f.txt a control command or 'wait N', a screenshot after each
+#   bash bsh/vr/quest.sh play f.txt  each line of f.txt a control command or 'wait N', a screenshot after each; the app
+#                                      launched silent (debug.zoxel.mute: --mute)
 #                                      (tst/vr/play_N.png); always ends asleep, even if stopped
 #   bash bsh/vr/quest.sh sleep         back to normal: the sensor its own again, the app stopped, the test props cleared
 #   bash bsh/vr/quest.sh multiview     at three scripted head turns (the control pipe's head), the world held still
@@ -29,7 +30,7 @@ wake() {
 
 sleep_quest() {
     adb shell am force-stop $pkg
-    adb shell "setprop debug.zoxel.multiview ''; setprop debug.zoxel.control ''"
+    adb shell "setprop debug.zoxel.multiview ''; setprop debug.zoxel.control ''; setprop debug.zoxel.mute ''"
     adb shell am broadcast -a com.oculus.vrpowermanager.automation_disable > /dev/null
     battery
 }
@@ -41,6 +42,7 @@ control() { printf '%s\n' "$1" | timeout 10 adb shell -T "run-as $pkg sh -c 'cat
 capture() {
     adb shell setprop debug.zoxel.control /data/user/0/$pkg/files/control
     adb shell setprop debug.zoxel.multiview 1
+    adb shell setprop debug.zoxel.mute 1     # the app silent (--mute), not only the headset's volume
     adb shell am force-stop $pkg
     adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 > /dev/null
     sleep 70
@@ -78,6 +80,7 @@ play() {
     local file=$1 n=0
     mkdir -p "$out" || return
     adb shell setprop debug.zoxel.control /data/user/0/$pkg/files/control || return
+    adb shell setprop debug.zoxel.mute 1 || return     # the app silent (--mute), not only the headset's volume
     adb shell am force-stop $pkg || return
     adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 > /dev/null || return
     sleep 70

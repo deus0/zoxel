@@ -36,6 +36,15 @@ void process_arguments_apps(ecs *world, char* args[], int count) {
             }
 #endif
             zox_logv("+ setting enabled [background]");
+        } else if (strcmp(args[i], "--mute") == 0) {
+            // no sound at all (a headset's scripted runs at night: bsh/vr/quest.sh, debug.zoxel.mute)
+            nosounds = 1;
+#ifdef zox_sdl
+            if (audio_enabled) {
+                zox_dispose_audio();
+                audio_enabled = 0;
+            }
+#endif
         } else if (strcmp(args[i], "--sounds") == 0) {
             // after --background, i.e. tests that listen (bash bsh/tst.sh <name> --sounds)
             nosounds = 0;
