@@ -32,7 +32,11 @@ void player_state_game_end(
         zox_loge("[zox_player_state_the_end] Invalid [camera]");
     }
     if (zox_valid(character)) {
-        zox_delete(character);
+        // saved, then removed at the save phase (game/character_journal.c)
+        if (zox_is_disabled(character)) {
+            zox_enable(character);  // restored, its chunk never came: its unload still finds it
+        }
+        zox_add(character, CharacterJournalUnload);
         // zox_setv(player, CharacterLink, 0);
     } else if (zox_has(player, Player3)) {
         // voxel players always have one; a poly game's (zeland) has none yet

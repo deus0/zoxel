@@ -451,6 +451,7 @@ void zox_tst_screenshot_check(ecs* world) {
 
 #include "touch_play.c"
 #include "coop_continue.c"
+#include "player_continue.c"
 #include "coop_homes.c"
 #include "navigator_inventory.c"
 #include "gamepad_reconnect.c"
@@ -528,6 +529,9 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_game("coop_navigator");
     zox_tst_add("coop_continue", zox_tst_coop_continue_ready, zox_tst_coop_continue_check, 120);
     zox_tst_set_setup("coop_continue", zox_tst_coop_continue_setup, 1);
+    zox_tst_add("player_continue", zox_tst_player_continue_ready, zox_tst_player_continue_check, 180);
+    zox_tst_set_setup("player_continue", zox_tst_player_continue_setup, 1);
+    zox_tst_set_app("player_continue");
     zox_tst_add("coop_join_continue", zox_tst_coop_continue_ready, zox_tst_coop_join_continue_check, 150);
     zox_tst_set_setup("coop_join_continue", zox_tst_coop_join_continue_setup, 1);
     zox_tst_add("screenshot", zox_tst_screenshot_ready, zox_tst_screenshot_check, 90);

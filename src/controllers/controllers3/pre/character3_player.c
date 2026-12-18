@@ -4,6 +4,7 @@ entity spawn_prefab_character3_player(
 {
     zox_prefab_child(prefab);
     zox_prefab_name("character3_player");
+    zox_set_persistent_name(world, e, "character3_player");   // its saved characters name it (saves: a prefab's path)
     zox_add(e, PlayerCharacter);
     zox_add(e, GizmoOwner); // raycast gizmos
     // disable until loaded terrain
@@ -20,6 +21,7 @@ entity spawn_prefab_character3_player(
     // Saves
     zox_add(e, Saver);
     zox_setv(e, SaveHash, 0);
+    zox_add(e, SaveIdentify);    // instances get their persistent ID (saves/sys/identify.c)
     // Pickups
     zox_add(e, PickUpperer);
     zox_add(e, SphereCollider);
@@ -38,20 +40,20 @@ entity spawn_prefab_character3_player(
     }
     // Spawn Actionbar slots
     entity actionbar = spawn_slots(world, e, 10);
-    zox_set_unique_name(actionbar, "actionbar");
+    slots_saved(world, actionbar, "actionbar");
     zox_add(actionbar, Actionbar);
     zox_add(actionbar, ClickOnTap);
     // Spawn inventory slots
     entity inventory = spawn_slots(world, e, 16);
-    zox_set_unique_name(inventory, "inventory");
+    slots_saved(world, inventory, "inventory");
     zox_add(inventory, Inventory);
     // Spawn Skillbook slots
     entity skillbook = spawn_slots(world, e, 16);
-    zox_set_unique_name(skillbook, "skillbook");
+    slots_saved(world, skillbook, "skillbook");
     zox_add(skillbook, Skillbook);
     // Spawn Crafting Slots
     entity craftspace = spawn_slots(world, e, 10);
-    zox_set_unique_name(craftspace, "craftspace");
+    slots_saved(world, craftspace, "craftspace");
     zox_add(craftspace, Craftspace);
     return e;
 }

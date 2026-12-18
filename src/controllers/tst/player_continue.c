@@ -1,0 +1,396 @@
+// tst: player_continue, a character played, left to the main menu and continued keeps itself (its journal)
+//  - continue the newest of load_games' saves (none has a character: a new one binds player.journal)
+//  - moved 10 blocks, its currency stat set to 7, its bed (HomePosition) set, 5 of a realm item in its inventory, then the game ends, back to the main menu, continued again
+//  - the same character comes back (its persistent ID): its place, its currency, its bed, the same stats (none
+//    twice), its inventory's stack and its actionbar's skill (their slots link them)
+//  - the gear it wears (hat, shirt, shorts, shoes) worn again
+//  - its first save fails: kept, it saves when it can
+//  - left and continued 3 times, checked each time
+//  - then, its regenerating stats filled, standing still: its journal writes nothing more (an unchanged state)
+//  - without its journal a new character spawns where the first did, its currency 0, another ID
+//  - run: bash bsh/tst.sh player_continue
+int zox_tst_pcon_stage = 0;
+ulong zox_tst_pcon_id = 0;
+float3 zox_tst_pcon_left = { 0 };
+int zox_tst_pcon_stats = 0;
+double zox_tst_pcon_time = 0;
+entity zox_tst_pcon_character = 0;
+const float3 zox_tst_pcon_home = { 3, 21, 4 };
+entity zox_tst_pcon_item = 0;       // the realm item given
+int zox_tst_pcon_inventory = 0, zox_tst_pcon_quantity = 0, zox_tst_pcon_actionbar = 0;     // as it left
+int zox_tst_pcon_worn = 0;
+float zox_tst_pcon_maxes = 0;
+
+// its stats' maxes summed: gear and attribute bonuses counted once
+static inline float zox_tst_pcon_max_sum(ecs* world, entity character) {
+    float sum = 0;
+    iter it = zox_children(world, character);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity stat = it.entities[i];
+            if (zox_has(stat, Stat) && zox_has(stat, StatValueMax)) {
+                sum += zox_getv(stat, StatValueMax);
+            }
+        }
+    }
+    return sum;
+}
+
+// a realm's first stackable item
+static inline entity zox_tst_pcon_realm_item(ecs* world, entity realm) {
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            if (zox_has(it.entities[i], Item) && zox_has(it.entities[i], Quantity)) {
+                const entity found = it.entities[i];
+                zox_children_end(it);
+                return found;
+            }
+        }
+    }
+    return 0;
+}
+
+// a slot manager's filled slots, and the quantity of its stack of a base item
+// the gear a character wears: its body's equip slots holding an item
+static inline int zox_tst_pcon_worn_count(ecs* world, entity character) {
+    const entity body = zox_get_child_by_id(world, character, zox_id(Body));
+    entity slots[32];
+    const uint count = zox_valid(body) ? get_equip_slots_in_children(world, body, zox_id(EquipSlot), slots, 32) : 0;
+    int worn = 0;
+    for (uint i = 0; i < count; i++) {
+        worn += zox_valid(zox_get_link(world, slots[i], DataLink));
+    }
+    return worn;
+}
+
+static inline int zox_tst_pcon_slots(ecs* world, entity character, entity tag, entity base, int* quantity) {
+    const entity manager = zox_get_child_by_id(world, character, tag);
+    entity slots[64];
+    const uint count = zox_valid(manager) ? zox_get_children(world, manager, slots, 64) : 0;
+    int filled = 0;
+    *quantity = 0;
+    for (uint i = 0; i < count; i++) {
+        const entity data = zox_get_link(world, slots[i], DataLink);
+        if (!zox_valid(data)) {
+            continue;
+        }
+        filled++;
+        if (base && ecs_has_pair(world, data, EcsIsA, base) && zox_has(data, Quantity)) {
+            *quantity += zox_getv(data, Quantity);
+        }
+    }
+    return filled;
+}
+
+long zox_tst_pcon_idle_bytes = 0;
+float3 zox_tst_pcon_still;
+int zox_tst_pcon_idle_quantities = 0;
+
+// all its items' counts (a pickup changes them)
+static inline int zox_tst_pcon_quantity_sum(ecs* world, entity character) {
+    int sum = 0;
+    iter it = zox_children(world, character);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            if (zox_has(it.entities[i], Quantity)) {
+                sum += zox_getv(it.entities[i], Quantity);
+            }
+        }
+    }
+    return sum;
+}
+float4 zox_tst_pcon_still_rotation;
+ulong zox_tst_pcon_first_id = 0;
+int zox_tst_pcon_cycle = 0;
+byte zox_tst_pcon_failed_kept = 0;
+FILE* zox_tst_pcon_stream = NULL;
+#define zox_tst_pcon_cycles 3
+
+void zox_tst_player_continue_check(ecs* world);
+
+// a realm's item definitions keep their names between sessions: none named with its handle (zox_set_unique_name),
+//  or a saved inventory naming it misses it next time
+static inline void zox_tst_pcon_realm_names(ecs* world, entity realm) {
+    int checked = 0;
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (!zox_has(e, Item)) {
+                continue;
+            }
+            char handle[24];
+            snprintf(handle, sizeof(handle), "%lu", (ulong) e);
+            const char* name = ecs_get_name(world, e);
+            checked++;
+            zox_tst_check(name && !strstr(name, handle), "realm item [%s] is named with its handle, a save misses it",
+                name ? name : "unnamed");
+        }
+    }
+    zox_tst_check(checked > 0, "the realm has no items to check names of");
+}
+
+// the first player's journal size
+static inline long zox_tst_pcon_journal_bytes(ecs* world) {
+    char* path = character_journal_path(world, zox_players[0]);
+    const long bytes = character_journal_bytes(path);
+    free(path);
+    return bytes;
+}
+
+// its regenerating stats (with a max) set to their max: they stop changing
+static inline void zox_tst_pcon_fill_stats(ecs* world, entity character) {
+    iter it = zox_children(world, character);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity stat = it.entities[i];
+            if (zox_has(stat, Stat) && zox_has(stat, StatValueMax)) {
+                zox_setv(stat, StatValue, zox_getv(stat, StatValueMax));
+            }
+        }
+    }
+}
+
+// a character's stats (its children with a Stat), and its first currency one
+static inline int zox_tst_pcon_count_stats(ecs* world, entity character, entity* currency) {
+    int count = 0;
+    *currency = 0;
+    iter it = zox_children(world, character);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity child = it.entities[i];
+            if (!zox_has(child, Stat)) {
+                continue;
+            }
+            count++;
+            if (!*currency && zox_has(child, StatCurrency)) {
+                *currency = child;
+            }
+        }
+    }
+    return count;
+}
+
+static inline ulong zox_tst_pcon_get_id(ecs* world, entity e) {
+    const ID* id = zox_get(e, ID);
+    return id ? id->value : 0;
+}
+
+// load_games' saves, no npcs: a monster pushing or killing it mid check isn't what it tests
+void zox_tst_player_continue_setup() {
+    zox_tst_load_games_setup();
+    disable_npcs = 1;
+}
+
+byte zox_tst_player_continue_ready(ecs* world) {
+    const entity player = zox_players[0];
+    const entity character = zox_get_link(world, player, CharacterLink);
+    zox_tst_progress(zox_tst_pcon_stage);
+    switch (zox_tst_pcon_stage) {
+        case 0:
+            if (!zox_tst_continue_game_ready(world)) {
+                return 0;
+            }
+            zox_tst_waiting = "the new character's journal";
+            if (!zox_valid(character) || !zox_has(character, SaveJournal)) {
+                return 0;
+            }
+            zox_tst_pcon_first_id = zox_tst_pcon_get_id(world, character);
+            zox_tst_pcon_stage = 6;
+            return 0;
+        case 6: {
+            // moved, it lands
+            float3 position = zox_getv(character, Position3D);
+            position.x += 10;
+            position.y += 2;
+            zox_setv(character, Position3D, position);
+            zox_setv(character, LastPosition3D, position);
+            zox_tst_pcon_time = zox_current_time;
+            zox_tst_pcon_stage = 1;
+            return 0;
+        }
+        case 1: {
+            zox_tst_waiting = "the character to land, its currency set";
+            if (zox_current_time - zox_tst_pcon_time < 2) {
+                return 0;
+            }
+            entity currency;
+            zox_tst_pcon_stats = zox_tst_pcon_count_stats(world, character, &currency);
+            zox_tst_check(zox_valid(currency), "the character has no currency stat to save");
+            if (zox_valid(currency)) {
+                zox_getm(currency, StatValue)->value = 7;   // in place, as gameplay writes it: its DataDirty tells
+                zox_add(currency, DataDirty);
+            }
+            zox_tst_pcon_id = zox_tst_pcon_get_id(world, character);
+            zox_tst_pcon_left = zox_getv(character, Position3D);
+            zox_tst_pcon_character = character;
+            zox_setv(player, HomePosition, zox_tst_pcon_home);
+            if (!zox_tst_pcon_cycle) {
+                zox_tst_pcon_realm_names(world, local_realm);
+            }
+            zox_tst_pcon_item = zox_tst_pcon_realm_item(world, local_realm);
+            int had = 0;
+            zox_tst_pcon_slots(world, character, zox_id(Inventory), zox_tst_pcon_item, &had);    // a starting one
+            zox_tst_check(add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Inventory)),
+                character, zox_tst_pcon_item, 5), "couldn't put 5 [%s] in the inventory", zox_get_name(zox_tst_pcon_item));
+            int unused = 0;
+            zox_tst_pcon_inventory = zox_tst_pcon_slots(world, character, zox_id(Inventory), zox_tst_pcon_item,
+                &zox_tst_pcon_quantity);
+            zox_tst_pcon_actionbar = zox_tst_pcon_slots(world, character, zox_id(Actionbar), 0, &unused);
+            zox_tst_pcon_worn = zox_tst_pcon_worn_count(world, character);
+            zox_tst_pcon_maxes = zox_tst_pcon_max_sum(world, character);
+            zox_tst_check(zox_tst_pcon_worn > 0, "it wears nothing to leave with");
+            zox_tst_check(zox_tst_pcon_quantity == had + 5 && zox_tst_pcon_actionbar > 0,
+                "left with [%i] of the item, [%i] actionbar slots filled: wants [%i] and its punch",
+                zox_tst_pcon_quantity, zox_tst_pcon_actionbar, had + 5);
+            zox_log("[tst] leaving character [%lu] at [%.1fx%.1fx%.1f] with [%i] stats", zox_tst_pcon_id,
+                zox_tst_pcon_left.x, zox_tst_pcon_left.y, zox_tst_pcon_left.z, zox_tst_pcon_stats);
+            if (!zox_tst_pcon_cycle) {
+                // the first leave's save fails: its journal's stream is read only for a while (a full disk)
+                char* path = character_journal_path(world, player);
+                FileLink* file = zox_getm(character, FileLink);
+                zox_tst_pcon_stream = file->value;
+                file->value = fopen(path, "rb");
+                free(path);
+            }
+            zox_tst_load_time = zox_getv(local_realm, ClockTime);     // the continue checks the realm's clock again
+            zox_setv(local_game, GameStateTarget, zox_game_state_the_end);
+            zox_tst_pcon_stage = 2;
+            return 0;
+        }
+        case 2:
+            zox_tst_waiting = "the main menu, the character saved and gone";
+            if (zox_alive(zox_tst_pcon_character) && zox_has(zox_tst_pcon_character, CharacterJournalFailed) &&
+                !zox_tst_pcon_failed_kept)
+            {
+                // its save failed and it's kept: it can save now
+                zox_tst_pcon_failed_kept = 1;
+                zox_tst_pcon_time = zox_current_time;
+            }
+            if (zox_tst_pcon_failed_kept == 1 && zox_current_time - zox_tst_pcon_time >= 1) {
+                // a second of retries, its realm waiting: the fault clears
+                zox_tst_check(zox_alive(zox_tst_pcon_character), "its failed save wasn't kept while retrying");
+                zox_tst_pcon_failed_kept = 2;
+                FileLink* file = zox_getm(zox_tst_pcon_character, FileLink);
+                fclose(file->value);
+                file->value = zox_tst_pcon_stream;      // the disk has room again
+            }
+            if (zox_getv(player, PlayerState) != zox_player_state_main_menu || zox_alive(zox_tst_pcon_character)) {
+                return 0;
+            }
+            if (!zox_tst_pcon_cycle) {
+                zox_tst_check(zox_tst_pcon_failed_kept, "its failed save wasn't kept to try again");
+            }
+            // continue again, through the menus
+            zox_tst_load_stage = 0;
+            zox_tst_continue_loaded = 0;
+            zox_tst_continue_confirmed = 0;
+            zox_tst_pcon_stage = 3;
+            return 0;
+        case 3:
+            zox_tst_waiting = "the continued character";
+            if (!zox_tst_continue_game_ready(world) || !zox_valid(character) || zox_is_disabled(character)) {
+                return 0;   // a restored character waits disabled for its chunk
+            }
+            zox_tst_pcon_fill_stats(world, character);
+            zox_tst_pcon_time = zox_current_time;
+            zox_tst_pcon_stage = 4;
+            return 0;
+        case 4:
+            zox_tst_waiting = "its body made, it settled for 2 seconds (landed, turned, a few mm of jitter), its filled stats saved";
+            {
+                const float3 position = zox_getv(character, Position3D);
+                const float4 rotation = zox_getv(character, Rotation3D);
+                const float3 moved = float3_subtract(position, zox_tst_pcon_still);
+                if (zox_getv(character, GenerateCharacter) || float3_dot(moved, moved) > 0.03f * 0.03f ||
+                    fabsf(quaternion_to_euler_y2(rotation) - quaternion_to_euler_y2(zox_tst_pcon_still_rotation)) > 0.01f)
+                {
+                    zox_tst_pcon_still = position;
+                    zox_tst_pcon_still_rotation = rotation;
+                    zox_tst_pcon_time = zox_current_time;
+                    return 0;
+                }
+                if (zox_current_time - zox_tst_pcon_time < 2) {
+                    return 0;
+                }
+            }
+            zox_tst_pcon_idle_bytes = zox_tst_pcon_journal_bytes(world);
+            zox_tst_pcon_idle_quantities = zox_tst_pcon_quantity_sum(world, character);
+            zox_tst_pcon_time = zox_current_time;
+            zox_tst_pcon_stage = 5;
+            return 0;
+        case 5:
+            zox_tst_waiting = "it standing still for 3 seconds";
+            if (zox_current_time - zox_tst_pcon_time < 3) {
+                return 0;
+            }
+            {
+                // pushed, slid or picked something up meanwhile: a changed state, its writes are real, measured again
+                const float3 moved = float3_subtract(zox_getv(character, Position3D), zox_tst_pcon_still);
+                if (float3_dot(moved, moved) > 0.03f * 0.03f || fabsf(quaternion_to_euler_y2(zox_getv(character,
+                    Rotation3D)) - quaternion_to_euler_y2(zox_tst_pcon_still_rotation)) > 0.01f ||
+                    zox_tst_pcon_quantity_sum(world, character) != zox_tst_pcon_idle_quantities)
+                {
+                    zox_log("[tst] it moved or changed while idle, measured again");
+                    zox_tst_pcon_still = zox_getv(character, Position3D);
+                    zox_tst_pcon_still_rotation = zox_getv(character, Rotation3D);
+                    zox_tst_pcon_time = zox_current_time;
+                    zox_tst_pcon_stage = 4;
+                    return 0;
+                }
+            }
+            if (++zox_tst_pcon_cycle >= zox_tst_pcon_cycles) {
+                return 1;
+            }
+            zox_tst_player_continue_check(world);   // each continue, then again
+            zox_tst_pcon_stage = 6;
+            return 0;
+    }
+    return 1;
+}
+
+void zox_tst_player_continue_check(ecs* world) {
+    const entity character = zox_get_link(world, zox_players[0], CharacterLink);
+    zox_tst_check(zox_valid(character), "no continued character");
+    if (!zox_valid(character)) {
+        return;
+    }
+    const ulong id = zox_tst_pcon_get_id(world, character);
+    zox_tst_check(id && id == zox_tst_pcon_id && id == zox_tst_pcon_first_id,
+        "continue [%i]: the character is [%lu], it left as [%lu], first [%lu]", zox_tst_pcon_cycle, id,
+        zox_tst_pcon_id, zox_tst_pcon_first_id);
+    zox_tst_check(zox_has(character, Loaded), "the continued character wasn't loaded from its journal");
+    zox_tst_check(zox_has(character, SaveJournal), "the continued character isn't saving");
+    const float3 at = zox_getv(character, Position3D);
+    const float dx = at.x - zox_tst_pcon_left.x, dz = at.z - zox_tst_pcon_left.z;
+    zox_tst_check(sqrtf(dx * dx + dz * dz) < 1, "continued at [%.1fx%.1f], left at [%.1fx%.1f]",
+        at.x, at.z, zox_tst_pcon_left.x, zox_tst_pcon_left.z);
+    const entity player = zox_players[0];
+    zox_tst_pcon_item = zox_tst_pcon_realm_item(world, local_realm);    // the continued realm's (same path)
+    int quantity = 0;
+    const int inventory = zox_tst_pcon_slots(world, character, zox_id(Inventory), zox_tst_pcon_item, &quantity);
+    zox_tst_check(inventory == zox_tst_pcon_inventory && quantity == zox_tst_pcon_quantity,
+        "its inventory has [%i] filled slots, [%i] of [%s]: it left with [%i], [%i]", inventory, quantity,
+        zox_get_name(zox_tst_pcon_item), zox_tst_pcon_inventory, zox_tst_pcon_quantity);
+    int unused = 0;
+    const int actionbar = zox_tst_pcon_slots(world, character, zox_id(Actionbar), 0, &unused);
+    const float maxes = zox_tst_pcon_max_sum(world, character);
+    zox_tst_check(maxes == zox_tst_pcon_maxes, "its stats' maxes sum to [%.1f], it left with [%.1f]", maxes,
+        zox_tst_pcon_maxes);
+    const int worn = zox_tst_pcon_worn_count(world, character);
+    zox_tst_check(worn == zox_tst_pcon_worn, "it wears [%i] pieces of gear, it left wearing [%i]", worn, zox_tst_pcon_worn);
+    zox_tst_check(actionbar == zox_tst_pcon_actionbar, "its actionbar has [%i] filled slots, it left with [%i]",
+        actionbar, zox_tst_pcon_actionbar);
+    zox_tst_check(zox_has(player, HomePosition) && float3_equals(zox_getv(player, HomePosition), zox_tst_pcon_home),
+        "the continued player's bed isn't the one it left with");
+    entity currency;
+    const int stats = zox_tst_pcon_count_stats(world, character, &currency);
+    zox_tst_check(stats == zox_tst_pcon_stats, "[%i] stats continued, it left with [%i]", stats, zox_tst_pcon_stats);
+    const float value = zox_valid(currency) ? zox_getv(currency, StatValue) : -1;
+    zox_tst_check(value == 7, "its currency is [%.1f], it left with 7", value);
+    const long idle = zox_tst_pcon_journal_bytes(world);
+    zox_log("[tst] [metric] journal [%ld] bytes, [%ld] written in 3 idle seconds", idle, idle - zox_tst_pcon_idle_bytes);
+    zox_tst_check(idle == zox_tst_pcon_idle_bytes, "standing still, its journal grew [%ld] bytes",
+        idle - zox_tst_pcon_idle_bytes);
+}

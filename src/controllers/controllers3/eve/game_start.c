@@ -1,3 +1,44 @@
+// the camera starts where the player's character is (or will spawn), its terrain streams in around it
+void game_start_camera_at(
+    ecs* world,
+    entity camera,
+    entity terrain,
+    float3 position,
+    float3 euler,
+    float4 rotation)
+{
+    byte terrain_depth = zox_getv(terrain, NodeDepth);
+    float terrain_scale = zox_getv(terrain, BlockScale);
+    byte terrain_chunk_length = octree_size(terrain_depth);
+    int chunk_position_y = real_position_to_chunk_position1(
+        position.y,
+        terrain_chunk_length,
+        terrain_scale);
+    if (!(chunk_position_y >= -render_distance_y && chunk_position_y <= render_distance_y)) {
+        zox_logw("Player was out of Terrain Bounds on load");
+        position.y = chunk_position_to_real_position1(
+            (render_distance_y - 1),
+            terrain_chunk_length,
+            terrain_scale);
+    }
+    int3 terrain_position = real_position_to_chunk_position(
+        position,
+        terrain_chunk_length,
+        terrain_scale);
+    int2 terrain_position2 = (int2) {
+        terrain_position.x,
+        terrain_position.z
+    };
+    zox_set(camera, Position3D, { position });
+    zox_set(camera, Euler, { euler });
+    zox_set(camera, Rotation3D, { rotation });
+    zox_set_link(world, camera, StreamLink, terrain);
+    zox_set(camera, StreamPosition, { terrain_position });
+    zox_set(camera, StreamPosition2, { terrain_position2 });
+    zox_set(camera, StreamDirty, { zox_dirty_trigger });
+    zox_set(camera, StreamDirty2, { zox_dirty_trigger });
+}
+
 void player_state_game_begin(
     ecs* world,
     entity player,
@@ -43,13 +84,17 @@ void player_state_game_begin(
     }
 #endif
     const FolderPath* path = zox_get(realm, FolderPath);
-    byte terrain_depth = zox_getv(terrain, NodeDepth);
-    float terrain_scale = zox_getv(terrain, BlockScale);
-    byte terrain_chunk_length = octree_size(terrain_depth); // powers_of_two[terrain_depth];
+    char name[32];
+    // a continued game: its journal loads at the save phase (game/character_journal.c), the camera moves to it then
+    if (has_save_game_file(path->value, get_player_journal_file(player, name, sizeof(name)))) {
+        zox_add(player, CharacterJournalLoad);
+        zox_setv(camera, StreamerLevel, 1);     // NOTE: Loads Regions only
+        zox_add(terrain, Loading);
+        return;
+    }
     float3 position;
     float3 spawn_euler;
     float4 spawn_rotation;
-    char name[32];
     byte is_new_game = !has_save_game_file(path->value, get_player_save_file(player, name, sizeof(name)));
     if (is_new_game) {
         // NOTE: Loads first regions in terrain
@@ -60,7 +105,7 @@ void player_state_game_begin(
         // Regions / Towns only
         zox_set(camera, StreamerLevel, { 0 });
     } else {
-        // If has save game
+        // an older realm's player.dat: its character spawns there, then binds a journal (migrated)
         load_character_player(
             world,
             realm,
@@ -68,42 +113,12 @@ void player_state_game_begin(
             &position,
             &spawn_euler,
             &spawn_rotation);
-        int chunk_position_y = real_position_to_chunk_position1(
-            position.y,
-            terrain_chunk_length,
-            terrain_scale);
-        if (!(chunk_position_y >= -render_distance_y && chunk_position_y <= render_distance_y)) {
-            zox_logw("Player was out of Terrain Bounds on load");
-            position.y = chunk_position_to_real_position1(
-                (render_distance_y - 1),
-                terrain_chunk_length,
-                terrain_scale);
-        }
         // NOTE: Loads Regions only
         zox_setv(camera, StreamerLevel, 1);
     }
     // Flag terrain as loading
-    // Attach to our terrain's event
-    // zox_set(terrain, EventInput, { e });
     zox_add(terrain, Loading);
-    // Set Camera
-    int3 terrain_position = real_position_to_chunk_position(
-        position,
-        terrain_chunk_length,
-        terrain_scale);
-    int2 terrain_position2 = (int2) {
-        terrain_position.x,
-        terrain_position.z
-    };
-    entity e2 = camera;
-    zox_set(e2, Position3D, { position });
-    zox_set(e2, Euler, { spawn_euler });
-    zox_set(e2, Rotation3D, { spawn_rotation });
-    zox_set_link(world, e2, StreamLink, terrain);
-    zox_set(e2, StreamPosition, { terrain_position });
-    zox_set(e2, StreamPosition2, { terrain_position2 });
-    zox_set(e2, StreamDirty, { zox_dirty_trigger });
-    zox_set(e2, StreamDirty2, { zox_dirty_trigger });
+    game_start_camera_at(world, camera, terrain, position, spawn_euler, spawn_rotation);
     if (dbg_log) {
         zox_log("zox_player_state_new: [%s] on [%s] - new game [%i]",
             zox_getn(player),

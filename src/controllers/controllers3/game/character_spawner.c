@@ -144,25 +144,17 @@ entity game_start_player_new(
     return e;
 }
 
-entity game_start_player_load(
-    ecs *world,
-    entity player,
-    entity realm,
+// whether the terrain has streamed in where a loaded character stands (its chunk made, not generating)
+byte game_start_place_ready(
+    ecs* world,
     entity terrain,
-    float3* spawned_position,
+    float3 position,
     byte dbg_log)
 {
-    // TODO: Load Character Seed
-    lint realm_seed = zox_getv(realm, Seed);
-    lint character_seed = seed_rand(realm_seed); // , 0, 100000);
     float terrain_scale = zox_getv(terrain, BlockScale);
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
-    TerrainPlace placer;
-    placer.chunk = 0;
-    // load position for spawning
-    load_character_player(world, realm, player, &placer.position, &placer.euler, &placer.rotation);
     byte depth = terrain_depth;
-    int3 chunk_position = real_position_to_chunk_position(placer.position, powers_of_two[depth], terrain_scale);
+    int3 chunk_position = real_position_to_chunk_position(position, powers_of_two[depth], terrain_scale);
     if (chunk_position.y < -render_distance_y) {
         zox_log("Load Position Y out of Bounds [%i] of [%i]", chunk_position.y, render_distance_y);
         chunk_position.y = render_distance_y - 1;
@@ -171,20 +163,41 @@ entity game_start_player_load(
         zox_log("Load Position Y out of Bounds [%i] of [%i]", chunk_position.y, render_distance_y);
         chunk_position.y = render_distance_y - 1;
     }
-    placer.chunk = int3_hashmap_get(chunks->value, chunk_position);
+    const entity chunk = int3_hashmap_get(chunks->value, chunk_position);
     // Still loading
-    if (!zox_valid(placer.chunk)) {
+    if (!zox_valid(chunk)) {
         zox_player_spawn_blocked = "load: save position chunk missing";
         if (dbg_log) {
             zox_log("   - Chunk Invalid at [%ix%ix%i]", chunk_position.x, chunk_position.y, chunk_position.z);
         }
         return 0;
     }
-    if (zox_has(placer.chunk, GenerateChunk)) {
+    if (zox_has(chunk, GenerateChunk)) {
         zox_player_spawn_blocked = "load: save position chunk generating";
         if (dbg_log) {
             zox_log("   - Chunk is Generating at [%ix%ix%i]", chunk_position.x, chunk_position.y, chunk_position.z);
         }
+        return 0;
+    }
+    return 1;
+}
+
+// an older realm's character (player.dat): a new one spawns at its saved place, then binds a journal
+entity game_start_player_load(
+    ecs *world,
+    entity player,
+    entity realm,
+    entity terrain,
+    float3* spawned_position,
+    byte dbg_log)
+{
+    lint realm_seed = zox_getv(realm, Seed);
+    lint character_seed = seed_rand(realm_seed);
+    TerrainPlace placer;
+    placer.chunk = 0;
+    // load position for spawning
+    load_character_player(world, realm, player, &placer.position, &placer.euler, &placer.rotation);
+    if (!game_start_place_ready(world, terrain, placer.position, dbg_log)) {
         return 0;
     }
     char name[64];
@@ -200,6 +213,38 @@ entity game_start_player_load(
         quaternion_identity,
         name);
     return e;
+}
+
+// a character its journal restored (disabled until here): it joins its player, realm and camera once its
+//  chunk is in, its runtime parts (model, links) set up as a new one's are
+byte game_start_player_restored(
+    ecs* world,
+    entity player,
+    entity character,
+    entity realm,
+    entity terrain,
+    byte dbg_log)
+{
+    const float3 position = zox_getv(character, Position3D);
+    if (!game_start_place_ready(world, terrain, position, dbg_log)) {
+        return 0;
+    }
+    const lint seed = zox_getv(character, Seed);
+    char name[64];
+    generate_name(seed, name);
+    zox_enable(character);
+    attach_character3_player(
+        world,
+        character,
+        prefab_character3_player,
+        player,
+        realm,
+        terrain,
+        seed,
+        position,
+        zox_getv(character, Rotation3D),
+        name);
+    return 1;
 }
 
 // NOTE: Player Spawns Player Character
@@ -246,7 +291,26 @@ void player_begin_system(iter* it) {
             }
             continue;   // checked each frame while starting, no dirty: that re-ran every player state observer
         }
+        // a continued game's journal loads at the save phase
+        if (zox_has(e, CharacterJournalLoad)) {
+            zox_player_spawn_blocked = "load: character journal";
+            continue;
+        }
         entity old_character = zox_get_link(world, e, CharacterLink);
+        if (zox_valid(old_character) && zox_is_disabled(old_character)) {
+            if (!game_start_player_restored(world, e, old_character, realm, terrain, dbg_log)) {
+                continue;
+            }
+            play_realm_music(world, realm);
+            entity mouse = zox_get_child_by_id(world, e, zox_id(Mouse));
+            if (mouse) {
+                zox_setv(mouse, MouseLock, 1);
+            }
+            state->value = zox_player_state_play_trigger;
+            dirty->value = zox_dirty_trigger;
+            zox_add(e, Dirty);
+            continue;
+        }
         if (zox_valid(old_character)) {
             zox_loge("Trying to load character twice [zox_player_state_starting]");
             state->value = zox_player_state_play_trigger; // zox_player_state_play_begin;
@@ -298,6 +362,10 @@ void player_begin_system(iter* it) {
             }
         }
         zox_link(world, e, CharacterLink, character);
+        // its journal starts (a journal that failed to load is kept: this one plays unsaved)
+        if (!zox_has(e, CharacterJournalFailed)) {
+            zox_add(character, CharacterJournalBind);
+        }
         if (dbg_log) {
             zox_log("[%s] Player Character Spawned at [%fx%fx%f]",
                 is_new_game ? "New" : "Load",

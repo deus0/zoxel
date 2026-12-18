@@ -8,7 +8,7 @@
 //  - run: bash bsh/tst.sh load_games
 #define zox_tst_load_saves (huds_max_list_elements + 12)
 #define zox_tst_load_seed 5000
-#define zox_tst_load_time 777.0          // each save's clock (realm.txt time)
+double zox_tst_load_time = 777.0;   // each save's clock (realm.txt time); a continued test sets it to what it left
 char zox_tst_load_saves_path[512];
 int zox_tst_load_stage = 0;
 int zox_tst_load_frames = 0;

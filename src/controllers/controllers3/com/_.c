@@ -1,6 +1,11 @@
 // zox_tag(Player3D)
 zox_tag(Character3Player);
 zoxc_float3(Movement3);
+// the player character's journal (game/character_journal.c), each its immediate system's work
+zox_tag(CharacterJournalLoad);      // on a player: load its saved character
+zox_tag(CharacterJournalFailed);    // on a player: its journal didn't load, a new character plays unsaved
+zox_tag(CharacterJournalBind);      // on a character: start its journal (a new one)
+zox_tag(CharacterJournalUnload);    // on a character: save and remove it (the game ends, a respawn)
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
 zox_tag(SettingAutoJump);
@@ -13,4 +18,8 @@ void zox_components_controllers3D(ecs *world) {
     // zoxd_tag(Player3D)
     zoxd_tag(Character3Player);
     zoxd_float3(Movement3);
+    zoxd_tag(CharacterJournalLoad);
+    zoxd_tag(CharacterJournalFailed);
+    zoxd_tag(CharacterJournalBind);
+    zoxd_tag(CharacterJournalUnload);
 }

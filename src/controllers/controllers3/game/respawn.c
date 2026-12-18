@@ -80,6 +80,10 @@ void player3_respawn_event(iter* it) {
                 zox_loge("player3_respawn_event - Player has no camera linked");
                 continue;
             }
+            // the dead body saves and goes, the new character takes its journal
+            if (zox_valid(character)) {
+                zox_add(character, CharacterJournalUnload);
+            }
             float3 spawned;
             character = game_start_player_new(
                 world,
@@ -95,6 +99,9 @@ void player3_respawn_event(iter* it) {
                 continue;
             }
             zox_link(world, e, CharacterLink, character);
+            if (!zox_has(e, CharacterJournalFailed)) {
+                zox_add(character, CharacterJournalBind);
+            }
             spawn_arrow3D(
                 world,
                 spawned,
