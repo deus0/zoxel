@@ -11,11 +11,14 @@ zox_tag(ShortsSlot);     // over the hips
 zox_tag(Shorts);
 zox_tag(ShoeSlot);       // over a foot, one a foot
 zox_tag(Shoes);          // a shoe, worn in each ShoeSlot
-zox_tag(RippedCloth);
+zox_tag(RippedCloth);       // intentional holes/tears: skip the ordinary shirt front-coverage check
 zox_tag(ArmourSlot);        // over the chest, over its shirt
 zox_tag(ShoulderGuardSlot); // over a shoulder
 zox_tag(GloveSlot);         // over a hand
-zox_tag(LegGuardSlot);      // over a calf    // intentional holes/tears: skip the ordinary shirt front-coverage check
+zox_tag(LegGuardSlot);      // over a calf
+zox_tag(ArmGuardSlot);      // over an upper arm
+zox_tag(BracerSlot);        // over a forearm
+zox_tag(ThighGuardSlot);    // over a thigh
 
 void add_tag_equip_slot(ecs* world, entity e) {
     if (zox_valid(e)) zox_add(e, EquipSlot);
@@ -56,4 +59,7 @@ void zox_components_equipment(ecs* world) {
     zoxd_tag(ShoulderGuardSlot);
     zoxd_tag(GloveSlot);
     zoxd_tag(LegGuardSlot);
+    zoxd_tag(ArmGuardSlot);
+    zoxd_tag(BracerSlot);
+    zoxd_tag(ThighGuardSlot);
 }

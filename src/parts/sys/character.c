@@ -107,6 +107,8 @@ void character_body_spawn_system(iter* it) {
                 zox_set_link(world, eslot_rthigh, DataLink, rthigh);
                 zox_add(lthigh, Thigh);
                 zox_add(rthigh, Thigh);
+                part_slot_spawn_gear(world, eslot_lthigh, realm_thigh, part_side_left);
+                part_slot_spawn_gear(world, eslot_rthigh, realm_thigh, part_side_right);
                 // Sub Slots [Calfs]
                 entity eslot_lcalf = spawn_part_slot_child(world, eslot_lthigh, realm_thigh, zox_slot_lcalf);
                 entity eslot_rcalf = spawn_part_slot_child(world, eslot_rthigh, realm_thigh, zox_slot_rcalf);
@@ -159,6 +161,8 @@ void character_body_spawn_system(iter* it) {
                 // Tag Parts
                 zox_add(lbicep, ArmPart);
                 zox_add(rbicep, ArmPart);
+                part_slot_spawn_gear(world, eslot_lbicep, realm_bicep, part_side_left);
+                part_slot_spawn_gear(world, eslot_rbicep, realm_bicep, part_side_right);
                 // Sub Slots
                 entity eslot_lforearm = spawn_part_slot_child(world, eslot_lbicep, realm_bicep, zox_slot_lforearm);
                 entity eslot_rforearm = spawn_part_slot_child(world, eslot_rbicep, realm_bicep, zox_slot_rforearm);
@@ -170,6 +174,8 @@ void character_body_spawn_system(iter* it) {
                     zox_set_link(world, eslot_rforearm, DataLink, rforearm);
                     zox_add(lforearm, ArmPart);
                     zox_add(rforearm, ArmPart);
+                    part_slot_spawn_gear(world, eslot_lforearm, realm_forearm, part_side_left);
+                    part_slot_spawn_gear(world, eslot_rforearm, realm_forearm, part_side_right);
                     // Sub Slots
                     entity eslot_lhand = spawn_part_slot_child(world, eslot_lforearm, realm_forearm, zox_slot_lhand);
                     entity eslot_rhand = spawn_part_slot_child(world, eslot_rforearm, realm_forearm, zox_slot_rhand);

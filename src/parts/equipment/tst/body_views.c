@@ -365,7 +365,7 @@ byte zox_tst_body_views_ready(ecs* world) {
             }
         }
         // a hat, a shirt and armour, shorts, and a pair each of shoes, leg guards, shoulder guards and gloves
-        zox_tst_check(gear_count == 12 && !lines && !cooldown_overlays,
+        zox_tst_check(gear_count == 18 && !lines && !cooldown_overlays,
             "the real Gear page has [%i] slots, [%i] hierarchy lines and [%i] cooldown overlays", gear_count, lines, cooldown_overlays);
         const entity body_button = zox_tst_parts_tab_button(world, zox_tst_body_views_parts, 0);
         const entity body_page = zox_valid(body_button) ? zox_getv(body_button, Target) : 0;
