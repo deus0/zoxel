@@ -62,6 +62,61 @@ byte equip_realm_item(ecs* world, entity character, entity realm, entity chest_s
     return equip_item(world, character, chest_slot, slot_tag, realm_item);
 }
 
+// a restored character's worn gear (Equipped, saved), put back on its regenerated body's equip slots
+//  - its saved stats hold the gear's bonus already: taken off first, the equip observer adds it again
+void character_restored_equips_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(GenerateCharacter);
+    zox_sys_out(BodyDirty);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(GenerateCharacter, state);
+        zox_sys_o(BodyDirty, dirty);
+        if (state->value != zox_dirty_end || !zox_has(e, Loaded)) {     // its worn gear, from its journal
+            continue;
+        }
+        const entity chest_slot = zox_get_child_by_id(world, e, zox_id(Body));
+        if (!zox_valid(chest_slot)) {
+            continue;
+        }
+        entity slots[16];
+        const uint length = get_equip_slots_in_children(world, chest_slot, zox_id(EquipSlot), slots, 16);
+        byte taken[16] = { 0 };
+        byte worn = 0;
+        iter children = zox_children(world, e);
+        while (zox_children_next(children)) {
+            for (int j = 0; j < children.count; j++) {
+                const entity item = children.entities[j];
+                if (!zox_has(item, Equipped)) {
+                    continue;
+                }
+                // its saved bonus off: worn again the equip observer adds it, else it's taken off (no slot for it)
+                add_source_stats(world, e, zox_get_prefab(world, item), -1);
+                byte placed = 0;
+                for (uint k = 0; k < length && !placed; k++) {
+                    if (taken[k] || zox_valid(zox_get_link(world, slots[k], DataLink)) ||
+                        !can_place_in_slot(world, slots[k], item))
+                    {
+                        continue;
+                    }
+                    zox_set_link(world, slots[k], DataLink, item);
+                    taken[k] = 1;
+                    placed = worn = 1;
+                }
+                if (!placed) {
+                    zox_remove(item, Equipped);
+                }
+            }
+        }
+        if (worn) {
+            dirty->value = zox_generate_body_start;
+        }
+    }
+    zox_sys_on_end();
+} zoxd_system(character_restored_equips_system);
+
 // NOTE: Has to run after body parts spawn for slots attachment
 void character_player_equips_system(iter* it) {
     zox_sys_on_begin();

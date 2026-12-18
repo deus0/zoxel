@@ -12,6 +12,7 @@ entity spawn_realm_item_equip(
         name);
     zox_make_prefab(e);
     zox_set_parent(world, e, realm);
+    zox_set_persistent_name(world, e, name);   // saved inventories name it by its path (saves)
     zox_add(e, EquipItem);
     zox_add(e, ItemVox);
     part_item_attachment_type(world, e, slot_type);
