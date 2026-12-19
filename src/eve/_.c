@@ -12,7 +12,7 @@ void app_initialize_zoxel(ecs* world, entity app) {
         world,
         float3_zero,
         quaternion_identity,
-        (float2) { 1.6f, 2.6f });
+        zoxel_start_cube_scales);
     zox_set_parent(world, e2, app);
 }
 
