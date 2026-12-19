@@ -16,6 +16,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         --window), screenshots 0.73 GB in tst/ (block_vox_graphs, font_glyphs_fill, hdr_bloom, hdr_target, xr_eyes, the
         post processing toggles most); doc/howto/tests.md's render tests section says how
 ## 4. Bugs
+40. [ ] [xr] the options window far too large on the Quest (2026-12-20, the user's playtest)
 39. [ ] [huds] the start scene's cube (behind Cube is End and the main menu, pink and blue, orange and yellow): a
         max on its size, it can be very large (seen on the Quest 2026-12-20)
 ## 5. Features in work

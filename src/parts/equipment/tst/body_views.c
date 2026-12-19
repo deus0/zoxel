@@ -569,6 +569,7 @@ void zox_tst_body_views_check(ecs* world) {
 
 void zox_tsts_body_views(ecs* world) {
     zox_tst_add("body_views", zox_tst_body_views_ready, zox_tst_body_views_check, 120);
+    zox_tst_set_args("body_views", "--window 128x128");
     zox_tst_set_game("body_views");
     zox_tst_set_setup("body_views", NULL, 1);
 }

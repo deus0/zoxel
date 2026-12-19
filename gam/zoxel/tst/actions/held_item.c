@@ -159,8 +159,10 @@ void zox_tst_held_item_check(ecs* world) {
 
 void zox_tsts_held_item(ecs* world) {
     zox_tst_add("held_item", zox_tst_held_item_ready, zox_tst_held_item_check, 120);
+    zox_tst_set_args("held_item", "--window 128x128");
     zox_tst_set_setup("held_item", zox_tst_void_setup, 1);     // the body alone: no terrain to hold it over
     zox_tst_add("held_block", zox_tst_held_block_ready, zox_tst_held_item_check, 120);
+    zox_tst_set_args("held_block", "--window 128x128");
     zox_tst_set_setup("held_block", zox_tst_void_setup, 1);
 
 }

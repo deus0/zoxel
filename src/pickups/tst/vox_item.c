@@ -106,6 +106,7 @@ static void zox_tst_dropped_vox_item_check(ecs* world) {
 void zox_tsts_dropped_vox_item(ecs* world) {
     (void) world;
     zox_tst_add("dropped_vox_item", zox_tst_dropped_vox_item_ready, zox_tst_dropped_vox_item_check, 30);
+    zox_tst_set_args("dropped_vox_item", "--window 256x256");
     zox_tst_set_setup("dropped_vox_item", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_app("dropped_vox_item");
 }

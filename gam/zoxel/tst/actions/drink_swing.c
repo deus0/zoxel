@@ -133,5 +133,6 @@ void zox_tst_drink_swing_check(ecs* world) {
 
 void zox_tsts_drink_swing(ecs* world) {
     zox_tst_add("drink_swing", zox_tst_drink_swing_ready, zox_tst_drink_swing_check, 60);
+    zox_tst_set_args("drink_swing", "--window 128x128");
     zox_tst_set_setup("drink_swing", zox_tst_void_setup, 1);
 }
