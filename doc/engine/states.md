@@ -203,7 +203,7 @@ Entities with 20 components:
 How to measure one: `lint_systems` (systems and observers in the source), `pipeline_syncs` (the game's pipeline
 systems, observers registered, merges). Count observers with systems: both are code flecs runs, a system turned
 into an observer isn't one less thing to keep.
-and the tests the change drives, their own time (`[tst] running` to `PASSED` in tst/<name>.log). Those are mostly
+and the tests the change drives, their own time (`[tst] running` to `PASSED` in tst/<folder>/<name>/<name>.log). Those are mostly
 waits, so they show nothing got slower; the event costs themselves are in flecs_event_costs / flecs_event_scaling.
 
 - 2026-11-21, ui events Click, Deselect, Press, RightClick: their Trigger tags and 8 swap / remove systems gone, the

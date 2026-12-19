@@ -57,7 +57,7 @@ for tst in "${tests[@]}"; do
             before="${before} ${unit}"
         fi
         rows+=("| ${tst} | ${what} | ${value} ${unit} | ${before} | ${change} |")
-    done < <(grep -aoP "\[tst\] \[perf\] ${tst} \K.*" "${log_dir}/${tst}.log")
+    done < <(grep -aoP "\[tst\] \[perf\] ${tst} \K.*" $(ls "${log_dir}"/*/"${tst}/${tst}.log" 2> /dev/null | head -n 1))
 done
 table="$(printf '%s\n' "${section}" "" "| test | what | value | last | change |" "|---|---|---|---|---|" "${rows[@]}")"
 echo "${table}"

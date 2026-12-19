@@ -353,7 +353,7 @@ What a test starts with, cheapest first (times measured 2026-11-20, debug build)
 - **No cleanup at the end.** `zox_tst_end` exits straight after the check.
 - **Write what you look at, once.** A screenshot or wav to check by eye is cheap. Rendering extra ones nothing checks
   costs every run: put those behind a flag (like `--readme`).
-- **Measure it.** `tst/<name>.log` has timestamps: from `[tst] running` to `PASSED` is the test's own time.
+- **Measure it.** `tst/<folder>/<name>/<name>.log` has timestamps: from `[tst] running` to `PASSED` is the test's own time.
 
 [Coding Standards](../engine/coding_standards.md) (Test Placement) has where a test goes and the lowest module it can live in.
 

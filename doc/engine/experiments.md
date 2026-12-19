@@ -26,7 +26,7 @@ choosing the next experiment, not substitutes for new measurements.
 
 ```bash
 zox_extra_dflags="-Dzox_tests" bash bsh/build.sh zoxel --release --headless --out tst_headless
-cd bin/tst_headless && zox_tst_seed=666 ./tst_headless.bin --tst perf_terrain --autostart --nosaves \
+cd tst/bin/tst_headless && zox_tst_seed=666 ./tst_headless.bin --tst perf_terrain --autostart --nosaves \
     --near 4 --far 16 --vertical 3
 ```
 

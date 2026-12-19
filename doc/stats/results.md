@@ -2,7 +2,7 @@
 
 The latest test times, by module, to compare against (refactors.md: optimize and reduce test times). Each run alone
 (`bash bsh/tst.sh <name> --nobuild`, debug build, llvmpipe, deusmini), nothing else running. Times from
-`tst/<name>.log`: boot is start to `[tst] running` (~0.3s for every test), own is from there to the result.
+`tst/<folder>/<name>/<name>.log`: boot is start to `[tst] running` (~0.3s for every test), own is from there to the result.
 
 ## Faster fixtures (2026-12-04)
 

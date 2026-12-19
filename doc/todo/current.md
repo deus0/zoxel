@@ -31,7 +31,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 32. [ ] [tests] the game tests in gam/zoxel/tst back to their modules one at a time, each with a fixture of what it
         uses
 33. [ ] [all] remove duplicates only (code done another way), never unfinished work (neurals, 2D)
-34. [ ] [tests] tst/: a sub folder per module for its output; bin/'s tests to tst/bin/
 35. [ ] [bsh] loose files into folders, fewer bash files
 ## Quest playtest notes 2026-12-14
 - punch animates (the skill), the ghost arms stay with your real hands as the skeleton's swing moves away

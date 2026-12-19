@@ -121,6 +121,6 @@ zox_tst_seed=666 bash bsh/tst.sh perf_idle --gpu --release --novsync --nopost [-
 ```
 
 - Build vulkan with `--out`, or into `bin/zoxel_*_vulkan_*`: tst.sh only takes `bin/zoxel_*_opengl_*_dev` as the
-  test binary, its vulkan runs use `bin/tst_vulkan`.
+  test binary, its vulkan runs use `tst/bin/tst_vulkan`.
 - `bash bsh/tst.sh lint_builds` builds vulkan too (where the headers are): a gl call outside `src/graphics/opengl`
   doesn't link there.

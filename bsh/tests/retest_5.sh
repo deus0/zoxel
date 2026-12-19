@@ -11,7 +11,7 @@ for t in "${tests[@]}"; do
     bash bsh/tst.sh "${t}"
     code=$?
     end=$(date +%s)
-    if grep -aq "\[tst\] \[${t}\] PASSED" "tst/${t}.log" 2>/dev/null; then r="PASSED"; else r="FAILED"; fi
+    if grep -aq "\[tst\] \[${t}\] PASSED" tst/*/${t}/${t}.log 2>/dev/null; then r="PASSED"; else r="FAILED"; fi
     echo "=== RESULT: ${t} ${r} (exit ${code}, $((end - start))s) ==="
     echo "${t}|${r}|${code}|$((end - start))" >> "${summary}"
 done

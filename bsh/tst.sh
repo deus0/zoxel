@@ -23,11 +23,11 @@
 #   bash bsh/tst.sh stress: every stress test (zox_tst_set_stress: a big load checked), each alone at far 10 unless a
 #     size is passed; never in a full run, nor in CI
 #     (all): timings are flaky on shared servers, bsh/perf.sh runs them
-#   --release: an optimised build with the tests in it (bin/tst_release), for performance numbers (perf_fly,
+#   --release: an optimised build with the tests in it (tst/bin/tst_release), for performance numbers (perf_fly,
 #     vox_instances_stress): debug builds are -O0, their cpu times are many times a player's
 #   --readme: publish aesthetic captures to doc/screenshot/ or doc/gifs/
 #   --keepsaves: saves to the real save folder, tests default to --nosaves (a /tmp folder, deleted after)
-#   --vulkan: the vulkan build (bin/tst_vulkan), on lavapipe (mesa's software vulkan) unless --gpu
+#   --vulkan: the vulkan build (tst/bin/tst_vulkan), on lavapipe (mesa's software vulkan) unless --gpu
 #   all --shard <i>/<n>: runs the i'th of n even parts (CI's runners), split by the times in doc/stats/tests.md: the
 #     slowest first, each to the part with the least time so far; a test not in it counts 5s
 #   all --skip <name>: leaves a test out, more than once for more (CI: --skip lint_builds, its builds do that)
@@ -38,7 +38,7 @@
 #   override with zox_tst_timeout=<seconds> zox_tst_memory=<size> zox_tst_log_max=<bytes>
 #   zox_tst_game=<game> builds and tests that game of gam/ (default zoxel), i.e. zox_tst_game=zedit
 #   also killed if the machine's MemAvailable drops below zox_tst_mem_floor (KB, default 1GB of the 8GB board),
-#   since gpu driver memory isn't under the cgroup cap; trace in tst/<name>.mem
+#   since gpu driver memory isn't under the cgroup cap; trace in tst/<folder>/<name>/<name>.mem
 # Fail fast: killed once its log passes zox_tst_log_max (log spam), and the game itself
 #   fails a test after 100 logged errors (--tst-errors <n>)
 set -uo pipefail
@@ -234,10 +234,10 @@ fi
 root="$(pwd)"
 # tst/: logs, and the files tests write to look at (screenshots, wavs), gitignored
 #   the game finds it from zox_tst_dir (src/_/tst/_.c zox_tst_path); set, i.e. zox_tst_dir=tst/mine, logs go there
-#   and the build to bin/tst_mine/
+#   and the build to tst/bin/tst_mine/
 log_dir="${zox_tst_dir:-${root}/tst}"
 [[ "${log_dir}" != /* ]] && log_dir="${root}/${log_dir}"
-# with zox_tst_dir set the build goes to bin/tst_<dir>/, zox_tst_out names it
+# with zox_tst_dir set the build goes to tst/bin/tst_<dir>/, zox_tst_out names it
 out_name="${zox_tst_out:-}"
 [[ -z "${out_name}" && -n "${zox_tst_dir:-}" ]] && out_name="tst_$(basename "${log_dir}")"
 # the vulkan build has its own folder, so it's never taken for the opengl one
@@ -245,11 +245,11 @@ out_name="${zox_tst_out:-}"
 build_target=("${zox_tst_game:-zoxel}")
 if [[ -n $module_name ]]; then
     build_target=(--module "$module_name")
-    # beside the full app's build, not over it (zox_tst_dir=tst/mine: bin/tst_mine_module_<module>)
+    # beside the full app's build, not over it (zox_tst_dir=tst/mine: tst/bin/tst_mine_module_<module>)
     [[ -z ${zox_tst_out:-} ]] && out_name="${out_name:-tst}_module_$module_name"
 fi
 out_args=()
-[[ -n "${out_name}" ]] && out_args=(--out "${out_name}")
+[[ -n "${out_name}" ]] && out_args=(--out "tst/bin/${out_name}")
 [[ ${vulkan} == "1" ]] && out_args+=(--vulkan) || out_args+=(--opengl)
 mkdir -p "${log_dir}"
 export zox_tst_dir="${log_dir}"
@@ -281,16 +281,16 @@ if [[ -n $module_name && $module_has_app_tests == 1 ]]; then
     render_target="${out_name}_opengl"
     (( vulkan )) && render_target="${out_name}_vulkan"
     (( release )) && render_target+=_release
-    render_bin="bin/$render_target/$render_target.$bin_ext"
+    render_bin="tst/bin/$render_target/$render_target.$bin_ext"
 fi
 if [[ -n $module_name ]]; then
-    out_args=(--out "$out_name" --headless)
+    out_args=(--out "tst/bin/$out_name" --headless)
     release_args=(--headless)
 fi
 if [[ ${build} == "1" && ${release} == "1" ]]; then
     echo "> building release, with the tests"
     if ! (ulimit -v 4500000; zox_extra_dflags="-Dzox_tests" nice -n 19 bash bsh/build.sh "${build_target[@]}" --release --logs \
-        --out "${release_name}" "${release_args[@]}" > "${log_dir}/build.log" 2>&1); then
+        --out "tst/bin/${release_name}" "${release_args[@]}" > "${log_dir}/build.log" 2>&1); then
         grep -m 20 "error" "${log_dir}/build.log"
         echo "!! build failed, see [${log_dir#${root}/}/build.log]"
         exit 2
@@ -309,8 +309,8 @@ fi
 #   every game
 tst_game="${zox_tst_game:-zoxel}"
 bin=$(ls -t bin/${tst_game}_*_opengl_*_dev/${tst_game}-dev.${bin_ext} 2>/dev/null | head -1)
-[[ -n "${out_name}" ]] && bin="bin/${out_name}/${out_name}.${bin_ext}" && [[ ! -f "${bin}" ]] && bin=""
-[[ ${release} == "1" ]] && bin="bin/${release_name}/${release_name}.${bin_ext}"
+[[ -n "${out_name}" ]] && bin="tst/bin/${out_name}/${out_name}.${bin_ext}" && [[ ! -f "${bin}" ]] && bin=""
+[[ ${release} == "1" ]] && bin="tst/bin/${release_name}/${release_name}.${bin_ext}"
 if [[ ! -f "${bin}" ]]; then
     echo "!! no dev binary found in [bin/${tst_game}_*_dev]"
     exit 2
@@ -527,15 +527,26 @@ aesthetic_convert() {
     done
 }
 
+# a test's folder for its logs, beside its outputs: tst/<folder>/<test>/ (zox_tst_folder), else tst/
+tst_dir() {
+    local folder
+    folder=$(grep -m 1 -aoP "\[tst\] folder: ${1} \K\S+" "${log_dir}/list.log" 2>/dev/null)
+    [[ -z ${folder} ]] && { echo "${log_dir}"; return; }
+    mkdir -p "${log_dir}/${folder}/${1}"
+    echo "${log_dir}/${folder}/${1}"
+}
+
 # runs one test, prints its [tst] lines, keeps the log if it failed
 run_tst() {
     local tst="$1"
-    local log="${log_dir}/${tst}.log"
+    local dir
+    dir=$(tst_dir "${tst}")
+    local log="${dir}/${tst}.log"
     echo "> tst [${tst}]"
     # a paired test's client, a second game beside it
     local partner_pid=""
     local partner="${tst}_client"
-    local partner_log="${log_dir}/${partner}.log"
+    local partner_log="${dir}/${partner}.log"
     if [[ " ${paired_tests[*]} " == *" ${tst} "* ]]; then
         echo "> tst [${partner}], beside it"
         run_game "${partner}" "${partner_log}" > /dev/null &
@@ -554,7 +565,7 @@ run_tst() {
         if [[ ${partner_code} != "0" ]] || ! grep -aq "\[tst\] \[${partner}\] PASSED" "${partner_log}"; then
             echo "    !! its client failed [${partner_code}], log [${partner_log#${root}/}]"
             grep -a "\[tst\]" "${partner_log}" | tail -n 5 | sed 's/^/    | /'
-            cp "${partner_log}" "${log_dir}/${partner}_failed_$(date +%H%M%S).log"
+            cp "${partner_log}" "${dir}/${partner}_failed_$(date +%H%M%S).log"
             [[ ${code} == "0" ]] && code=4
         else
             grep -a "\[tst\] \[${partner}\]" "${partner_log}" | tail -n 1 | sed 's/^/    /'
@@ -589,7 +600,7 @@ run_tst() {
         grep -a "ERROR" "${log}" | sed 's/^.*\] \[ERROR\]/[ERROR]/' | sort | uniq -c | sort -rn | head -3 | sed 's/^/    /'
     elif [[ ${code} == "126" ]]; then
         echo "    !! killed, system memory ran low (gpu/driver memory isn't under the cgroup cap)"
-        tail -n 3 "${log_dir}/${tst}.mem" | sed 's/^/    /'
+        tail -n 3 "${log%.log}.mem" | sed 's/^/    /'
     elif [[ ${code} == "127" ]]; then
         echo "    !! killed, software mode opened /dev/mali"
     elif [[ ${code} == "124" || ${code} == "137" ]]; then
@@ -597,7 +608,7 @@ run_tst() {
     fi
     if [[ ${code} != "0" ]]; then
         # keep failed logs, the next run overwrites ${log}
-        local failed_log="${log_dir}/${tst}_failed_$(date +%H%M%S).log"
+        local failed_log="${dir}/${tst}_failed_$(date +%H%M%S).log"
         cp "${log}" "${failed_log}"
         tail -n 5 "${failed_log}" | sed 's/^/    | /'
         echo "    exit [${code}], log [${failed_log#${root}/}]"
@@ -630,7 +641,7 @@ build_rendered_module() {
         local flags=(--debug)
         (( vulkan )) && backend=--vulkan
         (( release )) && flags=(--release)
-        (ulimit -v 4500000; zox_extra_dflags="-Dzox_tests" nice -n 19 bash bsh/build.sh "${build_target[@]}" "$backend" "${flags[@]}" --logs --out "$render_target") > "$log_dir/build_render.log" 2>&1 || {
+        (ulimit -v 4500000; zox_extra_dflags="-Dzox_tests" nice -n 19 bash bsh/build.sh "${build_target[@]}" "$backend" "${flags[@]}" --logs --out "tst/bin/$render_target") > "$log_dir/build_render.log" 2>&1 || {
             tail -20 "$log_dir/build_render.log" >&2
             return 2
         }
@@ -824,7 +835,9 @@ crash_where() {
 # why a test failed, from its log: a timeout or stall, else its first failed check (a FAIL: line), else the first error
 #   the game logged (not the "errors logged" or FAILED summaries, which name no cause), else its exit code's meaning
 failure_reason() {
-    local log="${log_dir}/${1}.log" code="${2}" line=""
+    local log
+    log="$(tst_dir "${1}")/${1}.log"
+    local code="${2}" line=""
     if [[ -f "${log}" ]]; then
         line=$(grep -a -m 1 -e "\[tst\] timed out waiting for" -e "\[tst\] stalled" "${log}")
         [[ -z "${line}" ]] && line=$(grep -a "\[tst\] FAIL: " "${log}" | grep -av "errors logged" | head -n 1)

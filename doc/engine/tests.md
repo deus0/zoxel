@@ -13,11 +13,11 @@ zox_tst_jobs=1 bash bsh/tst.sh all        # run serially
 bash bsh/tst.sh stream_npcs --repeat 5   # intermittent bugs
 bash bsh/tst.sh <name> --gdb             # a backtrace on a crash
 bash bsh/tst.sh <name> --nobuild         # rerun without building
-bash bsh/tst.sh vulkan_clear --vulkan    # the vulkan build (bin/tst_vulkan), on lavapipe, --release: bin/tst_release_vulkan
+bash bsh/tst.sh vulkan_clear --vulkan    # the vulkan build (tst/bin/tst_vulkan), on lavapipe, --release: tst/bin/tst_release_vulkan
 bash bsh/tst.sh all --vulkan-suite       # the tests on both backends (zox_tst_set_vulkan) on the vulkan build
 ```
 
-- `zox_tst_dir=<dir>`: tst.sh writes logs and test files there instead of `tst/`, and builds to `bin/tst_<dir>/`
+- `zox_tst_dir=<dir>`: tst.sh writes logs and test files there instead of `tst/`, and builds to `tst/bin/tst_<dir>/`
   instead of `bin/zoxel_*_dev/` (`zox_tst_out=<name>` names that build), i.e. to keep two runs in one checkout from
   rebuilding each other's binary.
 
@@ -134,7 +134,7 @@ void zox_tsts_my_module() {
 - **Files to look at**: write a `.wav` or a screenshot with `zox_tst_path("song.wav")`: it goes in its module's and
   test's folder, `tst/<module>/<test>/song.wav` (a game test's module is its folder in gam/<game>/tst/, as
   `tst/models/editor_playtest/`: `zox_tst_folder`); a name with a folder goes in its module's
-  (`zox_tst_path("walk_views/walk.gif")`: `tst/parts/walk_views/walk.gif`), making the folders; logs stay `tst/<test>.log`;
+  (`zox_tst_path("walk_views/walk.gif")`: `tst/parts/walk_views/walk.gif`), making the folders; its logs beside them, `tst/<folder>/<test>/<test>.log` (failed ones `<test>_failed_<time>.log`);
   never a hardcoded path: the game runs from `bin/<build>/`, tst.sh passes the folder. A screenshot's format is its
   extension: `.bmp` for tests to read back (`zox_load_bmp`), `.png` to open (graphics/fun/screenshot.c, bmp.c, png.c).
 - **A screenshot of a game**: `bash bsh/tool.sh screenshot` (`tst/controllers/screenshot/<flags>_<time>.png`, each run its own),

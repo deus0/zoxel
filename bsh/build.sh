@@ -168,20 +168,27 @@ if [[ -n $module_name ]]; then
     if [[ $debug == 1 ]]; then bin_folder+="_dev"; fi
 fi
 
-# --out <name>: builds to bin/<name>/<name>.bin, i.e. a release build while tests run the dev build
+# --out <name>: builds to bin/<name>/<name>.bin, i.e. a release build while tests run the dev build; a path
+#   (--out tst/bin/<name>) to that folder
 out_name=""
 prev_arg=""
 for arg in "$@"; do
     [[ "${prev_arg}" == "--out" ]] && out_name="${arg}"
     prev_arg="${arg}"
 done
-if [[ -n "${out_name}" ]]; then
+if [[ "${out_name}" == */* ]]; then
+    # a path (tst/bin/<name>, the tests' builds): its folder, the binary named for its last part
+    bin_folder="${out_name}"
+    bin_filename="${out_name##*/}"
+elif [[ -n "${out_name}" ]]; then
     bin_folder="${output_folder}/${out_name}"
     bin_filename="${out_name}"
 elif [[ ${is_build_check} == "1" ]]; then
     bin_folder="${bin_folder}_check"
 fi
 bin_path="${bin_folder}/${bin_filename}.${output_extension}"
+# the root from the build's folder, for its links (../.. under bin/, ../../.. under tst/bin/)
+up="$(realpath -m --relative-to="${bin_folder}" .)"
 
 # Set our compiler variables #
 compiler="$(get_compiler "$on_arc" "$arc" "$os")"
@@ -515,9 +522,9 @@ fi
 if [[ ${is_build_check} == "1" || -n $module_name ]]; then
     mkdir -p "${bin_folder}"
     if [[ -n $module_name ]]; then
-        ln -sfn "../../res" "${bin_folder}/res"
+        ln -sfn "${up}/res" "${bin_folder}/res"
         if [[ ${window_lib} == sdl && ${is_static} == 1 ]]; then
-            ln -sfn "../../${sdl_runtime}" "${bin_folder}/$(basename "${sdl_runtime}")"
+            ln -sfn "${up}/${sdl_runtime}" "${bin_folder}/$(basename "${sdl_runtime}")"
         fi
     fi
     dflags+=" ${zox_extra_dflags-}"
@@ -530,15 +537,15 @@ fi
 # Setup our build folder
 mkdir -p "${bin_folder}"
 # Link our resources
-ln -sfn "../../res" "${bin_folder}/res"
+ln -sfn "${up}/res" "${bin_folder}/res"
 # Link our libraries
 if [[ "${window_lib}" == "sdl" && "${is_static}" == "1" ]]; then
-    ln -sfn "../../${sdl_runtime}" \
+    ln -sfn "${up}/${sdl_runtime}" \
         "${bin_folder}/$(basename "${sdl_runtime}")"
 fi
 # windows vulkan: shaderc's dll beside the exe (vulkan-1.dll is windows', with its drivers)
 if [[ ${os} == "windows" && ${graphics_lib} == "vulkan" ]]; then
-    ln -sfn "../../ext/vulkan_windows/mingw64/bin/libshaderc_shared.dll" "${bin_folder}/libshaderc_shared.dll"
+    ln -sfn "${up}/ext/vulkan_windows/mingw64/bin/libshaderc_shared.dll" "${bin_folder}/libshaderc_shared.dll"
 fi
 
 # font converter: reads raw/fonts ttfs with freetype, saves res/fonts .zox (bsh/convert.sh --fonts)
@@ -556,7 +563,7 @@ echo "+ Completed Build [${bin_path}]"
 
 # link to bin
 # TODO: Check if on host platform here - dont if cross compiling
-ln -sfn "${bin_folder#${output_folder}/}/$(basename "${bin_path}")" \
+[[ "${out_name}" != */* ]] && ln -sfn "${bin_folder#${output_folder}/}/$(basename "${bin_path}")" \
     "${output_folder}/${bin_filename}.${output_extension}"
 
 # ---- Packaging ----

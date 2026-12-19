@@ -262,7 +262,7 @@ whole pixels too, so they never land half way across one and get rounded either 
 
 # Testing uis
 
-- `zox_log` goes to the test's log (tst/<name>.log), not the console: grep the log for debug lines.
+- `zox_log` goes to the test's log (tst/<folder>/<name>/<name>.log), not the console: grep the log for debug lines.
 - `zox_tst_set_setup(name, setup, menus)`: menus 1 stays in the menus (the test drives them), 0 autostarts a game.
 - Script a gamepad (huds/tst/navigator.c): a plain device (`prefab_device`, `Gamepad`, a navigator, its buttons and
   stick), its buttons written in the inputs phase (`zoxp_inputs_extract`) as pressed or released this frame, the way

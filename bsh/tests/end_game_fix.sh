@@ -7,7 +7,7 @@ for r in 1 2; do
     echo "=== RUN ${r} ==="
     bash bsh/tst.sh end_game_cleanup
     code=$?
-    if grep -aq "\[tst\] \[end_game_cleanup\] PASSED" tst/end_game_cleanup.log 2>/dev/null; then
+    if grep -aq "\[tst\] \[end_game_cleanup\] PASSED" tst/*/end_game_cleanup/end_game_cleanup.log 2>/dev/null; then
         s="PASSED"
     else
         s="FAILED"

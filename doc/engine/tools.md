@@ -227,7 +227,7 @@ bash bsh/tools/poly_terrain.sh --player    # the game's view instead: round the 
 ```
 
 `tst/poly/views.png`: the island's mesh from 4 sides (yaw 45, 135, 225, 315, as far out as the island is wide), from tst
-`poly_views` (`poly_view_1.png` to `_4`, a test build in bin/tst_poly). `tst/poly/heights.png`: the island seen from above, 4 pixels a cell, x right and z down, coloured as the mesh will be
+`poly_views` (`poly_view_1.png` to `_4`, a test build in tst/bin/tst_poly). `tst/poly/heights.png`: the island seen from above, 4 pixels a cell, x right and z down, coloured as the mesh will be
 (sand, grass, rock on steep faces, snow on top, `poly_color_at`), lit from the north west, the sea blue over it.
 
 - The map needs no world: the heights are pure (`poly_height_generate`), written at boot and the game quits. The

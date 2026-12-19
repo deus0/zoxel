@@ -356,7 +356,8 @@ void zox_tst_start() {
         zox_loge("[tst] unknown test [%s]", zox_tst_name);
         zox_exit_code = 1;
     }
-    // NOTE: bsh/tst.sh parses "[tst] test: <name>", bsh/game_tests/run.sh "[tst] game: <name>" (a tool's in neither)
+    // NOTE: bsh/tst.sh parses "[tst] test: <name>" and "[tst] folder: <name> <folder>" (its logs beside its outputs),
+    //  bsh/game_tests/run.sh "[tst] game: <name>" (a tool's in neither)
     for (int i = 0; i < zox_tsts_count; i++) {
         const char* kind = zox_tsts[i].tool ? "tool" : zox_tsts[i].game ? "game" : "test";
         zox_log("[tst] %s: %s", kind, zox_tsts[i].name);
@@ -369,6 +370,7 @@ void zox_tst_start() {
         if (zox_tsts[i].vulkan) {
             zox_log("[tst] vulkan: %s", zox_tsts[i].name);
         }
+        zox_log("[tst] folder: %s %s", zox_tsts[i].name, zox_tst_folder(&zox_tsts[i]));
         zox_log("[tst] module-test: %s %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
             zox_tsts[i].name, zox_tsts[i].tool ? "tool" : zox_tsts[i].game ? "game" : zox_tsts[i].full ? "full" :
             zox_tsts[i].app ? "app" : "headless");
