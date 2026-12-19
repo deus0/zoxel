@@ -14,8 +14,12 @@ typedef struct {
 #define theme_pick_snow { &zox_id(ColorNeutral), &zox_id(ColorLight), &zox_id(ColorMuted) }   // near white, the base's hue a tint
 #define theme_pick_gravel { &zox_id(ColorNeutral), &zox_id(ColorMid), &zox_id(ColorMuted) }   // grey-brown, the base's hue a tint
 #define theme_pick_clay { &zox_id(ColorAnalogous), &zox_id(ColorMid), &zox_id(ColorMuted) }   // reddish-brown, the base's hue close: no warm tag, Analogous keeps the base's family
+#define theme_pick_sandstone { &zox_id(ColorAnalogous), &zox_id(ColorLight), &zox_id(ColorMuted) }   // pale warm yellow, the base's hue close: Analogous keeps the base's family, Light and Muted
+#define theme_pick_basalt { &zox_id(ColorNeutral), &zox_id(ColorDark), &zox_id(ColorMuted) }   // near-black grey: Neutral, Dark, Muted
+#define theme_pick_peat { &zox_id(ColorBase), &zox_id(ColorDark), &zox_id(ColorMuted) }   // very dark brown, the base's hue: Base, Dark, Muted
+#define theme_pick_limestone { &zox_id(ColorNeutral), &zox_id(ColorLight), &zox_id(ColorMuted) }   // pale cream grey: Neutral, Light, Muted
 #define theme_pick_mud { &zox_id(ColorAnalogous), &zox_id(ColorDark), &zox_id(ColorMuted) }   // dark wet brown, near the base's hue: Analogous keeps the base's family, Dark and Muted
-#define theme_pick_mud { &zox_id(ColorAnalogous), &zox_id(ColorDark), &zox_id(ColorMuted) }   // dark wet brown, near the base's hue: Analogous keeps the base's family, Dark and Muted
+#define theme_pick_red_sand { &zox_id(ColorTriadic), &zox_id(ColorMid), &zox_id(ColorMuted) }   // warm red-orange: Triadic puts it a third round the wheel, Mid and Muted
 #define theme_pick_stone { &zox_id(ColorNeutral), &zox_id(ColorMid), &zox_id(ColorMuted) }
 #define theme_pick_obsidian { &zox_id(ColorNeutral), &zox_id(ColorDark), &zox_id(ColorMuted) }
 #define theme_pick_wood { &zox_id(ColorBase), &zox_id(ColorMid), &zox_id(ColorVivid) }
