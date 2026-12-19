@@ -18,3 +18,5 @@
 - a 3D window (XR's menus, ahead of the player) keeps the size it spawned at: grown, the options filled a headset's
   view; a row wider than it is cut to it, and every row's text (a label, a slider's value) shrinks to fit inside its
   row (until windows can be resized in VR)
+- a 3D menu's size in the view: about half to 60% of an eye's width (the options the widest), a little under the
+  eyes, clear of the taskbar above and the action bar below; never to the lens's edges (its close button reachable)
