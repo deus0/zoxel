@@ -15,10 +15,15 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 13. [ ] [xr] multiview in one pass with post processing on, both backends (doc/plans/multiview.md, its handoff): the eyes drawn once into a 2 layer target,
         the post pass (outlines, bloom, tonemap, the eye overlays) once with multiview, no per eye loop; checked on the
         colour cubes fixture (no realm: per eye against both, post on and off, the path taken logged), the game after;
-        gl and vulkan done (tst xr_multiview, xr_multiview_nopost), the Quest left
+        gl and vulkan done (tst xr_multiview, xr_multiview_nopost); the Quest: vulkan matched, gl's one pass runs
+        but its reference (each eye alone) wrote no second eye (a blit into an array's layer), copied by
+        glCopyImageSubData now, to check on the Quest
 
 
 ## 3. Test fixes
+38. [ ] [tests] render tests' windows: each the smallest its checks need (zox_tst_set_args "--window WxH", app arg
+        --window), screenshots 0.73 GB in tst/ (block_vox_graphs, font_glyphs_fill, hdr_bloom, hdr_target, xr_eyes, the
+        post processing toggles most); doc/howto/tests.md's render tests section says how
 ## 4. Bugs
 ## 5. Features in work
 ## 5b. Content in work

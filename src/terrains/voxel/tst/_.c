@@ -93,10 +93,13 @@ void zox_tsts_terrain(ecs* world) {
     zox_tsts_perf(world);
     zox_tsts_terrain_gpu_mesh(world);
     zox_tst_add("terrain_smoke", zox_tst_terrain_smoke_ready, zox_tst_terrain_smoke_check, 60);
+    zox_tst_set_args("terrain_smoke", "--window 64x64");
     zox_tst_set_setup("terrain_smoke", zox_tst_terrain_smoke_setup, 1);
     zox_tst_add("liquid_smoke", zox_tst_terrain_smoke_ready, zox_tst_terrain_smoke_check, 60);
+    zox_tst_set_args("liquid_smoke", "--window 64x64");
     zox_tst_set_setup("liquid_smoke", zox_tst_liquid_smoke_setup, 1);
     zox_tst_add("liquids_smoke", zox_tst_terrain_smoke_ready, zox_tst_terrain_smoke_check, 60);
+    zox_tst_set_args("liquids_smoke", "--window 128x128");   // its liquids a small part of the view
     zox_tst_set_setup("liquids_smoke", zox_tst_liquids_smoke_setup, 1);
     zox_tsts_perf_terrain(world);
     zox_tsts_stream_unload(world);

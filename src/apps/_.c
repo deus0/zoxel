@@ -39,6 +39,29 @@ static void process_launch_apps(iter* it) {
     }
 }
 
+// --window WxH (its own arg, its text the size): a window this size, windowed; tests that draw little run small
+//  (zox_tst_set_args, doc/howto/tests.md Render tests)
+static entity apps_window_arg = 0;
+
+static void process_launch_window(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity request = it->entities[i];
+        if (!apps_window_arg || zox_get_link(world, request, ArgLink) != apps_window_arg) {
+            continue;
+        }
+        int width = 0, height = 0;
+        if (sscanf(zox_get(request, ArgText)->value, "%dx%d", &width, &height) != 2 || width <= 0 || height <= 0) {
+            zox_logw("--window takes WxH, as 64x64");
+            continue;
+        }
+        window_size_override = (int2) { width, height };
+        fullscreen = 0;
+        zox_settings_set_by_args("Fullscreen");
+        maximized = 0;
+    }
+}
+
 void import_apps(ecs* world) {
     zox_module(apps);
     zox_launch_help("Game",
@@ -55,6 +78,7 @@ void import_apps(ecs* world) {
         "        --nodecor           no window decorations\n"
         "        --background        hidden window, no sound (used by tests)\n"
         "        --1080p             a 1920x1080 window (tests: screenshots at the game's size)\n"
+        "        --window WxH        a window this size (tests that draw little: --window 64x64)\n"
         "        --nohud             no ui (--noui), for screenshots of the world\n"
         "        --noskybox          no skybox (tests: a plain camera background)\n"
         "    -z  --headless          no window\n"
@@ -66,8 +90,10 @@ void import_apps(ecs* world) {
     static const char* launch_args[] = { "-z", "--headless", "-w", "--windowed", "-f", "--fullscreen", "-g", "--halfscreen",
         "-s", "--splitscreen", "--vsync", "--enablevsync", "--disablevsync", "--novsync", "--background", "--sounds",
         "--nodecor", "--1080p", "--nohud", "--noui", "--noskybox", "--gles" };
-    spawn_launch_args(world, zox_lookup(world, "apps"), launch_args, 22);
+    spawn_launch_args(world, zox_lookup(world, "apps"), launch_args, sizeof(launch_args) / sizeof(launch_args[0]));
+    apps_window_arg = spawn_launch_arg(world, zox_lookup(world, "apps"), "--window");
     zox_on_add(process_launch_apps, [none] args.ArgInvoke);
+    zox_on_add(process_launch_window, [none] args.ArgInvoke);
     zox_prefabs_apps(world);
     zox_apps_events(world);
 #ifdef zox_sdl

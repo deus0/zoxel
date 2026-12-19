@@ -70,6 +70,19 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 - `zox_tst_chunk_mesh_faces` / `zox_tst_mesh_faces` (`terrains/voxel/tst/light_helpers.c`): shared mesh reads for CPU and GPU meshes.
 - `zox_load_bmp` (`graphics/fun/bmp.c`) / `zox_tst_pixel` (`saves/tst/files.c`): algorithmic checks of a requested capture.
 
+## Render tests
+
+- **The smallest window its checks need.** A test's window is 1280x720 unless it says otherwise; a screenshot of it
+  is 2.7 MB, 64x64 is 12 KB. A check that reads a few pixels (a cube drawn, a colour past a threshold, two shots
+  differing) gets a small window: `zox_tst_set_args("render_smoke", "--window 64x64")` beside its `zox_tst_add`. Its
+  list says `[tst] args: <name> <args>` and `bsh/tst.sh` launches it with them; any app argument works there.
+- **Size the checks to the window**: pixel positions from the screenshot's size or a projection (`camera_project_point`,
+  a cell of `viewport_grid_cell`), never fixed coordinates, so a test runs at any size. A test whose subject has a
+  size (ui layout, text, a window's dock) keeps the window it needs, set by `--window WxH` too.
+- **Shot the least**: one shot per state checked; outputs live in `tst/<folder>/<test>/`, every run overwrites them.
+- **Antithesis at the small size**: break the drawing (a black shader, no mesh) and see the check fail at that window,
+  a check at 64x64 must still tell a drawn frame from an empty one.
+
 ## When a world is needed
 
 - The least it needs: a void, an air chunk, the menus' camera ([onboarding.md](onboarding.md), Small and fast).

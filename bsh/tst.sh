@@ -366,6 +366,10 @@ run_game() {
     [[ ${perf_scale} == "1" ]] && test_args+=(--far 8)
     [[ "${name}" == "stress" && ${user_size} == "0" ]] && test_args+=(--far 10) && perf_scale=1
     [[ " ${nohud_tests[*]} " == *" ${tst} "* ]] && test_args+=(--nohud)
+    # the test's own args (zox_tst_set_args: "[tst] args: <name> <args>" in its list), e.g. --window 64x64
+    local own_args
+    own_args=$(cat "${log_dir}/list.log" "${log_dir}/list_render.log" 2>/dev/null | grep -m 1 -aoP "\[tst\] args: ${tst} \K.*")
+    [[ -n ${own_args} ]] && read -r -a own_args_array <<< "${own_args}" && test_args+=("${own_args_array[@]}")
     [[ " ${paired_tests[*]} " == *" ${tst%_client} "* ]] && test_args+=(--net-port "${net_port}")
     local seconds="${timeout_seconds}"
     # far lods load and stream a while: room for them

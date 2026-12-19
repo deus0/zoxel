@@ -130,7 +130,8 @@ void zox_tst_terrain_smoke_check(ecs* world) {
         }
     }
     zox_log("[tst] terrain_smoke: [%i] drawn pixels, [%i] in the centre, view [%ix%i]", drawn, centre, size.x, size.y);
-    zox_tst_check(drawn > 100, "the terrain smoke is blank or only background [%i]", drawn);
+    // a share of the view (100 of 460x460 once), so it holds at any window (doc/howto/tests.md Render tests)
+    zox_tst_check(drawn * 2000 > size.x * size.y, "the terrain smoke is blank or only background [%i]", drawn);
     if (zox_tst_terrain_smoke_count > 1) {
         zox_tst_check(drawn < size.x * size.y / 8, "four liquid blocks cover an oversized plane [%i]", drawn);
     } else {

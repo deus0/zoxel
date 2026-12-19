@@ -31,6 +31,7 @@ typedef struct zox_tst {
     byte perf;      // measures: its numbers (zox_tst_perf) reported by bsh/tests/perf.sh, it still runs in its suite
     byte stress;    // a big load checked (bsh/tst.sh stress): out of all and perf.sh
     byte vulkan;    // runs on vulkan too (bsh/tst.sh all --vulkan-suite), opengl's suite runs it as ever
+    const char* args;   // launched with these too (zox_tst_set_args: "--window 64x64"), listed for bsh/tst.sh
     ecs_entity_t module;
     const char* file;   // the source it's added in (zox_tst_add's __FILE__): a game test's folder (zox_tst_folder)
 } zox_tst;

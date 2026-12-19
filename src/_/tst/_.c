@@ -172,6 +172,18 @@ void zox_tst_set_vulkan(const char* name) {
     zox_loge("[tst] can't make a vulkan test, no test [%s]", name);
 }
 
+// Launches a test with these arguments too, the app's own (bsh/tst.sh reads them from its list, "[tst] args: <name>
+//  <args>"): "--window 64x64" for a test that draws little, a small window renders fast on a software gpu
+void zox_tst_set_args(const char* name, const char* args) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (strcmp(zox_tsts[i].name, name) == 0) {
+            zox_tsts[i].args = args;
+            return;
+        }
+    }
+    zox_loge("[tst] can't give args, no test [%s]", name);
+}
+
 // A perf test's number for the report (bsh/tests/perf.sh), lower is better: "[tst] [perf] <test> <what> [<value>] <unit>"
 void zox_tst_perf(const char* what, double value, const char* unit) {
     zox_log("[tst] [perf] %s %s [%.3f] %s", zox_tst_active ? zox_tst_active->name : "none", what, value, unit);
@@ -369,6 +381,9 @@ void zox_tst_start() {
         }
         if (zox_tsts[i].vulkan) {
             zox_log("[tst] vulkan: %s", zox_tsts[i].name);
+        }
+        if (zox_tsts[i].args) {
+            zox_log("[tst] args: %s %s", zox_tsts[i].name, zox_tsts[i].args);
         }
         zox_log("[tst] folder: %s %s", zox_tsts[i].name, zox_tst_folder(&zox_tsts[i]));
         zox_log("[tst] module-test: %s %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
