@@ -1,0 +1,13 @@
+/*
+ * zoxel's blocks: what this game makes of the engine's blocks and block graphs (doc/patterns/blocks.md)
+ *
+ *  - ins/ a block a file: its realm spawn, its graph and palette if only this game draws it
+ *  - sys/ spawns them, a realm's (realm.c) and each biome's (biome.c), in order: a block's index its place
+ *  - their graphs built once at the game's import (spawn_zoxel_block_graphs)
+ */
+#include "fun/home.c"
+#include "ins/_.c"
+#include "sys/_.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif

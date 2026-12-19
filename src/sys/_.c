@@ -11,12 +11,11 @@
 #include "food.c"
 #include "quests.c"
 #include "dialogues.c"
-#include "blocks.c"
+#include "../blocks/_.c"   // its blocks, a file each (blocks/ins)
 #include "characters.c"
 #include "music.c"
 #include "achievements.c"
 #include "biomes.c"
-#include "biome_blocks.c"
 #include "solar.c"
 
 void zox_systems_zoxel(ecs *world) {

@@ -17,6 +17,7 @@ void import_zoxgame(ecs* world) {
     // Initial Zoxel Settings
     initialize_zoxel_settings(world);
     spawn_zoxel_theme(world);   // its menus' colours, before a realm's (sys/colors.c)
+    spawn_zoxel_block_graphs(world);   // its own blocks' graphs (blocks/ins), before a realm spawns them
     zox_events_zoxel(world);
     prefab_characters3_add_voxels(world);  // its characters walk voxel terrain
 #ifdef zox_tests
