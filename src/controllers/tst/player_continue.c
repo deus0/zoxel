@@ -6,7 +6,7 @@
 //  - the gear it wears (hat, shirt, shorts, shoes) worn again; its second leave adds a spare hat (one with stats) marked
 //    worn, its bonus counted (a bigger body's journal): restored, it's taken off, its stats as without it
 //  - its first save fails: kept, it saves when it can
-//  - left and continued 3 times, checked each time
+//  - left and continued 3 times, checked each time (twice with npcs about)
 //  - then, its regenerating stats filled, standing still: its journal writes nothing more (an unchanged state)
 //  - without its journal a new character spawns where the first did, its currency 0, another ID
 //  - run: bash bsh/tst.sh player_continue (player_continue_npcs: npcs about)
@@ -139,7 +139,7 @@ ulong zox_tst_pcon_first_id = 0;
 int zox_tst_pcon_cycle = 0;
 byte zox_tst_pcon_failed_kept = 0;
 FILE* zox_tst_pcon_stream = NULL;
-#define zox_tst_pcon_cycles 3
+int zox_tst_pcon_cycles = 3;    // left and continued, each checked (the first's save fails, the second wears a spare hat)
 
 void zox_tst_player_continue_check(ecs* world);
 
@@ -229,8 +229,12 @@ void zox_tst_player_save_lost_setup() {
 }
 
 // player_continue_npcs: the same with the realm's npcs about (they spawn, walk, fight): its continue's the same
+//  - its first two continues (the failed save, the spare hat), the third a repeat: with npcs about the player's town
+//    is any of the realm's (their main thread draws shift its pick), one far off streamed each load ~50s in software,
+//    4 loads past CI's 200s
 void zox_tst_player_continue_npcs_setup() {
     zox_tst_load_games_setup();
+    zox_tst_pcon_cycles = 2;
 }
 
 byte zox_tst_player_continue_ready(ecs* world) {

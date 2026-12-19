@@ -4,7 +4,7 @@
 //    for the player's terrain)
 //  - rays at the first's face from in front (-z) and behind (+z), across it (a tenth, the middle, nine tenths) at
 //    its base's and its top's height: each finds the first door's base (multi_block_base_at), closed; open, the same
-//    rays moved onto its panel along its block's side
+//    rays moved onto its panel along its cell's side (door_hinge_z in)
 //  - facing its first way (direction 0, a block vox with no turn) it swings open: it had no Rotation3D, its swing
 //    system never ran, it stayed shut
 //  - a play test: placing a second door, clicks on the first toggled the second, or nothing
@@ -101,10 +101,11 @@ byte zox_tst_door_rays_ready(ecs* world) {
         }
         zox_tst_dr_measure(world, terrain, realm, 0);
         door_toggle(world, terrain, realm, zox_tst_dr_base);
-        // open, it lies along its block's x 0 side (about its hinge, a block deep): the rays onto that line
+        // open, it lies along its cell's x side, door_hinge_z in (doors/fun, about its hinge, a block deep): the rays
+        //  onto that line
         for (int i = 0; i < zox_tst_dr_rays; i++) {
             float3 at = zox_getv(zox_tst_dr_clickers[i], Position3D);
-            at.x = (zox_tst_dr_base.x + 0.02f) * block;
+            at.x = (zox_tst_dr_base.x + door_hinge_z) * block;
             zox_setv(zox_tst_dr_clickers[i], Position3D, at);
         }
         zox_tst_dr_stage = 2;
