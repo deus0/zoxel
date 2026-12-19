@@ -3,6 +3,12 @@
 //  alone (zox_gpu_views_layer: an eye's post processing, its lids)
 typedef void (*zox_gl_multiview_attach)(GLenum target, GLenum attachment, GLuint texture, GLint level, GLint base, GLsizei count);
 static zox_gl_multiview_attach zox_gl_framebuffer_texture_multiview = NULL;
+// glCopyImageSubData (gles 3.2, gl 4.3): a layer copied texel for texel, colour, depth and mask (the Quest's blit into an
+//  array's layer wrote nothing, its eyes alone a black or noise eye), else 0: the blits
+typedef void (*zox_gl_copy_image)(GLuint src, GLenum src_target, GLint src_level, GLint src_x, GLint src_y, GLint src_z,
+    GLuint dst, GLenum dst_target, GLint dst_level, GLint dst_x, GLint dst_y, GLint dst_z, GLsizei width, GLsizei height,
+    GLsizei depth);
+static zox_gl_copy_image zox_gl_copy_image_sub_data = NULL;
 
 typedef struct {
     GLuint fbo;         // both layers, as views
@@ -43,6 +49,7 @@ void zox_gpu_multiview_start() {
     }
     zox_gl_framebuffer_texture_multiview = (zox_gl_multiview_attach) zox_gl_proc("glFramebufferTextureMultiviewOVR");
     zox_gpu_multiview = zox_gl_framebuffer_texture_multiview != NULL;
+    zox_gl_copy_image_sub_data = (zox_gl_copy_image) zox_gl_proc("glCopyImageSubData");
     zox_log("[multiview] %s", zox_gpu_multiview ? "on: both eyes in one pass" : "no glFramebufferTextureMultiviewOVR");
 }
 
@@ -239,5 +246,16 @@ void zox_gpu_views_offscreen_read(const zox_gpu_views_offscreen* target) {
 
 // a layer of from copied into a layer of to (each eye drawn alone into from's both, multiview's reference)
 void zox_gpu_views_offscreen_copy_layer(const zox_gpu_views_offscreen* from, byte layer, const zox_gpu_views_offscreen* to, byte to_layer) {
-    zox_gpu_views_offscreen_copy(from, layer, to->reads[to_layer]);
+    if (!zox_gl_copy_image_sub_data) {
+        zox_gpu_views_offscreen_copy(from, layer, to->reads[to_layer]);
+        return;
+    }
+    zox_gpu_views_bound = NULL;
+    glBindFramebuffer(GL_FRAMEBUFFER, zox_gpu_default_fbo);
+    const int2 size = from->views.size;
+    const GLuint images[3][2] = { { from->color, to->color }, { from->views.depth, to->views.depth }, { from->mask, to->mask } };
+    for (byte i = 0; i < 3; i++) {
+        zox_gl_copy_image_sub_data(images[i][0], GL_TEXTURE_2D_ARRAY, 0, 0, 0, layer, images[i][1], GL_TEXTURE_2D_ARRAY, 0,
+            0, 0, to_layer, size.x, size.y, 1);
+    }
 }
