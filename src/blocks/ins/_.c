@@ -41,6 +41,7 @@
 #include "decayed.c"
 #include "stalks.c"
 #include "snow.c"
+#include "gravel.c"
 
 // the game's own block graphs, once, before any realm (the engine's: spawn_block_graphs)
 void spawn_zoxel_block_graphs(ecs* world) {
