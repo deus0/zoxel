@@ -1,4 +1,4 @@
-// Reads assets.txt from Android assets and returns array of strings (dirs).
+// Reads assets.txt from Android assets (made by bsh/android/build.sh: every res folder) and returns array of strings (dirs).
 // *out_count will be set to number of dirs read.
 // Caller must free returned array and each string inside it.
 char** get_assets_dirs(

@@ -836,6 +836,9 @@ mkdir -p "${assets_path}"
 
 mkdir -p "${assets_path}/res"
 cp -a "${root}/res/." "${assets_path}/res"
+# the folders android copies out of the apk at first launch (src/saves/pathing/and/android.c): every res folder
+#  holding files, made here so a new one is never left out
+( cd "${root}/res" && find . -mindepth 2 -type f ! -name '.*' -printf '%h\n' | sed 's|^\./||' | sort -u ) > "${assets_path}/res/assets.txt"
 
 echo "- Resources copied"
 
