@@ -52,7 +52,8 @@ typedef struct {
 //    the crosshair, play test 2026-11-21): the guard ~70% of the way to the right edge on 16:9, ~60% down (the fov's
 //    90 is up and down), still on a 4:3 screen (tst punch_motion)
 //  - the fist turned in a little, toward the body (thumb up it read as a hand up against the sun)
-const swing_pose swing_guard = { 0.7f, -0.01f, 0.27f, 0, 0.35f };
+//  - 0.3 up: at 0.27 the hand sat on the view's bottom edge, out of it as a body's build moved it 2mm (tst guard_pitch)
+const swing_pose swing_guard = { 0.7f, -0.01f, 0.3f, 0, 0.35f };
 // holding an item (a block): further out, to the side and lower, the view kept clear (as the guard's spot it covered
 //  half of it, tst held_view)
 const swing_pose swing_guard_held = { 0.85f, -0.22f, 0.12f, 0, 0.35f };
