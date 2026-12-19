@@ -1,14 +1,14 @@
 // game tests of models: zoxel's generated realm content
-#include "model_shapes.c"
+#include "realm_models.c"
 #include "graph_view.c"
 #include "graph_preview.c"
 #include "editor_playtest.c"
 
 void zox_tsts_zoxel_models(ecs* world) {
     (void) world;
-    zox_tst_add("model_shapes", zox_tst_model_shapes_ready, zox_tst_model_shapes_check, 60);
-    zox_tst_set_setup("model_shapes", NULL, 1);
-    zox_tst_set_app("model_shapes");
+    zox_tst_add("realm_models", zox_tst_realm_models_ready, zox_tst_realm_models_check, 60);
+    zox_tst_set_setup("realm_models", NULL, 1);
+    zox_tst_set_app("realm_models");
     zox_tst_add("graph_view", zox_tst_graph_view_ready, NULL, 120);
     zox_tst_set_setup("graph_view", NULL, 1);
     zox_tst_set_app("graph_view");

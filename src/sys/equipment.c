@@ -80,7 +80,7 @@ static inline entity spawn_realm_gear(ecs* world, entity realm, lint seed, const
 entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve, byte ripped) {
     const byte3 chest_nsize = byte3_scale3f(byte3_single(octree_size(nodegraph_max_depth)), player_chest_scale);
     chest_blob blobs[chest_blobs_count];
-    get_chest_blobs(chest_nsize, body_build_middle, blobs);  // the average build's: stretched with the body's
+    get_chest_blobs(chest_nsize, zoxel_body_build, blobs);  // the first build's, fitted to: stretched with the body's
     const byte chest_width = 2 * blobs[2].radius.x + 1;
     const byte chest_height = blobs[1].center.y + blobs[1].radius.y + 1;
     // the shoulders, where they sit on it (character_body_spawn_system): centred, then up and dug in
@@ -98,7 +98,8 @@ entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint s
     color cloth, trim;
     realm_gear_colors(zox_getv(realm, Seed), seed, &cloth, &trim);
     const entity blueprint = spawn_blueprint_shirt(world, chest_nsize, shoulder_size, shoulder_y, nodegraph_max_depth,
-        cloth, trim, margin, reach, arm_x > 0 ? arm_x : 0, bicep_size.x, drop, ripped);
+        cloth, trim, margin, reach, arm_x > 0 ? arm_x : 0, bicep_size.x, drop, ripped, zoxel_body_builds,
+        zoxel_body_builds_count);
     const entity shirt = spawn_realm_gear(world, realm, seed, name, zox_slot_shirt, blueprint);
     zox_add(shirt, Shirt);
     if (ripped) {

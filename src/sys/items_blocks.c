@@ -1,6 +1,6 @@
 // a thing of an ore's metal's key, "ore_<rank>_<thing>" (ore_2_coin; its block's item: ore_2): saved inventories
 //  name it by it (saves), not by its name, which is generated (its name's a seed's: a new name list renamed it)
-//  - its rank: the realm's ores in their order, one after another (blocks.c spawns them last, together)
+//  - its rank: the realm's ores in their order, one after another (blocks/ins/ore.c spawns them together)
 static inline void ore_thing_key(ecs* world, entity ore, const char* thing, char* key, size_t size) {
     const entity realm = zox_get_parent(world, ore);
     int rank = 0;

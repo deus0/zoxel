@@ -1,4 +1,6 @@
-// tst: sky_clouds, clouds over the realm (src/sky): its children, high above, drifting with the wind
+// tool: sky_clouds, a picture of clouds over a whole realm looking up (bsh/compare_backends.sh); their checks run on
+//  the sky module's fixture (tst cloud_field: count, height, drift, wrap, seen looking up)
+//  - clouds over the realm (src/sky): its children, high above, drifting with the wind
 //  - the player lifted, its body hidden and looking up, a screenshot (tst/sky_clouds.bmp) to look at, it logs
 //    how much of a band above the middle is cloud (clearly brighter than its sky)
 //  - run: bash bsh/tst.sh sky_clouds, add --1080p to see it at the game's size (no hud: tst.sh adds --nohud)
@@ -68,4 +70,5 @@ void zox_tsts_zoxel_sky(ecs* world) {
     zox_tst_add("sky_clouds", zox_tst_sky_clouds_ready, zox_tst_sky_clouds_check, 120);
     zox_tst_set_setup("sky_clouds", zox_tst_level_setup, 0);
     zox_tst_set_app("sky_clouds");
+    zox_tst_set_tool("sky_clouds");
 }

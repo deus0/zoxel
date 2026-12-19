@@ -43,6 +43,9 @@
 #include "snow.c"
 #include "gravel.c"
 #include "clay.c"
+#include "mud.c"
+#include "ice.c"
+#include "mossy_stone.c"
 
 // the game's own block graphs, once, before any realm (the engine's: spawn_block_graphs)
 void spawn_zoxel_block_graphs(ecs* world) {
@@ -58,4 +61,6 @@ void spawn_zoxel_block_graphs(ecs* world) {
     block_graph_beehive = spawn_block_graph_beehive(world);
     block_graph_cauldron = spawn_block_graph_cauldron(world);
     block_graph_weapon_rack = spawn_block_graph_weapon_rack(world);
+    block_graph_ice = spawn_block_graph_ice(world);
+    block_graph_mossy_stone = spawn_block_graph_mossy_stone(world);
 }
