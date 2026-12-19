@@ -268,7 +268,7 @@ static inline byte zox_tst_stream_npcs_settled(ecs* world) {
     return zox_tst_stream_settled >= 3;
 }
 
-// the realm's npcs fading in (hidden, MeshFade over half) and out (MeshFadeOut, still alive) this frame
+// the realm's npcs fading in (hidden, MeshFade over half) and out (MeshFadeOut, or faded and not yet deleted) this frame
 static inline void zox_tst_stream_fades(ecs* world) {
     const entity realm = zox_tst_world_realm;
     if (!zox_valid(realm)) {
@@ -279,7 +279,15 @@ static inline void zox_tst_stream_fades(ecs* world) {
     while (zox_children_next(it)) {
         for (int j = 0; j < it.count; j++) {
             const entity npc = it.entities[j];
-            if (!zox_has(npc, Npc) || !zox_has(npc, MeshFading) || zox_is_prefab(npc)) {
+            if (!zox_has(npc, Npc) || zox_is_prefab(npc)) {
+                continue;
+            }
+            // leaving till deleted: its fade can end a frame before its DestroyInTime does
+            if (zox_has(npc, DestroyInTime) && !zox_has(npc, MeshFadeOut)) {
+                out++;
+                continue;
+            }
+            if (!zox_has(npc, MeshFading)) {
                 continue;
             }
             out += zox_has(npc, MeshFadeOut);
