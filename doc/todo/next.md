@@ -102,7 +102,6 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - clicking a stand's item: the merchant comes over, talks about it, offers its price; buy or decline as dialogue
   options (the quests' accept choice), buying takes coins and gives the item
 
-- [tests] audit the xr tests: all well over 20s, unnaturally long; most should be module tests with small fixtures, not game tests (2026-12-16)
   - Build a shared rig-only fixture for the pose-maths tests: actions.c's six, xr_look_down, xr_fps, xr_wrist_stats
   - Merge the variant pairs to one run: xr_door/xr_door_down, xr_taskbar/xr_nav_taskbar, xr_talk/xr_talk_taskbar
   - Keep the play-stage gate only for the voxel readers (xr_actions, xr_hand_rays, xr_door); drop it for the rest

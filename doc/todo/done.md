@@ -4,6 +4,13 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-19
+- [x] [xr] xr_body, xr_stick_world (CI): the saves' place notifier set Position3D once a second, read as the body placed,
+  the view jumped; it tells only saves now (save_member_changed)
+- [x] [bodies] muscle and fat builds: five per part, clothes stretched by the part they cover, no gaps; a model's own
+  values node variables, its shapes an array component (no fixed arrays)
+- [x] [xr] the options window: 3D windows keep their size, a row's text fitted to it; the fps display moved off it
+- [x] [ci] pipeline_syncs and lint_systems (the saves' journal systems, limit 14 till the audit, item 27);
+  touch_actions passing again
 - [x] [physics] wedged in a one block hole: a foot part's overhang touched one face as up to 4 contacts, each the whole
   correction; each contact now its own depth (collisions/sys/intersect2.c, tst terrain_hole)
 - [x] [streaming] a block placed after crossing a chunk showed 100+ frames late: the stream step's meshes used the gpu

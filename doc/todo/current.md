@@ -5,9 +5,11 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 
 ## 1. CI green
 2b. [ ] [ci] red since 4ab535b84 (2026-12-19, CI run 50392865920), each its own fix:
-    - [ ] [xr] xr_body, xr_stick_world: the view's speed jumps walking and turning (1.28 to 2.18 m/s)
-    - [ ] [ecs] pipeline_syncs: 21 merges over 12 (a main thread system in a multi threaded phase), and lint_systems
-    - [ ] [actions] touch_actions: the hold effect didn't follow the finger
+    - [ ] [xr] xr_body_placed_event reads any OnSet of Position3D as a placement: give it its own placed tag/event (the
+          save notifier tripped it, 2026-12-19)
+    - [ ] [android] render_smoke crashes (SIGSEGV in glDrawElements from basic3_render_system) on the emulator's GL ES,
+          no compute ("opengl compute is not supported"); new in 186869ebb (CI 50423356051), passed at 2f6e95304
+    - [ ] [actions] guard_pitch: looking level the hand is out of view (new in 186869ebb)
 
 ## 2. XR wrap up
 5. [ ] [xr] blank icons (tabs, stats, items, action bar) and the game menu's empty 7th tab: checked again on the Quest
@@ -18,7 +20,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 10. [ ] [xr] debug hands with fingers on the menu (in work)
 12. [ ] [xr] the black screen seen once on the headset: reproduce, or close it if it doesn't come back
 
-12b. [ ] [xr] the options window too big and set too high in view, hard to use (ui.md)
 
 ## 3. Test fixes
 17. [ ] [tests] gpu restore registered as a test for both OpenGL and Vulkan (the binary / shard builds for it)
@@ -45,16 +46,17 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         moved out of src/models/ins/block_graphs.c and gam/zoxel/sys/blocks.c, biome_blocks.c; the engine keeps the
         graph helpers; doc/patterns/blocks.md rewritten for it: a new block from a blueprint, step by step (after the
         Moss block jobs land, they edit those files)
-38. [ ] [bodies] muscle and fat builds: five types per part, clothes following the build, no midriff gaps (in work);
-        a model run's own values as the nodes module's process variables, not a fixed array (mistakes.md)
 39. [ ] [bones] jump and run: a crouch before takeoff (~0.1s), bent arms, a longer landing dip (in work); run, fall
         and the air tuck done
-40. [ ] [ui] the fps display on 3D huds moved low on the left, off the menu (in work, closes 12b)
 
 ## 6. Plans and audits
 27. [ ] [ecs] a phase and pipeline audit: every phase's systems, its merges (main thread systems between multi
         threaded ones), what each phase is for; fewer phases and merges, the pipeline_syncs limit back down (14 for
         now, the saves' journal systems, 2026-12-19)
+27b. [ ] [xr] an audit of the xr tests (src/xr/tst, the xr simulator suites): what each checks and whether it still
+        checks it; one that plays the whole game moves to the game tests (gam/zoxel/tst), one with a useful assertion
+        is refactored to an engine test on a small fixture (doc/howto/tests.md); flaky ones (xr_body, xr_stick_world)
+        found out; each is over 20s, unnaturally long (next, when a worker frees up)
 28. [ ] [inputs] an audit and a plan for fewer, cleaner input actions and the controller systems that read them
 29. [ ] [tests] stress tests on fixture blocks (no game data), a stress kind (tst.sh stress), perf_stream_game; then
         the links table rerun quiet and merged if it holds (doc/plans/octrees.md)
