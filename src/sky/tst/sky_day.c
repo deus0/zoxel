@@ -144,6 +144,7 @@ void zox_tst_sky_day_check(ecs* world) {
 
 void zox_tsts_sky_day(ecs* world) {
     zox_tst_add("sky_day", zox_tst_sky_day_ready, zox_tst_sky_day_check, 30);
+    zox_tst_set_args("sky_day", "--window 128x128");
     zox_tst_set_setup("sky_day", zox_tst_world_setup, 1);
     zox_tst_set_app("sky_day");
 }

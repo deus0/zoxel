@@ -31,7 +31,9 @@ void zox_tsts_models() {
     zox_tst_set_setup("model_graph_save", NULL, 1);
     zox_tst_set_setup("model_nodes", NULL, 1);
     zox_tst_add("model_views", zox_tst_model_views_ready, zox_tst_model_views_check, 60);
+    zox_tst_set_args("model_views", "--window 128x128");
     zox_tst_add("instance_views", zox_tst_instance_views_ready, zox_tst_model_views_check, 60);
+    zox_tst_set_args("instance_views", "--window 128x128");
     zox_tst_set_setup("model_views", zox_tst_views_setup, 1);
     zox_tst_set_setup("instance_views", zox_tst_views_setup, 1);
     zox_tst_set_app("model_views");
@@ -54,6 +56,7 @@ void zox_tsts_models() {
     zox_tst_add("block_vox_graphs", zox_tst_block_vox_graphs_ready, zox_tst_block_vox_graphs_check, 30);
     zox_tst_add("vox_see_through", zox_tst_vox_see_through_ready, zox_tst_vox_see_through_check, 30);
     zox_tst_add("slime_view", zox_tst_slime_view_ready, zox_tst_model_views_check, 60);
+    zox_tst_set_args("slime_view", "--window 128x128");
     zox_tst_set_setup("slime_view", zox_tst_views_setup, 1);
     zox_tst_set_app("slime_view");
     zox_tst_add("colored_parent", zox_tst_colored_parent_ready, zox_tst_colored_parent_check, 30);

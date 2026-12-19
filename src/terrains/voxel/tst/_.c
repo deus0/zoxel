@@ -62,8 +62,10 @@ void zox_tsts_terrain(ecs* world) {
     zox_tst_add("dig_light", zox_tst_dig_light_ready, zox_tst_dig_light_check, 120);
     zox_tst_set_setup("dig_light", zox_tst_dig_light_setup, 1);
     zox_tst_add("glow_views", zox_tst_glow_views_ready, zox_tst_glow_views_check, 60);
+    zox_tst_set_args("glow_views", "--window 128x128");
     zox_tst_set_setup("glow_views", zox_tst_gviews_setup, 1);
     zox_tst_add("lamp_views", zox_tst_lamp_views_ready, zox_tst_lamp_views_check, 60);
+    zox_tst_set_args("lamp_views", "--window 128x128");
     zox_tst_set_setup("lamp_views", zox_tst_gviews_setup, 1);
     zox_tst_add("sealed_dark", zox_tst_sealed_dark_ready, zox_tst_sealed_dark_check, 60);
     zox_tst_set_setup("sealed_dark", NULL, 1);
