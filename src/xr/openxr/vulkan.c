@@ -10,6 +10,7 @@
 //    draw into them
 #define xr_graphics_extension XR_KHR_VULKAN_ENABLE2_EXTENSION_NAME
 #define xr_graphics_flip_y 0
+#define xr_graphics_eyes_alone 1  // multiview on, each eye drawn alone into its layer (xr_graphics_eye_begin)
 
 static PFN_xrCreateVulkanInstanceKHR xr_create_vulkan_instance = NULL;
 static PFN_xrGetVulkanGraphicsDevice2KHR xr_get_vulkan_device = NULL;
@@ -157,7 +158,22 @@ static void xr_graphics_eyes_end() {
 }
 
 // an eye, or both (xr_eyes_both: the left's swapchain, both its layers)
+//  - multiview, each eye alone (xr_views_per_eye: control's views eyes, the passes compared): the one swapchain's
+//    image acquired by the left, each eye drawn into its layer of it (the right has no swapchain targets: it crashed)
+static byte xr_graphics_layers_acquired = 0;
+
 static int xr_graphics_eye_begin(byte i) {
+    if (zox_gpu_multiview && i != xr_eyes_both) {
+        xr_eye* eye = &xr_eyes[0];
+        if (!i) {
+            xr_graphics_layers_acquired = xr_swapchain_acquire(eye);
+        }
+        if (!xr_graphics_layers_acquired) {
+            return 0;
+        }
+        vulkan_bind_external_layer(eye->targets[eye->image_index], i);
+        return 1;
+    }
     xr_eye* eye = &xr_eyes[i == xr_eyes_both ? 0 : i];
     if (!xr_swapchain_acquire(eye)) {
         return 0;
@@ -166,11 +182,20 @@ static int xr_graphics_eye_begin(byte i) {
     return 1;
 }
 
+// the layer an eye alone is bound at (fun/eye_render.c xr_eye_alone_layer): its own (multiview), else 2
+static inline byte xr_graphics_eye_layer(byte i) {
+    return zox_gpu_multiview && i != xr_eyes_both ? i : 2;
+}
+
 // the last eye ends the backend's frame: nothing is presented in a headset (no window), its next frame in flight
 //  then, so its rings and descriptor pools are freed as they are on a desktop (they filled up)
 static void xr_graphics_eye_end(byte i) {
+    const byte layer = zox_gpu_multiview && i != xr_eyes_both;
+    if (layer && !i) {
+        return;     // the right eye's layer next, of the same image
+    }
     vulkan_external_submit();
-    xr_swapchain_release(&xr_eyes[i == xr_eyes_both ? 0 : i]);
+    xr_swapchain_release(&xr_eyes[i == xr_eyes_both || layer ? 0 : i]);
     if (i) {
         vulkan_frame_finish();
     }

@@ -60,3 +60,38 @@ the backend. Vulkan's own parts:
 - **openxr/vulkan.c**: one swapchain of 2 layers; the last eye ends the backend's frame (vulkan_frame_finish)
 - **simulator** (views.c): a 2 layer image drawn in one pass, each layer copied to its half of the window
 - tst xr_multiview passes on lavapipe, the head turned; on the headset it's off by default as gl's (--multiview)
+
+## Headset findings and next steps
+
+**Found on the Quest** (scripted head turns, `bash bsh/vr/quest.sh multiview [post]`):
+- each eye alone (`views eyes`) crashed vulkan under multiview (no per eye swapchains): now each eye is bound at its
+  own layer of the one image (`vulkan_bind_external_layer`, openxr/vulkan.c). Earlier comparisons shot the system's
+  home view, not the app's (quest.sh now says so if the app stopped)
+- gl's eyes can't be drawn alone into a layer (its programs draw 2 views): its reference draws each eye into its
+  target (`xr_eye_targets_update`'s force), then the one multiview copy pass
+- the same launch, post processing off: each eye alone and both in one pass match on both backends (RMSE 0.002-0.006
+  vulkan, 0.010-0.021 gl, a 25 degree turn 0.2-0.25); the per eye matrices equal multiview's exactly (cpu)
+- the world drawn huge and close in one gl run was that launch's random title realm, not multiview
+- gl, post on, each eye alone: the app stopped once mid capture (no crash line in its log), not looked into
+- post processing on isn't multiview yet: gl draws the scene in one pass then a pass per eye; vulkan draws each eye
+  alone. The fps log's `multiview passes [n]` (openxr/runtime.c) is 1.00 only while both eyes draw in one pass
+
+**Main check: a fixture, not the game.** The colour cubes scene (control's `cubes`, no realm or terrain) at fixed
+head poses, so every run is the same: each eye alone against both in one pass, post processing on and off, and the
+log's multiview passes [1.00] while both draw. The game is checked last, once the fixture passes.
+
+**Post processing in one multiview pass** (next):
+- (a) the eyes' targets as 2 layer arrays (colour, depth, the outline mask): xr/fun/eye_target.c, gl's
+  graphics/opengl/fun/multiview.c, vulkan's views texture pass (fun/targets.c, its keys in fun/draw.c, dat/_.c)
+- (b) eye_pass.vert and its fragment multiview, sampling the array at the view index: outlines (depth and mask),
+  bloom's mips, the tonemap; render_texture_rgb.frag is shared with the desktop's post, the array reads behind a
+  define (rendering/shd, xr/fun/eye_target.c xr_eye_target_pass)
+- (c) the per eye overlays (vignette, water, fade: xr/fun/eye_post.c, the lids) in that one pass, each view's fov from
+  the RenderEyes block; xr_render_both's per eye loop gone
+- (d) its log: multiview passes counts the post pass too
+
+**Capturing on the headset**: the xr test build installed (`bash bsh/android/build.sh zoxel --debug --tests --xr
+--install`, `--vulkan` for vulkan), the headset muted and its battery checked, then `bash bsh/vr/quest.sh multiview
+0` (post off) or `1` (on): shots in tst/vr/, the app's log in tst/vr/multiview.log, the RMSE of each pose printed;
+it ends asleep. Remove files/control after a crash (`adb shell run-as org.zoxel.xr.debug rm -f files/control`): a
+command left in it is read at the next launch.

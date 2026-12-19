@@ -14,7 +14,7 @@
 static double xr_timing_wait = 0, xr_timing_sim = 0, xr_timing_eyes = 0, xr_timing_images = 0, xr_timing_submit = 0, xr_timing_since = 0, xr_timing_mark = 0;
 static int xr_timing_frames = 0, xr_timing_late = 0;
 static XrTime xr_timing_last_display = 0;
-static uint xr_timing_chunks = 0, xr_timing_elements = 0;     // the draw counters when last logged
+static uint xr_timing_chunks = 0, xr_timing_elements = 0, xr_timing_views = 0;     // the draw counters when last logged
 
 static inline double xr_timing_now() {
     struct timespec t;
@@ -39,12 +39,13 @@ static void xr_timing_frame_end(double eyes_start) {
         const float n = (float) xr_timing_frames;
         const int battery = power_percent();     // apps/fun/power.c: the headset's battery, its drain an hour
         zox_log("[XR] battery [%i%%] drain [%.1f%%/h]", battery, power_drain(battery, now));
-        zox_log("[XR] fps [%.1f] (display %.1f hz) ms: wait [%.2f] sim [%.2f] eyes [%.2f], late frames [%i], of eyes: images [%.2f] submit [%.2f], draws a frame: chunks [%.0f] uis [%.0f]",
+        zox_log("[XR] fps [%.1f] (display %.1f hz) ms: wait [%.2f] sim [%.2f] eyes [%.2f], late frames [%i], of eyes: images [%.2f] submit [%.2f], draws a frame: chunks [%.0f] uis [%.0f], multiview passes [%.2f] (1: both eyes in one pass)",
             n / (now - xr_timing_since), period > 0 ? 1e9 / (double) period : 0,
             1000 * xr_timing_wait / n, 1000 * xr_timing_sim / n, 1000 * xr_timing_eyes / n, xr_timing_late, 1000 * xr_timing_images / n, 1000 * xr_timing_submit / n,
-            (zox_drawn_chunks - xr_timing_chunks) / n, (zox_drawn_elements3 - xr_timing_elements) / n);
+            (zox_drawn_chunks - xr_timing_chunks) / n, (zox_drawn_elements3 - xr_timing_elements) / n, (xr_views_drawn - xr_timing_views) / n);
         xr_timing_chunks = zox_drawn_chunks;
         xr_timing_elements = zox_drawn_elements3;
+        xr_timing_views = xr_views_drawn;
         xr_timing_wait = xr_timing_sim = xr_timing_eyes = xr_timing_images = xr_timing_submit = 0;
         xr_timing_frames = xr_timing_late = 0;
         xr_timing_since = now;
@@ -244,11 +245,13 @@ static byte xr_openxr_eye_begin(ecs* world, byte i) {
         zox_loge("[XR] xr_graphics_eye_begin failed");
         return 0;
     }
+    xr_eye_alone_layer = xr_graphics_eye_layer(i);  // its overlays kept on its layer
     return 1;
 }
 
 static void xr_openxr_eye_end(ecs* world, byte i) {
     (void) world;
+    xr_eye_alone_layer = 2;
     const double start = xr_timing_now();
     xr_graphics_eye_end(i);
     xr_timing_images += xr_timing_now() - start;
@@ -282,4 +285,5 @@ const xr_runtime xr_openxr_runtime = {
     .eye_end = xr_openxr_eye_end,
     .frame_end = xr_openxr_frame_end,
     .flip_y = xr_graphics_flip_y,
+    .eyes_alone = xr_graphics_eyes_alone,
 };

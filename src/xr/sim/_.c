@@ -309,6 +309,7 @@ const xr_runtime xr_sim_runtime = {
     .eye_end = xr_sim_eye_end,
     .frame_end = xr_sim_frame_end,
     .flip_y = 0,
+    .eyes_alone = 1,
 };
 
 // XR plays by its controllers: the keyboard, mouse and touchscreen never switch the device mode (DeviceFeeder), on

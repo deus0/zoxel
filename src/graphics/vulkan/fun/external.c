@@ -190,6 +190,25 @@ void vulkan_bind_external_target(uint id) {
     vulkan_external_pass(target->framebuffer, target->views ? vk_pass_views : vk_pass_external, target->views);
 }
 
+// a views target bound at a layer alone, what's in it kept: a headset's eyes each drawn alone into the one image
+//  (src/xr/openxr/vulkan.c)
+void vulkan_bind_external_layer(uint id, byte layer) {
+    if (!id || id > vk_external_targets_count || layer > 1 || !vulkan_frame_begin()) {
+        return;
+    }
+    const vk_external_target* target = &vk_external_targets[id - 1];
+    if (!target->views) {
+        return;
+    }
+    vkCmdEndRenderPass(vk_contexts[0].commands);
+    vk_fbo_bound = 0;
+    vk_target_texture = 0;
+    vk_target_external = 1;
+    vk_external_bound = id;
+    vk_target_extent = target->extent;
+    vulkan_external_pass(target->layers[layer], vk_pass_external_load, 0);
+}
+
 // a views target's layer alone (an eye's overlays), or both again (layer 2): its pass carried on
 void zox_gpu_views_layer(byte layer) {
     const vk_external_target* target = vk_external_bound ? &vk_external_targets[vk_external_bound - 1] : NULL;

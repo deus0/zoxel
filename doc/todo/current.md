@@ -13,11 +13,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 8. [ ] [xr] one game window open at a time: taskbar_close_others already closes the rest (tst xr_one_window
        passes); check on the headset which path opened two (the direct ActiveState writes only sync toggles)
 12. [ ] [xr] the black screen seen once on the headset: reproduce, or close it if it doesn't come back
-13. [ ] [xr] multiview in one pass with post processing on, both backends: the eyes drawn once into a 2 layer target,
+13. [ ] [xr] multiview in one pass with post processing on, both backends (doc/plans/multiview.md, its handoff): the eyes drawn once into a 2 layer target,
         the post pass (outlines, bloom, tonemap, the eye overlays) once with multiview, no per eye loop; checked on the
         colour cubes fixture (no realm: per eye against both, post on and off, the path taken logged), the game after
-14. [ ] [xr] GL multiview on the Quest: the same realm's per eye and multiview compared in run (a huge blocks scare
-        was another random realm)
 
 
 ## 3. Test fixes

@@ -33,6 +33,8 @@ typedef struct {
     void (*eye_end)(ecs* world, byte eye);
     void (*frame_end)(ecs* world);
     byte flip_y;                                    // its images read top down (a headset's swapchains)
+    byte eyes_alone;    // multiview on, an eye can still be drawn alone (xr_views_per_eye): not a gl headset's (its
+                        //  programs draw 2 views, the eyes one image, so an eye's layer can't be drawn alone)
 } xr_runtime;
 
 byte xr_views_per_eye = 0;  // multiview on, each eye drawn alone anyway (tst xr_multiview's reference)
@@ -138,8 +140,15 @@ static inline byte xr_direct_flip_y(const xr_runtime* runtime) {
     return runtime->flip_y != (render_backend == zox_render_backend_vulkan);
 }
 
-static void xr_render_both(ecs* world, const xr_runtime* runtime, const xr_eye_view eyes[2], float4x4 body, byte targets) {
-    if (targets) {
+// - per_eye: multiview's reference (xr_views_per_eye), each eye drawn alone into its target
+static void xr_render_both(ecs* world, const xr_runtime* runtime, const xr_eye_view eyes[2], float4x4 body, byte targets,
+    byte per_eye)
+{
+    if (targets && per_eye) {
+        for (byte i = 0; i < 2; i++) {
+            xr_eye_target_draw(world, i, eyes, body);
+        }
+    } else if (targets) {
         xr_eye_targets_draw(world, eyes, body);
     }
     if (!runtime->eye_begin(world, xr_eyes_both)) {
@@ -167,9 +176,7 @@ static void xr_render_one(ecs* world, const xr_runtime* runtime, byte i, const x
         return;
     }
     if (targets) {
-        zox_gpu_views_layer(0);     // multiview, each eye alone: its layer 0 shown (a single view program)
         xr_eye_target_pass(world, i, eye, runtime->flip_y);
-        zox_gpu_views_layer(2);
     } else {
         xr_render_eye(world, eye->matrix, eye->fov, body, eye->viewport_position, eye->viewport_size, xr_direct_flip_y(runtime));
     }
@@ -201,11 +208,13 @@ void xr_render_system(iter* it) {
         const float4x4 body = xr_view_body;
         // the eyes' targets while outlines, bloom, a tonemap or hdr is on (fun/eye_target.c): drawn into first, each
         //  eye's image then given its pass
-        const byte targets = xr_eye_targets_update(world, eyes);
-        const byte both = zox_gpu_multiview && !xr_views_per_eye;
-        // both eyes in one pass (multiview, doc/plans/multiview.md), else each eye alone
+        //  - multiview: both eyes in one pass (doc/plans/multiview.md); its reference (xr_views_per_eye) each eye
+        //    alone, into its layer (the runtime's eyes_alone), else into its target (made for it)
+        const byte per_eye = zox_gpu_multiview && xr_views_per_eye;
+        const byte targets = xr_eye_targets_update(world, eyes, per_eye && !runtime->eyes_alone);
+        const byte both = zox_gpu_multiview && (targets || !per_eye);
         if (both) {
-            xr_render_both(world, runtime, eyes, body, targets);
+            xr_render_both(world, runtime, eyes, body, targets, per_eye);
         }
         for (byte i = 0; i < 2 && !both; i++) {
             xr_render_one(world, runtime, i, eyes, body, targets);

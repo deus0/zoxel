@@ -4,6 +4,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-19
+- [x] [xr] multiview checked on the Quest, post processing off: both eyes in one pass match each eye alone on Vulkan
+  (RMSE 0.002-0.006) and GL (0.010-0.021, a 25 degree turn 0.21); the per eye capture's crash fixed; the fps log
+  counts multiview passes a frame (1: both eyes in one); the GL huge blocks were another random realm
 - [x] [all] 33, duplicates: src scanned for same bodies (names aside); sprinkle's xorshift is maths' noise_rand,
   xr's two stick readers one; the rest alike in shape only (component lists, gpu link destroys), kept
 - [x] [xr] labels and every 3D ui gone on Vulkan with post processing off: the eye's flipped projection wound

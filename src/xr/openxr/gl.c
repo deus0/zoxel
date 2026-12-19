@@ -5,6 +5,7 @@
 //  - drawn y flipped (the images are read top down), so the triangles wind clockwise while an eye draws
 #define xr_graphics_extension XR_KHR_OPENGL_ES_ENABLE_EXTENSION_NAME
 #define xr_graphics_flip_y 1
+#define xr_graphics_eyes_alone 0  // multiview on, an eye isn't drawn alone (xr_runtime.eyes_alone)
 static EGLDisplay egl_display = EGL_NO_DISPLAY;
 static EGLConfig egl_config = NULL;
 static EGLContext egl_context = EGL_NO_CONTEXT;
@@ -268,6 +269,12 @@ static int xr_gl_views_bind() {
 
 static int xr_graphics_eye_begin(byte i) {
     return i == xr_eyes_both ? xr_gl_views_bind() : xr_gl_eye_bind(i);
+}
+
+// the layer an eye alone is bound at (fun/eye_render.c xr_eye_alone_layer): gl's eyes are never bound at a layer
+static inline byte xr_graphics_eye_layer(byte i) {
+    (void) i;
+    return 2;
 }
 
 // a requested screenshot (tests: zox_screenshot_request) from the left eye's image, its rows flipped back (it's drawn y

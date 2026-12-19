@@ -67,6 +67,17 @@ static void xr_eye_lids(float2 position, float2 size, float4 fov, float closure,
     }
 }
 
+// multiview, an eye drawn alone: its layer of the views target, or 2 for both (gl's programs draw 2 views: the eye into
+//  both layers, its overlays into layer 0, which is shown); a headset's vulkan eyes are each bound at their own layer
+//  (openxr/vulkan.c), their overlays kept there
+byte xr_eye_alone_layer = 2;
+uint xr_views_drawn = 0;    // both eyes drawn in one pass (xr_render_views), counted: a headset's fps log says if it ran
+
+// an eye's overlays into its layer (i of count), or every layer again (2)
+static inline void xr_eye_layer(byte count, byte i) {
+    zox_gpu_views_layer(count == 1 && xr_eye_alone_layer < 2 ? xr_eye_alone_layer : i);
+}
+
 // the 3D uis: those in the world depth tested against it (name labels behind walls), then the player's own over it
 //  (its menus, tooltips, actionbar: canvas3_over_world), sorted among themselves, the hand rays on them over them
 static void xr_eye_uis(ecs* world, entity system, float2 viewport_position, float2 viewport_size, const float4* fovs,
@@ -76,10 +87,10 @@ static void xr_eye_uis(ecs* world, entity system, float2 viewport_position, floa
     ecs_run(world, system, 0, NULL);
     // the lids over the world's uis (a label behind a wall showed on them, tst xr_ui_over), under the player's
     for (byte i = 0; i < count && closure > 0; i++) {
-        zox_gpu_views_layer(i);     // multiview: the eye's layer alone, else nothing
+        xr_eye_layer(count, i);     // multiview: the eye's layer alone, else nothing
         xr_eye_lids(viewport_position, viewport_size, fovs[i], closure, flip_y);
     }
-    zox_gpu_views_layer(2);
+    xr_eye_layer(count, 2);
     zox_gpu_clear_depth_rect(viewport_position, viewport_size);
     canvas3_pass = 2;
     ecs_run(world, system, 0, NULL);
@@ -163,10 +174,10 @@ static void xr_eye_draw(ecs* world, const float4* fovs, byte count, float closur
     }
     if (!shut && xr_eye_post_shows(world)) {
         for (byte i = 0; i < count; i++) {
-            zox_gpu_views_layer(i);     // multiview: the eye's layer alone (its programs draw one view), else nothing
+            xr_eye_layer(count, i);     // multiview: the eye's layer alone (its programs draw one view), else nothing
             xr_eye_post(world, fovs[i], flip_y);    // the world's post processing (eye_post.c)
         }
-        zox_gpu_views_layer(2);
+        xr_eye_layer(count, 2);
     }
     element3_brightness = shut ? huds3_label_fade : 1;
     xr_eye_systems(world, 1, viewport_position, viewport_size, fovs, count, closure, flip_y);
@@ -218,6 +229,7 @@ void xr_render_views(ecs* world, const xr_eye_view eyes[2], float4x4 body, byte 
     const float4x4 behind = float4x4_multiply(float4x4_position((float3) { 0, 0, float3_distance(left, right) }), head);
     render_cull_matrix = float4x4_multiply(float4x4_inverse(float4x4_multiply(behind, body)), xr_eye_projection(both, flip_y));
     render_views = 1;
+    xr_views_drawn++;
     const float4 fovs[2] = { a, b };
     xr_eye_draw(world, fovs, 2, closure, float2_zero, size, flip_y);
     render_views = 0;

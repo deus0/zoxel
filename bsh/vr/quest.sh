@@ -8,9 +8,12 @@
 #   bash bsh/vr/quest.sh orient        which way up the view's drawn: red and blue cubes (control's cubes) shot with post
 #                                      processing on then off, red above blue in each eye or it fails (a flip, a new headset)
 #   bash bsh/vr/quest.sh sleep         back to normal: the sensor its own again, the app stopped, the test props cleared
-#   bash bsh/vr/quest.sh multiview     at three scripted head turns (the control pipe's head), the world held still
-#                                      (time off), shot drawn each eye alone then both in one pass (views eyes|both):
-#                                      the two match (RMSE near 0, screenshots in tst/vr/) if multiview's right
+#   bash bsh/vr/quest.sh multiview [post]  at three scripted head turns (the control pipe's head), the world held
+#                                      still (time off), shot drawn each eye alone then both in one pass (views
+#                                      eyes|both): the two match (RMSE near 0, screenshots in tst/vr/) if multiview's
+#                                      right; post 0|1 sets Post Processing first (1: through the eyes' targets); the
+#                                      app's log (tst/vr/multiview.log) must say multiview passes [1.00] while both
+#                                      draw, or the multiview pass didn't run (gl: --opengl build, vulkan: --vulkan)
 # Needs the xr test build installed (bash bsh/android/build.sh zoxel --debug --tests --vulkan --xr --install).
 # Watch the battery (doc/howto/playtest.md): it prints its level each time.
 set -uo pipefail
@@ -46,8 +49,12 @@ capture() {
     adb shell setprop debug.zoxel.multiview 1
     adb shell setprop debug.zoxel.mute 1     # the app silent (--mute), not only the headset's volume
     adb shell am force-stop $pkg
+    adb logcat -c
     adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 > /dev/null
-    sleep 70
+    sleep 3
+    timeout 150 adb logcat --pid="$(adb shell pidof $pkg)" > "$out/multiview.log" 2>&1 &
+    sleep 67
+    [[ -n $1 ]] && control "setting Post Processing $1" && sleep 3
     for turn in "0 0" "25 0" "0 -20"; do
         control "time on"
         control "head $turn"
@@ -61,7 +68,12 @@ capture() {
         sleep 2
         adb exec-out screencap -p > "$out/both_${turn// /_}.png"
     done
+    # the shots are the system's view, not the app's, if it stopped (each eye alone crashed vulkan's multiview)
+    if ! adb shell pidof $pkg > /dev/null; then
+        echo "!! the app stopped during the shots: they're not its view"
+    fi
     adb shell am force-stop $pkg
+    wait
 }
 
 rmse() { magick compare -metric RMSE "$1" "$2" null: 2>&1 | sed 's/.*(\(.*\))/\1/'; }
@@ -69,12 +81,15 @@ rmse() { magick compare -metric RMSE "$1" "$2" null: 2>&1 | sed 's/.*(\(.*\))/\1
 multiview() {
     mkdir -p $out
     rm -f $out/eyes_*.png $out/both_*.png
-    capture
+    capture "${1:-}"
     for f in $out/eyes_*.png $out/both_*.png; do magick "$f" -resize 25% "$f"; done
+    # the fps log's multiview passes a frame (openxr/runtime.c): 1 while both eyes are drawn in one pass
+    echo "multiview passes a frame, as logged: $(grep -o 'multiview passes \[[0-9.]*\]' $out/multiview.log | sort | uniq -c | tr '\n' ' ')"
     for turn in 0_0 25_0 0_-20; do
         echo "head $turn: each eye alone against both in one pass [$(rmse $out/eyes_$turn.png $out/both_$turn.png)]"
     done
     echo "each eye alone, head 0 against 25: [$(rmse $out/eyes_0_0.png $out/eyes_25_0.png)] (a turn, for scale)"
+    echo "both in one pass, head 0 against 25: [$(rmse $out/both_0_0.png $out/both_25_0.png)] (near 0: the view didn't turn)"
 }
 
 # a scripted play: each line of a file a control command (or "wait N"), a screenshot after each (tst/vr/play_N.png)
@@ -132,7 +147,7 @@ orient() {
 case ${1:-} in
     wake) wake ;;
     sleep) sleep_quest ;;
-    multiview) trap sleep_quest EXIT; wake; multiview ;;
+    multiview) trap sleep_quest EXIT; wake; multiview "${2:-}" ;;
     orient) trap sleep_quest EXIT; wake && orient ;;
     play)
         if [[ $# != 2 || ! -f $2 || ! -r $2 ]]; then

@@ -69,8 +69,10 @@ static void xr_eye_target_make(xr_eye_target* target, int2 size) {
 }
 
 // each frame before the eyes draw: made while wanted, freed when not; returns whether they're drawn into
-byte xr_eye_targets_update(ecs* world, const xr_eye_view eyes[2]) {
-    if (!xr_eye_targets_wanted(world)) {
+//  - force: made with no post processing (each eye alone as multiview's reference, on a runtime that can't draw an
+//    eye's layer alone: gl's eyes drawn into their targets, its pass then a copy)
+byte xr_eye_targets_update(ecs* world, const xr_eye_view eyes[2], byte force) {
+    if (!(force ? xr_eye_pass_program(world) != 0 : xr_eye_targets_wanted(world))) {
         if (xr_eye_targets[0].fbo) {
             xr_eye_targets_free();
         }
