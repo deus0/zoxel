@@ -9,11 +9,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
           save notifier tripped it, 2026-12-19)
     - [ ] [android] render_smoke crashes (SIGSEGV in glDrawElements from basic3_render_system) on the emulator's GL ES,
           no compute ("opengl compute is not supported"); new in 186869ebb (CI 50423356051), passed at 2f6e95304
-    - [ ] [lights] a segfault in flood_light (light_flood_system, a worker thread) while the player spawns, once in
-          perf_place --release (2026-12-19)
     - [ ] [realms] a new player's town is picked with the main thread's zox_rand (town_placer.c): npcs' draws shift it,
           the town changes run to run; pick it from the realm's seed by role (seed_of)
-    - [ ] [actions] guard_pitch: looking level the hand is out of view (new in 186869ebb)
 
 ## 2. XR wrap up
 5. [ ] [xr] blank icons (tabs, stats, items, action bar) and the game menu's empty 7th tab: checked again on the Quest
@@ -45,9 +42,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 36. [ ] [blocks] new solid blocks, one at a time (Moss), a file each in gam/zoxel/blocks/ins (doc/patterns/blocks.md),
         colours from the realm theme: gravel, clay, ice (a block friction property in the blocks module, physics
         reads the block underfoot: slippery), mossy stone
-39. [ ] [bones] jump and run: a crouch before takeoff (~0.1s), bent arms, a longer landing dip (in work); run, fall
-        and the air tuck done
-
 ## 6. Plans and audits
 27. [ ] [ecs] a phase and pipeline audit: every phase's systems, its merges (main thread systems between multi
         threaded ones), what each phase is for; fewer phases and merges, the pipeline_syncs limit back down (14 for
