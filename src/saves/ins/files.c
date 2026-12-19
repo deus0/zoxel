@@ -46,7 +46,7 @@ static void discover_asset_files(ecs* world, entity manager) {
     for (size_t i = 0; i < types_found->size; i++) {
         const entity type = types_found->data[i];
         if (zox_has(type, FileUseRaw)) {
-            spawn_files_of_type(world, manager, type, raw_path ? raw_path : "../../raw");
+            spawn_files_of_type(world, manager, type, raw_path ? raw_path : zox_repo_raw());
             continue;
         }
         spawn_files_of_type(world, manager, type, resources_path);

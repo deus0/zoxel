@@ -395,3 +395,38 @@ byte initialize_pathing_native(
     zox_loge("Resources Path cannot open.");
     return EXIT_FAILURE;
 }
+
+#ifndef zox_windows
+char* realpath(const char* path, char* resolved);  // posix: stdlib.h declares it only with _DEFAULT_SOURCE
+#endif
+
+// the repo's folder from a dev build, wherever it sits (bin/<build>/, tst/bin/<build>/): its res links the repo's res
+//  - "../.." without a linked res (a package: no raw or src beside it anyway)
+const char* zox_repo_dir() {
+    static char repo[1024];
+    if (repo[0]) {
+        return repo;
+    }
+#ifdef zox_windows
+    const char* res = _fullpath(NULL, "res", 0);
+#else
+    char* res = realpath("res", NULL);
+#endif
+    const char* slash = res ? strrchr(res, char_slash) : NULL;
+    if (slash && !strcmp(slash + 1, "res") && slash - res < (int) sizeof(repo)) {
+        snprintf(repo, sizeof(repo), "%.*s", (int) (slash - res), res);
+    } else {
+        snprintf(repo, sizeof(repo), "../..");
+    }
+    free((void*) res);
+    return repo;
+}
+
+// the repo's raw folder (fonts, sources beside res)
+const char* zox_repo_raw() {
+    static char raw[1024];
+    if (!raw[0]) {
+        snprintf(raw, sizeof(raw), "%s/raw", zox_repo_dir());
+    }
+    return raw;
+}

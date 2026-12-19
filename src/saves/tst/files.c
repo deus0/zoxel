@@ -13,7 +13,9 @@ const char* zox_tst_dir() {
         return android_dir;
     }
 #endif
-    return "../../tst";
+    static char repo_tst[1024];
+    snprintf(repo_tst, sizeof(repo_tst), "%s/tst", zox_repo_dir());
+    return repo_tst;
 }
 
 // a path in the tst folder, i.e. zox_tst_path("screenshot.bmp") (tst/<module>/<test>/screenshot.bmp) or "views/a.bmp"

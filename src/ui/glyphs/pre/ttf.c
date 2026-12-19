@@ -65,8 +65,8 @@ entity spawn_ttf_path_as_font_style(ecs *world, entity prefab, const FT_Library 
 }
 
 entity spawn_ttf_from_file(ecs *world, entity prefab, const FT_Library *library, const char *load_path) {
-    // raw files sit beside res in the repo, the binary runs from bin/<build>/
-    const char* raw_directory = raw_path ? raw_path : "../../raw";
+    // raw files sit beside res in the repo
+    const char* raw_directory = raw_path ? raw_path : zox_repo_raw();
     char* load_directory = concat_file_path(raw_directory, directory_fonts);
     char* load_directory_slash = concat_file_path(load_directory, character_slash);
     char* font_ttf = concat_file_path(load_directory_slash, load_path);

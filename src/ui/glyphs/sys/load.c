@@ -7,7 +7,7 @@ void font_file_load_system(iter* it) {
 #ifdef zox_lib_ttf
         FT_Library library;
         if (!FT_Init_FreeType(&library)) {
-            const char* raw_directory = raw_path ? raw_path : "../../raw";
+            const char* raw_directory = raw_path ? raw_path : zox_repo_raw();
             char* directory = concat_file_path(raw_directory, directory_fonts);
             char* slash = concat_file_path(directory, character_slash);
             char* path = concat_file_path(slash, default_font_ttf);

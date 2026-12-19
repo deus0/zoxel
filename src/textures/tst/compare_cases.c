@@ -47,6 +47,6 @@ static int2 zox_tst_tex_image_size(const ZoxTstTextureCase* c) {
 
 static char* zox_tst_tex_ref_path(const ZoxTstTextureCase* c) {
     char* path = malloc(256);
-    snprintf(path, 256, "../../src/textures/tst/ref/%s.bmp", c->name);  // from bin/<build>/, as tests run
+    snprintf(path, 256, "%s/src/textures/tst/ref/%s.bmp", zox_repo_dir(), c->name);
     return path;
 }
