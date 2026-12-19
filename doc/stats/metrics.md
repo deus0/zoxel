@@ -1,7 +1,9 @@
 # Metrics
 
 Measured numbers, newest first: rendering speed per backend and how alike the backends draw. Add a section a run
-(its date, commit, machine and settings) rather than editing old ones, so changes show over time.
+(its date, commit, machine and settings) rather than editing old ones, so changes show over time. Each section's
+exact bash command goes above its numbers (env, build and run lines, copied as run): a later run repeats it and
+the doc files diff.
 
 ## How to measure
 

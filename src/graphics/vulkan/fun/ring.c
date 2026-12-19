@@ -34,10 +34,9 @@ void vulkan_frame_wait() {
     if (vk_frame_waited) {
         return;
     }
-#ifdef zox_tests
     const double fence_begin = get_time_ms();
-#endif
     vulkan_submits_wait();
+    zox_gpu_waited("frame fences", fence_begin);
 #ifdef zox_tests
     const double fence_ms = get_time_ms() - fence_begin;
     zox_tst_vulkan_fence_stats.count++;

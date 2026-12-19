@@ -9,7 +9,7 @@ the one before:
 
 | Phase | What runs there |
 |---|---|
-| `zoxp_dbg_begin` | debug, start of the frame |
+| `zoxp_dbg_begin` | debug, start of the frame (the profiler's, wrapped round the rest: src/_/profile/dat/phases.c) |
 | `zoxp_begin` | the frame begun: sdl events, the xr frame |
 | `zoxp_spawn` | spawning: characters, ui, chunks' npcs, stats (`zoxp_inputs_extract` too), main thread |
 | `zoxp_gpu_upload` | meshes and textures to the gpu, main thread |

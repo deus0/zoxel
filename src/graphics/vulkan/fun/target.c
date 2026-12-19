@@ -327,7 +327,9 @@ byte vulkan_create_target() {
 
 // after a resize, or when the swapchain says it's out of date
 byte vulkan_recreate_target() {
+    const double wait_begin = get_time_ms();
     vkDeviceWaitIdle(vk_device);
+    zox_gpu_waited("target recreated", wait_begin);
     vk_serial_done = vk_serial_submitted;
     vulkan_dispose_framebuffers();
     vk_resized = 0;

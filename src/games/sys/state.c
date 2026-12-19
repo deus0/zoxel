@@ -90,6 +90,9 @@ void game_state_system(iter* it) {
         wait->value = zox_game_state_wait;
         time->value = zox_current_time;
         zox_add(e, Dirty);    // observers react to the new state
+        // --profile's phases: each one reported when it ends (bsh/tools/profile.sh)
+        zox_profile_set_game_phase(world, new_state >= zox_game_load_start && new_state <= zox_game_load_end ? "loading" :
+            new_state == zox_game_state_playing ? "playing" : new_state <= zox_game_boot ? "menu" : "other");
         // Start Loading Realm after faded
         if (state->value == zox_game_boot) {
             target->value = zox_game_none;

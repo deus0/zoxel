@@ -133,7 +133,9 @@ static inline void zox_gpu_dispose_program(guint id) {
         return;
     }
     // rare (gpu restores): waits rather than keeping its pipelines until the frames reading them are done
+    const double wait_begin = get_time_ms();
     vkDeviceWaitIdle(vk_device);
+    zox_gpu_waited("program disposed", wait_begin);
     vk_serial_done = vk_serial_submitted;
     for (int i = 0; i < program->pipelines_count; i++) {
         vkDestroyPipeline(vk_device, program->pipelines[i].pipeline, NULL);

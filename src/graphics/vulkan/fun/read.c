@@ -52,7 +52,9 @@ static inline byte* zox_gpu_read_screen(int2 size) {
     vkCmdPipelineBarrier(commands, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
         0, 0, NULL, 0, NULL, 1, &barrier);
     const VkFence fence = vulkan_submit(0);
+    const double wait_begin = get_time_ms();
     vkWaitForFences(vk_device, 1, &fence, VK_TRUE, UINT64_MAX);
+    zox_gpu_waited("pixels readback", wait_begin);
     vk_serial_done = vk_serial_submitted;
     byte* rgb = malloc((size_t) size.x * size.y * 3);
     const byte* rgba = NULL;

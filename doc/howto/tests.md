@@ -83,6 +83,23 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 - **Antithesis at the small size**: break the drawing (a black shader, no mesh) and see the check fail at that window,
   a check at 64x64 must still tell a drawn frame from an empty one.
 
+## Software or the GPU
+
+- `bsh/tst.sh` renders in software by default: llvmpipe (GL), lavapipe (Vulkan), offscreen, no GPU or display needed,
+  at `--tst-timescale 2`. Its times are software times: GPU meshing's compute and every pixel run on the CPU, so a
+  perf number from it isn't the game's (a 1280x720 window there cost a terrain load 60%).
+- The real GPU with no display (a headset on the cable, the screen off): a Vulkan build, `SDL_VIDEODRIVER=offscreen`
+  and no lavapipe override; the log's first lines say `vulkan device [AMD Radeon 780M Graphics (RADV PHOENIX)]`.
+  A test, straight from its build (`zox_extra_dflags="-Dzox_tests"`, doc/stats/metrics.md's perf_vk):
+
+      cd bin/perf_vk && zox_tst_seed=666 SDL_VIDEODRIVER=offscreen stdbuf -oL -eL \
+          ./perf_vk.bin --tst perf_terrain --stress --far 8 --vertical 3 --gpu_meshing --novsync --mute
+
+  The game: `bash bsh/tool.sh profile` (doc/howto/profiling.md).
+- What gets in the way: a sandboxed shell hides /dev/dri (Vulkan falls back to lavapipe, GL can't start: run outside
+  it); GL offscreen on the GPU hangs at its EGL device (use Vulkan); `bsh/tst.sh --gpu` wants a display (SDL finds
+  none with the screen off); a game killed by `timeout` loses its buffered logs (`stdbuf -oL -eL`).
+
 ## When a world is needed
 
 - The least it needs: a void, an air chunk, the menus' camera ([onboarding.md](onboarding.md), Small and fast).

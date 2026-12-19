@@ -25,6 +25,17 @@ double zox_tst_perf_terrain_last[6];
 static const char* zox_tst_perf_terrain_kinds[6] = { "queued", "generating", "sides", "meshes", "lights", "swaps" };
 
 // settled: nothing busy for 3 frames in a row
+// what held a load or step up: when each kind of work last ran, into it
+static inline void zox_tst_perf_terrain_held(char* held, int size) {
+    int length = 0;
+    for (byte k = 0; k < 6 && length < size; k++) {
+        length += snprintf(held + length, size - length, " %s [%.2fs]", zox_tst_perf_terrain_kinds[k],
+            zox_tst_perf_terrain_last[k]);
+    }
+}
+
+double zox_tst_perf_terrain_loaded = 0;    // when the terrain's Loading went (its load screen), into the load
+
 static inline byte zox_tst_perf_terrain_settle(ecs* world, entity terrain) {
     // the walk over every chunk is the test's time, not the game's: left out of the frame times
     const double busy_start = get_time_ms();
@@ -74,21 +85,32 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
         zox_tst_frames_begin(&zox_tst_perf_terrain_frames);
         zox_tst_perf_terrain_time = now;
         zox_tst_perf_terrain_stage = 1;
+        zox_profile_set_phase(world, "load");     // --profile: a report a stage (bsh/tools/profile.sh)
         return 0;
     }
     zox_tst_frames_tick(&zox_tst_perf_terrain_frames);
     if (zox_tst_perf_terrain_stage == 1) {
         zox_tst_waiting = "the terrain to load: generated, lit, meshed";
         // a frame or two before the streamer's first stream
+        // the load screen's end: what's after it (far lods meshed and swapped in) profiled apart, "load tail"
+        if (!zox_tst_perf_terrain_loaded && !zox_has(terrain, Loading)) {
+            zox_tst_perf_terrain_loaded = (now - zox_tst_perf_terrain_time) / 1000.0;
+            zox_profile_set_phase(world, "load tail");
+        }
         if (now - zox_tst_perf_terrain_time < 100 || !zox_tst_perf_terrain_settle(world, terrain)) {
             return 0;
         }
+        char held[256];
+        zox_tst_perf_terrain_held(held, sizeof(held));
         zox_log("[tst] [metric] perf_terrain load: settled in [%.3fs]", (now - zox_tst_perf_terrain_time) / 1000.0);
+        zox_log("[tst] [metric] perf_terrain load: its load screen ended at [%.2fs], last busy:%s",
+            zox_tst_perf_terrain_loaded, held);
         zox_tst_perf("load", (now - zox_tst_perf_terrain_time) / 1000.0, "s");
         zox_tst_frames_log(&zox_tst_perf_terrain_frames, "perf_terrain load");
         zox_tst_frames_begin(&zox_tst_perf_terrain_frames);
         zox_tst_perf_terrain_time = now;
         zox_tst_perf_terrain_stage = 2;
+        zox_profile_set_phase(world, "idle");
         return 0;
     }
     if (zox_tst_perf_terrain_stage == 2) {
@@ -104,6 +126,7 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("perf_terrain.bmp"));
 #endif
         zox_tst_perf_terrain_stage = 3;
+        zox_profile_set_phase(world, "screenshot");
         return 0;
     }
     if (zox_tst_perf_terrain_stage == 3) {
@@ -113,6 +136,7 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
         }
         zox_tst_frames_begin(&zox_tst_perf_terrain_frames);
         zox_tst_perf_terrain_stage = 4;
+        zox_profile_set_phase(world, "stream");
         zox_tst_perf_terrain_step = -1;
         return 0;
     }
@@ -127,11 +151,7 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
         }
         // what held the step up: when each kind of work last ran
         char held[256];
-        int length = 0;
-        for (byte k = 0; k < 6; k++) {
-            length += snprintf(held + length, sizeof(held) - length, " %s [%.2fs]", zox_tst_perf_terrain_kinds[k],
-                zox_tst_perf_terrain_last[k]);
-        }
+        zox_tst_perf_terrain_held(held, sizeof(held));
         zox_log("[tst] [metric] perf_terrain stream step [%i] settled in [%.3fs], last busy:%s", zox_tst_perf_terrain_step,
             elapsed, held);
         zox_tst_perf_terrain_steps_total += elapsed;

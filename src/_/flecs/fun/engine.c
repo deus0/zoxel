@@ -7,6 +7,8 @@ void update_ecs_web() {
 
 #include "sampler.c"
 
+void zox_profile_end(ecs* world);   // tst/profile.c
+
 void engine_end() {
     running = 0;
 #ifdef zox_web
@@ -90,6 +92,7 @@ void main_loop(ecs *world) {
     while (running) {
         update_ecs(world);
     }
+    zox_profile_end(world);     // --profile: the last phase's report
     zox_sample_write();
 #endif
 }

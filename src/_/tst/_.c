@@ -21,7 +21,7 @@ static inline void zox_tst_leak_check() { }
 //  - fails fast when its zox_tst_progress value doesn't change for [zox_tst_stall_seconds]
 //  - logs "still waiting" every [zox_tst_heartbeat_seconds]
 
-#include "profile.c"
+
 
 #define zox_tsts_max 1024   // over it, tests were dropped with only a log line (128 was full by 2026-11-13)
 zox_tst zox_tsts[zox_tsts_max];
@@ -276,6 +276,9 @@ void zox_tst_end(const char* reason) {
             zox_tst_checks);
     }
     zox_tst_active = NULL;
+    if (zox_tst_world) {
+        zox_profile_end(zox_tst_world);     // --profile: the last phase's report, _exit skips the engine's
+    }
     // exit now, the result is logged, and app teardown has its own (unrelated) crashes
     fflush(stdout);
     fflush(stderr);
@@ -398,19 +401,17 @@ void zox_tst_start() {
 // Runs the active test and the frame profiler, at the end of each frame
 //  - immediate: a test's checks see their changes straight away
 //  - disabled unless --tst or --profile, so games have no merge for it
-// the frame's start, for the profiler, main thread in the first op (no merge of its own)
-void zox_tst_frame_begin_system(iter* it) {
-    zox_sys_on_begin();
-    (void) it;
-    zox_tst_profile_frame_start = get_time_ms();
-    zox_sys_on_end();
-} zoxd_system(zox_tst_frame_begin_system);
 
 void zox_tst_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world2();
+    const double begin = get_time_ms();
+    zox_profile_update(world);     // first: the frame is the phase's it ran in, before a test moves to the next
+    const double tested = get_time_ms();
     zox_tst_update(world);
-    zox_profile_update(world);
+    // in the next frame's time, reported apart
+    zox_profile_self_ms = tested - begin;
+    zox_profile_test_ms = get_time_ms() - tested;
     zox_sys_on_end();
 } zoxd_system(zox_tst_system);
 
@@ -418,6 +419,9 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
     for (int i = 1; i < count; i++) {
         if (strcmp(args[i], "--profile-ms") == 0 && i + 1 < count) {
             zox_profile_spike_ms = atof(args[i + 1]);
+        }
+        if (strcmp(args[i], "--profile-ids") == 0) {
+            zox_count_ids_begin(world);
         }
         if (strcmp(args[i], "--profile") == 0) {
             zox_profile_spikes = 1;
@@ -444,8 +448,8 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
         }
     }
     if (zox_tst_name || zox_profile_spikes) {
-        ecs_enable(world, ecs_id(zox_tst_system), true);
-        ecs_enable(world, ecs_id(zox_tst_frame_begin_system), true);
+        zox_set_enabled(zox_tst_system, 1);
+        zox_set_enabled(zox_profile_frame_begin_system, 1);
     }
 }
 
@@ -487,7 +491,7 @@ static byte zox_tst_exit_engine_ready(ecs* world) {
 
 void initialize_tst_args(ecs* world) {
     zox_tsts_launch_args(world);
-    static const char* launch_args[] = { "--profile-ms", "--profile", "--tst", "--tst-errors", "--tst-timescale" };
+    static const char* launch_args[] = { "--profile-ms", "--profile-ids", "--profile", "--tst", "--tst-errors", "--tst-timescale" };
     spawn_launch_args(world, zox_lookup(world, "core"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_on_add(process_launch_tst, [none] args.ArgInvoke);
 }
@@ -507,11 +511,11 @@ void initialize_tst(ecs* world) {
         0
     );
     zox_system_1(
-        zox_tst_frame_begin_system,
+        zox_profile_frame_begin_system,
         zoxp_dbg_begin,
         0
     );
-    ecs_enable(world, ecs_id(zox_tst_system), false);
-    ecs_enable(world, ecs_id(zox_tst_frame_begin_system), false);
+    zox_set_enabled(zox_tst_system, 0);
+    zox_set_enabled(zox_profile_frame_begin_system, 0);
     zox_system_times_ignore = ecs_id(zox_tst_system);
 }

@@ -272,14 +272,18 @@ byte zox_gpu_storage_read_many(const GpuStorageRead* reads, size_t count) {
                     0, 1, &after, 0, NULL, 0, NULL);
             }
             const VkFence fence = vulkan_submit(0);
+            const double wait_begin = get_time_ms();
             ready = vulkan_check(vkWaitForFences(vk_device, 1, &fence, VK_TRUE, UINT64_MAX),
                 "wait for storage readback");
+            zox_gpu_waited("storage readback", wait_begin);
             if (ready) {
                 vk_serial_done = vk_serial_submitted;
             }
         }
     } else if (vk_busy(used)) {
+        const double wait_begin = get_time_ms();
         ready = vulkan_check(vkQueueWaitIdle(vk_queue), "wait for mapped storage");
+        zox_gpu_waited("mapped storage", wait_begin);
         if (ready) {
             vk_serial_done = vk_serial_submitted;
         }

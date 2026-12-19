@@ -366,8 +366,8 @@ static void control_run(ecs* world, entity e, char* line) {
         } else {
             zox_profile_spikes = 1;
             zox_profile_spike_ms = 100000;
-            ecs_enable(world, ecs_id(zox_tst_system), true);
-            ecs_enable(world, ecs_id(zox_tst_frame_begin_system), true);
+            zox_set_enabled(zox_tst_system, 1);
+            zox_set_enabled(zox_profile_frame_begin_system, 1);
         }
     } else if (!strcmp(verb, "hands")) {
         control_xr_hands(world);

@@ -17,6 +17,7 @@
 #include "logs/_.c"
 #include "dat/_.c"
 #include "flecs/_.c"
+#include "profile/_.c"
 #include "types/_.c"
 // Globals
 byte zox_disable_process_skips = 0;
@@ -62,6 +63,7 @@ void initialize_zox(ecs* world) {
 void import_core(ecs* world) {
     zox_module(core);
     initialize_zox(world);
+    initialize_zox_profile(world);
     zox_components_core(world);
     zox_systems_core(world);
     initialize_tst(world);

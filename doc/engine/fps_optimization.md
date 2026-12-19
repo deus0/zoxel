@@ -8,7 +8,7 @@ frames drop well under that. This lists what's known (2026-11-25) and what to do
 - `zox_tst_seed=666 bash bsh/tst.sh perf_terrain --release --gpu` (far 8, terrain alone). Read the stream block's
   1% low and its frames over 11.1ms first, the average last: an average up with the lows flat isn't a win.
 - Add `--profile-ms 11 --profile` to log every frame over 11ms with its slowest systems, and the slowest frames and
-  systems of the stream (src/_/tst/profile.c).
+  systems of the stream (src/_/profile/fun/report.c).
 - `--profile` changes the timings (a profiled sides run settled steps in 0.86s at 201 fps, unprofiled ones 1.8s at
   100): profile to find what's slow, measure without it. Compare unprofiled runs, alternating the two things
   compared, several runs each, the same seed, nothing else running (other sessions' builds, Moss).

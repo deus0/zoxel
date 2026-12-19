@@ -46,8 +46,10 @@ byte vulkan_acquire() {
         vk_image = 0;
         return 1;
     }
+    const double wait_begin = get_time_ms();
     VkResult result = vkAcquireNextImageKHR(vk_device, vk_swapchain, UINT64_MAX, vk_acquired[vk_frame],
         VK_NULL_HANDLE, &vk_image);
+    zox_gpu_waited("acquire", wait_begin);
     if (result == VK_ERROR_OUT_OF_DATE_KHR) {
         vk_resized = 1;
         return 0;
@@ -159,7 +161,9 @@ VkFence vulkan_submit(byte last) {
     vk_submits_used[vk_frame] = vk_submit + 1;
     vk_submit = (vk_submit + 1) % vk_submits_max;
     if (!vk_submit) {
+        const double wait_begin = get_time_ms();
         vulkan_submits_wait();
+        zox_gpu_waited("submits ring full", wait_begin);
     }
     return vk_fences[slot];
 }
@@ -260,7 +264,9 @@ static inline void zox_gpu_clear_depth_rect(float2 position, float2 size) {
 // waits for the gpu to finish all it was given (gl's glFinish)
 static inline void zox_gpu_finish() {
     if (vk_device) {
+        const double wait_begin = get_time_ms();
         vkDeviceWaitIdle(vk_device);
+        zox_gpu_waited("finish", wait_begin);
     }
 }
 

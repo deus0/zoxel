@@ -197,7 +197,9 @@ static inline void zox_gpu_storage_write(guint buffer, size_t offset, size_t siz
 static inline byte zox_gpu_storage_read(guint buffer, size_t offset, size_t size, void* out) {
 #ifndef zox_disable_compute
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, buffer);
+    const double wait_begin = get_time_ms();
     const void* mapped = glMapBufferRange(GL_SHADER_STORAGE_BUFFER, offset, size, GL_MAP_READ_BIT);
+    zox_gpu_waited("storage readback", wait_begin);
     if (mapped) {
         memcpy(out, mapped, size);
         glUnmapBuffer(GL_SHADER_STORAGE_BUFFER);
@@ -247,7 +249,9 @@ static inline void zox_gpu_compute_dispatch(uint groups_x, uint groups_y, uint g
 
 // waits until the gpu finished everything sent so far (timing tests)
 static inline void zox_gpu_finish() {
+    const double wait_begin = get_time_ms();
     glFinish();
+    zox_gpu_waited("finish", wait_begin);
 }
 
 // a fence after everything sent so far: zox_gpu_fence_done says when the gpu passed it, without waiting

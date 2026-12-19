@@ -19,6 +19,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 5. [ ] [tests] render tests' windows: each the smallest its checks need (zox_tst_set_args "--window WxH", app arg
       --window), screenshots 0.73 GB in tst/ (block_vox_graphs, font_glyphs_fill, hdr_bloom, hdr_target, xr_eyes, the
       post processing toggles most); doc/howto/tests.md's render tests section says how
+7. [ ] [tests] tests use their own cameras, the game camera spawns only in a game: one behind a test's view still
+      draws the whole land (perf_terrain drew it twice, zox_tst_views_only only hides its view); perf_terrain uses
+      the game camera till then, back to its own view after
 ## 4. Bugs
 6. [ ] [xr] the options window about 90% of an eye's width on the Quest (62% in the simulator, half to 60% wanted:
       doc/design/ui.md); why the headset's differs
@@ -27,6 +30,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 ## 6. Plans and audits
 8. [ ] [tests] stress tests on fixture blocks (no game data), a stress kind (tst.sh stress), perf_stream_game; then
       the links table rerun quiet and merged if it holds (doc/plans/octrees.md)
+10. [ ] [profile] the fps pass at far 8, 16 (the game's setting) and 24 against 11-20, each profiled
+      (doc/howto/profiling.md)
 9. [ ] [collections] tunk maps on quadtrees, a worktree trial, by node not by sample (doc/plans/tunk_quadtrees.md)
       measured for memory and speed, judged by memory (the nodes smaller); slow algorithms optimised after
 

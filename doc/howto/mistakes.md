@@ -1,5 +1,14 @@
 # Mistakes to avoid
 
+## Profile the systems before searching history, 2026-12-20
+
+A terrain load slowed (16s to 61s). I compared old commits and bisected 353 of them, an hour of builds for a step a
+time, and a commit only says when, not what. Every piece of work here is a named system, so the profiler says what
+at once: time the slow phase's frames (`zox_tst_profile_frame` each frame, `zox_tst_profile_log`, or `--profile` while
+playing), sort the systems by their total, then read the top ones' code and count what they walk a frame (a temporary
+counter: entities visited, queued, ms). Isolate it to a module test if it needs one. History only once the profile
+names a system and its code doesn't explain the change.
+
 ## Collections grow, they don't cap, 2026-12-19
 
 Goal 4's persistence collected entities into fixed arrays: 256 waiting for an ID, 16 gear slots on a body, 2 or 4

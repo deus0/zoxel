@@ -1,9 +1,9 @@
 #pragma once
 
-extern ecs_entity_t zoxp_dbg_begin, zoxp_begin, zoxp_spawn, zoxp_octree_write, zoxp_octree_read;
+extern ecs_entity_t zoxp_begin, zoxp_spawn, zoxp_octree_write, zoxp_octree_read;
 extern ecs_entity_t zoxp_update, zoxp_physics, zoxp_follow, zoxp_locals, zoxp_bodies, zoxp_hierarchy;
 extern ecs_entity_t zoxp_billboards, zoxp_matrices, zoxp_cameras, zoxp_gpu_upload, zoxp_render;
-extern ecs_entity_t zoxp_end, zoxp_cleanup, zoxp_writable, zoxp_dbg_end;
+extern ecs_entity_t zoxp_end, zoxp_cleanup, zoxp_writable;
 
 // aliases, names for what a system does
 #define zoxp_state zoxp_update
@@ -39,6 +39,11 @@ entity zox_phase_after_internal(
     entity phase = zox_phase(world, name);
     ecs_add_pair(world, phase, EcsDependsOn, after);
     return phase;
+}
+
+// an existing phase put after another (a submodule wrapping the pipeline: profile/dat/phases.c)
+void zox_phase_depend(ecs* world, entity phase, entity after) {
+    ecs_add_pair(world, phase, EcsDependsOn, after);
 }
 
 #define zox_phase_after(T, phase)\
@@ -80,7 +85,6 @@ entity zox_phase_barrier(ecs* world, const char* name, entity after) {
 }
 
 // the phases, in order (doc/engine/systems.md)
-entity zoxp_dbg_begin;          // debug, the frame's start
 entity zoxp_begin;              // the frame begun: sdl events, the xr frame
 entity zoxp_spawn;              // main thread: spawning, inputs read
 entity zoxp_gpu_upload;         // main thread: meshes and textures to the gpu
@@ -99,17 +103,11 @@ entity zoxp_render;             // main thread: drawing
 entity zoxp_end;                // main thread: time, the frame presented
 entity zoxp_cleanup;            // states removed, entities destroyed
 entity zoxp_writable;           // immediate: the frame's writable world steps (saves)
-entity zoxp_dbg_end;            // debug, the frame's end
 
 // Custom Phases / Pipeline
 void initialize_zox_phases(ecs* world) {
-    // NOTE: Keep in regular flecs phases for profiler
-#ifdef flecs_profiler
-    zox_phase_after(zoxp_dbg_begin, EcsOnStore);
-#else
-    zoxp_dbg_begin = zox_phase(world, "zoxp_dbg_begin");
-#endif
-    zox_phase_after(zoxp_begin, zoxp_dbg_begin);
+    // the first (the profiler's phases wrap them: profile/dat/phases.c)
+    zoxp_begin = zox_phase(world, "zoxp_begin");
     zox_phase_after(zoxp_spawn, zoxp_begin);
     zox_phase_after(zoxp_gpu_upload, zoxp_spawn);
     zox_phase_after(zoxp_octree_write, zoxp_gpu_upload);
@@ -138,5 +136,4 @@ void initialize_zox_phases(ecs* world) {
     zox_phase_after(zoxp_end, zoxp_render);
     zox_phase_after(zoxp_cleanup, zoxp_end);
     zox_phase_after(zoxp_writable, zoxp_cleanup);
-    zox_phase_after(zoxp_dbg_end, zoxp_writable);
 }

@@ -232,6 +232,8 @@ typedef struct {
 ZoxIdCount zox_id_counts[zox_id_counts_max];
 ZoxIdCount zox_id_totals[zox_id_counts_max];    // the whole run
 byte zox_id_counts_on = 0;
+uint64_t zox_id_count_calls = 0;    // the counting observers' own calls and time: the profiler's, not the game's
+double zox_id_count_ms = 0;
 
 static inline void zox_count_id_in(ZoxIdCount* counts, ecs_iter_t* it) {
     const ecs_id_t id = it->event_id;
@@ -251,8 +253,11 @@ static inline void zox_count_id_in(ZoxIdCount* counts, ecs_iter_t* it) {
 }
 
 static void zox_count_id_event(ecs_iter_t* it) {
+    const double start = zox_observer_now_ms();
     zox_count_id_in(zox_id_counts, it);
     zox_count_id_in(zox_id_totals, it);
+    zox_id_count_calls++;
+    zox_id_count_ms += zox_observer_now_ms() - start;
 }
 
 void zox_count_ids_begin(ecs* world) {
@@ -340,6 +345,19 @@ void zox_count_ids_top(ecs* world, char* out, int size, int top) {
     memset(zox_id_counts, 0, sizeof(zox_id_counts));
 }
 
+// the ids moved most since a copy of the totals (a phase's start)
+void zox_count_ids_since(ecs* world, const ZoxIdCount* since, char* out, int size, int top) {
+    static ZoxIdCount diff[zox_id_counts_max];
+    for (int i = 0; i < zox_id_counts_max; i++) {
+        diff[i] = zox_id_totals[i];
+        if (since[i].id == diff[i].id) {
+            diff[i].adds -= since[i].adds;
+            diff[i].removes -= since[i].removes;
+        }
+    }
+    zox_count_ids_text(world, diff, out, size, top);
+}
+
 // the ids moved most this run
 void zox_count_ids_totals(ecs* world, char* out, int size, int top) {
     static ZoxIdCount copy[zox_id_counts_max];
@@ -355,7 +373,8 @@ void zox_measure_system_times(ecs* world) {
     ecs_measure_system_time(world, 1);
     ecs_measure_frame_time(world, 1);
     zox_time_observers = 1;
-    zox_count_ids_begin(world);
+    // the ids moved most: --profile-ids (two observers on every add and remove, 0.5 to 0.8ms a busy frame of flecs'
+    //  dispatching, so off unless asked: process_arguments_tst)
 }
 
 // Spawns count entities in one go, straight into their table: ids (an IsA pair for a prefab, components,
