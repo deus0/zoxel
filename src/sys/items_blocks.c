@@ -1,3 +1,20 @@
+// a thing of an ore's metal's key, "ore_<rank>_<thing>" (ore_2_coin; its block's item: ore_2): saved inventories
+//  name it by it (saves), not by its name, which is generated (its name's a seed's: a new name list renamed it)
+//  - its rank: the realm's ores in their order, one after another (blocks.c spawns them last, together)
+static inline void ore_thing_key(ecs* world, entity ore, const char* thing, char* key, size_t size) {
+    const entity realm = zox_get_parent(world, ore);
+    int rank = 0;
+    byte found = 0;
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count && !found; i++) {
+            found = it.entities[i] == ore;
+            rank += !found && zox_has(it.entities[i], BlockOre);
+        }
+    }
+    snprintf(key, size, thing ? "ore_%i_%s" : "ore_%i", rank, thing);
+}
+
 void items_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -38,6 +55,11 @@ void items_realm_spawn_system(iter* it) {
                 e,
                 block,
                 dbg_log);
+            if (zox_valid(item) && zox_has(block, BlockOre)) {
+                char key[24];
+                ore_thing_key(world, block, NULL, key, sizeof(key));
+                zox_set_persistent_name(world, item, key);
+            }
             // NOTE: If soil grass, just use last soil item in list (should be before it)
             entity drop_item = item;
             if (zox_has(block, BlockSoilGrass)) {

@@ -66,9 +66,7 @@ byte zox_tst_rebuild_ready(ecs* world) {
         }
         const entity character = zox_tst_player_character(world);
         const entity chest_slot = zox_get_child_by_id(world, character, zox_id(Body));
-        entity slots[8];
-        const uint slots_length = get_equip_slots_in_children(world, chest_slot, zox_id(HatSlot), slots, 8);
-        zox_tst_rebuild_hat_slot = slots_length ? slots[0] : 0;
+        zox_tst_rebuild_hat_slot = get_equip_slot_in_children(world, chest_slot, zox_id(HatSlot));
         zox_tst_rebuild_hat = zox_valid(zox_tst_rebuild_hat_slot) ? zox_get_link(world, zox_tst_rebuild_hat_slot, DataLink) : 0;
         if (!zox_valid(zox_tst_rebuild_hat)) {
             zox_tst_waiting = "the player's hat";

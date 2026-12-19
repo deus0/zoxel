@@ -41,7 +41,9 @@ void spawn_realm_coins(ecs* world, entity realm, uint seed, byte depth) {
         ore_thing_name(world, ores[i], "coin", name, sizeof(name));
         const entity graph = spawn_model_nodegraph_coin(world, realm, zox_getv(ores[i], Color));
         const entity model = spawn_blueprint_models(world, realm, graph, seed + i, name, depth, 1).y;
-        spawn_item_coin(world, realm, name, model, depth, i + 1);
+        char key[48];
+        ore_thing_key(world, ores[i], "coin", key, sizeof(key));
+        zox_set_persistent_name(world, spawn_item_coin(world, realm, name, model, depth, i + 1), key);
     }
 }
 

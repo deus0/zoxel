@@ -40,11 +40,11 @@ void blocks_realm_spawn_system(iter* it) {
         if (state->value != zox_generate_realm_blocks) {
             continue;
         }
-        uint seed_shift = 3690;
-        uint seed_offset = seed_shift * 100; // make sure different to biome seeds
+        // each block's seed its own, from the realm's and its role (seed_of, doc/engine/seeds.md): one added or
+        //  moved changes no other's
         // Bottom of Realm
         {
-            lint block_seed = seed->value + (seed_offset+=seed_shift);
+            lint block_seed = seed_of(seed->value, "obsidian", 0);
             color block_color = realm_color(world, e, (theme_pick) theme_pick_obsidian);
             // color obsidian_color = color_grayscale(rand_range(15, 35));
             // entity e2 = spawn_block_stone(world, e, 226661, "obsidian", obsidian_color);
@@ -65,7 +65,7 @@ void blocks_realm_spawn_system(iter* it) {
         // Crafted Items
         {
             // Bricks for Homes
-            lint block_seed = seed->value + (seed_offset+=seed_shift);
+            lint block_seed = seed_of(seed->value, "bricks", 0);
             color bricks_color = vary_color(realm_color(world, e, (theme_pick) theme_pick_brick), block_seed, 0.3f);
             color cracks_color = realm_color(world, e, (theme_pick) theme_pick_mortar);
             // color bricks_color = color_grayscale(rand_range(50, 90));
@@ -115,7 +115,7 @@ void blocks_realm_spawn_system(iter* it) {
         spawn_dungeon_blocks(world, e);
         // Glow Stone, on homes' roofs (towns/sys/walls.c), a warm light, last: blocks before it keep their indices
         {
-            lint block_seed = seed->value + (seed_offset+=seed_shift);
+            lint block_seed = seed_of(seed->value, "glow stone", 0);
             const color glow_color = realm_color(world, e, (theme_pick) theme_pick_glow);
             entity model = spawn_model_stone(world, e, block_seed, glow_color);
             entity e2 = spawn_realm_block_solid(world, prefab_block_baked, e, block_seed, "glow stone", glow_color, model, dbg_log);
@@ -126,7 +126,7 @@ void blocks_realm_spawn_system(iter* it) {
         }
         // Furniture: models bigger than a block (doc/plans/multi_block_vox.md), after the others: their indices stay
         for (byte j = 0; j < 2; j++) {
-            lint block_seed = seed->value + (seed_offset+=seed_shift);
+            lint block_seed = seed_of(seed->value, "furniture", j);
             const color wood_color = vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed, 0.3f);
             char* name = j ? "door" : "bed";
             const byte max_depth = block_furniture_depth(1);
@@ -156,7 +156,7 @@ void blocks_realm_spawn_system(iter* it) {
         }
         // water: see through, walked through, its texture moves; last, the blocks before it keep their indices
         {
-            lint block_seed = seed->value + (seed_offset+=seed_shift);
+            lint block_seed = seed_of(seed->value, "water", 0);
             color water_color = realm_color(world, e, (theme_pick) theme_pick_water);
             water_color.a = zox_water_alpha;
             entity e2 = spawn_realm_block_textured(world, e, prefab_texture_water, block_seed, "water", water_color);
@@ -191,7 +191,7 @@ void blocks_realm_spawn_system(iter* it) {
         // the street lamp: 1 x 3 x 1 blocks, in towns beside roads (towns/sys/walls.c), its light seeded at its head
         //  there; last, the blocks before it keep their indices
         {
-            lint block_seed = seed->value + (seed_offset+=seed_shift);
+            lint block_seed = seed_of(seed->value, "street lamp", 0);
             const color metal_color = vary_color(realm_color(world, e, (theme_pick) theme_pick_metal), block_seed, 0.3f);
             const byte max_depth = block_furniture_depth(2);
             entity model = spawn_model_lods_generated(world, e, "street lamp", block_graph_lamp, metal_color, max_depth, block_seed);
@@ -221,7 +221,7 @@ void blocks_realm_spawn_system(iter* it) {
         // oil: a liquid as water is (it flows, it's swum in), dark and its own mesh (zox_block_material_oil), its
         //  flowing blocks after it; last, the blocks before it keep their indices
         {
-            lint block_seed = seed->value + (seed_offset+=seed_shift);
+            lint block_seed = seed_of(seed->value, "oil", 0);
             color oil_color = realm_color(world, e, (theme_pick) theme_pick_oil);
             oil_color.a = 230;
             entity e2 = spawn_realm_block_textured(world, e, prefab_texture_water, block_seed, "oil", oil_color);
@@ -257,7 +257,7 @@ void blocks_realm_spawn_system(iter* it) {
         //    played on each placed one (a block vox, ModelAnimated), off (lights chasing round) and on (its
         //    ActiveModelLink, a rune lit too)
         {
-            lint block_seed = seed->value + (seed_offset+=seed_shift);
+            lint block_seed = seed_of(seed->value, "gravity cube", 0);
             const color gravity_color = realm_color(world, e, (theme_pick) theme_pick_magic);
             const entity graph = spawn_model_nodegraph_gravity_cube(world, e);
             const byte depth = block_model_depth();
@@ -277,7 +277,7 @@ void blocks_realm_spawn_system(iter* it) {
         //  rooms (dungeons/sys/chunks.c); opened, its lid cut from that model swings (vodes/chests); last, the blocks
         //  before it keep their indices
         {
-            lint block_seed = seed->value + (seed_offset+=seed_shift);
+            lint block_seed = seed_of(seed->value, "chest", 0);
             const color wood_color = vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed, 0.3f);
             const byte max_depth = block_model_depth();
             entity model = spawn_model_lods_generated(world, e, "chest", block_graph_chest, wood_color, max_depth, block_seed);
@@ -290,11 +290,11 @@ void blocks_realm_spawn_system(iter* it) {
         //  BlockOre tag), its colour its rarity's (ore_color), veins in the theme's stone; in the ground's stone
         //  (heights/sys/landfill.c); last, the blocks before them keep their indices
         {
-            uint random = (uint) (seed->value + (seed_offset+=seed_shift));
+            uint random = (uint) (seed_of(seed->value, "ores", 0));
             const color stone_color = realm_color(world, e, (theme_pick) theme_pick_stone);
             const byte count = 3 + noise_rand(&random) % 4;
             for (byte j = 0; j < count; j++) {
-                lint block_seed = seed->value + (seed_offset+=seed_shift);
+                lint block_seed = seed_of(seed->value, "ore", j);
                 const uint roll = noise_rand(&random) % 100;
                 const byte rarity = roll < 40 ? 0 : roll < 65 ? 1 : roll < 83 ? 2 : roll < 95 ? 3 : 4;
                 const color ore = ore_color(world, e, rarity, block_seed);
@@ -311,7 +311,7 @@ void blocks_realm_spawn_system(iter* it) {
         // a home's: a bedside table, a table lamp on it, stairs, a window (towns/fun/home.c), 1 x 1 x 1, placed facing
         //  their placer, light passing them; last, the blocks before them keep their indices
         {
-            lint block_seed = seed->value + (seed_offset+=seed_shift);
+            lint block_seed = seed_of(seed->value, "home", 0);
             const color wood_color = vary_color(realm_color(world, e, (theme_pick) theme_pick_wood), block_seed, 0.3f);
             const color metal_color = realm_color(world, e, (theme_pick) theme_pick_metal);
             spawn_home_block(world, e, block_seed, "table", block_graph_table, wood_color, zox_id(BlockTable));

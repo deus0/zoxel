@@ -123,28 +123,26 @@ void biome_blocks_system(iter* it) {
         }
         // TODO: Set Biome Sky Color here
         // byte j = 2;   // skip sky
-        uint seed_shift = 3690;
-        uint variant_shift = 369;
-        uint seed_offset = seed_shift;
-        lint sky_seed = seed->value + (seed_offset+=seed_shift);
+        // each block's seed its own, from its biome's and its role (seed_of, doc/engine/seeds.md)
+        lint sky_seed = seed_of(seed->value, "sky", 0);
         const entity realm = zox_get_link(world, e, RealmLink);
         sky->value = color_to_color_rgb(vary_color(realm_color(world, realm, (theme_pick) theme_pick_sky), sky_seed, 0.3f));
-        lint dirt_seed = seed->value + (seed_offset+=seed_shift);
+        lint dirt_seed = seed_of(seed->value, "dirt", 0);
         color dirt_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_soil), dirt_seed, 0.4f);
-        lint grass_seed = seed->value + (seed_offset+=seed_shift);
+        lint grass_seed = seed_of(seed->value, "grass", 0);
         color grass_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_grass), grass_seed, 0.4f);
-        lint sand_seed = seed->value + (seed_offset+=seed_shift);
+        lint sand_seed = seed_of(seed->value, "sand", 0);
         color sand_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_sand), sand_seed, 0.4f);
-        lint stone_seed = seed->value + (seed_offset+=seed_shift);
+        lint stone_seed = seed_of(seed->value, "stone", 0);
         // near grey, tinted a little by the realm's base (its soil) so each realm's stone differs
         const color stone_grey = realm_color(world, realm, (theme_pick) theme_pick_stone);
         color stone_color = vary_color(color_mix(stone_grey, realm_color(world, realm, (theme_pick) theme_pick_soil), 0.3f),
             stone_seed, 0.4f);
-        lint wood_seed = seed->value + (seed_offset+=seed_shift);
+        lint wood_seed = seed_of(seed->value, "wood", 0);
         color wood_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_wood), wood_seed, 0.4f);
-        lint road_seed = seed->value + (seed_offset+=seed_shift);
+        lint road_seed = seed_of(seed->value, "road", 0);
         color road_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_road), road_seed, 0.4f);
-        lint flowers_seed = seed->value + (seed_offset+=seed_shift);
+        lint flowers_seed = seed_of(seed->value, "flowers", 0);
         color flowers_color = vary_color(realm_color(world, realm, (theme_pick) theme_pick_plant), flowers_seed, 0.4f);
         {
             entity model = spawn_model_soil(
@@ -319,8 +317,7 @@ void biome_blocks_system(iter* it) {
             zox_set_parent(world, model_group, e);
             entity texture_vox = 0;
             for (int j = 0; j < grass_variants; j++) {
-                lint variant_seed = grass_seed +
-                    variant_shift * (j + 1);
+                lint variant_seed = seed_of(seed->value, "grass variant", j);
                 color variant_color = weed_color;
                 srand(variant_seed);
                 variant_color = color_mutate(variant_color, grass_color_mutation);

@@ -10,9 +10,8 @@ int zox_tst_guards_frames = 0;
 // its body built, its sword on its back
 static byte zox_tst_guards_dressed(ecs* world, entity npc) {
     const entity body = zox_valid(npc) ? zox_get_child_by_id(world, npc, zox_id(Body)) : 0;
-    entity back = 0;
-    if (!zox_valid(body) || zox_getv(npc, BodyDirty) != zox_generate_body_end ||
-        !get_equip_slots_in_children(world, body, zox_id(BackSlot), &back, 1)) {
+    const entity back = zox_valid(body) ? get_equip_slot_in_children(world, body, zox_id(BackSlot)) : 0;
+    if (!back || zox_getv(npc, BodyDirty) != zox_generate_body_end) {
         return 0;
     }
     const entity worn = zox_get_link(world, back, DataLink);
@@ -47,13 +46,14 @@ void zox_tst_town_guards_check(ecs* world) {
     zox_tst_check(zox_has(zox_tst_guards_npc, Villager), "the guard isn't a villager");
     zox_tst_check(zox_tst_guards_dressed(world, zox_tst_guards_npc), "the guard's sword isn't on its back");
     // every gear slot holds a piece, the plate (its helm, cuirass, gauntlets and the rest)
-    entity slots[32];
     const entity body = zox_get_child_by_id(world, zox_tst_guards_npc, zox_id(Body));
-    const uint count = get_equip_slots_in_children(world, body, zox_id(EquipSlot), slots, 32);
+    entity_array_d* slots = get_equip_slots_in_children(world, body, zox_id(EquipSlot));
+    const int count = (int) slots->size;
     int empty = 0;
-    for (uint k = 0; k < count; k++) {
-        empty += !zox_valid(zox_get_link(world, slots[k], DataLink));
+    for (int k = 0; k < count; k++) {
+        empty += !zox_valid(zox_get_link(world, slots->data[k], DataLink));
     }
+    dispose_entity_array_d(slots);
     zox_log("[tst] [metric] town_guards a guard's gear slots [%i], [%i] empty", count, empty);
     zox_tst_check(count > 10 && !empty, "the guard's [%i] gear slots have [%i] empty", count, empty);
 }

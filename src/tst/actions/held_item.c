@@ -13,10 +13,7 @@ entity zox_tst_held_meta = 0;   // the held item's kind (the realm's cookie, blo
 // the character's sword on its back (BackSlot's), 0 none
 static entity zox_tst_held_on_back(ecs* world, entity character) {
     const entity body = zox_get_child_by_id(world, character, zox_id(Body));
-    entity back = 0;
-    if (zox_valid(body)) {
-        get_equip_slots_in_children(world, body, zox_id(BackSlot), &back, 1);
-    }
+    const entity back = zox_valid(body) ? get_equip_slot_in_children(world, body, zox_id(BackSlot)) : 0;
     return zox_valid(back) ? zox_get_link(world, back, DataLink) : 0;
 }
 
