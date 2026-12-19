@@ -5,6 +5,7 @@ entity spawn_zoxel_block_door(ecs* world, entity realm, lint realm_seed) {
     const color wood = vary_color(realm_color(world, realm, (theme_pick) theme_pick_wood), seed, 0.3f);
     const byte max_depth = block_furniture_depth(1);
     const entity model = spawn_model_lods_generated(world, realm, "door", block_graph_door, wood, max_depth, seed);
+    set_block_picks(world, realm, model, block_graph_door, block_picks(furniture_picks));
     const entity e = spawn_realm_block_model(world, realm, seed, "door", wood, 1, max_depth, model, model, direction_front);
     zox_setv(e, BlockSize, ((int3) { 1, 2, 1 }));
     zox_add(e, BlockDoor);
