@@ -21,9 +21,9 @@ void zox_systems_characters3(ecs *world) {
         [out] rendering.BlockBrightness,
         [none] Character3
     );
-    zox_system(
+    zox_system_1(
         character_save_system,
-        zoxp_update,
+        zoxp_spawn,
         [in] transforms3.Position3D,
         [in] transforms3.Rotation3D,
         [out] characters3.SavedPlace,

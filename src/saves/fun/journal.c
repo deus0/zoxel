@@ -34,6 +34,13 @@ static byte save_journal_dirty(ecs* world, entity member, entity definition) {
     return 1;
 }
 
+// a member's saved value changed where no set tells it (physics moves a character without one): saves alone told,
+//  not every observer of the component (a set reads as a placement: xr's view snapped to its body)
+//  - main thread, a writable world (its journal's pending list)
+byte save_member_changed(ecs* world, entity member, entity definition) {
+    return save_journal_dirty(world, member, definition);
+}
+
 static void save_journal_field_changed(iter* it) {
     zox_sys_world();
     const entity definition = zox_has_id_flag(it->event_id, PAIR) ?
