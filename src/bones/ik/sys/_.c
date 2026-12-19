@@ -1,8 +1,8 @@
 #include "arm_ik.c"
+#include "spine.c"
 #include "swing.c"
 #include "leg_ik.c"
 #include "feet.c"
-#include "spine.c"
 
 void zox_systems_ik(ecs* world) {
     // the right arm's guard while raised, a swing (dat/swings.c) as a motion

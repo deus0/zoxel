@@ -128,6 +128,11 @@ void spine_lean_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(spine_lean_system);
 
+// the chest's turn by a twist over its lean (swing_ik_system turns it before placing the hands)
+static inline float4 spine_twist_turn(ecs* world, entity skeleton, float twist) {
+    const float4 lean = spine_lean_now(world, skeleton, zox_has(skeleton, SpineLean) ? zox_getv(skeleton, SpineLean) : quaternion_identity);
+    return quaternion_rotate(lean, quaternion_from_euler((float3) { 0, twist, 0 }));
+}
 
 // A skeleton's upper body turned about its up (SpineTwist: a punch turning into its strike), over its lean
 //  - the chest turns, the hips turn back (the legs stay), and the head turns back by it: its look and a first person
@@ -150,8 +155,7 @@ void spine_twist_system(iter* it) {
         if (!spine_bones_find(world, e, &bones)) {
             continue;
         }
-        const float4 lean = spine_lean_now(world, e, zox_has(e, SpineLean) ? zox_getv(e, SpineLean) : quaternion_identity);
-        const float4 turn = quaternion_rotate(lean, quaternion_from_euler((float3) { 0, twist->value, 0 }));
+        const float4 turn = spine_twist_turn(world, e, twist->value);
         zox_getm(bones.chest, LocalRotation3D)->value = turn;
         zox_getm(bones.hips, LocalRotation3D)->value = quaternion_inverse(turn);
         LocalRotation3D* head = zox_getm(bones.head, LocalRotation3D);

@@ -201,6 +201,15 @@ void swing_ik_system(iter* it) {
         // a reach to the body from the guard, else the swing's pose
         const byte reach = swinging && kind->value == zox_swing_draw && !float3_equals(zox_getv(e, SwingTarget), float3_zero);
         const swing_pose pose = swinging && !reach ? swing_pose_at(&swings[kind->value], p, guard) : guard;
+        // the body turned into it before the hands are placed: posed from the shoulders as they'd be untwisted
+        //  (a walk's lean reset the chest, arm_control.c), the twist after moved them on, a punch's hit fell
+        //  short (0.6 of its reach, tst punch_views)
+        const float side_sign = zox_getv(shoulder, LocalPosition3D).x < 0 ? 1 : -1;
+        twist->value = pose.twist * side_sign * weight->value;
+        spine_bones spine;
+        if (twist->value && spine_bones_find(world, e, &spine)) {
+            zox_getm(spine.chest, LocalRotation3D)->value = spine_twist_turn(world, e, twist->value);
+        }
         float3 pole;
         if (!swing_arm_target(world, &now, shoulder, head_rotation, look, flip, pose, eye, &pole)) {
             continue;
@@ -208,8 +217,6 @@ void swing_ik_system(iter* it) {
         if (reach) {
             swing_reach_body(world, &now, e, shoulder, p, pole);
         }
-        const float side_sign = zox_getv(shoulder, LocalPosition3D).x < 0 ? 1 : -1;
-        twist->value = pose.twist * side_sign * weight->value;
         swing_weight_ease(weight, 1, weight_t);
         if (off_active) {
             const swing_data off = swing_off(&swings[kind->value]);

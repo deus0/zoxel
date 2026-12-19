@@ -7,7 +7,8 @@
 //      person camera); raised (as holding the punch skill), then punches recorded by the gif recorder (graphics/fun/gif.c)
 //  - punch.gif: two punches at the punch skill's speed (its SwingTime, 0.5s); punch_slow.gif: one over 2s, each part
 //      of it caught at the gif's frame rate (zox_tst_gif_fps, 20 by default)
-//  - checks each gif has frames, and the slow punch's hand: at the hit out near the arm's full reach, pulled back before
+//  - checks each gif has frames, and the slow punch's hand: struck out near the arm's full reach (its furthest from the
+//      wind up's end to the hold's: a slow frame can land either side of the hit), pulled back before
 //      it nearer than the guard; the off hand (the left) up with it, out as the right winds up, pulled back to the chin
 //      as it lands (the recoil)
 #define zox_tst_punch_views_guard 0.6       // seconds raised before a punch, and after it
@@ -23,6 +24,7 @@ float zox_tst_punch_views_hit_out = 0;
 float zox_tst_punch_views_off_back = 0;     // the off hand out of its reach, winding up (most)
 float zox_tst_punch_views_off_hit = 1;      // at the hit (least)
 entity zox_tst_punch_views_skill = 0;
+double zox_tst_punch_views_posed = 0;       // the time the bones were last placed at (last frame's)
 
 static entity zox_tst_punch_views_melee(ecs* world, entity character) {
     entity children[zox_children_capacity];
@@ -120,6 +122,7 @@ byte zox_tst_punch_views_ready(ecs* world) {
         const char* env = getenv("zox_tst_gif_fps");
         zox_gif_record(zox_tst_path(name), env && env[0] ? atof(env) : 20);
         zox_tst_punch_views_time = zox_current_time;
+        zox_tst_punch_views_posed = 0;
         return 0;
     }
     // guard, the punches back to back, guard
@@ -131,14 +134,19 @@ byte zox_tst_punch_views_ready(ecs* world) {
     if (punch >= 0 && punch < punches && zox_getv(skeleton, SwingStart) < zox_tst_punch_views_time + zox_tst_punch_views_guard + punch * speed) {
         skeleton_swing_begin(world, character, zox_tst_punch_views_skill, zox_current_time, speed, zox_swing_punch, float3_zero);
     }
-    if (gif == 1 && punch == 0) {
-        const float p = (float) (t / speed);
+    // the bones read here are where last frame's systems placed them: through the punch as it was then, from when it
+    //  began (a frame after its time here), not this frame's time (at a slow frame's 0.3s the hit read the wind up)
+    const double start = zox_getv(skeleton, SwingStart);
+    const float p = zox_tst_punch_views_posed && start >= zox_tst_punch_views_time ?
+        (float) ((zox_tst_punch_views_posed - start) / speed) : -1;
+    zox_tst_punch_views_posed = zox_current_time;
+    if (gif == 1 && p >= 0 && p < 1) {
         const float out = zox_tst_punch_views_out(world, skeleton);
         const float hit = swings[zox_swing_punch].marks[0];
         if (p > 0.2f && p < swings[zox_swing_punch].back_end + 0.02f && out < zox_tst_punch_views_back_out) {
             zox_tst_punch_views_back_out = out;
         }
-        if (p > hit - 0.02f && p < swings[zox_swing_punch].held_end && out > zox_tst_punch_views_hit_out) {
+        if (p >= swings[zox_swing_punch].back_end && p < swings[zox_swing_punch].held_end && out > zox_tst_punch_views_hit_out) {
             zox_tst_punch_views_hit_out = out;
         }
         const float off = zox_tst_punch_views_arm_out(world, zox_get_link(world, skeleton, OffShoulderBoneLink));

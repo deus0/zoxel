@@ -10,7 +10,6 @@ cause and the fix.
 - [Game bugs](#game-bugs): [XR](#xr), [Platforms](#platforms)
 
 ## Tests
-- punch_views fails: "pulled back, the hand wasn't nearer than the guard [0.75]"; fails without the draw's reach too, so older (2026-12-19)
 Failing and flaky tests. Each: what fails, solo or only under load, what's known.
 
 ### Flaky broken tests
