@@ -28,8 +28,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 30. [ ] [collections] tunk maps on quadtrees, a worktree trial, by node not by sample (doc/plans/tunk_quadtrees.md)
 
 ## 7. Tidy (after the build work)
-32. [ ] [tests] the game tests in gam/zoxel/tst back to their modules one at a time, each with a fixture of what it
-        uses
 33. [ ] [all] remove duplicates only (code done another way), never unfinished work (neurals, 2D)
 35. [ ] [bsh] loose files into folders, fewer bash files
 ## Quest playtest notes 2026-12-14

@@ -117,6 +117,9 @@ The bigger, current ones, with the most detail.
 
 ### Tests in their own place (2026-11-22)
 
+- The game tests in gam/zoxel/tst back to their modules one at a time, each on a fixture of what it uses
+  (doc/plans/module_tests.md: sky, models, pickups, maps, items, quests done 2026-12-19)
+
 - tests that span modules sit where the build order lets them, not with what they test: find them a module after
   the ones they use (a tst module last in the build)
   - actions/tst/mirror_hat.c: the mirror (huds) following the body (equipment), huds builds before equipment
