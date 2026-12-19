@@ -151,6 +151,7 @@ void zox_tst_eyelids_check(ecs* world) {
 
 void zox_tsts_render_textures(ecs* world) {
     zox_tst_add("eyelids", zox_tst_eyelids_ready, zox_tst_eyelids_check, 30);
+    zox_tst_set_args("eyelids", "--window 64x64");
     zox_tst_set_setup("eyelids", zox_tst_ui_screen_setup_or(NULL), 1);
     zox_tsts_render_textures_hdr(world);
     zox_tsts_lit_mesh(world);

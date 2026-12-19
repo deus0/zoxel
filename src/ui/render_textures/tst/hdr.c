@@ -282,12 +282,15 @@ void zox_tsts_render_textures_hdr(ecs* world) {
     zox_tst_set_full("hdr_output");
 #endif
     zox_tst_add("hdr_target", zox_tst_hdr_ready, zox_tst_hdr_check, 30);
+    zox_tst_set_args("hdr_target", "--window 256x256");
     zox_tst_set_setup("hdr_target", NULL, 1);
     zox_tst_set_full("hdr_target");
     zox_tst_add("hdr_bloom", zox_tst_bloom_ready, zox_tst_bloom_check, 30);
+    zox_tst_set_args("hdr_bloom", "--window 128x128");
     zox_tst_set_setup("hdr_bloom", NULL, 1);
     zox_tst_set_full("hdr_bloom");
     zox_tst_add("hdr_viewport_bloom", zox_tst_viewport_bloom_ready, zox_tst_viewport_bloom_check, 30);
+    zox_tst_set_args("hdr_viewport_bloom", "--window 128x128");
     zox_tst_set_setup("hdr_viewport_bloom", NULL, 1);
     zox_tst_set_full("hdr_viewport_bloom");
 #endif
