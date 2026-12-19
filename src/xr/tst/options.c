@@ -147,8 +147,16 @@ byte zox_tst_xr_options_ready(ecs* world) {
             return f > 1200;
         case 3:
             zox_tst_waiting = "the stick right on it";
-            xr_sim_script_stick = f >= 4 && f < 8 ? (float2) { 1, 0 } : float2_zero;
-            if (f > 24) {
+            // pushed till it steps once, then let go: a held stick repeats after a delay in seconds, frames vary
+            {
+                static byte stepped;
+                if (f == 0) {
+                    stepped = 0;
+                }
+                stepped |= zox_tst_xr_options_value(world, zox_tst_xr_options_setting) != zox_tst_xr_options_before;
+                xr_sim_script_stick = f >= 4 && f < 60 && !stepped ? (float2) { 1, 0 } : float2_zero;
+            }
+            if (f > 80) {
                 const entity setting = zox_tst_xr_options_setting;
                 const float now = zox_tst_xr_options_value(world, setting);
                 const float end = zox_has(setting, SettingFloat) ? zox_getv(setting, SettingFloatBounds).y :
