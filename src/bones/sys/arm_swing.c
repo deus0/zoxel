@@ -35,14 +35,17 @@
 #define walk_air_tuck_thigh 85.0f        // at the top, the thighs up ahead
 #define walk_air_tuck_knee 125.0f
 #define walk_air_step 8.0f               // one leg ahead of the other in the air
-#define walk_air_arms_up 150.0f          // pushing off, the arms swung up ahead
-#define walk_air_arms_top 90.0f          // at the top, ahead
-#define walk_air_arms_down 50.0f         // coming down
+#define walk_air_arms_up 140.0f          // pushing off, the arms swung up ahead
+#define walk_air_arms_top 65.0f          // at the top, ahead and up
+#define walk_air_arms_down 35.0f         // coming down, ahead and down for the landing
 #define walk_fall_thigh 20.0f            // a long fall's legs: ahead, bent, apart
 #define walk_fall_knee 45.0f
 #define walk_fall_spread 14.0f
 #define walk_fall_arms_out 65.0f         // its arms out to the sides
-#define walk_air_elbow_bend 30.0f
+#define walk_air_elbow_up 65.0f          // the elbows bent in the air: pushing off, at the top, coming down
+#define walk_air_elbow_top 80.0f
+#define walk_air_elbow_down 55.0f
+#define walk_fall_elbow 25.0f            // a long fall's, the arms out
 
 // a skeleton's motion this frame (arm_control.c): its walk's phase and blend, and how it crouches, runs, is in the air
 typedef struct {
@@ -140,5 +143,7 @@ static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte li
     const entity elbow = zox_valid(child) ? bone_child_bone(world, child) : 0;
     const float more = fmaxf(0, -swing);   // the arm ahead
     const float bend = m->blend * (walk_elbow_bend + walk_elbow_lift * more + walk_run_elbow_bend * m->run) + 2 * crouched;
-    walk_bend(world, elbow, -walk_lerp(bend, walk_air_elbow_bend, m->air), follow_t);
+    const float air_bend = walk_lerp(walk_air_elbow_up * up + walk_air_elbow_top * tuck + walk_air_elbow_down * down,
+        walk_fall_elbow, m->fall);
+    walk_bend(world, elbow, -walk_lerp(bend, air_bend, m->air), follow_t);
 }

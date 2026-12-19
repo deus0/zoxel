@@ -23,7 +23,7 @@ const zox_tst_move zox_tst_move_list[zox_tst_moves] = {
     { "walk", 1.0f, 0.8f, 0 },
     { "run", 1.0f, 0.6f, 0 },
     { "crouch", 1.0f, 1.0f, 0 },
-    { "jump", 0.4f, 1.9f, 0 },     // its takeoff at 0.5 (zox_tst_move_lift), in the air 1.2s, landed
+    { "jump", 0.4f, 1.9f, 0 },     // crouched, its takeoff at 0.7 (zox_tst_move_lift), in the air 1.2s, landed
     { "fall", 0.2f, 1.9f, 0 },     // dropping 1.6s, landed
     { "punch", 0, 0, 0 },           // a swing's: across its own time
     { "draw", 0, 0, 0 },
@@ -37,7 +37,8 @@ const zox_tst_move zox_tst_move_list[zox_tst_moves] = {
 };
 #define zox_tst_move_frames 8
 #define zox_tst_move_gravity 10.0f
-#define zox_tst_move_lift 0.5       // seconds in, the jump's takeoff
+#define zox_tst_move_lift 0.7       // seconds in, the jump's takeoff
+#define zox_tst_move_jump_crouch 0.3    // seconds crouched before it
 #define zox_tst_move_jump_speed 6.0f
 #define zox_tst_move_drop 1.6       // seconds the fall drops
 byte zox_tst_move_stage = 0;
@@ -238,6 +239,11 @@ byte zox_tst_move_views_ready(ecs* world) {
             zox_tst_move_time = zox_current_time;
             return 0;
         }
+    }
+    // the jump's crouch before it leaves the ground (characters/jump), held deep a while for the strip to see it (a
+    //  jump's is zox_jump_crouch_time, shorter than a frame or two here)
+    if (move == zox_tst_move_jump && t >= zox_tst_move_lift - zox_tst_move_jump_crouch && t < zox_tst_move_lift) {
+        zox_setv(skeleton, JumpCrouch, (float) fmin(zox_tst_move_lift - t, 0.01));
     }
     float height;
     const float3 velocity = zox_tst_move_velocity(move, t, &height);

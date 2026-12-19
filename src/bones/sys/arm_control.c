@@ -15,6 +15,7 @@
 //  - in the air (AirBlend: up or down faster than walk_air_speed, held till it's on the ground again: Grounded, else
 //    without one slow again) the legs and arms take its air pose (arm_swing.c), the body doesn't bob; falling it
 //    sets its LandDip by its speed, landed that crouches it a moment, eased off
+//  - about to jump (JumpCrouch, its seconds till it leaves the ground) it crouches, deepest as it springs
 // TODO: Only signal the bones when WalkStateDirty
 #define swing_idle_speed 0.1f   // half cycles per second
 #define swing_walk_speed 1.8f   // without legs to stride with
@@ -31,7 +32,9 @@
 #define walk_air_blend_rate 12.0f
 #define walk_land_dip_most 0.7f      // of a crouch, landing at walk_land_dip_speed or faster
 #define walk_land_dip_speed 9.0f     // metres a second down
-#define walk_land_dip_rate 3.5f      // how fast it eases off
+#define walk_land_dip_rate 2.2f      // how fast it eases off
+#define walk_takeoff_dip 0.45f       // of a crouch, about to jump: at its takeoff
+#define walk_takeoff_ramp 0.1f       // seconds before its takeoff it crouches from
 
 // a skeleton's upper body leaned by how it moves now: ahead running (RunBlend); the chest turns about the hips
 //  (arm_control_system, ik/sys/spine.c), a first person head turns back by it (look_lean_now)
@@ -73,6 +76,7 @@ void arm_control_system(iter* it) {
     zox_sys_out(RunBlend);
     zox_sys_out(AirBlend);
     zox_sys_out(LandDip);
+    zox_sys_out(JumpCrouch);
     const float air_t = 1.0f - expf(-walk_air_blend_rate * delta);
     const float dip_t = 1.0f - expf(-walk_land_dip_rate * delta);
     for (int i = 0; i < it->count; i++) {
@@ -85,6 +89,7 @@ void arm_control_system(iter* it) {
         zox_sys_o(RunBlend, run);
         zox_sys_o(AirBlend, air);
         zox_sys_o(LandDip, dip);
+        zox_sys_o(JumpCrouch, takeoff);
         crouch->value += ((crouch_state->value ? 1.0f : 0.0f) - crouch->value) * crouch_t;
         if (crouch->value < 0.001f) {
             crouch->value = 0;
@@ -135,8 +140,14 @@ void arm_control_system(iter* it) {
         }
         // its limbs on the swing (arm_swing.c), raised ones left be (SwingState 0: arm_raise.c, the ik); a landing
         //  crouches it a moment
+        // crouching to jump: down to its takeoff, eased in
+        float springing = 0;
+        if (takeoff->value > 0) {
+            springing = walk_takeoff_dip * arm_control_smooth(1 - takeoff->value / walk_takeoff_ramp);
+            takeoff->value = fmaxf(0, takeoff->value - delta);
+        }
         const float rise = velocity.y / walk_air_rise_speed;
-        const walk_motion motion = { phase->value, blend->value, fminf(1, crouch->value + dip->value * (1 - air->value)),
+        const walk_motion motion = { phase->value, blend->value, fminf(1, crouch->value + fmaxf(dip->value, springing) * (1 - air->value)),
             run->value, air->value, rise < -1 ? -1 : (rise > 1 ? 1 : rise),
             arm_control_smooth((-velocity.y - walk_air_fall_from) / walk_air_fall_full) };
         for (uint j = 0; j < length; j++) {

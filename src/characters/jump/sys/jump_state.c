@@ -53,6 +53,9 @@ void jump_begin_system(iter* it) {
 } zoxd_system(jump_begin_system);*/
 
 double zox_jump_time = 0.06;
+// seconds from the jump's key to leaving the ground: the body crouches for it first (its skeleton's JumpCrouch,
+//  bones/sys/arm_control.c), short to feel quick (jump_force_system holds its push till then)
+double zox_jump_crouch_time = 0.1;
 void jump_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -79,7 +82,13 @@ void jump_system(iter* it) {
                 jump_state->value = jump_state_active;
                 can_jump->value = 0;
                 landed->value = land_state_begin;
-                jump->value = zox_jump_time;
+                // from the ground it crouches first, out of water at once (nothing to push off, it drifts)
+                const double crouch = swimming ? 0 : zox_jump_crouch_time;
+                jump->value = zox_jump_time + crouch;
+                const entity skeleton = zox_get_link(world, e, SkeletonLink);
+                if (crouch && zox_valid(skeleton) && zox_has(skeleton, JumpCrouch)) {
+                    zox_setv(skeleton, JumpCrouch, (float) zox_jump_crouch_time);
+                }
                 if (dbg_log) {
                     zox_log("Jump Begins for [%s]", zox_getn(e));
                 }

@@ -1,6 +1,7 @@
 float zox_jump_power = 6.0f;
 
-// a jump pushes against its gravity (physics3_up, any direction: a gravity cube's flip), +y without one
+// a jump pushes against its gravity (physics3_up, any direction: a gravity cube's flip), +y without one, after its
+//  crouch (Jump over zox_jump_time: the crouch's time left, jump_state.c)
 void jump_force_system(iter* it) {
     zox_sys_on_begin();
     init_delta_time();
@@ -14,6 +15,10 @@ void jump_force_system(iter* it) {
         zox_sys_o(Acceleration3D, acc);
         zox_sys_o(Jump, jump);
         if (!jump->value) {
+            continue;
+        }
+        if (jump->value > zox_jump_time) {
+            jump->value = fmax(zox_jump_time, jump->value - delta_time);
             continue;
         }
         float dt = delta_time;
