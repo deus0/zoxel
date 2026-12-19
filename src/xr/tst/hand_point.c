@@ -1,6 +1,6 @@
 // tst: xr_hand_point, the body's hand on a hand scripted ahead (the control pipe's `head 180 -15`, `hand right 0.05
 //  -0.15 -0.3`, `aim right 0 -10`: xr_script_point, the grip and aim both)
-//  - in a game on the simulator, turned round and looking down, the right hand held ahead of the eyes
+//  - on the XR body fixture, turned round and looking down, the right hand held ahead of the eyes
 //  - the body's hand (its palm's middle, the hand bone's BoneCentre) within zox_tst_xr_hand_point_near of the
 //    controller (its aim, where its ray's drawn from): on a headset the ray started mid-view, the hand at its edge
 //  - run: bash bsh/tst.sh xr_hand_point
@@ -15,8 +15,8 @@ static float3 zox_tst_xr_bone_middle(ecs* world, entity bone, float scale) {
 }
 
 byte zox_tst_xr_hand_point_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (zox_tst_xs_fixture_stage < 3) {
+        zox_tst_xs_fixture_ready(world);
         return 0;
     }
     const entity character = xr_body_character(world);
@@ -56,5 +56,5 @@ void zox_tst_xr_hand_point_check(ecs* world) {
 
 void zox_tsts_xr_hand_point(ecs* world) {
     zox_tst_add("xr_hand_point", zox_tst_xr_hand_point_ready, zox_tst_xr_hand_point_check, 120);
-    zox_tst_set_setup("xr_hand_point", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_hand_point", zox_tst_xr_stick_setup, 1);
 }

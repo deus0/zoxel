@@ -1,6 +1,6 @@
 // tst: xr_stick, stick locomotion through the real controller, character physics and XR body systems
-//  - a full character on bare floor and wall collision chunks, no game, streaming or rendering; the first phase waits
-//    for its complete two-legged skeleton, eyes and view scale to settle, not a fixed spawn delay
+//  - the XR body fixture (body_fixture.c): a box body on bare floor and wall collision chunks, no game, streaming or
+//    rendering; it waits for its complete two-legged skeleton, eyes and view scale to settle, not a fixed spawn delay
 //  - 72 and 90 fps: the view walks at its top speed three frames after input, steadily, and stops three after release
 //  - turning while walking keeps that speed; turning still doesn't swing the eyes sideways
 //  - the body walks by physics and recentres after release; at the wall it stays behind while the led eyes and near
@@ -16,23 +16,9 @@
 #define zox_tst_xs_input_start 30
 #define zox_tst_xs_walk_frames 30
 #define zox_tst_xs_phase_cap 150
-#define zox_tst_xs_depth 4
-#define zox_tst_xs_scale 0.5f
 const char* zox_tst_xs_names[zox_tst_xs_phases] = { "72fps", "90fps", "turning", "turning still", "wall", "knocked", "water" };
 const double zox_tst_xs_dts[zox_tst_xs_phases] = { 1.0 / 72.0, 1.0 / 90.0, 1.0 / 72.0, 1.0 / 72.0, 1.0 / 72.0, 1.0 / 72.0, 1.0 / 72.0 };
 #define zox_tst_xs_water_phase 6
-int zox_tst_xs_fixture_stage = 0;
-entity zox_tst_xs_terrain = 0;
-entity zox_tst_xs_floor = 0;
-entity zox_tst_xs_walls = 0;
-entity zox_tst_xs_pool = 0;
-entity zox_tst_xs_realm = 0;
-int zox_tst_xs_fixture_frames = 0;
-int zox_tst_xs_fixture_stable = 0;
-float3 zox_tst_xs_fixture_eyes;
-float zox_tst_xs_fixture_scale = -1;
-float3 zox_tst_xs_rest = { 0, 3, 0 };
-const float zox_tst_xs_yaw = 0.45f;
 int zox_tst_xs_phase = 0;
 int zox_tst_xs_frame = 0;
 int zox_tst_xs_walk_end = 0;
@@ -48,7 +34,6 @@ float zox_tst_xs_eyes_most = -1;
 float zox_tst_xs_body_moved = -1;
 float zox_tst_xs_lead_most = 0;
 int zox_tst_xs_eyes_in = 0;
-byte zox_tst_xs_wall_built = 0;
 byte zox_tst_xs_wall_contact = 0;
 float4 zox_tst_xs_knock_view;
 float3 zox_tst_xs_knock_eyes;
@@ -57,40 +42,6 @@ float zox_tst_xs_knock_tilt = -1;       // the view's up off the world's, the wh
 float zox_tst_xs_knock_moved = -1;      // the eyes moved while it was down
 float zox_tst_xs_knock_walked = -1;     // the eyes moved, a second after it got up
 int zox_tst_xs_knock_up = -1;           // frames down
-
-void zox_tst_xr_stick_setup() {
-    zox_tst_xr_sim_setup();
-}
-
-static inline byte zox_tst_xs_floor_solid(const int3 block) {
-    return block.y >= 0 && block.y < 4;
-}
-
-static inline byte zox_tst_xs_solid(const int3 block) {
-    if (zox_tst_xs_floor_solid(block)) {
-        return 1;
-    }
-    if (block.y < 4 || block.y >= 12) {
-        return 0;
-    }
-    const float3 dir = { sinf(zox_tst_xs_yaw), 0, cosf(zox_tst_xs_yaw) };
-    const float3 side = float3_cross(float3_up, dir);
-    for (float ahead = 1.0f; ahead <= 1.75f; ahead += 0.25f) {
-        for (float across = -1; across <= 1; across += 0.25f) {
-            const float3 p = float3_add(float3_scale(dir, ahead), float3_scale(side, across));
-            const int3 at = real_position_to_block_position(p, zox_tst_xs_scale);
-            if (at.x == block.x && at.z == block.z) {
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-// the floor, water over it (voxel 2: its collider air)
-static inline byte zox_tst_xs_water(const int3 block) {
-    return zox_tst_xs_floor_solid(block) ? 1 : block.y < 12 ? 2 : 0;
-}
 
 static inline float zox_tst_xs_wall_face(ecs* world, entity character, float eye_height) {
     const float scale = zox_getv(zox_tst_xs_terrain, BlockScale);
@@ -102,146 +53,6 @@ static inline float zox_tst_xs_wall_face(ecs* world, entity character, float eye
         }
     }
     return -1;
-}
-
-static inline void zox_tst_xs_reset_body(ecs* world, entity character) {
-    zox_setv(character, Position3D, zox_tst_xs_rest);
-    zox_setv(character, LastPosition3D, zox_tst_xs_rest);
-    zox_setv(character, Rotation3D, quaternion_from_axis_angle(float3_up, zox_tst_xs_yaw));
-    zox_setv(character, Velocity3D, float3_zero);
-    zox_setv(character, Acceleration3D, float3_zero);
-    zox_setv(character, Omega3D, float3_zero);
-    zox_setv(character, Alpha3D, float3_zero);
-    zox_setv(character, MoveDirection, float3_zero);
-    zox_setv(character, Grounded, 1);
-    xr_body_room_started = 0;
-    xr_body_view_off = float3_zero;
-    xr_stick_started = 0;
-    xr_stick_lead = float3_zero;
-    xr_stick_velocity = float3_zero;
-    xr_stick_turn = 0;
-    xr_stick_frame_velocity = float3_zero;
-    xr_stick_frame_dt = 0;
-}
-
-typedef byte (*zox_tst_xs_solid_fun)(const int3 block);
-
-static inline entity zox_tst_xs_spawn_chunk(ecs* world, int3_hashmap* chunks, const int3 position,
-    zox_tst_xs_solid_fun is_solid)
-{
-    const entity chunk = zox_new();
-    zox_set(chunk, NodeDepth, { zox_tst_xs_depth });
-    zox_add(chunk, VoxelNode);
-    VoxelNode* node = zox_getm(chunk, VoxelNode);
-    create_VoxelNode(node);
-    const int length = 1 << zox_tst_xs_depth;
-    for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
-        const int3 block = { position.x * length + x, position.y * length + y, position.z * length + z };
-        const byte voxel = is_solid(block);
-        if (voxel) {
-            set_VoxelNode(node, zox_tst_xs_depth, (byte3) { x, y, z }, voxel);
-        }
-    }
-    reduce_VoxelNode(node);
-    zox_add(chunk, ChunkEntities);
-    zox_add(chunk, Invisible);
-    zox_add(chunk, RenderDistance);
-    int3_hashmap_add(chunks, position, chunk);
-    return chunk;
-}
-
-static inline entity zox_tst_xs_spawn_terrain(ecs* world, const int3 chunks[4], zox_tst_xs_solid_fun is_solid) {
-    const entity block = zox_new();
-    zox_set(block, BlockCollider, { zox_block_solid });
-    zox_set(block, BlockSound, { 0 });
-    const entity water = zox_new();
-    zox_set(water, BlockCollider, { zox_block_air });
-    zox_set(water, BlockSound, { 0 });
-    const entity realm = zox_new();
-    zox_add(realm, BlockLinks);
-    BlockLinks* blocks = zox_getm(realm, BlockLinks);
-    add_to_BlockLinks(blocks, block);
-    add_to_BlockLinks(blocks, water);
-    const entity terrain = zox_new();
-    zox_set(terrain, BlockScale, { zox_tst_xs_scale });
-    zox_set(terrain, NodeDepth, { zox_tst_xs_depth });
-    ChunkLinks chunk_links = { .value = create_int3_hashmap(64) };
-    zox_set_ptr(terrain, ChunkLinks, chunk_links);
-    zox_link(world, terrain, RealmLink, realm);
-    int3_hashmap* owned_chunks = zox_getm(terrain, ChunkLinks)->value;
-    for (int i = 0; i < 4; i++) {
-        zox_tst_xs_spawn_chunk(world, owned_chunks, chunks[i], is_solid);
-    }
-    dispose_ChunkLinks(&chunk_links);
-    return terrain;
-}
-
-static inline byte zox_tst_xs_fixture_ready(ecs* world) {
-    if (zox_tst_xs_fixture_stage == 0) {
-        zox_tst_waiting = "the app and XR player";
-        if (!zox_valid(local_game) || !zox_valid(main_app) || !zox_valid(dbg_player) || !zox_valid(xr_camera) ||
-            ++zox_tst_xs_fixture_frames < 5)
-        {
-            return 0;
-        }
-        zox_tst_xs_realm = spawn_realm(world, local_game, 666);
-        zox_setv(zox_tst_xs_realm, GenerateRealm, zox_generate_realm_start);
-        zox_set_link(world, local_game, RealmLink, zox_tst_xs_realm);
-        zox_tst_xs_fixture_stage = 1;
-        return 0;
-    }
-    if (zox_tst_xs_fixture_stage == 1) {
-        zox_tst_waiting = "the XR body's realm";
-        if (zox_getv(zox_tst_xs_realm, GenerateRealm)) {
-            return 0;
-        }
-        const int3 chunks[] = { { -1, 0, -1 }, { 0, 0, -1 }, { -1, 0, 0 }, { 0, 0, 0 } };
-        zox_tst_xs_floor = zox_tst_xs_spawn_terrain(world, chunks, zox_tst_xs_floor_solid);
-        zox_tst_xs_walls = zox_tst_xs_spawn_terrain(world, chunks, zox_tst_xs_solid);
-        zox_tst_xs_pool = zox_tst_xs_spawn_terrain(world, chunks, zox_tst_xs_water);
-        zox_tst_xs_terrain = zox_tst_xs_floor;
-        const entity character = spawn_character3_player(world, prefab_character3_player, dbg_player, zox_tst_xs_realm,
-            zox_tst_xs_terrain, zox_getv(zox_tst_xs_realm, Seed), zox_tst_xs_rest,
-            quaternion_from_axis_angle(float3_up, zox_tst_xs_yaw), "xr_stick_player");
-        zox_remove(character, DisableMovement);
-        zox_remove(xr_camera, Roaming);
-        attach_camera_to_character(world, xr_camera, character);
-        zox_setv(dbg_player, PlayerState, zox_player_state_playing);
-        zox_setv(dbg_player, DeviceMode, zox_device_mode_gamepad);
-        zox_setv(dbg_player, DeviceModeDirty, zox_dirty_active);
-        for (byte i = 0; i < 2; i++) {
-            zox_remove(xr_controllers[i], Disabled);
-        }
-        zox_tst_xs_wall_built = 1;
-        zox_tst_xs_fixture_stage = 2;
-        return 0;
-    }
-    const entity character = xr_body_character(world);
-    zox_tst_waiting = "the complete XR body to settle on the manual floor";
-    float3 feet[2];
-    if (!zox_valid(character) || !xr_body_head(world, xr_camera) ||
-        !zox_tst_xr_body_feet_get(world, character, feet) || zox_getv(character, Grounded) != 1 ||
-        fabsf(zox_getv(character, Velocity3D).y) > 0.05f)
-    {
-        zox_tst_xs_fixture_stable = 0;
-        return 0;
-    }
-    const float3 eyes = zox_tst_xr_body_eyes();
-    const byte still = zox_tst_xs_fixture_scale >= 0 &&
-        float3_distance(eyes, zox_tst_xs_fixture_eyes) < 0.0001f &&
-        fabsf(xr_view_scale - zox_tst_xs_fixture_scale) < 0.00001f &&
-        float3_length(xr_stick_lead) < 0.001f;
-    zox_tst_xs_fixture_stable = still ? zox_tst_xs_fixture_stable + 1 : 0;
-    zox_tst_xs_fixture_eyes = eyes;
-    zox_tst_xs_fixture_scale = xr_view_scale;
-    zox_tst_progress(zox_tst_xs_fixture_stable);
-    if (zox_tst_xs_fixture_stable < 10) {
-        return 0;
-    }
-    zox_tst_xs_rest = zox_getv(character, Position3D);
-    rendering = 0;
-    zox_tst_xs_fixture_stage = 3;
-    return 1;
 }
 
 static inline void zox_tst_xs_next_phase();
@@ -435,7 +246,7 @@ void zox_tst_xr_stick_check(ecs* world) {
     }
     zox_log("[tst] [metric] xr_stick [wall]: face [%.3f], eyes [%.3f], body [%.3f], lead [%.3f], eyes in [%i], contact [%i]",
         zox_tst_xs_face, zox_tst_xs_eyes_most, zox_tst_xs_body_moved, zox_tst_xs_lead_most, zox_tst_xs_eyes_in, zox_tst_xs_wall_contact);
-    zox_tst_check(zox_tst_xs_wall_built && zox_tst_xs_face > 0, "no wall found ahead (built [%i])", zox_tst_xs_wall_built);
+    zox_tst_check(zox_valid(zox_tst_xs_walls) && zox_tst_xs_face > 0, "no wall found ahead (built [%i])", zox_valid(zox_tst_xs_walls));
     zox_tst_check(zox_tst_xs_wall_contact, "the physics body never settled at the wall");
     zox_tst_check(zox_tst_xs_body_moved > 0.1f && zox_tst_xs_body_moved < 1.0f, "the body went [%.3f] at a wall 1m ahead", zox_tst_xs_body_moved);
     zox_tst_check(zox_tst_xs_eyes_in == 0, "the eyes saw into the wall [%i] frames", zox_tst_xs_eyes_in);
@@ -453,7 +264,4 @@ void zox_tsts_xr_stick(ecs* world) {
     (void) world;
     zox_tst_add("xr_stick", zox_tst_xr_stick_ready, zox_tst_xr_stick_check, 60);
     zox_tst_set_setup("xr_stick", zox_tst_xr_stick_setup, 1);
-    zox_tst_add("xr_stick_world", zox_tst_xr_stick_world_ready, zox_tst_xr_stick_world_check, 150);
-    zox_tst_set_setup("xr_stick_world", zox_tst_xr_sim_setup, 1);
-    zox_tst_set_game("xr_stick_world");
 }

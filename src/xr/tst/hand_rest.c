@@ -1,5 +1,5 @@
 // tst: xr_hand_rest, an untracked hand hangs at the body's side (fun/hands.c xr_hands_rest), not held where it was
-//  - in a game on the simulator, the right hand scripted out to the side past its reach (xr_script_point_on): its arm
+//  - on the XR body fixture, the right hand scripted out to the side past its reach (xr_script_point_on): its arm
 //    out, then the hands lost (xr_sim_script_lost, a controller asleep) and the body walks (the left stick)
 //  - reaching, the hand out from its shoulder; lost and walking, the hand under its shoulder (down at least
 //    zox_tst_xr_hand_rest_down of its reach) and no further from it than its reach: it held its last pose, stretched
@@ -32,8 +32,8 @@ static byte zox_tst_xr_hand_rest_measure(ecs* world, float* across, float* down,
 }
 
 byte zox_tst_xr_hand_rest_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (zox_tst_xs_fixture_stage < 3) {
+        zox_tst_xs_fixture_ready(world);
         return 0;
     }
     const entity character = xr_body_character(world);
@@ -61,6 +61,9 @@ byte zox_tst_xr_hand_rest_ready(ecs* world) {
         zox_tst_xr_hand_rest_start = zox_getv(character, Position3D);
     }
     xr_sim_script_left_stick = (float2) { 0, 1 };
+    // walked at a fixed 60 fps: its 120 frames are 2 seconds at any load
+    zox_delta_time_override = 1.0 / 60.0;
+    zox_delta_time_override_count = 2;
     if (f < 180) {
         return 0;
     }
@@ -87,5 +90,5 @@ void zox_tst_xr_hand_rest_check(ecs* world) {
 
 void zox_tsts_xr_hand_rest(ecs* world) {
     zox_tst_add("xr_hand_rest", zox_tst_xr_hand_rest_ready, zox_tst_xr_hand_rest_check, 120);
-    zox_tst_set_setup("xr_hand_rest", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_hand_rest", zox_tst_xr_stick_setup, 1);
 }

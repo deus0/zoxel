@@ -1,6 +1,6 @@
 // tst: xr_grip, the body's hands from the controllers' grips, their pointers (the device's pose) from their aims
 //  (fun/runtime.c, fun/hands.c); a headset's aim is ahead of the grip and tilted, the hand holds the grip
-//  - in a game on the simulator, the right hand's grip held ahead of the player's shoulder, its aim apart from it
+//  - on the XR body fixture, the right hand's grip held ahead of the player's shoulder, its aim apart from it
 //    (0.25m left and up, turned): the body's hand on the grip's target (the same as with the aim on the grip), the
 //    right controller's pose on the aim (its world point, on the body)
 //  - run: bash bsh/tst.sh xr_grip
@@ -12,8 +12,8 @@ float zox_tst_xr_grip_device_miss = 99;     // the controller's pose from the ai
 float zox_tst_xr_grip_device_apart = 0;     // the controller's pose from the body's hand
 
 byte zox_tst_xr_grip_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (zox_tst_xs_fixture_stage < 3) {
+        zox_tst_xs_fixture_ready(world);
         return 0;
     }
     const entity character = xr_body_character(world);
@@ -75,5 +75,5 @@ void zox_tst_xr_grip_check(ecs* world) {
 
 void zox_tsts_xr_grip(ecs* world) {
     zox_tst_add("xr_grip", zox_tst_xr_grip_ready, zox_tst_xr_grip_check, 120);
-    zox_tst_set_setup("xr_grip", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_grip", zox_tst_xr_stick_setup, 1);
 }

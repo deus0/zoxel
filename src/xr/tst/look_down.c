@@ -1,5 +1,5 @@
 // tst: xr_look_down, looking down (the head pitched, the neck still) the eyes stay out of the body's chest
-//  (fun/body.c): in a game on the simulator, the head pitched down from level to 1.3 radians over 3 seconds; each
+//  (fun/body.c): on the XR body fixture, the head pitched down from level to 1.3 radians over 3 seconds; each
 //  frame the eyes (on the body) against the chest, in the chest's frame (it pitches forward looking down): below
 //  the neck joint along the chest's up and nearer ahead than its front (its half depth) is inside it
 //  - the upper body pitches forward a little, the hips back (fun/body.c xr_look_bend), the eyes stay the player's
@@ -15,10 +15,11 @@ float zox_tst_xr_look_hips_back = 0;    // looking down most, the hips' shift ba
 float zox_tst_xr_look_pitch = 0;        // and the spine's lean, radians
 
 byte zox_tst_xr_look_down_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (zox_tst_xs_fixture_stage < 3) {
+        zox_tst_xs_fixture_ready(world);
         return 0;
     }
+    rendering = zox_screenshot_request[0] != 0;    // drawn only for its eye shots (tst/eyes.c), as the fixture leaves it
     const entity character = xr_body_character(world);
     if (!zox_valid(character) || !xr_body_head(world, xr_camera)) {
         zox_tst_waiting = "the xr camera on the character's head";
@@ -92,5 +93,5 @@ void zox_tst_xr_look_down_check(ecs* world) {
 
 void zox_tsts_xr_look_down(ecs* world) {
     zox_tst_add("xr_look_down", zox_tst_xr_look_down_ready, zox_tst_xr_look_down_check, 120);
-    zox_tst_set_setup("xr_look_down", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_look_down", zox_tst_xr_stick_setup, 1);
 }

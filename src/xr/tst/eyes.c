@@ -9,7 +9,7 @@ char zox_tst_xr_eyes_part[64] = "";     // that part, and what the body was doin
 int zox_tst_xr_eyes_inside = 0;         // frames inside one
 
 // the eyes against the body this frame, while it's doing what (logged with the worst)
-static void zox_tst_xr_eyes_measure(ecs* world, const char* doing) {
+void zox_tst_xr_eyes_measure(ecs* world, const char* doing) {
     const entity character = xr_body_character(world);
     const entity skeleton = zox_valid(character) ? get_skeleton(world, character) : 0;
     xr_body_frame frame;
@@ -52,13 +52,13 @@ static void zox_tst_xr_eyes_measure(ecs* world, const char* doing) {
 extern char zox_screenshot_request[256];
 
 // what the eyes see, to tst/xr_eyes/<name>.bmp (both eyes side by side)
-static inline void zox_tst_xr_eyes_screenshot(const char* name) {
+void zox_tst_xr_eyes_screenshot(const char* name) {
     char path[128];
     snprintf(path, sizeof(path), "xr_eyes/%s.bmp", name);
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(path));
 }
 
-static void zox_tst_xr_eyes_check(const char* test) {
+void zox_tst_xr_eyes_check(const char* test) {
     zox_log("[tst] %s: the eyes in the body [%i] frames, the most [%.3f] (%s)", test, zox_tst_xr_eyes_inside,
         zox_tst_xr_eyes_worst, zox_tst_xr_eyes_part);
     zox_tst_check(zox_tst_xr_eyes_inside == 0, "%s: the eyes went into the body [%i] frames, [%.3f] in (%s)", test,

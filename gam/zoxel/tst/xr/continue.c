@@ -106,4 +106,5 @@ void zox_tst_xr_continue_check(ecs* world) {
 void zox_tsts_xr_continue(ecs* world) {
     zox_tst_add("xr_continue", zox_tst_xr_continue_ready, zox_tst_xr_continue_check, 180);
     zox_tst_set_setup("xr_continue", zox_tst_xr_continue_setup, 1);
+    zox_tst_set_game("xr_continue");
 }

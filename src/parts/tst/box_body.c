@@ -2,7 +2,7 @@
 //  model filled here; their slots defined as a game's body data defines them (spawn_part_slot_definition)
 //  - zox_tst_box_body_add puts them in a realm (i.e. world_only.c's) before a character spawns in it
 //    (zox_tst_body_ready): its body is built from them (character_body_spawn_system), a skeleton of their bones
-//  - the chest has head, hips and shoulder slots (no shoulders: no arms), the hips a thigh slot a side
+//  - the chest has head, hips and shoulder slots (arms only with zox_tst_box_arms_add), the hips a thigh slot a side
 
 // a body part item, a box of voxels (a body voxel each) its model
 static entity zox_tst_box_part(ecs* world, entity realm, const char* name, byte type, int3 size) {
@@ -39,8 +39,11 @@ void zox_tst_box_body_add(ecs* world, entity realm) {
     const entity chest = zox_tst_box_part(world, realm, "box chest", zox_slot_core, (int3) { l / 2, l / 2, l / 3 });
     spawn_part_slot_definition(world, chest, 0, zox_slot_head, body_anchor_top, int3_zero, 0, part_side_any);
     spawn_part_slot_definition(world, chest, 0, zox_slot_hips, body_anchor_bottom, int3_zero, 0, part_side_any);
-    spawn_part_slot_definition(world, chest, 0, zox_slot_lshoulder, body_anchor_left, int3_zero, 0, part_side_left);
-    spawn_part_slot_definition(world, chest, 0, zox_slot_rshoulder, body_anchor_right, int3_zero, 0, part_side_right);
+    // the shoulders level with the chest's yoke, dug into its sides, as a game's (ins/chest.c)
+    spawn_part_slot_definition(world, chest, 0, zox_slot_lshoulder, body_anchor_left,
+        (int3) { body_shoulder_dig(), body_shoulder_offset_y(), 0 }, 0, part_side_left);
+    spawn_part_slot_definition(world, chest, 0, zox_slot_rshoulder, body_anchor_right,
+        (int3) { -body_shoulder_dig(), body_shoulder_offset_y(), 0 }, 0, part_side_right);
     zox_add(zox_tst_box_part(world, realm, "box head", zox_slot_head, (int3) { l / 3, l / 3, l / 3 }), Head);
     const entity hips = zox_tst_box_part(world, realm, "box hips", zox_slot_hips, (int3) { l / 2, l / 4, l / 3 });
     zox_tst_box_slots(world, hips, zox_slot_lthigh, zox_slot_rthigh, body_anchor_bottom, (int3) { l / 8, 0, 0 });
@@ -49,4 +52,18 @@ void zox_tst_box_body_add(ecs* world, entity realm) {
     const entity calf = zox_tst_box_part(world, realm, "box calf", zox_slot_lcalf, (int3) { l / 4, l / 2, l / 4 });
     zox_tst_box_slots(world, calf, zox_slot_lfoot, zox_slot_rfoot, body_anchor_bottom, int3_zero);
     zox_tst_box_part(world, realm, "box foot", zox_slot_lfoot, (int3) { l / 4, l / 8, l / 3 });
+}
+
+// arms for the box body (zox_tst_box_body_add's chest has their shoulder slots): a shoulder, an upper arm, a forearm
+//  and a hand a side, each a box sized as a game's (a person's reach, for the XR hands)
+void zox_tst_box_arms_add(ecs* world, entity realm) {
+    const int l = octree_size(body_limb_depth());
+    const int w = l * 9 / 25;
+    const entity shoulder = zox_tst_box_part(world, realm, "box shoulder", zox_slot_lshoulder, int3_single(l * 2 / 5));
+    zox_tst_box_slots(world, shoulder, zox_slot_lbicep, zox_slot_rbicep, body_anchor_bottom, int3_zero);
+    const entity bicep = zox_tst_box_part(world, realm, "box upper arm", zox_slot_lbicep, (int3) { w, l * 14 / 25, w });
+    zox_tst_box_slots(world, bicep, zox_slot_lforearm, zox_slot_rforearm, body_anchor_bottom, int3_zero);
+    const entity forearm = zox_tst_box_part(world, realm, "box forearm", zox_slot_lforearm, (int3) { w, l * 33 / 50, w });
+    zox_tst_box_slots(world, forearm, zox_slot_lhand, zox_slot_rhand, body_anchor_bottom, int3_zero);
+    zox_tst_box_part(world, realm, "box hand", zox_slot_lhand, (int3) { l * 8 / 25, l * 3 / 10, l * 7 / 50 });
 }

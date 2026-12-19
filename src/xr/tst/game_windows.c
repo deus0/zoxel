@@ -18,6 +18,20 @@ byte zox_tst_xr_gw_second_open = 0;
 
 #define zox_tst_xr_gw_slot 2
 
+// the 3D action bar's frame for a slot
+static inline entity zox_tst_xr_sel_frame(ecs* world, int slot) {
+    const entity canvas = zox_get_link(world, zox_players[0], CanvasLink);
+    const entity grid = get_window_grid(world, zox_get_child_by_id(world, canvas, zox_id(MenuActions)));
+    entity frames[zox_children_capacity];
+    const uint count = zox_valid(grid) ? zox_get_children(world, grid, frames, zox_children_capacity) : 0;
+    for (uint i = 0; i < count; i++) {
+        if (zox_has(frames[i], ChildIndex) && (int) zox_getv(frames[i], ChildIndex) == slot) {
+            return frames[i];
+        }
+    }
+    return 0;
+}
+
 // the taskbar's frames lit, a bit each; of them the game windows (not the action bar, a hud) in games
 static int zox_tst_xr_gw_lit_mask(ecs* world, entity canvas, entity* frames, int* count, int* games) {
     *count = navigator_frames(world, canvas, frames);

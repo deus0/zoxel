@@ -33,7 +33,7 @@ byte zox_tst_xr_lean_ready(ecs* world) {
             zox_tst_xr_eyes_screenshot("bend");
         }
     }
-    return zox_tst_xr_body_ready(world);
+    return zox_tst_xr_body_script(world);
 }
 
 void zox_tst_xr_lean_check(ecs* world) {

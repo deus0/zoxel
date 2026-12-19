@@ -69,10 +69,10 @@ float3 xr_body_view_off = { 0, 0, 0 };  // the real neck past where the body's r
 static float3 xr_stick_body_from;       // the body's place at this frame's start
 static entity xr_stick_body = 0;        // the body it was: another (a respawn's) is placed, no lead
 static float3 xr_stick_frame_velocity;  // this frame's stick velocity and dt (they're the next frame's by the eyes' draw)
-static float xr_stick_frame_dt = 0;
+float xr_stick_frame_dt = 0;            // the game tests measure the view's speed by it (tst xr_stick_world)
 byte xr_stick_started = 0;
 
-static entity xr_body_head(ecs* world, entity camera);     // below: the camera's head bone
+static inline entity xr_body_head(ecs* world, entity camera);     // below: the camera's head bone
 static inline byte xr_body_is_upright(ecs* world, entity character);    // below: not knocked down
 static float3 xr_body_eyes_unled(ecs* world, entity camera, entity head, entity character, float4 head_rotation);
 
@@ -138,14 +138,14 @@ static inline float4 xr_body_turn_around() {
     return quaternion_from_euler((float3) { 0, M_PI, 0 });
 }
 
-static entity xr_body_character(ecs* world) {
+static inline entity xr_body_character(ecs* world) {
     const entity player = zox_players[0];
     return zox_valid(player) ? zox_get_link(world, player, CharacterLink) : 0;
 }
 
 // the bone the camera rides on (its head, the chest without one: camera_view_bone), 0 when it's not on one (menus:
 //  the roam flies)
-static entity xr_body_head(ecs* world, entity camera) {
+static inline entity xr_body_head(ecs* world, entity camera) {
     const entity parent = zox_valid(camera) ? zox_get_parent(world, camera) : 0;
     return zox_valid(parent) && zox_has(parent, Bone) ? parent : 0;
 }

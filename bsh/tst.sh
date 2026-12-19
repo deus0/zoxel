@@ -4,7 +4,7 @@
 #   zox_tst_jobs=<n> overrides the worker count; --shard i/n runs only that shard
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
 #   bash bsh/tst.sh list
-#   bash bsh/tst.sh <list|all> --xr-suite   (native XR simulator checks and XR game flows)
+#   bash bsh/tst.sh <list|all> --xr-suite   (native XR simulator checks; its game flows are game tests, bsh/game_tests/run.sh)
 #   bash bsh/tst.sh <name|list|all> --module <module>   (all tests owned by that isolated module)
 #     a module-owned test (one its module's suite runs, as CI does) runs by name in its module build by default,
 #     --unity runs it in the full (unified) app instead
@@ -626,7 +626,7 @@ build_rendered_module() {
 
 list_xr_tsts() {
     grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
-        awk '($1 == "xr" || $2 ~ /^xr_/) && ($3 == "app" || $3 == "full" || $3 == "game") { print $2 }' |
+        awk '($1 == "xr" || $2 ~ /^xr_/) && ($3 == "app" || $3 == "full") { print $2 }' |
         grep -vxF -f <(grep -aoP "\[tst\] (perf|stress): \K\S+" "${log_dir}/list.log"; echo)
 }
 

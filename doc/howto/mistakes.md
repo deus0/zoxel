@@ -14,8 +14,9 @@ Grep a diff for `entity [a-z_]*\[[0-9]` before committing.
 `xr_talk_taskbar` was registered as a regular check even though it starts a game, completes an NPC conversation,
 and opens and closes every taskbar tab through simulated controller input. CI killed it at the regular suite's
 200-second limit while it was still clicking tabs. Classify tests by the path they exercise. Mark full player
-journeys with `zox_tst_set_game` and run XR simulator scenarios in the XR job with `bash bsh/tst.sh all --xr-suite`.
-Keep quick layout, targeting and math checks on focused fixtures in their owning module.
+journeys with `zox_tst_set_game` (game tests, `gam/zoxel/tst/xr`, run by `bsh/game_tests/run.sh`, not the XR job's
+`bash bsh/tst.sh all --xr-suite`). Keep quick layout, targeting, body and math checks on focused fixtures in their
+owning module (the XR body's: `src/xr/tst/body_fixture.c`).
 
 ## Follow the codebase's patterns, don't fracture it, 2026-12-13
 

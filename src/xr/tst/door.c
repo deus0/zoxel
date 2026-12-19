@@ -203,6 +203,8 @@ void zox_tst_xr_door_down_setup() {
 void zox_tsts_xr_door(ecs* world) {
     zox_tst_add("xr_door", zox_tst_xr_door_ready, zox_tst_xr_door_check, 240);
     zox_tst_set_setup("xr_door", zox_tst_xr_door_setup, 1);
+    zox_tst_set_game("xr_door");
     zox_tst_add("xr_door_down", zox_tst_xr_door_ready, zox_tst_xr_door_check, 240);
     zox_tst_set_setup("xr_door_down", zox_tst_xr_door_down_setup, 1);
+    zox_tst_set_game("xr_door_down");
 }

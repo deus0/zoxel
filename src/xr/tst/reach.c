@@ -1,5 +1,5 @@
 // tst: xr_reach, the body's arm reaches as the player's does, every way (xr/fun/hands.c, bones/ik)
-//  - in a game on the simulator, the head level at the room's origin; the right hand held at 0.8 of a real arm's
+//  - on the XR body fixture, the head level at the room's origin; the right hand held at 0.8 of a real arm's
 //    length (0.6m of a 1.7m player) from where the player's right shoulder is, ahead, up, down and out to the side
 //  - each way, the body's hand on its target (the controller's grip, fun/hands.c: its arms built the wearer's length),
 //    its arm out at least half its reach (the body's shoulders sit behind the player's: held ahead it's straight, the
@@ -18,8 +18,8 @@ int zox_tst_xr_reach_frames = 0;
 #define zox_tst_xr_reach_short 0.05f    // world units (10cm): a far hand's most short of its target
 
 byte zox_tst_xr_reach_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (zox_tst_xs_fixture_stage < 3) {
+        zox_tst_xs_fixture_ready(world);
         return 0;
     }
     const entity character = xr_body_character(world);
@@ -70,5 +70,5 @@ void zox_tst_xr_reach_check(ecs* world) {
 
 void zox_tsts_xr_reach(ecs* world) {
     zox_tst_add("xr_reach", zox_tst_xr_reach_ready, zox_tst_xr_reach_check, 120);
-    zox_tst_set_setup("xr_reach", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_reach", zox_tst_xr_stick_setup, 1);
 }

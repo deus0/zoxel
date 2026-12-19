@@ -4,6 +4,20 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-19
+- [x] [xr] 27b, the xr tests audit. Why slow: an in game test enters by xr_play's flow (start menu, new game: a realm
+  generated, its terrain streamed, a body built from generated parts), 60-80s on llvmpipe debug before its 2-10s of
+  checks; xr_stick's "fixture" generated a realm too (35s for the body). None checks nothing (no tools). CI seconds
+  are two runs at --tst-timescale 3.
+
+  | tests | checks | CI s | now |
+  |---|---|---|---|
+  | xr_room_scale, xr_frustum, xr_npc_defaults, xr_liquid, xr_post_targets | roam maths, culling, npc counts, eye draws on fixtures | 0-8 | kept |
+  | xr_sim_eyes, xr_multiview, xr_post, xr_menu(_hands), xr_options | eyes drawn, multiview, post, the 3D menus by controllers | 8-49 | kept: the menus' app boot |
+  | xr_stick, xr_wall_lids | stick walking, wall, knocked, water; lids in a block | 19-34 | the body fixture (body_fixture.c: a box body realm, arms too, no generation): 13s, 5s |
+  | xr_body (flaky: speed bumped) | head turn, eyes on camera, feet planted, lean, walk speed, room wall, hand on body | 110-143 | on the fixture, the speed over the stick's own dt, walking at a fixed 60 fps: 5s |
+  | xr_reach, xr_grip, xr_hand_point, xr_hand_rest, xr_look_down, xr_lean_step | arm ik, grips, hand at aim, resting hand, eyes out of the chest, lean then step | 50-110 | on the fixture, 4-10s; lean_step waits for the feet to settle, not a frame |
+  | xr_play, xr_continue, xr_respawn, xr_stick_world (flaky: turning moved the eyes), xr_frustum_world, xr_lean, xr_play_dead, xr_door(_down), xr_navigator, xr_taskbar, xr_nav_taskbar, xr_talk_taskbar, xr_talk_punch, xr_menu_buttons, xr_action_select | whole flows: menus into a game, saves, death, towns' doors, the taskbar and windows, talks | 44-295 | game tests (gam/zoxel/tst/xr; xr_door in src, debug's tests use its helpers), out of the xr suite; xr_stick_world measures every frame over the stick's dt, a phase once the body's settled |
+  | the rest in a game (27c) | hand axes, ghost hand, wrist stats, huds, rays, talk, ui draws | 30-130 | kept, to move onto fixtures |
 - [x] [blocks] a blocks folder in the game, gam/zoxel/blocks: a file a block (ins/, its realm spawn, its graph and
   palette if only the game draws it), sys/ a realm's and a biome's in order, tst zoxel_block_graphs; the engine keeps
   the graph helpers, terrain kinds and the furniture its modules move; doc/patterns/blocks.md rewritten for it

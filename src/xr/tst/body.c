@@ -1,5 +1,5 @@
-// tst: xr_body, in a game on the simulator the player's character is the body (fun/body.c)
-//  - into a game as xr_play does, then: the head turned (the headset), the left stick held, walked in the room
+// tst: xr_body, the player's character is the XR body (fun/body.c), on the XR body fixture (body_fixture.c)
+//  - once it's settled: the head turned (the headset), the left stick held, walked in the room
 //  - the head turn: the character's facing stays, its head bone turns, the camera (on it) looks where the head does
 //  - the eyes ride the character: the view's eyes (the body, then the head) are at the camera every frame, and the
 //    roam never takes the camera up (it did each frame, folding the head's turn into the body)
@@ -32,7 +32,8 @@ float3 zox_tst_xr_body_eyes_last;
 float zox_tst_xr_body_stopped = 1;          // 3 frames after it's let go (stopped)
 float zox_tst_xr_body_speed_min = 1000;     // each frame's move over its dt, walking: steady (no bumps)
 float zox_tst_xr_body_speed_max = 0;
-float zox_tst_xr_body_dt_last = 0;          // read at zoxp_dbg_end it's the next frame's dt: the last one's is this frame's
+float zox_tst_xr_body_dt_last = 0;          // the dt the stick moved the view by this frame (xr_stick_frame_dt), not
+                                            //  the frame's clock: read after it, under load they differ
 float3 zox_tst_xr_body_last;
 float3 zox_tst_xr_body_hand_still;          // the right hand in the body's space, standing
 byte zox_tst_xr_body_hand_seen = 0;
@@ -65,38 +66,13 @@ float zox_tst_xr_body_turned = 0;           // the body's turn after the head tu
 float zox_tst_xr_body_turn_room_moved = 1;  // the room's turn on the world as the body turned (radians, 0 still)
 float zox_tst_xr_body_far_moved = -1;       // leaning 0.8m at a headset's frame rate: the body moved
 
-static inline float3 zox_tst_xr_body_eyes() {
-    return float4x4_get_position(float4x4_multiply(
-        float4x4_transform(float3_scale(xr_head_now_position, xr_view_scale), xr_head_now_rotation), xr_view_body));
-}
-
-static inline float zox_tst_xr_body_across(float3 a, float3 b) {
-    return sqrtf((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
-}
 float zox_tst_xr_body_crouch_drift = -1;
 float3 zox_tst_xr_body_feet[2];
 float zox_tst_xr_body_feet_moved = -1;      // the planted feet moved in the world, looking about
 byte zox_tst_xr_body_feet_planting = 0;
 
-// the body's two feet in the world, 0 without two legs
-static byte zox_tst_xr_body_feet_get(ecs* world, entity character, float3* feet) {
-    const entity skeleton = get_skeleton(world, character);
-    const BoneLinks* bones = zox_valid(skeleton) ? zox_get(skeleton, BoneLinks) : NULL;
-    byte count = 0;
-    ik_leg leg;
-    for (int i = 0; bones && i < bones->length && count < 2; i++) {
-        if (zox_valid(bones->value[i]) && zox_has(bones->value[i], ThighBone) && ik_leg_find(world, bones->value[i], &leg)) {
-            feet[count++] = zox_getv(leg.foot, Position3D);
-        }
-    }
-    return count == 2;
-}
-
-byte zox_tst_xr_body_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
-        return 0;
-    }
+// the script, a frame of it, once the body's in play (on the fixture, or in a game: xr_lean's)
+byte zox_tst_xr_body_script(ecs* world) {
     const entity character = xr_body_character(world);
     if (!zox_valid(character) || !xr_body_head(world, xr_camera)) {
         zox_tst_waiting = "the xr camera on the character's head";
@@ -164,12 +140,18 @@ byte zox_tst_xr_body_ready(ecs* world) {
     if (f == 149) {
         zox_tst_xr_body_from = zox_getv(character, Position3D);
     }
+    // walking and stopping at a fixed 60 fps: its 30 frames after are half a second at any load
+    if (f >= 148 && f < 240) {
+        zox_delta_time_override = 1.0 / 60.0;
+        zox_delta_time_override_count = 2;
+    }
     if (f >= 150 && f < 210) {
         xr_sim_script_left_stick = (float2) { 0, 1 };
     }
     {
         // the view's speed: the eyes (the body's would speed up and slide, the move's physics)
         const float3 p = zox_tst_xr_body_eyes();
+        zox_tst_xr_body_dt_last = xr_stick_frame_dt;
         if (f >= 150 && f < 210) {
             zox_tst_xr_body_lead_most = float_max(zox_tst_xr_body_lead_most, float3_length(xr_stick_lead));
         }
@@ -183,7 +165,6 @@ byte zox_tst_xr_body_ready(ecs* world) {
             zox_tst_xr_body_speed_max = float_max(zox_tst_xr_body_speed_max, speed);
         }
         zox_tst_xr_body_last = p;
-        zox_tst_xr_body_dt_last = (float) zox_delta_time;
     }
     if (f == 212) {
         zox_tst_xr_body_eyes_last = zox_tst_xr_body_eyes();
@@ -217,18 +198,15 @@ byte zox_tst_xr_body_ready(ecs* world) {
         zox_tst_xr_body_lean_head = zox_tst_xr_body_across(zox_getv(xr_body_head(world, xr_camera), Position3D), zox_tst_xr_body_head_from);
         xr_sim_script_head_position = float3_zero;
     }
-    // a wall: a pillar of bricks 1m ahead along the room's x, then the head walks 2m at it in the room
+    // a wall: a slab of solid blocks 1m ahead along the room's x, then the head walks 2m at it in the room
     if (f == 260) {
         const entity terrain = zox_get_link(world, character, TerrainLink);
-        const entity realm = zox_get_link(world, character, RealmLink);
-        const entity bricks = zox_valid(realm) ? zox_get_child_by_id(world, realm, zox_id(BlockBricks)) : 0;
-        if (zox_valid(terrain) && zox_valid(bricks)) {
+        if (zox_valid(terrain)) {
             const float scale = zox_getv(terrain, BlockScale);
             zox_tst_xr_body_wall_dir = float3_normalize(float4_rotate_float3(xr_body_rotation(world, character), (float3) { 1, 0, 0 }));
             zox_tst_xr_body_from = zox_getv(character, Position3D);
             // a slab 1m to 1.75m ahead, 2m wide, from under the feet to 2.5m up (clear of the body: one built
-            //  around it walked it out through the wall)
-            const byte index = zox_getv(bricks, BlockIndex);
+            //  around it walked it out through the wall), written into the fixture's floor
             const float3 side = float3_cross(float3_up, zox_tst_xr_body_wall_dir);
             int placed = 0;
             for (float ahead = 1.0f; ahead <= 1.75f; ahead += scale * 0.5f) {
@@ -236,12 +214,13 @@ byte zox_tst_xr_body_ready(ecs* world) {
                     for (float up = -1; up <= 2.5f; up += scale * 0.5f) {
                         const float3 p = float3_add(zox_tst_xr_body_from, float3_add(float3_add(
                             float3_scale(zox_tst_xr_body_wall_dir, ahead), float3_scale(side, across)), (float3) { 0, up, 0 }));
-                        placed += terrain_queue_voxel(world, terrain, real_position_to_block_position(p, scale), index, 0);
+                        zox_tst_xs_set_voxel(world, terrain, real_position_to_block_position(p, scale), 1);
+                        placed++;
                     }
                 }
             }
             zox_tst_xr_body_wall_built = placed > 0;
-            zox_log("[tst] xr_body: a wall of [%i] bricks, block scale [%f]", placed, scale);
+            zox_log("[tst] xr_body: a wall of [%i] blocks, block scale [%f]", placed, scale);
         }
     }
     if (f > 320 && f <= 420) {
@@ -332,6 +311,14 @@ byte zox_tst_xr_body_ready(ecs* world) {
     return f > zox_tst_xr_body_end;
 }
 
+byte zox_tst_xr_body_ready(ecs* world) {
+    if (zox_tst_xs_fixture_stage < 3) {
+        zox_tst_xs_fixture_ready(world);
+        return 0;
+    }
+    return zox_tst_xr_body_script(world);
+}
+
 void zox_tst_xr_body_check(ecs* world) {
     {
         const float scale = xr_body_scale(world, xr_body_character(world));
@@ -385,7 +372,5 @@ void zox_tst_xr_body_check(ecs* world) {
 
 void zox_tsts_xr_body(ecs* world) {
     zox_tst_add("xr_body", zox_tst_xr_body_ready, zox_tst_xr_body_check, 150);
-    // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
-    zox_tst_set_game("xr_body");
-    zox_tst_set_setup("xr_body", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_body", zox_tst_xr_stick_setup, 1);
 }

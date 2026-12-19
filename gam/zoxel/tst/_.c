@@ -14,6 +14,7 @@
 #include "towns/_.c"
 #include "dungeons/_.c"
 #include "models/_.c"
+#include "xr/_.c"
 #include "npc_clothes.c"
 #include "town_guards.c"
 #include "build_views.c"
@@ -138,6 +139,7 @@ void zox_tsts_zoxel(ecs* world) {
     zox_tsts_zoxel_terrains(world);
     zox_tsts_zoxel_towns(world);
     zox_tsts_zoxel_models(world);
+    zox_tsts_zoxel_xr(world);
     zox_tsts_zoxel_blocks(world);
     zox_tst_add("boot_menu", zox_tst_boot_menu_ready, zox_tst_boot_menu_check, 60);
     zox_tst_set_setup("boot_menu", NULL, 1);

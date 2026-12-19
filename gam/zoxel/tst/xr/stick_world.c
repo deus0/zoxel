@@ -1,11 +1,14 @@
 // tst: xr_stick_world, the whole-game soak behind the manual xr_stick fixture
 //  - enters play through the simulator's menus, then checks stick walking, turning and a generated-terrain wall
+//  - each frame's view speed over the stick's own dt, each phase begun once the body has settled (the last's walk
+//    moved the eyes as the next began, under load)
 //  - run: bash bsh/game_tests/run.sh xr_stick_world
 #define zox_tst_xsw_phases 5
 const char* zox_tst_xsw_names[zox_tst_xsw_phases] = { "72fps", "90fps", "turning", "turning still", "wall" };
 const double zox_tst_xsw_dts[zox_tst_xsw_phases] = { 1.0 / 72.0, 1.0 / 90.0, 1.0 / 72.0, 1.0 / 72.0, 1.0 / 72.0 };
 int zox_tst_xsw_phase = 0;
 int zox_tst_xsw_frame = 0;
+int zox_tst_xsw_settled = 0;
 float3 zox_tst_xsw_eyes_last;
 float zox_tst_xsw_min[zox_tst_xsw_phases], zox_tst_xsw_max[zox_tst_xsw_phases], zox_tst_xsw_stopped[zox_tst_xsw_phases];
 float zox_tst_xsw_top = 0;
@@ -62,7 +65,16 @@ byte zox_tst_xr_stick_world_ready(ecs* world) {
         return 0;
     }
     const entity character = xr_body_character(world);
-    if (!zox_valid(character) || !xr_body_head(world, xr_camera) || !zox_getv(character, Grounded)) {
+    if (!zox_valid(character) || !xr_body_head(world, xr_camera)) {
+        zox_tst_waiting = "the headset's body";
+        if (zox_tst_xsw_phase || zox_tst_xsw_frame) {
+            zox_tst_check(0, "the body or its head camera went in [%s]", zox_tst_xsw_names[zox_tst_xsw_phase]);
+            return 1;
+        }
+        return 0;
+    }
+    // on the ground once, then every frame measured (a frame skipped measured two frames' move as one's)
+    if (zox_tst_xsw_phase == 0 && zox_tst_xsw_frame == 0 && !zox_getv(character, Grounded)) {
         zox_tst_waiting = "the headset's body on the ground";
         return 0;
     }
@@ -82,7 +94,9 @@ byte zox_tst_xr_stick_world_ready(ecs* world) {
     zox_tst_progress(p * 1000 + f);
     const float3 eyes = zox_tst_xr_body_eyes();
     const float3 d = float3_sub(eyes, zox_tst_xsw_eyes_last);
-    const float speed = f > 0 ? sqrtf(d.x * d.x + d.z * d.z) / dt : 0;
+    // over the dt the stick moved the view by (the frame's clock read here can be the next frame's)
+    const float elapsed = xr_stick_frame_dt > 0 ? xr_stick_frame_dt : dt;
+    const float speed = f > 0 ? sqrtf(d.x * d.x + d.z * d.z) / elapsed : 0;
     zox_tst_xsw_eyes_last = eyes;
     const byte wall = p == 4;
     const byte still = p == 3;
@@ -126,9 +140,15 @@ byte zox_tst_xr_stick_world_ready(ecs* world) {
         zox_tst_xsw_lead_most = float_max(zox_tst_xsw_lead_most, float3_length(xr_stick_lead));
         zox_tst_xsw_body_moved = float3_dot(float3_sub(zox_getv(character, Position3D), zox_tst_xsw_from), zox_tst_xsw_dir);
     }
-    if (f >= walk_end + 60) {
+    // the next phase once the body's back under the view and still (as xr_stick's), not a frame count: a body still
+    //  settling from the last moved the eyes as the next began
+    const float3 velocity = zox_getv(character, Velocity3D);
+    const byte settled = float3_length(xr_stick_lead) < 0.03f && sqrtf(velocity.x * velocity.x + velocity.z * velocity.z) < 0.05f;
+    zox_tst_xsw_settled = f >= walk_end + 60 && settled ? zox_tst_xsw_settled + 1 : 0;
+    if (zox_tst_xsw_settled >= 3 || f >= walk_end + 300) {
         zox_tst_xsw_phase++;
         zox_tst_xsw_frame = 0;
+        zox_tst_xsw_settled = 0;
     }
     return 0;
 }

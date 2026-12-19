@@ -22,5 +22,5 @@ void zox_tsts_zoxel_stats(ecs* world) {
     zox_tst_set_app("coop_respawn");
     zox_tst_add("xr_respawn", zox_tst_xr_respawn_ready, zox_tst_xr_respawn_check, 120);
     zox_tst_set_setup("xr_respawn", zox_tst_xr_sim_setup, 0);
-    zox_tst_set_app("xr_respawn");
+    zox_tst_set_game("xr_respawn");
 }

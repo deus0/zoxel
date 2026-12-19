@@ -50,10 +50,12 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 27. [ ] [ecs] a phase and pipeline audit: every phase's systems, its merges (main thread systems between multi
         threaded ones), what each phase is for; fewer phases and merges, the pipeline_syncs limit back down (14 for
         now, the saves' journal systems, 2026-12-19)
-27b. [ ] [xr] an audit of the xr tests (src/xr/tst, the xr simulator suites): what each checks and whether it still
-        checks it; one that plays the whole game moves to the game tests (gam/zoxel/tst), one with a useful assertion
-        is refactored to an engine test on a small fixture (doc/howto/tests.md); flaky ones (xr_body, xr_stick_world)
-        found out; each is over 20s, unnaturally long (next, when a worker frees up)
+27c. [ ] [xr] the xr tests still entering a new game (xr_play's flow, ~60s of it each: done.md 27b's audit) onto
+        fixtures, their checks kept: xr_hand_axes (box hand fingers), xr_ghost_hand (the realm's hand item), xr_lean
+        (a box body of a game body's proportions: on the box one the eyes go into it turning round, bending walks),
+        xr_wrist_stats (stats), the huds' (xr_actions, xr_huds, xr_actionbar, xr_window_follow, xr_billboards,
+        xr_pointing, xr_terminal, xr_fps, xr_talk, xr_ui_over, xr_ui_steady, xr_hand_rays, xr_gizmo_hands,
+        xr_pointer_triggers, xr_menus_actionbar, xr_one_window: the ui fixture with an xr camera)
 28. [ ] [inputs] an audit and a plan for fewer, cleaner input actions and the controller systems that read them
 29. [ ] [tests] stress tests on fixture blocks (no game data), a stress kind (tst.sh stress), perf_stream_game; then
         the links table rerun quiet and merged if it holds (doc/plans/octrees.md)

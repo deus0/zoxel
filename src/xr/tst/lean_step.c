@@ -1,5 +1,5 @@
 // tst: xr_lean_step, leaning in place leans the body, its feet planted; past a lean's reach it steps, both feet
-//  (fun/body.c xr_lean_step_reach, bones/ik sys/feet.c): in a game on the simulator
+//  (fun/body.c xr_lean_step_reach, bones/ik sys/feet.c): on the XR body fixture
 //  - the head leant forward, then aside, within the reach (0.9 of it, the neck level: past the spine's, the hips take
 //    the rest): the body and both feet don't move (they crept after it, a foot at a time)
 //  - the head leant forward past it (1.5 of it): the body steps under it, both feet step and settle (none stepping)
@@ -50,8 +50,8 @@ static byte zox_tst_xr_lean_step_planted(ecs* world, entity character) {
 }
 
 byte zox_tst_xr_lean_step_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (zox_tst_xs_fixture_stage < 3) {
+        zox_tst_xs_fixture_ready(world);
         return 0;
     }
     const entity character = xr_body_character(world);
@@ -87,13 +87,15 @@ byte zox_tst_xr_lean_step_ready(ecs* world) {
         zox_tst_xr_lean_step_from = zox_getv(character, Position3D);
         zox_tst_xr_body_feet_get(world, character, zox_tst_xr_lean_step_feet);
     }
-    if (f == 400) {
+    // past it: measured once the feet have settled (their steps take time, not frames), at most 600 frames on
+    if (f >= 400 && (zox_tst_xr_lean_step_planted(world, character) || f >= 1000)) {
         zox_tst_xr_lean_step_moved = zox_tst_xr_body_across(zox_getv(character, Position3D), zox_tst_xr_lean_step_from);
         zox_tst_xr_lean_step_feet_moved(world, character, zox_tst_xr_lean_step_steps);
         zox_tst_xr_lean_step_settled = zox_tst_xr_lean_step_planted(world, character);
         xr_sim_script_head_position = float3_zero;
+        return 1;
     }
-    return f >= 400;
+    return 0;
 }
 
 void zox_tst_xr_lean_step_check(ecs* world) {
@@ -119,5 +121,5 @@ void zox_tst_xr_lean_step_check(ecs* world) {
 
 void zox_tsts_xr_lean_step(ecs* world) {
     zox_tst_add("xr_lean_step", zox_tst_xr_lean_step_ready, zox_tst_xr_lean_step_check, 120);
-    zox_tst_set_setup("xr_lean_step", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_lean_step", zox_tst_xr_stick_setup, 1);
 }
