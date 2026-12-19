@@ -13,6 +13,11 @@ static inline void zox_gpu_disable_culling() {
     glDisable(GL_CULL_FACE);
 }
 
+// a y flipped projection's triangles wind clockwise (an XR eye's, flip_y), their fronts then clockwise
+static inline void zox_gpu_front_clockwise(byte clockwise) {
+    glFrontFace(clockwise ? GL_CW : GL_CCW);
+}
+
 static inline void zox_gpu_set_color_mask(byte is_color) {
     glColorMask(is_color, is_color, is_color, is_color);
 }

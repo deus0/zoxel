@@ -267,11 +267,7 @@ static int xr_gl_views_bind() {
 }
 
 static int xr_graphics_eye_begin(byte i) {
-    if (!(i == xr_eyes_both ? xr_gl_views_bind() : xr_gl_eye_bind(i))) {
-        return 0;
-    }
-    glFrontFace(GL_CW);     // y flipped into the swapchain images (fun/eye_render.c), so the winding too
-    return 1;
+    return i == xr_eyes_both ? xr_gl_views_bind() : xr_gl_eye_bind(i);
 }
 
 // a requested screenshot (tests: zox_screenshot_request) from the left eye's image, its rows flipped back (it's drawn y
@@ -300,7 +296,6 @@ static void xr_gl_eye_screenshot(byte i) {
 }
 
 static void xr_graphics_eye_end(byte i) {
-    glFrontFace(GL_CCW);
     if (i == xr_eyes_both) {
         zox_gpu_views_layer(0);     // the left eye's layer read for a screenshot
         xr_gl_eye_screenshot(0);

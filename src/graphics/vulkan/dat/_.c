@@ -100,6 +100,7 @@ typedef struct {
     byte depth_test;
     byte depth_write;
     byte cull;
+    byte front_clockwise;       // gl's glFrontFace(GL_CW): a y flipped projection's triangles (an XR eye's, flip_y)
     byte color_write;
     byte depth_bias;
     byte views;                 // both views' pass (multiview, vk_target_views): vk_pass_views'
@@ -189,6 +190,7 @@ typedef struct {
     byte depth_test;
     byte depth_write;
     byte cull;
+    byte front_clockwise;       // its triangles' front clockwise (zox_gpu_front_clockwise)
     byte color_write;
     byte bias_fill;
     byte bias_lines;

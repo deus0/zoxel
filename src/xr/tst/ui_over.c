@@ -6,7 +6,10 @@
 //  - shots (tst/xr_ui_over_<n>.bmp, the left eye's middle measured): the label, the label walled, the window, the
 //    window walled, the pause menu walled (to look at), the label walled under the lids nearly shut (a head in a wall: the
 //    world's uis showed on the lids, those behind walls too)
-//  - run: bash bsh/tst.sh xr_ui_over
+//  - xr_ui_over_nopost: the same with post processing off, each eye drawn straight into its image (no eye target):
+//    on vulkan y flipped (runtime.c xr_direct_flip_y), its triangles' fronts clockwise; with the winding unchanged
+//    every 3D ui's front was culled, none drawn (the Quest: the world's labels gone with post processing off)
+//  - run: bash bsh/tst.sh xr_ui_over, bash bsh/tst.sh xr_ui_over_nopost --vulkan
 #define zox_tst_xr_uo_shots 6
 int zox_tst_xr_uo_stage = 0;    // the shot being set up and taken
 int zox_tst_xr_uo_frames = 0;
@@ -150,7 +153,15 @@ void zox_tst_xr_ui_over_check(ecs* world) {
         mean[3].x, mean[3].y, mean[3].z, mean[2].x, mean[2].y, mean[2].z);
 }
 
+void zox_tst_xr_ui_over_nopost_setup() {
+    zox_tst_xr_stick_setup();
+    zox_disable_post_processing = 1;
+}
+
 void zox_tsts_xr_ui_over(ecs* world) {
     zox_tst_add("xr_ui_over", zox_tst_xr_ui_over_ready, zox_tst_xr_ui_over_check, 120);
     zox_tst_set_setup("xr_ui_over", zox_tst_xr_stick_setup, 1);
+    zox_tst_add("xr_ui_over_nopost", zox_tst_xr_ui_over_ready, zox_tst_xr_ui_over_check, 120);
+    zox_tst_set_setup("xr_ui_over_nopost", zox_tst_xr_ui_over_nopost_setup, 1);
+    zox_tst_set_vulkan("xr_ui_over_nopost");
 }

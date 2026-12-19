@@ -39,7 +39,9 @@ down images) and the desktop's render_texture_rgb.frag, its outlines, bloom and 
 - multiview: gl draws both eyes in one pass into an offscreen 2 layer target, each layer copied into its eye's target
   (its programs draw 2 views); vulkan draws each eye alone into its target (its pipelines draw one outside a views
   pass); then each layer of the image gets its eye's pass
-- with none on, no targets: each eye draws straight into its image as before
+- with none on, no targets: each eye draws straight into its image as before; y flipped there (a gl headset's images,
+  and vulkan's), its triangles' fronts turned clockwise with it (`zox_gpu_front_clockwise`): without that vulkan culled
+  every 3D ui and drew the world's backs (tst xr_ui_over_nopost, on vulkan's suite)
 - tst xr_post_targets: each on alone in both eyes (outlines round a model, the filmic curve, bloom round a bright
   cube, HDR alone the same as none), the targets made and freed
 - measured on a Quest 3 (2026-12-15, GLES per eye, a level's room, the display at 120 Hz, the `[XR] fps` log): none
@@ -92,11 +94,14 @@ The body walks by the move like every character; the view doesn't (2026-11-27):
 
 - controllers: a device a hand (`src/xr/pre/controller.c`), buttons named as a gamepad's (right A B, left X Y, grips
   LB RB, triggers LT RT, menu as start), sticks, an aim pose (its ray at 3D menus) and a grip pose (the body's hand)
-- optional: hand tracking in the manifest (`bsh/xr.sh`, not required), hands bound by `XR_EXT_hand_interaction`
+- optional: hand tracking in the manifest (`bsh/devops/xr.sh`, not required), hands bound by `XR_EXT_hand_interaction`
   (a pinch the trigger and A, a grasp the grip) and the simple controller profile (`src/xr/openxr/input.c`)
 - fingers: `XrFingers` on each controller, curls 0 to 1 (thumb, index, middle, ring, pinky) from touches and presses
 - stat bars (`src/xr/fun/wrist.c`): the stats pane over the right wrist, at the view's top left without one; tst
   `xr_wrist_stats`
+- the game menus' icons (the taskbar's, a window's) drawn in the eyes: tst `xr_icons` (each icon's pixels in an eye
+  shot, against one with them hidden); with the pointers the 7th tab is the action bar's, lit while it's shown
+  (doc/design/ui.md: pointer modes keep its tab), opening no window of its own
 - hand joints (`src/xr/fun/joints.c`): a tracked hand's 26 in OpenXR's order, a runtime's `joints`: a headset's
   hand trackers (`XR_EXT_hand_tracking`, optional, `src/xr/openxr/input.c`), the simulator's and scripted hands'
   (mode hands) posed at the grip, curled by the fingers (`xr_hand_joints_curled`)

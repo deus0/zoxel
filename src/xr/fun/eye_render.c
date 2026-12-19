@@ -4,8 +4,10 @@
 //  - draws into whatever is bound (a swapchain image, or the window) at the viewport given, its post processing
 //    blended over its world (eye_post.c)
 //  - y up, triangles counter clockwise, as every other camera (tst xr_sim_eyes: the ground under the horizon)
-//  - flip_y: a headset's swapchain images are read top down, y flipped (its triangles clockwise, openxr/render.c);
-//      without it the headset showed the world upside down, its turning and the eyes' skew opposite
+//  - flip_y: a headset's swapchain images are read top down, y flipped, its triangles' fronts clockwise
+//      (zox_gpu_front_clockwise); without it the headset showed the world upside down, its turning and the eyes'
+//      skew opposite; without the winding a vulkan eye drawn straight (post processing off) culled every 3D ui's
+//      front and drew the world's backs (tst xr_ui_over_nopost on vulkan)
 #define xr_near_distance 0.01f
 #define xr_far_distance 800.0f
 const color xr_clear_color = (color) { 33, 38, 38, 255 };
@@ -153,6 +155,7 @@ static void xr_eye_systems(ecs* world, byte ui, float2 viewport_position, float2
 //  eye's own angles: in a multiview pass each eye's layer alone), then the 3D uis: the world's, the lids, the player's
 static void xr_eye_draw(ecs* world, const float4* fovs, byte count, float closure, float2 viewport_position, float2 viewport_size, byte flip_y) {
     const byte shut = closure >= 1;
+    zox_gpu_front_clockwise(flip_y);
     render_underwater = terrain_water_at(world, local_terrain, render_camera_position);   // src/terrains/voxel/sys/water_view.c
     render_view_upload(world, xr_camera, viewport_position, viewport_size);
     if (!shut) {
@@ -169,13 +172,19 @@ static void xr_eye_draw(ecs* world, const float4* fovs, byte count, float closur
     xr_eye_systems(world, 1, viewport_position, viewport_size, fovs, count, closure, flip_y);
     element3_brightness = 1;
     render_underwater = 0;
+    zox_gpu_front_clockwise(0);
+}
+
+// an eye's view and projection: the world to its clip space (eye: in the head's space, body: the roam's), as drawn
+float4x4 xr_eye_view_projection(float4x4 eye, float4 fov, float4x4 body, byte flip_y) {
+    const float4x4 world_eye = float4x4_multiply(xr_eye_scaled(eye), body);    // the eye, then the body
+    return float4x4_multiply(float4x4_inverse(world_eye), xr_eye_projection(fov, flip_y));   // the view, then the projection
 }
 
 void xr_render_eye(ecs* world, float4x4 eye, float4 fov, float4x4 body, float2 viewport_position, float2 viewport_size, byte flip_y) {
     const float closure = xr_eye_begin(world, viewport_position, viewport_size);
-    const float4x4 world_eye = float4x4_multiply(xr_eye_scaled(eye), body);    // the eye, then the body
-    render_camera_position = float4x4_get_position(world_eye);
-    render_camera_matrix = float4x4_multiply(float4x4_inverse(world_eye), xr_eye_projection(fov, flip_y));   // the view, then the projection
+    render_camera_position = float4x4_get_position(float4x4_multiply(xr_eye_scaled(eye), body));
+    render_camera_matrix = xr_eye_view_projection(eye, fov, body, flip_y);
     xr_eye_draw(world, &fov, 1, closure, viewport_position, viewport_size, flip_y);
 }
 

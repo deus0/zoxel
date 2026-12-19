@@ -39,12 +39,13 @@ VkPipeline vulkan_create_pipeline(const vk_program* program, const vk_pipeline_k
         .scissorCount = 1,
     };
     // gl's front faces are counter clockwise; the flipped viewport keeps them so on screen, a render texture's
-    // unflipped one (gl's rows, bottom first) turns them clockwise
+    // unflipped one (gl's rows, bottom first) turns them clockwise; a y flipped projection (front_clockwise) turns
+    // them again
     const VkPipelineRasterizationStateCreateInfo raster = {
         .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
         .polygonMode = VK_POLYGON_MODE_FILL,
         .cullMode = key->cull ? VK_CULL_MODE_BACK_BIT : VK_CULL_MODE_NONE,
-        .frontFace = key->target ? VK_FRONT_FACE_CLOCKWISE : VK_FRONT_FACE_COUNTER_CLOCKWISE,
+        .frontFace = (key->target != 0) != key->front_clockwise ? VK_FRONT_FACE_CLOCKWISE : VK_FRONT_FACE_COUNTER_CLOCKWISE,
         .depthBiasEnable = key->depth_bias,
         .lineWidth = 1,
     };
@@ -254,6 +255,7 @@ byte vulkan_draw_begin(byte topology, uint vertices, uint instances) {
 #else
     key.cull = vk_ctx->cull && topology == vk_topology_triangles;
 #endif
+    key.front_clockwise = key.cull && vk_ctx->front_clockwise;     // only a culled pipeline's winding matters
     key.color_write = vk_ctx->color_write;
     key.mask = vk_target_texture && vk_ctx->outline_mask;
     key.depth_bias = topology == vk_topology_triangles ? vk_ctx->bias_fill : topology == vk_topology_lines ? vk_ctx->bias_lines : 0;

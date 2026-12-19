@@ -2,6 +2,7 @@
 
 static inline void zox_gpu_enable_culling() { vk_ctx->cull = 1; }
 static inline void zox_gpu_disable_culling() { vk_ctx->cull = 0; }
+static inline void zox_gpu_front_clockwise(byte clockwise) { vk_ctx->front_clockwise = clockwise; }
 static inline void zox_gpu_enable_depth_test() { vk_ctx->depth_test = 1; }
 static inline void zox_gpu_disable_depth_test() { vk_ctx->depth_test = 0; }
 static inline void zox_gpu_set_depth_mask(byte is_depth_mask) { vk_ctx->depth_write = is_depth_mask; }
