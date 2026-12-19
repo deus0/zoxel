@@ -19,6 +19,7 @@ typedef struct {
 #define theme_pick_peat { &zox_id(ColorBase), &zox_id(ColorDark), &zox_id(ColorMuted) }   // very dark brown, the base's hue: Base, Dark, Muted
 #define theme_pick_limestone { &zox_id(ColorNeutral), &zox_id(ColorLight), &zox_id(ColorMuted) }   // pale cream grey: Neutral, Light, Muted
 #define theme_pick_slate { &zox_id(ColorComplement), &zox_id(ColorDark), &zox_id(ColorMuted) }   // dark blue grey: Complement, Dark, Muted
+#define theme_pick_granite { &zox_id(ColorComplement), &zox_id(ColorLight), &zox_id(ColorMuted) }   // pale cool grey, slate's hue lighter: Complement, Light, Muted
 #define theme_pick_loam { &zox_id(ColorBase), &zox_id(ColorMid), &zox_id(ColorMuted) }   // mid brown, the base's hue: Base, Mid, Muted
 #define theme_pick_mud { &zox_id(ColorAnalogous), &zox_id(ColorDark), &zox_id(ColorMuted) }   // dark wet brown, near the base's hue: Analogous keeps the base's family, Dark and Muted
 #define theme_pick_red_sand { &zox_id(ColorTriadic), &zox_id(ColorMid), &zox_id(ColorMuted) }   // warm red-orange: Triadic puts it a third round the wheel, Mid and Muted
