@@ -51,6 +51,8 @@
 #include "mossy_stone.c"
 #include "limestone.c"
 #include "peat.c"
+#include "loam.c"
+#include "slate.c"
 
 // the game's own block graphs, once, before any realm (the engine's: spawn_block_graphs)
 void spawn_zoxel_block_graphs(ecs* world) {
