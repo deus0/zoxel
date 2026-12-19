@@ -34,9 +34,10 @@ static entity xr_ghost_part(ecs* world, entity character, entity hand_bone) {
             return definition;
         }
     }
-    entity items[256];
-    const uint length = zox_get_children_by_id(world, zox_get_link(world, character, RealmLink), items, 256, zox_id(Item));
-    return find_slot_type(world, items, length, zox_slot_lhand);
+    entity_array_d* items = zox_children_collect(world, zox_get_link(world, character, RealmLink), zox_id(Item));
+    const entity hand = find_slot_type(world, items->data, items->size, zox_slot_lhand);
+    dispose_entity_array_d(items);
+    return hand;
 }
 
 // its alpha: by the body's palm off the grip (its bones last frame's, carried to the body now), full with none

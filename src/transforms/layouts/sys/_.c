@@ -15,19 +15,25 @@ void zox_systems_layouts2(ecs* world) {
         [out] layouts.LayoutSize,
         [none] layouts.LayoutSizeUpdate,
     );
+    zox_system(
+        anchor_size_children_system,
+        zoxp_update,
+        [in] layouts.LayoutSize,
+        [none] layouts.LayoutSizeUpdate,
+    );
     // For Canvas basically
     zox_system(
         layout_system,
-        zoxp_layouts,
+        zoxp_locals,
         [in] layouts.LayoutSize,
         [none] layouts.Canvas,
         [none] !transforms2.LocalPosition2,
         [none] !layouts.Canvas3,
     );
-    // multi threaded: each canvas3 root writes its own children, zoxp_layouts_sync has trails done first
+    // multi threaded: each canvas3 root writes its own children, zoxp_locals_sync has trails done first
     zox_system(
         layout3_system,
-        zoxp_layouts,
+        zoxp_locals,
         [in] layouts.LayoutSize,
         [none] layouts.Canvas3,
         [none] transforms3.Position3D,  // for our syncing

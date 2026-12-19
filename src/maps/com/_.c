@@ -15,6 +15,7 @@ zoxc_int2(MapPiecePosition);
 //  texel (map_view_system): it moves per texel, not per tunk
 zox_tag(MapView);
 zoxc_byte(MapBlocksPerTexel);
+zoxc_float(MapTexelPixels);     // a texel's pixels on its view, kept as it's resized: more or less land shown
 zoxc_int2(MapDrawnAt);          // the block it was last drawn round (its centre, MapLook)
 zoxc_byte(MapDrawnBlocks);      // its blocks a texel when drawn (a zoomed big map draws more)
 zoxc_int(MapDrawnVersion);      // its terrain's TunkMapsVersion when drawn
@@ -44,6 +45,7 @@ void zox_components_maps(ecs* world) {
     zoxd_int2(MapPiecePosition);
     zoxd_tag(MapView);
     zoxd_byte(MapBlocksPerTexel);
+    zoxd_float(MapTexelPixels);
     zoxd_int2(MapDrawnAt);
     zoxd_byte(MapDrawnBlocks);
     zoxd_int(MapDrawnVersion);

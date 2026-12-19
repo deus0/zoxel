@@ -1,7 +1,8 @@
 // Fading meshes in and out (doc/design/blocks.md): a chunk mesh or block vox appearing is dithered in over
 //  mesh_fade_time, an old lod's mesh dithered out as its new one comes in (the other pixels: no holes), no sorting
 //  - MeshFade its hidden part, MeshFading while it changes; a mesh not yet drawn (MeshRenderCount 0) waits
-//  - tst mesh_fade, mesh_fade_pixels
+//  - a block vox streamed out fades out let go of its voxel, back in if loaded again first (vodes3 sys/despawn.c)
+//  - tst mesh_fade, mesh_fade_pixels, vode_fade_out
 float mesh_fade_time = 0.4f;
 
 // the shaders' fade: its hidden part, less than 0 leaving (the pixels a coming one leaves)
@@ -13,13 +14,14 @@ static inline float mesh_fade_of(ecs* world, entity e) {
     return zox_has(e, MeshFadeOut) ? -hidden : hidden;
 }
 
-// appearing: from hidden, drawn again (its Disabled off) or new
+// appearing: from hidden, drawn again (its Disabled off) or new; one still leaving turns back from where it was
 static inline void mesh_fade_in(ecs* world, entity e) {
-    zox_setv(e, MeshFade, 1);
-    zox_add(e, MeshFading);
     if (zox_has(e, MeshFadeOut)) {
         zox_remove(e, MeshFadeOut);
+    } else {
+        zox_setv(e, MeshFade, 1);
     }
+    zox_add(e, MeshFading);
 }
 
 // leaving: still drawn (its fade out render) till hidden

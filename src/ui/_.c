@@ -110,6 +110,7 @@ void import_ui(ecs* world) {
         "texture_update_stress", "list_layout", "virtual_list", "slider_drag", "scroll_mask", "scroll_track", "fold_arrow",
         "dropdown", "menubar", "menu", "context_menu", "input_field_boundaries", "input_focus_lifecycle", "input_field", "ui3_cube_lines",
         "window_search", "window_toggle", "window_restyle", "header_touch", "window_resize", "window_resize_frames", "window_grid_resize", "window_resize_layout", "window_title_fit",
+        "toggle_group",
         "window_stack_input", "scrollview_overlap", "scroll_corner", "window_past_edge", "navigation_begin", "eyelids",
         "hdr_output_screen", "camera_viewport_spawn",
     };

@@ -9,7 +9,7 @@
 //    over the body's (FootLift, a stair's step: terrains' collision_feet), only across the ground held
 //  - walking (fast) or in the air (falling, jumping) the walk's swing has the legs: the weight eases off, and back on planting the
 //    feet afresh where they stand
-//  - zoxp_trails: after physics moved the body, before the solve (zoxp_layouts)
+//  - zoxp_follow: after physics moved the body, before the solve (zoxp_locals)
 #define feet_step_distance 0.3f     // of the leg's length, from its rest, across the ground
 #define feet_step_time 0.25f        // seconds
 #define feet_settle_distance 0.05f  // of the leg's length: still, a foot this far off its rest steps home
@@ -18,13 +18,8 @@
 #define feet_step_lift 0.15f        // of the leg's length, the step's arc
 #define feet_walk_speed 0.8f        // metres a second: faster the swing has the legs
 #define feet_weight_rate 10.0f
-#define feet_air_speed 1.5f         // metres a second up or down: in the air, the swing has the legs
 #define feet_legs_max 4
 
-static inline float feet_smoothstep(float t) {
-    t = t < 0 ? 0 : (t > 1 ? 1 : t);
-    return t * t * (3 - 2 * t);
-}
 
 void feet_plant_system(iter* it) {
     zox_sys_on_begin();
@@ -44,7 +39,7 @@ void feet_plant_system(iter* it) {
         // in the air by its fall or jump, not Grounded (it flickers on seams: the feet let go and replanted)
         const float speed = sqrtf(velocity.x * velocity.x + velocity.z * velocity.z);
         const float step_distance = speed < feet_still_speed ? feet_settle_distance : feet_step_distance;
-        const byte planting = fabsf(velocity.y) < feet_air_speed && sqrtf(velocity.x * velocity.x + velocity.z * velocity.z) < feet_walk_speed &&
+        const byte planting = fabsf(velocity.y) < walk_air_speed && sqrtf(velocity.x * velocity.x + velocity.z * velocity.z) < feet_walk_speed &&
             (!zox_has(e, AirBlend) || zox_getv(e, AirBlend) < 0.5f);   // not at a jump's top
         const skeleton_now now = skeleton_now_get(world, e);
         // shifted hips (bending, crouching) move the thighs, not where the feet stand
@@ -114,7 +109,7 @@ void feet_plant_system(iter* it) {
                 foot_step->value += delta / feet_step_time;
                 const float p = foot_step->value >= 1 ? 1 : foot_step->value;
                 const float3 from = zox_getv(thigh, FootStepFrom);
-                target = float3_add(from, float3_scale(float3_sub(rests[j], from), feet_smoothstep(p)));
+                target = float3_add(from, float3_scale(float3_sub(rests[j], from), float_smoothstep(p)));
                 target.y = rests[j].y + sinf(p * (float) M_PI) * feet_step_lift * lengths[j];
                 if (foot_step->value >= 1) {
                     foot_step->value = 0;

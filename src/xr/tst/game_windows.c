@@ -1,4 +1,4 @@
-// tst: the game menus in VR (doc/design/vr.md Inputs), in a game on the simulator, the navigator off (a gamepad device
+// tst: the game menus in VR (doc/design/vr.md Inputs), in play on the huds fixture, the navigator off (a gamepad device
 //  beside the controllers navigating, as a headset's); Y opens them, then
 //  - xr_pointer_triggers: LT and RT pressed with the rays off any ui (held down): no step, the same frames lit
 //  - xr_menus_actionbar: the action bar stays open with them, the right ray picks its slot (in the menus a click on it
@@ -51,8 +51,7 @@ static void zox_tst_xr_gw_next(void) {
 }
 
 byte zox_tst_xr_game_windows_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (!zox_tst_xr_huds_ready(world)) {
         return 0;
     }
     const entity player = zox_players[0];
@@ -157,18 +156,18 @@ void zox_tst_xr_game_windows_check(ecs* world) {
 }
 
 void zox_tst_xr_menus_actionbar_setup() {
-    zox_tst_xr_sim_setup();
+    zox_tst_xr_stick_setup();
     zox_tst_xr_gw_test = 2;
 }
 
 void zox_tst_xr_one_window_setup() {
-    zox_tst_xr_sim_setup();
+    zox_tst_xr_stick_setup();
     zox_tst_xr_gw_test = 3;
 }
 
 void zox_tsts_xr_game_windows(ecs* world) {
     zox_tst_add("xr_pointer_triggers", zox_tst_xr_game_windows_ready, zox_tst_xr_game_windows_check, 120);
-    zox_tst_set_setup("xr_pointer_triggers", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_pointer_triggers", zox_tst_xr_stick_setup, 1);
     zox_tst_add("xr_menus_actionbar", zox_tst_xr_game_windows_ready, zox_tst_xr_game_windows_check, 120);
     zox_tst_set_setup("xr_menus_actionbar", zox_tst_xr_menus_actionbar_setup, 1);
     zox_tst_add("xr_one_window", zox_tst_xr_game_windows_ready, zox_tst_xr_game_windows_check, 120);

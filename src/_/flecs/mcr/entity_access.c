@@ -12,6 +12,10 @@
 #define zox_set_id(e, id, T, data) \
     zox_set_id_bytes(e, id, sizeof(T), &data)
 
+// a component's size in bytes, 0 for a tag or a non component
+#define zox_id_size(id) \
+    (ecs_get_type_info(world, id) ? (uint) ecs_get_type_info(world, id)->size : 0)
+
 #define zox_get_id(e, id) \
     ecs_get_id(world, e, id)
 

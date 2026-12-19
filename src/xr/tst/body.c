@@ -15,7 +15,7 @@
 //  - looking about (the simulator's head turning about a neck, as a person's) doesn't move the body
 //  - leaning 0.3m in the room: the eyes go 0.3m (scaled), the upper body leaning (the head bone with them), the body
 //    hardly moving (it slid the upright body, the eyes sank into the chest bending)
-//  - its later phases are xr_lean's (tst/lean.c): crouching, turning round, leaning at 72 fps, bending, recentring
+//  - its later phases are xr_lean's (lean.c): crouching, turning round, leaning at 72 fps, bending, recentring
 //  - the body's feet are planted (PlantFeet): looking about they stay where they are in the world
 //  - run: bash bsh/tst.sh xr_body
 int zox_tst_xr_body_frames = 0;
@@ -53,6 +53,8 @@ float3 zox_tst_xr_body_head_from;
 #define zox_tst_xr_body_lean 0.3f      // metres leaned aside, within the body's reach (past it the body walks)
 float zox_tst_xr_body_lean_eyes = 0;        // the eyes moved leaning (zox_tst_xr_body_lean)
 float zox_tst_xr_body_lean_head = 0;        // the head bone moved leaning
+#define zox_tst_xr_body_bend_ahead 0.74f  // of the spine's line (zox_tst_xr_body_line), the neck ahead bending down
+#define zox_tst_xr_body_bend_down 1.23f   // and lower
 float zox_tst_xr_body_bend_back = 0;        // bending down: the hips back (the body's space, +z ahead)
 float zox_tst_xr_body_bend_pitch = 0;       // the spine's lean, radians
 float zox_tst_xr_body_bend_moved = -1;      // the body moved
@@ -276,12 +278,25 @@ byte zox_tst_xr_body_script(ecs* world) {
         zox_tst_xr_body_far_moved = zox_tst_xr_body_across(zox_getv(character, Position3D), zox_tst_xr_body_from);
         xr_sim_script_head_position = float3_zero;
     }
-    // bending down: the neck 0.3m ahead (the room's -z) and 0.5m lower
+    // bending down: the neck ahead (the room's -z) and lower by its spine's line (a game's 0.3m and 0.5m on its 0.405m):
+    //  in metres a shorter torso's bend was past its step's reach, it walked
     if (f == 640) {
         // less what it still owed the lean back (xr_stick_lead: room steps are lead, the move walks it after)
         zox_tst_xr_body_from = float3_add(zox_getv(character, Position3D), xr_stick_lead);
-        xr_script_head_euler = (float3) { -0.8f, 0, 0 };   // looking down
-        xr_sim_script_head_position = (float3) { 0, -0.5f, -0.3f };
+    }
+    // eased in over a quarter second, as a person bends, the hands going down with the head (the simulator's stay
+    //  where standing put them: the eyes bent down through them)
+    if (f >= 640 && f < 670) {
+        const float t = float_min(1, (f - 639) / 15.0f);
+        const float line = zox_tst_xr_body_line(world, character);
+        xr_script_head_euler = (float3) { -0.8f * t, 0, 0 };   // looking down
+        xr_sim_script_head_position = (float3) { 0, -zox_tst_xr_body_bend_down * line * t, -zox_tst_xr_body_bend_ahead * line * t };
+        const float4 head = quaternion_from_euler(xr_script_head_euler);
+        for (byte i = 0; i < 2; i++) {
+            xr_sim_script_hands[i] = float3_add(xr_sim_script_head_position,
+                float4_rotate_float3(head, (float3) { i ? xr_sim_hand_side : -xr_sim_hand_side, -xr_sim_hand_drop, -xr_sim_hand_ahead }));
+        }
+        xr_sim_script_hands_on = 1;
     }
     if (f == 670) {
         zox_tst_xr_body_bend_moved = zox_tst_xr_body_across(zox_getv(character, Position3D), zox_tst_xr_body_from);
@@ -296,6 +311,7 @@ byte zox_tst_xr_body_script(ecs* world) {
         }
         xr_script_head_euler = float3_zero;
         xr_sim_script_head_position = float3_zero;
+        xr_sim_script_hands_on = 0;
     }
     // recentred (the system button): the room's turn on the body goes to the body, the view still
     if (f == 690) {

@@ -67,6 +67,8 @@ entity spawn_zoxel_block_weapon_rack(ecs* world, entity realm, lint realm_seed) 
 - a colour the theme has no pick for: add one in [colors.c](../../gam/zoxel/sys/colors.c), a harmony, a lightness
   and a chroma, as `theme_pick_snow { Neutral, Light, Muted }`
 - a terrain block is a biome's: it takes the biome, the realm and the biome's seed (snow.c, sand.c)
+- its feel its data: `BlockHealth`, `BlockCrumble`, a hit sound, `BlockFriction` if it's slippery (ice.c: a body on
+  it drags and pushes that much of the ground's)
 - its tag with the others in [src/blocks/com/_.c](../../src/blocks/com/_.c) (`zox_tag`, `zoxd_tag`), if anything
   looks for it (landfill finds a biome's `BlockSnow`)
 

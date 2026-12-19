@@ -23,12 +23,12 @@ entity model_run_value(ecs* world, entity model, entity graph, const char* name)
 // model's own value of graph's variable name, of type (its value component: Byte3Value), made the first time (a
 //  child, deleted with it): its graph's runs on it read it in place of the graph's; once per name in a system
 void model_run_set(ecs* world, entity model, entity graph, const char* name, entity type, StackData value) {
-    const ecs_type_info_t* info = ecs_get_type_info(world, type);
-    if (!info || info->size > (ecs_size_t) sizeof(StackData)) {
+    const uint size = zox_id_size(type);
+    if (!size || size > sizeof(StackData)) {
         zox_loge("[model_run_set] [%s]'s [%s] isn't a value type", zox_getn(model), name);
         return;
     }
-    ecs_set_id(world, node_variable_own(world, model, graph, name), type, info->size, &value);
+    zox_set_id_bytes(node_variable_own(world, model, graph, name), type, size, &value);
 }
 
 // its size node's box (its run's, else its model's or graph's "size"): nodes scale their shapes to it, zero unscaled

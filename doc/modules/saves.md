@@ -120,7 +120,7 @@ Gameplay modules declare what persists, Saves writes it:
 - A module marks its components `Saved` (links also `SavedLink`) after defining them: characters3 (Position3D,
   Rotation3D, Seed), players (HomePosition), stats, skills, quests, items (Quantity), slots (DataLink).
 - A spawn function calls `save_identify_child(world, child, parent)`: a child of an identified (or waiting) parent
-  gets `SaveIdentify`, and the frame's end gives it its ID (`save_identify_system`, immediate at `zoxp_post_end`:
+  gets `SaveIdentify`, and the frame's end gives it its ID (`save_identify_system`, immediate at `zoxp_writable`:
   an ID needs a writable world, and there no workers wait on it), every one waiting that frame (a growable array, no batch limit; tst save_identify_batch). One
   that fails keeps its tag and is tried again. Npcs' children stay unidentified, unsaved.
 - A member names its prefab by path, so saved prefabs keep their keys: `zox_set_persistent_name` (core),

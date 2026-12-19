@@ -1,7 +1,7 @@
 // tst: xr_post, an eye's post processing on the simulator (fun/eye_post.c): the xr camera's vignette darkens an eye's
 //  corners, under water tints it blue (its reds soaked), its canvas's fade (CanvasOverlay) darkens it all
 //  - shots before the game (the start menu over the sky): none, then each alone (tst/xr_post_<n>.bmp), then the
-//    vignette with the PostProcessing setting turned off (supported in VR, not greyed): none drawn
+//    vignette with the Post Processing setting turned off (supported in VR, not greyed): none drawn
 //  - each set every frame, so a lerp (the main menu's vignette) can't undo it
 #define zox_tst_xr_post_shots 5
 int zox_tst_xr_post_frames = 0;
@@ -19,7 +19,7 @@ static inline void zox_tst_xr_post_path(char* path, int size, int shot) {
 static void zox_tst_xr_post_set(ecs* world, int shot) {
     zox_setv(xr_camera, CameraVignette, shot == 1 || shot == 4 ? 2 : 0);
     if ((shot == 4) != zox_disable_post_processing) {
-        set_app_setting_byte(world, main_app, "PostProcessing", shot != 4);     // as the options' toggle sets it
+        set_app_setting_byte(world, main_app, "Post Processing", shot != 4);     // as the options' toggle sets it
     }
     zox_setv(xr_camera, CameraTint, shot == 2 ? 1 : 0);
     const entity canvas = zox_get_link(world, zox_players[0], CanvasLink);

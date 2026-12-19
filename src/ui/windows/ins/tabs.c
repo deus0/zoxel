@@ -17,7 +17,7 @@ static inline void window_tab_view_show(ecs* world, entity scrollview, byte show
     const entity scrollbar = zox_get_child_by_id(world, scrollview, zox_id(Scrollbar));
     const entity handle = get_scrollview_handle(world, scrollview);
     const byte scrolls = zox_valid(list) && zox_has(list, ListVisible) &&
-        (int) zox_get_children_count(world, list) > zox_getv(list, ListVisible);
+        (int) get_list_shown_count(world, list) > zox_getv(list, ListVisible);
     if (zox_valid(scrollbar)) {
         zox_set(scrollbar, Invisible, { !shown || !scrolls });
     }
@@ -28,14 +28,9 @@ static inline void window_tab_view_show(ecs* world, entity scrollview, byte show
         return;
     }
     zox_add(list, ListPositionDirty);
-    const int start = zox_getv(list, ListStart), visible = zox_getv(list, ListVisible);
     entity children[layouts2_children_capacity];
     const uint count = get_list_children_ordered(world, list, children, layouts2_children_capacity);
-    const int columns = zox_has(list, GridSize) ? int_max(1, zox_getv(list, GridSize).x) : 1;
-    const uint first = start * columns, end = (start + visible) * columns;
-    for (uint k = 0; k < count; k++) {
-        set_children_render_disabled(world, children[k], !(k >= first && k < end));
-    }
+    list_rows_render(world, list, children, count, zox_getv(list, ListStart), zox_getv(list, ListVisible), 0);
 }
 
 // shows the tab's scrollview, hides the strip's others, the window linking it

@@ -200,6 +200,7 @@ void landfill_chunk_system(iter* it) {
         byte soil_id = 0;
         byte sand_id = 0;
         byte snow_id = 0;
+        byte ice_id = 0;
         byte stone_id = 0;
         // write_lock_VoxelNode(voctree);
         for (position.z = 0; position.z < length; position.z++) {
@@ -222,46 +223,10 @@ void landfill_chunk_system(iter* it) {
                 }
 #endif
                 byte height = height_map->value[map_index];
-                // the sea, or a lake, over ground below it: water from the ground's top up to it, in this chunk
-                int water_level = sea_height;
-                if (has_lakes) {
-                    const int2 global = { chunk_block_position.x + (position.x << shift), chunk_block_position.z + (position.z << shift) };
-                    TerrainLake lake;
-                    if (terrain_lake_in_cell(&th, global, &lake) && terrain_lake_dip(&lake, global)) {
-                        byte j = 0;
-                        while (j < lake_count && !int2_equals(lake_cells[j], lake.centre)) {
-                            j++;
-                        }
-                        if (j == lake_count && lake_count < 4) {
-                            lake_cells[j] = lake.centre;
-                            lake_levels[j] = terrain_lake_level(&th, &lake);
-                            lake_count++;
-                        }
-                        if (j < lake_count && lake_levels[j] > water_level) {
-                            water_level = lake_levels[j];
-                        }
-                    }
-                }
-                if (water_id && water_level && height < water_level && water_level >= chunk_block_position.y) {
-                    const int water_start = int_max((height + 1 - chunk_block_position.y) >> shift, 0);
-                    const int water_end = int_min((water_level - chunk_block_position.y) >> shift, length - 1);
-                    spin_lock(&lock->value);
-                    for (int y = water_start; y <= water_end; y++) {
-                        set_clean_VoxelNode(voctree, build_depth, (byte3) { position.x, y, position.z }, water_id);
-                    }
-                    spin_unlock(&lock->value);
-                }
-                // Ignore fill if too high
-                if (height < chunk_block_position.y) {
-                    continue;
-                }
                 byte biome_id =
                     !zox_disable_biomes ?
                         biome_map->value[map_index] :
                         0;
-                // Get Top Positions from Height Map
-                byte local_height = (height - chunk_block_position.y) >> shift;
-                local_height = int_clamp(local_height, 0, length - 1);
 #ifdef zox_safety_checks
                 if (biome_id >= realm_biomes->length) {
                     zox_loge("[Landfill] Biome ID OOB [%i] of [%i]",
@@ -289,12 +254,53 @@ void landfill_chunk_system(iter* it) {
                     entity sand = zox_get_child_by_id(world, biome, zox_id(BlockSand));
                     entity stone = zox_get_child_by_id(world, biome, zox_id(BlockStone));
                     entity snow = zox_get_child_by_id(world, biome, zox_id(BlockSnow));
+                    entity ice = zox_get_child_by_id(world, biome, zox_id(BlockIce));
                     // Get IDs from Entitites
                     soil_id = zox_valid(soil) ? zox_getv(soil, BlockIndex) : 0;
                     sand_id = zox_valid(sand) ? zox_getv(sand, BlockIndex) : 0;
                     stone_id = zox_valid(stone) ? zox_getv(stone, BlockIndex) : 0;
                     snow_id = zox_valid(snow) ? zox_getv(snow, BlockIndex) : 0;
+                    ice_id = zox_valid(ice) ? zox_getv(ice, BlockIndex) : 0;
                 }
+                // the sea, or a lake, over ground below it: water from the ground's top up to it, in this chunk
+                int water_level = sea_height;
+                if (has_lakes) {
+                    const int2 global = { chunk_block_position.x + (position.x << shift), chunk_block_position.z + (position.z << shift) };
+                    TerrainLake lake;
+                    if (terrain_lake_in_cell(&th, global, &lake) && terrain_lake_dip(&lake, global)) {
+                        byte j = 0;
+                        while (j < lake_count && !int2_equals(lake_cells[j], lake.centre)) {
+                            j++;
+                        }
+                        if (j == lake_count && lake_count < 4) {
+                            lake_cells[j] = lake.centre;
+                            lake_levels[j] = terrain_lake_level(&th, &lake);
+                            lake_count++;
+                        }
+                        if (j < lake_count && lake_levels[j] > water_level) {
+                            water_level = lake_levels[j];
+                        }
+                    }
+                }
+                if (water_id && water_level && height < water_level && water_level >= chunk_block_position.y) {
+                    const int water_start = int_max((height + 1 - chunk_block_position.y) >> shift, 0);
+                    const int water_top = (water_level - chunk_block_position.y) >> shift;
+                    const int water_end = int_min(water_top, length - 1);
+                    // high water's top frozen, as the ground's snow over it (its biome's BlockIce)
+                    const byte top_id = water_level >= snow_height && ice_id ? ice_id : water_id;
+                    spin_lock(&lock->value);
+                    for (int y = water_start; y <= water_end; y++) {
+                        set_clean_VoxelNode(voctree, build_depth, (byte3) { position.x, y, position.z }, y == water_top ? top_id : water_id);
+                    }
+                    spin_unlock(&lock->value);
+                }
+                // Ignore fill if too high
+                if (height < chunk_block_position.y) {
+                    continue;
+                }
+                // Get Top Positions from Height Map
+                byte local_height = (height - chunk_block_position.y) >> shift;
+                local_height = int_clamp(local_height, 0, length - 1);
                 byte top_material;
                 if (height >= snow_height && snow_id) {
                     top_material = snow_id;

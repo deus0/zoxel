@@ -5,6 +5,8 @@
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
 #   bash bsh/tst.sh list
 #   bash bsh/tst.sh <list|all> --xr-suite   (native XR simulator checks; its game flows are game tests, bsh/game_tests/run.sh)
+#   bash bsh/tst.sh <list|all> --vulkan-suite   (the tests marked zox_tst_set_vulkan, on the vulkan build: gpu_restore,
+#     gpu_restore_game; opengl's suite runs them too, so both backends are tested)
 #   bash bsh/tst.sh <name|list|all> --module <module>   (all tests owned by that isolated module)
 #     a module-owned test (one its module's suite runs, as CI does) runs by name in its module build by default,
 #     --unity runs it in the full (unified) app instead
@@ -43,6 +45,7 @@ set -uo pipefail
 
 module_name=""
 xr_suite=0
+vulkan_suite=0
 test_args=()
 while (( $# )); do
     if [[ $1 == --module ]]; then
@@ -56,6 +59,10 @@ while (( $# )); do
     elif [[ $1 == --xr-suite ]]; then
         xr_suite=1
         shift
+    elif [[ $1 == --vulkan-suite ]]; then
+        vulkan_suite=1
+        test_args+=(--vulkan)
+        shift
     else
         test_args+=("$1")
         shift
@@ -66,6 +73,10 @@ name="${1:-all}"
 shift || true
 if (( xr_suite )) && [[ -n $module_name || ( $name != all && $name != list ) ]]; then
     echo "Expected list or all with --xr-suite, without --module" >&2
+    exit 2
+fi
+if (( vulkan_suite )) && [[ -n $module_name || $xr_suite == 1 || ( $name != all && $name != list ) ]]; then
+    echo "Expected list or all with --vulkan-suite, without --module or --xr-suite" >&2
     exit 2
 fi
 # code_stats: src's size per module, no game run (bsh/stats/code.sh)
@@ -155,6 +166,9 @@ if [[ "${name}" == "all" && -z $shard ]]; then
         export zox_tst_out="${zox_tst_out:-tst_module_$module_name}"
     elif (( xr_suite )); then
         suite_args=(--xr-suite)
+    elif (( vulkan_suite )); then
+        suite_args=(--vulkan-suite)
+        export zox_tst_out="${zox_tst_out:-tst_vulkan}"
     fi
     exec bash bsh/tests/all.sh "$@" "${suite_args[@]}"
 fi
@@ -249,7 +263,7 @@ run_lint() {
     return ${code}
 }
 
-if [[ -n $module_name ]] || (( xr_suite )); then lints=(); fi
+if [[ -n $module_name ]] || (( xr_suite || vulkan_suite )); then lints=(); fi
 if [[ -z $module_name && "${name}" == lint_* ]]; then
     run_lint "${name}"
     exit $?
@@ -655,6 +669,8 @@ list_tsts() {
         done
     elif (( xr_suite )); then
         list_xr_tsts
+    elif (( vulkan_suite )); then
+        grep -aoP "\[tst\] vulkan: \K\S+" "${log_dir}/list.log"
     else
         local module owners
         grep -aoP "\[tst\] test: \K\S+" "${log_dir}/list.log" |

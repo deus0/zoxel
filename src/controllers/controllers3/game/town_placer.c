@@ -111,7 +111,18 @@ void player_town_finder_system(iter* it) {
             if (regions_busy) {
                 continue;
             }
-            town = towns_length ? towns[rand_range(0, towns_length)] : 0;
+            // the realm's pick, not a draw (npcs' draws moved it, the town changed run to run): the town ranked
+            //  first by the realm's "player town" seed and its place, whatever order the regions listed them in
+            const uint pick = (uint) seed_of(zox_getv(realm, Seed), "player town", 0);
+            uint best_rank = 0;
+            town = 0;
+            for (uint j = 0; j < towns_length; j++) {
+                const uint rank = position_seed2(pick, zox_getv(towns[j], BlockPosition2));
+                if (!town || rank < best_rank) {
+                    best_rank = rank;
+                    town = towns[j];
+                }
+            }
             // the first player loaded its game (picked none): the town closest to it
             const entity first_camera = zox_valid(first) ? zox_get_link(world, first, CameraLink) : 0;
             if (zox_valid(first_camera) && towns_length) {

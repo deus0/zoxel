@@ -63,7 +63,7 @@ void net_body_follow_system(iter* it) {
         const float3 offset = float3_sub(target, position->value);
         const float distance = float3_length(offset);
         if (distance > zox_net_body_snap) {
-            zox_setv(e, Position3D, target);
+            place_character(world, e, target);
             velocity->value = float3_zero;
         } else {
             float3 v = float3_scale(offset, zox_net_body_follow);

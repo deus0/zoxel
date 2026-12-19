@@ -12,20 +12,20 @@ static void zox_tst_map_look_check(ecs* world) {
     (void) world;
     const int2 player = { 100, 50 }, view = int2_single(128);
     const int sx = zox_maps_flip_x ? -1 : 1, sz = zox_maps_flip_z ? -1 : 1;
-    MapLook look = map_view_look(player, 2, 64, view, 1, int2_zero);
-    zox_tst_check(int2_equals(look.centre, player) && look.blocks_per_texel == 2 && look.texels == 64,
+    MapLook look = map_view_look(player, 2, int2_single(64), view, 1, int2_zero);
+    zox_tst_check(int2_equals(look.centre, player) && look.blocks_per_texel == 2 && int2_equals(look.texels, int2_single(64)),
         "unpanned it shows [%i %i] at [%i] blocks a texel [%i] across, not the player's block at 2, 64", look.centre.x,
-        look.centre.y, look.blocks_per_texel, look.texels);
-    look = map_view_look(player, 2, 64, view, 1, (int2) { 20, 10 });
+        look.centre.y, look.blocks_per_texel, look.texels.x);
+    look = map_view_look(player, 2, int2_single(64), view, 1, (int2) { 20, 10 });
     zox_tst_check(look.centre.x == player.x + 20 * sx && look.centre.y == player.y - 10 * sz,
         "scrolled [20 10] its middle moved [%i %i] blocks, not [%i %i]", look.centre.x - player.x, look.centre.y - player.y,
         20 * sx, -10 * sz);
-    look = map_view_look(player, 2, 64, view, 0.5f, int2_zero);
-    zox_tst_check(look.blocks_per_texel == 4 && look.texels == 64, "zoomed out to a half it's [%i] blocks a texel [%i] across",
-        look.blocks_per_texel, look.texels);
-    look = map_view_look(player, 1, 64, view, 2, int2_zero);
-    zox_tst_check(look.blocks_per_texel == 1 && look.texels == 32, "zoomed in 2 it's [%i] blocks a texel [%i] across, not 1, 32",
-        look.blocks_per_texel, look.texels);
+    look = map_view_look(player, 2, int2_single(64), view, 0.5f, int2_zero);
+    zox_tst_check(look.blocks_per_texel == 4 && int2_equals(look.texels, int2_single(64)), "zoomed out to a half it's [%i] blocks a texel [%i] across",
+        look.blocks_per_texel, look.texels.x);
+    look = map_view_look(player, 1, int2_single(64), view, 2, int2_zero);
+    zox_tst_check(look.blocks_per_texel == 1 && int2_equals(look.texels, int2_single(32)), "zoomed in 2 it's [%i] blocks a texel [%i] across, not 1, 32",
+        look.blocks_per_texel, look.texels.x);
 }
 
 // tst: map_pan, a big map's view panned and zoomed by the real system (map_view_system), map_pixel's fixture

@@ -33,7 +33,7 @@ void zox_systems_biomes(ecs *world) {
     //  (SkyBlendStart, weathers' observer on the main thread at the merge), so no main thread system
     zox_system(
         biome_link_system,
-        zoxp_pre_end,
+        zoxp_cleanup,
         [in] streaming.StreamDirty,
         [in] streaming.StreamPosition,
         [none] streaming.Streamer,

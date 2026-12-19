@@ -35,6 +35,7 @@ zox_tag(BlockStone);
 zox_tag(BlockOre);   // in the ground's stone (heights/sys/landfill.c), as often as its rarity tag says
 zox_tag(BlockSand);
 zox_tag(BlockSnow);   // high ground's top (heights/sys/landfill.c), over terrain_snow_height
+zox_tag(BlockIce);    // water's top over terrain_snow_height, frozen (heights/sys/landfill.c)
 zox_tag(BlockObsidian);
 zox_tag(BlockBricks);
 zox_tag(BlockFlower);
@@ -84,6 +85,8 @@ zox_tag(BlockSoundTrigger);
 zoxc_entity(BlockSound);        // Links Block to a Sound
 zoxc_float2(BlockHealth);
 zoxc_byte(BlockCrumble);      // how much it falls apart as it cracks: of 255, its cracked voxels gone (sand most)
+zoxc_float(BlockFriction);    // its grip: a body standing on it gets this much of the ground's drag and push (GroundFriction,
+                              //  terrain collision reads it), none: 1, ice under it
 #include "queue.c"
 zox_tag(InsideBlockDirty);    // entered a block (a non fragmenting event: observers, a cleanup removes it)
 
@@ -129,6 +132,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockOre);
     zoxd_tag(BlockSand);
     zoxd_tag(BlockSnow);
+    zoxd_tag(BlockIce);
     zoxd_tag(BlockObsidian);
     zoxd_tag(BlockBricks);
     zoxd_tag(BlockFlower);
@@ -169,6 +173,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_byte(InsideBlockLast);
     zoxd_float2(BlockHealth);
     zoxd_byte(BlockCrumble);
+    zoxd_float(BlockFriction);
     zoxd_nf_link(BlockLink);
     zoxd_nf_link(BlockPrefabLink);
     zoxd_nf_link(BlockManagerLink);

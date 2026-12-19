@@ -94,3 +94,24 @@ void pan_view_input_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(pan_view_input_system);
+
+// a ScaleToFit resized (a window's body: an id card, a mirror): its contents scale to fit it, by the least of its width
+//  and height over the size they were made for (its PanBase), as a pan view's zoom places them (fun/pan.c)
+void scale_to_fit_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(LayoutSize);
+    zox_sys_in(PanBase);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(LayoutSize, size);
+        zox_sys_i(PanBase, base);
+        if (base->value.z <= 0 || base->value.w <= 0) {
+            continue;
+        }
+        const float zoom = fminf(size->value.x / (float) base->value.z, size->value.y / (float) base->value.w);
+        pan_view_place_children(world, e, zoom);
+    }
+    zox_sys_on_end();
+} zoxd_system(scale_to_fit_system);

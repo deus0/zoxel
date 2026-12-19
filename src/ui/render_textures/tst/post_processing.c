@@ -1,4 +1,4 @@
-// tst: PostProcessing switches the live screen between its render texture and direct camera drawing, then back.
+// tst: Post Processing switches the live screen between its render texture and direct camera drawing, then back.
 // The raw variant boots without post processing, so enabling it has to make everything the boot path would have made.
 byte zox_tst_pp_stage = 0;
 int zox_tst_pp_frames = 0;
@@ -48,7 +48,7 @@ static byte zox_tst_pp_state(ecs* world, byte enabled) {
 }
 
 static byte zox_tst_pp_change(ecs* world, byte value) {
-    return set_app_setting_byte(world, main_app, "PostProcessing", value);
+    return set_app_setting_byte(world, main_app, "Post Processing", value);
 }
 
 static void zox_tst_pp_fixture(ecs* world, entity camera) {
@@ -89,13 +89,13 @@ byte zox_tst_post_processing_ready(ecs* world) {
         if (zox_tst_pp_frames < 10 || zox_count_types(Generating) || !zox_tst_pp_state(world, zox_tst_pp_initial)) {
             return 0;
         }
-        zox_tst_check(zox_valid(zox_tst_pp_setting), "no PostProcessing setting");
+        zox_tst_check(zox_valid(zox_tst_pp_setting), "no Post Processing setting");
         zox_tst_pp_fbos = zox_gpu_fbos_live;
         zox_tst_pp_rbos = zox_gpu_rbos_live;
         zox_tst_pp_fbo = zox_has(zox_tst_pp_camera, FrameBufferLink) ? zox_getv(zox_tst_pp_camera, FrameBufferLink) : 0;
         zox_tst_pp_rbo = zox_has(zox_tst_pp_camera, RenderBufferLink) ? zox_getv(zox_tst_pp_camera, RenderBufferLink) : 0;
-        zox_tst_check(zox_has(zox_tst_pp_setting, SettingTabVideo), "PostProcessing isn't on the video tab");
-        zox_tst_check(zox_has(zox_tst_pp_setting, SettingToggle), "PostProcessing isn't a toggle");
+        zox_tst_check(zox_has(zox_tst_pp_setting, SettingTabVideo), "Post Processing isn't on the video tab");
+        zox_tst_check(zox_has(zox_tst_pp_setting, SettingToggle), "Post Processing isn't a toggle");
     } else if (zox_tst_pp_stage == 2) {
         zox_tst_waiting = "the live render path to switch";
         if (!zox_tst_pp_state(world, !zox_tst_pp_initial)) {
@@ -150,7 +150,7 @@ void zox_tst_post_processing_check(ecs* world) {
                 drawn += zox_tst_pixel_difference(zox_tst_pixel(images[i], sizes[i], x, y), clear) > 12;
             }
         }
-        zox_log("[tst] PostProcessing [%s]: [%i] drawn pixels", zox_tst_pp_files[i], drawn);
+        zox_log("[tst] Post Processing [%s]: [%i] drawn pixels", zox_tst_pp_files[i], drawn);
         zox_tst_check(drawn > sizes[i].x * sizes[i].y / 20, "[%s] is blank [%i]", zox_tst_pp_files[i], drawn);
     }
     if (images[0] && images[1] && int2_equals(sizes[0], sizes[1])) {
@@ -161,7 +161,7 @@ void zox_tst_post_processing_check(ecs* world) {
                     zox_tst_pixel(images[1], sizes[1], x, y)) > 12;
             }
         }
-        zox_log("[tst] PostProcessing on/off changed [%i] (bloom [%i], tonemap [%i], outlines [%i])", changed,
+        zox_log("[tst] Post Processing on/off changed [%i] (bloom [%i], tonemap [%i], outlines [%i])", changed,
             zox_bloom, zox_tonemap, zox_camera_outlines);
         zox_tst_check(changed > sizes[0].x * sizes[0].y / 100, "the on and off views are the same [%i]", changed);
     }

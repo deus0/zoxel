@@ -15,28 +15,12 @@
 //    the trigger's hand's (xr_hand_rays_sync); the head's ray only while no hand's tracked (doc/design/vr.md Inputs)
 //  - sticks as SDL's gamepads have them (x flipped from OpenXR's), xr_controller_stick flips them back
 
-// a held button's next zevice state: pressed or released this frame on a change
-static inline byte xr_button_next(byte old, byte pressed) {
-    const byte was_pressed = devices_get_pressed(old);
-    byte next = 0;
-    if (!was_pressed && pressed) {
-        devices_set_pressed_this_frame(&next, 1);
-    }
-    if (was_pressed && !pressed) {
-        devices_set_released_this_frame(&next, 1);
-    }
-    if (pressed) {
-        devices_set_is_pressed(&next, 1);
-    }
-    return next;
-}
-
 // sets a held button on its zevice, pressed or released this frame on a change
 //  - in place, as gamepad_extract_system: main thread readers later in zoxp_spawn (navigator_shift_system) have
 //    no merge before them, a deferred set reached them a frame late, its press reset by then
 void xr_controller_button(ecs* world, entity zevice, byte held) {
     const byte old = zox_getv(zevice, ZeviceButton);
-    const byte next = xr_button_next(old, held);
+    const byte next = process_input_button(old, held);
     if (next != old) {
         zox_setm(zevice, ZeviceButton, next);
     }
@@ -48,7 +32,7 @@ void xr_controller_ray_click(ecs* world, entity pointer, byte trigger) {
     const entity device = zox_get_parent(world, pointer);
     const byte navigating = zox_valid(device) && zox_has(device, DeviceNavigator);
     const byte old = zox_getv(pointer, ZevicePointer);
-    const byte next = xr_button_next(old, trigger && !navigating && zox_valid(zox_get_link(world, pointer, CanvasLink)));
+    const byte next = process_input_button(old, trigger && !navigating && zox_valid(zox_get_link(world, pointer, CanvasLink)));
     if (next != old) {
         zox_setm(pointer, ZevicePointer, next);
     }
@@ -82,6 +66,8 @@ float2 xr_controller_stick(ecs* world, byte hand) {
 //  set before it moved
 float3 xr_hand_tracked_position[2];
 float4 xr_hand_tracked_rotation[2] = { { 0, 0, 0, 1 }, { 0, 0, 0, 1 } };
+// set by the grip (xr_hand_track) then, the same frame, by the aim (xr_hand_raycast): the aim's wins, the head's ray
+//  the fallback with neither
 byte xr_hand_tracked[2];
 
 void xr_hand_track(byte hand, float3 position, float4 rotation) {
@@ -177,9 +163,6 @@ void xr_navigator_set(ecs* world, byte on) {
         zox_remove(device, DeviceNavigator);
     }
 }
-
-// whether each hand's aim is tracked this frame (xr_controllers_system), the head's ray the fallback with neither
-byte xr_hand_tracked[2];
 
 // the character the hands' rays cast for (in play, with a terrain and a ray of its own), 0 if none
 static entity xr_hand_rays_character(ecs* world) {

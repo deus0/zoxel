@@ -68,28 +68,25 @@ void link_window_to_taskbar(
     }
     // get children taskbar icons and see if window has any of them
     entity toggle = 0;
-    entity frames[zox_children_capacity];
-    uint length = zox_get_children_by_id(
-        world,
-        taskbar_body,
-        frames,
-        zox_children_capacity,
-        zox_id(TaskbarWindowID));
-    for (uint j = 0; j < length; j++) {
-        entity e2 = frames[j];
-        if (!zox_valid(e2)) {
-            continue;
-        }
-        entity id = zox_getv(e2, TaskbarWindowID);
-        if (dbg_log) {
-            zox_log("Frame [%s] had ID [%s] =? [%s]",
-                zox_get_name(e2),
-                zox_get_name(id),
-                zox_get_name(window_id));
-        }
-        if (window_id == id) { // zox_has_id(window, id)) {
-            toggle = e2;
-            break;
+    iter it = zox_children(world, taskbar_body);
+    while (!toggle && zox_children_next(it)) {
+        for (int j = 0; j < it.count; j++) {
+            const entity e2 = it.entities[j];
+            if (!zox_has(e2, TaskbarWindowID)) {
+                continue;
+            }
+            entity id = zox_getv(e2, TaskbarWindowID);
+            if (dbg_log) {
+                zox_log("Frame [%s] had ID [%s] =? [%s]",
+                    zox_get_name(e2),
+                    zox_get_name(id),
+                    zox_get_name(window_id));
+            }
+            if (window_id == id) { // zox_has_id(window, id)) {
+                toggle = e2;
+                zox_children_end(it);
+                break;
+            }
         }
     }
     if (zox_valid(toggle)) { //  && zox_has(toggle, Toggle)) {

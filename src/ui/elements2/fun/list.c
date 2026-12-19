@@ -36,3 +36,16 @@ void list_rows_fit_width(ecs* world, entity list, int width) {
         }
     }
 }
+
+// a list's rows shown as it scrolls: ListVisible of them from its ListStart (a grid's by rows), counted in shown
+//  rows; a hidden one (ListHidden: a toggle group's while it's off) never shows, nor any while hidden is set
+void list_rows_render(ecs* world, entity list, const entity* children, uint count, int start, int visible, byte hidden) {
+    const int columns = zox_has(list, GridSize) ? int_max(1, zox_getv(list, GridSize).x) : 1;
+    const uint first = start * columns, end = (start + visible) * columns;
+    uint shown = 0;
+    for (uint k = 0; k < count; k++) {
+        const byte row_hidden = zox_has(children[k], ListHidden);
+        const uint at = row_hidden ? 0 : shown++;
+        set_children_render_disabled(world, children[k], hidden || row_hidden || at < first || at >= end);
+    }
+}

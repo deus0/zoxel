@@ -1,8 +1,10 @@
-// the height a list's shown children need: theirs, a padding between, its margins round them
+// the height a list's shown children need (from its start, counted in shown ones): theirs, a padding between, its
+//  margins round them
 static inline int list_fit_height(ecs* world, const entity* children, uint count, byte start, int2 padding, int2 margins) {
-    int height = margins.y * 2, shown = 0;
-    for (uint k = start; k < count; k++) {
-        if (zox_valid(children[k]) && zox_has(children[k], LayoutSize) && !zox_has(children[k], ListHidden)) {
+    int height = margins.y * 2, shown = 0, passed = 0;
+    for (uint k = 0; k < count; k++) {
+        if (zox_valid(children[k]) && zox_has(children[k], LayoutSize) && !zox_has(children[k], ListHidden) &&
+            passed++ >= start) {
             height += zox_getv(children[k], LayoutSize).y;
             shown++;
         }
@@ -23,7 +25,7 @@ static inline void list_grow(ecs* world, entity e, int delta) {
 }
 
 // NOTE: Repositions list elements (in ChildIndex order) when ListPositionDirty is active
-//  - hidden children (ListHidden) are skipped, their gaps closed
+//  - hidden children (ListHidden) are skipped, their gaps closed; its start counts shown ones
 //  - a ListFit list fits its height to its shown children first (ListResizesParent: its parent grows with it)
 void list_system(iter* it) {
     zox_sys_on_begin();
@@ -65,12 +67,13 @@ void list_system(iter* it) {
         list_position_y -= margins->value.y;
         int previous_height = 0;
         byte first = 1;
+        uint shown = 0;
         for (uint k = 0; k < children_count; k++) {
             entity e2 = children[k];
             if (!zox_valid(e2) || !zox_has(e2, LayoutPosition) || zox_has(e2, ListHidden)) {
                 continue;
             }
-            if (k < start->value) {
+            if (shown++ < start->value) {
                 continue;
             }
             int2 child_size = zox_getv(e2, LayoutSize);
@@ -84,14 +87,13 @@ void list_system(iter* it) {
             }
             LayoutPosition* position = zox_getm(e2, LayoutPosition);
             position->value.y = list_position_y;
+            const int indent = zox_has(e2, ListIndent) ? zox_getv(e2, ListIndent) * indent_size : 0;
             if (alignment->value == zox_alignment_left) {
-                position->value.x = margins->value.x - size->value.x / 2 + child_size.x / 2;
+                position->value.x = margins->value.x - size->value.x / 2 + child_size.x / 2 + indent;
             } else if (alignment->value == zox_alignment_right) {
-                position->value.x = -margins->value.x + size->value.x / 2 - child_size.x / 2;
-            }
-            if (zox_has(e2, ListIndent)) {
-                byte indent = zox_getv(e2, ListIndent);
-                position->value.x += indent * indent_size;
+                position->value.x = -margins->value.x + size->value.x / 2 - child_size.x / 2 + indent;
+            } else if (zox_has(e2, ListIndent)) {
+                position->value.x = indent;     // centred: from the middle (added each layout, it drifted)
             }
             previous_height = child_size.y;
         }

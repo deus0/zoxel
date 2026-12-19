@@ -59,7 +59,8 @@ void map_initialize_system(iter* it) {
             1 + zoom->value * 2);
         // the land: one view, drawn round the player (map_view_system); the debug maps keep a piece a tunk
         if (!zox_dbg_maps) {
-            const entity view = spawn_map_view(world, body, terrain, zoom->value, used_size, layer + 1, alpha->value);
+            const entity view = spawn_map_view(world, body, size, terrain, zoom->value, used_size, layer + 1,
+                alpha->value);
             // the big map pans and zooms (a pan view, ui elements2 fun/pan.c: right drag, the wheel), the minimap
             //  stays on its player
             if (zox_has(e, MenuMap)) {

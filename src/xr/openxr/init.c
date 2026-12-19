@@ -363,6 +363,9 @@ static int xr_init(void) {
         if (!strcmp(extensions[i].extensionName, XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME)) {
             xr_refresh_rates = 1;       // the display's rate chosen (xr_setup_refresh_rate), optional
         }
+        if (!strcmp(extensions[i].extensionName, XR_EXT_HAND_TRACKING_EXTENSION_NAME)) {
+            xr_hand_tracking = 1;       // the hands' joints (input.c xr_hand_trackers_begin), optional
+        }
     }
     free(extensions);
     if (!found_android) {
@@ -373,10 +376,13 @@ static int xr_init(void) {
         zox_loge("[XR] %s unavailable", xr_graphics_extension);
         return 0;
     }
-    const char *enabled_extensions[4] = { XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME, xr_graphics_extension };
+    const char *enabled_extensions[5] = { XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME, xr_graphics_extension };
     uint32_t enabled_count = 2;
     if (xr_hand_interaction) {
         enabled_extensions[enabled_count++] = XR_EXT_HAND_INTERACTION_EXTENSION_NAME;
+    }
+    if (xr_hand_tracking) {
+        enabled_extensions[enabled_count++] = XR_EXT_HAND_TRACKING_EXTENSION_NAME;
     }
     if (xr_refresh_rates) {
         enabled_extensions[enabled_count++] = XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME;

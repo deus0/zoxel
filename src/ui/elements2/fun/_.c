@@ -1,4 +1,5 @@
 #include "unfold.c"
+#include "toggle_group.c"
 #include "resize.c"
 #include "navigation.c"
 #include "drag.c"

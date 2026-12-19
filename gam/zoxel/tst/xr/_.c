@@ -1,13 +1,15 @@
 // game tests of xr: the simulator played as a player would, into a game (xr_play's flow, src/xr/tst/menu.c) or a
 //  whole world; slow and broad, run by bsh/game_tests/run.sh, not the xr suite. The xr logic under them has its own
-//  tests on fixtures (src/xr/tst: the body's on body_fixture.c)
+//  tests on fixtures (src/xr/tst: the body's on body_fixture.c, the huds' on huds_fixture.c)
 #include "play.c"
 #include "stick_world.c"
 #include "frustum_world.c"
-#include "lean.c"
 #include "play_dead.c"
 #include "navigator.c"
 #include "action_select.c"
+#include "actions.c"
+#include "hand_rays.c"
+#include "talk.c"
 #include "talk_punch.c"
 #include "menu_buttons.c"
 #include "taskbar.c"
@@ -25,10 +27,12 @@ void zox_tsts_zoxel_xr(ecs* world) {
     zox_tst_add("xr_frustum_world", zox_tst_xr_frustum_world_ready, zox_tst_xr_frustum_world_check, 120);
     zox_tst_set_setup("xr_frustum_world", zox_tst_xr_sim_setup, 1);
     zox_tst_set_game("xr_frustum_world");
-    zox_tsts_xr_lean(world);
     zox_tsts_xr_play_dead(world);
     zox_tsts_xr_navigator(world);
     zox_tsts_xr_action_select(world);
+    zox_tsts_xr_actions(world);
+    zox_tsts_xr_hand_rays(world);
+    zox_tsts_xr_talk(world);
     zox_tsts_xr_talk_punch(world);
     zox_tsts_xr_menu_buttons(world);
     zox_tsts_xr_taskbar(world);

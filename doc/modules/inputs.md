@@ -30,3 +30,5 @@ path. There is no separate 3D element-selection pipeline.
 
 A future canvas may opt into pass-through rays, continuing to the next visible canvas; that belongs in the canvas
 adapter, not in another element picker.
+
+The actions every device gives and the systems that read them: [engine/inputs.md](../engine/inputs.md).

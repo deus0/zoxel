@@ -42,7 +42,7 @@ static inline byte zox_tst_xr_door_home(ecs* world, entity character) {
     const float scale = zox_getv(local_terrain, BlockScale);
     const float3 at = { (stand.x + 0.5f) * scale, (h.floor + 2) * scale + zox_getv(character, Bounds3D).y + 0.01f,
         (stand.y + 0.5f) * scale };
-    zox_setv(character, Position3D, at);
+    place_character(world, character, at);
     zox_setv(character, Velocity3D, float3_zero);
     zox_log("[tst] xr_door: home [%s] facing [%i], its door [%i %i %i]", zox_get_name(homes[0]), h.facing,
         zox_tst_xr_door_at.x, zox_tst_xr_door_at.y, zox_tst_xr_door_at.z);

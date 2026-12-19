@@ -1,5 +1,5 @@
 // tst: xr_ghost_hand, a faint copy of the hand at the controller where the body's can't reach it (fun/ghost.c)
-//  - in a game on the simulator, the right hand held within its reach: no ghost
+//  - on the body fixture, the right hand held within its reach: no ghost
 //  - held at twice a real arm ahead (0.6m of a 1.7m player): the ghost shows, its palm on the controller
 //  - its right arm removed (its upper arm's slot emptied, the body rebuilt), held before the eyes: the ghost at full
 //  - shots each way (ghost_near, ghost_far, ghost_armless)
@@ -33,8 +33,8 @@ static byte zox_tst_xr_ghost_remove_arm(ecs* world, entity character) {
 }
 
 byte zox_tst_xr_ghost_hand_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (zox_tst_xs_fixture_stage < 3) {
+        zox_tst_xs_fixture_ready(world);
         return 0;
     }
     const entity character = xr_body_character(world);
@@ -48,6 +48,7 @@ byte zox_tst_xr_ghost_hand_ready(ecs* world) {
         zox_tst_waiting = "the body rebuilt without its right arm";
         return 0;
     }
+    rendering = 1;  // its shots (the fixture turns it off)
     zox_tst_xr_ghost_frames++;
     zox_tst_progress(f);
     zox_tst_waiting = "the hand held near, far, then armless";
@@ -94,5 +95,5 @@ void zox_tst_xr_ghost_hand_check(ecs* world) {
 
 void zox_tsts_xr_ghost_hand(ecs* world) {
     zox_tst_add("xr_ghost_hand", zox_tst_xr_ghost_hand_ready, zox_tst_xr_ghost_hand_check, 120);
-    zox_tst_set_setup("xr_ghost_hand", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_ghost_hand", zox_tst_xr_stick_setup, 1);
 }

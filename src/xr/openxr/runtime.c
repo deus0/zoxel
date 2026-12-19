@@ -199,6 +199,28 @@ static byte xr_openxr_grip(ecs* world, byte hand, float3* position, float4* rota
     return xr_script_grip(hand, position, rotation) || xr_openxr_pose(hand, 1, position, rotation);
 }
 
+// a hand's joints: its hand tracker's (hand tracking: a hand, not a controller, in it), or scripted hands' (the
+//  pipe's mode hands) posed at the grip from their curls
+static byte xr_openxr_joints(ecs* world, byte hand, xr_hand_joints* joints) {
+    if (!xr_frame_begun) {
+        return 0;
+    }
+    if (xr_script_hands) {
+        float3 position;
+        float4 rotation;
+        return xr_openxr_grip(world, hand, &position, &rotation) &&
+            xr_hand_joints_scripted(world, hand, position, rotation, joints);
+    }
+    XrHandJointLocationEXT located[XR_HAND_JOINT_COUNT_EXT];
+    if (!xr_get_joints(hand, xr_frame_state.predictedDisplayTime, located)) {
+        return 0;
+    }
+    for (int i = 0; i < xr_joints; i++) {
+        joints->position[i] = xr_vector_to_float3(located[i].pose.position);
+    }
+    return 1;
+}
+
 // the render's start: the frame's time step from its display times
 static float xr_openxr_delta(ecs* world) {
     (void) world;
@@ -253,6 +275,7 @@ const xr_runtime xr_openxr_runtime = {
     .aim = xr_openxr_aim,
     .grip = xr_openxr_grip,
     .fingers = xr_openxr_fingers,
+    .joints = xr_openxr_joints,
     .delta = xr_openxr_delta,
     .should_render = xr_openxr_should_render,
     .eye_begin = xr_openxr_eye_begin,

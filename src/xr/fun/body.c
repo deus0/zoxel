@@ -588,11 +588,11 @@ void xr_room_walk_system(iter* it) {
 //    lean (SpineLean, its local turn: bones/ik sys/spine.c), so the head turns as the headset whatever the chest does
 //    (it turned by both: looking down the chest pitched forward and the head past the eyes, they went through the
 //    head to its back, tst xr_look_down)
-//  - off its chest as it's turned this frame (spine_lean_system and spine_twist_system, zoxp_trails), not the walk's
+//  - off its chest as it's turned this frame (spine_lean_system and spine_twist_system, zoxp_follow), not the walk's
 //    newer lean: the head drawn is where the eyes are (fun/body.c xr_body_eyes_unled)
 //  - the head goes where the view goes past the body's reach (xr_body_view_off), the eyes with it: they rose from its
 //    face into its hat's brim (tst xr_lean)
-// multi threaded, the xr camera its one entity (one worker runs it), zoxp_layouts after the walk (the same worker):
+// multi threaded, the xr camera its one entity (one worker runs it), zoxp_locals after the walk (the same worker):
 //  after physics turned the body (in zoxp_physics it raced the spin, the head turned off the eyes, tst xr_lean), before
 //  the hierarchy; head_look_system leaves it (HeadHeld)
 void xr_head_bone_system(iter* it) {
@@ -635,8 +635,9 @@ void xr_head_bone_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(xr_head_bone_system);
 
-// a body placed (its Position3D set, not moved by physics: a spawn, a load, a test's): the view goes with it, no lead
-//  left to walk it back to where it was
+// a body placed (its Placed event, place_character: a teleport, a test's), not any set of its Position3D (a save's
+//  notify sets it too, it dropped the lead mid walk): the view goes with it, no lead left to walk it back to where it was
+//  - a spawn's or a respawn's is another body (xr_stick_body), no lead on it either
 void xr_body_placed_event(iter* it) {
     zox_sys_begin();
     zox_sys_in(Position3D);
@@ -651,14 +652,14 @@ void xr_body_placed_event(iter* it) {
 }
 
 void zox_systems_xr_body(ecs* world) {
-    zox_observer(xr_body_placed_event, EcsOnSet, [in] transforms3.Position3D, [none] characters.Character);
+    zox_on_add(xr_body_placed_event, [in] transforms3.Position3D, [none] characters3.Placed);
     // multi threaded, the xr camera its one entity (one worker runs it), after physics and the trails barrier: it
     //  leads the view (xr_stick_lead, read by the move next frame), turns the body (the hierarchy after its barrier
     //  places it), leans the spine (SpineLean, HipsShift: the head, spine, feet and hands read it next frame, all
     //  the same frame's); a frame late, the body catching up anyway. In zoxp_update it raced the move (Rotation3D),
     //  the stick (xr_stick_lead) and the mouse turn (xr_stick_turn)
-    zox_system(xr_room_walk_system, zoxp_layouts, [none] cameras.XrCamera);
-    zox_system(xr_head_bone_system, zoxp_layouts, [none] cameras.XrCamera);
+    zox_system(xr_room_walk_system, zoxp_locals, [none] cameras.XrCamera);
+    zox_system(xr_head_bone_system, zoxp_locals, [none] cameras.XrCamera);
     zox_system_1(xr_ghost_body_system, zoxp_spawn, [none] cameras.XrCamera);
     // off without a headset (xr_systems_boot)
     zox_set_enabled_id(ecs_id(xr_room_walk_system), 0);

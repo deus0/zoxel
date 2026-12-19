@@ -87,7 +87,9 @@ page shows each key, so the one to revoke is the one ending in those characters.
 - tests first: each platform's builds wait for its own tests, and nightly releases wait for all of them
 	- `test`: every test in 8 shards, `bash bsh/tst.sh all --shard <i>/8 --skip lint_builds` (the builds check what
 	  lint_builds does), split by [tests.md](../stats/tests.md)'s times, on linux in software (llvmpipe, opengl es, the
-	  packages from `bash bsh/deps.sh --tests`); failed logs are the shard's tst-logs artifact
+	  packages from `bash bsh/deps.sh --tests`); failed logs are the shard's tst-logs artifact. Shard 8 then builds
+	  vulkan and runs `bash bsh/tst.sh all --vulkan-suite --shard 1/1` on lavapipe (the tests marked
+	  `zox_tst_set_vulkan`, which the opengl shards run too), reported as vulkan/<test>
 	- `web_test`: bsh/web_tst.sh's default set in chromium, including the geometry and chunk render smokes
 	- `android_test`: an x86_64 test apk on a headless Android emulator, provisioned by the SDK and shell
 	  (bsh/android/emulator_tst.sh); bsh/android/tst.sh checks native rendering, then Home/minimize and

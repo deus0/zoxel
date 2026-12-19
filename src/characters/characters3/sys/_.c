@@ -4,7 +4,16 @@
 #include "realm.c"
 #include "light.c"
 
+// Placed lasts until the merge its observers run at
+void character_placed_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_remove(it->entities[i], Placed);
+    }
+}
+
 void zox_systems_characters3(ecs *world) {
+    zox_on_add(character_placed_event, [none] characters3.Placed);
     // Spawns render children
     zox_system_1(
         character_children_spawn_system,

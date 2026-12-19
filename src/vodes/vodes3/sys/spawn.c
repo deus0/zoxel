@@ -89,7 +89,50 @@ typedef struct {
     float3 chunk_positionf;
     float chunk_scalev;
     float terrain_block_scale;
+    entity_array_d* leaving;    // its block voxes still fading out, NULL if none
 } UpdateBlockEntities;
+
+// a chunk's block voxes streamed out and still fading out (vode_fade_out, sys/despawn.c), NULL if none
+static inline entity_array_d* vodes_leaving(ecs* world, entity chunk) {
+    entity_array_d* leaving = NULL;
+    iter it = zox_children(world, chunk);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (zox_has(e, MeshFadeOut) && zox_has(e, VoxelLocalPosition)) {
+                if (!leaving) {
+                    leaving = create_entity_array_d(initial_dynamic_array_size);
+                }
+                entity_array_d_add(leaving, e);
+            }
+        }
+    }
+    return leaving;
+}
+
+// one streamed back in before it faded out: linked to its voxel again, faded back in from where it was (no pop)
+//  - one with under a frame's life left (destroy_in_time_system steps at most 0.1) is let go, a new one spawns
+static inline byte vode_fade_back(ecs* world, const UpdateBlockEntities* data, VoxelNode* octree, entity block,
+    byte3 position)
+{
+    for (size_t i = 0; i < data->leaving->size; i++) {
+        const entity e = data->leaving->data[i];
+        if (!zox_valid(e) || zox_get_link(world, e, BlockLink) != block ||
+            !byte3_equals(zox_getv(e, VoxelLocalPosition), position) || zox_getv(e, DestroyInTime) <= 0.1)
+        {
+            continue;
+        }
+        data->leaving->data[i] = 0;
+        link_node_VoxelNode(octree, e);
+        zox_setv(e, DestroyInTime, 0);
+        mesh_fade_in(world, e);
+        zox_setv(e, Invisible, data->render_disabled);
+        zox_setv(e, RenderDepth, block_model_render_depth(world, zox_get_link(world, e, ModelLink), data->render_depth));
+        zox_setv(e, RenderDepthDirty, zox_dirty_trigger);
+        return 1;
+    }
+    return 0;
+}
 
 void spawn_vodes_dive(
     ecs* world,
@@ -181,6 +224,9 @@ void spawn_vodes_dive(
         byte3_to_int3(position),
         chunk_block_position);
     entity block = blocks[block_index];
+    if (data->leaving && vode_fade_back(world, data, octree, block, position)) {
+        return;
+    }
     // a model bigger than a block grows from this voxel, its base: its cube's corner at the voxel's, not centred on it,
     //  turned about the base to its direction (its block data, items/fun/multi_block.c); a facing one (BlockFacing, a
     //  chest) a block a side turned about its middle
@@ -313,6 +359,7 @@ void vodes_spawn_system(iter* it) {
             .chunk_positionf = positionf,
             .render_depth = block_depth,
             .render_disabled = render_disabled->value,
+            .leaving = vodes_leaving(world, e),
         };
         spawn_vodes_dive(
             world,
@@ -326,6 +373,9 @@ void vodes_spawn_system(iter* it) {
             0,
             depth->value,
             chunk_block_position);
+        if (data.leaving) {
+            dispose_entity_array_d(data.leaving);
+        }
         if (!has_vodes) {
             zox_add(e, BlocksSpawned);
         }

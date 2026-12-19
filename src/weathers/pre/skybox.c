@@ -15,6 +15,7 @@ entity spawn_prefab_skybox(ecs *world) {
     zox_add(e, MeshIndicies);
     zox_add(e, MeshVertices);
     zox_set(e, MeshGPULink, { { 0, 0 } });
+    zox_setv(e, MeshRenderCount, 0);    // drawn once uploaded (mesh_update_system sets it)
     zox_setv(e, MaterialGPULink, 0);
     zox_setv(e, Color, color_white);
     zox_setv(e, ColorRGB, color_rgb_white);

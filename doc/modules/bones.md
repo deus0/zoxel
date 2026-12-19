@@ -36,10 +36,10 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 | zoxp_update | `arm_control_system` | `SwingPhase`, `SwingBlend`, `CrouchBlend`; poses every swinging limb (`walk_limb`); the body's bob (the root's `LocalPosition3D`) |
 | zoxp_update | `shoulder_raise_system` | a raised arm (`RaiseShoulder`), its `SwingState` 0 so the walk leaves it |
 | zoxp_update | `head_look_system` | the head to its `LookTarget` |
-| zoxp_trails | `swing_ik_system` | the arms' ik targets: a guard while raised, a swing's motion, the off hand in a punch; `SpineTwist` |
-| zoxp_trails | `spine_lean_system`, `spine_twist_system`, `feet_plant_system` | XR's lean and crouch, a punch's twist, planted feet |
-| zoxp_layouts | `arm_ik_system`, `leg_ik_system` | two bone ik by `IKWeight` (0: the walk's) |
-| zoxp_layouts | `xr_head_bone_system` | a headset's head turn, the head on the view's neck |
+| zoxp_follow | `swing_ik_system` | the arms' ik targets: a guard while raised, a swing's motion, the off hand in a punch; `SpineTwist` |
+| zoxp_follow | `spine_lean_system`, `spine_twist_system`, `feet_plant_system` | XR's lean and crouch, a punch's twist, planted feet |
+| zoxp_locals | `arm_ik_system`, `leg_ik_system` | two bone ik by `IKWeight` (0: the walk's) |
+| zoxp_locals | `xr_head_bone_system` | a headset's head turn, the head on the view's neck |
 | zoxp_bodies | `bone_bodies_system` | a near body's bones as bodies on their joints (`Jointed`), the pose their target |
 
 - One system poses a skeleton's walking limbs, with the skeleton, on its thread. As systems of their own (they were

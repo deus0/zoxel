@@ -61,6 +61,8 @@ deferral and repeated allocation. Direct render-target allocation keeps its exis
 `vulkan_clear`, `vulkan_shaders`, `sdl_vulkan_surface` (`--visible`), `particles_render`, `instance_views`,
 `perf_idle`, and the whole render set runs on `--vulkan`: model_views, sky_clouds, underwater, lines_render,
 body_views, terrain_render, skeleton_render, gpu_restore(_game), gpu_mesh(_views), gpu_mesh_lights, gpu_light_views.
+gpu_restore and gpu_restore_game run on both backends in every run (`zox_tst_set_vulkan`, `tst.sh all --vulkan-suite`,
+CI's shard 8).
 
 ## Left to do
 

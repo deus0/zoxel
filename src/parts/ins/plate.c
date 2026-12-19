@@ -16,7 +16,7 @@ entity spawn_blueprint_plate_open(ecs* world, byte3 size, byte bevel, byte rims,
         count = spawn_blueprint_bevel(world, nodes, count, byte3_zero, size, axis, bevel, depth);
     }
     // its wall 2 voxels thick (scaled with it): a bevel's cut through a 1 thick wall left its faces apart
-    //  (tst model_shapes), 2 keeps a voxel round each bevelled edge
+    //  (tst realm_models), 2 keeps a voxel round each bevelled edge
     if (size.x > 4 && size.y > 4 && size.z > 4) {
         const entity outer = spawn_shape3_box(world, byte3_zero, size);
         const entity inner = spawn_shape3_box(world, byte3_single(2), (byte3) { size.x - 4, size.y - 4, size.z - 4 });

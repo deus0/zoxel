@@ -147,16 +147,18 @@ static void block_node_shades(ecs* world, ModelRun* run, entity node, entity vox
     model_run_dark(run, colors->length);
 }
 
-// Count brightening steps of Color (0.55 to 1.3, +-0.04), warm and cool by turns: sand's
+// Count brightening steps of Color up to 1.3, from 1.3 less 2.2 times its VoxColorRange (0.34: 0.55; snow's less, near
+//  white with little speckle), +-0.04, warm and cool by turns: sand's
 static void block_node_ramp(ecs* world, ModelRun* run, entity node, entity vox) {
     const byte count = zox_has(node, Count) && zox_getv(node, Count) > 1 ? zox_getv(node, Count) : 10;
+    const float range = 2.2f * (zox_has(vox, VoxColorRange) ? zox_getv(vox, VoxColorRange) : default_color_range);
     const color_rgb fill = color_to_color_rgb(zox_getv(vox, Color));
     ColorRGBs* colors = block_node_palette(world, run, vox);
     const byte first = colors->length + 1;
     zox_srand(zox_getv(vox, Seed));
     for (byte i = 0; i < count; i++) {
         color_rgb c = fill;
-        color_rgb_multiply_float(&c, 0.55f + 0.75f * i / (count - 1) + frand_range(-0.04f, 0.04f));
+        color_rgb_multiply_float(&c, 1.3f - range + range * i / (count - 1) + frand_range(-0.04f, 0.04f));
         if (i & 1) {
             c.r = int_min(255, c.r + 6);   // an int: 255 + 6 as a byte wrapped to 5 (green sand)
         } else {
@@ -622,7 +624,7 @@ static void block_node_voxels(ecs* world, ModelRun* run, entity node, entity vox
     } else if (zox_has(node, ModelPebblesNode)) {
         const color fill = zox_has(node, ShadeSecondary) ? zox_getv(vox, SecondaryColor) : zox_getv(vox, Color);
         const byte stone = block_pebble_colors(colors, color_to_color_rgb(fill));
-        block_node_pebbles(voxels, depth, stone, block_node_count(world, node, 6), &random);
+        block_node_pebbles(voxels, depth, stone, zox_has(vox, VoxPebbles) ? zox_getv(vox, VoxPebbles) : block_node_count(world, node, 6), &random);
     } else if (zox_has(node, ModelRootsNode)) {
         block_node_roots(voxels, depth, dark, block_node_count(world, node, 3), &random);
     } else if (zox_has(node, ModelSunNode)) {
@@ -631,7 +633,7 @@ static void block_node_voxels(ecs* world, ModelRun* run, entity node, entity vox
         block_node_grain(voxels, depth, range, &random);
     } else if (zox_has(node, ModelVeinsNode)) {
         const byte rarity = rarity_level(world, vox);
-        block_node_veins(voxels, depth, range, 6 + rarity * 2, 6 + rarity * 3, rarity >= 2, &random);
+        block_node_veins(voxels, depth, range, block_node_count(world, node, 6 + rarity * 2), 6 + rarity * 3, rarity >= 2, &random);
     } else if (zox_has(node, ModelTuftsNode)) {
         const byte height = zox_has(vox, RubbleHeight) ? zox_getv(vox, RubbleHeight) : 4;
         const uint count = zox_has(vox, RubbleCount) ? zox_getv(vox, RubbleCount) : 200;

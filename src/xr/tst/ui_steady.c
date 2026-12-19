@@ -1,5 +1,5 @@
 // tst: xr_ui_steady, the 3D uis draw the same, frame to frame, with nothing moving (Quest play test: they flickered)
-//  - in a game on the simulator, the head still: a name label's kind in the world 1m ahead (a frame, its text one mesh
+//  - in play on the huds fixture, the head still: a name label's kind in the world 1m ahead (a frame, its text one mesh
 //    from a glyph map) and the player's game menus, a big cube behind them (the world's own changes out of the shots),
 //    the body held still
 //  - the elements drawn each frame (zox_drawn_elements3) the same for 60 frames
@@ -64,8 +64,7 @@ static void zox_tst_xr_us_spawn(ecs* world, entity player) {
 }
 
 byte zox_tst_xr_ui_steady_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (!zox_tst_xr_huds_ready(world)) {
         return 0;
     }
     const int f = ++zox_tst_xr_us_frames;
@@ -123,7 +122,7 @@ void zox_tst_xr_ui_steady_check(ecs* world) {
 
 // no sky: its grain moves frame to frame
 static void zox_tst_xr_us_setup() {
-    zox_tst_xr_sim_setup();
+    zox_tst_xr_stick_setup();
     noskybox = 1;
 }
 

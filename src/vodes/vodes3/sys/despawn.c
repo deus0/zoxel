@@ -1,10 +1,28 @@
+// streamed out (doc/design/blocks.md): a block vox lets go of its voxel at once (a vode no more) and fades out as its
+//  chunk's child, deleted once hidden, as a broken block's cracks pop out (block_crack_break); loaded again first, it
+//  turns back (vode_fade_back), its chunk deleted (a teleport) takes it at once
+//  - the rest (world blocks, no fade) are deleted
+static inline void vode_fade_out(ecs* world, VoxelNode* node) {
+    const entity e = get_entity_VoxelNode(node);
+    if (!zox_valid(e) || !zox_has(e, MeshFade)) {
+        if (!destroy_node_link_VoxelNode(world, node)) {
+            zox_loge("failed to destroy voxel instance")
+        }
+        return;
+    }
+    dispose_node_link_VoxelNode(node);
+    // still fading in: out from there
+    const float hidden = zox_has(e, MeshFading) ? zox_getv(e, MeshFade) : 0;
+    mesh_fade_out(world, e);
+    zox_setv(e, MeshFade, hidden);
+    zox_setv(e, DestroyInTime, mesh_fade_time);
+}
+
 void destroy_vodes(ecs *world, VoxelNode *node) {
     if (is_closed_VoxelNode(node)) {
         return;
     } else if (is_linked_VoxelNode(node)) {
-        if (!destroy_node_link_VoxelNode(world, node)) {
-            zox_loge("failed to destroy voxel instance")
-        }
+        vode_fade_out(world, node);
     } else if (has_children_VoxelNode(node)) {
         VoxelNode* kids = get_children_VoxelNode(node);
         for (int i = 0; i < octree_length; i++) {

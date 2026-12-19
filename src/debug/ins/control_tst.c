@@ -139,7 +139,7 @@ static byte zox_tst_control_goto_door_ready(ecs* world) {
             const float scale = zox_getv(local_terrain, BlockScale);
             const float3 door = float3_scale(float3_add(int3_to_float3(zox_tst_xr_door_at), float3_single(0.5f)), scale);
             const float3 out = float3_scale(float3_normalize((float3) { door.x - at.x, 0, door.z - at.z }), 6 * scale);
-            zox_setv(character, Position3D, ((float3) { door.x + out.x, at.y, door.z + out.z }));
+            place_character(world, character, ((float3) { door.x + out.x, at.y, door.z + out.z }));
             zox_tst_cg_stage++;
             zox_tst_cg_frames = 0;
         }

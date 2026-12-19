@@ -30,6 +30,10 @@ void render_texture_size_system(iter* it) {
             size->value,
             zox_has(e, RenderTextureAlpha));
         zox_gpu_set_rbo_size(rbo, size->value);
+        // a render frame's camera sees its new size (a screen's is its viewport's, set by its cell)
+        if (!zox_has(e, RenderTextureScreen) && !int2_equals(zox_getv(camera, PixelSize), size->value)) {
+            zox_setv(camera, PixelSize, size->value);
+        }
         if (dbg_log) {
             zox_log("+ [%s] Render Scaled Size: %ix%i - og [%ix%i]", zox_get_name(e), scaled_size.x, scaled_size.y, size->value.x, size->value.y);
         }

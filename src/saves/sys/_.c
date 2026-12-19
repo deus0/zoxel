@@ -24,7 +24,7 @@ void zox_systems_saves(ecs* world) {
     // writable world work at the frame's end, beside its other immediate systems (a merge there already)
     zox_system_immediate(
         save_identify_system,
-        zoxp_post_end,
+        zoxp_writable,
         0
     );
     zox_system_1(

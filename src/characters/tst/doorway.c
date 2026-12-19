@@ -9,6 +9,8 @@
 //    footprint (0.81 by 0.81) is 1.13 across, wider than the doorway; the frame's contacts turn it to fit (a body
 //    squeezes through, doc/design/physics.md), its facing turns it back past it (set its Rotation3D each frame, it
 //    wedged, or got through by luck)
+//  - doorway_wedged: turned 45 degrees, its corner between the doorway's edges, its front faces on them at right angles
+//    (a slow approach turns it there: short frames, one edge met first and its contact's spin), turned to fit the same
 //  - run: bash bsh/tst.sh doorway (and with your settings, Block Res 5: zox_tst_settings=~/.config/zoxel/settings.cfg)
 byte zox_tst_doorway_stage = 0;
 double zox_tst_doorway_time = 0;
@@ -111,9 +113,18 @@ byte zox_tst_doorway_turned_ready(ecs* world) {
     return zox_tst_doorway_ready(world);
 }
 
+// its corner first: its two front faces on the doorway's edges at once, at right angles (doorway_wedged)
+byte zox_tst_doorway_wedged_ready(ecs* world) {
+    zox_tst_doorway_yaw = 45;
+    zox_tst_doorway_speed = 1;
+    return zox_tst_doorway_ready(world);
+}
+
 void zox_tsts_doorway(ecs* world) {
     zox_tst_add("doorway", zox_tst_doorway_ready, zox_tst_doorway_check, 120);
     zox_tst_set_setup("doorway", NULL, 1);
     zox_tst_add("doorway_turned", zox_tst_doorway_turned_ready, zox_tst_doorway_check, 120);
     zox_tst_set_setup("doorway_turned", NULL, 1);
+    zox_tst_add("doorway_wedged", zox_tst_doorway_wedged_ready, zox_tst_doorway_check, 120);
+    zox_tst_set_setup("doorway_wedged", NULL, 1);
 }

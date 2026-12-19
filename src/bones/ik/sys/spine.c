@@ -5,7 +5,7 @@
 //  - shifted (back bending, down crouching), the chest and all on it moves: the planted feet stay (sys/feet.c), the
 //    knees bend (leg_ik.c)
 //  - the chest's rest place kept (RestPosition3D), its first frame here only notes it
-//  - zoxp_trails: after the lean's writers (zoxp_update: XR's room walk), before the hierarchy places the bones
+//  - zoxp_follow: after the lean's writers (zoxp_update: XR's room walk), before the hierarchy places the bones
 //  - the neck's place leaned and dropped, now: spine_neck_point (XR's eyes ride it)
 
 typedef struct {

@@ -488,6 +488,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tsts_coop_skybox(world);
     zox_tst_add("gpu_restore_game", zox_tst_gpu_restore_game_ready, zox_tst_gpu_restore_game_check, 120);
     zox_tst_set_setup("gpu_restore_game", zox_tst_level_setup, 0);
+    zox_tst_set_vulkan("gpu_restore_game");
 #ifdef zox_android
 #endif
     zox_tst_add("pipeline_syncs", zox_tst_player_spawn_ready, zox_tst_pipeline_syncs_check, 120);

@@ -46,7 +46,7 @@ void zox_systems_game_ui(ecs *world) {
         [in] players.PlayerState,
         [none] players.Player
     );
-    // main thread ones go in zoxp_spawn, with the rest: one in pre_physics split its workers (2 merges, tst pipeline_syncs)
+    // main thread ones go in zoxp_spawn, with the rest: one in zoxp_update split workers (2 merges, tst pipeline_syncs)
     // main thread: it writes every player's camera
     zox_system_1(load_lids_system, zoxp_spawn, 0);
     // main thread: it opens and closes uis

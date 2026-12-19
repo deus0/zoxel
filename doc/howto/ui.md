@@ -17,6 +17,21 @@ window on the screen, or a 3D one ahead of the player when `zox_huds3D` is on (X
 - 3D: it keeps its spawn size. Its height in metres is set once (huds caps a menu's height and width so it fits the
   view), and the layout never grows it, as a bigger window filled a headset's view.
 
+## What's in a window as it's resized
+
+A resized window's body gets its new `LayoutSize` and `LayoutSizeDirty` (`window_layout`); what's in it follows by one
+of two rules, so a new window's contents pick one instead of code of their own:
+
+- **Fill**: a child sized from its parent, `AnchorSize` (a fraction of its parent's size), follows every resize of
+  it (`anchor_size_children_system`, layouts). The map's view is one: its texels keep their pixels, so a bigger map
+  shows more land (`MapTexelPixels`).
+- **Scale to fit**: `scale_to_fit_add(world, body, size)` scales the body's contents by the least of its width and
+  height over the size they were made for, as a pan view's zoom does (positions, sizes, lines, `TextFit` fonts:
+  elements2 fun/pan.c). The id card and the mirror are.
+
+A render frame (a mirror, a mug shot) is its size: its texture and camera follow its `LayoutSize` (`FixToLayout`).
+`window_contents_resize` checks both rules on a fixture and saves a picture before and after.
+
 ## When a row doesn't fit
 
 - In a 3D window, nothing to do: a row wider than the window is cut to it, and every row's text (a button's label, a

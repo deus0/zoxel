@@ -21,7 +21,7 @@ void character_id_text(ecs* world, entity character, char* text, int size) {
 }
 
 // the player's id window: their character's mug shot, who they are beside it (character_id_text), a line each, sized to
-//  its lines
+//  its lines, all scaled to fit it as it's resized (ScaleToFit)
 entity spawn_player_menu_id(ecs* world, entity player) {
     const entity canvas = zox_get_link(world, player, CanvasLink);
     const entity character = zox_get_link(world, player, CharacterLink);
@@ -62,8 +62,12 @@ entity spawn_player_menu_id(ecs* world, entity player) {
     spawn_character_mugshot(world, mug_frame, character, float2_half, int2_zero, int2_single(mug - border * 2));
     // its lines, each underlined across the widest
     const int2 text_at = { -size.x / 2 + margin * 2 + mug, size.y / 2 - margin };
-    spawn_text(world, prefab_text, window.z, text_at, float2_half,
+    const entity lines = spawn_text(world, prefab_text, window.z, text_at, float2_half,
         font_size, zox_alignment_top_left, padding, text, style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
+    // its font scales with the window (TextFit, the pan zoom's)
+    zox_add(lines, TextFit);
+    zox_setv(lines, TextFitFontSize, font_size);
+    zox_setv(lines, TextFitWidth, 0);
     const int line_width = columns * font_size + padding.x * 2;
     for (int i = 0; i < rows; i++) {
         const int line_y = text_at.y - padding.y - (i + 1) * font_size - i * default_line_padding - default_line_padding / 2;
@@ -72,5 +76,7 @@ entity spawn_player_menu_id(ecs* world, entity player) {
             style_font_outline(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
         zox_set_unique_name(underline, "underline");
     }
+    // resized, its mug shot, lines and their underlines shrink or grow with its side
+    scale_to_fit_add(world, window.z, size);
     return window.x;
 }

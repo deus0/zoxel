@@ -16,11 +16,15 @@ void gpu_dispose_rendering3(ecs* world) {
     zox_each_end();
 }
 
-// made again, the bone indexes upload again (SkeletonMeshDirty)
+// made again, the bone indexes upload again (SkeletonMeshDirty); a gpu mesh's weights are its compute's, written
+//  as it meshes again (chunks3 gpu_restore_vox_gpu): its empty cpu weights uploaded over them, then its empty cpu
+//  mesh (MeshDirty), left the arm undrawn after a restore (tst gpu_restore_game)
 void gpu_restore_rendering3(ecs* world) {
     zox_disposed_begin(disposed_bone_indexes, BoneIndexGPULink, bones);
         bones->value = zox_gpu_create_buffer();
-        zox_add(e, SkeletonMeshDirty);
+        if (!zox_has(e, GpuMesh)) {
+            zox_add(e, SkeletonMeshDirty);
+        }
     zox_disposed_end(disposed_bone_indexes);
     // the materials relinked (gpu_restore_rendering): their locations again (their shared blocks bound as they're made)
     zox_gpu_relocate(MaterialBasic3D);

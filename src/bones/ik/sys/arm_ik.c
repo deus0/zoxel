@@ -7,7 +7,7 @@
 //    and pushes out reaching out: the arm alone fell short up and out (its rest place kept, RestPosition3D)
 //  - with IKTargetRotation the hand turns to it too (XR: the body's hand matches the real one, ik_hand_rest_to_target)
 //  - weight 0: the elbow and hand ease back straight, the shoulder is left to its animation
-//  - runs after physics and the drivers (zoxp_layouts), before the hierarchy: the bones' world positions are its
+//  - runs after physics and the drivers (zoxp_locals), before the hierarchy: the bones' world positions are its
 //    last frame's, carried to where the body is now (skeleton_now), so a moving body's hand stays on its target
 #define ik_elbow_return_rate 18.0f
 #define ik_forearm_twist 0.5f       // of the hand's twist about the forearm, the forearm's

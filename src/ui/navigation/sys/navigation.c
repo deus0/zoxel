@@ -75,11 +75,12 @@ static entity navigation_step_canvas(ecs* world, entity current, entity window, 
     return best;
 }
 
-// an element inside a hidden part of its window (a tab not shown: its scrollview Invisible), not navigated to;
-//  its own Invisible (scrolled out of its list) isn't, the list scrolls to it (scroll_list_to_child)
+// an element inside a hidden part of its window (a tab not shown: its scrollview Invisible), or a list's hidden
+//  row (ListHidden: a toggle group's while it's off), not navigated to; its own Invisible (scrolled out of its list)
+//  isn't, the list scrolls to it (scroll_list_to_child)
 static inline byte navigation_in_hidden(ecs* world, entity e, entity window) {
-    for (entity p = zox_get_parent(world, e); zox_valid(p) && p != window; p = zox_get_parent(world, p)) {
-        if (zox_has(p, Invisible) && zox_getv(p, Invisible)) {
+    for (entity p = e; zox_valid(p) && p != window; p = zox_get_parent(world, p)) {
+        if (zox_has(p, ListHidden) || (p != e && zox_has(p, Invisible) && zox_getv(p, Invisible))) {
             return 1;
         }
     }

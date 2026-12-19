@@ -30,6 +30,7 @@ void zox_tsts_rendering(ecs* world) {
     zox_tst_add("gpu_restore", zox_tst_gpu_restore_ready, zox_tst_gpu_restore_check, 120);
     zox_tst_set_setup("gpu_restore", NULL, 1);
     zox_tst_set_full("gpu_restore");
+    zox_tst_set_vulkan("gpu_restore");
     zox_tst_add("gpu_restore_android", zox_tst_gpu_restore_android_ready, zox_tst_gpu_restore_android_check, 120);
     zox_tst_set_setup("gpu_restore_android", NULL, 1);
     zox_tst_set_game("gpu_restore_android");

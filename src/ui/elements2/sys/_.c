@@ -71,6 +71,14 @@ void zox_systems_elements2(ecs *world) {
         [none] !core.Disabled,
     );
     zox_system(
+        scale_to_fit_system,
+        zoxp_update,
+        [in] layouts.LayoutSize,
+        [in] elements2.PanBase,
+        [none] elements2.ScaleToFit,
+        [none] layouts.LayoutSizeUpdate,
+    );
+    zox_system(
         scrollbar_track_press_system,
         zoxp_update,
         [in] inputs.ZevicePointer,

@@ -154,9 +154,10 @@ holds (`IKHeld`: XR hands on their controllers) go where they're held. Worn gear
 from an `EquipSlot`) are drawn, not collided; clothes have no bones. A swung door's box is round its panel
 (`ColliderOffset`, off its vox's middle); open, it has none (`CollisionDisabled`, doors/sys/swing.c).
 
-**Squeezing**: a body pressed from both sides (a door frame's edges, `collision_squeezed`) is turned about its up, the
+**Squeezing**: a body pressed from two sides (a door frame's edges on its sides, or on its front faces with its
+corner wedged between them, `collision_squeezed`) is turned about its up, the
 least way up to 45 degrees, to fit where it's going (`collision_turn_fit`): a body turned too wide for a doorway gets
-through shoulders first, and its facing (a torque, or XR's head) turns it back after (tst doorway_turned).
+through shoulders first, and its facing (a torque, or XR's head) turns it back after (tst doorway_turned, doorway_wedged).
 
 **Stairs by the feet**: the collider still steps a whole block up (`collision_unblock`), but its skeleton (drawn, an
 XR view on its head) is held where it was and eases up after it (`collision_step_ease`, `LocalPosition3D` on the

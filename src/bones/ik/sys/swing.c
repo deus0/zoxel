@@ -10,7 +10,7 @@
 //    pulled back to the chin as it lands (the recoil, swing_off), held up a moment after (swing_off_linger) so it
 //    doesn't drop between punches
 //  - a held shoulder (IKHeld, XR hands) is left be: the real hand moves it
-//  - written in place, not deferred, so the solve (arm_ik.c) reads it this frame; after physics (zoxp_trails), from
+//  - written in place, not deferred, so the solve (arm_ik.c) reads it this frame; after physics (zoxp_follow), from
 //    where the body is now
 #define ik_swing_weight_rate 12.0f  // how fast the weight eases on and off
 #define swing_off_linger 0.6        // seconds the off hand's guard stays up after its swing

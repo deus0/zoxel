@@ -166,7 +166,7 @@ void zox_systems_lights3(ecs* world) {
     // could start a flood between the settled check and the grid copy (lod_light_flash).
     zox_system(
         chunk_gpu_grid_system,
-        zoxp_trails,
+        zoxp_follow,
         [in] rendering.RenderDepth,
         [out] rendering.GridVoxels,
         [out] rendering.GridLights,
@@ -179,7 +179,7 @@ void zox_systems_lights3(ecs* world) {
     );
     zox_system(
         chunk_gpu_relight_system,
-        zoxp_trails,
+        zoxp_follow,
         [in] rendering.RenderDepth,
         [out] rendering.GridVoxels,
         [out] rendering.GridLights,

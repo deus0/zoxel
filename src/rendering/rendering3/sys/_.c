@@ -47,6 +47,8 @@ void zox_systems_basics3(ecs* world) {
         [none] core.Disabled,
     );
     // skybox, block damage overlay!
+    //  - its MeshRenderCount 0 till its buffers are written (mesh_update_system), and again when a gpu restore lets them
+    //    go: never drawn from an empty element buffer
     zox_render3_system(
         2,
         basic3_render_system,

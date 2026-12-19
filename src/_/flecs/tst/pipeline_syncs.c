@@ -8,7 +8,7 @@
 //  - how to read a pipeline's sync points: ecs_pipeline_stats_get, its systems with a 0 at each merge
 //  - run: bash bsh/tst.sh pipeline_syncs
 
-#define zox_tst_pipeline_merges_max 14
+#define zox_tst_pipeline_merges_max 13
 
 static const char* zox_tst_pipeline_phase_name(ecs* world, entity system) {
     const entity phase = ecs_get_target(world, system, EcsDependsOn, 0);
@@ -85,8 +85,9 @@ void zox_tst_pipeline_syncs_check(ecs* world) {
     // guards, raise with a reason: 11 merges (2026-11-12), one per op from spawn to the end of the frame, and
     //  zox_tst_system (immediate, only on with --tst or --profile, games have 10); 12 with zoxp_bodies_sync (2026-12-14,
     //  bones as bodies after every pose: doc/design/physics.md Bodies); 14 with saves (2026-12-19): its writable world
-    //  steps (save_identify_system, the player's character_journal_system), immediate, at the frame's end (post_end),
-    //  no workers waiting on them
+    //  steps (save_identify_system, the player's character_journal_system), immediate, in zoxp_writable,
+    //  no workers waiting on them; 13 with zoxp_end before zoxp_cleanup (2026-12-19): render, time and present one
+    //  main thread op, the resets after (doc/engine/systems.md Audit)
     zox_tst_check(merges <= zox_tst_pipeline_merges_max, "[%i] merges, over [%i]: a main thread system in a multi \
 threaded phase? (listed above)", merges, zox_tst_pipeline_merges_max);
     zox_tst_check(!sandwiched, "[%i] main thread systems between multi threaded ones", sandwiched);

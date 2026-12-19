@@ -190,6 +190,14 @@ static byte xr_sim_aim(ecs* world, byte hand, float3* position, float4* rotation
     return 1;
 }
 
+// a hand's joints while the hands are virtual (the pipe's mode hands), posed at its grip from its fingers' curls
+static byte xr_sim_joints(ecs* world, byte hand, xr_hand_joints* joints) {
+    float3 position;
+    float4 rotation;
+    return xr_script_hands && xr_sim_hand(world, hand, &position, &rotation) &&
+        xr_hand_joints_scripted(world, hand, position, rotation, joints);
+}
+
 static float xr_sim_delta(ecs* world) {
     (void) world;
     return (float) zox_delta_time;
@@ -294,6 +302,7 @@ const xr_runtime xr_sim_runtime = {
     .aim = xr_sim_aim,
     .grip = xr_sim_hand,
     .fingers = xr_sim_fingers,
+    .joints = xr_sim_joints,
     .delta = xr_sim_delta,
     .should_render = xr_sim_should_render,
     .eye_begin = xr_sim_eye_begin,

@@ -111,6 +111,10 @@ void character3_move_system(iter* it) {
             movement.x *= crouch_speed;
             movement.z *= crouch_speed;
         }
+        // its ground's grip (ice's little): its push as its drag, the same top speed, slower to it and to a stop
+        const float grip = physics3_grip(world, e);
+        movement.x *= grip;
+        movement.z *= grip;
         // along the ground: flat against its up (its gravity's, any way)
         const float3 up = character_up(world, e);
         const float3 push_z = physics3_flatten(float4_rotate_float3(frame, (float3) { 0, 0, movement.z }), up);

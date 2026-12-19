@@ -24,6 +24,7 @@ static XrSpace stage_space = XR_NULL_HANDLE;
 static byte xr_height_measured = 0;    // the player's height read from the floor (runtime.c), again after a view reset
 static byte xr_refresh_rates = 0;      // XR_FB_display_refresh_rate enabled (init.c): the display's rate chosen
 static byte xr_hand_interaction = 0;   // XR_EXT_hand_interaction enabled (init.c): hands bound as controllers (input.c)    // the floor's (the play area's), to measure the player's height
+static byte xr_hand_tracking = 0;      // XR_EXT_hand_tracking enabled (init.c): each hand's joints (input.c xr_get_joints)
 static int xr_session_running;
 static XrTime previous_display_time = 0;
 static XrFrameState xr_frame_state;
@@ -117,6 +118,7 @@ static void xr_end() {
         xrDestroySpace(stage_space);
         stage_space = XR_NULL_HANDLE;
     }
+    xr_hand_trackers_end();
     xr_graphics_eyes_end();
     for (int i = 0; i < 2; i++) {
         free(xr_eyes[i].images);

@@ -39,7 +39,12 @@ void acceleration3_loose_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(acceleration3_loose_system);
 
-// Frictioned and Grounded: drag, stronger on the ground
+// a body's drag: on the ground ground_friction3 times its ground's grip (GroundFriction: ice less), else air_friction3
+static inline float physics3_drag(const byte grounded, const float grip) {
+    return grounded ? ground_friction3 * grip : air_friction3;
+}
+
+// Frictioned and Grounded: drag, stronger on the ground, as its ground grips (?GroundFriction)
 void friction3_system(iter* it) {
     if (zox_delta_time > zox_physics_max_delta_time) {
         return;
@@ -55,13 +60,15 @@ void friction3_system(iter* it) {
     zox_sys_out(Velocity3D);
     zox_sys_out(Position3D);
     zox_sys_in(ClockDelta);
+    zox_sys_in(GroundFriction);
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(Grounded, grounded);
         zox_sys_o(Acceleration3D, acceleration);
         zox_sys_o(Velocity3D, velocity);
         zox_sys_o(Position3D, position);
-        const physics_step step = ClockDelta_ ?
-            physics_step_new(grounded->value ? ground_friction3 : air_friction3, ClockDelta_[i].value) :
+        const float grip = GroundFriction_ ? GroundFriction_[i].value : 1;
+        const physics_step step = ClockDelta_ || grip != 1 ?
+            physics_step_new(physics3_drag(grounded->value, grip), ClockDelta_ ? ClockDelta_[i].value : dt) :
             (grounded->value ? ground : air);
         position->value = float3_add(position->value, physics_step_apply3(step, &velocity->value, acceleration->value));
         float3_make_zero(&acceleration->value);
@@ -70,9 +77,14 @@ void friction3_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(friction3_system);
 
+// its ground's grip (GroundFriction) while it's grounded, else 1
+static inline float physics3_grip(ecs* world, entity e) {
+    return zox_has(e, GroundFriction) && zox_has(e, Grounded) && zox_getv(e, Grounded) ? zox_getv(e, GroundFriction) : 1;
+}
+
 // a body's step this frame, as physics3 steps it: its drag on the ground or in the air, none unfrictioned
 static inline physics_step physics3_body_step(ecs* world, entity e) {
-    const float k = !zox_has(e, Frictioned) ? 0 : zox_has(e, Grounded) && zox_getv(e, Grounded) ? ground_friction3 : air_friction3;
+    const float k = !zox_has(e, Frictioned) ? 0 : physics3_drag(zox_has(e, Grounded) && zox_getv(e, Grounded), physics3_grip(world, e));
     return physics_step_new(k, (float) zox_delta_time);
 }
 

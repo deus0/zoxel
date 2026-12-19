@@ -1,10 +1,12 @@
 // its settings, spawned on the app (App Initialize), applied when one changes (an observer on Dirty)
+//  - one toggle, Post Processing, its effects under it (SettingGroupLink: the options menu shows them while it's on)
 void app_initialize_post_processing(ecs* world, entity app) {
-    const entity post_processing = spawn_setting_byte(world, app, "PostProcessing", !zox_disable_post_processing);
+    const entity post_processing = spawn_setting_byte(world, app, "Post Processing", !zox_disable_post_processing);
     setting_tags(world, post_processing, zox_id(SettingTabVideo), zox_id(SettingPostProcessing));
     apply_post_processing_setting(world, app, !zox_disable_post_processing);    // xr: its eyes' pass on or off
     const entity outlines = spawn_setting_byte(world, app, "Camera Outlines", zox_camera_outlines);
     setting_tags(world, outlines, zox_id(SettingTabVideo), zox_id(SettingCameraOutlines));
+    zox_set_link(world, outlines, SettingGroupLink, post_processing);
     // xr: each eye drawn into a target of its own while one's on (xr/fun/eye_target.c)
     if (!zox_gpu_outlines_supported()) {
         zox_add(outlines, SettingUnsupported);
@@ -12,11 +14,13 @@ void app_initialize_post_processing(ecs* world, entity app) {
     // doc/plans/hdr.md: 0 clamp, 1 soft, 2 filmic, for a float target's colours past 1
     const entity tonemap = spawn_setting_byte_slider(world, app, "Tonemap", zox_tonemap, (byte2) { 0, 2 });
     setting_tags(world, tonemap, zox_id(SettingTabVideo), zox_id(SettingTonemap));
+    zox_set_link(world, tonemap, SettingGroupLink, post_processing);
     if (!zox_gpu_hdr_supported()) {
         zox_add(tonemap, SettingUnsupported);
     }
     const entity bloom = spawn_setting_byte(world, app, "Bloom", zox_bloom);
     setting_tags(world, bloom, zox_id(SettingTabVideo), zox_id(SettingBloom));
+    zox_set_link(world, bloom, SettingGroupLink, post_processing);
     if (!zox_gpu_hdr_supported() || !zox_gpu_bloom_supported()) {
         zox_add(bloom, SettingUnsupported);
     }
@@ -27,6 +31,7 @@ void app_initialize_post_processing(ecs* world, entity app) {
     const entity hdr = spawn_setting_byte(world, app, "HDR", zox_hdr_output_asked != zox_hdr_output_off);
     zox_xr_hdr = zox_xr_active && hdr_supported && zox_hdr_output_asked != zox_hdr_output_off;
     setting_tags(world, hdr, zox_id(SettingTabVideo), zox_id(SettingHdr));
+    zox_set_link(world, hdr, SettingGroupLink, post_processing);
     if (!hdr_supported) {
         zox_add(hdr, SettingUnsupported);
         // greyed means off: not asked for, whatever --hdr or the settings file said
@@ -34,6 +39,9 @@ void app_initialize_post_processing(ecs* world, entity app) {
             zox_gpu_set_hdr_output(zox_hdr_output_off);
         }
     }
+    const entity vignette = spawn_setting_byte(world, app, "Vignette", zox_vignette);
+    setting_tags(world, vignette, zox_id(SettingTabVideo), zox_id(SettingVignette));
+    zox_set_link(world, vignette, SettingGroupLink, post_processing);
 }
 
 void post_processing_settings_on_dirty(iter* it) {
@@ -53,6 +61,8 @@ void post_processing_settings_on_dirty(iter* it) {
             zox_set_tonemap(world, value);
         } else if (zox_has(e, SettingBloom)) {
             zox_set_bloom(world, value);
+        } else if (zox_has(e, SettingVignette)) {
+            zox_vignette = value;
         } else if (zox_has(e, SettingHdr) && zox_xr_active) {
             zox_set_post_setting(world, &zox_xr_hdr, value && !zox_has(e, SettingUnsupported));
         } else if (zox_has(e, SettingHdr) && zox_hdr_output_asked != zox_hdr_output_canvas) {

@@ -1,6 +1,9 @@
 // a map's view of the land: one texture filling its body (inside its margins), (2 zoom + 1) tunks across, a texel
 //  one block or more (no more texels than pixels), drawn by map_view_system
-entity spawn_map_view(ecs* world, entity body, entity terrain, byte zoom, int2 size, byte layer, float alpha) {
+//  - its body resized, it fills it again (AnchorSize), its texels their size: more or less land shown
+entity spawn_map_view(ecs* world, entity body, int2 body_size, entity terrain, byte zoom, int2 size, byte layer,
+    float alpha)
+{
     const int tunk_length = octree_size(zox_getv(terrain, NodeDepth));
     const int blocks = (2 * zoom + 1) * tunk_length;
     const int pixels = int_max(1, int_min(size.x, size.y));
@@ -8,7 +11,9 @@ entity spawn_map_view(ecs* world, entity body, entity terrain, byte zoom, int2 s
     const entity e = spawn_ui(world, prefab_element, body, float2_half, int2_zero, size, int2_zero);
     zox_set_unique_name(e, "map_view");
     zox_add(e, MapView);
+    zox_setv(e, AnchorSize, ((float2) { size.x / (float) int_max(1, body_size.x), size.y / (float) int_max(1, body_size.y) }));
     zox_setv(e, MapBlocksPerTexel, blocks_per_texel);
+    zox_setv(e, MapTexelPixels, pixels / (float) int_max(1, blocks / blocks_per_texel));
     zox_setv(e, MapDrawnAt, int2_hidden);
     zox_setv(e, MapDrawnVersion, -1);
     zox_setv(e, MapDrawnWhole, 0);

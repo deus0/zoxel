@@ -102,11 +102,17 @@ static inline entity chunk_mesh_at_depth(ecs* world, entity material, byte depth
         __atomic_add_fetch(&zox_tst_material_stats.depth_calls, 1, __ATOMIC_RELAXED);
     }
 #endif
-    entity meshes[zox_chunk_meshes_max];
-    const uint count = zox_get_children_by_id(world, material, meshes, zox_chunk_meshes_max, zox_id(ChunkMesh));
-    for (uint i = 0; i < count; i++) {
-        if (zox_getv(meshes[i], RenderDepth) == depth) {
-            return meshes[i];
+    if (!zox_alive(material)) {
+        return 0;
+    }
+    iter it = zox_children(world, material);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity mesh = it.entities[i];
+            if (zox_has(mesh, ChunkMesh) && zox_getv(mesh, RenderDepth) == depth) {
+                zox_children_end(it);
+                return mesh;
+            }
         }
     }
     return 0;

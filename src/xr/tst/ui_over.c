@@ -1,6 +1,6 @@
 // tst: xr_ui_over, the player's own 3D uis draw over the world, those placed in it hide behind walls (eye_render.c
 //  xr_eye_uis; Quest: the home's window drawn over the pause menu)
-//  - in a game on the simulator, a wall (a cube) 0.3m ahead: a canvas in the world 0.5m ahead (a name label's kind)
+//  - in play on the huds fixture, a wall (a cube) 0.3m ahead: a canvas in the world 0.5m ahead (a name label's kind)
 //    hidden by it; a window's canvas 1.2m ahead (huds3_spawn_root) drawn over it, its pixels the same as without it;
 //    the pause menu the player's own too
 //  - shots (tst/xr_ui_over_<n>.bmp, the left eye's middle measured): the label, the label walled, the window, the
@@ -98,8 +98,7 @@ static byte zox_tst_xr_uo_set(ecs* world, int shot) {
 }
 
 byte zox_tst_xr_ui_over_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (!zox_tst_xr_huds_ready(world)) {
         return 0;
     }
     const int shot = zox_tst_xr_uo_stage;
@@ -153,5 +152,5 @@ void zox_tst_xr_ui_over_check(ecs* world) {
 
 void zox_tsts_xr_ui_over(ecs* world) {
     zox_tst_add("xr_ui_over", zox_tst_xr_ui_over_ready, zox_tst_xr_ui_over_check, 120);
-    zox_tst_set_setup("xr_ui_over", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_ui_over", zox_tst_xr_stick_setup, 1);
 }

@@ -14,6 +14,8 @@ typedef struct {
 #define theme_pick_snow { &zox_id(ColorNeutral), &zox_id(ColorLight), &zox_id(ColorMuted) }   // near white, the base's hue a tint
 #define theme_pick_gravel { &zox_id(ColorNeutral), &zox_id(ColorMid), &zox_id(ColorMuted) }   // grey-brown, the base's hue a tint
 #define theme_pick_clay { &zox_id(ColorAnalogous), &zox_id(ColorMid), &zox_id(ColorMuted) }   // reddish-brown, the base's hue close: no warm tag, Analogous keeps the base's family
+#define theme_pick_mud { &zox_id(ColorAnalogous), &zox_id(ColorDark), &zox_id(ColorMuted) }   // dark wet brown, near the base's hue: Analogous keeps the base's family, Dark and Muted
+#define theme_pick_mud { &zox_id(ColorAnalogous), &zox_id(ColorDark), &zox_id(ColorMuted) }   // dark wet brown, near the base's hue: Analogous keeps the base's family, Dark and Muted
 #define theme_pick_stone { &zox_id(ColorNeutral), &zox_id(ColorMid), &zox_id(ColorMuted) }
 #define theme_pick_obsidian { &zox_id(ColorNeutral), &zox_id(ColorDark), &zox_id(ColorMuted) }
 #define theme_pick_wood { &zox_id(ColorBase), &zox_id(ColorMid), &zox_id(ColorVivid) }
@@ -39,6 +41,11 @@ typedef struct {
 // the realm's colour for a material (theme_pick_soil..), white if it has no theme (or the game's, its owner)
 static inline color realm_color(ecs* world, entity realm, const theme_pick pick) {
     return find_color(world, realm, *pick.harmony, *pick.lightness, *pick.chroma, color_white);
+}
+
+// the realm's coolest colour of a lightness and chroma (any harmony): ice's pale blue, whatever its base's hue
+static inline color realm_cool_color(ecs* world, entity realm, entity lightness, entity chroma) {
+    return find_coolest_color(world, realm, lightness, chroma, color_white);
 }
 
 // the ui's style picks from its theme (VR glass, doc/design/ui.md: dark panels three quarters opaque, thin light borders

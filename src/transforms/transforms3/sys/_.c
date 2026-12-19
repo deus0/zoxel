@@ -11,7 +11,7 @@ void zox_systems_transforms3(ecs *world) {
     //  and trails done first
     zox_system(
         transform3_children_system,
-        zoxp_transform_hierarchy,
+        zoxp_hierarchy,
         [in] transforms3.Position3D,
         [in] transforms3.Rotation3D,
         [none] !transforms3.LocalPosition3D,
@@ -46,7 +46,7 @@ void zox_systems_transforms3(ecs *world) {
     // NOTE: No Scales
     zox_system(
         transform_matrix_system,
-        zoxp_transform_end,
+        zoxp_matrices,
         [in] Position3D,
         [in] Rotation3D,
         [out] transforms.TransformMatrix,
@@ -57,7 +57,7 @@ void zox_systems_transforms3(ecs *world) {
     // Scale1
     zox_system(
         transform_matrix_scale_system,
-        zoxp_transform_end,
+        zoxp_matrices,
         [in] Position3D,
         [in] Rotation3D,
         [in] transforms.Scale1,
@@ -67,7 +67,7 @@ void zox_systems_transforms3(ecs *world) {
     );
     zox_system(
         transform_matrix_scale3_system,
-        zoxp_transform_end,
+        zoxp_matrices,
         [in] Position3D,
         [in] Rotation3D,
         [in] transforms3.Scale3,

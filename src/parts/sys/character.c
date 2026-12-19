@@ -25,13 +25,9 @@ void character_body_spawn_system(iter* it) {
         }
         // flatten children items into array
         entity realm = zox_get_link(world, e, RealmLink);
-        entity realm_items[256];
-        uint realm_items_length = zox_get_children_by_id(
-            world,
-            realm,
-            realm_items,
-            256,
-            zox_id(Item));
+        entity_array_d* items = zox_children_collect(world, realm, zox_id(Item));
+        const entity* realm_items = items->data;
+        const uint realm_items_length = items->size;
         // pick core
         //bsize->value = byte3_zero;
         // We can add first to the character then set body dirty
@@ -45,6 +41,7 @@ void character_body_spawn_system(iter* it) {
         entity realm_bicep = find_slot_type(world, realm_items, realm_items_length, zox_slot_lbicep);
         entity realm_forearm = find_slot_type(world, realm_items, realm_items_length, zox_slot_lforearm);
         entity realm_hand = find_slot_type(world, realm_items, realm_items_length, zox_slot_lhand);
+        dispose_entity_array_d(items);
         if (!realm_chest) {
             zox_logw("Realm Chest Part not found.");
             continue;

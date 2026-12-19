@@ -462,7 +462,7 @@ void window_layout(ecs* world, entity window, int2 size) {
         if (zox_has(list, VirtualList)) {
             zox_add(list, Dirty);
         } else {
-            const int max_start = int_max(0, (int) zox_get_children_count(world, list) - visible);
+            const int max_start = int_max(0, (int) get_list_shown_count(world, list) - visible);
             zox_setv(list, ListStart, int_min(zox_getv(list, ListStart), max_start));
             zox_add(list, ListDirty);
         }

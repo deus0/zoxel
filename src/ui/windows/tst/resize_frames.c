@@ -5,7 +5,7 @@
 //  - a window's layout is its centre and size in whole pixels, so an odd size put both its edges half way across a
 //    pixel: dragged a pixel a frame its size went odd, even, odd, and the opposite edge flickered a row up and back
 //  - its mesh was rebuilt a frame after its size changed and uploaded the frame after: drawn two frames behind its
-//    position, the opposite edge sat a pixel off while dragged (ui layout_mesh_update_system, now zoxp_layouts)
+//    position, the opposite edge sat a pixel off while dragged (ui layout_mesh_update_system, now zoxp_locals)
 //  - no pixel along the opposite edge changes either (a band through its border, the middle half of its length)
 //  - saves resize_<side>_*.png when an edge strays (zox_tst_save_frames=1 always), logs each frame's edges to read
 //  - run: bash bsh/tst.sh window_resize_frames (--vulkan)

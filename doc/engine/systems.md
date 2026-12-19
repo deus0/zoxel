@@ -10,32 +10,62 @@ the one before:
 | Phase | What runs there |
 |---|---|
 | `zoxp_dbg_begin` | debug, start of the frame |
-| `zoxp_begin` | |
-| `zoxp_spawn` | spawning: characters, ui, chunks' npcs, stats (`zoxp_inputs_extract` too) |
-| `zoxp_gpu_upload` | meshes and textures to the gpu |
+| `zoxp_begin` | the frame begun: sdl events, the xr frame |
+| `zoxp_spawn` | spawning: characters, ui, chunks' npcs, stats (`zoxp_inputs_extract` too), main thread |
+| `zoxp_gpu_upload` | meshes and textures to the gpu, main thread |
 | `zoxp_octree_write` | voxel octrees written (blocks placed, terrain generated) |
-| `zoxp_octree_read` | voxel octrees read (chunk sides, lights), no barrier: octrees are locked, see [thread_safety.md](thread_safety.md) |
-| `zoxp_pre_physics` | state and update (`zoxp_update`, `zoxp_state`, `zoxp_initialize`, inputs) |
-| `zoxp_physics` | physics, movement (`zoxp_post_update`, `zoxp_load`), see [physics.md](../modules/physics.md) |
-| `zoxp_trails` | things following others (trails), after a barrier (`zoxp_trails_sync`), as are the next five |
-| `zoxp_layouts` | ui layouts to local positions |
+| `zoxp_octree_read` | octrees read (chunk sides, lights), no barrier, see [thread_safety.md](thread_safety.md) |
+| `zoxp_update` | state and update (`zoxp_state`, `zoxp_initialize`, `zoxp_files`, inputs) |
+| `zoxp_physics` | movement (`zoxp_post_update`, `zoxp_load`, `zoxp_save`), see [physics.md](../modules/physics.md) |
+| `zoxp_follow` | what follows moved bodies: trails, ik targets, orbit cameras, after a barrier as are the next five |
+| `zoxp_locals` | local transforms placed: ui layouts, ik solves |
 | `zoxp_bodies` | bones as bodies on their joints, after every pose (bones/sys/bodies.c) |
-| `zoxp_transform_hierarchy` | local to world transforms, down the hierarchy |
+| `zoxp_hierarchy` | local to world transforms, down the hierarchy |
 | `zoxp_billboards` | billboards face the camera |
-| `zoxp_transform_end` | world transforms to matrices |
+| `zoxp_matrices` | world transforms to matrices |
 | `zoxp_cameras` | view and projection matrices |
-| `zoxp_render` | drawing |
-| `zoxp_pre_end` | cleanup: removing states, destroying (`zoxp_reset`, `zoxp_remove`, `zoxp_destroy`) |
-| `zoxp_end` | time, presenting the frame (`zoxp_time`, `zoxp_render_end`) |
-| `zoxp_post_end` | |
+| `zoxp_render` | drawing, main thread |
+| `zoxp_end` | time, presenting the frame (`zoxp_time`, `zoxp_render_end`), main thread: one run with `zoxp_render` |
+| `zoxp_cleanup` | removing states, destroying (`zoxp_reset`, `zoxp_remove`, `zoxp_destroy`, `zoxp_inputs_reset`) |
+| `zoxp_writable` | the frame's writable world steps (saves' identify, the player's journal), immediate |
 | `zoxp_dbg_end` | debug, end of the frame |
 
-The aliases (`zoxp_update` is `zoxp_pre_physics` and so on) are names for what a system does, use them.
+The aliases (`zoxp_state` is `zoxp_update` and so on) are names for what a system does, use them.
 
 - A state tag added in one phase (`Dirty`, `Initialize`) is seen by later phases that frame, removed in
-  `zoxp_pre_end` (`zoxp_remove`), so it lasts one frame.
+  `zoxp_cleanup` (`zoxp_remove`), so it lasts one frame.
 - `PreInitialize` became `Initialize` a frame later so new entities start on the next frame (from before the
   custom pipeline).
+
+## Audit (2026-12-19)
+
+Active systems by phase in a game (`tst pipeline_syncs`), main thread `[1]`, immediate `[!]`, the merges each
+ends with. 13 merges in tests, 12 in games (`zox_tst_system` is test only).
+
+| Phase | Systems | Main thread | Merges | For |
+|---|---|---|---|---|
+| `zoxp_dbg_begin`, `zoxp_begin` | 5 | all | | test frame, sdl events, xr frame begin |
+| `zoxp_spawn` | 108 | all | | spawning, inputs, realm data, sounds |
+| `zoxp_gpu_upload` | 16 | all | 1 | meshes, textures to the gpu: ends the frame's first main thread run |
+| `zoxp_octree_write`, `zoxp_octree_read` | 11 | | | terrain, lights (octrees locked, no barrier) |
+| `zoxp_update` | 177 | | | state, update, ui, inputs to movement |
+| `zoxp_physics` | 15 | | | gravity, collisions, saves' journal |
+| 6 barriers (`*_sync`) | 12 | | 6 | the transform chain, one merge each |
+| `zoxp_follow` .. `zoxp_matrices` | 19 | | | ik, layouts, bodies, hierarchy, billboards, matrices |
+| `zoxp_cameras` | 4 | 3 | 1 | view matrices; its main thread lights' transitions start the render run |
+| `zoxp_render`, `zoxp_end` | 15 | all | 1 | drawing, time, present |
+| `zoxp_cleanup` | 28 | | 1 | resets, destroys |
+| `zoxp_writable` | 2 | `[!]` | 2 | saves' writable world steps (identify, the player's journal) |
+| `zoxp_dbg_end` | 1 | `[!]` | 1 | tests |
+
+- Main thread systems are all in runs together, none between multi threaded ones (`lint_systems` clean).
+- `zoxp_end` before `zoxp_cleanup`: render and end are one main thread run (14 merges to 13).
+- The rest are structural: 6 barriers, one main thread run per side of the multi threaded work, one per
+  immediate system (flecs gives each its own op). The two saves' immediate systems stay apart, a shared hook
+  would be harder to follow and debug.
+- `zoxp_billboards` stays a barrier step: folded into `zoxp_matrices`, a billboard writes its subtree's matrices
+  and the matrix systems must skip it; a `!ElementBillboard(self|up)` term in multi threaded systems crashed
+  (flecs' up traversal cache isn't thread safe), a tag on the subtree would be another state to keep.
 
 ## Kinds of systems
 

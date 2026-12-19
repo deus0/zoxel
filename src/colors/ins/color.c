@@ -212,11 +212,14 @@ entity find_color_entity(ecs* world, entity owner, entity harmony, entity lightn
     if (!theme) {
         return 0;
     }
-    entity colors[color_theme_size];
-    const uint count = zox_get_children(world, theme, colors, color_theme_size);
-    for (uint i = 0; i < count; i++) {
-        if (zox_has_id(colors[i], harmony) && zox_has_id(colors[i], lightness) && zox_has_id(colors[i], chroma)) {
-            return colors[i];
+    iter it = zox_children(world, theme);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (zox_has_id(e, harmony) && zox_has_id(e, lightness) && zox_has_id(e, chroma)) {
+                zox_children_end(it);
+                return e;
+            }
         }
     }
     return 0;
@@ -226,6 +229,27 @@ entity find_color_entity(ecs* world, entity owner, entity harmony, entity lightn
 color find_color(ecs* world, entity owner, entity harmony, entity lightness, entity chroma, color fallback) {
     const entity e = find_color_entity(world, owner, harmony, lightness, chroma);
     return e ? zox_getv(e, Color) : fallback;
+}
+
+// the coolest (ColorTemperature) of the theme's colours of a lightness and chroma, any harmony: its bluest, else
+//  fallback (ice, water, shadows: a cool pick whatever the base's hue)
+color find_coolest_color(ecs* world, entity owner, entity lightness, entity chroma, color fallback) {
+    const entity theme = find_color_theme(world, owner);
+    if (!theme) {
+        return fallback;
+    }
+    entity coolest = 0;
+    iter it = zox_children(world, theme);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (zox_has_id(e, lightness) && zox_has_id(e, chroma) &&
+                (!coolest || zox_getv(e, ColorTemperature) < zox_getv(coolest, ColorTemperature))) {
+                coolest = e;
+            }
+        }
+    }
+    return coolest ? zox_getv(coolest, Color) : fallback;
 }
 
 // the owner's theme colour with the same colour tags as tagged (a harmony, a lightness, a chroma: a ui style's pick)

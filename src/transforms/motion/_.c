@@ -13,7 +13,7 @@ void import_motion(ecs* world) {
     );
     zox_system(
         trail_system,
-        zoxp_trails,
+        zoxp_follow,
         [in] UITrail,
         [out] transforms3.Position3D
     );

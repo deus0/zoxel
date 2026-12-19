@@ -8,7 +8,6 @@ entity spawn_render_frame(
     entity target,
     float3 camera_position,
     float4 camera_rotation,
-    float downscale,    // 2/4
     float alpha)
 {
     byte is_camera_filtering = 1;
@@ -21,7 +20,7 @@ entity spawn_render_frame(
     };
     byte layer = 0; // max_layers2D - 10;
     float fov = 45;
-    int2 texture_size = int2_scale1(size, 1 / downscale);
+    const int2 texture_size = size;    // its size, as it resizes (FixToLayout)
     entity material = spawn_material_render_texture(world, is_alpha);
     zox_set_unique_name(material, "render_frame_material");
     // TODO: spawn_render_camera instead
@@ -85,7 +84,6 @@ entity spawn_render_frame_at(
     int2 size,
     entity target,
     float3 target_position,
-    float downscale,
     float alpha)
 {
     float4 camera_rotation = float4_identity;
@@ -103,6 +101,5 @@ entity spawn_render_frame_at(
         target,
         camera_position,
         camera_rotation,
-        downscale,
         alpha);
 }

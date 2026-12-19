@@ -1,6 +1,6 @@
 // tst: xr_fps, the "FPS" setting in XR: its display on a 3D hud following the head, low on the view's left
 //  (under the menus, editor/ins/fps.c), its text updating; the setting off, it's gone
-//  - in a game on the simulator: z flips the setting (as on desktop), the display's root a canvas3 under the player's
+//  - in play on the huds fixture: z flips the setting (as on desktop), the display's root a canvas3 under the player's
 //    canvas, linked to follow the xr camera, its label in the view's bottom left quadrant
 //  - its text set and its ticker restarting twice (updated each second), then z again, the display deleted
 //  - run: bash bsh/tst.sh xr_fps
@@ -20,8 +20,7 @@ static inline void zox_tst_xr_fps_toggle(ecs* world) {
 }
 
 byte zox_tst_xr_fps_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (!zox_tst_xr_huds_ready(world)) {
         return 0;
     }
     const entity canvas = zox_get_link(world, zox_players[0], CanvasLink);
@@ -74,5 +73,5 @@ void zox_tst_xr_fps_check(ecs* world) {
 
 void zox_tsts_xr_fps(ecs* world) {
     zox_tst_add("xr_fps", zox_tst_xr_fps_ready, zox_tst_xr_fps_check, 120);
-    zox_tst_set_setup("xr_fps", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_fps", zox_tst_xr_stick_setup, 1);
 }

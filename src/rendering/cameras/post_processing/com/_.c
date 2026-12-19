@@ -9,6 +9,7 @@ zox_tag(SettingCameraOutlines);
 zox_tag(SettingTonemap);
 zox_tag(SettingBloom);
 zox_tag(SettingHdr);
+zox_tag(SettingVignette);
 
 void zox_components_post_processing(ecs* world) {
     zoxd_float(CameraBlur);
@@ -20,4 +21,5 @@ void zox_components_post_processing(ecs* world) {
     zoxd_tag(SettingTonemap);
     zoxd_tag(SettingBloom);
     zoxd_tag(SettingHdr);
+    zoxd_tag(SettingVignette);
 }

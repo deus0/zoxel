@@ -10,7 +10,7 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
 
 ## Larger refactors
 
-- Pipeline phases reoptimized (approved later work): zoxp_bodies (ragdoll bone bodies, between zoxp_layouts and the
+- Pipeline phases reoptimized (approved later work): zoxp_bodies (ragdoll bone bodies, between zoxp_locals and the
   transform hierarchy) added 2026-12-14 as its own barrier; review the phases and merges per frame as a whole
 The bigger, current ones, with the most detail.
 

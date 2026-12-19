@@ -15,6 +15,8 @@ const zox_tst_block_vox_case zox_tst_zoxel_blocks[] = {
     { "beehive", &block_graph_beehive, { 120, 80, 45, 255 }, 10, 0, 0, { 0 }, 5 },
     { "cauldron", &block_graph_cauldron, { 70, 70, 75, 255 }, 11, 0, 0, { 0 }, 5 },
     { "weapon rack", &block_graph_weapon_rack, { 120, 80, 45, 255 }, 12, 0, 0, { 0 }, 5 },
+    { "ice", &block_graph_ice, { 200, 220, 235, 255 }, 13, 0.1f, 0, { 0 }, 5 },
+    { "mossy stone", &block_graph_mossy_stone, { 110, 110, 120, 255 }, 14, 0.15f, 80, { 70, 120, 50, 255 }, 5 },
 };
 #define zox_tst_zoxel_blocks_count (int) (sizeof(zox_tst_zoxel_blocks) / sizeof(zox_tst_block_vox_case))
 entity zox_tst_zoxel_block_voxes[zox_tst_zoxel_blocks_count][2];   // a case's vox, another of its seed

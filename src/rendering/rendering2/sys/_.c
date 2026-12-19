@@ -4,7 +4,7 @@
 #include "render_ui.c"
 
 void zox_systems_basics2D(ecs *world) {
-    // in zoxp_render (main thread already), before the cameras draw: a ui mesh resized this frame (zoxp_layouts) is
+    // in zoxp_render (main thread already), before the cameras draw: a ui mesh resized this frame (zoxp_locals) is
     //  drawn this frame, with its position (ui layout_mesh_update_system)
     zox_system_1(
         mesh2_update_system,

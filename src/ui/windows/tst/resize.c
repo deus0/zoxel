@@ -1,7 +1,9 @@
 // tst: window_resize, a floating window's side and corner handles resize it, the opposite edge stays; the mouse
 //  hovers one just outside the window's edge (it lights up) and drags it
 //  (ins/resize.c, sys/layout.c, elements2/sys/drag.c)
-static entity zox_tst_window_resize_handle(ecs* world, entity window, float2 anchor, int* count) {
+
+// the resize handle of window at anchor (count: its handles), shared by tests that resize a window (ui, the game's)
+entity zox_tst_window_resize_handle(ecs* world, entity window, float2 anchor, int* count) {
     entity found = 0;
     *count = 0;
     iter it = zox_children(world, window);

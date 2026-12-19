@@ -10,6 +10,7 @@
 #include "controller.c"
 #include "ghost.c"
 #include "hands.c"
+#include "joints.c"
 #include "gizmo.c"
 #include "wrist.c"
 #include "runtime.c"

@@ -27,13 +27,13 @@ tst/pipeline_syncs.log:
 
 ```
 zoxp_octree_write: combine_vox_system voxel_octree_optimize_system voxel_update_queue_system ... vodes_remove_system |
-zoxp_trails_sync: zoxp_trails_sync_write | zoxp_trails_sync_wait
+zoxp_follow_sync: zoxp_follow_sync_write | zoxp_follow_sync_wait
 zoxp_octree_read: chunk_colors_build_system vox_lod_mesh_build_system chunk_sides_system ...
 ```
 
 - `|` is a merge, `[1]` a main thread system, `[!]` an immediate one, nothing is multi threaded.
 - It lists main thread systems between multi threaded ones: each costs 2 merges, and fails on any.
-- The metric line counts systems and merges, it fails over 12 merges (11 on 2026-11-12, from 19: the barriers
+- The metric line counts systems and merges, it fails over 13 merges (11 on 2026-11-12, from 19: the barriers
   below, `ProgressTasks` disabled, test probes and the sound listener moved into `zoxp_render`).
 - How: `ecs_pipeline_stats_get(world, ecs_get_pipeline(world), &stats)`, `stats.systems` are the active systems
   in order with a 0 at each merge (needs `FLECS_STATS`, defined in src/defines.c).
@@ -61,9 +61,9 @@ the phases before it before any start the phases after, with **one merge and no 
 - a main thread system as a barrier makes 2 merges, and the other cores wait while it runs
 
 Barriers (2026-11-12), the transform chain: physics ->
-`zoxp_trails_sync` -> trails -> `zoxp_layouts_sync` -> 3D layouts and ik -> `zoxp_bodies_sync` -> bone bodies ->
-`zoxp_hierarchy_sync` -> hierarchy ->
-`zoxp_billboards_sync` -> billboards -> `zoxp_transform_end_sync` -> matrices. Each step reads what the one before
+`zoxp_follow_sync` -> trails, ik targets -> `zoxp_locals_sync` -> 3D layouts and ik -> `zoxp_bodies_sync` ->
+bone bodies -> `zoxp_hierarchy_sync` -> hierarchy ->
+`zoxp_billboards_sync` -> billboards -> `zoxp_matrices_sync` -> matrices. Each step reads what the one before
 wrote. `trail_system`, `layout3_system`, `transform3_children_system` and `billboard_system` were main thread to be
 those syncs (the 2026-09-18 crash fixes), now multi threaded: each root writes only its own subtree (the roots
 with parents are chunks, under the app, which has no transform).

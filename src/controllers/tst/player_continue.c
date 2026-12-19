@@ -229,9 +229,8 @@ void zox_tst_player_save_lost_setup() {
 }
 
 // player_continue_npcs: the same with the realm's npcs about (they spawn, walk, fight): its continue's the same
-//  - its first two continues (the failed save, the spare hat), the third a repeat: with npcs about the player's town
-//    is any of the realm's (their main thread draws shift its pick), one far off streamed each load ~50s in software,
-//    4 loads past CI's 200s
+//  - its first two continues (the failed save, the spare hat), the third a repeat: with npcs about each load streams
+//    more in software, 4 loads past CI's 200s
 void zox_tst_player_continue_npcs_setup() {
     zox_tst_load_games_setup();
     zox_tst_pcon_cycles = 2;
@@ -253,6 +252,10 @@ byte zox_tst_player_continue_ready(ecs* world) {
                 return 0;
             }
             zox_tst_pcon_first_id = zox_tst_pcon_get_id(world, character);
+            if (zox_valid(player_spawn_town)) {
+                const int2 town = zox_getv(player_spawn_town, BlockPosition2);
+                zox_log("[tst] the new player's town at [%ix%i]", town.x, town.y);  // the realm's pick: the same each run
+            }
             zox_tst_pcon_stage = 6;
             return 0;
         case 6: {

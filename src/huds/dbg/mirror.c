@@ -8,10 +8,8 @@ entity zox_tst_render_texture_character(
         randf_range(-100, 100),
     };
     float rotate_speed = 16;
-    byte downscale = mirror_downscale;
     float alpha = 0.9f;
     // byte is_camera_filtering = 1;
-    // float downscale = 1;
     // byte layer = max_layers2D - 10;
     if (!zox_valid(player)) {
         return 0;
@@ -26,7 +24,6 @@ entity zox_tst_render_texture_character(
     int2 size = int2_single(128 * ui_scale);
     int2 position = int2_zero;
     float2 anchor = float2_centre;
-    // int2 tsize = int2_scale1(lsize, 1 / downscale);
     byte header_font_size = 8 * ui_scale;
     byte2 header_padding = (byte2) {
         10 * ui_scale,
@@ -81,6 +78,7 @@ entity zox_tst_render_texture_character(
     entity body = e2.z;
     zox_add(e, MenuMirror);
     window_close_navigable(world, e);
+    scale_to_fit_add(world, body, size);    // resized, it's scaled to fit
     entity ui = spawn_render_frame_at(
         world,
         body,
@@ -89,7 +87,6 @@ entity zox_tst_render_texture_character(
         size,
         mesh_clone,
         renderer_position,
-        downscale,
         alpha);
     zox_set_parent(world, mesh_clone, ui);
     return e;

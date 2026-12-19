@@ -30,12 +30,13 @@ vignette and eyelids.
 
 - [post_processing](../../src/rendering/cameras/post_processing/_.c), a submodule of render cameras, holds it all:
   the effects' values on a camera (`CameraBlur`, `CameraVignette`, `CameraTint`, `CameraLids`, set on the camera3
-  prefab by its pre), the PostProcessing, Camera Outlines and Tonemap settings and flags, and the colour target's format
-  (half floats while a tonemap or bloom is on, with mips for bloom, doc/plans/hdr.md).
-- **PostProcessing** on the Video tab switches live: its setting observer updates the camera prefabs and existing
+  prefab by its pre), the Post Processing, Camera Outlines, Tonemap, Bloom, HDR and Vignette settings and flags, and
+  the colour target's format (half floats while a tonemap or bloom is on, with mips for bloom, doc/plans/hdr.md).
+- **Post Processing** on the Video tab, a toggle group (doc/modules/uis.md): the other five are under it
+  (`SettingGroupLink`), shown while it's on. It switches live: its setting observer updates the camera prefabs and existing
   screen cameras, deletes their render textures and draws direct when off, or uses the same screen-texture helper as
   the boot path when on. `RenderCameraDirty` scopes gpu buffer creation to that change; the same window and camera
-  entities stay live. Render-frame cameras inside ui panels keep their textures. XR is unsupported.
+  entities stay live. Render-frame cameras inside ui panels keep their textures. In XR it switches the eyes' pass.
 - As a render texture draws, its pass reads its camera's effects (post_processing/fun/pass.c, called by rendering2's
   render_ui): nothing is copied onto the material.
 - The pass' material: [rendering2](../../src/rendering/rendering2/mat/render_texture.c), a material per render

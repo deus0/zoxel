@@ -37,7 +37,7 @@ void zox_systems_controllers3_game(ecs *world) {
     //  respawn's file), then bind its new character
     zox_system_immediate(
         character_journal_system,
-        zoxp_post_end,
+        zoxp_writable,
         0
     );
     zox_on_add(player3_respawn_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);

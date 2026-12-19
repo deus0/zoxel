@@ -104,6 +104,8 @@ jobs:
 
   # native tests split in 8 by doc/stats/tests.md's times, on Linux in software (llvmpipe, OpenGL ES)
   #  lint_builds is left out, the build jobs check the same; the shard count is also in report's zox_tst_report_shards
+  #  shard 8 then builds vulkan and runs its suite on lavapipe (tst.sh --vulkan-suite: gpu_restore, gpu_restore_game),
+  #   tests the opengl shards also run; a step, not a job: no packages or caches set up again
   test:
     name: tests ${{ matrix.shard }}/8
     needs: check
@@ -123,7 +125,7 @@ jobs:
         run: |
           sed -i 's#http://\(archive\|security\).ubuntu.com#http://azure.archive.ubuntu.com#g' /etc/apt/sources.list.d/ubuntu.sources
           apt-get -o Acquire::Retries=3 update
-          apt-get -o Acquire::Retries=3 install -y $(bash bsh/deps.sh --tests)
+          apt-get -o Acquire::Retries=3 install -y $(bash bsh/deps.sh --tests ${{ matrix.shard == 8 && '--vulkan' || '' }})
       # the same libs as the linux x64 build (its cache key)
       - name: cache libs
         uses: actions/cache@v5
@@ -143,12 +145,19 @@ jobs:
         env:
           zox_tst_results: tst/results_${{ matrix.shard }}.tsv
         run: bash bsh/tst.sh all --shard ${{ matrix.shard }}/8 --skip lint_builds
+      - name: vulkan tests
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        env:
+          zox_tst_results: tst/results_vulkan.tsv
+        run: bash bsh/tst.sh all --vulkan-suite --shard 1/1
       # each shard's results for the report, also when tests failed
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: tst-results-${{ matrix.shard }}
-          path: tst/results_${{ matrix.shard }}.tsv
+          path: |
+            tst/results_${{ matrix.shard }}.tsv
+            tst/results_vulkan.tsv
           if-no-files-found: ignore
           retention-days: 14
       - if: failure()

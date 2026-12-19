@@ -4,6 +4,36 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-19
+- [x] [tests] 31, model_shapes an engine test in models on its own graphs (shapes, lobes, a head, the cookie: ~0.05s, was
+  ~6s); realm_models keeps the checks on zoxel's own generated models
+- [x] [ui] 23, a window's contents follow its resize: fill (AnchorSize, the map shows more land at the same pixels a
+  texel) or scale to fit (ScaleToFit: the id card, the mirror); a render frame's texture its layout size (tst
+  window_contents_resize, id_window, big_map)
+- [x] [tests] 17, gpu_restore and gpu_restore_game on OpenGL and Vulkan (zox_tst_set_vulkan, tst.sh --vulkan-suite, CI
+  shard 8); found: a gpu skeleton never drew again after a restore (rendering3 re-marked it), fixed
+- [x] [xr] 10, debug hands: a tracked hand's 26 joints (XR_EXT_hand_tracking, the simulator's posed hand) drawn as 25
+  lines, else a controller (tst xr_gizmo_hands); the OpenXR side unbuilt for android yet, a headset check at the end
+- [x] [xr] 27d, xr_lean on the body fixture (~5s): the bend scaled to the spine's line (zox_tst_xr_body_line), the box
+  head a game's size (zox_tst_box_head); the game body never had the issue
+- [x] [xr] 27c, the xr tests entering a new game onto fixtures, every check kept: the huds' fixture
+  (src/xr/tst/huds_fixture.c: the body fixture put in play by the game's and player's states, the huds spawned as a
+  game's, three stats) for xr_huds, xr_actionbar, xr_window_follow, xr_billboards, xr_pointing, xr_terminal, xr_fps,
+  xr_ui_over, xr_ui_steady, xr_gizmo_hands, xr_wrist_stats, xr_pointer_triggers, xr_menus_actionbar, xr_one_window
+  (60-100s to 4-35s); xr_hand_axes and xr_ghost_hand on the body fixture, the box hand's fingers (parts/tst/box_body.c)
+  the ghost's realm hand (~6s); game tests (gam/zoxel/tst/xr) for the game's content: xr_actions (its punch skill, a
+  block placed in a streamed terrain), xr_hand_rays (its door block opened), xr_talk (its quest dialogue); xr_lean
+  is 27d
+- [x] [ui] a toggle group (24): a toggle linking its panel's rows (ToggleGroupLinks), hidden while it's off (ListHidden,
+  their gap closed), a fitting window shrinks with them, scrolling lists count only shown rows (tst toggle_group)
+- [x] [settings] Post Processing a toggle group (25): Camera Outlines, Bloom, Tonemap, HDR and a new Vignette toggle
+  under it (SettingGroupLink); the same defaults on desktop and VR (tst options_tabs: options_video.bmp)
+- [x] [streaming] fading out (26): a block vox streamed out lets go of its voxel at once and fades out under its
+  chunk, deleted once hidden; loaded again mid fade the same one is linked again and fades back in from where it was
+  (mesh_fade_in turns a leaving one back); its chunk deleted (a teleport) takes it at once (tst vode_fade_out)
+- [x] [ecs] the phase and pipeline audit (27): 14 merges to 13 (end runs after render), phases renamed by what they do; the
+  billboards fold crashed flecs' up traversal on workers, kept a barrier (doc/engine/systems.md)
+- [x] [blocks] ice (block friction), mossy stone, white snow, gravel, clay
+- [x] [ci] a new player's town from the realm's seed; the xr body's own Placed event; render_smoke skips a mesh mid re-upload (android, unverified there)
 - [x] [bones] the jump: a crouch first, arms bent, a longer landing dip
 - [x] [tests] the xr tests audit (27b), door_rays, xr_wall_lids, player_continue_npcs
 - [x] [bones] a punch reaches out at its hit: the chest turns before the hands are placed (punch_views)

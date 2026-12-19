@@ -13,6 +13,9 @@ zoxc(SliderLabel, const char*);
 // Toggle
 zox_tag(Toggle);
 zox_tag(ToggleLink);
+// a toggle group (fun/toggle_group.c): a toggle and its panel's entities, linked, shown while it's on
+zox_tag(ToggleGroup);
+zox_tag(ToggleGroupLinks);
 // Frames
 zox_tag(Frame);
 zox_tag(Icon);
@@ -52,6 +55,7 @@ zox_tag(PanDraggerLink);    // the pointer zevice right dragging it
 zoxc_int4(PanBase);         // in a pan view at zoom 1: an element's LayoutPosition and LayoutSize, a line's ends
 zoxc_int2(PanFontSize);     // in a pan view at zoom 1: a fitted text's TextFitFontSize and TextFitWidth
 zox_tag(PanFixedSize);      // in a pan view: only its place zooms, it and its insides keep their size (a menu)
+zox_tag(ScaleToFit);        // its contents scale with its size, by the least of it over its PanBase size (sys/pan.c)
 zoxc_int(PanMoved);         // how far its right drag has moved: a right click released without moving opens its menu
 zoxc_int2(PanMenuPoint);        // a pan view's last right click (its RightClick, Clicker the player), at zoom 1
 
@@ -75,6 +79,7 @@ void zox_components_elements2(ecs *world) {
     zoxd_int4(PanBase);
     zoxd_int2(PanFontSize);
     zoxd_tag(PanFixedSize);
+    zoxd_tag(ScaleToFit);
     zoxd_int(PanMoved);
     zoxd_int2(PanMenuPoint);
     zoxd_tag(Label);
@@ -101,6 +106,8 @@ void zox_components_elements2(ecs *world) {
     zoxd_nf_link(ListUILink);
     zoxd_tag(Toggle);
     zoxd_nf_link(ToggleLink);
+    zoxd_tag(ToggleGroup);
+    zoxd_nf_links(ToggleGroupLinks);
     zoxd_nf_link(FoldOwnerLink);
     zoxd_tag(FoldArrow);
     zoxd_nf_links(Unfolded);

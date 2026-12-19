@@ -1,4 +1,4 @@
-// tst: xr_wrist_stats, the stat bars pane on the right wrist (fun/wrist.c), in a game on the simulator
+// tst: xr_wrist_stats, the stat bars pane on the right wrist (fun/wrist.c), in play on the huds fixture
 //  - the right hand held in two places: the pane over its hand bone's joint each time, facing the view, moved with it
 //    (rays pass through it: RayThrough, in the right ray's way to the action bar)
 //  - its bars' levels the stats' (value over max)
@@ -47,8 +47,7 @@ static void zox_tst_xr_wrist_levels(ecs* world, entity e) {
 }
 
 byte zox_tst_xr_wrist_stats_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (!zox_tst_xr_huds_ready(world)) {
         return 0;
     }
     const entity character = xr_body_character(world);
@@ -107,5 +106,5 @@ void zox_tst_xr_wrist_stats_check(ecs* world) {
 
 void zox_tsts_xr_wrist_stats(ecs* world) {
     zox_tst_add("xr_wrist_stats", zox_tst_xr_wrist_stats_ready, zox_tst_xr_wrist_stats_check, 120);
-    zox_tst_set_setup("xr_wrist_stats", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_wrist_stats", zox_tst_xr_stick_setup, 1);
 }

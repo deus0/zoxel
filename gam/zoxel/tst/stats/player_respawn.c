@@ -91,8 +91,8 @@ void zox_tst_player_respawn_check(ecs* world) {
     zox_tst_check(value > 0 && value >= max, "health [%.1f] of [%.1f] after respawning", value, max);
 }
 
-// tst: xr_respawn, the same in XR (the simulator), and placing its body: playing, the character placed 4 units off (its
-//  Position3D set, as a spawn or a load does): 120 frames on it's still there, the view went with it (it didn't walk
+// tst: xr_respawn, the same in XR (the simulator), and placing its body: playing, the character placed 4 units off
+//  (place_character, as a teleport does): 120 frames on it's still there, the view went with it (it didn't walk
 //  back to the view, xr/fun/body.c xr_body_placed_event); then killed, 60 frames after respawning the view is the new
 //  body's: no lead on it (xr_stick_lead), the eyes over it
 int zox_tst_xr_respawn_frames = 0;
@@ -116,7 +116,7 @@ byte zox_tst_xr_respawn_ready(ecs* world) {
         if (f == 30) {
             const float3 at = zox_getv(character, Position3D);
             zox_tst_xr_respawn_placed = (float3) { at.x + 4, at.y, at.z };
-            zox_setv(character, Position3D, zox_tst_xr_respawn_placed);
+            place_character(world, character, zox_tst_xr_respawn_placed);
         } else if (f == 150) {
             zox_tst_xr_respawn_walked = zox_tst_xr_respawn_flat(zox_getv(character, Position3D), zox_tst_xr_respawn_placed);
             zox_tst_xr_respawn_frames = 0;

@@ -5,6 +5,7 @@
 //  - xr_controllers_system (zoxp_inputs_extract): each hand's stick, buttons and poses into its controller device
 //      - aim: where the hand points (the device's pose: rays at 3D ui)
 //      - grip: where the hand holds the controller (the body's hands reach it: fun/hands.c)
+//      - joints: a tracked hand's (hand tracking), its debug hand with no body (fun/gizmo.c)
 //  - xr_render_system (zoxp_render): the head and eyes located again (the freshest), free roam, each eye drawn
 //      (fun/eye_render.c), the frame ended
 //  - the backend: a headset's (xr_runtime_now, set at boot with zox_xr), else the simulator's while zox_xr_sim is on
@@ -25,6 +26,7 @@ typedef struct {
     byte (*aim)(ecs* world, byte hand, float3* position, float4* rotation);    // returns whether it's tracked
     byte (*grip)(ecs* world, byte hand, float3* position, float4* rotation);
     float4 (*fingers)(ecs* world, byte hand);       // curled, 0 to 1: thumb, index, middle, ring and pinky (XrFingers)
+    byte (*joints)(ecs* world, byte hand, xr_hand_joints* joints);    // a hand's (hand tracking), whether it's tracked
     float (*delta)(ecs* world);                     // the frame's time step, the roam's
     byte (*should_render)(ecs* world);
     byte (*eye_begin)(ecs* world, byte eye);        // binds the eye's image (xr_eyes_both: both, multiview), returns whether it can draw
@@ -115,7 +117,8 @@ void xr_controllers_system(iter* it) {
             xr_controller_pose(world, e, position, rotation);
         }
         xr_hand_raycast(world, e, hand, tracked);
-        xr_gizmo_update(world, hand);
+        xr_hand_joints joints;
+        xr_gizmo_update(world, hand, runtime->joints(world, hand, &joints) ? &joints : NULL);
     }
     xr_hand_rays_sync(world);
     // both sticks pressed (L3 R3) toggle the navigator

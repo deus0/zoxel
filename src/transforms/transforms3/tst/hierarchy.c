@@ -2,7 +2,7 @@
 //  - a root (turned, moved, scaled 2), a child (local position, turn), a grandchild (local position, scale 0.5)
 //  - a few frames later: each's Position3D is its parent's plus its local position turned by and scaled by its
 //      parent's; its Rotation3D its parent's then its own; its Scale1 its parent's times its own
-//  - TransformMatrix (zoxp_transform_end) moves a point as Position3D, Rotation3D and Scale1 do
+//  - TransformMatrix (zoxp_matrices) moves a point as Position3D, Rotation3D and Scale1 do
 //  - moving the root moves both the next frames
 //  - an IgnoreParentRotation child keeps its local rotation without accumulating frames, its position still turned
 //  - run: bash bsh/tst.sh transform_hierarchy

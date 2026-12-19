@@ -42,6 +42,18 @@ byte zox_tst_xr_body_feet_get(ecs* world, entity character, float3* feet) {
     return count == 2;
 }
 
+// the spine's line, hips to neck at rest, metres in the room (unscaled): what the body leans, bends and steps by
+//  (fun/body.c xr_spine_solve, xr_lean_step_reach), so a test's lean or bend fits any body's proportions
+float zox_tst_xr_body_line(ecs* world, entity character) {
+    spine_bones spine;
+    const entity skeleton = get_skeleton(world, character);
+    if (!zox_valid(skeleton) || !spine_bones_find(world, skeleton, &spine) || !zox_has(spine.head, RestPosition3D)) {
+        return 0;
+    }
+    const float3 line = float3_sub(zox_getv(spine.head, RestPosition3D), zox_getv(spine.hips, LocalPosition3D));
+    return float3_length(line) / xr_body_scale(world, character);
+}
+
 void zox_tst_xr_stick_setup() {
     zox_tst_xr_sim_setup();
 }

@@ -22,16 +22,16 @@ colour, and only runs when there's one. Each eye works out the vignette from its
   (CanvasOverlay: a pause, game menus, dying, a game's end), each uniform or fixed to the view's angles
 - left out for comfort: the blur. The whole view blurs with the head, the eyes try to focus it and strain. The noise is
   left out too: a grain stuck to the lenses at one depth in both eyes
-- the PostProcessing setting turns it on and off (it was greyed in VR, unsupported, though the pass drew)
+- the Post Processing setting turns it on and off, the desktop's defaults; its Vignette toggle the vignette alone
 - tst xr_post: each effect alone in the simulator's eyes
 
-Camera Outlines, Bloom, Tonemap and HDR work in VR as on the desktop, on by the same defaults (HDR off), the player
-turns them off. While one is on each eye draws into a target of its own first (`src/xr/fun/eye_target.c`), then one
+Camera Outlines, Bloom, Tonemap and HDR work in VR as on the desktop once Post Processing is on, by the same defaults
+(HDR off), the player turns them off. While one is on each eye draws into a target of its own first (`src/xr/fun/eye_target.c`), then one
 pass draws it into the eye's image: res/shaders/eye_pass.vert (a triangle over the eye, flipped into a headset's top
 down images) and the desktop's render_texture_rgb.frag, its outlines, bloom and tonemap, its grain off (`noiseless`):
 - an eye's target: a colour (bytes; half floats while the tonemap, bloom or HDR is on, with mips for bloom), a depth
   and the outline mask (the rbo's, as a render camera's). Made while a setting needs them, made again for another
-  size or format, freed when none is on (or PostProcessing is off), and at a gpu dispose
+  size or format, freed when none is on (or Post Processing is off), and at a gpu dispose
 - the whole eye is drawn into it (the world, the pass above, the lids, the 3D uis), y up; the outlines' near, far and
   width from the eye's own projection
 - HDR: a headset's images are sdr, so in VR it keeps the eyes' colours past white in half floats (`zox_xr_hdr`); alone,
@@ -68,7 +68,7 @@ The body walks by the move like every character; the view doesn't (2026-11-27):
   body's each frame, counted after physics where the eyes are drawn, at most 0.25m (a body a wall stops stops the
   view that far on, inside its own width). Room walking adds to it too: each room step (the hips past the real
   neck's reach, `xr_room_walk_system`) is lead, the move walks the body after it, no velocity set (doc/modules/physics.md)
-- **the room walk runs after physics** (`zoxp_layouts`, multi threaded on the xr camera): a frame late, the body
+- **the room walk runs after physics** (`zoxp_locals`, multi threaded on the xr camera): a frame late, the body
   catching up anyway; its lean (`SpineLean`, `HipsShift`) is read next frame by the head, spine, feet and hands alike
 - **never into a block**: the lead is shortened till the eyes (the camera) led, and 6cm past them its way (the near
   plane), are in the air (`xr_stick_lead_clear`); an open door's blocks are air to it (`block_is_solid_at`), as to
@@ -97,8 +97,13 @@ The body walks by the move like every character; the view doesn't (2026-11-27):
 - fingers: `XrFingers` on each controller, curls 0 to 1 (thumb, index, middle, ring, pinky) from touches and presses
 - stat bars (`src/xr/fun/wrist.c`): the stats pane over the right wrist, at the view's top left without one; tst
   `xr_wrist_stats`
-- debug hands (`src/xr/fun/gizmo.c`): with no body, line gizmos at each grip, a controller (handle, ring) or a hand
-  (palm, five fingers of two segments curled by `XrFingers`) by the device mode; tst `xr_gizmo_hands`
+- hand joints (`src/xr/fun/joints.c`): a tracked hand's 26 in OpenXR's order, a runtime's `joints`: a headset's
+  hand trackers (`XR_EXT_hand_tracking`, optional, `src/xr/openxr/input.c`), the simulator's and scripted hands'
+  (mode hands) posed at the grip, curled by the fingers (`xr_hand_joints_curled`)
+- debug hands (`src/xr/fun/gizmo.c`): with no body (the menus, the roam), line gizmos: a hand while its joints are
+  tracked (a line a bone, the wrist to each tip, one across the knuckles), else a controller at its grip (handle,
+  ring); tst `xr_gizmo_hands` (the lines on the simulator's joints open, pinched and moved; eye shots
+  `tst/xr/xr_eyes/gizmo_*.bmp`)
 - height: measured from the floor each session and after a view reset, automatic (no setting)
 - scripted input (`src/xr/fun/script.c`): tests and the control pipe (`doc/howto/playtest.md`) set buttons, sticks,
   the head and the hands, read by both runtimes, so a script drives the simulator or a headset

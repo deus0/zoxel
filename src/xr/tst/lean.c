@@ -1,21 +1,25 @@
-// tst: xr_lean, the XR body following the player's body past standing and looking about (fun/body.c), on the
-//  simulator: xr_body's script (tst/body.c) on from its end, its own checks (xr_body alone ran past the test's time)
+// tst: xr_lean, the XR body following the player's body past standing and looking about (fun/body.c), on the XR body
+//  fixture (body_fixture.c), its box head a game's size (zox_tst_box_head 0.82); xr_body's script (body.c) on from its
+//  end, its own checks (xr_body alone ran past the test's time)
 //  - crouching 0.3m: the eyes go 0.3m lower (scaled), the hips down (and a little back), the knees bent, the body stays
 //  - turning round in the room (the head 180 degrees): the body turns after it, to within xr_body_follow_start, the
 //    room (and the view) still in the world (the head bone twisted round alone)
 //  - leaning 0.8m at a headset's frame rate (dt 1/72): the eyes all the way, the body stepping after past the spine's
 //    reach in one step (it slides up to a fifth past, then steps back)
-//  - bending down (the neck 0.3m ahead, 0.5m lower): the hips back, the spine pitched down, the body still, the eyes
-//    on the player's, the view on the body's neck (bending read as leaning: the body walked, the eyes in the chest)
+//  - bending down (the neck ahead and lower by the spine's line, zox_tst_xr_body_line: a game's 0.3m and 0.5m): the
+//    hips back, the spine pitched down, the body still, the eyes on the player's, the view on the body's neck (bending
+//    read as leaning: the body walked, the eyes in the chest)
+//  - the eyes never in the body (eyes.c), every frame
 //  - recentred (the system button): the body steers to the view's straight ahead, the view still
 //  - run: bash bsh/tst.sh xr_lean
 byte zox_tst_xr_lean_started = 0;
 
 byte zox_tst_xr_lean_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (zox_tst_xs_fixture_stage < 3) {
+        zox_tst_xs_fixture_ready(world);
         return 0;
     }
+    rendering = zox_screenshot_request[0] != 0;    // drawn only for its eye shots (tst/eyes.c), as the fixture leaves it
     if (!zox_tst_xr_lean_started && zox_valid(xr_body_character(world)) && xr_body_head(world, xr_camera)) {
         zox_tst_xr_lean_started = 1;
         zox_tst_xr_body_frames = 445;   // xr_body's script from where it ends
@@ -32,8 +36,17 @@ byte zox_tst_xr_lean_ready(ecs* world) {
         } else if (zox_tst_xr_body_frames == 668) {
             zox_tst_xr_eyes_screenshot("bend");
         }
+        // a game's frame rate (the script's 72 fps phase its own): the fixture's frames are short, its frames timed
+        //  the turn and bend short of the body's following
+        zox_tst_clock_fix_dt(1.0 / 60.0);
     }
     return zox_tst_xr_body_script(world);
+}
+
+// a game's head on the box body: smaller, the eyes went into the shoulders bending
+void zox_tst_xr_lean_setup() {
+    zox_tst_box_head = 0.82f;
+    zox_tst_xr_stick_setup();
 }
 
 void zox_tst_xr_lean_check(ecs* world) {
@@ -64,7 +77,5 @@ void zox_tst_xr_lean_check(ecs* world) {
 
 void zox_tsts_xr_lean(ecs* world) {
     zox_tst_add("xr_lean", zox_tst_xr_lean_ready, zox_tst_xr_lean_check, 150);
-    // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
-    zox_tst_set_game("xr_lean");
-    zox_tst_set_setup("xr_lean", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_lean", zox_tst_xr_lean_setup, 1);
 }

@@ -26,7 +26,7 @@ int get_scrollview_max_start(
     entity list)
 {
     // a grid (an inventory) scrolls by its rows
-    const int count = zox_has(list, GridSize) ? zox_getv(list, GridSize).y : (int) zox_get_children_count(world, list);
+    const int count = zox_has(list, GridSize) ? zox_getv(list, GridSize).y : (int) get_list_shown_count(world, list);
     const int visible = zox_getv(list, ListVisible);
     return count > visible ? count - visible : 0;
 }
@@ -176,7 +176,9 @@ byte scroll_list_to_child(
     {
         return 0;
     }
-    const int index = (int) zox_getv(element, ChildIndex);
+    // its place in the shown rows (a toggle group's hidden ones not counted), a virtual list's its slot's
+    const int index = zox_has(list, VirtualList) ? (int) zox_getv(element, ChildIndex) :
+        get_list_shown_index(world, list, element);
     const int start = zox_getv(list, ListStart);
     const int visible = zox_getv(list, ListVisible);
     if (visible <= 0) {

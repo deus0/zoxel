@@ -190,16 +190,31 @@ static inline int3 collision_block_position(float3 position, float3 origin, floa
     return block_position;
 }
 
-// The collider of the voxel at this block position, and where it is in its chunk. Missing chunks count as open air.
-static inline byte collision_block_collider(const collision_terrain* terrain, collision_chunk_cache* cache,
+// The voxel at this block position, and where it is in its chunk. Missing chunks count as air (0).
+static inline byte collision_block_voxel(const collision_terrain* terrain, collision_chunk_cache* cache,
         int3 block_position, byte3* local_position) {
     const int3 chunk_position = block_position_to_chunk_position(block_position, terrain->depth);
     if (!collision_chunk_select(terrain->world, cache, terrain->chunks, chunk_position)) {
-        return zox_block_air;
+        return 0;
     }
     *local_position = block_position_to_local_position(block_position, terrain->depth, cache->depth);
-    const byte voxel = getv_VoxelNode(cache->octree, cache->depth, *local_position);
-    return collision_voxel_collider(terrain->world, terrain->blocks, voxel);
+    return getv_VoxelNode(cache->octree, cache->depth, *local_position);
+}
+
+// The collider of the voxel at this block position, and where it is in its chunk. Missing chunks count as open air.
+static inline byte collision_block_collider(const collision_terrain* terrain, collision_chunk_cache* cache,
+        int3 block_position, byte3* local_position) {
+    return collision_voxel_collider(terrain->world, terrain->blocks, collision_block_voxel(terrain, cache, block_position, local_position));
+}
+
+// The grip of the block at a point (its BlockFriction), 1 for air or a block without one
+static inline float collision_point_friction(const collision_terrain* terrain, collision_chunk_cache* cache, float3 position) {
+    ecs* world = terrain->world;
+    byte3 local_position;
+    const byte voxel = collision_block_voxel(terrain, cache,
+        collision_block_position(position, collision_block_origin(terrain->block_scale), terrain->block_scale), &local_position);
+    const entity block = voxel && voxel <= terrain->blocks->length ? terrain->blocks->value[voxel - 1] : 0;
+    return zox_valid(block) && zox_has(block, BlockFriction) ? zox_getv(block, BlockFriction) : 1;
 }
 
 // Is there a solid voxel at this block position?
@@ -524,12 +539,14 @@ static byte collision_unblock(const collision_terrain* terrain, collision_chunk_
     return found;
 }
 
-// pressed from both sides (a door frame's two edges): two sideways contacts facing each other
+// pressed from two sides (a door frame's two edges): two sideways contacts over 60 degrees apart, facing each other
+//  (its sides on the edges) or its corner wedged between them (its two front faces, at right angles; met one edge
+//  first in short frames, that contact's spin turns it there: tst doorway_wedged)
 static inline byte collision_squeezed(const collision_result* result, float3 up) {
     for (int i = 0; i < result->count; i++) {
         for (int j = i + 1; j < result->count; j++) {
             if (fabsf(float3_dot(result->normals[i], up)) < 0.7f && fabsf(float3_dot(result->normals[j], up)) < 0.7f &&
-                    float3_dot(result->normals[i], result->normals[j]) < -0.5f) {
+                    float3_dot(result->normals[i], result->normals[j]) < 0.5f) {
                 return 1;
             }
         }
@@ -804,6 +821,7 @@ void terrain_collision_system(iter* it) {
     zox_sys_out(Velocity3D);
     zox_sys_out(Grounded);
     zox_sys_out(Omega3D);
+    zox_sys_out(GroundFriction);
     // NOTE: the same dt the physics steps used: zox_delta_time, not flecs' it->delta_time
     //  (that one isn't clamped to max_zox_delta_time on a lag spike, or overridden), and 0
     //  when the physics skipped the frame
@@ -863,10 +881,11 @@ void terrain_collision_system(iter* it) {
         //      within the push-out's reach (collision_step_scale * half a block)
         const byte dragged = zox_has(e, Frictioned) && zox_has(e, Acceleration3D);
         float move_scale = dragged ? (grounded->value ? move_scale_ground : move_scale_air) : sweep_dt;
-        // by its clock, as the physics stepped it (physics_body_dt): paused, it didn't move
-        if (sweep_dt > 0 && zox_has(e, ClockDelta)) {
-            const float body_dt = zox_getv(e, ClockDelta);
-            const physics_step body_step = physics_step_new(grounded->value ? ground_friction3 : air_friction3, body_dt);
+        // by its clock, as the physics stepped it (physics_body_dt): paused, it didn't move; its drag its ground's grip
+        const float ground_grip = GroundFriction_ ? GroundFriction_[i].value : 1;
+        if (sweep_dt > 0 && (zox_has(e, ClockDelta) || (dragged && ground_grip != 1))) {
+            const float body_dt = zox_has(e, ClockDelta) ? zox_getv(e, ClockDelta) : sweep_dt;
+            const physics_step body_step = physics_step_new(physics3_drag(grounded->value, ground_grip), body_dt);
             move_scale = dragged ? (body_step.keep > 0 ? body_step.g / body_step.keep : body_dt) : body_dt;
         }
         const float3 move = float3_scale(velocity->value, move_scale);
@@ -1031,6 +1050,11 @@ void terrain_collision_system(iter* it) {
         // Ground state: grounded -> leaving -> air
         if (hit_ground) {
             grounded->value = ground_state_grounded;
+            // its grip: the block just under its feet's middle
+            if (GroundFriction_) {
+                GroundFriction_[i].value = collision_point_friction(&terrain_data, &cache,
+                    float3_sub(pos, float3_scale(up, collision_axis_get(half_extents, up_axis) + half_block * 0.5f)));
+            }
         } else if (grounded->value == ground_state_grounded) {
             grounded->value = ground_state_leaving;
         } else if (grounded->value == ground_state_leaving) {

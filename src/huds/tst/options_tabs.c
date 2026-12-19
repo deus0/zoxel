@@ -1,12 +1,13 @@
 // tst: options_tabs, the options menu shows a tab of settings at a time (huds/ins/settings.c)
 //  - opens options: a tab button for each tab, the Video tab shown, every row's setting on it (SettingTabVideo),
-//    sliders before toggles, each by name
+//    sliders before toggles, each by name; a group's settings (SettingGroupLink) right after its toggle
 //  - clicks the Sound tab: the same window (it respawned), only its list shown, every row's setting on it (Volume,
 //    Music, SFX)
 //  - then inputs, world, game and video again, each clicked and shown (settings crashed opening them)
 //  - first every slider loaded out of its bounds (a settings file from another version: it crashed): kept in them
 //  - every setting is on exactly one tab, of exactly one type (its tag)
-//  - tst/options_tabs.bmp: the menu on its sound tab, to look at
+//  - tst/options_tabs.bmp: the menu on its sound tab, to look at; tst/options_video.bmp its video tab, Post Processing
+//    on (its effects under it), tst/options_video_off.bmp it clicked off (they're hidden, the rows under them moved up)
 //  - run: bash bsh/tst.sh options_tabs
 byte zox_tst_otabs_stage = 0;
 int zox_tst_otabs_frames = 0;
@@ -86,6 +87,7 @@ static int zox_tst_otabs_rows(ecs* world, entity menu, entity tab, const char* w
     int off_tab = 0, misordered = 0, settings = 0;
     byte last_toggle = 0;
     const char* last_name = NULL;
+    entity last_top = 0;    // the last setting not in a group
     // in ChildIndex order (list_order checks the list keeps it)
     for (uint r = 0; r < count; r++) {
         entity row = 0;
@@ -100,6 +102,12 @@ static int zox_tst_otabs_rows(ecs* world, entity menu, entity tab, const char* w
         const entity setting = zox_get_link(world, row, SettingLink);
         settings++;
         off_tab += !zox_has_id(setting, tab);
+        const entity group = menu_option_group(world, setting, tab);
+        if (group) {
+            misordered += group != last_top;    // under its toggle
+            continue;
+        }
+        last_top = setting;
         const byte toggle = zox_has(setting, SettingToggle);
         const char* name = zox_get(setting, ZoxName)->value;
         if (last_name && (toggle < last_toggle || (toggle == last_toggle && strcmp(name, last_name) < 0))) {
@@ -197,6 +205,113 @@ static int zox_tst_otabs_out_of_bounds(ecs* world, entity app) {
     return out;
 }
 
+// the video tab's toggle group (Post Processing): its toggle, and how many of its panel's rows are hidden (ListHidden,
+//  Invisible) and shown, and the first row after the group's y (INT_MIN if none)
+static entity zox_tst_otabs_group(ecs* world, entity menu, int* hidden, int* shown, int* after_y) {
+    const entity view = zox_get_link(world, menu, ScrollviewLink);
+    const entity list = zox_valid(view) ? zox_get_link(world, view, ListUILink) : 0;
+    entity rows[128];
+    const uint count = zox_valid(list) ? get_list_children_ordered(world, list, rows, 128) : 0;
+    entity group = 0;
+    *hidden = *shown = 0;
+    *after_y = INT_MIN;
+    for (uint r = 0; r < count; r++) {
+        if (!group && zox_has(rows[r], ToggleGroup)) {
+            group = rows[r];
+            continue;
+        }
+        if (!group) {
+            continue;
+        }
+        if (!zox_is_linked(world, group, ToggleGroupLinks, rows[r])) {
+            *after_y = zox_getv(rows[r], LayoutPosition).y;
+            break;
+        }
+        const byte invisible = zox_getv(rows[r], Invisible);
+        *hidden += zox_has(rows[r], ListHidden) && invisible;
+        *shown += !zox_has(rows[r], ListHidden);
+    }
+    return group;
+}
+
+// the video tab: shot with its toggle group on, its toggle clicked off (its panel hidden, the rows under it moved up),
+//  shot, clicked back on; returns 1 once done
+// clicked, as a pointer's click sets it (deferred, as in click_event_system)
+static void zox_tst_otabs_click(ecs* world, entity player, entity e) {
+    zox_defer_begin();
+    on_element_clicked(world, player, e);
+    zox_defer_end();
+}
+
+byte zox_tst_otabs_video_step = 0;
+int zox_tst_otabs_video_frames = 0, zox_tst_otabs_video_rows = 0, zox_tst_otabs_video_after = 0;
+static byte zox_tst_otabs_video(ecs* world, entity player, entity options) {
+    if (zox_screenshot_request[0]) {
+        return 0;
+    }
+    int hidden, shown, after_y;
+    const entity group = zox_tst_otabs_group(world, options, &hidden, &shown, &after_y);
+    zox_tst_otabs_video_frames++;
+    switch (zox_tst_otabs_video_step) {
+        case 0: {
+            // scrolled to the group, its toggle the top row (a small test screen shows a few)
+            const entity view = zox_get_link(world, options, ScrollviewLink);
+            const entity list = zox_valid(view) ? zox_get_link(world, view, ListUILink) : 0;
+            if (group && zox_valid(list)) {
+                set_scrollview_start(world, view, get_list_shown_index(world, list, group), 1);
+            }
+            break;
+        }
+        case 1:
+            zox_tst_waiting = "the list scrolled to the group";
+            if (zox_tst_otabs_video_frames < 10 || (!zox_tst_ui_drawn(world) && zox_tst_otabs_video_frames < 60)) {
+                return 0;
+            }
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("options_video.bmp"));
+            break;
+        case 2:
+            if (!group) {
+                zox_log("[tst] options_tabs: the video tab has no toggle group (a module build)");
+                return 1;
+            }
+            zox_tst_check(zox_getv(group, ActiveState) && shown >= 4 && !hidden,
+                "the toggle group's [%i] rows shown, [%i] hidden, before its toggle's clicked off", shown, hidden);
+            zox_tst_otabs_video_rows = shown;
+            zox_tst_otabs_video_after = after_y;
+            zox_tst_otabs_click(world, player, group);
+            break;
+        case 3:
+            zox_tst_waiting = "the toggle group's rows hidden";
+            if ((hidden < zox_tst_otabs_video_rows || (after_y != INT_MIN && after_y == zox_tst_otabs_video_after)) &&
+                zox_tst_otabs_video_frames < 60) {
+                return 0;
+            }
+            zox_tst_check(hidden == zox_tst_otabs_video_rows &&
+                (after_y == INT_MIN || after_y > zox_tst_otabs_video_after),
+                "clicked off, [%i] of its [%i] rows hidden, the row after it at [%i] (was [%i]): not moved up",
+                hidden, zox_tst_otabs_video_rows, after_y, zox_tst_otabs_video_after);
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("options_video_off.bmp"));
+            break;
+        case 4:
+            zox_tst_otabs_click(world, player, group);
+            break;
+        case 5:
+            zox_tst_waiting = "the toggle group's rows shown again";
+            if ((shown < zox_tst_otabs_video_rows || after_y != zox_tst_otabs_video_after) &&
+                zox_tst_otabs_video_frames < 60) {
+                return 0;
+            }
+            zox_tst_check(shown == zox_tst_otabs_video_rows && after_y == zox_tst_otabs_video_after,
+                "clicked on again, [%i] of its [%i] rows shown, the row after it at [%i] (was [%i])",
+                shown, zox_tst_otabs_video_rows, after_y, zox_tst_otabs_video_after);
+            set_scrollview_start(world, zox_get_link(world, options, ScrollviewLink), 0, 1);    // back to its top
+            return 1;
+    }
+    zox_tst_otabs_video_step++;
+    zox_tst_otabs_video_frames = 0;
+    return 0;
+}
+
 byte zox_tst_options_tabs_ready(ecs* world) {
     const entity player = dbg_player;
     const entity canvas = zox_valid(player) ? zox_get_link(world, player, CanvasLink) : 0;
@@ -258,8 +373,13 @@ byte zox_tst_options_tabs_ready(ecs* world) {
         zox_tst_check(zox_valid(strip) && zox_get_children_count_by_id(world, strip, zox_id(TabButton)) == expected + 1,  // About last
             "the options menu has a non-public tab button");
         zox_tst_check(buttons == expected, "the options menu has [%i] of its [%i] tab buttons", buttons, expected);
-        zox_tst_otabs_rows(world, options, zox_id(SettingTabVideo), "video");
-        zox_tst_otabs_shown(world, options, zox_id(SettingTabVideo), "video");
+        if (!zox_tst_otabs_video_step) {
+            zox_tst_otabs_rows(world, options, zox_id(SettingTabVideo), "video");
+            zox_tst_otabs_shown(world, options, zox_id(SettingTabVideo), "video");
+        }
+        if (!zox_tst_otabs_video(world, player, options)) {
+            return 0;
+        }
         const entity sound = zox_tst_otabs_button(world, options, zox_id(SettingTabSound));
         if (!sound) {
             return 1;

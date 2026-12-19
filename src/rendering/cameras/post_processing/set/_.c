@@ -7,6 +7,8 @@ byte zox_tonemap = 1;    // soft by default (the user, 2026-11-28)
 //  mips added by zox_bloom_strength (doc/plans/hdr.md); colours under white add nothing
 byte zox_bloom = 1;
 float zox_bloom_strength = 1.0f;
+// setting "Vignette": the view's edges darkened (a camera's CameraVignette, eased by the player's state), off none
+byte zox_vignette = 1;
 // setting "HDR" in xr: a headset's images are sdr, so the eyes' colours kept past white in half floats (the tonemap
 //  and bloom read them; they ask for half floats themselves too), xr/fun/eye_target.c
 byte zox_xr_hdr = 0;

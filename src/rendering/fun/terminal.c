@@ -6,7 +6,7 @@ void process_arguments_rendering(ecs *world, char* args[], int count) {
         } else if (strcmp(args[i], "--nopost") == 0) {
             // cameras draw straight to the screen, no render texture (i.e. comparing gl and vulkan)
             zox_disable_post_processing = 1;
-            zox_settings_set_by_args("PostProcessing");
+            zox_settings_set_by_args("Post Processing");
         } else if (!strncmp(args[i], "--", 2) && !strcmp(args[i] + 2, fog_arg_name)) {
             double value;
             if (i + 1 < count && parse_arg_number(args[i + 1], &value)

@@ -55,7 +55,11 @@ static inline void upper_lobe(byte3 nsize, byte3* centre, byte3* size) {
 // a limb's lobes at a build (its weight: how much its muscle and fat show): its muscle the upper lobe, 0.6 to 1.4
 //  times its width; its column its taper of the width, thicker with fat (softer, the muscle shows less); lean, both
 //  thin. Both centred on the wider, from 0 across
-byte limb_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes) {
+#define limb_lobes_count 2
+byte limb_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes, byte capacity) {
+    if (!part_lobes_fit("limb", limb_lobes_count, capacity)) {
+        return 0;
+    }
     const float muscle = build.x * shape.weight.x, fat = build.y * shape.weight.y;
     const float lobe = 0.62f + 0.45f * muscle + 0.3f * fat;
     const float column = shape.taper * (0.68f + 0.15f * muscle + 0.5f * fat);
@@ -66,7 +70,7 @@ byte limb_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes) {
     const byte cx = byte_max(sizes[0].x, sizes[1].x) / 2, cz = byte_max(sizes[0].z, sizes[1].z) / 2;
     centres[0] = (byte3) { cx, upper.y, cz };
     centres[1] = (byte3) { cx, shape.nsize.y / 2, cz };
-    return 2;
+    return limb_lobes_count;
 }
 
 // a limb's segment (thigh, calf, bicep, forearm), hanging from its top: a muscle over its upper two thirds, round a
@@ -75,11 +79,11 @@ byte limb_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes) {
 entity spawn_blueprint_limb(ecs* world, entity realm, part_shape shape, byte depth, color skin_color, uint seed,
     float2 build)
 {
-    byte3 centres[2], sizes[2];
-    limb_lobes(shape, build, centres, sizes);
+    byte3 centres[limb_lobes_count], sizes[limb_lobes_count];
+    limb_lobes(shape, build, centres, sizes, limb_lobes_count);
     const entity shapes[] = { child_named(world, realm, zox_id(Shape3), "limb"),
         child_named(world, realm, zox_id(Shape3), "cylinder") };
-    return spawn_blueprint_build_lobes(world, "limb", flesh_skin(skin_color, seed), shapes, depth, centres, sizes, 2);
+    return spawn_blueprint_build_lobes(world, "limb", flesh_skin(skin_color, seed), shapes, depth, centres, sizes, limb_lobes_count);
 }
 
 // a foot (its toes to +z): a sole its full length and width, a heel and instep behind its middle up into the ankle

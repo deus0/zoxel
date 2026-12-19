@@ -12,7 +12,7 @@ void zox_systems_nodes(ecs* world) {
     );
     zox_system(
         node_begin_system,
-        zoxp_pre_end,
+        zoxp_cleanup,
         [in] nodes.NodeBegin,
         [none] nodes.NodeRun,
     );

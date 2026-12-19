@@ -14,17 +14,6 @@ float zox_tst_xr_lean_step_moved = -1;          // past it: the body moved
 float zox_tst_xr_lean_step_steps[2] = { -1, -1 };   // past it: each foot moved
 byte zox_tst_xr_lean_step_settled = 0;          // past it: no foot stepping or queued after
 
-// the spine's reach across the ground (xr_lean_step_reach of its line, hips to neck), metres in the room
-static float zox_tst_xr_lean_step_reach_get(ecs* world, entity character) {
-    spine_bones spine;
-    const entity skeleton = get_skeleton(world, character);
-    if (!zox_valid(skeleton) || !spine_bones_find(world, skeleton, &spine) || !zox_has(spine.head, RestPosition3D)) {
-        return 0;
-    }
-    const float3 line = float3_sub(zox_getv(spine.head, RestPosition3D), zox_getv(spine.hips, LocalPosition3D));
-    return xr_lean_step_reach * float3_length(line) / xr_body_scale(world, character);
-}
-
 // the most either foot moved from where it was
 static float zox_tst_xr_lean_step_feet_moved(ecs* world, entity character, float* each) {
     float3 feet[2];
@@ -63,7 +52,7 @@ byte zox_tst_xr_lean_step_ready(ecs* world) {
     zox_tst_progress(f);
     zox_tst_waiting = "leaning";
     if (f == 60) {
-        zox_tst_xr_lean_step_reach = zox_tst_xr_lean_step_reach_get(world, character);
+        zox_tst_xr_lean_step_reach = xr_lean_step_reach * zox_tst_xr_body_line(world, character);
         zox_tst_xr_lean_step_from = zox_getv(character, Position3D);
         zox_tst_xr_body_feet_get(world, character, zox_tst_xr_lean_step_feet);
     }

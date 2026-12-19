@@ -6,6 +6,7 @@ Bugs are in [bugs.md](bugs.md), refactors and optimizations in [refactors.md](re
 ## After the bug week (2026-12-15)
 First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and controllers as separate devices, settings perf tests.
 
+- [inputs] one action layer with input maps by context (doc/plans/inputs.md, audit doc/engine/inputs.md); touches TriggerActionA/B/E (2026-12-19)
 - xr body calibration (later, doc/design/vr.md): a scene, a skeleton gizmo as tracked, the player's height logged
   standing, then arms stretched out, both triggers held to confirm: height and arm span onto their character;
   research how other VR games do it first. A metre is a block now (xr/fun/scale.c)

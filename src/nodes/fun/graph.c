@@ -46,13 +46,13 @@ entity find_named_child(ecs* world, entity parent, entity tag, const char* name)
     if (!zox_valid(parent)) {
         return 0;
     }
-    ecs_iter_t it = ecs_children(world, parent);
-    while (ecs_children_next(&it)) {
+    iter it = zox_children(world, parent);
+    while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity child = it.entities[i];
             const ZoxName* child_name = zox_has_id(child, tag) ? zox_get(child, ZoxName) : NULL;
             if (child_name && !strcmp(child_name->value, name)) {
-                ecs_iter_fini(&it);
+                zox_children_end(it);
                 return child;
             }
         }
@@ -118,7 +118,7 @@ entity node_variable_override(ecs* world, entity process, const char* name, enti
         return 0;
     }
     const entity e = node_variable_write(world, process, name);
-    ecs_set_id(world, e, type, size, value);
+    zox_set_id_bytes(e, type, size, value);
     return e;
 }
 

@@ -21,6 +21,7 @@ void zox_systems_terrain_collisions(ecs* world) {
         [out] physics3.Velocity3D,
         [out] physics.Grounded,
         [out] ?physics3.Omega3D,
+        [out] ?physics.GroundFriction,
         [none] !physics.NoClip
     );
     /*zox_system(

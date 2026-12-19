@@ -73,20 +73,37 @@ static inline entity menu_options_tab_id(ecs* world, byte tab) {
     return ids[tab < menu_options_tabs_count ? tab : 0];
 }
 
-// a setting as listed: sliders first (values to drag), then toggles, each by name
+// a setting as listed: sliders first (values to drag), then toggles, each by name; a group's (SettingGroupLink)
+//  right after its toggle, ordered the same among themselves
 typedef struct {
     entity e;
     byte toggle;
     const char* name;
+    byte top_toggle;        // its group's toggle, or its own
+    const char* top_name;
+    byte grouped;
 } menu_option;
 
 static int menu_option_compare(const void* a, const void* b) {
     const menu_option* x = a;
     const menu_option* y = b;
+    if (x->top_toggle != y->top_toggle) {
+        return x->top_toggle - y->top_toggle;
+    }
+    const int top = strcmp(x->top_name, y->top_name);
+    if (top || x->grouped != y->grouped) {
+        return top ? top : x->grouped - y->grouped;
+    }
     if (x->toggle != y->toggle) {
         return x->toggle - y->toggle;
     }
     return strcmp(x->name, y->name);
+}
+
+// a setting's group shown on the same tab, 0 if none
+static inline entity menu_option_group(ecs* world, entity e, entity tab) {
+    const entity group = zox_get_link(world, e, SettingGroupLink);
+    return zox_valid(group) && zox_has_id(group, tab) && zox_has(group, SettingToggle) ? group : 0;
 }
 
 #define menu_options_tab_max 64     // settings a tab lists
@@ -124,7 +141,9 @@ static inline byte menu_options_tab_elements(ecs* world, entity app, entity tab,
                 continue;
             }
             const byte slider = !zox_has(e2, SettingToggle);
-            sorted[count++] = (menu_option) { e2, !slider, name->value };
+            const entity group = menu_option_group(world, e2, tab);
+            sorted[count++] = (menu_option) { e2, !slider, name->value, group ? 1 : !slider,
+                group ? zox_get(group, ZoxName)->value : name->value, group != 0 };
         }
     }
     qsort(sorted, count, sizeof(menu_option), menu_option_compare);
@@ -170,6 +189,19 @@ static inline byte menu_options_tab_elements(ecs* world, entity app, entity tab,
         }
     }
     return count;
+}
+
+// a tab's toggle groups: each grouped setting's row in its toggle's panel (ui toggle_group), shown while it's on
+//  (spawned in a click, deferred: the toggle's spawn ActiveStateDirty shows or hides them once they're linked)
+static inline void menu_options_groups(ecs* world, entity tab, const entity* options, const entity* rows, byte count) {
+    for (byte k = 0; k < count; k++) {
+        const entity group = menu_option_group(world, options[k], tab);
+        for (byte j = 0; group && j < count; j++) {
+            if (options[j] == group) {
+                toggle_group_add(world, rows[j], rows[k]);
+            }
+        }
+    }
 }
 
 #define zox_discord_url "https://discord.gg/cQz3H3Nvt"
@@ -250,6 +282,7 @@ entity spawn_menu_options(
         for (byte k = 0; k < counts[t]; k++) {
             zox_link(world, spawned[t][k], SettingLink, options[t][k]);
         }
+        menu_options_groups(world, menu_options_tab_id(world, t), options[t], spawned[t], counts[t]);
     }
     return e;
 }

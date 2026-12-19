@@ -26,7 +26,7 @@ static inline void get_chest_blobs(byte3 nsize, float2 build, chest_blob* blobs)
     const byte top = 2 * (nsize.y / 2) - 1;     // the highest voxel, under the bounds' top
     const float m = build.x, f = build.y;
     // the belly reaches up into the ribs, so they overlap where both are wide (top / 4 met only their tips: a pinch,
-    //  tst model_shapes)
+    //  tst realm_models)
     const byte3 belly = chest_radius(nsize, 0.22f + 0.04f * m + 0.2f * f, (5 * top) / 16,
         0.3f + 0.04f * m + 0.38f * f);
     const byte3 ribs = chest_radius(nsize, 0.3f + 0.12f * m + 0.06f * f, (5 * top) / 16, 0.42f + 0.12f * m + 0.04f * f);
@@ -61,14 +61,18 @@ static inline void chest_blob_box(chest_blob blob, byte3* corner, byte3* size) {
     *size = (byte3) { 2 * blob.radius.x + 1, 2 * blob.radius.y + 1, 2 * blob.radius.z + 1 };
 }
 
-// the boxes clothes fit round the chest's blobs (chest_blob_box) at every build, each build's sized as the average's
-//  (a body's clothes stretched across with its chest, parts' sys/combine.c, back to its own): the average's or more,
-//  a fat belly out front, a muscular yoke broad
-static inline void chest_fit_boxes(byte3 nsize, byte3* corners, byte3* sizes) {
-    const float2 builds[] = { body_build_middle, { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } };
+// the boxes clothes fit round the chest's blobs (chest_blob_box) at every build (the game's, builds[0] the one they're
+//  fitted to: part_builds_spawn's first), each build's sized as the first's (a body's clothes stretched across with its
+//  chest, parts' sys/combine.c, back to its own): the first's or more, a fat belly out front, a muscular yoke broad
+static inline void chest_fit_boxes(byte3 nsize, const float2* builds, byte builds_count, byte3* corners, byte3* sizes) {
+    const float2 middle = body_build_middle;    // none given: an average build's alone
+    if (!builds || !builds_count) {
+        builds = &middle;
+        builds_count = 1;
+    }
     float2 average = float2_one;
     float3 low[chest_blobs_count], high[chest_blobs_count];
-    for (byte b = 0; b < 5; b++) {
+    for (byte b = 0; b < builds_count; b++) {
         chest_blob blobs[chest_blobs_count];
         get_chest_blobs(nsize, builds[b], blobs);
         // its bounds (its blobs start at 0 across)
@@ -98,7 +102,10 @@ static inline void chest_fit_boxes(byte3 nsize, byte3* corners, byte3* sizes) {
 }
 
 // the chest's blobs at a build, as lobes (their sizes twice their radii)
-byte chest_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes) {
+byte chest_lobes(part_shape shape, float2 build, byte3* centres, byte3* sizes, byte capacity) {
+    if (!part_lobes_fit("chest", chest_blobs_count, capacity)) {
+        return 0;
+    }
     chest_blob blobs[chest_blobs_count];
     get_chest_blobs(shape.nsize, build, blobs);
     for (byte i = 0; i < chest_blobs_count; i++) {
@@ -113,7 +120,7 @@ entity spawn_blueprint_chest(ecs* world, entity realm, part_shape shape, byte de
     byte3 centres[chest_blobs_count], sizes[chest_blobs_count];
     entity shapes[chest_blobs_count];
     const char* names[] = { "belly", "ribs", "yoke", "waist" };
-    chest_lobes(shape, build, centres, sizes);
+    chest_lobes(shape, build, centres, sizes, chest_blobs_count);
     for (byte i = 0; i < chest_blobs_count; i++) {
         shapes[i] = child_named(world, realm, zox_id(Shape3), names[i]);
     }

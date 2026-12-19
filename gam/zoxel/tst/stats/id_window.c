@@ -4,12 +4,42 @@
 //  - it opens without a flash (zox_frames_flash): its mug shot's camera drew onto the screen till its texture was
 //    linked, its grey clear at the bottom left and the view blanked, its first two frames (vulkan; gl drew nowhere)
 //  - saves tst/id_window.bmp to look at, its opening frames too if they flashed
+//  - narrowed by its right handle, it's scaled to fit (ScaleToFit): its mug shot (its texture its size) and its text's
+//    font smaller (tst/id_window_resized.bmp)
 //  - run: bash bsh/tst.sh id_window
 byte zox_tst_id_stage = 0;
 double zox_tst_id_time = 0;
 entity zox_tst_id_window = 0;
 char zox_tst_id_before[256];
 char zox_tst_id_after[256];
+entity zox_tst_id_mug = 0, zox_tst_id_handle = 0;
+int zox_tst_id_mug_before = 0, zox_tst_id_width = 0;
+byte zox_tst_id_shrunk = 0;
+
+// its lines' glyphs respawned at its font, uploaded (a new font respawns them: text_fit_system)
+static byte zox_tst_id_glyphs_shown(ecs* world, entity lines) {
+    int count = 0;
+    iter it = zox_children(world, lines);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity glyph = it.entities[i];
+            if (zox_has(glyph, Glyph)) {
+                if (zox_getv(glyph, LayoutSize).y != zox_getv(lines, TextFontSize) || !zox_getv(glyph, TextureGPULink)) {
+                    zox_children_end(it);
+                    return 0;
+                }
+                count++;
+            }
+        }
+    }
+    return count > 0;
+}
+
+// its lines, the text on its body
+static entity zox_tst_id_lines(ecs* world) {
+    const entity body = zox_get_child_by_id(world, zox_tst_id_window, zox_id(WindowBody));
+    return body ? zox_get_child_by_id(world, body, zox_id(TextData)) : 0;
+}
 
 static byte zox_tst_id_mesh_ready(ecs* world, entity character) {
     const entity skeleton = get_skeleton(world, character);
@@ -73,6 +103,45 @@ byte zox_tst_id_window_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_id_stage == 2) {
+        int count;
+        zox_tst_id_handle = zox_tst_window_resize_handle(world, zox_tst_id_window, (float2) { 1, 0.5f }, &count);
+        zox_tst_id_mug = zox_get_child_by_id_recursive(world, zox_tst_id_window, zox_id(RenderTexture));
+        if (zox_screenshot_request[0] || !zox_tst_id_handle || !zox_tst_id_mug) {
+            return 0;
+        }
+        // narrowed by a third
+        zox_tst_id_mug_before = zox_getv(zox_tst_id_mug, LayoutSize).x;
+        zox_tst_id_width = zox_getv(zox_tst_id_window, LayoutSize).x;
+        zox_setv(zox_tst_id_handle, DraggingDelta, ((int2) { -zox_tst_id_width / 3, 0 }));
+        zox_setv(zox_tst_id_handle, DraggableState, 1);
+        zox_tst_id_stage = 3;
+        return 0;
+    }
+    if (zox_tst_id_stage == 3) {
+        zox_tst_waiting = "the id window narrowed";
+        if (zox_getv(zox_tst_id_window, LayoutSize).x == zox_tst_id_width) {
+            return 0;
+        }
+        zox_setv(zox_tst_id_handle, DraggableState, 0);
+        zox_setv(zox_tst_id_handle, DraggingDelta, int2_zero);
+        zox_tst_id_stage = 4;
+        return 0;
+    }
+    if (zox_tst_id_stage == 4) {
+        zox_tst_waiting = "its mug shot and text scaled to fit, its texture resized";
+        const entity lines = zox_tst_id_lines(world);
+        const int2 mug = zox_getv(zox_tst_id_mug, LayoutSize);
+        if (mug.x >= zox_tst_id_mug_before || !int2_equals(zox_getv(zox_tst_id_mug, TextureSize), mug) || !lines ||
+            !zox_has(lines, PanFontSize) || zox_getv(lines, TextFontSize) >= zox_getv(lines, PanFontSize).x ||
+            !zox_tst_id_glyphs_shown(world, lines)) {
+            return 0;
+        }
+        zox_tst_id_shrunk = 1;
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("id_window_resized.bmp"));
+        zox_tst_id_stage = 5;
+        return 0;
+    }
+    if (zox_tst_id_stage == 5) {
         if (zox_screenshot_request[0]) {
             return 0;
         }
@@ -81,7 +150,7 @@ byte zox_tst_id_window_ready(ecs* world) {
         const entity race = zox_new();
         set_ZoxName(world, race, "Elf");
         zox_link(world, character, RaceLink, race);
-        zox_tst_id_stage = 3;
+        zox_tst_id_stage = 6;
         return 0;
     }
     const entity character = zox_tst_player_character(world);
@@ -100,5 +169,6 @@ void zox_tst_id_window_check(ecs* world) {
     zox_tst_check(strstr(zox_tst_id_before, "name ") == zox_tst_id_before && !strstr(zox_tst_id_before, "name none") && strstr(zox_tst_id_before, "\nlevel "), "it doesn't start with its name (from its seed) and level [%s]", zox_tst_id_before);
     zox_tst_check(strstr(zox_tst_id_before, "race none") && strstr(zox_tst_id_before, "class none") &&
         strstr(zox_tst_id_before, "job none") && strstr(zox_tst_id_before, "clan none"), "unmade data doesn't read none");
+    zox_tst_check(zox_tst_id_shrunk, "narrowed, its mug shot and text didn't shrink");
     zox_tst_check(strstr(zox_tst_id_after, "race Elf") != NULL, "a linked race reads [%s], not its name", zox_tst_id_after);
 }

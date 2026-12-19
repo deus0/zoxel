@@ -8,7 +8,7 @@ entity spawn_blueprint_head_in_realm(
 {
     entity e = spawn_node_model_colors(world, skin_color, 1);
     // a person's head (y up, the face to +z): a tall cranium, a narrower jaw lower and forward, a neck under them
-    //  - the neck: from the bottom up into the jaw, a little back (tst model_shapes checks it)
+    //  - the neck: from the bottom up into the jaw, a little back (tst realm_models checks it)
     const byte3 cranium_centre = { nsize.x / 2, (31 * nsize.y) / 50, (12 * nsize.z) / 25 };
     const byte3 cranium_size = { (4 * nsize.x) / 5, (18 * nsize.y) / 25, (21 * nsize.z) / 25 };
     const byte3 jaw_centre = { nsize.x / 2, (21 * nsize.y) / 50, (11 * nsize.z) / 20 };

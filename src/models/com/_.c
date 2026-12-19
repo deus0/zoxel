@@ -44,11 +44,11 @@ zox_tag(ModelRubbleNode);       // piles of small stones on the floor, chips aro
 zox_tag(ModelGrowthRingsNode);  // rings about the y axis, light wood and a dark line by turns, wavering (wood's ends)
 zox_tag(ModelBarkNode);         // bark shades added, a shell on the 4 sides of plates and vertical grooves (wood)
 zox_tag(ModelStrataNode);       // bands across the cube a shade lighter or darker (rock, earth)
-zox_tag(ModelPebblesNode);      // Count stones, a greyed lighter colour added, darker rims (ShadeSecondary: of SecondaryColor)
+zox_tag(ModelPebblesNode);      // Count stones (its vox's VoxPebbles over it), a greyed lighter colour added, darker rims (ShadeSecondary: of SecondaryColor)
 zox_tag(ModelRootsNode);        // Count thin dark roots down from the top (dirt under grass)
 zox_tag(ModelSunNode);          // lit from above: the top lighter, the bottom darker, under air lighter
 zox_tag(ModelGrainNode);        // each voxel a shade up or down at random (fine grain)
-zox_tag(ModelVeinsNode);        // veins of the latest shades wandering over the faces, more, longer, glinting for a rarer
+zox_tag(ModelVeinsNode);        // veins of the latest shades wandering over the faces (Count, else 6), more, longer, glinting for a rarer
                                 //  vox (rarity_level: an ore's)
 zox_tag(ShadeSorted);           // a shades node: its shades darkest first, all of them in its range
 zox_tag(ShadeSecondary);        // a shades node: of the vox's SecondaryColor (a grass block's soil)
@@ -122,6 +122,7 @@ zoxc_byte(VoxUniqueColors);
 zoxc_int(RubbleCount);
 zoxc_byte(VRegions);
 zoxc_float(VoxColorRange);
+zoxc_byte(VoxPebbles);          // its pebbles node's stones, over the node's Count (snow's 0: none in its sand's graph)
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
 zox_tag(SettingBlockRes);
@@ -220,4 +221,5 @@ void zox_components_models(ecs* world) {
     zoxd_byte(VRegions);
     zoxd_int(RubbleCount);
     zoxd_float(VoxColorRange);
+    zoxd_byte(VoxPebbles);
 }

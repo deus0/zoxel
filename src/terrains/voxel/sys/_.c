@@ -16,7 +16,7 @@
 void zox_systems_terrain(ecs *world) {
     // flowing water (water_flow.c): main thread, it writes other chunks' queues and its terrain's flows
     //  - in zoxp_render with the other main thread systems: in zoxp_update, after multi threaded ones, it added two
-    //    merges (tst pipeline_syncs); still before zoxp_pre_end clears VoxelNodePostDirty, its edits apply next frame
+    //    merges (tst pipeline_syncs); still before zoxp_cleanup clears VoxelNodePostDirty, its edits apply next frame
     zox_system_1(
         water_flow_edits_system,
         zoxp_render,

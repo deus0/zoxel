@@ -15,6 +15,7 @@ entity spawn_prefab_cube(ecs *world) {
     zox_setv(e, MeshIndicies, 0);
     zox_setv(e, MeshVertices, 0);
     zox_set(e, MeshGPULink, { { 0, 0 } });
+    zox_setv(e, MeshRenderCount, 0);    // drawn once uploaded (mesh_update_system sets it)
     prefab_set_mesh_indicies(
         world,
         e,

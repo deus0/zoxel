@@ -75,7 +75,6 @@
 - buttons named as a gamepad's (A B X Y, LB RB grips, LT RT triggers, menu as start)
 - the left menu button pauses and resumes (the pause menu); Y opens and closes the game menus (inventory, stats...)
 - debug hands with no body (the main menu, other menus, the roam): a gizmo at each tracked device, all the time there,
-  hidden once there's a body; a controller drawn as a controller (its handle and ring), a hand as a hand (its palm and
-  five fingers of two segments, posed as tracked: XrFingers now, a hand device's joints once hands are their own); not
-  the ghost avatar
+  hidden once there's a body; a controller drawn as a controller (its handle and ring), a hand as a hand (its joints'
+  bones as lines, the wrist to each finger's tip and across the knuckles, posed as tracked); not the ghost avatar
 - a controller untracked (asleep, put down, lost): its arm rests at the body's side until it's tracked again

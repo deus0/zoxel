@@ -25,6 +25,10 @@ A block with a model of its own (grass, a bed, a door) is drawn by an entity, no
   (`block_vox_lights_system`, `relight_block_voxes`, its neighbours' too)
 - Gone once its chunk drops below full detail (`vodes_despawn_system`), or its voxel turns to air
   (`vodes_remove_system`); nothing on it is saved
+- Faded in as it spawns (`MeshFade`, rendering's `mesh_fade_system`); streamed out it lets go of its voxel at once
+  and fades out under its chunk, deleted once hidden (`vode_fade_out`: `MeshFadeOut`, `DestroyInTime`). Loaded again
+  first, the same one is linked again and fades back in from where it was (`vode_fade_back`); its chunk deleted (a
+  teleport) takes it at once
 - The test level has none (`zox_tst_level_vodes`), the debug setting No Vodes turns them off
 
 ## Chests
@@ -162,6 +166,7 @@ lines fall away: set in gam/zoxel/blocks/ins), `BlockInvinsible`.
 | `vox_crack` | walks wrap edges, frames only add, widening covers it by the last, crumble, popping (no world) |
 | `texture_crack` | the textured faces: cracks bleed round edges, every pixel black on the last (no world) |
 | `block_break` | breaking blocks across a chunk seam, the faces left |
+| `vode_fade_out` | a block vox streamed out fades out let go of its voxel, turns back loaded again mid fade, is deleted once hidden, and goes at once with its chunk |
 | `chest_mask` | the chest's body and lid split its whole exactly at the lid's line, the latch's top on the lid (a lid cut low fails) |
 | `chest_lid` | its lid's hinge fixed as it swings, each way at two scales; shut at rest, open its front up and back (a lid off its pose fails) |
 | `chest_loot` | 256 chests: the same block the same loot, in its ranges, every kind; other blocks and realms other loot |

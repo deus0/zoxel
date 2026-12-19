@@ -23,6 +23,8 @@ zoxc_float(SettingFloat);
 zoxc_float2(SettingFloatBounds);
 zox_tag(SettingLink);
 zox_tag(SettingPrefabLink);
+// shown under another, a toggle (its group): the options menu lists it in the toggle's group, shown while it's on
+zox_tag(SettingGroupLink);
 zoxc_byte(LoadSettings);
 #define zox_load_settings_start 1
 #define zox_load_settings_spawn 2
@@ -52,5 +54,6 @@ void zox_components_settings(ecs* world) {
     zoxd_float2(SettingFloatBounds);
     zoxd_nf_link(SettingLink);
     zoxd_nf_link(SettingPrefabLink);
+    zoxd_nf_link(SettingGroupLink);
     zoxd_byte(LoadSettings);
 }

@@ -1,8 +1,8 @@
 // XR hands: the player's arms reach for their controllers, with ik (bones/ik), so the body's hands are the
 //  player's own
 //  - each controller's tracked pose (this frame's, zoxp_inputs_extract), on the body where it is after physics
-//    (zoxp_trails, xr_body_frame_get), is its shoulder's IKTarget, full weight, written in place so the solve
-//    (zoxp_layouts) reads it the same frame: the hand stays on the controller as the body walks
+//    (zoxp_follow, xr_body_frame_get), is its shoulder's IKTarget, full weight, written in place so the solve
+//    (zoxp_locals) reads it the same frame: the hand stays on the controller as the body walks
 //  - the hand turns as the controller does (IKTargetRotation), the body's hand matches the real one
 //  - the character is as tall as the player, its arms as long (xr_hands_height)
 //  - its fingers curl as the player's (XrFingers, or the script's: the control pipe's fingers), hand_bone_curl
@@ -161,8 +161,8 @@ byte xr_hand_axes(ecs* world, entity hand_bone, byte right, float3* fingers, flo
 }
 
 // multi threaded, the xr camera its one entity (one worker runs it): it writes only the shoulders' ik targets and
-//  weights, read after the barrier by arm_ik_system (zoxp_layouts); it reads the spine's lean and shift (written in
-//  zoxp_update) and the bones' world transforms (the hierarchy's, later): none written in zoxp_trails
+//  weights, read after the barrier by arm_ik_system (zoxp_locals); it reads the spine's lean and shift (written in
+//  zoxp_update) and the bones' world transforms (the hierarchy's, later): none written in zoxp_follow
 void xr_hands_ik_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -200,8 +200,8 @@ void xr_hands_ik_system(iter* it) {
 } zoxd_system(xr_hands_ik_system);
 
 void zox_systems_xr_hands(ecs* world) {
-    // after physics moved the body, before the arms' ik (zoxp_layouts)
-    zox_system(xr_hands_ik_system, zoxp_trails, [none] cameras.XrCamera);
+    // after physics moved the body, before the arms' ik (zoxp_locals)
+    zox_system(xr_hands_ik_system, zoxp_follow, [none] cameras.XrCamera);
     zox_set_enabled_id(ecs_id(xr_hands_ik_system), 0);
 }
 

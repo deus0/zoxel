@@ -62,6 +62,7 @@ static inline entity spawn_blueprint_paint(ecs* world, byte3 corner, byte3 size)
 //    arm's from the shoulder's tip, drop: how far the tube hangs below the shoulder
 //  - trim: a hem, a collar round the neck, cuffs, buttons down its front (+z)
 //  - its voxels start at 0: a body centres a part by its size, and copies its voxels from 0 (build_body_parts)
+//  - builds: the game's body builds its chest is made in (part_builds_spawn's), the first the one it's fitted to
 entity spawn_blueprint_shirt(
     ecs* world,
     byte3 chest_nsize,
@@ -75,10 +76,12 @@ entity spawn_blueprint_shirt(
     byte arm_x,
     byte arm_width,
     byte drop,
-    byte ripped)
+    byte ripped,
+    const float2* builds,
+    byte builds_count)
 {
     byte3 corners[chest_blobs_count], sizes[chest_blobs_count];
-    chest_fit_boxes(chest_nsize, corners, sizes);   // every build's, stretched with the body's
+    chest_fit_boxes(chest_nsize, builds, builds_count, corners, sizes);   // every build's, stretched with the body's
     byte3 extent = byte3_zero;      // the chest's voxels' bounds, the shirt's (less its sleeves)
     for (byte i = 0; i < chest_blobs_count; i++) {
         // the margin round each, the shirt's own corner at 0 (offset by the sleeves on x)

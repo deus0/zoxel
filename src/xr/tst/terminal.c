@@ -1,5 +1,5 @@
-// tst: xr_terminal, in a game on the simulator (3D huds) backquote opens the terminal as a 3D window ahead of the head,
-//  /toggle face-view submitted by Enter turns the face view on (render_face_view), backquote again hides it
+// tst: xr_terminal, in play on the huds fixture (3D huds) backquote opens the terminal as a 3D window ahead of the
+//  head, /toggle face-view submitted by Enter turns the face view on (render_face_view), backquote again hides it
 //  - run: bash bsh/tst.sh xr_terminal
 int zox_tst_xr_terminal_step = 0;
 entity zox_tst_xr_terminal_key = 0;
@@ -21,8 +21,7 @@ static entity zox_tst_xr_terminal_setting(ecs* world) {
 }
 
 byte zox_tst_xr_terminal_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (!zox_tst_xr_huds_ready(world)) {
         return 0;
     }
     const entity canvas = zox_get_link(world, zox_players[0], CanvasLink);
@@ -90,5 +89,5 @@ void zox_tst_xr_terminal_check(ecs* world) {
 
 void zox_tsts_xr_terminal(ecs* world) {
     zox_tst_add("xr_terminal", zox_tst_xr_terminal_ready, zox_tst_xr_terminal_check, 120);
-    zox_tst_set_setup("xr_terminal", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_terminal", zox_tst_xr_stick_setup, 1);
 }

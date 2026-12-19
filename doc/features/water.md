@@ -70,8 +70,8 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
 ## Flowing
 
 - Levels, Minecraft style: `water` (BlockWater) is a source, `BlockWaterLevel` 8, it never moves (the sea, lakes,
-  placed water). Flowing water is a block a level, `water 7` to `water 1` (BlockWaterFlowing, gam/zoxel/sys/
-  blocks.c, after water so the blocks before keep their indices): no texture of their own (the see through mesh
+  placed water). Flowing water is a block a level, `water 7` to `water 1` (BlockWaterFlowing, gam/zoxel/
+  blocks/ins/water.c, after water so the blocks before keep their indices): no texture of their own (the see through mesh
   binds the first liquid's, water's), no items, they drop nothing.
 - `WaterLevels` (terrain/fun/water.c): a realm's water voxels by level and levels by voxel; `voxel_is_water`.
   Swimming, the splash and the view under water take any level (`terrain_water_at`: a flowing block only up to

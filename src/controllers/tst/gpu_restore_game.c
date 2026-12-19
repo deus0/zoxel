@@ -4,10 +4,14 @@
 //  - restored, no new opengl errors over the next frames (ones from before are left to their own bug)
 //  - run: bash bsh/tst.sh gpu_restore_game
 //  - frames, not seconds: a system that makes gpu objects (dirty meshes, textures) does so within a frame or two
-//  - drawn again: as many meshes draw (MeshRenderCount) after as before, within 600 frames (they mesh again over
+//  - drawn again: every mesh drawing before (MeshRenderCount) draws again, within 600 frames (they mesh again over
 //    frames, gpu meshes from their grids), and the picture's average colour back near the one before (gpu_restore's
 //    compare: the sky where the terrain was changes it); the terrain stayed gone after a vulkan restore on android
 //    (2026-11-21), its gpu meshes kept their old counts
+//  - the same meshes, not as many: restored, other meshes counted first, so the count was back while near chunks
+//    still waited to mesh (vulkan's after picture shot without them), and the arm never came back on either backend
+//    (rendering3's restore uploaded its empty cpu weights over its gpu mesh, 2026-12-19), the picture's change in
+//    bounds
 //  - the hud hidden for the terrain comparison (nohud; its gpu objects are still counted): toasts and auto-hiding bars
 //    changed the picture with game time stopped (updating_time, a restore starts it again), not because of the restore
 #define zox_tst_grg_stage_frames 10
@@ -17,6 +21,8 @@ int zox_tst_grg_before[zox_tst_gr_kinds], zox_tst_grg_disposed[zox_tst_gr_kinds]
 int zox_tst_grg_made[zox_tst_gr_kinds];     // the most made while disposed, over its frames
 int zox_tst_grg_errors = 0, zox_tst_grg_errors_before = 0;    // opengl errors seen (zox_gpu_error_bits)
 int zox_tst_grg_drawing_before = 0, zox_tst_grg_drawing_after = 0;
+entity_array_d* zox_tst_grg_drawn = NULL;  // the meshes drawing before
+int zox_tst_grg_undrawn = 0;    // of them, not drawing again by the after picture
 byte zox_tst_grg_shot = 0;      // a screenshot asked for (before, then after)
 float zox_tst_grg_changed = 0;  // the average colour's change (0 to 765)
 
@@ -41,13 +47,25 @@ static inline void zox_tst_grg_link_census(ecs* world, const char* phase) {
         phase, commands, grids, tilemaps, bones, ubos);
 }
 
-// meshes with something to draw
-int zox_tst_grg_drawing(ecs* world) {
+// meshes drawing (something to draw, not Disabled: a hidden lod's or skeleton's cached mesh), kept in drawn if given
+int zox_tst_grg_drawing(ecs* world, entity_array_d* drawn) {
     int count = 0;
     zox_each_begin(MeshRenderCount);
         zox_each_o(MeshRenderCount, render_count);
-        if (render_count->value) count++;
+        if (!render_count->value || zox_has(e, Disabled)) continue;
+        count++;
+        if (drawn) entity_array_d_add(drawn, e);
     zox_each_end();
+    return count;
+}
+
+// of the meshes drawing before, ones still not drawing
+int zox_tst_grg_undrawn_count(ecs* world) {
+    int count = 0;
+    for (size_t i = 0; i < zox_tst_grg_drawn->size; i++) {
+        const entity e = zox_tst_grg_drawn->data[i];
+        count += zox_valid(e) && zox_has(e, MeshRenderCount) && !zox_getv(e, MeshRenderCount);
+    }
     return count;
 }
 
@@ -98,7 +116,8 @@ byte zox_tst_gpu_restore_game_ready(ecs* world) {
         zox_tst_grg_shot = 0;
         // in one frame: nothing else makes or lets go of anything between
         zox_tst_gr_live(zox_tst_grg_before);
-        zox_tst_grg_drawing_before = zox_tst_grg_drawing(world);
+        zox_tst_grg_drawn = create_entity_array_d(initial_dynamic_array_size);
+        zox_tst_grg_drawing_before = zox_tst_grg_drawing(world, zox_tst_grg_drawn);
         zox_tst_grg_link_census(world, "before");
         opengl_dispose_resources(world);
         zox_tst_gr_live(zox_tst_grg_disposed);
@@ -144,10 +163,13 @@ byte zox_tst_gpu_restore_game_ready(ecs* world) {
     }
     zox_tst_waiting = "meshes drawn again";
     if (!zox_tst_grg_shot) {
-        zox_tst_grg_drawing_after = zox_tst_grg_drawing(world);
-        if (zox_tst_grg_drawing_after < zox_tst_grg_drawing_before && zox_tst_grg_frames < 600) {
+        zox_tst_grg_drawing_after = zox_tst_grg_drawing(world, NULL);
+        zox_tst_grg_undrawn = zox_tst_grg_undrawn_count(world);
+        if (zox_tst_grg_undrawn && zox_tst_grg_frames < 600) {
             return 0;
         }
+        dispose_entity_array_d(zox_tst_grg_drawn);
+        zox_tst_grg_drawn = NULL;
         zox_tst_gr_screenshot("gpu_restore_game_b.bmp");
         zox_tst_grg_shot = 1;
     }
@@ -175,6 +197,7 @@ void zox_tst_gpu_restore_game_check(ecs* world) {
     zox_log("[tst] [metric] meshes drawing: [%i] before, [%i] restored", zox_tst_grg_drawing_before, zox_tst_grg_drawing_after);
     zox_tst_check(zox_tst_grg_drawing_after >= zox_tst_grg_drawing_before * 9 / 10, "restored, [%i] meshes drawing, [%i] before",
         zox_tst_grg_drawing_after, zox_tst_grg_drawing_before);
+    zox_tst_check(!zox_tst_grg_undrawn, "restored, [%i] meshes drawing before not drawing after 600 frames", zox_tst_grg_undrawn);
     zox_log("[tst] [metric] the picture's average colour changed [%.1f] by the restore", zox_tst_grg_changed);
     zox_tst_check(zox_tst_grg_changed <= 5,
         "restored, the settled picture's average colour changed [%.1f]", zox_tst_grg_changed);

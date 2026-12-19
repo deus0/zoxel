@@ -23,15 +23,16 @@ static void taskbar_close_others(ecs* world, entity frame, entity player) {
     if (!zox_huds3D || zox_getv(frame, ActiveState) || taskbar_window_hud(world, zox_getv(frame, TaskbarWindowID))) {
         return;
     }
-    entity frames[zox_children_capacity];
-    const uint count = zox_get_children(world, zox_get_parent(world, frame), frames, zox_children_capacity);
-    for (uint i = 0; i < count; i++) {
-        const entity other = frames[i];
+    // collected first: toggling one changes its siblings
+    entity_array_d* frames = zox_children_collect(world, zox_get_parent(world, frame), zox_id(TaskbarWindowID));
+    for (size_t i = 0; i < frames->size; i++) {
+        const entity other = frames->data[i];
         if (other != frame && zox_has(other, TaskbarWindowID) && zox_has(other, ActiveState) &&
             zox_getv(other, ActiveState) && !taskbar_window_hud(world, zox_getv(other, TaskbarWindowID))) {
             taskbar_frame_toggle(world, other, player);
         }
     }
+    dispose_entity_array_d(frames);
 }
 
 // toggles a taskbar frame's ui for the player, returns it if opened

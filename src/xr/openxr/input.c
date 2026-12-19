@@ -128,6 +128,69 @@ static int xr_path(const char* name, XrPath* path) {
     return xr_check_result(xrStringToPath(xr_instance, name, path), name);
 }
 
+// hand tracking (XR_EXT_hand_tracking, optional): a tracker a hand, its joints located each frame (xr_get_joints)
+static XrHandTrackerEXT xr_hand_trackers[2] = { XR_NULL_HANDLE, XR_NULL_HANDLE };
+static PFN_xrLocateHandJointsEXT xr_locate_hand_joints = NULL;
+static PFN_xrDestroyHandTrackerEXT xr_destroy_hand_tracker = NULL;
+
+static void xr_hand_trackers_begin() {
+    PFN_xrCreateHandTrackerEXT create = NULL;
+    if (!xr_hand_tracking ||
+        xrGetInstanceProcAddr(xr_instance, "xrCreateHandTrackerEXT", (PFN_xrVoidFunction*) &create) != XR_SUCCESS ||
+        xrGetInstanceProcAddr(xr_instance, "xrLocateHandJointsEXT", (PFN_xrVoidFunction*) &xr_locate_hand_joints) != XR_SUCCESS ||
+        xrGetInstanceProcAddr(xr_instance, "xrDestroyHandTrackerEXT", (PFN_xrVoidFunction*) &xr_destroy_hand_tracker) != XR_SUCCESS ||
+        !create || !xr_locate_hand_joints || !xr_destroy_hand_tracker) {
+        return;
+    }
+    for (int i = 0; i < 2; i++) {
+        const XrHandTrackerCreateInfoEXT info = {
+            .type = XR_TYPE_HAND_TRACKER_CREATE_INFO_EXT,
+            .hand = i ? XR_HAND_RIGHT_EXT : XR_HAND_LEFT_EXT,
+            .handJointSet = XR_HAND_JOINT_SET_DEFAULT_EXT,
+        };
+        if (!xr_check_result(create(xr_session, &info, &xr_hand_trackers[i]), "xrCreateHandTrackerEXT")) {
+            xr_hand_trackers[i] = XR_NULL_HANDLE;
+        }
+    }
+    zox_log("[XR] hand tracking ready");
+}
+
+static void xr_hand_trackers_end() {
+    for (int i = 0; i < 2; i++) {
+        if (xr_hand_trackers[i] != XR_NULL_HANDLE) {
+            xr_destroy_hand_tracker(xr_hand_trackers[i]);
+            xr_hand_trackers[i] = XR_NULL_HANDLE;
+        }
+    }
+}
+
+// a hand's joints (XR_HAND_JOINT_COUNT_EXT, OpenXR's order) in the tracking space at a time: whether it's tracked
+//  (active, each joint's position valid)
+static int xr_get_joints(int hand, XrTime time, XrHandJointLocationEXT* joints) {
+    if (xr_hand_trackers[hand] == XR_NULL_HANDLE) {
+        return 0;
+    }
+    const XrHandJointsLocateInfoEXT info = {
+        .type = XR_TYPE_HAND_JOINTS_LOCATE_INFO_EXT,
+        .baseSpace = space,
+        .time = time,
+    };
+    XrHandJointLocationsEXT locations = {
+        .type = XR_TYPE_HAND_JOINT_LOCATIONS_EXT,
+        .jointCount = XR_HAND_JOINT_COUNT_EXT,
+        .jointLocations = joints,
+    };
+    if (!XR_SUCCEEDED(xr_locate_hand_joints(xr_hand_trackers[hand], &info, &locations)) || !locations.isActive) {
+        return 0;
+    }
+    for (int i = 0; i < XR_HAND_JOINT_COUNT_EXT; i++) {
+        if (!(joints[i].locationFlags & XR_SPACE_LOCATION_POSITION_VALID_BIT)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static int xr_input_init(void) {
     XrResult result;
     result = xrStringToPath(
@@ -363,6 +426,7 @@ static int xr_input_init(void) {
         return 0;
     }
     zox_log("[XR] Controller actions ready");
+    xr_hand_trackers_begin();
     return 1;
 }
 

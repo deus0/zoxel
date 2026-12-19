@@ -2,7 +2,7 @@
 
 - [3D UIs: layers and depth](#3d-uis-layers-and-depth): how 3D canvases draw against the world and each other
 - [2D and 3D from the same code](#2d-and-3d-from-the-same-code): 3D windows, prefab twins, the deferred spawn gotcha
-- [3D lists and scrolling](#3d-lists-and-scrolling)
+- [3D lists and scrolling](#3d-lists-and-scrolling), [toggle groups](#toggle-groups): a toggle's panel shown while on
 - [The navigator](#the-navigator-lt-and-rt-through-the-taskbar): LT and RT through the taskbar, every navigator alike
 - [Grids](#grids), [tooltips in 3D](#tooltips-in-3d), [render textures in 3D](#render-textures-in-3d)
 - [Pixel edges and resizing](#pixel-edges-and-resizing): odd sizes, keeping an edge, a resize drawn the frame it happens
@@ -123,6 +123,21 @@ follows (list3's own) is history, kept for its learnings: the list systems, scro
 - 3D lists are `Window`s without `WindowLayer`: the 2D window stack (`canvas_stack_system`) skips them (it crashed
   reading one when a 2D window opened over a 3D list).
 
+# Toggle groups
+
+A toggle and the rows under it (its panel), shown while it's on (elements2/fun/toggle_group.c; the options menu's
+Post Processing and its effects):
+- the toggle is the group (`ToggleGroup`), its panel links (`ToggleGroupLinks`, any entities in its list: toggles,
+  sliders, buttons), no array: `toggle_group_add(world, toggle, row)` links and indents a row (`ListIndent`)
+- clicked (`ActiveStateDirty`), `toggle_group_event` shows or hides them (`toggle_group_show`): a hidden row is
+  `ListHidden` and Invisible, its gap closed; a group in a group shows while both are on
+- its list lays out again: a `ListFit` list fits the rows shown (`ListResizesParent`: its window shrinks or grows, as
+  the stat bars'); a scrolling one (a window list, a tab) counts only shown rows in `ListStart`, `ListVisible`, its
+  scrollbar and `scroll_list_to_child` (`get_list_shown_count`, `get_list_shown_index`, `list_rows_render`); the
+  navigator passes hidden rows over
+- tests: `toggle_group` (a fitting window: off its rows hide and it shrinks, on they're back), `options_tabs` (the
+  Video tab's group clicked off and on, tst/options_video.bmp and options_video_off.bmp)
+
 # The navigator: LT and RT through the taskbar
 
 - huds/sys/navigator.c: paused, LT and RT step through the taskbar's uis one at a
@@ -225,13 +240,13 @@ whole pixels too, so they never land half way across one and get rounded either 
 - **Resizing keeps an edge on its pixel**: `layout_resized_centre(position, size, resized, sign, anchor)` is the new
   centre with the low (sign 1) or high (-1) edge where it was. A window's resize handles use it (elements2
   element_drag_system), and so does a window grown to fit its rows (windows `window_grown_keeps_side`).
-- **A resize is drawn the frame it happens.** The mesh is rebuilt in `zoxp_layouts` on `LayoutSizeDirty`
+- **A resize is drawn the frame it happens.** The mesh is rebuilt in `zoxp_locals` on `LayoutSizeDirty`
   (`layout_mesh_update_system`), the same frame its position is laid out, and rendering2 uploads 2D meshes in
   `zoxp_render` before the cameras draw, writing `MeshRenderCount` in place (a deferred set there landed after the
   draw: a new element showed a frame late). It used to be rebuilt on `LayoutSizeUpdate` the frame after and uploaded the
   one after that: a resized window was drawn with its new centre and a size two frames old, its kept edge off by half
   the change, and dragged by a mouse it wobbled.
-- `LayoutSizeDirty` must be added by `zoxp_update` (all its producers are): one added after `zoxp_layouts` becomes
+- `LayoutSizeDirty` must be added by `zoxp_update` (all its producers are): one added after `zoxp_locals` becomes
   `LayoutSizeUpdate` at `zoxp_remove` and its mesh isn't rebuilt.
 - tst `window_resize_frames` reads back every frame while each side is dragged a pixel a frame, and finds the edges in
   the pixels: the kept edge never moves, the dragged one moves a pixel a frame (`zox_tst_save_frames=1` saves them).

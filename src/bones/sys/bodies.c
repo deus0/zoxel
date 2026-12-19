@@ -11,7 +11,7 @@
 //    its box (physics3_box_inertia)
 //  - limp (Limp: dead, playing dead): no muscles, gravity turns each bone about its joint (its middle a weight on
 //    it), its spin dragged, within its limits, held up by the ground under its body (bone_limp_step)
-//  - zoxp_bodies: after every pose writer (zoxp_layouts' ik), before the hierarchy places them
+//  - zoxp_bodies: after every pose writer (zoxp_locals' ik), before the hierarchy places them
 #define bone_density 1000.0f    // kg a cubic metre: bodies are about water's
 
 // voxels each bone's part has: the body's BoneNode (each voxel's entry + 1) to its entries' bones (CombineBones), a

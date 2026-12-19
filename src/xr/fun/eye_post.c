@@ -40,7 +40,7 @@ static inline entity xr_eye_fade(ecs* world) {
 }
 
 static inline float xr_eye_vignette(ecs* world) {
-    return zox_valid(xr_camera) && zox_has(xr_camera, CameraVignette) ? zox_getv(xr_camera, CameraVignette) : 0;
+    return zox_vignette && zox_valid(xr_camera) && zox_has(xr_camera, CameraVignette) ? zox_getv(xr_camera, CameraVignette) : 0;
 }
 
 static inline float xr_eye_tint(ecs* world) {

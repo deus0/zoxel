@@ -6,7 +6,8 @@
 #     endpoint badges), meta.json (counts, when, which commit), summary.md (markdown for the run's page)
 #   zox_tst_report_shards=<n>: the native and XR shards expected, fewer files fails the report
 #   zox_tst_report_modules=<n>: isolated module suites expected (default: every module); results named <module>/<test>
-#   web and android runners write results_web.tsv / results_android.tsv, reported as web/<test> and android/<test>
+#   web and android runners write results_web.tsv / results_android.tsv, reported as web/<test> and android/<test>,
+#     the vulkan suite (tst.sh --vulkan-suite) results_vulkan.tsv as vulkan/<test>
 #   zox_tst_report_sha, zox_tst_report_url: the commit and run, put in meta.json and the summary
 # exit code 0 when every test passed and no shard is missing
 set -euo pipefail
@@ -31,7 +32,7 @@ module_files=("${in}"/results_module_*.tsv)
             module="${name#results_module_}"
             module="${module%.tsv}"
             awk -F'\t' -v OFS='\t' -v module="$module" 'NF >= 3 { $1 = module "/" $1; print }' "$file"
-        elif [[ $name == results_web.tsv || $name == results_android.tsv ]]; then
+        elif [[ $name == results_web.tsv || $name == results_android.tsv || $name == results_vulkan.tsv ]]; then
             platform="${name#results_}"
             platform="${platform%.tsv}"
             awk -F'\t' -v OFS='\t' -v platform="$platform" 'NF >= 3 { $1 = platform "/" $1; print }' "$file"

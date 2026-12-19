@@ -33,6 +33,12 @@ static inline float float_min(float a, float b) {
     else return b;
 }
 
+// t clamped to 0..1, eased in and out (smoothstep)
+static inline float float_smoothstep(float t) {
+    t = t < 0 ? 0 : (t > 1 ? 1 : t);
+    return t * t * (3 - 2 * t);
+}
+
 static inline float frand_range(float a, float b) {
     return a + ((float)zox_rand() / (float)RAND_MAX) * (b - a);
 }

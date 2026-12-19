@@ -1,5 +1,5 @@
 // tst: xr_hand_axes, the body's hands turned as the controllers' grips (fun/hands.c, bones/ik's hand turn)
-//  - in a game on the simulator, both hands scripted (the control pipe's `hand`, `aim`: the grip and aim both), open,
+//  - on the body fixture, both hands scripted (the control pipe's `hand`, `aim`: the grip and aim both), open,
 //    held ahead, down, sideways and rolled
 //  - each way, each hand's fingers (the wrist to the middle finger's tip, xr_hand_axes) along its grip's -y (OpenXR's
 //    grip: -z along the handle, pinky to thumb, the fingers wrapped round it)
@@ -37,8 +37,8 @@ static void zox_tst_xr_hand_axes_measure(ecs* world, byte way) {
 }
 
 byte zox_tst_xr_hand_axes_ready(ecs* world) {
-    if (zox_tst_xr_play_stage < 3) {
-        zox_tst_xr_play_ready(world);
+    if (zox_tst_xs_fixture_stage < 3) {
+        zox_tst_xs_fixture_ready(world);
         return 0;
     }
     if (!zox_valid(xr_body_character(world)) || !xr_body_head(world, xr_camera)) {
@@ -85,5 +85,5 @@ void zox_tst_xr_hand_axes_check(ecs* world) {
 
 void zox_tsts_xr_hand_axes(ecs* world) {
     zox_tst_add("xr_hand_axes", zox_tst_xr_hand_axes_ready, zox_tst_xr_hand_axes_check, 120);
-    zox_tst_set_setup("xr_hand_axes", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_setup("xr_hand_axes", zox_tst_xr_stick_setup, 1);
 }

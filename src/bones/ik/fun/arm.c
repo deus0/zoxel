@@ -35,7 +35,7 @@ static inline float3 ik_arm_rest(ecs* world, const ik_arm* arm, byte from, byte 
 
 // Where the hierarchy put a skeleton's bones (last frame) carried to where its owner is now (moved since by physics):
 //  the skeleton's world transform as its owner has it now, over the one its bones were placed under
-//  - bones' Position3D and Rotation3D are written by the hierarchy (zoxp_transform_hierarchy), after physics moved
+//  - bones' Position3D and Rotation3D are written by the hierarchy (zoxp_hierarchy), after physics moved
 //    the owner: read before it they're a frame behind a moving body (a walking body's hand trailed its target)
 typedef struct {
     float3 last_position;

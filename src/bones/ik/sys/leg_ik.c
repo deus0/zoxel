@@ -3,7 +3,7 @@
 //  - the knee bends ahead (the body's +z), the foot kept level with the body's facing (flat on the ground)
 //  - the weight blends over the walk's swing (the thigh's); at 0 the calf and foot ease back straight, the calf left
 //    and foot left to the walk while it swings the leg (it bends the knee, levels the foot crouching)
-//  - zoxp_layouts as arm_ik: after the drivers (sys/feet.c, zoxp_trails), before the hierarchy, from the bones
+//  - zoxp_locals as arm_ik: after the drivers (sys/feet.c, zoxp_follow), before the hierarchy, from the bones
 //    carried to where the body is now (skeleton_now)
 #define ik_knee_return_rate 18.0f
 

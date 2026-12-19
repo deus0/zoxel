@@ -20,7 +20,7 @@
  *
  * Deletion code doesn't need to know about links, cleanup is handled here.
  *
- * NOTE: Callbacks are queued, and called once per frame in zoxp_pre_end, outside cleanup,
+ * NOTE: Callbacks are queued, and called once per frame in zoxp_cleanup, outside cleanup,
  *  so they can add, remove and delete as normal
  * NOTE: e may be deleted by then (when the linking entity was deleted), check zox_valid
  * NOTE: target is 0 if it was deleted
@@ -116,5 +116,5 @@ void unlink_system(iter* it) {
 
 void zox_unlinks_initialize(ecs* world) {
     // in the end of frame cleanup, already multi threaded, no merges of its own
-    zox_system(unlink_system, zoxp_pre_end, 0);
+    zox_system(unlink_system, zoxp_cleanup, 0);
 }

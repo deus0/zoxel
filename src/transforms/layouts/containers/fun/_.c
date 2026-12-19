@@ -38,3 +38,29 @@ uint get_list_children_ordered(
     }
     return count;
 }
+
+// a list's shown children: those not hidden (ListHidden: a toggle group's rows while it's off), the rows it scrolls
+uint get_list_shown_count(ecs* world, entity list) {
+    uint count = 0;
+    iter it = zox_children(world, list);
+    while (zox_children_next(it)) {
+        for (int j = 0; j < it.count; j++) {
+            count += !zox_has(it.entities[j], ListHidden);
+        }
+    }
+    return count;
+}
+
+// a child's place among its list's shown children (ChildIndex order), what ListStart and ListVisible count
+int get_list_shown_index(ecs* world, entity list, entity child) {
+    const uint order = get_list_child_order(world, child);
+    int index = 0;
+    iter it = zox_children(world, list);
+    while (zox_children_next(it)) {
+        for (int j = 0; j < it.count; j++) {
+            const entity e = it.entities[j];
+            index += e != child && !zox_has(e, ListHidden) && get_list_child_order(world, e) < order;
+        }
+    }
+    return index;
+}
