@@ -11,6 +11,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
           no compute ("opengl compute is not supported"); new in 186869ebb (CI 50423356051), passed at 2f6e95304
     - [ ] [lights] a segfault in flood_light (light_flood_system, a worker thread) while the player spawns, once in
           perf_place --release (2026-12-19)
+    - [ ] [xr] xr_wall_lids on the new body fixture: "the eyes in a block, the lids [0.73], not shut" (CI 77fc8e54a)
+    - [ ] [vodes] door_rays: "open, [0] rays at the door found its neighbour, [12] nothing", likely the door's hinge move
+    - [ ] [players] player_continue_npcs: the app closed before the test finished (CI 77fc8e54a)
     - [ ] [actions] guard_pitch: looking level the hand is out of view (new in 186869ebb)
 
 ## 2. XR wrap up
