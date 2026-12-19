@@ -75,6 +75,30 @@ static inline entity zox_tst_pfp_slot_item(ecs* world, entity actionbar, entity 
     return 0;
 }
 
+// the player moved along x onto dry land, dropped from two blocks over it: dropped by its old height into a lake,
+//  its ray started in the water, never aiming at the ground (a run killed at 600s). The nearest dry column a chunk
+//  along x and to either side in z (a stream step of one chunk: further, its placed chunk's distance lagged)
+static inline void zox_tst_pfp_move(ecs* world, entity character, float x) {
+    const entity terrain = local_terrain;
+    const float scale = zox_getv(terrain, BlockScale);
+    const int length = octree_size(zox_getv(terrain, NodeDepth));
+    float3 position = zox_getv(character, Position3D);
+    // none dry (a lake's middle): a chunk on, again from there once settled
+    const float on = x + length * scale;
+    float3 best = { on, zox_tst_flyby_ground(world, terrain, on, position.z, position.y), position.z };
+    for (int i = 0; i < length * length * 2; i++) {
+        const int dz = (i / length + 1) / 2 * ((i / length) % 2 ? 1 : -1);
+        const float3 at = { x + (i % length) * scale, 0, position.z + dz * scale };
+        const float ground = zox_tst_flyby_ground(world, terrain, at.x, at.z, position.y);
+        if (!terrain_water_at(world, terrain, (float3) { at.x, ground - scale * 0.5f, at.z })) {
+            best = (float3) { at.x, ground, at.z };
+            break;
+        }
+    }
+    position = (float3) { best.x, best.y + scale * 2, best.z };
+    zox_setv(character, Position3D, position);
+}
+
 // the player's aim is on terrain in reach: the chunk it places into, 0 if not
 static inline entity zox_tst_pfp_aim(ecs* world, entity character) {
     const RaycastVoxelData* ray = zox_get(character, RaycastVoxelData);
@@ -137,10 +161,8 @@ byte zox_tst_perf_place_ready(ecs* world) {
         if (zox_tst_pfp_frames == 1) {
             const entity terrain = local_terrain;
             const float scale = zox_getv(terrain, BlockScale);
-            float3 position = zox_getv(character, Position3D);
-            position.x += octree_size(zox_getv(terrain, NodeDepth)) * scale;
-            position.y += scale * 2;
-            zox_setv(character, Position3D, position);
+            const float side = octree_size(zox_getv(terrain, NodeDepth)) * scale;
+            zox_tst_pfp_move(world, character, zox_getv(character, Position3D).x + side);
             zox_tst_pfp_settled = 0;
             return 0;
         }
@@ -148,6 +170,10 @@ byte zox_tst_perf_place_ready(ecs* world) {
         snprintf(waiting, sizeof(waiting), "streaming to settle after a step (queued [%i] generating [%i] lods [%i] lighting [%i] editing [%i] meshing [%i]), aimed at the ground",
             zox_tst_perf_queued, zox_tst_perf_generating, zox_tst_perf_swapping, zox_tst_perf_lighting, zox_tst_perf_editing, zox_tst_perf_meshing);
         zox_tst_waiting = waiting;
+        // still in a lake (none dry where it looked), it moves on again once settled
+        if (zox_tst_pfp_settled >= 3 && !zox_tst_pfp_aim(world, character) && zox_tst_pfp_frames % 30 == 0) {
+            zox_tst_pfp_move(world, character, zox_getv(character, Position3D).x);
+        }
         if (zox_tst_pfp_settled < 3 || !zox_tst_pfp_aim(world, character)) {
             zox_tst_pfp_idle_wall = zox_tst_pfp_idle_work = 0;
             zox_tst_pfp_idle_count = 0;
@@ -171,15 +197,19 @@ byte zox_tst_perf_place_ready(ecs* world) {
             const entity camera = zox_get_link(world, dbg_player, CameraLink);
             const float camera_x = zox_valid(camera) ? zox_getv(camera, Position3D).x : zox_getv(character, Position3D).x;
             zox_tst_pfp_stream = zox_valid(camera) ? zox_getv(camera, StreamPosition) : int3_zero;
-            float3 position = zox_getv(character, Position3D);
-            position.x += (floorf(camera_x / side) + 1) * side - camera_x + scale * 0.25f;
-            position.y += scale * 0.5f;
-            zox_setv(character, Position3D, position);
+            const float past = (floorf(camera_x / side) + 1) * side - camera_x + scale * 0.25f;
+            zox_tst_pfp_move(world, character, zox_getv(character, Position3D).x + past);
             return 0;
         }
         zox_tst_waiting = "aimed at the ground after crossing a chunk";
-        if (!zox_tst_pfp_aim(world, character)) {
-            return zox_tst_pfp_frames > zox_tst_pfp_max_frames;
+        // landed first: its ray till then was from where it was, a chunk back (placed there, not past the edge)
+        const byte grounded = zox_getv(character, Grounded);
+        if (zox_tst_pfp_frames < 4 || !grounded || !zox_tst_pfp_aim(world, character)) {
+            // landed in a lake (none dry where it looked): on again
+            if (grounded && zox_tst_pfp_frames % 30 == 0) {
+                zox_tst_pfp_move(world, character, zox_getv(character, Position3D).x);
+            }
+            return zox_tst_pfp_frames > zox_tst_pfp_max_frames * 2;
         }
         zox_tst_pfp_stage = 7;
     }
