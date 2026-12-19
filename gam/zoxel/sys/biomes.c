@@ -13,10 +13,9 @@ void biomes_realm_spawn_system(iter* it) {
         if (state->value != zox_generate_realm_biomes) {
             continue;
         }
-        uint seed_shift = 3690;
-        uint seed_offset = 999 + seed_shift;
+        // each biome's seed its own, from the realm's and its role (seed_of, doc/engine/seeds.md)
         {
-            lint biome_seed = seed->value + (seed_offset+=seed_shift);
+            lint biome_seed = seed_of(seed->value, "grasslands", 0);
             entity e2 = spawn_biome(
                 world,
                 prefab_biome,
@@ -34,7 +33,7 @@ void biomes_realm_spawn_system(iter* it) {
             zox_set(e2, BiomeHeightFrequency, { 0.13f });
         }
         {
-            lint biome_seed = seed->value + (seed_offset+=seed_shift);
+            lint biome_seed = seed_of(seed->value, "desert", 0);
             entity e2 = spawn_biome(
                 world,
                 prefab_biome,
@@ -51,7 +50,7 @@ void biomes_realm_spawn_system(iter* it) {
             zox_set(e2, BiomeHeightFrequency, { 0.07f });
         }
         {
-            lint biome_seed = seed->value + (seed_offset+=seed_shift);
+            lint biome_seed = seed_of(seed->value, "jungle", 0);
             entity e2 = spawn_biome(
                 world,
                 prefab_biome,

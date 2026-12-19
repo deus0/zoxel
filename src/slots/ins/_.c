@@ -55,11 +55,17 @@ void slots_saved(ecs* world, entity manager, const char* name) {
     zox_set_persistent_name(world, manager, name);
     zox_link(world, manager, SavePrefabSource, manager);
     zox_add(manager, SaveIdentify);
-    entity slots[256];
-    const uint count = zox_get_children(world, manager, slots, 256);
-    for (uint i = 0; i < count; i++) {
-        zox_set_persistent_name(world, slots[i], "slot");
-        zox_link(world, slots[i], SavePrefabSource, slots[i]);
-        zox_add(slots[i], SaveIdentify);
+    entity_array_d* slots = create_entity_array_d(initial_dynamic_array_size);  // collected: tagging them moves them
+    iter it = zox_children(world, manager);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            entity_array_d_add(slots, it.entities[i]);
+        }
     }
+    for (size_t i = 0; i < slots->size; i++) {
+        zox_set_persistent_name(world, slots->data[i], "slot");
+        zox_link(world, slots->data[i], SavePrefabSource, slots->data[i]);
+        zox_add(slots->data[i], SaveIdentify);
+    }
+    dispose_entity_array_d(slots);
 }

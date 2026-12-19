@@ -292,7 +292,7 @@ void player_begin_system(iter* it) {
             continue;   // checked each frame while starting, no dirty: that re-ran every player state observer
         }
         // a continued game's journal loads at the save phase
-        if (zox_has(e, CharacterJournalLoad)) {
+        if (zox_has(e, CharacterJournalLoad) || zox_has(e, CharacterJournalFailed)) {
             zox_player_spawn_blocked = "load: character journal";
             continue;
         }
@@ -362,10 +362,7 @@ void player_begin_system(iter* it) {
             }
         }
         zox_link(world, e, CharacterLink, character);
-        // its journal starts (a journal that failed to load is kept: this one plays unsaved)
-        if (!zox_has(e, CharacterJournalFailed)) {
-            zox_add(character, CharacterJournalBind);
-        }
+        zox_add(character, CharacterJournalBind);    // its journal starts
         if (dbg_log) {
             zox_log("[%s] Player Character Spawned at [%fx%fx%f]",
                 is_new_game ? "New" : "Load",

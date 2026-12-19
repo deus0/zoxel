@@ -41,3 +41,19 @@ static void zox_tst_seed_stream_check(ecs* world) {
     zox_tst_check(!memcmp(order_a, order_b, 16), "one seed shuffled two orders");
     zox_tst_check(moved, "another seed shuffled the same order");
 }
+
+#define zox_tst_seed_of_pinned_ore 195326411ll
+#define zox_tst_seed_of_pinned_dirt 442596286ll
+
+// tst: maths_seed_of, a generator's seed from its realm's and its key: the same for the same, another for another,
+//  and its values pinned (a change reseeds every realm: doc/engine/seeds.md)
+static void zox_tst_seed_of_check(ecs* world) {
+    (void) world;
+    const lint ore = seed_of(42, "ore", 0);
+    zox_tst_check(ore == seed_of(42, "ore", 0), "the same key gave another seed");
+    zox_tst_check(ore != seed_of(42, "ore", 1) && ore != seed_of(43, "ore", 0) && ore != seed_of(42, "dirt", 0),
+        "another index, realm or key gave the same seed");
+    zox_tst_check(ore >= 0 && seed_of(-7, "dirt", 3) >= 0, "a seed below 0");
+    zox_tst_check(ore == zox_tst_seed_of_pinned_ore && seed_of(5000, "dirt", 0) == zox_tst_seed_of_pinned_dirt,
+        "seed_of's values changed: every realm would reseed");
+}

@@ -3,15 +3,17 @@
 //  - moved 10 blocks, its currency stat set to 7, its bed (HomePosition) set, 5 of a realm item in its inventory, then the game ends, back to the main menu, continued again
 //  - the same character comes back (its persistent ID): its place, its currency, its bed, the same stats (none
 //    twice), its inventory's stack and its actionbar's skill (their slots link them)
-//  - the gear it wears (hat, shirt, shorts, shoes) worn again
+//  - the gear it wears (hat, shirt, shorts, shoes) worn again; its second leave adds a spare hat (one with stats) marked
+//    worn, its bonus counted (a bigger body's journal): restored, it's taken off, its stats as without it
 //  - its first save fails: kept, it saves when it can
 //  - left and continued 3 times, checked each time
 //  - then, its regenerating stats filled, standing still: its journal writes nothing more (an unchanged state)
 //  - without its journal a new character spawns where the first did, its currency 0, another ID
-//  - run: bash bsh/tst.sh player_continue
+//  - run: bash bsh/tst.sh player_continue (player_continue_npcs: npcs about)
 int zox_tst_pcon_stage = 0;
 ulong zox_tst_pcon_id = 0;
 float3 zox_tst_pcon_left = { 0 };
+float3 zox_tst_pcon_restored = { 0 };   // where it came back as it's enabled (an npc may push it later)
 int zox_tst_pcon_stats = 0;
 double zox_tst_pcon_time = 0;
 entity zox_tst_pcon_character = 0;
@@ -21,7 +23,7 @@ int zox_tst_pcon_inventory = 0, zox_tst_pcon_quantity = 0, zox_tst_pcon_actionba
 int zox_tst_pcon_worn = 0;
 float zox_tst_pcon_maxes = 0;
 
-// its stats' maxes summed: gear and attribute bonuses counted once
+// its stats summed, a regenerating one's max, an attribute's value: gear and attribute bonuses counted once
 static inline float zox_tst_pcon_max_sum(ecs* world, entity character) {
     float sum = 0;
     iter it = zox_children(world, character);
@@ -30,10 +32,27 @@ static inline float zox_tst_pcon_max_sum(ecs* world, entity character) {
             const entity stat = it.entities[i];
             if (zox_has(stat, Stat) && zox_has(stat, StatValueMax)) {
                 sum += zox_getv(stat, StatValueMax);
+            } else if (zox_has(stat, Stat) && zox_has(stat, StatValue)) {
+                sum += zox_getv(stat, StatValue);
             }
         }
     }
     return sum;
+}
+
+// a realm's gear with stats of its own (a top hat's strength): its bonus shows when it's worn twice
+static inline entity zox_tst_pcon_gear_with_stats(ecs* world, entity realm) {
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity item = it.entities[i];
+            if (zox_has(item, Item) && zox_has(item, SlotType) && zox_get_child_by_id(world, item, zox_id(Stat))) {
+                zox_children_end(it);
+                return item;
+            }
+        }
+    }
+    return 0;
 }
 
 // a realm's first stackable item
@@ -55,13 +74,28 @@ static inline entity zox_tst_pcon_realm_item(ecs* world, entity realm) {
 // the gear a character wears: its body's equip slots holding an item
 static inline int zox_tst_pcon_worn_count(ecs* world, entity character) {
     const entity body = zox_get_child_by_id(world, character, zox_id(Body));
-    entity slots[32];
-    const uint count = zox_valid(body) ? get_equip_slots_in_children(world, body, zox_id(EquipSlot), slots, 32) : 0;
-    int worn = 0;
-    for (uint i = 0; i < count; i++) {
-        worn += zox_valid(zox_get_link(world, slots[i], DataLink));
+    if (!zox_valid(body)) {
+        return 0;
     }
+    entity_array_d* slots = get_equip_slots_in_children(world, body, zox_id(EquipSlot));
+    int worn = 0;
+    for (size_t i = 0; i < slots->size; i++) {
+        worn += zox_valid(zox_get_link(world, slots->data[i], DataLink));
+    }
+    dispose_entity_array_d(slots);
     return worn;
+}
+
+// its items marked worn (Equipped, saved): each in a gear slot, none left over
+static inline int zox_tst_pcon_equipped(ecs* world, entity character) {
+    int equipped = 0;
+    iter it = zox_children(world, character);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            equipped += zox_has(it.entities[i], Equipped);
+        }
+    }
+    return equipped;
 }
 
 static inline int zox_tst_pcon_slots(ecs* world, entity character, entity tag, entity base, int* quantity) {
@@ -183,10 +217,17 @@ void zox_tst_player_continue_setup() {
     disable_npcs = 1;
 }
 
+// player_continue_npcs: the same with the realm's npcs about (they spawn, walk, fight): its continue's the same
+void zox_tst_player_continue_npcs_setup() {
+    zox_tst_load_games_setup();
+}
+
 byte zox_tst_player_continue_ready(ecs* world) {
     const entity player = zox_players[0];
     const entity character = zox_get_link(world, player, CharacterLink);
-    zox_tst_progress(zox_tst_pcon_stage);
+    // each step's a progress (the stall timer's reset): the menus, then its character back, then enabled
+    zox_tst_progress(zox_tst_pcon_cycle * 1000 + zox_tst_pcon_stage * 100 + zox_tst_continue_loaded * 10 +
+        zox_tst_continue_confirmed * 20 + zox_valid(character) + (zox_valid(character) && !zox_is_disabled(character)));
     switch (zox_tst_pcon_stage) {
         case 0:
             if (!zox_tst_continue_game_ready(world)) {
@@ -240,6 +281,17 @@ byte zox_tst_player_continue_ready(ecs* world) {
             zox_tst_pcon_actionbar = zox_tst_pcon_slots(world, character, zox_id(Actionbar), 0, &unused);
             zox_tst_pcon_worn = zox_tst_pcon_worn_count(world, character);
             zox_tst_pcon_maxes = zox_tst_pcon_max_sum(world, character);
+            if (zox_tst_pcon_cycle == 1) {
+                // a journal from a body with more gear slots: a second hat worn (one with stats), its bonus counted;
+                //  the body regenerates with one hat slot, the spare's taken off, its bonus with it
+                const entity gear = zox_tst_pcon_gear_with_stats(world, zox_get_link(world, character, RealmLink));
+                zox_tst_check(zox_valid(gear), "the realm has no gear with stats to wear twice");
+                if (zox_valid(gear)) {
+                    const entity spare = spawn_user_item(world, character, gear);
+                    zox_add(spare, Equipped);
+                    add_source_stats(world, character, gear, 1);
+                }
+            }
             zox_tst_check(zox_tst_pcon_worn > 0, "it wears nothing to leave with");
             zox_tst_check(zox_tst_pcon_quantity == had + 5 && zox_tst_pcon_actionbar > 0,
                 "left with [%i] of the item, [%i] actionbar slots filled: wants [%i] and its punch",
@@ -264,9 +316,11 @@ byte zox_tst_player_continue_ready(ecs* world) {
             if (zox_alive(zox_tst_pcon_character) && zox_has(zox_tst_pcon_character, CharacterJournalFailed) &&
                 !zox_tst_pcon_failed_kept)
             {
-                // its save failed and it's kept: it can save now
+                // its save failed and it's kept: it can save now, the player's told
                 zox_tst_pcon_failed_kept = 1;
                 zox_tst_pcon_time = zox_current_time;
+                zox_tst_check(zox_valid(zox_get_child_by_id(world, zox_get_link(world, player, CanvasLink),
+                    zox_id(Toast))), "the player wasn't told its character didn't save (a toast)");
             }
             if (zox_tst_pcon_failed_kept == 1 && zox_current_time - zox_tst_pcon_time >= 1) {
                 // a second of retries, its realm waiting: the fault clears
@@ -293,6 +347,7 @@ byte zox_tst_player_continue_ready(ecs* world) {
             if (!zox_tst_continue_game_ready(world) || !zox_valid(character) || zox_is_disabled(character)) {
                 return 0;   // a restored character waits disabled for its chunk
             }
+            zox_tst_pcon_restored = zox_getv(character, Position3D);
             zox_tst_pcon_fill_stats(world, character);
             zox_tst_pcon_time = zox_current_time;
             zox_tst_pcon_stage = 4;
@@ -362,7 +417,7 @@ void zox_tst_player_continue_check(ecs* world) {
         zox_tst_pcon_id, zox_tst_pcon_first_id);
     zox_tst_check(zox_has(character, Loaded), "the continued character wasn't loaded from its journal");
     zox_tst_check(zox_has(character, SaveJournal), "the continued character isn't saving");
-    const float3 at = zox_getv(character, Position3D);
+    const float3 at = zox_tst_pcon_restored;
     const float dx = at.x - zox_tst_pcon_left.x, dz = at.z - zox_tst_pcon_left.z;
     zox_tst_check(sqrtf(dx * dx + dz * dz) < 1, "continued at [%.1fx%.1f], left at [%.1fx%.1f]",
         at.x, at.z, zox_tst_pcon_left.x, zox_tst_pcon_left.z);
@@ -376,10 +431,13 @@ void zox_tst_player_continue_check(ecs* world) {
     int unused = 0;
     const int actionbar = zox_tst_pcon_slots(world, character, zox_id(Actionbar), 0, &unused);
     const float maxes = zox_tst_pcon_max_sum(world, character);
-    zox_tst_check(maxes == zox_tst_pcon_maxes, "its stats' maxes sum to [%.1f], it left with [%.1f]", maxes,
+    zox_tst_check(maxes == zox_tst_pcon_maxes, "its stats (maxes, attributes) sum to [%.1f], it left with [%.1f] (a spare's bonus kept?)", maxes,
         zox_tst_pcon_maxes);
     const int worn = zox_tst_pcon_worn_count(world, character);
     zox_tst_check(worn == zox_tst_pcon_worn, "it wears [%i] pieces of gear, it left wearing [%i]", worn, zox_tst_pcon_worn);
+    const int equipped = zox_tst_pcon_equipped(world, character);
+    zox_tst_check(equipped == worn, "[%i] items marked worn, [%i] in its gear slots (a spare without a slot kept on)",
+        equipped, worn);
     zox_tst_check(actionbar == zox_tst_pcon_actionbar, "its actionbar has [%i] filled slots, it left with [%i]",
         actionbar, zox_tst_pcon_actionbar);
     zox_tst_check(zox_has(player, HomePosition) && float3_equals(zox_getv(player, HomePosition), zox_tst_pcon_home),

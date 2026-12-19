@@ -101,7 +101,17 @@ static void zox_tst_save_journal_unload_check(ecs* world) {
         zox_has(root, SaveDirty), "a failed flush destroyed the dirty Saver");
     if (zox_alive(root)) {
         zox_getm(root, FileLink)->value = owned;
-        zox_tst_check(save_journal_unload(world, root) && !zox_alive(root),
+        // a member waiting for its ID: the tree isn't complete, it isn't unloaded (that member would be lost)
+        const entity waiting = zox_new();
+        zox_set_parent(world, waiting, root);
+        zox_add(waiting, SaveIdentify);
+        zox_tst_check(!save_journal_unload(world, root) && zox_alive(root) && zox_alive(waiting),
+            "a tree with a member waiting for its ID unloaded");
+        if (zox_alive(waiting)) {
+            zox_remove(waiting, SaveIdentify);
+            zox_delete(waiting);
+        }
+        zox_tst_check(zox_alive(root) && save_journal_unload(world, root) && !zox_alive(root),
             "successful unload did not destroy the Saver");
     } else {
         fclose(owned);

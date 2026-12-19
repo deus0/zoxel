@@ -156,6 +156,9 @@ static inline entity spawn_realm_plate(ecs* world, entity realm, lint seed, enti
     const entity blueprint = spawn_blueprint_plate(world, size, bevel, rims, nodegraph_max_depth, colour, trim);
     const entity e = spawn_realm_gear(world, realm, seed, name, slot_type, blueprint);
     zox_add(e, Plate);
+    char key[48];
+    ore_thing_key(world, ore, piece, key, sizeof(key));
+    zox_set_persistent_name(world, e, key);
     return e;
 }
 
@@ -186,6 +189,9 @@ void spawn_realm_plate_set(ecs* world, entity realm, entity ore, lint seed) {
         (byte2) { head.x - 4, helm_down - 3 }));
     zox_setv(helm, ItemOffset, ((int3) { 0, body_to_gear_blueprint(zoxel_hat_offset()) - helm_down, 0 }));
     zox_add(helm, Plate);
+    char helm_key[48];
+    ore_thing_key(world, ore, "helm", helm_key, sizeof(helm_key));
+    zox_set_persistent_name(world, helm, helm_key);
     spawn_realm_plate(world, realm, seed + 1, ore, "cuirass", zox_slot_armour,
         (byte3) { chest.x + m, chest.y, chest.z + m }, 2, 3, colour, trim);
     spawn_realm_plate(world, realm, seed + 2, ore, "pauldron", zox_slot_shoulder_guard,
@@ -226,6 +232,9 @@ void spawn_realm_swords(ecs* world, entity realm, lint seed) {
             // worn on the back, its skill (slash) on the action bar draws it into the hand, held by its grip
             const entity sword = spawn_item_model(world, prefab_item_active, realm, name, model, depth);
             zox_add(sword, Sword);
+            char key[48];
+            ore_thing_key(world, ore, "sword", key, sizeof(key));
+            zox_set_persistent_name(world, sword, key);
             zox_setv(sword, ItemOffset, sword_grip_offset(20, 6));
             zox_setv(sword, SlotType, zox_slot_back);
             zox_setv(sword, WarmupTime, 0.6f);   // its draw from the back (actions/fun/wield.c)
@@ -329,23 +338,23 @@ static inline void zoxel_town_outfit(lint seed, byte* shirt, byte* shorts) {
 // a guard (doc/design/towns.md) over its clothes: the realm's plate set (Plate) and a sword (Sword) on its back (npcs
 //  have no action bar to hold it from), in place of the hat and shoes every character's given (character_equips_system)
 static byte zoxel_guard_equip(ecs* world, entity e, entity chest_slot, const entity* realm_items, uint count) {
-    entity slots[32];
-    const uint slots_count = get_equip_slots_in_children(world, chest_slot, zox_id(EquipSlot), slots, 32);
+    entity_array_d* slots = get_equip_slots_in_children(world, chest_slot, zox_id(EquipSlot));
     byte placed = 0;
-    for (uint k = 0; k < slots_count; k++) {
+    for (size_t k = 0; k < slots->size; k++) {
         for (uint j = 0; j < count; j++) {
             if ((zox_has(realm_items[j], Plate) || zox_has(realm_items[j], Sword)) &&
-                can_place_in_slot(world, slots[k], realm_items[j])) {
-                const entity worn = zox_get_link(world, slots[k], DataLink);
+                can_place_in_slot(world, slots->data[k], realm_items[j])) {
+                const entity worn = zox_get_link(world, slots->data[k], DataLink);
                 if (zox_valid(worn)) {
                     zox_delete(worn);
                 }
-                zox_set_link(world, slots[k], DataLink, spawn_user_item(world, e, realm_items[j]));
+                zox_set_link(world, slots->data[k], DataLink, spawn_user_item(world, e, realm_items[j]));
                 placed = 1;
                 break;
             }
         }
     }
+    dispose_entity_array_d(slots);
     return placed;
 }
 
@@ -369,8 +378,9 @@ void character_npc_equips_system(iter* it) {
         if (!zox_valid(realm) || !zox_valid(chest_slot)) {
             continue;
         }
-        entity realm_items[256];
-        const uint count = zox_get_children_by_id(world, realm, realm_items, 256, zox_id(Item));
+        entity_array_d* items = zox_children_collect(world, realm, zox_id(Item));
+        const entity* realm_items = items->data;
+        const uint count = items->size;
         byte shirt_index, shorts_index;
         zoxel_town_outfit(seed->value, &shirt_index, &shorts_index);
         const entity shirt = find_slot_type_index(world, realm_items, count, zox_slot_shirt, shirt_index);
@@ -380,6 +390,7 @@ void character_npc_equips_system(iter* it) {
         if (zox_has(e, Guard)) {
             body_updated |= zoxel_guard_equip(world, e, chest_slot, realm_items, count);
         }
+        dispose_entity_array_d(items);
         if (body_updated) {
             dirty->value = zox_generate_body_start;
         }

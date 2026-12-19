@@ -58,10 +58,12 @@ last 1763200000
 
 ### blocks.txt
 
-A line an index: `<name> <seed>`. Voxels store their block's index in the realm's `BlockLinks`; when blocks are
+Its first line its keys' version (`keys 2`), then a line an index: `<name> <seed>`, each seed the block's own
+(`seed_of`, doc/engine/seeds.md). A table without the version was saved with the older running seeds: its chunks
+keep their indices and the table is rewritten. Voxels store their block's index in the realm's `BlockLinks`; when blocks are
 added or reordered the indices move, so a realm compares its saved table with its blocks and rewrites its saved
 chunks through a remap (src/chunks/chunks3/io/sys/block_table.c). A block gone from the realm loads as air.
-tst: block_table, block_table_remap.
+tst: block_table_save, block_table_older, block_table_remap.
 
 ### chunk files
 
@@ -98,15 +100,18 @@ A managed journal (below) of the player's character, `player2.journal`.. in loca
   waits disabled until its chunk streams in, then its runtime parts attach (model, realm, camera) as a new one's.
 - **New**: a new character (a new game, a respawn) binds the file at the save phase, replacing an older one.
 - **Leave**: the game's end (and a respawn's dead body) unloads it (`save_journal_unload`). A failed save keeps
-  the character alive and logs it.
-- **A failed load** keeps the file: the player plays a new character, unsaved (`CharacterJournalFailed`).
+  the character alive, tries again each save phase and tells the player (a toast, and another once it saves).
+  A tree with a member still waiting for its ID doesn't unload (it would be lost): it's tried again too.
+- **A failed load** leaves the file untouched and no character takes its place: the game ends back to the menu,
+  which says so (a toast), and Continue tries again (`CharacterJournalFailed` on the player; tst journal_failed).
 - **Migration**: a realm with `player.dat` and no journal spawns its character at the saved place and bed, then
   binds a journal. `player.dat` is read, never written. Older builds can't read journals.
 
 ### player.dat
 
 A raw `SaveDataCharacter`: position (3 floats) and euler rotation (3 floats), rounded to 0.01, and the bed
-(`has_home`, `home`). Only read now, to migrate (character_io.c, tst character_home_save).
+(`has_home`, `home`). Only read now, to migrate (character_io.c, tst character_home_save). Its hash (`SaveHash`)
+is gone: the journal compares what changed.
 
 ## Gameplay trees
 
@@ -115,11 +120,19 @@ Gameplay modules declare what persists, Saves writes it:
 - A module marks its components `Saved` (links also `SavedLink`) after defining them: characters3 (Position3D,
   Rotation3D, Seed), players (HomePosition), stats, skills, quests, items (Quantity), slots (DataLink).
 - A spawn function calls `save_identify_child(world, child, parent)`: a child of an identified (or waiting) parent
-  gets `SaveIdentify`, and the save phase gives it its ID (`save_identify_system`, immediate: an ID needs a
-  writable world). Npcs' children stay unidentified, unsaved.
-- A member names its prefab by path, so saved prefabs keep their names: `zox_set_persistent_name` (core),
-  set after the parent, unique under it (`Sword_2`). The realm is `realm_<seed>`, its stat, skill, item and quest
-  definitions their names.
+  gets `SaveIdentify`, and the frame's end gives it its ID (`save_identify_system`, immediate at `zoxp_post_end`:
+  an ID needs a writable world, and there no workers wait on it), every one waiting that frame (a growable array, no batch limit; tst save_identify_batch). One
+  that fails keeps its tag and is tried again. Npcs' children stay unidentified, unsaved.
+- A member names its prefab by path, so saved prefabs keep their keys: `zox_set_persistent_name` (core),
+  set after the parent, unique under it (`Sword_2`), a key cut past 55 chars says so. The realm is
+  `realm_<seed>`, its stat, skill, item and quest definitions their code names (`health`).
+- A key is the definition's role, never a generated name: an ore's name is a seed's, so its block item, coin,
+  sword and plate are `ore_<rank>`, `ore_<rank>_coin`, `ore_<rank>_helm` (gam/zoxel/sys/items_blocks.c
+  `ore_thing_key`, its rank the ore's among the realm's ores). Display text is `ZoxName`, apart from the key.
+- **Migration** of a key: a member whose prefab path is gone is matched to its parent's prefab child whose
+  `ZoxName`, as a key, is the path's last part (saves/fun/tree/bytes.c `save_tree_lookup_former`): journals from
+  before keys find their ore things, and the next snapshot writes the key. Neither found, the tree doesn't load
+  (it's kept, not guessed). tst save_tree_former_name.
 - A prefab's structural children (the player's actionbar, inventory, skillbook and craftspace slots) are marked
   with `slots_saved`: persistent names, their own `SavePrefabSource`, IDs for instances. A restored character
   reconciles them, none twice.
@@ -129,15 +142,22 @@ Gameplay modules declare what persists, Saves writes it:
 - A restored root carries `Loaded`: one-time gifts (starting items, gear, quests, the punch skill) skip it, systems
   that fill what's missing (base stats) run as for a new one.
 - Values written in place are notified (`zox_modified`) when they change meaningfully: the character's place at
-  most once a second when it moved 10 cm or turned (characters3/sys/saving.c), a stat on its `DataDirty` (a regenerating
+  most once a second, once it's 10 cm or a turn from where its journal last heard it was (`SavedPlace`, a dead
+  band: physics jitter writes nothing; characters3/sys/saving.c), a stat on its `DataDirty` (a regenerating
 one when its whole number changes), an item on its `QuantityDirty`, a quest on its `DataDirty` (stats, items,
 quests eve).
 - A failed save keeps the character and retries each save phase; its realm waits (games/sys/state.c) while a
   journal in it is open.
 - tst: player_continue (play, leave to the menu, continue 3 times: the same ID, place, bed, stats and their maxes,
-  currency, slots, worn gear; its first save fails and recovers; idle writes nothing).
-- Limits: a failed load plays a new character unsaved (logged, not shown); a save that keeps failing holds its
-  realm, so a new game waits; renaming a realm definition breaks saves naming it (a schema change).
+  currency, slots, worn gear; its first save fails, the player's told, it recovers; a spare piece of gear without
+  a slot taken off, its bonus with it; idle writes nothing), player_continue_npcs (the same with npcs about),
+  journal_failed (a corrupt journal: back at the menu, untouched; mended, it continues).
+- Collections: a system that moves the entities it finds (identify, the journal's load, bind and unload, a restored
+  body's gear) collects every one into a Core growable array (`entity_array_d`, `zox_each_collect`) first, no
+  fixed size: nothing's left for a later frame or cut.
+- Limits: a save that keeps failing holds its
+  realm, so a new game waits; renaming a realm definition's key breaks saves naming it (a schema change: its
+  former name finds it only while its `ZoxName` is the old key).
 
 ## Component serialization
 
@@ -298,6 +318,12 @@ fields held back by Save LOD. A failed flush leaves the tree available for retry
 shutdown failure is reported in the process exit status.
 
 ### Stress fixture
+
+Goal 4.1 (2026-12-19), 100,000 children, four stages, a busy machine (load 17), Goal 4 (4ab535b84) beside it in
+the same minutes: prefab replay 107–136 ms against 128–147 ms, the 10% flush 15–37 ms against 18–29 ms (noise
+both); unchanged it writes 0 bytes (no idle writes). Its writable steps moved to the frame's end (identify, the
+player's journal), measured in pipeline_syncs (14 merges).
+
 
 Run `zox_cores=4 zox_save_stress_count=100000 bash bsh/tst.sh stress --module saves`. The
 fixture distributes identified children over 32 journals and verifies the final restored value

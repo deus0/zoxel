@@ -1,5 +1,14 @@
 # Mistakes to avoid
 
+## Collections grow, they don't cap, 2026-12-19
+
+Goal 4's persistence collected entities into fixed arrays: 256 waiting for an ID, 16 gear slots on a body, 2 or 4
+characters a frame. Each cap was a silent loss: the 257th member waited a frame, a 17th slot was never worn, and
+nothing said so. Collect into Core's growable `entity_array_d` (`zox_each_collect`, `get_equip_slots_in_children`
+return one, the caller disposes it), or iterate with flecs when nothing moves. A fixed size is only for data that
+is fixed (a frame's header, a quaternion), or a documented serialization limit that says so when it's reached.
+Grep a diff for `entity [a-z_]*\[[0-9]` before committing.
+
 ## Keep long player journeys in the game suite, 2026-12-15
 
 `xr_talk_taskbar` was registered as a regular check even though it starts a game, completes an NPC conversation,

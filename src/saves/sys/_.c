@@ -21,14 +21,15 @@ void zox_systems_saves(ecs* world) {
         [none] saves.Saver,
         [none] !saves.SaveJournal,
     );
+    // writable world work at the frame's end, beside its other immediate systems (a merge there already)
     zox_system_immediate(
         save_identify_system,
-        zoxp_save,
+        zoxp_post_end,
         0
     );
     zox_system_1(
         save_journal_prepare_system,
-        zoxp_save,
+        zoxp_spawn,
         [none] saves.SaveJournal,
         [none] saves.SaveDirty,
         [out] !saves.Saving,

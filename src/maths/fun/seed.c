@@ -81,3 +81,21 @@ static inline void seed_next_shuffle(uint* state, byte* values, int count) {
         values[j] = swap;
     }
 }
+
+// A generator's own seed from its realm's and its key (doc/engine/seeds.md): seed_of(realm seed, "ore", 2)
+//  - the same realm seed, key and index give the same seed, whatever ran before it: a generator added, removed or
+//    moved changes no other's (an offset added on each draw did: a block added first changed every later one)
+//  - the key's a role ("dirt", "ore", "chest"), never a display name; the index its nth of that role
+//  - 0 to 2^31: it fits where seeds are cast (uint, int), modulo stays positive
+//  - its values never change (tst maths_seed_of pins them): a change reseeds every realm
+static inline lint seed_of(lint seed, const char* key, uint index) {
+    ulong hash = 0xCBF29CE484222325ull;     // fnv-1a over its key
+    for (const char* c = key; c && *c; c++) {
+        hash = (hash ^ (byte) *c) * 0x100000001B3ull;
+    }
+    ulong z = (ulong) seed ^ hash ^ ((ulong) index * 0x9E3779B97F4A7C15ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;    // splitmix64's finish: every bit mixed
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z ^= z >> 31;
+    return (lint) (z & 0x7FFFFFFFull);
+}

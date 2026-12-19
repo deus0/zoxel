@@ -21,16 +21,17 @@ static inline entity wield_weapon(ecs* world, entity character, entity* slot) {
     if (!zox_valid(body)) {
         return 0;
     }
-    entity backs[4];
-    const uint count = get_equip_slots_in_children(world, body, zox_id(BackSlot), backs, 4);
-    for (uint b = 0; b < count; b++) {
-        const entity item = zox_get_link(world, backs[b], DataLink);
+    entity_array_d* backs = get_equip_slots_in_children(world, body, zox_id(BackSlot));
+    entity worn = 0;
+    for (size_t b = 0; b < backs->size && !worn; b++) {
+        const entity item = zox_get_link(world, backs->data[b], DataLink);
         if (zox_valid(wield_skill_of(world, item))) {
-            *slot = backs[b];
-            return item;
+            *slot = backs->data[b];
+            worn = item;
         }
     }
-    return 0;
+    dispose_entity_array_d(backs);
+    return worn;
 }
 
 // its skill's the action picked

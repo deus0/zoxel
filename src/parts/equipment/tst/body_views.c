@@ -42,8 +42,7 @@ static byte zox_tst_body_views_wear(ecs* world, entity realm, entity character) 
         return 0;
     }
     worn = 1;
-    entity slots[64];
-    const uint slots_count = get_equip_slots_in_children(world, body, zox_id(EquipSlot), slots, 64);
+    entity_array_d* slots = get_equip_slots_in_children(world, body, zox_id(EquipSlot));
     iter it = zox_children(world, realm);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
@@ -65,14 +64,15 @@ static byte zox_tst_body_views_wear(ecs* world, entity realm, entity character) 
             if (!found) {
                 continue;
             }
-            for (uint k = 0; k < slots_count; k++) {
-                if (can_place_in_slot(world, slots[k], item)) {
-                    zox_set_link(world, slots[k], DataLink, spawn_user_item(world, character, item));
+            for (size_t k = 0; k < slots->size; k++) {
+                if (can_place_in_slot(world, slots->data[k], item)) {
+                    zox_set_link(world, slots->data[k], DataLink, spawn_user_item(world, character, item));
                     zox_log("[tst] wearing [%s]", name);
                 }
             }
         }
     }
+    dispose_entity_array_d(slots);
     zox_setv(character, BodyDirty, zox_generate_body_start);
     return 1;
 }

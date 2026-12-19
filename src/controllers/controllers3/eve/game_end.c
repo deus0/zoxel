@@ -38,7 +38,7 @@ void player_state_game_end(
         }
         zox_add(character, CharacterJournalUnload);
         // zox_setv(player, CharacterLink, 0);
-    } else if (zox_has(player, Player3)) {
+    } else if (zox_has(player, Player3) && !zox_has(player, CharacterJournalFailed)) {
         // voxel players always have one; a poly game's (zeland) has none yet
         zox_loge("[zox_player_state_the_end] Invalid [character]");
     }

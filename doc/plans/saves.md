@@ -11,7 +11,7 @@ the realm would generate. Current formats are in [saves.md](../modules/saves.md)
 - Chunks: an octree, then sections `id, size, bytes`. An unknown id stops the read. `SaveDirty` writes once
   (chunk3_save_dirty_system).
 - The player's character saves its place, seed, bed, stats, skills, quests, items and slots. Npcs aren't saved.
-- Tags already in saves/com: `Saver`, `SaveDirty`, `Saving`, `Loading`, `Loaded`, `SaveHash`. save_begin_system is
+- Tags already in saves/com: `Saver`, `SaveDirty`, `Saving`, `Loading`, `Loaded`. save_begin_system is
   generic but unused by characters.
 - The generic implementation has portable typed serialization, persistent IDs, initial tree snapshots with
   prefab differences, and framed incremental records for caller-supplied field changes and branch additions
@@ -155,8 +155,15 @@ Portable values, identified trees, prefab reconciliation, dirty journals and
 compaction are implemented and tested in Saves. The optional component dictionary
 and custom codecs remain proposals.
 
-1. Done (Goal 4): the player as the first root, tst player_continue. Left: a load error shown to the player
-   (only logged), a save that keeps failing shown (it holds its realm).
+1. Done (Goal 4): the player as the first root, tst player_continue.
+   Done (Goal 4.1): a failed load returns to the menu and says so (its journal untouched, Continue retries); a
+   failed save tells the player and retries; a tree still identifying a member isn't unloaded; identification
+   has no batch limit; growable arrays, no fixed entity arrays; ore things keyed by rank, older journals found by
+   name; the transform's hash gone (a dead band); a generator's seed its own (seed_of, blocks.txt versioned);
+   a realm's items collected as many as it has. tst journal_failed, player_continue_npcs, save_tree_former_name,
+   save_identify_batch, block_table_older, maths_seed_of. Left: a save that never recovers holds its realm until the game closes, and a realm
+   definition's key renamed still breaks saves naming it (its former name finds it only while its ZoxName is
+   the old key). pipeline_syncs allows 14 merges for saves' immediate steps (current.md: the phase audit).
 2. Npcs: `Saver` on villagers, individual NPC logs, the despawn flush, `SaveTransform` on monsters. tst: villager_save (give an
    item, walk away until it despawns, come back, it has it).
 3. `SimulationLod` in core, `SaveLod` on components.

@@ -261,7 +261,9 @@ void zox_tst_block_datas_io_check(ecs* world) {
 }
 
 // tst: block_table_save, a generated realm saves its block table (io/sys/block_table.c): blocks.txt in its folder, a
-//  line a block (its name and seed) in BlockLinks order; a table saved before in another order remaps its saved chunks
+//  line a block (its name and seed) in BlockLinks order, after its version; a table saved before in another order
+//  remaps its saved chunks
+//  - block_table_older: a table of older keys (no version line) keeps its chunks' indices, rewritten with the new keys
 //  - a bare realm (Realm, GenerateRealm 0, BlockTableDirty, a folder under the test dir) and three bare blocks, no game
 //  - its folder holds an old table (dirt, grass, a block since gone) and a saved chunk of those three indices: after
 //    the system the chunk's dirt is 2, grass 1, the gone block air, and the table is the realm's
@@ -278,6 +280,12 @@ static entity zox_tst_block_table_save_block(ecs* world, const char* name, int s
     return e;
 }
 
+byte zox_tst_block_table_older = 0;     // block_table_older: its saved table of older keys (no version line)
+
+void zox_tst_block_table_older_setup() {
+    zox_tst_block_table_older = 1;
+}
+
 byte zox_tst_block_table_save_ready(ecs* world) {
     if (!zox_tst_block_table_save_realm) {
         zox_tst_block_table_save_folder = join_paths(zox_tst_dir(), "block_table_save");
@@ -285,6 +293,9 @@ byte zox_tst_block_table_save_ready(ecs* world) {
         char* path = join_path(zox_tst_block_table_save_folder, "blocks.txt");
         FILE* file = fopen(path, "w");
         if (file) {
+            if (!zox_tst_block_table_older) {
+                fprintf(file, "%s\n", block_table_version);
+            }
             fprintf(file, "dirt 2\ngrass 1\ngone 9\n");
             fclose(file);
         }
@@ -345,7 +356,9 @@ void zox_tst_block_table_save_check(ecs* world) {
     create_VoxelNode(&loaded);
     load_voxel_node(world, in, &loaded);
     fclose(in);
-    const byte remap[4] = { 0, 2, 1, 0 };
+    // block_table_older: older keys don't match the new, its blocks kept their order: its indices kept
+    const byte remap[4] = { 0, zox_tst_block_table_older ? 1 : 2, zox_tst_block_table_older ? 2 : 1,
+        zox_tst_block_table_older ? 3 : 0 };
     int unmapped = 0;
     for (int i = 0; i < zox_tst_io_volume; i++) {
         const byte3 p = zox_tst_io_position(i);
@@ -359,6 +372,8 @@ void zox_tst_block_table_save_check(ecs* world) {
 void zox_tsts_chunks3_io() {
     zox_tst_add("block_table_save", zox_tst_block_table_save_ready, zox_tst_block_table_save_check, 30);
     zox_tst_set_setup("block_table_save", NULL, 1);
+    zox_tst_add("block_table_older", zox_tst_block_table_save_ready, zox_tst_block_table_save_check, 30);
+    zox_tst_set_setup("block_table_older", zox_tst_block_table_older_setup, 1);
     zox_tst_add("block_datas_io", zox_tst_chunk_io_ready, zox_tst_block_datas_io_check, 30);
     zox_tst_add("chunk_io", zox_tst_chunk_io_ready, zox_tst_chunk_io_check, 30);
     zox_tst_add("block_table_remap", zox_tst_chunk_io_ready, zox_tst_block_table_remap_check, 30);

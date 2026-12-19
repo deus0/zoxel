@@ -126,11 +126,12 @@ space and causes conflicts.
 ### Physics doesn't call out
 
 Saves listens for notifications, but physics writes positions straight into memory every frame. Notifying every
-write would mean a journal record every frame while you walk. So a small 1 Hz system rounds the character's
-transform to centimetres, hashes it, and calls `zox_modified` only when the hash changes. We started at centimetres,
-but a standing character jitters by a few millimetres and occasionally crossed a centimetre boundary. Unload
-writes the exact place anyway. Stand still and nothing is written, which the test checks: *0 bytes written in 3
-idle seconds*.
+write would mean a journal record every frame while you walk. The old `player.dat` writer hashed the transform
+every frame. We first kept a 1 Hz version of that, rounding to centimetres and hashing. But a standing character
+jitters by a few millimetres, and every so often that crossed a centimetre boundary and wrote. The hash is gone
+now. The character remembers the place its journal last heard about (`SavedPlace`), and notifies only once it's
+10 cm or a turn away from there. A dead band has no boundaries to sit on. Unload writes the exact place anyway.
+Stand still and nothing is written, which the test checks: *0 bytes written in 3 idle seconds*.
 
 Stats had the same problem: regeneration ticks health up by fractions every frame. They notify only when the
 whole number changes, which is what the UI shows anyway.

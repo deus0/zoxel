@@ -3,7 +3,7 @@ zox_tag(Character3Player);
 zoxc_float3(Movement3);
 // the player character's journal (game/character_journal.c), each its immediate system's work
 zox_tag(CharacterJournalLoad);      // on a player: load its saved character
-zox_tag(CharacterJournalFailed);    // on a player: its journal didn't load, a new character plays unsaved
+zox_tag(CharacterJournalFailed);    // on a player: its journal didn't load, the game ends, the menu says so
 zox_tag(CharacterJournalBind);      // on a character: start its journal (a new one)
 zox_tag(CharacterJournalUnload);    // on a character: save and remove it (the game ends, a respawn)
 

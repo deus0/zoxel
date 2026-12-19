@@ -1,7 +1,10 @@
 // The player character's journal: <realm>/player.journal (players: get_player_journal_file), its save tree
 //  - load (a continued game), bind (a new character) and unload (the game ends, a respawn) need a writable
 //    world, so each is a tag its immediate system acts on at the save phase
-//  - a journal that fails to load stays on disk: the player plays a new character, unsaved (CharacterJournalFailed)
+//  - a journal that fails to load stays on disk, untouched: the game ends back to the menu, which says so (a toast),
+//    no new character takes its place; Continue tries it again (CharacterJournalFailed)
+//  - a save that fails keeps the character, tried again each save phase (its realm waits for it): the player's
+//    told (a toast), and told again once it saves
 //  - its home (a bed) is the player's (HomePosition), the character carries it in its journal
 
 // the realm folder's journal for a player (freed by the caller), none for a realm without a folder (a joined room's)
@@ -25,15 +28,25 @@ long character_journal_bytes(const char* path) {
     return path && !stat(path, &info) ? (long) info.st_size : 0;
 }
 
+const char* character_journal_failed_text = "Your character didn't load, its journal is kept";
+const char* character_journal_retry_text = "Your character didn't save, trying again";
+const char* character_journal_saved_text = "Your character saved";
+
+// back at the menu (huds/eve/end.c spawns it 2 seconds after the end), it says why
+void character_journal_failed_toast(ecs* world, entity player) {
+    if (!zox_valid(player) || !zox_has(player, CharacterJournalFailed)) {
+        return;
+    }
+    zox_remove(player, CharacterJournalFailed);
+    spawn_toast(world, zox_get_link(world, player, CanvasLink), character_journal_failed_text);
+}
+
 // a continued game: its character comes back disabled (player_begin_system enables it once its chunk is in),
 //  the camera moves to it so its terrain streams in there
-void character_journal_load_system(iter* it) {
-    zox_sys_on_begin();
-    zox_sys_world2();
-    entity players[max_players];
-    const int count = zox_each_collect(world, zox_id(CharacterJournalLoad), players, max_players);
-    for (int i = 0; i < count; i++) {
-        const entity player = players[i];
+static void character_journal_load(ecs* world) {
+    entity_array_d* players = zox_each_collect(world, zox_id(CharacterJournalLoad));
+    for (size_t i = 0; i < players->size; i++) {
+        const entity player = players->data[i];
         zox_remove(player, CharacterJournalLoad);
         char* path = character_journal_path(world, player);
         const double start = get_time_ms();
@@ -41,18 +54,12 @@ void character_journal_load_system(iter* it) {
         zox_log("[saves] the player's journal [%s] loaded in [%.2f ms], [%ld] bytes", path ? path : "none",
             get_time_ms() - start, character_journal_bytes(path));
         if (!zox_valid(character)) {
-            zox_loge("the player's journal [%s] didn't load, it's kept: a new character plays unsaved",
-                path ? path : "none");
-            zox_add(player, CharacterJournalFailed);
+            zox_loge("the player's journal [%s] didn't load, it's kept: back to the menu", path ? path : "none");
             free(path);
-            // its new character spawns as a new game's does, its terrain streams in there
-            const entity failed_camera = zox_get_link(world, player, CameraLink);
-            const entity failed_terrain = zox_get_link(world, zox_get_link(world, zox_get_parent(world, player),
-                RealmLink), TerrainLink);
-            if (zox_valid(failed_camera) && zox_valid(failed_terrain)) {
-                game_start_camera_at(world, failed_camera, failed_terrain, (float3) { 8, 8.5f, 8 }, float3_zero,
-                    quaternion_identity);
-            }
+            // no character spawns in its place (character_spawner_system waits on the tag), the game ends
+            zox_add(player, CharacterJournalFailed);
+            zox_setv(zox_get_parent(world, player), GameStateTarget, zox_game_state_the_end);
+            delay_event(world, &character_journal_failed_toast, player, 2.5);
             continue;
         }
         free(path);
@@ -76,18 +83,15 @@ void character_journal_load_system(iter* it) {
             game_start_camera_at(world, camera, terrain, zox_getv(character, Position3D), euler, rotation);
         }
     }
-    zox_sys_on_end();
-} zoxd_system(character_journal_load_system);
+    dispose_entity_array_d(players);
+}
 
 // saves and removes a character: the game ended, or a respawn replaces it (its new one takes the journal)
 //  - a failed save keeps it alive (logged), its journal keeps its last good state
-void character_journal_unload_system(iter* it) {
-    zox_sys_on_begin();
-    zox_sys_world2();
-    entity characters[max_players * 2];
-    const int count = zox_each_collect(world, zox_id(CharacterJournalUnload), characters, max_players * 2);
-    for (int i = 0; i < count; i++) {
-        const entity e = characters[i];
+static void character_journal_unload(ecs* world) {
+    entity_array_d* characters = zox_each_collect(world, zox_id(CharacterJournalUnload));
+    for (size_t i = 0; i < characters->size; i++) {
+        const entity e = characters->data[i];
         const entity player = zox_get_link(world, e, PlayerLink);
         if (!zox_has(e, CharacterJournalFailed)) {      // its last state, once (a failed save retries)
             if (zox_valid(player) && zox_has(player, HomePosition)) {
@@ -100,33 +104,35 @@ void character_journal_unload_system(iter* it) {
             zox_modified(e, Rotation3D);
         }
         if (!zox_has(e, SaveJournal)) {
-            zox_delete(e);      // unsaved: a joined room's realm, or a journal that failed to load
+            zox_delete(e);      // unsaved: a joined room's realm
             continue;
         }
         const double start = get_time_ms();
+        const byte retried = zox_has(e, CharacterJournalFailed);     // read first: unloaded, it's gone
         if (!save_journal_unload(world, e)) {
-            // kept, it tries again each save phase (logged once)
+            // kept, it tries again each save phase (its realm waits for it), logged and shown once
             if (!zox_has(e, CharacterJournalFailed)) {
                 zox_loge("the character [%s] failed to save, it's kept and tried again", zox_get_name(e));
                 zox_add(e, CharacterJournalFailed);
+                spawn_toast(world, zox_get_link(world, player, CanvasLink), character_journal_retry_text);
             }
             continue;
         }
+        if (retried) {
+            spawn_toast(world, zox_get_link(world, player, CanvasLink), character_journal_saved_text);
+        }
         zox_log("[saves] a player's character saved and unloaded in [%.2f ms]", get_time_ms() - start);
     }
-    zox_sys_on_end();
-} zoxd_system(character_journal_unload_system);
+    dispose_entity_array_d(characters);
+}
 
 // a new character (a new game, an older realm's player.dat, a respawn) starts the player's journal
 //  - after its persistent ID (saves/sys/identify.c, earlier in the same phase)
 //  - it replaces the file: the older character was unloaded first (a respawn) or never had one
-void character_journal_bind_system(iter* it) {
-    zox_sys_on_begin();
-    zox_sys_world2();
-    entity characters[max_players * 2];
-    const int count = zox_each_collect(world, zox_id(CharacterJournalBind), characters, max_players * 2);
-    for (int i = 0; i < count; i++) {
-        const entity e = characters[i];
+static void character_journal_bind(ecs* world) {
+    entity_array_d* characters = zox_each_collect(world, zox_id(CharacterJournalBind));
+    for (size_t i = 0; i < characters->size; i++) {
+        const entity e = characters->data[i];
         const ID* id = zox_get(e, ID);
         if (!id || !id->value) {
             continue;   // its ID comes first
@@ -143,5 +149,15 @@ void character_journal_bind_system(iter* it) {
         }
         free(path);
     }
+    dispose_entity_array_d(characters);
+}
+
+// the journal's three steps, one immediate system (each a merge otherwise)
+void character_journal_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world2();
+    character_journal_load(world);
+    character_journal_unload(world);
+    character_journal_bind(world);
     zox_sys_on_end();
-} zoxd_system(character_journal_bind_system);
+} zoxd_system(character_journal_system);

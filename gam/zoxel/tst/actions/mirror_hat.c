@@ -54,14 +54,13 @@ byte zox_tst_mirror_hat_ready(ecs* world) {
             return 0;
         }
         const entity body = zox_get_child_by_id(world, character, zox_id(Body));
-        entity slots[8];
-        const uint count = get_equip_slots_in_children(world, body, zox_id(HatSlot), slots, 8);
-        const entity hat = count ? zox_get_link(world, slots[0], DataLink) : 0;
+        const entity hat_slot = get_equip_slot_in_children(world, body, zox_id(HatSlot));
+        const entity hat = hat_slot ? zox_get_link(world, hat_slot, DataLink) : 0;
         zox_tst_check(zox_valid(hat), "the player has no hat");
         if (!zox_valid(hat)) {
             return 1;
         }
-        zox_unlink(world, slots[0], DataLink, hat);
+        zox_unlink(world, hat_slot, DataLink, hat);
         zox_setv(character, BodyDirty, zox_generate_body_start);
         zox_tst_mhat_old = active;
         zox_tst_mhat_stage = 2;

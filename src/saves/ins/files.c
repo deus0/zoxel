@@ -36,16 +36,15 @@ static void spawn_files_of_type(ecs* world, entity manager, entity type, const c
 }
 
 static void discover_asset_files(ecs* world, entity manager) {
-    entity type_ids[64];
-    int count = 0;
+    entity_array_d* types_found = create_entity_array_d(initial_dynamic_array_size);
     iter types = zox_query_prefabs(world, saves.FileType);
     while (zox_query_next(types)) {
-        for (int i = 0; i < types.count && count < 64; i++) {
-            type_ids[count++] = types.entities[i];
+        for (int i = 0; i < types.count; i++) {
+            entity_array_d_add(types_found, types.entities[i]);
         }
     }
-    for (int i = 0; i < count; i++) {
-        const entity type = type_ids[i];
+    for (size_t i = 0; i < types_found->size; i++) {
+        const entity type = types_found->data[i];
         if (zox_has(type, FileUseRaw)) {
             spawn_files_of_type(world, manager, type, raw_path ? raw_path : "../../raw");
             continue;
@@ -55,6 +54,7 @@ static void discover_asset_files(ecs* world, entity manager) {
             spawn_files_of_type(world, manager, type, resources_path_game);
         }
     }
+    dispose_entity_array_d(types_found);
 }
 
 entity spawn_file_manager(ecs* world, entity app) {

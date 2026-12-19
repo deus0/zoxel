@@ -122,6 +122,35 @@ static byte save_tree_take_id(save_tree_cursor* cursor, ulong* value) {
     return 1;
 }
 
+// an older journal's prefab, named by what it was called (its ZoxName) before it had a key of its own (an ore's
+//  coin: glintor_coin, now ore_0_coin): its parent's prefab child whose name, as a key, is the path's last part
+//  - the parent's children, iterated: no table; the next snapshot writes its key (a journal migrates as it saves)
+//  - a former name made unique (glintor_coin_2) isn't found
+static entity save_tree_lookup_former(ecs* world, char* path) {
+    char* last = strrchr(path, '.');
+    if (!last || last == path) return 0;
+    *last = 0;
+    const entity parent = zox_lookup_namespace(world, path);
+    *last = '.';
+    if (!parent) return 0;
+    entity found = 0;
+    iter it = zox_children(world, parent);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count && !found; i++) {
+            const entity child = it.entities[i];
+            const ZoxName* former = zox_get(child, ZoxName);
+            char key[64];
+            if (former && zox_is_prefab(child) && zox_persistent_key(former->value, key, sizeof(key)) &&
+                !strcmp(key, last + 1))
+            {
+                found = child;
+            }
+        }
+    }
+    if (found) zox_log("saves, [%s] is now [%s] (a key of its own)", path, zox_get_name(found));
+    return found;
+}
+
 static byte save_tree_take_path_lookup(ecs* world, save_tree_cursor* cursor, entity* target, byte allow_empty) {
     const byte* size = save_tree_take(cursor, 1);
     if (!size) return 0;
@@ -134,6 +163,7 @@ static byte save_tree_take_path_lookup(ecs* world, save_tree_cursor* cursor, ent
     memcpy(name + 1, bytes, *size);
     name[1 + *size] = 0;
     *target = zox_lookup_namespace(world, name);
+    if (!*target) *target = save_tree_lookup_former(world, name);
     if (!*target) zox_logw("saves, no prefab [%s] (renamed?)", name);
     return 1;
 }

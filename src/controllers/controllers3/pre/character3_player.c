@@ -20,7 +20,7 @@ entity spawn_prefab_character3_player(
     zox_setv(e, TriggerActionE, 0);
     // Saves
     zox_add(e, Saver);
-    zox_setv(e, SaveHash, 0);
+    zox_setv(e, SavedPlace, float4_zero);    // where its journal last heard it was (characters3/sys/saving.c)
     zox_add(e, SaveIdentify);    // instances get their persistent ID (saves/sys/identify.c)
     // Pickups
     zox_add(e, PickUpperer);

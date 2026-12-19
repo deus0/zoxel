@@ -2,9 +2,12 @@
 //  reordered, so saved chunks read as other blocks. A realm saves blocks.txt (each index's block: name and seed) and
 //  once its blocks are indexed (BlockTableDirty, after generation) remaps its saved chunks if any index moved.
 //  - a block gone from the realm loads as air, a save without a table loads as it is
+//  - its first line its keys' version (block_table_version): a table of older keys (before seeds were each block's
+//    own, seed_of) can't match the new ones, its blocks kept their order, so it loads as it is, then is rewritten
 //  - main thread, it reads and writes files, once a realm a game
 #define block_table_max 255
 #define block_table_key 96
+#define block_table_version "keys 2"     // its seeds from seed_of (doc/engine/seeds.md)
 
 // a block's key: its name and seed (names repeat across biomes, seeds within one: dirt and debris)
 static inline void block_table_key_of(ecs* world, entity block, char* out) {
@@ -13,10 +16,16 @@ static inline void block_table_key_of(ecs* world, entity block, char* out) {
         zox_valid(block) && zox_has(block, Seed) ? (long long) zox_getv(block, Seed) : 0ll);
 }
 
-// reads blocks.txt, a key a line, line n is index n, returns how many (0 if none)
+// reads blocks.txt, its version then a key a line, line n is index n, returns how many (0 if none, or of older keys)
 static inline int block_table_read(const char* path, char keys[block_table_max][block_table_key]) {
     FILE* file = fopen(path, "r");
     if (!file) {
+        return 0;
+    }
+    char version[block_table_key] = { 0 };
+    if (!fgets(version, block_table_key, file) || strncmp(version, block_table_version, strlen(block_table_version))) {
+        zox_log("[block_table] [%s] has older keys: its indices kept", path);
+        fclose(file);
         return 0;
     }
     int count = 0;
@@ -123,6 +132,7 @@ void block_table_system(iter* it) {
         }
         FILE* file = fopen(path, "w");
         if (file) {
+            fprintf(file, "%s\n", block_table_version);
             for (int j = 0; j < current_count; j++) {
                 fprintf(file, "%s\n", current[j]);
             }

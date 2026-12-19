@@ -52,13 +52,13 @@ static byte zox_tst_gear_slots_ready(ecs* world) {
         }
     } else if (zox_tst_gear_stage == 2) {
         for (byte i = 0; i < zox_tst_gear_kinds; i++) {
-            entity gear[4];
-            const uint count = get_equip_slots_in_children(world, zox_tst_gear_slots[i], zox_tst_gear_tag(world, i), gear, 4);
-            zox_tst_check(count == 1, "kind [%i] has [%u] tagged slots, expected 1", i, count);
-            if (count == 1) {
-                zox_tst_check(zox_getv(gear[0], SlotType) == zox_tst_gear_types[i] &&
-                    zox_getv(gear[0], SlotAnchor) == body_anchor_over, "kind [%i]'s slot isn't its type worn over", i);
+            entity_array_d* gear = get_equip_slots_in_children(world, zox_tst_gear_slots[i], zox_tst_gear_tag(world, i));
+            zox_tst_check(gear->size == 1, "kind [%i] has [%zu] tagged slots, expected 1", i, gear->size);
+            if (gear->size == 1) {
+                zox_tst_check(zox_getv(gear->data[0], SlotType) == zox_tst_gear_types[i] &&
+                    zox_getv(gear->data[0], SlotAnchor) == body_anchor_over, "kind [%i]'s slot isn't its type worn over", i);
             }
+            dispose_entity_array_d(gear);
             // antithesis: the next kind's piece doesn't go in it, its own does
             const entity wrong = zox_tst_gear_pieces[(i + 1) % zox_tst_gear_kinds];
             zox_tst_check(!equip_item(world, zox_tst_gear_parent, zox_tst_gear_slots[i], zox_tst_gear_tag(world, i), wrong),
@@ -68,9 +68,8 @@ static byte zox_tst_gear_slots_ready(ecs* world) {
         }
     } else {
         for (byte i = 0; i < zox_tst_gear_kinds; i++) {
-            entity gear[4];
-            get_equip_slots_in_children(world, zox_tst_gear_slots[i], zox_tst_gear_tag(world, i), gear, 4);
-            const entity data = zox_get_link(world, gear[0], DataLink);
+            const entity gear = get_equip_slot_in_children(world, zox_tst_gear_slots[i], zox_tst_gear_tag(world, i));
+            const entity data = gear ? zox_get_link(world, gear, DataLink) : 0;
             zox_tst_check(zox_valid(data) && zox_getv(data, SlotType) == zox_tst_gear_types[i],
                 "kind [%i]'s slot doesn't hold its piece", i);
         }

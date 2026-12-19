@@ -53,9 +53,9 @@ entity spawn_part_slot(ecs* world, entity parent, entity definition) {
         const entity character = zox_get_parent_by_id(world, e, zox_id(Character3));
         const entity realm = zox_valid(character) ? zox_get_link(world, character, RealmLink) : 0;
         if (zox_valid(realm)) {
-            entity items[256];
-            const uint count = zox_get_children_by_id(world, realm, items, 256, zox_id(Item));
-            const entity expected = find_slot_type(world, items, count, zox_getv(e, SlotType));
+            entity_array_d* items = zox_children_collect(world, realm, zox_id(Item));
+            const entity expected = find_slot_type(world, items->data, items->size, zox_getv(e, SlotType));
+            dispose_entity_array_d(items);
             if (zox_valid(expected)) {
                 zox_link(world, e, PartDefinitionLink, expected);
             }

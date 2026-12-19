@@ -12,13 +12,13 @@ static void actionbar_wield_event(iter* it) {
         if (!zox_valid(skill) || !zox_valid(body) || !zox_has(character, BodyDirty)) {
             continue;
         }
-        entity backs[4];
-        const uint count = get_equip_slots_in_children(world, body, zox_id(BackSlot), backs, 4);
+        entity_array_d* backs = get_equip_slots_in_children(world, body, zox_id(BackSlot));
         entity back = 0;
-        for (uint b = 0; b < count && !back; b++) {
-            back = !zox_valid(zox_get_link(world, backs[b], DataLink)) && can_place_in_slot(world, backs[b], weapon) ?
-                backs[b] : 0;
+        for (size_t b = 0; b < backs->size && !back; b++) {
+            back = !zox_valid(zox_get_link(world, backs->data[b], DataLink)) && can_place_in_slot(world, backs->data[b], weapon) ?
+                backs->data[b] : 0;
         }
+        dispose_entity_array_d(backs);
         if (!back) {
             continue;   // nowhere to wear it: kept on the bar
         }

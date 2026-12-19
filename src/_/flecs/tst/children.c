@@ -75,6 +75,20 @@ void zox_tst_children_check(ecs* world) {
     zox_tst_check(zox_get_child_by_id_recursive(world, middle, zox_id(TstChildTag)) == grandchild, "recursive search missed the grandchild");
     count = zox_get_children_by_id_recursive(world, parent, buffer, 32, zox_id(TstChildTag), 0);
     zox_tst_check(count == 5 && zox_tst_has_entity(buffer, count, grandchild), "recursive children by id [%u], expected 5 with the grandchild", count);
+    // collected, as many as it has: 300 more tagged children past any buffer (a realm's items)
+    for (int i = 0; i < 300; i++) {
+        const entity more = zox_new();
+        zox_add(more, TstChildTag);
+        zox_set_parent(world, more, parent);
+    }
+    entity_array_d* collected = zox_children_collect(world, parent, zox_id(TstChildTag));
+    untagged = 0;
+    for (size_t i = 0; i < collected->size; i++) {
+        untagged += !zox_has(collected->data[i], TstChildTag);
+    }
+    zox_tst_check(collected->size == 304 && !untagged, "children_collect gave [%zu] of 304, [%i] without the tag",
+        collected->size, untagged);
+    dispose_entity_array_d(collected);
     // walking up
     zox_add(parent, TstChildTag);
     zox_tst_check(zox_get_parent_by_id(world, grandchild, zox_id(TstChildTag)) == parent, "parent_by_id didn't find the tagged ancestor");

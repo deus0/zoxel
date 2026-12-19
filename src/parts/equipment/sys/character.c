@@ -1,54 +1,62 @@
+// its first equip slot with a tag, it or under its slots, depth first
 entity get_equip_slot_in_children(ecs *world, entity e, entity id) {
     if (zox_has(e, EquipSlot) && zox_has_id(e, id)) {
-        // check slot type
         return e;
     }
-    entity slots[zox_children_capacity];
-    uint length = zox_get_children_by_id(world, e, slots, zox_children_capacity, zox_id(Slot));
-    for (uint k = 0; k < length; k++) {
-        entity slot = slots[k];
-        entity equip = get_equip_slot_in_children(world, slot, id);
-        if (equip) {
-            return equip;
+    entity equip = 0;
+    iter it = zox_children(world, e);
+    while (zox_children_next(it)) {
+        for (int k = 0; k < it.count && !equip; k++) {
+            equip = zox_has(it.entities[k], Slot) ? get_equip_slot_in_children(world, it.entities[k], id) : 0;
         }
     }
-    return 0;
+    return equip;
 }
 
-// every equip slot with a tag under a slot (a shoe slot on each foot), depth first
-uint get_equip_slots_in_children(ecs* world, entity e, entity id, entity* found, uint found_max) {
-    uint count = 0;
-    if (zox_has(e, EquipSlot) && zox_has_id(e, id) && count < found_max) {
-        found[count++] = e;
+static inline void add_equip_slots_in_children(ecs* world, entity e, entity id, entity_array_d* found) {
+    if (zox_has(e, EquipSlot) && zox_has_id(e, id)) {
+        entity_array_d_add(found, e);
     }
-    entity slots[zox_children_capacity];
-    const uint length = zox_get_children_by_id(world, e, slots, zox_children_capacity, zox_id(Slot));
-    for (uint k = 0; k < length && count < found_max; k++) {
-        count += get_equip_slots_in_children(world, slots[k], id, found + count, found_max - count);
+    iter it = zox_children(world, e);
+    while (zox_children_next(it)) {
+        for (int k = 0; k < it.count; k++) {
+            if (zox_has(it.entities[k], Slot)) {
+                add_equip_slots_in_children(world, it.entities[k], id, found);
+            }
+        }
     }
-    return count;
+}
+
+// every equip slot with a tag, it or under its slots (a shoe slot on each foot), depth first, as many as it has
+//  - the caller disposes it (dispose_entity_array_d)
+entity_array_d* get_equip_slots_in_children(ecs* world, entity e, entity id) {
+    entity_array_d* found = create_entity_array_d(initial_dynamic_array_size);
+    add_equip_slots_in_children(world, e, id, found);
+    return found;
 }
 
 // gives a character a realm item in each of its body's slots with a tag (a shoe in each ShoeSlot)
 byte equip_item(ecs* world, entity character, entity chest_slot, entity slot_tag, entity realm_item) {
-    entity slots[8];
-    const uint length = get_equip_slots_in_children(world, chest_slot, slot_tag, slots, 8);
-    if (!length) {
+    entity_array_d* slots = get_equip_slots_in_children(world, chest_slot, slot_tag);
+    if (!slots->size) {
+        dispose_entity_array_d(slots);
         zox_loge("No [%s] on character [%s]", zox_get_name(slot_tag), zox_get_name(character));
         return 0;
     }
     if (!zox_valid(realm_item)) {
+        dispose_entity_array_d(slots);
         zox_loge("No gear for [%s] on character [%s]", zox_get_name(slot_tag), zox_get_name(character));
         return 0;
     }
     byte placed = 0;
-    for (uint k = 0; k < length; k++) {
-        if (!can_place_in_slot(world, slots[k], realm_item)) {
+    for (size_t k = 0; k < slots->size; k++) {
+        if (!can_place_in_slot(world, slots->data[k], realm_item)) {
             continue;
         }
-        zox_set_link(world, slots[k], DataLink, spawn_user_item(world, character, realm_item));
+        zox_set_link(world, slots->data[k], DataLink, spawn_user_item(world, character, realm_item));
         placed = 1;
     }
+    dispose_entity_array_d(slots);
     return placed;
 }
 
@@ -81,9 +89,8 @@ void character_restored_equips_system(iter* it) {
         if (!zox_valid(chest_slot)) {
             continue;
         }
-        entity slots[16];
-        const uint length = get_equip_slots_in_children(world, chest_slot, zox_id(EquipSlot), slots, 16);
-        byte taken[16] = { 0 };
+        // a slot it takes is zeroed here: its link is deferred, a second piece doesn't see it taken
+        entity_array_d* slots = get_equip_slots_in_children(world, chest_slot, zox_id(EquipSlot));
         byte worn = 0;
         iter children = zox_children(world, e);
         while (zox_children_next(children)) {
@@ -95,14 +102,13 @@ void character_restored_equips_system(iter* it) {
                 // its saved bonus off: worn again the equip observer adds it, else it's taken off (no slot for it)
                 add_source_stats(world, e, zox_get_prefab(world, item), -1);
                 byte placed = 0;
-                for (uint k = 0; k < length && !placed; k++) {
-                    if (taken[k] || zox_valid(zox_get_link(world, slots[k], DataLink)) ||
-                        !can_place_in_slot(world, slots[k], item))
-                    {
+                for (size_t k = 0; k < slots->size && !placed; k++) {
+                    const entity slot = slots->data[k];
+                    if (!slot || zox_valid(zox_get_link(world, slot, DataLink)) || !can_place_in_slot(world, slot, item)) {
                         continue;
                     }
-                    zox_set_link(world, slots[k], DataLink, item);
-                    taken[k] = 1;
+                    zox_set_link(world, slot, DataLink, item);
+                    slots->data[k] = 0;
                     placed = worn = 1;
                 }
                 if (!placed) {
@@ -110,6 +116,7 @@ void character_restored_equips_system(iter* it) {
                 }
             }
         }
+        dispose_entity_array_d(slots);
         if (worn) {
             dirty->value = zox_generate_body_start;
         }
@@ -134,13 +141,6 @@ void character_player_equips_system(iter* it) {
         }
         entity realm = zox_get_link(world, e, RealmLink);
         byte body_updated = 0;
-        entity realm_items[256];
-        uint realm_items_length = zox_get_children_by_id(
-            world,
-            realm,
-            realm_items,
-            256,
-            zox_id(Item));
         entity chest_slot = zox_get_child_by_id(
             world,
             e,
@@ -160,10 +160,12 @@ void character_player_equips_system(iter* it) {
         if (!zox_valid(inventory)) {
             continue;
         }
+        entity_array_d* realm_items = zox_children_collect(world, realm, zox_id(Item));
         const entity spares[] = {
-            find_slot_type_index(world, realm_items, realm_items_length, zox_slot_hat, 1),
-            find_slot_type_index(world, realm_items, realm_items_length, zox_slot_shirt, 1),
+            find_slot_type_index(world, realm_items->data, realm_items->size, zox_slot_hat, 1),
+            find_slot_type_index(world, realm_items->data, realm_items->size, zox_slot_shirt, 1),
         };
+        dispose_entity_array_d(realm_items);
         uint placed = 0;
         for (byte k = 0; k < 2; k++) {
             // the nth empty slot, the links made this frame aren't seen yet

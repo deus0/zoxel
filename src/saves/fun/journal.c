@@ -330,10 +330,27 @@ static byte save_journal_finish_roots(ecs* world, entity subtree) {
     return saved;
 }
 
+// a member under root still waiting for its ID (SaveIdentify): unsaved yet, the tree isn't complete
+//  - the waiting ones, iterated (usually none): no table
+static byte save_journal_identifying(ecs* world, entity root) {
+    byte waiting = 0;
+    iter it = zox_each_id(world, zox_id(SaveIdentify));
+    while (zox_each_next(it)) {
+        for (int i = 0; i < it.count && !waiting; i++) {
+            entity e = it.entities[i];
+            while (e && e != root && !zox_is_prefab(e)) e = zox_get_parent(world, e);
+            waiting = e == root;
+        }
+    }
+    return waiting;
+}
+
 // On failure the caller retains the live tree and its pending changes.
+//  - a tree with a member waiting for its ID fails (that member would be lost): its caller tries again
 byte save_journal_unload(ecs* world, entity root) {
     if (!root || !zox_world_writable(world) || save_tree_owner(world, root) != root ||
-        !zox_has(root, SaveJournal) || !save_journal_finish_roots(world, root)) return 0;
+        !zox_has(root, SaveJournal) || save_journal_identifying(world, root) ||
+        !save_journal_finish_roots(world, root)) return 0;
     zox_delete(root);
     return 1;
 }

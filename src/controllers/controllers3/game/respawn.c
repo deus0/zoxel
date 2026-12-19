@@ -99,9 +99,7 @@ void player3_respawn_event(iter* it) {
                 continue;
             }
             zox_link(world, e, CharacterLink, character);
-            if (!zox_has(e, CharacterJournalFailed)) {
-                zox_add(character, CharacterJournalBind);
-            }
+            zox_add(character, CharacterJournalBind);
             spawn_arrow3D(
                 world,
                 spawned,

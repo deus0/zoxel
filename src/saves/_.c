@@ -50,6 +50,8 @@
 #include "tst/schema.c"
 #include "tst/prefab_remove.c"
 #include "tst/prefab_stress.c"
+#include "tst/former_name.c"
+#include "tst/identify_batch.c"
 #endif
 
 static void process_launch_saves(iter* it) {
@@ -72,6 +74,8 @@ void import_saves(ecs* world) {
     zox_tst_add("save_journal_unload", zox_tst_save_roundtrip_ready, zox_tst_save_journal_unload_check, 30);
     zox_tst_add("save_tree_schema", zox_tst_save_roundtrip_ready, zox_tst_save_tree_schema_check, 30);
     zox_tst_add("save_prefab_removals", zox_tst_save_roundtrip_ready, zox_tst_save_prefab_removals_check, 30);
+    zox_tst_add("save_identify_batch", zox_tst_save_identify_batch_ready, zox_tst_save_identify_batch_check, 30);
+    zox_tst_add("save_tree_former_name", zox_tst_save_roundtrip_ready, zox_tst_save_tree_former_name_check, 30);
     zox_tst_add("save_roundtrip", zox_tst_save_roundtrip_ready, zox_tst_save_roundtrip_check, 30);
     zox_tst_add("save_journal", zox_tst_save_roundtrip_ready, zox_tst_save_journal_check, 30);
     zox_tst_add("save_eligibility", zox_tst_save_roundtrip_ready, zox_tst_save_eligibility_check, 30);
