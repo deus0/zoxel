@@ -3,8 +3,10 @@
 //    too), as others see it: the camera off its head (no first person look, the head's)
 //  - given a sword (on the back, slash on the bar), a cookie and a block; then each move in turn, shot a few frames
 //    across it into tst/actions/move_views/<move>_<frame>.bmp: idle, walk, run, crouch (walking), jump (its takeoff,
-//    air and landing: its rise and fall by its velocity, held in place), fall; punch; the draw, a cut and a stab,
-//    the put back (picked, their swings timed by their skills); a cookie and a block held, walking
+//    air and landing: up and down by its velocity under gravity, on the ground before and after: Grounded), fall (a
+//    long drop off a ledge, then landing); punch; the draw, a cut and a stab, the put back (picked, their swings
+//    timed by their skills); a cookie and a block held, walking
+//  - zox_tst_moves=walk,run,jump bash bsh/tools/move_views.sh: only those moves
 //  - no swim or climb: the body has no pose of its own for them
 typedef struct {
     const char* name;
@@ -21,8 +23,8 @@ const zox_tst_move zox_tst_move_list[zox_tst_moves] = {
     { "walk", 1.0f, 0.8f, 0 },
     { "run", 1.0f, 0.6f, 0 },
     { "crouch", 1.0f, 1.0f, 0 },
-    { "jump", 0.5f, 1.2f, 0 },
-    { "fall", 0.6f, 0.8f, 0 },
+    { "jump", 0.4f, 1.9f, 0 },     // its takeoff at 0.5 (zox_tst_move_lift), in the air 1.2s, landed
+    { "fall", 0.2f, 1.9f, 0 },     // dropping 1.6s, landed
     { "punch", 0, 0, 0 },           // a swing's: across its own time
     { "draw", 0, 0, 0 },
     { "cut", 0, 0, 0 },
@@ -33,7 +35,11 @@ const zox_tst_move zox_tst_move_list[zox_tst_moves] = {
     { "item", 1.0f, 0.8f, 0 },
     { "block", 1.0f, 0.8f, 0 },
 };
-#define zox_tst_move_frames 6
+#define zox_tst_move_frames 8
+#define zox_tst_move_gravity 10.0f
+#define zox_tst_move_lift 0.5       // seconds in, the jump's takeoff
+#define zox_tst_move_jump_speed 6.0f
+#define zox_tst_move_drop 1.6       // seconds the fall drops
 byte zox_tst_move_stage = 0;
 byte zox_tst_move_at = 0;
 byte zox_tst_move_frame = 0;
@@ -41,13 +47,13 @@ double zox_tst_move_time = 0;
 double zox_tst_move_swing = 0;      // its swing's start, 0 till it starts
 byte zox_tst_move_calm = 0;         // frames the camera's been off the head, the body built
 
-// the action bar's slot holding data of a kind (its index), 255 none
+// the action bar's slot holding data of a kind (its index), 255 none; kind 0 an empty one
 static byte zox_tst_move_slot(ecs* world, entity actionbar, entity kind) {
     entity slots[zox_children_capacity];
     const uint count = zox_get_children_by_id(world, actionbar, slots, zox_children_capacity, zox_id(Slot));
     for (uint i = 0; i < count; i++) {
         const entity data = zox_get_link(world, slots[i], DataLink);
-        if (zox_valid(data) && (zox_getp(world, data) == kind || data == kind)) {
+        if (kind ? zox_valid(data) && (zox_getp(world, data) == kind || data == kind) : !zox_valid(data)) {
             return zox_getv(slots[i], ChildIndex);
         }
     }
@@ -75,31 +81,34 @@ static entity zox_tst_move_give(ecs* world, entity realm, byte sword, byte block
     return found;
 }
 
-// held in place, moving by its velocity (its pose's), the camera beside or behind it; 0 if the camera was put back
-//  on its head (a body rebuilt moves what rides its bones), off it again
-static byte zox_tst_move_place(ecs* world, entity character, float3 velocity, byte behind) {
-    zox_setv(character, Position3D, zox_tst_void_spot);
+// held in place (up by its height), moving by its velocity (its pose's), on the ground or not, the camera beside or
+//  behind it, level; 0 if the camera was put back on its head (a body rebuilt moves what rides its bones), off it again
+static byte zox_tst_move_place(ecs* world, entity character, float3 velocity, float height, byte behind) {
+    zox_setv(character, Position3D, float3_add(zox_tst_void_spot, (float3) { 0, height, 0 }));
     zox_setv(character, Rotation3D, quaternion_identity);
     zox_setv(character, Velocity3D, velocity);
+    zox_setv(character, Grounded, height > 0 || velocity.y ? ground_state_air : ground_state_grounded);
     const entity camera = zox_get_link(world, dbg_player, CameraLink);
     const byte off = !zox_get_parent(world, camera);
     if (!off) {
         zox_set_parent(world, camera, 0);
     }
-    const float3 target = float3_add(zox_tst_void_spot, (float3) { 0, -0.05f, 0 });
+    // where physics moves it this frame, before it's drawn
+    const float3 target = float3_add(float3_add(zox_tst_void_spot, (float3) { 0, height - 0.05f, 0 }),
+        float3_scale(velocity, (float) zox_delta_time));
     const float distance = float3_length(zox_getv(character, Bounds3D)) / sinf(25 * degreesToRadians) * 0.6f;
-    const float3 from = behind ? (float3) { 0, 0.25f, -1 } : (float3) { -1, 0.1f, 0 };
+    const float3 from = behind ? (float3) { 0, 0.25f, -1 } : (float3) { -1, 0, 0 };
     const float3 eye = float3_add(target, float3_scale(float3_normalize(from), distance));
     zox_setv(camera, Position3D, eye);
     zox_setv(camera, Rotation3D, camera_look_at(eye, target));
     return off;
 }
 
-// the move's velocity at t (seconds in it): walking ahead, a jump's rise and fall (its takeoff and landing on the
-//  ground, still)
-static float3 zox_tst_move_velocity(byte move, double t) {
+// the move's velocity at t (seconds in it), and its height off the ground: walking ahead, a jump's rise and fall
+//  (on the ground before and after), a long drop
+static float3 zox_tst_move_velocity(byte move, double t, float* height) {
     const float walk = max_velocity3D.y;
-    const zox_tst_move* m = &zox_tst_move_list[move];
+    *height = 0;
     switch (move) {
         case zox_tst_move_walk: case zox_tst_move_item: case zox_tst_move_block:
             return (float3) { 0, 0, walk };
@@ -107,20 +116,32 @@ static float3 zox_tst_move_velocity(byte move, double t) {
             return (float3) { 0, 0, walk * (float) run_speed };
         case zox_tst_move_crouch:
             return (float3) { 0, 0, walk * 0.45f };
-        case zox_tst_move_fall:
-            return (float3) { 0, -6, 0 };
+        case zox_tst_move_fall: {
+            const float drop = (float) fmin(t, zox_tst_move_drop);
+            const float fallen = zox_tst_move_gravity * zox_tst_move_drop * zox_tst_move_drop / 2;
+            *height = t < zox_tst_move_drop ? fallen - zox_tst_move_gravity * drop * drop / 2 : 0;
+            return (float3) { 0, t < zox_tst_move_drop ? -zox_tst_move_gravity * drop : 0, 0 };
+        }
         case zox_tst_move_jump: {
-            const double air = t - m->settle - 0.1;
-            return (float3) { 0, air > 0 && air < 0.8 ? 4 - 10 * (float) air : 0, 0 };
+            const float air = (float) (t - zox_tst_move_lift);
+            const float flight = 2 * zox_tst_move_jump_speed / zox_tst_move_gravity;
+            if (air <= 0 || air >= flight) {
+                return float3_zero;
+            }
+            *height = zox_tst_move_jump_speed * air - zox_tst_move_gravity * air * air / 2;
+            return (float3) { 0, zox_tst_move_jump_speed - zox_tst_move_gravity * air, 0 };
         }
     }
     return float3_zero;
 }
 
-// the slot a move picks (its skill or item), 255 none
+// the slot a move picks (its skill or item), 255 none; moving about, an empty one (both arms swing, none raised)
 static byte zox_tst_move_pick(ecs* world, entity character, entity actionbar, byte move) {
     const entity realm = zox_get_link(world, character, RealmLink);
     switch (move) {
+        case zox_tst_move_idle: case zox_tst_move_walk: case zox_tst_move_run: case zox_tst_move_crouch:
+        case zox_tst_move_jump: case zox_tst_move_fall:
+            return zox_tst_move_slot(world, actionbar, 0);
         case zox_tst_move_punch: case zox_tst_move_put_back: case zox_tst_move_put_back_behind:
             return zox_tst_move_slot(world, actionbar, meta_skill_punch);
         case zox_tst_move_draw: case zox_tst_move_draw_behind: case zox_tst_move_cut: case zox_tst_move_stab: {
@@ -205,7 +226,26 @@ byte zox_tst_move_views_ready(ecs* world) {
     const zox_tst_move* m = &zox_tst_move_list[move];
     const double t = zox_current_time - zox_tst_move_time;
     zox_tst_waiting = m->name;
-    const byte placed = zox_tst_move_place(world, character, zox_tst_move_velocity(move, t), m->behind);
+    // only the moves asked for (zox_tst_moves=walk,run)
+    const char* only = getenv("zox_tst_moves");
+    if (only && only[0]) {
+        char wanted[64];
+        snprintf(wanted, sizeof(wanted), ",%s,", m->name);
+        char list[256];
+        snprintf(list, sizeof(list), ",%s,", only);
+        if (!strstr(list, wanted)) {
+            zox_tst_move_at++;
+            zox_tst_move_time = zox_current_time;
+            return 0;
+        }
+    }
+    float height;
+    const float3 velocity = zox_tst_move_velocity(move, t, &height);
+    const byte placed = zox_tst_move_place(world, character, velocity, height, m->behind);
+    if (move == zox_tst_move_run || move == zox_tst_move_walk || move == zox_tst_move_jump || move == zox_tst_move_fall) {
+        zox_log("[tst] move_views [%s] t [%.2f] run [%.2f] air [%.2f] dip [%.2f]", m->name, t, zox_getv(skeleton, RunBlend),
+            zox_getv(skeleton, AirBlend), zox_getv(skeleton, LandDip));
+    }
     zox_setv(skeleton, CrouchState, move == zox_tst_move_crouch ? 2 : 0);
     const byte pick = zox_tst_move_pick(world, character, actionbar, move);
     if (pick != 255 && zox_getv(character, ActionIndex) != pick) {
