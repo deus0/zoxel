@@ -32,6 +32,13 @@ static inline const char* zox_gpu_multiview_vertex() {
 
 #if defined(zox_opengl) && !defined(zox_gles2) && !defined(zox_web)
     #define zox_multiview_gl    // its gl (graphics/opengl/fun/multiview.c): gles 3 and gl 3.3 up, not webgl
+#endif
+// a 2 layer offscreen target both views draw into and its arrays read (zox_gpu_views_offscreen: xr's eyes' post
+//  processing in one pass): gl's (opengl/fun/multiview.c) and vulkan's (vulkan/fun/views.c)
+#if defined(zox_multiview_gl) || defined(zox_vulkan)
+    #define zox_multiview_offscreen
+#endif
+#if defined(zox_multiview_gl)
 #elif defined(zox_vulkan)
 void zox_gpu_multiview_start();         // graphics/vulkan/fun/device.c
 void zox_gpu_views_layer(byte layer);   // graphics/vulkan/fun/external.c

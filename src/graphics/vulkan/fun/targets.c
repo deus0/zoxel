@@ -5,6 +5,8 @@
 //  - two passes: begin (its depth cleared) and load (carried on, after a split's restart); both keep the colour
 //    (cameras clear their own rect) and leave it shader readable, for the post processing's draw this frame
 //  - a texture written again (a resize) gets a new image: the fbo's framebuffer is made again for it
+//  - views (multiview, doc/plans/multiview.md): a 2 layer texture and rbo, both layers drawn at once by the views
+//    texture pass (its view mask both, vk_pass_texture_views_*), sampled as arrays (xr's eyes, eye_pass.frag)
 //  - outlines (doc/features/outlines.md): the rbo has an outline mask image beside its depth (rg32ui, colour attachment
 //    1, cleared as the pass begins), both left shader readable after the pass for the post processing's outline
 
@@ -27,6 +29,7 @@ typedef struct {
     VkImageView mask_view;
     int2 size;
     ulong used;
+    byte layers;        // 2: a views target's (zox_gpu_set_rbo_views), its views arrays
     byte live;
 } vk_rbo;
 
@@ -46,8 +49,8 @@ static inline vk_rbo* vk_rbo_of(uint id) {
 
 #define vk_mask_format VK_FORMAT_R32G32_UINT
 
-// its colour bytes, or half floats for an hdr camera (doc/plans/hdr.md)
-VkRenderPass vulkan_create_texture_pass(byte begin, byte hdr) {
+// its colour bytes, or half floats for an hdr camera (doc/plans/hdr.md); views: both layers at once (multiview)
+VkRenderPass vulkan_create_texture_pass(byte begin, byte hdr, byte views) {
     const VkAttachmentDescription attachments[3] = {
         {
             .format = hdr ? vk_hdr_format : VK_FORMAT_R8G8B8A8_UNORM,
@@ -113,8 +116,17 @@ VkRenderPass vulkan_create_texture_pass(byte begin, byte hdr) {
             .dstAccessMask = VK_ACCESS_SHADER_READ_BIT,
         },
     };
+    const uint mask = 3;    // both views, drawn together
+    const VkRenderPassMultiviewCreateInfo multiview = {
+        .sType = VK_STRUCTURE_TYPE_RENDER_PASS_MULTIVIEW_CREATE_INFO,
+        .subpassCount = 1,
+        .pViewMasks = &mask,
+        .correlationMaskCount = 1,
+        .pCorrelationMasks = &mask,
+    };
     const VkRenderPassCreateInfo info = {
         .sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
+        .pNext = views ? &multiview : NULL,
         .attachmentCount = vk_outlines ? 3 : 2,
         .pAttachments = attachments,
         .subpassCount = 1,
@@ -172,27 +184,52 @@ void vulkan_rbo_release(vk_rbo* rbo) {
     rbo->mask_memory = VK_NULL_HANDLE;
 }
 
-// the rbo's depth image at size (a new one if its size changed)
-static inline void zox_gpu_set_rbo_size(guint id, int2 size) {
-    vk_rbo* rbo = vk_rbo_of(id);
-    if (!rbo || size.x <= 0 || size.y <= 0 || (rbo->image && int2_equals(rbo->size, size))) {
-        return;
-    }
+// the rbo's depth (and outline mask) at size, layers of each; a views target's left readable (copied into, read)
+static inline void vulkan_rbo_make(vk_rbo* rbo, int2 size, byte layers) {
     vulkan_rbo_release(rbo);
     const VkExtent2D extent = { size.x, size.y };
-    if (!vulkan_create_image(extent, vk_depth_format, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT |
-        VK_IMAGE_USAGE_SAMPLED_BIT, &rbo->image, &rbo->memory) || (vk_outlines && !vulkan_create_image(extent,
-        vk_mask_format, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, &rbo->mask_image,
-        &rbo->mask_memory)))
+    const VkImageUsageFlags copies = layers > 1 ? VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT : 0;
+    if (!vulkan_create_image_array(extent, vk_depth_format, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT |
+        VK_IMAGE_USAGE_SAMPLED_BIT | copies, 1, layers, &rbo->image, &rbo->memory) || (vk_outlines &&
+        !vulkan_create_image_array(extent, vk_mask_format, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+        VK_IMAGE_USAGE_SAMPLED_BIT | copies, 1, layers, &rbo->mask_image, &rbo->mask_memory)))
     {
         return;
     }
-    rbo->view = vulkan_create_view(rbo->image, vk_depth_format, VK_IMAGE_ASPECT_DEPTH_BIT);
+    rbo->view = vulkan_create_view_range(rbo->image, vk_depth_format, VK_IMAGE_ASPECT_DEPTH_BIT, 1, layers);
     if (vk_outlines) {
-        rbo->mask_view = vulkan_create_view(rbo->mask_image, vk_mask_format, VK_IMAGE_ASPECT_COLOR_BIT);
+        rbo->mask_view = vulkan_create_view_range(rbo->mask_image, vk_mask_format, VK_IMAGE_ASPECT_COLOR_BIT, 1, layers);
     }
     rbo->size = size;
+    rbo->layers = layers;
     rbo->used = 0;
+    if (layers > 1) {
+        const VkCommandBuffer commands = vulkan_upload_commands();
+        vulkan_layers_barrier(commands, rbo->image, VK_IMAGE_ASPECT_DEPTH_BIT, layers, VK_IMAGE_LAYOUT_UNDEFINED,
+            VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL);
+        if (vk_outlines) {
+            vulkan_layers_barrier(commands, rbo->mask_image, VK_IMAGE_ASPECT_COLOR_BIT, layers, VK_IMAGE_LAYOUT_UNDEFINED,
+                VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+        }
+    }
+}
+
+// the rbo's depth image at size (a new one if its size changed)
+static inline void zox_gpu_set_rbo_size(guint id, int2 size) {
+    vk_rbo* rbo = vk_rbo_of(id);
+    if (!rbo || size.x <= 0 || size.y <= 0 || (rbo->image && int2_equals(rbo->size, size) && rbo->layers == 1)) {
+        return;
+    }
+    vulkan_rbo_make(rbo, size, 1);
+}
+
+// a views target's depth and mask (multiview): 2 layers
+static inline void zox_gpu_set_rbo_views(guint id, int2 size) {
+    vk_rbo* rbo = vk_rbo_of(id);
+    if (!rbo || size.x <= 0 || size.y <= 0 || (rbo->image && int2_equals(rbo->size, size) && rbo->layers == 2)) {
+        return;
+    }
+    vulkan_rbo_make(rbo, size, 2);
 }
 
 static inline void zox_gpu_dispose_rbo(guint id) {
@@ -244,10 +281,16 @@ static inline byte zox_gpu_bind_fbo(guint id) {
         return 0;
     }
     const byte hdr = texture->hdr;
+    const byte views = texture->layers > 1 && rbo->layers > 1;
     if (!vk_pass_texture_begin[hdr]) {
-        vk_pass_texture_begin[hdr] = vulkan_create_texture_pass(1, hdr);
-        vk_pass_texture_load[hdr] = vulkan_create_texture_pass(0, hdr);
+        vk_pass_texture_begin[hdr] = vulkan_create_texture_pass(1, hdr, 0);
+        vk_pass_texture_load[hdr] = vulkan_create_texture_pass(0, hdr, 0);
     }
+    if (views && !vk_pass_texture_views_begin[hdr]) {
+        vk_pass_texture_views_begin[hdr] = vulkan_create_texture_pass(1, hdr, 1);
+        vk_pass_texture_views_load[hdr] = vulkan_create_texture_pass(0, hdr, 1);
+    }
+    const VkRenderPass begin = views ? vk_pass_texture_views_begin[hdr] : vk_pass_texture_begin[hdr];
     const ulong serial = vk_serial_recording();
     const VkExtent2D extent = { int_min(texture->size.x, rbo->size.x), int_min(texture->size.y, rbo->size.y) };
     // with mips (bloom) it draws to the first level
@@ -259,7 +302,7 @@ static inline byte zox_gpu_bind_fbo(guint id) {
         const VkImageView attachments[3] = { color_view, rbo->view, rbo->mask_view };
         const VkFramebufferCreateInfo info = {
             .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
-            .renderPass = vk_pass_texture_begin[hdr],
+            .renderPass = begin,
             .attachmentCount = vk_outlines ? 3 : 2,
             .pAttachments = attachments,
             .width = extent.width,
@@ -280,10 +323,10 @@ static inline byte zox_gpu_bind_fbo(guint id) {
     vk_fbo_bound = id;
     vk_target_texture = 1 + hdr;
     vk_target_external = 0;
-    vk_target_views = 0;
+    vk_target_views = views;
     vk_target_framebuffer = fbo->framebuffer;
     vk_target_extent = fbo->extent;
-    vulkan_pass_begin(vk_contexts[0].commands, vk_pass_texture_begin[hdr], VK_SUBPASS_CONTENTS_INLINE);
+    vulkan_pass_begin(vk_contexts[0].commands, begin, VK_SUBPASS_CONTENTS_INLINE);
     vk_contexts[0].pipeline_bound = VK_NULL_HANDLE;
     vk_contexts[0].dynamic_dirty = 1;
     return 1;
@@ -320,7 +363,10 @@ void vulkan_dispose_targets() {
     for (byte i = 0; i < 2; i++) {
         vkDestroyRenderPass(vk_device, vk_pass_texture_begin[i], NULL);
         vkDestroyRenderPass(vk_device, vk_pass_texture_load[i], NULL);
+        vkDestroyRenderPass(vk_device, vk_pass_texture_views_begin[i], NULL);
+        vkDestroyRenderPass(vk_device, vk_pass_texture_views_load[i], NULL);
         vk_pass_texture_begin[i] = vk_pass_texture_load[i] = VK_NULL_HANDLE;
+        vk_pass_texture_views_begin[i] = vk_pass_texture_views_load[i] = VK_NULL_HANDLE;
     }
 }
 

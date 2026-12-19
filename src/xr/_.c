@@ -89,7 +89,6 @@ void import_xr(ecs* world) {
     zoxd_float4(XrFingers);
     zox_spawn_prefabs_xr(world);
     zox_on_add(xr_players_ready_event, [none] players.PlayersReady);
-    zox_on_add(xr_eye_post_dispose_event, [none] apps.GpuDispose);
     zox_on_add(xr_eye_targets_dispose_event, [none] apps.GpuDispose);
     zox_systems_xr_hands(world);
     zox_systems_xr_body(world);

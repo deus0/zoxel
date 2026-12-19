@@ -46,13 +46,22 @@ void zox_gpu_multiview_start() {
     zox_log("[multiview] %s", zox_gpu_multiview ? "on: both eyes in one pass" : "no glFramebufferTextureMultiviewOVR");
 }
 
-static inline GLuint zox_gpu_views_texture(int2 size, GLenum format) {
+// a 2 layer array, levels its mips (bloom's), read nearest (a depth, a mask) or linear (a colour)
+static inline GLuint zox_gpu_views_texture_levels(int2 size, GLenum format, int levels, byte linear) {
     GLuint texture;
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D_ARRAY, texture);
-    glTexStorage3D(GL_TEXTURE_2D_ARRAY, 1, format, size.x, size.y, 2);
+    glTexStorage3D(GL_TEXTURE_2D_ARRAY, levels, format, size.x, size.y, 2);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, !linear ? GL_NEAREST : levels > 1 ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, linear ? GL_LINEAR : GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
     return texture;
+}
+
+static inline GLuint zox_gpu_views_texture(int2 size, GLenum format) {
+    return zox_gpu_views_texture_levels(size, format, 1, 0);
 }
 
 // its fbos and depth, sized (again if resized)
@@ -136,6 +145,7 @@ typedef struct {
     GLuint mask;
     GLuint reads[2];    // each layer's colour, mask and depth, read by the copies
     byte hdr;
+    byte mips;          // its colour's mips (bloom's), made after it's drawn (zox_gpu_views_offscreen_mips)
 } zox_gpu_views_offscreen;
 
 void zox_gpu_views_offscreen_dispose(zox_gpu_views_offscreen* target) {
@@ -148,10 +158,15 @@ void zox_gpu_views_offscreen_dispose(zox_gpu_views_offscreen* target) {
     *target = (zox_gpu_views_offscreen) { 0 };
 }
 
-static inline void zox_gpu_views_offscreen_create(zox_gpu_views_offscreen* target, int2 size, byte hdr) {
+static inline void zox_gpu_views_offscreen_create(zox_gpu_views_offscreen* target, int2 size, byte hdr, byte mips) {
     zox_gpu_views_create(&target->views, size);
     target->hdr = hdr;
-    target->color = zox_gpu_views_texture(size, hdr ? GL_RGBA16F : GL_RGBA8);
+    target->mips = mips;
+    int levels = 1;
+    while (mips && (size.x >> levels) > 0 && (size.y >> levels) > 0) {
+        levels++;
+    }
+    target->color = zox_gpu_views_texture_levels(size, hdr ? GL_RGBA16F : GL_RGBA8, levels, 1);
     target->mask = zox_gpu_views_texture(size, GL_RG32UI);
     glGenFramebuffers(2, target->reads);
     for (byte i = 0; i < 2; i++) {
@@ -166,14 +181,19 @@ static inline void zox_gpu_views_offscreen_create(zox_gpu_views_offscreen* targe
     glDrawBuffers(2, buffers);
 }
 
-// made (again for another size or format) and bound: both layers drawn from here
-void zox_gpu_views_offscreen_bind(zox_gpu_views_offscreen* target, int2 size, byte hdr) {
-    if (target->color && (!int2_equals(target->views.size, size) || target->hdr != hdr)) {
+// made (again for another size or format)
+void zox_gpu_views_offscreen_make(zox_gpu_views_offscreen* target, int2 size, byte hdr, byte mips) {
+    if (target->color && (!int2_equals(target->views.size, size) || target->hdr != hdr || target->mips != mips)) {
         zox_gpu_views_offscreen_dispose(target);
     }
     if (!target->color) {
-        zox_gpu_views_offscreen_create(target, size, hdr);
+        zox_gpu_views_offscreen_create(target, size, hdr, mips);
     }
+}
+
+// made and bound: both layers drawn from here
+void zox_gpu_views_offscreen_bind(zox_gpu_views_offscreen* target, int2 size, byte hdr, byte mips) {
+    zox_gpu_views_offscreen_make(target, size, hdr, mips);
     zox_gpu_views_bind(&target->views, target->color);
 }
 
@@ -194,4 +214,30 @@ void zox_gpu_views_offscreen_copy(const zox_gpu_views_offscreen* target, byte la
     glDrawBuffers(2, colors);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
     glBindFramebuffer(GL_FRAMEBUFFER, zox_gpu_default_fbo);
+}
+
+// drawn: its colour's mips made (bloom reads them), the views unbound
+void zox_gpu_views_offscreen_mips(zox_gpu_views_offscreen* target) {
+    zox_gpu_views_bound = NULL;
+    glBindFramebuffer(GL_FRAMEBUFFER, zox_gpu_default_fbo);
+    if (target->mips) {
+        glBindTexture(GL_TEXTURE_2D_ARRAY, target->color);
+        glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
+        glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
+    }
+}
+
+// its colour, depth and mask on texture units 0, 1 and 2, for the eyes' one post pass (eye_pass.frag), or unbound
+void zox_gpu_views_offscreen_read(const zox_gpu_views_offscreen* target) {
+    const GLuint textures[3] = { target ? target->color : 0, target ? target->views.depth : 0, target ? target->mask : 0 };
+    for (byte i = 0; i < 3; i++) {
+        glActiveTexture(GL_TEXTURE0 + i);
+        glBindTexture(GL_TEXTURE_2D_ARRAY, textures[i]);
+    }
+    glActiveTexture(GL_TEXTURE0);
+}
+
+// a layer of from copied into a layer of to (each eye drawn alone into from's both, multiview's reference)
+void zox_gpu_views_offscreen_copy_layer(const zox_gpu_views_offscreen* from, byte layer, const zox_gpu_views_offscreen* to, byte to_layer) {
+    zox_gpu_views_offscreen_copy(from, layer, to->reads[to_layer]);
 }

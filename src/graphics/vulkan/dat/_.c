@@ -34,6 +34,7 @@ typedef struct {
     byte hdr;                   // a camera's half float colour target (vk_hdr_format), no pixels uploaded
     byte mips;                  // its levels, past 1 for bloom: made as its camera's pass ends (vulkan_texture_mips)
     VkImageView target_view;    // with mips, its first level's, what its framebuffer draws to (view samples them all)
+    byte layers;                // 2: a views target's (multiview, zox_gpu_set_texture_views), its views arrays
     byte live;
 } vk_texture;
 

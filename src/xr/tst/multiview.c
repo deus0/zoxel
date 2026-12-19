@@ -5,6 +5,8 @@
 //  - like with like: the terrain done meshing (a chunk's crease remeshed between the shots), then game time stopped
 //    for both (updating_time: the body settling moved them a pixel); 2 runs in 5 failed
 //  - its setup asks for multiview: it needs GL_OVR_multiview2 (mesa's llvmpipe has it)
+//  - post processing on (outlines, the eyes' targets): both eyes' post in one multiview pass (xr_views_post_drawn);
+//    xr_multiview_nopost the same drawn straight into the eyes' image
 #define zox_tst_xr_mv_wait 4    // frames drawn after a switch before its shot
 #define zox_tst_xr_mv_settle 90 // frames more after the head turns
 int zox_tst_xr_mv_stage = 0;    // 0 the world settling, 1 each eye alone, 2 both in one pass, 3 done
@@ -59,9 +61,19 @@ byte zox_tst_xr_multiview_ready(ecs* world) {
     return 0;
 }
 
+void zox_tst_xr_multiview_nopost_setup() {
+    zox_tst_xr_multiview_setup();
+    zox_disable_post_processing = 1;
+}
+
 void zox_tst_xr_multiview_check(ecs* world) {
-    (void) world;
     zox_tst_check(zox_gpu_multiview, "multiview isn't on (no GL_OVR_multiview2?)");
+    const byte post = xr_eye_targets_wanted(world);
+    zox_log("[tst] xr_multiview: post processing [%i], its passes in one [%u]", post, xr_views_post_drawn);
+    zox_tst_check(post == !zox_disable_post_processing, "post processing [%i], asked [%i]", post, !zox_disable_post_processing);
+#ifdef zox_multiview_offscreen
+    zox_tst_check(!post || xr_views_post_drawn > 0, "post processing on but no one pass drew both eyes' post");
+#endif
     int2 size, size2;
     byte* eyes = zox_load_bmp(zox_tst_xr_mv_path(0), &size);
     byte* views = zox_load_bmp(zox_tst_xr_mv_path(1), &size2);
@@ -92,4 +104,7 @@ void zox_tst_xr_multiview_check(ecs* world) {
 void zox_tsts_xr_multiview(ecs* world) {
     zox_tst_add("xr_multiview", zox_tst_xr_multiview_ready, zox_tst_xr_multiview_check, 60);
     zox_tst_set_setup("xr_multiview", zox_tst_xr_multiview_setup, 1);
+    zox_tst_set_vulkan("xr_multiview");     // vulkan's views texture pass and arrays (vulkan/fun/views.c)
+    zox_tst_add("xr_multiview_nopost", zox_tst_xr_multiview_ready, zox_tst_xr_multiview_check, 60);
+    zox_tst_set_setup("xr_multiview_nopost", zox_tst_xr_multiview_nopost_setup, 1);
 }

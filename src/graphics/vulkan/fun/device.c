@@ -248,6 +248,20 @@ VkImageView vulkan_create_view_layers(VkImage image, VkFormat format, VkImageAsp
     return view;
 }
 
+// a view of its first levels mips and layers, an array of them if more than one layer
+VkImageView vulkan_create_view_range(VkImage image, VkFormat format, VkImageAspectFlags aspect, uint levels, uint layers) {
+    const VkImageViewCreateInfo info = {
+        .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+        .image = image,
+        .viewType = layers > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D,
+        .format = format,
+        .subresourceRange = { aspect, 0, levels, 0, layers },
+    };
+    VkImageView view = VK_NULL_HANDLE;
+    vulkan_check(vkCreateImageView(vk_device, &info, NULL, &view), "vkCreateImageView");
+    return view;
+}
+
 VkImageView vulkan_create_view(VkImage image, VkFormat format, VkImageAspectFlags aspect) {
     return vulkan_create_view_levels(image, format, aspect, 1);
 }

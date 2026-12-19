@@ -84,3 +84,115 @@ void vulkan_dispose_sim_views() {
     }
     vk_sim_views = (vk_views_image) { 0 };
 }
+
+// a 2 layer offscreen target (multiview, as gl's opengl/fun/multiview.c): colour (bytes or half floats, mips for
+//  bloom), depth and outline mask, both layers drawn at once by the views texture pass (targets.c), read as arrays by
+//  one multiview pass (xr's eyes' post processing, eye_pass.frag)
+typedef struct {
+    guint color;
+    guint rbo;
+    guint fbo;
+    int2 size;
+    byte hdr;
+    byte mips;
+} zox_gpu_views_offscreen;
+
+void zox_gpu_views_offscreen_dispose(zox_gpu_views_offscreen* target) {
+    if (target->fbo) {
+        zox_gpu_dispose_fbo(target->fbo);
+        zox_gpu_dispose_rbo(target->rbo);
+        zox_gpu_dispose_texture(target->color);
+    }
+    *target = (zox_gpu_views_offscreen) { 0 };
+}
+
+// made (again for another size or format), not bound
+void zox_gpu_views_offscreen_make(zox_gpu_views_offscreen* target, int2 size, byte hdr, byte mips) {
+    if (target->fbo && (!int2_equals(target->size, size) || target->hdr != hdr || target->mips != mips)) {
+        zox_gpu_views_offscreen_dispose(target);
+    }
+    if (target->fbo) {
+        return;
+    }
+    *target = (zox_gpu_views_offscreen) { .size = size, .hdr = hdr, .mips = mips };
+    target->color = spawn_gpu_texture_buffer();
+    zox_gpu_set_texture_views(target->color, size, hdr, mips);
+    target->rbo = zox_gpu_create_rbo();
+    zox_gpu_set_rbo_views(target->rbo, size);
+    target->fbo = zox_gpu_create_fbo();
+    zox_gpu_link_fbo_rbo(target->fbo, target->rbo);
+    zox_gpu_fbo_to_texture(target->fbo, target->color);
+}
+
+// made and bound: both layers drawn from here (its depth and mask cleared)
+void zox_gpu_views_offscreen_bind(zox_gpu_views_offscreen* target, int2 size, byte hdr, byte mips) {
+    zox_gpu_views_offscreen_make(target, size, hdr, mips);
+    zox_gpu_bind_fbo(target->fbo);
+}
+
+// back to the frame: its mips made (bloom reads them; as a bound target's pass ends, else here)
+void zox_gpu_views_offscreen_mips(zox_gpu_views_offscreen* target) {
+    if (vk_fbo_bound == target->fbo) {
+        zox_gpu_reset_fbo();
+        return;
+    }
+    vk_texture* texture = vk_texture_of(target->color);
+    if (!texture || !texture->image || texture->mips <= 1 || !vulkan_frame_begin()) {
+        return;
+    }
+    vulkan_target_frame_if_texture();
+    vkCmdEndRenderPass(vk_contexts[0].commands);
+    vulkan_texture_mips(vk_contexts[0].commands, texture);
+    vulkan_target_frame(vk_pass_load);
+}
+
+// its colour, depth and mask on texture units 0, 1 and 2, for the eyes' one post pass (eye_pass.frag), or unbound
+void zox_gpu_views_offscreen_read(const zox_gpu_views_offscreen* target) {
+    zox_gpu_bind_texture(target ? target->color : 0);
+    zox_gpu_bind_texture_unit(1, target ? target->rbo : 0);
+    zox_gpu_bind_texture_unit(2, target ? zox_gpu_rbo_mask(target->rbo) : 0);
+}
+
+// one image's layer copied into another's (aspect, the layouts each is left in between passes)
+static inline void vulkan_views_copy_image(VkCommandBuffer commands, VkImage from, byte layer, VkImage to, byte to_layer,
+    VkImageAspectFlags aspect, VkImageLayout layout, int2 size)
+{
+    vulkan_layers_barrier_at(commands, from, aspect, layer, 1, layout, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+    vulkan_layers_barrier_at(commands, to, aspect, to_layer, 1, layout, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    const VkImageCopy copy = {
+        .srcSubresource = { aspect, 0, layer, 1 },
+        .dstSubresource = { aspect, 0, to_layer, 1 },
+        .extent = { size.x, size.y, 1 },
+    };
+    vkCmdCopyImage(commands, from, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, to, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
+    vulkan_layers_barrier_at(commands, from, aspect, layer, 1, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, layout);
+    vulkan_layers_barrier_at(commands, to, aspect, to_layer, 1, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, layout);
+}
+
+// a layer of from copied into a layer of to, its colour, depth and mask (each eye drawn alone into from's both,
+//  multiview's reference); from left unbound, the frame bound again
+void zox_gpu_views_offscreen_copy_layer(const zox_gpu_views_offscreen* from, byte layer, const zox_gpu_views_offscreen* to, byte to_layer) {
+    if (vk_fbo_bound == from->fbo) {
+        zox_gpu_reset_fbo();
+    }
+    vk_texture* a = vk_texture_of(from->color);
+    vk_texture* b = vk_texture_of(to->color);
+    vk_rbo* c = vk_rbo_of(from->rbo);
+    vk_rbo* d = vk_rbo_of(to->rbo);
+    if (!a || !b || !c || !d || !a->image || !b->image || !c->image || !d->image || !vulkan_frame_begin()) {
+        return;
+    }
+    vulkan_target_frame_if_texture();
+    const VkCommandBuffer commands = vk_contexts[0].commands;
+    vkCmdEndRenderPass(commands);
+    vulkan_views_copy_image(commands, a->image, layer, b->image, to_layer, VK_IMAGE_ASPECT_COLOR_BIT,
+        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, from->size);
+    vulkan_views_copy_image(commands, c->image, layer, d->image, to_layer, VK_IMAGE_ASPECT_DEPTH_BIT,
+        VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL, from->size);
+    if (c->mask_image && d->mask_image) {
+        vulkan_views_copy_image(commands, c->mask_image, layer, d->mask_image, to_layer, VK_IMAGE_ASPECT_COLOR_BIT,
+            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, from->size);
+    }
+    a->used = b->used = c->used = d->used = vk_serial_recording();
+    vulkan_target_frame(vk_pass_load);
+}

@@ -21,7 +21,7 @@ void dispose_shader_view() {
 //  - multiview: a vertex shader placed by an eye (zox_eye) draws both views, others (2D, into ui textures) one
 char* shader_add_view(const char* source, byte fragment) {
     const char* view = shader_view_source ? shader_view_source : "";
-    const byte views = zox_gpu_multiview && !fragment && strstr(source, "zox_eye(");
+    const byte views = zox_gpu_multiview && !fragment && (strstr(source, "zox_eye(") || strstr(source, "zox_views_pass"));
     const char* stage = fragment ? "#define zox_fragment\n" : (views ? zox_gpu_multiview_vertex() : "");
     const char* line = "\n#line 1\n";
     char* output = malloc(strlen(stage) + strlen(view) + strlen(line) + strlen(source) + 1);

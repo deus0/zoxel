@@ -173,11 +173,16 @@ static void xr_eye_draw(ecs* world, const float4* fovs, byte count, float closur
         xr_eye_systems(world, 0, viewport_position, viewport_size, fovs, count, closure, flip_y);
     }
     if (!shut && xr_eye_post_shows(world)) {
-        for (byte i = 0; i < count; i++) {
-            xr_eye_layer(count, i);     // multiview: the eye's layer alone (its programs draw one view), else nothing
-            xr_eye_post(world, fovs[i], flip_y);    // the world's post processing (eye_post.c)
+        // the world's post processing (eye_post.c): a views program, multiview's both eyes in one draw; an eye alone
+        //  into both of gl's layers (layer 0 shown), on vulkan's its own layer
+        const byte layer = count == 1 && xr_eye_alone_layer < 2;
+        if (layer) {
+            zox_gpu_views_layer(xr_eye_alone_layer);
         }
-        xr_eye_layer(count, 2);
+        xr_eye_post(world, fovs, count, flip_y);
+        if (layer) {
+            zox_gpu_views_layer(2);
+        }
     }
     element3_brightness = shut ? huds3_label_fade : 1;
     xr_eye_systems(world, 1, viewport_position, viewport_size, fovs, count, closure, flip_y);

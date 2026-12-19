@@ -15,11 +15,13 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 13. [ ] [xr] multiview in one pass with post processing on, both backends (doc/plans/multiview.md, its handoff): the eyes drawn once into a 2 layer target,
         the post pass (outlines, bloom, tonemap, the eye overlays) once with multiview, no per eye loop; checked on the
         colour cubes fixture (no realm: per eye against both, post on and off, the path taken logged), the game after;
-        gl done (tst xr_multiview, xr_multiview_nopost), vulkan next, then the Quest
+        gl and vulkan done (tst xr_multiview, xr_multiview_nopost), the Quest left
 
 
 ## 3. Test fixes
 ## 4. Bugs
+- [xr] the simulator's shots on vulkan are upside down against gl's (tst xr_multiview's, before the one pass too):
+  the window or only its read back? the headset's eyes are upright
 ## 5. Features in work
 ## 5b. Content in work
 ## 6. Plans and audits

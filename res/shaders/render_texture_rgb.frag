@@ -1,7 +1,25 @@
+// zox_views_pass with multiview (eye_pass.frag): each eye's layer of 2 layer arrays, the view drawn its layer
+#if defined(zox_views_pass) && defined(zox_multiview)
+#define zox_sampler sampler2DArray
+#define zox_at(p) vec3(p, float(zox_view_index))
+#define zox_size(s, level) textureSize(s, level).xy
+#define zox_fetch(s, p) texelFetch(s, ivec3(p, zox_view_index), 0)
+precision highp sampler2DArray;  // gles: arrays have no default precision
+#else
+#define zox_sampler sampler2D
+#define zox_at(p) (p)
+#define zox_size(s, level) textureSize(s, level)
+#define zox_fetch(s, p) texelFetch(s, p, 0)
+#endif
 in vec2 uv;
 uniform float brightness;
 uniform float alpha;
+// written out, not by zox_sampler: vulkan gathers loose uniforms by their line's type (vulkan/fun/shaders.c)
+#if defined(zox_views_pass) && defined(zox_multiview)
+uniform sampler2DArray zexture;
+#else
 uniform sampler2D zexture;
+#endif
 uniform float blur;
 uniform float vignette;
 uniform float tint;     // under water, 0 to 1: deep blue
@@ -10,9 +28,15 @@ uniform float noiseless;    // 1: no grain (a headset's eyes: a grain stuck on t
 out vec4 frag_color;    // alpha 1: the ui draws it blended (a vec3 left alpha undefined, the view black)
 #ifdef zox_outlines
 // outlines (doc/features/outlines.md): the render camera's depth, and its mask (outlined models' id and own depth)
+#if defined(zox_views_pass) && defined(zox_multiview)
+uniform sampler2DArray depth_texture;
+precision highp usampler2DArray;
+uniform usampler2DArray mask_texture;
+#else
 uniform sampler2D depth_texture;
 precision highp usampler2D;
 uniform usampler2D mask_texture;
+#endif
 uniform vec4 outline_data;      // on, the camera's near and far, a line's width in pixels times its depth (a block
                                 //  texture's texel, as blocks' baked outlines)
 const float OUTLINE_GAP_MIN = 0.0625;   // 4 model voxels: smaller steps in depth draw no line
@@ -29,7 +53,7 @@ float outline_linear(float depth) {
 // a model's linear depth at a pixel, 0 where none drew: the nearer of the depth buffer's and the mask's (a see
 //  through shell writes no depth, only its mask). Outlined models draw after terrain, nothing solid hides them after
 float outline_model(vec2 at, float scene) {
-    uvec2 mask = texelFetch(mask_texture, ivec2(at * vec2(textureSize(mask_texture, 0))), 0).xy;
+    uvec2 mask = zox_fetch(mask_texture, ivec2(at * vec2(zox_size(mask_texture, 0)))).xy;
     if (mask.x == 0u) {
         return 0.0;
     }
@@ -39,8 +63,8 @@ float outline_model(vec2 at, float scene) {
 // the line from any outlined model nearer than this pixel, in 8 directions: its width by its depth, the gap and
 //  the light's side, near black (a dark shade of the model's colour), as the blocks' baked outlines
 vec3 outline(vec3 color) {
-    vec2 texel = 1.0 / vec2(textureSize(depth_texture, 0));
-    float scene = texture(depth_texture, uv).r;
+    vec2 texel = 1.0 / vec2(zox_size(depth_texture, 0));
+    float scene = texture(depth_texture, zox_at(uv)).r;
     float model = outline_model(uv, scene);
     float here = model > 0.0 ? model : outline_linear(scene);
     float best = 0.0;
@@ -51,7 +75,7 @@ vec3 outline(vec3 color) {
         float side = 1.0 + 0.2 * dot(direction, OUTLINE_LIGHT_AWAY);
         for (int r = 1; r <= 8; r++) {
             vec2 at = uv + direction * float(r) * texel;
-            float there = outline_model(at, texture(depth_texture, at).r);
+            float there = outline_model(at, texture(depth_texture, zox_at(at)).r);
             float gap = here - there;
             if (there <= 0.0 || gap < OUTLINE_GAP_MIN) {
                 continue;
@@ -61,7 +85,7 @@ vec3 outline(vec3 color) {
             float coverage = (0.5 + 0.5 * g) * (1.0 - smoothstep(width - 0.5, width + 0.5, float(r)));
             if (coverage > best) {
                 best = coverage;
-                line = texture(zexture, at).rgb * 0.12;
+                line = texture(zexture, zox_at(at)).rgb * 0.12;
             }
         }
     }
@@ -77,12 +101,12 @@ uniform float bloom;    // 0 off, else its strength: what's past white in the vi
 vec3 bloom_light(vec2 at) {
     vec3 sum = vec3(0.0);
     for (int level = 2; level <= 7; level++) {
-        vec2 texel = 1.0 / vec2(textureSize(zexture, level));
+        vec2 texel = 1.0 / vec2(zox_size(zexture, level));
         float lod = float(level);
-        sum += max(textureLod(zexture, at + vec2(-texel.x, -texel.y), lod).rgb - 1.0, 0.0);
-        sum += max(textureLod(zexture, at + vec2(texel.x, -texel.y), lod).rgb - 1.0, 0.0);
-        sum += max(textureLod(zexture, at + vec2(-texel.x, texel.y), lod).rgb - 1.0, 0.0);
-        sum += max(textureLod(zexture, at + vec2(texel.x, texel.y), lod).rgb - 1.0, 0.0);
+        sum += max(textureLod(zexture, zox_at(at + vec2(-texel.x, -texel.y)), lod).rgb - 1.0, 0.0);
+        sum += max(textureLod(zexture, zox_at(at + vec2(texel.x, -texel.y)), lod).rgb - 1.0, 0.0);
+        sum += max(textureLod(zexture, zox_at(at + vec2(-texel.x, texel.y)), lod).rgb - 1.0, 0.0);
+        sum += max(textureLod(zexture, zox_at(at + vec2(texel.x, texel.y)), lod).rgb - 1.0, 0.0);
     }
     return sum / 24.0;
 }
@@ -130,7 +154,7 @@ float random(vec2 st) {
     return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
 }
 
-vec3 gaussian_blur_rgb(sampler2D image, vec2 uv, float radius) {
+vec3 gaussian_blur_rgb(zox_sampler image, vec2 uv, float radius) {
     float offset = radius / BLUR_SCALE; // tweak for resolution
     vec2 offsets[9] = vec2[](
         vec2(-offset,  offset), // top-left
@@ -146,7 +170,7 @@ vec3 gaussian_blur_rgb(sampler2D image, vec2 uv, float radius) {
     vec3 sum = vec3(0.0);
     float weightSum = 0.0;
     for (int i = 0; i < 9; i++) {
-        vec3 s = texture(image, uv + offsets[i]).rgb;
+        vec3 s = texture(image, zox_at(uv + offsets[i])).rgb;
         sum += s * GAUSS_KERNEL[i];
         weightSum += GAUSS_KERNEL[i];
     }
@@ -155,7 +179,7 @@ vec3 gaussian_blur_rgb(sampler2D image, vec2 uv, float radius) {
 
 void main() {
     vec3 color;
-    vec3 base = texture(zexture, uv).rgb;
+    vec3 base = texture(zexture, zox_at(uv)).rgb;
     // Blur
     if (blur > 0.0) {
         // above 1 it widens: a second ring blur times wider (the pause's), 18 taps

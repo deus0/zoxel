@@ -44,6 +44,7 @@ void vulkan_texture_release(vk_texture* texture) {
     }
     texture->target_view = VK_NULL_HANDLE;
     texture->mips = 0;
+    texture->layers = 0;
     vulkan_texture_release_image(texture->image, texture->view, texture->memory, texture->used);
     texture->image = VK_NULL_HANDLE;
     texture->view = VK_NULL_HANDLE;
@@ -60,6 +61,32 @@ static inline void zox_gpu_dispose_texture(guint id) {
     texture->live = 0;
     vk_table_remove(&vk_textures, id);
     zox_gpu_textures_live--;
+}
+
+// layers from base of an image (aspect) from one layout to another, after anything before, before anything after
+void vulkan_layers_barrier_at(VkCommandBuffer commands, VkImage image, VkImageAspectFlags aspect, uint base, uint layers,
+    VkImageLayout from, VkImageLayout to)
+{
+    const VkImageMemoryBarrier barrier = {
+        .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
+        .srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT,
+        .dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
+        .oldLayout = from,
+        .newLayout = to,
+        .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .image = image,
+        .subresourceRange = { aspect, 0, 1, base, layers },
+    };
+    vkCmdPipelineBarrier(commands, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+        0, 0, NULL, 0, NULL, 1, &barrier);
+}
+
+// an image's first layers (aspect) from one layout to another, after anything before, before anything after
+void vulkan_layers_barrier(VkCommandBuffer commands, VkImage image, VkImageAspectFlags aspect, uint layers,
+    VkImageLayout from, VkImageLayout to)
+{
+    vulkan_layers_barrier_at(commands, image, aspect, 0, layers, from, to);
 }
 
 void vulkan_image_barrier(VkCommandBuffer commands, VkImage image, VkImageLayout from, VkImageLayout to,
@@ -210,13 +237,9 @@ static inline byte zox_gpu_bloom_supported() {
     return supported;
 }
 
-// a camera's colour target in half floats, cleared to zero, left shader readable as render textures' passes expect
+// a render target's colour (format, layers), cleared to zero, left shader readable as render textures' passes expect
 //  - mips (bloom): every level, its pass draws to the first (target_view), they're made as it ends
-static inline void zox_gpu_set_texture_color_hdr(guint id, int2 size, byte mips) {
-    vk_texture* texture = vk_texture_of(id);
-    if (!texture || size.x <= 0 || size.y <= 0) {
-        return;
-    }
+static inline void vulkan_texture_target(vk_texture* texture, int2 size, VkFormat format, byte hdr, byte mips, byte layers) {
     vulkan_texture_release(texture);
     uint levels = 1;
     if (mips) {
@@ -225,19 +248,21 @@ static inline void zox_gpu_set_texture_color_hdr(guint id, int2 size, byte mips)
         }
     }
     const VkExtent2D extent = { size.x, size.y };
-    if (!vulkan_create_image_levels(extent, vk_hdr_format, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
-        VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, levels, &texture->image, &texture->memory))
+    if (!vulkan_create_image_array(extent, format, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+        VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, levels, layers, &texture->image,
+        &texture->memory))
     {
         return;
     }
-    texture->view = vulkan_create_view_levels(texture->image, vk_hdr_format, VK_IMAGE_ASPECT_COLOR_BIT, levels);
-    texture->target_view = levels > 1 ? vulkan_create_view(texture->image, vk_hdr_format, VK_IMAGE_ASPECT_COLOR_BIT) :
-        VK_NULL_HANDLE;
+    texture->view = vulkan_create_view_range(texture->image, format, VK_IMAGE_ASPECT_COLOR_BIT, levels, layers);
+    texture->target_view = levels > 1 ? vulkan_create_view_range(texture->image, format, VK_IMAGE_ASPECT_COLOR_BIT, 1,
+        layers) : VK_NULL_HANDLE;
     texture->size = size;
-    texture->hdr = 1;
+    texture->hdr = hdr;
     texture->mips = levels;
+    texture->layers = layers;
     const VkCommandBuffer commands = vulkan_upload_commands();
-    const VkImageSubresourceRange range = { VK_IMAGE_ASPECT_COLOR_BIT, 0, levels, 0, 1 };
+    const VkImageSubresourceRange range = { VK_IMAGE_ASPECT_COLOR_BIT, 0, levels, 0, layers };
     VkImageMemoryBarrier barrier = {
         .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
         .dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
@@ -261,15 +286,32 @@ static inline void zox_gpu_set_texture_color_hdr(guint id, int2 size, byte mips)
     texture->used = vk_serial_recording();
 }
 
+// a camera's colour target in half floats (doc/plans/hdr.md)
+static inline void zox_gpu_set_texture_color_hdr(guint id, int2 size, byte mips) {
+    vk_texture* texture = vk_texture_of(id);
+    if (texture && size.x > 0 && size.y > 0) {
+        vulkan_texture_target(texture, size, vk_hdr_format, 1, mips, 1);
+    }
+}
+
+// a views target's colour (multiview, doc/plans/multiview.md): 2 layers, drawn both at once, sampled as an array
+static inline void zox_gpu_set_texture_views(guint id, int2 size, byte hdr, byte mips) {
+    vk_texture* texture = vk_texture_of(id);
+    if (texture && size.x > 0 && size.y > 0) {
+        vulkan_texture_target(texture, size, hdr ? vk_hdr_format : VK_FORMAT_R8G8B8A8_UNORM, hdr, mips, 2);
+    }
+}
+
 // a texture's mips from its first level, each blitted from the one before (outside a render pass: as its camera's
 //  pass ends, zox_gpu_reset_fbo); all left shader readable for the post pass' bloom
 void vulkan_texture_mips(VkCommandBuffer commands, vk_texture* texture) {
+    const uint layers = texture->layers > 1 ? texture->layers : 1;   // a views target's: each layer's
     VkImageMemoryBarrier barrier = {
         .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
         .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
         .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
         .image = texture->image,
-        .subresourceRange = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1 },
+        .subresourceRange = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, layers },
     };
     // the first level as drawn, read by the blit
     barrier.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
@@ -290,9 +332,9 @@ void vulkan_texture_mips(VkCommandBuffer commands, vk_texture* texture) {
         vkCmdPipelineBarrier(commands, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0,
             NULL, 0, NULL, 1, &barrier);
         const VkImageBlit blit = {
-            .srcSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, level - 1, 0, 1 },
+            .srcSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, level - 1, 0, layers },
             .srcOffsets = { { 0, 0, 0 }, { width, height, 1 } },
-            .dstSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, level, 0, 1 },
+            .dstSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, level, 0, layers },
             .dstOffsets = { { 0, 0, 0 }, { next_width, next_height, 1 } },
         };
         vkCmdBlitImage(commands, texture->image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, texture->image,

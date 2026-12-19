@@ -27,7 +27,7 @@ colour, and only runs when there's one. Each eye works out the vignette from its
 
 Camera Outlines, Bloom, Tonemap and HDR work in VR as on the desktop once Post Processing is on, by the same defaults
 (HDR off), the player turns them off. While one is on each eye draws into a target of its own first (`src/xr/fun/eye_target.c`), then one
-pass draws it into the eye's image: res/shaders/eye_pass.vert (a triangle over the eye, flipped into a headset's top
+pass draws it into the eye's image: res/shaders/xr/eye_pass.vert (a triangle over the eye, flipped into a headset's top
 down images) and the desktop's render_texture_rgb.frag, its outlines, bloom and tonemap, its grain off (`noiseless`):
 - an eye's target: a colour (bytes; half floats while the tonemap, bloom or HDR is on, with mips for bloom), a depth
   and the outline mask (the rbo's, as a render camera's). Made while a setting needs them, made again for another

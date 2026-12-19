@@ -73,14 +73,17 @@ the backend. Vulkan's own parts:
   vulkan, 0.010-0.021 gl, a 25 degree turn 0.2-0.25); the per eye matrices equal multiview's exactly (cpu)
 - the world drawn huge and close in one gl run was that launch's random title realm, not multiview
 - gl, post on, each eye alone: the app stopped once mid capture (no crash line in its log), not looked into
-- post processing on isn't multiview yet: gl draws the scene in one pass then a pass per eye; vulkan draws each eye
-  alone. The fps log's `multiview passes [n]` (openxr/runtime.c) is 1.00 only while both eyes draw in one pass
+- post processing on (2026-12-19, both backends): the scene once into a 2 layer target (zox_gpu_views_offscreen:
+  gl's opengl/fun/multiview.c, vulkan's views texture pass and layered textures, vulkan/fun/views.c), then one
+  multiview pass (xr/eye_pass.frag) and one overlay draw (xr/eye_overlay); on lavapipe vulkan's one pass matches its
+  old pass per eye to 5 pixels The fps log's `multiview passes [n]` (openxr/runtime.c) is 1.00 only while both eyes draw in one pass
 
 **Main check: a fixture, not the game.** The colour cubes scene (control's `cubes`, no realm or terrain) at fixed
 head poses, so every run is the same: each eye alone against both in one pass, post processing on and off, and the
 log's multiview passes [1.00] while both draw. The game is checked last, once the fixture passes.
 
-**Post processing in one multiview pass** (next):
+**Post processing in one multiview pass** (done on both backends, the Quest to check; the lids still a clear per
+layer, only while the eyes close):
 - (a) the eyes' targets as 2 layer arrays (colour, depth, the outline mask): xr/fun/eye_target.c, gl's
   graphics/opengl/fun/multiview.c, vulkan's views texture pass (fun/targets.c, its keys in fun/draw.c, dat/_.c)
 - (b) eye_pass.vert and its fragment multiview, sampling the array at the view index: outlines (depth and mask),

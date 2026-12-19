@@ -38,6 +38,8 @@ VkRenderPass vk_pass_load;      // carries on a frame after a read back
 VkFormat vk_pass_format;        // the colour format the two were made for (hdr output changes it)
 VkRenderPass vk_pass_texture_begin[2]; // a render texture's (fun/targets.c): [0] bytes, [1] half floats (hdr)
 VkRenderPass vk_pass_texture_load[2];
+VkRenderPass vk_pass_texture_views_begin[2];   // a views target's (multiview: both layers at once), by hdr
+VkRenderPass vk_pass_texture_views_load[2];
 
 // what's drawn to now: the frame's image, or a render texture (an fbo bound, its passes and pipelines its own)
 uint vk_fbo_bound;

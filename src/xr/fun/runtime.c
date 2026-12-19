@@ -155,11 +155,16 @@ static void xr_render_both(ecs* world, const xr_runtime* runtime, const xr_eye_v
         return;
     }
     if (targets) {
+#ifdef zox_multiview_offscreen
+        // both eyes' post processing in one multiview pass, each eye's layer into its own
+        xr_eye_views_pass(world, eyes, runtime->flip_y, per_eye);
+#else
         for (byte i = 0; i < 2; i++) {
             zox_gpu_views_layer(i);
             xr_eye_target_pass(world, i, &eyes[i], runtime->flip_y);
         }
         zox_gpu_views_layer(2);
+#endif
     } else {
         xr_render_views(world, eyes, body, xr_direct_flip_y(runtime));
     }
