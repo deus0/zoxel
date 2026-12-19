@@ -304,7 +304,12 @@ void light_flood_system(iter* it) {
             if (current_light > spread_light) {
                 spread_light = current_light;
             } else if (current_light < spread_light) {
+                // under its lock, as each write is: a setting can open nodes (children allocated) while a neighbour
+                //  flooding on another worker reads this tree, its read then walked a half made node (a segfault in
+                //  flood_light as the player spawned)
+                spin_lock(&lightlock->value);
                 set_LightOctree(root_lnode, update.depth, update.pos, spread_light);
+                spin_unlock(&lightlock->value);
                 dirty = 1;
             }
             if (flood_light(

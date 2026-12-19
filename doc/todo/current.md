@@ -9,6 +9,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
           save notifier tripped it, 2026-12-19)
     - [ ] [android] render_smoke crashes (SIGSEGV in glDrawElements from basic3_render_system) on the emulator's GL ES,
           no compute ("opengl compute is not supported"); new in 186869ebb (CI 50423356051), passed at 2f6e95304
+    - [ ] [lights] a segfault in flood_light (light_flood_system, a worker thread) while the player spawns, once in
+          perf_place --release (2026-12-19)
     - [ ] [actions] guard_pitch: looking level the hand is out of view (new in 186869ebb)
 
 ## 2. XR wrap up
