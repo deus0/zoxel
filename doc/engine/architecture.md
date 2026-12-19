@@ -97,7 +97,13 @@ was. In practice:
   uses them. Don't add code to whichever module happens to need it first.
 - **Load order is the module order** (`src/modules.h`, worked out from what each module uses): don't reach into another module's includes to
   get at something early. Move the code to the module that owns it.
-- **`zox_` wrappers, not `ecs_*`**, outside `src/_/flecs`. Add a wrapper there when one is missing (i.e. `zox_is_scene_root`, src/_/flecs/mcr/children.c).
+- **`zox_` wrappers, not `ecs_*`**, core (`src/_`) included: raw `ecs_*` calls only inside the wrappers themselves
+  (src/_/flecs/mcr, dat). Add a wrapper there when one is missing (i.e. `zox_is_scene_root`, src/_/flecs/mcr/children.c;
+  `zox_phase_depend`, src/_/flecs/dat/pipelines.c).
+- **Functions before macros**: a function (`static inline` in a header-like file) is type checked, shows in stack
+  traces and profilers, and inlines the same. A macro only for what a function can't do: declare something in the
+  caller's scope (`zox_sys_on_begin`'s span guard), paste a name (`zox_set_enabled(T, ...)`: `ecs_id(T)`), or compile
+  away in a build (spans without tests). Keep the macro thin, its work in functions it calls.
 
 ### Decoupling modules
 
