@@ -4,6 +4,7 @@
 //  - here the kinds any game uses (terrain, furniture the vodes modules move: doors, chests) and the helpers to build
 //    one (block_graph_node, _tint, _swatch, _box); a game's own blocks are in it (gam/zoxel/blocks/ins,
 //    doc/patterns/blocks.md)
+//  - no colour of their own: a swatch is its graph's input, a model's realm picks it (model_run_set)
 entity block_graph_soil = 0;
 entity block_graph_blended = 0;
 entity block_graph_rubble = 0;
@@ -184,18 +185,22 @@ entity spawn_block_graph_flowers(ecs* world) {
     return spawn_model_graph(world, 0, "block flowers", first);
 }
 
-// furniture (doc/plans/block_vox_nodes.md): a palette colour a node, then a box a node in u, a 16th of a block, its
-//  cube blocks a side (bed and door 2, lamp 4, chest, table, table lamp, stairs and window 1)
+// furniture (doc/plans/block_vox_nodes.md): its graph first (spawn_model_graph, its nodes after it: last the graph), a
+//  palette colour a node, then a box a node in u, a 16th of a block, its cube blocks a side (bed and door 2, lamp 4,
+//  chest, table, table lamp, stairs and window 1)
 // a palette colour: the vox's Color times brightness (a plain ModelTintNode is its Color)
 void block_graph_tint(ecs* world, entity* last, float brightness) {
     const entity e = block_graph_node(world, last, zox_id(ModelTintNode));
     zox_setv(e, Brightness, brightness);
 }
 
-// a palette colour of its own, glowing if glow
-void block_graph_swatch(ecs* world, entity* last, color c, byte glow) {
+// a palette colour, its graph's input name (a variable, white till a model sets its own: model_run_set, its realm's
+//  pick), glowing if glow
+void block_graph_swatch(ecs* world, entity graph, entity* last, const char* name, byte glow) {
+    const entity input = spawn_node_variable(world, graph, name);
+    zox_setv(input, ColorValue, color_white);
     const entity e = block_graph_node(world, last, zox_id(ModelSwatchNode));
-    zox_setv(e, Color, c);
+    spawn_node_input(world, e, zox_id(PinColor), input, 0);
     if (glow) {
         zox_setv(e, NodeGlow, glow);
     }
@@ -210,22 +215,22 @@ void block_graph_box(ecs* world, entity* last, byte blocks, byte3 position, byte
     zox_setv(e, NodeVoxel, voxel);
 }
 
-// a bed's and a door's: the wood, its dark, a sheet, a pillow, a blanket the wood's complement, a metal
-static entity block_graph_wood_palette(ecs* world, entity* last) {
-    const entity first = block_graph_node(world, last, zox_id(ModelTintNode));
+// a bed's and a door's: the wood, its dark, a sheet, a pillow (inputs), a blanket the wood's complement, a metal
+static void block_graph_wood_palette(ecs* world, entity graph, entity* last) {
+    block_graph_node(world, last, zox_id(ModelTintNode));
     block_graph_tint(world, last, fracture_dark_multiplier);
-    block_graph_swatch(world, last, (color) { 225, 222, 210, 255 }, 0);
-    block_graph_swatch(world, last, (color) { 245, 243, 235, 255 }, 0);
+    block_graph_swatch(world, graph, last, "sheet", 0);
+    block_graph_swatch(world, graph, last, "pillow", 0);
     const entity blanket = block_graph_node(world, last, zox_id(ModelTintNode));
     zox_add(blanket, HueComplement);
-    block_graph_swatch(world, last, (color) { 150, 150, 160, 255 }, 0);
-    return first;
+    block_graph_swatch(world, graph, last, "metal", 0);
 }
 
 // 2 x 1 x 1 blocks along x: legs, frame, headboard, footboard, mattress, pillow, blanket and its fold
 entity spawn_block_graph_bed(ecs* world) {
-    entity last = 0;
-    const entity first = block_graph_wood_palette(world, &last);
+    const entity graph = spawn_model_graph(world, 0, "block bed", 0);
+    entity last = graph;
+    block_graph_wood_palette(world, graph, &last);
     for (byte i = 0; i < 4; i++) {
         block_graph_box(world, &last, 2, (byte3) { i & 1 ? 30 : 0, 0, i & 2 ? 14 : 0 }, byte3_single(2), furniture_wood_dark);
     }
@@ -237,13 +242,14 @@ entity spawn_block_graph_bed(ecs* world) {
     block_graph_box(world, &last, 2, (byte3) { 9, 8, 1 }, (byte3) { 22, 1, 14 }, furniture_blanket);
     block_graph_box(world, &last, 2, (byte3) { 9, 9, 1 }, (byte3) { 2, 1, 14 }, furniture_sheet);
     block_graph_node(world, &last, zox_id(ModelEndNode));
-    return spawn_model_graph(world, 0, "block bed", first);
+    return graph;
 }
 
 // 1 x 2 x 1 blocks, thin in z: planks every other one darker, braces proud of them, a handle through
 entity spawn_block_graph_door(ecs* world) {
-    entity last = 0;
-    const entity first = block_graph_wood_palette(world, &last);
+    const entity graph = spawn_model_graph(world, 0, "block door", 0);
+    entity last = graph;
+    block_graph_wood_palette(world, graph, &last);
     for (byte i = 0; i < 4; i++) {
         block_graph_box(world, &last, 2, (byte3) { 4 * i, 0, 2 }, (byte3) { 4, 32, 2 }, i & 1 ? furniture_wood_dark : furniture_wood);
     }
@@ -253,16 +259,17 @@ entity spawn_block_graph_door(ecs* world) {
     }
     block_graph_box(world, &last, 2, (byte3) { 12, 11, 0 }, (byte3) { 2, 2, 6 }, furniture_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
-    return spawn_model_graph(world, 0, "block door", first);
+    return graph;
 }
 
 // in a cube 4 blocks a side: the dark metal (its Color), a lighter, a glowing glass; a plinth, a pole, a lantern of
 //  glass, a post at each of its corners, a cap and a knob
 entity spawn_block_graph_lamp(ecs* world) {
-    entity last = 0;
-    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    const entity graph = spawn_model_graph(world, 0, "block lamp", 0);
+    entity last = graph;
+    block_graph_node(world, &last, zox_id(ModelTintNode));
     block_graph_tint(world, &last, 1.6f);
-    block_graph_swatch(world, &last, (color) { 255, 226, 150, 255 }, 255);
+    block_graph_swatch(world, graph, &last, "glow", 255);
     block_graph_box(world, &last, 4, (byte3) { 4, 0, 4 }, (byte3) { 8, 2, 8 }, lamp_metal_dark);
     block_graph_box(world, &last, 4, (byte3) { 6, 2, 6 }, (byte3) { 4, 2, 4 }, lamp_metal);
     block_graph_box(world, &last, 4, (byte3) { 7, 4, 7 }, (byte3) { 2, 36, 2 }, lamp_metal_dark);
@@ -274,16 +281,17 @@ entity spawn_block_graph_lamp(ecs* world) {
     block_graph_box(world, &last, 4, (byte3) { 4, 46, 4 }, (byte3) { 8, 1, 8 }, lamp_metal_dark);
     block_graph_box(world, &last, 4, (byte3) { 6, 47, 6 }, (byte3) { 4, 1, 4 }, lamp_metal_dark);
     block_graph_node(world, &last, zox_id(ModelEndNode));
-    return spawn_model_graph(world, 0, "block lamp", first);
+    return graph;
 }
 
 // a block, its front +z: the wood, its dark, gold; planks every other one darker, a lid, bands over it, its rim (at
 //  chest_lid_y, where chest_mask_part splits it), gold corners at its feet and a latch
 entity spawn_block_graph_chest(ecs* world) {
-    entity last = 0;
-    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    const entity graph = spawn_model_graph(world, 0, "block chest", 0);
+    entity last = graph;
+    block_graph_node(world, &last, zox_id(ModelTintNode));
     block_graph_tint(world, &last, fracture_dark_multiplier);
-    block_graph_swatch(world, &last, (color) { 222, 178, 58, 255 }, 0);
+    block_graph_swatch(world, graph, &last, "gold", 0);
     for (byte i = 0; i < 3; i++) {
         block_graph_box(world, &last, 1, (byte3) { 1, 3 * i, 2 }, (byte3) { 14, 3, 12 }, i & 1 ? chest_wood_dark : chest_wood);
     }
@@ -297,13 +305,14 @@ entity spawn_block_graph_chest(ecs* world) {
     }
     block_graph_box(world, &last, 1, (byte3) { 7, 6, 14 }, (byte3) { 2, 4, 1 }, chest_gold);
     block_graph_node(world, &last, zox_id(ModelEndNode));
-    return spawn_model_graph(world, 0, "block chest", first);
+    return graph;
 }
 
 // a block: four legs, a drawer under its top, a knob on its front (+z)
 entity spawn_block_graph_table(ecs* world) {
-    entity last = 0;
-    const entity first = block_graph_wood_palette(world, &last);
+    const entity graph = spawn_model_graph(world, 0, "block table", 0);
+    entity last = graph;
+    block_graph_wood_palette(world, graph, &last);
     for (byte i = 0; i < 4; i++) {
         block_graph_box(world, &last, 1, (byte3) { i & 1 ? 12 : 2, 0, i & 2 ? 12 : 2 }, (byte3) { 2, 14, 2 }, furniture_wood_dark);
     }
@@ -311,41 +320,44 @@ entity spawn_block_graph_table(ecs* world) {
     block_graph_box(world, &last, 1, (byte3) { 1, 14, 1 }, (byte3) { 14, 2, 14 }, furniture_wood);
     block_graph_box(world, &last, 1, (byte3) { 7, 11, 14 }, (byte3) { 2, 1, 1 }, furniture_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
-    return spawn_model_graph(world, 0, "block table", first);
+    return graph;
 }
 
 // a block, stood on the one under it: the dark metal (its Color), a lighter, a glowing shade; a foot, a stem, the
 //  shade, a cap
 entity spawn_block_graph_table_lamp(ecs* world) {
-    entity last = 0;
-    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    const entity graph = spawn_model_graph(world, 0, "block table lamp", 0);
+    entity last = graph;
+    block_graph_node(world, &last, zox_id(ModelTintNode));
     block_graph_tint(world, &last, 1.6f);
-    block_graph_swatch(world, &last, (color) { 255, 226, 150, 255 }, 255);
+    block_graph_swatch(world, graph, &last, "glow", 255);
     block_graph_box(world, &last, 1, (byte3) { 5, 0, 5 }, (byte3) { 6, 1, 6 }, lamp_metal_dark);
     block_graph_box(world, &last, 1, (byte3) { 7, 1, 7 }, (byte3) { 2, 5, 2 }, lamp_metal);
     block_graph_box(world, &last, 1, (byte3) { 4, 6, 4 }, (byte3) { 8, 6, 8 }, lamp_glow);
     block_graph_box(world, &last, 1, (byte3) { 5, 12, 5 }, (byte3) { 6, 1, 6 }, lamp_metal_dark);
     block_graph_node(world, &last, zox_id(ModelEndNode));
-    return spawn_model_graph(world, 0, "block table lamp", first);
+    return graph;
 }
 
 // a block: its low step over its front half (+z), its high step over its back half, their edges dark
 entity spawn_block_graph_stairs(ecs* world) {
-    entity last = 0;
-    const entity first = block_graph_wood_palette(world, &last);
+    const entity graph = spawn_model_graph(world, 0, "block stairs", 0);
+    entity last = graph;
+    block_graph_wood_palette(world, graph, &last);
     block_graph_box(world, &last, 1, byte3_zero, (byte3) { 16, 8, 16 }, furniture_wood);
     block_graph_box(world, &last, 1, byte3_zero, (byte3) { 16, 16, 8 }, furniture_wood);
     block_graph_box(world, &last, 1, (byte3) { 0, 7, 8 }, (byte3) { 16, 1, 8 }, furniture_wood_dark);
     block_graph_box(world, &last, 1, (byte3) { 0, 15, 0 }, (byte3) { 16, 1, 8 }, furniture_wood_dark);
     block_graph_node(world, &last, zox_id(ModelEndNode));
-    return spawn_model_graph(world, 0, "block stairs", first);
+    return graph;
 }
 
 // a block: a frame round its edges, a pane of glass (furniture_glass, see through) through its middle, a cross on it
 entity spawn_block_graph_window(ecs* world) {
-    entity last = 0;
-    const entity first = block_graph_wood_palette(world, &last);
-    block_graph_swatch(world, &last, (color) { 170, 210, 235, 255 }, 0);
+    const entity graph = spawn_model_graph(world, 0, "block window", 0);
+    entity last = graph;
+    block_graph_wood_palette(world, graph, &last);
+    block_graph_swatch(world, graph, &last, "glass", 0);
     block_graph_box(world, &last, 1, byte3_zero, (byte3) { 16, 2, 16 }, furniture_wood);
     block_graph_box(world, &last, 1, (byte3) { 0, 14, 0 }, (byte3) { 16, 2, 16 }, furniture_wood);
     block_graph_box(world, &last, 1, (byte3) { 0, 2, 0 }, (byte3) { 2, 12, 16 }, furniture_wood);
@@ -354,7 +366,7 @@ entity spawn_block_graph_window(ecs* world) {
     block_graph_box(world, &last, 1, (byte3) { 7, 2, 6 }, (byte3) { 2, 12, 4 }, furniture_wood_dark);
     block_graph_box(world, &last, 1, (byte3) { 2, 7, 6 }, (byte3) { 12, 2, 4 }, furniture_wood_dark);
     block_graph_node(world, &last, zox_id(ModelEndNode));
-    return spawn_model_graph(world, 0, "block window", first);
+    return graph;
 }
 
 void spawn_block_graphs(ecs* world) {

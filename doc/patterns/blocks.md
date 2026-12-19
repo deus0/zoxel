@@ -16,8 +16,8 @@ gam/zoxel/blocks/
 
 ## 1. The file: gam/zoxel/blocks/ins/weapon_rack.c
 
-Its palette first, a `#define` a voxel: 1 its Color (the first tint), then the swatches in order. Then its graph's
-global.
+Its palette first, a `#define` a voxel: 1 its Color (the first tint), then its tints and swatches in order. Then its
+graph's global.
 
 ```c
 #define weapon_rack_wood 1
@@ -29,43 +29,52 @@ entity block_graph_weapon_rack = 0;
 
 ## 2. Its graph, from the helpers
 
-`block_graph_node`, `block_graph_tint` (its Color times a brightness), `block_graph_swatch` (a colour of its own),
-`block_graph_box` (a corner and a size in 16ths, not two corners; inside 0..16). A part it repeats is a small static
-function beside it. Need a node kind that isn't there, ask for it, don't write one.
+The graph first (`spawn_model_graph`), its nodes after it (`last` starts as the graph). `block_graph_node`,
+`block_graph_tint` (its Color times a brightness: its dark, a lighter), `block_graph_swatch` (a colour of its own:
+the graph's input, a name), `block_graph_box` (a corner and a size in 16ths, not two corners; inside 0..16). No colour
+in a graph: a swatch is white till its model sets its own, from its realm's theme (step 3). A part it repeats is a
+small static function beside it. Need a node kind that isn't there, ask for it, don't write one.
 
 ```c
 entity spawn_block_graph_weapon_rack(ecs* world) {
-    entity last = 0;
-    const entity first = block_graph_node(world, &last, zox_id(ModelTintNode));
+    const entity graph = spawn_model_graph(world, 0, "block weapon rack", 0);
+    entity last = graph;
+    block_graph_node(world, &last, zox_id(ModelTintNode));
     block_graph_tint(world, &last, fracture_dark_multiplier);
-    block_graph_swatch(world, &last, (color) { 190, 195, 205, 255 }, 0);  // the blades' steel
-    block_graph_swatch(world, &last, (color) { 70, 70, 75, 255 }, 0);     // the hilts' dark metal
+    block_graph_swatch(world, graph, &last, "steel", 0);     // the blades
+    block_graph_swatch(world, graph, &last, "hilt", 0);
     block_graph_box(world, &last, 1, (byte3) { 0, 0, 2 }, (byte3) { 16, 2, 9 }, weapon_rack_wood_dark);    // the base
     ...
     block_graph_rack_sword(world, &last, 7, 11);
     block_graph_node(world, &last, zox_id(ModelEndNode));
-    return spawn_model_graph(world, 0, "block weapon rack", first);
+    return graph;
 }
 ```
 
-A block that's a kind the engine has reuses its graph and writes none: snow is `block_graph_sand` in its own colour
+A shade of its own colour is a tint, not a swatch: a crate's planks are its wood's dark. A block that's a kind the
+engine has reuses its graph and writes none: snow is `block_graph_sand` in its own colour
 ([snow.c](../../gam/zoxel/blocks/ins/snow.c)).
 
 ## 3. Its realm spawn
 
-Its seed its own (`seed_of`, [seeds](../engine/seeds.md)), its colour the realm's theme (`realm_color` and a
-`theme_pick`), never a colour in code. A home's furniture uses `spawn_home_block`:
+Its seed its own (`seed_of`, [seeds](../engine/seeds.md)), every colour the realm's theme, never one in code: its
+Color a `theme_pick` (`realm_color`), its swatches its picks, a `block_pick` an input (its name in the graph and a
+`theme_pick`, [home.c](../../gam/zoxel/blocks/fun/home.c)). A home's furniture uses `spawn_home_block`, its picks last
+(`NULL, 0` if it has none); a block spawning its own model sets them with `set_block_picks` (bed.c):
 
 ```c
+static const block_pick weapon_rack_picks[] = { { "steel", theme_pick_steel }, { "hilt", theme_pick_metal } };
+
 entity spawn_zoxel_block_weapon_rack(ecs* world, entity realm, lint realm_seed) {
     const lint seed = seed_of(realm_seed, "weapon rack", 0);
     return spawn_home_block(world, realm, seed, "weapon rack", block_graph_weapon_rack,
-        vary_color(realm_color(world, realm, (theme_pick) theme_pick_wood), seed, 0.5f), zox_id(BlockWeaponRack));
+        vary_color(realm_color(world, realm, (theme_pick) theme_pick_wood), seed, 0.5f), zox_id(BlockWeaponRack),
+        block_picks(weapon_rack_picks));
 }
 ```
 
-- a colour the theme has no pick for: add one in [colors.c](../../gam/zoxel/sys/colors.c), a harmony, a lightness
-  and a chroma, as `theme_pick_snow { Neutral, Light, Muted }`
+- a material the theme has no pick for: add one in [colors.c](../../gam/zoxel/sys/colors.c), a harmony, a
+  lightness and a chroma, as `theme_pick_steel { Split, Light, Muted }` (the metal's hue, lighter)
 - a terrain block is a biome's: it takes the biome, the realm and the biome's seed (snow.c, sand.c)
 - its feel its data: `BlockHealth`, `BlockCrumble`, a hit sound, `BlockFriction` if it's slippery (ice.c: a body on
   it drags and pushes that much of the ground's)
@@ -88,7 +97,7 @@ A line in [tst/_.c](../../gam/zoxel/blocks/tst/_.c): its name, graph, a fill, a 
 ```
 
 `bash bsh/tst.sh zoxel_block_graphs`: its vox has voxels, each in its palette (a `#define` past its swatches
-fails), and another of its seed is the same voxel for voxel. The engine's own graphs: `block_vox_graphs`.
+fails), and another of its seed is the same voxel for voxel. Its swatches are white there (no realm). The engine's own graphs: `block_vox_graphs`.
 
 ## 6. Look at it
 
@@ -97,4 +106,5 @@ zox_tst_realms=2 zox_tst_blocks="weapon rack,crate,snow,sand" bash bsh/tool.sh v
 ```
 
 Up to 7 blocks by name, a row a realm seed, from a corner so 3 sides show: tst/debug/realm_blocks/realms.png.
-Look at it before you call it done: its shape from the front, its colours in two realms.
+Look at it before you call it done: its shape from the front, its colours in two realms (wood still woody, metal
+metallic, in each realm's own hues).

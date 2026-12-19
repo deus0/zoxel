@@ -42,7 +42,7 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
     } else if (zox_has(node, ModelRuneNode)) {
         model_rune_step(world, node, vox);
     } else if (block_node(world, node)) {
-        model_block_step(world, run, node, vox);
+        model_block_step(world, run, s, vox);
     } else if (block_pattern_node(world, node)) {
         model_block_pattern_step(world, run, node, vox);
     } else if (zox_has(node, ModelEndNode)) {

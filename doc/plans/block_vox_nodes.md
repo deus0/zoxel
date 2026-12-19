@@ -52,7 +52,7 @@ work on the latest range. Every random draw is from the process's state.
 | veins | ore on the faces: winding plus shaped strokes of the range's shades, one a face first, more and longer as its vox is rarer (`rarity_level`), from Rare a glint at each tip |
 | outline | the cube's 12 edges black |
 | tint | a colour: the vox's `Color` times its `Brightness` (`HueComplement`: its complement) (furniture) |
-| swatch | a colour: its own `Color`, `NodeGlow` its glow (furniture's sheets, metal, a lamp's glass) |
+| swatch | a colour: its input (`PinColor`), a graph variable its model sets its own of (its realm's pick), `NodeGlow` its glow (furniture's sheets, metal, a lamp's glass) |
 | block box | a box of `NodeVoxel` at `Shape3Position`, `Shape3Size` in 16ths of a block, its cube `NodeBlocks` a side |
 
 An end node with `EndCubeSize` gives its vox the whole cube as its `ChunkSize` (furniture sits in its cube's low

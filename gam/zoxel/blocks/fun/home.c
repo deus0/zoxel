@@ -1,8 +1,26 @@
-// a home's single block model (a table, a lamp, stairs, a window), facing its placer, light passing it; a window's
-//  glass see through (its palette's furniture_glass)
-static inline entity spawn_home_block(ecs* world, entity realm, lint seed, const char* name, entity graph, color fill, entity tag) {
+// a block graph's input (its swatch's name) and the realm's theme pick for it
+typedef struct {
+    const char* name;
+    theme_pick pick;
+} block_pick;
+#define block_picks(picks) picks, sizeof(picks) / sizeof(block_pick)
+
+// model's own colours of its graph's inputs, its realm's picks (model_run_set: its run reads them)
+static inline void set_block_picks(ecs* world, entity realm, entity model, entity graph, const block_pick* picks, byte count) {
+    for (byte i = 0; i < count; i++) {
+        model_run_set(world, model, graph, picks[i].name, zox_id(ColorValue),
+            (StackData) { .c = realm_color(world, realm, picks[i].pick) });
+    }
+}
+
+// a home's single block model (a table, a lamp, stairs, a window), facing its placer, light passing it, its graph's
+//  inputs its picks; a window's glass see through (its palette's furniture_glass)
+static inline entity spawn_home_block(ecs* world, entity realm, lint seed, const char* name, entity graph, color fill,
+    entity tag, const block_pick* picks, byte count)
+{
     const byte max_depth = block_model_depth();
     const entity model = spawn_model_lods_generated(world, realm, name, graph, fill, max_depth, seed);
+    set_block_picks(world, realm, model, graph, picks, count);
     if (graph == block_graph_window) {
         const byte s = zox_block_material_solid, ids[furniture_colors] = { s, s, s, s, s, s, zox_block_material_liquid };
         const entity glass = spawn_vox_material_see_through(world, 0.35f);

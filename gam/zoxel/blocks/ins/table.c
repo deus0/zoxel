@@ -6,5 +6,5 @@ static inline color home_wood_color(ecs* world, entity realm, lint realm_seed) {
 // a home's bedside table, its graph the engine's (block_graph_table)
 entity spawn_zoxel_block_table(ecs* world, entity realm, lint realm_seed) {
     return spawn_home_block(world, realm, home_block_seed(realm_seed, 0), "table", block_graph_table,
-        home_wood_color(world, realm, realm_seed), zox_id(BlockTable));
+        home_wood_color(world, realm, realm_seed), zox_id(BlockTable), block_picks(furniture_picks));
 }

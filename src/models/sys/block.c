@@ -666,7 +666,8 @@ byte block_node(ecs* world, entity node) {
 }
 
 // a block node's step on its run's vox: a palette (shades, ramp, tint, swatch), a box, or its voxels
-void model_block_step(ecs* world, ModelRun* run, entity node, entity vox) {
+void model_block_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
+    const entity node = s->step->node;
     if (!zox_has(vox, VoxelNode) || !zox_has(vox, ColorRGBs)) {
         zox_loge("[block] model [%s] has no vox", zox_getn(vox));
     } else if (zox_has(node, ModelShadesNode)) {
@@ -676,7 +677,8 @@ void model_block_step(ecs* world, ModelRun* run, entity node, entity vox) {
     } else if (zox_has(node, ModelTintNode)) {
         block_node_tint(world, run, node, vox);
     } else if (zox_has(node, ModelSwatchNode)) {
-        block_node_color(world, run, node, vox, color_to_color_rgb(zox_getv(node, Color)));
+        const color* input = stack_input(s, zox_id(PinColor), zox_id(ColorValue));   // its model's own, else its graph's
+        block_node_color(world, run, node, vox, color_to_color_rgb(input ? *input : color_white));
     } else if (zox_has(node, ModelBlockBoxNode)) {
         block_node_box(world, node, vox);
     } else {

@@ -54,7 +54,7 @@ zox_tag(ShadeSorted);           // a shades node: its shades darkest first, all 
 zox_tag(ShadeSecondary);        // a shades node: of the vox's SecondaryColor (a grass block's soil)
 // furniture's (a bed, a door, a lamp, a chest): a palette colour a node, a box a node
 zox_tag(ModelTintNode);         // a colour: the vox's Color times its Brightness (HueComplement: the wood's complement)
-zox_tag(ModelSwatchNode);       // a colour: its own Color
+zox_tag(ModelSwatchNode);       // a colour: its input (PinColor), a graph variable its model sets its own of
 zox_tag(ModelBlockBoxNode);     // a box of NodeVoxel, Shape3Position and Shape3Size in u (a 16th of a block)
 zoxc_byte(NodeBlocks);          // a block box node's cube: its blocks a side (1 if none: a bed's 2, a lamp's 4)
 zoxc_byte(NodeGlow);            // a tint, swatch or shades node: its colours' glow (ColorGlows)
