@@ -126,7 +126,7 @@ colour_row() {
 orient() {
     local file=$out/orient.txt failed=0 shot eye red blue
     mkdir -p "$out" || return
-    printf 'wait 20\nsetting PostProcessing 1\ncubes\nsetting PostProcessing 0\nsetting PostProcessing 1\n' > "$file"
+    printf 'wait 20\nsetting Post Processing 1\ncubes\nsetting Post Processing 0\nsetting Post Processing 1\n' > "$file"
     rm -f "$out"/play_*.png
     play "$file" || return
     for shot in 2 3; do
