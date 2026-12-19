@@ -44,6 +44,11 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   - visually see the speed ups
   - /flytest - opens a window with the render texture to this test camera - running in a seperate thingo
 
+## Launch args on the ecs (src/_/args)
+- [ ] every module's launch args each its own arg entity and observer (as apps' --window, src/apps/_.c), not one
+      name list and a strcmp chain a module (process_arguments_apps and the 29 others): the arg's text its value, its
+      help beside it
+
 ## Pages: screenshots and previews (deus.codeberg.page, codeberg.org/deus/pages)
 Previews are visual reports and marketing in one: screenshots and gifs of what the game makes, current with master.
 - [ ] a screenshots section, its animations too (a sword's slash and stab, walking, a door): made by CI from the game's
