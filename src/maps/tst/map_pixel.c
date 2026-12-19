@@ -42,7 +42,8 @@ static void zox_tst_mp_tunk(ecs* world, entity terrain, int2 position) {
     int2_hashmap_add(zox_getm(terrain, TunkLinks)->value, position, tunk);
 }
 
-static void zox_tst_mp_spawn(ecs* world) {
+// the land: a terrain of four hand filled tunks round the origin (8 x 8 blocks), a player and its character on it
+static entity zox_tst_mp_land(ecs* world) {
     zox_tst_mp_terrain = zox_new();
     zox_setv(zox_tst_mp_terrain, NodeDepth, zox_tst_mp_depth);
     zox_setv(zox_tst_mp_terrain, BlockScale, 1);
@@ -58,7 +59,13 @@ static void zox_tst_mp_spawn(ecs* world) {
     const entity player = zox_new();
     zox_tst_mp_character = zox_new();
     zox_setv(zox_tst_mp_character, Position3D, ((float3) { 0.5f, 90, 0.5f }));
+    zox_setv(zox_tst_mp_character, Rotation3D, quaternion_identity);   // a map arrow turns as it faces
     zox_set_link(world, player, CharacterLink, zox_tst_mp_character);
+    return player;
+}
+
+static void zox_tst_mp_spawn(ecs* world) {
+    const entity player = zox_tst_mp_land(world);
     const entity map = zox_new();
     zox_set_link(world, map, TerrainLink, zox_tst_mp_terrain);
     zox_set_link(world, map, PlayerLink, player);

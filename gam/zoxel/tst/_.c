@@ -4,10 +4,7 @@
 #include "actions/_.c"
 #include "characters/_.c"
 #include "parts/_.c"
-#include "quests/_.c"
 #include "huds/_.c"
-#include "items/_.c"
-#include "pickups/_.c"
 #include "vodes/_.c"
 #include "stats/_.c"
 #include "terrains/_.c"
@@ -129,10 +126,7 @@ void zox_tsts_zoxel(ecs* world) {
     zox_tsts_zoxel_actions(world);
     zox_tsts_zoxel_characters(world);
     zox_tsts_zoxel_parts(world);
-    zox_tsts_zoxel_quests(world);
     zox_tsts_zoxel_huds(world);
-    zox_tsts_zoxel_items(world);
-    zox_tsts_zoxel_pickups(world);
     zox_tsts_zoxel_vodes(world);
     zox_tsts_zoxel_stats(world);
     zox_tsts_zoxel_dungeons(world);
