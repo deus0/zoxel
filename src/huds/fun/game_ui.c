@@ -1,3 +1,5 @@
+void autostart_continue(ecs* world, entity player);
+
 // TODO: Refactor to Cameras (camera spawning) + UIs (canvas spawning)
 extern entity spawn_menu_start(ecs*, entity, entity);
 extern void autostart_new_realm(ecs*, entity);
@@ -223,7 +225,9 @@ void spawn_boot_menu(ecs* world) {
     if (!zox_valid(canvas)) {
         return;
     }
-    if (zox_autostart && (!zox_tst_selected || !zox_tst_selected->menus)) {
+    if (zox_autostart_continue && (!zox_tst_selected || !zox_tst_selected->menus)) {
+        autostart_continue(world, player);
+    } else if (zox_autostart && (!zox_tst_selected || !zox_tst_selected->menus)) {
         autostart_new_realm(world, player);
     } else if (zox_tst_selected && zox_tst_selected->tool && !zox_tst_selected->menus) {
         return;     // a tool (bsh/tools) not in a game nor its menus: its canvas empty, for its own views and labels

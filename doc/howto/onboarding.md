@@ -85,6 +85,7 @@ Useful game flags (pass them to the binary, the full list is in [Commands](../en
 | Flag | Effect |
 |---|---|
 | `--autostart` | skips the menus, straight into a new game |
+| `--continue` | skips the menus, continues the newest save (a new game if none) |
 | `--tiny` / `--medium` / `--large` | terrain stream size |
 | `--windowed` / `--fullscreen` | window mode |
 | `--headless` | no window |

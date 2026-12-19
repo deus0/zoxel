@@ -10,6 +10,7 @@ void configure_android_test_arguments(int* argc, char*** argv) {
     static char android_control[PROP_VALUE_MAX];   // a control pipe's fifo (debug/ins/control.c), i.e. in the app's files
     static char android_multiview[PROP_VALUE_MAX]; // 1: both eyes in one pass (--multiview), to try it on a headset
     static char android_mute[PROP_VALUE_MAX];      // 1: no sound (--mute), scripted headset runs (bsh/vr/quest.sh)
+    static char android_autostart[PROP_VALUE_MAX]; // continue: --continue, new: --autostart (no menus, scripted runs)
     static char* android_argv[12];
     if (__system_property_get("debug.zoxel.vk_workers", android_vk_workers) > 0) {
         setenv("ZOX_VK_WORKERS", android_vk_workers, 1);
@@ -25,7 +26,8 @@ void configure_android_test_arguments(int* argc, char*** argv) {
     const byte control = __system_property_get("debug.zoxel.control", android_control) > 0;
     const byte multiview = __system_property_get("debug.zoxel.multiview", android_multiview) > 0 && android_multiview[0] == '1';
     const byte mute = __system_property_get("debug.zoxel.mute", android_mute) > 0 && android_mute[0] == '1';
-    if (!tst && !control && !multiview && !mute) {
+    const byte autostart = !tst && __system_property_get("debug.zoxel.autostart", android_autostart) > 0;
+    if (!tst && !control && !multiview && !mute && !autostart) {
         return;
     }
     android_argv[0] = (*argv)[0];
@@ -47,6 +49,11 @@ void configure_android_test_arguments(int* argc, char*** argv) {
     }
     if (mute) {
         android_argv[(*argc)++] = "--mute";
+    }
+    if (autostart && !strcmp(android_autostart, "continue")) {
+        android_argv[(*argc)++] = "--continue";
+    } else if (autostart && !strcmp(android_autostart, "new")) {
+        android_argv[(*argc)++] = "--autostart";
     }
     android_argv[*argc] = NULL;
     *argv = android_argv;

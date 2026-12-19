@@ -54,3 +54,26 @@ void autostart_new_realm(ecs *world, entity player) {
         player,
         0.01);
 }
+
+// --continue: skips the menus, continues the newest save (as Continue, its newest picked, then confirmed), a new
+//  realm if there's none
+void autostart_continue(ecs* world, entity player) {
+    if (!zox_valid(player)) {
+        return;
+    }
+    if (!zox_valid(zox_get_parent(world, player))) {
+        delay_event(world, &autostart_continue, player, 0.1);
+        return;
+    }
+    char* path = newest_save_path();
+    if (!path) {
+        zox_logv("+ [continue] no save, a new realm");
+        autostart_new_realm(world, player);
+        return;
+    }
+    zox_logv("+ [continue] the newest save [%s]", path);
+    const entity game = zox_get_link(world, player, GameLink);
+    load_save_realm(world, game, path);
+    free(path);
+    zox_set(game, GameStateTarget, { zox_game_load_start });
+}

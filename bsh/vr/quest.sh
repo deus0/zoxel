@@ -3,7 +3,8 @@
 #   bash bsh/vr/quest.sh wake          kept awake (its proximity sensor held), the "Finding position in room" prompt
 #                                      dismissed (Continue without tracking: a key event), muted
 #   bash bsh/vr/quest.sh play f.txt  each line of f.txt a control command or 'wait N', a screenshot after each; the app
-#                                      launched silent (debug.zoxel.mute: --mute)
+#                                      launched silent (debug.zoxel.mute: --mute), in its newest save or a new game
+#                                      (debug.zoxel.autostart continue: --continue)
 #                                      (tst/vr/play_N.png); always ends asleep, even if stopped
 #   bash bsh/vr/quest.sh orient        which way up the view's drawn: red and blue cubes (control's cubes) shot with post
 #                                      processing on then off, red above blue in each eye or it fails (a flip, a new headset)
@@ -35,7 +36,7 @@ wake() {
 
 sleep_quest() {
     adb shell am force-stop $pkg
-    adb shell "setprop debug.zoxel.multiview ''; setprop debug.zoxel.control ''; setprop debug.zoxel.mute ''"
+    adb shell "setprop debug.zoxel.multiview ''; setprop debug.zoxel.control ''; setprop debug.zoxel.mute ''; setprop debug.zoxel.autostart ''"
     adb shell am broadcast -a com.oculus.vrpowermanager.automation_disable > /dev/null
     battery
 }
@@ -98,6 +99,7 @@ play() {
     mkdir -p "$out" || return
     adb shell setprop debug.zoxel.control /data/user/0/$pkg/files/control || return
     adb shell setprop debug.zoxel.mute 1 || return     # the app silent (--mute), not only the headset's volume
+    adb shell setprop debug.zoxel.autostart continue || return    # no menus: the newest save, else a new game
     adb shell am force-stop $pkg || return
     adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 > /dev/null || return
     sleep 70

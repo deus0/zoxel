@@ -65,7 +65,8 @@ static void process_launch_window(iter* it) {
 void import_apps(ecs* world) {
     zox_module(apps);
     zox_launch_help("Game",
-        "        --autostart         skip the menus, start a new game\n");
+        "        --autostart         skip the menus, start a new game\n"
+        "        --continue          skip the menus, continue the newest save (a new game if none)\n");
     zox_launch_help("Graphics",
         "        --gles              opengl es, skips the desktop gl check\n"
         "        --es                opengl es (--opengles)\n"

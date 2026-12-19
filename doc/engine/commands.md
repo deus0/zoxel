@@ -26,6 +26,7 @@ and add it to this doc and to `--help` too.
 | `-g` `--halfscreen` | half screen sized window | apps |
 | `-s` `--splitscreen` | split screen local coop | apps |
 | `--nodecor` | no window decorations | apps |
+| `--window WxH` | a window this size, windowed (tests that draw little: `zox_tst_set_args`, [tests.md](../howto/tests.md) Render tests) | [apps](../../src/apps/_.c) |
 | `--background` | hidden window, no sound, no mouse lock or focus pause (tests use it) | apps |
 | `-z` `--headless` | no window | apps |
 | `--vsync` `--enablevsync` | vsync on | apps |
@@ -60,6 +61,7 @@ On boards without desktop GL (i.e. the Mali boards), the game falls back to ES b
 | Flag | Effect | Source |
 |---|---|---|
 | `--autostart` | skips the menus, starts a new game | [huds](../../src/huds/fun/terminal.c) |
+| `--continue` | skips the menus, continues the newest save, a new game if none (headset: `debug.zoxel.autostart continue`, `new` for `--autostart`) | [huds](../../src/huds/_.c) |
 | `--tiny` | terrain stream distance 3, height 3 | [terrain](../../src/terrains/voxel/fun/terminal.c) |
 | `--medium` | terrain stream distance 6, height 3 | terrain |
 | `--large` | terrain stream distance 12, height 4 | terrain |

@@ -1,3 +1,6 @@
+entity load_save_realm(ecs* world, entity game, const char* path);
+char* newest_save_path();
+
 void button_event_load_cancel(
     ecs *world,
     ClickEventData event)
@@ -38,18 +41,7 @@ void button_event_load_confirm(
     }
     zox_delete(menu);
     zox_logv("Save Realm Path [%s]", path->value);
-    RealmInfo info;
-    load_realm_info(path->value, &info);
-    // played from now, and last played now (realm.txt)
-    realm_played_since = 0;
-    realm_info_played(path->value, zox_current_time, -1);
-    // TODO: Spawn a realm here and window for it
-    entity realm = spawn_realm(
-        world,
-        game,
-        info.seed);
-    zox_set_ptr(realm, FolderPath, path_copy);
-    zox_setv(realm, ClockTime, info.time);     // its time of day where it was left
+    load_save_realm(world, game, path->value);
     delay_event(world, &delay_spawn_menu_realm, player, 0.01);     // 3D on 3D huds (spawn_window_list)
 }
 
@@ -76,6 +68,47 @@ static int compare_save_dirs_newest(const void* a, const void* b) {
     }
     // same time, keep a stable name order
     return strcmp(((const SaveDirSort*) a)->path, ((const SaveDirSort*) b)->path);
+}
+
+// the newest save's folder (last played first, as the load menu lists them), NULL if none: free it
+char* newest_save_path() {
+    char** save_dirs;
+    byte saves_count;
+    if (get_save_games(game_name, &save_dirs, &saves_count)) {
+        return NULL;
+    }
+    char* newest = NULL;
+    time_t newest_time = 0;
+    for (int i = 0; i < saves_count; i++) {
+        RealmInfo info;
+        load_realm_info(save_dirs[i], &info);
+        const time_t modified = info.last ? (time_t) info.last : get_save_modified_time(save_dirs[i]);
+        if (!newest || modified > newest_time) {
+            free(newest);
+            newest = save_dirs[i];
+            newest_time = modified;
+        } else {
+            free(save_dirs[i]);
+        }
+    }
+    free(save_dirs);
+    return newest;
+}
+
+// a save's realm spawned, its time of day where it was left (the load menu's pick, --continue's newest)
+entity load_save_realm(ecs* world, entity game, const char* path) {
+    FolderPath path_copy = { 0 };
+    snprintf(path_copy.value, sizeof(path_copy.value), "%s", path);
+    RealmInfo info;
+    load_realm_info(path, &info);
+    // played from now, and last played now (realm.txt)
+    realm_played_since = 0;
+    realm_info_played(path, zox_current_time, -1);
+    // TODO: Spawn a realm here and window for it
+    const entity realm = spawn_realm(world, game, info.seed);
+    zox_set_ptr(realm, FolderPath, path_copy);
+    zox_setv(realm, ClockTime, info.time);     // its time of day where it was left
+    return realm;
 }
 
 entity spawn_menu_load(ecs *world, entity player) {

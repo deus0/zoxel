@@ -92,7 +92,8 @@ bash bsh/tool.sh play stop
 | `/<command>` | a terminal command ([terminal.md](terminal.md)), its reply too |
 
 XR: `bash bsh/tool.sh play start --xr-sim` plays the simulator. On a headset (a `--tests` build), set
-`adb shell setprop debug.zoxel.control /data/user/0/org.zoxel.xr.debug/files/control`, start the app, then
+`adb shell setprop debug.zoxel.control /data/user/0/org.zoxel.xr.debug/files/control` (and `debug.zoxel.autostart continue`:
+straight into the newest save, or a new game; `new`: always a new one), start the app, then
 `adb shell "run-as org.zoxel.xr.debug sh -c 'echo \"pad a\" > files/control'"` and `adb exec-out screencap -p` to look
 (both eyes; the replies are in `files/control.out`).
 
