@@ -62,6 +62,7 @@ void character3_realm_spawn_system(iter* it) {
             if (guard) {
                 zox_add(guard, Villager);
                 zox_add(guard, Guard);
+                zox_setv(guard, BodyBuildRange, ((float4) { 0.6f, 1, 0, 0.5f }));    // muscular, not heavy
                 link_hit_sound(world, guard, e, &hit_sound_flesh);
                 fill_character_base_stats(world, guard, e, 16, 42, 0);
                 chance_max += 1;

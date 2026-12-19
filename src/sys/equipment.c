@@ -80,7 +80,7 @@ static inline entity spawn_realm_gear(ecs* world, entity realm, lint seed, const
 entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve, byte ripped) {
     const byte3 chest_nsize = byte3_scale3f(byte3_single(octree_size(nodegraph_max_depth)), player_chest_scale);
     chest_blob blobs[chest_blobs_count];
-    get_chest_blobs(chest_nsize, blobs);
+    get_chest_blobs(chest_nsize, body_build_middle, blobs);  // the average build's: stretched with the body's
     const byte chest_width = 2 * blobs[2].radius.x + 1;
     const byte chest_height = blobs[1].center.y + blobs[1].radius.y + 1;
     // the shoulders, where they sit on it (character_body_spawn_system): centred, then up and dug in
