@@ -1,6 +1,6 @@
 // tst: character_home_save, an older realm's player.dat (migrated into its journal on continue) loads its bed
 //  respawn point, and the oldest ones without one
-//  - player.dat isn't written any more (its journal is: tst player_continue), this reads the old formats
+//  - player.dat isn't written any more (its journal is: tst player_game_saves), this reads the old formats
 //  - one realm folder, no terrain or game flow
 //  - run: bash bsh/tst.sh character_home_save
 static int zox_tst_chome_stage = 0;

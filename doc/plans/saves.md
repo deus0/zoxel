@@ -155,12 +155,12 @@ Portable values, identified trees, prefab reconciliation, dirty journals and
 compaction are implemented and tested in Saves. The optional component dictionary
 and custom codecs remain proposals.
 
-1. Done (Goal 4): the player as the first root, tst player_continue.
+1. Done (Goal 4): the player as the first root, tst player_game_saves.
    Done (Goal 4.1): a failed load returns to the menu and says so (its journal untouched, Continue retries); a
    failed save tells the player and retries; a tree still identifying a member isn't unloaded; identification
    has no batch limit; growable arrays, no fixed entity arrays; ore things keyed by rank, older journals found by
    name; the transform's hash gone (a dead band); a generator's seed its own (seed_of, blocks.txt versioned);
-   a realm's items collected as many as it has. tst journal_failed, player_continue_npcs, save_tree_former_name,
+   a realm's items collected as many as it has. tst journal_failed, player_game_saves_npcs, save_tree_former_name,
    save_identify_batch, block_table_older, maths_seed_of. A save that never recovers is let go after 30 s, the player told
    (player_save_lost). Left: a realm definition's key renamed in code needs its former display name to be found
    (keys are contracts, doc/modules/saves.md). pipeline_syncs allows 14 merges for saves' immediate steps (current.md: the phase audit).

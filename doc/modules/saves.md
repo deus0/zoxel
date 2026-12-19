@@ -153,9 +153,9 @@ quests eve).
 - A key is a contract: an ore's (`ore_<n>`) is its index, the same index its seed comes from (`seed_of`), so a
   key and its look move together. Renaming a key is a migration: a journal naming the old one finds it only by
   its former display name (save_tree_lookup_former).
-- tst: player_continue (play, leave to the menu, continue 3 times: the same ID, place, bed, stats and their maxes,
+- tst: player_game_saves (play, leave to the menu, continue twice: the same ID, place, bed, stats and their maxes,
   currency, slots, worn gear; its first save fails, the player's told, it recovers; a spare piece of gear without
-  a slot taken off, its bonus with it; idle writes nothing), player_continue_npcs (the same with npcs about),
+  a slot taken off, its bonus with it; idle writes nothing), player_game_saves_npcs (the same with npcs about),
   journal_failed (a corrupt journal: back at the menu, untouched; mended, it continues).
 - Collections: a system that moves the entities it finds (identify, the journal's load, bind and unload, a restored
   body's gear) collects every one into a Core growable array (`entity_array_d`, `zox_each_collect`) first, no

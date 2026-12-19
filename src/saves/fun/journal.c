@@ -1,4 +1,13 @@
 // Queue metadata only. Values remain in their owning entities until serialization.
+// save_journal_trace: each newly queued field logged (its member, its prefab, the field), to find what writes
+//  (player_game_saves sets it while it stands still, a grown journal names its cause)
+byte save_journal_trace = 0;
+
+static inline const char* save_journal_name(ecs* world, entity e) {
+    const char* name = zox_valid(e) && zox_alive(e) ? ecs_get_name(world, e) : NULL;
+    return name ? name : "-";
+}
+
 static byte save_journal_dirty(ecs* world, entity member, entity definition) {
     const entity root = save_tree_owner(world, member);
     if (!root || definition == zox_id(ID) || !zox_alive(definition) ||
@@ -26,6 +35,11 @@ static byte save_journal_dirty(ecs* world, entity member, entity definition) {
         }
         state->fields = fields;
         state->capacity = next;
+    }
+    if (save_journal_trace) {
+        zox_log("[journal] queued [%s] of [%llu] (prefab [%s], parent [%s])", save_journal_name(world, definition),
+            (unsigned long long) member, save_journal_name(world, zox_getp(world, member)),
+            save_journal_name(world, zox_get_parent(world, member)));
     }
     state->fields[state->count++] = (save_pending_field) {
         .member = member, .definition = definition, .id = zox_getv(member, ID)

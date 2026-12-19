@@ -451,7 +451,7 @@ void zox_tst_screenshot_check(ecs* world) {
 
 #include "touch_play.c"
 #include "coop_continue.c"
-#include "player_continue.c"
+#include "player_game_saves.c"
 #include "journal_failed.c"
 #include "coop_homes.c"
 #include "navigator_inventory.c"
@@ -531,13 +531,13 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_game("coop_navigator");
     zox_tst_add("coop_continue", zox_tst_coop_continue_ready, zox_tst_coop_continue_check, 120);
     zox_tst_set_setup("coop_continue", zox_tst_coop_continue_setup, 1);
-    zox_tst_add("player_continue", zox_tst_player_continue_ready, zox_tst_player_continue_check, 180);
-    zox_tst_set_setup("player_continue", zox_tst_player_continue_setup, 1);
-    zox_tst_set_app("player_continue");
-    zox_tst_add("player_continue_npcs", zox_tst_player_continue_ready, zox_tst_player_continue_check, 180);
-    zox_tst_set_setup("player_continue_npcs", zox_tst_player_continue_npcs_setup, 1);
-    zox_tst_set_app("player_continue_npcs");
-    zox_tst_add("player_save_lost", zox_tst_player_continue_ready, zox_tst_player_continue_check, 180);
+    zox_tst_add("player_game_saves", zox_tst_player_game_saves_ready, zox_tst_player_game_saves_check, 180);
+    zox_tst_set_setup("player_game_saves", zox_tst_player_game_saves_setup, 1);
+    zox_tst_set_app("player_game_saves");
+    zox_tst_add("player_game_saves_npcs", zox_tst_player_game_saves_ready, zox_tst_player_game_saves_check, 180);
+    zox_tst_set_setup("player_game_saves_npcs", zox_tst_player_game_saves_npcs_setup, 1);
+    zox_tst_set_app("player_game_saves_npcs");
+    zox_tst_add("player_save_lost", zox_tst_player_game_saves_ready, zox_tst_player_game_saves_check, 180);
     zox_tst_set_setup("player_save_lost", zox_tst_player_save_lost_setup, 1);
     zox_tst_set_app("player_save_lost");
     zox_tst_add("journal_failed", zox_tst_journal_failed_ready, zox_tst_journal_failed_check, 180);
