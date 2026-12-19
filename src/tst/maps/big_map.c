@@ -1,10 +1,11 @@
-// tst: big_map, the "Where Am I" map in a played game, panned and zoomed (maps sys/view.c, a pan view)
+// tool: big_map, pictures of the "Where Am I" map in a played game, panned, zoomed and widened; its checks run on the
+//  maps module's fixture (tst menu_map: a pan view, panned and zoomed, its arrow, widened)
 //  - the player spawned, its menu map opened: drawn round the player, its arrow in its middle (tst/big_map.bmp)
 //  - dragged 40 pixels and zoomed out a step: drawn round a block off the player, at more blocks a texel, its arrow
 //    moved off its middle the other way (tst/big_map_panned.bmp)
 //  - its window widened by its right handle: its view fills its body, more texels across, each as many pixels as
 //    before (more land shown, its blocks as big: tst/big_map_resized.bmp)
-//  - a game test (the whole game): bash bsh/game_tests/run.sh big_map
+//  - run: bash bsh/tst.sh big_map
 static entity zox_tst_big_map_view, zox_tst_big_map_arrow;
 static int2 zox_tst_big_map_at;
 static int zox_tst_big_map_blocks;
