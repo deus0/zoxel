@@ -19,7 +19,7 @@ void zox_systems_models(ecs* world) {
         zoxp_files,
         [in] saves.FolderPath,
         [none] models.VoxFile,
-        [none] saves.Loading,
+        [none] core.Loading,
     );
     // writes its own octree (locked), reads its model's
     zox_system(

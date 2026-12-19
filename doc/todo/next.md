@@ -50,6 +50,11 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   - visually see the speed ups
   - /flytest - opens a window with the render texture to this test camera - running in a seperate thingo
 
+## Module isolation (bsh/devops/module_deps.sh)
+- [ ] a lower module can't see a higher module's components: the generated headers declare every module's
+      components to all of them, so lights used saves' Loading unnoticed (moved to core, 2026-12-20); each module's
+      header only its own and its dependencies', a use of a higher one a build error
+
 ## Launch args on the ecs (src/_/args)
 - [ ] every module's launch args each its own arg entity and observer (as apps' --window, src/apps/_.c), not one
       name list and a strcmp chain a module (process_arguments_apps and the 29 others): the arg's text its value, its

@@ -11,7 +11,7 @@ void zox_systems_sounds(ecs *world) {
         zoxp_files,
         [in] saves.FolderPath,
         [none] sounds.SoundFile,
-        [none] saves.Loading,
+        [none] core.Loading,
     );
 #endif
     zox_system(

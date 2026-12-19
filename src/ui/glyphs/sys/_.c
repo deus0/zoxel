@@ -7,7 +7,7 @@ void zox_systems_zigels(ecs* world) {
         zoxp_files,
         [in] saves.FolderPath,
         [none] glyphs.FontFile,
-        [none] saves.Loading,
+        [none] core.Loading,
     );
     zox_system(
         glyph_map_draw_system,

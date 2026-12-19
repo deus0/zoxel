@@ -15,7 +15,6 @@ zox_tag(FilesReady);
 zox_tag(SettingNoSaves);
 // Events
 zox_tag(Loaded);
-zox_tag(Loading);
 zox_tag(Edited);
 zox_tag(SaveDirty);
 zox_tag(Saving);
@@ -113,7 +112,6 @@ void zox_components_saves(ecs* world) {
     zoxd_tag(SettingNoSaves);
     // Events
     zoxd_nf_tag(Loaded);
-    zoxd_tag(Loading);
     zoxd_tag(Edited);
     zoxd_tag(SaveDirty);
     zoxd_nf_tag(Saving);

@@ -23,6 +23,6 @@ void import_textures_io(ecs* world) {
         zoxp_files,
         [in] saves.FolderPath,
         [none] textures_io.TextureFile,
-        [none] saves.Loading,
+        [none] core.Loading,
     );
 }

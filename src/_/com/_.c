@@ -14,6 +14,8 @@ zox_tag(Booted);
 zox_tag(Run);
 zox_tag(Generating);        // busy, made over frames (non fragmenting, no system filters on it): a Model while its blueprint
                             //  runs, a texture while its generator's tag (GenerateTilemap) waits, generate_begin
+zox_tag(Loading);    // loading, under a load screen (a terrain till its near chunks are in, a save's files): what's
+                    //  between isn't seen
 zox_tag(Dirty);     // an event: something changed (non fragmenting, observers react, dirty_cleanup_event removes it)
 zox_tag(Refresh);   // for systems: becomes Update the frame after (fragmenting), i.e. texts, grids
 zox_tag(Update);
@@ -111,6 +113,7 @@ void zox_components_core(ecs* world) {
     zoxd_nf_tag(Booted);
     zoxd_tag_event(Run);
     zoxd_nf_tag(Generating);
+    zoxd_tag(Loading);
     zoxd_tag_event(PreInitialize);
     zoxd_nf_tag(Dirty);
     zoxd_tag_event(Refresh);

@@ -41,7 +41,7 @@ void zox_systems_streaming(ecs* world) {
         [in] chunks3.ChunkLinks,
         [in] streaming.TerrainSpawnQueue,
         [in] StreamEndEvent,
-        [none] saves.Loading,
+        [none] core.Loading,
     );
     // Settings
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
