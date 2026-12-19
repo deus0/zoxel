@@ -43,9 +43,14 @@
 #include "snow.c"
 #include "gravel.c"
 #include "clay.c"
+#include "sandstone.c"
+#include "basalt.c"
 #include "mud.c"
+#include "red_sand.c"
 #include "ice.c"
 #include "mossy_stone.c"
+#include "limestone.c"
+#include "peat.c"
 
 // the game's own block graphs, once, before any realm (the engine's: spawn_block_graphs)
 void spawn_zoxel_block_graphs(ecs* world) {
