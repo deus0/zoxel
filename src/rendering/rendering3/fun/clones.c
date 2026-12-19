@@ -153,10 +153,12 @@ static inline entity mesh_see_through_of(ecs* world, entity mesh) {
     return found;
 }
 
-// a clone of a model mesh's see through sibling (a potion's glass), clone's child, if its sibling has faces
+// a clone of a model mesh's see through sibling (a potion's glass), clone's child, if its sibling has faces or is
+//  a gpu mesh still to mesh (filled once it is, as spawn_mesh3_clone: a potion held first had no glass, tst drink_swing)
 entity spawn_mesh3_clone_see_through(ecs* world, entity mesh, entity clone) {
     const entity see_through = mesh_see_through_of(world, mesh);
-    const entity e = see_through && mesh_index_count(world, see_through) ? spawn_mesh3_clone(world, see_through) : 0;
+    const byte shown = see_through && (mesh_index_count(world, see_through) || zox_has(see_through, GpuMesh));
+    const entity e = shown ? spawn_mesh3_clone(world, see_through) : 0;
     if (!e) {
         return 0;
     }

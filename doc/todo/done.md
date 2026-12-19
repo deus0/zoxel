@@ -1,7 +1,35 @@
 # Done
 Finished work, newest first: what was done, the cause and the fix. Technical writeups are in [features/](../features/_.md).
 
-**Contents:** [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+**Contents:** [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+
+## 2026-12-19
+- [x] [blocks] block_activate (CI): aimed at the open door's old place, the x 0 side; now door_hinge_z in
+- [x] [items] drink_swing (CI): a potion held before its glass meshed never got the glass; its clone made empty, filled
+  once meshed (spawn_mesh3_clone_see_through)
+- [x] [editor] editor_realm (CI): the Slash skill had no icon (res/textures/skills/slash.bmp)
+- [x] [bodies] body_death: a bone sinks under the floor on CI's slow frames (bugs.md)
+- [x] [tests] GitHub's tests page (the pages project) shows no tests (shows them: 830, 2026-12-18)
+- [x] [tests] the badge red: "19 module suites lost" (meta.json missing_modules): which module jobs write no results
+- [x] [xr] multiview: the world moves with the head on the headset: find it (render_eyes, view.glsl, gl.c / vulkan.c)
+  and fix it
+- [x] [xr] multiview on the headset: a head fixture (a scripted turn on the located pose), xr_multiview run on the
+  Quest, its passes compared by screenshots, then its fps
+- [x] [xr] triggers click only in pointer mode
+- [x] [xr] the action bar kept in the game menu (06f15ac45, tst xr_menus_actionbar)
+- [x] [xr] no villagers met in town at night, none on the map: xr halves npc spawning (src/xr/_.c
+  character_spawn_rate_max)
+- [x] [xr] turning post processing off flips the headset's view (2026-12-17; the eye pass flip, f587932aa,
+  src/xr/fun/eye_target.c: the view without the eye target drawn as before it)
+- [x] [tests] water_flow, oil_flow: wait on states, not a 0.25s wall clock (~7s)
+- [x] [tests] stream_unload: its stall check never fires, frames count as progress
+- [x] [tests] bugs.md: its test fixes, the light flood crash, place_hit's aim
+- [x] [tests] tilemap in the full game: with the game's 51 blocks its dirt tiles don't match their textures (84
+  checks); in terrains' own build it passes: baked before the textures change, or a real bug
+- [x] [blocks] the block goes in at the press's cell (where the preview was), its rules checked again at the hit:
+  check what's left after "blocks: limit placement to solid ground"
+- [x] [blocks] the door model sits in its block's bounds when open, its animation too
+- [x] [bodies] a rebuilt body keeps its pose: removing its feet doesn't move it
 
 ## 2026-12-15
 - [x] body_death sank a bone 0.26 blocks under the floor on CI's slow frames: a limp body's whole 0.1s step swung a

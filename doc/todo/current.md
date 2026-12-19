@@ -4,46 +4,28 @@ Bug week (to 2026-12-17): bug fixes and polish, no new features. Features waitin
 are in next.md ("After the bug week"). In priority order, each tagged by its module.
 
 ## 1. CI green
-1. [x] [bodies] body_death: a bone sinks under the floor on CI's slow frames (bugs.md)
-2. [x] [tests] GitHub's tests page (the pages project) shows no tests (shows them: 830, 2026-12-18)
-2a. [x] [tests] the badge red: "19 module suites lost" (meta.json missing_modules): which module jobs write no results
+2b. [ ] [ci] red since 4ab535b84 (2026-12-19, CI run 50392865920), each its own fix:
+    - [ ] [xr] xr_body, xr_stick_world: the view's speed jumps walking and turning (1.28 to 2.18 m/s)
+    - [ ] [ecs] pipeline_syncs: 21 merges over 12 (a main thread system in a multi threaded phase), and lint_systems
+    - [ ] [actions] touch_actions: the hold effect didn't follow the finger
 
 ## 2. XR wrap up
-3. [x] [xr] multiview: the world moves with the head on the headset: find it (render_eyes, view.glsl, gl.c / vulkan.c)
-       and fix it
-4. [x] [xr] multiview on the headset: a head fixture (a scripted turn on the located pose), xr_multiview run on the
-       Quest, its passes compared by screenshots, then its fps
 5. [ ] [xr] blank icons (tabs, stats, items, action bar) and the game menu's empty 7th tab: checked again on the Quest
        by scripted screenshots
 6. [ ] [xr] the Vulkan build: its eyes upright (done 2026-12-16, the eye pass flipped), its fps against GL, the battery watched (doc/howto/playtest.md)
-7. [x] [xr] triggers click only in pointer mode
 8. [ ] [xr] one game window open at a time: taskbar_close_others already closes the rest (tst xr_one_window
        passes); check on the headset which path opened two (the direct ActiveState writes only sync toggles)
-9. [x] [xr] the action bar kept in the game menu (06f15ac45, tst xr_menus_actionbar)
 10. [ ] [xr] debug hands with fingers on the menu (in work)
-11. [x] [xr] no villagers met in town at night, none on the map: xr halves npc spawning (src/xr/_.c
-        character_spawn_rate_max)
 12. [ ] [xr] the black screen seen once on the headset: reproduce, or close it if it doesn't come back
 
-12a. [x] [xr] turning post processing off flips the headset's view (2026-12-17; the eye pass flip, f587932aa,
-       src/xr/fun/eye_target.c: the view without the eye target drawn as before it)
 12b. [ ] [xr] the options window too big and set too high in view, hard to use (ui.md)
 
 ## 3. Test fixes
-13. [x] [tests] water_flow, oil_flow: wait on states, not a 0.25s wall clock (~7s)
-14. [x] [tests] stream_unload: its stall check never fires, frames count as progress
-15. [x] [tests] bugs.md: its test fixes, the light flood crash, place_hit's aim
-16. [x] [tests] tilemap in the full game: with the game's 51 blocks its dirt tiles don't match their textures (84
-        checks); in terrains' own build it passes: baked before the textures change, or a real bug
 17. [ ] [tests] gpu restore registered as a test for both OpenGL and Vulkan (the binary / shard builds for it)
 
 ## 4. Bugs
-18. [x] [blocks] the block goes in at the press's cell (where the preview was), its rules checked again at the hit:
-        check what's left after "blocks: limit placement to solid ground"
 19. [ ] [streaming] placing a block lags after moving into the next chunk: the camera crossing a chunk steps the
     whole stream (doc/engine/experiments.md); an engine bug, measured on desktop (tst perf_place)
-20. [x] [blocks] the door model sits in its block's bounds when open, its animation too
-21. [x] [bodies] a rebuilt body keeps its pose: removing its feet doesn't move it
 22. [ ] [physics] the character wedged in a one block hole (a step back frees it)
 23. [ ] [ui] windows that resize with their window: the map (its chunks' pixel size kept, more or fewer chunks shown),
         the id card (its image shrinks with its side, its text too), the mirror (scaled to fit)

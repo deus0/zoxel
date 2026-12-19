@@ -142,9 +142,9 @@ byte zox_tst_block_activate_ready(ecs* world) {
             return zox_tst_bact_frames > 600;
         }
         zox_tst_check(!zox_has(zox_tst_bact_clicker, Sleeping), "woken, it's still asleep");
-        // onto its swung panel: open, it lies along its block's x 0 side (as tst door_rays), through its doorway the ray
-        //  found nothing (the click before only closed it on the ray left from the door's first click)
-        zox_setv(zox_tst_bact_clicker, Position3D, ((float3) { (zox_tst_bact_base.x + 0.02f) * block, zox_tst_bact_at.y,
+        // onto its swung panel: open, it lies along its cell's x side, door_hinge_z in (doors/fun), through its
+        //  doorway the ray found nothing (the click before only closed it on the ray left from the door's first click)
+        zox_setv(zox_tst_bact_clicker, Position3D, ((float3) { (zox_tst_bact_base.x + door_hinge_z) * block, zox_tst_bact_at.y,
             zox_tst_bact_at.z }));
         zox_tst_bact_aim(world, 4 * block, 1);
         zox_tst_bact_stage = 51;
