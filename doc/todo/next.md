@@ -18,6 +18,12 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   identical to the old output by a compare test, the old generator then removed; the glyphs one shared graph (a
   blueprint) by the letter's shape and size
 - all vox block models by graphs: models/gen furniture, rubble, tiles, noisey, the same way
+- sounds by node graphs, the realm's instrument sounds (2026-12-20): a realm spawns its instruments' sounds once, as
+  entities; notes and modified sounds made from them (a note now generates whole as it plays, a 2.66s pad note 6-12ms
+  on one thread, doc/modules/audio.md)
+  - sounds as node graphs, with seeds and variables: sound and math nodes reused, sound nodes generated
+  - better isolated tests (the sounds module's own, small fixtures)
+  - the realm's sounds referenced from here (doc/modules/audio.md)
 - fireball (doc/design/skills.md): held in the hand while the trigger is held, lighting round it, aimed, thrown on
   release; realistic flames; grass and enemies catch fire (spreading a later upgrade)
 - gear slots finished, held weapons included (a weapon held in a hand slot, drawn and swung), with their animation:

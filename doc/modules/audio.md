@@ -76,6 +76,9 @@ filter's state through the note.
 
 - Saws and pulses are band limited (polyblep), the filter is a state variable one (`synth_filter`, low and band pass).
 - A pulse's offset from its width is taken off: it put the whole mix off centre.
+- Each note is generated whole when it plays (`sound_generate_system`, one thread): a 2.66s pad note is 117k
+  samples, 6-12ms (release, Radeon 780M, 2026-12-20), a held frame each note. Planned: an instrument's base sounds
+  generated once as entities, the notes and modified sounds made from them.
 
 ## Voices
 
