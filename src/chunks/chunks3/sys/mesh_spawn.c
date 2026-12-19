@@ -76,6 +76,10 @@ static inline byte spawn_chunk_meshes(
             continue;
         }
         spawned++;
+        // the swap plans its borders and builds it (chunk_mesh_prepare): built now, unplanned, it was built twice
+        if (zox_chunks3_atomic_transitions) {
+            zox_remove(mesh, BuildMesh);
+        }
         // shown by the lod swap once it's ready (chunk_mesh_transition_system), a new chunk's first mesh too: shown as it
         //  built, it drew before its neighbours' faces against it were built (holes beside it, tst chunk_mesh_flicker);
         //  one showing another mesh was enabled now it drew over the old one, dark until lit (tst lod_swap)

@@ -30,6 +30,13 @@ static inline byte chunk_mesh_plan_values(ecs* world, entity chunk, const entity
             if (depth == chunk_side_mixed) {
                 return 0;
             }
+            // under the load screen, one showing nothing yet but waiting to swap is planned as it will show: built
+            //  once, not open then again when it shows (each neighbour's first show rebuilt it, 2 to 8 builds a mesh)
+            if (!generating && depth == chunk_side_open && zox_has(neighbor, ChunkLodDirty) &&
+                zox_has(zox_get_parent(world, chunk), Loading))
+            {
+                depth = chunk_drawn_depth(world, neighbor);
+            }
             if (!generating) {
                 for (byte i = 0; i < group_count; i++) {
                     if (group_chunks[i] == neighbor) {
@@ -111,6 +118,22 @@ static inline byte chunk_border_lod_invariant(ecs* world, entity chunk, byte dir
     return same;
 }
 
+// whether a chunk's shown meshes were built against depth on its side facing (MeshBuiltBorder): planned already
+static inline byte chunk_border_built_against(ecs* world, entity chunk, byte facing, byte depth) {
+    entity materials[zox_block_materials];
+    const uint count = get_chunk_materials(world, chunk, materials);
+    for (uint j = 0; j < count; j++) {
+        const entity active = zox_get_link(world, materials[j], ActiveMesh);
+        if (!zox_valid(active) || zox_has(active, Disabled)) {
+            continue;
+        }
+        if (!zox_has(active, MeshBuiltBorder) || zox_get(active, MeshBuiltBorder)->value[facing] != depth) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 // Readiness is group-wide: no centre or same-lod neighbour revision shows until every changed mesh can show. Changed
 // targets need an explicit plan; active meshes already at their group's depth need no replacement.
 static inline byte chunk_mesh_group_collect(ecs* world, entity root, entity* chunks, byte* depths, byte* count,
@@ -136,6 +159,8 @@ static inline byte chunk_mesh_group_collect(ecs* world, entity root, entity* chu
         const byte active = chunk_active_depth(world, neighbor);
         if (active == chunk_side_open) continue;
         if (active == chunk_side_mixed || *count >= capacity) return 0;
+        // its border built against the new depth already (planned while loading): nothing to replace
+        if (chunk_border_built_against(world, neighbor, reverse_direction(d), depths[0])) continue;
         // Only the root changes LOD. Direct neighbours replace their touching borders at their current depth.
         depths[*count] = active;
         chunks[(*count)++] = neighbor;
