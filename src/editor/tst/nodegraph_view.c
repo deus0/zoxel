@@ -71,9 +71,16 @@ static byte zox_tst_nodegraph_view_ready(ecs* world) {
             break;
         }
         case 1:
-            zox_tst_waiting = "the inspector's open graph row";
+            // which part's missing, named (CI stalled here once, 40s, unsaid which)
             row = zox_tst_nodegraph_view_open_row(world, canvas);
-            if (!row || frames < 3 || !zox_tst_ui_pointer_position(world, canvas, row, &point)) {
+            if (!row) {
+                const entity inspector = get_canvas_inspector(world, canvas);
+                zox_tst_waiting = !inspector ? "the inspector (none on the canvas)" :
+                    !get_editor_window_list(world, inspector) ? "the inspector's list" : "the inspector's open graph row";
+                return 0;
+            }
+            zox_tst_waiting = "the open graph row's place on the screen";
+            if (frames < 3 || !zox_tst_ui_pointer_position(world, canvas, row, &point)) {
                 return 0;
             }
             zox_tst_mouse(point, 0);

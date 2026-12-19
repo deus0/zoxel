@@ -24,6 +24,19 @@ void zox_tst_particle_glow_setup() {
 #endif
 }
 
+// living particles of a brightness: an emitter's (the left's 1, the right's 3, given to each it spawns)
+static int zox_tst_pglow_count(ecs* world, float brightness) {
+    int count = 0;
+    iter it = zox_each(world, Particle3D);
+    while (zox_each_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const Brightness* b = zox_get(it.entities[i], Brightness);
+            count += b && b->value == brightness;
+        }
+    }
+    return count;
+}
+
 byte zox_tst_particle_glow_ready(ecs* world) {
 #ifdef zox_tst_renderer_fixture
     if (!zox_tst_pglow_camera) {
@@ -81,8 +94,9 @@ byte zox_tst_particle_glow_ready(ecs* world) {
         return 0;
     }
     // enough living particles to light both sides, the bloom setting's targets remade (a frame to apply, one to draw)
-    zox_tst_waiting = "both emitters' particles alive, the view drawn with them";
-    if (zox_count_types(Particle3D) < 24 || zox_tst_pglow_frames < 3) {
+    // each side's own (a total let the left be shot with a few: CI's 15 lit pixels)
+    zox_tst_waiting = "each emitter's particles alive (12 a side), the view drawn with them";
+    if (zox_tst_pglow_count(world, 1) < 12 || zox_tst_pglow_count(world, 3) < 12 || zox_tst_pglow_frames < 3) {
         return 0;
     }
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_pglow_files[zox_tst_pglow_stage]));
