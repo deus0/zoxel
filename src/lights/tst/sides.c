@@ -1042,7 +1042,7 @@ byte zox_tst_transition_queue_ready(ecs* world) {
 }
 
 void zox_tst_transition_queue_check(ecs* world) {
-    chunk_mesh_queue_fill(world, zox_tst_queue_parent);
+    // filled by the queue's systems (clear, add each lod dirty chunk, sort) the frame before
     const ChunkTransitionQueue* queue = zox_get(zox_tst_queue_parent, ChunkTransitionQueue);
     zox_tst_check(queue->length == 3, "transition queue contains [%i] roots, expected 3", queue->length);
     const byte expected[3] = { 1, 0, 2 };

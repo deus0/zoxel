@@ -462,6 +462,42 @@ void zox_tst_octree_queries_check(ecs* world) {
     byte3 full = get_bounds_TstNode(&root, zox_tst_octree_depth);
     zox_tst_check(full.x == zox_tst_octree_size && full.y == zox_tst_octree_size && full.z == zox_tst_octree_size,
         "solid root bounds [%ix%ix%i]", full.x, full.y, full.z);
+    zox_tst_octree_free(&root);
+    // face_same_at_depths: a face at a fine depth against a coarse one, as every face cell read both ways
+    const byte depth_pairs[4][2] = { { 1, 3 }, { 2, 5 }, { 3, 5 }, { 4, 5 } };
+    const int fills[3] = { 6, 60, 3000 };
+    int wrong = 0, same = 0, faces = 0;
+    for (byte f = 0; f < 3; f++) {
+        zox_tst_octree_fill_random(&root, reference, fills[f], 3);
+        optimize_TstNode(&root);
+        for (byte pair = 0; pair < 4; pair++) {
+            const byte coarse = depth_pairs[pair][0], fine = depth_pairs[pair][1];
+            const int size = octree_size(fine), shift = fine - coarse;
+            for (byte dir = 0; dir < 6; dir++) {
+                const byte axis = dir / 2, a = axis == 0 ? 1 : 0, b = axis == 2 ? 1 : 2;
+                byte expected = 1;
+                for (int u = 0; u < size && expected; u++) for (int v = 0; v < size; v++) {
+                    byte cell[3];
+                    cell[axis] = (dir & 1) ? size - 1 : 0;
+                    cell[a] = u;
+                    cell[b] = v;
+                    const byte3 at = { cell[0], cell[1], cell[2] };
+                    if (getv_TstNode(&root, fine, at) !=
+                        getv_TstNode(&root, coarse, (byte3) { at.x >> shift, at.y >> shift, at.z >> shift }))
+                    {
+                        expected = 0;
+                        break;
+                    }
+                }
+                wrong += face_same_at_depths_TstNode(&root, coarse, fine, dir) != expected;
+                same += expected;
+                faces++;
+            }
+        }
+        zox_tst_octree_free(&root);
+    }
+    zox_tst_check(!wrong, "face_same_at_depths wrong on [%i] of [%i] faces", wrong, faces);
+    zox_tst_check(same && same < faces, "faces the same [%i] of [%i]: both answers checked", same, faces);
 }
 
 // --- octree_neighbors: adjacent leaves inside a chunk and across to neighbour chunks ---

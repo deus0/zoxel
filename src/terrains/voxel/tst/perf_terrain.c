@@ -61,8 +61,12 @@ static inline void zox_tst_perf_terrain_camera(ecs* world, entity terrain) {
     // high, looking down the land: near chunks below, far lods to the horizon
     const float3 eye = { 0, chunk * 3, -chunk * 2 };
     const float3 target = { 0, -chunk, chunk * 3 };
-    spawn_viewport_camera(world, main_app, eye, camera_look_at(eye, target), 70, viewport_grid_cell(0, 1, 1));
-    zox_tst_views_only(world);
+    // the game's own camera (a second view would draw the land twice: what's measured is the game)
+    if (zox_valid(main_cameras[0])) {
+        zox_setv(main_cameras[0], Position3D, eye);
+        zox_setv(main_cameras[0], Rotation3D, camera_look_at(eye, target));
+    }
+    nohud = 1;
 }
 
 byte zox_tst_perf_terrain_ready(ecs* world) {
@@ -191,15 +195,6 @@ void zox_tst_perf_terrain_check(ecs* world) {
     zox_log("[tst] [metric] perf_terrain material traversal: materials [%u] meshes [%u] depth lookups [%u] children [%u]",
         zox_tst_material_stats.material_calls, zox_tst_material_stats.mesh_calls, zox_tst_material_stats.depth_calls,
         zox_tst_material_stats.children);
-    zox_log("[tst] [metric] perf_terrain gpu grid stages (total / max ms): setup [%.2f / %.2f] fill [%.2f / %.2f] "
-        "borders [%.2f / %.2f] pack [%.2f / %.2f]", zox_tst_gpu_grid_stats.setup_ms, zox_tst_gpu_grid_stats.setup_max,
-        zox_tst_gpu_grid_stats.fill_ms, zox_tst_gpu_grid_stats.fill_max, zox_tst_gpu_grid_stats.borders_ms,
-        zox_tst_gpu_grid_stats.borders_max, zox_tst_gpu_grid_stats.pack_ms, zox_tst_gpu_grid_stats.pack_max);
-    zox_log("[tst] [metric] perf_terrain gpu grid setup (total / max ms): fetch [%.2f / %.2f] settle [%.2f / %.2f] "
-        "block lights [%.2f / %.2f] depths [%.2f / %.2f]", zox_tst_gpu_grid_stats.fetch_ms,
-        zox_tst_gpu_grid_stats.fetch_max, zox_tst_gpu_grid_stats.settle_ms, zox_tst_gpu_grid_stats.settle_max,
-        zox_tst_gpu_grid_stats.blocks_ms, zox_tst_gpu_grid_stats.blocks_max, zox_tst_gpu_grid_stats.depths_ms,
-        zox_tst_gpu_grid_stats.depths_max);
 #ifdef zox_vulkan
     zox_log("[tst] [metric] perf_terrain textures: uploads [%u] images [%u] defers [%u] bytes [%llu] "
         "image [%.2fms] staging [%.2fms] commands [%.2fms] total [%.2fms] max [%.2fms]; "
@@ -229,7 +224,6 @@ void zox_tst_perf_terrain_check(ecs* world) {
 static void zox_tst_perf_terrain_setup(void) {
     memset(&zox_tst_transition_stats, 0, sizeof(zox_tst_transition_stats));
     memset(&zox_tst_material_stats, 0, sizeof(zox_tst_material_stats));
-    memset(&zox_tst_gpu_grid_stats, 0, sizeof(zox_tst_gpu_grid_stats));
 #ifdef zox_vulkan
     memset(&zox_tst_vulkan_texture_stats, 0, sizeof(zox_tst_vulkan_texture_stats));
     memset(&zox_tst_vulkan_fence_stats, 0, sizeof(zox_tst_vulkan_fence_stats));

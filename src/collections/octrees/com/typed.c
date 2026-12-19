@@ -74,6 +74,10 @@ static inline byte getv_nearby_max_##T(const T** octrees, spinlock** locks, byte
         octree_type_offset_##T, oob_value, 1);\
 }\
 \
+/* the face toward dir (as neighbours') the same at depth fine as at coarse (octree_face_same_at_depths) */\
+static inline byte face_same_at_depths_##T(const T* node, byte coarse, byte fine, byte dir) {\
+    return octree_face_same_at_depths(node, 0, coarse, fine, dir / 2, dir & 1, 0, sizeof(T), octree_type_offset_##T);\
+}\
 static inline uint count_nodes_##T(const T* node) { return octree_count_nodes(node, sizeof(T), octree_type_offset_##T); }\
 static inline uint validate_##T(const T* node, byte depth) {\
     return octree_validate(node, sizeof(T), octree_type_offset_##T, depth);\

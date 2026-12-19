@@ -15,6 +15,18 @@ void zox_systems_light_transitions(ecs* world) {
     );
     // After the gpu grid fills have merged, the swap sees the meshes each neighbour still owes.
     zox_system_1(
+        chunk_mesh_queue_clear_system,
+        zoxp_cameras,
+        [out] chunks3.ChunkTransitionQueue,
+    );
+    zox_system_1(
+        chunk_mesh_queue_add_system,
+        zoxp_cameras,
+        [in] chunks3.ChunkLodDirty,
+        [out] chunks3.ChunkTransitionQueued,
+        [none] chunks3.Chunk3,
+    );
+    zox_system_1(
         chunk_mesh_queue_system,
         zoxp_cameras,
         [out] chunks3.ChunkTransitionQueue,

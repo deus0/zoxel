@@ -864,63 +864,75 @@ static inline uint gpu_mesh_grid_faces(const GpuMesher* mesher, const byte* voxe
     const int size = octree_size(depth);
     const int length = size + 2;
     const int3 directions[6] = { { -1, 0, 0 }, { 1, 0, 0 }, { 0, -1, 0 }, { 0, 1, 0 }, { 0, 0, -1 }, { 0, 0, 1 } };
+    // a neighbour's step in the padded grid, the same directions
+    const int steps[6] = { -length * length, length * length, -length, length, -1, 1 };
     voxel_borders borders = {0};
     if (present & voxel_border_present) {
         const byte* trailer = voxels + gpu_mesh_grid_bytes(depth);
         memcpy(borders.plane, trailer + sizeof(uint), sizeof(borders.plane));
         borders.samples = (byte*)trailer + 7 * sizeof(uint);
     }
+    // a voxel's bits as tables, looked up once a neighbour (0 air: not drawn, hides nothing)
+    byte drawn[256], hides[256], heights[256];
+    drawn[0] = hides[0] = heights[0] = 0;
+    for (int v = 1; v < 256; v++) {
+        drawn[v] = (mesher->drawn[(v - 1) >> 5] >> ((v - 1) & 31)) & 1;
+        hides[v] = (mesher->hides[(v - 1) >> 5] >> ((v - 1) & 31)) & 1;
+        const uint height = (mesher->heights[(v - 1) >> 3] >> (((v - 1) & 7) * 4)) & 15;
+        heights[v] = height ? height : 8;
+    }
     uint faces = 0;
     for (int x = 0; x < size; x++)
-    for (int y = 0; y < size; y++)
-    for (int z = 0; z < size; z++) {
-        const byte voxel = voxels[((x + 1) * length + y + 1) * length + z + 1];
-        if (!voxel || !((mesher->drawn[(voxel - 1) >> 5] >> ((voxel - 1) & 31)) & 1)) {
-            continue;
-        }
-        uint shows = 0;
-        for (byte d = 0; d < 6; d++) {
-            const int3 n = { x + directions[d].x, y + directions[d].y, z + directions[d].z };
-            if (n.x < 0 || n.y < 0 || n.z < 0 || n.x >= size || n.y >= size || n.z >= size) {
-                const int sx = n.x < 0 ? -1 : n.x >= size, sy = n.y < 0 ? -1 : n.y >= size, sz = n.z < 0 ? -1 : n.z >= size;
-                const uint chunk = (sz + 1) * 9 + (sy + 1) * 3 + (sx + 1);
-                if (!((present >> chunk) & 1)) {
-                    const byte shown = mesher->edge_faces || d == 3;
-                    faces += shown;
-                    shows |= shown << d;
-                    continue;
-                }
-                int k;
-                const byte* tile = voxel_border_tile(&borders, d, size, x, y, z, &k);
-                if (tile) {
-                    int exposed = 0;
-                    for (int t = 0; t < k*k; t++) exposed += tile[t] == 2;
-                    faces += exposed;
-                    shows |= (exposed != 0) << d;
-                    continue;
-                }
-            }
-            const byte other = voxels[((n.x + 1) * length + n.y + 1) * length + n.z + 1];
-            const byte shown = !(other && ((mesher->hides[(other - 1) >> 5] >> ((other - 1) & 31)) & 1));
-            faces += shown;
-            shows |= shown << d;
-        }
-        if (!shows) {
-            continue;
-        }
-        const uint top = (mesher->heights[(voxel - 1) >> 3] >> (((voxel - 1) & 7) * 4)) & 15;
-        const uint top_full = top ? top : 8;
-        for (byte d = 0; d < 6; d++) {
-            if ((shows & (1u << d)) || d == 2 || d == 3) {
+    for (int y = 0; y < size; y++) {
+        int index = ((x + 1) * length + y + 1) * length;
+        for (int z = 0; z < size; z++) {
+            index++;
+            const byte voxel = voxels[index];
+            if (!drawn[voxel]) {
                 continue;
             }
-            const int3 n = { x + directions[d].x, y + directions[d].y, z + directions[d].z };
-            const byte other = voxels[((n.x + 1) * length + n.y + 1) * length + n.z + 1];
-            if (!other || !((mesher->drawn[(other - 1) >> 5] >> ((other - 1) & 31)) & 1)) {
+            // only the shell's neighbours can be past the grid (a missing chunk, or a border tile)
+            const byte shell = x == 0 || y == 0 || z == 0 || x == size - 1 || y == size - 1 || z == size - 1;
+            uint shows = 0;
+            for (byte d = 0; d < 6; d++) {
+                if (shell) {
+                    const int3 n = { x + directions[d].x, y + directions[d].y, z + directions[d].z };
+                    if (n.x < 0 || n.y < 0 || n.z < 0 || n.x >= size || n.y >= size || n.z >= size) {
+                        const int sx = n.x < 0 ? -1 : n.x >= size, sy = n.y < 0 ? -1 : n.y >= size, sz = n.z < 0 ? -1 : n.z >= size;
+                        const uint chunk = (sz + 1) * 9 + (sy + 1) * 3 + (sx + 1);
+                        if (!((present >> chunk) & 1)) {
+                            const byte shown = mesher->edge_faces || d == 3;
+                            faces += shown;
+                            shows |= shown << d;
+                            continue;
+                        }
+                        int k;
+                        const byte* tile = voxel_border_tile(&borders, d, size, x, y, z, &k);
+                        if (tile) {
+                            int exposed = 0;
+                            for (int t = 0; t < k*k; t++) exposed += tile[t] == 2;
+                            faces += exposed;
+                            shows |= (exposed != 0) << d;
+                            continue;
+                        }
+                    }
+                }
+                const byte shown = !hides[voxels[index + steps[d]]];
+                faces += shown;
+                shows |= shown << d;
+            }
+            if (!shows) {
                 continue;
             }
-            const uint below = (mesher->heights[(other - 1) >> 3] >> (((other - 1) & 7) * 4)) & 15;
-            faces += (below ? below : 8) < top_full;
+            // a lower neighbour's side shows the rest of a taller block's side
+            const uint top = heights[voxel];
+            for (byte d = 0; d < 6; d++) {
+                if ((shows & (1u << d)) || d == 2 || d == 3) {
+                    continue;
+                }
+                const byte other = voxels[index + steps[d]];
+                faces += drawn[other] && heights[other] < top;
+            }
         }
     }
     return faces;

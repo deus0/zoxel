@@ -102,28 +102,11 @@ static inline byte chunk_border_lod_invariant(ecs* world, entity chunk, byte dir
     if (old_depth >= chunk_side_mixed || new_depth >= chunk_side_mixed || !zox_has(chunk, VoxelNode)) {
         return 0;
     }
-    const byte axis = direction / 2, positive = direction & 1, a = axis == 0 ? 1 : 0, b = axis == 2 ? 1 : 2;
     const byte fine = old_depth > new_depth ? old_depth : new_depth;
     const byte coarse = old_depth < new_depth ? old_depth : new_depth;
-    const int shift = fine - coarse;
-    const int size = octree_size(fine);
     spinlock* lock = &(zox_getm(chunk, VoxelNodeLock)->value);
     spin_lock(lock);
-    const VoxelNode* voxels = zox_get(chunk, VoxelNode);
-    byte same = 1;
-    for (int u = 0; u < size && same; u++) for (int v = 0; v < size; v++) {
-        byte cell[3];
-        cell[axis] = positive ? size - 1 : 0;
-        cell[a] = u;
-        cell[b] = v;
-        const byte3 at = { cell[0], cell[1], cell[2] };
-        const byte3 parent = { at.x >> shift, at.y >> shift, at.z >> shift };
-        if (getv_VoxelNode(voxels, fine, at) != getv_VoxelNode(voxels, coarse, parent))
-        {
-            same = 0;
-            break;
-        }
-    }
+    const byte same = face_same_at_depths_VoxelNode(zox_get(chunk, VoxelNode), coarse, fine, direction);
     spin_unlock(lock);
     return same;
 }
@@ -163,8 +146,9 @@ static inline byte chunk_mesh_group_collect(ecs* world, entity root, entity* chu
 // Spread ownership across the terrain. The six face neighbours have six different priorities,
 // so a row of consecutively spawned chunks does not have to settle in entity-id order.
 static inline int chunk_transition_priority(ecs* world, entity chunk) {
-    if (!zox_has(chunk, ChunkPosition)) return 0;
-    const int3 p = zox_getv(chunk, ChunkPosition);
+    const ChunkPosition* position = zox_get(chunk, ChunkPosition);
+    if (!position) return 0;
+    const int3 p = position->value;
     const int priority = (p.x % 7 + 2 * (p.y % 7) + 3 * (p.z % 7)) % 7;
     return priority < 0 ? priority + 7 : priority;
 }
@@ -192,27 +176,28 @@ static inline entity chunk_mesh_group_owner(ecs* world, const entity* initiators
     return lod_owner ? lod_owner : border_owner;
 }
 
+// whether root leads its group: no lod dirty neighbour precedes it (priority, then id), the first that does ends it
+//  (most chunks at a load aren't their group's: thousands tested a frame, chunk_mesh_queue_add_system)
 static inline byte chunk_transition_owns(ecs* world, entity root) {
-    if (!zox_has(root, ChunkNeighbors)) {
+    const ChunkNeighbors* neighbors = zox_get(root, ChunkNeighbors);
+    if (!neighbors) {
         return 0;
     }
-    entity owner = root;
-    int owner_priority = chunk_transition_priority(world, root);
-    const ChunkNeighbors* neighbors = zox_get(root, ChunkNeighbors);
+    const int root_priority = chunk_transition_priority(world, root);
     for (byte d = 0; d < 6; d++) {
         const entity neighbor = neighbors->value[d];
-        if (!zox_valid(neighbor) || !zox_has(neighbor, ChunkLodDirty) ||
-            zox_getv(neighbor, ChunkLodDirty) != zox_chunk_lod_dirty_toggle)
-        {
+        if (!neighbor || !zox_valid(neighbor)) {
             continue;
         }
-        const int priority = chunk_transition_priority(world, neighbor);
-        if (chunk_transition_precedes_priority(neighbor, priority, owner, owner_priority)) {
-            owner = neighbor;
-            owner_priority = priority;
+        const ChunkLodDirty* dirty = zox_get(neighbor, ChunkLodDirty);
+        if (!dirty || dirty->value != zox_chunk_lod_dirty_toggle) {
+            continue;
+        }
+        if (chunk_transition_precedes_priority(neighbor, chunk_transition_priority(world, neighbor), root, root_priority)) {
+            return 0;
         }
     }
-    return owner == root;
+    return 1;
 }
 
 static inline entity chunk_mesh_spawn_revision(ecs* world, entity chunk, entity material, byte depth) {
@@ -355,54 +340,74 @@ static inline void chunk_mesh_transition_group(ecs* world, entity root) {
 #endif
     entity chunks[chunk_transition_group_max], initiators[chunk_transition_group_max];
     byte depths[chunk_transition_group_max], count = 0, initiator_count = 0;
-    const byte collected = chunk_mesh_group_collect(world, root, chunks, depths, &count, initiators, &initiator_count,
-        chunk_transition_group_max);
+    byte collected;
+    {
+        zox_profile_part(transition_collect);
+        collected = chunk_mesh_group_collect(world, root, chunks, depths, &count, initiators, &initiator_count,
+            chunk_transition_group_max);
+    }
     if (!collected) {
         return;
     }
     byte prepared = 0, waiting = 0;
-    for (byte i = 0; i < count; i++) {
-        entity materials[zox_block_materials];
-        const uint material_count = get_chunk_materials(world, chunks[i], materials);
-        for (uint j = 0; j < material_count; j++) {
-            const entity material = materials[j];
-            const entity preparing = zox_get_link(world, material, PreparingMesh);
-            if (zox_valid(preparing) && zox_has(preparing, MeshBorderDepths)) {
-                const entity owner = zox_has(preparing, MeshGroupOwner) ? zox_getv(preparing, MeshGroupOwner) : 0;
-                if (owner && owner != root && zox_valid(owner) && chunk_transition_precedes(world, owner, root) && zox_has(owner, ChunkLodDirty) &&
-                    zox_getv(owner, ChunkLodDirty) == zox_chunk_lod_dirty_toggle)
+    {
+        zox_profile_part(transition_materials);     // each chunk's materials checked (plan_matches and prepare in it)
+        for (byte i = 0; i < count; i++) {
+            entity materials[zox_block_materials];
+            const uint material_count = get_chunk_materials(world, chunks[i], materials);
+            for (uint j = 0; j < material_count; j++) {
+                const entity material = materials[j];
+                const entity preparing = zox_get_link(world, material, PreparingMesh);
+                if (zox_valid(preparing) && zox_has(preparing, MeshBorderDepths)) {
+                    const entity owner = zox_has(preparing, MeshGroupOwner) ? zox_getv(preparing, MeshGroupOwner) : 0;
+                    if (owner && owner != root && zox_valid(owner) && chunk_transition_precedes(world, owner, root) && zox_has(owner, ChunkLodDirty) &&
+                        zox_getv(owner, ChunkLodDirty) == zox_chunk_lod_dirty_toggle)
+                    {
+                        return;
+                    }
+                }
+                const byte preparing_at_depth = zox_valid(preparing) && zox_getv(preparing, RenderDepth) == depths[i];
+                if (preparing_at_depth &&
+                    (zox_has(preparing, BuildDisabled) || !zox_has(preparing, MeshBuilt) || zox_has(preparing, BuildMesh) ||
+                    zox_has(preparing, MeshDirty) || zox_has(preparing, MeshColorsDirty)))
                 {
+                    waiting = 1;
+                    continue;
+                }
+                byte matches;
+                {
+                    zox_profile_part(transition_plan_matches);
+                    matches = preparing_at_depth && chunk_mesh_plan_matches(world, chunks[i], preparing, chunks, depths, count);
+                }
+                if (preparing_at_depth && !zox_has(preparing, BuildDisabled) && matches)
+                {
+                    if (!zox_has(preparing, MeshGroupOwner) || zox_getv(preparing, MeshGroupOwner) != root) {
+                        zox_setv(preparing, MeshGroupOwner, root);
+                        prepared = 1;
+                    }
+                    continue;
+                }
+                byte ready;
+                {
+                    zox_profile_part(transition_prepare);
+                    ready = chunk_mesh_prepare(world, chunks[i], material, depths[i], chunks, depths, count);
+                }
+                if (!ready) {
                     return;
                 }
+                prepared = 1;
             }
-            const byte preparing_at_depth = zox_valid(preparing) && zox_getv(preparing, RenderDepth) == depths[i];
-            if (preparing_at_depth &&
-                (zox_has(preparing, BuildDisabled) || !zox_has(preparing, MeshBuilt) || zox_has(preparing, BuildMesh) ||
-                zox_has(preparing, MeshDirty) || zox_has(preparing, MeshColorsDirty)))
-            {
-                waiting = 1;
-                continue;
-            }
-            const byte matches = preparing_at_depth &&
-                chunk_mesh_plan_matches(world, chunks[i], preparing, chunks, depths, count);
-            if (preparing_at_depth && !zox_has(preparing, BuildDisabled) && matches)
-            {
-                if (!zox_has(preparing, MeshGroupOwner) || zox_getv(preparing, MeshGroupOwner) != root) {
-                    zox_setv(preparing, MeshGroupOwner, root);
-                    prepared = 1;
-                }
-                continue;
-            }
-            if (!chunk_mesh_prepare(world, chunks[i], material, depths[i], chunks, depths, count)) {
-                return;
-            }
-            prepared = 1;
         }
     }
     if (prepared || waiting) {
         return;
     }
-    if (!chunk_mesh_group_commit(world, chunks, depths, count)) {
+    byte committed;
+    {
+        zox_profile_part(transition_commit);
+        committed = chunk_mesh_group_commit(world, chunks, depths, count);
+    }
+    if (!committed) {
         return;
     }
     zox_remove(root, ChunkLodDirty);

@@ -24,38 +24,6 @@ uint zox_chunk_gpu_meshes_baked_dark = 0;
 #define zox_chunk_gpu_grid_bytes ((octree_size(smooth_grid_depth_max) + 2) * (octree_size(smooth_grid_depth_max) + 2) * \
     (octree_size(smooth_grid_depth_max) + 2))
 
-#ifdef zox_tests
-struct {
-    spinlock lock;
-    double setup_ms, fill_ms, borders_ms, pack_ms;
-    double setup_max, fill_max, borders_max, pack_max;
-    double fetch_ms, settle_ms, blocks_ms, depths_ms;
-    double fetch_max, settle_max, blocks_max, depths_max;
-} zox_tst_gpu_grid_stats;
-
-static void zox_tst_gpu_grid_record(double setup, double fill, double borders, double pack, double fetch, double settle,
-    double blocks, double depths)
-{
-    spin_lock(&zox_tst_gpu_grid_stats.lock);
-    zox_tst_gpu_grid_stats.setup_ms += setup;
-    zox_tst_gpu_grid_stats.fill_ms += fill;
-    zox_tst_gpu_grid_stats.borders_ms += borders;
-    zox_tst_gpu_grid_stats.pack_ms += pack;
-    zox_tst_gpu_grid_stats.setup_max = float_max(zox_tst_gpu_grid_stats.setup_max, setup);
-    zox_tst_gpu_grid_stats.fill_max = float_max(zox_tst_gpu_grid_stats.fill_max, fill);
-    zox_tst_gpu_grid_stats.borders_max = float_max(zox_tst_gpu_grid_stats.borders_max, borders);
-    zox_tst_gpu_grid_stats.pack_max = float_max(zox_tst_gpu_grid_stats.pack_max, pack);
-    zox_tst_gpu_grid_stats.fetch_ms += fetch;
-    zox_tst_gpu_grid_stats.settle_ms += settle;
-    zox_tst_gpu_grid_stats.blocks_ms += blocks;
-    zox_tst_gpu_grid_stats.depths_ms += depths;
-    zox_tst_gpu_grid_stats.fetch_max = float_max(zox_tst_gpu_grid_stats.fetch_max, fetch);
-    zox_tst_gpu_grid_stats.settle_max = float_max(zox_tst_gpu_grid_stats.settle_max, settle);
-    zox_tst_gpu_grid_stats.blocks_max = float_max(zox_tst_gpu_grid_stats.blocks_max, blocks);
-    zox_tst_gpu_grid_stats.depths_max = float_max(zox_tst_gpu_grid_stats.depths_max, depths);
-    spin_unlock(&zox_tst_gpu_grid_stats.lock);
-}
-#endif
 
 // a mesher for one mesh: its terrain's program and grid buffers (ComputeGPULink, GridGPULink), the mesh's outputs
 static inline GpuMesher chunk_gpu_mesher(guint program, guint2 grid, guint2 mesh, guint lights, guint uvs, guint2 command, uint room, ulong fence) {
@@ -189,43 +157,42 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
         entity nearby_chunks[27];
         fetch_nearby_chunks(world, chunk, zox_get(chunk, ChunkNeighbors)->value, nearby_chunks);
         zox_sys_budget_start(chunk_gpu_grid);
-#ifdef zox_tests
-        const double setup_start = get_time_ms();
-#endif
+        // A hidden replacement and a first mesh sample only settled neighbour lights (checked before fetching their
+        //  octrees: a waiting chunk is tried again each frame)
+        byte settling;
+        {
+            zox_profile_part(gpu_grid_settle);
+            settling = chunk_grid_lights_settling(world, nearby_chunks);
+        }
+        if (settling) {
+            zox_sys_budget_end(chunk_gpu_grid);
+            continue;
+        }
         const LightOctree* nearby_lights[27];
         const VoxelNode* nearby_voxels[27];
         spinlock* lights_locks[27];
         spinlock* voxels_locks[27];
-        fetch_nearby_lights(world, nearby_chunks, nearby_lights, lights_locks);
-        fetch_nearby_voxels(world, nearby_chunks, nearby_voxels, voxels_locks);
-#ifdef zox_tests
-        const double fetch_end = get_time_ms();
-#endif
-        // A hidden replacement and a first mesh sample only settled neighbour lights.
-        if (chunk_grid_lights_settling(world, nearby_chunks)) {
-            zox_sys_budget_end(chunk_gpu_grid);
-            continue;
-        }
-#ifdef zox_tests
-        const double blocks_start = get_time_ms();
-#endif
         smooth_grid grid = { 0 };
         const LightOctree* block_lights[27];
-        fetch_nearby_block_lights(world, nearby_chunks, block_lights);
-#ifdef zox_tests
-        const double depths_start = get_time_ms();
-#endif
+        {
+            zox_profile_part(gpu_grid_fetch);
+            fetch_nearby_lights(world, nearby_chunks, nearby_lights, lights_locks);
+            fetch_nearby_voxels(world, nearby_chunks, nearby_voxels, voxels_locks);
+            fetch_nearby_block_lights(world, nearby_chunks, block_lights);
+        }
         grid.block_lights = block_lights;
         grid.block_apart = 1;   // blocks' light after the sky's in its GridLights (gpu_mesh_grid's blocks)
-        smooth_grid_drawn_depths(world, &grid, nearby_chunks, e);
-#ifdef zox_tests
-        const double fill_start = get_time_ms();
-#endif
-        const byte filled = smooth_grid_fill(&grid, nearby_lights, lights_locks, nearby_voxels, voxels_locks, depth->value);
-#ifdef zox_tests
-        const double borders_start = get_time_ms();
-#endif
+        {
+            zox_profile_part(gpu_grid_depths);
+            smooth_grid_drawn_depths(world, &grid, nearby_chunks, e);
+        }
+        byte filled;
+        {
+            zox_profile_part(gpu_grid_fill);
+            filled = smooth_grid_fill(&grid, nearby_lights, lights_locks, nearby_voxels, voxels_locks, depth->value);
+        }
         if (filled) {
+            zox_profile_part(gpu_grid_borders_pack);
             // voxels drawn by entities of their own (chunks3 fun/drawn.c), the 27's
             const int size = octree_size(depth->value);
             for (sbyte z = -1; z <= 1; z++)
@@ -249,9 +216,6 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
             }
             smooth_grid_borders(&grid, nearby_voxels, voxels_locks, depth->value, hides);
             smooth_grid_keep_border(&grid, border_samples, lights_present->value);
-#ifdef zox_tests
-            const double pack_start = get_time_ms();
-#endif
             const int cells = gpu_mesh_grid_bytes(depth->value);
             resize_GridVoxels(voxels, voxel_border_grid_bytes(cells, &grid.borders));
             resize_GridLights(lights, grid.block ? cells * 2 : cells);
@@ -269,12 +233,6 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
             }
             if (grid.borders.length) present->value |= voxel_border_present;
             free(grid.borders.samples);
-#ifdef zox_tests
-            const double pack_end = get_time_ms();
-            zox_tst_gpu_grid_record(fill_start - setup_start, borders_start - fill_start, pack_start - borders_start,
-                pack_end - pack_start, fetch_end - setup_start, blocks_start - fetch_end, depths_start - blocks_start,
-                fill_start - depths_start);
-#endif
             zox_remove_id(e, tag);
             if (tag == zox_id(BuildMesh) && zox_has(e, BuildMeshColors)) {
                 zox_remove(e, BuildMeshColors);
@@ -365,7 +323,10 @@ void chunk_gpu_mesh_system(iter* it) {
     byte solidity[zox_light_solidity_length];
     memset(solidity, 1, zox_light_solidity_length);
     int order[it->count];
-    chunk_render_distance_order(world, it->entities, it->count, order);
+    {
+        zox_profile_part(gpu_mesh_order);
+        chunk_render_distance_order(world, it->entities, it->count, order);
+    }
     for (int n = 0; n < it->count; n++) {
         const int i = order[n];
         zox_sys_e();
@@ -456,15 +417,18 @@ void chunk_gpu_mesh_system(iter* it) {
             (zox_has(e, Disabled) || zox_get_link(world, material, PreparingMesh) == e);
         uint faces = 0;
         if (!hidden || room->value < 6) {
+            zox_profile_part(gpu_mesh_count_faces);
             faces = gpu_mesh_grid_faces(&mesher, grid_voxels->value, depth->value, present->value);
         }
         if (faces > room->value || room->value < 6) {
+            zox_profile_part(gpu_mesh_grow);
             gpu_mesher_grow(&mesher, faces > 6 ? faces : 6);
             room->value = mesher.max_faces;
         }
         const GpuMeshLighting lighting = gpu_mesh_lighting(solidity);
         const byte lit = zox_lighting && grid_lights->value;
         mesher.blocks = grid_lights->length >= 2 * (int) gpu_mesh_grid_bytes(depth->value);
+        zox_profile_part(gpu_mesh_dispatch);
         gpu_mesh_grid(&mesher, grid_voxels->value, lit ? grid_lights->value : NULL, depth->value, present->value,
             lights_present->value, lit ? &lighting : NULL);
         fence->value = mesher.fence;

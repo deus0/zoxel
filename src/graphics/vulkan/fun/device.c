@@ -167,6 +167,13 @@ int vulkan_host_memory_type(uint allowed) {
     return local >= 0 ? local : vulkan_memory_type(allowed, host);
 }
 
+// what the cpu reads back (a screenshot): cached, its reads from uncached memory were ~270ms a 1280x720 frame
+int vulkan_readback_memory_type(uint allowed) {
+    const int cached = vulkan_memory_type(allowed, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
+        | VK_MEMORY_PROPERTY_HOST_CACHED_BIT);
+    return cached >= 0 ? cached : vulkan_memory_type(allowed, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+}
+
 
 // an image of levels mips and layers with its own memory, 0 if it couldn't
 byte vulkan_create_image_array(
@@ -266,7 +273,7 @@ VkImageView vulkan_create_view(VkImage image, VkFormat format, VkImageAspectFlag
     return vulkan_create_view_levels(image, format, aspect, 1);
 }
 
-// a host visible buffer (read backs, uploads), 0 if it couldn't
+// a host visible buffer (uploads; a transfer destination alone is a read back, cached), 0 if it couldn't
 byte vulkan_create_host_buffer(VkDeviceSize size, VkBufferUsageFlags usage, VkBuffer* buffer, VkDeviceMemory* memory) {
     const VkBufferCreateInfo info = {
         .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
@@ -281,7 +288,8 @@ byte vulkan_create_host_buffer(VkDeviceSize size, VkBufferUsageFlags usage, VkBu
     const VkMemoryAllocateInfo allocate = {
         .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
         .allocationSize = needs.size,
-        .memoryTypeIndex = vulkan_host_memory_type(needs.memoryTypeBits),
+        .memoryTypeIndex = usage == VK_BUFFER_USAGE_TRANSFER_DST_BIT ? vulkan_readback_memory_type(needs.memoryTypeBits)
+            : vulkan_host_memory_type(needs.memoryTypeBits),
     };
     if (!vulkan_check(vkAllocateMemory(vk_device, &allocate, NULL, memory), "vkAllocateMemory")) {
         vkDestroyBuffer(vk_device, *buffer, NULL);

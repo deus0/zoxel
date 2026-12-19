@@ -316,3 +316,27 @@ static inline void octree_clone_at_depth(
             depth + 1);
     }
 }
+
+// a face of the tree (axis 0 x, 1 y, 2 z; positive: its far side) reads the same at depth fine as at depth coarse
+//  (coarse < fine, a lod change seen from that side): a closed node is one value through its cube, so only what's open
+//  below coarse is walked, the face's half of its children (a lookup from the root for every fine cell was ~10us a
+//  chunk face). level 0 and want 0 from the root
+static inline byte octree_face_same_at_depths(const void* node, byte level, byte coarse, byte fine, byte axis,
+    byte positive, byte want, size_t stride, size_t type_offset)
+{
+    if (level == coarse) {
+        want = octree_value(node);
+    }
+    const void* children = octree_children(node, type_offset);
+    if (!children || level == fine) {
+        return level <= coarse || octree_value(node) == want;
+    }
+    for (byte i = 0; i < octree_length; i++) {
+        if (((i >> axis) & 1) == positive && !octree_face_same_at_depths(octree_child((void*) children, i, stride),
+            level + 1, coarse, fine, axis, positive, want, stride, type_offset))
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
