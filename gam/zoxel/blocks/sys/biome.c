@@ -141,7 +141,6 @@ void biome_blocks_system(iter* it) {
         spawn_zoxel_block_decayed(world, e, realm, s);
         spawn_zoxel_block_stalks(world, e, realm, s);
         spawn_zoxel_block_snow(world, e, realm, s);
-        spawn_zoxel_block_gravel(world, e, realm, s);
         if (dbg_log) {
             zox_log("+ Biome [%s] Blocks", zox_get_name(e));
         }
