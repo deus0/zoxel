@@ -16,6 +16,7 @@ void zox_tsts_zoxel_actions(ecs* world) {
     zox_tsts_held_sword(world);
     zox_tsts_move_views(world);
     zox_tst_add("held_view", zox_tst_held_view_ready, zox_tst_held_view_check, 120);
+    zox_tst_set_args("held_view", "--window 128x128");
     zox_tst_set_setup("held_view", zox_tst_void_setup, 1);    // the body alone, in the void
     zox_tsts_eat_swing(world);
     zox_tsts_drink_swing(world);
