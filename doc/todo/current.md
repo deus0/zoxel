@@ -24,9 +24,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 17. [ ] [tests] gpu restore registered as a test for both OpenGL and Vulkan (the binary / shard builds for it)
 
 ## 4. Bugs
-19. [ ] [streaming] placing a block lags after moving into the next chunk: the camera crossing a chunk steps the
-    whole stream (doc/engine/experiments.md); an engine bug, measured on desktop (tst perf_place)
-22. [ ] [physics] the character wedged in a one block hole (a step back frees it)
 23. [ ] [ui] windows that resize with their window: the map (its chunks' pixel size kept, more or fewer chunks shown),
         the id card (its image shrinks with its side, its text too), the mirror (scaled to fit)
 
@@ -44,6 +41,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         theme: snow (on high ground, in work), gravel, clay, ice (a block friction property in the blocks module,
         physics reads the block underfoot: slippery), mossy stone
 37. [ ] [blocks] the weapon rack block (Moss, in work)
+36b. [ ] [blocks] a blocks sub module in the game, gam/zoxel/blocks/ (ins/ a file per block: its graph and its realm spawn),
+        moved out of src/models/ins/block_graphs.c and gam/zoxel/sys/blocks.c, biome_blocks.c; the engine keeps the
+        graph helpers; doc/patterns/blocks.md rewritten for it: a new block from a blueprint, step by step (after the
+        Moss block jobs land, they edit those files)
 38. [ ] [bodies] muscle and fat builds: five types per part, clothes following the build, no midriff gaps (in work);
         a model run's own values as the nodes module's process variables, not a fixed array (mistakes.md)
 39. [ ] [bones] jump and run: a crouch before takeoff (~0.1s), bent arms, a longer landing dip (in work); run, fall

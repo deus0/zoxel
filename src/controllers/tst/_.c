@@ -536,6 +536,9 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_add("player_continue_npcs", zox_tst_player_continue_ready, zox_tst_player_continue_check, 180);
     zox_tst_set_setup("player_continue_npcs", zox_tst_player_continue_npcs_setup, 1);
     zox_tst_set_app("player_continue_npcs");
+    zox_tst_add("player_save_lost", zox_tst_player_continue_ready, zox_tst_player_continue_check, 180);
+    zox_tst_set_setup("player_save_lost", zox_tst_player_save_lost_setup, 1);
+    zox_tst_set_app("player_save_lost");
     zox_tst_add("journal_failed", zox_tst_journal_failed_ready, zox_tst_journal_failed_check, 180);
     zox_tst_set_setup("journal_failed", zox_tst_journal_failed_setup, 1);
     zox_tst_set_app("journal_failed");

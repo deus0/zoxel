@@ -380,11 +380,19 @@ void chunk_gpu_mesh_system(iter* it) {
         zox_sys_o(MeshCommandGPULink, command);
         zox_sys_o(MeshFaceRoom, room);
         zox_sys_o(MeshFence, fence);
-        if (zox_sys_budget_spent(chunk_gpu_mesh)) {
-            break;
-        }
         const entity material = zox_get_parent(world, e);
         const entity chunk = zox_valid(material) ? zox_get_parent(world, material) : 0;
+        // past the budget only a placed block's (an edited chunk at the camera's or beside it): a stream step's
+        //  thousands queued in other tables held it seconds (tst perf_place's crossing place); nearest first, so the
+        //  rest of this table is further
+        if (zox_sys_budget_spent(chunk_gpu_mesh)) {
+            if (!zox_valid(chunk) || zox_getv(chunk, RenderDistance) > 1) {
+                break;
+            }
+            if (!zox_has(chunk, Edited)) {
+                continue;
+            }
+        }
         const entity terrain = zox_valid(chunk) ? zox_get_parent(world, chunk) : 0;
         const uint cells = gpu_mesh_grid_bytes(depth->value);
         uint expected_bytes = cells;

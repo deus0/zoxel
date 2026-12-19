@@ -126,13 +126,14 @@ typedef struct {
 
 #define collision_contacts_max 4
 
-// a push-out: how far, whether it stood on something, and each contact's way out and the body's point in it, deepest
-//  first (for the velocity's and the spin's response, collision_respond)
+// a push-out: how far, whether it stood on something, and each contact's way out, how deep, and the body's point in
+//  it, deepest first (for the velocity's and the spin's response, collision_respond)
 typedef struct {
     float3 correction;
     byte hit_ground;
     byte count;
     float3 normals[collision_contacts_max];
+    float depths[collision_contacts_max];
     byte dynamic;   // a bit per contact: against a moving body's box, not the terrain's blocks
 } collision_result;
 
@@ -326,6 +327,7 @@ static collision_result collision_resolve(const collision_terrain* terrain, coll
         body.centre = float3_add(body.centre, push);
         result.correction = float3_add(result.correction, push);
         result.normals[result.count] = normal;
+        result.depths[result.count] = depth;
         result.count++;
         if (float3_dot(normal, up) > 0.7f) {
             result.hit_ground = 1; // standing on the top face of a block (top: against gravity)
@@ -661,7 +663,9 @@ static float3 collision_parts(ecs* world, const collision_terrain* terrain, coll
             if (fabsf(float3_dot(n, up)) > 0.7f) {
                 continue;   // floors and ceilings are the body box's
             }
-            const float3 side = physics3_flatten(float3_scale(n, float3_dot(result.correction, n)), up);
+            // its own push, not the whole correction along it: a push out can leave it touching the same face, found
+            //  again, and each counting the whole pushed it back that many times (tst terrain_hole)
+            const float3 side = physics3_flatten(float3_scale(n, result.depths[k]), up);
             push = float3_add(push, side);
             if (*count < collision_contacts_max) {
                 normals[(*count)++] = n;
@@ -694,6 +698,7 @@ static void collision_dynamic_bodies(ecs* world, entity e, obb* body, const floa
             const float3 push = float3_scale(normal, depth + 0.0001f);
             if (result->count < collision_contacts_max) {
                 result->normals[result->count] = normal;
+                result->depths[result->count] = depth;
                 result->dynamic |= 1 << result->count;
                 result->count++;
             }

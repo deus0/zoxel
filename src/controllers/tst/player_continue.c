@@ -217,6 +217,17 @@ void zox_tst_player_continue_setup() {
     disable_npcs = 1;
 }
 
+// player_save_lost: its first save never recovers (its disk gone): after its give up time the realm goes, the
+//  player's told, its journal as it last saved (its bytes unchanged), the menu reached
+byte zox_tst_pcon_lost = 0, zox_tst_pcon_lost_told = 0;
+long zox_tst_pcon_lost_bytes = 0;
+
+void zox_tst_player_save_lost_setup() {
+    zox_tst_player_continue_setup();
+    zox_tst_pcon_lost = 1;
+    character_journal_give_up_time = 3;
+}
+
 // player_continue_npcs: the same with the realm's npcs about (they spawn, walk, fight): its continue's the same
 void zox_tst_player_continue_npcs_setup() {
     zox_tst_load_games_setup();
@@ -303,6 +314,8 @@ byte zox_tst_player_continue_ready(ecs* world) {
                 char* path = character_journal_path(world, player);
                 FileLink* file = zox_getm(character, FileLink);
                 zox_tst_pcon_stream = file->value;
+                fflush(zox_tst_pcon_stream);
+                zox_tst_pcon_lost_bytes = zox_tst_pcon_journal_bytes(world);
                 file->value = fopen(path, "rb");
                 free(path);
             }
@@ -321,6 +334,22 @@ byte zox_tst_player_continue_ready(ecs* world) {
                 zox_tst_pcon_time = zox_current_time;
                 zox_tst_check(zox_valid(zox_get_child_by_id(world, zox_get_link(world, player, CanvasLink),
                     zox_id(Toast))), "the player wasn't told its character didn't save (a toast)");
+            }
+            if (zox_tst_pcon_lost && zox_tst_pcon_failed_kept == 1) {
+                // it never recovers: given up, its realm goes, the player's told (a toast as it's let go)
+                if (!zox_alive(zox_tst_pcon_character) && !zox_tst_pcon_lost_told) {
+                    zox_tst_pcon_lost_told = 1 + zox_valid(zox_get_child_by_id(world,
+                        zox_get_link(world, player, CanvasLink), zox_id(Toast)));
+                }
+                if (zox_alive(zox_tst_pcon_character) || zox_getv(player, PlayerState) != zox_player_state_main_menu) {
+                    zox_tst_waiting = "its save given up, the main menu";
+                    return 0;
+                }
+                if (zox_tst_pcon_stream) {
+                    fclose(zox_tst_pcon_stream);
+                    zox_tst_pcon_stream = NULL;
+                }
+                return 1;
             }
             if (zox_tst_pcon_failed_kept == 1 && zox_current_time - zox_tst_pcon_time >= 1) {
                 // a second of retries, its realm waiting: the fault clears
@@ -406,6 +435,15 @@ byte zox_tst_player_continue_ready(ecs* world) {
 }
 
 void zox_tst_player_continue_check(ecs* world) {
+    if (zox_tst_pcon_lost) {
+        const long bytes = zox_tst_pcon_journal_bytes(world);
+        zox_tst_check(zox_tst_pcon_failed_kept, "its save didn't fail");
+        zox_tst_check(!zox_alive(zox_tst_pcon_character), "its save never gave up: its realm can't go");
+        zox_tst_check(bytes == zox_tst_pcon_lost_bytes, "its journal is [%li] bytes, it last saved [%li]", bytes,
+            zox_tst_pcon_lost_bytes);
+        zox_tst_check(zox_tst_pcon_lost_told == 2, "the player wasn't told its save was given up (a toast)");
+        return;
+    }
     const entity character = zox_get_link(world, zox_players[0], CharacterLink);
     zox_tst_check(zox_valid(character), "no continued character");
     if (!zox_valid(character)) {

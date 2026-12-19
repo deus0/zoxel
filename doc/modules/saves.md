@@ -147,7 +147,12 @@ Gameplay modules declare what persists, Saves writes it:
 one when its whole number changes), an item on its `QuantityDirty`, a quest on its `DataDirty` (stats, items,
 quests eve).
 - A failed save keeps the character and retries each save phase; its realm waits (games/sys/state.c) while a
-  journal in it is open.
+  journal in it is open. One that still fails after `character_journal_give_up_time` (30 s, a disk gone) is let
+  go: the player's told ("Your character couldn't save, its last save is kept"), its journal on disk as it last
+  saved, its realm goes. tst player_save_lost.
+- A key is a contract: an ore's (`ore_<n>`) is its index, the same index its seed comes from (`seed_of`), so a
+  key and its look move together. Renaming a key is a migration: a journal naming the old one finds it only by
+  its former display name (save_tree_lookup_former).
 - tst: player_continue (play, leave to the menu, continue 3 times: the same ID, place, bed, stats and their maxes,
   currency, slots, worn gear; its first save fails, the player's told, it recovers; a spare piece of gear without
   a slot taken off, its bonus with it; idle writes nothing), player_continue_npcs (the same with npcs about),

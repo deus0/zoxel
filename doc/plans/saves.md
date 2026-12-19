@@ -161,9 +161,9 @@ and custom codecs remain proposals.
    has no batch limit; growable arrays, no fixed entity arrays; ore things keyed by rank, older journals found by
    name; the transform's hash gone (a dead band); a generator's seed its own (seed_of, blocks.txt versioned);
    a realm's items collected as many as it has. tst journal_failed, player_continue_npcs, save_tree_former_name,
-   save_identify_batch, block_table_older, maths_seed_of. Left: a save that never recovers holds its realm until the game closes, and a realm
-   definition's key renamed still breaks saves naming it (its former name finds it only while its ZoxName is
-   the old key). pipeline_syncs allows 14 merges for saves' immediate steps (current.md: the phase audit).
+   save_identify_batch, block_table_older, maths_seed_of. A save that never recovers is let go after 30 s, the player told
+   (player_save_lost). Left: a realm definition's key renamed in code needs its former display name to be found
+   (keys are contracts, doc/modules/saves.md). pipeline_syncs allows 14 merges for saves' immediate steps (current.md: the phase audit).
 2. Npcs: `Saver` on villagers, individual NPC logs, the despawn flush, `SaveTransform` on monsters. tst: villager_save (give an
    item, walk away until it despawns, come back, it has it).
 3. `SimulationLod` in core, `SaveLod` on components.

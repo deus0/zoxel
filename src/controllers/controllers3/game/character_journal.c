@@ -31,6 +31,22 @@ long character_journal_bytes(const char* path) {
 const char* character_journal_failed_text = "Your character didn't load, its journal is kept";
 const char* character_journal_retry_text = "Your character didn't save, trying again";
 const char* character_journal_saved_text = "Your character saved";
+const char* character_journal_lost_text = "Your character couldn't save, its last save is kept";
+// a save that keeps failing (a disk gone) gives up after this long: its realm can go, its journal keeps its last good
+//  state, the player's told (tst player_save_lost shortens it)
+double character_journal_give_up_time = 30;
+
+// a character whose save kept failing: its unsaved changes are let go, its journal (on disk) as it last saved
+void character_journal_give_up(ecs* world, entity character) {
+    if (!zox_alive(character) || !zox_has(character, CharacterJournalFailed)) {
+        return;     // it saved
+    }
+    const entity player = zox_get_link(world, character, PlayerLink);
+    zox_loge("the character [%s] couldn't save in [%.0f] seconds, its last save is kept", zox_get_name(character),
+        character_journal_give_up_time);
+    spawn_toast(world, zox_get_link(world, player, CanvasLink), character_journal_lost_text);
+    zox_delete(character);      // its file closed, unflushed: its journal's last frame its last good save
+}
 
 // back at the menu (huds/eve/end.c spawns it 2 seconds after the end), it says why
 void character_journal_failed_toast(ecs* world, entity player) {
@@ -115,6 +131,7 @@ static void character_journal_unload(ecs* world) {
                 zox_loge("the character [%s] failed to save, it's kept and tried again", zox_get_name(e));
                 zox_add(e, CharacterJournalFailed);
                 spawn_toast(world, zox_get_link(world, player, CanvasLink), character_journal_retry_text);
+                delay_event(world, &character_journal_give_up, e, character_journal_give_up_time);
             }
             continue;
         }

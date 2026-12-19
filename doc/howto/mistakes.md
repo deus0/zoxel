@@ -32,6 +32,11 @@ One review found these in a day's work; each makes a second way of doing somethi
 - **Sentinel values.** A colour's alpha 0 meaning "not set": use a link or a tag for "has one".
 - **C tables of picks where entities fit.** Data that names entities (a theme colour per ui part) is entities and
   links, so a change follows by relinking.
+- **One game's content in an engine module.** Every block's design (anvil, crate, bed, door: shapes, palettes) was
+  written in the models module (`src/models/ins/block_graphs.c`). The line is reuse, not kind: what any game could
+  use stays in the engine (graph helpers, node kinds, ui and hud elements, menus every game shares); what one game
+  chose to make with it (its blocks, items, looks) is data in that game (`gam/zoxel/`). Older code doesn't all follow
+  it yet; move a piece when you're working in it.
 - **Fixed arrays where the ecs holds it.** A model run kept its own values in `values[4]`, a fifth dropped silently,
   beside the nodes module's process variables (`node_variable_write`) that already do it: data the graph decides is
   entities and links, in the module that owns it.

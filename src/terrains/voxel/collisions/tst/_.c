@@ -4,14 +4,16 @@
 //  - terrain_tipping: turned bodies tip, settle on a face, a Balanced one stands (tipping.c)
 //  - terrain_ledges: a body as big as a character gets into gaps 2 blocks tall, up a step and off their middle (ledges.c)
 //  - terrain_stairs: a body as big as a character walks up stairs (zox_block_stairs), not up a solid step (stairs.c)
+//  - terrain_hole: a body in a hole a block wide, a part sticking out of its box, walks to its side and jumps out (hole.c)
 //  - run: bash bsh/tst.sh terrain_collisions (or _10fps, _30fps, _up, _x, _z), terrain_low_lod,
-//      terrain_ledges (or _10fps, _30fps, _x), terrain_stairs (or _10fps, _30fps, _x)
+//      terrain_ledges (or _10fps, _30fps, _x), terrain_stairs (or _10fps, _30fps, _x), terrain_hole
 #include "frame.c"
 #include "collisions.c"
 #include "low_lod.c"
 #include "ledges.c"
 #include "stairs.c"
 #include "tipping.c"
+#include "hole.c"
 
 void zox_tsts_terrain_collisions() {
     zox_tsts_terrain_low_lod();
@@ -29,4 +31,5 @@ void zox_tsts_terrain_collisions() {
     zox_tst_add_physics("terrain_stairs", zox_tst_terrain_stairs_ready, zox_tst_terrain_stairs_check, 40);
     zox_tst_add("terrain_stairs_x", zox_tst_terrain_stairs_ready, zox_tst_terrain_stairs_check, 40);
     zox_tst_set_setup("terrain_stairs_x", zox_tst_tc_frame_x_setup, 0);
+    zox_tst_add("terrain_hole", zox_tst_terrain_hole_ready, zox_tst_terrain_hole_check, 40);
 }
