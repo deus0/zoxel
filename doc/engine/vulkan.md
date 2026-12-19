@@ -9,7 +9,7 @@ The renderer's ~130 `zox_gpu_*` calls (gl style: bind a program, a buffer, set a
 vulkan. Render systems don't change: `src/graphics/vulkan` keeps the state they set and turns it into vulkan work.
 Everything the opengl build draws, it draws: terrain, models, instances, skeletons, sky, particles, lines, ui, text,
 render textures (post processing, lids, tint), and compute (gpu meshing). The backends' screenshots match
-(`bsh/compare_backends.sh`). At far 32 it's +37% fps over gl on a 780M, at far 8 5% behind.
+(`bsh/tools/compare_backends.sh`). At far 32 it's +37% fps over gl on a 780M, at far 8 5% behind.
 
 ## Building and running
 
@@ -17,7 +17,7 @@ render textures (post processing, lids, tint), and compute (gpu meshing). The ba
 bash bsh/build.sh zoxel --vulkan --release --out zoxel_vulkan        # bin/zoxel_vulkan/zoxel_vulkan.bin
 bash bsh/android/build.sh zoxel --vulkan --debug --logs --install          # android 7 (api 24) up, --xr too (XR_KHR_vulkan_enable2)
 bash bsh/tst.sh <test> --vulkan [--gpu | --visible]                  # tst/bin/tst_vulkan, lavapipe by default
-bash bsh/compare_backends.sh                                         # every material on both backends, real gpu
+bash bsh/tools/compare_backends.sh                                         # every material on both backends, real gpu
 ```
 
 - Needs `vulkan-headers` and shaderc to build; lavapipe (`vulkan-swrast`) for software tests,

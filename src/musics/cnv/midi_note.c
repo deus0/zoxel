@@ -1,7 +1,7 @@
 #ifndef zoxm_musics_midi_note
 #define zoxm_musics_midi_note
 #define MAX_NOTES 128
-// music .zox: a uint32 note count, then the notes (written by the midi converter, bsh/convert.sh --music)
+// music .zox: a uint32 note count, then the notes (written by the midi converter, bsh/tools/convert.sh --music)
 #include <stdint.h>
 // the converter builds on its own (without the engine)
 #ifndef zox_logv

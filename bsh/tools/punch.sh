@@ -2,9 +2,9 @@
 # Looks at the punch animation from 4 angles (tst punch_views): builds, runs it with your settings (i.e. Block Res 5),
 #   saves tst/punch_views/punch.gif (the punch skill's speed), punch_slow.gif (2s), and tst/punch_views.png (the slow
 #   punch's frames in a grid)
-#   bash bsh/punch.sh              your settings (~/.config/zoxel/settings.cfg)
-#   bash bsh/punch.sh --nobuild    (and any other bsh/tst.sh arguments)
-#   zox_tst_gif_fps=30 bash bsh/punch.sh    frames a second (20 by default)
+#   bash bsh/tools/punch.sh              your settings (~/.config/zoxel/settings.cfg)
+#   bash bsh/tools/punch.sh --nobuild    (and any other bsh/tst.sh arguments)
+#   zox_tst_gif_fps=30 bash bsh/tools/punch.sh    frames a second (20 by default)
 set -uo pipefail
 settings="${zox_tst_settings-$HOME/.config/zoxel/settings.cfg}"
 [[ -n "${settings}" && ! -f "${settings}" ]] && settings=""

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Compares the opengl and vulkan builds' screenshots, test by test (a material or view each), on the real gpu
-#   bash bsh/compare_backends.sh                  the default tests, real gpu (--gpu: lavapipe hid radv's bugs)
-#   bash bsh/compare_backends.sh --soft           software rendering (llvmpipe and lavapipe)
-#   bash bsh/compare_backends.sh sky_clouds ...   only these tests
+#   bash bsh/tools/compare_backends.sh                  the default tests, real gpu (--gpu: lavapipe hid radv's bugs)
+#   bash bsh/tools/compare_backends.sh --soft           software rendering (llvmpipe and lavapipe)
+#   bash bsh/tools/compare_backends.sh sky_clouds ...   only these tests
 #   --nobuild: the builds as they are (bin/tst_compare_gl, bin/tst_compare_vulkan)
 # Each test runs once a backend (zox_tst_seed 666), into tst/compare/<backend>/; every screenshot it saves is
 # compared with imagemagick:
@@ -11,7 +11,7 @@
 #     (the vulkan sky's undefined alpha on radv, 2026-11-20)
 # Prints a markdown table (for doc/metrics.md), exit 1 when a diff is over 0.08 or a noise ratio over 1.5
 set -uo pipefail
-cd "$(dirname "$0")/.." || exit 2
+cd "$(dirname "$0")/../.." || exit 2
 tests=()
 mode=(--gpu)
 build=1

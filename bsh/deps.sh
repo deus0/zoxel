@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# apt packages for ubuntu builds, one per line, shared by bsh/docker.sh and .github/workflows/build.yml
+# apt packages for ubuntu builds, one per line, shared by bsh/devops/docker.sh and .github/workflows/build.yml
 #   bash bsh/deps.sh            linux x64
 #   bash bsh/deps.sh --windows  adds mingw for windows cross builds, zstd for msys2 packages (windows vulkan)
 #   bash bsh/deps.sh --android  adds jdk 17 for gradle (bsh/android/prepare.sh gets the sdk, ndk and gradle)
 #   bash bsh/deps.sh --vulkan   adds vulkan's loader and shaderc (build.sh --vulkan)
-#   bash bsh/deps.sh --web      adds python, git and xz for emscripten's sdk (bsh/web.sh), venv for bsh/web_tst.sh
+#   bash bsh/deps.sh --web      adds python, git and xz for emscripten's sdk (bsh/devops/web.sh), venv for bsh/tests/web_tst.sh
 #   bash bsh/deps.sh --tests    adds mesa's software rendering (llvmpipe egl and gles, lavapipe) and procps, for bsh/tst.sh
 
-# build tools, curl/unzip/patch for bsh/flecs.sh and bsh/devops/libs-download.sh
+# build tools, curl/unzip/patch for bsh/devops/flecs.sh and bsh/devops/libs-download.sh
 packages=(build-essential cmake zip unzip curl patch pkg-config)
 # opengl
 packages+=(libgl1-mesa-dev)

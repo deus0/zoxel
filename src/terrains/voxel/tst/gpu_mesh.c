@@ -142,7 +142,7 @@ void zox_tst_gpu_terrain_check(ecs* world) {
 // # terrain_meshing_view
 
 // tst: terrain_meshing_view, the manual fixture's terrain from 4 fixed views, no hud, no player: the same shot with
-//  cpu meshing and with --gpu_meshing (bash bsh/compare_meshing.sh compares them), tst/terrain_meshing_view.bmp
+//  cpu meshing and with --gpu_meshing (bash bsh/tools/compare_meshing.sh compares them), tst/terrain_meshing_view.bmp
 //  - waits till every chunk mesh is built and lit for 3 frames, then the shot
 //  - terrain_meshing_underside uses two low free-roam views, exposing internal faces the top-down shots miss;
 //    terrain_meshing_depth5 uses those views with 32³ terrain chunks

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-zox_tst_settings= zox_tst_seed="${zox_tst_seed:-666}" bash bsh/body.sh "$@"
+zox_tst_settings= zox_tst_seed="${zox_tst_seed:-666}" bash bsh/tools/body.sh "$@"
 code=$?
 if [[ -f tst/body_views/body_views.bmp && -f tst/body_views/parts_actual.bmp ]]; then
     magick tst/body_views/body_views.png -crop 230x230+0+0 +repage -resize 460x460 tst/body_views/body_front.png

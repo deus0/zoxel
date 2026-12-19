@@ -104,7 +104,7 @@ package: flecs
 
 package-windows: flecs
 	@ echo "> Building + Packaging [$(GAME)]"
-	@ bash bsh/windows.sh $(GAME) opengl sdl windows --release --package
+	@ bash bsh/devops/windows.sh $(GAME) opengl sdl windows --release --package
 
 build: flecs $(target_release)
 
@@ -122,11 +122,11 @@ clean:
 
 # converts raw/ assets (fonts, music) into res/ data, kept out of game builds
 convert:
-	@ bash bsh/convert.sh --all
+	@ bash bsh/tools/convert.sh --all
 
 # installs flecs source directly
 flecs:
-	bash bsh/flecs.sh
+	bash bsh/devops/flecs.sh
 
 # Dev
 

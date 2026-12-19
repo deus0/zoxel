@@ -38,7 +38,7 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
 - Cost: an octree walk a lookup made it 31-36ms a body; the parts are flattened to a grid at the mesh's depth once
   (`bone_parts_fill`), 6.4ms at worst (the box weights were 12ms), 0.15ms a frame on average.
 - Box weights (`bone_vertex_score`) are gone. `BoneSize` stays for the head camera and the debug boxes.
-- Holes as parts move apart (2026-11-16, tst `body_poses`, `bash bsh/poses.sh`): the body is one vox, so the faces
+- Holes as parts move apart (2026-11-16, tst `body_poses`, `bash bsh/tools/poses.sh`): the body is one vox, so the faces
   where two parts only touch (an arm against the chest, the shirt's hem on the thighs) were culled; moved apart, the
   skin was open there (an arm raised opened the chest's side). Skeleton meshes now keep a face between voxels whose
   bones aren't the same, parent or child (`vox_mesh_parts`, chunks3/sys/build_colored.c, both the grid and the octree
@@ -48,7 +48,7 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
   (rounding each order apart left hairline cracks bent 90 degrees). The test checks every edge of the rest mesh is
   closed per joined piece (242 open before), no joint corner parts in 12 poses, and saves the poses' screenshots.
 - Clothes' parts and no double faces (2026-11-18, the user's play test: skinning very deformed). The painted view
-  (tst `body_weights`, `bash bsh/poses.sh --weights`, the Paint Weights setting: bone.vert colours each vertex by its
+  (tst `body_weights`, `bash bsh/tools/poses.sh --weights`, the Paint Weights setting: bone.vert colours each vertex by its
   bones) showed sleeves split diagonally between shoulder and bicep, a thigh's part up the shorts into the shirt: a
   clothes voxel past the body took the first part found within 3 voxels, in loop order, and one resolved counted for
   the next, so parts crawled along the clothes. Now `combine_parts_resolve` floods out from the body a layer at a

@@ -42,7 +42,7 @@ instances and a spawn system, each a small example with the real macros.
 Do this once, to fetch and patch Flecs into `inc/flecs`:
 
 ```bash
-bash bsh/flecs.sh
+bash bsh/devops/flecs.sh
 ```
 
 Then:
@@ -66,14 +66,14 @@ The engine builds for these, all from the same code:
 
 | Platform | Arch | Rendering | Build |
 |---|---|---|---|
-| Linux (and SteamOS) | x64, arm | OpenGL, Vulkan | `bash bsh/build.sh` (dev, `--release`, `--opengl`), release zips with `bash bsh/docker.sh --release` |
-| Windows | x64 | OpenGL, Vulkan | `bash bsh/windows.sh` (`--release`) in git bash (installs gcc with winget if it's missing) |
+| Linux (and SteamOS) | x64, arm | OpenGL, Vulkan | `bash bsh/build.sh` (dev, `--release`, `--opengl`), release zips with `bash bsh/devops/docker.sh --release` |
+| Windows | x64 | OpenGL, Vulkan | `bash bsh/devops/windows.sh` (`--release`) in git bash (installs gcc with winget if it's missing) |
 | Android | arm | OpenGL ES, Vulkan | `bash bsh/android/build.sh zoxel --release --signed` (`--vulkan`), see [Android](android.md) |
 | Android XR (OpenXR) | arm | OpenGL ES, Vulkan | `bash bsh/android/build.sh zoxel --release --signed --xr` |
-| Web (emscripten) | wasm | WebGL 2 | `bash bsh/web.sh zoxel --release` |
+| Web (emscripten) | wasm | WebGL 2 | `bash bsh/devops/web.sh zoxel --release` |
 
 - Windows headers define macros with common names (`far`, `near`, `min`, `max`): don't use them as identifiers,
-  or the Windows build breaks while Linux is fine. Build with `bsh/windows.sh` when you touch shared code.
+  or the Windows build breaks while Linux is fine. Build with `bsh/devops/windows.sh` when you touch shared code.
 - `long` is 32 bits on Windows (64 on Linux): use `ulong` and `lint` (64 bits everywhere) or `uint64_t`, never
   `long` for ids, keys, times or seeds, and print them with `%llu` / `%lld` and a cast.
 - Platform code sits behind `#ifdef` (`zox_windows`, `zox_linux`, `zox_android`, `zox_web`, `zox_xr`), so keep it out of
@@ -463,7 +463,7 @@ The loop:
 - [Tools](../engine/tools.md): scripts that look into the game (world generation's maps as images), bsh/tools
 - [Systems](../engine/systems.md): the phases in a frame, kinds of systems, budgets, profiling
 - [Thread Safety](../engine/thread_safety.md): workers, merges (sync points), octree phases and locks, `tst pipeline_syncs`
-- [Flecs Patches](../engine/flecs_patches.md): our fixes to flecs (bsh/flecs_fix.sh), why, repros, for upstream PRs
+- [Flecs Patches](../engine/flecs_patches.md): our fixes to flecs (bsh/devops/flecs_fix.sh), why, repros, for upstream PRs
 - [Spawning](../engine/spawning.md): how entities are made, what it costs, keeping it cheap
 - [Engine](../engine/_.md) and [Tech](../modules/_.md): the indexes of every engine and module doc
 - [Vulkan](../engine/vulkan.md): the vulkan backend, how it works and how to test it

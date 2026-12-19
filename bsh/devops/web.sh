@@ -2,18 +2,18 @@
 set -euo pipefail
 
 # Debug
-#   bash bsh/web.sh zoxel
+#   bash bsh/devops/web.sh zoxel
 #
 # Release
-#   bash bsh/web.sh zoxel --release
+#   bash bsh/devops/web.sh zoxel --release
 #
 # Release with logs (the page's console, F12)
-#   bash bsh/web.sh zoxel --release --logs
+#   bash bsh/devops/web.sh zoxel --release --logs
 #
-# Tests: a release build with the tests and logs, in bin/<game>_web_tst (bsh/web_tst.sh runs them in a browser)
-#   bash bsh/web.sh zoxel --release --tests
+# Tests: a release build with the tests and logs, in bin/<game>_web_tst (bsh/tests/web_tst.sh runs them in a browser)
+#   bash bsh/devops/web.sh zoxel --release --tests
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 date_str="$(date +%Y_%m_%d)"
 game_name="${1:-zoxel}"
 profile="debug"
@@ -55,9 +55,9 @@ if ! command -v git >/dev/null 2>&1; then
     exit 1
 fi
 
-# python: emsdk and emcc need it. a windows host finds or installs a real one (bsh/deps_windows.sh), only here, the
+# python: emsdk and emcc need it. a windows host finds or installs a real one (bsh/devops/deps_windows.sh), only here, the
 #  other builds don't need it
-source "${root}/bsh/deps_windows.sh"
+source "${root}/bsh/devops/deps_windows.sh"
 if is_windows_host; then
     install_windows_python
 elif ! command -v python3 >/dev/null 2>&1; then

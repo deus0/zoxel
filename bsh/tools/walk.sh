@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Looks at the walk from 4 angles (tst walk_views): builds, runs it with your settings (i.e. Block Res 5),
 #   saves tst/walk_views/walk.gif and tst/walk_views.png (its frames in a grid)
-#   bash bsh/walk.sh              your settings (~/.config/zoxel/settings.cfg)
-#   bash bsh/walk.sh --nobuild    (and any other bsh/tst.sh arguments, i.e. --bones)
-#   zox_tst_gif_fps=30 bash bsh/walk.sh    frames a second (20 by default)
+#   bash bsh/tools/walk.sh              your settings (~/.config/zoxel/settings.cfg)
+#   bash bsh/tools/walk.sh --nobuild    (and any other bsh/tst.sh arguments, i.e. --bones)
+#   zox_tst_gif_fps=30 bash bsh/tools/walk.sh    frames a second (20 by default)
 set -uo pipefail
 settings="${zox_tst_settings-$HOME/.config/zoxel/settings.cfg}"
 [[ -n "${settings}" && ! -f "${settings}" ]] && settings=""

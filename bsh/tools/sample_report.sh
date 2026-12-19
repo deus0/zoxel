@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Summarises a ZOX_SAMPLE file (src/_/flecs/fun/sampler.c): where slow frames spend their time
 #   ZOX_SAMPLE=/tmp/samples.txt ./zoxel.bin --tst perf_fly ...
-#   bash bsh/sample_report.sh /tmp/samples.txt bin/zoxel_linux_x64_opengl_sdl/zoxel.bin [min_samples_a_frame=15]
+#   bash bsh/tools/sample_report.sh /tmp/samples.txt bin/zoxel_linux_x64_opengl_sdl/zoxel.bin [min_samples_a_frame=15]
 #   - a sample is 2ms, so frames with min_samples or more are the slow ones (15 = 30ms)
 #   - inclusive: % of slow frame samples a function is anywhere in the stack, leaf: % where it's running
 #   - needs only bash, nm, sort and awk

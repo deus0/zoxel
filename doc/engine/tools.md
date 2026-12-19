@@ -284,13 +284,13 @@ These look at the game through the test harness (they run a `*_views` test): [ne
 
 | Script | Runs | Saves |
 |---|---|---|
-| `bsh/body.sh` | tst body_views | the player's character from 4 sides |
-| `bsh/poses.sh`, `bsh/ik_poses.sh` | tst body_poses, ik_poses | its poses, for holes in its skin |
-| `bsh/walk.sh`, `bsh/punch.sh` | tst walk_views, punch_views | the walk and the punch as gifs |
-| `bsh/model.sh` | tst model_views | a realm model from 4 sides |
-| `bsh/gpu_lights.sh`, `bsh/gpu_mesh.sh` | tst gpu_light_views, gpu_mesh_views | gpu meshing's views |
-| `bsh/compare_backends.sh`, `bsh/compare_meshing.sh` | screenshot tests on both | how alike opengl and vulkan, cpu and gpu meshing draw |
-| `bsh/sample_report.sh` | (a ZOX_SAMPLE file) | where slow frames go |
+| `bsh/tools/body.sh` | tst body_views | the player's character from 4 sides |
+| `bsh/tools/poses.sh`, `bsh/tools/ik_poses.sh` | tst body_poses, ik_poses | its poses, for holes in its skin |
+| `bsh/tools/walk.sh`, `bsh/tools/punch.sh` | tst walk_views, punch_views | the walk and the punch as gifs |
+| `bsh/tools/model.sh` | tst model_views | a realm model from 4 sides |
+| `bsh/tools/gpu_lights.sh`, `bsh/tools/gpu_mesh.sh` | tst gpu_light_views, gpu_mesh_views | gpu meshing's views |
+| `bsh/tools/compare_backends.sh`, `bsh/tools/compare_meshing.sh` | screenshot tests on both | how alike opengl and vulkan, cpu and gpu meshing draw |
+| `bsh/tools/sample_report.sh` | (a ZOX_SAMPLE file) | where slow frames go |
 | `bsh/stats/code.sh` | (src) | each module's size |
 | `bsh/stats/module.sh` | `_`, `rendering`, `collections` | one module's files, lines, functions, macros, ECS declarations and manual externs |
 | `bsh/stats/zox.sh` | none | the whole C/H codebase, with per-module rows and totals |

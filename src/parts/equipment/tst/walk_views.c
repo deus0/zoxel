@@ -1,6 +1,6 @@
 #ifndef zox_module_universe
 // tst: walk_views, the walk as a gif from 4 angles, to look at its gait (bones/sys/arm_control.c, arm_swing.c)
-//  - bash bsh/walk.sh (your settings), then look at tst/walk_views/walk.gif, or walk.png (its frames in a grid)
+//  - bash bsh/tools/walk.sh (your settings), then look at tst/walk_views/walk.gif, or walk.png (its frames in a grid)
 //  - the body_views setup (a character of the player's kind in the void), walking ahead (+z) at the player's walk
 //      speed (zox_tst_walk_views_speed), held at its height (no ground), the 4 cameras following it: the right side, ahead, ahead
 //      and right above, behind

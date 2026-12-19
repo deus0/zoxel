@@ -1,12 +1,12 @@
 # Flecs Patches
 
-flecs.c is patched by bsh/flecs_fix.sh after downloading, each patch has a ZOXEL PATCH marker in flecs.c, keep this file in sync, aim to upstream them.
+flecs.c is patched by bsh/devops/flecs_fix.sh after downloading, each patch has a ZOXEL PATCH marker in flecs.c, keep this file in sync, aim to upstream them.
 
 ## How to (re)apply
 
-- bash bsh/flecs_fix.sh (needs only patch), applies bsh/flecs_patches/*.patch in order, skips ones already in
+- bash bsh/devops/flecs_fix.sh (needs only patch), applies bsh/flecs_patches/*.patch in order, skips ones already in
 - each patch is a diff against a clean flecs.c v4.2.0, the same diff an upstream PR needs
-- a new fix: edit inc/flecs/flecs.c, diff -u a clean copy (bash bsh/flecs.sh downloads one) against it into the
+- a new fix: edit inc/flecs/flecs.c, diff -u a clean copy (bash bsh/devops/flecs.sh downloads one) against it into the
   next numbered .patch, and add its section below
 - when updating flecs: reapply, if a patch fails to match, check whether upstream fixed it
 
@@ -107,5 +107,5 @@ flecs.c is patched by bsh/flecs_fix.sh after downloading, each patch has a ZOXEL
 
 - A minimal repro in plain flecs C (no zoxel macros), against flecs master, ideally as a flecs test
 - The failing assert, crash, or timings before and after
-- The fix as a diff against flecs master (bsh/flecs_fix.sh's perl and python edits show what changed)
+- The fix as a diff against flecs master (bsh/devops/flecs_fix.sh's perl and python edits show what changed)
 - Once reported, put the issue or PR link in its Upstream line, and remove the patch when a flecs release has it

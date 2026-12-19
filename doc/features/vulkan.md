@@ -34,7 +34,7 @@ the backend under it changes. Code: [src/graphics/vulkan](../../src/graphics/vul
    Context loss (android): `gpu_restore` and `gpu_restore_game` pass on vulkan (2026-11-20).
 5. **Compute** (done): compute programs, storage buffers, dispatch in gl's order (mid frame its pass paused round it),
    the face count read back (waits), indirect draws from compute's buffers (`compute.c`). gpu_mesh, gpu_mesh_views,
-   gpu_mesh_lights and gpu_light_views pass; the views match gl (bsh/compare_backends.sh).
+   gpu_mesh_lights and gpu_light_views pass; the views match gl (bsh/tools/compare_backends.sh).
 
 ## Gl and vulkan differences, and how each is met
 

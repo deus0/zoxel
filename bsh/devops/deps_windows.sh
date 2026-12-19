@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # windows host (git bash / msys): finds or installs the toolchain, then puts it on the PATH
-#   source bsh/deps_windows.sh     what build.sh does on a windows host (and web.sh, for python)
-#   bash bsh/deps_windows.sh       just install
+#   source bsh/devops/deps_windows.sh     what build.sh does on a windows host (and web.sh, for python)
+#   bash bsh/devops/deps_windows.sh       just install
 # winlibs (winget) is gcc with posix threads (build.sh links winpthread), and it brings cmake, ninja and make
 #   for bsh/devops/libs-compile.sh, so one package covers the whole build
 
 winlibs_id="BrechtSanders.WinLibs.POSIX.UCRT"
 
-source "$(dirname "${BASH_SOURCE[0]}")/devops/host.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/host.sh"
 
 # winget unzips winlibs into its packages folder: mingw64/bin holds gcc, cmake and ninja
 find_winlibs_bin() {
@@ -56,7 +56,7 @@ install_windows_deps() {
     echo "+ Windows toolchain [$(command -v x86_64-w64-mingw32-gcc)]"
 }
 
-# python for emscripten (bsh/web.sh): emsdk and emcc are python scripts, they use EMSDK_PYTHON when it's set
+# python for emscripten (bsh/devops/web.sh): emsdk and emcc are python scripts, they use EMSDK_PYTHON when it's set
 #   windows' python3 on the PATH is often the store's stub (WindowsApps), which opens the store instead of running,
 #   so a real one is found in the user's programs, or installed there with winget (user scope, no admin)
 python_id="Python.Python.3.12"

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Runs the perf tests (zox_tst_set_perf) and reports their numbers (zox_tst_perf), each against the last report's
-#   bash bsh/perf.sh                          every perf test (bsh/tst.sh's debug build), prints the report
-#   bash bsh/perf.sh perf_wfc perf_meshing    only these
-#   bash bsh/perf.sh --save                   also adds it to doc/stats/perf.md, a section for this commit (newest
+#   bash bsh/tests/perf.sh                          every perf test (bsh/tst.sh's debug build), prints the report
+#   bash bsh/tests/perf.sh perf_wfc perf_meshing    only these
+#   bash bsh/tests/perf.sh --save                   also adds it to doc/stats/perf.md, a section for this commit (newest
 #                                             first): commit it with the change it measures, git keeps the history
 #   other arguments go to bsh/tst.sh (--nobuild, --release, --gpu)
 # A number is lower is better; a change past 10% is flagged (!! slower, ++ faster). Run on the same machine and build
 #   to compare: the section names both.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 save=0
 tests=()
 args=()
@@ -63,7 +63,7 @@ table="$(printf '%s\n' "${section}" "" "| test | what | value | last | change |"
 echo "${table}"
 if [[ ${save} == 1 ]]; then
     if [[ ! -f "${report}" ]]; then
-        printf '%s\n' "# Perf reports" "" "bsh/perf.sh --save: the perf tests' numbers (zox_tst_perf) a commit, newest first," \
+        printf '%s\n' "# Perf reports" "" "bsh/tests/perf.sh --save: the perf tests' numbers (zox_tst_perf) a commit, newest first," \
             "each against the one before (lower is better). Compare runs of the same build on the same machine." "" > "${report}"
     fi
     awk -v table="${table}" '!done && /^## / { print table; print ""; done = 1 } { print } END { if (!done) print table }' \

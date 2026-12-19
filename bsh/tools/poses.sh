@@ -2,10 +2,10 @@
 # Looks at the player's character in poses (arms forward, up, out, a stride, sitting...) for holes in its skin:
 #   builds, runs tst body_poses with your settings (i.e. Block Res 5), saves tst/body_poses.png
 #   (a row a pose: +z, +x, -z, above views; holes, the background showing inside the body, painted magenta)
-#   bash bsh/poses.sh              your settings (~/.config/zoxel/settings.cfg)
-#   bash bsh/poses.sh --nobuild    (and any other bsh/tst.sh arguments, i.e. --1080p for a bigger image)
-#   zox_tst_settings= bash bsh/poses.sh    the tests' default settings (Block Res 4)
-#   bash bsh/poses.sh --weights    the skin painted by bone instead (tst body_weights), saves tst/body_weights.png
+#   bash bsh/tools/poses.sh              your settings (~/.config/zoxel/settings.cfg)
+#   bash bsh/tools/poses.sh --nobuild    (and any other bsh/tst.sh arguments, i.e. --1080p for a bigger image)
+#   zox_tst_settings= bash bsh/tools/poses.sh    the tests' default settings (Block Res 4)
+#   bash bsh/tools/poses.sh --weights    the skin painted by bone instead (tst body_weights), saves tst/body_weights.png
 set -uo pipefail
 name=body_poses
 args=()

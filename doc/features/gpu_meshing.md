@@ -88,7 +88,7 @@ A setting, `zox_chunks3_gpu_meshing`: on with vulkan, off with opengl (slower to
   meshes on the main thread after the solid things and sky, sorted far to near, blended and without culling, binding
   each liquid's own texture. The pre-count includes lowered liquid steps, and wholly hidden voxels emit no steps on
   either mesher.
-- `bash bsh/compare_meshing.sh` (`--soft`, `--vulkan`): `terrain_meshing_view` (4 fixed views of a world's terrain,
+- `bash bsh/tools/compare_meshing.sh` (`--soft`, `--vulkan`): `terrain_meshing_view` (4 fixed views of a world's terrain,
   no hud) with cpu meshing and with `--gpu_meshing`, a diff and a diff image (2026-11-20: 0.058 gl, 0.071 vulkan on
   the 780M, under 0.08; the same blocks, textures and light).
 - Not yet: shrinking.
@@ -106,7 +106,7 @@ A setting, `zox_chunks3_gpu_meshing`: on with vulkan, off with opengl (slower to
 - `water_block`, `water_flow`, `oil_flow` and `water_border`: run on both backends with GPU meshing; read the actual
   GPU vertices and UVs. They check full-texture liquid UVs, flow levels 1–6, the solid/liquid face rules and borders.
   The flow fixture rejects the old wholly-hidden-voxel step emission (its extra level 7 made `0xfe` instead of `0x7e`).
-- `terrain_meshing_view` (terrain/tst): the screenshot `bsh/compare_meshing.sh` compares.
+- `terrain_meshing_view` (terrain/tst): the screenshot `bsh/tools/compare_meshing.sh` compares.
 - `terrain_gpu_mesh` (terrain/tst): a world streamed with gpu meshing on; once every gpu mesh is built, each one's
   faces against a reference from its chunk's grid (its chunk, depth, material and neighbours), none built on the cpu,
   its draw count its faces. Logs the room used and how many grew.
@@ -120,13 +120,13 @@ A setting, `zox_chunks3_gpu_meshing`: on with vulkan, off with opengl (slower to
 - `gpu_mesh_lights`: every corner light of every gpu face against `smooth_face_lights` for the same voxel, face and
   corner: smooth_lights' corner case, and a terrain chunk (hills in sunlight, a torch lit cave, its light tree reduced)
   at depth 5, 4 and 3. Each vertex's 4 face lights match too. Fails when the corner rule is dropped from the shader.
-- `gpu_mesh_views` (`bash bsh/gpu_mesh.sh`, `--visible` to watch on the real gpu): vox models (`zox_tst_vox`, default
+- `gpu_mesh_views` (`bash bsh/tools/gpu_mesh.sh`, `--visible` to watch on the real gpu): vox models (`zox_tst_vox`, default
   chicken, `zox_tst_gpu_models` of them, default 9) ripple every frame: octree rebuilt, meshed on the gpu from its grid,
   drawn from the gpu, 4 viewports, `tst/gpu_mesh_views.png`. Logs models meshed a second. Checks it meshed every
   second and every view drew them.
-- `gpu_light_views` (`bash bsh/gpu_lights.sh`, `--1080p` to see the difference): the same close up into the torch lit
+- `gpu_light_views` (`bash bsh/tools/gpu_lights.sh`, `--1080p` to see the difference): the same close up into the torch lit
   cave 4 times: unlit, face, vertex, pixel. Logs how many pixels pixel lighting changes from vertex lighting.
-- `gpu_light_stress` (`bash bsh/gpu_light_stress.sh`, `--visible` to watch for 20 seconds): terrain chunks at night
+- `gpu_light_stress` (`bash bsh/tools/gpu_light_stress.sh`, `--visible` to watch for 20 seconds): terrain chunks at night
   (`zox_tst_gpu_chunks`, default 4) re-shaped and re-lit every frame: the hills roll (voxel octree rebuilt,
   `zox_tst_gpu_voxels=0` keeps them still), two torches move (a light flood and light octree rebuilt), both filled into a grid,
   meshed lit on the gpu, drawn with pixel light. Logs chunks updated a second and each part's time. Checks the last

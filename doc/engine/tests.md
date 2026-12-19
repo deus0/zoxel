@@ -5,7 +5,7 @@ Zoxel tests run the real game: a test boots it, waits for the world to be ready,
 ```bash
 bash bsh/tst.sh list                     # every test
 bash bsh/tests/core.sh                   # build and run only Core and Flecs (Linux)
-bash bsh/lint_base.sh                    # pure base-library tests: standard C, no ECS or game
+bash bsh/tests/lint_base.sh                    # pure base-library tests: standard C, no ECS or game
 bash bsh/tst.sh player_spawn             # build debug, run one
 bash bsh/tst.sh all                       # parallel shards, one per two cores (zox_tst_jobs=<n>), before every commit
 zox_tst_jobs=8 bash bsh/tst.sh all        # override the worker count; timing guards scale with parallel load
@@ -41,9 +41,9 @@ bash bsh/tst.sh all --vulkan-suite       # the tests on both backends (zox_tst_s
 - Tests use their own settings (defaults, i.e. Block Res 4). To run like real play, copy real ones in:
   `zox_tst_settings=$HOME/.config/zoxel/settings.cfg bash bsh/tst.sh clothes` (a finer Block Res doubles every model).
   Load tests also take `zox_tst_save=<realm folder>`, a copy of a real save.
-- Web tests (`bash bsh/web_tst.sh [names]`, [DevOps](devops.md)) run in headless chromium, swiftshader's webgl, with
+- Web tests (`bash bsh/tests/web_tst.sh [names]`, [DevOps](devops.md)) run in headless chromium, swiftshader's webgl, with
   `--tst-timescale 2`. `zox_web_tst_cpu=<n>` slows the page's cpu n times, as ci or a slow machine:
-  `zox_web_tst_cpu=8 bash bsh/web_tst.sh --nobuild player_spawn` (8 is slower than ci). `zox_web_tst_args` and
+  `zox_web_tst_cpu=8 bash bsh/tests/web_tst.sh --nobuild player_spawn` (8 is slower than ci). `zox_web_tst_args` and
   `zox_web_tst_timeout` (180s) change the game's args and the browser's limit.
 - Android tests (`bash bsh/android/tst.sh`, [Android](android.md#smoke-tests)) run the native `render_smoke` and
   `terrain_smoke` on an adb device, then minimize and restore the app. CI uses an x86_64 emulator; Waydroid and phones
@@ -143,13 +143,13 @@ void zox_tsts_my_module() {
 - **Looking at a held block in first person**: `bash bsh/tst.sh held_view`, then `tst/held_view/` (down, level,
   up): a plain block held, in the void, checked in view, on the palm's side of the hand, clear of the view's middle
   and upright (src/actions/tst/held_view.c).
-- **Looking at a character**: `bash bsh/body.sh` (your settings, i.e. Block Res 5), then `tst/body_views/body_views.png`: a
+- **Looking at a character**: `bash bsh/tools/body.sh` (your settings, i.e. Block Res 5), then `tst/body_views/body_views.png`: a
   dressed character in the void from 4 viewports (src/equipment/tst/body_views.c).
 - **Looking at an animation**: `zox_gif_record(path, fps)` records the screen from the next frame, `zox_gif_stop()`
   finishes it (src/graphics/fun/gif.c, each frame its own 256 colours, held for the real time between frames). i.e.
-  `bash bsh/punch.sh`: the punch from 4 angles, `tst/punch_views/punch.gif`, `punch_slow.gif` (2s) and
+  `bash bsh/tools/punch.sh`: the punch from 4 angles, `tst/punch_views/punch.gif`, `punch_slow.gif` (2s) and
   `tst/punch_views.png` (its frames in a grid); `zox_tst_gif_fps=30` for more frames (20 by default).
-  `bash bsh/walk.sh`: the walk from 4 angles, `tst/walk_views/walk.gif`, crouched `crouch.gif`, and `tst/walk_views.png`.
+  `bash bsh/tools/walk.sh`: the walk from 4 angles, `tst/walk_views/walk.gif`, crouched `crouch.gif`, and `tst/walk_views.png`.
 - **Looking for a flicker**: a screenshot is one frame, and a flash can last one or two. `zox_frames_record(count)`
   records every frame in memory, from the end of the frame it's armed in, so arm it a frame before the change.
   `zox_frames_flash(settled, strayed)` then finds pixels the first and last frames agree on that a frame between
@@ -157,7 +157,7 @@ void zox_tsts_my_module() {
   id_window's opening, where a render camera drew grey onto the screen (src/stats/tst/id_window.c). A flash that isn't
   white reads as whatever its colour is in the frame: look for change, not a colour.
   `--bones` on any of these draws the bones over the body made see through and painted by bone.
-- **Looking at a model**: `bash bsh/model.sh <name>` (iterating a blueprint: edit, run, look at
+- **Looking at a model**: `bash bsh/tools/model.sh <name>` (iterating a blueprint: edit, run, look at
   `tst/models/<name>.png`, ~45s with the build, ~10s `--nobuild`), or `zox_tst_model=<name> bash bsh/tst.sh model_views`, then `tst/model_views.bmp` (kept per model in `tst/models/<name>.bmp`): a realm
   model from 4 viewports on gray (`spawn_viewport_camera`, `CameraFilter`, see [src/models/tst/model_views.c](../../src/models/tst/model_views.c)).
   `zox_tst_model_variants=1` shows a model group's first 4 variants side by side instead (i.e. `zox_tst_model=chook`).
@@ -210,7 +210,7 @@ Add a test that would have caught it, small: when the bug is in one function, ca
 
 | Area | Tests |
 |---|---|
-| Lints (scripts, no game) | `lint_systems`: system names, signatures, timers (bsh/lint_systems.sh) |
+| Lints (scripts, no game) | `lint_systems`: system names, signatures, timers (bsh/tests/lint_systems.sh) |
 | Core | `hashmaps` `arrayd` `arrayd_moves` `queue_moves` (allocated components through ecs table moves) `links_api` `links_cleanup` `flecs_wildcard_remove` (a flecs bug worked round, fails once flecs fixes it) `children` `node_graphs` `spawn_queue` |
 | Maths | `maths_vectors` `maths_quaternions` |
 | Physics | `physics_steps` `physics_long_frame` (30-second frames, paused drift, capped transition and fixed-Hz resume) `physics2_motion` `physics2_rotation` `physics3_motion` `physics3_rotation` `physics3_gravity` `physics3_rolling_gravity` `terrain_collisions` `terrain_ledges` (each also `_10fps` `_30fps`), gravity turned: `terrain_collisions_up` `_x` `_z` `terrain_ledges_x`, see [physics.md](../modules/physics.md) |
@@ -220,7 +220,7 @@ Add a test that would have caught it, small: when the bug is in one function, ca
 | Terrain | `biome_heights` `biome_map` `region_place` `region_place_prior` `region_zones` `town_homes` `home_roofs` `town_maps` `town_maps_empty` `vegetation_trees` `vegetation_cover` `vegetation_chunks` `vegetation_across` `oil_flow` (oil a liquid of its own) `dungeons_spawn` `dungeon_layouts` `dungeon_chunks` `dungeon_chunk_states` `dungeon_monsters` ([dungeons](../modules/dungeons.md)) |
 | Textures | `texture_noise` `texture_outline` `texture_crack` `texture_water` `texture_graybox` `texture_voronoi` `texture_bmp` |
 | Lights | `glow_light` (a fixed-seed manual chunk fixture: a sealed tunnel dark before its glow stone, light falling off beside it, dark after removal, every sample settled) `smooth_lights` `lod_lights` (coarse surface-air sampling, in-chunk and cross-chunk, against the whole-cell antithesis) `lod_chunk_lights` `block_vox_lights` `block_vox_light_sampling` `glow_relight` (a covered hole, a loaded chunk: glow stones light again) `door_light` (light through a door only open) `door_sky` (a door's light kept as a hole is dug and covered) `glow_view` (a BlockGlow block drawn past white, cpu and gpu meshes) `glow_views` (a glow stone in a brick room) `lamp_views` (a street lamp's glowing glass in a stone cave), clamp, bloom and tonemaps: bsh/tools/view_glow.sh [--lamp] |
-| Backends | `bash bsh/compare_backends.sh [--soft] [tests]`: each screenshot test on opengl and vulkan (real gpu), a markdown table of how much they differ and how noisy each is, results in [metrics.md](../stats/metrics.md) |
+| Backends | `bash bsh/tools/compare_backends.sh [--soft] [tests]`: each screenshot test on opengl and vulkan (real gpu), a markdown table of how much they differ and how noisy each is, results in [metrics.md](../stats/metrics.md) |
 | Vulkan | `vulkan_clear` (frames clear, read back, carry on after a read back; no validation errors) `vulkan_shaders` (every program's uniforms inside its reflected blocks) `gpu_mesh_minimal` (one voxel, one upward face, exact vertex positions; `--vulkan` on host or adb) ([Vulkan rollout](../features/vulkan.md)) |
 | Rendering | `vox_instance_overlap` (pure shared detector: distinct, quantised, deliberate duplicate, triple and unsorted mixed positions; vode_overlap uses the same helper) `post_processing_toggle` `post_processing_toggle_raw` (the Video setting switches the same live camera between its screen texture and direct drawing, then back, starting with post on and off; before, after and restored screenshots) `coop_skybox` (two manual direct-screen cameras, one skybox drawn round each, no game or players) `particles_render` (an emitter's magenta particles show in the view) `particle_glow` (Brightness 3 particles past white, brighter than 1's) `instance_views` (model_views drawn instanced, the vox instance shader) `gpu_restore` `gpu_restore_game` `gpu_links` (gpu objects let go of and made again, live counts) `lines_spawn` `lines_render` `skeleton_render` `vox_instance_render` `terrain_render` `mesh_colors_wait` (a remesh waiting on its lights keeps its old colors on the gpu) `block_vox_light_sampling` `block_vox_lights` `model_views` `body_views` `punch_views` `walk_views` `outline_views` (camera outlines on then off: lines round models, a see through slime's ring, the background untouched, the setting unsupported only where it can't run: doc/features/outlines.md) |
 | Models | `wfc` (wave function collapse: patches, seeds, rules) `model_nodes` (fill, box, paint, sprinkle on voxels) `model_shapes` (the shape nodes on graphs of its own: an ellipsoid, cylinder, cone and box filled, lobes without a pinch, a head's neck and eyes, the cookie's chips and crumbs; one piece, mirrored) `realm_models` (a game test: zoxel's realm models one piece, body parts mirrored, the head's neck and eyes, the chest without a pinch, the cookie's chips standing out) |
@@ -238,13 +238,13 @@ each phase's frames; the cleanest numbers for terrain and meshing, `tst/perf_ter
 both: "Reading the perf numbers" below) `perf_fly` `perf_stream_game` (the whole game on a fixed seed, walked then flown along a set path through a town at a fixed dt: stream steps (wall seconds from a tunk crossing till its chunks settle at their lod, unsettled if the next crossing comes first) median, p95 and unsettled count, chunks a second, frame ms median, p95 and slowest, hitches over 33ms) `perf_vode_edits` (block voxes placed, spawned, removed, deleted: each phase's median and spread over rounds) `mass_spawn` `mass_delete` `physics2_perf` `physics3_perf` |
 
 Perf tests: `zox_tst_set_perf(name)` marks one (`[tst] perf: <name>`), `zox_tst_perf("what", value, "ms")` logs each
-headline number (`[tst] [perf] <test> <what> [<value>] <unit>`, lower is better). `bash bsh/perf.sh` runs them all and
+headline number (`[tst] [perf] <test> <what> [<value>] <unit>`, lower is better). `bash bsh/tests/perf.sh` runs them all and
 prints each number against its last, `--save` adds that as a section for the commit to doc/stats/perf.md (newest first,
-committed with the change it measures, so git keeps the history; >10% flagged). `bash bsh/perf.sh perf_wfc` runs one.
+committed with the change it measures, so git keeps the history; >10% flagged). `bash bsh/tests/perf.sh perf_wfc` runs one.
 
 Stress tests: `zox_tst_set_stress(name)` marks one (`[tst] stress: <name>`). A stress test puts a big load on (many
 chunks, block voxes, edits) and checks correctness under it: nothing lost, no dangling links, a frame budget kept (no
-frame past a cap); it logs its numbers as a perf test does. Out of `tst.sh all`, `bsh/perf.sh` and CI:
+frame past a cap); it logs its numbers as a perf test does. Out of `tst.sh all`, `bsh/tests/perf.sh` and CI:
 `bash bsh/tst.sh stress` runs them all, each alone at far 10 (a size passed wins). A perf test measures a fixed workload
 for before and after; a stress test checks a big one holds. `vode_edits_stress` (perf_vode_edits' rounds over six
 chunks, 4608 block voxes a round) and `vox_instances_stress` (1000 to 16000 instances) are stress tests;
@@ -301,7 +301,7 @@ For numbers to compare: a release build on the real gpu, the same seed and land,
 The full list with descriptions: the comment at the top of each test, or `bash bsh/tst.sh list`.
 
 ## Looking at blocks and models
-- A model or block model: `bash bsh/model.sh <name>` (tst model_views, 4 views on gray) -> tst/models/<name>.png
+- A model or block model: `bash bsh/tools/model.sh <name>` (tst model_views, 4 views on gray) -> tst/models/<name>.png
 - An animated block (water): `bash bsh/tst.sh block_frames` -> tst/blocks/<block>_frames.bmp, its frames in a row,
   its first tiled 2 x 2 (seams) and its last then first (the loop); checks they change, loop and tile
 - Water in the world: `bash bsh/tst.sh sea_level` -> tst/sea.bmp and sea_later.bmp, looking down at open water

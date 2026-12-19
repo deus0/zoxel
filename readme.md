@@ -71,7 +71,7 @@ Zoxel is free and open source software, released under the GPL and written in **
 ```bash
 git clone https://codeberg.org/deus/zoxel
 cd zoxel
-./bsh/flecs.sh
+./bsh/devops/flecs.sh
 ./bsh/build.sh --release
 ```
 

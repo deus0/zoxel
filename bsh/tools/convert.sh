@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Converts raw/ assets into res/ data the game loads, kept out of game builds (make convert)
-#   bash bsh/convert.sh --all       fonts and music
-#   bash bsh/convert.sh --fonts     raw/fonts/monocraft.ttf (default_font_ttf) > res/fonts/monocraft.zox
-#   bash bsh/convert.sh --music     raw/midis/${music_midi} > res/music/music.zox
+#   bash bsh/tools/convert.sh --all       fonts and music
+#   bash bsh/tools/convert.sh --fonts     raw/fonts/monocraft.ttf (default_font_ttf) > res/fonts/monocraft.zox
+#   bash bsh/tools/convert.sh --music     raw/midis/${music_midi} > res/music/music.zox
 #   - fonts: builds the game with --fonts (freetype), runs it once headless to convert, rebuilds
 #       set zox_tst_egl_device like for tests, i.e. zox_tst_egl_device=0 on x86
 #   - music: builds src/musics/cnv/midi.c on its own (libsmf: pacman -S libsmf / apt install libsmf-dev)
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 music_midi="${music_midi:-songa.mid}"
 do_fonts=0
 do_music=0
@@ -20,7 +20,7 @@ for arg in "$@"; do
     esac
 done
 if [[ ${do_fonts} == "0" && ${do_music} == "0" ]]; then
-    echo "usage: bash bsh/convert.sh --all | --fonts | --music"
+    echo "usage: bash bsh/tools/convert.sh --all | --fonts | --music"
     exit 2
 fi
 mkdir -p bin

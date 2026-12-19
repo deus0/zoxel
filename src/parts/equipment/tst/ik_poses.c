@@ -1,6 +1,6 @@
 #ifndef zox_module_universe
 // tst: ik_poses, the skeleton's ik rig posing a character (bones/ik): reaching, wrists, leaning, crouching
-//  - bash bsh/ik_poses.sh, then look at tst/ik_poses.png (a row a pose, 4 views: +z, +x, -z, above)
+//  - bash bsh/tools/ik_poses.sh, then look at tst/ik_poses.png (a row a pose, 4 views: +z, +x, -z, above)
 //  - the body_views setup (a character of the player's kind in the void, 4 viewport cameras); its animations left on,
 //      the rig's inputs set a pose: the arms' IKTarget (held, IKHeld), IKTargetRotation, the skeleton's SpineLean and
 //      HipsShift, its feet planted (PlantFeet); a screenshot a pose: tst/ik_poses/<n>_<pose>.bmp

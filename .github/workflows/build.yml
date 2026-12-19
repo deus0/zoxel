@@ -1,5 +1,5 @@
 # builds vulkan first (the flagship): windows x64, linux x64, linux arm, android arm (phone and xr); then opengl (the fallback): windows x64,
-#  linux x64, linux arm, android arm (phone and xr); web (webgl 2, tested in a headless browser); in ubuntu 24.04, the same as bsh/docker.sh (packages from bsh/deps.sh)
+#  linux x64, linux arm, android arm (phone and xr); web (webgl 2, tested in a headless browser); in ubuntu 24.04, the same as bsh/devops/docker.sh (packages from bsh/deps.sh)
 #   tests first, the builds wait for them (doc/engine/devops.md, CI): bsh/tst.sh in 8 shards, web tests in chromium
 #   push / pull request: tests, then builds, zips are artifacts on the run's page; a report of the tests on the run's
 #     page, and on master the results as the tests release's files (the readme's badges, through deus.codeberg.page)
@@ -72,7 +72,7 @@ jobs:
         if: matrix.module == '_'
         run: bash bsh/tests/module_isolation.sh
       - name: flecs
-        run: bash bsh/flecs.sh
+        run: bash bsh/devops/flecs.sh
       - name: verify module declaration
         run: bash bsh/devops/module_deps.sh --check-isolation "${{ matrix.module }}"
       - name: prepare rendered module dependencies
@@ -138,9 +138,9 @@ jobs:
         uses: actions/cache@v5
         with:
           path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/flecs.sh', 'bsh/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
       - name: flecs
-        run: bash bsh/flecs.sh
+        run: bash bsh/devops/flecs.sh
       - name: tests
         env:
           zox_tst_results: tst/results_${{ matrix.shard }}.tsv
@@ -202,9 +202,9 @@ jobs:
         uses: actions/cache@v5
         with:
           path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/flecs.sh', 'bsh/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
       - name: flecs
-        run: bash bsh/flecs.sh
+        run: bash bsh/devops/flecs.sh
       - name: simulator tests
         env:
           SDL_AUDIODRIVER: dummy
@@ -228,7 +228,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # web tests (bsh/web_tst.sh, its default set) in a headless chromium, its own build (web.sh --tests)
+  # web tests (bsh/tests/web_tst.sh, its default set) in a headless chromium, its own build (web.sh --tests)
   web_test:
     needs: check
     if: needs.check.outputs.changed == 'true'
@@ -249,18 +249,18 @@ jobs:
           path: |
             web/emsdk
             web/playwright
-          key: web-${{ hashFiles('bsh/web.sh', 'bsh/web_tst.sh') }}
+          key: web-${{ hashFiles('bsh/devops/web.sh', 'bsh/tests/web_tst.sh') }}
       - name: cache flecs
         uses: actions/cache@v5
         with:
           path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/flecs.sh', 'bsh/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
       - name: flecs
-        run: bash bsh/flecs.sh
+        run: bash bsh/devops/flecs.sh
       - name: tests
         env:
           DEBIAN_FRONTEND: noninteractive
-        run: bash bsh/web_tst.sh
+        run: bash bsh/tests/web_tst.sh
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
@@ -296,7 +296,7 @@ jobs:
             and/sdk
             and/gradle
             ext
-          key: android-${{ hashFiles('bsh/android/prepare.sh', 'bsh/devops/libs-download.sh', 'bsh/xr.sh') }}
+          key: android-${{ hashFiles('bsh/android/prepare.sh', 'bsh/devops/libs-download.sh', 'bsh/devops/xr.sh') }}
       - name: cache gradle
         uses: actions/cache@v5
         with:
@@ -306,9 +306,9 @@ jobs:
         uses: actions/cache@v5
         with:
           path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/flecs.sh', 'bsh/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
       - name: flecs
-        run: bash bsh/flecs.sh
+        run: bash bsh/devops/flecs.sh
       - name: cache shaderc
         uses: actions/cache@v5
         with:
@@ -344,7 +344,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # the shards' results merged (bsh/tst_report.sh): a summary on the run's page, and on master the tests release's
+  # the shards' results merged (bsh/tools/tst_report.sh): a summary on the run's page, and on master the tests release's
   #  files, which the pages site (codeberg.org/deus/pages) serves for the readme's badges, red days included
   report:
     needs: [check, test, module_isolation, xr_sim_test, web_test, android_test]
@@ -365,7 +365,7 @@ jobs:
           zox_tst_report_sha: ${{ github.sha }}
           zox_tst_report_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          bash bsh/tst_report.sh results report || true
+          bash bsh/tools/tst_report.sh results report || true
           cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
       # one release (tag tests) with the latest master results, its files replaced, never committed anywhere
       - name: publish
@@ -402,7 +402,7 @@ jobs:
           - target: windows_x64_vulkan
             runner: ubuntu-latest
             deps: --windows --vulkan
-            build: bash bsh/windows.sh --release --vulkan
+            build: bash bsh/devops/windows.sh --release --vulkan
           # linux's libs as their opengl twin's (vulkan and shaderc are the system's)
           - target: linux_x64_vulkan
             libs: linux_x64
@@ -419,7 +419,7 @@ jobs:
           - target: windows_x64
             runner: ubuntu-latest
             deps: --windows
-            build: bash bsh/windows.sh --release --opengl
+            build: bash bsh/devops/windows.sh --release --opengl
           - target: linux_x64
             runner: ubuntu-latest
             deps: ''
@@ -448,9 +448,9 @@ jobs:
         uses: actions/cache@v5
         with:
           path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/flecs.sh', 'bsh/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
       - name: flecs
-        run: bash bsh/flecs.sh
+        run: bash bsh/devops/flecs.sh
       - name: build
         run: ${{ matrix.build }}
       # the zip as it is (archive: false), not zipped again, named by its file
@@ -489,14 +489,14 @@ jobs:
             and/sdk
             and/gradle
             ext
-          key: android-${{ hashFiles('bsh/android/prepare.sh', 'bsh/devops/libs-download.sh', 'bsh/xr.sh') }}
+          key: android-${{ hashFiles('bsh/android/prepare.sh', 'bsh/devops/libs-download.sh', 'bsh/devops/xr.sh') }}
       # its own key: the phone jobs share the one above and save ext without xr, so xr downloaded every run (maven 429s)
       - name: cache openxr
         if: matrix.variant == 'xr'
         uses: actions/cache@v5
         with:
           path: ext/xr
-          key: openxr-${{ hashFiles('bsh/xr.sh') }}
+          key: openxr-${{ hashFiles('bsh/devops/xr.sh') }}
       - name: cache gradle
         uses: actions/cache@v5
         with:
@@ -506,9 +506,9 @@ jobs:
         uses: actions/cache@v5
         with:
           path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/flecs.sh', 'bsh/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
       - name: flecs
-        run: bash bsh/flecs.sh
+        run: bash bsh/devops/flecs.sh
       - name: cache shaderc
         uses: actions/cache@v5
         with:
@@ -574,7 +574,7 @@ jobs:
         backend: [opengl, vulkan]
     steps: *android_steps
 
-  # web (webgl 2, emscripten): the zip, after the tests (web_test runs bsh/web_tst.sh)
+  # web (webgl 2, emscripten): the zip, after the tests (web_test runs bsh/tests/web_tst.sh)
   web:
     needs: [check, module_isolation, test, web_test]
     if: needs.check.outputs.changed == 'true'
@@ -596,16 +596,16 @@ jobs:
           path: |
             web/emsdk
             web/playwright
-          key: web-${{ hashFiles('bsh/web.sh', 'bsh/web_tst.sh') }}
+          key: web-${{ hashFiles('bsh/devops/web.sh', 'bsh/tests/web_tst.sh') }}
       - name: cache flecs
         uses: actions/cache@v5
         with:
           path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/flecs.sh', 'bsh/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
       - name: flecs
-        run: bash bsh/flecs.sh
+        run: bash bsh/devops/flecs.sh
       - name: build
-        run: bash bsh/web.sh zoxel --release --package
+        run: bash bsh/devops/web.sh zoxel --release --package
       - uses: actions/upload-artifact@v7
         with:
           path: zip/zoxel_web_*.zip
@@ -646,7 +646,7 @@ jobs:
           gh api -X PATCH "repos/${GH_REPO}/git/refs/tags/nightly" -f sha="${sha}" -F force=true > /dev/null
           gh release edit nightly --title "zoxel-nightly" --notes "daily build of master, $(date -u +%Y-%m-%d), at ${sha}"
 
-  # the nightly's builds to itch.io (bsh/itch.sh, every channel), skipped without the BUTLER_API_KEY secret
+  # the nightly's builds to itch.io (bsh/devops/itch.sh, every channel), skipped without the BUTLER_API_KEY secret
   #  (doc/engine/devops.md, The itch API key)
   itch:
     needs: nightly
@@ -669,4 +669,4 @@ jobs:
             echo "no BUTLER_API_KEY secret, not pushed"
             exit 0
           fi
-          bash bsh/itch.sh zoxel all
+          bash bsh/devops/itch.sh zoxel all

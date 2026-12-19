@@ -44,7 +44,7 @@
 -        ecs_assert(flecs_entities_get(world, elem->src) == r,
 -            ECS_INTERNAL_ERROR, NULL);
 -        ecs_dbg_assert(r->table == elem->table, ECS_INTERNAL_ERROR, NULL);
-+        /* ZOXEL PATCH v3: stale reachable cache (bsh/flecs_fix.sh)
++        /* ZOXEL PATCH v3: stale reachable cache (bsh/devops/flecs_fix.sh)
 +         * The source can change table, or be deleted, in the same command
 +         * flush after the cache was built. Use its live record and look up
 +         * the table record in its current table. */

@@ -11,7 +11,7 @@
 //  - each place: how long till the placed chunk's meshes show it (its edit applied, its meshes built and lit), in
 //    frames and ms
 //  - --profile logs the slow frames' systems, merges, observers and tables made
-//  - run: bash bsh/tst.sh perf_place --release (perf tests run by bsh/perf.sh, not the full suite)
+//  - run: bash bsh/tst.sh perf_place --release (perf tests run by bsh/tests/perf.sh, not the full suite)
 #define zox_tst_pfp_rounds 3
 #define zox_tst_pfp_idle_frames 20
 #define zox_tst_pfp_max_frames 120

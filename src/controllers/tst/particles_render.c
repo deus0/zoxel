@@ -2,7 +2,7 @@
 //  - in a game: a screenshot of the view (tst/particles_render_before.bmp), then an emitter of bright magenta
 //    particles just in front of the camera, a few frames, another (tst/particles_render.bmp)
 //  - checks: magenta pixels appear in the middle of the screen (there were none before), and the particles live
-//  - run: bash bsh/tst.sh particles_render [--vulkan]; compare backends: bash bsh/compare_backends.sh
+//  - run: bash bsh/tst.sh particles_render [--vulkan]; compare backends: bash bsh/tools/compare_backends.sh
 extern char zox_screenshot_request[256];
 #define zox_tst_particles_render_spawn_frame 3
 #define zox_tst_particles_render_shot_frame 20

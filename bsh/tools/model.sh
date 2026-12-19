@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Looks at a realm model: builds, runs tst model_views, saves tst/models/model_views/<name>.png (4 views on gray)
-#   bash bsh/model.sh              the realm's first model
-#   bash bsh/model.sh Shirt        the model whose name holds Shirt (the realm's models are listed)
-#   bash bsh/model.sh Shirt --nobuild   (and any other bsh/tst.sh arguments, i.e. --1080p for a bigger image)
+#   bash bsh/tools/model.sh              the realm's first model
+#   bash bsh/tools/model.sh Shirt        the model whose name holds Shirt (the realm's models are listed)
+#   bash bsh/tools/model.sh Shirt --nobuild   (and any other bsh/tst.sh arguments, i.e. --1080p for a bigger image)
 # For iterating a blueprint: edit it, run this, look at the png
 set -uo pipefail
 model="${1:-}"

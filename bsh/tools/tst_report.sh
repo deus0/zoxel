@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Merges bsh/tst.sh's results (one tsv per shard, tst.sh all --shard) into a report: CI's run summary, the files the
 #   readme's badges read (served by the pages site, deus.codeberg.page/tests/)
-#   bash bsh/tst_report.sh <results dir> <out dir>
+#   bash bsh/tools/tst_report.sh <results dir> <out dir>
 #   out: results.tsv (every test by name: name, seconds, PASSED/FAILED, why it failed), badge.json and slow.json (shields.io's
 #     endpoint badges), meta.json (counts, when, which commit), summary.md (markdown for the run's page)
 #   zox_tst_report_shards=<n>: the native and XR shards expected, fewer files fails the report

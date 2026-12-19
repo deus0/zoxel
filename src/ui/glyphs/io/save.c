@@ -1,4 +1,4 @@
-// Saves a font style's glyph outlines as a .zox (see bsh/convert.sh --fonts)
+// Saves a font style's glyph outlines as a .zox (see bsh/tools/convert.sh --fonts)
 byte save_font_style(ecs *world, entity e, char *resources_directory, char *filename) {
     if (!e) {
         zox_loge("error saving entity [%lu] invalid children [%s]", e, filename)

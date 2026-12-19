@@ -22,7 +22,7 @@
 #   perf tests (perf_tests below, zox_tst_set_perf) run alone at far 8 (their measuring scale), never in a full run
 #   bash bsh/tst.sh stress: every stress test (zox_tst_set_stress: a big load checked), each alone at far 10 unless a
 #     size is passed; never in a full run, nor in CI
-#     (all): timings are flaky on shared servers, bsh/perf.sh runs them
+#     (all): timings are flaky on shared servers, bsh/tests/perf.sh runs them
 #   --release: an optimised build with the tests in it (tst/bin/tst_release), for performance numbers (perf_fly,
 #     vox_instances_stress): debug builds are -O0, their cpu times are many times a player's
 #   --readme: publish aesthetic captures to doc/screenshot/ or doc/gifs/
@@ -253,10 +253,12 @@ out_args=()
 [[ ${vulkan} == "1" ]] && out_args+=(--vulkan) || out_args+=(--opengl)
 mkdir -p "${log_dir}"
 export zox_tst_dir="${log_dir}"
-# lint_* tests are scripts (bsh/<name>.sh), not the game: conventions (lint_systems) or pure base libraries (lint_base)
+# lint_* tests are scripts (bsh/tests/<name>.sh, lint_builds bsh/devops), not the game: conventions (lint_systems) or pure base libraries (lint_base)
 lints=(lint_systems lint_base lint_builds)
 run_lint() {
-    bash "${root}/bsh/${1}.sh" > "${log_dir}/${1}.log" 2>&1
+    local script="${root}/bsh/tests/${1}.sh"
+    [[ -f "${script}" ]] || script="${root}/bsh/devops/${1}.sh"
+    bash "${script}" > "${log_dir}/${1}.log" 2>&1
     local code=$?
     grep -a "\[tst\] \[${1}\]" "${log_dir}/${1}.log" | sed 's/^/    /'
     [[ ${code} != 0 ]] && head -20 "${log_dir}/${1}.log" | grep -v "\[tst\]" | sed 's/^/    | /'

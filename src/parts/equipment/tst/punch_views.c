@@ -1,6 +1,6 @@
 #ifndef zox_module_universe
 // tst: punch_views, the punch animation as gifs from 4 angles, to look at its motion (bones/ik/sys/swing.c, dat/swings.c)
-//  - bash bsh/punch.sh (your settings), then look at tst/punch_views/punch.gif and punch_slow.gif, or punch.png
+//  - bash bsh/tools/punch.sh (your settings), then look at tst/punch_views/punch.gif and punch_slow.gif, or punch.png
 //      (punch_slow's frames in a grid)
 //  - the body_views setup (a character of the player's kind in the void), its 4 cameras moved round its punching arm
 //      (the right, -x): ahead (+z), the right side, ahead and right above, behind over its right shoulder (as a third

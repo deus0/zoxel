@@ -19,4 +19,4 @@ the folders. Only the first model in a file is read (`src/models/io/files.c`).
 
   (`-depth 4` works too.) `top_hat`, `cavalier_hat` and `bowler_hat` have one; `hatty` is made at depth 5.
 - **Colours** come from the file's palette.
-- Tests: `bash bsh/tst.sh vox_import`, and `bash bsh/model.sh <name>` to look at a realm model.
+- Tests: `bash bsh/tst.sh vox_import`, and `bash bsh/tools/model.sh <name>` to look at a realm model.

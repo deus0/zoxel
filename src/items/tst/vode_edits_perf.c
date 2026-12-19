@@ -8,7 +8,7 @@
 //  - the same layout and seed (zox_tst_seed, else 666) each run, a warmup round, then rounds waiting for the chunks to
 //    settle between them; logs each phase's median and spread (slowest - fastest), the links and their bytes, the
 //    chunk's octree bytes
-//  - run: bash bsh/tst.sh perf_vode_edits [--release], bash bsh/perf.sh perf_vode_edits
+//  - run: bash bsh/tst.sh perf_vode_edits [--release], bash bsh/tests/perf.sh perf_vode_edits
 // tst: vode_edits_stress, perf_vode_edits' rounds over six chunks at once (a stress test: bash bsh/tst.sh stress)
 //  - the layout in each of the air chunk fixture's top chunks with a +x neighbour (4608 block voxes a round), all
 //    its 18 chunks settled between rounds

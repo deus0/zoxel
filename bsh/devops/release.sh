@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Builds every platform, vulkan (the flagship) then opengl (the fallback), as CI does, then pushes them all to itch.io
-#   bash bsh/release.sh [game]
+#   bash bsh/devops/release.sh [game]
 
 # TODO: Restore Steam Build and Push
 # TODO: Restore arch/debian packages
@@ -17,8 +17,8 @@ for gfx in --vulkan --opengl; do
 
     # Linux
     # Needs docker to use a lower library.
-    PATH="${root}" bash bsh/docker.sh "${game}" --release --package --x64 "${gfx}"
-    PATH="${root}" bash bsh/docker.sh "${game}" --release --package --arm "${gfx}"
+    PATH="${root}" bash bsh/devops/docker.sh "${game}" --release --package --x64 "${gfx}"
+    PATH="${root}" bash bsh/devops/docker.sh "${game}" --release --package --arm "${gfx}"
 
     # Android, the phone then XR
     PATH="${root}" bash bsh/android/build.sh "${game}" --release --signed "${gfx}"
@@ -26,11 +26,11 @@ for gfx in --vulkan --opengl; do
 done
 
 # Web
-bash bsh/web.sh "${game}" --release --package
+bash bsh/devops/web.sh "${game}" --release --package
 
 # Packages
 # Arch Package
 # Debian Package
 
-# Upload to itch.io, every channel's newest package (bash bsh/itch.sh <game> list shows them)
-bash bsh/itch.sh "${game}" all
+# Upload to itch.io, every channel's newest package (bash bsh/devops/itch.sh <game> list shows them)
+bash bsh/devops/itch.sh "${game}" all

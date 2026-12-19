@@ -518,7 +518,7 @@ fi
 if [[ "${is_xr}" == "1" ]]; then
     echo ""
     echo "> Preparing OpenXR"
-    bash "${root}/bsh/xr.sh" "${staging_path}"
+    bash "${root}/bsh/devops/xr.sh" "${staging_path}"
     echo "- OpenXR prepared"
 fi
 

@@ -1,8 +1,8 @@
 #ifndef zox_module_universe
 // tst: body_views, a whole character (body, clothes, hat) in the void from 4 viewports, to look at
-//  - bash bsh/body.sh (your settings, i.e. Block Res 5), then look at tst/body_views.png
+//  - bash bsh/tools/body.sh (your settings, i.e. Block Res 5), then look at tst/body_views.png
 //      (top left +z, top right +x, bottom left -z, bottom right above at an angle)
-//  - zox_tst_body_wear=helm,cuirass,sword bash bsh/body.sh: the realm's items named so worn too (a dev tool)
+//  - zox_tst_body_wear=helm,cuirass,sword bash bsh/tools/body.sh: the realm's items named so worn too (a dev tool)
 //  - on the main menu: its own realm (seed zox_tst_seed, else 666), a character of the player's kind (it wears
 //      the realm's gear) spawned in the void far from the menu's scene, held still (no ground), 4 viewport cameras
 //      round it on gray (spawn_viewport_camera, camera_look_at), the hud and menu view hidden

@@ -96,8 +96,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   fixture's loaded tunks. Next: the fixture's terrain reach, or the frame placed within it
 
 ## Play test findings
-- XR Vulkan, post processing off: the world's floating labels (a planet's name) aren't drawn, the world is (seen
-  on the Quest 2026-12-19, quest.sh play with cubes; post on shows them)
 - sky_clouds failed once in CI (2026-12-18, run 50320927083: no cloud looking up, 0.03% of the band), passed locally
 - doorway_turned failed in CI (2026-12-18, run 50310456383, its module and shard runs both: stuck at x 7.9 before
   the wall at 8) but passed 4 of 4 locally: flaky under CI's load
@@ -168,4 +166,4 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   wayland window, maybe compile sdl ourselves
 - Web: the debug build was stuck loading a game because it combined -O0 with unconditional verbose logs. web.sh now
   uses -O1, keeps ordinary debug logs and makes verbose opt-in. Needs browser verification (Emscripten is unavailable
-  locally); bsh/web.sh --release --logs remains the known path meanwhile
+  locally); bsh/devops/web.sh --release --logs remains the known path meanwhile

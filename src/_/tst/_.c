@@ -135,7 +135,7 @@ void zox_tst_set_tool(const char* name) {
 }
 
 // Makes a test a perf test: it measures, logging its numbers with zox_tst_perf; listed ("[tst] perf: <name>") for
-//  bsh/perf.sh, which runs them all and reports each number against its last (doc/stats/perf.md); kept out of a
+//  bsh/tests/perf.sh, which runs them all and reports each number against its last (doc/stats/perf.md); kept out of a
 //  full run (bsh/tst.sh all): timings are flaky on shared servers
 void zox_tst_set_perf(const char* name) {
     for (int i = 0; i < zox_tsts_count; i++) {
@@ -172,7 +172,7 @@ void zox_tst_set_vulkan(const char* name) {
     zox_loge("[tst] can't make a vulkan test, no test [%s]", name);
 }
 
-// A perf test's number for the report (bsh/perf.sh), lower is better: "[tst] [perf] <test> <what> [<value>] <unit>"
+// A perf test's number for the report (bsh/tests/perf.sh), lower is better: "[tst] [perf] <test> <what> [<value>] <unit>"
 void zox_tst_perf(const char* what, double value, const char* unit) {
     zox_log("[tst] [perf] %s %s [%.3f] %s", zox_tst_active ? zox_tst_active->name : "none", what, value, unit);
 }

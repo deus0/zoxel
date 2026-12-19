@@ -6,12 +6,12 @@ source bsh/devops/get-compiler.sh
 # host_os, and archive helpers that work on each host
 source bsh/devops/host.sh
 # windows host: installs the toolchain if missing (winget), puts it on the PATH
-source bsh/deps_windows.sh
+source bsh/devops/deps_windows.sh
 
 # Check Flecs files
 if [[ ! -f "inc/flecs/flecs.h" || ! -f "inc/flecs/flecs.c" ]]; then
     echo "Error: Flecs files missing from inc/flecs/"
-    echo "  - Call bsh/flecs.sh"
+    echo "  - Call bsh/devops/flecs.sh"
     exit 1
 fi
 
@@ -38,7 +38,7 @@ is_fast_dev="0"         # -O3
 is_dev_memory="0"
 is_dev_syntax="0"
 is_build_check="0"      # compile and link without optimization or staging
-is_fonts="0"             # --fonts: freetype font converter (bsh/convert.sh --fonts), not for game builds
+is_fonts="0"             # --fonts: freetype font converter (bsh/tools/convert.sh --fonts), not for game builds
 is_run="0"
 logs="0"
 verbose="0"
@@ -548,7 +548,7 @@ if [[ ${os} == "windows" && ${graphics_lib} == "vulkan" ]]; then
     ln -sfn "${up}/ext/vulkan_windows/mingw64/bin/libshaderc_shared.dll" "${bin_folder}/libshaderc_shared.dll"
 fi
 
-# font converter: reads raw/fonts ttfs with freetype, saves res/fonts .zox (bsh/convert.sh --fonts)
+# font converter: reads raw/fonts ttfs with freetype, saves res/fonts .zox (bsh/tools/convert.sh --fonts)
 if [[ ${is_fonts} == "1" ]]; then
     echo "+ Added [font converter] (freetype)"
     dflags+=" -Dzox_lib_ttf -Dconvert_fonts"

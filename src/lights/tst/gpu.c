@@ -6,14 +6,14 @@
 //  - each vertex's face lights (all 4 corners, for blending across the face) match too
 //  - logs [tst] [metric]: lit vs unlit gpu mesh, the cpu's smooth lights for the same faces
 //  - run: bash bsh/tst.sh gpu_mesh_lights
-// tst: gpu_light_views, the terrain chunk drawn 4 ways to compare the look (bash bsh/gpu_lights.sh, tst/gpu_light_views.png)
+// tst: gpu_light_views, the terrain chunk drawn 4 ways to compare the look (bash bsh/tools/gpu_lights.sh, tst/gpu_light_views.png)
 //  - 4 copies, the same close up into each one's torch lit cave: unlit (top left, shades only), a face's light (top
 //      right, flat), each corner's light blended across the face's two triangles (bottom left, vertex, as cpu meshes
 //      are lit), the 4 corner lights blended across the whole face (bottom right, pixel, bilinear)
 //  - border faces culled except the top, as cpu sides do with no neighbour chunk (edge_faces 0)
 
 // tst: gpu_light_stress, terrain chunks re-lit (and re-shaped) every frame, meshed lit on the gpu, to see the update rate
-//  - bash bsh/gpu_light_stress.sh (--visible to watch), tst/gpu_light_stress.png
+//  - bash bsh/tools/gpu_light_stress.sh (--visible to watch), tst/gpu_light_stress.png
 //  - night (a dim sky), each chunk two torches moving: one walking the cave in and out, one roaming over the hills
 //  - each frame, each chunk: its hills roll (voxel octree rebuilt, zox_tst_gpu_voxels=0 to keep them still), its
 //      lights flood again (light octree rebuilt), both filled into a grid, uploaded and meshed lit, drawn with pixel light

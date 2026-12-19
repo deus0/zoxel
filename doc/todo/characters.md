@@ -34,7 +34,7 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 - A debug view of an npc's voxel positions (porcupine style)
 
 ## Bodies and Animations
-- Crouch polish (doc/modules/bones.md, tst crouch, bash bsh/walk.sh)
+- Crouch polish (doc/modules/bones.md, tst crouch, bash bsh/tools/walk.sh)
 	- the upper body leans a little ahead crouched (the spine's lean is XR's now and owns the root's place: share it)
 	- a smaller collision body crouched (Bounds3D lower, stand up only with room above), to fit under low gaps
 	- crouched you don't walk off a ledge (stop at the edge, as sneaking does)

@@ -1,5 +1,5 @@
 // tst: gpu_mesh_views, vox models animated every frame and meshed on the gpu, to look at and to see how far it goes
-//  - bash bsh/gpu_mesh.sh (then tst/gpu_mesh_views.png), or bash bsh/tst.sh gpu_mesh_views
+//  - bash bsh/tools/gpu_mesh.sh (then tst/gpu_mesh_views.png), or bash bsh/tst.sh gpu_mesh_views
 //  - zox_tst_vox=<file> the vox file (res/voxes, no extension, default chicken), zox_tst_gpu_models=<n> how many
 //      (default 9, in a grid), zox_tst_gpu_seconds=<s> how long it runs (default 6)
 //  - each frame each model's voxels move in a wave, its octree is rebuilt (set_VoxelNode, as an edit would),

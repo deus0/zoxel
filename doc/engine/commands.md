@@ -50,7 +50,7 @@ and add it to this doc and to `--help` too.
 | `--hdr` / `--nohdr` | the HDR setting: the screen itself in hdr (hdr10 or scrgb), vulkan only, doc/plans/hdr.md B | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--hdr-canvas` | hdr output's canvas and encode over an 8 bit swapchain, passed through (a test, looks as off) | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--fog <n>` | the Fog setting (0 to 1, as in the menu), over the settings file's | [rendering](../../src/rendering/fun/terminal.c) |
-| `--bones` | the bones debug view: bone gizmos (joint lines, boxes turned with their bones, in their paint) over the skeleton meshes see through and painted by bone, as the Gizmos debug ui's Bones (i.e. `bash bsh/punch.sh --bones`) | [bones](../../src/bones/fun/debug.c) |
+| `--bones` | the bones debug view: bone gizmos (joint lines, boxes turned with their bones, in their paint) over the skeleton meshes see through and painted by bone, as the Gizmos debug ui's Bones (i.e. `bash bsh/tools/punch.sh --bones`) | [bones](../../src/bones/fun/debug.c) |
 | `--verbose` | detail logs (`zox_logv`): paths, settings, gl version and renderer, splashes; the default log keeps to warnings, errors and few lines | all |
 
 On boards without desktop GL (i.e. the Mali boards), the game falls back to ES by itself.
@@ -119,8 +119,8 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--maxnpcs` | every surface chunk spawns the most npcs, a worst case to profile (`tst perf_fly`) | characters |
 | `--nouis` | no name labels or healthbars over characters, to compare | _/tst |
 | `ZOX_VK_WORKERS=<n>` (env) | vulkan: at most n threads record parallel render systems (0: the main thread records all), to compare or debug | [vulkan](../../src/graphics/vulkan/fun/workers.c) |
-| `ZOX_SAMPLE=<file>` (env) | samples the main thread's stack every 2ms, `bash bsh/sample_report.sh <file> <binary>` shows where slow frames go (no perf needed) | _/flecs |
-| `ZOX_SAMPLE_ALL=1` (env, with `ZOX_SAMPLE`) | samples every thread, one each 10ms of cpu time (workers: sides, meshing, lights, flecs iteration), `bash bsh/sample_report.sh <file> <binary> 1` counts every frame | _/flecs |
+| `ZOX_SAMPLE=<file>` (env) | samples the main thread's stack every 2ms, `bash bsh/tools/sample_report.sh <file> <binary>` shows where slow frames go (no perf needed) | _/flecs |
+| `ZOX_SAMPLE_ALL=1` (env, with `ZOX_SAMPLE`) | samples every thread, one each 10ms of cpu time (workers: sides, meshing, lights, flecs iteration), `bash bsh/tools/sample_report.sh <file> <binary> 1` counts every frame | _/flecs |
 | `zox_gl_sync=1` (env, windows dev builds) | a glFinish before every gl call: a crash in the driver's own thread then logs the gl calls before it and where they were made (addr2line), see [thread.c](../../src/_/platforms/dbg/thread.c) | _/platforms |
 | `zox_tst_disable_post_effect=<blur\|vignette\|tint\|lids>` (env) | `gpu_restore`: removes one camera effect while isolating a restore failure | [rendering](../../src/rendering/tst/gpu_restore.c) |
 | `--tst <name>` | runs one test, exits 0 on pass, 1 on fail | [_/tst](../../src/_/tst/_.c) |

@@ -15,10 +15,10 @@ Measured numbers, newest first: rendering speed per backend and how alike the ba
   ```
   Compare runs by their chunks and instances drawn too (the line's `chunks [n] instances [n]`): a different scene
   isn't a comparison. Other sessions' builds and tests on the machine slow a run, note the load.
-- **Alike**: `bash bsh/compare_backends.sh` runs each screenshot test on both backends on the real gpu and prints the
+- **Alike**: `bash bsh/tools/compare_backends.sh` runs each screenshot test on both backends on the real gpu and prints the
   table below: `diff` is how far apart the two images are after a blur (0 same, 1 opposite, over 0.08 flagged),
   `noise` each image's fine detail (a backend much noisier than the other is flagged: the vulkan sky's bug).
-- Where the time goes: `ZOX_SAMPLE=<file>`, then `bash bsh/sample_report.sh <file> <binary> 1`.
+- Where the time goes: `ZOX_SAMPLE=<file>`, then `bash bsh/tools/sample_report.sh <file> <binary> 1`.
 
 ## 2026-12-04, Edge2 headless streaming baseline
 
@@ -258,7 +258,7 @@ the 780M (`--gpu`), `zox_tst_seed=666 --stress`, **two runs each** (both shown).
 
 Release builds on the 780M (`--gpu`), `zox_tst_seed=666 --stress --nouis`, one run each, `--gpu_meshing` for the gpu
 columns (solid chunk meshes on the gpu, water on the cpu), at 56b15125d (parallel gpu draw, grids uploaded new).
-How to read them: [tests.md](../engine/tests.md) "Reading the perf numbers". Diffs: `bash bsh/compare_meshing.sh [--vulkan]`.
+How to read them: [tests.md](../engine/tests.md) "Reading the perf numbers". Diffs: `bash bsh/tools/compare_meshing.sh [--vulkan]`.
 
 **Idle rendering** (`perf_idle`: 8 seconds standing still once streaming settles)
 

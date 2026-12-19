@@ -16,7 +16,7 @@ set -euo pipefail
 #
 # ============================================================
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${root}"
 
 xr_version="1.1.61"

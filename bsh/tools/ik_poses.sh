@@ -2,9 +2,9 @@
 # Looks at the player's character posed by its ik rig (reaching, wrists, leaning, crouching: tst ik_poses):
 #   builds, runs tst ik_poses with your settings (i.e. Block Res 5), saves tst/parts/ik_poses/ik_poses.png
 #   (a row a pose: +z, +x, -z, above views)
-#   bash bsh/ik_poses.sh              your settings (~/.config/zoxel/settings.cfg)
-#   bash bsh/ik_poses.sh --nobuild    (and any other bsh/tst.sh arguments, i.e. --1080p for a bigger image)
-#   zox_tst_settings= bash bsh/ik_poses.sh    the tests' default settings (Block Res 4)
+#   bash bsh/tools/ik_poses.sh              your settings (~/.config/zoxel/settings.cfg)
+#   bash bsh/tools/ik_poses.sh --nobuild    (and any other bsh/tst.sh arguments, i.e. --1080p for a bigger image)
+#   zox_tst_settings= bash bsh/tools/ik_poses.sh    the tests' default settings (Block Res 4)
 set -uo pipefail
 settings="${zox_tst_settings-$HOME/.config/zoxel/settings.cfg}"
 [[ -n "${settings}" && ! -f "${settings}" ]] && settings=""

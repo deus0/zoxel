@@ -59,7 +59,7 @@ fi
 # Uncomment to remove libs
 # rm -f "$PROJECT_DIR"/lib/linux_x64/*.so
 
-PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 
 # Build packages, shared with .github/workflows/build.yml
 mapfile -t packages < <(bash "${PROJECT_DIR}/bsh/deps.sh" "${ARGS[@]}")

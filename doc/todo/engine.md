@@ -115,11 +115,11 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
 	- like tst model_views (src/models/tst/model_views.c): realms generated one after another, a copy of the model's
 	  mesh from each, a camera per cell filtered to its copy (CameraFilter, CameraRenderer), gray, --1080p
 	- checks every cell drew, logs a variety score (pairs of cells that look different), fails if most look the same
-	- bash bsh/variants.sh <name> -> tst/variants/<name>.png, like bsh/model.sh
+	- bash bsh/variants.sh <name> -> tst/variants/<name>.png, like bsh/tools/model.sh
 - Spawning a terrain chunk, as a test function
 - Animated text
 - Numbers that impress for readme.md: a test measuring the engine's capacity
-- `bash bsh/test.sh <name>`: finds the test in the modules' tst folders, compiles that file with zoxel's src and
+- `bash bsh/tests/test.sh <name>`: finds the test in the modules' tst folders, compiles that file with zoxel's src and
   flecs, outputs a test to run
 - 2D rendering tests
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Compares cpu and gpu meshed terrain's screenshots (doc/features/gpu_meshing.md), test by test, on the real gpu
-#   bash bsh/compare_meshing.sh                 the default tests, real gpu
-#   bash bsh/compare_meshing.sh --soft          software rendering (llvmpipe)
-#   bash bsh/compare_meshing.sh --vulkan        the vulkan build
-#   bash bsh/compare_meshing.sh screenshot ...  only these tests
+#   bash bsh/tools/compare_meshing.sh                 the default tests, real gpu
+#   bash bsh/tools/compare_meshing.sh --soft          software rendering (llvmpipe)
+#   bash bsh/tools/compare_meshing.sh --vulkan        the vulkan build
+#   bash bsh/tools/compare_meshing.sh screenshot ...  only these tests
 #   --nobuild: the build as it is
 # Each test runs twice, without uis or the hud (--nouis --nohud: only the world in its shots), with the same build and seed (zox_tst_seed 666): cpu meshing, then --gpu_meshing, into
 # tst/compare_meshing/<cpu|gpu>/; every screenshot is compared with imagemagick:
@@ -12,7 +12,7 @@
 # Some difference is expected: gpu faces are a voxel each, their light blended across the whole face (no diagonal
 # seams), the cpu's big quads lit by their 4 corners. Prints a markdown table, exit 1 when a diff is over 0.08
 set -uo pipefail
-cd "$(dirname "$0")/.." || exit 2
+cd "$(dirname "$0")/../.." || exit 2
 tests=()
 mode=(--gpu)
 backend=()

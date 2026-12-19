@@ -119,6 +119,8 @@ The bigger, current ones, with the most detail.
 
 - The game tests in gam/zoxel/tst back to their modules one at a time, each on a fixture of what it uses
   (doc/plans/module_tests.md: sky, models, pickups, maps, items, quests done 2026-12-19)
+  - ready on branch gtests1's worktree, not merged: stat_icon_overlays (stats fixture), ui3_overlap (ui elements3);
+    each to be checked to fail with its code broken; statbars_hide failed on the stats fixture, kept in the game
 
 - tests that span modules sit where the build order lets them, not with what they test: find them a module after
   the ones they use (a tst module last in the build)
@@ -444,7 +446,7 @@ it, an Update variant tag the update systems read as a [none] term)
 
 - Virtual list scrollbar drag: one walk (it counts the rows in one pass, then walks to the page)
 - Game level build defaults: a game sets its own (zedit keeps logs and entity names in release: its hierarchy and
-  inspector show #ids without them), then bsh/zedit.sh goes; zedit
+  inspector show #ids without them), then bsh/tools/zedit.sh goes; zedit
   logs "Game has no skybox" at boot (an editor without a sky: not an error)
 - Shared ui textures: spawn_image clones its texture per image (clone_texture_data), so every fold arrow, icon and
   item image uploads its own copy. Let images link one texture instead (MeshTextureLink to a source with the
@@ -519,7 +521,7 @@ it, an Update variant tag the update systems read as a [none] term)
 	- on it now: npc_glance, npc_attacks, npc_leash, head_camera, pickup_pop, the quest, stats and held item tests,
 		clothes, bone_rebuild, gizmo_owner, player_respawn
 	- not yet: block_vox_hits and furniture_rotation (they want block voxes), quest_dialogue (the app closed)
-- tst body_views (src/equipment/tst/body_views.c, a character in the void, bash bsh/body.sh): any character kind
+- tst body_views (src/equipment/tst/body_views.c, a character in the void, bash bsh/tools/body.sh): any character kind
   (zox_tst_model=<name>); for debugging animations: walk, swing, raise an arm, a screenshot a few frames apart (a
   strip per view)
 - Faster quest tests: few entities, the realm's children spawned by hand, a world of their own

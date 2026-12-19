@@ -28,7 +28,7 @@ typedef struct zox_tst {
     byte tool;      // a capture to look at (bsh/tool.sh), not a check: run by name, in no suite
     byte app;
     byte full;      // an app test the full game's shards keep, though its module's own suite runs the rest
-    byte perf;      // measures: its numbers (zox_tst_perf) reported by bsh/perf.sh, it still runs in its suite
+    byte perf;      // measures: its numbers (zox_tst_perf) reported by bsh/tests/perf.sh, it still runs in its suite
     byte stress;    // a big load checked (bsh/tst.sh stress): out of all and perf.sh
     byte vulkan;    // runs on vulkan too (bsh/tst.sh all --vulkan-suite), opengl's suite runs it as ever
     ecs_entity_t module;

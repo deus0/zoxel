@@ -1,7 +1,7 @@
 // tst: model_views, spawns a model and looks at it from 4 viewports
 //  - its own model: a two coloured ball, 16 voxels across (spawn_vox_lods), no realm, player or terrain; the renderer
 //      fixture in models' own build, the menus in the full app (lights/tst/chunk3_parent.c zox_tst_views_setup)
-//  - for looking at a realm's model (a tool, bsh/model.sh): zox_tst_model or zox_tst_seed set, it generates a realm of
+//  - for looking at a realm's model (a tool, bsh/tools/model.sh): zox_tst_model or zox_tst_seed set, it generates a realm of
 //      its own on the main menu (the full app), then look at tst/model_views.bmp, or tst/models/<model name>.bmp (kept
 //      per model, to compare them) (top left +z, top right +x, bottom left -z, bottom right above at an angle)
 //  - zox_tst_model=<name> picks the model whose realm entity's name holds it, i.e. zox_tst_model=sword
@@ -15,7 +15,7 @@
 //      (fails if a viewport's camera didn't draw it, or one camera's clear wiped the others)
 //  - render code it leans on: spawn_viewport_camera, camera_look_at, viewport_grid_cell, zox_gpu_clear_rect
 // tst: instance_views, the same views of the model drawn instanced (vox_instance_render_system, its own shader:
-//  slimes and characters), tst/instance_views.bmp; both compared across backends by bsh/compare_backends.sh
+//  slimes and characters), tst/instance_views.bmp; both compared across backends by bsh/tools/compare_backends.sh
 extern char zox_screenshot_request[256];
 #define zox_tst_model_views_max 8
 static int zox_tst_model_views_count = 4;

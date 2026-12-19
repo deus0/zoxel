@@ -49,7 +49,7 @@ Code: [src/cameras](../../src/cameras) (components, matrices, viewports), [src/r
 | `camera_downscale` | `viewport_downscale` 4 on a bare app: render cameras a quarter of their cell, screen cameras the whole, through a resize (headless) |
 | `camera_frustum` | known boxes and 14k random points against the projection: nothing seen is culled, nothing hidden kept |
 | `camera_filter` | screenshots: a filtered camera draws only its own, an unfiltered one skips others' |
-| `model_views` | a realm model from 4 viewports on gray (`bash bsh/model.sh <name>`), each view drew it |
+| `model_views` | a realm model from 4 viewports on gray (`bash bsh/tools/model.sh <name>`), each view drew it |
 
 Each was checked against the bug it's for (putting the bug back fails it): the full screen clear, the `Camera3` scaling,
 the global far distance, a flipped frustum plane, a reversed yaw, filtering skipped.

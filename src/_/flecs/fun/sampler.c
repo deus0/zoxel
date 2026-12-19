@@ -1,7 +1,7 @@
 // Sampling profiler: ZOX_SAMPLE=path, the main thread's backtrace every 2ms with its frame, written at exit
 //  - ZOX_SAMPLE_ALL=1 too: every thread, a sample each 10ms of cpu time the process uses (the workers' octree,
-//      meshing and light work), bash bsh/sample_report.sh <file> <binary> 1 counts every frame
-//  - for when perf isn't there and ptrace is restricted (ptrace_scope 1), summarise with bsh/sample_report.sh
+//      meshing and light work), bash bsh/tools/sample_report.sh <file> <binary> 1 counts every frame
+//  - for when perf isn't there and ptrace is restricted (ptrace_scope 1), summarise with bsh/tools/sample_report.sh
 //  - found deleting walking every non fragmenting record (bsh/flecs_patches/04_nf_root_list.patch), see doc/commands.md
 #include <time.h>
 #include <signal.h>

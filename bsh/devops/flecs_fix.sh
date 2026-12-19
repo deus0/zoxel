@@ -49,7 +49,7 @@ set -euo pipefail
 #   - Fix: the roots and the prefab's own targets, bsh/flecs_patches/05_nf_root_instantiate.patch
 #
 # The patches are diffs in bsh/flecs_patches, applied in order with patch (no perl or python):
-#   - one per fix, made against a clean flecs.c v4.2.0 (bsh/flecs.sh downloads it)
+#   - one per fix, made against a clean flecs.c v4.2.0 (bsh/devops/flecs.sh downloads it)
 #   - a patch that's already in is skipped, one that doesn't apply stops (flecs changed? check upstream)
 #   - a new fix: edit inc/flecs/flecs.c, then diff -u a clean copy against it into the next numbered .patch
 #
@@ -76,7 +76,7 @@ set -euo pipefail
 
 file=inc/flecs/flecs.c
 if [[ ! -f "${file}" ]]; then
-    echo "!! [${file}] not found, download it with bash bsh/flecs.sh"
+    echo "!! [${file}] not found, download it with bash bsh/devops/flecs.sh"
     exit 1
 fi
 if ! command -v patch >/dev/null 2>&1; then

@@ -4,11 +4,11 @@ set -euo pipefail
 # ============================================================
 # Itch.io package upload (butler)
 #
-#   bash bsh/itch.sh                     pick a game and a channel
-#   bash bsh/itch.sh <game> <channel>    push that channel's newest package
-#   bash bsh/itch.sh <game> all          push every channel found for the game
-#   bash bsh/itch.sh <game> list         list the channels and packages, push nothing
-#   bash bsh/itch.sh <game> <channel> --preview
+#   bash bsh/devops/itch.sh                     pick a game and a channel
+#   bash bsh/devops/itch.sh <game> <channel>    push that channel's newest package
+#   bash bsh/devops/itch.sh <game> all          push every channel found for the game
+#   bash bsh/devops/itch.sh <game> list         list the channels and packages, push nothing
+#   bash bsh/devops/itch.sh <game> <channel> --preview
 #                                      compare with itch's last build, push nothing
 #
 # Environment:

@@ -128,11 +128,11 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 
 | Command | Shows |
 |---|---|
-| `bash bsh/punch.sh` | the punch from 4 angles: `tst/punch_views/punch.gif` (its speed), `punch_slow.gif` (2s), `tst/punch_views.png` |
-| `bash bsh/walk.sh` | the walk: `tst/walk_views/walk.gif`, `crouch.gif`, `tst/walk_views.png` |
-| `bash bsh/poses.sh` | `body_poses`: held poses from 4 views, holes painted magenta (`--weights`: painted by bone) |
-| `bash bsh/ik_poses.sh` | the ik rig's poses (reaching, leaning, crouching) |
-| `bash bsh/body.sh` | `body_views`: the whole character, still |
+| `bash bsh/tools/punch.sh` | the punch from 4 angles: `tst/punch_views/punch.gif` (its speed), `punch_slow.gif` (2s), `tst/punch_views.png` |
+| `bash bsh/tools/walk.sh` | the walk: `tst/walk_views/walk.gif`, `crouch.gif`, `tst/walk_views.png` |
+| `bash bsh/tools/poses.sh` | `body_poses`: held poses from 4 views, holes painted magenta (`--weights`: painted by bone) |
+| `bash bsh/tools/ik_poses.sh` | the ik rig's poses (reaching, leaning, crouching) |
+| `bash bsh/tools/body.sh` | `body_views`: the whole character, still |
 | `--bones` (any of them) | bone gizmos over the body see through and painted by bone: a line joint to joint, a box round each part turned with it, in its bone's paint. In game: the Gizmos debug ui (g), Bones |
 | `--xr-sim` | `xr_look_down` and `xr_lean` save what the eyes see to `tst/xr_eyes/` |
 
@@ -164,7 +164,7 @@ magick /tmp/f_0[0-9].png -crop 960x540+0+0 +repage -resize 50% +append /tmp/stri
 ## Lessons
 
 - **Pivots at joints.** Limbs turning about their middles looked like a skinning bug (strips at the elbow).
-  `bash bsh/punch.sh --bones` shows each box turning about its joint.
+  `bash bsh/tools/punch.sh --bones` shows each box turning about its joint.
 - **`zox_setv` is deferred** to the next merge: in a multi threaded system writing another entity, it lands after the
   hierarchy, a frame late. Write in place (`zox_getm`) when the entity is yours to write (a skeleton's own bones).
 - **Systems read other entities racily.** In one pipeline step each worker runs every system on its slice: a bone's

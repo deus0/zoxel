@@ -12,30 +12,30 @@
 | target | command | output |
 |---|---|---|
 | linux x64, vulkan, dev | bash bsh/build.sh (vulkan and dev are build.sh's defaults, --release for an optimised one) | bin/zoxel_linux_x64_vulkan_sdl_dev/ ([Vulkan rollout](../features/vulkan.md)) |
-| linux x64 / arm, vulkan | bash bsh/docker.sh --release --x64 --vulkan (CI: build.sh --release --package --docker --vulkan) | zip/zoxel_linux_x64_vulkan_sdl_<date>.zip (shaderc in it) |
+| linux x64 / arm, vulkan | bash bsh/devops/docker.sh --release --x64 --vulkan (CI: build.sh --release --package --docker --vulkan) | zip/zoxel_linux_x64_vulkan_sdl_<date>.zip (shaderc in it) |
 | android arm, vulkan | bash bsh/android/build.sh zoxel --release --signed --vulkan | zip/zoxel_android_arm_vulkan_<date>.apk |
 | android xr, vulkan | bash bsh/android/build.sh zoxel --release --signed --xr --vulkan (OpenXR's XR_KHR_vulkan_enable2) | zip/zoxel_android_arm_xr_vulkan_<date>.apk |
-| windows x64, vulkan | bash bsh/windows.sh --release --vulkan | zip/zoxel_windows_x64_vulkan_sdl_<date>.zip |
-| windows x64, opengl | bash bsh/windows.sh --release --opengl | zip/zoxel_windows_x64_opengl_sdl_<date>.zip |
+| windows x64, vulkan | bash bsh/devops/windows.sh --release --vulkan | zip/zoxel_windows_x64_vulkan_sdl_<date>.zip |
+| windows x64, opengl | bash bsh/devops/windows.sh --release --opengl | zip/zoxel_windows_x64_opengl_sdl_<date>.zip |
 | linux x64, opengl, dev | bash bsh/build.sh --opengl | bin/zoxel_linux_x64_opengl_sdl_dev/ |
-| linux x64, opengl | bash bsh/docker.sh --release --x64 --opengl | zip/zoxel_linux_x64_opengl_sdl_<date>.zip |
+| linux x64, opengl | bash bsh/devops/docker.sh --release --x64 --opengl | zip/zoxel_linux_x64_opengl_sdl_<date>.zip |
 | android arm, opengl es | bash bsh/android/prepare.sh, then bash bsh/android/build.sh zoxel --release --signed | zip/zoxel_android_arm_<date>.apk |
 | android arm, unsigned | bash bsh/android/build.sh zoxel --release --unsigned | zip/zoxel_android_arm_unsigned_<date>.apk |
-| web (webgl 2, emscripten) | bash bsh/web.sh zoxel --release (--logs: logs to the page's console, --package: a zip) | bin/zoxel_web/ (index.html), zip/zoxel_web_<date>.zip |
-| all platforms + itch.io | bash bsh/release.sh | zip/, vulkan then opengl, then bsh/itch.sh pushes every channel |
+| web (webgl 2, emscripten) | bash bsh/devops/web.sh zoxel --release (--logs: logs to the page's console, --package: a zip) | bin/zoxel_web/ (index.html), zip/zoxel_web_<date>.zip |
+| all platforms + itch.io | bash bsh/devops/release.sh | zip/, vulkan then opengl, then bsh/devops/itch.sh pushes every channel |
 
 - a clean checkout fetches what it needs, ext/ lib/ inc/ zip/ are gitignored
-	- flecs: bash bsh/flecs.sh, downloads 4.2.0 to inc/flecs and applies our [patches](flecs_patches.md)
+	- flecs: bash bsh/devops/flecs.sh, downloads 4.2.0 to inc/flecs and applies our [patches](flecs_patches.md)
 	- SDL: build.sh downloads (bsh/devops/libs-download.sh) and compiles it (bsh/devops/libs-compile.sh, cmake) into lib/<os>_<arc>
 	- windows vulkan: libs-download.sh --vulkan-windows gets msys2's vulkan headers, loader and shaderc packages into
 	  ext/vulkan_windows (needs zstd), shaderc's dll goes in the zip, vulkan-1.dll is windows' own
 - linux and windows use SDL3, windows cross compiled with mingw
 - web: web.sh fetches emscripten's sdk into web/ (gitignored) the first time, sdl3 is emscripten's port
 	- python: emsdk and emcc need it; on windows web.sh finds a real one or installs it with winget (user scope,
-	  bsh/deps_windows.sh install_windows_python), only for web builds
+	  bsh/devops/deps_windows.sh install_windows_python), only for web builds
 	- play it: serve bin/zoxel_web (python -m http.server 8080 in it), open http://127.0.0.1:8080
-	- tests in a headless browser: bash bsh/web_tst.sh (a default set, pure logic up to a player respawning) or
-	  bash bsh/web_tst.sh <names>; builds web.sh --tests (bin/zoxel_web_tst), playwright's chromium in web/, logs in
+	- tests in a headless browser: bash bsh/tests/web_tst.sh (a default set, pure logic up to a player respawning) or
+	  bash bsh/tests/web_tst.sh <names>; builds web.sh --tests (bin/zoxel_web_tst), playwright's chromium in web/, logs in
 	  tst/web_<name>.log. CI runs the default set in the web job. zox_web_tst_cpu=<n> slows its cpu n times, as ci's
 	  (doc/engine/tests.md)
 	- one thread (no -pthread), saves in the browser's IndexedDB (src/_/platforms/web/pre.js), the canvas fills the
@@ -44,7 +44,7 @@
 - bsh/deps.sh lists the apt packages, docker.sh and CI both use it, add new packages there
 
 ## Itch.io
-- bash bsh/itch.sh (pick), bash bsh/itch.sh zoxel <channel>, bash bsh/itch.sh zoxel all (every channel), bash bsh/itch.sh
+- bash bsh/devops/itch.sh (pick), bash bsh/devops/itch.sh zoxel <channel>, bash bsh/devops/itch.sh zoxel all (every channel), bash bsh/devops/itch.sh
   zoxel list (each channel's package, pushes nothing); add --preview to compare with itch's last build without
   uploading; itch_dry=1 prints the local commands without contacting itch, itch_packages=<dir> (default zip)
 - a channel is named from the package's words: <platform>_<arch>, then _xr, then _opengl (vulkan, the flagship, has the
@@ -65,7 +65,7 @@ later Codeberg), so a leaked one can be revoked without the others.
 
 1. Make a key: log in to itch.io, then your avatar (top right), Settings, API keys
    (https://itch.io/user/settings/api-keys), Generate new API key, and copy it.
-2. On your pc: run `bash bsh/itch.sh` once and paste it when asked. It's saved in ~/.config/butler/env, readable by
+2. On your pc: run `bash bsh/devops/itch.sh` once and paste it when asked. It's saved in ~/.config/butler/env, readable by
    your user only.
 3. For GitHub's CI: the repo on github.com, Settings (the repo's tab, not your account's), Secrets and variables,
    Actions, New repository secret. Name it `BUTLER_API_KEY`, paste the key as the secret, Add secret.
@@ -90,12 +90,12 @@ page shows each key, so the one to revoke is the one ending in those characters.
 	  packages from `bash bsh/deps.sh --tests`); failed logs are the shard's tst-logs artifact. Shard 8 then builds
 	  vulkan and runs `bash bsh/tst.sh all --vulkan-suite --shard 1/1` on lavapipe (the tests marked
 	  `zox_tst_set_vulkan`, which the opengl shards run too), reported as vulkan/<test>
-	- `web_test`: bsh/web_tst.sh's default set in chromium, including the geometry and chunk render smokes
+	- `web_test`: bsh/tests/web_tst.sh's default set in chromium, including the geometry and chunk render smokes
 	- `android_test`: an x86_64 test apk on a headless Android emulator, provisioned by the SDK and shell
 	  (bsh/android/emulator_tst.sh); bsh/android/tst.sh checks native rendering, then Home/minimize and
 	  relaunch/restore. The Android release builds wait for it
 	- shards stay as the tests get faster ([plans/tests.md](../plans/tests.md)): more tests keep coming
-- `report` (also when tests failed): the shards' results (tst/results_<i>.tsv) merged by bsh/tst_report.sh, a
+- `report` (also when tests failed): the shards' results (tst/results_<i>.tsv) merged by bsh/tools/tst_report.sh, a
   summary on the run's page (failures, slowest tests); on master, its files on the `tests` release (results.tsv,
   badge.json, slow.json, meta.json), replaced each run, red days included
 	- the readme's badges show them through the pages site: its update workflow pulls them into
@@ -104,11 +104,11 @@ page shows each key, so the one to revoke is the one ending in those characters.
 	- CI never commits or pushes to master; the pages site keeps one automatic commit, replaced each update
 - every push: then builds vulkan first, windows x64, linux x64, linux arm (github's arm runner,
   natively), android arm and android xr (--xr --vulkan); then opengl, windows x64, linux x64, linux arm, android arm and
-  android xr (--xr, OpenXR from bsh/xr.sh);
+  android xr (--xr, OpenXR from bsh/devops/xr.sh);
   uploads the zips and apks as artifacts, and on master replaces the nightly release
 	- pull requests from forks run the same; one from this repo's own branch is skipped, its pushes already run
 - weekly on Monday at 03:17 utc: tests and builds master, then `itch` pushes the nightly's builds to itch.io with
-  `bash bsh/itch.sh zoxel all` and the BUTLER_API_KEY secret (skipped without it)
+  `bash bsh/devops/itch.sh zoxel all` and the BUTLER_API_KEY secret (skipped without it)
 	- start a nightly by hand without an itch push: actions, build, run workflow, on master
 - caches ext/ + lib/ and inc/flecs, a lib or flecs script change rebuilds them
 - android: android_prepare.sh downloads the sdk, ndk and gradle into and/ (cached), android.sh signs the apk

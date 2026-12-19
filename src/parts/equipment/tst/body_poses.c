@@ -1,6 +1,6 @@
 #ifndef zox_module_universe
 // tst: body_poses, a character held in poses (arms forward, up, out, a stride, sitting...) to look for holes in its skin
-//  - bash bsh/poses.sh (your settings, i.e. Block Res 5), then look at tst/body_poses.png (a row a pose, 4 views each:
+//  - bash bsh/tools/poses.sh (your settings, i.e. Block Res 5), then look at tst/body_poses.png (a row a pose, 4 views each:
 //      +z, +x, -z, above), holes painted magenta
 //  - the body_views setup (a character of the player's kind in the void, 4 viewport cameras), then its animations let go
 //      of its bones (ShoulderBone, ThighBone, HeadBone tags off, the ShoulderBoneLink unlinked) and each pose is set on
@@ -15,7 +15,7 @@
 //  - logs the bones (role, parent, position), the cracks and holes a pose
 // tst: body_weights, the same poses with the skin painted by bone (paint_weights, bone.vert: a colour a bone, mixed at
 //  joints by weight), to see which bone moves each part of the body and its clothes: tst/body_weights/<n>_<pose>.bmp
-//  - bash bsh/poses.sh --weights, then tst/body_weights.png
+//  - bash bsh/tools/poses.sh --weights, then tst/body_weights.png
 //  - a clothes voxel's colour should be the body part's under it: a sleeve the arm's, the shorts' legs the thighs'
 //  - the body_poses checks too: the clothes' parts crawling along them (combine_parts_resolve) left 242 open edges
 #define zox_tst_poses_views 4

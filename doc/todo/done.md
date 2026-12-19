@@ -4,6 +4,13 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-19
+- [x] [xr] labels and every 3D ui gone on Vulkan with post processing off: the eye's flipped projection wound
+  triangles clockwise, Vulkan still culled clockwise fronts; zox_gpu_front_clockwise on both backends (tst
+  xr_ui_over_nopost, in the Vulkan suite)
+- [x] [tests] 15, xr stick locomotion is checked by xr_stick on the body fixture (9.6s, 24 checks); xr_stick_world and
+  perf_place stay a game soak and a perf test, run by name only, never in CI
+- [x] [bsh] 35, loose scripts into folders: bsh/ keeps build, tst, deps and tool; tools/ the captures and views,
+  devops/ releases, deps and flecs, tests/ the lints, perf and test runners
 - [x] [tests] 34, tst/ a folder per test beside its outputs (tst/<folder>/<test>/: its log, mem, failed logs), the
   tests' builds in tst/bin/ (build.sh --out takes a path)
 - [x] [tests] 31, model_shapes an engine test in models on its own graphs (shapes, lobes, a head, the cookie: ~0.05s, was
@@ -503,7 +510,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   Rendering, Saves and architecture guides describe the same entity/system boundaries
 
 ## 2026-12-09
-- [x] Pure base tests run without the game: `bsh/lint_base.sh` compiles `bsh/tests/base.c` with the host C compiler alone,
+- [x] Pure base tests run without the game: `bsh/tests/lint_base.sh` compiles `bsh/tests/base.c` with the host C compiler alone,
   reusing the existing dynamic-array test body through a tiny check shim. No Flecs world, app, renderer or game code is linked.
   All 9 checks pass directly and through `bsh/tst.sh lint_base`; `lint_base` is enrolled in the parallel suite
 - [x] Memory-component arrays live below Core: fixed arrays, dynamic arrays, queues and their generic memory helpers moved
@@ -1362,7 +1369,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   are per buffer, zox_gpu_clear_buffers); the integer mask sampler left on zexture's unit (its units set always);
   vox meshes and 3D ui elements drawn before their upload with more indices than their buffers held (both draw their
   MeshRenderCount); web ran as desktop gl, not gles 3, and enabled GL_PROGRAM_POINT_SIZE each particle draw. bash
-  bsh/web_tst.sh: 12 of 12, player_spawn 27s
+  bsh/tests/web_tst.sh: 12 of 12, player_spawn 27s
 -x A crack vox lit as the terrain round it: it was lit flat by its brightest neighbour (by a street lamp it popped, at
   night it didn't match), and never again once spawned. It draws with colored3D_faces: each face blends its 4 corner
   lights, the sky's and blocks', the smooth lights the terrain gives that block's faces (smooth_face_lights), held in
@@ -2037,7 +2044,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 -x The off hand in a punch (OffShoulderBoneLink, swings' off_back / off_out, ik/sys/swing.c): the left fist comes up with
   it, out ahead as the right winds up, pulled back to the chin as it lands (the recoil), up a moment after; tst
   punch_views checks it
--x The walk's gait (bones/sys/arm_control.c, arm_swing.c, tst walk_views, bash bsh/walk.sh): steps from the speed over
+-x The walk's gait (bones/sys/arm_control.c, arm_swing.c, tst walk_views, bash bsh/tools/walk.sh): steps from the speed over
   the stride (the feet skated at a fixed pace), strides 25 degrees (60 scissored) and arms 28 (110 swung them up level),
   the swinging leg's knee lifts its foot, elbows soft; the body bobs over its stance foot (L (1 - cos) of its angle), so
   that foot holds within 1cm (it rose and sank 16cm) and the head bobs 3.5cm in step (its random oscillation is gone);
@@ -2050,7 +2057,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   forearm a gap off the upper arm, the skin between stretched into strips (tst punch_views); legs swing from the hips,
   the head turns at the neck. BoneCentre keeps the part's middle (the head camera, look_point, the mugshot, the gizmo)
 -x A gif recorder (src/graphics/fun/gif.c): zox_gif_record(path, fps), zox_gif_stop(), frames taken before the
-  swap (zox_gpu_read_screen, which screenshots use too); tst punch_views and bash bsh/punch.sh record the punch from 4
+  swap (zox_gpu_read_screen, which screenshots use too); tst punch_views and bash bsh/tools/punch.sh record the punch from 4
   angles
 -x The raised guard held the arm up straight (0.95 of its reach, a salute from outside): a fighting guard now, the
   fist ahead of the chin, the elbow bent (0.8); eating brings the hand nearer the mouth (tst swing_motion measured it
@@ -2213,7 +2220,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 -x clothes' skinning: clothes voxels take the body part they're nearest to through the clothes (a flood out from the
   body a layer at a time, not the first found, which crawled along them), parts not joined kept a voxel apart
   (CombineParents), the touching-parts double faces (vox_mesh_parts) removed; Paint Weights works again (bone.vert
-  colours by bone); tst body_weights (bash bsh/poses.sh --weights); the tests list holds 512 (256 was full, the
+  colours by bone); tst body_weights (bash bsh/tools/poses.sh --weights); the tests list holds 512 (256 was full, the
   last test, xr_continue, was dropped) (doc/features/skeletons.md)
 -x swimming: InWater with the splash, swim_system (it floats, drags, jump strokes up), jump out at a shore, half
   speed walking; the view under water blue and thick fog (cameras.Underwater, render_underwater, the sky too), sounds
@@ -2294,7 +2301,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 -x tst xr_lean: xr_body's later phases (crouch, turn round, 72 fps, bend, recentre), xr_body ran past the test's time
 -x tst ik_poses: the ik rig posing a character (reaching up, out, ahead, down, wrists rolled, leaning ahead and to
   the side, crouching, both): hands on target, feet where they stood, crouched the knees ahead and the hips lower,
-  the neck the lean's way; bash bsh/ik_poses.sh saves tst/ik_poses.png
+  the neck the lean's way; bash bsh/tools/ik_poses.sh saves tst/ik_poses.png
 -x XR arms reach every way: the hands' targets from the shoulders (the player's from their neck, the body's facing
   and lean; the body's leaned as it is now), the player's arm scaled to the body's; from the eyes the body's
   shoulders (lower, further back, wider) overreached up and ahead (the hand short of the controller) and bent down
@@ -2411,7 +2418,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 -x player character looks at npc body and not their head
     - player still not facing npc when walking to them
 -x npcs shouldnt jump randomly when you are talking *unless theyre hyper*
--x Blocks checked by eye: the bed and door with bsh/model.sh; tst block_frames for animated blocks (water's 16 frames
+-x Blocks checked by eye: the bed and door with bsh/tools/model.sh; tst block_frames for animated blocks (water's 16 frames
   side by side, they loop and tile); tst sea_level looks down at open water and sees it move
 -x A sea: ground below 18 is under water up to it (heights/sys/landfill.c terrain_sea_height), about a tenth of the
   land; sand moved up to 21 for its shores (the land is mostly 17 to 30 high, tst sea_level logs its spread); tst
@@ -2765,7 +2772,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 	  inside flecs_on_delete_clear_ids, after the marked ids were counted, so the ids those deletes marked ((*, ui)) were dropped
 	- the leaked (*, ui) record stayed MarkedForDelete, pair ids ignore generations, so the next entity recycling that id
 	  skipped all (*, e) cleanup when deleted
-	- fix: bsh/flecs_fix.sh "ZOXEL PATCH cleanup" runs those deletes in their own pass and repeats until no new ids
+	- fix: bsh/devops/flecs_fix.sh "ZOXEL PATCH cleanup" runs those deletes in their own pass and repeats until no new ids
 	- tests: links_cleanup 12/12 cases, stream_npcs no npc errors
 -x Player spawn sometimes stalled (~1 in 3 new games), player never placed, terrain streaming stopped
 	- cause: the town placer cleared the TerrainSpawnQueue with count = 0, its positions hash kept them,
@@ -3771,8 +3778,8 @@ Disabling Lods means:
 -x Fix realm / Terrain not deleting when game ends
 	-x omg this was camera issue - didnt update it
 -x Fix ./bsh/windows-headless.sh
--x Fix ./bsh/windows.sh
-	-x use bsh/windows.sh
+-x Fix ./bsh/devops/windows.sh
+	-x use bsh/devops/windows.sh
 -x 3D uis are broken atm due to changes in parenting
 -x Tooltip text isnt moving
 -x Header text is missing for user uis

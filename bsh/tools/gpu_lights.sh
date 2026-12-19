@@ -2,9 +2,9 @@
 # Looks at gpu meshing's lighting: a torch lit cave drawn 4 ways (tst gpu_light_views, doc/tec/gpu_meshing.md),
 #   saves tst/gpu_light_views/gpu_light_views.png: unlit (top left), face (top right), vertex (bottom left, as cpu meshes are lit),
 #   pixel (bottom right, bilinear across each face)
-#   bash bsh/gpu_lights.sh              software rendering (as tests)
-#   bash bsh/gpu_lights.sh --1080p      bigger, to see the difference between vertex and pixel
-#   bash bsh/gpu_lights.sh --visible    on the real gpu
+#   bash bsh/tools/gpu_lights.sh              software rendering (as tests)
+#   bash bsh/tools/gpu_lights.sh --1080p      bigger, to see the difference between vertex and pixel
+#   bash bsh/tools/gpu_lights.sh --visible    on the real gpu
 set -uo pipefail
 output=$(bash bsh/tst.sh gpu_light_views "$@" 2>&1)
 code=$?
