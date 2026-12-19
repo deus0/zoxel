@@ -6,7 +6,7 @@
 //  - logs: stream steps (a tunk border crossed until the tunk crossed into is at its lod for where the player is)
 //    median and p95, chunks spawned a second (wall time), frame ms median, p95 and slowest,
 //    frames over 33ms (hitches), and frames spent in a town
-//  - run: bash bsh/tst.sh perf_stream_game [--release] [--gpu], bash bsh/perf.sh perf_stream_game
+//  - run: bash bsh/tst.sh perf_stream_game [--release] [--gpu], bash bsh/tests/perf.sh perf_stream_game
 #define zox_tst_psg_dt (1.0 / 60.0)
 #define zox_tst_psg_walk_seconds 12.0
 #define zox_tst_psg_rise_seconds 2.0

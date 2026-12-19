@@ -1,4 +1,4 @@
-// tool: sky_clouds, a picture of clouds over a whole realm looking up (bsh/compare_backends.sh); their checks run on
+// tool: sky_clouds, a picture of clouds over a whole realm looking up (bsh/tools/compare_backends.sh); their checks run on
 //  the sky module's fixture (tst cloud_field: count, height, drift, wrap, seen looking up)
 //  - clouds over the realm (src/sky): its children, high above, drifting with the wind
 //  - the player lifted, its body hidden and looking up, a screenshot (tst/sky_clouds.bmp) to look at, it logs
