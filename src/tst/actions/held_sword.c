@@ -256,5 +256,6 @@ void zox_tst_held_sword_check(ecs* world) {
 
 void zox_tsts_held_sword(ecs* world) {
     zox_tst_add("held_sword", zox_tst_held_sword_ready, zox_tst_held_sword_check, 120);
+    zox_tst_set_args("held_sword", "--window 128x128");
     zox_tst_set_setup("held_sword", zox_tst_void_setup, 1);
 }

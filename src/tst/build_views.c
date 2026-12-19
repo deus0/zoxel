@@ -85,6 +85,7 @@ byte zox_tst_build_views_ready(ecs* world) {
 
 void zox_tsts_build_views(ecs* world) {
     zox_tst_add("build_views", zox_tst_build_views_ready, NULL, 120);
+    zox_tst_set_args("build_views", "--window 128x128");
     zox_tst_set_setup("build_views", zox_tst_void_setup, 1);
     zox_tst_set_tool("build_views");
 }

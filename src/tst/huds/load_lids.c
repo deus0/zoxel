@@ -103,5 +103,6 @@ void zox_tst_load_lids_check(ecs* world) {
 
 void zox_tsts_huds_load_lids() {
     zox_tst_add("load_lids", zox_tst_load_lids_ready, zox_tst_load_lids_check, 120);
+    zox_tst_set_args("load_lids", "--window 256x256");
     zox_tst_set_app("load_lids");
 }

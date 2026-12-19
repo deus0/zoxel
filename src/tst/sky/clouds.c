@@ -68,6 +68,7 @@ void zox_tst_sky_clouds_check(ecs* world) {
 
 void zox_tsts_zoxel_sky(ecs* world) {
     zox_tst_add("sky_clouds", zox_tst_sky_clouds_ready, zox_tst_sky_clouds_check, 120);
+    zox_tst_set_args("sky_clouds", "--window 128x128");
     zox_tst_set_setup("sky_clouds", zox_tst_level_setup, 0);
     zox_tst_set_app("sky_clouds");
     zox_tst_set_tool("sky_clouds");
