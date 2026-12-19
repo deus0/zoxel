@@ -50,14 +50,22 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   - visually see the speed ups
   - /flytest - opens a window with the render texture to this test camera - running in a seperate thingo
 
-## Lod regions told when built
-- [ ] a waiting region is polled each frame (far 16's load tail: ~200 gathered a frame, ~50 commit, 1.6 of the swap's
-      2ms): a region looked at again when one of its targets finishes building, not every frame
-      (doc/plans/lod_regions.md; gpu_grid_settle also turns ~90 meshes a frame away in the tail, lights settled)
+## Load tail rounds
+- [ ] far 16's load tail (1.4s to 3.1s, after its load screen: meshes and swaps alone) is rounds of builds in a row:
+      a region commits, its neighbours' borders rebuild against it, then theirs. Polling less didn't shorten it
+      (experiments.md). Fewer rounds: far first reveals planned as they'll show (done under the load screen only, as
+      a reveal beside one not shown yet is a hole while it's in view). Undecided: may show far-edge gaps for frames
+
+## Chunk draws batched
+- [ ] idle's draws grow with chunks: far 24 walks 9700 chunk meshes a frame, each its own uniforms and draw (render
+      0.4ms held, 2.75ms cpu; camera_render3 0.7ms). Many chunks a draw (multi-draw indirect over shared buffers,
+      transforms and fades in a buffer) needs a plan first (doc/plans): gl, vulkan and the Quest's paths
 
 ## Post processing cost
-- [ ] the post pass costs far 8 idle 550 against 1070fps without it (--nopost), outlines alone ~0.6ms; bloom and
-      outlines off together is as slow as both on (an odd path, or the shared cpu/gpu power: doc/howto/profiling.md)
+- [ ] far 8 idle by post setting (2026-12-20, one run each): all on 558fps, outlines off 796, bloom off 635, both off
+      548, both off and no tonemap 556, --nopost 1001. Not additive: both off is slower than outlines off alone, so
+      the pass' cost isn't its effects but its render texture and full screen draw (or the cpu/gpu shared power,
+      doc/howto/profiling.md). Per pixel, so it doesn't grow with chunks
 
 ## In game recording
 - [ ] record the game at 60fps: each frame copied to a small ring of cached host buffers (vulkan_readback_memory_type)

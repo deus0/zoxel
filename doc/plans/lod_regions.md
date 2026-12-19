@@ -48,3 +48,16 @@ What it removes: the old depth build of a changing neighbour (1.), and the secon
 chunk_mesh_flicker three times, stream_seams, lod_swap, lod_swap_borders, lod_light_flash, chunk_transition_queue,
 perf_place (its stream steps settle), the flat flyby's holes; perf_terrain far 8, 16 and 24 against 11-20 (load,
 stream), builds a mesh a stream step (seq counts) from 2.5 towards 1.
+
+## A waiting region, told when built (not taken)
+
+Side by side it gained far 16 stream only (+14%), nothing measurable at far 24: not worth its moving parts.
+
+Leaving a waiting region out of the swap's queue until a mesh it waits on builds: far 8 stream 209 to 236fps, far
+16 load 3.06 to ~3.3s (experiments.md). The first form, a countdown byte on chunks cleared from chunk_gpu_mesh_system,
+was reverted as unmaintainable. A plain ECS form needs the region's meshes found from its root:
+
+- MeshGroupOwner as a relationship, (MeshGroupOwner, root) on each prepared mesh (a chunks3 component: core)
+- a root waiting gets a ChunkRegionWaiting tag, left out of chunk_mesh_queue_add_system's query
+- a lights3 transitions system over tagged roots removes the tag once no (MeshGroupOwner, root) mesh still builds
+  (BuildMesh, MeshDirty, not MeshBuilt): no counter, no other module writes the tag
