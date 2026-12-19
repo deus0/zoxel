@@ -450,7 +450,8 @@ static int xr_update_input() {
     return 1;
 }
 
-static float2 xr_get_left_stick() {
+// a hand's stick (the left moves, the right turns), its deadzone applied
+static float2 xr_get_stick(XrAction action, XrPath hand_path) {
     float2 stick = { 0, 0 };
     XrActionStateVector2f state = {
         .type = XR_TYPE_ACTION_STATE_VECTOR2F
@@ -459,8 +460,8 @@ static float2 xr_get_left_stick() {
         xr_session,
         &(XrActionStateGetInfo){
             .type = XR_TYPE_ACTION_STATE_GET_INFO,
-            .action = move_action,
-            .subactionPath = left_hand_path
+            .action = action,
+            .subactionPath = hand_path
         },
         &state
     );
@@ -471,25 +472,12 @@ static float2 xr_get_left_stick() {
     return stick;
 }
 
-static float2 xr_get_right_stick(void) {
-    float2 stick = { 0, 0 };
-    XrActionStateVector2f state = {
-        .type = XR_TYPE_ACTION_STATE_VECTOR2F
-    };
-    XrResult result = xrGetActionStateVector2f(
-        xr_session,
-        &(XrActionStateGetInfo){
-            .type = XR_TYPE_ACTION_STATE_GET_INFO,
-            .action = turn_action,
-            .subactionPath = right_hand_path
-        },
-        &state
-    );
-    if (XR_SUCCEEDED(result) && state.isActive) {
-        stick.x = xr_apply_deadzone(state.currentState.x);
-        stick.y = xr_apply_deadzone(state.currentState.y);
-    }
-    return stick;
+static inline float2 xr_get_left_stick() {
+    return xr_get_stick(move_action, left_hand_path);
+}
+
+static inline float2 xr_get_right_stick() {
+    return xr_get_stick(turn_action, right_hand_path);
 }
 
 // a hand's boolean action (hand: 0 left, 1 right)

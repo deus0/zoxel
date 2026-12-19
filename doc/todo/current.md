@@ -35,7 +35,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 30. [ ] [collections] tunk maps on quadtrees, a worktree trial, by node not by sample (doc/plans/tunk_quadtrees.md)
 
 ## 7. Tidy (after the build work)
-33. [ ] [all] remove duplicates only (code done another way), never unfinished work (neurals, 2D)
 ## Quest playtest notes 2026-12-14
 - punch animates (the skill), the ghost arms stay with your real hands as the skeleton's swing moves away
 - npcs outside towns: a saved settings.cfg keeps its old Npc Range 1, set it to 2 on the headset to try it

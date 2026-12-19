@@ -24,15 +24,6 @@ static inline byte voctree_sprinkle_touches(VoxelNode* voctree, byte depth, int 
     return 0;
 }
 
-static inline uint voctree_sprinkle_rand(uint* state) {
-    uint x = *state;
-    x ^= x << 13;
-    x ^= x >> 17;
-    x ^= x << 5;
-    *state = x;
-    return x;
-}
-
 int voctree_sprinkle(
     VoxelNode* voctree,
     byte depth,
@@ -90,7 +81,7 @@ int voctree_sprinkle(
     state ^= 0x9e3779b9;
     const int picks = count < places_count ? count : places_count;
     for (int i = 0; i < picks; i++) {
-        const int j = i + (int) (voctree_sprinkle_rand(&state) % (uint) (places_count - i));
+        const int j = i + (int) (noise_rand(&state) % (uint) (places_count - i));
         const byte3 swap = places[i];
         places[i] = places[j];
         places[j] = swap;
