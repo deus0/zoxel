@@ -12,6 +12,7 @@ typedef struct {
 #define theme_pick_grass { &zox_id(ColorComplement), &zox_id(ColorMid), &zox_id(ColorVivid) }
 #define theme_pick_sand { &zox_id(ColorAnalogous), &zox_id(ColorLight), &zox_id(ColorMuted) }
 #define theme_pick_snow { &zox_id(ColorNeutral), &zox_id(ColorLight), &zox_id(ColorMuted) }   // near white, the base's hue a tint
+#define theme_pick_gravel { &zox_id(ColorNeutral), &zox_id(ColorMid), &zox_id(ColorMuted) }   // grey-brown, the base's hue a tint
 #define theme_pick_stone { &zox_id(ColorNeutral), &zox_id(ColorMid), &zox_id(ColorMuted) }
 #define theme_pick_obsidian { &zox_id(ColorNeutral), &zox_id(ColorDark), &zox_id(ColorMuted) }
 #define theme_pick_wood { &zox_id(ColorBase), &zox_id(ColorMid), &zox_id(ColorVivid) }
