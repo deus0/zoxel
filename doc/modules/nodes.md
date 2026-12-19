@@ -62,7 +62,7 @@ zox_setv(own, IntValue, n + 1);
 
 - Graphs are shared and never written while running: `node_variable_write` takes a process (0 for a graph), and
   makes the process's own value only when it first writes, linked to the graph's with `VariableLink`. A process that
-  only reads makes nothing
+  only reads makes nothing. A stacked graph's run holder (a model) has its own the same way (`node_variable_own`)
 - A value made in a system (deferred) is found from the next merge: write a variable once per node
 - Its values are the process's children, deleted with it
 - Names are found by a scan of the children: graphs have a few

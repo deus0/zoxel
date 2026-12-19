@@ -10,6 +10,8 @@ typedef struct {
     const CombineParents* parents;
     const MaskOctree* masks[256];   // each clothes entry's volume (its cloth and hollow inside), placed at origin, depth
     int3 origins[256];
+    int3 sizes[256];                // its own size and its size placed (clothes stretched across: combine_over_size)
+    int3 placed[256];
     byte depths[256];
     int3* pending;                  // clothes voxels whose part is found after every part is placed, and their entries
     byte* entries;
@@ -28,6 +30,34 @@ static inline byte combine_parts_get(const combine_parts* parts, int3 p) {
 
 static inline void combine_parts_set(combine_parts* parts, int3 p, byte part) {
     parts->cells[(p.x * parts->size.y + p.y) * parts->size.z + p.z] = part;
+}
+
+// clothes' size across, stretched as the part they cover (its vox) is to the first of its kind (its parent's first
+//  vox: a part's first build, what they're fitted to; parts' fun/build.c), else their own
+static inline int3 combine_over_size(ecs* world, entity part_vox, int3 size) {
+    const entity kind = zox_valid(part_vox) ? zox_get_parent(world, part_vox) : 0;
+    const entity first = zox_valid(kind) ? zox_get_child_by_id(world, kind, zox_id(ChunkSize)) : 0;
+    if (!zox_valid(first) || first == part_vox || !zox_has(part_vox, ChunkSize)) {
+        return size;
+    }
+    const int3 a = zox_getv(first, ChunkSize), b = zox_getv(part_vox, ChunkSize);
+    size.x = int_max(1, (int) lroundf((float) size.x * b.x / int_max(1, a.x)));
+    size.z = int_max(1, (int) lroundf((float) size.z * b.z / int_max(1, a.z)));
+    return size;
+}
+
+// a placed voxel's own across (an entry stretched: combine_over_size), its edges on its own edges (shrunk, its far
+//  side's shell kept)
+static inline int combine_across(int at, int own, int placed) {
+    return own == placed || placed < 2 ? at : (at * (own - 1) + (placed - 1) / 2) / (placed - 1);
+}
+
+// an entry's part's vox, if it's clothes (over) over one (CombineParents)
+static inline entity combine_over_part(const CombineList* voxes, const CombineOver* over, const CombineParents* parents,
+    byte entry)
+{
+    const byte part = over && parents && (over->value[entry] & combine_over) ? parents->value[entry] : 0;
+    return part && part - 1 < voxes->length ? voxes->value[part - 1] : 0;
 }
 
 // a part (entry + 1) a clothes entry covers: its parent part, or under it; any with no parents
@@ -93,7 +123,9 @@ static inline byte combine_part_inside(const combine_parts* parts, byte entry, i
     if (!mask) {
         return 1;
     }
-    const int3 local = int3_sub(p, parts->origins[entry]);
+    int3 local = int3_sub(p, parts->origins[entry]);
+    local.x = combine_across(local.x, parts->sizes[entry].x, parts->placed[entry].x);
+    local.z = combine_across(local.z, parts->sizes[entry].z, parts->placed[entry].z);
     const int length = octree_size(parts->depths[entry]);
     return local.x >= 0 && local.y >= 0 && local.z >= 0 && local.x < length && local.y < length && local.z < length &&
         getv_MaskOctree(mask, parts->depths[entry], int3_to_byte3(local));
@@ -267,6 +299,7 @@ void combine_vox_system(iter* it) {
                 if (heights && heights->value[j]) {
                     vox_size.y = heights->value[j];
                 }
+                vox_size = combine_over_size(world, combine_over_part(voxes, over, parents, j), vox_size);
                 parts_grid.size = int3_max_each(parts_grid.size, int3_add(byte3_to_int3(positions->value[j]), vox_size));
             }
             const int length = octree_size(ndepth->value);
@@ -340,11 +373,17 @@ void combine_vox_system(iter* it) {
             // position, size for placement into new grid?
             // combine colors too
             // its height placed: its rows repeated (or skipped) to it, an arm generated longer (parts/sys/combine.c)
-            const int placed = heights && heights->value[j] ? heights->value[j] : vox_size.y;
+            // its width and depth too (clothes over a part of another build)
+            int3 placed = combine_over_size(world, combine_over_part(voxes, over, parents, j), vox_size);
+            placed.y = heights && heights->value[j] ? heights->value[j] : vox_size.y;
+            if (parts) {
+                parts->sizes[j] = vox_size;
+                parts->placed[j] = placed;
+            }
             ushort3 max_placement = (ushort3) {
-                vposition.x + vox_size.x,
-                vposition.y + placed,
-                vposition.z + vox_size.z
+                vposition.x + placed.x,
+                vposition.y + placed.y,
+                vposition.z + placed.z
             };
             ushort3 lposition = ushort3_zero;
             ushort3 position;
@@ -352,7 +391,9 @@ void combine_vox_system(iter* it) {
                 for (lposition.y = 0, position.y = vposition.y; position.y < max_placement.y; position.y++, lposition.y++) {
                     for (lposition.z = 0, position.z = vposition.z; position.z < max_placement.z; position.z++, lposition.z++) {
                         byte3 local_position = ushort3_to_byte3(lposition);
-                        local_position.y = (byte) (lposition.y * vox_size.y / placed);
+                        local_position = (byte3) { (byte) combine_across(lposition.x, vox_size.x, placed.x),
+                            (byte) (lposition.y * vox_size.y / placed.y),
+                            (byte) combine_across(lposition.z, vox_size.z, placed.z) };
                         if (flipped) {
                             local_position.y = vox_size.y - 1 - local_position.y;
                         }

@@ -32,6 +32,7 @@ typedef struct {
     byte3* size;
     byte* max_depth;
     float arm;                  // its upper arms' and forearms' heights by it (its wearer's arm, body_arm_scale)
+    float2 build;               // its parts' models nearest it (its character's BodyBuild, fun/build.c), x below 0 none
 } body_build;
 
 // a part below 0 moves the grid up that axis to fit it: every entry placed before it, and their slots, 0 past bounds
@@ -133,8 +134,8 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
         return;
     }
     byte part_max_depth = zox_getv(part, MaxRenderDepth);
-    // Get Vox
-    entity vox = item_get_max_depth_vox(world, part);
+    // Get Vox: the one of its body's build
+    entity vox = part_build_model(world, item_get_max_depth_vox(world, part), b->build);
     if (!zox_valid(vox)) {
         zox_loge("Part [%s] has Invalid Vox", zox_get_name(part));
         return;
@@ -170,6 +171,14 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     // gear on a part (not over it: clothes fit their grid) placed by its voxels, not its grid (a sword's grid starts at
     //  0, its blade in its middle: it hung 5 voxels to the side and 4 off the back); its grid's whole put at the corner's
     //  offset
+    // clothes over a part of another build stretched across with it (fitted to its first: an average one), as the
+    //  combine places them (chunks3's combine_over_size)
+    if (anchor == body_anchor_over) {
+        const entity covered = zox_get_parent(world, slot);
+        const byte entry = zox_valid(covered) && zox_has(covered, PartIndex) ? zox_getv(covered, PartIndex) : 0;
+        part_size = combine_over_size(world, entry && entry - 1 < b->voxes->length ? b->voxes->value[entry - 1] : 0,
+            part_size);
+    }
     const int3 grid_size = part_size;
     int3 grid_low = int3_zero;
     int3 low, high;
@@ -240,13 +249,13 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
 // for now just set vox, later we spawn item and set it from BodyDirty
 // TODO: When Combining a part, remember where the parent position is, add them in recursively instead of the flat way atm
 // NOTE: Combines into the characters child vox (VoxLink), each child vox belongs to one character
-// an item's model still generating (model_graph_run adds Generating, its run removes it as it ends)
+// an item's model still generating (model_graph_run adds Generating, its run removes it as it ends), or any of its
+//  builds' (fun/build.c)
 static inline byte item_model_generating(ecs* world, entity item) {
     if (!zox_valid(item) || !zox_is_linked_any(world, item, ModelLink)) {
         return 0;
     }
-    const entity model = get_model_first(world, zox_get_link(world, item, ModelLink));
-    return zox_valid(model) && zox_has(model, Generating);
+    return part_builds_generating(world, get_model_first(world, zox_get_link(world, item, ModelLink)));
 }
 
 // whether a part on the body, or under it, has a model still generating (its ChunkSize not set yet: a shirt
@@ -373,7 +382,8 @@ void body_combine_system(iter* it) {
         byte max_depth = 0;
         entity_array_d* slots_used = create_entity_array_d(1);
         body_build build = { zox_getm(vox, CombineList), zox_getm(vox, CombinePositions), zox_getm(vox, CombineDepths),
-            zox_getm(vox, CombineHeights), zox_getm(vox, CombineOver), slots_used, &body_size->value, &max_depth, 1 };
+            zox_getm(vox, CombineHeights), zox_getm(vox, CombineOver), slots_used, &body_size->value, &max_depth, 1,
+            zox_has(e, BodyBuild) ? zox_getv(e, BodyBuild) : (float2) { -1, -1 } };
         body_build_run(world, &build, chest_slot, dbg_log);
         const float fit = body_parts_fit_scale(world, build.positions, build.heights, slots_used,
             zox_has(e, HeightFloat) ? zox_getv(e, HeightFloat) : body_height_metres);

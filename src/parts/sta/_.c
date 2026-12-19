@@ -1,3 +1,5 @@
+// a part model's colour before its graph colours it (spawn_realm_blueprint_item, part_builds_spawn)
+#define part_model_fill ((color) { 200, 200, 155, 255 })
 // TODO: Make this more dynamic
 #define zox_slot_core 0
 #define zox_slot_head 1

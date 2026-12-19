@@ -31,6 +31,22 @@ many-target `ElementLinks`, so several UIs can represent one part and Flecs remo
 Side-specific definitions instantiate only on a matching limb. This preserves left/right slot types and signed offsets
 without requiring separate models. Empty gear slots retain their definition and friendly tooltip after an item is removed.
 
+## Builds
+
+A body's `BodyBuild` (muscle x, fat y, 0 to 1) is set once by `character_body_spawn_system` from its `Seed`, in its kind's
+`BodyBuildRange` (the game's data) or any build, and is `Saved`. A realm's chest, hips and limbs have one model per build
+in their model group (`part_builds_spawn`, fun/build.c; the game's 5: average first, lean, muscular, fat, both): one
+graph per part, its lobes create shape nodes placed and sized by graph variables (`at0`, `lobe0` on), each model's run
+setting its own from the part's shape (`limb_lobes`, `hips_lobes`, `chest_lobes`, with the part's weight: how much muscle
+and fat show on it). A part's blueprint is `body_build_reach` (1.4) times its average width; its lobes start at 0 across,
+so its bounds are its voxels'. The group holds its first model's build. `body_combine_system` places each part's model
+nearest the body's build (`part_build_model`) and waits for all of a part's builds to generate. Clothes and armour are
+fitted round every build sized as the average's (`chest_fit_boxes`) and stretched across with the part they cover: the
+combine reads it off the part's vox, its width and depth over its group's first's (chunks3's `combine_over_size`).
+Heights don't change. Tests: `body_builds` (a limb's builds, clearly thinner to broader,
+the nearest picked), `town_guards` (a guard's build), the `build_views` dev tool (a row of villagers across builds, front
+and side).
+
 ## Parts UI
 
 Body is the first tab and Gear the second. Body lists installed parts only: an empty body socket is not a phantom limb.

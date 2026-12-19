@@ -1,4 +1,4 @@
-// a size node: its run's own "size" (model_run_size), a seeded box in its ModelRatio, nodes after scale shapes to it
+// a size node: its run's size (model_run_size), a seeded box in its ModelRatio, nodes after scale shapes to it
 void model_size_step(ecs* world, ModelRun* run, entity node, entity vox) {
     const ushort inner_seed_shift = 39393;
     if (!zox_has(node, ModelRatio)) {
@@ -25,5 +25,6 @@ void model_size_step(ecs* world, ModelRun* run, entity node, entity vox) {
         size.x = xy;
         size.y = xy;
     }
-    model_run_set(run, "size", (StackData) { .b3 = size });
+    run->size = size;
+    run->sized = 1;
 }

@@ -21,6 +21,16 @@ Each body part carries the gear slots that fit it:
 - chest: a shirt, armour, a backpack
 - legs: guards over the thighs or the calves; feet: shoes
 
+## Builds
+
+- every character has a build, its muscle and fat (0 to 1), picked at spawn from its seed and kept in its save
+- body types read apart from a few metres: lean, muscular, average, fat, and muscular and fat
+- muscle broadens the shoulders, upper arms, chest and calves; fat widens the hips and thighs and pushes the belly out
+  front, softening the limbs (their muscle shows less); low both reads thin
+- widths run from about 0.7 to 1.4 times an average body's; heights stay the same (its height fits its character)
+- clothes and armour follow the body: a fat villager's shirt shows its belly, a lean one's isn't baggy
+- a kind can lean one way: guards are muscular, not heavy
+
 ## Held
 
 - each hand holds a weapon, a shield, a tool or nothing

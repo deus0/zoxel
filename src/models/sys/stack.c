@@ -32,7 +32,7 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
     } else if (zox_has(node, ModelSizeNode)) {
         model_size_step(world, run, node, vox);
     } else if (zox_has(node, ModelShapeNode)) {
-        model_shape_step(world, run, s);
+        model_shape_step(world, s);
     } else if (zox_has(node, ModelMutateNode)) {
         model_mutate_step(world, node, vox);
     } else if (zox_has(node, ModelTracesNode)) {
@@ -66,7 +66,7 @@ static byte model_stack_run(ecs* world, entity model, ModelRun* run, const Graph
         if (model_stack_over()) {
             return 0;
         }
-        const StackRun s = { world, &stack->steps[run->step++], run->values, run->count };
+        const StackRun s = { world, &stack->steps[run->step++], NULL, 0, model };
         if (model_step(world, run, &s, model)) {
             run->waiting = 1;
             return 0;
@@ -93,6 +93,7 @@ void model_stack_system(iter* it) {
         }
         if (!valid || model_stack_run(world, e, run, graph_stack(world, run->graph))) {
             zox_remove(e, ModelRun);
+            zox_remove(e, ModelRunShapes);
             zox_remove(e, Generating);
         }
     }

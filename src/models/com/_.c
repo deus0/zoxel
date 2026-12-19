@@ -62,12 +62,12 @@ zox_tag(EndCubeSize);           // an end node: its vox's ChunkSize the whole cu
                                 //  sits in its cube's low corner, its mesh placed by the cube)
 zox_tag(ModelHueNode);          // the shades' upper half a hue of its own, each shade near it (flowers' petals)
 zox_tag(ModelStemsNode);        // stems up from the bottom in the shades' lower half, tops in the upper (flowers)
-#define model_run_values_max 4
-#define model_run_shapes_max 4
 typedef struct {
     entity pin;                 // a create shape node's output
     byte3 position, size;
 } ModelRunShape;
+zoxc_arrayd(ModelRunShapes, ModelRunShape);    // a model's run's create shape nodes' boxes (made and read in its run:
+                                                //  not entities), with its ModelRun
 typedef struct {
     entity graph;
     lint seed;                  // its random state, 0 till a node seeds it from its model's
@@ -76,11 +76,10 @@ typedef struct {
     byte palette;               // its palette nodes set: range, dark (model_run_has_range, model_run_has_dark: sys/block.c)
     byte2 range;
     byte dark;
-    byte count;
-    StackValue values[model_run_values_max];    // its own values by name ("size": its size node's), not its graph's
-    byte shapes_count;
-    ModelRunShape shapes[model_run_shapes_max];
-} ModelRun;                 // a model's graph run by its stack (sys/stack.c), on the model till it's done
+    byte sized;                 // its size node's box set (size), nodes after scale to it
+    byte3 size;
+} ModelRun;                 // a model's graph run by its stack (sys/stack.c), on the model till it's done; its own
+                            //  values its model's variables (model_run_set)
 zoxc_custom(ModelRun);
 typedef struct {
     uint attempts, fallbacks, failures;
@@ -192,6 +191,7 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelHueNode);
     zoxd_tag(ModelStemsNode);
     zoxd(ModelRun);
+    zoxd_arrayd(ModelRunShapes);
     zoxd(ModelRunReport);
     zoxd_tag(ModelGraph);
     zoxd_tag(SameXZ);

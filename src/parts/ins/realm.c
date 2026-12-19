@@ -39,13 +39,12 @@ entity2 spawn_realm_blueprint_item(
     entity max_depth_vox = 0;
     for (byte j = 0; j < variants; j++) {
         lint vseed = seed + j * 1209;
-        color vcolor = (color) { 200, 200, 155, 255 };
         entity model = spawn_model_lods_generated(
             world,
             e,
             name, // "body",
             0,
-            vcolor,
+            part_model_fill,
             max_depth,
             vseed);
         model_graph_run(

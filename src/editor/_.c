@@ -17,8 +17,10 @@
  *  - test: bash bsh/tst.sh editor
  */
 DebugLabelEvent local_debug_label;
-byte zox_fps_display = 0;       // setting "FPS": each player's fps display, top right (fps_display_show_system)
-float3 fps_display3_offset = { 0.14f, 0.11f, -0.5f };  // on 3D huds: metres from the head, top right of the view
+byte zox_fps_display = 0;       // setting "FPS": each player's fps display, top right in 2D (fps_display_show_system)
+// on 3D huds: metres from the head, low on the view's left, under where the menus sit (top right, it was over the
+//  options' rows on a headset: Quest play test, 2026-12-19)
+float3 fps_display3_offset = { -0.2f, -0.13f, -0.5f };
 float fps_display3_height = 0.025f;                     // metres tall
 byte fps_display3_chars = 10;                           // its root's width in characters ("60 [58-61]")
 byte editor_overlay_layer = 232;

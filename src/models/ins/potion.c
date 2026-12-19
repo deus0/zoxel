@@ -51,8 +51,6 @@ void potion_model_run(ecs* world, entity graph, entity model, float level) {
     if (zox_has(model, ColorRGBs)) {
         resize_ColorRGBs(zox_getm(model, ColorRGBs), 0);
     }
-    ModelRun run = { .graph = graph };
-    model_run_set(&run, "liquid", (StackData) { .b3 = potion_liquid_size(level) });
+    model_run_set(world, model, graph, "liquid", zox_id(Byte3Value), (StackData) { .b3 = potion_liquid_size(level) });
     model_graph_run(world, graph, model);
-    zox_set_ptr(model, ModelRun, run);
 }

@@ -122,6 +122,21 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
         }
 }
 
+// the builds a realm's parts are made in, muscle and fat (parts' fun/build.c): a body's parts the nearest its own, the
+//  first its items' own (their icons, a body with none)
+//  - average, then lean, muscular, fat and both: a body type each
+static const float2 zoxel_body_builds[] = { body_build_middle, { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } };
+#define zoxel_body_builds_count (sizeof(zoxel_body_builds) / sizeof(float2))
+#define zoxel_body_build zoxel_body_builds[0]
+
+// how much muscle (x) and fat (y) show on each part: a thigh and upper arm carry fat, a shoulder and calf muscle
+#define zoxel_build_weight_chest ((float2) { 1, 1 })
+#define zoxel_build_weight_hips ((float2) { 0.4f, 1 })
+#define zoxel_build_weight_thigh ((float2) { 1, 1 })
+#define zoxel_build_weight_calf ((float2) { 1, 0.6f })
+#define zoxel_build_weight_shoulder ((float2) { 1, 0.4f })
+#define zoxel_build_weight_bicep ((float2) { 1, 1 })
+
 static entity2 spawn_zoxel_body_part(ecs* world, entity realm, lint seed, byte model_depth, const char* name, byte slot_type,
     entity blueprint, float3 blueprint_scale, byte dbg_log)
 {
@@ -176,24 +191,14 @@ void bodys_realm_spawn_system(iter* it) {
             float3 blueprint_scale = player_chest_scale;
             // Our Chest Blueprint involving Shapes + other nodes
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
-            entity blueprint = spawn_blueprint_chest(
-                world,
-                e,
-                blueprint_size,
-                blueprint_depth,
-                skin_color);
+            const part_shape shape = { blueprint_size, 1, zoxel_build_weight_chest };
+            entity blueprint = spawn_blueprint_chest(world, e, shape, blueprint_depth, skin_color, zoxel_body_build);
             lint seed = 888 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 1 < 0 ? 0 : max_part_depth - 1;
-            spawn_zoxel_body_part(
-                world,
-                e,
-                seed,
-                model_depth,
-                "chest",
-                zox_slot_core,
-                blueprint,
-                blueprint_scale,
-                dbg_log);
+            const entity2 part = spawn_zoxel_body_part(world, e, seed, model_depth, "chest", zox_slot_core, blueprint,
+                blueprint_scale, dbg_log);
+            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_body_builds_count,
+                shape, chest_lobes);
         }
         // Head
         {
@@ -228,21 +233,12 @@ void bodys_realm_spawn_system(iter* it) {
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
-            entity blueprint = spawn_blueprint_hips(
-                world,
-                blueprint_size,
-                blueprint_depth,
-                skin_color);
-            spawn_zoxel_body_part(
-                world,
-                e,
-                seed,
-                model_depth,
-                "hips",
-                zox_slot_hips,
-                blueprint,
-                blueprint_scale,
-                dbg_log);
+            const part_shape shape = { blueprint_size, 1, zoxel_build_weight_hips };
+            entity blueprint = spawn_blueprint_hips(world, shape, blueprint_depth, skin_color, zoxel_body_build);
+            const entity2 part = spawn_zoxel_body_part(world, e, seed, model_depth, "hips", zox_slot_hips, blueprint,
+                blueprint_scale, dbg_log);
+            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_body_builds_count,
+                shape, hips_lobes);
         }
         // Thigh
         {
@@ -251,23 +247,14 @@ void bodys_realm_spawn_system(iter* it) {
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
-            entity blueprint = spawn_blueprint_limb(
-                world,
-                e,
-                blueprint_size,
-                blueprint_depth,
-                skin_color, (uint) body_seed + spawn_count * 7919u,
-                0.7f);  // its bottom (the knee) 70% of its top's width
-            spawn_zoxel_body_part(
-                world,
-                e,
-                seed,
-                model_depth,
-                "thigh",
-                zox_slot_lthigh,
-                blueprint,
-                blueprint_scale,
-                dbg_log);
+            // its bottom (the knee) 70% of its top's width
+            const part_shape shape = { blueprint_size, 0.7f, zoxel_build_weight_thigh };
+            entity blueprint = spawn_blueprint_limb(world, e, shape, blueprint_depth, skin_color,
+                (uint) body_seed + spawn_count * 7919u, zoxel_body_build);
+            const entity2 part = spawn_zoxel_body_part(world, e, seed, model_depth, "thigh", zox_slot_lthigh, blueprint,
+                blueprint_scale, dbg_log);
+            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_body_builds_count,
+                shape, limb_lobes);
         }
         // Calf
         {
@@ -276,23 +263,13 @@ void bodys_realm_spawn_system(iter* it) {
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
-            entity blueprint = spawn_blueprint_limb(
-                world,
-                e,
-                blueprint_size,
-                blueprint_depth,
-                skin_color, (uint) body_seed + spawn_count * 7919u,
-                0.6f);  // a calf muscle into a narrow ankle
-            spawn_zoxel_body_part(
-                world,
-                e,
-                seed,
-                model_depth,
-                "calf",
-                zox_slot_lcalf,
-                blueprint,
-                blueprint_scale,
-                dbg_log);
+            const part_shape shape = { blueprint_size, 0.6f, zoxel_build_weight_calf }; // into a narrow ankle
+            entity blueprint = spawn_blueprint_limb(world, e, shape, blueprint_depth, skin_color,
+                (uint) body_seed + spawn_count * 7919u, zoxel_body_build);
+            const entity2 part = spawn_zoxel_body_part(world, e, seed, model_depth, "calf", zox_slot_lcalf, blueprint,
+                blueprint_scale, dbg_log);
+            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_body_builds_count,
+                shape, limb_lobes);
         }
         // Feet
         {
@@ -325,23 +302,13 @@ void bodys_realm_spawn_system(iter* it) {
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
-            entity blueprint = spawn_blueprint_limb(
-                world,
-                e,
-                blueprint_size,
-                blueprint_depth,
-                skin_color, (uint) body_seed + spawn_count * 7919u,
-                0.7f);  // into the elbow
-            spawn_zoxel_body_part(
-                world,
-                e,
-                seed,
-                model_depth,
-                "shoulder",
-                zox_slot_lshoulder,
-                blueprint,
-                blueprint_scale,
-                dbg_log);
+            const part_shape shape = { blueprint_size, 0.7f, zoxel_build_weight_shoulder };  // into the elbow
+            entity blueprint = spawn_blueprint_limb(world, e, shape, blueprint_depth, skin_color,
+                (uint) body_seed + spawn_count * 7919u, zoxel_body_build);
+            const entity2 part = spawn_zoxel_body_part(world, e, seed, model_depth, "shoulder", zox_slot_lshoulder,
+                blueprint, blueprint_scale, dbg_log);
+            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_body_builds_count,
+                shape, limb_lobes);
         }
         // Bicep
         {
@@ -350,23 +317,13 @@ void bodys_realm_spawn_system(iter* it) {
             byte model_depth = max_part_depth - 2 < 0 ? 0 : max_part_depth - 2;
             // Spawn Blueprint
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
-            entity blueprint = spawn_blueprint_limb(
-                world,
-                e,
-                blueprint_size,
-                blueprint_depth,
-                skin_color, (uint) body_seed + spawn_count * 7919u,
-                0.66f); // into the wrist
-            spawn_zoxel_body_part(
-                world,
-                e,
-                seed,
-                model_depth,
-                "bicep",
-                zox_slot_lbicep,
-                blueprint,
-                blueprint_scale,
-                dbg_log);
+            const part_shape shape = { blueprint_size, 0.66f, zoxel_build_weight_bicep }; // into the wrist
+            entity blueprint = spawn_blueprint_limb(world, e, shape, blueprint_depth, skin_color,
+                (uint) body_seed + spawn_count * 7919u, zoxel_body_build);
+            const entity2 part = spawn_zoxel_body_part(world, e, seed, model_depth, "bicep", zox_slot_lbicep, blueprint,
+                blueprint_scale, dbg_log);
+            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_body_builds_count,
+                shape, limb_lobes);
         }
         // Forearms
         {
@@ -426,12 +383,8 @@ void bodys_realm_spawn_system(iter* it) {
             float3 blueprint_scale = (float3) { 0.54f, 0.46f, 0.4f };
             // Our Chest Blueprint involving Shapes + other nodes
             byte3 blueprint_size = byte3_scale3f(byte3_single(blueprint_length), blueprint_scale);
-            entity blueprint = spawn_blueprint_chest(
-                world,
-                e,
-                blueprint_size,
-                blueprint_depth,
-                skin_color2);
+            const part_shape shape = { blueprint_size, 1, zoxel_build_weight_chest };
+            entity blueprint = spawn_blueprint_chest(world, e, shape, blueprint_depth, skin_color2, zoxel_body_build);
             // Model Data
             lint seed = 888 * (body_seed + spawn_count++);
             byte model_depth = max_part_depth - 1 < 0 ? 0 : max_part_depth - 1;

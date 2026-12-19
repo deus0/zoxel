@@ -60,13 +60,18 @@ typedef struct {
 
 static ModelFillInput model_fill_input(const ModelRun* run, const StackRun* s, entity role) {
     const entity source = stack_input_source(s, role);
-    const ModelRunShape* local = model_run_shape(run, source);
+    const ModelRunShape* local = model_run_shape(s->world, s->own, source);
     const entity shape = !local && source ? zox_get_link(s->world, source, ValueLink) : 0;
     return (ModelFillInput) { local, shape && ecs_is_alive(s->world, shape) ? shape : 0 };
 }
 
 static void model_write_shape(ecs* world, entity node, ModelFillInput input, ModelShapeWrite* write) {
     if (input.local) {
+        // a fill on a create shape node's box (a part's lobe sized by its run, parts' builds): its linked kind round it
+        const entity kind = write->round ? zox_get_link(world, node, Shape3InputLink) : 0;
+        if (kind && zox_has(kind, Shape3Volume) && zox_get(kind, Shape3Volume)->kind <= shape3_cone) {
+            write->round = zox_get(kind, Shape3Volume)->kind;
+        }
         model_shape_write_box(input.local->position, input.local->size, write);
         return;
     }
@@ -120,7 +125,7 @@ void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
         zox_loge("fill type is out of bounds [%i]", fill_type, colors->length);
         fill_type = 0;
     }
-    const byte3 bounds = model_run_size(world, run);
+    const byte3 bounds = model_run_size(world, run, vox);
     const byte hollow = zox_has(node, ModelHollowNode);
     ModelShapeWrite write = { model_depth, bounds, fill_type, zox_has(node, ModelFillNode) ? shape3_ellipsoid : shape3_box, 0, zox_getm(vox, VoxelNode), NULL };
     const ModelFillInput cutout = hollow ? model_fill_input(run, s, zox_id(PinCutout)) : (ModelFillInput) { 0 };

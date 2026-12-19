@@ -18,6 +18,11 @@ void character_body_spawn_system(iter* it) {
         if (state->value != zox_dirty_active) {
             continue;
         }
+        // its build from its seed, in its kind's range (fun/build.c); kept once it has one (a saved character's)
+        if (!zox_has(e, BodyBuild) && zox_has(e, Seed)) {
+            const float4 range = zox_has(e, BodyBuildRange) ? zox_getv(e, BodyBuildRange) : body_build_range_any;
+            zox_setv(e, BodyBuild, body_build_from_seed((uint) zox_getv(e, Seed), range));
+        }
         // flatten children items into array
         entity realm = zox_get_link(world, e, RealmLink);
         entity realm_items[256];

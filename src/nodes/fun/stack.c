@@ -1,6 +1,6 @@
 // a stacked graph (NodeGraphStacked) runs all at once: its nodes in order (GraphStack), each input's source found once,
-//  a run reading them with its own values by name (a texture's fill) in place of its graph's variables; no process,
-//  no entities per run (textures/sys/stack.c)
+//  a run reading them with its own values by name (a texture's fill), or its holder's own variables (a model's:
+//  node_variable_own), in place of its graph's variables; no process (textures/sys/stack.c)
 typedef union {
     color c;
     byte b;
@@ -19,6 +19,7 @@ typedef struct {
     const StackStep* step;
     const StackValue* values;
     int count;
+    entity own;             // its holder (a model): its own variables (node_variable_own) in place of its graph's
 } StackRun;
 
 static void graph_stack_step(ecs* world, entity node, StackStep* step) {
@@ -79,7 +80,8 @@ const void* stack_input(const StackRun* run, entity role, entity type) {
             return &run->values[i].value;
         }
     }
-    return zox_get_id(source, type);
+    const entity own = name && run->own ? find_node_variable(world, run->own, name->value) : 0;
+    return own && zox_has_id(own, type) ? zox_get_id(own, type) : zox_get_id(source, type);
 }
 
 // the entity run's step's input role references (ValueLink: a shape), 0 if none

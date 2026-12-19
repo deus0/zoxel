@@ -43,12 +43,18 @@ entity spawn_node_variable(ecs* world, entity parent, const char* name) {
 
 // parent's child with tag named name (ZoxName), 0 if none
 entity find_named_child(ecs* world, entity parent, entity tag, const char* name) {
-    entity children[node_variables_max];
-    const uint count = zox_get_children_by_id(world, parent, children, node_variables_max, tag);
-    for (uint i = 0; i < count; i++) {
-        const ZoxName* child_name = zox_get(children[i], ZoxName);
-        if (child_name && !strcmp(child_name->value, name)) {
-            return children[i];
+    if (!zox_valid(parent)) {
+        return 0;
+    }
+    ecs_iter_t it = ecs_children(world, parent);
+    while (ecs_children_next(&it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity child = it.entities[i];
+            const ZoxName* child_name = zox_has_id(child, tag) ? zox_get(child, ZoxName) : NULL;
+            if (child_name && !strcmp(child_name->value, name)) {
+                ecs_iter_fini(&it);
+                return child;
+            }
         }
     }
     return 0;
@@ -65,26 +71,34 @@ entity node_variable(ecs* world, entity process, const char* name) {
     return own ? own : find_node_variable(world, zox_get_link(world, process, NodeGraphLink), name);
 }
 
-// a process's own variable to write, made the first time (linked to its graph's): zox_setv its value after
-//  - only a process: 0 for a graph, a run never writes its graph
+// holder's own variable name, made the first time (its child, deleted with it, linked to graph's if it's found): a
+//  process's, or a stacked graph's run's holder's (a model's, models' fun/run.c)
 //  - made in a system (deferred) it's found from the next merge: write a variable once per node
+entity node_variable_own(ecs* world, entity holder, entity graph, const char* name) {
+    const entity own = find_node_variable(world, holder, name);
+    if (own) {
+        return own;
+    }
+    const entity e = spawn_node_variable(world, holder, name);
+    const entity variable = find_node_variable(world, graph, name);
+    if (variable) {
+        zox_link(world, e, VariableLink, variable);
+    }
+    return e;
+}
+
+// a process's own variable to write, made the first time (node_variable_own): zox_setv its value after
+//  - only a process: 0 for a graph, a run never writes its graph
 entity node_variable_write(ecs* world, entity process, const char* name) {
     if (!zox_valid(process) || !zox_has(process, NodeRun)) {
         zox_loge("[node_variable_write] [%s] isn't a process: graphs aren't written while running", zox_getn(process));
         return 0;
     }
-    const entity own = find_node_variable(world, process, name);
-    if (own) {
-        return own;
-    }
-    const entity e = spawn_node_variable(world, process, name);
-    const entity variable = find_node_variable(world, zox_get_link(world, process, NodeGraphLink), name);
-    if (variable) {
-        zox_link(world, e, VariableLink, variable);
-    } else {
+    const entity graph = zox_get_link(world, process, NodeGraphLink);
+    if (!find_node_variable(world, graph, name)) {
         zox_logw("[node_variable_write] [%s]'s graph has no variable [%s]", zox_getn(process), name);
     }
-    return e;
+    return node_variable_own(world, process, graph, name);
 }
 
 // a process's own value of its graph's variable name, set to value (of type: a value component, ColorValue), only

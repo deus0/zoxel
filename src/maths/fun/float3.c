@@ -180,6 +180,10 @@ static inline float3 float3_lerp(float3 a, float3 b, float t) {
     };
 }
 
+// each axis the smaller
+static inline float3 float3_min(float3 a, float3 b) {
+    return (float3) { float_min(a.x, b.x), float_min(a.y, b.y), float_min(a.z, b.z) };
+}
 // each axis the larger
 static inline float3 float3_max(float3 a, float3 b) {
     return (float3) { float_max(a.x, b.x), float_max(a.y, b.y), float_max(a.z, b.z) };

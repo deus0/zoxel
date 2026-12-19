@@ -1,6 +1,6 @@
 // tst: town_guards, a town has guards: villagers in the realm's plate set, a sword on the back (sys/equipment.c)
 //  - the town of town_villagers (npcs/tst/town_villagers.c): its chunks spawn their npcs, a guard among them, its body
-//    built, every gear slot filled (its plate) and its sword on its back
+//    built, every gear slot filled (its plate) and its sword on its back, its build muscular
 //  - guard_view (a dev tool): a guard spawned by the player in the void, shot from the front and the back
 //    (tst/guard_view/front.bmp, back.bmp), to look at
 //  - run: bash bsh/tst.sh town_guards
@@ -44,6 +44,9 @@ void zox_tst_town_guards_check(ecs* world) {
         return;
     }
     zox_tst_check(zox_has(zox_tst_guards_npc, Villager), "the guard isn't a villager");
+    // muscular, not heavy (its kind's BodyBuildRange, the game's data)
+    const float2 build = zox_has(zox_tst_guards_npc, BodyBuild) ? zox_getv(zox_tst_guards_npc, BodyBuild) : float2_zero;
+    zox_tst_check(build.x >= 0.6f && build.y <= 0.5f, "the guard's build is [%.2f %.2f], not muscular", build.x, build.y);
     zox_tst_check(zox_tst_guards_dressed(world, zox_tst_guards_npc), "the guard's sword isn't on its back");
     // every gear slot holds a piece, the plate (its helm, cuirass, gauntlets and the rest)
     const entity body = zox_get_child_by_id(world, zox_tst_guards_npc, zox_id(Body));

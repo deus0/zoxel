@@ -22,6 +22,8 @@ void zox_tsts_models() {
     zox_tst_add("model_nodes", zox_tst_model_nodes_ready, zox_tst_model_nodes_check, 30);
     zox_tst_add("model_shape_node", zox_tst_model_shape_node_ready, zox_tst_model_shape_node_check, 30);
     zox_tst_set_setup("model_shape_node", NULL, 1);
+    zox_tst_add("model_run_values", zox_tst_model_run_values_ready, zox_tst_model_run_values_check, 30);
+    zox_tst_set_setup("model_run_values", NULL, 1);
     zox_tst_add("model_snapshots", zox_tst_model_snapshots_ready, zox_tst_model_snapshots_check, 30);
     zox_tst_set_setup("model_snapshots", NULL, 1);
     zox_tst_add("model_graph_save", zox_tst_model_graph_save_ready, zox_tst_model_graph_save_check, 30);

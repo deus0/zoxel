@@ -11,8 +11,13 @@ A model owns its `VoxelNode`, palette (`ColorRGBs` and optional glow), `NodeDept
 and marks `VoxelNodeDirty`; `Generating` goes when the run ends.
 
 A model's run is a component on the model (`ModelRun`): its graph, its next step, its seed, its palette range, its
-own values of the graph's variables (its "size") and its create shape nodes' boxes. Shared blueprint nodes must not
-hold per-run state. One run per variant or animation frame, no process entity.
+size node's box; its create shape nodes' boxes are an array beside it (`ModelRunShapes`, any number, removed
+with it). Both are made and read in the same run, so not entities (made in a
+system they'd only be found next frame). A model's own values of its graph's variables are its own `NodeVariable`
+children, as a process's (`model_run_set`, nodes' `node_variable_own`, deleted with it), any number; its runs read
+them in place of the graph's (`StackRun.own`). Shared blueprint nodes must not hold per-run state. One run per variant
+or animation frame, no process entity (a model isn't a `NodeRun`: its graph runs by its stack all at once, not walked
+node by node by the nodes module's systems).
 
 ## Node architecture
 
@@ -20,7 +25,7 @@ How a model graph is built and run, from the graph down (nodes module: [nodes.md
 
 ```text
 NodeGraph "head"  (spawn_model_graph: a "size" variable, Byte3Value zero)
-├── NodeVariable "size"                     graph defaults; a run has its own (model_run_set)
+├── NodeVariable "size"                     graph defaults; a model has its own (model_run_set)
 ├── NodeVariable "box" → ValueLink / value  more variables a game adds: values, or references (a shape)
 └── start: size node → colors → shape node → fill node → ... → end   (NodeLink chain, each the last one's child)
                               │  NodeOutput "shape"      ▲ NodeInput "shape" wired to it (wire_node_input)
@@ -50,7 +55,7 @@ NodeGraph "head"  (spawn_model_graph: a "size" variable, Byte3Value zero)
 - **Run again with an input** (a potion, ins/potion.c): one graph, its liquid's box the graph's "liquid";
   `potion_model_run` runs it on a model at a level, again on the same model as it's drunk (its colours cleared first:
   colour nodes add theirs), no model per level (tst potion_level)
-- **Size**: the size node sets the run's "size" (`model_run_set`), `model_run_size` reads it, and shapes scale to it
+- **Size**: the size node sets the run's size (`ModelRun.size`), `model_run_size` reads it, and shapes scale to it
   before the depth shift. It replaced the `ModelSize` component.
 - **Threads**: the stack runs on the main thread (a preview's snapshots are entities). A wfc step is the exception:
   it adds `GenerateWfc` and the run waits, `model_wfc_system` makes it on worker threads (a realm's critters together),

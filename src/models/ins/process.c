@@ -10,5 +10,10 @@ void model_graph_run(ecs* world, entity graph, entity model) {
         zox_add(graph, GraphStack);     // a loaded graph's (not saved)
     }
     zox_set(model, ModelRun, { .graph = graph });
+    if (zox_has(model, ModelRunShapes)) {
+        resize_ModelRunShapes(zox_getm(model, ModelRunShapes), 0);
+    } else {
+        zox_add(model, ModelRunShapes);
+    }
     zox_add(model, Generating);
 }

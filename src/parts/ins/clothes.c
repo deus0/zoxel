@@ -77,12 +77,10 @@ entity spawn_blueprint_shirt(
     byte drop,
     byte ripped)
 {
-    chest_blob blobs[chest_blobs_count];
-    get_chest_blobs(chest_nsize, blobs);
     byte3 corners[chest_blobs_count], sizes[chest_blobs_count];
+    chest_fit_boxes(chest_nsize, corners, sizes);   // every build's, stretched with the body's
     byte3 extent = byte3_zero;      // the chest's voxels' bounds, the shirt's (less its sleeves)
     for (byte i = 0; i < chest_blobs_count; i++) {
-        chest_blob_box(blobs[i], &corners[i], &sizes[i]);
         // the margin round each, the shirt's own corner at 0 (offset by the sleeves on x)
         corners[i] = (byte3) { corners[i].x + reach, corners[i].y, corners[i].z + margin };
         sizes[i] = (byte3) { sizes[i].x + 2 * margin, sizes[i].y, sizes[i].z + 2 * margin };
@@ -91,7 +89,7 @@ entity spawn_blueprint_shirt(
         extent.y = corners[i].y + sizes[i].y > extent.y ? corners[i].y + sizes[i].y : extent.y;
         extent.z = corners[i].z + sizes[i].z > extent.z ? corners[i].z + sizes[i].z : extent.z;
     }
-    extent.x = sizes[2].x;          // the yoke is the widest
+    extent.x = byte_max(byte_max(sizes[0].x, sizes[1].x), byte_max(sizes[2].x, sizes[3].x));
     const byte width = extent.x + 2 * reach;
     // a cap runs in from the shoulder's tip to the ribs' box, no shoulder shows between them
     const byte3 cap_size = { corners[1].x + 1, shoulder_size.y + 2 * margin, shoulder_size.z + 2 * margin };

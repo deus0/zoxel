@@ -1,13 +1,13 @@
-// tst: xr_fps, the "FPS" setting in XR: its display on a 3D hud following the head, top right of the view
-//  (editor/ins/fps.c), its text updating; the setting off, it's gone
+// tst: xr_fps, the "FPS" setting in XR: its display on a 3D hud following the head, low on the view's left
+//  (under the menus, editor/ins/fps.c), its text updating; the setting off, it's gone
 //  - in a game on the simulator: z flips the setting (as on desktop), the display's root a canvas3 under the player's
-//    canvas, linked to follow the xr camera, its label in the view's top right quadrant
+//    canvas, linked to follow the xr camera, its label in the view's bottom left quadrant
 //  - its text set and its ticker restarting twice (updated each second), then z again, the display deleted
 //  - run: bash bsh/tst.sh xr_fps
 int zox_tst_xr_fps_stage = 0;
 int zox_tst_xr_fps_frames = 0;
 byte zox_tst_xr_fps_3D = 0;         // the display a canvas3 root following the xr camera
-byte zox_tst_xr_fps_quadrant = 0;   // its label right of and above the view's centre, ahead
+byte zox_tst_xr_fps_quadrant = 0;   // its label left of and below the view's centre, ahead
 byte zox_tst_xr_fps_text = 0;       // its text set
 int zox_tst_xr_fps_updates = 0;     // its ticker restarts
 double zox_tst_xr_fps_tick = 0;
@@ -38,7 +38,7 @@ byte zox_tst_xr_fps_ready(ecs* world) {
             zox_tst_xr_fps_toggle(world);
             return 0;
         case 1: {
-            zox_tst_waiting = "the 3D fps display, top right, updating";
+            zox_tst_waiting = "the 3D fps display, low left, updating";
             if (!zox_valid(label) || !zox_has(label, Position3D)) {
                 return f > 300;
             }
@@ -46,7 +46,7 @@ byte zox_tst_xr_fps_ready(ecs* world) {
             const float4 rotation = zox_getv(xr_camera, Rotation3D);
             const float3 local = float4_rotate_float3(quaternion_inverse(rotation),
                 float3_sub(zox_getv(label, Position3D), zox_getv(xr_camera, Position3D)));
-            zox_tst_xr_fps_quadrant = local.x > 0.02f && local.y > 0.02f && local.z < -0.2f;
+            zox_tst_xr_fps_quadrant = local.x < -0.02f && local.y < -0.02f && local.z < -0.2f;
             zox_tst_xr_fps_text = zox_get(label, TextData)->length > 0;
             const double tick = zox_getv(label, FPSDisplayTicker);
             zox_tst_xr_fps_updates += tick > zox_tst_xr_fps_tick + 0.5;
@@ -66,7 +66,7 @@ byte zox_tst_xr_fps_ready(ecs* world) {
 void zox_tst_xr_fps_check(ecs* world) {
     (void) world;
     zox_tst_check(zox_tst_xr_fps_3D, "the fps display wasn't a 3D hud following the xr camera");
-    zox_tst_check(zox_tst_xr_fps_quadrant, "the fps display wasn't in the view's top right");
+    zox_tst_check(zox_tst_xr_fps_quadrant, "the fps display wasn't in the view's bottom left");
     zox_tst_check(zox_tst_xr_fps_text, "the fps display had no text");
     zox_tst_check(zox_tst_xr_fps_updates >= 2, "the fps display updated [%i] times, not twice", zox_tst_xr_fps_updates);
     zox_tst_check(zox_tst_xr_fps_gone, "the fps display stayed with the setting off");

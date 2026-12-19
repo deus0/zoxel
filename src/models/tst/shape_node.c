@@ -43,7 +43,8 @@ byte zox_tst_model_shape_node_ready(ecs* world) {
             zox_tst_shape_node_models[i] = spawn_vox_lods(world, holder, "tst_shape_model", nodegraph_max_depth, NULL);
             model_graph_run(world, zox_tst_shape_node_graph, zox_tst_shape_node_models[i]);
             if (i) {
-                model_run_set(zox_getm(zox_tst_shape_node_models[i], ModelRun), "box", (StackData) { .b3 = byte3_single(4) });
+                model_run_set(world, zox_tst_shape_node_models[i], zox_tst_shape_node_graph, "box", zox_id(Byte3Value),
+                    (StackData) { .b3 = byte3_single(4) });
             }
         }
         step++;
@@ -60,6 +61,73 @@ void zox_tst_model_shape_node_check(ecs* world) {
     zox_tst_check(solid[1] == 4 * 4 * 4, "the run's own box filled [%i] voxels, not 64", solid[1]);
     zox_tst_check(byte3_equals(zox_getv(zox_tst_shape_node_variable, Byte3Value), byte3_single(8)),
         "the graph's variable changed");
+}
+
+// tst: model_run_values, a model's own values (model_run_set) past the old cap of 8: its graph's 10 variables, a
+//  create shape node at the 9th ("v8") sized by the 10th ("v9", 8 a side), a box wired to it, the end
+//  - the model's own 10 (v9 3 a side): 3 x 3 x 3 filled, 10 variables its own (children), the graph's unchanged
+//  - the model deleted: its own variables with it (no leaks)
+//  - run: bash bsh/tst.sh model_run_values
+#define zox_tst_run_values_count 10
+static entity zox_tst_run_values_graph, zox_tst_run_values_model;
+
+byte zox_tst_model_run_values_ready(ecs* world) {
+    static int step;
+    zox_tst_progress(step);
+    if (!step) {
+        if (!zox_valid(prefab_node_model)) {
+            return 0;
+        }
+        const entity holder = zox_new();
+        const entity colors = spawn_node_model_colors(world, color_white, 1);
+        const entity shape = spawn_node_model_shape(world, byte3_zero, byte3_single(2));
+        const entity box = spawn_node_model_at(world, prefab_node_model, zox_id(ModelBoxNode), byte3_zero, byte3_single(1), 1);
+        const entity end = spawn_node_model_end(world);
+        new_link_single_node(world, colors, shape);
+        new_link_single_node(world, shape, box);
+        new_link_single_node(world, box, end);
+        zox_tst_run_values_graph = spawn_model_graph(world, holder, "tst_run_values", colors);
+        entity variables[zox_tst_run_values_count];
+        for (int i = 0; i < zox_tst_run_values_count; i++) {
+            char name[8];
+            snprintf(name, sizeof(name), "v%i", i);
+            variables[i] = spawn_node_variable(world, zox_tst_run_values_graph, name);
+            zox_setv(variables[i], Byte3Value, byte3_single(i == 8 ? 0 : 8));
+        }
+        wire_node_input(world, shape, zox_id(PinPosition), variables[8]);
+        wire_node_input(world, shape, zox_id(PinSize), variables[9]);
+        wire_node_input(world, box, zox_id(PinShape), find_node_pin(world, shape, zox_id(NodeOutput), zox_id(PinShape)));
+        zox_tst_run_values_model = spawn_vox_lods(world, holder, "tst_run_values_model", nodegraph_max_depth, NULL);
+        for (int i = 0; i < zox_tst_run_values_count; i++) {
+            char name[8];
+            snprintf(name, sizeof(name), "v%i", i);
+            model_run_set(world, zox_tst_run_values_model, zox_tst_run_values_graph, name, zox_id(Byte3Value),
+                (StackData) { .b3 = byte3_single(i == 9 ? 3 : 1) });
+        }
+        model_graph_run(world, zox_tst_run_values_graph, zox_tst_run_values_model);
+        step++;
+        return 0;
+    }
+    zox_tst_waiting = "the model generated";
+    return !zox_has(zox_tst_run_values_model, Generating);
+}
+
+void zox_tst_model_run_values_check(ecs* world) {
+    const entity model = zox_tst_run_values_model;
+    const int solid = zox_tst_shape_node_solid(world, model);
+    zox_tst_check(solid == 3 * 3 * 3, "the run's own 10th value filled [%i] voxels, not 27", solid);
+    entity own[zox_tst_run_values_count + 1];
+    const uint count = zox_get_children_by_id(world, model, own, zox_tst_run_values_count + 1, zox_id(NodeVariable));
+    zox_tst_check(count == zox_tst_run_values_count, "the model has [%i] own values, not [%i]", count,
+        zox_tst_run_values_count);
+    const entity graph_v9 = find_node_variable(world, zox_tst_run_values_graph, "v9");
+    zox_tst_check(byte3_equals(zox_getv(graph_v9, Byte3Value), byte3_single(8)), "the graph's variable changed");
+    zox_delete(model);
+    uint left = 0;
+    for (uint i = 0; i < count; i++) {
+        left += zox_valid(own[i]);
+    }
+    zox_tst_check(!left, "[%i] of the model's own values outlived it", left);
 }
 
 // tst: model_snapshots, a model graph's preview (spawn_model_preview, the editor's graph view): each node's step

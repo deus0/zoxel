@@ -1,5 +1,5 @@
 // the fps display: a label top right of the player's 2D canvas; on 3D huds the same label on a small root following
-//  the head, top right of the view (fps_display3_offset, fps_display3_height), found and deleted by its FPSDisplay tag
+//  the head, low on the view's left (fps_display3_offset, fps_display3_height), found and deleted by its FPSDisplay tag
 //  as the 2D one is
 entity spawn_fps_display(
     ecs* world,

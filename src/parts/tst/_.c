@@ -3,6 +3,7 @@
 #include "body_height.c"
 #include "box_body.c"
 #include "feet_removed.c"
+#include "body_builds.c"
 
 // tst: parts, every realm body part item's model generated voxels, and its icon texture has pixels
 //  - bash bsh/tst.sh parts
@@ -124,6 +125,7 @@ void zox_tsts_parts(ecs* world) {
     zox_tsts_body_height(world);
     zox_tst_add("feet_removed", zox_tst_feet_removed_ready, zox_tst_feet_removed_check, 60);
     zox_tst_set_setup("feet_removed", NULL, 1);
+    zox_tsts_body_builds(world);
 #ifndef zox_module_universe
     zox_tst_add("parts", zox_tst_parts_ready, zox_tst_parts_check, 90);
     zox_tst_set_app("parts");
