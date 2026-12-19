@@ -151,6 +151,8 @@ void biome_blocks_system(iter* it) {
         spawn_zoxel_block_mossy_stone(world, e, realm, s);
         spawn_zoxel_block_limestone(world, e, realm, s);
         spawn_zoxel_block_peat(world, e, realm, s);
+        spawn_zoxel_block_loam(world, e, realm, s);
+        spawn_zoxel_block_slate(world, e, realm, s);
         if (dbg_log) {
             zox_log("+ Biome [%s] Blocks", zox_get_name(e));
         }
