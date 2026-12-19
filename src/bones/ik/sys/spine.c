@@ -46,8 +46,18 @@ static inline float3 spine_neck_local(ecs* world, const spine_bones* bones, floa
 #define look_lean_share 0.4f                            // of the look's pitch up
 #define look_lean_most (24 * degrees_to_radians)
 
-// a first person skeleton's lean now, from its camera's pitch (identity for one without LookLean): head_look_system
-//  turns the head back by it the same frame the chest leans by it
+// a skeleton's chest lean now: its lean (SpineLean: a look's, XR's body) and how it moves (running:
+//  skeleton_motion_lean), not XR's (its body follows the headset: its shoulders held, IKHeld)
+static inline float4 spine_lean_now(ecs* world, entity skeleton, float4 lean) {
+    const entity shoulder = zox_get_link(world, skeleton, ShoulderBoneLink);
+    if (zox_valid(shoulder) && zox_has(shoulder, IKHeld)) {
+        return lean;
+    }
+    return quaternion_rotate(lean, skeleton_motion_lean(world, skeleton));
+}
+
+// a first person skeleton's lean now, from its camera's pitch and how it moves (identity for one without LookLean):
+//  head_look_system turns the head back by it the same frame the chest leans by it
 float4 look_lean_now(ecs* world, entity skeleton) {
     if (!zox_valid(skeleton) || !zox_has(skeleton, LookLean)) {
         return quaternion_identity;
@@ -59,7 +69,7 @@ float4 look_lean_now(ecs* world, entity skeleton) {
     const float3 ahead = float4_rotate_float3(look, (float3) { 0, 0, -1 });
     const float pitch = asinf(float_max(-1, float_min(1, ahead.y)));
     const float lean = float_min(look_lean_most, float_max(0, pitch) * look_lean_share);
-    return quaternion_from_euler((float3) { -lean, 0, 0 });
+    return quaternion_rotate(quaternion_from_euler((float3) { -lean, 0, 0 }), skeleton_motion_lean(world, skeleton));
 }
 
 void look_lean_system(iter* it) {
@@ -110,9 +120,10 @@ void spine_lean_system(iter* it) {
             continue;
         }
         const float3 rest = zox_getv(bones.chest, RestPosition3D);
-        zox_getm(bones.chest, LocalRotation3D)->value = lean->value;
-        zox_getm(bones.chest, LocalPosition3D)->value = spine_chest_position(rest, zox_getv(bones.hips, LocalPosition3D), lean->value, shift->value);
-        zox_getm(bones.hips, LocalRotation3D)->value = quaternion_inverse(lean->value);
+        const float4 leaned = spine_lean_now(world, e, lean->value);
+        zox_getm(bones.chest, LocalRotation3D)->value = leaned;
+        zox_getm(bones.chest, LocalPosition3D)->value = spine_chest_position(rest, zox_getv(bones.hips, LocalPosition3D), leaned, shift->value);
+        zox_getm(bones.hips, LocalRotation3D)->value = quaternion_inverse(leaned);
     }
     zox_sys_on_end();
 } zoxd_system(spine_lean_system);
@@ -139,7 +150,7 @@ void spine_twist_system(iter* it) {
         if (!spine_bones_find(world, e, &bones)) {
             continue;
         }
-        const float4 lean = zox_has(e, SpineLean) ? zox_getv(e, SpineLean) : quaternion_identity;
+        const float4 lean = spine_lean_now(world, e, zox_has(e, SpineLean) ? zox_getv(e, SpineLean) : quaternion_identity);
         const float4 turn = quaternion_rotate(lean, quaternion_from_euler((float3) { 0, twist->value, 0 }));
         zox_getm(bones.chest, LocalRotation3D)->value = turn;
         zox_getm(bones.hips, LocalRotation3D)->value = quaternion_inverse(turn);

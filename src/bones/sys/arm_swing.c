@@ -7,7 +7,13 @@
 //    at weight 0)
 //  - crouched (CrouchBlend) the thighs tip ahead and the knees bend back twice as far, so the feet stay under the
 //    hips (the body lowered by arm_control.c), the feet turned back level; the walk swings on top
-//  - x turns a limb: less ahead, more back (a shin's more bends its knee, a forearm's less its elbow)
+//  - running (RunBlend) a longer stride, the knee lifted higher ahead and the heel kicked up behind, the stance knee
+//    bent as it passes under; the arms swing further, the elbows bent near square
+//  - in the air (AirBlend) by its rise (up or down, its velocity): pushing off the legs trail straight and the arms
+//    swing up; at the top the knees tuck up; coming down the legs reach down for the ground, the arms ahead; a long
+//    fall (faster than a jump comes down) the legs bent apart and the arms out to the sides for balance
+//  - x turns a limb: less ahead, more back (a shin's more bends its knee, a forearm's less its elbow); z out to its
+//    side (the right's -z)
 #define walk_follow_rate 18.0f     // how fast an arm slerps to its swing
 #define walk_idle_arm_angle 5.0f    // degrees each way, standing
 #define walk_knee_lift 55.0f        // the knee's most bend, mid swing ahead
@@ -17,6 +23,37 @@
 #define crouch_angle 55.0f          // crouched, the thighs ahead, the knees twice it (the feet under the hips), degrees
 #define crouch_arms 15.0f           // and the arms a little ahead, elbows bent more
 #define crouch_knee_lift 0.4f       // crouched, of the step's knee lift (bent already, it folded the leg up, 168 degrees)
+#define walk_run_stride 0.6f             // running, the stride's more, of the walk's
+#define walk_run_knee_lift 45.0f         // and the knee's more lift ahead
+#define walk_run_heel_kick 50.0f         // the heel kicked up, the leg behind swinging ahead
+#define walk_run_stance_bend 20.0f       // the stance knee bent passing under the body
+#define walk_run_arm_swing 0.7f          // the arms' more swing, of the walk's
+#define walk_run_elbow_bend 70.0f        // the elbows' more bend
+#define walk_air_rise_speed 5.0f         // metres a second up or down: all the way pushing off or reaching down
+#define walk_air_fall_from 6.5f          // metres a second down: faster, a fall (not a jump coming down), all by walk_air_fall_full more
+#define walk_air_fall_full 3.5f
+#define walk_air_tuck_thigh 85.0f        // at the top, the thighs up ahead
+#define walk_air_tuck_knee 125.0f
+#define walk_air_step 8.0f               // one leg ahead of the other in the air
+#define walk_air_arms_up 150.0f          // pushing off, the arms swung up ahead
+#define walk_air_arms_top 90.0f          // at the top, ahead
+#define walk_air_arms_down 50.0f         // coming down
+#define walk_fall_thigh 20.0f            // a long fall's legs: ahead, bent, apart
+#define walk_fall_knee 45.0f
+#define walk_fall_spread 14.0f
+#define walk_fall_arms_out 65.0f         // its arms out to the sides
+#define walk_air_elbow_bend 30.0f
+
+// a skeleton's motion this frame (arm_control.c): its walk's phase and blend, and how it crouches, runs, is in the air
+typedef struct {
+    float phase;
+    float blend;
+    float crouch;
+    float run;
+    float air;
+    float rise;     // in the air, -1 coming down fast .. 1 going up fast
+    float fall;     // a long fall's, 0 .. 1
+} walk_motion;
 
 // a bone's child bone, along its limb (a thigh's shin, a shin's foot)
 static inline entity bone_child_bone(ecs* world, entity bone) {
@@ -32,46 +69,76 @@ static inline void walk_bend(ecs* world, entity bone, float degrees, float t) {
     rotation->value = quaternion_normalize2(quaternion_slerp(rotation->value, target, t));
 }
 
-// a leg's walk this frame, degrees (x: less ahead, more back): its thigh's turn and its knee's bend
+static inline float walk_lerp(float a, float b, float t) {
+    return a + (b - a) * t;
+}
+
+// a leg's walk this frame, degrees (x: less ahead, more back): its thigh's turn, its knee's bend, its spread out
 //  - its side (x of its place: the right's -x) swings it against the other
 // lifted: the knee's lift as it swings ahead (posing the leg); without it, the leg as it carries the body (its bob:
 //  the lifted swinging leg counted as the longer one for a moment each step, two bumps a step, shaky walking)
-static inline void walk_leg_angles(float swing_angle, float side_x, float phase, float blend, float crouch, byte lifted,
-    float* thigh, float* knee)
+static inline void walk_leg_angles(float swing_angle, float side_x, const walk_motion* m, byte lifted, float* thigh,
+    float* knee, float* spread)
 {
     const float sign = side_x < 0 ? 1 : -1;
-    const float ahead = -cosf(phase) * sign;    // > 0 swinging ahead (x falling)
-    const float crouched = crouch * crouch_angle;
-    const float lift = lifted ? walk_knee_lift * (1 - (1 - crouch_knee_lift) * crouch) : 0;
-    *thigh = sinf(phase) * sign * swing_angle * blend - crouched;
-    *knee = 2 * crouched + blend * (walk_knee_bend + lift * fmaxf(0, ahead));
+    const float ahead = -cosf(m->phase) * sign;     // > 0 swinging ahead (x falling)
+    const float behind = sinf(m->phase) * sign;     // > 0 the thigh back
+    const float crouched = m->crouch * crouch_angle;
+    const float lift = lifted ? (walk_knee_lift + walk_run_knee_lift * m->run) * (1 - (1 - crouch_knee_lift) * m->crouch) : 0;
+    const float kick = lifted ? walk_run_heel_kick * m->run * fmaxf(0, behind) : 0;
+    const float under = walk_run_stance_bend * m->run * (1 - fabsf(behind));
+    *thigh = behind * swing_angle * (1 + walk_run_stride * m->run) * m->blend - crouched;
+    *knee = 2 * crouched + m->blend * (walk_knee_bend + under + (lift + kick) * fmaxf(0, ahead));
+    *spread = 0;
+    if (m->air <= 0) {
+        return;
+    }
+    // in the air: pushing off (rise 1), tucked at the top (0), reaching down (-1); a long fall's apart
+    const float up = fmaxf(0, m->rise), down = fmaxf(0, -m->rise), tuck = 1 - up - down;
+    float air_thigh = -walk_air_tuck_thigh * tuck + 10 * up - 25 * down + walk_air_step * sign * (1 - m->fall);
+    float air_knee = walk_air_tuck_knee * tuck + 15 * up + 20 * down;
+    air_thigh = walk_lerp(air_thigh, -walk_fall_thigh + 6 * sign, m->fall);
+    air_knee = walk_lerp(air_knee, walk_fall_knee, m->fall);
+    *thigh = walk_lerp(*thigh, air_thigh, m->air);
+    *knee = walk_lerp(*knee, air_knee, m->air);
+    *spread = walk_fall_spread * m->fall * m->air;
 }
 
 // a limb's walk pose this frame: phase and blend its skeleton's (arm_control.c), limb 1 a leg
 //  - posed by arm_control_system with its skeleton, on its thread: as systems of their own the limbs were split
 //    across workers and some read the skeleton's phase before it moved (one leg a frame behind the other)
-static inline void walk_limb(ecs* world, entity e, float phase, float blend, float crouch, byte limb, float follow_t) {
+static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte limb, float follow_t) {
     const entity child = bone_child_bone(world, e);
+    const float out = zox_getv(e, LocalPosition3D).x < 0 ? -1 : 1;     // its side's z turn out
     if (limb) {
         // legs on their swing, not eased: the body bobs from it this frame (arm_control.c), eased they lagged it (at
         //  10 frames a second a whole step) and the stance foot rose and sank 8cm
-        float thigh, knee;
-        walk_leg_angles(zox_getv(e, SwingAngle), zox_getv(e, LocalPosition3D).x, phase, blend, crouch, 1, &thigh, &knee);
-        zox_getm(e, LocalRotation3D)->value = euler_to_quaternion((float3) { thigh * degrees_to_radians, 0, 0 });
+        float thigh, knee, spread;
+        walk_leg_angles(zox_getv(e, SwingAngle), zox_getv(e, LocalPosition3D).x, m, 1, &thigh, &knee, &spread);
+        zox_getm(e, LocalRotation3D)->value = euler_to_quaternion((float3) { thigh * degrees_to_radians, 0,
+            spread * out * degrees_to_radians });
         // the knee: its shin, and its foot level again from the crouch
         walk_bend(world, child, knee, 1);
-        walk_bend(world, zox_valid(child) ? bone_child_bone(world, child) : 0, -crouch * crouch_angle, 1);
+        walk_bend(world, zox_valid(child) ? bone_child_bone(world, child) : 0, -m->crouch * crouch_angle, 1);
         return;
     }
     // arms against the legs, a little sway standing, eased (smoothing a raise ending)
-    const float angle = walk_idle_arm_angle + ((float) zox_getv(e, SwingAngle) - walk_idle_arm_angle) * blend;
-    const float swing = sinf(phase) * (zox_getv(e, LocalPosition3D).x < 0 ? -1 : 1);
-    const float crouched = crouch * crouch_arms;
-    const float4 target = euler_to_quaternion((float3) { (swing * angle - crouched) * degrees_to_radians, 0, 0 });
+    const float angle = (walk_idle_arm_angle + ((float) zox_getv(e, SwingAngle) - walk_idle_arm_angle) * m->blend) *
+        (1 + walk_run_arm_swing * m->run);
+    const float swing = sinf(m->phase) * out;
+    const float crouched = m->crouch * crouch_arms;
+    float x = swing * angle - crouched, z = 0;
+    // in the air: up pushing off, ahead at the top, lower coming down; a long fall's out to the sides
+    const float up = fmaxf(0, m->rise), down = fmaxf(0, -m->rise), tuck = 1 - up - down;
+    const float air_x = walk_lerp(-(walk_air_arms_up * up + walk_air_arms_top * tuck + walk_air_arms_down * down), -20, m->fall);
+    x = walk_lerp(x, air_x, m->air);
+    z = (10 + (walk_fall_arms_out - 10) * m->fall) * m->air * out;
+    const float4 target = euler_to_quaternion((float3) { x * degrees_to_radians, 0, z * degrees_to_radians });
     LocalRotation3D* rotation = zox_getm(e, LocalRotation3D);
     rotation->value = quaternion_normalize2(quaternion_slerp(rotation->value, target, follow_t));
     // the elbow: the upper arm's child, the forearm (bending is less x)
     const entity elbow = zox_valid(child) ? bone_child_bone(world, child) : 0;
     const float more = fmaxf(0, -swing);   // the arm ahead
-    walk_bend(world, elbow, -blend * (walk_elbow_bend + walk_elbow_lift * more) - 2 * crouched, follow_t);
+    const float bend = m->blend * (walk_elbow_bend + walk_elbow_lift * more + walk_run_elbow_bend * m->run) + 2 * crouched;
+    walk_bend(world, elbow, -walk_lerp(bend, walk_air_elbow_bend, m->air), follow_t);
 }

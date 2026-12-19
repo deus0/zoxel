@@ -44,7 +44,8 @@ void feet_plant_system(iter* it) {
         // in the air by its fall or jump, not Grounded (it flickers on seams: the feet let go and replanted)
         const float speed = sqrtf(velocity.x * velocity.x + velocity.z * velocity.z);
         const float step_distance = speed < feet_still_speed ? feet_settle_distance : feet_step_distance;
-        const byte planting = fabsf(velocity.y) < feet_air_speed && sqrtf(velocity.x * velocity.x + velocity.z * velocity.z) < feet_walk_speed;
+        const byte planting = fabsf(velocity.y) < feet_air_speed && sqrtf(velocity.x * velocity.x + velocity.z * velocity.z) < feet_walk_speed &&
+            (!zox_has(e, AirBlend) || zox_getv(e, AirBlend) < 0.5f);   // not at a jump's top
         const skeleton_now now = skeleton_now_get(world, e);
         // shifted hips (bending, crouching) move the thighs, not where the feet stand
         const float3 shift = zox_has(e, HipsShift) ?

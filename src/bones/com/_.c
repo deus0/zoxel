@@ -29,6 +29,9 @@ zoxc_byte(RaiseShoulder);
 zoxc_byte(WalkState);
 zoxc_byte(CrouchState);     // on a skeleton: crouching, bit 1 held (a key), bit 2 toggled (a button): bones/sys/arm_control.c
 zoxc_float(CrouchBlend);    // 0 standing -> 1 crouched, smoothed
+zoxc_float(RunBlend);       // 0 walking -> 1 running, by its speed over its legs (sys/arm_control.c)
+zoxc_float(AirBlend);       // 0 on the ground -> 1 in the air (a jump, a fall), smoothed
+zoxc_float(LandDip);        // its landing's crouch: set in the air by how fast it falls, eased off once landed
 zoxc_byte(WalkSpeed);
 zoxc_double(SwingStart);
 zoxc_float(SwingSpeed);
@@ -104,6 +107,9 @@ void zox_components_bones(ecs* world) {
     zoxd_byte(WalkState);
     zoxd_byte(CrouchState);
     zoxd_float(CrouchBlend);
+    zoxd_float(RunBlend);
+    zoxd_float(AirBlend);
+    zoxd_float(LandDip);
     zoxd_byte(WalkSpeed);
     zoxd_dirty(Skeleton);
 }

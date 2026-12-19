@@ -101,6 +101,9 @@ void zox_systems_bones(ecs *world) {
         [out] bones.SwingBlend,
         [in] bones.CrouchState,
         [out] bones.CrouchBlend,
+        [out] bones.RunBlend,
+        [out] bones.AirBlend,
+        [out] bones.LandDip,
         [none] bones.Skeleton
     );
     zox_system(

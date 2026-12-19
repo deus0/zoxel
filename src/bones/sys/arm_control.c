@@ -9,6 +9,12 @@
 //    first person camera with it, in step)
 //  - crouching (CrouchState, eased into CrouchBlend) the knees bend (arm_swing.c) and the body goes down by what the
 //    legs lost, the feet on the ground
+//  - running (RunBlend: faster than walk_run_from legs a second, all by walk_run_full) the gait changes (arm_swing.c), the upper
+//    body leans ahead (skeleton_motion_lean: the chest about the hips, the hips and legs upright) and the body rides
+//    higher as the legs spread: both feet off the ground a moment each step
+//  - in the air (AirBlend: up or down faster than walk_air_speed, held till it's on the ground again: Grounded, else
+//    without one slow again) the legs and arms take its air pose (arm_swing.c), the body doesn't bob; falling it
+//    sets its LandDip by its speed, landed that crouches it a moment, eased off
 // TODO: Only signal the bones when WalkStateDirty
 #define swing_idle_speed 0.1f   // half cycles per second
 #define swing_walk_speed 1.8f   // without legs to stride with
@@ -17,6 +23,27 @@
 #define swing_blend_rate 5.0f   // how fast idle <-> walk eases
 #define crouch_blend_rate 10.0f // how fast standing <-> crouched eases
 #define swing_max_delta 0.1f
+#define walk_run_from 4.4f           // legs a second (its speed over its leg's length): faster it runs
+#define walk_run_full 6.0f
+#define walk_run_lean (14 * degrees_to_radians)  // running, the upper body ahead
+#define walk_run_flight 0.5f         // running, of the walk's drop as the legs spread: the feet off the ground
+#define walk_air_speed 1.5f          // metres a second up or down: in the air (sys/feet.c's feet_air_speed)
+#define walk_air_blend_rate 12.0f
+#define walk_land_dip_most 0.7f      // of a crouch, landing at walk_land_dip_speed or faster
+#define walk_land_dip_speed 9.0f     // metres a second down
+#define walk_land_dip_rate 3.5f      // how fast it eases off
+
+// a skeleton's upper body leaned by how it moves now: ahead running (RunBlend); the chest turns about the hips
+//  (arm_control_system, ik/sys/spine.c), a first person head turns back by it (look_lean_now)
+static inline float4 skeleton_motion_lean(ecs* world, entity skeleton) {
+    const float run = zox_has(skeleton, RunBlend) ? zox_getv(skeleton, RunBlend) : 0;
+    return run > 0 ? quaternion_from_euler((float3) { run * walk_run_lean, 0, 0 }) : quaternion_identity;
+}
+
+static inline float arm_control_smooth(float t) {
+    t = t < 0 ? 0 : (t > 1 ? 1 : t);
+    return t * t * (3 - 2 * t);
+}
 
 // a leg's thigh and shin heights at rest (the hip to the knee, the knee to the ankle: their pivots), 0 without both
 static inline byte walk_leg_heights(ecs* world, entity thigh, float* upper, float* lower) {
@@ -43,6 +70,11 @@ void arm_control_system(iter* it) {
     zox_sys_out(SwingBlend);
     zox_sys_in(CrouchState);
     zox_sys_out(CrouchBlend);
+    zox_sys_out(RunBlend);
+    zox_sys_out(AirBlend);
+    zox_sys_out(LandDip);
+    const float air_t = 1.0f - expf(-walk_air_blend_rate * delta);
+    const float dip_t = 1.0f - expf(-walk_land_dip_rate * delta);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(WalkState, state);
@@ -50,6 +82,9 @@ void arm_control_system(iter* it) {
         zox_sys_o(SwingBlend, blend);
         zox_sys_i(CrouchState, crouch_state);
         zox_sys_o(CrouchBlend, crouch);
+        zox_sys_o(RunBlend, run);
+        zox_sys_o(AirBlend, air);
+        zox_sys_o(LandDip, dip);
         crouch->value += ((crouch_state->value ? 1.0f : 0.0f) - crouch->value) * crouch_t;
         if (crouch->value < 0.001f) {
             crouch->value = 0;
@@ -74,20 +109,39 @@ void arm_control_system(iter* it) {
         blend->value += ((state->value ? 1.0f : 0.0f) - blend->value) * blend_t;
         float steps = swing_walk_speed;
         const entity owner = zox_get_parent(world, e);
-        const float stride = 2 * leg * sinf(stride_angle) * (1 - crouch->value * 0.3f);    // crouched, shorter
-        if (stride > 0.01f && zox_valid(owner) && zox_has(owner, Velocity3D)) {
-            const float3 velocity = zox_getv(owner, Velocity3D);
-            steps = sqrtf(velocity.x * velocity.x + velocity.z * velocity.z) / stride;
+        const float3 velocity = zox_valid(owner) && zox_has(owner, Velocity3D) ? zox_getv(owner, Velocity3D) : float3_zero;
+        const float speed = sqrtf(velocity.x * velocity.x + velocity.z * velocity.z);
+        // running by its speed over its legs (any leg's length), not crouched
+        run->value = leg > 0 ? arm_control_smooth((speed / leg - walk_run_from) / (walk_run_full - walk_run_from)) * (1 - crouch->value) : 0;
+        // in the air: fast up or down, held till it's grounded (or, with no ground to know, slow again)
+        const byte has_ground = zox_valid(owner) && zox_has(owner, Grounded);
+        const byte grounded = has_ground && zox_getv(owner, Grounded) == ground_state_grounded;
+        const float air_target = fabsf(velocity.y) > walk_air_speed ? 1 : (grounded || !has_ground ? 0 : (air->value > 0.5f ? 1 : 0));
+        air->value += (air_target - air->value) * air_t;
+        if (air_target) {
+            dip->value = fmaxf(dip->value, walk_land_dip_most * arm_control_smooth(-velocity.y / walk_land_dip_speed));
+        } else {
+            dip->value -= dip->value * dip_t;
+        }
+        // crouched shorter, running longer
+        const float stride = 2 * leg * sinf(stride_angle) * (1 - crouch->value * 0.3f) * (1 + walk_run_stride * run->value);
+        if (stride > 0.01f) {
+            steps = speed / stride;
             steps = steps < swing_steps_min ? swing_steps_min : (steps > swing_steps_max ? swing_steps_max : steps);
         }
         phase->value += M_PI * (swing_idle_speed + (steps - swing_idle_speed) * blend->value) * delta;
         if (phase->value > 2 * M_PI) {
             phase->value -= 2 * M_PI;
         }
-        // its limbs on the swing (arm_swing.c), raised ones left be (SwingState 0: arm_raise.c, the ik)
+        // its limbs on the swing (arm_swing.c), raised ones left be (SwingState 0: arm_raise.c, the ik); a landing
+        //  crouches it a moment
+        const float rise = velocity.y / walk_air_rise_speed;
+        const walk_motion motion = { phase->value, blend->value, fminf(1, crouch->value + dip->value * (1 - air->value)),
+            run->value, air->value, rise < -1 ? -1 : (rise > 1 ? 1 : rise),
+            arm_control_smooth((-velocity.y - walk_air_fall_from) / walk_air_fall_full) };
         for (uint j = 0; j < length; j++) {
             if (zox_getv(bones[j], SwingState)) {
-                walk_limb(world, bones[j], phase->value, blend->value, crouch->value, zox_has(bones[j], ThighBone), follow_t);
+                walk_limb(world, bones[j], &motion, zox_has(bones[j], ThighBone), follow_t);
             }
         }
         // the body over its stance foot: down by what the longer leg (its foot the lower) lost of its height, its
@@ -101,20 +155,30 @@ void arm_control_system(iter* it) {
         if (leg > 0 && zox_valid(root) && (!leaning || shifts)) {
             float reach = 0;
             for (uint j = 0; j < length; j++) {
-                float upper, lower, thigh, knee;
+                float upper, lower, thigh, knee, spread;
                 if (zox_has(bones[j], ThighBone) && zox_getv(bones[j], SwingState) && walk_leg_heights(world, bones[j], &upper, &lower)) {
-                    walk_leg_angles(zox_getv(bones[j], SwingAngle), zox_getv(bones[j], LocalPosition3D).x, phase->value,
-                        blend->value, crouch->value, 0, &thigh, &knee);
+                    walk_leg_angles(zox_getv(bones[j], SwingAngle), zox_getv(bones[j], LocalPosition3D).x, &motion, 0,
+                        &thigh, &knee, &spread);
                     reach = fmaxf(reach, upper * cosf(thigh * degrees_to_radians) + lower * cosf((thigh + knee) * degrees_to_radians));
                 }
             }
             //  written in place, not deferred (zox_setv): a frame behind the legs it was most of a step at 10 fps
-            const float drop = leg - (reach > 0 ? reach : leg);
+            //  - running, less as the legs spread (its flight); in the air, none (its legs tuck under it)
+            const float drop = (leg - (reach > 0 ? reach : leg)) * (1 - walk_run_flight * motion.run) * (1 - motion.air);
             if (shifts) {
                 zox_getm(e, HipsShift)->value = (float3) { 0, -drop, 0 };
                 continue;
             }
+            // leaned (running) about the hips' pivot, the hips turned back upright
+            const float4 lean = skeleton_motion_lean(world, e);
+            const entity hips = zox_get_child_by_id(world, root, zox_id(HipsBone));
             float3 local = zox_getv(root, BonePosition);
+            if (zox_valid(hips)) {
+                const float3 pivot = zox_getv(hips, LocalPosition3D);
+                local = float3_add(local, float3_sub(pivot, float4_rotate_float3(lean, pivot)));
+                zox_getm(root, LocalRotation3D)->value = lean;
+                zox_getm(hips, LocalRotation3D)->value = quaternion_inverse(lean);
+            }
             local.y -= drop;
             zox_getm(root, LocalPosition3D)->value = local;
         }

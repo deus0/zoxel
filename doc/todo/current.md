@@ -39,7 +39,21 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
     is left: a vox block popped out as a detached copy (as cracks pop one out) that fades then is deleted, the vode
     removed at once; loaded again mid fade, it fades back in; a chunk deleted outright (teleport) takes them at once
 
+## 5b. Content in work
+36. [ ] [blocks] new solid blocks, one at a time (Moss), data in gam/zoxel/sys/biome_blocks.c, colours from the realm
+        theme: snow (on high ground, in work), gravel, clay, ice (a block friction property in the blocks module,
+        physics reads the block underfoot: slippery), mossy stone
+37. [ ] [blocks] the weapon rack block (Moss, in work)
+38. [ ] [bodies] muscle and fat builds: five types per part, clothes following the build, no midriff gaps (in work);
+        a model run's own values as the nodes module's process variables, not a fixed array (mistakes.md)
+39. [ ] [bones] jump and run: a crouch before takeoff (~0.1s), bent arms, a longer landing dip (in work); run, fall
+        and the air tuck done
+40. [ ] [ui] the fps display on 3D huds moved low on the left, off the menu (in work, closes 12b)
+
 ## 6. Plans and audits
+27. [ ] [ecs] a phase and pipeline audit: every phase's systems, its merges (main thread systems between multi
+        threaded ones), what each phase is for; fewer phases and merges, the pipeline_syncs limit back down (14 for
+        now, the saves' journal systems, 2026-12-19)
 28. [ ] [inputs] an audit and a plan for fewer, cleaner input actions and the controller systems that read them
 29. [ ] [tests] stress tests on fixture blocks (no game data), a stress kind (tst.sh stress), perf_stream_game; then
         the links table rerun quiet and merged if it holds (doc/plans/octrees.md)
