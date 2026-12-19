@@ -89,7 +89,7 @@ void import_apps(ecs* world) {
     zox_components_apps(world);
     zox_systems_apps(world);
     static const char* launch_args[] = { "-z", "--headless", "-w", "--windowed", "-f", "--fullscreen", "-g", "--halfscreen",
-        "-s", "--splitscreen", "--vsync", "--enablevsync", "--disablevsync", "--novsync", "--background", "--sounds",
+        "-s", "--splitscreen", "--vsync", "--enablevsync", "--disablevsync", "--novsync", "--background", "--sounds", "--mute",
         "--nodecor", "--1080p", "--nohud", "--noui", "--noskybox", "--gles" };
     spawn_launch_args(world, zox_lookup(world, "apps"), launch_args, sizeof(launch_args) / sizeof(launch_args[0]));
     apps_window_arg = spawn_launch_arg(world, zox_lookup(world, "apps"), "--window");
