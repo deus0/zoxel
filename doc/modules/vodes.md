@@ -149,7 +149,7 @@ A crack vox is lit as the terrain lights its block's faces, so it doesn't show b
 | `block_vox_cracks` | the Vox Cracks setting (video): a crack vox, or textured cracks |
 
 Per block kind, on its meta: `BlockHealth` (its health's range), `BlockCrumble` (0 to 255, how much of its crack
-lines fall away: set in gam/zoxel/sys/biome_blocks.c), `BlockInvinsible`.
+lines fall away: set in gam/zoxel/blocks/ins), `BlockInvinsible`.
 
 ## Tests
 

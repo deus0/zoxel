@@ -38,14 +38,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
     removed at once; loaded again mid fade, it fades back in; a chunk deleted outright (teleport) takes them at once
 
 ## 5b. Content in work
-36. [ ] [blocks] new solid blocks, one at a time (Moss), data in gam/zoxel/sys/biome_blocks.c, colours from the realm
-        theme: snow (on high ground, in work), gravel, clay, ice (a block friction property in the blocks module,
-        physics reads the block underfoot: slippery), mossy stone
-37. [ ] [blocks] the weapon rack block (Moss, in work)
-36b. [ ] [blocks] a blocks sub module in the game, gam/zoxel/blocks/ (ins/ a file per block: its graph and its realm spawn),
-        moved out of src/models/ins/block_graphs.c and gam/zoxel/sys/blocks.c, biome_blocks.c; the engine keeps the
-        graph helpers; doc/patterns/blocks.md rewritten for it: a new block from a blueprint, step by step (after the
-        Moss block jobs land, they edit those files)
+36. [ ] [blocks] new solid blocks, one at a time (Moss), a file each in gam/zoxel/blocks/ins (doc/patterns/blocks.md),
+        colours from the realm theme: gravel, clay, ice (a block friction property in the blocks module, physics
+        reads the block underfoot: slippery), mossy stone
 39. [ ] [bones] jump and run: a crouch before takeoff (~0.1s), bent arms, a longer landing dip (in work); run, fall
         and the air tuck done
 

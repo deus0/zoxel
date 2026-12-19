@@ -22,6 +22,7 @@ zox_tag(BlockFlowerBox);       // a flower box stood on the one under it, 1 x 1 
 zox_tag(BlockLanternPost);     // a lantern post stood on the one under it, 1 x 1 x 1
 zox_tag(BlockBeehive);          // a beehive stood on the one under it, 1 x 1 x 1
 zox_tag(BlockCauldron);         // a cauldron stood on the one under it, 1 x 1 x 1
+zox_tag(BlockWeaponRack);       // a weapon rack stood on the one under it, 1 x 1 x 1
 zox_tag(BlockStairs);        // stairs, 1 x 1 x 1, walked up (its collider zox_block_stairs)
 zox_tag(BlockWindow);        // a window, 1 x 1 x 1, a frame round see through glass, light passes it (BlockLightPass)
 zox_tag(BlockFiller);
@@ -33,6 +34,7 @@ zox_tag(BlockGrass);
 zox_tag(BlockStone);
 zox_tag(BlockOre);   // in the ground's stone (heights/sys/landfill.c), as often as its rarity tag says
 zox_tag(BlockSand);
+zox_tag(BlockSnow);   // high ground's top (heights/sys/landfill.c), over terrain_snow_height
 zox_tag(BlockObsidian);
 zox_tag(BlockBricks);
 zox_tag(BlockFlower);
@@ -114,6 +116,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockLanternPost);
     zoxd_tag(BlockBeehive);
     zoxd_tag(BlockCauldron);
+    zoxd_tag(BlockWeaponRack);
     zoxd_tag(BlockStairs);
     zoxd_tag(BlockWindow);
     zoxd_tag(BlockFiller);
@@ -125,6 +128,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockStone);
     zoxd_tag(BlockOre);
     zoxd_tag(BlockSand);
+    zoxd_tag(BlockSnow);
     zoxd_tag(BlockObsidian);
     zoxd_tag(BlockBricks);
     zoxd_tag(BlockFlower);

@@ -17,7 +17,7 @@ A rough map of the content built from graphs, to see what a change to nodes touc
 | Slimes | a coloured blob | [models/ins/slime.c](../../src/models/ins/slime.c), from [gam/zoxel/sys/characters.c](../../gam/zoxel/sys/characters.c) | `spawn_blueprint_models_materials`, a variant each |
 | Critters (chooks, pengus) | size, wfc, mutate | [models/wfc/ins/node.c](../../src/models/wfc/ins/node.c), from gam/zoxel/sys/characters.c | `spawn_blueprint_models`, 4 variants each |
 | Food (cookies) | a cookie | [models/ins/cookie.c](../../src/models/ins/cookie.c), from [gam/zoxel/sys/food.c](../../gam/zoxel/sys/food.c) | `spawn_blueprint_models` |
-| Gravity cube | panels, traces, leds, rune | [models/ins/block_blueprint.c](../../src/models/ins/block_blueprint.c), from [gam/zoxel/sys/blocks.c](../../gam/zoxel/sys/blocks.c) | `spawn_blueprint_animation`, a frame each, played by [vodes3/sys/animate.c](../../src/vodes/vodes3/sys/animate.c) |
+| Gravity cube | panels, traces, leds, rune | [models/ins/block_blueprint.c](../../src/models/ins/block_blueprint.c), from [gam/zoxel/blocks/ins/gravity_cube.c](../../gam/zoxel/blocks/ins/gravity_cube.c) | `spawn_blueprint_animation`, a frame each, played by [vodes3/sys/animate.c](../../src/vodes/vodes3/sys/animate.c) |
 | Blocks from blueprints | a block's model, its faces baked | models/ins/block_blueprint.c | `spawn_realm_block_blueprint` |
 | Generic models | a type's graph | [models/fun/nodegraph.c](../../src/models/fun/nodegraph.c) | a model process |
 
@@ -161,7 +161,7 @@ many outputs. It makes a `VoxAnimation` (a model group, `AnimationFps`) whose ch
 run on one, all from the same seed, each with its `ModelFrame`; `active` tags them `ModelActive`. Nodes read them:
 `leds` chase round by the frame, `rune` lights on `ModelActive` frames, the rest make the same voxels on each.
 
-A block with animations (`ModelAnimated`, gam/zoxel/sys/blocks.c's gravity cube) links one a state: its `ModelLink`
+A block with animations (`ModelAnimated`, gam/zoxel/blocks/ins/gravity_cube.c) links one a state: its `ModelLink`
 off, its `ActiveModelLink` while on in its chunk's `ActiveOctree`. It's a block vox; each placed one gets the tag
 (vodes3 spawn) and `vode_animate_system` (vodes3/sys/animate.c) swaps its model and its mesh at its depth to its
 state's animation's frame by the time (every one the same frame at once, one of each drawn at a time: the instance

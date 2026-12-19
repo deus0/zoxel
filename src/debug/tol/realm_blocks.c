@@ -4,6 +4,7 @@
 //  - zox_tst_items=1: its items (not blocks) with models instead, the first 7 (bash bsh/tool.sh view_realm_items)
 //  - zox_tst_realms=<n> realms (10), seeds 1 to n; each realm a screenshot: its blocks in a row, each from a corner
 //    45 degrees round and above, so 3 sides show; labelled with the block and the realm's seed
+//  - zox_tst_blocks="crate,snow": the blocks named (up to 7) in place of the ground's
 #define dbg_realm_blocks_kinds 7
 #define dbg_realm_blocks_depth 5
 const char* dbg_realm_blocks_names[dbg_realm_blocks_kinds] = { "grass", "dirt", "sand", "stone", "wood", "leaves", "road" };
@@ -41,6 +42,21 @@ static entity dbg_realm_blocks_vox(ecs* world, entity e) {
     return 0;
 }
 
+// the index'th block's name to show: zox_tst_blocks' (comma separated), else the default's
+static const char* dbg_realm_blocks_name(int index) {
+    static char name[24];
+    const char* names = getenv("zox_tst_blocks");
+    if (!names || !names[0]) {
+        return dbg_realm_blocks_names[index];
+    }
+    for (int i = 0; i < index && names; i++) {
+        names = strchr(names, ',');
+        names = names ? names + 1 : NULL;
+    }
+    snprintf(name, sizeof(name), "%.*s", names ? (int) strcspn(names, ",") : 0, names ? names : "");
+    return name;
+}
+
 // zox_tst_items=1: the realm's items (not blocks) with models in place of its blocks
 static byte dbg_realm_blocks_items() {
     const char* items = getenv("zox_tst_items");
@@ -59,14 +75,14 @@ static entity dbg_realm_blocks_model(ecs* world, entity realm, int index, char* 
             }
             const byte wanted = dbg_realm_blocks_items() ?
                 zox_has(e, Item) && !zox_has(e, Block) && !zox_has(e, ItemBlock) && dbg_realm_blocks_vox(world, e) && found++ == index :
-                !strcmp(zox_getv(e, ZoxName), dbg_realm_blocks_names[index]);
+                !strcmp(zox_getv(e, ZoxName), dbg_realm_blocks_name(index));
             if (wanted) {
                 snprintf(label, size, "%s", zox_getv(e, ZoxName));
                 return dbg_realm_blocks_vox(world, e);
             }
         }
     }
-    snprintf(label, size, "%s", dbg_realm_blocks_items() ? "none" : dbg_realm_blocks_names[index]);
+    snprintf(label, size, "%s", dbg_realm_blocks_items() ? "none" : dbg_realm_blocks_name(index));
     return 0;
 }
 
@@ -124,7 +140,7 @@ static void dbg_realm_blocks_spawn_views(ecs* world) {
 
 static void dbg_realm_blocks_clear(ecs* world) {
     for (int i = 0; i < dbg_realm_blocks_kinds; i++) {
-        zox_delete(dbg_realm_blocks_models[i]);
+        zox_delete_safe(dbg_realm_blocks_models[i]);
         dbg_realm_blocks_models[i] = 0;
         if (dbg_realm_blocks_clones[i]) {
             zox_delete(dbg_realm_blocks_clones[i]);
@@ -186,7 +202,7 @@ byte dbg_realm_blocks_ready(ecs* world) {
                 }
                 if (zox_has(source, Generating)) {
                     for (int j = 0; j < i; j++) {
-                        zox_delete(dbg_realm_blocks_models[j]);
+                        zox_delete_safe(dbg_realm_blocks_models[j]);    // 0 if one was left blank
                         dbg_realm_blocks_models[j] = 0;
                     }
                     return 0;

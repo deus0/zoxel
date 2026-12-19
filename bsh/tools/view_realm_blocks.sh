@@ -2,6 +2,7 @@
 # A realm's blocks from many realm seeds, each from a 45 degree corner (3 sides), to compare their colours by eye
 #   bash bsh/tool.sh view_realm_blocks [bsh/tst.sh args]   (zox_tst_realms=<n> realms, 10; --nobuild for the last build)
 #   - src/debug/tol/realm_blocks.c; realms.png: a row a realm seed
+#   - zox_tst_blocks="crate,snow": the blocks named (up to 7) in place of the ground's
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export zox_tst_dir="${zox_tst_dir:-tst}"

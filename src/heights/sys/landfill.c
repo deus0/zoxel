@@ -2,6 +2,7 @@
 short terrain_sand_height = 6; // 16; a block of beach over the sea
 short terrain_grass_height = 7; // 18;
 short terrain_stone_height = 18; // 32;
+short terrain_snow_height = 22;  // high ground's top: its biome's snow (BlockSnow) over it, stone if it has none
 // the sea: ground below it is under water up to it, 0 none; the land is mostly 14 to 23 high (tst sea_level logs it),
 //  at 15 about a quarter is under water, the sand above it its shores (at 18 over half was: few dry places for towns)
 short terrain_sea_height = 5;
@@ -46,6 +47,7 @@ void landfill_chunk_system(iter* it) {
     byte max_process = !zox_disable_process_skips ? terrain_depth : 0;
     short sand_height = terrain_sand_height * render_distance_y;
     short stone_height = terrain_stone_height * render_distance_y;
+    const short snow_height = terrain_snow_height * render_distance_y;
     const short sea_height = terrain_sea_height * render_distance_y;
     zox_sys_world();
     zox_sys_begin();
@@ -172,7 +174,7 @@ void landfill_chunk_system(iter* it) {
                 zox_get_name(realm));
         }
 #endif
-        // the realm's ores (BlockOre, gam/zoxel/sys/blocks.c): patches in the stone, by their rarity
+        // the realm's ores (BlockOre, gam/zoxel/blocks/ins/ore.c): patches in the stone, by their rarity
         byte ore_ids[landfill_ores_max], ore_rarities[landfill_ores_max], ore_count = 0;
         const uint ore_seed = (uint) zox_getv(realm, Seed);
         iter ores_it = zox_children(world, realm);
@@ -197,6 +199,7 @@ void landfill_chunk_system(iter* it) {
         entity biome = 0;
         byte soil_id = 0;
         byte sand_id = 0;
+        byte snow_id = 0;
         byte stone_id = 0;
         // write_lock_VoxelNode(voctree);
         for (position.z = 0; position.z < length; position.z++) {
@@ -285,13 +288,17 @@ void landfill_chunk_system(iter* it) {
                     entity soil = zox_get_child_by_id(world, biome, zox_id(BlockSoil));
                     entity sand = zox_get_child_by_id(world, biome, zox_id(BlockSand));
                     entity stone = zox_get_child_by_id(world, biome, zox_id(BlockStone));
+                    entity snow = zox_get_child_by_id(world, biome, zox_id(BlockSnow));
                     // Get IDs from Entitites
                     soil_id = zox_valid(soil) ? zox_getv(soil, BlockIndex) : 0;
                     sand_id = zox_valid(sand) ? zox_getv(sand, BlockIndex) : 0;
                     stone_id = zox_valid(stone) ? zox_getv(stone, BlockIndex) : 0;
+                    snow_id = zox_valid(snow) ? zox_getv(snow, BlockIndex) : 0;
                 }
                 byte top_material;
-                if (height >= stone_height) {
+                if (height >= snow_height && snow_id) {
+                    top_material = snow_id;
+                } else if (height >= stone_height) {
                     top_material = stone_id;
                 } else if (height >= sand_height) {
                     top_material = soil_id;

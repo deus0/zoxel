@@ -4,6 +4,12 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-19
+- [x] [blocks] a blocks folder in the game, gam/zoxel/blocks: a file a block (ins/, its realm spawn, its graph and
+  palette if only the game draws it), sys/ a realm's and a biome's in order, tst zoxel_block_graphs; the engine keeps
+  the graph helpers, terrain kinds and the furniture its modules move; doc/patterns/blocks.md rewritten for it
+- [x] [blocks] snow: sand's graph in a near white theme pick (theme_pick_snow), high ground's top over
+  terrain_snow_height (heights/sys/landfill.c, BlockSnow)
+- [x] [blocks] the weapon rack: a wooden frame, two posts and two bars set back, three swords stood in it
 - [x] [xr] xr_body, xr_stick_world (CI): the saves' place notifier set Position3D once a second, read as the body placed,
   the view jumped; it tells only saves now (save_member_changed)
 - [x] [bodies] muscle and fat builds: five per part, clothes stretched by the part they cover, no gaps; a model's own

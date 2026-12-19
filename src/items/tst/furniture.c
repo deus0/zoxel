@@ -51,7 +51,7 @@ byte zox_tst_furniture_place_ready(ecs* world) {
             if (!zox_valid(blocks[i])) {
                 return 1;
             }
-            // the one block model grass, as the game's (gam/zoxel/sys/biome_blocks.c)
+            // the one block model grass, as the game's (gam/zoxel/blocks/ins/grass.c)
             if (!i) {
                 zox_set_link(world, blocks[i], ModelLink, spawn_model_grass(world, 666, block_model_depth(), color_green));
             }

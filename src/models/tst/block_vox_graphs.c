@@ -159,7 +159,7 @@ void zox_tst_block_vox_set(ecs* world, entity e, const zox_tst_block_vox_case* c
     set_block_vox_graph(world, e, *c->graph);
 }
 
-static entity zox_tst_block_vox_spawn(ecs* world, const zox_tst_block_vox_case* c, lint seed) {
+entity zox_tst_block_vox_spawn(ecs* world, const zox_tst_block_vox_case* c, lint seed) {
     const entity e = spawn_vox_generated_invisible(world, prefab_vox_generated, c->fill);
     zox_add(e, BakeModel);
     if (c->depth) {
@@ -196,7 +196,7 @@ static inline color_rgb zox_tst_block_vox_color(const ColorRGBs* colors, byte vo
 }
 
 // how many voxels of b differ from a's: air or not, or their colour
-static int zox_tst_block_vox_diff(ecs* world, entity a, entity b, int* solid) {
+int zox_tst_block_vox_diff(ecs* world, entity a, entity b, int* solid) {
     const byte depth = zox_getv(a, NodeDepth);
     const int length = octree_size(depth);
     const VoxelNode* voxels_a = zox_get(a, VoxelNode);
@@ -216,7 +216,7 @@ static int zox_tst_block_vox_diff(ecs* world, entity a, entity b, int* solid) {
 }
 
 // how many voxels are past its palette (no colour of its own: drawn as some other's)
-static int zox_tst_block_vox_unpainted(ecs* world, entity vox) {
+int zox_tst_block_vox_unpainted(ecs* world, entity vox) {
     const byte depth = zox_getv(vox, NodeDepth);
     const int length = octree_size(depth);
     const VoxelNode* voxels = zox_get(vox, VoxelNode);

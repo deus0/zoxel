@@ -52,7 +52,7 @@ zoxc_float(FloatValue);
 zoxc_float3(Float3Value);
 zoxc_color(ColorValue);
 zox_tag(ValueLink);          // an entity value, a reference (a shape, a model), not owned
-// rarity: how seldom a thing is found, most often first (an ore's, gam/zoxel/sys/blocks.c); rarity_level, rarity_tag
+// rarity: how seldom a thing is found, most often first (an ore's, gam/zoxel/blocks/ins/ore.c); rarity_level, rarity_tag
 zox_tag(Common);
 zox_tag(Uncommon);
 zox_tag(Rare);
