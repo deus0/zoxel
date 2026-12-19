@@ -1,3 +1,6 @@
+float2 zoxel_start_cube_scales = { 1.0f, 1.4f };     // the start screen's cube, its size picked between (2.6 at most
+                                                    //  filled a headset's view)
+
 // ui colours are the realm's theme's (sys/colors.c zoxel_ui_style), set as it's made; its look here
 void zoxel_settings_uis() {
     header_fonto_thickness = 3;

@@ -22,8 +22,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 ## 4. Bugs
 6. [ ] [xr] the options window about 90% of an eye's width on the Quest (62% in the simulator, half to 60% wanted:
       doc/design/ui.md); why the headset's differs
-7. [ ] [huds] the start scene's cube (behind Cube is End and the main menu, pink and blue, orange and yellow): a
-      max on its size, it can be very large (seen on the Quest 2026-12-20)
 ## 5. Features in work
 ## 5b. Content in work
 ## 6. Plans and audits
