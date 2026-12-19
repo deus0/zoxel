@@ -116,15 +116,13 @@ static void zox_tst_xr_icons_measure(ecs* world) {
     byte* hidden = zox_load_bmp(hidden_path, &size2);
     if (shown && hidden && int2_equals(size, size2)) {
         const int2 eye = { size.x / 2, size.y };
-        // its rows top first; vulkan's eyes are drawn top down as a headset's (runtime.c xr_direct_flip_y), the
-        //  simulator's window shows them so
-        const byte top_down = render_backend == zox_render_backend_vulkan;
+        // its rows top first, the rect's from the bottom (upright on both backends: the simulator's flip_y)
         for (int i = 0; i < zox_tst_xr_icons_count; i++) {
             const int4 r = zox_tst_xr_icon_rect(world, zox_tst_xr_icons[i], eye);
             double change = 0;
             int pixels = 0;
             for (int y = int_max(0, r.z); y <= int_min(eye.y - 1, r.w); y++) {
-                const int row = top_down ? y : eye.y - 1 - y;
+                const int row = eye.y - 1 - y;
                 for (int x = int_max(0, r.x); x <= int_min(eye.x - 1, r.y); x++) {
                     const byte* a = zox_tst_pixel(shown, size, x, row);
                     const byte* b = zox_tst_pixel(hidden, size, x, row);

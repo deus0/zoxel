@@ -20,8 +20,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 
 ## 3. Test fixes
 ## 4. Bugs
-- [xr] the simulator's shots on vulkan are upside down against gl's (tst xr_multiview's, before the one pass too):
-  the window or only its read back? the headset's eyes are upright
 ## 5. Features in work
 ## 5b. Content in work
 ## 6. Plans and audits

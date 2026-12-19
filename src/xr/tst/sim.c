@@ -3,7 +3,8 @@
 //  - screenshots the window (tst/xr_sim.bmp): each half drew the world, not just its clear colour,
 //      and the halves differ a little (64mm apart), not a lot (the same view)
 //  - stood above the ground looking level: the ground (unlike the sky, its texture and reach vary) under the horizon,
-//      the sky above, upright (the projection once flipped y: the ground drew on top, its faces inside out)
+//      the sky above, upright (the projection once flipped y: the ground drew on top, its faces inside out; on
+//      vulkan till 2026-12-19, its flip_y 0)
 //  - run: bash bsh/tst.sh xr_sim_eyes
 extern char zox_screenshot_request[256];
 byte zox_tst_xr_sim_started = 0;
@@ -149,4 +150,5 @@ void zox_tst_xr_sim_eyes_check(ecs* world) {
 void zox_tsts_xr_sim(ecs* world) {
     zox_tst_add("xr_sim_eyes", zox_tst_xr_sim_eyes_ready, zox_tst_xr_sim_eyes_check, 60);
     zox_tst_set_setup("xr_sim_eyes", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_vulkan("xr_sim_eyes");      // upright on vulkan too (the simulator's flip_y by backend)
 }

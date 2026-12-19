@@ -41,7 +41,7 @@ byte xr_views_per_eye = 0;  // multiview on, each eye drawn alone anyway (tst xr
 const xr_runtime* xr_runtime_now = NULL;
 static byte xr_runtime_frame_open = 0;
 extern byte zox_xr_sim;
-extern const xr_runtime xr_sim_runtime;
+extern xr_runtime xr_sim_runtime;
 
 static inline const xr_runtime* xr_runtime_get() {
     return xr_runtime_now ? xr_runtime_now : (zox_xr_sim ? &xr_sim_runtime : NULL);
