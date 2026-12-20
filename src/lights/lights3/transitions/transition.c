@@ -136,38 +136,6 @@ static inline byte chunk_border_built_against(ecs* world, entity chunk, byte fac
 
 // Readiness is group-wide: no centre or same-lod neighbour revision shows until every changed mesh can show. Changed
 // targets need an explicit plan; active meshes already at their group's depth need no replacement.
-static inline byte chunk_mesh_group_collect(ecs* world, entity root, entity* chunks, byte* depths, byte* count,
-    entity* initiators, byte* initiator_count, byte capacity)
-{
-    *count = *initiator_count = 0;
-    if (!capacity || !zox_has(root, NodeDepth) || !zox_has(root, ChunkNeighbors)) return 0;
-    chunks[(*count)++] = root;
-    depths[0] = chunk_drawn_depth(world, root);
-    const byte previous = chunk_active_depth(world, root);
-    initiators[(*initiator_count)++] = root;
-    const ChunkNeighbors* neighbors = zox_get(root, ChunkNeighbors);
-    for (byte d = 0; d < 6; d++) {
-        const entity neighbor = neighbors->value[d];
-        if (!zox_valid(neighbor) || !zox_has(neighbor, Chunk3)) continue;
-        if (zox_has(neighbor, ChunkLodDirty) && zox_getv(neighbor, ChunkLodDirty) == zox_chunk_lod_dirty_toggle) {
-            if (*initiator_count >= capacity) return 0;
-            initiators[(*initiator_count)++] = neighbor;
-        }
-        if (previous != chunk_side_open && chunk_border_lod_invariant(world, root, d, previous, depths[0])) {
-            continue;
-        }
-        const byte active = chunk_active_depth(world, neighbor);
-        if (active == chunk_side_open) continue;
-        if (active == chunk_side_mixed || *count >= capacity) return 0;
-        // its border built against the new depth already (planned while loading): nothing to replace
-        if (chunk_border_built_against(world, neighbor, reverse_direction(d), depths[0])) continue;
-        // Only the root changes LOD. Direct neighbours replace their touching borders at their current depth.
-        depths[*count] = active;
-        chunks[(*count)++] = neighbor;
-    }
-    return 1;
-}
-
 // Spread ownership across the terrain. The six face neighbours have six different priorities,
 // so a row of consecutively spawned chunks does not have to settle in entity-id order.
 static inline int chunk_transition_priority(ecs* world, entity chunk) {
@@ -184,6 +152,96 @@ static inline byte chunk_transition_precedes_priority(entity a, int pa, entity b
 
 static inline byte chunk_transition_precedes(ecs* world, entity a, entity b) {
     return chunk_transition_precedes_priority(a, chunk_transition_priority(world, a), b, chunk_transition_priority(world, b));
+}
+
+// whether chunk is in chunks (a region's few)
+static inline byte chunk_group_has(const entity* chunks, byte count, entity chunk) {
+    for (byte i = 0; i < count; i++) {
+        if (chunks[i] == chunk) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// A lod region (doc/plans/lod_regions.md): from root, the shown chunks changing lod that touch it, and those touching
+//  them, each at its new depth (chunks[0, roots)), then the shown chunks round them at their active depth, their
+//  borders against the new ones. Planned and committed together, a mesh builds once a lod change: a touching pair
+//  swapped one after the other built the second at its old depth, then the first again.
+//  - a first reveal (nothing shown) joins no region: its border was open, it shows when it's ready on its own
+//  - past max_roots, a changing chunk is a neighbour at its active depth, as it waits for its own region
+//  - initiators: root and its changing face neighbours, for ownership (chunk_mesh_group_owner)
+//  - lead: root leads its region, the first changing chunk met that precedes it stops it (chunk_region_not_first),
+//    before its borders are looked at: ~16 regions a frame near the camera collected whole to find another led them
+//    spent the swap's budget, the leaders further down the queue never ran (perf_place stalled)
+#define chunk_region_not_first 2
+static inline byte chunk_mesh_group_collect(ecs* world, entity root, entity* chunks, byte* depths, byte* count,
+    byte* roots, entity* initiators, byte* initiator_count, byte capacity, byte max_roots, byte lead)
+{
+    *count = *roots = *initiator_count = 0;
+    if (!capacity || !max_roots || !zox_has(root, NodeDepth) || !zox_has(root, ChunkNeighbors)) return 0;
+    chunks[(*count)++] = root;
+    depths[0] = chunk_drawn_depth(world, root);
+    *roots = 1;
+    initiators[(*initiator_count)++] = root;
+    const int root_priority = chunk_transition_priority(world, root);
+    const ChunkNeighbors* root_neighbors = zox_get(root, ChunkNeighbors);
+    for (byte d = 0; d < 6; d++) {
+        const entity neighbor = root_neighbors->value[d];
+        if (zox_valid(neighbor) && zox_has(neighbor, Chunk3) && zox_has(neighbor, ChunkLodDirty) &&
+            zox_getv(neighbor, ChunkLodDirty) == zox_chunk_lod_dirty_toggle)
+        {
+            if (*initiator_count >= capacity) return 0;
+            initiators[(*initiator_count)++] = neighbor;
+        }
+    }
+    // the changing chunks first, breadth first: the roots stay together at the front
+    for (byte r = 0; r < *roots; r++) {
+        const ChunkNeighbors* neighbors = zox_get(chunks[r], ChunkNeighbors);
+        for (byte d = 0; d < 6; d++) {
+            const entity neighbor = neighbors->value[d];
+            if (*roots >= max_roots || *count >= capacity) break;
+            if (!zox_valid(neighbor) || !zox_has(neighbor, Chunk3) || !zox_has(neighbor, NodeDepth) ||
+                !zox_has(neighbor, ChunkLodDirty) || zox_getv(neighbor, ChunkLodDirty) != zox_chunk_lod_dirty_toggle ||
+                chunk_group_has(chunks, *count, neighbor))
+            {
+                continue;
+            }
+            if (lead && chunk_transition_precedes_priority(neighbor, chunk_transition_priority(world, neighbor),
+                root, root_priority))
+            {
+                return chunk_region_not_first;
+            }
+            const byte active = chunk_active_depth(world, neighbor);
+            if (active == chunk_side_mixed) return 0;
+            if (active == chunk_side_open) continue;
+            depths[*count] = chunk_drawn_depth(world, neighbor);
+            chunks[(*count)++] = neighbor;
+            (*roots)++;
+        }
+    }
+    // then the shown ones round them, their borders against the roots' new depths
+    const byte region = *roots;
+    for (byte r = 0; r < region; r++) {
+        const entity changing = chunks[r];
+        const byte previous = chunk_active_depth(world, changing);
+        const ChunkNeighbors* neighbors = zox_get(changing, ChunkNeighbors);
+        for (byte d = 0; d < 6; d++) {
+            const entity neighbor = neighbors->value[d];
+            if (!zox_valid(neighbor) || !zox_has(neighbor, Chunk3) || chunk_group_has(chunks, *count, neighbor)) continue;
+            if (previous != chunk_side_open && chunk_border_lod_invariant(world, changing, d, previous, depths[r])) {
+                continue;
+            }
+            const byte active = chunk_active_depth(world, neighbor);
+            if (active == chunk_side_open) continue;
+            if (active == chunk_side_mixed || *count >= capacity) return 0;
+            // its border built against the new depth already (planned while loading): nothing to replace
+            if (chunk_border_built_against(world, neighbor, reverse_direction(d), depths[r])) continue;
+            depths[*count] = active;
+            chunks[(*count)++] = neighbor;
+        }
+    }
+    return 1;
 }
 
 static inline entity chunk_mesh_group_owner(ecs* world, const entity* initiators, byte count) {
@@ -357,21 +415,38 @@ static inline byte chunk_mesh_group_commit(ecs* world, const entity* chunks, con
     return 1;
 }
 
-#define chunk_transition_group_max 7
+// a region's changing chunks, and all its chunks: each changing one brings up to 4 more round it along a stream step's
+//  shell (a bigger region, fewer edges built twice, a longer wait for its slowest)
+#define chunk_transition_region_roots 12
+#define chunk_transition_group_max 64
 
 static inline void chunk_mesh_transition_group(ecs* world, entity root) {
 #ifdef zox_tests
     zox_tst_transition_stats.roots++;
 #endif
+    // its own targets still building for this region: it can't commit, nothing to look at till they're built (a load's
+    //  tail polled ~250 regions a frame for ~50 commits, the swap's budget spent on waiting)
+    {
+        entity materials[zox_block_materials];
+        const uint material_count = get_chunk_materials(world, root, materials);
+        for (uint j = 0; j < material_count; j++) {
+            const entity preparing = zox_get_link(world, materials[j], PreparingMesh);
+            if (zox_valid(preparing) && zox_has(preparing, MeshGroupOwner) && zox_getv(preparing, MeshGroupOwner) == root &&
+                (zox_has(preparing, BuildMesh) || zox_has(preparing, MeshDirty) || !zox_has(preparing, MeshBuilt)))
+            {
+                return;
+            }
+        }
+    }
     entity chunks[chunk_transition_group_max], initiators[chunk_transition_group_max];
-    byte depths[chunk_transition_group_max], count = 0, initiator_count = 0;
+    byte depths[chunk_transition_group_max], count = 0, roots = 0, initiator_count = 0;
     byte collected;
     {
         zox_profile_part(transition_collect);
-        collected = chunk_mesh_group_collect(world, root, chunks, depths, &count, initiators, &initiator_count,
-            chunk_transition_group_max);
+        collected = chunk_mesh_group_collect(world, root, chunks, depths, &count, &roots, initiators, &initiator_count,
+            chunk_transition_group_max, chunk_transition_region_roots, 1);
     }
-    if (!collected) {
+    if (collected != 1) {
         return;
     }
     byte prepared = 0, waiting = 0;
@@ -435,8 +510,12 @@ static inline void chunk_mesh_transition_group(ecs* world, entity root) {
     if (!committed) {
         return;
     }
-    zox_remove(root, ChunkLodDirty);
-    zox_setv(root, ChunkTransitionQueued, 0);
+    for (byte i = 0; i < roots; i++) {
+        zox_remove(chunks[i], ChunkLodDirty);
+        if (zox_has(chunks[i], ChunkTransitionQueued)) {
+            zox_setv(chunks[i], ChunkTransitionQueued, 0);
+        }
+    }
 }
 
 // swaps a chunk's materials to their meshes at its RenderDepth once they're ready, what they show drawing until then

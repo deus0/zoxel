@@ -50,6 +50,15 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   - visually see the speed ups
   - /flytest - opens a window with the render texture to this test camera - running in a seperate thingo
 
+## Lod regions told when built
+- [ ] a waiting region is polled each frame (far 16's load tail: ~200 gathered a frame, ~50 commit, 1.6 of the swap's
+      2ms): a region looked at again when one of its targets finishes building, not every frame
+      (doc/plans/lod_regions.md; gpu_grid_settle also turns ~90 meshes a frame away in the tail, lights settled)
+
+## Post processing cost
+- [ ] the post pass costs far 8 idle 550 against 1070fps without it (--nopost), outlines alone ~0.6ms; bloom and
+      outlines off together is as slow as both on (an odd path, or the shared cpu/gpu power: doc/howto/profiling.md)
+
 ## In game recording
 - [ ] record the game at 60fps: each frame copied to a small ring of cached host buffers (vulkan_readback_memory_type)
       and read two or three frames later, so the game never waits on its read back (a screenshot's 22ms, was 270, is

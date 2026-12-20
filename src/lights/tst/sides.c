@@ -823,9 +823,9 @@ byte zox_tst_mesh_commit_ready(ecs* world) {
                 "an outside chunk's pending target replaced its active depth in the plan");
         }
         entity collected[4], initiators[4];
-        byte collected_depths[4], count = 0, initiator_count = 0;
+        byte collected_depths[4], count = 0, roots = 0, initiator_count = 0;
         zox_tst_check(chunk_mesh_group_collect(world, zox_tst_commit_chunks[0], collected, collected_depths, &count,
-            initiators, &initiator_count, 4), "could not collect the two-chunk transition group");
+            &roots, initiators, &initiator_count, 4, 4, 0), "could not collect the two-chunk transition group");
         zox_tst_check(count == 2 && initiator_count == 1, "a stable neighbour pulled an outside chunk into the group");
         zox_tst_check(count == 2 && collected_depths[0] == 4 && collected_depths[1] == 3 &&
             chunk_mesh_group_owner(world, initiators, initiator_count) == zox_tst_commit_chunks[0],
@@ -941,9 +941,9 @@ byte zox_tst_first_group_ready(ecs* world) {
 
 void zox_tst_first_group_check(ecs* world) {
     entity collected[4], initiators[4];
-    byte depths[4], count = 0, initiator_count = 0;
-    const byte first = chunk_mesh_group_collect(world, zox_tst_first_chunks[0], collected, depths, &count, initiators,
-        &initiator_count, 4);
+    byte depths[4], count = 0, roots = 0, initiator_count = 0;
+    const byte first = chunk_mesh_group_collect(world, zox_tst_first_chunks[0], collected, depths, &count, &roots, initiators,
+        &initiator_count, 4, 4, 0);
     const entity first_owner = chunk_mesh_group_owner(world, initiators, initiator_count);
     if (!first || count != 1 || first_owner != zox_tst_first_chunks[0]) {
         zox_log("[tst] first group: collected [%i] count [%i] initiators [%i] owner [%lu], expected [%lu]",
@@ -951,8 +951,8 @@ void zox_tst_first_group_check(ecs* world) {
     }
     zox_tst_check(first && count == 1 && first_owner == zox_tst_first_chunks[0],
         "two first meshes formed a loading barrier instead of an independent first reveal");
-    const byte second = chunk_mesh_group_collect(world, zox_tst_first_chunks[1], collected, depths, &count, initiators,
-        &initiator_count, 4);
+    const byte second = chunk_mesh_group_collect(world, zox_tst_first_chunks[1], collected, depths, &count, &roots, initiators,
+        &initiator_count, 4, 4, 0);
     const entity second_owner = chunk_mesh_group_owner(world, initiators, initiator_count);
     if (!second || count != 2 || initiator_count != 2 || second_owner != zox_tst_first_chunks[0]) {
         zox_log("[tst] second group: collected [%i] count [%i] initiators [%i] owner [%lu], expected [%lu]",
