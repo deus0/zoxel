@@ -556,6 +556,9 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
             terrain_scale = zox_getv(terrain, BlockScale);
             if (program) {
                 zox_gpu_material(program);
+                // the camera's once, each draw its own place (a vertex constant, not a uniform: a changed uniform
+                //  copies its whole block, glows too, each draw)
+                zox_gpu_program_float4x4(program, "camera_matrix", render_camera_matrix);
             }
         }
         if (!program) {
@@ -582,10 +585,9 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
             zox_gpu_bind_texture(texture);
         }
         const float scale = get_chunk_scale(depth->value, terrain_depth, terrain_scale);
-        const float4x4 mvp = float4x4_multiply(matrix->value, render_camera_matrix);
-        zox_gpu_program_float4x4(program, "mvp_matrix", mvp);
-        zox_gpu_program_float4(program, "transform", (float4) { 0, 0, 0, scale });
-        zox_gpu_program_float4(program, "shading", (float4) { 1, mesh_fade_of(world, e), 0, 0 });
+        // a chunk's matrix is its position alone
+        zox_gpu_vertex_constant(3, (float4) { matrix->value.w.x, matrix->value.w.y, matrix->value.w.z, scale });
+        zox_gpu_vertex_constant(4, (float4) { 1, mesh_fade_of(world, e), 0, 0 });
         // its count read back and no mesh since (no fence): drawn by it, the same as its command's (an indirect draw
         //  cost a Quest ~1.5ms a frame at far 10); meshing again, by its command
         zox_gpu_draw_indirect(vao->value, command->value.x, fence->value ? 0 : count->value);
@@ -598,6 +600,8 @@ static inline uint chunk_gpu_render_meshes(iter* it, byte transparent) {
         drawn++;
     }
     if (program) {
+        zox_gpu_vertex_constant_end(3);
+        zox_gpu_vertex_constant_end(4);
         zox_gpu_reset_texture();
         zox_disable_material();
     }

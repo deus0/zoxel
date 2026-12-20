@@ -799,16 +799,19 @@ static const char* zox_gpu_mesh_textured_vertex_source =
 "layout(location = 0) in vec4 vertex;\n"
 "layout(location = 1) in uvec2 face_lighting;\n"  // its 4 corners' sky then blocks' light
 "layout(location = 2) in vec2 vertex_uv;\n"
-"uniform mat4 mvp_matrix;\n"
-"uniform vec4 transform;\n"
+"layout(location = 3) in vec4 place;\n"         // a draw's own (chunk_gpu_render_meshes): its chunk's position, its scale
+"layout(location = 4) in vec4 draw_shading;\n"  // a draw's own: its shading, its fade
+"uniform mat4 camera_matrix;\n"
 "uniform vec4 glows[64];\n"     // each voxel value's glow, 0 to 1 (BlockGlow), 4 a vec4
 "out vec2 uv;\n"
 "out vec2 side;\n"
 "flat out vec4 corner_lights;\n"
 "flat out vec4 corner_blocks;\n"
 "flat out float glow;\n"
+"flat out vec4 shading;\n"
 "void main() {\n"
-"    gl_Position = zox_eye(mvp_matrix * vec4(vertex.xyz * transform.w, 1.0));\n"
+"    gl_Position = zox_eye(camera_matrix * vec4(place.xyz + vertex.xyz * place.w, 1.0));\n"
+"    shading = draw_shading;\n"
 "    uv = vertex_uv;\n"
 "    int voxel = int(vertex.w + 0.5) & 255;\n"
 "    glow = glows[voxel >> 2][voxel & 3];\n"
@@ -820,7 +823,7 @@ static const char* zox_gpu_mesh_textured_vertex_source =
 "        float((face_lighting.y >> 16) & 255u), float(face_lighting.y >> 24)) / 255.0;\n"
 "}\n";
 static const char* zox_gpu_mesh_textured_fragment_source =
-"uniform vec4 shading;\n"
+"flat in vec4 shading;\n"
 "uniform sampler2D zexture;\n"
 "in vec2 uv;\n"
 "in vec2 side;\n"

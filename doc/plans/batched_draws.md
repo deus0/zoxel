@@ -17,7 +17,9 @@ per-chunk queue system changed nothing (doc/engine/experiments.md): the frame is
 
 ## The plan
 
-1. **Per draw data in a buffer.** A mesh's position, scale and fade written to a buffer each frame, read in the
+1. **Per draw data in a buffer.** Done as vertex constants (zox_gpu_vertex_constant, e27f3b8d4): far 24 ~5% faster;
+   skipping every chunk draw gained ~18% idle, ~8% stream at most, the ceiling for steps 2 and 3 (doc/engine/experiments.md).
+   The plan was: A mesh's position, scale and fade written to a buffer each frame, read in the
    vertex shader by its draw's index (`gl_BaseInstance` / `gl_InstanceIndex` through the command's base instance),
    the camera's matrix set once. Still a draw a mesh: measures what the uniforms cost alone.
 2. **A pool a terrain.** Its gpu meshes' vertices, lights, uvs and indices in shared buffers, a mesh a range in them
@@ -27,10 +29,11 @@ per-chunk queue system changed nothing (doc/engine/experiments.md): the frame is
    drawn by one `vkCmdDrawIndexedIndirect` with a draw count (vulkan's multiDrawIndirect) or
    `glMultiDrawElementsIndirect` (gl 4.3); gles 3.0 keeps a loop of draws over the one vertex array, still without
    the binds and uniforms.
-4. **Tilemaps** stay a draw group each (a terrain has one); transparent and fading meshes keep their own draws at
-   first (about 100 a frame at idle), a flag in the per draw data later.
 
 ## Not this
+
+- Meshes on different textures (tilemaps: a terrain has one) in one draw: a draw is one texture. Transparent and
+  fading meshes keep their own draws (about 100 a frame at idle); a flag in the per draw data could join them later.
 
 - No change to meshing, the swap or its fades: a mesh is drawn from where it lives, not built differently.
 - No per platform copies of the terrain shader: one shader reads its draw's data; gles' loop sets the index itself.

@@ -398,6 +398,16 @@ static inline void zox_gpu_draw_indirect(guint vao, guint command, uint direct_c
 #endif
 }
 
+// an input read the same for every vertex of the draws after (its array off in their vertex arrays): a draw's own
+//  data without a uniform; zox_gpu_vertex_constant_end after
+static inline void zox_gpu_vertex_constant(gint location, float4 value) {
+    glVertexAttrib4f(location, value.x, value.y, value.z, value.w);
+}
+
+static inline void zox_gpu_vertex_constant_end(gint location) {
+    (void) location;
+}
+
 static inline void zox_gpu_program_float4x4(guint program, const char* name, float4x4 value) {
     glUniformMatrix4fv(glGetUniformLocation(program, name), 1, GL_FALSE, (const float*) &value);
 }

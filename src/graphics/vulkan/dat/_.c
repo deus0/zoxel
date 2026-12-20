@@ -187,6 +187,7 @@ typedef struct {
     uint units_bound[vk_units_max];     // units past 0: a render camera's depth or outline mask (vk_rbo_mask_bit)
     byte outline_mask;          // outlined models draw: their mask written (zox_gpu_outline_mask)
     vk_attribute attributes[vk_slots_max];
+    float4 constants[vk_slots_max];     // constant attributes' values (zox_gpu_vertex_constant): a draw's own
     byte blend;
     byte depth_test;
     byte depth_write;

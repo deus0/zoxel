@@ -367,6 +367,23 @@ static inline void zox_gpu_program_float4x4(guint program, const char* name, flo
     vulkan_program_set(program, name, &value, 64, 1);
 }
 
+// an input read the same for every vertex of the draws after (gl's glVertexAttrib4f with its array off): a draw's own
+//  data without a uniform (whose whole block is copied each draw it changes); zox_gpu_vertex_constant_end after
+static inline void zox_gpu_vertex_constant(gint location, float4 value) {
+    if (location < 0 || location >= vk_slots_max) {
+        return;
+    }
+    vk_ctx->constants[location] = value;
+    vk_ctx->attributes[location] = (vk_attribute) { 1, 0, (const byte*) &vk_ctx->constants[location],
+        VK_FORMAT_R32G32B32A32_SFLOAT, 16, 1 };
+}
+
+static inline void zox_gpu_vertex_constant_end(gint location) {
+    if (location >= 0 && location < vk_slots_max) {
+        vk_ctx->attributes[location].enabled = 0;
+    }
+}
+
 // the program's uniforms and inputs, when one's asked for and isn't there
 static inline void zox_gpu_log_program_inputs(guint id, const char* shader_name) {
     const vk_program* program = vk_program_of(id);
