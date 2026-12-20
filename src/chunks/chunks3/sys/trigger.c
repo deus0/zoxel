@@ -31,6 +31,13 @@ void chunk_neighbors_sides_trigger_system(iter* it) {
         if (sides) {
             sides->value = 0;
         }
+        // its voxels again at a new lod, still showing its old one: what its neighbours read of it (the depth it
+        //  draws) is unchanged; the swap that shows the new one rebuilds them against it (its lod region, border heal)
+        if (zox_chunks3_atomic_transitions && !(edited & chunk_edit_sides_edited) && zox_has(e, ChunkLodDirty) &&
+            chunk_active_depth(world, e) != chunk_side_open)
+        {
+            continue;
+        }
         for (byte j = 0; j < chunk_neighbors_length; j++) {
             entity neighbor = neighbors->value[j];
             if ((edited & chunk_edit_sides_edited) && !(edited & (1 << j))) {
