@@ -1,6 +1,7 @@
 // Fading meshes in and out (doc/design/blocks.md): a chunk mesh or block vox appearing is dithered in over
 //  mesh_fade_time, an old lod's mesh dithered out as its new one comes in (the other pixels: no holes), no sorting
-//  - MeshFade its hidden part, MeshFading while it changes; a mesh not yet drawn (MeshRenderCount 0) waits
+//  - MeshFade its hidden part, MeshFading while it changes; a mesh not yet drawn (MeshRenderCount 0) waits, one
+//    built empty stops fading
 //  - a block vox streamed out fades out let go of its voxel, back in if loaded again first (vodes3 sys/despawn.c)
 //  - tst mesh_fade, mesh_fade_pixels, vode_fade_out
 float mesh_fade_time = 0.4f;
@@ -42,7 +43,11 @@ void mesh_fade_system(iter* it) {
         zox_sys_e();
         zox_sys_o(MeshFade, fade);
         const byte out = zox_has(e, MeshFadeOut);
-        if (!out && MeshRenderCount_ && !MeshRenderCount_[i].value) {
+        // not drawn yet waits to fade in once drawn; built with nothing to draw (an air chunk's) has nothing to fade,
+        //  it was fading for good (idle's 982 chunk meshes, walked each frame in a table of their own)
+        if (!out && MeshRenderCount_ && !MeshRenderCount_[i].value &&
+            (!zox_has(e, MeshBuilt) || zox_has(e, BuildMesh) || zox_has(e, MeshDirty)))
+        {
             continue;
         }
         fade->value = out ? fade->value + step : fade->value - step;
