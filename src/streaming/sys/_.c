@@ -20,9 +20,11 @@ void zox_systems_streaming(ecs* world) {
         [in] cameras.CameraPlanes,
         [none] streaming.Streamer
     );
+    // after this frame's camera planes (view_projection_matrix_system, cameras before streaming): culled by last
+    //  frame's view, chunks turned to stayed hidden a frame (the flyby's holes on a turn)
     zox_system_ctx(
         chunk_frustum_system,
-        zoxp_update,
+        zoxp_cameras,
         frustum_cameras,
         [in] transforms3.Position3D,
         [in] transforms3.Bounds3D,
