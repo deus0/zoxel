@@ -6,6 +6,7 @@
 //    about half its runs). The lod start's rebuild of every neighbour's every mesh (stream.c) used to heal some
 //  - only meshes that read something else rebuild: group members were planned against its new depth already
 //  - its materials at different depths (chunk_side_mixed) it waits a frame
+//  - a face the same at its old and new depth isn't stale: the lod region left it out as unchanged
 void chunk_border_heal_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -33,7 +34,9 @@ void chunk_border_heal_system(iter* it) {
                 if (!zox_valid(active) || zox_has(active, Disabled) || !zox_has(active, MeshBuiltBorder)) {
                     continue;
                 }
-                stale = zox_get(active, MeshBuiltBorder)->value[facing] != depth;
+                // a face the same at both depths it isn't (the lod region leaves those out, chunk_border_lod_invariant)
+                const byte built = zox_get(active, MeshBuiltBorder)->value[facing];
+                stale = built != depth && !chunk_border_lod_invariant(world, e, d, built, depth);
             }
             if (stale) {
                 chunk_meshes_rebuild(world, neighbor);
