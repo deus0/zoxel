@@ -16,9 +16,10 @@
 #                                      app's log (tst/vr/multiview.log) must say multiview passes [1.00] while both
 #                                      draw, or the multiview pass didn't run (gl: --opengl build, vulkan: --vulkan)
 # Needs the xr test build installed (bash bsh/android/build.sh zoxel --debug --tests --vulkan --xr --install).
+# Perf: a release test build (--release --signed --tests), zox_quest_pkg=org.zoxel.xr; the debug build is -O0.
 # Watch the battery (doc/howto/playtest.md): it prints its level each time.
 set -uo pipefail
-pkg=org.zoxel.xr.debug
+pkg=${zox_quest_pkg:-org.zoxel.xr.debug}    # a release test build (--release --tests, -O3, for perf): org.zoxel.xr
 out=tst/vr
 
 battery() { adb shell dumpsys battery | grep -E 'level|AC powered' | tr -d ' ' | tr '\n' ' '; echo; }

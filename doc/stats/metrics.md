@@ -22,6 +22,29 @@ the doc files diff.
   `noise` each image's fine detail (a backend much noisier than the other is flagged: the vulkan sky's bug).
 - Where the time goes: `ZOX_SAMPLE=<file>`, then `bash bsh/tools/sample_report.sh <file> <binary> 1`.
 
+## 2026-12-20, Quest 3 release baseline (c1bb47879)
+
+Quest 3 on charge at 100%, battery saver off (`settings get global low_power` 0), muted. The release build with the
+tests (`-O3`, debuggable for the control pipe), Vulkan, default settings (far 10, xr_terrain_far; gpu meshing on; post processing on,
+multiview), a new game; standing 40 s, walking forward 60 s (stick left 0 1), standing 20 s. From the game's
+`[XR] fps` log, every 2 s:
+```bash
+bash bsh/android/build.sh zoxel --release --signed --tests --vulkan --xr --install
+printf 'wait 40\nstick left 0 1\nwait 60\nstick left 0 0\nwait 20\n' > perf.txt
+adb logcat -c; adb logcat -v time > quest.log &
+zox_quest_pkg=org.zoxel.xr bash bsh/vr/quest.sh play perf.txt; zox_quest_pkg=org.zoxel.xr bash bsh/vr/quest.sh sleep
+grep -a 'XR\] fps' quest.log
+```
+
+| Phase | fps (120 Hz display) | wait | sim | eyes | late frames a 2 s | chunks drawn |
+|---|---|---|---|---|---|---|
+| standing | 72-75 | 3.6 ms | 5.7 ms | 3.4 ms | ~93 | 359 |
+| walking | 65-73 | 2.2-3.7 ms | 5.9-8.1 ms | 3.6-4.0 ms | ~95 | 360 |
+
+The frame (sim + eyes, ~9.2 ms) is over 120 Hz's 8.3 ms, so most frames are late: sim is the larger part. Walking
+costs little at far 10. The debug test build (`--debug`, `-O0`) ran 0.5-20 fps (sim 40-2000 ms): never measure with it.
+Loading the world (menus to terrain) took ~40 s, 3-15 fps.
+
 ## 2026-12-04, Edge2 headless streaming baseline
 
 Machine: Khadas Edge2 (RK3588S, 4 A76 + 4 A55, 8GB), Ubuntu 24.04, no Vulkan driver (the Mali blob has none, Mesa's
