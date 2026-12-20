@@ -3,6 +3,17 @@
 Profile the slow scenario first. Identify the busiest phase, system and unit of work. A high total can mean
 one expensive operation or many cheap visits. Count both. See [profiling](../howto/profiling.md).
 
+## Choose what to time
+
+An isolated function microbenchmark times repeated calls on prepared inputs. Build with optimizations, warm up,
+time a batch with a monotonic clock, and consume or check its results so the compiler preserves the work.
+Report time per call and the input size. The neural benchmark prepares its brains before timing
+`neural_evaluate`. [Function benchmark](../../src/neurals/tst/benchmark.c)
+
+An application performance test runs the real pipeline. Use it for frame time, load time, worker merges,
+GPU waits or interactions between systems. A cheaper function call may have little effect on the whole frame.
+Measure both levels when claiming both improvements. [Fixed streaming route](../../gam/zoxel/tst/terrains/perf_stream_game.c)
+
 ## Measure one change
 
 1. Keep a correctness check for the result. Fix the seed set, workload, detail, backend, build flags and

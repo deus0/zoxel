@@ -22,6 +22,8 @@ const entity own = node_variable_write(world, a, "pulses");
 if (own) {
     zox_setv(own, IntValue, 3);
 }
+zox_tst_check(own && own != pulses && node_variable(world, a, "pulses") == own &&
+    zox_getv(own, IntValue) == 3, "first process did not resolve its own override");
 zox_tst_check(node_variable(world, b, "pulses") == pulses && zox_getv(pulses, IntValue) == 2,
     "second process lost the shared default");
 ```

@@ -85,7 +85,7 @@ flecs.c is patched by bsh/devops/flecs_fix.sh after downloading, each patch has 
   using its newer `EcsWorldFiniRoots` state; this backports that lifecycle rule to v4.2.0.
 - Repro: `bash bsh/tst.sh exit_menu` with a `build.sh zoxel --debug --memory` target, after normal main shutdown calls
   `dispose_zox`
-- Upstream: fixed in current master's `src/query/cache/group.c` and `cache.c`; remove this patch when updating to a
+- Upstream: fixed in the upstream query cache's `group.c` and `cache.c`; remove this patch when updating to a
   release with the `EcsWorldFiniRoots` guard
 
 ## Bugs worked round, not patched

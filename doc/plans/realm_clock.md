@@ -8,7 +8,7 @@ on. All of it is ECS: components on the entities, one system.
 
 - Components (`src/_/timing/com`): `ClockTime` (seconds passed), `ClockDelta` (this frame's seconds), `ClockScale`
   (its rate of the clock it follows), `ClockLink` (the clock it follows, a non fragmenting link).
-- `clock_system` (`src/_/timing/sys/clock.c`, first in `zoxp_update`): each clock's delta is the frame's
+- `clock_system` (`src/timing/sys/clock.c`, first in `zoxp_update`): each clock's delta is the frame's
   (`zox_delta_time`) times the scales up its chain of links, worked out from the top each frame (no lag between
   levels).
 - Who has one: realms (the root, `ClockScale` 1), terrains (linked to their realm), characters and projectiles

@@ -10,6 +10,24 @@ system (registered disabled, `zox_set_enabled_id`) that sets up what it needs, w
 calls `engine_end()`. The script builds, runs the dev binary with the flag (hidden: `--background --nosaves`) and turns
 its `.bmp`s into `.png`s if imagemagick is there.
 
+## Documentation tools
+
+Run these from the checkout. Pass files or directories to scope the command. The default scope is `doc/`.
+
+```sh
+bash bsh/docs/check.sh doc/patterns
+bash bsh/docs/stats.sh --all doc/patterns
+bash bsh/docs/find.sh --headings 'process|graph' doc
+```
+
+- `check.sh` checks local Markdown destinations, heading anchors, explicit HTML anchors and concrete
+  inline source paths under `src/`, `gam/`, `bsh/` and `res/`. It skips external URLs and fenced examples. Generated module and core headers may be absent before a build.
+  Source links can use `:12` or `#L12` for a line. Any issue gives a nonzero exit status.
+- `stats.sh` shows directory totals. `--all` adds individual documents. Estimated tokens are bytes
+  divided by four, rounded up.
+- `find.sh` takes a case-insensitive ripgrep expression and prints paths, line numbers and excerpts.
+  `--headings` searches ATX heading lines. `--all` shows every match or issue in the search and checker.
+
 ## Screenshots
 
 `bash bsh/tool.sh screenshot` captures what the player sees once spawned, to `tst/screenshot/<flags>_<time>.png`, so

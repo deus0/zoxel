@@ -3,6 +3,13 @@
 Use this page when nearby code and the [current examples](../patterns/_.md) disagree. Commit IDs identify
 the relevant change for `git show`. Check the old behavior and its tests before migrating a caller.
 
+| Old shape | Current shape |
+|---|---|
+| `zox_setv(slot, DataLink, item)` | `zox_set_link(world, slot, DataLink, item)` |
+| Register a callback with `add_to_InitializeEvent` | Observe `apps.App` and `core.Initialize` with `zox_on_add` |
+| Collect rows into a fixed array | Walk matching rows or collect with `zox_each_collect` before moving them |
+| Set a shared generation byte and scan for its value | Add a work tag and query it in the owning system |
+
 ## Entity reference components
 
 A `zoxc_entity` field held a runtime handle. Deleting its target left callers responsible for detecting a
@@ -84,3 +91,19 @@ operations in the engine and build [realm data](../patterns/realms.md) in the ga
 **Remaining boundary.** [Engine graph helpers](../../src/models/ins/block_graphs.c) still define shared
 kinds. Check how other games use a kind before moving it. [Adding a block](../patterns/blocks.md) follows
 one design through generation and testing.
+
+
+## Hand-maintained module ordering
+
+A dependency manifest and manual include order could make a misplaced call build while hiding an ownership
+cycle. The old manifest is gone. Infer dependencies from sources and verify the owner with an isolated build.
+For example, repair a load-time dependency by moving the loader to the asset owner. See [module isolation](../patterns/modules.md)
+and [the old manifest failure](../howto/mistakes.md#do-not-edit-the-temporary-module-manifest-to-hide-an-ownership-error-2026-12-06).
+
+## Shared dispatch bytes and process arrays
+
+A shared generation byte made each system walk rows assigned to other work. A fixed `values[4]` beside a
+graph silently dropped further values. Use `generate_begin(world, e, zox_id(GenerateTilemap))` to publish
+specific work and shared readiness. Store graph values on the run via `node_variable_write`.
+Some existing state machines still use byte steps where callers depend on their timing.
+See [generation helpers](../../src/_/fun/generate.c) and [process variables](../patterns/nodes.md).

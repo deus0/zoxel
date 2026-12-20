@@ -15,7 +15,7 @@ See [Characters](../../src/characters/com/_.c), [Towns](../../src/towns/sys/in_t
 
 ## Add a module
 
-For a new top-level owner, make `src/beacons/_.c`. Include each section once in declaration order.
+For a new top-level owner, make an entry file under `src/beacons/`. Include each section once in declaration order.
 Subdirectories use their own `_.c` to include individual files. A submodule shares its top-level build
 object and header. Follow the parent's registration for it.
 

@@ -505,7 +505,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   pass; all five available Linux/Windows build configurations pass too. The fixture covers local shadowing, excluded app
   branches, manual externs, include cycles and identifiers beginning with `external`. Python is no longer a default build
   package, while `--web` retains its explicit Emscripten requirement
-- [x] Public component-header generation no longer needs Python. `bsh/devops/component_interface.sh` uses Bash with the same
+- [x] Public component-header generation no longer needs Python. The former `component_interface.sh` used Bash with the same
   dynamic module arguments, typedef dependency ordering, shared prototypes, transform maths and explicit missing-typedef
   failure; its Python predecessor is deleted. Build generators and their temporary manifest live in `bsh/devops`, with
   active tests kept in their test paths; coding standards now require Bash or the existing C toolchain rather than a new
@@ -1176,7 +1176,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 	- The map moves with the player, pixel by pixel round its centre
 	- Gpu meshing, vulkan's default; opengl off by default (slower there), lost contexts remake gpu meshes (doc/features/gpu_meshing.md)
 	- Terrain, character and vode gizmos: child bounds debuggers that follow their targets
-	- Args: Add an args ECS submodule in `src/_/args`, imported by `src/_/core.c`. Put arg definitions, lookup and dispatch there. HUD input and output belong in HUDs.
+	- Args: Add an args ECS submodule in `src/_/args`, imported by Core. Put arg definitions, lookup and dispatch there. HUD input and output belong in HUDs.
 	- Args: Link the terminal to the app with an exclusive `ArgManagerLink`. Parent named `Arg` entities to that manager. Resolve slash commands and build `/help` from its arg children.
 	- Args: Migrate legacy entity-reference links used by args, starting with `SettingLink`, to zox relationships. Update Options controls, XR callers and tests together.
 	- Args: Dispatch submissions through ECS events. Keep argument text and the reply destination specific to each invocation. Allow other modules to handle their own arg tags, including future in-game test commands.

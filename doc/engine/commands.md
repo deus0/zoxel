@@ -117,13 +117,13 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | Flag | Effect | Source |
 |---|---|---|
 | `--profile` | logs every frame over 25ms: its systems, merges, observers, commands, and the components moved most |
-| `--profile-ms <ms>` | the frame time `--profile` logs over, i.e. 16 for 60fps | _/tst | [_/tst](../../src/_/tst/profile.c) |
+| `--profile-ms <ms>` | the frame time `--profile` logs over, i.e. 16 for 60fps | [_/tst](../../src/_/tst/_.c) |
 | `--maxnpcs` | every surface chunk spawns the most npcs, a worst case to profile (`tst perf_fly`) | characters |
 | `--nouis` | no name labels or healthbars over characters, to compare | _/tst |
 | `ZOX_VK_WORKERS=<n>` (env) | vulkan: at most n threads record parallel render systems (0: the main thread records all), to compare or debug | [vulkan](../../src/graphics/vulkan/fun/workers.c) |
 | `ZOX_SAMPLE=<file>` (env) | samples the main thread's stack every 2ms, `bash bsh/tools/sample_report.sh <file> <binary>` shows where slow frames go (no perf needed) | _/flecs |
 | `ZOX_SAMPLE_ALL=1` (env, with `ZOX_SAMPLE`) | samples every thread, one each 10ms of cpu time (workers: sides, meshing, lights, flecs iteration), `bash bsh/tools/sample_report.sh <file> <binary> 1` counts every frame | _/flecs |
-| `zox_gl_sync=1` (env, windows dev builds) | a glFinish before every gl call: a crash in the driver's own thread then logs the gl calls before it and where they were made (addr2line), see [thread.c](../../src/_/platforms/dbg/thread.c) | _/platforms |
+| `zox_gl_sync=1` (env, windows dev builds) | a glFinish before every gl call: a crash in the driver's own thread then logs the gl calls before it and where they were made (addr2line), see [thread.c](../../src/graphics/opengl/dbg/thread.c) | graphics |
 | `zox_tst_disable_post_effect=<blur\|vignette\|tint\|lids>` (env) | `gpu_restore`: removes one camera effect while isolating a restore failure | [rendering](../../src/rendering/tst/gpu_restore.c) |
 | `--tst <name>` | runs one test, exits 0 on pass, 1 on fail | [_/tst](../../src/_/tst/_.c) |
 | `--tst list` | prints every test name and exits | _/tst |

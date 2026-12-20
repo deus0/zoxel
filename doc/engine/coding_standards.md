@@ -66,7 +66,7 @@ an exception to ordinary naming checks.
 ### System Logic
 
 Declare access in field order. Read inputs through const pointers and write only declared outputs.
-Keep the calculation in ordinary C. Use elapsed time for rates. Explain ordering, lifetime or an unusual
+Keep the calculation in ordinary C. Scale per-second rates by `zox_delta_time`. Explain ordering, lifetime or an unusual
 main-thread requirement where the reason would otherwise be hard to recover.
 
 ### System Placement
@@ -86,7 +86,7 @@ For example, `icon_bake` checks that `vox_texture_system` waits for its model. B
 [Tests and fixtures](../patterns/tests.md) covers setup and failure controls. Use fixture content for
 engine checks. Only tests of generated content should rely on a game's particular blocks, items or quests.
 Generic controller checks belong in `src/controllers/tst`. Put full player journeys in `gam/zoxel/tst`
-and register them as game tests. See [the test guide](../howto/tests.md) for chunk, player and world helpers.
+and register them as game tests. Add streaming only when it is part of the behavior under test. See [the test guide](../howto/tests.md) for chunk, player and world helpers.
 
 ## Naming
 

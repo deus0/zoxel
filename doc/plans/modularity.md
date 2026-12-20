@@ -202,9 +202,9 @@ From here the build is: split modules as separate objects, plus `main.c` holding
 
 For a module `m` (start with `transforms`, then `networking`, `screens`.. as listed):
 
-1. Read `src/m/_.c` and each folder's `_.c` to see what's in it. Rerun `bsh/devops/module_deps.sh` (the code moved
+1. Read module m's `_.c` and each folder's `_.c` to see what's in it. Rerun `bsh/devops/module_deps.sh` (the code moved
    since), then `bsh/devops/module_header.sh m` for the draft header.
-2. Create `src/m/_.h` from the draft:
+2. Create module m's `_.h` from the draft:
    - `#pragma once`, then `#include "../_/_.h"` and the `_.h` of each module it uses (doc/stats/module_deps.txt)
    - every `#define`, `typedef`, `struct` and `enum` in the module
    - its `com/` declarations (`zoxc_*`, `zox_tag`) moved here, inside the `zox_here` switch (phase 1). The
@@ -214,9 +214,9 @@ For a module `m` (start with `transforms`, then `networking`, `screens`.. as lis
    - each `static inline` function another module calls, moved here whole, from `fun/` (or wherever it is)
 3. In the module's `.c` files: each function and global no other module uses becomes `static`
    (`doc/stats/module_private/m.txt`; a `sed` on each one's definition line, the line `nm -l` gave).
-4. `src/m/_.c` starts with `#define zox_define_m` and `#include "_.h"`.
+4. Module m's `_.c` starts with `#define zox_define_m` and `#include "_.h"`.
 5. In src/modules.c, `#include "m/_.c"` becomes `#include "m/_.h"`.
-6. build.sh: add `src/m/_.c` to `sources`.
+6. build.sh: add module m's `_.c` to `sources`.
 7. Build. The errors are the list of what's missing:
    - "undeclared" in `m`: it uses something of a lower module that isn't in that module's header yet. Add it there
    - "undefined reference" at link: a function or global is `static` but used elsewhere, or a prototype names a
@@ -254,7 +254,7 @@ object and its header, as they're included now.
 ## Phase 6: keep it that way
 
 - `bash bsh/devops/lint_builds.sh` (it already compiles variants): build each module alone, `gcc -fsyntax-only` on
-  `src/m/_.c`, so a missing include shows in the module that's missing it.
+  module m's `_.c`, so a missing include shows in the module that's missing it.
 - A check that fails on a new backward dependency: a module's `_.h` including a later module's `_.h`, or an
   `extern` line naming a later module's function (module_deps.sh, in tst.sh's lint step).
 - doc/engine/coding_standards.md: a section on module headers (what goes in `_.h`, what's `static`), and
