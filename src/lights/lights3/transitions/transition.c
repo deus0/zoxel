@@ -175,6 +175,14 @@ static inline byte chunk_group_has(const entity* chunks, byte count, entity chun
 //    before its borders are looked at: ~16 regions a frame near the camera collected whole to find another led them
 //    spent the swap's budget, the leaders further down the queue never ran (perf_place stalled)
 #define chunk_region_not_first 2
+// a region deferring to one that precedes it goes to the back of the swap's queue (its queued time now): the queue's
+//  order is by time queued, the budget its front's, so a front that defers every frame starved the region all waited
+//  on (perf_place stalled, ~1100 chunks in toggle)
+static inline void chunk_transition_requeue(ecs* world, entity root) {
+    if (zox_has(root, ChunkTransitionQueued)) {
+        zox_setv(root, ChunkTransitionQueued, zox_current_time);
+    }
+}
 static inline byte chunk_mesh_group_collect(ecs* world, entity root, entity* chunks, byte* depths, byte* count,
     byte* roots, entity* initiators, byte* initiator_count, byte capacity, byte max_roots, byte lead)
 {
@@ -447,6 +455,9 @@ static inline void chunk_mesh_transition_group(ecs* world, entity root) {
             chunk_transition_group_max, chunk_transition_region_roots, 1);
     }
     if (collected != 1) {
+        if (collected == chunk_region_not_first) {
+            chunk_transition_requeue(world, root);
+        }
         return;
     }
     byte prepared = 0, waiting = 0;
@@ -463,6 +474,7 @@ static inline void chunk_mesh_transition_group(ecs* world, entity root) {
                     if (owner && owner != root && zox_valid(owner) && chunk_transition_precedes(world, owner, root) && zox_has(owner, ChunkLodDirty) &&
                         zox_getv(owner, ChunkLodDirty) == zox_chunk_lod_dirty_toggle)
                     {
+                        chunk_transition_requeue(world, root);
                         return;
                     }
                 }
