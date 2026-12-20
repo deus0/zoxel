@@ -129,6 +129,12 @@ byte zox_tst_perf_place_ready(ecs* world) {
     const double wall = zox_tst_pfp_last ? now - zox_tst_pfp_last : 0;
     const double work = zox_tst_pfp_work_ms(world);
     const entity character = zox_tst_player_character(world);
+    // the character saved and unloaded (it walked on, never aiming at dry ground): its block item went with it, the
+    //  checks fail (no blocks given to place)
+    if (!zox_valid(character) || (zox_tst_pfp_item && !zox_valid(zox_tst_pfp_item))) {
+        zox_log("[tst] perf_place: the character or its item was unloaded");
+        return 1;
+    }
     zox_tst_head_camera_pitch(world, get_skeleton(world, character), -1.1f);
     zox_tst_pfp_frames++;
     zox_tst_progress(zox_tst_pfp_round * 1000 + zox_tst_pfp_stage * 100 + zox_tst_pfp_frames % 100);
