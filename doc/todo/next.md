@@ -50,6 +50,11 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   - visually see the speed ups
   - /flytest - opens a window with the render texture to this test camera - running in a seperate thingo
 
+## In game recording
+- [ ] record the game at 60fps: each frame copied to a small ring of cached host buffers (vulkan_readback_memory_type)
+      and read two or three frames later, so the game never waits on its read back (a screenshot's 22ms, was 270, is
+      still over a 60fps frame); the frames encoded on a thread (gif, or a video)
+
 ## Module isolation (bsh/devops/module_deps.sh)
 - [ ] a lower module can't see a higher module's components: the generated headers declare every module's
       components to all of them, so lights used saves' Loading unnoticed (moved to core, 2026-12-20); each module's

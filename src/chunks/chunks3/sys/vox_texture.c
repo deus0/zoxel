@@ -350,6 +350,9 @@ void vox_texture_system(iter* it) {
         if (texture_offset.x || texture_offset.y) {
             add_texture_outline(data->value, size->value, air_color, color_black);
         }
+        if (texture_mode == zox_texture_mode_flat) {
+            texture_flatten(data->value, data->length);
+        }
 generate_end(world, e, zox_id(GenerateVoxTexture));
         zox_add(e, TextureDirty);
         if (dbg_log) {

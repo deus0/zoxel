@@ -7,6 +7,9 @@
 //      - blinks: a pixel that changes for one frame and comes back (A, B, A): flying moves the picture steadily, a
 //        frame of a hole, a dark mesh or a swap and back is what does this
 //      - light pops: a pixel brighter or darker by much and the same colour (its hue kept): a face relit
+//      - holes: blinks to the background (no skybox: its first frame's top corner), a face missing for a frame
+//  - its fixture changes only what it looks for: flat faces (zox_texture_mode_flat, each its average colour), no
+//    skybox, outlines, bloom or emitters; a texture's detail moving under it read as blinks (4.5% of pixels, now 0.07%)
 //  - tst/lod_flyby/frame_0.png and frame_40.png: what it looks at; blink_<n>.png: the worst frames, the one before, the blink (magenta where it blinked), the one after
 //  - logs both a frame (average, most), and the frames that stand out (over 4x the average)
 //  - bash bsh/tools/flyby.sh (any tst.sh arguments: --vulkan, --gpu, --1080p, --cpu_meshing), medium terrain
@@ -29,6 +32,9 @@ double zox_tst_flyby_taken = -1;
 int zox_tst_flyby_frames = 0;
 int zox_tst_flyby_blinks[zox_tst_flyby_frames_max];
 int zox_tst_flyby_pops[zox_tst_flyby_frames_max];
+// holes: blinks to the background (the clear colour, no skybox: its first frame's top corner) and back, a missing face
+int zox_tst_flyby_holes[zox_tst_flyby_frames_max];
+byte zox_tst_flyby_background[3];
 typedef struct {
     int frame;
     int blinks;
@@ -186,7 +192,10 @@ static void zox_tst_flyby_frame() {
     const byte* b = zox_tst_flyby_rgb[1];
     const byte* c = zox_tst_flyby_rgb[0];
     byte* mask = calloc(pixels, 1);
-    int blinks = 0, pops = 0;
+    int blinks = 0, pops = 0, holes = 0;
+    if (!zox_tst_flyby_frames) {
+        memcpy(zox_tst_flyby_background, c, 3);
+    }
     const int t = zox_tst_flyby_threshold;
     for (size_t i = 0; i < pixels; i++) {
         const byte* pa = a + i * 3;
@@ -201,6 +210,11 @@ static void zox_tst_flyby_frame() {
         if (ab > t && bc > t && ac < t / 2) {
             mask[i] = 1;
             blinks++;
+            int to_background = 0;
+            for (byte k = 0; k < 3; k++) {
+                to_background = int_max(to_background, abs(pb[k] - zox_tst_flyby_background[k]));
+            }
+            holes += to_background < 12;
         }
         // brighter or darker, its colour kept: each channel scaled about the same
         const int la = zox_tst_flyby_light(pb), lb = zox_tst_flyby_light(pc);
@@ -219,8 +233,10 @@ static void zox_tst_flyby_frame() {
     }
     zox_tst_flyby_blinks[zox_tst_flyby_frames] = blinks;
     zox_tst_flyby_pops[zox_tst_flyby_frames] = pops;
+    zox_tst_flyby_holes[zox_tst_flyby_frames] = holes;
+    // the worst holes first: a frame with any outranks a frame of blinks alone
     if (blinks) {
-        zox_tst_flyby_keep(blinks, mask);
+        zox_tst_flyby_keep(holes ? 1000000 + holes : blinks, mask);
     }
     free(mask);
     zox_tst_flyby_frames++;
@@ -228,6 +244,13 @@ static void zox_tst_flyby_frame() {
 
 void zox_tst_lod_flyby_setup() {
     zox_tst_world_setup();
+    // only what it looks for changes: flat block colours (no noise or edges moving under it), a plain background (no
+    //  skybox) a hole shows, no outlines or bloom spreading edges, no emitters' lights
+    texture_mode = zox_texture_mode_flat;
+    noskybox = 1;
+    zox_camera_outlines = 0;
+    zox_bloom = 0;
+    zox_no_emitters = 1;
     const char* speed = getenv("zox_tst_flyby_speed");
     if (speed && speed[0]) {
         zox_tst_flyby_speed = atof(speed);
@@ -255,8 +278,10 @@ byte zox_tst_lod_flyby_ready(ecs* world) {
     }
     if (zox_tst_flyby_stage == 1) {
         zox_tst_waiting = "the land under the camera to load";
-        zox_tst_flyby_settled = zox_tst_terrain_busy(world, terrain) ? 0 : zox_tst_flyby_settled + 1;
-        zox_tst_progress(zox_tst_flyby_settled);
+        // its busy count is progress too: far 16's land is busy longer than a stall (as perf_terrain's)
+        const int busy = zox_tst_terrain_busy(world, terrain);
+        zox_tst_flyby_settled = busy ? 0 : zox_tst_flyby_settled + 1;
+        zox_tst_progress(zox_tst_flyby_settled * 100000 + busy);
         if (get_time_ms() - zox_tst_flyby_time < 100 || zox_tst_flyby_settled < 3) {
             return 0;
         }
@@ -309,8 +334,16 @@ byte zox_tst_lod_flyby_ready(ecs* world) {
         zox_gif_stop();
         return 1;
     }
-    // frame rate independent: chunks a second
-    zox_tst_flyby_travelled += zox_tst_flyby_speed * zox_delta_time;
+    // frame rate independent: chunks a second; zox_tst_flyby_step=1, a fixed 1 / gif fps a frame: each frame taken is
+    //  one of a game at that rate however slow taking it is (a read back a frame: ~18fps), its motion as small
+    static float step = -1;
+    if (step < 0) {
+        const char* fixed = getenv("zox_tst_flyby_step");
+        const char* fps_text = getenv("zox_tst_gif_fps");
+        const float fps = fps_text && fps_text[0] ? atof(fps_text) : 30;
+        step = fixed && fixed[0] == '1' && fps > 0 ? 1 / fps : 0;
+    }
+    zox_tst_flyby_travelled += zox_tst_flyby_speed * (step ? step : zox_delta_time);
     if (zox_tst_flyby_travelled > length) {
         zox_tst_flyby_travelled = length;
     }
@@ -321,9 +354,12 @@ byte zox_tst_lod_flyby_ready(ecs* world) {
 void zox_tst_lod_flyby_check(ecs* world) {
     (void) world;
     const int frames = zox_tst_flyby_frames;
-    long blinks = 0, pops = 0;
-    int most_blinks = 0, most_pops = 0;
+    long blinks = 0, pops = 0, holes = 0;
+    int most_blinks = 0, most_pops = 0, most_holes = 0, hole_frames = 0;
     for (int i = 0; i < frames; i++) {
+        holes += zox_tst_flyby_holes[i];
+        most_holes = int_max(most_holes, zox_tst_flyby_holes[i]);
+        hole_frames += zox_tst_flyby_holes[i] > 0;
         blinks += zox_tst_flyby_blinks[i];
         pops += zox_tst_flyby_pops[i];
         most_blinks = int_max(most_blinks, zox_tst_flyby_blinks[i]);
@@ -336,6 +372,8 @@ void zox_tst_lod_flyby_check(ecs* world) {
         "light pops a frame [%.0f] (%.3f%%) most [%i]",
         zox_chunks3_gpu_meshing ? "gpu" : "cpu", frames, zox_tst_flyby_size.x, zox_tst_flyby_size.y,
         blink_average, 100 * blink_average / pixels, most_blinks, pop_average, 100 * pop_average / pixels, most_pops);
+    zox_log("[tst] [metric] lod_flyby holes (a blink to the background): [%li] pixels in [%i] frames, most [%i]",
+        holes, hole_frames, most_holes);
     // the frames that stand out
     char text[512];
     int n = 0, listed = 0;
@@ -357,7 +395,8 @@ void zox_tst_lod_flyby_check(ecs* world) {
         snprintf(name, sizeof(name), "blink_%i.png", i);
         const char* path = zox_tst_path(name);
         zox_save_png(path, saved->image, zox_tst_flyby_size.x / 2 * 3, zox_tst_flyby_size.y / 2);
-        zox_log("[tst] lod_flyby: [%s] frame [%i], [%i] pixels blinked", path, saved->frame, saved->blinks);
+        zox_log("[tst] lod_flyby: [%s] frame [%i], [%i] pixels blinked, [%i] holes", path, saved->frame,
+            zox_tst_flyby_blinks[saved->frame], zox_tst_flyby_holes[saved->frame]);
     }
     zox_tst_check(frames > 20, "only [%i] frames recorded", frames);
     zox_tst_check(zox_tst_flyby_travelled >= zox_tst_flyby_length(), "the flight stopped at [%.1f] chunks", zox_tst_flyby_travelled);

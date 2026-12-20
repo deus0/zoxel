@@ -16,6 +16,7 @@
 // special modes
 #define zox_texture_mode_default 0
 #define zox_texture_mode_graybox 1
+#define zox_texture_mode_flat 2       // its fill colour alone, no noise or edge (texture_graph_fill): tests' holes show
 // pipelines
 // settings
 byte terrain_texture_outline_type = zox_outline_type_full;

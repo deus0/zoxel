@@ -61,3 +61,28 @@ void add_texture_outline(
 
     free(outline_mask);
 }
+
+// its seen pixels (alpha) all their average colour, each keeping its alpha: a face of one flat colour
+//  (zox_texture_mode_flat: a test sees holes, not the texture's detail moving)
+void texture_flatten(color* data, int length) {
+    uint sum[3] = { 0, 0, 0 };
+    uint count = 0;
+    for (int i = 0; i < length; i++) {
+        if (data[i].a) {
+            sum[0] += data[i].r;
+            sum[1] += data[i].g;
+            sum[2] += data[i].b;
+            count++;
+        }
+    }
+    if (!count) {
+        return;
+    }
+    for (int i = 0; i < length; i++) {
+        if (data[i].a) {
+            data[i].r = sum[0] / count;
+            data[i].g = sum[1] / count;
+            data[i].b = sum[2] / count;
+        }
+    }
+}

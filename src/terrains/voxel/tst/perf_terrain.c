@@ -124,6 +124,11 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
             return 0;
         }
         zox_tst_frames_log(&zox_tst_perf_terrain_frames, "perf_terrain idle");
+        int chunks = 0, meshes = 0;
+        const int chunk_tables = zox_each_tables(world, zox_id(Chunk3), &chunks);
+        const int mesh_tables = zox_each_tables(world, zox_id(GpuMesh), &meshes);
+        zox_log("[tst] [metric] perf_terrain idle: chunks [%i] in [%i] tables, meshes [%i] in [%i] tables",
+            chunks, chunk_tables, meshes, mesh_tables);
         // what it drew (tst/perf_terrain.bmp): reading it back holds a frame (~60ms), so before the stream counts;
         //  headless draws nothing (its cpu side alone: the streaming's systems and merges, no rendering)
 #ifndef zox_headless
