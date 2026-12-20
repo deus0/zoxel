@@ -19,7 +19,18 @@ void set_no_saves(byte value) {
     }
 }
 
+// a test run by hand (--tst without tst.sh's --nosaves) saves to a throwaway folder too: it wrote the player's
+//  settings (its --far, --novsync, --nopost kept for their next game) and its world into theirs
+static inline void saves_guard_tests() {
+#ifdef zox_tests
+    if (zox_tst_selected && !zox_saves_root[0]) {
+        set_no_saves(1);
+    }
+#endif
+}
+
 void get_home_directory(char *path, size_t size) {
+    saves_guard_tests();
     if (zox_saves_root[0]) {
         snprintf(path, size, "%s/", zox_saves_root);
         return;
@@ -60,6 +71,7 @@ void get_home_directory(char *path, size_t size) {
 }
 
 void get_config_directory(const char *game, char *path, size_t size) {
+    saves_guard_tests();
     if (zox_saves_root[0]) {
         snprintf(path, size, "%s", zox_saves_root);
         return;
