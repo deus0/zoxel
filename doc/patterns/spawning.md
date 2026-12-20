@@ -1,57 +1,37 @@
 # Spawning
 
-Entities are spawned or deleted on the main thread, in the spawn phase: a `zox_system_1` in `zoxp_spawn`. The usual
-shape: something marks the work with a tag, the spawn system does it and removes the tag.
-
-The work tag:
-
-```c
-// src/beacons/com/_.c
-zox_tag(SpawnBeaconLight);    // work: a lit beacon's light to spawn (beacon_light_spawn_system)
-// in zox_components_beacons:
-    zoxd_tag(SpawnBeaconLight);
-```
-
-Marked by an event (or a system) when it's needed:
+When a town needs a beacon, give it `Position3D`, a `Color` and a `CharacterLink` to the subject first.
+Add `SpawnBeacon` once to request creation. The tag selects just the towns with pending work. The
+[registration](systems.md) uses `zox_system_1` in `zoxp_spawn` because this callback creates instances.
 
 ```c
-void beacon_lit_up_event(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        zox_remove(it->entities[i], BeaconLitUp);
-        zox_add(it->entities[i], SpawnBeaconLight);
-    }
-}
-```
-
-The spawn system:
-
-```c
-// src/beacons/sys/light_spawn.c
-// a lit beacon's light, spawned as its child
-void beacon_light_spawn_system(iter* it) {
+// src/beacons/sys/spawn.c
+void beacon_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
+    zox_sys_in(Position3D);
     zox_sys_in(Color);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
+        zox_sys_i(Position3D, position);
         zox_sys_i(Color, glow);
-        zox_remove(e, SpawnBeaconLight);
-        spawn_point_light(world, e, glow->value, zox_getv(e, GlowRange));
+        if (!zox_get_link(world, e, BeaconLink)) {
+            const entity beacon = spawn_beacon(world, prefab_beacon, e, position->value, glow->value);
+            const entity character = zox_get_link(world, e, CharacterLink);
+            zox_set_link(world, beacon, CharacterLink, character);
+            zox_link(world, e, BeaconLink, beacon);
+        }
+        zox_remove(e, SpawnBeacon);
     }
     zox_sys_on_end();
-} zoxd_system(beacon_light_spawn_system);
-
-// in zox_systems_beacons:
-    zox_system_1(beacon_light_spawn_system, zoxp_spawn, [in] colors.Color, [none] beacons.SpawnBeaconLight);
+} zoxd_system(beacon_spawn_system);
 ```
 
-- `zox_system_1`: main thread, deferred; only for spawning, deleting and gpu uploads
-- remove the work tag as you do it, the query stops matching
-- many at once (npcs streaming in): spawn a few a frame and leave the tag on the rest
-  (`name_labels_per_frame_max` in [src/stats/sys/world_labels.c](../../src/stats/sys/world_labels.c))
-- the cost is mostly after the system, at the merge: [engine/spawning.md](../engine/spawning.md)
+The town's link prevents a repeated request from making a second child. A missing character leaves the beacon
+unlit. The producer can link a subject later. A main-thread system still defers commands. Avoid reading
+back the child immediately. See [instances](instances.md).
 
-Real: `quest_log_filter_event` adds `QuestsDirty`, `quest_log_filter_system` respawns the quest log's icons
-([src/quests/ui](../../src/quests/ui)).
+Use an [observer](events.md) for a small one-off reaction. A spawn pass is useful for queued work, especially
+when a burst needs a frame budget. Leave unprocessed requests tagged and measure the merge as well as the
+callback. See [world labels](../../src/stats/sys/world_labels.c) and [spawn costs](../engine/spawning.md).

@@ -1,34 +1,30 @@
 # Prefabs
 
-A prefab is a template entity: what every one of a kind has. Instances copy it ([instances.md](instances.md)).
+Put the common shape of an entity on its prefab. This gives the range system the fields it expects and
+avoids table moves when initializing existing components. A larger beacon only changes the range.
 
 ```c
 // src/beacons/pre/beacon.c
 entity prefab_beacon;
+entity prefab_big_beacon;
 
 entity spawn_prefab_beacon(ecs* world) {
-    zox_prefab();                           // entity e, a prefab
-    zox_prefab_name("beacon");              // named prefab_beacon (debugging)
+    zox_prefab();
+    zox_prefab_name("beacon");
     zox_add(e, Beacon);
-    zox_setv(e, GlowRange, 4);              // a default, instances set their own
+    zox_setv(e, GlowRange, 4.0f);
     zox_setv(e, Position3D, float3_zero);
     zox_setv(e, Color, ((color) { 255, 255, 255, 255 }));
     return e;
 }
-```
 
-A variant of another prefab (all its parent's, plus its own):
-
-```c
 entity spawn_prefab_big_beacon(ecs* world) {
-    zox_prefab_child(prefab_beacon);        // entity e, a prefab inheriting prefab_beacon
+    zox_prefab_child(prefab_beacon);
     zox_prefab_name("big_beacon");
-    zox_setv(e, GlowRange, 12);
+    zox_setv(e, GlowRange, 12.0f);
     return e;
 }
 ```
-
-Registered in `pre/_.c`, called from the import:
 
 ```c
 // src/beacons/pre/_.c
@@ -40,23 +36,19 @@ void zox_prefabs_beacons(ecs* world) {
 }
 ```
 
-- prefabs carry structure (components, tags, children) once; instances only set what differs
-- a realm's kinds are prefabs too: game content makes variants with realm data (colours from the realm's theme)
-- give the prefab every component its instances get set later, so setting them doesn't move the instance between tables
-
-Real: [src/xr/pre/controller.c](../../src/xr/pre/controller.c), [src/ui/elements3/pre/element3.c](../../src/ui/elements3/pre/element3.c).
+`zox_prefab_child` creates a **variant**. It makes the entity a prefab before applying the base so the
+base's non-fragmenting children propagate too. Use `zox_set_parent` for an actual child such as a slot.
+Each [instance](instances.md) gets its own generated children. See the
+[variant wrapper](../../src/_/flecs/mcr/instance.c) and [XR controller](../../src/xr/pre/controller.c).
 
 ## Persistent child slots
 
-Give a prefab-owned child a stable, scoped ECS name and link its definition
-to itself with `zox_link(world, child, SavePrefabSource, child)`. Use this
-on the concrete slot under its owning prefab. Sibling slots can share a
-reusable base and still have distinct source paths. Flecs copies the
-relationship when it builds the instance. Saves uses the path to find the
-child under its restored parent before assigning its persistent ID.
+Give each concrete slot a stable scoped name under its owning prefab and link it to itself with
+`zox_link(world, child, SavePrefabSource, child)`. Siblings can share a base while keeping distinct paths.
+[Slots](../../src/slots/ins/_.c) also marks them for identification. Replay matches each generated child
+under the restored parent before assigning its persistent ID.
 
-Keep published slot paths stable across prefab versions. Reordering sibling
-definitions is safe. Removing the definition detaches its saved member from the
-slot and retains the persistent ID and explicit saved changes. Default fields
-from the obsolete definition are discarded. An existing slot key that fails
-to identify exactly one generated child under its restored parent stops replay.
+Keep published paths stable. Reordering definitions is safe. Removing a definition detaches its saved member
+from the slot, retaining its ID and explicit changes while dropping obsolete defaults. An existing key that
+cannot identify exactly one generated child stops replay. See [persistence](persistence.md) and
+[prefab reconstruction](../modules/saves.md#prefab-tree-reconstruction).

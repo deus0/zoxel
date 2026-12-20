@@ -11,7 +11,7 @@ the one before:
 |---|---|
 | `zoxp_dbg_begin` | debug, start of the frame (the profiler's, wrapped round the rest: src/_/profile/dat/phases.c) |
 | `zoxp_begin` | the frame begun: sdl events, the xr frame |
-| `zoxp_spawn` | spawning: characters, ui, chunks' npcs, stats (`zoxp_inputs_extract` too), main thread |
+| `zoxp_spawn` | spawning: characters, ui, chunks' npcs, stats (`zoxp_inputs_extract` too), includes threaded work |
 | `zoxp_gpu_upload` | meshes and textures to the gpu, main thread |
 | `zoxp_octree_write` | voxel octrees written (blocks placed, terrain generated) |
 | `zoxp_octree_read` | octrees read (chunk sides, lights), no barrier, see [thread_safety.md](thread_safety.md) |
@@ -32,10 +32,10 @@ the one before:
 
 The aliases (`zoxp_state` is `zoxp_update` and so on) are names for what a system does, use them.
 
-- A state tag added in one phase (`Dirty`, `Initialize`) is seen by later phases that frame, removed in
-  `zoxp_cleanup` (`zoxp_remove`), so it lasts one frame.
-- `PreInitialize` became `Initialize` a frame later so new entities start on the next frame (from before the
-  custom pipeline).
+- [Core cleanup](../../src/_/sys/_.c) converts `PreInitialize` to `Initialize` and `Refresh` to `Update`.
+  `Initialize` and `Update` are removed on a later cleanup pass. Another `Refresh` preserves `Update`.
+- `Dirty` has its own removal observer. See [events](../patterns/events.md) for repeatable transitions
+  and [phase selection](../patterns/systems.md) for the difference between order and synchronization.
 
 ## Audit (2026-12-19)
 
@@ -74,17 +74,16 @@ Registered in a module's `sys/_.c` with a query (see [coding_standards.md](codin
 | Macro | Runs | Use for |
 |---|---|---|
 | `zox_system` | on worker threads, deferred | most work |
-| `zox_system_1` | on the main thread, deferred | anything that spawns or deletes entities (flecs can't create entities from worker threads) |
+| `zox_system_1` | on the main thread, deferred | creation, GPU calls and other main-thread requirements. A deferred delete alone can run on a worker |
 | `zox_system_immediate` | main thread, not deferred | bulk spawning (`zox_bulk_spawn`), rarely |
 
-- **Deferred**: changes (adds, sets, spawns) are queued, then merged after the system's phase. A component set
-  this frame isn't seen by `zox_has` / `zox_get_link` on a just spawned entity until the merge.
-- **Immediate** systems make flecs merge everything before them (a sync point), it changes the order things
-  happen in: one in `zoxp_spawn` stopped the pause menu opening. Use `zox_sys_world2()` in them (the world, not a
-  stage). Prefer not to.
-- Multi threaded systems' times add up every worker's (the profiler divides by them).
-- Workers only wait for each other at merges, not between phases: a main thread system makes merges either side
-  of it, see [thread_safety.md](thread_safety.md) and `tst pipeline_syncs` (logs the pipeline and its merges).
+- **Deferred** systems queue structural changes for the next merge. Field writes through output pointers
+  happen in place. Adjacent phases may share one worker group.
+- **Immediate** systems force synchronization and use `zox_sys_world2()` for the writable world.
+  Use them when the operation requires immediate results, as in [identity assignment](../../src/saves/sys/identify.c).
+  Changing a spawn system to immediate once changed pause menu ordering.
+- [Profiling](../howto/profiling.md) measures system spans across workers. Check actual merges with
+  `bash bsh/tst.sh pipeline_syncs`. See [thread safety](thread_safety.md).
 
 ## Doing less a frame
 

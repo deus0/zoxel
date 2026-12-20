@@ -1,37 +1,39 @@
-# Components
+# Components and tags
 
-Declare a component at the top of `com/_.c` (`zoxc_*`), register it in the module's components function (`zoxd_*`).
+Use a component for a value, a tag for membership and a [link](links.md) for a reference. First look for a
+value with the same meaning and units. A beacon can reuse `Position3D` and `Color`. Its activation radius
+gets one float. Derive distance from the two positions each time so movement cannot leave a stale copy.
 
 ```c
 // src/beacons/com/_.c
-zox_tag(Beacon);              // a kind of thing: a tag
-zox_tag(BeaconLit);           // a state: a tag, added and removed (not a byte to compare)
-zox_tag(BeaconLink);          // a link: one entity pointing at another
-zoxc_float(GlowRange);        // a value: one value each
+zox_tag(Beacon);
+zox_tag(BeaconLit);
+zox_tag(BeaconLink);
+zox_tag(SpawnBeacon);
+zoxc_float(GlowRange);
 
 void zox_components_beacons(ecs* world) {
     zoxd_tag(Beacon);
     zoxd_tag(BeaconLit);
     zoxd_nf_link(BeaconLink);
+    zoxd_tag(SpawnBeacon);
     zoxd_float(GlowRange);
 }
 ```
 
-Use them:
+`Beacon` identifies the kind. `BeaconLit` lasts while the character is in range. `SpawnBeacon` marks
+pending work on the town and comes off when consumed. Regular tags let systems select matching tables.
+Use a non-fragmenting tag for a short-lived [notification](events.md) that only observers consume.
 
 ```c
-zox_add(e, BeaconLit);                          // a tag
-zox_setv(e, GlowRange, 4);                      // a value
-const float range = zox_getv(e, GlowRange);
-zox_setv(e, DistanceFade, ((float2) { 8, 12 }));   // a struct value: in brackets
-zox_link(world, player, BeaconLink, e);         // a link, cleaned up when e is deleted
-const entity beacon = zox_get_link(world, player, BeaconLink);
+// In a writable world, given an existing beacon.
+zox_setv(beacon, GlowRange, 4.0f);
+const float radius = zox_getv(beacon, GlowRange);
 ```
 
-- PascalCase names for what the data is (`GlowRange`), not what uses it
-- reuse before adding: core's `Target`, `Count`, `Color`, `Position3D` with a tag for meaning
-- a type is a tag, a pointer at an entity is a link (never a raw `entity` field), no hashmaps over entities
-- in queries from another module, name the module: `[in] beacons.GlowRange`
+`zox_getv` assumes the component exists. For optional data, check the pointer returned by `zox_get`.
+Store results of calls with side effects in a local before passing them to a macro that may evaluate an
+argument twice. Wrap compound literals with commas in parentheses, as in [prefabs](prefabs.md).
 
-Real: [src/towns/com/_.c](../../src/towns/com/_.c), [src/ui/elements3/com/_.c](../../src/ui/elements3/com/_.c)
-(`DistanceFade`). More: [coding_standards.md](../engine/coding_standards.md#components).
+See [town components](../../src/towns/com/_.c), [core values](../../src/_/com/_.c) and
+[component conventions](../engine/coding_standards.md#generic-components-and-tags).

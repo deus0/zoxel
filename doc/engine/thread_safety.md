@@ -23,18 +23,15 @@ Writing a `[out]` component of the system's own entities (`$this`) never makes a
 ## Seeing the merges
 
 `bash bsh/tst.sh pipeline_syncs` logs the pipeline as it runs in game, a line per phase (wrapped), in
-tst/pipeline_syncs.log:
+the test's `pipeline_syncs.log`. For example, a barrier appears between the write and wait systems.
 
 ```
-zoxp_octree_write: combine_vox_system voxel_octree_optimize_system voxel_update_queue_system ... vodes_remove_system |
 zoxp_follow_sync: zoxp_follow_sync_write | zoxp_follow_sync_wait
-zoxp_octree_read: chunk_colors_build_system vox_lod_mesh_build_system chunk_sides_system ...
 ```
 
-- `|` is a merge, `[1]` a main thread system, `[!]` an immediate one, nothing is multi threaded.
-- It lists main thread systems between multi threaded ones: each costs 2 merges, and fails on any.
-- The metric line counts systems and merges, it fails over 13 merges (11 on 2026-11-12, from 19: the barriers
-  below, `ProgressTasks` disabled, test probes and the sound listener moved into `zoxp_render`).
+- `|` is a merge, `[1]` a main thread system, `[!]` an immediate one, unmarked systems are multithreaded.
+- A main-thread system between worker groups can add two merges. The test flags isolated systems,
+  checks the merge limit (currently 13) and verifies specific writer/reader pairs.
 - How: `ecs_pipeline_stats_get(world, ecs_get_pipeline(world), &stats)`, `stats.systems` are the active systems
   in order with a 0 at each merge (needs `FLECS_STATS`, defined in src/defines.c).
 - Test probe systems (`Tst*ProbeSystem`) run in `zoxp_render`, so tests have the game's pipeline.
@@ -44,11 +41,14 @@ zoxp_octree_read: chunk_colors_build_system vox_lod_mesh_build_system chunk_side
 
 - A merge waits for every worker and applies every queued command, the pipeline's slowest points.
 - Keep main thread systems together: spawning in `zoxp_spawn`, gpu work in `zoxp_gpu_upload`, `zoxp_render`.
-- **A system that doesn't need the main thread is multi threaded.** Main thread is for spawning and deleting,
+- **A system that doesn't need the main thread is multi threaded.** Main-thread work includes entity creation,
   gpu calls, and state shared outside flecs (the mixer, sdl).
 - A main thread system alone in a multi threaded phase splits it, 2 merges (listed by `pipeline_syncs`).
   `sound_listener_system` was one, moved to `zoxp_render` with the other main thread systems.
 - Add a merge on purpose only as a barrier (below), and say why where it's registered.
+
+A secondary query can hide a dependency from the scheduler. Check the producer and consumer in the
+actual pipeline. See [system examples](../patterns/systems.md).
 
 ### Barriers
 
@@ -68,7 +68,6 @@ wrote. `trail_system`, `layout3_system`, `transform3_children_system` and `billb
 those syncs (the 2026-09-18 crash fixes), now multi threaded: each root writes only its own subtree (the roots
 with parents are chunks, under the app, which has no transform).
 
-- Fewer: the chain is 5 of the 11 merges, billboards could rotate inside the hierarchy walk (1 less).
 
 ## Octrees
 

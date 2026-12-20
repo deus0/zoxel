@@ -1,35 +1,86 @@
-# Deprecated Patterns
+# Deprecated patterns
 
-Legacy forms kept here so the main guides describe only current practice. Existing code may still contain these while their
-refactors are completed; do not add new uses.
+Use this page when nearby code and the [current examples](../patterns/_.md) disagree. Commit IDs identify
+the relevant change for `git show`. Check the old behavior and its tests before migrating a caller.
+
+## Entity reference components
+
+A `zoxc_entity` field held a runtime handle. Deleting its target left callers responsible for detecting a
+stale reference. The link migrations (`167ca002f`, `1a7580853`) moved relationships such as `DataLink`
+to ECS pairs. Use [single or multiple links](../patterns/links.md), and `zox_on_unlink` for side effects.
+Use a [parent](../patterns/hierarchy.md) when the relationship owns a subtree.
+
+**Still present.** [Core](../../src/_/com/_.c) declares `Target` and [Windows](../../src/ui/windows/com/_.c)
+declares `WindowTarget`. Check replacement, clearing and teardown behavior before converting them.
+Component IDs used for reflection and stable save IDs have different purposes.
 
 ## Module lifecycle and listener patterns
 
-- **`InitializeEvent` listener arrays are deprecated.** Do not add function pointers to an app or prefab with
-  `add_to_InitializeEvent`. React with Flecs observers on the relevant lifecycle or event tag instead.
-- **Function-hook lifecycle lists are scheduled for removal.** Do not add new `add_hook_*` registrations for app boot,
-  file loading, prefab spawning, or GPU disposal/restoration. Use the ECS pipeline, observers, or a direct call from the
-  owning module's flow. This includes `on_boot`, `files_load`, `spawn_prefabs`, and `gpu_dispose` / `gpu_restore`.
-- **Legacy destruction callbacks are being replaced by observers.** New cleanup belongs in `OnRemove` observers rather
-  than another destructor or callback list. Cleanup should react to removal without callers knowing its internals.
+App and prefab listener arrays (`add_to_InitializeEvent`) and `add_hook_*` lists dispatched boot, file,
+prefab and GPU callbacks in registration order. They hid dependencies and made initialization sensitive
+to import order. App initialization (`aeacff410`) and GPU lifecycle (`f8ec938b4`) moved to module-owned
+[observers](../patterns/events.md). Register local setup in the import and react to the appropriate app
+event. See [Rendering](../../src/rendering/_.c).
+
+**Migration status.** The old initialization and GPU hook registrations are gone. Specific callback
+components such as [ClickEvent](../../src/ui/interaction/com/_.c) remain. They serve individual interactions.
+For removal side effects use an unlink or component removal observer. Keep the constructor, copy, move and
+destructor hooks that own [allocated values](../patterns/collections.md).
+
+## Centralized controllers
+
+Imports once called file, shader and graphics setup across modules. A central caller had to know each
+consumer's order, and loading a single feature pulled in unrelated implementations. `de08c5388` removed
+`src/imports`. [Saves](../../src/saves/ins/files.c) discovers files, [Sounds](../../src/sounds/sys/_.c)
+processes its tagged jobs and [its observer](../../src/sounds/_.c) reacts to `Loaded`. Use tags, links
+and the pipeline to expose readiness.
+
+**Still present.** [App boot](../../src/apps/eve/boot.c) calls the Saves and Sounds setting builders
+directly. [Rendering](../../src/rendering/sys/settings.c) shows a module subscribing to app initialization.
+The Controllers directory also contains real input and game integration code. Responsibility determines
+whether a dependency belongs there.
+
+## Fixed-capacity collections
+
+Temporary arrays capped waiting identities, equipment slots and characters. Overflow silently dropped work
+or delayed it a frame. `0be6915ae` moved these walks to [growable collections](../patterns/collections.md).
+Iterate directly where safe. Collect first when immediate changes move rows and dispose the result.
+[save_identify_batch](../../src/saves/tst/identify_batch.c) exercises the old boundary.
+
+**Still present.** [Launch help](../../src/_/args/help.c) and the [test registry](../../src/_/tst/_.c)
+have explicit capacities. Check their limits before extending them. A fixed mathematical shape or validated
+wire-format limit is a different constraint.
+
+## Unnecessary main-thread systems
+
+Running an ordinary reader on the main thread to force ordering can split a worker group twice and idle
+other cores. In `075147388`, [biome linking](../../src/biomes/sys/_.c) became threaded and an
+[observer](../../src/weathers/sys/_.c) starts the sky tween at the merge. Keep calculation on workers
+and identify the actual writer, reader and [synchronization point](../patterns/systems.md).
+
+**Still present by design.** Entity creation, context-bound GPU calls and some shared resources use
+main-thread groups. Verify ordering with `pipeline_syncs` and exercise the real scene before changing it.
 
 ## Byte states (`zoxc_state`)
 
-A byte: `zox_dirty_trigger` (1) → `active` (2) → `end` (3) → `none` (0), one step a frame by its increment system
-(src/_/flecs/comm/state.c). Existing machines retain this form where their steps are used:
+An increment system advances `trigger → active → end → none` one step per frame, even scanning settled
+rows. For a one-shot change, use a fresh event edge. For ongoing work, use a queryable work tag and
+remove it on completion. `8dd1c8e48` made `Dirty` a non-fragmenting event. `Refresh` schedules `Update`
+for systems that need a later pass. Repeated refreshes can keep `Update` present, so observing its addition
+can miss changes. See [core update logic](../../src/_/sys/update.c).
 
-- something waits on `end` (the player state machine moves on at its third frame),
-- writers check "nonzero" to wait out a change in flight (the game state's 3 frame guard),
-- or code reads it as "still pending" (streaming).
+**Still present.** Player transitions depend on the end step, game state uses a multi-frame guard and
+streaming checks pending work. Preserve these timing contracts. `zoxc_state_remove` removes the byte at
+the end, trading idle scans for table moves. [Rendering](../../src/rendering/com/_.c) uses it for
+`RenderDepthDirty`. The more frequent `RenderDistanceDirty` measured worse with removal.
+See [states](states.md) and [experiments](experiments.md).
 
-`zoxc_state_remove(T)` removes the byte at `end` instead of resetting it to zero, so its increment and reader queries
-skip settled entities. Use it only when the idle-query saving outweighs the table moves from adding and removing the
-component. `RenderDepthDirty` uses it; the much more frequent `RenderDistanceDirty` measured worse with it
-([experiments](experiments.md)).
+## Game catalogues in engine code
 
-Use the event, observer and readiness forms in [States and Change Events](states.md) for new code rather than adding
-an ordinary byte state.
+Hard-coded block designs in Models made every game inherit one game's palette and shape choices.
+`0229f887f` moved Zoxel's designs into [game blocks](../../gam/zoxel/blocks/_.c). Keep general graph
+operations in the engine and build [realm data](../patterns/realms.md) in the game.
 
-## More
-
-This is bad dependency loops here
+**Remaining boundary.** [Engine graph helpers](../../src/models/ins/block_graphs.c) still define shared
+kinds. Check how other games use a kind before moving it. [Adding a block](../patterns/blocks.md) follows
+one design through generation and testing.

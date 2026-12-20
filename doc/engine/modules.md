@@ -1,7 +1,7 @@
 # Engine modules
 
 A top-level module owns one build object and one public header, `<module>/_.h`, its submodules included (transforms'
-header has hierarchy, layouts, transforms2 and transforms3). [Transforms interface](../../src/transforms/_.h)
+header has hierarchy, layouts, transforms2 and transforms3). [Transforms source](../../src/transforms/_.c)
 
 ## Generated headers
 
@@ -40,19 +40,19 @@ What a module shares has to be public: a `static` function or variable another m
 Run `bash bsh/tools/test_headers.sh` to check the generator on a probe module: what its header keeps and leaves out,
 and a second unit linking against it.
 
-## Build state and the next split
+## Verify a module change
 
 Keep engine compilation in the existing Bash build and let the compiler report dependencies. When changing the build,
 count both the tools a contributor must install and the project-specific code they must maintain. Header generation
 needs a C compiler, nothing else.
 
-The desktop build caches `core.o`, `maths.o`, `transforms.o` and flecs under `obj/<build-key>/`, a target's `main.o` in its folder. Each object
-defines its own module's component IDs (in its com/_.c); others see them as `extern` through the generated headers.
-Dependency files track included source and header changes. [Bash object build](../../bsh/devops/objects.sh)
+Start with [an isolated build and suite](../patterns/modules.md#check-the-boundary). Each module defines
+its own component IDs. Other modules see them through generated declarations. Dependency files track
+included source and header changes. See [object compilation](../../bsh/devops/objects.sh).
 
 Run `bash bsh/build.sh zoxel --opengl --logs --check-modules` to compile each module entry point independently with the
 selected target flags (the units the build writes). Each failure reports its first
-compiler error and the command exits unsuccessfully if either module fails. Linking and incremental rebuild behavior
+compiler error and the command exits unsuccessfully if any module fails. Linking and incremental rebuild behavior
 are separate checks.
 
 A new module needs nothing listed: a folder with a `_.c` and its import, the build orders and compiles it.

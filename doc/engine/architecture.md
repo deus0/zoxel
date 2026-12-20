@@ -2,15 +2,16 @@
 
 ## Patterns we stick to
 
-These keep the codebase small and the same everywhere. Follow them in new code, and move old code to them when you
-touch it.
+Trace a feature from [module registration](../patterns/modules.md) to its data, the event or system
+that changes it, and the test that observes the result. [Patterns](../patterns/_.md) gives short examples.
+[Deprecated patterns](depreciated.md) explains differences in older modules.
 
 ### Reactions are observers on event tags
 
-- **A reaction is an observer on an event tag**: whatever makes the change adds the tag, and each module that
-  reacts observes it, filtered by what it cares about. Any event tag works (`Dead`, `DeathDirty`, `InTown`,
-  `DeviceLost`, `HierarchyUIDirty`, `ListDirty`...), declared as one (`zoxd_tag_event`, or a non fragmenting
-  `zoxd_nf_tag` an observer removes; costs below in "Which kind of event").
+- Observe a state transition such as `InTown` or a distinct event such as `TownLeft`. Choose a regular
+  tag when a system must filter on it. For an observer-only notification, use `zoxd_nf_tag` and let its
+  owner clear it. [Registration macros](../../src/_/flecs/mcr/component_registration.c) define
+  `zoxd_tag_event` as a regular tag.
 - **The core `Dirty` is the most common one** (`src/_/com`, non fragmenting, `dirty_cleanup_event` removes it): use
   it for "this entity changed" when no more specific tag says what changed:
   `zox_on_add(fn, [in] players.PlayerState, [none] players.Player, [none] core.Dirty)`.
@@ -25,8 +26,9 @@ touch it.
 - **A change made inside an observer can't add the same event tag again**: the entity still has it, so nothing fires.
   Set a target instead, a component that's only there while a change waits (`PlayerStateTarget`), and let the
   owner's system apply it next frame and **remove it once used**. Don't keep it with a "none" value to manage.
-- **Main thread systems (`zox_system_1`) only for spawning or gpu uploads.** Everything else is a normal, threaded
-  system; deletions and spawns count as spawning (`game_state_system` deletes the realm).
+- **Default to worker systems.** Use the main thread for creation, graphics context access or another
+  demonstrated constraint. A queued delete alone does not require it. Verify cross-worker reads with
+  [the phase and merge guide](../patterns/systems.md).
 
 ### Links, not entity fields
 
@@ -44,12 +46,12 @@ touch it.
   queries and found among children (`zox_get_children_by_id`) with no lookups of our own. A node's pin is its child
   tagged with its role (`PinShape`, `PinColor`, a module adds its own: `PinTexture`), found by `find_node_pin`; its
   `ZoxName` is only a label for the editor.
-- **Work for a system is its own tag** (`DrawFill`, `DrawBevel`, a `GenerateX` per generator): added when it's
-  needed, removed when done, the system's query matching it. Not one shared byte (`GenerateTexture`) that every
-  system walks and checks by value: no query benefit, more code, and an inherited one gets written through its
-  prefab ([Mistakes](../howto/mistakes.md)). What waits on any of them looks at core `Generating`, non fragmenting
-  (no system filters on it): `generate_begin(world, e, zox_id(GenerateTilemap))` adds both, `generate_end` removes them.
-- **No hashmaps or caches over entities**: a tag or a link already is the index.
+- **Work tags select pending jobs.** Give each generator a queryable tag so it visits only its own rows.
+  A shared dispatch byte made each generator inspect every row and once allowed a write through an inherited
+  prefab field. [Generation helpers](../../src/_/fun/generate.c) pair the specific work tag with
+  `Generating` for consumers waiting on any generator. For example, `generate_begin(world, e, zox_id(GenerateTilemap))`
+  sets both. Call `generate_end` with the same tag when finished.
+- **Use ECS relationships for entity lookups**: a tag or a link already is the index.
 
 ### Data lives in entities
 
@@ -77,13 +79,13 @@ touch it.
 - **Delete superseded implementations instead of commenting them out.** Version control preserves the old code;
   documentation preserves conclusions that still matter. Live files should show the current design, not its abandoned alternatives.
 
-### Spawns take a frame
+### Deferred changes become visible at a merge
 
-A spawn (or a set, an add, a delete) made inside a system, an observer or a click doesn't happen straight away: flecs
-queues it and applies it at the end of that step (its merge), so the rest of that code still sees the world as it
-was. In practice:
+In deferred code, creation, structural changes and deletion queue commands until a merge. That can
+happen later in the same frame. Direct output writes change their fields in place. See
+[instances](../patterns/instances.md) and [worker ordering](thread_safety.md).
 
-- **A just spawned entity's values can't be read yet** (`zox_getv` on it gives nothing). Pass the values you already
+- **A just-spawned entity's queued values are unavailable.** `zox_getv` dereferences the component pointer. Pass the values you already
   have (`scrollview_fit_list_size(world, list, size, ...)`), or react in an observer once it's there.
 - **Put the event tag on the entity set up last**: the queued changes land entity by entity, so a window's `Dirty`
   fires before its list has its components, the list's after (the hierarchy, the files window, the search bar).
@@ -107,7 +109,7 @@ was. In practice:
 
 ### Decoupling modules
 
-A module must not become a boss that calls the other modules' functions. That is the old manager/hook pattern with another name.
+A module publishes the data needed by its consumers. A [central controller](depreciated.md#centralized-controllers) would couple their startup order and dependencies.
 
 - **Tags answer what a system should process.** A module's systems query its own asset and state tags; no central caller is
   needed to start that work.
@@ -116,8 +118,8 @@ A module must not become a boss that calls the other modules' functions. That is
 - **Phases order shared work.** GPU creation and uploads use the existing GPU/upload phase, not a central list of module calls.
 - **Each module owns its setup and cleanup.** Another module may supply data or an event, but does not execute that setup for it.
 
-For example, Saves can discover a file and create its job entity. The file links to a Sounds-owned file type and carries the
-`SoundFile` tag. Sounds' own importer system finds and loads it, then marks it `Loaded`. Imports never calls Sounds.
+[Saves](../../src/saves/ins/files.c) discovers a file. The [Sounds importer](../../src/sounds/sys/_.c)
+selects sound jobs and the [registration observer](../../src/sounds/_.c) handles `Loaded`.
 
 ### Component names carry their module
 
@@ -135,75 +137,12 @@ Do not use a bare cross-module `Sound`, add a duplicate global component, or wri
 
 ## Events vs Systems
 
-Use an **event** when something happens once because of a specific change or interactions.
-
-Use a **system** when something needs to be checked, processed, or updated repeatedly over time.
-
-A useful rule is:
-
-> **“When X happens, do Y” → Event**
-> **“While X is true, keep doing Y” → System**
-
-Examples of event-based logic:
-
-```text
-UI selected
-→ show tooltip
-
-UI deselected
-→ close tooltip
-
-Button pressed
-→ perform action
-
-Item activated
-→ open item information
-```
-
-Examples of system-based logic:
-
-```text
-While selected
-→ update animation
-
-Every frame
-→ update movement
-
-While active
-→ process timer
-
-Every tick
-→ update physics
-```
-
-For UI code in particular, prefer events for one-shot interactions. Avoid creating a system that continuously scans entities just to detect a state transition that could have been handled when the transition occurred.
-
-For example, a skill tooltip should preferably work as:
-
-```text
-Skill selected
-→ skill tooltip event
-→ set tooltip text
-```
-
-rather than:
-
-```text
-Every frame
-→ scan skill icons
-→ check SelectState
-→ detect selected skill
-→ set tooltip text
-```
-
-A useful question when confused is:
-
-> **Could this logic be described as “when X happens, do Y”?**
-
-If yes, it is probably an event.
-
-This is also useful for reducing ECS system overhead. Systems should generally be reserved for work that genuinely needs continuous or periodic processing, while events handle discrete changes and one-shot interactions.
-
+| Requirement | Mechanism | Example |
+|---|---|---|
+| React once when something changes | [Observer](../patterns/events.md) | Show a tooltip on selection |
+| Keep updating while a condition holds | [Worker system](../patterns/systems.md) | Animate the selected element |
+| Start expensive work on a change | Observer queues a work tag, a system consumes it | Generate a mesh |
+| Run once after dependent data arrives | [Readiness event or pending target](states.md) | Apply a requested state after setup |
 
 ## Events on tags
 
@@ -217,24 +156,17 @@ An add event (`zox_on_add`) only fires when the tag **wasn't already there**.
 
 ## Which kind of event (measured)
 
-`tst flecs_event_costs` and `tst flecs_event_scaling` time each way (numbers in [states.md](states.md)):
+`flecs_event_costs` and `flecs_event_scaling` compare event forms. A non-fragmenting notification
+avoids two table moves and the cost of copying all the entity's other components. See the
+[measurements](states.md#what-they-cost) for the tested counts and component sizes.
 
-- **An event is a non fragmenting tag (`zoxd_nf_tag`) and an observer that removes it.** It never moves the entity
-  between tables, so it costs ~1.25us an event at any count and any entity size: the cheapest way at every count
-  on real entities (1.5 to 2.7 times under a system).
-- **A normal tag moves the entity** to another table when added and again when removed, copying every component:
-  on an entity with 20 components an event costs twice as much, and a system handling 10000 a frame 3.4us each.
-- **Events come from where they happen, top down.** The module that does a thing emits its event (`TownLeft` from
-  `in_town_system`); others observe it. Not an `OnRemove` that deleting the entity fires too, filtered after by
-  reading another module's state (the game ending, Dead): that couples modules, and was a bandaid each time.
-- **A system for the work, not the event.** Systems run on worker threads and spread heavy work (meshing, lighting,
-  generation); an observer runs on the main thread at the merge. When the reaction is heavy, the event marks what
-  to work on and a system does it.
-- **Byte states cost while idle**: their increment system walks every entity that has one, every frame. Tags cost
-  nothing until added; an idle system or observer is nearly free (flecs skips empty queries).
-- An observer fires at the merge after the tag lands, a frame sooner than a system on `Update`: check what it reads
-  is ready (a grid laid out before its icons' sizes settled showed wrong tooltips).
-- Changing an event's timing changes behaviour: test the flows it drives (the game's end needed its 3 frame state).
+Emit gameplay events where the transition happens. Walking out of a town emits `TownLeft`. Deleting
+a character can also remove `InTown`, but teardown should not play departure music. Use removal
+observers for [resource cleanup](../patterns/hierarchy.md).
+
+An observer at the merge can run earlier than a system waiting for `Update`. Check that prerequisites
+such as icon sizes are ready before laying out a grid. Test dependent flows when timing changes.
+Some [multi-step transitions](depreciated.md) deliberately have a guard lasting several frames.
 
 ## Allocated Components
 
@@ -244,4 +176,4 @@ Most components are plain values. A few hold memory, and free it when they're re
 - **Node trees** (`VoxelNode`): voxel octrees, see the `octree_*` tests
 - **Hashmaps**: lookups by id or name, i.e. files by name
 
-See [coding_standards.md](coding_standards.md#components) for declaring them.
+See [collections and ownership](../patterns/collections.md) for storage, iteration and release.
