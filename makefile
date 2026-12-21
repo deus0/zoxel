@@ -114,7 +114,7 @@ game:
 	@ echo "> You are working on [$(GAME)]"
 
 help:
-	@ cat doc/help.md
+	@ cat doc/howto/build.md
 
 clean:
 	@ echo "> You are removing [bin dist]"

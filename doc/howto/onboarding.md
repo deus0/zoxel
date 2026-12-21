@@ -49,7 +49,7 @@ Then:
 | `make dev` / `make rund` | build debug with logs / build and run debug |
 | `make gdb` | debug build under gdb |
 | `bash bsh/build.sh zoxel --logs` | debug build only, without running (build.sh builds dev by default, `--release` for an optimised one) |
-| [Build targets](../../makefile) | [Build guide](help.md) |
+| [Build targets](../../makefile) | [Build guide](build.md) |
 
 Binaries go in `bin/zoxel_<os>_<arch>_..._dev/` (debug) and similar folders for release.
 `bin`, `inc`, `lib`, `obj` and `ext` aren't in git.
