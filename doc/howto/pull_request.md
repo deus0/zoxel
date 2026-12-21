@@ -34,7 +34,10 @@ How to send a change to Zoxel. New here? Read [onboarding.md](onboarding.md) fir
 ## Commits
 
 - A short subject saying what changed, with its module first: `xr: one game window open at a time`
-- Details as `-` bullets in the body, each one line
+- Details as `-` bullets in the body, each one line and one description: no commas or semicolons joining two,
+  a second detail is its own bullet
+- Lower case, and nothing about who or what wrote it (no tool or branch names)
+- Linear history: land a branch by rebase or cherry-pick, never a merge commit
 - One commit per task where you can; squash fixups before sending
 - Update the docs your change touches in the same pull request: [design](../design) (what a feature is),
   [engine](../engine) and [modules](../modules) (how it works), and move its line in [todo](../todo) to done.md
