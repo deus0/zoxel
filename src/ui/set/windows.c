@@ -10,9 +10,5 @@ entity ui_window3_tooltip_prefab = 0;    // each 3D window's tooltip (huds: pref
 #define ui_window3_metres_per_pixel 0.0045f     // a 3D window's height in metres, of its canvas pixels (ui_scale 1)
 // windows
 // color window_color = { 48, 42, 36, 255 };
-// header
-// byte header_font_resolution = 32;
-byte header_font_thickness = 1;
-byte header_fonto_thickness = 1;
 // footer, darker than its window, its buttons on it
 // ?

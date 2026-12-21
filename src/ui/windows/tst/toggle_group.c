@@ -56,13 +56,10 @@ static byte zox_tst_toggle_group_ready(ecs* world) {
             zox_add(body, ListFit);
             zox_add(body, ListResizesParent);
             zox_add(body, ListPositionDirty);
-            const LayoutParentData root = { .e = canvas }, parent = { .e = body };
-            toggle = spawn_toggle(world, root, parent, (ElementSpawnData) { .prefab = prefab_button, .anchor = float2_half },
-                (SpawnTextData) { .text = "Effects", .font_size = 12, .margins = byte2_single(4), .font_resolution = 12,
-                    .font_fill_color = style_font(world, zox_id(Button)),
-                    .font_outline_color = style_font_outline(world, zox_id(Button)) },
-                (SpawnButtonData) { .prefab_text = prefab_text, .fill = style_fill(world, zox_id(Button)),
-                    .outline = style_outline(world, zox_id(Button)) }, 1);
+            const entity kind = zox_id(Button);
+            toggle = spawn_toggle(world, prefab_button, body, "Effects", int2_zero, int2_zero, float2_half, 12,
+                byte2_single(4), style_fill(world, kind), style_outline(world, kind), style_font(world, kind),
+                style_font_outline(world, kind), 1);
             zox_setv(toggle, ChildIndex, 0);
             const char* names[zox_tst_tg_panel] = { "Bloom", "Outlines", "Vignette" };
             for (int i = 0; i < zox_tst_tg_panel; i++) {

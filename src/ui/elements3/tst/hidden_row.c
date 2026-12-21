@@ -28,9 +28,7 @@ static byte zox_tst_ui3_hidden_row_ready(ecs* world) {
             };
             const SpawnList data = { .count = 2, .visible_count = 1, .elements = rows, .font_size = 12 };
             entity children[2];
-            list = spawn_list(world, (LayoutParentData) { .e = canvas }, (LayoutParentData) { .e = canvas },
-                (ElementSpawnData) { .prefab = prefab_list, .size = size, .anchor = float2_half },
-                data, zox_alignment_centre, children);
+            list = spawn_list(world, prefab_list, canvas, int2_zero, size, float2_half, data, zox_alignment_centre, children);
             row = children[0];
             label = zox_get_child_by_id(world, row, zox_id(Text));
             zox_tst_check(zox_has(row, Element3) && zox_valid(label), "fixture did not create a 3D labeled row");

@@ -24,8 +24,7 @@ static byte zox_tst_virtual_list_ready(ecs* world) {
     }
     const int2 size = { 128, 160 };
     const entity view = spawn_scrollview(world, canvas, int2_zero, size, float2_half, 10, 10, 5000, 1, 1);
-    const entity list = spawn_list(world, (LayoutParentData) { .e = canvas }, (LayoutParentData) { .e = view },
-        (ElementSpawnData) { .prefab = prefab_list, .anchor = float2_half, .size = size },
+    const entity list = spawn_list(world, prefab_list, view, int2_zero, size, float2_half,
         (SpawnList) { .visible_count = 10 }, zox_alignment_left, NULL);
     zox_add(list, VirtualList);
     zox_set_link(world, list, ScrollviewLink, view);

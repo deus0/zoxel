@@ -120,20 +120,15 @@ static inline SpawnList window_list_data(ecs* world, SpawnListElement* elements,
 
 // a scrollview and its list in a window's body (at position in it), linked both ways; returns the scrollview, the list
 //  - scrollbar_width: before ui_scale, as spawn_scrollview's
-static inline entity2 spawn_window_list_view(ecs* world, entity canvas, entity body, int2 position,
+static inline entity2 spawn_window_list_view(ecs* world, entity body, int2 position,
     SpawnList list_data, int2 list_size, int2 scrollview_size, byte scrollbar_visible, byte scrollbar_width,
     byte alignment, entity* elements2)
 {
     // NOTE: Scrollview Has: 1: Scrollbar, 2: ListUI
     const entity scrollview = spawn_scrollview(world, body, position, scrollview_size, float2_centre, scrollbar_width,
         list_data.visible_count, list_data.count, scrollbar_visible, 1);
-    ElementSpawnData list_element_data = {
-        .prefab = prefab_list,
-        .size = list_size,
-        .anchor = float2_centre,
-    };
-    const entity list = spawn_list(world, (LayoutParentData) { .e = canvas }, (LayoutParentData) { .e = scrollview },
-        list_element_data, list_data, alignment, elements2);
+    const entity list = spawn_list(world, prefab_list, scrollview, int2_zero, list_size, float2_centre, list_data,
+        alignment, elements2);
     zox_setv(list, ElementFontSize, list_data.font_size);
     zox_set_link(world, list, ScrollviewLink, scrollview);
     zox_set_link(world, scrollview, ListUILink, list);
@@ -176,7 +171,7 @@ entity3 spawn_window_list_on(
     const entity3 e2 = spawn_window(world, prefab, prefab_body, header, canvas, int2_zero, size, position_anchor,
         header_font_size, header_padding, close_event.value);
     const entity e = e2.x;
-    const entity2 view = spawn_window_list_view(world, canvas, e2.z, int2_zero, list_data, list_size, scrollview_size,
+    const entity2 view = spawn_window_list_view(world, e2.z, int2_zero, list_data, list_size, scrollview_size,
         scrollbar_visible, window_list_bar_width, alignment, elements2);
     zox_set_link(world, e, ScrollviewLink, view.x);
     // NOTE: Returns Window, List, Header
@@ -216,8 +211,6 @@ entity4 spawn_window_list_at(
     int2 header_size = calculate_header_size(strlen(header), header_font_size, header_padding);
     byte2 button_padding = (byte2) { 8 * ui_scale, 4 * ui_scale };
     byte2 list_margins =  (byte2) { 16 * ui_scale, 8 * ui_scale };
-    // # Window #
-    LayoutParentData canvas_data = { .e = canvas };
     // # List #
     SpawnList list_data = (SpawnList) {
         .font_size = list_font_size,
@@ -246,41 +239,10 @@ entity4 spawn_window_list_at(
         close_event.value);
     entity e = e2.x;
     entity body = e2.z;
-    // NOTE: Scrollview Has: 1: Scrollbar, 2: ListUI
-    byte scrollbar_visible = list_data.count > list_data.visible_count;
-    entity scrollview = spawn_scrollview(
-        world,
-        body,
-        int2_zero,
-        list_size,
-        float2_half,
-        scrollbar_width,
-        list_data.visible_count,
-        list_data.count,
-        scrollbar_visible,
-        1);
-    zox_set_link(world, e, ScrollviewLink, scrollview);
-    // Spawn our list
-    ElementSpawnData list_element_data = {
-        .prefab = prefab_list,
-        .size = list_size,
-        .anchor = float2_half,
-    };
-    entity list = spawn_list(
-        world,
-        canvas_data,
-        (LayoutParentData) {
-            .e = scrollview
-        },
-        list_element_data,
-        list_data,
-        alignment,
-        NULL);
-    // make sure to link them together
-    zox_setv(list, ElementFontSize, list_data.font_size);
-    zox_set_link(world, list, ScrollviewLink, scrollview);
-    zox_set_link(world, scrollview, ListUILink, list);
-    scrollview_fit_list_size(world, list, list_size, scrollbar_visible ? scrollbar_width * ui_scale : 0, 0);
-    // NOTE: Returns Window, List, Header
-    return (entity4) { e, e2.y, body, list };
+    const byte scrollbar_visible = list_data.count > list_data.visible_count;
+    const entity2 view = spawn_window_list_view(world, body, int2_zero, list_data, list_size, list_size,
+        scrollbar_visible, scrollbar_width, alignment, NULL);
+    zox_set_link(world, e, ScrollviewLink, view.x);
+    // NOTE: Returns Window, Header, Body, List
+    return (entity4) { e, e2.y, body, view.y };
 }

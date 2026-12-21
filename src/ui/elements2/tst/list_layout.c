@@ -35,11 +35,9 @@ static byte zox_tst_list_layout_ready(ecs* world) {
             if (!canvas) {
                 return 0;
             }
-            const LayoutParentData root = { .e = canvas };
             SpawnListElement elements[] = { { .text = "New Game" }, { .text = "Options" }, { .text = "Credits", .type = list_element_type_label },
                 { .text = "Exit" } };
-            list = spawn_list(world, root, root,
-                (ElementSpawnData) { .prefab = prefab_list, .anchor = float2_half, .size = { 200, 200 } },
+            list = spawn_list(world, prefab_list, canvas, int2_zero, (int2) { 200, 200 }, float2_half,
                 (SpawnList) { .elements = elements, .count = zox_tst_list_layout_rows,
                     .visible_count = zox_tst_list_layout_rows, .font_size = 12, .margins = { 4, 4 },
                     .padding = { 6, 6 }, .button_padding = { 4, 4 } },

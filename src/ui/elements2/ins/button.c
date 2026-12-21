@@ -20,25 +20,3 @@ entity2 spawn_button(ecs* world, entity prefab, entity parent, const char* text,
     entity e2 = spawn_text(world, prefab_text, e, int2_zero, float2_centre, font_size, alignment, padding, text, font_fill, font_outline);
     return (entity2) { e, e2 };
 }
-
-entity spawn_button_old(ecs *world, LayoutParentData canvas_data, LayoutParentData parent, ElementSpawnData element_data, SpawnTextData zext_data, SpawnButtonData button_data) {
-    int text_length = zext_data.text != NULL ? strlen(zext_data.text) : 0;
-    int2 size = (int2) { zext_data.font_size * text_length, zext_data.font_size };
-    element_data.size = (int2) {
-        size.x + zext_data.margins.x * 2,
-        size.y + zext_data.margins.y * 2
-    };
-    zox_instance(ui_prefab_for(world, element_data.prefab, parent.e));     // its 3D twin under a 3D parent
-    zox_name("button");
-    zox_set(e, FillColor, { button_data.fill });
-    zox_set(e, ElementFillColor, { button_data.fill });
-    zox_set(e, OutlineColor, { button_data.outline });
-    zox_set(e, ElementOutlineColor, { button_data.outline });
-    set_element_spawn_data(world, e, canvas_data, parent, element_data);
-    ui_layer3_set(world, e, parent.e);
-    entity text = spawn_text(world, button_data.prefab_text, e, int2_zero, float2_half, zext_data.font_size, zext_data.alignment, zext_data.margins, zext_data.text, zext_data.font_fill_color, zext_data.font_outline_color);
-    if (!ui_is3D(world, e)) {
-        zox_set(text, Layer, { element_data.layer + 1 });  // a 3D one's is its parent's + 1 (spawn_text)
-    }
-    return e;
-}

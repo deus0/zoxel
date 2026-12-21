@@ -1,19 +1,9 @@
-entity spawn_toggle(
-    ecs *world,
-    LayoutParentData canvas,
-    LayoutParentData parent,
-    ElementSpawnData element,
-    SpawnTextData text,
-    SpawnButtonData button,
-    byte value)
+// a button that toggles its ActiveState
+entity spawn_toggle(ecs* world, entity prefab, entity parent, const char* text, int2 position, int2 size, float2 anchor,
+    byte font_size, byte2 padding, color fill, color outline, color font_fill, color font_outline, byte value)
 {
-    entity e = spawn_button_old(
-        world,
-        canvas,
-        parent,
-        element,
-        text,
-        button);
+    const entity e = spawn_button(world, prefab, parent, text, position, size, anchor, zox_alignment_centre, font_size,
+        padding, fill, outline, font_fill, font_outline).x;
     // TODO: Toggle Prefab
     zox_add(e, Toggle);
     zox_setv(e, ActiveState, value);

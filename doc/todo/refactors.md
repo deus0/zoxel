@@ -248,10 +248,6 @@ it, an Update variant tag the update systems read as a [none] term)
 	- ChunkEntities (reverse of ChunkLink, could become links)
 
 
-**Remove old structs**
-	- LayoutParentData
-	- ElementSpawnData
-
 **Voxel Links Side Table**
 - VoxelNode reuses `ptr` for children or an OctreeLink (type 255), so every octree function must check the node type (`octree_children` helper)
 - Idea: move links out of the octree into a per chunk table keyed by position + depth, then `ptr` always means children and every octree function is generic

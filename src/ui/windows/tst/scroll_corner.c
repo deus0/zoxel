@@ -47,7 +47,7 @@ static byte zox_tst_scroll_corner_ready(ecs* world) {
         const int2 size = { 160, 112 };
         const entity3 window = spawn_window(world, prefab_window, prefab_body, "Corner", canvas,
             int2_zero, size, float2_half, 12, byte2_single(4), NULL);
-        view = spawn_window_list_view(world, canvas, window.z, int2_zero, data,
+        view = spawn_window_list_view(world, window.z, int2_zero, data,
             (int2) { 140, 112 }, size, 1, 10, zox_alignment_left, NULL).x;
         step++;
         return 0;

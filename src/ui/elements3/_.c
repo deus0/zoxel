@@ -3,7 +3,6 @@
 float zox_ui_scale3 = 0.05f;
 float zox_popup_scale = 0.05f;
 #include "com/_.c"
-#include "dat/_.c"
 #include "set/_.c"
 #include "fun/_.c"
 #include "pre/_.c"

@@ -1,10 +1,8 @@
 static entity zox_tst_scroll_mask_list(ecs* world, entity canvas, int y, const char* text, entity* rows) {
     const int2 size = { 128, 64 };
     const entity view = spawn_scrollview(world, canvas, (int2) { 0, y }, size, float2_half, 10, 2, 2, 0, 1);
-    const LayoutParentData root = { .e = canvas }, parent = { .e = view };
     SpawnListElement elements[] = { { .text = text }, { .text = "Short" } };
-    const entity list = spawn_list(world, root, parent,
-        (ElementSpawnData) { .prefab = prefab_list, .anchor = float2_half, .size = size },
+    const entity list = spawn_list(world, prefab_list, view, int2_zero, size, float2_half,
         (SpawnList) { .elements = elements, .count = 2, .visible_count = 2, .font_size = 12,
             .margins = { 4, 4 }, .button_padding = { 4, 4 } },
         zox_alignment_left, rows);

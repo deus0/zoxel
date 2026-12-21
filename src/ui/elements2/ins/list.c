@@ -9,38 +9,37 @@ static inline int2 calculate_header_size(
     };
 }
 
+// a list of rows (SpawnList), its rows' entities into elements if given
 // TODO: Set scrollbar visible/invisible based on list count
 // TODO: spawn list panel, and scrollbar as children of list entity
 entity spawn_list(
     ecs *world,
-    LayoutParentData canvas_data,
-    LayoutParentData parent_data,
-    ElementSpawnData element_data,
+    entity prefab,
+    entity parent,
+    int2 position,
+    int2 size,
+    float2 anchor,
     SpawnList list_data,
     byte alignment,
     entity* elements)
 {
     byte slider_handle_width = 16 * ui_scale;
-    zox_instance(ui_prefab_for(world, element_data.prefab, parent_data.e));     // its 3D twin under a 3D parent
+    zox_instance(ui_prefab_for(world, prefab, parent));     // its 3D twin under a 3D parent
     zox_name("list");
-    set_element_spawn_data(world, e, canvas_data, parent_data, element_data);
-    ui_layer3_set(world, e, parent_data.e);
+    zox_set_parent(world, e, parent);
+    ui_layer3_set(world, e, parent);
+    zox_setv(e, LayoutPosition, position);
+    zox_setv(e, LayoutSize, size);
+    zox_setv(e, Anchor, anchor);
     zox_setv(e, ListAlignment, alignment);
     zox_setv(e, ListVisible, list_data.visible_count);
     zox_setv(e, ListMargins, list_data.margins);
     zox_setv(e, ListPadding, list_data.padding);
     zox_setv(e, TextPadding, list_data.button_padding);
     // now spawn elements to fit our window
-    LayoutParentData child_parent_data = { .e = e };
     for (int i = 0; i < list_data.count; i++) {
-        byte visible = (i >= 0 && i < list_data.visible_count);
         SpawnListElement child_data = list_data.elements[i];
         const entity kind = child_data.disabled ? zox_id(ButtonDisabled) : zox_id(Button);    // its style
-        ElementSpawnData child_element_data = {
-            .prefab = prefab_button,
-            .anchor = float2_half,
-            .render_disabled = !visible,
-        };
         entity child = 0;
         if (child_data.type == list_element_type_button || child_data.type == list_element_type_input ||
             child_data.type == list_element_type_label) {
@@ -67,15 +66,12 @@ entity spawn_list(
             if (child_data.type == list_element_type_input) {
                 zox_add(child, TextInput);
                 zox_setv(child, ClickEvent, &on_click_input_field);
-                // it fits what's typed: sized to it, its font smaller past the list's width, or the screen's
-                //  (a long name ran off the screen)
-                const int list_width = element_data.size.x - list_data.margins.x * 2;
-                const int canvas_width = canvas_data.size.x * 3 / 4;
-                const int fit_width = list_width > 0 ? list_width : canvas_width;
+                // it fits what's typed: sized to it, its font smaller past the list's width (a long name ran off
+                //  the screen)
                 zox_add(button.y, TextFit);
                 zox_add(button.y, TextFitParent);
                 zox_setv(button.y, TextFitFontSize, list_data.font_size);
-                zox_setv(button.y, TextFitWidth, fit_width);
+                zox_setv(button.y, TextFitWidth, size.x - list_data.margins.x * 2);
             }
             if (child_data.save_path) {
                 FolderPath path = { };
@@ -89,30 +85,11 @@ entity spawn_list(
                 free(child_data.save_path);
             }
         } else if (child_data.type == list_element_type_slider) {
-            // zox_log("Spawning Slider %s v[%i]", child_data.text, visible);
-            child_element_data.prefab = prefab_slider;
-            child_element_data.size = (int2) {
-                element_data.size.x - list_data.margins.x * 2 - list_data.slider_padding,
-                list_data.slider_height
-            };
-            SpawnSliderData slider_data = (SpawnSliderData) {
-                .name = child_data.text,
-                .prefab_handle = prefab_handle,
-                .type = zox_slider_type_float,
-                .value = child_data.value,
-                .bounds = child_data.value_bounds,
-                .handle_width = slider_handle_width,
-            };
-            entity2 e2 = spawn_slider(
-                world,
-                canvas_data,
-                child_parent_data,
-                child_element_data,
-                slider_data,
-                style_fill(world, kind),
-                style_outline(world, kind),
-                list_data.font_size,
-                style_font(world, kind),
+            const int2 slider_size = { size.x - list_data.margins.x * 2 - list_data.slider_padding,
+                list_data.slider_height };
+            const entity2 e2 = spawn_slider(world, prefab_slider, prefab_handle, e, child_data.text, int2_zero,
+                slider_size, float2_half, child_data.value, child_data.value_bounds, slider_handle_width,
+                style_fill(world, kind), style_outline(world, kind), list_data.font_size, style_font(world, kind),
                 style_font_outline(world, kind));
             if (child_data.on_slide.value) {
                 zox_setv(e2.y, SlideEvent, child_data.on_slide.value);
@@ -124,31 +101,9 @@ entity spawn_list(
                 zox_setv(e2.y, ClickDisabled, 1);
             }
         } else if (child_data.type == list_element_type_toggle) {
-            // Why so many for a button...
-            child_element_data.prefab = prefab_button;
-            SpawnTextData child_text_data = {
-                .text = child_data.text,
-                .font_size = list_data.font_size,
-                .margins = list_data.button_padding,
-                .font_resolution = list_data.font_size,
-                .font_fill_color = style_font(world, kind),
-                .font_outline_color = style_font_outline(world, kind),
-                .font_thickness = button_font_thickness_fill,
-                .font_outline_thickness = button_font_thickness_outline,
-            };
-            SpawnButtonData child_button_data = {
-                .prefab_text = prefab_text,
-                .fill = style_fill(world, kind),
-                .outline = style_outline(world, kind),
-            };
-            entity toggle = spawn_toggle(
-                world,
-                canvas_data,
-                child_parent_data,
-                child_element_data,
-                child_text_data,
-                child_button_data,
-                child_data.value);
+            const entity toggle = spawn_toggle(world, prefab_button, e, child_data.text, int2_zero, int2_zero,
+                float2_half, list_data.font_size, list_data.button_padding, style_fill(world, kind),
+                style_outline(world, kind), style_font(world, kind), style_font_outline(world, kind), child_data.value);
             if (child_data.on_toggle.value) {
                 zox_setv(toggle, ToggleEvent, child_data.on_toggle.value);
             }

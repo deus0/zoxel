@@ -83,7 +83,7 @@ the same spawn functions as 2D ones, so a window's code is written once (2026-11
   put it a layer above its parent (`ui_layer3_set`). Twins are Elements too (selection, clicks, active states are
   every element's). Later modules add theirs on the exposed bases (`prefab_element3_twin`, `prefab_frame3_twin`):
   render textures, tooltips. Twinned: elements, frames, texts, labels (`prefab_label2t` too), icons, buttons,
-  headers, bodies, grids, lists, scrollbars, handles, sliders, close buttons. `spawn_button_old` (toggles) and
+  headers, bodies, grids, lists, scrollbars, handles, sliders, close buttons. `spawn_button` (toggles too) and
   `spawn_slider` swap too.
 - huds' 3D roots: `huds3_spawn_root` (huds/fun/huds3.c), a canvas3 ahead of the head, the canvas's child; the start
   label and the load ui spawn into it with their 2D code (no 3D-only copies left in huds: the options window, the realm

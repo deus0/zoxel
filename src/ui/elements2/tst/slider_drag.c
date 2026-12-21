@@ -25,11 +25,8 @@ static byte zox_tst_slider_drag_ready(ecs* world) {
             if (!canvas) {
                 return 0;
             }
-            const entity2 spawned = spawn_slider(world, (LayoutParentData) { .e = canvas }, (LayoutParentData) { .e = canvas },
-                (ElementSpawnData) { .prefab = prefab_slider, .anchor = float2_half, .size = { 184, 32 } },
-                (SpawnSliderData) { .name = "Fixture slider", .prefab_handle = prefab_handle,
-                    .value = 2, .bounds = bounds, .handle_width = 24 },
-                style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), 12, color_white, color_black);
+            const entity2 spawned = spawn_slider(world, prefab_slider, prefab_handle, canvas, "Fixture slider",
+                int2_zero, (int2) { 184, 32 }, float2_half, 2, bounds, 24, style_fill(world, zox_id(Button)), style_outline(world, zox_id(Button)), 12, color_white, color_black);
             slider = spawned.x;
             handle = spawned.y;
             zox_setv(handle, SlideEvent, zox_tst_slider_slid);

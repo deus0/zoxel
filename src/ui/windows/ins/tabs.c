@@ -232,7 +232,7 @@ entity2 spawn_window_tabs(
     entity views[tabs_count];
     for (byte t = 0; t < tabs_count; t++) {
         const int2 at = { 0, pages_size.y / 2 - scrollview_sizes[t].y / 2 };
-        views[t] = spawn_window_list_view(world, canvas, pages, at, lists[t], list_sizes[t],
+        views[t] = spawn_window_list_view(world, pages, at, lists[t], list_sizes[t],
             scrollview_sizes[t], scrollbars[t], window_list_bar_width, alignment, tab_spawned ? tab_spawned[t] : NULL).x;
     }
     const entity strip = spawn_window_tab_strip(world, window, body, size.x, strip_height, tabs_count, tab_names, views,

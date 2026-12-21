@@ -22,7 +22,7 @@ static byte zox_tst_scroll_overlap_ready(ecs* world) {
             for (int i = 0; i < 2; i++) {
                 const entity3 window = spawn_window(world, prefab_window, prefab_body, i ? "Front" : "Rear", canvas,
                     (int2) { i ? 48 : -48, 0 }, size, float2_half, 12, byte2_single(4), NULL);
-                const entity2 view = spawn_window_list_view(world, canvas, window.z, int2_zero, data,
+                const entity2 view = spawn_window_list_view(world, window.z, int2_zero, data,
                     (int2) { 172, 112 }, size, 1, 10, zox_alignment_centre, NULL);
                 windows[i] = window.x;
                 views[i] = view.x;

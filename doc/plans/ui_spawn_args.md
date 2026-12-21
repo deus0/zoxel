@@ -1,45 +1,38 @@
-# UI spawns by arguments, not structs (proposal, 2026-12-21)
+# UI spawns by arguments, not structs (approved, 2026-12-21)
 
 UI spawn functions take plain arguments (entity prefab, entity parent, int2 position, int2 size, float2 anchor,
-colours..), as `spawn_button`, `spawn_window` and `spawn_header` already do. The struct versions (`*_old`) and the
-spawn structs they pass go once nothing calls them. Lists (`SpawnList`, `SpawnListElement`, 96 uses) keep their
-structs for now: an array of elements needs some record, to think through later.
+colours..), as `spawn_button`, `spawn_window` and `spawn_header` do. Lists (`SpawnList`, `SpawnListElement`) keep
+their structs for their rows for now: an array of elements needs some record, to think through later.
 
-## Now
+## Done (2026-12-21)
 
-| Struct | Live uses | Taken by |
-|---|---|---|
-| LayoutParentData (e, position, size) | 44 | every *_old spawn below, the canvas only to raise a window (WindowToTop) |
-| ElementSpawnData (prefab, position, size, anchor, render_disabled, layer..) | 28 | the same |
-| SpawnTextData | 12 | spawn_button_old, spawn_toggle, spawn_header_old, list.c |
-| SpawnButtonData | 9 | spawn_button_old, spawn_toggle, list.c |
-| FrameTextureData, ElementSpawn | 6, 1 | element_spawn.c |
+1. close_button.c and toggle.c call `spawn_button`; `spawn_button_old` is gone. `spawn_close_button` dropped its
+   canvas and layer (every caller passed 0)
+2. `spawn_window_old`, `spawn_header_old` and `SpawnWindow2` are gone
+3. `spawn_toggle` takes `spawn_button`'s arguments and its value; `spawn_slider` takes its prefabs, name, value,
+   bounds and handle width (`SpawnSliderData` is gone); toggle_group, slider_drag, slider_track call them so
+4. `spawn_list` takes prefab, parent, position, size and anchor for its own element and keeps `SpawnList` for its
+   rows; `spawn_window_list_view` no longer takes the canvas
+5. `set_element_spawn_data`, LayoutParentData, ElementSpawnData, SpawnButtonData, FrameTextureData and ElementSpawn
+   are gone, and the unused structs built from them (SpawnButton, SpawnHeader, SpawnWindow, SpawnText, IconData,
+   SpawnIcon, FrameData, SpawnFrame, SpawnWindowUsers)
+6. Duplicates merged: `spawn_window_list_at` spawns its scrollview and list by `spawn_window_list_view`,
+   `calculate_grid_window_size` calls `calculate_grid_size`
 
-Callers of the struct functions:
-- `spawn_button_old`: toggle.c, close_button.c
-- `spawn_header_old`: window.c (spawn_window_old)
-- `spawn_window_old`: none
-- `set_element_spawn_data` (marked OBSOLETE): button.c, list.c, header.c, window.c
-- `spawn_toggle` (structs): list.c, tst toggle_group
-- `spawn_slider` (structs): list.c, tst slider_drag, slider_track
-- `spawn_list` (structs): windows/ins/list.c twice, tsts list_layout, scroll_mask, virtual_list, hidden_row
+What the struct spawns did that the plain ones don't: `set_element_spawn_data` set a fragmenting parent, a Layer
+from the struct (0 for every caller) and `WindowToTop` on the canvas when it was the parent (only tests spawned a
+list straight on a canvas). The list keeps its fragmenting parent. An input row's text fit fell back to a canvas
+width no caller passed (always 0), so it fits the list's width alone, as before.
 
-## Steps
+## Left
 
-1. close_button.c and toggle.c call `spawn_button`; `spawn_button_old` goes
-2. `spawn_window_old` and `spawn_header_old` go (no callers once 1 is done)
-3. `spawn_toggle` and `spawn_slider` take arguments (prefab, parent, text, position, size, anchor, colours, value);
-   their tests updated
-4. `spawn_list` takes arguments for its own element (prefab, parent, position, size, anchor) and keeps `SpawnList`
-   for its rows
-5. `set_element_spawn_data`, LayoutParentData, ElementSpawnData, SpawnButtonData, FrameTextureData, ElementSpawn
-   go; SpawnTextData stays while lists use it
-6. `render_disabled` in the spawn structs becomes the Invisible tag added at spawn (doc/todo/refactors.md, In progress)
-
-Each step its own commit, tested by the ui tests it touches (toggle_group, slider_drag, slider_track, list_layout,
-scroll_mask, virtual_list, hidden_row) and a menu play test.
-
-## Also
-
-Spawn structs in elements3, texts and glyphs with no use past their typedef: ParentData, Canvas3DData, PrefabData,
-SpawnDataPopup3, SpawnText, SpawnDataElement3, SpawnDataElementbar3D, SpawnGlyph. Removed only if the user says.
+- `render_disabled` becomes the Invisible tag added at spawn (doc/todo/refactors.md). No spawn struct carries it now:
+  the list's rows set `render_disabled` in an ElementSpawnData nothing read, and `spawn_header_old` set Invisible
+  from it; both are gone with the structs
+- Now unused, kept for the user to decide: SpawnTextData, SpawnHeaderData, SpawnWindowData, SpawnWindowUsersData
+  (with `calculate_grid_window_size`), the `zox_slider_type_*` defines, and the font thickness settings the struct
+  spawns carried (`button_font_thickness_fill`, `button_font_thickness_outline`, `close_button_font_thickness`,
+  `close_button_fonto_thickness`, `header_font_thickness`; text spawns never read them)
+- Spawn structs in elements3, texts and glyphs with no use past their typedef: ParentData, Canvas3DData,
+  PrefabData, SpawnDataPopup3, SpawnDataElement3, SpawnDataElementbar3D, SpawnGlyph (in a comment). Removed only if
+  the user says

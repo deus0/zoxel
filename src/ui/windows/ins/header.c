@@ -53,76 +53,7 @@ entity spawn_header(
         zox_setv(text_e, TextFitWidth, size.x);
     }
     if (is_close_button) {
-        // Just do spawn_button
-        spawn_close_button(
-            world,
-            e,
-            0,
-            font_size,
-            padding.y,
-            0,
-            (ClickEvent) {
-                close_event
-            });
-    }
-    return e;
-}
-
-// OBSOLETE
-entity spawn_header_old(
-    ecs *world,
-    LayoutParentData canvas_data,
-    LayoutParentData parent,
-    ElementSpawnData element_data,
-    SpawnTextData zext,
-    SpawnHeaderData header,
-    ClickEvent on_click)
-{
-    zox_instance(element_data.prefab);
-    zox_name("header");
-    set_element_spawn_data(
-        world,
-        e,
-        canvas_data,
-        parent,
-        element_data);
-    zox_set_tag(e, Invisible, element_data.render_disabled);
-    zox_link(world, e, DraggedLink, parent.e);
-    // # Header Text # - Left Aligned
-    int string_length = strlen(zext.text);
-    int2 zext_position = (int2) {
-        ((zext.font_size * string_length) / 2) + zext.margins.x,
-        0
-    };
-    float2 zext_anchor = (float2) { 0, 0.5f };
-    if (!header.is_close_button) {
-        zext_anchor.x = 0.5f;
-        zext_position.x = 0;
-    }
-    entity text = spawn_text(
-        world,
-        prefab_text,
-        e,
-        zext_position,
-        zext_anchor,
-        zext.font_size,
-        zox_alignment_centre,
-        zext.margins,
-        zext.text,
-        zext.font_fill_color,
-        zext.font_outline_color);
-    zox_set_unique_name(text, "header_text");
-    // # Header Close Button #
-    if (header.is_close_button) {
-        entity close_button = spawn_close_button(
-            world,
-            e,
-            canvas_data.e,
-            zext.font_size,
-            zext.margins.y,
-            element_data.layer + 2,
-            on_click);
-        zox_set_parent_non_fragment(world, close_button, e);
+        spawn_close_button(world, e, font_size, padding.y, (ClickEvent) { close_event });
     }
     return e;
 }
