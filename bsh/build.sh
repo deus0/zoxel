@@ -192,6 +192,12 @@ up="$(realpath -m --relative-to="${bin_folder}" .)"
 
 # Set our compiler variables #
 compiler="$(get_compiler "$on_arc" "$arc" "$os")"
+# zox_ccache=1: objects compiled through ccache, shared between checkouts (worktrees) by their contents (the obj/
+#  cache is by file times, so a fresh checkout rebuilds every module); the obj/ key keeps the bare compiler
+compile_launcher=""
+if [[ ${zox_ccache:-0} == 1 ]] && command -v ccache > /dev/null; then
+    compile_launcher="ccache"
+fi
 
 if [[ "${os}" == "linux" ]]; then
     dflags+=" -Dzox_linux"

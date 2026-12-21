@@ -59,7 +59,7 @@ compile_object() {
     if object_needs_build "$source" "$object" "$dep"; then
         echo "+ Compiling [$source]"
         stage=$(mktemp -d "$folder/.build.XXXXXX")
-        if ! $compiler $flags -MMD -MP -MF "$stage/$name.d" -MT "$object" -c "$source" -o "$stage/$name.o"; then
+        if ! ${compile_launcher} $compiler $flags -MMD -MP -MF "$stage/$name.d" -MT "$object" -c "$source" -o "$stage/$name.o"; then
             rm -rf -- "$stage"
             return 1
         fi
