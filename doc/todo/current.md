@@ -78,7 +78,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       gpu_restore_android passed on the emulator: it only counts gpu links 10 frames after, on the menu. 1) restore
       smoke tests per material on desktop vulkan (no game: render_smoke's fixture, one material each): the time to
       the first drawn frame, the slowest frame while restoring, the screen after like the one before; 2) the cause
-      (restoring everything in one frame? the swapchain?) fixed; 3) gpu_restore_android on the phone
+      (restoring everything in one frame? the swapchain?) fixed; 3) gpu_restore_android on the phone. First lead (desktop vulkan, gpu_restore_game,
+      2026-12-21): the restore took ~8.6s to frames restored (4394 buffers, 170 textures, 173 programs) and left
+      1224 meshes drawing where 679 drew before: hidden or far meshes restored too
 
 ## 1. CI green
 
