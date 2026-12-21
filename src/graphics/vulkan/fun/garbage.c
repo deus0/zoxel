@@ -7,8 +7,11 @@ typedef struct {
     VkDeviceMemory memory;
     VkFramebuffer framebuffer;
     uint allocation;            // a slab slot
+    uint program;               // a program disposed while a frame recorded with it bound (programs.c)
     ulong serial;
 } vk_garbage_item;
+
+static inline void vulkan_program_destroy(uint id);
 
 vk_garbage_item* vk_garbage;
 int vk_garbage_count;
@@ -24,6 +27,9 @@ static inline byte vk_busy(ulong used) {
 }
 
 void vulkan_destroy(vk_garbage_item item) {
+    if (item.program) {
+        vulkan_program_destroy(item.program);
+    }
     vkDestroyFramebuffer(vk_device, item.framebuffer, NULL);
     vkDestroyImageView(vk_device, item.view, NULL);
     vkDestroyImage(vk_device, item.image, NULL);

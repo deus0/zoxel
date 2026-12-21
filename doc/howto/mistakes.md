@@ -108,6 +108,15 @@ UI suite exposed that a headless module has no rendered canvas. Before a commit/
 and every affected module/app/platform suite, then check the resulting CI run. If a test needs app rendering, mark it
 app-level rather than leaving it in the headless module suite. A pass in one context never replaces the other checks.
 
+## A gpu object destroyed while the frame recording uses it, 2026-12-21
+
+Leaving a game crashed the Quest and the desktop on Vulkan: the realm's materials were disposed mid frame, and
+`zox_gpu_dispose_program` waited for the submitted frames but destroyed the pipelines the recording frame had bound,
+invalidating its command buffer. Buffers and images went through the garbage queue (`vulkan_garbage_add`), programs
+didn't. Anything a draw binds goes through it. The tests missed it: end_game_cleanup wasn't in the Vulkan suite,
+and the suite's tests run offscreen; a play tester's crash on one backend: run its flow on that backend
+(`bash bsh/tst.sh <test> --vulkan --release`, validation in the debug build names the object).
+
 ## A system reading another's output through its own query needs a merge between them, 2026-12-21
 
 `chunk_frustum_system` moved into `zoxp_cameras` to cull by this frame's camera (d61fb7999). It reads the camera

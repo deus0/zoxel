@@ -127,16 +127,12 @@ byte vulkan_link(vk_program* program, const vk_shader* stages[2]) {
     return program->modules[0] && program->modules[1];
 }
 
-static inline void zox_gpu_dispose_program(guint id) {
+// its pipelines, modules and layouts gone, once no frame reads them
+static inline void vulkan_program_destroy(uint id) {
     vk_program* program = vk_program_of(id);
     if (!program) {
         return;
     }
-    // rare (gpu restores): waits rather than keeping its pipelines until the frames reading them are done
-    const double wait_begin = get_time_ms();
-    vkDeviceWaitIdle(vk_device);
-    zox_gpu_waited("program disposed", wait_begin);
-    vk_serial_done = vk_serial_submitted;
     for (int i = 0; i < program->pipelines_count; i++) {
         vkDestroyPipeline(vk_device, program->pipelines[i].pipeline, NULL);
     }
@@ -161,6 +157,24 @@ static inline void zox_gpu_dispose_program(guint id) {
         vk_ctx->program_bound = 0;
     }
     zox_gpu_programs_live--;
+}
+
+static inline void zox_gpu_dispose_program(guint id) {
+    if (!vk_program_of(id)) {
+        return;
+    }
+    // a frame recording may have it bound (a realm's materials go as it ends): destroyed once that frame is done, its
+    //  command buffer was invalidated (a crash leaving a game, the Quest's and the desktop's)
+    if (vk_recording) {
+        vulkan_garbage_add((vk_garbage_item) { .program = id, .serial = vk_serial_recording() });
+        return;
+    }
+    // rare (gpu restores): waits rather than keeping its pipelines until the frames reading them are done
+    const double wait_begin = get_time_ms();
+    vkDeviceWaitIdle(vk_device);
+    zox_gpu_waited("program disposed", wait_begin);
+    vk_serial_done = vk_serial_submitted;
+    vulkan_program_destroy(id);
 }
 
 static inline void zox_dispose_material(guint value) {

@@ -99,6 +99,7 @@ if [[ $name == module_builds && -n $module_name ]]; then
 fi
 build=1
 gdb=0
+debugged=0         # this run under gdb (--gdb, not the registry's list run)
 stress=0
 keepsaves=0
 visible=0
@@ -397,7 +398,11 @@ run_game() {
         test_args+=(--fog 0.025 --nohud --nouis)
         seconds=$(( timeout_seconds > 600 ? timeout_seconds : 600 ))
     fi
-    if [[ ${gdb} == "1" ]]; then
+    # the test alone: the registry's list run under gdb exited 1 (gdb's code), --gdb never reached the test; global,
+    #  the result's check reads it
+    debugged=0
+    [[ ${gdb} == "1" && ${tst} != list* ]] && debugged=1
+    if [[ ${debugged} == "1" ]]; then
         debugger=(gdb -q -batch -ex "handle SIGPIPE nostop" -ex run -ex bt --args)
     fi
     # exec, so $! is timeout's pid, and killing it takes the game down with it
@@ -577,15 +582,15 @@ run_tst() {
             grep -a "\[tst\] \[${partner}\]" "${partner_log}" | tail -n 1 | sed 's/^/    /'
         fi
     fi
-    if [[ ${gdb} == "1" ]]; then
+    if [[ ${debugged} == "1" ]]; then
         # gdb's exit code isn't the game's
         code=1
         grep -aq "received signal" "${log}" && code=139
     fi
     # a crash can still exit 0 (segfault handler, or gdb), only a logged pass counts
-    if [[ ${code} == "0" || ${gdb} == "1" ]] && ! grep -aq "\[tst\] \[${tst}\] PASSED" "${log}"; then
+    if [[ ${code} == "0" || ${debugged} == "1" ]] && ! grep -aq "\[tst\] \[${tst}\] PASSED" "${log}"; then
         [[ ${code} == "0" ]] && code=3
-    elif [[ ${gdb} == "1" ]]; then
+    elif [[ ${debugged} == "1" ]]; then
         code=0
     fi
     if grep -aq "received signal" "${log}"; then
