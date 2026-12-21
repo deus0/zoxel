@@ -75,10 +75,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       the bone moves and turns, its metres per pixel kept as its content shrinks; 2) xr/fun/wrist.c placing the pane
       through that path, not its own; 3) xr_wrist_stats out once both hold
 7. [ ] [android] black screen and a frozen phone on return from Home (the user's phone, 2026-12-21), while
-      gpu_restore_android passed on the emulator: it only counts gpu links 10 frames after, on the menu. 1) the
-      test checks what the user sees: in a game with terrain, the time from relaunch to the first drawn frame and
-      the slowest frame while restoring (lowest low), the screen after not black and like the one before; 2) run it
-      on the phone, find the cause (restoring everything in one frame? the swapchain?), fix
+      gpu_restore_android passed on the emulator: it only counts gpu links 10 frames after, on the menu. 1) restore
+      smoke tests per material on desktop vulkan (no game: render_smoke's fixture, one material each): the time to
+      the first drawn frame, the slowest frame while restoring, the screen after like the one before; 2) the cause
+      (restoring everything in one frame? the swapchain?) fixed; 3) gpu_restore_android on the phone
 
 ## 1. CI green
 
