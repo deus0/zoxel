@@ -5,6 +5,8 @@
 //      to only the parts under it, and posed (arms up, out, a stride, sitting...) they stay on them, no edge stretched
 //  - none have a bone of their own; their MaskOctree includes the hollow inside and guides fitting without weighting air
 //  - the shirt never follows a forearm or hand; its torso and sleeves use the body volumes they enclose
+//  - the shirt and shorts placed as the combine places them: their own models' voxels mapped to their slots, none of their
+//      colours where they have none; the shirt covers the chest's front where its own model has a front cell
 //  - logs the body from the front and the side, and a slice through each piece from above: S shirt, P shorts, B shoes, o skin
 //  - at every Block Res from 4 (bodies a voxel thick, the least clothes fit) to the max, a run each (zox_tst_set_sweep)
 //  - run: bash bsh/tst.sh clothes
@@ -122,6 +124,105 @@ static inline void zox_tst_clothes_part_types(ecs* world, entity slot, byte* typ
     }
 }
 
+// a piece's voxels placed into the body as the combine places them (chunks3's combine_vox_system): from its slot's
+//  position, its size placed (PartSize: x and z stretched by combine_across, its rows repeated or skipped to its height),
+//  each placed cell its own voxel's colour. Counts each cell: landed (its colour there), left out (air: beside a part it
+//  isn't joined to), under another piece, other (any other colour: skin over it), and extra (its colour where it has none)
+typedef struct {
+    int expected, landed, left_out, under, other, extra;
+} zox_tst_clothes_placing;
+
+static inline byte zox_tst_clothes_is_color(const ColorRGBs* colors, color_rgb c) {
+    for (int j = 0; j < colors->length; j++) {
+        if (color_rgb_equals(colors->value[j], c)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static inline zox_tst_clothes_placing zox_tst_clothes_placed(ecs* world, entity body, zox_tst_cloth cloth,
+    const zox_tst_cloth* clothes, int count)
+{
+    zox_tst_clothes_placing counts = { 0 };
+    const byte depth = zox_getv(body, NodeDepth), own_depth = zox_getv(cloth.model, NodeDepth);
+    const VoxelNode* voxels = zox_get(body, VoxelNode);
+    const ColorRGBs* body_colors = zox_get(body, ColorRGBs);
+    const VoxelNode* own_voxels = zox_get(cloth.model, VoxelNode);
+    const ColorRGBs* colors = zox_get(cloth.model, ColorRGBs);
+    const int3 own = zox_getv(cloth.model, ChunkSize);
+    const int3 origin = byte3_to_int3(zox_getv(cloth.slot, PartPosition));
+    const int3 placed = byte3_to_int3(zox_getv(cloth.slot, PartSize));
+    int3 p;
+    for (p.x = 0; p.x < placed.x; p.x++)
+    for (p.y = 0; p.y < placed.y; p.y++)
+    for (p.z = 0; p.z < placed.z; p.z++) {
+        const byte3 o = { combine_across(p.x, own.x, placed.x), p.y * own.y / placed.y, combine_across(p.z, own.z, placed.z) };
+        const byte v = getv_VoxelNode(own_voxels, own_depth, o);
+        const byte b = getv_VoxelNode(voxels, depth, int3_to_byte3(int3_add(origin, p)));
+        const color_rgb c = b ? body_colors->value[b - 1] : (color_rgb) { 0 };
+        if (!v) {
+            // its colours where it has none, unless another piece has them too
+            byte others = 0;
+            for (int i = 0; i < count && b; i++) {
+                others |= clothes[i].item != cloth.item && zox_valid(clothes[i].model) &&
+                    zox_tst_clothes_is_color(zox_get(clothes[i].model, ColorRGBs), c);
+            }
+            counts.extra += b && zox_tst_clothes_is_color(colors, c) && !others;
+            continue;
+        }
+        counts.expected++;
+        if (!b) {
+            counts.left_out++;
+        } else if (color_rgb_equals(c, colors->value[v - 1])) {
+            counts.landed++;
+        } else if (zox_tst_clothes_letter(world, c, clothes, count) != 'o') {
+            counts.under++;
+        } else {
+            counts.other++;
+        }
+    }
+    zox_log("[tst] [%s] own [%ix%ix%i] placed [%ix%ix%i]: [%i] voxels, landed [%i] left out [%i] under another [%i] other [%i] extra [%i]",
+        zox_get_name(cloth.item), own.x, own.y, own.z, placed.x, placed.y, placed.z, counts.expected, counts.landed,
+        counts.left_out, counts.under, counts.other, counts.extra);
+    return counts;
+}
+
+// a body cell beside another part's voxel (its bone not part's): where the combine leaves clothes out, a gap
+//  between parts that move apart (chunks3's combine_part_touches)
+static inline byte zox_tst_clothes_beside_other(const BoneNode* parts, byte depth, byte3 size, int3 p, byte part) {
+    for (byte d = 0; d < 6; d++) {
+        const int3 q = int3_add(p, get_direction_int3(d));
+        if (q.x < 0 || q.y < 0 || q.z < 0 || q.x >= size.x || q.y >= size.y || q.z >= size.z) {
+            continue;
+        }
+        const byte other = getv_BoneNode(parts, depth, int3_to_byte3(q));
+        if (other && other != part) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// a piece's front (+z) at a placed x and y, its own model placed there as above: its nearest placed cell, -1 a gap
+//  in its design (a neck cut, a hole in a pattern)
+static inline int zox_tst_clothes_front(ecs* world, zox_tst_cloth cloth, int x, int y) {
+    const VoxelNode* own_voxels = zox_get(cloth.model, VoxelNode);
+    const byte own_depth = zox_getv(cloth.model, NodeDepth);
+    const int3 own = zox_getv(cloth.model, ChunkSize);
+    const int3 placed = byte3_to_int3(zox_getv(cloth.slot, PartSize));
+    if (x < 0 || y < 0 || x >= placed.x || y >= placed.y) {
+        return -1;
+    }
+    for (int z = placed.z - 1; z >= 0; z--) {
+        const byte3 o = { combine_across(x, own.x, placed.x), y * own.y / placed.y, combine_across(z, own.z, placed.z) };
+        if (getv_VoxelNode(own_voxels, own_depth, o)) {
+            return z;
+        }
+    }
+    return -1;
+}
+
 int zox_tst_count_voxels(const VoxelNode* node);
 
 void zox_tst_clothes_check(ecs* world) {
@@ -221,19 +322,29 @@ void zox_tst_clothes_check(ecs* world) {
             zox_tst_check(shirt_voxels && !wrong_parts, "[%i] of [%i] voxels on [%s] follow a forearm or hand",
                 wrong_parts, shirt_voxels, zox_get_name(cloth.item));
             zox_tst_check(!weighted_air, "[%i] empty fitting cells became weighted body voxels", weighted_air);
-            if (is_shirt && !zox_has(cloth.item, RippedCloth)) {
+            if (is_shirt) {
+                // the shirt covers the chest's front: each column it has a front cell in (placed from its own model,
+                //  its design's gaps skipped), above the shorts' waist and below the neck cut, the body's nearest
+                //  voxel is that cell or in front of it (an arm, another layer), not the chest's behind it
                 int covered_front = 0, skin_holes = 0;
-                // above the shorts' waist, below the neck cut; another clothing layer may cover the front
                 for (int x = parent_position.x; x < parent_position.x + parent_size.x; x++)
                 for (int y = position.y + 2; y < position.y + size.y - 2; y++) {
+                    const int front = zox_tst_clothes_front(world, cloth, x - position.x, y - position.y);
+                    if (front < 0) {
+                        continue;
+                    }
+                    // left out beside another part (an arm): the gap the combine keeps between them
+                    const int3 shirt_front = { x, y, position.z + front };
+                    if (!getv_VoxelNode(voxels, depth, int3_to_byte3(shirt_front)) && zox_tst_clothes_beside_other(parts,
+                        depth, body_size, shirt_front, zox_getv(parent_slot, PartIndex))) {
+                        continue;
+                    }
+                    covered_front++;
                     for (int z = body_size.z - 1; z >= 0; z--) {
-                        const byte value = getv_VoxelNode(voxels, depth, (byte3) { x, y, z });
-                        if (!value) {
+                        if (!getv_VoxelNode(voxels, depth, (byte3) { x, y, z })) {
                             continue;
                         }
-                        covered_front++;
-                        // the chest's skin (an arm's in front of it, Block Res 6's shoulders dug into its sides, isn't)
-                        skin_holes += zox_tst_clothes_letter(world, body_colors->value[value - 1], clothes, count) == 'o' &&
+                        skin_holes += z < position.z + front &&
                             getv_BoneNode(parts, depth, (byte3) { x, y, z }) == zox_getv(parent_slot, PartIndex);
                         break;
                     }
@@ -241,6 +352,9 @@ void zox_tst_clothes_check(ecs* world) {
                 zox_tst_check(covered_front > parent_size.x && !skin_holes,
                     "the shirt's front shows [%i] skin holes in [%i] covered cells", skin_holes, covered_front);
             }
+            const zox_tst_clothes_placing placing = zox_tst_clothes_placed(world, body, cloth, clothes, count);
+            zox_tst_check(placing.landed && !placing.extra,
+                "[%s] placed [%i] voxels, [%i] extra of its colours", zox_get_name(cloth.item), placing.expected, placing.extra);
         }
     }
     zox_tst_check(shirts == 1 && shorts == 1 && shoes == 2, "wearing [%i] shirts [%i] shorts [%i] shoes, not 1 1 2", shirts, shorts, shoes);
