@@ -43,6 +43,10 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
   release when a v* tag is pushed
 - Codeberg: all the builds there (.forgejo/workflows/build.yml builds linux x64 vulkan and windows, copies the rest
   from github), see doc/engine/devops.md Todo
+- Fresh checkouts (worktrees) build fast (2026-12-21, zoxai's doc/BENCH.md "A fresh worktree's first build": 301s
+  to 35s once ext/ and lib/ were linked, SDL3 had been built from source each time): headers.sh runs twice in a
+  build after a scripted task's own call (10s each: skip it when nothing changed), and 1-3 generated units miss
+  ccache every build (~20s: a temp path or time in them?)
 
 ## Engine
 - Dynamic modules: hot swap games in the editor (a shared library it loads; flecs can't unregister components, a swap
