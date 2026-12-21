@@ -1,4 +1,4 @@
-# Chunk draws batched (proposal)
+# Chunk draws batched (step 1 done, steps 2-3 tried and not kept)
 
 Drawing grows with the chunk meshes on screen: far 24 walks 9700 meshes a frame, each binding its own vertex array,
 setting three uniforms and drawing on its own (`chunk_gpu_render_meshes`, lights3 sys/gpu_mesh.c). It's idle's cost
@@ -22,6 +22,9 @@ per-chunk queue system changed nothing (doc/engine/experiments.md): the frame is
    The plan was: A mesh's position, scale and fade written to a buffer each frame, read in the
    vertex shader by its draw's index (`gl_BaseInstance` / `gl_InstanceIndex` through the command's base instance),
    the camera's matrix set once. Still a draw a mesh: measures what the uniforms cost alone.
+Steps 2 and 3 were built and measured (branch trial-mesh-pools): ~2-3% for ~550 lines in the core draw path, so not
+kept: simpler code wins as the game changes (doc/engine/experiments.md).
+
 2. **A pool a terrain.** Its gpu meshes' vertices, lights, uvs and indices in shared buffers, a mesh a range in them
    (an allocator by size class; growing moves it to a bigger one). The compute meshing writes at its range's offset.
    One vertex array a pool.

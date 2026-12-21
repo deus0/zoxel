@@ -4,6 +4,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 **Contents:** [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 
 ## 2026-12-19
+- 2026-12-20 [perf] chunk draws batched (doc/plans/batched_draws.md): step 1, per draw data as vertex constants, ~5% at far 24 and Quest 73 to ~81fps; steps 2-3 (shared mesh pools, multi draw) ~2-3% for ~550 lines, not kept (branch trial-mesh-pools, doc/engine/experiments.md)
 - 2026-12-20 [zoxel] the start screen's cube smaller: its scale 1.0 to 1.4 (was 1.6 to 2.6), zoxel_start_cube_scales in gam/zoxel/set
 - 2026-12-20 [xr] the options window's size: 62% of an eye's width in the simulator, fine for now (doc/design/ui.md: half to 60%)
 - 2026-12-19 [xr] multiview in one pass with post processing on, gl and vulkan: the Quest matched on both (each eye alone against both in one pass, RMSE 0.004-0.018), gl's reference layer copied by glCopyImageSubData

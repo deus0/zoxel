@@ -41,6 +41,8 @@ grep -a 'XR\] fps' quest.log
 | standing | 72-75 | 3.6 ms | 5.7 ms | 3.4 ms | ~93 | 359 |
 | walking | 65-73 | 2.2-3.7 ms | 5.9-8.1 ms | 3.6-4.0 ms | ~95 | 360 |
 
+| chunk draws step 1 (8cc8a1276), standing | 79-83 | 3.1 ms | 5.3 ms | 3.1 ms | ~77 | 359 |
+
 The frame (sim + eyes, ~9.2 ms) is over 120 Hz's 8.3 ms, so most frames are late: sim is the larger part. Walking
 costs little at far 10. The debug test build (`--debug`, `-O0`) ran 0.5-20 fps (sim 40-2000 ms): never measure with it.
 Loading the world (menus to terrain) took ~40 s, 3-15 fps.

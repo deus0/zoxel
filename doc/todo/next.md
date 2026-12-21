@@ -56,12 +56,6 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
       (experiments.md). Fewer rounds: far first reveals planned as they'll show (done under the load screen only, as
       a reveal beside one not shown yet is a hole while it's in view). Undecided: may show far-edge gaps for frames
 
-## Chunk draws batched
-- [ ] idle's draws grow with chunks: far 24 walks 9700 chunk meshes a frame, each its own uniforms and draw (render
-      0.4ms held, 2.75ms cpu; camera_render3 0.7ms). Many chunks a draw (multi-draw indirect over shared buffers,
-      transforms and fades in a buffer): doc/plans/batched_draws.md. Step 1 done (~5% at far 24); steps 2-3 can win
-      at most ~18% idle, ~8% stream at far 24: later, after the post pass
-
 ## Post processing cost
 - [ ] far 8 idle by post setting (2026-12-20, one run each): all on 558fps, outlines off 796, bloom off 635, both off
       548, both off and no tonemap 556, --nopost 1001. Not additive: both off is slower than outlines off alone, so
