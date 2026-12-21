@@ -41,8 +41,13 @@ void module_dispose_xr(ecs *world, void *ctx) {
 // a headset's: near detail close, far terrain kept to what holds its frame rate (doc/design/vr.md)
 //  - npcs spawn as far out as the desktop's: spawned a chunk out only, the wild (population_base) held one or two,
 //    none seen out of towns (play test, tst xr_npc_defaults)
+//  - post processing off for now, the Quest's release lows 20fps (the Options' toggle still turns it on); fades kept,
+//    its near chunks closer
+//  - fewer npcs a chunk (rolls 1 to 2, the desktop's 1 to 3): the wild still has some (tst xr_npc_defaults)
 static inline void xr_lower_graphics_defaults(ecs* world) {
     xr_depth_defaults(world);
+    zox_disable_post_processing = 1;
+    character_spawn_rate_max = 3;
     terrain_lod_near = 2;
     terrain_lod_far = xr_terrain_far;
     render_distance_y = 2;

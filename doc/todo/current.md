@@ -11,8 +11,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       missing for a frame while nothing moves; seen by tst play_still and bsh/tools/blinks.sh, standing at far 16.
       No push till it's fixed
 3. [ ] [xr] Quest baseline playable: its slow frames 20fps in release (the perf tests were terrain alone, not the
-      game: perf_stream_game and an XR run instead). Its defaults: post processing off for now, fades on (its near
-      chunks are closer), fewer npcs spawned; then optimise till it holds
+      game: perf_stream_game and an XR run instead). Its defaults done (xr_lower_graphics_defaults): post processing
+      off for now, fades on (its near chunks are closer), fewer npcs (wild 7.8 to 5.9 round the player); next
+      optimise till it holds
 4. [ ] [rendering] chunk visibility, after the flicker fix (core change: measured first)
       - a tag on each mesh (Invisible is a byte now): the draw queries skip hidden meshes
       - set by better passing to children: a chunk's cull reaches its meshes
