@@ -9,6 +9,15 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   arriving cost the Quest 7 frames of ~40ms merges and observers, current.md 0's Quest baseline), measured and made
   cheaper; mass entity spawns in general (particles too?). Investigation first: what a body's spawn costs (its
   entities, components, observers), then the approach agreed
+  - 12-21 the Quest walk again, observers timed (tst/vr/profile/town_walk, observers.csv): lowest low 7fps. The town's
+    arrival (frames 4546-4551): flecs' observers 30-37ms a frame, yet zoxel's own observers add up to under 1ms
+    (net_voxel_generated_event 0.4-0.6, on_gravity_voxels 0.2, hierarchy_child_event 600 calls 0.07): the time is
+    flecs' event emission itself (378 observers matched on every add and remove, ~500-800 adds a frame), not a
+    callback. Next: count the observers each add is matched against (which match ChildOf, IsA, the body's tags),
+    fewer or narrower observers, or the npcs' adds spread over frames
+  - the same walk's slowest systems: combine_vox_system 88ms (frame 4549, 3 bodies) and 67ms (one), body_combine
+    5.6ms; skeleton_mesh_grid_system 63ms in one frame (4770): one body's fill over its 3ms budget, a body can't
+    be split by the budget (model_grids.md)
 
 - [inputs] one action layer with input maps by context (doc/plans/inputs.md, audit doc/engine/inputs.md); touches TriggerActionA/B/E (2026-12-19)
 - xr body calibration (later, doc/design/vr.md): a scene, a skeleton gizmo as tracked, the player's height logged

@@ -9,9 +9,11 @@
 //  - systems.csv: frame, system (systems.csv's id), begin_us, end_us (its first start and last end, the clock's
 //      microseconds: 0 without a span), ms (its longest thread's, or flecs' own time without a span), cpu_ms (every
 //      thread's), runs, rows (entities given), draws, indices (the gpu draws it recorded, their indices)
+//  - observers.csv: frame, observer (its name), ms, calls (an observer's time and calls that frame, 0.01ms or more)
 //  - names.csv: id, name, multi_threaded (written at the end)
 static FILE* zox_profile_export_frames = NULL;
 static FILE* zox_profile_export_systems = NULL;
+static FILE* zox_profile_export_observers = NULL;
 static char zox_profile_export_folder[512];
 
 // starts streaming into folder (made already)
@@ -22,13 +24,22 @@ byte zox_profile_export_begin(const char* folder) {
     zox_profile_export_frames = fopen(path, "w");
     snprintf(path, sizeof(path), "%s/systems.csv", folder);
     zox_profile_export_systems = fopen(path, "w");
-    if (!zox_profile_export_frames || !zox_profile_export_systems) {
+    snprintf(path, sizeof(path), "%s/observers.csv", folder);
+    zox_profile_export_observers = fopen(path, "w");
+    if (!zox_profile_export_frames || !zox_profile_export_systems || !zox_profile_export_observers) {
         zox_loge("[profile] can't write to [%s]", folder);
         return 0;
     }
     fprintf(zox_profile_export_frames, "frame,wall_ms,systems_ms,merges_ms,observers_ms,gpu_ms,commands,adds,removes,sets,deletes,tables,cpu_ms,memory_mb,entities,draws,indices,gpu_wait_ms,wait_where,outside_ms,gap_ms,gap_after,flecs_ms,syncs,rematch_ms\n");
     fprintf(zox_profile_export_systems, "frame,system,begin_us,end_us,ms,cpu_ms,runs,rows,draws,indices\n");
+    fprintf(zox_profile_export_observers, "frame,observer,ms,calls\n");
     return 1;
+}
+
+static inline void zox_profile_export_observer(int frame, const char* name, double ms, uint calls) {
+    if (zox_profile_export_observers && ms >= 0.01) {
+        fprintf(zox_profile_export_observers, "%i,%s,%.4f,%u\n", frame, name, ms, calls);
+    }
 }
 
 static inline void zox_profile_export_system(int frame, int system, ulong begin, ulong end, double ms, double cpu_ms, double runs, double rows, ulong draws, ulong indices) {

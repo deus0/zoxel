@@ -28,6 +28,8 @@ change. Any running game with its control pipe (`--control`, src/debug/ins/contr
 - systems.csv, a row a system a frame it ran: its start and end (us), ms (longest thread), cpu ms (every thread),
   runs, rows, draws and indices (the gpu draws recorded inside its span: a camera's render system running others
   counts theirs too); names.csv: each system's id, name and whether it's multi threaded
+- observers.csv, a row an observer a frame it took 0.01ms or more: its name, ms and calls; the summary lists each
+  slowest frame's slowest observers
 - the summary: `bash bsh/tools/profile_summary.sh tst/profile/<name> [frames shown, 10]` (bsh/tools/profile.c,
   built when it changes; bash and C only, no python or awk) writes summary.txt beside them: fps, the lowest low first (the
   slowest frame as fps: the hitch a player feels, a 1% low averages it away), median, 1% low; the average frame split; cores busy, memory, entities, draws and triangles; the gpu's average, median and

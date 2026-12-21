@@ -61,6 +61,7 @@ ZoxWorldTimes zox_tst_profile_world_last;
 double zox_tst_profile_observer_last[zox_observer_timings_max];
 double zox_tst_profile_observer_frame[zox_observer_timings_max];
 double zox_tst_profile_observer_worst[zox_observer_timings_max];
+uint zox_tst_profile_observer_calls_last[zox_observer_timings_max];
 ZoxObserverTiming zox_profile_observers_phase[zox_observer_timings_max];   // their totals when this phase began
 ZoxIdCount zox_profile_ids_phase[zox_id_counts_max];    // each id's moves, the world's and the id counters' totals then
 ZoxWorldTimes zox_profile_world_phase;
@@ -634,6 +635,9 @@ void zox_tst_profile_frame(ecs* world) {
         const double ms = total - zox_tst_profile_observer_last[i];
         zox_tst_profile_observer_last[i] = total;
         zox_tst_profile_observer_frame[i] = ms;
+        const uint calls = zox_observer_timings[i].calls;
+        zox_profile_export_observer(zox_tst_profile_frame_index, zox_observer_timings[i].name, ms, calls - zox_tst_profile_observer_calls_last[i]);
+        zox_tst_profile_observer_calls_last[i] = calls;
         if (zox_tst_profile_frame_index >= 2 && ms > zox_tst_profile_observer_worst[i]) {
             zox_tst_profile_observer_worst[i] = ms;
         }
@@ -912,7 +916,8 @@ void zox_profile_export_end(ecs* world) {
     }
     fclose(zox_profile_export_frames);
     fclose(zox_profile_export_systems);
-    zox_profile_export_frames = zox_profile_export_systems = NULL;
+    fclose(zox_profile_export_observers);
+    zox_profile_export_frames = zox_profile_export_systems = zox_profile_export_observers = NULL;
     zox_log("[profile] written [%s]", zox_profile_export_folder);
 }
 

@@ -134,7 +134,7 @@ profile_summary() {
     names=$(adb shell "run-as $pkg ls files/tst/profile" 2> /dev/null) || return 0
     for name in $names; do
         mkdir -p "$out/profile/$name"
-        for file in frames.csv systems.csv names.csv; do
+        for file in frames.csv systems.csv names.csv observers.csv; do
             adb exec-out "run-as $pkg cat files/tst/profile/$name/$file" > "$out/profile/$name/$file"
         done
         bash bsh/tools/profile_summary.sh "$out/profile/$name"

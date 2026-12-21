@@ -1,6 +1,7 @@
 // sums up a profile's raw data (the engine's src/_/profile/fun/export.c: frames.csv, systems.csv, names.csv in a
 //  folder): the frames (fps, median, 1% low, the gpu's time), the systems by average, the slowest frames whole
-//  (each system's start, length, threads' time, runs and rows: a timeline). Built and run by profile_summary.sh
+//  (each system's start, length, threads' time, runs and rows: a timeline, then its slowest observers from
+//  observers.csv when there). Built and run by profile_summary.sh
 //  usage: profile <folder> [slowest frames shown, 10]
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,6 +40,43 @@ static FILE* open_csv(const char* folder, const char* name) {
         exit(1);
     }
     return file;
+}
+
+typedef struct { int frame; char name[96]; double ms; long calls; } ObserverRow;
+static ObserverRow* observer_rows = NULL;
+static long observer_rows_count = 0;
+
+// observers.csv (newer profiles only): each observer's time a frame
+static void load_observers(const char* folder) {
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/observers.csv", folder);
+    FILE* file = fopen(path, "r");
+    if (!file) {
+        return;
+    }
+    char line[256];
+    long capacity = 0;
+    if (!fgets(line, sizeof(line), file)) {
+        fclose(file);
+        return;
+    }
+    while (fgets(line, sizeof(line), file)) {
+        ObserverRow r;
+        if (sscanf(line, "%d,%95[^,],%lf,%ld", &r.frame, r.name, &r.ms, &r.calls) != 4) {
+            continue;
+        }
+        if (observer_rows_count == capacity) {
+            capacity = capacity ? capacity * 2 : 4096;
+            observer_rows = realloc(observer_rows, capacity * sizeof(ObserverRow));
+        }
+        observer_rows[observer_rows_count++] = r;
+    }
+    fclose(file);
+}
+
+static int compare_observer_slowest(const void* a, const void* b) {
+    const double x = ((const ObserverRow*) a)->ms, y = ((const ObserverRow*) b)->ms;
+    return x < y ? 1 : x > y ? -1 : 0;
 }
 
 static const char* name_of(int id) {
@@ -241,6 +279,8 @@ int main(int argc, char** argv) {
         }
     }
     free(drawers);
+    load_observers(folder);
+    ObserverRow* frame_observers = malloc((observer_rows_count > 0 ? observer_rows_count : 1) * sizeof(ObserverRow));
     // the slowest frames whole
     int* slowest = malloc(frames_count * sizeof(int));
     for (int i = 0; i < frames_count; i++) {
@@ -279,6 +319,19 @@ int main(int argc, char** argv) {
                     (r->end - r->begin) / 1000.0, r->ms, r->cpu, r->runs, r->rows, name_of(r->system), multi[r->system] ? " (mt)" : "");
             } else {
                 printf("           -         -  %6.3f  %6.3f     -      -  %s (unspanned)\n", r->ms, r->cpu, name_of(r->system));
+            }
+        }
+        int observers = 0;
+        for (long i = 0; i < observer_rows_count; i++) {
+            if (observer_rows[i].frame == f->frame) {
+                frame_observers[observers++] = observer_rows[i];
+            }
+        }
+        if (observers) {
+            qsort(frame_observers, observers, sizeof(ObserverRow), compare_observer_slowest);
+            printf("    observers, the slowest:   ms   calls\n");
+            for (int i = 0; i < observers && i < 8; i++) {
+                printf("    %24s %6.3f  %6ld\n", frame_observers[i].name, frame_observers[i].ms, frame_observers[i].calls);
             }
         }
     }
