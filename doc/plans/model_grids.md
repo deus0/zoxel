@@ -91,3 +91,15 @@ The same cost as master, not less: the flattening wasn't the cost, the walk is. 
 (0.7ms a body at depth 7), parts are detailed (15k blocks for 28k placed cells: most blocks one cell), the cells'
 own work (gaps, parts, bounds) about 1ms, before the parts 0.4ms. Octree placing alone left the growth's mask reads
 cold (3.0ms); walked once into the sides, it's back to master's.
+
+Optimised the octree way (same hashes, depth 7, thread cpu, mean ms a body; growth split into its stages):
+- Hashlife (memoised macro-cells, many steps at once): doesn't fit. Each body's grid is its own (parts, covers and
+  entries differ cell by cell) so a memo rarely hits, and the growth is only about 11 steps, a cell a step
+- neighbours by walking up to the common ancestor and back down (or a cached leaf): nothing left to speed up. The
+  placing is one top-down walk (no walk from the root a cell), the growth reads the flat parts grid, a neighbour an
+  index step, cheaper than any tree step
+- skipping uniform nodes in the frontier: none get in. Air and set cells never join it, only open clothes cells
+  beside a grown one (about 20k tries a body over its steps)
+- done: the sides walk steps by index, not by int3 direction and bounds each (1.14 to 0.72); the growth 2.86 to 2.63
+- not faster, left out: a closed node's block marked as a box (inside ways by position, only its 6 faces checked
+  outside: 0.79, most blocks one cell); the touches' joined parts as a table made once (0.52 to 0.53)

@@ -154,18 +154,19 @@ static inline void combine_volume_node(const combine_volume* volume, const void*
     const int origin_y = parts->origins[volume->entry].y;
     const int y0 = int_max(0, origin_y + from.y), y1 = int_min(parts->size.y, origin_y + from.y + span);
     const byte open = volume->entry + 1;
+    const int3 size = parts->size;
+    // each way's cell index step (get_direction_int3's order)
+    const int steps[6] = { -size.y * size.z, size.y * size.z, -size.z, size.z, -1, 1 };
     int3 q;
     for (q.x = low[0]; q.x < high[0]; q.x++)
     for (q.y = y0; q.y < y1; q.y++)
     for (q.z = low[1]; q.z < high[1]; q.z++) {
+        const int at = (q.x * size.y + q.y) * size.z + q.z;
+        // the cells it's the neighbour of (each way d, the one before it), in the grid
+        const byte within[6] = { q.x < size.x - 1, q.x > 0, q.y < size.y - 1, q.y > 0, q.z < size.z - 1, q.z > 0 };
         for (byte d = 0; d < 6; d++) {
-            // the cell this one is the neighbour of, that way
-            const int3 p = int3_sub(q, get_direction_int3(d));
-            if (p.x < 0 || p.y < 0 || p.z < 0 || p.x >= parts->size.x || p.y >= parts->size.y || p.z >= parts->size.z) {
-                continue;
-            }
-            const int i = (p.x * parts->size.y + p.y) * parts->size.z + p.z;
-            if (parts->entries[i] == open && parts->cells[i] == combine_part_unset) {
+            const int i = at - steps[d];
+            if (within[d] && parts->entries[i] == open && parts->cells[i] == combine_part_unset) {
                 volume->sides[i] |= 1 << d;
             }
         }
@@ -221,11 +222,9 @@ static inline void combine_parts_sides(const combine_parts* parts, byte* sides, 
     }
 }
 
-// an open cell's part (i its index, sides its neighbours inside: combine_parts_sides): the most of its neighbours' that
-//  are set and covered (ties: the lower entry)
-static inline byte combine_part_neighbours(const combine_parts* parts, int i, byte sides) {
-    const int offsets[6] = { -parts->size.y * parts->size.z, parts->size.y * parts->size.z, -parts->size.z,
-        parts->size.z, -1, 1 };
+// an open cell's part (i its index, offsets each way's index step, sides its neighbours inside: combine_parts_sides):
+//  the most of its neighbours' that are set and covered (ties: the lower entry)
+static inline byte combine_part_neighbours(const combine_parts* parts, const int* offsets, int i, byte sides) {
     const byte* covers = parts->covers + (parts->entries[i] - 1) * 256;
     byte found[6];
     byte counts[6];
@@ -298,7 +297,7 @@ static inline void combine_parts_resolve(combine_parts* parts, byte* voxels, int
     combine_parts_sides(parts, sides, open, open_count);
     while (open_count) {
         for (int n = 0; n < open_count; n++) {
-            grown[n] = combine_part_neighbours(parts, open[n], sides[open[n]]);
+            grown[n] = combine_part_neighbours(parts, offsets, open[n], sides[open[n]]);
         }
         for (int n = 0; n < open_count; n++) {
             if (grown[n]) {
