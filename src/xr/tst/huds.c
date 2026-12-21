@@ -50,7 +50,9 @@ byte zox_tst_xr_actionbar_ready(ecs* world) {
     const float3 up = float4_rotate_float3(zox_getv(xr_camera, Rotation3D), float3_up);
     // under the view by its drop, and close once it's eased there (doc/design/vr.md)
     const byte below = float3_dot(float3_sub(at, head), up) < -actionbar3_drop * 0.9f;
-    zox_tst_xr_actionbar_close |= float3_distance(at, head) < actionbar3_distance * 1.2f;
+    // its offset ahead and below: 0.44m at 0.35 ahead, 0.27 down (it was ahead alone, nearly level)
+    const float offset = sqrtf(actionbar3_distance * actionbar3_distance + actionbar3_drop * actionbar3_drop);
+    zox_tst_xr_actionbar_close |= float3_distance(at, head) < offset * 1.2f;
     if (!zox_tst_xr_actionbar_started) {
         zox_tst_xr_actionbar_below = below;
         zox_tst_xr_actionbar_before = at;

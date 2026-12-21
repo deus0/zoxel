@@ -118,6 +118,11 @@ void part_builds_spawn(ecs* world, entity2 part, entity graph, byte depth, lint 
 void gear_builds_spawn(ecs* world, entity item, entity owner, const entity* blueprints, byte depth, lint seed,
     const float2* builds, byte count)
 {
+    // its realm owns each blueprint, as the first's (spawn_realm_blueprint_item): before any return, unowned they
+    //  outlived the game (tst end_game_cleanup)
+    for (byte i = 1; i < count; i++) {
+        zox_set_parent(world, blueprints[i], owner);
+    }
     const entity first = zox_valid(item) ? zox_get_link(world, item, ModelLink) : 0;
     const entity group = zox_valid(first) ? zox_get_parent(world, first) : 0;
     if (!zox_valid(group) || !count) {
@@ -125,7 +130,6 @@ void gear_builds_spawn(ecs* world, entity item, entity owner, const entity* blue
     }
     zox_set(group, BodyBuild, { builds[0] });
     for (byte i = 1; i < count; i++) {
-        zox_set_parent(world, blueprints[i], owner);    // its realm owns it, as the first's (spawn_realm_blueprint_item)
         const entity model = spawn_model_lods_generated(world, group, zox_get_name(group), 0, part_model_fill, depth,
             seed + i * 1209);
         model_graph_run(world, blueprints[i], model);

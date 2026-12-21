@@ -49,6 +49,7 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_set_game("end_game_cleanup");
     zox_tst_set_setup("end_game_cleanup", zox_tst_end_game_setup, 1);
     zox_tst_set_vulkan("end_game_cleanup");     // leaving crashed on vulkan alone: a program destroyed mid frame
+    zox_tst_set_args("end_game_cleanup", "--far 2 --window 320x180");  // counts, not looks: less land to stream and free
     zox_tst_set_setup("menu_flow", zox_tst_level_setup, 1);
     zox_tst_add("realm_name_input", zox_tst_realm_name_input_ready, zox_tst_realm_name_input_check, 60);
     zox_tst_huds_set_app("realm_name_input");

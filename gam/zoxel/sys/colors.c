@@ -136,11 +136,13 @@ void spawn_zoxel_theme(ecs* world) {
 // a realm's theme seed, from its seed
 #define realm_theme_seed(seed) ((seed) + 7919)
 
-// the new realm window shows its realm's look: a theme from the seed it shows (its Seed), restyled by a frame later
-//  (once made, as realm_colors_spawn_system's two steps); the main menu the game's own again
-entity realm_preview_theme_owner = 0;
-
+// the new realm window shows its realm's look: a theme from the seed it shows (its Seed), the window's child (gone
+//  with it), restyled by a frame later (once made, as realm_colors_spawn_system's two steps); the main menu the
+//  game's own again
 void realm_preview_restyle(ecs* world, entity owner) {
+    if (!zox_valid(owner)) {
+        return;
+    }
     restyle_from_theme(world, owner);
 }
 
@@ -149,13 +151,10 @@ void realm_preview_theme_event(iter* it) {
     zox_sys_begin();
     zox_sys_in(Seed);
     for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
         zox_sys_i(Seed, seed);
-        if (!zox_valid(realm_preview_theme_owner)) {
-            realm_preview_theme_owner = zox_new();
-            zox_set_unique_name(realm_preview_theme_owner, "realm_preview_theme");
-        }
-        spawn_color_theme(world, realm_preview_theme_owner, realm_theme_seed(seed->value));
-        delay_event(world, &realm_preview_restyle, realm_preview_theme_owner, 0.01);
+        spawn_color_theme(world, e, realm_theme_seed(seed->value));
+        delay_event(world, &realm_preview_restyle, e, 0.01);
     }
 }
 
