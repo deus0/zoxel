@@ -72,9 +72,7 @@ void gpu_restore_gpu_meshing(ecs* world) {
     // the commands held, a vox mesh's that emitted no faces (room zero) too; one not meshed yet makes its own
     zox_disposed_begin(disposed_gpu_commands, MeshCommandGPULink, command);
         if (!command->value.x) {
-            command->value = (guint2) {
-                zox_gpu_storage_buffer(sizeof(zox_gpu_mesh_command_reset), zox_gpu_mesh_command_reset),
-                zox_gpu_storage_buffer_read(sizeof(zox_gpu_mesh_count_reset), zox_gpu_mesh_count_reset) };
+            command->value = gpu_mesh_command_pair();
         }
     zox_disposed_end(disposed_gpu_commands);
     zox_disposed_begin(disposed_gpu_meshes, MeshFaceRoom, room);

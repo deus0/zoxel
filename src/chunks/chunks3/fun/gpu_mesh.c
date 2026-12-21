@@ -102,6 +102,12 @@ static const uint zox_gpu_mesh_command_reset[5] = { 0, 1, 0, 0, 0 };
 // the faces it wants, then those written (a mesh's count buffer, binding 8)
 static const uint zox_gpu_mesh_count_reset[2] = { 0, 0 };
 
+// a new mesh's command pair: the shader-written command buffer, and the count buffer read back
+static inline guint2 gpu_mesh_command_pair(void) {
+    return (guint2) { zox_gpu_storage_buffer(sizeof(zox_gpu_mesh_command_reset), zox_gpu_mesh_command_reset),
+        zox_gpu_storage_buffer_read(sizeof(zox_gpu_mesh_count_reset), zox_gpu_mesh_count_reset) };
+}
+
 #define zox_gpu_mesh_group_size 4   // invocations a group, per axis
 
 static const char* zox_gpu_mesh_source =

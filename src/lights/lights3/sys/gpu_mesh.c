@@ -393,9 +393,7 @@ void chunk_gpu_mesh_system(iter* it) {
         }
         zox_sys_budget_start(chunk_gpu_mesh);
         if (!command->value.x) {
-            command->value = (guint2) {
-                zox_gpu_storage_buffer(sizeof(zox_gpu_mesh_command_reset), zox_gpu_mesh_command_reset),
-                zox_gpu_storage_buffer_read(sizeof(zox_gpu_mesh_count_reset), zox_gpu_mesh_count_reset) };
+            command->value = gpu_mesh_command_pair();
         }
         GpuMesher mesher = chunk_gpu_mesher(program, grid_buffers, mesh->value, lights->value, uvs->value, command->value, room->value, fence->value);
         gpu_mesher_set_uvs(&mesher, tilemap_uvs);

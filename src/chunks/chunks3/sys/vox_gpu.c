@@ -159,8 +159,7 @@ byte vox_gpu_dispatch(const byte* grid, uint wanted, uint present, const ColorRG
     }
     // its count buffers made with its first mesh (terrain's gpu restore makes them again by its room)
     if (!command->x) {
-        *command = (guint2) { zox_gpu_storage_buffer(sizeof(zox_gpu_mesh_command_reset), zox_gpu_mesh_command_reset),
-            zox_gpu_storage_buffer_read(sizeof(zox_gpu_mesh_count_reset), zox_gpu_mesh_count_reset) };
+        *command = gpu_mesh_command_pair();
     }
     // the shared mesher, writing into this mesh's buffers, counting into its own
     GpuMesher mesher = *shared;
