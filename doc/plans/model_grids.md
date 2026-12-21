@@ -46,3 +46,33 @@ one where its neighbours agree, read through the mask octrees, not a grid of the
 (branch model-grids-combine, 7d109a9e3: 2.0 to 1.6ms) is held, not merged: its masks are the flattening to drop.
 Same voxels and bones out (hashed, as goal 4's), body_views, walk_views, skeleton_reach, clothes pass; the stages
 measured against goal 4's numbers.
+
+Done (branch model-grids-octree), same voxels and bones out (hashed against master: clothes at Block Res 4, 5 and 6,
+seed 666):
+- placing octree to octree: each part's VoxelNode walked into the body's grid with its clothes' MaskOctree alongside,
+  a closed node (or one at its read depth) placed as its block of cells; its palette's colours from one walk
+  (octree_values_in), not a walk each. No grid per part, no mask walk per air cell
+- the bone growth a cellular automaton: each open cell's neighbours inside its volume marked by walking its
+  MaskOctree once (its closed nodes' blocks), then synchronous steps, each trying only the cells beside one grown the
+  step before; no flattened masks
+- kept: the body's grid and its parts grid, built into the octrees once (octree_from_grid, 0.6ms each): parts
+  overlap (a later one writes over an earlier one, clothes over flesh) and the gaps between parts take voxels back out
+  after, cell by cell; written into the octree as placed, each cell would be a walk (2.4 times slower, goal 4's
+  numbers). The parts grid is what the touches and the growth read, a neighbour each
+- not done: a node grown as one where its neighbours agree. Same bones out needs the growth a cell a step (a part's
+  reach is its distance in cells, and ties go by neighbour counts); a block grown whole would reach further in a step
+
+Measured (PC, thread cpu time, interleaved minute games, depth 7, mean ms a body; max a whole body):
+
+| stage | master | octree placing | + automaton |
+|---|---|---|---|
+| read + place | 3.21 to 3.64 | 3.57 | 3.50 |
+| bone growth | 2.19 to 2.33 | 3.03 | 2.33 |
+| octree_from_grid | 0.74 to 0.83 | 0.93 | 0.65 |
+| bone write | 0.66 to 0.70 | 0.78 | 0.66 |
+| a whole body, max | 9.5 to 11.9 | 12.3 | 9.6 |
+
+The same cost as master, not less: the flattening wasn't the cost, the walk is. A part's walk costs as its fill did
+(0.7ms a body at depth 7), parts are detailed (15k blocks for 28k placed cells: most blocks one cell), the cells'
+own work (gaps, parts, bounds) about 1ms, before the parts 0.4ms. Octree placing alone left the growth's mask reads
+cold (3.0ms); walked once into the sides, it's back to master's.
