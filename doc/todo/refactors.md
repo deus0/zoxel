@@ -308,6 +308,26 @@ it, an Update variant tag the update systems read as a [none] term)
 
 ### Terrain and Chunks
 
+- Vox model chunks and terrain chunks do the same jobs two ways (a code read 2026-12-21; face counting and the gpu grid
+  fill are merged by doc/plans/model_grids.md). Most code first:
+	- cpu face visibility: build_colored.c's node pyramid walk (is_adjacent_all_solid, build_voxel_faces_*) vs
+	  build_grid.c's byte grid (voxel_grid_fill, voxel_grid_shows): colored onto a grid with per-cell sides (~150 lines)
+	- the meshing compute program owned twice (vox_gpu.c vox_gpu_mesher vs lights3/sys/gpu_mesh.c chunk_gpu_terrain),
+	  compiled twice, two dispose and restore pairs (~50)
+	- gpu restore resets vox meshes twice (gpu_restore_vox_gpu vs gpu_restore_gpu_meshing), correct only through the
+	  "no command, room 0" case in vox_gpu.c (~20, an ordering risk)
+	- buffer room vs gpu_mesher_grow; vox_gpu_count_system vs chunk_gpu_mesh_count_system (gpu_mesher_counted inlined);
+	  the count buffers' creation copied three times; the per mesh mesher setup; vox_gpu_budget_turn vs zox_sys_budget
+	  (~70 together)
+	- chunk_colors_build_system vs chunk_colors_gpu_system: palette, neighbours and locks, the see through child (~35)
+	- neighbour voxels and locks gathered three ways (build_grid.c, zox_octree_neighbor_locks, fetch_nearby_voxels)
+	- material and hides tables: vox_material_table vs get_block_materials, the hides loop three times (~20)
+	- the cpu mesh upload: mesh_update_characters3.c vs textured_upload.c (~20)
+	- arrays to mesh components, copied four times; the colored copies don't free the old arrays first (the leak
+	  build_textured.c:259 fixed: check)
+	- corner AO (ao27.c) vs smooth vertex light (build_smooth.c): the same corner rule, a consistency risk
+	- terrain only: capture_test_mesh_border vs capture_test_gpu_mesh_border; build_textured.c's solidity table that
+	  nothing reads, a copy of update_light_solidity
 - Flying's slowest frames now: new tables while streaming (16%), coloured chunk meshes (9%), tst perf_fly
 - Streaming spawns chunks from the terrain, not the chunks; lods still set in chunk systems (multithreaded)
 - No trigger system for lods: the stream systems update the neighbours of chunks that change (faces stay between

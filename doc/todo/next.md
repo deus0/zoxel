@@ -5,6 +5,10 @@ Bugs are in [bugs.md](bugs.md), refactors and optimizations in [refactors.md](re
 
 ## After the bug week (2026-12-15)
 First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and controllers as separate devices, settings perf tests.
+- character skeleton stress tests and their optimisation (2026-12-21): many bodies spawned at once (a town's npcs
+  arriving cost the Quest 7 frames of ~40ms merges and observers, current.md 0's Quest baseline), measured and made
+  cheaper; mass entity spawns in general (particles too?). Investigation first: what a body's spawn costs (its
+  entities, components, observers), then the approach agreed
 
 - [inputs] one action layer with input maps by context (doc/plans/inputs.md, audit doc/engine/inputs.md); touches TriggerActionA/B/E (2026-12-19)
 - xr body calibration (later, doc/design/vr.md): a scene, a skeleton gizmo as tracked, the player's height logged

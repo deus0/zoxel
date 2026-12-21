@@ -29,3 +29,11 @@ The same split for vox_lod_gpu_mesh_system and chunk_colors_gpu_system (its see 
 Once the fill is off the frame, the count costs the frame nothing. Counting in the shader (the readback and grow
 greedy meshing and hidden chunks already use, vox_gpu_count_system, chunk_gpu_mesh_count_system) only if the
 workers' time matters.
+
+## Goal 4: a body's combine off the frame
+The Quest walk after goal 1 (2026-12-21): its lowest low 8 fps, combine_vox_system 85ms in one frame (one body, one
+worker thread, the frame waiting at its sync), with a spawn burst (1012 commands, merges 20ms, observers 22ms).
+A body's combine doesn't hold its frame: done across frames (its parts read once, the work in steps or on a thread
+the frame doesn't wait for), the body shown once it's done (its old mesh, or none for a new one, till then). The
+known costs (doc/todo/current.md, the combine item): the bone resolve's flood, placing, the bone write.
+Measured: the Quest walk's lowest low and combine_vox_system's slowest frame, before and after.

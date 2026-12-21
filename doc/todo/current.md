@@ -19,6 +19,12 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         thread, memory, entities, draws and indices; bsh/tools/profile_summary.sh sums it up (fps, 1% low, systems
         by average, the 10 slowest frames whole). Next: tst/vr/perf.txt on the Quest, the town's middle to a house
         (goto town / goto house)
+      - 12-21 the walk after the body meshes' split (tst/vr/profile/town_walk): 80fps, lowest low 8fps (131ms, frame
+        2268): combine_vox_system 85.6ms (model_grids.md goal 4, in work). Its cause too, a town's arrival: frames
+        2264-2270 (7 frames) terrain_characters_spawn_system spawns the town's npcs (17 bodies: bones, equips, clothes,
+        body combines) with its chunks' vodes (225) and meshes (~400): ~750-1200 commands a frame, merges ~19ms and
+        observers ~20ms each of those frames (the walk's only frames over 20ms of both). Which observers and
+        components: a rerun with --ids. Fix to agree on (spread the npcs' spawn over frames, or cheaper observers)
 4. [ ] [rendering] chunk visibility, after the flicker fix (core change: measured first)
       - a tag on each mesh (Invisible is a byte now): the draw queries skip hidden meshes
       - set by better passing to children: a chunk's cull reaches its meshes
@@ -38,8 +44,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         one voxel thick, a side and a sleeve one wall: pose the character models (arms out from the torso) for those
       - the player's shirt isn't one of its builds' (a log in build_body_parts: no build model for it, a body of
         build 0.99 0.75 wore the average's, stretched): find why its vox has no build group (npc shirts do?)
-      - the pipeline cache's file (pipelines.cache beside settings.cfg): check a second Quest run reads it (the walk
-        profile's pipeline made waits near 0; its first run had 65ms over 13 frames)
+      - 12-21 the walk's lowest lows now (36 fps, 28ms): a gpu spike (frame fences 17ms in viewport_clear, the gpu's
+        frame 30ms), skeleton_mesh_gpu_system 12.6ms (a character's mesh), a 27ms frame outside the systems
       - valgrind can't run here (the system's libraries use AVX-512): time a system with temporary logs
 5. [ ] [rendering] ray (occlusion) culling of chunks, for fps: a check after the frustum's
       (doc/plans/occlusion_culling.md, its step 0 measures first)
@@ -52,7 +58,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres
         per pixel kept now) and hidden bars drew whole (3D meshes ignore scale); tst xr_wrist_stats checks both.
         Next: seen on the headset
-2. [ ] [xr] a start button next to the game menu button (the taskbar)
+2. [ ] [xr] start on the left controller's button (the menu button), a label naming it next to the game menu
+      button (the taskbar)
 3. [ ] [xr] the dialogue's size and place, checked on the headset (capped like the menus now)
 4. [ ] [blocks] placed terrain blocks fade in (doc/design/blocks.md; vox blocks do, tst furniture_place): shown
       first as a cube fading in, into the chunk's mesh once shown
@@ -88,6 +95,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       the links table rerun quiet and merged if it holds (doc/plans/octrees.md)
 10. [ ] [profile] the fps pass at far 8, 16 (the game's setting) and 24 against 11-20, each profiled
       (doc/howto/profiling.md)
+      - 12-21: idle at far 8 is pixel bound (1280x720 481 fps, 320x180 830, the baseline's 834): --nooutlines alone
+        770, --nobloom 611, yet outlines and bloom both off 526 and --nohdr 529 (a toggle's other path? unsettled).
+        Parked for the Quest's lowest lows; the outlines pass first when picked up
 9. [ ] [collections] tunk maps on quadtrees, a worktree trial, by node not by sample (doc/plans/tunk_quadtrees.md)
       measured for memory and speed, judged by memory (the nodes smaller); slow algorithms optimised after
 

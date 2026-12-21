@@ -68,3 +68,9 @@ physics barrier. A child whose world position comes from hierarchy needs a later
 main-thread group follows the camera merge. The [ordering check](../../src/_/flecs/tst/pipeline_syncs.c)
 and [stationary view test](../../gam/zoxel/tst/terrains/play_still.c) cover scheduling and visible output.
 See [thread safety](../engine/thread_safety.md) for shared buffers and octrees.
+
+## When to split a system into stages
+
+A long job split into stages (each a system with its own tag, a step a frame) costs table moves and complexity.
+Split only when it halves a big chunky system or better: if one stage would still hold most of the work, keep it
+whole and make that work cheaper instead. Profile the stages first (doc/howto/profiling.md).

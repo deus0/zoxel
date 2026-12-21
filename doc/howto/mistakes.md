@@ -9,6 +9,12 @@ playing), sort the systems by their total, then read the top ones' code and coun
 counter: entities visited, queued, ms). Isolate it to a module test if it needs one. History only once the profile
 names a system and its code doesn't explain the change.
 
+Again 2026-12-21: idle fps at far 8 down from 834 to 550 since 11-20, and I bisected 1063 commits first (a marginal
+verdict, 697 fps against a 700 cut) and then swept the history, before one profile. The fps fell in steps, so no one
+commit owns it. A slowdown between two commits: profile both on the same machine and load first,
+`bash bsh/tool.sh profile --bin <old build>` and the current, and compare their systems (doc/howto/profiling.md). A
+bisect needs a clean cut, not a noisy fps with a guessed threshold.
+
 ## Collections grow, they don't cap, 2026-12-19
 
 Goal 4's persistence collected entities into fixed arrays: 256 waiting for an ID, 16 gear slots on a body, 2 or 4

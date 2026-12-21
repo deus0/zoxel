@@ -2,8 +2,13 @@
 Finished work, newest first: what was done, the cause and the fix. Technical writeups are in [features/](../features/_.md).
 
 **Contents:** [12-21](#2026-12-21) · [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+- 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-21
+- 2026-12-21 [vulkan] walking hitches on the Quest (up to 1s): a program a cube compiled its pipeline from scratch on first draw, no cache; one VkPipelineCache now (22925a315), a walk's 1% low 50 to 74 fps, lowest frame 997 to 81ms (tst/vr/perf_walk.txt)
+- 2026-12-21 [zoxel] the start screen's cube drawn all game: never deleted, Block Res 6 noise (790k triangles) at the origin, twice in VR; gone as a game loads (1c355e28b), Quest town 6.3M to 3.4M triangles a frame, gpu 10.3 to 8.1ms, 85 to 89 fps
+- 2026-12-21 [tests] clothes_res6 and furniture_place_res5/6 copies: one test each swept over Block Res (zox_tst_set_sweep, --block-res; 55cd205a1)
+- 2026-12-21 [profile] draws and indices per system, gpu waits a frame, the lowest low first (3bc3f1752, 17f824ef4)
 - 2026-12-21 [rendering] chunk flicker (the house blinking out standing still): chunk_frustum_system read the camera's planes before their merge, a race; it runs on the main thread after the merge now (633766d01), tst play_still's holes 0 (was 9-52), pipeline_syncs checks the order, confirmed on the Quest
 - 2026-12-21 [vulkan] leaving a game crashed: a program disposed while the frame's commands used it; kept till its frame's done (e56ae33b1, tst vulkan_dispose_program)
 
