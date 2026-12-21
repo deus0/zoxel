@@ -56,6 +56,9 @@ static inline double zox_profile_cpu_ms() {
 }
 
 static inline double zox_profile_memory_mb() {
+#ifdef zox_windows
+    return 0;   // no /proc, no sysconf
+#else
     static FILE* statm = NULL;
     if (!statm) {
         statm = fopen("/proc/self/statm", "r");
@@ -70,6 +73,7 @@ static inline double zox_profile_memory_mb() {
         return 0;
     }
     return resident * (double) sysconf(_SC_PAGESIZE) / (1024.0 * 1024.0);
+#endif
 }
 
 static inline void zox_profile_export_frame(ecs* world, int frame, double wall_ms, double systems_ms, double merges_ms,
