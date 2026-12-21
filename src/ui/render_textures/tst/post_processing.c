@@ -12,6 +12,7 @@ guint zox_tst_pp_fbo = 0;
 guint zox_tst_pp_rbo = 0;
 uint zox_tst_pp_pass = 0;
 uint zox_tst_pp_ui_pass = 0;
+byte zox_tst_pp_settled = 0;
 const char* zox_tst_pp_files[3] = { "before.bmp", "after.bmp", "restored.bmp" };
 
 static entity zox_tst_pp_find_setting(ecs* world) {
@@ -101,9 +102,23 @@ byte zox_tst_post_processing_ready(ecs* world) {
         if (!zox_tst_pp_state(world, !zox_tst_pp_initial)) {
             return 0;
         }
+        // shot only after a pass drawn in the new path: the passes counted since the change may be the old path's
+        if (!zox_tst_pp_settled) {
+            zox_tst_pp_settled = 1;
+            zox_tst_pp_pass = zox_tst_camera_render_passes;
+            zox_tst_pp_ui_pass = zox_tst_ui_render_passes;
+            return 0;
+        }
     } else if (zox_tst_pp_stage == 4) {
         zox_tst_waiting = "the initial render path to restore";
         if (!zox_tst_pp_state(world, zox_tst_pp_initial)) {
+            return 0;
+        }
+        // shot only after a pass drawn in the new path: the passes counted since the change may be the old path's
+        if (!zox_tst_pp_settled) {
+            zox_tst_pp_settled = 1;
+            zox_tst_pp_pass = zox_tst_camera_render_passes;
+            zox_tst_pp_ui_pass = zox_tst_ui_render_passes;
             return 0;
         }
     } else if (zox_tst_pp_stage == 5) {
@@ -120,6 +135,7 @@ byte zox_tst_post_processing_ready(ecs* world) {
     }
     zox_tst_pp_stage++;
     zox_tst_pp_frames = 0;
+    zox_tst_pp_settled = 0;
     return 0;
 }
 
