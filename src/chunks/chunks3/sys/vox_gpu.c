@@ -47,7 +47,7 @@ static inline byte vox_gpu_budget_turn(uint* turn) {
 
 // a model's grids at depth into grid (gpu_mesh_grid_bytes(depth) each, zeroed): its voxels, then each cell's sides that
 //  hide a kind's faces (gpu_mesh_grid_fill, terrain's fill: the shader's lights grid), a skinned one's bones after them
-//  (the caller's); shape its drawn cells' corners and a bound on its faces (NULL none, gpu_mesh_shape), present its
+//  (the caller's); shape its drawn cells' corners and its faces (NULL none, gpu_mesh_shape), present its
 //  trees' bits. Its faces aren't counted here: the gpu counts them (vox_gpu_count_system). The cpu's alone (a body's
 //  on worker threads, bones/sys/skeleton_gpu.c), its trees locked by the caller
 //  - materials: vox_material_table's, kind the mesh's
@@ -95,14 +95,14 @@ static inline GpuMesher* vox_gpu_mesher() {
     return &zox_vox_gpu_mesher;
 }
 
-// a mesh's buffers grown to the faces its grid wants (GridFaces: read back when they didn't fit, 0 not known yet) with
-//  room to spare (gpu_mesh_room), at least a voxel's (vulkan can't bind empty buffers); weights a skinned mesh's, 0
-//  unskinned. 1 when they grew: their faces are gone
+// a mesh's buffers grown to the faces its grid wants (its fill's count, gpu_mesh_shape, or GridFaces read back when
+//  they didn't fit), no more: the count is its unmerged faces, all greedy can write; at least a voxel's (vulkan can't
+//  bind empty buffers); weights a skinned mesh's, 0 unskinned. 1 when they grew: their faces are gone
 static byte vox_gpu_room(GpuMesher* mesher, uint wanted, guint2 mesh, guint colors, guint weights, uint* room) {
     const uint faces = wanted > 6 ? wanted : 6;
     const byte grow = faces > *room;
     if (grow) {
-        *room = gpu_mesh_room(faces);
+        *room = faces;
         zox_gpu_storage_upload(mesh.x, (size_t) *room * 6 * sizeof(uint), NULL);
         zox_gpu_storage_upload(mesh.y, (size_t) *room * 4 * sizeof(float4), NULL);
         zox_gpu_storage_upload(colors, (size_t) *room * 4 * sizeof(uint), NULL);
@@ -201,7 +201,7 @@ static byte vox_gpu_mesh_tree(const VoxelNode* root, const VoxelNode** neighbors
     gpu_mesh_shape shape;
     vox_gpu_fill(grid, root, neighbors, materials, kind, depth, &present, &shape);
     vox_gpu_bounds(shape.extent, size, scale, node_depth, depth, bounds_out);
-    // its room at least the fill's bound on its faces, so it's dispatched once
+    // its room the fill's count (or more read back), so it's dispatched once
     wanted = wanted > shape.faces ? wanted : shape.faces;
     const byte dispatched = !vox_gpu_drawn(&shape) ? vox_gpu_dispatch_none : vox_gpu_dispatch(grid, wanted, present,
         palette, glows, materials, node_depth, depth, kind, size, scale, mesh, colors, room, NULL, command, fence);

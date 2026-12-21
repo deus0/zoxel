@@ -84,8 +84,8 @@ void skeleton_mesh_grid_system(iter* it) {
                 vox_gpu_fill(grid->value, zox_get(vox, VoxelNode), NULL, materials, zox_block_material_solid, depth,
                     &present, &shape);
                 drawn = vox_gpu_drawn(&shape);
-                // its first room the fill's bound on its faces, so it's dispatched once
-                wanted->value = shape.faces;
+                // its room the fill's count (or more read back), so it's dispatched once
+                wanted->value = wanted->value > shape.faces ? wanted->value : shape.faces;
                 if (drawn) {
                     skeleton_gpu_bones_grid(world, vox, skeleton_gpu_skinned(zox_get(skeleton, BoneLinks)), depth,
                         grid->value + cells * 2);
