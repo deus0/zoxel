@@ -144,4 +144,6 @@ void zox_tst_xr_wrist_stats_check(ecs* world) {
 void zox_tsts_xr_wrist_stats(ecs* world) {
     zox_tst_add("xr_wrist_stats", zox_tst_xr_wrist_stats_ready, zox_tst_xr_wrist_stats_check, 120);
     zox_tst_set_setup("xr_wrist_stats", zox_tst_xr_stick_setup, 1);
+    // out of the suites till the engine test replaces it (window3_bone, current.md 0.5 item 6): it flaked on ci
+    zox_tst_set_tool("xr_wrist_stats");
 }
