@@ -5,6 +5,92 @@
 #define vk_topology_lines 1
 #define vk_topology_points 2
 
+// every pipeline made through one cache: the driver keeps what it compiled (a program a cube, the same shaders, its
+//  pipeline made again from scratch took 100ms to 1s on the Quest: tst/vr/perf_walk.txt's hitches)
+//  - kept in a file between runs (zox_gpu_cache_file, once the saves module sets it): read in once it's known, written
+//    a few seconds after new pipelines (an app on a headset is killed, not closed) and as the device goes
+VkPipelineCache vk_pipeline_cache = VK_NULL_HANDLE;
+byte vk_pipeline_cache_read = 0;
+byte vk_pipeline_cache_dirty = 0;
+double vk_pipeline_cache_made = 0;
+#define vk_pipeline_cache_save_after 5000   // ms after its last new pipeline
+
+VkPipelineCache vulkan_pipeline_cache() {
+    if (!vk_pipeline_cache) {
+        const VkPipelineCacheCreateInfo info = { .sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO };
+        vulkan_check(vkCreatePipelineCache(vk_device, &info, NULL, &vk_pipeline_cache), "vkCreatePipelineCache");
+    }
+    return vk_pipeline_cache;
+}
+
+// the file's pipelines merged into the cache (a driver refuses another device's or version's: its header checked)
+static void vulkan_pipeline_cache_load() {
+    vk_pipeline_cache_read = 1;
+    FILE* file = fopen(zox_gpu_cache_file, "rb");
+    if (!file) {
+        return;
+    }
+    fseek(file, 0, SEEK_END);
+    const long size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    void* data = size > 0 ? malloc(size) : NULL;
+    const byte read = data && fread(data, 1, size, file) == (size_t) size;
+    fclose(file);
+    if (read) {
+        const VkPipelineCacheCreateInfo info = { .sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO,
+            .initialDataSize = size, .pInitialData = data };
+        VkPipelineCache loaded = VK_NULL_HANDLE;
+        if (vkCreatePipelineCache(vk_device, &info, NULL, &loaded) == VK_SUCCESS) {
+            const VkPipelineCache into = vulkan_pipeline_cache();
+            vkMergePipelineCaches(vk_device, into, 1, &loaded);
+            vkDestroyPipelineCache(vk_device, loaded, NULL);
+            zox_logv("+ vulkan pipelines read [%li] bytes [%s]", size, zox_gpu_cache_file);
+        }
+    }
+    free(data);
+}
+
+static void vulkan_pipeline_cache_save() {
+    vk_pipeline_cache_dirty = 0;
+    size_t size = 0;
+    if (!vk_pipeline_cache || !zox_gpu_cache_file[0] ||
+        vkGetPipelineCacheData(vk_device, vk_pipeline_cache, &size, NULL) != VK_SUCCESS || !size) {
+        return;
+    }
+    void* data = malloc(size);
+    FILE* file = vkGetPipelineCacheData(vk_device, vk_pipeline_cache, &size, data) == VK_SUCCESS ?
+        fopen(zox_gpu_cache_file, "wb") : NULL;
+    if (file) {
+        fwrite(data, 1, size, file);
+        fclose(file);
+    }
+    free(data);
+}
+
+// each frame (vulkan_frame_begin): the file read in once known, the cache written once quiet after new pipelines
+void vulkan_pipeline_cache_sync() {
+    if (!zox_gpu_cache_file[0]) {
+        return;
+    }
+    if (!vk_pipeline_cache_read) {
+        vulkan_pipeline_cache_load();
+    }
+    if (vk_pipeline_cache_dirty && get_time_ms() - vk_pipeline_cache_made > vk_pipeline_cache_save_after) {
+        vulkan_pipeline_cache_save();
+    }
+}
+
+void vulkan_dispose_pipeline_cache() {
+    if (vk_pipeline_cache_dirty) {
+        vulkan_pipeline_cache_save();
+    }
+    vk_pipeline_cache_read = 0;
+    if (vk_pipeline_cache) {
+        vkDestroyPipelineCache(vk_device, vk_pipeline_cache, NULL);
+        vk_pipeline_cache = VK_NULL_HANDLE;
+    }
+}
+
 VkPipeline vulkan_create_pipeline(const vk_program* program, const vk_pipeline_key* key) {
     const VkPipelineShaderStageCreateInfo stages[2] = {
         { .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .stage = VK_SHADER_STAGE_VERTEX_BIT,
@@ -102,8 +188,12 @@ VkPipeline vulkan_create_pipeline(const vk_program* program, const vk_pipeline_k
             key->target ? vk_pass_texture_begin[key->target - 1] : vk_pass_clear,
     };
     VkPipeline pipeline = VK_NULL_HANDLE;
-    vulkan_check(vkCreateGraphicsPipelines(vk_device, VK_NULL_HANDLE, 1, &info, NULL, &pipeline),
+    const double begin = get_time_ms();
+    vulkan_check(vkCreateGraphicsPipelines(vk_device, vulkan_pipeline_cache(), 1, &info, NULL, &pipeline),
         "vkCreateGraphicsPipelines");
+    zox_gpu_waited("pipeline made", begin);  // the driver's compile, in the frame's waits (the profile's)
+    vk_pipeline_cache_dirty = 1;
+    vk_pipeline_cache_made = get_time_ms();
     return pipeline;
 }
 

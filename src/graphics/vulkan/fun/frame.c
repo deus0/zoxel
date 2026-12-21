@@ -96,6 +96,8 @@ void vulkan_target_frame_if_texture() {
 }
 
 // opens the frame if it isn't, 0 if there's nothing to draw to (minimised, not made)
+void vulkan_pipeline_cache_sync();     // fun/draw.c
+
 byte vulkan_frame_begin() {
     if (vk_recording) {
         return 1;
@@ -103,6 +105,7 @@ byte vulkan_frame_begin() {
     if (!vk_device) {
         return 0;
     }
+    vulkan_pipeline_cache_sync();
     if (!vk_submitted) {
         vulkan_frame_wait();
         vulkan_timestamps_read(vk_frame, vk_submits_max);   // this frame in flight's last use, its fences waited

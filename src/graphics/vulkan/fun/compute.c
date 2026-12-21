@@ -80,7 +80,7 @@ guint zox_gpu_compute_program(const char* source) {
             .module = program->modules[0], .pName = "main" },
         .layout = program->layout,
     };
-    if (!program->modules[0] || !vulkan_check(vkCreateComputePipelines(vk_device, VK_NULL_HANDLE, 1, &info, NULL,
+    if (!program->modules[0] || !vulkan_check(vkCreateComputePipelines(vk_device, vulkan_pipeline_cache(), 1, &info, NULL,
         &program->compute_pipeline), "vkCreateComputePipelines"))
     {
         zox_gpu_dispose_program(id);

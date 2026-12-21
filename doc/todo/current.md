@@ -38,6 +38,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         one voxel thick, a side and a sleeve one wall: pose the character models (arms out from the torso) for those
       - the player's shirt isn't one of its builds' (a log in build_body_parts: no build model for it, a body of
         build 0.99 0.75 wore the average's, stretched): find why its vox has no build group (npc shirts do?)
+      - the pipeline cache's file (pipelines.cache beside settings.cfg): check a second Quest run reads it (the walk
+        profile's pipeline made waits near 0; its first run had 65ms over 13 frames)
       - valgrind can't run here (the system's libraries use AVX-512): time a system with temporary logs
 5. [ ] [rendering] ray (occlusion) culling of chunks, for fps: a check after the frustum's
       (doc/plans/occlusion_culling.md, its step 0 measures first)

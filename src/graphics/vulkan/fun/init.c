@@ -71,6 +71,7 @@ void vulkan_dispose() {
             vkDestroySwapchainKHR(vk_device, vk_swapchain, NULL);
         }
         vulkan_dispose_frames();
+        vulkan_dispose_pipeline_cache();
         vkDestroyDevice(vk_device, NULL);
         vk_device = VK_NULL_HANDLE;
     }
