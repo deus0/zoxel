@@ -54,7 +54,10 @@ static void zox_tst_zixel_grid_check(ecs* world) {
     free(pixels);
 }
 
+#include "lifecycle.c"
+
 void zox_tsts_zixel(void) {
+    zox_tst_add("zixel_tilemap_lifecycle", zixel_lifecycle_ready, zixel_lifecycle_check, 45);
     zox_tst_add("zixel_grid", zox_tst_zixel_grid_ready, zox_tst_zixel_grid_check, 30);
     zox_tst_set_setup("zixel_grid", zox_tst_zixel_grid_setup, 0);
 }

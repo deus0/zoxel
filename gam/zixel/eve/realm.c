@@ -1,0 +1,35 @@
+static void zixel_realm_generation_event(iter* it) {
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(GenerateRealm);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(GenerateRealm, generation);
+        if (generation->value == zox_generate_realm_start) {
+            spawn_zixel_blocks(world, e, zox_getv(e, Seed));
+        }
+    }
+}
+
+static void spawn_zixel_terrain(ecs* world, entity realm) {
+    const entity parent = spawn_chunk2_parent(world, realm);
+    const lint seed = zox_getv(realm, Seed);
+    for (int cy = -1; cy <= 0; cy++) {
+        for (int cx = -1; cx <= 0; cx++) {
+            byte tiles[chunk2_length * chunk2_length];
+            for (int x = 0; x < chunk2_length; x++) {
+                const int2 origin = chunk2_local_to_world((int2) { cx, cy }, (int2) { x, 0 });
+                const ulong column_seed = seed_of(seed, "tile column", origin.x);
+                const int height = (int) (column_seed % 9) - 4;
+                for (int y = 0; y < chunk2_length; y++) {
+                    const int depth = height - (origin.y + y);
+                    tiles[x + y * chunk2_length] = depth < 0 ? 0 :
+                        depth == 0 ? (height < -1 ? zixel_sand : zixel_grass) :
+                        depth <= 3 ? zixel_dirt : zixel_stone;
+                }
+            }
+            spawn_chunk2(world, parent, (int2) { cx, cy }, tiles);
+        }
+    }
+    zox_set_parent(world, spawn_grid2D(world), parent);
+}

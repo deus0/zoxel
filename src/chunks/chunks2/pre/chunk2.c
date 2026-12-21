@@ -1,18 +1,15 @@
-// TODO: Add quadtree data and chunk2 tag
-entity spawn_prefab_chunk2(ecs *world) {
-    const byte length = 32;
+static entity spawn_prefab_chunk2(ecs* world) {
     zox_prefab();
     zox_prefab_name("chunk2");
     zox_add(e, Chunk2);
-    zox_set(e, Chunk2Position, { int2_zero });
-    zox_set(e, Chunk2Size, { int2_single(length) });
-    zox_set(e, Chunk2Neighbors, { { 0, 0, 0, 0 } });
-    // allocations
-    zox_set(e, NodeDepth, { 0 });
-    zox_set(e, RenderDistance, { 0 });
-    zox_set(e, RenderDepth, { 0 });
-    // render_depth_uninitialized
-    // zox_set(e, RenderDistanceDirty, { 0 });
-    // zox_set(e, RenderDepthDirty, { 0 });
+    zox_setv(e, NodeDepth, chunk2_depth);
+    zox_add(e, TileNode);
+    return e;
+}
+
+static entity spawn_prefab_chunk2_parent(ecs* world) {
+    zox_prefab();
+    zox_prefab_name("chunk2_parent");
+    zox_add(e, Chunk2Parent);
     return e;
 }

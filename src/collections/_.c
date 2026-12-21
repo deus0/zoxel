@@ -19,6 +19,7 @@ zox_hashmap(int2_hashmap, entity, 0, int2, uint, get_int2_hash)
 zox_hashmap(int3_hashmap, entity, 0, int3, uint, get_int3_hash)
 
 #include "octrees/_.c"
+#include "quadtrees/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -27,6 +28,7 @@ void import_collections(ecs* world) {
     zox_module(collections);
     zox_add_module(strings);
     zox_add_module(octrees);
+    zox_add_module(quadtrees);
 #ifdef zox_tests
     zox_tsts_collections(world);
 #endif

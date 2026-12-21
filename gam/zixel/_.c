@@ -1,3 +1,4 @@
+#include "blocks/_.c"
 #include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"

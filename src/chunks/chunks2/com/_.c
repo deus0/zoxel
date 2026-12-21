@@ -1,12 +1,16 @@
 zox_tag(Chunk2);
+zox_tag(Chunk2Parent);
+zox_tag(Chunk2NeighborLink);
 zoxc_int2(Chunk2Position);
-zoxc_int2(Chunk2Size);
-#define chunk2_neighbors_length 4
-zoxc_array(Chunk2Neighbors, entity, chunk2_neighbors_length);
+
+// The chunk owns the root and all of its descendants. Leaves store BlockIndex values.
+typedef struct { void* ptr; byte value; } TileNode;
+zoxc_quadtree(TileNode, 0);
 
 void zox_components_chunks2(ecs* world) {
     zoxd_tag(Chunk2);
+    zoxd_tag(Chunk2Parent);
+    zoxd_nf_links(Chunk2NeighborLink);
     zoxd_int2(Chunk2Position);
-    zoxd_int2(Chunk2Size);
-    zoxd(Chunk2Neighbors);
+    zoxd_quadtree(TileNode);
 }

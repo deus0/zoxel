@@ -27,7 +27,5 @@ void game_state_terrain(ecs* world, entity game, byte state) {
             world,
             realm,
             terrain_seed);
-    } else if (zox_game_type == zox_game_mode_2D) {
-        spawn_grid2D(world);
     }
 }

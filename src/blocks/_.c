@@ -33,6 +33,7 @@ static inline byte block_model_depth() {
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#include "blocks2/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -42,6 +43,7 @@ void import_blocks(ecs* world) {
     zox_components_blocks(world);
     zox_systems_blocks(world);
     spawn_prefabs_blocks(world);
+    zox_add_module(blocks2);
 #ifdef zox_tests
     zox_tsts_blocks();
 #endif

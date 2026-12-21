@@ -1,7 +1,9 @@
 void game_state_weather(ecs* world, entity game, byte state) {
     entity skybox = zox_get_link(world, game, Skybox);
     if (!zox_valid(skybox)) {
-        zox_loge("Game has no skybox");
+        if (zox_game_type != zox_game_mode_2D) {
+            zox_loge("Game has no skybox");
+        }
         return;
     }
     if (state == zox_game_state_play_begin) {

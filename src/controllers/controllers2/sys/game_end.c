@@ -9,14 +9,7 @@ void player_game2_end_event(iter* it) {
         if (!(state->value == zox_player_state_main_menu)) {
             continue;
         }
-        // TODO: Do this in game not in player system
-        if (zox_valid(world_grid2D)) {
-            zox_delete(world_grid2D);
-        }
-        entity character = zox_get_link(world, e, CharacterLink);
-        zox_delete(character);
-        // character->value = 0;
-        // camera->value = 0;
-        // spawn_main_menu(world, e, game_name);
+        const entity character = zox_get_link(world, e, CharacterLink);
+        zox_delete_safe(character);
     }
 }
