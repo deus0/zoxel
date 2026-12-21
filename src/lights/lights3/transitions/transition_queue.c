@@ -9,12 +9,14 @@ static int chunk_transition_update_compare(const void* a, const void* b) {
 //    every terrain child looked up each frame, 7000 at a load, most of a loading frame), then sorted
 //  - only a group's owner queued: at a load most dirty chunks wait on a neighbour's group (900 owners of 6000 dirty)
 void chunk_mesh_queue_clear_system(iter* it) {
+    zox_sys_on_begin();
     zox_sys_begin();
     zox_sys_out(ChunkTransitionQueue);
     for (int i = 0; i < it->count; i++) {
         zox_sys_o(ChunkTransitionQueue, queue);
         queue->length = 0;
     }
+    zox_sys_on_end();
 } zoxd_system(chunk_mesh_queue_clear_system);
 
 void chunk_mesh_queue_add_system(iter* it) {
@@ -48,6 +50,7 @@ void chunk_mesh_queue_add_system(iter* it) {
 } zoxd_system(chunk_mesh_queue_add_system);
 
 void chunk_mesh_queue_system(iter* it) {
+    zox_sys_on_begin();
     zox_sys_begin();
     zox_sys_out(ChunkTransitionQueue);
     for (int i = 0; i < it->count; i++) {
@@ -56,4 +59,5 @@ void chunk_mesh_queue_system(iter* it) {
             qsort(queue->value, queue->length, sizeof(ChunkTransitionUpdate), chunk_transition_update_compare);
         }
     }
+    zox_sys_on_end();
 } zoxd_system(chunk_mesh_queue_system);
