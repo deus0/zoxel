@@ -47,6 +47,11 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - 12-21 the walk's lowest lows now (36 fps, 28ms): a gpu spike (frame fences 17ms in viewport_clear, the gpu's
         frame 30ms), skeleton_mesh_gpu_system 12.6ms (a character's mesh), a 27ms frame outside the systems
       - valgrind can't run here (the system's libraries use AVX-512): time a system with temporary logs
+      - 12-21 next: the combine on octrees, no flattened arrays (doc/plans/model_grids.md goal 5): flattening is much of
+        its cost (each part's walk into a grid 1-2ms at depth 7, the garment masks 0.5-1ms); placing octree to octree
+        (a part's closed node placed whole) and the bone growth a cellular automaton over the octree. Measured so far
+        (goal 4, PC depth 7 a body): place 3.5ms, bones 2.0 (1.6 as a flattened automaton, branch
+        model-grids-combine, held), octree 0.6, bone write 0.6, slowest 9.6; split in two stages, not worth it
 5. [ ] [rendering] ray (occlusion) culling of chunks, for fps: a check after the frustum's
       (doc/plans/occlusion_culling.md, its step 0 measures first)
       - step 0 done (tst occlusion_count): rays miss hidden chunks, gpu depth chosen
