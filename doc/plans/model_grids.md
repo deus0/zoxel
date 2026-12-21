@@ -37,3 +37,12 @@ A body's combine doesn't hold its frame: done across frames (its parts read once
 the frame doesn't wait for), the body shown once it's done (its old mesh, or none for a new one, till then). The
 known costs (doc/todo/current.md, the combine item): the bone resolve's flood, placing, the bone write.
 Measured: the Quest walk's lowest low and combine_vox_system's slowest frame, before and after.
+
+## Goal 5: the combine on octrees, no flattened arrays
+The user (2026-12-21): flattening costs much of the combine (each part's walk into a grid 1-2ms at depth 7, the
+garment masks 0.5-1ms), so the combine stays on octrees: placing octree to octree (a part's closed node placed as its
+whole block, stretched as placed) and the bone growth a cellular automaton over the octree (a node's cells grown as
+one where its neighbours agree, read through the mask octrees, not a grid of them). The flattened-mask automaton
+(branch model-grids-combine, 7d109a9e3: 2.0 to 1.6ms) is held, not merged: its masks are the flattening to drop.
+Same voxels and bones out (hashed, as goal 4's), body_views, walk_views, skeleton_reach, clothes pass; the stages
+measured against goal 4's numbers.
