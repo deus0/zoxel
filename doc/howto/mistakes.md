@@ -108,6 +108,14 @@ UI suite exposed that a headless module has no rendered canvas. Before a commit/
 and every affected module/app/platform suite, then check the resulting CI run. If a test needs app rendering, mark it
 app-level rather than leaving it in the headless module suite. A pass in one context never replaces the other checks.
 
+## Run lint_builds before every push, 2026-12-21
+
+`make run` broke twice in a day and nothing caught it: the profile's own systems used the `--timings` macros before
+their components were declared (only `make run` builds with `--timings`), and moving the scripts renamed a path inside
+a flecs patch's comment, so it no longer matched any `flecs.c` already patched. The test run skips `lint_builds`, so
+run it by hand before a push: `bash bsh/tst.sh lint_builds`. It checks `make run`'s flags (`--logs --timings`) and
+the flecs patches as well as each platform. A path rename never edits a patch's text: patches match code already applied.
+
 ## Reproduce the reported path before fixing or minimizing it, 2026-12-08
 
 A hand-spawned NPC passing `npc_leash` was treated as evidence that naturally spawned NPCs no longer got stuck, but the

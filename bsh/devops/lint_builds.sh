@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Compile and link each supported desktop target with the available toolchains.
+# Compile and link each supported desktop target with the available toolchains, and the host's make run build
+#   (--logs --timings: each system timed, macros the others leave out)
 cd "$(dirname "$0")/../.." || exit 2
 source bsh/devops/host.sh
 source bsh/devops/get-compiler.sh
@@ -21,6 +22,18 @@ check() {
 }
 mkdir -p tst
 rm -f tst/lint_build_status
+# make run's first step: every flecs patch applies, or is seen as applied (a patch's text edited, even a comment in it,
+#   no longer matches the flecs.c it was applied to)
+if [[ -f inc/flecs/flecs.c ]]; then
+    if bash bsh/devops/flecs_fix.sh > tst/lint_build_flecs.log 2>&1; then
+        echo "+ [flecs] patches applied"
+        echo "flecs 0" >> tst/lint_build_status
+    else
+        echo "!! [flecs] patches don't apply, tst/lint_build_flecs.log:"
+        grep -m 5 '!!' tst/lint_build_flecs.log
+        echo "flecs 1" >> tst/lint_build_status
+    fi
+fi
 if [[ ${host_os} == "windows" ]]; then
     check windows_opengl --windows --opengl
     check windows_vulkan --windows --vulkan
@@ -38,6 +51,9 @@ else
         fi
         check "linux_${arch}_headless" --linux "--${arch}" --headless
         check "linux_${arch}_opengl" --linux "--${arch}" --opengl
+        if [[ ${arch} == "${host_arch}" ]]; then
+            check "linux_${arch}_timings" --linux "--${arch}" --logs --timings
+        fi
         if printf '#include <vulkan/vulkan.h>\n#include <shaderc/shaderc.h>\n' | "${compiler}" -E -x c - > /dev/null 2>&1; then
             check "linux_${arch}_vulkan" --linux "--${arch}" --vulkan
         else

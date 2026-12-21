@@ -27,7 +27,9 @@ bash bsh/tst.sh all --vulkan-suite       # the tests on both backends (zox_tst_s
   and why a failure failed (its timeout or stall, else its first error, else how it was killed).
 - `bash bsh/tst.sh lint_builds` checks compilation and linking. On Windows it checks OpenGL and Vulkan.
   On Linux it checks headless, OpenGL, and Vulkan for each available Linux architecture, plus Windows
-  through MinGW when installed. The Linux runner reports when Vulkan headers are missing.
+  through MinGW when installed. The Linux runner reports when Vulkan headers are missing. It also checks `make run`'s
+  build (`--logs --timings`) and that the flecs patches apply, its first step. Run it before every push: the test
+  run skips it.
 - `bash bsh/build.sh zoxel --check --vulkan --out lint_local` uses the release defines with optimization
   and link-time optimization disabled. It links an executable without staging runtime files.
 - Tests run hidden (`--background`), silent, with software rendering, capped memory and a timeout.
