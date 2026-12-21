@@ -7,6 +7,18 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 1. [ ] [saves] lag and crashes since the saves work: loading a save stalls its frames (the Quest's GL build: sim
       150-570 ms a frame, 2 s at worst, 3 then 31 of 125 chunks after a minute, a tiny save: realm.txt and
       blocks.txt only); found on the desktop (--continue --profile on a copy of the save), fixed, then rechecked
+2. [ ] [rendering] chunk flicker, game breaking (Quest and PC): a chunk's mesh, even the house the player stands in,
+      missing for a frame while nothing moves; seen by tst play_still and bsh/tools/blinks.sh, standing at far 16.
+      No push till it's fixed
+3. [ ] [xr] Quest baseline playable: its slow frames 20fps in release (the perf tests were terrain alone, not the
+      game: perf_stream_game and an XR run instead). Its defaults: post processing off for now, fades on (its near
+      chunks are closer), fewer npcs spawned; then optimise till it holds
+4. [ ] [rendering] chunk visibility, after the flicker fix (core change: measured first)
+      - a tag on each mesh (Invisible is a byte now): the draw queries skip hidden meshes
+      - set by better passing to children: a chunk's cull reaches its meshes
+      - set by the spawn setters: a new or reused mesh takes its chunk's, never a stale copy
+5. [ ] [rendering] ray (occlusion) culling of chunks, for fps: a check after the frustum's
+      (doc/plans/occlusion_culling.md, its step 0 measures first)
 ## 1. CI green
 
 ## 2. XR wrap up
