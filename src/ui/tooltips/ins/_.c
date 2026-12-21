@@ -33,7 +33,7 @@ entity spawn_tooltip(
         style_font_outline(world, zox_id(Tooltip)));
     zox_name("tooltip");
     link_element_style(world, e, zox_id(Tooltip));
-    zox_setv(e, Invisible, 1);
+    zox_add(e, Invisible);
     zox_setv(e, OutlineThickness, 0);
     if (zox_valid(device)) {
         zox_set_link(world, e, DeviceLink, device);     // a 3D window's has none (shown under its selected ui)

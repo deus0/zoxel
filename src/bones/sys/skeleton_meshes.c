@@ -49,7 +49,7 @@ entity spawn_skeleton_mesh(
         prefab_skeleton_mesh);
     zox_set_unique_name(mesh, "skeleton_mesh");
     zox_setv(mesh, RenderDepth, depth);
-    zox_setv(mesh, Invisible, render_disabled);
+    zox_set_tag(mesh, Invisible, render_disabled);
     zox_set_parent_non_fragment(world, mesh, e);
     return mesh;
 }
@@ -207,7 +207,7 @@ void skeleton_meshes_system(iter* it) {
                 active,
                 preparing,
                 !is_voxels_updated,
-                zox_has(owner, Invisible) ? zox_getv(owner, Invisible) : 0,
+                zox_has(owner, Invisible),
                 dbg_log);
         } else if (preparing && is_skeleton_mesh_ready(world, preparing)) {
             swap_skeleton_mesh(world, e, active, preparing);

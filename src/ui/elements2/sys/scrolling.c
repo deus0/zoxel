@@ -27,7 +27,7 @@ void scrollbar_system(iter* it) {
         if (zox_has(scrollbar, HorizontalScrollbar)) {
             const int4 constraints = zox_getv(e, LayoutConstraints);
             const int travel = constraints.y - constraints.x;
-            if (travel > 0 && !zox_getv(e, Invisible)) {
+            if (travel > 0 && !zox_has(e, Invisible)) {
                 const float2 bounds = zox_getv(e, SlideBounds);
                 const float fraction = (position->value.x - constraints.x) / (float) travel;
                 const int offset = (int) roundf(bounds.x + fraction * (bounds.y - bounds.x));
@@ -40,7 +40,7 @@ void scrollbar_system(iter* it) {
         if (zox_has(list, ListFreeform)) {
             const int4 constraints = zox_getv(e, LayoutConstraints);
             const int travel = constraints.w - constraints.z;
-            if (travel > 0 && !zox_getv(e, Invisible)) {
+            if (travel > 0 && !zox_has(e, Invisible)) {
                 const float2 bounds = zox_getv(e, SlideBounds);
                 const float fraction = (constraints.w - position->value.y) / (float) travel;
                 const int offset = (int) roundf(bounds.x + fraction * (bounds.y - bounds.x));
@@ -149,7 +149,7 @@ void scrollview_wheel_system(iter* it) {
                 zox_sys_i_2(LayoutSize, size2);
                 const entity e2 = it2.entities[j];
                 // a hidden one (a window's other tabs, all in the same place: the wheel took a hidden tab's)
-                if (zox_has(e2, Invisible) && zox_getv(e2, Invisible)) {
+                if (zox_has(e2, Invisible)) {
                     continue;
                 }
                 if (zox_get_parent_by_id(world, e2, zox_id(Canvas)) != canvas) {
@@ -252,7 +252,7 @@ static inline void slide_handle_to_pointer(ecs* world, entity pointer, entity ba
     const entity player = zox_valid(device) ? zox_get_parent(world, device) : 0;
     const entity canvas3 = zox_get_link(world, pointer, CanvasLink);
     CanvasViewport viewport = { .size = zox_valid(canvas3) ? zox_getv(canvas3, LayoutSize) : int2_zero, .aspect_ratio = 1 };
-    if (!zox_valid(handle) || zox_getv(handle, Invisible) || !zox_valid(player) || (!zox_valid(canvas3) &&
+    if (!zox_valid(handle) || zox_has(handle, Invisible) || !zox_valid(player) || (!zox_valid(canvas3) &&
         !get_canvas_viewport(world, zox_get_parent_by_id(world, bar, zox_id(Canvas)), &viewport))) {
         return;
     }

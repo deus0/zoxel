@@ -1,7 +1,7 @@
 
 // List and tab visibility can change Invisible independently of whether the overlay is active.
 void set_icon_overlay_visible(ecs* world, entity overlay, byte shown) {
-    zox_setv(overlay, Invisible, !shown);
+    zox_set_tag(overlay, Invisible, !shown);
     zox_setv(overlay, Alpha, shown ? 1 : 0);
 }
 

@@ -18,7 +18,6 @@ void zox_systems_basics3(ecs* world) {
     zox_render3_system_parallel(
         0,
         chunk3_textured_render_system,
-        [in] core.Invisible,
         [in] transforms.TransformMatrix,
         [in] rendering.MeshGPULink,
         [in] rendering.UvsGPULink,
@@ -29,12 +28,12 @@ void zox_systems_basics3(ecs* world) {
         [none] !rendering.TransparentMesh,
         [none] !core.Disabled,
         // [none] !core.Initialize,
+        [none] !core.Invisible,
     );
     add_system_process_counter(world, zox_id(chunk3_textured_render_system));
     zox_render3_system(
         0,
         chunk3_fade_out_render_system,
-        [in] core.Invisible,
         [in] transforms.TransformMatrix,
         [in] rendering.MeshGPULink,
         [in] rendering.UvsGPULink,
@@ -45,6 +44,7 @@ void zox_systems_basics3(ecs* world) {
         [none] !rendering.GpuMesh,
         [none] !rendering.TransparentMesh,
         [none] core.Disabled,
+        [none] !core.Invisible,
     );
     // skybox, block damage overlay!
     //  - its MeshRenderCount 0 till its buffers are written (mesh_update_system), and again when a gpu restore lets them
@@ -68,7 +68,6 @@ void zox_systems_basics3(ecs* world) {
     zox_render3_system(
         2,
         chunk3_transparent_render_system,
-        [in] core.Invisible,
         [in] transforms.TransformMatrix,
         [in] rendering.MeshGPULink,
         [in] rendering.UvsGPULink,
@@ -78,6 +77,7 @@ void zox_systems_basics3(ecs* world) {
         [none] rendering.TransparentMesh,
         [none] !rendering.GpuMesh,
         [none] !core.Disabled,
+        [none] !core.Invisible,
     );
     // characters
     zox_render3_system(
@@ -87,11 +87,11 @@ void zox_systems_basics3(ecs* world) {
         [in] rendering.MeshGPULink,
         [in] rendering.ColorsGPULink,
         [in] transforms.TransformMatrix,
-        [in] core.Invisible,
         [none] rendering.VoxMesh,
         [none] !rendering.TransparentMesh,
         [none] !rendering3.SkeletonMesh,
         [none] !core.Initialize,
+        [none] !core.Invisible,
     );
     // see through colored meshes (a multi chunk model's shell): after the solid things, blended
     zox_render3_system(
@@ -101,10 +101,10 @@ void zox_systems_basics3(ecs* world) {
         [in] rendering.MeshGPULink,
         [in] rendering.ColorsGPULink,
         [in] transforms.TransformMatrix,
-        [in] core.Invisible,
         [none] rendering.VoxMesh,
         [none] rendering.TransparentMesh,
         [none] !core.Initialize,
+        [none] !core.Invisible,
     );
     // generating bone indexes here
     zox_render3_system(
@@ -114,10 +114,10 @@ void zox_systems_basics3(ecs* world) {
         [in] rendering.ColorsGPULink,
         [in] rendering3.BoneIndexGPULink,
         [in] transforms.TransformMatrix,
-        [in] core.Invisible,
         [none] rendering3.SkeletonMesh,
         [none] !core.Disabled,
         [none] !core.Initialize,
+        [none] !core.Invisible,
     );
     // see through skinned bodies (a ghost's): after the solid things, blended
     zox_render3_system(
@@ -127,10 +127,10 @@ void zox_systems_basics3(ecs* world) {
         [in] rendering.ColorsGPULink,
         [in] rendering3.BoneIndexGPULink,
         [in] transforms.TransformMatrix,
-        [in] core.Invisible,
         [none] rendering3.SkeletonMesh,
         [none] !core.Disabled,
         [none] !core.Initialize,
+        [none] !core.Invisible,
     );
     // unique textured meshes - Items
     // NOTE: These are materials themselves
@@ -144,13 +144,13 @@ void zox_systems_basics3(ecs* world) {
         [in] rendering.UvsGPULink,
         [in] rendering.ColorsGPULink,
         [in] rendering.MeshIndicies,
-        [in] core.Invisible,
         [in] rendering.MaterialGPULink,
         [in] rendering.TextureGPULink,
         [in] rendering3.MaterialTextured3D,
         [none] rendering3.TexturedMesh3,
         [none] !rendering.TransparentMesh,
         [none] !core.Initialize,
+        [none] !core.Invisible,
     );
     // see through ones (a block's textured cracks): after the solid things, blended
     zox_render3_system(
@@ -161,7 +161,6 @@ void zox_systems_basics3(ecs* world) {
         [in] rendering.UvsGPULink,
         [in] rendering.ColorsGPULink,
         [in] rendering.MeshIndicies,
-        [in] core.Invisible,
         [in] rendering.MaterialGPULink,
         [in] rendering.TextureGPULink,
         [in] rendering3.MaterialTextured3D,
@@ -169,18 +168,19 @@ void zox_systems_basics3(ecs* world) {
         [none] rendering3.TexturedMesh3,
         [none] rendering.TransparentMesh,
         [none] !core.Initialize,
+        [none] !core.Invisible,
     );
 #ifndef zox_disable_rendering_instances
     zox_render3_system(
         1,
         vox_instance_render_system,
         [in] transforms.TransformMatrix,
-        [in] core.Invisible,
         [in] rendering.Brightness,
         [in] rendering.BlockBrightness,
         [in] ?rendering.Alpha,
         [in] ?rendering.MeshFade,
-        [none] rendering.RendererInstance
+        [none] rendering.RendererInstance,
+        [none] !core.Invisible,
     );
 #endif
     // upload gpu

@@ -79,7 +79,7 @@ static inline void setup_character3(
     zox_setv(e, Position3D, position);
     zox_setv(e, Rotation3D, rotation);
     zox_setv(e, LastPosition3D, position);
-    zox_setv(e, Invisible, render_disabled);
+    zox_set_tag(e, Invisible, render_disabled);
     if (zox_valid(model)) {
         zox_set_link(world, e, ModelLink, model);
         zox_setv(e, RenderDepth, render_depth);

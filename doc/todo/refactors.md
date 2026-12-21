@@ -15,8 +15,16 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 
 ### In progress
 
-- Byte states to tags (doc/engine/states.md): Invisible, GenerateTunk, GenerateRegion, GenerateModel (a byte, its
-  systems never idle), ChunkLodDirty, the chunk dirty states as event tags; GenerateRealm later
+- Byte states to tags (doc/engine/states.md, Invisible done 2026-12-21); GenerateRealm later. Each left is a
+  multi-step machine, not one on/off, so a tag a step or a written order (as GenerateTexture):
+	- GenerateTunk (start, heights, .., towns, end; written by tunks, heights, mountains, biomes, vegetation,
+	  towns), GenerateRegion (start, dungeons, population, towns, end), GenerateModel (run, end, a bake step):
+	  ~60 sites, many tests waiting on the byte values
+	- ChunkLodDirty: generate, generating, spawn, toggle (1 to 4), read by value in transition.c, sides.c, lights
+	- RenderDepthDirty, RenderDistanceDirty, LightOctreeDirty, NpcSpawnZoneDirty, StreamDirty, StreamDirty2
+	  (`zoxc_state` trigger, active, end; ~155 sites): the `zoxc_dirty(T)` pair maps them (trigger to TDirty,
+	  active to TUpdate); watch readers treating any non-zero as busy and each reader's phase against the swap
+	- PlayerStateDirty, ActiveActionDirty, GenerateCharacter: state machines read by value, left as they are
 - The shared `Generate` state (a `zoxc_state` byte, deprecated: doc/engine/depreciated.md "Byte states") off its
   ~55 files: biomes, textures, characters, parts, quests, npcs, nodes, maps..: `Generate` itself becomes a generic
   tag (the user, 2026-12-21), used where it applies (the systems' queries also match the entity's kind, i.e. Biome),
@@ -208,8 +216,8 @@ profile each, systems and observers counted together):
 - a grid laid out again when its elements change (only at spawn now)
 - dead commented systems: find and remove the rest (5 removed 2026-11-21)
 
-- Invisible a tag (renamed from RenderDisabled 2026-12-06, still a byte: current.md 0 item 4), and one for not raycast or navigated to (DisableInteraction): it's a byte each
-  draw reads; a window's tabs (ui/windows/ins/tabs.c) hide theirs with it for now
+- A tag for not raycast or navigated to (Invisible a tag since 2026-12-21, done.md): a window's tabs
+  (ui/windows/ins/tabs.c) hide theirs with Invisible for now
 
 **Byte states to event tags** (the way: an event tag added and removed instead of a byte set, a system removing
 it, an Update variant tag the update systems read as a [none] term)

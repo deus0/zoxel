@@ -77,7 +77,7 @@ void hold_start_event(iter* it) {
         const entity bar = spawn_uic(world, prefab_element_frame, e, float2_centre, int2_zero,
             size, size, (color) { 64, 240, 220, 255 }, color_black);
         zox_name("hold_progress");
-        zox_setv(bar, Invisible, 1);
+        zox_add(bar, Invisible);
         zox_add(bar, HoldProgress);
         zox_setv(bar, BarLevel, 0);
         zox_setv(bar, Layer, (zox_has(e, Layer) ? zox_getv(e, Layer) : 0) + 1);

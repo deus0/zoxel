@@ -80,7 +80,7 @@ static entity navigation_step_canvas(ecs* world, entity current, entity window, 
 //  isn't, the list scrolls to it (scroll_list_to_child)
 static inline byte navigation_in_hidden(ecs* world, entity e, entity window) {
     for (entity p = e; zox_valid(p) && p != window; p = zox_get_parent(world, p)) {
-        if (zox_has(p, ListHidden) || (p != e && zox_has(p, Invisible) && zox_getv(p, Invisible))) {
+        if (zox_has(p, ListHidden) || (p != e && zox_has(p, Invisible))) {
             return 1;
         }
     }

@@ -41,8 +41,8 @@ static void update_horizontal_scrollbar(ecs* world, entity scrollview, entity li
     const int high = right + width / 2 - width;
     const int range = high - low;
     const byte disabled = hidden || !range || width <= 1;
-    zox_setv(bar, Invisible, disabled);
-    zox_setv(handle, Invisible, disabled);
+    zox_set_tag(bar, Invisible, disabled);
+    zox_set_tag(handle, Invisible, disabled);
     const int offset = range ? (has_offset ? int_max(low, int_min(high, zox_getv(list, ListScrollX))) : low) : 0;
     if (!has_offset || zox_getv(list, ListScrollX) != offset) {
         zox_setv(list, ListScrollX, offset);
@@ -99,8 +99,8 @@ static byte update_freeform_scrollbar(ecs* world, entity scrollview, entity list
     const int upper = horizontal ? high - viewport / 2 + margin : -viewport / 2 + margin - low;
     const int range = int_max(0, upper - lower);
     const byte disabled = hidden || !range || viewport <= 1;
-    zox_setv(bar, Invisible, disabled);
-    zox_setv(handle, Invisible, disabled);
+    zox_set_tag(bar, Invisible, disabled);
+    zox_set_tag(handle, Invisible, disabled);
     const byte has_offset = horizontal ? zox_has(list, ListScrollX) : zox_has(list, ListScrollY);
     int current = lower;
     if (has_offset) {
@@ -163,7 +163,7 @@ void list_render_dirty_system(iter* it) {
         zox_sys_i(ListVisible, visible);
         // a hidden scrollview hides its list (a window's tab not shown, ui/windows/ins/tabs.c)
         const entity scrollview = zox_get_link(world, e, ScrollviewLink);
-        const byte hidden = zox_valid(scrollview) && zox_has(scrollview, Invisible) && zox_getv(scrollview, Invisible);
+        const byte hidden = zox_valid(scrollview) && zox_has(scrollview, Invisible);
         const byte virtual = zox_has(e, VirtualList);
         entity children[layouts2_children_capacity + 1];
         const uint children_count = get_list_children_ordered(world, e, children, layouts2_children_capacity + virtual);
@@ -173,11 +173,11 @@ void list_render_dirty_system(iter* it) {
                 for (int b = 0; b < 2; b++) {
                     const entity bar = zox_get_child_by_id(world, scrollview, b ? zox_id(HorizontalScrollbar) : zox_id(Scrollbar));
                     const entity handle = zox_valid(bar) ? zox_get_child_by_id(world, bar, zox_id(ScrollbarHandle)) : 0;
-                    if (zox_valid(bar) && !zox_getv(bar, Invisible)) {
-                        zox_setv(bar, Invisible, 1);
+                    if (zox_valid(bar) && !zox_has(bar, Invisible)) {
+                        zox_add(bar, Invisible);
                     }
-                    if (zox_valid(handle) && !zox_getv(handle, Invisible)) {
-                        zox_setv(handle, Invisible, 1);
+                    if (zox_valid(handle) && !zox_has(handle, Invisible)) {
+                        zox_add(handle, Invisible);
                     }
                 }
                 // all of it shown, its Mask clips it (not rows by ListStart and ListVisible)

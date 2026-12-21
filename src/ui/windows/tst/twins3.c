@@ -13,7 +13,7 @@ static void zox_tst_twins3_count(ecs* world, entity e, float3 window) {
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity part = it.entities[i];
-            if (zox_has(part, Invisible) && zox_getv(part, Invisible)) {
+            if (zox_has(part, Invisible)) {
                 continue;   // not drawn (its tooltip, till shown), nor what's in it: as canvas3_render_system
             }
             if (zox_has(part, Element3) && zox_has(part, TransformMatrix)) {

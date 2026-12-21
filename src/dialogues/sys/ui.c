@@ -45,11 +45,7 @@ void dialogue_speech_system(iter* it) {
         resize_TextData(text_data, 0);
         zox_add(text_ui, Refresh);
         zox_setv(text_ui, AnimateTextBegin, zox_current_time);
-        set_children_by_id_byte(
-            world,
-            next_button,
-            zox_id(Invisible),
-            1);
+        set_children_render_disabled(world, next_button, 1);
         if (dbg_log) {
             zox_log("Dialogue Node [%s], Text UI [%s], Next Button [%s], Target Text [%s]",
                 zox_getn(node),

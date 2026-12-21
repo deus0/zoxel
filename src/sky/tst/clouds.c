@@ -186,7 +186,7 @@ static byte zox_tst_cloud_field_ready(ecs* world) {
         nohud = 1;  // the boot menu's title over the sky isn't a cloud
         const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
         if (zox_valid(game_view)) {
-            zox_setv(game_view, Invisible, 1);
+            zox_add(game_view, Invisible);
         }
         const float3 eye = float3_add(zox_tst_cf_centre, (float3) { 0, 1, 0 });
         const float3 target = float3_add(eye, (float3) { 0, clouds_height * zox_tst_cf_scale, clouds_height * zox_tst_cf_scale });

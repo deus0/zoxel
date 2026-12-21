@@ -128,7 +128,6 @@ void terrain_characters_spawn_system(iter* it) {
     zox_sys_in(NodeDepth);
     zox_sys_in(ChunkNeighbors);
     zox_sys_in(RenderDistance);
-    zox_sys_in(Invisible);
     zox_sys_in(ChunkPosition);
     zox_sys_in(Position3D);
     zox_sys_in(BlockScale);
@@ -141,7 +140,6 @@ void terrain_characters_spawn_system(iter* it) {
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkNeighbors, neighbors);
         zox_sys_i(RenderDistance, render_distance);
-        zox_sys_i(Invisible, render_disabled);
         zox_sys_i(ChunkPosition, chunk_position);
         zox_sys_i(Position3D, positionf);
         zox_sys_i(BlockScale, cscale);
@@ -208,7 +206,7 @@ void terrain_characters_spawn_system(iter* it) {
         npcs_spawned_this_frame += npcs_spawn_dungeon_monsters(world, e, realm, terrain,
             zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0,
             int3_scale(chunk_position->value, chunk_length), chunk_length, cscale->value, seed->value,
-            realm_characters, realm_characters_count, render_distance->value, render_disabled->value);
+            realm_characters, realm_characters_count, render_distance->value, zox_has(e, Invisible));
         if (weights_total <= 0) {
             zox_add(e, CharactersSpawned);
             continue;
@@ -256,7 +254,7 @@ void terrain_characters_spawn_system(iter* it) {
                 terrain,
                 npc_seed,
                 render_distance->value,
-                render_disabled->value,
+                zox_has(e, Invisible),
                 position,
                 rotation,
                 NULL);

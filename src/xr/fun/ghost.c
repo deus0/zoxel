@@ -18,7 +18,7 @@ void xr_ghosts_spawn(ecs* world) {
             const entity e = zox_ins(world, prefab_renderer_instance);
             zox_set_unique_name(e, "xr_ghost_hand");
             zox_setv(e, Alpha, 0);
-            zox_setv(e, Invisible, 1);
+            zox_add(e, Invisible);
             xr_ghosts[h][k] = e;
         }
     }
@@ -69,13 +69,13 @@ static void xr_ghost_place(ecs* world, entity e, entity item, entity vox, int3 s
     zox_getm(e, Alpha)->value = alpha;
     zox_getm(e, Brightness)->value = light.x;
     zox_getm(e, BlockBrightness)->value = light.y;
-    zox_getm(e, Invisible)->value = !zox_valid(mesh);
+    zox_set_tag(e, Invisible, !zox_valid(mesh));
 }
 
 static void xr_ghost_hide(ecs* world, byte hand) {
     for (byte k = 0; k < xr_ghost_parts; k++) {
         if (zox_valid(xr_ghosts[hand][k])) {
-            zox_getm(xr_ghosts[hand][k], Invisible)->value = 1;
+            zox_add(xr_ghosts[hand][k], Invisible);
         }
     }
 }

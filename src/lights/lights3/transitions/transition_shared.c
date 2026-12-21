@@ -51,6 +51,9 @@ static inline byte chunk_lod_changing(ecs* world, entity chunk, byte depth) {
 // shows only this mesh: enables it, disables its material's others, links it as the ActiveMesh. Border plans are
 // preparation-only: ordinary active-mesh rebuilds must read the neighbours' current depths, not a stale commit plan.
 static inline void chunk_mesh_show(ecs* world, entity material, entity target) {
+    const entity chunk = zox_get_parent(world, material);
+    // a mesh reused (an old lod's or a revision's) takes its chunk's Invisible now, never one it kept
+    zox_set_tag(target, Invisible, zox_valid(chunk) && zox_has(chunk, Invisible));
     const entity active = zox_get_link(world, material, ActiveMesh);
     byte changed = active != target || zox_has(target, Disabled);
     if (active != target) {
@@ -81,7 +84,6 @@ static inline void chunk_mesh_show(ecs* world, entity material, entity target) {
         }
     }
     if (changed) {
-        const entity chunk = zox_get_parent(world, material);
         if (zox_valid(chunk)) {
 #ifdef zox_tests
             zox_setv(target, TestMeshShownSettling, zox_chunk_lights_settling(world, chunk));

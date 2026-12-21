@@ -11,7 +11,7 @@
 // a scrollview shown or hidden: all of it, its list's elements as its scroll shows them (ListStart, ListVisible)
 static inline void window_tab_view_show(ecs* world, entity scrollview, byte shown) {
     set_children_render_disabled(world, scrollview, !shown);
-    zox_set(scrollview, Invisible, { !shown });    // its list hides with it (list_render_dirty_system)
+    zox_set_tag(scrollview, Invisible, !shown);    // its list hides with it (list_render_dirty_system)
     const entity list = zox_get_link(world, scrollview, ListUILink);
     // its scrollbar, shown with it if its list scrolls
     const entity scrollbar = zox_get_child_by_id(world, scrollview, zox_id(Scrollbar));
@@ -19,10 +19,10 @@ static inline void window_tab_view_show(ecs* world, entity scrollview, byte show
     const byte scrolls = zox_valid(list) && zox_has(list, ListVisible) &&
         (int) get_list_shown_count(world, list) > zox_getv(list, ListVisible);
     if (zox_valid(scrollbar)) {
-        zox_set(scrollbar, Invisible, { !shown || !scrolls });
+        zox_set_tag(scrollbar, Invisible, !shown || !scrolls);
     }
     if (zox_valid(handle)) {
-        zox_set(handle, Invisible, { !shown || !scrolls });
+        zox_set_tag(handle, Invisible, !shown || !scrolls);
     }
     if (!shown || !zox_valid(list) || !zox_has(list, ListStart) || !zox_has(list, ListVisible)) {
         return;
@@ -145,7 +145,7 @@ entity spawn_window_tab_strip(ecs* world, entity window, entity body, int width,
             zox_add(button.x, ActiveStateDirty);
             zox_set_link(world, window, ScrollviewLink, views[t]);
         } else {
-            zox_setv(views[t], Invisible, 1);
+            zox_add(views[t], Invisible);
         }
     }
     return strip;

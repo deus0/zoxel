@@ -84,7 +84,7 @@ static byte zox_tst_xr_gizmo_settled(ecs* world, byte s) {
     const byte menu = zox_valid(zox_get_link(world, zox_players[0], MenuStart)) ||
         zox_valid(zox_get_child_by_id(world, canvas, zox_id(MenuMain)));
     if (!menu ||
-        (zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, Alpha) > 0.01f)) {
+        (zox_valid(overlay) && !zox_has(overlay, Invisible) && zox_getv(overlay, Alpha) > 0.01f)) {
         return 0;
     }
     const float pinch = zox_getv(xr_controllers[xr_hand_right], XrFingers).y;

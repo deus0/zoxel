@@ -61,7 +61,7 @@ static inline entity zox_tst_ql_icon(ecs* world, entity e, entity quest) {
 
 static inline byte zox_tst_ql_overlay_shown(ecs* world, entity icon) {
     const entity overlay = zox_valid(icon) ? zox_get_child_by_id(world, icon, zox_id(IconOverlay)) : 0;
-    return zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, Alpha) > 0;
+    return zox_valid(overlay) && !zox_has(overlay, Invisible) && zox_getv(overlay, Alpha) > 0;
 }
 
 // tst: quest_log_tracked, opening the quest log, the tracked quest's icon shows it's tracked (its overlay on)
@@ -128,7 +128,7 @@ static byte zox_tst_quest_log_tracked_ready(ecs* world) {
     const entity done_tab = zox_tst_ql_tab(world, log, 1);
     const entity done = zox_valid(done_tab) ? zox_getv(done_tab, Target) : 0;
     const entity icon = zox_valid(done) ? zox_tst_ql_icon(world, done, zox_tst_qlt_quest) : 0;
-    if (!zox_valid(icon) || zox_has(icon, DataDirty) || zox_has(icon, DataUpdate) || zox_getv(done, Invisible) ||
+    if (!zox_valid(icon) || zox_has(icon, DataDirty) || zox_has(icon, DataUpdate) || zox_has(done, Invisible) ||
         !zox_getv(done_tab, ActiveState))
     {
         return 0;
@@ -137,7 +137,7 @@ static byte zox_tst_quest_log_tracked_ready(ecs* world) {
     if (zox_tst_qlt_stage == 3) {
         zox_tst_qlt_done_shown = zox_tst_ql_overlay_shown(world, icon);
         const entity todo = zox_valid(todo_tab) ? zox_getv(todo_tab, Target) : 0;
-        zox_tst_qlt_todo_hidden = zox_valid(todo) && zox_getv(todo, Invisible);
+        zox_tst_qlt_todo_hidden = zox_valid(todo) && zox_has(todo, Invisible);
         zox_tst_qlt_todo_empty = zox_valid(todo) && !zox_tst_ql_icon(world, todo, zox_tst_qlt_quest);
         zox_tst_qlt_done_tracked = zox_tst_qlt_tracked(world);
         zox_tst_qlt_done_icon = icon;

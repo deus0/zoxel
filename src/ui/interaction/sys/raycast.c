@@ -118,15 +118,10 @@ void element_raycast_system(iter* it) {
             zox_sys_in_2(Position2);
             zox_sys_in_2(LayoutSize);
             zox_sys_in_2(Layer);
-            zox_sys_in_2(Invisible);
             for (int j = 0; j < it2.count; j++) {
-                zox_sys_i_2(Invisible, disabled);
                 zox_sys_i_2(Position2, position2);
                 zox_sys_i_2(LayoutSize, lsize2);
                 zox_sys_i_2(Layer, layer);
-                if (disabled->value) {
-                    continue;
-                }
                 entity e2 = it2.entities[j];
                 entity rcanvas = zox_get_parent_by_id(world, e2, zox_id(Canvas));
                 const byte on_shared = has_shared && rcanvas == shared_canvas;

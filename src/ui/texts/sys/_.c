@@ -63,7 +63,6 @@ void zox_systems_texts(ecs *world) {
         [in] textures.OutlineThickness,
         [in] texts.TextResolution,
         [in] layouts.Layer,
-        [out] core.Invisible,
         [none] texts.Text,
         [none] !texts.TextGlyphMap,
         [none] core.Update,

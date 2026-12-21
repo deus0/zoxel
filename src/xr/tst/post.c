@@ -25,7 +25,7 @@ static void zox_tst_xr_post_set(ecs* world, int shot) {
     const entity canvas = zox_get_link(world, zox_players[0], CanvasLink);
     const entity overlay = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(CanvasOverlay)) : 0;
     if (zox_valid(overlay)) {
-        zox_setv(overlay, Invisible, shot != 3);
+        zox_set_tag(overlay, Invisible, shot != 3);
         zox_setv(overlay, Alpha, shot == 3 ? 0.5f : 0);
         zox_setv(overlay, AnimationState, zox_animation_none);     // the boot's fade out done
     }

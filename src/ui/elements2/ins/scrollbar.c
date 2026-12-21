@@ -32,7 +32,7 @@ entity spawn_scrollbar(
     zox_setv(e, FillColor, style_fill(world, zox_id(Button)));
     zox_setv(e, OutlineColor, style_outline(world, zox_id(Button)));
     zox_setv(e, ElementMargins, margins);
-    zox_setv(e, Invisible, !visible);
+    zox_set_tag(e, Invisible, !visible);
     entity handle = spawn_handle(
         world,
         prefab_handle,
@@ -51,6 +51,6 @@ entity spawn_scrollbar(
         zox_setv(e, BonusLayer, 4);
     }
     zox_set_link(world, handle, ScrollviewLink, scrollview);
-    zox_setv(handle, Invisible, !visible);
+    zox_set_tag(handle, Invisible, !visible);
     return e;
 }

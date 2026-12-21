@@ -2,7 +2,7 @@
 // General
 zox_tag(ZoxSystem);
 zox_tag(Disabled);
-zoxc_byte(Invisible);       // generic visibility: 0 shown, 1 not drawn
+zox_tag(Invisible);         // generic visibility: not drawn (the draws filter !Invisible), shown without it
 zox_tag(Dead);
 zox_tag(PreDeath);
 zox_tag(DeathDirty);
@@ -96,7 +96,7 @@ void zox_components_core(ecs* world) {
     // General - zoxd_nf_tag
     zoxd_tag(ZoxSystem);
     zoxd_tag_event(Disabled);
-    zoxd_byte(Invisible);
+    zoxd_tag(Invisible);
     zoxd_tag_event(Dead);
     zoxd_tag_event(PreDeath);
     zoxd_tag_event(DeathDirty);

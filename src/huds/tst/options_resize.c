@@ -57,7 +57,7 @@ static void zox_tst_ores_check(ecs* world, entity canvas, entity options, int2 s
     }
     zox_tst_check(zox_tst_ores_within(v, p), "[%ix%i]: the scrollview [%i %i %i %i] isn't in pages [%i %i %i %i]",
         size.x, size.y, v.x, v.y, v.z, v.w, p.x, p.y, p.z, p.w);
-    if (zox_valid(scrollbar) && !zox_getv(scrollbar, Invisible) && zox_tst_ores_bounds(world, &viewport, scrollbar, &bar)) {
+    if (zox_valid(scrollbar) && !zox_has(scrollbar, Invisible) && zox_tst_ores_bounds(world, &viewport, scrollbar, &bar)) {
         zox_tst_check(zox_tst_ores_within(bar, v), "[%ix%i]: the scrollbar [%i %i %i %i] isn't in its scrollview [%i %i %i %i]",
             size.x, size.y, bar.x, bar.y, bar.z, bar.w, v.x, v.y, v.z, v.w);
     }

@@ -15,10 +15,7 @@ void set_chunk_block_spawns_render_disabled(
             return;
         }
 #endif
-        // NOTE: Some Block Instances dont have this component
-        if (zox_has(e, Invisible)) {
-            zox_setm(e, Invisible, state);
-        }
+        zox_set_tag(e, Invisible, state);
     } else if (has_children_VoxelNode(node)) {
         VoxelNode* kids = get_children_VoxelNode(node);
         for (int i = 0; i < octree_length; i++) {
@@ -38,9 +35,7 @@ void set_entity_render_disabled(
     if (!zox_valid(e)) {
         return;
     }
-    if (zox_has(e, Invisible)) {
-        zox_setm(e, Invisible, disabled);
-    }
+    zox_set_tag(e, Invisible, disabled);
     // NOTE: for 3D UIs
     zox_each_link(world, e, ElementLinks, element) {
         set_entity_render_disabled(world, element, disabled);
@@ -93,19 +88,46 @@ byte camera_sees_bounds(
         is_in_frustum(planes, b, frustum_inwards);
 }
 
+
+// the streamers' cameras and the streamed chunks (zox_systems_streaming sets them)
+static ecs_query_t* chunk_frustum_queries[2];
+
+// sets a chunk's Invisible tag and its meshes', block spawns' and characters'
+static inline void chunk_frustum_set(ecs* world, entity e, byte hidden) {
+    zox_set_tag(e, Invisible, hidden);
+    entity meshes[zox_chunk_meshes_max];
+    const uint meshes_count = get_chunk_meshes(world, e, meshes);
+    for (uint j = 0; j < meshes_count; j++) {
+        zox_set_tag(meshes[j], Invisible, hidden);
+    }
+    if (zox_has(e, BlocksSpawned)) {
+        // its octree locked while walked, writers can run alongside (thread_safety.md)
+        spinlock* lock = zox_octree_lock(world, e);
+        zox_octree_lock_begin(lock);
+        set_chunk_block_spawns_render_disabled(world, zox_get(e, VoxelNode), hidden);
+        zox_octree_lock_end(lock);
+    }
+    const ChunkEntities* entities = zox_get(e, ChunkEntities);
+    for (int j = 0; j < entities->length; j++) {
+        set_entity_render_disabled(world, entities->value[j], hidden);
+    }
+}
+
 // TODO: Optimize this, perhaps with MegaChunks? Need to reduce the overall calls for >= 10k chunks
 // this sets Invisible for chunks and their children
+//  - immediate with no query of its own: it walks the chunks, then tags the ones turned (a table it walks can't move)
 void chunk_frustum_system(iter* it) {
     // TODO: We can cache the cameras here
     byte dbg_log = 0;
     zox_sys_on_begin();
     byte ignore_low_lods = 0;
+    zox_sys_world2();
+    ecs_query_t* query = chunk_frustum_queries[0];
+    if (!query || !chunk_frustum_queries[1]) {
+        return;
+    }
     // cache camera positions first
-    //  float6_array_d* camera_bounds = create_float6_array_d(1);
-    // plane_array_d* camera_planes = create_plane_array_d(6);
     uint cameras_count = 0;
-    zox_sys_world();
-    zox_sys_query();
     zox_sys_query_begin();
     while (zox_sys_query_loop()) {
         cameras_count += it2.count;
@@ -113,8 +135,6 @@ void chunk_frustum_system(iter* it) {
     float6 camera_bounds[cameras_count];
     plane camera_planes[cameras_count * zox_camera_planes];
     int camera_count = 0;
-    // recreate query
-    //zox_sys_query_begin();
     it2 = ecs_query_iter(world, query);
     while (zox_sys_query_loop()) {
         zox_sys_begin_2();
@@ -123,121 +143,69 @@ void chunk_frustum_system(iter* it) {
         for (int j = 0; j < it2.count; j++) {
             zox_sys_i_2(Position3DBounds, frustum_bounds);
             zox_sys_i_2(CameraPlanes, camera_planes2);
-            // float6_array_d_add(camera_bounds, frustum_bounds->value);
             camera_bounds[camera_count] = frustum_bounds->value;
             for (int k = 0; k < zox_camera_planes; k++) {
-                camera_planes[camera_count * zox_camera_planes + k] =
-                    camera_planes2->value[k];
-                /*plane_array_d_add(
-                    camera_planes,
-                    camera_planes2->value[k]);*/
+                camera_planes[camera_count * zox_camera_planes + k] = camera_planes2->value[k];
             }
             camera_count++;
         }
     }
-    zox_sys_query_end();
     if (!cameras_count) {
         // none streams (a test with no player, its own camera): nothing culled
-        //dispose_float6_array_d(camera_bounds);
-        //dispose_plane_array_d(camera_planes);
         return;
     }
-    // Sanity check
-/*#ifdef zox_debug
-    if (camera_planes->size != cameras_count * zox_camera_planes) {
-        zox_log("Camera Planes Size [%i] != Added [%i] [%ix%i]",
-            cameras_count,
-            cameras_count * zox_camera_planes,
-            zox_camera_planes);
-        return;
-    }
-#endif*/
-    zox_sys_begin();
-    zox_sys_in(Position3D);
-    zox_sys_in(Bounds3D);
-    zox_sys_in(VoxelNode);
-    zox_sys_in(ChunkEntities);
-    zox_sys_out(Invisible);
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        zox_sys_i(Position3D, position);
-        zox_sys_i(Bounds3D, bounds3);
-        zox_sys_i(VoxelNode, voxels);
-        zox_sys_i(ChunkEntities, entities);
-        zox_sys_o(Invisible, render_disabled);
-        // NOTE: Some quick skips for largest voxels
-        if (ignore_low_lods == 2 && !voxels->value && is_closed_VoxelNode(voxels)) {
-            // render_disabled->value = 0;
-            continue;
-        }
-        // our bounds3D isn't centred, terrain chunks corner offset!
-        bounds chunk_bounds = {
-            .center = float3_add(
-                position->value,
-                bounds3->value),
-            .extents = bounds3->value
-        };
-        float3_scale_p(
-            &chunk_bounds.extents,
-            fudge_frustum_extents);
-        byte is_viewed = disable_frustum_culling;
-        if (ignore_low_lods && voxels->value && is_closed_VoxelNode(voxels)) {
-            is_viewed = 1;
-        }
-        // For each Camera
-        for (int j = 0; j < camera_count && !is_viewed; j++) {
-            is_viewed = camera_sees_bounds(
-                &camera_planes[j * zox_camera_planes],
-                camera_bounds[j],
-                chunk_bounds);
-            if (dbg_log >= 2) {
-                zox_log("Checking for Camera [%s]",
-                    zox_getn(it2.entities[j]));
+    // the chunks turned, tagged once the walk ends
+    uint turned_count = 0;
+    uint turned_max = 0;
+    entity* turned = NULL;
+    query = chunk_frustum_queries[1];
+    it2 = ecs_query_iter(world, query);
+    while (zox_sys_query_loop()) {
+        zox_sys_begin_2();
+        zox_sys_in_2(Position3D);
+        zox_sys_in_2(Bounds3D);
+        zox_sys_in_2(VoxelNode);
+        for (int j = 0; j < it2.count; j++) {
+            const entity e = it2.entities[j];
+            zox_sys_i_2(Position3D, position);
+            zox_sys_i_2(Bounds3D, bounds3);
+            zox_sys_i_2(VoxelNode, voxels);
+            // NOTE: Some quick skips for largest voxels
+            if (ignore_low_lods == 2 && !voxels->value && is_closed_VoxelNode(voxels)) {
+                continue;
             }
+            // our bounds3D isn't centred, terrain chunks corner offset!
+            bounds chunk_bounds = {
+                .center = float3_add(position->value, bounds3->value),
+                .extents = bounds3->value
+            };
+            float3_scale_p(&chunk_bounds.extents, fudge_frustum_extents);
+            byte is_viewed = disable_frustum_culling;
+            if (ignore_low_lods && voxels->value && is_closed_VoxelNode(voxels)) {
+                is_viewed = 1;
+            }
+            for (int k = 0; k < camera_count && !is_viewed; k++) {
+                is_viewed = camera_sees_bounds(&camera_planes[k * zox_camera_planes], camera_bounds[k], chunk_bounds);
+            }
+            zox_sys_increment();
+            if (zox_has(e, Invisible) == !is_viewed) {
+                continue;
+            }
+            if (turned_count == turned_max) {
+                turned_max = turned_max ? turned_max * 2 : 64;
+                turned = realloc(turned, turned_max * sizeof(entity));
+            }
+            turned[turned_count++] = e;
         }
-        zox_sys_increment();
-        if (render_disabled->value == !is_viewed) {
-            continue;
-        }
-        render_disabled->value = !is_viewed;
-        // -=- Chunk Meshes -=-
-        entity meshes[zox_chunk_meshes_max];
-        const uint meshes_count = get_chunk_meshes(world, e, meshes);
-        for (uint j = 0; j < meshes_count; j++) {
-            zox_setm(meshes[j], Invisible, render_disabled->value);
-        }
-        if (dbg_log >= 2) {
-            zox_log("Chunk [%s] now Visible? [%s]",
-                zox_getn(e),
-                    is_viewed ?
-                        "Visible" :
-                        "Invisible");
-        }
-        // NOTE: Assuming this was toggled by children now??
-        // Also set objects inside our terrain chunks!
-        // -=- World Blocks -=-
-        if (zox_has(e, BlocksSpawned)) {
-            // its octree locked while walked, writers can run alongside (thread_safety.md)
-            spinlock* lock = zox_octree_lock(world, e);
-            zox_octree_lock_begin(lock);
-            set_chunk_block_spawns_render_disabled(
-                world,
-                voxels,
-                render_disabled->value);
-            zox_octree_lock_end(lock);
-        }
-        // -=- -=- -=- -=- -=- -=-
-        // NOTE: For characters
-        for (int j = 0; j < entities->length; j++) {
-            entity e2 = entities->value[j];
-            set_entity_render_disabled(
-                world,
-                e2,
-                render_disabled->value);
-        }
-        // -=- -=- -=- -=- -=- -=-
     }
-    // dispose_float6_array_d(camera_bounds);
-    // dispose_plane_array_d(camera_planes);
+    for (uint i = 0; i < turned_count; i++) {
+        const entity e = turned[i];
+        const byte hidden = !zox_has(e, Invisible);
+        chunk_frustum_set(world, e, hidden);
+        if (dbg_log >= 2) {
+            zox_log("Chunk [%s] now [%s]", zox_getn(e), hidden ? "Invisible" : "Visible");
+        }
+    }
+    free(turned);
     zox_sys_on_end();
 } zoxd_system(chunk_frustum_system);

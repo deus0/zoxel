@@ -171,7 +171,7 @@ byte zox_tst_body_views_ready(ecs* world) {
         nohud = 1;
         const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
         if (zox_valid(game_view)) {
-            zox_setv(game_view, Invisible, 1);
+            zox_add(game_view, Invisible);
         }
         zox_log("[tst] body: half size [%.2f %.2f %.2f], views [%.2f] away", bounds.x, bounds.y, bounds.z, distance);
         // a humanoid fits 2 blocks tall and 1 wide (a door's way; XR plays one): blocks are 32 of its voxels
@@ -230,7 +230,7 @@ byte zox_tst_body_views_ready(ecs* world) {
                     right_icons += zox_has(slot, PartSide) && zox_getv(slot, PartSide) == part_side_right && x < 0;
                 }
                 const entity overlay = zox_get_child_by_id(world, icon, zox_id(IconOverlay));
-                cooldown_overlays += zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
+                cooldown_overlays += zox_valid(overlay) && !zox_has(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
                 const int2 at = zox_getv(frames.entities[i], LayoutPosition);
                 const byte3 point = zox_getv(slot, PartPosition);
                 const entity parent = zox_get_parent(world, slot);
@@ -247,7 +247,7 @@ byte zox_tst_body_views_ready(ecs* world) {
         zox_tst_check(left_icons > 0 && right_icons > 0,
             "the real Body page has [%i] left and [%i] mirrored right icons", left_icons, right_icons);
         const entity vertical = zox_get_child_by_id(world, page, zox_id(Scrollbar));
-        zox_tst_check(zox_valid(vertical) && !zox_getv(vertical, Invisible),
+        zox_tst_check(zox_valid(vertical) && !zox_has(vertical, Invisible),
             "the real Body page has no vertical scrollbar for its overflowing feet");
         const entity vertical_handle = zox_valid(vertical) ? zox_get_child_by_id(world, vertical, zox_id(ScrollbarHandle)) : 0;
         if (zox_valid(vertical_handle)) {
@@ -418,7 +418,7 @@ byte zox_tst_body_views_ready(ecs* world) {
                 lines += zox_has(children.entities[i], Line2D);
                 const entity icon = zox_get_child_by_id(world, children.entities[i], zox_id(Icon));
                 const entity overlay = zox_valid(icon) ? zox_get_child_by_id(world, icon, zox_id(IconOverlay)) : 0;
-                cooldown_overlays += zox_valid(overlay) && !zox_getv(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
+                cooldown_overlays += zox_valid(overlay) && !zox_has(overlay, Invisible) && zox_getv(overlay, LocalScale1) != 0;
             }
         }
         // a hat, a shirt, armour and the back, shorts, and a pair each of shoes, leg, thigh, arm and shoulder guards,
@@ -434,7 +434,7 @@ byte zox_tst_body_views_ready(ecs* world) {
             for (int i = 0; i < body_children.count; i++) {
                 const entity child = body_children.entities[i];
                 visible_body_lines += zox_has(child, Line2D) &&
-                    (!zox_has(child, Invisible) || !zox_getv(child, Invisible));
+                    !zox_has(child, Invisible);
             }
         }
         zox_tst_check(!visible_body_lines, "[%i] hidden Body connectors still render on the Gear page", visible_body_lines);

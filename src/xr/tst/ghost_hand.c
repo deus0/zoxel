@@ -12,7 +12,7 @@ int zox_tst_xr_ghost_frames = 0;
 
 static float zox_tst_xr_ghost_seen(ecs* world) {
     const entity palm = xr_ghosts[xr_hand_right][0];
-    return zox_valid(palm) && !zox_getv(palm, Invisible) ? zox_getv(palm, Alpha) : 0;
+    return zox_valid(palm) && !zox_has(palm, Invisible) ? zox_getv(palm, Alpha) : 0;
 }
 
 // the right hand's upper arm taken off (its hand's slot's grandparent: its forearm and hand go with it), the body rebuilt

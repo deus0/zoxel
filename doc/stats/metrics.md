@@ -22,6 +22,20 @@ the doc files diff.
   `noise` each image's fine detail (a backend much noisier than the other is flagged: the vulkan sky's bug).
 - Where the time goes: `ZOX_SAMPLE=<file>`, then `bash bsh/tools/sample_report.sh <file> <binary> 1`.
 
+## 2026-12-21, Invisible a tag
+
+PC release, Vulkan, `bash bsh/tool.sh profile --release --seconds 60 --control <pipe>` with `profile <name>` at 25s
+and `profile end` at 55s (the playing part), two runs each; the gpu shared with other work, runs vary a lot.
+
+| | master (7f96ce5a2) | Invisible a tag |
+|---|---|---|
+| fps | 82.3, 64.9 | 95.1, 62.2 |
+| lowest low | 13 (77.2ms), 29 (34.4ms) | 13 (77.9ms), 37 (26.8ms) |
+| merges a frame | 0.25, 0.34ms | 0.28, 0.46ms |
+| chunk_frustum_system | 0.35, 0.48ms | 0.39, 0.58ms (immediate, tags its turned chunks) |
+| chunk_gpu_render_system | 0.14, 0.17ms | 0.11, 0.17ms (hidden meshes not in its query) |
+| draws a frame | 1065, 1074 | 1118, 1080 |
+
 ## 2026-12-20, Quest 3 release baseline (c1bb47879)
 
 Quest 3 on charge at 100%, battery saver off (`settings get global low_power` 0), muted. The release build with the

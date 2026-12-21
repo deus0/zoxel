@@ -100,7 +100,7 @@ static inline void zox_occ_joins(ecs* world, entity chunk, byte depth, const byt
 }
 
 static inline byte zox_occ_in_view(ecs* world, entity chunk) {
-    return !zox_getv(chunk, Invisible);
+    return !zox_has(chunk, Invisible);
 }
 
 // a chunk's drawn indices, its meshes that draw (the frustum's own state, before any occlusion)
@@ -110,7 +110,7 @@ static inline uint zox_occ_indices(ecs* world, entity chunk) {
     uint indices = 0;
     for (uint i = 0; i < count; i++) {
         const entity m = meshes[i];
-        if (zox_has(m, Disabled) || zox_getv(m, Invisible)) {
+        if (zox_has(m, Disabled) || zox_has(m, Invisible)) {
             continue;
         }
         indices += zox_getv(m, MeshRenderCount);

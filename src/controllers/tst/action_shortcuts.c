@@ -29,7 +29,7 @@ static void zox_tst_action_shortcuts_check(ecs* world) {
     const entity scrollbar = zox_get_child_by_id(world, view, zox_id(Scrollbar));
     zox_tst_check(zox_getv(grid, GridSize).x == 10 && zox_getv(grid, GridSize).y == 1,
         "the actionbar wrapped on a narrow canvas");
-    zox_tst_check(zox_valid(scrollbar) && zox_getv(scrollbar, Invisible),
+    zox_tst_check(zox_valid(scrollbar) && zox_has(scrollbar, Invisible),
         "the actionbar showed its vertical scrollbar on spawn");
     entity frames[10];
     const uint count = zox_get_children_by_id(world, grid, frames, 10, zox_id(ActionFrame));

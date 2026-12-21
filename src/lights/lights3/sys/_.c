@@ -232,7 +232,6 @@ void zox_systems_lights3(ecs* world) {
     zox_render3_system_parallel(
         0,
         chunk_gpu_render_system,
-        [in] core.Invisible,
         [in] rendering.RenderDepth,
         [in] transforms.TransformMatrix,
         [in] rendering.MeshCommandGPULink,
@@ -242,11 +241,11 @@ void zox_systems_lights3(ecs* world) {
         [none] rendering.GpuMesh,
         [none] !rendering.TransparentMesh,
         [none] !core.Disabled,
+        [none] !core.Invisible,
     );
     zox_render3_system(
         0,
         chunk_gpu_fade_out_render_system,
-        [in] core.Invisible,
         [in] rendering.RenderDepth,
         [in] transforms.TransformMatrix,
         [in] rendering.MeshCommandGPULink,
@@ -257,12 +256,12 @@ void zox_systems_lights3(ecs* world) {
         [none] rendering.MeshFadeOut,
         [none] !rendering.TransparentMesh,
         [none] core.Disabled,
+        [none] !core.Invisible,
     );
     // liquid gpu meshes: after the solid things and sky, sorted far to near and blended
     zox_render3_system(
         2,
         chunk_gpu_transparent_render_system,
-        [in] core.Invisible,
         [in] rendering.RenderDepth,
         [in] transforms.TransformMatrix,
         [in] rendering.MeshCommandGPULink,
@@ -272,6 +271,7 @@ void zox_systems_lights3(ecs* world) {
         [none] rendering.GpuMesh,
         [none] rendering.TransparentMesh,
         [none] !core.Disabled,
+        [none] !core.Invisible,
     );
 }
 

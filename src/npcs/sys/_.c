@@ -57,7 +57,6 @@ void zox_systems_characters3_terrain(ecs* world) {
         [in] chunks.NodeDepth,
         [in] chunks3.ChunkNeighbors,
         [in] rendering.RenderDistance,
-        [in] core.Invisible,
         [in] chunks3.ChunkPosition,
         [in] transforms3.Position3D,
         [in] blocks.BlockScale,

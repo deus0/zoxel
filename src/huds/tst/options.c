@@ -16,8 +16,7 @@ byte zox_tst_options_start_state = 0;
 entity zox_tst_options_find_toggle(ecs* world, entity e) {
     if (zox_has(e, Toggle) &&
         zox_get_link(world, e, SettingLink) &&
-        zox_has(e, Invisible) &&
-        !zox_getv(e, Invisible))
+        !zox_has(e, Invisible))
     {
         const entity setting = zox_get_link(world, e, SettingLink);
         // an unsupported one (Camera Outlines on vulkan): greyed, unclickable, its tooltip says why; not flipped

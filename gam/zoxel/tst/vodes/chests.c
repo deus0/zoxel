@@ -106,8 +106,8 @@ byte zox_tst_chest_open_ready(ecs* world) {
         const float4 at = zox_getv(vox, ChestRestRotation);
         zox_tst_check(fabsf(float4_dot(turn, at)) > 0.999f, "the lid's rest turn differs from the block direction: [%.2f %.2f %.2f %.2f]",
             at.x, at.y, at.z, at.w);
-        zox_tst_check(!zox_getv(vox, Invisible) && !zox_valid(zox_get_link(world, vox, ChestLidLink)),
-            "shut, it isn't its one model whole: hidden [%i], parts [%i]", zox_getv(vox, Invisible),
+        zox_tst_check(!zox_has(vox, Invisible) && !zox_valid(zox_get_link(world, vox, ChestLidLink)),
+            "shut, it isn't its one model whole: hidden [%i], parts [%i]", zox_has(vox, Invisible),
             zox_valid(zox_get_link(world, vox, ChestLidLink)));
         // in front of it (its front: +z turned), two blocks off, as a player clicking it stands
         zox_tst_chest_stand(world, character, zox_tst_chest_base, 2);
@@ -136,9 +136,9 @@ byte zox_tst_chest_open_ready(ecs* world) {
         // its whole hidden, its parts shown; its lid posed open, its front edge up
         const entity lid = zox_get_link(world, vox, ChestLidLink);
         const entity body = zox_get_link(world, vox, ChestBodyLink);
-        zox_tst_check(zox_getv(vox, Invisible) && !zox_getv(lid, Invisible) && !zox_getv(body, Invisible) &&
+        zox_tst_check(zox_has(vox, Invisible) && !zox_has(lid, Invisible) && !zox_has(body, Invisible) &&
             zox_getv(lid, ChestPartMasked) && zox_getv(body, ChestPartMasked), "open, its parts don't stand in for it: whole hidden [%i] lid shown [%i] body shown [%i]",
-            zox_getv(vox, Invisible), !zox_getv(lid, Invisible), !zox_getv(body, Invisible));
+            zox_has(vox, Invisible), !zox_has(lid, Invisible), !zox_has(body, Invisible));
         zox_tst_check(zox_get_link(world, lid, CloneVoxLink) == zox_get_link(world, zox_get_link(world, vox, BlockLink), ModelLink) &&
             zox_get_link(world, body, CloneVoxLink) == zox_get_link(world, lid, CloneVoxLink), "its parts aren't copies of its one model");
         float3 expected;
@@ -191,9 +191,9 @@ byte zox_tst_chest_open_ready(ecs* world) {
             return 1;
         }
         const entity lid = zox_get_link(world, vox, ChestLidLink), body = zox_get_link(world, vox, ChestBodyLink);
-        zox_tst_check(!zox_getv(vox, Invisible) && zox_getv(lid, Invisible) && zox_getv(body, Invisible),
-            "shut, it isn't whole again: whole hidden [%i] lid hidden [%i] body hidden [%i]", zox_getv(vox, Invisible),
-            zox_getv(lid, Invisible), zox_getv(body, Invisible));
+        zox_tst_check(!zox_has(vox, Invisible) && zox_has(lid, Invisible) && zox_has(body, Invisible),
+            "shut, it isn't whole again: whole hidden [%i] lid hidden [%i] body hidden [%i]", zox_has(vox, Invisible),
+            zox_has(lid, Invisible), zox_has(body, Invisible));
         zox_tst_check(zox_tst_chest_mouse_lock(world, player) == 1, "shut, its mouse wasn't taken back");
         zox_tst_check(!zox_has(character, MovementLocks) || !(zox_getv(character, MovementLocks) & movement_lock_chest), "shut, its controls weren't given back");
         zox_tst_check(zox_valid(zox_tst_chest_item) && zox_get_parent(world, zox_tst_chest_item) == character,

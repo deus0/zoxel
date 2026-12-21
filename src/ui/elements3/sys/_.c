@@ -8,8 +8,8 @@ void zox_systems_elements3D(ecs *world) {
     zox_render3_system(
         2,
         canvas3_render_system,
-        [in] core.Invisible,
-        [none] layouts.Canvas3
+        [none] layouts.Canvas3,
+        [none] !core.Invisible,
     );
     zox_system(
         layout3_mesh_begin_system,

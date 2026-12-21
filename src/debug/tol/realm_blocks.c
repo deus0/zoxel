@@ -182,7 +182,7 @@ byte dbg_realm_blocks_ready(ecs* world) {
         }
         const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
         if (zox_valid(game_view)) {
-            zox_setv(game_view, Invisible, 1);
+            zox_add(game_view, Invisible);
         }
         dbg_realm_blocks_next(world);
         return 0;

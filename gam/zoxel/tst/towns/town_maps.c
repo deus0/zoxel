@@ -528,7 +528,7 @@ byte zox_tst_town_view_ready(ecs* world) {
     fog_density = 0.008f;
     zox_setv(character, Position3D, ((float3) { town.x * scale, (ground + 44) * scale, (town.y - 36) * scale }));
     zox_setv(character, Velocity3D, float3_zero);
-    zox_setv(character, Invisible, 1);
+    zox_add(character, Invisible);
     const entity skeleton = get_skeleton(world, character);
     zox_tst_head_camera_pitch(world, skeleton, -0.85f);
     if (zox_tst_town_view_stage == 1) {

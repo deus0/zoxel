@@ -37,7 +37,6 @@ void zox_systems_lines3(ecs* world) {
         zoxp_update,
         [in] DebugCubeLines,
         [in] rendering.RenderDepth,
-        [in] core.Invisible,
         [out] colorz.Color,
         [none] CubeLines
     );

@@ -108,7 +108,7 @@ byte zox_tst_tooltip_flick_ready(ecs* world) {
             const TextData* data = zox_get(tooltip, TextData);
             const byte sized = int2_equals(zox_getv(tooltip, LayoutSize), calculate_zext_size(data->value, data->length,
                 zox_getv(tooltip, TextFontSize), zox_getv(tooltip, TextPadding), default_line_padding));
-            if (!same || zox_getv(tooltip, Invisible) || !sized) {
+            if (!same || zox_has(tooltip, Invisible) || !sized) {
                 free(text);
                 return 0;
             }
@@ -120,7 +120,7 @@ byte zox_tst_tooltip_flick_ready(ecs* world) {
             zox_log("[tst] the tooltip says [%s], not [%s]", text ? text : "", zox_tst_tf_text);
         }
         free(text);
-        zox_tst_tf_shown = same && !zox_getv(tooltip, Invisible);
+        zox_tst_tf_shown = same && !zox_has(tooltip, Invisible);
         const TextData* data = zox_get(tooltip, TextData);
         zox_tst_tf_size = zox_getv(tooltip, LayoutSize);
         zox_tst_tf_expected = calculate_zext_size(data->value, data->length, zox_getv(tooltip, TextFontSize),

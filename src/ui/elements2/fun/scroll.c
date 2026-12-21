@@ -48,8 +48,8 @@ static void scrollview_set_vertical_overflow(ecs* world, entity scrollview, byte
     if (!zox_valid(scrollbar)) {
         return;
     }
-    zox_setv(scrollbar, Invisible, !overflow);
-    zox_setv(handle, Invisible, !overflow);
+    zox_set_tag(scrollbar, Invisible, !overflow);
+    zox_set_tag(handle, Invisible, !overflow);
 }
 
 // moves the handle along its scrollbar to show start, the inverse of scrollbar_system
@@ -234,7 +234,7 @@ static inline int scrollview_bar_size(ecs* world, entity scrollview, byte horizo
         for (int j = 0; j < it2.count; j++) {
             const entity bar = it2.entities[j];
             if (zox_has_id(bar, horizontal ? zox_id(HorizontalScrollbar) : zox_id(Scrollbar)) &&
-                !zox_getv(bar, Invisible)) {
+                !zox_has(bar, Invisible)) {
                 return horizontal ? zox_getv(bar, LayoutSize).y : zox_getv(bar, LayoutSize).x;
             }
         }

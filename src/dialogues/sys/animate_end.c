@@ -24,11 +24,7 @@ void animate_text_end_event(iter* it) {
         if (node && spawn_dialogue_choices(world, zox_get_parent(world, next_button), node)) {
             continue;
         }
-        set_children_by_id_byte(
-            world,
-            next_button,
-            zox_id(Invisible),
-            0);
+        set_children_render_disabled(world, next_button, 0);
         ui_pop_in(world, next_button);
     }
 }

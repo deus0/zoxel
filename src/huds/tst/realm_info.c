@@ -92,7 +92,7 @@ byte zox_tst_realm_info_ready(ecs* world) {
     const entity view = zox_get_link(world, menu, ScrollviewLink);
     const entity bar = zox_valid(view) ? zox_get_child_by_id(world, view, zox_id(Scrollbar)) : 0;
     const entity list = zox_valid(view) ? zox_get_link(world, view, ListUILink) : 0;
-    zox_tst_check(zox_valid(bar) && zox_getv(bar, Invisible), "three fitting realm buttons left their scrollbar visible");
+    zox_tst_check(zox_valid(bar) && zox_has(bar, Invisible), "three fitting realm buttons left their scrollbar visible");
     zox_tst_check(zox_valid(list) && zox_getv(list, LayoutPosition).x == 0 &&
         zox_getv(list, LayoutSize).x == zox_getv(view, LayoutSize).x, "the unscrollable realm list isn't centred in its view");
     entity buttons[8] = { 0 };

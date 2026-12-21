@@ -46,7 +46,7 @@ static void parts_icon_update(ecs* world, entity slot, entity frame) {
     }
     const entity overlay = zox_get_child_by_id(world, icon, zox_id(IconOverlay));
     if (zox_valid(overlay)) {
-        zox_setv(overlay, Invisible, 1);
+        zox_add(overlay, Invisible);
         if (zox_has(overlay, LocalScale1)) {
             zox_setm(overlay, LocalScale1, 0);
         }
@@ -198,7 +198,7 @@ static entity spawn_player_menu_parts(ecs* world, entity player, byte active) {
             zox_add(button.x, ActiveStateDirty);
             zox_set_link(world, window, ScrollviewLink, views[t]);
         } else {
-            zox_setv(views[t], Invisible, 1);
+            zox_add(views[t], Invisible);
         }
         x += button_width + margin;
     }

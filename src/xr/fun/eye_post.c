@@ -13,7 +13,7 @@ entity xr_eye_post_material = 0;
 static inline entity xr_eye_fade(ecs* world) {
     const entity canvas = zox_valid(zox_players[0]) ? zox_get_link(world, zox_players[0], CanvasLink) : 0;
     const entity e = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(CanvasOverlay)) : 0;
-    return zox_valid(e) && !zox_getv(e, Invisible) ? e : 0;
+    return zox_valid(e) && !zox_has(e, Invisible) ? e : 0;
 }
 
 static inline float xr_eye_vignette(ecs* world) {

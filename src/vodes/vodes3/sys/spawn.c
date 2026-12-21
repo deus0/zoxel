@@ -126,7 +126,7 @@ static inline byte vode_fade_back(ecs* world, const UpdateBlockEntities* data, V
         link_node_VoxelNode(octree, e);
         zox_setv(e, DestroyInTime, 0);
         mesh_fade_in(world, e);
-        zox_setv(e, Invisible, data->render_disabled);
+        zox_set_tag(e, Invisible, data->render_disabled);
         zox_setv(e, RenderDepth, block_model_render_depth(world, zox_get_link(world, e, ModelLink), data->render_depth));
         zox_setv(e, RenderDepthDirty, zox_dirty_trigger);
         return 1;
@@ -279,7 +279,6 @@ void vodes_spawn_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(NodeDepth);
-    zox_sys_in(Invisible);
     zox_sys_in(RenderDistance);
     zox_sys_in(Position3D);
     zox_sys_in(ChunkPosition);
@@ -287,7 +286,6 @@ void vodes_spawn_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(NodeDepth, depth);
-        zox_sys_i(Invisible, render_disabled);
         zox_sys_i(RenderDistance, render_distance);
         zox_sys_i(Position3D, position);
         zox_sys_i(ChunkPosition, chunk_position);
@@ -358,7 +356,7 @@ void vodes_spawn_system(iter* it) {
             .terrain_block_scale = terrain_scale,
             .chunk_positionf = positionf,
             .render_depth = block_depth,
-            .render_disabled = render_disabled->value,
+            .render_disabled = zox_has(e, Invisible),
             .leaving = vodes_leaving(world, e),
         };
         spawn_vodes_dive(

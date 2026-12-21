@@ -49,5 +49,6 @@ void import_lights(ecs* world) {
     zox_tsts_lights_gpu(world);
     zox_tsts_lights_gpu_neighbours(world);
     zox_tsts_lights_gpu_stress(world);
+    zox_tsts_chunk_cull();
 #endif
 }

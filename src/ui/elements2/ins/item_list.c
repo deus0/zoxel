@@ -22,7 +22,7 @@ entity item_list_item_at(ecs* world, entity list, uint index) {
 
 byte item_list_is_open(ecs* world, entity list) {
     const entity popup = item_list_popup(world, list);
-    return popup && !zox_getv(popup, Invisible);
+    return popup && !zox_has(popup, Invisible);
 }
 
 // a closed context menu, gone the next frame (its item's ClickEvent runs after the item closes it)
@@ -53,7 +53,7 @@ static void item_list_close(ecs* world, entity list) {
 
 static void item_list_open(ecs* world, entity list) {
     const entity popup = item_list_popup(world, list);
-    if (!popup || !zox_getv(popup, LayoutSize).y || zox_getv(list, Invisible)) {
+    if (!popup || !zox_getv(popup, LayoutSize).y || zox_has(list, Invisible)) {
         return;
     }
     const entity canvas = zox_get_link(world, list, ItemListCanvas);
@@ -78,7 +78,7 @@ static entity spawn_item_list_popup(ecs* world, entity list, int2 size) {
     const entity popup = spawn_ui(world, prefab_layout2, list, (float2) { 0, 0 },
         (int2) { size.x / 2, -size.y / 2 }, size, size);
     zox_add(popup, ItemListPopup);
-    zox_setv(popup, Invisible, 1);
+    zox_add(popup, Invisible);
     if (!ui_is3D(world, list)) {
         zox_setv(popup, Layer, 240);
     }
@@ -110,8 +110,8 @@ static entity spawn_item_list_item(ecs* world, entity parent, const char* label,
     zox_add(button.x, ItemListItem);
     zox_setv(button.x, ChildIndex, index);
     zox_setv(button.x, ClickEvent, click.value);
-    zox_setv(button.x, Invisible, 1);
-    zox_setv(button.y, Invisible, 1);
+    zox_add(button.x, Invisible);
+    zox_add(button.y, Invisible);
     return button.x;
 }
 

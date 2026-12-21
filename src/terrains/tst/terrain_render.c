@@ -52,13 +52,11 @@ void tst_terrain_render_probe_system(iter* it) {
         return;
     }
     zox_sys_begin();
-    zox_sys_in(Invisible);
     zox_sys_in(MeshRenderCount);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(Invisible, disabled);
         zox_sys_i(MeshRenderCount, count);
-        if (!disabled->value && count->value) {
+        if (!zox_has(e, Invisible) && count->value) {
             zox_tst_terrain_draws.candidate = e;
             return;
         }
@@ -75,7 +73,6 @@ void zox_tsts_terrain_render(ecs* world) {
     zox_system_1(
         tst_terrain_render_probe_system,
         zoxp_render,
-        [in] core.Invisible,
         [in] rendering.MeshRenderCount,
         [none] rendering.ChunkMesh,
         [none] !core.Disabled

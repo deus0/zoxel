@@ -19,7 +19,7 @@ entity spawn_menu_item(ecs* world, entity menu, const char* label, ClickEvent cl
     const entity tick = spawn_text(world, prefab_text, item, (int2) { -10, 0 },
         (float2) { 1, 0.5f }, 12, zox_alignment_centre, byte2_single(0), "", style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
     zox_add(tick, ItemListTick);
-    zox_setv(tick, Invisible, 1);
+    zox_add(tick, Invisible);
     if (!ui_is3D(world, menu)) {
         zox_setv(tick, Layer, 242);
     }

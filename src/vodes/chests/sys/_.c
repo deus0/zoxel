@@ -14,7 +14,6 @@ void zox_systems_chests(ecs* world) {
         [in] rendering.Brightness,
         [in] rendering.BlockBrightness,
         [out] chests.ChestSwing,
-        [out] core.Invisible,
     );
     // main thread: spawns its parts
     zox_system_1(

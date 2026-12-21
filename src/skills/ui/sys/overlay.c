@@ -41,7 +41,7 @@ void skill_overlay_system(iter* it) {
         }
         byte active = zox_has(data, SkillActive) ?
             zox_getv(data, SkillActive) : 0;
-        byte old_render_disabled = zox_getv(overlay, Invisible);
+        byte old_render_disabled = zox_has(overlay, Invisible);
         byte warmup_state = zox_has(data, WarmupState) ? zox_getv(data, WarmupState) : 0;
         double warmup_at = zox_has(data, WarmupAt) ? zox_getv(data, WarmupAt) : 0;
         double warmup_time = zox_has(data, WarmupTime) ? zox_getv(data, WarmupTime) : 0;

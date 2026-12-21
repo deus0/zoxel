@@ -26,11 +26,11 @@ void zox_systems_editor(ecs *world) {
     zox_system(
         inspector_label_system,
         zoxp_update,
-        [in] core.Invisible,
         [in] core.ComponentType,
         [in] core.Target,
         [in] core.ComponentTarget,
-        [none] editor.InspectorLabel
+        [none] editor.InspectorLabel,
+        [none] !core.Invisible,
     );
     zox_on_add(
         file_window_spawn_event,

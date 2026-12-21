@@ -22,7 +22,7 @@ static int zox_tst_ta_hold_frozen;    // frames the hold was held still for its 
 #define zox_tst_ta_next(stage) { zox_tst_ta_stage = stage; zox_tst_ta_frames = 0; return 0; }
 
 static byte zox_tst_ta_text_drawn(ecs* world, entity text) {
-    if (!zox_valid(text) || zox_getv(text, Invisible) || !zox_has(text, TextData) ||
+    if (!zox_valid(text) || zox_has(text, Invisible) || !zox_has(text, TextData) ||
         !zox_get(text, TextData)->length || zox_has(text, Refresh))
     {
         return 0;
@@ -245,7 +245,7 @@ byte zox_tst_touch_actions_ready(ecs* world) {
             return 0;
         }
         const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
-        if (zox_valid(tooltip) && zox_has(tooltip, TextData) && !zox_getv(tooltip, Invisible) && zox_get(tooltip, TextData)->length) {
+        if (zox_valid(tooltip) && zox_has(tooltip, TextData) && !zox_has(tooltip, Invisible) && zox_get(tooltip, TextData)->length) {
             zox_tst_ta_tooltip = 1;
             CanvasViewport viewport;
             if (get_canvas_viewport(world, canvas, &viewport)) {
@@ -266,7 +266,7 @@ byte zox_tst_touch_actions_ready(ecs* world) {
             zox_log("[tst] touch quick tap: action [%i], held [%lu], target [%s], same [%i], select [%i], tooltip [%i %i], highlight [%i], tooltip entity [%lu], invisible [%i], text [%i], y [%.1f / %.1f]",
                 zox_tst_ta_index, zox_tst_ta_quick_held, zox_getn(target), target == zox_tst_ta_icon,
                 zox_getv(zox_tst_ta_icon, SelectState), zox_tst_ta_tooltip, zox_tst_ta_tooltip_positioned,
-                zox_tst_ta_highlighted, tooltip, zox_valid(tooltip) ? zox_getv(tooltip, Invisible) : -1,
+                zox_tst_ta_highlighted, tooltip, zox_valid(tooltip) && zox_has(tooltip, Invisible),
                 zox_valid(tooltip) && zox_has(tooltip, TextData) ? zox_get(tooltip, TextData)->length : -1,
                 zox_valid(tooltip) ? zox_getv(tooltip, Position2).y : 0, zox_getv(zox_tst_ta_icon, Position2).y);
         }
@@ -326,7 +326,7 @@ byte zox_tst_touch_actions_ready(ecs* world) {
         if (!zox_valid(mouse) || zox_get_link(world, mouse, DataLink) != zox_tst_ta_item) {
             return 0;
         }
-        zox_tst_ta_icon_visible = !zox_getv(mouse, Invisible);
+        zox_tst_ta_icon_visible = !zox_has(mouse, Invisible);
         zox_tst_ta_icon_matches = zox_tst_ta_texture_matches(world, mouse, zox_tst_ta_item);
         const entity label = zox_get_child_by_id(world, mouse, zox_id(Text));
         zox_tst_ta_quantity = zox_valid(label) && zox_has(label, TextData) && is_zext(zox_get(label, TextData), "x3");

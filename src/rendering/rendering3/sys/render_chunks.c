@@ -30,7 +30,6 @@ static inline uint render_chunk_meshes(iter* it, byte transparent) {
     zox_sys_world();
     camera_filtering_begin();
     zox_sys_begin();
-    zox_sys_in(Invisible);
     zox_sys_in(TransformMatrix);
     // zox_sys_in(MaterialLink);
     zox_sys_in(MeshGPULink);
@@ -42,16 +41,14 @@ static inline uint render_chunk_meshes(iter* it, byte transparent) {
     for (int n = 0; n < it->count; n++) {
         const int i = order[n];
         zox_sys_e();
-        zox_sys_i(Invisible, disabled);
         zox_sys_i(TransformMatrix, matrix);
         zox_sys_i(MeshGPULink, mesh);
         zox_sys_i(UvsGPULink, gpu_uvs);
         zox_sys_i(ColorsGPULink, gpu_colors);
         zox_sys_i(MeshRenderCount, count);
-        if (disabled->value || !count->value) {
+        if (!count->value) {
             if (dbg_log >= 2) {
-                zox_log("Chunk Textured !Rendering [%i:%i]",
-                    disabled->value,
+                zox_log("Chunk Textured !Rendering [%i]",
                     count->value);
             }
             continue;

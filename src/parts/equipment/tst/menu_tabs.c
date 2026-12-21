@@ -24,7 +24,7 @@ static int zox_tst_parts_visible_icons(ecs* world, entity view) {
             entity icons[zox_children_capacity];
             const uint count = zox_get_children(world, it.entities[i], icons, zox_children_capacity);
             for (uint j = 0; j < count; j++) {
-                visible += zox_has(icons[j], DataUI) && !zox_getv(icons[j], Invisible);
+                visible += zox_has(icons[j], DataUI) && !zox_has(icons[j], Invisible);
             }
         }
     }
@@ -42,7 +42,7 @@ static byte zox_tst_parts_page_drawn(ecs* world, entity view) {
                 continue;
             }
             found++;
-            if (zox_getv(icon, Invisible) || !zox_getv(icon, TextureGPULink) || zox_has(icon, TextureDirty) ||
+            if (zox_has(icon, Invisible) || !zox_getv(icon, TextureGPULink) || zox_has(icon, TextureDirty) ||
                 zox_has(icon, MeshDirty) || zox_has(icon, Initialize) || zox_has(icon, PreInitialize))
             {
                 return 0;
@@ -55,7 +55,7 @@ static byte zox_tst_parts_page_drawn(ecs* world, entity view) {
     };
     for (byte i = 0; i < 2; i++) {
         const entity bar = bars[i];
-        if (!zox_valid(bar) || zox_getv(bar, Invisible)) {
+        if (!zox_valid(bar) || zox_has(bar, Invisible)) {
             continue;
         }
         const entity handle = zox_get_child_by_id(world, bar, zox_id(ScrollbarHandle));
@@ -266,7 +266,7 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
         zox_tst_check(count > 0 && !clipped && width <= zox_getv(canvas, LayoutSize).x,
             "the taskbar has [%i] clipped buttons on the fixture canvas", clipped);
         const entity horizontal = zox_get_child_by_id(world, body_view, zox_id(HorizontalScrollbar));
-        zox_tst_check(zox_valid(horizontal) && !zox_getv(horizontal, Invisible),
+        zox_tst_check(zox_valid(horizontal) && !zox_has(horizontal, Invisible),
             "the overflowing Body page has no visible horizontal scrollbar");
         if (!background) {
             if (!zox_tst_parts_page_drawn(world, body_view)) {

@@ -14,7 +14,6 @@ void chest_lid_system(iter* it) {
     zox_sys_in(Brightness);
     zox_sys_in(BlockBrightness);
     zox_sys_out(ChestSwing);
-    zox_sys_out(Invisible);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ChestOpen, open);
@@ -24,7 +23,6 @@ void chest_lid_system(iter* it) {
         zox_sys_i(Brightness, brightness);
         zox_sys_i(BlockBrightness, glow);
         zox_sys_o(ChestSwing, swing);
-        zox_sys_o(Invisible, hidden);
         const entity lid = zox_get_link(world, e, ChestLidLink);
         const entity body = zox_get_link(world, e, ChestBodyLink);
         if (!zox_valid(lid) || !zox_valid(body)) {
@@ -48,10 +46,10 @@ void chest_lid_system(iter* it) {
         }
         // shut, whole; else its parts
         const byte split = swing->value > 0;
-        if (hidden->value != split) {
-            hidden->value = split;
-            zox_setv(body, Invisible, !split);
-            zox_setv(lid, Invisible, !split);
+        if (zox_has(e, Invisible) != split) {
+            zox_set_tag(e, Invisible, split);
+            zox_set_tag(body, Invisible, !split);
+            zox_set_tag(lid, Invisible, !split);
         }
     }
     zox_sys_on_end();

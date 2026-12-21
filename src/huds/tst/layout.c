@@ -16,8 +16,7 @@ int zox_tst_layout_outside(ecs* world, const CanvasViewport* viewport, entity e,
     if (zox_has(e, Element) &&
         zox_has(e, Position2) &&
         zox_has(e, LayoutSize) &&
-        zox_has(e, Invisible) &&
-        !zox_getv(e, Invisible))
+        !zox_has(e, Invisible))
     {
         const int4 b = get_element_pointer_bounds(world, viewport, e, zox_getv(e, Position2), zox_getv(e, LayoutSize));
         const int slack = 1;

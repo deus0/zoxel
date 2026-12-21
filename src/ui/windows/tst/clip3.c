@@ -53,7 +53,7 @@ static byte zox_tst_window_list_clip3_ready(ecs* world) {
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity row = it.entities[i];
-            if (!zox_has(row, Button) || zox_getv(row, Invisible)) {
+            if (!zox_has(row, Button) || zox_has(row, Invisible)) {
                 continue;
             }
             rows++;

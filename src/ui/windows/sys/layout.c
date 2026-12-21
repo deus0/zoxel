@@ -14,7 +14,7 @@ static void window_resize_handle_state(ecs* world, entity window, entity handle)
     const byte shown = !zox_has(window, Docked) ||
         window_resize_handle_docked(zox_getv(handle, Anchor), zox_getv(window, Anchor));
     if (shown != zox_has(handle, Dragable)) {
-        zox_setv(handle, Invisible, !shown);
+        zox_set_tag(handle, Invisible, !shown);
         if (shown) {
             zox_add(handle, Dragable);
         } else {
@@ -79,14 +79,15 @@ static inline byte window_fixed(ecs* world, entity window) {
 //  - its vertical bar shows while rows don't fit, hides when they all do; the grid narrower by it while it shows
 //  - the window is at least a cell, never grown to fit its rows (it moved about as they reflowed)
 //  - chrome: the window's height outside its body (header, footer, search bar)
-static void window_grid_fit(ecs* world, entity window, entity scrollview, int2* size, int chrome) {
+//  - returns its vertical bar's shown width (0 hidden, -1 no grid or bar): its Invisible tag lands at the merge
+static int window_grid_fit(ecs* world, entity window, entity scrollview, int2* size, int chrome) {
     const entity grid = zox_valid(scrollview) ? zox_get_link(world, scrollview, ListUILink) : 0;
     if (!zox_valid(grid) || !zox_has(grid, GridSize)) {
-        return;
+        return -1;
     }
     const entity cell = zox_get_child_by_id(world, grid, zox_id(LayoutSize));
     if (!cell) {
-        return;
+        return -1;
     }
     const int2 cell_size = zox_getv(cell, LayoutSize);
     const byte2 margins = zox_getv(grid, GridMargins);
@@ -117,10 +118,8 @@ static void window_grid_fit(ecs* world, entity window, entity scrollview, int2* 
     if (!byte2_equals(zox_getv(grid, GridSize), grid_size)) {
         zox_setv(grid, GridSize, grid_size);
     }
-    // its bar: in place, the layout reads it next (scrollview_bar_size)
-    if (bar && zox_getv(bar, Invisible) == shown) {
-        Invisible* hidden = zox_getm(bar, Invisible);
-        hidden->value = !shown;
+    // its bar: the layout reads its width next from what this returns
+    if (bar && zox_has(bar, Invisible) == shown) {
         set_children_render_disabled(world, bar, !shown);
     }
     // the rows that fit, its scroll kept in them
@@ -132,6 +131,7 @@ static void window_grid_fit(ecs* world, entity window, entity scrollview, int2* 
     }
     zox_add(grid, ListDirty);   // its bar's handle (scrollbar_handle_event)
     zox_add(grid, Refresh);     // grid_system places its cells for its new size, next frame
+    return bar ? (shown ? bar_width : 0) : -1;
 }
 
 // a list's window (a game menu's) no narrower than its widest row, its margins and its scrollbar; a virtual list's rows
@@ -165,7 +165,7 @@ static void window_rows_fit(ecs* world, entity window, entity scrollview, int2* 
 
 // places a shown header button left of edge, returns the new edge
 static int window_header_button_fit(ecs* world, entity button, byte close, int edge, int gap) {
-    if (!button || (zox_has(button, Invisible) && zox_getv(button, Invisible))) {
+    if (!button || (zox_has(button, Invisible))) {
         return edge;
     }
     const int w = zox_getv(button, LayoutSize).x;
@@ -388,7 +388,7 @@ void window_layout(ecs* world, entity window, int2 size) {
     const entity search = window_search_bar_shown(world, window);
     const int search_height = search ? zox_getv(search, LayoutSize).y : 0;
     const int2 asked = size;
-    window_grid_fit(world, window, scrollview, &size, header_height + footer_height + search_height);
+    const int grid_bar = window_grid_fit(world, window, scrollview, &size, header_height + footer_height + search_height);
     const entity view_list = zox_valid(scrollview) ? zox_get_link(world, scrollview, ListUILink) : 0;
     const byte grid = zox_valid(view_list) && zox_has(view_list, GridSize);
     if (!grid) {
@@ -437,7 +437,8 @@ void window_layout(ecs* world, entity window, int2 size) {
     const entity scrollbar = zox_get_child_by_id(world, scrollview, zox_id(Scrollbar));
     scrollview_fit_vertical_bar(world, scrollview, scrollview_bar_size(world, scrollview, 1));
     if (zox_valid(list)) {
-        scrollview_fit_list_size(world, list, view_size, scrollview_bar_size(world, scrollview, 0),
+        const int vertical = grid_bar >= 0 ? grid_bar : scrollview_bar_size(world, scrollview, 0);
+        scrollview_fit_list_size(world, list, view_size, vertical,
             scrollview_bar_size(world, scrollview, 1));
         if (grid) {
             zox_add(list, ListDirty);

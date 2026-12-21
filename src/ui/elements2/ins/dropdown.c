@@ -4,7 +4,7 @@ void dropdown_set_selected(ecs* world, entity dropdown, entity item) {
 }
 
 static void dropdown_pick(ecs* world, ClickEventData event) {
-    if (zox_has(event.clicked, ItemListDisabled) || zox_getv(event.clicked, Invisible)) {
+    if (zox_has(event.clicked, ItemListDisabled) || zox_has(event.clicked, Invisible)) {
         return;
     }
     const entity popup = zox_get_parent(world, event.clicked);

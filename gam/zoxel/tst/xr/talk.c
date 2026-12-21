@@ -113,7 +113,7 @@ static inline entity zox_tst_xr_qt_button(ecs* world, entity canvas) {
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count && !button; i++) {
             const entity e = it.entities[i];
-            button = zox_has(e, DialogueButton) && !zox_getv(e, Invisible) ? e : 0;
+            button = zox_has(e, DialogueButton) && !zox_has(e, Invisible) ? e : 0;
         }
     }
     return button;

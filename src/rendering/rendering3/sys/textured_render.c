@@ -35,14 +35,12 @@ void textured_render_system(iter* it) {
     zox_sys_in(UvsGPULink);
     zox_sys_in(ColorsGPULink);
     zox_sys_in(MeshIndicies);
-    zox_sys_in(Invisible);
     zox_sys_in(MaterialGPULink);
     zox_sys_in(TextureGPULink);
     zox_sys_in(MaterialTextured3D);
     camera_filtering_begin();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(Invisible, disabled);
         zox_sys_i(TransformMatrix, matrix);
         zox_sys_i(MeshIndicies, indicies);
         zox_sys_i(MeshGPULink, mesh);
@@ -51,7 +49,7 @@ void textured_render_system(iter* it) {
         zox_sys_i(UvsGPULink, uvs);
         zox_sys_i(ColorsGPULink, colors);
         zox_sys_i(MaterialTextured3D, attributes);
-        if (disabled->value || !indicies->length || (zox_has(e, MeshRenderCount) && !zox_getv(e, MeshRenderCount))) {
+        if (!indicies->length || (zox_has(e, MeshRenderCount) && !zox_getv(e, MeshRenderCount))) {
             if (dbg_log >= 2) {
                 zox_log("Invisible Mesh [%s]",
                     zox_getn(e));
@@ -109,7 +107,6 @@ void textured_transparent_render_system(iter* it) {
     zox_sys_in(UvsGPULink);
     zox_sys_in(ColorsGPULink);
     zox_sys_in(MeshIndicies);
-    zox_sys_in(Invisible);
     zox_sys_in(MaterialGPULink);
     zox_sys_in(TextureGPULink);
     zox_sys_in(MaterialTextured3D);
@@ -118,7 +115,6 @@ void textured_transparent_render_system(iter* it) {
     byte blending = 0;
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(Invisible, disabled);
         zox_sys_i(TransformMatrix, matrix);
         zox_sys_i(MeshIndicies, indicies);
         zox_sys_i(MeshGPULink, mesh);
@@ -128,7 +124,7 @@ void textured_transparent_render_system(iter* it) {
         zox_sys_i(ColorsGPULink, colors);
         zox_sys_i(MaterialTextured3D, attributes);
         zox_sys_i(Alpha, alpha);
-        if (disabled->value || !indicies->length || alpha->value <= 0 || !material->value || !texture->value ||
+        if (!indicies->length || alpha->value <= 0 || !material->value || !texture->value ||
             !mesh->value.x || !mesh->value.y || !uvs->value || !colors->value)
         {
             continue;

@@ -44,7 +44,7 @@ void line2D_render_iteration(iter *it, byte is_element_line) {
             continue;
         }
         if (is_element_line) {
-            if (zox_has(e, Invisible) && zox_getv(e, Invisible)) {
+            if (zox_has(e, Invisible)) {
                 continue;
             }
             if (!zox_new_ui_renderer && layer->value != renderer_layer) {

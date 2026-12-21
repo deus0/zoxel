@@ -91,9 +91,9 @@ void zox_set_entity_name(ecs* world, ecs_entity_t e, const char* name);
 #define zox_get_idv(e, id, T) \
     (((zox_##T*) ecs_get_id(world, e, id))->value)
 
-#define zox_set_tag(e, T, is_tag) \
+#define zox_set_tag(e, T, is_tag) do { \
     if (is_tag) { zox_add(e, T); } \
-    else { zox_remove(e, T); }
+    else { zox_remove(e, T); } } while (0)
 
 #define zox_add_ordered_children(e) \
     ecs_add_id(world, e, EcsOrderedChildren)

@@ -11,7 +11,7 @@
 //    planes while their worker still wrote them, chunks beside the camera hidden a frame (2026-12-21)
 //  - run: bash bsh/tst.sh pipeline_syncs
 
-#define zox_tst_pipeline_merges_max 13
+#define zox_tst_pipeline_merges_max 14
 
 static const char* zox_tst_pipeline_phase_name(ecs* world, entity system) {
     const entity phase = ecs_get_target(world, system, EcsDependsOn, 0);
@@ -26,6 +26,7 @@ static inline byte zox_tst_pipeline_is_mt(ecs* world, entity system) {
 // a writer and the system that reads what it wrote through a query of its own
 static const char* zox_tst_pipeline_ordered[][2] = {
     { "view_projection_matrix_system", "chunk_frustum_system" },   // CameraPlanes, Position3DBounds
+    { "chunk_frustum_system", "camera_render3_system" },    // its Invisible tags, the draws filter them
 };
 
 // the reader after its writer with a merge between them (every worker done writing), else it logs why
@@ -125,7 +126,8 @@ void zox_tst_pipeline_syncs_check(ecs* world) {
     //  bones as bodies after every pose: doc/design/physics.md Bodies); 14 with saves (2026-12-19): its writable world
     //  steps (save_identify_system, the player's character_journal_system), immediate, in zoxp_writable,
     //  no workers waiting on them; 13 with zoxp_end before zoxp_cleanup (2026-12-19): render, time and present one
-    //  main thread op, the resets after (doc/engine/systems.md Audit)
+    //  main thread op, the resets after (doc/engine/systems.md Audit); 14 with chunk_frustum_system immediate
+    //  (2026-12-21): its meshes' Invisible tags in before this frame's draws
     zox_tst_check(merges <= zox_tst_pipeline_merges_max, "[%i] merges, over [%i]: a main thread system in a multi \
 threaded phase? (listed above)", merges, zox_tst_pipeline_merges_max);
     zox_tst_check(!sandwiched, "[%i] main thread systems between multi threaded ones", sandwiched);

@@ -22,7 +22,7 @@ static void zox_tst_dvi_spawn(ecs* world) {
     nohud = 1;      // a full app's boot menu over the middle isn't the item
     const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
     if (zox_valid(game_view)) {
-        zox_setv(game_view, Invisible, 1);
+        zox_add(game_view, Invisible);
     }
     zox_tst_dvi_camera = spawn_viewport_camera(world, main_app, float3_add(zox_tst_dvi_at, (float3) { 0, 0, 1.5f }),
         quaternion_identity, 60, viewport_grid_cell(0, 1, 1));

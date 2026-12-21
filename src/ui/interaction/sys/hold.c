@@ -23,7 +23,7 @@ void hold_click_system(iter* it) {
             const int2 element_size = zox_has(e, LayoutSize) ? zox_getv(e, LayoutSize) : int2_single(64);
             int2 size = zox_getv(bar, LayoutSize);
             const int width = (int) floorf(element_size.x * clampf(held->value / ui_hold_click_delay, 0, 1));
-            zox_setv(bar, Invisible, width == 0);
+            zox_set_tag(bar, Invisible, width == 0);
             if (size.x != width) {
                 size.x = width;
                 zox_setv(bar, LayoutSize, size);

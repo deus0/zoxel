@@ -14,7 +14,6 @@ entity spawn_prefab_skeleton_mesh(ecs *world) {
     zox_setv(e, LocalPosition3D, float3_zero);
     zox_setv(e, LocalRotation3D, quaternion_identity);
     zox_setv(e, TransformMatrix, float4x4_identity);
-    zox_setv(e, Invisible, 0);
     // Rendering
     zox_add(e, Mesh);
     zox_setv(e, Brightness, 1);

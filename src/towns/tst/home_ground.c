@@ -199,7 +199,7 @@ static void zox_tst_home_ground_check(ecs* world) {
                 camera_position.x, camera_position.y, camera_position.z, source.r, source.g, source.b,
                 palette.r, palette.g, palette.b);
             zox_log("[tst] home_ground door model [%i], mesh [%i], instance [%i], invisible [%i], matrix [%.2f %.2f %.2f], drawn [%i]",
-                zox_valid(model), zox_valid(mesh), zox_valid(instance), zox_getv(vode, Invisible),
+                zox_valid(model), zox_valid(mesh), zox_valid(instance), zox_has(vode, Invisible),
                 matrix.w.x, matrix.w.y, matrix.w.z,
                 zox_valid(mesh) && zox_has(mesh, MeshRenderCount) ? zox_getv(mesh, MeshRenderCount) : 0);
         }

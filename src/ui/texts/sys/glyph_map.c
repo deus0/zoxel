@@ -91,7 +91,7 @@ void text_glyph_map_system(iter* it) {
         zox_setv(e, FillColor, zox_getv(e, FontFillColor));
         zox_setv(e, OutlineColor, zox_getv(e, FontOutlineColor));
         if (zox_has(e, TextRenderEnabler)) {
-            zox_setv(e, Invisible, !count);
+            zox_set_tag(e, Invisible, !count);
         }
         zox_add(e, MeshDirty);
     }

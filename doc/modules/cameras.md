@@ -10,7 +10,8 @@ Code: [src/cameras](../../src/cameras) (components, matrices, viewports), [src/r
 1. `projection_matrix_system`: `PixelSize`, `FieldOfView`, `CameraNearDistance`, `CameraFarDistance` → `ProjectionMatrix`
    (`orthographic_matrix_system` for `Orthographic` cameras).
 2. `view_projection_matrix_system`: `TransformMatrix` → `ViewProjectionMatrix`, `FrustumCorners`, `CameraPlanes`,
-   `Position3DBounds` (the frustum's box). Streaming culls chunks with these (`camera_sees_bounds`).
+   `Position3DBounds` (the frustum's box). Streaming culls chunks with these (`camera_sees_bounds`), a chunk
+   and its meshes tagged `Invisible` so the draws skip them (tst chunk_cull).
 3. `camera_render3_system`, each 3D camera (`!CameraUI`): sets its viewport, clears only its rect (`zox_gpu_clear_rect`,
    scissored, `glClear` alone ignores the viewport), runs the render3D systems.
    - A `RenderCamera` draws to its `FrameBufferLink` texture, shown on the canvas by a render texture element

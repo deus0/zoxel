@@ -2,7 +2,7 @@ static byte zox_tst_virtual_list_ready(ecs* world) {
     static entity deleted_slot;
     if (deleted_slot) {
         zox_tst_waiting = "the deleted target's slot to hide";
-        if (!zox_getv(deleted_slot, Invisible)) {
+        if (!zox_has(deleted_slot, Invisible)) {
             return 0;
         }
         zox_tst_check(!zox_get_link(world, deleted_slot, RowTargetLink), "deleted target left a link");
@@ -55,14 +55,14 @@ static byte zox_tst_virtual_list_ready(ecs* world) {
     virtual_list_finish(world, list, &page, children.value[start], children.length, start);
     const entity handle = get_scrollview_handle(world, view);
     zox_tst_check(zox_get_link(world, page.slots[9], RowTargetLink) == last, "last target missing");
-    zox_tst_check(!zox_get_link(world, page.slots[10], RowTargetLink) && zox_getv(page.slots[10], Invisible),
+    zox_tst_check(!zox_get_link(world, page.slots[10], RowTargetLink) && zox_has(page.slots[10], Invisible),
         "spare slot is visible at the end");
     zox_tst_check(zox_getv(handle, LayoutSize).y <= 2 &&
         zox_getv(handle, LayoutPosition).y == zox_getv(handle, LayoutConstraints).z, "handle is not small and at bottom");
     const entity bar = zox_get_parent(world, handle);
-    zox_tst_check(!zox_getv(bar, Invisible) && !zox_getv(handle, Invisible), "an overflowing virtual list hid its scrollbar");
+    zox_tst_check(!zox_has(bar, Invisible) && !zox_has(handle, Invisible), "an overflowing virtual list hid its scrollbar");
     virtual_list_finish(world, list, &page, first, zox_getv(list, ListVisible), 0);
-    zox_tst_check(zox_getv(bar, Invisible) && zox_getv(handle, Invisible), "a fitting virtual list kept its scrollbar visible");
+    zox_tst_check(zox_has(bar, Invisible) && zox_has(handle, Invisible), "a fitting virtual list kept its scrollbar visible");
     deleted_slot = page.slots[9];
     zox_delete(last);
     return 0;

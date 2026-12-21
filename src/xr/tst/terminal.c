@@ -67,7 +67,7 @@ byte zox_tst_xr_terminal_ready(ecs* world) {
         default:
             zox_tst_waiting = "backquote to close the terminal";
             keyboard_set_key(world, zox_tst_xr_terminal_key, 0);
-            return zox_getv(panel, Invisible);
+            return zox_has(panel, Invisible);
     }
 }
 
@@ -81,7 +81,7 @@ void zox_tst_xr_terminal_check(ecs* world) {
     zox_tst_check(setting && zox_getv(setting, SettingByte) == !zox_tst_xr_terminal_old,
         "/toggle face-view didn't flip the setting");
     zox_tst_check(render_face_view == !zox_tst_xr_terminal_old, "/toggle face-view didn't switch the face view");
-    zox_tst_check(zox_valid(panel) && zox_getv(panel, Invisible), "backquote didn't close the 3D terminal");
+    zox_tst_check(zox_valid(panel) && zox_has(panel, Invisible), "backquote didn't close the 3D terminal");
     if (setting) {
         zox_setv(setting, SettingByte, zox_tst_xr_terminal_old);
     }

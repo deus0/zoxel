@@ -28,7 +28,6 @@ entity spawn_prefab_vox(
     // Rendering
     zox_add(e, Mesh);
     zox_setv(e, Brightness, 1);
-    zox_setv(e, Invisible, 0);
     zox_setv(e, MeshIndicies, 0);
     zox_setv(e, MeshRenderCount, 0);
     zox_setv(e, MeshVertices, 0);

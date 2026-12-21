@@ -132,7 +132,7 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
     fog_density = 0;    // far off, fog tinted it out of red
     zox_setv(character, Position3D, zox_tst_u3_at);
     zox_setv(character, Velocity3D, float3_zero);
-    zox_setv(character, Invisible, 1);
+    zox_add(character, Invisible);
     // steeply down: its view meets the ground ~9 blocks off, in the fixture's one column (at 0.5 it met it ~44 off,
     //  past its height maps, where far terrain drew the frame through: "its ground [-1]")
     zox_setv(camera, LocalRotation3D, euler_to_quaternion((float3) { -1.2f, is_camera_positive_z ? M_PI : 0, 0 }));
@@ -194,7 +194,7 @@ byte zox_tst_ui3_occlusion_ready(ecs* world) {
     }
     zox_tst_u3_shown_red = zox_tst_u3_pixels(zox_tst_path("ui3_shown.bmp"), 2);
     zox_delete(zox_tst_u3_canvas);
-    zox_setv(character, Invisible, 0);
+    zox_remove(character, Invisible);
     return 1;
 }
 

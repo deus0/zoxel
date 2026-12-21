@@ -108,9 +108,9 @@ byte zox_tst_xr_options_ready(ecs* world) {
     xr_script_buttons[zox_btn_b] = 0;
     xr_script_buttons[zox_btn_lb] = 0;
     xr_script_buttons[zox_btn_rb] = 0;
-    if (zox_tst_xr_options_stage >= 2 && zox_tst_xr_options_stage < 8 && zox_valid(target) && zox_has(target, Invisible)) {
+    if (zox_tst_xr_options_stage >= 2 && zox_tst_xr_options_stage < 8 && zox_valid(target)) {
         // a frame or two behind the selection (deferred), never more
-        zox_tst_xr_options_hidden_frames = zox_getv(target, Invisible) ? zox_tst_xr_options_hidden_frames + 1 : 0;
+        zox_tst_xr_options_hidden_frames = zox_has(target, Invisible) ? zox_tst_xr_options_hidden_frames + 1 : 0;
         if (zox_tst_xr_options_hidden_frames > 6) {
             zox_tst_xr_options_hidden = 1;
         }

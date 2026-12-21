@@ -89,7 +89,7 @@ byte zox_tst_xr_talk_punch_ready(ecs* world) {
             }
             const entity next = zox_get_child_by_id_recursive(world, ui, zox_id(DialogueButton));
             const entity canvas = zox_valid(next) ? zox_get_parent_by_id(world, next, zox_id(Canvas3)) : 0;
-            if (zox_valid(canvas) && !zox_getv(next, Invisible)) {
+            if (zox_valid(canvas) && !zox_has(next, Invisible)) {
                 zox_tst_xr_aim_at(world, xr_hand_right, zox_tst_xr_canvas_point(world, canvas, zox_getv(next, Position2)));
             }
             xr_script_buttons[zox_btn_rt] = f % 40 >= 20 && f % 40 < 26;

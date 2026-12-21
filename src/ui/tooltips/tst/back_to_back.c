@@ -25,10 +25,10 @@ static byte zox_tst_tbb_ready(ecs* world) {
             break;
         case 1:
             zox_tst_waiting = "the first text to show";
-            if (zox_getv(tooltip, Invisible) && frames < 60) {
+            if (zox_has(tooltip, Invisible) && frames < 60) {
                 return 0;
             }
-            zox_tst_check(!zox_getv(tooltip, Invisible), "the first text didn't show");
+            zox_tst_check(!zox_has(tooltip, Invisible), "the first text didn't show");
             zox_unlink(world, tooltip, TooltipLink, first);
             set_entity_text(world, tooltip, "");
             break;
@@ -40,14 +40,14 @@ static byte zox_tst_tbb_ready(ecs* world) {
             char* text = get_zext_text(zox_get(tooltip, TextData));
             const int glyphs = zox_get_children_count_by_id(world, tooltip, zox_id(Glyph));
             // shown whole, or a 60 frame cap for the checks to say how it was left
-            if (!(text && !strcmp(text, "Xyz") && !zox_getv(tooltip, Invisible) && glyphs == 3) && frames < 60) {
+            if (!(text && !strcmp(text, "Xyz") && !zox_has(tooltip, Invisible) && glyphs == 3) && frames < 60) {
                 free(text);
                 return 0;
             }
             zox_tst_check(text && !strcmp(text, "Xyz"), "the tooltip says [%s], not [Xyz]", text ? text : "");
-            zox_tst_check(!zox_getv(tooltip, Invisible) && glyphs == 3,
+            zox_tst_check(!zox_has(tooltip, Invisible) && glyphs == 3,
                 "the tooltip set the frame after it cleared is hidden [%i] with [%i] glyphs, not 3",
-                zox_getv(tooltip, Invisible), glyphs);
+                zox_has(tooltip, Invisible), glyphs);
             free(text);
             break;
         }
@@ -60,11 +60,11 @@ static byte zox_tst_tbb_ready(ecs* world) {
         case 6: {
             zox_tst_waiting = "the reselected text to show";
             char* text = get_zext_text(zox_get(tooltip, TextData));
-            if (!(text && !strcmp(text, "Xyz") && !zox_getv(tooltip, Invisible)) && frames < 60) {
+            if (!(text && !strcmp(text, "Xyz") && !zox_has(tooltip, Invisible)) && frames < 60) {
                 free(text);
                 return 0;
             }
-            zox_tst_check(text && !strcmp(text, "Xyz") && !zox_getv(tooltip, Invisible),
+            zox_tst_check(text && !strcmp(text, "Xyz") && !zox_has(tooltip, Invisible),
                 "reselecting the still-linked ui left its tooltip empty or hidden");
             free(text);
             CanvasViewport viewport;

@@ -173,7 +173,7 @@ byte zox_tst_view_home_ready(ecs* world) {
     const int2 door = home_door_front(world, home);
     zox_setv(character, Position3D, ((float3) { (door.x + 0.5f) * scale, (zox_getv(home, HomeFloor) + 3) * scale, (door.y + 0.5f) * scale }));
     zox_setv(character, Velocity3D, float3_zero);
-    zox_setv(character, Invisible, 1);
+    zox_add(character, Invisible);
     const int busy = zox_tst_terrain_busy(world, local_terrain);
     zox_tst_vh_settled = !camera || !zox_tst_aesthetic_settled || zox_getv(camera, StreamDirty) || zox_getv(camera, StreamDirty2) || busy ?
         0 : zox_tst_vh_settled + 1;

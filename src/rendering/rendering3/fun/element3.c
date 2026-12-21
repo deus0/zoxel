@@ -68,7 +68,7 @@ typedef struct {
 
 // one element, if it's shown and on the gpu; turn: a billboard's, to face this camera (NULL none)
 byte element3_prepare(ecs* world, entity e, const float4x4* turn, element3_drawn* d) {
-    if (zox_getv(e, Invisible) || (zox_has(e, Alpha) && !zox_getv(e, Alpha))) {
+    if (zox_has(e, Invisible) || (zox_has(e, Alpha) && !zox_getv(e, Alpha))) {
         return 0;
     }
     const MeshGPULink* mesh_link = zox_get(e, MeshGPULink);

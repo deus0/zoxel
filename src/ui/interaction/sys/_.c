@@ -23,9 +23,9 @@ void zox_systems_interaction(ecs* world) {
         [in] transforms2.Position2,
         [in] layouts.LayoutSize,   // use Size2
         [in] layouts.Layer,
-        [in] core.Invisible,
         [none] ui.Element,
         [none] interactions.Selectable,
+        [none] !core.Invisible,
     );
     zox_system_ctx(
         element_raycast_system,

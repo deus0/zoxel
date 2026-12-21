@@ -195,7 +195,6 @@ void element_render_system(iter* it) {
     entity base_material = material_matrixui;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(Invisible);
     zox_sys_in(TransformMatrix);
     zox_sys_in(Layer);
     zox_sys_in(Brightness);
@@ -206,14 +205,13 @@ void element_render_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Layer, layer);
-        zox_sys_i(Invisible, disabled);
         zox_sys_i(Alpha, alpha);
         zox_sys_i(Brightness, brightness);
         zox_sys_i(TransformMatrix, matrix);
         zox_sys_i(MeshGPULink, mesh);
         zox_sys_i(UvsGPULink, uvs);
         zox_sys_i(TextureGPULink, texture);
-        if (disabled->value || !alpha->value ||
+        if (!alpha->value ||
             (zox_has(e, MeshRenderCount) && !zox_getv(e, MeshRenderCount))) {
             continue;
         }

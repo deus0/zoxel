@@ -70,7 +70,6 @@ static inline void vox_render_meshes(iter* it, byte see_through) {
     zox_sys_in(MeshGPULink);
     zox_sys_in(ColorsGPULink);
     zox_sys_in(TransformMatrix);
-    zox_sys_in(Invisible);
     entity materials[vox_render_materials_max];
     byte materials_count = 0;
     byte groups[it->count];     // each row's material, or 255 not drawn
@@ -78,7 +77,6 @@ static inline void vox_render_meshes(iter* it, byte see_through) {
     camera_filtering_begin();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(Invisible, disabled);
         zox_sys_i(MeshIndicies, indicies);
         zox_sys_i(MeshGPULink, mesh);
         zox_sys_i(ColorsGPULink, colors);
@@ -87,7 +85,7 @@ static inline void vox_render_meshes(iter* it, byte see_through) {
         //  not uploaded yet drew more indices than its buffers held (webgl refused it); a gpu mesh (chunks3/sys/vox_gpu.c)
         //  has only that, its cpu arrays empty
         counts[i] = zox_has(e, MeshRenderCount) ? (int) zox_getv(e, MeshRenderCount) : indicies->length;
-        if (disabled->value || !counts[i] || !mesh->value.x || !mesh->value.y || !colors->value) {
+        if (!counts[i] || !mesh->value.x || !mesh->value.y || !colors->value) {
             continue;
         }
         camera_filtering_check();

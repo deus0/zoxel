@@ -23,7 +23,7 @@ static inline void zox_tst_leak_check() { }
 
 
 
-#define zox_tsts_max 1024   // over it, tests were dropped with only a log line (128 was full by 2026-11-13)
+#define zox_tsts_max 2048   // over it, tests were dropped with only a log line (128 was full by 2026-11-13, 1024 by 2026-12-21)
 zox_tst zox_tsts[zox_tsts_max];
 int zox_tsts_count = 0;
 ecs* zox_tst_world = NULL;

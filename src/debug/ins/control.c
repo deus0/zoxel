@@ -166,7 +166,7 @@ static void control_xr_hands(ecs* world) {
         const entity ghost = xr_ghosts[i][0];
         if (zox_valid(ghost)) {
             n += control_turn_text(text + n, sizeof(text) - n, "; ghost", zox_getv(ghost, Rotation3D));
-            snprintf(text + n, sizeof(text) - n, " shown %i", !zox_getv(ghost, Invisible));
+            snprintf(text + n, sizeof(text) - n, " shown %i", !zox_has(ghost, Invisible));
         }
         control_reply(text);
     }
@@ -189,7 +189,7 @@ static void control_aim_ui(ecs* world, byte hand) {
     while (zox_each_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity e = it.entities[i];
-            if (zox_is_prefab(e) || !zox_has(e, TransformMatrix) || (zox_has(e, Invisible) && zox_getv(e, Invisible))) {
+            if (zox_is_prefab(e) || !zox_has(e, TransformMatrix) || (zox_has(e, Invisible))) {
                 continue;
             }
             const float3 middle = float4_xyz(zox_getv(e, TransformMatrix).w);

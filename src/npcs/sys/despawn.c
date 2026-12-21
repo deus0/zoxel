@@ -67,7 +67,7 @@ void npc_despawn_system(iter* it) {
             continue;   // else not placed in a chunk yet
         }
         const byte hidden = zox_has(chunk, RenderDistance) && zox_getv(chunk, RenderDistance) > terrain_lod_near;
-        if (zox_has(e, Invisible) && zox_getv(e, Invisible) != hidden) {
+        if (zox_has(e, Invisible) != hidden) {
             set_entity_render_disabled(world, e, hidden);
             if (!hidden) {
                 mesh_fade_in(world, e);     // near again: faded in

@@ -32,7 +32,7 @@ void player_terminal_system(iter* it) {
             scroll += keyboard_key_pressed(world, e2, zox_key_up) - keyboard_key_pressed(world, e2, zox_key_down);
         }
         if (menu) {
-            const byte hidden = zox_getv(menu, Invisible);
+            const byte hidden = zox_has(menu, Invisible);
             if (hidden && (!toggle || !in_game)) {
                 continue;
             }

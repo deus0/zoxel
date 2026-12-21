@@ -30,11 +30,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         body combines) with its chunks' vodes (225) and meshes (~400): ~750-1200 commands a frame, merges ~19ms and
         observers ~20ms each of those frames (the walk's only frames over 20ms of both). Which observers and
         components: a rerun with --ids. Fix to agree on (spread the npcs' spawn over frames, or cheaper observers)
-4. [ ] [rendering] chunk visibility, after the flicker fix (core change: measured first)
-      - Invisible itself becomes a tag (a byte now: RenderDisabled was renamed Invisible 2026-12-06 but kept a byte), every
-        draw query skips it with !Invisible; no second tag beside it (a Culled tag for chunk meshes alone was tried)
-      - set by better passing to children: a chunk's cull reaches its meshes
-      - set by the spawn setters: a new or reused mesh takes its chunk's, never a stale copy
 6. [ ] [parts] a body's combine off the Quest's frame (65-127ms a body, its 1% lows in a town: tst/vr/profile): the
       clothes' bone resolve is half of it (10ms of 21 on the PC, 23 flood layers over 43k voxels). General fix: the
       bone octree's weights grown by a cellular automaton through the mask's open spots, one rule for every part and

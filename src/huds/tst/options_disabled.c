@@ -86,7 +86,7 @@ byte zox_tst_options_disabled_ready(ecs* world) {
             zox_tst_waiting = "the HDR toggle scrolled into view, laid out";
             const entity t = zox_tst_odisabled_toggle;
             static zox_tst_ui_settle settle;
-            if (!zox_has(t, Invisible) || zox_getv(t, Invisible) ||
+            if (zox_has(t, Invisible) ||
                 (!zox_tst_ui_settled(world, canvas, t, &settle) && zox_tst_odisabled_frames < 120)) {
                 return 0;
             }
@@ -144,7 +144,7 @@ byte zox_tst_options_disabled_ready(ecs* world) {
             zox_tst_waiting = "the Tonemap slider in view, laid out";
             const entity handle = zox_tst_odisabled_handle;
             static zox_tst_ui_settle settle;
-            if (!zox_has(handle, Invisible) || zox_getv(handle, Invisible) ||
+            if (zox_has(handle, Invisible) ||
                 (!zox_tst_ui_settled(world, canvas, handle, &settle) && zox_tst_odisabled_frames < 120)) {
                 return 0;
             }

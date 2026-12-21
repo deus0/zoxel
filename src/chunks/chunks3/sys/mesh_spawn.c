@@ -96,7 +96,6 @@ void chunk_mesh_spawn_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TransformMatrix);
-    zox_sys_in(Invisible);
     zox_sys_in(RenderDepth);
     zox_sys_in(VoxelNode);
     zox_sys_out(VoxelNodeLock);
@@ -104,7 +103,6 @@ void chunk_mesh_spawn_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TransformMatrix, matrix);
-        zox_sys_i(Invisible, render_disabled);
         zox_sys_i(RenderDepth, depth);
         zox_sys_i(VoxelNode, voxels);
         zox_sys_o(VoxelNodeLock, lock);
@@ -127,7 +125,7 @@ void chunk_mesh_spawn_system(iter* it) {
             block_materials,
             depth->value,
             matrix->value,
-            render_disabled->value,
+            zox_has(e, Invisible),
             &swaps))
         {
             timer->value = zox_current_time;
@@ -140,7 +138,7 @@ void chunk_mesh_spawn_system(iter* it) {
             zox_log("Spawned Chunk Mesh on [%s] Depth [%i] Disabled [%i]",
                 zox_sys_e_name,
                 depth->value,
-                render_disabled->value);
+                zox_has(e, Invisible));
         }
     }
     zox_sys_on_end();
@@ -154,7 +152,6 @@ void chunk_mesh_spawn2_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TransformMatrix);
-    zox_sys_in(Invisible);
     zox_sys_in(RenderDepth);
     zox_sys_in(VoxelNode);
     zox_sys_out(VoxelNodeLock);
@@ -163,7 +160,6 @@ void chunk_mesh_spawn2_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TransformMatrix, matrix);
-        zox_sys_i(Invisible, render_disabled);
         zox_sys_i(RenderDepth, depth);
         zox_sys_i(VoxelNode, voxels);
         zox_sys_o(VoxelNodeLock, lock);
@@ -186,7 +182,7 @@ void chunk_mesh_spawn2_system(iter* it) {
             block_materials,
             depth->value,
             matrix->value,
-            render_disabled->value,
+            zox_has(e, Invisible),
             &swaps))
         {
             timer->value = zox_current_time;

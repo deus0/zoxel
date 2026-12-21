@@ -20,7 +20,7 @@ entity spawn_renderer_child(
     zox_set_unique_name(e, "renderer_child");
     zox_set_link(world, e, InstanceLink, mesh);
     if (zox_has(parent, Invisible)) {
-        zox_setv(e, Invisible, zox_getv(parent, Invisible));
+        zox_add(e, Invisible);
     }
     if (zox_has(parent, Position3D)) {
         zox_setv(e, Position3D, zox_getv(parent, Position3D));

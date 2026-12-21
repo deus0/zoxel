@@ -78,7 +78,7 @@ static byte zox_tst_xr_icons_gather(ecs* world, entity canvas) {
 
 static void zox_tst_xr_icons_hide(ecs* world, byte hidden) {
     for (int i = 0; i < zox_tst_xr_icons_count; i++) {
-        zox_setv(zox_tst_xr_icons[i], Invisible, hidden);
+        zox_set_tag(zox_tst_xr_icons[i], Invisible, hidden);
     }
 }
 

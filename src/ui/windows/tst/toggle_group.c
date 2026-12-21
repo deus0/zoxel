@@ -20,7 +20,7 @@ static entity zox_tst_tg_row(ecs* world, entity body, const char* text, int inde
 static void zox_tst_tg_count(ecs* world, const entity* panel, int* hidden, int* shown) {
     *hidden = *shown = 0;
     for (int i = 0; i < zox_tst_tg_panel; i++) {
-        const byte listed = !zox_has(panel[i], ListHidden), invisible = zox_getv(panel[i], Invisible);
+        const byte listed = !zox_has(panel[i], ListHidden), invisible = zox_has(panel[i], Invisible);
         *hidden += !listed && invisible;
         *shown += listed && !invisible;
     }

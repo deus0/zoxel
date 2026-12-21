@@ -293,11 +293,11 @@ static inline byte chunk_transition_owns(ecs* world, entity root) {
 
 static inline entity chunk_mesh_spawn_revision(ecs* world, entity chunk, entity material, byte depth) {
     const entity active = zox_get_link(world, material, ActiveMesh);
-    if (!zox_valid(active) && (!zox_has(chunk, TransformMatrix) || !zox_has(chunk, Invisible))) {
+    if (!zox_valid(active) && !zox_has(chunk, TransformMatrix)) {
         return 0;
     }
     const float4x4 matrix = zox_valid(active) ? zox_getv(active, TransformMatrix) : zox_getv(chunk, TransformMatrix);
-    const byte render_disabled = zox_valid(active) ? zox_getv(active, Invisible) : zox_getv(chunk, Invisible);
+    const byte render_disabled = zox_has(chunk, Invisible);  // its chunk's, an active mesh's could be stale
     const entity tilemap = zox_valid(active) ? zox_get_link(world, active, MaterialLink) : zox_get_link(world, chunk, Tilemap);
     return spawn_chunk_mesh_textured(world, material, matrix, depth, render_disabled, tilemap, zox_getv(material, BlockMaterial));
 }

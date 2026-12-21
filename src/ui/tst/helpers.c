@@ -255,7 +255,7 @@ int zox_tst_mouse_lock(
 // a text drawn: shown, its characters set and refreshed, its own texture (if it has one) and each glyph's on the gpu
 //  and meshed, for a test to wait on before it looks at it
 byte zox_tst_ui_text_drawn(ecs* world, entity text) {
-    if (!zox_valid(text) || (zox_has(text, Invisible) && zox_getv(text, Invisible)) || !zox_has(text, TextData) ||
+    if (!zox_valid(text) || (zox_has(text, Invisible)) || !zox_has(text, TextData) ||
         !zox_get(text, TextData)->length || zox_has(text, Refresh))
     {
         return 0;

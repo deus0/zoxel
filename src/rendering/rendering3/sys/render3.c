@@ -50,7 +50,7 @@ void basic3_render_system(iter* it) {
         if (noskybox && zox_has(e, RenderAtCamera)) {
             continue;
         }
-        if (zox_has(e, Invisible) && zox_getv(e, Invisible)) {
+        if (zox_has(e, Invisible)) {
             continue;   // hidden (xr's debug hands once there's a body)
         }
         if (!indicies->length || (zox_has(e, MeshRenderCount) && !zox_getv(e, MeshRenderCount))) {

@@ -34,7 +34,6 @@ void zox_systems_basics2D(ecs *world) {
     // Render using Matrix instead of Position2 etc
     zox_render2D_system(
         element_render_system,
-        [in] core.Invisible,
         [in] transforms.TransformMatrix,
         [in] layouts.Layer,
         [in] rendering.Brightness,
@@ -44,6 +43,7 @@ void zox_systems_basics2D(ecs *world) {
         [in] rendering.TextureGPULink,
         [none] rendering2.TexturedMesh2,
         [none] !core.Initialize,
+        [none] !core.Invisible,
     );
     zox_render3_system(
         0,

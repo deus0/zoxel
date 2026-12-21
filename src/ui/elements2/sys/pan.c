@@ -66,7 +66,7 @@ void pan_view_input_system(iter* it) {
                 }
                 if (!has_viewport || (!pressed && !wheel->value.y) ||
                     zox_get_parent_by_id(world, list, zox_id(Canvas)) != canvas ||
-                    (zox_has(list, Invisible) && zox_getv(list, Invisible))) {
+                    (zox_has(list, Invisible))) {
                     continue;
                 }
                 const int4 bounds = get_element_pointer_bounds(world, &viewport, list, position2->value, size2->value);

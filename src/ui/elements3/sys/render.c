@@ -50,7 +50,7 @@ static inline int canvas3_gather(ecs* world, entity e, entity* elements, int cou
         for (int i = 0; i < it.count; i++) {
             const entity e2 = it.entities[i];
             const byte shrunk = zox_has(e2, LocalScale1) && zox_getv(e2, LocalScale1) <= 0;
-            if (shrunk || (zox_has(e2, Invisible) && zox_getv(e2, Invisible))) {
+            if (shrunk || (zox_has(e2, Invisible))) {
                 continue;
             }
             if (count < canvas3_elements_max && zox_has(e2, Element3) && zox_has(e2, Layer)) {
@@ -66,15 +66,13 @@ void canvas3_render_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(Invisible);
     const MaterialTextured3D* attributes = NULL;
     element3_drawn* drawn = canvas3_drawn;
     plane planes[6];
     planes_from_view_projection(render_view_cull(), planes);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(Invisible, disabled);
-        if (disabled->value || (canvas3_pass && canvas3_over_world(world, e) != (canvas3_pass == 2))) {
+        if ((canvas3_pass && canvas3_over_world(world, e) != (canvas3_pass == 2))) {
             continue;
         }
         if (!canvas3_in_view(world, e, planes)) {

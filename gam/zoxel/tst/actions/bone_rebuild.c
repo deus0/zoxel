@@ -41,7 +41,7 @@ static inline float zox_tst_rebuild_difference(float4x4 a, float4x4 b) {
 
 // a skeleton mesh draws: visible, with a gpu mesh and a bone index, not disabled
 static inline byte zox_tst_rebuild_can_draw(ecs* world, entity mesh) {
-    return zox_has(mesh, SkeletonMesh) && !zox_getv(mesh, Invisible) && mesh_index_count(world, mesh) &&
+    return zox_has(mesh, SkeletonMesh) && !zox_has(mesh, Invisible) && mesh_index_count(world, mesh) &&
         zox_getv(mesh, MeshGPULink).x && zox_getv(mesh, BoneIndexGPULink) && !zox_has(mesh, Disabled);
 }
 

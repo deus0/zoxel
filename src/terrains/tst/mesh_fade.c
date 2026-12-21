@@ -190,14 +190,12 @@ void tst_mesh_fade_probe_system(iter* it) {
         return;
     }
     zox_sys_begin();
-    zox_sys_in(Invisible);
     zox_sys_in(MeshRenderCount);
     uint most = 0;
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(Invisible, disabled);
         zox_sys_i(MeshRenderCount, count);
-        if (!disabled->value && count->value > most && !zox_has(e, TransparentMesh)) {
+        if (!zox_has(e, Invisible) && count->value > most && !zox_has(e, TransparentMesh)) {
             zox_tst_mfade_mesh = e;
             most = count->value;
         }
@@ -212,7 +210,6 @@ void zox_tsts_mesh_fade(ecs* world) {
     zox_system_1(
         tst_mesh_fade_probe_system,
         zoxp_render,
-        [in] core.Invisible,
         [in] rendering.MeshRenderCount,
         [none] rendering.ChunkMesh,
         [none] !core.Disabled

@@ -67,7 +67,7 @@ static void zox_tst_otabs_shown(ecs* world, entity menu, entity tab, const char*
             const entity list = zox_valid(view) ? zox_get_link(world, view, ListUILink) : 0;
             entity rows[1];
             const uint count = zox_valid(list) ? get_list_children_ordered(world, list, rows, 1) : 0;
-            const byte hidden = count && zox_has(rows[0], Invisible) && zox_getv(rows[0], Invisible);
+            const byte hidden = count && zox_has(rows[0], Invisible);
             wrong += hidden == (button == picked);
         }
     }
@@ -227,7 +227,7 @@ static entity zox_tst_otabs_group(ecs* world, entity menu, int* hidden, int* sho
             *after_y = zox_getv(rows[r], LayoutPosition).y;
             break;
         }
-        const byte invisible = zox_getv(rows[r], Invisible);
+        const byte invisible = zox_has(rows[r], Invisible);
         *hidden += zox_has(rows[r], ListHidden) && invisible;
         *shown += !zox_has(rows[r], ListHidden);
     }

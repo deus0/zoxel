@@ -3,10 +3,7 @@ void set_children_render_disabled(
     entity e,
     byte disabled)
 {
-    if (zox_has(e, Invisible)) {
-        Invisible* render_disabled = zox_getm(e, Invisible);
-        render_disabled->value = disabled;
-    }
+    zox_set_tag(e, Invisible, disabled);
     iter it2 = zox_children(world, e);
     while (zox_children_next(it2)) {
         for (int j = 0; j < it2.count; j++) {

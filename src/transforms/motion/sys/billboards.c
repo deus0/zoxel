@@ -61,8 +61,7 @@ void billboard_system(iter* it) {
     zox_sys_out(Rotation3D);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        const byte disabled = motion_invisible && zox_has_id(e, motion_invisible) &&
-            *(const byte*) zox_get_id(e, motion_invisible);
+        const byte disabled = motion_invisible && zox_has_id(e, motion_invisible);
         zox_sys_i(Position3D, position);
         zox_sys_o(Rotation3D, rotation);
         if (disabled) {

@@ -15,7 +15,6 @@ void glyph_spawn_system(iter* it) {
     zox_sys_in(OutlineThickness);
     zox_sys_in(TextResolution);
     zox_sys_in(Layer);
-    zox_sys_out(Invisible);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TextData, text_data);
@@ -27,7 +26,6 @@ void glyph_spawn_system(iter* it) {
         zox_sys_i(OutlineThickness, fontOutlineThickness);
         zox_sys_i(TextResolution, resolution);
         zox_sys_i(Layer, layer);
-        zox_sys_o(Invisible, render_disabled);
         entity canvas = zox_get_parent_by_id(world, e, zox_id(Canvas));
 #ifdef zox_safety_checks
         if (!zox_valid(canvas)) {
@@ -43,8 +41,9 @@ void glyph_spawn_system(iter* it) {
             e,
             zox_id(Glyph));
         // visibility follows the text, even when the glyph count didn't change
-        if (zox_has(e, TextRenderEnabler)) {
-            render_disabled->value = new_length == 0;
+        const byte hidden = zox_has(e, TextRenderEnabler) ? new_length == 0 : zox_has(e, Invisible);
+        if (hidden != zox_has(e, Invisible)) {
+            zox_set_tag(e, Invisible, hidden);
         }
         if (new_length == old_length) {
             continue;
@@ -120,7 +119,7 @@ void glyph_spawn_system(iter* it) {
                     zigel,
                     child_index,
                     zigel_layer);
-                zox_setv(e2, Invisible, render_disabled->value);
+                zox_set_tag(e2, Invisible, hidden);
                 if (centred) {
                     zox_add(e2, CentredGlyph);
                 }
