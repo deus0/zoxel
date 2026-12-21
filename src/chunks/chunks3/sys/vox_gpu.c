@@ -47,13 +47,13 @@ static inline byte vox_gpu_budget_turn(uint* turn) {
 
 // a model's grids at depth into grid (gpu_mesh_grid_bytes(depth) each, zeroed): its voxels, then each cell's sides that
 //  hide a kind's faces (gpu_mesh_grid_fill, terrain's fill: the shader's lights grid), a skinned one's bones after them
-//  (the caller's); extent its drawn cells' corners (NULL none), present its trees' bits. Its faces aren't counted here:
-//  the gpu counts them (vox_gpu_count_system). The cpu's alone (a body's on worker threads, bones/sys/skeleton_gpu.c),
-//  its trees locked by the caller
+//  (the caller's); shape its drawn cells' corners and a bound on its faces (NULL none, gpu_mesh_shape), present its
+//  trees' bits. Its faces aren't counted here: the gpu counts them (vox_gpu_count_system). The cpu's alone (a body's
+//  on worker threads, bones/sys/skeleton_gpu.c), its trees locked by the caller
 //  - materials: vox_material_table's, kind the mesh's
 //  - neighbors: a chunk's 6 neighbour chunks' trees at depth (a colored chunk3 parent's), NULL a model alone
 void vox_gpu_fill(byte* grid, const VoxelNode* root, const VoxelNode** neighbors, const byte* materials, byte kind,
-    byte depth, uint* present, int3* extent)
+    byte depth, uint* present, gpu_mesh_shape* shape)
 {
     const VoxelNode* trees[27] = { NULL };
     trees[OCTREE_INDEX(0, 0, 0)] = root;
@@ -62,12 +62,12 @@ void vox_gpu_fill(byte* grid, const VoxelNode* root, const VoxelNode** neighbors
         trees[OCTREE_INDEX(0, 0, 0) + (d >> 1 == 0 ? s : d >> 1 == 1 ? s * 3 : s * 9)] = neighbors[d];
     }
     *present = gpu_mesh_grid_fill(grid, grid + gpu_mesh_grid_bytes(depth), trees, NULL, depth, NULL, materials, kind,
-        extent);
+        shape);
 }
 
-// does a model draw any cells (vox_gpu_fill's extent): none, it has no faces and isn't dispatched
-static inline byte vox_gpu_drawn(const int3* extent) {
-    return extent[1].x > extent[0].x;
+// does a model draw any cells (vox_gpu_fill's shape): none, it has no faces and isn't dispatched
+static inline byte vox_gpu_drawn(const gpu_mesh_shape* shape) {
+    return shape->extent[1].x > shape->extent[0].x;
 }
 
 // a model's drawn cells' corners (vox_gpu_fill's extent) in its space: size, scale its ChunkSize and BlockScale (centred,
@@ -198,10 +198,12 @@ static byte vox_gpu_mesh_tree(const VoxelNode* root, const VoxelNode** neighbors
     }
     byte* grid = calloc(gpu_mesh_grid_bytes(depth) * 2, 1);
     uint present = 0;
-    int3 extent[2];
-    vox_gpu_fill(grid, root, neighbors, materials, kind, depth, &present, extent);
-    vox_gpu_bounds(extent, size, scale, node_depth, depth, bounds_out);
-    const byte dispatched = !vox_gpu_drawn(extent) ? vox_gpu_dispatch_none : vox_gpu_dispatch(grid, wanted, present,
+    gpu_mesh_shape shape;
+    vox_gpu_fill(grid, root, neighbors, materials, kind, depth, &present, &shape);
+    vox_gpu_bounds(shape.extent, size, scale, node_depth, depth, bounds_out);
+    // its room at least the fill's bound on its faces, so it's dispatched once
+    wanted = wanted > shape.faces ? wanted : shape.faces;
+    const byte dispatched = !vox_gpu_drawn(&shape) ? vox_gpu_dispatch_none : vox_gpu_dispatch(grid, wanted, present,
         palette, glows, materials, node_depth, depth, kind, size, scale, mesh, colors, room, NULL, command, fence);
     free(grid);
     return dispatched;

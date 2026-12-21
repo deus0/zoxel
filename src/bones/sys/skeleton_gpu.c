@@ -41,11 +41,13 @@ void skeleton_mesh_grid_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(RenderDepth);
     zox_sys_out(GridVoxels);
+    zox_sys_out(GridFaces);
     zox_sys_out(MeshVertices);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(RenderDepth, render_depth);
         zox_sys_o(GridVoxels, grid);
+        zox_sys_o(GridFaces, wanted);
         zox_sys_o(MeshVertices, vertices);
         if (zox_sys_budget_spent(skeleton_mesh_grid)) {
             break;
@@ -76,19 +78,21 @@ void skeleton_mesh_grid_system(iter* it) {
             if (grid->value) {
                 memset(grid->value, 0, cells * 2);
                 uint present;
-                int3 extent[2];
+                gpu_mesh_shape shape;
                 spinlock* lock = zox_octree_lock(world, vox);
                 zox_octree_lock_begin(lock);
                 vox_gpu_fill(grid->value, zox_get(vox, VoxelNode), NULL, materials, zox_block_material_solid, depth,
-                    &present, extent);
-                drawn = vox_gpu_drawn(extent);
+                    &present, &shape);
+                drawn = vox_gpu_drawn(&shape);
+                // its first room the fill's bound on its faces, so it's dispatched once
+                wanted->value = shape.faces;
                 if (drawn) {
                     skeleton_gpu_bones_grid(world, vox, skeleton_gpu_skinned(zox_get(skeleton, BoneLinks)), depth,
                         grid->value + cells * 2);
                 }
                 zox_octree_lock_end(lock);
-                vox_gpu_bounds(extent, zox_getv(vox, ChunkSize), zox_getv(vox, BlockScale), zox_getv(vox, NodeDepth),
-                    depth, bounds);
+                vox_gpu_bounds(shape.extent, zox_getv(vox, ChunkSize), zox_getv(vox, BlockScale),
+                    zox_getv(vox, NodeDepth), depth, bounds);
             }
         }
         // nothing drawn: no grid, no faces
@@ -170,8 +174,8 @@ void skeleton_mesh_gpu_system(iter* it) {
             dispatched = vox_gpu_dispatch(grid->value, wanted->value, 1u << OCTREE_INDEX(0, 0, 0),
                 zox_get(vox, ColorRGBs), zox_has(vox, ColorGlows) ? zox_get(vox, ColorGlows) : NULL, materials,
                 zox_getv(vox, NodeDepth), depth, zox_block_material_solid, zox_getv(vox, ChunkSize),
-                zox_getv(vox, BlockScale), mesh->value, colors->value, &room->value, &skin, vox_gpu_command_of(world, e),
-                vox_gpu_fence_of(world, e));
+                zox_getv(vox, BlockScale), mesh->value, colors->value, &room->value, &skin,
+                vox_gpu_command_of(world, e), vox_gpu_fence_of(world, e));
         }
         zox_vox_gpu_budget_used += get_time_ms() - begin;
         vox_gpu_meshed(world, e, dispatched, NULL, count, NULL);

@@ -110,11 +110,40 @@ static inline void zox_unlock_voxel_trees(
     }
 }
 
+// what a sided mesh's fill finds of its middle tree as it walks its nodes (gpu_mesh_grid_fill), no pass over its cells
+typedef struct {
+    int3 extent[2];     // its drawn cells' (kind's) lower and upper corners: a model's bounds
+    uint faces;         // its drawn nodes' outer cells' faces beside air or another kind in the voxels' grid: an upper
+                        //  bound on its faces (the sided rule hides a few more), the room it's first dispatched
+                        //  with (the gpu counts them)
+    const byte* voxels; // the voxels' grid, filled before its sides (gpu_mesh_grid_fill sets it)
+} gpu_mesh_shape;
+
+// a drawn node's outer cells' faces that show (gpu_mesh_shape's faces): each cell one past its sides that's air or
+//  another kind; start its corner in the grid (the middle tree's: one past it is still in the grid)
+static inline uint gpu_mesh_node_faces(const byte* voxels, const byte* materials, byte kind, int3 start, int span,
+    int length)
+{
+    uint faces = 0;
+    for (byte d = 0; d < 6; d++) {
+        const byte axis = d >> 1;
+        const int plane = d & 1 ? span : -1;
+        for (int a = 0; a < span; a++)
+        for (int b = 0; b < span; b++) {
+            const int3 p = axis == 0 ? (int3) { plane, a, b } : axis == 1 ? (int3) { a, plane, b } :
+                (int3) { a, b, plane };
+            const byte voxel = voxels[((start.x + p.x) * length + start.y + p.y) * length + start.z + p.z];
+            faces += !voxel || materials[voxel] != kind;
+        }
+    }
+    return faces;
+}
+
 // a tree's sides that hide a kind's faces into a sided grid (gpu_mesh_grid_fill), cells past it skipped: each node at
 //  target its bits, bit d its side facing d all hiding at full detail (get_node_sides_all_hide), as the cpu's colored
-//  walk hides a face at a lod
+//  walk hides a face at a lod; shape the middle tree's, NULL the rest
 static inline void gpu_mesh_grid_sides(const VoxelNode* node, const byte* materials, byte kind, byte depth, byte target,
-    int3 position, int3 origin, byte* sides, int length, int3* extent)
+    int3 position, int3 origin, byte* sides, int length, gpu_mesh_shape* shape)
 {
     const int span = 1 << (target - depth);
     const int3 start = { origin.x + position.x * span, origin.y + position.y * span, origin.z + position.z * span };
@@ -127,16 +156,20 @@ static inline void gpu_mesh_grid_sides(const VoxelNode* node, const byte* materi
         const VoxelNode* kids = get_children_VoxelNode(node);
         for (byte i = 0; i < octree_length; i++) {
             gpu_mesh_grid_sides(&kids[i], materials, kind, depth + 1, target, octree_child_position_int3(position, i),
-                origin, sides, length, extent);
+                origin, sides, length, shape);
         }
         return;
     }
-    // its drawn cells' corners, the middle tree's (its cells 1 to size in the grid)
-    if (extent && node->value && materials[node->value] == kind) {
+    // its drawn cells' corners (its cells 1 to size in the grid) and its faces' bound
+    if (shape && node->value && materials[node->value] == kind) {
         const int3 low = { start.x - 1, start.y - 1, start.z - 1 };
+        int3* extent = shape->extent;
         extent[0] = (int3) { int_min(extent[0].x, low.x), int_min(extent[0].y, low.y), int_min(extent[0].z, low.z) };
         extent[1] = (int3) { int_max(extent[1].x, low.x + span), int_max(extent[1].y, low.y + span),
             int_max(extent[1].z, low.z + span) };
+        // a lod's partial node shows what its children do: each of its sides
+        shape->faces += has_children_VoxelNode(node) ? 6 * span * span :
+            gpu_mesh_node_faces(shape->voxels, materials, kind, start, span, length);
     }
     byte hides = 0;
     for (byte d = 0; d < 6; d++) {
@@ -159,17 +192,19 @@ static inline void gpu_mesh_grid_sides(const VoxelNode* node, const byte* materi
 //  - sides (a sided mesh, a model's, NULL terrain's): each cell's sides that hide kind's faces (materials:
 //      vox_material_table's, gpu_mesh_grid_sides); its neighbours' cells their sides alone, their voxels left air
 //      (ambient occlusion stops at the chunk, vox_lookup_solid)
-//  - extent (a sided mesh's, NULL none): its drawn cells' (kind's) lower and upper corners, found as its sides are, by
-//      node: a model's bounds without a pass over its cells (its faces are counted on the gpu)
+//  - shape (a sided mesh's, NULL none): its drawn cells' corners and a bound on its faces, found as its sides are, by
+//      node (gpu_mesh_shape): its bounds and first room without a pass over its cells (the gpu counts its faces)
 static inline uint gpu_mesh_grid_fill(byte* voxels, byte* sides, const VoxelNode** trees, spinlock** locks, byte depth,
-    const byte* stops, const byte* materials, byte kind, int3* extent)
+    const byte* stops, const byte* materials, byte kind, gpu_mesh_shape* shape)
 {
     const int size = octree_size(depth);
     const int length = size + 2;
     uint present = 0;
-    if (extent) {
-        extent[0] = int3_single(size);
-        extent[1] = int3_zero;
+    if (shape) {
+        shape->extent[0] = int3_single(size);
+        shape->extent[1] = int3_zero;
+        shape->faces = 0;
+        shape->voxels = voxels;
     }
     for (sbyte z = -1; z <= 1; z++)
     for (sbyte y = -1; y <= 1; y++)
@@ -189,7 +224,7 @@ static inline uint gpu_mesh_grid_fill(byte* voxels, byte* sides, const VoxelNode
         }
         if (sides) {
             gpu_mesh_grid_sides(trees[i], materials, kind, 0, depth, int3_zero, origin, sides, length,
-                i == OCTREE_INDEX(0, 0, 0) ? extent : NULL);
+                i == OCTREE_INDEX(0, 0, 0) ? shape : NULL);
         }
         if (locks) {
             spin_unlock(locks[i]);

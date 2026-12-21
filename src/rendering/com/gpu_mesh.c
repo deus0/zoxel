@@ -18,8 +18,9 @@ zoxc_uint(GridLightsPresent);   // nearby chunks with lights
 // a model's grids filled on worker threads (GridVoxels: its voxels, sides and bones), its dispatch's turn the next
 //  frame; again when its count came back over its room
 zox_tag(GridFilled);
-// the faces a mesh's grid wants, read back from the gpu when they didn't fit (gpu_mesh_counted), 0 not known: its room
-//  grown to them just before it's meshed again (its last faces drawn till then)
+// the faces a mesh's grid wants: a body's fill's bound (gpu_mesh_shape), then the count read back from the gpu when
+//  they didn't fit (gpu_mesh_counted), 0 not known: its room grown to them just before it's meshed (its last faces
+//  drawn till then)
 zoxc_uint(GridFaces);
 
 void on_destroyed_MeshCommandGPULink(iter* it) {

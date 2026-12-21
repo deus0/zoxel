@@ -38,9 +38,12 @@ workers' time matters.
   13.9ms mean (5.3-22.1) of which the count 5.9 (42%), after 4.2ms (2.2-5.9); depth 6 3.6ms (1.3-7.5) after 1.1ms
   (0.6-2.1); skeleton_mesh_grid_system 0.10 to 0.03ms a frame, its slowest seen 17.6ms before, none over 25ms frames
   after. Same faces out (each mesh's final count, body_views and terrain_gpu_mesh, before and after).
-- the cost: a mesh's first dispatch has no room (nothing known), so it counts only and is dispatched again: a 128³
-  body's grid (6.6MB) uploaded twice, skeleton_mesh_gpu_system 2.8 then 4.4ms on the main thread (0.23ms a frame
-  over the run). Next: a room guess for a body's first mesh, or the upload's cost itself (a new buffer each time).
+- the first room: the fill's node walk bounds a model's faces (gpu_mesh_shape: each drawn leaf's outer cells beside
+  air or another kind, a lod's partial node all 6), so its first dispatch fits and it's dispatched once (no overflow
+  in walk_views or body_views; before, a body counted only, then dispatched again: 2.8 + 4.4ms). A 128³ body's
+  dispatch 0.8-1.2ms, the process's first 2-10ms (its buffers' first memory); skeleton_mesh_gpu_system 0.04-0.09ms
+  a frame over loading (0.23 before). The upload already reuses its buffer when it's big enough and no frame still
+  reads it (else a pooled slab slot, a memcpy into mapped memory).
 
 ## Goal 4: a body's combine off the frame
 The Quest walk after goal 1 (2026-12-21): its lowest low 8 fps, combine_vox_system 85ms in one frame (one body, one
