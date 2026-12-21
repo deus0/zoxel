@@ -7,6 +7,11 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 1. [ ] [saves] lag and crashes since the saves work: loading a save stalls its frames (the Quest's GL build: sim
       150-570 ms a frame, 2 s at worst, 3 then 31 of 125 chunks after a minute, a tiny save: realm.txt and
       blocks.txt only); found on the desktop (--continue --profile on a copy of the save), fixed, then rechecked
+      - 12-21 not reproduced on the desktop (release, a tiny save of realm.txt and blocks.txt, --continue against a new
+        game, profiled): Vulkan loads in ~1050 frames at 121fps, slowest 71ms, then plays at 98fps, slowest 24ms, the
+        same as a new game (99fps, slowest 70ms); GL warm the same. GL's first launch (an empty shader cache) stalls
+        4.3s on vox_gpu_count_system and 2.3s on vox_gpu_mesh_system, its shaders compiled at first use, a new game
+        too. Next: the Quest with --profile on its save (or its save pulled off it), the stall may be its driver's
 3. [ ] [xr] Quest baseline playable: its slow frames 20fps in release (the perf tests were terrain alone, not the
       game: perf_stream_game and an XR run instead). Its defaults done (xr_lower_graphics_defaults): post processing
       off for now, fades on (its near chunks are closer), fewer npcs (wild 7.8 to 5.9 round the player); next
@@ -26,7 +31,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
         observers ~20ms each of those frames (the walk's only frames over 20ms of both). Which observers and
         components: a rerun with --ids. Fix to agree on (spread the npcs' spawn over frames, or cheaper observers)
 4. [ ] [rendering] chunk visibility, after the flicker fix (core change: measured first)
-      - a tag on each mesh (Invisible is a byte now): the draw queries skip hidden meshes
+      - Invisible itself becomes a tag (a byte now: RenderDisabled was renamed Invisible 2026-12-06 but kept a byte), every
+        draw query skips it with !Invisible; no second tag beside it (a Culled tag for chunk meshes alone was tried)
       - set by better passing to children: a chunk's cull reaches its meshes
       - set by the spawn setters: a new or reused mesh takes its chunk's, never a stale copy
 6. [ ] [parts] a body's combine off the Quest's frame (65-127ms a body, its 1% lows in a town: tst/vr/profile): the

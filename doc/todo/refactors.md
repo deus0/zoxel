@@ -3,132 +3,84 @@ Code to restructure, cleanup and optimizations. New features are in [next.md](ne
 [bugs.md](bugs.md). Done items move to [done.md](done.md).
 
 **Contents:**
-- [Larger refactors](#larger-refactors)
-- [Engine-wide](#engine-wide)
+- [Priority](#priority): [In progress](#in-progress), [Small](#small-a-few-hours), [Medium](#medium-a-day-or-two), [Large](#large-a-week-or-more)
+- [Engine-wide](#engine-wide): [Consolidating components](#consolidating-components)
 - [By module](#by-module): [Sounds and Music](#sounds-and-music), [Terrain and Chunks](#terrain-and-chunks), [Generation, Biomes and Regions](#generation-biomes-and-regions), [Blocks](#blocks), [Models and Vox](#models-and-vox), [Characters and Npcs](#characters-and-npcs), [Bodies and Animations](#bodies-and-animations), [Combat, Skills and Stats](#combat-skills-and-stats), [Items and Placing](#items-and-placing), [Quests and Dialogue](#quests-and-dialogue), [UI and Huds](#ui-and-huds), [Map](#map), [Rendering, Lights and Cameras](#rendering-lights-and-cameras), [Gizmos, Debug and Tools](#gizmos-debug-and-tools), [Editor](#editor), [Saves, Realms and Game States](#saves-realms-and-game-states), [XR](#xr), [Module tests](modularity.md#module-tests), [Tests](#tests)
 - [Optimizations](#optimizations)
 
-## Larger refactors
+## Priority
 
-- Pipeline phases reoptimized (approved later work): zoxp_bodies (ragdoll bone bodies, between zoxp_locals and the
-  transform hierarchy) added 2026-12-14 as its own barrier; review the phases and merges per frame as a whole
-The bigger, current ones, with the most detail.
+Audited against live code 2026-12-21 (the items from the old Larger refactors and Engine lists, the rest of this doc
+is next, 50 at a time). Smallest first, an item is open only while live code still does what it wants changed.
+
+### In progress
+
+- Byte states to tags (doc/engine/states.md): Invisible, GenerateTunk, GenerateRegion, GenerateModel (a byte, its
+  systems never idle), ChunkLodDirty, the chunk dirty states as event tags; GenerateRealm later
+- The shared `Generate` state (a `zoxc_state` byte, deprecated: doc/engine/depreciated.md "Byte states") off its
+  ~55 files: biomes, textures, characters, parts, quests, npcs, nodes, maps..: `Generate` itself becomes a generic
+  tag (the user, 2026-12-21), used where it applies (the systems' queries also match the entity's kind, i.e. Biome),
+  a `GenerateX` tag only where one entity has several generators done apart (the texture Draw tags); core
+  `Generating` while busy. The byte generators too (GenerateChunk 111 uses, GenerateMusic, GenerateName), and
+  GenerateCharacter, a state. Until this refactor the byte generators become their own GenerateX tags (GenerateModel,
+  GenerateRegion, GenerateTunk), folded into the generic tag here. `Generate` now: 43 uses in 31 files, 5 systems
+  read it (biome colours and blocks, the node linker, texture draw, the game's biome blocks), the rest set it
+
+### Small (a few hours)
+
+- Lit meshes' sun is three globals (`render_sun_direction`, `render_sun_light`, `render_ambient_light`,
+  src/rendering/set/light.c) set as uniforms in vox_render.c for colored3D_lit: make it a light source entity (the
+  realm's `Sun`, day and night), read through the camera's view block, and the globals go; tst lit sets its own sun
+- The gles2 build (`zox_gles2` 18 uses, `zox_disable_ubos` 6, opengl/_.c): nothing builds it (the makefile's
+  run-gles2 needs a build-gles2 that's gone), and it has no uniform blocks, so every 3D shader's view block
+  (res/shaders/view.glsl) breaks it. Remove it and its `zox_disable_ubos` / `zox_disable_instancing` branches, or
+  bring it back with a fallback
+- Events: StreamEndEvent (8 uses, and other function events) to observers
+- Block model spawning out of the block_vox_meta functions (`spawn_block_vox_meta` still takes a SpawnBlock struct,
+  models/ins/block_meta.c)
+- Tooltip systems: a deselect closes by an observer (Deselect), none yet (tooltip_deselect_system is a system); the
+  select stays a system, as an observer on Select a fast flick lost the last icon's text (tst tooltip_flick);
+  tooltip_deselect_system stays as the flick's safety net
+- A blocks tool (bsh/tools/blocks.sh, doc/engine/tools.md, not made yet): every block's baked faces into
+  tst/blocks/, and a scene of the placed model blocks (grass, flowers, doors) several times each, to see their
+  variations
+- Tools out of the test harness, the rest (body, poses, ik_poses, walk, punch, model, gpu_lights, gpu_mesh,
+  compare_backends, compare_meshing and sample_report are in bsh/tools): those that run a `*_views` test become a
+  game flag doing the job and quitting (as `--maps`, towns/dbg/maps_dump.c), the test then calls the same functions
+  and checks what they make; items/tst/all.c, the all items cheat, is a debug tool
+- door_light, door_sky and glow_relight to an air chunk (terrain/tst/air_chunk.c, as door_load): no player, a few
+  seconds less each
+- Move damage_terrain_block's queue entry point (12 uses) beside the terrain damage system that consumes it (skills
+  owns the entry point, vodes3 the application), so terrain edits don't depend on combat skills
+- Queue delays by time, not frames
+- The pickup collider a child entity of the player
+
+### Medium (a day or two)
 
 - Split block_damage_queue_system's health/edit work from its sounds, popups and crack effects; terrain damage should be
   testable with a block manager and chunk alone, without realm-stat or presentation setup
-- Move damage_terrain_block's queue entry point beside the terrain damage system that consumes it (skills currently
-  owns the entry point, vodes3 the application), so terrain edits don't depend on combat skills
 - Share the tests' cpu/gpu drawn-face readback and voxel-face lookup rather than each test reimplementing vertex
   strides, packed directions and gpu command reads
 - Block activations (doors opened and shut, gravity cubes switched) on a queue like block edits (VoxelNodeQueue)
 	- now terrain_set_active sets ActiveOctree straight (items/fun/multi_block.c), so chunks3/net can't see them to
 	  share with a room: queued with an origin (zox_voxel_origin_*), its net code shares them as it does edits
-- refactor generation to use nodegraphs
-	- textures
-	- block vox models
-	- flesh out node processes to have more functions, using observers and nodes
-	- write more tests to maintain this
-- Move blocks from biome spawning back to realm
-	- we need rules that make each biome feel unique still
-	- we also still need variety of blocks to feel abundance
-- merge mesh building code from colored voxes and terrain vox
-	- uv placement would be a seperate system
-- refactor rest of byte / state components into using tags, if can be reduced
-- Remove the remaining `extern` uses (100 in src after the first cleanup): a module calling a later module's function
-  through an `extern` means the code is in the wrong module or the wrong order. Move each function to the module
-  that owns it (or the call to a later module, an observer there), so the include order (src/modules.c, each _.c)
-  is enough and no `extern` is needed
-- The gles2 build (`zox_gles2`, opengl/_.c): nothing builds it (the makefile's run-gles2 needs a build-gles2 that's
-  gone), and it has no uniform blocks, so every 3D shader's view block (res/shaders/view.glsl) breaks it. Remove it
-  and its `zox_disable_ubos` / `zox_disable_instancing` branches, or bring it back with a fallback
-- Lit meshes' sun is three globals (`render_sun_direction`, `render_sun_light`, `render_ambient_light`,
-  src/rendering/set/light.c) set as uniforms in vox_render.c for colored3D_lit: make it a light source entity (the
-  realm's `Sun`, day and night), read through the camera's view block, and the globals go; tst lit sets its own sun
-- Move third-party sources such as Flecs and SDL to our own forks included as git submodules. This preserves local
-  patches with normal history and lets us prepare upstream pull requests from the same checkout, replacing the current
-  downloaded-source plus patch-file workflow
-- Clean up the module organization: features in the module that owns them (doc/engine/architecture.md "Code goes
-  where it belongs"), folders as the coding standards lay out (com, pre, ins, fun, eve, sys, tst), no reaching into
-  another module's includes for load order
-- Poly terrain chunks: the island in tiles, each its own mesh, culled and later lodded, so maps can grow past 512m;
-  gpu meshing after, if building them shows in a profile (doc/plans/poly_terrains.md, Later)
-- Physics adds forces, never sets velocity or rotation (doc/modules/physics.md, the rule, 2026-11-28):
-  - mouse look by torque: the option is in (setting "Physics Turn", tst physics_turn), the user to play test it
-- Third person camera orbits more naturally (the user, 2026-11-28), as Mario Odyssey's: it swings round behind the
-  character as it runs (lazily, not snapped), the stick or mouse takes over at once and keeps the view where it was
-  left, it leans ahead of a turn and pulls in out of walls; now it orbits only by the mouse (controllers3/sys/orbit.c)
-- Movement inputs apart from the move system: players' devices and npc ai write one move input on a character, one
-  system moves them all by the same rules; tests read no real devices and set that input. Discuss first
-  (doc/plans/poly_terrains.md, Later)
-- A player's canvases (CanvasLink is many since 2026-11-20: its own, and while paused the shared one, huds
-  pause_canvas.c): ~90 places take `zox_get_link(player, CanvasLink)` as "its canvas", flecs keeps no order for
-  the targets; a helper (the canvas whose PlayerLink is the player) swapped in as files are touched. Input already
-  walks all of them (ui navigation begin.c, interaction raycast.c); tst coop_pause checks the first is its own paused
-- Activated block states (a door open, later redstone power) to an activation octree a chunk, out of BlockDatas,
-  which keeps data that doesn't change (directions, filler offsets): doc/modules/blocks.md "Planned"
-- Body parts by entities, not SlotType ids: realm parts found by find_slot_type, gear is by tag now (Hat, Shirt),
-  and character_body_spawn_system's slot tree as data (parent, anchor, offset, part) walked once (doc/features/body_equips.md)
-- GenerateModel (still a byte, models/generation) and the other byte states to tag events, so their systems idle
-  when nothing's generating
-- Text as ascii, not our custom glyph indexes, so strings and text data mix easily
-- Merge the voxel mesh builders (colored voxes and terrain): one side octree build, one face build, uvs and ao each
-  a pass of their own (the Big one under Models and Vox)
-- Greedy meshing for terrain (vox models done 2026-11-26, doc/plans/chunks_refactor.md phase 5): a big task, steps 5
-  in [chunks3.md](../modules/chunks3.md) (Greedy meshing): textures repeating inside a merged quad (a tile's uv by
-  fract, or a texture array), then lights (bake a face's 4 corner lights into its key, or relight by position), both
-  meshers (cpu grid, gpu); measure perf_terrain, dig_light, lod_light_flash
-- Block voxes from models into blocks: a block links its model and is tagged, no models module code needed
-- Tooltip systems: a deselect closes by an observer (Deselect); the select stays a system, as an observer on Select a
-  fast flick lost the last icon's text (tst tooltip_flick); tooltip_deselect_system is the flick's safety net
-- Locks on every VoxelNode setter and getter
-- The shaders and element render system reworked
-- Block model spawning out of the block_vox_meta functions (and their structs)
-- The pickup collider a child entity of the player
-- Generate states named alike: GenerateChunk and GenerateModel to Generate, Generating..
-- Chunk datas self contained: their own max depth, not the terrain's TerrainDepth
-- System timings off the system entities: a profile entity (a dataset) holding them
+- Chunk datas self contained: their own max depth, not the global `terrain_depth` (TerrainDepth was renamed, the
+  global is still read, i.e. chunks3/fun/lods.c)
+- A window's title as data, its header spawned by a system: spawning only sets data, the header code apart
+- No restore or dispose systems: queries in the gpu restore and dispose functions (systems cache their results a
+  frame), i.e. active_action_restore_system, lights3/sys/gpu_restore.c
+- Fewer VoxLink uses (20) where the chunk, tunk or region is a parent
 - Keyboard key helpers currently walk sibling zevices for each key read. Measure input-heavy and movement profiles, then use
   direct entity links or a cached ECS query if that cost matters; do not add a shadow array or callback map
-- Inputs need rebindable input actions. An action entity carries the existing button state; binding entities link it directly
-  to each physical key, button, stick or finger that drives it. One ordered input layer derives action state from those links,
-  and gameplay reads the action rather than a device-specific key or button. Keep actions and bindings in the player's entity
-  data, with no global binding arrays or callback lists; key events can then observe the action's transitions as well as the
-  physical zevice's
-
-### Tools out of the test harness (2026-11-22)
-
-- Move the looking tools into bsh/tools (doc/engine/tools.md): body, poses, ik_poses, walk, punch, model, gpu_lights,
-  gpu_mesh, compare_backends, compare_meshing, sample_report, code_stats. Those that run a `*_views` test become a
-  game flag doing the job and quitting (as `--maps`, towns/dbg/maps_dump.c), the test then calls the same functions
-  and checks what they make (the views a test checks stay tests, the ones only looked at become tools)
-- A blocks tool (bsh/tools/blocks.sh, doc/engine/tools.md): every block's baked faces into tst/blocks/, and a scene of
-  the placed model blocks (grass, flowers, doors) several times each, to see their variations
-
-### The mouse turns the head, the camera rides it (2026-11-22)
-
-- the look's pitch is the first person camera's own turn on the head: the head bone stays straight ahead, so other
-  players see every player's head looking straight ahead (multiplayer), and what reads the look (the guard's swing,
-  the body's lean, the dialogue aim) finds the camera first
-- the mouse pitches the head (head_look_system's ahead), the camera on it at the eyes: the look is the character's
-  state, free roam keeps it with no copy (LookHeld, LookHeldEye and first_person_look go), the lean's head turn and
-  the dialogue's aim are turns of the one head
-- check: the camera's height and looking down into the body (head_camera_offset turns with the head about the
-  neck), tests pitching the camera (guard_pitch, free_roam_pose, dialogue_aim) pitch the head
-
-### Tests in their own place (2026-11-22)
-
-- The game tests in gam/zoxel/tst back to their modules one at a time, each on a fixture of what it uses
-  (doc/plans/module_tests.md: sky, models, pickups, maps, items, quests done 2026-12-19)
-  - ready on branch gtests1's worktree, not merged: stat_icon_overlays (stats fixture), ui3_overlap (ui elements3);
-    each to be checked to fail with its code broken; statbars_hide failed on the stats fixture, kept in the game
-
-- tests that span modules sit where the build order lets them, not with what they test: find them a module after
-  the ones they use (a tst module last in the build)
-  - actions/tst/mirror_hat.c: the mirror (huds) following the body (equipment), huds builds before equipment
-  - vodes/doors/tst/door_sky.c and door_light.c use terrain/tst/glow_relight.c's room helpers
-  - door_light, door_sky and glow_relight to an air chunk (terrain/tst/air_chunk.c, as door_load): no player, a
-    few seconds less each
-  - items/tst/all.c, the all items cheat, lives in tests: a debug tool, tools out of the test harness
+- The mouse turns the head, the camera rides it (2026-11-22, LookHeld still 16 uses, first_person_look 4):
+	- the look's pitch is the first person camera's own turn on the head: the head bone stays straight ahead, so
+	  other players see every player's head looking straight ahead (multiplayer), and what reads the look (the
+	  guard's swing, the body's lean, the dialogue aim) finds the camera first
+	- the mouse pitches the head (head_look_system's ahead), the camera on it at the eyes: the look is the
+	  character's state, free roam keeps it with no copy (LookHeld, LookHeldEye and first_person_look go), the
+	  lean's head turn and the dialogue's aim are turns of the one head
+	- check: the camera's height and looking down into the body (head_camera_offset turns with the head about the
+	  neck), tests pitching the camera (guard_pitch, free_roam_pose, dialogue_aim) pitch the head
 - lod_flyby (terrain/tst/lod_flyby.c, bash bsh/tools/flyby.sh), unfinished (2026-11-23): a camera flying the terrain,
   recorded (flyby.gif), each frame's blinks and light pops against the 2 before, its worst frames as pngs
   - works: no player or menu (zox_tst_world_setup), its own camera a streamer (only a streaming camera culls chunks),
@@ -136,27 +88,104 @@ The bigger, current ones, with the most detail.
   - to do: its height over the land (zox_tst_flyby_ground) looked under it, check a frame; ~0.5 fps on lavapipe (the
     pixel checks a frame and the gif): try --gpu, fewer checks; then thresholds for its blinks and pops, a check on them
   - perf_terrain has the same culling problem: its viewport camera isn't a streamer, so the menu's camera culls chunks
-
-## Engine-wide
-
-### Engine
-
-- Events: StreamEndEvent (and other function events) to observers
-- A features.md listing every feature by module, and what's missing against other game engines
+- Tests in their own place (2026-11-22): the game tests in gam/zoxel/tst back to their modules one at a time, each
+  on a fixture of what it uses (doc/plans/module_tests.md: sky, models, pickups, maps, items, quests done 2026-12-19)
+  - ready on branch gtests1's worktree, not merged: stat_icon_overlays (stats fixture), ui3_overlap (ui elements3);
+    each to be checked to fail with its code broken; statbars_hide failed on the stats fixture, kept in the game
+  - tests that span modules sit where the build order lets them, a tst module last in the build: mirror_hat (now in
+    gam/zoxel/tst/actions), vodes/doors/tst/door_sky.c and door_light.c use terrain/tst/glow_relight.c's room helpers
 - Thread safety (doc/engine/thread_safety.md, tst pipeline_syncs):
 	- 10 merges (from 19), under 10: the transform chain is 5, billboards could rotate inside the hierarchy walk
 	- stream_npcs segfaulted once in a full suite run (before the octree barrier), watch for it
-- BlocksDirty not a state component
-- A window's title as data, its header spawned by a system: spawning only sets data, the header code apart
-- No restore or dispose systems: queries in the gpu restore and dispose functions (systems cache their results a
-  frame)
-- Listeners for several events: the game's state changes (modules add to prefab_game's listener), options; could
-  replace many systems
-- Queue delays by time, not frames
+- Pipeline phases reoptimized (approved later work): zoxp_bodies (ragdoll bone bodies, between zoxp_locals and the
+  transform hierarchy) added 2026-12-14 as its own barrier; review the phases and merges per frame as a whole
 - Cleaner build system logs
 - An import call for the import workflow
-- Fewer VoxLink uses where the chunk, tunk or region is a parent
 - More component checks (zox_has, safety checks), caught while testing
+- A features.md listing every feature by module, and what's missing against other game engines
+
+### Large (a week or more)
+
+- Remove the remaining `extern` uses (104 in src .c files): a module calling a later module's function through an
+  `extern` means the code is in the wrong module or the wrong order. Move each function to the module that owns it
+  (or the call to a later module, an observer there), so the include order (src/modules.c, each _.c) is enough and
+  no `extern` is needed
+- A player's canvases (CanvasLink is many since 2026-11-20: its own, and while paused the shared one, huds
+  pause_canvas.c): ~90 places take `zox_get_link(player, CanvasLink)` as "its canvas", flecs keeps no order for
+  the targets; a helper (the canvas whose PlayerLink is the player) swapped in as files are touched. Input already
+  walks all of them (ui navigation begin.c, interaction raycast.c); tst coop_pause checks the first is its own paused
+- Body parts by entities, not SlotType ids: realm parts found by find_slot_type (23 uses), gear is by tag now (Hat,
+  Shirt), and character_body_spawn_system's slot tree as data (parent, anchor, offset, part) walked once
+  (doc/features/body_equips.md)
+- Activated block states (a door open, later redstone power) to an activation octree a chunk, out of BlockDatas,
+  which keeps data that doesn't change (directions, filler offsets): doc/modules/blocks.md "Planned"
+- Locks on every VoxelNode setter and getter
+- Listeners for several events: the game's state changes (modules add to prefab_game's listener), options; could
+  replace many systems
+- System timings off the system entities: a profile entity (a dataset) holding them
+- Text as ascii, not our custom glyph indexes, so strings and text data mix easily
+- Inputs need rebindable input actions. An action entity carries the existing button state; binding entities link it directly
+  to each physical key, button, stick or finger that drives it. One ordered input layer derives action state from those links,
+  and gameplay reads the action rather than a device-specific key or button. Keep actions and bindings in the player's entity
+  data, with no global binding arrays or callback lists; key events can then observe the action's transitions as well as the
+  physical zevice's
+- Movement inputs apart from the move system: players' devices and npc ai write one move input on a character, one
+  system moves them all by the same rules; tests read no real devices and set that input. Discuss first
+  (doc/plans/poly_terrains.md, Later)
+- Physics adds forces, never sets velocity or rotation (doc/modules/physics.md, the rule, 2026-11-28):
+  - mouse look by torque: the option is in (setting "Physics Turn", tst physics_turn), the user to play test it
+- Third person camera orbits more naturally (the user, 2026-11-28), as Mario Odyssey's: it swings round behind the
+  character as it runs (lazily, not snapped), the stick or mouse takes over at once and keeps the view where it was
+  left, it leans ahead of a turn and pulls in out of walls; now it orbits only by the mouse (controllers3/sys/orbit.c)
+- Block voxes from models into blocks: a block links its model and is tagged, no models module code needed
+- Move blocks from biome spawning back to realm
+	- we need rules that make each biome feel unique still
+	- we also still need variety of blocks to feel abundance
+- Merge the voxel mesh builders (colored voxes and terrain): one side octree build, one face build, uvs and ao each
+  a pass of their own, uv placement a separate system (the Big one under Models and Vox)
+- Greedy meshing for terrain (vox models done 2026-11-26, doc/plans/chunks_refactor.md phase 5): a big task, steps 5
+  in [chunks3.md](../modules/chunks3.md) (Greedy meshing): textures repeating inside a merged quad (a tile's uv by
+  fract, or a texture array), then lights (bake a face's 4 corner lights into its key, or relight by position), both
+  meshers (cpu grid, gpu); measure perf_terrain, dig_light, lod_light_flash
+- The shaders and element render system reworked
+- Refactor generation to use nodegraphs
+	- textures
+	- block vox models
+	- flesh out node processes to have more functions, using observers and nodes
+	- write more tests to maintain this
+- Clean up the module organization: features in the module that owns them (doc/engine/architecture.md "Code goes
+  where it belongs"), folders as the coding standards lay out (com, pre, ins, fun, eve, sys, tst), no reaching into
+  another module's includes for load order
+- Move third-party sources such as Flecs and SDL to our own forks included as git submodules. This preserves local
+  patches with normal history and lets us prepare upstream pull requests from the same checkout, replacing the current
+  downloaded-source plus patch-file workflow
+- Poly terrain chunks: the island in tiles, each its own mesh, culled and later lodded, so maps can grow past 512m;
+  gpu meshing after, if building them shows in a profile (doc/plans/poly_terrains.md, Later)
+
+## Engine-wide
+
+### Consolidating components
+
+874 components declared (2026-12-21). Groups that hold the same kind of data under several names, each to one
+component (or one plus a tag that says which), when its users are read and agree. Live use counts beside each.
+Merge only where the meaning is the same, not names alike by chance.
+
+- Colours: `ElementFillColor` 22 / `ElementOutlineColor` 29 beside `FillColor` 97 / `OutlineColor` 72, also
+  `FontFillColor` 25 / `FontOutlineColor` 14 and `SelectedFillColor` 24 / `SelectedOutlineColor` 17: one fill and
+  outline pair, the element, font and selected kinds as the entity they're on or a tag
+- Disabled flags: `Disabled` 221 beside `ButtonDisabled` 8, `ClickDisabled` 20, `ItemListDisabled` 8,
+  `PickupDisabled` 11, `StatDisabled` 5, `BuildDisabled` 33, `CollisionDisabled` 17: tags each (states.md), or one
+  `Disabled` where the entity's kind already says which
+- Font sizes: `TextFontSize` 50, `TextFitFontSize` 22, `ElementFontSize` 14, `FontSize` 6, `PanFontSize` 6
+- Shapes: `Shape2Size`/`Shape3Size`, `Shape2Scale`/`Shape3Scale`, `Shape2MemberLinks`/`Shape3MemberLinks`, 2D and
+  3D kept apart only by name
+- Times: 22 `*Time` components (ActivateTime, CooldownTime, WarmupTime, SwingTime, HoldTime..) and the timers
+  (`ChunkMeshTimer`, `NavigatorTimer`, `PlayerStateTimer`, `TimerTime`): a shared time or timer where one entity
+  never holds two
+- Dirty bytes: ~30 `*Dirty` components beside core `Dirty` (states.md events): event tags, the ones in Priority
+  first
+- Links: ~20 `*Links` lists and ~150 `*Link`s, some naming the same relation by owner (Chest*Link): relationships
+  where flecs can say it (ChildOf done)
 
 ### States, events and tags
 
@@ -177,11 +206,9 @@ profile each, systems and observers counted together):
 - Select's pair (tooltip_select_system needs a system tag) and Begin / End / Exit (model node systems, heavy): keep,
   or one fragmenting tag removed by a phase end system
 - a grid laid out again when its elements change (only at spawn now)
-- the bulk byte states (StreamDirty, StreamDirty2, NpcSpawnZoneDirty, LightOctreeDirty, RenderDepthDirty,
-  RenderDistanceDirty): leave, unless a profile shows their increment systems
 - dead commented systems: find and remove the rest (5 removed 2026-11-21)
 
-- RenderDisabled a tag (Invisible), and one for not raycast or navigated to (DisableInteraction): it's a byte each
+- Invisible a tag (renamed from RenderDisabled 2026-12-06, still a byte: current.md 0 item 4), and one for not raycast or navigated to (DisableInteraction): it's a byte each
   draw reads; a window's tabs (ui/windows/ins/tabs.c) hide theirs with it for now
 
 **Byte states to event tags** (the way: an event tag added and removed instead of a byte set, a system removing
@@ -189,11 +216,9 @@ it, an Update variant tag the update systems read as a [none] term)
 - GenerateTexture done (2026-12-13): a GenerateX tag per generator, core `Generating` (non fragmenting) while busy
   (`generate_begin`, `generate_end`); next the same for GenerateRealm, GenerateTunk, GenerateRegion
 - PlayerStateDirty, NpcSpawnZoneDirty, ActiveActionDirty, StreamDirty, RenderDepthDirty (set per system, not a
-  zoxc_state, for terrain chunks too), ChunkLodDirty, RenderDistanceDirty, GlyphSpawnedDirty, ListPositionDirty
-- MeshDirty a tag; BuildMesh a tag, BuildSkeletonMesh after it
+  zoxc_state, for terrain chunks too), ChunkLodDirty (a byte), RenderDistanceDirty, StreamDirty2
 - A generic Dirty tag, used by stats
 - Initialize a non fragmenting tag, removed at the frame's end
-- Properties too: RenderDisabled, BlocksSpawned, ZeviceDisabled
 
 **Reactions to events, not systems**
 - Tooltips: events, not systems (an event holding several functions)
@@ -213,9 +238,7 @@ it, an Update variant tag the update systems read as a [none] term)
 		- not links: ComponentTarget, TaskbarWindowID (component ids), EventInput/2 (event payloads), DungeonWallType
 	- Indexed arrays (order matters, not links): ModelLods, Chunk3Stack, ChunkNeighbors, Chunk2Neighbors, CombineList
 	- ChunkEntities (reverse of ChunkLink, could become links)
-	- Children + ParentLink (old hierarchy, move to ChildOf)
 
-	- StatLinks (stats/fun/label.c still takes it): children and queries instead
 
 **Remove old structs**
 	- LayoutParentData
@@ -324,9 +347,8 @@ it, an Update variant tag the update systems read as a [none] term)
 	- gpu restore resets vox meshes twice (gpu_restore_vox_gpu vs gpu_restore_gpu_meshing), correct only through the
 	  "no command, room 0" case in vox_gpu.c (~20, an ordering risk)
 	- buffer room vs gpu_mesher_grow; vox_gpu_count_system vs chunk_gpu_mesh_count_system (gpu_mesher_counted inlined);
-	  the count buffers' creation copied three times; the per mesh mesher setup; vox_gpu_budget_turn vs zox_sys_budget
+	  the per mesh mesher setup; vox_gpu_budget_turn vs zox_sys_budget
 	  (~70 together)
-	- chunk_colors_build_system vs chunk_colors_gpu_system: palette, neighbours and locks, the see through child (~35)
 	- neighbour voxels and locks gathered three ways (build_grid.c, zox_octree_neighbor_locks, fetch_nearby_voxels)
 	- material and hides tables: vox_material_table vs get_block_materials, the hides loop three times (~20)
 	- the cpu mesh upload: mesh_update_characters3.c vs textured_upload.c (~20)
@@ -361,7 +383,6 @@ it, an Update variant tag the update systems read as a [none] term)
   change; local chunk lookups for block indexes
 - ChunkNeighborSystem: a new chunk added to its neighbours on init, found from the terrain's dictionary on spawn
 - Colour uploads for chunk meshes back (MeshColorsDirty)
-- DeactivateDelay on chunk meshes replaced by a system
 
 ### Generation, Biomes and Regions
 
@@ -528,7 +549,9 @@ it, an Update variant tag the update systems read as a [none] term)
 - Make correctness independent of host speed: wait on readiness/state and evaluate simulated time, not frame counts,
   wall-clock durations or performance thresholds under parallel load. Keep benchmark timings as metrics or controlled perf
   runs. The 16-way run exposed this in animation/combat assertions as well as instrument generation; fix the assertions'
-  clocks rather than weakening their observable checks or merely enlarging timeouts
+  clocks rather than weakening their observable checks or merely enlarging timeouts. Finding them by a model report
+  overflowed its context twice (2026-12-21), so list them with a bash tool instead (grep tst checks for frame counts and
+  get_time_ms), beside bsh/tests/lint_systems.sh
 - Shorter test times: the slowest first, the void or few entities; the latest results kept in doc/stats/results.md to
   compare
 - Test realm: tests make their own data, not the game's (doc/engine/coding_standards.md)
@@ -563,11 +586,9 @@ Performance work: measured first, compared after.
 	- far 32 (2026-11-21): ~75 to 80 of ~1000 stream frames over 8.3ms, 10 to 11.5ms each: ~6ms of many small
 	  systems and a ~2.5 to 3ms merge (that frame's table changes), no one system spiking (the stream sweep was 6.6ms,
 	  spread over frames now)
-	- consolidate chunk dirty states into a DirtyState (byte bitmask, core): RenderDepthDirty, RenderDistanceDirty,
-	  LightOctreeDirty, NpcSpawnZoneDirty, 2 bits each (trigger, active, end); present only while a bit's on, so their
-	  increment systems (~0.4ms a frame over every chunk) and readers only see dirty chunks, removed when all are off;
-	  more than 8 bits: a 16 bit DirtyState2. Setters from worker threads add a non fragmenting event tag, an observer
-	  ORs it in at the merge (two threads setting different bits in one byte lose one). Profile before and after
+	- the chunk dirty states (RenderDepthDirty, RenderDistanceDirty, LightOctreeDirty, NpcSpawnZoneDirty) become event
+	  tags as doc/engine/states.md says (the user, 2026-12-21: tags, not a DirtyState bitmask), so their increment
+	  systems (~0.4ms a frame over every chunk) and readers only see dirty chunks. Profile before and after
 	- then the build chain's tags (BuildChunkSides, BuildMesh, MeshDirty, ChunkLodDirty, ChunkUpdate, FindNeighbors):
 	  400 to 600 table moves a frame, most of the ~0.85ms merges and ~0.35ms observers an average frame
 

@@ -309,3 +309,9 @@ block_vox_hits waited for a bed's MeshVertices as its "meshed" signal. Once vox 
 frame 1 instead of frame 296 and hit a slime still standing on the bed. Wait on the state the check needs (a drawn
 mesh: MeshRenderCount) not on one that used to arrive at the same time. A fixture that places things also keeps the
 game's spawns out of its chunk (CharactersSpawned) so nothing else stands in the way.
+
+## A todo audited by whether its names still exist, 2026-12-21
+refactors.md was checked by grepping each item's component and system names: a name found meant the item was open.
+DeactivateDelay was still declared but its only system was commented out and nothing set it, and BlocksDirty was
+already a tag, so both looked open when they were done. An item is open only when its live code (not comments, not a
+lone declaration) still does what the item wants changed: read the uses before calling it open or sizing it.

@@ -8,7 +8,7 @@ the relevant change for `git show`. Check the old behavior and its tests before 
 | `zox_setv(slot, DataLink, item)` | `zox_set_link(world, slot, DataLink, item)` |
 | Register a callback with `add_to_InitializeEvent` | Observe `apps.App` and `core.Initialize` with `zox_on_add` |
 | Collect rows into a fixed array | Walk matching rows or collect with `zox_each_collect` before moving them |
-| Set a shared generation byte and scan for its value | Add a work tag and query it in the owning system |
+| Set a shared generation byte and scan for its value | Add the generic `Generate` tag (or a GenerateX tag where one entity has several generators) and query it with the entity's kind in the owning system |
 
 ## Entity reference components
 
