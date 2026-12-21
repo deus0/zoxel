@@ -12,6 +12,10 @@ Code: [src/cameras](../../src/cameras) (components, matrices, viewports), [src/r
 2. `view_projection_matrix_system`: `TransformMatrix` → `ViewProjectionMatrix`, `FrustumCorners`, `CameraPlanes`,
    `Position3DBounds` (the frustum's box). Streaming culls chunks with these (`camera_sees_bounds`), a chunk
    and its meshes tagged `Invisible` so the draws skip them (tst chunk_cull).
+   - Speed cost (2026-12-21, tst perf_rotate): `chunk_frustum_system` takes ~0.25 ms a frame, up from ~0.14 ms
+     when `Invisible` was a byte. It runs immediate and tags each chunk that turned, with its meshes and
+     characters (~1.7 chunks a frame while turning). Kept for clearer code: one store, and every draw skips
+     `!Invisible`. Average fps and the slowest frames stayed within noise.
 3. `camera_render3_system`, each 3D camera (`!CameraUI`): sets its viewport, clears only its rect (`zox_gpu_clear_rect`,
    scissored, `glClear` alone ignores the viewport), runs the render3D systems.
    - A `RenderCamera` draws to its `FrameBufferLink` texture, shown on the canvas by a render texture element

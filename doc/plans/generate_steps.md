@@ -1,0 +1,127 @@
+# Generate steps: modules adding their step without knowing each other
+
+Proposal (2026-12-21), for review before code. GenerateRegion first (the pilot), then GenerateTunk and the chunks.
+
+## Decided (the user, 2026-12-22)
+
+- Modules use the generic `Generate` tag where it can be generic, to keep components few (the user, 2026-12-22):
+  each module's system queries `Generate` with the entity's kind (Region, Tunk). A module's own tag
+  (i.e. GenerateTowns) only where its step must wait on another's or run apart.
+- `Generating` by a counter, `GenerateCounter`, not by order: an observer in each module adds 1 to the entity's
+  counter as its work starts and takes 1 off when it's done; `Generating` (and `Generate`) go when the counter is 0.
+  No module knows the order or which step is last, and a game's step joins with its own observer.
+- Module order fixed to the step order: towns after mountains in src/modules.h (towns loads at 69, mountains at 70
+  now), so a later step can name an earlier module's own tag where it must wait on it.
+- The sections below are the proposal this replaces, kept for the reasoning.
+
+## Today
+
+`GenerateRegion` is a byte with steps, each module writing the next one's value:
+
+| Value | Who runs it | Then writes |
+|---|---|---|
+| mountains (1) | mountains/sys/spawn.c | towns_trigger |
+| towns_trigger, towns, towns_homes (2-4) | towns/sys/spawn.c | dungeons |
+| dungeons (5) | dungeons/sys/spawn.c | population |
+| population (6) | npcs/sys/population.c | end (0) |
+
+Each module knows the order and the next module's step. `GenerateTunk` is the same (biomes, heights, vegetation,
+mountains, towns, end; tunks/sys/stack_trigger.c ends it). Readers of "done" check the byte for 0 (regions/fun/tunk.c,
+dungeons/sys/chunks.c, town_placer.c, about 15 tests).
+
+The module order (src/modules.h) is not the step order. towns (69) loads before mountains (70), but the mountains
+step runs before towns. dungeons (81) and npcs (87) load after both.
+
+## The ways
+
+Each way has a step tag per module (`GenerateMountains`, `GenerateTowns`, `GenerateDungeons`, `GeneratePopulation`).
+A step's system matches `[none] GenerateX`, does its work and ends its step. Core `Generating` (non fragmenting) is
+on while any step is left, which is what "done" readers check.
+
+### 1. Relay observers (the user's idea)
+
+The later module observes the earlier module's tag. When that tag is removed (OnRemove), it adds its own:
+`zox_on_remove(towns_after_mountains, [none] mountains.GenerateMountains, [none] regions.Region)` adds `GenerateTowns`.
+
+- **What a module knows**: the tag of the step before it.
+- **Joining in**: observe the step before you. To join between two steps, the step that followed must observe the
+  new step instead. Otherwise both run after the same step (a fork, not an insert).
+- **Waiting** (towns after dungeons): the relay is the wait, written in the module that waits.
+- **Cost**: none per frame. One observer call per step per region, at the merge.
+- **Checks**:
+  - A module can only name a tag from a module that loads before it. towns can't observe `GenerateMountains`
+    (towns 69, mountains 70), so steps must follow the load order, or a module moves.
+  - OnRemove fires in the merge that flushes a deferred remove, on the main thread. The add it makes is a command
+    too, flushed in that merge or the next (to check with a test).
+  - Deleting a region mid step fires OnRemove too, so the relay adds the next tag to a dying entity. flecs skips
+    commands for an entity that isn't alive (flecs.c, the command flush: `!is_alive` makes it a skip). This needs a
+    test (delete a region in each step).
+  - Generating: the first step adds it, and only the last step removes it. But "last" is then known by whoever
+    nothing observes, which no module can see. A game's step after population would run with Generating already
+    off. So the end needs a rule of its own (a count of steps left, or way 2's list).
+  - A game adds its step by observing the step before (population), with the same end problem.
+
+### 2. An order owned by data, ended by a core function (recommended)
+
+Each module registers its step tag with core and names the step it follows by its name (a string looked up when the
+order is built, so load order doesn't matter):
+`generate_step_add(world, zox_id(Region), zox_id(GenerateTowns), "mountains.GenerateMountains")`.
+Core keeps an ordered list of step tags per kind (Region, Tunk, Chunk), sorted once after every module is imported.
+A system ends its step with `generate_step_end(world, e, zox_id(Region), zox_id(GenerateTowns))`. That removes its
+tag and adds the next one in the list, or removes `Generating` if it was the last. `generate_start(world, e, kind)`
+adds the first tag and `Generating`.
+
+- **What a module knows**: its own tag, and the name of the step it waits on (none for "any time").
+- **Joining in**: register with the step you follow. A step registered after the same step goes after it in the
+  list (insert, not fork). A game registers its own in its module, the same way.
+- **Waiting**: the name in the registration. Several waits at once ("after dungeons and towns") are a list of names.
+- **Cost**: none per frame, one list walk (a few entries) per step per region. Same commands as today.
+- **Generating** stays on until the last step in the list ends, whoever registered it. A deleted region needs
+  nothing: its commands are skipped.
+- It's a function call in the step's own system, not an observer. Nothing runs at the merge, and the system that
+  finished is the one that starts the next.
+
+### 3. All step tags at once, each step's query excludes the earlier ones
+
+Start adds every step's tag. Towns' system matches `[none] GenerateTowns, [none] !GenerateMountains`.
+
+- **What a module knows**: the tags of every step before it, at compile time (load order again).
+- **Joining in**: the steps after you must add your tag to their queries.
+- **Cost**: a query term per earlier step, and steps waiting on nothing could run in parallel.
+- No end problem: `Generating` goes when the last tag goes (an OnRemove on each step that checks the rest, or way 2's
+  function).
+
+### 4. The build order or the texture Draw tags
+
+The module order doesn't follow the step order (towns before mountains), so it can't decide who goes next. The
+texture Draw tags (`generate_begin`, `generate_end`, src/_/fun/generate.c) are one tag per generator, run apart and
+in no order, so they don't chain. Way 2 extends them: the same `Generating`, with an order added.
+
+## Recommendation
+
+Way 2. A module knows only its own step and the one it waits on, and by name, so the load order doesn't constrain
+the steps. One function ends a step, starts the next, and clears `Generating` at the end. A game's step joins the
+same way. The user's relay (way 1) is close: way 2 is the same relay written as data, with the end known. If the
+relays are wanted as observers, core can turn the list into them, but the function avoids the merge timing and the
+deleted entity case.
+
+**Regions**: `GenerateMountains` (start), `GenerateTowns` after mountains (its three sub steps stay inside towns as its
+own byte or tags; nobody else reads them), `GenerateDungeons` after towns, `GeneratePopulation` after dungeons.
+`GenerateRegion` goes. "Done" readers check `!Generating` (regions/fun/tunk.c, town_placer.c, dungeons/sys/chunks.c,
+tests).
+
+**Tunks**: the same list for kind Tunk: `GenerateBiomes`, `GenerateHeights` after biomes, `GenerateVegetation` after
+heights, `GenerateTunkMountains` after vegetation, `GenerateTunkTowns` after mountains (it waits on its region's
+towns, checked in its system as now). stack_trigger's end becomes the last `generate_step_end`.
+
+**Chunks**: the chunk build (generate, sides, mesh) is a chain with lods and neighbours (ChunkLodDirty, BuildMesh),
+not a fixed list per chunk; only its generate part (voxels, then decor, block spawns) would take the list, after
+tunks prove it.
+
+## Steps
+
+1. Core: `generate_step_add`, `generate_start`, `generate_step_end`, and a test with three bare steps (one registered
+   by name before its target module, one inserted between two, one entity deleted mid step).
+2. Regions: the four tags, `GenerateRegion` gone, tests (dungeons spawn and states, town_maps, npc_attacks,
+   town_villagers, home_ground) set or wait on tags.
+3. Tunks, then the chunks' generate part, each measured (perf_stream, perf_terrain).
