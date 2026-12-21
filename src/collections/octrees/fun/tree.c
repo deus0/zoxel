@@ -81,6 +81,22 @@ static inline byte reduce_octree_node(
         type_offset);
 }
 
+// every value in a tree (each node's, open ones' too, as is_in_octree and get_octree_max_value read them) marked in
+//  in[256], one walk: a palette's colours checked without a walk each
+static inline void octree_values_in(const void* node, size_t stride, size_t type_offset, byte* in) {
+    if (!node) {
+        return;
+    }
+    in[octree_value(node)] = 1;
+    void* children = octree_children(node, type_offset);
+    if (!children) {
+        return;
+    }
+    for (byte i = 0; i < octree_length; i++) {
+        octree_values_in(octree_child(children, i, stride), stride, type_offset, in);
+    }
+}
+
 static inline byte is_in_octree(
     const void* node,
     size_t stride,

@@ -236,6 +236,103 @@ static inline void combine_parts_write(const combine_parts* parts, byte* voxels,
         parts->size);
 }
 
+// a part placed into the body from its octree, no grid of it: each closed node (or one at its depth) a block of its
+//  own cells, placed as the cells it covers (stretched: an own cell over many placed ones, or none)
+typedef struct {
+    combine_parts* parts;
+    byte* body;
+    int body_length;
+    const byte* remap;
+    byte entry;
+    byte is_over;
+    byte depth;                 // the depth it's read at (CombineDepths: coarser than its own)
+    int3 own;                   // its own size, cells past it unplaced
+    int3 origin;
+    const int* low[3];          // each own cell's placed cells, x y z: low to high (none if low >= high)
+    const int* high[3];
+    int3* size;                 // the body's size, its flesh's bounds
+    int3* flesh_low;
+    int3* flesh_high;
+} combine_place;
+
+// a placed cell: its voxel (its part's colour there, 0 air) and if it's inside its clothes' volume
+static inline void combine_place_cell(const combine_place* place, int3 position, byte voxel, byte inside) {
+    combine_parts* parts = place->parts;
+    if (!voxel) {
+        // enclosed empty apparel is fitting information too, but adds no visible voxel
+        if (inside) {
+            combine_part_set(parts, position, place->entry, place->is_over, 0);
+        }
+        return;
+    }
+    // its colour in the body's palette (+ 1 for air), 0 past its max
+    const byte value = place->remap[voxel];
+    if (!value) {
+        return;
+    }
+    if (parts && !place->is_over && combine_part_touches(parts, position, place->entry + 1)) {
+        return;
+    }
+    place->body[((size_t) position.x * place->body_length + position.y) * place->body_length + position.z] = value;
+    if (!place->is_over) {
+        *place->flesh_low = int3_min_each(*place->flesh_low, position);
+        *place->flesh_high = int3_max_each(*place->flesh_high, position);
+    }
+    if (parts) {
+        combine_part_set(parts, position, place->entry, place->is_over, 1);
+    }
+    *place->size = int3_max_each(*place->size, position);
+}
+
+// a node of its voxels (and of its clothes' volume, mask, read alongside) placed: a block once both are closed or at
+//  its depth, else its 8 (a closed one stands for each of its 8); air with nothing inside skipped whole
+static inline void combine_place_node(const combine_place* place, const void* voxels, const void* mask, byte depth,
+    int3 position)
+{
+    const int span = 1 << (place->depth - depth);
+    const int3 from = int3_multiply_int(position, span);
+    if (from.x >= place->own.x || from.y >= place->own.y || from.z >= place->own.z) {
+        return;
+    }
+    const void* voxel_kids = depth < place->depth ? octree_children(voxels, octree_type_offset_VoxelNode) : NULL;
+    const void* mask_kids = mask && depth < place->depth ? octree_children(mask, octree_type_offset_MaskOctree) : NULL;
+    if (!voxel_kids && !octree_value(voxels) && (!mask || (!mask_kids && !octree_value(mask)))) {
+        return;
+    }
+    if (voxel_kids || mask_kids) {
+        for (byte i = 0; i < octree_length; i++) {
+            combine_place_node(place,
+                voxel_kids ? octree_child((void*) voxel_kids, i, sizeof(VoxelNode)) : voxels,
+                mask_kids ? octree_child((void*) mask_kids, i, sizeof(MaskOctree)) : mask,
+                depth + 1, octree_child_position_int3(position, i));
+        }
+        return;
+    }
+    const byte voxel = octree_value(voxels);
+    const byte inside = mask && octree_value(mask);
+    // its own cells' placed ones, each axis (contiguous: an own cell's placed ones are, in order)
+    const int own[3] = { place->own.x, place->own.y, place->own.z };
+    const int start[3] = { from.x, from.y, from.z };
+    int low[3], high[3];
+    for (byte a = 0; a < 3; a++) {
+        low[a] = INT_MAX;
+        high[a] = 0;
+        const int end = start[a] + span < own[a] ? start[a] + span : own[a];
+        for (int o = start[a]; o < end; o++) {
+            if (place->low[a][o] < place->high[a][o]) {
+                low[a] = place->low[a][o] < low[a] ? place->low[a][o] : low[a];
+                high[a] = place->high[a][o] > high[a] ? place->high[a][o] : high[a];
+            }
+        }
+    }
+    int3 p;
+    for (p.x = low[0]; p.x < high[0]; p.x++)
+    for (p.y = low[1]; p.y < high[1]; p.y++)
+    for (p.z = low[2]; p.z < high[2]; p.z++) {
+        combine_place_cell(place, int3_add(place->origin, p), voxel, inside);
+    }
+}
+
 void combine_vox_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -290,7 +387,6 @@ void combine_vox_system(iter* it) {
         //  voxel each way was half its combine
         const int body_length = octree_size(ndepth->value);
         byte* body = calloc((size_t) body_length * body_length * body_length, 1);
-        byte* part_voxels = NULL;
         // each voxel's part, for its bone (BoneNode, doc/features/skeletons.md)
         BoneNode* bone_nodes = zox_has(e, BoneNode) ? zox_getm(e, BoneNode) : NULL;
         const CombineOver* over = zox_has(e, CombineOver) ? zox_get(e, CombineOver) : NULL;
@@ -364,14 +460,14 @@ void combine_vox_system(iter* it) {
                 parts->depths[j] = vox_depth;
             }
             const VoxelNode* vox_octree = zox_get(vox, VoxelNode);
-            // its voxels in a grid, one walk (octree_fill_grid), each placed (or stretched over many) an array read
-            const int part_length = octree_size(vox_depth);
-            part_voxels = realloc(part_voxels, (size_t) part_length * part_length * part_length);
-            octree_fill_grid(vox_octree, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, vox_depth, int3_zero,
-                int3_zero, part_voxels, part_length, 0);
             const ColorRGBs* vox_colors = zox_get(vox, ColorRGBs);
-            // get max octree type
-            byte max_color_index = get_max_value_VoxelNode(vox_octree);
+            // its values, one walk (its max, and each colour in it or not: a walk each was most of its palette)
+            byte values_in[256] = { 0 };
+            octree_values_in(vox_octree, sizeof(VoxelNode), octree_type_offset_VoxelNode, values_in);
+            byte max_color_index = 0;
+            for (int k = 0; k < 256; k++) {
+                max_color_index = values_in[k] ? k : max_color_index;
+            }
             if (dbg_log) {
                 zox_log("Vox [%i] max_color_index for vox [%s] [%i]", j, zox_get_name(vox), max_color_index);
             }
@@ -380,7 +476,7 @@ void combine_vox_system(iter* it) {
             byte remap[256] = { 0 };
             for (ushort k = 0; k < max_color_index && k < vox_colors->length; k++) {
                 // NOTE: Added check to make sure color is actually inside vox, for imported voxes
-                byte is_in = is_in_VoxelNode(vox_octree, k + 1);
+                byte is_in = values_in[k + 1];
                 if (!is_in) {
                     continue;
                 }
@@ -410,66 +506,48 @@ void combine_vox_system(iter* it) {
                 parts->sizes[j] = vox_size;
                 parts->placed[j] = placed;
             }
-            ushort3 max_placement = (ushort3) {
-                vposition.x + placed.x,
-                vposition.y + placed.y,
-                vposition.z + placed.z
-            };
-            ushort3 lposition = ushort3_zero;
-            ushort3 position;
-            for (lposition.x = 0, position.x = vposition.x; position.x < max_placement.x; position.x++, lposition.x++) {
-                for (lposition.y = 0, position.y = vposition.y; position.y < max_placement.y; position.y++, lposition.y++) {
-                    for (lposition.z = 0, position.z = vposition.z; position.z < max_placement.z; position.z++, lposition.z++) {
-                        byte3 local_position = ushort3_to_byte3(lposition);
-                        local_position = (byte3) { (byte) combine_across(lposition.x, vox_size.x, placed.x),
-                            (byte) (lposition.y * vox_size.y / placed.y),
-                            (byte) combine_across(lposition.z, vox_size.z, placed.z) };
-                        if (flipped) {
-                            local_position.y = vox_size.y - 1 - local_position.y;
-                        }
-                        byte place_vox_value = part_voxels[((size_t) local_position.x * part_length + local_position.y) *
-                            part_length + local_position.z];
-                        if (!place_vox_value) {
-                            // enclosed empty apparel is fitting information too, but adds no visible voxel
-                            if (parts && cloth_volume && getv_MaskOctree(cloth_volume, vox_depth, local_position)) {
-                                combine_part_set(parts, ushort3_to_int3(position), j, is_over, 0);
-                            }
-                            continue;
-                        }
-                        // its colour in the body's palette (+ 1 for air), 0 past its max
-                        const byte value = remap[place_vox_value];
-                        if (!value) {
-                            continue;
-                        }
-                        byte3 positionb = ushort3_to_byte3(position);
-                        if (parts && !is_over && combine_part_touches(parts, ushort3_to_int3(position), j + 1)) {
-                            continue;
-                        }
-                        body[((size_t) positionb.x * body_length + positionb.y) * body_length + positionb.z] = value;
-                        if (!is_over) {
-                            flesh_low = int3_min_each(flesh_low, ushort3_to_int3(position));
-                            flesh_high = int3_max_each(flesh_high, ushort3_to_int3(position));
-                        }
-                        if (parts) {
-                            combine_part_set(parts, ushort3_to_int3(position), j, is_over, 1);
-                        }
-                        // Expands the size of our vox
-                        if (position.x >= new_csize.x) {
-                            new_csize.x = position.x;
-                        }
-                        if (position.y >= new_csize.y) {
-                            new_csize.y = position.y;
-                        }
-                        if (position.z >= new_csize.z) {
-                            new_csize.z = position.z;
-                        }
-                        // zox_log("At [%ix%ix%i] placed [%i] - from [%ix%ix%i]", position.x, position.y, position.z, value, gposition.x, gposition.y, gposition.z);
+            // each own cell's placed cells, each axis: x and z stretched across (combine_across), its rows repeated
+            //  or skipped to its height (flipped: upside down)
+            const int3 placed_own = int3_max_each(vox_size, int3_one);
+            int low_x[placed_own.x], high_x[placed_own.x], low_y[placed_own.y], high_y[placed_own.y],
+                low_z[placed_own.z], high_z[placed_own.z];
+            int* lows[3] = { low_x, low_y, low_z };
+            int* highs[3] = { high_x, high_y, high_z };
+            const int places[3] = { placed.x, placed.y, placed.z };
+            const int owns[3] = { vox_size.x, vox_size.y, vox_size.z };
+            for (byte a = 0; a < 3; a++) {
+                for (int o = 0; o < owns[a]; o++) {
+                    lows[a][o] = INT_MAX;
+                    highs[a][o] = 0;
+                }
+                for (int at = 0; at < places[a]; at++) {
+                    int o = a == 1 ? at * owns[a] / places[a] : combine_across(at, owns[a], places[a]);
+                    if (a == 1 && flipped) {
+                        o = owns[a] - 1 - o;
                     }
+                    lows[a][o] = at < lows[a][o] ? at : lows[a][o];
+                    highs[a][o] = at + 1 > highs[a][o] ? at + 1 : highs[a][o];
                 }
             }
+            const combine_place place = {
+                .parts = parts,
+                .body = body,
+                .body_length = body_length,
+                .remap = remap,
+                .entry = j,
+                .is_over = is_over,
+                .depth = vox_depth,
+                .own = vox_size,
+                .origin = byte3_to_int3(vposition),
+                .low = { low_x, low_y, low_z },
+                .high = { high_x, high_y, high_z },
+                .size = &new_csize,
+                .flesh_low = &flesh_low,
+                .flesh_high = &flesh_high,
+            };
+            combine_place_node(&place, vox_octree, parts ? cloth_volume : NULL, 0, int3_zero);
             // zox_log(" + vox %i [%s] c[%i] at [%ix%ix%i] of s[%ix%ix%i]", j, zox_get_name(vox), acolors->length, vposition.x, vposition.y, vposition.z, vox_size.x, vox_size.y, vox_size.z);
         }
-        free(part_voxels);
         if (parts) {
             combine_parts_resolve(parts, body, body_length);
         }
