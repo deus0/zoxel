@@ -216,8 +216,10 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
         part_position = (int3) { centred.x, part_position.y, centred.z };
     }
     int3 grid_position = int3_sub(part_position, grid_low);
+    // clothes with a model a build are fitted to it, not stretched (gear_builds_spawn)
+    const byte fitted = anchor == body_anchor_over && part_build_group(world, vox) ? combine_fitted : 0;
     if (!body_build_add(world, b, slot, vox, part_depth, (anchor == body_anchor_over ? combine_over : 0) |
-        (flipped ? combine_flipped : 0), &grid_position, grid_size)) {
+        (flipped ? combine_flipped : 0) | fitted, &grid_position, grid_size)) {
         return;
     }
     part_position = int3_add(grid_position, grid_low);   // shifted to fit with the rest

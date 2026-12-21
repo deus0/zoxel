@@ -40,10 +40,16 @@ graph per part, its lobes create shape nodes placed and sized by graph variables
 setting its own from the part's shape (`limb_lobes`, `hips_lobes`, `chest_lobes`, with the part's weight: how much muscle
 and fat show on it). A part's blueprint is `body_build_reach` (1.4) times its average width; its lobes start at 0 across,
 so its bounds are its voxels'. The group holds its first model's build. `body_combine_system` places each part's model
-nearest the body's build (`part_build_model`) and waits for all of a part's builds to generate. Clothes and armour are
-fitted round every build sized as the average's (`chest_fit_boxes`) and stretched across with the part they cover: the
-combine reads it off the part's vox, its width and depth over its group's first's (chunks3's `combine_over_size`).
-Heights don't change. Tests: `body_builds` (a limb's builds, clearly thinner to broader,
+nearest the body's build (`part_build_model`) and waits for all of a part's builds to generate. A shirt has a model
+a build too (`gear_builds_spawn`: a blueprint each, fitted to its build alone by `chest_fit_boxes`), the body wearing
+its build's at its own size (`combine_fitted`); one fitted round every build was the fattest's on a lean body, its
+sides out by the hanging arms, their bones moving the torso. Clothes without builds are stretched across with the
+part they cover: its vox's width and depth over its group's first's (chunks3's `combine_over_size`). Heights don't
+change. The combine (chunks3's `combine_vox_system`) unpacks each part once (`octree_fill_grid`), places
+into a grid and builds the body's voxels and bones once (`octree_from_grid`). Clothes voxels take their bones by
+growing the body's parts through the cloth and its hollow inside the clothes' `MaskOctree`, a cellular automaton a layer
+at a time, only the unset read each layer (doc/features/skeletons.md): so a garment's bones follow its mask's shape. At Block
+Res 4 cloth is a voxel thick, a side and a sleeve can be one wall: posed models (arms out) for those. Tests: `body_builds` (a limb's builds, clearly thinner to broader,
 the nearest picked), `town_guards` (a guard's build), the `build_views` dev tool (a row of villagers across builds, front
 and side).
 

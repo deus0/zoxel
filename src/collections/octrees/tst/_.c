@@ -906,6 +906,52 @@ void zox_tst_octree_validate_check(ecs* world) {
     zox_tst_octree_free(&root);
 }
 
+// octree_from_grid: a tree built from a grid (octree_fill_grid's layout) reads as it, fully reduced, and back to the
+//  same grid; with high (the data's bounds), cubes past it 0 leaves and the rest the same
+void zox_tst_octree_from_grid_check(ecs* world) {
+    (void) world;
+    static byte reference[zox_tst_octree_volume];
+    static byte grid[zox_tst_octree_volume];
+    static byte back[zox_tst_octree_volume];
+    const int length = zox_tst_octree_size;
+    int fills[] = { 30, 3000, 40000 };
+    for (byte f = 0; f < 3; f++) {
+        zox_tst_octree_seed = 199 + f;
+        TstNode filled;
+        zox_tst_octree_fill_random(&filled, reference, fills[f], 3);
+        zox_tst_octree_free(&filled);
+        for (int i = 0; i < zox_tst_octree_volume; i++) {
+            const byte3 p = zox_tst_octree_position(i);
+            grid[(p.x * length + p.y) * length + p.z] = reference[i];
+        }
+        TstNode root;
+        zox_tst_octree_init(&root, 0);
+        octree_from_grid(&root, sizeof(TstNode), octree_type_offset_TstNode, 0, zox_tst_octree_depth, int3_zero, grid,
+            length, (int3) { length, length, length });
+        zox_tst_octree_compare(&root, reference, "from a grid");
+        zox_tst_check(!zox_tst_octree_count_reducible(&root), "built from a grid with [%i] uniform branches open",
+            zox_tst_octree_count_reducible(&root));
+        octree_fill_grid(&root, sizeof(TstNode), octree_type_offset_TstNode, 0, zox_tst_octree_depth, int3_zero,
+            int3_zero, back, length, 0);
+        zox_tst_check(!memcmp(grid, back, zox_tst_octree_volume), "from a grid and back [%i] differs", f);
+        zox_tst_octree_free(&root);
+    }
+    // its data in a corner (as a body in its tree's cube): built with high, the same as without
+    const int3 high = { 10, 20, 7 };
+    for (int i = 0; i < zox_tst_octree_volume; i++) {
+        const byte3 p = zox_tst_octree_position(i);
+        const byte value = p.x < high.x && p.y < high.y && p.z < high.z ? 1 + (zox_tst_octree_rand() % 3) : 0;
+        reference[i] = value;
+        grid[(p.x * length + p.y) * length + p.z] = value;
+    }
+    TstNode root;
+    zox_tst_octree_init(&root, 0);
+    octree_from_grid(&root, sizeof(TstNode), octree_type_offset_TstNode, 0, zox_tst_octree_depth, int3_zero, grid,
+        length, high);
+    zox_tst_octree_compare(&root, reference, "from a grid with its bounds");
+    zox_tst_octree_free(&root);
+}
+
 #include "components.c"
 
 void zox_tsts_octrees(ecs* world) {
@@ -916,6 +962,7 @@ void zox_tsts_octrees(ecs* world) {
     zox_tst_add("octree_reduce", zox_tst_octrees_ready, zox_tst_octree_reduce_check, timeout);
     zox_tst_add("octree_optimize", zox_tst_octrees_ready, zox_tst_octree_optimize_check, timeout);
     zox_tst_add("octree_clone_move", zox_tst_octrees_ready, zox_tst_octree_clone_move_check, timeout);
+    zox_tst_add("octree_from_grid", zox_tst_octrees_ready, zox_tst_octree_from_grid_check, timeout);
     zox_tst_add("octree_queries", zox_tst_octrees_ready, zox_tst_octree_queries_check, timeout);
     zox_tst_add("octree_neighbors", zox_tst_octrees_ready, zox_tst_octree_neighbors_check, timeout);
     zox_tst_add("octree_nearby", zox_tst_octrees_ready, zox_tst_octree_nearby_check, timeout);

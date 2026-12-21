@@ -1,7 +1,7 @@
 // each voxel's part while combining (its entry + 1, 0 air), a flat grid the body's size: its lookups are array reads,
 //  the octree walks made the combine 2.4 times slower; written to the BoneNode once at the end
 //  - clothes (CombineOver) move with only the parts they cover, their entry's parent part and the parts under it (the
-//    shorts: the hips and legs, never an arm hanging against them, which they followed at Block Res 6, tst clothes_vr):
+//    shorts: the hips and legs, never an arm hanging against them, which they followed at Block Res 6, tst clothes_res6):
 //    a clothes voxel over a covered part takes it, the rest take their nearest covered part reachable inside their
 //    MaskOctree (combine_parts_resolve), their parent's with no route
 typedef struct {
@@ -167,22 +167,38 @@ static inline byte combine_part_neighbours(const combine_parts* parts, int i) {
 // pending clothes voxels take the closest covered part reachable inside their volume: a flood through the cloth and
 //  its hollow inside, a layer at a time (a sleeve's outside its arm's, the shorts' legs their thighs'). Each layer reads
 //  only earlier layers, so loop order can't crawl a part along the clothes. With no route, its own entry (its parent's bone)
-static inline void combine_parts_resolve(combine_parts* parts, VoxelNode* voxels, byte depth) {
+static inline void combine_parts_resolve(combine_parts* parts, byte* voxels, int length) {
     byte* layer = malloc(parts->count ? parts->count : 1);
+    // the unset, in order: a layer reads only them (most are set in the first few, the flood ran 23 at Block Res 6)
+    int* unset = malloc((parts->count ? parts->count : 1) * sizeof(int));
+    int unset_count = 0;
+    for (int i = 0; i < parts->count; i++) {
+        // a part placed after it took it (a leg after a glove)
+        if (combine_parts_get(parts, parts->pending[i]) == combine_part_unset) {
+            unset[unset_count++] = i;
+        }
+    }
     byte changed = 1;
     while (changed) {
         changed = 0;
-        for (int i = 0; i < parts->count; i++) {
-            // a part placed after it took it (a leg after a glove), or resolved a layer before
-            layer[i] = combine_parts_get(parts, parts->pending[i]) != combine_part_unset ? 0 : combine_part_neighbours(parts, i);
+        for (int n = 0; n < unset_count; n++) {
+            // resolved a layer before (pending twice, by two clothes)
+            const int i = unset[n];
+            layer[n] = combine_parts_get(parts, parts->pending[i]) != combine_part_unset ? 0 : combine_part_neighbours(parts, i);
         }
-        for (int i = 0; i < parts->count; i++) {
-            if (layer[i]) {
-                combine_parts_set(parts, parts->pending[i], layer[i]);
+        int kept = 0;
+        for (int n = 0; n < unset_count; n++) {
+            const int i = unset[n];
+            if (layer[n]) {
+                combine_parts_set(parts, parts->pending[i], layer[n]);
                 changed = 1;
+            } else {
+                unset[kept++] = i;
             }
         }
+        unset_count = kept;
     }
+    free(unset);
     for (int i = 0; i < parts->count; i++) {
         if (combine_parts_get(parts, parts->pending[i]) == combine_part_unset) {
             combine_parts_set(parts, parts->pending[i], parts->entries[i] + 1);
@@ -195,7 +211,8 @@ static inline void combine_parts_resolve(combine_parts* parts, VoxelNode* voxels
     }
     for (int i = 0; i < parts->count; i++) {
         if (layer[i]) {
-            set_VoxelNode(voxels, depth, int3_to_byte3(parts->pending[i]), 0);
+            const int3 q = parts->pending[i];
+            voxels[((size_t) q.x * length + q.y) * length + q.z] = 0;
             combine_parts_set(parts, parts->pending[i], 0);
         }
     }
@@ -204,19 +221,19 @@ static inline void combine_parts_resolve(combine_parts* parts, VoxelNode* voxels
     free(parts->entries);
 }
 
-// the grid written to the BoneNode, its voxels' parts
-static inline void combine_parts_write(const combine_parts* parts, const VoxelNode* voxels, BoneNode* nodes, byte depth) {
+// the grid written to the BoneNode, its voxels' parts: into the body's grid (its voxels done with), built in one pass
+static inline void combine_parts_write(const combine_parts* parts, byte* voxels, int length, BoneNode* nodes,
+    byte depth)
+{
     int3 p;
-    for (p.x = 0; p.x < parts->size.x; p.x++) {
-        for (p.y = 0; p.y < parts->size.y; p.y++) {
-            for (p.z = 0; p.z < parts->size.z; p.z++) {
-                const byte part = combine_parts_get(parts, p);
-                if (part && getv_VoxelNode(voxels, depth, int3_to_byte3(p))) {
-                    set_BoneNode(nodes, depth, int3_to_byte3(p), part);
-                }
-            }
-        }
+    for (p.x = 0; p.x < parts->size.x; p.x++)
+    for (p.y = 0; p.y < parts->size.y; p.y++)
+    for (p.z = 0; p.z < parts->size.z; p.z++) {
+        byte* cell = voxels + ((size_t) p.x * length + p.y) * length + p.z;
+        *cell = *cell ? combine_parts_get(parts, p) : 0;
     }
+    octree_from_grid(nodes, sizeof(BoneNode), octree_type_offset_BoneNode, 0, depth, int3_zero, voxels, length,
+        parts->size);
 }
 
 void combine_vox_system(iter* it) {
@@ -269,6 +286,11 @@ void combine_vox_system(iter* it) {
         // Clear octree
         voctree->value = 0;
         collapse_VoxelNode(voctree);
+        // the body's voxels placed in a grid, built into its octree once at the end (octree_from_grid): a walk a
+        //  voxel each way was half its combine
+        const int body_length = octree_size(ndepth->value);
+        byte* body = calloc((size_t) body_length * body_length * body_length, 1);
+        byte* part_voxels = NULL;
         // each voxel's part, for its bone (BoneNode, doc/features/skeletons.md)
         BoneNode* bone_nodes = zox_has(e, BoneNode) ? zox_getm(e, BoneNode) : NULL;
         const CombineOver* over = zox_has(e, CombineOver) ? zox_get(e, CombineOver) : NULL;
@@ -299,7 +321,8 @@ void combine_vox_system(iter* it) {
                 if (heights && heights->value[j]) {
                     vox_size.y = heights->value[j];
                 }
-                vox_size = combine_over_size(world, combine_over_part(voxes, over, parents, j), vox_size);
+                vox_size = (over && (over->value[j] & combine_fitted) ? vox_size :
+                combine_over_size(world, combine_over_part(voxes, over, parents, j), vox_size));
                 parts_grid.size = int3_max_each(parts_grid.size, int3_add(byte3_to_int3(positions->value[j]), vox_size));
             }
             const int length = octree_size(ndepth->value);
@@ -341,30 +364,36 @@ void combine_vox_system(iter* it) {
                 parts->depths[j] = vox_depth;
             }
             const VoxelNode* vox_octree = zox_get(vox, VoxelNode);
+            // its voxels in a grid, one walk (octree_fill_grid), each placed (or stretched over many) an array read
+            const int part_length = octree_size(vox_depth);
+            part_voxels = realloc(part_voxels, (size_t) part_length * part_length * part_length);
+            octree_fill_grid(vox_octree, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, vox_depth, int3_zero,
+                int3_zero, part_voxels, part_length, 0);
             const ColorRGBs* vox_colors = zox_get(vox, ColorRGBs);
             // get max octree type
             byte max_color_index = get_max_value_VoxelNode(vox_octree);
             if (dbg_log) {
                 zox_log("Vox [%i] max_color_index for vox [%s] [%i]", j, zox_get_name(vox), max_color_index);
             }
-            for (ushort k = 0; k < max_color_index && colors->length < max_colors; k++) {
+            // its palette onto the body's, once: each of its colours' index in the body's (+ 1, 0 none: over max), a
+            //  voxel's an array read, not a search of the body's palette
+            byte remap[256] = { 0 };
+            for (ushort k = 0; k < max_color_index && k < vox_colors->length; k++) {
                 // NOTE: Added check to make sure color is actually inside vox, for imported voxes
                 byte is_in = is_in_VoxelNode(vox_octree, k + 1);
                 if (!is_in) {
                     continue;
                 }
                 color_rgb acolor = vox_colors->value[k];
-                // If not in list
-                byte already_added = 0;
                 for (ushort l = 0; l < colors->length; l++) {
-                    color_rgb base_color = colors->value[l];
-                    if (color_rgb_equals(base_color, acolor)) {
-                        already_added = 1;
+                    if (color_rgb_equals(colors->value[l], acolor)) {
+                        remap[k + 1] = l + 1;
                         break;
                     }
                 }
-                if (!already_added) {
+                if (!remap[k + 1] && colors->length < max_colors) {
                     add_to_ColorRGBs(colors, acolor);
+                    remap[k + 1] = colors->length;
                 }
             }
             // NOTE: For now lets assume same depth
@@ -374,7 +403,8 @@ void combine_vox_system(iter* it) {
             // combine colors too
             // its height placed: its rows repeated (or skipped) to it, an arm generated longer (parts/sys/combine.c)
             // its width and depth too (clothes over a part of another build)
-            int3 placed = combine_over_size(world, combine_over_part(voxes, over, parents, j), vox_size);
+            int3 placed = (over && (over->value[j] & combine_fitted) ? vox_size :
+                combine_over_size(world, combine_over_part(voxes, over, parents, j), vox_size));
             placed.y = heights && heights->value[j] ? heights->value[j] : vox_size.y;
             if (parts) {
                 parts->sizes[j] = vox_size;
@@ -397,7 +427,8 @@ void combine_vox_system(iter* it) {
                         if (flipped) {
                             local_position.y = vox_size.y - 1 - local_position.y;
                         }
-                        byte place_vox_value = getv_VoxelNode(vox_octree, vox_depth, local_position);
+                        byte place_vox_value = part_voxels[((size_t) local_position.x * part_length + local_position.y) *
+                            part_length + local_position.z];
                         if (!place_vox_value) {
                             // enclosed empty apparel is fitting information too, but adds no visible voxel
                             if (parts && cloth_volume && getv_MaskOctree(cloth_volume, vox_depth, local_position)) {
@@ -405,20 +436,8 @@ void combine_vox_system(iter* it) {
                             }
                             continue;
                         }
-                        // Convert to our placement
-                        // get color from value
-                        color_rgb place_vox_color = vox_colors->value[place_vox_value - 1];
-                        // find color in place vox
-                        byte value = 0;
-                        // TODO: Use Colors Dictionary!
-                        for (ushort k = 0; k < colors->length; k++) {
-                            color_rgb body_color = colors->value[k];
-                            if (color_rgb_equals(body_color, place_vox_color)) {
-                                value = k + 1;  // + 1 for air
-                                break;
-                            }
-                        }
-                        // didn't find, maybe over max?
+                        // its colour in the body's palette (+ 1 for air), 0 past its max
+                        const byte value = remap[place_vox_value];
                         if (!value) {
                             continue;
                         }
@@ -426,7 +445,7 @@ void combine_vox_system(iter* it) {
                         if (parts && !is_over && combine_part_touches(parts, ushort3_to_int3(position), j + 1)) {
                             continue;
                         }
-                        set_VoxelNode(voctree, ndepth->value, positionb, value);
+                        body[((size_t) positionb.x * body_length + positionb.y) * body_length + positionb.z] = value;
                         if (!is_over) {
                             flesh_low = int3_min_each(flesh_low, ushort3_to_int3(position));
                             flesh_high = int3_max_each(flesh_high, ushort3_to_int3(position));
@@ -450,12 +469,17 @@ void combine_vox_system(iter* it) {
             }
             // zox_log(" + vox %i [%s] c[%i] at [%ix%ix%i] of s[%ix%ix%i]", j, zox_get_name(vox), acolors->length, vposition.x, vposition.y, vposition.z, vox_size.x, vox_size.y, vox_size.z);
         }
+        free(part_voxels);
         if (parts) {
-            combine_parts_resolve(parts, voctree, ndepth->value);
-            combine_parts_write(parts, voctree, bone_nodes, ndepth->value);
-            optimize_reduce_BoneNode(bone_nodes);
+            combine_parts_resolve(parts, body, body_length);
+        }
+        octree_from_grid(voctree, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, ndepth->value, int3_zero, body,
+            body_length, int3_add(new_csize, int3_one));
+        if (parts) {
+            combine_parts_write(parts, body, body_length, bone_nodes, ndepth->value);
             free(parts->cells);
         }
+        free(body);
         zox_octree_lock_end(write_lock);
         csize->value = new_csize;
         if (zox_has(e, FleshSize)) {

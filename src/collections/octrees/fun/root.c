@@ -262,6 +262,43 @@ static inline void octree_fill_grid(const void* node, size_t stride, size_t type
     octree_fill_grid_stop(node, stride, type_offset, depth, target, position, origin, grid, length, leaf_max, target);
 }
 
+// builds a closed tree from a grid (octree_fill_grid's layout: x, then y, then z, length each), the other way round:
+//  a uniform cube a leaf of its value, else opened (its own value 0) and its 8 built. One pass, no walk a cell: a
+//  body's combine wrote 400k voxels one walk each (doc/modules/octrees.md). high: the grid's 0 from it on (its data's
+//  bounds), a cube past it a 0 leaf unread (a body fills a corner of its tree's cube)
+static inline void octree_from_grid(void* node, size_t stride, size_t type_offset, byte depth, byte target,
+    int3 position, const byte* grid, int length, int3 high)
+{
+    const int span = 1 << (target - depth);
+    const int3 start = { position.x * span, position.y * span, position.z * span };
+    if (start.x >= high.x || start.y >= high.y || start.z >= high.z) {
+        octree_set_value(node, 0);
+        return;
+    }
+    const byte value = grid[(start.x * length + start.y) * length + start.z];
+    byte uniform = 1;
+    for (int x = start.x; x < start.x + span && uniform; x++)
+    for (int y = start.y; y < start.y + span && uniform; y++) {
+        const byte* row = grid + (x * length + y) * length + start.z;
+        for (int z = 0; z < span; z++) {
+            if (row[z] != value) {
+                uniform = 0;
+                break;
+            }
+        }
+    }
+    if (uniform || !octree_open(node, stride, 0)) {
+        octree_set_value(node, value);
+        return;
+    }
+    octree_set_value(node, 0);
+    void* kids = octree_children(node, type_offset);
+    for (byte i = 0; i < octree_length; i++) {
+        octree_from_grid(octree_child(kids, i, stride), stride, type_offset, depth + 1, target,
+            octree_child_position_int3(position, i), grid, length, high);
+    }
+}
+
 // NOTE: Gets voxel from neighbouring chunk if position crosses boundary
 //  - leaf_max: a node above the leaves (a coarse lod reading a detailed tree) gives its lit leaves' mean, not its own value
 static inline byte octree_getv_nearby(

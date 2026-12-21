@@ -79,17 +79,9 @@ static inline entity spawn_realm_gear(ecs* world, entity realm, lint seed, const
 // a realm shirt from a blueprint: margin its looseness over the chest, sleeve whether it has sleeves
 entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve, byte ripped) {
     const byte3 chest_nsize = byte3_scale3f(byte3_single(octree_size(nodegraph_max_depth)), player_chest_scale);
-    chest_blob blobs[chest_blobs_count];
-    get_chest_blobs(chest_nsize, zoxel_body_build, blobs);  // the first build's, fitted to: stretched with the body's
-    const byte chest_width = 2 * blobs[2].radius.x + 1;
-    const byte chest_height = blobs[1].center.y + blobs[1].radius.y + 1;
     // the shoulders, where they sit on it (character_body_spawn_system): centred, then up and dug in
     const byte3 shoulder_size = body_part_voxels((float3) { 0.6f, 0.4f, 0.4f }, 1);
-    const byte shoulder_y = body_to_gear_blueprint(body_shoulder_offset_y()) + (chest_height - shoulder_size.y) / 2;
-    // out past the chest to the shoulder's tip (capped, the shirt fits in its blueprint)
     const byte dig = body_to_gear_blueprint(body_shoulder_dig());
-    const byte max_reach = (octree_size(nodegraph_max_depth) - chest_width - 2 * margin) / 2;
-    const byte reach = !sleeve ? 0 : shoulder_size.x - dig < max_reach ? shoulder_size.x - dig : max_reach;
     // the upper arm hangs under the shoulder's tip: centred on it, its PartOffset out
     const byte3 bicep_size = body_part_voxels((float3) { 0.36f, 0.52f, 0.36f }, 1);
     const int arm_x = (shoulder_size.x - bicep_size.x) / 2 - body_to_gear_blueprint(1);
@@ -97,10 +89,23 @@ entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint s
     const lint seed = zox_getv(realm, Seed) * seed_shift;
     color cloth, trim;
     realm_gear_colors(zox_getv(realm, Seed), seed, &cloth, &trim);
-    const entity blueprint = spawn_blueprint_shirt(world, chest_nsize, shoulder_size, shoulder_y, nodegraph_max_depth,
-        cloth, trim, margin, reach, arm_x > 0 ? arm_x : 0, bicep_size.x, drop, ripped, zoxel_body_builds,
+    // a blueprint a build, fitted to it alone (gear_builds_spawn): the body wears its build's
+    entity blueprints[zoxel_body_builds_count];
+    for (byte b = 0; b < zoxel_body_builds_count; b++) {
+        chest_blob blobs[chest_blobs_count];
+        get_chest_blobs(chest_nsize, zoxel_body_builds[b], blobs);
+        const byte chest_width = 2 * blobs[2].radius.x + 1;
+        const byte chest_height = blobs[1].center.y + blobs[1].radius.y + 1;
+        const byte shoulder_y = body_to_gear_blueprint(body_shoulder_offset_y()) + (chest_height - shoulder_size.y) / 2;
+        // out past the chest to the shoulder's tip (capped, the shirt fits in its blueprint)
+        const byte max_reach = (octree_size(nodegraph_max_depth) - chest_width - 2 * margin) / 2;
+        const byte reach = !sleeve ? 0 : shoulder_size.x - dig < max_reach ? shoulder_size.x - dig : max_reach;
+        blueprints[b] = spawn_blueprint_shirt(world, chest_nsize, shoulder_size, shoulder_y, nodegraph_max_depth,
+            cloth, trim, margin, reach, arm_x > 0 ? arm_x : 0, bicep_size.x, drop, ripped, &zoxel_body_builds[b], 1);
+    }
+    const entity shirt = spawn_realm_gear(world, realm, seed, name, zox_slot_shirt, blueprints[0]);
+    gear_builds_spawn(world, shirt, realm, blueprints, body_parts_depth(), seed, zoxel_body_builds,
         zoxel_body_builds_count);
-    const entity shirt = spawn_realm_gear(world, realm, seed, name, zox_slot_shirt, blueprint);
     zox_add(shirt, Shirt);
     if (ripped) {
         zox_add(shirt, RippedCloth);

@@ -23,6 +23,22 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - a tag on each mesh (Invisible is a byte now): the draw queries skip hidden meshes
       - set by better passing to children: a chunk's cull reaches its meshes
       - set by the spawn setters: a new or reused mesh takes its chunk's, never a stale copy
+6. [ ] [parts] a body's combine off the Quest's frame (65-127ms a body, its 1% lows in a town: tst/vr/profile): the
+      clothes' bone resolve is half of it (10ms of 21 on the PC, 23 flood layers over 43k voxels). General fix: the
+      bone octree's weights grown by a cellular automaton through the mask's open spots, one rule for every part and
+      garment, at any depth (doc/howto/mistakes.md, niche solutions); its placing (8ms) and bone write (4ms) next
+      - grids, 2026-12-21: parts unpacked once, the body placed in a grid and built once (octree_from_grid), the
+        flood reads only the unset: 30-31 to 24-26ms on the PC (Block Res 6), the same voxels and bones
+      - looks wrong in game: moving the arms moves the shirt's torso. The bones follow the mask; the shirt's sleeves
+        are as deep as the torso at Block Res 6 (a slab at each side, its slice in tst clothes_res6), so they swing
+        with the arms: the shirt graph's sleeves to fit the arm (an art pass)
+      - parked: one garment fitted to each wearer, its fits cached (doc/plans/clothes_fit.md)
+      - clothes fitted per build (gear_builds_spawn, combine_fitted), bones grown from the body a part a turn,
+        stopping at air and set bones: lands at finer Block Res (cloth several voxels thick); at Block Res 4 the cloth is
+        one voxel thick, a side and a sleeve one wall: pose the character models (arms out from the torso) for those
+      - one clothes test over every Block Res to the max (a tst values sweep), clothes_res6 and the furniture
+        res5/res6 copies folded in (doc/howto/mistakes.md, a test copied for one setting's value)
+      - valgrind can't run here (the system's libraries use AVX-512): time a system with temporary logs
 5. [ ] [rendering] ray (occlusion) culling of chunks, for fps: a check after the frustum's
       (doc/plans/occlusion_culling.md, its step 0 measures first)
       - step 0 done (tst occlusion_count): rays miss hidden chunks, gpu depth chosen
@@ -49,6 +65,9 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 4. [ ] [xr] one game window open at a time: taskbar_close_others already closes the rest (tst xr_one_window
       passes); check on the headset which path opened two (the direct ActiveState writes only sync toggles)
 ## 3. Test fixes
+1. [ ] [parts] clothes_res6's skin holes check fails by seed (seed-random, 21 holes in a shirt): ripped clothes have
+      holes by design; the check only on unripped ones (an UnrippedGarment tag), or better test the nodes and look
+      at the clothes in node graph art passes (clothes is a designer tool)
 5. [ ] [tests] render tests' windows: each the smallest its checks need (zox_tst_set_args "--window WxH", app arg
       --window), screenshots 0.73 GB in tst/ (block_vox_graphs, font_glyphs_fill, hdr_bloom, hdr_target, xr_eyes, the
       post processing toggles most); doc/howto/tests.md's render tests section says how

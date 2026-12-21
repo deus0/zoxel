@@ -68,6 +68,9 @@ tree a node a line.
   values), or both in one pass (`optimize_reduce_octree_node`).
 - `octree_fill_grid` (root.c): a tree's voxels at a depth into a flat grid of bytes, clipped to the grid (a
   neighbour's border slab costs only that slab), `leaf_max` for lights. For systems that read most of a tree.
+- `octree_from_grid` (root.c): the other way, a closed tree built from such a grid in one pass, fully reduced (a
+  uniform cube a leaf); `high` bounds the data, cubes past it 0 leaves unread. For systems that write most of a tree:
+  a body's combine places into a grid and builds its voxels and bones once (tst `octree_from_grid`).
 - [flatten.c](../../src/collections/octrees/fun/flatten.c): the tree as one array of uints (value in 8 bits, first child index in
   24), the layout a gpu shader reads (doc/features/gpu_meshing.md), breadth first.
 

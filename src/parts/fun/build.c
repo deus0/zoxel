@@ -111,6 +111,28 @@ void part_builds_spawn(ecs* world, entity2 part, entity graph, byte depth, lint 
     }
 }
 
+// a gear item's model at each build after its first (its item's, blueprints[0]'s): blueprints[i] fitted to builds[i]
+//  alone, each run into a model in its group, its group holding the first's build (as part_builds_spawn's). A body
+//  wears the nearest (part_build_model), placed at its own size (chunks3's combine_fitted): one fitted to every build
+//  at once was the fattest's on a lean body, its sides out by the arms (their bones, the torso moving with the arms)
+void gear_builds_spawn(ecs* world, entity item, entity owner, const entity* blueprints, byte depth, lint seed,
+    const float2* builds, byte count)
+{
+    const entity first = zox_valid(item) ? zox_get_link(world, item, ModelLink) : 0;
+    const entity group = zox_valid(first) ? zox_get_parent(world, first) : 0;
+    if (!zox_valid(group) || !count) {
+        return;
+    }
+    zox_set(group, BodyBuild, { builds[0] });
+    for (byte i = 1; i < count; i++) {
+        zox_set_parent(world, blueprints[i], owner);    // its realm owns it, as the first's (spawn_realm_blueprint_item)
+        const entity model = spawn_model_lods_generated(world, group, zox_get_name(group), 0, part_model_fill, depth,
+            seed + i * 1209);
+        model_graph_run(world, blueprints[i], model);
+        zox_set(model, BodyBuild, { builds[i] });
+    }
+}
+
 // a part's build models group (part_builds_spawn): model's parent, 0 if it has no builds
 static inline entity part_build_group(ecs* world, entity model) {
     const entity group = zox_valid(model) ? zox_get_parent(world, model) : 0;
