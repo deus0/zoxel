@@ -32,6 +32,9 @@ typedef struct zox_tst {
     byte stress;    // a big load checked (bsh/tst.sh stress): out of all and perf.sh
     byte vulkan;    // runs on vulkan too (bsh/tst.sh all --vulkan-suite), opengl's suite runs it as ever
     const char* args;   // launched with these too (zox_tst_set_args: "--window 64x64"), listed for bsh/tst.sh
+    const char* sweep;  // run once per value of this launch argument, sweep_from to sweep_to (zox_tst_set_sweep)
+    int sweep_from;
+    int sweep_to;
     ecs_entity_t module;
     const char* file;   // the source it's added in (zox_tst_add's __FILE__): a game test's folder (zox_tst_folder)
 } zox_tst;

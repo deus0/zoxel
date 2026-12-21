@@ -63,6 +63,13 @@ static void process_launch_models(iter* it) {
         if (launch_argument(world, it->entities[i], zox_lookup(world, "models"), argv)) {
             if (!strcmp(argv[1], "--nodegraph-tool")) {
                 nodegraph_tool_launch(world, argv[2]);
+            } else if (!strcmp(argv[1], "--block-res")) {
+                const int depth = argv[2] ? atoi(argv[2]) : 0;
+                if (depth >= block_depth_limits.x && depth <= block_depth_limits.y) {
+                    block_depth_set(world, depth);
+                } else {
+                    zox_logw("--block-res expects %i to %i", block_depth_limits.x, block_depth_limits.y);
+                }
             } else {
                 process_arguments_voxes(world, argv, 3);
             }
@@ -73,7 +80,8 @@ static void process_launch_models(iter* it) {
 void import_models(ecs* world) {
     zox_module(models);
     zox_launch_help("Game",
-        "        --nominivoxes       no block voxes (--noblockvoxes)\n");
+        "        --nominivoxes       no block voxes (--noblockvoxes)\n"
+        "        --block-res <n>     blocks' and bodies' depth (the Block Res setting)\n");
     zox_module_dispose(dispose_models);
     zox_components_models(world);
     zox_on_add(model_wfc_feature_properties_event, [none] models.ModelWfcNode || models.ModelWfc2Node);
@@ -91,8 +99,8 @@ void import_models(ecs* world) {
     spawn_file_type_voxes(world);
     zox_on_add(vox_file_initialize_event, [none] models.VoxFile, [none] core.Initialize);
     zox_on_add(vox_file_register_event, [none] models.VoxFile, [none] saves.Loaded);
-    static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes", "--nodegraph-tool" };
-    spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 3);
+    static const char* launch_args[] = { "--noblockvoxes", "--nominivoxes", "--nodegraph-tool", "--block-res" };
+    spawn_launch_args(world, zox_lookup(world, "models"), launch_args, 4);
     zox_on_add(process_launch_models, [none] args.ArgInvoke);
 #ifdef zox_tests
     zox_tsts_models();

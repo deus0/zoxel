@@ -111,8 +111,8 @@ app-level rather than leaving it in the headless module suite. A pass in one con
 ## Naming things after a platform they aren't about, 2026-12-21
 
 `clothes_vr` was the clothes test at Block Res 6, nothing VR in it: bodies a depth finer, which any platform can set.
-Its name sent a fix looking for "VR skin", which doesn't exist. Name by what differs (`clothes_res6`, as
-`furniture_place_res6`); a platform name only where the platform itself is what's tested (xr's own module and tests).
+Its name sent a fix looking for "VR skin", which doesn't exist. Name by what differs (a Block Res, then
+a sweep over it: the entry below); a platform name only where the platform itself is what's tested (xr's own module and tests).
 Keep platforms out of the engine: its features, settings and tests are the same everywhere, a headset only picks
 defaults (the entry below on XR defaults).
 
@@ -130,7 +130,9 @@ and write that (any depth, any body), not a faster special case.
 `clothes_res6` and `furniture_place_res5` / `_res6` are copies of a test at one Block Res, added when a bug showed
 only there (shorts following the arms at res 6). A copy per value guards one case and hides that the code under it
 is depth specific. Unit tests are general and test the engine: depth (any setting) is one variable of the test, its
-checks hold at every value (a body's bones the same shape at each depth), never a named copy per value.
+checks hold at every value (a body's bones the same shape at each depth), never a named copy per value. The fix: one
+test swept over the setting (`zox_tst_set_sweep(name, "--block-res", 4, block_depth_limits.y)`: bsh/tst.sh runs it a
+process a value).
 
 ## A gpu object destroyed while the frame recording uses it, 2026-12-21
 

@@ -76,6 +76,10 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   is 2.7 MB, 64x64 is 12 KB. A check that reads a few pixels (a cube drawn, a colour past a threshold, two shots
   differing) gets a small window: `zox_tst_set_args("render_smoke", "--window 64x64")` beside its `zox_tst_add`. Its
   list says `[tst] args: <name> <args>` and `bsh/tst.sh` launches it with them; any app argument works there.
+- **A setting swept, not copied.** A test that must hold at every value of a setting (Block Res) is swept over it:
+  `zox_tst_set_sweep("clothes", "--block-res", 4, block_depth_limits.y)`. Its list says `[tst] sweep: <name> <arg>
+  <from> <to>`; `bsh/tst.sh` runs it a process a value (logs `<name>_<value>.log`), failing if any does. Never a copy
+  of the test per value (`clothes_res6`).
 - **Size the checks to the window**: pixel positions from the screenshot's size or a projection (`camera_project_point`,
   a cell of `viewport_grid_cell`), never fixed coordinates, so a test runs at any size. A test whose subject has a
   size (ui layout, text, a window's dock) keeps the window it needs, set by `--window WxH` too.

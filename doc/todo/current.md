@@ -36,8 +36,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - clothes fitted per build (gear_builds_spawn, combine_fitted), bones grown from the body a part a turn,
         stopping at air and set bones: lands at finer Block Res (cloth several voxels thick); at Block Res 4 the cloth is
         one voxel thick, a side and a sleeve one wall: pose the character models (arms out from the torso) for those
-      - one clothes test over every Block Res to the max (a tst values sweep), clothes_res6 and the furniture
-        res5/res6 copies folded in (doc/howto/mistakes.md, a test copied for one setting's value)
+      - the player's shirt isn't one of its builds' (a log in build_body_parts: no build model for it, a body of
+        build 0.99 0.75 wore the average's, stretched): find why its vox has no build group (npc shirts do?)
       - valgrind can't run here (the system's libraries use AVX-512): time a system with temporary logs
 5. [ ] [rendering] ray (occlusion) culling of chunks, for fps: a check after the frustum's
       (doc/plans/occlusion_culling.md, its step 0 measures first)

@@ -372,6 +372,7 @@ run_game() {
     own_args=$(cat "${log_dir}/list.log" "${log_dir}/list_render.log" 2>/dev/null | grep -m 1 -aoP "\[tst\] args: ${tst} \K.*")
     [[ -n ${own_args} ]] && read -r -a own_args_array <<< "${own_args}" && test_args+=("${own_args_array[@]}")
     [[ " ${paired_tests[*]} " == *" ${tst%_client} "* ]] && test_args+=(--net-port "${net_port}")
+    test_args+=("${sweep_args[@]}")
     local seconds="${timeout_seconds}"
     # far lods load and stream a while: room for them
     [[ " ${far_tests[*]} " == *" ${tst} "* || ${perf_scale} == "1" ]] && seconds=$(( timeout_seconds > 600 ? timeout_seconds : 600 ))
@@ -547,13 +548,33 @@ tst_dir() {
     echo "${log_dir}/${folder}/${1}"
 }
 
-# runs one test, prints its [tst] lines, keeps the log if it failed
+# runs one test, prints its [tst] lines, keeps the log if it failed; a swept one (zox_tst_set_sweep: "[tst] sweep:
+#   <name> <arg> <from> <to>") once per value, its own log each (<name>_<value>.log), failing if any run does
+sweep_args=()
 run_tst() {
+    local tst="$1"
+    local sweep
+    sweep=$(cat "${log_dir}/list.log" "${log_dir}/list_render.log" 2>/dev/null | grep -m 1 -aoP "\[tst\] sweep: ${tst} \K.*")
+    if [[ -z ${sweep} ]]; then
+        run_tst_once "${tst}" ""
+        return $?
+    fi
+    local arg from to value code=0
+    read -r arg from to <<< "${sweep}"
+    for (( value = from; value <= to; value++ )); do
+        sweep_args=("${arg}" "${value}")
+        run_tst_once "${tst}" "_${value}" || code=$?
+    done
+    sweep_args=()
+    return ${code}
+}
+
+run_tst_once() {
     local tst="$1"
     local dir
     dir=$(tst_dir "${tst}")
-    local log="${dir}/${tst}.log"
-    echo "> tst [${tst}]"
+    local log="${dir}/${tst}$2.log"
+    echo "> tst [${tst}]${sweep_args[*]:+ ${sweep_args[*]}}"
     # a paired test's client, a second game beside it
     local partner_pid=""
     local partner="${tst}_client"
@@ -619,7 +640,7 @@ run_tst() {
     fi
     if [[ ${code} != "0" ]]; then
         # keep failed logs, the next run overwrites ${log}
-        local failed_log="${dir}/${tst}_failed_$(date +%H%M%S).log"
+        local failed_log="${dir}/${tst}$2_failed_$(date +%H%M%S).log"
         cp "${log}" "${failed_log}"
         tail -n 5 "${failed_log}" | sed 's/^/    | /'
         echo "    exit [${code}], log [${failed_log#${root}/}]"

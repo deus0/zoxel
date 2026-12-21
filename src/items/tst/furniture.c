@@ -8,7 +8,7 @@
 //  - at Block Res 5 and 6 too (their models a depth finer, vox_model_scale voxels: the meshes twice the size; the
 //      lamp's capped at the lods' last, its voxels bigger: it drew half its size)
 //  - each spawned hidden, faded in (MeshFade 1 to 0, rendering/sys/mesh_fade.c)
-//  - run: bash bsh/tst.sh furniture_place (furniture_place_res5, furniture_place_res6)
+//  - run: bash bsh/tst.sh furniture_place (a run each Block Res, 4 to the max)
 #define zox_tst_fplace_count 4
 const char* zox_tst_fplace_names[zox_tst_fplace_count] = { "grass", "bed", "door", "street lamp" };
 byte zox_tst_fplace_stage = 0;
@@ -152,20 +152,9 @@ void zox_tst_furniture_place_check(ecs* world) {
     }
 }
 
-// Block Res 5 and 6 (VR's): block models a depth finer than a block's, the same size and place
-void zox_tst_furniture_place_res5() {
-    block_depth_set(local_world, 5);
-}
-
-void zox_tst_furniture_place_res6() {
-    block_depth_set(local_world, block_depth_limits.y);
-}
-
 void zox_tsts_furniture(ecs* world) {
     zox_tst_add("furniture_place", zox_tst_furniture_place_ready, zox_tst_furniture_place_check, 60);
     zox_tst_set_setup("furniture_place", NULL, 1);
-    zox_tst_add("furniture_place_res5", zox_tst_furniture_place_ready, zox_tst_furniture_place_check, 60);
-    zox_tst_set_setup("furniture_place_res5", zox_tst_furniture_place_res5, 1);
-    zox_tst_add("furniture_place_res6", zox_tst_furniture_place_ready, zox_tst_furniture_place_check, 60);
-    zox_tst_set_setup("furniture_place_res6", zox_tst_furniture_place_res6, 1);
+    // Block Res 5 and 6 (VR's) too: block models a depth finer than a block's, the same size and place
+    zox_tst_set_sweep("furniture_place", "--block-res", 4, block_depth_limits.y);
 }

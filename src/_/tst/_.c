@@ -184,6 +184,21 @@ void zox_tst_set_args(const char* name, const char* args) {
     zox_loge("[tst] can't give args, no test [%s]", name);
 }
 
+// Runs a test once per value of a launch argument, from to to, each its own process, passing only if every run does
+//  (bsh/tst.sh reads "[tst] sweep: <name> <arg> <from> <to>"): a setting the test holds for all its values (Block Res,
+//  "--block-res"), one test, not a copy a value
+void zox_tst_set_sweep(const char* name, const char* arg, int from, int to) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (strcmp(zox_tsts[i].name, name) == 0) {
+            zox_tsts[i].sweep = arg;
+            zox_tsts[i].sweep_from = from;
+            zox_tsts[i].sweep_to = to;
+            return;
+        }
+    }
+    zox_loge("[tst] can't sweep, no test [%s]", name);
+}
+
 // A perf test's number for the report (bsh/tests/perf.sh), lower is better: "[tst] [perf] <test> <what> [<value>] <unit>"
 void zox_tst_perf(const char* what, double value, const char* unit) {
     zox_log("[tst] [perf] %s %s [%.3f] %s", zox_tst_active ? zox_tst_active->name : "none", what, value, unit);
@@ -387,6 +402,9 @@ void zox_tst_start() {
         }
         if (zox_tsts[i].args) {
             zox_log("[tst] args: %s %s", zox_tsts[i].name, zox_tsts[i].args);
+        }
+        if (zox_tsts[i].sweep) {
+            zox_log("[tst] sweep: %s %s %i %i", zox_tsts[i].name, zox_tsts[i].sweep, zox_tsts[i].sweep_from, zox_tsts[i].sweep_to);
         }
         zox_log("[tst] folder: %s %s", zox_tsts[i].name, zox_tst_folder(&zox_tsts[i]));
         zox_log("[tst] module-test: %s %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
