@@ -19,5 +19,6 @@
 #include "external.c"
 #include "views.c"
 #include "compute.c"
+#include "screen_reads.c"
 #include "init.c"
 #include "todo.c"

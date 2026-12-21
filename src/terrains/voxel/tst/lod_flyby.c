@@ -2,17 +2,20 @@
 //  - a world of its own, no player or menu (zox_tst_world_setup), a camera of its own its streamer (as a player's: lods
 //    round it, chunks culled to its view), a few blocks over the land; once the land's loaded it flies a path (along z, then x) at a
 //    speed in chunks a second (zox_tst_flyby_speed, 2 by default), looking ahead and a little down
+//  - zox_tst_flyby_hold=10: held still that many seconds first (speed 0: only that), where any blink is flicker
 //  - tst/lod_flyby/flyby.gif: the flight, each frame held its real time (plays at the game's speed)
 //  - each frame against the two before it, as drawn (the gif's own frames):
 //      - blinks: a pixel that changes for one frame and comes back (A, B, A): flying moves the picture steadily, a
 //        frame of a hole, a dark mesh or a swap and back is what does this
 //      - light pops: a pixel brighter or darker by much and the same colour (its hue kept): a face relit
-//      - holes: blinks to the background (no skybox: its first frame's top corner), a face missing for a frame
+//      - holes: blinks to the background (no skybox: its camera's magenta), a face missing for a frame
 //  - its fixture changes only what it looks for: flat faces (zox_texture_mode_flat, each its average colour), no
 //    skybox, outlines, bloom or emitters; a texture's detail moving under it read as blinks (4.5% of pixels, now 0.07%)
 //  - tst/lod_flyby/frame_0.png and frame_40.png: what it looks at; blink_<n>.png: the worst frames, the one before, the blink (magenta where it blinked), the one after
 //  - logs both a frame (average, most), and the frames that stand out (over 4x the average)
 //  - bash bsh/tools/flyby.sh (any tst.sh arguments: --vulkan, --gpu, --1080p, --cpu_meshing), medium terrain
+//  - looking down (zox_tst_flyby_pitch=45): the land fills the view, so any background (magenta, no land is) is a hole;
+//    bash bsh/tools/holes.sh counts it in each of the gif's frames
 #define zox_tst_flyby_threshold 40      // a channel's change that counts, of 255
 #define zox_tst_flyby_worst 4           // blink frames saved
 #define zox_tst_flyby_frames_max 4096
@@ -23,6 +26,12 @@ double zox_tst_flyby_time = 0;
 int zox_tst_flyby_settled = 0;
 float zox_tst_flyby_travelled = 0;      // chunks along the path
 float zox_tst_flyby_speed = 2;
+float zox_tst_flyby_hold = 0;           // seconds held still at the start (zox_tst_flyby_hold): flicker, nothing moving
+float zox_tst_flyby_pitch = 15;         // degrees down
+float zox_tst_flyby_altitude = 10;      // blocks over the land
+int zox_tst_flyby_drawn = 0;            // frames the game drew flying (against those taken: recording's cost)
+double zox_tst_flyby_began = 0;
+static const byte zox_tst_flyby_magenta[3] = { 255, 0, 255 };
 static const float3 zox_tst_flyby_path[] = { { 0, 0, 6 }, { 4, 0, 0 }, { 0, 0, -2 } };
 #define zox_tst_flyby_legs ((int) (sizeof(zox_tst_flyby_path) / sizeof(zox_tst_flyby_path[0])))
 // the last three frames taken (rgb, top row first), and when the newest was
@@ -32,7 +41,7 @@ double zox_tst_flyby_taken = -1;
 int zox_tst_flyby_frames = 0;
 int zox_tst_flyby_blinks[zox_tst_flyby_frames_max];
 int zox_tst_flyby_pops[zox_tst_flyby_frames_max];
-// holes: blinks to the background (the clear colour, no skybox: its first frame's top corner) and back, a missing face
+// holes: blinks to the background (the camera's magenta, no skybox) and back, a missing face
 int zox_tst_flyby_holes[zox_tst_flyby_frames_max];
 byte zox_tst_flyby_background[3];
 typedef struct {
@@ -95,6 +104,7 @@ static inline float zox_tst_flyby_ground(ecs* world, entity terrain, float x, fl
 }
 
 float zox_tst_flyby_height = 0;     // the camera's height, eased over the land
+float3 zox_tst_flyby_facing;        // where it looks, eased round the path's corners (a jump read as holes)
 
 // the camera (it streams) at a point of the path: over the land as a player flying, looking ahead and a little down
 static inline void zox_tst_flyby_place(ecs* world, entity terrain, float chunk, float travelled, byte snap) {
@@ -105,11 +115,15 @@ static inline void zox_tst_flyby_place(ecs* world, entity terrain, float chunk, 
     // over the higher of the land here and a little ahead, a few blocks up, eased (no jolts over each step)
     const float ground = fmaxf(zox_tst_flyby_ground(world, terrain, x, z, chunk),
         zox_tst_flyby_ground(world, terrain, x + heading.x * chunk, z + heading.z * chunk, chunk));
-    const float wanted = ground + scale * 10;
+    const float wanted = ground + scale * zox_tst_flyby_altitude;
     zox_tst_flyby_height = snap ? wanted : zox_tst_flyby_height + (wanted - zox_tst_flyby_height) * fminf(1, 2 * zox_delta_time);
     const float3 eye = { x, zox_tst_flyby_height, z };
-    // ~15 degrees down
-    const float3 target = float3_add(eye, (float3) { heading.x * chunk, -chunk * 0.27f, heading.z * chunk });
+    zox_tst_flyby_facing = snap ? heading : float3_normalize(float3_add(zox_tst_flyby_facing,
+        float3_scale(float3_sub(heading, zox_tst_flyby_facing), fminf(1, 2 * zox_delta_time))));
+    heading = zox_tst_flyby_facing;
+    // zox_tst_flyby_pitch down (15 by default)
+    const float down = tanf(zox_tst_flyby_pitch * (float) M_PI / 180);
+    const float3 target = float3_add(eye, (float3) { heading.x * chunk, -chunk * down, heading.z * chunk });
     // its local transform too: the transforms build its Position3D and Rotation3D from them each frame (set alone,
     //  it stayed at the origin, under the land)
     const float4 rotation = camera_look_at(eye, target);
@@ -193,9 +207,7 @@ static void zox_tst_flyby_frame() {
     const byte* c = zox_tst_flyby_rgb[0];
     byte* mask = calloc(pixels, 1);
     int blinks = 0, pops = 0, holes = 0;
-    if (!zox_tst_flyby_frames) {
-        memcpy(zox_tst_flyby_background, c, 3);
-    }
+    memcpy(zox_tst_flyby_background, zox_tst_flyby_magenta, 3);
     const int t = zox_tst_flyby_threshold;
     for (size_t i = 0; i < pixels; i++) {
         const byte* pa = a + i * 3;
@@ -251,6 +263,18 @@ void zox_tst_lod_flyby_setup() {
     zox_camera_outlines = 0;
     zox_bloom = 0;
     zox_no_emitters = 1;
+    const char* pitch = getenv("zox_tst_flyby_pitch");
+    if (pitch && pitch[0]) {
+        zox_tst_flyby_pitch = atof(pitch);
+    }
+    const char* altitude = getenv("zox_tst_flyby_altitude");
+    if (altitude && altitude[0]) {
+        zox_tst_flyby_altitude = atof(altitude);
+    }
+    const char* hold = getenv("zox_tst_flyby_hold");
+    if (hold && hold[0]) {
+        zox_tst_flyby_hold = atof(hold);
+    }
     const char* speed = getenv("zox_tst_flyby_speed");
     if (speed && speed[0]) {
         zox_tst_flyby_speed = atof(speed);
@@ -271,6 +295,8 @@ byte zox_tst_lod_flyby_ready(ecs* world) {
         zox_set_link(world, zox_tst_flyby_camera, StreamLink, terrain);
         zox_setv(zox_tst_flyby_camera, StreamerLevel, 1);
         zox_tst_flyby_streamer = zox_tst_flyby_camera;
+        // its background magenta, a colour no land is: a hole shows it
+        zox_setv(zox_tst_flyby_camera, Color, ((color) { zox_tst_flyby_magenta[0], zox_tst_flyby_magenta[1], zox_tst_flyby_magenta[2], 255 }));
         zox_tst_flyby_place(world, terrain, chunk, 0, 1);
         zox_tst_flyby_time = get_time_ms();
         zox_tst_flyby_stage = 1;
@@ -324,13 +350,19 @@ byte zox_tst_lod_flyby_ready(ecs* world) {
         zox_gif_record(zox_tst_path("flyby.gif"), fps);
         zox_log("[tst] lod_flyby: loaded, flying [%.0f] chunks at [%.1f] a second", zox_tst_flyby_length(), zox_tst_flyby_speed);
         zox_tst_flyby_stage = 2;
+        zox_tst_flyby_began = get_time_ms();
         return 0;
     }
+    zox_tst_flyby_drawn++;
     zox_tst_flyby_frame();
     const float length = zox_tst_flyby_length();
     zox_tst_waiting = "the flight";
     zox_tst_progress(zox_tst_flyby_travelled * 100);
-    if (zox_tst_flyby_travelled >= length) {
+    const double flown = (get_time_ms() - zox_tst_flyby_began) / 1000;
+    if (zox_tst_flyby_travelled >= length || (zox_tst_flyby_speed <= 0 && flown >= zox_tst_flyby_hold)) {
+        const double seconds = (get_time_ms() - zox_tst_flyby_began) / 1000;
+        zox_log("[tst] [metric] lod_flyby flight: [%.1fs] drawn [%i] frames ([%.0f] fps), taken [%i]", seconds,
+            zox_tst_flyby_drawn, zox_tst_flyby_drawn / (seconds > 0 ? seconds : 1), zox_tst_flyby_frames);
         zox_gif_stop();
         return 1;
     }
@@ -342,6 +374,9 @@ byte zox_tst_lod_flyby_ready(ecs* world) {
         const char* fps_text = getenv("zox_tst_gif_fps");
         const float fps = fps_text && fps_text[0] ? atof(fps_text) : 30;
         step = fixed && fixed[0] == '1' && fps > 0 ? 1 / fps : 0;
+    }
+    if (flown < zox_tst_flyby_hold) {
+        return 0;
     }
     zox_tst_flyby_travelled += zox_tst_flyby_speed * (step ? step : zox_delta_time);
     if (zox_tst_flyby_travelled > length) {
@@ -399,7 +434,7 @@ void zox_tst_lod_flyby_check(ecs* world) {
             zox_tst_flyby_blinks[saved->frame], zox_tst_flyby_holes[saved->frame]);
     }
     zox_tst_check(frames > 20, "only [%i] frames recorded", frames);
-    zox_tst_check(zox_tst_flyby_travelled >= zox_tst_flyby_length(), "the flight stopped at [%.1f] chunks", zox_tst_flyby_travelled);
+    zox_tst_check(zox_tst_flyby_speed <= 0 || zox_tst_flyby_travelled >= zox_tst_flyby_length(), "the flight stopped at [%.1f] chunks", zox_tst_flyby_travelled);
 }
 
 void zox_tsts_lod_flyby(ecs* world) {

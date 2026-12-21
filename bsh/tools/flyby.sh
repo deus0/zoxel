@@ -11,6 +11,10 @@
 #   zox_tst_gif_fps=60 bash bsh/tools/flyby.sh       frames a second taken (30 by default)
 #   zox_tst_flyby_step=1 zox_tst_gif_fps=60 ...     the flight steps 1/60s a frame: true 60fps frames however slow
 #     taking them is (a read back each frame holds it to ~18fps), so a blink is a frame's hole, not its motion
+#   bash bsh/tools/flyby.sh --vulkan --gpu --release    the game's speed (the tests' debug build is -O0: ~22fps)
+#   zox_tst_flyby_pitch=40 zox_tst_flyby_altitude=48 zox_tst_flyby_speed=1 ...   high, looking down at the land: a
+#     missing chunk shows the magenta background for a frame; bash bsh/tools/holes.sh counts them (a script)
+#   frames are read back without waiting (a few frames late), so recording doesn't slow the game
 #   its own build and logs (bin/tst_flyby, tst/flyby): runs beside a full test run
 set -uo pipefail
 cd "$(dirname "$0")/../.."

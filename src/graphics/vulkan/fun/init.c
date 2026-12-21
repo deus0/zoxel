@@ -56,6 +56,7 @@ void vulkan_dispose() {
         vulkan_dispose_external_targets();
         vulkan_dispose_sim_views();
         vulkan_dispose_compute();
+        vulkan_dispose_screen_reads();
         vulkan_garbage_dispose();
         vulkan_dispose_rings();
         vulkan_dispose_slabs();

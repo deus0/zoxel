@@ -28,3 +28,28 @@ static inline byte* zox_gpu_read_screen(int2 size) {
     free(rgba);
     return rgb;
 }
+
+// a frame read later (vulkan's reads don't wait, graphics/vulkan/fun/screen_reads.c): gl's is read now, waiting, and
+//  held till taken
+byte* zox_gl_screen_read = NULL;
+int2 zox_gl_screen_read_size;
+double zox_gl_screen_read_time;
+
+static inline byte zox_gpu_read_screen_begin(int2 size, double time) {
+    if (zox_gl_screen_read) {
+        return 0;
+    }
+    zox_gl_screen_read = zox_gpu_read_screen(size);
+    zox_gl_screen_read_size = size;
+    zox_gl_screen_read_time = time;
+    return zox_gl_screen_read != NULL;
+}
+
+static inline byte* zox_gpu_read_screen_end(int2* size, double* time, byte wait) {
+    (void) wait;
+    byte* rgb = zox_gl_screen_read;
+    zox_gl_screen_read = NULL;
+    *size = zox_gl_screen_read_size;
+    *time = zox_gl_screen_read_time;
+    return rgb;
+}

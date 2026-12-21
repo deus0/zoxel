@@ -1,6 +1,8 @@
 // Gifs: records the screen as an animated gif at some frames a second, i.e. tests looking at an animation
 //  - zox_gif_record(path, fps) starts from the next frame drawn, zox_gif_stop() finishes the file
-//  - zox_gif_capture(size) takes a frame when one is due: app_gpu_end_system calls it before the swap
+//  - zox_gif_capture(size) takes a frame when one is due: app_gpu_end_system calls it before the swap; it's read back
+//    without waiting (zox_gpu_read_screen_begin), taken a few frames later, so recording doesn't slow the game (a
+//    read that waited held a flyby to ~18fps)
 //  - each frame has its own 256 colours: the most used of 5 bits a channel, each their pixels' average, the rest
 //    their nearest (a voxel scene's few flat colours stay exact)
 //  - a frame is written when the next is taken, held for the real time between them: a slow frame rate (software gl)
@@ -13,6 +15,8 @@ typedef struct {
     int2 size;
     double interval;    // seconds between frames
     double last;        // when the held frame was taken
+    double asked;       // when the last read began
+    byte reading;       // a read's begun
     byte* held;         // the last frame taken, rgb top row first, written when its time is known
     int frames;
 } zox_gif;
@@ -192,12 +196,15 @@ static inline void zox_gif_write_held(zox_gif* gif, double seconds) {
     gif->frames++;
 }
 
+static void zox_gif_take_reads(zox_gif* gif, byte wait);
+
 // finishes the gif being recorded, returns its frames
 int zox_gif_stop() {
     zox_gif* gif = &zox_gif_recorder;
     if (!gif->file) {
         return 0;
     }
+    zox_gif_take_reads(gif, 1);
     if (gif->held) {
         zox_gif_write_held(gif, gif->interval);
     }
@@ -225,19 +232,12 @@ static inline byte zox_gif_recording() {
     return zox_gif_recorder.file != NULL;
 }
 
-// takes a frame if one is due, before the buffer swap; size: the window's
-void zox_gif_capture(int2 size) {
-    zox_gif* gif = &zox_gif_recorder;
+// a frame read back, its time when drawn: held, the one before written
+static void zox_gif_take(zox_gif* gif, byte* pixels, int2 size, double time) {
     const byte started = gif->frames || gif->held;
-    if (!gif->file || (started && zox_current_time - gif->last < gif->interval)) {
-        return;
-    }
     if (started && (size.x != gif->size.x || size.y != gif->size.y)) {
+        free(pixels);
         return;     // resized, it keeps its first size
-    }
-    byte* pixels = zox_gpu_read_screen(size);
-    if (!pixels) {
-        return;
     }
     if (!started) {
         // its size from the first frame, looping forever
@@ -249,8 +249,37 @@ void zox_gif_capture(int2 size) {
         fwrite(screen, 1, sizeof(screen), gif->file);
     }
     if (gif->held) {
-        zox_gif_write_held(gif, zox_current_time - gif->last);
+        zox_gif_write_held(gif, time - gif->last);
     }
     gif->held = pixels;
-    gif->last = zox_current_time;
+    gif->last = time;
+}
+
+// a read back that's done taken (wait: every one, waiting), oldest first
+static void zox_gif_take_reads(zox_gif* gif, byte wait) {
+    int2 size;
+    double time;
+    byte* pixels;
+    while ((pixels = zox_gpu_read_screen_end(&size, &time, wait))) {
+        zox_gif_take(gif, pixels, size, time);
+        if (!wait) {
+            return;     // one a frame: a flyby's checks see each (lod_flyby reads the held one)
+        }
+    }
+}
+
+// takes a frame if one is due, before the buffer swap; size: the window's
+void zox_gif_capture(int2 size) {
+    zox_gif* gif = &zox_gif_recorder;
+    if (!gif->file) {
+        return;
+    }
+    zox_gif_take_reads(gif, 0);
+    if (gif->reading && zox_current_time - gif->asked < gif->interval) {
+        return;
+    }
+    if (zox_gpu_read_screen_begin(size, zox_current_time)) {
+        gif->reading = 1;
+        gif->asked = zox_current_time;
+    }
 }
