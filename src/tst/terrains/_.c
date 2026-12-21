@@ -7,6 +7,7 @@
 #include "perf_idle.c"
 #include "terrain_faces.c"
 #include "terrain_playtest.c"
+#include "play_still.c"
 
 void zox_tsts_zoxel_terrains(ecs* world) {
     zox_tst_add("glow_relight", zox_tst_glow_relight_ready, zox_tst_glow_relight_check, 120);
@@ -31,7 +32,9 @@ void zox_tsts_zoxel_terrains(ecs* world) {
     zox_tst_set_game("terrain_faces");
     zox_tst_add("terrain_playtest", zox_tst_terrain_playtest_ready, zox_tst_terrain_playtest_check, 90);
     zox_tst_set_game("terrain_playtest");
-    zox_tst_set_tool("terrain_playtest");  // a scripted playtest, its screenshots to look at: in no suite, run by name
+    zox_tst_set_tool("terrain_playtest");
+    zox_tst_add("play_still", zox_tst_play_still_ready, zox_tst_play_still_check, 240);
+    zox_tst_set_game("play_still");     // the whole game standing still: no chunk beside the camera may stop drawing  // a scripted playtest, its screenshots to look at: in no suite, run by name
     zox_tst_add("perf_idle", zox_tst_perf_idle_ready, zox_tst_perf_idle_check, 600);
     zox_tst_set_setup("perf_idle", zox_tst_level_setup, 0);
     zox_tst_set_app("glow_relight");
