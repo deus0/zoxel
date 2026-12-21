@@ -24,6 +24,17 @@ skeleton_mesh_gpu_system: a fill system (multi threaded) and the dispatch. Measu
 
 ## Goal 2: vox models and coloured chunks
 The same split for vox_lod_gpu_mesh_system and chunk_colors_gpu_system (its see through shell's grid too).
+- done: one path for lods, coloured chunks and their see through children: vox_gpu_grid_system fills on workers
+  (zoxp_octree_read, 3ms a thread) and vox_gpu_mesh_system dispatches on the main thread, their grids kept till
+  counted. Bodies share its helpers: vox_gpu_source, vox_gpu_fill_grid, vox_gpu_dispatch_grid. A chunk's see through
+  child fills the frame after it (BuildMesh from its chunk's fill).
+- room exact: the fill walks the tree again once its sides are filled and counts each drawn node's faces that show
+  (gpu_mesh_grid_shape), so a model's room is master's cpu count again (walk_views lods 897825 faces, 91MB).
+- grids held: walk_views up to 324 at once (9.2MB with its body's 6.6MB), a lod's held till the main thread's budget
+  dispatches it (up to 0.9s while 900 lods load).
+- measured (PC, perf_vk, a game 75s): the main thread's lod meshing 25ms over the first frames before (fill and
+  dispatch), 21ms after (dispatch alone), loading 125ms (0.13ms a frame) before, 71ms (0.07) after. The fill on
+  workers 1.6ms held in the first frame. Same faces out (walk_views, colored_parent: every count master's had).
 
 ## Goal 3: the count on the gpu
 Once the fill is off the frame, the count costs the frame nothing. Counting in the shader (the readback and grow

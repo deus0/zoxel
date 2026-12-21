@@ -1,12 +1,14 @@
 // Gpu meshing of vox model lods (doc/plans/chunks_refactor.md phase 4): a GpuMesh VoxLodMesh (zox_vox_gpu_meshing)
 //  is meshed by the compute shader (fun/gpu_mesh.c) straight into its own buffers, the cpu's build skips it
-//  - its model's voxels at its lod filled into a grid (gpu_mesh_grid_fill, terrain's, with each cell's sides), its
-//      faces counted on the gpu: written only if they fit its room (MeshFaceRoom), its count read back
-//      (vox_gpu_count_system, terrain's readback: gpu_mesh_counted) then drawn (MeshRenderCount); over its room it
-//      keeps its last faces, its room grows to the count (GridFaces) and it's meshed again
-//  - filled then dispatched at once (vox_gpu_mesh), or a frame apart: a body's filled on worker threads
-//      (vox_gpu_fill), dispatched on the main thread (vox_gpu_dispatch, bones/sys/skeleton_gpu.c), its grid kept till
-//      its count's back (meshed again from it if it didn't fit)
+//  - its tree at its lod filled into a grid on worker threads (vox_gpu_grid_system, a body's bones/sys/skeleton_gpu.c:
+//      gpu_mesh_grid_fill, terrain's, with each cell's sides), its faces counted there (its room, GridFaces), then
+//      dispatched the next frame on the main thread (vox_gpu_mesh_system, vox_gpu_dispatch_grid); the gpu counts what
+//      it writes, read back (vox_gpu_count_system, terrain's readback: gpu_mesh_counted) then drawn
+//      (MeshRenderCount); its grid kept till then: over its room (rare) it keeps its last faces, its room grows to the
+//      count and it's meshed again from its kept grid
+//  - one path for lods, colored chunk3 parents' chunks (their neighbours' trees round them) and their see through
+//      children, and bodies: vox_gpu_source (its tree, palette, kind and depth), vox_gpu_fill_grid and
+//      vox_gpu_dispatch_grid
 //  - its kind's voxels only (a TransparentMesh's see through ones), coloured by its palette with ambient occlusion
 //  - vertices in the model's space as the cpu's (bounds centred), vec4s (vox_instance_render reads them strided),
 //      colours rgba8
@@ -17,12 +19,13 @@
 //      buffers (MeshCommandGPULink)
 //  - a main thread budget a frame shared by lods, chunks and skeleton meshes (a realm's models spawned at once), the rest
 //      next frame; each kind its turn, one a frame at least whatever's spent (vox_gpu_budget_turn), and a lod something
-//      shows (cloned: a dropped or held item) meshed at once
+//      shows (cloned: a dropped or held item) dispatched at once
 GpuMesher zox_vox_gpu_mesher;
 double zox_vox_gpu_budget_ms = 2.0;
 uint zox_vox_gpu_budget_frame = UINT32_MAX;
 double zox_vox_gpu_budget_used = 0;
 byte zox_vox_gpu_rush = 0;      // after a gpu restore: every mesh in the next frame, as a cpu mesh's upload is
+#define zox_vox_gpu_grid_budget_ms 3.0     // a worker thread's, filling grids (as terrain's)
 
 // this frame's budget spent: leave the rest for the next
 static inline byte vox_gpu_budget_spent() {
@@ -186,61 +189,6 @@ byte vox_gpu_dispatch(const byte* grid, uint wanted, uint present, const ColorRG
     return grown ? vox_gpu_dispatch_grown : vox_gpu_dispatch_kept;
 }
 
-// meshes a tree at a depth into a mesh's buffers at once (filled, then dispatched), a vox_gpu_dispatch_* returned; its
-//  trees locked by the caller. bounds_out its drawn voxels' corners (none: nothing dispatched, it has no faces), the
-//  rest as vox_gpu_fill and vox_gpu_dispatch
-static byte vox_gpu_mesh_tree(const VoxelNode* root, const VoxelNode** neighbors, const ColorRGBs* palette,
-    const ColorGlows* glows, const byte* materials, byte node_depth, byte depth, byte kind, int3 size, float scale,
-    guint2 mesh, guint colors, uint* room, uint wanted, float3* bounds_out, guint2* command, ulong* fence)
-{
-    if (!vox_gpu_mesher() || !palette->length) {
-        return vox_gpu_dispatch_none;
-    }
-    byte* grid = calloc(gpu_mesh_grid_bytes(depth) * 2, 1);
-    uint present = 0;
-    gpu_mesh_shape shape;
-    vox_gpu_fill(grid, root, neighbors, materials, kind, depth, &present, &shape);
-    vox_gpu_bounds(shape.extent, size, scale, node_depth, depth, bounds_out);
-    // its room the fill's count (or more read back), so it's dispatched once
-    wanted = wanted > shape.faces ? wanted : shape.faces;
-    const byte dispatched = !vox_gpu_drawn(&shape) ? vox_gpu_dispatch_none : vox_gpu_dispatch(grid, wanted, present,
-        palette, glows, materials, node_depth, depth, kind, size, scale, mesh, colors, room, NULL, command, fence);
-    free(grid);
-    return dispatched;
-}
-
-// a model's materials (vox_material_table) and the depth it meshes at (no deeper than its voxels), 0 if it has no
-//  voxels of kind (see through ones)
-static inline byte vox_gpu_materials(ecs* world, entity vox, byte kind, byte* depth, byte* materials) {
-    const byte node_depth = zox_getv(vox, NodeDepth);
-    if (*depth > node_depth) {
-        *depth = node_depth;
-    }
-    const byte other = vox_material_table(zox_has(vox, MaterialIDs) ? zox_get(vox, MaterialIDs) : NULL, materials);
-    return other || kind == zox_block_material_solid;
-}
-
-// meshes one lod of a model into its buffers (mesh: indices x, vertices y; colors), a vox_gpu_dispatch_* returned
-//  - bounds: its drawn voxels' lower and upper corners in its space; wanted: its GridFaces
-byte vox_gpu_mesh(ecs* world, entity vox, byte depth, byte kind, guint2 mesh, guint colors, uint* room, uint wanted,
-    float3* bounds_out, guint2* command, ulong* fence)
-{
-    if (!zox_valid(vox) || !zox_has(vox, VoxelNode) || !zox_has(vox, ColorRGBs) || !zox_has(vox, ChunkSize)) {
-        return vox_gpu_dispatch_none;
-    }
-    byte materials[256];
-    if (!vox_gpu_materials(world, vox, kind, &depth, materials)) {
-        return vox_gpu_dispatch_none;
-    }
-    spinlock* lock = zox_octree_lock(world, vox);
-    zox_octree_lock_begin(lock);
-    const byte dispatched = vox_gpu_mesh_tree(zox_get(vox, VoxelNode), NULL, zox_get(vox, ColorRGBs),
-        zox_has(vox, ColorGlows) ? zox_get(vox, ColorGlows) : NULL, materials, zox_getv(vox, NodeDepth), depth, kind,
-        zox_getv(vox, ChunkSize), zox_getv(vox, BlockScale), mesh, colors, room, wanted, bounds_out, command, fence);
-    zox_octree_lock_end(lock);
-    return dispatched;
-}
-
 // a gpu mesh's count buffers and fence (MeshCommandGPULink, MeshFence), NULL without them
 static inline guint2* vox_gpu_command_of(ecs* world, entity e) {
     return zox_has(e, MeshCommandGPULink) ? &zox_getm(e, MeshCommandGPULink)->value : NULL;
@@ -248,11 +196,6 @@ static inline guint2* vox_gpu_command_of(ecs* world, entity e) {
 
 static inline ulong* vox_gpu_fence_of(ecs* world, entity e) {
     return zox_has(e, MeshFence) ? &zox_getm(e, MeshFence)->value : NULL;
-}
-
-// the faces its grid wants (GridFaces, read back when they didn't fit), 0 not known
-static inline uint vox_gpu_wanted_of(ecs* world, entity e) {
-    return zox_has(e, GridFaces) ? zox_getv(e, GridFaces) : 0;
 }
 
 // is a mesh's count coming back (vox_gpu_count_system reads it)
@@ -269,61 +212,149 @@ static inline void vox_gpu_corners(MeshVertices* vertices, byte drawn, const flo
     }
 }
 
-// a mesh just meshed (a vox_gpu_dispatch_*): its corners (vertices, NULL set when filled); its count comes back
-//  (vox_gpu_count_system), its last faces drawn till then; nothing dispatched or its buffers grown, nothing drawn
-static inline void vox_gpu_meshed(ecs* world, entity e, byte dispatched, const float3* bounds, MeshRenderCount* count,
-    MeshVertices* vertices)
-{
-    if (vertices) {
-        vox_gpu_corners(vertices, dispatched != vox_gpu_dispatch_none, bounds);
-    }
+// a mesh just meshed (a vox_gpu_dispatch_*): its count comes back (vox_gpu_count_system), its last faces drawn till
+//  then; nothing dispatched or its buffers grown, nothing drawn
+static inline void vox_gpu_meshed(ecs* world, entity e, byte dispatched, MeshRenderCount* count) {
     if (dispatched != vox_gpu_dispatch_kept) {
         count->value = 0;
         mesh_clones_sync_gpu(world, e);
     }
 }
 
-void vox_lod_gpu_mesh_system(iter* it) {
-    zox_sys_on_begin();
-    zox_sys_world();
-    zox_sys_begin();
-    zox_sys_in(RenderDepth);
-    zox_sys_in(MeshGPULink);
-    zox_sys_in(ColorsGPULink);
-    zox_sys_out(MeshFaceRoom);
-    zox_sys_out(MeshRenderCount);
-    zox_sys_out(MeshVertices);
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        zox_sys_i(RenderDepth, depth);
-        zox_sys_i(MeshGPULink, mesh);
-        zox_sys_i(ColorsGPULink, colors);
-        zox_sys_o(MeshFaceRoom, room);
-        zox_sys_o(MeshRenderCount, count);
-        zox_sys_o(MeshVertices, vertices);
-        if (!mesh->value.x || !mesh->value.y || !colors->value) {
-            continue;   // its buffers come with its initialize
-        }
-        const entity vox = zox_get_parent(world, e);
-        if (zox_has(vox, ColorRGBs) && !zox_get(vox, ColorRGBs)->length) {
-            continue;   // voxels not ready, built again on VoxelNodeDirty
-        }
-        // shown (cloned: an item dropped or held, waiting on it) before the rest of the realm's models
-        static uint turn = UINT32_MAX;
-        if (!zox_has(e, MeshCloned) && !vox_gpu_budget_turn(&turn)) {
-            continue;
-        }
-        const double begin = get_time_ms();
-        const byte kind = zox_has(e, TransparentMesh) ? zox_block_material_liquid : zox_block_material_solid;
-        float3 bounds[2];
-        const byte dispatched = vox_gpu_mesh(world, vox, depth->value, kind, mesh->value, colors->value, &room->value,
-            vox_gpu_wanted_of(world, e), bounds, vox_gpu_command_of(world, e), vox_gpu_fence_of(world, e));
-        zox_vox_gpu_budget_used += get_time_ms() - begin;
-        vox_gpu_meshed(world, e, dispatched, bounds, count, vertices);
-        zox_remove(e, BuildMesh);
+// what a gpu vox mesh meshes: its tree's entity (vox: a lod's model, a colored chunk, a see through child's chunk, a
+//  body's vox), what colours it (owner: its palette's, glows' and material ids'), its kind and the depth it's drawn at
+//  (no deeper than its voxels), its materials (vox_material_table's: drawable, 0 if it has no voxels of its kind)
+typedef struct {
+    entity vox;
+    entity owner;
+    byte kind;
+    byte depth;
+    byte drawable;
+    byte materials[256];
+} vox_gpu_source;
+
+// a source from its tree's and colours' entities; 0 not ready (no tree, no palette yet: it waits)
+byte vox_gpu_source_set(ecs* world, vox_gpu_source* source, entity vox, entity owner, byte kind,
+    byte depth)
+{
+    if (!zox_valid(vox) || !zox_has(vox, VoxelNode) || !zox_has(vox, ChunkSize) || !zox_valid(owner) ||
+        !zox_has(owner, ColorRGBs) || !zox_get(owner, ColorRGBs)->length)
+    {
+        return 0;
     }
-    zox_sys_on_end();
-} zoxd_system(vox_lod_gpu_mesh_system);
+    const byte node_depth = zox_getv(vox, NodeDepth);
+    source->vox = vox;
+    source->owner = owner;
+    source->kind = kind;
+    source->depth = depth < node_depth ? depth : node_depth;
+    const byte other = vox_material_table(zox_has(owner, MaterialIDs) ? zox_get(owner, MaterialIDs) : NULL,
+        source->materials);
+    source->drawable = other || kind == zox_block_material_solid;
+    return 1;
+}
+
+// a lod's, a colored chunk's or its see through child's source: a lod its model's at its RenderDepth, a chunk its own
+//  (its parent's palette when it has none), its see through child its chunk's
+static inline byte vox_gpu_source_of(ecs* world, entity e, vox_gpu_source* source) {
+    const byte kind = zox_has(e, TransparentMesh) ? zox_block_material_liquid : zox_block_material_solid;
+    const entity vox = zox_has(e, ColorChunk) ? e : zox_get_parent(world, e);
+    if (!zox_valid(vox)) {
+        return 0;
+    }
+    const entity depth_of = zox_has(e, VoxLodMesh) ? e : vox;
+    const entity owner = zox_has(vox, ColorRGBs) && zox_get(vox, ColorRGBs)->length ? vox :
+        zox_get_parent(world, vox);
+    return vox_gpu_source_set(world, source, vox, owner, kind, zox_getv(depth_of, RenderDepth));
+}
+
+// a source's tree's neighbours (a colored chunk's ChunkNeighbors: their trees, NULL each missing or a model alone),
+//  their bits as vox_gpu_fill's present
+static inline uint vox_gpu_neighbors(ecs* world, entity vox, const VoxelNode** trees) {
+    const ChunkNeighbors* neighbors = zox_has(vox, ChunkNeighbors) ? zox_get(vox, ChunkNeighbors) : NULL;
+    uint present = 1u << OCTREE_INDEX(0, 0, 0);
+    for (byte d = 0; d < 6; d++) {
+        const entity neighbor = neighbors ? neighbors->value[d] : 0;
+        trees[d] = neighbor && zox_has(neighbor, VoxelNode) ? zox_get(neighbor, VoxelNode) : NULL;
+        if (trees[d]) {
+            const int s = d & 1 ? 1 : -1;
+            present |= 1u << (OCTREE_INDEX(0, 0, 0) + (d >> 1 == 0 ? s : d >> 1 == 1 ? s * 3 : s * 9));
+        }
+    }
+    return present;
+}
+
+// fills a gpu vox mesh's grid (GridVoxels: its voxels and sides, room for grids of them, a body's bones after) from its
+//  source's tree and its neighbours' (lock: locked here, else by the caller), its faces (wanted: GridFaces, no fewer
+//  than read back) and corners (MeshVertices); worker threads. 0 when nothing's drawn: its grid freed
+byte vox_gpu_fill_grid(ecs* world, const vox_gpu_source* source, byte grids, GridVoxels* grid, uint* wanted,
+    MeshVertices* vertices, byte lock)
+{
+    byte drawn = 0;
+    float3 bounds[2];
+    if (source->drawable) {
+        const size_t cells = gpu_mesh_grid_bytes(source->depth);
+        resize_GridVoxels(grid, cells * grids);
+        if (grid->value) {
+            memset(grid->value, 0, cells * 2);
+            const entity vox = source->vox;
+            const VoxelNode* neighbors[6];
+            vox_gpu_neighbors(world, vox, neighbors);
+            spinlock* locks[6];
+            zox_octree_neighbor_locks(world, zox_has(vox, ChunkNeighbors) ? zox_get(vox, ChunkNeighbors) : NULL,
+                locks);
+            spinlock* locked[7];
+            const byte locked_count = lock ? zox_lock_voxel_trees(zox_octree_lock(world, vox), locks, locked) : 0;
+            uint present;
+            gpu_mesh_shape shape;
+            vox_gpu_fill(grid->value, zox_get(vox, VoxelNode), neighbors, source->materials, source->kind,
+                source->depth, &present, &shape);
+            zox_unlock_voxel_trees(locked, locked_count);
+            drawn = vox_gpu_drawn(&shape);
+            // its room the fill's count (or more read back), so it's dispatched once
+            *wanted = *wanted > shape.faces ? *wanted : shape.faces;
+            vox_gpu_bounds(shape.extent, zox_getv(vox, ChunkSize), zox_getv(vox, BlockScale),
+                zox_getv(vox, NodeDepth), source->depth, bounds);
+        }
+    }
+    if (!drawn) {
+        resize_GridVoxels(grid, 0);
+    }
+    vox_gpu_corners(vertices, drawn, bounds);
+    return drawn;
+}
+
+#define vox_gpu_dispatch_refill 3   // its depth changed since it filled: filled again (BuildMesh), nothing dispatched
+
+// dispatches a gpu vox mesh's filled grid (GridFilled, grids as filled) from its source (NULL gone: nothing drawn),
+//  main thread, a vox_gpu_dispatch_* returned: its count comes back (vox_gpu_count_system), its grid kept till then
+//  (meshed again from it if it didn't fit), freed now if nothing was dispatched
+byte vox_gpu_dispatch_grid(ecs* world, entity e, const vox_gpu_source* source, byte grids, GridVoxels* grid,
+    uint wanted, const vox_gpu_skin* skin, guint2 mesh, guint colors, uint* room, MeshRenderCount* count)
+{
+    byte dispatched = vox_gpu_dispatch_none;
+    if (source && grid->length) {
+        if (grid->length != (int) gpu_mesh_grid_bytes(source->depth) * grids) {
+            resize_GridVoxels(grid, 0);
+            zox_remove(e, GridFilled);
+            zox_add(e, BuildMesh);
+            return vox_gpu_dispatch_refill;
+        }
+        const VoxelNode* neighbors[6];
+        const entity vox = source->vox;
+        const entity owner = source->owner;
+        dispatched = vox_gpu_dispatch(grid->value, wanted, vox_gpu_neighbors(world, vox, neighbors),
+            zox_get(owner, ColorRGBs), zox_has(owner, ColorGlows) ? zox_get(owner, ColorGlows) : NULL,
+            source->materials, zox_getv(vox, NodeDepth), source->depth, source->kind, zox_getv(vox, ChunkSize),
+            zox_getv(vox, BlockScale), mesh, colors, room, skin, vox_gpu_command_of(world, e),
+            vox_gpu_fence_of(world, e));
+    }
+    vox_gpu_meshed(world, e, dispatched, count);
+    if (dispatched == vox_gpu_dispatch_none) {
+        resize_GridVoxels(grid, 0);
+    }
+    zox_remove(e, GridFilled);
+    return dispatched;
+}
 
 byte zox_vox_gpu_mesher_disposed = 0;    // made again with the gpu
 
@@ -374,92 +405,88 @@ static inline entity vox_gpu_shell_of(ecs* world, entity chunk) {
     return 0;
 }
 
-// a colored chunk3 parent's chunk (a model bigger than a chunk, spawn_chunk3_parent_colored_chunk) on the gpu: its solid
-//  voxels into its own mesh, its see through ones into its see through child, faces into its neighbours hidden as the
-//  cpu's (chunk_colors_build_system); its parent's palette and material ids
-void chunk_colors_gpu_system(iter* it) {
+// NOTE: Fills gpu vox meshes' grids (lods, colored chunks and their see through children) from their trees
+//  (BuildMesh): worker threads, within a budget a thread; dispatched the next frame (vox_gpu_mesh_system). A colored
+//  chunk's see through child fills after it
+void vox_gpu_grid_system(iter* it) {
     zox_sys_on_begin();
+    zox_sys_budget(vox_gpu_grid, zox_vox_gpu_grid_budget_ms);
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(VoxelNode);
-    zox_sys_in(NodeDepth);
-    zox_sys_in(RenderDepth);
-    zox_sys_in(ChunkNeighbors);
-    zox_sys_in(ColorRGBs);
-    zox_sys_in(ChunkSize);
-    zox_sys_in(BlockScale);
-    zox_sys_in(MeshGPULink);
-    zox_sys_in(ColorsGPULink);
-    zox_sys_out(MeshFaceRoom);
-    zox_sys_out(MeshRenderCount);
+    zox_sys_out(GridVoxels);
+    zox_sys_out(GridFaces);
     zox_sys_out(MeshVertices);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(VoxelNode, voxels);
-        zox_sys_i(NodeDepth, ndepth);
-        zox_sys_i(RenderDepth, rdepth);
-        zox_sys_i(ChunkNeighbors, neighbors);
-        zox_sys_i(ColorRGBs, vcolors);
-        zox_sys_i(ChunkSize, csize);
-        zox_sys_i(BlockScale, scale);
-        zox_sys_i(MeshGPULink, mesh);
-        zox_sys_i(ColorsGPULink, colors);
-        zox_sys_o(MeshFaceRoom, room);
-        zox_sys_o(MeshRenderCount, count);
+        zox_sys_o(GridVoxels, grid);
+        zox_sys_o(GridFaces, wanted);
         zox_sys_o(MeshVertices, vertices);
-        static uint turn = UINT32_MAX;
-        if (!mesh->value.x || !mesh->value.y || !colors->value || !vox_gpu_budget_turn(&turn)) {
-            continue;
+        if (zox_sys_budget_spent(vox_gpu_grid)) {
+            break;
         }
-        const entity owner = vcolors->length ? e : zox_get_parent(world, e);
-        const ColorRGBs* palette = vcolors->length ? vcolors :
-            (zox_valid(owner) && zox_has(owner, ColorRGBs) ? zox_get(owner, ColorRGBs) : vcolors);
-        if (!palette->length) {
-            continue;
+        vox_gpu_source source;
+        if (!vox_gpu_source_of(world, e, &source)) {
+            continue;   // voxels not ready, built again on VoxelNodeDirty
         }
-        const ColorGlows* glows = zox_valid(owner) && zox_has(owner, ColorGlows) ? zox_get(owner, ColorGlows) : NULL;
-        const double begin = get_time_ms();
-        const VoxelNode* noctrees[6];
-        for (byte j = 0; j < 6; j++) {
-            noctrees[j] = neighbors->value[j] ? zox_get(neighbors->value[j], VoxelNode) : NULL;
-        }
-        byte materials[256];
-        const byte other = vox_material_table(zox_has(owner, MaterialIDs) ? zox_get(owner, MaterialIDs) : NULL, materials);
-        const byte depth = rdepth->value < ndepth->value ? rdepth->value : ndepth->value;
-        spinlock* neighbor_locks[6];
-        zox_octree_neighbor_locks(world, neighbors, neighbor_locks);
-        spinlock* locked[7];
-        const byte locked_count = zox_lock_voxel_trees(zox_octree_lock(world, e), neighbor_locks, locked);
-        float3 bounds[2];
-        byte dispatched = vox_gpu_mesh_tree(voxels, noctrees, palette, glows, materials, ndepth->value, depth,
-            zox_block_material_solid, csize->value, scale->value, mesh->value, colors->value, &room->value,
-            vox_gpu_wanted_of(world, e), bounds, vox_gpu_command_of(world, e), vox_gpu_fence_of(world, e));
-        vox_gpu_meshed(world, e, dispatched, bounds, count, vertices);
-        const entity shell = other ? vox_gpu_shell_of(world, e) : 0;
-        if (zox_valid(shell) && zox_has(shell, GpuMesh)) {
-            const guint2 shell_mesh = zox_getv(shell, MeshGPULink);
-            const guint shell_colors = zox_getv(shell, ColorsGPULink);
-            if (shell_mesh.x && shell_mesh.y && shell_colors) {
-                dispatched = vox_gpu_mesh_tree(voxels, noctrees, palette, glows, materials, ndepth->value, depth,
-                    zox_block_material_liquid, csize->value, scale->value, shell_mesh, shell_colors,
-                    &zox_getm(shell, MeshFaceRoom)->value, vox_gpu_wanted_of(world, shell), bounds,
-                    vox_gpu_command_of(world, shell), vox_gpu_fence_of(world, shell));
-                vox_gpu_meshed(world, shell, dispatched, bounds, zox_getm(shell, MeshRenderCount),
-                    zox_getm(shell, MeshVertices));
+        zox_sys_budget_start(vox_gpu_grid);
+        vox_gpu_fill_grid(world, &source, 2, grid, &wanted->value, vertices, 1);
+        if (zox_has(e, ColorChunk)) {
+            const entity shell = vox_gpu_shell_of(world, e);
+            if (zox_valid(shell) && zox_has(shell, GpuMesh)) {
+                zox_add(shell, BuildMesh);
             }
         }
-        zox_unlock_voxel_trees(locked, locked_count);
         zox_remove(e, BuildMesh);
+        zox_add(e, GridFilled);
+        zox_sys_budget_end(vox_gpu_grid);
+    }
+    zox_sys_on_end();
+} zoxd_system(vox_gpu_grid_system);
+
+// NOTE: Meshes gpu vox meshes (lods, colored chunks and their see through children) from their filled grids
+//  (GridFilled): main thread (the gpu's), the models' budget; a lod something shows (cloned: a dropped or held item)
+//  at once
+void vox_gpu_mesh_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(MeshGPULink);
+    zox_sys_in(ColorsGPULink);
+    zox_sys_in(GridFaces);
+    zox_sys_out(GridVoxels);
+    zox_sys_out(MeshFaceRoom);
+    zox_sys_out(MeshRenderCount);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(MeshGPULink, mesh);
+        zox_sys_i(ColorsGPULink, colors);
+        zox_sys_i(GridFaces, wanted);
+        zox_sys_o(GridVoxels, grid);
+        zox_sys_o(MeshFaceRoom, room);
+        zox_sys_o(MeshRenderCount, count);
+        if (!mesh->value.x || !mesh->value.y || !colors->value) {
+            continue;   // its buffers come with its initialize
+        }
+        static uint turn = UINT32_MAX;
+        if (!zox_has(e, MeshCloned) && !vox_gpu_budget_turn(&turn)) {
+            continue;
+        }
+        const double begin = get_time_ms();
+        vox_gpu_source source;
+        if (!vox_gpu_source_of(world, e, &source)) {
+            continue;   // voxels not ready, filled again on VoxelNodeDirty
+        }
+        vox_gpu_dispatch_grid(world, e, &source, 2, grid, wanted->value, NULL, mesh->value,
+            colors->value, &room->value, count);
         zox_vox_gpu_budget_used += get_time_ms() - begin;
     }
     zox_sys_on_end();
-} zoxd_system(chunk_colors_gpu_system);
+} zoxd_system(vox_gpu_mesh_system);
 
 // a gpu vox mesh's count, read once the gpu's done (it never waits, gpu_mesh_counted as terrain's): fitting its room
 //  it's drawn (a skeleton mesh built, its swap can go), its clones copy it and its kept grid's freed; over it nothing
 //  was written, its last faces still drawn: its grid's faces kept (GridFaces) and it's meshed again, its room grown
-//  to them first, from its kept grid (a body's, GridFilled) or its tree (BuildMesh: a lod, or a colored chunk, its see
-//  through child's too)
+//  to them first, from its kept grid (GridFilled), or its tree if a newer fill took it (BuildMesh)
 void vox_gpu_count_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -486,8 +513,7 @@ void vox_gpu_count_system(iter* it) {
             if (grid && grid->length) {
                 zox_add(e, GridFilled);
             } else {
-                const byte own = zox_has(e, VoxLodMesh) || zox_has(e, ColorChunk) || grid;
-                zox_add(own ? e : zox_get_parent(world, e), BuildMesh);
+                zox_add(e, BuildMesh);
             }
             continue;
         }

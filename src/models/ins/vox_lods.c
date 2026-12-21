@@ -164,7 +164,7 @@ void set_chunk3_parent_colored_materials(ecs* world, entity parent, const byte* 
             if (!zox_has(chunk, Chunk3)) {
                 continue;
             }
-            // a gpu chunk's on the gpu too, filled as it meshes (chunk_colors_gpu_system)
+            // a gpu chunk's on the gpu too, filled after it (vox_gpu_grid_system)
             const entity mesh = zox_ins(world, zox_has(chunk, GpuMesh) ? prefab_vox_mesh_gpu : prefab_vox_mesh);
             zox_set_unique_name(mesh, "chunk_see_through");
             zox_remove(mesh, VoxLodMesh);   // filled by its chunk's build, not a lod's

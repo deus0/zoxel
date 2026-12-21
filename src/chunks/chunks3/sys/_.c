@@ -113,25 +113,21 @@ void zox_systems_chunks3(ecs *world) {
         [none] rendering.GpuMesh,
         [none] !rendering.UvsGPULink,
     );
-    // colored chunks of a chunk3 parent on the gpu (sys/vox_gpu.c)
+    // gpu vox meshes (lods, colored chunks and their see through children) dispatched from their filled grids
+    //  (sys/vox_gpu.c)
     zox_system_1(
-        chunk_colors_gpu_system,
+        vox_gpu_mesh_system,
         zoxp_gpu_upload,
-        [in] chunks3.VoxelNode,
-        [in] chunks.NodeDepth,
-        [in] rendering.RenderDepth,
-        [in] chunks3.ChunkNeighbors,
-        [in] colorz.ColorRGBs,
-        [in] chunks3.ChunkSize,
-        [in] blocks.BlockScale,
         [in] rendering.MeshGPULink,
         [in] rendering.ColorsGPULink,
+        [in] rendering.GridFaces,
+        [out] rendering.GridVoxels,
         [out] rendering.MeshFaceRoom,
         [out] rendering.MeshRenderCount,
-        [out] rendering.MeshVertices,
-        [none] chunks3.ColorChunk,
         [none] rendering.GpuMesh,
-        [none] rendering.BuildMesh,
+        [none] rendering.GridFilled,
+        [none] !rendering3.SkeletonMesh,
+        [none] !rendering.UvsGPULink,
         [none] !core.PreInitialize,
         [none] !core.Initialize,
     );
@@ -147,19 +143,18 @@ void zox_systems_chunks3(ecs *world) {
         [none] rendering.BuildMesh,
         [none] !rendering.GpuMesh,
     );
-    // Meshes gpu lod meshes on the gpu (sys/vox_gpu.c)
-    zox_system_1(
-        vox_lod_gpu_mesh_system,
-        zoxp_gpu_upload,
-        [in] rendering.RenderDepth,
-        [in] rendering.MeshGPULink,
-        [in] rendering.ColorsGPULink,
-        [out] rendering.MeshFaceRoom,
-        [out] rendering.MeshRenderCount,
+    // fills gpu vox meshes' grids (lods, colored chunks and their see through children) from their trees, worker
+    //  threads (sys/vox_gpu.c)
+    zox_system(
+        vox_gpu_grid_system,
+        zoxp_octree_read,
+        [out] rendering.GridVoxels,
+        [out] rendering.GridFaces,
         [out] rendering.MeshVertices,
-        [none] chunks3.VoxLodMesh,
         [none] rendering.GpuMesh,
         [none] rendering.BuildMesh,
+        [none] !rendering3.SkeletonMesh,
+        [none] !rendering.UvsGPULink,
         [none] !core.PreInitialize,
         [none] !core.Initialize,
     );

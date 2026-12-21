@@ -43,6 +43,7 @@ entity spawn_prefab_vox_mesh_gpu(ecs *world, entity prefab) {
     zox_setv(e, MeshFaceRoom, 0);
     zox_setv(e, MeshCommandGPULink, guint2_zero);  // its count comes back (chunks3/sys/vox_gpu.c)
     zox_setv(e, MeshFence, 0);
+    zox_add(e, GridVoxels);     // filled on worker threads, then dispatched (chunks3/sys/vox_gpu.c)
     zox_setv(e, GridFaces, 0);
     return e;
 }

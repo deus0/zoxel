@@ -127,10 +127,12 @@ rule, textured and smooth lit, with its neighbours and their lods (`zox_chunks3_
 Vox models too ([sys/vox_gpu.c](../../src/chunks/chunks3/sys/vox_gpu.c), `zox_vox_gpu_meshing`: on with vulkan,
 `--vox_gpu_meshing`, `--vox_cpu_meshing`): a model's lod meshes (`prefab_vox_mesh_gpu`) and a character's skeleton
 meshes (`prefab_skeleton_mesh_gpu`, [bones/sys/skeleton_gpu.c](../../src/bones/sys/skeleton_gpu.c)) are `GpuMesh`es,
-meshed on the main thread (a 2ms budget a frame) straight into their own buffers:
+meshed straight into their own buffers:
 - its node values and each cell's sides that hide (`get_node_sides_all_hide`, the cpu walk's rule at a lod) as grids,
-  its faces counted on the gpu (written only once they all fit its room, else it keeps its last faces and is meshed
-  again bigger; its room the fill's count of its faces, `gpu_mesh_shape`, so that's rare), its count read back (`vox_gpu_count_system`, `MeshRenderCount`)
+  filled on worker threads with its faces' count (`vox_gpu_grid_system`, `gpu_mesh_shape`: its room), dispatched the
+  next frame on the main thread (`vox_gpu_mesh_system`, a 2ms budget a frame), its grid kept till its count's back
+  (`vox_gpu_count_system`, `MeshRenderCount`): one path for lods, colored chunks, their see through children and
+  bodies (`vox_gpu_source`, `vox_gpu_fill_grid`, `vox_gpu_dispatch_grid`)
 - each corner its palette colour darkened by ambient occlusion as `fun/ao27.c`; vertices vec4s in the model's space,
   colours rgba8 (the instance and bone renderers read them strided)
 - skinned: each vertex's two bones and weight by `bones/sys/generate.c`'s rule from the bones grid, into
@@ -139,8 +141,8 @@ meshed on the main thread (a 2ms budget a frame) straight into their own buffers
 - clones (items, mug shots, mirrors) read a gpu mesh back once (`mesh3_read_gpu`)
 - its `MeshVertices` hold only its drawn voxels' two far corners, for culling and framing
 - a gpu restore makes the mesher again and remeshes them all the next frame
-- a colored chunk3 parent's chunks (`chunk_colors_gpu_system`): its neighbours' sides on the grid's border hide the
-  faces where chunks meet; its see through child is meshed with it
+- a colored chunk3 parent's chunks: its neighbours' sides on the grid's border hide the faces where chunks meet;
+  its see through child fills the frame after it
 - without ambient occlusion (the "No AO" setting) each direction a shade, as the cpu's
 
 ### What it costs
