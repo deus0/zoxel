@@ -3,12 +3,6 @@ float2 zoxel_start_cube_scales = { 1.0f, 1.4f };     // the start screen's cube,
 
 // ui colours are the realm's theme's (sys/colors.c zoxel_ui_style), set as it's made; its look here
 void zoxel_settings_uis() {
-    header_fonto_thickness = 3;
-    header_font_thickness = 1;
-    close_button_fonto_thickness = 2;
-    close_button_font_thickness = 2;
-    button_font_thickness_fill = 2;
-    button_font_thickness_outline = 3;
     // fades
     is_start_game_delays = 1;
     is_end_game_delays = 1;
