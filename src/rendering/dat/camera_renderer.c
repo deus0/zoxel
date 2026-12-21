@@ -34,6 +34,7 @@ static inline float4 get_fog_value() {
 // the face view, a dev tool (the Face View and Face Grid settings, doc/howto/playtest.md): every 3D mesh flat, each
 //  face its direction's colour, a grid of render_face_grid metres on it (view.glsl zox_face_view)
 byte render_face_view = 0;
+byte mesh_fades = 1;        // the Fades setting (--fades, --nofades, sys/mesh_fade.c): off, a mesh shows or goes at once
 float render_face_grid = 0.5f;  // a game block (a 16th of it a block's voxel)
 
 // what every 3D shader knows of the camera drawing now: res/shaders/view.glsl's RenderView block (std140, float4s

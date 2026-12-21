@@ -108,12 +108,14 @@ static inline int2 get_texture_size(ecs* world, entity e) {
 zox_tag(SettingFog);
 zox_tag(SettingDownscale);
 zox_tag(SettingFaceView);
+zox_tag(SettingFades);
 zox_tag(SettingFaceGrid);
 
 void zox_components_rendering(ecs *world) {
     zoxd_tag(SettingFog);
     zoxd_tag(SettingDownscale);
     zoxd_tag(SettingFaceView);
+    zoxd_tag(SettingFades);
     zoxd_tag(SettingFaceGrid);
 
     zoxd_tag(Mesh);

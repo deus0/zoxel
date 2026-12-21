@@ -35,7 +35,7 @@ static inline void mesh_fade_out(ecs* world, entity e) {
 void mesh_fade_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
-    const float step = mesh_fade_time > 0 ? (float) zox_delta_time / mesh_fade_time : 1;
+    const float step = mesh_fades && mesh_fade_time > 0 ? (float) zox_delta_time / mesh_fade_time : 1;
     zox_sys_begin();
     zox_sys_out(MeshFade);
     zox_sys_in(MeshRenderCount);

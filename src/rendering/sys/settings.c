@@ -3,6 +3,8 @@ void rendering_settings(ecs* world, entity e) {
     setting_tags(world, spawn_setting_float(world, e, "Fog", fog_density / fog_settings_mul,
         fog_setting_bounds), zox_id(SettingTabVideo), zox_id(SettingFog));
     setting_tags(world, spawn_setting_byte_slider(world, e, "Downscale", viewport_downscale, (byte2) { 1, 8 }), zox_id(SettingTabVideo), zox_id(SettingDownscale));
+    // a chunk's lods and a streamed in mesh dithered from one to the next (sys/mesh_fade.c), else swapped at once
+    setting_tags(world, spawn_setting_byte(world, e, "Fades", mesh_fades), zox_id(SettingTabVideo), zox_id(SettingFades));
     setting_tags(world, spawn_setting_byte(world, e, "Face View", render_face_view), zox_id(SettingTabDebug), zox_id(SettingFaceView));
     setting_tags(world, spawn_setting_float(world, e, "Face Grid", render_face_grid, (float2) { 0.001f, 8 }),
         zox_id(SettingTabDebug), zox_id(SettingFaceGrid));
@@ -38,6 +40,8 @@ void rendering_settings_on_dirty(iter* it) {
                 zox_add(app, WindowSizeDirty);
             } else if (zox_has(e, SettingFaceView)) {
                 render_face_view = value;
+            } else if (zox_has(e, SettingFades)) {
+                mesh_fades = value;
             }
         }
     }

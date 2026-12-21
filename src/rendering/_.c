@@ -66,7 +66,8 @@ static void gpu_restore_rendering_event(iter* it) {
 void import_rendering(ecs* world) {
     zox_module(rendering);
     zox_launch_help("Game",
-        "        --fog <n>           the Fog setting, 0 to 1 (i.e. 0.03 to see far)\n");
+        "        --fog <n>           the Fog setting, 0 to 1 (i.e. 0.03 to see far)\n"
+        "        --fades, --nofades  the Fades setting: chunks dithered in and out, or shown at once\n");
     zox_on_add(gpu_dispose_rendering_event, [none] apps.GpuDispose);
     zox_on_add(gpu_restore_rendering_event, [none] apps.GpuRestore);
     zox_gpu_share_block("RenderView", zox_render_view_binding);
@@ -76,8 +77,8 @@ void import_rendering(ecs* world) {
     zox_components_rendering(world);
     zox_systems_rendering(world);
     spawn_prefabs_rendering(world);
-    static const char* launch_args[] = { "-e", "--opengles", "--nopost", "--fog" };
-    spawn_launch_args(world, zox_lookup(world, "rendering"), launch_args, 4);
+    static const char* launch_args[] = { "-e", "--opengles", "--nopost", "--fog", "--fades", "--nofades" };
+    spawn_launch_args(world, zox_lookup(world, "rendering"), launch_args, 6);
     zox_on_add(process_launch_rendering, [none] args.ArgInvoke);
     zox_module_dispose(on_module_dispose_rendering);
     // prefab spawning
