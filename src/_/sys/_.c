@@ -1,4 +1,3 @@
-#include "deactivate.c"
 #include "initialize.c"
 #include "update.c"
 #include "node.c"

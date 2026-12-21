@@ -6,7 +6,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-21
 - 2026-12-21 [blocks] off refactors.md: BlocksDirty a tag already (blocks/com, added by the biomes and removed by indexes)
-- 2026-12-21 [chunks] off refactors.md: DeactivateDelay on chunk meshes, its system commented out and nothing sets it, chunk meshes swap by fades now (chunk_mesh_transition_system)
+- 2026-12-21 [chunks] off refactors.md: DeactivateDelay on chunk meshes, removed (a timer nothing set, its system commented out), chunk meshes swap by fades now (chunk_mesh_transition_system)
 - 2026-12-21 [chunks] off refactors.md: the gpu mesh count buffers made by one helper (gpu_mesh_command_pair), chunk_colors_gpu_system gone with the gpu meshing route
 - 2026-12-21 [core] old hierarchy gone, off refactors.md: Children and ParentLink (ChildOf now, only comments left) and StatLinks (its one user commented out)
 - 2026-12-21 [core] byte states already tags, off refactors.md: MeshDirty, BuildMesh, Initialize, GlyphSpawnedDirty, BlocksSpawned; gone from the code: ListPositionDirty, ZeviceDisabled, DisableInteraction, BuildSkeletonMesh

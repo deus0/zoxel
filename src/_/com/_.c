@@ -32,7 +32,6 @@ zoxc_float(RadiusFloat);
 zoxc_float(HeightFloat);
 // Basic node states
 // zoxc_byte(Active);
-zoxc_double(DeactivateDelay);
 zoxc_byte(SpawnChance);
 zoxc_byte(Count);           // how many, generic (i.e. a sprinkle node's dots)
 zoxc_byte(Busy);
@@ -77,7 +76,6 @@ zoxc_int2(PixelSize);
 #define zox_load_none 0
 #define zox_load_begin 1
 #define zox_load_done 2
-byte zox_tst_remove_deactivates = 0;
 // Trigers
 zoxc_state(TriggerActionA);
 zoxc_state(TriggerActionB);
@@ -127,7 +125,6 @@ void zox_components_core(ecs* world) {
     zoxd_tag_event(Exit);
     // Events
     // Data
-    zoxd_double(DeactivateDelay);
     zoxd_byte(SpawnChance);
     zoxd_byte(Count);
     zoxd_float(Rate);
