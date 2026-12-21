@@ -306,6 +306,12 @@ it, an Update variant tag the update systems read as a [none] term)
 	- instruments as entities: their settings and cached wavetables as components, notes link to them
 	- sound_generate_system still costs too much
 
+### Old trial worktrees (2026-12-21)
+
+- Audit, then keep or drop: ../zoxel-depth (branch xr-grip-turn), ../zoxel-ghost (xr-ghost-hands), ../zoxel_pool
+  (trial-mesh-pools), and the named branches without worktrees (links2, trial-gpu-occlusion, swatch2, nodes2): what
+  each holds that master doesn't (git cherry master <branch>), anything worth a plan, then removed (disk space)
+
 ### Terrain and Chunks
 
 - Vox model chunks and terrain chunks do the same jobs two ways (a code read 2026-12-21; face counting and the gpu grid
