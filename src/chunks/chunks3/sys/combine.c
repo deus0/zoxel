@@ -2,10 +2,11 @@
 //  the octree walks made the combine 2.4 times slower; written to the BoneNode once at the end
 //  - clothes (CombineOver) move with only the parts they cover, their entry's parent part and the parts under it (the
 //    shorts: the hips and legs, never an arm hanging against them, which they followed at Block Res 6, tst clothes_res6):
-//    a clothes voxel over a covered part takes it, the rest take their nearest covered part reachable inside their
-//    MaskOctree (combine_parts_resolve), their parent's with no route
+//    a clothes voxel over a covered part takes it, the rest are open cells grown the nearest covered part reachable
+//    inside their MaskOctree (combine_parts_resolve, a cellular automaton), their parent's with no route
 typedef struct {
     byte* cells;
+    byte* entries;                  // each open cell's clothes entry + 1 (its part grown once all are placed), 0 none
     int3 size;
     const CombineParents* parents;
     const MaskOctree* masks[256];   // each clothes entry's volume (its cloth and hollow inside), placed at origin, depth
@@ -13,10 +14,7 @@ typedef struct {
     int3 sizes[256];                // its own size and its size placed (clothes stretched across: combine_over_size)
     int3 placed[256];
     byte depths[256];
-    int3* pending;                  // clothes voxels whose part is found after every part is placed, and their entries
-    byte* entries;
-    int count;
-    int capacity;
+    byte* covers;                   // each entry's 256 parts, 1 those it covers (combine_part_covered), made once
 } combine_parts;
 
 #define combine_part_unset 255
@@ -30,6 +28,11 @@ static inline byte combine_parts_get(const combine_parts* parts, int3 p) {
 
 static inline void combine_parts_set(combine_parts* parts, int3 p, byte part) {
     parts->cells[(p.x * parts->size.y + p.y) * parts->size.z + p.z] = part;
+}
+
+// a cell's position from its index in the parts grid
+static inline int3 combine_parts_position(const combine_parts* parts, int i) {
+    return (int3) { i / (parts->size.y * parts->size.z), (i / parts->size.z) % parts->size.y, i % parts->size.z };
 }
 
 // clothes' size across, stretched as the part they cover (its vox) is to the first of its kind (its parent's first
@@ -72,25 +75,19 @@ static inline byte combine_part_covered(const CombineParents* parents, byte entr
     return !cover;
 }
 
-// a voxel's part: a part's its entry's; a clothes voxel keeps a covered part under it (or the clothes pending there
-//  already), else waits for its part (combine_parts_resolve); an empty clothes cell (its hollow) keeps any part, it
-//  adds no voxel
+// a voxel's part: a part's its entry's; a clothes voxel keeps a covered part under it (or an open cell's there
+//  already), else it's open, grown its part after (combine_parts_resolve); an empty clothes cell (its hollow) keeps any
+//  part, it adds no voxel
 static inline void combine_part_set(combine_parts* parts, int3 position, byte entry, byte is_over, byte visible) {
     if (!is_over) {
         combine_parts_set(parts, position, entry + 1);
         return;
     }
     const byte part = combine_parts_get(parts, position);
-    if (part && (part == combine_part_unset || !visible || combine_part_covered(parts->parents, entry, part))) {
+    if (part && (part == combine_part_unset || !visible || parts->covers[entry * 256 + part])) {
         return;
     }
-    if (parts->count == parts->capacity) {
-        parts->capacity = parts->capacity ? parts->capacity * 2 : 64;
-        parts->pending = realloc(parts->pending, parts->capacity * sizeof(int3));
-        parts->entries = realloc(parts->entries, parts->capacity);
-    }
-    parts->pending[parts->count] = position;
-    parts->entries[parts->count++] = entry;
+    parts->entries[(position.x * parts->size.y + position.y) * parts->size.z + position.z] = entry + 1;
     combine_parts_set(parts, position, combine_part_unset);
 }
 
@@ -117,32 +114,128 @@ static inline byte combine_part_touches(const combine_parts* parts, int3 p, byte
     return 0;
 }
 
-// a cell inside a clothes entry's volume (all of it without one)
-static inline byte combine_part_inside(const combine_parts* parts, byte entry, int3 p) {
-    const MaskOctree* mask = parts->masks[entry];
-    if (!mask) {
-        return 1;
+// a clothes entry's volume walked into its open cells' sides: each closed node inside (or one at its depth) a block,
+//  each of its cells marking the open cells of that entry beside it (bit d: its neighbour that way is inside). Read
+//  through the MaskOctree once, x and z placed across as the entry is (combine_across), y as is
+typedef struct {
+    const combine_parts* parts;
+    byte* sides;
+    byte entry;
+    byte depth;
+    const int* low[2];          // each own x and z's body cells: low to high (none if low >= high)
+    const int* high[2];
+} combine_volume;
+
+static inline void combine_volume_node(const combine_volume* volume, const void* node, byte depth, int3 position) {
+    const combine_parts* parts = volume->parts;
+    const int span = 1 << (volume->depth - depth);
+    const void* kids = depth < volume->depth ? octree_children(node, octree_type_offset_MaskOctree) : NULL;
+    if (kids) {
+        for (byte i = 0; i < octree_length; i++) {
+            combine_volume_node(volume, octree_child((void*) kids, i, sizeof(MaskOctree)), depth + 1,
+                octree_child_position_int3(position, i));
+        }
+        return;
     }
-    int3 local = int3_sub(p, parts->origins[entry]);
-    local.x = combine_across(local.x, parts->sizes[entry].x, parts->placed[entry].x);
-    local.z = combine_across(local.z, parts->sizes[entry].z, parts->placed[entry].z);
-    const int length = octree_size(parts->depths[entry]);
-    return local.x >= 0 && local.y >= 0 && local.z >= 0 && local.x < length && local.y < length && local.z < length &&
-        getv_MaskOctree(mask, parts->depths[entry], int3_to_byte3(local));
+    if (!octree_value(node)) {
+        return;
+    }
+    const int3 from = int3_multiply_int(position, span);
+    int low[2] = { INT_MAX, INT_MAX }, high[2] = { 0, 0 };
+    const int start[2] = { from.x, from.z };
+    for (byte a = 0; a < 2; a++) {
+        for (int o = start[a]; o < start[a] + span; o++) {
+            if (volume->low[a][o] < volume->high[a][o]) {
+                low[a] = volume->low[a][o] < low[a] ? volume->low[a][o] : low[a];
+                high[a] = volume->high[a][o] > high[a] ? volume->high[a][o] : high[a];
+            }
+        }
+    }
+    const int origin_y = parts->origins[volume->entry].y;
+    const int y0 = int_max(0, origin_y + from.y), y1 = int_min(parts->size.y, origin_y + from.y + span);
+    const byte open = volume->entry + 1;
+    int3 q;
+    for (q.x = low[0]; q.x < high[0]; q.x++)
+    for (q.y = y0; q.y < y1; q.y++)
+    for (q.z = low[1]; q.z < high[1]; q.z++) {
+        for (byte d = 0; d < 6; d++) {
+            // the cell this one is the neighbour of, that way
+            const int3 p = int3_sub(q, get_direction_int3(d));
+            if (p.x < 0 || p.y < 0 || p.z < 0 || p.x >= parts->size.x || p.y >= parts->size.y || p.z >= parts->size.z) {
+                continue;
+            }
+            const int i = (p.x * parts->size.y + p.y) * parts->size.z + p.z;
+            if (parts->entries[i] == open && parts->cells[i] == combine_part_unset) {
+                volume->sides[i] |= 1 << d;
+            }
+        }
+    }
 }
 
-// a pending clothes voxel's part: the most of its 6 neighbours' that are set, inside its volume and covered (ties: the
-//  lower entry)
-static inline byte combine_part_neighbours(const combine_parts* parts, int i) {
+// each open cell's neighbours inside its volume (sides, a bit each way), its entry's MaskOctree walked once (all its
+//  in-grid neighbours with none); they don't change as it grows
+static inline void combine_parts_sides(const combine_parts* parts, byte* sides, const int* open, int open_count) {
+    for (int n = 0; n < open_count; n++) {
+        const int i = open[n];
+        if (!parts->masks[parts->entries[i] - 1]) {
+            const int3 p = combine_parts_position(parts, i);
+            sides[i] = (p.x > 0) | (p.x < parts->size.x - 1) << 1 | (p.y > 0) << 2 | (p.y < parts->size.y - 1) << 3 |
+                (p.z > 0) << 4 | (p.z < parts->size.z - 1) << 5;
+        }
+    }
+    for (int entry = 0; entry < 256; entry++) {
+        const MaskOctree* mask = parts->masks[entry];
+        if (!mask) {
+            continue;
+        }
+        const int length = octree_size(parts->depths[entry]);
+        int low_x[length], high_x[length], low_z[length], high_z[length];
+        for (int o = 0; o < length; o++) {
+            low_x[o] = low_z[o] = INT_MAX;
+            high_x[o] = high_z[o] = 0;
+        }
+        const int3 origin = parts->origins[entry], own = parts->sizes[entry], placed = parts->placed[entry];
+        for (int x = 0; x < parts->size.x; x++) {
+            const int o = combine_across(x - origin.x, own.x, placed.x);
+            if (o >= 0 && o < length) {
+                low_x[o] = x < low_x[o] ? x : low_x[o];
+                high_x[o] = x + 1 > high_x[o] ? x + 1 : high_x[o];
+            }
+        }
+        for (int z = 0; z < parts->size.z; z++) {
+            const int o = combine_across(z - origin.z, own.z, placed.z);
+            if (o >= 0 && o < length) {
+                low_z[o] = z < low_z[o] ? z : low_z[o];
+                high_z[o] = z + 1 > high_z[o] ? z + 1 : high_z[o];
+            }
+        }
+        const combine_volume volume = {
+            .parts = parts,
+            .sides = sides,
+            .entry = entry,
+            .depth = parts->depths[entry],
+            .low = { low_x, low_z },
+            .high = { high_x, high_z },
+        };
+        combine_volume_node(&volume, mask, 0, int3_zero);
+    }
+}
+
+// an open cell's part (i its index, sides its neighbours inside: combine_parts_sides): the most of its neighbours' that
+//  are set and covered (ties: the lower entry)
+static inline byte combine_part_neighbours(const combine_parts* parts, int i, byte sides) {
+    const int offsets[6] = { -parts->size.y * parts->size.z, parts->size.y * parts->size.z, -parts->size.z,
+        parts->size.z, -1, 1 };
+    const byte* covers = parts->covers + (parts->entries[i] - 1) * 256;
     byte found[6];
     byte counts[6];
     byte kinds = 0;
-    const byte entry = parts->entries[i];
     for (byte d = 0; d < 6; d++) {
-        const int3 at = int3_add(parts->pending[i], get_direction_int3(d));
-        const byte part = combine_parts_get(parts, at);
-        if (!part || part == combine_part_unset || !combine_part_inside(parts, entry, at) ||
-            !combine_part_covered(parts->parents, entry, part)) {
+        if (!(sides & (1 << d))) {
+            continue;
+        }
+        const byte part = parts->cells[i + offsets[d]];
+        if (!part || part == combine_part_unset || !covers[part]) {
             continue;
         }
         byte k = 0;
@@ -163,62 +256,104 @@ static inline byte combine_part_neighbours(const combine_parts* parts, int i) {
     }
     return best ? found[best - 1] : 0;
 }
-
-// pending clothes voxels take the closest covered part reachable inside their volume: a flood through the cloth and
-//  its hollow inside, a layer at a time (a sleeve's outside its arm's, the shorts' legs their thighs'). Each layer reads
-//  only earlier layers, so loop order can't crawl a part along the clothes. With no route, its own entry (its parent's bone)
-static inline void combine_parts_resolve(combine_parts* parts, byte* voxels, int length) {
-    byte* layer = malloc(parts->count ? parts->count : 1);
-    // the unset, in order: a layer reads only them (most are set in the first few, the flood ran 23 at Block Res 6)
-    int* unset = malloc((parts->count ? parts->count : 1) * sizeof(int));
-    int unset_count = 0;
-    for (int i = 0; i < parts->count; i++) {
-        // a part placed after it took it (a leg after a glove)
-        if (combine_parts_get(parts, parts->pending[i]) == combine_part_unset) {
-            unset[unset_count++] = i;
-        }
+// what each entry covers (combine_part_covered), its 256 parts each, made once a stage
+static inline byte* combine_covers(const CombineParents* parents, int entries) {
+    byte* covers = malloc((size_t) entries * 256 + 1);
+    for (int k = 0; k < entries * 256; k++) {
+        covers[k] = combine_part_covered(parents, k / 256, k % 256);
     }
-    byte changed = 1;
-    while (changed) {
-        changed = 0;
-        for (int n = 0; n < unset_count; n++) {
-            // resolved a layer before (pending twice, by two clothes)
-            const int i = unset[n];
-            layer[n] = combine_parts_get(parts, parts->pending[i]) != combine_part_unset ? 0 : combine_part_neighbours(parts, i);
-        }
-        int kept = 0;
-        for (int n = 0; n < unset_count; n++) {
-            const int i = unset[n];
-            if (layer[n]) {
-                combine_parts_set(parts, parts->pending[i], layer[n]);
-                changed = 1;
-            } else {
-                unset[kept++] = i;
+    return covers;
+}
+
+// open clothes cells grow the closest covered part reachable inside their volume, a cellular automaton through the
+//  cloth and its hollow inside (a sleeve's outside its arm's, the shorts' legs their thighs'): each step every open cell
+//  takes the most of its set neighbours' parts (combine_part_neighbours), reading only the steps before, so loop order
+//  can't crawl a part along the clothes. Its neighbours inside its volume are read from its MaskOctree once
+//  (combine_parts_sides); a step tries the open cells beside one grown the step before (the first, all): the rest's
+//  neighbours didn't change. With no route, its own entry (its parent's bone)
+static inline void combine_parts_resolve(combine_parts* parts, byte* voxels, int length) {
+    const int cells = parts->size.x * parts->size.y * parts->size.z;
+    const int offsets[6] = { -parts->size.y * parts->size.z, parts->size.y * parts->size.z, -parts->size.z,
+        parts->size.z, -1, 1 };
+    // the clothes cells (each made open once), the only cells the growth and the touches read
+    int count = 0;
+    for (int i = 0; i < cells; i++) {
+        count += parts->entries[i] != 0;
+    }
+    int* clothes = malloc((count ? count : 1) * sizeof(int));
+    int* open = malloc((count ? count : 1) * sizeof(int));
+    int* next = malloc((count ? count : 1) * sizeof(int));
+    byte* grown = malloc(count ? count : 1);
+    byte* sides = calloc(cells ? cells : 1, 1);
+    count = 0;
+    int open_count = 0;
+    for (int i = 0; i < cells; i++) {
+        if (parts->entries[i]) {
+            clothes[count++] = i;
+            if (parts->cells[i] == combine_part_unset) {
+                open[open_count++] = i;
             }
         }
-        unset_count = kept;
     }
-    free(unset);
-    for (int i = 0; i < parts->count; i++) {
-        if (combine_parts_get(parts, parts->pending[i]) == combine_part_unset) {
-            combine_parts_set(parts, parts->pending[i], parts->entries[i] + 1);
+    combine_parts_sides(parts, sides, open, open_count);
+    while (open_count) {
+        for (int n = 0; n < open_count; n++) {
+            grown[n] = combine_part_neighbours(parts, open[n], sides[open[n]]);
+        }
+        for (int n = 0; n < open_count; n++) {
+            if (grown[n]) {
+                parts->cells[open[n]] = grown[n];
+            }
+        }
+        // the open cells beside one grown, once each (marked by their sides' bit 6)
+        int next_count = 0;
+        for (int n = 0; n < open_count; n++) {
+            if (!grown[n]) {
+                continue;
+            }
+            const int3 p = combine_parts_position(parts, open[n]);
+            const byte within[6] = { p.x > 0, p.x < parts->size.x - 1, p.y > 0, p.y < parts->size.y - 1, p.z > 0,
+                p.z < parts->size.z - 1 };
+            for (byte d = 0; d < 6; d++) {
+                const int j = open[n] + offsets[d];
+                if (within[d] && parts->entries[j] && parts->cells[j] == combine_part_unset && !(sides[j] & 64)) {
+                    sides[j] |= 64;
+                    next[next_count++] = j;
+                }
+            }
+        }
+        for (int n = 0; n < next_count; n++) {
+            sides[next[n]] &= 63;
+        }
+        int* swap = open;
+        open = next;
+        next = swap;
+        open_count = next_count;
+    }
+    free(open);
+    free(next);
+    free(grown);
+    free(sides);
+    for (int n = 0; n < count; n++) {
+        if (parts->cells[clothes[n]] == combine_part_unset) {
+            parts->cells[clothes[n]] = parts->entries[clothes[n]];
         }
     }
-    // then clothes touching a part they aren't joined to are left out (both sides, so it's the same either way round)
-    for (int i = 0; i < parts->count; i++) {
-        const byte part = combine_parts_get(parts, parts->pending[i]);
-        layer[i] = part && combine_part_touches(parts, parts->pending[i], part);
-    }
-    for (int i = 0; i < parts->count; i++) {
-        if (layer[i]) {
-            const int3 q = parts->pending[i];
-            voxels[((size_t) q.x * length + q.y) * length + q.z] = 0;
-            combine_parts_set(parts, parts->pending[i], 0);
+    // then clothes touching a part they aren't joined to are left out (both sides, so it's the same either way round):
+    //  found first, then removed
+    int removed = 0;
+    for (int n = 0; n < count; n++) {
+        const int i = clothes[n];
+        if (parts->cells[i] && combine_part_touches(parts, combine_parts_position(parts, i), parts->cells[i])) {
+            clothes[removed++] = i;
         }
     }
-    free(layer);
-    free(parts->pending);
-    free(parts->entries);
+    for (int n = 0; n < removed; n++) {
+        const int3 q = combine_parts_position(parts, clothes[n]);
+        voxels[((size_t) q.x * length + q.y) * length + q.z] = 0;
+        parts->cells[clothes[n]] = 0;
+    }
+    free(clothes);
 }
 
 // the grid written to the BoneNode, its voxels' parts: into the body's grid (its voxels done with), built in one pass
@@ -424,6 +559,8 @@ void combine_vox_system(iter* it) {
             const int length = octree_size(ndepth->value);
             parts_grid.size = int3_min_each(parts_grid.size, (int3) { length, length, length });
             parts_grid.cells = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
+            parts_grid.entries = calloc((size_t) parts_grid.size.x * parts_grid.size.y * parts_grid.size.z + 1, 1);
+            parts_grid.covers = combine_covers(parents, voxes->length);
             parts = &parts_grid;
         }
         for (byte j = 0; j < voxes->length; j++) {
@@ -556,6 +693,8 @@ void combine_vox_system(iter* it) {
         if (parts) {
             combine_parts_write(parts, body, body_length, bone_nodes, ndepth->value);
             free(parts->cells);
+            free(parts->entries);
+            free(parts->covers);
         }
         free(body);
         zox_octree_lock_end(write_lock);
