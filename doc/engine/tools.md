@@ -67,13 +67,16 @@ A zoxel realm generated on the menus, one of its graphs opened in the editor's n
 
 ## Nodegraph
 
-Run a saved model graph in the isolated Models module. The first run builds the
-headless binary. Later runs reuse it, so changing the graph or its properties
-does not require a rebuild.
+Run a saved model or texture graph through its content module. The first run
+builds a headless binary for that module. Later runs reuse it. Outputs default to
+`out/<nodegraph_name>/` at the repository root, using the template name or input
+filename stem. Use `--output` to keep separate runs for comparison.
 
 ```bash
 bash bsh/tool.sh nodegraph --schema
-bash bsh/tool.sh nodegraph --template coin --output tst/nodegraph/coin
+bash bsh/tool.sh nodegraph --template coin
+bash bsh/tool.sh nodegraph --template texture-noise --depth 6 --seed 42 --metrics
+bash bsh/tool.sh nodegraph --template gravity-cube --frames 4 --depth 4
 bash bsh/tool.sh nodegraph --input head.graph --depth 6 --seed 666 --seeds 2 \
     --snapshots --views --metrics --output tst/nodegraph/head-baseline
 bash bsh/tool.sh nodegraph --input head.graph --depth 6 --seed 666 --seeds 2 \
@@ -82,21 +85,34 @@ bash bsh/tool.sh nodegraph --input head.graph --depth 6 --seed 666 --seeds 2 \
 ```
 
 Use an editable property on the specified step or target a named graph variable
-with `--set var:NAME:PROPERTY=VALUE`. Use `--bind NAME=FILE` for a voxel source
-in MagicaVoxel (`.vox`) or exported octree (`.zvox`) format, or a reusable
-shape saved as a native graph. Replay
+with `--set var:NAME:PROPERTY=VALUE`. Model graphs accept MagicaVoxel (`.vox`),
+native octree (`.zvox`), and Shape3 graph bindings. Texture graphs accept Shape2
+graph bindings. Replay
 bindings from `settings.txt` when reopening a resolved graph that uses external
 assets.
 
-Each run writes its resolved graph, settings, generation log, JSONL metrics,
-octree models and front previews. Use `--views` for right and top previews or
-`--snapshots` for each completed step. Multi-seed runs write front previews
-side by side in `comparison.png`, in seed order.
+Each run writes its resolved graph, settings, generation log, and JSONL metrics.
+Model results include `.vox`, `.zvox`, and front-view `.png`. Use `--views` for
+right and top previews. Texture results are RGBA PNGs with sides of `2^depth` pixels.
 
-`metrics.jsonl` records elapsed generation time before export and WFC
-attempts, fallbacks, failures and peak solver workspace per seed. The process
+The final result uses `seed-N` and snapshots add `-step-NN` in execution order.
+Use `--no-snapshots` for final results only. Model runs with `--frames N` use one
+seed across all frames and add `-frame-NNN` in frame order, starting at zero.
+Multi-seed model runs write a comparison of the front previews in seed order.
+
+`metrics.jsonl` records elapsed generation time before export. Model runs also
+record WFC attempts, fallbacks, failures and peak solver workspace. The process
 report records startup time and Linux peak RSS. The launcher records the
 binary size in `binary-bytes.txt`.
+
+Sample headless Linux release runs with snapshots enabled and seeds starting at
+666. Generation time excludes file export.
+
+| Template | Inputs | Startup | Mean generation per result | Peak RSS |
+| --- | --- | ---: | ---: | ---: |
+| Coin | Depth 6, two seeds | 39.3 ms | 3.19 ms | 28.7 MiB |
+| Texture noise | 32 × 32, two seeds | 15.4 ms | 0.65 ms | 13.2 MiB |
+| Gravity cube | Depth 4, one seed, three frames | 37.4 ms | 2.94 ms | 30.6 MiB |
 
 An isolated Linux release run of the same depth-6 head graph across 16 seeds
 used a 4,011,696-byte binary. These timings include graph scheduling.
@@ -111,7 +127,7 @@ To check editor compatibility, run the existing editor save test with a CLI
 export as an additional fixture:
 
 ```bash
-zox_tst_cli_graph="$PWD/tst/nodegraph/coin/resolved.graph" \
+zox_tst_cli_graph="$PWD/out/coin/resolved.graph" \
     bash bsh/tst.sh nodegraph_save --module editor
 ```
 

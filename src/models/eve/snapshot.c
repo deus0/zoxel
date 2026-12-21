@@ -10,15 +10,12 @@ void spawn_model_snapshot(ecs* world, entity model, entity node) {
     }
     const byte depth = zox_getv(model, NodeDepth);
     const byte export_only = zox_has(model, ModelRunReport);
-    const entity e = zox_new();
-    zox_add(e, NodeSnapshot);
+    const entity e = spawn_node_snapshot(world, model, node);
     zox_set_ptr(e, VoxelNode, *zox_get(model, VoxelNode));    // copied (its copy hook): the model goes on changing
     zox_set_ptr(e, ColorRGBs, *zox_get(model, ColorRGBs));
     zox_setv(e, NodeDepth, depth);
     zox_setv(e, ChunkSize, export_only ? zox_getv(model, ChunkSize) : int3_single(octree_size(depth)));
     initialize_voxel_lock(world, e);
-    zox_link(world, e, SnapshotOfLink, node);
-    zox_set_parent_non_fragment(world, e, model);
     if (export_only) return;  // the CLI bakes its own views
     const entity texture = spawn_texture_from_vox(world, e, byte2_single(model_snapshot_icon), direction_front);
     zox_set_parent_non_fragment(world, texture, e);

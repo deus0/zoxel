@@ -1,32 +1,34 @@
 #!/usr/bin/env bash
-# Run a model nodegraph in the isolated Models module
+# Process a content nodegraph in its isolated module.
 set -euo pipefail
 
 usage() {
     cat <<'HELP'
 Usage: bash bsh/tool.sh nodegraph (--input FILE | --template NAME | --schema) [options]
-  --template NAME Start from the coin, wfc2 or shape-box template
-  --output DIR    Destination directory (default: a new tst/nodegraph run)
+  --template NAME Start from the coin, wfc2, shape-box, gravity-cube or texture-noise template
+  --output DIR    Destination directory (default: out/<nodegraph_name>)
   --seed N        Starting seed (default: 666)
   --seeds N       Number of consecutive seeds (default: 1)
-  --depth N       Octree depth, 1–7 (default: 5)
-  --snapshots     Export intermediate node outputs
+  --depth N       Octree depth or log2 texture size, 1–7 (default: 5)
+  --frames N      Voxel animation frames per seed, 1–255 (default: 1)
+  --snapshots     Export intermediate node outputs (default)
+  --no-snapshots  Export final results only
   --views         Export additional model views
   --metrics       Print generation metrics as well as writing them
   --set TARGET=V  Edit node:STEP:PROPERTY or var:NAME:PROPERTY
-  --bind NAME=FILE Bind a graph variable to a .vox, .zvox or Shape3 .graph
-  --schema        Write and print the supported nodes, properties and pins
-  --nobuild       Require the existing isolated Models binary
-  --build         Refresh the isolated Models binary
+  --bind NAME=FILE Bind a graph variable to a .vox, .zvox or shape .graph
+  --schema        Write and print the model nodes, properties and pins
+  --nobuild       Require the existing isolated content binary
+  --build         Refresh the isolated content binary
   --help          Print this help
 HELP
 }
-input= template= output= seed=666 seeds=1 depth=5 snapshots=0 views=0 metrics=0 schema=0 build=auto
+input= template= output= seed=666 seeds=1 depth=5 frames=1 snapshots=1 views=0 metrics=0 schema=0 build=auto
 edits=()
 while (($#)); do
     case "$1" in
         --help|-h) usage; exit 0 ;;
-        --input|--template|--output|--seed|--seeds|--depth)
+        --input|--template|--output|--seed|--seeds|--depth|--frames)
             if (($# < 2)) || [[ "$2" == --* || "$2" == *$'\n'* || "$2" == *$'\r'* ]]; then
                 printf 'Missing or invalid value for %s\n' "$1" >&2
                 exit 2
@@ -38,6 +40,7 @@ while (($#)); do
                 --seed) seed="$2" ;;
                 --seeds) seeds="$2" ;;
                 --depth) depth="$2" ;;
+                --frames) frames="$2" ;;
             esac
             shift 2 ;;
         --set|--bind)
@@ -56,6 +59,7 @@ while (($#)); do
             shift 2 ;;
         --schema) schema=1; shift ;;
         --snapshots) snapshots=1; shift ;;
+        --no-snapshots) snapshots=0; shift ;;
         --views) views=1; shift ;;
         --metrics) metrics=1; shift ;;
         --nobuild) build=no; shift ;;
@@ -65,7 +69,7 @@ while (($#)); do
 done
 if ((schema)); then
     input=-
-elif [[ -n "$template" && -z "$input" && "$template" =~ ^(coin|wfc2|shape-box)$ ]]; then
+elif [[ -n "$template" && -z "$input" && "$template" =~ ^(coin|wfc2|shape-box|gravity-cube|texture-noise)$ ]]; then
     input="template:$template"
 elif [[ -z "$template" && -f "$input" ]]; then
     input=$(realpath -- "$input")
@@ -73,28 +77,60 @@ else
     printf 'Supply an existing graph with --input FILE or choose a supported --template\n' >&2
     exit 2
 fi
-if [[ ! "$seed" =~ ^[0-9]+$ || ! "$seeds" =~ ^[1-9][0-9]*$ || ! "$depth" =~ ^[1-7]$ ]]; then
-    printf 'Expected a nonnegative seed, positive seed count and depth 1–7\n' >&2
+if [[ ! "$seed" =~ ^[0-9]+$ || ! "$seeds" =~ ^[1-9][0-9]*$ || ! "$depth" =~ ^[1-7]$ || ! "$frames" =~ ^[1-9][0-9]{0,2}$ || "$frames" -gt 255 ]]; then
+    printf 'Expected a nonnegative seed, positive seed count, depth 1–7 and frame count 1–255\n' >&2
     exit 2
 fi
-mkdir -p tst/nodegraph
-if [[ -z "$output" ]]; then
-    output=$(mktemp -d "$PWD/tst/nodegraph/run.XXXXXXXX")
-else
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
+if [[ -n "$output" ]]; then
     mkdir -p -- "$output"
     output=$(realpath -- "$output")
+fi
+cd -- "$repo"
+mkdir -p tst/nodegraph
+if [[ -z "$output" ]]; then
+    graph_name=${template:-${input##*/}}
+    graph_name=${graph_name%.graph}
+    if ((schema)); then graph_name=schema; fi
+    if [[ -z "$graph_name" || "$graph_name" == . || "$graph_name" == .. ]]; then graph_name=nodegraph; fi
+    output="$repo/out/$graph_name"
+    mkdir -p -- "$output"
 fi
 exec {output_lock}>"$output/.nodegraph.lock"
 if ! flock -n "$output_lock"; then
     printf 'A nodegraph run already owns %s\n' "$output" >&2
     exit 2
 fi
-binary="$PWD/bin/nodegraph_models/nodegraph_models.bin"
+module=models
+if [[ "$template" == texture-noise ]]; then
+    module=textures
+elif [[ "$input" != - && -f "$input" ]]; then
+    # The saved root's content tag names its module, as in textures.TextureGraph.
+    while IFS= read -r line; do
+        if [[ "$line" == 'entity '* && "$line" != 'entity 0' ]]; then break; fi
+        if [[ "$line" =~ ^add\ ([a-z_][a-z_0-9]*)\.([A-Z][A-Za-z0-9]*Graph)$ ]]; then
+            owner=${BASH_REMATCH[1]}
+            kind=${BASH_REMATCH[2]}
+            if [[ "$owner" != nodes && "${kind,,}" == "${owner%s}graph" ]]; then
+                module=$owner
+                break
+            fi
+        fi
+    done <"$input"
+fi
+if [[ "$module" != models ]] && ((frames != 1)); then
+    printf "Frame sequences require a model graph\n" >&2
+    exit 2
+fi
+launch="--$module-nodegraph-tool"
+# The new request format and launch flags require a fresh binary on the first run.
+build_name="nodegraph_${module}_v2"
+binary="$repo/bin/$build_name/$build_name.bin"
 exec {build_lock}>tst/nodegraph/build.lock
 if [[ "$build" == yes || ( "$build" == auto && ! -x "$binary" ) ]]; then
     flock -x "$build_lock"
     if [[ "$build" == yes || ( "$build" == auto && ! -x "$binary" ) ]]; then
-        if ! bash bsh/build.sh zoxel --module models --headless --logs --release --out nodegraph_models >"$output/build.log" 2>&1; then
+        if ! bash bsh/build.sh zoxel --module "$module" --headless --logs --release --out "$build_name" >"$output/build.log" 2>&1; then
             tail -30 "$output/build.log" >&2
             exit 1
         fi
@@ -102,16 +138,16 @@ if [[ "$build" == yes || ( "$build" == auto && ! -x "$binary" ) ]]; then
 fi
 flock -s "$build_lock"
 if [[ ! -x "$binary" ]]; then
-    printf 'The isolated Models binary is missing. Run without --nobuild.\n' >&2
+    printf 'The isolated content binary is missing. Run without --nobuild.\n' >&2
     exit 2
 fi
 request=$(mktemp /tmp/zox-nodegraph.XXXXXXXX)
 trap 'unlink "$request"' EXIT
-printf '%s\n' "$input" "$output" "$seed" "$seeds" "$depth" "$snapshots" "$views" >"$request"
+printf '%s\n' "$input" "$output" "$seed" "$seeds" "$depth" "$snapshots" "$views" "$frames" >"$request"
 if ((${#edits[@]})); then printf '%s\n' "${edits[@]}" >>"$request"; fi
 cp -- "$request" "$output/settings.txt"
 wc -c < "$binary" > "$output/binary-bytes.txt"
-if (cd "$(dirname "$binary")" && "./${binary##*/}" --nodegraph-tool "$request" --nosaves) >"$output/generation.log" 2>&1; then
+if (cd "$(dirname "$binary")" && "./${binary##*/}" "$launch" "$request" --nosaves) >"$output/generation.log" 2>&1; then
     printf 'Nodegraph output: %s\n' "$output"
     if ((schema)); then
         cat "$output/schema.json"

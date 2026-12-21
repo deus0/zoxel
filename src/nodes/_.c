@@ -18,6 +18,7 @@
 #include "fun/_.c"
 #include "sys/_.c"
 #include "eve/_.c"
+#include "tool/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif

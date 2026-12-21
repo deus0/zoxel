@@ -43,12 +43,12 @@ static inline void zox_png_chunk(FILE* file, const char* type, const byte* data,
     fwrite(tail, 1, 4, file);
 }
 
-byte zox_save_png(const char* path, const byte* rgb, int width, int height) {
-    if (!rgb || width <= 0 || height <= 0) {
+static byte zox_save_png_channels(const char* path, const byte* pixels, int width, int height, int channels) {
+    if (!pixels || width <= 0 || height <= 0) {
         return 0;
     }
     // each row its filter byte (0, none) then its pixels
-    const size_t row = (size_t) width * 3 + 1;
+    const size_t row = (size_t) width * channels + 1;
     const size_t raw_length = row * height;
     // stored deflate blocks of at most 65535 bytes, a 5 byte header each, in a zlib stream (2 byte header, adler32)
     const size_t blocks = (raw_length + 65534) / 65535;
@@ -73,7 +73,7 @@ byte zox_save_png(const char* path, const byte* rgb, int width, int height) {
         z[at++] = (byte) (~length >> 8);
         for (uint i = 0; i < length; i++, raw_at++) {
             const size_t y = raw_at / row, x = raw_at % row;
-            const byte value = x == 0 ? 0 : rgb[y * (size_t) width * 3 + x - 1];
+            const byte value = x == 0 ? 0 : pixels[y * (size_t) width * channels + x - 1];
             z[at++] = value;
             a = (a + value) % 65521;
             b = (b + a) % 65521;
@@ -92,14 +92,22 @@ byte zox_save_png(const char* path, const byte* rgb, int width, int height) {
     zox_png_u32(header, (uint) width);
     zox_png_u32(header + 4, (uint) height);
     header[8] = 8;      // bits a channel
-    header[9] = 2;      // rgb
+    header[9] = channels == 4 ? 6 : 2;
     header[10] = 0;
     header[11] = 0;
     header[12] = 0;
     zox_png_chunk(file, "IHDR", header, 13);
     zox_png_chunk(file, "IDAT", z, (uint) at);
     zox_png_chunk(file, "IEND", NULL, 0);
-    fclose(file);
+    const byte written = !ferror(file);
     free(z);
-    return 1;
+    return fclose(file) == 0 && written;
+}
+
+byte zox_save_png(const char* path, const byte* rgb, int width, int height) {
+    return zox_save_png_channels(path, rgb, width, height, 3);
+}
+
+byte zox_save_png_rgba(const char* path, const color* rgba, int width, int height) {
+    return zox_save_png_channels(path, (const byte*) rgba, width, height, 4);
 }

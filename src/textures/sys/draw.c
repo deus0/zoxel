@@ -58,9 +58,10 @@ void add_texture_step(entity tag, texture_step_draw draw) {
 }
 
 // one node's step on e's pixels (data, made its size by the stack)
-static void texture_step(const StackRun* run, entity e, TextureData* data, int2 size) {
+static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 size) {
     ecs* world = run->world;
     const entity node = run->step->node;
+    byte handled = 1;
     if (zox_has(node, FillNode)) {
         generate_texture_fill(data->value, size, texture_input_color(run, zox_id(PinColor), color_white));
     } else if (zox_has(node, FillShape2Node) || zox_has(node, BevelNode) || zox_has(node, NoiseNode)) {
@@ -90,39 +91,49 @@ static void texture_step(const StackRun* run, entity e, TextureData* data, int2 
         generate_texture_water(frames->value, size, zox_water_frames, texture_input_color(run, zox_id(PinColor), color_white),
             texture_input_int(run, zox_id(PinSeed), 0));
         memcpy(data->value, frames->value, length * sizeof(color));
+    } else {
+        handled = zox_has(node, TextureOutputNode);
     }
     for (byte i = 0; i < texture_step_kinds_count; i++) {
         if (zox_has_id(node, texture_step_kinds[i].tag)) {
             texture_step_kinds[i].draw(run, e, data, size);
+            handled = 1;
         }
     }
+    return handled;
 }
 
 // a preview's step (StackSnapshots): its pixels as node left them, a child of e, its own icon (TextureLink)
 static void texture_snapshot(ecs* world, entity e, entity node, const TextureData* data, int2 size) {
-    const entity snapshot = zox_new();
-    zox_add(snapshot, NodeSnapshot);
+    const entity snapshot = spawn_node_snapshot(world, e, node);
     zox_set_ptr(snapshot, TextureData, *data);  // copied (its copy hook): the texture goes on changing
     zox_set(snapshot, TextureSize, { size });
-    zox_link(world, snapshot, SnapshotOfLink, node);
     zox_link(world, snapshot, TextureLink, snapshot);
-    zox_set_parent_non_fragment(world, snapshot, e);
 }
 
 // e drawn by graph's stack, its own values from it
-void texture_stack_run(ecs* world, entity e, entity graph, TextureData* data, int2 size) {
-    StackValue values[texture_stack_values_max];
-    StackRun run = { world, NULL, values, texture_stack_values(world, e, values) };
+byte texture_stack_run_values(ecs* world, entity e, entity graph, TextureData* data, int2 size,
+    const StackValue* values, int count)
+{
+    StackRun run = { world, NULL, values, count };
     const GraphStack* stack = graph_stack(world, graph);
     const byte snapshots = zox_has(e, StackSnapshots);
+    byte handled = 1;
     resize_TextureData(data, size.x * size.y);
     for (int i = 0; i < stack->count; i++) {
         run.step = &stack->steps[i];
-        texture_step(&run, e, data, size);
+        handled &= texture_step(&run, e, data, size);
         if (snapshots) {
             texture_snapshot(world, e, run.step->node, data, size);
         }
     }
+    return handled;
+}
+
+void texture_stack_run(ecs* world, entity e, entity graph, TextureData* data, int2 size) {
+    StackValue values[texture_stack_values_max];
+    const int count = texture_stack_values(world, e, values);
+    texture_stack_run_values(world, e, graph, data, size, values, count);
 }
 
 // this frame's drawing past its budget (texture_stack_budget)

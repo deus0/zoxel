@@ -345,3 +345,47 @@ void remove_node(ecs* world, entity node) {
     }
     zox_delete(node);
 }
+
+// Content owners attach the copied data after Nodes establishes snapshot identity and lifetime.
+entity spawn_node_snapshot(ecs* world, entity target, entity node) {
+    const entity snapshot = zox_new();
+    zox_add(snapshot, NodeSnapshot);
+    zox_link(world, snapshot, SnapshotOfLink, node);
+    zox_set_parent_non_fragment(world, snapshot, target);
+    return snapshot;
+}
+
+// Resolve snapshots in execution order independently of ECS child order.
+byte node_snapshots_in_order(ecs* world, entity graph, entity target, entity* snapshots, int* count) {
+    const GraphStack* stack = zox_get(graph, GraphStack);
+    if (!stack || !stack->count) {
+        return 0;
+    }
+    *count = stack->count;
+    memset(snapshots, 0, *count * sizeof(*snapshots));
+    iter children = zox_children(world, target);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            const entity snapshot = children.entities[i];
+            if (!zox_has(snapshot, NodeSnapshot)) {
+                continue;
+            }
+            const entity node = zox_get_link(world, snapshot, SnapshotOfLink);
+            int step = 0;
+            while (step < *count && stack->steps[step].node != node) {
+                step++;
+            }
+            if (step == *count || snapshots[step]) {
+                zox_children_end(children);
+                return 0;
+            }
+            snapshots[step] = snapshot;
+        }
+    }
+    for (int step = 0; step < *count; step++) {
+        if (!snapshots[step]) {
+            return 0;
+        }
+    }
+    return 1;
+}
