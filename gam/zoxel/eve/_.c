@@ -2,18 +2,27 @@
 
 // we should just add dirty hook to the settings entities
 
+// the start screen's cube: up in the menus, gone in a game (at the world's origin, Block Res 6 noise: 790k triangles
+//  drawn every frame of a game, twice in VR, a third of a town's)
+entity zoxel_start_cube = 0;
+entity zoxel_app = 0;
+
+static void zoxel_start_cube_spawn(ecs* world) {
+    if (zox_valid(zoxel_start_cube) || !zox_valid(zoxel_app)) {
+        return;
+    }
+    zoxel_start_cube = spawn_test_vox_at(world, float3_zero, quaternion_identity, zoxel_start_cube_scales);
+    zox_set_parent(world, zoxel_start_cube, zoxel_app);
+}
+
 void app_initialize_zoxel(ecs* world, entity app) {
 #ifdef zox_tests
     if (zox_tst_testing && (!zox_tst_selected || !zox_tst_selected->game)) {
         return;
     }
 #endif
-    entity e2 = spawn_test_vox_at(
-        world,
-        float3_zero,
-        quaternion_identity,
-        zoxel_start_cube_scales);
-    zox_set_parent(world, e2, app);
+    zoxel_app = app;
+    zoxel_start_cube_spawn(world);
 }
 
 // the game's state changed (its core Dirty): at boot, the start menu
@@ -25,6 +34,13 @@ void game_state_zoxel(iter* it) {
         zox_sys_i(GameState, state);
         if (state->value == zox_game_boot) {
             spawn_boot_menu(world);
+        }
+        // the screen faded to load a game: the cube goes; back in the menus (none) it's up again
+        if (state->value == zox_game_load_faded && zox_valid(zoxel_start_cube)) {
+            zox_delete(zoxel_start_cube);
+            zoxel_start_cube = 0;
+        } else if (state->value == zox_game_none) {
+            zoxel_start_cube_spawn(world);
         }
     }
 }
