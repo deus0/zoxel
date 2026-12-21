@@ -244,9 +244,10 @@ static inline uint zox_tst_cmf_mesh_faces(ecs* world, entity mesh, byte* partial
     zox_tst_cmf_last_read = zox_gpu_storage_read(command.x, 0, sizeof(uint), &indices);
     const uint room = zox_getv(mesh, MeshFaceRoom);
     if (zox_getv(mesh, MeshFence)) {
-        // meshed again, its count not read yet: it drew what fit
+        // meshed again, its count not read yet: past its room it writes nothing (fun/gpu_mesh.c), its draw its last
+        //  mesh's; any other draw is the faces that fit
         zox_gpu_storage_read(command.y, 0, sizeof(uint), &wanted);
-        *partial |= wanted > room;
+        *partial |= wanted > room && indices != zox_getv(mesh, MeshRenderCount);
     }
     zox_tst_cmf_last_indices = indices;
     zox_tst_cmf_last_wanted = wanted;

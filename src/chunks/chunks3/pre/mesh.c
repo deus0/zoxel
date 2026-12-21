@@ -48,6 +48,7 @@ entity spawn_prefab_chunk_mesh_gpu(ecs* world, entity prefab) {
     zox_add(e, GridBorderSamples);
     zox_setv(e, GridPresent, 0);
     zox_setv(e, GridLightsPresent, 0);
+    zox_setv(e, GridFaces, 0);     // its count read back over its room (lights3/sys/gpu_mesh.c)
     return e;
 }
 

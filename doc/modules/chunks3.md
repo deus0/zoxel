@@ -129,7 +129,8 @@ Vox models too ([sys/vox_gpu.c](../../src/chunks/chunks3/sys/vox_gpu.c), `zox_vo
 meshes (`prefab_skeleton_mesh_gpu`, [bones/sys/skeleton_gpu.c](../../src/bones/sys/skeleton_gpu.c)) are `GpuMesh`es,
 meshed on the main thread (a 2ms budget a frame) straight into their own buffers:
 - its node values and each cell's sides that hide (`get_node_sides_all_hide`, the cpu walk's rule at a lod) as grids,
-  its faces counted on the cpu first: buffers sized before the dispatch, its count known (`MeshRenderCount`), no read back
+  its faces counted on the gpu (written only once they all fit its room, else it keeps its last faces and is meshed
+  again bigger), its count read back (`vox_gpu_count_system`, `MeshRenderCount`)
 - each corner its palette colour darkened by ambient occlusion as `fun/ao27.c`; vertices vec4s in the model's space,
   colours rgba8 (the instance and bone renderers read them strided)
 - skinned: each vertex's two bones and weight by `bones/sys/generate.c`'s rule from the bones grid, into

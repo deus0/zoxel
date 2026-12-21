@@ -2,7 +2,7 @@
 //  smooth lights' faces (lights3/sys/build_smooth.c), in the same order
 //  - the grid: the chunk's voxels at the mesh's depth as bytes, a voxel of border from its 6 neighbours, each at the
 //    prepared mesh's explicit MeshBorderDepths when it has a plan, else at the depth it shows (chunk_border_depth)
-//  - which faces show is the gpu mesher's rule (fun/gpu_mesh.c face_shows, gpu_mesh_grid_faces): a voxel of the mesh's
+//  - which faces show is the gpu mesher's rule (fun/gpu_mesh.c face_shows): a voxel of the mesh's
 //    material, beside one that doesn't hide it (block_material_hides); into a missing chunk only its top
 //  - faces are written as build_textured.c writes them: the same corners, uvs and lowered tops (flowing water)
 typedef struct {

@@ -2,12 +2,13 @@
 //  by a compute shader from its chunk's smooth grid (fun/smooth_grid.c), lit, its material's blocks only; the cpu's
 //  mesh build and smooth lights skip it
 //  - BuildMesh (voxels changed) or BuildMeshColors (lights changed): its grids are filled on worker threads
-//      (GridVoxels, GridLights, after the light writers), then MeshDirty: uploaded and dispatched on the main thread, the
-//      grids freed; its new faces draw from that frame
-//  - its faces are counted on the cpu from its grid before it's dispatched (gpu_mesh_grid_faces), its room grown to fit
-//      then: it never draws a mesh that overflowed (the faces that fit, then nothing till it was meshed again bigger)
-//  - its count comes back without waiting (MeshFence): then it's MeshBuilt (a lod swap waits for that); over its
-//      room (never, the cpu's count is the shader's rule) it grows and meshes again
+//      (GridVoxels, GridLights, after the light writers), then MeshDirty: uploaded and dispatched on the main thread;
+//      its new faces draw from that frame
+//  - its faces are counted on the gpu (fun/gpu_mesh.c), written only if they all fit its room: it never draws a mesh
+//      that overflowed (the faces that fit, then nothing till it was meshed again bigger: tst chunk_mesh_flicker)
+//  - its count comes back without waiting (MeshFence): then it's MeshBuilt (a lod swap waits for that) and its grids
+//      are freed; over its room its last faces stay drawn and it's meshed again from its kept grids, its room grown to
+//      the count (GridFaces) first
 //  - its borders share the CPU mesher's reduced-node and partial-face side tiles (smooth_grid_borders, fun/border.c)
 //  - its terrain holds the compute program and the grid upload buffers (ComputeGPULink, GridGPULink), made on its first
 //      mesh, on the main thread with the other gpu uploads; no compute (ES 3.0): its meshes go back to the cpu
@@ -304,10 +305,11 @@ void chunk_gpu_mesh_system(iter* it) {
     zox_sys_in(MeshGPULink);
     zox_sys_in(ColorsGPULink);
     zox_sys_in(UvsGPULink);
-    zox_sys_out(GridVoxels);
-    zox_sys_out(GridLights);
+    zox_sys_in(GridVoxels);
+    zox_sys_in(GridLights);
     zox_sys_in(GridPresent);
     zox_sys_in(GridLightsPresent);
+    zox_sys_in(GridFaces);
     zox_sys_out(MeshCommandGPULink);
     zox_sys_out(MeshFaceRoom);
     zox_sys_out(MeshFence);
@@ -334,10 +336,11 @@ void chunk_gpu_mesh_system(iter* it) {
         zox_sys_i(MeshGPULink, mesh);
         zox_sys_i(ColorsGPULink, lights);
         zox_sys_i(UvsGPULink, uvs);
-        zox_sys_o(GridVoxels, grid_voxels);
-        zox_sys_o(GridLights, grid_lights);
+        zox_sys_i(GridVoxels, grid_voxels);
+        zox_sys_i(GridLights, grid_lights);
         zox_sys_i(GridPresent, present);
         zox_sys_i(GridLightsPresent, lights_present);
+        zox_sys_i(GridFaces, wanted);
         zox_sys_o(MeshCommandGPULink, command);
         zox_sys_o(MeshFaceRoom, room);
         zox_sys_o(MeshFence, fence);
@@ -392,7 +395,7 @@ void chunk_gpu_mesh_system(iter* it) {
         if (!command->value.x) {
             command->value = (guint2) {
                 zox_gpu_storage_buffer(sizeof(zox_gpu_mesh_command_reset), zox_gpu_mesh_command_reset),
-                zox_gpu_storage_buffer_read(sizeof(uint), &zox_gpu_mesh_count_reset) };
+                zox_gpu_storage_buffer_read(sizeof(zox_gpu_mesh_count_reset), zox_gpu_mesh_count_reset) };
         }
         GpuMesher mesher = chunk_gpu_mesher(program, grid_buffers, mesh->value, lights->value, uvs->value, command->value, room->value, fence->value);
         gpu_mesher_set_uvs(&mesher, tilemap_uvs);
@@ -410,19 +413,11 @@ void chunk_gpu_mesh_system(iter* it) {
         update_light_solidity(world, manager, &solidity_manager, solidity);
         gpu_mesher_set_material(&mesher, materials, block_material);
         mesher.edge_faces = 0;
-        // Visible meshes pre-count exactly. Hidden prepared meshes use their existing room; the GPU count grows and
-        // redispatches them before publication if their new faces don't fit. Vulkan needs room for at least one voxel.
-        const entity active = zox_get_link(world, material, ActiveMesh);
-        const byte hidden = zox_valid(active) && active != e &&
-            (zox_has(e, Disabled) || zox_get_link(world, material, PreparingMesh) == e);
-        uint faces = 0;
-        if (!hidden || room->value < 6) {
-            zox_profile_part(gpu_mesh_count_faces);
-            faces = gpu_mesh_grid_faces(&mesher, grid_voxels->value, NULL, depth->value, present->value, NULL);
-        }
-        if (faces > room->value || room->value < 6) {
+        // its room grown to the faces its grid wants once they're known (read back over its room, GridFaces), just
+        //  before it's meshed again (till then its last faces drawn); vulkan needs room for at least one voxel
+        if (wanted->value > room->value || room->value < 6) {
             zox_profile_part(gpu_mesh_grow);
-            gpu_mesher_grow(&mesher, faces > 6 ? faces : 6);
+            gpu_mesher_grow(&mesher, wanted->value > 6 ? wanted->value : 6);
             room->value = mesher.max_faces;
         }
         const GpuMeshLighting lighting = gpu_mesh_lighting(solidity);
@@ -438,16 +433,17 @@ void chunk_gpu_mesh_system(iter* it) {
             test_gpu_chunk_dispatched(world, chunk, e, depth->value, grid_voxels->value);
         }
 #endif
-        resize_GridVoxels(grid_voxels, 0);
-        resize_GridLights(grid_lights, 0);
+        // its grids kept till its count's back (chunk_gpu_mesh_count_system)
         zox_remove(e, MeshDirty);
         zox_sys_budget_end(chunk_gpu_mesh);
     }
     zox_sys_on_end();
 } zoxd_system(chunk_gpu_mesh_system);
 
-// NOTE: Reads a gpu mesh's face count once the gpu's done (never waits): grows and meshes again if it didn't fit,
-//  else it's built, its vertex array made the first time (VaoGPULink: before any draw, so the draw only reads)
+// NOTE: Reads a gpu mesh's face count once the gpu's done (never waits, gpu_mesh_counted as vox meshes'): over its room
+//  nothing was written, its last faces still drawn: its grid's faces kept (GridFaces) and it's meshed again from its
+//  kept grids, its room grown to them first; else it's built, its grids freed, its vertex array made the first time
+//  (VaoGPULink: before any draw, so the draw only reads)
 void chunk_gpu_mesh_count_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -456,35 +452,43 @@ void chunk_gpu_mesh_count_system(iter* it) {
     zox_sys_in(ColorsGPULink);
     zox_sys_in(UvsGPULink);
     zox_sys_in(MeshCommandGPULink);
-    zox_sys_out(MeshFaceRoom);
+    zox_sys_in(MeshFaceRoom);
     zox_sys_out(MeshFence);
     zox_sys_out(MeshRenderCount);
     zox_sys_out(VaoGPULink);
+    zox_sys_out(GridFaces);
+    zox_sys_out(GridVoxels);
+    zox_sys_out(GridLights);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(MeshGPULink, mesh);
         zox_sys_i(ColorsGPULink, lights);
         zox_sys_i(UvsGPULink, uvs);
         zox_sys_i(MeshCommandGPULink, command);
-        zox_sys_o(MeshFaceRoom, room);
+        zox_sys_i(MeshFaceRoom, room);
         zox_sys_o(MeshFence, fence);
         zox_sys_o(MeshRenderCount, count);
         zox_sys_o(VaoGPULink, vao);
-        if (!fence->value) {
-            continue;
-        }
-        GpuMesher mesher = chunk_gpu_mesher(0, guint2_zero, mesh->value, lights->value, uvs->value, command->value, room->value, fence->value);
+        zox_sys_o(GridFaces, wanted);
+        zox_sys_o(GridVoxels, grid_voxels);
+        zox_sys_o(GridLights, grid_lights);
         uint faces = 0;
-        if (!gpu_mesher_counted(&mesher, &faces)) {
+        if (!gpu_mesh_counted(&fence->value, command->value.y, &faces)) {
             continue;
         }
-        fence->value = 0;
-        if (gpu_mesher_grow(&mesher, faces)) {
-            room->value = mesher.max_faces;
-            count->value = 0;
+        // its grids, unless newer ones wait to be meshed (MeshDirty) or filled (BuildMesh)
+        const byte newer = zox_has(e, MeshDirty) || zox_has(e, BuildMesh) || zox_has(e, BuildMeshColors);
+        if (faces > room->value) {
+            wanted->value = faces;
             zox_chunk_gpu_meshes_grown++;
-            zox_add(e, BuildMesh);
+            if (!newer) {
+                zox_add_id(e, grid_voxels->length ? zox_id(MeshDirty) : zox_id(BuildMesh));
+            }
             continue;
+        }
+        if (!newer) {
+            resize_GridVoxels(grid_voxels, 0);
+            resize_GridLights(grid_lights, 0);
         }
         count->value = faces * 6;
         if (!vao->value) {

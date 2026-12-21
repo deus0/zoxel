@@ -240,7 +240,7 @@ static inline byte smooth_grid_fill(
         stops[i] = grid->use_neighbor_depths && i != OCTREE_INDEX(0, 0, 0) && grid->voxel_depths[i] < depth ?
             grid->voxel_depths[i] : depth;
     }
-    const uint present = gpu_mesh_grid_fill(grid->voxels, NULL, voxels, voxels_locks, depth, stops, NULL, 0);
+    const uint present = gpu_mesh_grid_fill(grid->voxels, NULL, voxels, voxels_locks, depth, stops, NULL, 0, NULL);
     for (byte i = 0; i < 27; i++) {
         grid->voxels_present[i] = (present >> i) & 1;
     }

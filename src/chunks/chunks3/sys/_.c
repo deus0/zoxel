@@ -101,13 +101,15 @@ void zox_systems_chunks3(ecs *world) {
         [none] rendering.BuildMesh,
         [none] !rendering.GpuMesh,
     );
-    // greedy gpu meshes' merged counts, once back (sys/vox_gpu.c)
+    // gpu vox meshes' counts, once back: drawn, or meshed again bigger (sys/vox_gpu.c)
     zox_system_1(
         vox_gpu_count_system,
         zoxp_gpu_upload,
         [in] rendering.MeshCommandGPULink,
         [out] rendering.MeshFence,
         [out] rendering.MeshRenderCount,
+        [out] rendering.MeshFaceRoom,
+        [out] rendering.GridFaces,
         [none] rendering.GpuMesh,
         [none] !rendering.UvsGPULink,
     );

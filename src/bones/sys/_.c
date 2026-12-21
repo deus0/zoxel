@@ -40,7 +40,6 @@ void zox_systems_bones(ecs *world) {
         zoxp_octree_read,
         [in] rendering.RenderDepth,
         [out] rendering.GridVoxels,
-        [out] rendering.GridFaces,
         [out] rendering.MeshVertices,
         [none] rendering3.SkeletonMesh,
         [none] rendering.GpuMesh,

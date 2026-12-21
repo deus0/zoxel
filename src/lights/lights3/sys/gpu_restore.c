@@ -74,7 +74,7 @@ void gpu_restore_gpu_meshing(ecs* world) {
         if (!command->value.x) {
             command->value = (guint2) {
                 zox_gpu_storage_buffer(sizeof(zox_gpu_mesh_command_reset), zox_gpu_mesh_command_reset),
-                zox_gpu_storage_buffer_read(sizeof(uint), &zox_gpu_mesh_count_reset) };
+                zox_gpu_storage_buffer_read(sizeof(zox_gpu_mesh_count_reset), zox_gpu_mesh_count_reset) };
         }
     zox_disposed_end(disposed_gpu_commands);
     zox_disposed_begin(disposed_gpu_meshes, MeshFaceRoom, room);

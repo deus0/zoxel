@@ -1,22 +1,25 @@
 // A mesh meshed by a compute shader (doc/features/gpu_meshing.md, chunks3/fun/gpu_mesh.c), not built on the cpu
 //  - MeshGPULink holds its indices (x) and vertices (y), ColorsGPULink its vertices' face lights, all written by
 //      the gpu, sized for MeshFaceRoom faces
-//  - MeshCommandGPULink: x its indirect draw command (the gpu writes its index count), y the faces it wanted (its own
-//      buffer: reading one the draws use stalls till they're done)
+//  - MeshCommandGPULink: x its indirect draw command (the gpu writes its index count once its faces fit), y the faces
+//      it wanted, then those written (its own buffer: reading one the draws use stalls till they're done)
 //  - MeshFence: after its last mesh, 0 once its count was read (then it grows if it didn't fit, or it's built)
 zox_tag(GpuMesh);
 zoxc_guint2(MeshCommandGPULink);
 zoxc_uint(MeshFaceRoom);
 zoxc_ulong(MeshFence);
-// its chunk's grids to mesh (lights3/fun/smooth_grid.c's layout), filled on worker threads, freed once dispatched
+// its chunk's grids to mesh (lights3/fun/smooth_grid.c's layout), filled on worker threads, kept till its count's back
+//  (meshed again from them if it didn't fit), then freed
 zoxc_arrayd(GridVoxels, byte);
 zoxc_arrayd(GridLights, byte);
 zoxc_arrayd(GridBorderSamples, ushort);
 zoxc_uint(GridPresent);         // nearby chunks with voxels, bit OCTREE_INDEX
 zoxc_uint(GridLightsPresent);   // nearby chunks with lights
 // a model's grids filled on worker threads (GridVoxels: its voxels, sides and bones), its dispatch's turn the next
-//  frame, its faces counted there (gpu_mesh_grid_faces): its room grown to them before it's dispatched
+//  frame; again when its count came back over its room
 zox_tag(GridFilled);
+// the faces a mesh's grid wants, read back from the gpu when they didn't fit (gpu_mesh_counted), 0 not known: its room
+//  grown to them just before it's meshed again (its last faces drawn till then)
 zoxc_uint(GridFaces);
 
 void on_destroyed_MeshCommandGPULink(iter* it) {

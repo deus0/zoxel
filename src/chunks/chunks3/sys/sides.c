@@ -114,7 +114,7 @@ static inline void zox_unlock_voxel_trees(
 //  target its bits, bit d its side facing d all hiding at full detail (get_node_sides_all_hide), as the cpu's colored
 //  walk hides a face at a lod
 static inline void gpu_mesh_grid_sides(const VoxelNode* node, const byte* materials, byte kind, byte depth, byte target,
-    int3 position, int3 origin, byte* sides, int length)
+    int3 position, int3 origin, byte* sides, int length, int3* extent)
 {
     const int span = 1 << (target - depth);
     const int3 start = { origin.x + position.x * span, origin.y + position.y * span, origin.z + position.z * span };
@@ -127,9 +127,16 @@ static inline void gpu_mesh_grid_sides(const VoxelNode* node, const byte* materi
         const VoxelNode* kids = get_children_VoxelNode(node);
         for (byte i = 0; i < octree_length; i++) {
             gpu_mesh_grid_sides(&kids[i], materials, kind, depth + 1, target, octree_child_position_int3(position, i),
-                origin, sides, length);
+                origin, sides, length, extent);
         }
         return;
+    }
+    // its drawn cells' corners, the middle tree's (its cells 1 to size in the grid)
+    if (extent && node->value && materials[node->value] == kind) {
+        const int3 low = { start.x - 1, start.y - 1, start.z - 1 };
+        extent[0] = (int3) { int_min(extent[0].x, low.x), int_min(extent[0].y, low.y), int_min(extent[0].z, low.z) };
+        extent[1] = (int3) { int_max(extent[1].x, low.x + span), int_max(extent[1].y, low.y + span),
+            int_max(extent[1].z, low.z + span) };
     }
     byte hides = 0;
     for (byte d = 0; d < 6; d++) {
@@ -152,12 +159,18 @@ static inline void gpu_mesh_grid_sides(const VoxelNode* node, const byte* materi
 //  - sides (a sided mesh, a model's, NULL terrain's): each cell's sides that hide kind's faces (materials:
 //      vox_material_table's, gpu_mesh_grid_sides); its neighbours' cells their sides alone, their voxels left air
 //      (ambient occlusion stops at the chunk, vox_lookup_solid)
+//  - extent (a sided mesh's, NULL none): its drawn cells' (kind's) lower and upper corners, found as its sides are, by
+//      node: a model's bounds without a pass over its cells (its faces are counted on the gpu)
 static inline uint gpu_mesh_grid_fill(byte* voxels, byte* sides, const VoxelNode** trees, spinlock** locks, byte depth,
-    const byte* stops, const byte* materials, byte kind)
+    const byte* stops, const byte* materials, byte kind, int3* extent)
 {
     const int size = octree_size(depth);
     const int length = size + 2;
     uint present = 0;
+    if (extent) {
+        extent[0] = int3_single(size);
+        extent[1] = int3_zero;
+    }
     for (sbyte z = -1; z <= 1; z++)
     for (sbyte y = -1; y <= 1; y++)
     for (sbyte x = -1; x <= 1; x++) {
@@ -175,7 +188,8 @@ static inline uint gpu_mesh_grid_fill(byte* voxels, byte* sides, const VoxelNode
                 origin, voxels, length, 0, stops ? stops[i] : depth);
         }
         if (sides) {
-            gpu_mesh_grid_sides(trees[i], materials, kind, 0, depth, int3_zero, origin, sides, length);
+            gpu_mesh_grid_sides(trees[i], materials, kind, 0, depth, int3_zero, origin, sides, length,
+                i == OCTREE_INDEX(0, 0, 0) ? extent : NULL);
         }
         if (locks) {
             spin_unlock(locks[i]);

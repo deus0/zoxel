@@ -25,10 +25,22 @@ skeleton_mesh_gpu_system: a fill system (multi threaded) and the dispatch. Measu
 ## Goal 2: vox models and coloured chunks
 The same split for vox_lod_gpu_mesh_system and chunk_colors_gpu_system (its see through shell's grid too).
 
-## Goal 3: the count on the gpu (later, measured first)
+## Goal 3: the count on the gpu
 Once the fill is off the frame, the count costs the frame nothing. Counting in the shader (the readback and grow
 greedy meshing and hidden chunks already use, vox_gpu_count_system, chunk_gpu_mesh_count_system) only if the
 workers' time matters.
+- done (gpu route only): the shader counts (stage 0), writes only if every face fits (stage 1), then sets the draw
+  (stage 2): a mesh that didn't fit keeps its last faces and draw. Bodies, lods, coloured chunks and terrain all read
+  their count back (gpu_mesh_counted); over their room GridFaces keeps the count, the room grows to it just before
+  it's meshed again, from its kept grid (bodies GridFilled, terrain MeshDirty) or its tree (lods, coloured chunks:
+  BuildMesh). A model's bounds come from the fill's node walk. gpu_mesh_grid_faces (the cpu's copy of the rule) gone.
+- measured (PC, perf_vk, a game 75s, its loading phase; the machine loaded 5-10 both runs): a body's fill at depth 7
+  13.9ms mean (5.3-22.1) of which the count 5.9 (42%), after 4.2ms (2.2-5.9); depth 6 3.6ms (1.3-7.5) after 1.1ms
+  (0.6-2.1); skeleton_mesh_grid_system 0.10 to 0.03ms a frame, its slowest seen 17.6ms before, none over 25ms frames
+  after. Same faces out (each mesh's final count, body_views and terrain_gpu_mesh, before and after).
+- the cost: a mesh's first dispatch has no room (nothing known), so it counts only and is dispatched again: a 128³
+  body's grid (6.6MB) uploaded twice, skeleton_mesh_gpu_system 2.8 then 4.4ms on the main thread (0.23ms a frame
+  over the run). Next: a room guess for a body's first mesh, or the upload's cost itself (a new buffer each time).
 
 ## Goal 4: a body's combine off the frame
 The Quest walk after goal 1 (2026-12-21): its lowest low 8 fps, combine_vox_system 85ms in one frame (one body, one

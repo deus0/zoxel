@@ -504,10 +504,10 @@ void zox_tst_gpu_grow_check(ecs* world) {
     free(expected);
     zox_tst_check(zox_tst_gpu_grow_wanted == (uint) reference, "the count [%u] isn't the reference's [%i] faces",
         zox_tst_gpu_grow_wanted, reference);
-    // only what fit was written, and only that is drawn
+    // nothing was written and the draw's as it was (none yet): a mesh that doesn't fit keeps its last faces
     uint indices = 0;
     zox_gpu_storage_read(mesher->command, 0, sizeof(uint), &indices);
-    zox_tst_check(indices == zox_tst_gpu_grow_guess * 6, "the draw has [%u] indices, [%i] faces fit",
+    zox_tst_check(indices == 0, "the draw has [%u] indices, [%i] faces fit: an overflowed mesh drew some",
         indices, zox_tst_gpu_grow_guess);
     uint again = 0;
     zox_tst_check(!gpu_mesher_counted(mesher, &again), "a mesh's count read twice");

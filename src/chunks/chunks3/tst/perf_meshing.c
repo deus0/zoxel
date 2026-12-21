@@ -9,8 +9,8 @@
 //    repeat runs agree within 1%. Face counts are checked: a mesher change drawing other faces fails until updated
 //  - a world: a stream's chunks at each lod (the default far 16's circle), each lod's time by its count: what meshing
 //    a whole world once costs
-//  - models on the gpu (chunks3/sys/vox_gpu.c): prepare its grids and count on the cpu (the main thread's part), write
-//      the dispatch waited for (the gpu's); its faces are the cpu walk's, a voxel's faces apart (no merged nodes)
+//  - models on the gpu (chunks3/sys/vox_gpu.c): prepare its grids on the cpu (the main thread's part; the gpu counts),
+//      write the dispatch waited for (the gpu's); its faces are the cpu walk's, a voxel's faces apart (no merged nodes)
 //  - prints a table (the [tst] lines); baseline in doc/stats/results.md (Meshing speed)
 //  - run: bash bsh/tst.sh perf_meshing (debug), bash bsh/tst.sh perf_meshing --release (the speed that ships)
 #define zox_tst_pm_rounds 5
@@ -242,32 +242,30 @@ static int zox_tst_pm_textured(zox_tst_pm_terrain_world* w, const VoxelNode* chu
     return faces;
 }
 
-// a model's grids filled and counted (vox_gpu_fill), dispatched if asked and it fits, its faces
-static uint zox_tst_pm_gpu_mesh(GpuMesher* mesher, const VoxelNode* model, const ColorRGBs* colors, byte target,
+// a model's grids filled (vox_gpu_fill), dispatched if asked (its faces counted on the gpu)
+static void zox_tst_pm_gpu_mesh(GpuMesher* mesher, const VoxelNode* model, const ColorRGBs* colors, byte target,
     const byte* materials, byte dispatch)
 {
     byte* grid = calloc(gpu_mesh_grid_bytes(target) * 2, 1);
     uint present;
-    const uint faces = vox_gpu_fill(grid, model, NULL, materials, zox_block_material_solid, target, &present, NULL);
-    if (dispatch && faces && faces <= mesher->max_faces) {
+    vox_gpu_fill(grid, model, NULL, materials, zox_block_material_solid, target, &present, NULL);
+    if (dispatch) {
         vox_gpu_mesh_grid(mesher, grid, target, present, materials, zox_block_material_solid, colors, NULL);
     }
     free(grid);
-    return faces;
 }
 
-// a model on the gpu at one lod: ms a mesh for its cpu part (grids, count) and the gpu's (waited for), its faces
+// a model on the gpu at one lod: ms a mesh for its cpu part (its grids) and the gpu's (waited for), its faces
 static int zox_tst_pm_gpu(GpuMesher* mesher, const VoxelNode* model, const ColorRGBs* colors, byte target, double* prepare_ms,
     double* mesh_ms)
 {
     byte materials[256];
     vox_material_table(NULL, materials);
-    int faces = 0;
     *prepare_ms = *mesh_ms = -1;
     for (byte r = 0; r < zox_tst_pm_rounds; r++) {
         double begin = get_time_ms();
         for (int b = 0; b < 5; b++) {
-            faces = zox_tst_pm_gpu_mesh(mesher, model, colors, target, materials, 0);
+            zox_tst_pm_gpu_mesh(mesher, model, colors, target, materials, 0);
         }
         const double prepare = (get_time_ms() - begin) / 5;
         zox_gpu_finish();
@@ -282,8 +280,8 @@ static int zox_tst_pm_gpu(GpuMesher* mesher, const VoxelNode* model, const Color
             *mesh_ms = total - prepare;
         }
     }
-    // merged (greedy), its faces are what it wrote
-    return mesher->greedy ? (int) gpu_mesher_read_faces(mesher) : faces;
+    // what it wrote (merged when greedy), counted on the gpu
+    return (int) gpu_mesher_read_faces(mesher);
 }
 
 // a model's pyramid mesh merged on the cpu (mesh_greedy): ms for the merge alone, its faces

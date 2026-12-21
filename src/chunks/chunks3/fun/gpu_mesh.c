@@ -2,11 +2,12 @@
 //  - the chunk's voxels at the meshed depth as a grid of bytes with a voxel of border from its 26 neighbours
 //      (smooth lighting's grid, lights3/fun/smooth_grid.c) are uploaded, one invocation per voxel reads it
 //  - a face into a neighbour chunk shows when its voxel there is air, into a missing chunk as edge_faces says
-//  - each drawn voxel's face next to air (or the chunk's edge, no neighbours yet) claims a slot by adding 6 to the
-//      index count of an indirect draw command, and writes its 4 vertices and 6 indices, unordered
-//  - every face is counted (faces_wanted, its own buffer: one the draws read stalls a read back), only the first max_faces are written and drawn:
-//      a mesher sized by a guess grows when the count comes back over it (gpu_mesher_counted, gpu_mesher_grow) and
-//      meshes again; 3 a voxel can't overflow (a chunk's most faces are its checkers, half its voxels showing all 6)
+//  - three stages (gpu_mesh_grid): every face counted (faces_wanted, its own buffer: one the draws read stalls a read
+//      back), then, only if they all fit max_faces, each drawn voxel's face next to air (or the chunk's edge, no
+//      neighbours yet) claims a slot and writes its 4 vertices and 6 indices, unordered, then the indirect draw
+//      command's index count is set: a mesh that didn't fit keeps its last faces and draw (no holes while it grows),
+//      its count read back without waiting (gpu_mesh_counted) grows its room (gpu_mesh_room) and it's meshed again.
+//      The cpu never counts: a mesh's grid is filled and dispatched, its room known once its count is back
 //  - vertices are vec4: xyz the corner in voxels at the meshed depth, w packs (gpu_mesh_vertex_*):
 //      voxel (bits 0-7), direction (8-10), the corner's light (11-18), the corner's side of the face (19-20,
 //      bit 19 its +a side, bit 20 its +b side, a and b the face's axes as smooth_face_axes)
@@ -98,7 +99,8 @@ static inline byte gpu_mesh_vertex_side(int w) { return (w >> 19) & 3; }
 
 // the indirect draw's count, instances, first, base vertex, base instance
 static const uint zox_gpu_mesh_command_reset[5] = { 0, 1, 0, 0, 0 };
-static const uint zox_gpu_mesh_count_reset = 0;
+// the faces it wants, then those written (a mesh's count buffer, binding 8)
+static const uint zox_gpu_mesh_count_reset[2] = { 0, 0 };
 
 #define zox_gpu_mesh_group_size 4   // invocations a group, per axis
 
@@ -106,7 +108,7 @@ static const char* zox_gpu_mesh_source =
 "layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;\n"
 "layout(std430, binding = 0) readonly buffer Voxels { uint voxels[]; };\n"
 "layout(std430, binding = 1) buffer Command { uint index_count; uint instance_count; uint first_index; uint base_vertex; uint base_instance; };\n"
-"layout(std430, binding = 8) buffer Count { uint faces_wanted; };\n"
+"layout(std430, binding = 8) buffer Count { uint faces_wanted; uint faces_written; };\n"
 "layout(std430, binding = 2) writeonly buffer Vertices { vec4 vertices[]; };\n"
 "layout(std430, binding = 3) writeonly buffer Indices { uint indices[]; };\n"
 "layout(std430, binding = 4) readonly buffer Lights { uint lights[]; };\n"
@@ -117,6 +119,7 @@ static const char* zox_gpu_mesh_source =
 "layout(std430, binding = 10) buffer Scratch { uint scratch[]; };\n"
 "uniform int depth;\n"
 "uniform uint max_faces;\n"
+"uniform int stage;\n"         // 0 counts its faces, 1 writes them if they all fit, 2 sets the draw (gpu_mesh_grid)
 "uniform int lit;\n"
 "uniform int edge_faces;\n"
 "uniform uint present;\n"
@@ -155,6 +158,16 @@ static const char* zox_gpu_mesh_source =
 "bool hides_face(uint v) {\n"
 "    uint i = v - 1u;\n"
 "    return v != 0u && ((hides[i >> 5] >> (i & 31u)) & 1u) != 0u;\n"
+"}\n"
+"\n"
+"// a face it shows: counted (stage 0), or its slot to write (stage 1, every face fitting: main returns first when they\n"
+"//  don't), -1 none to write\n"
+"int face_slot() {\n"
+"    if (stage == 0) {\n"
+"        atomicAdd(faces_wanted, 1u);\n"
+"        return -1;\n"
+"    }\n"
+"    return int(atomicAdd(faces_written, 1u));\n"
 "}\n"
 "\n"
 
@@ -448,11 +461,11 @@ static const char* zox_gpu_mesh_source =
 "\n"
 "// a quad w by h from p's face, its corners' values\n"
 "void greedy_emit(ivec3 p, int d, int w, int h, uint colours[4], uint bones[4]) {\n"
-"    uint face = atomicAdd(faces_wanted, 1u);\n"
-"    if (face >= max_faces) {\n"
+"    int slot = face_slot();\n"
+"    if (slot < 0) {\n"
 "        return;\n"
 "    }\n"
-"    atomicAdd(index_count, 6u);\n"
+"    uint face = uint(slot);\n"
 "    uint v = face * 4u;\n"
 "    for (int c = 0; c < 4; c++) {\n"
 "        vec3 corner = corners[d * 4 + c];\n"
@@ -649,6 +662,16 @@ static const char* zox_gpu_mesh_source =
 "    }\n"
 "}\n"
 "\n""void main() {\n"
+"    // the draw its faces, once they all fit: one that didn't keeps its last faces and draw (its room grows, it's meshed again)\n"
+"    if (stage == 2) {\n"
+"        if (gl_GlobalInvocationID == uvec3(0u) && faces_wanted <= max_faces) {\n"
+"            index_count = faces_wanted * 6u;\n"
+"        }\n"
+"        return;\n"
+"    }\n"
+"    if (stage == 1 && faces_wanted > max_faces) {\n"
+"        return;\n"
+"    }\n"
 "    if (greedy == 1) {\n"
 "        greedy_keys();\n"
 "        return;\n"
@@ -727,12 +750,11 @@ static const char* zox_gpu_mesh_source =
 "            ivec2 sub = ivec2(t/k, t%k);\n"
 "            uint sky = k > 1 ? subface_lights(face_light4, sub, k) : face_light4;\n"
 "            uint block = k > 1 ? subface_lights(face_block4, sub, k) : face_block4;\n"
-"            // every face counted, only those with room written and drawn\n"
-"            uint face = atomicAdd(faces_wanted, 1u);\n"
-"            if (face >= max_faces) {\n"
+"            int slot = face_slot();\n"
+"            if (slot < 0) {\n"
 "                continue;\n"
 "            }\n"
-"            atomicAdd(index_count, 6u);\n"
+"            uint face = uint(slot);\n"
 "            uint v = face * 4u;\n"
 "            emit_vertex(v, 0, p, d, voxel, k, sub, step, lowered, top, below, sky, block, face_bone);\n"
 "            emit_vertex(v, 1, p, d, voxel, k, sub, step, lowered, top, below, sky, block, face_bone);\n"
@@ -860,98 +882,10 @@ static inline size_t gpu_mesh_greedy_bytes(byte depth) {
     return 6 * size * size * size * 3 * sizeof(uint);
 }
 
-// the faces gpu_mesh_grid will write for a grid, the shader's rule (face_shows) on the cpu: a mesh's room grows to
-//  fit before it's dispatched, so it never overflows (one that did drew the faces that fit, then nothing until it was
-//  meshed again bigger: chunks flickered as they remeshed, tst chunk_mesh_flicker)
-//  - sides: a sided mesh's (a model's, gpu_mesh_grid_fill): a face hides by its neighbour cell's side facing it, not
-//      by its neighbour's voxel (hides); NULL terrain's
-//  - extent: its drawn cells' lower and upper corners, NULL none
-static inline uint gpu_mesh_grid_faces(const GpuMesher* mesher, const byte* voxels, const byte* sides, byte depth,
-    uint present, int3* extent)
-{
-    const int size = octree_size(depth);
-    const int length = size + 2;
-    const int3 directions[6] = { { -1, 0, 0 }, { 1, 0, 0 }, { 0, -1, 0 }, { 0, 1, 0 }, { 0, 0, -1 }, { 0, 0, 1 } };
-    // a neighbour's step in the padded grid, the same directions
-    const int steps[6] = { -length * length, length * length, -length, length, -1, 1 };
-    voxel_borders borders = {0};
-    if (present & voxel_border_present) {
-        const byte* trailer = voxels + gpu_mesh_grid_bytes(depth);
-        memcpy(borders.plane, trailer + sizeof(uint), sizeof(borders.plane));
-        borders.samples = (byte*)trailer + 7 * sizeof(uint);
-    }
-    // a voxel's bits as tables, looked up once a neighbour (0 air: not drawn, hides nothing)
-    byte drawn[256], hides[256], heights[256];
-    drawn[0] = hides[0] = heights[0] = 0;
-    for (int v = 1; v < 256; v++) {
-        drawn[v] = (mesher->drawn[(v - 1) >> 5] >> ((v - 1) & 31)) & 1;
-        hides[v] = (mesher->hides[(v - 1) >> 5] >> ((v - 1) & 31)) & 1;
-        const uint height = (mesher->heights[(v - 1) >> 3] >> (((v - 1) & 7) * 4)) & 15;
-        heights[v] = height ? height : 8;
-    }
-    uint faces = 0;
-    if (extent) {
-        extent[0] = int3_single(size);
-        extent[1] = int3_zero;
-    }
-    for (int x = 0; x < size; x++)
-    for (int y = 0; y < size; y++) {
-        int index = ((x + 1) * length + y + 1) * length;
-        for (int z = 0; z < size; z++) {
-            index++;
-            const byte voxel = voxels[index];
-            if (!drawn[voxel]) {
-                continue;
-            }
-            if (extent) {
-                extent[0] = (int3) { int_min(extent[0].x, x), int_min(extent[0].y, y), int_min(extent[0].z, z) };
-                extent[1] = (int3) { int_max(extent[1].x, x + 1), int_max(extent[1].y, y + 1), int_max(extent[1].z, z + 1) };
-            }
-            // only the shell's neighbours can be past the grid (a missing chunk, or a border tile)
-            const byte shell = x == 0 || y == 0 || z == 0 || x == size - 1 || y == size - 1 || z == size - 1;
-            uint shows = 0;
-            for (byte d = 0; d < 6; d++) {
-                if (shell) {
-                    const int3 n = { x + directions[d].x, y + directions[d].y, z + directions[d].z };
-                    if (n.x < 0 || n.y < 0 || n.z < 0 || n.x >= size || n.y >= size || n.z >= size) {
-                        const int sx = n.x < 0 ? -1 : n.x >= size, sy = n.y < 0 ? -1 : n.y >= size, sz = n.z < 0 ? -1 : n.z >= size;
-                        const uint chunk = (sz + 1) * 9 + (sy + 1) * 3 + (sx + 1);
-                        if (!((present >> chunk) & 1)) {
-                            const byte shown = mesher->edge_faces || d == 3;
-                            faces += shown;
-                            shows |= shown << d;
-                            continue;
-                        }
-                        int k;
-                        const byte* tile = voxel_border_tile(&borders, d, size, x, y, z, &k);
-                        if (tile) {
-                            int exposed = 0;
-                            for (int t = 0; t < k*k; t++) exposed += tile[t] == 2;
-                            faces += exposed;
-                            shows |= (exposed != 0) << d;
-                            continue;
-                        }
-                    }
-                }
-                const byte shown = sides ? !((sides[index + steps[d]] >> (d ^ 1)) & 1) : !hides[voxels[index + steps[d]]];
-                faces += shown;
-                shows |= shown << d;
-            }
-            if (!shows) {
-                continue;
-            }
-            // a lower neighbour's side shows the rest of a taller block's side
-            const uint top = heights[voxel];
-            for (byte d = 0; d < 6; d++) {
-                if ((shows & (1u << d)) || d == 2 || d == 3) {
-                    continue;
-                }
-                const byte other = voxels[index + steps[d]];
-                faces += drawn[other] && heights[other] < top;
-            }
-        }
-    }
-    return faces;
+// a mesh's room for the faces its grid wants (read back, gpu_mesh_counted): a quarter more, so a few faces added (a
+//  block placed, a voxel painted) fit without meshing it twice
+static inline uint gpu_mesh_room(uint faces) {
+    return faces + faces / 4;
 }
 
 #if (defined(zox_opengl) || defined(zox_vulkan)) && !defined(zox_disable_compute)
@@ -989,7 +923,7 @@ byte gpu_mesher_create(GpuMesher* mesher, uint max_faces) {
     mesher->voxels = zox_gpu_storage_buffer(sizeof(uint), &zero);
     mesher->lights = zox_gpu_storage_buffer(sizeof(uint), &zero);
     mesher->command = zox_gpu_storage_buffer(sizeof(zox_gpu_mesh_command_reset), zox_gpu_mesh_command_reset);
-    mesher->count = zox_gpu_storage_buffer_read(sizeof(uint), &zox_gpu_mesh_count_reset);
+    mesher->count = zox_gpu_storage_buffer_read(sizeof(zox_gpu_mesh_count_reset), zox_gpu_mesh_count_reset);
     mesher->vertices = zox_gpu_storage_buffer((size_t) max_faces * 4 * sizeof(float4), NULL);
     mesher->vertex_lights = zox_gpu_storage_buffer((size_t) max_faces * 4 * sizeof(uint), NULL);
     mesher->indices = zox_gpu_storage_buffer((size_t) max_faces * 6 * sizeof(uint), NULL);
@@ -1094,8 +1028,8 @@ static inline void gpu_mesher_set_whole_texture(GpuMesher* mesher) {
 //  - present: bit OCTREE_INDEX set for each nearby chunk that has voxels (the middle's), a missing one is air
 //  - lights (the same layout), lights_present and lighting light it, NULL leaves it unlit (full light)
 void gpu_mesh_grid(GpuMesher* mesher, const byte* voxels, const byte* lights, byte depth, uint present, uint lights_present, const GpuMeshLighting* lighting) {
-    zox_gpu_storage_write(mesher->command, 0, sizeof(zox_gpu_mesh_command_reset), zox_gpu_mesh_command_reset);
-    zox_gpu_storage_write(mesher->count, 0, sizeof(uint), &zox_gpu_mesh_count_reset);
+    // its draw (command) left as it was: written once its faces all fit (stage 2)
+    zox_gpu_storage_write(mesher->count, 0, sizeof(zox_gpu_mesh_count_reset), zox_gpu_mesh_count_reset);
     const size_t cells = gpu_mesh_grid_bytes(depth);
     // whole new bytes (gl's glBufferData): writing into the buffer an earlier dispatch still reads made vulkan copy its
     //  old bytes to new memory first (~0.18ms a mesh, two 39KB grids), only to overwrite them
@@ -1158,6 +1092,9 @@ void gpu_mesh_grid(GpuMesher* mesher, const byte* voxels, const byte* lights, by
     zox_gpu_storage_bind(7, mesher->vertex_uvs);
     zox_gpu_storage_bind(9, mesher->vertex_colors ? mesher->vertex_colors : mesher->vertex_uvs);   // terrain's: unwritten
     const uint groups = (octree_size(depth) + zox_gpu_mesh_group_size - 1) / zox_gpu_mesh_group_size;
+    // its faces counted, then written if they all fit, then its draw set (stage 2): one that doesn't fit keeps its
+    //  last faces and draw, its count read back grows it (gpu_mesher_counted, gpu_mesher_grow)
+    zox_gpu_compute_uniform_int(mesher->program, "stage", 0);
     if (mesher->greedy) {
         // each face's key (2 uints), then a bit a cell for each direction's slices
         const size_t bytes = gpu_mesh_greedy_bytes(depth);
@@ -1173,11 +1110,17 @@ void gpu_mesh_grid(GpuMesher* mesher, const byte* voxels, const byte* lights, by
         zox_gpu_compute_uniform_int(mesher->program, "greedy", 2);
         zox_gpu_compute_dispatch(groups, groups, 2);        // each row's runs: a row x, a slice y, a direction z
         zox_gpu_compute_uniform_int(mesher->program, "greedy", 3);
-        zox_gpu_compute_dispatch(groups, groups, 2);        // each row's quads
+        zox_gpu_compute_dispatch(groups, groups, 2);        // each row's quads, counted
+        zox_gpu_compute_uniform_int(mesher->program, "stage", 1);
+        zox_gpu_compute_dispatch(groups, groups, 2);        // and written
     } else {
         zox_gpu_storage_bind(10, mesher->scratch ? mesher->scratch : mesher->vertex_uvs);  // unread
         zox_gpu_compute_dispatch(groups, groups, groups);
+        zox_gpu_compute_uniform_int(mesher->program, "stage", 1);
+        zox_gpu_compute_dispatch(groups, groups, groups);
     }
+    zox_gpu_compute_uniform_int(mesher->program, "stage", 2);
+    zox_gpu_compute_dispatch(1, 1, 1);
     zox_gpu_compute_use(0);
     zox_gpu_fence_dispose(mesher->fence);
     mesher->fence = zox_gpu_fence();
@@ -1197,17 +1140,25 @@ byte gpu_mesh_VoxelNode(GpuMesher* mesher, const VoxelNode* voxels, byte depth) 
     return 1;
 }
 
-// the faces the last mesh wanted, once the gpu's done with it (it never waits): 1 and faces set when it's read
-//  - each mesh's count reads once, over max_faces it didn't all fit (gpu_mesher_grow)
-byte gpu_mesher_counted(GpuMesher* mesher, uint* faces) {
-    if (!mesher->fence || !zox_gpu_fence_done(mesher->fence)) {
+// the faces a mesh wanted, once the gpu's done with its last mesh (it never waits): 1 and faces set when it's read, its
+//  fence disposed
+//  - fence: its last mesh's (MeshFence, GpuMesher's), count: its count buffer (MeshCommandGPULink's y)
+//  - each mesh's count reads once; over its room nothing was written, its last faces and draw kept: its room grows to
+//    them (gpu_mesh_room) and it's meshed again
+byte gpu_mesh_counted(ulong* fence, uint count, uint* faces) {
+    if (!*fence || !count || !zox_gpu_fence_done(*fence)) {
         return 0;
     }
-    zox_gpu_fence_dispose(mesher->fence);
-    mesher->fence = 0;
+    zox_gpu_fence_dispose(*fence);
+    *fence = 0;
     *faces = 0;
-    zox_gpu_storage_read(mesher->count, 0, sizeof(uint), faces);
+    zox_gpu_storage_read(count, 0, sizeof(uint), faces);
     return 1;
+}
+
+// the faces the last mesh wanted (gpu_mesh_counted)
+byte gpu_mesher_counted(GpuMesher* mesher, uint* faces) {
+    return gpu_mesh_counted(&mesher->fence, mesher->count, faces);
 }
 
 // room for faces and a quarter more if it has less, 1 when it grew: its mesh is gone, mesh it again
@@ -1215,7 +1166,7 @@ byte gpu_mesher_grow(GpuMesher* mesher, uint faces) {
     if (faces <= mesher->max_faces) {
         return 0;
     }
-    mesher->max_faces = faces + faces / 4;
+    mesher->max_faces = gpu_mesh_room(faces);
     zox_gpu_storage_upload(mesher->vertices, (size_t) mesher->max_faces * 4 * sizeof(float4), NULL);
     zox_gpu_storage_upload(mesher->vertex_lights, (size_t) mesher->max_faces * 4 * gpu_mesher_light_stride(mesher) * sizeof(uint), NULL);
     zox_gpu_storage_upload(mesher->indices, (size_t) mesher->max_faces * 6 * sizeof(uint), NULL);
@@ -1227,12 +1178,11 @@ byte gpu_mesher_grow(GpuMesher* mesher, uint faces) {
     return 1;
 }
 
-// the faces the last mesh wrote (it waits for the gpu), at most max_faces
+// the faces the last mesh wrote (it waits for the gpu): all it wanted, none if they didn't fit max_faces
 uint gpu_mesher_read_faces(GpuMesher* mesher) {
-    uint indices = 0;
-    zox_gpu_storage_read(mesher->command, 0, sizeof(uint), &indices);
-    const uint faces = indices / 6;
-    return faces < mesher->max_faces ? faces : mesher->max_faces;
+    uint faces = 0;
+    zox_gpu_storage_read(mesher->count, 0, sizeof(uint), &faces);
+    return faces <= mesher->max_faces ? faces : 0;
 }
 
 // the draw program for gpu meshes, 0 without compute (dispose with zox_gpu_dispose_program)
@@ -1287,6 +1237,7 @@ static inline void gpu_mesher_set_colors(GpuMesher* mesher, const color_rgb* col
 void gpu_mesh_grid(GpuMesher* mesher, const byte* voxels, const byte* lights, byte depth, uint present, uint lights_present, const GpuMeshLighting* lighting) { }
 byte gpu_mesh_VoxelNode(GpuMesher* mesher, const VoxelNode* voxels, byte depth) { return 0; }
 uint gpu_mesher_read_faces(GpuMesher* mesher) { return 0; }
+byte gpu_mesh_counted(ulong* fence, uint count, uint* faces) { return 0; }
 byte gpu_mesher_counted(GpuMesher* mesher, uint* faces) { return 0; }
 byte gpu_mesher_grow(GpuMesher* mesher, uint faces) { return 0; }
 

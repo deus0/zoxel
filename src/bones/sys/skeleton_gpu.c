@@ -3,10 +3,11 @@
 //  and weight by generate.c's rule (bone_parts_vertex) from its vox's bones grid, into its BoneIndexGPULink
 //  - BuildMesh: voxels changed, or its skeleton did (bone_index_generate_system asks for it instead of the weights)
 //  - it waits while its vox's voxels are changing (its parts table may be newer than them, generate.c)
-//  - filled on worker threads (skeleton_mesh_grid_system: its voxels, sides and bones in GridVoxels, its faces counted
-//      into GridFaces, its corners into MeshVertices), then GridFilled: dispatched the next frame on the main thread
-//      (skeleton_mesh_gpu_system), its grid freed (doc/plans/model_grids.md: a 128³ body's 7-10ms off the frame)
-//  - then MeshBuilt (greedy: once its merged count is back): skeleton_meshes_system swaps it in
+//  - filled on worker threads (skeleton_mesh_grid_system: its voxels, sides and bones in GridVoxels, its corners into
+//      MeshVertices), then GridFilled: dispatched the next frame on the main thread (skeleton_mesh_gpu_system)
+//      (doc/plans/model_grids.md: a 128³ body's 7-10ms off the frame); its faces counted on the gpu
+//  - then MeshBuilt once its count is back (vox_gpu_count_system): skeleton_meshes_system swaps it in; over its room
+//      it's dispatched again from its kept grid, grown (GridFaces), the grid freed once it fits
 #define zox_skeleton_mesh_grid_budget_ms 3.0     // a worker thread's, filling grids (as terrain's)
 
 // its skeleton's bones skin it: bones on, and its count fits a byte each
@@ -40,13 +41,11 @@ void skeleton_mesh_grid_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(RenderDepth);
     zox_sys_out(GridVoxels);
-    zox_sys_out(GridFaces);
     zox_sys_out(MeshVertices);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(RenderDepth, render_depth);
         zox_sys_o(GridVoxels, grid);
-        zox_sys_o(GridFaces, faces);
         zox_sys_o(MeshVertices, vertices);
         if (zox_sys_budget_spent(skeleton_mesh_grid)) {
             break;
@@ -67,7 +66,7 @@ void skeleton_mesh_grid_system(iter* it) {
         zox_sys_budget_start(skeleton_mesh_grid);
         byte depth = render_depth->value;
         byte materials[256];
-        faces->value = 0;
+        byte drawn = 0;
         float3 bounds[2];
         if (zox_has(vox, VoxelNode) && zox_has(vox, ColorRGBs) && zox_has(vox, ChunkSize) &&
             vox_gpu_materials(world, vox, zox_block_material_solid, &depth, materials))
@@ -80,16 +79,23 @@ void skeleton_mesh_grid_system(iter* it) {
                 int3 extent[2];
                 spinlock* lock = zox_octree_lock(world, vox);
                 zox_octree_lock_begin(lock);
-                faces->value = vox_gpu_fill(grid->value, zox_get(vox, VoxelNode), NULL, materials,
-                    zox_block_material_solid, depth, &present, extent);
-                skeleton_gpu_bones_grid(world, vox, skeleton_gpu_skinned(zox_get(skeleton, BoneLinks)), depth,
-                    grid->value + cells * 2);
+                vox_gpu_fill(grid->value, zox_get(vox, VoxelNode), NULL, materials, zox_block_material_solid, depth,
+                    &present, extent);
+                drawn = vox_gpu_drawn(extent);
+                if (drawn) {
+                    skeleton_gpu_bones_grid(world, vox, skeleton_gpu_skinned(zox_get(skeleton, BoneLinks)), depth,
+                        grid->value + cells * 2);
+                }
                 zox_octree_lock_end(lock);
                 vox_gpu_bounds(extent, zox_getv(vox, ChunkSize), zox_getv(vox, BlockScale), zox_getv(vox, NodeDepth),
                     depth, bounds);
             }
         }
-        vox_gpu_corners(vertices, faces->value, bounds);
+        // nothing drawn: no grid, no faces
+        if (!drawn) {
+            resize_GridVoxels(grid, 0);
+        }
+        vox_gpu_corners(vertices, drawn, bounds);
         zox_remove(e, BuildMesh);
         zox_add(e, GridFilled);
         zox_sys_budget_end(skeleton_mesh_grid);
@@ -97,8 +103,9 @@ void skeleton_mesh_grid_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(skeleton_mesh_grid_system);
 
-// NOTE: Meshes a gpu skeleton mesh from its filled grids (GridFilled), uploads and dispatches them, then frees them;
-//  main thread (the gpu's), its kind's turn of the models' budget
+// NOTE: Meshes a gpu skeleton mesh from its filled grids (GridFilled), uploads and dispatches them; main thread (the
+//  gpu's), its kind's turn of the models' budget. Its grid's kept till its count's back (vox_gpu_count_system: meshed
+//  again from it, bigger, if it didn't fit), then freed
 void skeleton_mesh_gpu_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -117,7 +124,7 @@ void skeleton_mesh_gpu_system(iter* it) {
         zox_sys_i(MeshGPULink, mesh);
         zox_sys_i(ColorsGPULink, colors);
         zox_sys_i(BoneIndexGPULink, weights);
-        zox_sys_i(GridFaces, faces);
+        zox_sys_i(GridFaces, wanted);
         zox_sys_o(GridVoxels, grid);
         zox_sys_o(MeshFaceRoom, room);
         zox_sys_o(MeshRenderCount, count);
@@ -138,10 +145,10 @@ void skeleton_mesh_gpu_system(iter* it) {
             continue;
         }
         const double begin = get_time_ms();
-        uint meshed = 0;
+        byte dispatched = vox_gpu_dispatch_none;
         byte depth = render_depth->value;
         byte materials[256];
-        if (faces->value && vox_gpu_materials(world, vox, zox_block_material_solid, &depth, materials)) {
+        if (grid->length && vox_gpu_materials(world, vox, zox_block_material_solid, &depth, materials)) {
             // its vox's depth changed since it filled: filled again
             if (grid->length != (int) gpu_mesh_grid_bytes(depth) * 3) {
                 resize_GridVoxels(grid, 0);
@@ -160,16 +167,19 @@ void skeleton_mesh_gpu_system(iter* it) {
                 skin.bones_count = 0;
                 memset(skin.parents, 255, sizeof(skin.parents));
             }
-            meshed = vox_gpu_dispatch(grid->value, faces->value, 1u << OCTREE_INDEX(0, 0, 0), zox_get(vox, ColorRGBs),
-                zox_has(vox, ColorGlows) ? zox_get(vox, ColorGlows) : NULL, materials, zox_getv(vox, NodeDepth), depth,
-                zox_block_material_solid, zox_getv(vox, ChunkSize), zox_getv(vox, BlockScale), mesh->value,
-                colors->value, &room->value, &skin, vox_gpu_command_of(world, e), vox_gpu_fence_of(world, e));
+            dispatched = vox_gpu_dispatch(grid->value, wanted->value, 1u << OCTREE_INDEX(0, 0, 0),
+                zox_get(vox, ColorRGBs), zox_has(vox, ColorGlows) ? zox_get(vox, ColorGlows) : NULL, materials,
+                zox_getv(vox, NodeDepth), depth, zox_block_material_solid, zox_getv(vox, ChunkSize),
+                zox_getv(vox, BlockScale), mesh->value, colors->value, &room->value, &skin, vox_gpu_command_of(world, e),
+                vox_gpu_fence_of(world, e));
         }
         zox_vox_gpu_budget_used += get_time_ms() - begin;
-        vox_gpu_meshed(world, e, meshed, NULL, count, NULL);
-        resize_GridVoxels(grid, 0);
+        vox_gpu_meshed(world, e, dispatched, NULL, count, NULL);
+        if (dispatched == vox_gpu_dispatch_none) {
+            resize_GridVoxels(grid, 0);
+        }
         zox_remove(e, GridFilled);
-        // built now, or once its merged count is back (greedy, vox_gpu_count_system)
+        // built now (no faces), or once its count's back (vox_gpu_count_system)
         if (!vox_gpu_pending(world, e)) {
             zox_add(e, MeshBuilt);
         }
