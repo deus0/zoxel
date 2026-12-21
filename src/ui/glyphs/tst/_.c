@@ -223,5 +223,6 @@ void zox_tsts_glyphs() {
     zox_tst_add("texture_lines", zox_tst_font_fill_ready, zox_tst_texture_lines_check, 30);
     zox_tst_add("font_fill", zox_tst_font_fill_ready, zox_tst_font_fill_check, 30);
     zox_tst_add("font_glyphs_fill", zox_tst_font_glyphs_fill_ready, zox_tst_font_glyphs_fill_check, 30);
+    zox_tst_set_args("font_glyphs_fill", "--window 128x128");
     zox_tst_set_setup("font_glyphs_fill", zox_tst_renderer_setup_or(NULL), 1);   // the font's files
 }

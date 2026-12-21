@@ -54,6 +54,7 @@ void zox_tsts_models() {
     zox_tst_set_app("vox_import");
     zox_tst_add("grass_tufts", zox_tst_grass_tufts_ready, zox_tst_grass_tufts_check, 30);
     zox_tst_add("block_vox_graphs", zox_tst_block_vox_graphs_ready, zox_tst_block_vox_graphs_check, 30);
+    zox_tst_set_args("block_vox_graphs", "--window 128x128");
     zox_tst_add("vox_see_through", zox_tst_vox_see_through_ready, zox_tst_vox_see_through_check, 30);
     zox_tst_add("slime_view", zox_tst_slime_view_ready, zox_tst_model_views_check, 60);
     zox_tst_set_args("slime_view", "--window 128x128");
