@@ -309,7 +309,8 @@ it, an Update variant tag the update systems read as a [none] term)
 ### Terrain and Chunks
 
 - Vox model chunks and terrain chunks do the same jobs two ways (a code read 2026-12-21; face counting and the gpu grid
-  fill are merged by doc/plans/model_grids.md). Most code first:
+  fill are merged by doc/plans/model_grids.md). Why: coloured and textured chunks share one code path wherever they
+  can, so a change can't fix one and leave the other stale (the user, 2026-12-21). Most code first:
 	- cpu face visibility: build_colored.c's node pyramid walk (is_adjacent_all_solid, build_voxel_faces_*) vs
 	  build_grid.c's byte grid (voxel_grid_fill, voxel_grid_shows): colored onto a grid with per-cell sides (~150 lines)
 	- the meshing compute program owned twice (vox_gpu.c vox_gpu_mesher vs lights3/sys/gpu_mesh.c chunk_gpu_terrain),
