@@ -39,7 +39,7 @@ byte zox_tst_realm_style_preview_ready(ecs* world) {
         }
         const color fill = zox_tst_rstyle_fill(world);
         const color before = zox_tst_rstyle_fills[zox_tst_rstyle_stage - 1];
-        const entity theme = find_color_theme(world, realm_preview_theme_owner);
+        const entity theme = find_color_theme(world, menu);
         zox_tst_check(theme && zox_getv(theme, Seed) == realm_theme_seed(zox_getv(menu, Seed)),
             "stage [%i]: no theme from the window's seed", zox_tst_rstyle_stage);
         zox_tst_check(!color_equal(fill, before), "stage [%i]: the header's fill didn't change", zox_tst_rstyle_stage);
