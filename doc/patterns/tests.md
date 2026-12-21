@@ -78,6 +78,9 @@ compare prepared borders with a deliberately incomplete center-only update.
   satisfy a replacement test. Wait for the new identity, completed upload and any fade the assertion depends on.
 - Sample animation at known marks with [`zox_tst_animation_run_at`](../../src/items/tst/quantity_zero.c). For images, request a fresh capture, wait for
   completion and inspect the result. For input, drive the actual control. See [playtesting](../howto/playtest.md).
+- Identify by data, not by look. Tell a shirt's cell from skin by the part or model that placed it, not by its
+  colour: a generated colour near skin flips the check run to run. Check generated content only where its own
+  data covers (a design's neck cut or pattern hole isn't a failure).
 - Keep fixture data local. Picking the first NPC can select a dead or unloading character. Check eligibility
   and supply a known dialogue unless the test specifically checks generated content.
 
