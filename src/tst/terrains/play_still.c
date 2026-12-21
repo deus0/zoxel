@@ -26,7 +26,7 @@ static inline byte zox_tst_play_still_drawable(ecs* world, entity mesh) {
     if (zox_has(mesh, Disabled) && !zox_has(mesh, MeshFadeOut)) {
         return 0;
     }
-    if (zox_getv(mesh, Invisible) || !zox_getv(mesh, MeshRenderCount)) {
+    if (zox_has(mesh, Invisible) || !zox_getv(mesh, MeshRenderCount)) {
         return 0;
     }
     return zox_has(mesh, GpuMesh) ? zox_getv(mesh, VaoGPULink) != 0 : zox_getv(mesh, MeshGPULink).x != 0;
@@ -41,7 +41,7 @@ static inline void zox_tst_play_still_log_material(ecs* world, entity material) 
         const entity m = meshes[i];
         zox_log("[tst] play_still:     mesh [%lu] depth [%i] disabled [%i] fade_out [%i] fading [%i] fade [%.2f] invisible [%i] "
             "count [%i] fence [%lu] built [%i] build [%i] dirty [%i]", m, zox_getv(m, RenderDepth), zox_has(m, Disabled),
-            zox_has(m, MeshFadeOut), zox_has(m, MeshFading), mesh_fade_of(world, m), zox_getv(m, Invisible),
+            zox_has(m, MeshFadeOut), zox_has(m, MeshFading), mesh_fade_of(world, m), zox_has(m, Invisible),
             zox_getv(m, MeshRenderCount), zox_has(m, MeshFence) ? zox_getv(m, MeshFence) : 0, zox_has(m, MeshBuilt),
             zox_has(m, BuildMesh), zox_has(m, MeshDirty));
     }
@@ -52,7 +52,7 @@ static inline void zox_tst_play_still_log_cull(ecs* world, entity chunk) {
     const float3 position = zox_getv(chunk, Position3D);
     const float3 extents = zox_getv(chunk, Bounds3D);
     const bounds b = { float3_add(position, extents), float3_scale(extents, fudge_frustum_extents) };
-    zox_log("[tst] play_still:   chunk invisible [%i] at [%.1f %.1f %.1f] extents [%.1f %.1f %.1f]", zox_getv(chunk, Invisible),
+    zox_log("[tst] play_still:   chunk invisible [%i] at [%.1f %.1f %.1f] extents [%.1f %.1f %.1f]", zox_has(chunk, Invisible),
         b.center.x, b.center.y, b.center.z, b.extents.x, b.extents.y, b.extents.z);
     ecs_iter_t it = ecs_each_id(world, zox_id(Streamer));
     while (ecs_each_next(&it)) {
