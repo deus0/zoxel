@@ -5,6 +5,7 @@
 #include "lod_chunk_lights.c"
 #include "lod_swap.c"
 #include "perf_idle.c"
+#include "perf_rotate.c"
 #include "terrain_faces.c"
 #include "terrain_playtest.c"
 #include "play_still.c"
@@ -44,4 +45,8 @@ void zox_tsts_zoxel_terrains(ecs* world) {
     zox_tst_set_app("glow_relight");
     zox_tst_set_app("perf_idle");
     zox_tst_set_perf("perf_idle");
+    zox_tst_add("perf_rotate", zox_tst_perf_rotate_ready, zox_tst_perf_rotate_check, 600);
+    zox_tst_set_setup("perf_rotate", zox_tst_level_setup, 0);
+    zox_tst_set_app("perf_rotate");
+    zox_tst_set_perf("perf_rotate");
 }
