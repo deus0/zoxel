@@ -418,7 +418,7 @@ void chunk_gpu_mesh_system(iter* it) {
         uint faces = 0;
         if (!hidden || room->value < 6) {
             zox_profile_part(gpu_mesh_count_faces);
-            faces = gpu_mesh_grid_faces(&mesher, grid_voxels->value, depth->value, present->value);
+            faces = gpu_mesh_grid_faces(&mesher, grid_voxels->value, NULL, depth->value, present->value, NULL);
         }
         if (faces > room->value || room->value < 6) {
             zox_profile_part(gpu_mesh_grow);

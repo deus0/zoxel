@@ -863,7 +863,12 @@ static inline size_t gpu_mesh_greedy_bytes(byte depth) {
 // the faces gpu_mesh_grid will write for a grid, the shader's rule (face_shows) on the cpu: a mesh's room grows to
 //  fit before it's dispatched, so it never overflows (one that did drew the faces that fit, then nothing until it was
 //  meshed again bigger: chunks flickered as they remeshed, tst chunk_mesh_flicker)
-static inline uint gpu_mesh_grid_faces(const GpuMesher* mesher, const byte* voxels, byte depth, uint present) {
+//  - sides: a sided mesh's (a model's, gpu_mesh_grid_fill): a face hides by its neighbour cell's side facing it, not
+//      by its neighbour's voxel (hides); NULL terrain's
+//  - extent: its drawn cells' lower and upper corners, NULL none
+static inline uint gpu_mesh_grid_faces(const GpuMesher* mesher, const byte* voxels, const byte* sides, byte depth,
+    uint present, int3* extent)
+{
     const int size = octree_size(depth);
     const int length = size + 2;
     const int3 directions[6] = { { -1, 0, 0 }, { 1, 0, 0 }, { 0, -1, 0 }, { 0, 1, 0 }, { 0, 0, -1 }, { 0, 0, 1 } };
@@ -885,6 +890,10 @@ static inline uint gpu_mesh_grid_faces(const GpuMesher* mesher, const byte* voxe
         heights[v] = height ? height : 8;
     }
     uint faces = 0;
+    if (extent) {
+        extent[0] = int3_single(size);
+        extent[1] = int3_zero;
+    }
     for (int x = 0; x < size; x++)
     for (int y = 0; y < size; y++) {
         int index = ((x + 1) * length + y + 1) * length;
@@ -893,6 +902,10 @@ static inline uint gpu_mesh_grid_faces(const GpuMesher* mesher, const byte* voxe
             const byte voxel = voxels[index];
             if (!drawn[voxel]) {
                 continue;
+            }
+            if (extent) {
+                extent[0] = (int3) { int_min(extent[0].x, x), int_min(extent[0].y, y), int_min(extent[0].z, z) };
+                extent[1] = (int3) { int_max(extent[1].x, x + 1), int_max(extent[1].y, y + 1), int_max(extent[1].z, z + 1) };
             }
             // only the shell's neighbours can be past the grid (a missing chunk, or a border tile)
             const byte shell = x == 0 || y == 0 || z == 0 || x == size - 1 || y == size - 1 || z == size - 1;
@@ -920,7 +933,7 @@ static inline uint gpu_mesh_grid_faces(const GpuMesher* mesher, const byte* voxe
                         }
                     }
                 }
-                const byte shown = !hides[voxels[index + steps[d]]];
+                const byte shown = sides ? !((sides[index + steps[d]] >> (d ^ 1)) & 1) : !hides[voxels[index + steps[d]]];
                 faces += shown;
                 shows |= shown << d;
             }

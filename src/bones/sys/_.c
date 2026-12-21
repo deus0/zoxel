@@ -34,7 +34,21 @@ void zox_systems_bones(ecs *world) {
         [none] rendering.BuildMesh,
         [none] !rendering.GpuMesh,
     );
-    // meshes and weights gpu skeleton meshes on the gpu (sys/skeleton_gpu.c)
+    // fills gpu skeleton meshes' grids from their vox, read as the cpu build reads it (sys/skeleton_gpu.c)
+    zox_system(
+        skeleton_mesh_grid_system,
+        zoxp_octree_read,
+        [in] rendering.RenderDepth,
+        [out] rendering.GridVoxels,
+        [out] rendering.GridFaces,
+        [out] rendering.MeshVertices,
+        [none] rendering3.SkeletonMesh,
+        [none] rendering.GpuMesh,
+        [none] rendering.BuildMesh,
+        [none] !core.PreInitialize,
+        [none] !core.Initialize,
+    );
+    // meshes and weights gpu skeleton meshes on the gpu from their filled grids (sys/skeleton_gpu.c)
     zox_system_1(
         skeleton_mesh_gpu_system,
         zoxp_gpu_upload,
@@ -42,12 +56,13 @@ void zox_systems_bones(ecs *world) {
         [in] rendering.MeshGPULink,
         [in] rendering.ColorsGPULink,
         [in] rendering3.BoneIndexGPULink,
+        [in] rendering.GridFaces,
+        [out] rendering.GridVoxels,
         [out] rendering.MeshFaceRoom,
         [out] rendering.MeshRenderCount,
-        [out] rendering.MeshVertices,
         [none] rendering3.SkeletonMesh,
         [none] rendering.GpuMesh,
-        [none] rendering.BuildMesh,
+        [none] rendering.GridFilled,
         [none] !core.PreInitialize,
         [none] !core.Initialize,
     );

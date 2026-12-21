@@ -86,20 +86,19 @@ static inline int zox_tst_gvc_cpu(const VoxelNode* model, const ColorRGBs* color
     return faces;
 }
 
-static uint zox_tst_gvc_room(GpuMesher* mesher, uint faces, void* data) {
-    (void) data;
-    return faces <= mesher->max_faces;
-}
-
 // the gpu's corners of one kind (it waits for the gpu), faces returned
 static inline int zox_tst_gvc_gpu(GpuMesher* mesher, const VoxelNode* model, const ColorRGBs* colors, const byte* materials,
     byte material, zox_tst_gvc_corner** out)
 {
-    int3 extent[2];
     mesher->greedy = zox_tst_gvc_greedy;
     // as the game's lods (sys/vox_gpu.c): its node values and sides at the lod, the mesher already big enough
-    const uint wanted = vox_gpu_mesh_grid(mesher, model, zox_tst_gvc_lod, materials, material, colors, NULL,
-        zox_tst_gvc_room, NULL, extent, NULL, NULL);
+    byte* grid = calloc(gpu_mesh_grid_bytes(zox_tst_gvc_lod) * 2, 1);
+    uint present;
+    const uint wanted = vox_gpu_fill(grid, model, NULL, materials, material, zox_tst_gvc_lod, &present, NULL);
+    if (wanted && wanted <= mesher->max_faces) {
+        vox_gpu_mesh_grid(mesher, grid, zox_tst_gvc_lod, present, materials, material, colors, NULL);
+    }
+    free(grid);
     const int faces = wanted ? gpu_mesher_read_faces(mesher) : 0;
     *out = malloc(sizeof(zox_tst_gvc_corner) * 4 * (faces ? faces : 1));
     float4* vertices = malloc(sizeof(float4) * 4 * (faces ? faces : 1));

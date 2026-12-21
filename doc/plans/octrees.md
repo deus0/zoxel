@@ -47,10 +47,11 @@ Every node is 16 bytes (ptr 8, value 1, padding), `value` always at offset 8: no
 
 - chunks3/sys/build_colored.c: `is_adjacent_all_solid` (`get_neighbor_VoxelNode`), `fill_vox_pyramid`,
   `build_voxel_mesh_dig` (child walks)
-- chunks3/sys/vox_gpu.c `vox_gpu_fill`, bones/sys/generate.c `bone_parts_fill`, lights3/fun/emitters.c
+- chunks3/sys/sides.c `gpu_mesh_grid_sides`, bones/sys/generate.c `bone_parts_fill`, lights3/fun/emitters.c
   `emitters_light_node`, terrains/voxel/gravity/fun.c `gravity_sources_node`, vodes3/sys/spawn.c `spawn_vodes_dive`:
   their own recursive leaf walks
-- chunks3/sys/build_grid.c, chunks3/fun/gpu_mesh.c, lights3/fun/smooth_grid.c: `octree_fill_grid(_stop)`;
+- chunks3/sys/build_grid.c, chunks3/fun/gpu_mesh.c, chunks3/sys/sides.c (`gpu_mesh_grid_fill`, terrain's and
+  models'): `octree_fill_grid(_stop)`;
   smooth_grid.c also `octree_children`, `octree_child`, `byte3_offset_wrap`, `octree_lit_leaf_mean`
 - chunks3/fun/flatten.c: `flatten_octree`, `flat_octree_get`; chunks3/sys/clone.c and models/tst/chest_mask.c:
   `clone_at_depth_VoxelNode`

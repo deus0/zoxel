@@ -232,17 +232,18 @@ static inline byte smooth_grid_fill(
             }
             spin_unlock(lights_locks[i]);
         }
-        grid->voxels_present[i] = voxels[i] && voxels_locks[i];
-        if (grid->voxels_present[i]) {
-            spin_lock(voxels_locks[i]);
-            const byte stop = grid->use_neighbor_depths && i != OCTREE_INDEX(0, 0, 0) && grid->voxel_depths[i] < depth ?
-                grid->voxel_depths[i] : depth;
-            octree_fill_grid_stop(voxels[i], sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero, origin,
-                grid->voxels, grid->length, 0, stop);
-            spin_unlock(voxels_locks[i]);
-        }
     }
     free(block_temp);
+    // its voxels, gpu meshing's fill (chunks3 sys/sides.c), each neighbour at the depth it draws
+    byte stops[27];
+    for (byte i = 0; i < 27; i++) {
+        stops[i] = grid->use_neighbor_depths && i != OCTREE_INDEX(0, 0, 0) && grid->voxel_depths[i] < depth ?
+            grid->voxel_depths[i] : depth;
+    }
+    const uint present = gpu_mesh_grid_fill(grid->voxels, NULL, voxels, voxels_locks, depth, stops, NULL, 0);
+    for (byte i = 0; i < 27; i++) {
+        grid->voxels_present[i] = (present >> i) & 1;
+    }
     return 1;
 }
 

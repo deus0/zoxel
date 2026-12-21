@@ -209,6 +209,8 @@ void zox_components_rendering(ecs *world) {
     zoxd_arrayd(GridBorderSamples);
     zoxd_uint(GridPresent);
     zoxd_uint(GridLightsPresent);
+    zoxd_tag(GridFilled);
+    zoxd_uint(GridFaces);
     zoxd_guint_dest(ComputeGPULink);
     zoxd_guint2_dest(GridGPULink);
     zoxd_guint_dest(TilemapUVsGPULink);

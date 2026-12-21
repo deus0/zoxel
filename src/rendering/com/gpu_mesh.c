@@ -14,6 +14,10 @@ zoxc_arrayd(GridLights, byte);
 zoxc_arrayd(GridBorderSamples, ushort);
 zoxc_uint(GridPresent);         // nearby chunks with voxels, bit OCTREE_INDEX
 zoxc_uint(GridLightsPresent);   // nearby chunks with lights
+// a model's grids filled on worker threads (GridVoxels: its voxels, sides and bones), its dispatch's turn the next
+//  frame, its faces counted there (gpu_mesh_grid_faces): its room grown to them before it's dispatched
+zox_tag(GridFilled);
+zoxc_uint(GridFaces);
 
 void on_destroyed_MeshCommandGPULink(iter* it) {
     zox_sys_begin();

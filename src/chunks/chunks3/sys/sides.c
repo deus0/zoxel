@@ -110,6 +110,80 @@ static inline void zox_unlock_voxel_trees(
     }
 }
 
+// a tree's sides that hide a kind's faces into a sided grid (gpu_mesh_grid_fill), cells past it skipped: each node at
+//  target its bits, bit d its side facing d all hiding at full detail (get_node_sides_all_hide), as the cpu's colored
+//  walk hides a face at a lod
+static inline void gpu_mesh_grid_sides(const VoxelNode* node, const byte* materials, byte kind, byte depth, byte target,
+    int3 position, int3 origin, byte* sides, int length)
+{
+    const int span = 1 << (target - depth);
+    const int3 start = { origin.x + position.x * span, origin.y + position.y * span, origin.z + position.z * span };
+    if (start.x >= length || start.y >= length || start.z >= length ||
+        start.x + span <= 0 || start.y + span <= 0 || start.z + span <= 0)
+    {
+        return;
+    }
+    if (depth < target && has_children_VoxelNode(node)) {
+        const VoxelNode* kids = get_children_VoxelNode(node);
+        for (byte i = 0; i < octree_length; i++) {
+            gpu_mesh_grid_sides(&kids[i], materials, kind, depth + 1, target, octree_child_position_int3(position, i),
+                origin, sides, length);
+        }
+        return;
+    }
+    byte hides = 0;
+    for (byte d = 0; d < 6; d++) {
+        hides |= get_node_sides_all_hide(materials, kind, node, d >> 1, d & 1, 8) << d;
+    }
+    const int x0 = start.x < 0 ? 0 : start.x, x1 = start.x + span > length ? length : start.x + span;
+    const int y0 = start.y < 0 ? 0 : start.y, y1 = start.y + span > length ? length : start.y + span;
+    const int z0 = start.z < 0 ? 0 : start.z, z1 = start.z + span > length ? length : start.z + span;
+    for (int x = x0; x < x1; x++)
+    for (int y = y0; y < y1; y++) {
+        memset(sides + (x * length + y) * length + z0, hides, z1 - z0);
+    }
+}
+
+// a mesh's grid at depth (gpu_mesh_grid's layout: a cell of border round it, x then y then z, zeroed by the caller) from
+//  its tree and the 26 round it (OCTREE_INDEX's order, NULL missing), its bit OCTREE_INDEX in the returned present
+//  for each there: terrain's chunks (smooth_grid_fill) and models (chunks3 sys/vox_gpu.c), the cpu's alone
+//  - locks: each tree's, held while it's read; NULL the caller holds them
+//  - stops: each tree's drawn depth (a neighbour drawn coarser, its nodes fill their cubes), NULL each at depth
+//  - sides (a sided mesh, a model's, NULL terrain's): each cell's sides that hide kind's faces (materials:
+//      vox_material_table's, gpu_mesh_grid_sides); its neighbours' cells their sides alone, their voxels left air
+//      (ambient occlusion stops at the chunk, vox_lookup_solid)
+static inline uint gpu_mesh_grid_fill(byte* voxels, byte* sides, const VoxelNode** trees, spinlock** locks, byte depth,
+    const byte* stops, const byte* materials, byte kind)
+{
+    const int size = octree_size(depth);
+    const int length = size + 2;
+    uint present = 0;
+    for (sbyte z = -1; z <= 1; z++)
+    for (sbyte y = -1; y <= 1; y++)
+    for (sbyte x = -1; x <= 1; x++) {
+        const byte i = OCTREE_INDEX(x, y, z);
+        if (!trees[i] || (locks && !locks[i])) {
+            continue;
+        }
+        present |= 1u << i;
+        const int3 origin = { x * size + 1, y * size + 1, z * size + 1 };
+        if (locks) {
+            spin_lock(locks[i]);
+        }
+        if (!sides || i == OCTREE_INDEX(0, 0, 0)) {
+            octree_fill_grid_stop(trees[i], sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero,
+                origin, voxels, length, 0, stops ? stops[i] : depth);
+        }
+        if (sides) {
+            gpu_mesh_grid_sides(trees[i], materials, kind, 0, depth, int3_zero, origin, sides, length);
+        }
+        if (locks) {
+            spin_unlock(locks[i]);
+        }
+    }
+    return present;
+}
+
 // the depth a chunk draws at: its RenderDepth, no deeper than its voxels (NodeDepth only grows, a chunk the stream
 //  left keeps its detail and draws coarser)
 static inline byte chunk_drawn_depth(ecs* world, entity chunk) {

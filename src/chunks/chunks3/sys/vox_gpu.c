@@ -1,8 +1,10 @@
 // Gpu meshing of vox model lods (doc/plans/chunks_refactor.md phase 4): a GpuMesh VoxLodMesh (zox_vox_gpu_meshing)
 //  is meshed by the compute shader (fun/gpu_mesh.c) straight into its own buffers, the cpu's build skips it
-//  - its model's voxels at its lod filled into a grid, its faces counted on the cpu (gpu_mesh_grid_faces, the
-//      shader's rule) and its buffers grown to fit (MeshFaceRoom) before the dispatch: it never overflows, and its
-//      count is known without reading back (MeshRenderCount, its indices drawn)
+//  - its model's voxels at its lod filled into a grid, its faces counted on the cpu (gpu_mesh_grid_fill and
+//      gpu_mesh_grid_faces, terrain's, with each cell's sides) and its buffers grown to fit (MeshFaceRoom) before the
+//      dispatch: it never overflows, and its count is known without reading back (MeshRenderCount, its indices drawn)
+//  - filled then dispatched at once (vox_gpu_mesh), or a frame apart: a body's filled on worker threads
+//      (vox_gpu_fill), dispatched on the main thread (vox_gpu_dispatch, bones/sys/skeleton_gpu.c)
 //  - its kind's voxels only (a TransparentMesh's see through ones), coloured by its palette with ambient occlusion
 //  - vertices in the model's space as the cpu's (bounds centred), vec4s (vox_instance_render reads them strided),
 //      colours rgba8
@@ -39,126 +41,42 @@ static inline byte vox_gpu_budget_turn(uint* turn) {
     return 1;
 }
 
-// a model's grids at depth (gpu_mesh_grid's layout, a cell of air round it): voxels its node values, sides each cell's
-//  sides that hide a kind's faces, bit d its side facing d all hiding at full detail (get_node_sides_all_hide), as the
-//  cpu's colored walk hides a face at a lod
-// a node's sides that hide a kind's faces, bit d its side facing d
-static inline byte vox_gpu_sides(const byte* materials, byte kind, const VoxelNode* node) {
-    byte hides = 0;
-    for (byte d = 0; d < 6; d++) {
-        hides |= get_node_sides_all_hide(materials, kind, node, d >> 1, d & 1, 8) << d;
-    }
-    return hides;
-}
-
-static void vox_gpu_fill(const VoxelNode* node, const byte* materials, byte kind, byte depth, byte target, int3 p,
-    byte* voxels, byte* sides, int length)
-{
-    if (depth < target && has_children_VoxelNode(node)) {
-        const VoxelNode* kids = get_children_VoxelNode(node);
-        for (byte i = 0; i < octree_length; i++) {
-            vox_gpu_fill(&kids[i], materials, kind, depth + 1, target, octree_child_position_int3(p, i),
-                voxels, sides, length);
-        }
-        return;
-    }
-    const byte hides = vox_gpu_sides(materials, kind, node);
-    const int span = 1 << (target - depth);
-    for (int x = p.x * span; x < (p.x + 1) * span; x++)
-    for (int y = p.y * span; y < (p.y + 1) * span; y++)
-    for (int z = p.z * span; z < (p.z + 1) * span; z++) {
-        const int i = ((x + 1) * length + y + 1) * length + z + 1;
-        voxels[i] = node->value;
-        sides[i] = hides;
-    }
-}
-
-// the faces the shader writes for a model's grids (its rule with sides), a mesh's room before it's dispatched;
-//  extent: the drawn cells' lower and upper corners
-static uint vox_gpu_faces(const GpuMesher* mesher, const byte* voxels, const byte* sides, byte depth, int3* extent) {
-    const int size = octree_size(depth);
-    const int length = size + 2;
-    // its own directions (move_position called here too made gcc compile the cpu's colored walk 65% slower, release)
-    const int3 directions[6] = { { -1, 0, 0 }, { 1, 0, 0 }, { 0, -1, 0 }, { 0, 1, 0 }, { 0, 0, -1 }, { 0, 0, 1 } };
-    uint faces = 0;
-    extent[0] = int3_single(size);
-    extent[1] = int3_zero;
-    for (int x = 0; x < size; x++)
-    for (int y = 0; y < size; y++)
-    for (int z = 0; z < size; z++) {
-        const byte voxel = voxels[((x + 1) * length + y + 1) * length + z + 1];
-        if (!voxel || !((mesher->drawn[(voxel - 1) >> 5] >> ((voxel - 1) & 31)) & 1)) {
-            continue;
-        }
-        extent[0] = (int3) { int_min(extent[0].x, x), int_min(extent[0].y, y), int_min(extent[0].z, z) };
-        extent[1] = (int3) { int_max(extent[1].x, x + 1), int_max(extent[1].y, y + 1), int_max(extent[1].z, z + 1) };
-        for (byte d = 0; d < 6; d++) {
-            const int3 n = { x + directions[d].x, y + directions[d].y, z + directions[d].z };
-            faces += !((sides[((n.x + 1) * length + n.y + 1) * length + n.z + 1] >> (d ^ 1)) & 1);
-        }
-    }
-    return faces;
-}
-
-// a neighbour chunk's side against this one into the grid's border: each border cell its sides that hide (faces into it
-//  hide as the cpu's, is_adjacent_all_solid), its voxel left air (ambient occlusion stops at the chunk, vox_lookup_solid)
-static void vox_gpu_fill_neighbor(const VoxelNode* neighbor, const byte* materials, byte kind, byte depth, byte d,
-    byte* sides, int length)
-{
-    const int size = octree_size(depth);
-    const int axis = d >> 1;
-    const int edge = d & 1 ? size : -1;         // the border cells' coordinate on its axis
-    const int inside = d & 1 ? 0 : size - 1;    // the same cells in the neighbour
-    for (int a = 0; a < size; a++)
-    for (int b = 0; b < size; b++) {
-        int3 cell = axis == 0 ? (int3) { edge, a, b } : axis == 1 ? (int3) { a, edge, b } : (int3) { a, b, edge };
-        int3 there = cell;
-        if (axis == 0) there.x = inside; else if (axis == 1) there.y = inside; else there.z = inside;
-        const VoxelNode* node = get_VoxelNode(neighbor, depth, int3_to_byte3(there));
-        sides[((cell.x + 1) * length + cell.y + 1) * length + cell.z + 1] = node ? vox_gpu_sides(materials, kind, node) : 0;
-    }
-}
-
-// a model's lod into a mesher (its buffers sized for faces before, place set), faces returned; 0: nothing dispatched
+// a model's grids at depth into grid (gpu_mesh_grid_bytes(depth) each, zeroed): its voxels, then each cell's sides that
+//  hide a kind's faces (gpu_mesh_grid_fill, terrain's fill: the shader's lights grid), a skinned one's bones after them
+//  (the caller's); its faces returned (gpu_mesh_grid_faces, terrain's count with sides: its room before it's
+//  dispatched), extent its drawn cells' corners, present its trees' bits. The cpu's alone (a body's on worker threads,
+//  bones/sys/skeleton_gpu.c), its trees locked by the caller
 //  - materials: vox_material_table's, kind the mesh's
 //  - neighbors: a chunk's 6 neighbour chunks' trees at depth (a colored chunk3 parent's), NULL a model alone
-//  - bones: its cells' bones (gpu_mesh_grid's layout, 255 air and round it) to skin it (mesher's skinned, parents set),
-//      NULL unskinned
-static uint vox_gpu_mesh_grid(GpuMesher* mesher, const VoxelNode* root, byte depth, const byte* materials, byte kind,
-    const ColorRGBs* palette, const ColorGlows* glows, uint (*room)(GpuMesher* mesher, uint faces, void* data), void* data,
-    int3* extent,
-    const byte* bones, const VoxelNode** neighbors)
+uint vox_gpu_fill(byte* grid, const VoxelNode* root, const VoxelNode** neighbors, const byte* materials, byte kind,
+    byte depth, uint* present, int3* extent)
 {
-    const int length = octree_size(depth) + 2;
-    const size_t cells = gpu_mesh_grid_bytes(depth);
-    byte* grid = calloc(cells, 1);
-    byte* sides = calloc(bones ? cells * 2 : cells, 1);     // its bones after its sides
-    if (bones) {
-        memcpy(sides + cells, bones, cells);
-    }
-    mesher->skinned = bones != NULL;
-    vox_gpu_fill(root, materials, kind, 0, depth, int3_zero, grid, sides, length);
-    // the nearby chunks there (OCTREE_INDEX's order), faces into the rest show
-    uint present = 1u << 13;
+    const VoxelNode* trees[27] = { NULL };
+    trees[OCTREE_INDEX(0, 0, 0)] = root;
     for (byte d = 0; neighbors && d < 6; d++) {
-        if (neighbors[d]) {
-            vox_gpu_fill_neighbor(neighbors[d], materials, kind, depth, d, sides, length);
-            const int s = d & 1 ? 1 : -1;
-            present |= 1u << (13 + (d >> 1 == 0 ? s : d >> 1 == 1 ? s * 3 : s * 9));
-        }
+        const int s = d & 1 ? 1 : -1;
+        trees[OCTREE_INDEX(0, 0, 0) + (d >> 1 == 0 ? s : d >> 1 == 1 ? s * 3 : s * 9)] = neighbors[d];
     }
-    gpu_mesher_set_material(mesher, materials, kind);
-    gpu_mesher_set_colors(mesher, palette->value, palette->length, glows ? glows->value : NULL, glows ? glows->length : 0,
-        materials);
-    mesher->sided = 1;
-    mesher->edge_faces = 1;
-    const uint faces = vox_gpu_faces(mesher, grid, sides, depth, extent);
-    if (faces && room(mesher, faces, data)) {
-        gpu_mesh_grid(mesher, grid, sides, depth, present, 0, NULL);
+    const size_t cells = gpu_mesh_grid_bytes(depth);
+    *present = gpu_mesh_grid_fill(grid, grid + cells, trees, NULL, depth, NULL, materials, kind);
+    GpuMesher mesher;
+    memset(&mesher, 0, sizeof(GpuMesher));
+    gpu_mesher_set_material(&mesher, materials, kind);
+    mesher.sided = 1;
+    mesher.edge_faces = 1;
+    return gpu_mesh_grid_faces(&mesher, grid, grid + cells, depth, *present, extent);
+}
+
+// a model's drawn cells' corners (vox_gpu_fill's extent) in its space: size, scale its ChunkSize and BlockScale (centred,
+//  as the cpu's), node_depth its tree's
+static inline void vox_gpu_bounds(const int3* extent, int3 size, float scale, byte node_depth, byte depth,
+    float3* bounds_out)
+{
+    const float3 bounds = calculate_vox_bounds(size, scale);
+    const float voxel = scale * octree_size(node_depth) / octree_size(depth);
+    for (byte b = 0; b < 2; b++) {
+        bounds_out[b] = float3_add(float3_scale(float3_from_int3(extent[b]), voxel), float3_scale(bounds, -1));
     }
-    free(grid);
-    free(sides);
-    return faces;
 }
 
 // the shared mesher, 0 without compute (the mesh goes back to the cpu)
@@ -174,48 +92,50 @@ static inline GpuMesher* vox_gpu_mesher() {
     return &zox_vox_gpu_mesher;
 }
 
-typedef struct {
-    guint2 mesh;
-    guint colors;
-    guint weights;  // a skinned mesh's bones, a uint a vertex (BoneIndexGPULink), 0 unskinned
-    uint* room;
-} vox_gpu_room_data;
-
-// a lod mesh's buffers grown to fit faces (at least a voxel's: vulkan can't bind empty buffers), 1: dispatch
-static uint vox_gpu_room(GpuMesher* mesher, uint faces, void* data) {
-    vox_gpu_room_data* d = data;
-    if (faces > *d->room) {
-        *d->room = faces > 6 ? faces : 6;
-        zox_gpu_storage_upload(d->mesh.x, (size_t) *d->room * 6 * sizeof(uint), NULL);
-        zox_gpu_storage_upload(d->mesh.y, (size_t) *d->room * 4 * sizeof(float4), NULL);
-        zox_gpu_storage_upload(d->colors, (size_t) *d->room * 4 * sizeof(uint), NULL);
-        if (d->weights) {
-            zox_gpu_storage_upload(d->weights, (size_t) *d->room * 4 * sizeof(uint), NULL);
+// a lod mesh's buffers grown to fit faces (at least a voxel's: vulkan can't bind empty buffers); weights a skinned
+//  mesh's, 0 unskinned
+static void vox_gpu_room(GpuMesher* mesher, uint faces, guint2 mesh, guint colors, guint weights, uint* room) {
+    if (faces > *room) {
+        *room = faces > 6 ? faces : 6;
+        zox_gpu_storage_upload(mesh.x, (size_t) *room * 6 * sizeof(uint), NULL);
+        zox_gpu_storage_upload(mesh.y, (size_t) *room * 4 * sizeof(float4), NULL);
+        zox_gpu_storage_upload(colors, (size_t) *room * 4 * sizeof(uint), NULL);
+        if (weights) {
+            zox_gpu_storage_upload(weights, (size_t) *room * 4 * sizeof(uint), NULL);
         }
     }
-    mesher->max_faces = *d->room;
-    return 1;
+    mesher->max_faces = *room;
 }
 
-// a skeleton mesh's skinning (bones/sys/skeleton_gpu.c fills it): grid makes its vox's bones grid at depth (the
-//  vox locked)
+// a model's filled grids (vox_gpu_fill) dispatched by a mesher, its buffers sized for them (max_faces) and its place
+//  set: its kind's voxels, coloured by its palette (materials: vox_material_table's)
+static void vox_gpu_mesh_grid(GpuMesher* mesher, const byte* grid, byte depth, uint present, const byte* materials,
+    byte kind, const ColorRGBs* palette, const ColorGlows* glows)
+{
+    gpu_mesher_set_material(mesher, materials, kind);
+    gpu_mesher_set_colors(mesher, palette->value, palette->length, glows ? glows->value : NULL, glows ? glows->length : 0,
+        materials);
+    mesher->sided = 1;
+    mesher->edge_faces = 1;
+    gpu_mesh_grid(mesher, grid, grid + gpu_mesh_grid_bytes(depth), depth, present, 0, NULL);
+}
+
+// a skeleton mesh's skinning (bones/sys/skeleton_gpu.c fills it): its weights buffer, its bones and their parents
 typedef struct {
     guint weights;
     uint bones_count;
     uint parents[64];
-    byte* (*grid)(ecs* world, entity vox, byte depth, const void* data);
-    const void* data;
 } vox_gpu_skin;
 
-// meshes a tree at a depth into a mesh's buffers (mesh: indices x, vertices y; colors), its faces returned; its trees
-//  locked by the caller
-//  - size, scale: its ChunkSize and BlockScale (its space centred, as the cpu's); bounds_out its drawn voxels' corners
-//  - bones: a skeleton mesh's bones grid (skin's weights, parents), NULL none
+// a model's filled grids (vox_gpu_fill: faces, present) meshed into a mesh's buffers (mesh: indices x, vertices y;
+//  colors), its faces returned, 0: nothing dispatched; main thread, the gpu's
+//  - size, scale: its ChunkSize and BlockScale (its space centred, as the cpu's), node_depth its tree's
+//  - skin: a skeleton mesh's, its grid's bones after its sides; NULL unskinned
 //  - command, fence: its own count buffers (MeshCommandGPULink, made here) and MeshFence: with greedy meshing on its
 //      faces merge and their count comes back later (vox_gpu_count_system); NULL: every face, its count returned
-static uint vox_gpu_mesh_tree(const VoxelNode* root, const VoxelNode** neighbors, const ColorRGBs* palette,
-    const ColorGlows* glows, const byte* materials, byte node_depth, byte depth, byte kind, int3 size, float scale, guint2 mesh, guint colors,
-    uint* room, float3* bounds_out, const vox_gpu_skin* skin, const byte* bones, guint2* command, ulong* fence)
+uint vox_gpu_dispatch(const byte* grid, uint faces, uint present, const ColorRGBs* palette, const ColorGlows* glows,
+    const byte* materials, byte node_depth, byte depth, byte kind, int3 size, float scale, guint2 mesh, guint colors,
+    uint* room, const vox_gpu_skin* skin, guint2* command, ulong* fence)
 {
     GpuMesher* shared = vox_gpu_mesher();
     if (!shared || !palette->length) {
@@ -230,6 +150,7 @@ static uint vox_gpu_mesh_tree(const VoxelNode* root, const VoxelNode** neighbors
     const float3 bounds = calculate_vox_bounds(size, scale);
     const float voxel = scale * octree_size(node_depth) / octree_size(depth);
     mesher.place = (float4) { -bounds.x, -bounds.y, -bounds.z, voxel };
+    mesher.skinned = skin != NULL;
     if (skin) {
         mesher.vertex_lights = skin->weights;
         mesher.bones_count = skin->bones_count;
@@ -242,58 +163,76 @@ static uint vox_gpu_mesh_tree(const VoxelNode* root, const VoxelNode** neighbors
         *command = (guint2) { zox_gpu_storage_buffer(sizeof(zox_gpu_mesh_command_reset), zox_gpu_mesh_command_reset),
             zox_gpu_storage_buffer_read(sizeof(uint), &zox_gpu_mesh_count_reset) };
     }
+    if (!faces) {
+        return 0;
+    }
     if (greedy) {
         mesher.command = command->x;
         mesher.count = command->y;
         mesher.greedy = 1;
     }
-    vox_gpu_room_data data = { mesh, colors, skin ? skin->weights : 0, room };
-    int3 extent[2];
     // its unmerged faces: room for the most it writes merged
-    const uint faces = vox_gpu_mesh_grid(&mesher, root, depth, materials, kind, palette, glows, vox_gpu_room, &data, extent,
-        bones, neighbors);
+    vox_gpu_room(&mesher, faces, mesh, colors, skin ? skin->weights : 0, room);
+    vox_gpu_mesh_grid(&mesher, grid, depth, present, materials, kind, palette, glows);
     shared->scratch_bytes = mesher.scratch_bytes;   // grown in place
-    if (faces) {
-        for (byte b = 0; b < 2; b++) {
-            bounds_out[b] = float3_add(float3_scale(float3_from_int3(extent[b]), voxel), float3_scale(bounds, -1));
-        }
-        if (greedy) {
-            zox_gpu_fence_dispose(*fence);
-            *fence = mesher.fence;
-        } else {
-            zox_gpu_fence_dispose(mesher.fence);
-        }
+    if (greedy) {
+        zox_gpu_fence_dispose(*fence);
+        *fence = mesher.fence;
+    } else {
+        zox_gpu_fence_dispose(mesher.fence);
     }
     return faces;
 }
 
+// meshes a tree at a depth into a mesh's buffers at once (filled, then dispatched), its faces returned; its trees
+//  locked by the caller. bounds_out its drawn voxels' corners, the rest as vox_gpu_fill and vox_gpu_dispatch
+static uint vox_gpu_mesh_tree(const VoxelNode* root, const VoxelNode** neighbors, const ColorRGBs* palette,
+    const ColorGlows* glows, const byte* materials, byte node_depth, byte depth, byte kind, int3 size, float scale,
+    guint2 mesh, guint colors, uint* room, float3* bounds_out, guint2* command, ulong* fence)
+{
+    if (!vox_gpu_mesher() || !palette->length) {
+        return 0;
+    }
+    byte* grid = calloc(gpu_mesh_grid_bytes(depth) * 2, 1);
+    uint present = 0;
+    int3 extent[2];
+    const uint faces = vox_gpu_fill(grid, root, neighbors, materials, kind, depth, &present, extent);
+    vox_gpu_bounds(extent, size, scale, node_depth, depth, bounds_out);
+    const uint meshed = vox_gpu_dispatch(grid, faces, present, palette, glows, materials, node_depth, depth, kind, size,
+        scale, mesh, colors, room, NULL, command, fence);
+    free(grid);
+    return meshed;
+}
+
+// a model's materials (vox_material_table) and the depth it meshes at (no deeper than its voxels), 0 if it has no
+//  voxels of kind (see through ones)
+static inline byte vox_gpu_materials(ecs* world, entity vox, byte kind, byte* depth, byte* materials) {
+    const byte node_depth = zox_getv(vox, NodeDepth);
+    if (*depth > node_depth) {
+        *depth = node_depth;
+    }
+    const byte other = vox_material_table(zox_has(vox, MaterialIDs) ? zox_get(vox, MaterialIDs) : NULL, materials);
+    return other || kind == zox_block_material_solid;
+}
+
 // meshes one lod of a model into its buffers (mesh: indices x, vertices y; colors), its faces returned
 //  - bounds: its drawn voxels' lower and upper corners in its space
-//  - skin: a skeleton mesh's (bones/sys/skeleton_gpu.c), its weights buffer, its bones grid made at depth, NULL none
 uint vox_gpu_mesh(ecs* world, entity vox, byte depth, byte kind, guint2 mesh, guint colors, uint* room, float3* bounds_out,
-    const vox_gpu_skin* skin, guint2* command, ulong* fence)
+    guint2* command, ulong* fence)
 {
     if (!zox_valid(vox) || !zox_has(vox, VoxelNode) || !zox_has(vox, ColorRGBs) || !zox_has(vox, ChunkSize)) {
         return 0;
     }
-    const ColorRGBs* palette = zox_get(vox, ColorRGBs);
-    const byte node_depth = zox_getv(vox, NodeDepth);
-    if (depth > node_depth) {
-        depth = node_depth;
-    }
     byte materials[256];
-    const byte other = vox_material_table(zox_has(vox, MaterialIDs) ? zox_get(vox, MaterialIDs) : NULL, materials);
-    if (!other && kind != zox_block_material_solid) {
-        return 0;   // no see through voxels
+    if (!vox_gpu_materials(world, vox, kind, &depth, materials)) {
+        return 0;
     }
     spinlock* lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(lock);
-    byte* bones = skin ? skin->grid(world, vox, depth, skin->data) : NULL;
-    const uint faces = vox_gpu_mesh_tree(zox_get(vox, VoxelNode), NULL, palette,
-        zox_has(vox, ColorGlows) ? zox_get(vox, ColorGlows) : NULL, materials, node_depth, depth, kind,
-        zox_getv(vox, ChunkSize), zox_getv(vox, BlockScale), mesh, colors, room, bounds_out, skin, bones, command, fence);
+    const uint faces = vox_gpu_mesh_tree(zox_get(vox, VoxelNode), NULL, zox_get(vox, ColorRGBs),
+        zox_has(vox, ColorGlows) ? zox_get(vox, ColorGlows) : NULL, materials, zox_getv(vox, NodeDepth), depth, kind,
+        zox_getv(vox, ChunkSize), zox_getv(vox, BlockScale), mesh, colors, room, bounds_out, command, fence);
     zox_octree_lock_end(lock);
-    free(bones);
     return faces;
 }
 
@@ -311,14 +250,22 @@ static inline byte vox_gpu_pending(ecs* world, entity e) {
     return zox_has(e, MeshFence) && zox_getv(e, MeshFence);
 }
 
-// a mesh just meshed: its corners (MeshVertices, culling), and its count now unless it comes back later (greedy)
-static inline void vox_gpu_meshed(ecs* world, entity e, uint faces, const float3* bounds, MeshRenderCount* count,
-    MeshVertices* vertices)
-{
+// a mesh's corners (MeshVertices, culling): its drawn voxels' (vox_gpu_bounds), none without faces
+static inline void vox_gpu_corners(MeshVertices* vertices, uint faces, const float3* bounds) {
     resize_MeshVertices(vertices, faces ? 2 : 0);
     if (faces) {
         vertices->value[0] = bounds[0];
         vertices->value[1] = bounds[1];
+    }
+}
+
+// a mesh just meshed: its corners (vertices, NULL set when filled), and its count now unless it comes back later
+//  (greedy)
+static inline void vox_gpu_meshed(ecs* world, entity e, uint faces, const float3* bounds, MeshRenderCount* count,
+    MeshVertices* vertices)
+{
+    if (vertices) {
+        vox_gpu_corners(vertices, faces, bounds);
     }
     if (!faces || !vox_gpu_pending(world, e)) {
         count->value = faces * 6;
@@ -360,7 +307,7 @@ void vox_lod_gpu_mesh_system(iter* it) {
         const byte kind = zox_has(e, TransparentMesh) ? zox_block_material_liquid : zox_block_material_solid;
         float3 bounds[2];
         const uint faces = vox_gpu_mesh(world, vox, depth->value, kind, mesh->value, colors->value, &room->value, bounds,
-            NULL, vox_gpu_command_of(world, e), vox_gpu_fence_of(world, e));
+            vox_gpu_command_of(world, e), vox_gpu_fence_of(world, e));
         zox_vox_gpu_budget_used += get_time_ms() - begin;
         vox_gpu_meshed(world, e, faces, bounds, count, vertices);
         zox_remove(e, BuildMesh);
@@ -476,7 +423,7 @@ void chunk_colors_gpu_system(iter* it) {
         float3 bounds[2];
         uint faces = vox_gpu_mesh_tree(voxels, noctrees, palette, glows, materials, ndepth->value, depth,
             zox_block_material_solid, csize->value, scale->value, mesh->value, colors->value, &room->value, bounds,
-            NULL, NULL, vox_gpu_command_of(world, e), vox_gpu_fence_of(world, e));
+            vox_gpu_command_of(world, e), vox_gpu_fence_of(world, e));
         vox_gpu_meshed(world, e, faces, bounds, count, vertices);
         const entity shell = other ? vox_gpu_shell_of(world, e) : 0;
         if (zox_valid(shell) && zox_has(shell, GpuMesh)) {
@@ -485,7 +432,7 @@ void chunk_colors_gpu_system(iter* it) {
             if (shell_mesh.x && shell_mesh.y && shell_colors) {
                 faces = vox_gpu_mesh_tree(voxels, noctrees, palette, glows, materials, ndepth->value, depth,
                     zox_block_material_liquid, csize->value, scale->value, shell_mesh, shell_colors,
-                    &zox_getm(shell, MeshFaceRoom)->value, bounds, NULL, NULL, vox_gpu_command_of(world, shell),
+                    &zox_getm(shell, MeshFaceRoom)->value, bounds, vox_gpu_command_of(world, shell),
                     vox_gpu_fence_of(world, shell));
                 vox_gpu_meshed(world, shell, faces, bounds, zox_getm(shell, MeshRenderCount),
                     zox_getm(shell, MeshVertices));

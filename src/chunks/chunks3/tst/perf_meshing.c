@@ -242,8 +242,18 @@ static int zox_tst_pm_textured(zox_tst_pm_terrain_world* w, const VoxelNode* chu
     return faces;
 }
 
-static uint zox_tst_pm_gpu_room(GpuMesher* mesher, uint faces, void* data) {
-    return *(byte*) data && faces <= mesher->max_faces;
+// a model's grids filled and counted (vox_gpu_fill), dispatched if asked and it fits, its faces
+static uint zox_tst_pm_gpu_mesh(GpuMesher* mesher, const VoxelNode* model, const ColorRGBs* colors, byte target,
+    const byte* materials, byte dispatch)
+{
+    byte* grid = calloc(gpu_mesh_grid_bytes(target) * 2, 1);
+    uint present;
+    const uint faces = vox_gpu_fill(grid, model, NULL, materials, zox_block_material_solid, target, &present, NULL);
+    if (dispatch && faces && faces <= mesher->max_faces) {
+        vox_gpu_mesh_grid(mesher, grid, target, present, materials, zox_block_material_solid, colors, NULL);
+    }
+    free(grid);
+    return faces;
 }
 
 // a model on the gpu at one lod: ms a mesh for its cpu part (grids, count) and the gpu's (waited for), its faces
@@ -252,23 +262,18 @@ static int zox_tst_pm_gpu(GpuMesher* mesher, const VoxelNode* model, const Color
 {
     byte materials[256];
     vox_material_table(NULL, materials);
-    int3 extent[2];
     int faces = 0;
     *prepare_ms = *mesh_ms = -1;
     for (byte r = 0; r < zox_tst_pm_rounds; r++) {
-        byte dispatch = 0;
         double begin = get_time_ms();
         for (int b = 0; b < 5; b++) {
-            faces = vox_gpu_mesh_grid(mesher, model, target, materials, zox_block_material_solid, colors, NULL, zox_tst_pm_gpu_room,
-                &dispatch, extent, NULL, NULL);
+            faces = zox_tst_pm_gpu_mesh(mesher, model, colors, target, materials, 0);
         }
         const double prepare = (get_time_ms() - begin) / 5;
-        dispatch = 1;
         zox_gpu_finish();
         begin = get_time_ms();
         for (int b = 0; b < 5; b++) {
-            vox_gpu_mesh_grid(mesher, model, target, materials, zox_block_material_solid, colors, NULL, zox_tst_pm_gpu_room,
-                &dispatch, extent, NULL, NULL);
+            zox_tst_pm_gpu_mesh(mesher, model, colors, target, materials, 1);
             zox_gpu_finish();
         }
         const double total = (get_time_ms() - begin) / 5;
