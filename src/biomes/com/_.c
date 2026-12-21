@@ -1,5 +1,5 @@
 zox_tag(Biome);
-zox_tag(GenerateBiomes);        // a tunk's biome map to make (sys/maps.c): its work
+zox_tag(GenerateBiomes);        // a tunk's biome map to make (sys/maps.c), a realm's biomes to make (its game's): its work
 zox_tag(BiomeLink);
 zox_tag(BiomeLinker);
 zoxc_entities(BiomeLinks);

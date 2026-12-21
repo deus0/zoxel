@@ -57,7 +57,7 @@ static void editor_menu_realm(ecs* world, ClickEventData event) {
         zox_delete(realm);
     } else {
         spawn_new_realm(world, event.clicker);
-        zox_setv(local_realm, GenerateRealm, zox_generate_realm_start);
+        realm_generate_start(world, local_realm);
     }
     editor_realm_label(world, event.clicked, !dispose);
     const entity hierarchy = zox_get_child_by_id(world, canvas, zox_id(HierarchyUI));

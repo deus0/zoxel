@@ -1,5 +1,5 @@
 // tst: music_instruments, music's notes made from instrument entities' base sounds sound as the old generated ones
-//  - a realm at its music step spawns its instruments (instruments_realm_spawn_system), its children
+//  - a realm spawns its instruments as it generates (instruments_realm_spawn_system), its children
 //  - every note of 20 songs (both leads, the realm's and its towns') and 20 menu themes, as long as they're played:
 //      its pitch and level against the same note by its instrument's function (zox_tst_compare_notes, sounds/tst)
 //  - run: bash bsh/tst.sh music_instruments
@@ -8,7 +8,7 @@ static entity zox_tst_music_instruments_realm;
 byte zox_tst_music_instruments_ready(ecs* world) {
     if (!zox_tst_music_instruments_realm) {
         zox_tst_music_instruments_realm = zox_ins(world, prefab_realm);
-        zox_setv(zox_tst_music_instruments_realm, GenerateRealm, zox_generate_realm_music);
+        realm_generate_start(world, zox_tst_music_instruments_realm);
         return 0;
     }
     zox_tst_waiting = "the realm's instruments";

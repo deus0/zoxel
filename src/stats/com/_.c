@@ -1,4 +1,5 @@
 zox_tag(Stat);
+zox_tag(GenerateStats);  // a realm's stats to make: its work
 zox_tag(StatLink);
 zox_tag(StatScaleLink);      // realm stat -> realm attribute that boosts it
 zox_tag(StatDefenceLink);    // realm damage stat -> realm stat that reduces it
@@ -34,6 +35,7 @@ zox_tag(NameLabelLink);
 
 void zox_components_stats(ecs *world) {
     zoxd_tag(Stat);
+    zoxd_tag_event(GenerateStats);
     zoxd_nf_link(StatLink);
     zoxd_nf_link(StatScaleLink);
     zoxd_nf_link(StatDefenceLink);

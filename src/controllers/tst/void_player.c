@@ -45,7 +45,7 @@ byte zox_tst_void_player_ready(ecs* world) {
         const char* seed_text = getenv("zox_tst_seed");
         const lint seed = seed_text && seed_text[0] ? atoll(seed_text) : 666;
         zox_tst_void_realm = spawn_realm(world, local_game, seed);
-        zox_setv(zox_tst_void_realm, GenerateRealm, zox_generate_realm_start);
+        realm_generate_start(world, zox_tst_void_realm);
         zox_set_link(world, local_game, RealmLink, zox_tst_void_realm);
         zox_tst_void_stage = 1;
         return 0;
@@ -53,7 +53,7 @@ byte zox_tst_void_player_ready(ecs* world) {
     const entity realm = zox_tst_void_realm;
     if (zox_tst_void_stage == 1) {
         zox_tst_waiting = "the void's realm to generate its items";
-        if (zox_getv(realm, GenerateRealm) || !zox_tst_void_realm_items(world, realm)) {
+        if (realm_generating(world, realm) || !zox_tst_void_realm_items(world, realm)) {
             return 0;
         }
         const entity character = spawn_character3_player(world, prefab_character3_player, player, realm, 0,

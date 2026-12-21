@@ -19,6 +19,7 @@ zox_tag(Instruments);
 zox_tag(Instrument);
 zox_tag(GenerateInstrument);    // a base sound to generate (instrument_generate_system)
 zox_tag(GenerateInstrumentGraph);   // one its graph makes (NodeGraphLink: instrument_graph_system)
+zox_tag(GenerateInstruments);  // a realm's instruments to make: its work
 zox_tag(InstrumentLink);        // a generated sound to its instrument, made from its base sound
 // sound graphs (ins/graph.c): each node makes a signal, out its "sound" output
 zox_tag(SoundGraph);
@@ -57,6 +58,7 @@ void zox_components_sounds(ecs* world) {
     zoxd_tag(Instrument);
     zoxd_tag_event(GenerateInstrument);
     zoxd_tag_event(GenerateInstrumentGraph);
+    zoxd_tag_event(GenerateInstruments);
     zoxd_nf_link(InstrumentLink);
     zoxd_tag(SoundGraph);
     zoxd_tag(OscillatorNode);

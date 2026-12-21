@@ -49,11 +49,11 @@ byte zox_tst_graph_view_ready(ecs* world) {
                 return 0;
             }
             zox_tst_graph_view_realm = spawn_realm(world, local_game, 666);
-            zox_setv(zox_tst_graph_view_realm, GenerateRealm, zox_generate_realm_start);
+            realm_generate_start(world, zox_tst_graph_view_realm);
             break;
         case 1:
             zox_tst_waiting = "the realm to generate, then a graph in it";
-            if (zox_getv(zox_tst_graph_view_realm, GenerateRealm) || frames < 10) {
+            if (realm_generating(world, zox_tst_graph_view_realm) || frames < 10) {
                 return 0;
             }
             zox_tst_graph_view_root = zox_tst_graph_view_pick(world, zox_tst_graph_view_realm);

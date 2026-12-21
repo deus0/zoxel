@@ -1,4 +1,5 @@
 zox_tag(Dialogue);
+zox_tag(GenerateDialogues);  // a realm's dialogues to make: its work
 zox_tag(SpeechNode);
 zox_tag(DialogueOptionNode);
 zox_tag(DialogueProcess);
@@ -18,6 +19,7 @@ void zox_components_dialogues(ecs* world) {
     zoxd_tag(SpeechNode);
     zoxd_tag(DialogueOptionNode);
     zoxd_tag(Dialogue);
+    zoxd_tag_event(GenerateDialogues);
     zoxd_tag(DialogueProcess);
     zoxd_nf_link(DialogueUI);
     zoxd_tag(DialogueLabel);

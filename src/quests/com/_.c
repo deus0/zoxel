@@ -1,4 +1,5 @@
 zox_tag(Quest);
+zox_tag(GenerateQuests);  // a realm's quests to make: its work
 zox_tag(QuestDoing);
 zox_tag(QuestGiving);
 zox_tag(QuestGiver);
@@ -26,6 +27,7 @@ zox_tag(QuestCoinLink);       // a realm quest -> the coin item it pays (its own
 
 void zox_components_quests(ecs* world) {
     zoxd_tag(Quest);
+    zoxd_tag_event(GenerateQuests);
     zoxd_tag(QuestDoing);
     zoxd_tag(QuestGiving);
     zoxd_tag(QuestGiver);

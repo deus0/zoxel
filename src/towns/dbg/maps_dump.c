@@ -202,12 +202,12 @@ void maps_dump_system(iter* it) {
             return;
         }
         maps_dump_realm = spawn_realm(world, local_game, maps_dump_seed);
-        zox_setv(maps_dump_realm, GenerateRealm, zox_generate_realm_start);
+        realm_generate_start(world, maps_dump_realm);
         maps_dump_stage = 1;
         return;
     }
     if (maps_dump_stage == 1) {
-        if (zox_getv(maps_dump_realm, GenerateRealm)) {
+        if (realm_generating(world, maps_dump_realm)) {
             return;
         }
         maps_dump_terrain = spawn_terrain(world, maps_dump_realm, zox_getv(maps_dump_realm, Seed));

@@ -322,9 +322,9 @@ For initial mutation tuning, give each birth a 1-in-8 chance of moving one param
 
 ## Breed a realm population
 
-1. After realm character kinds exist, seed a founder population per participating kind. Derive random streams from the realm seed, kind, generation and individual slot so spreading work across frames produces the same population. [Realm stages](../../src/realms/dat/generate_realm.c) · [Character generation](../../gam/zoxel/sys/characters.c)
+1. After realm character kinds exist, seed a founder population per participating kind. Derive random streams from the realm seed, kind, generation and individual slot so spreading work across frames produces the same population. [Realm steps](../../gam/zoxel/sys/_.c) · [Character generation](../../gam/zoxel/sys/characters.c)
 2. Run short steering trials on compact population records during realm generation. Decode both the body and brain for each trial. Use the gameplay graph evaluator and learning rule with a cheap ground-plane simulation that uses the decoded body width for obstacle clearance. Give each candidate the same mix of open ground and obstacles. Score arrivals and time spent stuck across trials. Reward updates change an individual's behavior during a trial. Its aggregate fitness affects its chance of breeding.
-3. Carry a few survivors forward, select parents in small seeded tournaments within each kind and fill the remaining slots with offspring. Cap population size, generations, trial steps and graph size. Advance realm generation once the final cohort is ready.
+3. Carry a few survivors forward, select parents in small seeded tournaments within each kind and fill the remaining slots with offspring. Cap population size, generations, trial steps and graph size. Keep the step's work tag until the final cohort is ready.
 4. Keep the resulting individuals under stable realm IDs. The region's existing population map determines spawn density. When a Smart spawn is due, claim an available individual of the selected kind for its home and retain that assignment across streaming. Save the roster, DNA and individual learned changes so continuing a realm restores its population. [Region population](../../src/npcs/sys/population.c)
 
 ## Give each Smart NPC a brain

@@ -11,6 +11,6 @@ entity test_spawn_realm(ecs* world) {
         world,
         local_game,
         seed);
-    zox_setv(zox_dbg_realm, GenerateRealm, zox_generate_realm_start);
+    realm_generate_start(world, zox_dbg_realm);
     return zox_dbg_realm;
 }

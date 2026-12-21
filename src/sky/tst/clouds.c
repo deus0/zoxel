@@ -131,7 +131,6 @@ static const float zox_tst_cf_scale = 0.5f;
 static entity zox_tst_cf_realm(ecs* world) {
     const entity realm = zox_new();
     zox_setv(realm, Seed, 777);
-    zox_setv(realm, GenerateRealm, zox_generate_realm_none);
     const entity terrain = zox_new();
     zox_set_link(world, terrain, RealmLink, realm);
     zox_setv(terrain, BlockScale, zox_tst_cf_scale);

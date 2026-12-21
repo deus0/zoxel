@@ -14,6 +14,7 @@ void generate_end(ecs* world, entity e, entity tag) {
 //  - core Generating added when it's to be made; an observer in each module on Generating added to its kind adds that
 //    module's work tag (GenerateMountains) and 1 to its GenerateCounter (generate_steps_begin)
 //  - its system queries its tag with the kind, and ends it with generate_step_end: the last at 0 removes Generating
+//  - counted by none, core removes it at once (generate_counter_set_event)
 //  - no module knows the order or which is last; one that must wait excludes the earlier module's tag in its query
 //    (towns: !GenerateMountains)
 
@@ -39,6 +40,29 @@ void generate_step_end(ecs* world, entity e, entity tag, GenerateCounter* counte
     zox_remove_id(e, tag);
     if (done) {
         zox_remove(e, Generating);
+    }
+}
+
+// Core ends a Generating at a count of 0, one no module counted too (a realm in a game with no steps for it):
+//  - the modules' observers count in no set order beside this one, so it only notes the counter as set: that set event
+//    merges once every observer of the add has run, and reads the full count
+void generating_added_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_modified(it->entities[i], GenerateCounter);
+    }
+}
+
+// (its observer has no Generating term: a tag term of an OnSet observer fires on the tag added too, before the count)
+void generate_counter_set_event(iter* it) {
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(GenerateCounter);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_i(GenerateCounter, counter);
+        if (!counter->value && zox_has(it->entities[i], Generating)) {
+            zox_remove(it->entities[i], Generating);
+        }
     }
 }
 

@@ -1,17 +1,13 @@
 
 // todo: we really should fadeoout first before generating realm!
-#include "dat/generate_realm.c"
 #include "com/_.c"
-#include "mcr/_.c"
 #include "pre/_.c"
-zox_increment_system_with_reset(GenerateRealm, zox_generate_realm_end);
+#include "fun/_.c"
+#include "sys/_.c"
 
 void import_realms(ecs* world) {
     zox_module(realms);
     zox_components_realms(world);
-    zoxd_system_increment(
-        GenerateRealm,
-        [none] Realm
-    );
+    zox_systems_realms(world);
     spawn_prefabs_realms(world);
 }

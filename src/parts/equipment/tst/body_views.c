@@ -88,7 +88,7 @@ byte zox_tst_body_views_ready(ecs* world) {
         const char* seed_text = getenv("zox_tst_seed");
         const lint seed = seed_text && seed_text[0] ? atoll(seed_text) : 666;
         zox_tst_body_views_realm = spawn_realm(world, local_game, seed);
-        zox_setv(zox_tst_body_views_realm, GenerateRealm, zox_generate_realm_start);
+        realm_generate_start(world, zox_tst_body_views_realm);
         zox_tst_body_views_stage = 1;
         zox_tst_body_views_frames = 0;
         return 0;
@@ -96,7 +96,7 @@ byte zox_tst_body_views_ready(ecs* world) {
     const entity realm = zox_tst_body_views_realm;
     if (zox_tst_body_views_stage == 1) {
         zox_tst_waiting = "the realm to generate its body parts";
-        if (zox_getv(realm, GenerateRealm) || !zox_tst_shapes_find(world, realm, "chest") ||
+        if (realm_generating(world, realm) || !zox_tst_shapes_find(world, realm, "chest") ||
             !zox_tst_shapes_find(world, realm, "head")) {
             return 0;
         }

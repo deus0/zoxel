@@ -1,5 +1,6 @@
 zox_tag(Item);
 zox_tag(ItemBlock);
+zox_tag(GenerateBlockItems);  // a realm's blocks' items to make: its work
 zox_tag(ItemVox);
 zox_tag(ItemConsumable);
 zox_tag(Coin);              // money: a metal's coin, its value level a ByteValue (ins/coin.c)
@@ -32,6 +33,7 @@ zox_tag(WieldSkill);         // a weapon's skill (a sword's slash): given the we
 void zox_components_items(ecs* world) {
     zoxd_tag(Item);
     zoxd_tag(ItemBlock);
+    zoxd_tag_event(GenerateBlockItems);
     zoxd_tag(ItemVox);
     zoxd_tag(ItemConsumable);
     zoxd_tag(Coin);

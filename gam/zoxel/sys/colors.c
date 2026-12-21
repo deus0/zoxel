@@ -1,4 +1,4 @@
-// a realm's colour theme (src/colors/ins/color.c), made at its clear step, before biomes and blocks read it; what each
+// a realm's colour theme (src/colors/ins/color.c), made first (GenerateTheme), before biomes and blocks read it; what each
 //  material is in it (its harmony, lightness and chroma tags): game data, the colours the realm's own
 //  - soil the base, grass across from it, sand near it and light, stone and mortar near grey, petals and ores a third
 //    round: every realm its own hues, the same relations
@@ -137,7 +137,7 @@ void spawn_zoxel_theme(ecs* world) {
 #define realm_theme_seed(seed) ((seed) + 7919)
 
 // the new realm window shows its realm's look: a theme from the seed it shows (its Seed), the window's child (gone
-//  with it), restyled by a frame later (once made, as realm_colors_spawn_system's two steps); the main menu the
+//  with it), restyled by a frame later (once made, as a realm's is by realm_style_system); the main menu the
 //  game's own again
 void realm_preview_restyle(ecs* world, entity owner) {
     if (!zox_valid(owner)) {
@@ -167,17 +167,39 @@ void realm_colors_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     zox_sys_in(Seed);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_i(Seed, seed);
-        if (state->value == zox_generate_realm_clear) {
-            spawn_color_theme(world, e, realm_theme_seed(seed->value));
-        } else if (state->value == zox_generate_realm_biomes) {
-            restyle_from_theme(world, e);   // its theme made the step before
-        }
+        generate_step_end(world, e, zox_id(GenerateTheme), counter);
+        spawn_color_theme(world, e, realm_theme_seed(seed->value));
     }
     zox_sys_on_end();
 } zoxd_system(realm_colors_spawn_system);
+
+// a realm starts generating (core Generating): its theme is work to do
+void realm_theme_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateTheme));
+}
+
+// the ui restyled from the realm's theme
+void realm_style_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_out(GenerateCounter);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_o(GenerateCounter, counter);
+        generate_step_end(world, e, zox_id(GenerateStyle), counter);
+        restyle_from_theme(world, e);
+    }
+    zox_sys_on_end();
+} zoxd_system(realm_style_system);
+
+// a realm starts generating (core Generating): the ui's style is work to do
+void realm_style_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateStyle));
+}

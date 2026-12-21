@@ -59,13 +59,19 @@ void realm_shapes_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
-        if (state->value == zox_generate_realm_models && !child_named(world, e, zox_id(Shape3), "box")) {
+        zox_sys_o(GenerateCounter, counter);
+        generate_step_end(world, e, zox_id(GenerateShapes), counter);
+        if (!child_named(world, e, zox_id(Shape3), "box")) {
             spawn_realm_shapes(world, e);
         }
     }
     zox_sys_on_end();
 } zoxd_system(realm_shapes_spawn_system);
+
+// a realm starts generating (core Generating): its shapes are work to do
+void realm_shapes_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateShapes));
+}

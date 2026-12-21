@@ -12,5 +12,4 @@ entity zox_dbg_spawn_terrain(ecs* world) {
         local_realm,
         seed);
     return zox_dbg_terrain;
-    // zox_setv(zox_dbg_terrain, GenerateRealm, zox_generate_realm_start);
 }

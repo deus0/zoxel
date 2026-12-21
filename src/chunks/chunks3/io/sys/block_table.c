@@ -80,14 +80,12 @@ void block_table_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
     zox_sys_in(BlockLinks);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, generate);
         zox_sys_i(BlockLinks, blocks);
         // after generation, when every block is in
-        if (generate->value || !zox_has(e, FolderPath)) {
+        if (realm_generating(world, e) || !zox_has(e, FolderPath)) {
             continue;
         }
         zox_remove(e, BlockTableDirty);

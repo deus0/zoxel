@@ -5,13 +5,11 @@ void music_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
-        if (state->value != zox_generate_realm_music) {
-            continue;
-        }
+        zox_sys_o(GenerateCounter, counter);
+        generate_step_end(world, e, zox_id(GeneratePlaylists), counter);
         entity playlist_game = spawn_playlist(world, e);
         entity generated_music = spawn_music_generated(
             world,
@@ -28,6 +26,11 @@ void music_realm_spawn_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(music_realm_spawn_system);
+
+// a realm starts generating (core Generating): its music is work to do
+void realm_music_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GeneratePlaylists));
+}
 
 // The main menu's music, on the app's game, from boot (spawn_menu_music_on, musics)
 void spawn_menu_music(ecs* world, entity app) {

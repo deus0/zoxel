@@ -13,6 +13,7 @@ zoxc_arrayd(ColorGlows, byte)    // a palette colour's glow (ColorRGBs' index), 
 // colour themes (ins/color.c): an owner's (a realm's) theme, a child, its colours its children, each a harmony, a
 //  lightness and a chroma tag; art finds a colour by its tags, made from the theme's seed
 zox_tag(ColorTheme);
+zox_tag(GenerateTheme);         // a realm's theme to make: its work
 zox_tag(ColorEntity);
 zoxc_float3(ColorLCH);          // its OKLCH: lightness 0 to 1, chroma 0 to ~0.37, hue degrees (fun/oklch.c)
 zoxc_float(ColorTemperature);   // -1 cool, 1 warm, 0 grey: to pick by
@@ -64,6 +65,7 @@ void import_colorz(ecs* world) {
     zoxd_arrayd(ColorGlows);
     zoxd_arrayd(Colors);
     zoxd_tag(ColorTheme);
+    zoxd_tag_event(GenerateTheme);
     zoxd_tag(ColorEntity);
     zoxd_float3(ColorLCH);
     zoxd_float(ColorTemperature);

@@ -218,10 +218,10 @@ byte dbg_block_views_ready(ecs* world) {
         }
         if (!dbg_block_views_realm) {
             dbg_block_views_realm = spawn_realm(world, local_game, 666);
-            zox_setv(dbg_block_views_realm, GenerateRealm, zox_generate_realm_start);
+            realm_generate_start(world, dbg_block_views_realm);
             return 0;
         }
-        if (zox_getv(dbg_block_views_realm, GenerateRealm) || dbg_block_views_frames < 10) {
+        if (realm_generating(world, dbg_block_views_realm) || dbg_block_views_frames < 10) {
             return 0;
         }
         iter it = zox_children(world, dbg_block_views_realm);

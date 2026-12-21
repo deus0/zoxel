@@ -155,15 +155,13 @@ void bodys_realm_spawn_system(iter* it) {
     byte dbg_log = 0;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     zox_sys_in(Seed);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_i(Seed, seed);
-        if (state->value != zox_generate_realm_items) {
-            continue;
-        }
+        generate_step_end(world, e, zox_id(GenerateBodies), counter);
         lint spawn_count = 0;
         // byte variants = 1;
         byte max_part_depth = body_limb_depth() + 2;
@@ -429,3 +427,8 @@ void bodys_realm_spawn_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(bodys_realm_spawn_system);
+
+// a realm starts generating (core Generating): its body parts are work to do
+void realm_bodies_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateBodies));
+}

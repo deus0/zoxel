@@ -116,7 +116,7 @@ void zox_events_<game>(ecs* world) {
 ```
 
 - Without `spawn_boot_menu` at `zox_game_boot` there's no main menu (zedit spawns its editor windows instead).
-- Play goes: main menu, the realm generates (`GenerateRealm`), the terrain spawns (by mode), players load, then
+- Play goes: main menu, the realm generates (`realm_generate_start`, a step a work tag: gam/zoxel/sys/_.c), the terrain spawns (by mode), players load, then
   `zox_player_state_play_trigger`, `zox_player_state_play_begin` (the game's ui spawns) and playing.
 - The game's ui at `zox_player_state_play_begin` spawns only what the player has: an actionbar, stats and a quest tracker need a
   character (`CharacterLink`), the minimap a voxel terrain. A game without them gets none, with no errors.

@@ -189,10 +189,10 @@ entity zox_tst_generated_world_ready(ecs* world) {
         const lint seed = seed_text && seed_text[0] ? atol(seed_text) : 666;
         zox_tst_world_realm = spawn_realm(world, game, seed);
         zox_tst_world_folder(world, zox_tst_world_realm);
-        zox_setv(zox_tst_world_realm, GenerateRealm, zox_generate_realm_start);
+        realm_generate_start(world, zox_tst_world_realm);
         return 0;
     }
-    if (zox_getv(zox_tst_world_realm, GenerateRealm)) {
+    if (realm_generating(world, zox_tst_world_realm)) {
         return 0;
     }
     zox_tst_world_terrain = spawn_terrain(world, zox_tst_world_realm, zox_getv(zox_tst_world_realm, Seed));

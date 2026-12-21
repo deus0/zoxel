@@ -2,6 +2,7 @@ zox_tag(MenuBody);
 zox_tag(BodyFrame);
 zox_tag(Body);
 zox_tag(BodyPart);
+zox_tag(GenerateBodies);  // a realm's body parts to make: its work
 zox_tag(BodyModel);
 zox_tag(BodyUnique);
 zox_tag(BodySlot);
@@ -39,6 +40,7 @@ void zox_components_bodys(ecs* world) {
     zoxd_tag(BodyFrame);
     zoxd_tag(Body);
     zoxd_tag(BodyPart);
+    zoxd_tag_event(GenerateBodies);
     zoxd_tag(BodyModel);
     zoxd_tag(BodyUnique);
     zoxd_tag(BodySlot);

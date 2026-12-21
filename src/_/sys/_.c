@@ -19,6 +19,8 @@ void zox_systems_core(ecs* world) {
         [none] core.Refresh,
     );
     zox_on_add(dirty_cleanup_event, [none] core.Dirty);
+    zox_on_add(generating_added_event, [in] core.GenerateCounter, [none] core.Generating);
+    zox_observer(generate_counter_set_event, EcsOnSet, [in] core.GenerateCounter);
     // !Refresh: both run deferred in zoxp_remove, so a Refresh on the frame after another queued
     //  [remove Refresh, add Update, remove Update], losing the second update
     //  (i.e. a tooltip cleared then set on back to back frames kept its old glyphs, hidden)

@@ -56,7 +56,7 @@ static inline int zox_tst_parts_collect(ecs* world, entity realm) {
 
 byte zox_tst_parts_ready(ecs* world) {
     const entity realm = local_realm;
-    if (!zox_valid(realm) || zox_getv(realm, GenerateRealm) != zox_generate_realm_none || !zox_tst_parts_collect(world, realm)) {
+    if (!zox_valid(realm) || realm_generating(world, realm) || !zox_tst_parts_collect(world, realm)) {
         zox_tst_waiting = "the realm to generate its body parts";
         return 0;
     }

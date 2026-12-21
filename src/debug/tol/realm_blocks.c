@@ -155,7 +155,7 @@ static byte dbg_realm_blocks_next(ecs* world) {
         return 0;
     }
     dbg_realm_blocks_realm = spawn_realm(world, local_game, dbg_realm_blocks_seed);
-    zox_setv(dbg_realm_blocks_realm, GenerateRealm, zox_generate_realm_start);
+    realm_generate_start(world, dbg_realm_blocks_realm);
     dbg_realm_blocks_stage = 1;
     dbg_realm_blocks_frames = 0;
     dbg_realm_blocks_copied = 0;
@@ -189,7 +189,7 @@ byte dbg_realm_blocks_ready(ecs* world) {
     }
     if (dbg_realm_blocks_stage == 1) {
         zox_tst_waiting = "a realm generated, its blocks' models built";
-        if (zox_getv(dbg_realm_blocks_realm, GenerateRealm) || dbg_realm_blocks_frames < 10) {
+        if (realm_generating(world, dbg_realm_blocks_realm) || dbg_realm_blocks_frames < 10) {
             return 0;
         }
         // the realm's models have voxels but no meshes (the terrain bakes them): each copied into a model of lods

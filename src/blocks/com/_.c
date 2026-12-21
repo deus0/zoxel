@@ -60,6 +60,7 @@ zoxc_byte(BlockModel);
 zoxc_byte(BlockCollider); // zox_block_air | zox_block_solid | zox_block_open (solid unless switched on) | zox_block_stairs
 zoxc_byte(BlockMaterial);  // zox_block_material_*: what a cube block's faces draw with, and a ChunkMaterial's blocks
 zox_tag(BlocksDirty);
+zox_tag(GenerateBlocks);  // a realm's own blocks to make: its work
 zox_tag(BlocksTilemapUpdate);
 zoxc_byte(VoxBakeSide);
 zoxc_byte(BlockVoxOffset);
@@ -159,6 +160,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_byte(BlockIndex);
     zoxd_byte(InsideBlock);
     zoxd_tag(BlocksDirty);
+    zoxd_tag_event(GenerateBlocks);
     zoxd_tag(BlocksTilemapUpdate);
     zoxd_byte3(VoxelLocalPosition);
     zoxd_int2(BlockPosition2);

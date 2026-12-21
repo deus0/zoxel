@@ -15,7 +15,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 
 ### In progress
 
-- Byte states to tags (doc/engine/states.md, Invisible done 2026-12-21); GenerateRealm by work tags is current.md 5 item 2. Each left is a
+- Byte states to tags (doc/engine/states.md, Invisible done 2026-12-21; GenerateRealm 2026-12-22, done.md). Each left is a
   multi-step machine, not one on/off, so a tag a step or a written order (as GenerateTexture):
 	- (GenerateRegion, GenerateTunk and GenerateChunk are work tags since 2026-12-22, done.md)
 	- ChunkLodDirty: generate, generating, spawn, toggle (1 to 4), read by value in transition.c, sides.c, lights
@@ -239,7 +239,7 @@ profile each, systems and observers counted together):
 it, an Update variant tag the update systems read as a [none] term)
 - GenerateTexture done (2026-12-13): a GenerateX tag per generator, core `Generating` (non fragmenting) while busy
   (`generate_begin`, `generate_end`); GenerateRegion done (2026-12-22, a work tag a module and GenerateCounter);
-  GenerateTunk and GenerateChunk done (2026-12-22, the same); next GenerateRealm
+  GenerateTunk, GenerateChunk and GenerateRealm done (2026-12-22, the same)
 - PlayerStateDirty, ActiveActionDirty, ChunkLodDirty (a byte); the other dirty states are in Priority
 - A generic Dirty tag, used by stats
 - Initialize a non fragmenting tag, removed at the frame's end

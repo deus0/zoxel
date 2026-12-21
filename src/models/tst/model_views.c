@@ -241,7 +241,7 @@ byte zox_tst_model_views_ready(ecs* world) {
                 return 0;
             }
             zox_tst_model_views_realm = spawn_realm(world, local_game, seed_text ? strtoul(seed_text, NULL, 10) : 666);
-            zox_setv(zox_tst_model_views_realm, GenerateRealm, zox_generate_realm_start);
+            realm_generate_start(world, zox_tst_model_views_realm);
         } else if (!zox_tst_model_views_model) {
             zox_tst_model_views_model = zox_tst_model_views_spawn_own(world);
         }
@@ -252,8 +252,8 @@ byte zox_tst_model_views_ready(ecs* world) {
     // pick a model and place the cameras around it
     if (zox_tst_model_views_stage == 1) {
         zox_tst_waiting = "the realm to generate, and its models' meshes";
-        // generated (GenerateRealm counts back to 0), then no new model meshes for a while
-        if (zox_tst_model_views_realm && zox_getv(zox_tst_model_views_realm, GenerateRealm)) {
+        // generated, then no new model meshes for a while
+        if (zox_tst_model_views_realm && realm_generating(world, zox_tst_model_views_realm)) {
             return 0;
         }
         int count = 0;

@@ -6,6 +6,7 @@ enum {
 };
 
 zox_tag(Shape3);
+zox_tag(GenerateShapes);  // a realm's named shapes to make: its work
 zox_tag(Shape3Union);
 zox_tag(Shape3MemberLinks);
 zox_tag(Shape3InputLink);
@@ -22,6 +23,7 @@ zoxc_float3(Shape3Scale);
 
 void zox_components_shapes3(ecs* world) {
     zoxd_tag(Shape3);
+    zoxd_tag_event(GenerateShapes);
     zoxd_tag(Shape3Union);
     zoxd_nf_link(Shape3InputLink);
     zoxd_nf_links(Shape3MemberLinks);

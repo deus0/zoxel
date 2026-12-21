@@ -264,7 +264,7 @@ void zox_tst_block_datas_io_check(ecs* world) {
 //  line a block (its name and seed) in BlockLinks order, after its version; a table saved before in another order
 //  remaps its saved chunks
 //  - block_table_older: a table of older keys (no version line) keeps its chunks' indices, rewritten with the new keys
-//  - a bare realm (Realm, GenerateRealm 0, BlockTableDirty, a folder under the test dir) and three bare blocks, no game
+//  - a bare realm (Realm, BlockTableDirty, a folder under the test dir) and three bare blocks, no game
 //  - its folder holds an old table (dirt, grass, a block since gone) and a saved chunk of those three indices: after
 //    the system the chunk's dirt is 2, grass 1, the gone block air, and the table is the realm's
 //  - run: bash bsh/tst.sh block_table_save
@@ -312,7 +312,6 @@ byte zox_tst_block_table_save_ready(ecs* world) {
         free(path);
         const entity realm = zox_new();
         zox_add(realm, Realm);
-        zox_setv(realm, GenerateRealm, 0);
         zox_set(realm, BlockLinks, { 0 });
         BlockLinks* blocks = zox_getm(realm, BlockLinks);
         add_to_BlockLinks(blocks, zox_tst_block_table_save_block(world, "grass", 1));

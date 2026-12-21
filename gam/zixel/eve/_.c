@@ -22,6 +22,14 @@ void game_state_zixel(iter* it) {
 }
 
 void zox_events_zixel(ecs* world) {
-    zox_observer(zixel_realm_generation_event, EcsOnSet, [in] realms.GenerateRealm, [none] realms.Realm);
+    zox_system_1(
+        zixel_blocks_spawn_system,
+        zoxp_spawn,
+        [out] core.GenerateCounter,
+        [in] core.Seed,
+        [none] realms.Realm,
+        [none] blocks.GenerateBlocks
+    );
+    zox_on_add(zixel_blocks_generate_event, [out] core.GenerateCounter, [none] realms.Realm, [none] core.Generating);
     zox_on_add(game_state_zixel, [in] games.GameState, [none] games.Game, [none] core.Dirty);
 }

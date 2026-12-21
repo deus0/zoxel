@@ -95,13 +95,13 @@ static byte zixel_lifecycle_ready(ecs* world) {
         zixel_test_grid = world_grid2D;
         zixel_test_character = character;
         zixel_check_world(world, realm, 0);
-        zox_setv(realm, GenerateRealm, zox_generate_realm_start);
+        realm_generate_start(world, realm);
         phase++;
         return 0;
     }
     if (phase == 1) {
         zox_tst_waiting = "the first realm to finish regenerating definitions";
-        if (zox_getv(realm, GenerateRealm) != zox_generate_realm_none) {
+        if (realm_generating(world, realm)) {
             return 0;
         }
         zixel_check_world(world, realm, 1);

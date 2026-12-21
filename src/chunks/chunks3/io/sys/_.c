@@ -7,7 +7,6 @@ void zox_systems_chunksio(ecs* world) {
     zox_system_1(
         block_table_system,
         zoxp_spawn,
-        [in] realms.GenerateRealm,
         [in] blocks.BlockLinks,
         [none] realms.Realm,
         [none] blocks.BlockTableDirty

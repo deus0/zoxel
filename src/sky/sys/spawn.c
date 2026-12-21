@@ -64,7 +64,7 @@ void clouds_spawn_system(iter* it) {
         zox_sys_i(Position3D, position);
         const entity terrain = zox_get_link(world, e, StreamLink);
         const entity realm = zox_valid(terrain) ? zox_get_link(world, terrain, RealmLink) : 0;
-        if (!zox_valid(realm) || zox_getv(realm, GenerateRealm) != zox_generate_realm_none) {
+        if (!zox_valid(realm) || realm_generating(world, realm)) {
             continue;
         }
         CloudCentre* centre = zox_getm(realm, CloudCentre);

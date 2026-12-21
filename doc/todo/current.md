@@ -109,13 +109,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - 12-21: capped at 35-40% (886c69641), level with the eyes; the Quest play test showed it ~30% wide, all in
         view. Next: the dialogue's on the headset (0.5's 3)
 ## 5. Features in work
-1. [ ] [realms] realm generation by work tags, as regions (one of the engine's last refactors, decided 2026-12-22):
-      GenerateRealm is a byte stepped one state a frame (src/realms/_.h: clear, biomes, solar, models, stats, blocks,
-      skills, items, equips, characters, achievements, quests, dialogues, music; ~50 files), so a step only follows
-      another by its number. Each module its own work tag added by an observer on the realm's core Generating and
-      counted (GenerateCounter, core's src/_/fun/generate.c), a module waiting on what it reads by its
-      query (quests on !GenerateItems, items on blocks..), Generating gone at 0. A plan first (its dependency table
-      from each step's reads), then a module at a time with a data test (tst region_generate as the pattern)
 ## 5b. Content in work
 ## 6. Plans and audits
 8. [ ] [tests] stress tests on fixture blocks (no game data), a stress kind (tst.sh stress), perf_stream_game; then

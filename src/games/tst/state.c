@@ -18,7 +18,7 @@ static byte zox_tst_game_states_ready(ecs* world) {
         zox_tst_gs_terrain = zox_new();
         zox_tst_gs_realm = zox_new();
         zox_setv(zox_tst_gs_realm, ClockScale, 1);
-        zox_setv(zox_tst_gs_realm, GenerateRealm, 0);
+        zox_setv(zox_tst_gs_realm, GenerateCounter, 0);     // no steps: core ends its Generating
         zox_set_link(world, zox_tst_gs_realm, TerrainLink, zox_tst_gs_terrain);
         zox_tst_gs_game = zox_new();
         zox_add(zox_tst_gs_game, Game);
@@ -42,8 +42,6 @@ static byte zox_tst_game_states_ready(ecs* world) {
     zox_tst_waiting = "the minimal game's next state";
     if (zox_getv(game, GameStateTarget) == zox_game_load_fading) {
         zox_setv(game, GameStateTime, zox_current_time - 3);
-    } else if (state == zox_game_loading_realm) {
-        zox_setv(realm, GenerateRealm, 0);
     }
     if (phase == 0 && state == zox_game_boot) {
         zox_setv(game, GameStateTarget, zox_game_load_start);

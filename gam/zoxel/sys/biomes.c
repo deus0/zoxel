@@ -1,16 +1,31 @@
+// is any of a realm's biomes still making its blocks (its core Generate, blocks/sys/biome.c)
+static inline byte realm_biomes_generating(ecs* world, const BiomeLinks* biomes) {
+    for (int i = 0; i < biomes->length; i++) {
+        if (zox_valid(biomes->value[i]) && zox_getv(biomes->value[i], Generate)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// A realm's biomes (GenerateBiomes): spawned once, then the step kept till each has made its blocks (over frames), so
+//  what waits on it (block items) finds them all
 void biomes_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     zox_sys_in(Seed);
     zox_sys_out(BiomeLinks);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_i(Seed, seed);
         zox_sys_o(BiomeLinks, biomes);
-        if (state->value != zox_generate_realm_biomes) {
+        if (biomes->length) {
+            if (!realm_biomes_generating(world, biomes)) {
+                generate_step_end(world, e, zox_id(GenerateBiomes), counter);
+            }
             continue;
         }
         // each biome's seed its own, from the realm's and its role (seed_of, doc/engine/seeds.md)
@@ -70,3 +85,8 @@ void biomes_realm_spawn_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(biomes_realm_spawn_system);
+
+// a realm starts generating (core Generating): its biomes are work to do
+void realm_biomes_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateBiomes));
+}

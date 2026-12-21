@@ -26,13 +26,13 @@ byte zox_tst_realm_models_ready(ecs* world) {
             return 0;
         }
         zox_tst_shapes_realm = spawn_realm(world, local_game, 666);
-        zox_setv(zox_tst_shapes_realm, GenerateRealm, zox_generate_realm_start);
+        realm_generate_start(world, zox_tst_shapes_realm);
         zox_tst_shapes_stage = 1;
         zox_tst_shapes_frames = 0;
         return 0;
     }
     zox_tst_waiting = "the realm to generate its models (Head, Chest, cookie)";
-    if (zox_getv(zox_tst_shapes_realm, GenerateRealm)) {
+    if (realm_generating(world, zox_tst_shapes_realm)) {
         return 0;
     }
     for (int i = 0; i < zox_tst_shapes_needed_count; i++) {

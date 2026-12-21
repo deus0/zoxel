@@ -1,4 +1,5 @@
 zox_tag(Skill);
+zox_tag(GenerateSkills);  // a realm's skills to make: its work
 zox_tag(SkillToggleable);
 zox_tag(SkillInstant);       // no cast (no warmup): it happens on the press, its swing's hit lands it; else it's cast (a castbar)
 zox_tag(Skillbook);
@@ -33,6 +34,7 @@ zox_tag(PlayingDead);        // a character playing dead: a state of its own (no
 
 void zox_components_skills(ecs* world) {
     zoxd_tag(Skill);
+    zoxd_tag_event(GenerateSkills);
     zoxd_tag(SkillResource);
     zoxd_nf_link(SkillDamageStat);
     zoxd_tag(Dot);

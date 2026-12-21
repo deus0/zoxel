@@ -30,13 +30,13 @@ byte zox_tst_poly_character_ready(ecs* world) {
             return 0;
         }
         zox_tst_pc_realm = spawn_realm(world, local_game, 666);
-        zox_setv(zox_tst_pc_realm, GenerateRealm, zox_generate_realm_start);
+        realm_generate_start(world, zox_tst_pc_realm);
         zox_tst_pc_stage = 1;
         return 0;
     }
     if (zox_tst_pc_stage == 1) {
         zox_tst_waiting = "the realm to generate";
-        if (zox_getv(zox_tst_pc_realm, GenerateRealm)) {
+        if (realm_generating(world, zox_tst_pc_realm)) {
             return 0;
         }
         zox_tst_pc_terrain = spawn_poly_terrain(world, zox_tst_pc_realm, 666);

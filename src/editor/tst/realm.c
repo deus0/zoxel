@@ -28,7 +28,7 @@ static byte zox_tst_editor_realm_ready(ecs* world) {
         zox_tst_editor_menu_item_click(world, item);
     } else if (step == 2) {
         zox_tst_waiting = "the editor realm to finish generating";
-        if (!zox_valid(realm) || zox_getv(realm, GenerateRealm)) {
+        if (!zox_valid(realm) || realm_generating(world, realm)) {
             return 0;
         }
         spawned = realm;

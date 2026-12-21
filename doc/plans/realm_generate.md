@@ -1,8 +1,22 @@
 # Realm generate: a realm's steps as work tags
-Plan (2026-12-22), for review before code (doc/todo/current.md, features in work 1), as regions and tunks do
-(doc/plans/generate_steps.md, src/_/fun/generate.c). `GenerateRealm` (src/realms/com/_.c:3) steps one a frame from 1
+Built (2026-12-22), as regions and tunks do
+(doc/plans/generate_steps.md, src/_/fun/generate.c). The `GenerateRealm` byte stepped one a frame from 1
 to 32 then 0 (src/realms/_.c:7, src/_/_.h:1830), never holding: 32 frames, 9-12 and 21-31 empty. Every step is a zoxel
 system (gam/zoxel/sys/_.c:22-140); zixel's an OnSet observer (gam/zixel/eve/realm.c:8); zeland has none.
+
+## Built (2026-12-22)
+- Start: `realm_generate_start`, asked by `realm_generating` (src/realms/fun/_.c). A start while generating is held
+  (`RealmGeneratePending`) and runs once it's done.
+- Tags in each data kind's module: colorz.GenerateTheme, ui.GenerateStyle, shapes3.GenerateShapes, sky.GenerateSuns,
+  musics.GeneratePlaylists, sounds.GenerateInstruments (the engine's own step, src/musics),
+  achievements.GenerateAchievements, biomes.GenerateBiomes (a tunk's too), stats.GenerateStats,
+  blocks.GenerateBlocks, skills.GenerateSkills, consumables.GenerateConsumables, items.GenerateBlockItems,
+  parts.GenerateBodies, GenerateGear and GeneratePartGear (the chicken head), characters.GenerateCharacters,
+  quests.GenerateQuests, dialogues.GenerateDialogues. The waits are section 1's, in gam/zoxel/sys/_.c's queries.
+- Biomes: spawned once, the tag kept till each one's `Generate` is 0. A realm generated again keeps its biomes.
+- Core ends a `Generating` nothing counted (src/_/fun/generate.c), i.e. a game with no steps.
+- 6 frames to a done realm, was 32 (tst realm_generate, realm_restart, generate_uncounted).
+The sections below are the plan it was built from.
 ## 1. Dependencies, from each system's reads (files in gam/zoxel/sys unless named)
 | Step (value) | System, check | Reads, made by an earlier step | Waits on |
 |---|---|---|---|

@@ -152,6 +152,8 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   VoxelNodeLock (flood.c, fetch_neighbors_voxel_locks); move to done.md once a few runs pass without it
 
 ## Game bugs
+- [realms] a realm generated again (the editor, tests) makes its stats and instruments a second time beside the old ones (skills and items not checked),
+  its sun and biomes don't: clear or keep them the same way (tst realm_restart, 2026-12-22)
 - [towns] the aesthetic_town tool (readme shots, bsh/tools/view_town.sh) stalls loading at "near loaded 38/153" (far 16,
   vertical 8, seeds 375758414 and 666); the same on 90790d94a, so from earlier work (found 2026-12-22)
 

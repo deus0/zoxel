@@ -6,13 +6,11 @@ void skills_realm_spawn_system(iter* it) {
     float base_death_aura_range = 3;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
-        if (state->value != zox_generate_realm_skills) {
-            continue;
-        }
+        zox_sys_o(GenerateCounter, counter);
+        generate_step_end(world, e, zox_id(GenerateSkills), counter);
         // aura - damage one
         // char *name = generate_name();
         // todo: perhaps life aura can effect character themself!
@@ -176,3 +174,8 @@ void skills_realm_spawn_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(skills_realm_spawn_system);
+
+// a realm starts generating (core Generating): its skills are work to do
+void realm_skills_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateSkills));
+}

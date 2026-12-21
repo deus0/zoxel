@@ -53,12 +53,12 @@ void game_state_system(iter* it) {
                 is_update = 1;
             }
         } else if (state->value == zox_game_loading_realm) {
-            // NOTE: Waits for GenerateRealm to finish
-            if (zox_valid(realm) && !zox_getv(realm, GenerateRealm)) {
+            // NOTE: Waits for the realm to finish generating
+            if (zox_valid(realm) && !realm_generating(world, realm)) {
                 is_update = 1;
             }
         } else if (state->value == zox_game_loading_terrain) {
-            // NOTE: Waits for GenerateRealm to finish
+            // NOTE: Waits for the terrain to finish loading
             const entity terrain = zox_get_link(world, realm, TerrainLink);
             if (!zox_valid(terrain)) {
                 // only the voxel mode streams one in to wait on
@@ -102,7 +102,7 @@ void game_state_system(iter* it) {
             target->value = zox_game_load_faded;
         } else if (state->value == zox_game_load_faded) {
             target->value = zox_game_loading_realm;
-            zox_setv(realm, GenerateRealm, zox_generate_realm_start);
+            realm_generate_start(world, realm);
         } else if (state->value == zox_game_loading_realm) {
             target->value = zox_game_terrain_spawn;
         }  else if (state->value == zox_game_terrain_spawn) {

@@ -8,14 +8,12 @@ void food_generate_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(Seed);
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Seed, realm_seed);
-        zox_sys_i(GenerateRealm, state);
-        if (state->value != zox_generate_realm_items) {
-            continue;
-        }
+        zox_sys_o(GenerateCounter, counter);
+        generate_step_end(world, e, zox_id(GenerateConsumables), counter);
         uint seed = realm_seed->value + seed_shift;
         // cookies restore health
         entity realm_health = zox_get_child_by_id(world, e, zox_id(StatHealth));
@@ -37,3 +35,8 @@ void food_generate_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(food_generate_system);
+
+// a realm starts generating (core Generating): its food, potions and coins are work to do
+void realm_consumables_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateConsumables));
+}

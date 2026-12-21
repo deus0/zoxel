@@ -25,8 +25,7 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | perf-stream-edge, xr-variant-merge, xr-ui-settles, pose-rig-fixture | next.md | queued |
 
 ## Workers
-- realm generation by work tags (current.md 5 item 1, doc/plans/realm_generate.md), core removes Generating at a count of 0
-- dirty states to tags (refactors.md Priority): stream and render distance landed, render depth next
+- dirty states to tags (refactors.md Priority): stream and render distance landed, render depth being timed
 - sounds (doc/plans/sounds.md step 5): a playing sound's speed and gains worked out in ecs, doppler first
 - a body's combine made cheaper (the bone flood as a cellular automaton), then split across frames if it halves
   it: [model_grids.md](../plans/model_grids.md) goal 4
