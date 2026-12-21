@@ -60,6 +60,8 @@ byte zox_tst_block_vox_hits_ready(ecs* world) {
         const int length = octree_size(zox_getv(terrain, NodeDepth));
         const int3 chunk = zox_getv(air, ChunkPosition);
         const int3 origin = { chunk.x * length, chunk.y * length + 4, chunk.z * length };
+        // no npcs of its own: the bed's ground to them, one stood on it in the rays' way (npcs/sys/spawn.c)
+        zox_add(air, CharactersSpawned);
         const int3 bed = { origin.x + 3, origin.y, origin.z + 2 };
         const int3 door = { origin.x + 9, origin.y, origin.z + 2 };
         const byte bed_voxel = zox_getv(zox_tst_fplace_block(world, realm, zox_id(BlockBed)), BlockIndex);
