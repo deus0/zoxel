@@ -6,6 +6,9 @@
 //    are listed (not barriers, zox_phase_barrier): keep main thread systems together (zoxp_spawn), make the
 //    rest multi threaded, see doc/thread_safety.md
 //  - how to read a pipeline's sync points: ecs_pipeline_stats_get, its systems with a 0 at each merge
+//  - systems that read another's output through a query of their own (flecs can't see it, so it doesn't make them
+//    wait): each after its writer with a merge between (zox_tst_pipeline_ordered); chunk culling read the camera
+//    planes while their worker still wrote them, chunks beside the camera hidden a frame (2026-12-21)
 //  - run: bash bsh/tst.sh pipeline_syncs
 
 #define zox_tst_pipeline_merges_max 13
@@ -18,6 +21,41 @@ static const char* zox_tst_pipeline_phase_name(ecs* world, entity system) {
 static inline byte zox_tst_pipeline_is_mt(ecs* world, entity system) {
     const ecs_system_t* s = ecs_system_get(world, system);
     return s && s->multi_threaded && !s->immediate;
+}
+
+// a writer and the system that reads what it wrote through a query of its own
+static const char* zox_tst_pipeline_ordered[][2] = {
+    { "view_projection_matrix_system", "chunk_frustum_system" },   // CameraPlanes, Position3DBounds
+};
+
+// the reader after its writer with a merge between them (every worker done writing), else it logs why
+static inline byte zox_tst_pipeline_merged_between(const entity* systems, int count, ecs* world, const char* writer,
+    const char* reader)
+{
+    int at_writer = -1, at_reader = -1, merge = -1;
+    for (int i = 0; i < count; i++) {
+        if (!systems[i]) {
+            if (at_writer >= 0 && merge < 0) {
+                merge = i;
+            }
+            continue;
+        }
+        const char* name = ecs_get_name(world, systems[i]);
+        if (name && !strcmp(name, writer)) {
+            at_writer = i;
+        } else if (name && !strcmp(name, reader)) {
+            at_reader = i;
+        }
+    }
+    if (at_writer < 0 || at_reader < 0) {
+        zox_log("[pipeline] [%s] or [%s] isn't in the pipeline", writer, reader);
+        return 0;
+    }
+    if (at_reader < at_writer || merge < 0 || merge > at_reader) {
+        zox_log("[pipeline] [%s] reads [%s]'s output with no merge between them (a race)", reader, writer);
+        return 0;
+    }
+    return 1;
 }
 
 void zox_tst_pipeline_syncs_check(ecs* world) {
@@ -91,5 +129,10 @@ void zox_tst_pipeline_syncs_check(ecs* world) {
     zox_tst_check(merges <= zox_tst_pipeline_merges_max, "[%i] merges, over [%i]: a main thread system in a multi \
 threaded phase? (listed above)", merges, zox_tst_pipeline_merges_max);
     zox_tst_check(!sandwiched, "[%i] main thread systems between multi threaded ones", sandwiched);
+    for (uint i = 0; i < sizeof(zox_tst_pipeline_ordered) / sizeof(zox_tst_pipeline_ordered[0]); i++) {
+        zox_tst_check(zox_tst_pipeline_merged_between(systems, count, world, zox_tst_pipeline_ordered[i][0],
+            zox_tst_pipeline_ordered[i][1]), "[%s] reads [%s]'s output with no merge between",
+            zox_tst_pipeline_ordered[i][1], zox_tst_pipeline_ordered[i][0]);
+    }
     ecs_pipeline_stats_fini(&stats);
 }

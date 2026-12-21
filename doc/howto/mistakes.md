@@ -108,6 +108,17 @@ UI suite exposed that a headless module has no rendered canvas. Before a commit/
 and every affected module/app/platform suite, then check the resulting CI run. If a test needs app rendering, mark it
 app-level rather than leaving it in the headless module suite. A pass in one context never replaces the other checks.
 
+## A system reading another's output through its own query needs a merge between them, 2026-12-21
+
+`chunk_frustum_system` moved into `zoxp_cameras` to cull by this frame's camera (d61fb7999). It reads the camera
+planes through a query of its own, which flecs can't see, so nothing made the workers wait: each worker culled while
+the camera's worker still wrote the planes, a frame's view a box at the camera, and the chunks beside it (the house the
+player stood in) hidden for a frame. Game breaking on the Quest and PC, and no test saw it: the flyby moved, and
+`camera_frustum` is pure maths. Before moving a system to a phase, check who writes what it reads: a reader through
+its own query (a filter, `zox_system_ctx`) needs a merge after its writer (`pipeline_syncs` lists the merges, its
+`zox_tst_pipeline_ordered` pairs check them). Stand still too: `tst play_still` fails on any chunk beside the camera
+that stops drawing.
+
 ## Run lint_builds before every push, 2026-12-21
 
 `make run` broke twice in a day and nothing caught it: the profile's own systems used the `--timings` macros before

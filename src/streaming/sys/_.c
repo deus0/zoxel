@@ -21,8 +21,10 @@ void zox_systems_streaming(ecs* world) {
         [none] streaming.Streamer
     );
     // after this frame's camera planes (view_projection_matrix_system, cameras before streaming): culled by last
-    //  frame's view, chunks turned to stayed hidden a frame (the flyby's holes on a turn)
-    zox_system_ctx(
+    //  frame's view, chunks turned to stayed hidden a frame (the flyby's holes on a turn). Main thread: with the
+    //  cameras' run's other main thread systems, after their merge; multi threaded, each worker read the planes while
+    //  the cameras' worker still wrote them (a box at the camera), chunks beside it hidden a frame (tst play_still)
+    zox_system_ctx_1(
         chunk_frustum_system,
         zoxp_cameras,
         frustum_cameras,
