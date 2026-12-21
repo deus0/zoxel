@@ -444,6 +444,7 @@ static inline void zox_gpu_draw_indirect(guint vao_id, guint command_id, uint di
 #else
         vkCmdDrawIndexedIndirect(commands, command->buffer, command->offset, 1, 20);
 #endif
+        zox_gpu_drew(direct_count, 1);
     }
     // a vao is gl's own attribute state: the bound ones as they were
     attributes[vao->location] = before[0];

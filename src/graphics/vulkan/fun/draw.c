@@ -327,6 +327,7 @@ void vulkan_draw_indexed(byte topology, uint indices, uint instances) {
     elements->used = vk_serial_recording();
     vkCmdBindIndexBuffer(commands, elements->buffer, elements->offset, VK_INDEX_TYPE_UINT32);
     vkCmdDrawIndexed(commands, indices, instances, 0, 0, 0);
+    zox_gpu_drew(indices, instances);
 }
 
 void vulkan_draw(byte topology, uint vertices, uint instances) {
@@ -334,6 +335,7 @@ void vulkan_draw(byte topology, uint vertices, uint instances) {
         return;
     }
     vkCmdDraw(vk_ctx->commands, vertices, instances, 0, 0);
+    zox_gpu_drew(vertices, instances);
 }
 
 static inline void zox_gpu_render(gsizei length) {

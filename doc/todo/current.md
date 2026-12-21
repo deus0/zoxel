@@ -7,19 +7,39 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 1. [ ] [saves] lag and crashes since the saves work: loading a save stalls its frames (the Quest's GL build: sim
       150-570 ms a frame, 2 s at worst, 3 then 31 of 125 chunks after a minute, a tiny save: realm.txt and
       blocks.txt only); found on the desktop (--continue --profile on a copy of the save), fixed, then rechecked
-2. [ ] [rendering] chunk flicker, game breaking (Quest and PC): a chunk's mesh, even the house the player stands in,
-      missing for a frame while nothing moves; seen by tst play_still and bsh/tools/blinks.sh, standing at far 16.
-      No push till it's fixed
 3. [ ] [xr] Quest baseline playable: its slow frames 20fps in release (the perf tests were terrain alone, not the
       game: perf_stream_game and an XR run instead). Its defaults done (xr_lower_graphics_defaults): post processing
       off for now, fades on (its near chunks are closer), fewer npcs (wild 7.8 to 5.9 round the player); next
       optimise till it holds
+      - 12-21: a Quest profile (release, 4000 frames): the cpu's frame 10.1ms, the headset showed 27fps in the house
+        and 84 outside: the gpu's the limit there. Spikes: skeleton_mesh_gpu_system 68ms once (a character's mesh),
+        basic3_render_system ~30ms in three frames, viewport_clear_system 20ms once
+      - 12-21 in work: the profiler's raw export (profile <name> / profile end: frames.csv, systems.csv, names.csv
+        in tst/profile/<name>/; doc/design/tools.md), the gpu's frame time (vulkan timestamps), the cpu over every
+        thread, memory, entities, draws and indices; bsh/tools/profile_summary.sh sums it up (fps, 1% low, systems
+        by average, the 10 slowest frames whole). Next: tst/vr/perf.txt on the Quest, the town's middle to a house
+        (goto town / goto house)
 4. [ ] [rendering] chunk visibility, after the flicker fix (core change: measured first)
       - a tag on each mesh (Invisible is a byte now): the draw queries skip hidden meshes
       - set by better passing to children: a chunk's cull reaches its meshes
       - set by the spawn setters: a new or reused mesh takes its chunk's, never a stale copy
 5. [ ] [rendering] ray (occlusion) culling of chunks, for fps: a check after the frustum's
       (doc/plans/occlusion_culling.md, its step 0 measures first)
+      - step 0 done (tst occlusion_count): rays miss hidden chunks, gpu depth chosen
+      - the gpu depth trial built (branch trial-gpu-occlusion 7d62a7f19): no holes, it hides 83% of the house's
+        indices, none over open land; 2-5% slower on the PC (cpu bound). Next: the Quest's gpu time first (towns and
+        mountains are common), then each eye's own depth pyramid (xr draws each eye in its own pass)
+## 0.5 Quest play test 2026-12-21
+1. [ ] [xr] the stat pane on the left wrist: its transforms broken on the Quest (fine in the simulator), smaller
+      - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres
+        per pixel kept now) and hidden bars drew whole (3D meshes ignore scale); tst xr_wrist_stats checks both.
+        Next: seen on the headset
+2. [ ] [xr] a start button next to the game menu button (the taskbar)
+3. [ ] [xr] the dialogue's size and place, checked on the headset (capped like the menus now)
+4. [ ] [blocks] placed terrain blocks fade in (doc/design/blocks.md; vox blocks do, tst furniture_place): shown
+      first as a cube fading in, into the chunk's mesh once shown
+5. [ ] [ui] Options' About: a Reset button (and tooltip) setting every setting to its default
+
 ## 1. CI green
 
 ## 2. XR wrap up
@@ -38,6 +58,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 ## 4. Bugs
 6. [ ] [xr] the options window about 90% of an eye's width on the Quest (62% in the simulator, half to 60% wanted:
       doc/design/ui.md); why the headset's differs
+      - 12-21: capped at 35-40% (886c69641), level with the eyes; the Quest play test showed it ~30% wide, all in
+        view. Next: the dialogue's on the headset (0.5's 3)
 ## 5. Features in work
 ## 5b. Content in work
 ## 6. Plans and audits

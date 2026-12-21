@@ -171,11 +171,15 @@ static void zox_tst_profile_system(ecs* world, entity system, double seconds, by
         found->runs += span->runs;
         found->rows += span->rows;
         zox_tst_profile_span_add(span->begin, span->end, system);
+        zox_profile_export_system(zox_tst_profile_frame_index, found - zox_tst_profile_systems, span->begin, span->end,
+            found->frame_ms, span->total / 1000.0, span->runs, span->rows, span->draws, span->indices);
     } else if (span && span->end) {
         found->frame_ms = 0;    // it ran, too quick to see
     } else {
         found->frame_ms = (seconds - found->total) * 1000.0 / (multi_threaded ? zox_worker_count(world) : 1);
         found->unspanned_ms += (seconds - found->total) * 1000.0;
+        zox_profile_export_system(zox_tst_profile_frame_index, found - zox_tst_profile_systems, 0, 0, found->frame_ms,
+            (seconds - found->total) * 1000.0, 0, 0, 0, 0);
     }
     if (span) {
         span->begin = (ulong) -1;
@@ -184,6 +188,8 @@ static void zox_tst_profile_system(ecs* world, entity system, double seconds, by
         span->total = 0;
         span->runs = 0;
         span->rows = 0;
+        span->draws = 0;
+        span->indices = 0;
     }
     found->total = seconds;
     found->sum_ms += found->frame_ms;
@@ -664,6 +670,14 @@ void zox_tst_profile_frame(ecs* world) {
         }
     }
     // real time: the spans' union (overlapping systems once), plus systems without spans
+    // the frame's time before its first system and after its last (flecs' own, a thread descheduled, the os)
+    ulong window_begin = (ulong) -1, window_end = 0;
+    for (int i = 0; i < zox_tst_profile_spans_count; i++) {
+        window_begin = zox_tst_profile_spans[i][0] < window_begin ? zox_tst_profile_spans[i][0] : window_begin;
+        window_end = zox_tst_profile_spans[i][1] > window_end ? zox_tst_profile_spans[i][1] : window_end;
+    }
+    const double window_ms = window_end > window_begin ? (window_end - window_begin) / 1000.0 : 0;
+    const double outside_ms = window_ms > 0 && frame_ms > window_ms ? frame_ms - window_ms : 0;
     const double spans_ms = zox_tst_profile_spans_union();
     double unspanned_ms = 0;
     for (int i = 0; i < zox_tst_profile_systems_count; i++) {
@@ -671,6 +685,13 @@ void zox_tst_profile_frame(ecs* world) {
         unspanned_ms += s->span < 0 ? s->frame_ms : 0;
     }
     ecs_ms = spans_ms + unspanned_ms;
+    zox_profile_export_frame(world, zox_tst_profile_frame_index - 1, frame_ms, ecs_ms, merge_ms, emit_ms,
+        (world_times.adds - last.adds) + (world_times.removes - last.removes) + (world_times.deletes - last.deletes) +
+        (world_times.sets - last.sets), world_times.adds - last.adds, world_times.removes - last.removes,
+        world_times.sets - last.sets, world_times.deletes - last.deletes, world_times.tables - last.tables,
+        gpu_wait_ms, gpu_wait_longest, outside_ms, zox_tst_profile_gap_ms,
+        zox_tst_profile_gap_after ? zox_get_name(zox_tst_profile_gap_after) : "-",
+        (world_times.frame - last.frame) * 1000.0, world_times.merges - last.merges, (world_times.rematch - last.rematch) * 1000.0);
     if (frame_ms > 0) {
         zox_tst_profile_sum_wall += frame_ms;
         zox_tst_profile_sum_systems += ecs_ms;
@@ -872,6 +893,27 @@ void zox_tst_profile_log(ecs* world, const char* name) {
         zox_log("[tst] [metric] %s system [%s]%s slowest frame [%.1fms] (frame %i) average [%.2fms]", name,
             zox_get_name(s->system), s->multi_threaded ? " (mt)" : "", s->worst_ms, s->worst_frame, s->sum_ms / fmax(1, zox_tst_profile_frame_index - 2));
     }
+}
+
+// stops streaming the raw data (export.c): its systems' names written, the files closed
+void zox_profile_export_end(ecs* world) {
+    if (!zox_profile_export_frames) {
+        return;
+    }
+    char path[600];
+    snprintf(path, sizeof(path), "%s/names.csv", zox_profile_export_folder);
+    FILE* names = fopen(path, "w");
+    if (names) {
+        fprintf(names, "id,name,multi_threaded\n");
+        for (int i = 0; i < zox_tst_profile_systems_count; i++) {
+            fprintf(names, "%i,%s,%i\n", i, zox_get_name(zox_tst_profile_systems[i].system), zox_tst_profile_systems[i].multi_threaded);
+        }
+        fclose(names);
+    }
+    fclose(zox_profile_export_frames);
+    fclose(zox_profile_export_systems);
+    zox_profile_export_frames = zox_profile_export_systems = NULL;
+    zox_log("[profile] written [%s]", zox_profile_export_folder);
 }
 
 // --profile, every frame

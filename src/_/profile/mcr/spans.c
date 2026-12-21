@@ -7,6 +7,8 @@
 //  - workers run a phase's multi threaded systems back to back, no barrier between: spans overlap, the frame's busy
 //    time is their union; a system's slice (its longest run on one thread) says which one holds the others up
 //  - total, runs, rows: its cpu time over every thread, its calls, the entities they were given (it->count)
+//  - draws, indices: the gpu draws it recorded and their indices (zox_gpu_drew, counted between its start and end: a
+//    render system's; another drawing on a worker at the same time counts in both)
 //  microseconds, a monotonic clock
 typedef struct {
     ulong begin;    // the earliest start this frame, (ulong) -1 none
@@ -15,8 +17,11 @@ typedef struct {
     ulong total;    // its runs summed (cpu time, every thread)
     uint runs;
     uint rows;
+    ulong draws;
+    ulong indices;
 } zox_system_span;
 extern zox_system_span zox_system_spans[zox_max_systems];
+extern ulong zox_gpu_draws, zox_gpu_draw_indices;
 
 static inline ulong zox_span_now() {
     struct timespec now;
@@ -34,7 +39,7 @@ static inline int zox_system_index(entity system) {
     return -1;
 }
 
-static inline void zox_system_span_add(int index, ulong begin, ulong end, uint rows) {
+static inline void zox_system_span_add(int index, ulong begin, ulong end, uint rows, ulong draws, ulong indices) {
     zox_system_span* span = &zox_system_spans[index];
     ulong old = __atomic_load_n(&span->begin, __ATOMIC_RELAXED);
     while (begin < old && !__atomic_compare_exchange_n(&span->begin, &old, begin, 1, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) { }
@@ -46,6 +51,8 @@ static inline void zox_system_span_add(int index, ulong begin, ulong end, uint r
     __atomic_fetch_add(&span->total, slice, __ATOMIC_RELAXED);
     __atomic_fetch_add(&span->runs, 1, __ATOMIC_RELAXED);
     __atomic_fetch_add(&span->rows, rows, __ATOMIC_RELAXED);
+    __atomic_fetch_add(&span->draws, draws, __ATOMIC_RELAXED);
+    __atomic_fetch_add(&span->indices, indices, __ATOMIC_RELAXED);
 }
 
 #ifdef zox_time_systems
@@ -85,11 +92,16 @@ typedef struct {
     int index;
     uint rows;
     ulong begin;
+    ulong draws;
+    ulong indices;
 } zox_span_guard;
 
 static inline void zox_span_guard_close(const zox_span_guard* guard) {
     if (guard->index >= 0) {
-        zox_system_span_add(guard->index, guard->begin, zox_span_now(), guard->rows);
+        // the frame's counts are taken (exchanged to 0) only between frames, never while systems run
+        zox_system_span_add(guard->index, guard->begin, zox_span_now(), guard->rows,
+            __atomic_load_n(&zox_gpu_draws, __ATOMIC_RELAXED) - guard->draws,
+            __atomic_load_n(&zox_gpu_draw_indices, __ATOMIC_RELAXED) - guard->indices);
     }
 }
 
@@ -108,7 +120,8 @@ static inline int zox_span_index_of(entity system, entity* cached_system, int* c
     static __thread entity zox_span_system = 0;\
     static __thread int zox_span_index = -1;\
     __attribute__((cleanup(zox_span_guard_close))) const zox_span_guard zox_span = {\
-        zox_span_index_of(it->system, &zox_span_system, &zox_span_index), (uint) it->count, zox_span_now() }
+        zox_span_index_of(it->system, &zox_span_system, &zox_span_index), (uint) it->count, zox_span_now(),\
+        __atomic_load_n(&zox_gpu_draws, __ATOMIC_RELAXED), __atomic_load_n(&zox_gpu_draw_indices, __ATOMIC_RELAXED) }
 
 #define zox_sys_on_end(T)\
     (void) process_count

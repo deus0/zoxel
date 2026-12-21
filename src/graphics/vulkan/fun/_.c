@@ -4,6 +4,7 @@
 #include "slabs.c"
 #include "garbage.c"
 #include "ring.c"
+#include "timestamps.c"
 #include "target.c"
 #include "frame.c"
 #include "read.c"

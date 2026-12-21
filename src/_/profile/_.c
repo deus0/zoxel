@@ -4,6 +4,7 @@
 //  - dat/phases.c: its phases, wrapped round the pipeline's
 //  - fun/system_times.c: flecs' own times (systems, merges, observers, tables)
 //  - fun/gpu_wait.c: the cpu's waits on the gpu, by where
+//  - fun/export.c: its raw data, every frame and system, streamed to a folder (bsh/tools/profile_summary.sh)
 //  - fun/report.c: --profile's frames, phases and their reports
 //  - sys/frame_begin.c: the frame's start (tests and --profile turn it on)
 #include "mcr/spans.c"
@@ -11,6 +12,7 @@
 #include "dat/phases.c"
 #include "fun/system_times.c"
 #include "fun/gpu_wait.c"
+#include "fun/export.c"
 #include "fun/report.c"
 #include "sys/frame_begin.c"
 

@@ -14,8 +14,10 @@
 //    its layer and parent, the mouse's lock, in XR the right hand's selection and its ray's canvas, then each game
 //    ray's block or character (target: each hand's, the head's while it's cast, control_rays.c)
 //  - near <block, kind or name> [radius]: the closest blocks or characters (door, bed, villager, slime, quest giver, a
-//    name or entity number), each's yaw from the body's facing, heading (the head's room: head heading pitch), pitch,
-//    distance | goto <the same> [radius]: the character walks itself to the nearest (control_goto.c) | goto off
+//    name or entity number; town: a town's middle, house: a home's), each's yaw from the body's facing, heading (the
+//    head's room: head heading pitch), pitch, distance | goto <the same> [radius]: the character walks itself to the
+//    nearest (control_goto.c) | goto off
+//  - profile <name>: the profiler started, its raw data into tst/profile/<name>/ | profile end | profile log: its report
 //  - its mouse and keyboard are the pipe's from then on (zox_mouse_fake, zox_keyboard_fake)
 //  - a dev tool, not a player's: none of these are terminal commands (doc/howto/remote_playtest.md)
 zox_tag(ControlPipe);
@@ -359,15 +361,25 @@ static void control_run(ecs* world, entity e, char* line) {
             control_reply("head yaw pitch [roll]");
         }
     } else if (!strcmp(verb, "profile")) {
+        // profile <name>: the profiler started, its raw data streamed to tst/profile/<name>/ (profile/fun/export.c);
+        //  profile end: stopped, its files closed (bsh/tools/profile_summary.sh sums them up); profile log: its report
         if (!strcmp(rest, "log")) {
             zox_tst_profile_log(world, "quest");
         } else if (!strncmp(rest, "match ", 6)) {
             zox_tst_profile_log_matching(world, "quest", rest + 6);
+        } else if (!strcmp(rest, "end")) {
+            zox_profile_export_end(world);
         } else {
             zox_profile_spikes = 1;
             zox_profile_spike_ms = 100000;
             zox_set_enabled(zox_tst_system, 1);
             zox_set_enabled(zox_profile_frame_begin_system, 1);
+            char file[96];
+            snprintf(file, sizeof(file), "profile/%s/frames.csv", rest[0] ? rest : "run");
+            char folder[512];
+            snprintf(folder, sizeof(folder), "%s", zox_tst_path(file));     // its folders made
+            *strrchr(folder, '/') = 0;
+            zox_profile_export_begin(folder);
         }
     } else if (!strcmp(verb, "hands")) {
         control_xr_hands(world);

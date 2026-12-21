@@ -10,6 +10,57 @@ names what's slow. Profile first, read the slow systems' code second, git histor
     bash bsh/tool.sh profile --bin bin/perf_vk/perf_vk.bin --tst perf_terrain --stress --far 8 --vertical 3 \
         --gpu_meshing --novsync                                # terrain alone: load, idle, screenshot, stream
 
+## A run, recorded: raw files and a summary
+
+The engine writes raw data and a tool sums it up (doc/design/tools.md): a new question is a new tool, not an engine
+change. Any running game with its control pipe (`--control`, src/debug/ins/control.c) records on two lines:
+
+    profile <name>      # starts: frames.csv, systems.csv into tst/profile/<name> (the Quest's: files/tst/profile)
+    profile end         # closes them, writes names.csv
+
+- frames.csv, a row a frame: wall ms, systems, merges, observers, the gpu's ms (Vulkan timestamp queries round each
+  submit, read when its fence is done), flecs' commands (adds, removes, sets, deletes) and tables made, the process's
+  cpu ms over every thread, its memory (MB), entities alive, draws and indices drawn, and the cpu's waits on the gpu
+  (fences, idles, readbacks: ms, and where its longest was)
+  , the time no system ran (before its first and after its last; its largest gap between two and the system before
+  it: flecs' syncs or a thread the os held), and flecs' own frame (its whole progress), syncs and rematching (flecs adds a frame's time as the next
+  begins: a row's are the frame before's, the summary pairs them)
+- systems.csv, a row a system a frame it ran: its start and end (us), ms (longest thread), cpu ms (every thread),
+  runs, rows, draws and indices (the gpu draws recorded inside its span: a camera's render system running others
+  counts theirs too); names.csv: each system's id, name and whether it's multi threaded
+- the summary: `bash bsh/tools/profile_summary.sh tst/profile/<name> [frames shown, 10]` (bsh/tools/profile.c,
+  built when it changes; bash and C only, no python or awk) writes summary.txt beside them: fps, the lowest low first (the
+  slowest frame as fps: the hitch a player feels, a 1% low averages it away), median, 1% low; the average frame split; cores busy, memory, entities, draws and triangles; the gpu's average, median and
+  1% high, gpu or cpu bound; the systems by average (their worst, cpu, frames run); the drawing systems by
+  indices (what the gpu's time goes on); then the slowest frames whole,
+  each system's start, length, ms, cpu, runs and rows, as a timeline, and its waits on the gpu
+- record what a player does: a teleport (`goto`) inside the recording is the script's own frame (the control pipe's,
+  hundreds of ms), its lowest low; tst/vr/perf_walk.txt walks and looks round a town instead
+- control's `goto town|house <reach>` walks there (the Town's or Home's middle), `wait <frames>`: a script walks a
+  route and records only its part, the walk to its start left out
+
+On the Quest (a release `--tests` build installed: `bash bsh/android/build.sh zoxel --release --signed --tests
+--install`), a play script drives it, its battery checked and the headset muted (quest.sh):
+
+    zox_quest_pkg=org.zoxel.xr bash bsh/vr/quest.sh play tst/vr/perf.txt
+
+`tst/vr/perf.txt` walks to the town's middle, records `town_to_house` walking to a house, and ends; no screenshots
+while recording. quest.sh pulls the files to tst/vr/profile/<name>/ and prints the summary; the app's log is
+tst/vr/play.log. On the PC the same lines go through `bash bsh/tool.sh play` (bsh/tools/play.sh).
+
+Comparing two runs: both must do the same work. A run where no body was combined against one where several were
+isn't a fix's measure (2026-12-21: 29 to 75 fps 1% low, mostly the combines missing); check the systems that ran.
+
+### Timing a change inside a system
+
+- A system's span shows it's slow; for which step, add `zox_profile_part` (below) or a temporary `get_time_ms()` log
+  round the steps, removed before committing.
+- A speedup that should change nothing: hash its output before and after (a body's voxels and bones, its octrees
+  read into a grid with `octree_fill_grid`) on a fixed seed (`zox_tst_seed=666`), and compare the hashes too.
+- valgrind (callgrind) can't run on the desktop: the system's libraries use AVX-512, which it doesn't decode.
+
+## The engine's report
+
 The game's own Vulkan dev build (built if missing, `--build` rebuilds), offscreen on the GPU: no display needed, it
 names the GPU it ran on first (`vulkan device [... RADV ...]`; lavapipe there means a sandboxed shell hid /dev/dri,
 run it outside; doc/howto/tests.md, Software or the GPU). It prints each phase's report as the game logged it

@@ -21,6 +21,7 @@ byte vulkan_create_frames() {
     {
         return 0;
     }
+    vulkan_create_timestamps();
     const VkSemaphoreCreateInfo semaphore = { .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
     const VkFenceCreateInfo fence = { .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO, .flags = VK_FENCE_CREATE_SIGNALED_BIT };
     for (int i = 0; i < vk_frames_max; i++) {
@@ -104,6 +105,7 @@ byte vulkan_frame_begin() {
     }
     if (!vk_submitted) {
         vulkan_frame_wait();
+        vulkan_timestamps_read(vk_frame, vk_submits_max);   // this frame in flight's last use, its fences waited
         if (!vulkan_acquire()) {
             return 0;
         }
@@ -115,6 +117,7 @@ byte vulkan_frame_begin() {
         .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
     };
     vkBeginCommandBuffer(commands, &begin);
+    vulkan_timestamp_begin(commands, vk_submit_slot());
     vk_fbo_bound = 0;
     vk_target_texture = 0;
     vk_target_external = 0;
@@ -135,6 +138,7 @@ byte vulkan_frame_begin() {
 VkFence vulkan_submit(byte last) {
     const uint slot = vk_submit_slot();
     const VkCommandBuffer buffers[2] = { vk_uploads[slot], vk_commands[slot] };
+    vulkan_timestamp_end(buffers[1], slot);
     vkEndCommandBuffer(buffers[1]);
     if (vk_uploading) {
         vkEndCommandBuffer(buffers[0]);
@@ -277,5 +281,6 @@ void vulkan_dispose_frames() {
     for (int i = 0; i < vk_frames_max * vk_submits_max; i++) {
         vkDestroyFence(vk_device, vk_fences[i], NULL);
     }
+    vulkan_dispose_timestamps();
     vkDestroyCommandPool(vk_device, vk_pool, NULL);
 }

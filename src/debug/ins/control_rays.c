@@ -156,6 +156,26 @@ static void control_near_characters(ecs* world, entity player, float3 eyes, cons
     zox_each_end();
 }
 
+// the places within reach: "town" a town's middle, "house" or "home" a home's (at the eyes' height: goto walks flat)
+static void control_near_places(ecs* world, float3 eyes, const char* word, float reach, float scale, control_found* found, int* count) {
+    const byte town = !strcmp(word, "town"), home = !strcmp(word, "house") || !strcmp(word, "home");
+    if (!town && !home) {
+        return;
+    }
+    zox_each_begin(BlockPosition2);
+        if (town ? !zox_has(e, Town) : !zox_has(e, Home)) {
+            continue;
+        }
+        const int2 p = zox_getv(e, BlockPosition2);
+        const float3 at = { (p.x + 0.5f) * scale, eyes.y, (p.y + 0.5f) * scale };
+        if (float3_distance(eyes, at) <= reach) {
+            char label[80];
+            snprintf(label, sizeof(label), "%s [%i %i]", town ? "town" : "home", p.x, p.y);
+            control_near_add(found, count, eyes, at, 0, label);
+        }
+    zox_each_end();
+}
+
 static int control_found_closer(const void* a, const void* b) {
     const float d = ((const control_found*) a)->distance - ((const control_found*) b)->distance;
     return d < 0 ? -1 : d > 0;
@@ -183,6 +203,7 @@ static int control_find(ecs* world, entity player, const char* rest, control_fou
     int count = 0;
     control_near_blocks(world, local_terrain, *eyes, word, *radius, found, &count);
     control_near_characters(world, player, *eyes, word, *radius * zox_getv(local_terrain, BlockScale), found, &count);
+    control_near_places(world, *eyes, word, *radius * zox_getv(local_terrain, BlockScale), zox_getv(local_terrain, BlockScale), found, &count);
     qsort(found, count, sizeof(*found), control_found_closer);
     return count;
 }

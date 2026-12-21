@@ -5,7 +5,9 @@
 #   bash bsh/vr/quest.sh play f.txt  each line of f.txt a control command or 'wait N', a screenshot after each; the app
 #                                      launched silent (debug.zoxel.mute: --mute), in its newest save or a new game
 #                                      (debug.zoxel.autostart continue: --continue)
-#                                      (tst/vr/play_N.png); always ends asleep, even if stopped
+#                                      (tst/vr/play_N.png); always ends asleep, even if stopped; its log tst/vr/play.log
+#                                      - profile <name> ... profile end profile part of it (no shot after them): its
+#                                        raw data copied to tst/vr/profile/<name>/, summed up (tst/vr/perf.txt)
 #   bash bsh/vr/quest.sh orient        which way up the view's drawn: red and blue cubes (control's cubes) shot with post
 #                                      processing on then off, red above blue in each eye or it fails (a flip, a new headset)
 #   bash bsh/vr/quest.sh sleep         back to normal: the sensor its own again, the app stopped, the test props cleared
@@ -96,23 +98,47 @@ multiview() {
 
 # a scripted play: each line of a file a control command (or "wait N"), a screenshot after each (tst/vr/play_N.png)
 play() {
-    local file=$1 n=0
+    local file=$1 n=0 profiling=0
     mkdir -p "$out" || return
     adb shell setprop debug.zoxel.control /data/user/0/$pkg/files/control || return
     adb shell setprop debug.zoxel.mute 1 || return     # the app silent (--mute), not only the headset's volume
     adb shell setprop debug.zoxel.autostart continue || return    # no menus: the newest save, else a new game
     adb shell am force-stop $pkg || return
+    adb logcat -c
     adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 > /dev/null || return
-    sleep 70
+    sleep 3
+    adb logcat --pid="$(adb shell pidof $pkg)" > "$out/play.log" 2>&1 &
+    local logcat=$!
+    sleep 67
     while IFS= read -r -u 3 line || [[ -n $line ]]; do
         [[ -z $line || $line == \#* ]] && continue
-        if [[ $line == wait\ * ]]; then sleep "${line#wait }" || return; continue; fi
-        control "$line" || return
+        if [[ $line == wait\ * ]]; then sleep "${line#wait }" || break; continue; fi
+        control "$line" || break
         sleep 3
+        # no shots while profiling: a screencap's own cost isn't the game's
+        [[ $line == profile\ end ]] && profiling=0 && continue
+        [[ $line == profile* ]] && profiling=1 && continue
+        [[ $profiling == 1 ]] && continue
         n=$((n + 1))
-        adb exec-out screencap -p > "$out/play_$n.png" || return
+        adb exec-out screencap -p > "$out/play_$n.png" || break
         echo "play_$n: $line"
     done 3< "$file"
+    kill $logcat 2> /dev/null
+    profile_summary
+}
+
+# the profiles a play made (profile <name> ... profile end: the app's files/tst/profile/<name>/, its raw data),
+#  copied into tst/vr/profile/ and summed up (bsh/tools/profile_summary.sh: each one's summary.txt)
+profile_summary() {
+    local names
+    names=$(adb shell "run-as $pkg ls files/tst/profile" 2> /dev/null) || return 0
+    for name in $names; do
+        mkdir -p "$out/profile/$name"
+        for file in frames.csv systems.csv names.csv; do
+            adb exec-out "run-as $pkg cat files/tst/profile/$name/$file" > "$out/profile/$name/$file"
+        done
+        bash bsh/tools/profile_summary.sh "$out/profile/$name"
+    done
 }
 
 # the middle (mean row) of a colour's pixels in an eye (left 0, right 1) of a shot, -1 if none: a stray pixel
