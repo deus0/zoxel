@@ -301,3 +301,11 @@ headset. On the Quest no villagers were met in town, none on the map, and it rea
 sets its settings' defaults (graphics, lod, comfort) where the player can see and change them, nothing else; it
 never changes how a game system behaves. The world's content is the same on every platform; if a headset can't keep
 up, that's a setting the player picks (Npc Spawn), or a performance fix, not a quiet platform override.
+
+## A test waiting on a component that means something else now, 2026-12-21
+
+block_vox_hits waited for a bed's MeshVertices as its "meshed" signal. Once vox lods filled off the frame
+(model_grids goal 2) MeshVertices was set at fill, a frame or more before the mesh existed, so the rays were cast at
+frame 1 instead of frame 296 and hit a slime still standing on the bed. Wait on the state the check needs (a drawn
+mesh: MeshRenderCount) not on one that used to arrive at the same time. A fixture that places things also keeps the
+game's spawns out of its chunk (CharactersSpawned) so nothing else stands in the way.
