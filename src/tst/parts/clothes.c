@@ -6,8 +6,8 @@
 //  - none have a bone of their own; their MaskOctree includes the hollow inside and guides fitting without weighting air
 //  - the shirt never follows a forearm or hand; its torso and sleeves use the body volumes they enclose
 //  - logs the body from the front and the side, and a slice through each piece from above: S shirt, P shorts, B shoes, o skin
-//  - clothes_res6: the same at Block Res 6, where the shorts followed the arms
-//  - run: bash bsh/tst.sh clothes (clothes_res6)
+//  - at every Block Res from 4 (bodies a voxel thick, the least clothes fit) to the max, a run each (zox_tst_set_sweep)
+//  - run: bash bsh/tst.sh clothes
 
 // slots holding a part, under (and with) a slot, over anchored ones (clothes) apart
 static inline int zox_tst_clothes_part_slots(ecs* world, entity slot, int* over) {
@@ -266,17 +266,9 @@ void zox_tst_clothes_check(ecs* world) {
     }
 }
 
-// clothes_res6: the same at Block Res 6 (its bodies a depth finer, where the shorts followed the arms)
-void zox_tst_clothes_res6_setup() {
-    zox_tst_level_setup();
-    block_depth = block_depth_limits.y - 1;
-}
-
 void zox_tsts_clothes(ecs* world) {
-    zox_tst_add("clothes", zox_tst_clothes_ready, zox_tst_clothes_check, 120);
+    zox_tst_add("clothes", zox_tst_clothes_ready, zox_tst_clothes_check, 160);
     zox_tst_set_game("clothes");
     zox_tst_set_setup("clothes", zox_tst_level_setup, 0);
-    zox_tst_add("clothes_res6", zox_tst_clothes_ready, zox_tst_clothes_check, 160);
-    zox_tst_set_game("clothes_res6");
-    zox_tst_set_setup("clothes_res6", zox_tst_clothes_res6_setup, 0);
+    zox_tst_set_sweep("clothes", "--block-res", 4, block_depth_limits.y);
 }
