@@ -253,7 +253,7 @@ void spawn_realm_swords(ecs* world, entity realm, lint seed) {
     }
 }
 
-// The head item is registered on the previous realm step with the body parts.
+// made from the head item, so after the body parts (GenerateBodies)
 static void spawn_realm_chicken_head(ecs* world, entity realm) {
     const entity head_item = child_named(world, realm, zox_id(Head), "head");
     const entity head = head_item ? zox_get_link(world, head_item, ModelLink) : 0;
@@ -267,22 +267,16 @@ static void spawn_realm_chicken_head(ecs* world, entity realm) {
         "chicken head", zox_slot_hat, blueprint);
 }
 
-// NOTE: Spawns Gear from different vox files
+// a realm's gear: hats from vox files, clothes, plate and swords by graphs
 void equips_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
-        if (state->value == zox_generate_realm_equips) {
-            spawn_realm_chicken_head(world, e);
-            continue;
-        }
-        if (state->value != zox_generate_realm_items) {
-            continue;
-        }
+        zox_sys_o(GenerateCounter, counter);
+        generate_step_end(world, e, zox_id(GenerateGear), counter);
         {
             entity hatty = spawn_realm_model_item_filename(
                 world,
@@ -334,6 +328,31 @@ void equips_realm_spawn_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(equips_realm_spawn_system);
+
+// a realm starts generating (core Generating): its gear is work to do
+void realm_gear_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateGear));
+}
+
+// a realm's gear made from its body parts: the chicken head, a head's model with a chicken's
+void part_gear_realm_spawn_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_out(GenerateCounter);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_o(GenerateCounter, counter);
+        generate_step_end(world, e, zox_id(GeneratePartGear), counter);
+        spawn_realm_chicken_head(world, e);
+    }
+    zox_sys_on_end();
+} zoxd_system(part_gear_realm_spawn_system);
+
+// a realm starts generating (core Generating): its body parts' gear is work to do
+void realm_part_gear_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GeneratePartGear));
+}
 
 // each villager's outfit comes from its own seed, independently of spawn order and the global random stream
 static inline void zoxel_town_outfit(lint seed, byte* shirt, byte* shorts) {

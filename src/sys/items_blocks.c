@@ -20,15 +20,13 @@ void items_realm_spawn_system(iter* it) {
     byte dbg_log = 0;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     zox_sys_in(BlockLinks);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_i(BlockLinks, blocks);
-        if (state->value != zox_generate_realm_items) {
-            continue;
-        }
+        generate_step_end(world, e, zox_id(GenerateBlockItems), counter);
         if (!blocks->length) {
             zox_loge("No blocks to spawn items from")
             continue;
@@ -75,3 +73,8 @@ void items_realm_spawn_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(items_realm_spawn_system);
+
+// a realm starts generating (core Generating): its blocks' items are work to do
+void realm_block_items_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateBlockItems));
+}

@@ -38,17 +38,15 @@ void character3_realm_spawn_system(iter* it) {
     // uint inner_seed_shift = 33;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     zox_sys_in(Seed);
     zox_sys_out(CharactersChanceMax);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_i(Seed, seed);
         zox_sys_o(CharactersChanceMax, chance);
-        if (state->value != zox_generate_realm_characters) {
-            continue;
-        }
+        generate_step_end(world, e, zox_id(GenerateCharacters), counter);
         uint character_seed = seed->value + seed_shift;
         byte chance_max = 0;
         entity prefab_character = prefab_character3_npc;
@@ -255,3 +253,8 @@ void character3_realm_spawn_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(character3_realm_spawn_system);
+
+// a realm starts generating (core Generating): its characters are work to do
+void realm_characters_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateCharacters));
+}

@@ -5,17 +5,13 @@ void blocks_realm_spawn_system(iter* it) {
     byte dbg_log = 0;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     zox_sys_in(Seed);
-    // zox_sys_out(BlocksDirty);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_i(Seed, seed);
-        // zox_sys_o(BlocksDirty, dirty);
-        if (state->value != zox_generate_realm_blocks) {
-            continue;
-        }
+        generate_step_end(world, e, zox_id(GenerateBlocks), counter);
         // each block's seed its own, from the realm's and its role (seed_of, doc/engine/seeds.md): one added or
         //  moved changes no other's
         const lint s = seed->value;
@@ -58,3 +54,8 @@ void blocks_realm_spawn_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(blocks_realm_spawn_system);
+
+// a realm starts generating (core Generating): its own blocks are work to do
+void realm_blocks_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateBlocks));
+}

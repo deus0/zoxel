@@ -1,4 +1,4 @@
-// zoxel's realms' suns: one, spawned in the realm's solar generation step, its old one gone (a realm generated
+// zoxel's realms' suns: one, spawned as the realm generates (GenerateSuns), its old one gone (a realm generated
 //  again); later its planets and their orbits (doc/features/day_night.md)
 
 // a realm's sunset colour, from its seed (as its biomes' colours are): most warm, some alien
@@ -15,15 +15,13 @@ void solar_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     zox_sys_in(Seed);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_i(Seed, seed);
-        if (state->value != zox_generate_realm_solar) {
-            continue;
-        }
+        generate_step_end(world, e, zox_id(GenerateSuns), counter);
         entity old[solar_suns_max];
         const uint count = zox_get_children_by_id(world, e, old, solar_suns_max, zox_id(Sun));
         for (uint j = 0; j < count; j++) {
@@ -33,3 +31,8 @@ void solar_realm_spawn_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(solar_realm_spawn_system);
+
+// a realm starts generating (core Generating): its suns are work to do
+void realm_suns_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateSuns));
+}

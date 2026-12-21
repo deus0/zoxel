@@ -14,13 +14,11 @@ void dialogue_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
-        if (state->value != zox_generate_realm_dialoguetrees) {
-            continue;
-        }
+        zox_sys_o(GenerateCounter, counter);
+        generate_step_end(world, e, zox_id(GenerateDialogues), counter);
         spawn_quest_dialogues(world, e);
         {
             byte texts_count = 2;
@@ -143,3 +141,8 @@ void dialogue_realm_spawn_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(dialogue_realm_spawn_system);
+
+// a realm starts generating (core Generating): its dialogues are work to do
+void realm_dialogues_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateDialogues));
+}

@@ -66,13 +66,11 @@ void quests_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(GenerateRealm);
+    zox_sys_out(GenerateCounter);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(GenerateRealm, state);
-        if (state->value != zox_generate_realm_quests) {
-            continue;
-        }
+        zox_sys_o(GenerateCounter, counter);
+        generate_step_end(world, e, zox_id(GenerateQuests), counter);
         // the starting quest: find a town, talk to a villager there, 3 cookies (quests_found_town)
         const entity find = spawn_realm_quest(world, prefab_quest, e, "find a town", "discord");
         zox_add(find, FindQuest);
@@ -96,3 +94,8 @@ void quests_realm_spawn_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(quests_realm_spawn_system);
+
+// a realm starts generating (core Generating): its quests are work to do
+void realm_quests_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateQuests));
+}
