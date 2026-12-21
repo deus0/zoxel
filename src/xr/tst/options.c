@@ -55,6 +55,24 @@ static inline byte zox_tst_xr_options_text_matches(ecs* world, entity slider, en
     return is_zext((TextData*) zox_get(text, TextData), label);
 }
 
+// where the window sits off the eyes (the view's camera): its middle's height, its size, as a share of the eye's view
+static inline void zox_tst_xr_options_pose_log(ecs* world, entity canvas) {
+    const entity menu = zox_get_child_by_id(world, canvas, zox_id(MenuOptions));
+    if (!zox_valid(menu) || !zox_valid(xr_camera)) {
+        return;
+    }
+    const float3 local = float4_rotate_float3(quaternion_inverse(zox_getv(xr_camera, Rotation3D)),
+        float3_sub(zox_getv(menu, Position3D), zox_getv(xr_camera, Position3D)));
+    const entity target = zox_get_link(world, menu, FollowTargetLink);
+    const float3 target_local = zox_valid(target) ? float4_rotate_float3(quaternion_inverse(zox_getv(xr_camera, Rotation3D)),
+        float3_sub(zox_getv(target, Position3D), zox_getv(xr_camera, Position3D))) : float3_zero;
+    const int2 size = zox_getv(menu, LayoutSize);
+    zox_log("[tst] xr_options: window off the eyes [%.3f %.3f %.3f] height [%.3f] pixels [%ix%i] offset y [%.3f], its "
+        "follow target [%lu] off the eyes [%.3f %.3f %.3f] (xr camera [%lu]) alignment [%i]", local.x, local.y, local.z,
+        zox_getv(menu, Scale1), size.x, size.y, zox_getv(menu, FollowOffset).y, target, target_local.x, target_local.y,
+        target_local.z, xr_camera, zox_has(menu, MeshAlignment) ? zox_getv(menu, MeshAlignment) : -1);
+}
+
 // the shown tab in the selection's window (its active TabButton's ChildIndex), -1 if none
 static inline int zox_tst_xr_options_shown_tab(ecs* world, entity canvas) {
     const entity menu = zox_get_child_by_id(world, canvas, zox_id(MenuOptions));
@@ -134,6 +152,7 @@ byte zox_tst_xr_options_ready(ecs* world) {
                 zox_tst_xr_options_setting = zox_get_link(world, target, SettingLink);
                 zox_tst_xr_options_before = zox_tst_xr_options_value(world, zox_tst_xr_options_setting);
                 snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("xr_options.bmp"));
+                zox_tst_xr_options_pose_log(world, canvas);
                 zox_tst_xr_options_next();
                 return 0;
             }

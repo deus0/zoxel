@@ -87,7 +87,8 @@ void device_mode_ui_system(iter* it) {
         const entity taskbar = zox_get_child_by_id(world, canvas, zox_id(Taskbar));
         if (zox_valid(taskbar)) {
             const entity body = zox_get_child_by_id(world, taskbar, zox_id(WindowBody));
-            const byte hints = new->value == zox_device_mode_gamepad;
+            // a gamepad's, not XR's rays (its controllers a gamepad, the navigator off: they point, no bumpers to show)
+            const byte hints = new->value == zox_device_mode_gamepad && (!zox_xr_active || player_navigates_uis(world, e));
             if (zox_valid(body)) {
                 const entity frame = zox_get_child_by_id(world, body, zox_id(TaskbarWindowID));
                 if (zox_valid(frame)) {

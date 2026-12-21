@@ -39,12 +39,14 @@
 - the player's own uis (menus, their tooltips, the action bar) draw over the world, never hidden by a wall nearer
   than them (a small room); uis placed in the world (npc names, speech) hide behind walls
 - a ray on both picks the player's own ui (it's drawn over), never an npc's name or marker nearer than it
-- talking: the dialogue sits fixed over the npc's head, facing the player, not ahead of the view (following the head it
+- talking: the dialogue sits fixed over the npc's head, as small as a menu (35-40% of an eye's width at most), facing the player, not ahead of the view (following the head it
   orbited, its buttons hard to point at); the npc's name label and marker rise over it while it's open, back down
   after; the rays stay the input, the navigator stays as it was
-- the action bar: small and close, just under the view (a third of a metre ahead), following the head
-- the stat bars (health, mana, energy, as the 2D ones): a small pane over the right wrist, following its bone, facing
-  the view; with no right wrist (the arm removed: parts) at the view's top left, following the head
+- the action bar: small and close, 35-40 degrees under the view's middle (a third of a metre ahead; at 22 it sat too
+  high: Quest play test 2026-12-21), following the head
+- the stat bars (health, mana, energy, as the 2D ones): a small pane over the left wrist (the right hand points and
+  uses), following its bone, facing the view; with no left wrist (the arm removed: parts) at the view's top left,
+  following the head
 - the FPS setting's display (debugging on the headset): small, at the view's top right half a metre ahead, following
   the head, toggled as on desktop (the setting, z)
 - the selected action: a hand's ray on an action bar slot, its trigger selects it (the trigger on the bar clicks it,

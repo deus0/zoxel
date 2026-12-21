@@ -16,8 +16,8 @@ static float zox_tst_xr_ghost_seen(ecs* world) {
 }
 
 // the right hand's upper arm taken off (its hand's slot's grandparent: its forearm and hand go with it), the body rebuilt
-static byte zox_tst_xr_ghost_remove_arm(ecs* world, entity character) {
-    const entity shoulder = xr_hands_shoulder(world, get_skeleton(world, character), xr_hand_right);
+static byte zox_tst_xr_ghost_remove_arm(ecs* world, entity character, byte hand) {
+    const entity shoulder = xr_hands_shoulder(world, get_skeleton(world, character), hand);
     ik_arm arm;
     if (!zox_valid(shoulder) || !ik_arm_find(world, shoulder, &arm)) {
         return 0;
@@ -68,7 +68,7 @@ byte zox_tst_xr_ghost_hand_ready(ecs* world) {
         zox_tst_xr_ghost_alpha[way] = zox_tst_xr_ghost_seen(world);
         zox_tst_xr_ghost_off[way] = zox_valid(device) ?
             float3_distance(zox_getv(xr_ghosts[xr_hand_right][0], Position3D), zox_getv(device, Position3D)) : 99;
-        if (way == 1 && !zox_tst_xr_ghost_remove_arm(world, character)) {
+        if (way == 1 && !zox_tst_xr_ghost_remove_arm(world, character, xr_hand_right)) {
             zox_tst_check(0, "the body has no right bicep to remove");
             return 1;
         }

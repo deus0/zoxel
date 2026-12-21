@@ -230,8 +230,10 @@ entity spawn_taskbar(
 {
     entity prefab_frame = prefab_frame_selectable;
     const entity player = zox_get_link(world, canvas, PlayerLink);
-    const byte hints = zox_valid(player) && zox_getv(player, DeviceMode) == zox_device_mode_gamepad;
     const byte navigating = player_navigates_uis(world, player);
+    // the bumpers' hints, a gamepad's: not XR's rays (its controllers a gamepad, the navigator off)
+    const byte hints = zox_valid(player) && zox_getv(player, DeviceMode) == zox_device_mode_gamepad &&
+        (!zox_xr_active || navigating);
     const byte taskbar_count = taskbar_shown_count(world, navigating);
     const int margin_y = 6 * ui_scale;
     byte2 padding = byte2_single(4 * ui_scale);

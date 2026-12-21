@@ -1,12 +1,12 @@
-// XR stat bars over the right wrist (doc/design/vr.md Huds): the player's stat bars pane (StatBars, a 3D window) on
-//  the body's right wrist, its hand bone's joint, lifted off it, facing the eyes as
-//  a billboard (ElementBillboard: the view's turn without its roll); with no right wrist (no body, the
+// XR stat bars over the left wrist (the right hand points and uses) (doc/design/vr.md Huds): the player's stat bars pane (StatBars, a 3D window) on
+//  the body's left wrist, its hand bone's joint, lifted off it, facing the eyes as
+//  a billboard (ElementBillboard: the view's turn without its roll); with no left wrist (no body, the
 //  arm removed) it follows the head at the view's top left as it spawned (statbars3_offset)
 #define xr_wrist_lift 0.05f     // metres over the wrist, the pane's middle
 
-// the right wrist in the world, its hand bone's joint (bones sit at joints): 0 without one
+// the left wrist in the world, its hand bone's joint (bones sit at joints): 0 without one
 static byte xr_wrist_at(ecs* world, float3* wrist) {
-    const entity bone = zox_valid(xr_body_character(world)) ? xr_hands_bone(world, xr_hand_right) : 0;
+    const entity bone = zox_valid(xr_body_character(world)) ? xr_hands_bone(world, xr_hand_left) : 0;
     if (!zox_valid(bone) || !zox_has(bone, HandBone)) {
         return 0;
     }
@@ -36,7 +36,7 @@ void xr_wrist_stats_system(iter* it) {
         }
         if (zox_is_linked_any(world, e, FollowTargetLink)) {
             zox_unlink_all(world, e, FollowTargetLink);
-            zox_add(e, RayThrough);     // in the hand's ray's way (to the action bar)
+            zox_add(e, RayThrough);     // in a hand's ray's way (to the action bar)
         }
         const float lift = xr_wrist_lift * xr_body_scale(world, xr_body_character(world));
         zox_setv(e, Position3D, float3_add(wrist, (float3) { 0, lift, 0 }));

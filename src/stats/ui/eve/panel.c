@@ -3,8 +3,9 @@ const float statbars_hide_time = 5;
 // the panel: its bars stacked, a gap between, a padding round them (a fitting list: hidden bars' gaps close)
 #define statbars_bar_padding ((int) (6 * ui_scale))
 #define statbars_panel_padding_y ((int) (4 * ui_scale))
-// 3D huds: a small pane, on the right wrist (xr's fun/wrist.c) or at the view's top left
-float statbars3_height = 0.05f;                     // metres tall
+// 3D huds: a small pane, on the left wrist (xr's fun/wrist.c) or at the view's top left
+//  - its height with every bar shown: a hidden bar's row closes, the pane shrinking with it (list_grow)
+float statbars3_height = 0.025f;                    // metres tall (0.05 was large on the wrist, Quest 2026-12-21)
 float3 statbars3_offset = { -0.14f, 0.1f, -0.5f };  // metres from the head, as the fps display's top right
 
 entity spawn_stats_panel(
@@ -148,7 +149,7 @@ entity spawn_stats_panel(
         // zox_set_parent(world, statbar, body);
         bar_position.y -= bar_size.y + bar_padding;
     }
-    // 3D: small, at the view's top left following the head; xr moves it onto the right wrist while there's one
+    // 3D: small, at the view's top left following the head; xr moves it onto the left wrist while there's one
     if (zox_huds3D) {
         zox_setv(e, FollowOffset, statbars3_offset);
         zox_setv(e, Scale1, statbars3_height);

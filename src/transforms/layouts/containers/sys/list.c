@@ -13,8 +13,13 @@ static inline int list_fit_height(ecs* world, const entity* children, uint count
 }
 
 // an element grown by delta in height, its anchored edge kept (Anchor y: 0 its bottom, 1 its top, else its middle)
+//  - a 3D one (a 3D window: Scale1 its height in metres) keeps its metres per pixel: kept, a wrist's stat pane with
+//      its full bars hidden (36 pixels of 136) drew four times as large, its parts stretched (Quest)
 static inline void list_grow(ecs* world, entity e, int delta) {
     LayoutSize* size = zox_getm(e, LayoutSize);
+    if (zox_has(e, Scale1) && zox_has(e, Position3D) && size->value.y > 0 && size->value.y + delta > 0) {
+        zox_setv(e, Scale1, zox_getv(e, Scale1) * (size->value.y + delta) / size->value.y);
+    }
     size->value.y += delta;
     zox_add(e, LayoutSizeDirty);
     const float anchor = zox_has(e, Anchor) ? zox_getv(e, Anchor).y : 0.5f;

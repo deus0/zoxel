@@ -4,6 +4,8 @@
 //  - its elements come in tree order (a parent before its children), nearly layer order already: an insertion sort
 //  - a hidden element (Invisible) hides its children too, i.e. a scrolled list's rows (texts set their own
 //      Invisible when respawned)
+//  - so does one shrunk away (LocalScale1 0: AutoHide, ui_shrink): meshes are baked at their layout size, scale
+//      unread, a full stat's hidden bar drew whole over its wrist pane's closed gap (Quest)
 //  - the player's own (its menus, their tooltips, the actionbar, loading: a canvas3 under its 2D canvas) draw over the
 //      world, never hidden by it; those placed in it (name labels, speech, popups) hide behind walls: xr's eye render
 //      draws them apart (canvas3_pass), the world's, then the depth cleared, then the player's (Quest: the home's
@@ -47,7 +49,8 @@ static inline int canvas3_gather(ecs* world, entity e, entity* elements, int cou
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
             const entity e2 = it.entities[i];
-            if (zox_has(e2, Invisible) && zox_getv(e2, Invisible)) {
+            const byte shrunk = zox_has(e2, LocalScale1) && zox_getv(e2, LocalScale1) <= 0;
+            if (shrunk || (zox_has(e2, Invisible) && zox_getv(e2, Invisible))) {
                 continue;
             }
             if (count < canvas3_elements_max && zox_has(e2, Element3) && zox_has(e2, Layer)) {
