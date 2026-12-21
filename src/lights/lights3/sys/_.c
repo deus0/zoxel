@@ -191,6 +191,25 @@ void zox_systems_lights3(ecs* world) {
         [none] !rendering.BuildMesh,
         [none] !core.BuildDisabled,
     );
+    // counts read before this frame's dispatches: a count seen the frame it was dispatched (a fence done at once,
+    //  as gl's on llvmpipe) saw that dispatch's MeshDirty not yet removed and took it for a newer grid (no remesh, its
+    //  chunk never loaded)
+    zox_system_1(
+        chunk_gpu_mesh_count_system,
+        zoxp_gpu_upload,
+        [in] rendering.MeshGPULink,
+        [in] rendering.ColorsGPULink,
+        [in] rendering.UvsGPULink,
+        [in] rendering.MeshCommandGPULink,
+        [in] rendering.MeshFaceRoom,
+        [out] rendering.MeshFence,
+        [out] rendering.MeshRenderCount,
+        [out] rendering.VaoGPULink,
+        [out] rendering.GridFaces,
+        [out] rendering.GridVoxels,
+        [out] rendering.GridLights,
+        [none] rendering.GpuMesh,
+    );
     zox_system_1(
         chunk_gpu_mesh_system,
         zoxp_gpu_upload,
@@ -208,22 +227,6 @@ void zox_systems_lights3(ecs* world) {
         [out] rendering.MeshFence,
         [none] rendering.GpuMesh,
         [none] rendering.MeshDirty,
-    );
-    zox_system_1(
-        chunk_gpu_mesh_count_system,
-        zoxp_gpu_upload,
-        [in] rendering.MeshGPULink,
-        [in] rendering.ColorsGPULink,
-        [in] rendering.UvsGPULink,
-        [in] rendering.MeshCommandGPULink,
-        [in] rendering.MeshFaceRoom,
-        [out] rendering.MeshFence,
-        [out] rendering.MeshRenderCount,
-        [out] rendering.VaoGPULink,
-        [out] rendering.GridFaces,
-        [out] rendering.GridVoxels,
-        [out] rendering.GridLights,
-        [none] rendering.GpuMesh,
     );
     // order 0, with the cpu chunks: before the outlined vox models (order 1, doc/features/outlines.md)
     zox_render3_system_parallel(
