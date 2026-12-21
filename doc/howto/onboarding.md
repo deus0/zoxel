@@ -274,7 +274,7 @@ The loop:
 6. Move the item to [done.md](../todo/done.md), then commit the task: its code, tests and docs in one commit.
 
 Before pushing, run `bash bsh/tst.sh lint_builds`. This also checks the `make run` timing flags and
-Flecs patch application. See [past build failures](mistakes.md).
+Flecs patch application. See [past build failures](mistakes.md#run-lint_builds-before-every-push-2026-12-21).
 
 ## 9. Git
 

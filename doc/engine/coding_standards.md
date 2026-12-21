@@ -29,7 +29,7 @@ See [module isolation](../patterns/modules.md) and [header generation](modules.m
 ### Build Tooling
 
 Keep build and maintenance generators in `bsh/devops`, test scripts in `bsh/tests` and tools in `bsh/tools`.
-Use Bash and the existing C toolchain. Discuss new dependencies before introducing them.
+Write project tooling in Bash or C only. Use the existing toolchain and discuss new dependencies before introducing them.
 
 ## Components
 

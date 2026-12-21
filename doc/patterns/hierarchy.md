@@ -39,3 +39,8 @@ A GPU handle can exist before its contents are ready and remain in use after its
 [Mesh creation](../../src/rendering/rendering3/pre/mesh.c) initializes `MeshRenderCount` to zero.
 [Upload](../../src/rendering/rendering3/sys/mesh_update.c) publishes the index count once the buffers
 are populated. On restoration, verify that the same meshes become drawable again.
+
+[Vulkan program disposal](../../src/graphics/vulkan/fun/programs.c) queues a program with the serial of
+the recording frame. Waiting only for previously submitted frames would miss commands already recorded
+in this one. The [disposal test](../../src/graphics/vulkan/tst/dispose.c) checks both halves of the
+contract. The program survives the request and disappears once the frame has finished.

@@ -66,7 +66,9 @@ other cores. In `075147388`, [biome linking](../../src/biomes/sys/_.c) became th
 and identify the actual writer, reader and [synchronization point](../patterns/systems.md).
 
 **Still present by design.** Entity creation, context-bound GPU calls and some shared resources use
-main-thread groups. Verify ordering with `pipeline_syncs` and exercise the real scene before changing it.
+main-thread groups. [Chunk culling](../../src/streaming/sys/_.c) joins an existing group after camera
+writes because its second query hides the dependency (`633766d01`). Verify ordering with `pipeline_syncs`
+and exercise the real scene before changing it.
 
 ## Byte states (`zoxc_state`)
 

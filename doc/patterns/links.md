@@ -1,29 +1,29 @@
 # Links
 
-A town looks up its beacon through `BeaconLink`. The beacon watches a character through the existing
-[`CharacterLink`](../../src/characters/com/_.c). Declare each relationship once in the module that owns
-its meaning. Put each link on the entity that needs to follow it.
+A link points one entity at another it doesn't own: a player at the beacon it's near. Links are non fragmenting
+tags (`zoxd_nf_link`): linking never moves an entity between tables, so link freely, one target each or many. The
+whole of it (unlink callbacks, many links, owned links) is in [engine/links.md](../engine/links.md).
 
 ```c
-// BeaconLink is registered in the components example.
-zox_set_link(world, town, BeaconLink, beacon);
-zox_set_link(world, beacon, CharacterLink, character);
-const entity watched = zox_get_link(world, beacon, CharacterLink);
+// src/beacons/com/_.c
+zox_tag(BeaconLink);        // a player -> the beacon it's near
+zox_tag(BeaconLinks);       // a beacon -> the players near it
+// in zox_components_beacons:
+    zoxd_nf_link(BeaconLink);       // one target: linking again replaces it
+    zoxd_nf_links(BeaconLinks);     // many targets, in no order
 ```
 
-Read after deferred commands have merged. A missing target returns zero. Check it before reading components.
-To clear the selection, call `zox_set_link(world, town, BeaconLink, 0)`. To replace it, set the new target
-directly. An unlink and a relink queued together can lose the replacement.
+```c
+zox_set_link(world, player, BeaconLink, beacon);            // link, the old target let go
+const entity beacon = zox_get_link(world, player, BeaconLink);  // 0 if none
+zox_set_link(world, player, BeaconLink, 0);                 // unlink
+```
 
-| Registration | When to use it |
-|---|---|
-| `zoxd_nf_link(T)` | One current target. Deleting it clears the link. |
-| `zoxd_nf_links(T)` | Several unordered targets. Use `zox_link` for each. |
-| `zoxd_nf_link_owned(T)` | The **source** must die when the target dies. |
+- a pointer at an entity is a link, never a raw `entity` field (`zoxc_entity`): a link is cleaned up when its target
+  is deleted, a field points at a dead entity
+- the link's on the entity that reads it: who asks "which beacon?" holds `BeaconLink`
+- a link that dies with its target: `zoxd_nf_link_owned`
+- avoid links in system queries: read them with `zox_get_link` in the loop
 
-These relationships avoid table moves. Read them inside the loop. A link creates no automatic reverse link.
-For lifetime ownership or ordered entries, see [hierarchies](hierarchy.md). For cleanup on replacement or
-deletion, see [unlink callbacks](../engine/links.md).
-
-See [ActiveMesh](../../src/rendering/com/_.c), [direct replacement in node startup](../../src/nodes/sys/start.c)
-and [links_api](../../src/_/flecs/tst/links.c).
+Real: [src/rendering/com/_.c](../../src/rendering/com/_.c) (`ActiveMesh`, a material's shown mesh),
+[src/_/flecs/tst/links.c](../../src/_/flecs/tst/links.c) (tst links_api: every claim here checked).

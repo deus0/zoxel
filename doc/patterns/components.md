@@ -31,9 +31,11 @@ zox_setv(beacon, GlowRange, 4.0f);
 const float radius = zox_getv(beacon, GlowRange);
 ```
 
-`zox_getv` assumes the component exists. For optional data, check the pointer returned by `zox_get`.
-Store results of calls with side effects in a local before passing them to a macro that may evaluate an
-argument twice. Wrap compound literals with commas in parentheses, as in [prefabs](prefabs.md).
+- PascalCase names for what the data is (`GlowRange`), not what uses it
+- reuse before adding: core's `Target`, `Count`, `Color`, `Position3D` with a tag for meaning
+- a type is a tag, a pointer at an entity is a link (never a raw `entity` field, [links.md](links.md)), no hashmaps
+  over entities
+- in queries from another module, name the module: `[in] beacons.GlowRange`
 
 See [town components](../../src/towns/com/_.c), [core values](../../src/_/com/_.c) and
 [component conventions](../engine/coding_standards.md#generic-components-and-tags).

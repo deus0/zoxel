@@ -18,15 +18,19 @@ Run these from the checkout. Pass files or directories to scope the command. The
 bash bsh/docs/check.sh doc/patterns
 bash bsh/docs/stats.sh --all doc/patterns
 bash bsh/docs/find.sh --headings 'process|graph' doc
+bash bsh/docs/find.sh --section '^## 9\. Git$' doc/howto/onboarding.md
 ```
 
 - `check.sh` checks local Markdown destinations, heading anchors, explicit HTML anchors and concrete
-  inline source paths under `src/`, `gam/`, `bsh/` and `res/`. It skips external URLs and fenced examples. Generated module and core headers may be absent before a build.
+  inline source paths under `src/`, `gam/`, `bsh/` and `res/`. It skips external URLs and fenced examples.
   Source links can use `:12` or `#L12` for a line. Any issue gives a nonzero exit status.
+  The generated headers `src/modules.h` and `src/_/_.h` can be absent in a clean checkout when referenced without a line or anchor.
 - `stats.sh` shows directory totals. `--all` adds individual documents. Estimated tokens are bytes
   divided by four, rounded up.
 - `find.sh` takes a case-insensitive ripgrep expression and prints paths, line numbers and excerpts.
-  `--headings` searches ATX heading lines. `--all` shows every match or issue in the search and checker.
+  `--headings` searches ATX heading lines. `--section` matches headings and prints the Markdown from each
+  matching heading through its subsections, stopping at the next heading of equal or higher level.
+  `--all` shows every match or issue in the search and checker.
 
 ## Screenshots
 

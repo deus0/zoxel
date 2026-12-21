@@ -12,19 +12,11 @@ case "${1:-}" in
     -h|--help) echo "Usage: bash bsh/docs/check.sh [--all] [markdown-file-or-directory ...]"; exit 0 ;;
 esac
 
-files=()
-for path in "${@:-doc}"; do
-    if [[ -d "$path" ]]; then
-        mapfile -d '' -O "${#files[@]}" -t files < <(find "$path" -name '*.md' -type f -print0 | sort -z)
-    elif [[ -f "$path" && "$path" == *.md ]]; then
-        files+=("$path")
-    else
-        printf 'Expected a Markdown file or directory: %s\n' "$path" >&2
-        exit 2
-    fi
-done
-if (( ! ${#files[@]} )); then
-    echo "No Markdown files found" >&2
-    exit 2
+source bsh/docs/files.sh
+source bsh/docs/check-links.sh
+for file in "${files[@]}"; do check_document "$file"; done
+if (( limit && errors > limit )); then
+    printf '... %d more issues (use --all)\n' "$((errors - limit))"
 fi
-awk -v limit="$limit" -v documents="${#files[@]}" -f bsh/docs/check.awk "${files[@]}"
+printf '%d documents, %d local references, %d issues\n' "${#files[@]}" "$checked" "$errors"
+(( ! errors ))

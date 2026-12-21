@@ -7,43 +7,33 @@ if [[ ${1:-} == --all ]]; then all=1; shift; fi
 case "${1:-}" in
     -h|--help) echo "Usage: bash bsh/docs/stats.sh [--all] [markdown-file-or-directory ...]"; exit 0 ;;
 esac
+source bsh/docs/files.sh
 
-files=()
-for path in "${@:-doc}"; do
-    if [[ -d "$path" ]]; then
-        mapfile -d '' -O "${#files[@]}" -t files < <(find "$path" -name '*.md' -type f -print0 | sort -z)
-    elif [[ -f "$path" && "$path" == *.md ]]; then
-        files+=("$path")
-    else
-        printf 'Expected a Markdown file or directory: %s\n' "$path" >&2
-        exit 2
-    fi
+row() {
+    printf '%7d %8d %9d %9d  %s\n' "$2" "$3" "$4" "$(( ($4 + 3) / 4 ))" "$1"
+}
+
+counts=$(LC_ALL=C wc -lwc -- "${files[@]}")
+declare -A sum_lines sum_words sum_bytes
+dirs=()
+total_lines=0 total_words=0 total_bytes=0
+printf '%7s %8s %9s %9s  %s\n' lines words bytes '~tokens' path
+for path in "${files[@]}"; do
+    read -r lines words bytes _ <<< "${counts%%$'\n'*}"
+    counts=${counts#*$'\n'}
+    if (( all || ${#files[@]} == 1 )); then row "$path" "$lines" "$words" "$bytes"; fi
+    dir=./
+    if [[ $path == */* ]]; then dir=${path%/*}/; fi
+    if (( ! all )) && [[ $dir =~ ^doc/[^/]+/ ]]; then dir=${BASH_REMATCH[0]}; fi
+    if [[ -z ${sum_bytes[$dir]:-} ]]; then dirs+=("$dir"); fi
+    sum_lines[$dir]=$(( ${sum_lines[$dir]:-0} + lines ))
+    sum_words[$dir]=$(( ${sum_words[$dir]:-0} + words ))
+    sum_bytes[$dir]=$(( ${sum_bytes[$dir]:-0} + bytes ))
+    total_lines=$((total_lines + lines))
+    total_words=$((total_words + words))
+    total_bytes=$((total_bytes + bytes))
 done
-if (( ! ${#files[@]} )); then echo "No Markdown files found" >&2; exit 2; fi
-
-LC_ALL=C wc -lwc -- "${files[@]}" | awk -v all="$all" -v count="${#files[@]}" '
-    function row(name, l, w, b) {
-        printf "%7d %8d %9d %9d  %s\n", l, w, b, int((b + 3) / 4), name
-    }
-    BEGIN { printf "%7s %8s %9s %9s  %s\n", "lines", "words", "bytes", "~tokens", "path" }
-    NR > count { next }
-    {
-        lines = $1; words = $2; bytes = $3
-        sub(/^[ \t]*[0-9]+[ \t]+[0-9]+[ \t]+[0-9]+ /, "")
-        if (all || count == 1) row($0, lines, words, bytes)
-        dir = $0
-        sub(/[^/]*$/, "", dir)
-        if (!all && match(dir, /^doc\/[^/]+\//)) dir = substr(dir, 1, RLENGTH)
-        if (!(dir in sum_bytes)) dirs[++n] = dir
-        sum_lines[dir] += lines
-        sum_words[dir] += words
-        sum_bytes[dir] += bytes
-        total_lines += lines; total_words += words; total_bytes += bytes
-    }
-    END {
-        for (i = 1; i <= n; i++) {
-            dir = dirs[i]
-            row(dir == "" ? "./" : dir, sum_lines[dir], sum_words[dir], sum_bytes[dir])
-        }
-        row("total", total_lines, total_words, total_bytes)
-    }'
+for dir in "${dirs[@]}"; do
+    row "$dir" "${sum_lines[$dir]}" "${sum_words[$dir]}" "${sum_bytes[$dir]}"
+done
+row total "$total_lines" "$total_words" "$total_bytes"
