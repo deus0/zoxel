@@ -83,9 +83,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 
 ### Other test failures
 
-- tst.sh removes /tmp/zoxel_nosaves_<pid> folders whose pid isn't alive: in a sandbox with its own pid namespace
-  (codex exec) every other running test's pid looks dead, so a parallel test lost its save folder mid run
-  (coop_respawn_navigator, 100 save errors, 2026-11-26)
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
   chunk), so tests of them use a no-player world of their own (doors, door_rays, gravity_cube_vode: the air chunk)
   By design, read 2026-12-22: the test level turns them off (zox_tst_level_vodes, src/vodes/_.c). Left: say so in tests.md
@@ -101,7 +98,8 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   glow stone is the neighbour's
 - tables_stream (terrains, headless) stalls in terrains' module build: "a small terrain stream step to settle (gpu
   buffers [0] ...)" (2026-12-12)
-- touch_play aborts (flecs: entities created in multithreaded mode), the same on 98e2cb72d (2026-12-13)
+- touch_play aborts (flecs: entities created in multithreaded mode), the same on 98e2cb72d (2026-12-13): the likely cause
+  is virtual_joystick_system (ui/touch/sys/joysticks.c), on workers in zoxp_post_update, spawning the joystick itself
 - ui3_occlusion: a 3D ui under the ground shows through only inside the crosshair (its empty centre, ~60 pixels).
   Its frame is placed where its ground lookup has no height map ("its ground [-1]" in every run): past the
   fixture's loaded tunks. Next: the fixture's terrain reach, or the frame placed within it

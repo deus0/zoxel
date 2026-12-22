@@ -9,7 +9,7 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 |---|---|---|
 | summon-build | [summon.md](../plans/summon.md) goal 1 | queued, resumes |
 | test-windows-g1 to g4 | current.md 3, item 5: render tests' windows | queued |
-| tables-stream-stall, touch-play-abort, ui3-occlusion-centre, resize-edge-wobble, game-tests-reduce | bugs.md: each its bug (reports) | queued |
+| tables-stream-stall, touch-play-abort, ui3-occlusion-centre, resize-edge-wobble | bugs.md: each its bug (reports) | queued |
 | flee-fixed-step, sky-clouds-drawn | bugs.md flaky tests, their fixes | queued |
 | town-view-seed, tst-nosaves-pids | bugs.md test fixes | queued |
 | streamer-margin | next.md Streaming: a margin at chunk edges | queued |

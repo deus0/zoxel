@@ -512,11 +512,16 @@ run_game() {
     wait "${pid}"
     local code=$?
     print_tst_lines
-    # only the folders of games no longer running (named by the game's pid): another test running at the same
-    #   time lost its save folder mid game (its saves failed, end_game_cleanup's rounds came out different)
-    local saves
+    # only the folders of games no longer running (named by the game's pid) and older than 4 hours: inside a
+    #   sandbox with its own pid namespace every other test's pid looks dead here, so a parallel test's young
+    #   folder must survive (its saves failed, end_game_cleanup's rounds came out different)
+    local saves age now
+    now=$(date +%s)
     for saves in /tmp/zoxel_nosaves_*; do
-        [[ -d "${saves}" ]] && ! pid_alive "${saves##*_}" && rm -rf "${saves}"
+        [[ -d "${saves}" ]] || continue
+        pid_alive "${saves##*_}" && continue
+        age=$(( now - $(stat -c %Y "${saves}" 2> /dev/null || echo "${now}") ))
+        (( age > 14400 )) && rm -rf "${saves}"
     done
     if [[ ${onmali} == "1" ]]; then
         echo "!! software mode opened /dev/mali, killed (use --gpu for real gpu runs)" >> "${log}"
