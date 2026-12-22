@@ -209,8 +209,8 @@ byte zox_tst_home_light_border_ready(ecs* world) {
         zox_set_enabled(town_walls_system, 0);
         zox_remove(zox_tst_hl_other, Generating);
         zox_remove(zox_tst_hl_other, Loaded);   // its voxel steps this time (air_chunk.c spawns it as loaded)
-        const entity done[] = { zox_id(GenerateLandfill), zox_id(GenerateVegetation) };
-        zox_tst_generate_from(world, zox_tst_hl_other, done, 2);
+        const entity done[] = { zox_id(GenerateLandfill), zox_id(GenerateCaves), zox_id(GenerateVegetation) };
+        zox_tst_generate_from(world, zox_tst_hl_other, done, 3);
         zox_tst_hl_floor = origin.y + 1;
         zox_tst_hl_centers[1] = (int3) { origin.x + 15, 0, origin.z + 7 };
         zox_tst_hl_build(world, chunk, 1);
