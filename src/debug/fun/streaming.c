@@ -28,6 +28,6 @@ void zox_dbg_spawn_streamer(ecs* world, ClickEventData data) {
         position);
     zox_set_unique_name(e, "dbg_tst_streamer");
     zox_setv(e, StreamerLevel, 1);
-    zox_setv(e, StreamDirty, zox_dirty_trigger);
+    streamer_restream(world, e);
     dbg_tst_streamer = e;
 }

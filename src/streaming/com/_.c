@@ -4,10 +4,11 @@ zoxc_byte(StreamerLevel);
 zoxc_int2(StreamPosition2);
 zoxc_int3(StreamPosition);
 zox_tag(StreamLink);          // links a streamer to the terrain it streams
-zoxc_state(StreamDirty);
-zoxc_state(StreamDirty2);
+zoxc_dirty(Stream);     // a streamer moved a chunk, or its land streams again (a game start, a town placed)
+zoxc_dirty(Stream2);    // it moved a chunk column
 zoxc_int(StreamRow);    // the next row of columns its terrain queues (centre first), -1 none (src/terrains/voxel/sys/stream.c)
 zoxc_int3(StreamSwept); // the StreamPosition its last sweep was from: a sweep starts when they differ
+#define stream_swept_none ((int3) { INT32_MIN, INT32_MIN, INT32_MIN })
 zoxc_function(StreamEndEvent, void, ecs*, const entity);
 #include "queue.c"
 
@@ -31,8 +32,8 @@ void zox_components_streaming(ecs *world) {
     zoxd_int2(StreamPosition2);
     zoxd_int3(StreamPosition);
     zoxd_nf_link(StreamLink);
-    zoxd_state(StreamDirty);
-    zoxd_state(StreamDirty2);
+    zoxd_dirty(Stream);
+    zoxd_dirty(Stream2);
     zoxd_int(StreamRow);
     zoxd_int3(StreamSwept);
     zoxd(StreamEndEvent);

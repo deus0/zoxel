@@ -257,11 +257,11 @@ static inline byte zox_tst_stream_npcs_spawn_ready(ecs* world, int* zones, int* 
 
 static inline byte zox_tst_stream_npcs_settled(ecs* world) {
     int zones = 0, spawned = 0, dirty = 0, pending = 0;
-    const byte settled = !zox_getv(zox_tst_stream_streamer, StreamDirty) && !zox_unlinks_count && !zox_tst_stream_leaving &&
+    const byte settled = !zox_tst_stream_dirty(world, zox_tst_stream_streamer) && !zox_unlinks_count && !zox_tst_stream_leaving &&
         zox_tst_stream_npcs_spawn_ready(world, &zones, &spawned, &dirty, &pending);
     static char waiting[256];
     snprintf(waiting, sizeof(waiting), "npcs settling: active [%i] spawned [%i] dirty [%i] pending [%i] stream dirty [%i] unlinks [%i] disabled [%i] leaving [%i]",
-        zones, spawned, dirty, pending, zox_getv(zox_tst_stream_streamer, StreamDirty), zox_unlinks_count, disable_npcs, zox_tst_stream_leaving);
+        zones, spawned, dirty, pending, zox_tst_stream_dirty(world, zox_tst_stream_streamer), zox_unlinks_count, disable_npcs, zox_tst_stream_leaving);
     zox_tst_waiting = waiting;
     zox_tst_progress((zox_tst_stream_step + 1) * 100000 + zones * 1000 + spawned);
     zox_tst_stream_settled = settled ? zox_tst_stream_settled + 1 : 0;

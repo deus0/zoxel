@@ -8,8 +8,6 @@ static inline byte terrain_stream_points(ecs* world, query* query, entity terrai
     zox_sys_query_begin();
     while (zox_sys_query_loop()) {
         zox_sys_begin_2();
-        zox_sys_in_2(StreamDirty);    // the filter's fields in order (streamers, src/terrains/voxel/sys/_.c)
-        (void) StreamDirtys_2;
         zox_sys_in_2(StreamerLevel);
         zox_sys_in_2(StreamPosition);
         for (int j = 0; j < it2.count; j++) {
@@ -97,13 +95,11 @@ void terrain_stream_system(iter* it) {
         zox_sys_query_begin();
         while (zox_sys_query_loop()) {
             zox_sys_begin_2();
-            zox_sys_in_2(StreamDirty);
             zox_sys_in_2(StreamerLevel);
             zox_sys_in_2(StreamPosition);
             zox_sys_out_2(StreamRow);
             zox_sys_out_2(StreamSwept);
             for (int j = 0; j < it2.count; j++) {
-                zox_sys_i_2(StreamDirty, dirty);
                 zox_sys_i_2(StreamerLevel, level);
                 zox_sys_i_2(StreamPosition, stream_position);
                 zox_sys_o_2(StreamRow, row);
@@ -111,9 +107,9 @@ void terrain_stream_system(iter* it) {
                 if (zox_get_link(world, it2.entities[j], StreamLink) != e) {
                     continue;
                 }
-                // a sweep from where it is: when it's moved since its last (StreamSwept), or restreamed (StreamDirty
-                //  triggered: a game start, a town placed); waiting on one StreamDirty frame missed some (two_streamers)
-                if (!int3_equals(swept->value, stream_position->value) || dirty->value == zox_dirty_trigger) {
+                // a sweep from where it is: when it's moved since its last (StreamSwept), or restreamed (its StreamSwept
+                //  none: a game start, a town placed); waiting on one StreamDirty frame missed some (two_streamers)
+                if (!int3_equals(swept->value, stream_position->value)) {
                     if (level->value >= 1 && !queued_departures) {
                         terrain_stream_queue_departures(world, tunks->value, queue, points, points_count, size);
                         queued_departures = 1;

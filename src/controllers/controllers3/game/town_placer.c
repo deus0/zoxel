@@ -87,7 +87,7 @@ void player_town_finder_system(iter* it) {
             dirty->value = zox_dirty_trigger;
             zox_add(e, Dirty);
             zox_setv(camera, Position3D, at);
-            zox_setv(camera, StreamDirty, zox_dirty_trigger);
+            streamer_restream(world, camera);
             zox_setv(camera, StreamerLevel, 1);
             TerrainSpawnQueue* joined_queue = zox_getm(terrain, TerrainSpawnQueue);
             clear_TerrainSpawnQueue(joined_queue);
@@ -178,15 +178,15 @@ void player_town_finder_system(iter* it) {
         dirty->value = zox_dirty_trigger;
         zox_add(e, Dirty);
         zox_setv(camera, Position3D, spawn_position);
-        zox_setv(camera, StreamDirty, zox_dirty_trigger);
+        streamer_restream(world, camera);
         zox_setv(camera, StreamerLevel, 1);
         // Clear spawn queue (the other players' streamers queue theirs again, their land went missing)
         TerrainSpawnQueue* queue = zox_getm(terrain, TerrainSpawnQueue);
         clear_TerrainSpawnQueue(queue);
         for (int j = 0; j < players_playing; j++) {
             const entity other = zox_get_link(world, zox_players[j], CameraLink);
-            if (zox_valid(other) && other != camera && zox_has(other, StreamDirty)) {
-                zox_setv(other, StreamDirty, zox_dirty_trigger);
+            if (zox_valid(other) && other != camera && zox_has(other, Streamer)) {
+                streamer_restream(world, other);
             }
         }
         // zox_set(terrain, Loaded, { zox_load_begin });

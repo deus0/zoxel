@@ -9,14 +9,12 @@ void biome_link_system(iter* it) {
     byte dbg_log = 0;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(StreamDirty);
     zox_sys_in(StreamPosition);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(StreamDirty, dirty);
         zox_sys_i(StreamPosition, position);
         entity terrain = zox_get_link(world, e, StreamLink);
-        if (dirty->value != zox_dirty_active) {
+        if (!zox_has(e, StreamUpdate)) {
             // NOTE: Keep checking not linked yet
             if (zox_get_link(world, e, TunkLink)) {
                 continue;

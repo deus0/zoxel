@@ -179,7 +179,7 @@ Entities with 20 components:
   - machines: `PlayerStateDirty`, `GameStateDirty`, `Generate`, `GenerateCharacter`, `PickedUp`
   - action timers: `ActivateBegin`, `WarmupState`, `Activate`, `CooldownState`, `TriggerActionA/B/E`,
     `ActiveActionDirty`
-  - pending reads: `StreamDirty`, `StreamDirty2`, `NpcSpawnZoneDirty`, `LightOctreeDirty`. The latter two must remain
+  - pending reads: `NpcSpawnZoneDirty`, `LightOctreeDirty` (the streamers' two are tags since 2026-12-22). They must remain
     present at zero: the NPC spawn system queries the settled value before spawning, and light queue systems use the
     component as their query anchor while workers mutate it in place. `zoxc_state_remove` would hide settled NPC chunks
     or detach nonempty light queues from their systems.

@@ -77,7 +77,8 @@ Commits 13d754ac2 and ce67cddb9. Measured with `zox_tst_seed=666 bash bsh/tst.sh
 
 From the player moving to a new LOD on screen:
 
-1. `stream_position_system`: the camera (a `Streamer`) entered a new tunk → `StreamDirty`.
+1. `stream_position_system`: the camera (a `Streamer`) entered a new tunk → `StreamDirty`, its readers on `StreamUpdate` the next frame
+   (`streamer_restream` streams it again from where it is).
 2. `terrain_stream_system`: queues every tunk position in the `(2·far+1)²` square around it (`add_or_set_TerrainSpawnQueue`,
    one entry per position, a newer one replaces it but keeps its `queued` time).
 3. `terrain_stream_queue_system` (main thread, `zoxp_spawn`): credit of `stream_updates_per_second` (60) × delta, capped at

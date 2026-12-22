@@ -5,3 +5,4 @@
 #else
     #define zox_log_streaming(msg, ...) { }
 #endif
+#include "restream.c"

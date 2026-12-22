@@ -18,15 +18,10 @@
         zox_sys_query_begin();
         while (zox_sys_query_loop()) {
             zox_sys_begin_2();
-            zox_sys_in_2(StreamDirty2);
             zox_sys_in_2(StreamPosition2);
             for (int j = 0; j < it2.count; j++) {
-                // zox_sys_e_2();
-                zox_sys_i_2(StreamDirty2, dirty)
+                // each streamer with Stream2Update
                 zox_sys_i_2(StreamPosition2, position);
-                if (dirty->value != zox_dirty_active) {
-                    continue;
-                }
                 // Spawn region for all positions within
                 for (int x = -distance; x <= distance; x++) {
                     for (int y = -distance; y <= distance; y++) {

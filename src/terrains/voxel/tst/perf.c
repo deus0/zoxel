@@ -157,7 +157,7 @@ byte zox_tst_tables_stream_ready(ecs* world) {
         const int3 at = real_position_to_chunk_position(zox_getv(zox_tst_tables_streamer, Position3D),
             octree_size(zox_getv(terrain, NodeDepth)), zox_getv(terrain, BlockScale));
         const int3 stream = zox_getv(zox_tst_tables_streamer, StreamPosition);
-        const byte streamed = at.x == stream.x && at.z == stream.z && !zox_getv(zox_tst_tables_streamer, StreamDirty);
+        const byte streamed = at.x == stream.x && at.z == stream.z && !zox_tst_stream_dirty(world, zox_tst_tables_streamer);
         zox_tst_perf_settled_frames = busy || !streamed ? 0 : zox_tst_perf_settled_frames + 1;
         if (zox_tst_perf_settled_frames < 3) {
             if (elapsed > zox_tst_perf_step_max_seconds) {

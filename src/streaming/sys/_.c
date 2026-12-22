@@ -2,16 +2,18 @@
 #include "frustum.c"
 #include "stream_end.c"
 #include "settings.c"
+zoxc_system_dirty(Stream);
+zoxc_system_dirty(Stream2);
 
 void zox_systems_streaming(ecs* world) {
+    zoxd_system_dirty(Stream);
+    zoxd_system_dirty(Stream2);
     zox_system(
         stream_position_system,
         zoxp_update,
         [in] transforms3.Position3D,
         [out] streaming.StreamPosition,
         [out] streaming.StreamPosition2,
-        [out] streaming.StreamDirty,
-        [out] streaming.StreamDirty2,
         [none] streaming.Streamer
     );
     zox_filter(

@@ -10,18 +10,12 @@ void stream_position_system(iter* it) {
     zox_sys_in(Position3D);
     zox_sys_out(StreamPosition);
     zox_sys_out(StreamPosition2);
-    zox_sys_out(StreamDirty);
-    zox_sys_out(StreamDirty2);
     for (int i = 0; i < it->count; i++) {
-        entity terrain = zox_get_link(world, it->entities[i], StreamLink);
+        zox_sys_e();
+        entity terrain = zox_get_link(world, e, StreamLink);
         zox_sys_i(Position3D, position);
         zox_sys_o(StreamPosition, point3);
         zox_sys_o(StreamPosition2, point2);
-        zox_sys_o(StreamDirty, dirty);
-        zox_sys_o(StreamDirty2, dirty2);
-        if (dirty->value) {
-            continue;
-        }
         if (!zox_valid(terrain) || !zox_has(terrain, BlockScale) || !zox_has(terrain, NodeDepth)) {
             continue;
         }
@@ -33,11 +27,11 @@ void stream_position_system(iter* it) {
             continue;
         }
         point3->value = npoint;
-        dirty->value = zox_dirty_trigger;
+        zox_add(e, StreamDirty);
         int2 npoint2 = (int2) { npoint.x, npoint.z };
         if (!int2_equals(point2->value, npoint2)) {
             point2->value = npoint2;
-            dirty2->value = zox_dirty_trigger;
+            zox_add(e, Stream2Dirty);
         }
         if (dbg_log) {
             zox_log("Streaming Dirty: %ix%ix%i", npoint.x, npoint.y, npoint.z);

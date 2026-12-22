@@ -29,7 +29,6 @@ void zox_systems_biomes(ecs *world) {
     zox_system(
         biome_link_system,
         zoxp_cleanup,
-        [in] streaming.StreamDirty,
         [in] streaming.StreamPosition,
         [none] streaming.Streamer,
         [none] biomes.BiomeLinker,

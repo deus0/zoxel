@@ -16,7 +16,7 @@ static inline byte zox_tst_streamer_caught_up(ecs* world, entity terrain, entity
     const int3 at = real_position_to_chunk_position(zox_getv(streamer, Position3D),
         octree_size(zox_getv(terrain, NodeDepth)), zox_getv(terrain, BlockScale));
     const int3 stream = zox_getv(streamer, StreamPosition);
-    return at.x == stream.x && at.z == stream.z && !zox_getv(streamer, StreamDirty) &&
+    return at.x == stream.x && at.z == stream.z && !zox_tst_stream_dirty(world, streamer) &&
         !zox_get(terrain, TerrainSpawnQueue)->count;
 }
 
@@ -265,7 +265,7 @@ byte zox_tst_no_lods_ready(ecs* world) {
         terrain_lod_far = 4;
         zox_tst_no_lods_streamer = spawn_streamer(world, prefab_streamer, terrain, float3_zero);
         zox_setv(zox_tst_no_lods_streamer, StreamerLevel, 1);
-        zox_setv(zox_tst_no_lods_streamer, StreamDirty, zox_dirty_trigger);
+        streamer_restream(world, zox_tst_no_lods_streamer);
         zox_tst_no_lods_position = (int2) { terrain_lod_far, 0 };
         zox_tst_no_lods_stage = 1;
         return 0;

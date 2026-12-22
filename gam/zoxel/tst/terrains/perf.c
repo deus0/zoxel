@@ -48,7 +48,7 @@ byte zox_tst_perf_stream_ready(ecs* world) {
             const int length = octree_size(zox_getv(local_terrain, NodeDepth));
             const int3 camera_chunk = real_position_to_chunk_position(zox_getv(camera, Position3D), length, scale);
             const int3 stream = zox_getv(camera, StreamPosition);
-            streamed = camera_chunk.x == stream.x && camera_chunk.z == stream.z && !zox_getv(camera, StreamDirty);
+            streamed = camera_chunk.x == stream.x && camera_chunk.z == stream.z && !zox_tst_stream_dirty(world, camera);
         }
         // settled for a few frames in a row
         zox_tst_perf_settled_frames = busy || !streamed ? 0 : zox_tst_perf_settled_frames + 1;

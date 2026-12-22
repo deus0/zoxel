@@ -175,7 +175,7 @@ byte zox_tst_view_home_ready(ecs* world) {
     zox_setv(character, Velocity3D, float3_zero);
     zox_add(character, Invisible);
     const int busy = zox_tst_terrain_busy(world, local_terrain);
-    zox_tst_vh_settled = !camera || !zox_tst_aesthetic_settled || zox_getv(camera, StreamDirty) || zox_getv(camera, StreamDirty2) || busy ?
+    zox_tst_vh_settled = !camera || !zox_tst_aesthetic_settled || zox_tst_stream_dirty(world, camera) || busy ?
         0 : zox_tst_vh_settled + 1;
     zox_tst_waiting = "a home shot to settle";
     zox_tst_progress(zox_tst_vh_stage * 1000000.0 + busy * 10 + zox_tst_vh_settled);

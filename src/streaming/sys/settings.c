@@ -16,8 +16,7 @@ static void streaming_restream(ecs* world) {
     iter it = ecs_query_iter(world, query);
     while (ecs_query_next(&it)) {
         for (int i = 0; i < it.count; i++) {
-            zox_setv(it.entities[i], StreamDirty, zox_dirty_trigger);
-            zox_setv(it.entities[i], StreamRow, 0);
+            streamer_restream(world, it.entities[i]);
         }
     }
     ecs_query_fini(query);

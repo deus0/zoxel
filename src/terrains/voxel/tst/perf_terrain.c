@@ -155,7 +155,7 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
     if (zox_tst_perf_terrain_step >= 0) {
         const double elapsed = (now - zox_tst_perf_terrain_time) / 1000.0;
         // its stream moved (a frame after the streamer did) and nothing's busy
-        if (elapsed < 0.1 || zox_getv(zox_tst_perf_terrain_streamer, StreamDirty) || !zox_tst_perf_terrain_settle(world, terrain)) {
+        if (elapsed < 0.1 || zox_tst_stream_dirty(world, zox_tst_perf_terrain_streamer) || !zox_tst_perf_terrain_settle(world, terrain)) {
             return 0;
         }
         // what held the step up: when each kind of work last ran

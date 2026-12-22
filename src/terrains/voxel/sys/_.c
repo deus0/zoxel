@@ -64,7 +64,6 @@ void zox_systems_terrain(ecs *world) {
     // Streaming Terrain Chunks
     zox_filter(
         streamers,
-        [in] streaming.StreamDirty,
         [in] streaming.StreamerLevel,
         [in] streaming.StreamPosition,
         [out] streaming.StreamRow,

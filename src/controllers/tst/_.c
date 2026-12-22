@@ -169,7 +169,7 @@ byte zox_tst_player_spawn_ready(ecs* world) {
                 "the player's character to spawn (camera chunk [%ix%ix%i] stream [%ix%ix%i] dirty [%i] level [%i] player state [%i] blocked [%s] lod far [%i] y [%i] stream [%s])",
                 camera_chunk.x, camera_chunk.y, camera_chunk.z,
                 stream.x, stream.y, stream.z,
-                zox_getv(camera, StreamDirty),
+                zox_tst_stream_dirty(world, camera),
                 zox_getv(camera, StreamerLevel),
                 zox_getv(dbg_player, PlayerState),
                 zox_player_spawn_blocked, terrain_lod_far, render_distance_y, zox_stream_end_status);

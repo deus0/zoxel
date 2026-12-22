@@ -143,6 +143,8 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
+- `--profile-ids` crashes the game as it reads its arguments (a segfault in the tests' release Vulkan build, 2026-12-22;
+  `--profile` and `--profile-ms` are fine): zox_count_ids_begin's wildcard observers, src/_/profile/fun/system_times.c
 
 - A rare crash in the light flood (lights3/sys/flood.c:77, reading a neighbour chunk's voxels): seen once each in
   place_hit and load_lids by two runs (2026-12-14), not in 16 runs since. The flood reads a neighbour's VoxelNode

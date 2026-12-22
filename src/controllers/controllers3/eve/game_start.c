@@ -35,8 +35,8 @@ void game_start_camera_at(
     zox_set_link(world, camera, StreamLink, terrain);
     zox_set(camera, StreamPosition, { terrain_position });
     zox_set(camera, StreamPosition2, { terrain_position2 });
-    zox_set(camera, StreamDirty, { zox_dirty_trigger });
-    zox_set(camera, StreamDirty2, { zox_dirty_trigger });
+    streamer_restream(world, camera);
+    zox_add(camera, Stream2Dirty);
 }
 
 void player_state_game_begin(
