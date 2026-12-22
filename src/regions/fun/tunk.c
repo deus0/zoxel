@@ -15,7 +15,7 @@ typedef struct {
 // 0 if the tunk has no region yet, or its region is still placing things
 static inline byte region_tunk_begin(ecs* world, entity tunk, byte lod, int2 tunk_position, RegionTunk* t) {
     t->region = zox_get_link(world, tunk, RegionLink);
-    if (!zox_valid(t->region) || zox_getv(t->region, GenerateRegion)) {
+    if (!zox_valid(t->region) || zox_has(t->region, Generating)) {
         return 0;
     }
     const entity terrain = zox_get_parent(world, tunk);

@@ -1,4 +1,5 @@
 zox_tag(Dungeon);
+zox_tag(GenerateDungeons);       // a region's dungeons to place (sys/spawn.c), its work as it starts generating
 zox_tag(DungeonCore);
 zox_tag(BlockDungeonCore);
 zox_tag(BlockDungeonBricks);
@@ -19,6 +20,7 @@ zoxc_byte(DungeonChest);    // a chest (a child of its dungeon, at its BlockPosi
 
 void zox_components_dungeons(ecs* world) {
     zoxd_tag(Dungeon);
+    zoxd_tag_event(GenerateDungeons);
     zoxd_tag(DungeonCore);
     zoxd_tag(BlockDungeonCore);
     zoxd_tag(BlockDungeonBricks);

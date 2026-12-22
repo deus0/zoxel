@@ -259,6 +259,7 @@ static inline void terrain_region_ensure(ecs* world, entity terrain, RegionLinks
     const int2 block_size = int2_single(region_dividor * chunk_length);
     const entity region = spawn_region(world, prefab_region, terrain, position_seed2(seed, region_position), region_position,
         int2_one, block_position, block_size);
+    zox_add(region, Generating);    // last: its modules' observers add their work (regions/fun/generate.c)
     int2_hashmap_add(regions->value, region_position, region);
 }
 

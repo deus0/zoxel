@@ -8,9 +8,11 @@ void zox_systems_mountains(ecs* world) {
         [in] core.Seed,
         [in] blocks.BlockPosition2,
         [in] blocks.BlockSize2,
-        [out] regions.GenerateRegion,
-        [none] regions.Region
+        [out] regions.GenerateCounter,
+        [none] regions.Region,
+        [none] mountains.GenerateMountains
     );
+    zox_on_add(region_mountains_generate_event, [out] regions.GenerateCounter, [none] regions.Region, [none] core.Generating);
     zox_system(
         mountain_map_system,
         zoxp_update,

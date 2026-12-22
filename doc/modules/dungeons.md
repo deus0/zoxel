@@ -6,7 +6,8 @@ terrain chunks as they generate. Design ideas (cores, growth, monsters): [design
 ## Lifecycle
 
 ```text
-region   GenerateRegion: mountains → towns → homes → dungeons → population → end (0)
+region   core Generating: each module's observer adds its work (regions/fun/generate.c), the last ends it
+         GenerateDungeons, once the towns are placed (its query's !GenerateTowns)
                                                         │
               dungeons_spawn_system (sys/spawn.c) ──────┘  for each dungeon placed:
                 zone        region_zones_place_rect: a rect apart from mountains, towns, earlier dungeons
@@ -16,12 +17,12 @@ region   GenerateRegion: mountains → towns → homes → dungeons → populati
                             dungeon_layout_shaft: vertical exit where stairs cannot fit and the ground is dry
                 roles       dungeon_layout_roles: monster rooms, treasure rooms and their chests
                 spawn       spawn_dungeon + spawn_dungeon_layout (ins/): its rooms and corridors as its children,
-                            deferred, in the same merge as the dungeon, before its region moves on
+                            deferred, in the same merge as the dungeon, as its GenerateDungeons goes
 
 chunk    GenerateChunk: landfill → vegetation → towns → dungeons → sunlight → end
                                                           │
               dungeon_chunk_system (sys/chunks.c) ────────┘  zoxp_octree_write, threaded
-                waits       until its region (chunk → TunkLink → RegionLink) is at end: its layouts are all in
+                waits       while its region (chunk → TunkLink → RegionLink) is Generating: its layouts are all in
                 gathers     dungeon_boxes_in (fun/region.c): checks each dungeon's 3D bounds, then its boxes
                 carves      dungeon_boxes_in_chunk (fun/geometry.c), under its octree lock, at the chunk's depth
                 chests      dungeon_chests_in_chunk: at full detail with block data, the chest block and its direction

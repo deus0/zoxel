@@ -10,9 +10,34 @@ Proposal (2026-12-21), for review before code. GenerateRegion first (the pilot),
 - `Generating` by a counter, `GenerateCounter`, not by order: an observer in each module adds 1 to the entity's
   counter as its work starts and takes 1 off when it's done; `Generating` (and `Generate`) go when the counter is 0.
   No module knows the order or which step is last, and a game's step joins with its own observer.
+  Why the counter: several modules work on one entity at once, and the first to finish must not remove
+  `Generating` while others still run; the counter is what lets the last one take it off.
 - Module order fixed to the step order: towns after mountains in src/modules.h (towns loads at 69, mountains at 70
   now), so a later step can name an earlier module's own tag where it must wait on it.
 - The sections below are the proposal this replaces, kept for the reasoning.
+
+## Built for regions (2026-12-22)
+
+Done: `GenerateRegion` and its step values are gone (done.md). tst region_generate checks it as data.
+
+- **The generic tag is core `Generating`** (non fragmenting): the terrain's stream adds it to a region it spawns
+  (terrains/voxel/sys/stream.c), last. Core `Generate` is still a `zoxc_state` byte read by value in ~30 files
+  (textures, nodes, biomes, maps): making it a tag is a core change of its own, not made. `Generating` already means
+  busy, so one tag is both the start (its OnAdd) and the busy state readers check.
+- **Observers start the work**: mountains, towns, dungeons and npcs each `zox_on_add(.., [out] regions.GenerateCounter,
+  [none] regions.Region, [none] core.Generating)`, calling `generate_steps_begin(it, zox_id(GenerateX))`: its work tag
+  added, 1 on the counter.
+- **Systems end it**: each queries its own tag with Region and calls `generate_step_end(world, e, tag, counter)`: the
+  tag gone, 1 off, `Generating` gone at 0. No module knows the order or the last.
+- **Waits** by queries alone: towns `!GenerateMountains`, dungeons `!GenerateTowns`, population `!GenerateTowns` (it
+  reads only the towns; it was after dungeons before, now beside them). Towns moved after mountains in the module
+  order (src/modules.h, derived from towns naming the tag); no other module moved.
+- **`GenerateCounter`** (a byte) and the helpers live in regions (regions/com, regions/fun/generate.c): core when
+  tunks take them too.
+- **Readers** of a done region check `!Generating` (regions/fun/tunk.c, dungeons/sys/chunks.c, town_placer.c, tests);
+  highways wait on `GenerateTowns`. Tests start a fixture region from one module's work with `zox_tst_region_generate`
+  (regions/tst), the earlier modules' tags ended as done.
+- Next: tunks, then the chunks' generate part.
 
 ## Today
 

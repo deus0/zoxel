@@ -101,7 +101,7 @@ void player_town_finder_system(iter* it) {
             uint towns_length = 0;
             for (uint j = 0; j < regions_length && !regions_busy; j++) {
                 const entity region = regions[j];
-                if (!zox_valid(region) || !zox_has(region, GenerateRegion) || zox_getv(region, GenerateRegion)) {
+                if (!zox_valid(region) || zox_has(region, Generating)) {
                     regions_busy = 1;
                     break;
                 }

@@ -29,7 +29,7 @@ void dungeon_chunk_system(iter* it) {
         }
         const entity tunk = zox_get_link(world, e, TunkLink);
         const entity region = zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0;
-        if (zox_valid(region) && zox_getv(region, GenerateRegion) != zox_generate_region_end) {
+        if (zox_valid(region) && zox_has(region, Generating)) {
             continue;
         }
         const entity terrain = zox_get_parent(world, e);

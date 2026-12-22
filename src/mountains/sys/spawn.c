@@ -1,5 +1,5 @@
 
-// NOTE: Spawns X Towns per region
+// A region's mountains (GenerateMountains, its work as it starts generating: the observer below), each a circle zone
 void region_mountain_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -12,16 +12,13 @@ void region_mountain_system(iter* it) {
     zox_sys_in(Seed);
     zox_sys_in(BlockPosition2);
     zox_sys_in(BlockSize2);
-    zox_sys_out(GenerateRegion);
+    zox_sys_out(GenerateCounter);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Seed, seed);
         zox_sys_i(BlockPosition2, block_position);
         zox_sys_i(BlockSize2, block_size);
-        zox_sys_o(GenerateRegion, generate);
-        if (generate->value != zox_generate_region_mountains) {
-            continue;
-        }
+        zox_sys_o(GenerateCounter, counter);
         byte spawn_count = seed_range(seed->value, 1, 9);
         if (dbg_log) {
             zox_log("[%s] Is Spawning [%i] Mountains", zox_get_name(e), spawn_count);
@@ -55,7 +52,12 @@ void region_mountain_system(iter* it) {
                 zox_log("   ++ Mountain [%ix%i] H [%i] R [%i]", mountain_position.x, mountain_position.y, height, radius);
             }
         }
-        generate->value = zox_generate_region_towns_trigger;
+        generate_step_end(world, e, zox_id(GenerateMountains), counter);
     }
     zox_sys_on_end();
 } zoxd_system(region_mountain_system);
+
+// a region starts generating (core Generating): its mountains are work to do
+void region_mountains_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateMountains));
+}

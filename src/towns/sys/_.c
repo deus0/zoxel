@@ -35,9 +35,12 @@ void zox_systems_towns(ecs* world) {
         [in] core.Seed,
         [in] blocks.BlockPosition2,
         [in] blocks.BlockSize2,
-        [out] regions.GenerateRegion,
-        [none] regions.Region
+        [out] regions.GenerateCounter,
+        [none] regions.Region,
+        [none] towns.GenerateTowns,
+        [none] !mountains.GenerateMountains    // its towns keep out of its mountains, placed first
     );
+    zox_on_add(region_towns_generate_event, [out] regions.GenerateCounter, [none] regions.Region, [none] core.Generating);
     zox_system_1(
         homes_spawn_system,
         zoxp_spawn,

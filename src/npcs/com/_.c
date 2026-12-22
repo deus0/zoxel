@@ -4,6 +4,7 @@ zoxc_byte(NpcSpawnZone);
 zoxc_state(NpcSpawnZoneDirty);
 zox_tag(ChunkCharacters);  // links a terrain chunk to the npcs it spawned, their home
 zoxc_arrayd(PopulationMap, byte);  // a region's npc density a chunk column, 0 to 255 (sys/population.c)
+zox_tag(GeneratePopulation);    // a region's PopulationMap to make (sys/population.c), its work as it starts generating
 zoxc_byte(NpcHome);         // an npc's index in its home chunk's spawns, it comes back as itself
 
 // streamed out: faded out, deleted once hidden (DestroyInTime), not popped out (rendering/sys/mesh_fade.c)
@@ -38,6 +39,7 @@ void zox_components_characters3_terrain(ecs* world) {
     zoxd_state(NpcSpawnZoneDirty);
     zoxd_nf_links(ChunkCharacters);
     zoxd_arrayd(PopulationMap);
+    zoxd_tag_event(GeneratePopulation);
     zoxd_byte(NpcHome);
     zox_on_unlink(on_unlink_ChunkCharacters, ChunkCharacters);
 }

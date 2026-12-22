@@ -9,6 +9,7 @@
 #include "body_drops.c"
 #include "dungeon_monsters.c"
 #include "town_villagers.c"
+#include "region_generate.c"
 #include "block_vox_hits.c"
 #include "furniture_rotation.c"
 #include "quest_dialogue.c"
@@ -115,6 +116,7 @@ void zox_tsts_npcs(ecs* world) {
     zox_tst_set_setup("npc_spawn_locks", NULL, 1);
     zox_tsts_links(world);
     zox_tsts_npc_attacks(world);
+    zox_tsts_region_generate(world);
 #ifndef zox_module_universe
     zox_tsts_settings_apply(world);
     zox_tsts_settings(world);

@@ -6,6 +6,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-22
 - 2026-12-22 [models] off refactors.md: GenerateModel gone; a model graph's core Generating (model_graph_run, its stack) was already what textures and tests waited on, bake_vox_system went with it (nothing wrote its bake value). The last C model generator (noise_model_system, its fill rates globals) is a graph: a scatter node (its voxel by a chance, seeded) under a repeat node (nodes, runs a node off its chain count times), the debug noise chunks run it (tst model_scatter_node, node_repeat)
+- 2026-12-22 [regions] GenerateRegion's byte steps gone (doc/plans/generate_steps.md): mountains (1) then towns_trigger, towns and towns_homes (2 to 4) then dungeons (5) then population (6) then end (0), each module writing the next one's value; now core Generating on a region, an observer a module adding its work tag (GenerateMountains, GenerateTowns, GenerateDungeons, GeneratePopulation) and 1 to GenerateCounter, its system ending it (generate_step_end, Generating gone at 0); towns wait on !GenerateMountains, dungeons and population on !GenerateTowns; towns load after mountains (tst region_generate)
 
 ## 2026-12-21
 - 2026-12-21 [blocks] off refactors.md: BlocksDirty a tag already (blocks/com, added by the biomes and removed by indexes)

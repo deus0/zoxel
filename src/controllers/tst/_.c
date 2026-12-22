@@ -141,18 +141,11 @@ byte zox_tst_player_spawn_standing(ecs* world, entity character) {
     return 0;
 }
 
-// the realm's work before a new player is placed (player_town_finder_system): textures and regions generating
+// the realm's work before a new player is placed (player_town_finder_system): textures and regions generating (core
+//  Generating, both)
 //  - a loaded machine, far 16, spent over a minute here with no chunk yet (tst aesthetic_town stalled)
 static inline int zox_tst_spawn_realm_work(ecs* world) {
-    int count = 0;
-    count += zox_count_types(Generating);
-    ecs_iter_t it = ecs_each_id(world, zox_id(GenerateRegion));
-    while (ecs_each_next(&it)) {
-        for (int i = 0; i < it.count; i++) {
-            count += zox_getv(it.entities[i], GenerateRegion) != 0;
-        }
-    }
-    return count;
+    return zox_count_types(Generating);
 }
 
 byte zox_tst_player_spawn_ready(ecs* world) {

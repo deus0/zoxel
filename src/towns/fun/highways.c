@@ -74,8 +74,7 @@ static inline const HighwayRegion* highway_region(Highways* h, int2 block) {
         }
         return NULL;
     }
-    const byte generate = zox_getv(region, GenerateRegion);
-    if (generate >= zox_generate_region_mountains && generate <= zox_generate_region_towns) {
+    if (zox_has(region, GenerateTowns)) {   // its towns not placed yet
         h->waiting = 1;
         return NULL;
     }

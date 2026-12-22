@@ -6,7 +6,8 @@
 #define town_dry_seed_shift 7919
 #define town_wet_most 0.15f       // of a town's ground under water at most (any made most worlds townless)
 
-// NOTE: Spawns X Towns per region
+// A region's towns (GenerateTowns, its work as it starts generating: the observer below), after its mountains (its
+//  query's !GenerateMountains): each a rect zone apart from them
 void region_towns_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -24,25 +25,13 @@ void region_towns_system(iter* it) {
     zox_sys_in(Seed);
     zox_sys_in(BlockPosition2);
     zox_sys_in(BlockSize2);
-    zox_sys_out(GenerateRegion);
+    zox_sys_out(GenerateCounter);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Seed, seed);
         zox_sys_i(BlockPosition2, block_position);
         zox_sys_i(BlockSize2, block_size);
-        zox_sys_o(GenerateRegion, generate);
-        // Waits a frame for parent to set on mountains
-        if (generate->value == zox_generate_region_towns_trigger) {
-            generate->value = zox_generate_region_towns;
-            continue;
-        }
-        if (generate->value == zox_generate_region_towns_homes) {
-            generate->value = zox_generate_region_dungeons;
-            continue;
-        }
-        if (generate->value != zox_generate_region_towns) {
-            continue;
-        }
+        zox_sys_o(GenerateCounter, counter);
         byte spawn_count = seed_range(seed->value, towns_count.x, towns_count.y);
         if (dbg_log) {
             zox_log("[%s] Is Spawning [%i] Towns", zox_get_name(e), spawn_count);
@@ -91,7 +80,12 @@ void region_towns_system(iter* it) {
                 zox_log(" + Town [%ix%i] Size [%ix%i]", town_position.x, town_position.y, town_size.x, town_size.y);
             }
         }
-        generate->value = zox_generate_region_towns_homes;
+        generate_step_end(world, e, zox_id(GenerateTowns), counter);
     }
     zox_sys_on_end();
 } zoxd_system(region_towns_system);
+
+// a region starts generating (core Generating): its towns are work to do, once its mountains are placed
+void region_towns_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateTowns));
+}

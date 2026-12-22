@@ -18,9 +18,12 @@ void zox_systems_dungeons(ecs* world) {
         [in] core.Seed,
         [in] blocks.BlockPosition2,
         [in] blocks.BlockSize2,
-        [out] regions.GenerateRegion,
-        [none] regions.Region
+        [out] regions.GenerateCounter,
+        [none] regions.Region,
+        [none] dungeons.GenerateDungeons,
+        [none] !towns.GenerateTowns     // apart from its towns (and mountains, placed before them)
     );
+    zox_on_add(region_dungeons_generate_event, [out] regions.GenerateCounter, [none] regions.Region, [none] core.Generating);
     // Carves them into chunks as they generate, after towns (towns/sys/walls.c), before their light
     zox_system(
         dungeon_chunk_system,

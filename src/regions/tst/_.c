@@ -177,6 +177,18 @@ void zox_tst_region_zones_check(ecs* world) {
     zox_tst_check(!overlaps, "[%i] placement zones overlap", overlaps);
 }
 
+// a fixture's region generating from a module's work on (other modules' tests): core Generating added, its modules'
+//  observers add their work at once (a test runs immediate), then the earlier work (done) ended as its system would
+void zox_tst_region_generate(ecs* world, entity e, const entity* done, byte done_count) {
+    zox_setv(e, GenerateCounter, 0);
+    zox_add(e, Generating);
+    for (byte i = 0; i < done_count; i++) {
+        if (zox_has_id(e, done[i])) {
+            generate_step_end(world, e, done[i], zox_getm(e, GenerateCounter));
+        }
+    }
+}
+
 void zox_tsts_regions() {
     zox_tst_add("region_place", zox_tst_region_place_ready, zox_tst_region_place_check, 30);
     zox_tst_add("region_place_prior", zox_tst_region_place_ready, zox_tst_region_place_prior_check, 30);

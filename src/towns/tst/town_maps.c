@@ -7,7 +7,6 @@ static entity zox_tst_town_regions(ecs* world, entity terrain) {
         const int2 region_position = { x, y };
         const entity current = spawn_region(world, prefab_region, terrain, 666 + x * 31 + y, region_position,
             int2_one, int2_scale1(region_position, length * region_dividor), int2_single(length * region_dividor));
-        zox_setv(current, GenerateRegion, 0);
         int2_hashmap_add(zox_getm(terrain, RegionLinks)->value, region_position, current);
         if (!x && !y) {
             region = current;
@@ -365,8 +364,8 @@ static inline const char* zox_tst_block_name(ecs* world, entity realm, byte id) 
 //  - its roads go round its homes: no road's middle line crosses a home (they cut through them before)
 //  - bare regions of their own seeds on the explicit world's terrain (world_only.c: its heights, no player, no
 //    streaming), from their towns step: the real region_towns_system, homes_spawn_system and town_roads_system, until
-//    every region is past its towns and every town's roads are done (a 300 frame cap); regions stopped there (no
-//    dungeons or population)
+//    every region's towns are placed (no GenerateTowns) and every town's roads are done (a 300 frame cap); the later
+//    modules' work goes on as it would (dungeons, population)
 //  - run: bash bsh/tst.sh town_fixture_homes
 #define zox_tst_homes_regions_count 4
 entity zox_tst_homes_regions[zox_tst_homes_regions_count];
@@ -383,7 +382,8 @@ byte zox_tst_town_fixture_homes_ready(ecs* world) {
             const int2 position = { 4 + i * 2, 3 };
             zox_tst_homes_regions[i] = spawn_region(world, prefab_region, terrain, 1234 + i * 7919, position, int2_one,
                 int2_scale1(position, length), int2_single(length));
-            zox_setv(zox_tst_homes_regions[i], GenerateRegion, zox_generate_region_towns);
+            const entity done[] = { zox_id(GenerateMountains) };
+            zox_tst_region_generate(world, zox_tst_homes_regions[i], done, 1);  // from its towns on
         }
         return 0;
     }
@@ -391,12 +391,7 @@ byte zox_tst_town_fixture_homes_ready(ecs* world) {
     byte busy = 0;
     for (int i = 0; i < zox_tst_homes_regions_count; i++) {
         const entity region = zox_tst_homes_regions[i];
-        const byte generate = zox_getv(region, GenerateRegion);
-        if (generate >= zox_generate_region_dungeons) {
-            zox_setv(region, GenerateRegion, zox_generate_region_end);
-        } else if (generate) {
-            busy = 1;
-        }
+        busy |= zox_has(region, GenerateTowns);
         entity towns[zox_children_capacity];
         const uint count = zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town));
         for (uint j = 0; j < count; j++) {

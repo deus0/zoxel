@@ -47,7 +47,7 @@ static inline byte maps_dump_ready(ecs* world, entity terrain, int* done, int* t
     for (int y = -1; y <= 1; y++)
     for (int x = -1; x <= 1; x++) {
         const entity region = int2_hashmap_get(regions->value, (int2) { x, y });
-        if (!zox_valid(region) || zox_getv(region, GenerateRegion)) {
+        if (!zox_valid(region) || zox_has(region, Generating)) {
             return 0;
         }
         entity towns[zox_children_capacity];

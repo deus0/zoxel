@@ -243,20 +243,24 @@ void zox_tst_npc_attacks_check(ecs* world) {
 //  - a bare region (512 blocks a side, from -256 x 0) under a bare terrain (chunks 16 blocks), two towns in it, and a
 //      region not waiting on its population
 //  - one cell a chunk column, every cell at least the base, the wild's corner the base, each town's column full, its
-//      state on to the end; the other region untouched
+//      work ended (no Generating); the other region untouched
 //  - headless: it was the whole game's first region (2026-12-11), its towns as the world made them (none some seeds)
 #define zox_tst_rp_towns 2
 entity zox_tst_rp_regions[2];
 const int2 zox_tst_rp_centers[zox_tst_rp_towns] = { { -150, 60 }, { 120, 400 } };
 
-static inline entity zox_tst_rp_region(ecs* world, entity terrain, byte state) {
+// generating: from its population on (its mountains, towns and dungeons done), else done generating
+static inline entity zox_tst_rp_region(ecs* world, entity terrain, byte generating) {
     const entity e = zox_new();
     zox_add(e, Region);
     zox_set_parent(world, e, terrain);
     zox_setv(e, BlockPosition2, ((int2) { -256, 0 }));
     zox_setv(e, BlockSize2, int2_single(512));
-    zox_setv(e, GenerateRegion, state);
     zox_set(e, PopulationMap, { 0 });
+    if (generating) {
+        const entity done[] = { zox_id(GenerateMountains), zox_id(GenerateTowns), zox_id(GenerateDungeons) };
+        zox_tst_region_generate(world, e, done, 3);
+    }
     return e;
 }
 
@@ -266,8 +270,8 @@ byte zox_tst_region_population_ready(ecs* world) {
     }
     const entity terrain = zox_new();
     zox_setv(terrain, NodeDepth, 4);
-    zox_tst_rp_regions[0] = zox_tst_rp_region(world, terrain, zox_generate_region_population);
-    zox_tst_rp_regions[1] = zox_tst_rp_region(world, terrain, zox_generate_region_end);
+    zox_tst_rp_regions[0] = zox_tst_rp_region(world, terrain, 1);
+    zox_tst_rp_regions[1] = zox_tst_rp_region(world, terrain, 0);
     for (int i = 0; i < zox_tst_rp_towns; i++) {
         const entity town = zox_new();
         zox_add(town, Town);
@@ -286,8 +290,8 @@ void zox_tst_region_population_check(ecs* world) {
     zox_log("[tst] [metric] region_population [%ix%i] cells, map [%i]", size.x, size.y, map->length);
     zox_tst_check(size.x == 32 && size.y == 32, "the map is [%ix%i] cells, not a chunk column each [32x32]", size.x, size.y);
     zox_tst_check(map->length && map->length == size.x * size.y, "the map is [%i], not [%ix%i]", map->length, size.x, size.y);
-    zox_tst_check(zox_getv(region, GenerateRegion) == zox_generate_region_end, "its state is [%i], not on to the end",
-        zox_getv(region, GenerateRegion));
+    zox_tst_check(!zox_has(region, Generating), "still Generating, its counter at [%i], not ended",
+        zox_getv(region, GenerateCounter));
     if (map->length != size.x * size.y) {
         return;
     }

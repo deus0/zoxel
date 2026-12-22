@@ -89,7 +89,7 @@ byte zox_tst_dungeon_chunk_states_ready(ecs* world) {
         zox_set_link(world, zox_tst_dcs_terrain, RealmLink, realm);     // the load's way to its folder (save's: parent)
         zox_setv(zox_tst_dcs_terrain, NodeDepth, 4);
         zox_tst_dcs_region = zox_new();
-        zox_setv(zox_tst_dcs_region, GenerateRegion, zox_generate_region_dungeons);   // still generating
+        zox_add(zox_tst_dcs_region, Generating);   // still generating
         const int2 center = { -70, 45 };
         const byte2 zone = { 90, 80 };
         const lint seed = 2468;
@@ -122,7 +122,7 @@ byte zox_tst_dungeon_chunk_states_ready(ecs* world) {
         zox_tst_waiting = "frames while the region generates";
         return 0;
     }
-    if (zox_getv(zox_tst_dcs_region, GenerateRegion)) {
+    if (zox_has(zox_tst_dcs_region, Generating)) {
         // a few frames still generating: A must wait
         if (++zox_tst_dcs_frames < 5) {
             return 0;
@@ -132,7 +132,7 @@ byte zox_tst_dungeon_chunk_states_ready(ecs* world) {
             "A went on while its region was still generating");
         zox_tst_dcs_wrong(world, zox_tst_dcs_a, &carved);
         zox_tst_check(!carved, "A carved [%i] voxels while its region was still generating", carved);
-        zox_setv(zox_tst_dcs_region, GenerateRegion, zox_generate_region_end);
+        zox_remove(zox_tst_dcs_region, Generating);
         zox_tst_waiting = "A, L and F carved";
         return 0;
     }

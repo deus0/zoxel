@@ -101,8 +101,8 @@ static byte zox_tst_home_ground_ready(ecs* world) {
         int2 ends[highway_ends_max_tunk];
         const int terrain_length = octree_size(zox_getv(zox_tst_hg_terrain, NodeDepth));
         const int highway_count = highways_in_box(&highways, int2_zero, int2_single(terrain_length - 1), ends, highway_ends_max_tunk);
-        snprintf(waiting, sizeof(waiting), "the one tunk's home map: tunk [%i] region [%i] town [%i] highway waiting [%i] ends [%i]",
-            generated, zox_getv(region, GenerateRegion), zox_getv(town, GenerateTown), highways.waiting, highway_count);
+        snprintf(waiting, sizeof(waiting), "the one tunk's home map: tunk [%i] region's work left [%i] town [%i] highway waiting [%i] ends [%i]",
+            generated, zox_getv(region, GenerateCounter), zox_getv(town, GenerateTown), highways.waiting, highway_count);
         zox_tst_waiting = waiting;
         if (generated != zox_generate_tunk_end && generated != 0) {
             return 0;

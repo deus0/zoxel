@@ -1,7 +1,7 @@
 // tst: dungeons_spawn, a region waiting on its dungeons places them (dungeons_spawn_system), then its population
 //  - bare regions under a bare terrain, one seed: A at 0, B 1024 along, C with a town where A's first dungeon went,
 //      D finished generating, E like A, deleted once its dungeons are in
-//  - A: 1 to its seed's count of dungeons, none overlapping, its state on to population
+//  - A: 1 to its seed's count of dungeons, none overlapping, its dungeons' work ended (GenerateDungeons gone)
 //  - B: A's dungeons, moved with it (seeded by the region's seed, not its place or the frame)
 //  - C: its dungeons avoid its town; D: untouched, no dungeons
 //  - each of A's dungeons: its layout's rooms and corridors as its children (dungeon_layout from its seed and zone,
@@ -17,14 +17,18 @@ static entity zox_tst_dungeons_e_dungeon;       // one of its dungeons, and one 
 static entity zox_tst_dungeons_e_room;
 static const int2 zox_tst_dungeons_shift = { 1024, 0 };
 
-static entity zox_tst_dungeons_region(ecs* world, entity terrain, int2 position, byte state) {
+// generating: from its dungeons on (its mountains and towns done), else done generating
+static entity zox_tst_dungeons_region(ecs* world, entity terrain, int2 position, byte generating) {
     const entity e = zox_new();
     zox_add(e, Region);
     zox_set_parent(world, e, terrain);
     zox_setv(e, Seed, zox_tst_dungeons_seed);
     zox_setv(e, BlockPosition2, position);
     zox_setv(e, BlockSize2, int2_single(512));
-    zox_setv(e, GenerateRegion, state);
+    if (generating) {
+        const entity done[] = { zox_id(GenerateMountains), zox_id(GenerateTowns) };
+        zox_tst_region_generate(world, e, done, 2);
+    }
     return e;
 }
 
@@ -44,10 +48,10 @@ static byte zox_tst_dungeons_spawn_ready(ecs* world) {
     entity* regions = zox_tst_dungeons_regions;
     if (!regions[0]) {
         const entity terrain = zox_new();
-        regions[zox_tst_dungeons_a] = zox_tst_dungeons_region(world, terrain, int2_zero, zox_generate_region_dungeons);
-        regions[zox_tst_dungeons_b] = zox_tst_dungeons_region(world, terrain, zox_tst_dungeons_shift, zox_generate_region_dungeons);
-        regions[zox_tst_dungeons_d] = zox_tst_dungeons_region(world, terrain, int2_zero, zox_generate_region_end);
-        zox_tst_dungeons_e = zox_tst_dungeons_region(world, terrain, (int2) { 0, 2048 }, zox_generate_region_dungeons);
+        regions[zox_tst_dungeons_a] = zox_tst_dungeons_region(world, terrain, int2_zero, 1);
+        regions[zox_tst_dungeons_b] = zox_tst_dungeons_region(world, terrain, zox_tst_dungeons_shift, 1);
+        regions[zox_tst_dungeons_d] = zox_tst_dungeons_region(world, terrain, int2_zero, 0);
+        zox_tst_dungeons_e = zox_tst_dungeons_region(world, terrain, (int2) { 0, 2048 }, 1);
         return 0;
     }
     if (!zox_tst_dungeons_e_room) {
@@ -70,7 +74,7 @@ static byte zox_tst_dungeons_spawn_ready(ecs* world) {
         if (!a.rects) {
             return 1;
         }
-        regions[zox_tst_dungeons_c] = zox_tst_dungeons_region(world, zox_get_parent(world, regions[0]), int2_zero, zox_generate_region_dungeons);
+        regions[zox_tst_dungeons_c] = zox_tst_dungeons_region(world, zox_get_parent(world, regions[0]), int2_zero, 1);
         const entity town = zox_new();
         zox_set_parent(world, town, regions[zox_tst_dungeons_c]);
         zox_add(town, PlacementZone);
@@ -216,8 +220,8 @@ static void zox_tst_dungeons_spawn_check(ecs* world) {
     zox_tst_check(a->rects >= 1 && a->rects <= count, "A placed [%i] dungeons, its seed's count is [%i]", a->rects, count);
     zox_tst_check(!zox_tst_dungeons_overlaps(a), "A's dungeons overlap");
     for (int i = 0; i < zox_tst_dungeons_d; i++) {
-        zox_tst_check(zox_getv(zox_tst_dungeons_regions[i], GenerateRegion) == zox_generate_region_population,
-            "region [%i] didn't go on to its population", i);
+        zox_tst_check(!zox_has(zox_tst_dungeons_regions[i], GenerateDungeons),
+            "region [%i] didn't end its dungeons' work", i);
     }
     const RegionZones* b = &zones[zox_tst_dungeons_b];
     byte moved = b->rects == a->rects;
@@ -229,7 +233,7 @@ static void zox_tst_dungeons_spawn_check(ecs* world) {
     const RegionZones* c = &zones[zox_tst_dungeons_c];
     zox_tst_check(c->rects > 1, "C placed no dungeons beside its town");
     zox_tst_check(!zox_tst_dungeons_overlaps(c), "C's dungeons overlap its town or each other");
-    zox_tst_check(zox_getv(zox_tst_dungeons_regions[zox_tst_dungeons_d], GenerateRegion) == zox_generate_region_end,
+    zox_tst_check(!zox_has(zox_tst_dungeons_regions[zox_tst_dungeons_d], Generating),
         "D, finished generating, started again");
     zox_tst_check(!zones[zox_tst_dungeons_d].rects, "D, finished generating, placed [%i] dungeons", zones[zox_tst_dungeons_d].rects);
     entity dungeons[zox_children_capacity];

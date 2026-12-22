@@ -49,17 +49,14 @@ void dungeons_spawn_system(iter* it) {
     zox_sys_in(Seed);
     zox_sys_in(BlockPosition2);
     zox_sys_in(BlockSize2);
-    zox_sys_out(GenerateRegion);
+    zox_sys_out(GenerateCounter);
     const int sea = terrain_sea_height * render_distance_y;
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Seed, seed);
         zox_sys_i(BlockPosition2, block_position);
         zox_sys_i(BlockSize2, block_size);
-        zox_sys_o(GenerateRegion, generate);
-        if (generate->value != zox_generate_region_dungeons) {
-            continue;
-        }
+        zox_sys_o(GenerateCounter, counter);
         byte spawn_count = seed_range(seed->value, spawn_counts.x, spawn_counts.y);
         entity terrain = zox_get_parent(world, e);
         if (!zox_valid(terrain)) {
@@ -103,7 +100,12 @@ void dungeons_spawn_system(iter* it) {
                     layout.rooms_count, layout.corridors_count);
             }
         }
-        generate->value = zox_generate_region_population;
+        generate_step_end(world, e, zox_id(GenerateDungeons), counter);
     }
     zox_sys_on_end();
 } zoxd_system(dungeons_spawn_system);
+
+// a region starts generating (core Generating): its dungeons are work to do, once its towns are placed
+void region_dungeons_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateDungeons));
+}

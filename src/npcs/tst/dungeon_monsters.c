@@ -40,8 +40,7 @@ byte zox_tst_dungeon_monsters_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_dmon_stage == 0) {
-        zox_tst_dmon_region = zox_new();
-        zox_setv(zox_tst_dmon_region, GenerateRegion, zox_generate_region_end);
+        zox_tst_dmon_region = zox_new();     // done generating: no Generating
         const int2 center = { 40, -40 };
         const byte2 zone = { 100, 100 };
         const lint seed = 777;
