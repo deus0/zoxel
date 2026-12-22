@@ -9,7 +9,9 @@ void set_vode_lods(ecs *world, const VoxelNode *node, byte render_depth) {
             const byte depth = block_model_render_depth(world, zox_get_link(world, e, ModelLink), render_depth);
             if (current_render_depth != depth) {
                 zox_set(e, RenderDepth, { depth });
-                zox_set(e, RenderDepthDirty, { zox_dirty_trigger });
+                if (zox_has(e, Chunk3)) {
+                    zox_add(e, UpdateBlockScale);
+                }
             }
         }
     } else if (has_children_VoxelNode(node)) {

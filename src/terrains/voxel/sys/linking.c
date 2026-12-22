@@ -82,7 +82,6 @@ byte set_entity_chunk(
             max_depth);
         if (old != render_depth) {
             zox_setv(e, RenderDepth, render_depth);
-            zox_setv(e, RenderDepthDirty, zox_dirty_trigger );
         }
     }
     return 1;

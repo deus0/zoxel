@@ -22,6 +22,7 @@ zoxc_int3(ChunkSize);
 zoxc_byte(ChunkLodDirty);
 zox_tag(BlocksSpawned);
 zox_tag(UpdateEntitiesLod);    // a chunk with entities at a new distance: their lods to set (sys/entities_lod.c)
+zox_tag(UpdateBlockScale);     // a chunk whose voxels change size: its BlockScale to set (sys/block_scale.c)
 // weak: where entities are, not who owns them, so unloading a chunk never deletes what walked into it
 //  - npcs are owned by their spawn chunk (ChunkCharacters), the player by its game
 zoxc_arrayd_with_remove(ChunkEntities, entity)
@@ -140,6 +141,7 @@ void zox_components_chunks3(ecs* world) {
     zoxd_byte(ChunkEditSides);
     zoxd_tag(BlocksSpawned);
     zoxd_tag_event(UpdateEntitiesLod);
+    zoxd_tag_event(UpdateBlockScale);
     zoxd_int3(ChunkPosition);
     zoxd_int3(ChunkSize);
     // Links

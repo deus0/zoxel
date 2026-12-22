@@ -97,7 +97,7 @@ zox_tag(BuildMesh);
 zox_tag(BuildMeshWeights);
 zox_tag(MeshDirty);
 zox_tag(SkeletonMeshDirty);
-zoxc_state_remove(RenderDepthDirty);
+zox_tag(UpdateInstanceLod);     // a renderer instance at a new RenderDepth: its lod mesh to link (sys/lod_instance_system.c)
 
 static inline int2 get_texture_size(ecs* world, entity e) {
     return zox_getv(e, TextureSize);
@@ -156,11 +156,10 @@ void zox_components_rendering(ecs *world) {
     zoxd_tag_event(RenderTextureDirty);
     zoxd_tag_event(MeshDirty);
     zoxd_tag_event(SkeletonMeshDirty);
-    zoxd_state(RenderDepthDirty);
+    zoxd_tag_event(UpdateInstanceLod);
     // Properties (Not used in system queries)
     zoxd_nf_tag(MeshBuilt);
     zoxd_nf_tag(MeshColorsBuilt);
-    // zox_dont_fragment(RenderDepthDirty);
     // data
     zoxd_byte(RenderOrder);
     // Properties

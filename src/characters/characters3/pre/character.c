@@ -20,7 +20,6 @@ entity spawn_prefab_character3(ecs *world) {
     zox_setv(e, BlockBrightness, 0);    // blocks' light round it
     zox_setv(e, RenderDepth, 0);
     zox_setv(e, MaxRenderDepth, 0);
-    zox_setv(e, RenderDepthDirty, zox_dirty_none);
     // generation
     zox_setv(e, Seed, 0);
     // name

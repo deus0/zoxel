@@ -1,5 +1,5 @@
-// A tunk's maps done (core Generating removed, its modules' work ended: src/_/fun/generate.c): its chunks told to
-//  generate (RenderDepthDirty)
+// A tunk's maps done (core Generating removed, its modules' work ended: src/_/fun/generate.c): its chunks to be the
+//  size of their new voxels (UpdateBlockScale)
 // TODO: Just Generate here instead of the roundabout way to update chunks
 void tunk_generated_event(iter* it) {
     zox_sys_world();
@@ -12,7 +12,7 @@ void tunk_generated_event(iter* it) {
             if (!zox_valid(chunk3)) {
                 continue;
             }
-            zox_setv(chunk3, RenderDepthDirty, zox_dirty_trigger);
+            zox_add(chunk3, UpdateBlockScale);
         }
     }
 }

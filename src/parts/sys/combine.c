@@ -419,8 +419,7 @@ void body_combine_system(iter* it) {
         }
         byte render_depth = camera_distance_to_npc_render_depth(distance, max_depth);
         if (zox_getv(e, RenderDepth) != render_depth) {
-            zox_setm(e, RenderDepth, render_depth);
-            zox_setv(e, RenderDepthDirty, zox_dirty_trigger);
+            zox_setv(e, RenderDepth, render_depth);
         }
         if (dbg_log) {
             zox_log("Body [%s] Depth [%i] Scale [%f]", zox_get_name(e), max_depth, block_scale->value);

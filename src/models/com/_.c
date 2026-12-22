@@ -8,6 +8,7 @@ zox_tag(HueComplement);    // a colors node: its colour the complement of the mo
                            //  tint node: the vox's Color's (sys/block.c block_node_tint)
 zox_tag(ModelCharacter);
 zox_tag(BakeModel);
+zox_tag(UpdateRendererLod);      // an owner at a new RenderDepth: its renderer child's lod mesh to link (sys/renderer_lod.c)
 // a model node's kind (set_model_node_kind): its process's events and systems filter on it
 zox_tag(ModelColorsNode);
 zox_tag(ModelFillNode);         // an ellipsoid in each box of its "shape" input
@@ -131,6 +132,7 @@ zox_tag(SettingOutlines);
 zox_tag(SettingTerrainRes);
 
 void zox_components_models(ecs* world) {
+    zoxd_tag_event(UpdateRendererLod);
     zoxd_tag(VoxFile);
     zoxd_tag(SettingBlockRes);
     zoxd_tag(SettingOutlines);

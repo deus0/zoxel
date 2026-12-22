@@ -15,7 +15,6 @@ entity spawn_prefab_block_vox(
     zox_setv(e, Brightness, 1);
     zox_setv(e, BlockBrightness, 0);
     zox_setv(e, RenderDepth, render_depth_uninitialized);
-    zox_setv(e, RenderDepthDirty, zox_dirty_none);
     // BlockLink to original voxel meta data
     zox_setv(e, BlockScale, vox_model_scale);
     // Chunk3

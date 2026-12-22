@@ -74,7 +74,6 @@ entity spawn_block_vox_instanced(
     zox_set_link(world, e, ModelLink, model);
     zox_setv(e, MaxRenderDepth, mdepth);
     zox_setv(e, RenderDepth, block_model_render_depth(world, model, render_depth));
-    zox_setv(e, RenderDepthDirty, zox_dirty_trigger);
     zox_set_tag(e, Invisible, render_disabled);
     zox_setv(e, Position3D, positionf);
     zox_setv(e, Scale1, scale);

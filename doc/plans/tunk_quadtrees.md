@@ -33,7 +33,7 @@ flat arrays; the cheaper wins are elsewhere (below).
      `VegetationMap` under mountains
   5. `town_map_system` (towns/sys/maps.c, `GenerateTowns`, after 4): writes `TownMap`, roads set `HeightMap`, clear
      `VegetationMap`
-  6. `tunk_generated_event` (tunks/sys/stack_trigger.c, `Generating` removed): its chunks `RenderDepthDirty`
+  6. `tunk_generated_event` (tunks/sys/stack_trigger.c, `Generating` removed): its chunks `UpdateBlockScale`
 
 ### Every reader
 

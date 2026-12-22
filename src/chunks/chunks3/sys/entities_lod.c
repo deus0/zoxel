@@ -20,7 +20,6 @@ void chunk_entities_lod_system(iter* it) {
             byte old_render_depth = zox_getv(e2, RenderDepth);
             if (old_render_depth != new_render_depth) {
                 zox_setv(e2, RenderDepth, new_render_depth );
-                zox_setv(e2, RenderDepthDirty, zox_dirty_trigger);
             }
         }
         zox_remove(e, UpdateEntitiesLod);

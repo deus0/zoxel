@@ -50,7 +50,7 @@ Done: `GenerateTunk` and its step values are gone. tst tunk_generate checks it a
   mountains and towns each add their tag (`GenerateBiomes`, `GenerateHeights`, `GenerateVegetation`,
   `GenerateMountains`, `GenerateTowns`) as regions do. Heights and vegetation wait on `!GenerateBiomes`, mountains on
   both, towns on `!GenerateMountains`. The biome link is made as its biome map is done (biomes/sys/average.c).
-- `tunk_generated_event` (tunks/sys/stack_trigger.c, OnRemove of `Generating`) tells its chunks (RenderDepthDirty).
+- `tunk_generated_event` (tunks/sys/stack_trigger.c, OnRemove of `Generating`) tells its chunks (`UpdateBlockScale`).
 - A lod raised while it generates is held: the stream adds `TunkLodPending` (its new lod in RenderDepth), and
   `tunk_lod_pending_system` starts it again at that lod once `Generating` is gone. Landfill waits on both.
 - Readers check `Generating`.

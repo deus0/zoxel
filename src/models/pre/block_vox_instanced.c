@@ -9,7 +9,6 @@ entity spawn_prefab_block_vox_instanced(ecs *world, entity prefab) {
     zox_setv(e, Brightness, 1);
     zox_setv(e, BlockBrightness, 0);
     zox_setv(e, Color, color_green);
-    zox_setv(e, RenderDepthDirty, zox_dirty_trigger);
     // spawned hidden (streamed in, or placed: a chunk saved and loaded again places its blocks as edits), faded in
     //  (mesh_fade_system)
     zox_setv(e, MeshFade, 1);

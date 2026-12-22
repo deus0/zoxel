@@ -79,11 +79,11 @@ void prepare_skeleton_mesh(
     if (mesh && mesh == preparing) {
         return;
     }
-    if (zox_valid(preparing)) {
-        zox_unlink(world, e, PreparingMesh, preparing);
-    }
-    // NOTE: Moving back to the active depth, nothing to swap
+    // moving back to the active depth, nothing to swap
     if (mesh && mesh == active) {
+        if (zox_valid(preparing)) {
+            zox_unlink(world, e, PreparingMesh, preparing);
+        }
         return;
     }
     if (!mesh) {
@@ -94,6 +94,7 @@ void prepare_skeleton_mesh(
     } else if (dbg_log) {
         zox_log("[%s] reusing skeleton mesh at depth [%i]", zox_getn(e), depth);
     }
+    // it replaces the one before: an unlink of that first, in the same frame, took this link off too (tst render_depth_mesh)
     zox_link(world, e, PreparingMesh, mesh);
 }
 
@@ -181,8 +182,6 @@ void skeleton_meshes_system(iter* it) {
             preparing = 0;
         }
         byte is_voxels_updated = zox_has(vox, ChunkUpdate);
-        byte is_depth_updated = zox_has(owner, RenderDepthDirty) &&
-            zox_getv(owner, RenderDepthDirty) == zox_dirty_active;
         if (is_voxels_updated) {
             refresh_skeleton_meshes(world, e, active);
             if (preparing) {
@@ -192,14 +191,11 @@ void skeleton_meshes_system(iter* it) {
         }
         byte has_voxels = vcolors->length > 0;
         byte has_depth = render_depth != render_depth_uninitialized;
-        byte is_prepare = is_voxels_updated ||
-            is_depth_updated ||
-            (!active && !preparing);
+        const byte depth = byte_min(render_depth, node_depth);
+        // the mesh it has, or is getting, isn't its RenderDepth's
+        const entity mesh = preparing ? preparing : active;
+        const byte is_prepare = is_voxels_updated || !mesh || zox_getv(mesh, RenderDepth) != depth;
         if (has_voxels && has_depth && is_prepare) {
-            byte depth = render_depth;
-            if (depth > node_depth) {
-                depth = node_depth;
-            }
             prepare_skeleton_mesh(
                 world,
                 e,

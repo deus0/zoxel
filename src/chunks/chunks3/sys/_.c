@@ -163,10 +163,10 @@ void zox_systems_chunks3(ecs *world) {
     zox_system(
         block_scale_system,
         zoxp_update,
-        [in] rendering.RenderDepthDirty,
         [in] rendering.RenderDepth,
         [out] blocks.BlockScale,
         [none] chunks3.Chunk3,
+        [none] chunks3.UpdateBlockScale
     );
     zox_system(
         chunk_entities_lod_system,

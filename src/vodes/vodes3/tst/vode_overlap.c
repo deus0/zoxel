@@ -63,8 +63,7 @@ void tst_vode_overlap_system(iter* it) {
     const int terrain_length = octree_size(terrain_depth);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_tst_overlap_frame_activity |= zox_has(e, RenderDepthDirty) &&
-            zox_getv(e, RenderDepthDirty) == zox_dirty_active;
+        zox_tst_overlap_frame_activity |= zox_has(e, UpdateInstanceLod);
         zox_sys_i(VoxelLocalPosition, local);
         const entity chunk = zox_get_parent(world, e);
         if (zox_tst_overlap_reloaded && zox_valid(chunk) && zox_has(chunk, Loaded)) {

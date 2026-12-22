@@ -3,17 +3,13 @@ void block_scale_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RenderDepthDirty);
     zox_sys_in(RenderDepth);
     zox_sys_out(BlockScale);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RenderDepthDirty, dirty);
         zox_sys_i(RenderDepth, rdepth);
         zox_sys_o(BlockScale, scale);
-        if (dirty->value != zox_dirty_active) {
-            continue;
-        }
+        zox_remove(e, UpdateBlockScale);
         entity terrain = zox_get_parent(world, e);
         if (!zox_valid(terrain) || !zox_has(terrain, BlockScale)) {
             continue;

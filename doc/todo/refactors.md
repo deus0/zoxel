@@ -30,8 +30,8 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 		  its numbers go in engine/experiments.md
 		- 1. `StreamDirty`, `StreamDirty2`: on a streamer, not on chunks: done (done.md 2026-12-22)
 		- 2. `RenderDistanceDirty`: done, gone: the set of `RenderDistance` is the event (done.md 2026-12-22)
-		- 3. `RenderDepthDirty`, `LightOctreeDirty`, `NpcSpawnZoneDirty`: next, 2's way where it fits (an observer adding
-		  a work tag). The last two are read settled too (engine/states.md, pending reads)
+		- 3. `RenderDepthDirty`: done, gone the same way (done.md 2026-12-22)
+		- 4. `LightOctreeDirty`, `NpcSpawnZoneDirty`: next, read settled too (engine/states.md, pending reads)
 	- PlayerStateDirty, ActiveActionDirty, GenerateCharacter: state machines read by value, left as they are
 - The shared `Generate` state (a `zoxc_state` byte, deprecated: doc/engine/depreciated.md "Byte states") off its
   ~55 files: biomes, textures, characters, parts, quests, npcs, nodes, maps..: `Generate` itself becomes a generic

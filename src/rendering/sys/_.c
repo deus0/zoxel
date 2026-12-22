@@ -31,10 +31,11 @@ void zox_systems_rendering(ecs *world) {
     zox_system(
         lod_instance_system,
         zoxp_update,
-        [in] rendering.RenderDepthDirty,
         [in] rendering.RenderDepth,
-        [none] rendering.RendererInstance
+        [none] rendering.RendererInstance,
+        [none] rendering.UpdateInstanceLod
     );
+    zox_observer(instance_depth_event, EcsOnSet, [in] rendering.RenderDepth);
     zox_system(
         mesh_fade_system,
         zoxp_update,

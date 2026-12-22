@@ -42,9 +42,10 @@ void zox_systems_models(ecs* world) {
     zox_system(
         renderer_lod_system,
         zoxp_update,
-        [in] rendering.RenderDepthDirty,
         [in] rendering.RenderDepth,
+        [none] models.UpdateRendererLod
     );
+    zox_observer(renderer_depth_event, EcsOnSet, [in] rendering.RenderDepth);
     // a model's graph run by its stack (sys/stack.c); prefabs' too (a realm part's models, its bodies' instances)
     zox_system_1(
         model_stack_system,

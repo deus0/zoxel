@@ -183,10 +183,8 @@ Entities with 20 components:
     present at zero: the NPC spawn system queries the settled value before spawning, and light queue systems use the
     component as their query anchor while workers mutate it in place. `zoxc_state_remove` would hide settled NPC chunks
     or detach nonempty light queues from their systems.
-  - render events: `RenderDepthDirty` (removed when settled): many writers and readers in lod streaming, a pair would cost
-    2 systems more for no fewer components
-- Gone: `ItemDirty`, `Bounds3Dirty` (and `bounds3_enable_system`), `SettingDirty`, `RenderDistanceDirty` (2026-12-22: a
-  chunk's `RenderDistance` set is the event, each module's observer adds its work tag to the chunks with work,
+- Gone: `ItemDirty`, `Bounds3Dirty` (and `bounds3_enable_system`), `SettingDirty`, `RenderDistanceDirty` and `RenderDepthDirty` (2026-12-22: a
+  set of `RenderDistance` or `RenderDepth` is the event, each module's observer adds its work tag to those with work,
   patterns/events.md)
 
 ## Tests

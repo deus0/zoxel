@@ -78,9 +78,9 @@ Module order matters: `chunks → physics → models → bones → characters �
    - `combine_vox_system` builds the voxels → `VoxelNodeDirty` → `ChunkUpdate` on the vox.
    - `character_bone_spawn_system` spawns bones under the skeleton → `SkeletonDirty`.
    - `skeleton_meshes_system` sees the vox `ChunkUpdate`, spawns or rebuilds a mesh for the depth, and swaps it in when built.
-4. LOD: chunk systems set `RenderDepth` + `RenderDepthDirty` on the character.
-   - `renderer_lod_system` sets the renderer's `InstanceLink`.
-   - `skeleton_meshes_system` prepares or reuses a mesh for the new depth.
+4. LOD: chunk systems set `RenderDepth` on the character, the set is the event.
+   - `renderer_depth_event` adds `UpdateRendererLod`, its `renderer_lod_system` sets the renderer's `InstanceLink`.
+   - `skeleton_meshes_system` prepares or reuses a mesh when its own (preparing, or active) is of another depth.
 
 ---
 
