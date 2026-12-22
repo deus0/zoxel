@@ -7,15 +7,14 @@ Work running or queued now, and who has it. Finished items go to [done.md](done.
 Every task taken from a doc/todo file, its file named (decided 2026-12-22); done ones go to done.md.
 | task | item | state |
 |---|---|---|
-| summon-step1 | [summon.md](../plans/summon.md) goal 1 | queued, resumes |
+| summon-build | [summon.md](../plans/summon.md) goal 1 | queued, resumes |
 | test-windows-g1 to g4 | current.md 3, item 5: render tests' windows | queued |
-| aesthetic-town-stall, light-flood-crash, level-blocks-spawned, tables-stream-stall, touch-play-abort, ui3-occlusion-centre, resize-edge-wobble, game-tests-reduce | bugs.md: each its bug (reports) | queued |
-| flake-npc-flee-hurt, flake-sky-clouds, flake-doorway-turned, flake-glow-light-segv, flake-end-game-cleanup | bugs.md flaky tests (reports: minimal fixtures, assertions kept) | queued |
-| town-view-seed, tst-nosaves-pids, dark-relight-test | bugs.md test fixes | queued |
-| clothes-unripped-holes | current.md 3, item 1 | queued |
+| tables-stream-stall, touch-play-abort, ui3-occlusion-centre, resize-edge-wobble, game-tests-reduce | bugs.md: each its bug (reports) | queued |
+| flee-fixed-step, sky-clouds-drawn | bugs.md flaky tests, their fixes | queued |
+| town-view-seed, tst-nosaves-pids | bugs.md test fixes | queued |
 | streamer-margin | next.md Streaming: a margin at chunk edges | queued |
 | xr-one-window-fix | current.md: one game window open at a time | queued |
-| perf-idle-span, perf-fly-span, ui-leaks-fixture | stats/slowest.md speedups | queued |
+| ui-leaks-fixture | stats/slowest.md speedups | queued |
 | realm-delete-confirm, part-slot-tooltips, loading-realm-stage, loading-cancel, dpad-slider, selected-label, window-maximize-resize, map-markers-outlines | ui.md | queued |
 | pickup-delay, grass-particles-colour, pickup-event, rarity-realm-colours, placement-lock | gameplay.md | queued |
 | npc-skill-range, death-event, death-camera | characters.md | queued |

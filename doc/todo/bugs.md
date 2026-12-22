@@ -20,7 +20,8 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - lod_swap (local, busy machine 2026-12-22, once): it flies for a fixed time, 38 frames saw no lod swap so nothing was
   tested; no holes or dark swaps. Passes 3 of 3 after. To fix: fly until enough swaps are seen, not for a time
 - npc_flee_hurt (CI 2026-12-16, once): the hurt npc went 3 to 5 away, not running; the player hadn't settled in 3s
-  and it went on. Passes 3 of 3 locally
+  and it went on. Passes 3 of 3 locally. Read 2026-12-22: likely the land it runs over (a new world each run) and its
+  uneven steps. To fix: the step fixed as npc_attacks does, the world seeded
 - xr_navigator (CI xr simulator, 2026-12-16, once): the taskbar never opened ([0] of [0] uis), every check after it
   failed. Passes 3 of 3 locally
 - particle_glow (CI 2026-12-17, once): 'the particles weren't drawn: [4] and [68] lit pixels'. Passes 4 of 4
@@ -87,6 +88,7 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   (coop_respawn_navigator, 100 save errors, 2026-11-26)
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
   chunk), so tests of them use a no-player world of their own (doors, door_rays, gravity_cube_vode: the air chunk)
+  By design, read 2026-12-22: the test level turns them off (zox_tst_level_vodes, src/vodes/_.c). Left: say so in tests.md
 - nodegraph_values is flaky, the same on 999b39131 (2026-12-22, 4 fails of 5): the right click on its start panel opens the
   empty space's menu, so its delete item never comes. The click is inside the panel (logged), which is likely being
   redrawn after the edit before it. To fix: the panel under the pointer at the press, not at the menu a frame on
@@ -95,9 +97,8 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   list them)
   Read 2026-12-22: the wait before each count watches entities buffers and textures, not the heap, so late frees read as
   growth, and only the last two rounds are compared. To fix: compare to the lowest of the rounds, or wait on the heap too
-- dark_relight_emitter (lights3/sys/dark.c) has no test that fails without it: glow_relight's covered tunnel keeps
-  blocks' light whether it runs or not (the sun's dark floods the sky's channel). A case where a dark crosses a glow
-  stone's block light is needed (dark_last_step covers dark_flood_light's last step only); module_tests.md terrains
+- dark_relight_emitter (lights3/sys/dark.c) is checked inside a chunk (dark_last_step), not across a chunk's edge, where the
+  glow stone is the neighbour's
 - tables_stream (terrains, headless) stalls in terrains' module build: "a small terrain stream step to settle (gpu
   buffers [0] ...)" (2026-12-12)
 - touch_play aborts (flecs: entities created in multithreaded mode), the same on 98e2cb72d (2026-12-13)
@@ -107,6 +108,8 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 
 ## Play test findings
 - sky_clouds failed once in CI (2026-12-18, run 50320927083: no cloud looking up, 0.03% of the band), passed locally
+  Read 2026-12-22: its picture is asked for once a cloud has drifted, with no wait for the clouds to be drawn (cloud_field
+  waits for the camera's passes). To fix: wait the same way
 - doorway_turned failed in CI (2026-12-18, run 50310456383, its module and shard runs both: stuck at x 7.9 before
   the wall at 8) but passed 4 of 4 locally: flaky under CI's load
   Read 2026-12-22: turned 35 degrees it's 1.13 across, over the doorway's 1, so it only passes if the wall's contacts turn

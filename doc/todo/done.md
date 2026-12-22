@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-22
+- 2026-12-22 [tests] perf_idle measures 2 seconds, was 6, and perf_fly flies 2, was 5: one chunk crossing (stats/slowest.md)
 - 2026-12-22 [editor] a sound graph's nodes show their waves, each one a play and pause button of the sound as far as that node (SoundPaused, spawn_sound_preview); sound graphs end in an output node; a number's input takes a node's sound (the window refused it); wires name the node they come from (tst nodegraph_sounds, sound_pause)
 - 2026-12-22 [ui] a zoomed out node's labels hung out of its left side: a left aligned text was moved for its new font size twice, by its fit and by its glyphs (texts/sys/fit.c)
 - 2026-12-22 [core] `Generate` a tag, not a byte: the system of an entity's kind (Biome, Music, NodeGraphLinker) makes it and removes it, GenerateMusic folded into it, GenerateName its own tag. NodeGraphQueued, NodeGraphRerun and the engine's biome blocks system went with it. Texture stacks draw in zoxp_begin, before the systems that recolour them: a restyle in the merge that removed the tag kept its old colours (tst texture_stack_budget)
