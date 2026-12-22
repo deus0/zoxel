@@ -95,9 +95,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       passes); check on the headset which path opened two (the direct ActiveState writes only sync toggles). Queued: xr-one-window-fix, a
       window closed by resume or death leaves its frame on, and the next opening opens it again
 ## 3. Test fixes
-1. [ ] [parts] clothes_res6's skin holes check fails by seed (seed-random, 21 holes in a shirt): ripped clothes have
-      holes by design; the check only on unripped ones (an UnrippedGarment tag), or better test the nodes and look
-      at the clothes in node graph art passes (clothes is a designer tool)
+1. [ ] [parts] a shirt isn't worn at all by seed: clothes fails at Block Res 4 to 6 with seed 666 (zox_tst_seed=666), the
+      shirt's front 447 skin holes of 959 cells, none of its voxels or colours in the body. Not a ripped one (read
+      2026-12-22, it has no RippedCloth), and the same at 62ec5299c. Likely the same as the player's shirt not being
+      one of its builds' (above): find what the combine drops it for
 5. [ ] [tests] render tests' windows: each the smallest its checks need (zox_tst_set_args "--window WxH", app arg
       --window), screenshots 0.73 GB in tst/ (block_vox_graphs, font_glyphs_fill, hdr_bloom, hdr_target, xr_eyes, the
       post processing toggles most); doc/howto/tests.md's render tests section says how
