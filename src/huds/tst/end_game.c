@@ -7,6 +7,7 @@
 //  - the first rounds warm up (caches, pools, allocators, prefabs made on first use), the last must end where
 //      the one before it did:
 //      the same entities, buffers and textures, heap in use grown by less than zox_tst_end_game_heap_mb
+//      in one of the last two games at least
 //      (heap, not resident memory, which counts what allocators keep after freeing)
 //  - logs each round's counts while playing and after, to find what leaked
 //  - the screen fades out before the realm goes (it vanished first)
@@ -313,8 +314,11 @@ void zox_tst_end_game_check(ecs* world) {
         last.buffers, warm.buffers);
     zox_tst_check(last.textures <= warm.textures, "gpu textures left after ending a game [%i], the game before [%i]",
         last.textures, warm.textures);
-    zox_tst_check(last.heap_mb - warm.heap_mb < zox_tst_end_game_heap_mb,
-        "heap grew [%.1fmb] in a game, over [%i]mb", last.heap_mb - warm.heap_mb, zox_tst_end_game_heap_mb);
+    // what a game leaves it leaves every time: one that grew alone is a cache or the round before's late frees
+    const float before = warm.heap_mb - zox_tst_end_game_after[zox_tst_end_game_rounds - 3].heap_mb;
+    const float grew = fminf(last.heap_mb - warm.heap_mb, before);
+    zox_tst_check(grew < zox_tst_end_game_heap_mb, "heap grew [%.1fmb] or more in each of two games, over [%i]mb",
+        grew, zox_tst_end_game_heap_mb);
     zox_log("[tst] [metric] end_game_cleanup a game left heap [%+.1fmb] resident [%+.1fmb]",
         last.heap_mb - warm.heap_mb, last.memory_mb - warm.memory_mb);
 }

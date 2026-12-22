@@ -414,5 +414,6 @@ void zox_tsts_block_breaks(ecs* world) {
     zox_tst_add("block_break_streaming_world", block_break_ready, block_break_check, 300);
     zox_tst_set_setup("block_break_streaming_world", moving_break_setup, 1);
     zox_tst_set_game("block_break_streaming_world");
+    zox_tst_set_args("block_break_streaming_world", "--far 1");   // it looks at two chunks, all its land settles each break
 #endif
 }

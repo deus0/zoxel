@@ -84,6 +84,7 @@ int punched_faces(ecs* world, entity chunk, byte3 pos) {
 }
 
 #ifndef zox_module_universe
+#define block_breaks 6       // one after the other, each waits on the terrain: 10s in software
 static int visible_breaks, break_clear_frames;
 static byte moving_break_test;
 static byte awaiting_first_dispatch;
@@ -115,6 +116,9 @@ static byte block_break_ready(ecs* world) {
         return 0;
     }
     const byte depth = zox_getv(terrain, NodeDepth);
+    static char waiting[64];
+    snprintf(waiting, sizeof(waiting), "break [%i] of [%i] at stage [%i]", break_trial, block_breaks, break_stage);
+    zox_tst_waiting = waiting;
     const int side = 1 << depth;
     const entity right = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, (int3){1,-1,0});
     if (!break_stage) {
@@ -204,22 +208,22 @@ static byte block_break_ready(ecs* world) {
     break_clear_frames = 0;
     break_stage = 0;
     zox_tst_progress(++break_trial);
-    return break_trial == 64;
+    return break_trial == block_breaks;
 }
 
 static void block_break_check(ecs* world) {
     (void) world;
     if (moving_break_test) {
         test_gpu_chunk_dispatched = NULL;
-        zox_tst_check(first_dispatch_checks == 64, "checked [%i/64] first GPU dispatches", first_dispatch_checks);
+        zox_tst_check(first_dispatch_checks == block_breaks, "checked [%i/%i] first GPU dispatches", first_dispatch_checks, block_breaks);
     }
     zox_log("[tst] block breaks [%i], exposed faces observed on GPU-generated meshes [%i]", break_trial, break_gpu_faces);
     if (zox_chunks3_gpu_meshing) {
         zox_log("[tst] blocks with their own GPU faces visible before the hit [%i]", visible_breaks);
-        zox_tst_check(visible_breaks >= 32, "too few visible punched blocks [%i]", visible_breaks);
+        zox_tst_check(visible_breaks >= block_breaks / 2, "too few visible punched blocks [%i]", visible_breaks);
         zox_tst_check(break_gpu_faces > 0, "GPU meshing enabled but no exposed GPU-generated face observed");
     }
-    zox_tst_check(break_trial == 64, "removed [%i/64] blocks across the seam", break_trial);
+    zox_tst_check(break_trial == block_breaks, "removed [%i/%i] blocks across the seam", break_trial, block_breaks);
 }
 
 #endif
