@@ -20,6 +20,7 @@ zoxc_double(AnimateTexture);    // a time an animated texture last changed (crac
 zoxc_int2(TilemapSize);
 zox_tag(TextureLink);
 zox_tag(TextureGraph);       // a texture's graph (ins/graph.c): its processes' variables set from their texture (eve/_.c)
+zox_tag(TextureGraphPreview);
 // texture graphs' nodes (ins/graph.c): each draws on its "texture" input, out its "texture" output to the next
 zox_tag(FillNode);           // its "color" over the whole texture, made its size
 zox_tag(FillShape2Node);     // its "color" over its region: its "shape" (shapes2), "inset", "width", "corner"; "gradient"
@@ -85,6 +86,7 @@ void zox_components_textures(ecs* world) {
     zoxd_int2(TilemapSize);
     zoxd_nf_link(TextureLink);
     zoxd_tag(TextureGraph);
+    zoxd_tag(TextureGraphPreview);
     zoxd_tag(FillNode);
     zoxd_tag(FillShape2Node);
     zoxd_tag(BevelNode);

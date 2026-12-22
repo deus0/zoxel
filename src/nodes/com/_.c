@@ -1,10 +1,11 @@
 // Types
 zox_tag(Node);
 zox_tag(NodeGraph);         // a graph: its nodes and variables its children, its starts its NodeLinks
-zoxc_int2(NodegraphPlace);   // authoring position at zoom 1, used for loose nodes
+zoxc_int2(NodegraphPlace);   // authored position at zoom 1
 zox_tag(NodeVariable);      // a named value (ZoxName, a generic value component): a graph's default or a process's own
 zox_tag(NodeOutput);        // a node's named output (ZoxName its role): inputs wire to it, a process writes its own value
 zox_tag(NodeSnapshot);      // a node's step in a preview: its run's output as the node left it (SnapshotOfLink)
+zox_tag(NodePreviewOriginalLink);
 zox_tag(StackSnapshots);    // a stack run's entity (an editor's preview): each step snapshotted (NodeSnapshot), else none
 zox_tag(SnapshotOfLink);    // a snapshot's node
 zox_tag(NodeInput);         // a node's named input (ZoxName its role): a graph variable (VariableLink), or its own value
@@ -73,6 +74,7 @@ void zox_components_nodes(ecs* world) {
     zoxd_tag(NodeVariable);
     zoxd_tag(NodeInput);
     zoxd_tag(NodeSnapshot);
+    zoxd_nf_link(NodePreviewOriginalLink);
     zoxd_tag(StackSnapshots);
     zoxd_nf_link(SnapshotOfLink);
     zoxd_tag(NodeOutput);

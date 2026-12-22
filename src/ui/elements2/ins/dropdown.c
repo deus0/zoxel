@@ -13,8 +13,8 @@ static void dropdown_pick(ecs* world, ClickEventData event) {
     item_list_close(world, dropdown);
 }
 
-entity spawn_dropdown(ecs* world, entity parent, entity canvas, int2 position, int2 size, float2 anchor,
-    const char* const* options, byte count, byte selected, byte font_size, byte layer)
+entity spawn_dropdown_action(ecs* world, entity parent, entity canvas, int2 position, int2 size, float2 anchor,
+    const char* const* options, byte count, byte selected, byte font_size, byte layer, ClickEvent action)
 {
     count = int_min(count, int_min(layouts2_children_capacity, 255));
     selected = selected < count ? selected : 0;
@@ -30,10 +30,17 @@ entity spawn_dropdown(ecs* world, entity parent, entity canvas, int2 position, i
     }
     const entity popup = spawn_item_list_popup(world, button, (int2) { size.x, count * size.y });
     for (uint i = 0; i < count; i++) {
-        const entity item = spawn_item_list_item(world, popup, options[i], size, i, font_size, (ClickEvent) { dropdown_pick });
+        const entity item = spawn_item_list_item(world, popup, options[i], size, i, font_size, action);
         if (i == selected) {
             zox_set_link(world, button, DropdownSelectedLink, item);
         }
     }
     return button;
+}
+
+entity spawn_dropdown(ecs* world, entity parent, entity canvas, int2 position, int2 size, float2 anchor,
+    const char* const* options, byte count, byte selected, byte font_size, byte layer)
+{
+    return spawn_dropdown_action(world, parent, canvas, position, size, anchor, options, count, selected, font_size,
+        layer, (ClickEvent) { dropdown_pick });
 }

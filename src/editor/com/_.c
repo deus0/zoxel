@@ -8,11 +8,18 @@ zox_tag(InspectorUI);
 zox_tag(NodegraphUI);       // the nodegraph window (ins/nodegraph.c)
 zox_tag(NodegraphView);     // its pan view: a right click there its menu (eve/_.c)
 zox_tag(NodegraphSourceLink);   // the pin or variable it's wiring from, until an input is clicked
+zox_tag(NodegraphMoveLink);     // the node awaiting a placement click
+zox_tag(NodegraphSocketLink);
+zox_tag(NodegraphExecOutput);
 zox_tag(NodegraphPreviewLink);
+zox_tag(NodegraphPreviewGraphLink);
+zoxc_byte(NodegraphPreviewPending);
 zox_tag(NodegraphSelectedLink); // the node clicked last: its step drawn bigger
 zoxc_lint(NodegraphPreviewSeed);    // its preview's seed (the menu's "next seed")
 zox_tag(NodegraphStepsHidden);  // its steps' icons folded away (the menu's "hide steps")
 zox_tag(NodegraphValueField);   // a variable's value typed in, set on Enter (its Target the variable)
+zox_tag(NodegraphPropertyLink);
+zox_tag(NodegraphCollapsedLink);
 zox_tag(NodegraphStepIcon);
 zox_tag(NodegraphCard);
 zox_tag(NodegraphCapture);
@@ -41,11 +48,18 @@ void zox_components_editor(ecs* world) {
     zoxd_tag(NodegraphUI);
     zoxd_tag(NodegraphView);
     zoxd_nf_link(NodegraphSourceLink);
+    zoxd_nf_link(NodegraphMoveLink);
+    zoxd_nf_link(NodegraphSocketLink);
+    zoxd_tag(NodegraphExecOutput);
     zoxd_nf_link(NodegraphPreviewLink);
+    zoxd_nf_link(NodegraphPreviewGraphLink);
+    zoxd_byte(NodegraphPreviewPending);
     zoxd_nf_link(NodegraphSelectedLink);
     zoxd_lint(NodegraphPreviewSeed);
     zoxd_tag(NodegraphStepsHidden);
     zoxd_tag(NodegraphValueField);
+    zoxd_nf_link(NodegraphPropertyLink);
+    zoxd_nf_links(NodegraphCollapsedLink);
     zoxd_tag(NodegraphStepIcon);
     zoxd_tag(NodegraphCard);
     zoxd_tag(NodegraphCapture);

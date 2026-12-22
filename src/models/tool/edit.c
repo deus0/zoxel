@@ -1,7 +1,7 @@
-#define nodegraph_tool_property_max 24
+#define nodegraph_tool_property_max 26
 
 static const char* nodegraph_tool_type_name(NodegraphPropertyType type) {
-    const char* names[] = { "byte", "byte3", "ushort", "int", "float", "rgba" };
+    const char* names[] = { "byte", "byte3", "ushort", "int", "float", "rgba", "float6" };
     return names[type];
 }
 
@@ -45,19 +45,21 @@ static int nodegraph_tool_properties(NodegraphProperty* properties) {
         { "Byte3Value", zox_id(Byte3Value), tool_byte3 },
         { "IntValue", zox_id(IntValue), tool_int },
         { "FloatValue", zox_id(FloatValue), tool_float },
+        { "ModelRatio", zox_id(ModelRatio), tool_float6 },
+        { "ColorHSV", zox_id(ColorHSV), tool_float6 },
     };
     memcpy(properties, supported, sizeof(supported));
     return sizeof(supported) / sizeof(*supported);
 }
 
-typedef void (*model_nodegraph_property_row)(const char*, void*);
+typedef void (*model_nodegraph_property_row)(entity, const char*, const char*, byte, void*);
 
 // These are component-backed model settings. Reporting them for the graph UI
 // leaves serialized components and the stack's input bindings as they are.
 void model_nodegraph_property_rows(ecs* world, entity node, model_nodegraph_property_row emit, void* context) {
     NodegraphProperty fields[nodegraph_tool_property_max];
     const int count = nodegraph_tool_properties(fields);
-    char label[160];
+    char value[160];
     for (int i = 0; i < count; i++) {
         const NodegraphProperty field = fields[i];
         const void* data = zox_get_id(node, field.component);
@@ -65,32 +67,51 @@ void model_nodegraph_property_rows(ecs* world, entity node, model_nodegraph_prop
             continue;
         }
         switch (field.type) {
-            case tool_byte: snprintf(label, sizeof(label), "%s: %u", field.name, *(const byte*) data); break;
-            case tool_ushort: snprintf(label, sizeof(label), "%s: %u", field.name, *(const ushort*) data); break;
-            case tool_int: snprintf(label, sizeof(label), "%s: %d", field.name, *(const int*) data); break;
-            case tool_float: snprintf(label, sizeof(label), "%s: %.9g", field.name, *(const float*) data); break;
+            case tool_byte: snprintf(value, sizeof(value), "%u", *(const byte*) data); break;
+            case tool_ushort: snprintf(value, sizeof(value), "%u", *(const ushort*) data); break;
+            case tool_int: snprintf(value, sizeof(value), "%d", *(const int*) data); break;
+            case tool_float: nodegraph_format_floats(value, sizeof(value), data, 1); break;
             case tool_byte3: {
                 const byte3 v = *(const byte3*) data;
-                snprintf(label, sizeof(label), "%s: %u %u %u", field.name, v.x, v.y, v.z);
+                snprintf(value, sizeof(value), "%u %u %u", v.x, v.y, v.z);
                 break;
             }
             case tool_color: {
                 const color v = *(const color*) data;
-                snprintf(label, sizeof(label), "%s: %u %u %u %u", field.name, v.r, v.g, v.b, v.a);
+                snprintf(value, sizeof(value), "%u %u %u %u", v.r, v.g, v.b, v.a);
+                break;
+            }
+            case tool_float6: {
+                const float6 v = *(const float6*) data;
+                const float entries[] = { v.x, v.y, v.z, v.w, v.u, v.v };
+                nodegraph_format_floats(value, sizeof(value), entries, 6);
                 break;
             }
         }
-        emit(label, context);
+        emit(field.component, field.name, value,
+            field.type == tool_byte && nodegraph_tool_byte_range(field.component).y == 1, context);
     }
-    const entity ranges[] = { zox_id(ModelRatio), zox_id(ColorHSV) };
-    for (size_t i = 0; i < sizeof(ranges) / sizeof(*ranges); i++) {
-        const float6* v = zox_get_id(node, ranges[i]);
-        if (v) {
-            snprintf(label, sizeof(label), "%s: %.5g..%.5g / %.5g..%.5g / %.5g..%.5g",
-                zox_get_name(ranges[i]), v->x, v->y, v->z, v->w, v->u, v->v);
-            emit(label, context);
+}
+
+byte model_nodegraph_edit_property(ecs* world, entity node, entity component, const char* text) {
+    NodegraphProperty fields[nodegraph_tool_property_max];
+    const int count = nodegraph_tool_properties(fields);
+    for (int i = 0; i < count; i++) {
+        if (fields[i].component == component) {
+            return nodegraph_set_property_value(world, node, fields[i], text, nodegraph_tool_byte_range);
         }
     }
+    return 0;
+}
+
+const char* const* model_nodegraph_pin_options(ecs* world, entity pin, byte* count) {
+    static const char* const modes[] = { [wfc2_blend] = "Blend", [wfc2_shaped] = "Shaped" };
+    if (zox_has(pin, PinWfcMode)) {
+        *count = sizeof(modes) / sizeof(*modes);
+        return modes;
+    }
+    *count = 0;
+    return NULL;
 }
 
 static byte nodegraph_tool_set(ecs* world, entity graph, char* edit) {

@@ -20,10 +20,15 @@ The hierarchy controls ownership. `NodeLink` defines execution edges and
 targets are omitted. The CLI records `--bind NAME=FILE` in `settings.txt`;
 supply those bindings when replaying a resolved graph.
 
+The editor displays entity 0 as **Start**. Its outgoing execution sockets
+edit the root's `NodeLink` entries. Model and stacked texture graphs have one
+entry. Process graphs can have several. The Start panel is part of the view
+and has no separate record in the file.
+
 Runtime processes, compiled stacks, generation events, and snapshot children
 are transient. The editor derives automatic positions and routing when it
 opens the graph. The optional `nodes.NodegraphPlace` component preserves an
-authored position, such as a loose node created on the canvas. Viewport pan,
+authored position for a node, including nodes attached to execution. Viewport pan,
 zoom, selection, and export dimensions belong to the current view.
 The loader also accepts the earlier `editor.NodegraphPlace` name.
 
@@ -35,3 +40,7 @@ ownership hooks are omitted. The loader can skip IDs or prefabs from modules
 that are absent, so opening a graph in a smaller build may omit some data.
 The file can hold more than the stack executor can run in one chain. A compiled
 stack currently supports 64 steps and eight inputs per step.
+
+Model graphs can have a `size` variable of type `Byte3Value`. Generation reads
+it by name before the first step, even if the editor shows no wire. A zero
+size leaves shapes unscaled. A size node can override the run's initial size.

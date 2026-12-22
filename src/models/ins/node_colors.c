@@ -13,6 +13,10 @@ entity spawn_node_model_colors(
     return e;
 }
 
+static entity spawn_node_model_colors_default(ecs* world) {
+    return spawn_node_model_colors(world, color_white, 1);
+}
+
 entity spawn_node_model_colors_seed(
     ecs* world,
     byte count)

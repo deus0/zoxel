@@ -43,7 +43,7 @@ static void item_list_hide(ecs* world, entity list) {
     }
 }
 
-static void item_list_close(ecs* world, entity list) {
+void item_list_close(ecs* world, entity list) {
     item_list_hide(world, list);
     const entity canvas = zox_get_link(world, list, ItemListCanvas);
     if (canvas && zox_get_link(world, canvas, OpenItemList) == list) {

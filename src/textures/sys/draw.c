@@ -145,6 +145,11 @@ byte texture_stack_run_values(ecs* world, entity e, entity graph, TextureData* d
 }
 
 void texture_stack_run(ecs* world, entity e, entity graph, TextureData* data, int2 size) {
+    if (zox_has(e, TextureGraphPreview)) {
+        const StackValue seed = { "seed", { .i = (int) zox_getv(e, Seed) } };
+        texture_stack_run_values(world, e, graph, data, size, &seed, 1);
+        return;
+    }
     StackValue values[texture_stack_values_max];
     const int count = texture_stack_values(world, e, values);
     texture_stack_run_values(world, e, graph, data, size, values, count);

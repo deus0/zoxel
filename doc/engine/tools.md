@@ -122,18 +122,26 @@ final result sits on the right. Ordinary exports run headlessly, and
 `--preview` includes step images even when `--no-snapshots` skips individual
 snapshot files.
 
-Each node panel starts with its title followed by execution and data sockets.
-Inputs are on the left and outputs on the right. Linked inputs show the source
-name. Unconnected scalars, vectors, and colors have a value field beside the
-pin label. Click the field, enter a value, and press Enter to refresh the
-preview. Click a variable or an output and then an input's label to wire it.
-Step snapshots sit below the pins and properties when available. The output
-node connects to the final result.
+Click **Start** or its output socket, then click a node's execution input to
+set the entry. Repeat the connection to disconnect it. An execution output
+can also insert a loose node into a model or texture chain. Use the canvas's
+right-click menu to create nodes and typed variables. Right-click a node's
+title and choose **Move node**, then right-click the destination.
 
-Some model settings are stored directly on the node as components. Box
-dimensions, thickness, voxel indices, WFC options, size ratios, and seeded
-color ranges appear as read-only rows when present. The CLI's
-`--set node:...` option can edit the properties listed by `--schema`.
+Select a variable or data output, then select an input's socket or label to wire it.
+The editor checks value types and execution order. Right-click a connected
+input and choose **Disconnect** to restore its local value. Edit local
+numbers, vectors, and colors in their fields, then press Enter. Booleans
+use toggles and WFC mode uses a dropdown. Click **Properties** to fold away
+node settings such as box dimensions, color ranges, and solver settings.
+
+Edits affecting execution queue a fresh preview. The current run finishes
+on its own copy while the editor accepts more changes. The next run uses
+the latest values and wiring. Texture previews use the graph's color and
+frame settings, with the random seed controlled by **Next seed**.
+Step snapshots appear under the properties,
+and the output connects to the final result. Use **Save graph** and
+**Open saved** in the canvas menu to round-trip edits and authored positions.
 
 See the [nodegraph file format](../io/nodes.md) for saved values, links, layout
 hints, and external bindings.

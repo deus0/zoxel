@@ -91,8 +91,11 @@ void import_models(ecs* world) {
     zox_systems_models(world);
     spawn_prefabs_models(world);
     spawn_block_graphs(world);
-    add_node_kind("shape3", spawn_node_model_shape_default);   // the graph editor's create menu
-    add_node_kind("scatter", spawn_node_model_scatter_default);
+    add_graph_node_kind("shape3", zox_id(ModelGraph), spawn_node_model_shape_default);
+    add_graph_node_kind("fill", zox_id(ModelGraph), spawn_node_model_fill_default);
+    add_graph_node_kind("colors", zox_id(ModelGraph), spawn_node_model_colors_default);
+    add_graph_node_kind("scatter", zox_id(ModelGraph), spawn_node_model_scatter_default);
+    add_graph_node_kind("end", zox_id(ModelGraph), spawn_node_model_end);
     add_node_preview(spawn_model_preview);                      // and its previews (eve/snapshot.c)
     node_graph_spawn_new = spawn_model_graph_new;               // and its New > Graph
     spawn_file_type_voxes(world);

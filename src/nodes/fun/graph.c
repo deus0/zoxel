@@ -285,14 +285,19 @@ typedef entity (*node_kind_spawn)(ecs* world);
 typedef struct {
     const char* name;
     node_kind_spawn spawn;
+    entity graph_type;
 } NodeKind;
 NodeKind node_kinds[node_kinds_max];
 byte node_kinds_count = 0;
 
-void add_node_kind(const char* name, node_kind_spawn spawn) {
+void add_graph_node_kind(const char* name, entity graph_type, node_kind_spawn spawn) {
     if (node_kinds_count < node_kinds_max) {
-        node_kinds[node_kinds_count++] = (NodeKind) { name, spawn };
+        node_kinds[node_kinds_count++] = (NodeKind) { name, spawn, graph_type };
     }
+}
+
+void add_node_kind(const char* name, node_kind_spawn spawn) {
+    add_graph_node_kind(name, 0, spawn);
 }
 
 // a graph's preview for an editor: a module's (add_node_preview) that can run graph (models: its model graphs,
@@ -360,7 +365,8 @@ void remove_node(ecs* world, entity node) {
 entity spawn_node_snapshot(ecs* world, entity target, entity node) {
     const entity snapshot = zox_new();
     zox_add(snapshot, NodeSnapshot);
-    zox_link(world, snapshot, SnapshotOfLink, node);
+    const entity original = zox_get_link(world, node, NodePreviewOriginalLink);
+    zox_link(world, snapshot, SnapshotOfLink, original ? original : node);
     zox_set_parent_non_fragment(world, snapshot, target);
     return snapshot;
 }

@@ -48,7 +48,62 @@ static byte nodegraph_transient_id(entity id) {
         id == zox_id(NodeBegin) || id == zox_id(NodeEnd) || id == zox_id(NodeExit) || id == zox_id(ProcessStart) ||
         id == zox_id(NodeGraphQueued) || id == zox_id(NodeGraphRerun) || id == zox_id(StackSnapshots) ||
         id == zox_id(CurrentNodeLink) || id == zox_id(NextNodeLink) || id == zox_id(ProcessLink) ||
-        id == zox_id(NodeProcessLink) || id == zox_id(SnapshotOfLink);
+        id == zox_id(NodeProcessLink) || id == zox_id(SnapshotOfLink) || id == zox_id(NodePreviewOriginalLink);
+}
+
+// Preview runs own a stable copy of the authored tree. Unlike the file format,
+// a copy in this world can keep its external asset links.
+entity clone_nodegraph_for_preview(ecs* world, entity graph, entity holder) {
+    entity_array_d* originals = create_entity_array_d(initial_dynamic_array_size);
+    nodegraph_save_gather(world, graph, originals);
+    entity_array_d* copies = create_entity_array_d(initial_dynamic_array_size);
+    for (size_t i = 0; i < originals->size; i++) {
+        entity_array_d_add(copies, zox_new());
+    }
+    entity_array_d* links = zox_each_collect(world, EcsDontFragment);
+    for (size_t i = 0; i < originals->size; i++) {
+        const entity source = originals->data[i], copy = copies->data[i];
+        const int parent = i ? entity_array_d_index(originals, zox_get_parent(world, source)) : -1;
+        zox_set_parent_non_fragment(world, copy, parent >= 0 ? copies->data[parent] : holder);
+        const entity prefab = ecs_get_target(world, source, EcsIsA, 0);
+        if (prefab) {
+            ecs_add_pair(world, copy, EcsIsA, prefab);
+        }
+        const ecs_type_t* type = ecs_get_type(world, source);
+        for (int j = 0; type && j < type->count; j++) {
+            const ecs_id_t id = type->array[j];
+            if (ecs_id_is_pair(id) || id == ecs_id(EcsParent) || id == EcsPrefab || nodegraph_transient_id(id)) {
+                continue;
+            }
+            const ecs_type_info_t* info = ecs_get_type_info(world, id);
+            if (!info || !info->size) {
+                ecs_add_id(world, copy, id);
+            } else if (!info->hooks.ctor && !info->hooks.copy && !info->hooks.dtor) {
+                ecs_set_id(world, copy, id, info->size, ecs_get_id(world, source, id));
+            }
+        }
+        for (size_t j = 0; j < links->size; j++) {
+            const entity relation = links->data[j];
+            if (!nodegraph_transient_id(relation)) {
+                for (int k = 0; ; k++) {
+                    const entity target = ecs_get_target(world, source, relation, k);
+                    if (!target) {
+                        break;
+                    }
+                    const int place = entity_array_d_index(originals, target);
+                    ecs_add_pair(world, copy, relation, place >= 0 ? copies->data[place] : target);
+                }
+            }
+        }
+        if (zox_has(source, Node)) {
+            zox_link(world, copy, NodePreviewOriginalLink, source);
+        }
+    }
+    const entity root = copies->data[0];
+    dispose_entity_array_d(links);
+    dispose_entity_array_d(copies);
+    dispose_entity_array_d(originals);
+    return root;
 }
 
 // writes graph to path, 1 if it did

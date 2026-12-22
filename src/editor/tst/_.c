@@ -263,6 +263,8 @@ void zox_tsts_editor() {
     zox_tst_add("nodegraph_layout", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_layout_check, 20);
     zox_tst_add("nodegraph_format", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_format_check, 20);
     zox_tst_add("nodegraph_pins", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_pins_check, 20);
+    zox_tst_add("nodegraph_entries", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_entries_check, 20);
+    zox_tst_add("nodegraph_regeneration", zox_tst_nodegraph_regeneration_ready, NULL, 40);
     zox_tst_add("nodegraph_edit", zox_tst_nodegraph_edit_ready, zox_tst_nodegraph_edit_check, 40);
     zox_tst_add("nodegraph_values", zox_tst_nodegraph_values_ready, zox_tst_nodegraph_values_check, 40);
     zox_tst_add("nodegraph_save", zox_tst_nodegraph_save_ready, zox_tst_nodegraph_save_check, 30);
@@ -279,7 +281,7 @@ void zox_tsts_editor() {
     zox_tst_add("inspector_search", zox_tst_inspector_search_ready, zox_tst_hierarchy_search_check, 20);
     static const char* app_tests[] = {
         "editor_menubar", "hierarchy_big", "hierarchy_spawned", "hierarchy_slots_hidden",
-        "inspector_shrink", "files_move", "hierarchy_prefabs", "inspector_tooltip", "nodegraph_view", "nodegraph_edit", "nodegraph_values", "nodegraph_save", "graph_files", "title_icon", "editor",
+        "inspector_shrink", "files_move", "hierarchy_prefabs", "inspector_tooltip", "nodegraph_view", "nodegraph_edit", "nodegraph_values", "nodegraph_save", "nodegraph_regeneration", "graph_files", "title_icon", "editor",
         "hierarchy_fold", "hierarchy_roots", "file_window", "file_window_resources", "hierarchy_search",
         "files_search", "inspector_search"
     };

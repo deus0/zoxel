@@ -61,15 +61,21 @@ static entity texture_graph_int(ecs* world, entity graph, const char* name, int 
     return e;
 }
 
-// the graph's next node (tag), after last (0: its first): its "texture" input the last's output (the target first)
-entity texture_graph_node(ecs* world, entity graph, entity* last, entity tag) {
+static entity spawn_texture_graph_step(ecs* world, entity tag, entity source) {
     const entity e = spawn_node_leaf(world, prefab_node);
     zox_add_id(e, tag);
-    wire_node_input(world, e, zox_id(PinTexture), *last ? find_node_pin(world, *last, zox_id(NodeOutput), zox_id(PinTexture)) :
-        find_node_variable(world, graph, node_graph_target));
+    spawn_node_input(world, e, zox_id(PinTexture), source, 0);
     if (tag != zox_id(TextureOutputNode)) {
         spawn_node_output_in_place(world, e, zox_id(PinTexture));   // drawn on: no value per run
     }
+    return e;
+}
+
+// The graph's next texture input comes from the preceding output or its target variable.
+entity texture_graph_node(ecs* world, entity graph, entity* last, entity tag) {
+    const entity source = *last ? find_node_pin(world, *last, zox_id(NodeOutput), zox_id(PinTexture)) :
+        find_node_variable(world, graph, node_graph_target);
+    const entity e = spawn_texture_graph_step(world, tag, source);
     new_link_single_node(world, *last ? *last : graph, e);
     *last = e;
     return e;
@@ -79,6 +85,27 @@ entity texture_graph_node(ecs* world, entity graph, entity* last, entity tag) {
 void texture_node_color(ecs* world, entity node, entity role, color value) {
     const entity e = spawn_node_input(world, node, role, 0, 0);
     zox_setv(e, ColorValue, value);
+}
+
+static entity spawn_texture_fill_default(ecs* world) {
+    const entity node = spawn_texture_graph_step(world, zox_id(FillNode), 0);
+    texture_node_color(world, node, zox_id(PinColor), color_white);
+    return node;
+}
+
+static entity spawn_texture_vary_default(ecs* world) {
+    const entity node = spawn_texture_graph_step(world, zox_id(VaryNode), 0);
+    const entity amount = spawn_node_input(world, node, zox_id(PinAmount), 0, 0);
+    const entity seed = spawn_node_input(world, node, zox_id(PinSeed), 0, 0);
+    const entity edge = spawn_node_input(world, node, zox_id(PinEdge), 0, 0);
+    zox_setv(amount, ByteValue, 24);
+    zox_setv(seed, IntValue, 0);
+    zox_setv(edge, ByteValue, 1);
+    return node;
+}
+
+static entity spawn_texture_output_default(ecs* world) {
+    return spawn_texture_graph_step(world, zox_id(TextureOutputNode), 0);
 }
 
 static void texture_node_float(ecs* world, entity node, entity role, float value) {
@@ -234,11 +261,12 @@ static entity spawn_texture_graph_vary(ecs* world, const char* name, byte graybo
 //  snapshot (StackSnapshots); 0 for another graph
 #define texture_preview_size 32
 entity spawn_texture_preview(ecs* world, entity graph, entity holder, lint seed) {
-    (void) seed;
     if (!zox_valid(graph) || !zox_has(graph, TextureGraph)) {
         return 0;
     }
     const entity e = spawn_texture(world, prefab_texture, int2_single(texture_preview_size));
+    zox_setv(e, Seed, seed);
+    zox_add(e, TextureGraphPreview);
     zox_add(e, StackSnapshots);
     zox_set(e, Generate, { 0 });
     set_texture_graph(world, e, graph);
@@ -250,6 +278,9 @@ entity spawn_texture_preview(ecs* world, entity graph, entity holder, lint seed)
 
 void spawn_texture_graphs(ecs* world) {
     add_node_preview(spawn_texture_preview);
+    add_graph_node_kind("fill", zox_id(TextureGraph), spawn_texture_fill_default);
+    add_graph_node_kind("vary", zox_id(TextureGraph), spawn_texture_vary_default);
+    add_graph_node_kind("output", zox_id(TextureGraph), spawn_texture_output_default);
     texture_graph_fill = spawn_texture_graph_fill(world);
     texture_graph_frame = spawn_texture_graph_frame(world);
     texture_graph_icon = spawn_texture_graph_icon(world);

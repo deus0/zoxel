@@ -31,8 +31,11 @@ entity zox_tst_nodegraph_view_panel(ecs* world, entity list, entity target) {
     entity children[nodegraph_view_max * 4];
     const uint count = zox_get_children(world, list, children, nodegraph_view_max * 4);
     for (uint i = 0; i < count; i++) {
-        if (zox_has(children[i], Target) && zox_getv(children[i], Target) == target) {
-            return children[i];
+        const entity child = children[i];
+        if (zox_has(child, Target) && zox_getv(child, Target) == target &&
+            !zox_has(child, NodegraphValueField) && !zox_has(child, NodegraphMenuKind) &&
+            !zox_has(child, Dropdown) && !zox_get_link(world, child, NodegraphPropertyLink)) {
+            return child;
         }
     }
     return 0;
@@ -137,7 +140,7 @@ static byte zox_tst_nodegraph_view_ready(ecs* world) {
             }
             zox_tst_check(panels == 4, "[%i] node panels, not 4", panels);
             zox_tst_check(variables == 1, "[%i] variable panels, not 1", variables);
-            zox_tst_check(lines == 5, "[%i] link segments, expected two straight links and one three-segment branch", lines);
+            zox_tst_check(lines == 8, "[%i] link segments, expected Start and three node edges", lines);
             zox_tst_check(green, "the link to the NodeTrue node isn't green");
             zox_tst_check(zox_has(list, ListPannable), "the view isn't pannable");
             zox_tst_check(zox_getv(list, ListZoom) < 1, "the graph's wider than its window, it didn't zoom out to fit");
@@ -235,7 +238,7 @@ static void zox_tst_nodegraph_layout_check(ecs* world) {
         "the side node is at column [%i] row [%i], not under the chain's 3rd", side_node.column, side_node.row);
     NodegraphViewNode_array_d* collected = nodegraph_view_collect(world, graph);
     entity_array_d* variables = zox_children_collect(world, graph, zox_id(NodeVariable));
-    const NodegraphViewLayout layout = nodegraph_view_measure(world, collected, variables, 0);
+    const NodegraphViewLayout layout = nodegraph_view_measure(world, collected, variables, 0, 0);
     const NodegraphViewNode left = collected->data[nodegraph_view_index(collected, chain[0])];
     const NodegraphViewNode right = collected->data[nodegraph_view_index(collected, chain[1])];
     zox_tst_check(left.width > right.width && left.pin_width[0] > 0 && left.pin_width[1] == 0,
@@ -265,7 +268,7 @@ static void zox_tst_nodegraph_layout_check(ecs* world) {
     }
     zox_tst_check(same, "the same graph produced different placements");
     int2 points[6];
-    nodegraph_execution_route(layout, left, right, points);
+    nodegraph_execution_route(world, layout, left, right, points);
     const int2 next = nodegraph_layout_place(layout, right);
     zox_tst_check(points[0].x == a.x + left.width / 2 && points[0].y == a.y &&
         points[5].x == next.x - right.width / 2 && points[5].y == next.y,
@@ -291,6 +294,10 @@ static void zox_tst_nodegraph_format_check(ecs* world) {
     zox_tst_check(!nodegraph_variable_parse(world, variable, "nan") &&
         !nodegraph_variable_parse(world, variable, "12oops") && zox_getv(variable, FloatValue) == original,
         "invalid numeric input changed a value");
+    zox_setv(variable, FloatValue, 0.8f);
+    nodegraph_variable_value(world, variable, value, sizeof(value));
+    zox_tst_check(!strcmp(value, "0.8") && nodegraph_variable_parse(world, variable, value) &&
+        zox_getv(variable, FloatValue) == 0.8f, "a compact field changed its stored float");
     zox_remove(variable, FloatValue);
     zox_setv(variable, ColorValue, ((color) { 12, 86, 210, 99 }));
     nodegraph_variable_value(world, variable, value, sizeof(value));
@@ -321,6 +328,13 @@ static void zox_tst_nodegraph_pins_check(ecs* world) {
     nodegraph_pin_label(world, value, info, label, sizeof(label));
     zox_tst_check(info.source == variable && !info.editable && !strcmp(label, "size / Vec3 <- dimensions") &&
         !nodegraph_edit_value(world, value, "1 1 1"), "wired pin did not show or protect its source");
+    const entity wrong = spawn_node_variable(world, graph, "scalar");
+    zox_setv(wrong, IntValue, 3);
+    zox_tst_check(!nodegraph_wire(world, value, wrong) && zox_get_link(world, value, VariableLink) == variable,
+        "an incompatible value replaced a valid connection");
+    zox_tst_check(nodegraph_wire(world, value, 0) && !zox_get_link(world, value, VariableLink) &&
+        byte3_equals(zox_getv(value, Byte3Value), (byte3) { 9, 6, 3 }) && nodegraph_wire(world, value, variable),
+        "disconnecting or reconnecting a pin lost its local value");
     const NodegraphPinInfo result = nodegraph_pin_info(world, output);
     zox_tst_check(!result.editable && result.type && !strcmp(result.type, "Shape") &&
         !color_equal(info.tint, result.tint), "typed output or pin color missing");
@@ -330,6 +344,139 @@ static void zox_tst_nodegraph_pins_check(ecs* world) {
     dispose_entity_array_d(inputs);
     dispose_entity_array_d(outputs);
     zox_delete(graph);
+}
+
+static void zox_tst_nodegraph_entries_check(ecs* world) {
+    const entity graph = spawn_nodegraph(world, 0, "multiple entries");
+    const entity first = spawn_node_leaf(world, prefab_node);
+    const entity second = spawn_node_leaf(world, prefab_node);
+    zox_set_parent_non_fragment(world, first, graph);
+    zox_set_parent_non_fragment(world, second, graph);
+    zox_tst_check(nodegraph_change_entry(world, graph, first) && nodegraph_change_entry(world, graph, second) &&
+        zox_get_links_count(world, graph, NodeLink) == 2, "a process graph lost an entry");
+    zox_tst_check(nodegraph_change_entry(world, graph, second) && zox_get_parent(world, second) == graph &&
+        nodegraph_change_execution(world, graph, first, second) &&
+        !nodegraph_change_execution(world, graph, second, first),
+        "disconnecting or joining an entry failed, or a cycle was accepted");
+    const entity model = spawn_model_graph_new(world, "single entry");
+    const entity colors = spawn_node_model_colors(world, color_white, 2);
+    const entity end = spawn_node_model_end(world);
+    zox_set_parent_non_fragment(world, colors, model);
+    zox_set_parent_non_fragment(world, end, model);
+    zox_tst_check(nodegraph_change_entry(world, model, colors) && nodegraph_change_execution(world, model, colors, end) &&
+        nodegraph_change_entry(world, model, end) && zox_get_links_count(world, model, NodeLink) == 1 &&
+        zox_get_link(world, model, NodeLink) == end && !zox_get_link(world, colors, NodeLink) &&
+        zox_get_parent(world, colors) == model, "the replacement entry did not preserve graph ownership");
+    zox_tst_check(model_nodegraph_edit_property(world, colors, zox_id(NodeColors), "3") == 2 &&
+        model_nodegraph_edit_property(world, colors, zox_id(NodeColors), "3") == 1 &&
+        !model_nodegraph_edit_property(world, colors, zox_id(NodeColors), "256") && zox_getv(colors, NodeColors) == 3,
+        "property validation or change detection failed");
+    zox_setv(end, NodegraphPlace, ((int2) { 167, -52 }));
+    const entity copy = clone_nodegraph_for_preview(world, model, 0);
+    const entity copied_end = zox_get_link(world, copy, NodeLink);
+    zox_tst_check(copied_end && copied_end != end && zox_get_parent(world, copied_end) == copy &&
+        zox_get_link(world, copied_end, NodePreviewOriginalLink) == end &&
+        int2_equals(zox_getv(copied_end, NodegraphPlace), (int2) { 167, -52 }),
+        "preview cloning lost its entry, authored placement or snapshot identity");
+    zox_delete(copy);
+    zox_delete(model);
+    zox_delete(graph);
+}
+
+static byte zox_tst_nodegraph_regeneration_ready(ecs* world) {
+    static int step;
+    static entity window, graph, node, end, before, before_copy;
+    static double began, edits_ms;
+    zox_tst_progress(step);
+    if (!step) {
+        const entity canvas = zox_tst_ui_fixture_canvas(world);
+        if (!canvas) {
+            return 0;
+        }
+        zox_tst_mouse_end();
+        node = spawn_node_model_colors(world, color_white, 2);
+        end = spawn_node_model_end(world);
+        new_link_single_node(world, node, end);
+        graph = spawn_model_graph(world, 0, "preview edits", node);
+        window = spawn_nodegraph_window(world, canvas, graph);
+        step++;
+        return 0;
+    }
+    const entity preview = zox_get_link(world, window, NodegraphPreviewLink);
+    const entity copy = zox_get_link(world, window, NodegraphPreviewGraphLink);
+    zox_tst_waiting = step == 1 ? "the initial preview" : "the edited preview and its final snapshot";
+    if (step == 1) {
+        if (!preview || !copy || !zox_get_link(world, preview, TextureLink)) {
+            return 0;
+        }
+        before = preview;
+        before_copy = copy;
+        began = get_time_ms();
+        nodegraph_commit_value(world, window, node, zox_id(NodeColors), "3");
+        nodegraph_commit_value(world, window, node, zox_id(NodeColors), "4");
+        edits_ms = get_time_ms() - began;
+        const entity copied = zox_get_link(world, copy, NodeLink);
+        zox_tst_check(zox_getv(node, NodeColors) == 4 && zox_getv(copied, NodeColors) == 2 &&
+            zox_valid(before) && zox_getv(window, NodegraphPreviewPending),
+            "the edit changed the active run or did not queue its replacement");
+        step++;
+        return 0;
+    }
+    const entity list = get_editor_window_list(world, window);
+    if (step == 2) {
+        if (preview == before || !preview || !copy || !zox_get_link(world, preview, TextureLink)) {
+            return 0;
+        }
+        entity start = 0;
+        iter children = zox_children(world, list);
+        while (zox_children_next(children)) {
+            for (int i = 0; i < children.count; i++) {
+                const entity child = children.entities[i];
+                if (zox_has(child, ClickEvent) && zox_getv(child, ClickEvent) == &button_event_nodegraph_start) {
+                    start = child;
+                }
+            }
+        }
+        if (!start) {
+            return 0;
+        }
+        zox_tst_check(!zox_valid(before) && !zox_valid(before_copy) &&
+            zox_getv(zox_get_link(world, copy, NodeLink), NodeColors) == 4 && find_node_snapshot(world, preview, node),
+            "the replacement run did not bake the latest edit for the authored node");
+        zox_log("nodegraph two edits %.3f ms, preview refreshed in %.1f ms", edits_ms, get_time_ms() - began);
+        on_element_clicked(world, dbg_player, start);
+        step++;
+        return 0;
+    }
+    if (step == 3) {
+        zox_tst_waiting = "Start's selected output and the End input socket";
+        if (zox_get_link(world, window, NodegraphSourceLink) != graph) {
+            return 0;
+        }
+        iter children = zox_children(world, list);
+        while (zox_children_next(children)) {
+            for (int i = 0; i < children.count; i++) {
+                const entity socket = children.entities[i];
+                if (zox_get_link(world, socket, NodegraphSocketLink) == end &&
+                    !zox_has(socket, NodegraphExecOutput)) {
+                    zox_children_end(children);
+                    on_element_clicked(world, dbg_player, socket);
+                    step++;
+                    return 0;
+                }
+            }
+        }
+        return 0;
+    }
+    zox_tst_waiting = "End connected to Start";
+    if (zox_get_link(world, graph, NodeLink) != end) {
+        return 0;
+    }
+    zox_tst_check(zox_get_links_count(world, graph, NodeLink) == 1 && zox_get_parent(world, node) == graph &&
+        !zox_get_link(world, node, NodeLink), "the Start socket changed execution ownership incorrectly");
+    zox_delete(window);
+    zox_delete(graph);
+    return 1;
 }
 
 // tst: nodegraph_edit, a graph edited in the view: a right click's menu creates a node, clicks wire its output to a
@@ -504,11 +651,11 @@ static byte zox_tst_nodegraph_edit_ready(ecs* world) {
             }
             NodegraphViewNode_array_d* nodes = nodegraph_view_collect(world, zox_tst_nodegraph_edit_graph);
             entity_array_d* variables = zox_children_collect(world, zox_tst_nodegraph_edit_graph, zox_id(NodeVariable));
-            const NodegraphViewLayout layout = nodegraph_view_measure(world, nodes, variables, 0);
+            const NodegraphViewLayout layout = nodegraph_view_measure(world, nodes, variables, 0, window);
             const NodegraphViewNode from = nodes->data[nodegraph_view_index(nodes, source)];
             const NodegraphViewNode to = nodes->data[nodegraph_view_index(nodes, zox_tst_nodegraph_edit_start)];
-            const int2 output = nodegraph_pin_socket(from, nodegraph_layout_place(layout, from), 1, 0);
-            const int2 input = nodegraph_pin_socket(to, nodegraph_layout_place(layout, to), 0, 0);
+            const int2 output = nodegraph_pin_socket(from, nodegraph_node_position(world, layout, from), 1, 0);
+            const int2 input = nodegraph_pin_socket(to, nodegraph_node_position(world, layout, to), 0, 0);
             byte output_wired = 0, input_wired = 0;
             iter lines = zox_children(world, list);
             while (zox_children_next(lines)) {
@@ -691,6 +838,7 @@ static byte zox_tst_nodegraph_save_ready(ecs* world) {
             zox_tst_nodegraph_save_graph = spawn_nodegraph(world, 0, "tst_menu_save");
             const entity start = spawn_node_leaf(world, prefab_node);
             set_ZoxName(world, start, "start");
+            zox_setv(start, NodegraphPlace, ((int2) { 75, 16 }));
             new_link_single_node(world, zox_tst_nodegraph_save_graph, start);
             const entity box = spawn_node_variable(world, zox_tst_nodegraph_save_graph, "box");
             zox_setv(box, Byte3Value, byte3_single(3));
@@ -757,6 +905,8 @@ static byte zox_tst_nodegraph_save_ready(ecs* world) {
             const entity start = zox_get_link(world, loaded, NodeLink);
             const entity box = find_node_variable(world, loaded, "box");
             zox_tst_check(start && !strcmp(zox_get(start, ZoxName)->value, "start"), "the loaded graph doesn't start at start");
+            zox_tst_check(start && zox_has(start, NodegraphPlace) &&
+                int2_equals(zox_getv(start, NodegraphPlace), (int2) { 75, 16 }), "the attached node lost its saved place");
             zox_tst_check(box && byte3_equals(zox_getv(box, Byte3Value), byte3_single(3)), "the loaded box isn't 3 3 3");
             const entity linked = find_node_pin(world, start, zox_id(NodeInput), zox_id(PinSize));
             const entity local = find_node_pin(world, start, zox_id(NodeInput), zox_id(PinA));
