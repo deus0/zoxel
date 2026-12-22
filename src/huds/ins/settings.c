@@ -113,6 +113,8 @@ void on_menu_options_tab(ecs* world, const ClickEventData event) {
     const int shown = zox_has(event.clicked, ChildIndex) ? zox_getv(event.clicked, ChildIndex) : -1;
     if (shown >= 0 && shown < menu_options_shown_count) {
         menu_options_tab = menu_options_shown[shown];
+    } else if (shown == menu_options_shown_count) {
+        menu_options_tab = menu_options_tabs_count;     // About, after the settings tabs
     }
 }
 
@@ -211,6 +213,22 @@ void on_menu_about_discord(ecs* world, const ClickEventData event) {
     zox_app_open_url(zox_discord_url);
 }
 
+extern entity spawn_menu_options(ecs*, entity, entity, int2, float2);
+
+// About's Reset button: every setting back to its default, the window reopened (on About) to show their values
+void on_menu_about_reset(ecs* world, const ClickEventData event) {
+    const entity player = event.clicker;
+    reset_settings(world, zox_get_parent(world, zox_get_parent(world, player)));
+    const entity canvas = zox_get_link(world, player, CanvasLink);
+    const entity menu = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(MenuOptions)) : 0;
+    if (!zox_valid(menu)) {
+        return;
+    }
+    close_ui_related_tooltip(world, menu);
+    zox_delete(menu);
+    spawn_menu_options(world, player, canvas, int2_zero, float2_half);
+}
+
 // the options menu: a window of tabs (ui/windows/ins/tabs.c), a tab's settings each, the last tab picked shown
 entity spawn_menu_options(
     ecs *world,
@@ -256,17 +274,20 @@ entity spawn_menu_options(
     snprintf(about_labels[1], 64, "Multiview [%s]", zox_gpu_multiview ? "on" : "off");
     snprintf(about_labels[2], 64, "Built [%s %s]", __DATE__, __TIME__);
     snprintf(about_labels[3], 64, "Flecs [%i.%i.%i]", FLECS_VERSION_MAJOR, FLECS_VERSION_MINOR, FLECS_VERSION_PATCH);
-    SpawnListElement about[5];
-    entity about_spawned[5];
+    SpawnListElement about[6];
+    entity about_spawned[6];
     for (byte k = 0; k < 4; k++) {
         about[k] = (SpawnListElement) { .type = list_element_type_label, .text = about_labels[k] };
     }
     about[4] = (SpawnListElement) { .type = list_element_type_button, .text = "Discord",
         .on_click = { &on_menu_about_discord } };
+    about[5] = (SpawnListElement) { .type = list_element_type_button, .text = "Reset",
+        .on_click = { &on_menu_about_reset }, .tooltip = "Every setting back to its default" };
+    active = menu_options_tab == menu_options_tabs_count ? shown : active;
     names[shown] = "About";
     tab_elements[shown] = about;
     tab_spawned[shown] = about_spawned;
-    shown_counts[shown] = 5;
+    shown_counts[shown] = 6;
     shown++;
     const entity2 e2 = spawn_window_tabs(world, prefab_window, canvas, "Ponder", header_font_size, list_font_size,
         (ClickEvent) { &button_event_menu_main }, zox_huds_window_alignment, zox_huds_window_anchor, list_padding,

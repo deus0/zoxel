@@ -7,7 +7,6 @@ Work running or queued now, and who has it. Finished items go to [done.md](done.
 Every task taken from a doc/todo file, its file named (decided 2026-12-22); done ones go to done.md.
 | task | item | state |
 |---|---|---|
-| settings-reset-marks | current.md 0.5, item 5: Options' Reset | queued, resumes |
 | summon-step1 | [summon.md](../plans/summon.md) goal 1 | queued, resumes |
 | test-windows-g1 to g4 | current.md 3, item 5: render tests' windows | queued |
 | aesthetic-town-stall, light-flood-crash, level-blocks-spawned, tables-stream-stall, touch-play-abort, ui3-occlusion-centre, resize-edge-wobble, game-tests-reduce | bugs.md: each its bug (reports) | queued |

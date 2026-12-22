@@ -72,7 +72,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 4. [ ] [blocks] placed terrain blocks fade in (doc/design/blocks.md; vox blocks do, tst furniture_place): shown
       first as a cube fading in, into the chunk's mesh once shown. Placing writes the octree at once (chunks3/sys/queue.c), so the
       mesh has to leave a new block out till its cube has shown (report placed-block-fade)
-5. [ ] [ui] Options' About: a Reset button (and tooltip) setting every setting to its default
 6. [ ] [ui] a 3D window on a bone as an engine feature and test, not xr_wrist_stats (2026-12-21: wrist
       stats shouldn't be a test, a bone ui3 window should; xr_wrist_stats flaked on CI, 36 to 36 pixels): 1) a module
       test in src/ui/elements3: a window following a bone entity (FollowTargetLink, FollowOffset), at its offset as

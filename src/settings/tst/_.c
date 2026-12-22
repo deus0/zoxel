@@ -62,7 +62,31 @@ static void zox_tst_settings_args_check(ecs* world) {
     zox_delete(manager);
 }
 
+// settings_reset: reset_settings (options' About Reset) sets each back to its value as spawned, marked to save, those
+//  already there left unmarked
+static void zox_tst_settings_reset_check(ecs* world) {
+    const entity manager = zox_new();
+    const entity fog = spawn_setting_float(world, manager, "Fog", 0.5f, (float2) { 0, 1 });
+    const entity grass = spawn_setting_byte(world, manager, "Grass Animation", 1);
+    const entity lod = spawn_setting_byte_slider(world, manager, "Lod", 2, (byte2) { 1, 4 });
+    zox_setv(fog, SettingFloat, 0.25f);
+    zox_setv(grass, SettingByte, 0);
+    const int count = reset_settings(world, manager);
+    zox_tst_check(count == 2, "reset changed [%i] settings, wants 2 (fog, grass)", count);
+    // marked to save is the Refresh: Dirty is an event, dirty_cleanup_event removes it as it is added, so it is never
+    //  seen here (the /set path's settings_args checks the same Refresh)
+    zox_tst_check(zox_getv(fog, SettingFloat) == 0.5f && zox_has(fog, Refresh),
+        "fog reset to [%f], wants 0.5 and marked to save", zox_getv(fog, SettingFloat));
+    zox_tst_check(zox_getv(grass, SettingByte) == 1 && zox_has(grass, Refresh),
+        "grass reset to [%i], wants 1 and marked to save", zox_getv(grass, SettingByte));
+    zox_tst_check(zox_getv(lod, SettingByte) == 2 && !zox_has(lod, Refresh), "lod, at its default, is [%i], marked [%i]",
+        zox_getv(lod, SettingByte), zox_has(lod, Refresh));
+    zox_delete(manager);
+}
+
 void zox_tsts_settings_args() {
     zox_tst_add("settings_args", zox_tst_settings_ready, zox_tst_settings_args_check, 10);
     zox_tst_set_setup("settings_args", NULL, 1);
+    zox_tst_add("settings_reset", zox_tst_settings_ready, zox_tst_settings_reset_check, 10);
+    zox_tst_set_setup("settings_reset", NULL, 1);
 }

@@ -21,6 +21,8 @@ zoxc_byte2(SettingByteBounds);
 zoxc_int(SettingInt);
 zoxc_float(SettingFloat);
 zoxc_float2(SettingFloatBounds);
+// its value as spawned (the game's and platform's defaults, before the settings file loads): Reset sets it back
+zoxc_float(SettingDefault);
 zox_tag(SettingLink);
 zox_tag(SettingPrefabLink);
 // shown under another, a toggle (its group): the options menu lists it in the toggle's group, shown while it's on
@@ -52,6 +54,7 @@ void zox_components_settings(ecs* world) {
     zoxd_int(SettingInt);
     zoxd_float(SettingFloat);
     zoxd_float2(SettingFloatBounds);
+    zoxd_float(SettingDefault);
     zoxd_nf_link(SettingLink);
     zoxd_nf_link(SettingPrefabLink);
     zoxd_nf_link(SettingGroupLink);

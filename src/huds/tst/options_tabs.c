@@ -5,6 +5,7 @@
 //    Music, SFX)
 //  - then inputs, world, game and video again, each clicked and shown (settings crashed opening them)
 //  - first every slider loaded out of its bounds (a settings file from another version: it crashed): kept in them
+//  - About's Reset clicked last: the menu reopens, every setting back at its default
 //  - every setting is on exactly one tab, of exactly one type (its tag)
 //  - tst/options_tabs.bmp: the menu on its sound tab, to look at; tst/options_video.bmp its video tab, Post Processing
 //    on (its effects under it), tst/options_video_off.bmp it clicked off (they're hidden, the rows under them moved up)
@@ -203,6 +204,26 @@ static int zox_tst_otabs_out_of_bounds(ecs* world, entity app) {
         }
     }
     return out;
+}
+
+// settings not at their default (SettingDefault)
+static int zox_tst_otabs_changed(ecs* world, entity app) {
+    int changed = 0;
+    iter it = zox_children(world, app);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (!zox_has(e, SettingDefault)) {
+                continue;
+            }
+            const float value = zox_has(e, SettingByte) ? zox_getv(e, SettingByte) : zox_getv(e, SettingFloat);
+            if (value != zox_getv(e, SettingDefault)) {
+                changed++;
+                zox_log("[tst]   [%s] [%.2f], its default [%.2f]", zox_get(e, ZoxName)->value, value, zox_getv(e, SettingDefault));
+            }
+        }
+    }
+    return changed;
 }
 
 // the video tab's toggle group (Post Processing): its toggle, and how many of its panel's rows are hidden (ListHidden,
@@ -407,6 +428,21 @@ byte zox_tst_options_tabs_ready(ecs* world) {
     const char* rest_names[] = { "inputs", "world", "game", "video again" };
     const int k = zox_tst_otabs_stage - 4;   // even: click, odd: check
     if (k >= 2 * (int) (sizeof(rest) / sizeof(*rest))) {
+        // About's Reset, every toggle flipped by now: the menu reopened, every setting its default
+        if (k == 2 * (int) (sizeof(rest) / sizeof(*rest))) {
+            const entity reset = zox_tst_find_click(world, options, &on_menu_about_reset);
+            zox_tst_check(reset, "no Reset button in About");
+            if (!reset) {
+                return 1;
+            }
+            zox_tst_otabs_click(world, player, reset);
+            zox_tst_otabs_stage++;
+            zox_tst_otabs_frames = 0;
+            return 0;
+        }
+        zox_tst_check(options != zox_tst_otabs_window, "Reset didn't reopen the options menu");
+        zox_tst_check(!zox_tst_otabs_changed(world, zox_get_parent(world, zox_get_parent(world, player))),
+            "settings not at their default after Reset");
         return 1;
     }
     if (k % 2 == 0) {
