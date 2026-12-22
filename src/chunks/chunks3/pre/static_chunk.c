@@ -6,10 +6,6 @@ entity spawn_prefab_static_chunk(ecs *world) {
 #ifdef zox_non_fragment_parent
     // zox_add(e, EcsParent);
 #endif
-    // Rendering
-    zox_setv(e, Brightness, 1);
-    zox_setv(e, MeshIndicies, 0);
-    zox_setv(e, MeshVertices, 0);
     // Chunks
     zox_add(e, Chunk);
     zox_add(e, Chunk3);

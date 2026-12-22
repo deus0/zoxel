@@ -194,7 +194,7 @@ static inline void chunk_gpu_grid_fill(iter* it, entity tag) {
         }
         if (filled) {
             zox_profile_part(gpu_grid_borders_pack);
-            // voxels drawn by entities of their own (chunks3 fun/drawn.c), the 27's
+            // voxels drawn by entities of their own (meshing3 fun/drawn.c), the 27's
             const int size = octree_size(depth->value);
             for (sbyte z = -1; z <= 1; z++)
             for (sbyte y = -1; y <= 1; y++)

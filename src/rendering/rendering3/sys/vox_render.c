@@ -82,7 +82,7 @@ static inline void vox_render_meshes(iter* it, byte see_through) {
         zox_sys_i(ColorsGPULink, colors);
         groups[i] = 255;
         // what's on the gpu (MeshRenderCount, set as it uploads): the cpu arrays can be ahead of it, a mesh built but
-        //  not uploaded yet drew more indices than its buffers held (webgl refused it); a gpu mesh (chunks3/sys/vox_gpu.c)
+        //  not uploaded yet drew more indices than its buffers held (webgl refused it); a gpu mesh (meshing3/sys/vox_gpu.c)
         //  has only that, its cpu arrays empty
         counts[i] = zox_has(e, MeshRenderCount) ? (int) zox_getv(e, MeshRenderCount) : indicies->length;
         if (!counts[i] || !mesh->value.x || !mesh->value.y || !colors->value) {

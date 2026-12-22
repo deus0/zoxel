@@ -29,3 +29,57 @@ static inline void zox_octree_neighbor_locks(ecs* world, const ChunkNeighbors* n
         locks[i] = neighbors ? zox_octree_lock(world, neighbors->value[i]) : NULL;
     }
 }
+
+// TODO: Only generate sides at target depth
+static inline byte zox_lock_voxel_trees(
+    spinlock* root_lock,
+    spinlock** neighbor_locks,
+    spinlock** locked_locks)
+{
+    byte count = 0;
+    if (root_lock) {
+        locked_locks[count++] = root_lock;
+    }
+    for (byte i = 0; i < 6; i++) {
+        spinlock* lock = neighbor_locks[i];
+        if (!lock) {
+            continue;
+        }
+        byte duplicate = 0;
+        for (byte j = 0; j < count; j++) {
+            if (locked_locks[j] == lock) {
+                duplicate = 1;
+                break;
+            }
+        }
+        if (!duplicate) {
+            locked_locks[count++] = lock;
+        }
+    }
+    // Deterministic ordering.
+    for (byte i = 1; i < count; i++) {
+        spinlock* lock = locked_locks[i];
+        uintptr_t key = (uintptr_t) lock;
+        byte j = i;
+        while (j > 0 &&
+            (uintptr_t) locked_locks[j - 1] > key)
+        {
+            locked_locks[j] = locked_locks[j - 1];
+            j--;
+        }
+        locked_locks[j] = lock;
+    }
+    for (byte i = 0; i < count; i++) {
+        spin_lock(locked_locks[i]);
+    }
+    return count;
+}
+
+static inline void zox_unlock_voxel_trees(
+    spinlock** locked_locks,
+    byte count)
+{
+    for (byte i = count; i > 0; i--) {
+        spin_unlock(locked_locks[i - 1]);
+    }
+}

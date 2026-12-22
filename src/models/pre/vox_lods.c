@@ -33,15 +33,15 @@ entity spawn_prefab_vox_mesh(ecs *world) {
     return e;
 }
 
-// a lod mesh meshed on the gpu (zox_vox_gpu_meshing, chunks3/sys/vox_gpu.c): its cpu arrays stay empty
+// a lod mesh meshed on the gpu (zox_vox_gpu_meshing, meshing3/sys/vox_gpu.c): its cpu arrays stay empty
 entity spawn_prefab_vox_mesh_gpu(ecs *world, entity prefab) {
     entity e = zox_prefab_from_parent(world, prefab);
     zox_set_unique_name(e, "vox_mesh_gpu");
     zox_add(e, GpuMesh);
     zox_setv(e, MeshFaceRoom, 0);
-    zox_setv(e, MeshCommandGPULink, guint2_zero);  // its count comes back (chunks3/sys/vox_gpu.c)
+    zox_setv(e, MeshCommandGPULink, guint2_zero);  // its count comes back (meshing3/sys/vox_gpu.c)
     zox_setv(e, MeshFence, 0);
-    zox_add(e, GridVoxels);     // filled on worker threads, then dispatched (chunks3/sys/vox_gpu.c)
+    zox_add(e, GridVoxels);     // filled on worker threads, then dispatched (meshing3/sys/vox_gpu.c)
     zox_setv(e, GridFaces, 0);
     return e;
 }

@@ -1,4 +1,4 @@
-// a gpu mesh's (GpuMesh: meshed by a compute shader, chunks3/sys/vox_gpu.c) data read back into cpu arrays, for a clone
+// a gpu mesh's (GpuMesh: meshed by a compute shader, meshing3/sys/vox_gpu.c) data read back into cpu arrays, for a clone
 //  (an item, a mug shot, a mirror: drawn as a plain colored mesh); it waits for the gpu, clones are rare
 //  - its vertices vec4s, its colours rgba8, its indices its count's
 static inline byte mesh3_read_gpu(ecs* world, entity mesh, MeshIndicies* indicies, MeshVertices* verts, MeshColors* colors) {
@@ -257,7 +257,7 @@ void mesh_clones_sync_gpu(ecs* world, entity source) {
 }
 
 // a colored mesh's faces as voxel faces of a size: its quads' area over a voxel face's, the same however its faces are
-//  merged (greedy meshing, chunks3/fun/greedy.c); a gpu mesh read back (tests)
+//  merged (greedy meshing, meshing3/fun/greedy.c); a gpu mesh read back (tests)
 int mesh3_voxel_faces(ecs* world, entity mesh, float voxel) {
     MeshIndicies gpu_indicies = { 0 };
     MeshVertices gpu_vertices = { 0 };

@@ -1,4 +1,4 @@
-// tst: gpu_mesh_neighbours, gpu meshing reads a chunk's neighbours (chunks3/fun/gpu_mesh.c, lights3/fun/smooth_grid.c)
+// tst: gpu_mesh_neighbours, gpu meshing reads a chunk's neighbours (meshing3/fun/gpu_mesh.c, lights3/fun/smooth_grid.c)
 //  - 27 chunks of hills running across their borders, lit air; the middle one meshed lit on the gpu from its smooth
 //      grid (a voxel of border from its 26 neighbours), as the game will
 //  - faces: exactly a voxel by voxel reference's that looks into the neighbours, a face into a missing chunk only

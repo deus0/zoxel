@@ -1,0 +1,16 @@
+// a lod's change shown at once over the chunks it touches (doc/modules/chunks.md); 0 a material at a time
+byte zox_chunks3_atomic_transitions = 1;
+// gpu meshing (doc/features/gpu_meshing.md): solid and liquid chunk meshes meshed by a compute shader (fun/gpu_mesh.c,
+//  lights3/sys/gpu_mesh.c), cpu meshing (sides, build_textured) stays as the fallback, also when the context has no
+//  compute (ES 3.1+): its meshes go back to the cpu
+//  - on by default (vulkan and opengl); --gpu_meshing and --cpu_meshing choose
+byte zox_chunks3_gpu_meshing = 1;
+
+// vox models' lod meshes meshed by a compute shader (sys/vox_gpu.c, phase 4 of doc/plans/chunks_refactor.md), as
+//  chunks: --vox_gpu_meshing and --vox_cpu_meshing choose
+byte zox_vox_gpu_meshing = 1;
+
+// solid and liquid chunk materials mesh on the gpu with it on; their render passes keep their own order and blending
+static inline byte chunk_material_gpu(byte block_material) {
+    return zox_chunks3_gpu_meshing && (block_material == zox_block_material_solid || block_material_liquid(block_material));
+}

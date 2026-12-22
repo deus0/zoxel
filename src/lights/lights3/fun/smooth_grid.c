@@ -234,7 +234,7 @@ static inline byte smooth_grid_fill(
         }
     }
     free(block_temp);
-    // its voxels, gpu meshing's fill (chunks3 sys/sides.c), each neighbour at the depth it draws
+    // its voxels, gpu meshing's fill (meshing3 sys/sides.c), each neighbour at the depth it draws
     byte stops[27];
     for (byte i = 0; i < 27; i++) {
         stops[i] = grid->use_neighbor_depths && i != OCTREE_INDEX(0, 0, 0) && grid->voxel_depths[i] < depth ?

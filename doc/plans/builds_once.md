@@ -8,7 +8,7 @@ step does again: a mesh built, then built again as something beside it changes.
 
 ## Where the builds come from (counted 2026-12-20, scratch counters at each BuildMesh add)
 
-- `chunk_sides_trigger_system` (chunks3 sys/trigger.c): a chunk's ChunkUpdate rebuilds its own meshes, every lod.
+- `chunk_sides_trigger_system` (meshing3 sys/trigger.c): a chunk's ChunkUpdate rebuilds its own meshes, every lod.
 - `chunk_neighbors_sides_trigger_system`: a chunk's ChunkUpdate rebuilds its six neighbours' meshes, every lod,
   unless it was an edit (ChunkEditSides names the sides it touched).
 - the swap (transition.c, chunk_mesh_prepare): a region's targets, planned.

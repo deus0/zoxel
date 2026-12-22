@@ -26,7 +26,6 @@ entity spawn_prefab_chunk_textured(
     entity e = zox_prefab_from_parent(world, prefab);
     zox_set_unique_name(e, "chunk3_textured");
     zox_add(e, ChunkTextured);
-    zox_add(e, ChunkMeshTimer);
     zox_setv(e, Bounds3D, float3_single(1));
     zox_setv(e, VoxelNodeQueue, 0);
     zox_setv(e, ChunkEditSides, 0);

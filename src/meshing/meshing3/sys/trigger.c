@@ -57,3 +57,12 @@ void chunk_neighbors_sides_trigger_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(chunk_neighbors_sides_trigger_system);
+
+// a chunk linked to a neighbour or lost one (its ChunkNeighbors set): its meshes may predate it, rebuilt against its
+//  neighbours now
+void chunk_neighbors_changed_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        chunk_meshes_rebuild(world, it->entities[i]);
+    }
+}

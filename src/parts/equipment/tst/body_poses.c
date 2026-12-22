@@ -258,7 +258,7 @@ static inline void zox_tst_poses_open_edges(ecs* world, entity skeleton, entity 
         .bounds = calculate_vox_bounds(zox_getv(vox, ChunkSize), block_scale), .parents = parents, .bones = bones->length };
     const float grid_size = block_scale * 0.5f;
     const int faces = vertices->length / 4;
-    // a merged quad's sides (greedy meshing, chunks3/fun/greedy.c) are several voxels long: each side cut into its
+    // a merged quad's sides (greedy meshing, meshing3/fun/greedy.c) are several voxels long: each side cut into its
     //  voxel long pieces, so they meet the pieces of the faces beside it
     int edges_count = 0, edges_room = faces * 4;
     zox_tst_poses_edge* edges = malloc(sizeof(zox_tst_poses_edge) * edges_room);

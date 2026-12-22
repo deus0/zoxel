@@ -6,7 +6,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
 
 - `water` is a realm block (gam/zoxel/blocks/ins/water.c, `BlockWater`): `BlockMaterial` liquid, `BlockCollider` air
   (walked through), `BlockLightPass` (light goes through it).
-- A liquid is a chunk material of its own (chunk materials, src/chunks/chunks3/fun/materials.c): its faces draw only
+- A liquid is a chunk material of its own (chunk materials, src/meshing/meshing3/fun/materials.c): its faces draw only
   against air and other see through materials that aren't water, so there are no faces between water blocks or
   against solids, and a solid keeps its face against water (the sea floor shows through).
 - Its chunk meshes are tagged `TransparentMesh` and drawn after the solid ones and sky, blended, both faces, far to
@@ -88,7 +88,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
   gone. A source taken out drains all it fed; a lake (sources) never drains, dug out of its side it fills the hole
   and spreads 7 into a tunnel.
 - Flowing water's own edits are marked (`VoxelNodeUpdate.flowed`): they start no flows of their own and drop nothing.
-- Drawn thinner (chunks3/sys/build_textured.c, `heights` from BlockWaterLevel): a flowing block's top face and its
+- Drawn thinner (meshing3/sys/build_textured.c, `heights` from BlockWaterLevel): a flowing block's top face and its
   sides' tops at level / 8 of a block, unless water is over it (no top face, drawn full). The gpu mesher (a proof
   of concept, off) does the same from `gpu_mesher_set_heights` (tst gpu_mesh).
 - Generated water (landfill) doesn't flow: only edits do.

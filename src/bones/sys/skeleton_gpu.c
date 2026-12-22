@@ -1,5 +1,5 @@
 // Gpu meshing of skeleton meshes (doc/plans/chunks_refactor.md phase 4): a GpuMesh SkeletonMesh (zox_vox_gpu_meshing)
-//  is meshed, coloured and weighted by the compute shader (chunks3/sys/vox_gpu.c) in one go: its vertices' two bones
+//  is meshed, coloured and weighted by the compute shader (meshing3/sys/vox_gpu.c) in one go: its vertices' two bones
 //  and weight by generate.c's rule (bone_parts_vertex) from its vox's bones grid, into its BoneIndexGPULink
 //  - BuildMesh: voxels changed, or its skeleton did (bone_index_generate_system asks for it instead of the weights)
 //  - it waits while its vox's voxels are changing (its parts table may be newer than them, generate.c)

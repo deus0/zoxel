@@ -29,7 +29,7 @@ static inline int zox_tst_gpu_terrain_count(ecs* world, int* settled) {
     zox_each_begin(MeshFence);
         zox_each_o(MeshFence, fence);
         if (!zox_has(e, GpuMesh) || !zox_has(e, ChunkMesh)) {
-            continue;   // a vox model's gpu mesh has one too (chunks3/sys/vox_gpu.c)
+            continue;   // a vox model's gpu mesh has one too (meshing3/sys/vox_gpu.c)
         }
         count++;
         *settled += !fence->value && zox_has(e, MeshBuilt) && !zox_has(e, BuildMesh) && !zox_has(e, BuildMeshColors) &&

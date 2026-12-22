@@ -1,4 +1,4 @@
-// tst: gpu_mesh_lights, gpu meshing's corner lights are smooth lighting's (chunks3/fun/gpu_mesh.c, lights3/fun/gpu.c)
+// tst: gpu_mesh_lights, gpu meshing's corner lights are smooth lighting's (meshing3/fun/gpu_mesh.c, lights3/fun/gpu.c)
 //  - every corner of every gpu face against smooth_face_lights for the same voxel, face and corner, one chunk alone
 //      (past it: sunlight above, darklight elsewhere, as smooth lighting has a missing chunk)
 //  - cases: smooth_lights' corner (two solid edges hide a bright corner), and a terrain chunk: hills in sunlight, a

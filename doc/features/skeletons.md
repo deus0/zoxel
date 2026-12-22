@@ -8,8 +8,8 @@ Code: [src/parts/sys/combine.c](../../src/parts/sys/combine.c) (`body_combine_sy
 [src/parts/sys/bones.c](../../src/parts/sys/bones.c) (`character_bone_spawn_system`, `spawn_part_bones`),
 [src/bones/sys/generate.c](../../src/bones/sys/generate.c) (`generate_weights`),
 [src/bones/sys/skeleton_meshes.c](../../src/bones/sys/skeleton_meshes.c),
-[src/chunks/chunks3/sys/vox_lods.c](../../src/chunks/chunks3/sys/vox_lods.c) (`build_vox_mesh_at_depth`),
-[src/chunks/chunks3/sys/build_colored.c](../../src/chunks/chunks3/sys/build_colored.c) (the face builders),
+[src/meshing/meshing3/sys/vox_lods.c](../../src/meshing/meshing3/sys/vox_lods.c) (`build_vox_mesh_at_depth`),
+[src/meshing/meshing3/sys/build_colored.c](../../src/meshing/meshing3/sys/build_colored.c) (the face builders),
 [res/shaders/bone.vert](../../res/shaders/bone.vert), tests `chest_weights`, `npc_skeletons`, `skeleton_render`.
 Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
 
@@ -41,7 +41,7 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
 - Holes as parts move apart (2026-11-16, tst `body_poses`, `bash bsh/tools/poses.sh`): the body is one vox, so the faces
   where two parts only touch (an arm against the chest, the shirt's hem on the thighs) were culled; moved apart, the
   skin was open there (an arm raised opened the chest's side). Skeleton meshes now keep a face between voxels whose
-  bones aren't the same, parent or child (`vox_mesh_parts`, chunks3/sys/build_colored.c, both the grid and the octree
+  bones aren't the same, parent or child (`vox_mesh_parts`, meshing3/sys/build_colored.c, both the grid and the octree
   mesher: Block Res 5 is depth 8, past the grid's 7), and those parts don't shade each other's ao. A face's bone takes
   its normal from its triangle's indicies (`bone_parts_face`): opposite faces list their corners in the same order,
   so those new faces took the other part's bone. A joint's blend weight is the lower bone's share either way round

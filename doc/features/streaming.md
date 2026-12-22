@@ -7,7 +7,7 @@ timed `perf_stream` run (numbers below).
 Code: [src/terrains/voxel/sys/stream.c](../../src/terrains/voxel/sys/stream.c) (the queue),
 [src/streaming/com/queue.c](../../src/streaming/com/queue.c) (`TerrainSpawnQueue`),
 [src/terrains/voxel/sys/render_depth.c](../../src/terrains/voxel/sys/render_depth.c) (`chunk_lod_system`),
-[src/chunks/chunks3/sys](../../src/chunks/chunks3/sys) (meshes: `mesh_spawn.c`, `sides.c`, `build_textured.c`, `transition.c`),
+[src/meshing/meshing3/sys](../../src/meshing/meshing3/sys) (meshes: `mesh_spawn.c`, `sides.c`, `build_textured.c`),
 [src/chunks/chunks3/fun/lods.c](../../src/chunks/chunks3/fun/lods.c) (distance to LOD),
 [src/terrains/voxel/tst/perf.c](../../src/terrains/voxel/tst/perf.c) (`perf_stream`).
 
@@ -164,9 +164,9 @@ This is the "LODs update very slowly" feel: the near ones wait for the whole bac
 
 | System | File | Cap |
 |---|---|---|
-| `chunk3_textured_build_system` (terrain meshes) | `chunks/chunks3/sys/build_textured.c:158` | 2 per call |
+| `chunk3_textured_build_system` (terrain meshes) | `meshing/meshing3/sys/build_textured.c:158` | 2 per call |
 | `build_smooth_lights_system` | `lights/lights3/sys/build_smooth.c:175` | 2 per call |
-| `chunk_colors_build_system` | `chunks/chunks3/sys/build_colored.c:424` | 2 per call |
+| `chunk_colors_build_system` | `meshing/meshing3/sys/build_colored.c:424` | 2 per call |
 | `landfill_chunk_system` | `heights/sys/landfill.c:18` | `terrain_depth` + 1 per call |
 
 Throughput then depends on how many tables hold those entities and how flecs splits them among workers, which changes

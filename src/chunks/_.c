@@ -2,12 +2,11 @@
  * +----------------------------------------------------------+
  * | Zox Module: Chunks                                       |
  * |                                                          |
- * |  Generation - Octrees - Meshing - Spatial - Chunk State  |
+ * |  Octrees - Neighbours - Lods - Spatial - Chunk State     |
  * |                                                          |
  * +----------------------------------------------------------+
  * */
 byte zox_is_slow_updates = 1;
-byte zox_chunks3_atomic_transitions = 1;
 #include "com/_.c"
 #include "chunks2/_.c"
 #include "chunks3/_.c"

@@ -1,11 +1,12 @@
 # Chunks Module
 
-The chunks module owns voxel data, spatial chunk relationships, level-of-detail selection and mesh construction. It does
-not own terrain streaming, block lighting or GPU resource management itself; those modules consume the chunk data and
-mesh requests described here.
+The chunks module owns voxel data, spatial chunk relationships and level-of-detail selection. It does
+not own meshes ([meshing](meshing.md)), terrain streaming, block lighting or GPU resources; those modules consume the chunk data and
+react to its changes. The path from voxels to drawn meshes crosses them all, so it is described here.
 
 Detailed references:
 
+- [Meshing](meshing.md): what is of chunks3 and what of meshing3.
 - [Chunks3: Voxel Meshes](chunks3.md): textured and colored mesh support, materials, ambient occlusion and greedy meshing.
 - [Voxel Meshing](../features/voxel_meshing.md): the face algorithm, neighbour-LOD rules, historical approaches and invariants.
 - [Octrees](octrees.md): the authoritative voxel representation.
@@ -20,13 +21,14 @@ Detailed references:
 | Shared components | `src/chunks/com` | `Chunk`, `NodeDepth`, `FindNeighbors` |
 | Two-dimensional chunks | `src/chunks/chunks2` | `Chunk2`, integer position/size and four neighbours |
 | Two-dimensional meshing | src/meshing/meshing2 | [Textured tile meshes](meshing.md) built from Chunk2 data |
-| Three-dimensional chunks | `src/chunks/chunks3` | Voxel octrees, six-neighbour links, materials, LODs and meshes |
+| Three-dimensional chunks | `src/chunks/chunks3` | Voxel octrees, six-neighbour links, positions, LOD requests, saving |
+| Three-dimensional meshing | `src/meshing/meshing3` | [Voxel meshes](meshing.md): materials, lod meshes, cpu and gpu meshers |
 | Terrain streaming | `src/terrains/voxel` | Tunks/columns, spawn queues, distance and LOD requests, bounded unloading |
 | Terrain generation | `src/terrains`, `src/heights`, `src/biomes` | Fills the authoritative voxel octrees |
 | Lighting | `src/lights/lights3` | Light octrees, smooth grids, CPU vertex colours and terrain GPU meshing |
 | Rendering | `src/rendering` | CPU/GPU mesh resources, upload state and draw data |
 
-`src/chunks/chunks3/_.c` imports components, systems, prefabs, IO, networking and tests. `init_side_child_indices` builds
+`src/chunks/chunks3/_.c` imports components, systems, prefabs, IO, networking and tests. Meshing3 calls `init_side_child_indices`, it builds
 the shared child-order table used when reading the four children on one side of an octree node.
 
 ## Core data

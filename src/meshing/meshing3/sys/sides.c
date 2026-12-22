@@ -56,60 +56,6 @@ static inline byte get_node_sides_all_hide(
     return 1;
 }
 
-// TODO: Only generate sides at target depth
-static inline byte zox_lock_voxel_trees(
-    spinlock* root_lock,
-    spinlock** neighbor_locks,
-    spinlock** locked_locks)
-{
-    byte count = 0;
-    if (root_lock) {
-        locked_locks[count++] = root_lock;
-    }
-    for (byte i = 0; i < 6; i++) {
-        spinlock* lock = neighbor_locks[i];
-        if (!lock) {
-            continue;
-        }
-        byte duplicate = 0;
-        for (byte j = 0; j < count; j++) {
-            if (locked_locks[j] == lock) {
-                duplicate = 1;
-                break;
-            }
-        }
-        if (!duplicate) {
-            locked_locks[count++] = lock;
-        }
-    }
-    // Deterministic ordering.
-    for (byte i = 1; i < count; i++) {
-        spinlock* lock = locked_locks[i];
-        uintptr_t key = (uintptr_t) lock;
-        byte j = i;
-        while (j > 0 &&
-            (uintptr_t) locked_locks[j - 1] > key)
-        {
-            locked_locks[j] = locked_locks[j - 1];
-            j--;
-        }
-        locked_locks[j] = lock;
-    }
-    for (byte i = 0; i < count; i++) {
-        spin_lock(locked_locks[i]);
-    }
-    return count;
-}
-
-static inline void zox_unlock_voxel_trees(
-    spinlock** locked_locks,
-    byte count)
-{
-    for (byte i = count; i > 0; i--) {
-        spin_unlock(locked_locks[i - 1]);
-    }
-}
-
 // what a sided mesh's fill finds of its middle tree by walking its nodes (gpu_mesh_grid_fill), no pass over its cells
 typedef struct {
     int3 extent[2];     // its drawn cells' (kind's) lower and upper corners: a model's bounds
@@ -196,7 +142,7 @@ static inline void gpu_mesh_grid_shape(const VoxelNode* node, const byte* materi
 
 // a mesh's grid at depth (gpu_mesh_grid's layout: a cell of border round it, x then y then z, zeroed by the caller) from
 //  its tree and the 26 round it (OCTREE_INDEX's order, NULL missing), its bit OCTREE_INDEX in the returned present
-//  for each there: terrain's chunks (smooth_grid_fill) and models (chunks3 sys/vox_gpu.c), the cpu's alone
+//  for each there: terrain's chunks (smooth_grid_fill) and models (meshing3 sys/vox_gpu.c), the cpu's alone
 //  - locks: each tree's, held while it's read; NULL the caller holds them
 //  - stops: each tree's drawn depth (a neighbour drawn coarser, its nodes fill their cubes), NULL each at depth
 //  - sides (a sided mesh, a model's, NULL terrain's): each cell's sides that hide kind's faces (materials:
@@ -320,26 +266,6 @@ static inline void chunk_meshes_rebuild(ecs* world, entity chunk) {
         }
         zox_add(meshes[i], BuildMesh);
     }
-}
-
-// a chunk unloaded from its parent (its ChunkLinks): its neighbours now border the edge, their links to it cleared and
-//  their old faces against it rebuilt, it's taken from the links and deleted. A column at once (streaming,
-//  tunk_unload_system) skips up and down, those go with it; one alone (tst lod_light_flash) its six
-static inline void chunk3_unload(ecs* world, entity chunk, ChunkLinks* links, int3 position, byte column) {
-    const ChunkNeighbors* neighbors = zox_get(chunk, ChunkNeighbors);
-    for (byte d = 0; d < chunk_neighbors_length; d++) {
-        const entity neighbor = neighbors->value[d];
-        if ((column && (d == direction_up || d == direction_down)) || !zox_valid(neighbor)) {
-            continue;
-        }
-        ChunkNeighbors* back = zox_getm(neighbor, ChunkNeighbors);
-        if (back->value[reverse_direction(d)] == chunk) {
-            back->value[reverse_direction(d)] = 0;
-            chunk_meshes_rebuild(world, neighbor);
-        }
-    }
-    int3_hashmap_remove(links->value, position);
-    zox_delete(chunk);
 }
 
 // its neighbours rebuild their faces against it (chunk_side_depth): it's unsettled now, or settled at another depth (a

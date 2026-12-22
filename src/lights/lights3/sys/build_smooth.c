@@ -2,7 +2,7 @@
 //  - a vertex averages four lights: the face's (the voxel it looks into), its two edges' and its corner's
 //  - a corner behind two solid edges is hidden, its light would leak round the corner, it counts as darklight
 //  - solids hold darklight, so vertices in creases darken (ambient occlusion)
-//  - its faces from the voxel grid the mesh was built from (chunks3/sys/build_grid.c), in the mesh's order: colors
+//  - its faces from the voxel grid the mesh was built from (meshing3/sys/build_grid.c), in the mesh's order: colors
 //    line up with its vertices
 //  - a face into a door's part (light_solidity_open or _base: it stops light while shut, it's no cube) is lit flat by
 //    the darkest open air round it (smooth_seal_light): its 3 x 3 reached past the door's plane, a wall's side by a shut

@@ -74,7 +74,7 @@ uint flatten_octree(const void* root, size_t stride, size_t type_offset, byte ma
 
 // the value at position, at depth (its cube's size), read from flat nodes like walk_octree reads the octree,
 //  outside: what's past the octree's edge
-//  - the gpu mesher's voxel_at does the same (chunks3/fun/gpu_mesh.c)
+//  - the gpu mesher's voxel_at does the same (meshing3/fun/gpu_mesh.c)
 static inline byte flat_octree_get(const uint* nodes, byte depth, int3 position, byte outside) {
     const int length = octree_size(depth);
     if (position.x < 0 || position.y < 0 || position.z < 0 ||

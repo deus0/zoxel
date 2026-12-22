@@ -3,7 +3,7 @@
 //  - its health entity (WorldBlock, linked from its voxel): a health stat and a health regen stat, each made from the
 //      realm's (as a character's), the regen linked to its own health; its cracks a child
 //  - its cracks a vox of the block's model drawn in its place: the chunk's mesh grid reads its voxel as air while
-//      it's there (VoxelDrawn, chunks3 fun/drawn.c), its block again once healed
+//      it's there (VoxelDrawn, meshing3 fun/drawn.c), its block again once healed
 //  - the block's faces as drawn (light_helpers.c): different while its cracks draw it, the same as before the hit once
 //      healed (the play test: the block didn't come back); unrelated mesh revisions don't affect this per-voxel oracle
 //  - no gap: each frame, a face touches the block or its crack vox draws it, as they hand it over each way (the play

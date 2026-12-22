@@ -6,7 +6,7 @@ faces counted over 2.2M cells (vox_gpu_faces) and uploaded. The Quest walk's low
 Terrain already does this off the frame: chunk_gpu_grid_fill (src/lights/lights3/sys/gpu_mesh.c) fills GridVoxels
 on worker threads, its main thread system only dispatches.
 
-What changes: vox_gpu_mesh_grid (src/chunks/chunks3/sys/vox_gpu.c) split in two, the same components as terrain's:
+What changes: vox_gpu_mesh_grid (src/meshing/meshing3/sys/vox_gpu.c) split in two, the same components as terrain's:
 - a fill, worker threads: grid, sides and bones (one GridVoxels array, their cells after each other), its faces
   counted and its extent found (the counting moved here, off the frame), the octree locked as now
 - a dispatch, main thread: material, colours, room grown to the count, upload, dispatch, the grid freed
@@ -18,7 +18,7 @@ skeleton_mesh_gpu_system: a fill system (multi threaded) and the dispatch. Measu
 (a game a minute, its skeleton mesh times) and the Quest walk (bash bsh/vr/quest.sh play tst/vr/perf_walk.txt).
 - done: skeleton_mesh_grid_system (zoxp_octree_read, workers, 3ms a thread) fills GridVoxels (voxels, sides, bones),
   GridFaces and MeshVertices, then GridFilled; skeleton_mesh_gpu_system dispatches it. One fill and one count with
-  terrain's: gpu_mesh_grid_fill (chunks3 sys/sides.c, smooth_grid_fill's voxels too) and gpu_mesh_grid_faces (a sides
+  terrain's: gpu_mesh_grid_fill (meshing3 sys/sides.c, smooth_grid_fill's voxels too) and gpu_mesh_grid_faces (a sides
   grid and an extent, optional). PC, a game a minute: the dispatch's slowest frames 23, 13.6, 12.9ms before, 4.4, 4.0,
   3.0ms after; the fill 5-7ms on a worker. The Quest walk not measured yet.
 

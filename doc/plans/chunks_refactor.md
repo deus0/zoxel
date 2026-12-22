@@ -21,7 +21,7 @@ Code: [src/chunks/chunks3](../../src/chunks/chunks3) (`sys/build_colored.c`, `sy
 | See through | liquids: `TransparentMesh`, their own texture | no |
 | Lods | a `ChunkMesh` per lod under each material, swapped (`sys/transition.c`), mixed lods side by side (`sys/sides.c`) | a `VoxLodMesh` child per lod (`sys/vox_lods.c`) |
 | Which faces show | read from a prebuilt `SidesOctree` per material (`chunk_sides_system`) | worked out per voxel: `is_adjacent_all_solid`, or a pyramid grid (`build_voxel_mesh_grid`) |
-| Face corners | `voxel_face_vertices_n` (blocks/dat/mesh2.c) | `voxel_face_vertices_v2` (chunks3/dat/mesh.c), the same values |
+| Face corners | `voxel_face_vertices_n` (blocks/dat/mesh2.c) | `voxel_face_vertices_v2` (meshing3/dat/mesh.c), the same values |
 | Writing a face | `zox_build_voxel_face`: `corner * scale + position` | `add_voxel_face`: `(corner + position) * scale + offset` |
 | Walking the octree | `zox_terrain_building_dig` | `build_voxel_mesh_c`, `build_voxel_mesh_pyramid_dig` |
 | Per vertex | tilemap uvs, white, then lit by smooth lights (`build_smooth.c`) | palette colour darkened by ambient occlusion (`fun/ao27.c`) |
@@ -286,7 +286,7 @@ material entity; a kind is a tag on it, not a byte (solid none, see through one 
   solid voxels when it has one (vox_lods.c). Still to add: the material entities (MaterialLink to them, a tag for see
   through) once meshes sit under a ChunkMaterial a kind (3)
 - 3 next: a model's see through mesh. Today a model (models/pre/vox_lods.c) has a VoxLodMesh child a lod, built by
-  vox_lod_mesh_build_system (chunks3/sys/vox_lods.c, build_vox_mesh_at_depth: its solid voxels now), and ModelLods
+  vox_lod_mesh_build_system (meshing3/sys/vox_lods.c, build_vox_mesh_at_depth: its solid voxels now), and ModelLods
   links them for instancing (the instance renderer draws every copy of the model from those meshes). To add:
   - a lod's see through mesh beside its solid one, under a ChunkMaterial a kind as terrain's (MaterialLink to the
     material entity, a tag for see through), built with build_voxel_mesh_material(.., zox_block_material_liquid)

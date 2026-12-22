@@ -1,4 +1,4 @@
-// tst: chunk_uvs, a textured chunk's meshes draw their blocks' textures, one mesh a material (chunks3/fun/materials.c)
+// tst: chunk_uvs, a textured chunk's meshes draw their blocks' textures, one mesh a material (meshing3/fun/materials.c)
 //  - a chunk3 parent's top middle chunk (chunk3_parent.c), cpu meshing: every regular block of the realm (a solid cube,
 //    drawn as a cube: not a vox, a filler or bigger than a block) apart in a grid, and two brick cups, water in one, oil in the other (the walls
 //    keep them, nothing flows)

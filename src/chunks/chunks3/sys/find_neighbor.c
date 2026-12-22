@@ -26,6 +26,7 @@ void chunk_neighbors_system(iter* it) {
         }
         // link up neighbors if they need to be
         ChunkLinks* chunks = zox_getm(terrain, ChunkLinks);
+        byte linked = 0;
         // Just reversing directions
         const byte neighbor_indexes[] = { 1, 0, 3, 2, 5, 4 };
         for (byte j = 0; j < chunk_neighbors_length; j++) {
@@ -49,9 +50,7 @@ void chunk_neighbors_system(iter* it) {
                 continue;
             }
             neighbors->value[j] = neighbor;
-            // both meshes may predate this link: rebuild against the neighbour now present
-            chunk_meshes_rebuild(world, e);
-            chunk_meshes_rebuild(world, neighbor);
+            linked = 1;
             // we can add ourself to the neighbor here
             byte neighbor_index = neighbor_indexes[j];ChunkNeighbors* neighbor_neighbors = zox_getm(neighbor, ChunkNeighbors);
             entity old_neighbors_neighbor =
@@ -59,12 +58,17 @@ void chunk_neighbors_system(iter* it) {
             if (!zox_valid(old_neighbors_neighbor)) {
                 neighbor_neighbors->value[neighbor_index] = e;
             }
+            // set: a mesh of either built without the other builds again (its OnSet, meshes react)
+            zox_modified(neighbor, ChunkNeighbors);
             if (dbg_log) {
                 zox_log("[%s]'s Neighbor [%i] Set [%s]",
                     zox_sys_e_name,
                     j,
                     zox_getn(neighbor));
             }
+        }
+        if (linked) {
+            zox_modified(e, ChunkNeighbors);
         }
         zox_remove(e, FindNeighbors);
     }

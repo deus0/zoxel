@@ -9,10 +9,10 @@ tst chunk_mesh_flicker (medium terrain, cpu meshing). The lod swap work (b53bd6f
 this is the edge case left. The current regression fails on any missing border cell.
 
 Code: [src/lights/lights3/transitions/transition.c](../../src/lights/lights3/transitions/transition.c) (`chunk_mesh_transition_system`,
-the swap; `chunk_mesh_hold_system`, held meshes let go), [src/chunks/chunks3/sys/sides.c](../../src/chunks/chunks3/sys/sides.c)
+the swap; `chunk_mesh_hold_system`, held meshes let go), [src/meshing/meshing3/sys/sides.c](../../src/meshing/meshing3/sys/sides.c)
 (`chunk_side_depth`: an unsettled neighbour is open, `chunk_neighbors_rebuild_sides`),
 [src/terrains/voxel/sys/stream.c](../../src/terrains/voxel/sys/stream.c) (a chunk's lod change starts),
-[src/chunks/chunks3/sys/mesh_spawn.c](../../src/chunks/chunks3/sys/mesh_spawn.c).
+[src/meshing/meshing3/sys/mesh_spawn.c](../../src/meshing/meshing3/sys/mesh_spawn.c).
 Test: [src/terrains/voxel/tst/chunk_mesh_flicker.c](../../src/terrains/voxel/tst/chunk_mesh_flicker.c),
 [src/terrains/voxel/tst/seams.c](../../src/terrains/voxel/tst/seams.c).
 

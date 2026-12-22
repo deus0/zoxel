@@ -9,7 +9,7 @@
 //    repeat runs agree within 1%. Face counts are checked: a mesher change drawing other faces fails until updated
 //  - a world: a stream's chunks at each lod (the default far 16's circle), each lod's time by its count: what meshing
 //    a whole world once costs
-//  - models on the gpu (chunks3/sys/vox_gpu.c): prepare its grids on the cpu (the main thread's part; the gpu counts),
+//  - models on the gpu (meshing3/sys/vox_gpu.c): prepare its grids on the cpu (the main thread's part; the gpu counts),
 //      write the dispatch waited for (the gpu's); its faces are the cpu walk's, a voxel's faces apart (no merged nodes)
 //  - prints a table (the [tst] lines); baseline in doc/stats/results.md (Meshing speed)
 //  - run: bash bsh/tst.sh perf_meshing (debug), bash bsh/tst.sh perf_meshing --release (the speed that ships)

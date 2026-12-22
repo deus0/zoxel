@@ -2,6 +2,7 @@
 
 How voxel octrees (terrain chunks, vox models, characters) become meshes, what's supported, and the plan for greedy
 meshing. Code in
+[src/meshing/meshing3](../../src/meshing/meshing3) ([what is whose](meshing.md#where-it-meets-chunks3)), the voxels in
 [src/chunks/chunks3](../../src/chunks/chunks3), lighting in [src/lights/lights3](../../src/lights/lights3).
 See [Chunks](chunks.md) for the module overview, entity hierarchy, streaming lifecycle and atomic transition pipeline.
 See [voxel_meshing.md](../features/voxel_meshing.md) for the face algorithm, historical approaches, performance rules and regression
@@ -23,7 +24,7 @@ coverage.
 | CPU meshing | the voxel grid (`sys/build_grid.c`) | one walk (`build_voxel_mesh`, `build_voxel_mesh_material`) |
 | GPU meshing | solid materials (`lights3/sys/gpu_mesh.c`), textured, lit, with neighbours | lod meshes, skeleton meshes and colored chunk3 parents' chunks (`sys/vox_gpu.c`, `bones/sys/skeleton_gpu.c`): coloured, ambient occlusion, see through kinds, skinned, with neighbours |
 
-Both write faces through one writer (`mesh_add_face`, [fun/faces.c](../../src/chunks/chunks3/fun/faces.c)) and use one
+Both write faces through one writer (`mesh_add_face`, [fun/faces.c](../../src/meshing/meshing3/fun/faces.c)) and use one
 hiding rule (`block_material_hides`): a solid voxel hides any face against it, a see through one only its own kind's.
 So a solid core shows through a see through shell, and the shell draws only its faces against air.
 
@@ -73,7 +74,7 @@ Every mesh is one quad (4 vertices, 6 indices) per visible voxel face. Nothing i
 
 ### Vox models (colored meshes)
 
-[sys/build_colored.c](../../src/chunks/chunks3/sys/build_colored.c), entry [sys/vox_lods.c](../../src/chunks/chunks3/sys/vox_lods.c)
+[sys/build_colored.c](../../src/meshing/meshing3/sys/build_colored.c), entry [sys/vox_lods.c](../../src/meshing/meshing3/sys/vox_lods.c)
 (`build_vox_mesh_at_depth`): minivoxes, grass, items, characters' bodies (skeleton meshes), each a mesh a lod (a kind).
 
 - One walk (`build_voxel_mesh_dig`) reading a voxel's neighbours through one lookup: the pyramid (the octree flattened
@@ -84,10 +85,10 @@ Every mesh is one quad (4 vertices, 6 indices) per visible voxel face. Nothing i
 - A voxel's face shows if its neighbour that way doesn't hide it (`is_adjacent_all_solid`, the hiding rule above).
 - Colour is baked a vertex: the voxel's palette colour darkened by **ambient occlusion**:
   - `zox_ambient_occlusion27` (on): each face corner looks at 3 of the voxel's 27 neighbours, its two side
-    neighbours and the corner between them ([fun/ao27.c](../../src/chunks/chunks3/fun/ao27.c), `neighbor_indices_27`,
+    neighbours and the corner between them ([fun/ao27.c](../../src/meshing/meshing3/fun/ao27.c), `neighbor_indices_27`,
     `compute_ao_factor_27`: both sides solid is full corner darkness, else darker the more are solid); see through
     voxels don't darken corners
-  - else [fun/ao6.c](../../src/chunks/chunks3/fun/ao6.c): the 6 face neighbours only
+  - else [fun/ao6.c](../../src/meshing/meshing3/fun/ao6.c): the 6 face neighbours only
   - so one voxel's face can have 4 different corner colours; that's the shading in creases
 - Skeleton meshes: each vertex gets bones by the voxel behind its face (`generate_weights_parts`,
   [bones/sys/generate.c](../../src/bones/sys/generate.c)), it reads meshes as **4 vertices a face** in order, and
@@ -95,8 +96,8 @@ Every mesh is one quad (4 vertices, 6 indices) per visible voxel face. Nothing i
 
 ### Terrain chunks (textured meshes)
 
-[sys/build_textured.c](../../src/chunks/chunks3/sys/build_textured.c) (`chunk_textured_build_system`), from
-[sys/build_grid.c](../../src/chunks/chunks3/sys/build_grid.c), a mesh per chunk material (solid, water: [fun/materials.c](../../src/chunks/chunks3/fun/materials.c)).
+[sys/build_textured.c](../../src/meshing/meshing3/sys/build_textured.c) (`chunk_textured_build_system`), from
+[sys/build_grid.c](../../src/meshing/meshing3/sys/build_grid.c), a mesh per chunk material (solid, water: [fun/materials.c](../../src/meshing/meshing3/fun/materials.c)).
 
 - Which faces show comes from a voxel grid, filled from the octrees as a mesh builds (not kept: the octrees are what's
   real): the chunk's voxels at the mesh's depth as bytes, with a voxel of border from its 6 neighbours, each at the
@@ -119,12 +120,12 @@ Every mesh is one quad (4 vertices, 6 indices) per visible voxel face. Nothing i
 
 ### GPU meshing
 
-[fun/gpu_mesh.c](../../src/chunks/chunks3/fun/gpu_mesh.c), [lights3/sys/gpu_mesh.c](../../src/lights/lights3/sys/gpu_mesh.c),
+[fun/gpu_mesh.c](../../src/meshing/meshing3/fun/gpu_mesh.c), [lights3/sys/gpu_mesh.c](../../src/lights/lights3/sys/gpu_mesh.c),
 doc/features/gpu_meshing.md: a compute shader meshes terrain's solid materials from the same kind of grid, by the same
 rule, textured and smooth lit, with its neighbours and their lods (`zox_chunks3_gpu_meshing`: on with vulkan,
 `--gpu_meshing`, `--cpu_meshing`).
 
-Vox models too ([sys/vox_gpu.c](../../src/chunks/chunks3/sys/vox_gpu.c), `zox_vox_gpu_meshing`: on with vulkan,
+Vox models too ([sys/vox_gpu.c](../../src/meshing/meshing3/sys/vox_gpu.c), `zox_vox_gpu_meshing`: on with vulkan,
 `--vox_gpu_meshing`, `--vox_cpu_meshing`): a model's lod meshes (`prefab_vox_mesh_gpu`) and a character's skeleton
 meshes (`prefab_skeleton_mesh_gpu`, [bones/sys/skeleton_gpu.c](../../src/bones/sys/skeleton_gpu.c)) are `GpuMesh`es,
 meshed straight into their own buffers:
@@ -156,7 +157,7 @@ meshed straight into their own buffers:
 ## Greedy meshing
 
 Done for vox models, characters and colored chunks, cpu and gpu (2026-11-26, doc/plans/chunks_refactor.md phase 5):
-[fun/greedy.c](../../src/chunks/chunks3/fun/greedy.c) (`mesh_greedy`, `zox_greedy_mesh` on) and the gpu mesher's
+[fun/greedy.c](../../src/meshing/meshing3/fun/greedy.c) (`mesh_greedy`, `zox_greedy_mesh` on) and the gpu mesher's
 `greedy` dispatches. It differs from the process below in one way: rows are merged on their own (a row's longest runs,
 a run starts a quad unless the row before has the same one, it grows down the rows that do), so the gpu merges every
 row at once. Terrain is still to do (steps 5). A Video setting, "Greedy Meshing" (`--greedy_meshing`,

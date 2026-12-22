@@ -9,7 +9,6 @@ entity spawn_chunk3_parent_textured(ecs* world, entity prefab, entity realm, ent
     zox_setv(e, Position3D, float3_zero);
     zox_setv(e, BlockScale, scale);
     zox_setv(e, NodeDepth, depth);
-    zox_setv(e, ChunkTransitionQueue, 0);
     ChunkLinks links = { .value = create_int3_hashmap(32 * 32) };
     zox_set_ptr(e, ChunkLinks, links);
     dispose_ChunkLinks(&links);
@@ -68,15 +67,6 @@ entity spawn_chunk3_parent_colored_chunk(ecs* world, entity prefab, entity paren
     zox_setv(e, ChunkSize, int3_single(length));
     zox_setv(e, BlockScale, scale);
     zox_setv(e, ChunkPosition, position);
-    zox_add(e, VoxMesh);    // drawn by vox_render_system, its see through child by vox_transparent_render_system
-    if (zox_vox_gpu_meshing && zox_gpu_compute_supported()) {
-        zox_add(e, GpuMesh);    // meshed on the gpu (sys/vox_gpu.c vox_gpu_grid_system)
-        zox_setv(e, MeshFaceRoom, 0);
-        zox_setv(e, MeshCommandGPULink, guint2_zero);
-        zox_setv(e, MeshFence, 0);
-        zox_add(e, GridVoxels);
-        zox_setv(e, GridFaces, 0);
-    }
     zox_setv(e, LocalPosition3D, ((float3) { (position.x + 0.5f) * length * scale, (position.y + 0.5f) * length * scale,
         (position.z + 0.5f) * length * scale }));
     initialize_voxel_lock(world, e);

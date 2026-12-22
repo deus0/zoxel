@@ -2,7 +2,7 @@
 //  - its health and health regen: the realm's stats (instances, as a character's), its children; the regen fills it
 //      (stat_regen_system), once full again it's removed (block_health_event)
 //  - its cracks: a vox of its block's own model (prefab_block_crack, a block vox's clone) drawn in the voxel's place
-//      (VoxelDrawn: the chunk's meshes leave it out, chunks3 fun/drawn.c), cracking a frame at a time as its health
+//      (VoxelDrawn: the chunk's meshes leave it out, meshing3 fun/drawn.c), cracking a frame at a time as its health
 //      picks (models: vox_crack_system); healed, the chunk draws it again; broken, the vox plays on to black and pops
 //  - or, the low option (block_vox_cracks off, the Vox Cracks setting): a see through textured cube over it
 //      (prefab_block_crack_textured, textures: crack_texture_system), the chunk drawing the block under it

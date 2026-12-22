@@ -11,13 +11,6 @@ entity spawn_prefab_chunk(
 #ifdef zox_non_fragment_parent
     // zox_add(e, EcsParent);
 #endif
-    // Rendering
-    zox_add(e, Mesh);
-    zox_setv(e, MeshIndicies, 0);
-    zox_setv(e, MeshRenderCount, 0);
-    zox_setv(e, MeshVertices, 0);
-    zox_setv(e, MeshGPULink, 0);
-    zox_setv(e, Brightness, 1);
     // Chunks - move to parent?
     zox_setv(e, BlockScale, default_vox_scale);
     // Events

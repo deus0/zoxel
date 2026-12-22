@@ -82,5 +82,5 @@ is made with `zox_gpu_ubo_initialize(buffer, binding, bytes)` and written with `
 
 ## Shaders in c strings
 
-Compute shaders and the gpu mesh's draw program (src/chunks/chunks3/fun/gpu_mesh.c) are c strings. A draw program gets
+Compute shaders and the gpu mesh's draw program (src/meshing/meshing3/fun/gpu_mesh.c) are c strings. A draw program gets
 the view the same way: `shader_add_view(source)` before `zox_gpu_draw_program`.

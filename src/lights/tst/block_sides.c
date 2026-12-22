@@ -1,4 +1,4 @@
-// tst: block_sides, the faces showing at a voxel (get_chunk_sides, chunks3/fun/materials.c) as the meshes draw them:
+// tst: block_sides, the faces showing at a voxel (get_chunk_sides, meshing3/fun/materials.c) as the meshes draw them:
 //  what the raycast gizmo outlines (vrays/sys/raycast_gizmo.c), with any mesher (it outlined nothing with gpu meshing,
 //  no SidesOctree was built there)
 //  - a chunk3 parent's top middle chunk (chunk3_parent.c): two solid blocks stacked in the air, one on the chunk's edge

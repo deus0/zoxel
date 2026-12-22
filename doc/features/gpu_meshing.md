@@ -7,10 +7,10 @@ measured, and the plan to put it in the game.
 Code: [src/lights/lights3/fun/smooth_grid.c](../../src/lights/lights3/fun/smooth_grid.c) (`smooth_grid`: a chunk and
 a voxel of border from its 26 neighbours as bytes, shared with cpu smooth lighting),
 [src/lights/lights3/fun/gpu.c](../../src/lights/lights3/fun/gpu.c) (`gpu_mesh_smooth_grid`, `gpu_mesh_lighting`),
-[src/chunks/chunks3/fun/gpu_mesh.c](../../src/chunks/chunks3/fun/gpu_mesh.c) (the compute and draw shaders, `GpuMesher`),
+[src/meshing/meshing3/fun/gpu_mesh.c](../../src/meshing/meshing3/fun/gpu_mesh.c) (the compute and draw shaders, `GpuMesher`),
 [src/graphics/opengl/fun/compute.c](../../src/graphics/opengl/fun/compute.c) (`zox_gpu_*` storage buffers, programs,
-dispatch, indirect draw), setting `zox_chunks3_gpu_meshing` ([src/chunks/chunks3/set/_.c](../../src/chunks/chunks3/set/_.c)).
-Tests: [src/chunks/chunks3/tst/gpu_mesh.c](../../src/chunks/chunks3/tst/gpu_mesh.c),
+dispatch, indirect draw), setting `zox_chunks3_gpu_meshing` ([src/meshing/meshing3/set/_.c](../../src/meshing/meshing3/set/_.c)).
+Tests: [src/meshing/meshing3/tst/gpu_mesh.c](../../src/meshing/meshing3/tst/gpu_mesh.c),
 [src/lights/tst/gpu.c](../../src/lights/tst/gpu.c), [src/lights/tst/gpu_neighbours.c](../../src/lights/tst/gpu_neighbours.c),
 [src/models/tst/gpu_mesh_views.c](../../src/models/tst/gpu_mesh_views.c).
 

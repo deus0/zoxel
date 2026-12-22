@@ -65,7 +65,7 @@ static inline void render_vox_instance_command(
         zox_loge("Invalid Instance Mesh [%s]: No MeshIndicies", zox_get_name(mesh));
         return;
     }
-    // Ignore if no indicies; a gpu mesh (chunks3/sys/vox_gpu.c) has its count, its cpu arrays empty
+    // Ignore if no indicies; a gpu mesh (meshing3/sys/vox_gpu.c) has its count, its cpu arrays empty
     const byte gpu = zox_has(mesh, GpuMesh);
     const int indices = mesh_index_count(world, mesh);
     if (!indices) {

@@ -23,7 +23,7 @@ A rough map of the content built from graphs, to see what a change to nodes touc
 | The organ's base sound | oscillators and a mix ([audio.md](audio.md#sound-graphs)) | [sounds/ins/graph.c](../../src/sounds/ins/graph.c) | its stack, once a realm ([sounds/sys/graph.c](../../src/sounds/sys/graph.c)) |
 | Generic models | a type's graph | [models/fun/nodegraph.c](../../src/models/fun/nodegraph.c) | a model process |
 
-Icons of blueprint models (item icons) wait on their graphs: [chunks3/sys/vox_texture.c](../../src/chunks/chunks3/sys/vox_texture.c)
+Icons of blueprint models (item icons) wait on their graphs: [meshing3/sys/vox_texture.c](../../src/meshing/meshing3/sys/vox_texture.c)
 bakes once the model's `Generating` is gone. Each is a `NodeGraph` entity (models: `spawn_model_graph`, dialogues: `spawn_dialogue_tree_texts` and the quest
 giver's, their graph tagged `Dialogue`).
 

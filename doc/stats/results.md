@@ -94,7 +94,7 @@ In a realm the 8 critter variants run in parallel since a83681ac4 (2.5s to 2.1s 
 (seed 335508, 12x16x11) took 2.1s of it, the others 14 to 160 ms.
 
 ## Meshing speed, perf_meshing (2026-11-25)
-The cpu meshers on the same voxels every run (src/chunks/chunks3/tst/perf_meshing.c): ms a mesh, the fastest of 5
+The cpu meshers on the same voxels every run (src/meshing/meshing3/tst/perf_meshing.c): ms a mesh, the fastest of 5
 rounds, runs within 1% of each other. The baseline for doc/plans/chunks_refactor.md: each step's run compared to this.
 Terrain is a chunk and its 6 neighbours at its lod, two ways: sides (SidesOctree then the mesh, the game's now) and
 grid (sys/build_grid.c, faces by the gpu mesher's rule, the same faces checked). * its neighbours at full detail, a

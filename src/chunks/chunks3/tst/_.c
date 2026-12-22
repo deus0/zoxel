@@ -2,14 +2,7 @@
 #include "safety.c"
 #include "positions.c"
 #include "io.c"
-#include "vox_mesh_grid.c"
-#include "perf_meshing.c"
-#include "vox_materials.c"
-#include "icon_bake.c"
-#include "gpu_mesh.c"
-#include "gpu_vox_colors.c"
 #include "debug_octree.c"
-#include "mesh_unique.c"
 
 void zox_tests_chunks3(ecs* world) {
     // test_nodes(world, 1000, 5);

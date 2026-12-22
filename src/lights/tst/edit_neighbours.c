@@ -1,4 +1,4 @@
-// tst: edit_neighbours, an edit meshes again only the neighbours whose faces it can change (chunks3/sys/trigger.c,
+// tst: edit_neighbours, an edit meshes again only the neighbours whose faces it can change (meshing3/sys/trigger.c,
 //  ChunkEditSides): a block placed inside a chunk rebuilds no neighbour's faces (they're relit, not rebuilt), one on its
 //  edge rebuilds the neighbour past that edge and no other
 //  - a chunk3 parent's top layer (chunk3_parent.c): a block in the middle chunk and each of its x neighbours so they

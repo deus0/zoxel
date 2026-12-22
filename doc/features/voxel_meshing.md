@@ -7,14 +7,14 @@ not justified by correctness alone; a proposed overhead must be measured and app
 
 ## Code map
 
-- Terrain CPU meshing: `src/chunks/chunks3/sys/build_grid.c`, called by `sys/build_textured.c`.
+- Terrain CPU meshing: `src/meshing/meshing3/sys/build_grid.c`, called by `sys/build_textured.c`.
 - Terrain CPU relighting: `src/lights/lights3/sys/build_smooth.c`; it must visit faces in the mesher's order.
 - Shared terrain GPU grid: `src/lights/lights3/fun/smooth_grid.c` (`smooth_grid_fill`, `smooth_grid_borders`). Its
   post-fetch neighbour-light check leaves the mesh queued when lighting is still settling instead of baking that grid.
 - Terrain GPU pipeline: `src/lights/lights3/sys/gpu_mesh.c`.
-- Compute shader and GPU buffers: `src/chunks/chunks3/fun/gpu_mesh.c` (`GpuMesher`, `gpu_mesh_grid`).
-- Colored model CPU meshing: `src/chunks/chunks3/sys/build_colored.c`.
-- Colored model GPU meshing and greedy merging: `src/chunks/chunks3/sys/vox_gpu.c`, `fun/greedy.c`.
+- Compute shader and GPU buffers: `src/meshing/meshing3/fun/gpu_mesh.c` (`GpuMesher`, `gpu_mesh_grid`).
+- Colored model CPU meshing: `src/meshing/meshing3/sys/build_colored.c`.
+- Colored model GPU meshing and greedy merging: `src/meshing/meshing3/sys/vox_gpu.c`, `fun/greedy.c`.
 - Shared face corners, winding and material hiding: `voxel_face_vertices_n`, `voxel_face_indicies_n`,
   `block_material_hides`.
 

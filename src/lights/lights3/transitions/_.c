@@ -10,31 +10,31 @@ void zox_systems_light_transitions(ecs* world) {
         chunk_border_heal_system,
         zoxp_cameras,
         [in] chunks3.ChunkNeighbors,
-        [none] chunks3.ChunkShownChanged,
+        [none] meshing3.ChunkShownChanged,
         [none] chunks3.Chunk3,
     );
     // After the gpu grid fills have merged, the swap sees the meshes each neighbour still owes.
     zox_system_1(
         chunk_mesh_queue_clear_system,
         zoxp_cameras,
-        [out] chunks3.ChunkTransitionQueue,
+        [out] meshing3.ChunkTransitionQueue,
     );
     zox_system_1(
         chunk_mesh_queue_add_system,
         zoxp_cameras,
         [in] chunks3.ChunkLodDirty,
-        [out] chunks3.ChunkTransitionQueued,
+        [out] meshing3.ChunkTransitionQueued,
         [none] chunks3.Chunk3,
     );
     zox_system_1(
         chunk_mesh_queue_system,
         zoxp_cameras,
-        [out] chunks3.ChunkTransitionQueue,
+        [out] meshing3.ChunkTransitionQueue,
     );
     zox_system_1(
         chunk_mesh_transition_system,
         zoxp_cameras,
-        [in] chunks3.ChunkTransitionQueue,
+        [in] meshing3.ChunkTransitionQueue,
     );
     // held shown meshes build again once their chunk's relit (hidden ones, swapped out lods, stay held)
     zox_system_1(

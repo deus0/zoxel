@@ -113,7 +113,7 @@ The crack vox replaces its block's look without changing the grid: the chunk kee
 saves don't change) and only stops drawing it.
 
 - A chunk's child with `VoxelDrawn` and `VoxelLocalPosition`: both meshers' grids read its voxel as air at full
-  detail (`voxel_grid_hide_drawn`, chunks3 [fun/drawn.c](../../src/chunks/chunks3/fun/drawn.c): `chunk_voxel_grid`
+  detail (`voxel_grid_hide_drawn`, meshing3 [fun/drawn.c](../../src/meshing/meshing3/fun/drawn.c): `chunk_voxel_grid`
   for cpu meshes and smooth lights, `chunk_gpu_grid_fill` for gpu), so its own faces go and its neighbours' faces
   into it show (a crumbled vox has holes). The chunk has `VoxelsDrawn` while it has any (only those are looked
   through). Coarser lods draw the block as always.
@@ -138,7 +138,7 @@ A crack vox is lit as the terrain lights its block's faces, so it doesn't show b
 - Its `FaceLights`: each face's corners from `smooth_face_lights` (the terrain's smooth lights,
   lights3 build_smooth.c), set as it spawns (`block_crack_face_lights`) and again when its chunk's lights change
   (`relight_block_voxes`).
-- Vox ambient occlusion only darkens (chunks3 dat/_.c): an open face is its palette's colour, as its block's texture
+- Vox ambient occlusion only darkens (meshing3 dat/_.c): an open face is its palette's colour, as its block's texture
   bakes it, so a vox of a block matches it.
 
 ## Settings
