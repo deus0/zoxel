@@ -19,11 +19,11 @@ typedef struct { gint top, bottom, daylight; } MaterialSky;
 zoxc_custom(MaterialSky);
 
 zox_tag(Cloud);
-zoxc_float3(CloudCentre);
+zoxc_float3(CloudCentre);    // on a realm: where its clouds wrap round (the listening camera), set once it has clouds
 zox_tag(Sun);                // a light source in the sky, a child of its realm (pre/sun.c)
 zox_tag(GenerateSuns);  // a realm's suns to make: its work
 zoxc_float(DayLength);       // seconds of its day, by its realm's clock
-zoxc_float(DayStart);        // its time of day as its realm's clock starts: 0 midnight, 0.5 noon    // on a realm: where its clouds wrap round (the listening camera), set once it has clouds
+zoxc_float(DayStart);        // its time of day as its realm's clock starts: 0 midnight, 0.5 noon
 
 void zox_components_sky(ecs* world) {
     zoxd_nf_link(Skybox);
