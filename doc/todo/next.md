@@ -106,7 +106,7 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
   no streaming components on cameras; a head moving over a chunk edge (XR) no longer steps the whole stream
   (block placement lag, doc/engine/experiments.md)
 - the streamer keeps its chunk until it's half a block past the edge (its own margin, in the streamer's position
-  system), so walking along an edge doesn't step the stream back and forth
+  system), so walking along an edge doesn't step the stream back and forth (queued: streamer-margin)
 - perf test perf_stream_edge: the body walked back and forth over a chunk edge at far 10, logs the slowest frame, (queued: perf-stream-edge)
   frames to settle and meshes rebuilt per step (1 step with the margin, not one each way); on desktop and the Quest
 

@@ -14,6 +14,7 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | flake-npc-flee-hurt, flake-sky-clouds, flake-doorway-turned, flake-glow-light-segv, flake-end-game-cleanup | bugs.md flaky tests (reports: minimal fixtures, assertions kept) | queued |
 | town-view-seed, tst-nosaves-pids, dark-relight-test | bugs.md test fixes | queued |
 | clothes-unripped-holes | current.md 3, item 1 | queued |
+| streamer-margin | next.md Streaming: a margin at chunk edges | queued |
 | perf-idle-span, perf-fly-span, ui-leaks-fixture | stats/slowest.md speedups | queued |
 | realm-delete-confirm, part-slot-tooltips, loading-realm-stage, loading-cancel, dpad-slider, selected-label, window-maximize-resize, map-markers-outlines | ui.md | queued |
 | pickup-delay, grass-particles-colour, pickup-event, rarity-realm-colours, placement-lock | gameplay.md | queued |
