@@ -4,6 +4,16 @@ typedef struct {
     color_array_d* colors;
 } mesh_colored_build_data;
 
+// the built mesh's arrays moved into its components (lengths, then finalized values)
+static inline void mesh_colored_finish(mesh_colored_build_data* mesh, MeshIndicies* indicies, MeshVertices* vertices, MeshColors* colors) {
+    indicies->length = mesh->indicies->size;
+    vertices->length = mesh->vertices->size;
+    colors->length = mesh->colors->size;
+    indicies->value = finalize_arrayd_int(mesh->indicies);
+    vertices->value = finalize_arrayd_float3(mesh->vertices);
+    colors->value = finalize_arrayd_color(mesh->colors);
+}
+
 // a face at a voxel position (in voxels) of a mesh scale big, moved by offset (its bounds): its colours added after
 void add_voxel_face(
     mesh_colored_build_data* mesh,
@@ -452,12 +462,7 @@ void chunk_colors_build_system(iter* it) {
                 MeshVertices* shell_vertices = zox_getm(shell, MeshVertices);
                 MeshColors* shell_colors = zox_getm(shell, MeshColors);
                 clear_mesh(shell_indicies, shell_vertices, shell_colors);
-                shell_indicies->length = shell_mesh.indicies->size;
-                shell_vertices->length = shell_mesh.vertices->size;
-                shell_colors->length = shell_mesh.colors->size;
-                shell_indicies->value = finalize_arrayd_int(shell_mesh.indicies);
-                shell_vertices->value = finalize_arrayd_float3(shell_mesh.vertices);
-                shell_colors->value = finalize_arrayd_color(shell_mesh.colors);
+                mesh_colored_finish(&shell_mesh, shell_indicies, shell_vertices, shell_colors);
                 if (zox_greedy_mesh) {
                     mesh_greedy(shell_indicies, shell_vertices, shell_colors, NULL, position, voxel_size);
                 }
@@ -465,12 +470,7 @@ void chunk_colors_build_system(iter* it) {
             }
         }
         zox_unlock_voxel_trees(locked, locked_count);
-        indicies->length = mesh.indicies->size;
-        vertices->length = mesh.vertices->size;
-        colors->length = mesh.colors->size;
-        indicies->value = finalize_arrayd_int(mesh.indicies);
-        vertices->value = finalize_arrayd_float3(mesh.vertices);
-        colors->value = finalize_arrayd_color(mesh.colors);
+        mesh_colored_finish(&mesh, indicies, vertices, colors);
         if (zox_greedy_mesh) {
             mesh_greedy(indicies, vertices, colors, NULL, position, voxel_size);
         }

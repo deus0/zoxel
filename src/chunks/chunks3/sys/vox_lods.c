@@ -91,12 +91,7 @@ byte build_vox_mesh_at_depth(
             other ? materials : NULL, kind);
     }
     zox_octree_lock_end(vlock);
-    indicies->length = mesh.indicies->size;
-    vertices->length = mesh.vertices->size;
-    colors->length = mesh.colors->size;
-    indicies->value = finalize_arrayd_int(mesh.indicies);
-    vertices->value = finalize_arrayd_float3(mesh.vertices);
-    colors->value = finalize_arrayd_color(mesh.colors);
+    mesh_colored_finish(&mesh, indicies, vertices, colors);
     // merged now (greedy), a skeleton mesh after its weights (bones/sys/generate.c)
     if (greedy) {
         mesh_greedy(indicies, vertices, colors, NULL, position, cscale / octree_size(target_depth));
