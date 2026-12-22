@@ -14,6 +14,7 @@ entity spawn_prefab_pickup(
     zox_prefab_name("pickup");
     zox_add(e, Pickup);
     zox_setv(e, PickedUp, pickup_state_none);
+    zox_setv(e, PickupTime, 0);
     zox_setv(e, EternalRotation, rotation_speed);
     zox_setv(e, OverlapEvent, &on_overlap_pickup);
     // collider

@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [pickups] a dropped item waits half a second before it can be picked up (pickup_delay, tst pickup_delay)
 - 2026-12-23 [streaming] regions left behind are deleted, a region past where anything needs them (they stayed all session), and continents with none left (src/continents, 32 x 32 regions each, one more level of the stream queue; tst region_unload, region_stream)
 - 2026-12-23 [inputs] actions (jump, pause, step, pick, camera, fly) read by their tag, not by walking the devices: bindings in maps, the highest map on takes an input, a game adds its own without touching inputs. Five readers 350us to 22us a frame, filling the actions about 140us (doc/engine/inputs.md, tst input_bindings, input_actions). Typing in a text field presses nothing, any key or a wheel notch takes up its device
 - 2026-12-23 [meshing] meshing3 out of chunks3 (7,800 to 3,200 lines of code): chunks hold voxels and name no mesh, meshing reacts to ChunkUpdate, ChunkNeighbors and ChunkLodDirty (doc/modules/meshing.md). As fast as before

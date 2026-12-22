@@ -72,6 +72,7 @@ entity spawn_item_world_from_meta(
     entity pickup = zox_ins(world, prefab_pickup);
     zox_set_unique_name(pickup, "pickup");
     zox_setv(pickup, Position3D, position);
+    zox_setv(pickup, PickupTime, zox_current_time + pickup_delay);
     zox_link(world, pickup, ItemLink, meta);
     zox_set_parent(world, pickup, realm);
     spawn_item_mesh(world, pickup, meta, scale);

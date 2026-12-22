@@ -58,6 +58,12 @@ byte on_overlap_pickup(
     {
         return 0;
     }
+    // a fresh drop waits before it can be picked up
+    if (zox_has(pickup, PickupTime) &&
+        zox_current_time < zox_getv(pickup, PickupTime))
+    {
+        return 0;
+    }
     if (zox_has(user, Dead)) {
         zox_setv(pickup, PickedUp, pickup_state_none);
         return 0;
