@@ -1,5 +1,6 @@
 #include "virtual_list.c"
 // Most
+zox_tag(MapText);       // the input map on while a text field is focused (fun/input.c)
 zox_tag(Label);
 zox_tag(Button);
 zox_tag(ButtonDisabled);    // a button that can't be clicked, its style (a list's disabled rows)
@@ -62,6 +63,7 @@ zoxc_int2(PanMenuPoint);        // a pan view's last right click (its RightClick
 
 void zox_components_elements2(ecs *world) {
     zox_components_virtual_list(world);
+    zoxd_tag(MapText);
     zoxd_tag(Dropdown);
     zoxd_nf_link(DropdownSelectedLink);
     zoxd_nf_link(ItemListCanvas);

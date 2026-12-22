@@ -1,5 +1,6 @@
 // tst: action_wheel, the mouse wheel switches the player's action only while the mouse is locked
 //  - starts in a game (--autostart), playing with the mouse locked
+//  - with no device used yet a first notch puts the mouse in use (DeviceHasInput)
 //  - a wheel notch switches the character's ActionIndex, and the action bar lights that frame alone
 //  - with the mouse unlocked (i.e. free roam, dialogue, an open window), a notch doesn't,
 //      the wheel scrolls ui then instead (see scrollview_wheel_system)
@@ -61,6 +62,7 @@ byte zox_tst_action_wheel_ready(ecs* world) {
             zox_tst_check(zox_tst_mouse_lock(world, player) == 1, "playing: mouse lock is [%i], expected locked", zox_tst_mouse_lock(world, player));
             zox_tst_wheel_action = action;
             zox_tst_mouse((int2) { 100, 100 }, 0);
+            zox_tst_mouse_wheel(-1);    // no device in use yet: a notch takes up the mouse, it steps nothing itself
             break;
         case 1:
         case 3:

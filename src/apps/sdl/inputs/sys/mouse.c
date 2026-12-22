@@ -27,9 +27,11 @@ void mouse_input_system(iter* it) {
         button_pressed_left = zox_mouse_fake_left;
         button_pressed_right = zox_mouse_fake_right;
     }
-    // zox_sys_begin();
+    zox_sys_begin();
+    zox_sys_out(DeviceHasInput);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
+        zox_sys_o(DeviceHasInput, any_input);
         entity app = zox_get_link(world, e, AppLink);
         if (!zox_valid(app) ||
             !zox_has(app, SDLWindow) ||
@@ -57,6 +59,7 @@ void mouse_input_system(iter* it) {
         if (zox_mouse_fake) {
             mouse_position = zox_mouse_fake_position;
         }
+        any_input->value = 0;
         // using button_pressed_left
         uint children_capacity = zox_children_capacity;
         entity children[children_capacity];
@@ -100,6 +103,7 @@ void mouse_input_system(iter* it) {
             if (zox_has(e2, ZevicePointer)) {
                 ZevicePointer* clicker = zox_getm(e2, ZevicePointer);
                 clicker->value = get_button_click_state(clicker->value, button_pressed_left);
+                any_input->value |= devices_get_pressed(clicker->value);
                 if (dbg_log && clicker->value) {
                     zox_log("Mouse Left Clicked [%ix%i]", clicker->value);
                 }
@@ -116,6 +120,7 @@ void mouse_input_system(iter* it) {
             if (zox_has(e2, ZeviceWheel)) {
                 ZeviceWheel* wheel = zox_getm(e2, ZeviceWheel);
                 const int2 mouse_wheel = zox_mouse_fake ? zox_mouse_fake_wheel : static_mouse_wheel;
+                any_input->value |= mouse_wheel.y != 0;
                 if (!int2_equals(
                     mouse_wheel,
                     wheel->value))

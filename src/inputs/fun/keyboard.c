@@ -45,30 +45,6 @@ void keyboard_set_key(ecs* world, entity key, byte pressed) {
     }
 }
 
-byte keyboard_is_any_input(ecs* world, entity keyboard) {
-    iter it = zox_children(world, keyboard);
-    while (zox_children_next(it)) {
-        for (int i = 0; i < it.count; i++) {
-            const entity key = it.entities[i];
-            if (!zox_has(key, ZeviceButton) || !devices_get_pressed(zox_getv(key, ZeviceButton))) {
-                continue;
-            }
-            switch (zox_getv(key, DeviceButtonType)) {
-                case zox_key_enter:
-                case zox_key_backspace:
-                case zox_key_space:
-                case zox_key_w:
-                case zox_key_a:
-                case zox_key_s:
-                case zox_key_d:
-                    zox_children_end(it);
-                    return 1;
-            }
-        }
-    }
-    return 0;
-}
-
 // the keys pressed this frame taken (a focused text field's): systems after it see them held, not pressed
 void keyboard_take_keys(ecs* world, entity keyboard) {
     iter it = zox_children(world, keyboard);

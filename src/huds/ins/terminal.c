@@ -22,7 +22,8 @@ static inline entity terminal_history_label(ecs* world, entity panel) {
     return log ? zox_get_child_by_id(world, log, zox_id(Text)) : 0;
 }
 
-static void terminal_capture_mouse(ecs* world, entity panel, entity player) {
+static void terminal_capture_input(ecs* world, entity panel, entity player) {
+    set_input_map(world, player, zox_id(MapTerminal), 1);
     const entity mouse = zox_get_child_by_id(world, player, zox_id(Mouse));
     if (mouse && zox_has(mouse, MouseLock)) {
         zox_setv(panel, TerminalMouseLock, zox_getv(mouse, MouseLock));
@@ -30,7 +31,8 @@ static void terminal_capture_mouse(ecs* world, entity panel, entity player) {
     }
 }
 
-static void terminal_restore_mouse(ecs* world, entity panel, entity player) {
+static void terminal_restore_input(ecs* world, entity panel, entity player) {
+    set_input_map(world, player, zox_id(MapTerminal), 0);
     const entity mouse = zox_get_child_by_id(world, player, zox_id(Mouse));
     if (mouse && zox_has(mouse, MouseLock)) {
         zox_setv(mouse, MouseLock, zox_getv(panel, TerminalMouseLock));

@@ -8,6 +8,7 @@ void zox_systems_sdl_inputs(ecs* world) {
     zox_system_1(
         mouse_input_system,
         zoxp_inputs_extract,
+        [out] inputs.DeviceHasInput,
         [none] inputs.Mouse
     );
     // NOTE: We must constrain after extracting
@@ -21,12 +22,14 @@ void zox_systems_sdl_inputs(ecs* world) {
     zox_system_1(
         keyboard_extract_system,
         zoxp_inputs_extract,
+        [out] inputs.DeviceHasInput,
         [none] inputs.Keyboard
     );
     zox_system_1(
         touchscreen_extract_system,
         zoxp_inputs_extract,
         [out] core.PixelSize,
+        [out] inputs.DeviceHasInput,
         [none] inputs.Touchscreen
     );
     zox_system_1(

@@ -3,6 +3,7 @@
 #include "reset.c"
 #include "key_events.c"
 #include "device_mode.c"
+#include "actions.c"
 
 void zox_systems_input(ecs* world) {
     // resets

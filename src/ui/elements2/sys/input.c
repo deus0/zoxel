@@ -5,8 +5,7 @@ void input_field_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     if (input_field_focus && !zox_valid(input_field_focus)) {
-        input_field_focus = 0;
-        zox_text_input_wanted = 0;
+        input_field_unfocus(world);
     }
     for (int i = 0; i < it->count && input_field_focus; i++) {
         zox_sys_e();

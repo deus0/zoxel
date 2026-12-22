@@ -20,6 +20,7 @@ entity local_mouse;
 #include "gamepad.c"
 #include "touchscreen.c"
 #include "finger.c"
+#include "actions.c"
 // int prefabs_count_devices = 0;
 /*entity prefabs_devices[32];
 
@@ -58,6 +59,7 @@ void spawn_prefabs_inputs(ecs *world) {
     prefab_touchscreen = spawn_prefab_touchscreen(
         world,
         prefab_device);
+    prefab_input_actions = spawn_prefab_input_actions(world);
     // references?
     /*prefabs_devices[prefabs_count_devices++] = prefab_device;
     prefabs_devices[prefabs_count_devices++] = prefab_keyboard;

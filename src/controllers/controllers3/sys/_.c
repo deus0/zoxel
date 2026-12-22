@@ -42,8 +42,6 @@ void zox_systems_controllers3(ecs *world) {
     zox_system(
         player_fly_system,
         zoxp_update,
-        [in] players.PlayerState,
-        [in] inputs.DeviceMode,
         [none] players.Player
     );
     // after physics moved its target (zoxp_follow_sync, a barrier), before the camera's matrix: aimed at where the
@@ -63,9 +61,8 @@ void zox_systems_controllers3(ecs *world) {
     zox_system(
         player3d_jump_system,
         zoxp_update,
-        [in] players.PlayerState,
-        [in] inputs.DeviceMode,
-        [none] players.Player
+        [in] inputs.ZeviceButton,
+        [none] inputs.ActionJump
     );
     zox_system(
         player_auto_jump_system,
@@ -76,7 +73,6 @@ void zox_systems_controllers3(ecs *world) {
     zox_system_1(
         actions_shortcut_system,
         zoxp_spawn,
-        [in] players.PlayerState,
         [none] players.Player
     );
     zox_system(
@@ -89,16 +85,16 @@ void zox_systems_controllers3(ecs *world) {
     zox_system_1(
         player_toggle_camera_system,
         zoxp_spawn,
-        [in] players.PlayerState,
-        [none] players.Player
+        [in] inputs.ZeviceButton,
+        [none] controllers3.ActionCameraMode
     );
     // flying (free roam, F1): debug builds only
 // #ifdef zox_debug
     zox_system_1(
         free_roam_toggle_system,
         zoxp_spawn,
-        [in] players.PlayerState,
-        [none] players.Player
+        [in] inputs.ZeviceButton,
+        [none] controllers3.ActionFreeCamera
     );
 // #endif
     zox_system(

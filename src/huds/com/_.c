@@ -5,6 +5,7 @@ zox_tag(MenuPlayTouch);
 zox_tag(MenuStart);
 zox_tag(MenuLoad);
 zox_tag(MenuTerminal);
+zox_tag(MapTerminal);    // its input map, on while the terminal is open
 zox_tag(TerminalLog);
 zoxc_byte(TerminalMouseLock);
 zox_tag(TerminalJustClosed);
@@ -37,6 +38,7 @@ void zox_components_game_ui(ecs *world) {
     zoxd_nf_link(MenuStart);
     zoxd_nf_tag(MenuLoad);
     zoxd_nf_tag(MenuTerminal);
+    zoxd_tag(MapTerminal);
     zoxd_nf_tag(TerminalLog);
     zoxd_byte(TerminalMouseLock);
     zoxd_nf_tag(TerminalJustClosed);

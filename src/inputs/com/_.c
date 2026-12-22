@@ -41,6 +41,7 @@ zox_tag(ZeviceLink);       // links to a zevice, i.e. a pointer
 zox_tag(VirtualZeviceLink);
 zox_tag(GamepadLink);      // a player's gamepad, the one it switched to gamepad with (more can join as players)
 #include "keyboard.c"
+#include "actions.c"
 
 void zox_components_inputs(ecs *world) {
     zoxd_tag(Device);
@@ -84,4 +85,5 @@ void zox_components_inputs(ecs *world) {
     zoxd_nf_link(ZeviceLink);
     zoxd_nf_link(VirtualZeviceLink);
     zoxd_nf_link(GamepadLink);
+    zox_components_input_actions(world);
 }

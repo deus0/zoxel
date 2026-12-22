@@ -58,6 +58,7 @@ void import_huds(ecs* world) {
     // zox_module_dispose(dispose_gameui);
     // initialize_TaskbarData();
     zox_components_game_ui(world);
+    take_input_device(world, zox_id(MapTerminal), zox_id(Keyboard), 20);
     zox_systems_game_ui(world);
     spawn_prefabs_game_ui(world);
     zox_events_huds(world);

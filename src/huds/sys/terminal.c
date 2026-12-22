@@ -43,12 +43,12 @@ void player_terminal_system(iter* it) {
                 // The gameplay input phase still sees this frame's Escape press.
                 zox_add(menu, TerminalJustClosed);
                 set_children_render_disabled(world, menu, 1);
-                terminal_restore_mouse(world, menu, e);
+                terminal_restore_input(world, menu, e);
                 continue;
             }
             if (hidden) {
                 set_children_render_disabled(world, menu, 0);
-                terminal_capture_mouse(world, menu, e);
+                terminal_capture_input(world, menu, e);
             }
             if (scroll) {
                 terminal_show_history(world, menu, zox_getv(menu, TerminalScroll) + scroll);
@@ -60,7 +60,7 @@ void player_terminal_system(iter* it) {
             const entity panel = spawn_menu_terminal(world, canvas);
             if (panel) {
                 zox_link(world, panel, PlayerLink, e);
-                terminal_capture_mouse(world, panel, e);
+                terminal_capture_input(world, panel, e);
             }
         }
     }

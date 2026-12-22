@@ -15,69 +15,19 @@ void player_toggle_camera_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(PlayerState);
+    zox_sys_in(ZeviceButton);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(PlayerState, state);
-        if (state->value != zox_player_state_playing) {
+        zox_sys_i(ZeviceButton, button);
+        const entity player = get_input_action_player(world, e);
+        const entity camera = zox_get_link(world, player, CameraLink);
+        if (!devices_get_pressed_this_frame(button->value) || !zox_valid(camera)) {
             continue;
         }
-        entity camera = zox_get_link(world, e, CameraLink);
-        // entity character = zox_get_link(world, e, CharacterLink);
-        if (!zox_valid(camera))
-            // !zox_valid(character))
-        {
-            continue;
-        }
-        byte is_toggle = 0;
-        entity devices[zox_children_capacity];
-        uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Device));
-        for (uint j = 0; j < length; j++) {
-            entity e2 = devices[j];
-            if (zox_has(e2, Disabled)) {
-                continue;
-            }
-            uint children_capacity = zox_children_capacity;
-            entity children[children_capacity];
-            uint children_length = zox_get_children(
-                world,
-                e2,
-                children,
-                children_capacity);
-            for (uint k = 0; k < children_length; k++) {
-                entity e3 = children[k];
-                if (zox_has(e3, Disabled)) {
-                    continue;
-                }
-                if (!zox_has(e2, Keyboard) && zox_has(e3, ZeviceButton)) {
-                    const DeviceButtonType* type = zox_get(e3, DeviceButtonType);
-                    if (type->value == zox_btn_right_stick_push) {
-                        byte button = zox_getv(e3, ZeviceButton);
-                        if (devices_get_pressed_this_frame(button)) {
-                            is_toggle = 1;
-                            break;
-                        }
-                    }
-                }
-            }
-            if (zox_has(e2, Keyboard) && !player_terminal_open(world, e)) {
-                if (keyboard_key_pressed(world, e2, zox_key_F2)) {
-                    is_toggle = 1;
-                    break;
-                }
-            }
-        }
-        if (is_toggle) {
-            entity canvas = zox_get_link(world, e, CanvasLink);
-            byte mode = toggle_camera_mode(world, camera);
-            byte is_first_person = mode == zox_camera_state_first_person;
-            entity crosshair = zox_get_child_by_id(
-                world,
-                canvas,
-                zox_id(Crosshair));
-            if (zox_valid(crosshair)) {
-                zox_set_tag(crosshair, Invisible, !is_first_person);
-            }
+        const byte mode = toggle_camera_mode(world, camera);
+        const entity crosshair = zox_get_child_by_id(world, zox_get_link(world, player, CanvasLink), zox_id(Crosshair));
+        if (zox_valid(crosshair)) {
+            zox_set_tag(crosshair, Invisible, mode != zox_camera_state_first_person);
         }
     }
     zox_sys_on_end();

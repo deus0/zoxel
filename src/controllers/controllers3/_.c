@@ -17,5 +17,6 @@ void import_controllers3(ecs* world) {
     zox_systems_controllers3(world);
     zox_systems_controllers3_game(world);
     spawn_prefabs_controllers3(world);
+    spawn_actions_controllers3(world);
     zox_events_controllers(world);
 }

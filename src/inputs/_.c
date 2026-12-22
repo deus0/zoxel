@@ -63,6 +63,7 @@ void import_inputs(ecs* world) {
     zox_components_inputs(world);
     zox_systems_input(world);
     spawn_prefabs_inputs(world);
+    spawn_input_defaults(world);
     inputs_settings_events(world);
     zox_on_add(inputs_boot_event, [none] core.Booted);
     spawn_launch_arg(world, zox_lookup(world, "inputs"), "--tst");

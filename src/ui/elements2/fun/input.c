@@ -46,9 +46,18 @@ static inline void input_field_refresh(ecs* world, entity field, entity focus) {
     free(value);
 }
 
+// typing has the keyboard to itself: none of its player's actions are pressed by it
+static void input_field_take_keyboard(ecs* world, byte takes) {
+    const entity player = zox_valid(local_keyboard) ? zox_get_parent(world, local_keyboard) : 0;
+    if (player) {
+        set_input_map(world, player, zox_id(MapText), takes);
+    }
+}
+
 void input_field_unfocus(ecs* world) {
     const entity old = input_field_focus;
     zox_text_input_wanted = 0;
+    input_field_take_keyboard(world, 0);
     if (zox_valid(old)) {
         input_field_refresh(world, old, 0);
     }
@@ -76,6 +85,7 @@ void input_field_set_focus(ecs* world, entity field) {
     input_field_refresh(world, field, field);
     zox_text_input_area = input_field_area(world, field);
     zox_text_input_wanted = 1;
+    input_field_take_keyboard(world, 1);
 }
 
 // adds typed text to the focused field

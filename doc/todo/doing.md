@@ -12,18 +12,16 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | flee-fixed-step, sky-clouds-drawn | bugs.md flaky tests, their fixes | queued |
 | streamer-margin | next.md Streaming: a margin at chunk edges | queued |
 | xr-one-window-fix | current.md: one game window open at a time | queued |
-| realm-delete-confirm, part-slot-tooltips, loading-cancel, dpad-slider, selected-label, window-maximize-resize, map-markers-outlines | ui.md | queued |
-| pickup-delay, grass-particles-colour, pickup-event, rarity-realm-colours, placement-lock | gameplay.md | queued |
+| realm-delete-confirm, loading-cancel, slider-dpad-build, selected-label, window-maximize-resize, map-markers-outlines | ui.md | queued |
+| pickup-delay, grass-particles-colour, pickup-taken, rarity-realm-colours, placement-lock | gameplay.md | queued |
 | noise-vignette-sky, sim-vs-render-distance | rendering.md | queued |
 | terminal-scroll | engine.md | queued |
 | perf-stream-edge, xr-variant-merge, xr-ui-settles, pose-rig-fixture | next.md | queued |
+| inputs, one action layer | [inputs.md](../plans/inputs.md) | steps 1 to 6.4 landed (2026-12-23), 7 and 10 need a yes for core changes |
 
 ## Workers
 - streaming: far regions unload (terrains/voxel/sys/region_stream.c), then continents as
   one more level
-- inputs: [inputs.md](../plans/inputs.md) steps 2 to 6.4
-- meshing3 out of chunks3 (2026-12-23): making meshes and their life to src/meshing/meshing3, as meshing2 is to chunks2.
-  Octrees, queries, neighbours and chunks' lives stay in chunks3
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
   play, no gaps while a world loads), then step 5, noise, vibrato and breath as effects on a playing sound
 - roads and highways ([world.md](world.md) Towns): ways compared ([highways.md](../plans/highways.md)), waiting on whether they grow in a

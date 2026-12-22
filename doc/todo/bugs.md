@@ -144,6 +144,10 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
+- flecs: unlinking a target that was linked before and isn't now aborts in debug for a link to many that doesn't fragment
+  (`zoxd_nf_links`), i.e. unlinked twice in one merge: `flecs_sparse_remove_id` returns true for an id already removed
+  (`flecs.c`, `type->count != old_type_count`). Found 2026-12-23 by the input maps, theirs fragments instead. To fix: a
+  patch in `bsh/flecs_patches` that returns false there, a check in `links_api`
 - nodegraph_values: after its fix (2026-12-22) 2 of the first 5 runs still stalled at "its delete item clicked", then 0 of 40, a
   loaded machine too. The cause of those two not found: if it comes back, log what redraws the view (window.c, menu.c)
 - A rare crash in the light flood (lights3/sys/flood.c:77, reading a neighbour chunk's voxels): seen once each in

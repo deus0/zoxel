@@ -17,7 +17,7 @@ Items, quests, saves: features to do, by module. The near queue is in [next.md](
 - Vox model items in the world: flowers drop as theirs
 - New items wait a moment before they can be picked up (queued: pickup-delay)
 - An item's count goes up as its world item reaches you, not when it's picked up
-- A pickup event to hook systems onto: picking up a body item dirties the body (queued: pickup-event)
+- A pickup event to hook systems onto: picking up a body item dirties the body (queued: pickup-taken)
 - Placing: the position locked from the click, the camera turning slower while locked (queued: placement-lock)
 - Grass particles take the grass block's colour (queued: grass-particles-colour)
 

@@ -13,6 +13,7 @@
 #include "ins/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #include "dbg/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
@@ -31,6 +32,8 @@ void import_players(ecs* world) {
     zox_module(players);
     zox_components_players(world);
     zox_systems_players(world);
+    zox_systems_input_actions(world);
+    zox_events_players(world);
     zox_on_add(players_boot_event, [none] core.Booted);
     spawn_prefabs_players(world);
     // add_to_event_game_state((zox_game_event) { &game_state_players });

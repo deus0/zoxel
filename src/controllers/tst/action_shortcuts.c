@@ -38,12 +38,14 @@ static void zox_tst_action_shortcuts_check(ecs* world) {
         keyboard = spawn_keyboard(world, prefab_keyboard);
         zox_set_parent_non_fragment(world, keyboard, dbg_player);
     }
+    zox_remove(keyboard, Disabled);     // the device in use
     set_player_action(world, dbg_player, 9);
     for (byte i = 0; i < 10; i++) {
         const byte number = i == 9 ? zox_key_0 : zox_key_1 + i;
         const entity key = keyboard_get_key(world, keyboard, number);
         zox_defer_begin();
         keyboard_set_key(world, key, 1);
+        zox_run(world, zox_id(input_actions_system));
         zox_run(world, zox_id(actions_shortcut_system));
         zox_defer_end();
         zox_tst_check(zox_getv(character, ActionIndex) == i, "shortcut [%i] did not select slot [%i]", (i + 1) % 10, i);

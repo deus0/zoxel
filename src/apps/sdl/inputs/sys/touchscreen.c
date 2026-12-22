@@ -160,9 +160,12 @@ void touchscreen_extract_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_out(PixelSize);
+    zox_sys_out(DeviceHasInput);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_o(PixelSize, screen_size);
+        zox_sys_o(DeviceHasInput, any_input);
+        any_input->value = 0;
         entity app = zox_get_link(world, e, AppLink);
         if (!zox_valid(app) || !zox_has(app, WindowSize)) {
             continue;
@@ -210,6 +213,7 @@ void touchscreen_extract_system(iter* it) {
                     global_any_fingers_down = 1;
                 }
             }
+            any_input->value |= devices_get_pressed(zox_getv(e2, ZevicePointer));
         }
     }
     zox_sys_on_end();

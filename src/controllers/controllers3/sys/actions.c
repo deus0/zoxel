@@ -1,79 +1,16 @@
-// NOTE: Players keys to switch between actions
+// a player steps through its actions, or picks one by its place
 void actions_shortcut_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
-    zox_sys_begin();
-    zox_sys_in(PlayerState);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(PlayerState, state);
-        if (state->value != zox_player_state_playing) {
-            continue;
+        const entity pick = get_input_action(world, e, zox_id(ActionPick));
+        if (pick && devices_get_pressed_this_frame(zox_getv(pick, ZeviceButton))) {
+            set_player_action(world, e, (byte) zox_getv(pick, ZeviceStick).x);
         }
-        byte is_shift_action_left = 0;
-        byte is_shift_action_right = 0;
-        entity devices[zox_children_capacity];
-        uint length = zox_get_children_by_id(world, e, devices, zox_children_capacity, zox_id(Device));
-        for (uint j = 0; j < length; j++) {
-            entity e2 = devices[j];
-            if (!zox_valid(e2)) {
-                continue;
-            }
-            uint children_capacity = zox_children_capacity;
-            entity children[children_capacity];
-            uint children_length = zox_get_children(world, e2, children, children_capacity);
-            for (uint k = 0; k < children_length; k++) {
-                entity e3 = children[k];
-                if (zox_has(e3, Disabled)) {
-                    continue;
-                }
-                if (!zox_has(e2, Keyboard) && zox_has(e3, ZeviceButton)) {
-                    byte device_button_type = zox_getv(e3, DeviceButtonType);
-                    byte zevice_button = zox_getv(e3, ZeviceButton);
-                    if (device_button_type == zox_btn_lb) {
-                        if (devices_get_pressed_this_frame(zevice_button)) {
-                            is_shift_action_left = 1;
-                        }
-                    } else if (device_button_type == zox_btn_rb) {
-                        if (devices_get_pressed_this_frame(zevice_button)) {
-                            is_shift_action_right = 1;
-                        }
-                    }
-                    byte real_button_index = zox_getv(e3, RealButtonIndex);
-                    if (real_button_index == zox_btn_dpad_left) {
-                        if (devices_get_pressed_this_frame(zevice_button)) {
-                            is_shift_action_left = 1;
-                        }
-                    } else if (real_button_index == zox_btn_dpad_right) {
-                        if (devices_get_pressed_this_frame(zevice_button)) {
-                            is_shift_action_right = 1;
-                        }
-                    }
-                }
-                // the wheel only switches actions while the mouse is locked, unlocked it scrolls ui
-                const byte mouse_unlocked = zox_has(e2, MouseLock) && !zox_getv(e2, MouseLock);
-                if (zox_has(e3, ZeviceWheel) && !mouse_unlocked) {
-                    int2 wheel = zox_getv(e3, ZeviceWheel);
-                    if (wheel.y > 0) {
-                        is_shift_action_right = 1;
-                    } else if (wheel.y < 0) {
-                        is_shift_action_left = 1;
-                    }
-                }
-            }
-            if (zox_has(e2, Keyboard) && !player_terminal_open(world, e)) {
-                for (byte i = 0; i < 10; i++) {
-                    const byte key = i == 9 ? zox_key_0 : zox_key_1 + i;
-                    if (keyboard_key_pressed(world, e2, key)) {
-                        set_player_action(world, e, key == zox_key_0 ? 9 : key - zox_key_1);
-                        break;
-                    }
-                }
-            }
-        }
-        if (is_shift_action_left) {
+        if (devices_get_pressed_this_frame(get_input_button(world, e, zox_id(ActionStepBack)))) {
             player_action_ui_move(world, e, -1);
-        } else if (is_shift_action_right) {
+        } else if (devices_get_pressed_this_frame(get_input_button(world, e, zox_id(ActionStepNext)))) {
             player_action_ui_move(world, e, 1);
         }
     }

@@ -7,6 +7,8 @@
 
 #define zox_device_stick_left 0
 #define zox_device_stick_right 1
+#define zox_wheel_up 0
+#define zox_wheel_down 1
 
 // text typed this frame (sdl_events_system, SDL text input), a focused input field takes it (input_field_system)
 char zox_text_typed[64];

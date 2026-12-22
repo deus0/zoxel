@@ -86,7 +86,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       1224 meshes drawing where 679 drew before: hidden or far meshes restored too
 
 ## 0.6 Started and left open (looked back over 2026-12-23)
-In work ones are in [doing.md](doing.md): regions on the stream queue, one spawn path, inputs, meshing3.
+In work ones are in [doing.md](doing.md): far regions unloading then continents, sounds, the next inputs steps.
 1. [ ] [terrains] far regions unload, a margin past the window: today they stay once spawned ([world.md](world.md) Regions).
       A region holding changes stays
 2. [ ] [terrains] continents, 32 x 32 regions each (a setting), one more level on the stream queue
@@ -115,6 +115,8 @@ In work ones are in [doing.md](doing.md): regions on the stream queue, one spawn
       repeat the same apt lines: one script for them that stops a slow download and tries again
 1. [ ] [tools] lint_base: a zox_unlink or zox_unlink_all of an exclusive link (zoxd_nf_link) followed by a zox_link of the same
       one in the same block, which loses the link (doc/patterns/links.md). Found by hand five times on 2026-12-23
+1. [ ] [tests] a lint for tests no suite runs: registered under #ifndef zox_module_universe with neither zox_tst_set_full nor
+      zox_tst_set_game, the full suite leaves them to their module's and that has none (action_shortcuts, found 2026-12-23)
 
 ## 2. XR wrap up
 2. [ ] [xr] blank icons: every icon draws in the simulator (tst xr_icons, GL and Vulkan), the Quest checked at the

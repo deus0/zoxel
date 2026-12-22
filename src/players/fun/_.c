@@ -22,6 +22,7 @@ static inline void setup_player(
         zox_add(e, Player2);
     }
     add_player(world, game, e);
+    spawn_input_actions(world, e);
 }
 
 // a player's place in zox_players (0 if it isn't one)
