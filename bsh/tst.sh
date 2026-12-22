@@ -2,6 +2,7 @@
 # Runs automated tests headless, exit code 0 = all passed
 #   bash bsh/tst.sh all [--nobuild] [extra game args]     (make tests; parallel across nproc workers by default)
 #   zox_tst_jobs=<n> overrides the worker count; --shard i/n runs only that shard
+#   three runs at once on a machine at most, whatever the worktree, others wait (bsh/tests/slot.sh, zox_tst_slots=<n>)
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
 #   bash bsh/tst.sh help   (which command for what)
 #   bash bsh/tst.sh list
@@ -46,6 +47,13 @@ set -uo pipefail
 case "${1:-}" in
     help|-h|--help) exec bash "$(dirname "${BASH_SOURCE[0]}")/tests/help.sh" ;;
 esac
+
+# a few test runs at once on a machine, across worktrees (bsh/tests/slot.sh); the whole suite and speed tests alone
+if [[ -z ${zox_tst_slot:-} && ${1:-list} != list ]]; then
+    slot=(bash "$(dirname "${BASH_SOURCE[0]}")/tests/slot.sh")
+    [[ $1 == perf_* || $1 == stress || ( $1 == all && " $* " != *" --module "* ) ]] && slot+=(--alone)
+    exec "${slot[@]}" bash "${BASH_SOURCE[0]}" "$@"
+fi
 
 module_name=""
 xr_suite=0
