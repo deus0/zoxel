@@ -3,7 +3,6 @@ void food_generate_system(iter* it) {
     byte dbg_log = 0;
     byte depth = block_model_depth();
     uint seed_shift = 236913;
-    byte variants = 1;
     float cookie_heal = 5;
     zox_sys_on_begin();
     zox_sys_world();
@@ -27,29 +26,11 @@ void food_generate_system(iter* it) {
         const color dough = realm_color(world, e, (theme_pick) theme_pick_sand);
         const color chips = color_mix(realm_color(world, e, (theme_pick) theme_pick_wood), color_black, 0.45f);
         entity cookie_nodegraph = spawn_model_nodegraph_cookie(world, e, dough, chips);
-        // Spawn a Cookies Item
-        {
-            entity2 models = spawn_blueprint_models(
-                world,
-                e,
-                cookie_nodegraph,
-                seed,
-                "cookie",
-                depth,
-                variants);
-            entity model = models.y;
-            entity texture_vox = models.y;
-            spawn_item_consumable(
-                world,
-                e,
-                "cookie",
-                model,
-                depth,
-                texture_vox,
-                direction_front,
-                realm_health,
-                cookie_heal,
-                dbg_log);
+        // the cookie item: its model, icon and item made by the consumable item graph
+        const StackValue values[] = { { "depth", { .b = depth } }, { "value", { .f = cookie_heal } },
+            { "blueprint", { .e = cookie_nodegraph } }, { "stat", { .e = realm_health } } };
+        if (!item_graph_run(world, item_graph_consumable, e, "cookie", seed, values, 4) && dbg_log) {
+            zox_log("- no cookie made");
         }
         spawn_realm_potions(world, e, seed + 2, depth);
         spawn_realm_coins(world, e, seed + 1, depth);
