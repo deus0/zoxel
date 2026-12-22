@@ -2,7 +2,8 @@
 //  children, every harmony (ColorBase, ColorComplement..) at every lightness (ColorDark, Mid, Light) and chroma
 //  (ColorMuted, ColorVivid), made in OKLCH; art finds one by its tags (find_color), no colour hand set
 //  - each keeps its OKLCH (ColorLCH) and its temperature (ColorTemperature: -1 cool, 1 warm, 0 grey) to pick by, and
-//    links to its relations: darker and lighter (its shade and highlight), its other chroma, its base's
+//    links to its relations: darker and lighter (its shade and highlight), its other chroma, its base's, and those it
+//    goes with (ColorMatchLinks), a block's second and third colours
 //  - dark leans cool and light warm (its hue shifted toward blue or yellow, as painters' ramps), a theme its own chroma
 //    (some realms muted)
 //  - and a colour a rarity (core's Common..Legendary tags, rarity_color): each its own hue, the rarer the more vivid and
@@ -140,6 +141,25 @@ static void spawn_theme_rarity_colors(ecs* world, entity theme, uint* random) {
     }
 }
 
+// degrees between two hues, 0 to 180
+static inline float hues_apart(float a, float b) {
+    const float d = fabsf(a - b);
+    return d > 180 ? 360 - d : d;
+}
+
+// each colour linked to those it goes with (ColorMatchLinks): vivid ones across the wheel from it, darker or lighter
+//  than it; a neutral, with no hue to speak of, goes with any
+//  - lchs: theirs, as made: a system's not in them yet (deferred)
+static void link_theme_matches(ecs* world, entity made[6][3][2], float3 lchs[6][3][2]) {
+    for (byte h = 0; h < 6; h++) for (byte l = 0; l < 3; l++) for (byte c = 0; c < 2; c++) {
+        for (byte h2 = 0; h2 < 5; h2++) for (byte l2 = 0; l2 < 3; l2++) {
+            if (l2 != l && (h == 5 || hues_apart(lchs[h][l][c].z, lchs[h2][l2][1].z) >= 75)) {
+                zox_link(world, made[h][l][c], ColorMatchLinks, made[h2][l2][1]);
+            }
+        }
+    }
+}
+
 // owner's theme (its child), made now from seed, its old one gone
 entity spawn_color_theme(ecs* world, entity owner, lint seed) {
     const entity old = zox_get_child_by_id(world, owner, zox_id(ColorTheme));
@@ -156,6 +176,7 @@ entity spawn_color_theme(ecs* world, entity owner, lint seed) {
     const float chroma_scale = 0.55f + color_random(&random) * 1.05f;
     const float lightness_shift = (color_random(&random) - 0.5f) * 0.12f;
     entity made[6][3][2];
+    float3 lchs[6][3][2];
     for (byte h = 0; h < 6; h++) {
         const byte side = color_random(&random) < 0.5f;   // a harmony's side of the wheel, its whole ramp's
         for (byte l = 0; l < 3; l++) {
@@ -169,6 +190,7 @@ entity spawn_color_theme(ecs* world, entity owner, lint seed) {
         }
         const entity e2 = spawn_theme_color(world, e, h, l, c, lch);
         made[h][l][c] = e2;
+        lchs[h][l][c] = lch;
         }
         }
     }
@@ -183,6 +205,7 @@ entity spawn_color_theme(ecs* world, entity owner, lint seed) {
         zox_link(world, e2, ColorChromaLink, made[h][l][1 - c]);
         zox_link(world, e2, ColorBaseLink, made[0][l][c]);
     }
+    link_theme_matches(world, made, lchs);
     spawn_theme_rarity_colors(world, e, &random);
     return e;
 }
@@ -223,6 +246,54 @@ entity find_color_entity(ecs* world, entity owner, entity harmony, entity lightn
         }
     }
     return 0;
+}
+
+// the theme's colour entity (rarities' aside) most like a colour: where a varied or mixed one's links are read, else 0
+entity find_nearest_color_entity(ecs* world, entity owner, color value) {
+    const entity theme = find_color_theme(world, owner);
+    if (!theme) {
+        return 0;
+    }
+    const float3 lch = color_rgb_to_oklch(color_to_color_rgb(value));
+    entity nearest = 0;
+    float least = 0;
+    iter it = zox_children(world, theme);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (!zox_has(e, ColorMuted) && !zox_has(e, ColorVivid)) {
+                continue;
+            }
+            const float3 other = zox_getv(e, ColorLCH);
+            const float across = 2 * sinf(hues_apart(lch.z, other.z) / 57.29577951f * 0.5f);
+            const float d = (lch.x - other.x) * (lch.x - other.x) + (lch.y - other.y) * (lch.y - other.y) + lch.y * other.y * across * across;
+            if (!nearest || d < least) {
+                nearest = e;
+                least = d;
+            }
+        }
+    }
+    return nearest;
+}
+
+// one of the colours a theme's colour goes with (ColorMatchLinks) by a seed, 0 none
+//  - beside: one it goes beside too, not its hue (a triad's third beside its second), 0 none
+//  - ranked by what each is, not by its place in the links: ids differ a run, a seed's pick doesn't
+entity find_color_match(ecs* world, entity e, lint seed, entity beside) {
+    entity best = 0;
+    uint highest = 0;
+    zox_each_link(world, e, ColorMatchLinks, match) {
+        const float3 lch = zox_getv(match, ColorLCH);
+        if (beside && hues_apart(lch.z, zox_getv(beside, ColorLCH).z) < 40) {
+            continue;
+        }
+        const uint rank = seed_stream((uint) seed, (uint) (lch.x * 1000) * 1000 + (uint) lch.z);
+        if (!best || rank > highest) {
+            best = match;
+            highest = rank;
+        }
+    }
+    return best;
 }
 
 // its colour, else fallback
@@ -273,10 +344,9 @@ color find_color_like(ecs* world, entity owner, entity tagged, color fallback) {
     return harmony && lightness && chroma ? find_color(world, owner, harmony, lightness, chroma, fallback) : fallback;
 }
 
-// degrees between two colours' hues, 0 to 180
+// as hues_apart, two colours'
 static inline float hue_apart(const color a, const color b) {
-    const float d = fabsf(color_rgb_to_oklch(color_to_color_rgb(a)).z - color_rgb_to_oklch(color_to_color_rgb(b)).z);
-    return d > 180 ? 360 - d : d;
+    return hues_apart(color_rgb_to_oklch(color_to_color_rgb(a)).z, color_rgb_to_oklch(color_to_color_rgb(b)).z);
 }
 
 // a colour varied a little (a biome's or a kind's of its theme's): lightness, chroma and hue nudged by amount (0 to 1)

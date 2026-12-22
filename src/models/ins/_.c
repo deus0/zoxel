@@ -11,6 +11,7 @@
 #include "process.c"
 #include "block_graphs.c"
 #include "blocks_solids.c"
+#include "block_motif.c"
 #include "models.c"
 #include "node_colors.c"
 // TODO: Refactor to model_lods + blueprint for grass

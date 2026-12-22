@@ -20,17 +20,17 @@ static void block_goes_with(ecs* world, entity e, entity first) {
 static void spawn_zoxel_block_families(ecs* world, entity realm, lint s) {
     for (int i = 0; i < zoxel_grounds; i++) {
         const lint set = seed_of(s, "ground", i);
-        const entity soil = spawn_zoxel_block_dirt(world, realm, set);
+        const entity soil = spawn_zoxel_block_dirt(world, realm, set, block_motif_turn(&motifs_soil, s, i));
         block_suits(world, soil, s, 0, i);
         block_goes_with(world, spawn_zoxel_block_soil_grass(world, realm, set), soil);
         block_goes_with(world, spawn_zoxel_block_grass(world, realm, set), soil);
         block_goes_with(world, spawn_zoxel_block_stalks(world, realm, set), soil);
     }
     for (int i = 0; i < zoxel_stones; i++) {
-        block_suits(world, spawn_zoxel_block_stone(world, realm, seed_of(s, "stone", i)), s, 1, i);
+        block_suits(world, spawn_zoxel_block_stone(world, realm, seed_of(s, "stone", i), block_motif_turn(&motifs_stone, s, i)), s, 1, i);
     }
     for (int i = 0; i < zoxel_sands; i++) {
-        block_suits(world, spawn_zoxel_block_sand(world, realm, seed_of(s, "sand", i)), s, 2, i);
+        block_suits(world, spawn_zoxel_block_sand(world, realm, seed_of(s, "sand", i), block_motif_turn(&motifs_sand, s, i)), s, 2, i);
     }
     for (int i = 0; i < zoxel_trees; i++) {
         const lint set = seed_of(s, "tree", i);

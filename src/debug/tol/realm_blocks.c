@@ -4,12 +4,13 @@
 //  - zox_tst_items=1: its items (not blocks) with models instead, the first 7 (bash bsh/tool.sh view_realm_items)
 //  - zox_tst_realms=<n> realms (10), seeds 1 to n; each realm a screenshot: its blocks in a row, each from a corner
 //    45 degrees round and above, so 3 sides show; labelled with the block and the realm's seed
-//  - zox_tst_blocks="crate,snow": the blocks named (up to 7) in place of the ground's
+//  - zox_tst_blocks="crate,snow": the blocks named (up to 7) in place of the ground's, a second of a name by its ID ("block_dirt_2")
+//  - zox_tst_blocks=all: every kind of block it has, up to two of a name, a picture each 7 (realm_<seed>_<page>)
 #define dbg_realm_blocks_kinds 7
 #define dbg_realm_blocks_depth 5
 const char* dbg_realm_blocks_names[dbg_realm_blocks_kinds] = { "grass", "dirt", "sand", "stone", "wood", "leaves", "road" };
 byte dbg_realm_blocks_stage = 0;
-byte dbg_realm_blocks_copied = 0;  // the realm's models copied
+int dbg_realm_blocks_page = 0;      // zox_tst_blocks=all's
 int dbg_realm_blocks_seed = 0;
 int dbg_realm_blocks_frames = 0;
 uint dbg_realm_blocks_passes = 0;
@@ -63,8 +64,40 @@ static byte dbg_realm_blocks_items() {
     return items && items[0] == '1';
 }
 
+static byte dbg_realm_blocks_all() {
+    const char* names = getenv("zox_tst_blocks");
+    return names && !strcmp(names, "all");
+}
+
+// the index'th of a realm's blocks with a model, in its order, the third and later of a name left out; labelled its ID
+static entity dbg_realm_blocks_any(ecs* world, entity realm, int index, char* label, int size) {
+    const BlockLinks* blocks = zox_get(realm, BlockLinks);
+    int found = 0;
+    for (int i = 0; i < blocks->length; i++) {
+        const entity e = blocks->value[i];
+        if (!zox_valid(e) || !zox_has(e, ZoxName) || !dbg_realm_blocks_vox(world, e)) {
+            continue;
+        }
+        int same = 0;
+        for (int j = 0; j < i; j++) {
+            const entity e2 = blocks->value[j];
+            same += zox_valid(e2) && zox_has(e2, ZoxName) && !strcmp(zox_getv(e2, ZoxName), zox_getv(e, ZoxName));
+        }
+        if (same < 2 && found++ == index) {
+            const char* id = zox_get_name(e);
+            snprintf(label, size, "%s", id && !strncmp(id, "block_", 6) ? id + 6 : zox_getv(e, ZoxName));
+            return dbg_realm_blocks_vox(world, e);
+        }
+    }
+    snprintf(label, size, "none");
+    return 0;
+}
+
 // a view's realm entity: the block named, or the index'th item with a model; its name to label
 static entity dbg_realm_blocks_model(ecs* world, entity realm, int index, char* label, int size) {
+    if (dbg_realm_blocks_all()) {
+        return dbg_realm_blocks_any(world, realm, dbg_realm_blocks_page * dbg_realm_blocks_kinds + index, label, size);
+    }
     int found = 0;
     iter it = zox_children(world, realm);
     while (zox_children_next(it)) {
@@ -73,9 +106,11 @@ static entity dbg_realm_blocks_model(ecs* world, entity realm, int index, char* 
             if (!zox_has(e, ZoxName)) {
                 continue;
             }
+            const char* id = zox_get_name(e);
             const byte wanted = dbg_realm_blocks_items() ?
                 zox_has(e, Item) && !zox_has(e, Block) && !zox_has(e, ItemBlock) && dbg_realm_blocks_vox(world, e) && found++ == index :
-                !strcmp(zox_getv(e, ZoxName), dbg_realm_blocks_name(index));
+                !strcmp(zox_getv(e, ZoxName), dbg_realm_blocks_name(index)) ||
+                    (id && !strcmp(id, dbg_realm_blocks_name(index)));
             if (wanted) {
                 snprintf(label, size, "%s", zox_getv(e, ZoxName));
                 return dbg_realm_blocks_vox(world, e);
@@ -158,7 +193,7 @@ static byte dbg_realm_blocks_next(ecs* world) {
     realm_generate_start(world, dbg_realm_blocks_realm);
     dbg_realm_blocks_stage = 1;
     dbg_realm_blocks_frames = 0;
-    dbg_realm_blocks_copied = 0;
+    dbg_realm_blocks_page = 0;
     return 1;
 }
 
@@ -193,7 +228,11 @@ byte dbg_realm_blocks_ready(ecs* world) {
             return 0;
         }
         // the realm's models have voxels but no meshes (the terrain bakes them): each copied into a model of lods
-        if (!dbg_realm_blocks_copied) {
+        byte copied = 0;
+        for (int i = 0; i < dbg_realm_blocks_kinds; i++) {
+            copied |= dbg_realm_blocks_models[i] != 0;
+        }
+        if (!copied) {
             for (int i = 0; i < dbg_realm_blocks_kinds; i++) {
                 const entity source = dbg_realm_blocks_model(world, dbg_realm_blocks_realm, i, dbg_realm_blocks_texts[i],
                     sizeof(dbg_realm_blocks_texts[i]));
@@ -218,13 +257,12 @@ byte dbg_realm_blocks_ready(ecs* world) {
                 }
                 dbg_realm_blocks_models[i] = copy;
             }
-            dbg_realm_blocks_copied = 1;
             return 0;
         }
         for (int i = 0; i < dbg_realm_blocks_kinds; i++) {
             // one never built (grass's variants, built as the terrain uses them) left out after a while
             if (dbg_realm_blocks_models[i] && !dbg_realm_blocks_mesh(world, dbg_realm_blocks_models[i]) &&
-                dbg_realm_blocks_frames < 600) {
+                dbg_realm_blocks_frames < 6000) {
                 static char waiting[64];
                 snprintf(waiting, sizeof(waiting), "realm %i's %s %s", dbg_realm_blocks_seed, dbg_realm_blocks_texts[i],
                     dbg_realm_blocks_models[i] ? "mesh built" : "block (none by that name)");
@@ -254,7 +292,11 @@ byte dbg_realm_blocks_ready(ecs* world) {
             return 0;
         }
         char file[32];
-        snprintf(file, sizeof(file), "realm_%02i.bmp", dbg_realm_blocks_seed);
+        if (dbg_realm_blocks_all()) {
+            snprintf(file, sizeof(file), "realm_%02i_%02i.bmp", dbg_realm_blocks_seed, dbg_realm_blocks_page);
+        } else {
+            snprintf(file, sizeof(file), "realm_%02i.bmp", dbg_realm_blocks_seed);
+        }
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(file));
         dbg_realm_blocks_stage = 3;
         return 0;
@@ -265,6 +307,15 @@ byte dbg_realm_blocks_ready(ecs* world) {
     }
     zox_log("[tst] realm_blocks [%i] saved", dbg_realm_blocks_seed);
     dbg_realm_blocks_clear(world);
+    char label[24];
+    if (dbg_realm_blocks_all() && dbg_realm_blocks_any(world, dbg_realm_blocks_realm,
+        (dbg_realm_blocks_page + 1) * dbg_realm_blocks_kinds, label, sizeof(label)))
+    {
+        dbg_realm_blocks_page++;
+        dbg_realm_blocks_stage = 1;
+        dbg_realm_blocks_frames = 0;
+        return 0;
+    }
     return !dbg_realm_blocks_next(world);
 }
 

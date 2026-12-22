@@ -3,26 +3,8 @@
 No hand set colours in art: a realm has a colour theme, made from its seed, and art reads its colours by what they
 are as colours (their tags), so every realm differs and its blocks, plants and lights fit together.
 
-## The theme (src/colors)
-
-- `spawn_color_theme(world, owner, seed)`: a `ColorTheme` entity, the owner's child, its colours its children.
-- Every colour a harmony, a lightness and a chroma tag: 6 x 3 x 2 = 36 colours.
-  - harmony, its hue from the theme's base hue: `ColorBase`, `ColorAnalogous` (30), `ColorComplement` (180),
-    `ColorSplit` (150 or 210), `ColorTriadic` (120 or 240), `ColorNeutral` (near grey, a tint of the base)
-  - lightness: `ColorDark`, `ColorMid`, `ColorLight`; dark leans cool (hue toward blue), light warm (toward yellow)
-  - chroma: `ColorMuted`, `ColorVivid`, scaled by the theme (some realms muted overall)
-- Each keeps `ColorLCH` (its OKLCH) and `ColorTemperature` (-1 cool, 1 warm, 0 grey) to pick by.
-- Links between them: `ColorDarkerLink`, `ColorLighterLink` (its shade and highlight), `ColorChromaLink` (its
-  other chroma), `ColorBaseLink` (the base's of its tone).
-- `find_color(world, owner, harmony, lightness, chroma, fallback)`, `find_color_entity` for its links;
-  `vary_color(color, seed, amount)` nudges one (a biome's, a kind's) in OKLCH.
-
-## The game (gam/zoxel/sys/colors.c)
-
-- The theme made at the realm's clear step, before biomes and blocks read it.
-- Materials as picks of tags (game data): soil base mid muted, grass complement mid vivid, sand analogous light
-  muted, stone neutral mid muted, petals triadic light vivid, ores split light vivid, ...
-- Biomes vary their realm's colours by their seeds (`vary_color`).
+Built: how it works is in [modules/colors.md](../modules/colors.md), what it should look like in
+[design/colors.md](../design/colors.md). This keeps the research and what's next.
 
 ## Why OKLCH
 

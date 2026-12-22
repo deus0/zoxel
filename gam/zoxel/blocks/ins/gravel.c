@@ -1,9 +1,9 @@
-// gravel, a realm's ground between dirt and stone: sand's graph in the realm's grey-brown, muted
-//  as stone (not in terrain generation yet)
+// gravel, a realm's ground between dirt and stone: pebbles in the realm's grey-brown
+//  (not in terrain generation yet)
 entity spawn_zoxel_block_gravel(ecs* world, entity realm, lint set_seed) {
     const lint seed = seed_of(set_seed, "gravel", 0);
     const color fill = vary_color(realm_color(world, realm, (theme_pick) theme_pick_gravel), seed, 0.2f);
-    const entity model = spawn_model_soil(world, "gravel", realm, seed, fill, 0.14f, block_graph_sand);
+    const entity model = spawn_realm_model_motif(world, "gravel", realm, seed, fill, &motifs_soil, motif_spots);
     const entity e = spawn_realm_block_solid(world, prefab_block_baked, realm, seed, "gravel", fill, model, 0);
     zox_setv(e, BlockCrumble, 170);
     link_hit_sound(world, e, realm, &hit_sound_sand);

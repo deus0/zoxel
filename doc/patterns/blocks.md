@@ -43,6 +43,13 @@ entity spawn_block_graph_weapon_rack(ecs* world) {
 
 Reuse a graph when only the colors change. [Snow](../../gam/zoxel/blocks/ins/snow.c) uses the sand graph.
 
+A solid ground has no graph file: [spawn_model_motif](../../src/models/ins/block_motif.c) gives it a graph of its own, a
+`motif` node, its child, deleted with it. The node's `NodeMotif` holds the pattern ([motifs.c](../../src/models/gen/motifs.c)),
+its size, its gaps and how much its second and third colours take. Those colours come from its first, by the theme's links
+([colors.md](../modules/colors.md)). A game gives each kind a `BlockMotifs`, the motifs it comes in and how it feels, as in
+[motifs.c](../../gam/zoxel/blocks/fun/motifs.c): a family's blocks take a motif each (`block_motif_turn`), a named ground its
+own, as [basalt.c](../../gam/zoxel/blocks/ins/basalt.c). `bash bsh/tool.sh view_realm_blocks` shows a change across realms.
+
 ## 3. Choose colors and a seed
 
 Derive a [role seed](../engine/seeds.md). Each `block_pick` maps a graph input name to a theme pick.

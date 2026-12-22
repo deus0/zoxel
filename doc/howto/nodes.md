@@ -115,6 +115,7 @@ editor name from the tag's: `ModelFillShapeNode` is "fill shape").
 | `box` | Fills a box from a corner; voxel 0 cuts air |
 | `fill shape` | Fills every box produced by its "shape" input, including a union or scaled output |
 | `shape` | A create shape node: a box from its "position" and "size" inputs, out of its "shape" output |
+| `motif` | A solid block's bold pattern (`NodeMotif`): cobbles, columns, scales and others, in its vox's first, second and third colours |
 | `sprinkle` | Adds seeded raised dots to a surface |
 | `speckle` | Adds seeded spots within the existing surface |
 | `wfc` | Generates from a source model with `WfcRules`, using wave function collapse |

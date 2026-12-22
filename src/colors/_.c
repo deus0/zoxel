@@ -4,6 +4,7 @@ byte grayscale_mode = 0;
 color viewport_clear_color = { 0, 0, 0, 255 };
 zoxc_color(Color);
 zoxc_color(SecondaryColor);
+zoxc_color(TertiaryColor);        // a third, its second's partner (a triad)
 zoxc_color_rgb(ColorRGB);
 zoxc_color_rgb(SecondaryColorRGB);
 zoxc_color_rgb(FogColor);
@@ -22,6 +23,7 @@ zox_tag(ColorDarkerLink);       // the same harmony and chroma, a lightness down
 zox_tag(ColorLighterLink);      // a lightness up (none from light)
 zox_tag(ColorChromaLink);       // its muted or vivid twin
 zox_tag(ColorBaseLink);         // the base's of its lightness and chroma (a base's itself)
+zox_tag(ColorMatchLinks);       // the colours it goes with: vivid, across the wheel, another lightness (link_theme_matches)
 // harmony: its hue from the theme's base hue
 zox_tag(ColorBase);
 zox_tag(ColorAnalogous);        // near it (30)
@@ -58,6 +60,7 @@ void import_colorz(ecs* world) {
     zox_module(colorz);
     zoxd_color(Color);
     zoxd_color(SecondaryColor);
+    zoxd_color(TertiaryColor);
     zoxd_color_rgb(ColorRGB);
     zoxd_color_rgb(SecondaryColorRGB);
     zoxd_color_rgb(FogColor);
@@ -73,6 +76,7 @@ void import_colorz(ecs* world) {
     zoxd_nf_link(ColorLighterLink);
     zoxd_nf_link(ColorChromaLink);
     zoxd_nf_link(ColorBaseLink);
+    zoxd_nf_links(ColorMatchLinks);
     zoxd_tag(ColorBase);
     zoxd_tag(ColorAnalogous);
     zoxd_tag(ColorComplement);

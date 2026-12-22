@@ -412,7 +412,7 @@ it, an Update variant tag the update systems read as a [none] term)
 	  25 a biome leaves no room for more biomes
 	- [x] families made from the realm's seed: grounds (a soil and its grass), stones, sands, trees (wood and leaves), about 8 to
 	  14 each, their colours and the climates they suit seeded
-	- [ ] their node graphs seeded too: cracks, layers, waves, veins, glow
+	- [x] their node graphs seeded too: a motif each, its second and third colours by the theme's links
 	- [x] a biome picks one of each: nearest its climate, its colours going together, less often one another biome has. No two
 	  biomes the same ground and stone; its sky from what it picked
 	- [x] 12 to 18 biomes a realm, their climates spread apart, plants and hills from the climate

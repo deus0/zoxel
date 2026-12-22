@@ -6,6 +6,7 @@
  *  - their graphs built once at the game's import (spawn_zoxel_block_graphs)
  */
 #include "fun/home.c"
+#include "fun/motifs.c"
 #include "ins/_.c"
 #include "sys/_.c"
 #ifdef zox_tests

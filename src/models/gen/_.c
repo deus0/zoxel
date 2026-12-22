@@ -2,3 +2,4 @@
 #include "rubble.c"
 #include "orientation.c"
 #include "furniture.c"
+#include "motifs.c"

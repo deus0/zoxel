@@ -9,6 +9,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-23 [tests] off bugs.md, two that failed at times: npc_flee_hurt runs on fixed steps and a given seed, sky_clouds waits for its clouds drawn
 - 2026-12-23 [blocks] signs: on a stick on the ground or hung on a block's side, reworded with the alternative trigger, and one by each town house's door with its name ([signs.md](../features/signs.md), tst sign_place, sign_words, sign_use, home_signs)
 - 2026-12-23 [ui] forgetting a realm asks first: Forget opens a menu with Keep and Forget (tst realm_forget)
+- 2026-12-23 [blocks] a block's shape says what it is (soil crumbles, stone is hard, sand flows, no pattern in two kinds) and its colours which one: a second and third that go with its first, by the theme's links ([colors.md](../modules/colors.md), tst block_motif, zoxel_block_motifs, colors_oklch)
 - 2026-12-23 [lint] lint_style: a new raw `ecs_` call outside src/_ or a new global outside tests fails, what is there today allowed by a count a file (bsh/lint/style.txt)
 - 2026-12-23 [world] mountains stand in ranges where plates close, lone ones elsewhere on land, their peaks pointed with gullies and none cut flat by the world's top. The maps tool draws them (regions_mountain, [mountains.md](../features/mountains.md))
 - 2026-12-23 [saves] a saved block is its persistent ID, its entity's name under its realm (`block_dirt`, a second `block_dirt_2`): blocks added, shuffled or gone keep every other block of a world (tst block_shifts, five sessions of one world)

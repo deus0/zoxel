@@ -3,6 +3,7 @@
 #   bash bsh/tool.sh view_realm_blocks [bsh/tst.sh args]   (zox_tst_realms=<n> realms, 10; --nobuild for the last build)
 #   - src/debug/tol/realm_blocks.c; realms.png: a row a realm seed
 #   - zox_tst_blocks="crate,snow": the blocks named (up to 7) in place of the ground's
+#   - zox_tst_blocks=all: every kind of block it has, up to two of a name, a picture each 7
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export zox_tst_dir="${zox_tst_dir:-tst}"

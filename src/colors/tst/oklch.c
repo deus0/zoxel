@@ -11,8 +11,10 @@ byte zox_tst_colors_oklch_ready(ecs* world) {
     if (!zox_tst_oklch_owner) {
         zox_tst_oklch_owner = zox_new();
         zox_tst_oklch_owner2 = zox_new();
+        zox_defer_begin();      // as in a system: nothing it sets can be read yet
         spawn_color_theme(world, zox_tst_oklch_owner, 11);
         spawn_color_theme(world, zox_tst_oklch_owner2, 11);
+        zox_defer_end();
         return 0;
     }
     return 1;
@@ -26,6 +28,28 @@ static inline int zox_tst_oklch_error(const color_rgb a, const color_rgb b) {
 static inline float zox_tst_hue_gap(float a, float b) {
     const float d = fabsf(a - b);
     return d > 180 ? 360 - d : d;
+}
+
+// a theme's colours with no match (lone), and matches too like their colour (near)
+static void zox_tst_matches_check(ecs* world, entity theme, int* lone, int* near) {
+    iter it = zox_children(world, theme);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (!zox_has(e, ColorMuted) && !zox_has(e, ColorVivid)) {
+                continue;
+            }
+            const float3 lch = zox_getv(e, ColorLCH);
+            int count = 0;
+            zox_each_link(world, e, ColorMatchLinks, match) {
+                const float3 other = zox_getv(match, ColorLCH);
+                count++;
+                *near += !zox_has(match, ColorVivid) || fabsf(lch.x - other.x) < 0.05f ||
+                    (!zox_has(e, ColorNeutral) && zox_tst_hue_gap(lch.z, other.z) < 75);
+            }
+            *lone += !count;
+        }
+    }
 }
 
 void zox_tst_colors_oklch_check(ecs* world) {
@@ -89,6 +113,18 @@ void zox_tst_colors_oklch_check(ecs* world) {
         zox_id(ColorVivid)), "a complement mid's darker link isn't its dark");
     zox_tst_check(zox_get_link(world, mid, ColorBaseLink) == find_color_entity(world, zox_tst_oklch_owner, zox_id(ColorBase),
         zox_id(ColorMid), zox_id(ColorVivid)), "a complement mid's base link isn't the base mid");
+    // each colour goes with some, vivid, another lightness and hue; a seed's pick the same each time
+    int lone = 0, near = 0, seeds = 0;
+    zox_tst_matches_check(world, find_color_theme(world, zox_tst_oklch_owner), &lone, &near);
+    zox_tst_check(!lone && !near, "[%i] colours go with none, [%i] with one too like them", lone, near);
+    const entity first = find_color_match(world, mid, 1, 0);
+    for (int seed = 1; seed < 9; seed++) {
+        const entity match = find_color_match(world, mid, seed, 0);
+        zox_tst_check(match && match == find_color_match(world, mid, seed, 0), "seed [%i]'s match isn't the same twice", seed);
+        seeds += match != first;
+    }
+    zox_tst_check(seeds, "8 seeds all pick one match");
+    zox_tst_check(find_nearest_color_entity(world, zox_tst_oklch_owner, zox_getv(mid, Color)) == mid, "a theme's colour isn't its own nearest");
     zox_delete(zox_tst_oklch_owner2);
     zox_delete(zox_tst_oklch_owner);
 }

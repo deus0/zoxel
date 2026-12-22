@@ -35,6 +35,7 @@ zox_tag(ModelRampNode);         // the palette: Count brightening steps of Color
 zox_tag(ModelErodeNode);        // air eaten 1 to 5 deep into every side but the bottom (vnoise3_spray_side)
 zox_tag(ModelDarkNode);         // the palette's dark the vox's SecondaryColor (bricks' mortar)
 zox_tag(ModelCellsNode);        // a grid of cells (CellGrid), gaps and chipped edges the dark, rows staggered (bricks)
+zox_tag(ModelMotifNode);        // a bold pattern over the cube, its palette its own (NodeMotif, gen/motifs.c: cobbles, columns, scales..)
 zox_tag(ModelRingsNode);        // rings about the y axis in the shades' lower half, brighter and darker by turns (wood)
 zox_tag(ModelBandNode);         // a shell on the 4 sides in the shades' upper half, darkened, streaked (wood's bark)
 zox_tag(ModelFieldNode);        // waves through the cube, a voxel's height on the palette (sand)
@@ -102,6 +103,36 @@ zoxc_float6(ModelRatio);
 zoxc_byte(EyeRidge);
 zoxc_byte3(EyeSize);
 zoxc_byte3(CellGrid);         // a cells node's cells across the block on each axis (bricks 4, 8, 4)
+// a motif node's patterns
+typedef enum {
+    motif_cobbles,      // rounded stones fitted together
+    motif_columns,      // tall posts, broken here and there
+    motif_slabs,        // staggered courses
+    motif_flakes,       // thin flat plates
+    motif_crystals,     // big facets, a light and a dark side each
+    motif_ripples,      // wavy layers
+    motif_swirls,       // contours, as marble's
+    motif_zigzags,      // chevrons
+    motif_scales,       // rows of round scales, each over the row under it
+    motif_spots,        // round spots with a rim, on a plain ground
+    motif_web,          // threads round big cells
+    motif_weave,        // strips over and under
+    motif_mosaic,       // square tiles, big and small
+    motif_end
+} motif_type;
+// a motif node's look: which pattern, and how it's drawn
+typedef struct {
+    byte motif;     // motif_type
+    byte size;      // percent of its usual
+    byte gap;       // hundredths of a u: the dark between its features
+    byte dark;      // percent: the gaps' colour of the block's, sand's soft, stone's deep
+    byte contrast;  // percent: how far its shades spread from the block's colour
+    byte second;    // percent of its features in the vox's SecondaryColor (they glow: NodeGlow)
+    byte third;     // in its TertiaryColor
+    byte grain;     // percent of its voxels a shade off, its features' edges as ragged if not hard: soil's crumbs
+    byte hard;      // its features' edges lit from above, stone's
+} BlockMotif;
+zoxc(NodeMotif, BlockMotif);
 zoxc_byte(PlaceType);
 zoxc_byte(NodeVoxel);
 zoxc_byte(NodeThickness);
@@ -170,6 +201,7 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelFieldNode);
     zoxd_tag(ModelDarkNode);
     zoxd_tag(ModelCellsNode);
+    zoxd_tag(ModelMotifNode);
     zoxd_tag(ModelRingsNode);
     zoxd_tag(ModelBandNode);
     zoxd_tag(ModelLayerNode);
@@ -205,6 +237,7 @@ void zox_components_models(ecs* world) {
     zoxd_byte(EyeRidge);
     zoxd_byte3(EyeSize);
     zoxd_byte3(CellGrid);
+    zoxd(NodeMotif);
     zoxd_byte(PlaceType);
     zoxd_byte(NodeVoxel);
     zoxd_byte(NodeThickness);

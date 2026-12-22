@@ -6,6 +6,16 @@
 - Wood
 - Stone
 
+## Patterns
+* A block's shape says what it is, the same in every realm; its colours say which one ([colors.md](colors.md))
+* Soil crumbles: clods, pebbles, roots, scales. Speckled, ragged edges, soft gaps
+* Stone is hard: slabs, columns, crystals, tiles, plates, a weave. Straight, deep dark gaps, lit edges
+* Sand flows: ripples, zigzags, swirls. No gaps, a fine grain
+* No two kinds share a pattern, and it shows on every side, at half detail too
+* A realm's soils each take another of soil's until all are used, its stones and sands too. The seed picks which, its
+  size and its colours
+* Named grounds keep theirs in every realm (basalt columns, slate flakes, limestone slabs), in the realm's colours
+
 ## Transparent Blocks
 * Liquid blocks that render over the solids
 * See-through: what's under them shows (water's sand bed, a fish in it)
