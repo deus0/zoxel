@@ -101,10 +101,12 @@ void zox_systems_zoxel(ecs *world) {
         zoxp_spawn,
         [out] core.GenerateCounter,
         [in] core.Seed,
+        [in] blocks.BlockLinks,
         [out] biomes.BiomeLinks,
         [none] realms.Realm,
         [none] biomes.GenerateBiomes,
-        [none] !colorz.GenerateTheme
+        [none] !blocks.GenerateBlocks,
+        [none] !blocks.BlocksDirty
     );
     zox_on_add(realm_biomes_generate_event, [out] core.GenerateCounter, [none] realms.Realm, [none] core.Generating);
     zox_system_1(
@@ -136,14 +138,6 @@ void zox_systems_zoxel(ecs *world) {
     );
     zox_on_add(realm_blocks_generate_event, [out] core.GenerateCounter, [none] realms.Realm, [none] core.Generating);
     zox_system_1(
-        biome_blocks_system,
-        zoxp_spawn,
-        [in] core.Seed,
-        [out] biomes.BiomeSkyColor,
-        [none] biomes.Biome,
-        [none] core.Generate
-    );
-    zox_system_1(
         realm_shapes_spawn_system,
         zoxp_spawn,
         [out] core.GenerateCounter,
@@ -151,7 +145,7 @@ void zox_systems_zoxel(ecs *world) {
         [none] shapes3.GenerateShapes
     );
     zox_on_add(realm_shapes_generate_event, [out] core.GenerateCounter, [none] realms.Realm, [none] core.Generating);
-    // BlocksDirty: its blocks and its biomes' made but not all in BlockLinks yet (blocks/sys/indexes.c)
+    // BlocksDirty: its blocks made but not all in BlockLinks yet (blocks/sys/indexes.c)
     zox_system_1(
         items_realm_spawn_system,
         zoxp_spawn,

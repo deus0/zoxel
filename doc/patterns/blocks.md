@@ -61,13 +61,14 @@ entity spawn_zoxel_block_weapon_rack(ecs* world, entity realm, lint realm_seed) 
 ```
 
 Choose harmony, lightness and chroma in [colors.c](../../gam/zoxel/sys/colors.c) if a material needs a
-new pick. Steel shares metal's hue and uses greater lightness. Terrain blocks use the biome and its seed.
+new pick. Steel shares metal's hue and uses greater lightness. Terrain blocks take a hue of the theme by their seed (`realm_seeded_color`).
 Set physical properties on the definition, such as [friction for ice](../../gam/zoxel/blocks/ins/ice.c).
 
 ## 4. Register the definition
 
 - Include the file and create its graph in [ins/_.c](../../gam/zoxel/blocks/ins/_.c).
-- Append the spawn to [realm.c](../../gam/zoxel/blocks/sys/realm.c) or [biome.c](../../gam/zoxel/blocks/sys/biome.c).
+- Append the spawn to [realm.c](../../gam/zoxel/blocks/sys/realm.c), a natural block to [families.c](../../gam/zoxel/blocks/sys/families.c)
+  with the climate it suits ([biomes.md](../features/biomes.md)).
   Inserting a block in the middle shifts later indices and requires save remapping.
 - If another system selects the kind, register its tag alongside [the other block tags](../../src/blocks/com/_.c).
 

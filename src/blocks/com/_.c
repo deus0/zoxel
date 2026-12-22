@@ -40,6 +40,8 @@ zox_tag(BlockObsidian);
 zox_tag(BlockBricks);
 zox_tag(BlockFlower);
 zox_tag(BlockRoad);
+zox_tag(BlockFamilyLink);       // a block -> the one a biome picks it with (a grass -> its soil, leaves -> their wood)
+zoxc_float2(BlockClimate);      // where it suits: degrees, moisture (a percent). Of its tag, a biome picks one near its own
 zox_tag(BlockWater);
 zox_tag(BlockWaterFlowing);
 zox_tag(BlockOil);
@@ -138,6 +140,8 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockBricks);
     zoxd_tag(BlockFlower);
     zoxd_tag(BlockRoad);
+    zoxd_nf_link(BlockFamilyLink);
+    zoxd_float2(BlockClimate);
     zoxd_tag(BlockWater);
     zoxd_tag(BlockWaterFlowing);
     zoxd_tag(BlockOil);

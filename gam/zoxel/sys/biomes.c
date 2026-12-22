@@ -1,88 +1,60 @@
-// is any of a realm's biomes still making its blocks (its core Generate, blocks/sys/biome.c)
-static inline byte realm_biomes_generating(ecs* world, const BiomeLinks* biomes) {
-    for (int i = 0; i < biomes->length; i++) {
-        if (zox_valid(biomes->value[i]) && zox_has(biomes->value[i], Generate)) {
-            return 1;
+// A realm's biomes (GenerateBiomes), once its blocks are made and indexed: as many as its seed says, their climates spread
+//  over all a world has. What grows on one and its hills by its climate (biomes/fun/generate.c), its ground, stone, sand, trees
+//  and road picked from the realm's blocks (biomes/fun/pick.c), its sky a hue of the realm's theme far from its grass's
+#define zoxel_biomes_min 12
+#define zoxel_biomes_max 18
+#define zoxel_sky_apart 70           // degrees of hue its sky is from its grass at least, if its theme has one
+
+static void spawn_zoxel_biome(ecs* world, entity realm, lint realm_seed, const BlockLinks* blocks, BiomePicks* picks, BiomeLinks* biomes, int i) {
+    // its seed its own, from the realm's and its place (seed_of, doc/engine/seeds.md)
+    const lint seed = seed_of(realm_seed, "biome", i);
+    char name[32];
+    snprintf(name, sizeof(name), "biome %i", i + 1);
+    const entity e = spawn_biome(world, prefab_biome, realm, name, seed);
+    zox_set_parent(world, e, realm);
+    const float2 climate = climate_spread(realm_seed, 49, i);
+    biome_from_climate(world, e, climate, seed);
+    const entity families[] = { zox_id(BlockSoil), zox_id(BlockStone), zox_id(BlockSand), zox_id(BlockWood), zox_id(BlockSnow),
+        zox_id(BlockIce), zox_id(BlockRoad) };
+    BlockLinks picked = { 0 };
+    biome_pick_blocks(world, blocks, picks, climate, seed, families, sizeof(families) / sizeof(entity), &picked);
+    zox_set_ptr(e, BlockLinks, picked);
+    const entity grass = biome_picked(world, &picked, zox_id(BlockSoilGrass));
+    color sky = color_white;
+    for (int j = 0; j < 12; j++) {
+        sky = realm_seeded_color(world, realm, (theme_pick) theme_pick_sky, seed_of(seed, "sky", j), 0, 0.4f);
+        if (!grass || hue_apart(sky, zox_getv(grass, Color)) >= zoxel_sky_apart) {
+            break;
         }
     }
-    return 0;
+    zox_setv(e, BiomeSkyColor, color_to_color_rgb(sky));
+    dispose_BlockLinks(&picked);
+    add_to_BiomeLinks(biomes, e);
 }
 
-// A realm's biomes (GenerateBiomes): spawned once, then the step kept till each has made its blocks (over frames), so
-//  what waits on it (block items) finds them all
 void biomes_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
     zox_sys_out(GenerateCounter);
     zox_sys_in(Seed);
+    zox_sys_in(BlockLinks);
     zox_sys_out(BiomeLinks);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_o(GenerateCounter, counter);
         zox_sys_i(Seed, seed);
+        zox_sys_i(BlockLinks, blocks);
         zox_sys_o(BiomeLinks, biomes);
+        generate_step_end(world, e, zox_id(GenerateBiomes), counter);
         if (biomes->length) {
-            if (!realm_biomes_generating(world, biomes)) {
-                generate_step_end(world, e, zox_id(GenerateBiomes), counter);
-            }
             continue;
         }
-        // each biome's seed its own, from the realm's and its role (seed_of, doc/engine/seeds.md)
-        {
-            lint biome_seed = seed_of(seed->value, "grasslands", 0);
-            entity e2 = spawn_biome(
-                world,
-                prefab_biome,
-                e,
-                "grasslands",
-                biome_seed);
-            zox_set_parent(world, e2, e);
-            add_to_BiomeLinks(biomes, e2);
-            // ground cover shares (the rest is grass) and a tree's chance a cell (vegetation/fun)
-            zox_set(e2, DirtChance, { 0.02f });
-            zox_set(e2, GrassChance, { 0.53f });
-            zox_set(e2, WeedsChance, { 0.30f });
-            zox_set(e2, FlowerChance, { 0.10f });
-            zox_set(e2, TreeChance, { 0.45f });
-            zox_set(e2, BiomeHeightFrequency, { 0.13f });
-            zox_setv(e2, BiomeClimate, ((float2) { 0.45f, 0.5f }));
-        }
-        {
-            lint biome_seed = seed_of(seed->value, "desert", 0);
-            entity e2 = spawn_biome(
-                world,
-                prefab_biome,
-                e,
-                "desert",
-                biome_seed);
-            zox_set_parent(world, e2, e);
-            add_to_BiomeLinks(biomes, e2);
-            zox_set(e2, DirtChance, { 0.70f });
-            zox_set(e2, GrassChance, { 0.20f });
-            zox_set(e2, WeedsChance, { 0.06f });
-            zox_set(e2, FlowerChance, { 0.01f });
-            zox_set(e2, TreeChance, { 0.04f });
-            zox_set(e2, BiomeHeightFrequency, { 0.07f });
-            zox_setv(e2, BiomeClimate, ((float2) { 0.8f, 0.25f }));
-        }
-        {
-            lint biome_seed = seed_of(seed->value, "jungle", 0);
-            entity e2 = spawn_biome(
-                world,
-                prefab_biome,
-                e,
-                "jungle",
-                biome_seed);
-            zox_set_parent(world, e2, e);
-            add_to_BiomeLinks(biomes, e2);
-            zox_set(e2, DirtChance, { 0.02f });
-            zox_set(e2, GrassChance, { 0.40f });
-            zox_set(e2, WeedsChance, { 0.40f });
-            zox_set(e2, FlowerChance, { 0.14f });
-            zox_set(e2, TreeChance, { 0.85f });
-            zox_set(e2, BiomeHeightFrequency, { 0.369f });
-            zox_setv(e2, BiomeClimate, ((float2) { 0.75f, 0.8f }));
+        uint state = seed_stream((uint) seed->value, 47);
+        const int count = seed_next_range(&state, zoxel_biomes_min, zoxel_biomes_max + 1);
+        BiomePicks picks = { 0 };
+        for (int j = 0; j < count; j++) {
+            spawn_zoxel_biome(world, e, seed->value, blocks, &picks, biomes, j);
         }
         zox_logv("Realm [Biomes] [%i] spawned", biomes->length);
     }

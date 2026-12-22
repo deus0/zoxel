@@ -26,6 +26,9 @@ that changes it, and the test that observes the result. [Patterns](../patterns/_
 - **A change made inside an observer can't add the same event tag again**: the entity still has it, so nothing fires.
   Set a target instead, a component that's only there while a change waits (`PlayerStateTarget`), and let the
   owner's system apply it next frame and **remove it once used**. Don't keep it with a "none" value to manage.
+- **No new global variables: state is in ECS** (2026-12-23), a component, link or child of what owns it, so two realms can
+  differ and it's saved and deleted with its owner. No file level caches. Const tables and a module's settings (`set/`) are
+  fine; what a function works with is a local struct it passes on.
 - **Default to worker systems.** Use the main thread for creation, graphics context access or another
   demonstrated constraint. A queued delete alone does not require it. Verify cross-worker reads with
   [the phase and merge guide](../patterns/systems.md).

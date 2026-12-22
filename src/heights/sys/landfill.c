@@ -228,17 +228,11 @@ void landfill_chunk_system(iter* it) {
                 if (biome != new_biome) {
                     biome = new_biome;
                     // Get our biome vegetation blocks
-                    entity soil = zox_get_child_by_id(world, biome, zox_id(BlockSoil));
-                    entity sand = zox_get_child_by_id(world, biome, zox_id(BlockSand));
-                    entity stone = zox_get_child_by_id(world, biome, zox_id(BlockStone));
-                    entity snow = zox_get_child_by_id(world, biome, zox_id(BlockSnow));
-                    entity ice = zox_get_child_by_id(world, biome, zox_id(BlockIce));
-                    // Get IDs from Entitites
-                    soil_id = zox_valid(soil) ? zox_getv(soil, BlockIndex) : 0;
-                    sand_id = zox_valid(sand) ? zox_getv(sand, BlockIndex) : 0;
-                    stone_id = zox_valid(stone) ? zox_getv(stone, BlockIndex) : 0;
-                    snow_id = zox_valid(snow) ? zox_getv(snow, BlockIndex) : 0;
-                    ice_id = zox_valid(ice) ? zox_getv(ice, BlockIndex) : 0;
+                    soil_id = biome_block_index(world, biome, zox_id(BlockSoil));
+                    sand_id = biome_block_index(world, biome, zox_id(BlockSand));
+                    stone_id = biome_block_index(world, biome, zox_id(BlockStone));
+                    snow_id = biome_block_index(world, biome, zox_id(BlockSnow));
+                    ice_id = biome_block_index(world, biome, zox_id(BlockIce));
                 }
                 // the sea, or a lake, over ground below it: water from the ground's top up to it, in this chunk
                 int water_level = sea_height;

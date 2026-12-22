@@ -32,7 +32,11 @@ alone. Its prototype is on the `terrain-shapes` branch.
 	  (continents/fun/climate.c, tst continent_climate). A column's biome is the one whose climate is nearest (BiomeClimate)
 	- [ ] in degrees and percent (about -20 to 45, 0 to 100): water freezes and snow lies under 0, instead of at a fixed height
 3. [ ] rivers: basins on the continent, branches in the region, agreed where they cross a region's edge; road bridges
-4. [ ] ranges where plates close, ridges where they slide
+4. [ ] ranges where plates close, ridges where they slide (next, 2026-12-23)
+	- [ ] a mountain map in the maps tool: each mountain, its height and shape, to judge them by
+	- [ ] a mountain is a landmark, its own entity: a name, a place on the map. Peaks, ridges and foothills in place of
+	  the flat topped circles at random spots (src/mountains)
+	- [ ] higher level monsters live on them, higher up the stronger
 5. [ ] rocks and land rules in the realm's data: cliffs, bare rock, soil, gorges by cause
 6. [ ] hollows and arches by rock and rivers
 7. [ ] lakes in dips, dunes, sea cliffs, cones
@@ -49,7 +53,6 @@ alone. Its prototype is on the `terrain-shapes` branch.
   for water a block at a time looks only in those: bodies swimming, the underwater camera, water's meshes, later fish and boats
 - Meaningful names (later, 2026-12-23): towns, people and places named for what they are (a port, a founder, a race's
   language), over the names module's seeded ones
-- More natural mountains
 - More natural grass and mushroom placement
 - Dungeon zones: a zone like mountains and towns, where a dungeon core spawns and slowly builds its dungeon
 	- its layout (rooms, corridors, a shaft) is generated and carved into chunks ([dungeons.md](../modules/dungeons.md)):

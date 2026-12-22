@@ -1,4 +1,4 @@
-// ice, a biome's high water's top, frozen (heights/sys/landfill.c, BlockIce): the realm's coolest light colour, its snow
+// ice, a realm's high water's top, frozen (heights/sys/landfill.c, BlockIce): the realm's coolest light colour, its snow
 //  mixed in (pale blue-white), a few close shades in smooth waves, streaked, no grain (glassy), slippery
 //  (BlockFriction), harder than snow
 entity block_graph_ice = 0;
@@ -17,18 +17,18 @@ entity spawn_block_graph_ice(ecs* world) {
     return spawn_model_graph(world, 0, "block ice", first);
 }
 
-entity spawn_zoxel_block_ice(ecs* world, entity biome, entity realm, lint biome_seed) {
-    const lint seed = seed_of(biome_seed, "ice", 0);
+entity spawn_zoxel_block_ice(ecs* world, entity realm, lint set_seed) {
+    const lint seed = seed_of(set_seed, "ice", 0);
     const color fill = vary_color(color_mix(realm_cool_color(world, realm, zox_id(ColorLight), zox_id(ColorVivid)),
         realm_color(world, realm, (theme_pick) theme_pick_snow), 0.4f), seed, 0.2f);
-    const entity model = spawn_model_soil(world, "ice", biome, seed, fill, 0, block_graph_ice);
+    const entity model = spawn_model_soil(world, "ice", realm, seed, fill, 0, block_graph_ice);
     zox_setv(model, VoxUniqueColors, 6);
     zox_setv(model, VoxColorRange, 0.1f);
-    const entity e = spawn_realm_block_solid(world, prefab_block_baked, biome, seed, "ice", fill, model, 0);
+    const entity e = spawn_realm_block_solid(world, prefab_block_baked, realm, seed, "ice", fill, model, 0);
     zox_add(e, BlockIce);
     zox_setv(e, BlockFriction, 0.15f);
     zox_setv(e, BlockCrumble, 60);
-    link_hit_sound(world, e, biome, &hit_sound_stone);
+    link_hit_sound(world, e, realm, &hit_sound_stone);
     zox_setv(e, BlockHealth, ((float2) { 3, 5 }));
     return e;
 }

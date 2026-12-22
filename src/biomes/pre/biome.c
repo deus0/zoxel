@@ -11,12 +11,10 @@ entity spawn_prefab_biome(ecs* world) {
     zox_set(e, TreeChance, { 1 });
     zox_set(e, FlowerChance, { 1 });
     zox_set(e, BiomeHeightFrequency, { 0 });
-    zox_setv(e, BiomeClimate, float2_half);
-    // Events
-    zox_add(e, Generate);
+    zox_setv(e, BiomeClimate, climate_real(float2_half));
+    zox_setv(e, BlockLinks, 0);     // its realm's blocks it is made of (fun/pick.c)
     return e;
 }
 
     // zox_set(e, Colors, { 0 });
     // zox_set(e, ModelLinks, { 0 });
-    // zox_set(e, BlockLinks, { 0 });

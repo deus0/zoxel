@@ -25,7 +25,7 @@ static inline BiomeClimates get_biome_climates(ecs* world, const BiomeLinks* bio
     BiomeClimates climates = { .count = (byte) int_min(biomes->length, zox_biomes_max) };
     for (byte b = 0; b < climates.count; b++) {
         const entity biome = biomes->value[b];
-        climates.centers[b] = zox_valid(biome) ? zox_getv(biome, BiomeClimate) : float2_half;
+        climates.centers[b] = zox_valid(biome) ? climate_unit(zox_getv(biome, BiomeClimate)) : float2_half;
     }
     return climates;
 }

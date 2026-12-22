@@ -273,6 +273,12 @@ color find_color_like(ecs* world, entity owner, entity tagged, color fallback) {
     return harmony && lightness && chroma ? find_color(world, owner, harmony, lightness, chroma, fallback) : fallback;
 }
 
+// degrees between two colours' hues, 0 to 180
+static inline float hue_apart(const color a, const color b) {
+    const float d = fabsf(color_rgb_to_oklch(color_to_color_rgb(a)).z - color_rgb_to_oklch(color_to_color_rgb(b)).z);
+    return d > 180 ? 360 - d : d;
+}
+
 // a colour varied a little (a biome's or a kind's of its theme's): lightness, chroma and hue nudged by amount (0 to 1)
 static inline color vary_color(const color value, lint seed, float amount) {
     uint random = (uint) seed ^ 0x68e31da4u;
@@ -284,4 +290,23 @@ static inline color vary_color(const color value, lint seed, float amount) {
     color varied = color_rgb_to_color(oklch_to_color_rgb(lch));
     varied.a = value.a;
     return varied;
+}
+
+// one of a theme's harmonies by a seed, neutral aside
+//  - away: one it doesn't take (a grass's not its soil's), 0 none
+static inline entity seeded_harmony(ecs* world, lint seed, entity away) {
+    uint state = seed_stream((uint) seed, 31);
+    entity harmony = away;
+    while (harmony == away) {
+        harmony = color_harmony_tag(world, seed_next_range(&state, 0, 5));
+    }
+    return harmony;
+}
+
+// a theme's colour of a lightness and chroma, its harmony by a seed (many of a kind: each its own hue, all of one theme),
+//  varied by it too
+static inline color find_seeded_color(ecs* world, entity owner, entity lightness, entity chroma, lint seed, entity away,
+    float vary, color fallback)
+{
+    return vary_color(find_color(world, owner, seeded_harmony(world, seed, away), lightness, chroma, fallback), seed, vary);
 }

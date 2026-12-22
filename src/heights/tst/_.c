@@ -41,7 +41,7 @@ static inline void zox_tst_lr_maps(ecs* world, byte depth) {
 static inline entity zox_tst_lr_block(ecs* world, entity realm, entity biome, entity id) {
     const entity block = zox_tst_blocks_add(world, realm, zox_block_material_solid, color_white);
     zox_add_id(block, id);
-    zox_set_parent(world, block, biome);
+    add_to_BlockLinks(zox_getm(biome, BlockLinks), block);
     return block;
 }
 

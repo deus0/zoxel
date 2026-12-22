@@ -146,10 +146,9 @@ void town_walls_system(iter* it) {
                 // NOTE: Updates our cache of our biome
                 if (biome != new_biome) {
                     biome = new_biome;
-                    entity road = zox_get_child_by_id(world, biome, zox_id(BlockRoad));
-                    road_id = zox_valid(road) ? zox_getv(road, BlockIndex) : 0;
-                    const entity wood = zox_get_child_by_id(world, biome, zox_id(BlockWood));
-                    wood_id = zox_valid(wood) ? zox_getv(wood, BlockIndex) : bricks_id;
+                    road_id = biome_block_index(world, biome, zox_id(BlockRoad));
+                    wood_id = biome_block_index(world, biome, zox_id(BlockWood));
+                    wood_id = wood_id ? wood_id : bricks_id;
                     blocks.roof = wood_id;
                 }
                 const byte height = getv_HeightMap(height_map, build_depth, column);

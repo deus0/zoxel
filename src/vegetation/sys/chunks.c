@@ -134,17 +134,11 @@ void vegetation_chunk3_system(iter* it) {
                 if (biome != target_biome) {
                     biome = target_biome;
                     // Get our biome vegetation blocks
-                    entity soil_grass = zox_get_child_by_id(world, biome, zox_id(BlockSoilGrass));
-                    entity grass = zox_get_child_by_id(world, biome, zox_id(BlockGrass));
-                    entity wood = zox_get_child_by_id(world, biome, zox_id(BlockWood));
-                    entity flower = zox_get_child_by_id(world, biome, zox_id(BlockFlower));
-                    entity leaves = zox_get_child_by_id(world, biome, zox_id(BlockLeaves));
-                    // Get IDs from Entitites
-                    soil_grass_id = zox_valid(soil_grass) ? zox_getv(soil_grass, BlockIndex) : 0;
-                    grass_id = zox_valid(grass) ? zox_getv(grass, BlockIndex) : 0;
-                    wood_id = zox_valid(wood) ? zox_getv(wood, BlockIndex) : 0;
-                    flower_id = zox_valid(flower) ? zox_getv(flower, BlockIndex) : 0;
-                    leaves_id = zox_valid(leaves) ? zox_getv(leaves, BlockIndex) : 0;
+                    soil_grass_id = biome_block_index(world, biome, zox_id(BlockSoilGrass));
+                    grass_id = biome_block_index(world, biome, zox_id(BlockGrass));
+                    wood_id = biome_block_index(world, biome, zox_id(BlockWood));
+                    flower_id = biome_block_index(world, biome, zox_id(BlockFlower));
+                    leaves_id = biome_block_index(world, biome, zox_id(BlockLeaves));
                 }
                 // NOTE: All Vegetation has grass underneath except wood
                 if (veggie != zox_vegetation_trees) {

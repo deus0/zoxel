@@ -4,6 +4,17 @@
 #define zox_biome_climate_octaves 3
 #define zox_biome_climate_rough 0.4f    // the noise's share, half of it either way
 
+// a climate as it is worked with, 0 to 1 each, and as data holds it: degrees and percent
+#define climate_coldest -20.0f
+#define climate_hottest 45.0f
+static inline float2 climate_real(float2 c) {
+    return (float2) { climate_coldest + c.x * (climate_hottest - climate_coldest), c.y * 100 };
+}
+
+static inline float2 climate_unit(float2 c) {
+    return (float2) { (c.x - climate_coldest) / (climate_hottest - climate_coldest), c.y / 100 };
+}
+
 typedef struct {
     ecs* world;
     entity terrain;     // 0 none: planned from the seed alone

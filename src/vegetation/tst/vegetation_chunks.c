@@ -22,7 +22,7 @@ static const struct { int x, z; byte height, vegetation; } zox_tst_vc_columns[] 
 static byte zox_tst_vc_block(ecs* world, entity realm, entity biome, entity id) {
     const entity block = zox_tst_blocks_add(world, realm, zox_block_material_solid, color_white);
     zox_add_id(block, id);
-    zox_set_parent(world, block, biome);
+    add_to_BlockLinks(zox_getm(biome, BlockLinks), block);
     return zox_getv(block, BlockIndex);
 }
 

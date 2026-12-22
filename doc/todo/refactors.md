@@ -408,16 +408,21 @@ it, an Update variant tag the update systems read as a [none] term)
 ### Blocks
 
 - Blocks onto the realm, biomes picking theirs (decided 2026-12-23, each realm to feel completely different):
-	- [ ] the blocks biomes make today are the realm's, a biome links those it uses. 255 blocks a realm (BlockIndex is a byte),
+	- [x] the blocks biomes make today are the realm's, a biome links those it uses. 255 blocks a realm (BlockIndex is a byte),
 	  25 a biome leaves no room for more biomes
-	- [ ] families made from the realm's seed: grounds (a soil and its grass), stones, sands, trees (wood and leaves), about 8 to
-	  14 each. A block's colour, its graph's settings (cracks, layers, waves, veins, glow) and the climate it suits are seeded
-	- [ ] a biome picks one of each: nearest its climate, its colours going together, less often one another biome has. No two
+	- [x] families made from the realm's seed: grounds (a soil and its grass), stones, sands, trees (wood and leaves), about 8 to
+	  14 each, their colours and the climates they suit seeded
+	- [ ] their node graphs seeded too: cracks, layers, waves, veins, glow
+	- [x] a biome picks one of each: nearest its climate, its colours going together, less often one another biome has. No two
 	  biomes the same ground and stone; its sky from what it picked
-	- [ ] 12 to 18 biomes a realm, their climates spread apart, plants and hills from the climate
-	- tests by data: every biome a full set, no two alike, none far from its climate, under 255 blocks
+	- [x] 12 to 18 biomes a realm, their climates spread apart, plants and hills from the climate
+	- tests by data: every biome a full set, no two alike, none far from its climate, under 255 blocks (tst realm_biomes)
 - Block spawning split into biomes and modules
 - BlockLinks from the realm, not global voxel indexes
+- A saved block's type in blocks.txt beside its name and seed, before blocks get names of their own: a gone block finds another of its
+  name now (every soil is "dirt"), then it would find none and load as air (chunks3/io/sys/block_table.c)
+- The block graphs' file level variables (36 `entity block_graph_*`, models/ins/block_graphs.c, blocks/ins) into ECS: children of
+  the realm found by their block
 - spawn_block_vox_meta without structs, then the last spawn_block_vox calls gone
 - Base blocks (stone, bricks, soil, sand) as blueprints (models/ins/block_blueprint.c, as the gravity cube)
 
