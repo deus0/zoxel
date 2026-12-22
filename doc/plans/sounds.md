@@ -83,6 +83,8 @@ Approved (2026-12-22): steps 1 and 2 first, then a review before the graphs.
   frame) again from the device's play position: its speed, volume, fade, distance and pan, eased from its last values.
 - If the buffer runs dry it fades to silence, never repeats or clicks, and is counted.
 - Doppler is the first use of a playing sound's speed. Playing sounds move with their sources.
+- A note is read from its instrument's base sound as it plays, at the note's speed, with no copy resampled first. So keeping
+  an instrument's notes (step 4) has nothing left to save.
 
 ### Effects on the samples (2026-12-22)
 

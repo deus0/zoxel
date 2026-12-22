@@ -4,9 +4,11 @@
 //  - jingles: every note spawns in one frame (spawn_jingle), the whole jingle is that frame
 //  - instruments: each generating a second of A3 (220hz)
 //  - effects: each sound_effects row at its longest
-//  - each twice: by the instruments' functions, then made from instrument entities' base sounds ("base_"), as
-//      sound_generate_system does (by its function when the base is too short: counted as fallbacks)
+//  - each twice: by the instruments' functions, then made from instrument entities' base sounds ("base_"), copied whole
+//      as before notes were read as they play (by its function when the base is too short: counted as fallbacks)
 //  - a note's cost split into resampling and shaping, and the notes a realm's instruments would keep (one a frequency)
+//  - songs as they play now, 60 frames a second: each note read from its base sound a stretch a frame (mix/note.c),
+//      against copied whole as it starts, then the copy read a stretch a frame
 //  - run: bash bsh/tst.sh sound_costs (--release for release numbers)
 static entity zox_tst_costs_instruments;
 static int zox_tst_costs_fallbacks;
@@ -19,7 +21,7 @@ static inline double zox_tst_cost_ms(ecs* world, entity holder, byte instrument,
     const uint length = (uint) (seconds * sound_sample_rate);
     clock_gettime(CLOCK_MONOTONIC, &t0);
     const SoundData* base = holder ? instrument_base_sound(world, find_instrument(world, holder, instrument)) : 0;
-    if (!base || !instrument_note_samples(instrument, base->value, base->length, frequency, seconds, volume, 0,
+    if (!base || !zox_tst_note_samples(instrument, base->value, base->length, frequency, seconds, volume, 0,
         samples, length)) {
         zox_tst_costs_fallbacks += holder && instrument_has_base(instrument);
         generate_instrument_samples(instrument, frequency, seconds, volume, 0, samples, length);
@@ -142,7 +144,7 @@ static inline void zox_tst_cost_split(ecs* world, entity holder, byte instrument
     const uint length = (uint) (seconds * sound_sample_rate);
     const SoundData* base = instrument_base_sound(world, find_instrument(world, holder, instrument));
     const double start = get_time_ms();
-    if (!base || !instrument_resample(instrument, base->value, base->length, frequency, samples, length)) {
+    if (!base || !zox_tst_resample(instrument, base->value, base->length, frequency, samples, length)) {
         return;
     }
     const double resampled = get_time_ms();
@@ -179,6 +181,63 @@ static inline void zox_tst_cost_kept(const char* name, const zox_tst_played_note
     zox_tst_perf(what, samples * sizeof(float) / (1024.0 * 1024.0), "mb");
 }
 
+typedef struct {
+    double total;
+    double slowest;     // frame
+    double start;       // slowest one starting a note
+} zox_tst_playing_cost;
+
+// a song's notes in play, one a time: ms over the song, its slowest frame (notes in one frame add up)
+static inline zox_tst_playing_cost zox_tst_cost_playing(ecs* world, entity holder, const Song* song, byte copied, float* samples) {
+    static double frames[60 * 60 * 10];
+    static float stretch[4410 * 2];     // more than mixer_ahead_frames
+    const int frames_max = sizeof(frames) / sizeof(frames[0]);
+    memset(frames, 0, sizeof(frames));
+    zox_tst_playing_cost cost = { 0 };
+    for (uint i = 0; i < song->events_count; i++) {
+        const SongEvent event = song->events[i];
+        const float seconds = fminf(event.seconds, MAX_SOUND_DATA / sample_rate_f);
+        const uint length = (uint) (seconds * sound_sample_rate);
+        const entity base = instrument_base_entity(world, find_instrument(world, holder, event.instrument));
+        const SoundData* data = base ? zox_get(base, SoundData) : NULL;
+        const InstrumentData* instrument = &instruments[event.instrument];
+        SoundNote note;
+        if (!data || !sound_note_of(event.instrument, data->length, note_frequencies[event.note], length, &note)) {
+            continue;
+        }
+        const int from = (int) (event.start * 60);
+        double start = get_time_ms();
+        if (copied) {
+            zox_tst_note_samples(event.instrument, data->value, data->length, note_frequencies[event.note], seconds,
+                event.volume, 0, samples, length);
+        } else {
+            const volatile float peak = sound_note_peak(instrument, &note, seconds, zox_get(base, SoundPeaks), data->value, data->length);
+            (void) peak;
+        }
+        double ms = get_time_ms() - start;
+        cost.start = fmax(cost.start, ms);
+        for (uint f = 0; f * 735 < length; f++) {
+            const SoundCursor cursor = { .position = f * 735, .speed = { 1, 1 } };
+            start = get_time_ms();
+            if (copied) {
+                sound_read(samples, length, &cursor, stretch);
+            } else {
+                sound_note_read(instrument, &note, seconds, data->value, data->length, &cursor, stretch);
+            }
+            ms += get_time_ms() - start;
+            if (from + (int) f < frames_max) {
+                frames[from + f] += ms;
+            }
+            cost.total += ms;
+            ms = 0;
+        }
+    }
+    for (int f = 0; f < frames_max; f++) {
+        cost.slowest = fmax(cost.slowest, frames[f]);
+    }
+    return cost;
+}
+
 // what an instrument keeping its notes would save and hold (doc/plans/sounds.md step 4)
 static inline void zox_tst_costs_notes(ecs* world, entity holder, float* samples) {
     static zox_tst_played_notes songs, effects, all;
@@ -195,6 +254,28 @@ static inline void zox_tst_costs_notes(ecs* world, entity holder, float* samples
         }
     }
     zox_tst_cost_split_log("songs", resampling, shaping);
+    for (int copied = 1; copied >= 0; copied--) {
+        zox_tst_playing_cost cost = { 0 };
+        double seconds = 0;
+        for (int s = 0; s < 2; s++) {
+            compose_song(s ? 4242 : 666, s ? instrument_flute : instrument_soft_piano, &song);
+            const zox_tst_playing_cost one = zox_tst_cost_playing(world, holder, &song, copied, samples);
+            cost.total += one.total;
+            cost.slowest = fmax(cost.slowest, one.slowest);
+            cost.start = fmax(cost.start, one.start);
+            seconds += song.seconds;
+        }
+        const char* prefix = copied ? "copied_" : "read_";
+        char what[64];
+        zox_tst_cost_name(what, sizeof(what), prefix, "songs", "total");
+        zox_tst_perf(what, cost.total, "ms");
+        zox_tst_cost_name(what, sizeof(what), prefix, "songs", "a_frame");
+        zox_tst_perf(what, cost.total / (seconds * 60), "ms");
+        zox_tst_cost_name(what, sizeof(what), prefix, "songs", "slowest_frame");
+        zox_tst_perf(what, cost.slowest, "ms");
+        zox_tst_cost_name(what, sizeof(what), prefix, "songs", "slowest_start");
+        zox_tst_perf(what, cost.start, "ms");
+    }
     zox_tst_play_effects(&effects, 0);
     zox_tst_play_effects(&all, 0);
     resampling = shaping = 0;

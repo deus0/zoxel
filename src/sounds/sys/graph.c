@@ -84,10 +84,12 @@ void instrument_graph_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(InstrumentType);
     zox_sys_in(SoundData);
+    zox_sys_out(SoundPeaks);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(InstrumentType, instrumentType);
         zox_sys_i(SoundData, soundData);
+        zox_sys_o(SoundPeaks, peaks);
         if (zox_sys_budget_spent(instrument_graph)) {
             continue;
         }
@@ -98,6 +100,7 @@ void instrument_graph_system(iter* it) {
             zox_loge("[instrument_graph_system] [%s]'s graph didn't run, made by its function", instruments[instrumentType->value].name);
             instrument_base_samples(instrumentType->value, soundData->value, soundData->length);
         }
+        sound_block_peaks(peaks, soundData->value, soundData->length);
         zox_remove(e, GenerateInstrumentGraph);
         zox_sys_budget_end(instrument_graph);
         zox_sys_increment();

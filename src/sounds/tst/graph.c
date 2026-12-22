@@ -38,7 +38,7 @@ void zox_tst_sound_graph_organ_check(ecs* world) {
     for (int n = 0; n < 3; n++) {
         const float frequency = note_frequencies[notes[n]];
         generate_instrument_samples(instrument_organ, frequency, 1, 0.5f, 0, old, sound_sample_rate);
-        instrument_note_samples(instrument_organ, base->value, base->length, frequency, 1, 0.5f, 0, made, sound_sample_rate);
+        zox_tst_note_played(world, instrument_base_entity(world, zox_tst_organ), instrument_organ, frequency, 1, 0.5f, made, sound_sample_rate);
         const double level = zox_tst_rms(made, sound_sample_rate) / zox_tst_rms(old, sound_sample_rate);
         const float pitch_old = zox_tst_instrument_pitch(old, sound_sample_rate, frequency);
         const float pitch = zox_tst_instrument_pitch(made, sound_sample_rate, frequency);

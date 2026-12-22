@@ -18,11 +18,27 @@ typedef struct {
     SoundEase speed;    // samples read each sample
 } SoundCursor;
 
+// a note read from its instrument's base sound as it plays (mix/note.c), no samples of its own
+typedef struct {
+    uint length;        // in samples, 0: it has its own (SoundData)
+    float keep;         // a struck one's decay put back, as it's read faster (a sample)
+    double step;        // base samples read each of its samples: its pitch
+} SoundNote;
+zoxc_custom(SoundNote);
+
+// a base sound's loudest sample in each sound_peaks_block, a note's loudest is worked out from them
+typedef struct {
+    uint length;
+    float* value;
+} SoundPeaks;
+zoxc_custom(SoundPeaks);
+
 // reads a sound at its speed (sound_read_system) into its samples (mono, mixer_ahead_frames)
 typedef struct {
     uint pass;          // the pass `next` is of, 0 before its first
     byte started;
     byte located;       // offset is last frame's
+    byte ending;        // its samples are gone, what it has made fades out
     float3 offset;      // from the listener, for doppler
     uint left;          // samples left to play
     SoundCursor now;
@@ -137,6 +153,14 @@ void on_destroyed_SoundRead(iter* it) {
     }
 }
 
+void on_destroyed_SoundPeaks(iter* it) {
+    zox_sys_begin();
+    zox_sys_out(SoundPeaks);
+    for (int i = 0; i < it->count; i++) {
+        free_samples(&SoundPeaks_[i].value);
+    }
+}
+
 void on_destroyed_SoundStretch(iter* it) {
     zox_sys_begin();
     zox_sys_out(SoundStretch);
@@ -168,6 +192,8 @@ void on_destroyed_MixerOutput(iter* it) {
 }
 
 void zox_components_mixer(ecs* world) {
+    zoxd(SoundNote);
+    zoxd_dest(SoundPeaks);
     zoxd_dest(SoundRead);
     zoxd(SoundGain);
     zoxd_dest(SoundStretch);

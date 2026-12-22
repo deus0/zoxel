@@ -11,6 +11,9 @@ void sound_debug_event(iter* it) {
     zox_sys_in(SoundData)
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(SoundData, soundData)
+        if (!soundData->value) {
+            continue;   // a note, read from its instrument's base sound
+        }
         const double decay_time = soundData->length / sample_rate_f; // 6.0 + zox_rand() % 6;
         if (!has_begun) {   // draw axis
             has_begun = 1;

@@ -66,7 +66,7 @@ static inline byte get_sound_listener(ecs* world, float3* position, float4* rota
 }
 
 // reads a stretch from data at the cursor (linear interpolation), silent before it starts and past its end
-static inline void sound_read(const float* data, uint length, const SoundCursor* cursor, float* out) {
+void sound_read(const float* data, uint length, const SoundCursor* cursor, float* out) {
     uint j = 0;
     for (; j < cursor->wait && j < mixer_ahead_frames; j++) {
         out[j] = 0;
@@ -99,12 +99,32 @@ static inline void sound_read(const float* data, uint length, const SoundCursor*
     }
 }
 
+// a sound whose samples went (its realm's instruments, with the realm): what it had made goes on, fading out, then it goes
+static inline byte sound_read_ending(SoundRead* read, const MixerStream* stream) {
+    const ulong played = read->started ? stream->frame - read->now.frame : mixer_ahead_frames;
+    if (read->ending || !read->value || played >= mixer_ahead_frames) {
+        return 0;
+    }
+    read->ending = 1;
+    const uint left = mixer_ahead_frames - (uint) played;
+    memmove(read->value, read->value + played, left * sizeof(float));
+    memset(read->value + left, 0, played * sizeof(float));
+    const SoundEase fade = { 1, 0, 0 };
+    for (uint j = 0; j < mixer_ahead_frames; j++) {
+        read->value[j] *= sound_ease_at(fade, j);
+    }
+    return 1;
+}
+
 void sound_read_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(SoundData);      // optional
     zox_sys_in(SoundDataRef);   // optional
+    zox_sys_in(SoundNote);      // optional
+    zox_sys_in(InstrumentType); // optional
+    zox_sys_in(SoundLength);    // optional
     zox_sys_in(SoundDelay);     // optional
     zox_sys_out(SoundPosition); // optional
     zox_sys_out(SoundRead);
@@ -116,14 +136,27 @@ void sound_read_system(iter* it) {
         zox_sys_e();
         zox_sys_o(SoundRead, read);
         MixerStream* stream = mixer_stream_of(world, zox_get_link(world, e, MixerLink));
-        const float* data = SoundData_ ? SoundData_[i].value : SoundDataRef_ ? SoundDataRef_[i].value : NULL;
-        const uint length = SoundData_ ? SoundData_[i].length : SoundDataRef_ ? (uint) SoundDataRef_[i].length : 0;
-        if (mixing_off() || !stream || !data) {
+        if (mixing_off() || !stream) {
             zox_delete(e);
             continue;
         }
+        const SoundNote* note = SoundNote_ && SoundNote_[i].length ? &SoundNote_[i] : NULL;
+        SoundData samples = SoundData_ ? SoundData_[i] : (SoundData) { 0 };
+        if (note) {
+            const SoundData* base = instrument_base_sound(world, zox_get_link(world, e, InstrumentLink));
+            samples = base ? *base : (SoundData) { 0 };
+        } else if (SoundDataRef_) {
+            samples = (SoundData) { SoundDataRef_[i].length, SoundDataRef_[i].value };
+        }
+        const uint length = note ? note->length : samples.length;
         mixer_stream_begin(stream);
         mix_settle(read, stream);
+        if (!samples.value) {
+            if (!sound_read_ending(read, stream)) {
+                zox_delete(e);
+            }
+            continue;
+        }
         // where it is, moving with its source
         float doppler = 1;
         if (SoundPosition_) {
@@ -158,7 +191,12 @@ void sound_read_system(iter* it) {
         if (!read->value) {
             read->value = malloc(mixer_ahead_frames * sizeof(float));
         }
-        sound_read(data, length, &read->next, read->value);
+        if (note) {
+            sound_note_read(&instruments[InstrumentType_[i].value], note, (float) SoundLength_[i].value, samples.value,
+                samples.length, &read->next, read->value);
+        } else {
+            sound_read(samples.value, length, &read->next, read->value);
+        }
     }
     zox_sys_on_end();
 } zoxd_system(sound_read_system);

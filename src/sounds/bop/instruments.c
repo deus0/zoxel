@@ -3,8 +3,8 @@
 //      would clip is scaled down
 //  - the ambient ones have their own: struck / plucked ones a quick attack (they decay themselves),
 //      bowed / sung ones a slow attack, and they're normalized to the same loudness
-//  - a realm's instrument entity (spawn_instruments) keeps a base sound, its notes are that resampled
-//      (instrument_note_samples) then shaped by the same envelope and volume as a generated note
+//  - a realm's instrument entity (spawn_instruments) keeps a base sound, its notes are read from it as they
+//      play (mix/note.c), by the same envelope and volume as a generated note
 typedef float (*instrument_function)(float time, float frequency);
 // a whole note at once, raw (for instruments with work that's the same through a note)
 typedef void (*instrument_note_function)(float frequency, float* samples, uint length);
@@ -82,40 +82,36 @@ static inline void instrument_raw_samples(const InstrumentData* data, float freq
     }
 }
 
-// gives a raw note its noise and envelope, returns its loudest sample
+// a note's envelope at a time in it (seconds)
+static inline float instrument_envelope(const InstrumentData* data, float seconds, float time) {
+    if (!data->attack) {
+        // the original instruments, as they always sounded
+        return envelope(time, seconds, sound_attack_multiplier * seconds, sound_dampen_multiplier * seconds);
+    }
+    // ambient: shaped by its own attack and release
+    const float attack = fminf(data->attack, seconds * 0.25f);
+    if (time < attack) {
+        return time / attack;
+    }
+    const float release_start = seconds * (1 - data->release);
+    if (time > release_start) {
+        const float t = 1 - (time - release_start) / (seconds - release_start);
+        return t * t * (3 - 2 * t);
+    }
+    return 1;
+}
+
+// gives a raw note its envelope (an original one noise too), returns its loudest sample
 static inline float instrument_envelope_samples(const InstrumentData* data, float seconds, float noise, float* samples,
     uint length)
 {
     float peak = 0;
-    if (!data->attack) {
-        // the original instruments, as they always sounded
-        const float attack = sound_attack_multiplier * seconds;
-        const float dampen = sound_dampen_multiplier * seconds;
-        for (uint j = 0; j < length; j++) {
-            const float time = (float) (j / sample_rate_f);
-            float value = samples[j];
-            if (noise) {
-                value += noise * ((zox_rand() / (float) RAND_MAX) * 2.0f - 1.0f);
-            }
-            samples[j] = value * envelope(time, seconds, attack, dampen);
-            peak = fmaxf(peak, fabsf(samples[j]));
-        }
-        return peak;
-    }
-    // ambient: shaped by its own attack and release
-    const float attack = fminf(data->attack, seconds * 0.25f);
-    const float release_start = seconds * (1 - data->release);
     for (uint j = 0; j < length; j++) {
-        const float time = (float) (j / sample_rate_f);
-        float value = samples[j];
-        if (time < attack) {
-            value *= time / attack;
-        } else if (time > release_start) {
-            const float t = 1 - (time - release_start) / (seconds - release_start);
-            value *= t * t * (3 - 2 * t);
+        if (noise && !data->attack) {
+            samples[j] += noise * ((zox_rand() / (float) RAND_MAX) * 2.0f - 1.0f);
         }
-        samples[j] = value;
-        peak = fmaxf(peak, fabsf(value));
+        samples[j] *= instrument_envelope(data, seconds, (float) (j / sample_rate_f));
+        peak = fmaxf(peak, fabsf(samples[j]));
     }
     return peak;
 }
@@ -187,68 +183,4 @@ void instrument_base_samples(byte instrument, float* samples, uint length) {
     if (instrument_has_base(instrument) && samples && length) {
         instrument_raw_samples(&instruments[instrument], instrument_base_frequency(instrument), samples, length);
     }
-}
-
-// the instrument's base sound (instrument_base_samples) resampled to a frequency, raw: a steady one's period looped, a
-//  struck one's decay kept; 0 if a whole note's base is too short for it
-byte instrument_resample(
-    byte instrument,
-    const float* base,
-    uint base_length,
-    float frequency,
-    float* samples,
-    uint length)
-{
-    if (!instrument_has_base(instrument) || !base || base_length < 2 || !samples || !length) {
-        return 0;
-    }
-    const InstrumentData* data = &instruments[instrument];
-    const double step = frequency / instrument_base_frequency(instrument);
-    if (data->steady) {
-        double position = 0;
-        for (uint j = 0; j < length; j++) {
-            const uint i = (uint) position;
-            const float t = (float) (position - i);
-            const float a = base[i];
-            const float b = base[i + 1 < base_length ? i + 1 : 0];
-            samples[j] = a + (b - a) * t;
-            position += step;
-            if (position >= base_length) {
-                position -= base_length;
-            }
-        }
-    } else {
-        if ((length - 1) * step + 1 >= base_length) {
-            return 0;
-        }
-        const double keep = exp(data->base_decay * (step - 1) / sound_sample_rate);
-        double level = 1;
-        for (uint j = 0; j < length; j++) {
-            const double position = j * step;
-            const uint i = (uint) position;
-            const float t = (float) (position - i);
-            samples[j] = (float) level * (base[i] + (base[i + 1] - base[i]) * t);
-            level *= keep;
-        }
-    }
-    return 1;
-}
-
-// a note from the instrument's base sound, resampled then shaped as a generated note is; 0 if its base is too short
-byte instrument_note_samples(
-    byte instrument,
-    const float* base,
-    uint base_length,
-    float frequency,
-    float seconds,
-    float volume,
-    float noise,
-    float* samples,
-    uint length)
-{
-    if (seconds <= 0 || !instrument_resample(instrument, base, base_length, frequency, samples, length)) {
-        return 0;
-    }
-    instrument_shape_samples(&instruments[instrument], seconds, volume, noise, samples, length);
-    return 1;
 }

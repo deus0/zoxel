@@ -166,3 +166,22 @@ callback copies a block, under 0.001ms. In ms a frame, on one thread:
 - A frame waits for the slowest thread, then the sum on one: about 1.2ms debug and 0.15ms release at most.
 - In all it's more work than before (100ms made for each 16ms played), but off the audio thread and split across workers.
   Making only the new part each frame wasn't needed at these costs, so it wasn't built.
+
+## Notes read from their base sound as they play (2026-12-22)
+
+Before, a note was copied whole as it started (resampled, then shaped), then the copy read a stretch a frame. Now it has
+no copy: each frame reads its next 100ms from the base sound, with its envelope. The realm's two songs, 722 notes, 60
+frames a second, release:
+
+| | Copied whole, before | Read as it plays, now |
+|---|---|---|
+| starting the slowest note, ms | 1.16 | 0.04 |
+| the slowest frame, all its notes, ms | 2.05 | 0.26 |
+| an average frame, ms | 0.017 | 0.093 |
+| all of both songs, ms | 216 | 1192 |
+
+- The spikes go, but it's 5.5 times the work over a song: each part of a note is read about 6 times before it's played
+  (100ms made again every 16ms). It's split across the workers, by note.
+- The copy's 216ms are its 69ms resampling and 147ms shaping, read at a speed of exactly 1. With doppler it costs more.
+- A note takes no memory of its own (a second of copied samples was 172kb).
+- Its pitch and loudness match: tst instrument_notes and music_instruments, within 9% as loud as its copy.

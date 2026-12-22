@@ -19,10 +19,11 @@ void sound_play_event(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(SoundData);
+    zox_sys_in(SoundNote);  // optional
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(SoundData, data);
-        if (!data->value) {
+        if (!data->value && !(SoundNote_ && SoundNote_[i].length)) {
             zox_loge("Invalid SoundData, triggered.");
             continue;
         }

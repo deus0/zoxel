@@ -30,8 +30,9 @@ void zox_systems_sounds(ecs *world) {
         [in] InstrumentType,
         [in] SoundLength,
         [in] SoundFrequency,
-        [in] SoundData,
+        [out] SoundData,
         [out] SoundPeak,
+        [out] SoundNote,
         [none] Sound,
         [none] GenerateSound
     );
@@ -41,6 +42,7 @@ void zox_systems_sounds(ecs *world) {
         zoxp_update,
         [in] InstrumentType,
         [in] SoundData,
+        [out] SoundPeaks,
         [none] Sound,
         [none] GenerateInstrument
     );
@@ -49,12 +51,14 @@ void zox_systems_sounds(ecs *world) {
         zoxp_update,
         [in] InstrumentType,
         [in] SoundData,
+        [out] SoundPeaks,
         [none] Sound,
         [none] GenerateInstrumentGraph
     );
     zox_on_add(
         sound_play_event,
         [in] SoundData,
+        [in] ?SoundNote,
         [none] Sound,
         [none] core.Dirty
     );
@@ -70,6 +74,9 @@ void zox_systems_sounds(ecs *world) {
         zoxp_billboards,
         [in] ?SoundData,
         [in] ?SoundDataRef,
+        [in] ?SoundNote,
+        [in] ?InstrumentType,
+        [in] ?SoundLength,
         [in] ?SoundDelay,
         [out] ?SoundPosition,
         [out] SoundRead,

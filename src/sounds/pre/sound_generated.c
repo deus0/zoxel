@@ -4,6 +4,7 @@ entity spawn_prefab_generated_sound(ecs *world, entity prefab) {
     zox_set(e, SoundFrequency, { 0 });
     zox_set(e, InstrumentType, { 0 });
     zox_set(e, SoundPeak, { 0 });
+    zox_set(e, SoundNote, { 0 });
     zox_add(e, GenerateSound);
     return e;
 }
@@ -19,12 +20,7 @@ entity spawn_sound_generated(ecs *world, entity prefab, byte instrument_type, fl
         length = MAX_SOUND_DATA;
     }
     SoundData data = { 0 };
-    data.value = soundpool_alloc(length);
-    data.length = length;
-    if (data.value == NULL) {
-        zox_loge("Failed to [soundpool_alloc] inside [spawn_sound_generated]");
-        return 0;
-    }
+    data.length = length;  // its samples are made next, if it needs its own (sound_generate_system)
     zox_instance(prefab_sound_generated);
     zox_name("generated_sound");
     zox_set(e, SoundLength, { sound_length });
@@ -32,7 +28,7 @@ entity spawn_sound_generated(ecs *world, entity prefab, byte instrument_type, fl
     zox_set(e, InstrumentType, { instrument_type });
     zox_set(e, SoundVolume, { volume });
     zox_set_ptr(e, SoundData, data);
-    // made from the playing realm's instrument, by its function without one
+    // a note of the playing realm's instrument, by its function without one
     const entity instrument = find_instrument(world, sound_instruments, instrument_type);
     if (instrument) {
         zox_set_link(world, e, InstrumentLink, instrument);

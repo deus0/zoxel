@@ -1,7 +1,7 @@
 // tst: instrument_notes, notes made from instrument entities' base sounds sound as the old generated ones
 //  - spawns the instruments (spawn_instruments), waits for every base sound
 //  - each note the jingles, effects and hit sounds play, as long as they play it: made from the base sound
-//      (instrument_note_samples) against the same note by its function (generate_instrument_samples):
+//      (mix/note.c) against the same note by its function (generate_instrument_samples):
 //      - the pitched ones at their pitch, within 2% of the old note's (autocorrelation)
 //      - its level (rms) within a quarter of the old note's, the choir's within a half
 //  - music's notes: tst music_instruments
@@ -13,6 +13,71 @@
 static entity zox_tst_instruments;
 static entity zox_tst_instrument_sound;
 static int zox_tst_instrument_frames;
+
+// how notes were made before they were read as they play (mix/note.c), to compare and time them
+// the instrument's base sound (instrument_base_samples) resampled to a frequency, raw: a steady one's period looped, a
+//  struck one's decay kept; 0 if a whole note's base is too short for it
+byte zox_tst_resample(
+    byte instrument,
+    const float* base,
+    uint base_length,
+    float frequency,
+    float* samples,
+    uint length)
+{
+    if (!instrument_has_base(instrument) || !base || base_length < 2 || !samples || !length) {
+        return 0;
+    }
+    const InstrumentData* data = &instruments[instrument];
+    const double step = frequency / instrument_base_frequency(instrument);
+    if (data->steady) {
+        double position = 0;
+        for (uint j = 0; j < length; j++) {
+            const uint i = (uint) position;
+            const float t = (float) (position - i);
+            const float a = base[i];
+            const float b = base[i + 1 < base_length ? i + 1 : 0];
+            samples[j] = a + (b - a) * t;
+            position += step;
+            if (position >= base_length) {
+                position -= base_length;
+            }
+        }
+    } else {
+        if ((length - 1) * step + 1 >= base_length) {
+            return 0;
+        }
+        const double keep = exp(data->base_decay * (step - 1) / sound_sample_rate);
+        double level = 1;
+        for (uint j = 0; j < length; j++) {
+            const double position = j * step;
+            const uint i = (uint) position;
+            const float t = (float) (position - i);
+            samples[j] = (float) level * (base[i] + (base[i + 1] - base[i]) * t);
+            level *= keep;
+        }
+    }
+    return 1;
+}
+
+// a note from the instrument's base sound, resampled then shaped as a generated note is; 0 if its base is too short
+byte zox_tst_note_samples(
+    byte instrument,
+    const float* base,
+    uint base_length,
+    float frequency,
+    float seconds,
+    float volume,
+    float noise,
+    float* samples,
+    uint length)
+{
+    if (seconds <= 0 || !zox_tst_resample(instrument, base, base_length, frequency, samples, length)) {
+        return 0;
+    }
+    instrument_shape_samples(&instruments[instrument], seconds, volume, noise, samples, length);
+    return 1;
+}
 
 static inline double zox_tst_rms(const float* samples, uint length) {
     double sum = 0;
@@ -66,17 +131,41 @@ void zox_tst_play_effects(zox_tst_played_notes* played, int nudge) {
     zox_tst_play_effect(played, &gulp, 0);
 }
 
+// a whole note as it plays: its stretches one after the other, at its instrument's gain
+byte zox_tst_note_played(ecs* world, entity base, byte type, float frequency, float seconds, float volume, float* samples,
+    uint length)
+{
+    SoundNote note;
+    const SoundData* data = base ? zox_get(base, SoundData) : NULL;
+    if (!data || !sound_note_of(type, data->length, frequency, length, &note)) {
+        return 0;
+    }
+    const float gain = instrument_gain(&instruments[type], volume,
+        sound_note_peak(&instruments[type], &note, seconds, zox_get(base, SoundPeaks), data->value, data->length));
+    static float stretch[4410 * 2];     // more than mixer_ahead_frames
+    for (uint from = 0; from < length; from += mixer_ahead_frames) {
+        const SoundCursor cursor = { .position = from, .speed = { 1, 1 } };
+        sound_note_read(&instruments[type], &note, seconds, data->value, data->length, &cursor, stretch);
+        for (uint j = 0; j < mixer_ahead_frames && from + j < length; j++) {
+            samples[from + j] = clampf(stretch[j] * gain, -1, 1);
+        }
+    }
+    return 1;
+}
+
 // each played note made from its instrument's base sound against the same note by its function: pitch and level (rms)
 void zox_tst_compare_notes(ecs* world, entity holder, const zox_tst_played_notes* played) {
     float* old = malloc(MAX_SOUND_DATA * sizeof(float));
     float* made = malloc(MAX_SOUND_DATA * sizeof(float));
+    float* copied = malloc(MAX_SOUND_DATA * sizeof(float));
     int compared = 0;
     for (byte type = instrument_none + 1; type < instrument_end; type++) {
         const char* name = instruments[type].name;
-        const SoundData* base = instrument_base_sound(world, find_instrument(world, holder, type));
+        const entity base = instrument_base_entity(world, find_instrument(world, holder, type));
         zox_tst_check(base, "[%s] has no base sound", name);
         int first = 0, last = 0;
         double quietest = 1e6, loudest = 0;
+        double copied_worst = 1;
         float longest = 0;
         for (int note = 1; base && note < notes_max; note++) {
             const float seconds = played->seconds[type][note];
@@ -86,8 +175,7 @@ void zox_tst_compare_notes(ecs* world, entity holder, const zox_tst_played_notes
             const float frequency = note_frequencies[note];
             const uint length = (uint) (seconds * sound_sample_rate);
             generate_instrument_samples(type, frequency, seconds, 0.5f, 0, old, length);
-            const byte from_base = instrument_note_samples(type, base->value, base->length, frequency, seconds, 0.5f, 0,
-                made, length);
+            const byte from_base = zox_tst_note_played(world, base, type, frequency, seconds, 0.5f, made, length);
             zox_tst_check(from_base, "[%s] note [%i] of [%.2fs] isn't made from its base sound", name, note, seconds);
             if (!from_base) {
                 continue;
@@ -96,6 +184,13 @@ void zox_tst_compare_notes(ecs* world, entity holder, const zox_tst_played_notes
             const double tolerance = type == instrument_choir ? zox_tst_level_tolerance_choir : zox_tst_level_tolerance;
             zox_tst_check(fabs(level - 1) < tolerance,
                 "[%s] note [%i] of [%.2fs] is [%.2f]x as loud as its old one", name, note, seconds, level);
+            // and against the copy it was resampled to before
+            const SoundData* samples = zox_get(base, SoundData);
+            zox_tst_note_samples(type, samples->value, samples->length, frequency, seconds, 0.5f, 0, copied, length);
+            const double as_copied = zox_tst_rms(made, length) / fmax(zox_tst_rms(copied, length), 1e-6);
+            zox_tst_check(fabs(as_copied - 1) < 0.1, "[%s] note [%i] of [%.2fs] is [%.2f]x as loud as its resampled copy",
+                name, note, seconds, as_copied);
+            copied_worst = fabs(as_copied - 1) > fabs(copied_worst - 1) ? as_copied : copied_worst;
             const float expected = frequency * zox_tst_instrument_octave(type);
             const float pitch_old = expected > 0 ? zox_tst_instrument_pitch(old, length, expected) : 0;
             if (pitch_old > 0) {
@@ -111,12 +206,13 @@ void zox_tst_compare_notes(ecs* world, entity holder, const zox_tst_played_notes
             compared++;
         }
         if (last) {
-            zox_log("[tst] [%s] notes [%i] to [%i], up to [%.2fs], [%.2f] to [%.2f]x as loud", name, first, last,
-                longest, quietest, loudest);
+            zox_log("[tst] [%s] notes [%i] to [%i], up to [%.2fs], [%.2f] to [%.2f]x as loud, at most [%.3f]x its copy",
+                name, first, last, longest, quietest, loudest, copied_worst);
         }
     }
     zox_tst_check(compared > 0, "no notes compared");
     zox_log("[tst] compared [%i] notes", compared);
+    free(copied);
     free(made);
     free(old);
 }
@@ -162,20 +258,10 @@ void zox_tst_instrument_notes_check(ecs* world) {
     zox_tst_check(zox_valid(zox_tst_instrument_sound) && zox_get_link(world, zox_tst_instrument_sound, InstrumentLink) == choir,
         "the generated sound didn't link its instrument");
     if (zox_valid(zox_tst_instrument_sound)) {
-        const uint length = sound_sample_rate;
-        float* made = malloc(length * sizeof(float));
-        const SoundData* data = zox_get(zox_tst_instrument_sound, SoundData);
-        const SoundData* base = instrument_base_sound(world, choir);
-        instrument_resample(instrument_choir, base->value, base->length, 294, made, length);
-        const float peak = instrument_envelope_samples(&instruments[instrument_choir], 1, 0, made, length);
-        zox_tst_check(zox_getv(zox_tst_instrument_sound, SoundPeak) == peak, "the generated sound's peak is [%.3f], not [%.3f]",
-            zox_getv(zox_tst_instrument_sound, SoundPeak), peak);
-        int differ = 0;
-        for (uint j = 0; j < length && j < data->length; j++) {
-            differ += fabsf(data->value[j] - made[j]) > 0.0001f;
-        }
-        zox_tst_check(differ == 0, "the generated sound differs from its instrument's note on [%i] samples", differ);
-        free(made);
+        const SoundNote* note = zox_get(zox_tst_instrument_sound, SoundNote);
+        zox_tst_check(note->length == sound_sample_rate && !zox_get(zox_tst_instrument_sound, SoundData)->value,
+            "the generated sound isn't read from its base sound, a note of [%u] samples", note->length);
+        zox_tst_check(zox_getv(zox_tst_instrument_sound, SoundPeak) > 0, "the generated sound has no peak");
     }
 }
 
