@@ -1,7 +1,7 @@
 // tst: town_furniture, homes have a door and a bed, towns street lamps, regions highways (towns/sys/walls.c)
 //  - each home in the player's region drawn at full detail: a door in its doorway (its base, a filler over it whose
 //    block data leads back down) and a bed in its back corner (its base, a filler beside it), a table at its head with
-//    a table lamp on it (each its base, facing); the realm's window passes light
+//    a table lamp or, in some homes, a pot plant on it (each its base, facing); the realm's window passes light
 //  - each street lamp column drawn at full detail: the lamp on the ground, two fillers over it leading back down
 //  - run: bash bsh/tst.sh town_furniture
 
@@ -47,6 +47,7 @@ void zox_tst_town_furniture_check(ecs* world) {
     const int filler_id = zox_tst_block_id(world, realm, zox_id(BlockFiller));
     const int table_id = zox_tst_block_id(world, realm, zox_id(BlockTable));
     const int table_lamp_id = zox_tst_block_id(world, realm, zox_id(BlockTableLamp));
+    const int pot_plant_id = zox_tst_block_id(world, realm, zox_id(BlockPotPlant));
     const entity window = zox_get_child_by_id(world, realm, zox_id(BlockWindow));
     zox_tst_check(table_id && table_lamp_id && zox_valid(window), "the realm lacks a table [%i], table lamp [%i] or window",
         table_id, table_lamp_id);
@@ -79,7 +80,7 @@ void zox_tst_town_furniture_check(ecs* world) {
             if (door_ok < 0 || bed_ok < 0 || table_data < 0 || lamp_data < 0) {
                 continue;
             }
-            tables += table_voxel == table_id && table_data && lamp_voxel == table_lamp_id && lamp_data;
+            tables += table_voxel == table_id && table_data && (lamp_voxel == table_lamp_id || (lamp_voxel && lamp_voxel == pot_plant_id)) && lamp_data;
             homes++;
             doors += door_ok;
             beds += bed_ok;
@@ -127,7 +128,7 @@ void zox_tst_town_furniture_check(ecs* world) {
     }
     zox_log("[tst] [metric] town_furniture towns [%i] homes [%i] doors [%i] beds [%i] tables [%i] lamps [%i] ok [%i] highway columns [%i]",
         towns_count, homes, doors, beds, tables, lamps, lamps_ok, highway_columns);
-    zox_tst_check(tables == homes, "[%i] of [%i] homes have no table with a lamp at their bed's foot", homes - tables, homes);
+    zox_tst_check(tables == homes, "[%i] of [%i] homes have no table with a lamp or plant at their bed's foot", homes - tables, homes);
     zox_tst_check(homes > 0, "no homes drawn at full detail near the player");
     zox_tst_check(doors == homes, "[%i] of [%i] homes have no door in their doorway", homes - doors, homes);
     zox_tst_check(beds == homes, "[%i] of [%i] homes have no bed", homes - beds, homes);
