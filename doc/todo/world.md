@@ -33,9 +33,10 @@ alone. Its prototype is on the `terrain-shapes` branch.
 	- [ ] in degrees and percent (about -20 to 45, 0 to 100): water freezes and snow lies under 0, instead of at a fixed height
 3. [ ] rivers: basins on the continent, branches in the region, agreed where they cross a region's edge; road bridges
 4. [ ] ranges where plates close, ridges where they slide (next, 2026-12-23)
-	- [ ] a mountain map in the maps tool: each mountain, its height and shape, to judge them by
-	- [ ] a mountain is a landmark, its own entity: a name, a place on the map. Peaks, ridges and foothills in place of
-	  the flat topped circles at random spots (src/mountains)
+	- [x] a mountain map in the maps tool (regions_mountain), ranges where plates close, pointed ridged peaks
+	  (doc/features/mountains.md)
+	- [ ] a mountain is a landmark: a name, a place on the map, foothills round a range
+	- [ ] taller ones: they stop at the world's top, about 25 blocks over the plains
 	- [ ] higher level monsters live on them, higher up the stronger
 5. [ ] rocks and land rules in the realm's data: cliffs, bare rock, soil, gorges by cause
 6. [ ] hollows and arches by rock and rivers

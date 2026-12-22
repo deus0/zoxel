@@ -9,7 +9,7 @@
 //  - dungeons and population ended no sooner than the towns they wait on
 //  - caves ended after them all (their mouths keep off what the others place)
 //  - run: bash bsh/tst.sh region_generate
-#define zox_tst_rg_seed 4242
+#define zox_tst_rg_seed 4243       // one with a mountain
 #define zox_tst_rg_tags 5
 static entity zox_tst_rg_region = 0;
 static int zox_tst_rg_frames = 0;

@@ -291,6 +291,7 @@ What the regions planned is written beside them (`src/towns/dbg/maps_plan.c`), a
 | File | Holds |
 |---|---|
 | `plan` | over the heights: mountains white circles, towns violet with their gates red, dungeons pink, tunnels brown with their mouths orange, nodes white; a road green on its ground, yellow filled, red cut, cyan over water; a link left out dashed dark red |
+| `regions_mountain` | what mountains add to the land, brighter the more |
 | `zones.tsv` | each town (its gate), mountain and dungeon: its middle, size (a mountain's radius) and ground |
 | `caves.tsv` | each tunnel's segments, its radius, whether it's a mouth |
 | `nodes.tsv` `highways.tsv` | the lattice's nodes, kept or left out; each road's ends, drawn or why it was left out |

@@ -4,6 +4,7 @@
 //    blocks, the land worked out at each: what tunks at full detail would have there
 //  - regions_height, regions_biome, regions_lod (each region's SimulationLod, white in full, darker coarser),
 //    regions_temperature and regions_humidity (what each region holds, coarser by its lod),
+//    regions_mountain (what mountains add to the land, brighter the more),
 //    regions_plan (towns violet, mountains white, dungeons pink, roads orange, over the heights; caves, nodes and the
 //    roads left out are only in the tables)
 //  - regions.tsv: a row a region, what was placed in it
@@ -25,7 +26,7 @@ static inline byte maps_regions_ready(ecs* world, entity terrain, int* done, int
 
 // a region's land, its mountains on it, and its lod
 static void maps_regions_land(MapsPlan* p, entity region, int2 at, const BiomeClimates* climates, byte* biomes, byte* lods,
-    byte* temperatures, byte* humidities)
+    byte* temperatures, byte* humidities, byte* raised)
 {
     ecs* world = p->world;
     const int blocks = maps_dump_region_blocks(world, p->terrain);
@@ -49,10 +50,13 @@ static void maps_regions_land(MapsPlan* p, entity region, int2 at, const BiomeCl
     for (int x = 0; x < blocks; x += p->scale) {
         const int2 block = { at.x * blocks + x, at.y * blocks + z };
         const int px = (block.x - p->low.x) / p->scale, py = (block.y - p->low.y) / p->scale;
-        int ground = terrain_height_at(&p->heights, block);
+        const int bare = terrain_height_at(&p->heights, block);
+        int ground = bare;
         for (int i = 0; i < count; i++) {
             ground = mountain_ground_at(&mountains[i], block, ground, p->top);
         }
+        const byte r = (byte) int_min(255, (ground - bare) * 8);
+        maps_dump_set(raised, p->side, px, py, bare < p->sea && !r ? (color) { 10, 20, 60, 255 } : (color) { 30 + r * 7 / 8, 40 + r * 5 / 6, 30 + r / 2, 255 });
         maps_dump_set(p->image, p->side, px, py, maps_dump_height_color(ground, p->sea, p->top));
         maps_dump_set(biomes, p->side, px, py, maps_dump_biome_color(get_biome_index(&p->heights.climate, block, climates)));
         const byte2 at_cell = { x / cell, z / cell };
@@ -94,6 +98,7 @@ void maps_regions_write(ecs* world, entity terrain) {
     byte* lods = calloc(size, 1);
     byte* temperatures = calloc(size, 1);
     byte* humidities = calloc(size, 1);
+    byte* raised = calloc(size, 1);
     MapsPlan p = { .world = world, .terrain = terrain, .image = heights, .side = side, .low = int2_single(-blocks * maps_regions),
         .scale = maps_regions_scale, .sea = terrain_sea_height * render_distance_y,
         .top = render_distance_y * octree_size(zox_getv(terrain, NodeDepth)) - 1 };
@@ -118,7 +123,7 @@ void maps_regions_write(ecs* world, entity terrain) {
                     continue;
                 }
                 if (pass == 0) {
-                    maps_regions_land(&p, region, at, &climates, biomes, lods, temperatures, humidities);
+                    maps_regions_land(&p, region, at, &climates, biomes, lods, temperatures, humidities, raised);
                     maps_regions_row(&p, region, at, table);
                 } else if (pass == 1) {
                     maps_plan_zones(&p, region, at, zones, caves);
@@ -130,6 +135,7 @@ void maps_regions_write(ecs* world, entity terrain) {
                 maps_dump_save("regions_height", heights, side);
                 maps_dump_save("regions_biome", biomes, side);
                 maps_dump_save("regions_lod", lods, side);
+                maps_dump_save("regions_mountain", raised, side);
                 maps_dump_save("regions_temperature", temperatures, side);
                 maps_dump_save("regions_humidity", humidities, side);
             }
@@ -146,6 +152,7 @@ void maps_regions_write(ecs* world, entity terrain) {
     free(biomes);
     free(lods);
     free(temperatures);
+    free(raised);
     free(humidities);
     zox_log("[maps] [%i x %i] regions, [%i] blocks a side, [%i] roads, seed [%li], in [%s]", maps_regions * 2 + 1,
         maps_regions * 2 + 1, blocks * (maps_regions * 2 + 1), p.road, (long) maps_dump_seed, maps_dump_out);

@@ -99,7 +99,7 @@ if [[ -n "${slice}" ]]; then
 fi
 mkdir -p "${out}"
 # the last dump, by its own names: the folder may hold other things
-for name in height biome vegetation town blocks lod overview plan regions_height regions_biome regions_lod regions_plan; do
+for name in height biome vegetation town blocks lod overview plan regions_height regions_biome regions_lod regions_plan regions_mountain; do
     rm -f "${out}/${name}.bmp" "${out}/${name}.png"
 done
 rm -f "${out}"/side_*.png "${out}"/{zones,caves,nodes,highways,along,regions}.tsv

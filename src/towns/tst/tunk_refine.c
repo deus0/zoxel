@@ -5,7 +5,7 @@
 //  - keeps what it has: with nothing drawn on it, a height changed at the coarse lod is still there at the finer one;
 //    drawn on (TunkMapsDrawn), its base heights are gone and it's made again
 //  - run: bash bsh/tst.sh tunk_refine
-#define zox_tst_trf_seed 4242
+#define zox_tst_trf_seed 4243
 #define zox_tst_trf_lods 5
 #define zox_tst_trf_kinds 4
 #define zox_tst_trf_mark 201

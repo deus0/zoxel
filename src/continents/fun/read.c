@@ -5,19 +5,25 @@ static inline entity continent_made(ecs* world, entity terrain, int2 position) {
     return zox_valid(continent) && !zox_has(continent, Generating) ? continent : 0;
 }
 
-// how high the land lies there
-static inline byte continent_land_read(ecs* world, entity terrain, lint world_seed, int2 region_position) {
+// how high the land lies there, and how hard its plates close (continent_uplift_still neither way)
+static inline byte2 continent_ground_read(ecs* world, entity terrain, lint world_seed, int2 region_position) {
     const int2 position = region_position_to_continent_position(region_position);
     const int2 cell = int2_sub(region_position, continent_first_region(position));
     const entity continent = continent_made(world, terrain, position);
     if (continent) {
-        return getv_LandMap(zox_get(continent, LandMap), continent_map_depth, (byte2) { cell.x, cell.y });
+        const byte2 at = { cell.x, cell.y };
+        return (byte2) { getv_LandMap(zox_get(continent, LandMap), continent_map_depth, at),
+            getv_UpliftMap(zox_get(continent, UpliftMap), continent_map_depth, at) };
     }
     ContinentPlate plates[continent_plates_near];
     const byte count = continent_plates_round(world_seed, position, plates);
-    byte land, uplift;
-    continent_land_at(plates, count, (uint) world_seed, position, cell, &land, &uplift);
-    return land;
+    byte2 ground;
+    continent_land_at(plates, count, (uint) world_seed, position, cell, &ground.x, &ground.y);
+    return ground;
+}
+
+static inline byte continent_land_read(ecs* world, entity terrain, lint world_seed, int2 region_position) {
+    return continent_ground_read(world, terrain, world_seed, region_position).x;
 }
 
 // its temperature and moisture
