@@ -150,6 +150,11 @@ void zox_tsts_geometry() {
     zox_tst_add("render_smoke", zox_tst_render_smoke_ready, zox_tst_render_smoke_check, 30);
     zox_tst_set_setup("render_smoke", zox_tst_render_smoke_setup, 1);
     zox_tst_set_args("render_smoke", "--window 64x64");    // a cube's red pixels (doc/howto/tests.md Render tests)
+    zox_tst_add("restore_smoke_cube", zox_tst_restore_smoke_ready, zox_tst_restore_smoke_check, 30);
+    zox_tst_set_setup("restore_smoke_cube", zox_tst_render_smoke_setup, 1);
+    zox_tst_set_args("restore_smoke_cube", "--window 64x64");    // a cube's red pixels (doc/howto/tests.md Render tests)
+    zox_tst_set_vulkan("restore_smoke_cube");    // the dispose and restore of the gpu's resources differ per backend
     zox_tst_set_app("camera_filter");
     zox_tst_set_app("render_smoke");
+    zox_tst_set_app("restore_smoke_cube");
 }
