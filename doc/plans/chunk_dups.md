@@ -9,6 +9,7 @@ Pattern: doc/patterns/components.md
 build_textured.c:259 frees the old arrays before setting the new (a leak fixed there); the colored copies don't:
 src/chunks/chunks3/sys/build_colored.c (about 451-460 and 468-473) and src/chunks/chunks3/sys/vox_lods.c (about
 99-104). Check whether they leak (do they replace arrays that hold memory?). If they do: one shared helper for the
+(Checked 2026-12-22: no leak, clear_mesh frees them first. Only a shared function for the copies is left.)
 four copies, the old arrays freed first. Test: bash bsh/tst.sh body_views, bash bsh/tst.sh lod_mesh (or the vox lod
 test grep finds). Commit 'chunks: mesh arrays freed before they're replaced' and stop. If they don't leak, report why.
 
