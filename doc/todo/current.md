@@ -70,7 +70,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       "hand's profile" lines should name oculus/touch_controller
 3. [ ] [xr] the dialogue's size and place, checked on the headset (capped like the menus now)
 4. [ ] [blocks] placed terrain blocks fade in (doc/design/blocks.md; vox blocks do, tst furniture_place): shown
-      first as a cube fading in, into the chunk's mesh once shown
+      first as a cube fading in, into the chunk's mesh once shown. Placing writes the octree at once (chunks3/sys/queue.c), so the
+      mesh has to leave a new block out till its cube has shown (report placed-block-fade)
 5. [ ] [ui] Options' About: a Reset button (and tooltip) setting every setting to its default
 6. [ ] [ui] a 3D window on a bone as an engine feature and test, not xr_wrist_stats (2026-12-21: wrist
       stats shouldn't be a test, a bone ui3 window should; xr_wrist_stats flaked on CI, 36 to 36 pixels): 1) a module
@@ -92,7 +93,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       end; the 7th tab is the action bar's own (lit while it's shown, no window), kept as doc/design/ui.md says
 3. [ ] [xr] the Vulkan build: its eyes upright (done 2026-12-16, the eye pass flipped), its fps against GL, the battery watched (doc/howto/playtest.md)
 4. [ ] [xr] one game window open at a time: taskbar_close_others already closes the rest (tst xr_one_window
-      passes); check on the headset which path opened two (the direct ActiveState writes only sync toggles)
+      passes); check on the headset which path opened two (the direct ActiveState writes only sync toggles). Queued: xr-one-window-fix, a
+      window closed by resume or death leaves its frame on, and the next opening opens it again
 ## 3. Test fixes
 1. [ ] [parts] clothes_res6's skin holes check fails by seed (seed-random, 21 holes in a shirt): ripped clothes have
       holes by design; the check only on unripped ones (an UnrippedGarment tag), or better test the nodes and look
@@ -112,7 +114,8 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 ## 5b. Content in work
 ## 6. Plans and audits
 8. [ ] [tests] stress tests on fixture blocks (no game data), a stress kind (tst.sh stress), perf_stream_game; then
-      the links table rerun quiet and merged if it holds (doc/plans/octrees.md)
+      the links table rerun quiet and merged if it holds (doc/plans/octrees.md). The kind is there already
+      (zox_tst_set_stress), what is missing is a many chunks load on world_only and vox_blocks
 10. [ ] [profile] the fps pass at far 8, 16 (the game's setting) and 24 against 11-20, each profiled
       (doc/howto/profiling.md)
       - 12-21: idle at far 8 is pixel bound (1280x720 481 fps, 320x180 830, the baseline's 834): --nooutlines alone
