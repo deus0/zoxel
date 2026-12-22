@@ -31,18 +31,16 @@ void destroy_vodes(ecs *world, VoxelNode *node) {
     }
 }
 
-// NOTE: Destroys World Blocks when they are out of range
+// NOTE: Destroys World Blocks when they are out of range: DespawnVodes, added as its distance changes (sys/lods.c)
 void vodes_despawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world()
     zox_sys_begin()
-    zox_sys_in(RenderDistanceDirty)
     zox_sys_in(RenderDepth)
     zox_sys_out(VoxelNode)
     // zox_sys_out(BlocksSpawned)
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RenderDistanceDirty, distance_dirty);
         zox_sys_i(RenderDepth, depth);
         zox_sys_o(VoxelNode, node);
         // zox_sys_o(BlocksSpawned, spawned);
@@ -52,9 +50,6 @@ void vodes_despawn_system(iter* it) {
         /*if (voxels_dirty->value) {
             continue;
         }*/
-        if (distance_dirty->value != zox_dirty_active) {
-            continue;
-        }
         // only destroy if outside range
         entity terrain = zox_get_parent(world, e);
         byte terrain_depth = zox_getv(terrain, NodeDepth);
@@ -68,6 +63,7 @@ void vodes_despawn_system(iter* it) {
         destroy_vodes(world, node);
         zox_octree_lock_end(write_lock);
         zox_remove(e, BlocksSpawned);
+        zox_remove(e, DespawnVodes);
         // spawned->value = 0;
     }
     zox_sys_on_end();

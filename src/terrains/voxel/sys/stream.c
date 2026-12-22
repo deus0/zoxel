@@ -170,7 +170,6 @@ static inline byte stream_tunk_distance(ecs* world, entity terrain, entity tunk,
         return 0;
     }
     tunk_distance->value = new_distance;
-    zox_setv(tunk, RenderDistanceDirty, 1);
     if (tunk_render_depth_dirty) {
         tunk_render_depth->value = new_tunk_render_depth;
     }
@@ -204,7 +203,7 @@ static inline byte stream_tunk_distance(ecs* world, entity terrain, entity tunk,
         }
 #endif
         zox_setm(chunk, RenderDistance, new_distance);
-        zox_setv(chunk, RenderDistanceDirty, zox_dirty_trigger);
+        zox_modified(chunk, RenderDistance);    // observers: its entities, bodies and vodes
         if (!tunk_render_depth_dirty) {
             continue;
         }

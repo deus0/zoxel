@@ -259,7 +259,7 @@ void spawn_vodes_dive(
 
 // TODO: Break this up into two systems:
 //      - Triggered by VoxelNodePostDirty or ChunkLodDirty
-// Triggers: [VoxelNodeDirty] + [RenderDistanceDirty]
+// Triggers: [VoxelNodeDirty] + [RenderDistance]
 // new chunks' block voxes (grass, flowers) a frame at most: a chunk spawns many, chunks streaming in
 //  together spawned hundreds in one frame (lag spikes), the rest wait for the next frame
 //  - only first spawns wait, a chunk with its block voxes changed (a block placed) updates straight away

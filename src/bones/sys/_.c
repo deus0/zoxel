@@ -138,11 +138,12 @@ void zox_systems_bones(ecs *world) {
     zox_system(
         body_simulation_chunk_system,
         zoxp_update,
-        [in] rendering.RenderDistanceDirty,
         [in] rendering.RenderDistance,
         [in] chunks3.ChunkEntities,
-        [none] chunks3.Chunk3
+        [none] chunks3.Chunk3,
+        [none] bones.SimulateChunkBodies
     );
+    zox_observer(chunk_bodies_distance_event, EcsOnSet, [in] rendering.RenderDistance);
     // a near skeleton's bones as bodies on their joints (SimulationNear: fun/bodies.c), after every pose writer
     zox_system(
         bone_bodies_system,

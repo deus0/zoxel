@@ -21,7 +21,6 @@ void zox_systems_tunks(ecs* world) {
     zox_system(
         tunk2_death_system,
         zoxp_destroy,
-        [in] rendering.RenderDistanceDirty,
         [in] rendering.RenderDistance,
         [in] tunks.TunkPosition,
         [in] tunks.Chunk3Stack,

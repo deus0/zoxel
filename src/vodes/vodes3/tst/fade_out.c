@@ -29,9 +29,8 @@ static inline entity zox_tst_vfo_linked(ecs* world) {
 static inline void zox_tst_vfo_stream(ecs* world, byte out) {
     const entity chunk = zox_tst_vfo_chunk;
     const byte depth = zox_getv(zox_tst_world_terrain, NodeDepth);
-    zox_setv(chunk, RenderDistance, out ? 2 : 0);
     zox_setv(chunk, RenderDepth, out ? depth - 1 : depth);
-    zox_setv(chunk, RenderDistanceDirty, zox_dirty_trigger);
+    zox_setv(chunk, RenderDistance, out ? 2 : 0);
     zox_setv(chunk, ChunkLodDirty, zox_chunk_lod_dirty_start);
     zox_tst_vfo_stage++;
     zox_tst_vfo_frames = 0;

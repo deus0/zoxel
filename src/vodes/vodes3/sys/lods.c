@@ -25,25 +25,38 @@ void vodes_lod_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RenderDistanceDirty);
     zox_sys_in(RenderDistance);
     zox_sys_in(VoxelNode);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RenderDistanceDirty, dirty);
         zox_sys_i(RenderDistance, distance);
         zox_sys_i(VoxelNode, node);
-        if (dirty->value == zox_dirty_active) {
-            byte render_depth = camera_distance_to_block_depth(distance->value);
-            // its octree locked while walked, writers can run alongside (thread_safety.md)
-            spinlock* lock = zox_octree_lock(world, e);
-            zox_octree_lock_begin(lock);
-            set_vode_lods(
-                world,
-                node,
-                render_depth);
-            zox_octree_lock_end(lock);
-        }
+        const byte render_depth = camera_distance_to_block_depth(distance->value);
+        // its octree locked while walked, writers can run alongside (thread_safety.md)
+        spinlock* lock = zox_octree_lock(world, e);
+        zox_octree_lock_begin(lock);
+        set_vode_lods(world, node, render_depth);
+        zox_octree_lock_end(lock);
+        zox_remove(e, UpdateVodesLod);
     }
     zox_sys_on_end();
 } zoxd_system(vodes_lod_system);
+
+// a chunk with vodes at a new distance: their lods are work to do, and their despawn if it's out of their range (back
+//  in range first: not any more)
+void vodes_distance_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        if (!zox_has(e, BlocksSpawned)) {
+            continue;
+        }
+        zox_add(e, UpdateVodesLod);
+        const entity terrain = zox_get_parent(world, e);
+        if (zox_getv(e, RenderDepth) != zox_getv(terrain, NodeDepth)) {
+            zox_add(e, DespawnVodes);
+        } else {
+            zox_remove(e, DespawnVodes);
+        }
+    }
+}

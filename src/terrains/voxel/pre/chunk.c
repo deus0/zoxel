@@ -12,7 +12,6 @@ entity spawn_prefab_chunk_terrain(
     // Links
     zox_setv(e, ChunkEntities, 0);
     // Events
-    zox_setv(e, RenderDistanceDirty, zox_dirty_trigger);
     zox_setv(e, ChunkLodDirty, zox_chunk_lod_dirty_start);
     return e;
 }

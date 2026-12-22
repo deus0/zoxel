@@ -81,7 +81,8 @@ can miss changes. See [core update logic](../../src/_/sys/update.c).
 **Still present.** Player transitions depend on the end step, game state uses a multi-frame guard and
 streaming checks pending work. Preserve these timing contracts. `zoxc_state_remove` removes the byte at
 the end, trading idle scans for table moves. [Rendering](../../src/rendering/com/_.c) uses it for
-`RenderDepthDirty`. The more frequent `RenderDistanceDirty` measured worse with removal.
+`RenderDepthDirty`. The more frequent `RenderDistanceDirty` measured worse with removal, and is gone since 2026-12-22 (the
+set of `RenderDistance` is the event).
 See [states](states.md) and [experiments](experiments.md).
 
 ## Game catalogues in engine code

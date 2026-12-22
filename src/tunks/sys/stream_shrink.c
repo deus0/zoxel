@@ -3,19 +3,14 @@ void tunk2_death_system(iter* it) {
     return;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RenderDistanceDirty);
     zox_sys_in(RenderDistance);
     zox_sys_in(TunkPosition);
     zox_sys_in(Chunk3Stack);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RenderDistanceDirty, dirty);
         zox_sys_i(RenderDistance, distance);
         zox_sys_i(TunkPosition, position);
         zox_sys_i(Chunk3Stack, stack);
-        if (dirty->value != zox_dirty_active) {
-            continue;
-        }
         // Pass if loading chunk
         if (distance->value == 255) {
             continue;

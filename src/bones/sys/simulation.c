@@ -38,21 +38,29 @@ void body_simulation_chunk_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RenderDistanceDirty);
     zox_sys_in(RenderDistance);
     zox_sys_in(ChunkEntities);
     for (int i = 0; i < it->count; i++) {
-        zox_sys_i(RenderDistanceDirty, dirty);
+        zox_sys_e();
         zox_sys_i(RenderDistance, distance);
         zox_sys_i(ChunkEntities, entities);
-        if (dirty->value != zox_dirty_active) {
-            continue;
-        }
         for (int j = 0; j < entities->length; j++) {
             if (zox_valid(entities->value[j])) {
                 body_simulation_set(world, entities->value[j], distance->value);
             }
         }
+        zox_remove(e, SimulateChunkBodies);
     }
     zox_sys_on_end();
 } zoxd_system(body_simulation_chunk_system);
+
+// a chunk's distance changed: its characters' bodies are work to do, if it has any
+void chunk_bodies_distance_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        if (zox_has(e, Chunk3) && zox_has(e, ChunkEntities) && zox_get(e, ChunkEntities)->length) {
+            zox_add(e, SimulateChunkBodies);
+        }
+    }
+}

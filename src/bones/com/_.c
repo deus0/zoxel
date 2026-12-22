@@ -51,6 +51,8 @@ zoxc_entity(BoneSlot);      // the slot a bone is from: a rebuild keeps its inde
 #define zox_bones_max 64    // bone_rows[64 * 3] in res/shaders/bone.vert
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
+zox_tag(SimulateChunkBodies);     // a chunk with characters at a new distance: its bodies on or off (sys/simulation.c)
+
 zox_tag(SettingDisableBones);
 zox_tag(SettingTransparentMesh);
 zox_tag(SettingBoneGizmos);
@@ -59,6 +61,7 @@ zox_tag(SettingSimDistance);
 
 void zox_components_bones(ecs* world) {
     zoxd_tag(HoldingItem);
+    zoxd_tag_event(SimulateChunkBodies);
     zoxd_float4(LookHeld);
     zoxd_float3(LookHeldEye);
     zoxd_tag(SettingDisableBones);

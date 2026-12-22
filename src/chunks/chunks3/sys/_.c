@@ -171,11 +171,12 @@ void zox_systems_chunks3(ecs *world) {
     zox_system(
         chunk_entities_lod_system,
         zoxp_update,
-        [in] rendering.RenderDistanceDirty,
         [in] rendering.RenderDistance,
         [in] chunks3.ChunkEntities,
         [none] chunks3.Chunk3,
+        [none] chunks3.UpdateEntitiesLod
     );
+    zox_observer(chunk_entities_distance_event, EcsOnSet, [in] rendering.RenderDistance);
     zox_system(
         chunk_sides_trigger_system,
         zoxp_update,
