@@ -1,6 +1,7 @@
 // fits a TextFit text in its TextFitWidth: the font is TextFitFontSize, smaller when the text would be wider
 //  - TextFitParent: its parent (an input field's button) is sized to it, as typing changes it
-//  - a text on its parent's side (anchored left or right, a window's title) keeps that edge as its font changes
+//  - a centred text on its parent's side (anchored left or right, a window's title) keeps that edge as its font changes
+//    (one aligned to a side starts at it at any size)
 //  - TextFitMinSize: smaller than it, the text hides instead
 //  - a new font size respawns its glyphs (Refresh, glyph_spawn_system), they're sized as they spawn
 void text_fit_system(iter* it) {
@@ -41,7 +42,7 @@ void text_fit_system(iter* it) {
         }
         if (fits != font_size->value) {
             const float anchor = zox_has(e, Anchor) ? zox_getv(e, Anchor).x : 0.5f;
-            if (anchor != 0.5f && zox_has(e, LayoutPosition)) {
+            if (anchor != 0.5f && zox_getv(e, TextAlignment) == zox_alignment_centre && zox_has(e, LayoutPosition)) {
                 const int before = calculate_zext_size(text->value, text->length, font_size->value, padding->value, default_line_padding).x;
                 const int after = calculate_zext_size(text->value, text->length, fits, padding->value, default_line_padding).x;
                 LayoutPosition* position = zox_getm(e, LayoutPosition);
