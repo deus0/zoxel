@@ -69,6 +69,14 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - The nodegraph window names other modules' nodes: step labels and ends from texture and model tags, which graphs preview,
   pin types, model properties called directly (editor/ins/nodegraph/collect.c, value.c, preview.c). Each module registers
   its own, as add_graph_node_kind and add_node_preview do (from the review of the window, 2026-12-22).
+- The old capture tools leave the test runner for their module's `dbg/`, each behind a launch argument as `--maps` is
+  (src/towns/dbg), its script in bsh/tools the same name (2026-12-23). `grep -rn "zox_tst_set_tool(" src gam` lists them, 25:
+  - src: color_themes, screenshot, block_views, realm_blocks, nodegraph_capture, face_views, hand_poses, lod_flyby, xr_wrist_stats,
+    continent_sheet
+  - gam: build_views, guard_view, move_views, dungeon_view, big_map, graph_view, editor_playtest, sky_clouds, terrain_playtest,
+    occlusion_count, aesthetic_town, aesthetic_particles, view_home, chest_view, cave_view
+  - Any that checks something (xr_wrist_stats and sky_clouds do) stays a test and only loses its tool mark
+  - Then `zox_tst_set_tool` goes
 - Low priority: the nodegraph tool folders named as the module folders say (doc/howto/onboarding.md, `dbg/` for
   debug tools): src/nodes/tool, src/models/tool and src/textures/tool to `dbg/`, and src/debug/tol; after the tool
   work in them is committed

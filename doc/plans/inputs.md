@@ -46,7 +46,7 @@ module or a game adds its own without `src/inputs` knowing it:
 - Not changed: pointers stay pointers (the ui casts, clicks and drags by its zevice), the XR runtime and simulator stay
   a device that looks like a gamepad.
 
-Needs a yes before it starts: `TriggerActionA/B/E` are core components (steps 7, 10).
+Steps 7 and 10 agreed 2026-12-23. `TriggerActionA/B/E` are core components: the exact change is shown before it is made.
 
 ## Steps
 
@@ -94,6 +94,8 @@ Needs a yes before it starts: `TriggerActionA/B/E` are core components (steps 7,
      gameplay pause): `navigator_inventory`, `journal_failed`, `xr_menu`
    - the wheel: the orbit camera's map zooms, gameplay's steps the action: `action_wheel`, `third_person_moves`
    - 2D's run on X as 3D's (LB RB step actions): the 2D game's own test
+   - two maps on at the same priority wanting one source: a warning in the log, today the first silently wins (inputs/fun/actions.c).
+     The settings screen warns too, when a source bound is taken in its map. In maps of other priorities it is fine
 8. [ ] **One ui click, one cancel**, reading the menus map: `device_click_system` and `keyboard_click_system` become
    `zevice_click_system` on `ActionSubmit`; `cancel_menu_system` and `keyboard_cancel_menu_system` one system on
    `ActionBack`, `navigator_back` without its copy (`navigator_selection_closes`). Keyboard navigation (TAB) works

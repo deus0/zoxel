@@ -87,8 +87,8 @@ compare prepared borders with a deliberately incomplete center-only update.
 ## Select the runner
 
 Regular checks run in the owning suite. `zox_tst_set_app` marks an app dependency and `zox_tst_set_full`
-requires the full application. Mark long player journeys with `zox_tst_set_game`. Use `zox_tst_set_tool`
-for captures, `zox_tst_set_stress` for large correctness loads and `zox_tst_set_perf` for
+requires the full application. Mark long player journeys with `zox_tst_set_game`. Captures are
+[tools](../engine/tools.md), not tests. Use `zox_tst_set_stress` for large correctness loads and `zox_tst_set_perf` for
 [benchmarks](benchmarks.md). See [harness](../../src/_/tst/_.c) and [test commands](../engine/tests.md).
 
 ```sh
