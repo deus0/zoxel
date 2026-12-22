@@ -433,13 +433,15 @@ void zox_tst_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(zox_tst_system);
 
+static byte zox_profile_ids = 0;    // --profile-ids: count what is added and removed (zox_tst_setup_selected)
+
 void process_arguments_tst(ecs* world, char* args[], int count) {
     for (int i = 1; i < count; i++) {
         if (strcmp(args[i], "--profile-ms") == 0 && i + 1 < count) {
             zox_profile_spike_ms = atof(args[i + 1]);
         }
         if (strcmp(args[i], "--profile-ids") == 0) {
-            zox_count_ids_begin(world);
+            zox_profile_ids = 1;
         }
         if (strcmp(args[i], "--profile") == 0) {
             zox_profile_spikes = 1;
@@ -471,8 +473,12 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
     }
 }
 
-// the selected test's setup, after the launch arguments (main and module_main), before boot
+// after the launch arguments (main and module_main), before boot: --profile-ids' observers, the selected test's setup
+//  - not as the arguments are read: that is in an observer, and flecs crashed as observers were made inside one
 void zox_tst_setup_selected() {
+    if (zox_profile_ids) {
+        zox_count_ids_begin(zox_tst_world);
+    }
     static byte done;
     if (done || !zox_tst_selected || !zox_tst_selected->setup) {
         return;
