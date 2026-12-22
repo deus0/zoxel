@@ -129,7 +129,8 @@ void zox_tst_perf_stream_check(ecs* world) {
 //  - profiles every frame, the slowest frames and systems, run in release at default settings for real numbers:
 //      bash bsh/build.sh zoxel --release, then the release binary with --tst perf_fly --profile --nosaves
 //  - run: bash bsh/tst.sh perf_fly --stress (tests default to --tiny terrain)
-#define zox_tst_fly_seconds 5.0
+// 2s: just past the first chunk crossing (worst case 1/0.7071 = 1.42s), which is all the check needs
+#define zox_tst_fly_seconds 2.0
 #define zox_tst_fly_chunks_per_second 1.0
 double zox_tst_fly_start = 0;
 float zox_tst_fly_height = 0;
