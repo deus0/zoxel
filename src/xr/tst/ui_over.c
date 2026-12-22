@@ -11,6 +11,8 @@
 //    every 3D ui's front was culled, none drawn (the Quest: the world's labels gone with post processing off)
 //  - run: bash bsh/tst.sh xr_ui_over, bash bsh/tst.sh xr_ui_over_nopost --vulkan
 #define zox_tst_xr_uo_shots 6
+#define zox_tst_xr_uo_wait 12       // frames to settle before a shot
+#define zox_tst_xr_uo_wait_menu 60  // the pause menu eases in, shots 4 and 5 wait longer
 int zox_tst_xr_uo_stage = 0;    // the shot being set up and taken
 int zox_tst_xr_uo_frames = 0;
 byte zox_tst_xr_uo_shot = 0;    // its shot asked for
@@ -112,7 +114,7 @@ byte zox_tst_xr_ui_over_ready(ecs* world) {
     }
     zox_tst_waiting = "the shots";
     // a while to settle (the menu's lerps), then the shot, then measured
-    if (f < 60 || zox_screenshot_request[0]) {
+    if (f < (shot == 4 || shot == 5 ? zox_tst_xr_uo_wait_menu : zox_tst_xr_uo_wait) || zox_screenshot_request[0]) {
         return 0;
     }
     if (!zox_tst_xr_uo_shot) {

@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [tests] xr_ui_over settles 12 frames a shot, the pause menu's 60 (it eases in)
 - 2026-12-23 [world] climate on the continent: a warm and a cold side, rain by the wind off the sea, dry inland and behind high land. Biomes go where their climate is (BiomeClimate), no longer at random spots, and a tunk no longer works their climates out again (continents/fun/climate.c, biomes/fun/climate.c, tst continent_climate, biome_map)
 - 2026-12-23 [world] the land follows its continents: oceans, bays, plains and high land, towns and roads off the open sea (heights/fun/land.c, tst land_heights; maps.sh --regions 16 and --view). Heights cost no more a tunk, a region's towns 10.6ms from 8.8
 - 2026-12-23 [tests] perf_stream_edge, perf_stream walked back and forth over one chunk edge: what streamer-margin will be measured by

@@ -33,7 +33,7 @@ What the audit found that needs a yes: [ui_audit.md](../plans/ui_audit.md) (2026
 
 ## Map
 - Markers on the map and minimap (players, npcs by kind and quest givers' ! and ? are in: maps/ins/npc_marker.c):
-	- outlines so they're seen (queued: map-markers-outlines)
+	- outlines so they're seen (in, each style its own colour and width; a check of them in tst map_npc_markers is left)
 	- the 3 closest towns, at the edge when off the map, the closest brightest (queued: map-town-markers)
 - A mask round the map
 - Only changed pieces update, not the whole map; the map texture apart (spawned with the map, a tunk's child,

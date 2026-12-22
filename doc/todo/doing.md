@@ -13,10 +13,9 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | lint-relinks, lint-unrun-tests, ci-packages | current.md 1: CI green | queued |
 | streamer-margin | next.md Streaming: a margin at chunk edges | queued |
 | xr-one-window-fix | current.md: one game window open at a time | queued |
-| realm-forget (running), loading-cancel, slider-dpad-build, selected-label, window-maximize-resize, map-markers-outlines, map-compass, map-zoom-buttons, map-town-markers, town-names | ui.md | queued |
-| grass-burst, pickup-taken, rarity-realm-colours, placement-lock | gameplay.md | queued |
+| realm-forget, light-pass (running), slider-dpad-build, selected-label, window-maximize-resize, map-compass, map-zoom-buttons, map-town-markers, town-names | ui.md | queued |
+| grass-burst, pickup-taken | gameplay.md | queued |
 | terminal-wheel | engine.md | queued |
-| xr-variant-merge, xr-over-settle | next.md | queued |
 | inputs, one action layer | [inputs.md](../plans/inputs.md) | steps 1 to 6.4 landed (2026-12-23), 7 and 10 agreed, their core change shown first |
 
 ## Workers
