@@ -337,6 +337,8 @@ void zox_tsts_streamers(ecs* world) {
     zox_tst_set_setup("coop_streamers", NULL, 1);
     zox_tst_add("region_lods", zox_tst_region_lods_ready, zox_tst_region_lods_check, 60);
     zox_tst_set_setup("region_lods", NULL, 1);
+    zox_tst_add("region_stream", zox_tst_region_stream_ready, zox_tst_region_stream_check, 60);
+    zox_tst_set_setup("region_stream", NULL, 1);
     zox_tst_add("no_lods", zox_tst_no_lods_ready, zox_tst_no_lods_check, 90);
     zox_tst_set_setup("no_lods", NULL, 1);
 }

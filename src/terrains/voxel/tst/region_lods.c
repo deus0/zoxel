@@ -58,3 +58,71 @@ void zox_tst_region_lods_check(ecs* world) {
         zox_tst_check(lod == lods[i], "region [%i 0] is at lod [%i], not [%i]", i - 1, lod, lods[i]);
     }
 }
+
+// tst: region_stream, regions loaded out to region_far (sys/region_stream.c) by a streamer that loads no land
+//  - StreamerLevel 0 and region_far 3: every region within 3 of its own is there, 49, none past them, no tunks
+//  - it goes a region along x: the 7 new ones come, with the lods of where it is now
+//  - run: bash bsh/tst.sh region_stream
+#define zox_tst_region_stream_far 3
+static entity zox_tst_region_stream_streamer = 0;
+static byte zox_tst_region_stream_stage = 0;
+static int zox_tst_region_stream_first = 0, zox_tst_region_stream_past = 0;
+
+// the regions there within region_far of one, or past it
+static int zox_tst_region_stream_count(ecs* world, entity terrain, int middle, byte past) {
+    int count = 0;
+    const int most = zox_tst_region_stream_far + 2;
+    for (int y = -most; y <= most; y++) for (int x = -most; x <= most; x++) {
+        const byte out = int_max(abs(x), abs(y)) > zox_tst_region_stream_far;
+        count += out == past && zox_valid(int2_hashmap_get(zox_get(terrain, RegionLinks)->value, (int2) { middle + x, y }));
+    }
+    return count;
+}
+
+byte zox_tst_region_stream_ready(ecs* world) {
+    const entity terrain = zox_tst_world_ready(world);
+    if (!terrain) {
+        return 0;
+    }
+    const float region = region_dividor * octree_size(zox_getv(terrain, NodeDepth)) * zox_getv(terrain, BlockScale);
+    if (!zox_tst_region_stream_streamer) {
+        region_far = zox_tst_region_stream_far;
+        zox_tst_region_stream_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { region / 2, 0, region / 2 });
+        return 0;
+    }
+    const int count = zox_tst_region_stream_count(world, terrain, zox_tst_region_stream_stage, 0);
+    zox_tst_progress(count + zox_tst_region_stream_stage * 100);
+    zox_tst_waiting = "the regions round the streamer";
+    if (count < 49 || zox_has(terrain, StreamRegions) || zox_has(terrain, UpdateRegionLods)) {
+        return 0;
+    }
+    if (zox_tst_region_stream_stage) {
+        return 1;
+    }
+    zox_tst_region_stream_first = count;
+    zox_tst_region_stream_past = zox_tst_region_stream_count(world, terrain, 0, 1);
+    zox_setv(zox_tst_region_stream_streamer, Position3D, ((float3) { region * 1.5f, 0, region / 2 }));
+    zox_tst_region_stream_stage = 1;
+    return 0;
+}
+
+void zox_tst_region_stream_check(ecs* world) {
+    region_far = 0;
+    const entity terrain = zox_tst_world_terrain;
+    zox_tst_check(zox_tst_region_stream_first == 49 && !zox_tst_region_stream_past, "[%i] of 49 regions came, [%i] past them",
+        zox_tst_region_stream_first, zox_tst_region_stream_past);
+    zox_tst_check(zox_tst_region_stream_stage == 1, "the streamer never moved on");
+    if (!zox_valid(terrain) || !zox_tst_region_stream_stage) {
+        return;
+    }
+    const int lods[5] = { 2, 1, 1, 0, 0 };    // regions x -3 to 1, the streamer in 1
+    for (int i = 0; i < 5; i++) {
+        const int lod = zox_tst_region_lod(world, terrain, i - 3);
+        zox_tst_check(lod == lods[i], "region [%i 0] is at lod [%i], not [%i]", i - 3, lod, lods[i]);
+    }
+    int tunks = 0;
+    for (int x = 0; x < region_dividor; x++) {
+        tunks += int2_hashmap_has(zox_get(terrain, TunkLinks)->value, (int2) { x, region_dividor / 2 });
+    }
+    zox_tst_check(!tunks, "[%i] tunks came with them", tunks);
+}

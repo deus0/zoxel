@@ -298,7 +298,14 @@ bash bsh/tool.sh maps --full           # every tunk at full detail, so along.tsv
 bash bsh/tool.sh maps --side 203       # a road of the last dump from the side, by its id: side_203.png
 zox_maps_out=out/a bash bsh/tool.sh maps    # another folder, to compare two
 bin/maps_plan tst/maps --roads         # a line a road
+bash bsh/tool.sh maps --regions 8      # 17 x 17 regions, 8704 blocks a side, no tunks (~35s with no build)
 ```
+
+`--regions <n>` draws far past what tunks reach ([maps_regions.c](../../src/towns/dbg/maps_regions.c)): the regions alone
+are loaded, out to `region_far`, and the land is worked out a pixel every 8 blocks, as tunks at full detail would have it.
+It writes `regions_height`, `regions_biome`, `regions_lod` (each region's `SimulationLod`, white in full), `regions_plan`
+(towns, mountains, dungeons and roads) and `regions.tsv` (a row a region: its lod and what was placed in it), and the
+tables above but `along`.
 
 The run ends with the roads summed up ([maps_plan.c](../../bsh/tools/maps_plan.c)): blocks over water and dammed, filled
 and cut, over a tunnel or a mouth, the biggest step, and the pieces the roads are in with the towns on the biggest. It

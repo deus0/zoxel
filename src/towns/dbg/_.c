@@ -1,6 +1,7 @@
 #include "maps.c"
 #include "maps_image.c"
 #include "maps_plan.c"
+#include "maps_regions.c"
 #include "maps_dump.c"
 
 static void process_launch_towns(iter* it) {
@@ -29,7 +30,8 @@ void zox_systems_towns_debug(ecs* world) {
         0
     );
     zox_set_enabled_id(zox_id(maps_dump_system), 0);
-    static const char* launch_args[] = { "--maps", "--maps-chunks", "--maps-seed", "--maps-out", "--maps-full" };
-    spawn_launch_args(world, zox_lookup(world, "towns"), launch_args, 5);
+    static const char* launch_args[] = { "--maps", "--maps-chunks", "--maps-seed", "--maps-out", "--maps-full",
+        "--maps-regions" };
+    spawn_launch_args(world, zox_lookup(world, "towns"), launch_args, 6);
     zox_on_add(process_launch_towns, [none] args.ArgInvoke);
 }

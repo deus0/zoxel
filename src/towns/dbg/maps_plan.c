@@ -12,6 +12,7 @@ typedef struct {
     byte* image;
     int side;
     int2 low;           // its first block
+    int scale;          // blocks a pixel
     int sea;
     int top;            // the world's highest block
     TerrainHeights heights;
@@ -21,9 +22,10 @@ typedef struct {
 } MapsPlan;
 
 static inline void maps_plan_dot(MapsPlan* p, int2 at, int half, color c) {
+    half /= p->scale;
     for (int y = -half; y <= half; y++)
     for (int x = -half; x <= half; x++) {
-        maps_dump_set(p->image, p->side, at.x - p->low.x + x, at.y - p->low.y + y, c);
+        maps_dump_set(p->image, p->side, (at.x - p->low.x) / p->scale + x, (at.y - p->low.y) / p->scale + y, c);
     }
 }
 
@@ -82,7 +84,14 @@ static void maps_plan_road(MapsPlan* p, const char* kind, const int3* points, in
     for (int k = 0; k + 1 < count; k++) {
         const int3 a = points[k], b = points[k + 1];
         if (left_out) {
-            maps_plan_line(p, (int2) { a.x, a.z }, (int2) { b.x, b.z }, 0, 4, (color) { 150, 40, 40, 255 });
+            if (p->along) {
+                maps_plan_line(p, (int2) { a.x, a.z }, (int2) { b.x, b.z }, 0, 4, (color) { 150, 40, 40, 255 });
+            }
+            continue;
+        }
+        // many regions: its way alone, not what is over and under each block
+        if (!p->along) {
+            maps_plan_line(p, (int2) { a.x, a.z }, (int2) { b.x, b.z }, 0, 0, (color) { 255, 170, 60, 255 });
             continue;
         }
         CaveSegments caves = { 0 };
@@ -151,7 +160,9 @@ static void maps_plan_highways(MapsPlan* p, int2 region, FILE* nodes) {
             const int3 points[2] = { { a.x, highway_ground(&p->heights, p->sea, a), a.y }, { b.x, highway_ground(&p->heights, p->sea, b), b.y } };
             maps_plan_road(p, "link", points, 2, left_out);
         }
-        maps_plan_dot(p, a, 2, kept ? color_white : (color) { 150, 40, 40, 255 });
+        if (p->scale == 1) {
+            maps_plan_dot(p, a, 2, kept ? color_white : (color) { 150, 40, 40, 255 });
+        }
     }
     const HighwayRegion* r = highway_region(&h, low);
     for (byte i = 0; r && i < r->count; i++) {
@@ -176,11 +187,14 @@ static void maps_plan_zones(MapsPlan* p, entity region, int2 at, FILE* zones, FI
                 const CaveSegment s = segments->value[j];
                 fprintf(caves, "%i\t%i\t%i\t%i\t%.1f\t%.1f\t%.1f\t%.1f\t%.1f\t%.1f\t%.1f\n", at.x, at.y, worm, zox_has(e, CaveMouth),
                     s.start.x, s.start.y, s.start.z, s.end.x, s.end.y, s.end.z, s.radius);
+                if (p->scale > 1) {
+                    continue;
+                }
                 maps_plan_line(p, (int2) { (int) s.start.x, (int) s.start.z }, (int2) { (int) s.end.x, (int) s.end.z }, 0, 0, (color) { 170, 110, 60, 255 });
             }
             if (segments) {
                 worm++;
-                if (zox_has(e, CaveMouth)) {
+                if (zox_has(e, CaveMouth) && p->scale == 1) {
                     maps_plan_dot(p, (int2) { (int) segments->value[0].start.x, (int) segments->value[0].start.z }, 3, (color) { 230, 150, 70, 255 });
                 }
             }
@@ -209,6 +223,11 @@ static void maps_plan_zones(MapsPlan* p, entity region, int2 at, FILE* zones, FI
     }
 }
 
+#define maps_plan_zones_columns "region_x\tregion_z\tkind\tx\tz\tsize_x\tsize_z\tground\tgate_x\tgate_z"
+#define maps_plan_caves_columns "region_x\tregion_z\tworm\tmouth\tx\ty\tz\tend_x\tend_y\tend_z\tradius"
+#define maps_plan_nodes_columns "region_x\tregion_z\tx\tz\tstate"
+#define maps_plan_roads_columns "id\tkind\tregion_x\tregion_z\tx\tz\tend_x\tend_z\tpoints\tstate"
+
 static FILE* maps_plan_table(const char* name, const char* columns) {
     char path[640];
     snprintf(path, sizeof(path), "%s/%s.tsv", maps_dump_out, name);
@@ -224,12 +243,12 @@ static FILE* maps_plan_table(const char* name, const char* columns) {
 // the 3 x 3 regions' tables, and their picture over the heights map (rgb, a pixel a block, drawn over)
 void maps_plan_write(ecs* world, entity terrain, byte* image, int side) {
     const int blocks = maps_dump_region_blocks(world, terrain);
-    MapsPlan p = { .world = world, .terrain = terrain, .image = image, .side = side, .low = int2_single(-blocks),
+    MapsPlan p = { .world = world, .terrain = terrain, .image = image, .side = side, .low = int2_single(-blocks), .scale = 1,
         .sea = terrain_sea_height * render_distance_y, .top = render_distance_y * octree_size(zox_getv(terrain, NodeDepth)) - 1 };
-    FILE* zones = maps_plan_table("zones", "region_x\tregion_z\tkind\tx\tz\tsize_x\tsize_z\tground\tgate_x\tgate_z");
-    FILE* caves = maps_plan_table("caves", "region_x\tregion_z\tworm\tmouth\tx\ty\tz\tend_x\tend_y\tend_z\tradius");
-    FILE* nodes = maps_plan_table("nodes", "region_x\tregion_z\tx\tz\tstate");
-    p.roads = maps_plan_table("highways", "id\tkind\tregion_x\tregion_z\tx\tz\tend_x\tend_z\tpoints\tstate");
+    FILE* zones = maps_plan_table("zones", maps_plan_zones_columns);
+    FILE* caves = maps_plan_table("caves", maps_plan_caves_columns);
+    FILE* nodes = maps_plan_table("nodes", maps_plan_nodes_columns);
+    p.roads = maps_plan_table("highways", maps_plan_roads_columns);
     p.along = maps_plan_table("along", "id\talong\tx\tz\tground\twater\tdeck\tdrawn\tmap\tlod\ttunnel_roof\ttunnel_floor");
     if (zones && caves && nodes && p.roads && p.along && terrain_heights_begin(world, terrain, &p.heights)) {
         const RegionLinks* regions = zox_get(terrain, RegionLinks);

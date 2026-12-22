@@ -2,8 +2,8 @@
 
 #define terrain_streamers_max 16
 
-// the chunk columns of a terrain's streamers that load land (StreamerLevel 1+)
-static inline byte terrain_stream_points(ecs* world, query* query, entity terrain, int2* points) {
+// the chunk columns of a terrain's streamers at a level or over (StreamerLevel: 0 loads regions, 1+ land too)
+static inline byte terrain_stream_points(ecs* world, query* query, entity terrain, byte level_least, int2* points) {
     byte count = 0;
     zox_sys_query_begin();
     while (zox_sys_query_loop()) {
@@ -13,7 +13,7 @@ static inline byte terrain_stream_points(ecs* world, query* query, entity terrai
         for (int j = 0; j < it2.count; j++) {
             zox_sys_i_2(StreamerLevel, level);
             zox_sys_i_2(StreamPosition, point);
-            if (level->value >= 1 && count < terrain_streamers_max &&
+            if (level->value >= level_least && count < terrain_streamers_max &&
                 zox_get_link(world, it2.entities[j], StreamLink) == terrain) {
                 points[count++] = (int2) { point->value.x, point->value.z };
             }
@@ -89,7 +89,7 @@ void terrain_stream_system(iter* it) {
         zox_sys_i(TunkLinks, tunks);
         zox_sys_o(TerrainSpawnQueue, queue);
         int2 points[terrain_streamers_max];
-        const byte points_count = terrain_stream_points(world, query, e, points);
+        const byte points_count = terrain_stream_points(world, query, e, 1, points);
         byte queued_departures = 0;
         const double budget_start = get_time_ms();
         zox_sys_query_begin();
@@ -120,6 +120,9 @@ void terrain_stream_system(iter* it) {
                         tunk_position_to_region_position((int2) { stream_position->value.x, stream_position->value.z })))
                     {
                         zox_add(e, UpdateRegionLods);
+                        if (region_far) {
+                            zox_add(e, StreamRegions);
+                        }
                     }
                     swept->value = stream_position->value;
                     row->value = 0;
