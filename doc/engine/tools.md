@@ -70,6 +70,7 @@ played through its control pipe (`--control`), a screenshot after each batch in 
 ```bash
 bash bsh/tool.sh view_graph                        # the biggest graph in a generated realm (seed 666)
 zox_tst_graph=head bash bsh/tool.sh view_graph     # the first graph named "head"
+zox_tst_graph=sound_organ bash bsh/tool.sh view_graph     # the graph every realm's organ is made by
 ```
 
 A zoxel realm generated on the menus, one of its graphs opened in the editor's nodegraph window

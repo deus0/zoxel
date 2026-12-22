@@ -1,15 +1,19 @@
 // tool: graph_view, a look at one of zoxel's realm graphs in the editor's nodegraph window (a capture, not a check)
 //  - a realm of its own on the menus, generated; the biggest graph in it (its most nodes), or zox_tst_graph=<name>
-//    for the first whose root is named it (a model graph's name, i.e. "head", "clothes", "gravity cube")
+//    for the first whose root is named it (a model graph's name, i.e. "head", "clothes", "gravity cube"),
+//    or one every realm shares ("sound_organ")
 //  - opens the nodegraph window on it, saves tst/graph_view.bmp
 //  - run: bash bsh/tool.sh view_graph
 static entity zox_tst_graph_view_realm, zox_tst_graph_view_root;
 
 // the realm's graph roots: nodes whose parent isn't a node, the biggest (or the named one)
 static entity zox_tst_graph_view_pick(ecs* world, entity realm) {
+    const char* wanted = getenv("zox_tst_graph");
+    if (sound_graph_organ && wanted && !strcmp(wanted, "sound_organ")) {
+        return sound_graph_organ;
+    }
     static entity nodes[4096];
     const uint count = zox_get_children_by_id_recursive(world, realm, nodes, 4096, zox_id(Node), 0);
-    const char* wanted = getenv("zox_tst_graph");
     entity best = 0;
     int best_count = 0;
     NodegraphViewNode walked[nodegraph_view_max];
