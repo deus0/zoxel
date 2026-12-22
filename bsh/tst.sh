@@ -866,6 +866,12 @@ fi
 results_file=""
 if [[ "${name}" == "all" ]]; then
     results_file="${zox_tst_results:-${log_dir}/results.tsv}"
+    # two runs on one results file wait for each other, not clobber it; the lock goes as the script exits, the file stays
+    exec {results_lock_fd}>"${results_file}.lock"
+    if ! flock -n "${results_lock_fd}"; then
+        echo "waiting for another run on ${results_file}"
+        flock "${results_lock_fd}"
+    fi
     : > "${results_file}"
 fi
 # where a crash was: its backtrace's first functions (the crash handler's own left out), linux's segfault handler
