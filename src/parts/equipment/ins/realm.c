@@ -23,7 +23,7 @@ entity spawn_realm_item_equip(
 }
 
 // gear made from a blueprint (a shirt), like body parts are (spawn_realm_blueprint_item, doc/features/body_equips.md)
-entity spawn_realm_item_equip_blueprint(
+entity2 spawn_realm_item_equip_blueprint(
     ecs* world,
     entity realm,
     lint seed,
@@ -37,5 +37,5 @@ entity spawn_realm_item_equip_blueprint(
         byte2_single(length), slot_type);
     zox_add(e.x, EquipItem);
     part_item_attachment_type(world, e.x, slot_type);
-    return e.x;
+    return e;
 }
