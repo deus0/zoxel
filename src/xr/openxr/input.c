@@ -340,6 +340,9 @@ static int xr_input_init(void) {
             return 0;
         }
     }
+    // the simple controller's before the touch's: suggested after, a Quest took it over the touch (menu fired on Y too,
+    //  a Quest 2, communityforums.atmeta.com 881503)
+    xr_suggest_hands();
     const XrActionSuggestedBinding bindings[] = {
         { .action = move_action, .binding = left_thumbstick },
         { .action = turn_action, .binding = right_thumbstick },
@@ -383,7 +386,6 @@ static int xr_input_init(void) {
     )) {
         return 0;
     }
-    xr_suggest_hands();
     const XrPath hands[2] = { left_hand_path, right_hand_path };
     for (int i = 0; i < 2; i++) {
         result = xrCreateActionSpace(xr_session,
@@ -478,6 +480,21 @@ static inline float2 xr_get_left_stick() {
 
 static inline float2 xr_get_right_stick() {
     return xr_get_stick(turn_action, right_hand_path);
+}
+
+// which profile the runtime binds each hand to, logged as it changes (a controller woken, hands instead)
+static void xr_log_profiles() {
+    const XrPath hands[2] = { left_hand_path, right_hand_path };
+    for (int i = 0; i < 2; i++) {
+        XrInteractionProfileState state = { .type = XR_TYPE_INTERACTION_PROFILE_STATE };
+        char name[XR_MAX_PATH_LENGTH] = "none";
+        uint32_t length = 0;
+        if (XR_SUCCEEDED(xrGetCurrentInteractionProfile(xr_session, hands[i], &state)) &&
+            state.interactionProfile != XR_NULL_PATH) {
+            xrPathToString(xr_instance, state.interactionProfile, sizeof(name), &length, name);
+        }
+        zox_log("[XR] the %s hand's profile [%s]", i ? "right" : "left", name);
+    }
 }
 
 // a hand's boolean action (hand: 0 left, 1 right)

@@ -7,6 +7,7 @@
 //  - every begun frame is ended (xr_end_frame), with no layers when the runtime says not to render: a begun frame
 //    left open breaks the runtime's frame pacing (a stutter)
 static byte xr_frame_begun = 0;
+static void xr_log_profiles();     // input.c, after this
 
 static int xr_begin_frame() {
     xr_frame_state = (XrFrameState) {
@@ -129,6 +130,10 @@ static void xr_poll_events(byte* running) {
             zox_log("[XR] the tracking space was recentred");
             xr_recentred = 1;
             xr_height_measured = 0;     // a reset view resets the height too: measured again
+            continue;
+        }
+        if (event_buffer.type == XR_TYPE_EVENT_DATA_INTERACTION_PROFILE_CHANGED) {
+            xr_log_profiles();
             continue;
         }
         if (event_buffer.type != XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED) {

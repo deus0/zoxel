@@ -64,8 +64,10 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - 12-21 fixed in the simulator (31ee863b3): full stats hide their bars, the pane drew 4x larger (its metres
         per pixel kept now) and hidden bars drew whole (3D meshes ignore scale); tst xr_wrist_stats checks both.
         Next: seen on the headset
-2. [ ] [xr] start on the left controller's button (the menu button), a label naming it next to the game menu
-      button (the taskbar)
+2. [ ] [xr] start on the left controller's menu button: pauses and resumes in the simulator (tst xr_continue), an input
+      only, no label (2026-12-22). The simple controller's bindings now suggested before the touch's: after it, a Quest 2
+      was reported to take the simple ones, and menu to fire on Y too. Next: menu and Y pressed on the headset, the log's
+      "hand's profile" lines should name oculus/touch_controller
 3. [ ] [xr] the dialogue's size and place, checked on the headset (capped like the menus now)
 4. [ ] [blocks] placed terrain blocks fade in (doc/design/blocks.md; vox blocks do, tst furniture_place): shown
       first as a cube fading in, into the chunk's mesh once shown
