@@ -137,6 +137,10 @@ void zox_tst_realm_generate_check(ecs* world) {
     zox_tst_rgn_after(zox_tst_rgn_dialogues, zox_tst_rgn_quests);
     // what they read was there: every block an item (the biomes' too), quests' rewards, a dialogue a quest
     zox_tst_check(biome_blocks, "the realm's biomes have no blocks");
+    // every block numbered, however many children the realm has
+    const uint realm_blocks = zox_get_children_count_by_id(world, realm, zox_id(Block));
+    zox_tst_check((uint) blocks->length == realm_blocks + biome_blocks, "[%i] blocks numbered of the realm's [%u] and its"
+        " biomes' [%u]", blocks->length, realm_blocks, biome_blocks);
     zox_tst_check(!unitemed, "[%i] of [%i] blocks have no item (made before them)", unitemed, blocks->length);
     const entity find = child_named(world, realm, zox_id(Quest), "find a town");
     const entity collector = child_named(world, realm, zox_id(Quest), "cookie collector");

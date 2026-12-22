@@ -1,32 +1,13 @@
-void fetch_children_blocks(
-    ecs *world,
-    BlockLinks* blocks,
-    entity e,
-    byte dbg_log)
-{
+// a realm's blocks, and its biomes' under them, in its children's order
+static void collect_realm_blocks(ecs* world, BlockLinks* blocks, entity e) {
     if (zox_has(e, Block)) {
         add_to_BlockLinks(blocks, e);
-        if (dbg_log >= 2) {
-            zox_log("...Found New Block [%s]", zox_get_name(e));
-        }
-    } else {
-        if (dbg_log >= 2) {
-            zox_log("...Seeking Blocks at [%s]", zox_get_name(e));
-        }
     }
-    entity children[zox_children_capacity];
-    uint length = zox_get_children(
-        world,
-        e,
-        children,
-        zox_children_capacity);
-    for (uint k = 0; k < length; k++) {
-        entity e2 = children[k];
-        fetch_children_blocks(
-            world,
-            blocks,
-            e2,
-            dbg_log);
+    iter it = zox_children(world, e);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            collect_realm_blocks(world, blocks, it.entities[i]);
+        }
     }
 }
 
@@ -41,7 +22,7 @@ void realm_blocks_dirty_system(iter* it) {
         zox_sys_e();
         zox_sys_o(BlockLinks, blocks);
         resize_BlockLinks(blocks, 0);
-        fetch_children_blocks(world, blocks, e, dbg_log);
+        collect_realm_blocks(world, blocks, e);
         if (dbg_log) {
             zox_log("Realm Blocks Dirty [%s] Blocks [%i]",
                 zox_get_name(e),
