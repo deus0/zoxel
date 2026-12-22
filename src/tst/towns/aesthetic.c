@@ -154,7 +154,7 @@ byte zox_tst_aesthetic_town_ready(ecs* world) {
     }
     const entity camera = zox_tst_aesthetic_camera(world, eye, target);
     const int busy = zox_tst_terrain_busy(world, local_terrain);
-    if (!camera || zox_getv(camera, StreamDirty) || zox_getv(camera, StreamDirty2) || busy) {
+    if (!camera || zox_tst_stream_dirty(world, camera) || busy) {
         zox_tst_aesthetic_settled = 0;
     }
     static char waiting[128];
@@ -223,7 +223,7 @@ byte zox_tst_aesthetic_particles_ready(ecs* world) {
     if (zox_tst_aesthetic_stage == 1) {
         zox_tst_waiting = "the particle capture terrain to settle";
         // Reframing changes the camera's stream point and frustum on subsequent frames.
-        if (!camera || zox_getv(camera, StreamDirty) || zox_getv(camera, StreamDirty2) ||
+        if (!camera || zox_tst_stream_dirty(world, camera) ||
             zox_tst_terrain_busy(world, local_terrain)) {
             zox_tst_aesthetic_particles_settled_frames = 0;
             return 0;
