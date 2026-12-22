@@ -32,12 +32,25 @@ static void editor_context_save_graph(ecs* world, ClickEventData event) {
     }
 }
 
-// a right click on a nodegraph's view (its pan input, PanMenuPoint where): its menu
+// a right click on a nodegraph's view (its pan input, PanMenuPoint where): its menu, once its panels are placed (none is
+//  under a click between, and a redraw would take the menu)
+static void nodegraph_view_menu_delayed(ecs* world, entity list) {
+    const entity window = zox_valid(list) ? zox_get_parent_by_id(world, list, zox_id(NodegraphUI)) : 0;
+    if (!window) {
+        return;
+    }
+    if (zox_getv(window, NodegraphRedraw)) {
+        delay_event(world, &nodegraph_view_menu_delayed, list, 0);
+        return;
+    }
+    nodegraph_view_menu(world, list, zox_getv(list, Clicker), zox_getv(list, PanMenuPoint));
+}
+
 static void nodegraph_view_right_click_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        nodegraph_view_menu(world, e, zox_getv(e, Clicker), zox_getv(e, PanMenuPoint));
+        nodegraph_view_menu_delayed(world, e);
     }
 }
 

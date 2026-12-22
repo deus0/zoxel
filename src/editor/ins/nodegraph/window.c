@@ -80,10 +80,23 @@ void nodegraph_window_fill_delayed(ecs* world, entity window) {
 }
 
 // its places at its zoom a frame on, once its new panels' zoom 1 places are readable
+// NodegraphRedraw: a redraw pending, or drawn and its panels being placed (a frame, then one for them to be read)
+enum {
+    nodegraph_redraw_pending = 1,
+    nodegraph_redraw_placing
+};
+
+static void nodegraph_window_placed_delayed(ecs* world, entity window) {
+    if (zox_valid(window) && zox_getv(window, NodegraphRedraw) == nodegraph_redraw_placing) {
+        zox_setm(window, NodegraphRedraw, 0);
+    }
+}
+
 void nodegraph_window_apply_delayed(ecs* world, entity window) {
     const entity list = zox_valid(window) ? get_editor_window_list(world, window) : 0;
     if (list) {
         pan_view_apply(world, list);
+        delay_event(world, &nodegraph_window_placed_delayed, window, 0);
     }
 }
 
@@ -95,11 +108,12 @@ void nodegraph_window_redraw(ecs* world, entity window) {
     }
     clear_editor_list(world, list);
     fill_nodegraph_view(world, list, zox_getv(window, Target));
+    zox_setm(window, NodegraphRedraw, nodegraph_redraw_placing);
     delay_event(world, &nodegraph_window_apply_delayed, window, 0);
 }
 
 static void nodegraph_window_redraw_pending(ecs* world, entity window) {
-    if (!zox_valid(window) || !zox_getv(window, NodegraphRedraw)) {
+    if (!zox_valid(window) || zox_getv(window, NodegraphRedraw) != nodegraph_redraw_pending) {
         return;
     }
     zox_setm(window, NodegraphRedraw, 0);
@@ -109,10 +123,10 @@ static void nodegraph_window_redraw_pending(ecs* world, entity window) {
 // redrawn a frame after an edit, what it made can be read then; once for a frame's requests (two redraws in a frame
 //  both cleared the list before the first's panels landed: each twice, a click on one lost, tst editor_playtest)
 void nodegraph_window_refresh(ecs* world, entity window) {
-    if (!zox_valid(window) || zox_getv(window, NodegraphRedraw)) {
+    if (!zox_valid(window) || zox_getv(window, NodegraphRedraw) == nodegraph_redraw_pending) {
         return;
     }
-    zox_setm(window, NodegraphRedraw, 1);
+    zox_setm(window, NodegraphRedraw, nodegraph_redraw_pending);
     delay_event(world, &nodegraph_window_redraw_pending, window, 0);
 }
 

@@ -1,3 +1,17 @@
+// its window redrawn with its preview, but not under a menu open or opening, or a value typed: they would be gone
+static void nodegraph_preview_redraw(ecs* world, entity window) {
+    const entity list = zox_valid(window) ? get_editor_window_list(world, window) : 0;
+    if (!list) {
+        return;
+    }
+    if (zox_getv(window, NodegraphRedraw) || zox_get_child_by_id(world, list, zox_id(NodegraphMenuKind)) ||
+        (zox_valid(input_field_focus) && is_ui_within(world, input_field_focus, window))) {
+        delay_event(world, &nodegraph_preview_redraw, window, 0.1);
+        return;
+    }
+    nodegraph_window_refresh(world, window);
+}
+
 // redrawn with its preview once it's run (its stack done) and its icons are baked (polled while the window's open)
 void nodegraph_preview_wait(ecs* world, entity window) {
     const entity preview = zox_valid(window) ? zox_get_link(world, window, NodegraphPreviewLink) : 0;
@@ -26,7 +40,7 @@ void nodegraph_preview_wait(ecs* world, entity window) {
                 zox_set_link(world, preview, TextureLink, icon);
             }
         }
-        nodegraph_window_refresh(world, window);
+        nodegraph_preview_redraw(world, window);
     } else {
         delay_event(world, &nodegraph_preview_wait, window, 0.1);
     }
@@ -57,7 +71,7 @@ static void nodegraph_start_preview_delayed(ecs* world, entity window) {
         delay_event(world, &nodegraph_preview_wait, window, 0.1);
     } else {
         zox_delete_safe(graph);
-        nodegraph_window_refresh(world, window);
+        nodegraph_preview_redraw(world, window);
     }
 }
 

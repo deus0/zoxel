@@ -27,7 +27,7 @@ zox_tag(NodegraphSoundLink);    // a window -> the sound it plays; that sound, a
 zox_tag(NodegraphCard);         // a node's panel
 zox_tag(NodegraphCapture);      // a window drawn once for a picture: no preview of its own
 zoxc_byte(NodegraphMenuKind);     // a menu item: 0 a variable, else a registered node kind (add_graph_node_kind) + 1, or an action
-zoxc_byte(NodegraphRedraw);     // a redraw pending (written in place): requests in one frame draw it once
+zoxc_byte(NodegraphRedraw);     // a redraw pending or its panels being placed (written in place): requests in one frame draw it once
 zox_tag(InspectorLabel);
 zox_tag(InspectorDirty);
 zox_tag(HierarchyUI);
