@@ -33,7 +33,9 @@ float texture_input_float(const StackRun* run, entity role, float fallback) {
 static TextureRegion texture_step_region(const StackRun* run, int2 size) {
     ecs* world = run->world;
     TextureRegion region = { size, malloc(sizeof(int) * size.x * size.y),
-        texture_input_byte(run, zox_id(PinInset), 0), texture_input_byte(run, zox_id(PinWidth), 255) };
+        texture_input_byte(run, zox_id(PinInset), 0),
+        // An absent width fills the whole region, even on a large window.
+        texture_input_byte(run, zox_id(PinWidth), int_max(size.x, size.y) + 1) };
     const entity shape = stack_input_link(run, zox_id(PinShape));
     const int corner = texture_input_byte(run, zox_id(PinCorner), 0);
     if (shape) {

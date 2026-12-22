@@ -1,0 +1,74 @@
+entity 0
+name wfc
+add nodes.NodeGraph
+add models.ModelGraph
+is prefab_nodegraph
+link nodes.NodeLink 2
+entity 1
+parent 0
+name size
+set core.Byte3Value 000000
+add nodes.NodeVariable
+entity 2
+parent 0
+name size
+add nodes.Node
+add models.ModelSizeNode
+set models.ModelRatio 0000803f0000803f0000803f0000803f0000803f0000803f
+is prefab_node_model
+link nodes.NodeLink 3
+entity 3
+parent 2
+name wfc
+set shapes3.Shape3Size 101010
+add nodes.Node
+add models.ModelWfcNode
+set models.WfcRules 0000
+set models.WfcAutoFeatures 00
+set models.WfcFeatureStrength 41
+set models.WfcFeatureScale 03
+set models.WfcFeatureSensitivity 37
+set models.WfcAnchorStrength 41
+set models.WfcVariationStrength 23
+set models.WfcHierarchy 00
+set models.WfcHierarchyLevels 02
+set models.WfcPatternScale 02
+set models.WfcStructureStrength 4b
+is prefab_node_model
+link nodes.NodeLink 8
+entity 4
+parent 3
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+entity 5
+parent 3
+name WfcContain
+add nodes.NodeInput
+add models.PinWfcContain
+entity 6
+parent 3
+name Cutout
+add nodes.NodeInput
+add models.PinCutout
+entity 7
+parent 3
+name WfcFill
+add nodes.NodeInput
+add models.PinWfcFill
+entity 8
+parent 3
+name end
+add nodes.Node
+add models.ModelEndNode
+is prefab_node_model
+entity 9
+parent 3
+name Source
+add nodes.NodeInput
+add models.PinSource
+link nodes.VariableLink 10
+entity 10
+parent 0
+name source
+add nodes.NodeVariable

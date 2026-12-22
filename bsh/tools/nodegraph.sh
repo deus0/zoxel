@@ -5,7 +5,8 @@ set -euo pipefail
 usage() {
     cat <<'HELP'
 Usage: bash bsh/tool.sh nodegraph (--input FILE | --template NAME | --schema) [options]
-  --template NAME Start from the coin, wfc2, shape-box, gravity-cube or texture-noise template
+  --template NAME Start from coin, wfc, wfc2, shape-box, gravity-cube,
+                  texture-frame or texture-noise
   --output DIR    Destination directory (default: out/<nodegraph_name>)
   --seed N        Starting seed (default: 666)
   --seeds N       Number of consecutive seeds (default: 1)
@@ -14,6 +15,8 @@ Usage: bash bsh/tool.sh nodegraph (--input FILE | --template NAME | --schema) [o
   --snapshots     Export intermediate node outputs (default)
   --no-snapshots  Export final results only
   --views         Export additional model views
+  --preview       Render the editor nodegraph to nodegraph.png
+  --layout-only   Preview a saved graph without executing it (also supports branches)
   --metrics       Print generation metrics as well as writing them
   --set TARGET=V  Edit node:STEP:PROPERTY or var:NAME:PROPERTY
   --bind NAME=FILE Bind a graph variable to a .vox, .zvox or shape .graph
@@ -23,7 +26,8 @@ Usage: bash bsh/tool.sh nodegraph (--input FILE | --template NAME | --schema) [o
   --help          Print this help
 HELP
 }
-input= template= output= seed=666 seeds=1 depth=5 frames=1 snapshots=1 views=0 metrics=0 schema=0 build=auto
+input= template= output= seed=666 seeds=1 depth=5 frames=1 snapshots=1 views=0 preview=0 metrics=0 schema=0 build=auto
+layout_only=0
 edits=()
 while (($#)); do
     case "$1" in
@@ -44,8 +48,7 @@ while (($#)); do
             esac
             shift 2 ;;
         --set|--bind)
-            if (($# < 2)) || [[ "$2" != *=* || "$2" == *$'
-'* || "$2" == *$''* ]]; then
+            if (($# < 2)) || [[ "$2" != *=* || "$2" == *$'\n'* || "$2" == *$'\r'* ]]; then
                 printf 'Expected TARGET=VALUE for %s\n' "$1" >&2
                 exit 2
             fi
@@ -61,15 +64,25 @@ while (($#)); do
         --snapshots) snapshots=1; shift ;;
         --no-snapshots) snapshots=0; shift ;;
         --views) views=1; shift ;;
+        --preview) preview=1; shift ;;
+        --layout-only) preview=1; layout_only=1; shift ;;
         --metrics) metrics=1; shift ;;
         --nobuild) build=no; shift ;;
         --build) build=yes; shift ;;
         *) printf 'Unknown nodegraph option: %s\n' "$1" >&2; exit 2 ;;
     esac
 done
+if ((preview)) && { ((schema)) || [[ "$template" == shape-box ]]; }; then
+    printf "Preview requires a model or texture generation run\n" >&2
+    exit 2
+fi
+if ((layout_only)) && [[ -z "$input" || -n "$template" || ${#edits[@]} -ne 0 ]]; then
+    printf '%s\n' '--layout-only requires a saved graph and accepts no edits or bindings' >&2
+    exit 2
+fi
 if ((schema)); then
     input=-
-elif [[ -n "$template" && -z "$input" && "$template" =~ ^(coin|wfc2|shape-box|gravity-cube|texture-noise)$ ]]; then
+elif [[ -n "$template" && -z "$input" && "$template" =~ ^(coin|wfc|wfc2|shape-box|gravity-cube|texture-frame|texture-noise)$ ]]; then
     input="template:$template"
 elif [[ -z "$template" && -f "$input" ]]; then
     input=$(realpath -- "$input")
@@ -102,7 +115,7 @@ if ! flock -n "$output_lock"; then
     exit 2
 fi
 module=models
-if [[ "$template" == texture-noise ]]; then
+if [[ "$template" == texture-* ]]; then
     module=textures
 elif [[ "$input" != - && -f "$input" ]]; then
     # The saved root's content tag names its module, as in textures.TextureGraph.
@@ -127,34 +140,81 @@ launch="--$module-nodegraph-tool"
 build_name="nodegraph_${module}_v2"
 binary="$repo/bin/$build_name/$build_name.bin"
 exec {build_lock}>tst/nodegraph/build.lock
-if [[ "$build" == yes || ( "$build" == auto && ! -x "$binary" ) ]]; then
-    flock -x "$build_lock"
-    if [[ "$build" == yes || ( "$build" == auto && ! -x "$binary" ) ]]; then
-        if ! bash bsh/build.sh zoxel --module "$module" --headless --logs --release --out "$build_name" >"$output/build.log" 2>&1; then
-            tail -30 "$output/build.log" >&2
-            exit 1
-        fi
-    fi
-fi
-flock -s "$build_lock"
-if [[ ! -x "$binary" ]]; then
-    printf 'The isolated content binary is missing. Run without --nobuild.\n' >&2
-    exit 2
-fi
 request=$(mktemp /tmp/zox-nodegraph.XXXXXXXX)
 trap 'unlink "$request"' EXIT
 printf '%s\n' "$input" "$output" "$seed" "$seeds" "$depth" "$snapshots" "$views" "$frames" >"$request"
 if ((${#edits[@]})); then printf '%s\n' "${edits[@]}" >>"$request"; fi
 cp -- "$request" "$output/settings.txt"
-wc -c < "$binary" > "$output/binary-bytes.txt"
-if (cd "$(dirname "$binary")" && "./${binary##*/}" "$launch" "$request" --nosaves) >"$output/generation.log" 2>&1; then
-    printf 'Nodegraph output: %s\n' "$output"
-    if ((schema)); then
-        cat "$output/schema.json"
-    elif ((metrics)) && [[ "$template" != shape-box ]]; then
-        cat "$output/metrics.jsonl"
+generation_ms=0
+if ((!layout_only)); then
+    if [[ "$build" == yes || ( "$build" == auto && ! -x "$binary" ) ]]; then
+        flock -x "$build_lock"
+        if [[ "$build" == yes || ( "$build" == auto && ! -x "$binary" ) ]]; then
+            if ! bash bsh/build.sh zoxel --module "$module" --headless --logs --release --out "$build_name" >"$output/build.log" 2>&1; then
+                tail -30 "$output/build.log" >&2
+                exit 1
+            fi
+        fi
     fi
-else
-    tail -30 "$output/generation.log" >&2
-    exit 1
+    flock -s "$build_lock"
+    if [[ ! -x "$binary" ]]; then
+        printf 'The isolated content binary is missing. Run without --nobuild.\n' >&2
+        exit 2
+    fi
+    wc -c < "$binary" > "$output/binary-bytes.txt"
+    generation_start=${EPOCHREALTIME/./}
+    if (cd "$(dirname "$binary")" && "./${binary##*/}" "$launch" "$request" --nosaves) >"$output/generation.log" 2>&1; then
+        printf 'Nodegraph output: %s\n' "$output"
+        if ((schema)); then
+            cat "$output/schema.json"
+        elif ((metrics)) && [[ "$template" != shape-box ]]; then
+            cat "$output/metrics.jsonl"
+        fi
+    else
+        tail -30 "$output/generation.log" >&2
+        exit 1
+    fi
+    generation_ms=$(( (${EPOCHREALTIME/./} - generation_start) / 1000 ))
+fi
+
+if ((preview)); then
+    preview_dir=$(mktemp -d /tmp/zox-graph-preview.XXXXXXXX)
+    trap 'unlink "$request"; [[ ! -f "$preview_dir/settings" ]] || unlink "$preview_dir/settings"; [[ ! -f "$preview_dir/graph.png" ]] || unlink "$preview_dir/graph.png"; rmdir "$preview_dir"' EXIT
+    {
+        if ((layout_only)); then printf '%s\n' "$input"; else printf '%s\n' "$output/resolved.graph"; fi
+        tail -n +2 "$request"
+    } >"$preview_dir/settings"
+    editor_bin="$repo/tst/bin/tst_nodegraph_preview_opengl/tst_nodegraph_preview_opengl.bin"
+    flock -x "$build_lock"
+    if [[ "$build" == yes || ( "$build" == auto && ! -x "$editor_bin" ) ]]; then
+        if ! zox_extra_dflags=-Dzox_tests bash bsh/build.sh --module editor --opengl --debug --logs \
+            --out tst/bin/tst_nodegraph_preview_opengl >"$output/preview-build.log" 2>&1; then
+            tail -30 "$output/preview-build.log" >&2
+            exit 1
+        fi
+    fi
+    flock -s "$build_lock"
+    if [[ ! -x "$editor_bin" ]]; then
+        printf 'The isolated Editor binary is missing. Run without --nobuild.\n' >&2
+        exit 2
+    fi
+    egl_device=0
+    capture_environment=()
+    if ((layout_only)); then capture_environment+=(zox_nodegraph_layout_only=1); fi
+    if [[ "$(uname -m)" == aarch64 ]]; then egl_device=2; fi
+    preview_start=${EPOCHREALTIME/./}
+    if ! (cd "$(dirname "$editor_bin")" &&
+        SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=offscreen SDL_HINT_EGL_DEVICE="${zox_tst_egl_device:-$egl_device}" \
+        __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json \
+        LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe EGL_PLATFORM=surfaceless \
+        zox_nodegraph_capture_request="$preview_dir/settings" zox_nodegraph_capture_path="$preview_dir/graph.png" \
+        env "${capture_environment[@]}" timeout -k 5 150 "./${editor_bin##*/}" --tst nodegraph_capture --background --gles --nosaves
+    ) >"$output/preview.log" 2>&1; then
+        tail -30 "$output/preview.log" >&2
+        exit 1
+    fi
+    mv -- "$preview_dir/graph.png" "$output/nodegraph.png"
+    printf 'generation_ms\tpreview_ms\n%d\t%d\n' "$generation_ms" \
+        "$(( (${EPOCHREALTIME/./} - preview_start) / 1000 ))" > "$output/preview-timing.tsv"
+    printf 'Nodegraph preview: %s/nodegraph.png\n' "$output"
 fi

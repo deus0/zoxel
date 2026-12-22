@@ -238,6 +238,7 @@ void zox_tst_editor_setup(void) {
 #include "hierarchy_prefabs.c"
 #include "inspector_tooltip.c"
 #include "nodegraph_view.c"
+#include "nodegraph_capture.c"
 #include "title_icon.c"
 
 void zox_tsts_editor() {
@@ -255,8 +256,13 @@ void zox_tsts_editor() {
     zox_tst_add("files_move", zox_tst_files_move_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("hierarchy_prefabs", zox_tst_hierarchy_prefabs_ready, zox_tst_hierarchy_search_check, 20);
     zox_tst_add("inspector_tooltip", zox_tst_inspector_tooltip_ready, zox_tst_ui_fixture_check, 15);
+    zox_tst_add("nodegraph_capture", nodegraph_capture_ready, NULL, 120);
+    zox_tst_set_tool("nodegraph_capture");
+    zox_tst_set_app("nodegraph_capture");
     zox_tst_add("nodegraph_view", zox_tst_nodegraph_view_ready, zox_tst_nodegraph_view_check, 30);
     zox_tst_add("nodegraph_layout", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_layout_check, 20);
+    zox_tst_add("nodegraph_format", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_format_check, 20);
+    zox_tst_add("nodegraph_pins", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_pins_check, 20);
     zox_tst_add("nodegraph_edit", zox_tst_nodegraph_edit_ready, zox_tst_nodegraph_edit_check, 40);
     zox_tst_add("nodegraph_values", zox_tst_nodegraph_values_ready, zox_tst_nodegraph_values_check, 40);
     zox_tst_add("nodegraph_save", zox_tst_nodegraph_save_ready, zox_tst_nodegraph_save_check, 30);

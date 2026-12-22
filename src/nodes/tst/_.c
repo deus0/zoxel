@@ -157,6 +157,7 @@ void zox_tst_node_graphs_check(ecs* world) {
 #include "variables.c"
 #include "immutable.c"
 #include "repeat.c"
+#include "save_many.c"
 
 void zox_tsts_nodes(ecs* world) {
     zox_on_add(zox_tst_nodes_on_begin, [none] nodes.NodeRun, [none] core.Begin);
@@ -183,6 +184,7 @@ void zox_tsts_nodes(ecs* world) {
     zox_tst_add("node_remove", zox_tst_node_prefabs_ready, zox_tst_node_remove_check, 30);
     zox_tst_set_setup("node_remove", NULL, 1);
     zox_tst_add("node_save", zox_tst_node_prefabs_ready, zox_tst_node_save_check, 30);
+    zox_tst_add("node_save_many", zox_tst_node_prefabs_ready, node_save_many_check, 30);
     zox_tst_set_setup("node_save", NULL, 1);
     zox_tst_add("node_graph_starts", zox_tst_node_graph_starts_ready, zox_tst_node_graph_starts_check, 30);
     zox_tst_set_setup("node_graph_starts", NULL, 1);

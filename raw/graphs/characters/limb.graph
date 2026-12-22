@@ -1,0 +1,60 @@
+entity 0
+name limb
+add nodes.NodeGraph
+add models.ModelGraph
+is prefab_nodegraph
+link nodes.NodeLink 2
+entity 1
+parent 0
+name size
+set core.Byte3Value 000000
+add nodes.NodeVariable
+entity 2
+parent 0
+name colors
+add nodes.Node
+add models.ModelColorsNode
+is prefab_node_model
+set colorz.Color ae795eff
+set models.NodeColors 01
+link nodes.NodeLink 3
+entity 3
+parent 2
+name fill
+add nodes.Node
+add models.ModelFillNode
+is prefab_node_model
+add shapes3.Shape3
+set shapes3.Shape3Position 101210
+set shapes3.Shape3Size 0a140a
+set models.NodeVoxel 01
+link nodes.NodeLink 5
+entity 4
+parent 3
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 3
+entity 5
+parent 3
+name fill
+add nodes.Node
+add models.ModelFillNode
+is prefab_node_model
+add shapes3.Shape3
+set shapes3.Shape3Position 100910
+set shapes3.Shape3Size 080f08
+set models.NodeVoxel 01
+link nodes.NodeLink 7
+entity 6
+parent 5
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 5
+entity 7
+parent 5
+name end
+add nodes.Node
+add models.ModelEndNode
+is prefab_node_model

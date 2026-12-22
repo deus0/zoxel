@@ -1,0 +1,260 @@
+entity 0
+name texture_frame
+add nodes.NodeGraph
+add nodes.NodeGraphStacked
+add textures.TextureGraph
+is prefab_nodegraph
+link nodes.NodeLink 10
+entity 1
+parent 0
+name target
+add nodes.NodeVariable
+entity 2
+parent 0
+name fill
+set core.ColorValue 273849ff
+add nodes.NodeVariable
+entity 3
+parent 0
+name outline
+set core.ColorValue 0c141dff
+add nodes.NodeVariable
+entity 4
+parent 0
+name accent
+set core.ColorValue 5f91a0ff
+add nodes.NodeVariable
+entity 5
+parent 0
+name thickness
+set core.ByteValue 03
+add nodes.NodeVariable
+entity 6
+parent 0
+name corner
+set core.ByteValue 06
+add nodes.NodeVariable
+entity 7
+parent 0
+name corner_outer
+set core.ByteValue 07
+add nodes.NodeVariable
+entity 8
+parent 0
+name rule
+set core.ByteValue 03
+add nodes.NodeVariable
+entity 9
+parent 0
+name rule_width
+set core.ByteValue 00
+add nodes.NodeVariable
+entity 10
+parent 0
+add nodes.Node
+add textures.FillNode
+is prefab_node
+link nodes.NodeLink 14
+entity 11
+parent 10
+name Texture
+add nodes.NodeInput
+add textures.PinTexture
+link nodes.VariableLink 1
+entity 12
+parent 10
+name Texture
+add nodes.NodeOutput
+add textures.PinTexture
+link nodes.InPlaceLink 11
+entity 13
+parent 10
+name Color
+set core.ColorValue 00000000
+add nodes.NodeInput
+add nodes.PinColor
+entity 14
+parent 10
+add nodes.Node
+add textures.FillShape2Node
+is prefab_node
+link nodes.NodeLink 19
+entity 15
+parent 14
+name Texture
+add nodes.NodeInput
+add textures.PinTexture
+link nodes.VariableLink 12
+entity 16
+parent 14
+name Texture
+add nodes.NodeOutput
+add textures.PinTexture
+link nodes.InPlaceLink 15
+entity 17
+parent 14
+name Color
+add nodes.NodeInput
+add nodes.PinColor
+link nodes.VariableLink 4
+entity 18
+parent 14
+name Corner
+add nodes.NodeInput
+add textures.PinCorner
+link nodes.VariableLink 6
+entity 19
+parent 14
+add nodes.Node
+add textures.FillShape2Node
+is prefab_node
+link nodes.NodeLink 24
+entity 20
+parent 19
+name Texture
+add nodes.NodeInput
+add textures.PinTexture
+link nodes.VariableLink 16
+entity 21
+parent 19
+name Texture
+add nodes.NodeOutput
+add textures.PinTexture
+link nodes.InPlaceLink 20
+entity 22
+parent 19
+name Color
+add nodes.NodeInput
+add nodes.PinColor
+link nodes.VariableLink 3
+entity 23
+parent 19
+name Corner
+add nodes.NodeInput
+add textures.PinCorner
+link nodes.VariableLink 7
+entity 24
+parent 19
+add nodes.Node
+add textures.FillShape2Node
+is prefab_node
+link nodes.NodeLink 31
+entity 25
+parent 24
+name Texture
+add nodes.NodeInput
+add textures.PinTexture
+link nodes.VariableLink 21
+entity 26
+parent 24
+name Texture
+add nodes.NodeOutput
+add textures.PinTexture
+link nodes.InPlaceLink 25
+entity 27
+parent 24
+name Color
+add nodes.NodeInput
+add nodes.PinColor
+link nodes.VariableLink 2
+entity 28
+parent 24
+name Corner
+add nodes.NodeInput
+add textures.PinCorner
+link nodes.VariableLink 6
+entity 29
+parent 24
+name Inset
+add nodes.NodeInput
+add textures.PinInset
+link nodes.VariableLink 5
+entity 30
+parent 24
+name Gradient
+set core.FloatValue 8fc2f53d
+add nodes.NodeInput
+add textures.PinGradient
+entity 31
+parent 24
+add nodes.Node
+add textures.BevelNode
+is prefab_node
+link nodes.NodeLink 36
+entity 32
+parent 31
+name Texture
+add nodes.NodeInput
+add textures.PinTexture
+link nodes.VariableLink 26
+entity 33
+parent 31
+name Texture
+add nodes.NodeOutput
+add textures.PinTexture
+link nodes.InPlaceLink 32
+entity 34
+parent 31
+name Corner
+add nodes.NodeInput
+add textures.PinCorner
+link nodes.VariableLink 6
+entity 35
+parent 31
+name Inset
+add nodes.NodeInput
+add textures.PinInset
+link nodes.VariableLink 5
+entity 36
+parent 31
+add nodes.Node
+add textures.FillShape2Node
+is prefab_node
+link nodes.NodeLink 43
+entity 37
+parent 36
+name Texture
+add nodes.NodeInput
+add textures.PinTexture
+link nodes.VariableLink 33
+entity 38
+parent 36
+name Texture
+add nodes.NodeOutput
+add textures.PinTexture
+link nodes.InPlaceLink 37
+entity 39
+parent 36
+name Color
+add nodes.NodeInput
+add nodes.PinColor
+link nodes.VariableLink 4
+entity 40
+parent 36
+name Corner
+add nodes.NodeInput
+add textures.PinCorner
+link nodes.VariableLink 6
+entity 41
+parent 36
+name Inset
+add nodes.NodeInput
+add textures.PinInset
+link nodes.VariableLink 8
+entity 42
+parent 36
+name Width
+add nodes.NodeInput
+add textures.PinWidth
+link nodes.VariableLink 9
+entity 43
+parent 36
+add nodes.Node
+add textures.TextureOutputNode
+is prefab_node
+entity 44
+parent 43
+name Texture
+add nodes.NodeInput
+add textures.PinTexture
+link nodes.VariableLink 38

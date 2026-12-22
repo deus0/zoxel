@@ -8,13 +8,14 @@ zox_tag(InspectorUI);
 zox_tag(NodegraphUI);       // the nodegraph window (ins/nodegraph.c)
 zox_tag(NodegraphView);     // its pan view: a right click there its menu (eve/_.c)
 zox_tag(NodegraphSourceLink);   // the pin or variable it's wiring from, until an input is clicked
-zox_tag(NodegraphPreviewLink);  // its graph's preview (node_preview_spawn): each node's step drawn above it
+zox_tag(NodegraphPreviewLink);
 zox_tag(NodegraphSelectedLink); // the node clicked last: its step drawn bigger
 zoxc_lint(NodegraphPreviewSeed);    // its preview's seed (the menu's "next seed")
 zox_tag(NodegraphStepsHidden);  // its steps' icons folded away (the menu's "hide steps")
 zox_tag(NodegraphValueField);   // a variable's value typed in, set on Enter (its Target the variable)
-zox_tag(NodegraphStepIcon);     // a node's step in its preview, over its panel
-zoxc_int2(NodegraphPlace);      // a created node's place in its view (zoom 1): where it was made, until it's wired in
+zox_tag(NodegraphStepIcon);
+zox_tag(NodegraphCard);
+zox_tag(NodegraphCapture);
 zoxc_byte(NodegraphMenuKind);
 zoxc_byte(NodegraphRedraw);     // a redraw pending (written in place): requests in one frame draw it once   // a create menu item: 0 a variable, else a registered node kind (add_node_kind) + 1
 zox_tag(InspectorLabel);
@@ -46,7 +47,8 @@ void zox_components_editor(ecs* world) {
     zoxd_tag(NodegraphStepsHidden);
     zoxd_tag(NodegraphValueField);
     zoxd_tag(NodegraphStepIcon);
-    zoxd_int2(NodegraphPlace);
+    zoxd_tag(NodegraphCard);
+    zoxd_tag(NodegraphCapture);
     zoxd_byte(NodegraphMenuKind);
     zoxd_byte(NodegraphRedraw);
     zoxd_tag(HierarchyUI);

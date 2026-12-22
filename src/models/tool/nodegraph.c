@@ -228,6 +228,13 @@ static entity nodegraph_tool_open(ecs* world, const char* input, byte depth) {
     if (!strcmp(input, "template:coin")) {
         return spawn_model_nodegraph_coin(world, 0, (color) { 230, 189, 96, 255 });
     }
+    if (!strcmp(input, "template:wfc")) {
+        const entity source = zox_new();
+        zox_setv(source, ChunkSize, int3_single(octree_size(depth)));
+        const entity graph = spawn_model_nodegraph_wfc(world, 0, source, 0, float3_one, float3_one, float3_zero);
+        zox_delete(source);
+        return graph;
+    }
     if (!strcmp(input, "template:wfc2")) {
         const entity graph = spawn_model_nodegraph_wfc2(world, 0, "wfc2", 0, 0, wfc2_shaped,
             wfc_rule_target_volume | wfc_rule_features | wfc_rule_air_border | wfc_rule_one_piece,
@@ -249,9 +256,9 @@ static byte model_tool_ready(ecs* world, entity model) {
     return !zox_has(model, Generating);
 }
 
-static entity model_tool_start(ecs* world, NodegraphToolRun* run) {
+entity model_tool_start(ecs* world, NodegraphToolRun* run) {
     const entity model = zox_ins(world, prefab_vox_data);
-    zox_set(model, ModelRunReport, { .stage_folder = run->snapshots ? run->output : NULL });
+    zox_set(model, ModelRunReport, { .stage_folder = run->snapshots && run->output[0] ? run->output : NULL });
     zox_setv(model, NodeDepth, run->depth);
     zox_setv(model, ChunkSize, int3_single(octree_size(run->depth)));
     zox_setv(model, Seed, run->seed + run->index);
@@ -285,7 +292,7 @@ void nodegraph_tool_system(iter* it) {
             nodegraph_tool_finish(run, "expected a model graph with a start node");
             goto end;
         }
-        if (!nodegraph_tool_edits(world, run, nodegraph_tool_set, nodegraph_tool_bind)) {
+        if (!nodegraph_tool_edits(world, run, nodegraph_tool_set, model_tool_bind)) {
             nodegraph_tool_finish(run, "could not apply requested graph edits");
             goto end;
         }

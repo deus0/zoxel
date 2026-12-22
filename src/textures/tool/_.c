@@ -2,7 +2,7 @@
 zox_tag(TextureNodegraphTool);
 static NodegraphToolRun texture_tool;
 
-static entity texture_tool_start(ecs* world, NodegraphToolRun* run) {
+entity texture_tool_start(ecs* world, NodegraphToolRun* run) {
     const int2 size = int2_single(1 << run->depth);
     const entity texture = spawn_texture(world, prefab_texture, size);
     zox_setv(texture, Seed, run->seed + run->index);
@@ -53,7 +53,7 @@ static byte texture_tool_set(ecs* world, entity graph, char* edit) {
     return nodegraph_tool_set_property(world, graph, edit, properties, sizeof(properties) / sizeof(*properties), NULL);
 }
 
-static byte texture_tool_bind(ecs* world, entity graph, char* binding) {
+byte texture_tool_bind(ecs* world, entity graph, char* binding) {
     char* path = strchr(binding, '=');
     if (!path) {
         return 0;
@@ -75,7 +75,7 @@ void texture_nodegraph_tool_system(iter* it) {
     NodegraphToolRun* run = &texture_tool;
     if (!run->graph) {
         run->graph = !strcmp(run->input, "template:texture-noise") ? texture_graph_noise :
-            load_nodegraph(world, 0, run->input);
+            !strcmp(run->input, "template:texture-frame") ? texture_graph_frame : load_nodegraph(world, 0, run->input);
         if (!zox_valid(run->graph) || !zox_has(run->graph, TextureGraph) ||
             !zox_has(run->graph, NodeGraphStacked) || !zox_get_link(world, run->graph, NodeLink)) {
             nodegraph_tool_finish(run, "expected a texture stack graph with a start node");

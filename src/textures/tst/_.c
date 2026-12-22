@@ -83,7 +83,20 @@ void zox_tst_texture_outline_check(ecs* world) {
 #include "snapshots.c"
 #include "noise.c"
 
+static void zox_tst_texture_large_frame_check(ecs* world) {
+    const int2 size = { 700, 620 };
+    const entity target = spawn_texture(world, prefab_texture, size);
+    zox_setv(target, FillColor, ((color) { 25, 40, 66, 245 }));
+    TextureData* data = zox_getm(target, TextureData);
+    texture_stack_run(world, target, texture_graph_frame, data, size);
+    const color center = data->value[size.x / 2 + (size.y / 2) * size.x];
+    zox_tst_check(center.a == 245 && center.r > 0 && center.g > 0 && center.b > 0,
+        "large frame has an unfilled center");
+    zox_delete(target);
+}
+
 void zox_tsts_textures() {
+    zox_tst_add("texture_large_frame", zox_tst_textures_ready, zox_tst_texture_large_frame_check, 30);
     zox_tst_add("texture_noise", zox_tst_textures_ready, zox_tst_texture_noise_check, 30);
     zox_tst_add("texture_noise_graph", zox_tst_textures_ready, zox_tst_texture_noise_graph_check, 30);
     zox_tst_add("texture_outline", zox_tst_textures_ready, zox_tst_texture_outline_check, 30);

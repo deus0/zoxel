@@ -1,0 +1,659 @@
+entity 0
+name gravity cube
+add nodes.NodeGraph
+add models.ModelGraph
+is prefab_nodegraph
+link nodes.NodeLink 2
+entity 1
+parent 0
+name size
+set core.Byte3Value 000000
+add nodes.NodeVariable
+entity 2
+parent 0
+name size
+add nodes.Node
+add models.ModelSizeNode
+set models.ModelRatio 0000803f0000803f0000803f0000803f0000803f0000803f
+is prefab_node_model
+link nodes.NodeLink 3
+entity 3
+parent 2
+name colors
+add nodes.Node
+add models.ModelColorsNode
+set models.NodeColors 02
+set models.ColorHSV 000000000000b4430000a0400000b041000040410000c041
+is prefab_node_model
+link nodes.NodeLink 4
+entity 4
+parent 3
+name colors
+add nodes.Node
+add models.ModelColorsNode
+set models.NodeColors 02
+set models.ColorHSV 000000000000b4430000aa420000c8420000b0420000c842
+is prefab_node_model
+link nodes.NodeLink 5
+entity 5
+parent 4
+name colors
+add nodes.Node
+add models.ModelColorsNode
+set models.NodeColors 01
+set models.ColorHSV 000000000000b443000070420000be420000be420000c842
+is prefab_node_model
+link nodes.NodeLink 6
+entity 6
+parent 5
+name colors
+add nodes.Node
+add models.ModelColorsNode
+set models.NodeColors 01
+set models.ColorHSV 000000000000b443000000000000c8410000c8420000c842
+is prefab_node_model
+link nodes.NodeLink 7
+entity 7
+parent 6
+name colors
+add nodes.Node
+add models.ModelColorsNode
+set models.NodeColors 01
+set models.ColorHSV 000000000000b4430000c84100005c420000c8420000c842
+is prefab_node_model
+link nodes.NodeLink 8
+entity 8
+parent 7
+name box
+set shapes3.Shape3Position 000000
+set shapes3.Shape3Size 202020
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 01
+is prefab_node_model
+link nodes.NodeLink 10
+entity 9
+parent 8
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 8
+entity 10
+parent 8
+name box
+set shapes3.Shape3Position 0a0000
+set shapes3.Shape3Size 012020
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 02
+is prefab_node_model
+link nodes.NodeLink 12
+entity 11
+parent 10
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 10
+entity 12
+parent 10
+name box
+set shapes3.Shape3Position 150000
+set shapes3.Shape3Size 012020
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 02
+is prefab_node_model
+link nodes.NodeLink 14
+entity 13
+parent 12
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 12
+entity 14
+parent 12
+name box
+set shapes3.Shape3Position 000a00
+set shapes3.Shape3Size 200120
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 02
+is prefab_node_model
+link nodes.NodeLink 16
+entity 15
+parent 14
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 14
+entity 16
+parent 14
+name box
+set shapes3.Shape3Position 001500
+set shapes3.Shape3Size 200120
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 02
+is prefab_node_model
+link nodes.NodeLink 18
+entity 17
+parent 16
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 16
+entity 18
+parent 16
+name box
+set shapes3.Shape3Position 00000a
+set shapes3.Shape3Size 202001
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 02
+is prefab_node_model
+link nodes.NodeLink 20
+entity 19
+parent 18
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 18
+entity 20
+parent 18
+name box
+set shapes3.Shape3Position 000015
+set shapes3.Shape3Size 202001
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 02
+is prefab_node_model
+link nodes.NodeLink 22
+entity 21
+parent 20
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 20
+entity 22
+parent 20
+name box
+set shapes3.Shape3Position 000000
+set shapes3.Shape3Size 200202
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 24
+entity 23
+parent 22
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 22
+entity 24
+parent 22
+name box
+set shapes3.Shape3Position 001e00
+set shapes3.Shape3Size 200202
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 26
+entity 25
+parent 24
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 24
+entity 26
+parent 24
+name box
+set shapes3.Shape3Position 00001e
+set shapes3.Shape3Size 200202
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 28
+entity 27
+parent 26
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 26
+entity 28
+parent 26
+name box
+set shapes3.Shape3Position 001e1e
+set shapes3.Shape3Size 200202
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 30
+entity 29
+parent 28
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 28
+entity 30
+parent 28
+name box
+set shapes3.Shape3Position 000000
+set shapes3.Shape3Size 022002
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 32
+entity 31
+parent 30
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 30
+entity 32
+parent 30
+name box
+set shapes3.Shape3Position 1e0000
+set shapes3.Shape3Size 022002
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 34
+entity 33
+parent 32
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 32
+entity 34
+parent 32
+name box
+set shapes3.Shape3Position 00001e
+set shapes3.Shape3Size 022002
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 36
+entity 35
+parent 34
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 34
+entity 36
+parent 34
+name box
+set shapes3.Shape3Position 1e001e
+set shapes3.Shape3Size 022002
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 38
+entity 37
+parent 36
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 36
+entity 38
+parent 36
+name box
+set shapes3.Shape3Position 000000
+set shapes3.Shape3Size 020220
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 40
+entity 39
+parent 38
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 38
+entity 40
+parent 38
+name box
+set shapes3.Shape3Position 1e0000
+set shapes3.Shape3Size 020220
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 42
+entity 41
+parent 40
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 40
+entity 42
+parent 40
+name box
+set shapes3.Shape3Position 001e00
+set shapes3.Shape3Size 020220
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 44
+entity 43
+parent 42
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 42
+entity 44
+parent 42
+name box
+set shapes3.Shape3Position 1e1e00
+set shapes3.Shape3Size 020220
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 46
+entity 45
+parent 44
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 44
+entity 46
+parent 44
+name fill
+set shapes3.Shape3Position 101010
+set shapes3.Shape3Size 141414
+add shapes3.Shape3
+add nodes.Node
+add models.ModelFillNode
+set models.NodeVoxel 05
+is prefab_node_model
+link nodes.NodeLink 48
+entity 47
+parent 46
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 46
+entity 48
+parent 46
+name box
+set shapes3.Shape3Position 000808
+set shapes3.Shape3Size 021010
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 50
+entity 49
+parent 48
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 48
+entity 50
+parent 48
+name box
+set shapes3.Shape3Position 000a0a
+set shapes3.Shape3Size 080c0c
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 00
+is prefab_node_model
+link nodes.NodeLink 52
+entity 51
+parent 50
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 50
+entity 52
+parent 50
+name box
+set shapes3.Shape3Position 1e0808
+set shapes3.Shape3Size 021010
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 54
+entity 53
+parent 52
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 52
+entity 54
+parent 52
+name box
+set shapes3.Shape3Position 180a0a
+set shapes3.Shape3Size 080c0c
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 00
+is prefab_node_model
+link nodes.NodeLink 56
+entity 55
+parent 54
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 54
+entity 56
+parent 54
+name box
+set shapes3.Shape3Position 080008
+set shapes3.Shape3Size 100210
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 58
+entity 57
+parent 56
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 56
+entity 58
+parent 56
+name box
+set shapes3.Shape3Position 0a000a
+set shapes3.Shape3Size 0c080c
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 00
+is prefab_node_model
+link nodes.NodeLink 60
+entity 59
+parent 58
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 58
+entity 60
+parent 58
+name box
+set shapes3.Shape3Position 081e08
+set shapes3.Shape3Size 100210
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 62
+entity 61
+parent 60
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 60
+entity 62
+parent 60
+name box
+set shapes3.Shape3Position 0a180a
+set shapes3.Shape3Size 0c080c
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 00
+is prefab_node_model
+link nodes.NodeLink 64
+entity 63
+parent 62
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 62
+entity 64
+parent 62
+name box
+set shapes3.Shape3Position 080800
+set shapes3.Shape3Size 101002
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 66
+entity 65
+parent 64
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 64
+entity 66
+parent 64
+name box
+set shapes3.Shape3Position 0a0a00
+set shapes3.Shape3Size 0c0c08
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 00
+is prefab_node_model
+link nodes.NodeLink 68
+entity 67
+parent 66
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 66
+entity 68
+parent 66
+name box
+set shapes3.Shape3Position 08081e
+set shapes3.Shape3Size 101002
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 70
+entity 69
+parent 68
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 68
+entity 70
+parent 68
+name box
+set shapes3.Shape3Position 0a0a18
+set shapes3.Shape3Size 0c0c08
+add shapes3.Shape3
+add nodes.Node
+add models.ModelBoxNode
+set models.NodeVoxel 00
+is prefab_node_model
+link nodes.NodeLink 72
+entity 71
+parent 70
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 70
+entity 72
+parent 70
+name traces
+set core.Count 18
+add nodes.Node
+add models.ModelTracesNode
+set models.NodeVoxel 04
+is prefab_node_model
+link nodes.NodeLink 73
+entity 73
+parent 72
+name speckle
+set core.Count 08
+set shapes3.Shape3Position 000000
+set shapes3.Shape3Size 202020
+add shapes3.Shape3
+add nodes.Node
+set chunks.NodeDepth 00
+add models.ModelSpeckleNode
+set models.NodeVoxel 03
+is prefab_node_model
+link nodes.NodeLink 75
+entity 74
+parent 73
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 73
+entity 75
+parent 73
+name leds
+set core.Count 04
+add nodes.Node
+add models.ModelLedsNode
+set models.NodeVoxel 07
+is prefab_node_model
+link nodes.NodeLink 76
+entity 76
+parent 75
+name rune
+add nodes.Node
+add models.ModelRuneNode
+set models.NodeVoxel 06
+is prefab_node_model
+link nodes.NodeLink 77
+entity 77
+parent 76
+name end
+add nodes.Node
+add models.ModelEndNode
+is prefab_node_model

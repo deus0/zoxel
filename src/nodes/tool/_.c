@@ -51,12 +51,10 @@ void nodegraph_tool_finish(NodegraphToolRun* run, const char* error) {
     engine_end();
 }
 
-void nodegraph_tool_launch(ecs* world, NodegraphToolRun* run, entity tag, const char* request) {
-    zox_module_loop_requested = 1;
+byte nodegraph_tool_read_request(NodegraphToolRun* run, const char* request) {
     FILE* file = request ? fopen(request, "r") : NULL;
     if (!file) {
-        nodegraph_tool_finish(run, "cannot open tool request");
-        return;
+        return 0;
     }
     uint64_t seed, seeds, depth, snapshots, views, frames;
     const byte valid = nodegraph_tool_line(file, run->input, sizeof(run->input)) &&
@@ -68,8 +66,7 @@ void nodegraph_tool_launch(ecs* world, NodegraphToolRun* run, entity tag, const 
         nodegraph_tool_number(file, UINT8_MAX, &frames) && frames;
     fclose(file);
     if (!valid) {
-        nodegraph_tool_finish(run, "invalid request paths, seed range or depth");
-        return;
+        return 0;
     }
     snprintf(run->request, sizeof(run->request), "%s", request);
     run->seed = seed;
@@ -79,6 +76,15 @@ void nodegraph_tool_launch(ecs* world, NodegraphToolRun* run, entity tag, const 
     run->snapshots = snapshots;
     run->views = views;
     run->startup_ms = zox_module_start_ms ? get_time_ms() - zox_module_start_ms : 0;
+    return 1;
+}
+
+void nodegraph_tool_launch(ecs* world, NodegraphToolRun* run, entity tag, const char* request) {
+    zox_module_loop_requested = 1;
+    if (!nodegraph_tool_read_request(run, request)) {
+        nodegraph_tool_finish(run, "invalid request paths, seed range or depth");
+        return;
+    }
     const entity task = zox_new();
     zox_add_id(task, tag);
 }

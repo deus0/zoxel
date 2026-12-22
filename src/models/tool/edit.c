@@ -50,6 +50,49 @@ static int nodegraph_tool_properties(NodegraphProperty* properties) {
     return sizeof(supported) / sizeof(*supported);
 }
 
+typedef void (*model_nodegraph_property_row)(const char*, void*);
+
+// These are component-backed model settings. Reporting them for the graph UI
+// leaves serialized components and the stack's input bindings as they are.
+void model_nodegraph_property_rows(ecs* world, entity node, model_nodegraph_property_row emit, void* context) {
+    NodegraphProperty fields[nodegraph_tool_property_max];
+    const int count = nodegraph_tool_properties(fields);
+    char label[160];
+    for (int i = 0; i < count; i++) {
+        const NodegraphProperty field = fields[i];
+        const void* data = zox_get_id(node, field.component);
+        if (!data) {
+            continue;
+        }
+        switch (field.type) {
+            case tool_byte: snprintf(label, sizeof(label), "%s: %u", field.name, *(const byte*) data); break;
+            case tool_ushort: snprintf(label, sizeof(label), "%s: %u", field.name, *(const ushort*) data); break;
+            case tool_int: snprintf(label, sizeof(label), "%s: %d", field.name, *(const int*) data); break;
+            case tool_float: snprintf(label, sizeof(label), "%s: %.9g", field.name, *(const float*) data); break;
+            case tool_byte3: {
+                const byte3 v = *(const byte3*) data;
+                snprintf(label, sizeof(label), "%s: %u %u %u", field.name, v.x, v.y, v.z);
+                break;
+            }
+            case tool_color: {
+                const color v = *(const color*) data;
+                snprintf(label, sizeof(label), "%s: %u %u %u %u", field.name, v.r, v.g, v.b, v.a);
+                break;
+            }
+        }
+        emit(label, context);
+    }
+    const entity ranges[] = { zox_id(ModelRatio), zox_id(ColorHSV) };
+    for (size_t i = 0; i < sizeof(ranges) / sizeof(*ranges); i++) {
+        const float6* v = zox_get_id(node, ranges[i]);
+        if (v) {
+            snprintf(label, sizeof(label), "%s: %.5g..%.5g / %.5g..%.5g / %.5g..%.5g",
+                zox_get_name(ranges[i]), v->x, v->y, v->z, v->w, v->u, v->v);
+            emit(label, context);
+        }
+    }
+}
+
 static byte nodegraph_tool_set(ecs* world, entity graph, char* edit) {
     NodegraphProperty list[nodegraph_tool_property_max];
     const int count = nodegraph_tool_properties(list);
@@ -105,7 +148,7 @@ static entity nodegraph_tool_read_model(ecs* world, const char* path) {
     return asset;
 }
 
-static byte nodegraph_tool_bind(ecs* world, entity graph, char* binding) {
+byte model_tool_bind(ecs* world, entity graph, char* binding) {
     char* path = strchr(binding, '=');
     if (!path) return 0;
     *path++ = 0;

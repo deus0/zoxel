@@ -5,7 +5,6 @@
 //  - a running process reads node_variable (its own value, else the graph's default) and writes
 //      node_variable_write (its own value): a graph is shared and never written while running
 #define node_variables_max 64
-#define nodegraph_snapshots_max 128
 
 entity spawn_nodegraph(ecs* world, entity parent, const char* name) {
     zox_instance(prefab_nodegraph);
@@ -323,12 +322,16 @@ entity (*node_graph_spawn_new)(ecs* world, const char* name) = 0;
 
 // the snapshot of node in preview, 0 if none (yet)
 entity find_node_snapshot(ecs* world, entity preview, entity node) {
-    entity snapshots[nodegraph_snapshots_max];
-    const uint count = zox_valid(preview) ?
-        zox_get_children_by_id(world, preview, snapshots, nodegraph_snapshots_max, zox_id(NodeSnapshot)) : 0;
-    for (uint i = 0; i < count; i++) {
-        if (zox_get_link(world, snapshots[i], SnapshotOfLink) == node) {
-            return snapshots[i];
+    if (zox_valid(preview)) {
+        iter children = zox_children(world, preview);
+        while (zox_children_next(children)) {
+            for (int i = 0; i < children.count; i++) {
+                const entity snapshot = children.entities[i];
+                if (zox_has(snapshot, NodeSnapshot) && zox_get_link(world, snapshot, SnapshotOfLink) == node) {
+                    zox_children_end(children);
+                    return snapshot;
+                }
+            }
         }
     }
     return 0;

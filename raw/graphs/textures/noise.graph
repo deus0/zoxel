@@ -1,0 +1,97 @@
+entity 0
+name texture_noise
+add nodes.NodeGraph
+add nodes.NodeGraphStacked
+add textures.TextureGraph
+is prefab_nodegraph
+link nodes.NodeLink 5
+entity 1
+parent 0
+name target
+add nodes.NodeVariable
+entity 2
+parent 0
+name fill
+set core.ColorValue ffffffff
+add nodes.NodeVariable
+entity 3
+parent 0
+name seed
+set core.IntValue 00000000
+add nodes.NodeVariable
+entity 4
+parent 0
+name edge
+set core.ByteValue 01
+add nodes.NodeVariable
+entity 5
+parent 0
+add nodes.Node
+add textures.FillNode
+is prefab_node
+link nodes.NodeLink 9
+entity 6
+parent 5
+name Texture
+add nodes.NodeInput
+add textures.PinTexture
+link nodes.VariableLink 1
+entity 7
+parent 5
+name Texture
+add nodes.NodeOutput
+add textures.PinTexture
+link nodes.InPlaceLink 6
+entity 8
+parent 5
+name Color
+add nodes.NodeInput
+add nodes.PinColor
+link nodes.VariableLink 2
+entity 9
+parent 5
+add nodes.Node
+add textures.VaryNode
+is prefab_node
+link nodes.NodeLink 15
+entity 10
+parent 9
+name Texture
+add nodes.NodeInput
+add textures.PinTexture
+link nodes.VariableLink 7
+entity 11
+parent 9
+name Texture
+add nodes.NodeOutput
+add textures.PinTexture
+link nodes.InPlaceLink 10
+entity 12
+parent 9
+name Amount
+set core.ByteValue 18
+add nodes.NodeInput
+add textures.PinAmount
+entity 13
+parent 9
+name Seed
+add nodes.NodeInput
+add nodes.PinSeed
+link nodes.VariableLink 3
+entity 14
+parent 9
+name Edge
+add nodes.NodeInput
+add textures.PinEdge
+link nodes.VariableLink 4
+entity 15
+parent 9
+add nodes.Node
+add textures.TextureOutputNode
+is prefab_node
+entity 16
+parent 15
+name Texture
+add nodes.NodeInput
+add textures.PinTexture
+link nodes.VariableLink 11

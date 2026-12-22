@@ -76,6 +76,7 @@ filename stem. Use `--output` to keep separate runs for comparison.
 bash bsh/tool.sh nodegraph --schema
 bash bsh/tool.sh nodegraph --template coin
 bash bsh/tool.sh nodegraph --template texture-noise --depth 6 --seed 42 --metrics
+bash bsh/tool.sh nodegraph --template texture-noise --seed 42 --preview
 bash bsh/tool.sh nodegraph --template gravity-cube --frames 4 --depth 4
 bash bsh/tool.sh nodegraph --input head.graph --depth 6 --seed 666 --seeds 2 \
     --snapshots --views --metrics --output tst/nodegraph/head-baseline
@@ -99,6 +100,51 @@ The final result uses `seed-N` and snapshots add `-step-NN` in execution order.
 Use `--no-snapshots` for final results only. Model runs with `--frames N` use one
 seed across all frames and add `-frame-NNN` in frame order, starting at zero.
 Multi-seed model runs write a comparison of the front previews in seed order.
+
+`--preview` writes `nodegraph.png` in the same output directory. An isolated
+Editor build opens the resolved graph offscreen and restores its asset
+bindings. The picture shows the first seed and frame in the editor's graph
+layout, including its step images and final result. The tool sizes the canvas
+for the graph at normal label size and hides the menu and window controls.
+Execution reads left to right within each band. Inputs sit on the left and the
+final result sits on the right. Ordinary exports run headlessly, and
+`--preview` includes step images even when `--no-snapshots` skips individual
+snapshot files.
+
+Each node panel starts with its title followed by execution and data sockets.
+Inputs are on the left and outputs on the right. Linked inputs show the source
+name. Unconnected scalars, vectors, and colors have a value field beside the
+pin label. Click the field, enter a value, and press Enter to refresh the
+preview. Click a variable or an output and then an input's label to wire it.
+Step snapshots sit below the pins and properties when available. The output
+node connects to the final result.
+
+Some model settings are stored directly on the node as components. Box
+dimensions, thickness, voxel indices, WFC options, size ratios, and seeded
+color ranges appear as read-only rows when present. The CLI's
+`--set node:...` option can edit the properties listed by `--schema`.
+
+See the [nodegraph file format](../io/nodes.md) for saved values, links, layout
+hints, and external bindings.
+
+Run `bash bsh/tests/nodegraph_preview.sh` to verify model, texture, and large
+graph captures. Use `--build` to refresh the binaries or `--nobuild` to reuse them.
+
+Run the reusable examples in [raw/graphs](../../raw/graphs) with:
+
+```bash
+bash bsh/tool.sh nodegraph_examples --seed 666
+```
+
+Find the exports in `out/graph-examples/seed-666/`. The runner generates the
+head and coin first, then binds their native voxel files to the WFC graphs.
+WFC2 also loads the checked-in Shape3 guide. The branching texture graph
+uses `--layout-only` to capture both branches and their shared variables.
+Executable texture and model stacks run a single chain.
+
+`timings.tsv` reports the elapsed generation and preview times separately,
+including each process's startup and file export. Preview timings exclude
+build time and include the editor replay, rendering, and PNG capture.
 
 `metrics.jsonl` records elapsed generation time before export. Model runs also
 record WFC attempts, fallbacks, failures and peak solver workspace. The process

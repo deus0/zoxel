@@ -7,9 +7,6 @@
  *  NOTE: Uses sorted transparency calls with depth testing for rendering
  *
 */
-// maps take up more - 12 * 12 = 144 pieces
-#define max_renders_count 2048 // 2048
-
 typedef struct {
     entity e;
     entity material;
@@ -25,8 +22,8 @@ typedef struct {
 } ui_render_data;
 
 typedef struct {
-    ui_render_data data[max_renders_count];
-    int count;
+    ui_render_data* data;
+    int count, capacity;
 } ui_render_queue;
 
 ui_render_queue zox_ui_render_queue[max_layers2D];
@@ -39,6 +36,15 @@ uint zox_tst_ui_render_passes = 0;
 static inline void clear_ui_layers() {
     for (int i = 0; i < max_layers2D; i++) {
         zox_ui_render_queue[i].count = 0;
+    }
+}
+
+static void dispose_ui_layers(ecs* world, void* context) {
+    (void) world;
+    (void) context;
+    for (int i = 0; i < max_layers2D; i++) {
+        free(zox_ui_render_queue[i].data);
+        zox_ui_render_queue[i] = (ui_render_queue) { 0 };
     }
 }
 
@@ -232,12 +238,6 @@ void element_render_system(iter* it) {
         }
 #endif
         ui_render_queue* queue = &zox_ui_render_queue[layer->value];
-        if (queue->count >= max_renders_count) {
-            zox_loge("UI Render Ov  er Max: [%i] >= [%i]",
-                queue->count,
-                max_renders_count);
-            continue;
-        }
         entity material = zox_get_link(world, e, MaterialLink);
         if (!material) {
             material = base_material;
@@ -245,6 +245,16 @@ void element_render_system(iter* it) {
         // entity material = zox_has(e, MaterialLink) ? zox_getv(e, MaterialLink) : base_material;
         if (!zox_valid(material)) {
             continue;
+        }
+        if (queue->count == queue->capacity) {
+            const int capacity = queue->capacity ? queue->capacity * 2 : 128;
+            ui_render_data* data = realloc(queue->data, sizeof(*data) * capacity);
+            if (!data) {
+                zox_loge("Cannot grow UI render layer %u to %d elements", layer->value, capacity);
+                continue;
+            }
+            queue->data = data;
+            queue->capacity = capacity;
         }
         ui_render_data data = {
             .e = e,

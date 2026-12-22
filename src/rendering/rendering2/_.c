@@ -26,6 +26,7 @@ void import_rendering2(ecs* world) {
     zox_on_add(gpu_dispose_rendering2_event, [none] apps.GpuDispose);
     zox_on_add(gpu_restore_rendering2_event, [none] rendering.RenderingRestored);
     zox_module(rendering2);
+    zox_module_dispose(dispose_ui_layers);
     zox_components_basics2(world);
     zox_systems_basics2D(world);
     zox_on_add(material_textured2D_ready_event, [none] rendering.MaterialReady, [none] rendering2.MaterialTextured2D);

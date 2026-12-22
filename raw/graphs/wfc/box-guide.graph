@@ -1,0 +1,4 @@
+entity 0
+set shapes3.Shape3Position 000000
+set shapes3.Shape3Size 101010
+add shapes3.Shape3

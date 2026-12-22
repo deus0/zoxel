@@ -1,0 +1,71 @@
+entity 0
+name coin
+add nodes.NodeGraph
+add models.ModelGraph
+is prefab_nodegraph
+link nodes.NodeLink 2
+entity 1
+parent 0
+name size
+set core.Byte3Value 000000
+add nodes.NodeVariable
+entity 2
+parent 0
+name size
+add nodes.Node
+add models.ModelSizeNode
+add models.SameXY
+set models.ModelRatio cdcc4c3fcdcc4c3fcdcc4c3fcdcc4c3f0ad7233e0ad7233e
+is prefab_node_model
+link nodes.NodeLink 3
+entity 3
+parent 2
+name colors
+add nodes.Node
+set colorz.Color e6bd60ff
+add models.ModelColorsNode
+set models.NodeColors 02
+is prefab_node_model
+link nodes.NodeLink 4
+entity 4
+parent 3
+name fill
+set shapes3.Shape3Position 101010
+set shapes3.Shape3Size 202020
+add shapes3.Shape3
+add nodes.Node
+add models.ModelFillNode
+set models.NodeVoxel 01
+is prefab_node_model
+link nodes.NodeLink 6
+entity 5
+parent 4
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 4
+entity 6
+parent 4
+name speckle
+set core.Count 06
+set shapes3.Shape3Position 000000
+set shapes3.Shape3Size 202020
+add shapes3.Shape3
+add nodes.Node
+set chunks.NodeDepth 04
+add models.ModelSpeckleNode
+set models.NodeVoxel 02
+is prefab_node_model
+link nodes.NodeLink 8
+entity 7
+parent 6
+name Shape
+add nodes.NodeInput
+add nodes.PinShape
+link core.ValueLink 6
+entity 8
+parent 6
+name end
+add nodes.Node
+add models.ModelEndNode
+is prefab_node_model
