@@ -1,5 +1,6 @@
 #include "slot_layout.c"
 #include "slot_definitions.c"
+#include "slot_tooltip.c"
 #include "body_height.c"
 #include "box_body.c"
 #include "feet_removed.c"
@@ -121,6 +122,7 @@ void zox_tst_parts_check(ecs* world) {
 void zox_tsts_parts(ecs* world) {
     zox_tsts_parts_slot_layout(world);
     zox_tsts_part_slot_definitions(world);
+    zox_tsts_slot_tooltip(world);
     zox_tsts_body_height(world);
     zox_tst_add("feet_removed", zox_tst_feet_removed_ready, zox_tst_feet_removed_check, 60);
     zox_tst_set_setup("feet_removed", NULL, 1);
