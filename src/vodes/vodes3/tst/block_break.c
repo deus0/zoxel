@@ -4,24 +4,38 @@ static byte3 break_pos;
 static int break_gpu_faces;
 static int break_trial, break_stage, break_frames;
 
+// one mesh's displayed vertices, freed by the caller, its count of indices and the floats a vertex takes (4 on the
+//  gpu, 3 on the cpu): 1, 0 if it draws nothing, -1 if a read failed
+static int read_mesh_vertices(ecs* world, entity mesh, float** vertices, uint* count, uint* stride) {
+    uint indices = zox_getv(mesh, MeshRenderCount);
+    if (!indices || zox_has(mesh, Disabled)) return 0;
+    const byte gpu = zox_has(mesh, GpuMesh);
+    if (gpu && !zox_gpu_storage_read(zox_getv(mesh, MeshCommandGPULink).x, 0, sizeof(indices), &indices)) return -1;
+    *count = indices;
+    *stride = gpu ? 4 : 3;
+    if (!indices) return 0;
+    const size_t bytes = (indices / 6) * 4 * *stride * sizeof(float);
+    float* read = malloc(bytes);
+    if (!read || !zox_gpu_storage_read(zox_getv(mesh, MeshGPULink).y, 0, bytes, read)) {
+        free(read);
+        return -1;
+    }
+    *vertices = read;
+    return 1;
+}
+
 // Check the -X face of the right chunk in the buffers used by its current draw.
 static int right_face_drawn(ecs* world, entity chunk, byte3 pos, float block_scale) {
     entity meshes[zox_chunk_meshes_max];
     const uint count = get_chunk_meshes(world, chunk, meshes);
     for (uint m = 0; m < count; m++) {
         const entity mesh = meshes[m];
-        uint indices = zox_getv(mesh, MeshRenderCount);
-        if (!indices || zox_has(mesh, Disabled)) continue;
+        float* vertices;
+        uint indices, stride;
+        const int read = read_mesh_vertices(world, mesh, &vertices, &indices, &stride);
+        if (read < 0) return -1;
+        if (!read) continue;
         const byte gpu = zox_has(mesh, GpuMesh);
-        if (gpu && !zox_gpu_storage_read(zox_getv(mesh, MeshCommandGPULink).x, 0, sizeof(indices), &indices)) return -1;
-        if (!indices) continue;
-        const uint stride = gpu ? 4 : 3;
-        const size_t bytes = (indices / 6) * 4 * stride * sizeof(float);
-        float* vertices = malloc(bytes);
-        if (!vertices || !zox_gpu_storage_read(zox_getv(mesh, MeshGPULink).y, 0, bytes, vertices)) {
-            free(vertices);
-            return -1;
-        }
         const float unit = gpu ? 1 : block_scale;
         const float y = (pos.y + 0.5f) * unit, z = (pos.z + 0.5f) * unit;
         for (uint f = 0; f < indices / 6; f++) {
@@ -48,18 +62,15 @@ int punched_faces(ecs* world, entity chunk, byte3 pos) {
     int found = 0;
     for (uint m = 0; m < count; m++) {
         const entity mesh = meshes[m];
-        if (!zox_has(mesh, GpuMesh) || zox_has(mesh, Disabled) || !zox_getv(mesh, MeshRenderCount)) continue;
-        uint indices;
-        if (!zox_gpu_storage_read(zox_getv(mesh, MeshCommandGPULink).x, 0, sizeof(indices), &indices)) return -1;
-        if (!indices) continue;
-        const size_t bytes = indices / 6 * 4 * sizeof(float4);
-        float4* vertices = malloc(bytes);
-        if (!vertices || !zox_gpu_storage_read(zox_getv(mesh, MeshGPULink).y, 0, bytes, vertices)) {
-            free(vertices);
-            return -1;
-        }
+        if (!zox_has(mesh, GpuMesh)) continue;
+        float* vertices;
+        uint indices, stride;
+        const int read = read_mesh_vertices(world, mesh, &vertices, &indices, &stride);
+        if (read < 0) return -1;
+        if (!read) continue;
+        const float4* verts = (const float4*) vertices;
         for (uint f = 0; f < indices / 6; f++) {
-            const float4 a = vertices[4*f], b = vertices[4*f+2];
+            const float4 a = verts[4*f], b = verts[4*f+2];
             const int direction = ((int)a.w >> 8) & 7;
             if (direction >= 6) continue;
             const int3 n = get_direction_int3(direction);
