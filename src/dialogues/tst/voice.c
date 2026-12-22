@@ -128,6 +128,6 @@ void zox_tst_voice_sounds_check(ecs* world) {
         }
         at += sound_sample_rate / 2;
     }
-    zox_tst_write_wav(zox_tst_path("voices.wav"), mix, at);
+    save_wav(zox_tst_path("voices.wav"), mix, at);
     free(mix);
 }

@@ -56,24 +56,34 @@ static byte sound_step(const StackRun* run, float frequency, const float* signal
     return 0;
 }
 
-// samples made by graph at a frequency; 0 if it isn't compiled (graph_stack, on the main thread) or a node isn't a sound's
-byte sound_graph_samples(ecs* world, entity graph, float frequency, float* samples, uint length) {
+// every step's signal of a graph at a frequency, one after the other, the last the sound (freed by the caller); NULL if it
+//  isn't compiled (graph_stack, on the main thread) or a node isn't a sound's
+float* sound_graph_signals(ecs* world, entity graph, float frequency, uint length) {
     const GraphStack* stack = zox_valid(graph) ? zox_get(graph, GraphStack) : NULL;
-    if (!stack || !stack->count || stack->graph != graph || !samples || !length) {
-        return 0;
+    if (!stack || !stack->count || stack->graph != graph || !length) {
+        return NULL;
     }
     float* signals = malloc(stack->count * length * sizeof(float));
     StackRun run = { .world = world, .stack = stack };
-    byte handled = 1;
-    for (byte i = 0; i < stack->count && handled; i++) {
+    for (byte i = 0; i < stack->count; i++) {
         run.step = &stack->steps[i];
-        handled = sound_step(&run, frequency, signals, signals + i * length, length);
+        if (!sound_step(&run, frequency, signals, signals + i * length, length)) {
+            free(signals);
+            return NULL;
+        }
     }
-    if (handled) {
-        memcpy(samples, signals + (stack->count - 1) * length, length * sizeof(float));
+    return signals;
+}
+
+// samples made by graph at a frequency; 0 if it didn't run
+byte sound_graph_samples(ecs* world, entity graph, float frequency, float* samples, uint length) {
+    float* signals = samples ? sound_graph_signals(world, graph, frequency, length) : NULL;
+    if (!signals) {
+        return 0;
     }
+    memcpy(samples, signals + (zox_get(graph, GraphStack)->count - 1) * length, length * sizeof(float));
     free(signals);
-    return handled;
+    return 1;
 }
 
 // Generates the base sounds of instruments with a graph (NodeGraphLink), the others' are instrument_generate_system's

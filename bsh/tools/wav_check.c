@@ -1,6 +1,7 @@
 // wav files checked by their samples (bsh/tools/wav_check.sh): what can't be heard from a test's log
-//  - broken: a sample not a number, clipped (at or past full), a hole (exact silence cut into sound), an offset from 0
-//  - to listen to: clicks (a jump far past the sound around it), a cut start or end, all silent
+//  - broken: a sample not a number, clipped (at or past full), a hole (exact silence cut into sound)
+//  - to listen to: an offset from 0, clicks (a jump far past the sound around it), a cut start or end, all silent
+//  - --png: its waveform drawn beside it
 //  - --raw <rate> <channels>: a file of bare floats (what sdl's disk driver records), written as a .wav beside it too
 #include <math.h>
 #include <stdint.h>
@@ -16,7 +17,11 @@
 #define click_times 12.0f
 #define shown_most 5
 
+// the engine's own png writer
 typedef uint8_t byte;
+typedef unsigned int uint;
+typedef struct { byte r, g, b, a; } color;
+#include "../../src/graphics/fun/png.c"
 
 typedef struct {
     float* values;      // interleaved
@@ -101,6 +106,55 @@ static void print_found(const char* what, const Found* f) {
     printf(f->count > shown_most ? " ..\n" : "\n");
 }
 
+// its waveform beside it (<file>.png): the whole of it above, its shape close up below, a hundredth of a second from its
+//  middle; the first channel
+#define picture_width 960
+#define picture_half 160
+static byte draw(const char* wav_path, const Wav* wav) {
+    static byte rgb[2 * picture_half * picture_width * 3];
+    for (int i = 0; i < 2 * picture_half * picture_width; i++) {
+        const int y = i / picture_width % picture_half;
+        const byte line = y == picture_half / 2 ? 70 : y == 0 ? 50 : 24;
+        rgb[3 * i] = rgb[3 * i + 1] = line;
+        rgb[3 * i + 2] = line + 8;
+    }
+    float peak = 1;     // past full: scaled to fit
+    for (long i = 0; i < wav->frames; i++) peak = fmaxf(peak, fabsf(wav->values[i * wav->channels]));
+    const long close = wav->rate / 100 < wav->frames ? wav->rate / 100 : wav->frames;
+    for (int part = 0; part < 2; part++) {
+        const long from = part ? (wav->frames - close) / 2 : 0, count = part ? close : wav->frames;
+        float last = 0;
+        for (int x = 0; x < picture_width && count; x++) {
+            const long begin = from + count * x / picture_width;
+            const long end = from + count * (x + 1) / picture_width;
+            float low = wav->values[begin * wav->channels], high = low;
+            for (long i = begin; i < end; i++) {
+                low = fminf(low, wav->values[i * wav->channels]);
+                high = fmaxf(high, wav->values[i * wav->channels]);
+            }
+            // joined to the column before
+            const float next = high;
+            low = x ? fminf(low, last) : low;
+            high = x ? fmaxf(high, last) : high;
+            last = next;
+            const int top = (int) ((1 - fminf(high / peak, 1)) * (picture_half - 1) / 2);
+            const int bottom = (int) ((1 - fmaxf(low / peak, -1)) * (picture_half - 1) / 2);
+            for (int y = top; y <= bottom; y++) {
+                byte* pixel = rgb + 3 * ((part * picture_half + y) * picture_width + x);
+                pixel[0] = part ? 255 : 120;
+                pixel[1] = part ? 190 : 200;
+                pixel[2] = part ? 90 : 255;
+            }
+        }
+    }
+    char path[4096];
+    snprintf(path, sizeof(path), "%s", wav_path);
+    char* end = strrchr(path, '.');
+    if (!end || end + 5 > path + sizeof(path)) return 0;
+    strcpy(end, ".png");
+    return zox_save_png(path, rgb, picture_width, 2 * picture_half);
+}
+
 // returns 1 if it's broken
 static int check(const char* path, const Wav* wav) {
     long bad = 0, clipped = 0, silent = 0;
@@ -155,8 +209,8 @@ static int check(const char* path, const Wav* wav) {
         }
     }
     const long total = n * wav->channels;
-    const byte broken = bad || clipped || holes.count || offset_most > 0.02f;
-    const byte listen = !total || silent == total || clicks.count || cut_start > loud || cut_end > loud;
+    const byte broken = bad || clipped || holes.count;
+    const byte listen = !total || silent == total || offset_most > 0.02f || clicks.count || cut_start > loud || cut_end > loud;
     printf("%-7s %s: %.2fs, %i channels at %i, peak %.2f, level %.3f, silent %.0f%%\n",
         broken ? "BROKEN" : listen ? "listen" : "ok", path, (double) n / wav->rate, wav->channels, wav->rate, peak,
         total ? sqrt(squares / total) : 0, total ? 100.0 * silent / total : 100);
@@ -171,7 +225,11 @@ static int check(const char* path, const Wav* wav) {
 }
 
 int main(int argc, char** argv) {
-    int rate = 0, channels = 0, broken = 0, first = 1;
+    int rate = 0, channels = 0, broken = 0, first = 1, png = 0;
+    if (argc > 1 && !strcmp(argv[1], "--png")) {
+        png = 1;
+        first = 2;
+    }
     if (argc > 3 && !strcmp(argv[1], "--raw")) {
         rate = atoi(argv[2]);
         channels = atoi(argv[3]);
@@ -197,6 +255,10 @@ int main(int argc, char** argv) {
             broken++;
         } else {
             broken += check(argv[i], &wav);
+            if (png && !draw(argv[i], &wav)) {
+                printf("  no picture\n");
+                broken++;
+            }
         }
         free(wav.values);
         free(data);

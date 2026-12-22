@@ -73,34 +73,11 @@ void texture_nodegraph_tool_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world2();
     NodegraphToolRun* run = &texture_tool;
-    if (!run->graph) {
-        run->graph = !strcmp(run->input, "template:texture-noise") ? texture_graph_noise :
-            !strcmp(run->input, "template:texture-frame") ? texture_graph_frame : load_nodegraph(world, 0, run->input);
-        if (!zox_valid(run->graph) || !zox_has(run->graph, TextureGraph) ||
-            !zox_has(run->graph, NodeGraphStacked) || !zox_get_link(world, run->graph, NodeLink)) {
-            nodegraph_tool_finish(run, "expected a texture stack graph with a start node");
-            goto end;
-        }
-        entity nodes[node_stack_max];
-        int count;
-        if (!nodegraph_tool_chain(world, run->graph, nodes, &count)) {
-            nodegraph_tool_finish(run, "invalid texture graph execution chain");
-            goto end;
-        }
-        zox_add(run->graph, GraphStack);
-        if (!nodegraph_tool_edits(world, run, texture_tool_set, texture_tool_bind)) {
-            nodegraph_tool_finish(run, "could not apply requested texture graph edits");
-            goto end;
-        }
-        char path[4200];
-        snprintf(path, sizeof(path), "%s/resolved.graph", run->output);
-        if (!save_nodegraph(world, run->graph, path) || !nodegraph_tool_open_metrics(run)) {
-            nodegraph_tool_finish(run, "cannot save resolved graph or open generation metrics");
-            goto end;
-        }
+    const entity built_in = !strcmp(run->input, "template:texture-noise") ? texture_graph_noise :
+        !strcmp(run->input, "template:texture-frame") ? texture_graph_frame : 0;
+    if (run->graph || nodegraph_tool_open_stack(world, run, built_in, zox_id(TextureGraph), texture_tool_set, texture_tool_bind)) {
+        nodegraph_tool_generate(world, run, texture_tool_start, texture_tool_ready, texture_tool_collect);
     }
-    nodegraph_tool_generate(world, run, texture_tool_start, texture_tool_ready, texture_tool_collect);
-end:
     zox_sys_on_end();
 } zoxd_system(texture_nodegraph_tool_system);
 

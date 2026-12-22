@@ -1,0 +1,132 @@
+entity 0
+name sound_chord
+add nodes.NodeGraph
+add nodes.NodeGraphStacked
+add sounds.SoundGraph
+is prefab_nodegraph
+link nodes.NodeLink 1
+entity 1
+parent 0
+name root
+add nodes.Node
+add sounds.OscillatorNode
+is prefab_node
+link nodes.NodeLink 6
+entity 2
+parent 1
+name Sound
+add nodes.NodeOutput
+add sounds.PinSound
+entity 3
+parent 1
+name Harmonic
+set core.FloatValue 0000803f
+add nodes.NodeInput
+add sounds.PinHarmonic
+entity 4
+parent 1
+name Amplitude
+set core.FloatValue 9a99993e
+add nodes.NodeInput
+add sounds.PinAmplitude
+entity 5
+parent 1
+name Phase
+set core.FloatValue 00000000
+add nodes.NodeInput
+add sounds.PinPhase
+entity 6
+parent 1
+name third
+add nodes.Node
+add sounds.OscillatorNode
+is prefab_node
+link nodes.NodeLink 11
+entity 7
+parent 6
+name Sound
+add nodes.NodeOutput
+add sounds.PinSound
+entity 8
+parent 6
+name Harmonic
+set core.FloatValue 0000a03f
+add nodes.NodeInput
+add sounds.PinHarmonic
+entity 9
+parent 6
+name Amplitude
+set core.FloatValue 9a99993e
+add nodes.NodeInput
+add sounds.PinAmplitude
+entity 10
+parent 6
+name Phase
+set core.FloatValue 00000000
+add nodes.NodeInput
+add sounds.PinPhase
+entity 11
+parent 6
+name fifth
+add nodes.Node
+add sounds.OscillatorNode
+is prefab_node
+link nodes.NodeLink 16
+entity 12
+parent 11
+name Sound
+add nodes.NodeOutput
+add sounds.PinSound
+entity 13
+parent 11
+name Harmonic
+set core.FloatValue 0000c03f
+add nodes.NodeInput
+add sounds.PinHarmonic
+entity 14
+parent 11
+name Amplitude
+set core.FloatValue 9a99993e
+add nodes.NodeInput
+add sounds.PinAmplitude
+entity 15
+parent 11
+name Phase
+set core.FloatValue 00000000
+add nodes.NodeInput
+add sounds.PinPhase
+entity 16
+parent 11
+name mix
+add nodes.Node
+add sounds.SoundMixNode
+is prefab_node
+entity 17
+parent 16
+name Sound
+add nodes.NodeOutput
+add sounds.PinSound
+entity 18
+parent 16
+name A
+add nodes.NodeInput
+add nodes.PinA
+link nodes.VariableLink 2
+entity 19
+parent 16
+name B
+add nodes.NodeInput
+add nodes.PinB
+link nodes.VariableLink 7
+entity 20
+parent 16
+name C
+add nodes.NodeInput
+add nodes.PinC
+link nodes.VariableLink 12
+entity 21
+parent 16
+name Amplitude
+set core.FloatValue 0000803f
+add nodes.NodeInput
+add sounds.PinAmplitude

@@ -21,6 +21,7 @@
 #include "bop/_.c"
 #include "sys/_.c"
 #include "dbg/_.c"
+#include "tool/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -43,9 +44,10 @@ void import_sounds(ecs* world) {
     zox_components_sounds(world);
     zox_systems_sounds(world);
     zox_module_dispose(dispose_sounds)
-    static const char* launch_args[] = { "--nosound", "--nosounds" };
-    spawn_launch_args(world, zox_lookup(world, "sounds"), launch_args, 2);
+    static const char* launch_args[] = { "--nosound", "--nosounds", "--sounds-nodegraph-tool" };
+    spawn_launch_args(world, zox_lookup(world, "sounds"), launch_args, 3);
     zox_on_add(process_launch_sounds, [none] args.ArgInvoke);
+    import_sound_tool(world);
 #ifdef zox_tests
     zox_tsts_sounds();
 #endif

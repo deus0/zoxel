@@ -167,6 +167,11 @@ WFC2 also loads the checked-in Shape3 guide. The branching texture graph
 uses `--layout-only` to capture both branches and their shared variables.
 Executable texture and model stacks run a single chain.
 
+A sound graph (raw/graphs/sounds: organ, chord, square, tremolo, vibrato, bell) exports a second of its sound at a3 as
+`seed-<n>.wav`, and each step's signal as `seed-<n>-step-<k>.wav`. `bsh/tools/wav_check.c` checks the sound (clipping,
+holes, clicks) and draws each wav's waveform beside it, whole above and a hundredth of a second below. A slow oscillator
+(a harmonic of 0.0227 is 5hz) wired to an amplitude or a phase makes a tremolo, a vibrato or a fade.
+
 `timings.tsv` reports the elapsed generation and preview times separately,
 including each process's startup and file export. Preview timings exclude
 build time and include the editor replay, rendering, and PNG capture.

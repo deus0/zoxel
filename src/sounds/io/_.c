@@ -1,3 +1,4 @@
+#include "save.c"
 #ifdef zox_sdl
     #include "wav.c"
 #endif

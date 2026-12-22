@@ -53,6 +53,9 @@ generate vegetation/flower --depth 5 --views
 generate textures/frame --depth 6
 generate textures/noise --depth 5
 generate flow/texture-branches --layout-only
+for sound in organ chord square tremolo vibrato bell; do
+    generate "sounds/$sound"
+done
 
 source_model="$output/characters/head/seed-$seed.zvox"
 detail_model="$output/models/coin/seed-$seed.zvox"

@@ -1,0 +1,167 @@
+entity 0
+name sound_organ
+add nodes.NodeGraph
+add nodes.NodeGraphStacked
+add sounds.SoundGraph
+is prefab_nodegraph
+link nodes.NodeLink 2
+entity 1
+parent 0
+name brightness
+set core.FloatValue 0000803f
+add nodes.NodeVariable
+entity 2
+parent 0
+name oscillator
+add nodes.Node
+add sounds.OscillatorNode
+is prefab_node
+link nodes.NodeLink 7
+entity 3
+parent 2
+name Sound
+add nodes.NodeOutput
+add sounds.PinSound
+entity 4
+parent 2
+name Harmonic
+set core.FloatValue 0000803f
+add nodes.NodeInput
+add sounds.PinHarmonic
+entity 5
+parent 2
+name Amplitude
+set core.FloatValue 0000803f
+add nodes.NodeInput
+add sounds.PinAmplitude
+entity 6
+parent 2
+name Phase
+set core.FloatValue 00000000
+add nodes.NodeInput
+add sounds.PinPhase
+entity 7
+parent 2
+name oscillator
+add nodes.Node
+add sounds.OscillatorNode
+is prefab_node
+link nodes.NodeLink 12
+entity 8
+parent 7
+name Sound
+add nodes.NodeOutput
+add sounds.PinSound
+entity 9
+parent 7
+name Harmonic
+set core.FloatValue 0000803f
+add nodes.NodeInput
+add sounds.PinHarmonic
+entity 10
+parent 7
+name Amplitude
+set core.FloatValue 0000003f
+add nodes.NodeInput
+add sounds.PinAmplitude
+entity 11
+parent 7
+name Phase
+set core.FloatValue 0000803e
+add nodes.NodeInput
+add sounds.PinPhase
+entity 12
+parent 7
+name oscillator
+add nodes.Node
+add sounds.OscillatorNode
+is prefab_node
+link nodes.NodeLink 17
+entity 13
+parent 12
+name Sound
+add nodes.NodeOutput
+add sounds.PinSound
+entity 14
+parent 12
+name Harmonic
+set core.FloatValue 0000803f
+add nodes.NodeInput
+add sounds.PinHarmonic
+entity 15
+parent 12
+name Amplitude
+set core.FloatValue 0000803e
+add nodes.NodeInput
+add sounds.PinAmplitude
+entity 16
+parent 12
+name Phase
+set core.FloatValue 0000003f
+add nodes.NodeInput
+add sounds.PinPhase
+entity 17
+parent 12
+name mix
+add nodes.Node
+add sounds.SoundMixNode
+is prefab_node
+link nodes.NodeLink 23
+entity 18
+parent 17
+name Sound
+add nodes.NodeOutput
+add sounds.PinSound
+entity 19
+parent 17
+name A
+add nodes.NodeInput
+add nodes.PinA
+link nodes.VariableLink 3
+entity 20
+parent 17
+name B
+add nodes.NodeInput
+add nodes.PinB
+link nodes.VariableLink 8
+entity 21
+parent 17
+name C
+add nodes.NodeInput
+add nodes.PinC
+link nodes.VariableLink 13
+entity 22
+parent 17
+name Amplitude
+add nodes.NodeInput
+add sounds.PinAmplitude
+link nodes.VariableLink 1
+entity 23
+parent 17
+name oscillator
+add nodes.Node
+add sounds.OscillatorNode
+is prefab_node
+entity 24
+parent 23
+name Sound
+add nodes.NodeOutput
+add sounds.PinSound
+entity 25
+parent 23
+name Harmonic
+set core.FloatValue 00000040
+add nodes.NodeInput
+add sounds.PinHarmonic
+entity 26
+parent 23
+name Amplitude
+set core.FloatValue d7a3703f
+add nodes.NodeInput
+add sounds.PinAmplitude
+entity 27
+parent 23
+name Phase
+add nodes.NodeInput
+add sounds.PinPhase
+link nodes.VariableLink 18

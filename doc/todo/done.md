@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-22
+- 2026-12-22 [sounds] sound graphs in the node graph tool: a graph's sound and each step as wavs, checked and drawn (bsh/tools/wav_check.c), six examples in raw/graphs/sounds, each run and saved back the same
+- 2026-12-22 [sounds] playing sounds mixed in ecs (doc/modules/audio.md): music and effects mixers into a master, doppler, notes read from their base sound. A recording of the game found a click, a sound starting in a slow frame, and gaps while a world loads, 151 to 12 with 250ms made ahead
 - 2026-12-22 [ui] options' About has a Reset button: every setting back to the value it spawned with (SettingDefault), marked to save, the menu reopened on About (tst settings_reset, options_tabs)
 - 2026-12-22 [editor] the nodegraph window split by part (ins/nodegraph/) and its repeats joined: values read, written and checked from one table of kinds shared with the command line's edits (nodes/tool/edit.c), one pin button; a coin's and a noise texture's captures the same pixels as before. A step that draws nothing has no icon, tst graph_preview waited for one
 - 2026-12-22 [sounds] notes read live from their instrument's base sound, no resampled copy: starting the slowest note 1.16 to 0.04ms and a song's slowest frame 2.05 to 0.26ms in release, but 5.5 times the work over a song as each part is read about 6 times (doc/stats/sounds.md, tst instrument_notes, music_instruments)

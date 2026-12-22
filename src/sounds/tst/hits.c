@@ -90,7 +90,7 @@ void zox_tst_hit_sounds_check(ecs* world) {
         }
         char name[64];
         snprintf(name, sizeof(name), "instruments/grunt_%u.wav", seed);
-        zox_tst_write_wav(zox_tst_path(name), samples, length);
+        save_wav(zox_tst_path(name), samples, length);
         const float seconds = length / (float) sound_sample_rate;
         zox_log("[tst] grunt [%u] pitch [%.0f] [%.2fs] peak [%.2f] rms [%.3f]", seed, voice.pitch, seconds, peak, zox_tst_hit_rms(samples, length));
         zox_tst_check(length && !broken, "grunt [%u] broken [%i] of [%u]", seed, broken, length);

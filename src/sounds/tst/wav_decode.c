@@ -56,6 +56,6 @@ static void zox_tst_sound_wav_decode_check(ecs* world) {
 
     const float float_samples[] = { -0.75f, -0.125f, 0.25f, 0.875f };
     const char* float_path = zox_tst_path("mono_float32.wav");
-    zox_tst_write_wav(float_path, float_samples, 4);
+    save_wav(float_path, float_samples, 4);
     zox_tst_sound_wav_samples(float_path, float_samples, 4);
 }

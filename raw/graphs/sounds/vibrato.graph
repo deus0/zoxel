@@ -1,0 +1,66 @@
+entity 0
+name sound_vibrato
+add nodes.NodeGraph
+add nodes.NodeGraphStacked
+add sounds.SoundGraph
+is prefab_nodegraph
+link nodes.NodeLink 1
+entity 1
+parent 0
+name wobble
+add nodes.Node
+add sounds.OscillatorNode
+is prefab_node
+link nodes.NodeLink 6
+entity 2
+parent 1
+name Sound
+add nodes.NodeOutput
+add sounds.PinSound
+entity 3
+parent 1
+name Harmonic
+set core.FloatValue 0e6bdf3c
+add nodes.NodeInput
+add sounds.PinHarmonic
+entity 4
+parent 1
+name Amplitude
+set core.FloatValue 0000c03f
+add nodes.NodeInput
+add sounds.PinAmplitude
+entity 5
+parent 1
+name Phase
+set core.FloatValue 00000000
+add nodes.NodeInput
+add sounds.PinPhase
+entity 6
+parent 1
+name tone
+add nodes.Node
+add sounds.OscillatorNode
+is prefab_node
+entity 7
+parent 6
+name Sound
+add nodes.NodeOutput
+add sounds.PinSound
+entity 8
+parent 6
+name Harmonic
+set core.FloatValue 0000803f
+add nodes.NodeInput
+add sounds.PinHarmonic
+entity 9
+parent 6
+name Amplitude
+set core.FloatValue cdcc4c3f
+add nodes.NodeInput
+add sounds.PinAmplitude
+entity 10
+parent 6
+name Phase
+add nodes.NodeInput
+add sounds.PinPhase
+link nodes.VariableLink 2

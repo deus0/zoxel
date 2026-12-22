@@ -207,3 +207,34 @@ byte nodegraph_tool_chain(ecs* world, entity graph, entity* nodes, int* count) {
     }
     return *count > 0;
 }
+
+// a stack graph (kind its content tag) opened for a run, a built in one or its input's: its chain checked, its edits
+//  applied, saved resolved. 0 finishes the run
+byte nodegraph_tool_open_stack(ecs* world, NodegraphToolRun* run, entity built_in, entity kind,
+    byte (*set)(ecs*, entity, char*), byte (*bind)(ecs*, entity, char*))
+{
+    run->graph = built_in ? built_in : load_nodegraph(world, 0, run->input);
+    if (!zox_valid(run->graph) || !zox_has_id(run->graph, kind) || !zox_has(run->graph, NodeGraphStacked) ||
+        !zox_get_link(world, run->graph, NodeLink)) {
+        nodegraph_tool_finish(run, "expected a stack graph of this module with a start node");
+        return 0;
+    }
+    entity nodes[node_stack_max];
+    int count;
+    if (!nodegraph_tool_chain(world, run->graph, nodes, &count)) {
+        nodegraph_tool_finish(run, "invalid graph execution chain");
+        return 0;
+    }
+    zox_add(run->graph, GraphStack);
+    if (!nodegraph_tool_edits(world, run, set, bind)) {
+        nodegraph_tool_finish(run, "could not apply requested graph edits");
+        return 0;
+    }
+    char path[4200];
+    snprintf(path, sizeof(path), "%s/resolved.graph", run->output);
+    if (!save_nodegraph(world, run->graph, path) || !nodegraph_tool_open_metrics(run)) {
+        nodegraph_tool_finish(run, "cannot save resolved graph or open generation metrics");
+        return 0;
+    }
+    return 1;
+}

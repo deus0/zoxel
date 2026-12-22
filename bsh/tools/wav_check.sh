@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Wav files checked by their samples: clipping, holes, clicks, cut ends, silence (bsh/tools/wav_check.c)
-#   bash bsh/tool.sh wav_check tst/sounds/*/*.wav         files, 1 if any is broken
+#   bash bsh/tool.sh wav_check [--png] tst/sounds/*/*.wav   files, 1 if any is broken; --png draws each beside it
 #   bash bsh/tool.sh wav_check --game <bin> [seconds]     what the game plays to the speakers, recorded without any (sdl's
 #     disk driver, a new game, 40 seconds), then checked: tst/sounds/game.raw.wav to listen to
 set -euo pipefail

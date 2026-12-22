@@ -6,7 +6,7 @@ usage() {
     cat <<'HELP'
 Usage: bash bsh/tool.sh nodegraph (--input FILE | --template NAME | --schema) [options]
   --template NAME Start from coin, wfc, wfc2, shape-box, gravity-cube,
-                  texture-frame or texture-noise
+                  texture-frame, texture-noise or sound-organ
   --output DIR    Destination directory (default: out/<nodegraph_name>)
   --seed N        Starting seed (default: 666)
   --seeds N       Number of consecutive seeds (default: 1)
@@ -82,7 +82,7 @@ if ((layout_only)) && [[ -z "$input" || -n "$template" || ${#edits[@]} -ne 0 ]];
 fi
 if ((schema)); then
     input=-
-elif [[ -n "$template" && -z "$input" && "$template" =~ ^(coin|wfc|wfc2|shape-box|gravity-cube|texture-frame|texture-noise)$ ]]; then
+elif [[ -n "$template" && -z "$input" && "$template" =~ ^(coin|wfc|wfc2|shape-box|gravity-cube|texture-frame|texture-noise|sound-organ)$ ]]; then
     input="template:$template"
 elif [[ -z "$template" && -f "$input" ]]; then
     input=$(realpath -- "$input")
@@ -115,7 +115,9 @@ if ! flock -n "$output_lock"; then
     exit 2
 fi
 module=models
-if [[ "$template" == texture-* ]]; then
+if [[ "$template" == sound-* ]]; then
+    module=sounds
+elif [[ "$template" == texture-* ]]; then
     module=textures
 elif [[ "$input" != - && -f "$input" ]]; then
     # The saved root's content tag names its module, as in textures.TextureGraph.
@@ -175,6 +177,13 @@ if ((!layout_only)); then
         exit 1
     fi
     generation_ms=$(( (${EPOCHREALTIME/./} - generation_start) / 1000 ))
+    if [[ "$module" == sounds ]]; then
+        # a step can be past full, it feeds others: drawn, only the sounds are judged
+        if ((snapshots)); then bash bsh/tools/wav_check.sh --png "$output"/seed-*-step-*.wav >"$output/steps.txt" || true; fi
+        for ((sound_seed = 10#$seed; sound_seed < 10#$seed + seeds; sound_seed++)); do
+            bash bsh/tools/wav_check.sh --png "$output/seed-$sound_seed.wav"
+        done
+    fi
 fi
 
 if ((preview)); then
@@ -200,7 +209,8 @@ if ((preview)); then
     fi
     egl_device=0
     capture_environment=()
-    if ((layout_only)); then capture_environment+=(zox_nodegraph_layout_only=1); fi
+    # the editor runs texture and model graphs beside their nodes, a sound's steps are its wavs
+    if ((layout_only)) || [[ "$module" == sounds ]]; then capture_environment+=(zox_nodegraph_layout_only=1); fi
     if [[ "$(uname -m)" == aarch64 ]]; then egl_device=2; fi
     preview_start=${EPOCHREALTIME/./}
     if ! (cd "$(dirname "$editor_bin")" &&

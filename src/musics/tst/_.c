@@ -243,7 +243,7 @@ void zox_tst_write_song(float* mix, uint length, const char* path) {
             mix[j] *= 0.9f / peak;
         }
     }
-    zox_tst_write_wav(path, mix, length);
+    save_wav(path, mix, length);
 }
 
 // renders a song into a .wav to listen to, normalized
@@ -556,7 +556,7 @@ void zox_tst_sound_balance_check(ecs* world) {
         zox_tst_check(ratio >= sound_balance_ratio && ratio <= sound_balance_ratio_max,
             "a [%.0fhz] voice is [%.2f]x the music, on small speakers", voice.pitch, ratio);
     }
-    zox_tst_write_wav(zox_tst_path("sound_balance.wav"), mix, length);
+    save_wav(zox_tst_path("sound_balance.wav"), mix, length);
     free(heard_sfx);
     free(sfx);
     free(heard_music);

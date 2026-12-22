@@ -111,37 +111,6 @@ static inline float zox_tst_instrument_octave(byte instrument) {
     }
 }
 
-// writes mono float samples as a .wav, to listen to them
-static inline void zox_tst_write_wav(const char* path, const float* samples, uint length) {
-    FILE* file = fopen(path, "wb");
-    if (!file) {
-        return;
-    }
-    const uint32_t data_size = length * sizeof(float);
-    const uint32_t riff_size = 36 + data_size;
-    const uint32_t fmt_size = 16;
-    const uint16_t format = 3;   // ieee float
-    const uint16_t channels = 1;
-    const uint32_t rate = sound_sample_rate;
-    const uint32_t byte_rate = rate * sizeof(float);
-    const uint16_t block_align = sizeof(float);
-    const uint16_t bits = 32;
-    fwrite("RIFF", 1, 4, file);
-    fwrite(&riff_size, 4, 1, file);
-    fwrite("WAVEfmt ", 1, 8, file);
-    fwrite(&fmt_size, 4, 1, file);
-    fwrite(&format, 2, 1, file);
-    fwrite(&channels, 2, 1, file);
-    fwrite(&rate, 4, 1, file);
-    fwrite(&byte_rate, 4, 1, file);
-    fwrite(&block_align, 2, 1, file);
-    fwrite(&bits, 2, 1, file);
-    fwrite("data", 1, 4, file);
-    fwrite(&data_size, 4, 1, file);
-    fwrite(samples, sizeof(float), length, file);
-    fclose(file);
-}
-
 // a slow a minor arpeggio of the instrument, to tst/instruments/<name>.wav
 static inline void zox_tst_write_instrument_phrase(byte instrument) {
     static const float notes[] = { 220.0f, 261.63f, 329.63f, 440.0f };
@@ -159,7 +128,7 @@ static inline void zox_tst_write_instrument_phrase(byte instrument) {
     }
     char name[128];
     snprintf(name, sizeof(name), "instruments/%s.wav", instruments[instrument].name);
-    zox_tst_write_wav(zox_tst_path(name), phrase, length);
+    save_wav(zox_tst_path(name), phrase, length);
     free(note);
     free(phrase);
 }
@@ -436,7 +405,7 @@ void zox_tst_jingles_check(ecs* world) {
     for (int t = 0; t < jingle_end; t++) {
         at = zox_tst_render_jingle(t, 0.5f, mix, at, length) + sound_sample_rate / 2;
     }
-    zox_tst_write_wav(zox_tst_path("jingles.wav"), mix, at < length ? at : length);
+    save_wav(zox_tst_path("jingles.wav"), mix, at < length ? at : length);
     free(mix);
 }
 
