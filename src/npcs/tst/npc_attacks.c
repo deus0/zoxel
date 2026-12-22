@@ -644,7 +644,8 @@ byte zox_tst_aura_poison_ready(ecs* world) {
     if (zox_tst_poison_stage == 0) {
         const entity realm = zox_get_link(world, character, RealmLink);
         const entity humanoid = zox_tst_realm_humanoid(world, realm);
-        if (!zox_valid(humanoid) || !zox_valid(meta_skill_aura_death)) {
+        const entity death_aura = child_named(world, realm, zox_id(Skill), "death aura");
+        if (!zox_valid(humanoid) || !zox_valid(death_aura)) {
             zox_tst_check(0, "the realm has no humanoid, or no death aura");
             return 1;
         }
@@ -654,7 +655,7 @@ byte zox_tst_aura_poison_ready(ecs* world) {
             41, 0, 0, position, quaternion_identity, NULL);
         zox_add(zox_tst_poison_npc, Coward);    // it runs, not fights
         zox_setv(zox_tst_poison_npc, DefaultBehaviour, zox_behaviour_idle);
-        const entity aura = spawn_user_skill(world, character, meta_skill_aura_death);
+        const entity aura = spawn_user_skill(world, character, death_aura);
         zox_setv(aura, Activate, zox_dirty_trigger);
         zox_tst_poison_time = zox_current_time;
         zox_tst_poison_stage = 1;

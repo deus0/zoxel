@@ -13,7 +13,7 @@ void apply_attribute_bonus(
         return;
     }
     entity user = zox_get_parent(world, attribute);
-    entity realm_attribute = ecs_get_target(world, attribute, EcsIsA, 0);
+    const entity realm_attribute = zox_get_prefab(world, attribute);
     if (!zox_valid(user) ||
         !zox_valid(realm_attribute))
     {
@@ -29,7 +29,7 @@ void apply_attribute_bonus(
             {
                 continue;
             }
-            entity realm_stat = ecs_get_target(world, stat, EcsIsA, 0);
+            const entity realm_stat = zox_get_prefab(world, stat);
             if (!zox_valid(realm_stat) ||
                 zox_get_link(world, realm_stat, StatScaleLink) != realm_attribute ||
                 !zox_has(realm_stat, StatScaleAmount))

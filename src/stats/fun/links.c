@@ -23,7 +23,7 @@ void disable_user_regens(
 //  realm stats' instances, an npc's copies of them are those stats' instances)
 static inline byte is_realm_stat_of(ecs* world, entity stat, entity realm_stat) {
     entity prefab = zox_get_prefab(world, stat);
-    for (int depth = 0; prefab && depth < 4; depth++) {
+    while (prefab) {
         if (prefab == realm_stat) {
             return 1;
         }
@@ -46,7 +46,7 @@ entity get_user_stat_from_realm(
         for (int i = 0; i < it.count; i++) {
             entity stat = it.entities[i];
             if (is_realm_stat_of(world, stat, realm_stat)) {
-                ecs_iter_fini(&it);
+                zox_children_end(it);
                 return stat;
             }
         }
@@ -61,7 +61,7 @@ entity get_user_stat_link(
     entity user,
     entity stat)
 {
-    entity realm_stat = ecs_get_target(world, stat, EcsIsA, 0);
+    const entity realm_stat = zox_get_prefab(world, stat);
     if (!zox_valid(realm_stat)) {
         return 0;
     }

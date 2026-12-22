@@ -219,6 +219,7 @@ void spawn_realm_plate_set(ecs* world, entity realm, entity ore, lint seed) {
 // a sword of each of the realm's ores (doc/design/items.md Swords), "<ore> sword": its blade the ore's colour, its
 //  guard and pommel its trim, its grip the realm's wood; held in the hand from the action bar like any item
 void spawn_realm_swords(ecs* world, entity realm, lint seed) {
+    const entity slash = child_named(world, realm, zox_id(Skill), "slash");
     const color grip = realm_color(world, realm, (theme_pick) theme_pick_wood);
     const byte depth = block_model_depth();
     iter it = zox_children(world, realm);
@@ -244,8 +245,8 @@ void spawn_realm_swords(ecs* world, entity realm, lint seed) {
             zox_setv(sword, ItemOffset, sword_grip_offset(20, 6));
             zox_setv(sword, SlotType, zox_slot_back);
             zox_setv(sword, WarmupTime, 0.6f);   // its draw from the back (actions/fun/wield.c)
-            if (zox_valid(zoxel_skill_slash)) {
-                zox_link(world, sword, WieldSkill, zoxel_skill_slash);
+            if (zox_valid(slash)) {
+                zox_link(world, sword, WieldSkill, slash);
             }
             zox_setv(sword, CooldownTime, 0.5f);
             zox_setv(sword, SwingTime, 0.5f);

@@ -17,14 +17,21 @@ static entity zox_tst_held_on_back(ecs* world, entity character) {
     return zox_valid(back) ? zox_get_link(world, back, DataLink) : 0;
 }
 
-// its action bar's punch slot's index
-static byte zox_tst_held_punch_index(ecs* world, entity actionbar) {
-    entity slots[zox_children_capacity];
-    const uint count = zox_get_children_by_id(world, actionbar, slots, zox_children_capacity, zox_id(Slot));
-    for (uint i = 0; i < count; i++) {
-        const entity data = zox_get_link(world, slots[i], DataLink);
-        if (zox_valid(data) && zox_getp(world, data) == meta_skill_punch) {
-            return zox_getv(slots[i], ChildIndex);
+static byte zox_tst_held_punch_index(ecs* world, entity character, entity actionbar) {
+    const entity realm = zox_get_link(world, character, RealmLink);
+    const entity punch = zox_get_link(world, realm, StartingSkillLink);
+    iter children = zox_children(world, actionbar);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            const entity slot = children.entities[i];
+            if (!zox_has(slot, Slot)) {
+                continue;
+            }
+            const entity skill = zox_get_link(world, slot, DataLink);
+            if (zox_valid(skill) && zox_get_prefab(world, skill) == punch) {
+                zox_children_end(children);
+                return zox_getv(slot, ChildIndex);
+            }
         }
     }
     return 0;

@@ -6,4 +6,6 @@
 #include "aura_particles.c"  // uses the test fixtures (characters/tst), not in release builds
 #include "punch_wind_up.c"
 #include "play_dead.c"
+#include "debuff_refresh.c"
+#include "damage_resolution.c"
 #endif

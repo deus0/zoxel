@@ -1,5 +1,4 @@
-// When health goes to 0, kill UserLink->value
-// Set Dead to 1
+// Give new characters the starting skills defined by their realm.
 void character_actions_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -11,11 +10,14 @@ void character_actions_spawn_system(iter* it) {
         if (state->value != zox_dirty_active) {
             continue;
         }
-        // skill!
-        entity actionbar = zox_get_child_by_id(world, e, zox_id(Actionbar));
-        // TODO: Find a punch skill at level 1
-        if (meta_skill_punch) {
-            entity e2 = spawn_user_skill(world, e, meta_skill_punch);
+        const entity realm = zox_get_link(world, e, RealmLink);
+        if (!zox_valid(realm)) {
+            continue;
+        }
+        const entity actionbar = zox_get_child_by_id(world, e, zox_id(Actionbar));
+        const entity starting_skill = zox_get_link(world, realm, StartingSkillLink);
+        if (zox_valid(starting_skill)) {
+            const entity e2 = spawn_user_skill(world, e, starting_skill);
             if (zox_valid(actionbar)) {
                 entity slot = zox_get_empty_slot(world, actionbar);
                 if (zox_valid(slot)) {
@@ -24,12 +26,18 @@ void character_actions_spawn_system(iter* it) {
             }
         }
         // humanoid npcs shoot too, picking punch or shoot by their threat's distance (ai/fun/skills.c)
-        if (meta_skill_shoot && zox_has(e, Villager)) {
-            spawn_user_skill(world, e, meta_skill_shoot);
+        if (zox_has(e, Villager)) {
+            const entity skill = zox_get_link(world, realm, VillagerSkillLink);
+            if (zox_valid(skill)) {
+                spawn_user_skill(world, e, skill);
+            }
         }
         // monsters (slimes) whip out a tentacle now and then
-        if (meta_skill_tentacle && zox_has(e, Monster)) {
-            spawn_user_skill(world, e, meta_skill_tentacle);
+        if (zox_has(e, Monster)) {
+            const entity skill = zox_get_link(world, realm, MonsterSkillLink);
+            if (zox_valid(skill)) {
+                spawn_user_skill(world, e, skill);
+            }
         }
     }
     zox_sys_on_end();

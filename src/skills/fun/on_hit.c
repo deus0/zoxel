@@ -28,17 +28,26 @@ void skill_on_hit(ecs* world, entity skill, entity user, entity target) {
     if (!zox_valid(skill) || !zox_valid(target) || zox_has(target, Dead)) {
         return;
     }
-    entity debuffs[32];
-    const uint count = zox_get_children_by_id(world, target, debuffs, 32, zox_id(Dot));
     zox_each_link(world, skill, OnHitLinks, prefab) {
-        byte again = 0;
-        for (uint i = 0; i < count && !again; i++) {
-            if (zox_is_instance_of(debuffs[i], prefab) && zox_get_link(world, debuffs[i], Skill) == skill) {
-                zox_setv(debuffs[i], DestroyInTime, zox_getv(prefab, DamageTime));
-                again = 1;
+        entity active = 0;
+        iter children = zox_children(world, target);
+        while (zox_children_next(children)) {
+            for (int i = 0; i < children.count; i++) {
+                const entity child = children.entities[i];
+                if (zox_has(child, Dot) && zox_is_instance_of(child, prefab) &&
+                    zox_get_link(world, child, Skill) == skill) {
+                    active = child;
+                    break;
+                }
+            }
+            if (active) {
+                zox_children_end(children);
+                break;
             }
         }
-        if (!again) {
+        if (active) {
+            zox_setv(active, DestroyInTime, zox_getv(prefab, DamageTime));
+        } else {
             spawn_debuff(world, prefab, target, user, skill);
         }
     }

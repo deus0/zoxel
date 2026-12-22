@@ -51,9 +51,19 @@ void zox_tst_npc_stats_check(ecs* world) {
         }
     }
     RealmBaseStats stats;
-    zox_tst_check(zox_valid(realm) && get_realm_base_stats(world, realm, &stats), "no realm stats");
-    if (!zox_valid(realm)) {
+    const byte valid_stats = zox_valid(realm) && get_realm_base_stats(world, realm, &stats);
+    zox_tst_check(valid_stats, "no realm stats");
+    if (!valid_stats) {
         return;
+    }
+    entity_array_d* definitions = zox_children_collect(world, realm, zox_id(Stat));
+    size_t base_count = 0;
+    for (size_t i = 0; i < definitions->size; i++) {
+        const entity stat = definitions->data[i];
+        if (stat == stats.soul || stat == stats.health || stat == stats.energy || stat == stats.mana ||
+            zox_has(stat, StatRegen) || zox_has(stat, StatBase) || zox_has(stat, StatIntelligence) || zox_has(stat, StatAgility)) {
+            definitions->data[base_count++] = stat;
+        }
     }
     int npcs = 0, wrong = 0, wrong_parent = 0, not_full = 0;
     ecs_iter_t it = ecs_each_id(world, zox_id(Character));
@@ -65,30 +75,32 @@ void zox_tst_npc_stats_check(ecs* world) {
             }
             npcs++;
             // every realm base stat exactly once
-            for (int s = 0; s < stats.count; s++) {
+            for (size_t s = 0; s < base_count; s++) {
+                const entity definition = definitions->data[s];
                 int found = 0;
                 iter it2 = zox_children(world, e);
                 while (zox_children_next(it2)) {
                     for (int j = 0; j < it2.count; j++) {
                         const entity stat = it2.entities[j];
-                        if (!is_realm_stat_of(world, stat, stats.all[s])) {
+                        if (!is_realm_stat_of(world, stat, definition)) {
                             continue;
                         }
                         found++;
                         wrong_parent += zox_get_parent(world, stat) != e;
-                        if (zox_has(stat, StatState) && stats.all[s] != stats.health) {
+                        if (zox_has(stat, StatState) && definition != stats.health) {
                             not_full += zox_getv(stat, StatValue) != zox_getv(stat, StatValueMax);
                         }
                     }
                 }
                 if (found != 1 && !wrong) {
-                    zox_log("[tst] npc [%s] has [%i] of [%s]", zox_getn(e), found, zox_getn(stats.all[s]));
+                    zox_log("[tst] npc [%s] has [%i] of [%s]", zox_getn(e), found, zox_getn(definition));
                 }
                 wrong += found != 1;
             }
         }
     }
-    zox_log("[tst] [%i] npcs initialized, [%i] realm base stats", npcs, stats.count);
+    dispose_entity_array_d(definitions);
+    zox_log("[tst] [%i] npcs initialized, [%zu] realm base stats", npcs, base_count);
     zox_tst_check(npcs >= 8, "only [%i] npcs initialized", npcs);
     zox_tst_check(wrong == 0, "[%i] npc stats missing or doubled", wrong);
     zox_tst_check(wrong_parent == 0, "[%i] stats aren't their npc's children", wrong_parent);

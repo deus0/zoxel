@@ -7,7 +7,6 @@
  * +-------------------------------------------------------+
  */
 #include "set/_.c"
-#include "dat/_.c"
 #include "com/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
@@ -45,5 +44,8 @@ void import_skills(ecs* world) {
     zox_tsts_aura_particles(world);
     zox_tsts_punch_wind_up(world);
     zox_tsts_play_dead(world);
+    zox_tsts_debuff_refresh();
+    zox_tst_add("damage_resolution", zox_tst_damage_resolution_ready, NULL, 10);
+    zox_tst_set_setup("damage_resolution", NULL, 1);
 #endif
 }

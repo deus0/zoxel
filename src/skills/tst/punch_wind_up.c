@@ -3,7 +3,7 @@
 //  back after contact looked like a pat; then a warmup timed the hit, a frame or two after the fist)
 //  - a user with the arm skeleton (bones/tst/arm_skeleton.c: no game, realm or body meshes), its arm raised (as
 //    holding the punch), a melee skill on it (prefab_skill_melee) slowed (a 3s swing) and begun (ActivateBegin, as
-//    its key does), its cost off (disable_skill_costs: not what's tested)
+//    its key does), and a resource stat that pays for one activation
 //  - the swing starts at the press, over the skill's swing time (SwingTime, its attack speed), a punch, of that skill
 //  - before the hit the hand is pulled back in (of the arm's reach, the guard's out 0.85), no hit yet; at the hit
 //    one hit, at the hit mark's time (within a frame or two); the real pose systems sampled at that mark check the hand out
@@ -14,6 +14,7 @@
 byte zox_tst_wind_stage = 0;
 double zox_tst_wind_at = 0;
 entity zox_tst_wind_skill = 0;
+static entity zox_tst_wind_resource;
 byte zox_tst_wind_swung = 0;        // the swing started at the press, of the skill, a punch
 double zox_tst_wind_swing_start = 0;
 float zox_tst_wind_swing_speed = 0;
@@ -71,8 +72,13 @@ byte zox_tst_punch_wind_up_ready(ecs* world) {
         return 0;
     }
     if (!zox_tst_wind_skill) {
-        disable_skill_costs = 1;
+        const entity resource = zox_new();
+        zox_make_prefab(resource);
+        zox_setv(resource, StatValue, 0);
+        zox_tst_wind_resource = spawn_stat_state(world, character, resource, 4, 4);
         zox_tst_wind_skill = spawn_user_skill(world, character, prefab_skill_melee);
+        zox_set_link(world, zox_tst_wind_skill, SkillResource, resource);
+        zox_setv(zox_tst_wind_skill, SkillCost, 3);
         zox_tst_waiting = "the punch skill";
         return 0;
     }
@@ -175,6 +181,7 @@ void zox_tst_punch_wind_up_check(ecs* world) {
     zox_log("[tst] punch_wind_up: hits before the hit [%i], after [%i], [%.3f]s after its mark", zox_tst_wind_hits_early,
         zox_tst_wind_hits, zox_tst_wind_hit_late);
     zox_tst_check(zox_valid(skill), "the character has no punch skill");
+    zox_tst_check(zox_getv(zox_tst_wind_resource, StatValue) == 1, "the punch did not spend exactly 3 resource");
     zox_tst_check(zox_tst_wind_stage >= 2, "the punch never swung");
     zox_tst_check(zox_tst_wind_swung, "the swing at the press isn't a punch");
     zox_tst_check(fabsf(zox_tst_wind_swing_speed - expected) < 0.001f, "the swing isn't over the skill's swing time [%f of %f]", zox_tst_wind_swing_speed, expected);

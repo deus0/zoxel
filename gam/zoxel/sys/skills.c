@@ -1,5 +1,3 @@
-entity zoxel_skill_slash = 0;    // the realm's sword skill (its swords' WieldSkill, sys/equipment.c), as punch's global
-
 void skills_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     float base_death_aura_damage = 1;
@@ -67,14 +65,14 @@ void skills_realm_spawn_system(iter* it) {
             if (zox_valid(physical_damage)) {
                 zox_link(world, e2, SkillDamageStat, physical_damage);
             }
-            meta_skill_punch = e2;
+            zox_link(world, e, StartingSkillLink, e2);
             // Slash: a sword's (doc/design/items.md Swords), drawn from the back as it's picked, a cut or a stab at
             //  random each use, its hit at the swing's; harder and further than a fist
-            zoxel_skill_slash = spawn_realm_skill_melee(world, e, prefab_skill_melee, "slash", "slash", ecolor,
+            const entity slash = spawn_realm_skill_melee(world, e, prefab_skill_melee, "slash", "slash", ecolor,
                 3, 5, 2, energy, 0.7f, 0, 0.6f, 0.55f);
-            zox_setv(zoxel_skill_slash, SkillSwings, (1 << zox_swing_cut) | (1 << zox_swing_stab));
+            zox_setv(slash, SkillSwings, (1 << zox_swing_cut) | (1 << zox_swing_stab));
             if (zox_valid(physical_damage)) {
-                zox_link(world, zoxel_skill_slash, SkillDamageStat, physical_damage);
+                zox_link(world, slash, SkillDamageStat, physical_damage);
             }
         }
         // Shoot
@@ -82,7 +80,7 @@ void skills_realm_spawn_system(iter* it) {
             color ecolor = (color) { 125, 175, 175, 255 };
             float range = 1.5f;
             float2 damage = (float2) { 1, 2 };
-            meta_skill_shoot = spawn_realm_skill_shoot(
+            const entity shoot = spawn_realm_skill_shoot(
                 world,
                 e,
                 prefab_skill_shoot,
@@ -97,18 +95,20 @@ void skills_realm_spawn_system(iter* it) {
                 0.5f,
                 0.5f);
             // its hits burn: 0.5 a second for 5s
-            zox_link(world, meta_skill_shoot, OnHitLinks, burn);
+            zox_link(world, shoot, OnHitLinks, burn);
+            zox_link(world, e, VillagerSkillLink, shoot);
         }
         // Tentacle: a slime's whip, now and then (its long cooldown), more than its pounce
         {
-            meta_skill_tentacle = spawn_realm_skill(world, e, prefab_skill_tentacle, "tentacle", "tentacle",
+            const entity tentacle = spawn_realm_skill(world, e, prefab_skill_tentacle, "tentacle", "tentacle",
                 realm_color(world, e, (theme_pick) theme_pick_plant));
-            zox_link(world, meta_skill_tentacle, SkillResource, energy);
-            zox_setv(meta_skill_tentacle, SkillCost, 2);
-            zox_setv(meta_skill_tentacle, SkillDamage, 2);
-            zox_setv(meta_skill_tentacle, SkillDamageMax, 3);
-            zox_setv(meta_skill_tentacle, SkillRange, 4);
-            skill_set_cast(world, meta_skill_tentacle, 0, 5);
+            zox_link(world, tentacle, SkillResource, energy);
+            zox_setv(tentacle, SkillCost, 2);
+            zox_setv(tentacle, SkillDamage, 2);
+            zox_setv(tentacle, SkillDamageMax, 3);
+            zox_setv(tentacle, SkillRange, 4);
+            skill_set_cast(world, tentacle, 0, 5);
+            zox_link(world, e, MonsterSkillLink, tentacle);
         }
         // Play dead: lie still till you move or use it again, hostile npcs leave you be (/give skill me play_dead)
         {
@@ -132,7 +132,6 @@ void skills_realm_spawn_system(iter* it) {
                 range,
                 0.5f,
                 0.5f);
-            meta_skill_aura_death = e2;
             // it poisons who's in it
             zox_link(world, e2, OnHitLinks, poison);
         }

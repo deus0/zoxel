@@ -11,6 +11,9 @@ zox_tag(AuraDot);
 zox_tag(Poison);
 zox_tag(Spawner);
 zox_tag(SkillResource);
+zox_tag(StartingSkillLink);   // a realm -> the skill each of its characters starts with
+zox_tag(VillagerSkillLink);   // a realm -> what its villagers know besides
+zox_tag(MonsterSkillLink);    // a realm -> what its monsters know besides
 zox_tag(SkillDamageStat);    // realm stat added to skill damage, ie physical damage
 zoxc_byte(SkillActive);
 zoxc_float(SkillDamage);
@@ -36,6 +39,9 @@ void zox_components_skills(ecs* world) {
     zoxd_tag(Skill);
     zoxd_tag_event(GenerateSkills);
     zoxd_tag(SkillResource);
+    zoxd_nf_link(StartingSkillLink);
+    zoxd_nf_link(VillagerSkillLink);
+    zoxd_nf_link(MonsterSkillLink);
     zoxd_nf_link(SkillDamageStat);
     zoxd_tag(Dot);
     zoxd_tag(Poison);

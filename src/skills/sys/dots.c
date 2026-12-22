@@ -1,7 +1,5 @@
 // DotsSystem - skill applies damage to a users health
 void dots_system(iter* it) {
-    // const float damage_rate = 1.0f; // add this property to dot entity
-    // byte dbg_log = 0;
     init_delta_time();
     zox_sys_on_begin();
     zox_sys_world();
@@ -20,16 +18,11 @@ void dots_system(iter* it) {
         }
         // its harm a second (below 0 it heals)
         float apply_damage = damage->value * rate->value;
-        // Modify Damage by Attackers Buffs
-        // TODO: We should apply this when adding Debuffs
         entity attacker = zox_get_link(world, e, Spawner);
         if (zox_valid(attacker) &&
             !zox_has(attacker, Dead))
         {
-            // todo: influence stat link for auras -> to determine strengthing stats
-            // entity attacker_stats[stats_children_capacity];
-            // uint attacker_stats_length = zox_get_children(world, attacker, attacker_stats, stats_children_capacity);
-            // TODO: Link Skills to Stats that boost them
+            // Keep the existing third-attribute rule until realm effects name a boost explicitly.
             entity boost_stat = 0;
             int k = 0;
             iter it2 = zox_children(world, attacker);
@@ -45,10 +38,12 @@ void dots_system(iter* it) {
                         break;
                     }
                 }
+                if (boost_stat) {
+                    zox_children_end(it2);
+                    break;
+                }
             }
-            // Debuff Stat needs a StatLink here
-            // assuming intelligence is like 4th stat attribute for now
-            // stronger either way: more damage (negative) or more healing, it lessened a damage before
+            // Positive rates damage and negative rates heal. The attribute strengthens either effect.
             if (boost_stat) {
                 apply_damage += (apply_damage < 0 ? -1 : 1) * zox_getv(boost_stat, StatValue);
             }
@@ -56,23 +51,12 @@ void dots_system(iter* it) {
         // the character being damaged by debuff
         entity health_stat = zox_get_child_by_id(world, defender, zox_id(StatHealth));
         if (!health_stat) {
-            zox_logw("Uuser had no health");
+            zox_logw("debuff target had no health");
             continue;
         }
-        // const entity health_stat = statLinks->value[0];
-        float stat_value_max = zox_getv(health_stat, StatValueMax);
-        StatValue* stat = zox_getm(health_stat, StatValue);
-        const int shown = (int) stat->value;
-        stat->value -= delta_time * apply_damage;
-        if (stat->value < 0) {
-            stat->value = 0;
-        } else if (stat->value > stat_value_max) {
-            stat->value = stat_value_max;
-        }
-        if ((int) stat->value != shown) {
+        if (change_stat_state(world, health_stat, -delta_time * apply_damage)) {
             zox_add(health_stat, DataDirty);    // its bar and journal, a whole number at a time
         }
-        // rememer last to give xp - wait this tick rate - warlocks will always get xp lmao
         // its spawner may be gone (killed, a burn outlives its shooter)
         if (zox_valid(attacker)) {
             combat_on_hit(world, defender, attacker);

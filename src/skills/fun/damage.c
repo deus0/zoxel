@@ -1,9 +1,6 @@
 // Shared skill damage, used by melee and projectiles
 
-#define skill_damage_npc_multiplier 0.7f    // EASY MODE, npcs deal less damage
-#define skill_damage_knockback_min 1.5f
-#define skill_damage_knockback_max 3.5f
-#define skill_damage_popup_spawn_y 0.18f
+static const float skill_damage_npc_multiplier = 0.7f;
 
 // Rolls a skills damage, adding the users damage stat, i.e. physical damage (boosted by strength)
 float get_skill_damage(
@@ -36,8 +33,6 @@ byte damage_character(
     float damage,
     float3 knockback_normal)
 {
-    byte dbg_log = 0;
-    color popup_color = (color) { 255, 0, 0, 255 };
     // targets defence, ie physical defence (boosted by endurance)
     entity realm_damage_stat = zox_valid(skill) ?
         zox_get_link(world, skill, SkillDamageStat) :
@@ -57,51 +52,10 @@ byte damage_character(
         zox_loge("hit user had no health");
         return 0;
     }
-    float stat_value_max = zox_getv(health, StatValueMax);
-    StatValue* state = zox_getm(health, StatValue);
-    state->value -= damage;
-    if (state->value < 0) {
-        state->value = 0;
-    } else if (state->value > stat_value_max) {
-        state->value = stat_value_max - damage;
-        zox_loge("Stat is over max? [%f]", stat_value_max);
-    }
+    change_stat_state(world, health, -damage);
     zox_add(health, Dirty);
     zox_add(health, DataDirty);
-    if (dbg_log) {
-        zox_log("[%s] took [%f] damage and is on [%f] health",
-            zox_get_name(hit),
-            damage,
-            state->value)
-    }
-    if (zox_valid(user)) {
-        combat_on_hit(world, hit, user);
-    }
-    zox_add(hit, JustHit);
-    // hit sound
-    spawn_character_hit_sound(world, hit);
-    // knockback
-    float3 hit_impulse = float3_scale(
-        knockback_normal,
-        randf_range(skill_damage_knockback_min, skill_damage_knockback_max));
-    physics3_kick(world, hit, hit_impulse);
-    // damage popup
-    float3 bounds3D = zox_getv(hit, Bounds3D);
-    float3 hit_character_position = zox_getv(hit, Position3D);
-    float3 popup_position = (float3) {
-        hit_character_position.x,
-        hit_character_position.y + bounds3D.y + skill_damage_popup_spawn_y,
-        hit_character_position.z
-    };
-    char popup_text[64];
-    sprintf(popup_text, "%i", (int) floor(damage));
-    spawn_popup3_easy(
-        world,
-        popup_text,
-        popup_color,
-        popup_position,
-        zox_popup_scale,
-        randf_range(4, 8));
+    combat_present_hit(world, hit, user, damage, knockback_normal);
     return 1;
 }
 
