@@ -194,7 +194,7 @@ byte zox_tst_held_sword_ready(ecs* world) {
             return 0;
         }
         if (zox_tst_sword_kinds == ((1 << zox_swing_cut) | (1 << zox_swing_stab)) || zox_tst_sword_uses >= 16) {
-            zox_setv(character, ActionIndex, zox_tst_held_punch_index(world, actionbar));
+            zox_setv(character, ActionIndex, zox_tst_held_punch_index(world, character, actionbar));
             zox_tst_sword_at = zox_current_time;
             zox_tst_sword_stage = 7;
             return 0;

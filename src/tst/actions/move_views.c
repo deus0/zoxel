@@ -144,7 +144,7 @@ static byte zox_tst_move_pick(ecs* world, entity character, entity actionbar, by
         case zox_tst_move_jump: case zox_tst_move_fall:
             return zox_tst_move_slot(world, actionbar, 0);
         case zox_tst_move_punch: case zox_tst_move_put_back: case zox_tst_move_put_back_behind:
-            return zox_tst_move_slot(world, actionbar, meta_skill_punch);
+            return zox_tst_move_slot(world, actionbar, zox_get_link(world, realm, StartingSkillLink));
         case zox_tst_move_draw: case zox_tst_move_draw_behind: case zox_tst_move_cut: case zox_tst_move_stab: {
             entity back = 0;
             const entity weapon = wield_weapon(world, character, &back);
@@ -215,7 +215,7 @@ byte zox_tst_move_views_ready(ecs* world) {
         if (zox_tst_move_pick(world, character, actionbar, zox_tst_move_draw) == 255) {
             return 0;
         }
-        zox_setv(character, ActionIndex, zox_tst_move_slot(world, actionbar, meta_skill_punch));
+        zox_setv(character, ActionIndex, zox_tst_move_slot(world, actionbar, zox_get_link(world, realm, StartingSkillLink)));
         zox_tst_move_stage = 3;
         zox_tst_move_time = zox_current_time;
         return 0;
