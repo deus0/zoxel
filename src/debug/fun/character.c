@@ -172,11 +172,11 @@ uint zox_dbg_label_inside_chunk(
         " - Tunk [%s]\n", zox_getn(tunk));
     if (zox_valid(tunk)) {
         byte tunk_lod = zox_getv(tunk, TunkLod);
-        byte generate2 = zox_getv(tunk, GenerateTunk);
+        byte generate2 = zox_getv(tunk, GenerateCounter);
         index += snprintf(buffer + index, size - index,
             "   - Lod [%i]\n", tunk_lod);
         index += snprintf(buffer + index, size - index,
-            "   - Generate [%i]\n",
+            "   - Work left [%i]\n",
             generate2);
     }
     index += snprintf(buffer + index, size - index,

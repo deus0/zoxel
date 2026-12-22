@@ -3,7 +3,8 @@ static inline byte mountain_clears_vegetation(int distance, int radius) {
     return distance < radius / 3;
 }
 
-// NOTE: Adds height to the heightmap using region mountains
+// A tunk's mountains added to its height and vegetation maps (GenerateMountains, its work as it starts generating:
+//  the observer below), once both are made (its query's !GenerateHeights, !GenerateVegetation) and its region's done
 void mountain_map_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -11,21 +12,18 @@ void mountain_map_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(TunkLod);
     zox_sys_in(TunkPosition);
-    zox_sys_out(GenerateTunk);
+    zox_sys_out(GenerateCounter);
     zox_sys_out(VegetationMap);
     zox_sys_out(HeightMap);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TunkLod, lod);
         zox_sys_i(TunkPosition, tunk_position);
-        zox_sys_o(GenerateTunk, generate);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_o(VegetationMap, vegetation_map);
         zox_sys_o(HeightMap, height_map);
-        if (generate->value != zox_generate_tunk_mountains) {
-            continue;
-        }
         if (zox_disable_mountains || zox_flatlands) {
-            generate->value = zox_generate_tunk_towns;
+            generate_step_end(world, e, zox_id(GenerateMountains), counter);
             continue;
         }
         // its region and sizes (regions/fun/tunk.c)
@@ -96,7 +94,12 @@ void mountain_map_system(iter* it) {
                 }
             }
         }
-        generate->value = zox_generate_tunk_towns;
+        generate_step_end(world, e, zox_id(GenerateMountains), counter);
     }
     zox_sys_on_end();
 } zoxd_system(mountain_map_system);
+
+// a tunk starts generating (core Generating): its mountains are work to do
+void tunk_mountains_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateMountains));
+}

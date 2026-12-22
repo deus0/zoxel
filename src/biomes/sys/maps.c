@@ -1,4 +1,4 @@
-// Generates a Biome Map
+// A tunk's biome map (GenerateBiomes, its work as it starts generating: the observer below), then its biome link
 void biome_map_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -6,19 +6,16 @@ void biome_map_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(TunkLod);
     zox_sys_in(TunkPosition);
-    zox_sys_out(GenerateTunk);
+    zox_sys_out(GenerateCounter);
     zox_sys_out(BiomeMap);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TunkLod, lod);
         zox_sys_i(TunkPosition, tunk_position);
-        zox_sys_o(GenerateTunk, generate);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_o(BiomeMap, biomes);
-        if (generate->value != zox_generate_tunk_biomes) {
-            continue;
-        }
         if (zox_disable_biomes) {
-            generate->value = zox_generate_tunk_heights;
+            generate_step_end(world, e, zox_id(GenerateBiomes), counter);
             continue;
         }
         entity terrain = zox_get_parent(world, e);
@@ -70,7 +67,13 @@ void biome_map_system(iter* it) {
                 }
             }
         }
-        generate->value = zox_generate_tunk_heights;
+        biome_map_link(world, e, biomes);
+        generate_step_end(world, e, zox_id(GenerateBiomes), counter);
     }
     zox_sys_on_end();
 } zoxd_system(biome_map_system);
+
+// a tunk starts generating (core Generating): its biome map is work to do
+void tunk_biomes_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateBiomes));
+}

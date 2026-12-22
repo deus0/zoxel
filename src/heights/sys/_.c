@@ -9,10 +9,13 @@ void zox_systems_heights(ecs* world) {
         [in] tunks.TunkPosition,
         [in] tunks.BiomeMap,
         [in] rendering.RenderDistance,
-        [out] tunks.GenerateTunk,
+        [out] core.GenerateCounter,
         [out] tunks.HeightMap,
-        [none] tunks.Tunk
+        [none] tunks.Tunk,
+        [none] heights.GenerateHeights,
+        [none] !biomes.GenerateBiomes
     );
+    zox_on_add(tunk_heights_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
     zox_system(
         landfill_chunk_system,
         zoxp_octree_write,

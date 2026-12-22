@@ -52,7 +52,6 @@ static void zox_tst_vc_spawn(ecs* world) {
     zox_setv(tunk, TunkPosition, int2_zero);
     zox_setv(tunk, TunkLod, depth);
     zox_setv(tunk, RenderDistance, 0);
-    zox_setv(tunk, GenerateTunk, 0);
     HeightMap* heights = zox_getm(tunk, HeightMap);
     BiomeMap* biomes = zox_getm(tunk, BiomeMap);
     VegetationMap* vegetation = zox_getm(tunk, VegetationMap);

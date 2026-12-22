@@ -2,6 +2,8 @@
 // TODO: use height frequency from biome maps
 // TODO: Check Sand Height in this system
 
+// A tunk's vegetation map (GenerateVegetation, its work as it starts generating: the observer below), once its
+//  biomes are made (its query's !GenerateBiomes)
 void vegetation_map_system(iter* it) {
     zox_sys_on_begin();
     // uint seed = global_seed;
@@ -10,20 +12,17 @@ void vegetation_map_system(iter* it) {
     zox_sys_in(TunkLod);
     zox_sys_in(TunkPosition);
     zox_sys_in(BiomeMap);
-    zox_sys_out(GenerateTunk);
+    zox_sys_out(GenerateCounter);
     zox_sys_out(VegetationMap);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TunkLod, lod);
         zox_sys_i(TunkPosition, tunk_position);
         zox_sys_i(BiomeMap, biome_map);
-        zox_sys_o(GenerateTunk, generate);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_o(VegetationMap, vegetation_map);
-        if (generate->value != zox_generate_tunk_vegetation) {
-            continue;
-        }
         if (zox_disable_vegetation) {
-            generate->value = zox_generate_tunk_mountains;
+            generate_step_end(world, e, zox_id(GenerateVegetation), counter);
             continue;
         }
 #ifdef zox_safety_checks
@@ -106,10 +105,15 @@ void vegetation_map_system(iter* it) {
                     get_ground_cover(global_position, terrain_length, seed, shares);
             }
         }
-        generate->value = zox_generate_tunk_mountains;
+        generate_step_end(world, e, zox_id(GenerateVegetation), counter);
     }
     zox_sys_on_end();
 } zoxd_system(vegetation_map_system);
+
+// a tunk starts generating (core Generating): its vegetation map is work to do
+void tunk_vegetation_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateVegetation));
+}
 
 /*byte value;
 if (perlin_value >= flower_chance) {

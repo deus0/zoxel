@@ -107,8 +107,8 @@ void landfill_chunk_system(iter* it) {
             continue;
         }
 #endif
-        // If still generating, we wait
-        if (zox_getv(tunk, GenerateTunk)) {
+        // its maps still generating, or held to start again at a new lod (TunkLodPending), we wait
+        if (zox_has(tunk, Generating) || zox_has(tunk, TunkLodPending)) {
             continue;
         }
         const byte build_depth = zox_getv(tunk, TunkLod);

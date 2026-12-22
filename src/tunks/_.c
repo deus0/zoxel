@@ -11,14 +11,6 @@
  * */
 byte zox_flatlands = 0;
 
-// Tunk States
-#define zox_generate_tunk_start 1
-#define zox_generate_tunk_biomes 1
-#define zox_generate_tunk_heights 2
-#define zox_generate_tunk_vegetation 3
-#define zox_generate_tunk_mountains 4
-#define zox_generate_tunk_towns 5
-#define zox_generate_tunk_end 6
 
 #define zox_vegetation_dirt 0
 #define zox_vegetation_grass 1

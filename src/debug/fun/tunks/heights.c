@@ -15,7 +15,7 @@ void heights_texture_system(iter* it) {
         entity tunk = zox_get_link(world, e, TunkLink);
 #ifdef zox_safety_checks
         if (!zox_valid(tunk) ||
-            !zox_has(tunk, GenerateTunk) ||
+            !zox_has(tunk, Tunk) ||
             !zox_has(tunk, HeightMap))
         {
             size->value = int2_single(0);
@@ -32,7 +32,7 @@ void heights_texture_system(iter* it) {
         }
 #endif
         // NOTE: Generation Delay for Tunks
-        if (zox_getv(tunk, GenerateTunk)) {
+        if (zox_has(tunk, Generating)) {
             if (dbg_log) {
                 zox_logw("Tunk Still Generating [%s]", zox_get_name(tunk));
             }

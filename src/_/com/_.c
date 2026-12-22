@@ -37,6 +37,7 @@ zoxc_byte(Count);           // how many, generic (i.e. a sprinkle node's dots)
 zoxc_byte(Busy);
 zoxc_byte(Ready);
 zoxc_state(Generate);
+zoxc_byte(GenerateCounter);  // modules' work left on an entity while it's Generating (fun/generate.c)
 zoxc_double(DiedTime);
 // identitys
 zoxc_ulong(ID); // Persistent entity identity; zero is unassigned.
@@ -131,6 +132,7 @@ void zox_components_core(ecs* world) {
     zoxd_byte(Busy);
     zoxd_byte(Ready);
     zoxd_state(Generate);
+    zoxd_byte(GenerateCounter);
     zoxd_nf_link(SystemLink);
     zoxd_double(DiedTime);
     // ids

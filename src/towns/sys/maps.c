@@ -43,7 +43,8 @@ static inline void town_map_roads(const RegionTunk* rt, const int3* segments, in
 
 #define highway_ends_max_tunk 64
 
-// NOTE: This builds out Simple Town Data into 2D Maps!
+// A tunk's towns, highways and homes drawn into its maps (GenerateTowns, its work as it starts generating: the
+//  observer below), after its mountains (its query's !GenerateMountains) and once its region's done
 void town_map_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -53,7 +54,7 @@ void town_map_system(iter* it) {
     zox_sys_in(TunkLod);
     zox_sys_in(TunkPosition);
     zox_sys_in(BiomeMap);
-    zox_sys_out(GenerateTunk);
+    zox_sys_out(GenerateCounter);
     zox_sys_out(HeightMap);
     zox_sys_out(VegetationMap);
     zox_sys_out(TownMap);
@@ -62,16 +63,13 @@ void town_map_system(iter* it) {
         zox_sys_i(TunkLod, lod);
         zox_sys_i(TunkPosition, tunk_position);
         zox_sys_i(BiomeMap, biome_map);
-        zox_sys_o(GenerateTunk, generate);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_o(HeightMap, height_map);
         zox_sys_o(VegetationMap, vegetation_map);
         zox_sys_o(TownMap, town_map);
-        if (generate->value != zox_generate_tunk_towns) {
-            continue;
-        }
         // not disabled for 2, thats maps only
         if (zox_disable_towns == 1) {
-            generate->value = zox_generate_tunk_end;
+            generate_step_end(world, e, zox_id(GenerateTowns), counter);
             continue;
         }
         // its region and sizes (regions/fun/tunk.c)
@@ -251,7 +249,12 @@ void town_map_system(iter* it) {
             town_map_roads(&rt, segments, highways_count, highway_half + 0.5f, zox_town_type_none, zox_town_type_highway,
                 NULL, 0, town_map, height_map, vegetation_map);
         }
-        generate->value = zox_generate_tunk_end;
+        generate_step_end(world, e, zox_id(GenerateTowns), counter);
     }
     zox_sys_on_end();
 } zoxd_system(town_map_system);
+
+// a tunk starts generating (core Generating): its towns are work to do
+void tunk_towns_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateTowns));
+}

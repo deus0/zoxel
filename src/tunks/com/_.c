@@ -3,7 +3,7 @@ zox_tag(TunkTexture);
 zox_tag(GenerateTunkTexture);    // a map piece's texture drawn by its kind's system (TunkTexture, RegionTexture, towns' TownTexture)
 zox_tag(RegionTexture);
 zox_tag(HeightsTexture);
-zoxc_byte(GenerateTunk);
+zox_tag(TunkLodPending);    // a lod raised while it generates, held in its RenderDepth till it's done (sys/stack_trigger.c)
 zoxc_byte(TunkLod);
 zoxc_int2(TunkPosition);
 zoxc_arrayd(BiomeMap, byte);
@@ -23,11 +23,11 @@ zox_tag(TunkLink);
 
 void zox_components_tunks(ecs *world) {
     zoxd_tag(Tunk);
+    zoxd_tag(TunkLodPending);
     zoxd_tag(TunkTexture);
     zoxd_tag(GenerateTunkTexture);
     zoxd_tag(RegionTexture);
     zoxd_tag(HeightsTexture);
-    zoxd_byte(GenerateTunk);
     zoxd_byte(TunkLod);
     zoxd_int2(TunkPosition);
     zoxd_arrayd(BiomeMap);

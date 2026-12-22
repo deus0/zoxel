@@ -49,10 +49,10 @@ void zox_tst_spawn_dump_column(ecs* world, entity terrain, int3 column) {
             }
             const entity t = zox_get_link(world, c, TunkLink);
             const int3 p = zox_getv(c, ChunkPosition);
-            zox_log("[tst]   generating [%s] at [%ix%ix%i] state [%i] depth [%i] distance [%i] tunk [%s] generate_tunk [%i] tunk_lod [%i]",
+            zox_log("[tst]   generating [%s] at [%ix%ix%i] state [%i] depth [%i] distance [%i] tunk [%s] tunk work left [%i] tunk_lod [%i]",
                 zox_getn(c), p.x, p.y, p.z, zox_getv(c, GenerateChunk), zox_getv(c, NodeDepth), zox_getv(c, RenderDistance),
                 zox_valid(t) ? zox_getn(t) : "none",
-                zox_valid(t) && zox_has(t, GenerateTunk) ? zox_getv(t, GenerateTunk) : -1,
+                zox_valid(t) && zox_has(t, GenerateCounter) ? zox_getv(t, GenerateCounter) : -1,
                 zox_valid(t) && zox_has(t, TunkLod) ? zox_getv(t, TunkLod) : -1);
         }
     }

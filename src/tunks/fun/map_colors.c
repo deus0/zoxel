@@ -10,7 +10,7 @@ byte tunk_map_colors(ecs* world, entity tunk) {
     if (zox_get(tunk, TunkMapColors)->length) {
         return 1;
     }
-    if (!zox_has(tunk, GenerateTunk) || zox_getv(tunk, GenerateTunk)) {
+    if (!zox_has(tunk, Tunk) || zox_has(tunk, Generating)) {
         return 0;
     }
     const Chunk3Stack* stack = zox_get(tunk, Chunk3Stack);

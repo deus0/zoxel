@@ -60,7 +60,6 @@ static inline void zox_tst_lr_spawn(ecs* world) {
     zox_set_parent(world, zox_tst_lr_tunk, zox_tst_lr_terrain);
     zox_setv(zox_tst_lr_tunk, TunkPosition, int2_zero);
     zox_setv(zox_tst_lr_tunk, RenderDistance, 0);
-    zox_setv(zox_tst_lr_tunk, GenerateTunk, 0);
     zox_tst_lr_chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_lit, zox_tst_lr_terrain, int3_zero,
         zox_tst_lr_coarse_depth);
     zox_add(zox_tst_lr_chunk, TerrainChunk);

@@ -41,6 +41,7 @@ static byte zox_tst_tunk_map_colors_ready(ecs* world) {
     zox_tst_tunk_voxel(world, top, (byte3) { 1, 3, 1 }, 2);
     const entity tunk = zox_new();
     zox_set_parent(world, tunk, terrain);
+    zox_add(tunk, Tunk);
     zox_add(tunk, TunkMapColors);
     Chunk3Stack stack = (Chunk3Stack) { 0 };
     initialize_Chunk3Stack(&stack, 2);
@@ -48,9 +49,9 @@ static byte zox_tst_tunk_map_colors_ready(ecs* world) {
     stack.value[1] = top;
     zox_set_ptr(tunk, Chunk3Stack, stack);
     dispose_Chunk3Stack(&stack);
-    zox_setv(tunk, GenerateTunk, zox_generate_tunk_end);
+    zox_add(tunk, Generating);
     zox_tst_check(!tunk_map_colors(world, tunk) && !zox_get(tunk, TunkMapColors)->length, "made colours while it generates");
-    zox_setv(tunk, GenerateTunk, 0);
+    zox_remove(tunk, Generating);
     zox_tst_check(tunk_map_colors(world, tunk), "made no colours");
     const TunkMapColors* colors = zox_get(tunk, TunkMapColors);
     zox_tst_check(colors->length == zox_tst_tunk_side * zox_tst_tunk_side, "[%i] colours, not a side squared", colors->length);

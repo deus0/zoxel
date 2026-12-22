@@ -86,11 +86,12 @@ From the player moving to a new LOD on screen:
    - out of range: deletes the tunk and its chunks (doesn't use a slot)
    - same distance: nothing (doesn't use a slot)
    - new distance: sets `RenderDistance` + dirty on the tunk and its `2·vertical+1` chunks (**uses a slot**)
-   - new LOD (`camera_distance_to_terrain_render_depth`): also `RenderDepth`, `TunkLod` + `GenerateTunk` if it went up,
+   - new LOD (`camera_distance_to_terrain_render_depth`): also `RenderDepth`, `TunkLod` + core `Generating` if it went
+     up (`TunkLodPending` if its maps still generate: it starts again at the new LOD once they're done),
      each chunk `ChunkLodDirty = start`, `BuildDisabled` on its active mesh, its lights cleared if the depth went up
    - no tunk yet: spawns its region if needed, the tunk and its chunks (**uses a slot**)
 4. `chunk_lod_system`: `ChunkLodDirty` generate → generating, and `GenerateChunk` if the depth went up.
-5. Generation: landfill (waits for its tunk's `GenerateTunk`, the height and biome maps), vegetation, towns,
+5. Generation: landfill (waits for its tunk's `Generating`, the height and biome maps), vegetation, towns,
    sunlight. Then `chunk_lod_system` generating → spawn once no generation tags are left.
 6. `chunk_mesh_spawn2_system` (main thread): spawns the mesh for the new depth → toggle.
 7. Sides (`chunk_sides_system`, 3ms a worker a frame), the mesh (`chunk3_textured_build_system`), lights
@@ -175,7 +176,7 @@ the mesh and its lights, so these two caps gate every swap.
 
 ### 5. Tunk maps on every LOD increase
 
-An LOD increase sets `GenerateTunk`, which regenerates the tunk's height and biome maps, and landfill waits for it
+An LOD increase adds core `Generating`, which regenerates the tunk's height and biome maps, and landfill waits for it
 (`heights/sys/landfill.c:72`). doc/todo/next.md already notes `height_map_system` lagging and tunk generation needing LODs.
 
 ### 6. Old meshes collecting `BuildMesh`

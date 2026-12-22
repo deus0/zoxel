@@ -1,4 +1,4 @@
-// tst: region_generate, a region goes through every module's work (regions/fun/generate.c), towns after mountains
+// tst: region_generate, a region goes through every module's work (src/_/fun/generate.c), towns after mountains
 //  - a region of the explicit world's terrain (world_only.c, no player or streaming) given core Generating: each
 //    module's observer adds its work tag and counts it (GenerateCounter), its system ends it
 //  - at once: all 4 tags (GenerateMountains, GenerateTowns, GenerateDungeons, GeneratePopulation), its counter 4
@@ -36,7 +36,7 @@ byte zox_tst_region_generate_ready(ecs* world) {
         const int2 position = { 3, -2 };
         zox_tst_rg_region = spawn_region(world, prefab_region, terrain, zox_tst_rg_seed, position, int2_one,
             int2_scale1(position, length), int2_single(length));
-        zox_tst_region_generate(world, zox_tst_rg_region, NULL, 0);
+        zox_tst_generate_from(world, zox_tst_rg_region, NULL, 0);
         zox_tst_rg_counter_start = zox_getv(zox_tst_rg_region, GenerateCounter);
         for (byte i = 0; i < zox_tst_rg_tags; i++) {
             zox_tst_rg_tags_start += zox_has_id(zox_tst_rg_region, zox_tst_rg_tag(i));

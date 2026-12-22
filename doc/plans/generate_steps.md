@@ -32,12 +32,25 @@ Done: `GenerateRegion` and its step values are gone (done.md). tst region_genera
 - **Waits** by queries alone: towns `!GenerateMountains`, dungeons `!GenerateTowns`, population `!GenerateTowns` (it
   reads only the towns; it was after dungeons before, now beside them). Towns moved after mountains in the module
   order (src/modules.h, derived from towns naming the tag); no other module moved.
-- **`GenerateCounter`** (a byte) and the helpers live in regions (regions/com, regions/fun/generate.c): core when
-  tunks take them too.
+- **`GenerateCounter`** (a byte) and the helpers are core's (src/_/com, src/_/fun/generate.c, moved from regions
+  2026-12-22), generic for any kind.
 - **Readers** of a done region check `!Generating` (regions/fun/tunk.c, dungeons/sys/chunks.c, town_placer.c, tests);
-  highways wait on `GenerateTowns`. Tests start a fixture region from one module's work with `zox_tst_region_generate`
-  (regions/tst), the earlier modules' tags ended as done.
-- Next: tunks, then the chunks' generate part.
+  highways wait on `GenerateTowns`. Tests start a fixture region from one module's work with `zox_tst_generate_from`
+  (src/_/fun/generate.c), the earlier modules' tags ended as done.
+- Next: the chunks' generate part.
+
+## Built for tunks (2026-12-22)
+
+Done: `GenerateTunk` and its step values are gone. tst tunk_generate checks it as data.
+
+- The stream adds core `Generating` to a tunk it spawns, or when its lod goes up. Biomes, heights, vegetation,
+  mountains and towns each add their tag (`GenerateBiomes`, `GenerateHeights`, `GenerateVegetation`,
+  `GenerateMountains`, `GenerateTowns`) as regions do. Heights and vegetation wait on `!GenerateBiomes`, mountains on
+  both, towns on `!GenerateMountains`. The biome link is made as its biome map is done (biomes/sys/average.c).
+- `tunk_generated_event` (tunks/sys/stack_trigger.c, OnRemove of `Generating`) tells its chunks (RenderDepthDirty).
+- A lod raised while it generates is held: the stream adds `TunkLodPending` (its new lod in RenderDepth), and
+  `tunk_lod_pending_system` starts it again at that lod once `Generating` is gone. Landfill waits on both.
+- Readers check `Generating`.
 
 ## Today
 

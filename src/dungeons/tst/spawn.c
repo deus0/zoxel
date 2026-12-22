@@ -27,7 +27,7 @@ static entity zox_tst_dungeons_region(ecs* world, entity terrain, int2 position,
     zox_setv(e, BlockSize2, int2_single(512));
     if (generating) {
         const entity done[] = { zox_id(GenerateMountains), zox_id(GenerateTowns) };
-        zox_tst_region_generate(world, e, done, 2);
+        zox_tst_generate_from(world, e, done, 2);
     }
     return e;
 }

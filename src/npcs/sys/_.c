@@ -19,13 +19,13 @@ void zox_systems_characters3_terrain(ecs* world) {
         zoxp_update,
         [in] blocks.BlockPosition2,
         [in] blocks.BlockSize2,
-        [out] regions.GenerateCounter,
+        [out] core.GenerateCounter,
         [out] npcs.PopulationMap,
         [none] regions.Region,
         [none] npcs.GeneratePopulation,
         [none] !towns.GenerateTowns     // from its towns
     );
-    zox_on_add(region_population_generate_event, [out] regions.GenerateCounter, [none] regions.Region, [none] core.Generating);
+    zox_on_add(region_population_generate_event, [out] core.GenerateCounter, [none] regions.Region, [none] core.Generating);
     zox_system(
         characters_can_spawn_system,
         zoxp_update,

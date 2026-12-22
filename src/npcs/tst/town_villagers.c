@@ -24,7 +24,7 @@ static inline void zox_tst_tv_spawn(ecs* world, entity terrain) {
     zox_tst_tv_region = spawn_region(world, prefab_region, terrain, 666, int2_zero, int2_one, int2_zero,
         int2_single(length * region_dividor));
     const entity done[] = { zox_id(GenerateMountains), zox_id(GenerateTowns), zox_id(GenerateDungeons) };
-    zox_tst_region_generate(world, zox_tst_tv_region, done, 3);     // from its population on
+    zox_tst_generate_from(world, zox_tst_tv_region, done, 3);     // from its population on
     const int side = length * zox_tst_tv_side;
     const entity town = spawn_town(world, prefab_town, zox_tst_tv_region, 666, int2_single(side / 2),
         byte2_single(side), 5, 5);

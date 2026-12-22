@@ -6,7 +6,7 @@ terrain chunks as they generate. Design ideas (cores, growth, monsters): [design
 ## Lifecycle
 
 ```text
-region   core Generating: each module's observer adds its work (regions/fun/generate.c), the last ends it
+region   core Generating: each module's observer adds its work (src/_/fun/generate.c), the last ends it
          GenerateDungeons, once the towns are placed (its query's !GenerateTowns)
                                                         │
               dungeons_spawn_system (sys/spawn.c) ──────┘  for each dungeon placed:

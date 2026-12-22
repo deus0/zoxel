@@ -13,7 +13,7 @@ void region_texture_system(iter* it) {
         entity tunk = zox_get_link(world, e, TunkLink);
 #ifdef zox_safety_checks
         if (!zox_valid(tunk) ||
-            !zox_has(tunk, GenerateTunk))
+            !zox_has(tunk, Tunk))
         {
             zox_loge("Invalid Tunk in Region Maps");
             size->value = int2_single(0);

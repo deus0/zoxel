@@ -34,7 +34,8 @@ static entity zox_tst_town_tunk(ecs* world, entity terrain, entity region, int2 
         towns->value[i] = 0;
         vegetation->value[i] = 0;
     }
-    zox_setv(tunk, GenerateTunk, zox_generate_tunk_towns);
+    const entity done[] = { zox_id(GenerateBiomes), zox_id(GenerateHeights), zox_id(GenerateVegetation), zox_id(GenerateMountains) };
+    zox_tst_generate_from(world, tunk, done, 4);
     return tunk;
 }
 
@@ -65,12 +66,12 @@ byte zox_tst_town_fixture_maps_ready(ecs* world) {
         }
         return 0;
     }
-    // every tunk drawn (GenerateTunk on from its towns step once its town map is drawn), a 300 frame cap for the
+    // every tunk drawn (its Generating removed once its town map is drawn), a 300 frame cap for the
     //  checks to say what's missing
     zox_tst_waiting = "the town to draw into its tunks";
     int generating = 0;
     for (int i = 0; i < zox_tst_town_fixture_maps_side * zox_tst_town_fixture_maps_side; i++) {
-        generating += zox_getv(zox_tst_town_fixture_maps_tunks[i], GenerateTunk) == zox_generate_tunk_towns;
+        generating += zox_has(zox_tst_town_fixture_maps_tunks[i], Generating);
     }
     zox_tst_progress(generating);
     return !generating || ++zox_tst_town_fixture_maps_frames > 300;
@@ -93,9 +94,9 @@ void zox_tst_town_fixture_maps_check(ecs* world) {
     while (zox_children_next(it2)) {
         for (int i = 0; i < it2.count; i++) {
             const entity tunk = it2.entities[i];
-            // drawn tunks (GenerateTunk on from its towns step once a tunk is done, its town map is sized)
+            // drawn tunks (no Generating once a tunk is done, its town map is sized)
             if (!zox_has(tunk, TownMap) || !zox_has(tunk, TunkPosition) || !zox_has(tunk, TunkLod) ||
-                zox_getv(tunk, GenerateTunk) == zox_generate_tunk_towns)
+                zox_has(tunk, Generating))
             {
                 continue;
             }
@@ -383,7 +384,7 @@ byte zox_tst_town_fixture_homes_ready(ecs* world) {
             zox_tst_homes_regions[i] = spawn_region(world, prefab_region, terrain, 1234 + i * 7919, position, int2_one,
                 int2_scale1(position, length), int2_single(length));
             const entity done[] = { zox_id(GenerateMountains) };
-            zox_tst_region_generate(world, zox_tst_homes_regions[i], done, 1);  // from its towns on
+            zox_tst_generate_from(world, zox_tst_homes_regions[i], done, 1);  // from its towns on
         }
         return 0;
     }

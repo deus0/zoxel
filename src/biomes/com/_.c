@@ -1,4 +1,5 @@
 zox_tag(Biome);
+zox_tag(GenerateBiomes);        // a tunk's biome map to make (sys/maps.c): its work
 zox_tag(BiomeLink);
 zox_tag(BiomeLinker);
 zoxc_entities(BiomeLinks);
@@ -13,6 +14,7 @@ zoxc_color_rgb(BiomeSkyColor);
 
 void zox_components_biomes(ecs *world) {
     zoxd_tag(Biome);
+    zoxd_tag_event(GenerateBiomes);
     zoxd_nf_link(BiomeLink);
     zoxd_tag(BiomeLinker);
     zoxd_entities(BiomeLinks)

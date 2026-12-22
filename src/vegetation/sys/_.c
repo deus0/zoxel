@@ -9,10 +9,13 @@ void zox_systems_vegetation(ecs* world) {
         [in] tunks.TunkLod,
         [in] tunks.TunkPosition,
         [in] tunks.BiomeMap,
-        [out] tunks.GenerateTunk,
+        [out] core.GenerateCounter,
         [out] vegetation.VegetationMap,
-        [none] tunks.Tunk
+        [none] tunks.Tunk,
+        [none] vegetation.GenerateVegetation,
+        [none] !biomes.GenerateBiomes
     );
+    zox_on_add(tunk_vegetation_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
     zox_system(
         vegetation_chunk3_system,
         zoxp_octree_write,

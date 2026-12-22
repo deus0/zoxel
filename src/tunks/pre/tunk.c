@@ -4,7 +4,7 @@ entity spawn_prefab_tunk(ecs *world, entity prefab) {
     zox_prefab_name("tunk2");
     zox_add(e, Tunk);
     zox_add(e, StreamedChunk);
-    zox_setv(e, GenerateTunk, zox_generate_tunk_start);
+    zox_setv(e, GenerateCounter, 0);
     zox_setv(e, TunkLod, 0);
     zox_setv(e, RenderDepth, 0);
     zox_setv(e, RenderDistance, 0);

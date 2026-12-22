@@ -259,7 +259,7 @@ static inline entity zox_tst_rp_region(ecs* world, entity terrain, byte generati
     zox_set(e, PopulationMap, { 0 });
     if (generating) {
         const entity done[] = { zox_id(GenerateMountains), zox_id(GenerateTowns), zox_id(GenerateDungeons) };
-        zox_tst_region_generate(world, e, done, 3);
+        zox_tst_generate_from(world, e, done, 3);
     }
     return e;
 }

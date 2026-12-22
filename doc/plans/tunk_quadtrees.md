@@ -22,16 +22,18 @@ flat arrays; the cheaper wins are elsewhere (below).
 - A tunk's maps are flat `byte` arrays, `2^TunkLod` a side, one sample every `2^(terrain_depth - TunkLod)` blocks from
   the tunk's corner (index `x + y·length`). `terrain_depth` is 4, so a side is 1, 2, 4, 8 or 16 (256 bytes at most).
 - So coarse LODs already make fewer samples: a LOD 0 tunk samples 1 column, LOD 4 256.
-- `TunkLod` only goes up (`terrains/voxel/sys/stream.c`): a new higher LOD sets `GenerateTunk = start` and the whole
+- `TunkLod` only goes up (`terrains/voxel/sys/stream.c`): a new higher LOD adds core `Generating` and the whole
   chain runs again at the new size. A LOD going down keeps the finer maps.
-- The chain, one state of `GenerateTunk` each, all `zoxp_update`:
-  1. `biome_map_system` (biomes/sys/maps.c): `get_biome_index` per sample, writes `BiomeMap`
-  2. `height_map_system` (heights/sys/maps.c): `terrain_height_at` per sample, writes `HeightMap`
-  3. `vegetation_map_system` (vegetation/sys/maps.c): from `BiomeMap`, writes `VegetationMap`
-  4. `mountain_map_system` (mountains/sys/maps.c): raises `HeightMap`, clears `VegetationMap` under mountains
-  5. `town_map_system` (towns/sys/maps.c): writes `TownMap`, roads set `HeightMap`, clear `VegetationMap`
-  6. `tunk_end_system` (tunks/sys/stack_trigger.c): its chunks `RenderDepthDirty`
-- `biome_map_avg_system` (biomes/sys/average.c) reads `BiomeMap` between 1 and 2 to link the tunk's `BiomeLink`.
+- The chain, one work tag each (added by each module's observer on `Generating`, src/_/fun/generate.c), all `zoxp_update`:
+  1. `biome_map_system` (biomes/sys/maps.c, `GenerateBiomes`): `get_biome_index` per sample, writes `BiomeMap`, links
+     the tunk's `BiomeLink` (biomes/sys/average.c)
+  2. `height_map_system` (heights/sys/maps.c, `GenerateHeights`, after 1): `terrain_height_at` per sample, writes `HeightMap`
+  3. `vegetation_map_system` (vegetation/sys/maps.c, `GenerateVegetation`, after 1): from `BiomeMap`, writes `VegetationMap`
+  4. `mountain_map_system` (mountains/sys/maps.c, `GenerateMountains`, after 2 and 3): raises `HeightMap`, clears
+     `VegetationMap` under mountains
+  5. `town_map_system` (towns/sys/maps.c, `GenerateTowns`, after 4): writes `TownMap`, roads set `HeightMap`, clear
+     `VegetationMap`
+  6. `tunk_generated_event` (tunks/sys/stack_trigger.c, `Generating` removed): its chunks `RenderDepthDirty`
 
 ### Every reader
 
@@ -44,7 +46,7 @@ All index the map by a chunk's local column at the tunk's LOD, and all assume ch
 | towns/sys/walls.c (town chunk system) | Height, Biome, Town |
 | mountains/sys/maps.c, towns/sys/maps.c `town_map_roads` | Height, Vegetation (read and write) |
 | vegetation/sys/maps.c | Biome |
-| biomes/sys/average.c `biome_map_avg_system` | Biome |
+| biomes/sys/average.c `biome_map_link` | Biome |
 | maps/sys/tunk_texture.c `tunk_texture_system` | only `zox_has(HeightMap)`; colours come from chunks (tunks/fun/map_colors.c) |
 | debug/fun/tunks/heights.c, debug/fun/tunks/regions.c, debug/fun/character.c | Height, `TunkLod` (debug) |
 | towns/dbg/maps.c, towns/dbg/maps_dump.c | all four (debug) |
@@ -109,7 +111,7 @@ committed). The whole run: spawn load plus 2 steps, 519 tunk map generations, 10
    chunk (~50ms of this run, more than refinement's 2ms). Test: biome_heights, biome_map pass; a new one that two
    tunks' heights at a shared edge agree.
 3. **Towns skip early.** `town_map_system` checks the region has towns and no highway is near before
-   `highways_begin` (cache the region's highway box), else sets `zox_generate_tunk_end`. For tunks far from towns:
+   `highways_begin` (cache the region's highway box), else ends its `GenerateTowns`. For tunks far from towns:
    up to ~70ms of this run. Test: town_fixture_maps, a tunk with no town gets an all-zero `TownMap`.
 4. **Optional, later: refine on upgrade.** When `TunkLod` goes from L to L+1 only, biomes/heights/vegetation keep
    the old samples at even indices and fill the rest; mountains on the new ones; towns redo the level. Test: a tunk

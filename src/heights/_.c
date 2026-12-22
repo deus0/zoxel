@@ -19,6 +19,7 @@ byte zox_disable_heights = 0;
 
 void import_heights(ecs* world) {
     zox_module(heights);
+    zox_components_heights(world);
     zox_systems_heights(world);
 #ifdef zox_tests
     zox_tsts_heights(world);

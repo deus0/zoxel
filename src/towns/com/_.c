@@ -1,7 +1,7 @@
 zox_tag(Town);
 zox_tag(TownWallsDisabled);
 zoxc_arrayd(TownMap, byte);
-zox_tag(GenerateTowns);         // a region's towns to place (sys/spawn.c), its work as it starts generating
+zox_tag(GenerateTowns);         // a region's towns to place (sys/spawn.c), a tunk's to draw (sys/maps.c): its work
 zoxc_byte(GenerateTown);
 zoxc_byte(WallThickness);
 zoxc_byte(WallHeight);

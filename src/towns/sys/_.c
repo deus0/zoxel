@@ -12,12 +12,15 @@ void zox_systems_towns(ecs* world) {
         [in] tunks.TunkLod,
         [in] tunks.TunkPosition,
         [in] tunks.BiomeMap,
-        [out] tunks.GenerateTunk,
+        [out] core.GenerateCounter,
         [out] tunks.HeightMap,
         [out] vegetation.VegetationMap,
         [out] towns.TownMap,
-        [none] tunks.Tunk
+        [none] tunks.Tunk,
+        [none] towns.GenerateTowns,
+        [none] !mountains.GenerateMountains     // drawn over its mountains (and its heights and vegetation before them)
     );
+    zox_on_add(tunk_towns_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
     // NOTE: Before vegetation atm
     zox_system(
         town_walls_system,
@@ -35,12 +38,12 @@ void zox_systems_towns(ecs* world) {
         [in] core.Seed,
         [in] blocks.BlockPosition2,
         [in] blocks.BlockSize2,
-        [out] regions.GenerateCounter,
+        [out] core.GenerateCounter,
         [none] regions.Region,
         [none] towns.GenerateTowns,
         [none] !mountains.GenerateMountains    // its towns keep out of its mountains, placed first
     );
-    zox_on_add(region_towns_generate_event, [out] regions.GenerateCounter, [none] regions.Region, [none] core.Generating);
+    zox_on_add(region_towns_generate_event, [out] core.GenerateCounter, [none] regions.Region, [none] core.Generating);
     zox_system_1(
         homes_spawn_system,
         zoxp_spawn,

@@ -182,9 +182,13 @@ static inline byte stream_tunk_distance(ecs* world, entity terrain, entity tunk,
         continue;
     }*/
     TunkLod* lod = zox_getm(tunk, TunkLod);
-    if (new_tunk_render_depth > lod->value) {
+    // a lod raised while its maps generate is held (TunkLodPending, its RenderDepth): it starts again once they're
+    //  done (tunks/sys/stack_trigger.c)
+    if (new_tunk_render_depth > lod->value && zox_has(tunk, Generating)) {
+        zox_add(tunk, TunkLodPending);
+    } else if (new_tunk_render_depth > lod->value) {
         lod->value = new_tunk_render_depth;
-        zox_setv(tunk, GenerateTunk, zox_generate_tunk_start);
+        zox_add(tunk, Generating);
         if (dbg_log) {
             zox_log("Tunk Depth [%s] Dist [%i] Depth [%i]",
                 zox_getn(tunk),
@@ -259,7 +263,7 @@ static inline void terrain_region_ensure(ecs* world, entity terrain, RegionLinks
     const int2 block_size = int2_single(region_dividor * chunk_length);
     const entity region = spawn_region(world, prefab_region, terrain, position_seed2(seed, region_position), region_position,
         int2_one, block_position, block_size);
-    zox_add(region, Generating);    // last: its modules' observers add their work (regions/fun/generate.c)
+    zox_add(region, Generating);    // last: its modules' observers add their work (src/_/fun/generate.c)
     int2_hashmap_add(regions->value, region_position, region);
 }
 
@@ -370,6 +374,7 @@ void terrain_stream_queue_system(iter* it) {
                 update.position,
                 new_distance,
                 new_depth);
+            zox_add(tunk, Generating);  // its maps: each module's observer adds its work (src/_/fun/generate.c)
             int2_hashmap_add(tunks->value, update.position, tunk);
             if (dbg_log) {
                 zox_log("New Tunk: [%ix%i] dist [%i]",

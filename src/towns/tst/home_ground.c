@@ -92,7 +92,7 @@ static byte zox_tst_home_ground_ready(ecs* world) {
         zox_set_link(world, zox_tst_hg_upper, TunkLink, zox_tst_hg_tunk);
     } else if (zox_tst_hg_stage == 1) {
         zox_tst_waiting = "the one tunk's home map";
-        const byte generated = zox_getv(zox_tst_hg_tunk, GenerateTunk);
+        const byte generated = zox_has(zox_tst_hg_tunk, Generating);
         static char waiting[160];
         const entity region = zox_get_link(world, zox_tst_hg_tunk, RegionLink);
         const entity town = zox_get_parent(world, zox_tst_hg_home);
@@ -101,10 +101,10 @@ static byte zox_tst_home_ground_ready(ecs* world) {
         int2 ends[highway_ends_max_tunk];
         const int terrain_length = octree_size(zox_getv(zox_tst_hg_terrain, NodeDepth));
         const int highway_count = highways_in_box(&highways, int2_zero, int2_single(terrain_length - 1), ends, highway_ends_max_tunk);
-        snprintf(waiting, sizeof(waiting), "the one tunk's home map: tunk [%i] region's work left [%i] town [%i] highway waiting [%i] ends [%i]",
+        snprintf(waiting, sizeof(waiting), "the one tunk's home map: tunk generating [%i] region's work left [%i] town [%i] highway waiting [%i] ends [%i]",
             generated, zox_getv(region, GenerateCounter), zox_getv(town, GenerateTown), highways.waiting, highway_count);
         zox_tst_waiting = waiting;
-        if (generated != zox_generate_tunk_end && generated != 0) {
+        if (generated) {
             return 0;
         }
         zox_setv(zox_tst_hg_chunk, GenerateChunk, zox_generate_terrain_landfill);
@@ -212,7 +212,7 @@ static void zox_tst_home_ground_check(ecs* world) {
 
 // tst: town_fixture_empty, a tunk in a region with no towns still finishes (the rare terrain loading stall)
 //  - the home_ground fixture's regions and tunk (a world of its own, no player, no streaming), no towns: the tunk at
-//    its towns step ends (GenerateTunk 0, or its end step), a 60 frame cap
+//    its towns step ends (no Generating), a 60 frame cap
 //  - it used to stay at the towns step forever, its chunks waited on it and the player's spawn on them
 //  - run: bash bsh/tst.sh town_fixture_empty
 static entity zox_tst_empty_tunk = 0;
@@ -228,14 +228,14 @@ static byte zox_tst_town_fixture_empty_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the tunk to finish";
-    const byte generate = zox_getv(zox_tst_empty_tunk, GenerateTunk);
-    return generate == zox_generate_tunk_end || !generate || ++zox_tst_empty_frames > 60;
+    const byte generate = zox_has(zox_tst_empty_tunk, Generating);
+    return !generate || ++zox_tst_empty_frames > 60;
 }
 
 static void zox_tst_town_fixture_empty_check(ecs* world) {
-    const byte generate = zox_getv(zox_tst_empty_tunk, GenerateTunk);
-    zox_log("[tst] town_fixture_empty: the tunk at step [%i] after [%i] frames", generate, zox_tst_empty_frames);
-    zox_tst_check(generate == zox_generate_tunk_end || !generate, "the tunk in a region with no towns is stuck at step [%i]", generate);
+    const byte generate = zox_has(zox_tst_empty_tunk, Generating);
+    zox_log("[tst] town_fixture_empty: the tunk generating [%i] after [%i] frames", generate, zox_tst_empty_frames);
+    zox_tst_check(!generate, "the tunk in a region with no towns is stuck generating");
 }
 
 void zox_tsts_home_ground(ecs* world) {
