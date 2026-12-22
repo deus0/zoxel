@@ -69,6 +69,23 @@ byte zox_tst_links_api_ready(ecs* world) {
         zox_link(world, e[0], TstLink, t[1]);
         zox_tst_check(zox_get_link(world, e[0], TstLink) == t[1], "relinking didn't replace the target");
         zox_tst_check(zox_get_links_count(world, e[0], TstLink) == 1, "exclusive link has [%i] targets", zox_get_links_count(world, e[0], TstLink));
+        // replaced while deferred, as in a system: linking alone does it, with an unlink callback and without. An unlink
+        //  of the old target first loses the new one without a callback (doc/patterns/links.md)
+        {
+            const entity called = zox_new();
+            const entity uncalled = zox_new();
+            const entity old_target = zox_new();
+            const entity new_target = zox_new();
+            zox_link(world, called, TstLink, old_target);
+            zox_link(world, uncalled, TstOwnedLink, old_target);
+            zox_defer_begin();
+            zox_link(world, called, TstLink, new_target);
+            zox_link(world, uncalled, TstOwnedLink, new_target);
+            zox_defer_end();
+            zox_tst_check(zox_get_link(world, called, TstLink) == new_target, "relinking while deferred didn't replace the target");
+            zox_tst_check(zox_get_link(world, uncalled, TstOwnedLink) == new_target && zox_get_links_count(world, uncalled, TstOwnedLink) == 1,
+                "relinking while deferred didn't replace the target of a link without a callback");
+        }
         // unlinked
         zox_link(world, e[1], TstLink, t[2]);
         zox_unlink(world, e[1], TstLink, t[2]);

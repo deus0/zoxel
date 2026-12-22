@@ -71,18 +71,10 @@ void biome_link_system(iter* it) {
             continue;
         }
 #endif
-        if (zox_valid(old_tunk)) {
-            zox_unlink(world, e, TunkLink, old_tunk);
-        }
-        zox_link(world, e, TunkLink, tunk);
+        zox_link(world, e, TunkLink, tunk);     // replaces the old one (doc/patterns/links.md)
         entity old_biome = zox_get_link(world, e, BiomeLink);
         if (old_biome != biome) {
-            if (zox_valid(old_biome)) {
-                zox_unlink(world, e, BiomeLink, old_biome);
-            }
-            if (zox_valid(biome)) {
-                zox_link(world, e, BiomeLink, biome);
-            }
+            zox_set_link(world, e, BiomeLink, biome);
         }
         if (dbg_log) {
             zox_log("Inside new Biome [%s]",

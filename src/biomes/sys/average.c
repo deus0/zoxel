@@ -36,11 +36,6 @@ void biome_map_link(ecs* world, entity e, const byte* map, int count) {
     entity new_biome = biomes->value[popular_biome];
     entity old_biome = zox_get_link(world, e, BiomeLink);
     if (old_biome != new_biome) {
-        if (zox_valid(old_biome)) {
-            zox_unlink(world, e, BiomeLink, old_biome);
-        }
-        if (zox_valid(new_biome)) {
-            zox_link(world, e, BiomeLink, new_biome);
-        }
+        zox_set_link(world, e, BiomeLink, new_biome);    // replaces the old one (doc/patterns/links.md)
     }
 }

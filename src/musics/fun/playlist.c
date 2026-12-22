@@ -31,8 +31,7 @@ void play_playlist(
     }
     if (zox_valid(playing_playlist)) {
         stop_music(world, playing_playlist);
-        zox_unlink(world, realm, Playlist, playing_playlist);
     }
     play_music(world, new_playlist, 0);
-    zox_link(world, realm, Playlist, new_playlist);
+    zox_link(world, realm, Playlist, new_playlist);    // replaces the old one (doc/patterns/links.md)
 }

@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [core] an exclusive link unlinked then linked again in one merge ended with no target (links without an unlink callback): biomes, tunks, playlists, stat regens and 3D dialogue windows link alone now, which replaces (tst links_api, doc/patterns/links.md)
 - 2026-12-23 [tests] the four that failed online: a skeleton's mesh swap unlinked its ActiveMesh and linked the next in one frame, which left none, and the body vanished for 5 frames (tst bone_rebuild); dungeon_chunk_states, tilemap and music_timing expected what only the game or a silent run does
 - 2026-12-23 [players] one path for a player's spawn: a respawn moves the camera to its bed, its land streams in, then its character spawns there as a new game's does (tst far_respawn). Far from its bed it woke near where it died. The camera lets go of a dead body (camera_detach), in XR its offset was read after it was removed and crashed
 - 2026-12-23 [streaming] regions are entries of the tunks' stream queue with a level, each just before the tunks that need it, in place of two systems and a check of 9 regions a tunk. As fast: loading at far 8 generates its land in 2.73s on average (2.74 before), a crossing queues in 0.73s (0.66 before, about a frame at 18fps), three runs each

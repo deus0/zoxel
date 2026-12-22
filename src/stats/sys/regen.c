@@ -25,14 +25,9 @@ void stat_regen_system(iter* it) {
             zox_get_parent(world, stat) != user)
         {
             // link from realm regens target, applies next frame
-            // NOTE: instances copy the realm regens StatLink, so remove it
-            //  - unlink_all + link while deferred removes both, so unlink the old target only
-            entity old_stat = stat;
+            // NOTE: instances copy the realm regens StatLink, linking replaces it (doc/patterns/links.md)
             stat = get_user_stat_link(world, user, e);
             if (zox_valid(stat)) {
-                if (zox_valid(old_stat) && old_stat != stat) {
-                    zox_unlink(world, e, StatLink, old_stat);
-                }
                 zox_link(world, e, StatLink, stat);
             }
             continue;

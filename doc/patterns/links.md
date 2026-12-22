@@ -13,7 +13,8 @@ const entity watched = zox_get_link(world, beacon, CharacterLink);
 
 Read after deferred commands have merged. A missing target returns zero. Check it before reading components.
 To clear the selection, call `zox_set_link(world, town, BeaconLink, 0)`. To replace it, set the new target
-directly. An unlink and a relink queued together can lose the replacement.
+directly. An unlink and a relink queued together lose the replacement: a link without an unlink callback ends with no
+target (tst links_api, 2026-12-23).
 
 | Registration | When to use it |
 |---|---|

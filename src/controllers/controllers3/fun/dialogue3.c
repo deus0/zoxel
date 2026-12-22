@@ -22,13 +22,12 @@ static inline float dialogue3_rise(ecs* world, entity window) {
 }
 
 // a dialogue window spawned on 3D huds (ahead of its camera, following it: ui_window3_pose), after its links land (its
-//  spawn's are deferred, a link of many: delay_event from dialogue_begin_system): over the speaker instead
+//  spawn's are deferred: delay_event from dialogue_begin_system): over the speaker instead, linking replaces its camera
 void dialogue3_place(ecs* world, entity window) {
     const entity speaker = zox_valid(window) ? get_speaker_b(world, zox_get_link(world, window, DialogueProcess)) : 0;
     if (!zox_valid(speaker) || !zox_has(window, Canvas3) || !zox_has(speaker, Bounds3D)) {
         return;
     }
-    zox_unlink_all(world, window, FollowTargetLink);
     zox_link(world, window, FollowTargetLink, speaker);
     zox_setv(window, FollowOffset, float3_zero);
     zox_set(window, UITrail, { (float3) { 0, dialogue3_above + zox_getv(window, Scale1) / 2, 0 } });

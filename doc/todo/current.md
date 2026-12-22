@@ -113,6 +113,8 @@ In work ones are in [doing.md](doing.md): regions on the stream queue, one spawn
 ## 1. CI green
 1. [ ] [ci] a package download at a trickle held one job for 1h44m (2026-12-22, azure.archive.ubuntu.com). About nine jobs
       repeat the same apt lines: one script for them that stops a slow download and tries again
+1. [ ] [tools] lint_base: a zox_unlink or zox_unlink_all of an exclusive link (zoxd_nf_link) followed by a zox_link of the same
+      one in the same block, which loses the link (doc/patterns/links.md). Found by hand five times on 2026-12-23
 
 ## 2. XR wrap up
 2. [ ] [xr] blank icons: every icon draws in the simulator (tst xr_icons, GL and Vulkan), the Quest checked at the
