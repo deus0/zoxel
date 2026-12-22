@@ -7,14 +7,8 @@ void experience_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         entity attacker = zox_get_link(world, e, AttackerLink);
-        // proces if i die
-        /*if (dead->value != zox_dirty_active) {
-            continue;
-        }*/
-        // if enemy invalid or dead, continue
-        if (!zox_valid(attacker) ||
-            !zox_has(attacker, Dead))
-        {
+        // a killer that died too gets none
+        if (!zox_valid(attacker) || zox_has(attacker, Dead)) {
             continue;
         }
         entity my_soul = zox_get_child_by_id(

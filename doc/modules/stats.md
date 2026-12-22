@@ -125,5 +125,5 @@ It has no `CombatState`, so it regenerates at the full rate.
 
 ## Tests
 
-`npc_stats` (every npc has each realm stat once), `npc_speed` (a slime slow and slow witted, a villager quicker),
+`kill_experience` (a living killer gets xp once), `npc_stats` (every npc has each realm stat once), `npc_speed` (a slime slow and slow witted, a villager quicker),
 `player_respawn`, `statbars_hide`, `id_window`, `window_toggle`.
