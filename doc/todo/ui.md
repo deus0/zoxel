@@ -38,18 +38,18 @@ One refactor in steps, each lands alone (2026-12-23):
 ## Map
 - Markers on the map and minimap (players, npcs by kind and quest givers' ! and ? are in: maps/ins/npc_marker.c):
 	- outlines so they're seen (queued: map-markers-outlines)
-	- a town at the minimap's edge with a town icon, hinting where to go (edge markers for important things)
+	- the 3 closest towns, at the edge when off the map, the closest brightest (queued: map-town-markers)
 - A mask round the map
 - Only changed pieces update, not the whole map; the map texture apart (spawned with the map, a tunk's child,
   disabled while its ui is closed, updated as its chunks change)
-- Zoom: + and - buttons on the header, and the scroll wheel (MapZoom exists)
-- Zoomed out to the whole continent: its land and sea from the continent's own maps (LandMap, a cell a region), as only
-  the tunks round you are loaded; its territories and towns over it once it has them (2026-12-23)
+- Zoom: + and - buttons on the header (queued: map-zoom-buttons; the wheel zooms the big map)
+- Zoomed out to the whole continent ([design](../design/map.md), later the cube and space): its land and
+  sea from the continent's own maps (LandMap, a cell a region), as only the tunks round you are loaded; its territories and towns over it once it has them (2026-12-23)
 - Fog of war: chunks the player explored; a region's explored share, and its name
 - Opening the map fades it in from the player, a piece at a time
-- Town names over towns
+- Town names over towns, once they have names (queued: town-names)
 - Heights blended into the voxel colours, for a mappier look
-- A compass showing north
+- A compass showing north (queued: map-compass)
 
 ## Inputs
 - A player's target window: the last one selected

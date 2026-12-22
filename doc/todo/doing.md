@@ -10,19 +10,20 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | summon-build | [summon.md](../plans/summon.md) goal 1 | queued, resumes |
 | test-windows-g1 to g4 | current.md 3, item 5: render tests' windows | queued |
 | flee-fixed-step, sky-clouds-drawn | bugs.md flaky tests, their fixes | queued |
+| lint-relinks, lint-unrun-tests, ci-packages | current.md 1: CI green | queued |
 | streamer-margin | next.md Streaming: a margin at chunk edges | queued |
 | xr-one-window-fix | current.md: one game window open at a time | queued |
-| realm-delete-confirm, loading-cancel, slider-dpad-build, selected-label, window-maximize-resize, map-markers-outlines | ui.md | queued |
-| grass-particles-colour, pickup-taken, rarity-realm-colours, placement-lock | gameplay.md | queued |
-| noise-vignette-sky, sim-vs-render-distance | rendering.md | queued |
+| realm-delete-confirm (running), loading-cancel, slider-dpad-build, selected-label, window-maximize-resize, map-markers-outlines, map-compass, map-zoom-buttons, map-town-markers, town-names | ui.md | queued |
+| grass-burst, pickup-taken, rarity-realm-colours, placement-lock | gameplay.md | queued |
+| sim-vs-render-distance | rendering.md | queued |
 | terminal-scroll | engine.md | queued |
-| perf-stream-edge, xr-variant-merge, xr-ui-settles, pose-rig-fixture | next.md | queued |
+| perf-stream-edge, xr-variant-merge, xr-ui-settles | next.md | queued |
 | inputs, one action layer | [inputs.md](../plans/inputs.md) | steps 1 to 6.4 landed (2026-12-23), 7 and 10 need a yes for core changes |
 
 ## Workers
 - widgets and a ui audit ([ui.md](ui.md) Widgets): one bar, elements2 and elements3 into ui/widgets, canvas2 and canvas3
-- continents ([world.md](world.md) Land by its levels): their plates and maps next, then the land reads
-  them. Sea all round each ([terrain_shapes.md](../plans/terrain_shapes.md))
+- continents ([world.md](world.md) Land by its levels): their plates and maps are in, next the land reads
+  them. They join each other ([terrain_shapes.md](../plans/terrain_shapes.md))
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
   play, no gaps while a world loads), then step 5, noise, vibrato and breath as effects on a playing sound
 - roads and highways ([world.md](world.md) Towns): ways compared ([highways.md](../plans/highways.md)), waiting on whether they grow in a

@@ -59,8 +59,6 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   compare_backends, compare_meshing and sample_report are in bsh/tools): those that run a `*_views` test become a
   game flag doing the job and quitting (as `--maps`, towns/dbg/maps_dump.c), the test then calls the same functions
   and checks what they make; items/tst/all.c, the all items cheat, is a debug tool
-- door_light, door_sky and glow_relight to an air chunk (terrain/tst/air_chunk.c, as door_load): no player, a few
-  seconds less each
 - Move damage_terrain_block's queue entry point (12 uses) beside the terrain damage system that consumes it (skills
   owns the entry point, vodes3 the application), so terrain edits don't depend on combat skills
 - Queue delays by time, not frames

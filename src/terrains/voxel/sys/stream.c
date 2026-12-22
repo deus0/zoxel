@@ -308,11 +308,11 @@ void terrain_stream_queue_system(iter* it) {
             // TerrainSpawnUpdate update = remove_TerrainSpawnQueue(queue);
             TerrainSpawnUpdate update = remove_next_TerrainSpawnQueue(queue, zox_current_time, stream_update_aging);
             if (update.level == stream_level_region && stream_area_gone(update.distance)) {
-                stream_area_unload(world, regions->value, tunks->value, region_dividor, update.position);
+                stream_area_unload(world, regions->value, tunks->value, stream_level_region, update.position);
                 continue;
             }
             if (update.level == stream_level_continent && stream_area_gone(update.distance)) {
-                stream_area_unload(world, continents->value, regions->value, continent_dividor, update.position);
+                stream_area_unload(world, continents->value, regions->value, stream_level_continent, update.position);
                 continue;
             }
             if (update.level == stream_level_continent) {

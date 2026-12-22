@@ -31,12 +31,14 @@ A level only reads the one above it. Each is made from its parent and the seed, 
 
 ## The continent's data and systems
 
-Decided 2026-12-23: sea all round each continent, so its cells past the edge are sea and it never reads a neighbour.
+Decided 2026-12-23: continents join, land runs on from one into the next as every level is connected. A continent plans the
+plates of the 8 round it too, from the world's seed and their positions alone, so it needs none of them there. How much is
+land is each one's own share, a sea with islands to nearly all land. (Sea all round each was tried first, the grid showed.)
 
 | Data | On | What |
 |---|---|---|
 | `Seed`, `ContinentPosition`, `SimulationLod` | continent (built) | who it is |
-| `Plate`, `PlatePosition`, `PlateDrift`, `PlateHeight` | a child each, 5 to 8 | a point in its cells, the way and speed it moves, how high it lies: under the sea's level it is a sea plate |
+| `LandPlate`, `PlatePosition`, `PlateDrift`, `PlateHeight` | a child each, 5 to 8 | a point in its cells, the way and speed it moves, how high it lies: under the sea's level it is a sea plate |
 | `LandMap` | continent | base height, 32 x 32 bytes, a packed quadtree. The coast is where it crosses the sea's level, no map of its own |
 | `UpliftMap` | continent | the same size, 128 still, over it closing, under it parting |
 | `ContinentLink` | region (built) | its continent |
@@ -45,7 +47,7 @@ Decided 2026-12-23: sea all round each continent, so its cells past the edge are
 |---|---|---|
 | `continent_plates_generate_event` | core `Generating` added to a `Continent` | adds its two work tags, counted (`generate_steps_begin`) |
 | `continent_plates_system` | `GeneratePlates` | spawns the plates from its seed |
-| `continent_land_system` | `GenerateLand`, once `!GeneratePlates` | each cell: its nearest two plates, how fast they close, then both maps. Worker threads, once a continent |
+| `continent_land_system` | `GenerateLand` | each cell: the plates round it by how near they are, how fast each two close, then both maps. Worker threads, once a continent |
 | `height_map_system` (there now) | its tunks, once the continent is not `Generating` | a column's base height blended from the 4 cells round it, the biome's noise on top |
 
 - `terrain_height_at` is the one place a height is read, so towns, roads, dungeons and the maps tool follow with no change.
@@ -179,8 +181,6 @@ layer. One that is only a height is free there; an arch needs a mesh of its own.
 
 ## Open questions
 
-- Land bridges between continents, sea all round them for now (decided 2026-12-23): where one joins, the
-  planet has to give the crossings
 - [World simulation](world_simulation.md) has a continent's points 64 blocks apart, here 512. The region's maps have the finer
   ones: does the simulation read those?
 - Plates or something plainer? Two slow noises could give uplift and coast, but not which side of a range is steep, nor

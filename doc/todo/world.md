@@ -22,8 +22,8 @@ The land made by causes, a level at a time (2026-12-23, [terrain_shapes.md](../p
 alone. Its prototype is on the `terrain-shapes` branch.
 1. [ ] continents, a module of their own (src/continents): 32 x 32 regions each, over the regions
 	- [x] the entity, found by its position (ContinentLinks), on the stream queue just before the regions that need it
-	- [ ] plates: a few seeded points a continent, land or sea, each with a drift
-	- [ ] its maps from them, a cell a region: base height, coast, uplift
+	- [x] plates: a few seeded points a continent, land or sea, each with a drift
+	- [x] its maps from them, a cell a region: base height, coast, uplift (bsh/tools/continents.sh draws them)
 	- [ ] regions and tunks read those for the land's height: oceans, plains and high land (every seed's world changes)
 	- [ ] the maps tool draws continents
 2. [ ] climate on the continent, biomes read it: colder with height and away from the warm side, dry behind ranges

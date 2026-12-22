@@ -8,8 +8,14 @@ static inline int stream_level_size(byte level) {
 }
 
 static inline int2 stream_area_position(int2 column, byte level) {
-    const int size = stream_level_size(level);
-    return (int2) { floor_div(column.x, size), floor_div(column.y, size) };
+    const int2 region = tunk_position_to_region_position(column);
+    return level == stream_level_continent ? region_position_to_continent_position(region) : region;
+}
+
+// a level's first area of the level under it
+static inline int2 stream_area_first(int2 position, byte level) {
+    return level == stream_level_continent ? continent_first_region(position) :
+        (int2) { position.x * region_dividor, position.y * region_dividor };
 }
 
 // the regions a streamer in a tunk column loads: those its tunks are in and those next to them (a tunk's highways reach
@@ -32,10 +38,14 @@ static inline void stream_area_window(int2 column, byte level, int2* low, int2* 
 static inline int stream_area_distance(int2 position, byte level, const int2* points, byte count) {
     const int size = stream_level_size(level);
     const int reach = region_dividor * (stream_level_tunk - level);
+    int2 first = stream_area_first(position, level);    // its first tunk
+    if (level == stream_level_continent) {
+        first = stream_area_first(first, stream_level_region);
+    }
     int closest = INT32_MAX;
     for (byte k = 0; k < count; k++) {
-        const int x = int_max(position.x * size - points[k].x, points[k].x - (position.x + 1) * size + 1);
-        const int y = int_max(position.y * size - points[k].y, points[k].y - (position.y + 1) * size + 1);
+        const int x = int_max(first.x - points[k].x, points[k].x - first.x - size + 1);
+        const int y = int_max(first.y - points[k].y, points[k].y - first.y - size + 1);
         closest = int_min(closest, int_max(x, y) - reach);
     }
     return closest;
@@ -99,15 +109,17 @@ static void stream_queue_areas(ecs* world, const int2_hashmap* areas, TerrainSpa
     }
 }
 
-// an area out of range deleted with all in it, once nothing of the level under it is left there (finer, dividor along it):
+// an area out of range deleted with all in it, once nothing of the level under it (finer) is left there:
 //  one kept for that is queued again as a streamer next moves
-static void stream_area_unload(ecs* world, int2_hashmap* areas, const int2_hashmap* finer, int dividor, int2 position) {
+static void stream_area_unload(ecs* world, int2_hashmap* areas, const int2_hashmap* finer, byte level, int2 position) {
     const entity area = int2_hashmap_get(areas, position);
     if (!zox_valid(area)) {
         return;
     }
-    for (int y = 0; y < dividor; y++) for (int x = 0; x < dividor; x++) {
-        if (zox_valid(int2_hashmap_get(finer, (int2) { position.x * dividor + x, position.y * dividor + y }))) {
+    const int2 first = stream_area_first(position, level);
+    const int along = level == stream_level_continent ? continent_dividor : region_dividor;
+    for (int y = 0; y < along; y++) for (int x = 0; x < along; x++) {
+        if (zox_valid(int2_hashmap_get(finer, (int2) { first.x + x, first.y + y }))) {
             return;
         }
     }
