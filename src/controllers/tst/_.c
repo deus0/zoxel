@@ -41,7 +41,7 @@ void zox_tst_spawn_dump_column(ecs* world, entity terrain, int3 column) {
     while (zox_children_next(it2)) {
         for (int j = 0; j < it2.count; j++) {
             const entity c = it2.entities[j];
-            if (!zox_has(c, Chunk3) || !zox_has(c, GenerateChunk) || !zox_has(c, RenderDistance) || zox_getv(c, RenderDistance) > terrain_lod_near) {
+            if (!zox_has(c, Chunk3) || !zox_has(c, Generating) || !zox_has(c, RenderDistance) || zox_getv(c, RenderDistance) > terrain_lod_near) {
                 continue;
             }
             if (stuck++ >= 24) {
@@ -49,8 +49,8 @@ void zox_tst_spawn_dump_column(ecs* world, entity terrain, int3 column) {
             }
             const entity t = zox_get_link(world, c, TunkLink);
             const int3 p = zox_getv(c, ChunkPosition);
-            zox_log("[tst]   generating [%s] at [%ix%ix%i] state [%i] depth [%i] distance [%i] tunk [%s] tunk work left [%i] tunk_lod [%i]",
-                zox_getn(c), p.x, p.y, p.z, zox_getv(c, GenerateChunk), zox_getv(c, NodeDepth), zox_getv(c, RenderDistance),
+            zox_log("[tst]   generating [%s] at [%ix%ix%i] work left [%i] depth [%i] distance [%i] tunk [%s] tunk work left [%i] tunk_lod [%i]",
+                zox_getn(c), p.x, p.y, p.z, zox_getv(c, GenerateCounter), zox_getv(c, NodeDepth), zox_getv(c, RenderDistance),
                 zox_valid(t) ? zox_getn(t) : "none",
                 zox_valid(t) && zox_has(t, GenerateCounter) ? zox_getv(t, GenerateCounter) : -1,
                 zox_valid(t) && zox_has(t, TunkLod) ? zox_getv(t, TunkLod) : -1);
@@ -90,9 +90,9 @@ void zox_tst_spawn_dump_column(ecs* world, entity terrain, int3 column) {
         for (int x = 0; x < length; x++) for (int yy = 0; yy < length; yy++) for (int z = 0; z < length; z++) {
             solid += getv_VoxelNode(voxels, depth, (byte3) { x, yy, z }) != 0;
         }
-        zox_log("[tst]   chunk y [%i] [%s] depth [%i] solid [%i/%i] generate [%i]",
+        zox_log("[tst]   chunk y [%i] [%s] depth [%i] solid [%i/%i] generate work left [%i]",
             y, zox_getn(chunk), depth, solid, length * length * length,
-            zox_has(chunk, GenerateChunk) ? zox_getv(chunk, GenerateChunk) : -1);
+            zox_has(chunk, Generating) ? zox_getv(chunk, GenerateCounter) : -1);
     }
 }
 
@@ -193,7 +193,7 @@ byte zox_tst_player_spawn_ready(ecs* world) {
             }
             const ChunkLinks* chunks = zox_get(local_terrain, ChunkLinks);
             const int count = count_int3_hashmap(chunks->value);
-            const int generating = zox_count_types(GenerateChunk);
+            const int generating = zox_count_types(GenerateLandfill);   // chunks still to fill
             zox_tst_progress(count * 100000000.0 + loaded_most * 10000.0 + generating + zox_tst_spawn_mesh_work +
                 zox_tst_spawn_realm_work(world) / 1024.0);
         }

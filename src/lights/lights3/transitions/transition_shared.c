@@ -3,7 +3,7 @@
 //  shown meshes hold (BuildDisabled), relit at their old depth they flickered dark, meshed from half made voxels they
 //  showed what wasn't there
 static inline byte chunk_mesh_held(ecs* world, entity chunk) {
-    return zox_chunk_lighting_busy(world, chunk) || (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk)) ||
+    return zox_chunk_lighting_busy(world, chunk) || zox_has(chunk, Generating) ||
         (zox_has(chunk, ChunkLodDirty) && zox_getv(chunk, ChunkLodDirty) == zox_chunk_lod_dirty_generating);
 }
 

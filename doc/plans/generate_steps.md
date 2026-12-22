@@ -37,7 +37,7 @@ Done: `GenerateRegion` and its step values are gone (done.md). tst region_genera
 - **Readers** of a done region check `!Generating` (regions/fun/tunk.c, dungeons/sys/chunks.c, town_placer.c, tests);
   highways wait on `GenerateTowns`. Tests start a fixture region from one module's work with `zox_tst_generate_from`
   (src/_/fun/generate.c), the earlier modules' tags ended as done.
-- Next: the chunks' generate part.
+- Then tunks and chunks (below).
 
 ## Built for tunks (2026-12-22)
 
@@ -51,6 +51,27 @@ Done: `GenerateTunk` and its step values are gone. tst tunk_generate checks it a
 - A lod raised while it generates is held: the stream adds `TunkLodPending` (its new lod in RenderDepth), and
   `tunk_lod_pending_system` starts it again at that lod once `Generating` is gone. Landfill waits on both.
 - Readers check `Generating`.
+
+## Built for chunks (2026-12-22)
+
+Done: `GenerateChunk` and its step values are gone. tst chunk_generate checks it as data.
+
+- A streamed terrain chunk gets core `Generating` once it's initialized, its save loaded or not
+  (`terrain_chunk_initialized_event`, terrains/voxel/sys/render_depth.c); `chunk_lod_system` adds it for a finer lod
+  once a generation running ends. A prefab can't hold `Generating`.
+- Voxel steps: `GenerateLandfill` (heights), `GenerateVegetation` after it, `GenerateTowns` after that, then
+  `GenerateDungeons`. Each observer skips `saves.Loaded`, so a loaded chunk has its light alone. Caves will go between
+  landfill and vegetation (`!GenerateLandfill`).
+- A step is a merge after the one before, so the steps run over frames (the byte ran them all in one). A tunk's lod can
+  rise between them: vegetation and towns wait for its maps, then read them finer than the chunk, at its own depth
+  (tst chunk_generate); `chunk_lod_system` makes the chunk again at the finer lod after.
+- Light is counted like any step (lights3/sys/generated.c): `GenerateChunkLight`, and `GenerateChunkSunlit` on a
+  sunny chunk (its mesh after its sunlight). Each light system waits until its tags are all that's left
+  (`GenerateCounter` against `chunk_light_steps`), so it waits on every voxel step without naming any.
+- `Generating` stays on until the light's done: every reader checks it alone. `chunk_unmade` (lights3/fun/fetch.c,
+  no light into a chunk whose voxels aren't in) checks its steps left past its light's, and `Initialize` before them.
+- Tests start a chunk's light alone with `zox_tst_chunk_light_stage` (as a loaded chunk), or from a step with
+  `zox_tst_generate_from`.
 
 ## Today
 

@@ -42,8 +42,9 @@ edge (`fetch_neighbor_actives`).
 - **Flood** (sys/flood.c): a breadth first fill from a `LightQueue`. Each step goes to the 6 sides, minus
   `light_flood_decay` (air, plus water in a liquid). It stops at a voxel that `light_stops`, and only writes where it
   makes a voxel brighter. A side past the chunk edge is queued on the neighbour chunk's queue, unless that chunk is
-  still being made (`chunk_unmade`: GenerateChunk before its light stage): light flooded through its air before its
-  walls were written came back out round them and stayed, half a home lit inside (tst home_light_border). It's lit
+  still being made (`chunk_unmade`: Initialize, or Generating with steps left before its light): light flooded
+  through its air before its walls were written came back out round them and stayed, half a home lit inside
+  (tst home_light_border). It's lit
   from its neighbours at its light stage instead, and gives them none before.
 - **Emitters** (fun/emitters.c, sys/emitters.c): a block with `BlockLight` (a glow stone) is solid, so it lights the
   air on its sides a step down. They light up when placed, when their chunk is generated or loaded

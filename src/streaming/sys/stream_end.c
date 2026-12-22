@@ -40,7 +40,7 @@ void stream_end_system(iter* it) {
         uint chunks_generating = 0;
         uint chunks_busy = 0;
         uint meshes_loading = 0;
-        byte lowest_generate_state = 255;
+        byte most_work_left = 0;     // the most generate steps a near chunk has left (GenerateCounter)
         byte running = 0;
         iter it2 = zox_children(world, e);
         while (zox_children_next(it2)) {
@@ -52,10 +52,10 @@ void stream_end_system(iter* it) {
                 if (!zox_has(e2, RenderDistance) || zox_getv(e2, RenderDistance) > terrain_lod_near) {
                     continue;
                 }
-                if (zox_has(e2, GenerateChunk)) {
-                    byte state = zox_getv(e2, GenerateChunk);
-                    if (state < lowest_generate_state) {
-                        lowest_generate_state = state;
+                if (zox_has(e2, Generating)) {
+                    const byte work_left = zox_getv(e2, GenerateCounter);
+                    if (work_left > most_work_left) {
+                        most_work_left = work_left;
                     }
                     chunks_loading++;
                     chunks_generating++;
@@ -77,11 +77,11 @@ void stream_end_system(iter* it) {
             }
         }
         if (dbg_log) {
-            zox_log("[Loading Screen]\n - Queued [%i]\n - Loading [%i] of [%i] - State [%i]\n - Generating [%i]\n - Busy [%i]\n - Meshes [%i]",
+            zox_log("[Loading Screen]\n - Queued [%i]\n - Loading [%i] of [%i] - Work left [%i]\n - Generating [%i]\n - Busy [%i]\n - Meshes [%i]",
                 queue->count,
                 chunks_loading,
                 chunks_loading + chunks_loaded,
-                lowest_generate_state,
+                most_work_left,
                 chunks_generating,
                 chunks_busy,
                 meshes_loading);
@@ -91,10 +91,10 @@ void stream_end_system(iter* it) {
         zox_stream_end_loaded = chunks_loaded;
         zox_stream_end_near = near_count;
         snprintf(zox_stream_end_status, sizeof(zox_stream_end_status),
-            "near loaded [%u/%u] loading [%u] generating [%u] (lowest [%i]) busy [%u] meshes [%u] closest queued [%i]",
+            "near loaded [%u/%u] loading [%u] generating [%u] (work left [%i]) busy [%u] meshes [%u] closest queued [%i]",
             chunks_loaded,
             near_count,
-            chunks_loading, chunks_generating, lowest_generate_state, chunks_busy, meshes_loading,
+            chunks_loading, chunks_generating, most_work_left, chunks_busy, meshes_loading,
             get_closest_TerrainSpawnQueue_distance((TerrainSpawnQueue*) queue));
         if (chunks_loading > 0) {
             running = 1;

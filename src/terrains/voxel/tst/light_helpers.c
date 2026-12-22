@@ -115,14 +115,19 @@ static inline zox_tst_box_light zox_tst_box_lights(ecs* world, entity chunk, byt
     return out;
 }
 
-// a chunk sent through its light stage, as its generation ends (GenerateChunk at zox_generate_terrain_sunlight: its
-//  lights cleared, sunbeams and its neighbours' light into it, lights3 generated.c); done once GenerateChunk's off
+// a chunk sent through its light stage, as its generation ends (its lights cleared, sunbeams and its neighbours' light
+//  into it, lights3 generated.c); done once it's not Generating
+//  - its light its only generate step, its voxels the test's: generated as a loaded chunk is (each voxel step's
+//    observer skips saves.Loaded; left Loaded, removing it is an event of theirs too), started again if it was
+//    generating
 static inline void zox_tst_chunk_light_stage(ecs* world, entity chunk) {
-    zox_setv(chunk, GenerateChunk, zox_generate_terrain_sunlight);
+    zox_add(chunk, Loaded);
+    zox_remove(chunk, Generating);
+    zox_tst_generate_from(world, chunk, NULL, 0);
 }
 
 static inline byte zox_tst_chunk_light_stage_done(ecs* world, entity chunk) {
-    return !zox_has(chunk, GenerateChunk) || !zox_getv(chunk, GenerateChunk);
+    return !zox_has(chunk, Generating);
 }
 
 // a mesh face as drawn: its 4 corners in voxels (the chunk's, full detail), its brightest corner lights, sky's and

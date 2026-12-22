@@ -11,16 +11,6 @@
 #define zox_ao_string(x) zox_ao_string_(x)
 #define zox_ao_string_(x) #x
 
-
-// Chunk States
-#define zox_generate_terrain_start 1
-#define zox_generate_terrain_landfill 1
-#define zox_generate_terrain_vegetation 2
-#define zox_generate_terrain_towns 3
-#define zox_generate_terrain_dungeons 4     // dungeons/sys/chunks.c, after towns
-#define zox_generate_terrain_sunlight 5
-#define zox_generate_terrain_end2 6
-
 byte zox_dbg_disable_chunk_mesh = 0;
 byte zox_dbg_npc_all_max_depth = 0;
 byte zox_split_textured_quads = 1;

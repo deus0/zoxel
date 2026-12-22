@@ -17,7 +17,7 @@ Detailed references:
 
 | Area | Location | Responsibility |
 |---|---|---|
-| Shared components | `src/chunks/com` | `Chunk`, `GenerateChunk`, `NodeDepth`, `FindNeighbors` |
+| Shared components | `src/chunks/com` | `Chunk`, `NodeDepth`, `FindNeighbors` |
 | Two-dimensional chunks | `src/chunks/chunks2` | `Chunk2`, integer position/size and four neighbours |
 | Three-dimensional chunks | `src/chunks/chunks3` | Voxel octrees, six-neighbour links, materials, LODs and meshes |
 | Terrain streaming | `src/terrains/voxel` | Tunks/columns, spawn queues, distance and LOD requests, bounded unloading |
@@ -40,7 +40,8 @@ the shared child-order table used when reading the four children on one side of 
   `chunk_side_open` when nothing is shown and `chunk_side_mixed` when materials disagree.
 - `ChunkDrawRevision` changes when the shown mesh set changes. Border plans use it to reject work built against an old
   neighbour revision.
-- `GenerateChunk` and `ChunkLodDirty` are byte states for multi-step generation and LOD transitions. `BuildMesh`,
+- Generation is core `Generating` and a work tag a module (2026-12-22, doc/plans/generate_steps.md). `ChunkLodDirty`
+  is a byte state for LOD transitions. `BuildMesh`,
   `BuildMeshColors` and `MeshDirty` are work tags on meshes, not permanent chunk properties.
 
 Do not add a second persistent full-resolution representation merely to simplify a border fix. A proposed cache or

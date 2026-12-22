@@ -15,7 +15,7 @@ void chunk_lod_system(iter* it) {
         zox_sys_o(NodeDepth, octree_depth);
         // Delays our lod changes until generation finishes
         if (dirty->value == zox_chunk_lod_dirty_generating) {
-            if (!zox_has(e, GenerateChunk) &&
+            if (!zox_has(e, Generating) &&
                 !zox_has(e, VoxelNodeDirty) &&
                 !zox_has(e, VoxelNodePostDirty) &&
                 !zox_has(e, ChunkUpdate))
@@ -29,6 +29,10 @@ void chunk_lod_system(iter* it) {
         }
         // Coarser meshes reuse the voxels already generated at the finer depth.
         if (render_depth->value > octree_depth->value) {
+            // its voxels still being made: made again at the finer depth once they're done
+            if (zox_has(e, Generating)) {
+                continue;
+            }
             // Keep the old voxels until adjacent CPU meshes have uploaded their open borders.
             // GPU grids wait on generation for lighting, so they cannot be a prerequisite here.
             if (!zox_chunks3_gpu_meshing && chunk_neighbors_rebuilding(world, e)) {
@@ -42,7 +46,7 @@ void chunk_lod_system(iter* it) {
                 }
             }
             octree_depth->value = render_depth->value;
-            zox_setv(e, GenerateChunk, zox_has(e, Loaded) ? zox_generate_terrain_sunlight : zox_generate_terrain_start);
+            zox_add(e, Generating);     // each step's observer adds its work, a loaded chunk's its light alone
         }
         dirty->value = zox_chunk_lod_dirty_generating;
         if (dbg_log) {
@@ -52,3 +56,13 @@ void chunk_lod_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(chunk_lod_system);
+
+// a streamed terrain chunk made once it's initialized (its save loaded or not, chunks3/io/sys/load.c): core
+//  Generating, each step's observer adds its work, a loaded chunk's its light alone
+void terrain_chunk_initialized_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_add(e, Generating);
+    }
+}

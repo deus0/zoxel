@@ -24,7 +24,7 @@ static inline byte chunk_mesh_plan_values(ecs* world, entity chunk, const entity
         revisions->value[d] = chunk_draw_revision(world, neighbor);
         byte depth = chunk_side_open;
         if (zox_valid(neighbor)) {
-            const byte generating = (zox_has(neighbor, GenerateChunk) && zox_getv(neighbor, GenerateChunk)) ||
+            const byte generating = zox_has(neighbor, Generating) ||
                 (zox_has(neighbor, ChunkLodDirty) && zox_getv(neighbor, ChunkLodDirty) != zox_chunk_lod_dirty_toggle);
             depth = chunk_active_depth(world, neighbor);
             if (depth == chunk_side_mixed) {
@@ -355,7 +355,7 @@ static inline byte chunk_mesh_group_ready(ecs* world, const entity* chunks, cons
     for (byte i = 0; i < count; i++) {
         const entity chunk = chunks[i];
         if (!zox_valid(chunk) || chunk_active_depth(world, chunk) == chunk_side_mixed ||
-            (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk)) ||
+            zox_has(chunk, Generating) ||
             (zox_has(chunk, ChunkLodDirty) && zox_getv(chunk, ChunkLodDirty) != zox_chunk_lod_dirty_toggle))
         {
             return 0;

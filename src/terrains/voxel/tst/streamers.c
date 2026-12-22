@@ -28,7 +28,7 @@ static inline int zox_tst_streamers_loaded(ecs* world, entity terrain, float3 po
     for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
         const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, (int3) { center.x + x, 0, center.z + z });
         loaded += zox_valid(chunk) && zox_has(chunk, NodeDepth) && zox_getv(chunk, NodeDepth) == depth &&
-            !(zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk));
+            !zox_has(chunk, Generating);
     }
     return loaded;
 }

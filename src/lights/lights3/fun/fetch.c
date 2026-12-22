@@ -9,15 +9,23 @@ void fetch_neightbor_voxel_nodes(
     }
 }
 
-// a chunk still being made (GenerateChunk before its light stage): its voxels aren't all in, so no light goes into it,
-//  it's lit from its neighbours at its light stage (relight.c). Flooded through its air before its walls were written,
-//  light came back out round them: half a home lit inside, loading a game (tst home_light_border)
+// a generating chunk's light steps left (sys/generated.c), in its GenerateCounter: the rest are its voxels' steps
+static inline byte chunk_light_steps(ecs* world, entity e) {
+    return zox_has(e, GenerateChunkLight) + zox_has(e, GenerateChunkSunlit);
+}
+
+// a chunk still being made (its save not looked for yet, Initialize, or Generating with steps left before its light): its
+//  voxels aren't all in, so no light goes into it, it's lit from its neighbours at its light stage (relight.c). Flooded
+//  through its air before its walls were written, light came back out round them: half a home lit inside, loading a game
+//  (tst home_light_border)
 static inline byte chunk_unmade(ecs* world, entity e) {
-    if (!zox_valid(e) || !zox_has(e, GenerateChunk)) {
+    if (!zox_valid(e)) {
         return 0;
     }
-    const byte stage = zox_getv(e, GenerateChunk);
-    return stage && stage < zox_generate_terrain_sunlight;
+    if (zox_has(e, PreInitialize) || zox_has(e, Initialize)) {
+        return 1;
+    }
+    return zox_has(e, Generating) && zox_getv(e, GenerateCounter) > chunk_light_steps(world, e);
 }
 
 // neighbours still being made left out (their voxels NULL): a flood stops at them as at a chunk not there

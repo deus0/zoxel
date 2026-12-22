@@ -99,7 +99,7 @@ byte zox_tst_door_save_ready(ecs* world) {
         zox_tst_dsave_stage = 1;
         return 0;
     }
-    if (zox_tst_dsave_stage == 3 && zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk)) {
+    if (zox_tst_dsave_stage == 3 && zox_has(chunk, Generating)) {
         zox_tst_waiting = "the loaded chunk's light to start";
         return 0;
     }
@@ -186,7 +186,7 @@ byte zox_tst_door_save_ready(ecs* world) {
         block_lights->value = darklight;
         spin_unlock(light_lock);
         zox_add(chunk, Loaded);
-        zox_setv(chunk, GenerateChunk, zox_generate_terrain_sunlight);
+        zox_tst_chunk_light_stage(world, chunk);
         zox_add(chunk, VoxelNodeDirty);
         zox_tst_dsave_settled = 0;
         zox_tst_dsave_stage = 3;

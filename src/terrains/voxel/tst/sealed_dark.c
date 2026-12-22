@@ -71,7 +71,7 @@ void zox_tst_sealed_dark_check(ecs* world) {
 //  - an all air chunk in the void (air_chunk.c), fully sunlit: the light a neighbour floods into a chunk still
 //    generating
 //  - a brick box 7 a side written straight into its voxels (set_clean_VoxelNode, as a town's walls and homes are made:
-//    no edit, nothing darkened), then its light stage (GenerateChunk at zox_generate_terrain_sunlight), as generation's
+//    no edit, nothing darkened), then its light stage (zox_tst_chunk_light_stage), as generation's
 //  - checks: its walls and its inside end dark (the sky's and blocks' brightest, darklight)
 //  - before: the stage only added light, the sunlight stayed in the walls and the closed room, and corners inside
 //    homes averaged it in, lit in the day (game test town_light, 2026-11-28)

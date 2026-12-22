@@ -1,4 +1,5 @@
-// NOTE: Places vegetation, only in top chunks
+// NOTE: Places vegetation, only in top chunks: a terrain chunk's generate step (GenerateVegetation, its work as it
+//  starts generating: the observer below), after its landfill (its query's !GenerateLandfill)
 void vegetation_chunk3_system(iter* it) {
     zox_sys_on_begin();
     short grass_height = terrain_grass_height * render_distance_y;
@@ -9,19 +10,16 @@ void vegetation_chunk3_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(NodeDepth);
     zox_sys_in(ChunkPosition);
-    zox_sys_out(GenerateChunk);
+    zox_sys_out(GenerateCounter);
     zox_sys_out(VoxelNode);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkPosition, chunk_position);
-        zox_sys_o(GenerateChunk, generate);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_o(VoxelNode, voctree);
-        if (generate->value != zox_generate_terrain_vegetation) {
-            continue;
-        }
         if (zox_disable_vegetation) {
-            generate->value = zox_generate_terrain_towns;
+            generate_step_end(world, e, zox_id(GenerateVegetation), counter);
             continue;
         }
         // NOTE: Delay if past limit [max_process]
@@ -49,15 +47,11 @@ void vegetation_chunk3_system(iter* it) {
             continue;
         }
 #endif
-        byte tunk_lod = zox_getv(tunk, TunkLod);
-        byte build_depth = depth->value;
-        if (depth->value != tunk_lod) {
-            build_depth = tunk_lod;
-            zox_loge("[Towns] Chunk Depth Invalid [%i] - [%i]",
-                depth->value,
-                tunk_lod);
-            // continue;
+        // its tunk's lod raised since its landfill: its maps are made again, we wait
+        if (zox_has(tunk, Generating)) {
+            continue;
         }
+        const byte build_depth = depth->value;
         byte terrain_depth = zox_getv(terrain, NodeDepth);
         byte is_max_depth = build_depth == terrain_depth;
         byte length = octree_size(build_depth);
@@ -65,7 +59,10 @@ void vegetation_chunk3_system(iter* it) {
         // lakes' bowls grow nothing (heights/fun lakes): no trees out of the water
         TerrainHeights lake_th;
         const byte has_lakes = terrain_heights_begin(world, terrain, &lake_th);
-        int2 map_size = int2_single(length);
+        // its tunk's maps, finer than it if raised: a cell's corner read, as a map its size is made
+        const byte tunk_lod = zox_getv(tunk, TunkLod);
+        const byte map_scale = octree_size(tunk_lod - build_depth);
+        const int2 map_size = int2_single(octree_size(tunk_lod));
         byte hmultiplier = powers_of_two[terrain_depth - build_depth];
         const BiomeMap* biome_map = zox_get(tunk, BiomeMap);
         const HeightMap* height_map = zox_get(tunk, HeightMap);
@@ -88,7 +85,7 @@ void vegetation_chunk3_system(iter* it) {
         byte3 position;
         for (position.x = 0; position.x < length; position.x++) {
             for (position.z = 0; position.z < length; position.z++) {
-                int2 map_position = (int2) { position.x, position.z };
+                const int2 map_position = { position.x * map_scale, position.z * map_scale };
                 int index = int2_array_index(map_position, map_size);
 #ifdef zox_safety_checks
                 if (!zox_disable_biomes && index >= biome_map->length) {
@@ -214,8 +211,13 @@ void vegetation_chunk3_system(iter* it) {
             }
         }
         zox_octree_lock_end(write_lock);
-        generate->value = zox_generate_terrain_towns;
+        generate_step_end(world, e, zox_id(GenerateVegetation), counter);
         zox_sys_increment();
     }
     zox_sys_on_end();
 } zoxd_system(vegetation_chunk3_system);
+
+// a terrain chunk starts generating (core Generating), not a loaded one: its vegetation is work to do
+void chunk_vegetation_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateVegetation));
+}

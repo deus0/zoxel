@@ -21,9 +21,13 @@ void zox_systems_vegetation(ecs* world) {
         zoxp_octree_write,
         [in] chunks.NodeDepth,
         [in] chunks3.ChunkPosition,
-        [out] chunks.GenerateChunk,
+        [out] core.GenerateCounter,
         [out] chunks3.VoxelNode,
-        [none] voxel_terrains.TerrainChunk
+        [none] voxel_terrains.TerrainChunk,
+        [none] vegetation.GenerateVegetation,
+        [none] !heights.GenerateLandfill    // caves, once made, go between (!GenerateCaves)
     );
+    zox_on_add(chunk_vegetation_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
+        [none] !saves.Loaded, [none] core.Generating);
     add_system_process_counter(world, zox_id(vegetation_chunk3_system));
 }

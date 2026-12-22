@@ -227,10 +227,10 @@ uint zox_dbg_label_inside_chunk(
         zox_getn(neighbors->value[4]),
         zox_getn(neighbors->value[5])
     );
-    if (zox_has(chunk, GenerateChunk)) {
-        byte generate = zox_getv(chunk, GenerateChunk);
+    if (zox_has(chunk, Generating)) {
+        byte generate = zox_getv(chunk, GenerateCounter);
         index += snprintf(buffer + index, size - index,
-            " - generate [%i]\n",
+            " - generate work left [%i]\n",
                 generate);
     }
     // Chunk Meshes

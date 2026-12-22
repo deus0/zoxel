@@ -1,7 +1,8 @@
 // Town walls, gates, roads, street lamps and highways from the town map, homes from fun/home.c
 //  - a street lamp: its base on the ground, two fillers over it (items/fun/multi_block.c), its head lights the street
 //  - highways paved on the ground, or at the sea's top over water (a bridge)
-// NOTE: Uses Height Map + Town Map to spawn Town Walls in chunks
+// NOTE: Uses Height Map + Town Map to spawn Town Walls in chunks: a terrain chunk's generate step (GenerateTowns, its
+//  work as it starts generating: the observer below), after its vegetation (its query's !GenerateVegetation)
 
 // a realm's block by its tag, its voxel (BlockIndex), 0 if it has none
 static inline byte town_block_index(ecs* world, entity realm, entity tag) {
@@ -18,7 +19,7 @@ void town_walls_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(NodeDepth);
     zox_sys_in(ChunkPosition);
-    zox_sys_out(GenerateChunk);
+    zox_sys_out(GenerateCounter);
     zox_sys_out(VoxelNode);
     zox_sys_out(BlockDatas);
     const int sea = terrain_sea_height * render_distance_y;
@@ -26,14 +27,11 @@ void town_walls_system(iter* it) {
         zox_sys_e();
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkPosition, cposition);
-        zox_sys_o(GenerateChunk, generate);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_o(VoxelNode, voctree);
         BlockDatas* datas = BlockDatas_ ? &BlockDatas_[i] : NULL;
-        if (generate->value != zox_generate_terrain_towns) {
-            continue;
-        }
         if (zox_disable_towns) {
-            generate->value = zox_generate_terrain_dungeons;
+            generate_step_end(world, e, zox_id(GenerateTowns), counter);
             continue;
         }
         entity terrain = zox_get_parent(world, e);
@@ -58,16 +56,12 @@ void town_walls_system(iter* it) {
             continue;
         }
 #endif
-        byte tunk_lod = zox_getv(tunk, TunkLod);
-        byte terrain_depth = zox_getv(terrain, NodeDepth);
-        byte build_depth = depth->value;
-        if (depth->value != tunk_lod) {
-            build_depth = tunk_lod;
-            zox_loge("[Towns] Chunk Depth Invalid [%i] - [%i]",
-                depth->value,
-                tunk_lod);
-            // continue;
+        // its tunk's lod raised since its landfill: its maps are made again, we wait
+        if (zox_has(tunk, Generating)) {
+            continue;
         }
+        const byte build_depth = depth->value;
+        const byte terrain_depth = zox_getv(terrain, NodeDepth);
         entity wall = zox_get_child_by_id(
             world,
             realm,
@@ -96,7 +90,10 @@ void town_walls_system(iter* it) {
         byte lamp_id = datas && zox_valid(lamp) ? zox_getv(lamp, BlockIndex) : 0;
         byte length = octree_size(build_depth);
         int3 chunk_block_position = chunk_position_to_block_position(cposition->value, terrain_depth);
-        int2 map_size = int2_single(length); // max_chunk_length);
+        // its tunk's maps, finer than it if raised: a cell's corner read, as a map its size is made
+        const byte tunk_lod = zox_getv(tunk, TunkLod);
+        const byte map_scale = octree_size(tunk_lod - build_depth);
+        const int2 map_size = int2_single(octree_size(tunk_lod));
         byte hmultiplier = octree_size(terrain_depth - build_depth);
         // the homes crossing this chunk, for their roofs
         TownHome homes[town_homes_max];
@@ -133,7 +130,7 @@ void town_walls_system(iter* it) {
         byte3 position;
         for (position.x = 0; position.x < length; position.x++) {
             for (position.z = 0; position.z < length; position.z++) {
-                int2 map_position = (int2) { position.x, position.z };
+                const int2 map_position = { position.x * map_scale, position.z * map_scale };
                 int index = int2_array_index(map_position, map_size);
 #ifdef zox_safety_checks
                 if (index >= town_map->length) {
@@ -213,7 +210,12 @@ void town_walls_system(iter* it) {
             build_in_chunk(voctree, datas, build_depth, chunk_block_position, hmultiplier, length, &building);
         }
         zox_octree_lock_end(write_lock);
-        generate->value = zox_generate_terrain_dungeons;
+        generate_step_end(world, e, zox_id(GenerateTowns), counter);
     }
     zox_sys_on_end();
 } zoxd_system(town_walls_system);
+
+// a terrain chunk starts generating (core Generating), not a loaded one: its towns are work to do
+void chunk_towns_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateTowns));
+}

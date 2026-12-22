@@ -3,7 +3,7 @@
 //      region system takes it) holding one dungeon and its layout, a tunk linked to the region; chunks all stone
 //      under the terrain, each linked to the tunk
 //  - A: the entrance's chunk at full detail, L: the same at a lod (8 voxels a side), F: a chunk far from the
-//      dungeon, all at GenerateChunk dungeons
+//      dungeon, all at their dungeons step (GenerateDungeons, the steps before it done)
 //  - while the region is still generating: A waits, nothing carved (its rooms might not all be in)
 //  - once it's done: A and L carved as the layout says at their detail (dungeon_voxel_at), on to their light; F on
 //      to its light untouched
@@ -12,7 +12,7 @@
 //      its block data's; CL: the same at a lod, no chest (a model doesn't show at lods)
 //  - the player's edit kept through the save lifecycle: A's regenerated chunk edited (block 9 in its entrance room's
 //      air), saved by chunk3_save_system (Saver Edited ChunkUpdate) into the realm's folder; S, a new chunk at its
-//      position at GenerateChunk dungeons, loaded by chunk3_load_system (Saver Initialize): Loaded, past dungeons,
+//      position, loaded by chunk3_load_system (Saver Initialize): Loaded, no dungeons step (its observer skips Loaded),
 //      its voxels the saved ones, the edit kept (carved again, the edit would be air)
 #define zox_tst_dcs_wall 7
 #define zox_tst_dcs_edit 9
@@ -25,18 +25,22 @@ static int3 zox_tst_dcs_chunk, zox_tst_dcs_edit_at;
 static int zox_tst_dcs_frames, zox_tst_dcs_a_wrong = -1, zox_tst_dcs_a_carved, zox_tst_dcs_a2_wrong = -1, zox_tst_dcs_a2_carved;
 static char zox_tst_dcs_file[256];
 
-static inline byte zox_tst_dcs_state(ecs* world, entity chunk) {
-    return zox_valid(chunk) && zox_has(chunk, GenerateChunk) ? zox_getv(chunk, GenerateChunk) : 0;
+static inline byte zox_tst_dcs_carving(ecs* world, entity chunk) {
+    return zox_valid(chunk) && zox_has(chunk, GenerateDungeons);
 }
 
-static entity zox_tst_dcs_spawn_chunk(ecs* world, int3 position, byte depth, byte state) {
+static entity zox_tst_dcs_spawn_chunk(ecs* world, int3 position, byte depth, byte generate) {
     const entity e = zox_new();
     zox_add(e, TerrainChunk);
     zox_set_parent(world, e, zox_tst_dcs_terrain);
     zox_setv(e, NodeDepth, depth);
     zox_setv(e, ChunkPosition, position);
-    zox_setv(e, GenerateChunk, state);
-    zox_add(e, VoxelNodeLock);
+    zox_setv(e, GenerateCounter, 0);
+    if (generate) {
+        const entity done[] = { zox_id(GenerateLandfill), zox_id(GenerateVegetation), zox_id(GenerateTowns) };
+        zox_tst_generate_from(world, e, done, 3);
+    }
+    initialize_voxel_lock(world, e);   // unlocked (a lock added bare can hold old memory)
     zox_add(e, VoxelNode);
     VoxelNode* node = zox_getm(e, VoxelNode);
     octree_create(node, sizeof(VoxelNode), 1);
@@ -101,14 +105,14 @@ byte zox_tst_dungeon_chunk_states_ready(ecs* world) {
         zox_set_link(world, zox_tst_dcs_tunk, RegionLink, zox_tst_dcs_region);
         const DungeonBox* entrance = &zox_tst_dcs_layout.rooms[0];
         zox_tst_dcs_chunk = (int3) { floor_div(entrance->min.x, 16), floor_div(entrance->min.y, 16), floor_div(entrance->min.z, 16) };
-        zox_tst_dcs_a = zox_tst_dcs_spawn_chunk(world, zox_tst_dcs_chunk, 4, zox_generate_terrain_dungeons);
-        zox_tst_dcs_l = zox_tst_dcs_spawn_chunk(world, zox_tst_dcs_chunk, 3, zox_generate_terrain_dungeons);
-        zox_tst_dcs_f = zox_tst_dcs_spawn_chunk(world, int3_add(zox_tst_dcs_chunk, (int3) { 12, 0, -12 }), 4, zox_generate_terrain_dungeons);
+        zox_tst_dcs_a = zox_tst_dcs_spawn_chunk(world, zox_tst_dcs_chunk, 4, 1);
+        zox_tst_dcs_l = zox_tst_dcs_spawn_chunk(world, zox_tst_dcs_chunk, 3, 1);
+        zox_tst_dcs_f = zox_tst_dcs_spawn_chunk(world, int3_add(zox_tst_dcs_chunk, (int3) { 12, 0, -12 }), 4, 1);
         if (zox_tst_dcs_layout.chests_count) {
             const int3 at = zox_tst_dcs_layout.chests[0].at;
             const int3 chunk = { floor_div(at.x, 16), floor_div(at.y, 16), floor_div(at.z, 16) };
-            zox_tst_dcs_c = zox_tst_dcs_spawn_chunk(world, chunk, 4, zox_generate_terrain_dungeons);
-            zox_tst_dcs_cl = zox_tst_dcs_spawn_chunk(world, chunk, 3, zox_generate_terrain_dungeons);
+            zox_tst_dcs_c = zox_tst_dcs_spawn_chunk(world, chunk, 4, 1);
+            zox_tst_dcs_cl = zox_tst_dcs_spawn_chunk(world, chunk, 3, 1);
             zox_add(zox_tst_dcs_c, BlockDatas);
             zox_add(zox_tst_dcs_cl, BlockDatas);
         }
@@ -128,7 +132,7 @@ byte zox_tst_dungeon_chunk_states_ready(ecs* world) {
             return 0;
         }
         int carved;
-        zox_tst_check(zox_tst_dcs_state(world, zox_tst_dcs_a) == zox_generate_terrain_dungeons,
+        zox_tst_check(zox_tst_dcs_carving(world, zox_tst_dcs_a),
             "A went on while its region was still generating");
         zox_tst_dcs_wrong(world, zox_tst_dcs_a, &carved);
         zox_tst_check(!carved, "A carved [%i] voxels while its region was still generating", carved);
@@ -137,22 +141,22 @@ byte zox_tst_dungeon_chunk_states_ready(ecs* world) {
         return 0;
     }
     if (!zox_tst_dcs_a2) {
-        if (zox_tst_dcs_state(world, zox_tst_dcs_a) == zox_generate_terrain_dungeons ||
-            zox_tst_dcs_state(world, zox_tst_dcs_l) == zox_generate_terrain_dungeons ||
-            zox_tst_dcs_state(world, zox_tst_dcs_f) == zox_generate_terrain_dungeons ||
-            zox_tst_dcs_state(world, zox_tst_dcs_c) == zox_generate_terrain_dungeons ||
-            zox_tst_dcs_state(world, zox_tst_dcs_cl) == zox_generate_terrain_dungeons) {
+        if (zox_tst_dcs_carving(world, zox_tst_dcs_a) ||
+            zox_tst_dcs_carving(world, zox_tst_dcs_l) ||
+            zox_tst_dcs_carving(world, zox_tst_dcs_f) ||
+            zox_tst_dcs_carving(world, zox_tst_dcs_c) ||
+            zox_tst_dcs_carving(world, zox_tst_dcs_cl)) {
             return 0;
         }
         // A as carved, then unloaded and generated again
         zox_tst_dcs_a_wrong = zox_tst_dcs_wrong(world, zox_tst_dcs_a, &zox_tst_dcs_a_carved);
         zox_delete(zox_tst_dcs_a);
-        zox_tst_dcs_a2 = zox_tst_dcs_spawn_chunk(world, zox_tst_dcs_chunk, 4, zox_generate_terrain_dungeons);
+        zox_tst_dcs_a2 = zox_tst_dcs_spawn_chunk(world, zox_tst_dcs_chunk, 4, 1);
         zox_tst_waiting = "A generated again";
         return 0;
     }
     if (!zox_tst_dcs_s) {
-        if (zox_tst_dcs_state(world, zox_tst_dcs_a2) == zox_generate_terrain_dungeons) {
+        if (zox_tst_dcs_carving(world, zox_tst_dcs_a2)) {
             return 0;
         }
         if (zox_tst_dcs_a2_wrong < 0) {
@@ -174,16 +178,18 @@ byte zox_tst_dungeon_chunk_states_ready(ecs* world) {
         }
         zox_remove(zox_tst_dcs_a2, Saver);     // saved once: no more writes while S loads
         // S: a new chunk where it was, as streaming spawns one, loaded from its file
-        zox_tst_dcs_s = zox_tst_dcs_spawn_chunk(world, zox_tst_dcs_chunk, 4, zox_generate_terrain_dungeons);
+        zox_tst_dcs_s = zox_tst_dcs_spawn_chunk(world, zox_tst_dcs_chunk, 4, 0);
+        zox_tst_dcs_frames = 0;
         zox_add(zox_tst_dcs_s, BlockDatas);
         zox_add(zox_tst_dcs_s, ActiveOctree);
         zox_add(zox_tst_dcs_s, ChunkTextured);
         zox_add(zox_tst_dcs_s, Saver);
+        zox_add(zox_tst_dcs_s, StreamedChunk);     // its generate steps start once it's initialized (loaded)
         zox_add(zox_tst_dcs_s, Initialize);
         zox_tst_waiting = "S loaded";
         return 0;
     }
-    return zox_tst_dcs_state(world, zox_tst_dcs_s) != zox_generate_terrain_dungeons;
+    return (zox_has(zox_tst_dcs_s, Loaded) && !zox_has(zox_tst_dcs_s, Initialize)) || ++zox_tst_dcs_frames > 300;
 }
 
 void zox_tst_dungeon_chunk_states_check(ecs* world) {
@@ -220,8 +226,8 @@ void zox_tst_dungeon_chunk_states_check(ecs* world) {
         return;
     }
     zox_tst_check(zox_has(zox_tst_dcs_s, Loaded), "S wasn't loaded from its save");
-    zox_tst_check(zox_tst_dcs_state(world, zox_tst_dcs_s) == zox_generate_terrain_sunlight, "S's state [%i], not sunlight",
-        zox_tst_dcs_state(world, zox_tst_dcs_s));
+    zox_tst_check(zox_has(zox_tst_dcs_s, Generating) && !zox_tst_dcs_carving(world, zox_tst_dcs_s),
+        "S generating [%i], given its dungeons to carve [%i]", zox_has(zox_tst_dcs_s, Generating), zox_tst_dcs_carving(world, zox_tst_dcs_s));
     const VoxelNode* saved = zox_get(zox_tst_dcs_a2, VoxelNode);
     const VoxelNode* loaded = zox_get(zox_tst_dcs_s, VoxelNode);
     int differ = 0;

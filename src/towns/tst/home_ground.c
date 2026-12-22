@@ -107,15 +107,15 @@ static byte zox_tst_home_ground_ready(ecs* world) {
         if (generated) {
             return 0;
         }
-        zox_setv(zox_tst_hg_chunk, GenerateChunk, zox_generate_terrain_landfill);
-        zox_setv(zox_tst_hg_upper, GenerateChunk, zox_generate_terrain_landfill);
+        zox_tst_generate_from(world, zox_tst_hg_chunk, NULL, 0);
+        zox_tst_generate_from(world, zox_tst_hg_upper, NULL, 0);
     } else if (zox_tst_hg_stage == 2) {
         zox_tst_waiting = "the home's landfill, walls and mesh";
         if (!zox_valid(zox_tst_hg_chunk)) {
             return 0;
         }
-        if ((zox_has(zox_tst_hg_chunk, GenerateChunk) && zox_getv(zox_tst_hg_chunk, GenerateChunk)) ||
-            (zox_has(zox_tst_hg_upper, GenerateChunk) && zox_getv(zox_tst_hg_upper, GenerateChunk)))
+        if (zox_has(zox_tst_hg_chunk, Generating) ||
+            zox_has(zox_tst_hg_upper, Generating))
         {
             return 0;
         }

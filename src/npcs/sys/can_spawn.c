@@ -58,7 +58,7 @@ void characters_can_spawn_system(iter* it) {
                 new_active =
                     full_detail &&
                     lod_settled &&
-                    !zox_has(e, GenerateChunk);
+                    !zox_has(e, Generating);
             }
         }
         if (active->value != new_active) {

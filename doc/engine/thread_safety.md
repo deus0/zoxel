@@ -97,7 +97,7 @@ at the same time can follow a freed pointer, a segfault.
 
 - `chunk3_load_system` (`zoxp_physics`) and `landfill_chunk_system` (`zoxp_octree_write`) both write new chunks,
   in different ops, both locked now. Moving the load into the write phase would race landfill's deferred
-  `GenerateChunk` (which runs first), not the octree.
+  `GenerateLandfill` (which runs first), not the octree.
 - Spinlocks spin: a long write (a model generating) keeps a reader of that model's octree spinning. Snapshots
   (copy under the lock, work after) would shorten reads if it shows in profiles.
 

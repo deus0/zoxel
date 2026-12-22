@@ -268,7 +268,7 @@ static inline byte chunk_drawn_depth(ecs* world, entity chunk) {
 //    drew, a face it hid showed a hole when it changed first; open, faces it covers are behind its voxels, unseen, and
 //    they're rebuilt against it once it settles (chunk_mesh_transition_system) (tst chunk_mesh_flicker)
 static inline byte chunk_side_depth(ecs* world, entity chunk) {
-    if (zox_has(chunk, ChunkLodDirty) || (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk))) {
+    if (zox_has(chunk, ChunkLodDirty) || zox_has(chunk, Generating)) {
         return chunk_side_open;
     }
     return chunk_drawn_depth(world, chunk);
@@ -284,7 +284,7 @@ static inline uint chunk_draw_revision(ecs* world, entity chunk);
 //  nothing rebuilt it (tst chunk_mesh_flicker: ~half its runs, both sides "swapping [0] to [n]")
 //  - its materials at different depths (chunk_side_mixed, mid swap) it's the legacy rule's
 static inline byte chunk_border_depth(ecs* world, entity neighbor) {
-    if ((zox_has(neighbor, GenerateChunk) && zox_getv(neighbor, GenerateChunk)) ||
+    if (zox_has(neighbor, Generating) ||
         (zox_has(neighbor, ChunkLodDirty) && zox_getv(neighbor, ChunkLodDirty) == zox_chunk_lod_dirty_generating))
     {
         return chunk_side_open;

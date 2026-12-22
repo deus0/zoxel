@@ -25,7 +25,7 @@ byte tunk_map_colors(ecs* world, entity tunk) {
         if (!zox_valid(chunk)) {
             continue;
         }
-        if (zox_has(chunk, GenerateChunk)) {
+        if (zox_has(chunk, Generating)) {
             return 0;
         }
         stackv[k] = zox_get(chunk, VoxelNode);

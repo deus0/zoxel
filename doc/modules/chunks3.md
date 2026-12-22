@@ -44,7 +44,7 @@ What its voxels are lives on it, its chunks take it from it.
   (lights3/fun/prefab.c).
   - Chunks side by side at different lods are its job: the faces between them, the light across them (lights3), the
     mesh swapped as a chunk's lod changes (sys/transition.c).
-  - A chunk's voxels done (`GenerateChunk` at `zox_generate_terrain_sunlight`): it's lit, then meshed
+  - A chunk's voxels done (its light all that's left of its `Generating` steps): it's lit, then meshed
     (lights3/sys/generated.c). `SunnyChunk` on the top layer takes the sky's light, `BottomChunk` on the bottom ends
     beams. A chunk's voxels or a neighbour changed: its meshes rebuild (`chunk_meshes_rebuild`, `BuildMesh`).
   - Terrain is one that streams its chunks round its streamers, generates them and picks their lods (`prefab_terrain`,

@@ -1,5 +1,6 @@
 zox_tag(Dungeon);
-zox_tag(GenerateDungeons);       // a region's dungeons to place (sys/spawn.c), its work as it starts generating
+zox_tag(GenerateDungeons);       // a region's dungeons to place (sys/spawn.c), a terrain chunk's to carve
+                                //  (sys/chunks.c): its work
 zox_tag(DungeonCore);
 zox_tag(BlockDungeonCore);
 zox_tag(BlockDungeonBricks);

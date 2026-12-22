@@ -19,7 +19,7 @@ static inline entity zox_tst_bb_spawn(ecs* world, int index) {
     collapse_VoxelNode(voxels);
     voxels->value = zox_tst_bb_solid;
     zox_octree_lock_end(lock);
-    zox_setv(chunk, GenerateChunk, zox_generate_terrain_sunlight);
+    zox_tst_chunk_light_stage(world, chunk);
     zox_tst_bb_chunk[index] = chunk;
     return chunk;
 }

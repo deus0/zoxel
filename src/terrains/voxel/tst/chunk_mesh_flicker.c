@@ -295,7 +295,7 @@ static inline void zox_tst_cmf_light_probe(ecs* world, entity chunk, char* text,
         n += snprintf(text + n, length - n, " above: depth [%i] root [%i] open [%i] its bottom middle [%i] generate [%i] lod dirty [%i];",
             above_depth, above_lights->value, has_children_LightOctree(above_lights),
             getv_LightOctree(above_lights, above_depth, (byte3) { above_size / 2, 0, above_size / 2 }),
-            zox_has(above, GenerateChunk) ? zox_getv(above, GenerateChunk) : -1,
+            zox_has(above, Generating) ? zox_getv(above, GenerateCounter) : -1,
             zox_has(above, ChunkLodDirty) ? zox_getv(above, ChunkLodDirty) : -1);
     }
     if (ground < 0 || ground + 1 >= size) {
@@ -320,7 +320,7 @@ static inline void zox_tst_cmf_log(ecs* world, const char* what, entity chunk, e
         "(last gpu read [%i]: indices [%u] wanted [%u] room [%u]) generate [%i] node depth [%i] voxels [%s%i], meshes:",
         zox_tst_cmf_frames, zox_tst_cmf_stage, what, p.x, p.y, p.z, zox_getv(material, BlockMaterial), zox_has(chunk, ChunkLodDirty) ? zox_getv(chunk, ChunkLodDirty) : -1,
         zox_getv(chunk, RenderDepth), before, zox_tst_cmf_last_read, zox_tst_cmf_last_indices, zox_tst_cmf_last_wanted, zox_tst_cmf_last_room,
-        zox_has(chunk, GenerateChunk) ? zox_getv(chunk, GenerateChunk) : -1, zox_getv(chunk, NodeDepth),
+        zox_has(chunk, Generating) ? zox_getv(chunk, GenerateCounter) : -1, zox_getv(chunk, NodeDepth),
         has_children_VoxelNode(zox_get(chunk, VoxelNode)) ? "split " : "closed ", zox_get(chunk, VoxelNode)->value);
     entity meshes[zox_chunk_meshes_max];
     const uint count = zox_get_children_by_id(world, material, meshes, zox_chunk_meshes_max, zox_id(ChunkMesh));
@@ -375,7 +375,7 @@ zox_tst_cmf_slot zox_tst_cmf_states[zox_tst_cmf_slots];    // a chunk's last sta
 static inline void zox_tst_cmf_state(ecs* world, entity chunk, char* text, int length) {
     int n = snprintf(text, length, "lod %i rd %i gen %i |",
         zox_has(chunk, ChunkLodDirty) ? zox_getv(chunk, ChunkLodDirty) : -1, zox_getv(chunk, RenderDepth),
-        zox_has(chunk, GenerateChunk) ? zox_getv(chunk, GenerateChunk) : 0);
+        zox_has(chunk, Generating) ? zox_getv(chunk, GenerateCounter) : 0);
     entity materials[zox_block_materials];
     const uint materials_count = get_chunk_materials(world, chunk, materials);
     for (uint j = 0; j < materials_count && n < length - 16; j++) {
@@ -679,7 +679,7 @@ static inline int zox_tst_cmf_chunk_text(ecs* world, entity chunk, char* text, i
     int n = snprintf(text, length, "changed [%i frames ago] lod dirty [%i] generate [%i] lighting [%i: dirty %i sun %i light %i dark %i] node depth [%i] meshes",
         zox_tst_cmf_frames - (int) zox_tst_cmf_find(zox_tst_cmf_changed_at, chunk)->value,
         zox_has(chunk, ChunkLodDirty) ? zox_getv(chunk, ChunkLodDirty) : -1,
-        zox_has(chunk, GenerateChunk) ? zox_getv(chunk, GenerateChunk) : -1, zox_chunk_lighting_busy(world, chunk),
+        zox_has(chunk, Generating) ? zox_getv(chunk, GenerateCounter) : -1, zox_chunk_lighting_busy(world, chunk),
         zox_has(chunk, LightOctreeDirty) ? zox_getv(chunk, LightOctreeDirty) : -1, (int) zox_get(chunk, SunlightQueue)->count,
         (int) zox_get(chunk, LightQueue)->count, (int) zox_get(chunk, DarkQueue)->count,
         zox_getv(chunk, NodeDepth));

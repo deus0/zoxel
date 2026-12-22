@@ -22,7 +22,7 @@ entity zox_tst_air_chunk(ecs* world) {
         zox_setv(zox_tst_air_found, ChunkLodDirty, zox_chunk_lod_dirty_toggle);
         zox_add(zox_tst_air_found, SunnyChunk);
         zox_add(zox_tst_air_found, BottomChunk);
-        zox_setv(zox_tst_air_found, GenerateChunk, zox_generate_terrain_sunlight);
+        zox_add(zox_tst_air_found, Loaded);    // its generate steps once initialized: only its light
         for (int y = -1; y <= 0; y++) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
             if (!x && !y && !z) {
                 continue;
@@ -33,13 +33,13 @@ entity zox_tst_air_chunk(ecs* world) {
             zox_setv(chunk, ChunkEntities, 0);
             zox_add(chunk, SunnyChunk);
             zox_add(chunk, BottomChunk);
-            zox_setv(chunk, GenerateChunk, zox_generate_terrain_sunlight);
+            zox_add(chunk, Loaded);
             zox_tst_air_neighbors[zox_tst_air_neighbors_count++] = chunk;
         }
         return 0;
     }
     if (zox_has(zox_tst_air_found, PreInitialize) || zox_has(zox_tst_air_found, FindNeighbors) ||
-        (zox_has(zox_tst_air_found, GenerateChunk) && zox_getv(zox_tst_air_found, GenerateChunk)) ||
+        zox_has(zox_tst_air_found, Generating) ||
         zox_chunk_lighting_busy(world, zox_tst_air_found))
     {
         return 0;
@@ -47,7 +47,7 @@ entity zox_tst_air_chunk(ecs* world) {
     for (byte d = 0; d < zox_tst_air_neighbors_count; d++) {
         const entity chunk = zox_tst_air_neighbors[d];
         if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode) || zox_has(chunk, PreInitialize) || zox_has(chunk, FindNeighbors) ||
-            (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk)) || zox_chunk_lighting_busy(world, chunk))
+            zox_has(chunk, Generating) || zox_chunk_lighting_busy(world, chunk))
         {
             return 0;
         }

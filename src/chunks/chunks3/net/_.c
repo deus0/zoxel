@@ -311,5 +311,5 @@ void import_chunks3net(ecs* world) {
         [out] chunks3net.NetVoxelLog,
         [none] networking.PacketReciever
     );
-    zox_observer(net_voxel_generated_event, EcsOnRemove, [none] chunks.GenerateChunk, [none] chunks3.Chunk3);
+    zox_observer(net_voxel_generated_event, EcsOnRemove, [none] chunks3.Chunk3, [none] core.Generating);
 }

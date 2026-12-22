@@ -92,7 +92,7 @@ static inline byte zox_tst_hl_reload(ecs* world, entity chunk) {
     zox_octree_lock_end(lock);
     chunk_lights_clear(world, chunk);
     zox_add(chunk, Loaded);
-    zox_setv(chunk, GenerateChunk, zox_generate_terrain_sunlight);
+    zox_tst_chunk_light_stage(world, chunk);
     zox_add(chunk, VoxelNodeDirty);
     return loaded;
 }
@@ -207,7 +207,10 @@ byte zox_tst_home_light_border_ready(ecs* world) {
         }
         // the other still generating: at its towns stage, held there
         zox_set_enabled(town_walls_system, 0);
-        zox_setv(zox_tst_hl_other, GenerateChunk, zox_generate_terrain_towns);
+        zox_remove(zox_tst_hl_other, Generating);
+        zox_remove(zox_tst_hl_other, Loaded);   // its voxel steps this time (air_chunk.c spawns it as loaded)
+        const entity done[] = { zox_id(GenerateLandfill), zox_id(GenerateVegetation) };
+        zox_tst_generate_from(world, zox_tst_hl_other, done, 2);
         zox_tst_hl_floor = origin.y + 1;
         zox_tst_hl_centers[1] = (int3) { origin.x + 15, 0, origin.z + 7 };
         zox_tst_hl_build(world, chunk, 1);
@@ -221,7 +224,7 @@ byte zox_tst_home_light_border_ready(ecs* world) {
             return 0;
         }
         zox_tst_hl_build(world, zox_tst_hl_other, 1);
-        zox_tst_chunk_light_stage(world, zox_tst_hl_other);
+        generate_step_end(world, zox_tst_hl_other, zox_id(GenerateTowns), zox_getm(zox_tst_hl_other, GenerateCounter));   // its towns step built here
         zox_set_enabled(town_walls_system, 1);
         zox_tst_hl_stage = 2;
         return 0;

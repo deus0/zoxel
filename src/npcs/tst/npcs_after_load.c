@@ -59,7 +59,7 @@ static inline byte zox_tst_npcs_spawn_settled(ecs* world, int* zones, int* spawn
                 const entity terrain = zox_get_parent(world, chunk);
                 const byte depth = zox_valid(terrain) ? zox_getv(terrain, NodeDepth) : 0;
                 const byte lod = zox_has(chunk, ChunkLodDirty) ? zox_getv(chunk, ChunkLodDirty) : zox_chunk_lod_dirty_end;
-                pending += zox_has(chunk, GenerateChunk) || !zox_valid(terrain) ||
+                pending += zox_has(chunk, Generating) || !zox_valid(terrain) ||
                     zox_getv(chunk, RenderDepth) != depth || zox_getv(chunk, NodeDepth) != depth ||
                     (lod != zox_chunk_lod_dirty_end && lod < zox_chunk_lod_dirty_spawn);
                 if (zox_has(chunk, VoxelNode)) {

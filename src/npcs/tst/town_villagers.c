@@ -34,7 +34,7 @@ static inline void zox_tst_tv_spawn(ecs* world, entity terrain) {
     for (int i = 0; i < zox_tst_tv_chunks; i++) {
         const int3 position = { i % zox_tst_tv_side, 0, i / zox_tst_tv_side };
         const entity chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_terrain, terrain, position, depth);
-        zox_setv(chunk, GenerateChunk, 0);
+        zox_remove(chunk, StreamedChunk);  // not generated once initialized: its voxels the test's
         zox_setv(chunk, Seed, position_seed(666, position));
         zox_set_link(world, chunk, TunkLink, tunk);
         zox_tst_tv_chunk[i] = chunk;

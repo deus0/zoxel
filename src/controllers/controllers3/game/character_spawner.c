@@ -38,9 +38,9 @@ byte find_position_in_terrain(
                 continue;
             }
             // If generating, we wait until done
-            if (zox_has(chunk, GenerateChunk)) {
+            if (zox_has(chunk, Generating)) {
                 static char reason[96];
-                snprintf(reason, sizeof(reason), "chunk [%ix%ix%i] generating [%i]", chunk_position.x, chunk_position.y, chunk_position.z, zox_getv(chunk, GenerateChunk));
+                snprintf(reason, sizeof(reason), "chunk [%ix%ix%i] generating, work left [%i]", chunk_position.x, chunk_position.y, chunk_position.z, zox_getv(chunk, GenerateCounter));
                 zox_player_spawn_blocked = reason;
                 return 0;
             }
@@ -172,7 +172,7 @@ byte game_start_place_ready(
         }
         return 0;
     }
-    if (zox_has(chunk, GenerateChunk)) {
+    if (zox_has(chunk, Generating)) {
         zox_player_spawn_blocked = "load: save position chunk generating";
         if (dbg_log) {
             zox_log("   - Chunk is Generating at [%ix%ix%i]", chunk_position.x, chunk_position.y, chunk_position.z);

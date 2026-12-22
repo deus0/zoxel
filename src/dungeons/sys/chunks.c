@@ -1,32 +1,29 @@
-// NOTE: Carves its region's dungeons into a chunk as it generates: after towns, before its light (GenerateChunk at
-//  zox_generate_terrain_dungeons, then zox_generate_terrain_sunlight)
+// NOTE: Carves its region's dungeons into a chunk as it generates: a terrain chunk's generate step (GenerateDungeons,
+//  its work as it starts generating: the observer below), after its towns (its query's !GenerateTowns), before its light
 //  - its region's dungeons: chunk, its tunk (TunkLink), its region (RegionLink), its dungeons and their boxes
 //    (fun/region.c): the one layout, read at the chunk's own detail (fun/geometry.c), no neighbours needed
 //  - waits for its region to finish generating: its dungeons and their rooms are spawned (deferred) before it does
 //  - its walls the realm's BlockDungeonBricks, its glow stones (in its walls, at full detail) BlockGlowStone
 //  - its chests (the realm's BlockChest, its direction in its block data) at full detail with block data alone, as
 //    towns' furniture: a model doesn't show at lods
-//  - a chunk no dungeon reaches is passed on untouched; a loaded chunk never comes here (load.c: straight to its
-//    light), so saved edits stay
+//  - a chunk no dungeon reaches is passed on untouched; a loaded chunk never comes here (its observer skips Loaded:
+//    straight to its light), so saved edits stay
 void dungeon_chunk_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(NodeDepth);
     zox_sys_in(ChunkPosition);
-    zox_sys_out(GenerateChunk);
+    zox_sys_out(GenerateCounter);
     zox_sys_out(VoxelNode);
     zox_sys_out(BlockDatas);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(NodeDepth, depth);
         zox_sys_i(ChunkPosition, cposition);
-        zox_sys_o(GenerateChunk, generate);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_o(VoxelNode, voctree);
         BlockDatas* datas = BlockDatas_ ? &BlockDatas_[i] : NULL;
-        if (generate->value != zox_generate_terrain_dungeons) {
-            continue;
-        }
         const entity tunk = zox_get_link(world, e, TunkLink);
         const entity region = zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0;
         if (zox_valid(region) && zox_has(region, Generating)) {
@@ -64,7 +61,12 @@ void dungeon_chunk_system(iter* it) {
                 zox_octree_lock_end(lock);
             }
         }
-        generate->value = zox_generate_terrain_sunlight;
+        generate_step_end(world, e, zox_id(GenerateDungeons), counter);
     }
     zox_sys_on_end();
 } zoxd_system(dungeon_chunk_system);
+
+// a terrain chunk starts generating (core Generating), not a loaded one: its dungeons are work to do
+void chunk_dungeons_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateDungeons));
+}

@@ -285,7 +285,10 @@ static inline zox_tst_seam_drawn* zox_tst_seam_fill(ecs* world, entity chunk, by
     }
     drawn->filled = 1;
     drawn->stable = !zox_has(chunk, ChunkLodDirty);
-    if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode) || (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk))) {
+    // its voxels not in: just spawned (its generation starts once it's initialized), or generating
+    if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode) || zox_has(chunk, PreInitialize) || zox_has(chunk, Initialize) ||
+        zox_has(chunk, Generating))
+    {
         drawn->why = 1;
         return drawn;
     }

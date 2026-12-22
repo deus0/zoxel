@@ -21,17 +21,20 @@ void zox_systems_towns(ecs* world) {
         [none] !mountains.GenerateMountains     // drawn over its mountains (and its heights and vegetation before them)
     );
     zox_on_add(tunk_towns_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
-    // NOTE: Before vegetation atm
     zox_system(
         town_walls_system,
         zoxp_octree_write,
         [in] chunks.NodeDepth,
         [in] chunks3.ChunkPosition,
-        [out] chunks.GenerateChunk,
+        [out] core.GenerateCounter,
         [out] chunks3.VoxelNode,
         [out] ?chunks3.BlockDatas,
-        [none] voxel_terrains.TerrainChunk
+        [none] voxel_terrains.TerrainChunk,
+        [none] towns.GenerateTowns,
+        [none] !vegetation.GenerateVegetation
     );
+    zox_on_add(chunk_towns_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
+        [none] !saves.Loaded, [none] core.Generating);
     zox_system_1(
         region_towns_system,
         zoxp_spawn,

@@ -30,9 +30,13 @@ void zox_systems_dungeons(ecs* world) {
         zoxp_octree_write,
         [in] chunks.NodeDepth,
         [in] chunks3.ChunkPosition,
-        [out] chunks.GenerateChunk,
+        [out] core.GenerateCounter,
         [out] chunks3.VoxelNode,
         [out] ?chunks3.BlockDatas,
-        [none] voxel_terrains.TerrainChunk
+        [none] voxel_terrains.TerrainChunk,
+        [none] dungeons.GenerateDungeons,
+        [none] !towns.GenerateTowns
     );
+    zox_on_add(chunk_dungeons_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
+        [none] !saves.Loaded, [none] core.Generating);
 }

@@ -182,7 +182,7 @@ void terrain_characters_spawn_system(iter* it) {
         }
         entity chunk_above = neighbors->value[direction_up];
         // its surface is known once the chunk above has generated (npc_chunk_is_surface)
-        if (zox_valid(chunk_above) && zox_has(chunk_above, GenerateChunk)) {
+        if (zox_valid(chunk_above) && zox_has(chunk_above, Generating)) {
             continue;
         }
         const VoxelNode* voctree_above =

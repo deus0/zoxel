@@ -42,7 +42,7 @@ static inline int zox_tst_chunks_busy(ecs* world, entity parent) {
             if (!zox_has(chunk, Chunk3)) {
                 continue;
             }
-            zox_tst_perf_generating += zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk);
+            zox_tst_perf_generating += zox_has(chunk, Generating);
             zox_tst_perf_swapping += zox_has(chunk, ChunkLodDirty);
             zox_tst_perf_lighting += zox_chunk_lighting_busy(world, chunk);
             zox_tst_perf_editing += (zox_has(chunk, VoxelNodeQueue) && zox_get(chunk, VoxelNodeQueue)->count) ||
@@ -138,7 +138,7 @@ entity zox_tst_chunk3_parent_ready(ecs* world) {
                 zox_add(chunk, BottomChunk);
             }
             // its voxels are there (all air): lit, then meshed
-            zox_setv(chunk, GenerateChunk, zox_generate_terrain_sunlight);
+            zox_add(chunk, Generating);     // its light its only generate step (lights3/sys/generated.c)
         }
         return 0;
     }

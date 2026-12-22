@@ -148,7 +148,7 @@ static byte zox_tst_lod_coarsen_ready(ecs* world) {
 }
 
 static void zox_tst_lod_coarsen_check(ecs* world) {
-    zox_tst_check(!zox_has(zox_tst_coarsened_chunk, GenerateChunk), "coarsening restarted voxel generation");
+    zox_tst_check(!zox_has(zox_tst_coarsened_chunk, Generating), "coarsening restarted voxel generation");
     zox_tst_check(zox_getv(zox_tst_coarsened_chunk, NodeDepth) == 4, "coarsening discarded the generated depth");
 }
 
@@ -183,7 +183,7 @@ static byte zox_tst_lod_refine_border_ready(ecs* world) {
         return 0;
     }
     if (++zox_tst_refine_frames == 2) {
-        zox_tst_check(zox_getv(zox_tst_refining_chunk, NodeDepth) == 1 && !zox_has(zox_tst_refining_chunk, GenerateChunk),
+        zox_tst_check(zox_getv(zox_tst_refining_chunk, NodeDepth) == 1 && !zox_has(zox_tst_refining_chunk, Generating),
             "replaced the displayed terrain before its neighbour could open the border");
         zox_remove(zox_tst_border_mesh, BuildMesh);
     }
@@ -191,7 +191,7 @@ static byte zox_tst_lod_refine_border_ready(ecs* world) {
 }
 
 static void zox_tst_lod_refine_border_check(ecs* world) {
-    zox_tst_check(zox_has(zox_tst_refining_chunk, GenerateChunk), "refinement failed to resume after the border opened");
+    zox_tst_check(zox_has(zox_tst_refining_chunk, Generating), "refinement failed to resume after the border opened");
 }
 
 void zox_tsts_lod_swap(ecs* world) {

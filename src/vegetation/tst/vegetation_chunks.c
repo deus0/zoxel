@@ -4,10 +4,11 @@
 //  - a tree low enough to cross the chunk above: wood every trunk height (get_tree_height), from whichever chunk, leaves
 //      over its top, no soil under it
 //  - weeds: soil at the ground, grass on it; flowers: a flower on it; dirt, and a column under the grass height: nothing
-//  - both chunks move on to towns
+//  - both chunks move on past their vegetation (GenerateCounter down from where it began)
 //  - the trees' drawing (vegetation_draw_tree) is vegetation_across's, their places vegetation_trees'
 #define zox_tst_vc_seed 666
 static entity zox_tst_vc_chunks[2], zox_tst_vc_terrain;
+static byte zox_tst_vc_work[2];    // each chunk's steps left as its vegetation began
 static byte zox_tst_vc_ids[5];  // soil grass, grass, wood, flower, leaves
 enum { vc_soil, vc_grass, vc_wood, vc_flower, vc_leaves };
 static const struct { int x, z; byte height, vegetation; } zox_tst_vc_columns[] = {
@@ -70,8 +71,10 @@ static void zox_tst_vc_spawn(ecs* world) {
         const entity chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_lit, zox_tst_vc_terrain, (int3) { 0, k, 0 }, depth);
         zox_add(chunk, TerrainChunk);
         zox_set_link(world, chunk, TunkLink, tunk);
-        zox_setv(chunk, GenerateChunk, zox_generate_terrain_vegetation);
+        const entity done[] = { zox_id(GenerateLandfill) };
+        zox_tst_generate_from(world, chunk, done, 1);
         zox_tst_vc_chunks[k] = chunk;
+        zox_tst_vc_work[k] = zox_getv(chunk, GenerateCounter);
     }
 }
 
@@ -81,14 +84,15 @@ static byte zox_tst_vegetation_chunks_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the chunks' vegetation";
-    return zox_getv(zox_tst_vc_chunks[0], GenerateChunk) != zox_generate_terrain_vegetation &&
-        zox_getv(zox_tst_vc_chunks[1], GenerateChunk) != zox_generate_terrain_vegetation;
+    return !zox_has(zox_tst_vc_chunks[0], GenerateVegetation) &&
+        !zox_has(zox_tst_vc_chunks[1], GenerateVegetation);
 }
 
 static void zox_tst_vegetation_chunks_check(ecs* world) {
     for (int k = 0; k < 2; k++) {
-        zox_tst_check(zox_getv(zox_tst_vc_chunks[k], GenerateChunk) == zox_generate_terrain_towns,
-            "chunk [%i] went on to [%i], not its towns", k, zox_getv(zox_tst_vc_chunks[k], GenerateChunk));
+        zox_tst_check(zox_getv(zox_tst_vc_chunks[k], GenerateCounter) < zox_tst_vc_work[k],
+            "chunk [%i] didn't go on to its next step: its work left [%i], [%i] as it began", k,
+                zox_getv(zox_tst_vc_chunks[k], GenerateCounter), zox_tst_vc_work[k]);
     }
     const byte* ids = zox_tst_vc_ids;
     const byte length = octree_size(zox_getv(zox_tst_vc_terrain, NodeDepth));

@@ -33,7 +33,8 @@ static inline void zox_tst_lr_maps(ecs* world, byte depth) {
         heights->value[index] = zox_tst_lr_height(x * scale, z * scale);
         biomes->value[index] = 0;
     }
-    zox_setv(zox_tst_lr_chunk, GenerateChunk, zox_generate_terrain_landfill);
+    zox_remove(zox_tst_lr_chunk, Generating);    // made again from its landfill
+    zox_tst_generate_from(world, zox_tst_lr_chunk, NULL, 0);
 }
 
 static inline entity zox_tst_lr_block(ecs* world, entity realm, entity biome, entity id) {
@@ -122,7 +123,7 @@ byte zox_tst_landfill_refine_ready(ecs* world) {
         zox_tst_check(0, "the fixture chunk wasn't spawned");
         return 1;
     }
-    if (zox_getv(zox_tst_lr_chunk, GenerateChunk) == zox_generate_terrain_landfill) {
+    if (zox_has(zox_tst_lr_chunk, GenerateLandfill)) {
         zox_tst_waiting = zox_tst_lr_stage == 1 ? "the coarse landfill" : "the refined landfill";
         return 0;
     }
@@ -157,7 +158,7 @@ static entity zox_tst_landfill_priority_chunk(ecs* world, int3 position, byte di
     zox_add(chunk, TerrainChunk);
     zox_set_link(world, chunk, TunkLink, zox_tst_lr_tunk);
     zox_setv(chunk, RenderDistance, distance);
-    zox_setv(chunk, GenerateChunk, zox_generate_terrain_landfill);
+    zox_tst_generate_from(world, chunk, NULL, 0);
     return chunk;
 }
 
@@ -179,8 +180,8 @@ static byte zox_tst_landfill_priority_ready(ecs* world) {
         return 0;
     }
     zox_run(world, zox_id(landfill_chunk_system));
-    zox_tst_check(zox_getv(nearer, GenerateChunk) == zox_generate_terrain_vegetation &&
-        zox_getv(farther, GenerateChunk) == zox_generate_terrain_landfill,
+    zox_tst_check(!zox_has(nearer, GenerateLandfill) &&
+        zox_has(farther, GenerateLandfill),
         "the far chunk created first was landfilled before the nearest one");
     return 1;
 }

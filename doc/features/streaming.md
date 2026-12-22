@@ -91,13 +91,15 @@ From the player moving to a new LOD on screen:
      up (`TunkLodPending` if its maps still generate: it starts again at the new LOD once they're done),
      each chunk `ChunkLodDirty = start`, `BuildDisabled` on its active mesh, its lights cleared if the depth went up
    - no tunk yet: spawns its region if needed, the tunk and its chunks (**uses a slot**)
-4. `chunk_lod_system`: `ChunkLodDirty` generate → generating, and `GenerateChunk` if the depth went up.
-5. Generation: landfill (waits for its tunk's `Generating`, the height and biome maps), vegetation, towns,
-   sunlight. Then `chunk_lod_system` generating → spawn once no generation tags are left.
+4. `chunk_lod_system`: `ChunkLodDirty` generate → generating, and core `Generating` if the depth went up (once a
+   generation running ends). A new chunk gets `Generating` once it's initialized (its save loaded or not).
+5. Generation, a work tag a step: landfill (waits for its tunk's `Generating`, the height and biome maps), vegetation,
+   towns, dungeons, then its light (a loaded chunk's light alone). Then `chunk_lod_system` generating → spawn once
+   it's not `Generating`.
 6. `chunk_mesh_spawn2_system` (main thread): spawns the mesh for the new depth → toggle.
 7. Sides (`chunk_sides_system`, 3ms a worker a frame), the mesh (`chunk3_textured_build_system`), lights
    (`build_smooth_lights_system`).
-8. `chunk_mesh_transition_system` (only once `!GenerateChunk`, `!BuildChunkSides`): one step a frame. Link the
+8. `chunk_mesh_transition_system` (only once `!Generating`, `!BuildChunkSides`): one step a frame. Link the
    preparing mesh, disable it, enable building and wait 0.1s, disable the old mesh's building and wait 0.1s, then wait
    until the new mesh and its lights aren't busy (each busy frame restarts the 0.1s), then swap.
 
@@ -126,7 +128,7 @@ The settings played with are Far 8, Near 3, Vertical 3. `terrain_depth` is 4 by 
 machine.
 
 - **Initial load:** the queue held ~1008 tunks and drained ~26-34 a second (the 2-a-frame cap at low fps, not 60/s),
-  so spawning took ~40s and the player spawned after 47.8s. `GenerateChunk` stayed around 40 throughout: generation
+  so spawning took ~40s and the player spawned after 47.8s. Chunks generating stayed around 40 throughout: generation
   kept up with what the queue let through.
 - **Step 0 "settled" in 0.6s with 625 updates still queued.** The test only checks generation, sides and meshes.
 - **Step 1:** the queue (625) drained in ~18s. Meanwhile `BuildMesh` grew to ~480 and `BuildDisabled` to ~960, and the

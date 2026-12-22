@@ -1,5 +1,7 @@
 zox_tag(SunnyChunk);
 zox_tag(BottomChunk);
+zox_tag(GenerateChunkLight);     // a chunk's light to make once its voxels are (sys/generated.c): its work, counted last
+zox_tag(GenerateChunkSunlit);    // a sunny chunk's mesh to wait on its sunlight, after its light: its work
 zoxc_octree_basic(LightOctree, darklight);
 zoxc_octree_basic(BlockLightOctree, darklight);  // blocks' light (dat/_.c), under the same LightLock
 
@@ -19,6 +21,8 @@ void zox_components_lights3(ecs *world) {
     zoxd_tag(SunnyChunk);
     // Property
     zoxd_nf_tag(BottomChunk);
+    zoxd_tag_event(GenerateChunkLight);
+    zoxd_tag_event(GenerateChunkSunlit);
     zoxd_octree(LightOctree); // zoxd_node
     zoxd_octree(BlockLightOctree);
     zoxd_byte(LightOctreeDepth);

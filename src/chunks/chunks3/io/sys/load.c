@@ -135,8 +135,7 @@ void chunk3_load_system(iter* it) {
         zox_octree_lock_end(write_lock);
         if (loaded) {
             depth->value = terrain_depth;
-            zox_add(e, Loaded);
-            zox_setv(e, GenerateChunk, zox_generate_terrain_sunlight);
+            zox_add(e, Loaded);     // its generate steps: only its light (lights3/sys/generated.c)
             zox_add(e, VoxelNodeDirty);
             if (dbg_log) {
                 zox_log("Loaded Chunk [%s] with Depth [%i]",

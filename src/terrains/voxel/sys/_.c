@@ -60,6 +60,8 @@ void zox_systems_terrain(ecs *world) {
         [none] chunks3.Chunk3,
         [none] !core.Initialize,
     );
+    zox_observer(terrain_chunk_initialized_event, EcsOnRemove, [none] voxel_terrains.TerrainChunk,
+        [none] streaming.StreamedChunk, [none] core.Initialize);
     // NOTE: Dies when out of range
     // Streaming Terrain Chunks
     zox_filter(

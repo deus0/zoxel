@@ -40,7 +40,7 @@ void refresh_lights_system(iter* it) {
         if (refresh->value != zox_refresh_lights) {
             continue;
         }
-        if (zox_has(e, GenerateChunk)) {
+        if (zox_has(e, Generating)) {
             continue;
         }
         // NOTE: Check Blocks Caches

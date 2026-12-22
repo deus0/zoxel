@@ -37,7 +37,8 @@ static inline byte landfill_ore(int3 block, uint seed, const byte* ids, const by
     return landfill_hash(block, seed ^ 0x5bd1e995u) & 1 ? ids[k] : stone;
 }
 
-// NOTE: Fills land with Soils based on biomes
+// NOTE: Fills land with Soils based on biomes: a terrain chunk's first generate step (GenerateLandfill, its work as it
+//  starts generating: the observer below), once its tunk's maps are made
 void landfill_chunk_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -54,24 +55,22 @@ void landfill_chunk_system(iter* it) {
     zox_sys_in(ChunkPosition);
     zox_sys_in(RenderDistance);
     zox_sys_out(NodeDepth);
-    zox_sys_out(GenerateChunk);
+    zox_sys_out(GenerateCounter);
     zox_sys_out(VoxelNode);
     zox_sys_out(VoxelNodeLock);
     byte nearest = 255;
     for (int i = 0; i < it->count; i++) {
-        if (zox_getv(it->entities[i], GenerateChunk) == zox_generate_terrain_landfill) {
-            nearest = byte_min(nearest, zox_getv(it->entities[i], RenderDistance));
-        }
+        nearest = byte_min(nearest, RenderDistance_[i].value);
     }
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ChunkPosition, chunk_position);
         zox_sys_i(RenderDistance, distance);
         zox_sys_o(NodeDepth, depth);
-        zox_sys_o(GenerateChunk, generate);
+        zox_sys_o(GenerateCounter, counter);
         zox_sys_o(VoxelNode, voctree);
         zox_sys_o(VoxelNodeLock, lock);
-        if (generate->value != zox_generate_terrain_landfill || distance->value > nearest) {
+        if (distance->value > nearest) {   // the nearest first
             continue;
         }
         // NOTE: Delay if past limit [max_process]
@@ -114,7 +113,7 @@ void landfill_chunk_system(iter* it) {
         const byte build_depth = zox_getv(tunk, TunkLod);
         if (depth->value != build_depth) {
             if (dbg_log_errors) {
-                zox_logw("[Landfill] Depth Invalid: Chunk [%s] pos [%ix%ix%i] depth [%i] render [%i] dirty [%i] init [%i] generate [%i] - Tunk [%i]",
+                zox_logw("[Landfill] Depth Invalid: Chunk [%s] pos [%ix%ix%i] depth [%i] render [%i] dirty [%i] init [%i] work left [%i] - Tunk [%i]",
                     zox_getn(e),
                     chunk_position->value.x,
                     chunk_position->value.y,
@@ -123,7 +122,7 @@ void landfill_chunk_system(iter* it) {
                     zox_has(e, RenderDepth) ? zox_getv(e, RenderDepth) : -1,
                     zox_has(e, ChunkLodDirty) ? zox_getv(e, ChunkLodDirty) : -1,
                     zox_has(e, Initialize),
-                    zox_has(e, GenerateChunk) ? zox_getv(e, GenerateChunk) : -1,
+                    zox_getv(e, GenerateCounter),
                     build_depth);
             }
             depth->value = build_depth;
@@ -385,8 +384,13 @@ void landfill_chunk_system(iter* it) {
         }
         // write_unlock_VoxelNode(voctree);
         // Completed
-        generate->value = zox_generate_terrain_vegetation;
+        generate_step_end(world, e, zox_id(GenerateLandfill), counter);
         pcount += build_depth;
     }
     zox_sys_on_end();
 } zoxd_system(landfill_chunk_system);
+
+// a terrain chunk starts generating (core Generating), not a loaded one: its landfill is work to do
+void chunk_landfill_generate_event(iter* it) {
+    generate_steps_begin(it, zox_id(GenerateLandfill));
+}

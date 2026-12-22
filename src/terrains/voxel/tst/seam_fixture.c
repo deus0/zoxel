@@ -70,7 +70,7 @@ static inline void zox_tst_sf_generate(ecs* world, entity chunk) {
     }
     zox_octree_lock_end(lock);
     zox_add(chunk, ChunkUpdate);
-    zox_setv(chunk, GenerateChunk, zox_generate_terrain_sunlight);
+    zox_tst_chunk_light_stage(world, chunk);
 }
 
 static inline entity zox_tst_sf_spawn_chunk(ecs* world, int3 p, byte depth) {
@@ -154,7 +154,7 @@ static inline byte zox_tst_sf_settled(ecs* world) {
     for (int i = 0; i < zox_tst_sf_chunks_count; i++) {
         const entity chunk = zox_tst_sf_chunks[i];
         if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode) ||
-            (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk)))
+            zox_has(chunk, Generating))
         {
             continue;
         }
@@ -178,9 +178,8 @@ static inline byte zox_tst_sf_settled(ecs* world) {
 static inline void zox_tst_sf_generating(ecs* world) {
     for (int i = 0; i < zox_tst_sf_chunks_count; i++) {
         const entity chunk = zox_tst_sf_chunks[i];
-        if (zox_valid(chunk) && zox_has(chunk, GenerateChunk) &&
-            zox_getv(chunk, GenerateChunk) == zox_generate_terrain_landfill)
-        {
+        // a refine's (chunk_lod_system: Generating, only its light to come, not a terrain's chunk): its voxels first
+        if (zox_valid(chunk) && zox_has(chunk, Generating) && zox_has(chunk, GenerateChunkLight)) {
             zox_tst_sf_generate(world, chunk);
         }
     }

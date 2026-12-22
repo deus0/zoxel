@@ -125,14 +125,15 @@ static inline void zox_tst_lsb_generate(ecs* world, entity chunk, byte solid) {
         }
     }
     zox_octree_lock_end(lock);
-    zox_setv(chunk, GenerateChunk, zox_generate_terrain_sunlight);
+    zox_tst_chunk_light_stage(world, chunk);
 }
 
-// a refine's generation (chunk_lod_system: GenerateChunk landfill, its NodeDepth finer), done as landfill would
+// a refine's generation (chunk_lod_system: Generating, its NodeDepth finer, only its light to come: not a terrain's
+//  chunk), its voxels made here as landfill would before its light runs
 static inline void zox_tst_lsb_generating(ecs* world) {
     for (int i = 0; i < zox_tst_lsb_chunks; i++) {
         const entity chunk = zox_tst_lsb_chunk[i];
-        if (zox_valid(chunk) && zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk) == zox_generate_terrain_landfill) {
+        if (zox_valid(chunk) && zox_has(chunk, Generating) && zox_has(chunk, GenerateChunkLight)) {
             zox_tst_lsb_generate(world, chunk, zox_tst_lsb_solid);
         }
     }

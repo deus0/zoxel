@@ -771,15 +771,12 @@ byte zox_tst_mesh_commit_ready(ecs* world) {
         zox_getm(zox_tst_commit_chunks[0], ChunkNeighbors)->value[direction_right] = zox_tst_commit_chunks[1];
         zox_getm(zox_tst_commit_chunks[1], ChunkNeighbors)->value[direction_left] = zox_tst_commit_chunks[0];
         zox_setv(zox_tst_commit_chunks[0], ChunkLodDirty, zox_chunk_lod_dirty_toggle);
-        zox_setv(zox_tst_commit_chunks[0], GenerateChunk, 0);
         zox_tst_commit_outside_chunk = zox_new();
         zox_add(zox_tst_commit_outside_chunk, Chunk3);
         zox_setv(zox_tst_commit_outside_chunk, NodeDepth, 4);
         zox_set(zox_tst_commit_outside_chunk, ChunkNeighbors, { 0 });
         zox_setv(zox_tst_commit_outside_chunk, RenderDepth, 4);
         zox_setv(zox_tst_commit_outside_chunk, ChunkLodDirty, zox_chunk_lod_dirty_toggle);
-        // Exclude this control from the engine's transition system; its old mesh stays visible at depth 2.
-        zox_setv(zox_tst_commit_outside_chunk, GenerateChunk, 0);
         zox_tst_commit_outside_material = zox_new();
         zox_add(zox_tst_commit_outside_material, ChunkMaterial);
         zox_set_parent(world, zox_tst_commit_outside_material, zox_tst_commit_outside_chunk);
@@ -921,7 +918,6 @@ byte zox_tst_first_group_ready(ecs* world) {
         zox_set(chunk, ChunkNeighbors, { 0 });
         if (i < 2) {
             zox_setv(chunk, ChunkLodDirty, zox_chunk_lod_dirty_toggle);
-            zox_setv(chunk, GenerateChunk, 0);
         }
     }
     zox_getm(zox_tst_first_chunks[0], ChunkNeighbors)->value[direction_right] = zox_tst_first_chunks[1];

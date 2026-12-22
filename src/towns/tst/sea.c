@@ -103,7 +103,7 @@ byte zox_tst_sea_level_ready(ecs* world) {
                 const uint count = zox_valid(chunk) ? get_chunk_meshes(world, chunk, meshes) : 0;
                 zox_log("[tst] sea_level: chunk [%ix%ix%i] [%s] depth [%i] generate [%i] meshes [%i] stream [%ix%ix%i]",
                     chunk_position.x, chunk_position.y, chunk_position.z, zox_valid(chunk) ? zox_getn(chunk) : "none",
-                    zox_valid(chunk) ? zox_getv(chunk, NodeDepth) : -1, zox_valid(chunk) && zox_has(chunk, GenerateChunk) ? zox_getv(chunk, GenerateChunk) : -1,
+                    zox_valid(chunk) ? zox_getv(chunk, NodeDepth) : -1, zox_valid(chunk) && zox_has(chunk, Generating) ? zox_getv(chunk, GenerateCounter) : -1,
                     count, zox_getv(zox_tst_sea_camera, StreamPosition).x, zox_getv(zox_tst_sea_camera, StreamPosition).y, zox_getv(zox_tst_sea_camera, StreamPosition).z);
                 for (uint i = 0; i < count; i++) {
                     zox_log("[tst]   mesh [%s] disabled [%i] transparent [%i] vertices [%i] depth [%i]", zox_getn(meshes[i]), zox_has(meshes[i], Disabled),
@@ -157,7 +157,7 @@ void zox_tst_sea_level_check(ecs* world) {
         const int3 at = { center.x + cx, cy, center.z + cz };
         const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, at);
         if (!zox_valid(chunk) || !zox_has(chunk, NodeDepth) || zox_getv(chunk, NodeDepth) != depth ||
-            (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk)) || zox_has(chunk, Edited)) {
+            zox_has(chunk, Generating) || zox_has(chunk, Edited)) {
             continue;
         }
         const entity tunk = zox_get_link(world, chunk, TunkLink);
@@ -356,7 +356,7 @@ static inline int zox_tst_lake_voxel(ecs* world, entity terrain, int3 block) {
     const int3 chunk_position = block_position_to_positionc(block, byte3_single(length));
     const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, chunk_position);
     if (!zox_valid(chunk) || !zox_has(chunk, NodeDepth) || zox_getv(chunk, NodeDepth) != depth ||
-        (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk)) || zox_has(chunk, Edited))
+        zox_has(chunk, Generating) || zox_has(chunk, Edited))
     {
         return -1;
     }

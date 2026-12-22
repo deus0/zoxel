@@ -8,6 +8,7 @@ void prefab_add_lights3(ecs* world, entity e, byte depth) {
     zox_setv(e, DarkQueue, 0);
     // Events
     zox_setv(e, LightOctreeDirty, 0);
+    zox_setv(e, GenerateCounter, 0);   // its generate steps (core Generating), its light counted (sys/generated.c)
     spinlock light_lock;
     spinlock_init(&light_lock);
     zox_setv(e, LightLock, light_lock);

@@ -41,7 +41,7 @@ static inline byte chunk_grid_lights_settling(ecs* world, const entity* chunks) 
         if (!zox_valid(c) || !zox_has(c, LightOctree)) {
             continue;
         }
-        if (zox_chunk_lighting_busy(world, c) || (zox_has(c, GenerateChunk) && zox_getv(c, GenerateChunk)) ||
+        if (zox_chunk_lighting_busy(world, c) || zox_has(c, Generating) ||
             (zox_has(c, ChunkLodDirty) && zox_getv(c, ChunkLodDirty) == zox_chunk_lod_dirty_generating))
         {
             return 1;

@@ -22,12 +22,15 @@ void zox_systems_heights(ecs* world) {
         [in] chunks3.ChunkPosition,
         [in] rendering.RenderDistance,
         [inout] chunks.NodeDepth,
-        [out] chunks.GenerateChunk,
+        [out] core.GenerateCounter,
         [out] chunks3.VoxelNode,
         [out] chunks3.VoxelNodeLock,
         [none] voxel_terrains.TerrainChunk,
+        [none] heights.GenerateLandfill,
         [none] !core.PreInitialize,
         [none] !core.Initialize
     );
+    zox_on_add(chunk_landfill_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
+        [none] !saves.Loaded, [none] core.Generating);
     add_system_process_counter(world, zox_id(landfill_chunk_system));
 }

@@ -12,7 +12,7 @@ static inline int zox_tst_furniture_data(ecs* world, entity terrain, int3 block,
     const int3 chunk_position = block_position_to_chunk_position(block, depth);
     const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, chunk_position);
     if (!zox_valid(chunk) || !zox_has(chunk, BlockDatas) || zox_getv(chunk, NodeDepth) != depth ||
-        (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk))) {
+        zox_has(chunk, Generating)) {
         return -1;
     }
     const byte3 local = { block.x - chunk_position.x * length, block.y - chunk_position.y * length, block.z - chunk_position.z * length };

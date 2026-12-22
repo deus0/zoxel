@@ -62,7 +62,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
   out (drained): a sunbeam from it down at the beam over it, brighter.
 - Light flooding sideways into a liquid loses `light_water_decay` on top of the air's (32 + 24 a block,
   `light_flood_decay`): a lake lit from its side darkens fast.
-- A chunk's beams wait until it's generated (`GenerateChunk` before `zox_generate_terrain_sunlight`): the top
+- A chunk's beams wait until it's generated (`Generating`, steps left before its light): the top
   chunk's beams went down into chunks still empty and lit them as air, their water too.
 - Tests: `water_light` (a pool filled a layer at a time, drained, covered and lit from the side: exact values), `lakes` (a generated
   lake's floor darker than its surface, darker than the air over it).

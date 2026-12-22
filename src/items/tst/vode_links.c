@@ -40,7 +40,7 @@ static inline entity zox_tst_vl_vode_at(ecs* world, int3 block) {
 
 static inline byte zox_tst_vl_busy(ecs* world, entity chunk) {
     return zox_has(chunk, PreInitialize) || zox_has(chunk, FindNeighbors) || zox_has(chunk, VoxelNodeDirty) ||
-        (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk)) || zox_chunk_lighting_busy(world, chunk);
+        zox_has(chunk, Generating) || zox_chunk_lighting_busy(world, chunk);
 }
 
 // a chunk spawned as the fixture's are: it loads its save
@@ -51,7 +51,7 @@ static inline entity zox_tst_vl_spawn(ecs* world, int3 position) {
     zox_setv(chunk, ChunkLodDirty, zox_chunk_lod_dirty_toggle);
     zox_add(chunk, SunnyChunk);
     zox_add(chunk, BottomChunk);
-    zox_setv(chunk, GenerateChunk, zox_generate_terrain_sunlight);
+    zox_add(chunk, Loaded);     // its generate steps once initialized: only its light (its voxels its save's)
     return chunk;
 }
 

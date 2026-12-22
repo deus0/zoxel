@@ -31,23 +31,36 @@ void set_light_systems(ecs* world, byte is_lights) {
 // TODO: Rename NodeDepth to OctreeDepth
 
 void zox_systems_lights3(ecs* world) {
-    // a chunk's voxels done (GenerateChunk at zox_generate_terrain_sunlight): lit, then meshed (generated.c), any chunk
-    //  with lights, a chunk3 parent's or terrain's
+    // a chunk's voxels done (its light all that's left of its generate steps): lit, then meshed (generated.c), any
+    //  chunk with lights, a chunk3 parent's or terrain's
     zox_system(
         sunny_chunk_generated_system,
         zoxp_update,
-        [out] chunks.GenerateChunk,
+        [out] core.GenerateCounter,
+        [none] lights3.GenerateChunkLight,
         [none] lights3.LightOctree,
         [none] lights3.SunnyChunk,
         [none] !lights.GenerateSunlight
     );
     zox_system(
+        sunny_chunk_sunlit_system,
+        zoxp_update,
+        [out] core.GenerateCounter,
+        [none] lights3.GenerateChunkSunlit,
+        [none] !lights3.GenerateChunkLight,
+        [none] !lights.GenerateSunlight
+    );
+    zox_system(
         chunk_generated_system,
         zoxp_update,
-        [out] chunks.GenerateChunk,
+        [out] core.GenerateCounter,
+        [none] lights3.GenerateChunkLight,
         [none] lights3.LightOctree,
         [none] !lights3.SunnyChunk
     );
+    zox_on_add(chunk_light_generate_event, [out] core.GenerateCounter, [none] lights3.LightOctree, [none] core.Generating);
+    zox_on_add(chunk_sunlit_generate_event, [out] core.GenerateCounter, [none] lights3.LightOctree,
+        [none] lights3.SunnyChunk, [none] core.Generating);
     zox_system(
         sunlight_system,
         zoxp_update,
@@ -78,7 +91,7 @@ void zox_systems_lights3(ecs* world) {
         [out] lights3.LightOctree,
         [out] lights3.LightOctreeDirty,
         [none] chunks3.Chunk3,
-        // [none] !chunks.GenerateChunk,
+        // [none] !core.Generating,
     );
     zox_system(
         light_flood_system,
@@ -91,7 +104,7 @@ void zox_systems_lights3(ecs* world) {
         [out] lights3.BlockLightOctree,
         [out] lights3.LightOctreeDirty,
         [none] chunks3.Chunk3,
-        // [none] !chunks.GenerateChunk,
+        // [none] !core.Generating,
     );
     zox_system(
         dark_light_system,
@@ -106,7 +119,7 @@ void zox_systems_lights3(ecs* world) {
         [out] lights3.LightQueue,
         [out] lights3.LightOctreeDirty,
         [none] chunks3.Chunk3,
-        // [none] !chunks.GenerateChunk,
+        // [none] !core.Generating,
     );
     // NOTE: This needs to be queue dependent
     zox_system(
@@ -123,7 +136,7 @@ void zox_systems_lights3(ecs* world) {
         [out] lights3.BlockLightOctree,
         [out] lights3.LightOctreeDirty,
         [none] chunks3.Chunk3,
-        // [none] !chunks.GenerateChunk,
+        // [none] !core.Generating,
     );
     // this kinda has issues atm hmm
     zox_system(

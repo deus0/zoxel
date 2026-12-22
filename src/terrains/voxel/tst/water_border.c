@@ -131,7 +131,7 @@ byte zox_tst_water_border_ready(ecs* world) {
         }
         zox_tst_wborder_generated = 0;
         for (byte i = 0; i < 9; i++) {
-            zox_setv(late[i], GenerateChunk, zox_generate_terrain_sunlight);
+            zox_tst_chunk_light_stage(world, late[i]);
         }
         zox_tst_wborder_stage = 3;
         zox_tst_wborder_frames = 0;

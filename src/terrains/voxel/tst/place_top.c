@@ -24,7 +24,7 @@ byte zox_tst_place_mesh_top_ready(ecs* world) {
     if (zox_tst_ptop_stage == 0) {
         const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, (int3) { 0, render_distance_y, 0 });
         if (!zox_valid(chunk) || !zox_has(chunk, VoxelNodeQueue) || zox_getv(chunk, NodeDepth) != zox_getv(terrain, NodeDepth) ||
-            (zox_has(chunk, GenerateChunk) && zox_getv(chunk, GenerateChunk))) {
+            zox_has(chunk, Generating)) {
             return 0;
         }
         zox_tst_ptop_chunk = chunk;
