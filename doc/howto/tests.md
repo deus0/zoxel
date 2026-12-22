@@ -101,8 +101,10 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 
   The game: `bash bsh/tool.sh profile` (doc/howto/profiling.md).
 - What gets in the way: a sandboxed shell hides /dev/dri (Vulkan falls back to lavapipe, GL can't start: run outside
-  it); GL offscreen on the GPU hangs at its EGL device (use Vulkan); `bsh/tst.sh --gpu` wants a display (SDL finds
-  none with the screen off); a game killed by `timeout` loses its buffered logs (`stdbuf -oL -eL`).
+  it); GL offscreen on the GPU hangs at its EGL device (use Vulkan); a game killed by `timeout` loses its buffered logs
+  (`stdbuf -oL -eL`).
+- `bash bsh/tst.sh help`: which command for what. `--gpu --vulkan` goes offscreen by itself without a display
+  (2026-12-22), so a perf test needs no more than its flags there; `--gpu` alone says it needs one.
 
 ## When a world is needed
 

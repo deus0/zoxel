@@ -3,6 +3,7 @@
 #   bash bsh/tst.sh all [--nobuild] [extra game args]     (make tests; parallel across nproc workers by default)
 #   zox_tst_jobs=<n> overrides the worker count; --shard i/n runs only that shard
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
+#   bash bsh/tst.sh help   (which command for what)
 #   bash bsh/tst.sh list
 #   bash bsh/tst.sh <list|all> --xr-suite   (native XR simulator checks; its game flows are game tests, bsh/game_tests/run.sh)
 #   bash bsh/tst.sh <list|all> --vulkan-suite   (the tests marked zox_tst_set_vulkan, on the vulkan build: gpu_restore,
@@ -14,7 +15,7 @@
 #   --repeat <n>: runs the test(s) n times, for intermittent bugs (i.e. player_spawn --repeat 5)
 #   --gdb: runs under gdb, prints a backtrace on crash
 #   --visible: shows the window (no --background) on the real gpu, i.e. to compare gpu memory
-#   --gpu: hidden, but on the real gpu (mali) inside the desktop session
+#   --gpu: hidden, but on the real gpu: in the desktop session, or offscreen without a display (--vulkan only)
 #   default is software rendering (mesa llvmpipe, sdl offscreen, no wayland window), since
 #     mali faults in a test run once crashed gnome-shell and logged the user out (2026-11-11)
 #     still opengl es 3.0 (--gles), the same render path the game takes on mali
@@ -42,6 +43,9 @@
 # Fail fast: killed once its log passes zox_tst_log_max (log spam), and the game itself
 #   fails a test after 100 logged errors (--tst-errors <n>)
 set -uo pipefail
+case "${1:-}" in
+    help|-h|--help) exec bash "$(dirname "${BASH_SOURCE[0]}")/tests/help.sh" ;;
+esac
 
 module_name=""
 xr_suite=0
@@ -181,6 +185,18 @@ windows=0
 case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*) windows=1; gpu=1; bin_ext="exe" ;;
 esac
+# no display (a remote shell, the screen off): the real gpu offscreen on vulkan, opengl hangs at its egl device
+if [[ ${gpu} == "1" && ${windows} == "0" && -z ${WAYLAND_DISPLAY:-}${DISPLAY:-}${SDL_VIDEODRIVER:-} && ${name} != "list" ]]; then
+    if [[ ${visible} == "1" ]]; then
+        echo "!! --visible needs a display, there is none here" >&2
+        exit 2
+    elif [[ ${vulkan} == "0" ]]; then
+        echo "!! opengl on the real gpu needs a display, there is none here: add --vulkan, or leave --gpu out" >&2
+        exit 2
+    fi
+    echo "> no display, the gpu offscreen"
+    export SDL_VIDEODRIVER=offscreen
+fi
 # is a game's pid running: windows games have windows pids, which kill -0 (git bash's own) doesn't see
 pid_alive() {
     if [[ ${windows} == "1" ]]; then
