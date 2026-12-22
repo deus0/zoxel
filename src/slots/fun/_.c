@@ -121,34 +121,6 @@ entity zox_get_slot_by_data(ecs* world, entity slots_manager, entity data) {
     return 0;
 }
 
-uint zox_get_slots_by_data(ecs* world, entity smanager, entity base_data, entity* result, uint capacity) {
-    if (capacity == 0) {
-        return 0;
-    }
-    uint count = 0;
-    entity slots[layouts2_children_capacity];
-    uint slots_length = zox_get_children_by_id(world, smanager, slots, layouts2_children_capacity, zox_id(Slot));
-    for (uint k = 0; k < slots_length; k++) {
-        entity slot = slots[k];
-        if (!zox_valid(slot)) {
-            continue;
-        }
-        entity data = zox_get_link(world, slot, DataLink);
-        if (!zox_valid(data)) {
-            continue;
-        }
-        entity prefab = zox_get_prefab(world, data);
-        if (prefab == base_data) {
-            result[count++] = slot;
-            if (count >= capacity) {
-                zox_logw("[zox_get_stacking_slots] exceeded capacity [%i]", capacity);
-                return count;
-            }
-        }
-    }
-    return count;
-}
-
 // Fills the buffer with all empty slots, in slot order
 //  - use this when filling many slots at once: links set inside systems are deferred,
 //    so calling zox_get_empty_slot again would return the same slot

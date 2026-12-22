@@ -1,15 +1,21 @@
 entity spawn_player_menu_crafting(ecs* world, entity player) {
-    entity canvas = zox_get_link(world, player, CanvasLink);
-    entity character = zox_get_link(world, player, CharacterLink);
-    entity craftspace = zox_get_child_by_id(world, character, zox_id(Craftspace));
+    const entity canvas = zox_get_link(world, player, CanvasLink);
+    const entity character = zox_get_link(world, player, CharacterLink);
+    if (!zox_valid(canvas) || !zox_valid(character)) {
+        return 0;
+    }
+    const entity craftspace = zox_get_child_by_id(world, character, zox_id(Craftspace));
+    if (!zox_valid(craftspace)) {
+        return 0;
+    }
     byte2 cells_size = byte2_single(3);
     byte label_font_size = 5 * ui_scale;
     float2 position_anchor = float2_half;
     int2 position = int2_zero;
     entity frame_id = zox_id(ItemFrame);
-    entity e = spawn_datagrid_slots(
+    const entity e = spawn_datagrid_slots(
         world,
-        prefab_window,
+        prefab_menu_crafting,
         prefab_frame,
         prefab_icon,
         prefab_label2,
@@ -27,6 +33,8 @@ entity spawn_player_menu_crafting(ecs* world, entity player) {
         0,
         0,
         (ClickEvent) { 0 });
-    zox_add(e, MenuCrafting);
+    if (zox_valid(e)) {
+        zox_add(e, MenuCrafting);
+    }
     return e;
- }
+}
