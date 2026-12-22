@@ -15,6 +15,7 @@ void zox_tsts_zoxel_towns(ecs* world) {
     // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("home_foundations");
     zox_tst_add("town_view", zox_tst_town_view_ready, zox_tst_town_view_check, 120);
+    zox_tst_set_setup("town_view", zox_tst_town_view_setup, 0);
     // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("town_view");
     zox_tst_add("block_table", zox_tst_town_homes_ready, zox_tst_block_table_check, 120);

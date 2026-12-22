@@ -478,7 +478,12 @@ void zox_tst_home_foundations_check(ecs* world) {
 
 // tst: town_view, a screenshot over the nearest town looking down (tst/town_view.bmp, --nohud from tst.sh), to see its
 //  homes, which way they face, its roads; add --1080p to see it at the game's size
+//  - a world with a town by its start (666, unless zox_tst_seed is given): a random one may have none
 //  - run: bash bsh/tst.sh town_view
+void zox_tst_town_view_setup() {
+    setenv("zox_tst_seed", "666", 0);    // one given is kept
+}
+
 byte zox_tst_town_view_stage = 0;
 double zox_tst_town_view_time = 0;
 
