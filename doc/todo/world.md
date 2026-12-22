@@ -14,7 +14,7 @@ Terrain, generation, towns, blocks, textures, models: features to do, by module.
 	- interrupted fades turn round and fade the other way
 - Don't change the streamed chunks while the player's body overlaps a chunk edge; wait until it doesn't
 - Chunks with a save file: flag them, then load their contents a lod level at a time
-- A seed per chunk, so npcs spawn the same every time a chunk loads (queued: chunk-seed-npcs)
+- A seed per chunk, so npcs spawn the same every time a chunk loads: seeded from the chunk's place already (npcs/sys/spawn.c), a test of it left
 - Stream a region only at a new game's start, just enough to place the first town and spawn the player
 
 ## Generation, Biomes and Regions

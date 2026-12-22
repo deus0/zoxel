@@ -14,11 +14,6 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 
 ### Flaky broken tests
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
-- block_break_streaming_world (local, software rendering, 2026-12-22, every time): bsh/tst.sh kills it at 200s, before its
-  own 300s timeout (600s scaled). It works, slowly: 100 checks in 95s with --gpu --vulkan, its 64 breaks one after the
-  other. Its waiting message still says terrain while it breaks blocks. To fix: fewer breaks, its own message
-- lod_swap (local, busy machine 2026-12-22, once): it flies for a fixed time, 38 frames saw no lod swap so nothing was
-  tested; no holes or dark swaps. Passes 3 of 3 after. To fix: fly until enough swaps are seen, not for a time
 - npc_flee_hurt (CI 2026-12-16, once): the hurt npc went 3 to 5 away, not running; the player hadn't settled in 3s
   and it went on. Passes 3 of 3 locally. Read 2026-12-22: likely the land it runs over (a new world each run) and its
   uneven steps. To fix: the step fixed as npc_attacks does, the world seeded
@@ -76,8 +71,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   void by the test clock, its feet's steps checked
 - third_person_inputs (ci, two runs): "touch dragged right turned the view [-0.22] radians right". The orbit
   camera's turn from a drag set by hand, its sign and size, no level or player spawn
-- town_view (ci, and some seeds, Test Fixes above): "no town in the player's region". A seed with a town by its
-  start (zox_tst_seed), or the town's generation checked on a region set by hand, then its view
 - particles_render (ci, once): "the particles weren't drawn: [782] magenta pixels, [782] before". Particles
   spawned in front of a camera in the void, their pixels read, no game or player
 
@@ -86,14 +79,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
   chunk), so tests of them use a no-player world of their own (doors, door_rays, gravity_cube_vode: the air chunk)
   By design, read 2026-12-22: the test level turns them off (zox_tst_level_vodes, src/vodes/_.c). Left: say so in tests.md
-- nodegraph_values is flaky, the same on 999b39131 (2026-12-22, 4 fails of 5): the right click on its start panel opens the
-  empty space's menu, so its delete item never comes. The click is inside the panel (logged), which is likely being
-  redrawn after the edit before it. To fix: the panel under the pointer at the press, not at the menu a frame on
-- end_game_cleanup is flaky (2026-12-12): one run in three "heap grew [15.9mb] in a game, over [8]mb" on 9b861e533 (before
-  the node pins), and now and then "+8" entities left, all UI (5 texts, a text, a scrollview, a list: the metric lines
-  list them)
-  Read 2026-12-22: the wait before each count watches entities buffers and textures, not the heap, so late frees read as
-  growth, and only the last two rounds are compared. To fix: compare to the lowest of the rounds, or wait on the heap too
 - dark_relight_emitter (lights3/sys/dark.c) is checked inside a chunk (dark_last_step), not across a chunk's edge, where the
   glow stone is the neighbour's
 - tables_stream (terrains, headless) stalls in terrains' module build: "a small terrain stream step to settle (gpu
@@ -157,17 +142,20 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
-- `--profile-ids` crashes the game as it reads its arguments (a segfault in the tests' release Vulkan build, 2026-12-22;
-  `--profile` and `--profile-ms` are fine): zox_count_ids_begin's wildcard observers, src/_/profile/fun/system_times.c
-
+- nodegraph_values: after its fix (2026-12-22) 2 of the first 5 runs still stalled at "its delete item clicked", then 0 of 40, a
+  loaded machine too. The cause of those two not found: if it comes back, log what redraws the view (window.c, menu.c)
 - A rare crash in the light flood (lights3/sys/flood.c:77, reading a neighbour chunk's voxels): seen once each in
   place_hit and load_lids by two runs (2026-12-14), not in 16 runs since. The flood reads a neighbour's VoxelNode
   without its VoxelNodeLock (meshing, build_grid.c, takes it). Fixed 2026-12-18: the read under the neighbour's
   VoxelNodeLock (flood.c, fetch_neighbors_voxel_locks); move to done.md once a few runs pass without it
 
 ## Game bugs
+- [terrain] the land repeats: biomes the same every 4800 blocks along x (seed 666, the far regions map, found 2026-12-22). hash in
+  src/maths/noise/noise.c mixes x in last and dot_product takes its low 3 bits, so 8 cells of x and 32 of y are all it
+  has; its octaves share one seed. To fix: a mixing hash (position_seed2), which changes every world, so it waits on a yes
 - [realms] a realm generated again (the editor, tests) makes its stats and instruments a second time beside the old ones (skills and items not checked),
-  its sun and biomes don't: clear or keep them the same way (tst realm_restart, 2026-12-22)
+  its sun and biomes don't: clear or keep them the same way (tst realm_restart, 2026-12-22). Only a test
+  does it: the game and the editor delete a realm and make a new one, so it can wait
 - [towns] the aesthetic_town tool (readme shots, bsh/tools/view_town.sh) stalls loading at "near loaded 38/153" (far 16,
   vertical 8, seeds 375758414 and 666); the same on 90790d94a, so from earlier work (found 2026-12-22)
 

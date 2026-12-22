@@ -5,6 +5,11 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-22
+- 2026-12-22 [stats] a kill gave its killer no xp unless the killer was dead too: the check in experience_system was the wrong way round, since 2026-09-15 at least (tst kill_experience)
+- 2026-12-22 [editor] a node graph's right click menu closed by itself or was the empty space's: an edit runs the preview again, which redrew the view under the menu, and a click before the redrawn panels were placed found none. The menu waits for them, the preview for the menu and for a value being typed (tst nodegraph_values)
+- 2026-12-22 [profile] `--profile-ids` crashed: its counting observers were made while the arguments were read, in an observer themselves; made after the arguments now (zox_tst_setup_selected)
+- 2026-12-22 [maps] the maps tool draws far regions with no tunks (`bash bsh/tool.sh maps --regions 8`): 17 x 17 regions in 20 seconds, heights, biomes, lods and plan (region_far, tst region_stream)
+- 2026-12-22 [tests] town_furniture took a table's pot plant for a missing lamp; block_break_streaming_world 6 breaks at far 1, 86s in software (was over 200); lod_swap flies 2 seconds then waits for the land to swap; town_view has a world with a town; end_game_cleanup's heap must grow in both of its last two games to fail
 - 2026-12-22 [tunks] biome and town maps are packed quadtrees (collections/quadtrees/fun/packed.c): no pointers, one value takes no memory, coarser levels read from the same leaves. Biomes are drawn by area (biomes/fun/map.c), 12% of the climates worked out at full detail. Every map reader goes through one accessor (tst packed_quadtree, packed_quadtree_memory, biome_map)
 - 2026-12-22 [tests] perf_idle measures 2 seconds, was 6, and perf_fly flies 2, was 5: one chunk crossing (stats/slowest.md)
 - 2026-12-22 [editor] a sound graph's nodes show their waves, each one a play and pause button of the sound as far as that node (SoundPaused, spawn_sound_preview); sound graphs end in an output node; a number's input takes a node's sound (the window refused it); wires name the node they come from (tst nodegraph_sounds, sound_pause)
