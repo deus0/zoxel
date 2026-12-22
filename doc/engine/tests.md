@@ -5,7 +5,7 @@ Zoxel tests run the real game: a test boots it, waits for the world to be ready,
 ```bash
 bash bsh/tst.sh list                     # every test
 bash bsh/tests/core.sh                   # build and run only Core and Flecs (Linux)
-bash bsh/tests/lint_base.sh                    # pure base-library tests: standard C, no ECS or game
+bash bsh/lint/base.sh                    # pure base-library tests: standard C, no ECS or game
 bash bsh/tst.sh player_spawn             # build debug, run one
 bash bsh/tst.sh all                       # parallel shards, one per two cores (zox_tst_jobs=<n>), before every commit
 zox_tst_jobs=8 bash bsh/tst.sh all        # override the worker count; timing guards scale with parallel load
@@ -212,7 +212,7 @@ Add a test that would have caught it, small: when the bug is in one function, ca
 
 | Area | Tests |
 |---|---|
-| Lints (scripts, no game) | `lint_systems`: system names, signatures, timers (bsh/tests/lint_systems.sh) |
+| Lints (scripts, no game) | `lint_systems`: system names, signatures, timers (bsh/lint/systems.sh) |
 | Core | `hashmaps` `arrayd` `arrayd_moves` `queue_moves` (allocated components through ecs table moves) `links_api` `links_cleanup` `flecs_wildcard_remove` (a flecs bug worked round, fails once flecs fixes it) `children` `node_graphs` `spawn_queue` |
 | Maths | `maths_vectors` `maths_quaternions` |
 | Physics | `physics_steps` `physics_long_frame` (30-second frames, paused drift, capped transition and fixed-Hz resume) `physics2_motion` `physics2_rotation` `physics3_motion` `physics3_rotation` `physics3_gravity` `physics3_rolling_gravity` `terrain_collisions` `terrain_ledges` (each also `_10fps` `_30fps`), gravity turned: `terrain_collisions_up` `_x` `_z` `terrain_ledges_x`, see [physics.md](../modules/physics.md) |

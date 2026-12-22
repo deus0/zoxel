@@ -546,7 +546,7 @@ it, an Update variant tag the update systems read as a [none] term)
   runs. The 16-way run exposed this in animation/combat assertions as well as instrument generation; fix the assertions'
   clocks rather than weakening their observable checks or merely enlarging timeouts. Finding them by a model report
   overflowed its context twice (2026-12-21), so list them with a bash tool instead (grep tst checks for frame counts and
-  get_time_ms), beside bsh/tests/lint_systems.sh
+  get_time_ms), beside bsh/lint/systems.sh
 - Shorter test times: the slowest first, the void or few entities; the latest results kept in doc/stats/results.md to
   compare
 - Test realm: tests make their own data, not the game's (doc/engine/coding_standards.md)

@@ -10,6 +10,17 @@ system (registered disabled, `zox_set_enabled_id`) that sets up what it needs, w
 calls `engine_end()`. The script builds, runs the dev binary with the flag (hidden: `--background --nosaves`) and turns
 its `.bmp`s into `.png`s if imagemagick is there.
 
+## Finding a module or a system
+
+```sh
+bash bsh/find/module.sh chunk                   # a module: its name, folder and doc
+bash bsh/find/system.sh lod --module chunks3    # a system: where it's written, where it's registered, its query
+bash bsh/find/observer.sh Generating            # an observer, the same: what reacts to a change
+```
+
+The word can be in a query too, i.e. every system that uses `RenderDistance`. In a terminal they show a list to type into,
+with a preview. In a pipe or a script they print every match and ask nothing.
+
 ## Documentation tools
 
 Run these from the checkout. Pass files or directories to scope the command. The default scope is `doc/`.

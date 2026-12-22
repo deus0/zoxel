@@ -28,7 +28,8 @@ See [module isolation](../patterns/modules.md) and [header generation](modules.m
 
 ### Build Tooling
 
-Keep build and maintenance generators in `bsh/devops`, test scripts in `bsh/tests` and tools in `bsh/tools`.
+Keep build and maintenance generators in `bsh/devops`, test scripts in `bsh/tests`, tools in `bsh/tools`, lookups (where a
+module, system or observer is) in `bsh/find` and checks of the source without the game in `bsh/lint`.
 Write project tooling in Bash or C only. Use the existing toolchain and discuss new dependencies before introducing them.
 
 ## Components

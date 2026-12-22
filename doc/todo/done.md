@@ -553,7 +553,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   Rendering, Saves and architecture guides describe the same entity/system boundaries
 
 ## 2026-12-09
-- [x] Pure base tests run without the game: `bsh/tests/lint_base.sh` compiles `bsh/tests/base.c` with the host C compiler alone,
+- [x] Pure base tests run without the game: `bsh/lint/base.sh` compiles `bsh/lint/base.c` with the host C compiler alone,
   reusing the existing dynamic-array test body through a tiny check shim. No Flecs world, app, renderer or game code is linked.
   All 9 checks pass directly and through `bsh/tst.sh lint_base`; `lint_base` is enrolled in the parallel suite
 - [x] Memory-component arrays live below Core: fixed arrays, dynamic arrays, queues and their generic memory helpers moved

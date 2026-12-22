@@ -270,11 +270,10 @@ out_args=()
 [[ ${vulkan} == "1" ]] && out_args+=(--vulkan) || out_args+=(--opengl)
 mkdir -p "${log_dir}"
 export zox_tst_dir="${log_dir}"
-# lint_* tests are scripts (bsh/tests/<name>.sh, lint_builds bsh/devops), not the game: conventions (lint_systems) or pure base libraries (lint_base)
+# lint_* tests are scripts (bsh/lint/<name>.sh), not the game: conventions (lint_systems), pure base libraries (lint_base), builds (lint_builds)
 lints=(lint_systems lint_base lint_builds)
 run_lint() {
-    local script="${root}/bsh/tests/${1}.sh"
-    [[ -f "${script}" ]] || script="${root}/bsh/devops/${1}.sh"
+    local script="${root}/bsh/lint/${1#lint_}.sh"
     bash "${script}" > "${log_dir}/${1}.log" 2>&1
     local code=$?
     grep -a "\[tst\] \[${1}\]" "${log_dir}/${1}.log" | sed 's/^/    /'

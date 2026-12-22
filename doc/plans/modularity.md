@@ -13,7 +13,7 @@ on master (every step builds and passes its tests).
 
 ## Status (2026-12-10)
 
-- `bsh/tests/lint_base.sh` runs the existing dynamic-array test body in a standard-C-only binary, independent of ECS and the game.
+- `bsh/lint/base.sh` runs the existing dynamic-array test body in a standard-C-only binary, independent of ECS and the game.
   It is enrolled in the ordinary parallel suite as `lint_base`.
 - Ordinary dynamic-array utilities live beside core's base types in `src/_/dat`. Generic fixed/dynamic array and
   queue component macros, entity lists (`zoxc_entities`) and hashmap components live in `src/collections` (arrays/,
@@ -39,7 +39,7 @@ Core (`src/_`, ~11.3k lines measured 2026-12-10) keeps what everything shares: t
 lines), the component type macros (types/), module and system registration, timing, events, args and the test harness.
 The runtime stays in core and its Flecs modules; there is no lower base-object runtime layer.
 
-Pure C helpers may still be tested independently without Flecs, as `bsh/tests/lint_base.sh` does for arrays. That is a test
+Pure C helpers may still be tested independently without Flecs, as `bsh/lint/base.sh` does for arrays. That is a test
 boundary, not a second runtime architecture. Core-used helpers remain with core; functionality used only by higher
 modules moves to its natural Flecs owner. Pathing is in Saves, the Windows entry shim is in Apps, and OpenGL buffer
 diagnostics are in Graphics. Check remaining candidates with `bash bsh/devops/module_deps.sh --module _` before moving them.
@@ -50,7 +50,7 @@ Steps, one commit each, tests run before each:
    `-w` silences that error too, so editor (calling huds' `zox_tst_menu` undeclared) was placed before huds and huds
    then failed with conflicting types, stalling 19 modules after it. `-w` is gone (the probe's warnings are captured,
    not shown), and a stall now names each stuck module with its first error.
-2. ~~Pure array tests without the game~~ (2026-12-09): `bsh/tests/lint_base.sh` links only the small pure test fixture and
+2. ~~Pure array tests without the game~~ (2026-12-09): `bsh/lint/base.sh` links only the small pure test fixture and
    its array implementation, not a lower runtime layer.
 3. Each candidate above core: check its users (`--module`), move it as octrees moved, its tests with it.
 4. ~~Record Core's post-split baseline~~ (2026-12-10): `bash bsh/stats/module.sh _` reports 214 C/H files and 11,358
@@ -253,7 +253,7 @@ object and its header, as they're included now.
 
 ## Phase 6: keep it that way
 
-- `bash bsh/devops/lint_builds.sh` (it already compiles variants): build each module alone, `gcc -fsyntax-only` on
+- `bash bsh/lint/builds.sh` (it already compiles variants): build each module alone, `gcc -fsyntax-only` on
   module m's `_.c`, so a missing include shows in the module that's missing it.
 - A check that fails on a new backward dependency: a module's `_.h` including a later module's `_.h`, or an
   `extern` line naming a later module's function (module_deps.sh, in tst.sh's lint step).
