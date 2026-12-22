@@ -1,6 +1,7 @@
 # Highways: ways to make them
 
 Proposal (2026-12-22), nothing decided or built. What others do, and which fits a world made a region at a time.
+Wanted (2026-12-22): towns and roads grown by a simulation, as Dwarf Fortress does, on cube worlds, endless as an option.
 
 **Contents:** [Two questions](#two-questions) · [Which towns are joined](#which-towns-are-joined) · [What way a road takes](#what-way-a-road-takes) · [Region borders](#region-borders) · [Bridges and tunnels](#bridges-and-tunnels) · [Measured](#measured) · [Recommended](#recommended) · [Sources](#sources)
 

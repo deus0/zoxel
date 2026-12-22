@@ -19,6 +19,8 @@ Hyperlight Drifter.
 
 - **A living world**: npcs aren't props. They have voices, needs, affection and hostility, clans and
   families. A world that runs without you, that you step into.
+- **Cube worlds**: a world is a six sided cube, or endless as an option of its realm (decided 2026-12-22, not built: worlds
+  are flat and endless now).
 - **Everything generated**: terrain, characters, their body parts, voices, songs. Every seed a new world.
 - **An alien place**: a world that feels foreign. Npcs babble their own languages (the dialogue is a
   translator), only major cities share a common tongue (see [ideas.md](../todo/ideas.md#future)).
