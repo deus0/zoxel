@@ -1,5 +1,6 @@
 zox_tag(Texture);
 zox_tag(Tilemap);
+zox_tag(Tilemap2); // one atlas origin per tile index
 zox_tag(FixToLayout);   // snap texture to layout size
 zox_tag(TextureDirty);
 // types of textures
@@ -70,6 +71,7 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(Texture);    // RGBA
     zoxd_tag(TextureRGB);
     zoxd_tag(Tilemap);
+    zoxd_tag(Tilemap2);
     zoxd_tag(VoxTexture);
     // Properties
     zoxd_tag(FixToLayout);

@@ -19,6 +19,7 @@ Detailed references:
 |---|---|---|
 | Shared components | `src/chunks/com` | `Chunk`, `NodeDepth`, `FindNeighbors` |
 | Two-dimensional chunks | `src/chunks/chunks2` | `Chunk2`, integer position/size and four neighbours |
+| Two-dimensional meshing | src/meshing/meshing2 | [Textured tile meshes](meshing.md) built from Chunk2 data |
 | Three-dimensional chunks | `src/chunks/chunks3` | Voxel octrees, six-neighbour links, materials, LODs and meshes |
 | Terrain streaming | `src/terrains/voxel` | Tunks/columns, spawn queues, distance and LOD requests, bounded unloading |
 | Terrain generation | `src/terrains`, `src/heights`, `src/biomes` | Fills the authoritative voxel octrees |

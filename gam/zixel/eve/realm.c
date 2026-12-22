@@ -40,5 +40,5 @@ static void spawn_zixel_terrain(ecs* world, entity realm) {
             spawn_chunk2(world, parent, (int2) { cx, cy }, tiles);
         }
     }
-    zox_set_parent(world, spawn_grid2D(world), parent);
+    mesh_chunk2_parent(world, parent, spawn_tilemap2(world, realm), 0.5f);
 }

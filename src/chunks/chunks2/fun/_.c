@@ -73,7 +73,14 @@ byte chunk2_write_tile(ecs* world, entity chunk, int2 local, byte index) {
     }
     TileNode* root = zox_getm(chunk, TileNode);
     const byte2 position = { local.x, local.y };
-    return getv_TileNode(root, chunk2_depth, position) == index || set_TileNode(root, chunk2_depth, position, index);
+    if (getv_TileNode(root, chunk2_depth, position) == index) {
+        return 1;
+    }
+    if (!set_TileNode(root, chunk2_depth, position, index)) {
+        return 0;
+    }
+    zox_modified(chunk, TileNode);
+    return 1;
 }
 
 void chunk2_reduce_tiles(ecs* world, entity chunk) {

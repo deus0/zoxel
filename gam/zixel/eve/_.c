@@ -15,8 +15,6 @@ void game_state_zixel(iter* it) {
             if (zox_valid(realm) && !zox_get_child_by_id(world, realm, zox_id(Chunk2Parent))) {
                 spawn_zixel_terrain(world, realm);
             }
-        } else if (state->value == zox_game_state_the_clean) {
-            world_grid2D = 0;
         }
     }
 }

@@ -18,6 +18,7 @@ entity spawn_character2(
     guint2 shader = zox_getv(shader_textured2D, ShaderGPULink);
     guint gpu_material = spawn_gpu_material_program(shader);
     if (gpu_material) {
+        zox_link(world, e, ShaderLink, shader_textured2D);
         zox_setv(e, MaterialGPULink, gpu_material);
     }
     return e;
