@@ -1,6 +1,7 @@
 #include "process.c"
 #include "generate.c"
 #include "graph.c"
+#include "preview.c"
 #include "settings.c"
 #include "mix.c"
 #include "play.c"

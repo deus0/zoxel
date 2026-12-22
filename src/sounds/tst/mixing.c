@@ -313,9 +313,63 @@ static void zox_tst_sound_doppler_check(ecs* world) {
     zox_tst_mixing_end(world);
 }
 
+
+// tst: sound_pause, a playing sound held where it is (SoundPaused) and let go on
+//  - a second's tone, paused after a quarter of it for half a second, then to its end
+//  - paused: silent once eased, still there; let go: it plays all the rest of it, no step louder than the tone's own
+//  - run: bash bsh/tst.sh sound_pause
+#define zox_tst_pause_frame 735     // a 60th of a second
+
+void zox_tst_sound_pause_check(ecs* world) {
+    static float tone[sound_sample_rate], out[2 * 3 * sound_sample_rate];
+    float own = 0;
+    for (uint j = 0; j < sound_sample_rate; j++) {
+        tone[j] = 0.5f * sinf(2 * (float) M_PI * 220 * j / sound_sample_rate);
+        own = j ? fmaxf(own, fabsf(tone[j] - tone[j - 1])) : 0;
+    }
+    zox_tst_mixing_begin(world);
+    const entity e = zox_tst_play(world, tone, sound_sample_rate, NULL, 0);
+    const int paused = 15, on = 45, frames = 3 * sound_sample_rate / zox_tst_pause_frame;
+    byte held = 0;
+    double before = 0, after = 0;
+    for (int f = 0; f < frames; f++) {
+        if (f == paused) {
+            zox_add(e, SoundPaused);
+        } else if (f == on) {
+            held = zox_valid(e) && zox_has(e, SoundPlaying);
+            after = held ? zox_get(e, SoundRead)->next.position : 0;
+            zox_remove(e, SoundPaused);
+        } else if (f == on - 10) {
+            before = zox_valid(e) ? zox_get(e, SoundRead)->next.position : -1;
+        }
+        zox_tst_mix(world);
+        zox_tst_stream(out + 2 * f * zox_tst_pause_frame, zox_tst_pause_frame);
+    }
+    float still = 0, step = 0;
+    int last = 0;
+    for (int j = 1; j < frames * zox_tst_pause_frame; j++) {
+        const float value = fabsf(out[2 * j]);
+        step = fmaxf(step, fabsf(out[2 * j] - out[2 * j - 2]));
+        if (j > paused * zox_tst_pause_frame + 2 * mixer_ease_frames && j < on * zox_tst_pause_frame) {
+            still = fmaxf(still, value);
+        }
+        last = value > 0.01f ? j : last;
+    }
+    const float played = (last - (on - paused) * zox_tst_pause_frame) / (float) sound_sample_rate;
+    zox_log("[tst] held at sample [%.0f], loudest there [%g], [%.3f]s played in all, steps to [%.4f] of the tone's [%.4f]",
+        after, still, played, step, own);
+    zox_tst_check(held && before == after && after > 0, "paused, it went from sample [%.0f] to [%.0f]", before, after);
+    zox_tst_check(still == 0, "paused, it's heard at [%g]", still);
+    zox_tst_check(fabsf(played - 1) < 0.05f, "[%.3f]s of its second played", played);
+    zox_tst_check(step < own * 1.1f, "a step of [%.4f], the tone's own are [%.4f]", step, own);
+    zox_tst_check(!zox_valid(e), "it's still there once it's played");
+    zox_tst_mixing_end(world);
+}
 static void zox_tsts_mixing() {
     zox_tst_add("sound_streaming", zox_tst_sound_mixer_ready, zox_tst_sound_streaming_check, 30);
     zox_tst_set_setup("sound_streaming", NULL, 1);
     zox_tst_add("sound_doppler", zox_tst_sound_mixer_ready, zox_tst_sound_doppler_check, 30);
     zox_tst_set_setup("sound_doppler", NULL, 1);
+    zox_tst_add("sound_pause", zox_tst_sound_mixer_ready, zox_tst_sound_pause_check, 30);
+    zox_tst_set_setup("sound_pause", NULL, 1);
 }

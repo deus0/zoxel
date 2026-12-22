@@ -43,6 +43,13 @@ static byte sound_step(const StackRun* run, float frequency, const float* signal
         }
         return 1;
     }
+    if (zox_has(node, SoundOutputNode)) {
+        const SoundSignal sound = sound_input(run, zox_id(PinSound), signals, length, 0);
+        for (uint j = 0; j < length; j++) {
+            samples[j] = sound_signal_at(&sound, j);
+        }
+        return 1;
+    }
     if (zox_has(node, SoundMixNode)) {
         const SoundSignal a = sound_input(run, zox_id(PinA), signals, length, 0);
         const SoundSignal b = sound_input(run, zox_id(PinB), signals, length, 0);

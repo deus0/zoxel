@@ -134,6 +134,7 @@ zox_tag(Mixer);
 zoxc_byte(MixerType);       // whose level it has
 zox_tag(MixerLink);         // a sound or a mixer to the mixer that sums it
 zox_tag(SoundPlaying);      // read and mixed until it has finished
+zox_tag(SoundPaused);       // a playing one held where it is, silent, till this is off it
 zox_tag(SoundSourceLink);   // a 3D sound to what makes it, it moves with it
 zoxc_float(SoundFade);      // over its volume, i.e. its song fading (musics)
 zoxc_float(SoundPeak);      // a generated sound's loudest sample, its instrument's gain is by it
@@ -204,6 +205,7 @@ void zox_components_mixer(ecs* world) {
     zoxd_byte(MixerType);
     zoxd_nf_link(MixerLink);
     zoxd_tag(SoundPlaying);
+    zoxd_tag(SoundPaused);
     zoxd_nf_link(SoundSourceLink);
     zoxd_float(SoundFade);
     zoxd_float(SoundPeak);

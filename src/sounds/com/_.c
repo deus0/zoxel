@@ -25,6 +25,7 @@ zox_tag(InstrumentLink);        // a generated sound to its instrument, made fro
 zox_tag(SoundGraph);
 zox_tag(OscillatorNode);        // a sine of "amplitude" at "harmonic" times the base's pitch, its "phase" in radians
 zox_tag(SoundMixNode);          // its a, b and c summed, times "amplitude"
+zox_tag(SoundOutputNode);       // a sound graph's last node: its "sound" input is the sound
 zox_tag(PinSound);
 zox_tag(PinHarmonic);
 zox_tag(PinAmplitude);
@@ -64,6 +65,7 @@ void zox_components_sounds(ecs* world) {
     zoxd_tag(SoundGraph);
     zoxd_tag(OscillatorNode);
     zoxd_tag(SoundMixNode);
+    zoxd_tag(SoundOutputNode);
     zoxd_tag(PinSound);
     zoxd_tag(PinHarmonic);
     zoxd_tag(PinAmplitude);

@@ -22,6 +22,7 @@ typedef uint8_t byte;
 typedef unsigned int uint;
 typedef struct { byte r, g, b, a; } color;
 #include "../../src/graphics/fun/png.c"
+#include "../../src/sounds/fun/wave.c"
 
 typedef struct {
     float* values;      // interleaved
@@ -123,20 +124,9 @@ static byte draw(const char* wav_path, const Wav* wav) {
     const long close = wav->rate / 100 < wav->frames ? wav->rate / 100 : wav->frames;
     for (int part = 0; part < 2; part++) {
         const long from = part ? (wav->frames - close) / 2 : 0, count = part ? close : wav->frames;
-        float last = 0;
         for (int x = 0; x < picture_width && count; x++) {
-            const long begin = from + count * x / picture_width;
-            const long end = from + count * (x + 1) / picture_width;
-            float low = wav->values[begin * wav->channels], high = low;
-            for (long i = begin; i < end; i++) {
-                low = fminf(low, wav->values[i * wav->channels]);
-                high = fmaxf(high, wav->values[i * wav->channels]);
-            }
-            // joined to the column before
-            const float next = high;
-            low = x ? fminf(low, last) : low;
-            high = x ? fmaxf(high, last) : high;
-            last = next;
+            float low, high;
+            wave_column(wav->values + from * wav->channels, wav->channels, (int) count, x, picture_width, &low, &high);
             const int top = (int) ((1 - fminf(high / peak, 1)) * (picture_half - 1) / 2);
             const int bottom = (int) ((1 - fmaxf(low / peak, -1)) * (picture_half - 1) / 2);
             for (int y = top; y <= bottom; y++) {

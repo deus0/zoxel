@@ -41,6 +41,7 @@ name tone
 add nodes.Node
 add sounds.OscillatorNode
 is prefab_node
+link nodes.NodeLink 11
 entity 7
 parent 6
 name Sound
@@ -64,3 +65,15 @@ name Phase
 add nodes.NodeInput
 add sounds.PinPhase
 link nodes.VariableLink 2
+entity 11
+parent 6
+name output
+add nodes.Node
+add sounds.SoundOutputNode
+is prefab_node
+entity 12
+parent 11
+name Sound
+add nodes.NodeInput
+add sounds.PinSound
+link nodes.VariableLink 7

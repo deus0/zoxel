@@ -182,7 +182,8 @@ void sound_read_system(iter* it) {
                 .speed = { doppler, doppler, 0 },
             };
         }
-        read->next.speed = sound_ease_to(read->next.speed, 0, doppler);
+        // paused: slowed to a stop as its volume eases to 0 (sound_gain_system)
+        read->next.speed = sound_ease_to(read->next.speed, 0, zox_has(e, SoundPaused) ? 0 : doppler);
         if (read->next.position >= length) {
             zox_delete(e);  // the device has played it all
             continue;
@@ -234,7 +235,7 @@ void sound_gain_system(iter* it) {
         // heard at its mixers' level: no louder than full scale there, as its instrument limits it
         const float level = fmaxf(mixer_total_level(world, mixer), 0.0001f);
         const float full = 1 / level;
-        float volume = SoundVolume_[i].value * (SoundFade_ ? SoundFade_[i].value : 1);
+        float volume = zox_has(e, SoundPaused) ? 0 : SoundVolume_[i].value * (SoundFade_ ? SoundFade_[i].value : 1);
         if (InstrumentType_ && SoundPeak_ && SoundPeak_[i].value > 0) {
             volume = instrument_gain(&instruments[InstrumentType_[i].value], volume * level, SoundPeak_[i].value) / level;
         }

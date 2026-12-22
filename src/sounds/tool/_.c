@@ -1,48 +1,36 @@
-// Exports a sound graph's sound and each step's signal as wavs (bash bsh/tool.sh nodegraph), made as an instrument's base
-//  sound is (sys/graph.c); bsh/tools/wav_check.c checks and draws them
-#define sound_tool_frequency 220.0f     // a3
-#define sound_tool_fade 0.01f           // seconds, in and out: a base sound has no envelope of its own
+// Exports a sound graph's sound and each step's signal as wavs (bash bsh/tool.sh nodegraph): its preview's
+//  (sys/preview.c); bsh/tools/wav_check.c checks and draws them
 zox_tag(SoundNodegraphTool);
 static NodegraphToolRun sound_tool;
 
-// a second of it, its steps in its SoundData one after the other
 static entity sound_tool_start(ecs* world, NodegraphToolRun* run) {
-    const GraphStack* stack = graph_stack(world, run->graph);
-    float* signals = stack ? sound_graph_signals(world, run->graph, sound_tool_frequency, sound_sample_rate) : NULL;
-    if (!signals) {
+    const entity e = spawn_sound_preview(world, run->graph, 0, run->seed + run->index);
+    if (!e) {
         zox_loge("[nodegraph] sound graph contains a node unsupported by this module");
-        return 0;
     }
-    const entity e = zox_new();
-    zox_set(e, SoundData, { stack->count * sound_sample_rate, signals });
     return e;
 }
 
-static byte sound_tool_ready(ecs* world, entity sound) {
-    return zox_has(sound, SoundData);
+static byte sound_tool_ready(ecs* world, entity preview) {
+    return zox_has(preview, StackSnapshots);
 }
 
 static byte sound_tool_collect(ecs* world, NodegraphToolRun* run) {
     const double elapsed = get_time_ms() - run->began;
     const lint seed = run->seed + run->index;
-    const SoundData* data = zox_get(run->target, SoundData);
-    const int steps = data->length / sound_sample_rate;
-    const int fade = sound_tool_fade * sound_sample_rate;
-    byte saved = 1;
+    entity snapshots[node_stack_max];
+    int steps = 0;
+    byte saved = node_snapshots_in_order(world, run->graph, run->target, snapshots, &steps);
     for (int step = run->snapshots ? 0 : steps - 1; step < steps && saved; step++) {
-        float* signal = data->value + step * sound_sample_rate;
-        for (int j = 0; j < fade; j++) {
-            signal[j] *= (float) j / fade;
-            signal[sound_sample_rate - 1 - j] *= (float) j / fade;
-        }
+        const SoundData* data = zox_get(snapshots[step], SoundData);
         char path[4250];
         if (run->snapshots) {
             snprintf(path, sizeof(path), "%s/seed-%lld-step-%02i.wav", run->output, (long long) seed, step + 1);
-            saved = save_wav(path, signal, sound_sample_rate);
+            saved = save_wav(path, data->value, data->length);
         }
         if (step == steps - 1) {
             snprintf(path, sizeof(path), "%s/seed-%lld.wav", run->output, (long long) seed);
-            saved &= save_wav(path, signal, sound_sample_rate);
+            saved &= save_wav(path, data->value, data->length);
         }
     }
     return saved && fprintf(run->metrics, "{\"seed\":%lld,\"steps\":%i,\"generation_ms\":%.3f}\n", (long long) seed,
