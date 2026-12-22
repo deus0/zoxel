@@ -1,9 +1,9 @@
-// basalt, a realm's ground between clay and stone: stone's graph in the realm's near-black grey
+// basalt, a realm's ground between clay and stone: columns in the realm's near-black grey
 //  (not in terrain generation yet)
 entity spawn_zoxel_block_basalt(ecs* world, entity realm, lint set_seed) {
     const lint seed = seed_of(set_seed, "basalt", 0);
     const color fill = vary_color(realm_color(world, realm, (theme_pick) theme_pick_basalt), seed, 0.2f);
-    const entity model = spawn_model_soil(world, "basalt", realm, seed, fill, 0.14f, block_graph_stone);
+    const entity model = spawn_realm_model_motif(world, "basalt", realm, seed, fill, &motifs_stone, motif_columns);
     const entity e = spawn_realm_block_solid(world, prefab_block_baked, realm, seed, "basalt", fill, model, 0);
     zox_setv(e, BlockCrumble, 40);
     link_hit_sound(world, e, realm, &hit_sound_stone);

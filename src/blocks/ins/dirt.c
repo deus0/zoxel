@@ -4,10 +4,10 @@ static inline color block_soil_color(ecs* world, entity realm, lint set_seed) {
 }
 
 // dirt, a ground's soil (heights/sys/landfill.c, BlockSoil)
-entity spawn_zoxel_block_dirt(ecs* world, entity realm, lint set_seed) {
+entity spawn_zoxel_block_dirt(ecs* world, entity realm, lint set_seed, byte motif) {
     const lint seed = seed_of(set_seed, "dirt", 0);
     const color fill = block_soil_color(world, realm, set_seed);
-    const entity model = spawn_model_soil(world, "dirt", realm, seed, fill, 0.44f, block_graph_soil);
+    const entity model = spawn_realm_model_motif(world, "dirt", realm, seed, fill, &motifs_soil, motif);
     const entity e = spawn_realm_block_solid(world, prefab_block_baked, realm, seed, "dirt", fill, model, 0);
     zox_add(e, BlockSoil);
     zox_setv(e, BlockCrumble, 70);  // of 255 cracked voxels fall away (sand most)
