@@ -74,6 +74,7 @@ void quests_realm_spawn_system(iter* it) {
         // the starting quest: find a town, talk to a villager there, 3 cookies (quests_found_town)
         const entity find = spawn_realm_quest(world, prefab_quest, e, "find a town", "discord");
         zox_add(find, FindQuest);
+        zox_link(world, e, StartingQuestLink, find);
         realm_quest_reward(world, e, find, "cookie", 3);
         realm_quest_pay(world, e, find, 10, 5);
         entity slime = 0;
