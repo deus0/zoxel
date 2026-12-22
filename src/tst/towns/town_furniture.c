@@ -147,7 +147,7 @@ byte zox_tst_highways_ready(ecs* world) {
     }
     zox_tst_waiting = "the player's region's towns";
     const entity region = zox_tst_player_region(world);
-    return zox_valid(region) && !zox_getv(region, GenerateRegion);
+    return zox_valid(region) && !zox_has(region, Generating);
 }
 
 void zox_tst_highways_check(ecs* world) {
