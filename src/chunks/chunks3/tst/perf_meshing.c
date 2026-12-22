@@ -204,7 +204,6 @@ static inline int zox_tst_pm_textured_once(zox_tst_pm_terrain_world* w, const Vo
     mesh_uvs_build_data mesh = zox_tst_pm_uvs_mesh();
     const terrain_build_data data = {
         .tilemap_uvs = &w->tilemap_uvs,
-        .voxel_solidity = w->solidity,
         .heights = w->heights,
         .mesh_data = &mesh,
     };

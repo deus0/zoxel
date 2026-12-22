@@ -44,7 +44,6 @@ typedef struct {
 typedef struct {
     const mesh_uvs_build_data* mesh_data;
     const TilemapUVs* tilemap_uvs;
-    const byte* voxel_solidity;
     const byte* heights;    // a block's height in eighths, by block index - 1 (BlockWaterLevel: flowing water), 0 full
     byte whole_texture;     // a liquid's mesh: each face its own texture's whole, not a tilemap tile
 } terrain_build_data;
@@ -74,8 +73,6 @@ void chunk_textured_build_system(iter* it) {
     byte dbg_log = 0;
     byte max_process = !zox_disable_process_skips ? 1 : 0;
     entity cached_blocks_parent = 0;
-    byte solidity[255];
-    memset(solidity, 1, 255);
     byte heights[255];
     memset(heights, 0, 255);
     entity tilemap_cache = 0;
@@ -178,18 +175,7 @@ void chunk_textured_build_system(iter* it) {
             }
 #endif
             cached_blocks_parent = blocks_parent;
-            memset(solidity, 1, blocks->length);
             get_block_heights(world, blocks_parent, heights);
-            for (int j = 0; j < blocks->length && j < 255; j++) {
-                entity block = blocks->value[j];
-                if (!zox_valid(block) ||
-                    !zox_has(block, BlockModel))
-                {
-                    continue;
-                }
-                solidity[j] =
-                    zox_getv(block, BlockModel) == zox_block_solid;
-            }
         }
         entity tilemap = zox_get_link(world, chunk, Tilemap);
         if (!zox_valid(tilemap)) {
@@ -231,7 +217,6 @@ void chunk_textured_build_system(iter* it) {
         terrain_build_data data = {
             .tilemap_uvs = tilemap_uvs,
             .whole_texture = zox_has(material, BlockMaterial) && block_material_liquid(zox_getv(material, BlockMaterial)),
-            .voxel_solidity = solidity,
             .heights = heights,
             .mesh_data = &mesh_data,
         };
