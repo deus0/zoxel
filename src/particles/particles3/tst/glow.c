@@ -2,15 +2,17 @@
 //  warm colour side by side, the left's particles at brightness 1, the right's at 3 (an emitter's Brightness, given to
 //  what it spawns, sys/emit.c)
 //  - the menu's camera in a black void (zox_tst_lids_make_void), up in an empty sky, the emitters 1.5 in front of it
-//  - views: clamp (tst/particle_glow/clamp.bmp), then bloom on (bloom.bmp), to look at
+//  - views: clamp three times a few frames apart (tst/particle_glow/clamp_0..2.bmp), then bloom on (bloom.bmp), to look at
 //  - checks: the right's lit pixels brighter than the left's, by over 1.3x (128 64 20 at 3 clips to 255 192 60)
 //  - a module build (tst.sh all --module particles): the renderer fixture, a camera of its own, no post processing
-//      (bloom.bmp the same view, the check is clamp.bmp's)
+//      (bloom.bmp the same view, the check is clamp_0..2's)
 //  - run: bash bsh/tst.sh particle_glow [--vulkan]
 byte zox_tst_pglow_stage = 0;
 int zox_tst_pglow_frames = 0;
+byte zox_tst_pglow_shots = 0;
 entity zox_tst_pglow_emitters[2] = { 0 };
-const char* zox_tst_pglow_files[2] = { "clamp.bmp", "bloom.bmp" };
+const char* zox_tst_pglow_clamp_files[3] = { "clamp_0.bmp", "clamp_1.bmp", "clamp_2.bmp" };
+const char* zox_tst_pglow_bloom_file = "bloom.bmp";
 
 entity zox_tst_pglow_camera = 0;
 
@@ -99,7 +101,21 @@ byte zox_tst_particle_glow_ready(ecs* world) {
     if (zox_tst_pglow_count(world, 1) < 12 || zox_tst_pglow_count(world, 3) < 12 || zox_tst_pglow_frames < 3) {
         return 0;
     }
-    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_pglow_files[zox_tst_pglow_stage]));
+    // the clamp view shot three times a few frames apart: one frame's few lit pixels can miss, the summed three don't
+    if (zox_tst_pglow_stage == 0) {
+        if (zox_tst_pglow_frames % 3) {
+            return 0;
+        }
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s",
+            zox_tst_path(zox_tst_pglow_clamp_files[zox_tst_pglow_shots]));
+        zox_tst_pglow_shots++;
+        if (zox_tst_pglow_shots >= 3) {
+            zox_tst_pglow_stage = 1;
+            zox_tst_pglow_frames = 0;
+        }
+        return 0;
+    }
+    snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_pglow_bloom_file));
     zox_tst_pglow_stage++;
     zox_tst_pglow_frames = 0;
     return 0;
@@ -125,20 +141,27 @@ static inline int zox_tst_pglow_side(const byte* pixels, int2 size, byte right, 
 void zox_tst_particle_glow_check(ecs* world) {
     (void) world;
     int2 size;
-    byte* image = zox_load_bmp(zox_tst_path(zox_tst_pglow_files[0]), &size);
-    zox_tst_check(image, "[%s] wasn't saved", zox_tst_pglow_files[0]);
-    if (!image) {
-        return;
+    long left_sum = 0, right_sum = 0;
+    int left_lit = 0, right_lit = 0;
+    for (int i = 0; i < 3; i++) {
+        byte* image = zox_load_bmp(zox_tst_path(zox_tst_pglow_clamp_files[i]), &size);
+        zox_tst_check(image, "[%s] wasn't saved", zox_tst_pglow_clamp_files[i]);
+        if (!image) {
+            return;
+        }
+        int left, right;
+        left_sum += zox_tst_pglow_side(image, size, 0, &left);
+        right_sum += zox_tst_pglow_side(image, size, 1, &right);
+        left_lit += left;
+        right_lit += right;
+        free(image);
     }
-    int left_lit, right_lit;
-    const int left = zox_tst_pglow_side(image, size, 0, &left_lit);
-    const int right = zox_tst_pglow_side(image, size, 1, &right_lit);
-    free(image);
-    zox_log("[tst] particle_glow: brightness 1 [%i] over [%i] pixels, brightness 3 [%i] over [%i] pixels", left, left_lit,
-        right, right_lit);
+    zox_log("[tst] particle_glow: brightness 1 [%li] over [%i] pixels, brightness 3 [%li] over [%i] pixels (three frames summed)",
+        left_sum, left_lit, right_sum, right_lit);
     zox_tst_check(left_lit > 20 && right_lit > 20, "the particles weren't drawn: [%i] and [%i] lit pixels", left_lit, right_lit);
     // 1.5 to 1.6x measured (random particles, alpha blended edges): over 1.3x, the same brightness ~1x
-    zox_tst_check(right * 10 > left * 13, "brightness 3's particles [%i] aren't 1.3x brighter than 1's [%i]", right, left);
+    zox_tst_check(right_sum * 10 > left_sum * 13, "brightness 3's particles [%li] aren't 1.3x brighter than 1's [%li]", right_sum,
+        left_sum);
     for (byte i = 0; i < 2; i++) {
         zox_delete(zox_tst_pglow_emitters[i]);
     }
