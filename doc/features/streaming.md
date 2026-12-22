@@ -87,7 +87,8 @@ From the player moving to a new LOD on screen:
    - out of range: deletes the tunk and its chunks (doesn't use a slot)
    - same distance: nothing (doesn't use a slot)
    - new distance: sets `RenderDistance` + dirty on the tunk and its `2·vertical+1` chunks (**uses a slot**)
-   - new LOD (`camera_distance_to_terrain_render_depth`): also `RenderDepth`, `TunkLod` + core `Generating` if it went
+   - new LOD (`camera_distance_to_simulation_lod`): also the tunk's `SimulationLod` (0 full), its chunks' `RenderDepth`,
+     `TunkLod` (the depth its maps are at) + core `Generating` if it went
      up (`TunkLodPending` if its maps still generate: it starts again at the new LOD once they're done),
      each chunk `ChunkLodDirty = start`, `BuildDisabled` on its active mesh, its lights cleared if the depth went up
    - no tunk yet: spawns its region if needed, the tunk and its chunks (**uses a slot**)

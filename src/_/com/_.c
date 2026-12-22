@@ -39,6 +39,7 @@ zoxc_byte(Ready);
 zox_tag(Generate);          // to be made: the system of its kind (Biome, NodeGraphLinker) makes it and removes this, added
                             //  again before then it is made once, as it is by then; Generating while it takes frames
 zoxc_byte(GenerateCounter);  // modules' work left on an entity while it's Generating (fun/generate.c)
+zoxc_byte(SimulationLod);    // how closely a thing is simulated: 0 in full, each step up half the detail (a tunk its maps)
 zoxc_double(DiedTime);
 // identitys
 zoxc_ulong(ID); // Persistent entity identity; zero is unassigned.
@@ -134,6 +135,7 @@ void zox_components_core(ecs* world) {
     zoxd_byte(Ready);
     zoxd_tag_event(Generate);
     zoxd_byte(GenerateCounter);
+    zoxd_byte(SimulationLod);
     zoxd_nf_link(SystemLink);
     zoxd_double(DiedTime);
     // ids

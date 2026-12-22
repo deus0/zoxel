@@ -17,22 +17,23 @@ void tunk_generated_event(iter* it) {
     }
 }
 
-// A lod raised while a tunk's maps generated (TunkLodPending, its new lod held in its RenderDepth: the stream,
+// A tunk simulated finer while its maps generated (TunkLodPending, its new SimulationLod: the stream,
 //  terrains/voxel/sys/stream.c) starts it again at that lod once they're done
 void tunk_lod_pending_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RenderDepth);
+    zox_sys_in(SimulationLod);
     zox_sys_out(TunkLod);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RenderDepth, depth);
+        zox_sys_i(SimulationLod, simulation);
         zox_sys_o(TunkLod, lod);
         if (zox_has(e, Generating)) {
             continue;
         }
-        lod->value = byte_max(lod->value, depth->value);
+        const byte depth = zox_getv(zox_get_parent(world, e), NodeDepth);
+        lod->value = byte_max(lod->value, depth - simulation->value);
         zox_remove(e, TunkLodPending);
         zox_add(e, Generating);
     }

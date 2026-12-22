@@ -8,6 +8,7 @@
 // Streaming
 // #include "stream_death.c"
 #include "stream.c"
+#include "region_lods.c"
 #include "stream_unload.c"
 #include "water_flow.c"
 #include "water_view.c"
@@ -79,6 +80,14 @@ void zox_systems_terrain(ecs *world) {
         [in] tunks.TunkLinks,
         [out] streaming.TerrainSpawnQueue,
         [none] voxel_terrains.Terrain
+    );
+    zox_system_ctx(
+        region_lods_system,
+        zoxp_update,
+        streamers,
+        [in] regions.RegionLinks,
+        [none] voxel_terrains.Terrain,
+        [none] regions.UpdateRegionLods
     );
     zox_system_1(
         terrain_stream_queue_system,

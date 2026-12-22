@@ -13,7 +13,7 @@ void zox_systems_tunks(ecs* world) {
     zox_system(
         tunk_lod_pending_system,
         zoxp_update,
-        [in] rendering.RenderDepth,
+        [in] core.SimulationLod,
         [out] tunks.TunkLod,
         [none] tunks.Tunk,
         [none] tunks.TunkLodPending

@@ -4,7 +4,7 @@
 //    then a tunk in it a lod under the terrain's given core Generating: each module's observer adds its work tag
 //    and counts it
 //  - at once: all 5 tags (GenerateBiomes, GenerateHeights, GenerateVegetation, GenerateMountains, GenerateTowns),
-//    its counter 5; then its lod raised as the stream does while it generates (RenderDepth, TunkLodPending)
+//    its counter 5; then its lod raised as the stream does while it generates (SimulationLod, TunkLodPending)
 //  - order: heights and vegetation after biomes, mountains after both, towns after mountains (each query's excludes)
 //  - the raise: its first maps made at the old lod, then its work back once (tunks/sys/stack_trigger.c), done at
 //    the new lod with a height map that size
@@ -64,7 +64,7 @@ byte zox_tst_tunk_generate_ready(ecs* world) {
             zox_tst_tkg_tags_start += zox_has_id(zox_tst_tkg_tunk, zox_tst_tkg_tag(i));
         }
         // its lod raised while it generates (terrains/voxel/sys/stream.c)
-        zox_setv(zox_tst_tkg_tunk, RenderDepth, zox_tst_tkg_depth);
+        zox_setv(zox_tst_tkg_tunk, SimulationLod, 0);
         zox_add(zox_tst_tkg_tunk, TunkLodPending);
         zox_tst_waiting = "the tunk's modules' work";
         return 0;

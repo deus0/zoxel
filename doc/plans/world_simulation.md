@@ -1,26 +1,47 @@
 # World simulation
 
-Proposal (2026-12-22), nothing built. Wanted: a world that grows by itself as in Dwarf Fortress, simulated by level of
-detail: many years at the region level first, and edits to blocks once it's near.
+A plan (2026-12-22), still being worked out, no step of it a task yet; roads would come first, homes and towns later. A
+world that grows by itself as in Dwarf Fortress, simulated by level of detail: many years at the region level first, and
+edits to blocks once it's near.
 
 **Contents:** [Levels](#levels) · [Far: regions, by the year](#far-regions-by-the-year) · [Near: blocks](#near-blocks) · [While playing](#while-playing) · [Steps](#steps) · [Open](#open)
 
 ## Levels
 
-One simulation, its detail by distance. `SimulationLod` ([saves.md](saves.md)) is planned for this and not built.
+One simulation, its detail by distance: `SimulationLod`, 0 full, a step up half the detail. Built (2026-12-22):
 
-| Level | Step | Holds | Changes |
-|---|---|---|---|
-| world | a year | points 64 blocks apart: land, water, resources, wear of the paths | sites founded, grown, left; which links are roads |
-| region | when it's made, or something in it changed | its towns' size and age, roads' ways, ruins | the plan its tunks are drawn from |
-| blocks | live, near a player | chunks | blocks placed and taken by the people there |
+- tunks: the land's maps made by it
+- regions: 0 the player's and those next to it, one coarser each time the distance doubles (terrains/voxel/sys/region_lods.c)
+
+The realm has the time (its `ClockTime`), regions have none of their own: what simulates a region runs by the realm's, less
+often the coarser its lod. Nothing does yet.
+
+The levels, top down (idea, 2026-12-22): universe, galaxy, star system, planet, continent, region, then the ones there
+are. Steps of time are guesses.
+
+| Level | Today | Step | Holds | Changes |
+|---|---|---|---|---|
+| universe | none | never | its seed, its galaxies | |
+| galaxy | none | an age | its stars, who rules where | realms known, empires |
+| star system | the realm: its clock and suns | a year | its planets and their orbits | travel, trade between planets |
+| planet | the terrain, flat and endless | a year | a cube's six faces: climate, seas, continents | peoples spread, ages |
+| continent | none | a year | points 64 blocks apart: land, water, resources, wear of the paths | towns founded, grown, left; which paths are roads |
+| region | regions | when something in it changed | its towns' size and age, roads' ways, ruins | the plan its tunks are drawn from |
+| tunk, chunk | the same | live, near a player | the land's maps, blocks | blocks placed and taken by the people there |
+
+Each is an entity, a child of the one above, made from its parent's seed only when it's needed: a galaxy is a few points
+until someone looks closer.
+
+Each level has its own scale of lod: its `SimulationLod` counts distance in its own size, tunks in tunks, regions in
+regions (built), then continents in continents, planets in planets. 0 is the one the player is in, opened into the level
+under it; the others stay a few numbers.
 
 A level only reads the one above it. What happens near is told upwards as numbers (a town lost 12 people, a bridge
 fell), never as blocks.
 
 ## Far: regions, by the year
 
-At a realm's creation, before any chunk:
+At a realm's creation, before any chunk or player:
 
 1. land: heights, water, biomes and resources at the points
 2. sites founded where the land feeds people
@@ -32,12 +53,17 @@ Costs so far (a prototype, [highways.md](highways.md#measured)): the points of 1
 
 ## Near: blocks
 
-What happened is kept as a list of events on the region, each with its year (road laid, house built, house burnt).
+One living world: what a player changes is part of it, and the simulation builds on top of that (2026-12-22). Their
+changes aren't kept apart and put back over a world made again.
 
-- a chunk never saved is made from the region as it is now: no edits stored, nothing to replay
-- a chunk with saved edits keeps the year it was last at. Loaded again, only the events since then are applied, as block
-  edits through the same way a player's go (saves, lights and meshes follow)
-- suggested: a block a player placed isn't changed by an event replayed this way
+- a changed chunk is saved as it is, as now, with the realm's time it was last at (new)
+- a region keeps what the simulation did in it, each with the realm's time: road laid, home built, home burnt
+- a changed chunk loaded again gets what was done since its time, in order, as block edits on what's there, the way a
+  player's go. A chunk never changed is made from its region as it is now
+- each is worked out on the land as it is: a road meets the ground a player dug or raised, joins their road, crosses
+  their bridge
+- so what a player changes is told upwards: the tunk's heights and what was built, to its region, for the simulation to
+  plan with
 
 ## While playing
 
@@ -52,12 +78,13 @@ Each is seen on `bash bsh/tool.sh maps` before the next.
 1. the points and sites over years, as data and a picture each few years, no blocks
 2. paths worn by trips, roads and highways from them
 3. regions read their towns and roads from it, in place of today's placing and lattice
-4. events with years, applied to saved chunks
+4. what the simulation did applied to changed chunks since their time, and players' changes told to their regions
 5. the world steps on while playing
 6. more to simulate: ruins, factions, wars, families, goods
 
-Tests assert data: the same seed gives the same history, every road's ends are sites, a chunk made fresh equals one
-caught up by its events.
+The simulation runs without a game: no player, chunks or drawing, so tests run years of it on their own. They assert
+data: the same seed gives the same history, every road's ends are sites, a changed chunk keeps its changes and gets what was
+done since on top.
 
 ## Open
 
@@ -65,3 +92,5 @@ caught up by its events.
 - the graph over a cube's edges and corners, and terrain there: worlds are flat and endless today
 - endless realms: a patch simulated at a time, the crossings between patches fixed by the seed
 - how fast the world's years pass while playing
+- whether a realm is a star system: it has the time and the suns already, but also the items, skills and biomes, which
+  every planet in it would share

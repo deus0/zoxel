@@ -110,7 +110,7 @@ double zox_tst_coop_time = 0;
 byte zox_tst_coop_step = 0;
 byte zox_tst_coop_settled = 0;
 entity zox_tst_coop_streamers[zox_tst_coop_streamers_count];
-byte zox_tst_coop_depths[zox_tst_coop_streamers_count];
+byte zox_tst_coop_lods[zox_tst_coop_streamers_count];
 int zox_tst_coop_fights = 0;
 int zox_tst_coop_lod_swaps = 0;
 int zox_tst_coop_wrong = 0;
@@ -182,7 +182,7 @@ byte zox_tst_coop_streamers_ready(ecs* world) {
         }
         for (byte i = 0; i < zox_tst_coop_streamers_count; i++) {
             const entity tunk = zox_tst_coop_tunk(world, terrain, zox_tst_coop_point(world, i));
-            zox_tst_coop_depths[i] = tunk ? zox_getv(tunk, RenderDepth) : 0;
+            zox_tst_coop_lods[i] = tunk ? zox_getv(tunk, SimulationLod) : 0;
         }
         zox_tst_coop_stage = 2;
         zox_tst_coop_time = zox_current_time;
@@ -195,7 +195,7 @@ byte zox_tst_coop_streamers_ready(ecs* world) {
         for (byte i = 0; i < zox_tst_coop_streamers_count; i += 2) {
             const entity tunk = zox_tst_coop_tunk(world, terrain, zox_tst_coop_point(world, i));
             zox_tst_coop_fights += !tunk || zox_getv(tunk, RenderDistance) != 0;
-            zox_tst_coop_lod_swaps += !tunk || zox_getv(tunk, RenderDepth) != zox_tst_coop_depths[i];
+            zox_tst_coop_lod_swaps += !tunk || zox_getv(tunk, SimulationLod) != zox_tst_coop_lods[i];
         }
         if (!zox_tst_streamer_caught_up(world, terrain, middle)) {
             return 0;
@@ -241,7 +241,7 @@ byte zox_tst_no_lods_distance = 0;
 byte zox_tst_no_lods_block_checked = 0;
 
 static byte zox_tst_no_lods_at_depth(ecs* world, byte depth) {
-    if (!zox_valid(zox_tst_no_lods_tunk) || zox_getv(zox_tst_no_lods_tunk, RenderDepth) != depth) {
+    if (!zox_valid(zox_tst_no_lods_tunk) || zox_getv(zox_tst_no_lods_tunk, SimulationLod) != terrain_depth - depth) {
         return 0;
     }
     const Chunk3Stack* stack = zox_get(zox_tst_no_lods_tunk, Chunk3Stack);
@@ -278,8 +278,8 @@ byte zox_tst_no_lods_ready(ecs* world) {
         }
         zox_tst_no_lods_distance = zox_getv(zox_tst_no_lods_tunk, RenderDistance);
         zox_tst_no_lods_depth = camera_distance_to_terrain_render_depth(zox_tst_no_lods_distance);
-        zox_tst_check(zox_getv(zox_tst_no_lods_tunk, RenderDepth) == zox_tst_no_lods_depth,
-            "the new column's RenderDepth wasn't its requested lod");
+        zox_tst_check(zox_getv(zox_tst_no_lods_tunk, SimulationLod) == terrain_depth - zox_tst_no_lods_depth,
+            "the new column's SimulationLod wasn't its distance's");
         zox_tst_check(zox_tst_no_lods_depth != zox_getv(terrain, NodeDepth),
             "the far column started at full detail, no lod change to test");
     }
@@ -328,11 +328,15 @@ void zox_tst_no_lods_check(ecs* world) {
         zox_tst_no_lods_distance, zox_tst_no_lods_depth);
 }
 
+#include "region_lods.c"
+
 void zox_tsts_streamers(ecs* world) {
     zox_tst_add("two_streamers", zox_tst_two_streamers_ready, zox_tst_two_streamers_check, 120);
     zox_tst_set_setup("two_streamers", NULL, 1);
     zox_tst_add("coop_streamers", zox_tst_coop_streamers_ready, zox_tst_coop_streamers_check, 150);
     zox_tst_set_setup("coop_streamers", NULL, 1);
+    zox_tst_add("region_lods", zox_tst_region_lods_ready, zox_tst_region_lods_check, 60);
+    zox_tst_set_setup("region_lods", NULL, 1);
     zox_tst_add("no_lods", zox_tst_no_lods_ready, zox_tst_no_lods_check, 90);
     zox_tst_set_setup("no_lods", NULL, 1);
 }

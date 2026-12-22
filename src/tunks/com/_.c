@@ -3,8 +3,8 @@ zox_tag(TunkTexture);
 zox_tag(GenerateTunkTexture);    // a map piece's texture drawn by its kind's system (TunkTexture, RegionTexture, towns' TownTexture)
 zox_tag(RegionTexture);
 zox_tag(HeightsTexture);
-zox_tag(TunkLodPending);    // a lod raised while it generates, held in its RenderDepth till it's done (sys/stack_trigger.c)
-zoxc_byte(TunkLod);
+zox_tag(TunkLodPending);    // simulated finer (SimulationLod) while its maps generate: made again once done (sys/stack_trigger.c)
+zoxc_byte(TunkLod);          // the depth its maps are made at, never lowered: coarser land reads the finer maps
 zoxc_int2(TunkPosition);
 zoxc_arrayd(BiomeMap, byte);
 zoxc_arrayd(HeightMap, byte);

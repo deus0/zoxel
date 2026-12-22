@@ -16,7 +16,7 @@ entity spawn_tunk(
     }
     zox_setv(e, TunkPosition, position);
     zox_setv(e, RenderDistance, distance);
-    zox_setv(e, RenderDepth, lod);
+    zox_setv(e, SimulationLod, zox_getv(terrain, NodeDepth) - lod);
     zox_setv(e, TunkLod, lod);
     zox_set_parent(world, e, terrain);
     zox_link(world, e, RegionLink, region);

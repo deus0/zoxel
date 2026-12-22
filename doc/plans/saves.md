@@ -70,7 +70,7 @@ unloaded entities before accepting newly allocated values. Persistent records re
 | `components.txt` | the dictionary: saved component names, a line each, matched at game start | a realm file |
 | `SaveDirty` | an entity with changes to write (nf tag) | saves/com, exists |
 | `SaveBuffer` | bytes waiting on a root, with a lock (children write into it from workers) | saves/com |
-| `SimulationLod` | a byte, by distance like `TunkLod`, 0 full | core (src/_/com) |
+| `SimulationLod` | a byte, 0 full, a step up half the detail. On tunks (2026-12-22), by distance | core (src/_/com), exists |
 
 ## Rules
 
@@ -166,7 +166,7 @@ and custom codecs remain proposals.
    (keys are contracts, doc/modules/saves.md). pipeline_syncs allows 14 merges for saves' immediate steps (current.md: the phase audit).
 2. Npcs: `Saver` on villagers, individual NPC logs, the despawn flush, `SaveTransform` on monsters. tst: villager_save (give an
    item, walk away until it despawns, come back, it has it).
-3. `SimulationLod` in core, `SaveLod` on components.
+3. `SimulationLod` on more than tunks, `SaveLod` on components.
 4. A stress test: thousands of villagers with logs, write and read times, bytes on disk (the next.md item).
 
 ## Decisions (2026-11-28)

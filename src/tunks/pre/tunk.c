@@ -6,7 +6,7 @@ entity spawn_prefab_tunk(ecs *world, entity prefab) {
     zox_add(e, StreamedChunk);
     zox_setv(e, GenerateCounter, 0);
     zox_setv(e, TunkLod, 0);
-    zox_setv(e, RenderDepth, 0);
+    zox_setv(e, SimulationLod, 0);
     zox_setv(e, RenderDistance, 0);
     zox_setv(e, Chunk3Stack, 0);
     zox_setv(e, Chunk3Stacked, 0);

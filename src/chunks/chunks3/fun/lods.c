@@ -66,6 +66,11 @@ static inline byte camera_distance_to_terrain_render_depth(byte distance) {
         terrain_lod_far);
 }
 
+// a tunk's SimulationLod at a distance: the land's detail its chunks are drawn from
+static inline byte camera_distance_to_simulation_lod(byte distance) {
+    return terrain_depth - camera_distance_to_terrain_render_depth(distance);
+}
+
 static inline byte camera_distance_to_npc_render_depth(byte distance, byte max_depth) {
     if (zox_dbg_npc_all_max_depth) {
         return max_depth;

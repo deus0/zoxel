@@ -12,6 +12,7 @@
  * */
 
 byte region_dividor = 32;
+#define region_lod_none 255    // no streamer: as coarse as it gets
 // Regions
 // TODO: Recalculate all the RegionLods when Dirty
 // NOTE: Kickstart System exists in terrain atm, move those to Tunk/Regions

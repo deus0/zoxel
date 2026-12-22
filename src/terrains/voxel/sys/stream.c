@@ -114,6 +114,13 @@ void terrain_stream_system(iter* it) {
                         terrain_stream_queue_departures(world, tunks->value, queue, points, points_count, size);
                         queued_departures = 1;
                     }
+                    // into another region, or a first sweep: the regions' lods follow (region_lods.c)
+                    if (int3_equals(swept->value, stream_swept_none) || !int2_equals(
+                        tunk_position_to_region_position((int2) { swept->value.x, swept->value.z }),
+                        tunk_position_to_region_position((int2) { stream_position->value.x, stream_position->value.z })))
+                    {
+                        zox_add(e, UpdateRegionLods);
+                    }
                     swept->value = stream_position->value;
                     row->value = 0;
                 }
@@ -162,27 +169,26 @@ static inline byte stream_tunk_distance(ecs* world, entity terrain, entity tunk,
         zox_remove(tunk, TunkUnloading);
     }
     RenderDistance* tunk_distance = zox_getm(tunk, RenderDistance);
-    const byte new_tunk_render_depth = camera_distance_to_terrain_render_depth(new_distance);
-    RenderDepth* tunk_render_depth = zox_getm(tunk, RenderDepth);
+    // its land simulated at a lod, its chunks drawn at the depth that lod has
+    const byte new_simulation = camera_distance_to_simulation_lod(new_distance);
+    const byte new_depth = terrain_depth - new_simulation;
+    SimulationLod* simulation = zox_getm(tunk, SimulationLod);
     const byte distance_dirty = tunk_distance->value != new_distance;
-    const byte tunk_render_depth_dirty = tunk_render_depth->value != new_tunk_render_depth;
-    if (!distance_dirty && !tunk_render_depth_dirty) {
+    const byte lod_dirty = simulation->value != new_simulation;
+    if (!distance_dirty && !lod_dirty) {
         return 0;
     }
     tunk_distance->value = new_distance;
-    if (tunk_render_depth_dirty) {
-        tunk_render_depth->value = new_tunk_render_depth;
+    if (lod_dirty) {
+        simulation->value = new_simulation;
     }
-    /*if (lod->value == tunk_render_depth) {
-        continue;
-    }*/
     TunkLod* lod = zox_getm(tunk, TunkLod);
-    // a lod raised while its maps generate is held (TunkLodPending, its RenderDepth): it starts again once they're
+    // a lod raised while its maps generate is held (TunkLodPending, its SimulationLod): it starts again once they're
     //  done (tunks/sys/stack_trigger.c)
-    if (new_tunk_render_depth > lod->value && zox_has(tunk, Generating)) {
+    if (new_depth > lod->value && zox_has(tunk, Generating)) {
         zox_add(tunk, TunkLodPending);
-    } else if (new_tunk_render_depth > lod->value) {
-        lod->value = new_tunk_render_depth;
+    } else if (new_depth > lod->value) {
+        lod->value = new_depth;
         zox_add(tunk, Generating);
         if (dbg_log) {
             zox_log("Tunk Depth [%s] Dist [%i] Depth [%i]",
@@ -204,10 +210,10 @@ static inline byte stream_tunk_distance(ecs* world, entity terrain, entity tunk,
 #endif
         zox_setm(chunk, RenderDistance, new_distance);
         zox_modified(chunk, RenderDistance);    // observers: its entities, bodies and vodes
-        if (!tunk_render_depth_dirty) {
+        if (!lod_dirty) {
             continue;
         }
-        zox_setm(chunk, RenderDepth, new_tunk_render_depth);
+        zox_setm(chunk, RenderDepth, new_depth);
         // legacy swaps: unsettled now, its neighbours open their faces into it till it's swapped (chunk_side_depth)
         //  - atomic swaps skip it: a shown neighbour mesh rebuilt now read the depth this chunk still shows
         //    (chunk_border_depth), the same faces, and the swap's group prepares the replacements itself; it was ~2000
@@ -220,11 +226,11 @@ static inline byte stream_tunk_distance(ecs* world, entity terrain, entity tunk,
         if (dbg_log >= 2) {
             zox_log("   + Chunk [%s] Depth[%i]",
                 zox_getn(chunk),
-                new_tunk_render_depth);
+                new_depth);
         }
 
     }
-    return tunk_render_depth_dirty ? 2 : 1;
+    return lod_dirty ? 2 : 1;
 }
 
 // distance only updates (the lod stays) are cheap: applied to every queued tunk at once, outside the budget, so the
@@ -235,7 +241,7 @@ static inline void stream_queue_distances(ecs* world, entity terrain, TerrainSpa
         const byte distance = update->distance;
         const entity tunk = update->tunk;
         if (!tunk || distance > terrain_lod_far || !zox_valid(tunk) ||
-            camera_distance_to_terrain_render_depth(distance) != zox_getv(tunk, RenderDepth))
+            camera_distance_to_simulation_lod(distance) != zox_getv(tunk, SimulationLod))
         {
             i++;
             continue;
@@ -260,6 +266,7 @@ static inline void terrain_region_ensure(ecs* world, entity terrain, RegionLinks
         int2_one, block_position, block_size);
     zox_add(region, Generating);    // last: its modules' observers add their work (src/_/fun/generate.c)
     int2_hashmap_add(regions->value, region_position, region);
+    zox_add(terrain, UpdateRegionLods);
 }
 
 void terrain_stream_queue_system(iter* it) {
