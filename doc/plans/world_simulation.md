@@ -16,14 +16,17 @@ One simulation, its detail by distance: `SimulationLod`, 0 full, a step up half 
 The realm has the time (its `ClockTime`), regions have none of their own: what simulates a region runs by the realm's, less
 often the coarser its lod. Nothing does yet.
 
-The levels, top down (idea, 2026-12-22): universe, galaxy, star system, planet, continent, region, then the ones there
-are. Steps of time are guesses.
+A realm is the data: items, skills, biomes, blocks, the rules. A universe is the place, made from a realm's data: the map,
+and all of space in it (2026-12-22). Every planet in it shares that data, each its own seed and mix of it.
+
+The levels of the place, top down (idea, 2026-12-22): universe, galaxy, star system, planet, continent, region, then the
+ones there are. Steps of time are guesses.
 
 | Level | Today | Step | Holds | Changes |
 |---|---|---|---|---|
-| universe | none | never | its seed, its galaxies | |
+| universe | none, a terrain is right under its realm | never | its seed, its galaxies | |
 | galaxy | none | an age | its stars, who rules where | realms known, empires |
-| star system | the realm: its clock and suns | a year | its planets and their orbits | travel, trade between planets |
+| star system | none, its suns are the realm's | a year | its planets and their orbits | travel, trade between planets |
 | planet | the terrain, flat and endless | a year | a cube's six faces: climate, seas, continents | peoples spread, ages |
 | continent | none | a year | points 64 blocks apart: land, water, resources, wear of the paths | towns founded, grown, left; which paths are roads |
 | region | regions | when something in it changed | its towns' size and age, roads' ways, ruins | the plan its tunks are drawn from |
@@ -92,5 +95,4 @@ done since on top.
 - the graph over a cube's edges and corners, and terrain there: worlds are flat and endless today
 - endless realms: a patch simulated at a time, the crossings between patches fixed by the seed
 - how fast the world's years pass while playing
-- whether a realm is a star system: it has the time and the suns already, but also the items, skills and biomes, which
-  every planet in it would share
+- where the time goes: the realm has it now, though it is the place's rather than the data's
