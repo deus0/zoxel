@@ -54,6 +54,9 @@ static NodegraphPinInfo nodegraph_pin_info(ecs* world, entity pin) {
     if (zox_has(value, Int3Value) || zox_has(value, Byte3Value) || zox_has(value, Float3Value)) {
         return (NodegraphPinInfo) { "Vec3", { 174, 149, 248, 255 }, source, editable };
     }
+    if (zox_has(value, PinSound)) {
+        return (NodegraphPinInfo) { "Sound", { 130, 205, 245, 255 }, source, 0 };
+    }
     if (zox_has(value, FloatValue)) {
         return (NodegraphPinInfo) { "Float", { 109, 220, 175, 255 }, source, editable };
     }
@@ -75,22 +78,33 @@ static NodegraphPinInfo nodegraph_pin_info(ecs* world, entity pin) {
     return (NodegraphPinInfo) { asset ? "Ref" : NULL, { 155, 162, 183, 255 }, source, 0 };
 }
 
+static void nodegraph_step_label(ecs* world, entity node, char* label, uint size);
+
+// a pin's type after its name, none if they're the same
+static const char* nodegraph_pin_type(NodegraphPinInfo info, const char* name) {
+    return info.type && strcmp(info.type, name) ? info.type : NULL;
+}
+
 static void nodegraph_pin_label(ecs* world, entity pin, NodegraphPinInfo info, char* label, uint size) {
     char name[80], value[80];
     get_editor_entity_label(world, pin, name, sizeof(name));
-    if (info.source) {
+    if (info.source && zox_has(info.source, NodeOutput)) {
+        nodegraph_step_label(world, zox_get_parent(world, info.source), value, sizeof(value));
+    } else if (info.source) {
         get_editor_entity_label(world, info.source, value, sizeof(value));
     } else {
         nodegraph_variable_value(world, pin, value, sizeof(value));
     }
-    snprintf(label, size, "%s%s%s%s%s", name, info.type ? " / " : "", info.type ? info.type : "",
+    const char* type = nodegraph_pin_type(info, name);
+    snprintf(label, size, "%s%s%s%s%s", name, type ? " / " : "", type ? type : "",
         value[0] ? (info.source ? " <- " : " = ") : "", value);
 }
 
 static void nodegraph_pin_caption(ecs* world, entity pin, NodegraphPinInfo info, char* label, uint size) {
     char name[80];
     get_editor_entity_label(world, pin, name, sizeof(name));
-    snprintf(label, size, "%s%s%s", name, info.type ? " / " : "", info.type ? info.type : "");
+    const char* type = nodegraph_pin_type(info, name);
+    snprintf(label, size, "%s%s%s", name, type ? " / " : "", type ? type : "");
 }
 
 static const char* const* nodegraph_value_options(ecs* world, entity target, byte* count) {

@@ -105,6 +105,8 @@ void zox_events_editor(ecs* world) {
     zox_on_add(nodegraph_view_right_click_event, [none] interactions.RightClick, [none] editor.NodegraphView);
     zox_on_add(nodegraph_value_submit_event, [none] texts.TextInputSubmitted, [none] editor.NodegraphValueField);
     zox_on_add(editor_window_menu_hover_event, [none] editor.EditorWindowMenu, [none] interactions.TriggerSelect);
+    zox_on_add(nodegraph_play_select_event, [none] editor.NodegraphPlay, [none] interactions.TriggerSelect);
+    zox_on_add(nodegraph_play_deselect_event, [none] editor.NodegraphPlay, [none] interactions.Deselect);
     zox_on_add(app_initialize_editor_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(
         editor_settings_observer_callback,

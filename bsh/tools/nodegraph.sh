@@ -209,8 +209,7 @@ if ((preview)); then
     fi
     egl_device=0
     capture_environment=()
-    # the editor runs texture and model graphs beside their nodes, a sound's steps are its wavs
-    if ((layout_only)) || [[ "$module" == sounds ]]; then capture_environment+=(zox_nodegraph_layout_only=1); fi
+    if ((layout_only)); then capture_environment+=(zox_nodegraph_layout_only=1); fi
     if [[ "$(uname -m)" == aarch64 ]]; then egl_device=2; fi
     preview_start=${EPOCHREALTIME/./}
     if ! (cd "$(dirname "$editor_bin")" &&

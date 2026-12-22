@@ -111,6 +111,12 @@ static void nodegraph_fill_node(NodegraphFill* fill, NodegraphViewNode node) {
     }
     int below = center.y - properties.at.y - nodegraph_pin_step / 2;
     const entity snapshot = fill->steps_shown ? find_node_snapshot(world, fill->preview, node.node) : 0;
+    const SoundData* sound = snapshot ? zox_get(snapshot, SoundData) : NULL;
+    if (sound) {
+        const int2 size = { width, nodegraph_wave_size.y };
+        spawn_nodegraph_wave(world, list, node.node, sound, (int2) { center.x, center.y - below - size.y / 2 - 4 }, size);
+        below += size.y + 12;
+    }
     const entity icon = snapshot ? zox_get_link(world, snapshot, TextureLink) : 0;
     // a step that drew nothing has none
     if (nodegraph_snapshot_visible(icon ? zox_get(icon, TextureData) : NULL)) {
@@ -321,7 +327,7 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
     };
     fill.linked = fill.nodes->size;
     nodegraph_view_collect_loose(world, root, fill.nodes);
-    const int preview_room = fill.steps_shown && fill.preview ? nodegraph_view_icon * (1 + (fill.selected != 0)) : 0;
+    const int preview_room = fill.steps_shown && fill.preview ? nodegraph_preview_room(world, root, fill.selected != 0) : 0;
     fill.layout = nodegraph_view_measure(world, fill.nodes, fill.variables, preview_room, window);
     if (window && zox_has(window, NodegraphCapture)) {
         nodegraph_fill_title(&fill, zox_getv(window, NodegraphPreviewSeed));

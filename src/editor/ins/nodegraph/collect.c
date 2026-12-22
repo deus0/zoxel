@@ -157,5 +157,5 @@ static byte nodegraph_has_stack_room(ecs* world, entity graph) {
 
 // a graph's end: nothing follows it
 static byte nodegraph_terminal(ecs* world, entity node) {
-    return zox_has(node, ModelEndNode) || zox_has(node, TextureOutputNode);
+    return zox_has(node, ModelEndNode) || zox_has(node, TextureOutputNode) || zox_has(node, SoundOutputNode);
 }

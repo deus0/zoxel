@@ -10,10 +10,11 @@ void nodegraph_preview_wait(ecs* world, entity window) {
     for (size_t i = 0; i < snapshots->size && baked; i++) {
         const entity icon = zox_get_link(world, snapshots->data[i], TextureLink);
         const TextureData* pixels = zox_valid(icon) ? zox_get(icon, TextureData) : NULL;
-        baked = pixels && pixels->length;
+        baked = (pixels && pixels->length) || zox_has(snapshots->data[i], SoundData);     // a sound's wave is drawn with its node
     }
     dispose_entity_array_d(snapshots);
     if (baked) {
+        nodegraph_sound_renew(world, window);
         const entity graph = zox_get_link(world, window, NodegraphPreviewGraphLink);
         const GraphStack* stack = zox_valid(graph) ? zox_get(graph, GraphStack) : NULL;
         if (stack && stack->count) {
@@ -74,8 +75,10 @@ static void nodegraph_prepare_preview_delayed(ecs* world, entity window) {
     zox_setm(window, NodegraphPreviewPending, nodegraph_preview_prepared);
     const entity edited = zox_getv(window, Target);
     if (zox_valid(edited) && zox_get_link(world, edited, NodeLink) &&
-        (zox_has(edited, ModelGraph) || zox_has(edited, TextureGraph))) {
-        zox_set_link(world, window, NodegraphPreviewGraphLink, clone_nodegraph_for_preview(world, edited, window));
+        (zox_has(edited, ModelGraph) || zox_has(edited, TextureGraph) || zox_has(edited, SoundGraph))) {
+        const entity copy = clone_nodegraph_for_preview(world, edited, window);
+        zox_add(copy, GraphStack);      // there as it's run, a frame on
+        zox_set_link(world, window, NodegraphPreviewGraphLink, copy);
     }
     delay_event(world, &nodegraph_start_preview_delayed, window, 0);
 }

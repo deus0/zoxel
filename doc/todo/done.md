@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-22
+- 2026-12-22 [editor] a sound graph's nodes show their waves, each one a play and pause button of the sound as far as that node (SoundPaused, spawn_sound_preview); sound graphs end in an output node; a number's input takes a node's sound (the window refused it); wires name the node they come from (tst nodegraph_sounds, sound_pause)
+- 2026-12-22 [ui] a zoomed out node's labels hung out of its left side: a left aligned text was moved for its new font size twice, by its fit and by its glyphs (texts/sys/fit.c)
 - 2026-12-22 [sounds] sound graphs in the node graph tool: a graph's sound and each step as wavs, checked and drawn (bsh/tools/wav_check.c), six examples in raw/graphs/sounds, each run and saved back the same
 - 2026-12-22 [sounds] playing sounds mixed in ecs (doc/modules/audio.md): music and effects mixers into a master, doppler, notes read from their base sound. A recording of the game found a click, a sound starting in a slow frame, and gaps while a world loads, 151 to 12 with 250ms made ahead
 - 2026-12-22 [ui] options' About has a Reset button: every setting back to the value it spawned with (SettingDefault), marked to save, the menu reopened on About (tst settings_reset, options_tabs)

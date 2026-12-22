@@ -87,6 +87,9 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   (coop_respawn_navigator, 100 save errors, 2026-11-26)
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
   chunk), so tests of them use a no-player world of their own (doors, door_rays, gravity_cube_vode: the air chunk)
+- nodegraph_values is flaky, the same on 999b39131 (2026-12-22, 4 fails of 5): the right click on its start panel opens the
+  empty space's menu, so its delete item never comes. The click is inside the panel (logged), which is likely being
+  redrawn after the edit before it. To fix: the panel under the pointer at the press, not at the menu a frame on
 - end_game_cleanup is flaky (2026-12-12): one run in three "heap grew [15.9mb] in a game, over [8]mb" on 9b861e533 (before
   the node pins), and now and then "+8" entities left, all UI (5 texts, a text, a scrollview, a list: the metric lines
   list them)

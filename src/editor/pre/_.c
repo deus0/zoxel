@@ -5,6 +5,7 @@
 
 entity prefab_inspector;
 entity prefab_nodegraph_window;
+entity prefab_nodegraph_wave;
 entity prefab_hierarchy;
 entity prefab_files;
 entity prefab_button_hierarchy;
@@ -26,11 +27,24 @@ entity spawn_prefab_button_hierarchy(ecs* world, entity p) {
     return e;
 }
 
+// a sound node's wave: a button with no click of its own over what it plays
+entity spawn_prefab_nodegraph_wave(ecs* world) {
+    const entity e = spawn_prefab_button(world, prefab_element_frame);
+    zox_prefab_name("nodegraph_wave");
+    zox_remove(e, ClickMakeSound);
+    zox_add(e, NodegraphStepIcon);
+    zox_add(e, NodegraphPlay);
+    zox_setv(e, FrameCorner, 5);
+    zox_setv(e, OutlineThickness, 2);
+    return e;
+}
+
 void spawn_prefabs_editor(ecs* world) {
     prefab_hierarchy = spawn_prefab_hierarchy(world, prefab_window_textured);
     prefab_files = spawn_prefab_files(world, prefab_window_textured);
     prefab_inspector = spawn_prefab_inspector(world, prefab_window_textured);
     prefab_nodegraph_window = spawn_prefab_nodegraph_window(world, prefab_window_textured);
+    prefab_nodegraph_wave = spawn_prefab_nodegraph_wave(world);
     prefab_button_hierarchy = spawn_prefab_button_hierarchy(world, prefab_button);
     prefab_game_debug_label = spawn_prefab_game_debug_label(world, prefab_label2t);
 }

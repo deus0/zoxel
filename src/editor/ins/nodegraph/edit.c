@@ -142,7 +142,9 @@ byte nodegraph_wire(ecs* world, entity input, entity source) {
     const entity given_value = nodegraph_value_component(world, source);
     const char* expected = nodegraph_pin_info(world, input).type;
     const char* given = nodegraph_pin_info(world, source).type;
-    if (expected_value ? expected_value != given_value : expected && (!given || strcmp(expected, given))) {
+    // a sound node's input takes a number or a node's sound
+    const byte signal = zox_has(graph, SoundGraph) && (zox_has(source, PinSound) || zox_has(source, FloatValue));
+    if (!signal && (expected_value ? expected_value != given_value : expected && (!given || strcmp(expected, given)))) {
         return 0;
     }
     byte options;

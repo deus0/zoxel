@@ -46,6 +46,7 @@ All of the mixing is in ecs, multi threaded. SDL's audio thread only copies fini
   over 256 samples: a sound that starts in it is heard from its middle, which clicked.
 - A frame over 250ms runs it dry: the last sample fades to silence, the next ones fade in, from the sample after the last
   one played. `MixerStream.dry` counts it, logged as the mixer goes.
+- `SoundPaused` on a playing sound eases it to silence where it is. Removed, it goes on from there.
 - 64 sounds a mixer (`mixer_sounds_max`). Over it the ones closest to finishing make way.
 - The device's samples are memory of their own (`MixerStream`), held only under `mixer_lock`, for a copy or a pointer swap.
 
@@ -131,15 +132,19 @@ A base sound can be made by a node graph in place of its instrument's function. 
   `GenerateInstrumentGraph` in place of `GenerateInstrument`. `instrument_graph_system` runs it whole on a worker, under
   the same frame budget.
 - Each node makes a signal, a number a sample. An input holds one number, or is wired to a graph variable or to another
-  node's "sound" output, so one oscillator can bend another's phase. The last node's signal is the sound.
+  node's "sound" output, so one oscillator can bend another's phase. The last node's signal is the sound, an output node's.
 
 | Node | Its signal |
 |---|---|
 | `OscillatorNode` | a sine of "amplitude", at "harmonic" times the base's pitch, its "phase" in radians |
 | `SoundMixNode` | its a, b and c summed, times "amplitude" |
+| `SoundOutputNode` | its "sound", as it is: the graph's end |
 
 - The organ: three sines mixed, bending the phase of a fourth an octave up. Its "brightness" variable is how far they
   bend it (1, as `organ_sound` does).
+- In the editor each node shows its wave, a button that plays the sound as far as that node
+  ([graphs](../editor/graphs.md#sound-graphs)). The samples are a second at 220hz (`spawn_sound_preview`,
+  [src/sounds/sys/preview.c](../../src/sounds/sys/preview.c)). Examples are in `raw/graphs/sounds`.
 - `organ_sound` stays: without a realm (the main menu) it makes the notes, and the test compares with it.
 
 ## Synths
@@ -245,6 +250,7 @@ swing on some seeds, a few milliseconds of looseness. The same seed always compo
 | `sound_instruments` | every instrument generates, writes `tst/instruments/*.wav` |
 | `instrument_notes` | every note of the effects, hits and jingles from its instrument's base sound: the pitch and loudness of the old one |
 | `sound_graph_organ` | the organ's base sound by its graph is its function's, sample by sample, its notes too |
+| `sound_pause` | a tone paused and let go: silent, held at its sample, then the rest of it with no click |
 | `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants, writes `tst/voices.wav` |
 | `music_compose` | 20 seeds: form, key, chords, performance, writes `tst/song.wav` |
 | `music_theme` | 20 menu themes: the call in each, keys, modes, forms and answers vary, as loud as the realm's song, writes `tst/menu_theme.wav` |

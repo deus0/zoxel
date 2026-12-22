@@ -21,6 +21,9 @@ zox_tag(NodegraphValueField);   // a variable's value typed in, set on Enter (it
 zox_tag(NodegraphPropertyLink); // a field -> its component, a properties header -> its node
 zox_tag(NodegraphCollapsedLink);    // a window -> the nodes with their properties folded
 zox_tag(NodegraphStepIcon);     // a step drawn on its card
+zox_tag(NodegraphPlay);         // a sound node's wave, clicked it plays (ins/nodegraph/wave.c)
+zox_tag(NodegraphPlaySymbol);   // the play or pause over it
+zox_tag(NodegraphSoundLink);    // a window -> the sound it plays; that sound, a wave -> its node
 zox_tag(NodegraphCard);         // a node's panel
 zox_tag(NodegraphCapture);      // a window drawn once for a picture: no preview of its own
 zoxc_byte(NodegraphMenuKind);     // a menu item: 0 a variable, else a registered node kind (add_graph_node_kind) + 1, or an action
@@ -61,6 +64,9 @@ void zox_components_editor(ecs* world) {
     zoxd_nf_link(NodegraphPropertyLink);
     zoxd_nf_links(NodegraphCollapsedLink);
     zoxd_tag(NodegraphStepIcon);
+    zoxd_tag(NodegraphPlay);
+    zoxd_tag(NodegraphPlaySymbol);
+    zoxd_nf_link(NodegraphSoundLink);
     zoxd_tag(NodegraphCard);
     zoxd_tag(NodegraphCapture);
     zoxd_byte(NodegraphMenuKind);

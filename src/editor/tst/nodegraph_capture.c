@@ -1,7 +1,7 @@
 // The command-line viewer uses the editor module's isolated UI fixture and the normal graph window.
 static NodegraphToolRun capture_run;
 static entity capture_window, capture_icons[node_stack_max + 1];
-static int capture_count;
+static int capture_count, capture_icons_count;     // its steps, their icons and the result's (a sound's waves are its nodes')
 
 static byte capture_resolved_edit(ecs* world, entity graph, char* edit) {
     (void) world;
@@ -121,7 +121,8 @@ static byte nodegraph_capture_ready(ecs* world) {
             zox_tst_check(0, "the resolved graph has no executable chain");
             return 1;
         }
-        window_size_override = nodegraph_view_capture_size(world, run->graph, layout_only ? 0 : nodegraph_view_icon);
+        window_size_override = nodegraph_view_capture_size(world, run->graph,
+            layout_only ? 0 : nodegraph_preview_room(world, run->graph, 0));
         run->snapshots = 1;
         run->output[0] = 0;
         phase++;
@@ -131,7 +132,7 @@ static byte nodegraph_capture_ready(ecs* world) {
     if (!canvas) {
         return 0;
     }
-    const byte model = zox_has(run->graph, ModelGraph);
+    const byte model = zox_has(run->graph, ModelGraph), sound = zox_has(run->graph, SoundGraph);
     if (phase == 1) {
         zox_tst_mouse_end();
         const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
@@ -143,7 +144,8 @@ static byte nodegraph_capture_ready(ecs* world) {
             return 0;
         }
         zox_add(run->graph, GraphStack);
-        run->target = model ? model_tool_start(world, run) : texture_tool_start(world, run);
+        run->target = model ? model_tool_start(world, run) : sound ? spawn_sound_preview(world, run->graph, 0, run->seed) :
+            texture_tool_start(world, run);
         if (!run->target) {
             zox_tst_check(0, "graph generation could not start");
             return 1;
@@ -160,7 +162,8 @@ static byte nodegraph_capture_ready(ecs* world) {
             zox_tst_check(0, "generation did not produce all step snapshots");
             return 1;
         }
-        for (int i = 0; i <= count; i++) {
+        capture_icons_count = sound ? 0 : count + 1;
+        for (int i = 0; i < capture_icons_count; i++) {
             const entity source = i == count ? run->target : snapshots[i];
             const entity icon = model ? spawn_texture_from_vox(world, source,
                 byte2_single(octree_size(zox_getv(source, NodeDepth))), direction_front) :
@@ -172,8 +175,8 @@ static byte nodegraph_capture_ready(ecs* world) {
         phase++;
     } else if (phase == 3) {
         zox_tst_waiting = "baked content previews";
-        visible_icons = 0;
-        for (int i = 0; i <= capture_count; i++) {
+        visible_icons = sound ? capture_count : 0;
+        for (int i = 0; i < capture_icons_count; i++) {
             const TextureData* data = zox_get(capture_icons[i], TextureData);
             if (!data || !data->length || texture_generating(world, capture_icons[i])) {
                 return 0;

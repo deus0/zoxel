@@ -41,6 +41,16 @@ The menu keeps its size at any zoom, and opens upward when you click in the view
 
 ![the create menu](img/graph_menu.png) ![a variable's value typed in](img/graph_value.png)
 
+## Sound graphs
+
+Each node of a sound graph ([audio](../modules/audio.md#sound-graphs)) shows the sound as far as it: the whole second
+in white, its shape close up in yellow.
+
+- Point at a wave and a play symbol shows over it. Click it to play that node's sound, again to pause, again to go on.
+- One plays at a time: another node's wave clicked plays in its place.
+- An edit while one plays starts it again with the edit.
+- The create menu has oscillator, mix and output. A number's input takes a node's sound too.
+
 ## A new graph
 
 New > Graph makes an empty graph named `graph 1`, `graph 2`, ...: in zoxel a model graph with a `size` variable
@@ -59,5 +69,6 @@ The file is text: each entity under the graph (nodes, pins, variables, shapes) w
 plain data components as hex bytes, and links to the others ([nodes.md](../modules/nodes.md)). Prefabs are named
 without their spawn ids, so a file opens in any build. Components with hooks (arrays) aren't saved.
 
-Tests: `nodegraph_view`, `nodegraph_layout`, `nodegraph_edit`, `nodegraph_values`, `nodegraph_save`, `graph_files`.
+Tests: `nodegraph_view`, `nodegraph_layout`, `nodegraph_edit`, `nodegraph_values`, `nodegraph_sounds`, `nodegraph_save`,
+`graph_files`.
 A scripted playtest of it all with the mouse and keys, screenshots after each step: the tool `editor_playtest`.

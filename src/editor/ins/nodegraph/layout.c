@@ -49,6 +49,9 @@ static NodegraphViewLayout nodegraph_view_measure(ecs* world, NodegraphViewNode_
                 node->width = int_max(node->width, measure.caption + measure.value + 28);
             }
         }
+        if (find_node_pin(world, node->node, zox_id(NodeOutput), zox_id(PinSound)) || zox_has(node->node, SoundOutputNode)) {
+            node->width = int_max(node->width, nodegraph_wave_size.x + 28);     // its wave
+        }
         int pins = 0;
         for (int side = 0; side < 2; side++) {
             entity_array_d* children = zox_children_collect(world, node->node, side ? zox_id(NodeOutput) : zox_id(NodeInput));

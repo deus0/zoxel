@@ -10,10 +10,11 @@
 //    (add_graph_node_kind); new and moved nodes retain their authored NodegraphPlace
 //  - a model graph's preview (node_preview_spawn): run on a model of its own, each node's step an icon beneath it, the
 //    clicked node's bigger; its menu has its next seed and folds the icons away
+//  - a sound graph's: each node's wave, clicked it plays the sound as far as that node (wave.c)
 //  - a right click on a node or variable: delete it; a variable clicked: its value to type in under it (Enter sets it)
 //  - its menu saves the graph to res/graphs/<name>.graph (nodes/fun/save.c) and opens the saved one
 //  - its parts: collect (the graph's nodes in columns), value (pins and values as text), layout (places and sizes),
-//    edit (links and wires changed), elements (buttons, sockets and fields), fill (it all drawn), window (opened,
+//    edit (links and wires changed), elements (buttons, sockets and fields), wave (sounds), fill (it all drawn), window (opened,
 //    fitted and redrawn), preview (its run), click (what a click does), menu
 #define nodegraph_view_max 128
 #define nodegraph_view_wrap 8           // columns a band
@@ -22,6 +23,7 @@
 #define nodegraph_view_font 16
 #define nodegraph_view_icon 80
 #define nodegraph_result_icon 160
+#define nodegraph_wave_size ((int2) { 200, 96 })
 #define nodegraph_title_offset 24
 #define nodegraph_pin_font 13
 #define nodegraph_pin_step 28
@@ -46,6 +48,7 @@ static void button_event_nodegraph_properties(ecs* world, ClickEventData event);
 #include "layout.c"
 #include "edit.c"
 #include "elements.c"
+#include "wave.c"
 #include "fill.c"
 #include "preview.c"
 #include "window.c"
