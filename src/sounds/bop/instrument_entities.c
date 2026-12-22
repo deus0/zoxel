@@ -1,6 +1,6 @@
 // Spawns instrument entities (pre/instrument.c), each with its base sound to generate
 
-// its base sound, generated next (instrument_generate_system)
+// its base sound, generated next (instrument_generate_system, or by its graph: instrument_graph_system)
 entity spawn_instrument_sound(ecs* world, entity instrument, byte type) {
     const uint length = instrument_base_length(type);
     SoundData data = { length, soundpool_alloc(length) };
@@ -11,7 +11,14 @@ entity spawn_instrument_sound(ecs* world, entity instrument, byte type) {
     zox_instance(prefab_instrument_sound);
     zox_set(e, InstrumentType, { type });
     zox_set_ptr(e, SoundData, data);
-    zox_add(e, GenerateInstrument);
+    if (instruments[type].graph) {
+        const entity graph = *instruments[type].graph;
+        graph_stack(world, graph);  // compiled here, on the main thread: its runs on workers only read it
+        zox_set_link(world, e, NodeGraphLink, graph);
+        zox_add(e, GenerateInstrumentGraph);
+    } else {
+        zox_add(e, GenerateInstrument);
+    }
     zox_set_parent(world, e, instrument);
     return e;
 }

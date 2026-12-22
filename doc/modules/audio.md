@@ -84,6 +84,28 @@ generated sound → InstrumentLink → its instrument
   up to 4db louder than their old ones.
 - What it costs, before and after: [stats](../stats/sounds.md).
 
+### Sound graphs
+
+[src/sounds/ins/graph.c](../../src/sounds/ins/graph.c), [src/sounds/sys/graph.c](../../src/sounds/sys/graph.c)
+
+A base sound can be made by a node graph in place of its instrument's function. The organ is the first
+(`sound_graph_organ`). One graph is shared by every realm's organ and never written.
+
+- An instrument names its graph in its row (`.graph`). Its base sound links it (`NodeGraphLink`) and gets
+  `GenerateInstrumentGraph` in place of `GenerateInstrument`. `instrument_graph_system` runs it whole on a worker, under
+  the same frame budget.
+- Each node makes a signal, a number a sample. An input holds one number, or is wired to a graph variable or to another
+  node's "sound" output, so one oscillator can bend another's phase. The last node's signal is the sound.
+
+| Node | Its signal |
+|---|---|
+| `OscillatorNode` | a sine of "amplitude", at "harmonic" times the base's pitch, its "phase" in radians |
+| `SoundMixNode` | its a, b and c summed, times "amplitude" |
+
+- The organ: three sines mixed, bending the phase of a fourth an octave up. Its "brightness" variable is how far they
+  bend it (1, as `organ_sound` does).
+- `organ_sound` stays: without a realm (the main menu) it makes the notes, and the test compares with it.
+
 ## Synths
 
 [src/sounds/bop/synths.c](../../src/sounds/bop/synths.c)
@@ -184,6 +206,7 @@ swing on some seeds, a few milliseconds of looseness. The same seed always compo
 | `sound_balance` | every effect and voice over the realm's song, through a small speaker filter |
 | `sound_instruments` | every instrument generates, writes `tst/instruments/*.wav` |
 | `instrument_notes` | every note of the effects, hits and jingles from its instrument's base sound: the pitch and loudness of the old one |
+| `sound_graph_organ` | the organ's base sound by its graph is its function's, sample by sample, its notes too |
 | `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants, writes `tst/voices.wav` |
 | `music_compose` | 20 seeds: form, key, chords, performance, writes `tst/song.wav` |
 | `music_theme` | 20 menu themes: the call in each, keys, modes, forms and answers vary, as loud as the realm's song, writes `tst/menu_theme.wav` |

@@ -27,12 +27,13 @@ typedef struct {
     byte base_note;
     // how fast a struck one's ring dies (a second): resampled, it'd die faster the higher the note, put back
     float base_decay;
+    const entity* graph;    // optional, makes its base sound in place of its functions (ins/graph.c)
 } InstrumentData;
 
 const InstrumentData instruments[instrument_end] = {
     [instrument_piano] = { "piano", piano_sound, .steady = 1 },
     [instrument_piano_square] = { "piano_square", piano_square_sound, .steady = 1 },
-    [instrument_organ] = { "organ", organ_sound, .steady = 1 },
+    [instrument_organ] = { "organ", organ_sound, .steady = 1, .graph = &sound_graph_organ },
     [instrument_edm] = { "edm", edm_sound, .steady = 1 },
     [instrument_guitar] = { "guitar", guitar_sound, .steady = 1 },
     [instrument_flute] = { "flute", flute_sound, .base_seconds = 5 },

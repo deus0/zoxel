@@ -110,3 +110,10 @@ A frame is the notes starting in one 1/60s. A jingle spawns all its notes in one
 
 - Generated as the realm generates, about one a worker a frame (`zox_instrument_budget_ms`), so the slowest one holds
   one frame there.
+
+The organ's, release, by its function and by its graph (2026-12-22), the same samples:
+
+| | ms |
+|---|---|
+| `organ_sound` | 0.2 |
+| its graph (`sound_graph_organ`) | 0.2 |

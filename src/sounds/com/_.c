@@ -18,7 +18,16 @@ zox_tag(HitSoundVoiced);        // a body that grunts when hit (in its voice)
 zox_tag(Instruments);
 zox_tag(Instrument);
 zox_tag(GenerateInstrument);    // a base sound to generate (instrument_generate_system)
+zox_tag(GenerateInstrumentGraph);   // one its graph makes (NodeGraphLink: instrument_graph_system)
 zox_tag(InstrumentLink);        // a generated sound to its instrument, made from its base sound
+// sound graphs (ins/graph.c): each node makes a signal, out its "sound" output
+zox_tag(SoundGraph);
+zox_tag(OscillatorNode);        // a sine of "amplitude" at "harmonic" times the base's pitch, its "phase" in radians
+zox_tag(SoundMixNode);          // its a, b and c summed, times "amplitude"
+zox_tag(PinSound);
+zox_tag(PinHarmonic);
+zox_tag(PinAmplitude);
+zox_tag(PinPhase);
 #include "sound_data.c"
 #include "sound_data_ref.c"
 
@@ -47,7 +56,15 @@ void zox_components_sounds(ecs* world) {
     zoxd_tag(Instruments);
     zoxd_tag(Instrument);
     zoxd_tag_event(GenerateInstrument);
+    zoxd_tag_event(GenerateInstrumentGraph);
     zoxd_nf_link(InstrumentLink);
+    zoxd_tag(SoundGraph);
+    zoxd_tag(OscillatorNode);
+    zoxd_tag(SoundMixNode);
+    zoxd_tag(PinSound);
+    zoxd_tag(PinHarmonic);
+    zoxd_tag(PinAmplitude);
+    zoxd_tag(PinPhase);
     zoxd_float(SoundFrequency);
     zoxd_float(SoundVolume);
     zoxd_int(SoundFrequencyIndex);

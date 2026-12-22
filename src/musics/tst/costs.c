@@ -120,6 +120,15 @@ static inline void zox_tst_costs(ecs* world, entity holder, const char* prefix, 
             slowest = fmax(slowest, ms);
             samples_total += length;
         }
+        // the organ's, by its function and by its graph
+        const uint length = instrument_base_length(instrument_organ);
+        const float frequency = instrument_base_frequency(instrument_organ);
+        double t = get_time_ms();
+        instrument_base_samples(instrument_organ, samples, length);
+        zox_tst_perf("base_organ_function", get_time_ms() - t, "ms");
+        t = get_time_ms();
+        sound_graph_samples(world, sound_graph_organ, frequency, samples, length);
+        zox_tst_perf("base_organ_graph", get_time_ms() - t, "ms");
         zox_tst_perf("base_sounds_slowest", slowest, "ms");
         zox_tst_perf("base_sounds_total", total, "ms");
         zox_tst_perf("base_sounds_memory", samples_total * sizeof(float) / (1024.0 * 1024.0), "mb");
