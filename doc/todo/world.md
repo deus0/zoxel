@@ -17,6 +17,27 @@ Terrain, generation, towns, blocks, textures, models: features to do, by module.
 - A seed per chunk, so npcs spawn the same every time a chunk loads: seeded from the chunk's place already (npcs/sys/spawn.c), a test of it left
 - Stream a region only at a new game's start, just enough to place the first town and spawn the player
 
+## Land by its levels
+The land made by causes, a level at a time (2026-12-23, [terrain_shapes.md](../plans/terrain_shapes.md)). In order, each lands
+alone. Its prototype is on the `terrain-shapes` branch.
+1. [ ] continents, a module of their own (src/continents): 32 x 32 regions each, over the regions
+	- [x] the entity, found by its position (ContinentLinks), on the stream queue just before the regions that need it
+	- [ ] plates: a few seeded points a continent, land or sea, each with a drift
+	- [ ] its maps from them, a cell a region: base height, coast, uplift
+	- [ ] regions and tunks read those for the land's height: oceans, plains and high land (every seed's world changes)
+	- [ ] the maps tool draws continents
+2. [ ] climate on the continent, biomes read it: colder with height and away from the warm side, dry behind ranges
+3. [ ] rivers: basins on the continent, branches in the region, agreed where they cross a region's edge; road bridges
+4. [ ] ranges where plates close, ridges where they slide
+5. [ ] rocks and land rules in the realm's data: cliffs, bare rock, soil, gorges by cause
+6. [ ] hollows and arches by rock and rivers
+7. [ ] lakes in dips, dunes, sea cliffs, cones
+8. [ ] taller land, and a far layer drawn from the continents' and regions' maps
+- [ ] territories on the continent, a race each (catmen, orcs and more, in the realm's data): a new game starts in a town of
+  one, the seed picks which (2026-12-23). After step 1's land, its data and rules to settle first; races is an empty
+  module now, and the town is picked among the regions loaded round the middle (controllers3/game/town_placer.c)
+- [ ] a single column stands as a spike now and then where it alone reaches the next ledge
+
 ## Generation, Biomes and Regions
 - Population: more info per tunk (who lives there, how many), a level per region (like Trove), regions harder the
   further from the origin (the world's scale to decide)

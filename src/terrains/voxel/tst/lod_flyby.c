@@ -293,7 +293,7 @@ byte zox_tst_lod_flyby_ready(ecs* world) {
         zox_tst_flyby_camera = spawn_viewport_camera(world, main_app, float3_zero, quaternion_identity, 70, viewport_grid_cell(0, 1, 1));
         prefab_add_streamer(world, zox_tst_flyby_camera);
         zox_set_link(world, zox_tst_flyby_camera, StreamLink, terrain);
-        zox_setv(zox_tst_flyby_camera, StreamerLevel, 1);
+        zox_setv(zox_tst_flyby_camera, StreamerLevel, stream_level_tunk);
         zox_tst_flyby_streamer = zox_tst_flyby_camera;
         // its background magenta, a colour no land is: a hole shows it
         zox_setv(zox_tst_flyby_camera, Color, ((color) { zox_tst_flyby_magenta[0], zox_tst_flyby_magenta[1], zox_tst_flyby_magenta[2], 255 }));

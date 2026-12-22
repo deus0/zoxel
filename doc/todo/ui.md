@@ -28,6 +28,13 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 - A generated mouse cursor texture (an arrow)
 - Windows: a maximize button on the map's header, a resize grabber at the corner
 
+## Widgets
+One refactor in steps, each lands alone (2026-12-23):
+1. [ ] one bar for 2D and 3D (elements3 spawn_bar3 and the 2D ui bar are two)
+2. [ ] elements2 becomes ui/widgets, with the 3D label, popup and bar in it
+3. [ ] the rest of elements3 (its canvas, mesh and ray) becomes ui/canvas3
+4. [ ] the 2D canvas, in ui's own folders now, becomes ui/canvas2 beside it
+
 ## Map
 - Markers on the map and minimap (players, npcs by kind and quest givers' ! and ? are in: maps/ins/npc_marker.c):
 	- outlines so they're seen (queued: map-markers-outlines)
@@ -36,6 +43,8 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 - Only changed pieces update, not the whole map; the map texture apart (spawned with the map, a tunk's child,
   disabled while its ui is closed, updated as its chunks change)
 - Zoom: + and - buttons on the header, and the scroll wheel (MapZoom exists)
+- Zoomed out to the whole continent: its land and sea from the continent's own maps (LandMap, a cell a region), as only
+  the tunks round you are loaded; its territories and towns over it once it has them (2026-12-23)
 - Fog of war: chunks the player explored; a region's explored share, and its name
 - Opening the map fades it in from the player, a piece at a time
 - Town names over towns

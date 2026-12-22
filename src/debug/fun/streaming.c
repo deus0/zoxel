@@ -27,7 +27,7 @@ void zox_dbg_spawn_streamer(ecs* world, ClickEventData data) {
         terrain,
         position);
     zox_set_unique_name(e, "dbg_tst_streamer");
-    zox_setv(e, StreamerLevel, 1);
+    zox_setv(e, StreamerLevel, stream_level_tunk);
     streamer_restream(world, e);
     dbg_tst_streamer = e;
 }

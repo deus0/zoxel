@@ -2,7 +2,7 @@
 
 #define terrain_streamers_max 16
 
-// the chunk columns of a terrain's streamers at a level or over (StreamerLevel: 0 loads regions, 1+ land too)
+// the chunk columns of a terrain's streamers at a level or over (a StreamerLevel, streaming/com/queue.c)
 static inline byte terrain_stream_points(ecs* world, query* query, entity terrain, byte level_least, int2* points) {
     byte count = 0;
     zox_sys_query_begin();
@@ -84,11 +84,13 @@ void terrain_stream_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(TunkLinks);
     zox_sys_in(RegionLinks);
+    zox_sys_in(ContinentLinks);
     zox_sys_out(TerrainSpawnQueue);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TunkLinks, tunks);
         zox_sys_i(RegionLinks, regions);
+        zox_sys_i(ContinentLinks, continents);
         zox_sys_o(TerrainSpawnQueue, queue);
         int2 points[terrain_streamers_max], region_points[terrain_streamers_max];
         const byte points_count = terrain_stream_points(world, query, e, stream_level_tunk, points);
@@ -118,7 +120,8 @@ void terrain_stream_system(iter* it) {
                         queued_departures = 1;
                     }
                     if (!queued_regions) {
-                        stream_queue_regions(world, regions->value, queue, region_points, region_points_count);
+                        stream_queue_areas(world, continents->value, queue, stream_level_continent, region_points, region_points_count);
+                        stream_queue_areas(world, regions->value, queue, stream_level_region, region_points, region_points_count);
                         queued_regions = 1;
                     }
                     swept->value = stream_position->value;
@@ -270,6 +273,7 @@ void terrain_stream_queue_system(iter* it) {
     zox_sys_in(BlockScale);
     zox_sys_in(NodeDepth);
     zox_sys_out(TerrainSpawnQueue);
+    zox_sys_out(ContinentLinks);
     zox_sys_out(RegionLinks);
     zox_sys_out(TunkLinks);
     zox_sys_out(ChunkLinks);
@@ -279,6 +283,7 @@ void terrain_stream_queue_system(iter* it) {
         zox_sys_i(BlockScale, block_scale);
         zox_sys_i(NodeDepth, depth);
         zox_sys_o(TerrainSpawnQueue, queue);
+        zox_sys_o(ContinentLinks, continents);
         zox_sys_o(RegionLinks, regions);
         zox_sys_o(TunkLinks, tunks);
         zox_sys_o(ChunkLinks, chunks);
@@ -302,8 +307,20 @@ void terrain_stream_queue_system(iter* it) {
 
             // TerrainSpawnUpdate update = remove_TerrainSpawnQueue(queue);
             TerrainSpawnUpdate update = remove_next_TerrainSpawnQueue(queue, zox_current_time, stream_update_aging);
+            if (update.level == stream_level_region && stream_area_gone(update.distance)) {
+                stream_area_unload(world, regions->value, tunks->value, region_dividor, update.position);
+                continue;
+            }
+            if (update.level == stream_level_continent && stream_area_gone(update.distance)) {
+                stream_area_unload(world, continents->value, regions->value, continent_dividor, update.position);
+                continue;
+            }
+            if (update.level == stream_level_continent) {
+                stream_continent(world, e, continents, seed->value, update.position, update.lod);
+                continue;
+            }
             if (update.level == stream_level_region) {
-                stream_region(world, e, regions, seed->value, depth->value, update.position, update.lod);
+                stream_region(world, e, regions, continents, seed->value, depth->value, update.position, update.lod);
                 continue;
             }
 
@@ -339,11 +356,11 @@ void terrain_stream_queue_system(iter* it) {
                 continue;
             }
             // if spawn
-            // its region came before it (stream_region_distance), unless the queue was cleared between (town_placer.c)
+            // its region came before it (stream_area_distance), unless the queue was cleared between (town_placer.c)
             const int2 region_position = tunk_position_to_region_position(update.position);
             entity region = int2_hashmap_get(regions->value, region_position);
             if (!zox_valid(region)) {
-                region = stream_region(world, e, regions, seed->value, depth->value, region_position, 0);
+                region = stream_region(world, e, regions, continents, seed->value, depth->value, region_position, 0);
             }
             byte new_depth = camera_distance_to_terrain_render_depth(new_distance);
             const entity tunk = spawn_tunk(

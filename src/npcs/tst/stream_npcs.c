@@ -311,7 +311,7 @@ byte zox_tst_stream_npcs_ready(ecs* world) {
     if (!zox_tst_stream_streamer) {
         zox_tst_stream_streamer = spawn_streamer(world, prefab_streamer, terrain,
             (float3) { chunk_length * 0.5f, chunk_length, chunk_length * 0.5f });
-        zox_setv(zox_tst_stream_streamer, StreamerLevel, 1);
+        zox_setv(zox_tst_stream_streamer, StreamerLevel, stream_level_tunk);
         return 0;
     }
     zox_tst_waiting = "the streamer's npcs to spawn or despawn and their unlink callbacks to finish";

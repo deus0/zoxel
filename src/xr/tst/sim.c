@@ -78,7 +78,7 @@ byte zox_tst_xr_sim_eyes_ready(ecs* world) {
         zox_tst_lids_make_void(world, xr_camera);   // the orientation check assumes grey sky, not coloured skybox pixels
         prefab_add_streamer(world, xr_camera);
         zox_set_link(world, xr_camera, StreamLink, terrain);
-        zox_setv(xr_camera, StreamerLevel, 1);
+        zox_setv(xr_camera, StreamerLevel, stream_level_tunk);
     }
     if (zox_get(terrain, TerrainSpawnQueue)->count || zox_tst_chunks_busy(world, terrain)) {
         zox_tst_waiting = "the test terrain to stream and settle";

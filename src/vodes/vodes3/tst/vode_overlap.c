@@ -140,7 +140,7 @@ byte zox_tst_vode_overlap_ready(ecs* world) {
             viewport_grid_cell(0, 1, 1));
         prefab_add_streamer(world, zox_tst_overlap_camera);
         zox_set_link(world, zox_tst_overlap_camera, StreamLink, terrain);
-        zox_setv(zox_tst_overlap_camera, StreamerLevel, 1);
+        zox_setv(zox_tst_overlap_camera, StreamerLevel, stream_level_tunk);
         return 0;
     }
     zox_tst_overlap_count_copies(world);

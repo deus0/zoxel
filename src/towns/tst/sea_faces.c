@@ -133,7 +133,7 @@ byte zox_tst_sea_faces_ready(ecs* world) {
             viewport_grid_cell(0, 1, 1));
         prefab_add_streamer(world, zox_tst_seaf_camera);
         zox_set_link(world, zox_tst_seaf_camera, StreamLink, terrain);
-        zox_setv(zox_tst_seaf_camera, StreamerLevel, 1);
+        zox_setv(zox_tst_seaf_camera, StreamerLevel, stream_level_tunk);
     }
     zox_tst_progress(zox_tst_seaf_step * 1000 + (int) (zox_current_time - zox_tst_seaf_begin));
     zox_tst_waiting = "the land round the camera streamed in and settled";

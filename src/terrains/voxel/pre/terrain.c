@@ -11,6 +11,7 @@ entity spawn_prefab_terrain(ecs *world, entity prefab) {
     // Should we add transform late?
     // Links
     zox_add(e, RegionLinks);
+    zox_add(e, ContinentLinks);
     zox_add(e, TunkLinks);
     zox_setv(e, WaterFlows, 0);
     // Stream Event

@@ -58,7 +58,7 @@ byte zox_tst_stream_unload_ready(ecs* world) {
     zox_tst_unload_frames++;
     if (zox_tst_unload_stage == 0) {
         zox_tst_unload_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { chunk * 0.5f, chunk, chunk * 0.5f });
-        zox_setv(zox_tst_unload_streamer, StreamerLevel, 1);
+        zox_setv(zox_tst_unload_streamer, StreamerLevel, stream_level_tunk);
         zox_tst_unload_stage = 1;
         return 0;
     }
@@ -177,7 +177,7 @@ byte zox_tst_terrain_delete_ready(ecs* world) {
             return 0;
         }
         const entity streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { 0.5f, 0.5f, 0.5f });
-        zox_setv(streamer, StreamerLevel, 1);
+        zox_setv(streamer, StreamerLevel, stream_level_tunk);
         zox_tst_tdelete_rounds++;
         zox_tst_tdelete_realm = zox_tst_world_realm;
         zox_tst_tdelete_terrain = terrain;

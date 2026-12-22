@@ -88,7 +88,7 @@ void player_state_game_begin(
     // a continued game: its journal loads at the save phase (game/character_journal.c), the camera moves to it then
     if (has_save_game_file(path->value, get_player_journal_file(player, name, sizeof(name)))) {
         zox_add(player, CharacterJournalLoad);
-        zox_setv(camera, StreamerLevel, 1);     // NOTE: Loads Regions only
+        zox_setv(camera, StreamerLevel, stream_level_tunk);
         zox_add(terrain, Loading);
         return;
     }
@@ -103,7 +103,7 @@ void player_state_game_begin(
         spawn_rotation = quaternion_identity;
         zox_setv(player, PlayerStateTarget, zox_player_state_new);   // in its Dirty observer: applied next frame
         // Regions / Towns only
-        zox_set(camera, StreamerLevel, { 0 });
+        zox_setv(camera, StreamerLevel, stream_level_region);
     } else {
         // an older realm's player.dat: its character spawns there, then binds a journal (migrated)
         load_character_player(
@@ -113,8 +113,7 @@ void player_state_game_begin(
             &position,
             &spawn_euler,
             &spawn_rotation);
-        // NOTE: Loads Regions only
-        zox_setv(camera, StreamerLevel, 1);
+        zox_setv(camera, StreamerLevel, stream_level_tunk);
     }
     // Flag terrain as loading
     zox_add(terrain, Loading);

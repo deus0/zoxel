@@ -11,7 +11,7 @@ edits to blocks once it's near.
 One simulation, its detail by distance: `SimulationLod`, 0 full, a step up half the detail. Built (2026-12-22):
 
 - tunks: the land's maps made by it
-- regions: 0 the player's and those next to it, one coarser each time the distance doubles (terrains/voxel/sys/region_stream.c)
+- regions: 0 the player's and those next to it, one coarser each time the distance doubles (terrains/voxel/sys/area_stream.c)
 
 The realm has the time (its `ClockTime`), regions have none of their own: what simulates a region runs by the realm's, less
 often the coarser its lod. Nothing does yet.

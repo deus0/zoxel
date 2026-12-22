@@ -112,7 +112,7 @@ static byte block_break_ready(ecs* world) {
     if (!terrain) return 0;
     if (!break_streamer) {
         break_streamer = spawn_streamer(world, prefab_streamer, terrain, float3_zero);
-        zox_setv(break_streamer, StreamerLevel, 1);
+        zox_setv(break_streamer, StreamerLevel, stream_level_tunk);
         return 0;
     }
     const byte depth = zox_getv(terrain, NodeDepth);

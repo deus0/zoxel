@@ -134,7 +134,7 @@ byte zox_tst_tables_stream_ready(ecs* world) {
         render_distance_y = 1;
         zox_tst_tables_streamer = spawn_streamer(world, prefab_streamer, terrain,
             (float3) { chunk * 0.5f, chunk, chunk * 0.5f });
-        zox_setv(zox_tst_tables_streamer, StreamerLevel, 1);
+        zox_setv(zox_tst_tables_streamer, StreamerLevel, stream_level_tunk);
         zox_tst_perf_step = 0;
         zox_tst_perf_step_time = 0;
         zox_tst_perf_settled_frames = 0;

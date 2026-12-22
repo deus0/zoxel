@@ -27,7 +27,7 @@ byte zox_tst_npc_wander_ready(ecs* world) {
     if (!zox_valid(zox_tst_nw_streamer)) {
         const float chunk = octree_size(zox_getv(terrain, NodeDepth)) * zox_getv(terrain, BlockScale);
         zox_tst_nw_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { chunk * 0.5f, chunk, chunk * 0.5f });
-        zox_setv(zox_tst_nw_streamer, StreamerLevel, 1);
+        zox_setv(zox_tst_nw_streamer, StreamerLevel, stream_level_tunk);
         return 0;
     }
     const entity realm = zox_get_parent(world, terrain);

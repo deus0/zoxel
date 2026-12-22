@@ -171,7 +171,7 @@ void maps_dump_system(iter* it) {
         const float middle = maps_dump_region_blocks(world, terrain) * 0.5f * scale;
         const float chunk = octree_size(zox_getv(terrain, NodeDepth)) * scale;
         const entity streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { middle, chunk, middle });
-        zox_setv(streamer, StreamerLevel, !maps_regions);     // 0 loads regions only
+        zox_setv(streamer, StreamerLevel, maps_regions ? stream_level_region : stream_level_tunk);
         if (maps_regions) {
             return;
         }

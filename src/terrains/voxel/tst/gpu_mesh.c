@@ -216,7 +216,7 @@ byte zox_tst_meshing_view_ready(ecs* world) {
                     viewport_grid_cell(i, 2, 1));
                 prefab_add_streamer(world, camera);
                 zox_set_link(world, camera, StreamLink, terrain);
-                zox_setv(camera, StreamerLevel, 1);
+                zox_setv(camera, StreamerLevel, stream_level_tunk);
                 zox_setv(camera, Color, ((color) { 96, 120, 160, 255 }));
                 continue;
             }
@@ -226,7 +226,7 @@ byte zox_tst_meshing_view_ready(ecs* world) {
             const entity camera = spawn_viewport_camera(world, main_app, eye, camera_look_at(eye, target), 60, viewport_grid_cell(i, 2, 2));
             prefab_add_streamer(world, camera);
             zox_set_link(world, camera, StreamLink, terrain);
-            zox_setv(camera, StreamerLevel, 1);
+            zox_setv(camera, StreamerLevel, stream_level_tunk);
             zox_setv(camera, Color, ((color) { 96, 120, 160, 255 }));
         }
         zox_tst_views_only(world);

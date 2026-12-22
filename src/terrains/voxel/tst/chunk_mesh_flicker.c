@@ -760,7 +760,7 @@ byte zox_tst_chunk_mesh_flicker_ready(ecs* world) {
     const float chunk = octree_size(zox_getv(terrain, NodeDepth)) * zox_getv(terrain, BlockScale);
     if (zox_tst_cmf_stage == 0) {
         zox_tst_cmf_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { chunk * 0.5f, chunk, chunk * 0.5f });
-        zox_setv(zox_tst_cmf_streamer, StreamerLevel, 1);
+        zox_setv(zox_tst_cmf_streamer, StreamerLevel, stream_level_tunk);
         zox_tst_cmf_stage = 1;
         return 0;
     }

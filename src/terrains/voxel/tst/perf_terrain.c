@@ -84,7 +84,7 @@ byte zox_tst_perf_terrain_ready(ecs* world) {
             render_distance_y = 1;
         }
         zox_tst_perf_terrain_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { chunk * 0.5f, chunk, chunk * 0.5f });
-        zox_setv(zox_tst_perf_terrain_streamer, StreamerLevel, 1);
+        zox_setv(zox_tst_perf_terrain_streamer, StreamerLevel, stream_level_tunk);
         zox_tst_perf_terrain_camera(world, terrain);
         zox_tst_frames_begin(&zox_tst_perf_terrain_frames);
         zox_tst_perf_terrain_time = now;

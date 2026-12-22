@@ -46,7 +46,7 @@ byte zox_tst_two_streamers_ready(ecs* world) {
     if (zox_tst_streamers_stage == 0) {
         for (byte i = 0; i < 2; i++) {
             zox_tst_streamers[i] = spawn_streamer(world, prefab_streamer, terrain, (float3) { i * 20 * chunk, chunk, 0 });
-            zox_setv(zox_tst_streamers[i], StreamerLevel, 1);
+            zox_setv(zox_tst_streamers[i], StreamerLevel, stream_level_tunk);
         }
         zox_tst_streamers_stage = 1;
         zox_tst_streamers_time = zox_current_time;
@@ -167,7 +167,7 @@ byte zox_tst_coop_streamers_ready(ecs* world) {
         for (byte i = 0; i < zox_tst_coop_streamers_count; i++) {
             zox_tst_coop_streamers[i] = spawn_streamer(world, prefab_streamer, terrain,
                 (float3) { (i * zox_tst_coop_streamers_apart + 0.5f) * chunk, chunk, 0.5f * chunk });
-            zox_setv(zox_tst_coop_streamers[i], StreamerLevel, 1);
+            zox_setv(zox_tst_coop_streamers[i], StreamerLevel, stream_level_tunk);
         }
         zox_tst_coop_stage = 1;
         zox_tst_coop_time = zox_current_time;
@@ -264,7 +264,7 @@ byte zox_tst_no_lods_ready(ecs* world) {
         terrain_lod_near = 1;
         terrain_lod_far = 4;
         zox_tst_no_lods_streamer = spawn_streamer(world, prefab_streamer, terrain, float3_zero);
-        zox_setv(zox_tst_no_lods_streamer, StreamerLevel, 1);
+        zox_setv(zox_tst_no_lods_streamer, StreamerLevel, stream_level_tunk);
         streamer_restream(world, zox_tst_no_lods_streamer);
         zox_tst_no_lods_position = (int2) { terrain_lod_far, 0 };
         zox_tst_no_lods_stage = 1;
@@ -339,6 +339,8 @@ void zox_tsts_streamers(ecs* world) {
     zox_tst_set_setup("region_lods", NULL, 1);
     zox_tst_add("region_stream", zox_tst_region_stream_ready, zox_tst_region_stream_check, 60);
     zox_tst_set_setup("region_stream", NULL, 1);
+    zox_tst_add("region_unload", zox_tst_region_unload_ready, NULL, 60);
+    zox_tst_set_setup("region_unload", NULL, 1);
     zox_tst_add("no_lods", zox_tst_no_lods_ready, zox_tst_no_lods_check, 90);
     zox_tst_set_setup("no_lods", NULL, 1);
 }

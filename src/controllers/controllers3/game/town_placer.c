@@ -88,7 +88,7 @@ void player_town_finder_system(iter* it) {
             zox_add(e, Dirty);
             zox_setv(camera, Position3D, at);
             streamer_restream(world, camera);
-            zox_setv(camera, StreamerLevel, 1);
+            zox_setv(camera, StreamerLevel, stream_level_tunk);
             TerrainSpawnQueue* joined_queue = zox_getm(terrain, TerrainSpawnQueue);
             clear_TerrainSpawnQueue(joined_queue);
             continue;
@@ -179,7 +179,7 @@ void player_town_finder_system(iter* it) {
         zox_add(e, Dirty);
         zox_setv(camera, Position3D, spawn_position);
         streamer_restream(world, camera);
-        zox_setv(camera, StreamerLevel, 1);
+        zox_setv(camera, StreamerLevel, stream_level_tunk);
         // Clear spawn queue (the other players' streamers queue theirs again, their land went missing)
         TerrainSpawnQueue* queue = zox_getm(terrain, TerrainSpawnQueue);
         clear_TerrainSpawnQueue(queue);

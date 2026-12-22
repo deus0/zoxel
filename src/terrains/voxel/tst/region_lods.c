@@ -1,6 +1,6 @@
-// tst: region_lods, regions simulated coarser the further their closest streamer is (sys/region_stream.c)
+// tst: region_lods, regions simulated coarser the further their closest streamer is (sys/area_stream.c)
 //  - world_only's terrain, a streamer in region 0, 0: every region the stream spawned is at 0 (its own, those next to it)
-//  - it goes 4 regions along x, then the regions by it are at 0, those 2 and 3 away at 1, 4 and 5 away at 2
+//  - it goes 4 regions along x (region_far 3 keeps them), then the regions by it are at 0, those 2 and 3 away at 1, 4 and 5 away at 2
 //  - each one's climate maps (biomes/sys/climate_maps.c) are at its lod's detail, each cell the land's own climate there
 //  - run: bash bsh/tst.sh region_lods
 #define zox_tst_region_lods_moved 4
@@ -42,7 +42,7 @@ byte zox_tst_region_lods_ready(ecs* world) {
     const float region = region_dividor * octree_size(zox_getv(terrain, NodeDepth)) * zox_getv(terrain, BlockScale);
     if (!zox_tst_region_lods_streamer) {
         zox_tst_region_lods_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { region / 2, 0, region / 2 });
-        zox_setv(zox_tst_region_lods_streamer, StreamerLevel, 1);
+        zox_setv(zox_tst_region_lods_streamer, StreamerLevel, stream_level_tunk);
         return 0;
     }
     const RegionLinks* regions = zox_get(terrain, RegionLinks);
@@ -62,12 +62,14 @@ byte zox_tst_region_lods_ready(ecs* world) {
         zox_tst_region_lods_first += zox_valid(e);
         zox_tst_region_lods_first_off += zox_valid(e) && zox_getv(e, SimulationLod) != 0;
     }
+    region_far = 3;     // keeps the ones left behind, too far for its tunks
     zox_setv(zox_tst_region_lods_streamer, Position3D, ((float3) { region * (zox_tst_region_lods_moved + 0.5f), 0, region / 2 }));
     zox_tst_region_lods_stage = 1;
     return 0;
 }
 
 void zox_tst_region_lods_check(ecs* world) {
+    region_far = 0;
     const entity terrain = zox_tst_world_terrain;
     zox_tst_check(zox_tst_region_lods_first == 9 && !zox_tst_region_lods_first_off,
         "[%i] of the 9 regions round the streamer spawned, [%i] not at 0", zox_tst_region_lods_first, zox_tst_region_lods_first_off);
@@ -75,7 +77,7 @@ void zox_tst_region_lods_check(ecs* world) {
     if (!zox_valid(terrain) || !zox_tst_region_lods_stage) {
         return;
     }
-    const int lods[7] = { 2, 2, 1, -1, 0, 0, 0 };    // regions x -1 to 5, 2 never streamed (-1: missing)
+    const int lods[7] = { 2, 2, 1, 1, 0, 0, 0 };    // regions x -1 to 5
     for (int i = 0; i < 7; i++) {
         const int lod = zox_tst_region_lod(world, terrain, i - 1);
         zox_tst_check(lod == lods[i], "region [%i 0] is at lod [%i], not [%i]", i - 1, lod, lods[i]);
@@ -85,8 +87,9 @@ void zox_tst_region_lods_check(ecs* world) {
     }
 }
 
-// tst: region_stream, regions loaded out to region_far (sys/region_stream.c) by a streamer that loads no land
-//  - StreamerLevel 0 and region_far 3: every region within 3 of its own is there, 49, none past them, no tunks
+// tst: region_stream, regions loaded out to region_far (sys/area_stream.c) by a streamer that loads no land
+//  - its StreamerLevel regions, region_far 3: every region within 3 of its own is there, 49, none past them, no tunks
+//  - the continents they and the regions next to them are in are there, each region linked to its own
 //  - it goes a region along x: the 7 new ones come, with the lods of where it is now
 //  - run: bash bsh/tst.sh region_stream
 #define zox_tst_region_stream_far 3
@@ -141,6 +144,20 @@ void zox_tst_region_stream_check(ecs* world) {
     if (!zox_valid(terrain) || !zox_tst_region_stream_stage) {
         return;
     }
+    // the continents of those and of the regions next to them, each region on its own
+    const ContinentLinks* continents = zox_get(terrain, ContinentLinks);
+    int came = 0, past = 0, off = 0;
+    for (int x = -2; x <= 1; x++) for (int y = -2; y <= 1; y++) {
+        const byte there = zox_valid(int2_hashmap_get(continents->value, (int2) { x, y }));
+        came += there && x >= -1 && x <= 0 && y >= -1 && y <= 0;
+        past += there && (x < -1 || x > 0 || y < -1 || y > 0);
+    }
+    zox_tst_check(came == 4 && !past, "[%i] of the 4 continents round 0 came, [%i] past them", came, past);
+    for (int x = -1; x <= 0; x++) for (int y = -1; y <= 0; y++) {
+        const entity region = int2_hashmap_get(zox_get(terrain, RegionLinks)->value, (int2) { x, y });
+        off += !zox_valid(region) || zox_get_link(world, region, ContinentLink) != int2_hashmap_get(continents->value, (int2) { x, y });
+    }
+    zox_tst_check(!off, "[%i] of the 4 regions round 0 are on another continent", off);
     const int lods[5] = { 2, 1, 1, 0, 0 };    // regions x -3 to 1, the streamer in 1
     for (int i = 0; i < 5; i++) {
         const int lod = zox_tst_region_lod(world, terrain, i - 3);
@@ -151,4 +168,55 @@ void zox_tst_region_stream_check(ecs* world) {
         tunks += int2_hashmap_has(zox_get(terrain, TunkLinks)->value, (int2) { x, region_dividor / 2 });
     }
     zox_tst_check(!tunks, "[%i] tunks came with them", tunks);
+}
+
+// tst: region_unload, regions left behind are deleted, and their continent once none of its regions is left
+//  - a streamer that loads no land waits at region 0, then 40 along x (another continent), then one more: a continent
+//    still with regions as it was left goes at the next move
+//  - run: bash bsh/tst.sh region_unload
+static entity zox_tst_region_unload_streamer = 0;
+static byte zox_tst_region_unload_stage = 0;
+
+// the areas there from x low to high, y -2 to 1
+static int zox_tst_region_unload_count(ecs* world, const int2_hashmap* areas, int low, int high) {
+    int count = 0;
+    for (int y = -2; y <= 1; y++) for (int x = low; x <= high; x++) {
+        count += zox_valid(int2_hashmap_get(areas, (int2) { x, y }));
+    }
+    return count;
+}
+
+byte zox_tst_region_unload_ready(ecs* world) {
+    const entity terrain = zox_tst_world_ready(world);
+    if (!terrain) {
+        return 0;
+    }
+    const float region = region_dividor * octree_size(zox_getv(terrain, NodeDepth)) * zox_getv(terrain, BlockScale);
+    const int middles[] = { 0, 40, 41 };
+    const int middle = middles[zox_tst_region_unload_stage];
+    if (!zox_tst_region_unload_streamer) {
+        zox_tst_region_unload_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { region / 2, 0, region / 2 });
+        return 0;
+    }
+    zox_tst_waiting = "the regions round the streamer";
+    const int2_hashmap* regions = zox_get(terrain, RegionLinks)->value;
+    const int count = zox_tst_region_unload_count(world, regions, middle - 1, middle + 1);
+    zox_tst_progress(count + zox_tst_region_unload_stage * 100);
+    if (count < 9 || zox_get(terrain, TerrainSpawnQueue)->count) {
+        return 0;
+    }
+    const int2_hashmap* continents = zox_get(terrain, ContinentLinks)->value;
+    if (zox_tst_region_unload_stage == 0) {
+        zox_tst_check(zox_tst_region_unload_count(world, continents, -1, 0) == 4, "the 4 continents round 0 didn't come");
+    } else if (zox_tst_region_unload_stage == 2) {
+        const int left = zox_tst_region_unload_count(world, regions, -2, 2);
+        const int left_continents = zox_tst_region_unload_count(world, continents, -1, 0);
+        zox_tst_check(!left, "[%i] regions stayed 40 behind", left);
+        zox_tst_check(!left_continents, "[%i] continents stayed with no regions", left_continents);
+        zox_tst_check(zox_tst_region_unload_count(world, continents, 1, 1) == 2, "the continents it's on aren't there");
+        return 1;
+    }
+    zox_tst_region_unload_stage++;
+    zox_setv(zox_tst_region_unload_streamer, Position3D, ((float3) { region * (middles[zox_tst_region_unload_stage] + 0.5f), 0, region / 2 }));
+    return 0;
 }

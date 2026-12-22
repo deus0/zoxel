@@ -57,7 +57,7 @@ byte zox_tst_stream_seams_world_ready(ecs* world) {
     zox_tst_seamsw_frames++;
     if (zox_tst_seamsw_stage == 0) {
         zox_tst_seamsw_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { chunk * 0.5f, chunk, chunk * 0.5f });
-        zox_setv(zox_tst_seamsw_streamer, StreamerLevel, 1);
+        zox_setv(zox_tst_seamsw_streamer, StreamerLevel, stream_level_tunk);
         zox_tst_seamsw_stage = 1;
         return 0;
     }

@@ -1,12 +1,13 @@
 // What streams round a terrain's streamers, coarse first, one queue for all. A StreamerLevel loads its level and those before it
-#define stream_level_region 0
-#define stream_level_tunk 1
+#define stream_level_continent 0
+#define stream_level_region 1
+#define stream_level_tunk 2
 
 typedef struct {
     int2 position;  // on its level's grid
-    int distance;   // to its closest streamer in tunks, what it waits by (a region: terrains/voxel/sys/region_stream.c)
+    int distance;   // to its closest streamer in tunks, what it waits by (a region: terrains/voxel/sys/area_stream.c)
     entity tunk;    // the tunk there, if it has one
-    byte level;     // what it is of: stream_level_region, stream_level_tunk
+    byte level;     // what it is of (stream_level_region)
     byte lod;       // a region's new SimulationLod
     double time;    // time added to queue
     double queued;  // time first queued, kept when re-queued (time isn't), for aging
@@ -582,7 +583,7 @@ static inline TerrainSpawnUpdate remove_at_TerrainSpawnQueue(
 
 // Picks the next update without starving any, so streaming doesn't depend on frame rate
 //  - kills first (past terrain_lod_far), they're cheap and free memory
-//  - otherwise closest distance first, a region before a tunk at the same one (the tunk needs it); age breaks the tunks'
+//  - otherwise closest distance first, a coarser level before a finer one at the same (which needs it); age breaks the tunks'
 //    ties, never letting an older far update jump a nearer one while flying
 TerrainSpawnUpdate remove_next_TerrainSpawnQueue(
     TerrainSpawnQueue* q,
@@ -601,7 +602,8 @@ TerrainSpawnUpdate remove_next_TerrainSpawnQueue(
             pick = i;
             break;
         }
-        const double score = u->distance - (u->level == stream_level_region ? 1 : float_min(0.99f, (now - u->queued) * aging));
+        const double score = u->distance - (u->level < stream_level_tunk ? stream_level_tunk - u->level :
+            float_min(0.99f, (now - u->queued) * aging));
         if (!i || score < best) {
             best = score;
             pick = i;

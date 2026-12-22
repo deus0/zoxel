@@ -1,6 +1,6 @@
 // The regions far round a stream point as maps, no tunks (--maps-regions <n>: n regions each way, 8 is 17 x 17, 8704
 //  blocks a side, about a cube world's face)
-//  - loaded by region_far alone (terrains/voxel/sys/region_stream.c), then drawn a pixel every maps_regions_scale
+//  - loaded by region_far alone (terrains/voxel/sys/area_stream.c), then drawn a pixel every maps_regions_scale
 //    blocks, the land worked out at each: what tunks at full detail would have there
 //  - regions_height, regions_biome, regions_lod (each region's SimulationLod, white in full, darker coarser),
 //    regions_temperature and regions_humidity (what each region holds, coarser by its lod),

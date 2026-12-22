@@ -1,6 +1,6 @@
 void prefab_add_streamer(ecs* world, entity e) {
     zox_add(e, Streamer);
-    zox_set(e, StreamerLevel, { 0 });
+    zox_setv(e, StreamerLevel, stream_level_region);
     zox_set(e, StreamPosition, { int3_zero });
     zox_set(e, StreamPosition2, { int2_zero });
     zox_set(e, StreamRow, { -1 });

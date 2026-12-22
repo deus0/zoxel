@@ -78,7 +78,7 @@ byte zox_tst_sea_level_ready(ecs* world) {
         prefab_add_streamer(world, zox_tst_sea_camera);
         zox_set_link(world, zox_tst_sea_camera, StreamLink, terrain);
         // 1 streams the land itself (0 regions and towns only)
-        zox_setv(zox_tst_sea_camera, StreamerLevel, 1);
+        zox_setv(zox_tst_sea_camera, StreamerLevel, stream_level_tunk);
         nohud = 1;
         const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
         if (zox_valid(game_view)) {
@@ -312,7 +312,7 @@ byte zox_tst_lakes_ready(ecs* world) {
         zox_tst_lake_camera = spawn_viewport_camera(world, main_app, eye, camera_look_at(eye, spot), 70, viewport_grid_cell(0, 1, 1));
         prefab_add_streamer(world, zox_tst_lake_camera);
         zox_set_link(world, zox_tst_lake_camera, StreamLink, terrain);
-        zox_setv(zox_tst_lake_camera, StreamerLevel, 1);
+        zox_setv(zox_tst_lake_camera, StreamerLevel, stream_level_tunk);
         nohud = 1;
         const entity game_view = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
         if (zox_valid(game_view)) {

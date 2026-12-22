@@ -7,7 +7,7 @@
 #include "render_depth.c"
 // Streaming
 // #include "stream_death.c"
-#include "region_stream.c"
+#include "area_stream.c"
 #include "stream.c"
 #include "stream_unload.c"
 #include "water_flow.c"
@@ -79,6 +79,7 @@ void zox_systems_terrain(ecs *world) {
         streamers,
         [in] tunks.TunkLinks,
         [in] regions.RegionLinks,
+        [in] continents.ContinentLinks,
         [out] streaming.TerrainSpawnQueue,
         [none] voxel_terrains.Terrain
     );
@@ -89,6 +90,7 @@ void zox_systems_terrain(ecs *world) {
         [in] blocks.BlockScale,
         [in] chunks.NodeDepth,
         [out] streaming.TerrainSpawnQueue,
+        [out] continents.ContinentLinks,
         [out] regions.RegionLinks,
         [out] tunks.TunkLinks,
         [out] chunks3.ChunkLinks,

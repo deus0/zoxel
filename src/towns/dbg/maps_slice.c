@@ -24,7 +24,7 @@ void maps_slice_stream(ecs* world, entity terrain) {
     for (int i = 0; i <= count; i++) {
         const int2 at = maps_slice_at(steps * i / count);
         const entity streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { at.x * scale, length * scale, at.y * scale });
-        zox_setv(streamer, StreamerLevel, 1);
+        zox_setv(streamer, StreamerLevel, stream_level_tunk);
     }
 }
 

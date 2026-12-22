@@ -16,6 +16,9 @@ entity spawn_terrain(
     RegionLinks regions = { .value = create_int2_hashmap(32) };
     zox_set_ptr(e, RegionLinks, regions);
     dispose_RegionLinks(&regions);
+    ContinentLinks continents = { .value = create_int2_hashmap(4) };
+    zox_set_ptr(e, ContinentLinks, continents);
+    dispose_ContinentLinks(&continents);
     TunkLinks tunks = { .value = create_int2_hashmap(32) };
     zox_set_ptr(e, TunkLinks, tunks);
     dispose_TunkLinks(&tunks);

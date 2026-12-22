@@ -80,13 +80,14 @@ From the player moving to a new LOD on screen:
 1. `stream_position_system`: the camera (a `Streamer`) entered a new tunk → `StreamDirty`, its readers on `StreamUpdate` the next frame
    (`streamer_restream` streams it again from where it is).
 2. `terrain_stream_system`: queues the regions its tunks need, each at how far the closest of those tunks is
-   (`stream_queue_regions`, terrains/voxel/sys/region_stream.c), then every tunk position in the `(2·far+1)²` square around it (`add_or_set_TerrainSpawnQueue`,
+   (`stream_queue_areas`, terrains/voxel/sys/area_stream.c), and the continents of those, then every tunk position in the `(2·far+1)²` square around it (`add_or_set_TerrainSpawnQueue`,
    one entry per position and level, a newer one replaces it but keeps its `queued` time).
 3. `terrain_stream_queue_system` (main thread, `zoxp_spawn`): credit of `stream_updates_per_second` (60) × delta, capped at
    `stream_updates_max_per_frame` (2). Each pick (`remove_next_TerrainSpawnQueue`, an O(n) scan): out of range first, else
    the oldest if it waited over `stream_update_max_wait` (2s), else the closest, a region just before the tunks that need
    it. Per pick:
-   - a region: spawned if there is none, its `SimulationLod` set, its climate made again when that changed (time only, no
+   - a region or a continent: spawned if there is none, its `SimulationLod` set, its climate made again when that changed;
+     deleted a region past where anything needs it, once nothing under it is left (`stream_area_unload`) (time only, no
      slot)
    - out of range: deletes the tunk and its chunks (doesn't use a slot)
    - same distance: nothing (doesn't use a slot)

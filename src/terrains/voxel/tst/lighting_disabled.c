@@ -47,7 +47,7 @@ static byte zox_tst_lighting_disabled_ready(ecs* world) {
             return 0;
         }
         const entity streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { 0.5f, 8.0f, 0.5f });
-        zox_setv(streamer, StreamerLevel, 1);
+        zox_setv(streamer, StreamerLevel, stream_level_tunk);
         zox_tst_disabled_stage = 1;
         return 0;
     }
