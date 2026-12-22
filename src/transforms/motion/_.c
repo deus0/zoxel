@@ -2,10 +2,16 @@
 #include "sys/follow.c"
 #include "sys/trail.c"
 #include "sys/billboards.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 void import_motion(ecs* world) {
     zox_module(motion);
     zox_components_motion(world);
+#ifdef zox_tests
+    zox_tsts_motion();
+#endif
     zox_system_1(
         follow_pose_system,
         zoxp_spawn,
