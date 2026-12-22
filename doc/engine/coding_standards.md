@@ -143,6 +143,7 @@ Flecs is used through the `zox_` macros in `src/_/flecs/mcr/`, raw flecs stays i
 - Types: `ecs`, `entity`, `iter`, `query` (`src/_/flecs/_.c`), not `ecs_world_t`, `ecs_entity_t`, `ecs_iter_t`,
   `ecs_query_t`. A parameter can keep the name the macros expect: `query* query` for `zox_sys_query_begin()`.
 - Calls: `zox_add`, `zox_setv`, `zox_get_link`.., not `ecs_*` in module code. Missing one? Add a macro to `mcr/`.
+- `bash bsh/tst.sh lint_style` fails on a new raw call, and on a new variable outside ECS ([no globals](architecture.md#reactions-are-observers-on-event-tags)), tests aside.
 - Discuss new Flecs features such as custom events or traits before adopting them.
 - Use [events](../patterns/events.md) for discrete changes and [states](states.md) for multi-step transitions.
   Check `pipeline_syncs` after a scheduling change.

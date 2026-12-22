@@ -216,7 +216,7 @@ Add a test that would have caught it, small: when the bug is in one function, ca
 
 | Area | Tests |
 |---|---|
-| Lints (scripts, no game) | `lint_systems`: system names, signatures, timers (bsh/lint/systems.sh) `lint_maps`: the maps tool on dumps made by hand (bsh/lint/maps.c) |
+| Lints (scripts, no game) | `lint_systems`: system names, signatures, timers (bsh/lint/systems.sh) `lint_maps`: the maps tool on dumps made by hand (bsh/lint/maps.c) `lint_style`: no new raw `ecs_` calls outside src/_ and no new globals outside tests (bsh/lint/style.sh, what is there today allowed by its count a file) |
 | Core | `hashmaps` `arrayd` `arrayd_moves` `queue_moves` (allocated components through ecs table moves) `links_api` `links_cleanup` `flecs_wildcard_remove` (a flecs bug worked round, fails once flecs fixes it) `children` `node_graphs` `spawn_queue` |
 | Maths | `maths_vectors` `maths_quaternions` |
 | Physics | `physics_steps` `physics_long_frame` (30-second frames, paused drift, capped transition and fixed-Hz resume) `physics2_motion` `physics2_rotation` `physics3_motion` `physics3_rotation` `physics3_gravity` `physics3_rolling_gravity` `terrain_collisions` `terrain_ledges` (each also `_10fps` `_30fps`), gravity turned: `terrain_collisions_up` `_x` `_z` `terrain_ledges_x`, see [physics.md](../modules/physics.md) |
