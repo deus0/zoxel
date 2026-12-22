@@ -48,10 +48,8 @@ entity spawn_dbg_chunk3_textured(
         0,
         depth
     );
-    zox_add(e, NoiseChunk);
-    zox_add(e, ColorRGBs);  // temp, for system
     zox_setv(e, NodeDepth, depth);
-    zox_setv(e, GenerateModel, zox_generate_model_run);
+    model_graph_run(world, dbg_noise_graph(world, 0), e);
     zox_setv(e, Position3D, spawn_position);
     zox_setv(e, Scale1, 1);
     add_eternal_euler(world, e, euler);

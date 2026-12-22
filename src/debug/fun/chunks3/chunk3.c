@@ -31,8 +31,8 @@ entity spawn_test_vox_at(
         block_scale,
         size);
     zox_add(e, VoxMesh);
-    zox_add(e, NoiseChunk);
-    zox_setv(e, GenerateModel, zox_generate_model_run);
+    zox_setv(e, Seed, zox_rand());
+    model_graph_run(world, dbg_noise_graph(world, 1), e);
     add_eternal_euler(world, e, euler);
     return e;
 }

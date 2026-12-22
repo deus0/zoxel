@@ -1,5 +1,6 @@
 #include "label.c"
 #include "memory.c"
+#include "noise_graph.c"
 #include "chunk3.c"
 #include "chunk3_mass.c"
 #include "chunk3_textured.c"

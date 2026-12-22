@@ -62,6 +62,16 @@ static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 
     ecs* world = run->world;
     const entity node = run->step->node;
     byte handled = 1;
+    if (zox_has(node, NodeRepeat)) {   // its target its count times (nodes' node_repeat_target)
+        StackStep target;
+        const byte count = node_repeat_target(run, &target);
+        StackRun round = *run;
+        round.step = &target;
+        for (byte i = 0; i < count; i++) {
+            handled &= texture_step(&round, e, data, size);
+        }
+        return handled;
+    }
     if (zox_has(node, FillNode)) {
         generate_texture_fill(data->value, size, texture_input_color(run, zox_id(PinColor), color_white));
     } else if (zox_has(node, FillShape2Node) || zox_has(node, BevelNode) || zox_has(node, NoiseNode)) {

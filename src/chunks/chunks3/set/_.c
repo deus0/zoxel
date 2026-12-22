@@ -6,9 +6,6 @@
 byte character_depth = 5;
 byte terrain_depth = 4;
 byte2 terrain_depth_limits = (byte2) { 2, 5 };
-int fill_octree_random_rate = 50;
-int fill_octree_random_rate2 = 40;
-int fill_octree_random_rate3 = 30;
 // gpu meshing (doc/features/gpu_meshing.md): solid and liquid chunk meshes meshed by a compute shader (fun/gpu_mesh.c,
 //  lights3/sys/gpu_mesh.c), cpu meshing (sides, build_textured) stays as the fallback, also when the context has no
 //  compute (ES 3.1+): its meshes go back to the cpu

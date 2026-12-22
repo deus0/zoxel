@@ -1,8 +1,11 @@
 # Done
 Finished work, newest first: what was done, the cause and the fix. Technical writeups are in [features/](../features/_.md).
 
-**Contents:** [12-21](#2026-12-21) · [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+**Contents:** [12-22](#2026-12-22) · [12-21](#2026-12-21) · [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
+
+## 2026-12-22
+- 2026-12-22 [models] off refactors.md: GenerateModel gone; a model graph's core Generating (model_graph_run, its stack) was already what textures and tests waited on, bake_vox_system went with it (nothing wrote its bake value). The last C model generator (noise_model_system, its fill rates globals) is a graph: a scatter node (its voxel by a chance, seeded) under a repeat node (nodes, runs a node off its chain count times), the debug noise chunks run it (tst model_scatter_node, node_repeat)
 
 ## 2026-12-21
 - 2026-12-21 [blocks] off refactors.md: BlocksDirty a tag already (blocks/com, added by the biomes and removed by indexes)

@@ -18,8 +18,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - Byte states to tags (doc/engine/states.md, Invisible done 2026-12-21); GenerateRealm later. Each left is a
   multi-step machine, not one on/off, so a tag a step or a written order (as GenerateTexture):
 	- GenerateTunk (start, heights, .., towns, end; written by tunks, heights, mountains, biomes, vegetation,
-	  towns), GenerateRegion (start, dungeons, population, towns, end), GenerateModel (run, end, a bake step):
-	  ~60 sites, many tests waiting on the byte values
+	  towns), GenerateRegion (start, dungeons, population, towns, end): many tests waiting on the byte values
 	- ChunkLodDirty: generate, generating, spawn, toggle (1 to 4), read by value in transition.c, sides.c, lights
 	- RenderDepthDirty, RenderDistanceDirty, LightOctreeDirty, NpcSpawnZoneDirty, StreamDirty, StreamDirty2
 	  (`zoxc_state` trigger, active, end; ~155 sites): the `zoxc_dirty(T)` pair maps them (trigger to TDirty,
@@ -30,8 +29,8 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   tag (2026-12-21), used where it applies (the systems' queries also match the entity's kind, i.e. Biome),
   a `GenerateX` tag only where one entity has several generators done apart (the texture Draw tags); core
   `Generating` while busy. The byte generators too (GenerateChunk 111 uses, GenerateMusic, GenerateName), and
-  GenerateCharacter, a state. Until this refactor the byte generators become their own GenerateX tags (GenerateModel,
-  GenerateRegion, GenerateTunk), folded into the generic tag here. `Generate` now: 43 uses in 31 files, 5 systems
+  GenerateCharacter, a state. Until this refactor the byte generators become their own GenerateX tags (GenerateRegion,
+  GenerateTunk), folded into the generic tag here. `Generate` now: 43 uses in 31 files, 5 systems
   read it (biome colours and blocks, the node linker, texture draw, the game's biome blocks), the rest set it
 
 ### Small (a few hours)

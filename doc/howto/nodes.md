@@ -56,6 +56,22 @@ that type (role: its pin's tag, `zox_id(PinColor)`; nodes has the common ones, a
    (`texture_node_color`), or graph variables (`texture_node_wire`) a run may have its own of (`texture_stack_values`)
 5. A test of its function on hand made pixels (tst/nodes.c), and of its graph against refs if it replaces a look.
 
+### Repeat node
+
+`NodeRepeat` (nodes/fun/repeat.c, `spawn_node_repeat(world, count, target)`, 2026-12-22): a stacked graph's node that
+runs another node several times.
+
+- in: the previous node's `NodeLink`
+- `PinA` "count": how many times, a `ByteValue` of its own or a graph variable wired to it
+- `PinB` "target": the node it runs (`ValueLink`), off the chain, the repeat's child; not compiled as a step
+- out: its `NodeLink` to the next node
+
+A runner meeting one calls `node_repeat_target` for its target's step and count and runs its own step function on it
+that many times (models' `model_step`, textures' `texture_step`). Its target sees no index: a seeded target (models'
+scatter) moves its run's seed on, so each round differs. A target that waits (a wfc) isn't repeated. Processes
+(dialogue, quests) don't run it. Generic pin tags (`PinA`, `PinB`, `PinC`) are for nodes whose pins have no shared role:
+the node knows what each means and names it (`spawn_node_input_named`: its editor label). tst node_repeat.
+
 Use `new_link_single_node` for an ordinary owned link. It adds `NodeLink` and parents the next node without fragmenting
 its table. Branch graphs must set `NextNodeLink`; otherwise advancing without an explicit choice is not deterministic
 behaviour to rely on.

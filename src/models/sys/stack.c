@@ -20,13 +20,35 @@ static inline byte model_fill_node(ecs* world, entity node) {
         zox_has(node, ModelFillShapeNode);
 }
 
+static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox);
+
+// a repeat: its target's step its count times (nodes' node_repeat_target); a target that waits (a wfc) isn't repeated
+static byte model_repeat_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
+    StackStep target;
+    const byte count = node_repeat_target(s, &target);
+    StackRun round = *s;
+    round.step = &target;
+    for (byte i = 0; i < count; i++) {
+        if (model_step(world, run, &round, vox)) {
+            zox_loge("[repeat] [%s]'s target waits: it isn't repeated", zox_getn(s->step->node));
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // one step on run's model; 1 if it waits (a wfc)
 static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const entity node = s->step->node;
+    if (zox_has(node, NodeRepeat)) {
+        return model_repeat_step(world, run, s, vox);
+    }
     if (model_fill_node(world, node)) {
         model_fill_step(world, run, s, vox);
     } else if (zox_has(node, ModelPaintNode) || zox_has(node, ModelSprinkleNode) || zox_has(node, ModelSpeckleNode)) {
         model_paint_step(world, run, s, vox);
+    } else if (zox_has(node, ModelScatterNode)) {
+        model_scatter_step(world, run, s, vox);
     } else if (zox_has(node, ModelColorsNode)) {
         model_colors_step(world, run, node, vox);
     } else if (zox_has(node, ModelSizeNode)) {

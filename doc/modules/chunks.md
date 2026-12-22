@@ -17,7 +17,7 @@ Detailed references:
 
 | Area | Location | Responsibility |
 |---|---|---|
-| Shared components | `src/chunks/com` | `Chunk`, `GenerateChunk`, `GenerateModel`, `NodeDepth`, `FindNeighbors` |
+| Shared components | `src/chunks/com` | `Chunk`, `GenerateChunk`, `NodeDepth`, `FindNeighbors` |
 | Two-dimensional chunks | `src/chunks/chunks2` | `Chunk2`, integer position/size and four neighbours |
 | Three-dimensional chunks | `src/chunks/chunks3` | Voxel octrees, six-neighbour links, materials, LODs and meshes |
 | Terrain streaming | `src/terrains/voxel` | Tunks/columns, spawn queues, distance and LOD requests, bounded unloading |

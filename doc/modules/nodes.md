@@ -135,6 +135,7 @@ variant. Nodes go between the first (size) and the last (end): more nodes there 
 | shape | a create shape node: a box from its "position" and "size" inputs out of its "shape" output (wire a fill to it) |
 | hollow | writes its outer shape to `MaskOctree` and cuts its linked inner shape; legacy nodes use `NodeThickness` |
 | sprinkle / speckle | seeded dots on or in the surface |
+| scatter | each voxel its "voxel" (PinA) by its "chance" (PinB, a percent), seeded by its run (a repeat's target: other voxels each round) |
 | wfc | a new model from a source model's patches (wave function collapse), its source's colours |
 | mutate | the model's colours by its seed: one hue turn for all, greys tint, each lighter or darker (`ColorMutation`) |
 | traces | `Count` circuit traces of its voxel walked over the model's surface, seeded: straight runs turning a quarter, only where the surface stays facing the same way (eve/traces.c) |
@@ -218,4 +219,5 @@ The WFC blueprint is
 | `node_variables_run` | nodes count in a variable as processes walk one graph: each reads 0 1 2 apart, one written 10 first reads 10 11 12, the graph unchanged after |
 | `node_inputs` | inputs wired to a graph variable, to a node's output, or holding their own reference; a process's own value read first |
 | `node_insert` | a node put in the chain before another, ownership following |
+| `node_repeat` | a repeat runs its target (off the chain, no step of its own) count times then the node after, its count a graph variable's |
 | `quest_dialogue` | a quest giver: offer, already commanded, slay, reward and hand in, done |

@@ -46,7 +46,6 @@ byte zox_block_outlines = 1;
 #include "eve/_.c"
 #include "wfc/_.c"
 #include "sys/_.c"
-#include "generation/_.c"
 #include "tool/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
@@ -90,10 +89,10 @@ void import_models(ecs* world) {
         [none] models.NodegraphTool
     );
     zox_systems_models(world);
-    zox_systems_models_generation(world);
     spawn_prefabs_models(world);
     spawn_block_graphs(world);
     add_node_kind("shape3", spawn_node_model_shape_default);   // the graph editor's create menu
+    add_node_kind("scatter", spawn_node_model_scatter_default);
     add_node_preview(spawn_model_preview);                      // and its previews (eve/snapshot.c)
     node_graph_spawn_new = spawn_model_graph_new;               // and its New > Graph
     spawn_file_type_voxes(world);

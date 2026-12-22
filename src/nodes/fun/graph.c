@@ -161,6 +161,13 @@ entity spawn_node_input(ecs* world, entity node, entity role, entity variable, e
     return e;
 }
 
+// an input of a generic role (PinA) named by its meaning ("voxel"), the editor's label for it
+entity spawn_node_input_named(ecs* world, entity node, entity role, const char* name, entity variable, entity value) {
+    const entity e = spawn_node_input(world, node, role, variable, value);
+    set_ZoxName(world, e, name);
+    return e;
+}
+
 entity spawn_node_output(ecs* world, entity node, entity role) {
     return spawn_node_pin(world, node, zox_id(NodeOutput), role);
 }

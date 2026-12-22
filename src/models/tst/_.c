@@ -1,6 +1,7 @@
 #include "model_views.c"
 #include "nodes.c"
 #include "shape_node.c"
+#include "scatter_node.c"
 #include "shapes.c"
 #include "model_shapes.c"
 #include "gpu_mesh_views.c"
@@ -23,6 +24,8 @@ void zox_tsts_models() {
     zox_tst_add("vox_crack", zox_tst_vox_crack_ready, zox_tst_vox_crack_check, 30);
     zox_tst_add("model_nodes", zox_tst_model_nodes_ready, zox_tst_model_nodes_check, 30);
     zox_tst_add("model_shape_node", zox_tst_model_shape_node_ready, zox_tst_model_shape_node_check, 30);
+    zox_tst_add("model_scatter_node", zox_tst_model_scatter_node_ready, zox_tst_model_scatter_node_check, 30);
+    zox_tst_set_setup("model_scatter_node", NULL, 1);
     zox_tst_set_setup("model_shape_node", NULL, 1);
     zox_tst_add("model_run_values", zox_tst_model_run_values_ready, zox_tst_model_run_values_check, 30);
     zox_tst_set_setup("model_run_values", NULL, 1);

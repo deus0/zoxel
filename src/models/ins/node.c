@@ -178,3 +178,20 @@ static entity spawn_node_model_mutate(ecs* world, float3 range) {
     zox_setv(e, ColorMutation, range);
     return e;
 }
+
+// a scatter node: PinA "voxel" by PinB "chance" (a percent) in each voxel, both its own ByteValues (or wired to
+//  variables: wire_node_input)
+entity spawn_node_model_scatter(ecs* world, byte voxel, byte chance) {
+    zox_instance(prefab_node_model);
+    zox_name("node_model_scatter");
+    set_model_node_kind(world, e, zox_id(ModelScatterNode));
+    const entity v = spawn_node_input_named(world, e, zox_id(PinA), "voxel", 0, 0);    // locals: zox_setv uses its entity more than once
+    zox_setv(v, ByteValue, voxel);
+    const entity c = spawn_node_input_named(world, e, zox_id(PinB), "chance", 0, 0);
+    zox_setv(c, ByteValue, chance);
+    return e;
+}
+
+entity spawn_node_model_scatter_default(ecs* world) {
+    return spawn_node_model_scatter(world, 1, 50);
+}
