@@ -25,7 +25,7 @@ static inline void zox_tst_bvl_darken(ecs* world, entity chunk) {
     LightOctree* lights = zox_getm(chunk, LightOctree);
     collapse_LightOctree(lights);
     lights->value = darklight;
-    zox_setv(chunk, LightOctreeDirty, zox_dirty_trigger);
+    zox_add(chunk, LightOctreeDirty);
     zox_tst_bvl_darkens++;
 }
 float zox_tst_bvl_colors_after = 0;
@@ -36,13 +36,13 @@ static inline byte zox_tst_bvl_is_block_vox(ecs* world, entity e) {
 
 // lights of chunk and its neighbors have settled
 static inline byte zox_tst_bvl_chunk_settled(ecs* world, entity chunk) {
-    if (!zox_has(chunk, LightOctree) || !zox_has(chunk, LightOctreeDirty) || zox_getv(chunk, LightOctreeDirty)) {
+    if (!zox_has(chunk, LightOctree) || is_chunk_lights_busy(world, chunk)) {
         return 0;
     }
     const ChunkNeighbors* neighbors = zox_get(chunk, ChunkNeighbors);
     for (byte j = 0; j < chunk_neighbors_length; j++) {
         const entity n = neighbors->value[j];
-        if (zox_valid(n) && zox_has(n, LightOctreeDirty) && zox_getv(n, LightOctreeDirty)) {
+        if (zox_valid(n) && is_chunk_lights_busy(world, n)) {
             return 0;
         }
     }

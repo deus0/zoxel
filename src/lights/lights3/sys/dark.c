@@ -351,7 +351,6 @@ void dark_light_system(iter* it) {
     zox_sys_out(BlockLightOctree);
     zox_sys_out(DarkQueue);
     zox_sys_out(LightQueue);
-    zox_sys_out(LightOctreeDirty);
     entity realm = 0;
     byte solidity[zox_light_solidity_length];
     memset(solidity, 1, zox_light_solidity_length);
@@ -374,7 +373,6 @@ void dark_light_system(iter* it) {
         zox_sys_o(BlockLightOctree, block_lnode);
         zox_sys_o(DarkQueue, dark_queue);
         zox_sys_o(LightQueue, light_queue);
-        zox_sys_o(LightOctreeDirty, light_node_dirty);
         if (!dark_queue->count) {
             continue;
         }
@@ -500,7 +498,7 @@ void dark_light_system(iter* it) {
             }
         }
         if (dirty) {
-            light_node_dirty->value = zox_dirty_trigger;
+            zox_add(e, LightOctreeDirty);
             /*zox_sys_world();
              *            zox_sys_e();
              *            zox_log("DarkSystem %s - %i", zox_get_name(e), count);*/

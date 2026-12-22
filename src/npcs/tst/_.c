@@ -4,6 +4,11 @@
 //  - spawn weights: towns mostly villagers and few monsters, the wild as each type's SpawnChance, animals the same
 //  - spawn counts: the wild rolls some npcs a chunk (rounded by chance, it rounded down to 0), towns all, unknown all
 //  - run: bash bsh/tst.sh population
+// a chunk whose NpcSpawnZone just changed, its npcs not spawned or let go yet
+static inline byte zox_tst_npc_zone_changing(ecs* world, entity chunk) {
+    return zox_has(chunk, NpcSpawnZoneDirty) || zox_has(chunk, NpcSpawnZoneUpdate);
+}
+
 #include "npc_skeletons.c"
 #include "spawn_locks.c"
 #include "body_drops.c"

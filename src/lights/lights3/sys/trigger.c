@@ -3,14 +3,8 @@
 void chunk_colors_trigger_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
-    zox_sys_begin();
-    zox_sys_in(LightOctreeDirty);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(LightOctreeDirty, lights_dirty);
-        if (lights_dirty->value != zox_dirty_active) {
-            continue;
-        }
         // NOTE: was inverted (skipped its meshes, tagged its other children), so a chunk's own light
         //  changes only recolored its neighbors (tst block_vox_lights)
         entity meshes[zox_chunk_meshes_max];
@@ -27,14 +21,9 @@ void chunk_neighbor_light_trigger_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(LightOctreeDirty);
     zox_sys_in(ChunkNeighbors);
     for (int i = 0; i < it->count; i++) {
-        zox_sys_i(LightOctreeDirty, dirty);
         zox_sys_i(ChunkNeighbors, neighbors);
-        if (dirty->value != zox_dirty_active) {
-            continue;
-        }
         for (byte j = 0; j < chunk_neighbors_length; j++) {
             entity neighbor = neighbors->value[j];
             if (!zox_valid(neighbor)) {

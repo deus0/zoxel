@@ -410,12 +410,11 @@ static inline void zox_tst_lsb_light_wait_check(ecs* world) {
             continue;
         }
         const byte ready_before = chunk_mesh_ready(world, chunk, mesh, 1);
-        const byte dirty = zox_getv(above, LightOctreeDirty);
-        zox_setv(above, LightOctreeDirty, 1);
+        zox_add(above, LightOctreeDirty);
         const byte own_busy = zox_chunk_lighting_busy(world, chunk);
         const byte settling = zox_chunk_lights_settling(world, chunk);
         const byte ready = chunk_mesh_ready(world, chunk, mesh, 1);
-        zox_setv(above, LightOctreeDirty, dirty);
+        zox_remove(above, LightOctreeDirty);
         zox_tst_check(ready_before && !own_busy && settling, "the light-wait fixture couldn't isolate a neighbour relighting");
         zox_tst_check(!ready, "an lod swap is ready while a neighbouring chunk relights");
         zox_tst_lsb_wait_checked = 1;

@@ -6,7 +6,10 @@
 #include "items.c"
 #include "ghost.c"
 
+zoxc_system_dirty(NpcSpawnZone);
+
 void zox_systems_characters3_terrain(ecs* world) {
+    zoxd_system_dirty(NpcSpawnZone);
     zox_system_1(
         character_items_spawn_system,
         zoxp_spawn,
@@ -32,15 +35,16 @@ void zox_systems_characters3_terrain(ecs* world) {
         [in] rendering.RenderDepth,
         [in] rendering.RenderDistance,
         [out] npcs.NpcSpawnZone,
-        [out] npcs.NpcSpawnZoneDirty,
         [none] voxel_terrains.TerrainChunk,
+        [none] !npcs.NpcSpawnZoneDirty,
+        [none] !npcs.NpcSpawnZoneUpdate,
     );
     zox_system(
         terrain_characters_despawn_system,
         zoxp_update,
-        [in] npcs.NpcSpawnZoneDirty,
         [in] npcs.NpcSpawnZone,
         [none] voxel_terrains.TerrainChunk,
+        [none] npcs.NpcSpawnZoneUpdate,
         [none] npcs.CharactersSpawned,
     );
     zox_system(
@@ -53,7 +57,6 @@ void zox_systems_characters3_terrain(ecs* world) {
     zox_system_1(
         terrain_characters_spawn_system,
         zoxp_spawn,
-        [in] npcs.NpcSpawnZoneDirty,
         [in] npcs.NpcSpawnZone,
         [in] core.Seed,
         [in] chunks3.VoxelNode,
@@ -64,6 +67,8 @@ void zox_systems_characters3_terrain(ecs* world) {
         [in] transforms3.Position3D,
         [in] blocks.BlockScale,
         [none] voxel_terrains.TerrainChunk,
+        [none] !npcs.NpcSpawnZoneDirty,
+        [none] !npcs.NpcSpawnZoneUpdate,
         [none] !npcs.CharactersSpawned,
     );
     zox_system(

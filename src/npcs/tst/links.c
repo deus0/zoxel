@@ -287,7 +287,6 @@ byte zox_tst_npc_despawn_ready(ecs* world) {
         }
         const entity home = zox_new();
         zox_setv(home, NpcSpawnZone, 0);
-        zox_setv(home, NpcSpawnZoneDirty, 0);
         zox_tst_despawn_walking = zox_new();
         zox_add(zox_tst_despawn_walking, Npc);
         zox_add(zox_tst_despawn_walking, Character);

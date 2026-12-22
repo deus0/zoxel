@@ -24,13 +24,15 @@ void set_light_systems(ecs* world, byte is_lights) {
     zox_set_enabled(chunk_colors_trigger_system, is_lights);
     zox_set_enabled(chunk_neighbor_light_trigger_system, is_lights);
     zox_set_enabled(build_smooth_lights_system, is_lights);
-    zox_set_enabled(LightOctreeDirtyIncrementSystem, is_lights);
     zox_set_enabled(light_node_reduce_system, is_lights);
 }
 
 // TODO: Rename NodeDepth to OctreeDepth
 
+zoxc_system_dirty(LightOctree);
+
 void zox_systems_lights3(ecs* world) {
+    zoxd_system_dirty(LightOctree);
     // a chunk's voxels done (its light all that's left of its generate steps): lit, then meshed (generated.c), any
     //  chunk with lights, a chunk3 parent's or terrain's
     zox_system(
@@ -89,7 +91,6 @@ void zox_systems_lights3(ecs* world) {
         [out] lights3.SunlightQueue,
         [out] lights3.LightQueue,
         [out] lights3.LightOctree,
-        [out] lights3.LightOctreeDirty,
         [none] chunks3.Chunk3,
         // [none] !core.Generating,
     );
@@ -102,7 +103,6 @@ void zox_systems_lights3(ecs* world) {
         [out] lights3.LightQueue,
         [out] lights3.LightOctree,
         [out] lights3.BlockLightOctree,
-        [out] lights3.LightOctreeDirty,
         [none] chunks3.Chunk3,
         // [none] !core.Generating,
     );
@@ -117,7 +117,6 @@ void zox_systems_lights3(ecs* world) {
         [out] lights3.BlockLightOctree,
         [out] lights3.DarkQueue,
         [out] lights3.LightQueue,
-        [out] lights3.LightOctreeDirty,
         [none] chunks3.Chunk3,
         // [none] !core.Generating,
     );
@@ -134,7 +133,6 @@ void zox_systems_lights3(ecs* world) {
         [out] lights3.DarkQueue,
         [out] lights3.LightOctree,
         [out] lights3.BlockLightOctree,
-        [out] lights3.LightOctreeDirty,
         [none] chunks3.Chunk3,
         // [none] !core.Generating,
     );
@@ -142,24 +140,24 @@ void zox_systems_lights3(ecs* world) {
     zox_system(
         light_node_reduce_system,
         zoxp_octree_write,
-        [in] lights3.LightOctreeDirty,
         [out] lights.LightLock,
         [out] lights3.LightOctree,
         [out] lights3.BlockLightOctree,
         [none] chunks3.Chunk3,
+        [none] lights3.LightOctreeUpdate,
     );
     zox_system(
         chunk_colors_trigger_system,
         zoxp_update,
-        [in] lights3.LightOctreeDirty,
         [none] chunks3.Chunk3,
+        [none] lights3.LightOctreeUpdate,
     );
     zox_system(
         chunk_neighbor_light_trigger_system,
         zoxp_update,
-        [in] lights3.LightOctreeDirty,
         [in] chunks3.ChunkNeighbors,
         [none] chunks3.Chunk3,
+        [none] lights3.LightOctreeUpdate,
     );
     // Mesh
     // Wait until after mesh has built
@@ -295,6 +293,5 @@ void zox_systems_lights3(ecs* world) {
     [in] chunks3.ChunkNeighbors,
     [out] lights3.RefreshLights,
     [out] lights3.LightOctree,
-    [out] lights3.LightOctreeDirty,
     [none] chunks.Chunk,
 );*/

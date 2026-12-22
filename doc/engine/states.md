@@ -176,14 +176,12 @@ Entities with 20 components:
 - Core `Dirty` / `Update` also: grids (grid_system on Update; as an observer it laid icons out before their sizes
   settled, tst navigator_inventory)
 - Non fragmenting with observers also: `InsideBlockDirty` (water splash, block step sounds, a cleanup)
-- Bytes kept (the pending reads and render events are tried as tags since 2026-12-22, todo/refactors.md Priority):
+- A pair, `zoxc_dirty`, on chunks (2026-12-22): `LightOctree` (light changed: colours, block voxes and node merging read
+  Update; busy while either is there, `is_chunk_lights_busy`) and `NpcSpawnZone` (npcs spawn once both are gone)
+- Bytes kept:
   - machines: `PlayerStateDirty`, `GameStateDirty`, `GenerateCharacter`, `PickedUp`
   - action timers: `ActivateBegin`, `WarmupState`, `Activate`, `CooldownState`, `TriggerActionA/B/E`,
     `ActiveActionDirty`
-  - pending reads: `NpcSpawnZoneDirty`, `LightOctreeDirty` (the streamers' two are tags since 2026-12-22). They must remain
-    present at zero: the NPC spawn system queries the settled value before spawning, and light queue systems use the
-    component as their query anchor while workers mutate it in place. `zoxc_state_remove` would hide settled NPC chunks
-    or detach nonempty light queues from their systems.
 - Gone: `ItemDirty`, `Bounds3Dirty` (and `bounds3_enable_system`), `SettingDirty`, `RenderDistanceDirty` and `RenderDepthDirty` (2026-12-22: a
   set of `RenderDistance` or `RenderDepth` is the event, each module's observer adds its work tag to those with work,
   patterns/events.md)

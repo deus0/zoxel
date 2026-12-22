@@ -23,7 +23,6 @@ void refresh_lights_system(iter* it) {
     zox_sys_in(ChunkNeighbors);
     zox_sys_out(RefreshLights);
     zox_sys_out(LightOctree);
-    zox_sys_out(LightOctreeDirty);
     entity realm = 0;
     byte solidity[zox_light_solidity_length];
     memset(solidity, 1, zox_light_solidity_length);
@@ -36,7 +35,6 @@ void refresh_lights_system(iter* it) {
         zox_sys_i(ChunkNeighbors, neighbors);
         zox_sys_o(RefreshLights, refresh);
         zox_sys_o(LightOctree, lights);
-        zox_sys_o(LightOctreeDirty, light_node_dirty);
         if (refresh->value != zox_refresh_lights) {
             continue;
         }
@@ -132,7 +130,7 @@ void refresh_lights_system(iter* it) {
             }
         }
         if (dirty) {
-            light_node_dirty->value = zox_dirty_trigger;
+            zox_add(e, LightOctreeDirty);
         }
         refresh->value = 0;
     }

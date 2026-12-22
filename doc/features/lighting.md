@@ -63,8 +63,8 @@ edge (`fetch_neighbor_actives`).
 - **Openings** (fun/openings.c): a voxel that starts or stops passing light while its voxel stays the same, because
   its block data changed (a door opened or shut, `door_toggle`). Opened, its sides flood into it and on through it.
   Shut, dark floods out from it and anything lit another way fills back in.
-- **Trigger** (sys/trigger.c, trigger_mesh.c): once a chunk's queues are empty and its `LightOctreeDirty` is set, its
-  mesh colors are rebuilt (`BuildMeshColors`), and so are its neighbours' (their edges read its lights).
+- **Trigger** (sys/trigger.c, trigger_mesh.c): the frame after a chunk's light changes (`LightOctreeDirty`, then
+  `LightOctreeUpdate`), its mesh colors are rebuilt (`BuildMeshColors`), and so are its neighbours' (their edges read its lights).
 
 ## Meshes: smooth lighting
 

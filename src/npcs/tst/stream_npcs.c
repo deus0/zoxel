@@ -74,7 +74,7 @@ void zox_tst_stream_verify(ecs* world, const char* label) {
             }
             chunks++;
             const byte active = zox_getv(chunk, NpcSpawnZone);
-            const byte dirty = zox_getv(chunk, NpcSpawnZoneDirty);
+            const byte dirty = zox_tst_npc_zone_changing(world, chunk);
             active_chunks += active;
             int npcs = 0;
             zox_each_link(world, chunk, ChunkCharacters, npc) {
@@ -169,7 +169,7 @@ void zox_tst_stream_verify(ecs* world, const char* label) {
         if (zox_valid(pair.npc) || !zox_valid(pair.chunk) || pair.died) {
             continue;
         }
-        if (zox_getv(pair.chunk, NpcSpawnZone) && !zox_getv(pair.chunk, NpcSpawnZoneDirty)) {
+        if (zox_getv(pair.chunk, NpcSpawnZone) && !zox_tst_npc_zone_changing(world, pair.chunk)) {
             if (!flickered++) snprintf(first_error, sizeof(first_error),
                 "chunk [%s] stayed active but its npc was deleted (despawned and respawned)", zox_getn(pair.chunk));
         }
@@ -201,7 +201,7 @@ void zox_tst_stream_verify(ecs* world, const char* label) {
             if (!zox_valid(chunk) || !zox_has(chunk, NpcSpawnZone)) {
                 continue;
             }
-            const byte settled_active = zox_getv(chunk, NpcSpawnZone) && !zox_getv(chunk, NpcSpawnZoneDirty);
+            const byte settled_active = zox_getv(chunk, NpcSpawnZone) && !zox_tst_npc_zone_changing(world, chunk);
             zox_each_link(world, chunk, ChunkCharacters, npc) {
                 if (!zox_valid(npc)) {
                     continue;
@@ -245,7 +245,7 @@ static inline byte zox_tst_stream_npcs_spawn_ready(ecs* world, int* zones, int* 
             const entity chunk = it.entities[i];
             *zones += values[i].value != 0;
             *spawned += zox_has(chunk, CharactersSpawned);
-            *dirty += zox_has(chunk, NpcSpawnZoneDirty) && zox_getv(chunk, NpcSpawnZoneDirty);
+            *dirty += zox_tst_npc_zone_changing(world, chunk);
             if (values[i].value && zox_has(chunk, VoxelNode) && !zox_has(chunk, CharactersSpawned)) {
                 const VoxelNode* voxels = zox_get(chunk, VoxelNode);
                 *pending += has_children_VoxelNode(voxels) && voxels->value;

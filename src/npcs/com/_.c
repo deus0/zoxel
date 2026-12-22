@@ -1,7 +1,7 @@
 zox_tag(CharactersSpawned);
 zoxc_byte(CharactersEverSpawned);
 zoxc_byte(NpcSpawnZone);
-zoxc_state(NpcSpawnZoneDirty);
+zoxc_dirty(NpcSpawnZone);   // it changed: spawns wait till it settles, a chunk leaving it readies to spawn again
 zox_tag(ChunkCharacters);  // links a terrain chunk to the npcs it spawned, their home
 zoxc_arrayd(PopulationMap, byte);  // a region's npc density a chunk column, 0 to 255 (sys/population.c)
 zox_tag(GeneratePopulation);    // a region's PopulationMap to make (sys/population.c), its work as it starts generating
@@ -36,7 +36,7 @@ void zox_components_characters3_terrain(ecs* world) {
     zoxd_tag(CharactersSpawned);
     zoxd_byte(CharactersEverSpawned);
     zoxd_byte(NpcSpawnZone);
-    zoxd_state(NpcSpawnZoneDirty);
+    zoxd_dirty(NpcSpawnZone);
     zoxd_nf_links(ChunkCharacters);
     zoxd_arrayd(PopulationMap);
     zoxd_tag_event(GeneratePopulation);

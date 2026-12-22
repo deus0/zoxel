@@ -99,9 +99,9 @@ void zox_systems_vodes3(ecs* world) {
     zox_system(
         block_vox_lights_system,
         zoxp_update,
-        [in] lights3.LightOctreeDirty,
         [in] chunks3.ChunkNeighbors,
         [none] voxel_terrains.TerrainChunk,
+        [none] lights3.LightOctreeUpdate,
     );
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
     vodes_settings_events(world);

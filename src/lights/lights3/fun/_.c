@@ -23,7 +23,7 @@ byte zox_chunk_lighting_busy(ecs* world, entity e) {
         return 0;
     }
     return
-        (zox_has(e, LightOctreeDirty) && zox_getv(e, LightOctreeDirty)) ||
+        is_chunk_lights_busy(world, e) ||
         zox_get(e, SunlightQueue)->count ||
         zox_get(e, LightQueue)->count ||
         zox_get(e, DarkQueue)->count;

@@ -2,6 +2,7 @@
 //  - becomes active when the chunk is close, at full detail, lod settled, and finished generating
 //  - stays active until it's one chunk past range or below full detail (lod transitions don't despawn npcs)
 //  - checked every frame, as lod changes and generation finish at different times
+//  - but while its last change settles (NpcSpawnZoneDirty, NpcSpawnZoneUpdate)
 void characters_can_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -9,7 +10,6 @@ void characters_can_spawn_system(iter* it) {
     zox_sys_in(RenderDepth);
     zox_sys_in(RenderDistance);
     zox_sys_out(NpcSpawnZone);
-    zox_sys_out(NpcSpawnZoneDirty);
     entity cached_terrain = 0;
     byte terrain_depth = 0;
     for (int i = 0; i < it->count; i++) {
@@ -17,11 +17,6 @@ void characters_can_spawn_system(iter* it) {
         zox_sys_i(RenderDepth, depth);
         zox_sys_i(RenderDistance, distance);
         zox_sys_o(NpcSpawnZone, active);
-        zox_sys_o(NpcSpawnZoneDirty, dirty);
-        // wait for the last change to finish
-        if (dirty->value) {
-            continue;
-        }
         // hysteresis: spawns within character_spawn_distance, despawns one chunk past it,
         //  - so a streamer bobbing across a chunk border (jumping, landing) doesn't despawn + respawn npcs
         const byte in_distance = active->value ?
@@ -63,7 +58,7 @@ void characters_can_spawn_system(iter* it) {
         }
         if (active->value != new_active) {
             active->value = new_active;
-            dirty->value = zox_dirty_trigger;
+            zox_add(e, NpcSpawnZoneDirty);
         }
     }
     zox_sys_on_end();

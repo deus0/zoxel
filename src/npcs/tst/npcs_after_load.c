@@ -54,7 +54,7 @@ static inline byte zox_tst_npcs_spawn_settled(ecs* world, int* zones, int* spawn
             const entity chunk = it.entities[i];
             *zones += values[i].value != 0;
             *spawned += zox_has(chunk, CharactersSpawned);
-            dirty += zox_has(chunk, NpcSpawnZoneDirty) && zox_getv(chunk, NpcSpawnZoneDirty);
+            dirty += zox_tst_npc_zone_changing(world, chunk);
             if (zox_getv(chunk, RenderDistance) <= character_spawn_distance) {
                 const entity terrain = zox_get_parent(world, chunk);
                 const byte depth = zox_valid(terrain) ? zox_getv(terrain, NodeDepth) : 0;

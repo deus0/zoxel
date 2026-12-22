@@ -77,7 +77,6 @@ void light_beam_system(iter* it) {
     zox_sys_out(SunlightQueue);
     zox_sys_out(LightQueue);
     zox_sys_out(LightOctree);
-    zox_sys_out(LightOctreeDirty);
     entity realm = 0;
     byte solidity[zox_light_solidity_length];
     memset(solidity, 1, zox_light_solidity_length);
@@ -92,7 +91,6 @@ void light_beam_system(iter* it) {
         zox_sys_o(SunlightQueue, sunlight_queue);
         zox_sys_o(LightQueue, floodlight_queue);
         zox_sys_o(LightOctree, root_lights);
-        zox_sys_o(LightOctreeDirty, dirty);
         if (!sunlight_queue->count) {
             continue;
         }
@@ -130,6 +128,7 @@ void light_beam_system(iter* it) {
             break;
         }
         zox_sys_budget_start(light_beam);
+        byte dirty = 0;
         uint beams = 0;
         while (1) {
             if ((beams & 63) == 63 && light_beam_budget_spent + get_time_ms() - light_beam_budget_start >= light_beam_budget_ms) {
@@ -193,12 +192,15 @@ void light_beam_system(iter* it) {
                     solidity,
                     liquids))
                 {
-                    dirty->value = zox_dirty_trigger;
+                    dirty = 1;
                 }
             }
             beams++;
         }
         zox_sys_budget_end(light_beam);
+        if (dirty) {
+            zox_add(e, LightOctreeDirty);
+        }
     }
     zox_sys_on_end();
 } zoxd_system(light_beam_system);

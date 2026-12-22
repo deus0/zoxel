@@ -53,7 +53,6 @@ static inline void zox_tst_tv_ground(ecs* world) {
         optimize_reduce_VoxelNode(node);    // as generated: its parents hold their most common solid
         zox_setv(chunk, RenderDistance, 0);
         zox_setv(chunk, NpcSpawnZone, 1);
-        zox_setv(chunk, NpcSpawnZoneDirty, 0);
     }
 }
 

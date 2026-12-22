@@ -7,7 +7,6 @@ void prefab_add_lights3(ecs* world, entity e, byte depth) {
     zox_setv(e, LightQueue, 0);
     zox_setv(e, DarkQueue, 0);
     // Events
-    zox_setv(e, LightOctreeDirty, 0);
     zox_setv(e, GenerateCounter, 0);   // its generate steps (core Generating), its light counted (sys/generated.c)
     spinlock light_lock;
     spinlock_init(&light_lock);
@@ -25,7 +24,7 @@ void spawn_prefabs_lights3(ecs* world) {
 }
 
 byte is_chunk_lights_busy(ecs* world, entity e) {
-    return zox_getv(e, LightOctreeDirty);
+    return zox_has(e, LightOctreeDirty) || zox_has(e, LightOctreeUpdate);
 }
 
 byte is_chunk_generating_sunlights(ecs* world, entity e) {

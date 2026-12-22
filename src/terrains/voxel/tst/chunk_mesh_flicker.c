@@ -680,7 +680,7 @@ static inline int zox_tst_cmf_chunk_text(ecs* world, entity chunk, char* text, i
         zox_tst_cmf_frames - (int) zox_tst_cmf_find(zox_tst_cmf_changed_at, chunk)->value,
         zox_has(chunk, ChunkLodDirty) ? zox_getv(chunk, ChunkLodDirty) : -1,
         zox_has(chunk, Generating) ? zox_getv(chunk, GenerateCounter) : -1, zox_chunk_lighting_busy(world, chunk),
-        zox_has(chunk, LightOctreeDirty) ? zox_getv(chunk, LightOctreeDirty) : -1, (int) zox_get(chunk, SunlightQueue)->count,
+        is_chunk_lights_busy(world, chunk), (int) zox_get(chunk, SunlightQueue)->count,
         (int) zox_get(chunk, LightQueue)->count, (int) zox_get(chunk, DarkQueue)->count,
         zox_getv(chunk, NodeDepth));
     entity meshes[zox_chunk_meshes_max];

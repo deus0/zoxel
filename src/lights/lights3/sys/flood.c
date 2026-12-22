@@ -169,7 +169,6 @@ void light_flood_system(iter* it) {
     zox_sys_out(LightQueue);
     zox_sys_out(LightOctree);
     zox_sys_out(BlockLightOctree);
-    zox_sys_out(LightOctreeDirty);
     entity realm = 0;
     byte solidity[zox_light_solidity_length];
     memset(solidity, 1, zox_light_solidity_length);
@@ -187,7 +186,6 @@ void light_flood_system(iter* it) {
         zox_sys_o(LightQueue, light_queue);
         zox_sys_o(LightOctree, sky_lnode);
         zox_sys_o(BlockLightOctree, block_lnode);
-        zox_sys_o(LightOctreeDirty, light_node_dirty);
         spin_lock(&light_queue->lock);
         byte has_light = light_queue->count != 0;
         spin_unlock(&light_queue->lock);
@@ -339,7 +337,7 @@ void light_flood_system(iter* it) {
         }
         zox_sys_budget_end(light_flood);
         if (dirty) {
-            light_node_dirty->value = zox_dirty_trigger;
+            zox_add(e, LightOctreeDirty);
         }
         zox_sys_increment();
     }

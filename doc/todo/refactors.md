@@ -31,11 +31,11 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 		- 1. `StreamDirty`, `StreamDirty2`: on a streamer, not on chunks: done (done.md 2026-12-22)
 		- 2. `RenderDistanceDirty`: done, gone: the set of `RenderDistance` is the event (done.md 2026-12-22)
 		- 3. `RenderDepthDirty`: done, gone the same way (done.md 2026-12-22)
-		- 4. `LightOctreeDirty`, `NpcSpawnZoneDirty`: next, read settled too (engine/states.md, pending reads)
+		- 4. `LightOctreeDirty`, `NpcSpawnZoneDirty`: done, a pair each (done.md 2026-12-22)
 	- PlayerStateDirty, ActiveActionDirty, GenerateCharacter: state machines read by value, left as they are
-- Left of the shared `Generate` byte, a generic tag since 2026-12-22 (done.md): `GenerateCharacter`, a state read by
-  value, and `GenerateTown`, a byte with two steps (homes, then roads: a tag a step). Regions, tunks, chunks and realms
-  start on core `Generating`, their steps' observers and counter on it: move the start to `Generate`, or leave it
+- Left of the shared `Generate` byte, a generic tag since 2026-12-22 (done.md): `GenerateTown`, a byte with two steps
+  (homes, then roads): a tag a step. `GenerateCharacter` stays, a state read by value. Regions, tunks, chunks and realms
+  stay on core `Generating` (decided 2026-12-22): their steps' observers and counter are on it
 
 ### Small (a few hours)
 
@@ -594,8 +594,7 @@ Performance work: measured first, compared after.
 	- far 32 (2026-11-21): ~75 to 80 of ~1000 stream frames over 8.3ms, 10 to 11.5ms each: ~6ms of many small
 	  systems and a ~2.5 to 3ms merge (that frame's table changes), no one system spiking (the stream sweep was 6.6ms,
 	  spread over frames now)
-	- the chunk dirty states' increment systems (~0.4ms a frame over every chunk): Priority, dirty states to tags
-	- then the build chain's tags (BuildChunkSides, BuildMesh, MeshDirty, ChunkLodDirty, ChunkUpdate, FindNeighbors):
+	- the build chain's tags (BuildChunkSides, BuildMesh, MeshDirty, ChunkLodDirty, ChunkUpdate, FindNeighbors):
 	  400 to 600 table moves a frame, most of the ~0.85ms merges and ~0.35ms observers an average frame
 
 ### More

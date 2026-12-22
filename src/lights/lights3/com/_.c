@@ -7,7 +7,7 @@ zoxc_octree_basic(BlockLightOctree, darklight);  // blocks' light (dat/_.c), und
 
 create_octree_optimizer(LightOctree, 0);
 zoxc_byte(LightOctreeDepth);
-zoxc_state(LightOctreeDirty);
+zoxc_dirty(LightOctree);    // its light changed: a pass in its systems (dark, flood, beam, edit) adds LightOctreeDirty
 
 zoxc_queue(SunlightQueue, SunlightUpdate, 1);
 zoxc_queue(LightQueue, LightUpdate, 1);
@@ -26,7 +26,7 @@ void zox_components_lights3(ecs *world) {
     zoxd_octree(LightOctree); // zoxd_node
     zoxd_octree(BlockLightOctree);
     zoxd_byte(LightOctreeDepth);
-    zoxd_state(LightOctreeDirty);
+    zoxd_dirty(LightOctree);
     zoxd_queue(SunlightQueue);
     zoxd_queue(LightQueue);
     zoxd_queue(DarkQueue);

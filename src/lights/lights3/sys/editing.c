@@ -34,7 +34,6 @@ void voxel_light_system(iter* it) {
     zox_sys_out(DarkQueue);
     zox_sys_out(LightOctree);
     zox_sys_out(BlockLightOctree);
-    zox_sys_out(LightOctreeDirty);
     entity realm = 0;
     byte solidity[zox_light_solidity_length];
     memset(solidity, 1, zox_light_solidity_length);
@@ -59,7 +58,6 @@ void voxel_light_system(iter* it) {
         zox_sys_o(SunlightQueue, sun_queue);
         zox_sys_o(LightQueue, light_queue);
         zox_sys_o(DarkQueue, dark_queue);
-        zox_sys_o(LightOctreeDirty, light_node_dirty);
         if (!input_queue->count) {
             continue;
         }
@@ -261,7 +259,7 @@ void voxel_light_system(iter* it) {
                 set_LightOctree(root_lnode, depth->value, update.position, darklight);
                 set_LightOctree(block_lnode, depth->value, update.position, darklight);
                 spin_unlock(&lightlock->value);
-                light_node_dirty->value = zox_dirty_trigger;
+                zox_add(e, LightOctreeDirty);
             }
         }
     }

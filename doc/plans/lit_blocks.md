@@ -20,7 +20,7 @@ the same way), the reverse (soil beside grass in sunlight turning grassy), crops
 
 ## When it's checked: when light changes, not by scanning
 
-1. Light already marks a chunk when its light changes (`LightOctreeDirty`, set by flood, dark and refresh). An
+1. Light already marks a chunk when its light changes (`LightOctreeDirty`, added by flood, dark, beam and edits). An
    observer on it adds the chunk to the lit blocks' queue, once (a tag, `LitBlocksDirty`), only if the chunk holds
    any block with a light rule (a per chunk count, kept by generation and edits: most chunks, sky and deep stone,
    never enter).
