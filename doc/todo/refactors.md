@@ -15,23 +15,34 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 
 ### In progress
 
-- Byte states to tags (doc/engine/states.md, Invisible done 2026-12-21); GenerateRealm later. Each left is a
+- Byte states to tags (doc/engine/states.md, Invisible done 2026-12-21); GenerateRealm by work tags is current.md 5 item 2. Each left is a
   multi-step machine, not one on/off, so a tag a step or a written order (as GenerateTexture):
-	- GenerateTunk (start, heights, .., towns, end; written by tunks, heights, mountains, biomes, vegetation,
-	  towns), GenerateRegion (start, dungeons, population, towns, end): many tests waiting on the byte values
+	- (GenerateRegion, GenerateTunk and GenerateChunk are work tags since 2026-12-22, done.md)
 	- ChunkLodDirty: generate, generating, spawn, toggle (1 to 4), read by value in transition.c, sides.c, lights
-	- RenderDepthDirty, RenderDistanceDirty, LightOctreeDirty, NpcSpawnZoneDirty, StreamDirty, StreamDirty2
-	  (`zoxc_state` trigger, active, end; ~155 sites): the `zoxc_dirty(T)` pair maps them (trigger to TDirty,
-	  active to TUpdate); watch readers treating any non-zero as busy and each reader's phase against the swap
+	- Dirty states to tags (decided 2026-12-22), one state a commit, on a branch till it's measured. Performance
+	  decides, not tidiness:
+		- why: a byte's increment system walks every chunk every frame (~0.4ms). Against: a tag moves its chunk to
+		  another table each time it's added or removed, and one chunk crossing dirties thousands at once
+		  (engine/experiments.md: `RenderDistanceDirty` removed when settled, streaming p99 19.35 to 23.47ms)
+		- how: `zoxc_dirty(T)`, `TDirty` the frame it changes and `TUpdate` the whole next frame, readers on `TUpdate`
+		- lands if: `perf_stream --release` (far 8) and `perf_terrain --gpu` (far 24, experiments.md) are no slower
+		  than the commit before it, average fps and slowest frame, a few runs each. Slower: that state stays a byte,
+		  its numbers go in engine/experiments.md
+		- 1. `StreamDirty`, `StreamDirty2`: on a streamer, not on chunks: done (done.md 2026-12-22)
+		- 2. `RenderDistanceDirty`: done, gone: the set of `RenderDistance` is the event (done.md 2026-12-22)
+		- 3. `RenderDepthDirty`, `LightOctreeDirty`, `NpcSpawnZoneDirty`: next, 2's way where it fits (an observer adding
+		  a work tag). The last two are read settled too (engine/states.md, pending reads)
 	- PlayerStateDirty, ActiveActionDirty, GenerateCharacter: state machines read by value, left as they are
 - The shared `Generate` state (a `zoxc_state` byte, deprecated: doc/engine/depreciated.md "Byte states") off its
   ~55 files: biomes, textures, characters, parts, quests, npcs, nodes, maps..: `Generate` itself becomes a generic
   tag (2026-12-21), used where it applies (the systems' queries also match the entity's kind, i.e. Biome),
   a `GenerateX` tag only where one entity has several generators done apart (the texture Draw tags); core
-  `Generating` while busy. The byte generators too (GenerateChunk 111 uses, GenerateMusic, GenerateName), and
-  GenerateCharacter, a state. Until this refactor the byte generators become their own GenerateX tags (GenerateRegion,
-  GenerateTunk), folded into the generic tag here. `Generate` now: 43 uses in 31 files, 5 systems
-  read it (biome colours and blocks, the node linker, texture draw, the game's biome blocks), the rest set it
+  `Generating` while busy. The byte generators too (GenerateMusic, GenerateName), and
+  GenerateCharacter, a state. Until this refactor the byte generators become their own GenerateX tags (GenerateChunk,
+  GenerateRegion and GenerateTunk are work tags since 2026-12-22), folded into the generic tag here. `Generate` now: 43 uses in 31
+  files, 5 systems read it (biome colours and blocks, the node linker, texture draw, the game's biome blocks), the rest
+  set it
+  Regions start on core `Generating` (2026-12-22, as `Generate` is still a byte): they move to the `Generate` tag here.
 
 ### Small (a few hours)
 
@@ -61,6 +72,10 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   owns the entry point, vodes3 the application), so terrain edits don't depend on combat skills
 - Queue delays by time, not frames
 - The pickup collider a child entity of the player
+
+- Low priority: the nodegraph tool folders named as the module folders say (doc/howto/onboarding.md, `dbg/` for
+  debug tools): src/nodes/tool, src/models/tool and src/textures/tool to `dbg/`, and src/debug/tol; after the tool
+  work in them is committed
 
 ### Medium (a day or two)
 
@@ -110,6 +125,8 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - An import call for the import workflow
 - More component checks (zox_has, safety checks), caught while testing
 - A features.md listing every feature by module, and what's missing against other game engines
+- Node pins generic, later (decided 2026-12-22, not now): generic `PinA`, `PinB`, `PinC` (a node has a set number of
+  pins and knows what each means) in place of the 25 role tags (~220 uses); the scatter and repeat nodes use them first
 
 ### Large (a week or more)
 
@@ -221,9 +238,9 @@ profile each, systems and observers counted together):
 **Byte states to event tags** (the way: an event tag added and removed instead of a byte set, a system removing
 it, an Update variant tag the update systems read as a [none] term)
 - GenerateTexture done (2026-12-13): a GenerateX tag per generator, core `Generating` (non fragmenting) while busy
-  (`generate_begin`, `generate_end`); next the same for GenerateRealm, GenerateTunk, GenerateRegion
-- PlayerStateDirty, NpcSpawnZoneDirty, ActiveActionDirty, StreamDirty, RenderDepthDirty (set per system, not a
-  zoxc_state, for terrain chunks too), ChunkLodDirty (a byte), RenderDistanceDirty, StreamDirty2
+  (`generate_begin`, `generate_end`); GenerateRegion done (2026-12-22, a work tag a module and GenerateCounter);
+  GenerateTunk and GenerateChunk done (2026-12-22, the same); next GenerateRealm
+- PlayerStateDirty, ActiveActionDirty, ChunkLodDirty (a byte); the other dirty states are in Priority
 - A generic Dirty tag, used by stats
 - Initialize a non fragmenting tag, removed at the frame's end
 
@@ -581,9 +598,7 @@ Performance work: measured first, compared after.
 	- far 32 (2026-11-21): ~75 to 80 of ~1000 stream frames over 8.3ms, 10 to 11.5ms each: ~6ms of many small
 	  systems and a ~2.5 to 3ms merge (that frame's table changes), no one system spiking (the stream sweep was 6.6ms,
 	  spread over frames now)
-	- the chunk dirty states (RenderDepthDirty, RenderDistanceDirty, LightOctreeDirty, NpcSpawnZoneDirty) become event
-	  tags as doc/engine/states.md says (2026-12-21: tags, not a DirtyState bitmask), so their increment
-	  systems (~0.4ms a frame over every chunk) and readers only see dirty chunks. Profile before and after
+	- the chunk dirty states' increment systems (~0.4ms a frame over every chunk): Priority, dirty states to tags
 	- then the build chain's tags (BuildChunkSides, BuildMesh, MeshDirty, ChunkLodDirty, ChunkUpdate, FindNeighbors):
 	  400 to 600 table moves a frame, most of the ~0.85ms merges and ~0.35ms observers an average frame
 

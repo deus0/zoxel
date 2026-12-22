@@ -3,8 +3,8 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 
 ## UI and Huds
 - xr: the options window is too big in view, its close button hard to reach; sized to the view (2026-12-16)
-- Sliders and scrollbars: click the track to jump there; sliders on integers snap to them on release, and show
-  their points with little arrows
+- Sliders: on integers they snap to them on release, and show their points with little arrows; the dpad slides a
+  selected one (queued: dpad-slider)
 - The ui scale setting applies as you drag it. Needs a design call first: a live resize ends the slider drag;
   ui_settings_on_dirty sets ui_scale, read only by uis spawned after. Then respawn or re-layout the scale
   dependent uis, from src/ui/sys/settings.c
@@ -12,28 +12,25 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 - Textures from blueprints, as models are: frames, icons and others as nodes, for reuse
 - A slider's text at depth 5 while sliding
 - A float Size2 on ui elements, for mesh resizing
-- A stats panel on the taskbar, with its header and window
 - Pause: a blacked out screen that blocks clicks on other uis and closes the game uis; game uis behind a blur
 - Game uis in the realm's colours, so play feels apart from the main menu
 - Button highlights: their own HighlightColor and outline colour, lerped to, not just brightness
 - A smaller close button: a square with a circle pattern, an icon instead of the X
 - Glyphs for keys and buttons
-- Loading screen: a cancel button, the count of chunks loaded
+- Loading screen: a cancel button (queued: loading-cancel), what the realm is doing (queued: loading-realm-stage)
 - A confirm screen before deleting a realm (huds/eve/realm_load.c has a TODO for it)
-- A log at the bottom left: new lines fade out, a line on level up; a log window in the game menu with older lines
-  (game_log keeps none yet)
+- The game log (bottom left, lines fading: GameLogLine): a line on level up; a log window in the game menu with
+  older lines (game_log keeps none yet)
 - An item's quantity label as the icon's child, held by the mouse too
 - Tooltips on empty part slot frames
 - A selected icon's frame outline updated; a selected text option's glyph colours
-- The build's version and date at the main menu's bottom right
-- A label top left over the stats: the selected block or npc
+- A label under the stats panel: the selected block or npc (queued: selected-label)
 - A generated mouse cursor texture (an arrow)
 - Windows: a maximize button on the map's header, a resize grabber at the corner
 
 ## Map
-- Markers on the map and minimap (player markers are in, maps/sys/marker.c):
-	- npcs: peaceful, hostile, quest givers
-	- quest states: ! a new quest, ? hand in
+- Markers on the map and minimap (players, npcs by kind and quest givers' ! and ? are in: maps/ins/npc_marker.c):
+	- outlines so they're seen (queued: map-markers-outlines)
 	- a town at the minimap's edge with a town icon, hinting where to go (edge markers for important things)
 - A mask round the map
 - Only changed pieces update, not the whole map; the map texture apart (spawned with the map, a tunk's child,

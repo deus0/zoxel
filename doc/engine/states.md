@@ -175,7 +175,7 @@ Entities with 20 components:
 - Core `Dirty` / `Update` also: grids (grid_system on Update; as an observer it laid icons out before their sizes
   settled, tst navigator_inventory)
 - Non fragmenting with observers also: `InsideBlockDirty` (water splash, block step sounds, a cleanup)
-- Bytes kept:
+- Bytes kept (the pending reads and render events are tried as tags since 2026-12-22, todo/refactors.md Priority):
   - machines: `PlayerStateDirty`, `GameStateDirty`, `Generate`, `GenerateCharacter`, `PickedUp`
   - action timers: `ActivateBegin`, `WarmupState`, `Activate`, `CooldownState`, `TriggerActionA/B/E`,
     `ActiveActionDirty`

@@ -28,7 +28,7 @@ The [modularity plan](../plans/modularity.md) covers build baselines, the Flecs 
   fixtures and their list: [engine/tests.md](../engine/tests.md#patterns) (Fixtures by module)
 - Left in the full app until they have a fixture of what they use (each marked `zox_tst_set_full`):
   - `lines2_render`: its ui line needs a canvas (ui, above geometry)
-  - `icon_bake`: a realm's item models (models, above chunks), wants a one-model fixture
+  - `icon_bake`: a realm's item models (models, above chunks), wants a one-model fixture (queued: icon-bake-fixture)
   - terrains' streamed land tests (tables_stream, two_streamers, coop_streamers, stream_unload, lod_flyby,
     lighting_disabled, perf_terrain): nothing generates land in terrains' build (heights is above)
   - glow_views, lamp_views (the menu camera's post pass, the lamp model), terrain_render (the test level)

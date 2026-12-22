@@ -31,8 +31,9 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
 - A slight directional light over the AO on coloured voxes
 - Texture outlines as a separate mask texture (0 or 1), so outlines are easier to change; a mask in the generation
   data to put different materials on frames
-- Character draw distance apart from the block draw distance, in settings
-- Post processing sliders: noise and vignette, down to off
+- Character draw distance apart from the block draw distance, in settings; npc spawning (SimulationLod) may differ from both (queued: sim-vs-render-distance)
+- Post processing sliders: noise and vignette (a toggle now, zox_vignette), down to off; a noise setting for the
+  skybox too (queued: noise-vignette-sky)
 - Nicer fog
 - Custom materials and shaders easier to add (components found from the shader file?)
 - Glow tilemap: a block's glow per pixel, the tilemap's alpha (or a second map beside it) a texel's glow, i.e. a
@@ -59,12 +60,9 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
   XR_KHR_vulkan_enable2 path is the Quest's, not tied to a platform); CI jobs like android_xr, after the xr tests;
   tested headless on Monado's simulated headset (no PC VR here)
 
-- XR on vulkan: openxr has it (XR_KHR_vulkan_enable2), our xr code is gl es (egl context, gl swapchain images,
-  src/xr/openxr): a vulkan session and its swapchain images as the vulkan module's render targets; android.sh
-  --xr --vulkan errors until then
 - 3D raycasting uis: rays from the hands (the controllers' aim poses, their pointer zevices) at 3D uis (canvas3
   panels, the 3D windows), hovered, clicked and dragged as a mouse's are, a ray drawn from each hand; tooltips on
-  hover; then a 3D window's close button
+  hover; then a 3D window's close button (rays on 3D lists and menus are in: tst xr_list_scroll, xr_menu)
 - Pass-through 3D ui rays: let a canvas opt into passing a hand ray to the next visible canvas instead of always taking
   the nearest hit. Keep the shared pointer/2D element pipeline; add canvas filtering, not another element picker
 - Hand huds as slow-orbit bracelets: the left hand carries the taskbar and map, the right the actionbar and stats. Use

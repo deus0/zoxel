@@ -14,7 +14,7 @@ Terrain, generation, towns, blocks, textures, models: features to do, by module.
 	- interrupted fades turn round and fade the other way
 - Don't change the streamed chunks while the player's body overlaps a chunk edge; wait until it doesn't
 - Chunks with a save file: flag them, then load their contents a lod level at a time
-- A seed per chunk, so npcs spawn the same every time a chunk loads
+- A seed per chunk, so npcs spawn the same every time a chunk loads (queued: chunk-seed-npcs)
 - Stream a region only at a new game's start, just enough to place the first town and spawn the player
 
 ## Generation, Biomes and Regions
@@ -34,10 +34,9 @@ Terrain, generation, towns, blocks, textures, models: features to do, by module.
 - `--findtree`: the player character walks to the nearest tree on its own, with the npc ai's move to a target, so
   npcs can use it too (find a tree, a home, food) and a test can watch it get there
 - Caves ([modules/caves.md](../modules/caves.md), Next): cheese and spaghetti noise carving, then water, lava, ores and
-  monsters (the worms are in)
+  monsters (the worms are in). Highways don't know them: one can pave over a mouth or cut into a tunnel's roof
 - Biomes use their climate: hot ones drier blocks, cold ones snow on top, moisture sets vegetation density
 - Tune zox_biome_blend (the climate distance a blend fades over, 0.035 now) by eye in game
-- Region seeds from the realm's seed and the region's position; mountains generated from them
 - A biome's colours based on the biomes before it, so each stands out
 - A biome map per region, to coordinate what's placed in it
 - Regions: destroyed when out of range, lod levels, links to their towns and mountains

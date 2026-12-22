@@ -3,7 +3,8 @@ Items, quests, saves: features to do, by module. The near queue is in [next.md](
 
 ## Items and Placing
 - A rare item (head2 rare): a purple frame in its slot, a "Rare" line in its tooltip, 2D sparkles over its icon
-  (like a shiny); then rarity on every item, framed by it
+  (like a shiny); then rarity on every item, framed by it; rarity tags exist (src/_/com: Common..Legendary), colours
+  from the realm (queued: rarity-realm-colours)
 - The placement gizmo shows more when placing several blocks; a 3D cube gizmo where a held block would go
 - Crafting (not implemented): recipes and a working crafting ui
 	- built from the ui modules, adding what they lack; the normal item ui, no crafting user references
@@ -14,20 +15,18 @@ Items, quests, saves: features to do, by module. The near queue is in [next.md](
 - Chickens drop chicken heads (5%), held in hand as a vox item
 - A drop item button
 - Vox model items in the world: flowers drop as theirs
-- Held items: the model spawned as the character's child when the action switches
-- New items wait a moment before they can be picked up
+- New items wait a moment before they can be picked up (queued: pickup-delay)
 - An item's count goes up as its world item reaches you, not when it's picked up
-- A pickup event to hook systems onto: picking up a body item dirties the body
-- Placing: the position locked from the click, the camera turning slower while locked
-- Grass particles take the grass block's colour
+- A pickup event to hook systems onto: picking up a body item dirties the body (queued: pickup-event)
+- Placing: the position locked from the click, the camera turning slower while locked (queued: placement-lock)
+- Grass particles take the grass block's colour (queued: grass-particles-colour)
 
 ## Quests and Dialogue
 - The starting quest (find a town) tracked from the start, rewarded with a coin (a coin model)
 - A quest to craft a bed: the npc tells you how (the bed recipe, Items)
 - Direction at the start: a player feels lost. An npc that sees a new player comes up, talks to them and gives the
   town starter quest (a tag on the player for npcs to find)
-- A cookie collector quest: collect 5 cookies, rewarded with a top hat (+3 strength, +2 agility)
-- Quest hand in rewards: 20 xp, more cookies, particles
+- Quest hand in rewards: particles (xp, coins and items paid: gam/zoxel/sys/quests.c)
 - Long dialogue lines (not high priority): cut with ... now (text_truncate); show them in parts (Next shows the rest,
   the window animating between them), or scale the text to fit
 - Dialogue choices: a conditional dialogue node, reply options in the games' dialogues, the footer grows to fit them;

@@ -117,3 +117,26 @@ The organ's, release, by its function and by its graph (2026-12-22), the same sa
 |---|---|
 | `organ_sound` | 0.2 |
 | its graph (`sound_graph_organ`) | 0.2 |
+
+## Instruments keeping their notes (2026-12-22, step 4 of [the plan](../plans/sounds.md)), before building it
+
+A note is its base sound resampled to its frequency, then shaped (envelope, volume, clip guard or normalizing). A kept
+note would save the resampling only. Release, no other builds running.
+
+| | Resampling, ms | Shaping, ms | Resampling's share |
+|---|---|---|---|
+| the realm's two songs, 722 notes | 67 | 131 | 34% |
+| every note of the effects, hits and jingles, once | 7 | 19 | 28% |
+| a second of piano | 0.08 | 0.35 | 18% |
+| a second of soft piano | 0.09 | 0.17 | 34% |
+
+What the instruments would keep, a note a frequency (a steady one's period, a whole note as long as the longest asked for):
+
+| Asked for by | Notes | Memory, mb |
+|---|---|---|
+| the realm's two songs | 74 | 20.0 |
+| the effects, hits and jingles | 188 | 11.5 |
+| all of them | 257 | 30.8 |
+
+- The base sounds are 15.6mb, so keeping every note would triple the memory.
+- Saved: about 0.09ms a song's note, after its first play. Shaping is twice that and would stay.

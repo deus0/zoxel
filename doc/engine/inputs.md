@@ -32,7 +32,7 @@ match the raw zevices for it.
 | fly up, down | E, Q (fly mode) | none | none | `player_fly_system`; Q E also move the free camera |
 | primary (`TriggerActionA`) | left button held | RT held, XR's right trigger | attack button | `player3d_trigger_system` (first person only); `button_event_attack` |
 | use, talk (`TriggerActionB`) | right button pressed | LT pressed, XR's left trigger (its own ray) | speak button | `player3d_trigger_system`, `xr_hand_left_uses`; `button_event_speak` |
-| leave a dialogue (`TriggerActionE`) | none | none | none | `dialogue_exit_system` reads it, nothing sets it |
+| leave a dialogue (`TriggerActionE`) | none | none | none | `dialogue_exit_system` reads it, only a test sets it (`trigger.c` would, its key never read) |
 | action step | wheel (locked) | LB, RB, dpad left and right | tap the icon | `actions_shortcut_system` |
 | action pick | 1 to 0 | none | tap the icon | `actions_shortcut_system`, `touch_select_action` |
 | camera mode | F2 | R3 | none | `player_toggle_camera_system` |
@@ -59,7 +59,7 @@ the right level), `player_script_stick` and `player_script_turn` (added inside t
 ## Problems, worst first
 
 1. **No action layer: every reader matches devices itself.** About 25 systems each walk devices then zevices, each with
-   its own keyboard branch, `Disabled` checks, `Finger` skips and terminal check (`player_terminal_open` in 12 places).
+   its own keyboard branch, `Disabled` checks, `Finger` skips and terminal check (`player_terminal_open` in 10 places).
    A binding lives in the system that reads it, so rebinding, a new device or a fix is one edit per system.
 2. **Readers disagree on the same intent.** Jump: `player3d_jump_system` checks water and `DisableMovement`, the touch
    button only `CanJump`. Pause: `player_pause_system` and `button_event_pause_game` each toggle `GameStateTarget`.

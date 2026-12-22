@@ -17,4 +17,4 @@ Node graphs are how the game is made: what is generated (textures, vox models, b
 - graphs are designed in the editor: placed, linked, their variables tuned, the result previewed as it changes
 - the editor manages creation work: which graphs exist, what uses them, what each makes
 
-How graphs run: [engine/graphs.md](../engine/graphs.md).
+What a node is: [nodes.md](nodes.md). How graphs run: [engine/graphs.md](../engine/graphs.md).

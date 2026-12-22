@@ -42,7 +42,6 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   on the active ragdoll bodies (the dynamic bodies drive the swing, less hand made animation)
 - chop (doc/design/skills.md), after the gear slots and held weapons: a sharp weapon equipped, trees knocked down and
   cut up into logs; better as a lumberjack (jobs)
-- xr ghost hands (doc/design/vr.md): a faint voxel hand at each real hand when the body's arms can't reach it
 - perf tests that automate settings: each rendering setting (post effects, view distance, shadows, refresh rate)
   stepped through on a fixed scene, its frame time recorded per setting and device (desktop, Quest), so settings'
   costs are measured, never guessed (later: presets picked from the numbers)
@@ -66,7 +65,8 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
 - [ ] far 16's load tail (1.4s to 3.1s, after its load screen: meshes and swaps alone) is rounds of builds in a row:
       a region commits, its neighbours' borders rebuild against it, then theirs. Polling less didn't shorten it
       (experiments.md). Fewer rounds: far first reveals planned as they'll show (done under the load screen only, as
-      a reveal beside one not shown yet is a hole while it's in view). Undecided: may show far-edge gaps for frames
+      a reveal beside one not shown yet is a hole while it's in view). Undecided: may show far-edge gaps for frames.
+      First: the profiler's transition parts over a far 16 load, which stage a round waits on isn't known (2026-12-22)
 
 ## Post processing cost
 - [ ] far 8 idle by post setting (2026-12-20, one run each): all on 558fps, outlines off 796, bloom off 635, both off
@@ -107,7 +107,7 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
   (block placement lag, doc/engine/experiments.md)
 - the streamer keeps its chunk until it's half a block past the edge (its own margin, in the streamer's position
   system), so walking along an edge doesn't step the stream back and forth
-- perf test perf_stream_edge: the body walked back and forth over a chunk edge at far 10, logs the slowest frame,
+- perf test perf_stream_edge: the body walked back and forth over a chunk edge at far 10, logs the slowest frame, (queued: perf-stream-edge)
   frames to settle and meshes rebuilt per step (1 step with the margin, not one each way); on desktop and the Quest
 
 ## Vulkan XR (Vulkan is the flagship)
@@ -148,8 +148,8 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 - clicking a stand's item: the merchant comes over, talks about it, offers its price; buy or decline as dialogue
   options (the quests' accept choice), buying takes coins and gives the item
 
-  - Build a shared rig-only fixture for the pose-maths tests: actions.c's six, xr_look_down, xr_fps, xr_wrist_stats
-  - Merge the variant pairs to one run: xr_door/xr_door_down, xr_taskbar/xr_nav_taskbar, xr_talk/xr_talk_taskbar
+  - Build a shared rig-only fixture for the pose-maths tests: actions.c's six, xr_look_down, xr_fps, xr_wrist_stats (queued: pose-rig-fixture)
+  - Merge the variant pairs to one run: xr_door/xr_door_down, xr_taskbar/xr_nav_taskbar, xr_talk/xr_talk_taskbar (queued: xr-variant-merge)
   - Keep the play-stage gate only for the voxel readers (xr_actions, xr_hand_rays, xr_door); drop it for the rest
-  - Cut the screenshot settles in xr_ui_over and xr_ui_steady: one middle-pixel measure per state, not per shot
+  - Cut the screenshot settles in xr_ui_over and xr_ui_steady: one middle-pixel measure per state, not per shot (queued: xr-ui-settles)
   - Run the seven-file batch once: action_select, talk_punch, menu_buttons, hand_rays, list_scroll, door, terminal

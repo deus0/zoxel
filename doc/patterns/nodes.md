@@ -1,5 +1,17 @@
 # Node graphs, processes and variables
 
+A node is a function with:
+- in: the previous node's `NodeLink` to it
+- inputs: pins tagged by role (`PinCount`), each its own value, a graph variable (`VariableLink`) or an entity
+  (`ValueLink`: a fill's shape)
+- a kind tag (`ModelFillNode`) saying which function
+- an output: `NodeLink` to its next node
+
+Model and texture graphs run as stacks: the chain compiles to steps and the module's runner calls each kind's step
+function (models/sys/stack.c, textures/sys/draw.c), nothing added per run. Dialogue and quests run as processes (below).
+
+## Processes
+
 Use a graph when several runs share a blueprint. The graph owns nodes, pin wiring and default variables.
 Each process owns its current node, overrides and outputs. Writing a shared default during a run leaks
 one instance's choices into every other run.

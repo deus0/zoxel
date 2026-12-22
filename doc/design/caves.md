@@ -2,84 +2,27 @@
 
 Underground spaces under the terrain, explored with the player's light, a home for monsters and ores.
 
-- Add connection points on region edge, with other edge, it uses a perlin combo of both positions to make joint positions the same
-- create all tunnels from these so it feels like an endless liminal zone
+## Tunnels
 
-## Goals
-- Caves feel varied: big open caverns, long winding tunnels, narrow cracks, and they connect.
-- Deterministic from the realm seed, chunks generate independently and in any order.
-- Cheap enough to generate while streaming (chunks generate on worker threads).
-- Tunnels sometimes reach the surface (cave mouths).
+- Long tunnels wind deep under every part of the world, widening and narrowing as they go, wide enough to walk through.
+- They join from region to region without end, and every tunnel of a region is joined to its others: an endless liminal
+  zone, walked for as long as the player likes without coming up.
+- Each region has a few cave mouths: holes in dry ground, away from mountains, towns and water, with a slope down that
+  can be walked back up.
+- Tunnels keep under the ground, the sea and lakes, and over the world's bottom. Only a mouth opens to the sky.
+- Dungeons and towns are built over them. A tunnel can break into a dungeon's rooms.
+- The same world always has the same caves.
 
-## Approaches
+## To come
 
-### Perlin worms
-- A worm walks from a start point, its direction steered by noise, carving a sphere at each step.
-- Long natural tunnels. Con: a worm crosses many chunks, so a chunk can't carve alone, worms must be planned first; looks samey alone.
-- Pros: good for long tunnels and cave mouths.
-
-### 3D noise "cheese" caves
-- Carve where 3D noise is above a threshold. Big caverns and pillars.
-- Per voxel, chunk local, easy.
-- Con: blobby, isolated pockets.
-
-### 3D noise "spaghetti" tunnels
-- Carve where two 3D noises are both near zero (their zero surfaces intersect in lines).
-- Long thin tunnels that are chunk local.
-- Con: tunnel width hard to control, can look noisy.
-
-### Cellular automata
-- Random fill then smooth a few steps. Organic rooms.
-- Needs neighbours, iterative, not chunk local.
-- Con: not suitable for independent chunk carving.
-
-### Worley (cellular) noise
-- Tunnels along the edges between cells. Connected networks.
-- Con: grid-like if not warped.
-
-## Recommendation
-- Mix: cheese for caverns + spaghetti for local tunnels (both chunk local, per voxel) + perlin worms for long tunnels and cave mouths.
-- Worms reuse the region placement this engine has: a region plans its worms (start points with regions/fun/place.c, paths as line segments with radii, from the seed), each chunk carves the segments that cross it, like towns draw into tunks (regions/fun/tunk.c).
-- Carve after landfill (terrain generation), before vegetation and blocks spawn, so caves cut terrain only.
-- Depth rules: caverns deeper, spaghetti mid, worms can rise to the surface.
-- Biome climate (temperature, moisture) can change caves: wet caves have water, hot ones lava.
-
-## Data
-- CaveWorm entity per worm, children of its region: segments (start, end, radius) in an array component.
-- Settings: cave density, cavern threshold, tunnel width, worm count per region, max depth.
-
-## Generation steps
-1. Region spawns worms (seeded).
-2. Chunk landfill.
-3. Chunk carves cheese and spaghetti per voxel (3D noise at the voxel's world position).
-4. Chunk carves worm segments overlapping its bounds (sphere or capsule distance).
-5. Octree optimise.
-6. Lights (caves dark).
-
-## What the engine has
-
-- 2D noise: perlin_noise, perlin_octaves, simplex_fun_2D (src/maths/noise/noise.c), and seeded 3D perlin with
-  octaves: perlin3, perlin3_octaves (src/maths/noise/perlin3.c), tst maths_perlin3 checks it's continuous and in range
-- region placement (regions/fun/place.c) for worm starts, and the tunk pattern (regions/fun/tunk.c) for drawing
-  a placed thing into the chunks it crosses
-- octree chunks with locks for writers (doc/engine/thread_safety.md), carving is an octree write
-
-## Performance
-- 3D noise per voxel is the cost: sample a coarse grid (every 4 voxels) and interpolate, skip chunks above the surface, skip air.
-- Worm segments: test a chunk's bounds against each segment's box first.
-- Lower lods: carve at lower octree depth.
-
-## Tests
-- cave_carve: carving is deterministic per seed, chunks carved alone match chunks carved with neighbours (no seams).
-- cave_worms: worms stay connected across chunk borders (a voxel path along each worm is air).
-- cave_mouths: some worms reach the surface.
-- perf: carving a chunk under a budget.
+- Big open caverns with pillars, deeper down, and narrow cracks between: caves should feel varied, and connect.
+- The climate over them (temperature, moisture) changes them: wet caves have water, hot ones lava.
+- Ores in their walls, monsters living in them.
+- Caves are dark: the player's light and glowing ores light them.
 
 ## Open questions
-- Cave lighting (the player's light, glowing ores).
+
 - Monsters spawning in caves only.
 - How caves show on the map.
 
-## Status
-
-- design only (2026-11-13), see doc/todo/next.md, first step: a 3D noise function and its test
+Built in [modules/caves.md](../modules/caves.md).
