@@ -168,7 +168,3 @@ page shows each key, so the one to revoke is the one ending in those characters.
 -x Terrain Material doesnt restore on minimize + restore
 -x Post Processing Broken
 -x Screen Rotation event not working
-
-## Windows
-- sdl_mixer is gone (audio is sdl's own, mixed in the engine, see [audio.md](../modules/audio.md)),
-  libs-download.sh and libs-compile.sh still fetch and build it

@@ -21,7 +21,6 @@ Building, installing and debugging the android apks (phone and xr). Release buil
 | `--logcat` / `--logs` | show the device's log after starting |
 | `--verbose` | more build output |
 | `--tests` | include the C test harness; `debug.zoxel.tst` selects a test through adb |
-| `--mixer` | build with SDL_mixer |
 
 Common runs:
 ```bash

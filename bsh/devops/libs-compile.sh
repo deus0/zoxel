@@ -27,7 +27,6 @@ esac
 
 arc="$HOST_ARCH"
 
-
 # Pass in args
 
 # Architecture
@@ -46,7 +45,6 @@ mkdir -p ${library}
 
 USE_SDL3=1
 USE_SDL_IMAGE=0
-USE_SDL_MIXER=0
 USE_MESA=0
 
 for arg in "$@"; do
@@ -60,9 +58,6 @@ for arg in "$@"; do
             ;;
         --sdl-image)
             USE_SDL_IMAGE=1
-            ;;
-        --sdl-mixer)
-            USE_SDL_MIXER=1
             ;;
         --mesa)
             USE_MESA=1
@@ -81,7 +76,6 @@ PKG_CONFIG_LIBDIR=""
 SDL_LIB_NAME=""
 SDL_LIB_IMPORT_NAME=""
 SDL_IMAGE_LIB_NAME=""
-SDL_MIXER_LIB_NAME=""
 SDL_SRC_DIR=""
 
 case "$TARGET" in
@@ -103,12 +97,10 @@ case "$TARGET" in
             SDL_LIB_NAME="SDL3.dll"
             SDL_LIB_IMPORT_NAME="libSDL3.dll.a"
             SDL_IMAGE_LIB_NAME="SDL3_image.dll"
-            SDL_MIXER_LIB_NAME="SDL3_mixer.dll"
         else
             SDL_LIB_NAME="SDL2.dll"
             SDL_LIB_IMPORT_NAME="libSDL2.dll.a"
             SDL_IMAGE_LIB_NAME="SDL2_image.dll"
-            SDL_MIXER_LIB_NAME="SDL2_mixer.dll"
         fi
         ;;
 
@@ -157,19 +149,17 @@ case "$TARGET" in
         if [[ "$USE_SDL3" -eq 1 ]]; then
             SDL_LIB_NAME="libSDL3.so"
             SDL_LIB_IMPORT_NAME="libSDL3.so"
-            SDL_MIXER_LIB_NAME="libSDL3_mixer.so"
             SDL_IMAGE_LIB_NAME="libSDL3_image.so"
         else
             SDL_LIB_NAME="libSDL2.so"
             SDL_LIB_IMPORT_NAME="libSDL2.so"
-            SDL_MIXER_LIB_NAME="libSDL2_mixer.so"
             SDL_IMAGE_LIB_NAME="libSDL2_image.so"
         fi
         ;;
 
     *)
         echo "Unknown target: $TARGET"
-        echo "Usage: $0 [linux|windows] [x86_64|arm64] [--sdl3] [--sdl-image] [--sdl-mixer]"
+        echo "Usage: $0 [linux|windows] [x86_64|arm64] [--sdl3] [--sdl-image]"
         exit 1
         ;;
 esac
@@ -303,50 +293,6 @@ build_if_missing \
     -DSDL_X11_XTEST=OFF \
     -DSDL_TESTS=OFF \
     -DCMAKE_INSTALL_OLDINCLUDEDIR=
-
-# SDL Mixer
-
-if [[ "$USE_SDL_MIXER" -eq 1 ]]; then
-    echo "Compiling SDL_Mixer with Import Library [$SDL_LIB_IMPORT_NAME]"
-    if [[ "$USE_SDL3" -eq 1 ]]; then
-        sdl3_lib="${library}/$SDL_LIB_NAME"
-        echo "  - sdl3 [$sdl3_lib]"
-        build_if_missing \
-            "SDL3_mixer" \
-            "ext/sdl3_mixer" \
-            "ext/sdl3_mixer/build-$BUILD_SUFFIX" \
-            "$SDL_MIXER_LIB_NAME" \
-            "${SDL_MIXER_LIB_NAME%.*}*.${SDL_MIXER_LIB_NAME##*.}" \
-            -DSDL3_DIR="$PWD/$SDL_SRC_DIR/build-$BUILD_SUFFIX" \
-            -DCMAKE_INSTALL_OLDINCLUDEDIR= \
-            -DSDLMIXER_MOD=OFF \
-            -DSDLMIXER_MIDI_FLUIDSYNTH=OFF \
-            -DSDLMIXER_WAVPACK=OFF \
-            -DSDLMIXER_OPUS=OFF \
-            -DSDLMIXER_SAMPLES=OFF \
-            -DSDLMIXER_BUILD_TESTS=OFF \
-            -DSDLMIXER_FLAC_LIBFLAC=OFF \
-            -DSDLMIXER_VORBIS_VORBISFILE=OFF
-    else
-        sdl2_lib="${library}/$SDL_LIB_NAME"
-        echo "  - sdl2 [$sdl2_lib]"
-        build_if_missing \
-            "SDL2_mixer" \
-            "ext/sdl2_mixer" \
-            "ext/sdl2_mixer/build-$BUILD_SUFFIX" \
-            "$SDL_MIXER_LIB_NAME" \
-            "${SDL_MIXER_LIB_NAME%.*}*.${SDL_MIXER_LIB_NAME##*.}" \
-            -DCMAKE_DISABLE_FIND_PACKAGE_SDL2=TRUE \
-            -DSDL2_LIBRARY="${sdl2_lib}" \
-            -DSDL2_INCLUDE_DIR="$SDL_SRC_DIR/include" \
-            -DSDL2MIXER_MOD=OFF \
-            -DSDL2MIXER_MIDI_FLUIDSYNTH=OFF \
-            -DSDL2MIXER_WAVPACK=OFF \
-            -DSDL2MIXER_OPUS=OFF \
-            -DSDL2MIXER_SAMPLES=OFF \
-            -DSDL2MIXER_BUILD_TESTS=OFF
-    fi
-fi
 
 # SDL Image
 

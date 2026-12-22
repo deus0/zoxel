@@ -5,8 +5,6 @@ glew_url="https://github.com/nigels-com/glew/releases/download/glew-2.3.1/glew-2
 sdl3_url="https://github.com/libsdl-org/SDL/archive/refs/tags/release-3.4.14.zip"
 sdl_url="https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.32.8.zip"
 sdl_image_url="https://github.com/libsdl-org/SDL_image/archive/refs/tags/release-2.8.10.zip"
-sdl_mixer_url="https://github.com/libsdl-org/SDL_mixer/archive/refs/tags/release-2.8.1.zip"
-sdl3_mixer_url="https://github.com/libsdl-org/SDL_mixer/archive/refs/tags/release-3.2.4.zip"
 # as khadas as mason 1.3.2 only
 # mesa_url="https://archive.mesa3d.org/mesa-26.1.8.tar.xz"
 mesa_url="https://archive.mesa3d.org/mesa-25.1.9.tar.xz"
@@ -21,7 +19,6 @@ mesa_filepath="ext/mesa.tar.xz"
 USE_SDL3=1
 USE_GLEW=0
 USE_SDL_IMAGE=0
-USE_SDL_MIXER=0
 USE_MESA=0
 USE_VULKAN_WINDOWS=0
 
@@ -39,9 +36,6 @@ for arg in "$@"; do
         --sdl-image)
             USE_SDL_IMAGE=1
             ;;
-        --sdl-mixer)
-            USE_SDL_MIXER=1
-            ;;
         --mesa)
             USE_MESA=1
             ;;
@@ -51,7 +45,7 @@ for arg in "$@"; do
     esac
 done
 
-echo "Downloading Libraries: SDL3 [$USE_SDL3], Glew [$USE_GLEW], Image [$USE_SDL_IMAGE], Mixer [$USE_SDL_MIXER]"
+echo "Downloading Libraries: SDL3 [$USE_SDL3], Glew [$USE_GLEW], Image [$USE_SDL_IMAGE]"
 echo "  - Mesa [$USE_MESA]"
 
 mkdir -p ext
@@ -146,22 +140,6 @@ else
         "$sdl_url" \
         "$sdl_filepath" \
         "ext/sdl2"
-fi
-
-# SDL Mixer
-
-if [[ "$USE_SDL_MIXER" -eq 1 ]]; then
-    if [[ "$USE_SDL3" -eq 1 ]]; then
-        download_and_extract \
-            "$sdl3_mixer_url" \
-            "ext/sdl3_mixer.zip" \
-            "ext/sdl3_mixer"
-    else
-        download_and_extract \
-            "$sdl_mixer_url" \
-            "ext/sdl2_mixer.zip" \
-            "ext/sdl2_mixer"
-    fi
 fi
 
 # SDL Image

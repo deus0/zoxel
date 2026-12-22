@@ -55,7 +55,6 @@ game_name="${1:-zoxel}"
 app_name="${game_name^}"    # First letter will be capitalized
 
 is_run="0"
-sdl_mixer="0"  # audio is sdl's own now, mixed in the engine (src/sounds/mix), --mixer adds sdl_mixer back
 profile="debug"
 signed="0"
 install="0"
@@ -94,7 +93,6 @@ fi
 [[ " $* " == *" --logs "* ]] && logs="1"
 [[ " $* " == *" --verbose "* ]] && verbose="1"
 [[ " $* " == *" --tests "* ]] && tests="1"
-[[ " $* " == *" --mixer "* ]] && sdl_mixer="1"
 [[ " $* " == *" --opengl "* ]] && gfx="opengl"
 [[ " $* " == *" --vulkan "* ]] && gfx="vulkan"
 [[ " $* " == *" --headless "* ]] && gfx="headless"
@@ -143,7 +141,6 @@ src_path="${root}/src"
 gam_path="${root}/gam/${game_name}"
 flecs_path="${root}/inc/flecs"
 sdl_path="${root}/ext/sdl3"
-sdl_mixer_path="${root}/ext/sdl3_mixer"
 local_main_file="main.c"
 
 [[  "${testsdl}" == "1" ]] && local_main_file="apps/sdl/tst/app.c"
@@ -163,19 +160,6 @@ android_api="35"
 gradle_path="${and_path}/gradle"
 gradle_version="8.10.2"
 strings_path="${staging_path}/app/src/main/res/values/strings.xml"
-
-# ============================================================
-# SDL3_mixer configuration
-# ============================================================
-
-sdl_mixer_flags=(
-    "SUPPORT_MOD_XMP=false"
-    "SUPPORT_WAVPACK=false"
-    "SUPPORT_OPUS=false"
-    "SUPPORT_FLAC_LIBFLAC=false"
-    "SUPPORT_FLAC_DRFLAC=true"
-)
-
 
 # ============================================================
 # JDK 17
@@ -346,31 +330,6 @@ if [[ ! -d "${root}/res" ]]; then
     exit 1
 fi
 
-# Validate SDL_Mixer
-
-if [[ "${sdl_mixer}" == "1" ]]; then
-    if [[ ! -d "${sdl_mixer_path}" ]]; then
-        echo ""
-        echo "ERROR: SDL3_mixer directory not found:"
-        echo "  ${sdl_mixer_path}"
-        exit 1
-    fi
-
-    if [[ ! -f "${sdl_mixer_path}/Android.mk" ]]; then
-        echo ""
-        echo "ERROR: SDL3_mixer Android.mk not found:"
-        echo "  ${sdl_mixer_path}/Android.mk"
-        exit 1
-    fi
-
-    if [[ ! -d "${sdl_mixer_path}/include" ]]; then
-        echo ""
-        echo "ERROR: SDL3_mixer include directory not found:"
-        echo "  ${sdl_mixer_path}/include"
-        exit 1
-    fi
-fi
-
 echo "- Source tree OK"
 echo "- Game tree [gam/${game_name}] OK"
 
@@ -418,7 +377,6 @@ else
     cflags+=" -O3 -DNDEBUG"
 fi
 
-
 if [[ "${logs}" == "1" ]]; then
     echo "+ Added [zox_logs]"
     dflags+=" -Dzox_logs"
@@ -449,14 +407,6 @@ fi
 if [[ "${gfx}" == "vulkan" ]]; then
     echo "* Added [vulkan]"
     dflags+=" -Dzox_vulkan"
-fi
-
-if [[ "${sdl_mixer}" == "1" ]]; then
-    echo "* Added [sdl_mixer]"
-    dflags+=" -Dzox_sdl_mixer"
-    includes+=" -I${sdl_mixer_path}/include"
-else
-    echo "* SDL3_mixer disabled"
 fi
 
 if [[ "${is_xr}" == "1" ]]; then
@@ -510,7 +460,6 @@ if [[ -d "${gam_path}/android/res" ]]; then
     echo "- Game icons copied"
 fi
 
-
 # ============================================================
 # OpenXR
 # ============================================================
@@ -525,7 +474,6 @@ fi
 # ============================================================
 # Application name
 # ============================================================
-
 
 # Edit our games name
 sed -i \
@@ -545,14 +493,6 @@ rm -rf "${sdl_jni_path}"
 ln -s "${sdl_path}" "${sdl_jni_path}"
 echo "- SDL3 linked"
 echo "  ${sdl_jni_path} -> ${sdl_path}"
-
-if [[ ${sdl_mixer} == "1" ]]; then
-    sdl_mixer_jni_path="${jni_path}/SDL_mixer"
-    rm -rf "${sdl_mixer_jni_path}"
-    ln -s "${sdl_mixer_path}" "${sdl_mixer_jni_path}"
-    echo "- SDL_mixer linked"
-    echo "  ${sdl_mixer_jni_path} -> ${sdl_mixer_path}"
-fi
 
 # ============================================================
 # Native source
@@ -593,7 +533,6 @@ echo "  ${jni_gam_path}"
 echo "- Flecs copied"
 echo "  ${jni_flecs_path}"
 
-
 # ============================================================
 # Verification
 # ============================================================
@@ -622,7 +561,6 @@ fi
 echo ""
 echo "- Android.mk:"
 sed 's/^/  /' "${jni_src_path}/Android.mk" 2>/dev/null || true
-
 
 # ============================================================
 # Native Android.mk
@@ -658,14 +596,6 @@ ${ndk_path}/sources/third_party/shaderc/libshaderc/include
 EOF
 fi
 
-if [[ "${sdl_mixer}" == "1" ]]; then
-cat >> "${jni_src_path}/Android.mk" <<EOF
-LOCAL_C_INCLUDES += \\
-\$(LOCAL_PATH)/../SDL_mixer/include
-
-EOF
-fi
-
 if [[ "${is_xr}" == "1" ]]; then
 cat >> "${jni_src_path}/Android.mk" <<EOF
 LOCAL_C_INCLUDES += \\
@@ -679,12 +609,6 @@ LOCAL_CFLAGS := ${cflags} ${dflags}
 
 LOCAL_SHARED_LIBRARIES := SDL3
 EOF
-
-if [[ "${sdl_mixer}" == "1" ]]; then
-cat >> "${jni_src_path}/Android.mk" <<EOF
-LOCAL_SHARED_LIBRARIES += SDL3_mixer
-EOF
-fi
 
 if [[ "${is_xr}" == "1" ]]; then
 cat >> "${jni_src_path}/Android.mk" <<EOF
@@ -741,8 +665,6 @@ cat > "${jni_path}/Application.mk" <<EOF
 APP_ABI := ${android_abi}
 APP_PLATFORM := android-${android_api}
 APP_STL := c++_shared
-
-$(printf '%s\n' "${sdl_mixer_flags[@]}")
 EOF
 
 echo "- Application.mk configured"
@@ -985,7 +907,6 @@ android {
 EOF
     echo "+ Release debuggable [tests]"
 fi
-
 
 # ============================================================
 # Gradle environment
