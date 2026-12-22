@@ -14,8 +14,6 @@ void initialize_zoxel_settings(ecs* world) {
     game_ui_has_taskbar = 1;
     block_vox_render_at_lod = 0; // now using lod minimum
     // fog_density = 0.034f;
-    menu_sky_color = color_rgb_grayscale(36);
-    menu_sky_bottom_color = color_rgb_grayscale(63);
     // art
     grayscale_mode = 0; // todo: make a grayscale biome
     // game
