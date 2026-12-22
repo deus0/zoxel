@@ -104,6 +104,9 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - sky_clouds failed once in CI (2026-12-18, run 50320927083: no cloud looking up, 0.03% of the band), passed locally
 - doorway_turned failed in CI (2026-12-18, run 50310456383, its module and shard runs both: stuck at x 7.9 before
   the wall at 8) but passed 4 of 4 locally: flaky under CI's load
+  Read 2026-12-22: turned 35 degrees it's 1.13 across, over the doorway's 1, so it only passes if the wall's contacts turn
+  it square in its 5 seconds, against a facing set again every frame; slow frames likely lose that. To fix: face it only
+  till it reaches the wall, or give it time by distance, not seconds
 - towns/glow_light (module suite) segfaulted once in CI (2026-12-18, run 50301845324) in getv_LightOctree, before the
   flood's neighbour voxel lock (1dc3b6def); passed 3 of 3 locally since. Watch for it again
 From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to done.md.
