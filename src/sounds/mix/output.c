@@ -61,6 +61,13 @@ static inline void mixer_stream_end(MixerStream* stream) {
     // late but close to running dry: used anyway, from the play position
     if (!late || left < mixer_ahead_frames / 2) {
         float* const old = stream->ready;
+        // what was playing eases into it: a sound that starts in it is heard from its middle
+        const uint fade = !late ? 0 : left < mixer_fade_frames ? (uint) left : mixer_fade_frames;
+        for (uint j = 0; j < 2 * fade; j++) {
+            float* const to = &stream->making[2 * (stream->played - stream->frame) + j];
+            const float from = old[2 * (stream->played - stream->ready_frame) + j];
+            *to = from + (*to - from) * (j / 2) / fade;
+        }
         stream->ready = stream->making;
         stream->ready_frame = stream->frame;
         stream->used = stream->pass;

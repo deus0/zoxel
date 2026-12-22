@@ -96,6 +96,7 @@ void zox_tst_mixing_end(ecs* world) {
 //  - tones of different lengths, delays and starts, frames of 0 to 80ms, some passed by the device as they're made
 //      (their stretch isn't used); open, then under water (the muffle's state goes on through the frames)
 //  - one frame longer than what's ready: it runs dry once, fades out and back in, and goes on from the next sample
+//  - a sound starting in a stretch used late (little left to play) eases in, no click
 //  - run: bash bsh/tst.sh sound_streaming
 #define zox_tst_streaming_frames 44100
 
@@ -194,11 +195,44 @@ static void zox_tst_sound_streaming_dry(ecs* world) {
     zox_tst_check(!wrong, "after running dry [%i] samples aren't the next ones", wrong);
 }
 
+// a slow frame's stretch, passed by the device but used with little left: a sound starting in it is heard from its middle
+static void zox_tst_sound_streaming_late(ecs* world) {
+    static float samples[zox_tst_streaming_frames];
+    static float out[2 * 2 * mixer_fade_frames];
+    for (int j = 0; j < zox_tst_streaming_frames; j++) {
+        samples[j] = 0.5f * sinf(2 * (float) M_PI * 220 * j / sound_sample_rate);
+    }
+    MixerStream* stream = zox_get(mixer_master, MixerOutput)->value;
+    zox_tst_mix(world);
+    zox_tst_stream(NULL, mixer_ahead_frames / 2 + 1);
+    const uint used = stream->used;
+    zox_tst_play(world, samples, zox_tst_streaming_frames, NULL, 0);
+    zox_run(world, zox_id(sound_read_system));
+    zox_run(world, zox_id(sound_gain_system));
+    const int passed = 250;     // near the tone's peak
+    zox_tst_stream(NULL, passed);
+    zox_run(world, zox_id(mixer_sum_system));
+    zox_tst_stream(out, 2 * mixer_fade_frames);
+    zox_tst_check(stream->used == used + 1, "the late stretch wasn't used, nothing tested");
+    float jump = fabsf(out[0]);
+    for (int j = 1; j < 2 * (int) mixer_fade_frames; j++) {
+        jump = fmaxf(jump, fabsf(out[2 * j] - out[2 * j - 2]));
+    }
+    zox_tst_check(jump < 0.03f, "a sound started in a late stretch clicks, a step of [%.3f]", jump);
+    int wrong = 0;
+    for (int j = mixer_fade_frames; j < 2 * (int) mixer_fade_frames; j++) {
+        wrong += fabsf(out[2 * j] - samples[passed + j]) > 0.0001f;
+    }
+    zox_tst_check(!wrong, "[%i] samples after it eased in aren't the sound's", wrong);
+}
+
 static void zox_tst_sound_streaming_check(ecs* world) {
     zox_tst_mixing_begin(world);
     zox_tst_sound_streaming_run(world, 0);
     zox_tst_stop_sounds(world);
     zox_tst_sound_streaming_dry(world);
+    zox_tst_stop_sounds(world);
+    zox_tst_sound_streaming_late(world);
     zox_tst_stop_sounds(world);
     zox_tst_mix(world);
     zox_tst_stream(NULL, 2000);
