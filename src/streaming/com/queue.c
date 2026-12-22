@@ -1,9 +1,13 @@
-// NOTE: Assume Max Depth
+// What streams round a terrain's streamers, coarse first, one queue for all. A StreamerLevel loads its level and those before it
+#define stream_level_region 0
+#define stream_level_tunk 1
+
 typedef struct {
-    int2 position;  // grid2 position
-    int distance;   // streamer distance
-    entity tunk;    // update tunks
-    byte level;     // streamer level
+    int2 position;  // on its level's grid
+    int distance;   // to its closest streamer in tunks, what it waits by (a region: terrains/voxel/sys/region_stream.c)
+    entity tunk;    // the tunk there, if it has one
+    byte level;     // what it is of: stream_level_region, stream_level_tunk
+    byte lod;       // a region's new SimulationLod
     double time;    // time added to queue
     double queued;  // time first queued, kept when re-queued (time isn't), for aging
 } TerrainSpawnUpdate;
@@ -14,7 +18,7 @@ typedef struct {
     size_t count;
     size_t capacity;
     // Open-addressed hash set of positions currently in the queue.
-    int2* hash_keys;
+    int3* hash_keys;    // position x, y and level
     byte* hash_state; // 0 = empty, 1 = used, 2 = tombstone
     size_t hash_capacity;
     size_t hash_count;
@@ -22,7 +26,11 @@ typedef struct {
     spinlock lock;
 } TerrainSpawnQueue;
 
-static inline uint hash_terrain_spawn_position(int2 position) {
+static inline int3 terrain_spawn_key(int2 position, byte level) {
+    return (int3) { position.x, position.y, level };
+}
+
+static inline uint hash_terrain_spawn_position(int3 position) {
     uint x = (uint) position.x;
     uint y = (uint) position.y;
 
@@ -38,14 +46,7 @@ static inline uint hash_terrain_spawn_position(int2 position) {
     y *= 0x846ca68bU;
     y ^= y >> 16;
 
-    return x ^ (y * 0x9e3779b9U);
-}
-
-static inline byte terrain_spawn_position_equal(
-    int2 a,
-    int2 b)
-{
-    return a.x == b.x && a.y == b.y;
+    return x ^ (y * 0x9e3779b9U) ^ ((uint) position.z * 0x85ebca6bU);
 }
 
 static void init_TerrainSpawnQueueHash(
@@ -63,7 +64,7 @@ static void init_TerrainSpawnQueueHash(
     }
 
     q->hash_keys =
-    zox_malloc(sizeof(int2) * hash_capacity);
+    zox_malloc(sizeof(int3) * hash_capacity);
 
     q->hash_state =
     zox_malloc(sizeof(byte) * hash_capacity);
@@ -88,8 +89,8 @@ static void rehash_TerrainSpawnQueue(
         hash_capacity <<= 1;
     }
 
-    int2* new_keys =
-    zox_malloc(sizeof(int2) * hash_capacity);
+    int3* new_keys =
+    zox_malloc(sizeof(int3) * hash_capacity);
 
     byte* new_state =
     zox_malloc(sizeof(byte) * hash_capacity);
@@ -106,7 +107,7 @@ static void rehash_TerrainSpawnQueue(
             continue;
         }
 
-        int2 position = q->hash_keys[i];
+        int3 position = q->hash_keys[i];
         size_t index =
         hash_terrain_spawn_position(position) & new_mask;
 
@@ -134,7 +135,7 @@ static void rehash_TerrainSpawnQueue(
 
 static byte inside_TerrainSpawnQueue(
     const TerrainSpawnQueue* q,
-    int2 position)
+    int3 position)
 {
     if (!q->hash_capacity) {
         return 0;
@@ -146,7 +147,7 @@ static byte inside_TerrainSpawnQueue(
 
     while (q->hash_state[index] != 0) {
         if (q->hash_state[index] == 1 &&
-            terrain_spawn_position_equal(
+            int3_equals(
                 q->hash_keys[index],
                 position))
         {
@@ -161,7 +162,7 @@ static byte inside_TerrainSpawnQueue(
 
 static void insert_TerrainSpawnQueueHash(
     TerrainSpawnQueue* q,
-    int2 position)
+    int3 position)
 {
     // Grow at ~70% load. Tombstones count too, lookups only stop at empty slots,
     // so a table full of tombstones would never end a probe
@@ -182,7 +183,7 @@ static void insert_TerrainSpawnQueueHash(
     hash_terrain_spawn_position(position) & mask;
 
     while (q->hash_state[index] == 1) {
-        if (terrain_spawn_position_equal(
+        if (int3_equals(
             q->hash_keys[index],
             position))
         {
@@ -199,7 +200,7 @@ static void insert_TerrainSpawnQueueHash(
 
 static void remove_TerrainSpawnQueueHash(
     TerrainSpawnQueue* q,
-    int2 position)
+    int3 position)
 {
     if (!q->hash_capacity) {
         return;
@@ -211,7 +212,7 @@ static void remove_TerrainSpawnQueueHash(
 
     while (q->hash_state[index] != 0) {
         if (q->hash_state[index] == 1 &&
-            terrain_spawn_position_equal(
+            int3_equals(
                 q->hash_keys[index],
                 position))
         {
@@ -291,7 +292,7 @@ static byte add_TerrainSpawnQueue(
     TerrainSpawnUpdate item)
 {
     // Already waiting in the queue.
-    if (inside_TerrainSpawnQueue(q, item.position)) {
+    if (inside_TerrainSpawnQueue(q, terrain_spawn_key(item.position, item.level))) {
         return 0;
     }
 
@@ -318,7 +319,7 @@ static byte add_TerrainSpawnQueue(
     q->ptr[q->count++] = item;
     insert_TerrainSpawnQueueHash(
         q,
-        item.position);
+        terrain_spawn_key(item.position, item.level));
 
     return 1;
 }
@@ -336,7 +337,7 @@ static byte add_TerrainSpawnQueue(
 
     remove_TerrainSpawnQueueHash(
         q,
-        item.position);
+        terrain_spawn_key(item.position, item.level));
 
     return item;
 }*/
@@ -424,7 +425,7 @@ ECS_COPY(
             dst->hash_keys =
             zox_malloc(
                 src->hash_capacity *
-                sizeof(int2));
+                sizeof(int3));
 
             dst->hash_state =
             zox_malloc(
@@ -435,7 +436,7 @@ ECS_COPY(
                 dst->hash_keys,
                 src->hash_keys,
                 src->hash_capacity *
-                sizeof(int2));
+                sizeof(int3));
 
             memcpy(
                 dst->hash_state,
@@ -459,8 +460,10 @@ void define_terrain_spawn_queue(ecs* world) {
 
 TerrainSpawnUpdate* get_TerrainSpawnQueue(
     TerrainSpawnQueue* q,
-    int2 position)
+    int2 at,
+    byte level)
 {
+    const int3 position = terrain_spawn_key(at, level);
     if (!q->hash_capacity) {
         return NULL;
     }
@@ -469,13 +472,13 @@ TerrainSpawnUpdate* get_TerrainSpawnQueue(
     hash_terrain_spawn_position(position) & mask;
     while (q->hash_state[index] != 0) {
         if (q->hash_state[index] == 1 &&
-            terrain_spawn_position_equal(
+            int3_equals(
                 q->hash_keys[index],
                 position))
         {
             for (size_t i = 0; i < q->count; i++) {
-                if (terrain_spawn_position_equal(
-                    q->ptr[i].position,
+                if (int3_equals(
+                    terrain_spawn_key(q->ptr[i].position, q->ptr[i].level),
                     position))
                 {
                     return &q->ptr[i];
@@ -495,12 +498,8 @@ byte add_or_set_TerrainSpawnQueue(
     TerrainSpawnUpdate item)
 {
     TerrainSpawnUpdate* existing =
-    get_TerrainSpawnQueue(q, item.position);
+    get_TerrainSpawnQueue(q, item.position, item.level);
     if (existing) {
-        // NOTE: Higher levels win so region-only updates cannot overwrite Tunk spawn updates.
-        if (item.level < existing->level) {
-            return 0;
-        }
         // NOTE: Keep the closest distance update from the same update frame
         if (item.time == existing->time &&
             item.distance >= existing->distance)
@@ -557,7 +556,7 @@ static TerrainSpawnUpdate remove_closest_TerrainSpawnQueue(
 
         remove_TerrainSpawnQueueHash(
             q,
-            item.position);
+            terrain_spawn_key(item.position, item.level));
 
         return item;
     }
@@ -577,14 +576,14 @@ static inline TerrainSpawnUpdate remove_at_TerrainSpawnQueue(
         q->ptr[index] = q->ptr[last];
     }
     q->count--;
-    remove_TerrainSpawnQueueHash(q, item.position);
+    remove_TerrainSpawnQueueHash(q, terrain_spawn_key(item.position, item.level));
     return item;
 }
 
 // Picks the next update without starving any, so streaming doesn't depend on frame rate
 //  - kills first (past terrain_lod_far), they're cheap and free memory
-//  - otherwise closest distance first; age breaks ties at that distance, never letting an older far update jump a
-//    nearer one while flying
+//  - otherwise closest distance first, a region before a tunk at the same one (the tunk needs it); age breaks the tunks'
+//    ties, never letting an older far update jump a nearer one while flying
 TerrainSpawnUpdate remove_next_TerrainSpawnQueue(
     TerrainSpawnQueue* q,
     double now,
@@ -598,11 +597,11 @@ TerrainSpawnUpdate remove_next_TerrainSpawnQueue(
     double best = 0;
     for (size_t i = 0; i < q->count; i++) {
         const TerrainSpawnUpdate* u = &q->ptr[i];
-        if (u->distance > terrain_lod_far) {
+        if (u->level == stream_level_tunk && u->distance > terrain_lod_far) {
             pick = i;
             break;
         }
-        const double score = u->distance - float_min(0.99f, (now - u->queued) * aging);
+        const double score = u->distance - (u->level == stream_level_region ? 1 : float_min(0.99f, (now - u->queued) * aging));
         if (!i || score < best) {
             best = score;
             pick = i;

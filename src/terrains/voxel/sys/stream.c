@@ -42,7 +42,7 @@ static void terrain_stream_queue_departures(ecs* world, const int2_hashmap* tunk
     const int outside = size + 1;
     for (size_t i = 0; i < queue->count; i++) {
         TerrainSpawnUpdate* update = &queue->ptr[i];
-        if (update->level >= 1) {
+        if (update->level == stream_level_tunk) {
             update->distance = terrain_stream_distance(update->position, outside, points, count);
         }
     }
@@ -55,7 +55,7 @@ static void terrain_stream_queue_departures(ecs* world, const int2_hashmap* tunk
                     .position = position,
                     .distance = outside,
                     .tunk = tunk,
-                    .level = 1,
+                    .level = stream_level_tunk,
                     .time = zox_current_time,
                 });
             }
@@ -83,14 +83,17 @@ void terrain_stream_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TunkLinks);
+    zox_sys_in(RegionLinks);
     zox_sys_out(TerrainSpawnQueue);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TunkLinks, tunks);
+        zox_sys_i(RegionLinks, regions);
         zox_sys_o(TerrainSpawnQueue, queue);
-        int2 points[terrain_streamers_max];
-        const byte points_count = terrain_stream_points(world, query, e, 1, points);
-        byte queued_departures = 0;
+        int2 points[terrain_streamers_max], region_points[terrain_streamers_max];
+        const byte points_count = terrain_stream_points(world, query, e, stream_level_tunk, points);
+        const byte region_points_count = terrain_stream_points(world, query, e, stream_level_region, region_points);
+        byte queued_departures = 0, queued_regions = 0;
         const double budget_start = get_time_ms();
         zox_sys_query_begin();
         while (zox_sys_query_loop()) {
@@ -110,22 +113,16 @@ void terrain_stream_system(iter* it) {
                 // a sweep from where it is: when it's moved since its last (StreamSwept), or restreamed (its StreamSwept
                 //  none: a game start, a town placed); waiting on one StreamDirty frame missed some (two_streamers)
                 if (!int3_equals(swept->value, stream_position->value)) {
-                    if (level->value >= 1 && !queued_departures) {
+                    if (level->value >= stream_level_tunk && !queued_departures) {
                         terrain_stream_queue_departures(world, tunks->value, queue, points, points_count, size);
                         queued_departures = 1;
                     }
-                    // into another region, or a first sweep: the regions' lods follow (region_lods.c)
-                    if (int3_equals(swept->value, stream_swept_none) || !int2_equals(
-                        tunk_position_to_region_position((int2) { swept->value.x, swept->value.z }),
-                        tunk_position_to_region_position((int2) { stream_position->value.x, stream_position->value.z })))
-                    {
-                        zox_add(e, UpdateRegionLods);
-                        if (region_far) {
-                            zox_add(e, StreamRegions);
-                        }
+                    if (!queued_regions) {
+                        stream_queue_regions(world, regions->value, queue, region_points, region_points_count);
+                        queued_regions = 1;
                     }
                     swept->value = stream_position->value;
-                    row->value = 0;
+                    row->value = level->value >= stream_level_tunk ? 0 : -1;
                 }
                 if (row->value < 0) {
                     continue;
@@ -141,10 +138,9 @@ void terrain_stream_system(iter* it) {
                         const int distance = int2_distance(stream_position2, tunk_position);
                         const byte added = add_or_set_TerrainSpawnQueue(queue, (TerrainSpawnUpdate) {
                             .tunk = tunk,
-                            .level = level->value,
+                            .level = stream_level_tunk,
                             .position = tunk_position,
-                            .distance = level->value >= 1 ?
-                                terrain_stream_distance(tunk_position, distance, points, points_count) : distance,
+                            .distance = terrain_stream_distance(tunk_position, distance, points, points_count),
                             .time = zox_current_time,
                         });
                         if (dbg_log && added) {
@@ -256,22 +252,6 @@ static inline void stream_queue_distances(ecs* world, entity terrain, TerrainSpa
     }
 }
 
-// a terrain's region at a position, spawned if it has none yet (regions stay once spawned)
-static inline void terrain_region_ensure(ecs* world, entity terrain, RegionLinks* regions, lint seed, int2 region_position,
-    byte depth, int chunk_length)
-{
-    if (zox_valid(int2_hashmap_get(regions->value, region_position))) {
-        return;
-    }
-    const int2 block_position = region_position_to_block_position(region_position, depth);
-    const int2 block_size = int2_single(region_dividor * chunk_length);
-    const entity region = spawn_region(world, prefab_region, terrain, position_seed2(seed, region_position), region_position,
-        int2_one, block_position, block_size);
-    zox_add(region, Generating);    // last: its modules' observers add their work (src/_/fun/generate.c)
-    int2_hashmap_add(regions->value, region_position, region);
-    zox_add(terrain, UpdateRegionLods);
-}
-
 void terrain_stream_queue_system(iter* it) {
     byte dbg_log = 0;
     // a time budget a frame, so a fast machine streams faster and a slow frame doesn't spike; capped in count too,
@@ -316,13 +296,16 @@ void terrain_stream_queue_system(iter* it) {
         entity tilemap = zox_get_link(world, e, Tilemap);
         uint processed = 0;
         byte attempted = 0;
-        byte chunk_length = octree_size(depth->value);
         stream_queue_distances(world, e, queue);
         while (queue->count && processed < max_process && (!attempted || get_time_ms() - budget_start < stream_update_ms)) {
             attempted = 1;
 
             // TerrainSpawnUpdate update = remove_TerrainSpawnQueue(queue);
             TerrainSpawnUpdate update = remove_next_TerrainSpawnQueue(queue, zox_current_time, stream_update_aging);
+            if (update.level == stream_level_region) {
+                stream_region(world, e, regions, seed->value, depth->value, update.position, update.lod);
+                continue;
+            }
 
             byte new_distance = update.distance;
             byte is_kill = new_distance > terrain_lod_far;
@@ -356,20 +339,12 @@ void terrain_stream_queue_system(iter* it) {
                 continue;
             }
             // if spawn
-            int2 region_position = tunk_position_to_region_position(update.position);
-            // its region, and the regions round it: highways a tunk draws reach into its neighbours' (towns/fun/highways.c),
-            //  they're there to wait on, not missing (a tunk drawn before a neighbour came saw none of its towns)
-            for (int ry = 1; ry >= -1; ry--)
-            for (int rx = 1; rx >= -1; rx--) {
-                terrain_region_ensure(world, e, regions, seed->value, int2_add(region_position, (int2) { rx, ry }),
-                    depth->value, chunk_length);
-            }
+            // its region came before it (stream_region_distance), unless the queue was cleared between (town_placer.c)
+            const int2 region_position = tunk_position_to_region_position(update.position);
             entity region = int2_hashmap_get(regions->value, region_position);
-            if (update.level < 1) {
-                processed++;
-                continue;
+            if (!zox_valid(region)) {
+                region = stream_region(world, e, regions, seed->value, depth->value, region_position, 0);
             }
-            // int new_distance = int2_distance(stream_position2, position);
             byte new_depth = camera_distance_to_terrain_render_depth(new_distance);
             const entity tunk = spawn_tunk(
                 world,

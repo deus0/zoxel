@@ -7,9 +7,8 @@
 #include "render_depth.c"
 // Streaming
 // #include "stream_death.c"
-#include "stream.c"
 #include "region_stream.c"
-#include "region_lods.c"
+#include "stream.c"
 #include "stream_unload.c"
 #include "water_flow.c"
 #include "water_view.c"
@@ -79,16 +78,9 @@ void zox_systems_terrain(ecs *world) {
         zoxp_update,
         streamers,
         [in] tunks.TunkLinks,
+        [in] regions.RegionLinks,
         [out] streaming.TerrainSpawnQueue,
         [none] voxel_terrains.Terrain
-    );
-    zox_system_ctx(
-        region_lods_system,
-        zoxp_update,
-        streamers,
-        [in] regions.RegionLinks,
-        [none] voxel_terrains.Terrain,
-        [none] regions.UpdateRegionLods
     );
     zox_system_1(
         terrain_stream_queue_system,
@@ -101,16 +93,6 @@ void zox_systems_terrain(ecs *world) {
         [out] tunks.TunkLinks,
         [out] chunks3.ChunkLinks,
         [none] voxel_terrains.Terrain,
-    );
-    zox_system_ctx_1(
-        region_stream_system,
-        zoxp_spawn,
-        streamers,
-        [in] core.Seed,
-        [in] chunks.NodeDepth,
-        [out] regions.RegionLinks,
-        [none] voxel_terrains.Terrain,
-        [none] regions.StreamRegions
     );
     // left land, a little a frame (sys/stream_unload.c): main thread, it edits its terrain's links
     zox_system_1(

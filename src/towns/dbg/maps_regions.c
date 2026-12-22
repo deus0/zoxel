@@ -20,7 +20,7 @@ static inline byte maps_regions_ready(ecs* world, entity terrain, int* done, int
         (*total)++;
         *done += zox_valid(region) && maps_dump_region_done(world, region) && !zox_has(region, GenerateClimate);
     }
-    return *done == *total && !zox_has(terrain, UpdateRegionLods);
+    return *done == *total && !zox_get(terrain, TerrainSpawnQueue)->count;
 }
 
 // a region's land, its mountains on it, and its lod

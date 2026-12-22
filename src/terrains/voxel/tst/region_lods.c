@@ -1,4 +1,4 @@
-// tst: region_lods, regions simulated coarser the further their closest streamer is (sys/region_lods.c)
+// tst: region_lods, regions simulated coarser the further their closest streamer is (sys/region_stream.c)
 //  - world_only's terrain, a streamer in region 0, 0: every region the stream spawned is at 0 (its own, those next to it)
 //  - it goes 4 regions along x, then the regions by it are at 0, those 2 and 3 away at 1, 4 and 5 away at 2
 //  - each one's climate maps (biomes/sys/climate_maps.c) are at its lod's detail, each cell the land's own climate there
@@ -49,8 +49,8 @@ byte zox_tst_region_lods_ready(ecs* world) {
     zox_tst_progress(zox_get(terrain, TerrainSpawnQueue)->count + zox_tst_region_lods_stage * 100000);
     zox_tst_waiting = "the streamer's regions and their lods";
     const int here = zox_tst_region_lods_stage * zox_tst_region_lods_moved;
-    if (!zox_valid(int2_hashmap_get(regions->value, (int2) { here + 1, 0 })) || zox_has(terrain, UpdateRegionLods) ||
-        zox_has(int2_hashmap_get(regions->value, (int2) { here + 1, 0 }), GenerateClimate) ||
+    if (!zox_valid(int2_hashmap_get(regions->value, (int2) { here + 1, 0 })) ||
+        zox_count_ids(zox_id(GenerateClimate)) ||
         !zox_tst_streamer_caught_up(world, terrain, zox_tst_region_lods_streamer)) {
         return 0;
     }
@@ -119,7 +119,7 @@ byte zox_tst_region_stream_ready(ecs* world) {
     const int count = zox_tst_region_stream_count(world, terrain, zox_tst_region_stream_stage, 0);
     zox_tst_progress(count + zox_tst_region_stream_stage * 100);
     zox_tst_waiting = "the regions round the streamer";
-    if (count < 49 || zox_has(terrain, StreamRegions) || zox_has(terrain, UpdateRegionLods)) {
+    if (count < 49 || zox_get(terrain, TerrainSpawnQueue)->count) {
         return 0;
     }
     if (zox_tst_region_stream_stage) {

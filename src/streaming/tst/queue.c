@@ -16,7 +16,7 @@ static inline TerrainSpawnUpdate zox_tst_spawn_update(int x, int z, int distance
     return (TerrainSpawnUpdate) {
         .position = (int2) { x, z },
         .distance = distance,
-        .level = 1,
+        .level = stream_level_tunk,
     };
 }
 
@@ -31,7 +31,7 @@ static void zox_tst_spawn_queue_move_round(ecs* world) {
             zox_set_tag(e, Disabled, step & 1);
         }
         const TerrainSpawnQueue* moved = zox_get(e, TerrainSpawnQueue);
-        zox_tst_check(moved && moved->count == 1 && get_TerrainSpawnQueue(moved, (int2) { i, i * 2 }) != NULL,
+        zox_tst_check(moved && moved->count == 1 && get_TerrainSpawnQueue(moved, (int2) { i, i * 2 }, stream_level_tunk) != NULL,
             "a queue lost its position through table moves [%i]", i);
     }
     for (int i = 0; i < 32; i++) {
@@ -75,13 +75,19 @@ void zox_tst_spawn_queue_check(ecs* world) {
     TerrainSpawnUpdate farther = zox_tst_spawn_update(20, 0, 3);
     farther.time = 10;
     add_or_set_TerrainSpawnQueue(&q, farther);
-    get_TerrainSpawnQueue(&q, farther.position)->queued = 0;
+    get_TerrainSpawnQueue(&q, farther.position, stream_level_tunk)->queued = 0;
     TerrainSpawnUpdate nearer = zox_tst_spawn_update(1, 0, 1);
     nearer.time = 10;
     add_or_set_TerrainSpawnQueue(&q, nearer);
     const TerrainSpawnUpdate picked = remove_next_TerrainSpawnQueue(&q, 10, 1);
     zox_tst_check(picked.distance == 1, "an old far update at [%i] beat the camera's near update at [%i]",
         farther.distance, nearer.distance);
+    // a region the same distance away goes first, and is not the tunk at its position
+    TerrainSpawnUpdate region = zox_tst_spawn_update(20, 0, 3);
+    region.level = stream_level_region;
+    zox_tst_check(add_or_set_TerrainSpawnQueue(&q, region), "a region was taken for the tunk at its position");
+    zox_tst_check(remove_next_TerrainSpawnQueue(&q, 1000, 1).level == stream_level_region && q.count == 1,
+        "a tunk came before the region it needs");
     clear_TerrainSpawnQueue(&q);
     // churn: lots of add / remove, the hash must keep empty slots so lookups end
     int accepted = 0;
