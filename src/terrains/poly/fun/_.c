@@ -48,24 +48,16 @@ float3 poly_normal_at(const float* heights, int2 cells, float2 size, float x, fl
 
 // an island: noise hills stretched to use their whole range, a mountain in the middle, a round falloff
 //  to the sea (the edges always under it); the same seed makes the same heights
-//  - perlin_noise's hash only shifts its gradients a little by seed, so the seed also moves where the noise is read
-//    from (mixed, splitmix64), else every seed draws about the same island
 void poly_height_generate(float* heights, int2 cells, float2 size, lint seed) {
-    uint64_t mix = (uint64_t) seed + 0x9E3779B97F4A7C15ull;
-    mix = (mix ^ (mix >> 30)) * 0xBF58476D1CE4E5B9ull;
-    mix = (mix ^ (mix >> 27)) * 0x94D049BB133111EBull;
-    mix ^= mix >> 31;
-    const float offset_x = (float) (mix & 0xffff) * 0.37f;
-    const float offset_z = (float) ((mix >> 16) & 0xffff) * 0.37f;
     for (int z = 0; z <= cells.y; z++) {
         const float pz = size.y * ((float) z / cells.y);
         const float dz = (pz - size.y * 0.5f) / (size.y * 0.5f);
         for (int x = 0; x <= cells.x; x++) {
             const float px = size.x * ((float) x / cells.x);
             const float dx = (px - size.x * 0.5f) / (size.x * 0.5f);
-            const double noise = perlin_octaves(px + offset_x, pz + offset_z, poly_terrain_frequency, (uint) seed, poly_terrain_octaves);
+            const double noise = perlin_octaves(px, pz, poly_terrain_frequency, (uint) seed, poly_terrain_octaves);
             // the coast moved in or out by slower noise: bays and headlands
-            const double coast = perlin_octaves(pz + offset_x, px + offset_z, poly_terrain_frequency * 0.5f, (uint) seed + 1, 2);
+            const double coast = perlin_octaves(pz, px, poly_terrain_frequency * 0.5f, (uint) seed + 1, 2);
             const float r = sqrtf(dx * dx + dz * dz);       // 0 in the middle, 1 at the edges' middles
             const float d = r + ((float) coast - 0.5f) * poly_terrain_coast;
             float e = clampf((1 - d) / 0.35f, 0, 1);       // land inside 0.65, sea past 1

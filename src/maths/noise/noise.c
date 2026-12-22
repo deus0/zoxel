@@ -59,7 +59,7 @@ static inline double smoothstep(double t) {
     return t * t * (3 - 2 * t);
 }
 
-// Returns the dot product of two 2D vectors
+// The dot product of a lattice corner's gradient, one of 8 by its hash, and the way to it
 double dot_product(uint h, double x, double y) {
     // Convert the random integer value to a unit vector using the gradient lookup table
     static const double gradients[8][2] = {
@@ -79,22 +79,7 @@ static inline double lerp(double a, double b, double t) {
     return (1 - t) * a + t * b;
 }
 
-uint hash(uint x, uint y, uint seed) {
-    uint hash = seed;
-    hash ^= hash << 13;
-    hash ^= hash >> 7;
-    hash ^= hash << 17;
-    hash ^= y;
-    hash ^= hash << 5;
-    hash ^= hash >> 2;
-    hash ^= hash << 3;
-    hash ^= x;
-    return hash;
-}
-
 double perlin_noise(double x, double y, double f, uint seed) {
-    // Hash function that maps a 2D vector to a random integer value
-
     // Calculate the lattice coordinates of the grid cell that contains the point (x, y)
     int x0 = (int) double_floor(x * f);
     int y0 = (int) double_floor(y * f);
@@ -104,10 +89,10 @@ double perlin_noise(double x, double y, double f, uint seed) {
     double sy = y * f - y0;
 
     // Calculate the dot product of the weights and the gradients at each corner of the grid cell
-    double n0 = dot_product(hash(x0, y0, seed), sx, sy);
-    double n1 = dot_product(hash(x0 + 1, y0, seed), sx - 1, sy);
-    double n2 = dot_product(hash(x0, y0 + 1, seed), sx, sy - 1);
-    double n3 = dot_product(hash(x0 + 1, y0 + 1, seed), sx - 1, sy - 1);
+    double n0 = dot_product(position_seed2(seed, (int2) { x0, y0 }), sx, sy);
+    double n1 = dot_product(position_seed2(seed, (int2) { x0 + 1, y0 }), sx - 1, sy);
+    double n2 = dot_product(position_seed2(seed, (int2) { x0, y0 + 1 }), sx, sy - 1);
+    double n3 = dot_product(position_seed2(seed, (int2) { x0 + 1, y0 + 1 }), sx - 1, sy - 1);
 
     // Interpolate between the dot products using a smoothstep function
     double u = smoothstep(sx);
@@ -129,7 +114,7 @@ double perlin_octaves(double x, double y, double f, uint seed, int octaves) {
     for (int i = 0; i < octaves; i++) {
         double frequency = pow(2.0, i);
 
-        total += perlin_noise(x * frequency, y * frequency, f, seed) * amplitude;
+        total += perlin_noise(x * frequency, y * frequency, f, seed + (uint) i * 0x9E3779B9u) * amplitude;
 
         amplitude /= 2.0;
     }
