@@ -73,6 +73,9 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 - Queue delays by time, not frames
 - The pickup collider a child entity of the player
 
+- The nodegraph window names other modules' nodes: step labels and ends from texture and model tags, which graphs preview,
+  pin types, model properties called directly (editor/ins/nodegraph/collect.c, value.c, preview.c). Each module registers
+  its own, as add_graph_node_kind and add_node_preview do (from the review of the window, 2026-12-22).
 - Low priority: the nodegraph tool folders named as the module folders say (doc/howto/onboarding.md, `dbg/` for
   debug tools): src/nodes/tool, src/models/tool and src/textures/tool to `dbg/`, and src/debug/tol; after the tool
   work in them is committed

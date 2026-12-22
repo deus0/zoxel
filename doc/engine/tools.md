@@ -73,7 +73,7 @@ zox_tst_graph=head bash bsh/tool.sh view_graph     # the first graph named "head
 ```
 
 A zoxel realm generated on the menus, one of its graphs opened in the editor's nodegraph window
-([editor/ins/nodegraph.c](../../src/editor/ins/nodegraph.c)), saved to `tst/graph_view/graph_view.bmp`. A tool test
+([editor/ins/nodegraph/](../../src/editor/ins/nodegraph/_.c)), saved to `tst/graph_view/graph_view.bmp`. A tool test
 (`zox_tst_set_tool`, gam/zoxel/tst/models/graph_view.c). In the game itself: the inspector's "open graph" row.
 
 ## Nodegraph

@@ -71,7 +71,7 @@ A new plan has to keep each of these:
 
 | User | Relies on |
 |---|---|
-| editor (ins/nodegraph.c) | graph variables are `NodeVariable` children with a `ZoxName`: listed as "name value", spawned by name (`spawn_node_variable`), deleted as children |
+| editor (ins/nodegraph/) | graph variables are `NodeVariable` children with a `ZoxName`: listed as "name value", spawned by name (`spawn_node_variable`), deleted as children |
 | saves (nodes/fun/save.c) | each entity's `ZoxName` written as `name`, prefabs by name stem: a graph file is names, not ids |
 | editor playtest, editor tests | `find_node_variable(graph, "size")`: lookups by name |
 | dialogues (sys/ui.c, eve/layout.c) | `CurrentNodeLink` on the process, read every frame for the shown node; `Begin` for a new line |

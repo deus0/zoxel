@@ -42,6 +42,11 @@ static entity nodegraph_prefab_find(ecs* world, const char* stem) {
     return 0;
 }
 
+// a component whose bytes are all of it: copied and saved as they are
+static byte nodegraph_plain_data(const ecs_type_info_t* info) {
+    return !info->hooks.ctor && !info->hooks.copy && !info->hooks.dtor;
+}
+
 static byte nodegraph_transient_id(entity id) {
     return id == zox_id(GraphStack) || id == zox_id(Generating) || id == zox_id(Dirty) ||
         id == zox_id(Begin) || id == zox_id(End) || id == zox_id(Exit) || id == zox_id(NodeStart) ||
@@ -78,8 +83,10 @@ entity clone_nodegraph_for_preview(ecs* world, entity graph, entity holder) {
             const ecs_type_info_t* info = ecs_get_type_info(world, id);
             if (!info || !info->size) {
                 ecs_add_id(world, copy, id);
-            } else if (!info->hooks.ctor && !info->hooks.copy && !info->hooks.dtor) {
+            } else if (nodegraph_plain_data(info)) {
                 ecs_set_id(world, copy, id, info->size, ecs_get_id(world, source, id));
+            } else {
+                zox_logw("[clone_nodegraph_for_preview] [%s] isn't plain data, not in the preview", ecs_get_name(world, id));
             }
         }
         for (size_t j = 0; j < links->size; j++) {
@@ -169,7 +176,7 @@ byte save_nodegraph(ecs* world, entity graph, const char* path) {
             const ecs_type_info_t* info = ecs_get_type_info(world, id);
             if (!info || !info->size) {
                 fprintf(file, "add %s\n", name);
-            } else if (!info->hooks.ctor && !info->hooks.copy && !info->hooks.dtor) {
+            } else if (nodegraph_plain_data(info)) {
                 const byte* data = ecs_get_id(world, e, id);
                 fprintf(file, "set %s ", name);
                 for (int b = 0; b < info->size; b++) {
@@ -319,7 +326,7 @@ entity load_nodegraph(ecs* world, entity parent, const char* path) {
             *value++ = 0;
             const entity id = !strcmp(rest, "editor.NodegraphPlace") ? zox_id(NodegraphPlace) : ecs_lookup(world, rest);
             const ecs_type_info_t* info = id ? ecs_get_type_info(world, id) : NULL;
-            if (!info || !info->size || info->hooks.ctor || info->hooks.copy || info->hooks.dtor ||
+            if (!info || !info->size || !nodegraph_plain_data(info) ||
                 nodegraph_transient_id(id)) {
                 continue;
             }

@@ -8,7 +8,7 @@
 | `com/` | its tags: `HierarchyUI`, `InspectorUI`, `FileWindowUI`, `NodegraphUI`, `HierarchyReveal`, ... |
 | `pre/` | its windows' prefabs |
 | `fun/` | the inspector's rows (`component.c`: a row per id, by type), tooltips, files, the header icons, the theme |
-| `ins/` | spawning the windows (`hierarchy.c`, `inspector.c`, `files.c`, `nodegraph.c`, `profiler.c`), the menubar, `select.c` (`editor_select`, `editor_open_graph`) |
+| `ins/` | spawning the windows (`hierarchy.c`, `inspector.c`, `files.c`, `nodegraph/`, `profiler.c`), the menubar, `select.c` (`editor_select`, `editor_open_graph`) |
 | `sys/` | filling the windows: the hierarchy's walk, the inspector's rows and live labels, files' entries |
 | `dbg/` | the toggles (`toggle_hierarchy`, `toggle_inspector`, `toggle_files`) |
 | `eve/` | its keys, the menubar's items, right click menus, the theme applied |

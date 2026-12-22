@@ -5,26 +5,26 @@ zox_tag(EditorMenubarDirty);
 zox_tag(EditorThemeDirty);   // the editor's look on a window or the menubar, once (fun/theme.c)
 zox_tag(EditorWindowMenu);
 zox_tag(InspectorUI);
-zox_tag(NodegraphUI);       // the nodegraph window (ins/nodegraph.c)
+zox_tag(NodegraphUI);       // the nodegraph window (ins/nodegraph/)
 zox_tag(NodegraphView);     // its pan view: a right click there its menu (eve/_.c)
 zox_tag(NodegraphSourceLink);   // the pin or variable it's wiring from, until an input is clicked
 zox_tag(NodegraphMoveLink);     // the node awaiting a placement click
-zox_tag(NodegraphSocketLink);
-zox_tag(NodegraphExecOutput);
-zox_tag(NodegraphPreviewLink);
-zox_tag(NodegraphPreviewGraphLink);
-zoxc_byte(NodegraphPreviewPending);
+zox_tag(NodegraphSocketLink);   // a socket -> its pin, variable or node
+zox_tag(NodegraphExecOutput);   // a socket an execution wire leaves from
+zox_tag(NodegraphPreviewLink);  // what the preview runs on, its steps under it
+zox_tag(NodegraphPreviewGraphLink); // the copy of the graph it runs
+zoxc_byte(NodegraphPreviewPending); // a run waiting to start (ins/nodegraph/preview.c)
 zox_tag(NodegraphSelectedLink); // the node clicked last: its step drawn bigger
 zoxc_lint(NodegraphPreviewSeed);    // its preview's seed (the menu's "next seed")
 zox_tag(NodegraphStepsHidden);  // its steps' icons folded away (the menu's "hide steps")
 zox_tag(NodegraphValueField);   // a variable's value typed in, set on Enter (its Target the variable)
-zox_tag(NodegraphPropertyLink);
-zox_tag(NodegraphCollapsedLink);
-zox_tag(NodegraphStepIcon);
-zox_tag(NodegraphCard);
-zox_tag(NodegraphCapture);
-zoxc_byte(NodegraphMenuKind);
-zoxc_byte(NodegraphRedraw);     // a redraw pending (written in place): requests in one frame draw it once   // a create menu item: 0 a variable, else a registered node kind (add_node_kind) + 1
+zox_tag(NodegraphPropertyLink); // a field -> its component, a properties header -> its node
+zox_tag(NodegraphCollapsedLink);    // a window -> the nodes with their properties folded
+zox_tag(NodegraphStepIcon);     // a step drawn on its card
+zox_tag(NodegraphCard);         // a node's panel
+zox_tag(NodegraphCapture);      // a window drawn once for a picture: no preview of its own
+zoxc_byte(NodegraphMenuKind);     // a menu item: 0 a variable, else a registered node kind (add_graph_node_kind) + 1, or an action
+zoxc_byte(NodegraphRedraw);     // a redraw pending (written in place): requests in one frame draw it once
 zox_tag(InspectorLabel);
 zox_tag(InspectorDirty);
 zox_tag(HierarchyUI);

@@ -22,7 +22,6 @@ static void spawn_workspace_styles(ecs* world) {
     };
     for (size_t i = 0; i < sizeof(styles) / sizeof(*styles); i++) {
         const entity style = spawn_element_style(world, styles[i].role, styles[i].fill, styles[i].outline);
-        zox_setv(style, FontFillColor, styles[i].text);
-        zox_setv(style, FontOutlineColor, color_clear);
+        set_style_fonts(world, style, styles[i].text, color_clear);
     }
 }

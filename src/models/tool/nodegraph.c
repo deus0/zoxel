@@ -204,7 +204,7 @@ static byte nodegraph_tool_schema(ecs* world, const NodegraphToolRun* run) {
     fputs("{\"properties\":[", file);
     for (int i = 0; i < count; i++) {
         fprintf(file, "%s{\"name\":\"%s\",\"type\":\"%s\"", i ? "," : "",
-            properties[i].name, nodegraph_tool_type_name(properties[i].type));
+            properties[i].name, nodegraph_property_kinds[properties[i].type].name);
         if (properties[i].type == tool_byte) {
             const byte2 range = nodegraph_tool_byte_range(properties[i].component);
             fprintf(file, ",\"min\":%u,\"max\":%u", range.x, range.y);

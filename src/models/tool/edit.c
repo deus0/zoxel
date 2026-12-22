@@ -1,10 +1,5 @@
 #define nodegraph_tool_property_max 26
 
-static const char* nodegraph_tool_type_name(NodegraphPropertyType type) {
-    const char* names[] = { "byte", "byte3", "ushort", "int", "float", "rgba", "float6" };
-    return names[type];
-}
-
 static byte2 nodegraph_tool_byte_range(entity component) {
     if (component == zox_id(NodeDepth)) return (byte2) { 1, 7 };
     if (component == zox_id(WfcAutoFeatures) || component == zox_id(WfcHierarchy)) return (byte2) { 0, 1 };
@@ -66,28 +61,7 @@ void model_nodegraph_property_rows(ecs* world, entity node, model_nodegraph_prop
         if (!data) {
             continue;
         }
-        switch (field.type) {
-            case tool_byte: snprintf(value, sizeof(value), "%u", *(const byte*) data); break;
-            case tool_ushort: snprintf(value, sizeof(value), "%u", *(const ushort*) data); break;
-            case tool_int: snprintf(value, sizeof(value), "%d", *(const int*) data); break;
-            case tool_float: nodegraph_format_floats(value, sizeof(value), data, 1); break;
-            case tool_byte3: {
-                const byte3 v = *(const byte3*) data;
-                snprintf(value, sizeof(value), "%u %u %u", v.x, v.y, v.z);
-                break;
-            }
-            case tool_color: {
-                const color v = *(const color*) data;
-                snprintf(value, sizeof(value), "%u %u %u %u", v.r, v.g, v.b, v.a);
-                break;
-            }
-            case tool_float6: {
-                const float6 v = *(const float6*) data;
-                const float entries[] = { v.x, v.y, v.z, v.w, v.u, v.v };
-                nodegraph_format_floats(value, sizeof(value), entries, 6);
-                break;
-            }
-        }
+        nodegraph_format_property(field.type, data, value, sizeof(value));
         emit(field.component, field.name, value,
             field.type == tool_byte && nodegraph_tool_byte_range(field.component).y == 1, context);
     }

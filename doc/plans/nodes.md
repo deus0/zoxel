@@ -67,7 +67,7 @@ Goal: custom nodegraph variables that are easy to set up, a graph entity to own 
   big_map: in a played game, panned and zoomed, screenshots tst/big_map/)
 - Later, outside this plan: the editor's texture viewer on a pan view (doc/plans/editor.md, inspector data windows)
 
-### 7. Editor: the graph view (first pass done: view only, editor/ins/nodegraph.c)
+### 7. Editor: the graph view (first pass done: view only, editor/ins/nodegraph/)
 - [x] The inspector's first row on a `NodeGraph` or a node, "open graph", opens the Nodegraph window
   (`get_nodegraph_root`: its `NodeGraph`, else its topmost node, so unmoved graphs open too)
 - [x] A window over the game view (not docked; a tab once docks stack), its list a pan view, zoomed to fit (no less

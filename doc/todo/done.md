@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-22
+- 2026-12-22 [editor] the nodegraph window split by part (ins/nodegraph/) and its repeats joined: values read, written and checked from one table of kinds shared with the command line's edits (nodes/tool/edit.c), one pin button; a coin's and a noise texture's captures the same pixels as before. A step that draws nothing has no icon, tst graph_preview waited for one
 - 2026-12-22 [models] a model's own values (a potion's level, a body's build) unused when its graph was made in the same merge, as a realm's are: no variable to link them to yet, and since runs read by place no name found them; linked once as the run begins (tst potion_level, body_builds)
 - 2026-12-22 [chunks] RenderDistanceDirty gone: a chunk's distance set is the event, observers add a work tag to the chunks with characters (SimulateChunkBodies, UpdateEntitiesLod) or vodes (UpdateVodesLod, DespawnVodes), no slower at far 24 (engine/experiments.md)
 - 2026-12-22 [sounds] sdl_mixer's leftovers gone from the android and library scripts (their --mixer and --sdl-mixer flags): sounds are mixed in the engine (src/sounds/mix)
