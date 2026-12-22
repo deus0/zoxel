@@ -123,7 +123,7 @@ controller is one more device, so the existing controllers work without knowing 
 
 ### 4. 3D ui mode
 
-- a runtime ui mode: every canvas as a 3D canvas (ui/elements3, layout3) in front of the head, not a screen
+- a runtime ui mode: every canvas as a 3D canvas (ui/canvas3, layout3) in front of the head, not a screen
   overlay. XR forces it on, desktop can turn it on to test (`--ui3d`)
 - pointing: the controller's ray hits a 3D canvas, its element is hovered and clicked, as a mouse's is. The
   ray is a pointer device (zevice_pointer), so tooltips, clicks and drags work unchanged

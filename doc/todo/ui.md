@@ -29,11 +29,7 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 - Windows: a maximize button on the map's header, a resize grabber at the corner
 
 ## Widgets
-One refactor in steps, each lands alone (2026-12-23):
-1. [ ] one bar for 2D and 3D (elements3 spawn_bar3 and the 2D ui bar are two)
-2. [ ] elements2 becomes ui/widgets, with the 3D label, popup and bar in it
-3. [ ] the rest of elements3 (its canvas, mesh and ray) becomes ui/canvas3
-4. [ ] the 2D canvas, in ui's own folders now, becomes ui/canvas2 beside it
+What the audit found that needs a yes: [ui_audit.md](../plans/ui_audit.md) (2026-12-23)
 
 ## Map
 - Markers on the map and minimap (players, npcs by kind and quest givers' ! and ? are in: maps/ins/npc_marker.c):

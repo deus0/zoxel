@@ -21,7 +21,6 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | inputs, one action layer | [inputs.md](../plans/inputs.md) | steps 1 to 6.4 landed (2026-12-23), 7 and 10 need a yes for core changes |
 
 ## Workers
-- widgets and a ui audit ([ui.md](ui.md) Widgets): one bar, elements2 and elements3 into ui/widgets, canvas2 and canvas3
 - continents ([world.md](world.md) Land by its levels): their plates and maps are in, next the land reads
   them. They join each other ([terrain_shapes.md](../plans/terrain_shapes.md))
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in

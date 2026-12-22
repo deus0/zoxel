@@ -39,7 +39,7 @@ void zox_systems_editor(ecs *world) {
     );
     zox_on_add(
         hierarchy_spawn_event,
-        [none] elements2.VirtualList,
+        [none] widgets.VirtualList,
         [none] core.Dirty
     );
     zox_on_add(hierarchy_child_event, (ChildOf, *));
@@ -47,7 +47,7 @@ void zox_systems_editor(ecs *world) {
     zox_system(
         hierarchy_refresh_system,
         zoxp_update,
-        [none] elements2.VirtualList
+        [none] widgets.VirtualList
     );
     zox_on_add(hierarchy_slot_event, [none] editor.HierarchySlot, [none] core.Dirty);
     zox_on_add(inspector_search_event, [none] containers.ListVisible, [none] core.Dirty);

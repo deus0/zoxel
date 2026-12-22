@@ -13,7 +13,7 @@ void zox_events_quests_ui(ecs* world) {
         quest_icon_label_event,
         [out] texts.TextData,
         [none] texts.Text,
-        [none] elements2.Label,
+        [none] widgets.Label,
         [none] slots.DataUpdate,
     );
     zox_on_add(

@@ -9,7 +9,7 @@ entity find_child_with_mtag_rec(ecs* world, entity e, entity tag, entity mtag, e
         if (!zox_valid(e2)) {
             continue;
         }
-        if (zox_has_id(e2, tag) && !zox_has_id(e2, mtag2) && !zox_has_id(e2, mtag2)) {
+        if (zox_has_id(e2, tag) && !zox_has_id(e2, mtag) && !zox_has_id(e2, mtag2)) {
             return e2;
         }
         entity e3 = find_child_with_mtag_rec(world, e2, tag, mtag, mtag2);

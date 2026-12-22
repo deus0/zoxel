@@ -61,7 +61,7 @@ void map_initialize_system(iter* it) {
         if (!zox_dbg_maps) {
             const entity view = spawn_map_view(world, body, size, terrain, zoom->value, used_size, layer + 1,
                 alpha->value);
-            // the big map pans and zooms (a pan view, ui elements2 fun/pan.c: right drag, the wheel), the minimap
+            // the big map pans and zooms (a pan view, ui widgets fun/pan.c: right drag, the wheel), the minimap
             //  stays on its player
             if (zox_has(e, MenuMap)) {
                 zox_add(view, ListPannable);

@@ -27,6 +27,7 @@ void zox_tst_ui_screen_setup(void);
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#include "canvas2/_.c"
 #include "masks/_.c"
 #include "interaction/_.c"
 #include "glyphs/_.c"
@@ -37,11 +38,11 @@ void zox_tst_ui_screen_setup(void);
 #ifdef zox_tests
 #include "tst/fixtures.c"
 #endif
-#include "elements2/_.c"
+#include "canvas3/_.c"
+#include "widgets/_.c"
 #ifdef zox_tests
 #include "masks/tst/_.c"
 #endif
-#include "elements3/_.c"
 #include "docks/_.c"
 #include "windows/_.c"
 #ifdef zox_tests
@@ -52,6 +53,7 @@ void zox_tst_ui_screen_setup(void);
 #include "render_textures/_.c"
 #include "containers/_.c"
 #include "dbg/_.c"
+#include "canvas2/tst/_.c"
 #include "tst/_.c"
 
 static void ui_scale_boot_event(iter* it) {
@@ -87,13 +89,14 @@ void import_ui(ecs* world) {
     spawn_prefabs_elements(world);
     zox_on_add(ui_scale_boot_event, [none] core.Booted);
     zox_on_add(ui_style_dirty_event, [none] ui.UiStyle, [none] core.Dirty);
+    zox_add_module(canvas2);
     zox_add_module(glyphs);
     zox_add_module(texts);
     zox_add_module(masks);
     zox_add_module(interactions);
     zox_add_module(tooltips);
-    zox_add_module(elements2);
-    zox_add_module(elements3);
+    zox_add_module(widgets);
+    zox_add_module(canvas3);   // after widgets: its mesh system follows the ones that size them
     zox_add_module(docks);
     zox_add_module(windows);
     zox_add_module(navigation);
@@ -104,11 +107,12 @@ void import_ui(ecs* world) {
     zox_tsts_ui_containers();
     zox_tsts_docks();
     zox_tsts_masks();
+    zox_tsts_canvas2();
     zox_tsts_ui(world);
     static const char* app_tests[] = {
         "font_glyphs_fill", "text_order", "ui_scale", "tooltip_gone", "tooltip_back_to_back", "texture_update",
         "texture_update_stress", "list_layout", "virtual_list", "slider_drag", "scroll_mask", "scroll_track", "fold_arrow",
-        "dropdown", "menubar", "menu", "context_menu", "input_field_boundaries", "input_focus_lifecycle", "input_field", "ui3_cube_lines",
+        "dropdown", "menubar", "menu", "context_menu", "input_field_boundaries", "input_focus_lifecycle", "input_field", "ui3_cube_lines", "ui_bars",
         "window_search", "window_toggle", "window_restyle", "header_touch", "window_resize", "window_resize_frames", "window_grid_resize", "window_resize_layout", "window_title_fit",
         "toggle_group",
         "window_stack_input", "scrollview_overlap", "scroll_corner", "window_past_edge", "navigation_begin", "eyelids",

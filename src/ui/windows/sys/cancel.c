@@ -11,6 +11,12 @@ void cancel_menu_system(iter* it) {
         zox_sys_e();
         zox_sys_i(DeviceButtonType, type);
         zox_sys_i(ZeviceButton, clicked);
+        if (dbg_log && devices_get_released_this_frame(clicked->value)) {
+            zox_log("Button Released with type [%i]", type->value);
+        }
+        if (type->value != cancel_type || !devices_get_released_this_frame(clicked->value)) {
+            continue;
+        }
         entity device = zox_get_parent(world, e);
         if (!zox_valid(device) || zox_has(device, Keyboard)) {
             continue;
@@ -32,30 +38,19 @@ void cancel_menu_system(iter* it) {
             // zox_log("No CloseButton found.");
             continue;
         }
-        if (dbg_log) {
-            if (devices_get_released_this_frame(clicked->value)) {
-                zox_log("Button Released with type [%i]", type->value);
-            }
-        }
-        byte is_cancel = 0;
-        if (type->value == cancel_type) {
-            if (devices_get_released_this_frame(clicked->value)) {
-                is_cancel = 1;
-            }
-        }
         // released
         // B ends a field's editing, as escape does (input_field_system), not its window
-        if (is_cancel && zox_valid(input_field_focus)) {
+        if (zox_valid(input_field_focus)) {
             input_field_unfocus(world);
-        } else if (is_cancel) {
-            entity player = zox_get_parent(world, device);
-            // clicked state?
-            if (dbg_log) {
-                zox_log("Player [%s] Clicking [%s]", zox_getn(player), zox_getn(close_button), zox_getn(menu));
-            }
-            on_element_clicked(world, player, close_button);
-            on_element_released(world, player, close_button);
+            continue;
         }
+        entity player = zox_get_parent(world, device);
+        // clicked state?
+        if (dbg_log) {
+            zox_log("Player [%s] Clicking [%s]", zox_getn(player), zox_getn(close_button), zox_getn(menu));
+        }
+        on_element_clicked(world, player, close_button);
+        on_element_released(world, player, close_button);
     }
     zox_sys_on_end();
 } zoxd_system(cancel_menu_system);
@@ -68,6 +63,9 @@ void keyboard_cancel_menu_system(iter* it) {
     zox_sys_begin();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
+        if (!keyboard_key_pressed(world, e, zox_key_escape)) {
+            continue;
+        }
         entity player = zox_get_parent(world, e);
         entity target = 0;
         /*entity target = zox_has(player, Target) ? zox_getv(player, Target) : 0;
@@ -136,19 +134,12 @@ void keyboard_cancel_menu_system(iter* it) {
             // zox_log("No CloseButton found.");
             continue;
         }
-        byte is_cancel = 0;
-        if (keyboard_key_pressed(world, e, zox_key_escape)) {
-            is_cancel = 1;
+        // clicked state?
+        if (dbg_log) {
+            zox_log("Player [%s] Clicking [%s]", zox_getn(player), zox_getn(close_button), zox_getn(menu));
         }
-        // released
-        if (is_cancel) {
-            // clicked state?
-            if (dbg_log) {
-                zox_log("Player [%s] Clicking [%s]", zox_getn(player), zox_getn(close_button), zox_getn(menu));
-            }
-            on_element_clicked(world, player, close_button);
-            on_element_released(world, player, close_button);
-        }
+        on_element_clicked(world, player, close_button);
+        on_element_released(world, player, close_button);
     }
     zox_sys_on_end();
 } zoxd_system(keyboard_cancel_menu_system);

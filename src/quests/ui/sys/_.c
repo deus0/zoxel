@@ -8,12 +8,12 @@ void zox_systems_quests_ui(ecs* world) {
         quest_icon_tooltip_system,
         zoxp_update,
         [in] interactions.SelectState,
-        [none] elements2.Icon
+        [none] widgets.Icon
     );
     zox_system(
         quest_icon_label_system,
         zoxp_update,
         [out] texts.TextData,
-        [none] elements2.Label
+        [none] widgets.Label
     );*/
 }

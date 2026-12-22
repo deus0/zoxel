@@ -1,5 +1,5 @@
 // tst: window_contents_resize, what's in a window follows it as it's resized by its handles (sys/layout.c sizes its
-//  body; layouts' anchor_size_children_system, elements2's scale_to_fit_system, render textures' FixToLayout)
+//  body; layouts' anchor_size_children_system, widgets's scale_to_fit_system, render textures' FixToLayout)
 //  - a fill window: its body's child sized from it (AnchorSize 3/4, as a map's view) widened with it
 //  - a fit window (ScaleToFit, as the id card and the mirror): a square frame, a render frame in it filming a cube, and
 //      a fitted text; narrowed by a quarter, all scale by 3/4 (the frame, the render frame, its texture and camera,

@@ -49,5 +49,6 @@ void spawn_prefabs_windows(ecs* world) {
     prefab_grid = spawn_prefab_grid(
         world,
         prefab_body);
+    spawn_prefabs_widgets3(world);
     spawn_prefabs_twins3(world);
 }

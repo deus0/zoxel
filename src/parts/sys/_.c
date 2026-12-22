@@ -37,6 +37,6 @@ void zox_systems_bodys(ecs* world) {
         zoxp_update,
         [in] interactions.SelectState,
         [none] slots.SlotUser,
-        [none] elements2.Icon,
+        [none] widgets.Icon,
     );
 }

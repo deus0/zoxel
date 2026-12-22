@@ -12,7 +12,7 @@ void zox_events_stats_ui(ecs* world) {
         [out] texts.TextData,
         // [none] slots.SlotUser,
         [none] texts.Text,
-        [none] elements2.Label,
+        [none] widgets.Label,
         [none] slots.DataUpdate,
     );
     zox_on_add(
@@ -26,7 +26,7 @@ void zox_events_stats_ui(ecs* world) {
         [none] slots.DataDirty,
     );
     stat_labels_query = ecs_query(world, {
-        .expr = "[inout] texts.TextData, [none] texts.Text, [none] elements2.Label, [none] ui_containers.DataUI",
+        .expr = "[inout] texts.TextData, [none] texts.Text, [none] widgets.Label, [none] ui_containers.DataUI",
         .cache_kind = EcsQueryCacheAuto
     });
     zox_on_add(player_state_stats_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);

@@ -16,7 +16,7 @@ static byte zox_tst_ui_fixture_screen;
 
 // the screen's render texture once the shaders load (huds' game_ui_shaders_ready_event in a game)
 void update_render_texture_post_processing(ecs* world, entity app);    // render_textures/fun, included after
-extern entity prefab_label2t;   // elements2, included after
+extern entity prefab_label2t;   // widgets, included after
 
 static void zox_tst_ui_fixture_shaders_event(iter* it) {
     zox_sys_world();

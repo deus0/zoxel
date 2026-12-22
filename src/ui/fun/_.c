@@ -1,13 +1,11 @@
 #include "style.c"
 #include "prefab3.c"
 #include "anchor.c"
-#include "canvas.c"
 #include "element_render.c"
 #include "pop.c"
 #include "toggle.c"
 #include "resize.c"
 #include "layers.c"
-#include "canvas_fading.c"
 #include "set_children.c"
 #include "arguments.c"
 

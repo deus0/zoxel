@@ -2,7 +2,7 @@
 //  - on the flat one-column fixture, holds the player's character above ground, its head camera looking down
 //  - a blue 3D frame past where the view meets ground has no blue; near the camera, in front of ground, it shows
 //    (blue: the hud's crosshair is red on a block, the old red frame counted it once drawn)
-//  - nested layer separation has its own no-game ui3_layers fixture (ui/elements3/tst/layers.c)
+//  - nested layer separation has its own no-game ui3_layers fixture (ui/canvas3/tst/layers.c)
 //  - run: bash bsh/tst.sh ui3_occlusion
 #define zox_tst_u3_height 24
 static inline int zox_tst_terrain_busy(ecs* world, entity terrain);

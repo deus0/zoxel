@@ -14,10 +14,11 @@
 
 How 3D UIs (a canvas in the world: npc labels, health bars, popups) draw against the world and each other.
 
-Code: [src/ui/elements3/sys/render.c](../../src/ui/elements3/sys/render.c) (`canvas3_render_system`),
+Code: [src/ui/canvas3/sys/render.c](../../src/ui/canvas3/sys/render.c) (`canvas3_render_system`),
 [src/rendering/rendering3/fun/element3.c](../../src/rendering/rendering3/fun/element3.c) (drawing one element, the passes),
-[src/ui/elements3](../../src/ui/elements3) (canvases, elements, billboards), tests `ui3_occlusion` and `ui3_overlap`
-([src/controllers/tst](../../src/controllers/tst)).
+[src/ui/canvas3](../../src/ui/canvas3) (canvases, elements, billboards), tests `ui3_occlusion` and `ui3_overlap`
+([src/controllers/tst](../../src/controllers/tst)). The 2D canvas is [src/ui/canvas2](../../src/ui/canvas2), what sits on either
+[src/ui/widgets](../../src/ui/widgets).
 
 ## How they draw
 
@@ -93,7 +94,7 @@ the same spawn functions as 2D ones, so a window's code is written once (2026-11
 - A 3D window keeps its spawn size (`window_fixed`, windows/sys/layout.c): the layout doesn't grow it to its rows, its
   grid or its header (2D floating windows still grow); a list row wider than it is cut to the room, and every row's
   text fits inside its own row, its glyphs a quarter of the row's height clear of each bevelled end, its padding
-  counting (`list_rows_fit_width`, elements2/fun/list.c, with `TextFit`: a slider's text refits as its value changes). huds caps a menu's size in metres as it
+  counting (`list_rows_fit_width`, widgets/fun/list.c, with `TextFit`: a slider's text refits as its value changes). huds caps a menu's size in metres as it
   spawns (`huds3_window_pose`). Test: `window_rows_fit3`.
 - Per parent, so a normal game's 2D windows stay 2D beside its 3D labels; a window spawned into a 3D parent without
   `zox_huds3D` isn't supported yet (it would need a 3D element root, not a canvas3).
@@ -114,7 +115,7 @@ follows (list3's own) is history, kept for its learnings: the list systems, scro
   2D list systems (`list_system` places them by `ChildIndex` from `ListStart`, `list_render_dirty_system` shows
   `ListVisible` of them).
 - Over `list3_rows_max` (8) rows it scrolls; navigating keeps the selection shown: `scroll_list_to_child`
-  (elements2/fun/scroll.c), called by `element_navigation_system`, shared with 2D scrollviews (their handle moves too,
+  (widgets/fun/scroll.c), called by `element_navigation_system`, shared with 2D scrollviews (their handle moves too,
   through the list's `ScrollviewLink`).
 - `set_list_start` splits from `set_scrollview_start`; a gotcha there: `ListStart` set in a system is deferred, read
   back it's the old value (the scrollbar handle stopped moving: tst scroll_wheel), so pass the clamped value on.
@@ -125,7 +126,7 @@ follows (list3's own) is history, kept for its learnings: the list systems, scro
 
 # Toggle groups
 
-A toggle and the rows under it (its panel), shown while it's on (elements2/fun/toggle_group.c; the options menu's
+A toggle and the rows under it (its panel), shown while it's on (widgets/fun/toggle_group.c; the options menu's
 Post Processing and its effects):
 - the toggle is the group (`ToggleGroup`), its panel links (`ToggleGroupLinks`, any entities in its list: toggles,
   sliders, buttons), no array: `toggle_group_add(world, toggle, row)` links and indents a row (`ListIndent`)
@@ -238,7 +239,7 @@ whole pixels too, so they never land half way across one and get rounded either 
 - **An anchor point is a whole pixel** in from its parent's low edge (`floor(parent * anchor)`): a centred child of an
   odd parent sits half a pixel left and down, not across pixels.
 - **Resizing keeps an edge on its pixel**: `layout_resized_centre(position, size, resized, sign, anchor)` is the new
-  centre with the low (sign 1) or high (-1) edge where it was. A window's resize handles use it (elements2
+  centre with the low (sign 1) or high (-1) edge where it was. A window's resize handles use it (widgets
   element_drag_system), and so does a window grown to fit its rows (windows `window_grown_keeps_side`).
 - **A resize is drawn the frame it happens.** The mesh is rebuilt in `zoxp_locals` on `LayoutSizeDirty`
   (`layout_mesh_update_system`), the same frame its position is laid out, and rendering2 uploads 2D meshes in
@@ -287,7 +288,7 @@ The ui style (`ui_style`, src/ui/fun/style.c) groups the ui's colours, decoupled
 - Its children are element styles, each tagged as the element it styles (`Element`, `Button`, `ButtonDisabled`,
   `Header`, `Window`, `WindowFooter`, `CloseButton`, `Frame`, `ElementHandle`, `Tooltip`, `IconOverlay`), holding
   that element's colours: `FillColor`, `OutlineColor`, `FontFillColor`, `FontOutlineColor`, `SelectedFillColor`,
-  `SelectedOutlineColor`, `ActiveColor`. Each ui module spawns its own at its import (`zox_styles_elements2`..), the
+  `SelectedOutlineColor`, `ActiveColor`. Each ui module spawns its own at its import (`zox_styles_widgets`..), the
   engine's defaults; they're disabled, so no element system matches them.
 - Spawns read them, `style_fill(world, zox_id(Button))`, `style_font(..)`, and link the element to its style
   (`link_element_style`, `ElementStyleLink`).
@@ -310,7 +311,7 @@ canvas heights: `mask_rectangle` reads each its way.
 
 ## Scroll areas
 The list is the scroll view's viewport (like Unity's): it has the `Mask`, sized to the area between the scroll
-bars that show (`scrollview_fit_list`, `src/ui/elements2/fun/scroll.c`), so rows never draw or take the pointer under
+bars that show (`scrollview_fit_list`, `src/ui/widgets/fun/scroll.c`), so rows never draw or take the pointer under
 a scrollbar. Spawns pass their sizes (`scrollview_fit_list_size`, a deferred spawn can't read them yet). Window resizing and the
 horizontal bar showing or hiding refit it.
 A grid's scroll view has no horizontal bar (`spawn_scrollview`'s `horizontal_bar`): its columns fit its width
@@ -323,7 +324,7 @@ its handle to the visible fraction of the content. Dragging the handle changes
 `ListScrollX`, which offsets the rows during layout.
 
 ## Pan views
-A freeform list (`ListFreeform`) made pannable (`make_list_pannable`, `src/ui/elements2/fun/pan.c`): right drag pans
+A freeform list (`ListFreeform`) made pannable (`make_list_pannable`, `src/ui/widgets/fun/pan.c`): right drag pans
 it, the wheel zooms about the pointer in steps (`pan_zooms`), `pan_view_set_zoom` zooms to fit. Its children are
 placed by hand at zoom 1; zooming scales their positions, sizes, lines (`LayoutLinePoints`) and fitted texts
 (`TextFit`), from the zoom 1 places each keeps the first time it's placed (`PanBase`, `PanFontSize`): spawn at zoom 1,

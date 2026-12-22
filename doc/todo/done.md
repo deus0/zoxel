@@ -6,6 +6,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-23
 - 2026-12-23 [pickups] a dropped item waits half a second before it can be picked up (pickup_delay, tst pickup_delay)
+- 2026-12-23 [ui] one bar for 2D and 3D (spawn_bar, the canvas it sits on picks which, tst ui_bars). elements2 is ui/widgets with the 3D label, popup, bar and button in it, the rest of elements3 is ui/canvas3, and the 2D canvas, spread over five folders, ui/canvas2. Looks the same. What else is wrong in ui: [ui_audit.md](../plans/ui_audit.md)
 - 2026-12-23 [streaming] regions left behind are deleted, a region past where anything needs them (they stayed all session), and continents with none left (src/continents, 32 x 32 regions each, one more level of the stream queue; tst region_unload, region_stream)
 - 2026-12-23 [inputs] actions (jump, pause, step, pick, camera, fly) read by their tag, not by walking the devices: bindings in maps, the highest map on takes an input, a game adds its own without touching inputs. Five readers 350us to 22us a frame, filling the actions about 140us (doc/engine/inputs.md, tst input_bindings, input_actions). Typing in a text field presses nothing, any key or a wheel notch takes up its device
 - 2026-12-23 [meshing] meshing3 out of chunks3 (7,800 to 3,200 lines of code): chunks hold voxels and name no mesh, meshing reacts to ChunkUpdate, ChunkNeighbors and ChunkLodDirty (doc/modules/meshing.md). As fast as before

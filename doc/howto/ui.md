@@ -27,7 +27,7 @@ of two rules, so a new window's contents pick one instead of code of their own:
   shows more land (`MapTexelPixels`).
 - **Scale to fit**: `scale_to_fit_add(world, body, size)` scales the body's contents by the least of its width and
   height over the size they were made for, as a pan view's zoom does (positions, sizes, lines, `TextFit` fonts:
-  elements2 fun/pan.c). The id card and the mirror are.
+  widgets fun/pan.c). The id card and the mirror are.
 
 A render frame (a mirror, a mug shot) is its size: its texture and camera follow its `LayoutSize` (`FixToLayout`).
 `window_contents_resize` checks both rules on a fixture and saves a picture before and after.

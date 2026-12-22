@@ -24,7 +24,7 @@ void zox_systems_stats_ui(ecs *world) {
         stat_plus_button_system,
         zoxp_spawn,
         [none] texts.Text,
-        [none] elements2.Label,
+        [none] widgets.Label,
         [none] ui_containers.DataUI,
     );
     zox_system_1(

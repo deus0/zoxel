@@ -13,7 +13,7 @@ void zox_systems_items_ui(ecs *world) {
         item_icon_tooltip_system,
         zoxp_update,
         [in] interactions.SelectState,
-        [none] elements2.Icon
+        [none] widgets.Icon
     );*/
     /*zox_system(
         item_icon_label_system,
@@ -21,7 +21,7 @@ void zox_systems_items_ui(ecs *world) {
         [in] slots.SlotLink,
         [out] texts.TextData,
         [none] texts.Text,
-        [none] elements2.Label,
+        [none] widgets.Label,
         [none] slots.DataUpdate,
     );*/
 }

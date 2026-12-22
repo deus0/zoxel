@@ -171,7 +171,7 @@ void navigation_tabs_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(navigation_tabs_system);
 
-// a gamepad on a pan view (ui elements2 fun/pan.c) its selection is in: the right stick pans it, LT and RT zoom out and in
+// a gamepad on a pan view (ui widgets fun/pan.c) its selection is in: the right stick pans it, LT and RT zoom out and in
 void navigation_pan_view_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();

@@ -1,4 +1,4 @@
-// drawing 3D ui elements (textured quads), canvas by canvas (ui/elements3/sys/render.c): depth tested against the
+// drawing 3D ui elements (textured quads), canvas by canvas (ui/canvas3/sys/render.c): depth tested against the
 //  world, their layers in order, see doc/modules/uis.md
 
 float element3_brightness = 1;   // the 3D uis' brightness, all of them (a label fading in from the dark: XR loading)

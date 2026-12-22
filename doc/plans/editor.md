@@ -73,7 +73,7 @@ The `hierarchy_fold` test checks arrows on the root and parent, leaf rows with n
 two-to-four-to-two row sequence through the arrow click handlers. It also checks scroll preservation and errors.
 
 Later: the same fold arrow for the inspector's component list, and for the file window's folders, so it should be
-a ui element (ui/elements2), not hierarchy code.
+a ui element (ui/widgets), not hierarchy code.
 
 ### Docked windows
 The hierarchy and inspector span the canvas height at the left and right. Files docks along the bottom between

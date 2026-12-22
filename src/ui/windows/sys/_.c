@@ -50,7 +50,7 @@ void zox_systems_windows(ecs* world) {
         zoxp_initialize,
         [in] layouts.LayoutSize,
         [in] layouts.Anchor,
-        [in] layouts.LayoutConstraints,
+        [out] layouts.LayoutConstraints,
         [none] windows.Window,
         [none] !docks.Docked,
         [none] core.Initialize,

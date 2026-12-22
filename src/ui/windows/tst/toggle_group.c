@@ -1,5 +1,5 @@
 // tst: toggle_group, a toggle's panel shown while it's on, hidden while it's off, its window fitting the rows shown
-//  (elements2/fun/toggle_group.c)
+//  (widgets/fun/toggle_group.c)
 //  - a window whose body lists its rows and fits them (ListFit, ListResizesParent, as the stat bars'): a toggle, its
 //    panel of 3 rows (toggle_group_add) and a row after them
 //  - clicked off (its ActiveState, as toggle_event_event sets it): the 3 rows hidden (ListHidden, Invisible), the

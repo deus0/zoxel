@@ -13,7 +13,7 @@ static inline int map_floor_div(int a, int b) {
 
 // what a map view shows: the block at its middle, blocks a texel and texels across and up
 //  - round the player, its blocks (texels x blocks a texel) as its map's zoom sets; a pan view (the big map,
-//    ListPannable: ui elements2 fun/pan.c) its scroll moves it off the player, its zoom shows its blocks / zoom, at the
+//    ListPannable: ui widgets fun/pan.c) its scroll moves it off the player, its zoom shows its blocks / zoom, at the
 //    fewest blocks a texel that keep it to its texels (zoomed in: fewer, bigger texels)
 typedef struct {
     int2 centre;

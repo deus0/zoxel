@@ -41,6 +41,8 @@ alone. Its prototype is on the `terrain-shapes` branch.
 ## Generation, Biomes and Regions
 - Population: more info per tunk (who lives there, how many), a level per region (like Trove), regions harder the
   further from the origin (the world's scale to decide)
+- Meaningful names (later, 2026-12-23): towns, people and places named for what they are (a port, a founder, a race's
+  language), over the names module's seeded ones
 - More natural mountains
 - More natural grass and mushroom placement
 - Dungeon zones: a zone like mountains and towns, where a dungeon core spawns and slowly builds its dungeon

@@ -1,0 +1,64 @@
+#include "label.c"
+#include "button.c"
+#include "dropdown.c"
+#include "icon.c"
+#include "frame.c"
+#include "handle.c"
+#include "slider.c"
+#include "bar.c"
+#include "scrollbar.c"
+// Panels - TODO: Move these to containers
+#include "grid.c"
+#include "list.c"
+#include "overlay.c"
+#include "button3.c"
+#include "label3D.c"
+#include "popup3D.c"
+#include "elementbar3D_front.c"
+#include "elementbar3D.c"
+#include "widgets3.c"
+// Has a child text entity
+entity prefab_label2;
+// Combines texture with the text entity
+entity prefab_label2t;
+// Interactive Element with child text
+entity prefab_clickable;
+entity prefab_button;
+entity prefab_icon;
+entity prefab_frame;
+entity prefab_frame_selectable;
+entity prefab_scrollbar;
+entity prefab_bar2;
+entity prefab_handle;
+entity prefab_slider;
+// Panels
+entity prefab_list;
+entity prefab_grid;
+// misc
+entity prefab_canvas_overlay;
+
+void spawn_prefabs_widgets(ecs *world) {
+    // elements
+    prefab_label2 = spawn_prefab_label(world, prefab_text);
+    prefab_label2t = spawn_prefab_label(world, prefab_text_textured);
+    prefab_clickable = spawn_prefab_button(world, prefab_element_frame);
+    prefab_button = spawn_prefab_button(world, prefab_element_frame);
+    zox_add(prefab_button, NavigationElement);
+    prefab_dropdown = spawn_prefab_dropdown(world, prefab_button);
+    // bars
+    {
+        prefab_bar2 = spawn_prefab_bar2(world, prefab_element_frame);
+    }
+    // icons
+    prefab_icon = spawn_prefab_icon(world, prefab_element);
+    prefab_frame = spawn_prefab_frame(world, prefab_element_frame);
+    prefab_frame_selectable = spawn_prefab_frame_toggleable(world, prefab_frame, default_outline_color_frame, style_active(world, zox_id(Button)));
+    // handles
+    prefab_handle = spawn_prefab_handle(world, prefab_clickable);
+    prefab_slider = spawn_prefab_slider(world, prefab_element_frame);
+    prefab_scrollbar = spawn_prefab_scrollbar(world, prefab_element_frame);
+    // lists
+    prefab_list = spawn_prefab_list(world, prefab_layout2);
+    // more stuffs
+    prefab_canvas_overlay = spawn_prefab_overlay(world, prefab_element_frame);
+}

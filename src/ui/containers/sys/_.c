@@ -14,12 +14,12 @@ void zox_systems_ui_containers(ecs* world) {
         data_icon_system,
         zoxp_update,
         [none] slots.SlotUser,
-        [none] elements2.Icon
+        [none] widgets.Icon
     );
     zox_system(
         data_icon_update_system,
         zoxp_update,
-        [none] elements2.Icon,
+        [none] widgets.Icon,
         [none] ui_containers.DataUI,
         [none] slots.DataUpdate,
     );

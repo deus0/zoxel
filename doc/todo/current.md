@@ -74,7 +74,7 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       mesh has to leave a new block out till its cube has shown (report placed-block-fade)
 6. [ ] [ui] a 3D window on a bone as an engine feature and test, not xr_wrist_stats (2026-12-21: wrist
       stats shouldn't be a test, a bone ui3 window should; xr_wrist_stats flaked on CI, 36 to 36 pixels): 1) a module
-      test in src/ui/elements3: a window following a bone entity (FollowTargetLink, FollowOffset), at its offset as
+      test in src/ui/canvas3: a window following a bone entity (FollowTargetLink, FollowOffset), at its offset as
       the bone moves and turns, its metres per pixel kept as its content shrinks; 2) xr/fun/wrist.c placing the pane
       through that path, not its own; 3) xr_wrist_stats out once both hold
 7. [ ] [android] black screen and a frozen phone on return from Home (a phone, 2026-12-21), while

@@ -59,6 +59,8 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   compare_backends, compare_meshing and sample_report are in bsh/tools): those that run a `*_views` test become a
   game flag doing the job and quitting (as `--maps`, towns/dbg/maps_dump.c), the test then calls the same functions
   and checks what they make; items/tst/all.c, the all items cheat, is a debug tool
+- Tests of a block's properties, not of a door (2026-12-23): light_pass on a made up block (queued: light-pass), then the
+  light door_glow and door_sky check on that block too, the doors' own keeping only that a toggle switches the door on
 - Move damage_terrain_block's queue entry point (12 uses) beside the terrain damage system that consumes it (skills
   owns the entry point, vodes3 the application), so terrain edits don't depend on combat skills
 - Queue delays by time, not frames
@@ -106,7 +108,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   - perf_terrain has the same culling problem: its viewport camera isn't a streamer, so the menu's camera culls chunks
 - Tests in their own place (2026-11-22): the game tests in gam/zoxel/tst back to their modules one at a time, each
   on a fixture of what it uses (doc/plans/module_tests.md: sky, models, pickups, maps, items, quests done 2026-12-19)
-  - ready on branch gtests1's worktree, not merged: stat_icon_overlays (stats fixture), ui3_overlap (ui elements3);
+  - ready on branch gtests1's worktree, not merged: stat_icon_overlays (stats fixture), ui3_overlap (ui canvas3);
     each to be checked to fail with its code broken; statbars_hide failed on the stats fixture, kept in the game
   - tests that span modules sit where the build order lets them, a tst module last in the build: mirror_hat (now in
     gam/zoxel/tst/actions), vodes/doors/tst/door_sky.c and door_light.c use terrain/tst/glow_relight.c's room helpers

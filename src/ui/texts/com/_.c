@@ -6,7 +6,7 @@ zox_tag(TextInput);
 zox_tag(TextInputSubmit);
 zox_tag(TextInputSubmitted);
 // opt in: its letters a quad each in its own mesh, their uvs into its look's glyph map (glyphs' GlyphMap, linked as
-//  its MeshTextureLink), no glyph entities (sys/glyph_map.c); a 3D text that's an element3 (elements3' text3_mapped)
+//  its MeshTextureLink), no glyph entities (sys/glyph_map.c); a 3D text that's an element3 (canvas3' text3_mapped)
 zox_tag(TextGlyphMap);
 zoxc_byte(TextAlignment);
 zoxc_byte(TextResolution);

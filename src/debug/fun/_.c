@@ -11,7 +11,7 @@
 #include "textures.c"
 #include "geometry.c"
 #include "canvas.c"
-#include "elements3/_.c"
+#include "canvas3/_.c"
 #include "render_textures/_.c"
 #include "rays.c"
 #include "chunks3/_.c"

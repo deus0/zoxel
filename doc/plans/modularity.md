@@ -228,7 +228,7 @@ For a module `m` (start with `transforms`, then `networking`, `screens`.. as lis
 8. Run the module's tests (`bash bsh/tst.sh list | grep <m>`, and the tests in `src/m/tst`) on linux, and build
    windows. Commit: `m compiled separately`.
 
-Submodules (`chunks/chunks3`, `ui/elements2`, `lights/lights3`, `particles/particles3`..) stay in their parent's
+Submodules (`chunks/chunks3`, `ui/widgets`, `lights/lights3`, `particles/particles3`..) stay in their parent's
 object and its header, as they're included now.
 
 ## Phase 4: the game and main

@@ -95,7 +95,7 @@ happen later in the same frame. Direct output writes change their fields in plac
 ### Code goes where it belongs
 
 - **A feature lives in the module that owns that kind of thing, with its tests there**: docking in `src/ui/docks`, the search bar
-  in `src/ui/windows`, masks in `src/ui/masks`, the dropdown and virtual list in `src/ui/elements2`; the editor only
+  in `src/ui/windows`, masks in `src/ui/masks`, the dropdown and virtual list in `src/ui/widgets`; the editor only
   uses them. Don't add code to whichever module happens to need it first.
 - **Load order is the module order** (`src/modules.h`, worked out from what each module uses): don't reach into another module's includes to
   get at something early. Move the code to the module that owns it.

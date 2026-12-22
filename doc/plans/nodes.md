@@ -49,7 +49,7 @@ Goal: custom nodegraph variables that are easy to set up, a graph entity to own 
   `NodeOutput`, or its own value / `ValueLink` reference), `node_input`, `node_output_write`, `wire_node_input`
   (tst node_inputs); the model nodes read their shapes by them
 
-### 6. UI: pan views (done, ui/elements2 fun/pan.c)
+### 6. UI: pan views (done, ui/widgets fun/pan.c)
 - [x] Not a new element: `ListPannable` on a freeform list (`ListFreeform`, whose children the layout already offsets by
   `ListScrollX` / `ListScrollY`, as the parts menu's body diagram): `make_list_pannable(world, list)`
 - [x] Right drag pans (`PanDraggerLink` the zevice while held), the wheel zooms about the pointer in steps
