@@ -131,6 +131,7 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--maps-chunks` | `--maps` with chunks too, for the top blocks map | towns |
 | `--maps-full` | `--maps` with every tunk at full detail | towns |
 | `--maps-regions <n>` | `--maps` of the regions n each way, no tunks | towns |
+| `--maps-slice <x,z,x,z>` | `--maps` of a line through the land from the side, its chunks at full detail | towns |
 | `--maps-seed <n>` / `--maps-out <folder>` | `--maps`' seed (666, the same seed draws the same maps) and where it writes | towns |
 | `--dungeon-map` | writes 16 dungeon layouts as an image and quits: pure, no world (`bash bsh/tools/dungeon_map.sh [--seed n]`, into `tst/dungeons`) | [dungeons](../../src/dungeons/dbg/map.c) |
 | `--dungeon-seed <n>` / `--dungeon-out <folder>` | `--dungeon-map`'s first seed (666, the same seed draws the same image) and where it writes (dungeons) | dungeons |

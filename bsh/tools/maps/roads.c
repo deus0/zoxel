@@ -1,20 +1,10 @@
-// The roads of a maps dump summed up, and drawn from the side (bsh/tools/maps.sh, the tables: src/towns/dbg/maps_plan.c)
-//  - maps_plan <folder>: the roads as a whole: how much is dammed, filled and cut, roads over tunnels, steps, and how
+// The roads of a dump summed up, and drawn from the side (the tables: src/towns/dbg/maps_plan.c)
+//  - roads <folder>: the roads as a whole: how much is dammed, filled and cut, roads over tunnels, steps, and how
 //    many pieces they're in (a town off the biggest can't be walked to by road); --roads: a line a road too
-//  - maps_plan <folder> --worst <n>: side views of the n roads whose decks are farthest off their ground, or
-//    --road <id>: side_<id>.png, scale pixels a block, a line every 8 blocks up, darkest at 0
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+//  - roads <folder> --worst <n>: side views of the n roads whose decks are farthest off their ground, or
+//    --road <id>: side_<id>.png, side_scale pixels a step, a line every 8 blocks up, darkest at 0
 
-// the engine's own png writer
-typedef uint8_t byte;
-typedef unsigned int uint;
-typedef struct { byte r, g, b, a; } color;
-#include "../../src/graphics/fun/png.c"
-
-#define scale 5
+#define side_scale 5
 #define near_blocks 3       // roads this close join
 #define off_ground 2        // a deck farther than this over or under its ground is filled or cut
 #define map_highway 9       // src/towns/com/types.c
@@ -27,24 +17,14 @@ typedef struct {
     char kind[16], state[16];
     int first, count;                   // its steps
     int wet, dam, fill, cut, filled, cuts, over, mouth, step;
+    int bridge, open, tunnel, bored;    // over water or a dip, open under it; deep under the land, roofed
     long off;                           // how far its deck is off its ground, summed
 } Road;
 
 static Step* steps;
 static Road* roads;
-static int steps_count, roads_count;
+static int steps_count, roads_count, step_blocks = 1;     // blocks from a step to the next
 static int* pieces;     // a road's piece, by union
-
-static FILE* table(const char* folder, const char* name) {
-    char path[1024], line[1024];
-    snprintf(path, sizeof(path), "%s/%s.tsv", folder, name);
-    FILE* file = fopen(path, "r");
-    if (!file || !fgets(line, sizeof(line), file)) {
-        fprintf(stderr, "!! no table [%s], run bash bsh/tool.sh maps first\n", path);
-        exit(1);
-    }
-    return file;
-}
 
 static int piece_of(int i) {
     while (pieces[i] != i) i = pieces[i] = pieces[pieces[i]];
@@ -57,9 +37,10 @@ static int compare_places(const void* a, const void* b) {
     return s->x != t->x ? s->x - t->x : s->z - t->z;
 }
 
-static void read_tables(const char* folder) {
+static int read_tables(const char* folder) {
     char line[1024];
-    FILE* file = table(folder, "highways");
+    FILE* file = open_table(folder, "highways"), *walked = open_table(folder, "along");
+    if (!file || !walked) return 0;
     while (fgets(line, sizeof(line), file)) {
         roads = realloc(roads, sizeof(Road) * (roads_count + 1));
         Road r = { 0 };
@@ -68,7 +49,7 @@ static void read_tables(const char* folder) {
         }
     }
     fclose(file);
-    file = table(folder, "along");
+    file = walked;
     int room = 0;
     while (fgets(line, sizeof(line), file)) {
         if (steps_count == room) steps = realloc(steps, sizeof(Step) * (room = room * 2 + 1024));
@@ -79,6 +60,8 @@ static void read_tables(const char* folder) {
         }
     }
     fclose(file);
+    if (steps_count > 1 && steps[1].along > steps[0].along) step_blocks = steps[1].along - steps[0].along;
+    return 1;
 }
 
 static void sum_up(void) {
@@ -94,6 +77,11 @@ static void sum_up(void) {
         road->dam += wet && s->drawn >= s->water;       // solid up to the water's top
         if (over > road->fill) road->fill = over;
         if (-over > road->cut) road->cut = -over;
+        const int bridge = wet || over > off_ground, tunnel = -over > headroom;
+        road->bridge += bridge;
+        road->open += bridge && s->drawn >= 0 && s->drawn < s->deck - 1;
+        road->tunnel += tunnel;
+        road->bored += tunnel && s->drawn > s->deck + headroom;
         road->filled += !wet && over > off_ground;
         road->cuts += -over > off_ground;
         road->over += s->roof != none && s->roof >= s->deck - 2;
@@ -103,6 +91,7 @@ static void sum_up(void) {
         }
     }
     // pieces: roads with steps near each other are joined
+    const int reach = step_blocks > near_blocks ? step_blocks : near_blocks;
     pieces = malloc(sizeof(int) * (roads_count + 1));
     for (int i = 0; i < roads_count; i++) pieces[i] = i;
     Step** places = malloc(sizeof(Step*) * (steps_count + 1));
@@ -111,8 +100,8 @@ static void sum_up(void) {
     int* road_at = malloc(sizeof(int) * (roads_count ? roads[roads_count - 1].id + 1 : 1));
     for (int i = 0; i < roads_count; i++) road_at[roads[i].id] = i;
     for (int i = 0; i < steps_count; i++) {
-        for (int j = i + 1; j < steps_count && places[j]->x - places[i]->x <= near_blocks; j++) {
-            if (places[j]->road != places[i]->road && abs(places[j]->z - places[i]->z) <= near_blocks) {
+        for (int j = i + 1; j < steps_count && places[j]->x - places[i]->x <= reach; j++) {
+            if (places[j]->road != places[i]->road && abs(places[j]->z - places[i]->z) <= reach) {
                 pieces[piece_of(road_at[places[j]->road])] = piece_of(road_at[places[i]->road]);
             }
         }
@@ -121,44 +110,82 @@ static void sum_up(void) {
     free(road_at);
 }
 
-static void print_roads(int each) {
-    if (each) printf("%5s %-5s %6s %5s %5s %5s %5s %6s %5s %5s %5s\n", "road", "kind", "blocks", "wet", "dam", "fill", "cut", "filled",
-        "cuts", "caves", "step");
-    int drawn = 0, blocks = 0, wet = 0, dam = 0, filled = 0, cuts = 0, over = 0, mouth = 0, fill = 0, cut = 0, step = 0, towns = 0, towns_linked = 0;
-    int by_node = 0, by_town = 0, by_mountain = 0, no_way = 0, pieces_count = 0, biggest = -1;
+// every road's together
+typedef struct {
+    int drawn, steps, wet, dam, filled, cuts, over, mouth, fill, cut, step, bridge, open, tunnel, bored;
+    int by_node, by_town, by_mountain, no_way, pieces, towns, towns_linked;
+} RoadTotals;
+
+static RoadTotals total_roads(void) {
+    RoadTotals t = { 0 };
     int* sizes = calloc(roads_count + 1, sizeof(int));
+    int biggest = 0;
     for (int i = 0; i < roads_count; i++) {
         const Road* r = &roads[i];
         if (!strcmp(r->state, "drawn")) {
             sizes[piece_of(i)] += r->count;
-            if (each) printf("%5d %-5s %6d %5d %5d %5d %5d %6d %5d %5d %5d\n", r->id, r->kind, r->count, r->wet, r->dam, r->fill, r->cut,
-                r->filled, r->cuts, r->over, r->step);
-            drawn++;
-            blocks += r->count, wet += r->wet, dam += r->dam, filled += r->filled, cuts += r->cuts, over += r->over, mouth += r->mouth;
-            if (r->fill > fill) fill = r->fill;
-            if (r->cut > cut) cut = r->cut;
-            if (r->step > step) step = r->step;
+            t.drawn++;
+            t.steps += r->count, t.wet += r->wet, t.dam += r->dam, t.filled += r->filled, t.cuts += r->cuts, t.over += r->over;
+            t.mouth += r->mouth, t.bridge += r->bridge, t.open += r->open, t.tunnel += r->tunnel, t.bored += r->bored;
+            if (r->fill > t.fill) t.fill = r->fill;
+            if (r->cut > t.cut) t.cut = r->cut;
+            if (r->step > t.step) t.step = r->step;
         }
-        by_node += !strcmp(r->state, "node");
-        by_town += !strcmp(r->state, "town");
-        by_mountain += !strcmp(r->state, "mountain");
-        no_way += !strcmp(r->state, "no way");
+        t.by_node += !strcmp(r->state, "node");
+        t.by_town += !strcmp(r->state, "town");
+        t.by_mountain += !strcmp(r->state, "mountain");
+        t.no_way += !strcmp(r->state, "no way");
     }
     for (int i = 0; i < roads_count; i++) {
-        pieces_count += sizes[i] > 0;
-        if (biggest < 0 || sizes[i] > sizes[biggest]) biggest = i;
+        t.pieces += sizes[i] > 0;
+        if (sizes[i] > sizes[biggest]) biggest = i;
     }
     for (int i = 0; i < roads_count; i++) {
-        if (!strcmp(roads[i].kind, "town")) {
-            towns++;
-            towns_linked += !strcmp(roads[i].state, "drawn") && piece_of(i) == biggest;
-        }
+        if (strcmp(roads[i].kind, "town")) continue;
+        t.towns++;
+        t.towns_linked += !strcmp(roads[i].state, "drawn") && piece_of(i) == biggest;
     }
-    printf("roads [%d] blocks [%d] left out: node [%d] town [%d] mountain [%d] no way [%d]\n", drawn, blocks, by_node, by_town, by_mountain, no_way);
-    printf("wet [%d] dammed [%d] | filled over %d [%d] most [%d] | cut over %d [%d] most [%d] | over a tunnel [%d] a mouth [%d] | biggest step [%d]\n",
-        wet, dam, off_ground, filled, fill, off_ground, cuts, cut, over, mouth, step);
-    printf("pieces [%d], towns [%d] on the biggest piece [%d]\n", pieces_count, towns, towns_linked);
     free(sizes);
+    return t;
+}
+
+static void print_roads(int each) {
+    if (each) printf("%5s %-5s %6s %5s %5s %5s %5s %6s %5s %5s %5s\n", "road", "kind", "blocks", "wet", "dam", "fill", "cut", "filled",
+        "cuts", "caves", "step");
+    for (int i = 0; each && i < roads_count; i++) {
+        const Road* r = &roads[i];
+        if (!strcmp(r->state, "drawn")) printf("%5d %-5s %6d %5d %5d %5d %5d %6d %5d %5d %5d\n", r->id, r->kind, r->count * step_blocks,
+            r->wet * step_blocks, r->dam * step_blocks, r->fill, r->cut, r->filled * step_blocks, r->cuts * step_blocks,
+            r->over * step_blocks, r->step);
+    }
+    const RoadTotals t = total_roads();
+    printf("roads [%d] blocks [%d] left out: node [%d] town [%d] mountain [%d] no way [%d]\n", t.drawn, t.steps * step_blocks, t.by_node,
+        t.by_town, t.by_mountain, t.no_way);
+    printf("wet [%d] dammed [%d] | filled over %d [%d] most [%d] | cut over %d [%d] most [%d] | over a tunnel [%d] a mouth [%d] | biggest step [%d]\n",
+        t.wet * step_blocks, t.dam * step_blocks, off_ground, t.filled * step_blocks, t.fill, off_ground, t.cuts * step_blocks, t.cut,
+        t.over * step_blocks, t.mouth * step_blocks, t.step);
+    printf("pieces [%d], towns [%d] on the biggest piece [%d]\n", t.pieces, t.towns, t.towns_linked);
+}
+
+// the roads' numbers beside the land's (stats.c)
+static void road_stats(const char* folder, Stats* stats) {
+    if (!read_tables(folder)) return;
+    sum_up();
+    const RoadTotals t = total_roads();
+    const double share = 100.0 / (t.steps ? t.steps : 1);
+    add_stat(stats, "roads", "roads", t.drawn, "");
+    add_stat(stats, "roads", "left out", (roads_count - t.drawn) * 100.0 / (roads_count ? roads_count : 1), "%");
+    add_stat(stats, "roads", "length", t.steps * step_blocks, "blocks");
+    add_stat(stats, "roads", "a road's length", t.drawn ? t.steps * step_blocks / t.drawn : 0, "blocks");
+    add_stat(stats, "roads", "bridge or causeway", t.bridge * share, "%");
+    add_stat(stats, "roads", "tunnel or cutting", t.tunnel * share, "%");
+    // what tunks drew: a bridge open under its deck, a tunnel with ground over it
+    if (steps_count && steps[0].drawn >= 0) {
+        add_stat(stats, "roads", "bridge, open under it", t.open * share, "%");
+        add_stat(stats, "roads", "tunnel, roofed", t.bored * share, "%");
+    }
+    add_stat(stats, "roads", "pieces", t.pieces, "");
+    add_stat(stats, "roads", "towns on the biggest piece", t.towns ? t.towns_linked * 100.0 / t.towns : 0, "%");
 }
 
 // a block of a road's side view: its deck orange, ground brown, water blue, tunnels dark; a fill yellow, teal in water (a
@@ -172,6 +199,10 @@ static color side_color(const Step* s, int y) {
     if (y <= s->ground) return (color) { 240, 180, 170, 255 };
     if (y <= s->water) return (color) { 60, 110, 220, 255 };
     return (color) { 205, 222, 236, 255 };
+}
+
+static color road_color_at(const void* land, int i, int y) {
+    return side_color((const Step*) land + i, y);
 }
 
 static int draw_side(const char* folder, const Road* road) {
@@ -188,27 +219,14 @@ static int draw_side(const char* folder, const Road* road) {
         if (s->water > high) high = s->water;
         if (s->floor != none && s->floor > -8 && s->floor < low) low = s->floor;
     }
-    low -= 4, high += 7;
-    const int width = road->count * scale, height = (high - low + 1) * scale;
-    byte* image = malloc((size_t) width * height * 3);
-    for (int i = 0; i < road->count; i++) {
-        for (int y = low; y <= high; y++) {
-            const color c = side_color(&steps[road->first + i], y);
-            for (int py = 0; py < scale; py++) for (int px = 0; px < scale; px++) {
-                const int by = py || y % 8 ? 0 : y ? 18 : 60;
-                byte* p = &image[((size_t) ((high - y) * scale + py) * width + i * scale + px) * 3];
-                p[0] = c.r > by ? c.r - by : 0;
-                p[1] = c.g > by ? c.g - by : 0;
-                p[2] = c.b > by ? c.b - by : 0;
-            }
-        }
-    }
-    char path[1024];
-    snprintf(path, sizeof(path), "%s/side_%d.png", folder, road->id);
-    const int saved = zox_save_png(path, image, width, height);
-    printf("side_%d.png: [%s] road from [%d %d] to [%d %d], heights [%d to %d]\n", road->id, road->kind, road->x, road->z, road->end_x,
-        road->end_z, low, high);
-    free(image);
+    const Side side = { .count = road->count, .low = low - 4, .high = high + 7, .pixels = side_scale, .step_blocks = step_blocks };
+    char name[64], title[256];
+    snprintf(title, sizeof(title), "%s road %d from %d %d to %d %d", road->kind, road->id, road->x, road->z, road->end_x, road->end_z);
+    snprintf(name, sizeof(name), "side_%d.png", road->id);
+    Canvas canvas = draw_side_view(&side, title, road_color_at, &steps[road->first]);
+    const int saved = save_canvas(&canvas, folder, name);
+    printf("%s: %s, heights [%d to %d]\n", name, title, side.low, side.high);
+    free(canvas.rgb);
     return saved;
 }
 
@@ -218,27 +236,26 @@ static int compare_off(const void* a, const void* b) {
     return r->off != s->off ? (r->off < s->off ? 1 : -1) : r->id - s->id;
 }
 
-int main(int argc, char** argv) {
-    if (argc < 2) {
-        fprintf(stderr, "usage: maps_plan <folder> [--roads] [--worst <n>] [--road <id>]\n");
-        return 2;
+static int roads_main(const char* folder, int argc, char** argv) {
+    if (!read_tables(folder)) {
+        fprintf(stderr, "!! no roads in [%s], run bash bsh/tool.sh maps first\n", folder);
+        return 1;
     }
-    read_tables(argv[1]);
     sum_up();
     int each = 0, ok = 1;
-    for (int i = 2; i < argc; i++) each |= !strcmp(argv[i], "--roads");
+    for (int i = 0; i < argc; i++) each |= !strcmp(argv[i], "--roads");
     print_roads(each);
-    for (int i = 2; i + 1 < argc; i++) {
+    for (int i = 0; i + 1 < argc; i++) {
         const int value = atoi(argv[i + 1]);
         if (!strcmp(argv[i], "--worst")) {
             int* order = malloc(sizeof(int) * (roads_count + 1));
             for (int k = 0; k < roads_count; k++) order[k] = k;
             qsort(order, roads_count, sizeof(int), compare_off);
-            for (int k = 0; k < value && k < roads_count && roads[order[k]].count; k++) ok &= draw_side(argv[1], &roads[order[k]]);
+            for (int k = 0; k < value && k < roads_count && roads[order[k]].count; k++) ok &= draw_side(folder, &roads[order[k]]);
             free(order);
         } else if (!strcmp(argv[i], "--road")) {
             int found = 0;
-            for (int k = 0; k < roads_count; k++) if (roads[k].id == value) found = 1, ok &= draw_side(argv[1], &roads[k]);
+            for (int k = 0; k < roads_count; k++) if (roads[k].id == value) found = 1, ok &= draw_side(folder, &roads[k]);
             if (!found) fprintf(stderr, "!! no road [%d]\n", value);
             ok &= found;
         }

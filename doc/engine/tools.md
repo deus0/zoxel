@@ -291,23 +291,24 @@ What the regions planned is written beside them (`src/towns/dbg/maps_plan.c`), a
 | `zones.tsv` | each town (its gate), mountain and dungeon: its middle, size (a mountain's radius) and ground |
 | `caves.tsv` | each tunnel's segments, its radius, whether it's a mouth |
 | `nodes.tsv` `highways.tsv` | the lattice's nodes, kept or left out; each road's ends, drawn or why it was left out |
-| `along.tsv` | each road a block at a time: ground before it, water, its deck, what its tunk drew (height, town map, lod), the highest tunnel under it |
+| `along.tsv` | each road a block at a time (8 with `--regions`): ground before it, water, its deck, what its tunk drew (height, town map, lod), the highest tunnel under it |
+| `dump.tsv` `legend.tsv` | the dump's facts (seed, blocks a pixel, the sea, its maps); what each map's colours are, by value and name |
 
 ```bash
 bash bsh/tool.sh maps --full           # every tunk at full detail, so along.tsv compares blocks (~30s)
 bash bsh/tool.sh maps --side 203       # a road of the last dump from the side, by its id: side_203.png
 zox_maps_out=out/a bash bsh/tool.sh maps    # another folder, to compare two
-bin/maps_plan tst/maps --roads         # a line a road
-bash bsh/tool.sh maps --regions 8      # 17 x 17 regions, 8704 blocks a side, no tunks (~35s with no build)
+bin/maps roads tst/maps --roads         # a line a road
+bash bsh/tool.sh maps --regions 8      # 17 x 17 regions, 8704 blocks a side, no tunks (~30s with no build)
 ```
 
 `--regions <n>` draws far past what tunks reach ([maps_regions.c](../../src/towns/dbg/maps_regions.c)): the regions alone
 are loaded, out to `region_far`, and the land is worked out a pixel every 8 blocks, as tunks at full detail would have it.
 It writes `regions_height`, `regions_biome`, `regions_lod` (each region's `SimulationLod`, white in full), `regions_plan`
 (towns, mountains, dungeons and roads) and `regions.tsv` (a row a region: its lod and what was placed in it), and the
-tables above but `along`.
+tables above.
 
-The run ends with the roads summed up ([maps_plan.c](../../bsh/tools/maps_plan.c)): blocks over water and dammed, filled
+The run ends with the roads summed up ([roads.c](../../bsh/tools/maps/roads.c)): blocks over water and dammed, filled
 and cut, over a tunnel or a mouth, the biggest step, and the pieces the roads are in with the towns on the biggest. It
 draws the six roads farthest off their ground from the side: deck orange, ground brown, water blue, a fill yellow (teal
 in water), what a cut took pink, tunnels dark. Roads of nodes outside the 9 regions that reach in aren't listed.
@@ -317,8 +318,75 @@ in water), what a cut took pink, tunnels dark. Roads of nodes outside the 9 regi
 - Tunks only by default (`zox_terrain_no_chunks`): their maps, the regions' towns and the towns' roads generate, no
   chunks, no meshes.
 - The same seed draws the same images, byte for byte: compare a change's maps before and after.
-- Game flags: `--maps`, `--maps-chunks`, `--maps-seed <n>`, `--maps-out <folder>` ([commands.md](commands.md)).
+- Game flags: `--maps`, `--maps-chunks`, `--maps-regions <n>`, `--maps-slice <x,z,x,z>`, `--maps-seed <n>`, `--maps-out <folder>` ([commands.md](commands.md)).
 - Code: [towns/dbg/maps_dump.c](../../src/towns/dbg/maps_dump.c).
+
+### Its numbers
+
+```bash
+bash bsh/tool.sh maps --stats          # the last dump (under 1s), printed at the end of a dump too
+bash bsh/tool.sh maps --stats out/a    # another folder
+```
+
+What the land is, from the files a dump left ([stats.c](../../bsh/tools/maps/stats.c)), kept there as `stats.tsv`:
+
+- **repeats**: each map moved along itself, along x then z. `!!` where it lines up again, else where it's likest (0% is
+  what chance gives). Only repeats shorter than 7/8 of the map can be seen, so look with `--regions 8`.
+- each map: the share of each name in its legend. One of values (heights) has a histogram, others their patches: how far
+  across the patch a place is in, and how far a straight walk goes before it changes.
+- towns: how many, how far to the nearest other, and from the start (the middle of region 0, 0) to the nearest
+- roads: their length, the share over water or a dip (a bridge or a causeway) and deep under the land (a tunnel or a
+  cutting). Where tunks were drawn, how much of that is open under it or roofed.
+
+Any `.bmp` the dump saved is read. One with no rows in `legend.tsv` is read by its colours, or its brightness past 32;
+`maps_legend_row` ([maps_legend.c](../../src/towns/dbg/maps_legend.c)) names a new map's.
+
+### Two dumps
+
+```bash
+bash bsh/tool.sh maps --compare tst/before tst/after      # two folders (5s for 1536 x 1536), into tst/maps_compare
+```
+
+What a change did ([compare.c](../../bsh/tools/maps/compare.c)): the share of each map that changed, `changed_<map>.png`
+and the numbers of both side by side. The old map is dimmed under it. Heights are red where they rose and blue where
+they fell, other maps are in their new colours (magenta where those are too dark to see).
+
+### Many seeds
+
+```bash
+bash bsh/tool.sh maps --seeds 1-12                  # 5 x 5 regions each (~3.5s a seed, four at once), into tst/maps_seeds
+bash bsh/tool.sh maps --seeds 7,42 --show height    # these seeds, other maps than biome,plan
+```
+
+`sheet.png` has each seed's maps under its numbers, `sheet.tsv` the numbers ([sheet.c](../../bsh/tools/maps/sheet.c)).
+Odd worlds are named in orange: mostly sea, one biome, no town near the start, repeats. A seed's whole dump is kept in a
+folder of its number, for `--stats` or `--compare`.
+
+### From the side
+
+```bash
+bash bsh/tool.sh maps --slice -500,140,500,140      # from one point (x,z) to another (~45s for 1000 blocks), into tst/maps_slice
+```
+
+`slice.png` is what the chunks along a line really hold ([maps_slice.c](../../src/towns/dbg/maps_slice.c) reads them,
+[slice.c](../../bsh/tools/maps/slice.c) draws them): blocks in their own colours, roads orange, caves dark, dungeon rooms
+violet. The white line is the land before anything was built, bluer sky under it was dug out. What the line meets is named
+over it and listed with its place: towns, roads, bridges (open under the road), tunnels (blocks over it), dungeons, caves,
+water. The planned roads of a dump are drawn in the same view by `--side <road>`.
+
+### What generation costs
+
+```bash
+zox_maps_out=tst/before bash bsh/tool.sh maps --slice 100,440,420,440    # each commit's dump, chunks' steps too (~12s)
+zox_maps_out=tst/after bash bsh/tool.sh maps --slice 100,440,420,440
+bash bsh/tool.sh maps --compare tst/before tst/after                     # their costs side by side
+```
+
+Every dump leaves what its steps took, at the end of its numbers: how many regions, tunks and chunks were made (at each
+lod), each step's cpu time over every thread, and that for each one made. `cost.tsv` and `made.tsv` hold them, from the
+profiler's spans ([maps_cost.c](../../src/towns/dbg/maps_cost.c)). A slice is the quick one with chunks, all at full
+detail; a whole dump has every lod, `--full` all at the finest. The same build differs by about a tenth from run to run.
+A step's time isn't split by lod: its system's span is only its whole.
 
 ## dungeon_map: dungeon layouts as an image
 

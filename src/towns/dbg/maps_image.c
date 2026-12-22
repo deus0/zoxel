@@ -24,6 +24,13 @@ static inline byte maps_dump_save(const char* name, const byte* pixels, int side
         zox_loge("[maps] couldn't write [%s]", path);
         return 0;
     }
+    // the dump's list of its maps: its folder may hold another's
+    snprintf(path, sizeof(path), "%s/dump.tsv", maps_dump_out);
+    FILE* file = fopen(path, "a");
+    if (file) {
+        fprintf(file, "map\t%s\n", name);
+        fclose(file);
+    }
     return 1;
 }
 

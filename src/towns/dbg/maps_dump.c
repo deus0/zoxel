@@ -13,6 +13,7 @@
 //      lod: each tunk's lod, dark coarse to light full; overview: heights with towns and highways over them, region
 //        borders white
 //  - --maps-regions <n>: the regions far round it instead, no tunks: maps_regions.c
+//  - --maps-slice <x,z,x,z>: a line through the land from the side: maps_slice.c
 //  - --maps-full: every tunk at full detail; what the regions planned beside them, as tables and plan.bmp: maps_plan.c
 #define maps_dump_wait 600.0
 #define maps_dump_count 7
@@ -46,32 +47,6 @@ static inline byte maps_dump_ready(ecs* world, entity terrain, int* done, int* t
         }
     }
     return *done == *total;
-}
-
-static inline color maps_dump_town_color(byte value) {
-    switch (value) {
-        case zox_town_type_zone: return (color) { 70, 64, 56, 255 };
-        case zox_town_type_wall: return (color) { 200, 200, 200, 255 };
-        case zox_town_type_wall_edge: return (color) { 225, 225, 225, 255 };
-        case zox_town_type_wall_spike: return (color) { 250, 250, 250, 255 };
-        case zox_town_type_gate: return (color) { 220, 80, 80, 255 };
-        case zox_town_type_home: return (color) { 170, 120, 80, 255 };
-        case zox_town_type_road: return (color) { 150, 140, 170, 255 };
-        case zox_town_type_lamp: return (color) { 255, 230, 90, 255 };
-        case zox_town_type_highway: return (color) { 240, 150, 50, 255 };
-        default: return (color) { 16, 16, 16, 255 };
-    }
-}
-
-static inline color maps_dump_vegetation_color(byte value) {
-    switch (value) {
-        case zox_vegetation_dirt: return (color) { 110, 80, 50, 255 };
-        case zox_vegetation_grass: return (color) { 90, 170, 70, 255 };
-        case zox_vegetation_weeds: return (color) { 140, 150, 60, 255 };
-        case zox_vegetation_trees: return (color) { 30, 90, 40, 255 };
-        case zox_vegetation_flowers: return (color) { 230, 120, 180, 255 };
-        default: return (color) { 128, 128, 128, 255 };
-    }
 }
 
 // the ground's colour: dark low to light high, blue under the sea
@@ -112,15 +87,17 @@ void maps_dump_write(ecs* world, entity terrain) {
             const byte town = getv_TownMap(towns, lod, column);
             const color height_color = maps_dump_height_color(height, sea, max_height);
             const color biome_color = maps_dump_biome_color(biome);
+            const color plant_color = maps_key_color(maps_vegetation_keys, maps_keys_count(maps_vegetation_keys), plant);
+            const color town_color = maps_key_color(maps_town_keys, maps_keys_count(maps_town_keys), town);
             for (int by = 0; by < cell_blocks; by++)
             for (int bx = 0; bx < cell_blocks; bx++) {
                 const int px = tx * length + mx * cell_blocks + bx, py = tz * length + my * cell_blocks + by;
                 maps_dump_set(images[0], side, px, py, height_color);
                 maps_dump_set(images[1], side, px, py, biome_color);
-                maps_dump_set(images[2], side, px, py, maps_dump_vegetation_color(plant));
-                maps_dump_set(images[3], side, px, py, maps_dump_town_color(town));
+                maps_dump_set(images[2], side, px, py, plant_color);
+                maps_dump_set(images[3], side, px, py, town_color);
                 maps_dump_set(images[5], side, px, py, (color) { lod_v, lod_v, lod_v, 255 });
-                maps_dump_set(images[6], side, px, py, town ? maps_dump_town_color(town) : height_color);
+                maps_dump_set(images[6], side, px, py, town ? town_color : height_color);
             }
         }
         // its top blocks, at its chunks' detail (--maps-chunks)
@@ -144,6 +121,7 @@ void maps_dump_write(ecs* world, entity terrain) {
         }
     }
     zox_mkdirs(maps_dump_out);
+    maps_legend_write(world, terrain, 1, -rb, max_height);
     for (byte m = 0; m < maps_dump_count; m++) {
         if (m != 4 || maps_dump_chunks) {
             maps_dump_save(maps_dump_names[m], images[m], side);
@@ -182,14 +160,18 @@ void maps_dump_system(iter* it) {
     }
     const entity terrain = maps_dump_terrain;
     if (maps_dump_stage == 2) {
+        maps_dump_time = now;
+        maps_dump_stage = 3;
+        if (maps_slice) {
+            maps_slice_stream(world, terrain);
+            return;
+        }
         // a stream point in the middle of region 0, 0
         const float scale = zox_getv(terrain, BlockScale);
         const float middle = maps_dump_region_blocks(world, terrain) * 0.5f * scale;
         const float chunk = octree_size(zox_getv(terrain, NodeDepth)) * scale;
         const entity streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { middle, chunk, middle });
         zox_setv(streamer, StreamerLevel, !maps_regions);     // 0 loads regions only
-        maps_dump_time = now;
-        maps_dump_stage = 3;
         if (maps_regions) {
             return;
         }
@@ -202,10 +184,11 @@ void maps_dump_system(iter* it) {
         return;
     }
     int done, total;
-    const byte ready = maps_regions ? maps_regions_ready(world, terrain, &done, &total) :
+    const byte ready = maps_slice ? maps_slice_ready(world, terrain, &done, &total) :
+        maps_regions ? maps_regions_ready(world, terrain, &done, &total) :
         maps_dump_ready(world, terrain, &done, &total);
     if (maps_dump_frames % 300 == 0) {
-        zox_log("[maps] [%i of %i] %s done after [%.0fs]", done, total, maps_regions ? "regions" : "tunks",
+        zox_log("[maps] [%i of %i] %s done after [%.0fs]", done, total, maps_slice ? "columns" : maps_regions ? "regions" : "tunks",
             now - maps_dump_time);
     }
     if (!ready && now - maps_dump_time < maps_dump_wait) {
@@ -214,12 +197,15 @@ void maps_dump_system(iter* it) {
     if (!ready) {
         zox_logw("[maps] still generating after [%.0fs] ([%i of %i]), drawing what's there", now - maps_dump_time, done, total);
     }
-    if (maps_regions) {
+    if (maps_slice) {
+        maps_slice_write(world, terrain);
+    } else if (maps_regions) {
         zox_log("[maps] [%i] regions ready after [%.1fs]", done, now - maps_dump_time);
         maps_regions_write(world, terrain);
     } else {
         maps_dump_write(world, terrain);
     }
+    maps_cost_write(world, terrain);
     engine_end();
     zox_sys_on_end();
 } zoxd_system(maps_dump_system);
@@ -237,6 +223,13 @@ void process_arguments_maps_dump(ecs* world, char* args[], int count) {
             maps_dump = 1;
             maps_regions = int_clamp(atoi(args[++i]), 1, 20);
             region_far = maps_regions;
+        } else if (strcmp(args[i], "--maps-slice") == 0 && i + 1 < count) {
+            if (sscanf(args[++i], "%d,%d,%d,%d", &maps_slice_line.x, &maps_slice_line.y, &maps_slice_line.z, &maps_slice_line.w) != 4) {
+                zox_loge("[maps] --maps-slice takes x,z,x,z");
+                continue;
+            }
+            maps_dump = maps_dump_chunks = maps_slice = 1;
+            disable_terrain_lods = 1;
         } else if (strcmp(args[i], "--maps-seed") == 0 && i + 1 < count) {
             maps_dump_seed = atol(args[++i]);
         } else if (strcmp(args[i], "--maps-out") == 0 && i + 1 < count) {

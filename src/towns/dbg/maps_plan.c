@@ -1,9 +1,9 @@
 // What the regions plan, beside their maps (--maps): the data chunks and tunks are drawn from, as tables and a picture
 //  - <out>/*.tsv, a header row each, blocks everywhere: zones (towns with their gates, mountains, dungeons), caves
-//    (tunnels' segments), nodes and highways (a road, or why it was left out), along (each road a block at a time: its
+//    (tunnels' segments), nodes and highways (a road, or why it was left out), along (each road a pixel at a time: its
 //    ground, water, deck, what its tunk drew, the tunnel under it)
 //  - plan.bmp: all of it over the heights, a road's colour how its deck lies on the ground
-//  - bsh/tools/maps_plan.c sums up along.tsv and draws roads from the side
+//  - bsh/tools/maps/roads.c sums up along.tsv and draws roads from the side
 #define maps_plan_lift 2    // a deck this far over or under its ground is drawn as filled or cut
 
 typedef struct {
@@ -84,31 +84,30 @@ static void maps_plan_road(MapsPlan* p, const char* kind, const int3* points, in
     for (int k = 0; k + 1 < count; k++) {
         const int3 a = points[k], b = points[k + 1];
         if (left_out) {
-            if (p->along) {
+            if (p->scale == 1) {
                 maps_plan_line(p, (int2) { a.x, a.z }, (int2) { b.x, b.z }, 0, 4, (color) { 150, 40, 40, 255 });
             }
             continue;
         }
-        // many regions: its way alone, not what is over and under each block
-        if (!p->along) {
+        // many regions: its way alone in the picture, a row every few blocks
+        if (p->scale > 1) {
             maps_plan_line(p, (int2) { a.x, a.z }, (int2) { b.x, b.z }, 0, 0, (color) { 255, 170, 60, 255 });
-            continue;
         }
         CaveSegments caves = { 0 };
         const int3 low = { int_min(a.x, b.x), -p->top, int_min(a.z, b.z) }, high = { int_max(a.x, b.x), p->top, int_max(a.z, b.z) };
         const int2 ends[2] = { block_position_to_region_position((int2) { a.x, a.z }, zox_getv(p->terrain, NodeDepth)),
             block_position_to_region_position((int2) { b.x, b.z }, zox_getv(p->terrain, NodeDepth)) };
-        for (byte e2 = 0; e2 < 1 + !int2_equals(ends[0], ends[1]); e2++) {
+        for (byte e2 = 0; p->scale == 1 && e2 < 1 + !int2_equals(ends[0], ends[1]); e2++) {
             cave_segments_in(world, int2_hashmap_get(zox_get(p->terrain, RegionLinks)->value, ends[e2]), low, high, &caves);
         }
         const int steps = int_max(int_max(abs(b.x - a.x), abs(b.z - a.z)), 1);
-        for (int i = k > 0; i <= steps; i++, walked++) {
+        for (int i = k > 0; i <= steps; i += p->scale, walked += p->scale) {
             const float t = (float) i / steps;
             const int2 at = { (int) roundf(a.x + (b.x - a.x) * t), (int) roundf(a.z + (b.z - a.z) * t) };
             const int deck = (int) roundf(a.y + (b.y - a.y) * t);
             const int ground = maps_plan_ground(p, at), water = terrain_water_level_at(&p->heights, at, p->sea);
-            // the highest tunnel under it: its roof and its floor
-            int roof = ground + 1, floor;
+            // the highest tunnel under it: its roof and its floor (many regions: not looked for)
+            int roof = p->scale == 1 ? ground + 1 : -p->top, floor;
             while (roof > -p->top && !cave_voxel_open(&caves, (int3) { at.x, roof, at.y }, 1)) {
                 roof--;
             }
@@ -125,9 +124,11 @@ static void maps_plan_road(MapsPlan* p, const char* kind, const int3* points, in
             }
             fprintf(p->along, "%i\t%i\t%i\t%i\t%i\t%i\t%i\t%i\t%i\t%i\t", p->road, walked, at.x, at.y, ground, water, deck, drawn, map, lod);
             fprintf(p->along, roof > -p->top ? "%i\t%i\n" : "\t\n", roof, floor);
-            maps_plan_dot(p, at, 1, ground < water ? (color) { 60, 230, 255, 255 } :
-                deck > ground + maps_plan_lift ? (color) { 255, 220, 60, 255 } :
-                deck < ground - maps_plan_lift ? (color) { 255, 70, 50, 255 } : (color) { 90, 220, 90, 255 });
+            if (p->scale == 1) {
+                maps_plan_dot(p, at, 1, ground < water ? (color) { 60, 230, 255, 255 } :
+                    deck > ground + maps_plan_lift ? (color) { 255, 220, 60, 255 } :
+                    deck < ground - maps_plan_lift ? (color) { 255, 70, 50, 255 } : (color) { 90, 220, 90, 255 });
+            }
         }
         dispose_CaveSegments(&caves);
     }
@@ -228,6 +229,7 @@ static void maps_plan_zones(MapsPlan* p, entity region, int2 at, FILE* zones, FI
 #define maps_plan_caves_columns "region_x\tregion_z\tworm\tmouth\tx\ty\tz\tend_x\tend_y\tend_z\tradius"
 #define maps_plan_nodes_columns "region_x\tregion_z\tx\tz\tstate"
 #define maps_plan_roads_columns "id\tkind\tregion_x\tregion_z\tx\tz\tend_x\tend_z\tpoints\tstate"
+#define maps_plan_along_columns "id\talong\tx\tz\tground\twater\tdeck\tdrawn\tmap\tlod\ttunnel_roof\ttunnel_floor"
 
 static FILE* maps_plan_table(const char* name, const char* columns) {
     char path[640];
@@ -250,7 +252,7 @@ void maps_plan_write(ecs* world, entity terrain, byte* image, int side) {
     FILE* caves = maps_plan_table("caves", maps_plan_caves_columns);
     FILE* nodes = maps_plan_table("nodes", maps_plan_nodes_columns);
     p.roads = maps_plan_table("highways", maps_plan_roads_columns);
-    p.along = maps_plan_table("along", "id\talong\tx\tz\tground\twater\tdeck\tdrawn\tmap\tlod\ttunnel_roof\ttunnel_floor");
+    p.along = maps_plan_table("along", maps_plan_along_columns);
     if (zones && caves && nodes && p.roads && p.along && terrain_heights_begin(world, terrain, &p.heights)) {
         const RegionLinks* regions = zox_get(terrain, RegionLinks);
         for (int y = -1; y <= 1; y++)

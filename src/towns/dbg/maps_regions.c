@@ -87,15 +87,17 @@ void maps_regions_write(ecs* world, entity terrain) {
         .scale = maps_regions_scale, .sea = terrain_sea_height * render_distance_y,
         .top = render_distance_y * octree_size(zox_getv(terrain, NodeDepth)) - 1 };
     zox_mkdirs(maps_dump_out);
+    maps_legend_write(world, terrain, p.scale, p.low.x, p.top);
     FILE* table = maps_plan_table("regions", "region_x\tregion_z\tlod\ttowns\tmountains\tcaves\tothers");
     FILE* zones = maps_plan_table("zones", maps_plan_zones_columns);
     FILE* caves = maps_plan_table("caves", maps_plan_caves_columns);
     FILE* nodes = maps_plan_table("nodes", maps_plan_nodes_columns);
     p.roads = maps_plan_table("highways", maps_plan_roads_columns);
+    p.along = maps_plan_table("along", maps_plan_along_columns);
     const entity realm = zox_get_parent(world, terrain);
     const BiomeClimates climates = get_biome_climates(octree_size(zox_getv(terrain, NodeDepth)), zox_getv(terrain, Seed),
         byte_clamp(zox_get(realm, BiomeLinks)->length, 0, 255));
-    if (table && zones && caves && nodes && p.roads && terrain_heights_begin(world, terrain, &p.heights)) {
+    if (table && zones && caves && nodes && p.roads && p.along && terrain_heights_begin(world, terrain, &p.heights)) {
         const RegionLinks* regions = zox_get(terrain, RegionLinks);
         for (byte pass = 0; pass < 3; pass++) {
             for (int y = -maps_regions; y <= maps_regions; y++)
@@ -122,8 +124,8 @@ void maps_regions_write(ecs* world, entity terrain) {
         }
         maps_dump_save("regions_plan", heights, side);
     }
-    FILE* files[] = { table, zones, caves, nodes, p.roads };
-    for (byte i = 0; i < 5; i++) {
+    FILE* files[] = { table, zones, caves, nodes, p.roads, p.along };
+    for (byte i = 0; i < 6; i++) {
         if (files[i]) {
             fclose(files[i]);
         }

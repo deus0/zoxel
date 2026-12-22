@@ -270,8 +270,8 @@ out_args=()
 [[ ${vulkan} == "1" ]] && out_args+=(--vulkan) || out_args+=(--opengl)
 mkdir -p "${log_dir}"
 export zox_tst_dir="${log_dir}"
-# lint_* tests are scripts (bsh/lint/<name>.sh), not the game: conventions (lint_systems), pure base libraries (lint_base), builds (lint_builds)
-lints=(lint_systems lint_base lint_builds)
+# lint_* tests are scripts (bsh/lint/<name>.sh), not the game: conventions (lint_systems), pure base libraries (lint_base), the maps tool (lint_maps), builds (lint_builds)
+lints=(lint_systems lint_base lint_maps lint_builds)
 run_lint() {
     local script="${root}/bsh/lint/${1#lint_}.sh"
     bash "${script}" > "${log_dir}/${1}.log" 2>&1
