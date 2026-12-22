@@ -31,7 +31,8 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
 - A slight directional light over the AO on coloured voxes
 - Texture outlines as a separate mask texture (0 or 1), so outlines are easier to change; a mask in the generation
   data to put different materials on frames
-- Character draw distance apart from the block draw distance, in settings; npc spawning (SimulationLod) may differ from both (queued: sim-vs-render-distance)
+- Character draw distance of its own, in settings. Npc spawning (Npc Range), bodies' simulation (Sim Distance) and the land
+  (Near and Far RD) are already three apart (read 2026-12-23), only how far characters are drawn follows the blocks
 - Post processing sliders: noise and vignette (a toggle now, zox_vignette), down to off; a noise setting for the
   skybox too (queued: noise-vignette-sky)
 - Nicer fog

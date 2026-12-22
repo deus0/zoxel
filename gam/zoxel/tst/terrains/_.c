@@ -24,6 +24,10 @@ void zox_tsts_zoxel_terrains(ecs* world) {
     zox_tst_add("perf_stream", zox_tst_perf_stream_ready, zox_tst_perf_stream_check, 180);
     zox_tst_set_game("perf_stream");    // the longer game-flow profiling tool, run explicitly
     zox_tst_set_perf("perf_stream");
+    zox_tst_add("perf_stream_edge", zox_tst_perf_stream_ready, zox_tst_perf_stream_check, 180);
+    zox_tst_set_setup("perf_stream_edge", zox_tst_perf_edge_setup, 0);    // the byte on: steps walk back over the same edge
+    zox_tst_set_game("perf_stream_edge");    // the body walked back and forth over a chunk edge, run explicitly
+    zox_tst_set_perf("perf_stream_edge");
     zox_tst_add("perf_fly", zox_tst_perf_fly_ready, zox_tst_perf_fly_check, 120);
     zox_tst_set_game("perf_fly");       // continuous game-flow profiling, like perf_stream
     zox_tst_set_perf("perf_fly");

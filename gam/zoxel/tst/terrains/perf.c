@@ -8,6 +8,9 @@
 //  - profiles every frame while stepping: the slowest frames and the systems making them (lag spikes)
 //  - waits for each step to settle; the runner's no-progress watchdog catches a stuck stream, not a slow machine
 //  - run: bash bsh/tst.sh perf_stream
+// perf_stream_edge: the same test with this byte on, each step walks the character a chunk along x then back to
+//  where it spawned, over the same edge (the streamer keeps its chunk past the edge, doc/todo/next.md)
+byte zox_tst_perf_edge = 0;
 byte zox_tst_perf_stream_ready(ecs* world) {
     if (zox_tst_perf_step == -1) {
         if (!zox_tst_player_spawn_ready(world)) {
@@ -102,7 +105,18 @@ byte zox_tst_perf_stream_ready(ecs* world) {
     const float scale = zox_getv(terrain, BlockScale);
     const float chunk_length = octree_size(zox_getv(terrain, NodeDepth)) * scale;
     float3 position = zox_getv(character, Position3D);
-    position.x += chunk_length;
+    if (zox_tst_perf_edge) {
+        // from where it spawned, so frame time doesn't change the path: even steps a chunk along x, odd steps back
+        static float3 origin;
+        static byte has_origin = 0;
+        if (!has_origin) {
+            origin = zox_getv(character, Position3D);
+            has_origin = 1;
+        }
+        position.x = origin.x + (zox_tst_perf_step % 2 ? 0 : chunk_length);
+    } else {
+        position.x += chunk_length;
+    }
     position.y += scale * 2;
     zox_setv(character, Position3D, position);
     if (!zox_tst_perf_step_time) {
@@ -121,6 +135,11 @@ byte zox_tst_perf_stream_ready(ecs* world) {
 void zox_tst_perf_stream_check(ecs* world) {
     zox_tst_perf_scale("perf_stream");
     zox_tst_log_child_tables(world, "perf_stream");
+}
+
+// perf_stream_edge's setup: turns the edge byte on, its steps walk back over the same edge
+void zox_tst_perf_edge_setup() {
+    zox_tst_perf_edge = 1;
 }
 
 // tst: perf_fly, the player flies across the terrain like playing, not stepping and waiting like perf_stream

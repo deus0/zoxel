@@ -110,8 +110,6 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
   (block placement lag, doc/engine/experiments.md)
 - the streamer keeps its chunk until it's half a block past the edge (its own margin, in the streamer's position
   system), so walking along an edge doesn't step the stream back and forth (queued: streamer-margin)
-- perf test perf_stream_edge: the body walked back and forth over a chunk edge at far 10, logs the slowest frame, (queued: perf-stream-edge)
-  frames to settle and meshes rebuilt per step (1 step with the margin, not one each way); on desktop and the Quest
 
 ## Vulkan XR (Vulkan is the flagship)
 
@@ -153,5 +151,5 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
   - Build a shared rig-only fixture for the pose-maths tests: actions.c's six, xr_look_down, xr_fps, xr_wrist_stats (queued: pose-rig-fixture)
   - Merge the variant pairs to one run: xr_door/xr_door_down, xr_taskbar/xr_nav_taskbar, xr_talk/xr_talk_taskbar (queued: xr-variant-merge)
   - Keep the play-stage gate only for the voxel readers (xr_actions, xr_hand_rays, xr_door); drop it for the rest
-  - Cut the screenshot settles in xr_ui_over and xr_ui_steady: one middle-pixel measure per state, not per shot (queued: xr-ui-settles)
+  - Cut the screenshot settles in xr_ui_over and xr_ui_steady: one middle-pixel measure per state, not per shot (queued: xr-over-settle)
   - Run the seven-file batch once: action_select, talk_punch, menu_buttons, hand_rays, list_scroll, door, terminal

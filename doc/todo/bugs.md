@@ -16,6 +16,9 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
 - clothes (2026-12-23, some worlds): "[0] of [shirt]'s [2] colours in the body", the shirt never drawn on the body. World seed
   3193637593 fails, 105353572 passes, so it reproduces: the shirt that seed makes, or its fit, comes out empty
+- npc_attacks (2026-12-22, seed 666): the npc picks Shoot, then 40 seconds pass with the player's health unchanged and it stalls.
+  Another run of that seed passed when a late shot landed, so its shots mostly miss
+- stream_seams_world (2026-12-22, debug build): ends at its 480s limit, still loading land
 - npc_flee_hurt (CI 2026-12-16, once): the hurt npc went 3 to 5 away, not running; the player hadn't settled in 3s
   and it went on. Passes 3 of 3 locally. Read 2026-12-22: likely the land it runs over (a new world each run) and its
   uneven steps. To fix: the step fixed as npc_attacks does, the world seeded
