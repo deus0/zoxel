@@ -35,6 +35,14 @@ void zox_systems_sounds(ecs *world) {
         [none] GenerateSound
     );
     add_system_process_counter(world, zox_id(sound_generate_system));
+    zox_system(
+        instrument_generate_system,
+        zoxp_update,
+        [in] InstrumentType,
+        [in] SoundData,
+        [none] Sound,
+        [none] GenerateInstrument
+    );
     zox_on_add(
         sound_play_event,
         [in] SoundData,

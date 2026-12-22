@@ -1,5 +1,6 @@
 #include "play.c"
 #include "generate.c"
+#include "instruments.c"
 
 void zox_systems_music(ecs* world) {
     zox_system_1(
@@ -18,6 +19,12 @@ void zox_systems_music(ecs* world) {
         [out] musics.MusicNote,
         [out] musics.MusicTime,
         [none] musics.Music
+    );
+    zox_system_1(
+        instruments_realm_spawn_system,
+        zoxp_spawn,
+        [in] realms.GenerateRealm,
+        [none] realms.Realm
     );
     zox_system(
         music_fade_system,

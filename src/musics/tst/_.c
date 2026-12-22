@@ -564,6 +564,8 @@ void zox_tst_sound_balance_check(ecs* world) {
 }
 
 #include "theme.c"
+#include "costs.c"
+#include "instruments.c"
 
 void zox_tsts_musics(ecs* world) {
     zox_tst_add("music_timing", zox_tst_music_timing_ready, zox_tst_music_timing_check, 30);
@@ -578,4 +580,9 @@ void zox_tsts_musics(ecs* world) {
     zox_tst_set_setup("music_file", NULL, 1);
     zox_tst_add("music_plays", zox_tst_music_plays_ready, zox_tst_music_plays_check, 60);
     zox_tst_set_setup("music_plays", NULL, 1);
+    zox_tst_add("music_instruments", zox_tst_music_instruments_ready, zox_tst_music_instruments_check, 120);
+    zox_tst_set_setup("music_instruments", NULL, 1);
+    zox_tst_add("sound_costs", zox_tst_sound_costs_ready, zox_tst_sound_costs_check, 120);
+    zox_tst_set_setup("sound_costs", NULL, 1);
+    zox_tst_set_perf("sound_costs");
 }

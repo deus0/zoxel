@@ -66,6 +66,7 @@ float zox_tst_instrument_pitch(const float* samples, uint length, float expected
     const uint max_lag = (uint) (sound_sample_rate / (expected / 1.6f));
     float best = 0;
     uint best_lag = 0;
+    float last = 0, before = 0, after = 0;     // the best's neighbours, its peak is between samples
     for (uint lag = min_lag; lag <= max_lag; lag++) {
         float sum = 0;
         for (uint i = 0; i < window; i++) {
@@ -74,9 +75,40 @@ float zox_tst_instrument_pitch(const float* samples, uint length, float expected
         if (sum > best) {
             best = sum;
             best_lag = lag;
+            before = last;
+        } else if (lag == best_lag + 1) {
+            after = sum;
         }
+        last = sum;
     }
-    return best_lag ? sound_sample_rate / (float) best_lag : 0;
+    if (!best_lag) {
+        return 0;
+    }
+    const float curve = before - 2 * best + after;
+    const byte is_peak = best_lag > min_lag && best_lag < max_lag && curve < 0;
+    return sound_sample_rate / (best_lag + (is_peak ? 0.5f * (before - after) / curve : 0));
+}
+
+// how many times its note an instrument sounds (the music box an octave up), 0 for one that doesn't play its note
+//  (the bell hums an octave below, impacts and the original ones blur theirs)
+static inline float zox_tst_instrument_octave(byte instrument) {
+    switch (instrument) {
+        case instrument_music_box:
+            return 2;
+        case instrument_piano:
+        case instrument_organ:
+        case instrument_soft_piano:
+        case instrument_harp:
+        case instrument_cello:
+        case instrument_choir:
+        case instrument_synth_pad:
+        case instrument_synth_glass:
+        case instrument_synth_bass:
+        case instrument_synth_lead:
+            return 1;
+        default:
+            return 0;
+    }
 }
 
 // writes mono float samples as a .wav, to listen to them
@@ -141,21 +173,6 @@ void zox_tst_sound_instruments_check(ecs* world) {
     (void) world;
     const uint length = (uint) (zox_tst_instrument_seconds * sound_sample_rate);
     float* samples = malloc(length * sizeof(float));
-    // how long each takes to generate a second of sound, on the thread it plays from
-    {
-        const uint second = sound_sample_rate;
-        float* timed = malloc(second * sizeof(float));
-        for (byte instrument = instrument_none + 1; instrument < instrument_end; instrument++) {
-            struct timespec t0, t1;
-            clock_gettime(CLOCK_MONOTONIC, &t0);
-            generate_instrument_samples(instrument, 220, 1, 1, 0, timed, second);
-            clock_gettime(CLOCK_MONOTONIC, &t1);
-            const double ms = (t1.tv_sec - t0.tv_sec) * 1000.0 + (t1.tv_nsec - t0.tv_nsec) / 1000000.0;
-            zox_log("[tst] [%s] generates a second in [%.1fms]", instruments[instrument].name, ms);
-            // Informational benchmark: correctness is independent of host load.
-        }
-        free(timed);
-    }
     for (byte instrument = instrument_none + 1; instrument < instrument_end; instrument++) {
         const char* name = instruments[instrument].name;
         zox_tst_check(generate_instrument_samples(instrument, zox_tst_instrument_frequency, zox_tst_instrument_seconds, 1, 0, samples, length),
@@ -176,24 +193,9 @@ void zox_tst_sound_instruments_check(ecs* world) {
         zox_tst_check(clipped == 0, "[%s] clips on [%i] samples", name, clipped);
         zox_tst_check(fabsf(samples[0]) < 0.05f, "[%s] clicks as it starts [%.3f]", name, samples[0]);
         zox_tst_check(fabsf(samples[length - 1]) < 0.05f, "[%s] clicks as it ends [%.3f]", name, samples[length - 1]);
-        // pitch, for the instruments that play their note (the bell hums an octave below)
-        float expected = zox_tst_instrument_frequency;
-        if (instrument == instrument_music_box) {
-            expected *= 2;
-        }
-        const byte is_pitched =
-            instrument == instrument_piano ||
-            instrument == instrument_organ ||
-            instrument == instrument_soft_piano ||
-            instrument == instrument_harp ||
-            instrument == instrument_music_box ||
-            instrument == instrument_cello ||
-            instrument == instrument_choir ||
-            instrument == instrument_synth_pad ||
-            instrument == instrument_synth_glass ||
-            instrument == instrument_synth_bass ||
-            instrument == instrument_synth_lead;
-        if (is_pitched) {
+        // pitch, for the instruments that play their note
+        const float expected = zox_tst_instrument_frequency * zox_tst_instrument_octave(instrument);
+        if (expected > 0) {
             const float pitch = zox_tst_instrument_pitch(samples, length, expected);
             zox_tst_check(fabsf(pitch - expected) / expected < 0.04f, "[%s] sounds at [%.1f] hz, expected [%.1f]", name, pitch, expected);
         }
@@ -432,6 +434,7 @@ void zox_tst_jingles_check(ecs* world) {
 
 #include "hits.c"
 #include "trigger.c"
+#include "instruments.c"
 #include "file_processing.c"
 #include "voice_lifecycle.c"
 #ifdef zox_sdl
@@ -449,6 +452,7 @@ void zox_tsts_sounds() {
     zox_tst_set_setup("sound_instruments", NULL, 1);
     zox_tsts_hits();
     zox_tsts_sound_trigger();
+    zox_tsts_instrument_notes();
     zox_tst_add("sound_file_processing", zox_tst_sound_file_ready, zox_tst_sound_file_processing_check, 30);
     zox_tst_set_setup("sound_file_processing", NULL, 1);
     zox_tst_add("sound_voice_lifecycle", zox_tst_sound_mixer_ready, zox_tst_sound_voice_lifecycle_check, 30);

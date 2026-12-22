@@ -14,6 +14,11 @@ zox_tag(SoundListener);         //! hears the 3D sounds (the game camera)
 zoxc(SoundEffectData, SoundEffect);
 zox_tag(HitSoundLink);          // a block or character to its realm hit sound
 zox_tag(HitSoundVoiced);        // a body that grunts when hit (in its voice)
+// instruments (pre/instrument.c): a holder of them, each its base sound a child, generated once
+zox_tag(Instruments);
+zox_tag(Instrument);
+zox_tag(GenerateInstrument);    // a base sound to generate (instrument_generate_system)
+zox_tag(InstrumentLink);        // a generated sound to its instrument, made from its base sound
 #include "sound_data.c"
 #include "sound_data_ref.c"
 
@@ -39,6 +44,10 @@ void zox_components_sounds(ecs* world) {
     zoxd(SoundEffectData);
     zoxd_nf_link(HitSoundLink);
     zoxd_tag(HitSoundVoiced);
+    zoxd_tag(Instruments);
+    zoxd_tag(Instrument);
+    zoxd_tag_event(GenerateInstrument);
+    zoxd_nf_link(InstrumentLink);
     zoxd_float(SoundFrequency);
     zoxd_float(SoundVolume);
     zoxd_int(SoundFrequencyIndex);

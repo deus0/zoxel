@@ -7,7 +7,7 @@ How sound works in Zoxel: from an effect, a voice or a song's note to your speak
 ```text
 spawn_sound_effect / spawn_voice_syllable / a music note
 → a Sound entity (SoundData: mono samples, 44100hz)
-→ generated (sound_generate_system) or loaded (sound_process_system)
+→ generated from its instrument (sound_generate_system) or loaded (sound_process_system)
 → TriggerSound → sound_play_system
 → zox_mixer_play (src/sounds/mix/mixer.c)
 → sdl's audio device pulls the mix (src/apps/sdl/wrp/audio.c)
@@ -59,6 +59,31 @@ spawn_sound_effect(world, sound_effect_click, 0);          // ui, in the middle
 - Spiky instruments (violin) hit their clip limit before they get loud. Fuller ones (square piano, flute,
   guitar, edm) carry better.
 
+## Instruments
+
+[src/sounds/bop/instruments.c](../../src/sounds/bop/instruments.c), [src/sounds/pre/instrument.c](../../src/sounds/pre/instrument.c)
+
+A realm spawns its instruments as entities at its music step, and a note is made from its instrument, not synthesised.
+
+```text
+realm
+└ instruments (spawn_instruments, sound_instruments is the playing realm's)
+  └ instrument (InstrumentType), one a type
+    └ its base sound: a Sound, generated once (GenerateInstrument, instrument_generate_system)
+generated sound → InstrumentLink → its instrument
+```
+
+- The base sound is raw, at one pitch, made by the instrument's C function. A steady tone (`.steady`: piano, organ,
+  guitar..) keeps one period and loops it. One that changes over time keeps a whole note (`.base_seconds`), at the
+  middle of the notes it plays (`.base_note`).
+- A note is the base sound resampled to its frequency (`instrument_note_samples`), then shaped by the same envelope
+  and volume as before. Resampling higher also makes a struck note die faster, so `.base_decay` puts its decay back.
+- `instrument_generate_system` has a frame budget (`zox_instrument_budget_ms`). Until a base sound is ready, without a
+  realm (the main menu), or for a note longer than its base sound, the instrument's function makes the note.
+- Resampled formants move with the note: the choir's vowel changes most, high notes up to 4db quieter and some low ones
+  up to 4db louder than their old ones.
+- What it costs, before and after: [stats](../stats/sounds.md).
+
 ## Synths
 
 [src/sounds/bop/synths.c](../../src/sounds/bop/synths.c)
@@ -76,9 +101,6 @@ filter's state through the note.
 
 - Saws and pulses are band limited (polyblep), the filter is a state variable one (`synth_filter`, low and band pass).
 - A pulse's offset from its width is taken off: it put the whole mix off centre.
-- Each note is generated whole when it plays (`sound_generate_system`, one thread): a 2.66s pad note is 117k
-  samples, 6-12ms (release, Radeon 780M, 2026-12-20), a held frame each note. Planned: an instrument's base sounds
-  generated once as entities, the notes and modified sounds made from them.
 
 ## Voices
 
@@ -161,11 +183,14 @@ swing on some seeds, a few milliseconds of looseness. The same seed always compo
 | `sound_mixer` | panning, turning around, distance, voices finishing, the limiter |
 | `sound_balance` | every effect and voice over the realm's song, through a small speaker filter |
 | `sound_instruments` | every instrument generates, writes `tst/instruments/*.wav` |
+| `instrument_notes` | every note of the effects, hits and jingles from its instrument's base sound: the pitch and loudness of the old one |
 | `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants, writes `tst/voices.wav` |
 | `music_compose` | 20 seeds: form, key, chords, performance, writes `tst/song.wav` |
 | `music_theme` | 20 menu themes: the call in each, keys, modes, forms and answers vary, as loud as the realm's song, writes `tst/menu_theme.wav` |
+| `music_instruments` | a realm spawns its instruments, every note of 40 songs and 20 menu themes from their base sounds: the pitch and loudness of the old one |
 | `music_timing` | notes play on their starts, chords together, looping |
 | `music_plays` | the menu theme on a holder of its own (`spawn_menu_music_on`) steps through its notes, spawning sounds |
+| `sound_costs` | perf, logged: ms a second of each instrument, the slowest frames of songs and jingles, each effect, by function then from the base sounds ([stats](../stats/sounds.md)) |
 | `menu_music` | zoxel's boot gives its game the menu music, playing (gam/zoxel/tst, app) |
 
 - Tests run `--background`, which closes the audio device: they stay silent even when they turn sounds on.

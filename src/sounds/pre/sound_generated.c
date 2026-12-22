@@ -31,5 +31,10 @@ entity spawn_sound_generated(ecs *world, entity prefab, byte instrument_type, fl
     zox_set(e, InstrumentType, { instrument_type });
     zox_set(e, SoundVolume, { volume });
     zox_set_ptr(e, SoundData, data);
+    // made from the playing realm's instrument, by its function without one
+    const entity instrument = find_instrument(world, sound_instruments, instrument_type);
+    if (instrument) {
+        zox_set_link(world, e, InstrumentLink, instrument);
+    }
     return e;
 }

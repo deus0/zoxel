@@ -318,19 +318,11 @@ it, an Update variant tag the update systems read as a [none] term)
 
 ### Sounds and Music
 
-- Lag spikes (up to 96ms): sound generation, a whole sound in one frame when it spawns
-	- measured (debug): a 1.3s choir note 290-670ms, a 2.8s cello note 60-100ms, choir 330ms per second of sound
-	- music pads and jingles play choir and cello notes, the spikes
-	- still slowest (debug, a second of sound): unique 29ms, flute 27ms, harp 24ms, soft piano 17ms
-	- 2. cached instrument tables: generate base waveforms once, reuse them, add noise, breath and vibrato
-	  in a pass while playing (see Sounds: optimization)
-	- 3. long notes generated over a few frames, the start first
-	- tst: every instrument generates a second of sound under a budget (sound_instruments logs timings)
-- Sound generation's design (fixes the lag spikes above):
-	- base instrument waveforms (sin tables, harmonics) generated once, on realm start, reused by every note
-	- noise and modulation a processing pass while playing, in the mixer
-	- instruments as entities: their settings and cached wavetables as components, notes link to them
-	- sound_generate_system still costs too much
+- Realm instruments done 2026-12-22 (done.md, stats/sounds.md): each note resampled from its instrument's base sound.
+  Next is [sounds.md](../plans/sounds.md) step 3 on, a review first. Left:
+	- the main menu's theme has no realm, so it still generates by the old functions (~41ms slowest frame, release)
+	- a base sound holds its worker for a frame while the realm generates, up to ~90ms (one sound isn't split)
+	- voices synthesise each syllable (step 7), noise and vibrato as a pass while playing (step 5)
 
 ### Old trial worktrees (2026-12-21)
 

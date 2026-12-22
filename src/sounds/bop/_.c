@@ -7,6 +7,7 @@
 #include "impacts.c"
 #include "synths.c"
 #include "instruments.c"
+#include "instrument_entities.c"
 #include "voice.c"
 #include "hits.c"
 #include "jingles.c"
