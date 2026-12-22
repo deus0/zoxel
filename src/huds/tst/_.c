@@ -18,6 +18,7 @@
 #include "font.c"
 #include "crosshair.c"
 #include "realm_info.c"
+#include "realm_forget.c"
 #include "datagrid_empty.c"
 
 #include "navigator.c"
@@ -105,6 +106,8 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("crosshair_scale", zox_tst_crosshair_ready, zox_tst_crosshair_check, 30);    // headless: its tweens run by hand
     zox_tst_add("realm_info", zox_tst_realm_info_ready, zox_tst_realm_info_check, 60);
     zox_tst_huds_set_app("realm_info");
+    zox_tst_add("realm_forget", zox_tst_realm_forget_ready, zox_tst_realm_forget_check, 60);
+    zox_tst_huds_set_app("realm_forget");
     zox_tst_add("datagrid_empty", zox_tst_datagrid_empty_ready, zox_tst_datagrid_empty_check, 30);
     zox_tst_huds_set_app("datagrid_empty");
     zox_tsts_navigator(world);

@@ -30,7 +30,6 @@ void button_event_menu_realm_delete(
         return;
     }
     zox_delete(menu);
-    // TODO: Confirm Screen
     entity game = zox_get_link(world, player, GameLink);
     entity realm = zox_get_link(world, game, RealmLink);
     const FolderPath* realm_path = zox_get(realm, FolderPath);
@@ -44,6 +43,36 @@ void button_event_menu_realm_delete(
     zox_delete(realm);
     // zox_set(game, RealmLink, { 0 });
     spawn_menu_load(world, player);
+}
+
+void button_event_menu_realm_forget(
+    ecs *world,
+    ClickEventData event)
+{
+    entity player = event.clicker;
+    entity canvas = zox_get_link(world, player, CanvasLink);
+    entity menu = zox_get_child_by_id(world, canvas, zox_id(MenuRealm));
+    if (!menu) {
+        zox_loge("main menu not found");
+        return;
+    }
+    zox_delete(menu);
+    spawn_menu_realm_forget(world, player);
+}
+
+void button_event_menu_realm_keep(
+    ecs *world,
+    ClickEventData event)
+{
+    entity player = event.clicker;
+    entity canvas = zox_get_link(world, player, CanvasLink);
+    entity menu = zox_get_child_by_id(world, canvas, zox_id(MenuRealm));
+    if (!menu) {
+        zox_loge("main menu not found");
+        return;
+    }
+    zox_delete(menu);
+    spawn_menu_realm(world, player);
 }
 
 void button_event_menu_realm_confirm(
