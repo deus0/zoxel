@@ -90,6 +90,8 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - end_game_cleanup is flaky (2026-12-12): one run in three "heap grew [15.9mb] in a game, over [8]mb" on 9b861e533 (before
   the node pins), and now and then "+8" entities left, all UI (5 texts, a text, a scrollview, a list: the metric lines
   list them)
+  Read 2026-12-22: the wait before each count watches entities buffers and textures, not the heap, so late frees read as
+  growth, and only the last two rounds are compared. To fix: compare to the lowest of the rounds, or wait on the heap too
 - dark_relight_emitter (lights3/sys/dark.c) has no test that fails without it: glow_relight's covered tunnel keeps
   blocks' light whether it runs or not (the sun's dark floods the sky's channel). A case where a dark crosses a glow
   stone's block light is needed (dark_last_step covers dark_flood_light's last step only); module_tests.md terrains
