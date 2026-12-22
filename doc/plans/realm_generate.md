@@ -32,7 +32,7 @@ The sections below are the plan it was built from.
 | items (14): food | food_generate_system, food.c:16 | StatHealth (:21), state stats (potions.c:8), ores (coins.c:7), theme | stats, blocks |
 | items: block items | items_realm_spawn_system, items_blocks.c:29 | BlockLinks (:24): the realm's and biomes' blocks | blocks, biomes, !BlocksDirty |
 | items: bodies | bodys_realm_spawn_system, body_parts.c:164 | shapes by name (src/parts/ins/chest.c:125, limb.c:84, head.c:20) | shapes |
-| items: gear | equips_realm_spawn_system, equipment.c:283 | shapes (src/parts/ins/clothes.c:225), stats (:313), ores (:224, :329), zoxel_skill_slash (:247) | shapes, stats, blocks, skills |
+| items: gear | equips_realm_spawn_system, equipment.c:283 | shapes (src/parts/ins/clothes.c:225), stats (:313), ores (:224, :329), the "slash" skill by name (:222) | shapes, stats, blocks, skills |
 | equips (15) | same system, equipment.c:279 | the "head" body part (:258) | bodies |
 | characters (16) | character3_realm_spawn_system, characters.c:49 | stats (src/stats/sys/character.c:252), theme (:99), chicken head (:177) | stats, chicken head |
 | achievements (17) | achievements.c:9 | nothing (an empty TODO) | nothing |
@@ -88,6 +88,6 @@ ending a counter of 0 (core, needs approval); 4. a start while generating (below
 - Steps don't clear old data on a second run: biomes append (biomes.c:26), stats spawn again (stats.c:27); the same
   today (guess, no test). The realms step is where a clear would go.
 - 32 frames become ~8: tools that wait frames after (realm_blocks.c:192) change. A read missed here runs too soon:
-  the data test sees a missing child. Globals count too: zoxel_skill_slash (skills.c:1) is read by gear.
+  the data test sees a missing child. Reads by name count too: gear finds the "slash" skill.
 - BlockIndex is the children order (src/blocks/sys/indexes.c:44) and biome blocks may land later: the test compares
   indexes before and after (block_table.c remaps saves).

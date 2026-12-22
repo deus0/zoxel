@@ -14,6 +14,8 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 
 ### Flaky broken tests
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
+- clothes (2026-12-23, some worlds): "[0] of [shirt]'s [2] colours in the body", the shirt never drawn on the body. World seed
+  3193637593 fails, 105353572 passes, so it reproduces: the shirt that seed makes, or its fit, comes out empty
 - npc_flee_hurt (CI 2026-12-16, once): the hurt npc went 3 to 5 away, not running; the player hadn't settled in 3s
   and it went on. Passes 3 of 3 locally. Read 2026-12-22: likely the land it runs over (a new world each run) and its
   uneven steps. To fix: the step fixed as npc_attacks does, the world seeded
@@ -150,6 +152,9 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   VoxelNodeLock (flood.c, fetch_neighbors_voxel_locks); move to done.md once a few runs pass without it
 
 ## Game bugs
+- a new player never gets the spare hat and shirt: character_player_equips_system skips a valid empty slot (2026-12-23,
+  read). Fixing it changes what a new player starts with
+- a quest handed in with the action bar and inventory full loses its reward (doc/engine/gameplay.md, 2026-12-23, read)
 - [terrain] the land repeats: biomes the same every 4800 blocks along x (seed 666, the far regions map, found 2026-12-22). hash in
   src/maths/noise/noise.c mixes x in last and dot_product takes its low 3 bits, so 8 cells of x and 32 of y are all it
   has; its octaves share one seed. To fix: a mixing hash (position_seed2), which changes every world, so it waits on a yes

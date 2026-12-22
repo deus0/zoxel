@@ -5,6 +5,7 @@
 #   bash bsh/game_tests/run.sh             every game test
 #   bash bsh/game_tests/run.sh list        list them
 #   bash bsh/game_tests/run.sh npc_talk    one; other arguments go to bsh/tst.sh (--gpu, --vulkan, --nobuild..)
+#   bash bsh/game_tests/run.sh all --skip gpu_restore_android --nobuild
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 tst="${root}/bsh/tst.sh"
 log_dir="${zox_tst_dir:-${root}/tst}"
@@ -12,26 +13,55 @@ name="${1:-all}"
 [[ $# -gt 0 ]] && shift
 
 list_games() {
-    bash "${tst}" list "$@" > /dev/null
+    bash "${tst}" list "$@" > /dev/null || return $?
     grep -aoP "\[tst\] game: \K\S+" "${log_dir}/list.log"
 }
 
 if [[ "${name}" == "list" ]]; then
     list_games "$@"
-    exit 0
+    exit $?
 fi
 if [[ "${name}" != "all" ]]; then
     bash "${tst}" "${name}" "$@"
     exit $?
 fi
-games=($(list_games "$@"))
-if [[ ${#games[@]} == 0 ]]; then
+declare -A skip=()
+args=()
+while (( $# )); do
+    if [[ $1 == --skip ]]; then
+        if [[ ! ${2:-} =~ ^[a-zA-Z0-9_]+$ ]]; then
+            echo '!! --skip needs a game test name' >&2
+            exit 2
+        fi
+        skip[$2]=1
+        shift 2
+    else
+        args+=("$1")
+        shift
+    fi
+done
+game_list=$(list_games "${args[@]}")
+if [[ -z $game_list ]]; then
     echo "!! no game tests found, see [${log_dir}/list.log]"
     exit 2
 fi
-failed=()
-for game in "${games[@]}"; do
-    bash "${tst}" "${game}" "$@" || failed+=("${game}")
+mapfile -t games <<< "$game_list"
+for game in "${!skip[@]}"; do
+    if ! grep -Fxq -- "$game" <<< "$game_list"; then
+        echo "!! unknown game test to skip: $game" >&2
+        exit 2
+    fi
 done
-echo "> game tests: [$((${#games[@]} - ${#failed[@]}))/${#games[@]}] passed${failed:+, failed: ${failed[*]}}"
+failed=()
+skipped=()
+for game in "${games[@]}"; do
+    if [[ ${skip[$game]+yes} ]]; then
+        printf '> skipping [%s]\n' "$game"
+        skipped+=("$game")
+        continue
+    fi
+    bash "${tst}" "$game" "${args[@]}" || failed+=("$game")
+done
+run_count=$((${#games[@]} - ${#skipped[@]}))
+echo "> game tests: [$(($run_count - ${#failed[@]}))/$run_count] passed${failed:+, failed: ${failed[*]}}${skipped:+, skipped: ${skipped[*]}}"
 [[ ${#failed[@]} == 0 ]]

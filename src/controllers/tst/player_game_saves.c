@@ -135,6 +135,7 @@ static inline int zox_tst_pgs_quantity_sum(ecs* world, entity character) {
     return sum;
 }
 float4 zox_tst_pgs_still_rotation;
+static float4 zox_tst_pgs_idle_saved_place;
 ulong zox_tst_pgs_first_id = 0;
 int zox_tst_pgs_cycle = 0;
 byte zox_tst_pgs_failed_kept = 0;
@@ -405,6 +406,7 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
             }
             zox_tst_pgs_idle_bytes = zox_tst_pgs_journal_bytes(world);
             zox_tst_pgs_idle_quantities = zox_tst_pgs_quantity_sum(world, character);
+            zox_tst_pgs_idle_saved_place = zox_getv(character, SavedPlace);
             zox_tst_pgs_time = zox_current_time;
             zox_tst_pgs_stage = 5;
             save_journal_trace = 1;     // what it writes standing still, logged: a grown journal names its cause
@@ -423,10 +425,12 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
             }
             save_journal_trace = 0;
             {
-                // pushed, slid or picked something up meanwhile: a changed state, its writes are real, measured again
+                // The save system compares to its last reported pose. Even a small slide during
+                // this window can cross that threshold and legitimately queue a transform.
                 const float3 moved = float3_subtract(zox_getv(character, Position3D), zox_tst_pgs_still);
                 if (float3_dot(moved, moved) > 0.03f * 0.03f || fabsf(quaternion_to_euler_y2(zox_getv(character,
                     Rotation3D)) - quaternion_to_euler_y2(zox_tst_pgs_still_rotation)) > 0.01f ||
+                    !float4_equals(zox_getv(character, SavedPlace), zox_tst_pgs_idle_saved_place) ||
                     zox_tst_pgs_quantity_sum(world, character) != zox_tst_pgs_idle_quantities)
                 {
                     zox_log("[tst] it moved or changed while idle, measured again");
