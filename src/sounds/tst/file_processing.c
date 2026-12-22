@@ -31,12 +31,14 @@ static void zox_tst_sound_file_processing_check(ecs* world) {
         "processing changed the clip length or its instance metadata");
     zox_tst_check(source->value != faster->value && source->value != slower->value && faster->value != slower->value,
         "file sound instances shared their sample storage");
+    zox_tst_check(zox_getv(fast, SoundVolume) == 0.5f && zox_getv(slow, SoundVolume) == 0.25f,
+        "an instance lost its volume (heard as it plays, not in its samples)");
     zox_tst_check(!zox_has(fast, ProcessSound) && !zox_has(slow, ProcessSound), "processing left an instance queued to process again");
     if (!valid_lengths) {
         return;
     }
-    const float expected_fast[] = { 0, 0.125f, 0.25f, 0, -0.25f, -0.0625f };
-    const float expected_slow[] = { 0, -0.125f, 0.25f, 0, 0, 0 };
+    const float expected_fast[] = { 0, 0.25f, 0.5f, 0, -0.5f, -0.125f };
+    const float expected_slow[] = { 0, -0.5f, 1, 0, 0, 0 };
     for (uint i = 0; i < length; i++) {
         zox_tst_check(source->value[i] == original[i], "processing changed source sample [%u]", i);
         zox_tst_check(faster->value[i] == expected_fast[i], "fast sample [%u] was [%.4f], expected [%.4f]", i, faster->value[i], expected_fast[i]);

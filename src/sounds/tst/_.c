@@ -205,29 +205,39 @@ void zox_tst_sound_instruments_check(ecs* world) {
     free(samples);
 }
 
-// tst: sound_mixer, the engine's mixer and 3D sounds (no audio device, renders by hand)
+
+byte zox_tst_sound_mixer_ready(ecs* world) {
+    (void) world;
+    return 1;
+}
+
+#include "mixing.c"
+
+// tst: sound_mixer, the mixers and 3D sounds (no audio device, mixed by hand)
 //  - a sound without a position plays in the middle, both ears the same
 //  - a 3D sound to the listener's right is louder on the right, turning around swaps them
 //  - further is quieter, past sound_max_distance it doesn't play
-//  - voices free when they finish, a full mixer makes way for a new sound, the limiter keeps it under 1
+//  - sounds go when they finish, a full mixer makes way for a new sound, the limiter keeps it under 1
 //  - under water (sound_underwater) a high tone is muffled, a low one passes, out of it the high one is back
 //  - run: bash bsh/tst.sh sound_mixer
 #define zox_tst_mixer_length 1000
 static float zox_tst_mixer_out[2 * zox_tst_mixer_length];
 
 // plays a 0.5 tone of hz for half a second, returns the left peak of its last 1000 samples (the filter eased)
-static inline float zox_tst_mixer_tone_peak(float hz) {
+static inline float zox_tst_mixer_tone_peak(ecs* world, float hz) {
     const uint length = sound_sample_rate / 2;
     float* samples = malloc(length * sizeof(float));
     for (uint j = 0; j < length; j++) {
         samples[j] = 0.5f * sinf(2 * M_PI * hz * j / sound_sample_rate);
     }
-    zox_mixer_stop_all();
-    zox_mixer_play(samples, length, NULL);
+    volume_sfx = sound_underwater ? 1 / sound_underwater_sfx : 1;   // the muffle's own, not the quieter level's
+    zox_tst_stop_sounds(world);
+    zox_tst_play(world, samples, length, NULL, 0);
     free(samples);
     float peak = 0;
     for (uint done = 0; done + zox_tst_mixer_length < length; done += zox_tst_mixer_length) {
-        zox_mixer_render(zox_tst_mixer_out, zox_tst_mixer_length);
+        zox_tst_mix(world);
+        zox_mixer_stream(zox_tst_mixer_out, zox_tst_mixer_length);
         peak = 0;
         for (int j = 0; j < zox_tst_mixer_length; j++) {
             peak = fmaxf(peak, fabsf(zox_tst_mixer_out[2 * j]));
@@ -237,128 +247,126 @@ static inline float zox_tst_mixer_tone_peak(float hz) {
 }
 
 // plays a constant 0.5 sound, renders one frame of it, returns its left and right
-static inline SoundGains zox_tst_mixer_hear(const float3* source) {
+static inline SoundGains zox_tst_mixer_hear(ecs* world, const float3* source) {
     static float samples[zox_tst_mixer_length];
     for (int j = 0; j < zox_tst_mixer_length; j++) {
         samples[j] = 0.5f;
     }
-    zox_mixer_stop_all();
-    if (zox_mixer_play(samples, zox_tst_mixer_length, source) < 0) {
-        return (SoundGains) { 0, 0 };
-    }
-    zox_mixer_render(zox_tst_mixer_out, 1);
+    zox_tst_stop_sounds(world);
+    zox_tst_play(world, samples, zox_tst_mixer_length, source, 0);
+    zox_tst_mix(world);
+    zox_mixer_stream(zox_tst_mixer_out, 1);
     return (SoundGains) { zox_tst_mixer_out[0], zox_tst_mixer_out[1] };
 }
 
-byte zox_tst_sound_mixer_ready(ecs* world) {
-    (void) world;
-    return 1;
-}
-
 void zox_tst_sound_mixer_check(ecs* world) {
-    (void) world;
-    const byte listener_was = sound_listener_active;
-    const float3 listener_position = sound_listener_position;
-    const float4 listener_rotation = sound_listener_rotation;
-    zox_mixer_set_listener(float3_zero, float4_identity);
+    zox_tst_mixing_begin(world);
     // in the middle
-    SoundGains heard = zox_tst_mixer_hear(NULL);
+    SoundGains heard = zox_tst_mixer_hear(world, NULL);
     zox_tst_check(fabsf(heard.left - 0.5f) < 0.001f && fabsf(heard.right - 0.5f) < 0.001f,
         "a 2D sound plays [%.3f, %.3f], not [0.5, 0.5]", heard.left, heard.right);
     // right and left (forward is -z, right is +x)
     const float3 right = { 5, 0, 0 };
     const float3 left = { -5, 0, 0 };
     const float3 ahead = { 0, 0, -5 };
-    heard = zox_tst_mixer_hear(&right);
+    const float4 behind = quaternion_from_euler((float3) { 0, M_PI, 0 });
+    heard = zox_tst_mixer_hear(world, &right);
     zox_tst_check(heard.right > heard.left * 2, "a sound on the right plays [%.3f, %.3f]", heard.left, heard.right);
     zox_tst_check(heard.left > 0, "a sound on the right is silent in the left ear");
-    heard = zox_tst_mixer_hear(&left);
+    heard = zox_tst_mixer_hear(world, &left);
     zox_tst_check(heard.left > heard.right * 2, "a sound on the left plays [%.3f, %.3f]", heard.left, heard.right);
-    heard = zox_tst_mixer_hear(&ahead);
+    heard = zox_tst_mixer_hear(world, &ahead);
     zox_tst_check(fabsf(heard.left - heard.right) < 0.001f, "a sound ahead plays [%.3f, %.3f]", heard.left, heard.right);
     // turned around, right is left
-    zox_mixer_set_listener(float3_zero, quaternion_from_euler((float3) { 0, M_PI, 0 }));
-    heard = zox_tst_mixer_hear(&right);
+    zox_set(zox_tst_listener, Rotation3D, { behind });
+    heard = zox_tst_mixer_hear(world, &right);
     zox_tst_check(heard.left > heard.right * 2, "turned around, a sound on +x plays [%.3f, %.3f]", heard.left, heard.right);
-    zox_mixer_set_listener(float3_zero, float4_identity);
+    zox_set(zox_tst_listener, Rotation3D, { float4_identity });
     // distance
     float last = 1000;
     byte quieter = 1;
     for (float distance = 1; distance < sound_max_distance; distance += 4) {
         const float3 source = { 0, 0, -distance };
-        heard = zox_tst_mixer_hear(&source);
+        heard = zox_tst_mixer_hear(world, &source);
         const float loudness = heard.left + heard.right;
         quieter &= loudness <= last + 0.0001f;
         last = loudness;
     }
     zox_tst_check(quieter, "sounds don't get quieter with distance");
     const float3 near_position = { 0, 0, -sound_min_distance };
-    heard = zox_tst_mixer_hear(&near_position);
+    heard = zox_tst_mixer_hear(world, &near_position);
     zox_tst_check(fabsf(heard.left - 0.5f) < 0.001f, "within sound_min_distance it plays [%.3f], not full", heard.left);
     const float3 far_position = { 0, 0, -sound_max_distance - 1 };
-    zox_mixer_stop_all();
-    static float samples[zox_tst_mixer_length];
-    for (int j = 0; j < zox_tst_mixer_length; j++) {
+    static float samples[2 * zox_tst_mixer_length];
+    for (int j = 0; j < 2 * zox_tst_mixer_length; j++) {
         samples[j] = 0.5f;
     }
-    zox_tst_check(zox_mixer_play(samples, zox_tst_mixer_length, &far_position) < 0, "a sound past max distance played");
-    // a moving listener moves a playing sound
-    zox_mixer_stop_all();
-    zox_mixer_play(samples, zox_tst_mixer_length, &right);
-    zox_mixer_set_listener(float3_zero, quaternion_from_euler((float3) { 0, M_PI, 0 }));
-    zox_mixer_render(zox_tst_mixer_out, 1);
+    zox_tst_mixer_hear(world, &far_position);
+    zox_tst_check(!zox_tst_sounds_playing(world), "a sound past max distance played");
+    // a moving listener moves a playing sound, eased over mixer_ease_frames
+    zox_tst_play(world, samples, 2 * zox_tst_mixer_length, &right, 0);
+    zox_tst_mix(world);
+    zox_mixer_stream(zox_tst_mixer_out, 1);
+    zox_tst_check(zox_tst_mixer_out[1] > zox_tst_mixer_out[0], "a sound on the right isn't");
+    zox_set(zox_tst_listener, Rotation3D, { behind });
+    zox_tst_mix(world);
+    zox_tst_stream(NULL, mixer_ease_frames);
+    zox_mixer_stream(zox_tst_mixer_out, 1);
     zox_tst_check(zox_tst_mixer_out[0] > zox_tst_mixer_out[1], "a playing sound didn't follow the listener turning");
-    zox_mixer_set_listener(float3_zero, float4_identity);
-    // a delayed voice waits for its moment (a jingle's notes)
-    zox_mixer_stop_all();
-    zox_mixer_play_delayed(samples, zox_tst_mixer_length, NULL, 0.01f);   // 441 samples
-    zox_mixer_render(zox_tst_mixer_out, 400);
+    zox_set(zox_tst_listener, Rotation3D, { float4_identity });
+    // a delayed sound waits for its moment (a jingle's notes)
+    zox_tst_stop_sounds(world);
+    zox_tst_play(world, samples, zox_tst_mixer_length, NULL, 0.01f);   // 441 samples
+    zox_tst_mix(world);
+    zox_mixer_stream(zox_tst_mixer_out, 400);
     float early = 0;
     for (int j = 0; j < 800; j++) {
         early = fmaxf(early, fabsf(zox_tst_mixer_out[j]));
     }
-    zox_tst_check(early == 0, "a delayed voice played [%.3f] before its delay", early);
-    zox_mixer_render(zox_tst_mixer_out, 100);
-    zox_tst_check(zox_tst_mixer_out[0] == 0 && fabsf(zox_tst_mixer_out[2 * 60] - 0.5f) < 0.001f,
-        "a delayed voice didn't start on its sample [%.3f, %.3f]", zox_tst_mixer_out[0], zox_tst_mixer_out[2 * 60]);
-    // voices finish
-    zox_mixer_stop_all();
-    zox_mixer_play(samples, zox_tst_mixer_length, NULL);
-    zox_tst_check(zox_mixer_voices_playing() == 1, "[%i] voices playing, not 1", zox_mixer_voices_playing());
-    zox_mixer_render(zox_tst_mixer_out, zox_tst_mixer_length);
-    zox_tst_check(zox_mixer_voices_playing() == 0, "a voice didn't finish after its length");
+    zox_tst_check(early == 0, "a delayed sound played [%.3f] before its delay", early);
+    zox_tst_mix(world);
+    zox_mixer_stream(zox_tst_mixer_out, 100);
+    zox_tst_check(zox_tst_mixer_out[0] == 0 && zox_tst_mixer_out[2 * 40] == 0 && fabsf(zox_tst_mixer_out[2 * 41] - 0.5f) < 0.001f,
+        "a delayed sound didn't start on its sample [%.3f, %.3f, %.3f]", zox_tst_mixer_out[0], zox_tst_mixer_out[2 * 40],
+        zox_tst_mixer_out[2 * 41]);
+    // sounds finish, and go once played
+    zox_tst_stop_sounds(world);
+    const entity finishing = zox_tst_play(world, samples, zox_tst_mixer_length, NULL, 0);
+    zox_tst_mix(world);
+    zox_tst_check(zox_tst_sounds_playing(world) == 1, "[%i] sounds playing, not 1", zox_tst_sounds_playing(world));
+    zox_tst_stream(NULL, zox_tst_mixer_length - 1);
+    zox_tst_mix(world);
+    zox_tst_check(zox_tst_sounds_playing(world) == 1, "a sound went with a sample left to play");
+    zox_tst_stream(NULL, 1);
+    zox_tst_mix(world);
+    zox_tst_check(zox_tst_sounds_playing(world) == 0 && !zox_alive(finishing), "a sound didn't finish after its length");
     // a full mixer makes way
-    for (int i = 0; i < mixer_voices_max + 1; i++) {
-        zox_tst_check(zox_mixer_play(samples, zox_tst_mixer_length - i, NULL) >= 0, "sound [%i] didn't play", i);
+    for (int i = 0; i < mixer_sounds_max + 1; i++) {
+        zox_tst_play(world, samples, zox_tst_mixer_length - i, NULL, 0);
     }
-    zox_tst_check(zox_mixer_voices_playing() == mixer_voices_max, "[%i] voices playing", zox_mixer_voices_playing());
-    // the limiter: 65 sounds of 0.5 add to 32, played under 1
-    zox_mixer_render(zox_tst_mixer_out, 10);
+    zox_tst_mix(world);
+    zox_tst_check(zox_tst_sounds_playing(world) == mixer_sounds_max, "[%i] sounds playing", zox_tst_sounds_playing(world));
+    // the limiter: 64 sounds of 0.5 add to 32, played under 1
+    zox_mixer_stream(zox_tst_mixer_out, 10);
     float peak = 0;
     for (int j = 0; j < 20; j++) {
         peak = fmaxf(peak, fabsf(zox_tst_mixer_out[j]));
     }
     zox_tst_check(peak <= 1 && peak > 0.9f, "loud mixing peaks at [%.3f]", peak);
     // muffled under water
-    const byte underwater_was = sound_underwater;
-    const float high_open = zox_tst_mixer_tone_peak(6000);
+    const float high_open = zox_tst_mixer_tone_peak(world, 6000);
     sound_underwater = 1;
-    const float high_under = zox_tst_mixer_tone_peak(6000);
-    const float low_under = zox_tst_mixer_tone_peak(100);
+    const float high_under = zox_tst_mixer_tone_peak(world, 6000);
+    const float low_under = zox_tst_mixer_tone_peak(world, 100);
     sound_underwater = 0;
-    const float high_out = zox_tst_mixer_tone_peak(6000);
-    sound_underwater = underwater_was;
+    const float high_out = zox_tst_mixer_tone_peak(world, 6000);
     zox_log("  - a 6000hz tone peaks [%.3f], under water [%.3f], out again [%.3f]; 100hz under water [%.3f]",
         high_open, high_under, high_out, low_under);
     zox_tst_check(high_open > 0.45f, "a 6000hz tone plays [%.3f], not 0.5", high_open);
     zox_tst_check(high_under < 0.05f, "under water a 6000hz tone plays [%.3f], not muffled", high_under);
     zox_tst_check(low_under > 0.4f, "under water a 100hz tone plays [%.3f], muffled too much", low_under);
     zox_tst_check(high_out > 0.45f, "out of water a 6000hz tone plays [%.3f], still muffled", high_out);
-    zox_mixer_stop_all();
-    dispose_mixer();
-    if (listener_was) {
-        zox_mixer_set_listener(listener_position, listener_rotation);
-    }
+    zox_tst_mixing_end(world);
 }
 
 // tst: jingles, short tunes for moments (level up, quest taken, handed in), sounds/bop/jingles.c
@@ -457,6 +465,7 @@ void zox_tsts_sounds() {
     zox_tsts_instrument_notes();
     zox_tsts_sound_graphs();
     zox_tsts_mixer_costs();
+    zox_tsts_mixing();
     zox_tst_add("sound_file_processing", zox_tst_sound_file_ready, zox_tst_sound_file_processing_check, 30);
     zox_tst_set_setup("sound_file_processing", NULL, 1);
     zox_tst_add("sound_voice_lifecycle", zox_tst_sound_mixer_ready, zox_tst_sound_voice_lifecycle_check, 30);

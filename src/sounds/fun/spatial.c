@@ -3,7 +3,7 @@
 //      then min / distance, fading to silent by sound_max_distance
 //  - panned by its direction from the listener, equal power, never fully into one ear
 //  - sounds without a position (ui, music) play in the middle at full volume
-//  - the mixer (sounds/mix) applies them, the listener is the entity tagged SoundListener (the game camera)
+//  - sound_gain_system (sounds/sys/mix.c) applies them, the listener is the entity tagged SoundListener (the game camera)
 #define sound_min_distance 3.0f
 #define sound_max_distance 48.0f
 #define sound_fade_distance 12.0f   // over the last of max distance, it fades to silent
@@ -58,10 +58,11 @@ static inline byte sound_gains_silent(SoundGains gains) {
     return gains.left < sound_silent_gain && gains.right < sound_silent_gain;
 }
 
-// a sound plays from where a source entity is (a character jumping, getting hit)
+// a sound plays from where a source entity is and moves with it (a character jumping, getting hit)
 void set_sound_source(ecs* world, entity sound, entity source) {
     if (!sound || !zox_valid(source) || !zox_has(source, Position3D)) {
         return;
     }
     zox_set(sound, SoundPosition, { zox_getv(source, Position3D) });
+    zox_set_link(world, sound, SoundSourceLink, source);
 }

@@ -11,6 +11,7 @@
 #include "set/_.c"
 #include "dat/_.c"
 #include "com/_.c"
+#include "mix/output.c"
 #include "pre/_.c"
 #include "ins/file.c"
 #include "ins/graph.c"

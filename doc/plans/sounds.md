@@ -56,7 +56,8 @@ Approved (2026-12-22): steps 1 and 2 first, then a review before the graphs.
    vibrato, a music's fade. So this saves only the resampling, until those move to play time (step 5).
    Log first: how much of a note's cost is resampling and how much the modifiers, the frequencies a realm asks for,
    and their memory (mono floats, 172kb a second; a steady instrument needs only its period).
-5. Effects that change over time or by chance (vibrato, noise, breath) run as realtime effects while playing, not baked.
+5. Effects that change over time or by chance (vibrato, noise, breath) run as realtime effects while playing, not baked:
+   components on the notes that have them now, below.
 6. Each new instrument is tested against its old one: pitch (zero crossings or an FFT peak) and loudness within a
    tolerance, proven to fail. The old C instrument function then goes (37 in src/sounds/bop), one at a time.
 7. Voices: today a `Voice` is a plain struct (pitch, formant, speed, breath, tilt, wobble, ring) made from a
@@ -72,9 +73,29 @@ Approved (2026-12-22): steps 1 and 2 first, then a review before the graphs.
 - Realms vary music first; effects (`sound_effects` rows) keep their instrument and note ranges for now, realms can
   vary them later (2026-12-22).
 
+### Playing sounds are mixed in ecs (2026-12-22)
+
+- All of a playing sound is worked out in ecs, multi threaded, with no thread of our own. SDL's audio callback only copies
+  finished stereo samples out of one buffer.
+- Three mixer entities: music, effects (voices and ui too), and a master they feed. A sound links to its mixer. A mixer
+  sums what links to it, sounds or mixers, times its level (the music, sfx and master volumes there were already).
+- A sound's play position lives on its entity. Each frame it makes its next stretch (about 100ms, more than the slowest
+  frame) again from the device's play position: its speed, volume, fade, distance and pan, eased from its last values.
+- If the buffer runs dry it fades to silence, never repeats or clicks, and is counted.
+- Doppler is the first use of a playing sound's speed. Playing sounds move with their sources.
+
+### Effects on the samples (2026-12-22)
+
+- An effect is a component on a sound, or on a mixer for everything in it, and a system over its stretch of samples after
+  it's read and before it's summed. The underwater muffle is one on the master.
+- A stretch is made again every frame until it's played, so an effect gives the same samples each time: from the sound's
+  seed and the sample's index, never a running random, and a filter keeps its state at the play position.
+- Noise, vibrato and breath become these (step 5), on the notes that have them baked in now.
+- Noise differs every time a sound plays. Each playing sound gets a new random seed as it's spawned, never one from its
+  instrument, realm, frequency or entity id. Only making one sound's stretch again repeats its samples.
+- Step 5's test checks both: two plays of one note have different noise, one play made again over several frames the same.
+
 ## Open questions
 
 - One base sound resampled far from its pitch changes its timbre (a whole note's decay speeds up going higher, as
   real plucked strings do); check by ear and the pitch test over the notes music uses.
-- The mixer stays as it is (64 voices on sdl's audio thread); no new threads outside flecs.
-- Spatial sounds and the listener are unchanged.

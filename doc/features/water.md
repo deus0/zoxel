@@ -115,7 +115,7 @@ How water works now: the block, how it's drawn, the sea and lakes, swimming, the
   under water and back to 0 out of it (about a third of a second): res/shaders/render_texture_rgb.frag soaks up
   reds and greens, deep blue (tst underwater: the player's camera, tst/underwater.bmp).
 - The first main camera's sets `sound_underwater` (src/sounds/set/volume.c): sound effects at 60%, music at 30%,
-  and the mixer muffles the whole mix (src/sounds/mix/mixer.c): a 500hz low pass, two one pole stages, eased in and
+  and the master mixer muffles the whole mix (src/sounds/mix/muffle.c): a 500hz low pass, two one pole stages, eased in and
   out over about 45ms; tst sound_mixer checks a high tone is cut and a low one passes.
 
 ## Tests

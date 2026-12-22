@@ -8,32 +8,62 @@ How sound works in Zoxel: from an effect, a voice or a song's note to your speak
 spawn_sound_effect / spawn_voice_syllable / a music note
 → a Sound entity (SoundData: mono samples, 44100hz)
 → generated from its instrument (sound_generate_system) or loaded (sound_process_system)
-→ TriggerSound → sound_play_system
-→ zox_mixer_play (src/sounds/mix/mixer.c)
-→ sdl's audio device pulls the mix (src/apps/sdl/wrp/audio.c)
+→ Dirty → sound_play_event: it plays (SoundPlaying), linked to its mixer (MixerLink)
+→ every frame: sound_read_system → its effects → sound_gain_system → mixer_sum_system (src/sounds/sys/mix.c)
+→ sdl's audio device copies the finished samples out (src/apps/sdl/wrp/audio.c)
 ```
 
 - There's no sdl_mixer. Audio is sdl's own device, and the engine mixes.
-- All sound data is **mono, 44100hz** (wavs are downmixed when loaded). The mixer makes it stereo.
-- A Sound entity lives `sound_play_death_delay` seconds, then it's deleted. The mixer keeps its own copy.
+- All sound data is **mono, 44100hz** (wavs are downmixed when loaded). Its pan makes it stereo.
+- A playing sound is its Sound entity, deleted once the device has played its last sample. One that never starts (sounds
+  off) goes after `sound_play_death_delay` seconds.
 
-## The mixer
+## The mixers
 
-[src/sounds/mix/mixer.c](../../src/sounds/mix/mixer.c)
+[src/sounds/sys/mix.c](../../src/sounds/sys/mix.c), [src/sounds/mix](../../src/sounds/mix), [src/sounds/pre/mixer.c](../../src/sounds/pre/mixer.c)
 
-- 64 voices. Each voice is a playing sound: its samples, its position, and its left and right gains.
-- `zox_mixer_render` runs on sdl's audio thread. It adds the voices up, then a soft limiter keeps
-  the mix under 1 (no harsh clipping).
-- When every voice is busy, the one closest to finishing makes way.
-- Voices are guarded by `zox_audio_lock` / `zox_audio_unlock`. Finished voices are freed on the main thread.
+```text
+music notes → mixer_music ─┐
+                           ├→ mixer_master → its MixerOutput → the device
+effects, voices, ui → mixer_effects ─┘
+```
+
+All of the mixing is in ecs, multi threaded. SDL's audio thread only copies finished samples (`zox_mixer_stream`).
+
+| System | What it does |
+|---|---|
+| `sound_read_system` | moves a sound with its source, works out its speed (doppler), reads its next samples at it |
+| `sound_gain_system` | its volume, its song's fade, distance and pan, into stereo |
+| `mixer_sum_system` | the master sums what links to it (each mixer first sums its own), each at its level, then the muffle and a soft limiter |
+
+- **Every frame makes the next 100ms again** (`mixer_ahead_seconds`), from the device's play position on, over what hasn't
+  been played. So a new sound starts with the device's next block, and a slow frame still has samples to play.
+- What a stretch moves on (a sound's position, its gains, the muffle's filter) is kept as the last used stretch began, so
+  the next is made from exactly where the device is. If the device takes a block while a stretch is made, that one isn't
+  used and the next frame makes it again (`mix_settle`, [mix/ease.c](../../src/sounds/mix/ease.c)).
+- Speed, gains and levels ease to their newest over 1024 samples (`mixer_ease_frames`), so nothing clicks.
+- A frame over 100ms runs it dry: the last sample fades to silence, the next ones fade in, from the sample after the last
+  one played. `MixerStream.dry` counts it, logged as the mixer goes.
+- 64 sounds a mixer (`mixer_sounds_max`). Over it the ones closest to finishing make way.
+- The device's samples are memory of their own (`MixerStream`), held only under `mixer_lock`, for a copy or a pointer swap.
+
+### Effects on the samples
+
+An effect is a component on a sound, and a system over its samples (`SoundRead`'s, mono) between `sound_read_system` and
+`sound_gain_system`, in their phase. On a mixer it runs over everything in it, as `MixerMuffle` does on the master.
+
+- A stretch is made many times before it's played, so an effect must give the same samples each time: random ones come
+  from the sound's own seed and the sample's index, and a filter keeps its state at the play position.
 
 ## 3D sounds
 
 [src/sounds/fun/spatial.c](../../src/sounds/fun/spatial.c)
 
 - A sound with a `SoundPosition` is 3D. Without one (ui, music) it plays in the middle.
-- The listener is the entity tagged `SoundListener`, the game camera. `sound_listener_system` hands its
-  position and rotation to the mixer every frame, so playing sounds follow you as you turn.
+- The listener is the entity tagged `SoundListener`, the game camera. Playing sounds follow it as you move and turn.
+- A sound moves with its source (`SoundSourceLink`, set by `set_sound_source`). Once its source is gone it stays there.
+- **Doppler** ([mix/doppler.c](../../src/sounds/mix/doppler.c)): one coming closer is read faster, one leaving slower, whichever of them
+  moves. `doppler_strength` tunes it. Faster than 60m/s in a frame is a teleport, and has none.
 - Volume falls with distance like unity's logarithmic rolloff: full within `sound_min_distance` (3),
   then min / distance, silent by `sound_max_distance` (48).
 - Pan is equal power, never fully into one ear, and barely pans close by (your own footsteps).
@@ -145,7 +175,7 @@ Short tunes for moments: `spawn_jingle(world, jingle_level_up)`. Level up, quest
 
 - Zelda's lift, Metroid's mystery: a quick rising arpeggio landing on an open chord, a bell and choir over
   a low root, echoes of the bright notes.
-- Each note is a sound with a `SoundDelay`, the mixer starts it on its exact sample.
+- Each note is a sound with a `SoundDelay`, `sound_read_system` starts it on its exact sample.
 - `tst jingles` checks they rise and land on a chord, and writes `tst/jingles.wav`.
 
 ## Music
@@ -194,7 +224,9 @@ swing on some seeds, a few milliseconds of looseness. The same seed always compo
 
 [src/sounds/set/volume.c](../../src/sounds/set/volume.c)
 
-- `master_volume` scales everything, `volume_sfx` the effects and voices, `volume_music` the music.
+- `master_volume` is the master mixer's level, `volume_sfx` the effects mixer's (voices and ui too), `volume_music` the music's.
+  A sound keeps its own `SoundVolume`, and a level is multiplied once, by its mixer, so one changed is heard at once.
+- An instrument limits its note at the level it plays at (`instrument_gain`), from its loudest sample (`SoundPeak`).
 - Effects sit about 2 to 6 times over the music on small speakers (`tst sound_balance`).
 - The menu's song and the generated songs are kept as loud as each other.
 

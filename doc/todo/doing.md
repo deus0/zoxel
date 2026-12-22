@@ -27,7 +27,7 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 
 ## Workers
 - dirty states to tags (refactors.md Priority): stream, render distance and render depth landed, next the light octree and npc spawn zones
-- sounds (doc/plans/sounds.md step 5): a playing sound's speed and gains worked out in ecs, doppler first
+- sounds (doc/plans/sounds.md step 5): a note read live from its base sound, no copy of its own
 - a body's combine made cheaper (the bone flood as a cellular automaton), then split across frames if it halves
   it: [model_grids.md](../plans/model_grids.md) goal 4
 - zoxai: the speed bench and research (its doc/research), the slot scheduler

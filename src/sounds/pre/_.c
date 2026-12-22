@@ -4,6 +4,7 @@ entity prefab_realm_sound;
 entity prefab_instruments;
 entity prefab_instrument;
 entity prefab_instrument_sound;
+#include "mixer.c"
 #include "sound.c"
 #include "sound_filepath.c"
 #include "sound_file_instance.c"
@@ -14,6 +15,8 @@ entity prefab_sound_filepath;
 
 void spawn_prefabs_sounds(ecs *world) {
     prefab_sound_filepath = spawn_prefab_sound_filepath(world);
+    prefab_mixer = spawn_prefab_mixer(world);
+    spawn_mixers(world);
     prefab_sound = spawn_prefab_sound(world);
     prefab_sound_generated = spawn_prefab_generated_sound(world, prefab_sound);
     prefab_realm_sound = spawn_prefab_realm_sound(world);

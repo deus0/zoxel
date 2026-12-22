@@ -8,12 +8,10 @@ void sound_process_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(SoundData);
-    zox_sys_in(SoundVolume);
     zox_sys_in(SoundFrequency);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(SoundData, soundData);
-        zox_sys_i(SoundVolume, soundVolume);
         zox_sys_i(SoundFrequency, soundFrequency);
         zox_remove(e, ProcessSound);
         if (!soundData->value) {
@@ -50,7 +48,6 @@ void sound_process_system(iter* it) {
             float time = source_index - index1;
             // Linear interpolation between samples
             new_data[j] = soundData->value[index1] * (1.0f - time) + soundData->value[index2] * time;
-            new_data[j] *= soundVolume->value;
         }
         memcpy(soundData->value, new_data, soundData->length * sizeof(float));
         free(new_data);

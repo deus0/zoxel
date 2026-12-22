@@ -82,38 +82,29 @@ static inline void instrument_raw_samples(const InstrumentData* data, float freq
     }
 }
 
-// shapes a raw note: noise, its envelope and volume, then the original ones' clip guard or the others' normalizing
-static inline void instrument_shape_samples(const InstrumentData* data, float seconds, float volume, float noise,
-    float* samples, uint length)
+// gives a raw note its noise and envelope, returns its loudest sample
+static inline float instrument_envelope_samples(const InstrumentData* data, float seconds, float noise, float* samples,
+    uint length)
 {
+    float peak = 0;
     if (!data->attack) {
         // the original instruments, as they always sounded
         const float attack = sound_attack_multiplier * seconds;
         const float dampen = sound_dampen_multiplier * seconds;
-        float peak = 0;
         for (uint j = 0; j < length; j++) {
             const float time = (float) (j / sample_rate_f);
             float value = samples[j];
             if (noise) {
                 value += noise * ((zox_rand() / (float) RAND_MAX) * 2.0f - 1.0f);
             }
-            value *= envelope(time, seconds, attack, dampen) * volume;
-            samples[j] = value;
-            peak = fmaxf(peak, fabsf(value));
+            samples[j] = value * envelope(time, seconds, attack, dampen);
+            peak = fmaxf(peak, fabsf(samples[j]));
         }
-        // some went past full scale and were cut off (saxophone on a fifth of its samples),
-        //  a note that would clip is scaled down instead, the rest are unchanged
-        const float limit = 0.95f;
-        const float scale = peak > limit ? limit / peak : 1;
-        for (uint j = 0; j < length; j++) {
-            samples[j] = clampf(samples[j] * scale, -1, 1);
-        }
-        return;
+        return peak;
     }
-    // ambient: shaped by its own attack and release, then normalized
+    // ambient: shaped by its own attack and release
     const float attack = fminf(data->attack, seconds * 0.25f);
     const float release_start = seconds * (1 - data->release);
-    float peak = 0;
     for (uint j = 0; j < length; j++) {
         const float time = (float) (j / sample_rate_f);
         float value = samples[j];
@@ -126,9 +117,27 @@ static inline void instrument_shape_samples(const InstrumentData* data, float se
         samples[j] = value;
         peak = fmaxf(peak, fabsf(value));
     }
-    const float scale = peak > 0 ? 0.9f * volume / peak : 0;
+    return peak;
+}
+
+// what an enveloped note is scaled by to play at a volume, from its loudest sample
+//  - the original ones: some went past full scale and were cut off (saxophone on a fifth of its samples), a note that
+//      would clip is scaled down instead, the rest are unchanged
+//  - the ambient ones are normalized
+static inline float instrument_gain(const InstrumentData* data, float volume, float peak) {
+    if (peak <= 0) {
+        return 0;
+    }
+    return data->attack ? 0.9f * volume / peak : fminf(volume, 0.95f / peak);
+}
+
+// shapes a raw note: noise, its envelope and volume
+static inline void instrument_shape_samples(const InstrumentData* data, float seconds, float volume, float noise,
+    float* samples, uint length)
+{
+    const float gain = instrument_gain(data, volume, instrument_envelope_samples(data, seconds, noise, samples, length));
     for (uint j = 0; j < length; j++) {
-        samples[j] = clampf(samples[j] * scale, -1, 1);
+        samples[j] = clampf(samples[j] * gain, -1, 1);
     }
 }
 

@@ -23,7 +23,7 @@ void dialogue_sound_event(iter* it) {
             DialogueSyllable syllable;
             if (dialogue_syllable_at(target->value, next->value, &syllable)) {
                 spawn_voice_syllable(world, &voice, syllable.consonant, syllable.vowel, syllable.inflection,
-                    1.3f * syllable.volume * get_volume_sfx(), speaker);
+                    1.3f * syllable.volume, speaker);
             }
         }
     }

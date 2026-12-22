@@ -9,7 +9,7 @@ void on_action_swapped(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        spawn_sound_from_file_name(world, prefab_sound, "swap_action", 0, get_volume_sfx());
+        spawn_sound_from_file_name(world, prefab_sound, "swap_action", 0, 1);
         zox_remove(e, ActionSwapped);
     }
 }

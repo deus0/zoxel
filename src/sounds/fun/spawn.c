@@ -3,7 +3,7 @@ entity spawn_sound_from_file_index(ecs *world, entity p, int index) {
         zox_loge("sound is null at [%i]", index);
         return 0;
     }
-    return spawn_sound_from_file(world, p, files_sounds[index], 0, get_volume_sfx());
+    return spawn_sound_from_file(world, p, files_sounds[index], 0, 1);
 }
 
 entity spawn_sound_from_file_name(ecs *world, entity prefab, char *name, float frequency, float volume) {

@@ -1,52 +1,48 @@
-// plays triggered sounds through the mixer, a sound with a SoundPosition plays in 3D
-// an observer (on the core Dirty: a sound triggered, its data ready)
-void sound_play_event(iter* it) {
-    if (!audio_enabled || nosounds) {
+// plays a triggered sound: read and mixed until it has finished (sys/mix.c), with a SoundPosition it plays in 3D
+static inline void play_sound(ecs* world, entity e) {
+    if (zox_has(e, SoundPlaying) || !zox_valid(mixer_effects)) {
         return;
     }
+    // it lives until it has played
+    zox_set(e, DestroyInTime, { 0 });
+    if (!zox_is_linked_any(world, e, MixerLink)) {
+        zox_set_link(world, e, MixerLink, mixer_effects);
+    }
+    zox_add(e, SoundPlaying);
+}
+
+// an observer (on the core Dirty: a sound triggered, its data ready)
+void sound_play_event(iter* it) {
+    if (mixing_off()) {
+        return;
+    }
+    zox_sys_world();
     zox_sys_begin();
     zox_sys_in(SoundData);
-    zox_sys_in(SoundPosition);  // optional
-    zox_sys_in(SoundDelay);     // optional
     for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
         zox_sys_i(SoundData, data);
         if (!data->value) {
             zox_loge("Invalid SoundData, triggered.");
             continue;
         }
-        zox_mixer_play_delayed(data->value, data->length, SoundPosition_ ? &SoundPosition_[i].value : NULL,
-            SoundDelay_ ? SoundDelay_[i].value : 0);
+        play_sound(world, e);
     }
 }
 
 // an observer (on the core Dirty: a sound triggered, its data ready)
 void sound_play_ref_event(iter* it) {
-    if (!audio_enabled || nosounds) {
+    if (mixing_off()) {
         return;
     }
+    zox_sys_world();
     zox_sys_begin();
     zox_sys_in(SoundDataRef);
-    zox_sys_in(SoundPosition);  // optional
     for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
         zox_sys_i(SoundDataRef, sound);
-        if (!sound->value) {
-            continue;
+        if (sound->value) {
+            play_sound(world, e);
         }
-        zox_mixer_play(sound->value, sound->length, SoundPosition_ ? &SoundPosition_[i].value : NULL);
     }
 }
-
-// the listener (the game camera) moved or turned, 3D sounds follow it
-void sound_listener_system(iter* it) {
-    zox_sys_on_begin();
-    zox_sys_begin();
-    zox_sys_in(Position3D);
-    zox_sys_in(Rotation3D);
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_i(Position3D, position);
-        zox_sys_i(Rotation3D, rotation);
-        zox_mixer_set_listener(position->value, rotation->value);
-        break;  // one listener
-    }
-    zox_sys_on_end();
-} zoxd_system(sound_listener_system);

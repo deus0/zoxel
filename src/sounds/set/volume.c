@@ -16,10 +16,12 @@ byte get_volume_label() {
     return (int) (100 * master_volume);
 }
 
+// the effects mixer's level, the master's (master_volume) comes after (mixer_sum_system)
 float get_volume_sfx() {
-    return master_volume * volume_sfx * (sound_underwater ? sound_underwater_sfx : 1);
+    return volume_sfx * (sound_underwater ? sound_underwater_sfx : 1);
 }
 
+// the music mixer's
 float get_volume_music() {
-    return master_volume * volume_music * (sound_underwater ? sound_underwater_music : 1);
+    return volume_music * (sound_underwater ? sound_underwater_music : 1);
 }

@@ -75,7 +75,7 @@ void spawn_character_hit_sound(ecs* world, entity character) {
     const byte voiced = !zox_valid(sound) || zox_has(sound, HitSoundVoiced);
     if (voiced && zox_has(character, Seed) && zox_rand() % 4) {
         const Voice voice = voice_from_seed((uint) zox_getv(character, Seed));
-        spawn_voice_grunt(world, &voice, 0.9f * get_volume_sfx(), character);
+        spawn_voice_grunt(world, &voice, 0.9f, character);
     }
 }
 

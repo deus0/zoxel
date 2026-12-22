@@ -225,6 +225,20 @@ static inline int zox_get_links_count_internal(
         target = zox_get_link_index(world, e, T, ++zox_link_index_##target))
 
 /*
+ * Iterates the entities linked to a target (the other way round from zox_each_link), i.e. the sounds in a mixer
+ *
+ *     zox_each_linked(world, MixerLink, mixer, sound) {
+ *         ...
+ *     }
+ *
+ * NOTE: continue works as normal, don't break or return out of it
+ */
+#define zox_each_linked(world, T, target, e) \
+    for (iter linked_it_##e = zox_each_id(world, ecs_pair(zox_id(T), target)); zox_each_next(linked_it_##e);) \
+    for (int linked_i_##e = 0; linked_i_##e < linked_it_##e.count; linked_i_##e++) \
+    for (entity e = linked_it_##e.entities[linked_i_##e]; e; e = 0)
+
+/*
  * Fills the buffer with all targets of a link, i.e. zoxd_nf_links
  *  - returns the count found (capped at capacity)
  *  - targets are not kept in insertion order

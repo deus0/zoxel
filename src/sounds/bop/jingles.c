@@ -133,7 +133,7 @@ void spawn_jingle(ecs* world, JingleType type) {
         }
         const float seconds = fminf(note.seconds, 2.8f);
         const entity e = spawn_sound_generated(world, prefab_sound_generated, note.instrument, note_frequencies[index],
-            seconds, note.volume * jingle_volume * get_volume_sfx());
+            seconds, note.volume * jingle_volume);
         if (e && note.start > 0) {
             zox_set(e, SoundDelay, { note.start });
         }

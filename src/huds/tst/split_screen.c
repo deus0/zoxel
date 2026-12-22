@@ -154,8 +154,10 @@ static inline void zox_tst_sscreen_check_screens(ecs* world, int count, const ch
         zox_tst_check(zox_has(camera, SoundListener) == (i == 0), "%s: player [%i]'s camera %s the sound listener",
             when, i + 1, i == 0 ? "isn't" : "is also");
         if (i == 0) {
-            zox_tst_check(sound_listener_active, "%s: no sound listener", when);
-            const float off = float3_distance(sound_listener_position, zox_getv(camera, Position3D));
+            float3 listener = float3_zero;
+            float4 rotation;
+            zox_tst_check(get_sound_listener(world, &listener, &rotation), "%s: no sound listener", when);
+            const float off = float3_distance(listener, zox_getv(camera, Position3D));
             zox_tst_check(off < 0.5f, "%s: the sound listener is [%.2f] from the camera", when, off);
         }
         zox_tst_camera_in_cell(world, camera, window, cell, when);

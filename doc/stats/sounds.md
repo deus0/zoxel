@@ -150,3 +150,19 @@ block of 1024 samples (23ms of sound).
 |---|---|---|
 | a block, ms | 0.23 | 0.07 |
 | the slowest of 100, ms | 0.49 | 0.22 |
+
+Now it's in ecs ([The mixers](../modules/audio.md#the-mixers)), a frame making 100ms of each sound again. The
+callback copies a block, under 0.001ms. In ms a frame, on one thread:
+
+| | Debug, still | Debug, moving | Release, still | Release, moving |
+|---|---|---|---|---|
+| reading, 64 sounds | 0.15 | 2.46 | 0.08 | 0.72 |
+| volume, fade and pan, 64 sounds | 1.70 | 1.81 | 0.26 | 0.28 |
+| summing, muffle and limiter | 0.91 | 0.92 | 0.08 | 0.09 |
+| all of it | 2.76 | 5.19 | 0.42 | 1.09 |
+| most sounds a thread, 4 of 64 on 16 threads | 0.12 | 0.27 | 0.02 | 0.06 |
+
+- Moving ones are 3D with a moving source, read at a speed (doppler). With no sounds it's 0.09 debug, 0.01 release.
+- A frame waits for the slowest thread, then the sum on one: about 1.2ms debug and 0.15ms release at most.
+- In all it's more work than before (100ms made for each 16ms played), but off the audio thread and split across workers.
+  Making only the new part each frame wasn't needed at these costs, so it wasn't built.

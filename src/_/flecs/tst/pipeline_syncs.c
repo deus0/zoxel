@@ -27,6 +27,8 @@ static inline byte zox_tst_pipeline_is_mt(ecs* world, entity system) {
 static const char* zox_tst_pipeline_ordered[][2] = {
     { "view_projection_matrix_system", "chunk_frustum_system" },   // CameraPlanes, Position3DBounds
     { "chunk_frustum_system", "camera_render3_system" },    // its Invisible tags, the draws filter them
+    { "sound_gain_system", "mixer_sum_system" },    // every sound's samples
+    { "transform3_children_system", "sound_read_system" },  // its source and listener placed
 };
 
 // the reader after its writer with a merge between them (every worker done writing), else it logs why

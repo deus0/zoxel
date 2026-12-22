@@ -166,7 +166,10 @@ void zox_tst_instrument_notes_check(ecs* world) {
         float* made = malloc(length * sizeof(float));
         const SoundData* data = zox_get(zox_tst_instrument_sound, SoundData);
         const SoundData* base = instrument_base_sound(world, choir);
-        instrument_note_samples(instrument_choir, base->value, base->length, 294, 1, 0.5f, 0, made, length);
+        instrument_resample(instrument_choir, base->value, base->length, 294, made, length);
+        const float peak = instrument_envelope_samples(&instruments[instrument_choir], 1, 0, made, length);
+        zox_tst_check(zox_getv(zox_tst_instrument_sound, SoundPeak) == peak, "the generated sound's peak is [%.3f], not [%.3f]",
+            zox_getv(zox_tst_instrument_sound, SoundPeak), peak);
         int differ = 0;
         for (uint j = 0; j < length && j < data->length; j++) {
             differ += fabsf(data->value[j] - made[j]) > 0.0001f;

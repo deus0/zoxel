@@ -36,4 +36,11 @@ void zox_systems_music(ecs* world) {
         [out] musics.MusicEnabled,
         [none] musics.Music
     );
+    // after the physics barrier: the musics' volumes eased
+    zox_system(
+        music_sound_fade_system,
+        zoxp_follow,
+        [out] sounds.SoundFade,
+        [none] musics.MusicSound
+    );
 }

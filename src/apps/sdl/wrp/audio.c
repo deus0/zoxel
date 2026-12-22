@@ -1,8 +1,7 @@
-// audio out through sdl's own audio (no sdl_mixer): a stereo float device that pulls from the engine's mixer
-//  - sdl calls back on its audio thread, zox_mixer_render (sounds/mix) fills it
-//  - the mixer guards its voices with zox_audio_lock / zox_audio_unlock
+// audio out through sdl's own audio (no sdl_mixer): a stereo float device that pulls from the engine's master mixer
+//  - sdl calls back on its audio thread, zox_mixer_stream copies finished samples out (sounds/mix/output.c)
 #define zox_audio_channels 2
-void zox_mixer_render(float* out, int frames);  // sounds/mix/mixer.c
+void zox_mixer_stream(float* out, int frames);  // sounds/mix/output.c
 
 #ifdef zox_sdl3
 
@@ -16,7 +15,7 @@ static void zox_audio_callback(void* userdata, SDL_AudioStream* stream, int addi
     int frames = additional_amount / frame_bytes;
     while (frames > 0) {
         const int count = frames < 4096 ? frames : 4096;
-        zox_mixer_render(buffer, count);
+        zox_mixer_stream(buffer, count);
         SDL_PutAudioStreamData(stream, buffer, count * frame_bytes);
         frames -= count;
     }
@@ -66,7 +65,7 @@ static SDL_AudioDeviceID zox_audio_device = 0;
 
 static void zox_audio_callback(void* userdata, Uint8* stream, int length) {
     (void) userdata;
-    zox_mixer_render((float*) stream, length / (sizeof(float) * zox_audio_channels));
+    zox_mixer_stream((float*) stream, length / (sizeof(float) * zox_audio_channels));
 }
 
 byte initialize_sdl_audio(uint sample_rate) {

@@ -17,7 +17,7 @@ void pickup_sound_system(iter* it) {
         if (zox_valid(item) && zox_has(item, Coin)) {
             spawn_coin_clink(world, zox_getv(item, ByteValue), e);
         } else {
-            set_sound_source(world, spawn_sound_from_file_name(world, prefab_sound, "pickup2", 0, get_volume_sfx()), e);
+            set_sound_source(world, spawn_sound_from_file_name(world, prefab_sound, "pickup2", 0, 1), e);
         }
     }
     zox_sys_on_end();

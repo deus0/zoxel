@@ -32,7 +32,7 @@ void terrain_callback_inside_block(iter* it) {
             continue;
         }
         // TODO: Link properly to block
-        spawn_sound_from_file_name(world, prefab_sound, "hit_grass", 0, get_volume_sfx());
+        spawn_sound_from_file_name(world, prefab_sound, "hit_grass", 0, 1);
         // position
         entity e2 = spawn_particle3D_emitter_at(
             world,

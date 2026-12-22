@@ -45,7 +45,7 @@ static inline entity spawn_sound_effect_data(ecs* world, const SoundEffect* effe
     const byte note = (byte) rand_range(effect->note_min, effect->note_max + 1);
     return spawn_sound_generated(world, prefab_sound_generated, effect->instrument, note_frequencies[note],
         frand_range(effect->seconds_min, effect->seconds_max),
-        frand_range(effect->volume_min, effect->volume_max) * get_volume_sfx());
+        frand_range(effect->volume_min, effect->volume_max));
 }
 
 static inline entity spawn_sound_effect_sound(ecs* world, SoundEffectType type) {
@@ -68,7 +68,7 @@ static inline float coin_clink_frequency(byte level) {
 
 entity spawn_coin_clink(ecs* world, byte level, entity source) {
     const entity e = spawn_sound_generated(world, prefab_sound_generated, coin_clink.instrument, coin_clink_frequency(level),
-        coin_clink.seconds_min, coin_clink.volume_min * get_volume_sfx());
+        coin_clink.seconds_min, coin_clink.volume_min);
     set_sound_source(world, e, source);
     return e;
 }

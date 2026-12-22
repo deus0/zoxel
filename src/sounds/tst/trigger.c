@@ -1,7 +1,7 @@
 // tst: sound_trigger, a sound generated plays: GenerateSound, then its Dirty triggers it (sound_play_event, an observer)
-//  that hands it to the mixer (the core Dirty: a non fragmenting event, removed once its observers ran)
+//  that mixes it (SoundPlaying) (the core Dirty: a non fragmenting event, removed once its observers ran)
 //  - the mixer runs without an audio device (tests run --background), so the test turns sounds and audio on;
-//    it waits for the generated-sound prefab and mixer state, not a wall-clock delay
+//    it waits for the generated-sound prefab and the playing sound, not a wall-clock delay
 //  - run: bash bsh/tst.sh sound_trigger
 int zox_tst_sound_trigger_frames = 0;
 entity zox_tst_sound_trigger_sound = 0;
@@ -16,13 +16,13 @@ byte zox_tst_sound_trigger_ready(ecs* world) {
             zox_tst_waiting = "the generated sound prefab";
             return 0;
         }
-        zox_mixer_stop_all();
+        zox_tst_stop_sounds(world);
         zox_tst_sound_trigger_sound = spawn_sound_generated(world, prefab_sound_generated, instrument_piano, 440, 2, 0.5f);
         zox_tst_sound_trigger_frames = 0;
         return 0;
     }
     zox_tst_waiting = "the sound in the mixer";
-    zox_tst_sound_trigger_voices = zox_mixer_voices_playing();
+    zox_tst_sound_trigger_voices = zox_tst_sounds_playing(world);
     return zox_tst_sound_trigger_voices > 0 || zox_tst_sound_trigger_frames > 120;
 }
 

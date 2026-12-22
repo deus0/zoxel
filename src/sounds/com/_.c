@@ -4,11 +4,11 @@ zoxc_byte(InstrumentType);
 zox_tag(GenerateSound);        //! A state event for generating sounds
 zox_tag(ProcessSound);
 zoxc_float(SoundFrequency);     //! The frequency of the generated sound
-zoxc_float(SoundVolume);     //! The frequency of the generated sound
+zoxc_float(SoundVolume);         //! how loud it is, before its mixer's level (sfx or music)
 zoxc_int(SoundFrequencyIndex);     //! The frequency of the generated sound
 zoxc_double(SoundLength);       //! The length of a sound
-zoxc_float3(SoundPosition);
-zoxc_float(SoundDelay);         //! seconds it waits before playing (a jingle's notes)     //! where a 3D sound plays from, sounds without it play in the middle
+zoxc_float3(SoundPosition);      //! where a 3D sound plays from, sounds without it play in the middle
+zoxc_float(SoundDelay);         //! seconds it waits before playing (a jingle's notes)
 zox_tag(SoundListener);         //! hears the 3D sounds (the game camera)
 // realm sounds (doc/sounds.md): a sound entity of the realm, what a material sounds like when hit
 zoxc(SoundEffectData, SoundEffect);
@@ -31,6 +31,7 @@ zox_tag(PinAmplitude);
 zox_tag(PinPhase);
 #include "sound_data.c"
 #include "sound_data_ref.c"
+#include "mixer.c"
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
 zox_tag(SettingVolume);
@@ -72,4 +73,5 @@ void zox_components_sounds(ecs* world) {
     zoxd_int(SoundFrequencyIndex);
     zoxd(SoundDataRef);
     zoxd_dest(SoundData);
+    zox_components_mixer(world);
 }

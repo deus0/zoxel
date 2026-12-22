@@ -1,13 +1,18 @@
 // a note from its instrument's base sound (InstrumentLink), or by the instrument's function without one ready
+//  - before its volume: its loudest sample goes to peak, sound_gain_system plays it at its volume and level by it
 static inline byte generate_sound_samples(ecs* world, entity e, byte instrument, float frequency, float seconds,
-    float volume, float noise, float* samples, uint length)
+    float noise, float* samples, uint length, float* peak)
 {
-    const SoundData* base = instrument_base_sound(world, zox_get_link(world, e, InstrumentLink));
-    if (base && instrument_note_samples(instrument, base->value, base->length, frequency, seconds, volume, noise,
-        samples, length)) {
-        return 1;
+    if (!is_instrument(instrument) || !length || seconds <= 0) {
+        return 0;
     }
-    return generate_instrument_samples(instrument, frequency, seconds, volume, noise, samples, length);
+    const InstrumentData* data = &instruments[instrument];
+    const SoundData* base = instrument_base_sound(world, zox_get_link(world, e, InstrumentLink));
+    if (!base || !instrument_resample(instrument, base->value, base->length, frequency, samples, length)) {
+        instrument_raw_samples(data, frequency, samples, length);
+    }
+    *peak = instrument_envelope_samples(data, seconds, noise, samples, length);
+    return 1;
 }
 
 // todo: alter frequency over time during sound
@@ -21,15 +26,15 @@ void sound_generate_system(iter* it) {
     zox_sys_in(InstrumentType);
     zox_sys_in(SoundLength);
     zox_sys_in(SoundFrequency);
-    zox_sys_in(SoundVolume);
     zox_sys_in(SoundData);
+    zox_sys_out(SoundPeak);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(SoundLength, soundLength);
         zox_sys_i(SoundFrequency, soundFrequency);
         zox_sys_i(InstrumentType, instrumentType);
-        zox_sys_i(SoundVolume, soundVolume);
         zox_sys_i(SoundData, soundData);
+        zox_sys_o(SoundPeak, peak);
         zox_remove(e, GenerateSound);
         if (!soundData->value) {
             zox_logw("Sound Data missing in [sound_generate_system]");
@@ -42,15 +47,15 @@ void sound_generate_system(iter* it) {
             instrumentType->value,
             soundFrequency->value,
             soundLength->value,
-            soundVolume->value,
             noise,
             soundData->value,
-            soundData->length))
+            soundData->length,
+            &peak->value))
         {
             zox_logw("Unknown instrument [%i] in [sound_generate_system]", instrumentType->value);
         }
         zox_add(e, Dirty);
-        zox_logv("+ generated sound (%f)", soundVolume->value);
+        zox_logv("+ generated sound (%f)", soundFrequency->value);
         zox_sys_increment();
     }
     zox_sys_on_end();

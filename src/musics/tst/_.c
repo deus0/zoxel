@@ -439,7 +439,7 @@ void zox_tst_sound_balance_check(ecs* world) {
     static Song song;
     compose_song(666, instrument_soft_piano, &song);
     uint length;
-    float* mix = zox_tst_mix_song(&song, get_volume_music(), &length);
+    float* mix = zox_tst_mix_song(&song, master_volume * get_volume_music(), &length);
     float* heard_music = malloc(length * sizeof(float));
     zox_tst_speaker(mix, heard_music, length);
     float* sfx = malloc(MAX_SOUND_DATA * sizeof(float));
@@ -461,7 +461,7 @@ void zox_tst_sound_balance_check(ecs* world) {
             const float volume = (effect.volume_min + effect.volume_max) / 2;
             const byte note = (effect.note_min + effect.note_max) / 2;
             const uint sfx_length = (uint) (seconds * sound_sample_rate);
-            generate_instrument_samples(effect.instrument, note_frequencies[note], seconds, volume * get_volume_sfx(), 0, sfx, sfx_length);
+            generate_instrument_samples(effect.instrument, note_frequencies[note], seconds, volume * master_volume * get_volume_sfx(), 0, sfx, sfx_length);
             zox_tst_speaker(sfx, heard_sfx, sfx_length);
             const double music_power = zox_tst_power(heard_music + start, sfx_length);
             const double sfx_power = zox_tst_power(heard_sfx, sfx_length);
@@ -489,7 +489,7 @@ void zox_tst_sound_balance_check(ecs* world) {
         const byte note = (effect.note_min + effect.note_max) / 2;
         const uint sfx_length = (uint) (seconds * sound_sample_rate);
         const uint start = (uint) ((3 + i * 4) * sound_sample_rate);
-        generate_instrument_samples(effect.instrument, note_frequencies[note], seconds, volume * get_volume_sfx(), 0, sfx, sfx_length);
+        generate_instrument_samples(effect.instrument, note_frequencies[note], seconds, volume * master_volume * get_volume_sfx(), 0, sfx, sfx_length);
         zox_tst_speaker(sfx, heard_sfx, sfx_length);
         const double music_power = zox_tst_power(heard_music + start, sfx_length);
         const double sfx_power = zox_tst_power(heard_sfx, sfx_length);
@@ -503,7 +503,7 @@ void zox_tst_sound_balance_check(ecs* world) {
         static float jingle_mix[6 * 44100];
         memset(jingle_mix, 0, sizeof(jingle_mix));
         const uint start = (uint) ((12 + t * 25) * sound_sample_rate);
-        const uint end = zox_tst_render_jingle(t, jingle_volume * get_volume_sfx(), jingle_mix, 0, 6 * 44100);
+        const uint end = zox_tst_render_jingle(t, jingle_volume * master_volume * get_volume_sfx(), jingle_mix, 0, 6 * 44100);
         static float heard_jingle[6 * 44100];
         zox_tst_speaker(jingle_mix, heard_jingle, end);
         const double jingle_power = zox_tst_power(heard_jingle, end);
@@ -546,7 +546,7 @@ void zox_tst_sound_balance_check(ecs* world) {
         double sfx_power = 0, music_power = 0;
         for (int k = 0; k < 6; k++) {
             const uint start = (uint) ((10 + v * 20 + k * 3) * sound_sample_rate);
-            const uint sfx_length = generate_voice_syllable(&voice, "tsmlba"[k], "aeiouo"[k], 0, 1.3f * get_volume_sfx(), k, sfx, MAX_SOUND_DATA);
+            const uint sfx_length = generate_voice_syllable(&voice, "tsmlba"[k], "aeiouo"[k], 0, 1.3f * master_volume * get_volume_sfx(), k, sfx, MAX_SOUND_DATA);
             zox_tst_speaker(sfx, heard_sfx, sfx_length);
             sfx_power += zox_tst_power(heard_sfx, sfx_length);
             music_power += zox_tst_power(heard_music + start, sfx_length);
@@ -565,6 +565,7 @@ void zox_tst_sound_balance_check(ecs* world) {
 
 #include "theme.c"
 #include "costs.c"
+#include "levels.c"
 #include "instruments.c"
 
 void zox_tsts_musics(ecs* world) {
@@ -582,6 +583,7 @@ void zox_tsts_musics(ecs* world) {
     zox_tst_set_setup("music_plays", NULL, 1);
     zox_tst_add("music_instruments", zox_tst_music_instruments_ready, zox_tst_music_instruments_check, 120);
     zox_tst_set_setup("music_instruments", NULL, 1);
+    zox_tsts_sound_levels();
     zox_tst_add("sound_costs", zox_tst_sound_costs_ready, zox_tst_sound_costs_check, 120);
     zox_tst_set_setup("sound_costs", NULL, 1);
     zox_tst_set_perf("sound_costs");

@@ -253,6 +253,24 @@ byte zox_tst_coop_playing(ecs* world) {
         zox_valid(zox_get_link(world, zox_players[1], CharacterLink));
 }
 
+// pipeline_syncs: in game with a sound playing, flecs leaves systems with nothing to run on out of the pipeline
+static byte zox_tst_pipeline_syncs_ready(ecs* world) {
+    static entity sound;
+    static int frames;
+    if (!zox_tst_player_spawn_ready(world)) {
+        return 0;
+    }
+    if (!sound) {
+        // mixed as with an audio device, tests in the background open none
+        nosounds = 0;
+        audio_enabled = 1;
+        sound = spawn_sound_generated(world, prefab_sound_generated, instrument_piano, 220, 2, 0.1f);
+    }
+    zox_tst_waiting = "a sound to play";
+    // the frame after, the pipeline has its systems
+    return zox_valid(sound) && zox_has(sound, SoundPlaying) && ++frames > 2;
+}
+
 // the region of the player's column (tst town_enter, npcs_after_load, home_door and the town game tests)
 entity zox_tst_player_region(ecs* world) {
     const entity character = zox_tst_player_character(world);
@@ -484,7 +502,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_vulkan("gpu_restore_game");
 #ifdef zox_android
 #endif
-    zox_tst_add("pipeline_syncs", zox_tst_player_spawn_ready, zox_tst_pipeline_syncs_check, 120);
+    zox_tst_add("pipeline_syncs", zox_tst_pipeline_syncs_ready, zox_tst_pipeline_syncs_check, 120);
     zox_tst_set_setup("pipeline_syncs", zox_tst_level_setup, 0);  // the level turns no systems off
     zox_on_add(zox_tst_spawn_mesh_work_event, [none] rendering.MeshDirty);
     zox_tsts_third_person_moves(world);

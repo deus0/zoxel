@@ -7,6 +7,9 @@ entity spawn_prefab_sound(ecs *world) {
     zox_set(e, SoundVolume, { default_sound_volume });
     zox_set(e, DestroyInTime, { sound_play_death_delay });
     zox_set(e, SoundData, { 0 });
+    zox_set(e, SoundRead, { 0 });
+    zox_set(e, SoundGain, { 0 });
+    zox_set(e, SoundStretch, { 0 });
 
     return e;
 }

@@ -42,9 +42,8 @@ zoxp_follow_sync: zoxp_follow_sync_write | zoxp_follow_sync_wait
 - A merge waits for every worker and applies every queued command, the pipeline's slowest points.
 - Keep main thread systems together: spawning in `zoxp_spawn`, gpu work in `zoxp_gpu_upload`, `zoxp_render`.
 - **A system that doesn't need the main thread is multi threaded.** Main-thread work includes entity creation,
-  gpu calls, and state shared outside flecs (the mixer, sdl).
+  gpu calls, and state shared outside flecs (sdl).
 - A main thread system alone in a multi threaded phase splits it, 2 merges (listed by `pipeline_syncs`).
-  `sound_listener_system` was one, moved to `zoxp_render` with the other main thread systems.
 - Add a merge on purpose only as a barrier (below), and say why where it's registered.
 
 A secondary query can hide a dependency from the scheduler. [Chunk culling](../../src/streaming/sys/_.c)

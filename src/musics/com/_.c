@@ -11,6 +11,8 @@ zoxc_double(MusicSpeed);     // seconds per step, its tempo
 // crossfading: the volume eases to its target, and switches the music off once it's silent
 zoxc_float(MusicVolume);
 zoxc_float(MusicVolumeTarget);
+zox_tag(MusicSound);        // a note playing, it fades with its music
+zox_tag(MusicSoundLink);    // and that music
 zox_tag(MusicPlayingLink);  // holder (the game) -> the music it's playing
 zox_tag(MenuMusicLink);     // game -> its main menu music (the realm's music plays in game)
 zox_tag(MenuTheme);         // composed as the menu theme (fun/theme.c), not a realm song
@@ -38,6 +40,8 @@ void zox_components_musics(ecs* world) {
     zoxd_double(MusicLength);
     zoxd_float(MusicVolume);
     zoxd_float(MusicVolumeTarget);
+    zoxd_tag(MusicSound);
+    zoxd_nf_link(MusicSoundLink);
     zoxd_nf_link(MusicPlayingLink);
     zoxd_nf_link(MenuMusicLink);
     zoxd_tag(MenuTheme);

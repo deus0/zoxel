@@ -2,6 +2,7 @@
 #include "generate.c"
 #include "graph.c"
 #include "settings.c"
+#include "mix.c"
 #include "play.c"
 #include "load.c"
 
@@ -19,7 +20,6 @@ void zox_systems_sounds(ecs *world) {
         sound_process_system,
         zoxp_update,
         [in] SoundData,
-        [in] SoundVolume,
         [in] SoundFrequency,
         [None] Sound,
         [none] ProcessSound
@@ -30,8 +30,8 @@ void zox_systems_sounds(ecs *world) {
         [in] InstrumentType,
         [in] SoundLength,
         [in] SoundFrequency,
-        [in] SoundVolume,
         [in] SoundData,
+        [out] SoundPeak,
         [none] Sound,
         [none] GenerateSound
     );
@@ -55,26 +55,47 @@ void zox_systems_sounds(ecs *world) {
     zox_on_add(
         sound_play_event,
         [in] SoundData,
-        [in] ?SoundPosition,
-        [in] ?SoundDelay,
         [none] Sound,
         [none] core.Dirty
     );
     zox_on_add(
         sound_play_ref_event,
         [in] SoundDataRef,
-        [in] ?SoundPosition,
         [none] Sound,
         [none] core.Dirty
     );
-    // main thread (the mixer's listener), in zoxp_render with the other main thread systems: no merges of its
-    //  own, and the camera's final position this frame
-    zox_system_1(
-        sound_listener_system,
-        zoxp_render,
-        [in] transforms3.Position3D,
-        [in] transforms3.Rotation3D,
-        [none] SoundListener
+    // multi threaded, after the hierarchy's barrier (every source and the listener placed), in order (sys/mix.c)
+    zox_system(
+        sound_read_system,
+        zoxp_billboards,
+        [in] ?SoundData,
+        [in] ?SoundDataRef,
+        [in] ?SoundDelay,
+        [out] ?SoundPosition,
+        [out] SoundRead,
+        [none] SoundPlaying
+    );
+    zox_system(
+        sound_gain_system,
+        zoxp_billboards,
+        [in] SoundVolume,
+        [in] ?SoundFade,
+        [in] ?InstrumentType,
+        [in] ?SoundPeak,
+        [in] ?SoundPosition,
+        [in] SoundRead,
+        [out] SoundGain,
+        [out] SoundStretch,
+        [none] SoundPlaying
+    );
+    // after the matrices' barrier: every sound's stretch made
+    zox_system(
+        mixer_sum_system,
+        zoxp_matrices,
+        [in] MixerOutput,
+        [out] MixerMuffle,
+        [out] SoundStretch,
+        [none] Mixer
     );
     // Sound gen takes longer;
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
