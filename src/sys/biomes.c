@@ -1,7 +1,7 @@
 // is any of a realm's biomes still making its blocks (its core Generate, blocks/sys/biome.c)
 static inline byte realm_biomes_generating(ecs* world, const BiomeLinks* biomes) {
     for (int i = 0; i < biomes->length; i++) {
-        if (zox_valid(biomes->value[i]) && zox_getv(biomes->value[i], Generate)) {
+        if (zox_valid(biomes->value[i]) && zox_has(biomes->value[i], Generate)) {
             return 1;
         }
     }

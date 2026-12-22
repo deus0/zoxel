@@ -99,23 +99,19 @@ void generate_colors(
 }
 
 // TODO: Generate Block Seeds off Biome Seeds
-// A biome will generate blocks
+// A biome will generate blocks (core Generate)
 void biome_blocks_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(Generate);
     zox_sys_in(Seed);
     zox_sys_out(BiomeSkyColor);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(Generate, generate);
         zox_sys_i(Seed, seed);
         zox_sys_o(BiomeSkyColor, sky);
-        if (generate->value != zox_dirty_active) {
-            continue;
-        }
+        zox_remove(e, Generate);
         // resize_Colors(colors, realm_colors_count);
         // generate_colors(seed->value, (colors), dbg_log);
         if (dbg_log) {
