@@ -1,7 +1,6 @@
 // A tunk's biome map (GenerateBiomes, its work as it starts generating: the observer below), then its biome link
 void biome_map_system(iter* it) {
     zox_sys_on_begin();
-    byte dbg_log = 0;
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TunkLod);
@@ -43,31 +42,19 @@ void biome_map_system(iter* it) {
         lint seed = zox_getv(terrain, Seed);
         byte terrain_depth = zox_getv(terrain, NodeDepth);
         byte terrain_length = octree_size(terrain_depth);
-        // now generate heights
         byte length = octree_size(lod->value);
-        int2 map_size = int2_single(length);
         byte depth_difference = octree_size(terrain_depth - lod->value);
         int2 global_position_start = (int2) {
             tunk_position->value.x * terrain_length,
             tunk_position->value.y * terrain_length
         };
         const BiomeClimates climates = get_biome_climates(terrain_length, seed, biomes_count);
-        int2 global_position = global_position_start;
-        int2 position = int2_zero;
-        resize_BiomeMap(biomes, length * length);
-        for (position.x = 0; position.x < length; position.x++, global_position.x += depth_difference) {
-            global_position.y = global_position_start.y;
-            for (position.y = 0; position.y < length; position.y++, global_position.y += depth_difference) {
-                int index = int2_array_index(position, map_size);
-                // the same function heights blend with (biomes/fun/blend.c)
-                const byte biome_index = get_biome_index(global_position, terrain_length, seed, &climates);
-                biomes->value[index] = biome_index;
-                if (dbg_log >= 2 && biome_index == biomes_count - 1) {
-                    zox_log("Biome [%ix%i]: %i", position.x, position.y, biome_index);
-                }
-            }
-        }
-        biome_map_link(world, e, biomes);
+        // drawn by area, a biome's inside as one (biomes/fun/map.c)
+        byte map[length * length];
+        BiomeGrid grid = { &climates, seed, terrain_length, global_position_start, depth_difference, length, map };
+        draw_biome_square(&grid, int2_zero, length);
+        from_array_BiomeMap(biomes, lod->value, map);
+        biome_map_link(world, e, map, length * length);
         generate_step_end(world, e, zox_id(GenerateBiomes), counter);
     }
     zox_sys_on_end();

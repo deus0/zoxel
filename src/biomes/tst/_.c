@@ -5,7 +5,7 @@
 //  - unblended (blend 0) logged to compare, the raises it had
 //  - run: bash bsh/tst.sh biome_heights
 // tst: biome_map, a column's biome (the nearest climate center) is in range, every biome is somewhere, the same
-//  seed gives the same biomes
+//  seed gives the same biomes, a square drawn by area (fun/map.c) every column its own
 //  - run: bash bsh/tst.sh biome_map
 #define zox_tst_biome_columns 40000
 #define zox_tst_biome_length 16
@@ -101,6 +101,24 @@ void zox_tst_biome_map_check(ecs* world) {
     }
     zox_tst_check(!out_of_range, "[%i] columns had a biome out of range", out_of_range);
     zox_tst_check(!differs, "[%i] columns got a different biome the second time", differs);
+    // squares drawn by area, at each size and step a tunk's map has
+    int squares_differ = 0, samples = 0, columns = 0;
+    for (int side = 1; side <= zox_tst_biome_length; side *= 2)
+    for (int i = 0; i < 400; i++) {
+        const int step = zox_tst_biome_length / side;
+        byte values[side * side];
+        const int2 start = { (i % 20 - 10) * zox_tst_biome_length * 9, (i / 20 - 10) * zox_tst_biome_length * 9 };
+        BiomeGrid grid = { &climates, zox_tst_biome_seed, zox_tst_biome_length, start, step, side, values };
+        draw_biome_square(&grid, int2_zero, side);
+        samples += side == zox_tst_biome_length ? grid.samples : 0;
+        columns += side == zox_tst_biome_length ? side * side : 0;
+        for (int k = 0; k < side * side; k++) {
+            const int2 position = { start.x + k % side * step, start.y + k / side * step };
+            squares_differ += values[k] != get_biome_index(position, zox_tst_biome_length, zox_tst_biome_seed, &climates);
+        }
+    }
+    zox_log("[tst] [metric] biome_map climates worked out by area: [%i] of [%i] columns", samples, columns);
+    zox_tst_check(!squares_differ, "[%i] columns drawn by area got another biome", squares_differ);
     int missing = 0;
     for (int b = 0; b < zox_tst_biomes_count; b++) {
         missing += !counts[b];

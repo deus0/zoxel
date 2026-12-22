@@ -26,7 +26,7 @@ void height_map_system(iter* it) {
             continue;
         }
 #ifdef zox_safety_checks
-        if (!zox_disable_biomes && (!biome_map->length || !biome_map->value)) {
+        if (!zox_disable_biomes && !made_BiomeMap(biome_map, lod->value)) {
             zox_logw("[biome_map] biome map wasn't generated in time");
             continue;
         }
@@ -43,26 +43,21 @@ void height_map_system(iter* it) {
         byte length = octree_size(lod->value);
         int2 map_size = int2_single(length);
         byte depth_difference = octree_size(terrain_depth - lod->value);
-#ifdef zox_safety_checks
-        if (!zox_disable_biomes && biome_map->length != length * length) {
-            zox_logw("[biome_map] invalid size");
-            continue;
-        }
-#endif
         int2 global_position_start = (int2) {
             tunk_position->value.x * terrain_length,
             tunk_position->value.y * terrain_length
         };
         int2 global_position = global_position_start;
         int2 position = int2_zero;
-        resize_HeightMap(heightmap, length * length);
+        byte map[length * length];
         for (position.x = 0; position.x < length; position.x++, global_position.x += depth_difference) {
             global_position.y = global_position_start.y;
             for (position.y = 0; position.y < length; position.y++, global_position.y += depth_difference) {
                 const int index = int2_array_index(position, map_size);
-                heightmap->value[index] = terrain_height_at(&th, global_position);
+                map[index] = terrain_height_at(&th, global_position);
             }
         }
+        from_array_HeightMap(heightmap, lod->value, map);
         generate_step_end(world, e, zox_id(GenerateHeights), counter);
     }
     zox_sys_on_end();

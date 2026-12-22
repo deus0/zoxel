@@ -96,13 +96,12 @@ void zox_tst_tunk_generate_check(ecs* world) {
     }
     const int* gone = zox_tst_tkg_gone;
     const byte lod = zox_getv(tunk, TunkLod);
-    const int heights = zox_get(tunk, HeightMap)->length;
-    const int length = octree_size(zox_tst_tkg_depth);
+    const byte made = made_HeightMap(zox_get(tunk, HeightMap), lod);
     zox_log("[tst] [metric] tunk_generate counter [%i] tags [%i] at start, frames [%i], tags gone at frames: biomes [%i] "
         "heights [%i] vegetation [%i] mountains [%i] towns [%i], back at [%i]", zox_tst_tkg_counter_start,
         zox_tst_tkg_tags_start, zox_tst_tkg_frames, gone[0], gone[1], gone[2], gone[3], gone[4], zox_tst_tkg_back);
-    zox_log("[tst] [metric] tunk_generate lod first [%i] then [%i] of [%i], height map [%i]", zox_tst_tkg_lod_first, lod,
-        zox_tst_tkg_depth, heights);
+    zox_log("[tst] [metric] tunk_generate lod first [%i] then [%i] of [%i], height map made [%i]", zox_tst_tkg_lod_first, lod,
+        zox_tst_tkg_depth, made);
     // every module's work
     zox_tst_check(zox_tst_tkg_counter_start == zox_tst_tkg_tags, "its counter began at [%i], not a count a module [%i]",
         zox_tst_tkg_counter_start, zox_tst_tkg_tags);
@@ -123,7 +122,7 @@ void zox_tst_tunk_generate_check(ecs* world) {
         zox_tst_tkg_lod_first, zox_tst_tkg_depth - 1);
     zox_tst_check(zox_tst_tkg_back, "its work never came back for its raised lod");
     zox_tst_check(lod == zox_tst_tkg_depth, "it ended at lod [%i], not its raised [%i]", lod, zox_tst_tkg_depth);
-    zox_tst_check(heights == length * length, "its height map is [%i], not its raised lod's [%i]", heights, length * length);
+    zox_tst_check(made, "its height map isn't its raised lod's [%i]", lod);
     // its end
     zox_tst_check(!zox_getv(tunk, GenerateCounter), "its counter ended at [%i], not 0", zox_getv(tunk, GenerateCounter));
     zox_tst_check(!zox_has(tunk, Generating) && !zox_has(tunk, TunkLodPending), "still Generating [%i] or its lod held "

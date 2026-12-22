@@ -42,7 +42,7 @@ void heights_texture_system(iter* it) {
         byte length = octree_size(lod);
         size->value = int2_single(length);
         const HeightMap* height_map = zox_get(tunk, HeightMap);
-        if (length * length != height_map->length) {
+        if (!made_HeightMap(height_map, lod)) {
             zox_loge("Invalid [Tunk] [Heightmap] for Texture [%s]", zox_get_name(e));
             continue;
         }
@@ -52,10 +52,9 @@ void heights_texture_system(iter* it) {
         resize_TextureData(data, size->value.x * size->value.y);
         for (byte x = 0; x < length; x++) {
             for (byte y = 0; y < length; y++) {
-                int index = int2_array_index((int2) { x, y }, size->value);
-                byte value = height_map->value[index];
+                byte value = getv_HeightMap(height_map, lod, (byte2) { x, y });
                 value = int_clamp(32 + value * 10, 0, 255);
-                index = int2_array_index((int2) { zox_maps_flip_x ? length - 1 - x : x, zox_maps_flip_z ? length - 1 - y : y }, size->value);
+                const int index = int2_array_index((int2) { zox_maps_flip_x ? length - 1 - x : x, zox_maps_flip_z ? length - 1 - y : y }, size->value);
                 data->value[index] = color_grayscale(value);
             }
         }

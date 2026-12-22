@@ -90,10 +90,6 @@ void town_walls_system(iter* it) {
         byte lamp_id = datas && zox_valid(lamp) ? zox_getv(lamp, BlockIndex) : 0;
         byte length = octree_size(build_depth);
         int3 chunk_block_position = chunk_position_to_block_position(cposition->value, terrain_depth);
-        // its tunk's maps, finer than it if raised: a cell's corner read, as a map its size is made
-        const byte tunk_lod = zox_getv(tunk, TunkLod);
-        const byte map_scale = octree_size(tunk_lod - build_depth);
-        const int2 map_size = int2_single(octree_size(tunk_lod));
         byte hmultiplier = octree_size(terrain_depth - build_depth);
         // the homes crossing this chunk, for their roofs
         TownHome homes[town_homes_max];
@@ -103,11 +99,12 @@ void town_walls_system(iter* it) {
         // int chunk_position_y = chunk_block_position.y;
         byte gate_height = 6; // rand_range(4, 8);
         byte wall_height = 8; // rand_range(4, 8);
+        // its tunk's maps, finer than it if raised: a cell's corner read, as a map its depth is made
         const BiomeMap* biome_map = zox_get(tunk, BiomeMap);
         const HeightMap* height_map = zox_get(tunk, HeightMap);
         const TownMap* town_map = zox_get(tunk, TownMap);
 #ifdef zox_safety_checks
-        if (!town_map->length) {
+        if (!made_TownMap(town_map, zox_getv(tunk, TunkLod))) {
             zox_loge("Invalid [Tunk] [town_map] at [%ix%ix%i]", cposition->value.x, cposition->value.y, cposition->value.z);
             continue;
         }
@@ -130,17 +127,8 @@ void town_walls_system(iter* it) {
         byte3 position;
         for (position.x = 0; position.x < length; position.x++) {
             for (position.z = 0; position.z < length; position.z++) {
-                const int2 map_position = { position.x * map_scale, position.z * map_scale };
-                int index = int2_array_index(map_position, map_size);
-#ifdef zox_safety_checks
-                if (index >= town_map->length) {
-                    zox_loge("Town: Map Index OOB [%i] : [%i].. Pos [%ix%i] Size [%ix%i]", index, town_map->length, map_position.x, map_position.y, map_size.x, map_size.y);
-                    continue;
-                }
-#endif
-                byte biome_id = !zox_disable_biomes ?
-                    biome_map->value[index] :
-                    0;
+                const byte2 column = { position.x, position.z };
+                const byte biome_id = getv_BiomeMap(biome_map, build_depth, column);
                 // NOTE: Checks if outer bounds to determine if on top of world
 #ifdef zox_safety_checks
                 if (biome_id >= realm_biomes->length) {
@@ -164,8 +152,8 @@ void town_walls_system(iter* it) {
                     wood_id = zox_valid(wood) ? zox_getv(wood, BlockIndex) : bricks_id;
                     blocks.roof = wood_id;
                 }
-                byte height = height_map->value[index];
-                byte town_value = town_map->value[index];
+                const byte height = getv_HeightMap(height_map, build_depth, column);
+                const byte town_value = getv_TownMap(town_map, build_depth, column);
                 if (!town_value) {
                     continue;
                 }

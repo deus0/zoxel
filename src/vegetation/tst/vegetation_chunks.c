@@ -58,17 +58,18 @@ static void zox_tst_vc_spawn(ecs* world) {
     HeightMap* heights = zox_getm(tunk, HeightMap);
     BiomeMap* biomes = zox_getm(tunk, BiomeMap);
     VegetationMap* vegetation = zox_getm(tunk, VegetationMap);
-    resize_HeightMap(heights, length * length);
-    resize_BiomeMap(biomes, length * length);
-    resize_VegetationMap(vegetation, length * length);
-    memset(heights->value, 0, heights->length);
-    memset(biomes->value, 0, biomes->length);
-    memset(vegetation->value, zox_vegetation_dirt, vegetation->length);
+    byte height_grid[length * length], biome_grid[length * length], vegetation_grid[length * length];
+    memset(height_grid, 0, sizeof(height_grid));
+    memset(biome_grid, 0, sizeof(biome_grid));
+    memset(vegetation_grid, zox_vegetation_dirt, sizeof(vegetation_grid));
     for (int i = 0; i < zox_tst_vc_columns_count; i++) {
         const int index = int2_array_index((int2) { zox_tst_vc_columns[i].x, zox_tst_vc_columns[i].z }, int2_single(length));
-        heights->value[index] = zox_tst_vc_columns[i].height;
-        vegetation->value[index] = zox_tst_vc_columns[i].vegetation;
+        height_grid[index] = zox_tst_vc_columns[i].height;
+        vegetation_grid[index] = zox_tst_vc_columns[i].vegetation;
     }
+    from_array_HeightMap(heights, depth, height_grid);
+    from_array_BiomeMap(biomes, depth, biome_grid);
+    from_array_VegetationMap(vegetation, depth, vegetation_grid);
     // a region whose one worm opens the last two columns' ground
     const entity region = zox_new();
     CaveSegments mouth = { 0 };

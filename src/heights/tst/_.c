@@ -25,14 +25,15 @@ static inline void zox_tst_lr_maps(ecs* world, byte depth) {
     zox_setv(zox_tst_lr_tunk, TunkLod, depth);
     HeightMap* heights = zox_getm(zox_tst_lr_tunk, HeightMap);
     BiomeMap* biomes = zox_getm(zox_tst_lr_tunk, BiomeMap);
-    resize_HeightMap(heights, length * length);
-    resize_BiomeMap(biomes, length * length);
+    byte grid[length * length], none[length * length];
     for (int z = 0; z < length; z++) for (int x = 0; x < length; x++) {
         const int scale = 1 << (zox_tst_lr_fine_depth - depth);
         const int index = z * length + x;
-        heights->value[index] = zox_tst_lr_height(x * scale, z * scale);
-        biomes->value[index] = 0;
+        grid[index] = zox_tst_lr_height(x * scale, z * scale);
+        none[index] = 0;
     }
+    from_array_HeightMap(heights, depth, grid);
+    from_array_BiomeMap(biomes, depth, none);
     zox_remove(zox_tst_lr_chunk, Generating);    // made again from its landfill
     zox_tst_generate_from(world, zox_tst_lr_chunk, NULL, 0);
 }
@@ -84,7 +85,7 @@ static inline void zox_tst_lr_check_chunk(ecs* world, entity terrain, entity chu
     const byte depth = zox_getv(chunk, NodeDepth);
     const int length = octree_size(depth), shift = full - depth;
     const HeightMap* heights = zox_get(tunk, HeightMap);
-    if (heights->length != length * length) {
+    if (!made_HeightMap(heights, depth)) {
         zox_tst_lr_unmatched++;
         return;
     }
@@ -93,7 +94,7 @@ static inline void zox_tst_lr_check_chunk(ecs* world, entity terrain, entity chu
     const VoxelNode* voxels = zox_get(chunk, VoxelNode);
     zox_tst_lr_checked++;
     for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {
-        const int height = heights->value[z * length + x];
+        const int height = getv_HeightMap(heights, depth, (byte2) { x, z });
         for (int y = 0; y < length; y++) {
             if (origin.y + (y << shift) <= height) {
                 continue;

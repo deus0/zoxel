@@ -40,11 +40,11 @@ void town_texture_system(iter* it) {
         byte lod = zox_getv(tunk, TunkLod);
         byte length = octree_size(lod);
 #ifdef zox_safety_checks
-        if (length * length != town_map->length) {
-            zox_loge("Invalid [Tunk %s] [TownMap] Texture [%s] Size [%i]",
+        if (!made_TownMap(town_map, lod)) {
+            zox_loge("Invalid [Tunk %s] [TownMap] Texture [%s] Lod [%i]",
                 zox_get_name(tunk),
                 zox_get_name(e),
-                town_map->length);
+                lod);
             continue;
         }
 #endif
@@ -56,7 +56,7 @@ void town_texture_system(iter* it) {
         for (byte x = 0; x < length; x++) {
             for (byte y = 0; y < length; y++) {
                 int index = int2_array_index((int2) { x, y }, size->value);
-                byte value = town_map->value[index];
+                byte value = getv_TownMap(town_map, lod, (byte2) { x, y });
                 if (value == zox_town_type_none) {
                     data->value[index] = color_grayscale(32);
                 } else if (value == zox_town_type_zone) {

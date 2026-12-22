@@ -134,10 +134,14 @@ void zox_tst_quadtree_clone_check(ecs* world) {
     zox_tst_check(!root.ptr && !copy.ptr, "collapse didn't close the roots");
 }
 
+#include "packed.c"
+
 void zox_tsts_quadtrees(ecs* world) {
     const double timeout = 30;
     zox_tst_add("quadtree_set_get", zox_tst_quadtrees_ready, zox_tst_quadtree_set_get_check, timeout);
     zox_tst_add("quadtree_arrays", zox_tst_quadtrees_ready, zox_tst_quadtree_arrays_check, timeout);
     zox_tst_add("quadtree_reduce", zox_tst_quadtrees_ready, zox_tst_quadtree_reduce_check, timeout);
     zox_tst_add("quadtree_clone", zox_tst_quadtrees_ready, zox_tst_quadtree_clone_check, timeout);
+    zox_tst_add("packed_quadtree", zox_tst_quadtrees_ready, zox_tst_packed_quadtree_check, timeout);
+    zox_tst_add("packed_quadtree_memory", zox_tst_quadtrees_ready, zox_tst_packed_quadtree_memory_check, timeout);
 }

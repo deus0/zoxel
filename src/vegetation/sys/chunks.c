@@ -66,16 +66,13 @@ void vegetation_chunk3_system(iter* it) {
         cave_segments_in(world, zox_get_link(world, tunk, RegionLink),
             int3_sub(chunk_block_position, (int3) { 0, max_veggie_height, 0 }),
             int3_add(chunk_block_position, int3_single(columns)), &caves);
-        // its tunk's maps, finer than it if raised: a cell's corner read, as a map its size is made
-        const byte tunk_lod = zox_getv(tunk, TunkLod);
-        const byte map_scale = octree_size(tunk_lod - build_depth);
-        const int2 map_size = int2_single(octree_size(tunk_lod));
+        // its tunk's maps, finer than it if raised: a cell's corner read, as a map its depth is made
         byte hmultiplier = powers_of_two[terrain_depth - build_depth];
         const BiomeMap* biome_map = zox_get(tunk, BiomeMap);
         const HeightMap* height_map = zox_get(tunk, HeightMap);
         const VegetationMap* vegetation_map = zox_get(tunk, VegetationMap);
 #ifdef zox_safety_checks
-        if (!vegetation_map->length) {
+        if (!made_VegetationMap(vegetation_map, zox_getv(tunk, TunkLod))) {
             zox_loge("Invalid [Tunk] [vegetation_map] at [%ix%ix%i]", chunk_position->value.x, chunk_position->value.y, chunk_position->value.z);
             continue;
         }
@@ -92,23 +89,14 @@ void vegetation_chunk3_system(iter* it) {
         byte3 position;
         for (position.x = 0; position.x < length; position.x++) {
             for (position.z = 0; position.z < length; position.z++) {
-                const int2 map_position = { position.x * map_scale, position.z * map_scale };
-                int index = int2_array_index(map_position, map_size);
-#ifdef zox_safety_checks
-                if (!zox_disable_biomes && index >= biome_map->length) {
-                    zox_loge("Vegetation: Map Index OOB [%i] : [%i].. Pos [%ix%i] Size [%ix%i]", index, biome_map->length, map_position.x, map_position.y, map_size.x, map_size.y);
-                    continue;
-                }
-#endif
+                const byte2 column = { position.x, position.z };
                 // Ignore fill if too high
-                byte height = height_map->value[index];
+                const byte height = getv_HeightMap(height_map, build_depth, column);
                 if (height + max_veggie_height < chunk_block_position.y) {
                     continue;
                 }
-                byte biome_id = !zox_disable_biomes ?
-                    biome_map->value[index] :
-                    0;
-                byte veggie = vegetation_map->value[index];
+                const byte biome_id = getv_BiomeMap(biome_map, build_depth, column);
+                const byte veggie = getv_VegetationMap(vegetation_map, build_depth, column);
                 if (has_lakes) {
                     const int2 global = { chunk_block_position.x + position.x * hmultiplier, chunk_block_position.z + position.z * hmultiplier };
                     TerrainLake lake;

@@ -35,11 +35,11 @@ void mountain_map_system(iter* it) {
         const byte terrain_length = rt.terrain_length;
         const int2 map_size = rt.map_size;
 #ifdef zox_safety_checks
-        if (!height_map->length) {
+        if (!made_HeightMap(height_map, lod->value)) {
             zox_logw("Invalid [height_map] in mountain_map_system");
             continue;
         }
-        if (!zox_disable_vegetation && !vegetation_map->length) {
+        if (!zox_disable_vegetation && !made_VegetationMap(vegetation_map, lod->value)) {
             zox_logw("Invalid [vegetation_map] in mountain_map_system");
             continue;
         }
@@ -57,12 +57,19 @@ void mountain_map_system(iter* it) {
                 tunk_position->value.y,
                 mountains_length);
         }
+        // drawn over grids of its maps, if one covers it
+        byte heights[rt.length * rt.length], vegetation[rt.length * rt.length], covered = 0;
         for (int j = 0; j < mountains_length; j++) {
             const MountainShape mountain = mountain_shape_of(world, mountains[j]);
             // only the columns the mountain covers in this tunk
             int2 position, from, to;
             if (!region_tunk_box(&rt, mountain.position, int2_single(mountain.radius), &from, &to)) {
                 continue;
+            }
+            if (!covered) {
+                covered = 1;
+                to_array_HeightMap(height_map, lod->value, heights);
+                to_array_VegetationMap(vegetation_map, lod->value, vegetation);
             }
             for (position.x = from.x; position.x <= to.x; position.x++) {
                 for (position.y = from.y; position.y <= to.y; position.y++) {
@@ -72,13 +79,19 @@ void mountain_map_system(iter* it) {
                         continue;
                     }
                     const int index = int2_array_index(position, map_size);
-                    height_map->value[index] = mountain_ground_at(&mountain, global_position, height_map->value[index],
+                    heights[index] = mountain_ground_at(&mountain, global_position, heights[index],
                         render_distance_y * terrain_length - 1);
                     // Clear Vegetation for middle of mountains
                     if (!zox_disable_vegetation && mountain_clears_vegetation(distance, mountain.radius)) {
-                        vegetation_map->value[index] = 0;
+                        vegetation[index] = 0;
                     }
                 }
+            }
+        }
+        if (covered) {
+            from_array_HeightMap(height_map, lod->value, heights);
+            if (!zox_disable_vegetation) {
+                from_array_VegetationMap(vegetation_map, lod->value, vegetation);
             }
         }
         generate_step_end(world, e, zox_id(GenerateMountains), counter);

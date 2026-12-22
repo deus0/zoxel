@@ -1,9 +1,6 @@
-// Counts the biomes used in a tunk's map and links it to the most used (once its map is made, biome_map_system)
-void biome_map_link(ecs* world, entity e, const BiomeMap* biome_map) {
+// Counts the biomes used in a tunk's map (its columns' biomes) and links it to the most used (once it's made, biome_map_system)
+void biome_map_link(ecs* world, entity e, const byte* map, int count) {
     if (zox_disable_biomes) {
-        return;
-    }
-    if (!biome_map->value || !biome_map->length) {
         return;
     }
     entity terrain = zox_get_parent(world, e);
@@ -25,8 +22,8 @@ void biome_map_link(ecs* world, entity e, const BiomeMap* biome_map) {
     //   uint counts[biomes->length];
     uint used_0 = 0;
     uint used_1 = 0;
-    for (int j = 0; j < biome_map->length; j++) {
-        byte bindex = biome_map->value[j];
+    for (int j = 0; j < count; j++) {
+        byte bindex = map[j];
         if (bindex == 0) {
             used_0++;
         } else {

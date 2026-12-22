@@ -129,7 +129,7 @@ void landfill_chunk_system(iter* it) {
         }
         const BiomeMap* biome_map = zox_get(tunk, BiomeMap);
 #ifdef zox_safety_checks
-        if (!zox_disable_biomes && !biome_map->length) {
+        if (!zox_disable_biomes && !made_BiomeMap(biome_map, build_depth)) {
             zox_loge("Invalid [Tunk] [biome_map] at [%ix%ix%i]",
                 chunk_position->value.x,
                 chunk_position->value.y,
@@ -139,7 +139,7 @@ void landfill_chunk_system(iter* it) {
 #endif
         const HeightMap* height_map = zox_get(tunk, HeightMap);
 #ifdef zox_safety_checks
-        if (!height_map->length) {
+        if (!made_HeightMap(height_map, build_depth)) {
             zox_loge("Invalid [Tunk] [height_map] at [%ix%ix%i]",
                 chunk_position->value.x,
                 chunk_position->value.y,
@@ -152,7 +152,6 @@ void landfill_chunk_system(iter* it) {
         short length = octree_size(build_depth);
         // byte hmultiplier = octree_size(shift);
         int3 chunk_block_position = chunk_position_to_block_position(chunk_position->value, terrain_depth);
-        int2 map_size = int2_single(length);
         // NOTE: Shouldnt this use terrain depth?? Tests failed
         byte is_bottom_chunk = chunk_position->value.y == -render_distance_y;
         byte3 position;
@@ -203,29 +202,10 @@ void landfill_chunk_system(iter* it) {
         byte stone_id = 0;
         // write_lock_VoxelNode(voctree);
         for (position.z = 0; position.z < length; position.z++) {
-            int row = position.z * length;
             for (position.x = 0; position.x < length; position.x++) {
-                int map_index = row + position.x;
-                // NOTE: This converts a 2D map to a chunk value by scaling
-                // int2 map_position = (int2) { position.x, position.z };
-                // int map_index = int2_array_index(map_position, map_size);
-#ifdef zox_safety_checks
-                if (!zox_disable_biomes && map_index >= biome_map->length) {
-                    zox_loge("Landfill: Map Index OOB [%i] : [%i].. Pos [%ix%i] Size [%ix%i]",
-                        map_index,
-                        biome_map->length,
-                        position.x,
-                        position.y,
-                        map_size.x,
-                        map_size.y);
-                    continue;
-                }
-#endif
-                byte height = height_map->value[map_index];
-                byte biome_id =
-                    !zox_disable_biomes ?
-                        biome_map->value[map_index] :
-                        0;
+                const byte2 column = { position.x, position.z };
+                const byte height = getv_HeightMap(height_map, build_depth, column);
+                const byte biome_id = getv_BiomeMap(biome_map, build_depth, column);
 #ifdef zox_safety_checks
                 if (biome_id >= realm_biomes->length) {
                     zox_loge("[Landfill] Biome ID OOB [%i] of [%i]",

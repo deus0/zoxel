@@ -118,10 +118,10 @@ static void maps_plan_road(MapsPlan* p, const char* kind, const int3* points, in
             int drawn = -1, map = -1, lod = -1;
             if (zox_valid(tunk) && !zox_has(tunk, Generating)) {
                 lod = zox_getv(tunk, TunkLod);
-                const int cells = octree_size(lod), cell = length / cells;
-                const int index = (at.x - floor_div(at.x, length) * length) / cell + (at.y - floor_div(at.y, length) * length) / cell * cells;
-                drawn = zox_get(tunk, HeightMap)->value[index];
-                map = zox_get(tunk, TownMap)->value[index];
+                const int cell = length / octree_size(lod);
+                const byte2 column = { (at.x - floor_div(at.x, length) * length) / cell, (at.y - floor_div(at.y, length) * length) / cell };
+                drawn = getv_HeightMap(zox_get(tunk, HeightMap), lod, column);
+                map = getv_TownMap(zox_get(tunk, TownMap), lod, column);
             }
             fprintf(p->along, "%i\t%i\t%i\t%i\t%i\t%i\t%i\t%i\t%i\t%i\t", p->road, walked, at.x, at.y, ground, water, deck, drawn, map, lod);
             fprintf(p->along, roof > -p->top ? "%i\t%i\n" : "\t\n", roof, floor);

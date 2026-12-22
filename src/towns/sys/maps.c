@@ -3,7 +3,7 @@
 //  along the segment's slope if it has one (cut or filled, the road level with its way), but in homes' margins and
 //  steps; no trees on them
 static inline void town_map_roads(const RegionTunk* rt, const int3* segments, int segments_count, float half, byte over,
-    byte value, const TownHome* homes, byte homes_count, TownMap* town_map, HeightMap* height_map, VegetationMap* vegetation_map)
+    byte value, const TownHome* homes, byte homes_count, byte* town_map, byte* heights, byte* vegetation)
 {
     const int dd = rt->depth_difference;
     for (int i = 0; i + 1 < segments_count; i += 2) {
@@ -21,20 +21,20 @@ static inline void town_map_roads(const RegionTunk* rt, const int3* segments, in
                     continue;
                 }
                 const int index = int2_array_index(position, rt->map_size);
-                const byte v = town_map->value[index];
+                const byte v = town_map[index];
                 if (v != over && v != value) {
                     continue;
                 }
-                town_map->value[index] = value;
+                town_map[index] = value;
                 byte stepped = 0;
                 for (byte h = 0; h < homes_count && !stepped; h++) {
                     stepped = home_ground_at(&homes[h], g, 0) >= 0;
                 }
                 if (!stepped && a.y >= 0 && b.y >= 0) {
-                    height_map->value[index] = (byte) int_clamp((int) roundf(a.y + (b.y - a.y) * t), 0, 255);
+                    heights[index] = (byte) int_clamp((int) roundf(a.y + (b.y - a.y) * t), 0, 255);
                 }
-                if (!zox_disable_vegetation && vegetation_map->length) {
-                    vegetation_map->value[index] = 0;
+                if (vegetation) {
+                    vegetation[index] = 0;
                 }
             }
         }
@@ -83,15 +83,15 @@ void town_map_system(iter* it) {
         const int2 map_size = rt.map_size;
         const int2 global_position_start = rt.global_start;
 #ifdef zox_safety_checks
-        if (!zox_disable_biomes && !biome_map->length) {
+        if (!zox_disable_biomes && !made_BiomeMap(biome_map, lod->value)) {
             zox_loge("[%s]'s TownMap: [BiomeMap] Invalid", zox_get_name(e));
             continue;
         }
-        if (!height_map->length) {
+        if (!made_HeightMap(height_map, lod->value)) {
             zox_loge("[%s]'s TownMap: [HeightMap] Invalid", zox_get_name(e));
             continue;
         }
-        if (!zox_disable_vegetation && !vegetation_map->length) {
+        if (!zox_disable_vegetation && !made_VegetationMap(vegetation_map, lod->value)) {
             zox_loge("[%s]'s TownMap: [VegetationMap] Invalid", zox_get_name(e));
             continue;
         }
@@ -116,8 +116,12 @@ void town_map_system(iter* it) {
         if (highways.waiting) {
             continue;
         }
-        resize_TownMap(town_map, length * length);
-        memset(town_map->value, 0, length * length);
+        // drawn over grids of its maps, if a town or highway reaches it
+        byte map[length * length], heights[length * length], vegetation[length * length];
+        byte drawn = highways_count > 0;
+        to_array_HeightMap(height_map, lod->value, heights);
+        to_array_VegetationMap(vegetation_map, lod->value, vegetation);
+        memset(map, 0, length * length);
         entity towns[zox_children_capacity];
         uint towns_length = zox_get_children_by_id(
             world,
@@ -161,6 +165,7 @@ void town_map_system(iter* it) {
             if (!region_tunk_box(&rt, town_position, (int2) { town_size.x / 2 + 1, town_size.y / 2 + 1 }, &from, &to)) {
                 continue;
             }
+            drawn = 1;
             for (position.x = from.x; position.x <= to.x; position.x++) {
                 for (position.y = from.y; position.y <= to.y; position.y++) {
                     const int2 g = region_tunk_global(&rt, position);
@@ -175,10 +180,10 @@ void town_map_system(iter* it) {
                         continue;
                     }
                     const int index = int2_array_index(position, map_size);
-                    town_map->value[index] = value;
+                    map[index] = value;
                     // open town ground keeps its grass; roads and buildings overwrite it
                     if (!zox_disable_vegetation) {
-                        vegetation_map->value[index] = zox_vegetation_grass;
+                        vegetation[index] = zox_vegetation_grass;
                     }
                 }
             }
@@ -213,12 +218,12 @@ void town_map_system(iter* it) {
                             continue;
                         }
                         const int index = int2_array_index(position, map_size);
-                        const int ground = home_ground_at(&h, g, height_map->value[index]);
+                        const int ground = home_ground_at(&h, g, heights[index]);
                         if (ground >= 0) {
-                            height_map->value[index] = ground;
+                            heights[index] = ground;
                         }
                         if (inside) {
-                            town_map->value[index] = zox_town_type_home;
+                            map[index] = zox_town_type_home;
                         }
                     }
                 }
@@ -227,13 +232,13 @@ void town_map_system(iter* it) {
             //  (fun/town.c)
             const RoadSegments* roads = zox_get(town, RoadSegments);
             town_map_roads(&rt, roads->value, roads->length, town_road_half + 0.5f, zox_town_type_zone, zox_town_type_road,
-                town_homes, town_homes_count, town_map, height_map, vegetation_map);
+                town_homes, town_homes_count, map, heights, zox_disable_vegetation ? NULL : vegetation);
             const StreetLamps* lamps = zox_get(town, StreetLamps);
             for (int l = 0; l < lamps->length && rt.depth_difference == 1; l++) {
                 const int2 p = int2_sub(lamps->value[l], rt.global_start);
                 if (p.x >= 0 && p.y >= 0 && p.x < rt.length && p.y < rt.length &&
-                    town_map->value[int2_array_index(p, map_size)] == zox_town_type_zone) {
-                    town_map->value[int2_array_index(p, map_size)] = zox_town_type_lamp;
+                    map[int2_array_index(p, map_size)] == zox_town_type_zone) {
+                    map[int2_array_index(p, map_size)] = zox_town_type_lamp;
                 }
             }
         }
@@ -247,7 +252,16 @@ void town_map_system(iter* it) {
                 segments[j] = (int3) { highway_ends[j].x, has_heights ? highway_ground(&th, sea, highway_ends[j]) : -1, highway_ends[j].y };
             }
             town_map_roads(&rt, segments, highways_count, highway_half + 0.5f, zox_town_type_none, zox_town_type_highway,
-                NULL, 0, town_map, height_map, vegetation_map);
+                NULL, 0, map, heights, zox_disable_vegetation ? NULL : vegetation);
+        }
+        if (drawn) {
+            from_array_TownMap(town_map, lod->value, map);
+            from_array_HeightMap(height_map, lod->value, heights);
+            if (!zox_disable_vegetation) {
+                from_array_VegetationMap(vegetation_map, lod->value, vegetation);
+            }
+        } else {
+            fill_TownMap(town_map, lod->value, zox_town_type_none);
         }
         generate_step_end(world, e, zox_id(GenerateTowns), counter);
     }

@@ -24,16 +24,13 @@ static entity zox_tst_town_tunk(ecs* world, entity terrain, entity region, int2 
     BiomeMap* biomes = zox_getm(tunk, BiomeMap);
     TownMap* towns = zox_getm(tunk, TownMap);
     VegetationMap* vegetation = zox_getm(tunk, VegetationMap);
-    resize_HeightMap(heights, length * length);
-    resize_BiomeMap(biomes, length * length);
-    resize_TownMap(towns, length * length);
-    resize_VegetationMap(vegetation, length * length);
-    for (int i = 0; i < length * length; i++) {
-        heights->value[i] = height;
-        biomes->value[i] = 0;
-        towns->value[i] = 0;
-        vegetation->value[i] = 0;
-    }
+    byte grid[length * length];
+    memset(grid, 0, sizeof(grid));
+    from_array_BiomeMap(biomes, depth, grid);
+    from_array_TownMap(towns, depth, grid);
+    from_array_VegetationMap(vegetation, depth, grid);
+    memset(grid, height, sizeof(grid));
+    from_array_HeightMap(heights, depth, grid);
     const entity done[] = { zox_id(GenerateBiomes), zox_id(GenerateHeights), zox_id(GenerateVegetation), zox_id(GenerateMountains) };
     zox_tst_generate_from(world, tunk, done, 4);
     return tunk;
@@ -108,7 +105,7 @@ void zox_tst_town_fixture_maps_check(ecs* world) {
             }
             const TownMap* town_map = zox_get(tunk, TownMap);
             const VegetationMap* vegetation = zox_get(tunk, VegetationMap);
-            if (town_map->length != rt.length * rt.length) {
+            if (!made_TownMap(town_map, zox_getv(tunk, TunkLod))) {
                 continue;
             }
             tunks++;
@@ -147,11 +144,12 @@ void zox_tst_town_fixture_maps_check(ecs* world) {
                         if (g.x < left || g.x > right || g.y < bottom || g.y > top) {
                             continue;
                         }
-                        const int index = int2_array_index(position, rt.map_size);
-                        const byte value = town_map->value[index];
-                        if (value == zox_town_type_zone && vegetation && index < vegetation->length) {
+                        const byte lod = zox_getv(tunk, TunkLod);
+                        const byte2 column = { position.x, position.y };
+                        const byte value = getv_TownMap(town_map, lod, column);
+                        if (value == zox_town_type_zone && vegetation && made_VegetationMap(vegetation, lod)) {
                             grass_zones++;
-                            bare_zones += vegetation->value[index] != zox_vegetation_grass;
+                            bare_zones += getv_VegetationMap(vegetation, lod, column) != zox_vegetation_grass;
                         }
                         const float depth = town_shape_depth(&shape, g);
                         columns++;

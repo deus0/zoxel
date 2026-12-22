@@ -162,7 +162,7 @@ void zox_tst_sea_level_check(ecs* world) {
         }
         const entity tunk = zox_get_link(world, chunk, TunkLink);
         const HeightMap* heights = zox_valid(tunk) ? zox_get(tunk, HeightMap) : NULL;
-        if (!heights || heights->length != length * length) {
+        if (!heights || !made_HeightMap(heights, depth)) {
             continue;
         }
         zox_tst_sea_chunks++;
@@ -172,7 +172,7 @@ void zox_tst_sea_level_check(ecs* world) {
         TerrainHeights th;
         const byte has_th = terrain_heights_begin(world, terrain, &th);
         for (int x = 0; x < length; x++) for (int z = 0; z < length; z++) {
-            const int height = heights->value[z * length + x];
+            const int height = getv_HeightMap(heights, depth, (byte2) { x, z });
             zox_tst_sea_lowest = height < zox_tst_sea_lowest ? height : zox_tst_sea_lowest;
             const int2 column = { at.x * length + x, at.z * length + z };
             const int water_level = has_th ? terrain_water_level_at(&th, column, sea) : sea;

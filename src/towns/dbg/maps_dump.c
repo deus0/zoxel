@@ -23,7 +23,6 @@ entity maps_dump_realm = 0;
 entity maps_dump_terrain = 0;
 double maps_dump_time = 0;
 int maps_dump_frames = 0;
-static const char* maps_dump_names[maps_dump_count] = { "height", "biome", "vegetation", "town", "blocks", "lod", "overview" };
 
 // counts the area's tunks done (and their chunks with --maps-chunks), 1 once they, its regions and towns are
 static inline byte maps_dump_ready(ecs* world, entity terrain, int* done, int* total) {
@@ -77,6 +76,7 @@ static inline color maps_dump_vegetation_color(byte value) {
 
 // the ground's colour: dark low to light high, blue under the sea
 void maps_dump_write(ecs* world, entity terrain) {
+    const char* maps_dump_names[maps_dump_count] = { "height", "biome", "vegetation", "town", "blocks", "lod", "overview" };
     const int length = octree_size(zox_getv(terrain, NodeDepth));
     const int rb = maps_dump_region_blocks(world, terrain);
     const int side = rb * maps_dump_regions;
@@ -105,11 +105,11 @@ void maps_dump_write(ecs* world, entity terrain) {
         const byte lod_v = (byte) int_clamp(30 + lod * 225 / int_max(zox_getv(terrain, NodeDepth), 1), 0, 255);
         for (int my = 0; my < cells; my++)
         for (int mx = 0; mx < cells; mx++) {
-            const int index = mx + my * cells;
-            const int height = index < heights->length ? heights->value[index] : 0;
-            const byte biome = index < biomes->length ? biomes->value[index] : 0;
-            const byte plant = index < vegetation->length ? vegetation->value[index] : 255;
-            const byte town = index < towns->length ? towns->value[index] : 0;
+            const byte2 column = { mx, my };
+            const int height = getv_HeightMap(heights, lod, column);
+            const byte biome = getv_BiomeMap(biomes, lod, column);
+            const byte plant = made_VegetationMap(vegetation, lod) ? getv_VegetationMap(vegetation, lod, column) : 255;
+            const byte town = getv_TownMap(towns, lod, column);
             const color height_color = maps_dump_height_color(height, sea, max_height);
             const color biome_color = maps_dump_biome_color(biome);
             for (int by = 0; by < cell_blocks; by++)

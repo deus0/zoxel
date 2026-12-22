@@ -99,20 +99,21 @@ void zox_tst_town_furniture_check(ecs* world) {
             }
             const TownMap* town_map = zox_get(tunk, TownMap);
             const HeightMap* height_map = zox_get(tunk, HeightMap);
-            if (town_map->length != rt.length * rt.length || height_map->length != town_map->length) {
+            const byte lod = zox_getv(tunk, TunkLod);
+            if (!made_TownMap(town_map, lod) || !made_HeightMap(height_map, lod)) {
                 continue;
             }
             int2 position;
             for (position.x = 0; position.x < rt.length; position.x++) {
                 for (position.y = 0; position.y < rt.length; position.y++) {
-                    const int index = int2_array_index(position, rt.map_size);
-                    const byte value = town_map->value[index];
+                    const byte2 column = { position.x, position.y };
+                    const byte value = getv_TownMap(town_map, lod, column);
                     highway_columns += value == zox_town_type_highway;
                     if (value != zox_town_type_lamp) {
                         continue;
                     }
                     const int2 g = region_tunk_global(&rt, position);
-                    const int3 base = { g.x, height_map->value[index] + 1, g.y };
+                    const int3 base = { g.x, getv_HeightMap(height_map, lod, column) + 1, g.y };
                     const int low = zox_tst_furniture_at(world, terrain, base, (int3) { 0, 1, 0 }, lamp_id, filler_id);
                     const int high = zox_tst_furniture_at(world, terrain, base, (int3) { 0, 2, 0 }, lamp_id, filler_id);
                     if (low < 0 || high < 0) {
@@ -208,7 +209,7 @@ void zox_tst_highways_check(ecs* world) {
             RegionTunk rt;
             if (!zox_has(tunk, TownMap) || !zox_has(tunk, TunkPosition) || zox_has(tunk, Generating) ||
                 !region_tunk_begin(world, tunk, zox_getv(tunk, TunkLod), zox_getv(tunk, TunkPosition), &rt) ||
-                rt.depth_difference != 1 || zox_get(tunk, TownMap)->length != rt.length * rt.length) {
+                rt.depth_difference != 1 || !made_TownMap(zox_get(tunk, TownMap), zox_getv(tunk, TunkLod))) {
                 continue;
             }
             const TownMap* map = zox_get(tunk, TownMap);
@@ -225,7 +226,7 @@ void zox_tst_highways_check(ecs* world) {
                     if (p.x < 0 || p.y < 0 || p.x >= rt.length || p.y >= rt.length) {
                         continue;
                     }
-                    const byte v = map->value[int2_array_index(p, rt.map_size)];
+                    const byte v = getv_TownMap(map, zox_getv(tunk, TunkLod), (byte2) { p.x, p.y });
                     columns += v == zox_town_type_highway;
                     missing += v == zox_town_type_none;
                 }

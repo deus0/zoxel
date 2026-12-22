@@ -26,7 +26,7 @@ void vegetation_map_system(iter* it) {
             continue;
         }
 #ifdef zox_safety_checks
-        if (!zox_disable_biomes && !biome_map->length) {
+        if (!zox_disable_biomes && !made_BiomeMap(biome_map, lod->value)) {
             zox_logw("[vegetation_map] biome_map map wasn't generated in time");
             continue;
         }
@@ -69,15 +69,13 @@ void vegetation_map_system(iter* it) {
         int2 global_position = global_position_start;
         entity biome = 0;
         int2 position = int2_zero;
-        resize_VegetationMap(vegetation_map, length * length);
+        byte map[length * length];
         for (position.x = 0; position.x < length; position.x++, global_position.x += depth_difference) {
             global_position.y = global_position_start.y;
             for (position.y = 0; position.y < length; position.y++, global_position.y += depth_difference) {
                 int index = int2_array_index(position, map_size);
                 // Get Biome Data
-                byte biome_id = !zox_disable_biomes ?
-                    biome_map->value[index] :
-                    0;
+                const byte biome_id = getv_BiomeMap(biome_map, lod->value, (byte2) { position.x, position.y });
 #ifdef zox_safety_checks
                 if (biome_id >= realm_biomes->length) {
                     zox_loge("Biome ID OOB [%i] of [%i]", biome_id, realm_biomes->length);
@@ -100,11 +98,12 @@ void vegetation_map_system(iter* it) {
                     shares[3] = zox_getv(biome, FlowerChance);
                     tree_chance = zox_getv(biome, TreeChance);
                 }
-                vegetation_map->value[index] = is_tree_at(global_position, seed, tree_chance) ?
+                map[index] = is_tree_at(global_position, seed, tree_chance) ?
                     zox_vegetation_trees :
                     get_ground_cover(global_position, terrain_length, seed, shares);
             }
         }
+        from_array_VegetationMap(vegetation_map, lod->value, map);
         generate_step_end(world, e, zox_id(GenerateVegetation), counter);
     }
     zox_sys_on_end();
