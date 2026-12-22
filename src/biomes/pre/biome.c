@@ -12,7 +12,7 @@ entity spawn_prefab_biome(ecs* world) {
     zox_set(e, FlowerChance, { 1 });
     zox_set(e, BiomeHeightFrequency, { 0 });
     // Events
-    zox_set(e, Generate, { zox_dirty_trigger });
+    zox_add(e, Generate);
     return e;
 }
 

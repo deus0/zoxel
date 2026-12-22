@@ -164,7 +164,8 @@ Entities with 20 components:
 
 ## Where things stand (2026-11-21)
 
-- Tags removed by their reader, a system (heavy work, on workers): `GenerateSound`, `ProcessSound`, `CombineVox`
+- Tags removed by their reader, a system (heavy work, on workers): `GenerateSound`, `ProcessSound`, `CombineVox`,
+  core `Generate` (with its kind: `Biome`, `Music`, `NodeGraphLinker`), `GenerateName`
 - Core `Dirty` / `Update`: `TriggerSound` (on sounds), every setting's change (observers on `Dirty`), texts
 - Observers on a non fragmenting tag they remove: `AttachDirty` (camera_attach_event), `WindowSizeDirty`
   (viewport_resize_event), `ListDirty` (scrollbar_handle_event), `InspectorDirty`, the core `Dirty` on a hierarchy list (the editor's
@@ -176,7 +177,7 @@ Entities with 20 components:
   settled, tst navigator_inventory)
 - Non fragmenting with observers also: `InsideBlockDirty` (water splash, block step sounds, a cleanup)
 - Bytes kept (the pending reads and render events are tried as tags since 2026-12-22, todo/refactors.md Priority):
-  - machines: `PlayerStateDirty`, `GameStateDirty`, `Generate`, `GenerateCharacter`, `PickedUp`
+  - machines: `PlayerStateDirty`, `GameStateDirty`, `GenerateCharacter`, `PickedUp`
   - action timers: `ActivateBegin`, `WarmupState`, `Activate`, `CooldownState`, `TriggerActionA/B/E`,
     `ActiveActionDirty`
   - pending reads: `NpcSpawnZoneDirty`, `LightOctreeDirty` (the streamers' two are tags since 2026-12-22). They must remain

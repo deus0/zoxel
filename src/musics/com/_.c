@@ -3,7 +3,6 @@ zoxc_double(NoteStart);     // seconds from its music's start
 zox_tag(Music);
 zox_tag(Looping);
 zoxc_uint(MusicNote);        // the next note to play
-zoxc_byte(GenerateMusic);
 zoxc_byte(MusicEnabled);
 zoxc_double(MusicLength);    // seconds, then it loops (0: when its last note ends)
 zoxc_double(MusicTime);      // the playhead, seconds from its start
@@ -33,7 +32,6 @@ void zox_components_musics(ecs* world) {
     zoxd_tag(Looping);
     // Music
     zoxd_uint(MusicNote);
-    zoxd_byte(GenerateMusic);
     zoxd_byte(MusicEnabled);
     zoxd_double(MusicTime);
     zoxd_double(MusicSpeed);

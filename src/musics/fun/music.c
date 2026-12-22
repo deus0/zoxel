@@ -86,7 +86,7 @@ void play_menu_music(ecs* world, entity game) {
     const entity music = zox_get_link(world, game, MenuMusicLink);
     if (zox_valid(music) && zox_has(music, MenuTheme) && !zox_getv(music, MusicEnabled)) {
         zox_setv(music, Seed, menu_theme_seed());
-        zox_setv(music, GenerateMusic, 1);
+        zox_add(music, Generate);
     }
     crossfade_music(world, game, music);
 }

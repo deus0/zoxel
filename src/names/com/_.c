@@ -1,7 +1,7 @@
 zox_tag(Name);
-zoxc_byte(GenerateName);
+zox_tag(GenerateName);      // its name to make from its seed: a town makes its homes apart (GenerateTown)
 
 void zox_components_names(ecs* world) {
     zoxd_tag(Name);
-    zoxd_byte(GenerateName);
+    zoxd_tag_event(GenerateName);
 }

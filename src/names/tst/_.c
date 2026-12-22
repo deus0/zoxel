@@ -66,12 +66,12 @@ static byte zox_tst_names_system_ready(ecs* world) {
     if (!zox_tst_names_named) {
         zox_tst_names_named = zox_new();
         zox_set(zox_tst_names_named, Seed, { 4242 });
-        zox_set(zox_tst_names_named, GenerateName, { 1 });
+        zox_add(zox_tst_names_named, GenerateName);
         zox_set(zox_tst_names_named, ZoxName, { "" });
         return 0;
     }
     zox_tst_waiting = "generate_name_system to name the entity";
-    return !zox_getv(zox_tst_names_named, GenerateName);
+    return !zox_has(zox_tst_names_named, GenerateName);
 }
 
 static void zox_tst_names_system_check(ecs* world) {

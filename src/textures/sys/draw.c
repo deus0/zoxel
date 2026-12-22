@@ -161,44 +161,34 @@ static byte texture_stack_over() {
     return stack_budget_over(texture_stack_budget, &frame, &began);
 }
 
-// textures generated (core Generate, seen active once) drawn by their graphs' stacks as they are, uploaded; past the
-//  frame's budget queued (NodeGraphQueued, Generating) and drawn in the next frames'
+// textures to generate (core Generate) drawn by their graphs' stacks, uploaded; past the frame's budget they keep it,
+//  drawn in the next frames'
+//  - it runs before every system that changes a texture (zoxp_begin): one added again in the merge that removes it
+//    stays, else its newest colours are never drawn (a restyle by a timed event, tst texture_stack_budget)
 void texture_stack_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(Generate);
     zox_sys_in(TextureSize);
     zox_sys_out(TextureData);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(Generate, generate);
         zox_sys_i(TextureSize, size);
         zox_sys_o(TextureData, data);
-        const byte queued = zox_has(e, NodeGraphQueued);
-        if (!queued && generate->value != zox_dirty_active) {
-            continue;
-        }
         const entity graph = zox_get_link(world, e, NodeGraphLink);
         if (!zox_valid(graph) || !zox_has(graph, NodeGraphStacked)) {
             continue;
         }
-        if (!zox_has(graph, GraphStack) || texture_stack_over()) {
-            if (!zox_has(graph, GraphStack)) {
-                zox_add(graph, GraphStack);     // a loaded graph's (not saved)
-            }
-            if (!queued) {
-                zox_add(e, NodeGraphQueued);
-                zox_add(e, Generating);
-            }
+        if (!zox_has(graph, GraphStack)) {
+            zox_add(graph, GraphStack);     // a loaded graph's (not saved)
+            continue;
+        }
+        if (texture_stack_over()) {
             continue;
         }
         texture_stack_run(world, e, graph, data, size->value);
+        zox_remove(e, Generate);
         zox_add(e, TextureDirty);
-        if (queued) {
-            zox_remove(e, NodeGraphQueued);
-            zox_remove(e, Generating);
-        }
     }
     zox_sys_on_end();
 } zoxd_system(texture_stack_system);

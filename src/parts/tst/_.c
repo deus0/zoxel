@@ -35,7 +35,7 @@ byte zox_tst_part_done(ecs* world, entity item) {
     if (!zox_valid(model) || zox_has(model, Generating) || !zox_valid(texture) || !zox_has(texture, TextureData)) {
         return 0;
     }
-    return zox_get(texture, TextureData)->length && !zox_has(texture, Generating);
+    return zox_get(texture, TextureData)->length && !texture_generating(world, texture);
 }
 
 // the realm's body part items (prefabs, spawned at once in its items stage): what characters' body items copy

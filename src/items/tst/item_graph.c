@@ -35,7 +35,7 @@ static byte zox_tst_item_graph_ready(ecs* world) {
     for (int i = 0; i < 2; i++) {
         const entity item = zox_tst_item_graph_items[i];
         if (!zox_valid(item) || zox_has(zox_get_link(world, item, ModelLink), Generating) ||
-            zox_has(zox_get_link(world, item, TextureLink), Generating)) {
+            texture_generating(world, zox_get_link(world, item, TextureLink))) {
             return 0;
         }
     }

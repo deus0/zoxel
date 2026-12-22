@@ -33,16 +33,9 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 		- 3. `RenderDepthDirty`: done, gone the same way (done.md 2026-12-22)
 		- 4. `LightOctreeDirty`, `NpcSpawnZoneDirty`: next, read settled too (engine/states.md, pending reads)
 	- PlayerStateDirty, ActiveActionDirty, GenerateCharacter: state machines read by value, left as they are
-- The shared `Generate` state (a `zoxc_state` byte, deprecated: doc/engine/depreciated.md "Byte states") off its
-  ~55 files: biomes, textures, characters, parts, quests, npcs, nodes, maps..: `Generate` itself becomes a generic
-  tag (2026-12-21), used where it applies (the systems' queries also match the entity's kind, i.e. Biome),
-  a `GenerateX` tag only where one entity has several generators done apart (the texture Draw tags); core
-  `Generating` while busy. The byte generators too (GenerateMusic, GenerateName), and
-  GenerateCharacter, a state. Until this refactor the byte generators become their own GenerateX tags (GenerateChunk,
-  GenerateRegion and GenerateTunk are work tags since 2026-12-22), folded into the generic tag here. `Generate` now: 43 uses in 31
-  files, 5 systems read it (biome colours and blocks, the node linker, texture draw, the game's biome blocks), the rest
-  set it
-  Regions start on core `Generating` (2026-12-22, as `Generate` is still a byte): they move to the `Generate` tag here.
+- Left of the shared `Generate` byte, a generic tag since 2026-12-22 (done.md): `GenerateCharacter`, a state read by
+  value, and `GenerateTown`, a byte with two steps (homes, then roads: a tag a step). Regions, tunks, chunks and realms
+  start on core `Generating`, their steps' observers and counter on it: move the start to `Generate`, or leave it
 
 ### Small (a few hours)
 

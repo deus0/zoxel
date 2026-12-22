@@ -187,7 +187,7 @@ static void dbg_block_views_spawn_views(ecs* world, int kind) {
 
 // a label's panel (its frame texture, a graph's, tst graph) made, its process done, and on the gpu
 static byte dbg_block_views_panel_drawn(ecs* world, entity label) {
-    return zox_get(label, TextureData)->length && zox_getv(label, Generate) == 0 && !zox_has(label, TextureDirty) &&
+    return zox_get(label, TextureData)->length && !zox_has(label, Generate) && !zox_has(label, TextureDirty) &&
         !zox_valid(zox_get_link(world, label, NodeProcessLink)) &&
         zox_getv(label, TextureGPULink);
 }

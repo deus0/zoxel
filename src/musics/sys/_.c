@@ -8,9 +8,9 @@ void zox_systems_music(ecs* world) {
         zoxp_spawn,
         [in] core.Seed,
         [in] sounds.InstrumentType,
-        [out] musics.GenerateMusic,
         [out] musics.MusicSpeed,
-        [none] musics.Music
+        [none] musics.Music,
+        [none] core.Generate
     );
     zox_system_1(
         music_play_system,

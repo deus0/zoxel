@@ -138,10 +138,10 @@ void zox_systems_zoxel(ecs *world) {
     zox_system_1(
         biome_blocks_system,
         zoxp_spawn,
-        [in] core.Generate,
         [in] core.Seed,
         [out] biomes.BiomeSkyColor,
-        [none] biomes.Biome
+        [none] biomes.Biome,
+        [none] core.Generate
     );
     zox_system_1(
         realm_shapes_spawn_system,

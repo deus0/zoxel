@@ -13,7 +13,7 @@ system (gam/zoxel/sys/_.c:22-140); zixel's an OnSet observer (gam/zixel/eve/real
   blocks.GenerateBlocks, skills.GenerateSkills, consumables.GenerateConsumables, items.GenerateBlockItems,
   parts.GenerateBodies, GenerateGear and GeneratePartGear (the chicken head), characters.GenerateCharacters,
   quests.GenerateQuests, dialogues.GenerateDialogues. The waits are section 1's, in gam/zoxel/sys/_.c's queries.
-- Biomes: spawned once, the tag kept till each one's `Generate` is 0. A realm generated again keeps its biomes.
+- Biomes: spawned once, the tag kept till each one's `Generate` is gone. A realm generated again keeps its biomes.
 - Core ends a `Generating` nothing counted (src/_/fun/generate.c), i.e. a game with no steps.
 - 6 frames to a done realm, was 32 (tst realm_generate, realm_restart, generate_uncounted).
 The sections below are the plan it was built from.

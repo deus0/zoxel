@@ -26,7 +26,7 @@ entity spawn_map_npc_marker(ecs* world, entity body, entity npc) {
     zox_add(e, NodeGraphLinker);
     zox_link(world, e, NodeGraphLink, monster ? texture_graph_plus : texture_graph_fill);
     zox_setv(e, OutlineThickness, 0.5f * ui_scale);
-    zox_setv(e, Generate, zox_dirty_trigger);
+    zox_add(e, Generate);
     zox_set_link(world, e, CharacterLink, npc);
     zox_link(world, npc, MapMarkerLinks, e);
     return e;

@@ -69,7 +69,7 @@ One review found these in a day's work; each makes a second way of doing somethi
 - **Check a value's type both ways.** An override from a texture of another type than its graph variable, or a pin
   read as the wrong type, silently drew the wrong colour; `node_input_typed` and the override check log an error.
 - **A process waits on its entity: delete one, delete the other.** A texture deleted mid run left its process waiting
-  on an `End` that never came (`node_graph_linker_removed_event`). One run per entity at a time (`NodeGraphRerun`),
+  on an `End` that never came (`node_graph_linker_removed_event`). One run per entity at a time (another `Generate` waits),
   as `End` doesn't say whose work it was.
 - **Don't parent a process to what it draws.** UI code walking an element's children found it (a glyph without its
   index); a link (`NodeProcessLink`) is enough.
@@ -77,6 +77,9 @@ One review found these in a day's work; each makes a second way of doing somethi
   a frame's corner and thickness are pixels per texture, so they're node pins wired to process variables.
 - **Compare before deleting.** Capture the old generator's output (refs, same seeds and parameters) before removing
   it; the comparison found the plus bars' rounding and the icon circle's odd radius quirk.
+- **A tag its reader removes: the reader before its writers.** The removal is deferred. A writer earlier in the same
+  merge set a texture's colours and added `Generate`, already on it, then the draw's removal took it off: the old
+  colours stayed. The draw runs in zoxp_begin, before the systems that recolour (tst texture_stack_budget, 2026-12-22).
 - **Work is a tag per system, not a shared byte.** Writing `Generate`/`GenerateTexture` bytes as `[out]` fields
   (to save a merge from the commands) widened queries: every system walks every entity with the byte and checks its
   value, more query time, more code, and an inherited byte got written through its prefab. Keep the codebase's one way:

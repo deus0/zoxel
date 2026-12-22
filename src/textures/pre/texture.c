@@ -12,7 +12,7 @@ entity texture_graph_graybox;   // a block's texture in graybox mode (texture_mo
 void set_texture_graph(ecs* world, entity e, entity graph) {
     zox_add(e, NodeGraphLinker);
     zox_link(world, e, NodeGraphLink, graph);
-    zox_setv(e, Generate, zox_dirty_trigger);
+    zox_add(e, Generate);
 }
 
 entity spawn_prefab_texture(ecs *world, int2 size) {

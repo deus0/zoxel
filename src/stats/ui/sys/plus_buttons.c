@@ -131,7 +131,7 @@ void stat_plus_button_system(iter* it) {
             zox_link(world, plus, NodeGraphLink, texture_graph_plus);
             zox_setv(plus, OutlineThickness, plus_thickness);
             zox_setv(plus, Layer, frame_layer + 3);
-            zox_setv(plus, Generate, zox_dirty_trigger);
+            zox_add(plus, Generate);
             if (dbg_log) {
                 zox_log("+ Stat Plus Button [%s]", zox_getn(stat));
             }

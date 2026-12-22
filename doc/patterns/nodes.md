@@ -53,7 +53,7 @@ or reuses a local value. Store the returned entity before invoking a setter macr
 3. For asynchronous work, `process_work_start` ties the job to its waiting process. The worker's `End`
    lets the [completion observer](../../src/nodes/eve/_.c) advance the node.
 4. For a generated target, follow [NodeGraphLinker](../../src/nodes/sys/linker.c). Its `NodeProcessLink`
-   tracks one run. `NodeGraphRerun` remembers another request while busy. Removing the linker deletes the
+   tracks one run. Another `Generate` waits on the target while busy. Removing the linker deletes the
    waiting process. Parenting it to the target would mix it with ordinary children.
 
 Run `bash bsh/tst.sh node_variables_run --module nodes`. Check process isolation and cleanup, and compare

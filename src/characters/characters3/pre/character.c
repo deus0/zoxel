@@ -24,7 +24,7 @@ entity spawn_prefab_character3(ecs *world) {
     zox_setv(e, Seed, 0);
     // name
     zox_setv(e, ZoxName, 0);
-    // zox_setv(e, GenerateName, 1);
+    // zox_add(e, GenerateName);
     // its voxel terrain parts are added by game code (prefab_characters3_add_voxels)
     zox_setv(e, Position3DBounds, float6_zero);
     // Vox Mesh

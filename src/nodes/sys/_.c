@@ -25,8 +25,8 @@ void zox_systems_nodes(ecs* world) {
     zox_system_1(
         node_graph_linker_system,
         zoxp_spawn,    // it spawns: the main thread, with the other spawns
-        [in] core.Generate,
         [none] nodes.NodeGraphLinker,
+        [none] core.Generate,
     );
     zox_system(
         process_start_system,

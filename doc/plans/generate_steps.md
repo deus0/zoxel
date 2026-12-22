@@ -21,8 +21,8 @@ Proposal (2026-12-21), for review before code. GenerateRegion first (the pilot),
 Done: `GenerateRegion` and its step values are gone (done.md). tst region_generate checks it as data.
 
 - **The generic tag is core `Generating`** (non fragmenting): the terrain's stream adds it to a region it spawns
-  (terrains/voxel/sys/stream.c), last. Core `Generate` is still a `zoxc_state` byte read by value in ~30 files
-  (textures, nodes, biomes, maps): making it a tag is a core change of its own, not made. `Generating` already means
+  (terrains/voxel/sys/stream.c), last. Core `Generate` was still a `zoxc_state` byte read by value in ~30 files
+  (textures, nodes, biomes, maps), a tag since 2026-12-22 (done.md). `Generating` already means
   busy, so one tag is both the start (its OnAdd) and the busy state readers check.
 - **Observers start the work**: mountains, towns, dungeons and npcs each `zox_on_add(.., [out] regions.GenerateCounter,
   [none] regions.Region, [none] core.Generating)`, calling `generate_steps_begin(it, zox_id(GenerateX))`: its work tag

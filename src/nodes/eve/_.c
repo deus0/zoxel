@@ -23,7 +23,7 @@ void process_work_start(ecs* world, entity process, entity e) {
     zox_link(world, e, ProcessLink, process);
 }
 
-// a NodeGraphLinker's process exits: its entity free to run its graph again, at once if a Generate came meanwhile
+// a NodeGraphLinker's process exits: its entity free to run its graph again (a Generate that came meanwhile)
 void node_graph_exit_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -35,10 +35,6 @@ void node_graph_exit_event(iter* it) {
         }
         zox_unlink(world, linker, NodeProcessLink, e);
         zox_remove(linker, Generating);
-        if (zox_has(linker, NodeGraphRerun)) {
-            zox_remove(linker, NodeGraphRerun);
-            zox_setv(linker, Generate, zox_dirty_trigger);
-        }
     }
 }
 

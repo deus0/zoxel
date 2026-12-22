@@ -36,7 +36,8 @@ zoxc_byte(SpawnChance);
 zoxc_byte(Count);           // how many, generic (i.e. a sprinkle node's dots)
 zoxc_byte(Busy);
 zoxc_byte(Ready);
-zoxc_state(Generate);
+zox_tag(Generate);          // to be made: the system of its kind (Biome, NodeGraphLinker) makes it and removes this, added
+                            //  again before then it is made once, as it is by then; Generating while it takes frames
 zoxc_byte(GenerateCounter);  // modules' work left on an entity while it's Generating (fun/generate.c)
 zoxc_double(DiedTime);
 // identitys
@@ -131,7 +132,7 @@ void zox_components_core(ecs* world) {
     zoxd_float(Rate);
     zoxd_byte(Busy);
     zoxd_byte(Ready);
-    zoxd_state(Generate);
+    zoxd_tag_event(Generate);
     zoxd_byte(GenerateCounter);
     zoxd_nf_link(SystemLink);
     zoxd_double(DiedTime);

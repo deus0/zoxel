@@ -13,9 +13,9 @@ void zox_systems_textures(ecs *world) {
         [in] inputs.MouseLock,
         [none] inputs.Mouse,
     );
-    // texture graphs' runs, each all its nodes at once (sys/draw.c)
-    zox_system_1(texture_stack_system, zoxp_spawn, [in] core.Generate, [in] rendering.TextureSize,
-        [out] textures.TextureData, [none] nodes.NodeGraphLinker);
+    // texture graphs' runs, each all its nodes at once (sys/draw.c): before zoxp_spawn, whose systems recolour textures
+    zox_system_1(texture_stack_system, zoxp_begin, [in] rendering.TextureSize,
+        [out] textures.TextureData, [none] nodes.NodeGraphLinker, [none] core.Generate);
     zox_system(
         tilemap_generation_system,
         zoxp_update,

@@ -9,7 +9,6 @@ byte zox_tst_texture_snapshots_ready(ecs* world) {
     if (!zox_tst_tsnap_frames++) {
         zox_tst_tsnap_preview = spawn_texture_preview(world, texture_graph_frame, 0, 0);
         zox_tst_tsnap_plain = spawn_texture(world, prefab_texture, int2_single(texture_preview_size));
-        zox_set(zox_tst_tsnap_plain, Generate, { 0 });
         set_texture_graph(world, zox_tst_tsnap_plain, texture_graph_frame);
         return 0;
     }

@@ -3,7 +3,7 @@
     zox_prefab_name("elementbar3D_front");
     zox_add(e, NodeGraphLinker);
     zox_link(world, e, NodeGraphLink, texture_graph_fill);
-    zox_set(e, Generate, { zox_dirty_trigger });
+    zox_add(e, Generate);
     zox_set(e, FillColor, { front_bar3D_color });
     zox_set(e, LayoutSize, { int2_one });
     zox_set(e, TextureSize, { int2_one });

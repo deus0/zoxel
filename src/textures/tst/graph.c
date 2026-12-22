@@ -15,9 +15,8 @@ static char* zox_tst_tg_graph_before;
 
 static entity zox_tst_tg_spawn(ecs* world, entity prefab, int i) {
     const entity e = spawn_texture(world, prefab, zox_tst_tg_sizes[i]);
-    zox_set(e, Generate, { 0 });
     zox_setv(e, FillColor, zox_tst_tg_colors[i]);
-    zox_setv(e, Generate, zox_dirty_trigger);
+    zox_add(e, Generate);
     return e;
 }
 
@@ -39,7 +38,7 @@ byte zox_tst_texture_graph_fill_ready(ecs* world) {
         const entity e = zox_tst_tg_textures[1];
         zox_tst_tg_colors[1] = (color) { 200, 100, 0, 255 };
         zox_setv(e, FillColor, zox_tst_tg_colors[1]);
-        zox_setv(e, Generate, zox_dirty_trigger);
+        zox_add(e, Generate);
     }
     zox_tst_waiting = "the textures' graphs to end";
     for (int i = 0; i < 3; i++) {
@@ -58,7 +57,7 @@ void zox_tst_texture_graph_fill_check(ecs* world) {
     for (int i = 0; i < 3; i++) {
         const entity e = zox_tst_tg_textures[i];
         zox_tst_check(zox_has(e, TextureDirty), "texture [%i] never reached its output node", i);
-        zox_tst_check(!zox_has(e, NodeGraphQueued), "texture [%i] still queued", i);
+        zox_tst_check(!zox_has(e, Generate), "texture [%i] still queued", i);
         const TextureData* data = zox_get(e, TextureData);
         const int2 size = zox_tst_tg_sizes[i];
         zox_tst_check(data->length == size.x * size.y, "texture [%i] has [%i] pixels, not [%i]", i, data->length,

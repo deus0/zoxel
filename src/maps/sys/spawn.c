@@ -153,7 +153,7 @@ void map_initialize_system(iter* it) {
             zox_setv(e3, Rotation2, 0);
             zox_setv(e3, LocalRotation2, 0);
             zox_setv(e3, BonusLayer, 1);
-            zox_setv(e3, Generate, zox_dirty_trigger);
+            zox_add(e3, Generate);
             zox_setv(e3, OutlineThickness, arrow_thickness);
             zox_link(world, e3, PlayerLink, player);
         }
@@ -174,7 +174,7 @@ void map_initialize_system(iter* it) {
             zox_setv(marker, Rotation2, 0);
             zox_setv(marker, LocalRotation2, 0);
             zox_setv(marker, BonusLayer, 1);
-            zox_setv(marker, Generate, zox_dirty_trigger);
+            zox_add(marker, Generate);
             zox_setv(marker, OutlineThickness, arrow_thickness);
             zox_link(world, marker, PlayerLink, zox_players[j]);
         }

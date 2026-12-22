@@ -100,7 +100,7 @@ byte zox_tst_music_crossfade_ready(ecs* world) {
                 return 0;
             }
             zox_tst_check(zox_getv(menu_music, Seed) != zox_tst_music_seed, "the menu theme came back with its old seed");
-            zox_tst_check(!zox_getv(menu_music, GenerateMusic) && zox_get_children_count(world, menu_music) > 0,
+            zox_tst_check(!zox_has(menu_music, Generate) && zox_get_children_count(world, menu_music) > 0,
                 "the menu theme wasn't composed again");
             return 1;
         }

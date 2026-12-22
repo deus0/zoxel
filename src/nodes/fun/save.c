@@ -51,7 +51,7 @@ static byte nodegraph_transient_id(entity id) {
     return id == zox_id(GraphStack) || id == zox_id(Generating) || id == zox_id(Dirty) ||
         id == zox_id(Begin) || id == zox_id(End) || id == zox_id(Exit) || id == zox_id(NodeStart) ||
         id == zox_id(NodeBegin) || id == zox_id(NodeEnd) || id == zox_id(NodeExit) || id == zox_id(ProcessStart) ||
-        id == zox_id(NodeGraphQueued) || id == zox_id(NodeGraphRerun) || id == zox_id(StackSnapshots) ||
+        id == zox_id(Generate) || id == zox_id(StackSnapshots) ||
         id == zox_id(CurrentNodeLink) || id == zox_id(NextNodeLink) || id == zox_id(ProcessLink) ||
         id == zox_id(NodeProcessLink) || id == zox_id(SnapshotOfLink) || id == zox_id(NodePreviewOriginalLink);
 }

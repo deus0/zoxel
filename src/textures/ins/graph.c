@@ -268,7 +268,6 @@ entity spawn_texture_preview(ecs* world, entity graph, entity holder, lint seed)
     zox_setv(e, Seed, seed);
     zox_add(e, TextureGraphPreview);
     zox_add(e, StackSnapshots);
-    zox_set(e, Generate, { 0 });
     set_texture_graph(world, e, graph);
     if (holder) {
         zox_set_parent_non_fragment(world, e, holder);

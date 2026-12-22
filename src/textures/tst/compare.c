@@ -43,7 +43,7 @@ byte zox_tst_texture_graphs_ready(ecs* world) {
     zox_tst_waiting = "the textures' graphs to end";
     for (int i = 0; i < zox_tst_tex_cases; i++) {
         const entity e = zox_tst_tex_textures[i];
-        if (!zox_has(e, TextureDirty) || zox_valid(zox_get_link(world, e, NodeProcessLink)) || zox_getv(e, Generate)) {
+        if (!zox_has(e, TextureDirty) || zox_valid(zox_get_link(world, e, NodeProcessLink)) || zox_has(e, Generate)) {
             return 0;
         }
     }

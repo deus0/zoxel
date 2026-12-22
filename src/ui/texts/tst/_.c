@@ -122,7 +122,7 @@ byte zox_tst_text_order_ready(ecs* world) {
     }
     zox_tst_waiting = "the text animation steps to finish";
     zox_tst_text_frames++;
-    // settled, its glyphs drawn (a frame or two after they're made: their stacks run as Generate's active)
+    // settled, its glyphs drawn (a frame or two after they're made)
     if (zox_tst_text_frames < zox_tst_text_settle_frames ||
         (!zox_tst_text_drawn(world, zox_tst_text) && zox_tst_text_frames < 60)) {
         return 0;

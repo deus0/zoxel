@@ -1,6 +1,6 @@
 // tst: stress_texture_graphs, 200 frames regenerated every frame for 40 frames (a new colour each time), every 4th
 //  deleted mid storm, then left to settle
-//  - each drawn by its graph's stack, queued (NodeGraphQueued) till the frame has time: the last colour drawn last
+//  - each drawn by its graph's stack, queued (Generate) till the frame has time: the last colour drawn last
 //  - after: none Generating, every left one its last colour at its centre (a 33 high frame's gradient is 1 there)
 //  - no processes made for them (NodeProcessLink)
 //  - run: bash bsh/tst.sh stress_texture_graphs
@@ -45,7 +45,7 @@ byte zox_tst_stress_texture_graphs_ready(ecs* world) {
                 continue;
             }
             zox_setv(e, FillColor, zox_tst_stg_color(i, frame));
-            zox_setv(e, Generate, zox_dirty_trigger);
+            zox_add(e, Generate);
         }
         return 0;
     }
