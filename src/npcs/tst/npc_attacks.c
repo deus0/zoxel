@@ -387,7 +387,12 @@ void zox_tst_npc_leash_check(ecs* world) {
 
 // tst: npc_flee_hurt, a fighter hurt badly flees its attacker (ai/sys/behaviour_system.c, npc_flee_health)
 //  - an npc 3 away, its health a fifth, hit by the player: it flees (not attacks) and gets further away
+//  - a fixed world seed (666, unless zox_tst_seed is given), the way town_view does it: the same realm every run
 //  - run: bash bsh/tst.sh npc_flee_hurt
+void zox_tst_npc_flee_hurt_setup() {
+    zox_tst_level_setup();
+    setenv("zox_tst_seed", "666", 0);    // one given is kept
+}
 entity zox_tst_flee_npc = 0;
 double zox_tst_flee_time = 0;
 double zox_tst_flee_elapsed = 0;
@@ -399,6 +404,8 @@ static inline float zox_tst_flee_distance(ecs* world, entity npc) {
 }
 
 byte zox_tst_npc_flee_hurt_ready(ecs* world) {
+    zox_delta_time_override = 1.0 / 60.0;
+    zox_delta_time_override_count = 2;
     if (!zox_tst_player_spawn_ready(world)) {
         return 0;
     }
@@ -701,7 +708,7 @@ void zox_tsts_npc_attacks(ecs* world) {
     zox_tst_add("npc_leash", zox_tst_npc_leash_ready, zox_tst_npc_leash_check, 120);
     zox_tst_set_setup("npc_leash", zox_tst_level_setup, 0);
     zox_tst_add("npc_flee_hurt", zox_tst_npc_flee_hurt_ready, zox_tst_npc_flee_hurt_check, 120);
-    zox_tst_set_setup("npc_flee_hurt", zox_tst_level_setup, 0);
+    zox_tst_set_setup("npc_flee_hurt", zox_tst_npc_flee_hurt_setup, 0);
     zox_tst_add("npc_skill_switch", zox_tst_npc_skill_switch_ready, zox_tst_npc_skill_switch_check, 120);
     zox_tst_set_setup("npc_skill_switch", zox_tst_level_setup, 0);
     zox_tst_add("shoot_burn", zox_tst_shoot_burn_ready, zox_tst_shoot_burn_check, 120);

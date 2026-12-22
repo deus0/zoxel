@@ -19,9 +19,6 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
 - npc_attacks (2026-12-22, seed 666): the npc picks Shoot, then 40 seconds pass with the player's health unchanged and it stalls.
   Another run of that seed passed when a late shot landed, so its shots mostly miss
 - stream_seams_world (2026-12-22, debug build): ends at its 480s limit, still loading land
-- npc_flee_hurt (CI 2026-12-16, once): the hurt npc went 3 to 5 away, not running; the player hadn't settled in 3s
-  and it went on. Passes 3 of 3 locally. Read 2026-12-22: likely the land it runs over (a new world each run) and its
-  uneven steps. To fix: the step fixed as npc_attacks does, the world seeded
 - xr_navigator (CI xr simulator, 2026-12-16, once): the taskbar never opened ([0] of [0] uis), every check after it
   failed. Passes 3 of 3 locally
 - particle_glow (CI 2026-12-17, once): 'the particles weren't drawn: [4] and [68] lit pixels'. Passes 4 of 4
@@ -95,9 +92,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   fixture's loaded tunks. Next: the fixture's terrain reach, or the frame placed within it
 
 ## Play test findings
-- sky_clouds failed once in CI (2026-12-18, run 50320927083: no cloud looking up, 0.03% of the band), passed locally
-  Read 2026-12-22: its picture is asked for once a cloud has drifted, with no wait for the clouds to be drawn (cloud_field
-  waits for the camera's passes). To fix: wait the same way
 - doorway_turned failed in CI (2026-12-18, run 50310456383, its module and shard runs both: stuck at x 7.9 before
   the wall at 8) but passed 4 of 4 locally: flaky under CI's load
   Read 2026-12-22: turned 35 degrees it's 1.13 across, over the doorway's 1, so it only passes if the wall's contacts turn

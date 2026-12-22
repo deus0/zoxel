@@ -9,7 +9,6 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 |---|---|---|
 | summon-build | [summon.md](../plans/summon.md) goal 1 | queued, resumes |
 | test-windows-g1 to g4 | current.md 3, item 5: render tests' windows | queued |
-| flee-fixed-step, sky-clouds-drawn | bugs.md flaky tests, their fixes | queued |
 | lint-relinks, lint-unrun-tests, ci-packages | current.md 1: CI green | queued |
 | streamer-margin | next.md Streaming: a margin at chunk edges | queued |
 | xr-one-window-fix | current.md: one game window open at a time | queued |

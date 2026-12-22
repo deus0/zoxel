@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [tests] off bugs.md, two that failed at times: npc_flee_hurt runs on fixed steps and a given seed, sky_clouds waits for its clouds drawn
 - 2026-12-23 [blocks] signs: on a stick on the ground or hung on a block's side, reworded with the alternative trigger, and one by each town house's door with its name ([signs.md](../features/signs.md), tst sign_place, sign_words, sign_use, home_signs)
 - 2026-12-23 [ui] forgetting a realm asks first: Forget opens a menu with Keep and Forget (tst realm_forget)
 - 2026-12-23 [lint] lint_style: a new raw `ecs_` call outside src/_ or a new global outside tests fails, what is there today allowed by a count a file (bsh/lint/style.txt)

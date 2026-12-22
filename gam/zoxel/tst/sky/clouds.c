@@ -4,6 +4,7 @@
 //  - the player lifted, its body hidden and looking up, a screenshot (tst/sky_clouds.bmp) to look at, it logs
 //    how much of a band above the middle is cloud (clearly brighter than its sky)
 //  - run: bash bsh/tst.sh sky_clouds, add --1080p to see it at the game's size (no hud: tst.sh adds --nohud)
+static uint zox_tst_clouds_passes;
 byte zox_tst_sky_clouds_ready(ecs* world) {
     if (!zox_tst_clouds_stage) {
         if (!zox_tst_player_spawn_ready(world)) {
@@ -38,8 +39,18 @@ byte zox_tst_sky_clouds_ready(ecs* world) {
         if (float3_distance(zox_getv(zox_tst_cloud, Position3D), zox_tst_cloud_start) <= 1) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sky_clouds.bmp"));
+        zox_tst_clouds_passes = zox_tst_camera_render_passes;
         zox_tst_clouds_stage = 2;
+        return 0;
+    }
+    if (zox_tst_clouds_stage == 2) {
+        // the camera has to draw the clouds before the screenshot of them
+        zox_tst_waiting = "the clouds drawn";
+        if (zox_tst_camera_render_passes < zox_tst_clouds_passes + 3) {
+            return 0;
+        }
+        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sky_clouds.bmp"));
+        zox_tst_clouds_stage = 3;
         return 0;
     }
     return !zox_screenshot_request[0];
