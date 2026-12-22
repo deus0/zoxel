@@ -14,6 +14,8 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 
 ### Flaky broken tests
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
+- lod_swap (local, busy machine 2026-12-22, once): it flies for a fixed time, 38 frames saw no lod swap so nothing was
+  tested; no holes or dark swaps. Passes 3 of 3 after. To fix: fly until enough swaps are seen, not for a time
 - npc_flee_hurt (CI 2026-12-16, once): the hurt npc went 3 to 5 away, not running; the player hadn't settled in 3s
   and it went on. Passes 3 of 3 locally
 - xr_navigator (CI xr simulator, 2026-12-16, once): the taskbar never opened ([0] of [0] uis), every check after it
