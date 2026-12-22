@@ -85,7 +85,34 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       2026-12-21): the restore took ~8.6s to frames restored (4394 buffers, 170 textures, 173 programs) and left
       1224 meshes drawing where 679 drew before: hidden or far meshes restored too
 
+## 0.6 Started and left open (looked back over 2026-12-23)
+In work ones are in [doing.md](doing.md): regions on the stream queue, one spawn path, inputs, meshing3.
+1. [ ] [terrains] far regions unload, a margin past the window: today they stay once spawned ([world.md](world.md) Regions).
+      A region holding changes stays
+2. [ ] [terrains] continents, 32 x 32 regions each (a setting), one more level on the stream queue
+      ([world_simulation.md](../plans/world_simulation.md) Levels), after 1
+3. [ ] [saves] a saved chunk holds the realm's time it was left at, so a load knows how long to fast forward. Only edited
+      chunks save today: the rest need a stamp as they unload
+4. [ ] [regions] a region's height and biome maps beside its climate's, and the climate list made once a terrain
+5. [ ] [biomes] worlds look alike: seeds 2, 3, 5 and 9 have the same biome shapes shifted (`bash bsh/tool.sh maps --seeds
+      1-12`). Drawn again with the noise fix, then the cause if they still do
+6. [ ] [heights] the jungle's heights make a regular diagonal grid of small dips
+7. [ ] [towns] roads in pieces: seed 666 leaves out 43% of its links, 343 pieces, the largest joining 8% of its towns. Waits
+      on whether roads grow by history ([highways.md](../plans/highways.md)); by region is parked on branch highways
+8. [ ] [sounds] [sounds.md](../plans/sounds.md) steps left: the length made ahead from recent frame times, noise vibrato and
+      breath while playing (5), old and new instruments compared by pitch and loudness (6), voices (7). The main menu's
+      theme still generates by the old functions
+9. [ ] [xr] leave a game to the menu, start another: the camera's offset was read after it was removed (fixed with the
+      spawn path), never tried on the headset or by a test
+10. [ ] [tests] clothes fails by world, a shirt never drawn: seed 3193637593 (3's item 1 has another seed)
+11. [ ] [tools] the maps tool's step costs by lod: a span only times a whole system. `--chunks` over 3 x 3 regions passed its
+      600s once, on a busy machine: see if it does on a quiet one
+12. [ ] [tools] disk: and/ holds 7 GB of Android builds, which are old. obj/ clears its own now (2026-12-23, 18 to 5 GB)
+13. [ ] [git] old branches: which hold work master hasn't (settings-reset and the squashed ones look landed), then dropped
+
 ## 1. CI green
+1. [ ] [tests] the last run (2026-12-22) failed dungeon_chunk_states, tilemap, bone_rebuild and web music_timing, and took
+      1h50m for the usual 14 minutes: in work
 
 ## 2. XR wrap up
 2. [ ] [xr] blank icons: every icon draws in the simulator (tst xr_icons, GL and Vulkan), the Quest checked at the

@@ -482,6 +482,9 @@ build_engine() {
     # the build's own scripts in the key too: a change to how objects are made starts a fresh cache, never a mix
     key=$({ printf '%s\n' "${compiler}" "${shared_flags}" "${libs}"; cat bsh/devops/objects.sh bsh/devops/header.c bsh/devops/headers.sh bsh/devops/module_deps.sh; } | sha256sum)
     local cache="obj/${key%% *}"
+    # used now, then the ones no build used for days go (bsh/devops/clear_cache.sh)
+    mkdir -p "$cache" && touch "$cache/used"
+    bash bsh/devops/clear_cache.sh
     local target="$cache/${target_name}"
     if [[ -n $module_name ]]; then
         mkdir -p "$target"

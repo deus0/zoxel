@@ -33,6 +33,8 @@ module's own files stay as they are. `main.c` and a module build's universe incl
 modules its units include the headers of (their `.d` files). Module objects are shared by every target with the same
 flags (`obj/<key>/`); a target's own unit and link sit in `obj/<key>/<target>/`, and so does a module that reads
 `zox_module_universe` or `zox_game`.
+Each build marks its cache as used and clears the ones none used for 3 days (`bash bsh/devops/clear_cache.sh --list` shows
+which would go).
 
 What a module shares has to be public: a `static` function or variable another module uses isn't `static`, and a
 `static inline` function using the module's `static` state stays private to it.

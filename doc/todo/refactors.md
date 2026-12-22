@@ -339,9 +339,9 @@ it, an Update variant tag the update systems read as a [none] term)
 
 ### Old trial worktrees (2026-12-21)
 
-- Audit, then keep or drop: ../zoxel-depth (branch xr-grip-turn), ../zoxel-ghost (xr-ghost-hands), ../zoxel_pool
-  (trial-mesh-pools), and the named branches without worktrees (links2, trial-gpu-occlusion, swatch2, nodes2): what
-  each holds that master doesn't (git cherry master <branch>), anything worth a plan, then removed (disk space)
+- Their folders are gone (2026-12-23), the branches kept. Audit, then keep or drop: xr-grip-turn, xr-ghost-hands,
+  trial-mesh-pools, links2, trial-gpu-occlusion, swatch2, nodes2: what
+  each holds that master doesn't (git cherry master <branch>), anything worth a plan, then removed
 
 ### Terrain and Chunks
 
