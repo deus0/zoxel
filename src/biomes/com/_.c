@@ -11,6 +11,10 @@ zoxc_float(TreeChance);     // chance a tree cell (zox_tree_cell) has a tree
 zoxc_float(FlowerChance);   // flowers on top
 zoxc_float(BiomeHeightFrequency);
 zoxc_color_rgb(BiomeSkyColor);
+// a region's climate (fun/blend.c, 0 to 255), a value every 16 blocks in full, coarser by its SimulationLod (sys/climate_maps.c)
+zoxc_packed_quadtree(TemperatureMap);
+zoxc_packed_quadtree(HumidityMap);
+zox_tag(GenerateClimate);       // a region's climate maps to make, its lod set
 
 void zox_components_biomes(ecs *world) {
     zoxd_tag(Biome);
@@ -25,4 +29,7 @@ void zox_components_biomes(ecs *world) {
     zoxd_float(FlowerChance);
     zoxd_float(BiomeHeightFrequency);
     zoxd_color_rgb(BiomeSkyColor);
+    zoxd_quadtree(TemperatureMap);
+    zoxd_quadtree(HumidityMap);
+    zoxd_tag(GenerateClimate);
 }

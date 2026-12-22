@@ -155,9 +155,6 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
 - a new player never gets the spare hat and shirt: character_player_equips_system skips a valid empty slot (2026-12-23,
   read). Fixing it changes what a new player starts with
 - a quest handed in with the action bar and inventory full loses its reward (doc/engine/gameplay.md, 2026-12-23, read)
-- [terrain] the land repeats: biomes the same every 4800 blocks along x (seed 666, the far regions map, found 2026-12-22). hash in
-  src/maths/noise/noise.c mixes x in last and dot_product takes its low 3 bits, so 8 cells of x and 32 of y are all it
-  has; its octaves share one seed. To fix: a mixing hash (position_seed2), which changes every world, so it waits on a yes
 - [realms] a realm generated again (the editor, tests) makes its stats and instruments a second time beside the old ones (skills and items not checked),
   its sun and biomes don't: clear or keep them the same way (tst realm_restart, 2026-12-22). Only a test
   does it: the game and the editor delete a realm and make a new one, so it can wait

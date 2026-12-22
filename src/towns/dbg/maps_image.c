@@ -39,6 +39,13 @@ static inline color maps_dump_height_color(int height, int sea, int max_height) 
     return height < sea ? (color) { v / 4, v / 3, (byte) int_min(v + 60, 255), 255 } : (color) { v, v, v, 255 };
 }
 
+// a climate map's value, 0 to 255: cold blue to hot red, or dry sand to wet blue
+static inline color maps_dump_climate_color(byte value, byte humidity) {
+    const color low = humidity ? (color) { 214, 184, 120, 255 } : (color) { 60, 90, 200, 255 };
+    const color high = humidity ? (color) { 30, 80, 170, 255 } : (color) { 210, 60, 40, 255 };
+    return color_mix(high, low, value / 255.0f);
+}
+
 static inline color maps_dump_biome_color(byte biome) {
     return color_rgb_to_color(hsv_to_color_rgb((float3) { (biome * 67) % 360, 55, 75 }));
 }

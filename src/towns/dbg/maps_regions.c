@@ -3,6 +3,7 @@
 //  - loaded by region_far alone (terrains/voxel/sys/region_stream.c), then drawn a pixel every maps_regions_scale
 //    blocks, the land worked out at each: what tunks at full detail would have there
 //  - regions_height, regions_biome, regions_lod (each region's SimulationLod, white in full, darker coarser),
+//    regions_temperature and regions_humidity (what each region holds, coarser by its lod),
 //    regions_plan (towns violet, mountains white, dungeons pink, roads orange, over the heights; caves, nodes and the
 //    roads left out are only in the tables)
 //  - regions.tsv: a row a region, what was placed in it
@@ -17,13 +18,15 @@ static inline byte maps_regions_ready(ecs* world, entity terrain, int* done, int
     for (int x = -maps_regions; x <= maps_regions; x++) {
         const entity region = int2_hashmap_get(regions->value, (int2) { x, y });
         (*total)++;
-        *done += zox_valid(region) && maps_dump_region_done(world, region);
+        *done += zox_valid(region) && maps_dump_region_done(world, region) && !zox_has(region, GenerateClimate);
     }
     return *done == *total && !zox_has(terrain, UpdateRegionLods);
 }
 
 // a region's land, its mountains on it, and its lod
-static void maps_regions_land(MapsPlan* p, entity region, int2 at, const BiomeClimates* climates, byte* biomes, byte* lods) {
+static void maps_regions_land(MapsPlan* p, entity region, int2 at, const BiomeClimates* climates, byte* biomes, byte* lods,
+    byte* temperatures, byte* humidities)
+{
     ecs* world = p->world;
     const int blocks = maps_dump_region_blocks(world, p->terrain), length = octree_size(zox_getv(p->terrain, NodeDepth));
     const lint seed = zox_getv(p->terrain, Seed);
@@ -39,6 +42,10 @@ static void maps_regions_land(MapsPlan* p, entity region, int2 at, const BiomeCl
     }
     const byte lod = zox_getv(region, SimulationLod);
     const byte shade = lod == region_lod_none ? 0 : (byte) (255 >> int_min(lod, 7));
+    const byte depth = region_climate_lod_depth(lod);
+    const int cell = blocks / octree_size(depth);
+    const TemperatureMap* temperature = zox_get(region, TemperatureMap);
+    const HumidityMap* humidity = zox_get(region, HumidityMap);
     for (int z = 0; z < blocks; z += p->scale)
     for (int x = 0; x < blocks; x += p->scale) {
         const int2 block = { at.x * blocks + x, at.y * blocks + z };
@@ -49,6 +56,9 @@ static void maps_regions_land(MapsPlan* p, entity region, int2 at, const BiomeCl
         }
         maps_dump_set(p->image, p->side, px, py, maps_dump_height_color(ground, p->sea, p->top));
         maps_dump_set(biomes, p->side, px, py, maps_dump_biome_color(get_biome_index(block, length, seed, climates)));
+        const byte2 at_cell = { x / cell, z / cell };
+        maps_dump_set(temperatures, p->side, px, py, maps_dump_climate_color(getv_TemperatureMap(temperature, depth, at_cell), 0));
+        maps_dump_set(humidities, p->side, px, py, maps_dump_climate_color(getv_HumidityMap(humidity, depth, at_cell), 1));
         // its border darker, so equal lods still show their regions
         const byte s = x && z ? shade : shade / 2;
         maps_dump_set(lods, p->side, px, py, (color) { s, s, s, 255 });
@@ -83,6 +93,8 @@ void maps_regions_write(ecs* world, entity terrain) {
     byte* heights = calloc(size, 1);
     byte* biomes = calloc(size, 1);
     byte* lods = calloc(size, 1);
+    byte* temperatures = calloc(size, 1);
+    byte* humidities = calloc(size, 1);
     MapsPlan p = { .world = world, .terrain = terrain, .image = heights, .side = side, .low = int2_single(-blocks * maps_regions),
         .scale = maps_regions_scale, .sea = terrain_sea_height * render_distance_y,
         .top = render_distance_y * octree_size(zox_getv(terrain, NodeDepth)) - 1 };
@@ -108,7 +120,7 @@ void maps_regions_write(ecs* world, entity terrain) {
                     continue;
                 }
                 if (pass == 0) {
-                    maps_regions_land(&p, region, at, &climates, biomes, lods);
+                    maps_regions_land(&p, region, at, &climates, biomes, lods, temperatures, humidities);
                     maps_regions_row(&p, region, at, table);
                 } else if (pass == 1) {
                     maps_plan_zones(&p, region, at, zones, caves);
@@ -120,6 +132,8 @@ void maps_regions_write(ecs* world, entity terrain) {
                 maps_dump_save("regions_height", heights, side);
                 maps_dump_save("regions_biome", biomes, side);
                 maps_dump_save("regions_lod", lods, side);
+                maps_dump_save("regions_temperature", temperatures, side);
+                maps_dump_save("regions_humidity", humidities, side);
             }
         }
         maps_dump_save("regions_plan", heights, side);
@@ -133,6 +147,8 @@ void maps_regions_write(ecs* world, entity terrain) {
     free(heights);
     free(biomes);
     free(lods);
+    free(temperatures);
+    free(humidities);
     zox_log("[maps] [%i x %i] regions, [%i] blocks a side, [%i] roads, seed [%li], in [%s]", maps_regions * 2 + 1,
         maps_regions * 2 + 1, blocks * (maps_regions * 2 + 1), p.road, (long) maps_dump_seed, maps_dump_out);
 }
