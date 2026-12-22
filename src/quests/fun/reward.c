@@ -4,21 +4,18 @@
 //  - the find quest (FindQuest): talking to anyone inside a town finishes and hands it in (quests_found_town)
 
 // gives a character count of a realm item, the actionbar first
-static inline void give_item(ecs* world, entity character, entity item, byte count) {
-    if (!add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Actionbar)), character, item, count)) {
+static byte give_item(ecs* world, entity character, entity item, byte count) {
+    return add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Actionbar)), character, item, count) ||
         add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Inventory)), character, item, count);
-    }
 }
 
 // gives a character its quest's reward (its realm quest's, a user quest is an instance of it)
-void give_quest_reward(ecs* world, entity character, entity user_quest) {
-    const entity quest = zox_get_prefab(world, user_quest);
-    const entity item = zox_valid(quest) ? zox_get_link(world, quest, QuestRewardLink) : 0;
-    const byte count = zox_valid(quest) && zox_has(quest, QuestRewardCount) ? zox_getv(quest, QuestRewardCount) : 0;
-    if (!zox_valid(item) || !count) {
+static void give_quest_reward(ecs* world, entity character, entity quest) {
+    const entity item = zox_get_link(world, quest, QuestRewardLink);
+    const byte count = zox_has(quest, QuestRewardCount) ? zox_getv(quest, QuestRewardCount) : 0;
+    if (!zox_valid(item) || !count || !give_item(world, character, item, count)) {
         return;
     }
-    give_item(world, character, item, count);
     // the player's log says so
     char text[96], name[64];
     name_text(zox_has(item, ZoxName) ? zox_getv(item, ZoxName) : "?", name, sizeof(name));
@@ -27,44 +24,59 @@ void give_quest_reward(ecs* world, entity character, entity user_quest) {
 }
 
 // a character's quest pays its xp and coins (its realm quest's), its log says so
-void give_quest_pay(ecs* world, entity character, entity user_quest) {
-    const entity quest = zox_get_prefab(world, user_quest);
-    const float xp = zox_valid(quest) && zox_has(quest, ExperienceValue) ? zox_getv(quest, ExperienceValue) : 0;
-    const byte coins = zox_valid(quest) && zox_has(quest, QuestCoins) ? zox_getv(quest, QuestCoins) : 0;
+static void give_quest_pay(ecs* world, entity character, entity quest) {
+    const float xp = zox_has(quest, ExperienceValue) ? zox_getv(quest, ExperienceValue) : 0;
+    const byte coins = zox_has(quest, QuestCoins) ? zox_getv(quest, QuestCoins) : 0;
     const entity soul = zox_get_child_by_id(world, character, zox_id(StatSoul));
-    if (xp > 0 && zox_valid(soul)) {
+    const byte paid_xp = xp > 0 && zox_valid(soul);
+    if (paid_xp) {
         zox_getm(soul, ExperienceValue)->value += xp;
         zox_add(soul, Dirty);
         zox_add(soul, DataDirty);
     }
-    const entity coin = zox_valid(quest) ? zox_get_link(world, quest, QuestCoinLink) : 0;
-    if (coins && zox_valid(coin)) {
-        give_item(world, character, coin, coins);
-    }
-    if (xp > 0 || coins) {
+    const entity coin = zox_get_link(world, quest, QuestCoinLink);
+    const byte paid_coins = coins && zox_valid(coin) && give_item(world, character, coin, coins);
+    if (paid_xp || paid_coins) {
         char text[64];
-        snprintf(text, sizeof(text), "Reward: %i xp, %i coins", (int) xp, coins);
+        snprintf(text, sizeof(text), "Reward: %i xp, %i coins", paid_xp ? (int) xp : 0, paid_coins ? coins : 0);
         game_log(world, zox_get_link(world, character, PlayerLink), text);
     }
 }
 
 // the player's log: a quest done (handed in)
-void log_quest_done(ecs* world, entity character, entity user_quest) {
+static void log_quest_done(ecs* world, entity character, entity user_quest) {
     char text[96], name[64];
     name_text(zox_has(user_quest, ZoxName) ? zox_getv(user_quest, ZoxName) : "?", name, sizeof(name));
     snprintf(text, sizeof(text), "Quest done: %s", name);
     game_log(world, zox_get_link(world, character, PlayerLink), text);
 }
 
-// a character hands in its quest: its collect quest's items taken, rewarded, its log says so
-void hand_in_quest(ecs* world, entity character, entity user_quest) {
+byte request_quest_handin(ecs* world, entity character, entity user_quest) {
+    if (!zox_valid(user_quest) || zox_get_parent(world, user_quest) != character ||
+        zox_has(user_quest, QuestHandedin) || zox_has(user_quest, QuestHandinRequested)) {
+        return 0;
+    }
+    zox_add(user_quest, QuestHandinRequested);
+    return 1;
+}
+
+// Execute once per quest in the writable phase so later grants see slots used by earlier ones.
+static void hand_in_quest(ecs* world, entity user_quest) {
+    const entity character = zox_get_parent(world, user_quest);
+    if (!zox_valid(character) || zox_has(user_quest, QuestHandedin)) {
+        return;
+    }
     zox_add(user_quest, QuestHandedin);
     if (zox_has(user_quest, CollectQuest)) {
         take_user_items(world, character, get_quest_item(world, user_quest), zox_getv(user_quest, QuestTarget));
     }
     log_quest_done(world, character, user_quest);
-    give_quest_reward(world, character, user_quest);
-    give_quest_pay(world, character, user_quest);
+    const entity quest = zox_get_prefab(world, user_quest);
+    if (zox_valid(quest)) {
+        give_quest_reward(world, character, quest);
+        give_quest_pay(world, character, quest);
+    }
+    spawn_jingle(world, jingle_quest_handed_in);
 }
 
 // a villager (humanoid, not a critter or slime) standing inside a town's walls
@@ -87,17 +99,15 @@ void quests_found_town(ecs* world, entity character, entity npc) {
     if (!zox_valid(character) || !is_villager_in_town(world, npc)) {
         return;
     }
-    iter it = zox_children(world, character);
-    while (zox_children_next(it)) {
-        for (int i = 0; i < it.count; i++) {
-            const entity user_quest = it.entities[i];
-            if (!zox_has(user_quest, Quest) || !zox_has(user_quest, FindQuest) || zox_has(user_quest, QuestHandedin)) {
-                continue;
-            }
-            zox_add(user_quest, QuestDone);
-            zox_add(user_quest, Dirty);
-            hand_in_quest(world, character, user_quest);
-            spawn_jingle(world, jingle_quest_handed_in);
+    entity_array_d* quests = zox_children_collect(world, character, zox_id(FindQuest));
+    for (size_t i = 0; i < quests->size; i++) {
+        const entity user_quest = quests->data[i];
+        if (!zox_has(user_quest, Quest) || zox_has(user_quest, QuestHandedin)) {
+            continue;
         }
+        zox_add(user_quest, QuestDone);
+        zox_add(user_quest, Dirty);
+        request_quest_handin(world, character, user_quest);
     }
+    dispose_entity_array_d(quests);
 }

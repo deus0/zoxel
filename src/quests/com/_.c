@@ -5,6 +5,7 @@ zox_tag(QuestGiving);
 zox_tag(QuestGiver);
 zox_tag(QuestDone);
 zox_tag(QuestHandedin);
+zox_tag(QuestHandinRequested); // a user quest to hand in (sys/handin.c)
 zox_tag(QuestGiven);
 zox_tag(SlayQuest);
 zox_tag(CollectQuest);       // hold QuestTarget of its realm quest's item (ItemLink), taken as it's handed in
@@ -22,6 +23,7 @@ zoxc_byte(QuestRewardCount);  // how many of its QuestRewardLink item it gives, 
 zoxc_byte(QuestCoins);        // how many of its QuestCoinLink coin it pays, handed in (its xp: stats' ExperienceValue)
 // Links
 zox_tag(QuestLink);
+zox_tag(StartingQuestLink);   // a realm -> the quest its players start with (not one quest givers offer)
 zox_tag(QuestRewardLink);     // a realm quest -> the item it rewards (give_quest_reward)
 zox_tag(QuestCoinLink);       // a realm quest -> the coin item it pays (its own: a quest's reward and its money)
 
@@ -49,8 +51,10 @@ void zox_components_quests(ecs* world) {
     // Propreties
     zoxd_tag(QuestDone);
     zoxd_tag(QuestHandedin);
+    zoxd_tag(QuestHandinRequested);
     // Links
     zoxd_nf_link(QuestLink);
+    zoxd_nf_link(StartingQuestLink);
     zoxd_nf_link(QuestRewardLink);
     zoxd_nf_link(QuestCoinLink);
     // a character's progress, saved in its journal (saves)

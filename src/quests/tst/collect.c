@@ -130,9 +130,19 @@ static byte zox_tst_quest_collect_ready(ecs* world) {
             break;
         case 7:
             zox_tst_collect_counts(world, 5);
-            hand_in_quest(world, character, zox_tst_collect_user_quest);
+            {
+                zox_defer_begin();
+                request_quest_handin(world, character, zox_tst_collect_user_quest);
+                request_quest_handin(world, character, zox_tst_collect_user_quest);
+                zox_defer_end();
+            }
             break;
         default:
+            if (!zox_has(zox_tst_collect_user_quest, QuestHandedin)) {
+                return 0;
+            }
+            zox_tst_check(!request_quest_handin(world, character, zox_tst_collect_user_quest),
+                "an already handed-in quest accepted a second hand-in");
             return 1;
     }
     step++;

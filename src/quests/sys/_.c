@@ -2,8 +2,11 @@
 #include "dialogue.c"
 #include "marker.c"
 #include "map_marker.c"
+#include "handin.c"
 
 void zox_systems_quests(ecs* world) {
+    zox_system_immediate(quest_handin_system, zoxp_writable, 0);
+    zox_disable(zox_id(quest_handin_system));
     zox_system_1(
         character_player_quests_system,
         zoxp_spawn,

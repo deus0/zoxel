@@ -48,9 +48,10 @@ void zox_event_give_quest(iter* it) {
             set_quest_marker(world, marker, user_quest);
         } else if (zox_has(node, NodeHandinQuest)) {
             entity user_quest = get_user_quest(world, quest_taker, quest);
-            hand_in_quest(world, quest_taker, user_quest);
+            if (!request_quest_handin(world, quest_taker, user_quest)) {
+                continue;
+            }
             particles_color = (color) { 255, 220, 0, 88 };
-            spawn_jingle(world, jingle_quest_handed_in);
             if (zox_valid(marker)) {
                 zox_setv(marker, DestroyInTime, 3);
             }

@@ -13,6 +13,7 @@ void quest_saved_event(iter* it) {
 }
 
 void zox_events_quests(ecs* world) {
+    zox_on_add(quest_handin_requested_event, [none] quests.QuestHandinRequested);
     zox_on_add(quest_saved_event, [none] quests.QuestValue, [none] slots.DataDirty);
     // when a node begins (Begin is added each time a process moves to a node, Update only when it wasn't
     //  already there, so a process dirtied again missed its quest nodes: has quest said "You did well...")
