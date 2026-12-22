@@ -140,3 +140,13 @@ What the instruments would keep, a note a frequency (a steady one's period, a wh
 
 - The base sounds are 15.6mb, so keeping every note would triple the memory.
 - Saved: about 0.09ms a song's note, after its first play. Shaping is twice that and would stay.
+
+## Mixing 64 playing sounds (2026-12-22)
+
+`bash bsh/tst.sh mixer_costs`, `--release` for release. Before, all of it was in SDL's callback, on its own thread: a
+block of 1024 samples (23ms of sound).
+
+| | Debug | Release |
+|---|---|---|
+| a block, ms | 0.23 | 0.07 |
+| the slowest of 100, ms | 0.49 | 0.22 |

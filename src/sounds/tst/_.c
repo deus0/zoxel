@@ -438,6 +438,7 @@ void zox_tst_jingles_check(ecs* world) {
 #include "graph.c"
 #include "file_processing.c"
 #include "voice_lifecycle.c"
+#include "mixer_costs.c"
 #ifdef zox_sdl
 #include "wav_decode.c"
 #endif
@@ -455,6 +456,7 @@ void zox_tsts_sounds() {
     zox_tsts_sound_trigger();
     zox_tsts_instrument_notes();
     zox_tsts_sound_graphs();
+    zox_tsts_mixer_costs();
     zox_tst_add("sound_file_processing", zox_tst_sound_file_ready, zox_tst_sound_file_processing_check, 30);
     zox_tst_set_setup("sound_file_processing", NULL, 1);
     zox_tst_add("sound_voice_lifecycle", zox_tst_sound_mixer_ready, zox_tst_sound_voice_lifecycle_check, 30);
