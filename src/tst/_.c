@@ -17,6 +17,7 @@
 #include "town_guards.c"
 #include "build_views.c"
 #include "realm_generate.c"
+#include "realm_biomes.c"
 
 // tst: boot_menu, zoxel boots into its start menu (eve/, on zox_game_boot), once, and no other menu
 //  - the game went boot, then none (the menu)
@@ -139,6 +140,8 @@ void zox_tsts_zoxel(ecs* world) {
     zox_tsts_zoxel_xr(world);
     zox_tsts_zoxel_blocks(world);
     zox_tsts_realm_generate(world);
+    zox_tst_add("realm_biomes", zox_tst_realm_biomes_ready, zox_tst_realm_biomes_check, 60);
+    zox_tst_set_app("realm_biomes");
     zox_tst_add("boot_menu", zox_tst_boot_menu_ready, zox_tst_boot_menu_check, 60);
     zox_tst_set_setup("boot_menu", NULL, 1);
     zox_tst_add("start_scene", zox_tst_boot_menu_ready, zox_tst_start_scene_check, 60);

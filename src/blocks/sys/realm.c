@@ -1,4 +1,4 @@
-// a realm's own blocks (biome.c, each biome's), a file each (blocks/ins); in this order, a new one last: a block's
+// a realm's blocks, a file each (blocks/ins), its natural ones in families (families.c); in this order, a new one last: a block's
 //  index is its place (saves remap a moved one, chunks3/io/sys/block_table.c)
 void blocks_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
@@ -12,6 +12,9 @@ void blocks_realm_spawn_system(iter* it) {
         zox_sys_o(GenerateCounter, counter);
         zox_sys_i(Seed, seed);
         generate_step_end(world, e, zox_id(GenerateBlocks), counter);
+        if (zox_get(e, BlockLinks)->length) {
+            continue;   // generated again: it keeps its blocks, twice as many wouldn't fit a BlockIndex
+        }
         // each block's seed its own, from the realm's and its role (seed_of, doc/engine/seeds.md): one added or
         //  moved changes no other's
         const lint s = seed->value;
@@ -47,6 +50,7 @@ void blocks_realm_spawn_system(iter* it) {
         spawn_zoxel_block_beehive(world, e, s);
         spawn_zoxel_block_cauldron(world, e, s);
         spawn_zoxel_block_weapon_rack(world, e, s);
+        spawn_zoxel_block_families(world, e, s);
         zox_add(e, BlocksDirty);
         if (dbg_log) {
             zox_log("Realm [%s] Spawning [Blocks]", zox_get_name(e));

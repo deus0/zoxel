@@ -1,4 +1,4 @@
-// mossy stone, a biome's (not in terrain generation yet): stone, moss (the realm's grass, SecondaryColor) creeping
+// mossy stone, a realm's (not in terrain generation yet): stone, moss (the realm's grass, SecondaryColor) creeping
 //  over its faces in patches
 entity block_graph_mossy_stone = 0;
 
@@ -20,17 +20,17 @@ entity spawn_block_graph_mossy_stone(ecs* world) {
     return spawn_model_graph(world, 0, "block mossy stone", first);
 }
 
-entity spawn_zoxel_block_mossy_stone(ecs* world, entity biome, entity realm, lint biome_seed) {
-    const lint seed = seed_of(biome_seed, "mossy stone", 0);
-    const color fill = biome_stone_color(world, realm, biome_seed);
+entity spawn_zoxel_block_mossy_stone(ecs* world, entity realm, lint set_seed) {
+    const lint seed = seed_of(set_seed, "mossy stone", 0);
+    const color fill = block_stone_color(world, realm, set_seed);
     const color moss = vary_color(realm_color(world, realm, (theme_pick) theme_pick_grass), seed, 0.3f);
-    const entity model = spawn_model_soil(world, "mossy stone", biome, seed, fill, 0, block_graph_mossy_stone);
+    const entity model = spawn_model_soil(world, "mossy stone", realm, seed, fill, 0, block_graph_mossy_stone);
     zox_setv(model, VRegions, 80);
     zox_setv(model, VoxColorRange, 0.15f);
     zox_setv(model, SecondaryColor, moss);
-    const entity e = spawn_realm_block_solid(world, prefab_block_baked, biome, seed, "mossy stone", fill, model, 0);
+    const entity e = spawn_realm_block_solid(world, prefab_block_baked, realm, seed, "mossy stone", fill, model, 0);
     zox_setv(e, BlockCrumble, 15);
-    link_hit_sound(world, e, biome, &hit_sound_stone);
+    link_hit_sound(world, e, realm, &hit_sound_stone);
     zox_setv(e, BlockHealth, ((float2) { 8, 12 }));
     return e;
 }

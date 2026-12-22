@@ -62,6 +62,11 @@ static inline color realm_color(ecs* world, entity realm, const theme_pick pick)
     return find_color(world, realm, *pick.harmony, *pick.lightness, *pick.chroma, color_white);
 }
 
+// the realm's colour of a pick's lightness and chroma, any hue of its theme by the seed (find_seeded_color)
+static inline color realm_seeded_color(ecs* world, entity realm, const theme_pick pick, lint seed, entity away, float vary) {
+    return find_seeded_color(world, realm, *pick.lightness, *pick.chroma, seed, away, vary, color_white);
+}
+
 // the realm's coolest colour of a lightness and chroma (any harmony): ice's pale blue, whatever its base's hue
 static inline color realm_cool_color(ecs* world, entity realm, entity lightness, entity chroma) {
     return find_coolest_color(world, realm, lightness, chroma, color_white);

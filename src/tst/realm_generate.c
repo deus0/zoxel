@@ -3,7 +3,7 @@
 //  - each frame: the frame each step's data is first there (its theme, biomes and their blocks, suns, shapes, stats,
 //    blocks indexed, skills, the cookie, the head, the top hat, the chicken head, characters, quests, dialogues, music)
 //  - order: each step's data after the data it reads (gam/zoxel/sys, doc/plans/realm_generate.md's table)
-//  - done: every block in BlockLinks (the biomes' too) an item, the quests' rewards linked, a dialogue a quest, a
+//  - done: every block in BlockLinks an item, the quests' rewards linked, a dialogue a quest, a
 //    sword its slash; the frames to a done realm and its blocks' order (a sum of their keys by index) logged
 //  - run: bash bsh/tst.sh realm_generate
 #define zox_tst_rgn_seed 1234
@@ -20,12 +20,12 @@ static entity zox_tst_rgn_realm = 0;
 static int zox_tst_rgn_frames = 0, zox_tst_rgn_done = 0;
 static int zox_tst_rgn_at[zox_tst_rgn_count];    // the frame each step's data was first there, 0 till then
 
-// the realm's biomes' blocks
+// the blocks its biomes are made of, linked
 static inline uint zox_tst_rgn_count_biome_blocks(ecs* world, entity realm) {
     uint count = 0;
     const BiomeLinks* biomes = zox_get(realm, BiomeLinks);
     for (int i = 0; i < biomes->length; i++) {
-        count += zox_get_children_count_by_id(world, biomes->value[i], zox_id(Block));
+        count += zox_get(biomes->value[i], BlockLinks)->length;
     }
     return count;
 }
@@ -119,7 +119,7 @@ void zox_tst_realm_generate_check(ecs* world) {
     }
     // each step after what it reads
     zox_tst_rgn_after(zox_tst_rgn_stats, zox_tst_rgn_theme);
-    zox_tst_rgn_after(zox_tst_rgn_biome_blocks, zox_tst_rgn_theme);
+    zox_tst_rgn_after(zox_tst_rgn_biome_blocks, zox_tst_rgn_blocks);
     zox_tst_rgn_after(zox_tst_rgn_blocks, zox_tst_rgn_theme);
     zox_tst_rgn_after(zox_tst_rgn_skills, zox_tst_rgn_stats);
     zox_tst_rgn_after(zox_tst_rgn_cookie, zox_tst_rgn_stats);
@@ -135,12 +135,12 @@ void zox_tst_realm_generate_check(ecs* world) {
     zox_tst_rgn_after(zox_tst_rgn_quests, zox_tst_rgn_top_hat);
     zox_tst_rgn_after(zox_tst_rgn_quests, zox_tst_rgn_cookie);
     zox_tst_rgn_after(zox_tst_rgn_dialogues, zox_tst_rgn_quests);
-    // what they read was there: every block an item (the biomes' too), quests' rewards, a dialogue a quest
+    // what they read was there: every block an item, quests' rewards, a dialogue a quest
     zox_tst_check(biome_blocks, "the realm's biomes have no blocks");
     // every block numbered, however many children the realm has
     const uint realm_blocks = zox_get_children_count_by_id(world, realm, zox_id(Block));
-    zox_tst_check((uint) blocks->length == realm_blocks + biome_blocks, "[%i] blocks numbered of the realm's [%u] and its"
-        " biomes' [%u]", blocks->length, realm_blocks, biome_blocks);
+    zox_tst_check((uint) blocks->length == realm_blocks && realm_blocks < 256, "[%i] blocks numbered of the realm's [%u]",
+        blocks->length, realm_blocks);
     zox_tst_check(!unitemed, "[%i] of [%i] blocks have no item (made before them)", unitemed, blocks->length);
     const entity find = child_named(world, realm, zox_id(Quest), "find a town");
     const entity collector = child_named(world, realm, zox_id(Quest), "cookie collector");
