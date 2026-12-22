@@ -104,7 +104,8 @@ void zox_tst_music_plays_check(ecs* world) {
 //  - a music of: a note at 0.2s, a three note chord at 0.6s, a note at 1.0s, looping at 1.4s
 //      (high notes nothing else plays, so their sounds are told apart from the menu music)
 //  - each note's sound appears once the playhead passes its start, not before
-//  - the chord's notes appear on the same frame, the first note again after the loop
+//  - the chord's notes appear on the same frame, the first note again after the loop: a new sound, its first may have
+//      played to its end and gone (a slow frame, where sounds are heard)
 //  - run: bash bsh/tst.sh music_timing
 #define zox_tst_timing_notes 5
 const int zox_tst_timing_note_index[zox_tst_timing_notes] = { 90, 91, 92, 93, 94 };
@@ -113,21 +114,25 @@ entity zox_tst_timing_music = 0;
 int zox_tst_timing_frame = 0;
 int zox_tst_timing_heard_frame[zox_tst_timing_notes];
 double zox_tst_timing_heard_at[zox_tst_timing_notes];
-int zox_tst_timing_first_count = 0;
+entity zox_tst_timing_first_sound = 0;  // the first note's sound, the song's first time through
+byte zox_tst_timing_first_again = 0;    // another sound of it, after the loop
 byte zox_tst_timing_looped = 0;
 
-// how many sounds play a note
-static inline int zox_tst_timing_count(ecs* world, int note) {
+// a sound playing a note, not one already heard
+static inline entity zox_tst_timing_sound(ecs* world, int note, entity heard) {
     const float frequency = note_frequencies[note];
-    int count = 0;
+    entity sound = 0;
     ecs_iter_t it = ecs_each_id(world, ecs_id(SoundFrequency));
     while (ecs_each_next(&it)) {
         const SoundFrequency* frequencies = ecs_field(&it, SoundFrequency, 0);
         for (int i = 0; i < it.count; i++) {
-            count += zox_has(it.entities[i], Sound) && fabsf(frequencies[i].value - frequency) < 0.01f;
+            const entity e = it.entities[i];
+            if (e != heard && zox_has(e, Sound) && fabsf(frequencies[i].value - frequency) < 0.01f) {
+                sound = e;
+            }
         }
     }
-    return count;
+    return sound;
 }
 
 byte zox_tst_music_timing_ready(ecs* world) {
@@ -148,7 +153,14 @@ byte zox_tst_music_timing_ready(ecs* world) {
     zox_tst_waiting = "the music to play its notes and loop";
     const double playhead = zox_getv(zox_tst_timing_music, MusicTime);
     for (int i = 0; i < zox_tst_timing_notes; i++) {
-        if (zox_tst_timing_heard_frame[i] < 0 && zox_tst_timing_count(world, zox_tst_timing_note_index[i]) > 0) {
+        if (zox_tst_timing_heard_frame[i] >= 0) {
+            continue;
+        }
+        const entity sound = zox_tst_timing_sound(world, zox_tst_timing_note_index[i], 0);
+        if (sound) {
+            if (!i) {
+                zox_tst_timing_first_sound = sound;
+            }
             zox_tst_timing_heard_frame[i] = zox_tst_timing_frame;
             zox_tst_timing_heard_at[i] = playhead;
         }
@@ -157,8 +169,9 @@ byte zox_tst_music_timing_ready(ecs* world) {
     if (zox_tst_timing_heard_frame[4] >= 0 && playhead < 0.6) {
         zox_tst_timing_looped = 1;
     }
-    zox_tst_timing_first_count = zox_tst_timing_count(world, zox_tst_timing_note_index[0]);
-    return zox_tst_timing_looped && zox_tst_timing_first_count >= 2;
+    zox_tst_timing_first_again = zox_tst_timing_looped &&
+        zox_tst_timing_sound(world, zox_tst_timing_note_index[0], zox_tst_timing_first_sound);
+    return zox_tst_timing_first_again;
 }
 
 void zox_tst_music_timing_check(ecs* world) {
@@ -175,7 +188,7 @@ void zox_tst_music_timing_check(ecs* world) {
         "the chord's notes played on frames [%i, %i, %i]", zox_tst_timing_heard_frame[1], zox_tst_timing_heard_frame[2], zox_tst_timing_heard_frame[3]);
     zox_tst_check(zox_tst_timing_heard_frame[0] < zox_tst_timing_heard_frame[1] && zox_tst_timing_heard_frame[1] < zox_tst_timing_heard_frame[4],
         "the notes played out of order");
-    zox_tst_check(zox_tst_timing_first_count >= 2, "the music didn't loop back to its first note");
+    zox_tst_check(zox_tst_timing_first_again, "the music didn't loop back to its first note");
     zox_delete(zox_tst_timing_music);
 }
 

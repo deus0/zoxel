@@ -106,9 +106,7 @@ void swap_skeleton_mesh(
     entity preparing)
 {
     zox_unlink(world, e, PreparingMesh, preparing);
-    if (zox_valid(active)) {
-        zox_unlink(world, e, ActiveMesh, active);
-    }
+    // it replaces the one before (exclusive): with an unlink of that first, in the same frame, it was left with none
     zox_link(world, e, ActiveMesh, preparing);
     mesh_clones_move(world, active, preparing);     // a mirror's copy follows it
     if (zox_has(preparing, Disabled)) {

@@ -1,5 +1,6 @@
 // tst: tilemap
-//  - an all air chunk (air_chunk.c: the fixture realm's blocks, no game), a bricks block placed in it; waits for its
+//  - an all air chunk (air_chunk.c: the fixture realm's blocks, no game), its realm's tilemap made from its blocks
+//    (BlocksTilemapUpdate, realm_tilemap_system), then a bricks block placed in it; waits for its
 //    realm's tilemap + its built textured chunk mesh
 //  - every baked block texture is linked to the tilemap once
 //  - tilemap pixels at tile i == linked texture i (generation order), scaled to the largest texture's tile
@@ -7,6 +8,7 @@
 //  - every face of the chunk mesh samples a used tile
 //  - zox_tst_tilemap_dump=1 writes it to tst/tilemap.bmp (the baked block faces, to look at)
 entity zox_tst_tilemap_mesh = 0;   // the bricks' chunk's solid mesh
+byte zox_tst_tilemap_asked = 0;     // the realm's tilemap asked for
 byte zox_tst_tilemap_placed = 0;
 
 // tile index of a uv inside a map of map_size x map_size tiles
@@ -40,7 +42,19 @@ byte zox_tst_tilemap_ready(ecs* world) {
     if (!chunk) {
         return 0;
     }
+    // the fixture's tilemap is a stand in (its first block's texture): made from every block here, before the mesh
+    //  reads its uvs. The game asks for it as its blocks spawn, a module build has no game
+    if (!zox_tst_tilemap_asked) {
+        zox_add(zox_tst_world_realm, BlocksTilemapUpdate);
+        zox_tst_tilemap_asked = 1;
+        return 0;
+    }
     if (!zox_tst_tilemap_placed) {
+        zox_tst_waiting = "the realm's tilemap made from its blocks";
+        if (zox_has(zox_tst_world_realm, BlocksTilemapUpdate) ||
+            !zox_tst_tilemap_is_ready(world, zox_get_link(world, zox_tst_world_realm, Tilemap))) {
+            return 0;
+        }
         const entity bricks = zox_tst_air_block(world, zox_id(BlockBricks));
         a_VoxelNodeQueue(zox_getm(chunk, VoxelNodeQueue), (VoxelNodeUpdate) { .value = zox_getv(bricks, BlockIndex),
             .position = (byte3) { 8, 8, 8 } });

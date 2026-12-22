@@ -185,6 +185,8 @@ byte zox_tst_dungeon_chunk_states_ready(ecs* world) {
         zox_add(zox_tst_dcs_s, ChunkTextured);
         zox_add(zox_tst_dcs_s, Saver);
         zox_add(zox_tst_dcs_s, StreamedChunk);     // its generate steps start once it's initialized (loaded)
+        // a step of its generation held by the test: with no other module counting one, core ends its Generating at once
+        zox_setv(zox_tst_dcs_s, GenerateCounter, 1);
         zox_add(zox_tst_dcs_s, Initialize);
         zox_tst_waiting = "S loaded";
         return 0;

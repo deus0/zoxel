@@ -111,8 +111,8 @@ In work ones are in [doing.md](doing.md): regions on the stream queue, one spawn
 13. [ ] [git] old branches: which hold work master hasn't (settings-reset and the squashed ones look landed), then dropped
 
 ## 1. CI green
-1. [ ] [tests] the last run (2026-12-22) failed dungeon_chunk_states, tilemap, bone_rebuild and web music_timing, and took
-      1h50m for the usual 14 minutes: in work
+1. [ ] [ci] a package download at a trickle held one job for 1h44m (2026-12-22, azure.archive.ubuntu.com). About nine jobs
+      repeat the same apt lines: one script for them that stops a slow download and tries again
 
 ## 2. XR wrap up
 2. [ ] [xr] blank icons: every icon draws in the simulator (tst xr_icons, GL and Vulkan), the Quest checked at the
