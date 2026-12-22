@@ -32,8 +32,15 @@ ones there are. Steps of time are guesses.
 | region | regions | when something in it changed | its towns' size and age, roads' ways, ruins | the plan its tunks are drawn from |
 | tunk, chunk | the same | live, near a player | the land's maps, blocks | blocks placed and taken by the people there |
 
-Each is an entity, a child of the one above, made from its parent's seed only when it's needed: a galaxy is a few points
-until someone looks closer.
+A continent is a mega region with its own landmarks, a planet above it (2026-12-22). It is 32 x 32 regions, as a
+region is 32 x 32 tunks, so a cell of its 32 x 32 maps is a region (16,384 blocks, a setting).
+Ideas: sea between them; it decides its coast, its mountain range, its great rivers and its climate, regions fill them in;
+one or two landmarks seen from far off that no other has; its own mix of biomes and style of towns.
+
+On a planet the levels are flat, as now: continents, regions, tunks and chunks are all right under the terrain, each found by its
+position (`RegionLinks`), each a coarser version of the same land. A region's continent is its position divided. From the planet
+up each is a child of the one above. All are made from the seed only when needed: a galaxy is a few points until someone
+looks closer.
 
 Each level has its own scale of lod: its `SimulationLod` counts distance in its own size, tunks in tunks, regions in
 regions (built), then continents in continents, planets in planets. 0 is the one the player is in, opened into the level
@@ -44,12 +51,22 @@ fell), never as blocks.
 
 ## Far: regions, by the year
 
-At a realm's creation, before any chunk or player:
+At a realm's creation, before any chunk or player. The map starts empty: only land, its resources and a few groups of
+settlers. No town is placed, history grows them all, so each is where it is, and as big as it is, for a reason
+(2026-12-22):
 
-1. land: heights, water, biomes and resources at the points
-2. sites founded where the land feeds people
-3. each year: food and trade grow a site or shrink it, a full one sends settlers out, an empty one is a ruin
-4. each trip wears its links, worn links are easier: path, road, highway; a rich busy link gets a bridge or a tunnel
+1. land: heights, water, biomes and resources (food, wood, stone, ore) at the points
+2. settlers: a few groups come in at the coast or an edge, with some food and tools. Each looks at the land it can reach
+   and settles where food, water and wood are close, then stone and ore
+3. each year: a site grows by the food and goods it can reach or shrinks when they run out, a full one sends settlers out,
+   an empty one is a ruin
+4. a town grows outward from its first homes and well, along the paths used most: fields, a market where paths meet, walls
+   once it has something worth taking. What is round it makes its kind: a mine, a port, a farm town, a crossroads
+5. each trip wears its links, worn links are easier: path, road, highway; a rich busy link gets a bridge or a tunnel
+6. what happened is kept as a few lines a site (founded, by whom, grown, burnt, left), for its people and quests to tell
+
+How many settlers, how rich the land is and how many years run are settings: few years is a young wild world, many an old
+one with ruins.
 
 Costs so far (a prototype, [highways.md](highways.md#measured)): the points of 16 x 16 regions made in 3ms and 64 KB,
 1000 trips between near towns 38ms, with no mountains or town walls in it. A year's own cost isn't measured.
@@ -78,7 +95,7 @@ changes aren't kept apart and put back over a world made again.
 
 Each is seen on `bash bsh/tool.sh maps` before the next.
 
-1. the points and sites over years, as data and a picture each few years, no blocks
+1. an empty map with resources and settlers, its sites over years, as data and a picture each few years, no blocks
 2. paths worn by trips, roads and highways from them
 3. regions read their towns and roads from it, in place of today's placing and lattice
 4. what the simulation did applied to changed chunks since their time, and players' changes told to their regions
@@ -91,8 +108,14 @@ done since on top.
 
 ## Open
 
-- a cube world's size: 8192 blocks a face is what was timed
+- a cube world's size, likely a realm setting: around a planet at a walk (2.9 blocks a second) is 48 minutes for 2048 blocks a
+  face, 1.6 hours for 4096, 3.2 for 8192 (what was timed). A continent is 16,384, so a planet's
+  face is likely 32,768 (13 hours round at a walk), a moon one small continent. Distances are for mounts, trains and
+  teleporters: a train line a busy road between trading towns, upgraded
 - the graph over a cube's edges and corners, and terrain there: worlds are flat and endless today
 - endless realms: a patch simulated at a time, the crossings between patches fixed by the seed
 - how fast the world's years pass while playing
+- a planet's time (idea, 2026-12-22): its spin gives the day (`DayLength`, 20 minutes now, the sun's), its orbit the year and
+  seasons, its tilt how strong they are, moons the same a level down, each planet its own. Set by what feels good in a
+  play session, not by physics: a day 20 to 40 minutes, a year 8 to 12 days. All from the one clock, so it saves and skips ahead
 - where the time goes: the realm has it now, though it is the place's rather than the data's

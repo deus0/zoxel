@@ -12,9 +12,8 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | flee-fixed-step, sky-clouds-drawn | bugs.md flaky tests, their fixes | queued |
 | streamer-margin | next.md Streaming: a margin at chunk edges | queued |
 | xr-one-window-fix | current.md: one game window open at a time | queued |
-| realm-delete-confirm, part-slot-tooltips, loading-realm-stage, loading-cancel, dpad-slider, selected-label, window-maximize-resize, map-markers-outlines | ui.md | queued |
+| realm-delete-confirm, part-slot-tooltips, loading-cancel, dpad-slider, selected-label, window-maximize-resize, map-markers-outlines | ui.md | queued |
 | pickup-delay, grass-particles-colour, pickup-event, rarity-realm-colours, placement-lock | gameplay.md | queued |
-| npc-skill-range | characters.md | queued |
 | noise-vignette-sky, sim-vs-render-distance | rendering.md | queued |
 | terminal-scroll | engine.md | queued |
 | perf-stream-edge, xr-variant-merge, xr-ui-settles, pose-rig-fixture | next.md | queued |
