@@ -260,4 +260,6 @@ swing on some seeds, a few milliseconds of looseness. The same seed always compo
 ```bash
 SDL_AUDIO_DRIVER=disk bash bsh/tst.sh resume_no_punch --sounds
 # the mix is written to bin/zoxel_*_dev/sdlaudio.raw (stereo float32, 44100hz)
+bash bsh/tool.sh wav_check --game bin/zoxel_linux_x64_vulkan_sdl_dev/zoxel-dev.bin 60   # a new game, recorded and checked
+bash bsh/tool.sh wav_check tst/song.wav     # clipping, holes, clicks and cut ends of any wav
 ```
