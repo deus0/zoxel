@@ -154,6 +154,7 @@ void biome_blocks_system(iter* it) {
         spawn_zoxel_block_loam(world, e, realm, s);
         spawn_zoxel_block_slate(world, e, realm, s);
         spawn_zoxel_block_granite(world, e, realm, s);
+        zox_add(realm, BlocksDirty);    // its blocks to the realm's, indexed (blocks/sys/indexes.c)
         if (dbg_log) {
             zox_log("+ Biome [%s] Blocks", zox_get_name(e));
         }

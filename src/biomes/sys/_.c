@@ -1,15 +1,8 @@
-#include "blocks.c"
 #include "average.c"
 #include "maps.c"
 #include "link.c"
 
 void zox_systems_biomes(ecs *world) {
-    zox_system(
-        biome_blocks_dirty_system,
-        zoxp_update,
-        [in] core.Generate,
-        [none] biomes.Biome
-    );
     // Move to Biomes
     // NOTE: Generates biome map before height maps
     zox_system(
