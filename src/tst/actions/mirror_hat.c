@@ -74,7 +74,7 @@ byte zox_tst_mirror_hat_ready(ecs* world) {
         return 0;
     }
     zox_tst_mhat_linked = zox_valid(clone) && zox_is_linked(world, clone, MeshCloneLink, active);
-    // as many indices (a gpu mesh's are its count, chunks3/sys/vox_gpu.c)
+    // as many indices (a gpu mesh's are its count, meshing3/sys/vox_gpu.c)
     zox_tst_mhat_same = zox_valid(clone) && mesh_index_count(world, clone) == mesh_index_count(world, active);
     zox_log("[tst] mirror_hat: copy indices [%i] the mesh's [%i]", zox_valid(clone) ? mesh_index_count(world, clone) : -1,
         mesh_index_count(world, active));
