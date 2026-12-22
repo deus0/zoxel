@@ -25,6 +25,7 @@ byte zox_disable_mountains = 0;
 #include "com/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
+#include "fun/_.c"
 #include "sys/_.c"
 
 #ifdef zox_tests

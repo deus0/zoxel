@@ -58,37 +58,24 @@ void mountain_map_system(iter* it) {
                 mountains_length);
         }
         for (int j = 0; j < mountains_length; j++) {
-            entity e2 = mountains[j];
-            byte mountain_type = zox_getv(e2, MountainType);
-            int2 mountain_position = zox_getv(e2, BlockPosition2);
-            byte mountain_radius = zox_getv(e2, Radius);
-            byte mountain_height = zox_getv(e2, Height);
+            const MountainShape mountain = mountain_shape_of(world, mountains[j]);
             // only the columns the mountain covers in this tunk
             int2 position, from, to;
-            if (!region_tunk_box(&rt, mountain_position, int2_single(mountain_radius), &from, &to)) {
+            if (!region_tunk_box(&rt, mountain.position, int2_single(mountain.radius), &from, &to)) {
                 continue;
             }
             for (position.x = from.x; position.x <= to.x; position.x++) {
                 for (position.y = from.y; position.y <= to.y; position.y++) {
                     const int2 global_position = region_tunk_global(&rt, position);
-                    int mountain_distance = int2_distance(global_position, mountain_position);
-                    if (mountain_distance > mountain_radius) {
+                    const int distance = int2_distance(global_position, mountain.position);
+                    if (distance > mountain.radius) {
                         continue;
                     }
-                    int index = int2_array_index(position, map_size);
-                    int value = height_map->value[index];
-                        if (mountain_type == zox_mountain_type_peak) {
-                        double mountain_multiplier = 1 + mountain_height * ((mountain_radius - mountain_distance) / (float) mountain_radius);
-                        value *= mountain_multiplier;
-                    } else {
-                        // if type is zox_mountain_type_hill
-                        float t = 1.0f - (float) mountain_distance / mountain_radius;
-                        t = t * t * (3.0f - 2.0f * t); // smoothstep
-                        value += (int)(mountain_height * t);
-                    }
-                    height_map->value[index] = int_clamp(value, 0, render_distance_y * terrain_length - 1);
+                    const int index = int2_array_index(position, map_size);
+                    height_map->value[index] = mountain_ground_at(&mountain, global_position, height_map->value[index],
+                        render_distance_y * terrain_length - 1);
                     // Clear Vegetation for middle of mountains
-                    if (!zox_disable_vegetation && mountain_clears_vegetation(mountain_distance, mountain_radius)) {
+                    if (!zox_disable_vegetation && mountain_clears_vegetation(distance, mountain.radius)) {
                         vegetation_map->value[index] = 0;
                     }
                 }
