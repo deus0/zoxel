@@ -3,7 +3,6 @@
 #define chest_slots_count 16
 #define chest_loot_min 2
 #define chest_loot_max 5                // items rolled at most
-#define chest_reach 4.0f                // blocks: further from it and it shuts
 #define chest_loot_consumable 0         // a roll's kinds
 #define chest_loot_block 1
 #define chest_loot_hat 2
@@ -112,13 +111,6 @@ static inline entity chest_contents_make(ecs* world, entity terrain, entity real
     return e;
 }
 
-static inline void chest_mouse_lock(ecs* world, entity player, byte lock) {
-    const entity mouse = zox_get_child_by_id(world, player, zox_id(Mouse));
-    if (zox_valid(mouse)) {
-        zox_setv(mouse, MouseLock, lock);
-    }
-}
-
 // puts a character to opening the chest at block (from a worker too: deferred), chest_use_system does the rest
 void chest_use(ecs* world, entity character, int3 block) {
     zox_set(character, ChestUseBlock, { block });
@@ -180,11 +172,7 @@ static inline void chest_use_open(ecs* world, entity e) {
     zox_set_link(world, window, ChestVoxLink, vox);
     zox_set(window, ChestUseBlock, { block });
     zox_set_link(world, player, ChestWindowLink, window);
-    chest_mouse_lock(world, player, 0);
-    movement_lock(world, e, movement_lock_chest);
-    if (zox_getv(player, PlayerState) == zox_player_state_playing) {
-        zox_setv(player, PlayerState, zox_player_state_looting);   // its controls off, its windows clicked
-    }
+    block_window_begins(world, player, e);
 }
 
 // items in a player's slots that are its chest's (its contents' children) become its character's, items in its
@@ -241,24 +229,5 @@ void chest_close(ecs* world, entity player) {
             ui_pop_out(world, window);
         }
     }
-    chest_mouse_lock(world, player, 1);
-    if (zox_valid(character)) {
-        movement_unlock(world, character, movement_lock_chest);
-    }
-    if (zox_getv(player, PlayerState) == zox_player_state_looting) {
-        zox_setv(player, PlayerState, zox_player_state_play_trigger);   // as a dialogue ends
-        zox_setv(player, PlayerStateDirty, zox_dirty_trigger);
-        zox_add(player, Dirty);
-    }
-}
-
-// a player's Escape this frame, from any of its keyboards
-static inline byte chest_player_escaped(ecs* world, entity player) {
-    entity keyboards[zox_children_capacity];
-    const uint count = zox_get_children_by_id(world, player, keyboards, zox_children_capacity, zox_id(Keyboard));
-    byte escape = 0;
-    for (uint i = 0; i < count; i++) {
-        escape |= !zox_has(keyboards[i], Disabled) && keyboard_key_pressed(world, keyboards[i], zox_key_escape);
-    }
-    return escape;
+    block_window_ends(world, player);
 }

@@ -5,6 +5,7 @@
 #include "home_ground.c"
 #include "town_furniture.c"
 #include "home_furniture.c"
+#include "home_sign.c"
 #include "home_light.c"
 #include "tunk_generate.c"
 #include "tunk_refine.c"
@@ -29,6 +30,8 @@ void zox_tsts_towns(ecs* world) {
     zox_tst_set_setup("window_light", NULL, 1);
     zox_tst_add("home_furniture", zox_tst_home_furniture_ready, zox_tst_home_furniture_check, 30);
     zox_tst_set_setup("home_furniture", NULL, 1);
+    zox_tst_add("home_signs", zox_tst_home_signs_ready, zox_tst_home_signs_check, 30);
+    zox_tst_set_setup("home_signs", NULL, 1);
     zox_tst_add("home_light", zox_tst_home_light_ready, zox_tst_home_light_check, 120);
     zox_tst_set_setup("home_light", NULL, 1);
     zox_tst_add("home_light_border", zox_tst_home_light_border_ready, zox_tst_home_light_border_check, 120);

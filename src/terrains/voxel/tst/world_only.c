@@ -144,6 +144,15 @@ static entity zox_tst_world_spawn(ecs* world) {
     zox_add(table, BlockFacing);
     zox_add(table_lamp, BlockFacing);
     zox_add(window, BlockFacing);
+    // a sign and the one hung on a side, as the game's (gam/zoxel/blocks/ins/sign.c), a table's model for theirs
+    entity signs[2];
+    for (byte i = 0; i < 2; i++) {
+        signs[i] = zox_tst_world_model(world, biome, i ? zox_id(BlockSignMounted) : zox_id(BlockSign), block_graph_table,
+            int3_single(1), 0, (color) { 110, 75, 45, 255 });
+        zox_add(signs[i], BlockFacing);
+        zox_setv(signs[i], BlockCollider, zox_block_air);
+    }
+    zox_link(world, signs[0], BlockSideLink, signs[1]);
     zox_tst_vox_blocks_add(world, zox_tst_world_realm, biome);
     const entity second = zox_ins(world, prefab_biome);
     zox_set_parent(world, second, zox_tst_world_realm);

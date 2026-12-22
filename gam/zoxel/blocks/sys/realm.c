@@ -51,6 +51,7 @@ void blocks_realm_spawn_system(iter* it) {
         spawn_zoxel_block_cauldron(world, e, s);
         spawn_zoxel_block_weapon_rack(world, e, s);
         spawn_zoxel_block_families(world, e, s);
+        spawn_zoxel_block_sign(world, e, s);
         zox_add(e, BlocksDirty);
         if (dbg_log) {
             zox_log("Realm [%s] Spawning [Blocks]", zox_get_name(e));

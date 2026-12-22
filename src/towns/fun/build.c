@@ -16,6 +16,7 @@ typedef struct {
     int3 at;
     byte block;
     byte data;
+    const char* words;  // after its data (a sign's, set_block_data_words), NULL for none
 } BuildPiece;
 
 typedef struct {
@@ -114,7 +115,11 @@ static inline void build_pieces_in_chunk(VoxelNode* voctree, BlockDatas* datas, 
             continue;
         }
         set_clean_VoxelNode(voctree, depth, int3_to_byte3(p), piece->block);
-        set_block_data(datas, int3_to_byte3(p), piece->data);
+        if (piece->words) {
+            set_block_data_words(datas, int3_to_byte3(p), piece->data, piece->words);
+        } else {
+            set_block_data(datas, int3_to_byte3(p), piece->data);
+        }
     }
 }
 

@@ -8,6 +8,8 @@ entity spawn_home(ecs* world, entity prefab, entity parent, lint seed, int2 posi
     }
     zox_set_parent(world, e, parent);
     zox_set(e, Seed, { seed });
+    char name[64];
+    set_ZoxName(world, e, generate_name(seed, name));   // on its sign (build_home_sign)
     zox_set(e, BlockPosition2, { position });
     zox_set(e, HomeSize, { size });
     const byte type = home_type_for(seed, size, facing);

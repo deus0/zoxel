@@ -14,7 +14,7 @@ static inline byte item_place_aim(ecs* world, entity user, entity* chunk, byte3*
 // where a user's block item would go now: the aimed cell (item_place_aim) its near end, turned to where its user looks;
 //  0 if it can't (none left, not aimed); the place (item_place) and its preview (placement_gizmo_system) share it
 byte item_place_plan(ecs* world, entity item, entity user, BlockPlace* place) {
-    const entity block = zox_valid(item) ? zox_get_link(world, item, BlockLink) : 0;
+    entity block = zox_valid(item) ? zox_get_link(world, item, BlockLink) : 0;
     entity chunk;
     byte3 local;
     if (!zox_valid(block) || !zox_has(block, BlockIndex) || !zox_getv(item, Quantity) || !zox_valid(user) ||
@@ -22,7 +22,18 @@ byte item_place_plan(ecs* world, entity item, entity user, BlockPlace* place) {
         !zox_has(chunk, VoxelNodeQueue)) {
         return 0;
     }
-    const float3 forward = block_placer_forward(world, user);
+    float3 forward = block_placer_forward(world, user);
+    // on a block's side: hung on it as its side block, its front out from it; it doesn't hang from a ceiling
+    const entity side = zox_get_link(world, block, BlockSideLink);
+    if (zox_valid(side)) {
+        const float3 face = zox_get(user, RaycastVoxelData)->normal;
+        if (face.y < 0) {
+            return 0;
+        } else if (!face.y) {
+            block = side;
+            forward = float3_scale(face, -1);
+        }
+    }
     place->terrain = zox_get_parent(world, chunk);
     place->realm = zox_get_parent(world, place->terrain);
     place->size = block_size_of(world, block);

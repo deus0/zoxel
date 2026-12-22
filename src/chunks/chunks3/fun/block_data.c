@@ -1,4 +1,4 @@
-// block data: bytes for the few voxels that need them (a bed's direction, a door's state, later a sign's text, a
+// block data: bytes for the few voxels that need them (a bed's direction, a door's state, a sign's words, later a
 //  chest's id for its own file), on their chunk
 //  - BlockDatas packs its entries in one buffer: position (3 bytes), length (1), data (length, 1 to 255 bytes); empty
 //    for most chunks (no memory), no pointers inside (moves and copies are a memcpy)
@@ -59,6 +59,24 @@ static inline byte get_block_data(const BlockDatas* datas, byte3 position) {
 // sets a voxel's one byte of data, 0 removes it
 static inline void set_block_data(BlockDatas* datas, byte3 position, byte value) {
     set_block_data_bytes(datas, position, &value, value ? 1 : 0);
+}
+
+// words after its first byte (a sign's), kept with its voxel: setting that byte alone (set_block_data) drops them
+#define block_data_words_max 254
+
+void set_block_data_words(BlockDatas* datas, byte3 position, byte value, const char* words) {
+    byte data[1 + block_data_words_max];
+    const int length = int_min(strlen(words), block_data_words_max);
+    data[0] = value;
+    memcpy(&data[1], words, length);
+    set_block_data_bytes(datas, position, data, 1 + length);
+}
+
+// a voxel's words into words (size bytes, ended), empty if none
+void get_block_data_words(const BlockDatas* datas, byte3 position, char* words, int size) {
+    byte length;
+    const byte* data = get_block_data_bytes(datas, position, &length);
+    snprintf(words, size, "%.*s", length > 1 ? length - 1 : 0, length > 1 ? (const char*) &data[1] : "");
 }
 
 int count_block_datas(const BlockDatas* datas) {

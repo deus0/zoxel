@@ -5,6 +5,7 @@ zox_tag(TextRenderEnabler);
 zox_tag(TextInput);
 zox_tag(TextInputSubmit);
 zox_tag(TextInputSubmitted);
+zoxc_byte(TextInputMax);      // optional: an input field's most characters, else input_field_max_length
 // opt in: its letters a quad each in its own mesh, their uvs into its look's glyph map (glyphs' GlyphMap, linked as
 //  its MeshTextureLink), no glyph entities (sys/glyph_map.c); a 3D text that's an element3 (canvas3' text3_mapped)
 zox_tag(TextGlyphMap);
@@ -40,6 +41,7 @@ void zox_components_texts(ecs *world) {
     zoxd_tag(TextInput);
     zoxd_nf_tag(TextInputSubmit);
     zoxd_tag_event(TextInputSubmitted);
+    zoxd_byte(TextInputMax);
     zoxd_tag(TextGlyphMap);
     zoxd_byte(TextAlignment);
     zoxd_byte(TextResolution);

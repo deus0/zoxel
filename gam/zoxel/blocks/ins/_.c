@@ -28,6 +28,7 @@
 #include "beehive.c"
 #include "cauldron.c"
 #include "weapon_rack.c"
+#include "sign.c"
 // a biome's
 #include "dirt.c"
 #include "sand.c"

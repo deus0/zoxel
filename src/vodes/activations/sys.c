@@ -1,5 +1,5 @@
-// uses the block with a part at block, by its kind: a door opens or shuts, a bed is slept in, a gravity cube switches
-//  on or off (its field round it worked out again, src/terrains/voxel/gravity); 0 if it's none of them
+// uses the block with a part at block, by its kind: a door opens or shuts, a bed is slept in, a sign is reworded, a
+//  gravity cube switches on or off (its field round it worked out again, src/terrains/voxel/gravity); 0 if it's none of them
 //  - from a worker too (block_activate_system): block data under its chunks' locks, the rest deferred
 byte block_use(ecs* world, entity user, entity terrain, entity realm, int3 block) {
     int3 base;
@@ -14,6 +14,9 @@ byte block_use(ecs* world, entity user, entity terrain, entity realm, int3 block
         return 1;
     } else if (zox_has(kind, BlockChest)) {
         chest_use(world, user, base);
+        return 1;
+    } else if (zox_has(kind, BlockSign) || zox_has(kind, BlockSignMounted)) {
+        sign_use(world, user, base);
         return 1;
     } else if (zox_has(kind, BlockGravity)) {
         block_toggle(world, terrain, realm, base);

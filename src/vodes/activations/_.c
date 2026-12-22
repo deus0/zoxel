@@ -9,7 +9,8 @@
  * +--------------------------------------------------------------+
  *
  *  - a right click (TriggerActionB) on a block in reach uses it, by its kind (its tag): a door (BlockDoor) opens or
- *    closes (doors, door_toggle), a bed (BlockBed) is slept in (beds, character_sleep), a gravity cube (BlockGravity)
+ *    closes (doors, door_toggle), a bed (BlockBed) is slept in (beds, character_sleep), a sign is reworded (signs,
+ *    sign_use), a gravity cube (BlockGravity)
  *    switches on or off (block_toggle), flipping gravity round it (src/terrains/voxel/gravity)
  *  - any entity with TriggerActionB, RaycastVoxelData and RaycastRange: a player's character today, npcs later; or
  *    a caster for a character (CharacterLink: an XR left hand, its own ray) in the character's range

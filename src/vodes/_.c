@@ -15,10 +15,12 @@ byte zox_disable_vodes = 0;
 
 #include "set/_.c"
 #include "com/_.c"
+#include "fun/block_window.c"
 #include "vodes3/_.c"
 #include "doors/_.c"
 #include "beds/_.c"
 #include "chests/_.c"
+#include "signs/_.c"
 #include "activations/_.c"
 
 #ifdef zox_tests
@@ -35,6 +37,7 @@ void import_vodes(ecs* world) {
     zox_add_module(doors);
     zox_add_module(beds);
     zox_add_module(chests);
+    zox_add_module(signs);
     zox_add_module(activations);
 #ifdef zox_tests
     zox_tst_add_level(zox_tst_level_vodes);

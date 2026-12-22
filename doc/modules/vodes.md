@@ -5,6 +5,7 @@ a hit block's health and its cracks.
 
 - Module: [src/vodes](../../src/vodes): [vodes3](../../src/vodes/vodes3) (block voxes, block health, cracks),
   [doors](../../src/vodes/doors), [beds](../../src/vodes/beds), [chests](../../src/vodes/chests),
+  [signs](../../src/vodes/signs) ([signs.md](../features/signs.md)),
   [activations](../../src/vodes/activations) (using a block), its settings in [set/_.c](../../src/vodes/set/_.c)
 - Where a placed block's data lives (its voxel, `BlockDatas`, its entity): [blocks.md](blocks.md)
 - The cracks' data and textures: [textures/gen/crack.c](../../src/textures/gen/crack.c); a crack vox's frames:

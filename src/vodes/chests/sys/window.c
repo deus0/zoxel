@@ -1,5 +1,5 @@
 // NOTE: An open chest's window, each frame: its items' owners kept (fun/open.c chest_items_owned), shut on Escape,
-//  its window closed, its character dead or out of reach (chest_reach blocks), or its chest gone (mined, unloaded)
+//  its window closed, its character dead or out of reach (block_window_left), or its chest gone (mined, unloaded)
 void chest_window_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -14,16 +14,10 @@ void chest_window_system(iter* it) {
         }
         const entity character = zox_get_link(world, player, CharacterLink);
         const entity contents = zox_get_link(world, e, ChestContentsLink);
-        byte shut = !zox_valid(character) || !zox_valid(contents) || zox_has(e, UIClosing) || zox_has(character, Dead) ||
-            chest_player_escaped(world, player);
+        const byte shut = !zox_valid(contents) || block_window_left(world, e, player, use_block->value);
         if (!shut) {
             chest_items_owned(world, character, contents);
-            const entity terrain = zox_get_link(world, character, TerrainLink);
-            const float block = zox_valid(terrain) ? zox_getv(terrain, BlockScale) : 1;
-            const float3 middle = float3_scale(float3_add(int3_to_float3(use_block->value), float3_single(0.5f)), block);
-            shut = float3_distance(zox_getv(character, Position3D), middle) > chest_reach * block;
-        }
-        if (shut) {
+        } else {
             chest_close(world, player);
         }
     }

@@ -30,7 +30,8 @@ void input_field_set_value(ecs* world, entity field, const char* value) {
     if (!zox_valid(label)) {
         return;
     }
-    const int limit = zox_has(field, TextInputSubmit) ? input_submit_max_length : input_field_max_length;
+    const int limit = zox_has(field, TextInputMax) ? zox_getv(field, TextInputMax) :
+        zox_has(field, TextInputSubmit) ? input_submit_max_length : input_field_max_length;
     char text[input_submit_max_length + 2];
     snprintf(text, sizeof(text), "%.*s%s", limit, value, field == input_field_focus ? "_" : "");
     if (set_entity_text(world, label, text)) {

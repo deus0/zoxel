@@ -23,6 +23,8 @@ zox_tag(BlockLanternPost);     // a lantern post stood on the one under it, 1 x 
 zox_tag(BlockBeehive);          // a beehive stood on the one under it, 1 x 1 x 1
 zox_tag(BlockCauldron);         // a cauldron stood on the one under it, 1 x 1 x 1
 zox_tag(BlockWeaponRack);       // a weapon rack stood on the one under it, 1 x 1 x 1
+zox_tag(BlockSign);            // a sign stood on the ground on its stick, 1 x 1 x 1, words on its board (vodes/signs)
+zox_tag(BlockSignMounted);     // one hung flat on a block's side, what a BlockSign is placed as there (BlockSideLink)
 zox_tag(BlockStairs);        // stairs, 1 x 1 x 1, walked up (its collider zox_block_stairs)
 zox_tag(BlockWindow);        // a window, 1 x 1 x 1, a frame round see through glass, light passes it (BlockLightPass)
 zox_tag(BlockFiller);
@@ -76,6 +78,7 @@ zoxc_int2(BlockPosition2);
 zoxc_int2(BlockSize2);
 zoxc_byte3(VoxelLocalPosition);
 zoxc_float(BlockScale);
+zox_tag(BlockSideLink);     // a block -> the one it's placed as on a block's side, its front (+z) out from it (a sign, a sign hung)
 zox_tag(BlockLink);
 zox_tag(BlockPrefabLink);
 zoxc_entities(BlockLinks)
@@ -123,6 +126,8 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockBeehive);
     zoxd_tag(BlockCauldron);
     zoxd_tag(BlockWeaponRack);
+    zoxd_tag(BlockSign);
+    zoxd_tag(BlockSignMounted);
     zoxd_tag(BlockStairs);
     zoxd_tag(BlockWindow);
     zoxd_tag(BlockFiller);
@@ -180,6 +185,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_float2(BlockHealth);
     zoxd_byte(BlockCrumble);
     zoxd_float(BlockFriction);
+    zoxd_nf_link(BlockSideLink);
     zoxd_nf_link(BlockLink);
     zoxd_nf_link(BlockPrefabLink);
     zoxd_nf_link(BlockManagerLink);

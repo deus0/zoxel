@@ -30,11 +30,12 @@ position x, y, z (3 bytes) | length (1 byte) | data (length bytes, 1 to 255)
 - Saved after the chunk's octree as a section: an id byte (`block_datas_section` 1), a 2 byte size, the buffer.
 - A lookup (`find_block_data`) walks the entries one by one: fine for a few a chunk, slow for many.
 
-What the one byte holds today (`get_block_data` / `set_block_data`):
+What the first byte holds today (`get_block_data` / `set_block_data`):
 
 | voxel | byte |
 |---|---|
 | a bed's or door's base | 1 + its direction (quarter turns about up, 0 to 3): 1 to 4 |
+| a sign | 1 + its direction, its words in the bytes after ([signs.md](../features/signs.md)) |
 | a filler (the rest of a bed or door) | 1 + its offset back to its base (`block_offset_encode`, 2 blocks each way): 1 to 125 |
 
 `block_data_direction` and `block_offset_decode` mask out bit 128.
@@ -64,7 +65,7 @@ What the one byte holds today (`get_block_data` / `set_block_data`):
 
 `block_activate_system` (src/vodes/activations, multithreaded): an entity with `TriggerActionB`, `RaycastVoxelData`
 and `RaycastRange`, the frame its right click is active, its ray on a block in reach: the block's kind picks what
-happens (`block_use`), a door `door_toggle`, a bed `character_sleep` (vodes/beds), a gravity cube `block_toggle`
+happens (`block_use`), a door `door_toggle`, a bed `character_sleep` (vodes/beds), a sign `sign_use` (vodes/signs), a gravity cube `block_toggle`
 (its field round it again, terrain/gravity, doc/modules/physics.md). tst block_activate, gravity_cube.
 
 ## Doors now

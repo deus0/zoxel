@@ -120,7 +120,8 @@ void town_walls_system(iter* it) {
             .filler = zox_valid(filler) ? zox_getv(filler, BlockIndex) : 0, .door_filler = block_filler_voxel(world, realm, door),
             .table = town_block_index(world, realm, zox_id(BlockTable)), .table_lamp = town_block_index(world, realm, zox_id(BlockTableLamp)),
             .pot_plant = town_block_index(world, realm, zox_id(BlockPotPlant)),
-            .stairs = town_block_index(world, realm, zox_id(BlockStairs)), .window = town_block_index(world, realm, zox_id(BlockWindow)) };
+            .stairs = town_block_index(world, realm, zox_id(BlockStairs)), .window = town_block_index(world, realm, zox_id(BlockWindow)),
+            .sign = town_block_index(world, realm, zox_id(BlockSignMounted)) };
         if (!blocks.filler) {
             lamp_id = 0;
         }

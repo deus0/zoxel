@@ -90,9 +90,19 @@ static inline byte terrain_active_at(ecs* world, entity terrain, int3 block) {
     return value;
 }
 
-// switches a voxel on or off straight in its chunk (its voxel stays), the chunk saved as edited
+// a chunk's own data changed with no voxel's (a door toggled, a sign reworded): saved as edited
 //  - SaveDirty saves it (chunk3_save_dirty_system): the chunk saves only on a voxel's change (ChunkUpdate) otherwise, a
 //    door toggled kept the state it had at its chunk's last edit (it loaded open, shut after)
+static inline void chunk_edited(ecs* world, entity chunk) {
+    if (!zox_has(chunk, Edited)) {
+        zox_add(chunk, Edited);
+    }
+    if (!zox_has(chunk, SaveDirty)) {
+        zox_add(chunk, SaveDirty);
+    }
+}
+
+// switches a voxel on or off straight in its chunk (its voxel stays), the chunk saved (chunk_edited)
 static inline byte terrain_set_active(ecs* world, entity terrain, int3 block, byte value) {
     byte3 local;
     const entity chunk = terrain_chunk_local(world, terrain, block, &local);
@@ -104,12 +114,7 @@ static inline byte terrain_set_active(ecs* world, entity terrain, int3 block, by
     ActiveOctree* actives = zox_getm(chunk, ActiveOctree);
     set_ActiveOctree(actives, zox_getv(chunk, NodeDepth), local, value);
     zox_octree_lock_end(lock);
-    if (!zox_has(chunk, Edited)) {
-        zox_add(chunk, Edited);
-    }
-    if (!zox_has(chunk, SaveDirty)) {
-        zox_add(chunk, SaveDirty);
-    }
+    chunk_edited(world, chunk);
     return 1;
 }
 
@@ -187,9 +192,10 @@ byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, byte
 }
 
 // a block that stands on the one under it: a bed's or door's part, or a model you walk through (grass, flowers,
-//  debris), it goes when that does
+//  debris, a sign on its stick), it goes when that does; not one hung on a side: it stays, as a table does
 static inline byte block_needs_ground(ecs* world, entity block) {
-    return zox_valid(block) && (zox_has(block, BlockFiller) || block_is_multi(block_size_of(world, block)) ||
+    return zox_valid(block) && !zox_has(block, BlockSignMounted) &&
+        (zox_has(block, BlockFiller) || block_is_multi(block_size_of(world, block)) ||
         (zox_has(block, BlockVox) && zox_has(block, BlockCollider) && zox_getv(block, BlockCollider) == zox_block_air));
 }
 

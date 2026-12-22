@@ -12,6 +12,7 @@
 //    one, items/fun/multi_block.c)
 //  - its levels: one, or two (HomeHeight home_level_height * 2 + 2, deep homes only): an upper floor, stairs up along
 //    its right wall from its front to a hole in that floor, a table and lamp in its back left corner
+//  - a sign with its name (ZoxName) hung outside by its door, at eye height
 //  - windows at eye height on each level, in its left and back walls (their middles)
 #define town_homes_max 64
 #define home_door_width 2   // its steps and road, its doorway is a block wide
@@ -31,6 +32,7 @@ typedef struct {
     byte floor;
     byte facing;
     byte height;    // its walls, its roof on top
+    const char* name;   // its ZoxName, on its sign, NULL for none
 } TownHome;
 
 typedef struct {
@@ -47,6 +49,7 @@ typedef struct {
     byte pot_plant;     // on 1 in 5 homes' bedside tables, not a table lamp (BlockPotPlant), 0 for none
     byte stairs;        // to its upper floor (BlockStairs)
     byte window;        // in its walls (BlockWindow), 0 for none
+    byte sign;          // by its door, its name on it (BlockSignMounted), 0 for none
 } HomeBlocks;
 
 // its stairwell's light (two levels): a window in the wall by its stairs, or a lamp at their top
@@ -97,7 +100,8 @@ static inline byte home_levels(const TownHome* h) {
 static inline TownHome town_home(ecs* world, entity home) {
     const byte2 size = zox_getv(home, HomeSize);
     return (TownHome) { zox_getv(home, BlockPosition2), { size.x / 2, size.y / 2 }, zox_getv(home, HomeStyle),
-        zox_getv(home, HomeFloor), zox_getv(home, HomeFacing), zox_getv(home, HomeHeight) };
+        zox_getv(home, HomeFloor), zox_getv(home, HomeFacing), zox_getv(home, HomeHeight),
+        zox_has(home, ZoxName) ? zox_get(home, ZoxName)->value : NULL };
 }
 
 // its half size in its own frame (x across, z out of its front)
@@ -124,7 +128,8 @@ static inline float3 home_bed_respawn(ecs* world, entity home, float scale, floa
     return (float3) { (at.x + 0.5f) * scale, at.y * scale + half_height, (at.z + 0.5f) * scale };
 }
 
-// the homes of a chunk's region whose columns cross the chunk (x from, to inclusive, z too)
+// the homes of a chunk's region whose columns, or their signs a block out of them, cross the chunk (x from, to
+//  inclusive, z too)
 static inline byte town_homes_in(ecs* world, entity region, int2 from, int2 to, TownHome* homes) {
     byte count = 0;
     entity towns[zox_children_capacity];
@@ -134,8 +139,8 @@ static inline byte town_homes_in(ecs* world, entity region, int2 from, int2 to, 
         const uint homes_count = zox_get_children_by_id(world, towns[t], children, zox_children_capacity, zox_id(Home));
         for (uint h = 0; h < homes_count && count < town_homes_max; h++) {
             const TownHome home = town_home(world, children[h]);
-            if (home.center.x + home.half.x < from.x || home.center.x - home.half.x > to.x ||
-                home.center.y + home.half.y < from.y || home.center.y - home.half.y > to.y) {
+            if (home.center.x + home.half.x + 1 < from.x || home.center.x - home.half.x - 1 > to.x ||
+                home.center.y + home.half.y + 1 < from.y || home.center.y - home.half.y - 1 > to.y) {
                 continue;
             }
             homes[count++] = home;
@@ -215,6 +220,17 @@ static inline void build_home_windows(Building* b, int x, int z, byte levels, co
     }
 }
 
+// its sign, hung outside beside its door at eye height, facing out: its name on it
+static inline void build_home_sign(Building* b, int z, const char* name, const HomeBlocks* blocks) {
+    const byte before = b->pieces_count;
+    if (name && name[0]) {
+        build_single(b, (int3) { 1, 3, z + 1 }, (int2) { 0, 1 }, blocks->sign, blocks->filler);
+    }
+    if (b->pieces_count > before) {
+        b->pieces[before].words = name;
+    }
+}
+
 // a home as boxes: its floor, walls, doorway, roof and glow stone, glow set to its glow stone (world blocks)
 static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* blocks, int3* glow) {
     *b = (Building) { .center = h->center, .facing = h->facing, .floor = h->floor };
@@ -241,6 +257,7 @@ static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* 
         build_home_upper(b, x, z, type->stair_light, blocks);
     }
     build_home_windows(b, x, z, home_levels(h), blocks);
+    build_home_sign(b, z, h->name, blocks);
     // its roof: flat, or layers rising to a ridge along its longer side, gables filling its ends
     int rise = 0;
     if (!type->peaked) {
