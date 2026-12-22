@@ -76,6 +76,9 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   is 2.7 MB, 64x64 is 12 KB. A check that reads a few pixels (a cube drawn, a colour past a threshold, two shots
   differing) gets a small window: `zox_tst_set_args("render_smoke", "--window 64x64")` beside its `zox_tst_add`. Its
   list says `[tst] args: <name> <args>` and `bsh/tst.sh` launches it with them; any app argument works there.
+  `bash bsh/tool.sh test_windows` lists every test's window, whether its file reads the screen and the KB its
+  screenshots take under `tst/`, biggest screenshot first: the window column shows what each test sets, or the app's
+  1280x720 default, so a test that grew a big window is easy to spot.
 - **A setting swept, not copied.** A test that must hold at every value of a setting (Block Res) is swept over it:
   `zox_tst_set_sweep("clothes", "--block-res", 4, block_depth_limits.y)`. Its list says `[tst] sweep: <name> <arg>
   <from> <to>`; `bsh/tst.sh` runs it a process a value (logs `<name>_<value>.log`), failing if any does. Never a copy
