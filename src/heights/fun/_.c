@@ -124,6 +124,19 @@ static inline int terrain_water_level_at(const TerrainHeights* th, int2 global_p
     return level > sea ? level : sea;
 }
 
+// the lowest ground over a rect, sampled every step blocks and along its edges
+static inline int terrain_rect_ground_low(const TerrainHeights* th, int2 centre, byte2 size, byte step) {
+    const int2 low = { centre.x - size.x / 2, centre.y - size.y / 2 };
+    int ground = INT_MAX;
+    for (int x = 0; x <= size.x; x += step) {
+        for (int z = 0; z <= size.y; z += step) {
+            const int2 column = { low.x + int_min(x, size.x - 1), low.y + int_min(z, size.y - 1) };
+            ground = int_min(ground, terrain_height_at(th, column));
+        }
+    }
+    return ground;
+}
+
 // the share of a rect's columns (every 4th) under water, 0 to 1
 static inline float terrain_rect_wet_share(const TerrainHeights* th, int2 centre, byte2 size, int sea) {
     const int2 low = { centre.x - size.x / 2, centre.y - size.y / 2 };

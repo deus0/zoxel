@@ -285,6 +285,12 @@ through the nearest shaft. The tool saves `dungeon_view.png` and, when present, 
 Tool `dungeon_view`
 ([gam/zoxel/tst/dungeons](../../gam/zoxel/tst/dungeons/view.c)).
 
+## view_cave: a cave's mouth and its tunnel
+
+`bash bsh/tools/view_cave.sh` (`zox_tst_seed=<n>` for one world) stands the player in front of the nearest cave mouth,
+then inside its tunnel with glow stones set in its walls. It saves `cave_mouth.png` and `cave_tunnel.png` under
+`tst/cave/caves/cave_view/`. Tool `cave_view` ([gam/zoxel/tst/caves](../../gam/zoxel/tst/caves/view.c)).
+
 ## view_chest: a chest opening
 
 `bash bsh/tools/view_chest.sh`: the test level, a chest placed in front of the player. Captures to

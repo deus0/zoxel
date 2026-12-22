@@ -25,7 +25,8 @@ void zox_systems_vegetation(ecs* world) {
         [out] chunks3.VoxelNode,
         [none] voxel_terrains.TerrainChunk,
         [none] vegetation.GenerateVegetation,
-        [none] !heights.GenerateLandfill    // caves, once made, go between (!GenerateCaves)
+        [none] !heights.GenerateLandfill,
+        [none] !caves.GenerateCaves
     );
     zox_on_add(chunk_vegetation_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
         [none] !saves.Loaded, [none] core.Generating);

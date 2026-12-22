@@ -1,15 +1,16 @@
 // tst: region_generate, a region goes through every module's work (src/_/fun/generate.c), towns after mountains
 //  - a region of the explicit world's terrain (world_only.c, no player or streaming) given core Generating: each
 //    module's observer adds its work tag and counts it (GenerateCounter), its system ends it
-//  - at once: all 4 tags (GenerateMountains, GenerateTowns, GenerateDungeons, GeneratePopulation), its counter 4
+//  - at once: all 5 tags (GenerateMountains, GenerateTowns, GenerateDungeons, GeneratePopulation, GenerateCaves), its counter 5
 //  - each frame: the frame each tag went, and the region's mountains the frame its first town is there
 //  - done: every tag gone, its counter 0, no Generating; mountains, towns and a population map made
 //  - towns after mountains: their tag went after the mountains' (towns' query waits on !GenerateMountains), every
 //    mountain there as the first town came, no town over a mountain (its towns read the mountains' zones)
 //  - dungeons and population ended no sooner than the towns they wait on
+//  - caves ended after them all (their mouths keep off what the others place)
 //  - run: bash bsh/tst.sh region_generate
 #define zox_tst_rg_seed 4242
-#define zox_tst_rg_tags 4
+#define zox_tst_rg_tags 5
 static entity zox_tst_rg_region = 0;
 static int zox_tst_rg_frames = 0;
 static byte zox_tst_rg_counter_start = 0, zox_tst_rg_tags_start = 0;
@@ -18,7 +19,7 @@ static int zox_tst_rg_mountains_at_town = -1;       // the region's mountains th
 
 static inline entity zox_tst_rg_tag(byte i) {
     const entity tags[zox_tst_rg_tags] = { zox_id(GenerateMountains), zox_id(GenerateTowns), zox_id(GenerateDungeons),
-        zox_id(GeneratePopulation) };
+        zox_id(GeneratePopulation), zox_id(GenerateCaves) };
     return tags[i];
 }
 
@@ -67,8 +68,8 @@ void zox_tst_region_generate_check(ecs* world) {
     const int population = zox_get(region, PopulationMap)->length;
     const int* gone = zox_tst_rg_gone;
     zox_log("[tst] [metric] region_generate counter [%i] tags [%i] at start, frames [%i], tags gone at frames: "
-        "mountains [%i] towns [%i] dungeons [%i] population [%i]", zox_tst_rg_counter_start, zox_tst_rg_tags_start,
-        zox_tst_rg_frames, gone[0], gone[1], gone[2], gone[3]);
+        "mountains [%i] towns [%i] dungeons [%i] population [%i] caves [%i]", zox_tst_rg_counter_start, zox_tst_rg_tags_start,
+        zox_tst_rg_frames, gone[0], gone[1], gone[2], gone[3], gone[4]);
     zox_log("[tst] [metric] region_generate mountains [%i] (at the first town [%i]) towns [%i] dungeons [%i] "
         "population map [%i]", mountains_count, zox_tst_rg_mountains_at_town, towns_count, dungeons_count, population);
     // every module's work
@@ -104,6 +105,10 @@ void zox_tst_region_generate_check(ecs* world) {
     zox_tst_check(!over, "[%i] towns over a mountain", over);
     zox_tst_check(gone[2] >= gone[1] && gone[3] >= gone[1], "dungeons [%i] or population [%i] ended before the towns [%i]",
         gone[2], gone[3], gone[1]);
+    for (byte i = 0; i < 4; i++) {
+        zox_tst_check(gone[4] > gone[i], "caves ended at frame [%i], not after [%s] at [%i]", gone[4],
+            zox_get_name(zox_tst_rg_tag(i)), gone[i]);
+    }
 }
 
 void zox_tsts_region_generate(ecs* world) {

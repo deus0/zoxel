@@ -4,6 +4,7 @@
 //  - a tree low enough to cross the chunk above: wood every trunk height (get_tree_height), from whichever chunk, leaves
 //      over its top, no soil under it
 //  - weeds: soil at the ground, grass on it; flowers: a flower on it; dirt, and a column under the grass height: nothing
+//  - weeds and a tree on ground a cave opened: nothing, the tree's trunk in the chunk over its ground too
 //  - both chunks move on past their vegetation (GenerateCounter down from where it began)
 //  - the trees' drawing (vegetation_draw_tree) is vegetation_across's, their places vegetation_trees'
 #define zox_tst_vc_seed 666
@@ -14,6 +15,7 @@ enum { vc_soil, vc_grass, vc_wood, vc_flower, vc_leaves };
 static const struct { int x, z; byte height, vegetation; } zox_tst_vc_columns[] = {
     { 8, 8, 14, zox_vegetation_trees }, { 2, 2, 10, zox_vegetation_weeds }, { 4, 12, 12, zox_vegetation_flowers },
     { 12, 3, 12, zox_vegetation_dirt }, { 14, 14, 5, zox_vegetation_weeds },
+    { 2, 7, 12, zox_vegetation_weeds }, { 2, 8, 15, zox_vegetation_trees },
 };
 #define zox_tst_vc_columns_count (int) (sizeof(zox_tst_vc_columns) / sizeof(*zox_tst_vc_columns))
 
@@ -67,6 +69,13 @@ static void zox_tst_vc_spawn(ecs* world) {
         heights->value[index] = zox_tst_vc_columns[i].height;
         vegetation->value[index] = zox_tst_vc_columns[i].vegetation;
     }
+    // a region whose one worm opens the last two columns' ground
+    const entity region = zox_new();
+    CaveSegments mouth = { 0 };
+    add_to_CaveSegments(&mouth, (CaveSegment) { { 2.5f, 12, 7 }, { 2.5f, 15.5f, 9 }, 2 });
+    spawn_cave_worm(world, prefab_cave_worm, region, &mouth, 1);
+    dispose_CaveSegments(&mouth);
+    zox_set_link(world, tunk, RegionLink, region);
     for (int k = 0; k < 2; k++) {
         const entity chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_lit, zox_tst_vc_terrain, (int3) { 0, k, 0 }, depth);
         zox_add(chunk, TerrainChunk);

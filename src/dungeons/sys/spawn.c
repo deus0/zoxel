@@ -5,19 +5,6 @@
 //  - stairs to dry ground inside the region, with a shaft where stairs cannot fit
 #define dungeon_ground_step 8   // blocks between the ground heights sampled over a zone
 
-// the lowest ground over a zone, sampled every dungeon_ground_step blocks and along its edges
-static inline int dungeon_ground_low(const TerrainHeights* th, int2 center, byte2 zone) {
-    const int2 low = { center.x - zone.x / 2, center.y - zone.y / 2 };
-    int ground = INT_MAX;
-    for (int x = 0; x <= zone.x; x += dungeon_ground_step) {
-        for (int z = 0; z <= zone.y; z += dungeon_ground_step) {
-            const int2 column = { low.x + int_min(x, zone.x - 1), low.y + int_min(z, zone.y - 1) };
-            ground = int_min(ground, terrain_height_at(th, column));
-        }
-    }
-    return ground;
-}
-
 // the ground over a column for its stairs, dungeon_no_surface where it's wet
 typedef struct {
     const TerrainHeights* heights;
@@ -77,7 +64,7 @@ void dungeons_spawn_system(iter* it) {
                 continue;
             }
             const lint dungeon_seed = position_seed2(seed->value, position);
-            const int ground = has_heights ? dungeon_ground_low(&th, position, size) : 0;
+            const int ground = has_heights ? terrain_rect_ground_low(&th, position, size, dungeon_ground_step) : 0;
             DungeonLayout layout;
             dungeon_layout(&layout, dungeon_seed, position, size, dungeon_floor_level(dungeon_seed, ground, bottom));
             const int2 wall = int2_single(layout.wall);

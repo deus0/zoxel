@@ -3,8 +3,8 @@
 //  - the explicit world's terrain (world_only.c, no player or streaming), a region (empty ones round it) and a tunk
 //    in it made first, then two chunks of the terrain's (prefab_chunk_terrain, sunny) in the tunk: core Generating
 //    once each is initialized (terrains/voxel/sys/render_depth.c), each module's observer adding its tag
-//  - G: its tags (GenerateLandfill, GenerateVegetation, GenerateTowns, GenerateDungeons, GenerateChunkLight,
-//    GenerateChunkSunlit), its counter 6 at most; each ended after the one before (each query's excludes, the light
+//  - G: its tags (GenerateLandfill, GenerateCaves, GenerateVegetation, GenerateTowns, GenerateDungeons, GenerateChunkLight,
+//    GenerateChunkSunlit), its counter 7 at most; each ended after the one before (each query's excludes, the light
 //    once it's all that's left)
 //  - L: Loaded (as its save loaded, chunks3/io/sys/load.c): its light tags alone, no voxel step
 //  - R: a depth coarser, in a tunk of its own at that lod, raised to full (as the stream does) once R's landfill is done:
@@ -12,7 +12,7 @@
 //  - done: no tags, their counters 0, no Generating
 //  - run: bash bsh/tst.sh chunk_generate
 #define zox_tst_cg_seed 4242
-#define zox_tst_cg_tags 6
+#define zox_tst_cg_tags 7
 static entity zox_tst_cg_region = 0, zox_tst_cg_tunk = 0, zox_tst_cg_chunk = 0, zox_tst_cg_loaded = 0;
 static entity zox_tst_cg_raised = 0, zox_tst_cg_raised_tunk = 0;
 // frames: R's tunk raised, its maps done, R's vegetation done
@@ -24,7 +24,7 @@ static int zox_tst_cg_gone[zox_tst_cg_tags];    // the frame each tag went after
 static byte zox_tst_cg_loaded_voxel_steps = 0;  // L's voxel step tags seen
 
 static inline entity zox_tst_cg_tag(byte i) {
-    const entity tags[zox_tst_cg_tags] = { zox_id(GenerateLandfill), zox_id(GenerateVegetation), zox_id(GenerateTowns),
+    const entity tags[zox_tst_cg_tags] = { zox_id(GenerateLandfill), zox_id(GenerateCaves), zox_id(GenerateVegetation), zox_id(GenerateTowns),
         zox_id(GenerateDungeons), zox_id(GenerateChunkLight), zox_id(GenerateChunkSunlit) };
     return tags[i];
 }
@@ -101,7 +101,7 @@ byte zox_tst_chunk_generate_ready(ecs* world) {
         if (!has && zox_tst_cg_seen[i] && !zox_tst_cg_gone[i]) {
             zox_tst_cg_gone[i] = zox_tst_cg_frames;
         }
-        if (i < 4) {
+        if (i < 5) {
             zox_tst_cg_loaded_voxel_steps += zox_has_id(zox_tst_cg_loaded, zox_tst_cg_tag(i));
         }
     }
@@ -137,10 +137,10 @@ void zox_tst_chunk_generate_check(ecs* world) {
     const int* seen = zox_tst_cg_seen;
     const int* gone = zox_tst_cg_gone;
     zox_log("[tst] [metric] chunk_generate counter at most [%i] (loaded [%i]), frames [%i], tags seen at frames: "
-        "landfill [%i] vegetation [%i] towns [%i] dungeons [%i] light [%i] sunlit [%i]", zox_tst_cg_counter_most,
-        zox_tst_cg_loaded_most, zox_tst_cg_frames, seen[0], seen[1], seen[2], seen[3], seen[4], seen[5]);
-    zox_log("[tst] [metric] chunk_generate tags gone at frames: landfill [%i] vegetation [%i] towns [%i] dungeons [%i] "
-        "light [%i] sunlit [%i]", gone[0], gone[1], gone[2], gone[3], gone[4], gone[5]);
+        "landfill [%i] caves [%i] vegetation [%i] towns [%i] dungeons [%i] light [%i] sunlit [%i]", zox_tst_cg_counter_most,
+        zox_tst_cg_loaded_most, zox_tst_cg_frames, seen[0], seen[1], seen[2], seen[3], seen[4], seen[5], seen[6]);
+    zox_log("[tst] [metric] chunk_generate tags gone at frames: landfill [%i] caves [%i] vegetation [%i] towns [%i] dungeons [%i] "
+        "light [%i] sunlit [%i]", gone[0], gone[1], gone[2], gone[3], gone[4], gone[5], gone[6]);
     // every module's work
     zox_tst_check(zox_tst_cg_counter_most == zox_tst_cg_tags, "its counter was [%i] at most, not a count a tag [%i]",
         zox_tst_cg_counter_most, zox_tst_cg_tags);
@@ -151,7 +151,7 @@ void zox_tst_chunk_generate_check(ecs* world) {
     // its order: each voxel step a frame after the one before (its exclude waits on the merge), its light once
     //  they're all done (the same frame as the last: its phase is after theirs), its sunlit after it
     for (byte i = 1; i < zox_tst_cg_tags; i++) {
-        const byte light = i == 4;
+        const byte light = i == 5;
         zox_tst_check(light ? gone[i] >= gone[i - 1] : gone[i] > gone[i - 1], "[%s] ended at frame [%i], before or "
             "with [%s] at [%i]", zox_get_name(zox_tst_cg_tag(i)), gone[i], zox_get_name(zox_tst_cg_tag(i - 1)), gone[i - 1]);
     }

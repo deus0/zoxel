@@ -19,7 +19,7 @@ region   core Generating: each module's observer adds its work (src/_/fun/genera
                 spawn       spawn_dungeon + spawn_dungeon_layout (ins/): its rooms and corridors as its children,
                             deferred, in the same merge as the dungeon, as its GenerateDungeons goes
 
-chunk    Generating: landfill → vegetation → towns → dungeons → light (each its tag, src/_/fun/generate.c)
+chunk    Generating: landfill → caves → vegetation → towns → dungeons → light (each its tag, src/_/fun/generate.c)
                                                           │
               dungeon_chunk_system (sys/chunks.c) ────────┘  zoxp_octree_write, threaded
                 waits       while its region (chunk → TunkLink → RegionLink) is Generating: its layouts are all in

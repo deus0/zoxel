@@ -33,8 +33,8 @@ Terrain, generation, towns, blocks, textures, models: features to do, by module.
   draws the voxels of the structures overlapping it, like towns into tunks (regions/fun/tunk.c)
 - `--findtree`: the player character walks to the nearest tree on its own, with the npc ai's move to a target, so
   npcs can use it too (find a tree, a home, food) and a test can watch it get there
-- Caves (design in doc/design/caves.md): 3D noise first (and its test), then cheese and spaghetti carving, then worms
-  planned by regions
+- Caves ([modules/caves.md](../modules/caves.md), Next): cheese and spaghetti noise carving, then water, lava, ores and
+  monsters (the worms are in)
 - Biomes use their climate: hot ones drier blocks, cold ones snow on top, moisture sets vegetation density
 - Tune zox_biome_blend (the climate distance a blend fades over, 0.035 now) by eye in game
 - Region seeds from the realm's seed and the region's position; mountains generated from them

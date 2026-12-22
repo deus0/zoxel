@@ -1,5 +1,5 @@
 // NOTE: Places vegetation, only in top chunks: a terrain chunk's generate step (GenerateVegetation, its work as it
-//  starts generating: the observer below), after its landfill (its query's !GenerateLandfill)
+//  starts generating: the observer below), after its landfill and caves (its query's !GenerateLandfill, !GenerateCaves)
 void vegetation_chunk3_system(iter* it) {
     zox_sys_on_begin();
     short grass_height = terrain_grass_height * render_distance_y;
@@ -59,6 +59,13 @@ void vegetation_chunk3_system(iter* it) {
         // lakes' bowls grow nothing (heights/fun lakes): no trees out of the water
         TerrainHeights lake_th;
         const byte has_lakes = terrain_heights_begin(world, terrain, &lake_th);
+        // nor does a cave's mouth: its ground is open (the height map doesn't know, and a tree's ground can be in the
+        //  chunk under this one, so its region's segments are asked, not the voxels)
+        CaveSegments caves = { 0 };
+        const int columns = octree_size(terrain_depth) - 1;
+        cave_segments_in(world, zox_get_link(world, tunk, RegionLink),
+            int3_sub(chunk_block_position, (int3) { 0, max_veggie_height, 0 }),
+            int3_add(chunk_block_position, int3_single(columns)), &caves);
         // its tunk's maps, finer than it if raised: a cell's corner read, as a map its size is made
         const byte tunk_lod = zox_getv(tunk, TunkLod);
         const byte map_scale = octree_size(tunk_lod - build_depth);
@@ -115,6 +122,10 @@ void vegetation_chunk3_system(iter* it) {
                     continue;
                 }
                 if (height <= grass_height || height >= stone_height) {
+                    continue;
+                }
+                if (caves.length && cave_voxel_open(&caves, (int3) { chunk_block_position.x + position.x * hmultiplier,
+                    height / hmultiplier * hmultiplier, chunk_block_position.z + position.z * hmultiplier }, hmultiplier)) {
                     continue;
                 }
                 // NOTE: Checks if outer bounds to determine if on top of world
@@ -211,6 +222,7 @@ void vegetation_chunk3_system(iter* it) {
             }
         }
         zox_octree_lock_end(write_lock);
+        dispose_CaveSegments(&caves);
         generate_step_end(world, e, zox_id(GenerateVegetation), counter);
         zox_sys_increment();
     }

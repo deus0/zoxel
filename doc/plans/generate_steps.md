@@ -32,6 +32,9 @@ Done: `GenerateRegion` and its step values are gone (done.md). tst region_genera
 - **Waits** by queries alone: towns `!GenerateMountains`, dungeons `!GenerateTowns`, population `!GenerateTowns` (it
   reads only the towns; it was after dungeons before, now beside them). Towns moved after mountains in the module
   order (src/modules.h, derived from towns naming the tag); no other module moved.
+- **Caves** (2026-12-22) wait by the counter: `GenerateCaves` runs once it's 1, the last of the region's work, as their mouths
+  keep off the mountains, towns and dungeons. Those modules load after caves (vegetation waits on caves), so their tags
+  can't be in its query. A region has room for one step that waits like this.
 - **`GenerateCounter`** (a byte) and the helpers are core's (src/_/com, src/_/fun/generate.c, moved from regions
   2026-12-22), generic for any kind.
 - **Readers** of a done region check `!Generating` (regions/fun/tunk.c, dungeons/sys/chunks.c, town_placer.c, tests);
@@ -59,9 +62,8 @@ Done: `GenerateChunk` and its step values are gone. tst chunk_generate checks it
 - A streamed terrain chunk gets core `Generating` once it's initialized, its save loaded or not
   (`terrain_chunk_initialized_event`, terrains/voxel/sys/render_depth.c); `chunk_lod_system` adds it for a finer lod
   once a generation running ends. A prefab can't hold `Generating`.
-- Voxel steps: `GenerateLandfill` (heights), `GenerateVegetation` after it, `GenerateTowns` after that, then
-  `GenerateDungeons`. Each observer skips `saves.Loaded`, so a loaded chunk has its light alone. Caves will go between
-  landfill and vegetation (`!GenerateLandfill`).
+- Voxel steps: `GenerateLandfill` (heights), `GenerateCaves` after it, `GenerateVegetation` after that, then `GenerateTowns` and
+  `GenerateDungeons`. Each observer skips `saves.Loaded`, so a loaded chunk has its light alone.
 - A step is a merge after the one before, so the steps run over frames (the byte ran them all in one). A tunk's lod can
   rise between them: vegetation and towns wait for its maps, then read them finer than the chunk, at its own depth
   (tst chunk_generate); `chunk_lod_system` makes the chunk again at the finer lod after.
