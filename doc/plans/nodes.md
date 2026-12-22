@@ -45,7 +45,7 @@ Goal: custom nodegraph variables that are easy to set up, a graph entity to own 
   shape node's output wires to a fill (models.md "Node architecture", tst model_shape_node)
 - [x] `Seed`, `ModelFrame` stay components: both are already per process (the process's seed, its model's frame), so
   variables would add nothing; a graph that wants one exposed wires a variable as it would any input
-- [x] Pins (the user's, Unreal's ref variables): `NodeInput` (wired by `VariableLink` to a graph variable or a node's
+- [x] Pins (as Unreal's ref variables): `NodeInput` (wired by `VariableLink` to a graph variable or a node's
   `NodeOutput`, or its own value / `ValueLink` reference), `node_input`, `node_output_write`, `wire_node_input`
   (tst node_inputs); the model nodes read their shapes by them
 
@@ -54,14 +54,14 @@ Goal: custom nodegraph variables that are easy to set up, a graph entity to own 
   `ListScrollX` / `ListScrollY`, as the parts menu's body diagram): `make_list_pannable(world, list)`
 - [x] Right drag pans (`PanDraggerLink` the zevice while held), the wheel zooms about the pointer in steps
   (`pan_zooms`: 0.25 to 3), `pan_view_set_zoom` zooms to fit
-- [x] Zoom scales everything (the user's pick): positions, sizes, lines and fitted texts (`TextFit`: its font refits),
+- [x] Zoom scales everything (picked): positions, sizes, lines and fitted texts (`TextFit`: its font refits),
   from their zoom 1 places (`PanBase`, `PanFontSize`, kept the first time each is placed: spawn at zoom 1, then
   `pan_view_apply`)
 - [x] No scrollbars on one (they clamped its scroll to its contents), all its children drawn and its `Mask` clips them
 - [x] Test `pan_view` (ui module): a right drag moves it by the mouse's move, a notch zooms 1.5 keeping the point
   under the pointer, the panel, its text and a line scaled, the zoom stops at its last step
 - [x] Gamepad: with the selection in one, the right stick pans it, LT and RT zoom (navigation_pan_view_system, `pan_view_stick`, tst pan_view_stick)
-- [x] The big map (the menu map, the user's pick): its view is a pan view; one texture, it reads its scroll and zoom
+- [x] The big map (the menu map, picked): its view is a pan view; one texture, it reads its scroll and zoom
   itself (`map_view_look`: its middle, blocks a texel and texels, zoomed in fewer bigger texels), its arrow and markers
   placed where it drew them (`map_view_pixel`); the minimap stays on its player (tst map_look, map_pan; game test
   big_map: in a played game, panned and zoomed, screenshots tst/big_map/)
@@ -85,7 +85,7 @@ Goal: custom nodegraph variables that are easy to set up, a graph entity to own 
 - [x] Long chains (a shirt's 43 boxes) wrap into bands of 8 columns (tst nodegraph_layout)
 - [x] Speech nodes show their speech, quest nodes what they do (their `ZoxName`, set where they spawn)
 
-### 8. Second pass: editing (the user's, 2026-12-12)
+### 8. Second pass: editing (2026-12-12)
 The UX: right click the graph for a create menu (create → shape3), then click pins to hook a node's output to a fill
 node's "shape" input. Tight code: the editor knows pins and graphs, not models.
 - [x] Pin buttons on node panels: inputs down a panel's left edge, outputs its right, named by role; wires as lines
@@ -110,7 +110,7 @@ node's "shape" input. Tight code: the editor knows pins and graphs, not models.
   runs again) (tst nodegraph_values)
 - [x] Delete: a right click on a node or a variable, "delete" (a node leaves the chain, `remove_node`) (tst
   nodegraph_values, node_remove)
-- [x] Saving graphs (option (a), my pick while the user was away, in its own commits to undo if they choose (b)):
+- [x] Saving graphs (option (a), picked in its own commits, to undo if (b) is chosen):
   `save_nodegraph` / `load_nodegraph` (nodes/fun/save.c) write a graph and everything under it as text, each entity's
   prefab, parent, name, tags, plain data components (bytes in hex: any module's node data, no code of its own) and
   links to the others; the editor's menu "save graph" writes res/graphs/<name>.graph, "open saved" loads it into a new

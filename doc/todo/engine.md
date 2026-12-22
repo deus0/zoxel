@@ -104,11 +104,11 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
   instead of event tags added and removed. The tags fragment tables (each new table runs ~380 observers, 20k to 40k
   moves a flight) but they let systems skip idle chunks entirely; a byte means every system checks 100k idle
   chunks every frame, so idle frame time may go up. Measure both at the high end (idle frame time with 100k chunks
-  loaded, and flying) before changing anything (the user, 2026-11-15; numbers so far in refactors.md, Optimizations)
+  loaded, and flying) before changing anything (2026-11-15; numbers so far in refactors.md, Optimizations)
 - Flecs tables in game: a test of their total (fewer tables, faster queries), in the src tst module over the engine
 - Pipeline sync points checked
 - Binary size: tst binary_size logs it, a budget by zox_tst_binary_mb (logs only till a number is picked)
-	- needs: a budget from the user; check the release build (bsh/build.sh, no --debug) carries no test code
+	- needs: a budget decided; check the release build (bsh/build.sh, no --debug) carries no test code
 	- try to reduce it, proposing bigger changes first
 - Node and model tests
 - `--nohud` for screenshot tests (the hud hidden), and a clear sky view (the player lifted, its body hidden: the

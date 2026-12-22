@@ -200,7 +200,7 @@ the meshing, was the limit at 9 models.
 
 ## Lighting design: what changes light, and what it costs
 
-Decided with the user (2026-11-14). Light stays in the light octrees (flood fill): every entity reads its light from
+Decided 2026-11-14. Light stays in the light octrees (flood fill): every entity reads its light from
 them, so one lighting path keeps terrain, characters and models lit the same.
 
 | Light | How | When it costs |

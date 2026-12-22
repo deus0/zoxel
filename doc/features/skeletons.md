@@ -28,7 +28,7 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
   the face's) among them blends in by its share: `BoneIndexes` is byte4 { bone, other, weight, 0 }, `bone.vert` mixes
   the two bone transforms. A plain joint plane meets at 50/50 from both sides, so the skin stays closed; an arm resting
   on the chest isn't joined to it and doesn't blend. 977 vertices blend on that humanoid.
-- Closed at every corner (2026-11-15, the user saw holes at the shoulders animating): a vertex takes the two bones
+- Closed at every corner (2026-11-15, holes seen at the shoulders animating): a vertex takes the two bones
   most of its corner's 8 voxels are, of those joined to its face's bone directly or through each other (chest,
   shoulder, bicep), the lower bone first when equal, so every face at a corner gets the same two and weight. A face
   merged across voxels can reach a corner none of its bone's voxels touch: it takes that corner's own bones (it gave
@@ -47,7 +47,7 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
   so those new faces took the other part's bone. A joint's blend weight is the lower bone's share either way round
   (rounding each order apart left hairline cracks bent 90 degrees). The test checks every edge of the rest mesh is
   closed per joined piece (242 open before), no joint corner parts in 12 poses, and saves the poses' screenshots.
-- Clothes' parts and no double faces (2026-11-18, the user's play test: skinning very deformed). The painted view
+- Clothes' parts and no double faces (2026-11-18, a play test: skinning very deformed). The painted view
   (tst `body_weights`, `bash bsh/tools/poses.sh --weights`, the Paint Weights setting: bone.vert colours each vertex by its
   bones) showed sleeves split diagonally between shoulder and bicep, a thigh's part up the shorts into the shirt: a
   clothes voxel past the body took the first part found within 3 voxels, in loop order, and one resolved counted for
@@ -59,7 +59,7 @@ Also [character.md](../modules/characters.md), [body_equips.md](body_equips.md).
   body_poses: 0 open edges at Block Res 4 and 5 (242 with the old resolve, no double faces). The combine works on a
   flat grid of parts the body's size (octree lookups made it 26ms, now 12ms at Block Res 5, it was 11ms).
 - Later: the blend is a voxel wide (the corner); wider (sample further from the corner) if joints bend sharply;
-  cloth simulation for capes and skirts (they follow the bone under them for now, the user is fine with that).
+  cloth simulation for capes and skirts (they follow the bone under them for now, which is fine).
 
 ## How it works now
 

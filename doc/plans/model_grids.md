@@ -65,7 +65,7 @@ known costs (doc/todo/current.md, the combine item): the bone resolve's flood, p
 Measured: the Quest walk's lowest low and combine_vox_system's slowest frame, before and after.
 
 ## Goal 5: the combine on octrees, no flattened arrays
-The user (2026-12-21): flattening costs much of the combine (each part's walk into a grid 1-2ms at depth 7, the
+2026-12-21: flattening costs much of the combine (each part's walk into a grid 1-2ms at depth 7, the
 garment masks 0.5-1ms), so the combine stays on octrees: placing octree to octree (a part's closed node placed as its
 whole block, stretched as placed) and the bone growth a cellular automaton over the octree (a node's cells grown as
 one where its neighbours agree, read through the mask octrees, not a grid of them). The flattened-mask automaton

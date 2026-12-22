@@ -70,12 +70,12 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
 4. [ ] [blocks] placed terrain blocks fade in (doc/design/blocks.md; vox blocks do, tst furniture_place): shown
       first as a cube fading in, into the chunk's mesh once shown
 5. [ ] [ui] Options' About: a Reset button (and tooltip) setting every setting to its default
-6. [ ] [ui] a 3D window on a bone as an engine feature and test, not xr_wrist_stats (the user, 2026-12-21: wrist
+6. [ ] [ui] a 3D window on a bone as an engine feature and test, not xr_wrist_stats (2026-12-21: wrist
       stats shouldn't be a test, a bone ui3 window should; xr_wrist_stats flaked on CI, 36 to 36 pixels): 1) a module
       test in src/ui/elements3: a window following a bone entity (FollowTargetLink, FollowOffset), at its offset as
       the bone moves and turns, its metres per pixel kept as its content shrinks; 2) xr/fun/wrist.c placing the pane
       through that path, not its own; 3) xr_wrist_stats out once both hold
-7. [ ] [android] black screen and a frozen phone on return from Home (the user's phone, 2026-12-21), while
+7. [ ] [android] black screen and a frozen phone on return from Home (a phone, 2026-12-21), while
       gpu_restore_android passed on the emulator: it only counts gpu links 10 frames after, on the menu. 1) restore
       smoke tests per material on desktop vulkan (no game: render_smoke's fixture, one material each): the time to
       the first drawn frame, the slowest frame while restoring, the screen after like the one before; 2) the cause

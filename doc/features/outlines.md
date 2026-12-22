@@ -21,7 +21,7 @@ the Camera Outlines setting (unsupported, greyed: gles2, web (webgl in software,
   depth is the nearer of the depth buffer's and the mask's (a shell writes no depth). Width: a block texture's texel
   in world units (`zox_outline_width`, 0.5 / 16), as the outlines baked into block textures, over depth, 1 to 5
   pixels, x0.6 to 1 by the gap, x0.8 to 1.2 by the light's side; alpha 0.5 to 1 by the gap; colour a 0.12 shade of
-  the model's own pixel, near black as the blocks' (the user: match the blocks' style, 2026-11-26). Near and far come from the
+  the model's own pixel, near black as the blocks' (to match the blocks' style, 2026-11-26). Near and far come from the
   camera's projection matrix (rendering/cameras/post_processing/fun/outlines.c), the depth and mask on texture units 1 and 2.
 - **Game view rgb**: it used rgba because the rgb shader's `vec3` output left alpha undefined, the blended view drew
   black on gl; the rgb shader writes alpha 1 now and the game view is rgb (`zox_game_render_texture_alpha`).
@@ -33,7 +33,7 @@ the Camera Outlines setting (unsupported, greyed: gles2, web (webgl in software,
   needs independentBlend); samplers read their unit (`sampler_units`, set by glUniform1i as gl's), units past 0 an
   rbo's depth or mask (`vk_rbo_mask_bit`). The pass binds the units even with outlines off, a sampler's image type
   is checked. lavapipe: gpu meshed skeletons vanish with the mask written (bugs.md), radv draws it all.
-- What isn't yet, in order (the user, 2026-11-26): viewport cameras (split screen, model_views), xr; then a
+- What isn't yet, in order (2026-11-26): viewport cameras (split screen, model_views), xr; then a
   colour per model: an `OutlineColor` on vox models, selection animates it (the mask's id picks it). Later: fog fade
   (fog gets its own rework first), terrain maybe, matching the outlines baked into block textures. Every vox model
   is outlined now, including block voxes (chests, doors) and swaying grass.
@@ -114,7 +114,7 @@ averaged normals are needed:
 
 1. **Prototype** (no engine changes): a test scene, a void camera (the eyelids pattern) on a plain background, with a
    cube, a boned character and a transparent slime. Approach A as a test-only pass, screenshots at a few widths and
-   styles (distance, depth gap, light side), gl. Compared by the user against the old Unity look. If it looks wrong,
+   styles (distance, depth gap, light side), gl. Compared by eye against the old Unity look. If it looks wrong,
    prototype B the same way.
 2. **Per model data**: an `Outline` tag on outlined models plus an id into the realm's (or the renderer's) colour
    table, reusing `Color` for the colour entity if possible (ask before adding components). Selection / targeting

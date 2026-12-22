@@ -5,7 +5,7 @@ its settings (colours, seed, sizes), not new code. The conversion of today's gen
 [block_vox_nodes.md](block_vox_nodes.md) (soil kinds there; patterned kinds, bricks, wood, road, flowers, here and
 there). This plan is what comes with and after it: the shared nodes, the look, new blocks.
 
-Rules (from the user):
+Rules:
 - One graph per kind. A block's settings are its vox's own components, read through its process's `ModelLink`,
   never graph copies.
 - A node kind is a tag (`ModelFillNode`, ...); each does one thing, reused by many graphs.
@@ -84,7 +84,7 @@ Each is a graph of the nodes above, nothing new but its settings:
 
 Order: the shared nodes as the patterned kinds move (cells, band, rings, stems from bricks, wood, road, flowers), then
 the look, then new blocks a few at a time, each with a compare-free test (its graph runs, voxels in the expected
-places) and a picture for the user.
+places) and a picture to look at.
 
 ## Dungeon blocks: wfc from a texture
 
@@ -97,10 +97,10 @@ patterns from wfc with the texture as its input: the texture is the look, wfc ma
   rules (`WfcRules`): the bricks' rows and mortar kept, each block arranged differently.
 - Then the shared ones: crevice shade, outline. The core: the same from its texture, plus a glow (scatter of a bright
   shade, its light as today's).
-- A picture of old and new side by side for the user, not a pixel compare: the look is meant to change.
+- A picture of old and new side by side to look at, not a pixel compare: the look is meant to change.
 - Checked: wfc's patches are the texture's (each 3x3 of the made vox found in the source), seeded the same twice gives
   the same vox.
 
 ## Open
-- Which biomes and recipes use the new blocks: game data (gam/zoxel/blocks/ins), the user's call.
+- Which biomes and recipes use the new blocks: game data (gam/zoxel/blocks/ins), a design call.
 - Variants per block (Look) touches chunk rendering: ask first.

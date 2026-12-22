@@ -4,7 +4,7 @@ A Vulkan build of the game beside the OpenGL one: `bash bsh/build.sh zoxel --vul
 the backend under it changes. Code: [src/graphics/vulkan](../../src/graphics/vulkan/_.c), the window's side in
 [src/apps/sdl/fun/vulkan.c](../../src/apps/sdl/fun/vulkan.c).
 
-## Decisions (the user, 2026-11-20)
+## Decisions (2026-11-20)
 
 - **A state tracker under `zox_gpu_*`.** The renderer drives the gpu through ~130 gl style calls (bind a program, bind
   a buffer, set an attribute, set a uniform, draw). The vulkan module implements the same calls: it keeps the state
@@ -74,7 +74,7 @@ the backend under it changes. Code: [src/graphics/vulkan](../../src/graphics/vul
 - Vsync off picks mailbox, else immediate (`vulkan_set_vsync`, from the app's setting).
 - **Contexts** (`dat/_.c` `vk_context`, `vk_ctx` a thread's): gl's bound state, the command buffer, each program's
   uniform values (`vk_program_state`), and per frame in flight the ring, descriptor pools and secondary buffers.
-- **Recording on threads** (`workers.c`, the user's option B, 2026-11-20): a render system registered with
+- **Recording on threads** (`workers.c`, option B, 2026-11-20): a render system registered with
   `zox_render3_system_parallel` (tag `RenderParallel`, multi threaded so flecs splits it) is run by
   `zox_gpu_run_system` in parts, one per worker thread (`zox_run_part` on stages 1 up, while flecs' own workers wait
   for the single threaded camera loop). Each part starts from the main thread's state and records a secondary
@@ -98,7 +98,7 @@ the backend under it changes. Code: [src/graphics/vulkan](../../src/graphics/vul
 - The same seed doesn't always make the same scene (the last far 32 pair drew different chunk counts), so compare
   runs by their chunks and instances drawn too.
 - Slabs (`slabs.c`): mesh uploads used a `vkAllocateMemory` each, 29% of the main thread while far terrain streamed.
-- Next, in order (the user, 2026-11-20): recording draws on worker threads, then the rest of the parts, then gpu
+- Next, in order (2026-11-20): recording draws on worker threads, then the rest of the parts, then gpu
   meshing. Device local buffers for discrete gpus with it.
 
 ## Android

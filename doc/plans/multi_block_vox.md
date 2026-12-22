@@ -1,7 +1,7 @@
 # Multi block vox models (plan)
 
 A world model taller or wider than one block: street lamps (2-3 blocks), tall grass, doors, later trees as
-models. The user's worry: it can go across chunks. Short answer: the model doesn't have to, only its blocks do,
+models. The worry: it can go across chunks. Short answer: the model doesn't have to, only its blocks do,
 and blocks already cross chunks (trees). Not started; open questions at the end.
 
 ## How a block model works now
@@ -57,7 +57,7 @@ Nothing in drawing ties the model to its block's cube: the instance is a transfo
    beside roads, their head's light seeded at generation (towns/sys/walls.c). Its model cube is 4 blocks a side.
 5. Fireflies (particles, B's lane).
 
-## Answered by the user (2026-11-15)
+## Answered (2026-11-15)
 
 - **Faces:** there's no translucent or "solid without faces" block material yet. The plan for materials is a
   refactor of chunk meshes by material: vox -> a chunk material with its sides -> mesh lods (water and others,
@@ -77,7 +77,7 @@ Nothing in drawing ties the model to its block's cube: the instance is a transfo
   the offset kept in per block data (the same store doors would use).
 - Rotated models (a door on any wall): with doors.
 
-## Build order: bed and door first (the user, 2026-11-15)
+## Build order: bed and door first (2026-11-15)
 
 A bed (2 wide, rotatable) and a door (2 tall), both generated models, both turned by the way the placer faces. The
 lamp comes after, on the same support. What the code looks like today, read for this:
@@ -111,10 +111,10 @@ Steps, each with its test:
 5. **Door state** (open, closed), after the above: the same store. Done 2026-11-19 (vodes/doors): block_data_active
    (128) on the base's and fillers' data, collisions skip a voxel with it, tst doors.
 
-### Where a placed block's direction lives (needs the user's nod before step 4)
+### Where a placed block's direction lives (needs a nod before step 4)
 
 A block id is a byte, so the direction can't be in it without an id a direction. The proposal, the "per block data
-for custom ones" the user mentioned:
+for custom ones" asked for:
 
 - `BlockStates` on a chunk: a short list of `{ byte3 position, byte state }`, only for voxels that have a state
   (beds, doors: a few a chunk at most). The low 2 bits are the direction, the next bit a door's open state; other
@@ -127,10 +127,10 @@ for custom ones" the user mentioned:
 - A filler finds its base by searching the voxels round it, at most the largest size away, for a base whose box
   (from its size and direction) holds it.
 
-Alternatives: four block ids a rotatable block (8 ids for a bed and a door, of 255: the user wants ids kept); or
+Alternatives: four block ids a rotatable block (8 ids for a bed and a door, of 255: ids are to be kept); or
 the direction on the vode entity only (lost when the chunk unloads, so it would still have to be saved somewhere).
 
-**The user's answer (2026-11-15): yes, on two conditions.** It must cost little on disk and stay efficient for
+**Answer (2026-11-15): yes, on two conditions.** It must cost little on disk and stay efficient for
 large chunks, and it needs an io test. So: nothing is written for a chunk with no states (most chunks); a chunk
 with states writes a count and 4 bytes a state (3 for the position, 1 for the state); the io test saves a chunk
 with a bed and a door facing different ways, loads it, and checks the states and the file's size (a chunk with no

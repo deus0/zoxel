@@ -5,7 +5,7 @@ animation based: the press starts a swing, the effect lands at the swing's impac
 Steps 1 to 4, 6 and 7 done (punch, place and eat are instant, each a swing of its own time, hitting at its marks). Open
 questions at the end.
 
-The user's answers (2026-11-19):
+Answers (2026-11-19):
 - any cast (a warmup) shows a castbar
 - the punch only damages on its hit: its windup is just the swing's animation, not a cast
 - impacts as events (observers of the swing's marks), consumables as an items submodule, the bones swing code made

@@ -27,7 +27,7 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
 	- PlayerStateDirty, ActiveActionDirty, GenerateCharacter: state machines read by value, left as they are
 - The shared `Generate` state (a `zoxc_state` byte, deprecated: doc/engine/depreciated.md "Byte states") off its
   ~55 files: biomes, textures, characters, parts, quests, npcs, nodes, maps..: `Generate` itself becomes a generic
-  tag (the user, 2026-12-21), used where it applies (the systems' queries also match the entity's kind, i.e. Biome),
+  tag (2026-12-21), used where it applies (the systems' queries also match the entity's kind, i.e. Biome),
   a `GenerateX` tag only where one entity has several generators done apart (the texture Draw tags); core
   `Generating` while busy. The byte generators too (GenerateChunk 111 uses, GenerateMusic, GenerateName), and
   GenerateCharacter, a state. Until this refactor the byte generators become their own GenerateX tags (GenerateModel,
@@ -141,8 +141,8 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   system moves them all by the same rules; tests read no real devices and set that input. Discuss first
   (doc/plans/poly_terrains.md, Later)
 - Physics adds forces, never sets velocity or rotation (doc/modules/physics.md, the rule, 2026-11-28):
-  - mouse look by torque: the option is in (setting "Physics Turn", tst physics_turn), the user to play test it
-- Third person camera orbits more naturally (the user, 2026-11-28), as Mario Odyssey's: it swings round behind the
+  - mouse look by torque: the option is in (setting "Physics Turn", tst physics_turn), to play test
+- Third person camera orbits more naturally (2026-11-28), as Mario Odyssey's: it swings round behind the
   character as it runs (lazily, not snapped), the stick or mouse takes over at once and keeps the view where it was
   left, it leans ahead of a turn and pulls in out of walls; now it orbits only by the mouse (controllers3/sys/orbit.c)
 - Block voxes from models into blocks: a block links its model and is tagged, no models module code needed
@@ -343,7 +343,7 @@ it, an Update variant tag the update systems read as a [none] term)
 
 - Vox model chunks and terrain chunks do the same jobs two ways (a code read 2026-12-21; face counting and the gpu grid
   fill are merged by doc/plans/model_grids.md). Why: coloured and textured chunks share one code path wherever they
-  can, so a change can't fix one and leave the other stale (the user, 2026-12-21). Most code first:
+  can, so a change can't fix one and leave the other stale (2026-12-21). Most code first:
 	- cpu face visibility: build_colored.c's node pyramid walk (is_adjacent_all_solid, build_voxel_faces_*) vs
 	  build_grid.c's byte grid (voxel_grid_fill, voxel_grid_shows): colored onto a grid with per-cell sides (~150 lines)
 	- the meshing compute program owned twice (vox_gpu.c vox_gpu_mesher vs lights3/sys/gpu_mesh.c chunk_gpu_terrain),
@@ -474,7 +474,7 @@ it, an Update variant tag the update systems read as a [none] term)
   instance buffers (particles3), the 2D textured square mesh (rendering2); could be mesh entities
 - grass meshes: a tall grass block is 18k triangles at full detail (tst vox_instances_stress --gpu --release logs
   it), each stalk voxel its own shade so no faces merge; one colour a stalk would let its sides merge into a few
-  quads (asked the user first: it changes the grass's look); greedy meshing plan: doc/modules/chunks3.md
+  quads (to decide first: it changes the grass's look); greedy meshing plan: doc/modules/chunks3.md
 - Cube lines (cube_line_render_system) and quad lines still draw an entity at a time: instance them too (gizmos)
 - MeshColorsDirty checked as MeshReady is (a MeshColorsReady), fixed in light3_build_system
 - Texture generation by node graph and node process
@@ -591,7 +591,7 @@ Performance work: measured first, compared after.
 	  systems and a ~2.5 to 3ms merge (that frame's table changes), no one system spiking (the stream sweep was 6.6ms,
 	  spread over frames now)
 	- the chunk dirty states (RenderDepthDirty, RenderDistanceDirty, LightOctreeDirty, NpcSpawnZoneDirty) become event
-	  tags as doc/engine/states.md says (the user, 2026-12-21: tags, not a DirtyState bitmask), so their increment
+	  tags as doc/engine/states.md says (2026-12-21: tags, not a DirtyState bitmask), so their increment
 	  systems (~0.4ms a frame over every chunk) and readers only see dirty chunks. Profile before and after
 	- then the build chain's tags (BuildChunkSides, BuildMesh, MeshDirty, ChunkLodDirty, ChunkUpdate, FindNeighbors):
 	  400 to 600 table moves a frame, most of the ~0.85ms merges and ~0.35ms observers an average frame
@@ -632,7 +632,7 @@ Performance work: measured first, compared after.
 	- ~6000 frames in 20s; frames over 25ms: 173, then 94 to 111 with bones, the combined vox and the renderer
 	  child non fragmenting (tables in them 2849 to ~2000). What's left in them: app_gpu_end_system ~10ms (the
 	  swap, top system in 102 of 111), merges ~7ms
-	- the event tags stay (the user, 2026-11-15): they're there so queries idle on nothing, for larger draw
+	- the event tags stay (2026-11-15): they're there so queries idle on nothing, for larger draw
 	  distances; the gpu swap goes down with vulkan
 	- next: systems that mostly idle on fewer workers, the vox lod meshes and bake textures still ChildOf (33 and 42 tables in slow frames), quests and
 	  dialogue pairs a npc

@@ -28,7 +28,7 @@ static inline float population_town_share(int population) {
 
 // a character type's spawn weight in a chunk: villagers and critters (animals) busy towns, monsters keep to the wild
 //  - the wild rolls as each type's SpawnChance, a town villagers and critters (farm animals, pets), no monsters:
-//      they fade out over the falloff past the walls, none inside (a few did, the user, 2026-11-23)
+//      they fade out over the falloff past the walls, none inside (a few did, 2026-11-23)
 //  - in the zoxel realm a town is about a third villagers, two thirds critters (it was two thirds villagers, towns
 //      felt too full of humanoids and short of animals, 2026-11-19)
 #define population_villager_boost 20.0f    // villagers weigh this many times more in a town (1 + it)

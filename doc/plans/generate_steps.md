@@ -2,9 +2,9 @@
 
 Proposal (2026-12-21), for review before code. GenerateRegion first (the pilot), then GenerateTunk and the chunks.
 
-## Decided (the user, 2026-12-22)
+## Decided (2026-12-22)
 
-- Modules use the generic `Generate` tag where it can be generic, to keep components few (the user, 2026-12-22):
+- Modules use the generic `Generate` tag where it can be generic, to keep components few:
   each module's system queries `Generate` with the entity's kind (Region, Tunk). A module's own tag
   (i.e. GenerateTowns) only where its step must wait on another's or run apart.
 - `Generating` by a counter, `GenerateCounter`, not by order: an observer in each module adds 1 to the entity's
@@ -38,7 +38,7 @@ Each way has a step tag per module (`GenerateMountains`, `GenerateTowns`, `Gener
 A step's system matches `[none] GenerateX`, does its work and ends its step. Core `Generating` (non fragmenting) is
 on while any step is left, which is what "done" readers check.
 
-### 1. Relay observers (the user's idea)
+### 1. Relay observers
 
 The later module observes the earlier module's tag. When that tag is removed (OnRemove), it adds its own:
 `zox_on_remove(towns_after_mountains, [none] mountains.GenerateMountains, [none] regions.Region)` adds `GenerateTowns`.
@@ -101,7 +101,7 @@ in no order, so they don't chain. Way 2 extends them: the same `Generating`, wit
 
 Way 2. A module knows only its own step and the one it waits on, and by name, so the load order doesn't constrain
 the steps. One function ends a step, starts the next, and clears `Generating` at the end. A game's step joins the
-same way. The user's relay (way 1) is close: way 2 is the same relay written as data, with the end known. If the
+same way. The relay (way 1) is close: way 2 is the same relay written as data, with the end known. If the
 relays are wanted as observers, core can turn the list into them, but the function avoids the merge timing and the
 deleted entity case.
 

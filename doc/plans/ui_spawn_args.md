@@ -29,10 +29,10 @@ width no caller passed (always 0), so it fits the list's width alone, as before.
 - `render_disabled` becomes the Invisible tag added at spawn (doc/todo/refactors.md). No spawn struct carries it now:
   the list's rows set `render_disabled` in an ElementSpawnData nothing read, and `spawn_header_old` set Invisible
   from it; both are gone with the structs
-- Now unused, kept for the user to decide: SpawnTextData, SpawnHeaderData, SpawnWindowData, SpawnWindowUsersData
+- Now unused, kept for a decision: SpawnTextData, SpawnHeaderData, SpawnWindowData, SpawnWindowUsersData
   (with `calculate_grid_window_size`), the `zox_slider_type_*` defines, and the font thickness settings the struct
   spawns carried (`button_font_thickness_fill`, `button_font_thickness_outline`, `close_button_font_thickness`,
   `close_button_fonto_thickness`, `header_font_thickness`; text spawns never read them)
 - Spawn structs in elements3, texts and glyphs with no use past their typedef: ParentData, Canvas3DData,
   PrefabData, SpawnDataPopup3, SpawnDataElement3, SpawnDataElementbar3D, SpawnGlyph (in a comment). Removed only if
-  the user says
+  asked

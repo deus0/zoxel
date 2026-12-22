@@ -5,7 +5,7 @@ The first step of "Trees" (doc/todo/current.md, [tunk_quadtrees.md](tunk_quadtre
 and tunk maps can sit on it. How the trees work and cost: [doc/modules/octrees.md](../modules/octrees.md).
 
 Audited 2026-12-14. Steps 1 to 7 below are done (behaviour and data layout the same); the proposals at the end need
-the user.
+a decision.
 
 ## What there is
 
@@ -134,7 +134,7 @@ Next, safe (no layout change):
 10. Clearer names: `getv_nearby_max_T` to `getv_nearby_lit_T`, `optimize_by_max_T` to `raise_max_T` (a rename
     over lights3 only)
 
-## Proposals for the user
+## Proposals
 
 1. **Links out of the tree** (refactors.md): a chunk's links in a table keyed by position and depth (a small
    hashmap, links are rare: block voxes, doors). Then `ptr` is always children, VoxelNode drops `type`

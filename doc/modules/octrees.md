@@ -99,10 +99,10 @@ doc/engine/commands.md):
 
 ## What's worth doing
 
-Option 1 is under way (the user picked it). Options 2 to 4 change the architecture: the user is unsure about them,
+Option 1 is under way (picked). Options 2 to 4 change the architecture and are undecided,
 so they're research notes, not plans; each would need its own doc/plans doc and measurements first.
 
-1. **Dig with the tree, not into it** (the user picked this one, 2026-11-15). Where the per voxel reads are, by
+1. **Dig with the tree, not into it** (picked 2026-11-15). Where the per voxel reads are, by
    their share of the cpu flying: smooth lights 4.6% (`build_smooth_lights_system`, `smooth_face_lights`,
    `zox_apply_smooth_lights`), the light flood 5% (`light_flood_system`, `flood_light`: a flood fill, 3 walks and
    2-3 locks a step, capped at 256 steps a run), then small ones (vox_texture.c, combine.c, ground.c, the
@@ -124,5 +124,5 @@ so they're research notes, not plans; each would need its own doc/plans doc and 
 4. **Sides without a tree.** Done (2026-11-25): `SidesOctree` is gone, faces come from a voxel grid
    (chunks3/sys/build_grid.c).
 
-For the user's larger draw distances the count of chunks matters more than a chunk's tree: see next.md
+For larger draw distances the count of chunks matters more than a chunk's tree: see next.md
 "Tests" for the 100k chunk stress test (event tags against a byte state).

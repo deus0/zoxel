@@ -239,8 +239,8 @@ of each slice. So build it as a pass over the slices after the walkers, not insi
      expected (a 16 x 16 slab's top is 1 quad), and rendered with merging on and off, the screenshots identical
      (or the same vertex colour at every face corner, sampled)
    - `vox_instances_stress --gpu --release`: instanced frame time before and after (a fixture model, not grass)
-3. Grass stalks one colour each (a palette index a stalk, not a voxel), so their sides merge: an art choice, check
-   with the user first.
+3. Grass stalks one colour each (a palette index a stalk, not a voxel), so their sides merge: an art choice, to be
+   decided first.
 4. Skeleton meshes: same bone, no joint blend, bones emitted with the quad; body_poses passing.
 5. Terrain: textures repeating in a tile, then the light decision above; perf_fly and terrain_render, dig_light (no
    flash).

@@ -296,6 +296,7 @@ Flecs patch application. See [past build failures](mistakes.md#run-lint_builds-b
   - test logs are unbuffered, so a crash keeps its last lines
   ```
 
+- Docs and comments date a decision (`decided 2026-12-22`) and never name who made it.
 - Pull with rebase, so the history stays one line: `git config pull.rebase true` (a plain pull merged and split it).
 - **Two remotes in one.** `origin` fetches from GitHub, but pushes to GitHub *and* Codeberg:
 

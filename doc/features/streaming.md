@@ -115,7 +115,7 @@ Simulated with the game's own distance (`int2_distance`, rounded down) and LOD b
 | 16 | 4 | 889 | 1089 | 152 (76 / 76) | 360 | 33 | 545 | 9.1s |
 | 32 | 4 | 3405 | 4225 | 248 (124 / 124) | 1800 | 65 | 2113 | 35.2s |
 
-The user's settings are Far 8, Near 3, Vertical 3. `terrain_depth` is 4 by default (`chunks3/set/_.c`).
+The settings played with are Far 8, Near 3, Vertical 3. `terrain_depth` is 4 by default (`chunks3/set/_.c`).
 
 ### A timed run
 
@@ -196,7 +196,7 @@ The test has to see the problem before anything is changed.
 - Add a flying test (doc/todo/next.md mentions `perf_fly`): move the player at a steady speed across ~10 tunks and log, per
   second, the queue size, the slots used by kind (LOD, distance only, spawn), and, most important, **how long the
   tunks within 2 of the player take from crossing to their new LOD's mesh being active**. That last number is what
-  the user feels.
+  the player feels.
 - Log those as `[tst] [metric]` lines so runs before and after each change compare.
 
 ## Plan
@@ -227,11 +227,11 @@ Each step is its own commit, measured with the test above before and after.
 - `zox_chunk_lod_dirty_start` and `zox_chunk_lod_dirty_generate` are both 1 (`chunks3/com/_.c:53`).
 - `fudge_frustum_extents = 1.1f; // ehh?? we need this??` (`streaming/set/_.c`).
 
-## Questions for the user
+## Questions
 
 - Should distance-only updates still reach chunks right away (npc and vegetation LODs), or can they lag behind LOD
   changes?
-- ~~Is the 0.1s transition timer there to hide a flicker?~~ Yes (the user, 2026-11-14): there were real flicker bugs, and
+- ~~Is the 0.1s transition timer there to hide a flicker?~~ Yes (2026-11-14): there were real flicker bugs, and
   much of the transition (timers, waiting on lights, `BuildDisabled`) was fudged to hide them. Treat it as replaceable:
   write a test that catches the flicker first (i.e. a chunk with no active, built, lit mesh for a frame while it swaps),
   then try simpler swaps against it.

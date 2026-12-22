@@ -253,7 +253,7 @@ chunks, 4608 block voxes a round) and `vox_instances_stress` (1000 to 16000 inst
 `perf_vode_edits` stays the perf benchmark (768 block voxes, the same code).
 
 Perf runs: compare on the same land and machine state. `zox_tst_seed=666` gives new games a fixed seed (random land
-swung perf_fly 319 to 851 frames), `--stress --far 8` the user's far distance, `--gpu` the real gpu (stop Moss first,
+swung perf_fly 319 to 851 frames), `--stress --far 8` the far distance played with, `--gpu` the real gpu (stop Moss first,
 it shares it), e.g. `zox_tst_seed=666 bash bsh/tst.sh perf_fly --gpu --stress --far 8`. perf_fly logs the queue, its
 slots by kind and the near lod latency (doc/features/streaming.md).
 

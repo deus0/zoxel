@@ -24,7 +24,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-20 [zoxel] the start screen's cube smaller: its scale 1.0 to 1.4 (was 1.6 to 2.6), zoxel_start_cube_scales in gam/zoxel/set
 - 2026-12-20 [xr] the options window's size: 62% of an eye's width in the simulator, fine for now (doc/design/ui.md: half to 60%)
 - 2026-12-19 [xr] multiview in one pass with post processing on, gl and vulkan: the Quest matched on both (each eye alone against both in one pass, RMSE 0.004-0.018), gl's reference layer copied by glCopyImageSubData
-- [x] [xr] 12, the black screen once on the headset: a render issue fixed earlier (the user), not seen since; render
+- [x] [xr] 12, the black screen once on the headset: a render issue fixed earlier, not seen since; render
   regression tests cover its kind
 - [x] [xr] 13 on the Quest (vulkan): post processing in one multiview pass ran (post [1.00]), each eye alone against
   both 0.004-0.018 (a turn 0.117); android had never copied res/shaders/xr (nor textures/quests): assets.txt now
@@ -167,7 +167,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - [x] XR: LT and RT stepped the navigator in pointer mode: a gamepad device beside the controllers (a headset's)
   navigating let any device's triggers step. A pointer's (a device with a ray) step only while a pointer's navigator's
   on (L3 R3), else they only click (huds/sys/navigator.c). tst xr_pointer_triggers
-- [x] Quest: homes dim inside in daytime: decided as it is (the user, 2026-12-14): a home's light is the light
+- [x] Quest: homes dim inside in daytime: decided as it is (2026-12-14): a home's light is the light
   simulation's (sky light in through its windows, its lamps), never brightened or faked; tst home_light measures it
   (a 7 x 7 hut: 223 beside a window, 95 to 127 in the far corner)
 - [x] XR lean (play test, worn): one foot stepped alone, the body moved while leaning in place. The body crept after a
@@ -2074,7 +2074,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
   what the legs lost (the head and a first person camera 17cm lower), slower (0.45 of the walk), no running; the body's
   bob now from each leg's real height (thigh and knee angles, its bone lengths), the feet within 2cm crouched or not.
   tst crouch (L3 on a test gamepad), tst walk_views records walk_views/crouch.gif; a headset crouches by the body
--x XR: looking down the eyes went into the head (the user: the head through the body crouching or looking down): the
+-x XR: looking down the eyes went into the head (the head through the body crouching or looking down): the
   head bone turned by the headset on top of the chest's lean (its parent), and the look's bend (0.95 radians) sank the
   body's neck 9.5cm under the eyes; the head's turn takes the lean off (xr_head_bone_system), the bend is 0.3 (the head
   turns at its neck now, the eyes swing out ahead of the chest by themselves). tst xr_look_down crouches looking down

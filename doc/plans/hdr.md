@@ -20,7 +20,7 @@ A technical plan, for review before code. todo: "hdr support", extra colours in 
 - Found on the way: tst options_tabs set settings while iterating the app's children; a new setting's first Dirty
   made a table and ended the iteration (a segfault). It gathers them first now.
 
-## The user's calls (2026-11-27)
+## Decided (2026-11-27)
 
 - An HDR monitor is here later to test with: write stage B's code and tests first.
 - No HDR display found: the HDR toggle is greyed (SettingUnsupported), as Camera Outlines is.
@@ -59,7 +59,7 @@ B builds on A: without values past 1 there's nothing for an HDR screen to show. 
 - **RGBA16F** on both backends. Not R11F_G11F_B10F: its 5 and 6 bit mantissas band skies and fog more than bytes
   do (a 1/64 step from 0.5 to 1), and vulkan doesn't promise blending on it. RGBA16F is a colour attachment,
   blended and sampled on every vulkan gpu, and the same on both keeps the gl / vulkan screenshots alike.
-- Only while a tonemap is on (the user, 2026-11-27): it doubles the target's memory, and clamp has no use for it.
+- Only while a tonemap is on (2026-11-27): it doubles the target's memory, and clamp has no use for it.
 - Supported: gl 3.3 always; gles3/webgl2 with `EXT_color_buffer_float` (or `_half_float`); gles2 never. Greyed out
   when unsupported, like Camera Outlines (`zox_camera_outlines` / `zox_gpu_outlines_supported`).
 - Screenshots and readback (vulkan read.c only knows rgba/bgra unorm) read the canvas, after the tonemap: check
@@ -110,7 +110,7 @@ The source of values past 1, in order:
 
 ### A3.1 Glow (built, 2026-11-27)
 
-The user's design: a value carried with the data, not a material of its own (a glow material with its own mesh was
+The design: a value carried with the data, not a material of its own (a glow material with its own mesh was
 tried and dropped: one brightness for all, no glowing liquids, a mesh and a system a kind).
 
 - **Mesh colours are rgba** (`MeshColors`, was `MeshColorRGBs`): rgb as before, the alpha a vertex's glow (0 none).
@@ -206,7 +206,7 @@ tried and dropped: one brightness for all, no glowing liquids, a mesh and a syst
 
 ## Later: vox colours past 1 and a wider range
 
-After realm colour generation is redone (the user, 2026-11-27):
+After realm colour generation is redone (2026-11-27):
 
 - **Glow per palette colour**: a vox palette entry gets an intensity (a byte, 0 to 8 times), not float colours: a
   vox stays bytes, its mesh vertices carry it (rgb bytes + a glow byte, or the alpha), the shader multiplies. Eyes,
