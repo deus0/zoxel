@@ -15,7 +15,8 @@
 #define nodegraph_view_max 128
 #define nodegraph_view_panel ((int2) { 120, 28 })
 #define nodegraph_view_font 16
-#define nodegraph_view_icon 64
+#define nodegraph_view_icon 80
+#define nodegraph_result_icon 160
 #define nodegraph_title_offset 24
 
 // the graph e is in: its NodeGraph ancestor, else its topmost node (a graph that's only its first node)
@@ -328,6 +329,17 @@ static void nodegraph_view_layer(ecs* world, entity list, entity element, byte a
     zox_setv(element, BonusLayer, above - 1);
 }
 
+static entity spawn_nodegraph_role_button(ecs* world, entity list, const char* label, int2 at, int2 size,
+    byte font, byte alignment, entity role, entity target)
+{
+    const entity2 button = spawn_styled_panel_button(world, list, label, at, size, alignment, font, role);
+    nodegraph_view_layer(world, list, button.x, 4);
+    zox_setv(button.y, Layer, zox_getv(list, Layer) + 5);
+    zox_setv(button.x, Target, target);
+    zox_setv(button.x, ClickEvent, &button_event_nodegraph_node);
+    return button.x;
+}
+
 // a button in the view, layer over the list's (4: over its lines)
 static entity spawn_nodegraph_view_button(ecs* world, entity list, const char* text, int2 position, int2 size,
     byte font, color outline, entity target, byte above)
@@ -359,20 +371,11 @@ static entity nodegraph_spawn_value_field(ecs* world, entity list, entity target
     int2 position, int2 size, byte font)
 {
     const byte layer = zox_getv(list, Layer) + 5;
-    const entity2 field = spawn_button(world, prefab_button, list, value, position, size, float2_half,
-        zox_alignment_centre, font, (byte2) { 4, 2 }, editor_button_fill, color_white,
-        editor_color_font, editor_color_fonto);
-    zox_add(field.x, TextLabel);
-    zox_add(field.x, TextInput);
-    zox_add(field.x, TextInputSubmit);
+    const entity2 field = spawn_styled_panel_field(world, list, value, position, size, font);
     zox_add(field.x, NodegraphValueField);
     zox_setv(field.x, Target, target);
-    zox_setv(field.x, ClickEvent, &on_click_input_field);
     nodegraph_view_layer(world, list, field.x, 5);
     zox_setv(field.y, Layer, layer + 1);
-    zox_add(field.y, TextFit);
-    zox_setv(field.y, TextFitFontSize, font);
-    zox_setv(field.y, TextFitWidth, size.x);
     return field.x;
 }
 
@@ -464,18 +467,12 @@ static byte nodegraph_edit_value(ecs* world, entity target, const char* text) {
 }
 
 static void nodegraph_view_socket(ecs* world, entity list, int2 at, color tint) {
-    const int2 size = int2_single(10);
-    const entity socket = spawn_uic(world, prefab_element_frame, list, float2_half, at, size, size, tint, tint);
-    zox_setv(socket, FrameCorner, 2);
-    zox_setv(socket, OutlineThickness, 1);
+    const entity socket = spawn_panel_socket(world, list, at, tint, 0);
     nodegraph_view_layer(world, list, socket, 5);
 }
 
 static entity nodegraph_action_socket(ecs* world, entity list, int2 at, color tint, entity target, ClickEvent action) {
-    const int2 size = int2_single(12);
-    const entity socket = spawn_uic(world, prefab_clickable, list, float2_half, at, size, size, tint, tint);
-    zox_setv(socket, FrameCorner, 2);
-    zox_setv(socket, OutlineThickness, 1);
+    const entity socket = spawn_panel_socket(world, list, at, tint, 1);
     zox_set_link(world, socket, NodegraphSocketLink, target);
     zox_setv(socket, ClickEvent, action.value);
     nodegraph_view_layer(world, list, socket, 5);
@@ -486,8 +483,9 @@ static entity spawn_nodegraph_view_pin(ecs* world, entity list, entity pin, int2
     char role[224];
     const NodegraphPinInfo info = nodegraph_pin_info(world, pin);
     nodegraph_pin_label(world, pin, info, role, sizeof(role));
-    const color outline = chosen ? color_white : info.tint;
-    const entity e = spawn_nodegraph_view_button(world, list, role, position, size, nodegraph_pin_font, outline, pin, 4);
+    const byte alignment = zox_has(pin, NodeOutput) ? zox_alignment_right : zox_alignment_left;
+    const entity e = spawn_nodegraph_role_button(world, list, role, position, size, nodegraph_pin_font, alignment,
+        chosen ? zox_id(PanelHeader) : zox_id(PanelCaption), pin);
     zox_setv(e, ClickEvent, ((ClickEvent) { &button_event_nodegraph_pin }).value);
     if (zox_has(pin, NodeInput)) {
         zox_add(e, ClickOnPress);
@@ -645,7 +643,7 @@ static int nodegraph_label_width(const char* label, int font) {
     return calculate_zext_size((const byte*) label, strlen(label), font, (byte2) { 4, 2 }, default_line_padding).x + 12;
 }
 
-typedef struct { int count, width; } NodegraphPropertyMeasure;
+typedef struct { int count, caption, value; } NodegraphPropertyMeasure;
 
 static void nodegraph_measure_property(entity component, const char* label, const char* value, byte toggle, void* context) {
     (void) component;
@@ -653,7 +651,8 @@ static void nodegraph_measure_property(entity component, const char* label, cons
     measure->count++;
     const int label_width = nodegraph_label_width(label, nodegraph_pin_font);
     const int value_width = nodegraph_label_width(toggle ? "Off" : value, nodegraph_pin_font);
-    measure->width = int_max(measure->width, label_width + value_width + 12);
+    measure->caption = int_max(measure->caption, label_width);
+    measure->value = int_max(measure->value, value_width);
 }
 
 static NodegraphViewLayout nodegraph_view_measure(ecs* world, NodegraphViewNode_array_d* nodes,
@@ -674,7 +673,7 @@ static NodegraphViewLayout nodegraph_view_measure(ecs* world, NodegraphViewNode_
         if (measure.count) {
             node->width = int_max(node->width, nodegraph_label_width("Properties +", nodegraph_pin_font));
             if (node->properties_open) {
-                node->width = int_max(node->width, measure.width + 16);
+                node->width = int_max(node->width, measure.caption + measure.value + 28);
             }
         }
         int pins = 0;
@@ -725,7 +724,8 @@ static NodegraphViewLayout nodegraph_view_measure(ecs* world, NodegraphViewNode_
     const int edge = (int_min(layout.columns, nodegraph_view_wrap) - 1) * layout.stride.x / 2;
     const int clearance = layout.panel.x / 2 + 50 + layout.wire_space;
     layout.left = -edge - clearance - layout.variables.x / 2;
-    layout.result = (int2) { nodegraph_label_width("Final result", nodegraph_view_font), layout.panel.y };
+    layout.result = (int2) { int_max(nodegraph_label_width("Result", nodegraph_view_font), nodegraph_result_icon + 24),
+        layout.panel.y };
     layout.right = edge + clearance + layout.result.x / 2;
     for (size_t i = 0; i < nodes->size; i++) {
         const NodegraphViewNode node = nodes->data[i];
@@ -786,7 +786,8 @@ static int2 nodegraph_view_capture_size(ecs* world, entity graph, int preview_ro
     get_editor_entity_label(world, graph, title, sizeof(title));
     const int top = (layout.bands - 1) * layout.rows * layout.stride.y / 2;
     const int high = int_max(146, int_max(top, (int) variables->size * 36) + 136);
-    const int low = -int_max(top + (layout.rows - 1) * layout.stride.y + layout.below + 40 + layout.wire_space,
+    const int low = -int_max(top + (layout.rows - 1) * layout.stride.y +
+        int_max(layout.below + 40 + layout.wire_space, nodegraph_result_icon + 52),
         (int) variables->size * 36);
     int2 size = {
         int_max(layout.right - layout.left + layout.variables.x / 2 + layout.result.x / 2 + 80,
@@ -806,15 +807,6 @@ static int2 nodegraph_view_capture_size(ecs* world, entity graph, int preview_ro
     return size;
 }
 zoxel_dynamic_array(NodegraphViewPlace)
-
-static void nodegraph_view_line(ecs* world, entity list, const int2* points, int count, color tint, byte layer) {
-    for (int i = 1; i < count; i++) {
-        if (!int2_equals(points[i - 1], points[i])) {
-            spawn_ui_line2(world, list, points[i - 1], points[i], float2_half, float2_half, tint, 2, 0,
-                float2_zero, int2_zero, layer);
-        }
-    }
-}
 
 static void nodegraph_execution_route(ecs* world, NodegraphViewLayout layout, NodegraphViewNode from,
     NodegraphViewNode to, int2* points)
@@ -852,6 +844,7 @@ typedef struct {
     entity node;
     int2 at;
     int width;
+    int caption;
 } NodegraphPropertyDraw;
 
 static byte nodegraph_affects_preview(ecs* world, entity graph, entity target) {
@@ -948,11 +941,12 @@ static void button_event_nodegraph_properties(ecs* world, ClickEventData event) 
 static void nodegraph_draw_property(entity component, const char* label, const char* value, byte toggle, void* context) {
     NodegraphPropertyDraw* draw = context;
     ecs* world = draw->world;
-    const int caption = nodegraph_label_width(label, nodegraph_pin_font);
+    const int caption = draw->caption;
     const int left = draw->at.x - draw->width / 2;
-    const int2 caption_at = { left + caption / 2, draw->at.y };
+    const int2 caption_at = { left, draw->at.y };
     const entity text = spawn_text(world, prefab_text, draw->list, caption_at, float2_half, nodegraph_pin_font,
-        zox_alignment_centre, byte2_single(2), label, (color) { 181, 191, 211, 255 }, color_black);
+        zox_alignment_left, byte2_single(2), label, style_font(world, zox_id(PanelCaption)), color_clear);
+    link_element_style(world, text, zox_id(PanelCaption));
     nodegraph_view_layer(world, draw->list, text, 4);
     zox_add(text, TextFit);
     zox_setv(text, TextFitFontSize, nodegraph_pin_font);
@@ -963,8 +957,11 @@ static void nodegraph_draw_property(entity component, const char* label, const c
     if (toggle) {
         const byte active = value[0] == '1';
         field = spawn_toggle(world, prefab_button, draw->list, active ? "On" : "Off", at, size, float2_half,
-            nodegraph_pin_font, (byte2) { 4, 2 }, editor_button_fill, editor_button_outline, editor_color_font,
-            editor_color_fonto, active);
+            nodegraph_pin_font, (byte2) { 4, 2 }, style_fill(world, zox_id(PanelInset)),
+            style_outline(world, zox_id(PanelInset)), style_font(world, zox_id(PanelInset)),
+            style_font_outline(world, zox_id(PanelInset)), active);
+        zox_setv(field, FrameCorner, 2);
+        link_element_style(world, field, zox_id(PanelInset));
         zox_setv(field, Target, draw->node);
         zox_setv(field, ClickEvent, &button_event_nodegraph_property_toggle);
         nodegraph_view_layer(world, draw->list, field, 5);
@@ -1021,8 +1018,9 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
         const int size = nodegraph_snapshot_visible(pixels) ? nodegraph_view_icon * (1 + selected) : 0;
         nodegraph_step_label(world, node.node, label, sizeof(label));
         const int2 title = { center.x, center.y + nodegraph_title_offset };
-        spawn_nodegraph_view_button(world, list, label, title, (int2) { node.width, layout.panel.y }, nodegraph_view_font,
-            editor_button_outline, node.node, 4);
+        const byte terminal = zox_has(node.node, ModelEndNode) || zox_has(node.node, TextureOutputNode);
+        spawn_nodegraph_role_button(world, list, label, title, (int2) { node.width - 4, layout.panel.y },
+            nodegraph_view_font, zox_alignment_left, terminal ? zox_id(PanelExit) : zox_id(PanelHeader), node.node);
         nodegraph_exec_socket(world, list, (int2) { center.x - node.width / 2, center.y }, node.node, 0, 0);
         nodegraph_exec_socket(world, list, (int2) { center.x + node.width / 2, center.y }, node.node, 1, source == node.node);
         int pin_rows = 0;
@@ -1041,9 +1039,9 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
                     nodegraph_pin_caption(world, pin, info, label, sizeof(label));
                     const int caption = nodegraph_label_width(label, nodegraph_pin_font);
                     const int left = at.x - pin_size.x / 2;
-                    const entity button = spawn_nodegraph_view_button(world, list, label,
+                    const entity button = spawn_nodegraph_role_button(world, list, label,
                         (int2) { left + caption / 2, at.y }, (int2) { caption, pin_size.y },
-                        nodegraph_pin_font, info.tint, pin, 4);
+                        nodegraph_pin_font, zox_alignment_left, zox_id(PanelCaption), pin);
                     zox_setv(button, ClickEvent, &button_event_nodegraph_pin);
                     zox_add(button, ClickOnPress);
                     nodegraph_variable_value(world, pin, label, sizeof(label));
@@ -1060,16 +1058,15 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
             }
             dispose_entity_array_d(children);
         }
-        NodegraphPropertyDraw properties = { world, list, node.node,
-            { center.x, center.y - (pin_rows + 1) * nodegraph_pin_step },
-            node.width - 16 };
         NodegraphPropertyMeasure measure = { 0 };
         model_nodegraph_property_rows(world, node.node, nodegraph_measure_property, &measure);
+        NodegraphPropertyDraw properties = { world, list, node.node,
+            { center.x, center.y - (pin_rows + 1) * nodegraph_pin_step },
+            node.width - 20, measure.caption };
         if (measure.count) {
             const char* label = node.properties_open ? "Properties -" : "Properties +";
-            const entity header = spawn_nodegraph_view_button(world, list, label, properties.at,
-                (int2) { nodegraph_label_width(label, nodegraph_pin_font), layout.pin.y }, nodegraph_pin_font,
-                editor_button_outline, 0, 4);
+            const entity header = spawn_nodegraph_role_button(world, list, label, properties.at,
+                (int2) { node.width - 20, layout.pin.y }, nodegraph_pin_font, zox_alignment_left, zox_id(PanelCaption), 0);
             zox_set_link(world, header, NodegraphPropertyLink, node.node);
             zox_setv(header, ClickEvent, &button_event_nodegraph_properties);
             properties.at.y -= nodegraph_pin_step;
@@ -1079,28 +1076,28 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
         }
         int below = center.y - properties.at.y - nodegraph_pin_step / 2;
         if (size) {
-            const int2 at = { center.x, center.y - below - size / 2 - 6 };
+            const int2 at = { center.x, center.y - below - size / 2 - 8 };
+            const entity well = spawn_styled_panel(world, list, at, (int2) { node.width - 20, size + 8 },
+                zox_id(PanelInset), 5);
+            nodegraph_view_layer(world, list, well, 3);
             const entity image = spawn_image(world, prefab_element, list, canvas, at, int2_single(size), float2_half,
                 layer + 1 + selected * 2, 0, icon);
             nodegraph_view_layer(world, list, image, 4 + selected * 2);
             zox_add(image, NodegraphStepIcon);
-            below += size + 12;
+            below += size + 16;
         }
         const int upper = nodegraph_title_offset + layout.panel.y / 2;
         const int2 card_at = { center.x, center.y + (upper - below) / 2 };
         const int2 card_size = { node.width, upper + below };
-        const entity card = spawn_uic(world, prefab_element_frame, list, float2_half, card_at, card_size, card_size,
-            (color) { 25, 31, 42, 255 }, (color) { 56, 66, 83, 255 });
+        const entity card = spawn_styled_panel(world, list, card_at, card_size, zox_id(PanelSurface), 6);
         zox_add(card, NodegraphCard);
-        zox_setv(card, FrameCorner, 5);
-        zox_setv(card, OutlineThickness, 2);
-        nodegraph_view_layer(world, list, card, 1);
+        nodegraph_view_layer(world, list, card, 2);
     }
     if (zox_has(root, NodeGraph)) {
         const color execution = { 210, 221, 239, 255 };
         const int2 at = nodegraph_start_position(layout, variables->size);
-        const entity button = spawn_nodegraph_view_button(world, list, "Start", at, layout.variables,
-            nodegraph_view_font, source == root ? color_white : editor_button_outline, root, 4);
+        const entity button = spawn_nodegraph_role_button(world, list, "Start", at, layout.variables,
+            nodegraph_view_font, zox_alignment_centre, zox_id(PanelEntry), root);
         zox_setv(button, ClickEvent, &button_event_nodegraph_start);
         const int2 socket = { at.x + layout.variables.x / 2, at.y };
         nodegraph_exec_socket(world, list, socket, root, 1, source == root);
@@ -1112,7 +1109,7 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
                 const int2 end = { center.x - node.width / 2, center.y };
                 const int gutter = socket.x + 20;
                 const int2 points[] = { socket, { gutter, socket.y }, { gutter, end.y }, end };
-                nodegraph_view_line(world, list, points, 4, execution, layer);
+                spawn_panel_wire(world, list, points, 4, execution, layer);
             }
         }
     }
@@ -1125,7 +1122,7 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
                     nodegraph_execution_route(world, layout, node, nodes->data[j], points);
                     const color tint = zox_has(next, NodeTrue) ? color_green : zox_has(next, NodeFalse) ? color_red :
                         (color) { 155, 174, 206, 255 };
-                    nodegraph_view_line(world, list, points, 6, tint, layer);
+                    spawn_panel_wire(world, list, points, 6, tint, layer);
                     break;
                 }
             }
@@ -1178,19 +1175,29 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
         const color tint = { 155, 174, 206, 255 };
         if (node.column % nodegraph_view_wrap == int_min(layout.columns, nodegraph_view_wrap) - 1) {
             const int2 points[] = { start, end };
-            nodegraph_view_line(world, list, points, 2, tint, layer);
+            spawn_panel_wire(world, list, points, 2, tint, layer);
         } else {
             const int gutter = start.x + 18;
             const int lane = from.y - (layout.rows - 1 - node.row) * layout.stride.y - layout.below - 24;
             const int2 points[] = { start, { gutter, from.y }, { gutter, lane },
                 { end.x - 16, lane }, { end.x - 16, end.y }, end };
-            nodegraph_view_line(world, list, points, 6, tint, layer);
+            spawn_panel_wire(world, list, points, 6, tint, layer);
         }
         nodegraph_view_socket(world, list, end, tint);
-        spawn_nodegraph_view_button(world, list, "Final result", at, layout.result, nodegraph_view_font,
-            editor_button_outline, root, 4);
-        spawn_image(world, prefab_element, list, canvas, int2_add(at, (int2) { 0, 82 }), int2_single(128),
-            float2_half, layer + 1, 0, result);
+        const int body = nodegraph_result_icon + 20;
+        const int2 card_at = { at.x, at.y - body / 2 };
+        const entity card = spawn_styled_panel(world, list, card_at,
+            (int2) { layout.result.x, layout.result.y + body }, zox_id(PanelSurface), 6);
+        nodegraph_view_layer(world, list, card, 2);
+        spawn_nodegraph_role_button(world, list, "Result", at, (int2) { layout.result.x - 4, layout.result.y },
+            nodegraph_view_font, zox_alignment_centre, zox_id(PanelHeader), 0);
+        const int2 preview_at = { at.x, at.y - layout.result.y / 2 - body / 2 };
+        const entity well = spawn_styled_panel(world, list, preview_at,
+            (int2) { layout.result.x - 16, nodegraph_result_icon + 8 }, zox_id(PanelInset), 5);
+        nodegraph_view_layer(world, list, well, 3);
+        const entity image = spawn_image(world, prefab_element, list, canvas, preview_at,
+            int2_single(nodegraph_result_icon), float2_half, layer + 1, 0, result);
+        nodegraph_view_layer(world, list, image, 4);
     }
     int wire = 0;
     for (size_t i = 0; i < pins->size; i++) {
@@ -1222,12 +1229,12 @@ void fill_nodegraph_view(ecs* world, entity list, entity root) {
             const byte nearby = first_band == last_band && last_column == first_column + 1 && outgoing < incoming;
             if (nearby) {
                 const int2 points[] = { from, { outgoing, from.y }, { outgoing, pin.position.y }, pin.position };
-                nodegraph_view_line(world, list, points, 4, tint, layer);
+                spawn_panel_wire(world, list, points, 4, tint, layer);
             } else {
                 const int2 points[] = { from, { outgoing, from.y }, { outgoing, source_lane },
                     { corridor, source_lane }, { corridor, target_lane }, { incoming, target_lane },
                     { incoming, pin.position.y }, pin.position };
-                nodegraph_view_line(world, list, points, 8, tint, layer);
+                spawn_panel_wire(world, list, points, 8, tint, layer);
             }
         }
     }
@@ -1247,6 +1254,9 @@ void nodegraph_window_fit_delayed(ecs* world, entity window) {
     while (zox_children_next(children)) {
         for (int i = 0; i < children.count; i++) {
             const entity child = children.entities[i];
+            if (zox_has(child, PanGridPeriod)) {
+                continue;
+            }
             const LayoutLinePoints* line = zox_get(child, LayoutLinePoints);
             if (line) {
                 low = (int2) { int_min(low.x, int_min(line->start.x, line->end.x) - 12),
@@ -1305,6 +1315,9 @@ void nodegraph_window_fill_delayed(ecs* world, entity window) {
             zox_delete(horizontal->data[i]);
         }
         dispose_entity_array_d(horizontal);
+        if (!zox_get_child_by_id(world, list, zox_id(PanGridPeriod))) {
+            spawn_pan_grid(world, list);
+        }
         fill_nodegraph_view(world, list, zox_getv(window, Target));
         delay_event(world, &nodegraph_window_fit_delayed, window, 0);
         zox_add(window, Dirty);     // laid out again, its header's icon and buttons there now: its title fits between

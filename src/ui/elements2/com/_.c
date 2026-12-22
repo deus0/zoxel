@@ -53,6 +53,7 @@ zox_tag(ListPannable);
 zoxc_float(ListZoom);
 zox_tag(PanDraggerLink);    // the pointer zevice right dragging it
 zoxc_int4(PanBase);         // in a pan view at zoom 1: an element's LayoutPosition and LayoutSize, a line's ends
+zoxc_int(PanGridPeriod);    // the spacing in the grid's current texture
 zoxc_int2(PanFontSize);     // in a pan view at zoom 1: a fitted text's TextFitFontSize and TextFitWidth
 zox_tag(PanFixedSize);      // in a pan view: only its place zooms, it and its insides keep their size (a menu)
 zox_tag(ScaleToFit);        // its contents scale with its size, by the least of it over its PanBase size (sys/pan.c)
@@ -77,6 +78,7 @@ void zox_components_elements2(ecs *world) {
     zoxd_float(ListZoom);
     zoxd_nf_link(PanDraggerLink);
     zoxd_int4(PanBase);
+    zoxd_int(PanGridPeriod);
     zoxd_int2(PanFontSize);
     zoxd_tag(PanFixedSize);
     zoxd_tag(ScaleToFit);

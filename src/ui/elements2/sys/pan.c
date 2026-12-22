@@ -115,3 +115,63 @@ void scale_to_fit_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(scale_to_fit_system);
+
+// One clipped surface, regenerated on resize, zoom or theme changes. Panning
+// shifts it by a fraction of a tile and never uploads another texture.
+void pan_grid_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_out(PanGridPeriod);
+    zox_sys_out(LayoutPosition);
+    zox_sys_out(LayoutSize);
+    zox_sys_out(TextureSize);
+    zox_sys_out(TextureData);
+    const color fill = style_fill(world, zox_id(WorkspaceSurface));
+    const color dotted = style_outline(world, zox_id(WorkspaceSurface));
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_o(PanGridPeriod, period);
+        zox_sys_o(LayoutPosition, at);
+        zox_sys_o(LayoutSize, size);
+        zox_sys_o(TextureSize, texture);
+        zox_sys_o(TextureData, pixels);
+        const entity list = zox_get_parent(world, e);
+        const int2 viewport = zox_getv(list, LayoutSize);
+        if (viewport.x <= 0 || viewport.y <= 0) {
+            continue;
+        }
+        const int step = int_max(6, pan_scale(24, zox_getv(list, ListZoom)));
+        const int x = zox_getv(list, ListScrollX), y = zox_getv(list, ListScrollY);
+        const int2 position = { x - x % step, -(y - y % step) };
+        if (!int2_equals(at->value, position)) {
+            zox_setv(e, LayoutPosition, position);
+        }
+        const int2 extent = { viewport.x + 2 * step, viewport.y + 2 * step };
+        const int center = extent.x / 2 + extent.y / 2 * extent.x;
+        if (period->value == step && int2_equals(texture->value, extent) && pixels->length &&
+            color_equal(pixels->value[center + 3], fill) && color_equal(pixels->value[center], dotted)) {
+            continue;
+        }
+        period->value = step;
+        size->value = extent;
+        texture->value = extent;
+        resize_TextureData(pixels, (uint) extent.x * extent.y);
+        for (uint p = 0; p < pixels->length; p++) {
+            pixels->value[p] = fill;
+        }
+        const int dot = step >= 18 ? 2 : 1;
+        for (int row = extent.y / 2 % step; row < extent.y - dot; row += step) {
+            for (int column = extent.x / 2 % step; column < extent.x - dot; column += step) {
+                for (int dy = 0; dy < dot; dy++) {
+                    for (int dx = 0; dx < dot; dx++) {
+                        pixels->value[column + dx + (row + dy) * extent.x] = dotted;
+                    }
+                }
+            }
+        }
+        zox_add(e, LayoutSizeDirty);
+        zox_add(e, TextureDirty);
+    }
+    zox_sys_on_end();
+} zoxd_system(pan_grid_system);

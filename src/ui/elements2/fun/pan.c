@@ -43,6 +43,9 @@ static byte pan_view_base(ecs* world, entity e, int4* base) {
 }
 
 static void pan_view_place(ecs* world, entity e, float zoom) {
+    if (zox_has(e, PanGridPeriod)) {
+        return;
+    }
     int4 base;
     if (pan_view_base(world, e, &base)) {
         if (zox_has(e, LayoutLinePoints)) {

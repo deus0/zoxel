@@ -9,3 +9,20 @@ void zox_styles_elements2(ecs* world) {
     spawn_element_style(world, zox_id(ElementHandle), color_black, color_white);
     spawn_element_style(world, zox_id(IconOverlay), (color) { 120, 120, 128, 144 }, (color) { 0, 0, 0, 144 });
 }
+
+static void spawn_workspace_styles(ecs* world) {
+    const struct { entity role; color fill, outline, text; } styles[] = {
+        { zox_id(WorkspaceSurface), { 16, 21, 29, 255 }, { 34, 43, 55, 255 }, { 219, 229, 241, 255 } },
+        { zox_id(PanelSurface), { 30, 39, 51, 255 }, { 62, 78, 96, 255 }, { 230, 237, 246, 255 } },
+        { zox_id(PanelHeader), { 47, 67, 90, 255 }, { 66, 88, 112, 255 }, { 235, 241, 248, 255 } },
+        { zox_id(PanelEntry), { 30, 65, 53, 255 }, { 63, 108, 88, 255 }, { 210, 240, 220, 255 } },
+        { zox_id(PanelExit), { 65, 49, 35, 255 }, { 128, 95, 59, 255 }, { 249, 224, 186, 255 } },
+        { zox_id(PanelInset), { 19, 26, 36, 255 }, { 50, 64, 81, 255 }, { 219, 230, 242, 255 } },
+        { zox_id(PanelCaption), { 30, 39, 51, 255 }, { 45, 57, 71, 255 }, { 169, 187, 207, 255 } },
+    };
+    for (size_t i = 0; i < sizeof(styles) / sizeof(*styles); i++) {
+        const entity style = spawn_element_style(world, styles[i].role, styles[i].fill, styles[i].outline);
+        zox_setv(style, FontFillColor, styles[i].text);
+        zox_setv(style, FontOutlineColor, color_clear);
+    }
+}

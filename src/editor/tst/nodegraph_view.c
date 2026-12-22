@@ -71,10 +71,13 @@ static byte zox_tst_nodegraph_view_ready(ecs* world) {
             zox_add(n[3], NodeFalse);
             const entity count = spawn_node_variable(world, graph, "count");
             zox_setv(count, IntValue, 3);
-            spawn_inspector(world, canvas, dbg_player, graph);
             break;
         }
         case 1:
+            if (frames == 1) {
+                inspector_select_target(world, dbg_player, zox_tst_nodegraph_view_graph);
+                return 0;
+            }
             // which part's missing, named (CI stalled here once, 40s, unsaid which)
             row = zox_tst_nodegraph_view_open_row(world, canvas);
             if (!row) {
@@ -140,7 +143,7 @@ static byte zox_tst_nodegraph_view_ready(ecs* world) {
             }
             zox_tst_check(panels == 4, "[%i] node panels, not 4", panels);
             zox_tst_check(variables == 1, "[%i] variable panels, not 1", variables);
-            zox_tst_check(lines == 8, "[%i] link segments, expected Start and three node edges", lines);
+            zox_tst_check(lines > 8, "[%i] link segments, expected rounded Start and node edges", lines);
             zox_tst_check(green, "the link to the NodeTrue node isn't green");
             zox_tst_check(zox_has(list, ListPannable), "the view isn't pannable");
             zox_tst_check(zox_getv(list, ListZoom) < 1, "the graph's wider than its window, it didn't zoom out to fit");

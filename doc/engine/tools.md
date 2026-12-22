@@ -122,6 +122,12 @@ final result sits on the right. Ordinary exports run headlessly, and
 `--preview` includes step images even when `--no-snapshots` skips individual
 snapshot files.
 
+The dotted canvas follows the graph as you pan and zoom. Green headers mark
+entries, amber headers mark terminal nodes, and blue headers mark processing
+steps. The white sockets beneath a header carry execution. Side sockets use
+the data type's color. Editable values sit in inset fields next to their
+labels, and snapshots sit in the darker wells below the properties.
+
 Click **Start** or its output socket, then click a node's execution input to
 set the entry. Repeat the connection to disconnect it. An execution output
 can also insert a loose node into a model or texture chain. Use the canvas's
@@ -164,6 +170,9 @@ Executable texture and model stacks run a single chain.
 `timings.tsv` reports the elapsed generation and preview times separately,
 including each process's startup and file export. Preview timings exclude
 build time and include the editor replay, rendering, and PNG capture.
+Each `preview.log` also records the canvas's UI entity count, time to settle,
+and mean wall time across three settled frames. These readings include the
+editor frame and software rendering.
 
 `metrics.jsonl` records elapsed generation time before export. Model runs also
 record WFC attempts, fallbacks, failures and peak solver workspace. The process

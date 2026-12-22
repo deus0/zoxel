@@ -6,7 +6,7 @@
 //  - before: zooming in a system read its zoom back before the set landed (deferred), nothing scaled
 //  - many notches: the zoom stops at its last step (3)
 //  - run: bash bsh/tst.sh pan_view
-static entity zox_tst_pan_list, zox_tst_pan_panel, zox_tst_pan_text, zox_tst_pan_line;
+static entity zox_tst_pan_list, zox_tst_pan_panel, zox_tst_pan_text, zox_tst_pan_line, zox_tst_pan_grid;
 
 static byte zox_tst_pan_view_ready(ecs* world) {
     static entity canvas;
@@ -26,6 +26,7 @@ static byte zox_tst_pan_view_ready(ecs* world) {
                 (color) { 20, 20, 30, 255 }, (color) { 60, 60, 80, 255 });
             make_list_pannable(world, zox_tst_pan_list);
             zox_add(zox_tst_pan_list, Mask);
+            zox_tst_pan_grid = spawn_pan_grid(world, zox_tst_pan_list);
             zox_tst_pan_panel = spawn_uic(world, prefab_element, zox_tst_pan_list, float2_half, (int2) { 40, 20 },
                 (int2) { 60, 30 }, (int2) { 60, 30 }, (color) { 90, 90, 120, 255 }, (color) { 200, 200, 220, 255 });
             zox_tst_pan_text = spawn_text(world, prefab_text, zox_tst_pan_panel, int2_zero, float2_half, 12,
@@ -71,6 +72,9 @@ static byte zox_tst_pan_view_ready(ecs* world) {
             zox_tst_check(abs(at.x - start.x - 30) <= 1 && abs(at.y - start.y + 10) <= 1,
                 "dragged [30 -10], the panel moved [%i %i]", at.x - start.x, at.y - start.y);
             zox_tst_check(!zox_get_link(world, zox_tst_pan_list, PanDraggerLink), "let go, it's still dragged");
+            const int2 grid_at = zox_getv(zox_tst_pan_grid, LayoutPosition);
+            zox_tst_check(zox_getv(zox_tst_pan_grid, PanGridPeriod) == 24 && grid_at.x == -24 && grid_at.y == 0,
+                "the grid did not keep the drag phase at zoom one");
             panel_at = at;
             zox_tst_mouse(panel_at, 0);
             zox_tst_mouse_wheel(1);
@@ -92,6 +96,12 @@ static byte zox_tst_pan_view_ready(ecs* world) {
             zox_tst_check(zox_getv(zox_tst_pan_list, ListZoom) == 1.5f, "one notch zoomed to [%.2f], not 1.5",
                 zox_getv(zox_tst_pan_list, ListZoom));
             const int2 size = zox_getv(zox_tst_pan_panel, LayoutSize);
+            const int2 grid_size = zox_getv(zox_tst_pan_grid, TextureSize);
+            const TextureData* grid = zox_get(zox_tst_pan_grid, TextureData);
+            zox_tst_check(zox_getv(zox_tst_pan_grid, PanGridPeriod) == 36 &&
+                int2_equals(grid_size, (int2) { 392, 312 }) && grid && grid->length == 392 * 312 &&
+                color_equal(grid->value[196 + 156 * 392], style_outline(world, zox_id(WorkspaceSurface))),
+                "the grid did not rescale with the viewport and its theme");
             zox_tst_check(size.x == 90 && size.y == 45, "the panel is [%i %i], not [90 45]", size.x, size.y);
             zox_tst_check(zox_getv(zox_tst_pan_text, TextFitFontSize) == 18, "its text's font is [%i], not 18",
                 zox_getv(zox_tst_pan_text, TextFitFontSize));

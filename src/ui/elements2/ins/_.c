@@ -7,6 +7,7 @@
 #include "bar.c"
 #include "icon.c"
 #include "frame.c"
+#include "panel.c"
 #include "icon_mouse.c"
 #include "handle.c"
 #include "slider.c"

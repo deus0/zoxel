@@ -23,6 +23,9 @@ static int capture_pending_labels(ecs* world, entity list) {
     while (zox_children_next(children)) {
         for (int i = 0; i < children.count; i++) {
             const entity child = children.entities[i];
+            if (zox_has(child, PanGridPeriod)) {
+                continue;
+            }
             const entity text = zox_has(child, Text) ? child : zox_get_child_by_id(world, child, zox_id(Text));
             pending += text && (!zox_get_children_count(world, text) || !zox_tst_text_drawn(world, text));
         }
@@ -38,6 +41,9 @@ static void capture_check_fit(ecs* world, entity list) {
     while (zox_children_next(children)) {
         for (int i = 0; i < children.count; i++) {
             const entity child = children.entities[i];
+            if (zox_has(child, PanGridPeriod)) {
+                continue;
+            }
             const entity text = zox_has(child, Text) ? child : zox_get_child_by_id(world, child, zox_id(Text));
             if (text && zox_has(text, TextFitFontSize)) {
                 small_labels += zox_getv(text, TextFontSize) < zox_getv(text, TextFitFontSize);
@@ -76,9 +82,21 @@ static void capture_check_fit(ecs* world, entity list) {
     zox_tst_check(zox_getv(list, ListZoom) >= 1.0f, "graph labels were shrunk below their original size");
 }
 
+static int capture_ui_count(ecs* world, entity parent) {
+    int count = 0;
+    iter children = zox_children(world, parent);
+    while (zox_children_next(children)) {
+        for (int i = 0; i < children.count; i++) {
+            count += 1 + capture_ui_count(world, children.entities[i]);
+        }
+    }
+    return count;
+}
+
 static byte nodegraph_capture_ready(ecs* world) {
     static int phase, settled, visible_icons;
     static byte layout_only;
+    static double opened, stable_since;
     if (phase != 4) {
         zox_tst_progress(phase);
     }
@@ -119,6 +137,7 @@ static byte nodegraph_capture_ready(ecs* world) {
         const entity tooltip = zox_get_child_by_id(world, canvas, zox_id(Tooltip));
         zox_delete_safe(tooltip);
         if (layout_only) {
+            opened = get_time_ms();
             capture_window = spawn_nodegraph_window_mode(world, canvas, run->graph, 0, run->seed, 1);
             phase = 4;
             return 0;
@@ -161,6 +180,7 @@ static byte nodegraph_capture_ready(ecs* world) {
             }
             visible_icons += i < capture_count && nodegraph_snapshot_visible(data);
         }
+        opened = get_time_ms();
         capture_window = spawn_nodegraph_window_preview(world, canvas, run->graph, run->target, run->seed);
         phase++;
     } else if (phase == 4) {
@@ -175,10 +195,17 @@ static byte nodegraph_capture_ready(ecs* world) {
             settled = 0;
             return 0;
         }
+        if (!settled) {
+            stable_since = get_time_ms();
+        }
         if (++settled < 4) {
             return 0;
         }
         capture_check_fit(world, list);
+        const entity grid = zox_get_child_by_id(world, list, zox_id(PanGridPeriod));
+        zox_tst_check(grid && zox_getv(grid, PanGridPeriod) == 24, "the capture has no native-scale workspace grid");
+        zox_log("[nodegraph_ui] %d elements, %.2f ms to settle, %.2f ms per settled frame",
+            capture_ui_count(world, list), stable_since - opened, (get_time_ms() - stable_since) / 3.0);
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", path);
         phase++;
     } else {

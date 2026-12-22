@@ -71,6 +71,15 @@ void zox_systems_elements2(ecs *world) {
         [none] !core.Disabled,
     );
     zox_system(
+        pan_grid_system,
+        zoxp_update,
+        [out] elements2.PanGridPeriod,
+        [out] layouts.LayoutPosition,
+        [out] layouts.LayoutSize,
+        [out] rendering.TextureSize,
+        [out] textures.TextureData,
+    );
+    zox_system(
         scale_to_fit_system,
         zoxp_update,
         [in] layouts.LayoutSize,

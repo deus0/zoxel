@@ -31,7 +31,9 @@ void clear_editor_list(
     entity children[zox_children_capacity];
     const uint count = zox_get_children(world, list, children, zox_children_capacity);
     for (uint i = 0; i < count; i++) {
-        zox_delete(children[i]);
+        if (!zox_has(children[i], PanGridPeriod)) {
+            zox_delete(children[i]);
+        }
     }
 }
 
