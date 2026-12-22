@@ -7,7 +7,6 @@
 #include "grow_bounds3.c"
 #include "clone.c"
 #include "combine.c"
-#include "bake_vox.c"
 #include "find_neighbor.c"
 #include "settings.c"
 #include "block_scale.c"
@@ -26,12 +25,6 @@
 void zox_systems_chunks3(ecs *world) {
     // a voxel its entity stops drawing: its chunk draws it again (fun/drawn.c)
     zox_observer(voxel_drawn_removed, EcsOnRemove, [in] blocks.VoxelLocalPosition, [none] chunks3.VoxelDrawn);
-    zox_system(
-        bake_vox_system,
-        zoxp_update,
-        // [in] textures.TextureLinks,
-        [none] blocks.Block,
-    );
     zox_system(
         vox_texture_system,
         zoxp_update,

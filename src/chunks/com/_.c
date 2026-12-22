@@ -3,7 +3,6 @@ zox_tag(Chunk);
 zox_tag(ChunkTextured);
 zox_tag(FindNeighbors);
 zoxc_byte(GenerateChunk);
-zoxc_byte(GenerateModel);
 zoxc_byte(NodeDepth);
 zoxc_double(ChunkMeshTimer);
 
@@ -16,7 +15,6 @@ void zox_components_chunks(ecs* world) {
     zoxd_tag_event(FindNeighbors);
     // States
     zoxd_byte(GenerateChunk);
-    zoxd_byte(GenerateModel);
     zoxd_byte(NodeDepth);
     zoxd_double(ChunkMeshTimer);
 }

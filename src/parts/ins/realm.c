@@ -63,8 +63,6 @@ entity2 spawn_realm_blueprint_item(
         texture_size,
         direction_front);
     zox_set_parent(world, texture, parent);
-    // NOTE: This has GenerateModel on it atm
-    // zox_setv(max_depth_vox, GenerateModel, 0);
     // # # # Spawn Item from model and texture # # #
     entity item = spawn_item_vox(
         world,

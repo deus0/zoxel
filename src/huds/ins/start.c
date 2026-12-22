@@ -40,7 +40,7 @@ entity spawn_menu_start(
     zox_link(world, player, MenuStart, e);
     {
         // entity e2 = spawn_test_vox(world, player);
-        // zox_set(e2, GenerateModel, { zox_generate_model_run });
+        // model_graph_run(world, dbg_noise_graph(world, 1), e2);
         // zox_set_parent(world, e2, e);
     }
     return e;

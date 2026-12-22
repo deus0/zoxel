@@ -1,7 +1,6 @@
 // our main realm block spawn function
 // a solid block, its 6 faces baked from its model
-//  - bake_on_done: its faces bake once the model's done (a blueprint: vox_texture_system waits on Generating), else
-//    when its generated model says (GenerateModel's bake step, bake_vox_system)
+//  - bake_on_done: its faces bake once the model's done (vox_texture_system waits on Generating)
 entity spawn_realm_block_baked_model(
     ecs *world,
     entity prefab,

@@ -95,9 +95,8 @@ void zox_tst_parts_check(ecs* world) {
             if (zox_has(model, VoxelNode)) {
                 const VoxelNode* voxels = zox_get(model, VoxelNode);
                 const int count = zox_tst_count_voxels(voxels);
-                zox_log("[tst] part [%s] model [%s] voxels [%i] GenerateModel [%i] seed [%lld]",
-                    zox_getn(item), zox_getn(model), count,
-                    zox_has(model, GenerateModel) ? zox_getv(model, GenerateModel) : -1, (long long) seed);
+                zox_log("[tst] part [%s] model [%s] voxels [%i] Generating [%i] seed [%lld]",
+                    zox_getn(item), zox_getn(model), count, zox_has(model, Generating), (long long) seed);
                 zox_tst_check(count, "part [%s] model [%s] has no voxels", zox_getn(item), zox_getn(model));
             }
         }

@@ -11,9 +11,7 @@ byte zox_tst_furniture_models_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the bed and door models to generate";
-    return !zox_has(zox_tst_furniture_bed, Generating) && !zox_has(zox_tst_furniture_door, Generating) &&
-        zox_getv(zox_tst_furniture_bed, GenerateModel) == zox_generate_model_end &&
-        zox_getv(zox_tst_furniture_door, GenerateModel) == zox_generate_model_end;
+    return !zox_has(zox_tst_furniture_bed, Generating) && !zox_has(zox_tst_furniture_door, Generating);
 }
 
 // a model's solid voxels: their count, their bounds (max is the last voxel + 1), which colours are used

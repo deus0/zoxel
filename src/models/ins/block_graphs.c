@@ -396,7 +396,6 @@ void spawn_block_graphs(ecs* world) {
 // vox made by its kind's graph (its process adds Generating, its end node removes it)
 void set_block_vox_graph(ecs* world, entity vox, entity graph) {
     if (graph) {
-        zox_setv(vox, GenerateModel, zox_generate_model_end);
         model_graph_run(world, graph, vox);
     }
 }

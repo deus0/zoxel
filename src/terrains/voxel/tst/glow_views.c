@@ -130,7 +130,7 @@ byte zox_tst_gviews_ready(ecs* world, byte lamp) {
             const entity vode = get_entity_VoxelNode(base);
             const entity model = zox_get_link(world, vode, ModelLink);
             const entity mesh = zox_get_link(world, vode, InstanceLink);
-            if (!zox_valid(model) || zox_getv(model, GenerateModel) != zox_generate_model_end || zox_has(model, Generating) ||
+            if (!zox_valid(model) || zox_has(model, Generating) ||
                 !zox_valid(mesh) ||
                 !zox_getv(mesh, MeshRenderCount) || zox_has(mesh, BuildMesh) || zox_has(mesh, MeshDirty) ||
                 (zox_has(mesh, GpuMesh) ? zox_getv(mesh, MeshFence) || !zox_getv(mesh, ColorsGPULink) :

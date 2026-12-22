@@ -9,7 +9,6 @@ entity spawn_prefab_vox_lods(ecs *world, entity prefab) {
     // generation
     zox_setv(e, Seed, 0);
     zox_setv(e, Color, color_white);
-    zox_setv(e, GenerateModel, 0);
     return e;
 }
 

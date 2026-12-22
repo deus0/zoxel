@@ -233,11 +233,8 @@ void vox_texture_system(iter* it) {
                 zox_getn(e));
             continue;
         }
-        // NOTE: Delays the texture until its done: a blueprint still running (Generating, model_graph_run),
-        //  or a model generating from its type (GenerateModel)
-        if (zox_has(vox, Generating) ||
-            (zox_has(vox, GenerateModel) && zox_getv(vox, GenerateModel)))
-        {
+        // NOTE: Delays the texture until its done: its graph still running (Generating, model_graph_run)
+        if (zox_has(vox, Generating)) {
             if (dbg_log) {
                 zox_log("Texture [%s] waiting on model to generate [%s]",
                     zox_get_name(e),
@@ -369,11 +366,11 @@ generate_end(world, e, zox_id(GenerateVoxTexture));
                 vox_size.y,
                 vox_size.z,
                 new_size);
-            zox_log("   - Bake Depth [%i] Side [%i] Vox Depth [%i] GenerateModel [%i]",
+            zox_log("   - Bake Depth [%i] Side [%i] Vox Depth [%i] Generating [%i]",
                 bake_depth,
                 side->value,
                 vox_depth,
-                zox_has(vox, GenerateModel));
+                zox_has(vox, Generating));
         }
     }
     zox_sys_on_end();

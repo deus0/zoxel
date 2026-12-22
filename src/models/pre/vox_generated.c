@@ -6,6 +6,5 @@ entity spawn_prefab_vox_generated(ecs *world, entity prefab) {
     zox_setv(e, ChunkSize, int3_single(length));
     zox_setv(e, Color, color_white);
     zox_setv(e, Seed, 0);
-    zox_setv(e, GenerateModel, zox_generate_model_run);
     return e;
 }
