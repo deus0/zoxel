@@ -39,11 +39,11 @@ static inline int zox_tst_u3_ground_at(ecs* world, entity terrain, int2 block) {
         return -1;
     }
     const HeightMap* heights = zox_get(tunk, HeightMap);
-    if (heights->length != length * length) {
+    if (!made_HeightMap(heights, zox_getv(terrain, NodeDepth))) {
         return -1;
     }
     const int2 local = { block.x - tunk_at.x * length, block.y - tunk_at.y * length };
-    return heights->value[int2_array_index(local, int2_single(length))];
+    return getv_HeightMap(heights, zox_getv(terrain, NodeDepth), (byte2) { local.x, local.y });
 }
 
 // the head camera, looking down

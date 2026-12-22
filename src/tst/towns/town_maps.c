@@ -57,7 +57,7 @@ void zox_tst_town_maps_check(ecs* world) {
             }
             const TownMap* town_map = zox_get(tunk, TownMap);
             const VegetationMap* vegetation = zox_get(tunk, VegetationMap);
-            if (town_map->length != rt.length * rt.length) {
+            if (!made_TownMap(town_map, zox_getv(tunk, TunkLod))) {
                 continue;
             }
             tunks++;
@@ -96,11 +96,12 @@ void zox_tst_town_maps_check(ecs* world) {
                         if (g.x < left || g.x > right || g.y < bottom || g.y > top) {
                             continue;
                         }
-                        const int index = int2_array_index(position, rt.map_size);
-                        const byte value = town_map->value[index];
-                        if (value == zox_town_type_zone && vegetation && index < vegetation->length) {
+                        const byte lod = zox_getv(tunk, TunkLod);
+                        const byte2 column = { position.x, position.y };
+                        const byte value = getv_TownMap(town_map, lod, column);
+                        if (value == zox_town_type_zone && vegetation && made_VegetationMap(vegetation, lod)) {
                             grass_zones++;
-                            bare_zones += vegetation->value[index] != zox_vegetation_grass;
+                            bare_zones += getv_VegetationMap(vegetation, lod, column) != zox_vegetation_grass;
                         }
                         const float depth = town_shape_depth(&shape, g);
                         columns++;
