@@ -34,6 +34,7 @@ zox_tag(NodeGraphQueued);   // a NodeGraphLinker waiting on its graph's stack ru
 typedef struct {
     entity pin;             // its input pin (its role a tag on it)
     entity source;          // what it reads: a graph variable, a pin holding its own value
+    byte variable;          // its source's place in its stack's variables, one on (0: no variable): a run's own value's
 } StackInput;
 typedef struct {
     entity node;
@@ -41,10 +42,13 @@ typedef struct {
     StackInput inputs[node_step_inputs];
 } StackStep;
 #define node_stack_max 64
+#define node_stack_variables 64
 typedef struct {
     entity graph;           // its graph's: a copy's (a cloned or instanced graph) compiled again for its own nodes
     byte count;             // 0 till compiled: its first run, after an edit (node_graph_edited)
+    byte variables_count;
     StackStep steps[node_stack_max];
+    entity variables[node_stack_variables];   // its graph's variables in order: a run's own values by their place
 } GraphStack;               // a stacked graph's nodes in order
 zoxc_custom(GraphStack);
 // Pin roles: a pin's tag, its node finds it by (find_node_pin); common ones, a module adds its own (textures: PinTexture)

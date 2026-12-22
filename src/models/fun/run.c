@@ -31,13 +31,19 @@ void model_run_set(ecs* world, entity model, entity graph, const char* name, ent
     zox_set_id_bytes(node_variable_own(world, model, graph, name), type, size, &value);
 }
 
-// its size node's box (its run's, else its model's or graph's "size"): nodes scale their shapes to it, zero unscaled
-byte3 model_run_size(ecs* world, const ModelRun* run, entity model) {
-    if (run->sized) {
-        return run->size;
-    }
+// run on model begun: its size its model's or graph's "size" variable's, found once by its name (its interface), not
+//  as nodes read it
+void model_run_begin(ecs* world, entity model, ModelRun* run) {
     const entity size = model_run_value(world, model, run->graph, "size");
-    return size && zox_has(size, Byte3Value) ? zox_getv(size, Byte3Value) : byte3_zero;
+    if (size && zox_has(size, Byte3Value)) {
+        run->size = zox_getv(size, Byte3Value);
+        run->sized = 1;
+    }
+}
+
+// its size (a size node's box, else its "size" variable's): nodes scale their shapes to it, zero unscaled
+byte3 model_run_size(const ModelRun* run) {
+    return run->sized ? run->size : byte3_zero;
 }
 
 // A create-shape node publishes its box in the run, independent of the graph.
@@ -72,7 +78,7 @@ byte model_node_box(ecs* world, const ModelRun* run, const StackRun* s, byte3* p
         *position = (byte3) { bounds.lower.x, bounds.lower.y, bounds.lower.z };
         *size = (byte3) { bounds.upper.x - bounds.lower.x, bounds.upper.y - bounds.lower.y, bounds.upper.z - bounds.lower.z };
     }
-    const byte3 scale = model_run_size(world, run, s->own);
+    const byte3 scale = model_run_size(run);
     if (!byte3_equals(scale, byte3_zero)) {
         scale_node_transform(scale, position, size);
     }

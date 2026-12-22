@@ -26,4 +26,5 @@ void import_consumables(ecs* world) {
     zox_components_consumables(world);
     zox_systems_consumables(world);
     zox_events_consumables(world);
+    spawn_item_graphs(world);
 }

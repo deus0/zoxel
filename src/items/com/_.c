@@ -4,6 +4,10 @@ zox_tag(ItemVox);
 zox_tag(ItemConsumable);
 zox_tag(Coin);              // money: a metal's coin, its value level a ByteValue (ins/coin.c)
 zox_tag(Sword);             // a held blade of a metal (models/ins/sword.c), swung when used (sys/swing.c)
+// an item graph's nodes (consumables/ins/graph.c), each writing its output to a graph variable the next reads
+zox_tag(ItemSpawnVoxNode);   // PinA "blueprint" (a model graph) run on a new model at PinB "depth", out PinA "model"
+zox_tag(ItemBakeNode);       // PinA "model" baked from the front at PinB "depth", out PinA "texture" (its icon)
+zox_tag(ItemSpawnNode);      // the item of PinA "model" and PinB "texture", out PinA "item"
 // its own placement, from where it'd sit, in its blueprint's voxels (32 a side): held, from its voxels' middle in the
 //  palm (a sword's grip in it, actions/sys/hold.c); worn, from its slot's place (a helm down over the head, parts combine)
 zoxc_int3(ItemOffset);
@@ -32,6 +36,9 @@ void zox_components_items(ecs* world) {
     zoxd_tag(ItemConsumable);
     zoxd_tag(Coin);
     zoxd_tag(Sword);
+    zoxd_tag(ItemSpawnVoxNode);
+    zoxd_tag(ItemBakeNode);
+    zoxd_tag(ItemSpawnNode);
     zoxd_int3(ItemOffset);
     zoxd_byte(Quantity);
     zoxd_tag(QuantityDirty);

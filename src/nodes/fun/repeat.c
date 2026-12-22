@@ -31,7 +31,7 @@ byte node_repeat_target(const StackRun* run, StackStep* target) {
         zox_loge("[repeat] [%s] has no target", zox_getn(run->step->node));
         return 0;
     }
-    graph_stack_step(world, node, target);
+    graph_stack_step(world, run->stack, node, target);
     const byte* count = stack_input(run, zox_id(PinA), zox_id(ByteValue));
     return count ? *count : 1;
 }

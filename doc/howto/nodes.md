@@ -38,9 +38,13 @@ A stacked graph (`NodeGraphStacked`: texture graphs) runs with no process: the l
 (textures/sys/draw.c, main thread in zoxp_spawn), which runs the graph's stack (`GraphStack`, nodes/fun/stack.c) as its
 linker's Generate is seen active: its nodes in order, each input's source found once (compiled at its first run, again
 after an edit: `node_graph_edited`), all of them at once; past a frame's budget the rest are queued
-(`NodeGraphQueued`, `Generating`) for the next frames. Model graphs run the same way from their model's `ModelRun`. A run reads its own values by variable name (`StackRun`,
-`stack_input`: a texture's fill from its `FillColor`, `texture_stack_values`; a model's its own variables,
-`StackRun.own`), never writing the graph. The stack isn't saved with the graph.
+(`NodeGraphQueued`, `Generating`) for the next frames. Model graphs run the same way from their model's `ModelRun`. A run reads its own values by
+place: compiling, each graph variable gets its place among the graph's variables and each input wired to one keeps
+it (`StackInput.variable`), so a run's values are an array by those places (`StackSlot`, `stack_input`,
+`stack_input_link`), no names read (2026-12-22). They're set by the variable's entity (`stack_slot_set`: an item
+graph's outputs) or once a run by its name, a variable's name its interface as a parameter's (`stack_slots_named`: a
+texture's fill from its `FillColor`, `texture_stack_values`). A model's own variables (`StackRun.own`) are matched by
+their `VariableLink` to the graph's, its "size" found once as its run begins. A run never writes the graph. The stack isn't saved with the graph.
 A process starting (`ProcessStart`, an event before its first node) is where a module sets its own variables. Graphs are never written by their runs: `zox_tst_graph_unchanged`
 (nodes/tst/immutable.c) checks a graph's saved text is the same after its runs.
 Values are generic components on variables and pins (core `ByteValue`, `IntValue`, `FloatValue`, `ColorValue`,

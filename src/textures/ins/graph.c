@@ -6,8 +6,8 @@
 #define texture_frame_gradient 0.12f   // a frame's fill lighter and darker by this at its top and bottom
 #define texture_frame_accent 1.2f      // its cut corners and inner rule, its outline lighter
 #define texture_icon_radius 0.569f     // an icon's circle, of its height (16 of 48 originally)
-// a texture's own values of its graph's variables (its stack run reads them by name): its colours (a mask's its
-//  channels, TextureMask), its frame's sizes, its seed; returns how many
+// a texture's own values of its graph's variables by their names (set once a run, read by place): its colours (a
+//  mask's its channels, TextureMask), its frame's sizes, its seed; returns how many
 #define texture_stack_values_max 10
 int texture_stack_values(ecs* world, entity texture, StackValue* values) {
     const byte mask = zox_has(texture, TextureMask);

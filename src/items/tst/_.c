@@ -15,6 +15,7 @@
 #include "drink_sips.c"
 #include "names.c"
 #include "all_given.c"
+#include "item_graph.c"
 
 void zox_tsts_items(ecs* world) {
 #ifndef zox_module_universe
@@ -37,6 +38,7 @@ void zox_tsts_items(ecs* world) {
     zox_tsts_block_data_queue(world);
     zox_tsts_item_names_case(world);
     zox_tsts_all_given(world);
+    zox_tsts_item_graph(world);
     zox_tst_add("quantity_zero_swing", zox_tst_quantity_zero_ready, zox_tst_quantity_zero_check, 20);
     zox_tst_set_setup("quantity_zero_swing", NULL, 1);
     zox_tst_add("drink_sips", zox_tst_drink_sips_ready, zox_tst_drink_sips_check, 20);

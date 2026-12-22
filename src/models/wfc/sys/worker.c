@@ -208,7 +208,7 @@ void model_wfc_system(iter* it) {
             zox_remove(e, GenerateWfc);
             continue;
         }
-        const StackRun s = { world, &stack->steps[run->step - 1], NULL, 0, e };
+        const StackRun s = { world, &stack->steps[run->step - 1], NULL, 0, e, stack };
         const entity source = stack_input_link(&s, zox_id(PinSource));
         const byte two = zox_has(s.step->node, ModelWfc2Node);
         const entity detail = two ? stack_input_link(&s, zox_id(PinDetail)) : 0;
@@ -224,7 +224,7 @@ void model_wfc_system(iter* it) {
             zox_logw("[wfc] model [%s] has no source", zox_sys_e_name);
         } else {
             const ByteValue* mode = two ? stack_input(&s, zox_id(PinWfcMode), zox_id(ByteValue)) : NULL;
-            process_node_model_wfc(world, s.step->node, source, detail, e, model_run_size(world, run, e),
+            process_node_model_wfc(world, s.step->node, source, detail, e, model_run_size(run),
                 mode && mode->value == wfc2_shaped ? wfc2_shaped : wfc2_blend, &s);
         }
     }

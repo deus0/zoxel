@@ -125,7 +125,7 @@ void model_fill_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
         zox_loge("fill type is out of bounds [%i]", fill_type, colors->length);
         fill_type = 0;
     }
-    const byte3 bounds = model_run_size(world, run, vox);
+    const byte3 bounds = model_run_size(run);
     const byte hollow = zox_has(node, ModelHollowNode);
     ModelShapeWrite write = { model_depth, bounds, fill_type, zox_has(node, ModelFillNode) ? shape3_ellipsoid : shape3_box, 0, zox_getm(vox, VoxelNode), NULL };
     const ModelFillInput cutout = hollow ? model_fill_input(run, s, zox_id(PinCutout)) : (ModelFillInput) { 0 };

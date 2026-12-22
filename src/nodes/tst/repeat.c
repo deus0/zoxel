@@ -11,7 +11,7 @@ static int zox_tst_repeat_walk(ecs* world, entity graph, entity* ran) {
     const GraphStack* stack = graph_stack(world, graph);
     int count = 0;
     for (int i = 0; i < stack->count; i++) {
-        const StackRun run = { world, &stack->steps[i], NULL, 0, 0 };
+        const StackRun run = { world, &stack->steps[i], NULL, 0, 0, stack };
         if (!zox_has(run.step->node, NodeRepeat)) {
             if (count < zox_tst_repeat_max) {
                 ran[count++] = run.step->node;

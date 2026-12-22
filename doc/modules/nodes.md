@@ -19,6 +19,7 @@ A rough map of the content built from graphs, to see what a change to nodes touc
 | Food (cookies) | a cookie | [models/ins/cookie.c](../../src/models/ins/cookie.c), from [gam/zoxel/sys/food.c](../../gam/zoxel/sys/food.c) | `spawn_blueprint_models` |
 | Gravity cube | panels, traces, leds, rune | [models/ins/block_blueprint.c](../../src/models/ins/block_blueprint.c), from [gam/zoxel/blocks/ins/gravity_cube.c](../../gam/zoxel/blocks/ins/gravity_cube.c) | `spawn_blueprint_animation`, a frame each, played by [vodes3/sys/animate.c](../../src/vodes/vodes3/sys/animate.c) |
 | Blocks from blueprints | a block's model, its faces baked | models/ins/block_blueprint.c | `spawn_realm_block_blueprint` |
+| Items (cookies) | spawn vox (its blueprint to a model variable), bake texture (the model to a texture variable), spawn item (PinA model, PinB texture), consumable (its stat and value) | [items/consumables/ins/graph.c](../../src/items/consumables/ins/graph.c), from [gam/zoxel/sys/food.c](../../gam/zoxel/sys/food.c) | `item_graph_run`, its stack all at once as the realm's items step calls it (the item there that frame) |
 | Generic models | a type's graph | [models/fun/nodegraph.c](../../src/models/fun/nodegraph.c) | a model process |
 
 Icons of blueprint models (item icons) wait on their graphs: [chunks3/sys/vox_texture.c](../../src/chunks/chunks3/sys/vox_texture.c)

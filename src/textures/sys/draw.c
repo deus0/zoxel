@@ -125,8 +125,10 @@ static void texture_snapshot(ecs* world, entity e, entity node, const TextureDat
 byte texture_stack_run_values(ecs* world, entity e, entity graph, TextureData* data, int2 size,
     const StackValue* values, int count)
 {
-    StackRun run = { world, NULL, values, count };
     const GraphStack* stack = graph_stack(world, graph);
+    StackSlot slots[node_stack_variables];
+    const int slots_count = stack_slots_named(world, stack, slots, values, count);
+    StackRun run = { world, NULL, slots, slots_count, 0, stack };
     const byte snapshots = zox_has(e, StackSnapshots);
     byte handled = 1;
     resize_TextureData(data, size.x * size.y);

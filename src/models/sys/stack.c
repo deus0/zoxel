@@ -78,6 +78,9 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
 // model's run's steps from its next till it ends (1), waits for a wfc, or the frame's budget is spent
 static byte model_stack_run(ecs* world, entity model, ModelRun* run, const GraphStack* stack) {
     const byte snapshots = zox_has(model, StackSnapshots);
+    if (!run->step && !run->waiting) {
+        model_run_begin(world, model, run);
+    }
     if (run->waiting) {
         run->waiting = 0;   // its wfc done
         if (snapshots) {
@@ -88,7 +91,7 @@ static byte model_stack_run(ecs* world, entity model, ModelRun* run, const Graph
         if (model_stack_over()) {
             return 0;
         }
-        const StackRun s = { world, &stack->steps[run->step++], NULL, 0, model };
+        const StackRun s = { world, &stack->steps[run->step++], NULL, 0, model, stack };
         if (model_step(world, run, &s, model)) {
             run->waiting = 1;
             return 0;
