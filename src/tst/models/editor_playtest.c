@@ -76,7 +76,8 @@ static int zox_tst_editor_playtest_blank(ecs* world, entity list, int* panels) {
     *panels = 0;
     for (uint i = 0; i < count; i++) {
         const entity target = zox_has(children[i], Target) ? zox_getv(children[i], Target) : 0;
-        if (!zox_valid(target) || !zox_has(target, Node)) {
+        if (!zox_valid(target) || !zox_has(target, Node) ||
+            zox_getv(children[i], ClickEvent) != &button_event_nodegraph_node) {
             continue;
         }
         (*panels)++;
@@ -218,6 +219,11 @@ byte zox_tst_editor_playtest_ready(ecs* world) {
         }
         case 7:
             zox_tst_waiting = "the fill's shape pin dragged into view and clicked";
+            if (zox_get_link(world, in, VariableLink) == out) {
+                zox_tst_mouse_end();
+                phase = 0;
+                break;
+            }
             if (zox_get_link(world, window, NodegraphSourceLink) != out || frames < 8 ||
                 !zox_tst_editor_playtest_reach(world, canvas, list, zox_tst_nodegraph_view_panel(world, list, in), &drag) ||
                 !zox_tst_nodegraph_edit_click(world, canvas, zox_tst_nodegraph_view_panel(world, list, in), &phase)) {
