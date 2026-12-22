@@ -1,5 +1,6 @@
 // a realm's tile blocks
 void zixel_blocks_spawn_system(iter* it) {
+    zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
     zox_sys_out(GenerateCounter);
@@ -11,6 +12,7 @@ void zixel_blocks_spawn_system(iter* it) {
         generate_step_end(world, e, zox_id(GenerateBlocks), counter);
         spawn_zixel_blocks(world, e, seed->value);
     }
+    zox_sys_on_end();
 } zoxd_system(zixel_blocks_spawn_system);
 
 // a realm starts generating (core Generating): its blocks are work to do
