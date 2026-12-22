@@ -279,6 +279,13 @@ static void nodegraph_fill_wires(NodegraphFill* fill) {
             layout.below - 12 - offset;
         const int target_lane = top - (last_band * layout.rows + layout.rows - 1) * layout.stride.y -
             layout.below - 12 - offset;
+        if (source_lane == target_lane) {
+            const int2 points[] = { from, { outgoing, from.y }, { outgoing, source_lane }, { incoming, source_lane },
+                { incoming, to.y }, to };
+            spawn_panel_wire(world, fill->list, points, 6, tint, fill->layer);
+            continue;
+        }
+        // between bands: round their left
         const int corridor = layout.left + layout.variables.x / 2 + offset;
         const int2 points[] = { from, { outgoing, from.y }, { outgoing, source_lane }, { corridor, source_lane },
             { corridor, target_lane }, { incoming, target_lane }, { incoming, to.y }, to };
