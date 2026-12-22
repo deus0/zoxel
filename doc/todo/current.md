@@ -93,7 +93,7 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
       ([world_simulation.md](../plans/world_simulation.md) Levels), after 1
 3. [ ] [saves] a saved chunk holds the realm's time it was left at, so a load knows how long to fast forward. Only edited
       chunks save today: the rest need a stamp as they unload
-4. [ ] [regions] a region's height and biome maps beside its climate's, and the climate list made once a terrain
+4. [ ] [regions] a region's height and biome maps beside its climate's
 5. [ ] [biomes] worlds look alike: seeds 2, 3, 5 and 9 have the same biome shapes shifted (`bash bsh/tool.sh maps --seeds
       1-12`). Drawn again with the noise fix, then the cause if they still do
 6. [ ] [heights] the jungle's heights make a regular diagonal grid of small dips

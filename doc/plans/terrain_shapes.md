@@ -56,6 +56,8 @@ land is each one's own share, a sea with islands to nearly all land. (Sea all ro
 - Both maps are made whole at any lod: 2 KB at most.
 - Later steps read the same data: ranges stand on the plates' borders where uplift is high, climate reads the land's
   height and how far the sea is, rivers run down it.
+- Climate (step 2, built): a cell's warmth is half a wave across the continent, less height, plus noise. Its rain walks 12 cells
+  up the wind, filling over sea and emptying over land, faster where that rises. The realm's biomes are matched to it.
 
 ## What causes each shape
 
@@ -133,7 +135,7 @@ One world, seed 1234, beside today's land. By cause: rivers follow the ground do
 where ground is in the way, and cliffs with hollows stand only where it is dry. By dice: where ranges, arches and lakes
 are. By noise: base height, coast and climate.
 
-- Pictures of it are drawn by `bsh/tools/view_land.sh`.
+- Its pictures came from a script of the prototype branch, `view_land`. The maps tool draws today's land (`bsh/tools/maps.sh --view`).
 - Ranges cover about 4% of the land, noise mountains 10 to 17%, over 4 seeds.
 - Rivers end in the area's widest ponds. There is no ocean to run to, which is what step 1 is for.
 - At today's height a range rises about 35 blocks. It reads as a landmark near it, not from afar.

@@ -11,6 +11,7 @@ entity spawn_prefab_biome(ecs* world) {
     zox_set(e, TreeChance, { 1 });
     zox_set(e, FlowerChance, { 1 });
     zox_set(e, BiomeHeightFrequency, { 0 });
+    zox_setv(e, BiomeClimate, float2_half);
     // Events
     zox_add(e, Generate);
     return e;

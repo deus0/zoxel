@@ -1,4 +1,5 @@
 #include "presets.c"
+#include "climate.c"
 #include "blend.c"
 #include "map.c"
 #include "colors.c"

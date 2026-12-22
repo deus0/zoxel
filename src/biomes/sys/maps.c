@@ -38,7 +38,6 @@ void biome_map_system(iter* it) {
             continue;
         }
         #endif
-        byte biomes_count = byte_clamp(realm_biomes->length, 0, 255);
         lint seed = zox_getv(terrain, Seed);
         byte terrain_depth = zox_getv(terrain, NodeDepth);
         byte terrain_length = octree_size(terrain_depth);
@@ -48,10 +47,11 @@ void biome_map_system(iter* it) {
             tunk_position->value.x * terrain_length,
             tunk_position->value.y * terrain_length
         };
-        const BiomeClimates climates = get_biome_climates(terrain_length, seed, biomes_count);
+        const BiomeClimates climates = get_biome_climates(world, realm_biomes);
+        TerrainClimate climate = terrain_climate_begin(world, terrain, seed, terrain_length);
         // drawn by area, a biome's inside as one (biomes/fun/map.c)
         byte map[length * length];
-        BiomeGrid grid = { &climates, seed, terrain_length, global_position_start, depth_difference, length, map, lod->value, biomes };
+        BiomeGrid grid = { &climates, &climate, global_position_start, depth_difference, length, map, lod->value, biomes };
         draw_biome_square(&grid, int2_zero, length);
         from_array_BiomeMap(biomes, lod->value, map);
         biome_map_link(world, e, map, length * length);

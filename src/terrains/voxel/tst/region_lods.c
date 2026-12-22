@@ -18,13 +18,13 @@ static int zox_tst_region_climate_off(ecs* world, entity terrain, entity region)
     }
     const int2 start = zox_getv(region, BlockPosition2);
     const int length = octree_size(depth), cell = zox_getv(region, BlockSize2).x / length;
+    TerrainClimate climate_at = terrain_climate_begin(world, terrain, zox_getv(terrain, Seed), octree_size(zox_getv(terrain, NodeDepth)));
     int off = 0;
     for (int y = 0; y < length; y++) for (int x = 0; x < length; x++) {
-        const float2 climate = get_biome_climate((int2) { start.x + x * cell, start.y + y * cell },
-            octree_size(zox_getv(terrain, NodeDepth)), zox_getv(terrain, Seed));
+        const float2 climate = get_biome_climate(&climate_at, (int2) { start.x + x * cell, start.y + y * cell });
         const byte2 at = { x, y };
-        off += getv_TemperatureMap(temperature, depth, at) != (byte) (climate.x * 255) ||
-            getv_HumidityMap(humidity, depth, at) != (byte) (climate.y * 255);
+        off += getv_TemperatureMap(temperature, depth, at) != (byte) (clampf(climate.x, 0, 1) * 255) ||
+            getv_HumidityMap(humidity, depth, at) != (byte) (clampf(climate.y, 0, 1) * 255);
     }
     return off;
 }

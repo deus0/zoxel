@@ -10,10 +10,9 @@ zoxc_float(WeedsChance);    // tall grass on top
 zoxc_float(TreeChance);     // chance a tree cell (zox_tree_cell) has a tree
 zoxc_float(FlowerChance);   // flowers on top
 zoxc_float(BiomeHeightFrequency);
+zoxc_float2(BiomeClimate);      // the temperature and moisture it likes, 0 to 1: a column is the nearest one's
 zoxc_color_rgb(BiomeSkyColor);
 // a region's climate (fun/blend.c, 0 to 255), a value every 16 blocks in full, coarser by its SimulationLod (sys/climate_maps.c)
-zoxc_packed_quadtree(TemperatureMap);
-zoxc_packed_quadtree(HumidityMap);
 zox_tag(GenerateClimate);       // a region's climate maps to make, its lod set
 
 void zox_components_biomes(ecs *world) {
@@ -28,8 +27,7 @@ void zox_components_biomes(ecs *world) {
     zoxd_float(TreeChance);
     zoxd_float(FlowerChance);
     zoxd_float(BiomeHeightFrequency);
+    zoxd_float2(BiomeClimate);
     zoxd_color_rgb(BiomeSkyColor);
-    zoxd_quadtree(TemperatureMap);
-    zoxd_quadtree(HumidityMap);
     zoxd_tag(GenerateClimate);
 }

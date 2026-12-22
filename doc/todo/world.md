@@ -27,7 +27,10 @@ alone. Its prototype is on the `terrain-shapes` branch.
 	- [x] the land's height reads them: oceans, plains, high land (heights/fun/land.c, tst land_heights). Towns and roads keep off
 	  the open sea, a dungeon with no way in isn't made
 	- [x] the maps tool draws a whole continent (--regions 16), and pictures of its land (--view)
-2. [ ] climate on the continent, biomes read it: colder with height and away from the warm side, dry behind ranges
+2. climate on the continent, biomes read it
+	- [x] a warm side and a cold side a continent, colder on high land; rain by one wind off the sea, dropped over rising land
+	  (continents/fun/climate.c, tst continent_climate). A column's biome is the one whose climate is nearest (BiomeClimate)
+	- [ ] in degrees and percent (about -20 to 45, 0 to 100): water freezes and snow lies under 0, instead of at a fixed height
 3. [ ] rivers: basins on the continent, branches in the region, agreed where they cross a region's edge; road bridges
 4. [ ] ranges where plates close, ridges where they slide
 5. [ ] rocks and land rules in the realm's data: cliffs, bare rock, soil, gorges by cause

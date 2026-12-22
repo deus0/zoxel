@@ -166,9 +166,6 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   character as it runs (lazily, not snapped), the stick or mouse takes over at once and keeps the view where it was
   left, it leans ahead of a turn and pulls in out of walls; now it orbits only by the mouse (controllers3/sys/orbit.c)
 - Block voxes from models into blocks: a block links its model and is tagged, no models module code needed
-- Move blocks from biome spawning back to realm
-	- we need rules that make each biome feel unique still
-	- we also still need variety of blocks to feel abundance
 - Merge the voxel mesh builders (colored voxes and terrain): one side octree build, one face build, uvs and ao each
   a pass of their own, uv placement a separate system (the Big one under Models and Vox)
 - Greedy meshing for terrain (vox models done 2026-11-26, doc/plans/chunks_refactor.md phase 5): a big task, steps 5
@@ -410,8 +407,16 @@ it, an Update variant tag the update systems read as a [none] term)
 
 ### Blocks
 
-- Blocks onto the realm, biomes picking theirs by random rules (still variety in dirts and others); block
-  spawning split into biomes and modules
+- Blocks onto the realm, biomes picking theirs (decided 2026-12-23, each realm to feel completely different):
+	- [ ] the blocks biomes make today are the realm's, a biome links those it uses. 255 blocks a realm (BlockIndex is a byte),
+	  25 a biome leaves no room for more biomes
+	- [ ] families made from the realm's seed: grounds (a soil and its grass), stones, sands, trees (wood and leaves), about 8 to
+	  14 each. A block's colour, its graph's settings (cracks, layers, waves, veins, glow) and the climate it suits are seeded
+	- [ ] a biome picks one of each: nearest its climate, its colours going together, less often one another biome has. No two
+	  biomes the same ground and stone; its sky from what it picked
+	- [ ] 12 to 18 biomes a realm, their climates spread apart, plants and hills from the climate
+	- tests by data: every biome a full set, no two alike, none far from its climate, under 255 blocks
+- Block spawning split into biomes and modules
 - BlockLinks from the realm, not global voxel indexes
 - spawn_block_vox_meta without structs, then the last spawn_block_vox calls gone
 - Base blocks (stone, bricks, soil, sand) as blueprints (models/ins/block_blueprint.c, as the gravity cube)

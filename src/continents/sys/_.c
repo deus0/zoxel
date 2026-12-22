@@ -18,6 +18,8 @@ void zox_systems_continents(ecs* world) {
         [out] core.GenerateCounter,
         [out] continents.LandMap,
         [out] continents.UpliftMap,
+        [out] continents.TemperatureMap,
+        [out] continents.HumidityMap,
         [none] continents.Continent,
         [none] continents.GenerateLand
     );

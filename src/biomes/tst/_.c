@@ -12,6 +12,17 @@
 #define zox_tst_biome_seed 4242
 static const float zox_tst_biome_frequencies[] = { 0.022216f, 0.03125f, 0.015625f, 0.017212f, 0.014832f, 0.01125f, 0.018181f, 0.009999f };
 #define zox_tst_biomes_count 8
+// the climates they like, all over what a world has
+static const float2 zox_tst_biome_centers[] = { { 0.5f, 0.5f }, { 0.85f, 0.2f }, { 0.8f, 0.75f }, { 0.15f, 0.25f }, { 0.2f, 0.7f },
+    { 0.5f, 0.15f }, { 0.5f, 0.85f }, { 0.35f, 0.4f } };
+
+// 8 biomes, and a world of a seed alone
+static BiomeClimates zox_tst_biome_climates(ecs* world, TerrainClimate* climate) {
+    BiomeClimates climates = { .count = zox_tst_biomes_count };
+    memcpy(climates.centers, zox_tst_biome_centers, sizeof(zox_tst_biome_centers));
+    *climate = terrain_climate_begin(world, 0, zox_tst_biome_seed, zox_tst_biome_length);
+    return climates;
+}
 
 typedef struct {
     int edges;
@@ -21,17 +32,18 @@ typedef struct {
     double inner_mean;
 } ZoxTstBiomeSteps;
 
-static ZoxTstBiomeSteps zox_tst_biome_steps(float blend) {
+static ZoxTstBiomeSteps zox_tst_biome_steps(ecs* world, float blend) {
     ZoxTstBiomeSteps steps = { 0 };
-    const BiomeClimates climates = get_biome_climates(zox_tst_biome_length, zox_tst_biome_seed, zox_tst_biomes_count);
+    TerrainClimate climate;
+    const BiomeClimates climates = zox_tst_biome_climates(world, &climate);
     long edge_total = 0, inner_total = 0;
     int inner = 0;
     int last_height = -1;
     byte last_biome = 0;
     for (int x = 0; x < zox_tst_biome_columns; x++) {
         const int2 position = (int2) { x, 777 };
-        const byte biome = get_biome_index(position, zox_tst_biome_length, zox_tst_biome_seed, &climates);
-        const int height = get_terrain_height(position, zox_tst_biome_length, zox_tst_biome_seed,
+        const byte biome = get_biome_index(&climate, position, &climates);
+        const int height = get_terrain_height(&climate, position,
             zox_tst_biome_frequencies, &climates, 255, blend, 0);
         if (last_height >= 0) {
             const int step = abs(height - last_height);
@@ -60,8 +72,8 @@ byte zox_tst_biomes_ready(ecs* world) {
 
 void zox_tst_biome_heights_check(ecs* world) {
     (void) world;
-    const ZoxTstBiomeSteps blended = zox_tst_biome_steps(zox_biome_blend);
-    const ZoxTstBiomeSteps unblended = zox_tst_biome_steps(0);
+    const ZoxTstBiomeSteps blended = zox_tst_biome_steps(world, zox_biome_blend);
+    const ZoxTstBiomeSteps unblended = zox_tst_biome_steps(world, 0);
     zox_log("[tst] [metric] biome_heights blended: edges [%i] biggest step at an edge [%i] (mean %.2f), inside [%i] (mean %.2f)",
         blended.edges, blended.edge_step, blended.edge_mean, blended.inner_step, blended.inner_mean);
     zox_log("[tst] [metric] biome_heights unblended: biggest step at an edge [%i] (mean %.2f), inside [%i] (mean %.2f)",
@@ -70,11 +82,12 @@ void zox_tst_biome_heights_check(ecs* world) {
     zox_tst_check(blended.edge_step <= blended.inner_step + 1,
         "a step of [%i] where biomes meet, inside biomes the biggest is [%i]: a raise", blended.edge_step, blended.inner_step);
     // blending only changes columns near edges: blend 0 is the unblended height
-    const BiomeClimates climates = get_biome_climates(zox_tst_biome_length, zox_tst_biome_seed, zox_tst_biomes_count);
+    TerrainClimate climate;
+    const BiomeClimates climates = zox_tst_biome_climates(world, &climate);
     const int2 middle = (int2) { 123, 456 };
-    const byte biome = get_biome_index(middle, zox_tst_biome_length, zox_tst_biome_seed, &climates);
+    const byte biome = get_biome_index(&climate, middle, &climates);
     const int expected = (int) floorf(get_biome_height(middle, zox_tst_biome_length, zox_tst_biome_seed, zox_tst_biome_frequencies[biome]));
-    const int unblended_height = get_terrain_height(middle, zox_tst_biome_length, zox_tst_biome_seed,
+    const int unblended_height = get_terrain_height(&climate, middle,
         zox_tst_biome_frequencies, &climates, 255, 0, 0);
     zox_tst_check(unblended_height == (expected < 0 ? 0 : (expected > 255 ? 255 : expected)),
         "unblended height [%i], its biome's height is [%i]", unblended_height, expected);
@@ -84,19 +97,20 @@ void zox_tst_biome_map_check(ecs* world) {
     (void) world;
     int counts[zox_tst_biomes_count] = { 0 };
     int out_of_range = 0, differs = 0;
-    const BiomeClimates climates = get_biome_climates(zox_tst_biome_length, zox_tst_biome_seed, zox_tst_biomes_count);
-    // the same seed's climates made again, every column's biome from them the same
-    const BiomeClimates again = get_biome_climates(zox_tst_biome_length, zox_tst_biome_seed, zox_tst_biomes_count);
-    for (int x = 0; x < 600; x++) {
-        for (int y = 0; y < 600; y++) {
-            const int2 position = (int2) { x * 7, y * 7 };
-            const byte biome = get_biome_index(position, zox_tst_biome_length, zox_tst_biome_seed, &climates);
+    TerrainClimate climate;
+    const BiomeClimates climates = zox_tst_biome_climates(world, &climate);
+    // the same seed's climate read again from another place, every column's biome from it the same
+    TerrainClimate again = terrain_climate_begin(world, 0, zox_tst_biome_seed, zox_tst_biome_length);
+    for (int x = 0; x < 120; x++) {
+        for (int y = 0; y < 120; y++) {
+            const int2 position = (int2) { (x - 60) * 273, (y - 60) * 273 };
+            const byte biome = get_biome_index(&climate, position, &climates);
             if (biome >= zox_tst_biomes_count) {
                 out_of_range++;
                 continue;
             }
             counts[biome]++;
-            differs += get_biome_index(position, zox_tst_biome_length, zox_tst_biome_seed, &again) != biome;
+            differs += get_biome_index(&again, position, &climates) != biome;
         }
     }
     zox_tst_check(!out_of_range, "[%i] columns had a biome out of range", out_of_range);
@@ -108,13 +122,13 @@ void zox_tst_biome_map_check(ecs* world) {
         const int step = zox_tst_biome_length / side;
         byte values[side * side];
         const int2 start = { (i % 20 - 10) * zox_tst_biome_length * 9, (i / 20 - 10) * zox_tst_biome_length * 9 };
-        BiomeGrid grid = { &climates, zox_tst_biome_seed, zox_tst_biome_length, start, step, side, values };
+        BiomeGrid grid = { &climates, &climate, start, step, side, values };
         draw_biome_square(&grid, int2_zero, side);
         samples += side == zox_tst_biome_length ? grid.samples : 0;
         columns += side == zox_tst_biome_length ? side * side : 0;
         for (int k = 0; k < side * side; k++) {
             const int2 position = { start.x + k % side * step, start.y + k / side * step };
-            squares_differ += values[k] != get_biome_index(position, zox_tst_biome_length, zox_tst_biome_seed, &climates);
+            squares_differ += values[k] != get_biome_index(&climate, position, &climates);
         }
     }
     zox_log("[tst] [metric] biome_map climates worked out by area: [%i] of [%i] columns", samples, columns);

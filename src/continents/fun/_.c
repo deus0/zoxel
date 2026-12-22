@@ -1,4 +1,5 @@
 #include "positions.c"
 #include "plates.c"
 #include "land.c"
+#include "climate.c"
 #include "read.c"

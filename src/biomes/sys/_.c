@@ -24,8 +24,8 @@ void zox_systems_biomes(ecs *world) {
         [in] core.SimulationLod,
         [in] blocks.BlockPosition2,
         [in] blocks.BlockSize2,
-        [out] biomes.TemperatureMap,
-        [out] biomes.HumidityMap,
+        [out] continents.TemperatureMap,
+        [out] continents.HumidityMap,
         [none] regions.Region,
         [none] biomes.GenerateClimate
     );

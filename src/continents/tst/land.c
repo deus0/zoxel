@@ -2,6 +2,7 @@
 
 typedef struct {
     byte land[32 * 32], uplift[32 * 32];
+    byte2 climate[32 * 32];
     ContinentPlate plates[continent_plates_max];
     byte count;
 } zox_tst_Continent;
@@ -12,6 +13,7 @@ static void zox_tst_continent_make(uint world_seed, int2 position, zox_tst_Conti
     c->count = continent_plates_plan(world_seed, position, c->plates);
     for (int i = 0; i < 32 * 32; i++) {
         continent_land_at(plates, near, world_seed, position, (int2) { i % 32, i / 32 }, &c->land[i], &c->uplift[i]);
+        c->climate[i] = continent_climate_plan(plates, near, world_seed, position, (int2) { i % 32, i / 32 });
     }
 }
 
@@ -81,6 +83,8 @@ byte zox_tst_continent_maps_ready(ecs* world) {
         const byte2 at = { i % 32, i / 32 };
         off += getv_LandMap(land, continent_map_depth, at) != c.land[i];
         off += getv_UpliftMap(uplift, continent_map_depth, at) != c.uplift[i];
+        off += getv_TemperatureMap(zox_get(e, TemperatureMap), continent_map_depth, at) != c.climate[i].x;
+        off += getv_HumidityMap(zox_get(e, HumidityMap), continent_map_depth, at) != c.climate[i].y;
     }
     zox_tst_check(!off, "[%i] cells of its maps are another continent's", off);
     return 1;

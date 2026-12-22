@@ -18,21 +18,12 @@ void biome_map_link(ecs* world, entity e, const byte* map, int count) {
         zox_loge("No biomes on realm");
         return;
     }
-    // TODO: Calculate most popular in bmp generically
-    //   uint counts[biomes->length];
-    uint used_0 = 0;
-    uint used_1 = 0;
+    uint used[256] = { 0 };
+    byte popular_biome = 0;
     for (int j = 0; j < count; j++) {
-        byte bindex = map[j];
-        if (bindex == 0) {
-            used_0++;
-        } else {
-            used_1++;
-        }
+        used[map[j]]++;
+        popular_biome = used[map[j]] > used[popular_biome] ? map[j] : popular_biome;
     }
-    // NOTE: Links a chunk to a biome
-    byte popular_biome = used_0 > used_1 ? 0 : 1;
-    // link->value =
     entity new_biome = biomes->value[popular_biome];
     entity old_biome = zox_get_link(world, e, BiomeLink);
     if (old_biome != new_biome) {

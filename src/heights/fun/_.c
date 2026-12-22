@@ -10,6 +10,7 @@ typedef struct {
     int max_height;
     float frequencies[zox_biomes_max];
     BiomeClimates climates;
+    TerrainClimate climate;
     TerrainLand land;       // the last cells of its continent read, so it is written as heights are read
 } TerrainHeights;
 
@@ -33,7 +34,9 @@ static inline byte terrain_heights_begin(ecs* world, entity terrain, TerrainHeig
         const entity biome = realm_biomes->value[b];
         th->frequencies[b] = zox_valid(biome) ? zox_getv(biome, BiomeHeightFrequency) : 0.01f;
     }
-    th->climates = get_biome_climates(th->terrain_length, th->seed, biomes_count);
+    th->climates = get_biome_climates(world, realm_biomes);
+    th->climates.count = biomes_count;
+    th->climate = terrain_climate_begin(world, terrain, th->seed, th->terrain_length);
     th->land.made = 0;
     return 1;
 }
@@ -48,7 +51,7 @@ static inline int terrain_height_base(TerrainHeights* th, int2 global_position) 
     if (zox_flatlands) {
         return th->max_height / 2;
     }
-    return get_terrain_height(global_position, th->terrain_length, th->seed, th->frequencies, &th->climates,
+    return get_terrain_height(&th->climate, global_position, th->frequencies, &th->climates,
         th->max_height, zox_biome_blend, terrain_land_lift(terrain_land(th, global_position)));
 }
 

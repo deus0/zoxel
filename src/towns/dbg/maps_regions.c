@@ -28,8 +28,7 @@ static void maps_regions_land(MapsPlan* p, entity region, int2 at, const BiomeCl
     byte* temperatures, byte* humidities)
 {
     ecs* world = p->world;
-    const int blocks = maps_dump_region_blocks(world, p->terrain), length = octree_size(zox_getv(p->terrain, NodeDepth));
-    const lint seed = zox_getv(p->terrain, Seed);
+    const int blocks = maps_dump_region_blocks(world, p->terrain);
     MountainShape mountains[zox_children_capacity];
     int count = 0;
     iter it = zox_children(world, region);
@@ -55,7 +54,7 @@ static void maps_regions_land(MapsPlan* p, entity region, int2 at, const BiomeCl
             ground = mountain_ground_at(&mountains[i], block, ground, p->top);
         }
         maps_dump_set(p->image, p->side, px, py, maps_dump_height_color(ground, p->sea, p->top));
-        maps_dump_set(biomes, p->side, px, py, maps_dump_biome_color(get_biome_index(block, length, seed, climates)));
+        maps_dump_set(biomes, p->side, px, py, maps_dump_biome_color(get_biome_index(&p->heights.climate, block, climates)));
         const byte2 at_cell = { x / cell, z / cell };
         maps_dump_set(temperatures, p->side, px, py, maps_dump_climate_color(getv_TemperatureMap(temperature, depth, at_cell), 0));
         maps_dump_set(humidities, p->side, px, py, maps_dump_climate_color(getv_HumidityMap(humidity, depth, at_cell), 1));
@@ -107,8 +106,7 @@ void maps_regions_write(ecs* world, entity terrain) {
     p.roads = maps_plan_table("highways", maps_plan_roads_columns);
     p.along = maps_plan_table("along", maps_plan_along_columns);
     const entity realm = zox_get_parent(world, terrain);
-    const BiomeClimates climates = get_biome_climates(octree_size(zox_getv(terrain, NodeDepth)), zox_getv(terrain, Seed),
-        byte_clamp(zox_get(realm, BiomeLinks)->length, 0, 255));
+    const BiomeClimates climates = get_biome_climates(world, zox_get(realm, BiomeLinks));
     if (table && zones && caves && nodes && p.roads && p.along && terrain_heights_begin(world, terrain, &p.heights)) {
         const RegionLinks* regions = zox_get(terrain, RegionLinks);
         for (byte pass = 0; pass < 3; pass++) {

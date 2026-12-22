@@ -27,11 +27,12 @@ void region_climate_system(iter* it) {
         const int length = octree_size(depth);
         const byte terrain_length = octree_size(zox_getv(terrain, NodeDepth));
         const lint seed = zox_getv(terrain, Seed);
+        TerrainClimate at = terrain_climate_begin(world, terrain, seed, terrain_length);
         byte temperatures[length * length], humidities[length * length];
         for (int y = 0; y < length; y++) for (int x = 0; x < length; x++) {
-            const float2 climate = get_biome_climate((int2) {
+            const float2 climate = get_biome_climate(&at, (int2) {
                 position->value.x + x * size->value.x / length, position->value.y + y * size->value.y / length
-            }, terrain_length, seed);
+            });
             temperatures[x + y * length] = (byte) (clampf(climate.x, 0, 1) * 255);
             humidities[x + y * length] = (byte) (clampf(climate.y, 0, 1) * 255);
         }

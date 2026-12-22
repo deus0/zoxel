@@ -21,9 +21,8 @@ static inline float terrain_land_lift(float land) {
 }
 
 static inline float terrain_land_at(ecs* world, entity terrain, lint seed, TerrainLand* cells, int region_blocks, int2 column) {
-    // a cell's height is its middle's
-    const int2 at = { column.x - region_blocks / 2, column.y - region_blocks / 2 };
-    const int2 first = { floor_div(at.x, region_blocks), floor_div(at.y, region_blocks) };
+    float2 across;
+    const int2 first = continent_corner(column, region_blocks, &across);
     if (!cells->made || !int2_equals(cells->first, first)) {
         for (byte i = 0; i < 4; i++) {
             cells->lands[i] = continent_land_read(world, terrain, seed, (int2) { first.x + (i & 1), first.y + (i >> 1) });
@@ -31,7 +30,5 @@ static inline float terrain_land_at(ecs* world, entity terrain, lint seed, Terra
         cells->first = first;
         cells->made = 1;
     }
-    const float x = (at.x - first.x * region_blocks) / (float) region_blocks;
-    const float y = (at.y - first.y * region_blocks) / (float) region_blocks;
-    return float_lerp(float_lerp(cells->lands[0], cells->lands[1], x), float_lerp(cells->lands[2], cells->lands[3], x), y);
+    return continent_blend(cells->lands[0], cells->lands[1], cells->lands[2], cells->lands[3], across);
 }

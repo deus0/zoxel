@@ -46,6 +46,7 @@ void biomes_realm_spawn_system(iter* it) {
             zox_set(e2, FlowerChance, { 0.10f });
             zox_set(e2, TreeChance, { 0.45f });
             zox_set(e2, BiomeHeightFrequency, { 0.13f });
+            zox_setv(e2, BiomeClimate, ((float2) { 0.45f, 0.5f }));
         }
         {
             lint biome_seed = seed_of(seed->value, "desert", 0);
@@ -63,6 +64,7 @@ void biomes_realm_spawn_system(iter* it) {
             zox_set(e2, FlowerChance, { 0.01f });
             zox_set(e2, TreeChance, { 0.04f });
             zox_set(e2, BiomeHeightFrequency, { 0.07f });
+            zox_setv(e2, BiomeClimate, ((float2) { 0.8f, 0.25f }));
         }
         {
             lint biome_seed = seed_of(seed->value, "jungle", 0);
@@ -80,6 +82,7 @@ void biomes_realm_spawn_system(iter* it) {
             zox_set(e2, FlowerChance, { 0.14f });
             zox_set(e2, TreeChance, { 0.85f });
             zox_set(e2, BiomeHeightFrequency, { 0.369f });
+            zox_setv(e2, BiomeClimate, ((float2) { 0.75f, 0.8f }));
         }
         zox_logv("Realm [Biomes] [%i] spawned", biomes->length);
     }

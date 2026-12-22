@@ -26,7 +26,7 @@ Bytes a map past its component, its allocation's chunk included (seed 666, far 3
 
 A whole load, components included: 264 KB to 74 KB at far 16 (889 tunks), 861 KB to 250 KB at far 32 (3405).
 
-Still open: a realm's climates are worked out again for each tunk and chunk (`get_biome_climates`, about 18us of a tunk's biomes
+Was open until 2026-12-23: a realm's climates were worked out again for each tunk and chunk (`get_biome_climates`, about 18us of a tunk's biomes
 and of its heights), step 2 of the recommendation below.
 
 What follows is the plan as it was weighed before.

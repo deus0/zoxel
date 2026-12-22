@@ -10,5 +10,7 @@ entity spawn_prefab_continent(ecs* world) {
     zox_setv(e, SimulationLod, region_lod_none);    // by its distance in continents, as a region's in regions
     zox_set(e, LandMap, { 0 });
     zox_set(e, UpliftMap, { 0 });
+    zox_set(e, TemperatureMap, { 0 });
+    zox_set(e, HumidityMap, { 0 });
     return e;
 }
