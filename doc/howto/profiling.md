@@ -121,6 +121,9 @@ release has no system spans), `--seconds`, `--window`, `--soft` (lavapipe, no gp
 `--bin bin/perf_vk/perf_vk.bin --tst perf_terrain --stress --far 8`), and anything else goes to the game (`--far 16`).
 Use it every time: one command, the same report, runs compare.
 
+Each rendering setting's cost, off against all on: `bash bsh/tool.sh perf_settings --bin <build>` (outlines, bloom, hdr;
+`perf_terrain` standing still and flying, average fps and slowest frame a line).
+
 ## 1. Measure it
 
 For a part of the game alone, pick the test that times it, and note its number before changing anything:

@@ -44,7 +44,8 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
   cut up into logs; better as a lumberjack (jobs)
 - perf tests that automate settings: each rendering setting (post effects, view distance, shadows, refresh rate)
   stepped through on a fixed scene, its frame time recorded per setting and device (desktop, Quest), so settings'
-  costs are measured, never guessed (later: presets picked from the numbers)
+  costs are measured, never guessed (later: presets picked from the numbers). Outlines, bloom and hdr on the desktop done
+  2026-12-22 (bsh/tools/perf_settings.sh); left: view distance, shadows, refresh rate, the Quest, and numbers off a quiet machine
 - lit blocks (doc/plans/lit_blocks.md): grassy soil out of the sky turns to soil over time, any block by its
   components, checked as light changes, budgeted; tst lit_blocks, stress_lit_blocks. Then mossy dirt for dungeons
 - xr hands and controllers as separate devices (doc/design/vr.md Controllers): now hands share the controllers'
@@ -82,7 +83,9 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
 ## Module isolation (bsh/devops/module_deps.sh)
 - [ ] a lower module can't see a higher module's components: the generated headers declare every module's
       components to all of them, so lights used saves' Loading unnoticed (moved to core, 2026-12-20); each module's
-      header only its own and its dependencies', a use of a higher one a build error
+      header only its own and its dependencies', a use of a higher one a build error. No component or symbol is used that
+      way now (bsh/devops/module_deps.sh, its backward lines, 2026-12-22), one variable is: cameras reads rendering's
+      renderer_camera (src/cameras/fun/filters.c)
 
 ## Launch args on the ecs (src/_/args)
 - [ ] every module's launch args each its own arg entity and observer (as apps' --window, src/apps/_.c), not one
