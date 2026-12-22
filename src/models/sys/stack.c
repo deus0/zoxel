@@ -116,6 +116,9 @@ void model_stack_system(iter* it) {
         if (valid && !zox_has(run->graph, GraphStack)) {
             continue;   // its stack added this frame
         }
+        if (valid && !run->step && !run->waiting && model_run_link(world, e, run->graph)) {
+            continue;   // its own values linked this frame
+        }
         if (!valid || model_stack_run(world, e, run, graph_stack(world, run->graph))) {
             zox_remove(e, ModelRun);
             zox_remove(e, ModelRunShapes);

@@ -31,6 +31,24 @@ void model_run_set(ecs* world, entity model, entity graph, const char* name, ent
     zox_set_id_bytes(node_variable_own(world, model, graph, name), type, size, &value);
 }
 
+// model's own values set before its graph's variables could be found (both made in one merge: a realm's items) linked to
+//  them by their names, once as its run begins; 1 if any was: it reads them from the next merge
+static byte model_run_link(ecs* world, entity model, entity graph) {
+    entity values[node_variables_max];
+    const uint count = zox_get_children_by_id(world, model, values, node_variables_max, zox_id(NodeVariable));
+    byte linked = 0;
+    for (uint i = 0; i < count; i++) {
+        const ZoxName* name = zox_get(values[i], ZoxName);
+        const entity variable = name && !zox_get_link(world, values[i], VariableLink) ?
+            find_node_variable(world, graph, name->value) : 0;
+        if (variable) {
+            zox_link(world, values[i], VariableLink, variable);
+            linked = 1;
+        }
+    }
+    return linked;
+}
+
 // run on model begun: its size its model's or graph's "size" variable's, found once by its name (its interface), not
 //  as nodes read it
 void model_run_begin(ecs* world, entity model, ModelRun* run) {

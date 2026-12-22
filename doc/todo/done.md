@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-22
+- 2026-12-22 [models] a model's own values (a potion's level, a body's build) unused when its graph was made in the same merge, as a realm's are: no variable to link them to yet, and since runs read by place no name found them; linked once as the run begins (tst potion_level, body_builds)
 - 2026-12-22 [chunks] RenderDistanceDirty gone: a chunk's distance set is the event, observers add a work tag to the chunks with characters (SimulateChunkBodies, UpdateEntitiesLod) or vodes (UpdateVodesLod, DespawnVodes), no slower at far 24 (engine/experiments.md)
 - 2026-12-22 [sounds] sdl_mixer's leftovers gone from the android and library scripts (their --mixer and --sdl-mixer flags): sounds are mixed in the engine (src/sounds/mix)
 - 2026-12-22 [caves] worms, the first caves (doc/modules/caves.md): a region plans tunnels as segments with a radius, turned by 3D noise, joined to the regions beside at joints both work out the same, every tunnel joined to its others, a few mouths on dry ground; chunks carve the segments reaching them between landfill and vegetation (tst cave_carve, cave_worms, cave_mouths; tool view_cave). Vegetation read the height map alone and would have covered a mouth: it skips ground a cave opened (tst vegetation_chunks)
