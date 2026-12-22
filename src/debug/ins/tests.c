@@ -1,9 +1,22 @@
 entity dbg_ui_tests;
 
 void zox_tst_toggle_red_sky(ecs* world, ClickEventData data) {
-    override_sky = !override_sky;
-    zox_log("Set override_sky to [%i]", override_sky);
-    refresh_weather(world);
+    if (!zox_valid(local_game)) {
+        return;
+    }
+    const entity sky = zox_get_link(world, local_game, Skybox);
+    if (!sky) {
+        return;
+    }
+    const color_rgb current = zox_getv(sky, ColorRGB);
+    const SkyPalette* palette = zox_getv(local_game, GameState) == zox_game_none ?
+        zox_get(sky, SkyMenuPalette) : zox_get(sky, SkyGamePalette);
+    const color_rgb red = color_rgb_red;
+    if (palette && current.r == red.r && current.g == red.g && current.b == red.b) {
+        set_skybox_colors(world, sky, palette->top, palette->bottom);
+    } else {
+        set_skybox_colors(world, sky, red, red);
+    }
 }
 
 void zox_tst_toggle_low_fps(

@@ -1,4 +1,5 @@
 static entity zixel_test_realm;
+static entity zixel_test_sky;
 static entity zixel_test_parent;
 static entity zixel_test_atlas;
 static entity zixel_test_material;
@@ -93,6 +94,13 @@ static byte zixel_lifecycle_ready(ecs* world) {
             zox_tst_check(!zox_alive(zixel_test_blocks[i]) && !zox_alive(zixel_test_chunks[i]) &&
                 !zox_alive(zixel_test_meshes[i]), "exit retained a block, chunk or mesh from the old realm");
         }
+        const entity sky = zox_get_link(world, local_game, Skybox);
+        zox_tst_check(sky == zixel_test_sky && zox_alive(sky), "leaving the realm removed or replaced the game sky");
+        if (sky) {
+            const color_rgb top = zox_getv(sky, ColorRGB);
+            const SkyMenuPalette* menu = zox_get(sky, SkyMenuPalette);
+            zox_tst_check(menu && !memcmp(&top, &menu->top, sizeof(top)), "leaving the realm did not restore the menu sky");
+        }
         spawn_realm(world, local_game, zixel_test_seed);
         enter_new_realm(world, dbg_player, NULL);
         phase++;
@@ -105,6 +113,9 @@ static byte zixel_lifecycle_ready(ecs* world) {
     }
     if (phase == 0) {
         zixel_test_realm = realm;
+        zixel_test_sky = zox_get_link(world, local_game, Skybox);
+        zox_tst_check(zixel_test_sky && zox_has(zixel_test_sky, Skybox2) &&
+            zox_get_parent(world, zixel_test_sky) == local_game, "Zixel did not own a Sky2 background");
         zixel_test_seed = zox_getv(realm, Seed);
         zixel_test_parent = zox_get_child_by_id(world, realm, zox_id(Chunk2Parent));
         zixel_test_atlas = zox_get_link(world, zixel_test_parent, MeshTextureLink);
@@ -164,4 +175,11 @@ static void zixel_lifecycle_check(ecs* world) {
     zox_tst_check(realm != zixel_test_realm && zox_getv(realm, Seed) == zixel_test_seed,
         "restart did not create a new realm with the same seed");
     zixel_check_world(world, realm, 1);
+    const entity sky = zox_get_link(world, local_game, Skybox);
+    zox_tst_check(sky && sky == zixel_test_sky, "restart replaced the game-owned sky");
+    if (sky) {
+        const color_rgb top = zox_getv(sky, ColorRGB);
+        const SkyGamePalette* playing = zox_get(sky, SkyGamePalette);
+        zox_tst_check(playing && !memcmp(&top, &playing->top, sizeof(top)), "restart did not reapply the game palette");
+    }
 }

@@ -5,7 +5,6 @@
 out vec3 frag_color;
 in vec3 mesh_pos;
 uniform vec4 color;
-uniform float time;
 uniform vec3 sky_top_color;
 uniform vec3 sky_bottom_color;
 const float SKY_LIFT = 0.35;            // lighter overhead (as the old sky's brightening towards the top)
@@ -24,7 +23,7 @@ float rand(vec3 p) {
 //  - it was per pixel on screen (gl_FragCoord): in a headset it stayed on the view, the sky seemed to turn with
 //      the head, and each eye's differed
 float sky_noise(vec3 direction) {
-    return rand(floor(direction * 600.0) + floor(fract(time * 0.37) * 1024.0));
+    return rand(floor(direction * 600.0) + floor(face_view.z * 1024.0));
 }
 
 // 1 inside the sun's square, seen along direction

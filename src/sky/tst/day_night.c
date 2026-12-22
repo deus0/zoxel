@@ -90,3 +90,35 @@ void zox_tst_day_night_check(ecs* world) {
 void zox_tsts_day_night(ecs* world) {
     zox_tst_add("day_night", zox_tst_day_night_ready, zox_tst_day_night_check, 60);
 }
+
+static entity sky_test_multiple_suns_camera;
+
+static byte sky_test_multiple_suns_ready(ecs* world) {
+    if (sky_test_multiple_suns_camera) {
+        return zox_getv(sky_test_multiple_suns_camera, SkyTint).x > 1;
+    }
+    const entity realm = zox_ins(world, prefab_realm);
+    zox_setv(realm, ClockScale, 0);
+    zox_setv(realm, ClockTime, (0.5 - sun_day_start) * sun_day_length);
+    for (int i = 0; i < 6; i++) {
+        spawn_sun(world, realm, sun_color);
+    }
+    const entity camera = zox_new();
+    zox_add(camera, Camera);
+    zox_setv(camera, SkyTint, float3_one);
+    zox_setv(camera, SunDirection, float3_up);
+    zox_setv(camera, SunColor, float3_one);
+    zox_link(world, camera, RealmLink, realm);
+    sky_test_multiple_suns_camera = camera;
+    return 0;
+}
+
+static void sky_test_multiple_suns_check(ecs* world) {
+    const float3 light = zox_getv(sky_test_multiple_suns_camera, SkyTint);
+    zox_tst_check(fabsf(light.x - 6) < 0.01f, "six noon suns contributed [%.2f] units of red light", light.x);
+}
+
+static void zox_tsts_multiple_suns(void) {
+    zox_tst_add("sky_multiple_suns", sky_test_multiple_suns_ready, sky_test_multiple_suns_check, 10);
+    zox_tst_set_setup("sky_multiple_suns", NULL, 1);
+}

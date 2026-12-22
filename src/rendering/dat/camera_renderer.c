@@ -48,7 +48,7 @@ typedef struct {
     float4 camera_position; // the camera's place (xyz): height fog
     float4 frag_viewport;   // a fragment's gl_FragCoord back to the viewport (zox_gpu_frag_viewport)
     float4x4 clip_to_view;  // clip space back to a point's offset from the camera, world axes (fog by direction)
-    float4 face_view;       // the face view: on (x), its grid's unit (y)
+    float4 face_view;       // the face view: on (x), its grid's unit (y), sky grain phase (z)
 } RenderView;
 #define zox_render_view_binding 1
 guint render_view_ubo = 0;
@@ -137,7 +137,7 @@ void render_view_upload(ecs* world, entity camera, float2 viewport_position, flo
         float4_from_float3(render_camera_position, 1),
         zox_gpu_frag_viewport(viewport_position, viewport_size),
         clip_to_view,
-        { render_face_view, render_face_grid, 0, 0 }
+        { render_face_view, render_face_grid, (float) fmod(zox_current_time * 0.37, 1.0), 0 }
     };
     zox_gpu_ubo_set(render_view_ubo, sizeof(RenderView), &view);
     render_eyes_upload(clip_to_view);

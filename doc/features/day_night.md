@@ -44,7 +44,32 @@ Done (2026-11-27), res/shaders/skybox.frag and view.glsl (doc/howto/shaders.md, 
 - Fog by direction and height, its colour the sky's horizon (with the sun's glow), so far terrain melts into it.
 - tst `sky_day`: dawn, noon, dusk and midnight, screenshots looking at the sun from a bare realm and camera.
 - Later: it follows the realm's rotation if worlds rotate (the sun's direction is the realm's, not the camera's);
-  `weathers/sys/day_night_system.c` is an empty file to remove.
+  the same realm clock drives Sky2 when its daylight option is enabled.
+
+## Sky ownership and the 2D backdrop
+
+Sky owns the current palette, the transition, and the realm's celestial calculations. The top and bottom colours interpolate independently. An interruption starts from the colours currently displayed. The game's sky is its child, so replacing a camera or a realm leaves the sky available for the next view. Biomes request a palette on that sky, and the horizon colour also updates the game cameras' fog.
+
+Sky3 draws the existing camera-centred cube and clouds. Its shader still derives sky direction from the cube and lighting from the per-eye view data. The 666-unit desktop scale and 80-unit XR scale remain in use. Replacing the cube with clip-space geometry would change how the sky gets its direction under the multiview eye projections and would need dedicated XR validation.
+
+Sky2 draws a viewport-space quad behind the world. Give both palette endpoints the same colour for a flat top-down background, or set distinct endpoints for a side-scrolling gradient. Enable daylight at spawn to multiply the palette by the linked camera's realm lighting. Link a sky to a specific camera through `CameraRenderer` when viewports need different backgrounds. Zixel uses a flat background without daylight.
+
+Both skyboxes cache their colour uniform locations on material readiness and relink them after GPU restoration. Only a palette change or restored material queues a colour upload. Sky3's grain phase travels in the existing per-camera view block. The old per-sky time uniform lookup, program bind, upload and unbind ran on every frame.
+
+### Verification and cost
+
+The isolated Sky tests cover interrupted gradients, independent ownership, game fog, six suns, and Sky2 viewport movement, zoom, resize, daylight, GPU restoration and disabling. Headless tests cover palette and sun state. OpenGL and Vulkan captures cover Sky2, the Sky3 day cycle and cloud drift. Zixel's restart test checks that one game-owned sky survives the old realm and switches back to the play palette. The XR simulator menu shows Sky3 in both eyes.
+
+| Source report | Before | After |
+|---|---:|---:|
+| Sky implementation lines | 270 | 607 |
+| Weathers implementation lines | 378 | 5 |
+| Sky and Weathers registered systems | 5 | 5 |
+| Weathers dependency providers, including core | 11 | 1 |
+
+The Bash dependency scanner shows biomes now calling Sky directly. Weathers only defines the weather tag and depends on core.
+
+Two OpenGL ES software profiles sampled the Zoxel menu at 320×180 for 240 and 120 frames. Before the change, the sky time upload took 0.014–0.015 ms per frame and processed one row per frame. Afterward, the colour upload and empty Sky2 dispatch together took about 0.005–0.006 ms per frame and processed zero palette rows during the settled samples. Sky3 still draws the same 36 indices per view. The basic draw system varied between 0.13 and 0.19 ms before and 0.17 and 0.24 ms after. Whole-frame averages also varied and were higher in the after runs, so these samples support the reduction in idle sky work only.
 
 ## Characters
 

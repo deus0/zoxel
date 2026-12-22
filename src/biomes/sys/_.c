@@ -1,4 +1,3 @@
-#include "colors.c"
 #include "blocks.c"
 #include "average.c"
 #include "maps.c"
@@ -25,7 +24,7 @@ void zox_systems_biomes(ecs *world) {
     );
     zox_on_add(tunk_biomes_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
     // multi threaded, after the tunks' biomes are linked: the sky's blend (a tween, an entity) started by its event
-    //  (SkyBlendStart, weathers' observer on the main thread at the merge), so no main thread system
+    //  (SkyBlendStart, Sky's observer on the main thread at the merge), so no main thread system
     zox_system(
         biome_link_system,
         zoxp_cleanup,

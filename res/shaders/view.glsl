@@ -11,7 +11,7 @@ layout(std140) uniform RenderView {
     mediump vec4 camera_position;   // the camera's place (xyz)
     mediump vec4 frag_viewport; // gl_FragCoord back to the viewport: (frag - xy) / zw is 0 to 1 across it
     mediump mat4 clip_to_view;  // clip space back to a point's offset from the camera, world axes
-    mediump vec4 face_view;     // the face view (x on, y its grid's unit in metres): zox_face_view
+    mediump vec4 face_view;     // the face view (x on, y its grid's unit in metres, z sky grain phase): zox_face_view
 };
 
 // the eye: a 3D vertex shader's clip position is zox_eye(its mvp times its vertex) (doc/plans/multiview.md)

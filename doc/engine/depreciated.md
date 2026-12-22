@@ -62,7 +62,7 @@ wire-format limit is a different constraint.
 
 Running an ordinary reader on the main thread to force ordering can split a worker group twice and idle
 other cores. In `075147388`, [biome linking](../../src/biomes/sys/_.c) became threaded and an
-[observer](../../src/weathers/sys/_.c) starts the sky tween at the merge. Keep calculation on workers
+[observer](../../src/sky/eve/_.c) starts the sky tween at the merge. Keep calculation on workers
 and identify the actual writer, reader and [synchronization point](../patterns/systems.md).
 
 **Still present by design.** Entity creation, context-bound GPU calls and some shared resources use

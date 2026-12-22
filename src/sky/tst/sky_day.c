@@ -1,4 +1,3 @@
-#ifndef zox_module_universe
 // tst: sky_day, the sky shader through a day (res/shaders/skybox.frag, doc/features/day_night.md)
 //  - a paused realm, its sun, a camera and its skybox; no game, player, terrain or weather
 //  - dawn, noon, dusk and midnight: the camera looking at the sun (up at midnight), a screenshot each
@@ -56,7 +55,8 @@ byte zox_tst_sky_day_spawn(ecs* world) {
     zox_tst_sky_day_camera = spawn_viewport_camera(world, main_app, float3_zero, quaternion_identity, 90,
         viewport_grid_cell(0, 1, 1));
     zox_link(world, zox_tst_sky_day_camera, RealmLink, zox_tst_sky_day_realm);
-    zox_tst_sky_day_skybox = spawn_skybox(world, zox_tst_sky_day_camera, shader_skybox);
+    zox_tst_sky_day_skybox = spawn_skybox(world, zox_tst_sky_day_realm, shader_skybox);
+    zox_link(world, zox_tst_sky_day_skybox, CameraRenderer, zox_tst_sky_day_camera);
     set_skybox_colors(world, zox_tst_sky_day_skybox, (color_rgb) { 70, 100, 160 }, (color_rgb) { 180, 140, 110 });
     zox_tst_sky_day_index = 0;
     return 1;
@@ -145,7 +145,6 @@ void zox_tst_sky_day_check(ecs* world) {
 void zox_tsts_sky_day(ecs* world) {
     zox_tst_add("sky_day", zox_tst_sky_day_ready, zox_tst_sky_day_check, 30);
     zox_tst_set_args("sky_day", "--window 128x128");
-    zox_tst_set_setup("sky_day", zox_tst_world_setup, 1);
+    zox_tst_set_setup("sky_day", zox_tst_renderer_setup_or(zox_tst_world_setup), 1);
     zox_tst_set_app("sky_day");
 }
-#endif

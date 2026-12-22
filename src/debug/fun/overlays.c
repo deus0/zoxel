@@ -26,17 +26,9 @@ uint zox_dbg_ui_camera(
     index += snprintf(buffer + index, size - index, " - Position [%fx%fx%f]\n", camera_position.x, camera_position.y, camera_position.z);
     index += snprintf(buffer + index, size - index, " - Rotation [%fx%fx%fx%f]\n", camera_rotation.x, camera_rotation.y, camera_rotation.z, camera_rotation.w);
     index += snprintf(buffer + index, size - index, " - Euler [%fx%fx%f]\n", camera_euler.x, camera_euler.y, camera_euler.z);
-    entity skybox = zox_get_child_by_id(world, camera, zox_id(Skybox));
+    entity skybox = zox_valid(local_game) ? zox_get_link(world, local_game, Skybox) : 0;
 
     index += snprintf(buffer + index, size - index, "   -- Skybox [%s]\n", zox_getn(skybox));
-    /*if (zox_valid(skybox)) {
-        float3 skybox_position = zox_getv(skybox, Position3D);
-        float4 skybox_rotation = zox_getv(skybox, Rotation3D);
-        index += snprintf(buffer + index, size - index, " - Position [%fx%fx%f]\n", skybox_position.x, skybox_position.y, skybox_position.z);
-        index += snprintf(buffer + index, size - index, " - Rotation [%fx%fx%fx%f]\n", skybox_rotation.x, skybox_rotation.y, skybox_rotation.z, skybox_rotation.w);
-        float3 skybox_lposition = zox_getv(skybox, LocalPosition3D);
-        index += snprintf(buffer + index, size - index, " - Local Position [%fx%fx%f]\n", skybox_lposition.x, skybox_lposition.y, skybox_lposition.z);
-    }*/
     if (!zox_has(camera, Streamer)) {
         index += snprintf(buffer + index, size - index, " - No Streaming\n");
         return index;

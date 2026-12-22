@@ -1,5 +1,5 @@
 // tst: coop_skybox, one skybox is drawn round each camera that renders it (RenderAtCamera)
-//  - two direct-screen cameras, eight units apart, one real skybox parented to the first
+//  - two direct-screen cameras, eight units apart, one real skybox owned by the app
 //  - no game, players, characters, canvases, terrain or render textures; split_screen covers player/camera lifecycle
 //  - waits for the skybox's gpu resources, resets both draw records, then waits for both cameras' real render passes
 //  - the old bug drew both at the first camera: the second saw the skybox from outside, the world past its walls cut off
@@ -21,7 +21,7 @@ byte zox_tst_coop_skybox_ready(ecs* world) {
             main_cameras[i] = camera;
         }
         set_main_cameras(2);
-        zox_tst_coop_skybox = spawn_skybox(world, main_cameras[0], shader_skybox);
+        zox_tst_coop_skybox = spawn_skybox(world, main_app, shader_skybox);
         zox_tst_coop_skybox_stage = 1;
         return 0;
     }

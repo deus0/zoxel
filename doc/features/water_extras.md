@@ -208,7 +208,7 @@ vignette. It goes back when the camera comes out.
      is 1;
    - in your system, for the player's camera (`main_cameras[0]`) only, set `renderer_camera_underwater` to 1 under
      water and 0 out of it.
-7. Watch out: walking into another biome blends the sky and fog (src/weathers/sys/sky_blend.c). While under water
+7. Watch out: walking into another biome blends the sky and fog (src/sky/eve/_.c). While under water
    that blend must not set the fog back: in your system, set the water fog colour every frame while under water.
 
 **Test:** src/controllers/tst/underwater.c, test name `underwater`. Use the camera only setup of tst `sea_level`

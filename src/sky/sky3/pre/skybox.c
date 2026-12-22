@@ -1,7 +1,8 @@
 entity spawn_prefab_skybox(ecs *world) {
     zox_prefab();
     zox_prefab_name("skybox");
-    zox_add(e, Skybox);
+    add_sky_components(world, e);
+    zox_add(e, Skybox3);
     zox_add(e, IgnoreParentRotation);
     zox_add(e, RenderAtCamera);
     zox_setv(e, Position3D, float3_zero);
@@ -18,11 +19,6 @@ entity spawn_prefab_skybox(ecs *world) {
     zox_setv(e, MeshRenderCount, 0);    // drawn once uploaded (mesh_update_system sets it)
     zox_setv(e, MaterialGPULink, 0);
     zox_setv(e, Color, color_white);
-    zox_setv(e, ColorRGB, color_rgb_white);
-    zox_add(e, SecondaryColorRGB);
-    zox_setv(e, SkyColorFrom, color_rgb_white);
-    zox_setv(e, SkyColorTarget, color_rgb_white);
-    zox_setv(e, SkyBlend, 1);
     zox_setv(e, Brightness, 1);
     zox_setv(e, Alpha, 1);
     prefab_set_mesh_indicies(

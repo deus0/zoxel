@@ -1,7 +1,6 @@
 // This keeps track of what biome our camera is in
 // We can just use the average biome value of the entire Tunk
 // TODO: Store BiomeLink -> Biome on Tunk after we generate the map
-// extern void set_skybox_colors(ecs*, entity, color_rgb, color_rgb);
 // A Streamer will Link to a Biome based on the Tunk's BiomeLink
 // NOTE: Links Biome to Chunk using Tunk
 void biome_link_system(iter* it) {
@@ -89,7 +88,7 @@ void biome_link_system(iter* it) {
             zox_log("Inside new Biome [%s]",
                 zox_getn(biome));
         }
-        // the sky and fog blend to the biome's (blend_sky_to, sky_blend_system: it snapped)
+        // the sky and horizon fog blend to the biome palette
         const color_rgb sky_color = zox_getv(biome, BiomeSkyColor);
         entity realm = zox_get_parent_by_id(
             world,
@@ -108,12 +107,9 @@ void biome_link_system(iter* it) {
         }
         entity skybox = zox_get_link(world, game, Skybox);
         if (!zox_valid(skybox)) {
-            zox_loge("Game has no skybox [%s]", zox_getn(game));
             continue;
         }
-        // the blend's tween is an entity: started by its event's observer on the main thread (sky_blend_start_event)
-        zox_setv(skybox, SkyColorTarget, sky_color);
-        zox_add(skybox, SkyBlendStart);
+        request_sky_blend(world, skybox, sky_color, sky_color);
     }
     zox_sys_on_end();
 } zoxd_system(biome_link_system);

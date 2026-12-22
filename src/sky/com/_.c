@@ -1,3 +1,23 @@
+zox_tag(Skybox);
+zox_tag(SkyBlendLink);
+zox_tag(SkyBlendStart);
+zox_tag(SkyColorsDirty);
+zox_tag(GameSky);
+zoxc_float(SkyBlend);
+
+typedef struct { color_rgb top, bottom; } SkyPalette;
+typedef SkyPalette SkyColorFrom;
+typedef SkyPalette SkyColorTarget;
+typedef SkyPalette SkyMenuPalette;
+typedef SkyPalette SkyGamePalette;
+zoxc_custom(SkyColorFrom);
+zoxc_custom(SkyColorTarget);
+zoxc_custom(SkyMenuPalette);
+zoxc_custom(SkyGamePalette);
+
+typedef struct { gint top, bottom, daylight; } MaterialSky;
+zoxc_custom(MaterialSky);
+
 zox_tag(Cloud);
 zoxc_float3(CloudCentre);
 zox_tag(Sun);                // a light source in the sky, a child of its realm (pre/sun.c)
@@ -6,6 +26,17 @@ zoxc_float(DayLength);       // seconds of its day, by its realm's clock
 zoxc_float(DayStart);        // its time of day as its realm's clock starts: 0 midnight, 0.5 noon    // on a realm: where its clouds wrap round (the listening camera), set once it has clouds
 
 void zox_components_sky(ecs* world) {
+    zoxd_nf_link(Skybox);
+    zoxd_nf_link(SkyBlendLink);
+    zoxd_nf_tag(SkyBlendStart);
+    zoxd_tag(SkyColorsDirty);
+    zoxd_tag(GameSky);
+    zoxd_float(SkyBlend);
+    zoxd(SkyColorFrom);
+    zoxd(SkyColorTarget);
+    zoxd(SkyMenuPalette);
+    zoxd(SkyGamePalette);
+    zoxd(MaterialSky);
     zoxd_tag(Cloud);
     zoxd_float3(CloudCentre);
     zoxd_tag(Sun);

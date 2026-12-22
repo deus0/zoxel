@@ -237,7 +237,7 @@ static void zox_tst_cloud_field_check(ecs* world) {
 void zox_tsts_clouds(ecs* world) {
     zox_tst_add("cloud_field", zox_tst_cloud_field_ready, zox_tst_cloud_field_check, 20);
     zox_tst_set_args("cloud_field", "--window 128x128");
-    zox_tst_set_setup("cloud_field", zox_tst_renderer_setup_or(NULL), 1);
+    zox_tst_set_setup("cloud_field", zox_tst_renderer_setup_or(zox_tst_world_setup), 1);
     zox_tst_set_app("cloud_field");
     zox_tst_add("cloud_cleanup", zox_tst_cloud_cleanup_ready, zox_tst_cloud_cleanup_check, 30);
     zox_tst_set_setup("cloud_cleanup", NULL, 1);

@@ -7,6 +7,10 @@
  */
 #include "com/_.c"
 #include "fun/sun.c"
+#include "fun/colors.c"
+#include "sky3/_.c"
+#include "sky2/_.c"
+#include "eve/_.c"
 #include "pre/_.c"
 #include "sys/_.c"
 #ifdef zox_tests
@@ -16,9 +20,11 @@
 void import_sky(ecs* world) {
     zox_module(sky);
     zox_components_sky(world);
+    zox_add_module(sky3);
+    zox_add_module(sky2);
+    zox_events_sky(world);
     zox_systems_sky(world);
     zox_prefabs_sky(world);
-    zox_shaders_sky(world);
 #ifdef zox_tests
     zox_tsts_sky(world);
 #endif

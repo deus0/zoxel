@@ -1,13 +1,14 @@
+#include "blend.c"
 #include "clouds.c"
 #include "day_night.c"
-#ifndef zox_module_universe
 #include "sky_day.c"
-#endif
+#include "sky2.c"
 
 void zox_tsts_sky(ecs* world) {
+    zox_tsts_sky_blend();
     zox_tsts_clouds(world);
     zox_tsts_day_night(world);
-#ifndef zox_module_universe
+    zox_tsts_multiple_suns();
     zox_tsts_sky_day(world);
-#endif
+    zox_tsts_sky2();
 }
