@@ -245,7 +245,7 @@ byte zox_tst_editor_playtest_ready(ecs* world) {
             break;
         case 10:
             zox_tst_waiting = "size's value field clicked, focused";
-            field = zox_tst_nodegraph_values_field(world, list);
+            field = zox_tst_nodegraph_values_field(world, list, size);
             if (!field || frames < 8 || (input_field_focus != field && !zox_tst_nodegraph_edit_click(world, canvas, field, &phase))) {
                 return 0;
             }
