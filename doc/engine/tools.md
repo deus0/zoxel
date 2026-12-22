@@ -283,6 +283,28 @@ right and z down from the regions' low corner, in `tst/maps/`:
 | `lod` | each tunk's lod, dark coarse to light full: maps far from the middle are coarser |
 | `overview` | heights with towns and highways over them, region borders white |
 
+What the regions planned is written beside them (`src/towns/dbg/maps_plan.c`), as the data and not its pixels:
+
+| File | Holds |
+|---|---|
+| `plan` | over the heights: mountains white circles, towns violet with their gates red, dungeons pink, tunnels brown with their mouths orange, nodes white; a road green on its ground, yellow filled, red cut, cyan over water; a link left out dashed dark red |
+| `zones.tsv` | each town (its gate), mountain and dungeon: its middle, size (a mountain's radius) and ground |
+| `caves.tsv` | each tunnel's segments, its radius, whether it's a mouth |
+| `nodes.tsv` `highways.tsv` | the lattice's nodes, kept or left out; each road's ends, drawn or why it was left out |
+| `along.tsv` | each road a block at a time: ground before it, water, its deck, what its tunk drew (height, town map, lod), the highest tunnel under it |
+
+```bash
+bash bsh/tool.sh maps --full           # every tunk at full detail, so along.tsv compares blocks (~30s)
+bash bsh/tool.sh maps --side 203       # a road of the last dump from the side, by its id: side_203.png
+zox_maps_out=out/a bash bsh/tool.sh maps    # another folder, to compare two
+bin/maps_plan tst/maps --roads         # a line a road
+```
+
+The run ends with the roads summed up ([maps_plan.c](../../bsh/tools/maps_plan.c)): blocks over water and dammed, filled
+and cut, over a tunnel or a mouth, the biggest step, and the pieces the roads are in with the towns on the biggest. It
+draws the six roads farthest off their ground from the side: deck orange, ground brown, water blue, a fill yellow (teal
+in water), what a cut took pink, tunnels dark. Roads of nodes outside the 9 regions that reach in aren't listed.
+
 - A world of its own, no player and no game: a realm and terrain made from the menus, a stream point in the middle of
   region 0, 0, streamed far 68 (streaming is a circle, 68 reaches the 9 regions' corners).
 - Tunks only by default (`zox_terrain_no_chunks`): their maps, the regions' towns and the towns' roads generate, no

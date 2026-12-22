@@ -2,7 +2,7 @@
 
 Proposal (2026-12-22), nothing decided or built. What others do, and which fits a world made a region at a time.
 
-**Contents:** [Two questions](#two-questions) · [Which towns are joined](#which-towns-are-joined) · [What way a road takes](#what-way-a-road-takes) · [Region borders](#region-borders) · [Bridges and tunnels](#bridges-and-tunnels) · [Recommended](#recommended) · [Sources](#sources)
+**Contents:** [Two questions](#two-questions) · [Which towns are joined](#which-towns-are-joined) · [What way a road takes](#what-way-a-road-takes) · [Region borders](#region-borders) · [Bridges and tunnels](#bridges-and-tunnels) · [Measured](#measured) · [Recommended](#recommended) · [Sources](#sources)
 
 ## Two questions
 
@@ -42,6 +42,32 @@ The papers search for them as jumps inside the path search: 0.078s without, 3s w
 find the way first with water and climbs costing more, smooth its heights, then the deck decides. High over the ground it's
 a bridge, deep under it a tunnel.
 
+## Measured
+
+Release, 6 seeds, 54 regions, each planned alone on one thread after its world had loaded (2026-12-22, a prototype).
+
+| Way | ms a region, average / slowest | towns on one network |
+|---|---|---|
+| the lattice now | made in the tunks | 40 of 156 |
+| A, 8 block cells | 1.5 / 2.3 | 148 |
+| A, 4 block cells | 1.8 / 2.5 | 156 |
+| B, points 32 apart | 0.7 / 1.0 | 147 |
+| B, points 16 apart | 1.3 / 2.1 | 148 |
+
+While a world loads it's slower: A at 4 blocks took 4.3ms on average there and 25 at most. B wasn't measured there. B
+paired joints along a border from both sides, two roads beside each other: it needs a rule for which joints pair.
+
+A graph of 16 x 16 regions for a simulated world (seed 666, 768 random towns, no mountains or walls in it):
+
+| | 32 apart | 64 apart |
+|---|---|---|
+| made on 16 workers | 12ms | 3ms |
+| memory | 256 KB | 64 KB |
+| 1000 searches between near towns, travelled links cheaper | 156ms | 38ms |
+
+Searching for the cheapest way makes roads merge, heading straight for the goal is 7 times faster but leaves a web of
+roads side by side.
+
 ## Recommended
 
 B, with a relative neighbour graph for what's joined, joints at the borders and the deck deciding bridges.
@@ -49,7 +75,7 @@ B, with a relative neighbour graph for what's joined, joints at the borders and 
 - Towns stay where they're placed, and all are joined unless one can't be reached.
 - Each region is planned once, on workers.
 - From D, only one piece: the joints at a border are known before places are, so placing keeps off those few spots.
-- To prove first: a region's plan in release, average and slowest, against A and C.
+- Left to prove: it planned while a world loads
 
 ## Sources
 

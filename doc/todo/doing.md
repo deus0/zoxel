@@ -28,6 +28,8 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 - dirty states to tags (refactors.md Priority): stream, render distance and render depth landed, next the light octree and npc spawn zones
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
   play, no gaps while a world loads), then step 5, noise, vibrato and breath as effects on a playing sound
+- roads and highways ([world.md](world.md) Towns): ways compared ([highways.md](../plans/highways.md)), waiting on whether they grow in a
+  simulated world. The maps tool shows what regions planned
 - a body's combine made cheaper (the bone flood as a cellular automaton), then split across frames if it halves
   it: [model_grids.md](../plans/model_grids.md) goal 4
 - zoxai: the speed bench and research (its doc/research), the slot scheduler

@@ -12,23 +12,18 @@
 //      town: its map (walls, gates, homes, roads, street lamps, highways); blocks: each column's top block's colour
 //      lod: each tunk's lod, dark coarse to light full; overview: heights with towns and highways over them, region
 //        borders white
-#define maps_dump_regions 3
+//  - --maps-full: every tunk at full detail; what the regions planned beside them, as tables and plan.bmp: maps_plan.c
 #define maps_dump_wait 600.0
 #define maps_dump_count 7
 byte maps_dump = 0;
 byte maps_dump_chunks = 0;
 lint maps_dump_seed = 666;
-char maps_dump_out[512] = "maps";
 byte maps_dump_stage = 0;
 entity maps_dump_realm = 0;
 entity maps_dump_terrain = 0;
 double maps_dump_time = 0;
 int maps_dump_frames = 0;
 static const char* maps_dump_names[maps_dump_count] = { "height", "biome", "vegetation", "town", "blocks", "lod", "overview" };
-
-static inline int maps_dump_region_blocks(ecs* world, entity terrain) {
-    return octree_size(zox_getv(terrain, NodeDepth)) * region_dividor;
-}
 
 // counts the area's tunks done (and their chunks with --maps-chunks), 1 once they, its regions and towns are
 static inline byte maps_dump_ready(ecs* world, entity terrain, int* done, int* total) {
@@ -61,16 +56,6 @@ static inline byte maps_dump_ready(ecs* world, entity terrain, int* done, int* t
     return *done == *total;
 }
 
-static inline void maps_dump_set(byte* image, int side, int x, int y, color c) {
-    if (x < 0 || y < 0 || x >= side || y >= side) {
-        return;
-    }
-    byte* p = &image[((size_t) y * side + x) * 3];
-    p[0] = c.r;
-    p[1] = c.g;
-    p[2] = c.b;
-}
-
 static inline color maps_dump_town_color(byte value) {
     switch (value) {
         case zox_town_type_zone: return (color) { 70, 64, 56, 255 };
@@ -101,16 +86,6 @@ static inline color maps_dump_vegetation_color(byte value) {
 static inline color maps_dump_height_color(int height, int sea, int max_height) {
     const byte v = (byte) int_clamp(40 + height * 215 / int_max(max_height, 1), 0, 255);
     return height < sea ? (color) { v / 4, v / 3, (byte) int_min(v + 60, 255), 255 } : (color) { v, v, v, 255 };
-}
-
-static inline byte maps_dump_save(const char* name, const byte* pixels, int side) {
-    char path[640];
-    snprintf(path, sizeof(path), "%s/%s.bmp", maps_dump_out, name);
-    if (!zox_save_bmp(path, pixels, (int2) { side, side })) {
-        zox_loge("[maps] couldn't write [%s]", path);
-        return 0;
-    }
-    return 1;
 }
 
 void maps_dump_write(ecs* world, entity terrain) {
@@ -185,6 +160,9 @@ void maps_dump_write(ecs* world, entity terrain) {
         if (m != 4 || maps_dump_chunks) {
             maps_dump_save(maps_dump_names[m], images[m], side);
         }
+    }
+    maps_plan_write(world, terrain, images[0], side);     // over the heights, saved by now
+    for (byte m = 0; m < maps_dump_count; m++) {
         free(images[m]);
     }
     zox_log("[maps] [%i x %i] blocks from [%i %i], seed [%li], [%i] tunks drawn, [%i] missing, in [%s]",
@@ -255,6 +233,8 @@ void process_arguments_maps_dump(ecs* world, char* args[], int count) {
         } else if (strcmp(args[i], "--maps-chunks") == 0) {
             maps_dump = 1;
             maps_dump_chunks = 1;
+        } else if (strcmp(args[i], "--maps-full") == 0) {
+            disable_terrain_lods = 1;
         } else if (strcmp(args[i], "--maps-seed") == 0 && i + 1 < count) {
             maps_dump_seed = atol(args[++i]);
         } else if (strcmp(args[i], "--maps-out") == 0 && i + 1 < count) {
