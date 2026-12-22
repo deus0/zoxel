@@ -6,6 +6,7 @@ zox_tag(CharacterJournalLoad);      // on a player: load its saved character
 zox_tag(CharacterJournalFailed);    // on a player: its journal didn't load, the game ends, the menu says so
 zox_tag(CharacterJournalBind);      // on a character: start its journal (a new one)
 zox_tag(CharacterJournalUnload);    // on a character: save and remove it (the game ends, a respawn)
+zox_tag(Respawning);                // on a player: its next character is a respawn (game/respawn.c), until it spawns
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
 zox_tag(SettingAutoJump);
@@ -22,4 +23,5 @@ void zox_components_controllers3D(ecs *world) {
     zoxd_tag(CharacterJournalFailed);
     zoxd_tag(CharacterJournalBind);
     zoxd_tag(CharacterJournalUnload);
+    zoxd_tag(Respawning);
 }

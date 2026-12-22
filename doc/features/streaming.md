@@ -79,11 +79,15 @@ From the player moving to a new LOD on screen:
 
 1. `stream_position_system`: the camera (a `Streamer`) entered a new tunk → `StreamDirty`, its readers on `StreamUpdate` the next frame
    (`streamer_restream` streams it again from where it is).
-2. `terrain_stream_system`: queues every tunk position in the `(2·far+1)²` square around it (`add_or_set_TerrainSpawnQueue`,
-   one entry per position, a newer one replaces it but keeps its `queued` time).
+2. `terrain_stream_system`: queues the regions its tunks need, each at how far the closest of those tunks is
+   (`stream_queue_regions`, terrains/voxel/sys/region_stream.c), then every tunk position in the `(2·far+1)²` square around it (`add_or_set_TerrainSpawnQueue`,
+   one entry per position and level, a newer one replaces it but keeps its `queued` time).
 3. `terrain_stream_queue_system` (main thread, `zoxp_spawn`): credit of `stream_updates_per_second` (60) × delta, capped at
    `stream_updates_max_per_frame` (2). Each pick (`remove_next_TerrainSpawnQueue`, an O(n) scan): out of range first, else
-   the oldest if it waited over `stream_update_max_wait` (2s), else the closest. Per pick:
+   the oldest if it waited over `stream_update_max_wait` (2s), else the closest, a region just before the tunks that need
+   it. Per pick:
+   - a region: spawned if there is none, its `SimulationLod` set, its climate made again when that changed (time only, no
+     slot)
    - out of range: deletes the tunk and its chunks (doesn't use a slot)
    - same distance: nothing (doesn't use a slot)
    - new distance: sets `RenderDistance` + dirty on the tunk and its `2·vertical+1` chunks (**uses a slot**)
@@ -91,7 +95,7 @@ From the player moving to a new LOD on screen:
      `TunkLod` (the depth its maps are at) + core `Generating` if it went
      up (`TunkLodPending` if its maps still generate: it starts again at the new LOD once they're done),
      each chunk `ChunkLodDirty = start`, `BuildDisabled` on its active mesh, its lights cleared if the depth went up
-   - no tunk yet: spawns its region if needed, the tunk and its chunks (**uses a slot**)
+   - no tunk yet: spawns the tunk and its chunks (**uses a slot**)
 4. `chunk_lod_system`: `ChunkLodDirty` generate → generating, and core `Generating` if the depth went up (once a
    generation running ends). A new chunk gets `Generating` once it's initialized (its save loaded or not).
 5. Generation, a work tag a step: landfill (waits for its tunk's `Generating`, the height and biome maps), vegetation,

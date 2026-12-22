@@ -40,6 +40,6 @@ void zox_systems_controllers3_game(ecs *world) {
         zoxp_writable,
         0
     );
-    zox_on_add(player3_respawn_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
+    zox_on_add(player3_respawn_event, [in] players.PlayerState, [none] players.Player3, [none] core.Dirty);
 }
 

@@ -1,7 +1,4 @@
-extern entity game_start_player_new(ecs*, entity, entity, entity, entity, float3*, byte, byte);
-
 // NOTE: Detects character death and respawns when needed
-// TODO: Move spawning player out and use states instead
 void player3_respawn_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -48,9 +45,10 @@ void player3_respawn_system(iter* it) {
     zox_sys_on_end();
 } zoxd_system(player3_respawn_system);
 
-// the player's state changed (its core Dirty): at respawn, a new character spawns (at its bed, if it slept in one)
+// the player's state changed (its core Dirty): at respawn its dead body saves and goes, the camera moves to its bed (it
+//  stays where it died without one) and it starts as any game does: its land streams in, then player_begin_system
+//  spawns its new character there
 void player3_respawn_event(iter* it) {
-    byte dbg_log = 0;
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(PlayerState);
@@ -60,63 +58,28 @@ void player3_respawn_event(iter* it) {
         if (state->value != zox_player_state_respawn) {
             continue;
         }
-        entity character = zox_get_link(world, e, CharacterLink);
-        byte is_character_dead_or_gone =
-            !zox_valid(character) ||
-            zox_has(character, Dead);
-        if (is_character_dead_or_gone) {
-            zox_setv(e, PlayerStateTarget, zox_player_state_play_trigger);  // in its Dirty observer: applied next frame
-            entity game = zox_get_parent(world, e);
-            entity realm = zox_get_link(world, game, RealmLink);
-            entity terrain = zox_get_child_by_id(
-                world,
-                realm,
-                zox_id(Terrain));
-            entity camera = zox_get_link(
-                world,
-                e,
-                CameraLink);
-            if (!zox_valid(camera)) {
-                zox_loge("player3_respawn_event - Player has no camera linked");
-                continue;
-            }
-            // the dead body saves and goes, the new character takes its journal
-            if (zox_valid(character)) {
-                zox_add(character, CharacterJournalUnload);
-            }
-            float3 spawned;
-            character = game_start_player_new(
-                world,
-                e,
-                realm,
-                terrain,
-                camera,
-                &spawned,
-                1,      // at its bed, if it slept in one
-                dbg_log);
-            if (!zox_valid(character)) {
-                zox_loge("Respawn character failed");
-                continue;
-            }
-            zox_link(world, e, CharacterLink, character);
-            zox_add(character, CharacterJournalBind);
-            spawn_arrow3D(
-                world,
-                spawned,
-                (float3) {
-                    0,
-                    1,
-                    0
-                },
-                0.2f,
-                6,
-                8);
-            if (dbg_log) {
-                zox_log("Player Respawned at [%fx%fx%f]",
-                    spawned.x,
-                    spawned.y,
-                    spawned.z);
-            }
+        const entity character = zox_get_link(world, e, CharacterLink);
+        if (zox_valid(character) && !zox_has(character, Dead)) {
+            continue;
         }
+        const entity camera = zox_get_link(world, e, CameraLink);
+        const entity realm = zox_get_link(world, zox_get_parent(world, e), RealmLink);
+        const entity terrain = zox_valid(realm) ? zox_get_link(world, realm, TerrainLink) : 0;
+        if (!zox_valid(camera) || !zox_valid(terrain)) {
+            zox_loge("[player3_respawn_event] [%s] has no camera or terrain", zox_getn(e));
+            continue;
+        }
+        camera_detach(world, camera);
+        if (zox_valid(character)) {
+            zox_add(character, CharacterJournalUnload);
+            // a failed save keeps the body a while: not the player's now, nor has it a camera to take back
+            zox_set_link(world, e, CharacterLink, 0);
+            zox_set_link(world, character, CameraLink, 0);
+        }
+        if (zox_has(e, HomePosition)) {
+            game_start_camera_at(world, camera, terrain, zox_getv(e, HomePosition), float3_zero, quaternion_identity);
+        }
+        zox_add(e, Respawning);
+        zox_setv(e, PlayerStateTarget, zox_player_state_starting);  // in its Dirty observer: applied next frame
     }
 }

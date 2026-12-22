@@ -11,7 +11,7 @@ edits to blocks once it's near.
 One simulation, its detail by distance: `SimulationLod`, 0 full, a step up half the detail. Built (2026-12-22):
 
 - tunks: the land's maps made by it
-- regions: 0 the player's and those next to it, one coarser each time the distance doubles (terrains/voxel/sys/region_lods.c)
+- regions: 0 the player's and those next to it, one coarser each time the distance doubles (terrains/voxel/sys/region_stream.c)
 
 The realm has the time (its `ClockTime`), regions have none of their own: what simulates a region runs by the realm's, less
 often the coarser its lod. Nothing does yet.
@@ -45,6 +45,10 @@ looks closer.
 Each level has its own scale of lod: its `SimulationLod` counts distance in its own size, tunks in tunks, regions in
 regions (built), then continents in continents, planets in planets. 0 is the one the player is in, opened into the level
 under it; the others stay a few numbers.
+
+The land's shapes (ranges, rivers, cliffs, hollows) are decided by the levels, none picked by hand or by a setting
+(2026-12-23): a continent causes ranges and river basins, a region's climate and height decide how they wear, tunks and
+chunks draw it.
 
 A level only reads the one above it. What happens near is told upwards as numbers (a town lost 12 people, a bridge
 fell), never as blocks.

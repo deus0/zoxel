@@ -20,6 +20,9 @@ void zox_tsts_zoxel_stats(ecs* world) {
     zox_tst_set_setup("coop_respawn", zox_tst_coop_respawn_setup, 0);
     zox_tst_set_app("player_respawn");
     zox_tst_set_app("coop_respawn");
+    zox_tst_add("far_respawn", zox_tst_far_respawn_ready, zox_tst_far_respawn_check, 120);
+    zox_tst_set_setup("far_respawn", zox_tst_level_setup, 0);
+    zox_tst_set_app("far_respawn");
     zox_tst_add("xr_respawn", zox_tst_xr_respawn_ready, zox_tst_xr_respawn_check, 120);
     zox_tst_set_setup("xr_respawn", zox_tst_xr_sim_setup, 0);
     zox_tst_set_game("xr_respawn");

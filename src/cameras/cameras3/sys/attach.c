@@ -11,3 +11,14 @@ void camera_attach_event(iter* it) {
         zox_set_parent(world, e, target->value);
     }
 }
+
+// it lets go of its body (the game ends, a respawn): where it is now, or the body going would take it too
+void camera_detach(ecs* world, entity camera) {
+    zox_remove_parent(world, camera);
+    if (zox_has(camera, LocalPosition3D)) {
+        zox_remove(camera, LocalPosition3D);
+    }
+    if (zox_has(camera, LocalRotation3D)) {
+        zox_remove(camera, LocalRotation3D);
+    }
+}

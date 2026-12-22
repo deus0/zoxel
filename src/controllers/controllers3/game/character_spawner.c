@@ -101,50 +101,7 @@ byte find_position_in_terrain(
     return 1;
 }
 
-// NOTE: Here we spawn our new player character
-entity game_start_player_new(
-    ecs *world,
-    entity player,
-    entity realm,
-    entity terrain,
-    entity camera,
-    float3* spawned_position,
-    byte at_home,
-    byte dbg_log)
-{
-    lint realm_seed = zox_getv(realm, Seed);
-    float terrain_scale = zox_getv(terrain, BlockScale);
-    float3 camera_position = zox_getv(camera, Position3D);
-    int3 camera_block_position = real_position_to_block_position(camera_position, terrain_scale);
-    // a player in a room has its own seed (networking/peers), others' bodies are made from it too
-    lint character_seed = zox_has(player, Seed) ? zox_getv(player, Seed) : seed_rand(realm_seed);
-    TerrainPlace placer;
-    // a respawn at its bed (HomePosition, a respawn point) if its chunk is there, else the ground near the camera
-    const byte has_home = at_home && zox_has(player, HomePosition);
-    const float3 home = has_home ? zox_getv(player, HomePosition) : float3_zero;
-    if (has_home && terrain_voxel_at(world, terrain, real_position_to_block_position(home, terrain_scale)) >= 0) {
-        placer.position = home;
-    } else if (!find_position_in_terrain(world, terrain, camera_block_position, &placer)) {
-        return 0;
-    }
-    // named from its seed (a loaded character keeps its seed, so its name)
-    char name[64];
-    generate_name(character_seed, name);
-    *spawned_position = placer.position;
-    entity e = spawn_character3_player(
-        world,
-        prefab_character3_player,
-        player,
-        realm,
-        terrain,
-        character_seed,
-        placer.position,
-        quaternion_identity,
-        name);
-    return e;
-}
-
-// whether the terrain has streamed in where a loaded character stands (its chunk made, not generating)
+// whether the terrain has streamed in where a character will stand (its chunk made, not generating)
 byte game_start_place_ready(
     ecs* world,
     entity terrain,
@@ -180,6 +137,48 @@ byte game_start_place_ready(
         return 0;
     }
     return 1;
+}
+
+// a new character (a new game, a respawn): at its player's bed (HomePosition) once its chunk is in, else on the ground
+//  by the camera
+entity game_start_player_new(
+    ecs *world,
+    entity player,
+    entity realm,
+    entity terrain,
+    float3* spawned_position,
+    byte dbg_log)
+{
+    TerrainPlace placer;
+    if (zox_has(player, HomePosition)) {
+        placer.position = zox_getv(player, HomePosition);
+        if (!game_start_place_ready(world, terrain, placer.position, dbg_log)) {
+            return 0;
+        }
+    } else {
+        const float3 camera_position = zox_getv(zox_get_link(world, player, CameraLink), Position3D);
+        const int3 camera_block = real_position_to_block_position(camera_position, zox_getv(terrain, BlockScale));
+        if (!find_position_in_terrain(world, terrain, camera_block, &placer)) {
+            return 0;
+        }
+    }
+    // a player in a room has its own seed (networking/peers), others' bodies are made from it too
+    lint character_seed = zox_has(player, Seed) ? zox_getv(player, Seed) : seed_rand(zox_getv(realm, Seed));
+    // named from its seed (a loaded character keeps its seed, so its name)
+    char name[64];
+    generate_name(character_seed, name);
+    *spawned_position = placer.position;
+    entity e = spawn_character3_player(
+        world,
+        prefab_character3_player,
+        player,
+        realm,
+        terrain,
+        character_seed,
+        placer.position,
+        quaternion_identity,
+        name);
+    return e;
 }
 
 // an older realm's character (player.dat): a new one spawns at its saved place, then binds a journal
@@ -247,6 +246,62 @@ byte game_start_player_restored(
     return 1;
 }
 
+// the player's character once its land is in, 0 until then: its journal's (restored, disabled), an older realm's
+//  player.dat, or a new one
+static entity player_begin_character(
+    ecs* world,
+    entity player,
+    entity realm,
+    entity terrain,
+    byte dbg_log)
+{
+    const entity restored = zox_get_link(world, player, CharacterLink);
+    if (zox_valid(restored)) {
+        return game_start_player_restored(world, player, restored, realm, terrain, dbg_log) ? restored : 0;
+    }
+    const byte respawning = zox_has(player, Respawning);
+    const FolderPath* path = zox_get(realm, FolderPath);
+    char name[32];
+    entity character;
+    float3 position;
+    // a respawn is never the old save's again
+    if (!respawning && has_save_game_file(path->value, get_player_save_file(player, name, sizeof(name)))) {
+        // it restores its own bed
+        if (zox_has(player, HomePosition)) {
+            zox_remove(player, HomePosition);
+        }
+        character = game_start_player_load(world, player, realm, terrain, &position, dbg_log);
+    } else {
+        character = game_start_player_new(world, player, realm, terrain, &position, dbg_log);
+    }
+    if (!character) {
+        return 0;
+    }
+    zox_link(world, player, CharacterLink, character);
+    zox_add(character, CharacterJournalBind);    // its journal starts
+    if (respawning) {
+        zox_remove(player, Respawning);
+        spawn_arrow3D(world, position, float3_up, 0.2f, 6, 8);
+    }
+    // NOTE: Removed spawn arrow from first spawn position
+    /*spawn_arrow3D(
+        world,
+        spawn_position,
+        (float3) { 0, 1, 0}, 0.2f, 6, 30);
+    // particles up the arrow, as long as it lives: to see them on a new device at a glance (their size, their
+    //  colour, see through), a colour each
+    const color arrow_colors[4] = { { 255, 60, 60, 255 }, { 60, 255, 60, 255 }, { 60, 120, 255, 255 }, { 255, 255, 255, 255 } };
+    for (byte j = 0; j < 4; j++) {
+        const float3 at = float3_add(spawn_position, (float3) { 0, 0.25f + j * 0.25f, 0 });
+        const entity emitter = spawn_particle3D_emitter_at(world, at, 30, (float3) { 0.15f, 0.05f, 0.15f }, arrow_colors[j]);
+        zox_set(emitter, DestroyInTime, { 30 });
+    }*/
+    if (dbg_log) {
+        zox_log("[%s] Player Character Spawned at [%fx%fx%f]", zox_getn(player), position.x, position.y, position.z);
+    }
+    return character;
+}
+
 // NOTE: Player Spawns Player Character
 // TODO: Remove terrain load checks out this, and just change player from game when terrain is loaded
 void player_begin_system(iter* it) {
@@ -296,98 +351,21 @@ void player_begin_system(iter* it) {
             zox_player_spawn_blocked = "load: character journal";
             continue;
         }
-        entity old_character = zox_get_link(world, e, CharacterLink);
-        if (zox_valid(old_character) && zox_is_disabled(old_character)) {
-            if (!game_start_player_restored(world, e, old_character, realm, terrain, dbg_log)) {
-                continue;
+        const entity old_character = zox_get_link(world, e, CharacterLink);
+        const byte respawning = zox_has(e, Respawning);
+        if (zox_valid(old_character) && !zox_is_disabled(old_character)) {
+            zox_loge("Trying to load character twice [zox_player_state_starting]");
+        } else if (!player_begin_character(world, e, realm, terrain, dbg_log)) {
+            continue;
+        } else {
+            // a respawn's is playing already, its town's or the overworld's
+            if (!respawning) {
+                play_realm_music(world, realm);
             }
-            play_realm_music(world, realm);
-            entity mouse = zox_get_child_by_id(world, e, zox_id(Mouse));
+            const entity mouse = zox_get_child_by_id(world, e, zox_id(Mouse));
             if (mouse) {
                 zox_setv(mouse, MouseLock, 1);
             }
-            state->value = zox_player_state_play_trigger;
-            dirty->value = zox_dirty_trigger;
-            zox_add(e, Dirty);
-            continue;
-        }
-        if (zox_valid(old_character)) {
-            zox_loge("Trying to load character twice [zox_player_state_starting]");
-            state->value = zox_player_state_play_trigger; // zox_player_state_play_begin;
-            dirty->value = zox_dirty_trigger;
-            zox_add(e, Dirty);
-            continue;
-        }
-        // actually we need to do this on loaded player model for bounds
-        // if character
-        const FolderPath* path = zox_get(realm, FolderPath);
-        char name[32];
-        byte is_new_game = !has_save_game_file(path->value, get_player_save_file(e, name, sizeof(name)));
-        entity character;
-        float3 spawn_position;
-        // a loaded character restores its own bed; a new one keeps the home bed chosen by the town finder
-        if (!is_new_game && zox_has(e, HomePosition)) {
-            zox_remove(e, HomePosition);
-        }
-        if (!is_new_game) {
-            character = game_start_player_load(
-                world,
-                e,
-                realm,
-                terrain,
-                &spawn_position,
-                dbg_log);
-            if (!character) {
-                if (dbg_log) {
-                    zox_log("[%s] Terrain Position not ready for load game", zox_getn(e));
-                }
-                continue;
-            }
-        } else {
-            entity camera = zox_get_link(world, e, CameraLink);
-            character = game_start_player_new(
-                world,
-                e,
-                realm,
-                terrain,
-                camera,
-                &spawn_position,
-                zox_has(e, HomePosition),
-                dbg_log);
-            if (!character) {
-                if (dbg_log) {
-                    zox_log("[%s] Terrain Position not found for new game", zox_getn(e));
-                }
-                continue;
-            }
-        }
-        zox_link(world, e, CharacterLink, character);
-        zox_add(character, CharacterJournalBind);    // its journal starts
-        if (dbg_log) {
-            zox_log("[%s] Player Character Spawned at [%fx%fx%f]",
-                is_new_game ? "New" : "Load",
-                spawn_position.x,
-                spawn_position.y,
-                spawn_position.z);
-        }
-        // NOTE: Removed spawn arrow from first spawn position
-        /*spawn_arrow3D(
-            world,
-            spawn_position,
-            (float3) { 0, 1, 0}, 0.2f, 6, 30);
-        // particles up the arrow, as long as it lives: to see them on a new device at a glance (their size, their
-        //  colour, see through), a colour each
-        const color arrow_colors[4] = { { 255, 60, 60, 255 }, { 60, 255, 60, 255 }, { 60, 120, 255, 255 }, { 255, 255, 255, 255 } };
-        for (byte j = 0; j < 4; j++) {
-            const float3 at = float3_add(spawn_position, (float3) { 0, 0.25f + j * 0.25f, 0 });
-            const entity emitter = spawn_particle3D_emitter_at(world, at, 30, (float3) { 0.15f, 0.05f, 0.15f }, arrow_colors[j]);
-            zox_set(emitter, DestroyInTime, { 30 });
-        }*/
-        // Needs ui spawn after frame
-        play_realm_music(world, realm);
-        entity mouse = zox_get_child_by_id(world, e, zox_id(Mouse));
-        if (mouse) {
-            zox_setv(mouse, MouseLock, 1);
         }
         state->value = zox_player_state_play_trigger;
         dirty->value = zox_dirty_trigger;

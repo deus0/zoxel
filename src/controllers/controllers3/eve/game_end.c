@@ -19,13 +19,7 @@ void player_state_game_end(
     if (zox_valid(camera)) {
         zox_setv(camera, Position3D, position);
         zox_setv(camera, Rotation3D, rotation);
-        zox_remove_parent(world, camera);
-        if (zox_has(camera, LocalPosition3D)) {
-            zox_remove(camera, LocalPosition3D);
-        }
-        if (zox_has(camera, LocalRotation3D)) {
-            zox_remove(camera, LocalRotation3D);
-        }
+        camera_detach(world, camera);
         // zox_unlink(world, camera, CharacterLink, character);
         // zox_setv(camera, CharacterLink, 0);
     } else {

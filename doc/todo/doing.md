@@ -19,6 +19,11 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | perf-stream-edge, xr-variant-merge, xr-ui-settles, pose-rig-fixture | next.md | queued |
 
 ## Workers
+- streaming: far regions unload (terrains/voxel/sys/region_stream.c), then continents as
+  one more level
+- inputs: [inputs.md](../plans/inputs.md) steps 2 to 6.4
+- meshing3 out of chunks3 (2026-12-23): making meshes and their life to src/meshing/meshing3, as meshing2 is to chunks2.
+  Octrees, queries, neighbours and chunks' lives stay in chunks3
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
   play, no gaps while a world loads), then step 5, noise, vibrato and breath as effects on a playing sound
 - roads and highways ([world.md](world.md) Towns): ways compared ([highways.md](../plans/highways.md)), waiting on whether they grow in a

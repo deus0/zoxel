@@ -5,6 +5,7 @@
 //  - first drafted by Moss, its waits and stat names fixed
 //  - run: bash bsh/tst.sh player_respawn
 // tst: coop_respawn, the same for local coop's second player, the first keeps playing (bsh/tst.sh coop_respawn)
+// tst: far_respawn, its bed's land streamed away, below
 // tst: xr_respawn, in XR, below
 byte zox_tst_respawn_stage = 0;
 int zox_tst_respawn_frames = 0;
@@ -89,6 +90,56 @@ void zox_tst_player_respawn_check(ecs* world) {
         zox_current_time - zox_tst_respawn_time, zox_get_name(character),
         zox_get_name(zox_tst_respawn_old_character), value, max);
     zox_tst_check(value > 0 && value >= max, "health [%.1f] of [%.1f] after respawning", value, max);
+}
+
+// tst: far_respawn, the same with its bed (HomePosition) where it stood and its body placed 640 blocks off: killed once
+//  its bed's chunk streamed away, it waits for that land again, then spawns at its bed (not on the ground it died by)
+#define zox_tst_far_respawn_blocks 640
+byte zox_tst_far_respawn_stage = 0;     // 0 playing, 1 placed far off, 2 its bed's chunk gone
+float zox_tst_far_respawn_off = -1;     // the new character from its bed
+
+static inline byte zox_tst_far_respawn_home_in(ecs* world, entity player) {
+    const entity terrain = local_terrain;
+    return terrain_voxel_at(world, terrain, real_position_to_block_position(zox_getv(player, HomePosition),
+        zox_getv(terrain, BlockScale))) >= 0;
+}
+
+byte zox_tst_far_respawn_ready(ecs* world) {
+    const entity player = zox_players[0];
+    if (zox_tst_far_respawn_stage == 0) {
+        zox_tst_waiting = "playing";
+        if (!zox_tst_player_spawn_ready(world) || zox_getv(player, PlayerState) != zox_player_state_playing) {
+            return 0;
+        }
+        const entity character = zox_get_link(world, player, CharacterLink);
+        float3 at = zox_getv(character, Position3D);
+        zox_setv(player, HomePosition, at);
+        at.x += zox_tst_far_respawn_blocks * zox_getv(local_terrain, BlockScale);
+        place_character(world, character, at);
+        zox_tst_far_respawn_stage = 1;
+        return 0;
+    }
+    if (zox_tst_far_respawn_stage == 1) {
+        zox_tst_waiting = "its bed's chunk to stream away";
+        if (zox_tst_far_respawn_home_in(world, player)) {
+            return 0;
+        }
+        zox_tst_far_respawn_stage = 2;
+    }
+    if (!zox_tst_player_respawn_ready(world)) {
+        return 0;
+    }
+    zox_tst_far_respawn_off = float3_distance(zox_getv(zox_get_link(world, player, CharacterLink), Position3D),
+        zox_getv(player, HomePosition));
+    return 1;
+}
+
+void zox_tst_far_respawn_check(ecs* world) {
+    zox_tst_player_respawn_check(world);
+    zox_tst_check(zox_tst_far_respawn_stage == 2, "its bed's land never streamed away");
+    zox_tst_check(!zox_has(zox_players[0], Respawning), "the player is still Respawning");
+    zox_tst_check(zox_tst_far_respawn_off >= 0 && zox_tst_far_respawn_off < 1, "it respawned [%.2f] from its bed",
+        zox_tst_far_respawn_off);
 }
 
 // tst: xr_respawn, the same in XR (the simulator), and placing its body: playing, the character placed 4 units off
