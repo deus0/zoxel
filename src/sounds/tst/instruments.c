@@ -142,7 +142,7 @@ byte zox_tst_note_played(ecs* world, entity base, byte type, float frequency, fl
     }
     const float gain = instrument_gain(&instruments[type], volume,
         sound_note_peak(&instruments[type], &note, seconds, zox_get(base, SoundPeaks), data->value, data->length));
-    static float stretch[4410 * 2];     // more than mixer_ahead_frames
+    static float stretch[mixer_ahead_frames];
     for (uint from = 0; from < length; from += mixer_ahead_frames) {
         const SoundCursor cursor = { .position = from, .speed = { 1, 1 } };
         sound_note_read(&instruments[type], &note, seconds, data->value, data->length, &cursor, stretch);

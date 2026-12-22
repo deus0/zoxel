@@ -79,7 +79,7 @@ Approved (2026-12-22): steps 1 and 2 first, then a review before the graphs.
   finished stereo samples out of one buffer.
 - Three mixer entities: music, effects (voices and ui too), and a master they feed. A sound links to its mixer. A mixer
   sums what links to it, sounds or mixers, times its level (the music, sfx and master volumes there were already).
-- A sound's play position lives on its entity. Each frame it makes its next stretch (about 100ms, more than the slowest
+- A sound's play position lives on its entity. each frame it makes its next stretch (about 250ms, more than the slowest
   frame) again from the device's play position: its speed, volume, fade, distance and pan, eased from its last values.
 - If the buffer runs dry it fades to silence, never repeats or clicks, and is counted.
 - Doppler is the first use of a playing sound's speed. Playing sounds move with their sources.

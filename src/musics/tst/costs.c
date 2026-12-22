@@ -190,7 +190,7 @@ typedef struct {
 // a song's notes in play, one a time: ms over the song, its slowest frame (notes in one frame add up)
 static inline zox_tst_playing_cost zox_tst_cost_playing(ecs* world, entity holder, const Song* song, byte copied, float* samples) {
     static double frames[60 * 60 * 10];
-    static float stretch[4410 * 2];     // more than mixer_ahead_frames
+    static float stretch[mixer_ahead_frames];
     const int frames_max = sizeof(frames) / sizeof(frames[0]);
     memset(frames, 0, sizeof(frames));
     zox_tst_playing_cost cost = { 0 };

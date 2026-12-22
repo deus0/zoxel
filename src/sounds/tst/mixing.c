@@ -168,7 +168,7 @@ static void zox_tst_sound_streaming_run(ecs* world, byte underwater) {
 
 static void zox_tst_sound_streaming_dry(ecs* world) {
     static float samples[zox_tst_streaming_frames];
-    static float out[2 * 3 * 4410];
+    static float out[2 * (mixer_ahead_frames + 4000)];
     const int slow = mixer_ahead_frames + 2000;     // a frame longer than what's ready
     for (int j = 0; j < zox_tst_streaming_frames; j++) {
         samples[j] = zox_tst_tone(1, j) * 2;

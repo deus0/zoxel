@@ -151,7 +151,7 @@ block of 1024 samples (23ms of sound).
 | a block, ms | 0.23 | 0.07 |
 | the slowest of 100, ms | 0.49 | 0.22 |
 
-Now it's in ecs ([The mixers](../modules/audio.md#the-mixers)), a frame making 100ms of each sound again. The
+Now it's in ecs ([The mixers](../modules/audio.md#the-mixers)), a frame making 100ms of each sound again (250ms since, below). The
 callback copies a block, under 0.001ms. In ms a frame, on one thread:
 
 | | Debug, still | Debug, moving | Release, still | Release, moving |
@@ -166,6 +166,9 @@ callback copies a block, under 0.001ms. In ms a frame, on one thread:
 - A frame waits for the slowest thread, then the sum on one: about 1.2ms debug and 0.15ms release at most.
 - In all it's more work than before (100ms made for each 16ms played), but off the audio thread and split across workers.
   Making only the new part each frame wasn't needed at these costs, so it wasn't built.
+- 250ms made ahead since (2026-12-22, a busy machine): at 100ms a new game ran dry 151 times in its first 25 seconds, frames of
+  about 125ms while the world loads; at 250ms 12 times. All of it in release: 1.47 still, 2.61 moving, 0.15 at most on a
+  thread.
 
 ## Notes read from their base sound as they play (2026-12-22)
 

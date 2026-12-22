@@ -1,6 +1,6 @@
 // mixing: how much is made ready, how changes ease, doppler
-#define mixer_ahead_seconds 0.1f        // made ready past what the device played: over the slowest frame
-#define mixer_ahead_frames ((uint) (mixer_ahead_seconds * sound_sample_rate))
+#define mixer_ahead_ms 250              // made ready past what the device played: over the slowest frames, a world loading
+#define mixer_ahead_frames (mixer_ahead_ms * sound_sample_rate / 1000u)
 #define mixer_ease_frames 1024          // speed, gains and levels ease to their newest over this (23ms)
 #define mixer_fade_frames 256           // run dry: fades out, and back in once there are samples again
 #define mixer_sounds_max 64             // playing in one mixer, over it the closest to finishing make way

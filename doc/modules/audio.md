@@ -36,7 +36,7 @@ All of the mixing is in ecs, multi threaded. SDL's audio thread only copies fini
 | `sound_gain_system` | its volume, its song's fade, distance and pan, into stereo |
 | `mixer_sum_system` | the master sums what links to it (each mixer first sums its own), each at its level, then the muffle and a soft limiter |
 
-- **Every frame makes the next 100ms again** (`mixer_ahead_seconds`), from the device's play position on, over what hasn't
+- **Every frame makes the next 250ms again** (`mixer_ahead_ms`), from the device's play position on, over what hasn't
   been played. So a new sound starts with the device's next block, and a slow frame still has samples to play.
 - What a stretch moves on (a sound's position, its gains, the muffle's filter) is kept as the last used stretch began, so
   the next is made from exactly where the device is. If the device takes a block while a stretch is made, that one isn't
@@ -44,7 +44,7 @@ All of the mixing is in ecs, multi threaded. SDL's audio thread only copies fini
 - Speed, gains and levels ease to their newest over 1024 samples (`mixer_ease_frames`), so nothing clicks.
 - A slow frame's stretch the device passed is used anyway once under half is left to play, what was playing easing into it
   over 256 samples: a sound that starts in it is heard from its middle, which clicked.
-- A frame over 100ms runs it dry: the last sample fades to silence, the next ones fade in, from the sample after the last
+- A frame over 250ms runs it dry: the last sample fades to silence, the next ones fade in, from the sample after the last
   one played. `MixerStream.dry` counts it, logged as the mixer goes.
 - 64 sounds a mixer (`mixer_sounds_max`). Over it the ones closest to finishing make way.
 - The device's samples are memory of their own (`MixerStream`), held only under `mixer_lock`, for a copy or a pointer swap.
