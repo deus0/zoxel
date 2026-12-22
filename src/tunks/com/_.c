@@ -1,4 +1,3 @@
-#include "map.c"
 zox_tag(Tunk);
 zox_tag(TunkTexture);
 zox_tag(GenerateTunkTexture);    // a map piece's texture drawn by its kind's system (TunkTexture, RegionTexture, towns' TownTexture)
@@ -6,9 +5,13 @@ zox_tag(RegionTexture);
 zox_tag(HeightsTexture);
 zox_tag(TunkLodPending);    // simulated finer (SimulationLod) while its maps generate: made again once done (sys/stack_trigger.c)
 zoxc_byte(TunkLod);          // the depth its maps are made at, never lowered: coarser land reads the finer maps
+// a mountain, town or highway is drawn over its height and vegetation maps: a finer lod makes those again, else it
+//  keeps the columns they have
+zox_tag(TunkMapsDrawn);
 zoxc_int2(TunkPosition);
+// its maps, a value a column at its lod (collections/quadtrees/fun/packed.c); vegetation and towns add theirs
 zoxc_packed_quadtree(BiomeMap);
-zoxc_tunk_map(HeightMap);
+zoxc_packed_quadtree(HeightMap);
 zoxc_hashmap(TunkLinks, int2);
 // a tunk's chunks bottom to top, render_distance_y * 2 + 1 of them when it spawned (its own length, the setting can
 //  change after): index k is chunk y k - length / 2
@@ -30,9 +33,10 @@ void zox_components_tunks(ecs *world) {
     zoxd_tag(RegionTexture);
     zoxd_tag(HeightsTexture);
     zoxd_byte(TunkLod);
+    zoxd_tag(TunkMapsDrawn);
     zoxd_int2(TunkPosition);
     zoxd_quadtree(BiomeMap);
-    zoxd_arrayd(HeightMap);
+    zoxd_quadtree(HeightMap);
     zoxd_arrayd(Chunk3Stack);
     zoxd_byte(Chunk3Stacked);
     zoxd_arrayd(TunkMapColors);

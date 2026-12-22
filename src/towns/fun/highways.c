@@ -13,11 +13,14 @@
 #define highway_loops 3         // in 8 nodes link both ways
 #define highway_town_margin 16  // a node this near a town's walls is left out
 #define highway_towns_max 16    // a region's
+#define highway_town_nodes 25   // round a town's way out, 2 cells each way, its link goes to one
 #define highway_regions_max 16
 
 typedef struct {
     int2 center;
     byte2 size;
+    entity town;
+    byte gated;         // its gate worked out (highway_town_gate): only towns near a tunk need theirs
     int2 gate;
     byte gate_side;
     int2 out;           // straight out of its gate, highway_out blocks past its rect's edge (its wall curves inside it)
@@ -54,7 +57,7 @@ static inline void highways_begin(Highways* h, ecs* world, entity terrain, int2 
 }
 
 // the region a block is in, its towns (cached), NULL if it has none yet
-static inline const HighwayRegion* highway_region(Highways* h, int2 block) {
+static inline HighwayRegion* highway_region(Highways* h, int2 block) {
     ecs* world = h->world;
     const int2 position = block_position_to_region_position(block, h->terrain_depth);
     for (byte i = 0; i < h->regions_count; i++) {
@@ -82,23 +85,33 @@ static inline const HighwayRegion* highway_region(Highways* h, int2 block) {
     r->position = position;
     r->count = 0;
     r->mountains_count = 0;
-    entity zones[zox_children_capacity];
-    const uint zones_count = zox_get_children_by_id(world, region, zones, zox_children_capacity, zox_id(PlacementZone));
-    for (uint i = 0; i < zones_count && r->mountains_count < highway_towns_max; i++) {
-        if (zox_has(zones[i], Radius)) {
-            r->mountains[r->mountains_count] = zox_getv(zones[i], BlockPosition2);
-            r->mountain_radii[r->mountains_count++] = zox_getv(zones[i], Radius);
+    iter it = zox_children(world, region);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (zox_has(e, Town) && r->count < highway_towns_max) {
+                r->towns[r->count++] = (HighwayTown) { zox_getv(e, BlockPosition2), zox_getv(e, TownSize), e };
+            }
+            if (zox_has(e, PlacementZone) && zox_has(e, Radius) && r->mountains_count < highway_towns_max) {
+                r->mountains[r->mountains_count] = zox_getv(e, BlockPosition2);
+                r->mountain_radii[r->mountains_count++] = zox_getv(e, Radius);
+            }
         }
     }
-    entity towns[zox_children_capacity];
-    const uint count = zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town));
-    for (uint i = 0; i < count && r->count < highway_towns_max; i++) {
-        const TownShape shape = town_shape_of(world, towns[i]);
-        const int rect_out = (shape.gate_side & 1 ? zox_getv(towns[i], TownSize).x : zox_getv(towns[i], TownSize).y) / 2;
-        r->towns[r->count++] = (HighwayTown) { shape.center, zox_getv(towns[i], TownSize), shape.gate, shape.gate_side,
-            int2_add(shape.center, build_turn(shape.gate_side, shape.gate_along, rect_out + highway_out)) };
-    }
     return r;
+}
+
+// a town's gate and its way straight out, its wall's curve solved for it
+static inline void highway_town_gate(ecs* world, HighwayTown* t) {
+    if (t->gated) {
+        return;
+    }
+    const TownShape shape = town_shape_of(world, t->town);
+    const int rect_out = (shape.gate_side & 1 ? t->size.x : t->size.y) / 2;
+    t->gated = 1;
+    t->gate = shape.gate;
+    t->gate_side = shape.gate_side;
+    t->out = int2_add(shape.center, build_turn(shape.gate_side, shape.gate_along, rect_out + highway_out));
 }
 
 // a town or mountain near a point (within margin), 0 if none
@@ -184,21 +197,30 @@ static inline void highway_add(int2* ends, int* count, int max, int2 a, int2 b) 
 static inline byte highway_town_link(Highways* h, const HighwayTown* t, int2* out, int2* node) {
     *out = t->out;
     const int2 cell = { floor_div(out->x, highway_spacing), floor_div(out->y, highway_spacing) };
-    int best = -1;
-    for (byte over = 0; over < 2 && best < 0; over++)
-    for (int y = -2; y <= 2; y++)
-    for (int x = -2; x <= 2; x++) {
-        int2 n;
-        if (!highway_node(h, (int2) { cell.x + x, cell.y + y }, &n) || !highway_clear_over(h, *out, n, over)) {
-            continue;
-        }
-        const int d = abs(n.x - out->x) + abs(n.y - out->y);
-        if (best < 0 || d < best) {
-            best = d;
-            *node = n;
+    // the nearest first: the first clear is it, those farther aren't looked at
+    int2 nodes[highway_town_nodes];
+    int distances[highway_town_nodes];
+    for (int i = 0; i < highway_town_nodes; i++) {
+        nodes[i] = highway_node_at(h->seed, (int2) { cell.x + i % 5 - 2, cell.y + i / 5 - 2 });
+        distances[i] = abs(nodes[i].x - out->x) + abs(nodes[i].y - out->y);
+    }
+    for (byte over = 0; over < 2; over++) {
+        uint tried = 0;
+        for (int k = 0; k < highway_town_nodes; k++) {
+            int best = -1;
+            for (int i = 0; i < highway_town_nodes; i++) {
+                if (!(tried >> i & 1) && (best < 0 || distances[i] < distances[best])) {
+                    best = i;
+                }
+            }
+            tried |= 1u << best;
+            if (!highway_blocked_near(h, nodes[best], highway_town_margin) && highway_clear_over(h, *out, nodes[best], over)) {
+                *node = nodes[best];
+                return 1;
+            }
         }
     }
-    return best >= 0;
+    return 0;
 }
 
 // the highways crossing a box of blocks (low to high): their ends as pairs (x, z), their count of ends
@@ -234,9 +256,15 @@ int highways_in_box(Highways* h, int2 low, int2 high, int2* ends, int max) {
     }
     for (byte r = 0; r < h->regions_count; r++) {
         for (byte i = 0; i < h->regions[r].count; i++) {
-            const HighwayTown* t = &h->regions[r].towns[i];
+            HighwayTown* t = &h->regions[r].towns[i];
+            const int2 low_near = int2_sub(low, int2_single(reach)), high_near = int2_add(high, int2_single(reach));
+            const int2 half = { t->size.x / 2 + 1, t->size.y / 2 + 1 };
+            if (!highway_in_box(int2_sub(t->center, half), int2_add(t->center, half), low_near, high_near)) {
+                continue;
+            }
+            highway_town_gate(h->world, t);
             int2 out, node;
-            if (!highway_in_box(t->gate, t->gate, int2_sub(low, int2_single(reach)), int2_add(high, int2_single(reach))) ||
+            if (!highway_in_box(t->gate, t->gate, low_near, high_near) ||
                 !highway_town_link(h, t, &out, &node)) {
                 continue;
             }

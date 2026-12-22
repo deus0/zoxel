@@ -27,6 +27,19 @@ static inline entity zox_tst_tkg_tag(byte i) {
     return tags[i];
 }
 
+// a region and the 8 round it, as the stream spawns them (a tunk's highways look into them, towns/fun/highways.c), not
+//  generating yet: the middle one
+entity zox_tst_regions(ecs* world, entity terrain, int2 middle, uint seed) {
+    const int length = octree_size(zox_getv(terrain, NodeDepth)) * region_dividor;
+    for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) {
+        const int2 position = int2_add(middle, (int2) { x, y });
+        const entity region = spawn_region(world, prefab_region, terrain, seed + x * 31 + y, position,
+            int2_one, int2_scale1(position, length), int2_single(length));
+        int2_hashmap_add(zox_getm(terrain, RegionLinks)->value, position, region);
+    }
+    return int2_hashmap_get(zox_get(terrain, RegionLinks)->value, middle);
+}
+
 byte zox_tst_tunk_generate_ready(ecs* world) {
     const entity terrain = zox_tst_world_ready(world);
     if (!terrain) {
@@ -34,17 +47,7 @@ byte zox_tst_tunk_generate_ready(ecs* world) {
     }
     const int2 region_position = { 3, -2 };
     if (!zox_tst_tkg_region) {
-        // the regions round it (empty) as the stream spawns them, for its highways (towns/fun/highways.c)
-        const int length = octree_size(zox_getv(terrain, NodeDepth)) * region_dividor;
-        for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) {
-            const int2 position = int2_add(region_position, (int2) { x, y });
-            const entity region = spawn_region(world, prefab_region, terrain, zox_tst_tkg_seed + x * 31 + y, position,
-                int2_one, int2_scale1(position, length), int2_single(length));
-            int2_hashmap_add(zox_getm(terrain, RegionLinks)->value, position, region);
-            if (!x && !y) {
-                zox_tst_tkg_region = region;
-            }
-        }
+        zox_tst_tkg_region = zox_tst_regions(world, terrain, region_position, zox_tst_tkg_seed);
         zox_tst_generate_from(world, zox_tst_tkg_region, NULL, 0);
         zox_tst_waiting = "its region";
         return 0;

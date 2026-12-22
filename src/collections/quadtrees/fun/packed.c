@@ -91,6 +91,12 @@ static inline byte packed_quadtree_value(const PackedQuadtree* tree, byte depth,
     return packed_quadtree_leaf(tree, splits + packed_quadtree_splits_size(tree->side), node - (tree->leaves - 1) / 3);
 }
 
+// a cell of a finer map this has the value of already: the first corner of one of its own cells
+static inline byte packed_quadtree_has(const PackedQuadtree* tree, byte depth, byte2 position) {
+    const int cell = tree->side ? (1 << depth) / tree->side : 0;
+    return cell > 1 && !((position.x | position.y) & (cell - 1));
+}
+
 // one value over all of it
 static inline void packed_quadtree_fill(PackedQuadtree* tree, byte depth, byte value) {
     packed_quadtree_dispose(tree);

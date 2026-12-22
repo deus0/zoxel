@@ -22,8 +22,6 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | perf-stream-edge, xr-variant-merge, xr-ui-settles, pose-rig-fixture | next.md | queued |
 
 ## Workers
-- tunk maps on quadtrees (current.md 9, doc/plans/tunk_quadtrees.md): biome and town maps are on them, next heights and vegetation,
-  then a raised lod refining what it has
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
   play, no gaps while a world loads), then step 5, noise, vibrato and breath as effects on a playing sound
 - roads and highways ([world.md](world.md) Towns): ways compared ([highways.md](../plans/highways.md)), waiting on whether they grow in a

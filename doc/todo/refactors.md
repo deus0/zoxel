@@ -397,7 +397,7 @@ it, an Update variant tag the update systems read as a [none] term)
 - Consolidate structure placement in generation: trees (vegetation_draw_tree), town walls, homes, roads, dungeons
   each place a shape and clip it to the chunk drawing it, the same pattern written again each time: one way to
   place a structure (where, its seed, its bounds) and draw a chunk's part of it, with one across chunks test
-- Tunk generation lags (height_map_system): lods for tunks (quadtrees), so far chunks get no maps
+- Tunk generation lags (height_map_system): far land with no chunks gets coarse maps alone (they can be made alone now)
 - Block generation lags on realm load (on the arm machine)
 
 ### Blocks

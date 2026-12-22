@@ -164,8 +164,9 @@ static void maps_plan_highways(MapsPlan* p, int2 region, FILE* nodes) {
             maps_plan_dot(p, a, 2, kept ? color_white : (color) { 150, 40, 40, 255 });
         }
     }
-    const HighwayRegion* r = highway_region(&h, low);
+    HighwayRegion* r = highway_region(&h, low);
     for (byte i = 0; r && i < r->count; i++) {
+        highway_town_gate(world, &r->towns[i]);
         const int2 gate = int2_add(r->towns[i].gate, build_turn(r->towns[i].gate_side, 0, 1));
         int2 out, node = gate;
         const byte linked = highway_town_link(&h, &r->towns[i], &out, &node);

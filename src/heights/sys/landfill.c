@@ -7,7 +7,6 @@ short terrain_snow_height = 22;  // high ground's top: its biome's snow (BlockSn
 //  at 15 about a quarter is under water, the sand above it its shores (at 18 over half was: few dry places for towns)
 short terrain_sea_height = 5;
 
-// TODO: Refactor heightmaps into quadtrees.
 // TODO: Build terrain with recursive region fill instead of per-voxel writes.
 //       Traverse the quadtree and octree together, subdividing only where
 //       terrain or material boundaries require it.

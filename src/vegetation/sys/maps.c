@@ -69,13 +69,19 @@ void vegetation_map_system(iter* it) {
         int2 global_position = global_position_start;
         entity biome = 0;
         int2 position = int2_zero;
+        const byte refines = !zox_has(e, TunkMapsDrawn);
         byte map[length * length];
         for (position.x = 0; position.x < length; position.x++, global_position.x += depth_difference) {
             global_position.y = global_position_start.y;
             for (position.y = 0; position.y < length; position.y++, global_position.y += depth_difference) {
                 int index = int2_array_index(position, map_size);
+                const byte2 column = { position.x, position.y };
+                if (refines && has_VegetationMap(vegetation_map, lod->value, column)) {
+                    map[index] = getv_VegetationMap(vegetation_map, lod->value, column);
+                    continue;
+                }
                 // Get Biome Data
-                const byte biome_id = getv_BiomeMap(biome_map, lod->value, (byte2) { position.x, position.y });
+                const byte biome_id = getv_BiomeMap(biome_map, lod->value, column);
 #ifdef zox_safety_checks
                 if (biome_id >= realm_biomes->length) {
                     zox_loge("Biome ID OOB [%i] of [%i]", biome_id, realm_biomes->length);

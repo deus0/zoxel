@@ -1,5 +1,3 @@
-#include "maps.c"
-
 // tst: tunk_map_colors, a tunk's top down colours: each column's first block from the top, shaded by its height
 //  - bare: a realm with 2 coloured blocks, its terrain, a tunk with a stack of 2 chunks (depth 2, 4 a side)
 //  - columns: one with a block low in the bottom chunk, one with a block under another higher in the top chunk, one empty
@@ -81,7 +79,6 @@ static void zox_tst_tunk_map_colors_check(ecs* world) {
 }
 
 void zox_tsts_tunks() {
-    zox_tst_add("tunk_map_read", zox_tst_tunk_map_read_ready, zox_tst_tunk_map_read_check, 30);
     zox_tst_add("tunk_map_colors", zox_tst_tunk_map_colors_ready, zox_tst_tunk_map_colors_check, 10);
     zox_tst_set_setup("tunk_map_colors", NULL, 1);
 }

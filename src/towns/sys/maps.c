@@ -97,38 +97,50 @@ void town_map_system(iter* it) {
         }
 #endif
         // its towns' roads first (sys/roads.c)
-        entity waiting[zox_children_capacity];
-        const uint waiting_count = zox_get_children_by_id(world, region, waiting, zox_children_capacity, zox_id(Town));
+        entity towns[zox_children_capacity];
+        const uint towns_length = zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town));
         byte roads_pending = 0;
-        for (uint w = 0; w < waiting_count && !roads_pending; w++) {
-            roads_pending = zox_getv(waiting[w], GenerateTown) != 0;
+        for (uint w = 0; w < towns_length && !roads_pending; w++) {
+            roads_pending = zox_getv(towns[w], GenerateTown) != 0;
         }
         if (roads_pending) {
             continue;
         }
         // the highways crossing it, worked out from the nodes round it (fun/highways.c); later if a region round it is
         //  still placing its towns
+        const entity terrain = zox_get_parent(world, e);
         Highways highways;
-        highways_begin(&highways, world, zox_get_parent(world, e), global_position_start);
+        highways_begin(&highways, world, terrain, global_position_start);
         int2 highway_ends[highway_ends_max_tunk];
         const int highways_count = highways_in_box(&highways, global_position_start,
             int2_add(global_position_start, int2_single(terrain_length - 1)), highway_ends, highway_ends_max_tunk);
         if (highways.waiting) {
             continue;
         }
-        // drawn over grids of its maps, if a town or highway reaches it
+        // no town or highway comes near it: nothing to draw
+        byte reached = 0;
+        const int2 middle = int2_add(global_position_start, int2_single(terrain_length / 2));
+        const float half = terrain_length / 2 + highway_half + 1 + rt.depth_difference * 0.5f;
+        for (int j = 0; j + 1 < highways_count && !reached; j += 2) {
+            const int2 a = highway_ends[j], b = highway_ends[j + 1];
+            reached = segment_crosses_rect((float2) { a.x, a.y }, (float2) { b.x, b.y }, middle, (float2) { half, half });
+        }
+        for (uint j = 0; j < towns_length && !reached; j++) {
+            const byte2 size = zox_getv(towns[j], TownSize);
+            int2 from, to;
+            reached = region_tunk_box(&rt, zox_getv(towns[j], BlockPosition2), (int2) { size.x / 2 + 1, size.y / 2 + 1 }, &from, &to);
+        }
+        if (!reached) {
+            fill_TownMap(town_map, lod->value, zox_town_type_none);
+            generate_step_end(world, e, zox_id(GenerateTowns), counter);
+            continue;
+        }
+        // drawn over grids of its maps
+        zox_add(e, TunkMapsDrawn);
         byte map[length * length], heights[length * length], vegetation[length * length];
-        byte drawn = highways_count > 0;
         to_array_HeightMap(height_map, lod->value, heights);
         to_array_VegetationMap(vegetation_map, lod->value, vegetation);
         memset(map, 0, length * length);
-        entity towns[zox_children_capacity];
-        uint towns_length = zox_get_children_by_id(
-            world,
-            region,
-            towns,
-            zox_children_capacity,
-            zox_id(Town));
         if (dbg_log >= 2) {
             zox_log("Towns found in Tunk [%ix%i]: [%i]",
                 tunk_position->value.x,
@@ -165,7 +177,6 @@ void town_map_system(iter* it) {
             if (!region_tunk_box(&rt, town_position, (int2) { town_size.x / 2 + 1, town_size.y / 2 + 1 }, &from, &to)) {
                 continue;
             }
-            drawn = 1;
             for (position.x = from.x; position.x <= to.x; position.x++) {
                 for (position.y = from.y; position.y <= to.y; position.y++) {
                     const int2 g = region_tunk_global(&rt, position);
@@ -245,7 +256,7 @@ void town_map_system(iter* it) {
         // the highways crossing it (fun/highways.c), on ground no town holds, level between their ends' heights
         if (highways_count) {
             TerrainHeights th;
-            const byte has_heights = terrain_heights_begin(world, zox_get_parent(world, e), &th);
+            const byte has_heights = terrain_heights_begin(world, terrain, &th);
             const int sea = terrain_sea_height * render_distance_y;
             int3 segments[highway_ends_max_tunk];
             for (int j = 0; j < highways_count; j++) {
@@ -254,14 +265,10 @@ void town_map_system(iter* it) {
             town_map_roads(&rt, segments, highways_count, highway_half + 0.5f, zox_town_type_none, zox_town_type_highway,
                 NULL, 0, map, heights, zox_disable_vegetation ? NULL : vegetation);
         }
-        if (drawn) {
-            from_array_TownMap(town_map, lod->value, map);
-            from_array_HeightMap(height_map, lod->value, heights);
-            if (!zox_disable_vegetation) {
-                from_array_VegetationMap(vegetation_map, lod->value, vegetation);
-            }
-        } else {
-            fill_TownMap(town_map, lod->value, zox_town_type_none);
+        from_array_TownMap(town_map, lod->value, map);
+        from_array_HeightMap(height_map, lod->value, heights);
+        if (!zox_disable_vegetation) {
+            from_array_VegetationMap(vegetation_map, lod->value, vegetation);
         }
         generate_step_end(world, e, zox_id(GenerateTowns), counter);
     }

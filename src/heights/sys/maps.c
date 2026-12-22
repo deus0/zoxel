@@ -49,12 +49,15 @@ void height_map_system(iter* it) {
         };
         int2 global_position = global_position_start;
         int2 position = int2_zero;
+        const byte refines = !zox_has(e, TunkMapsDrawn);
         byte map[length * length];
         for (position.x = 0; position.x < length; position.x++, global_position.x += depth_difference) {
             global_position.y = global_position_start.y;
             for (position.y = 0; position.y < length; position.y++, global_position.y += depth_difference) {
                 const int index = int2_array_index(position, map_size);
-                map[index] = terrain_height_at(&th, global_position);
+                const byte2 column = { position.x, position.y };
+                map[index] = refines && has_HeightMap(heightmap, lod->value, column) ?
+                    getv_HeightMap(heightmap, lod->value, column) : terrain_height_at(&th, global_position);
             }
         }
         from_array_HeightMap(heightmap, lod->value, map);

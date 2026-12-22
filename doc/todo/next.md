@@ -128,8 +128,7 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
 ## Trees (doc/plans/tunk_quadtrees.md)
 
 - audit and refine the octrees (src/collections/octrees and their users): less code, fewer macros, easier to debug
-- then a quadtrees sub module in collections by the same patterns
-- then tunk maps as quadtrees; also cache climates per terrain, towns skip tunks with no town near
+- cache climates per terrain (worked out again for each tunk's biomes, its heights and each landfill chunk)
 
 ## Paused (resume as workers free up, 4 at a time)
 

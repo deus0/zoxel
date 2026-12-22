@@ -1,4 +1,3 @@
-// TODO: Add quadtree data and chunk2 tag
 entity spawn_prefab_tunk(ecs *world, entity prefab) {
     zox_prefab_child(prefab);
     zox_prefab_name("tunk2");

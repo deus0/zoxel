@@ -51,7 +51,7 @@ void biome_map_system(iter* it) {
         const BiomeClimates climates = get_biome_climates(terrain_length, seed, biomes_count);
         // drawn by area, a biome's inside as one (biomes/fun/map.c)
         byte map[length * length];
-        BiomeGrid grid = { &climates, seed, terrain_length, global_position_start, depth_difference, length, map };
+        BiomeGrid grid = { &climates, seed, terrain_length, global_position_start, depth_difference, length, map, lod->value, biomes };
         draw_biome_square(&grid, int2_zero, length);
         from_array_BiomeMap(biomes, lod->value, map);
         biome_map_link(world, e, map, length * length);

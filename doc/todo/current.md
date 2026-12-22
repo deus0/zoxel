@@ -121,8 +121,6 @@ are in next.md ("After the bug week"). In priority order, each tagged by its mod
       - 12-21: idle at far 8 is pixel bound (1280x720 481 fps, 320x180 830, the baseline's 834): --nooutlines alone
         770, --nobloom 611, yet outlines and bloom both off 526 and --nohdr 529 (a toggle's other path? unsettled).
         Parked for the Quest's lowest lows; the outlines pass first when picked up
-9. [ ] [collections] tunk maps on quadtrees, a worktree trial, by node not by sample (doc/plans/tunk_quadtrees.md)
-      measured for memory and speed, judged by memory (the nodes smaller); slow algorithms optimised after
 
 ## 7. Tidy (after the build work)
 ## Quest playtest notes 2026-12-14

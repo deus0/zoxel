@@ -20,7 +20,6 @@ byte zox_flatlands = 0;
 
 // TODO: Vegetation Map for Grass  / trees etc
 // TODO: Maps Update based on LODs??
-// TODO: Quadtrees for map data?
 // TODO: After BiomeMap is generated, get most used byte, then link
 
 // TODO: Calculate biome highest based on N biomes, get max from realm

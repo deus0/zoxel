@@ -21,6 +21,8 @@ typedef struct {
     int step;       // blocks between columns
     int side;       // columns a side
     byte* values;   // x + y * side
+    byte lod;
+    const BiomeMap* old;    // coarser, its columns kept; NULL none
     int samples;    // climates worked out
 } BiomeGrid;
 
@@ -29,6 +31,11 @@ static void draw_biome_square(BiomeGrid* g, int2 corner, int size) {
     byte biome = 0, one = 1;
     for (byte i = 0; i < (size == 1 ? 1 : 4) && one; i++) {
         const int2 column = { corner.x + (i & 1) * (size - 1), corner.y + (i >> 1) * (size - 1) };
+        const byte2 cell = { column.x, column.y };
+        if (size <= 2 && g->old && has_BiomeMap(g->old, g->lod, cell)) {
+            g->values[column.x + column.y * g->side] = getv_BiomeMap(g->old, g->lod, cell);
+            continue;
+        }
         const float2 climate = get_biome_climate((int2) { g->start.x + column.x * g->step, g->start.y + column.y * g->step },
             g->terrain_length, g->seed);
         const byte at = get_biome_index_at(g->climates, climate);

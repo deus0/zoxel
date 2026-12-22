@@ -89,6 +89,7 @@ void mountain_map_system(iter* it) {
             }
         }
         if (covered) {
+            zox_add(e, TunkMapsDrawn);
             from_array_HeightMap(height_map, lod->value, heights);
             if (!zox_disable_vegetation) {
                 from_array_VegetationMap(vegetation_map, lod->value, vegetation);

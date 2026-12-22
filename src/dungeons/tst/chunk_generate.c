@@ -51,17 +51,7 @@ byte zox_tst_chunk_generate_ready(ecs* world) {
     const int2 region_position = { 3, -2 };
     const int2 tunk_position = int2_add(int2_scale1(region_position, region_dividor), (int2) { 5, 7 });
     if (!zox_tst_cg_region) {
-        // the regions round it (empty) as the stream spawns them, for its highways (towns/fun/highways.c)
-        const int length = octree_size(zox_getv(terrain, NodeDepth)) * region_dividor;
-        for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) {
-            const int2 position = int2_add(region_position, (int2) { x, y });
-            const entity region = spawn_region(world, prefab_region, terrain, zox_tst_cg_seed + x * 31 + y, position,
-                int2_one, int2_scale1(position, length), int2_single(length));
-            int2_hashmap_add(zox_getm(terrain, RegionLinks)->value, position, region);
-            if (!x && !y) {
-                zox_tst_cg_region = region;
-            }
-        }
+        zox_tst_cg_region = zox_tst_regions(world, terrain, region_position, zox_tst_cg_seed);
         zox_tst_generate_from(world, zox_tst_cg_region, NULL, 0);
         zox_tst_waiting = "its region";
         return 0;

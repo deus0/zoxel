@@ -1,4 +1,3 @@
-// TODO: Add quadtree data and chunk2 tag
 entity spawn_tunk(
     ecs* world,
     entity prefab,

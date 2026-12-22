@@ -7,6 +7,7 @@
 #include "home_furniture.c"
 #include "home_light.c"
 #include "tunk_generate.c"
+#include "tunk_refine.c"
 void zox_tsts_towns(ecs* world) {
     zox_tst_add("sea_level", zox_tst_sea_level_ready, zox_tst_sea_level_check, 120);
     zox_tst_set_setup("sea_level", zox_tst_sea_level_setup, 1);
@@ -21,6 +22,7 @@ void zox_tsts_towns(ecs* world) {
     zox_tsts_town_build(world);
     zox_tsts_home_ground(world);
     zox_tsts_tunk_generate(world);
+    zox_tsts_tunk_refine(world);
     zox_tst_add("lamp_light", zox_tst_lamp_light_ready, zox_tst_lamp_light_check, 30);
     zox_tst_set_setup("lamp_light", NULL, 1);
     zox_tst_add("window_light", zox_tst_window_light_ready, zox_tst_window_light_check, 30);

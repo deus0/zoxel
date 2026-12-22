@@ -4,6 +4,33 @@ The question: store a tunk's 2D maps (`BiomeMap`, `HeightMap`, `VegetationMap`, 
 tunk makes only coarse levels, a tunk coming nearer refines instead of regenerating, and generation gets faster
 (`// TODO: Add quadtree data and chunk2 tag` in tunks/ins/tunk.c, streaming.md plan 8).
 
+**Built (2026-12-22).** The four maps are packed quadtrees (src/collections/quadtrees/fun/packed.c), in place of the arrays.
+
+- No pointers: a bit a node for whether it splits, then the leaves' values over the map's lowest, in as few bits as its range
+  needs. The pointer nodes (16 bytes each) took 3182 bytes for a full detail height map against 256 flat.
+- One value takes no memory past the component (16 bytes, the array's was 24), 8 bytes or less are held in it.
+- Any coarser level is read from the same leaves (`getv_T(map, depth, column)`), and a coarse map is made with no finer one.
+- Heights and vegetation hardly collapse (about 120 and 174 leaves of 256): their gain is all from the bits.
+- Biomes are drawn by area (src/biomes/fun/map.c), a tunk no town or highway comes near has its town map in one value.
+- A raised lod keeps the columns it has (`has_T`), unless a mountain, town or highway is drawn over them (`TunkMapsDrawn`):
+  then heights and vegetation are made again (tst tunk_refine).
+
+Bytes a map past its component, its allocation's chunk included (seed 666, far 32):
+
+| lod | flat | biome | town | height | vegetation |
+|---|---|---|---|---|---|
+| 0, 1 | 32 | 0 | 0 | 0 | 0 |
+| 2 | 32 | 0 | 0.8 | 1.7 | 0 |
+| 3 | 80 | 1.1 | 6.7 | 32 | 32 |
+| 4 | 272 | 5.0 | 1.8 | 56 | 99 |
+
+A whole load, components included: 264 KB to 74 KB at far 16 (889 tunks), 861 KB to 250 KB at far 32 (3405).
+
+Still open: a realm's climates are worked out again for each tunk and chunk (`get_biome_climates`, about 18us of a tunk's biomes
+and of its heights), step 2 of the recommendation below.
+
+What follows is the plan as it was weighed before.
+
 **Decided (2026-12-14): quadtrees, in this order.** First audit and refine the octrees in collections/octrees (less
 code, fewer macros, easier to debug and maintain), then a quadtrees sub module in collections by the same patterns,
 then tunk maps on it. The cost findings below still stand (towns and climates are the real per tunk costs).
