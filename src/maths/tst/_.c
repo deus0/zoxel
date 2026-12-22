@@ -260,12 +260,14 @@ void zox_tst_maths_quaternions_check(ecs* world) {
 }
 
 #include "noise_seed.c"
+#include "perlin3.c"
 #include "matrices.c"
 #include "bounds.c"
 #include "seed_stream.c"
 
 void zox_tsts_maths() {
     zox_tst_add("maths_noise_seed", zox_tst_maths_ready, zox_tst_noise_seed_check, 30);
+    zox_tst_add("maths_perlin3", zox_tst_maths_ready, zox_tst_perlin3_check, 30);
     zox_tst_add("maths_vectors", zox_tst_maths_ready, zox_tst_maths_vectors_check, 30);
     zox_tst_add("maths_quaternions", zox_tst_maths_ready, zox_tst_maths_quaternions_check, 30);
     zox_tst_add("maths_matrices", zox_tst_maths_ready, zox_tst_maths_matrices_check, 30);

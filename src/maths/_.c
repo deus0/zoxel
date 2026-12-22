@@ -1,6 +1,7 @@
 // Vectors, column-major matrices, quaternions, geometry and noise.
 #include "dat/_.c"
 #include "fun/_.c"
+#include "noise/_.c"
 #include "bounds/_.c"
 #include "planes/_.c"
 #ifdef zox_tests

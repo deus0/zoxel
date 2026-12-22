@@ -58,8 +58,8 @@ Underground spaces under the terrain, explored with the player's light, a home f
 
 ## What the engine has
 
-- 2D noise only: perlin_noise, perlin_octaves (2D), simplex_fun_2D (src/maths/fun/noise.c), caves need a 3D
-  noise first (3D simplex or perlin, seeded, octaves), with a test that it's continuous and in range
+- 2D noise: perlin_noise, perlin_octaves, simplex_fun_2D (src/maths/noise/noise.c), and seeded 3D perlin with
+  octaves: perlin3, perlin3_octaves (src/maths/noise/perlin3.c), tst maths_perlin3 checks it's continuous and in range
 - region placement (regions/fun/place.c) for worm starts, and the tunk pattern (regions/fun/tunk.c) for drawing
   a placed thing into the chunks it crosses
 - octree chunks with locks for writers (doc/engine/thread_safety.md), carving is an octree write

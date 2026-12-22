@@ -19,8 +19,6 @@
 #include "int4.c"
 #include "uint2.c"
 #include "ushort3.c"
-#include "noise.c"
-#include "noise_2.c"
 #include "unique_seed.c"
 #include "conversion.c"
 #include "quaternion.c"
