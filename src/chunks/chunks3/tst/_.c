@@ -2,6 +2,7 @@
 #include "safety.c"
 #include "positions.c"
 #include "io.c"
+#include "block_shifts.c"
 #include "debug_octree.c"
 
 void zox_tests_chunks3(ecs* world) {

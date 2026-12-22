@@ -1,37 +1,29 @@
 // Block tables: a voxel is its block's index in its realm's BlockLinks, those indices change when blocks are added or
-//  reordered, so saved chunks read as other blocks. A realm saves blocks.txt (each index's block: name and seed) and
-//  once its blocks are indexed (BlockTableDirty, after generation) remaps its saved chunks if any index moved.
-//  - a block gone from the realm loads as air, a save without a table loads as it is
-//  - its first line its keys' version (block_table_version): a table of older keys (before seeds were each block's
-//    own, seed_of) can't match the new ones, its blocks kept their order, so it loads as it is, then is rewritten
+//  reordered, so saved chunks read as other blocks. A realm saves blocks.txt, each index's persistent ID (block_id_of,
+//  blocks/fun), and once its blocks are indexed (BlockTableDirty, after generation) remaps its saved chunks if any
+//  index moved.
+//  - a block gone from the realm loads as air
+//  - a table from before IDs (a line its block's name and seed) reads as the first block of each name
 //  - main thread, it reads and writes files, once a realm a game
 #define block_table_max 255
-#define block_table_key 96
-#define block_table_version "keys 2"     // its seeds from seed_of (doc/engine/seeds.md)
 
-// a block's key: its name and seed (names repeat across biomes, seeds within one: dirt and debris)
-static inline void block_table_key_of(ecs* world, entity block, char* out) {
-    const char* name = zox_valid(block) && zox_has(block, ZoxName) ? zox_get(block, ZoxName)->value : NULL;
-    snprintf(out, block_table_key, "%s %lld", name && name[0] ? name : "-",
-        zox_valid(block) && zox_has(block, Seed) ? (long long) zox_getv(block, Seed) : 0ll);
-}
-
-// reads blocks.txt, its version then a key a line, line n is index n, returns how many (0 if none, or of older keys)
-static inline int block_table_read(const char* path, char keys[block_table_max][block_table_key]) {
+// reads blocks.txt, an ID a line, line n is index n, returns how many (0 if none)
+static inline int block_table_read(const char* path, char ids[block_table_max][block_id_max]) {
     FILE* file = fopen(path, "r");
     if (!file) {
         return 0;
     }
-    char version[block_table_key] = { 0 };
-    if (!fgets(version, block_table_key, file) || strncmp(version, block_table_version, strlen(block_table_version))) {
-        zox_log("[block_table] [%s] has older keys: its indices kept", path);
-        fclose(file);
-        return 0;
-    }
     int count = 0;
-    while (count < block_table_max && fgets(keys[count], block_table_key, file)) {
-        keys[count][strcspn(keys[count], "\r\n")] = 0;
-        count++;
+    char line[128];
+    while (count < block_table_max && fgets(line, sizeof(line), file)) {
+        line[strcspn(line, "\r\n")] = 0;
+        char* seed = strrchr(line, ' ');    // before IDs
+        if (!seed) {
+            snprintf(ids[count++], block_id_max, "%s", line);
+        } else if (strncmp(line, "keys ", 5)) {     // its first line, a version
+            *seed = 0;
+            block_id_of(line, 1, ids[count++]);
+        }
     }
     fclose(file);
     return count;
@@ -94,26 +86,18 @@ void block_table_system(iter* it) {
             continue;
         }
         char* path = join_path(folder->value, "blocks.txt");
-        static char saved[block_table_max][block_table_key];
-        static char current[block_table_max][block_table_key];
+        char saved[block_table_max][block_id_max];
         const int saved_count = block_table_read(path, saved);
         const int current_count = blocks->length < block_table_max ? blocks->length : block_table_max;
-        for (int j = 0; j < current_count; j++) {
-            block_table_key_of(world, blocks->value[j], current[j]);
-        }
-        // each saved index to its block's current index, gone blocks to air
+        // each saved index to its block's current index
         byte remap[256];
         for (int j = 0; j < 256; j++) {
             remap[j] = j;
         }
         byte changed = 0;
         for (int j = 0; j < saved_count; j++) {
-            byte to = 0;
-            for (int k = 0; k < current_count && !to; k++) {
-                if (!strcmp(saved[j], current[k])) {
-                    to = k + 1;
-                }
-            }
+            const entity block = zox_lookup_child(world, e, saved[j]);
+            const byte to = zox_valid(block) && zox_has(block, BlockIndex) ? zox_getv(block, BlockIndex) : 0;
             remap[j + 1] = to;
             changed |= to != j + 1;
         }
@@ -130,9 +114,8 @@ void block_table_system(iter* it) {
         }
         FILE* file = fopen(path, "w");
         if (file) {
-            fprintf(file, "%s\n", block_table_version);
             for (int j = 0; j < current_count; j++) {
-                fprintf(file, "%s\n", current[j]);
+                fprintf(file, "%s\n", zox_get_name(blocks->value[j]));
             }
             fclose(file);
         }

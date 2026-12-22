@@ -6,6 +6,10 @@
 #define zox_lookup(world, name) \
     ecs_lookup(world, name)
 
+// a parent's child of a name, 0 none
+#define zox_lookup_child(world, parent, name) \
+    ecs_lookup_child(world, parent, name)
+
 #define zox_world_writable(world) \
     (!ecs_is_stage(world) && !ecs_stage_is_readonly(world))
 

@@ -36,6 +36,7 @@ void import_chunks3(ecs* world) {
     zox_tests_chunks3(world);
     zox_tsts_chunks3_positions();
     zox_tsts_chunks3_io();
+    zox_tsts_block_shifts();
     zox_tsts_chunks3_debug_octree();
 #endif
 #ifndef zox_disable_net

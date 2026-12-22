@@ -31,9 +31,4 @@ With `seed_of` each generator's seed depends only on the realm's seed and its ow
 - A system's own randomness inside a generator (a dungeon's rooms) draws a stream from its seed: `seed_stream`,
   `seed_next` (same file)
 
-## Saves
-
-A realm's `blocks.txt` (src/chunks/chunks3/io/sys/block_table.c) lists each block's key, its first line the keys'
-version (`keys 2`). A table without it was saved with the old offset seeds: its keys can't match, so its chunks keep
-their indices (the blocks kept their order) and the table is rewritten with the new keys. Tests: `block_table_save`,
-`block_table_older`, `block_table_remap`.
+Saves name blocks by their persistent ID, not their seed (doc/modules/saves.md, blocks.txt).

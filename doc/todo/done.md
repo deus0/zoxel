@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [saves] a saved block is its persistent ID, its entity's name under its realm (`block_dirt`, a second `block_dirt_2`): blocks added, shuffled or gone keep every other block of a world (tst block_shifts, five sessions of one world)
 - 2026-12-23 [tests] xr_ui_over settles 12 frames a shot, the pause menu's 60 (it eases in)
 - 2026-12-23 [world] each realm its own 12 to 18 biomes: about 167 blocks a realm in families of seeded colours, each biome its plants and hills from its climate, its blocks picked by it, its sky another hue than its grass ([biomes.md](../features/biomes.md), tst realm_biomes)
 - 2026-12-23 [world] climate on the continent: a warm and a cold side, rain by the wind off the sea, dry inland and behind high land. Biomes go where their climate is (BiomeClimate), no longer at random spots, and a tunk no longer works their climates out again (continents/fun/climate.c, biomes/fun/climate.c, tst continent_climate, biome_map)

@@ -3,7 +3,7 @@
 //  - each frame: the frame each step's data is first there (its theme, biomes and their blocks, suns, shapes, stats,
 //    blocks indexed, skills, the cookie, the head, the top hat, the chicken head, characters, quests, dialogues, music)
 //  - order: each step's data after the data it reads (gam/zoxel/sys, doc/plans/realm_generate.md's table)
-//  - done: every block in BlockLinks an item, the quests' rewards linked, a dialogue a quest, a
+//  - done: every block in BlockLinks an item and found by its persistent ID, the quests' rewards linked, a dialogue a quest, a
 //    sword its slash; the frames to a done realm and its blocks' order (a sum of their keys by index) logged
 //  - run: bash bsh/tst.sh realm_generate
 #define zox_tst_rgn_seed 1234
@@ -91,14 +91,16 @@ void zox_tst_realm_generate_check(ecs* world) {
     for (int i = 0; i < zox_tst_rgn_count; i++) {
         length += snprintf(frames + length, sizeof(frames) - length, " %s [%i]", zox_tst_rgn_names[i], at[i]);
     }
-    // the blocks' order: a sum of each one's key hash (its name and seed, as a save's block table) times its index
+    // the blocks' order: a sum of each one's persistent ID and seed, hashed, times its index
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
     ulong order = 0;
-    int unitemed = 0;
+    int unitemed = 0, lost = 0;
     for (int i = 0; i < blocks->length; i++) {
         const entity block = blocks->value[i];
-        char key[block_table_key];
-        block_table_key_of(world, block, key);
+        const char* id = zox_get_name(block);
+        lost += !id || strncmp(id, "block_", 6) || zox_lookup_child(world, realm, id) != block;
+        char key[128];
+        snprintf(key, sizeof(key), "%s %li", id ? id : "-", zox_has(block, Seed) ? (long) zox_getv(block, Seed) : 0l);
         ulong h = 5381;
         for (const char* c = key; *c; c++) {
             h = h * 33 + (byte) *c;
@@ -141,6 +143,7 @@ void zox_tst_realm_generate_check(ecs* world) {
     const uint realm_blocks = zox_get_children_count_by_id(world, realm, zox_id(Block));
     zox_tst_check((uint) blocks->length == realm_blocks && realm_blocks < 256, "[%i] blocks numbered of the realm's [%u]",
         blocks->length, realm_blocks);
+    zox_tst_check(!lost, "[%i] of [%i] blocks aren't found by their persistent ID", lost, blocks->length);
     zox_tst_check(!unitemed, "[%i] of [%i] blocks have no item (made before them)", unitemed, blocks->length);
     const entity find = child_named(world, realm, zox_id(Quest), "find a town");
     const entity collector = child_named(world, realm, zox_id(Quest), "cookie collector");

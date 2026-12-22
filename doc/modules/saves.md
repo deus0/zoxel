@@ -35,7 +35,7 @@ publication lets HUDs emit `ScreenReady`; render-texture creation still uses its
 | File | What | Written | Read |
 |---|---|---|---|
 | `realm.txt` | seed, name, seconds played, last played | a new realm, loading it, ending a game | the load menu, loading |
-| `blocks.txt` | each block index's key (name and seed), a line each | after the realm's blocks generate | the same, to remap chunks |
+| `blocks.txt` | each block index's persistent ID, a line each | after the realm's blocks generate | the same, to remap chunks |
 | `chunk_<x>_<y>_<z>.dat` | a chunk's voxels and block data | edited chunks, on save | the chunk streaming in |
 | `player.journal` | the player's character tree: place, seed, bed, stats, skills, quests, items, slots | its changes, each save phase | a continued game |
 | `player.dat` | an older realm's character: position, heading, bed | no longer | migrating a realm without a journal |
@@ -58,12 +58,13 @@ last 1763200000
 
 ### blocks.txt
 
-Its first line its keys' version (`keys 2`), then a line an index: `<name> <seed>`, each seed the block's own
-(`seed_of`, doc/engine/seeds.md). A table without the version was saved with the older running seeds: its chunks
-keep their indices and the table is rewritten. Voxels store their block's index in the realm's `BlockLinks`; when blocks are
+A line an index, the block's persistent ID: `block_dirt`, a second dirt `block_dirt_2` (`block_id_of`, src/blocks/fun/_.c).
+It is the block's entity name under its realm, the same each load whatever its seed or look. Voxels store their block's index in the realm's `BlockLinks`; when blocks are
 added or reordered the indices move, so a realm compares its saved table with its blocks and rewrites its saved
 chunks through a remap (src/chunks/chunks3/io/sys/block_table.c). A block gone from the realm loads as air.
-tst: block_table_save, block_table_older, block_table_remap.
+A table from before IDs (`<name> <seed>` a line) reads as the first block of each name.
+tst: block_gone (3 blocks, one gone), block_shifts (a world saved and loaded as blocks are added, shuffled and removed), block_table_older,
+block_table_remap.
 
 ### chunk files
 

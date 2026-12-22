@@ -419,8 +419,6 @@ it, an Update variant tag the update systems read as a [none] term)
 	- tests by data: every biome a full set, no two alike, none far from its climate, under 255 blocks (tst realm_biomes)
 - Block spawning split into biomes and modules
 - BlockLinks from the realm, not global voxel indexes
-- A saved block's type in blocks.txt beside its name and seed, before blocks get names of their own: a gone block finds another of its
-  name now (every soil is "dirt"), then it would find none and load as air (chunks3/io/sys/block_table.c)
 - The block graphs' file level variables (36 `entity block_graph_*`, models/ins/block_graphs.c, blocks/ins) into ECS: children of
   the realm found by their block
 - spawn_block_vox_meta without structs, then the last spawn_block_vox calls gone
