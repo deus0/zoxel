@@ -9,7 +9,6 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 |---|---|---|
 | summon-build | [summon.md](../plans/summon.md) goal 1 | queued, resumes |
 | test-windows-g1 to g4 | current.md 3, item 5: render tests' windows | queued |
-| tables-stream-stall, ui3-occlusion-centre, resize-edge-wobble | bugs.md: each its bug (reports) | queued |
 | flee-fixed-step, sky-clouds-drawn | bugs.md flaky tests, their fixes | queued |
 | streamer-margin | next.md Streaming: a margin at chunk edges | queued |
 | xr-one-window-fix | current.md: one game window open at a time | queued |
@@ -18,7 +17,6 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | npc-skill-range | characters.md | queued |
 | noise-vignette-sky, sim-vs-render-distance | rendering.md | queued |
 | terminal-scroll | engine.md | queued |
-| icon-bake-fixture | modularity.md | queued |
 | perf-stream-edge, xr-variant-merge, xr-ui-settles, pose-rig-fixture | next.md | queued |
 
 ## Workers
