@@ -1,7 +1,7 @@
 // Highways: a lattice of roads over the whole world, worked out where they're drawn (nothing holds them, no step)
 //  - a node every highway_spacing blocks, jittered in its cell's middle half, from the terrain's seed
 //  - each node links east or north from its seed (a tree that joins up as it goes), some both ways (loops)
-//  - a node in or near a town or a mountain is left out, a link crossing one too (the heights a highway levels to
+//  - a node in or near a town or a mountain or out at sea is left out, a link crossing a town too (the heights a highway levels to
 //    are the terrain's, mountains aren't in them: it cut trenches through them); each town links its gate (straight
 //    out highway_out blocks first) to its nearest node left with a clear line
 //  - a tunk draws the links crossing it (highways_in_box): only the nodes round it, their regions' towns and two
@@ -44,6 +44,7 @@ typedef struct {
     byte regions_count;
     byte waiting;           // a region round it is still placing its towns: draw later
     int2 home;              // the region it's drawn for: its ring is spawned with it, waited on if missing
+    TerrainLand land;       // how high its continent lies
 } Highways;
 
 static inline void highways_begin(Highways* h, ecs* world, entity terrain, int2 block) {
@@ -53,6 +54,7 @@ static inline void highways_begin(Highways* h, ecs* world, entity terrain, int2 
     h->terrain_depth = zox_getv(terrain, NodeDepth);
     h->regions_count = 0;
     h->waiting = 0;
+    h->land.made = 0;
     h->home = block_position_to_region_position(block, h->terrain_depth);
 }
 
@@ -139,10 +141,17 @@ static inline int2 highway_node_at(uint seed, int2 cell) {
         cell.y * highway_spacing + highway_spacing / 4 + (int) (b % (highway_spacing / 2)) };
 }
 
-// a lattice cell's node, 0 if it's left out (in or near a town)
+// a node out at sea: roads keep to land and its shallows (causeways)
+static inline byte highway_at_sea(Highways* h, int2 node) {
+    ecs* world = h->world;
+    return terrain_land_at(world, h->terrain, zox_getv(h->terrain, Seed), &h->land,
+        region_dividor * octree_size(h->terrain_depth), node) < terrain_land_open_sea;
+}
+
+// a lattice cell's node, 0 if it's left out (in or near a town, at sea)
 static inline byte highway_node(Highways* h, int2 cell, int2* node) {
     *node = highway_node_at(h->seed, cell);
-    return !highway_blocked_near(h, *node, highway_town_margin);
+    return !highway_at_sea(h, *node) && !highway_blocked_near(h, *node, highway_town_margin);
 }
 
 // a node's links: 1 east, 2 north, 3 both
@@ -214,7 +223,8 @@ static inline byte highway_town_link(Highways* h, const HighwayTown* t, int2* ou
                 }
             }
             tried |= 1u << best;
-            if (!highway_blocked_near(h, nodes[best], highway_town_margin) && highway_clear_over(h, *out, nodes[best], over)) {
+            if (!highway_at_sea(h, nodes[best]) && !highway_blocked_near(h, nodes[best], highway_town_margin) &&
+                highway_clear_over(h, *out, nodes[best], over)) {
                 *node = nodes[best];
                 return 1;
             }
@@ -281,7 +291,7 @@ int highways_in_box(Highways* h, int2 low, int2 high, int2* ends, int max) {
 }
 
 // a highway's ground at a point: the terrain's, or water's top (a causeway)
-static inline int highway_ground(const TerrainHeights* th, int sea, int2 at) {
+static inline int highway_ground(TerrainHeights* th, int sea, int2 at) {
     return int_max(terrain_height_at(th, at), terrain_water_level_at(th, at, sea));
 }
 

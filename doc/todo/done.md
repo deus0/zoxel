@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [world] the land follows its continents: oceans, bays, plains and high land, towns and roads off the open sea (heights/fun/land.c, tst land_heights; maps.sh --regions 16 and --view). Heights cost no more a tunk, a region's towns 10.6ms from 8.8
 - 2026-12-23 [tests] perf_stream_edge, perf_stream walked back and forth over one chunk edge: what streamer-margin will be measured by
 - 2026-12-23 [pickups] a dropped item waits half a second before it can be picked up (pickup_delay, tst pickup_delay)
 - 2026-12-23 [ui] one bar for 2D and 3D (spawn_bar, the canvas it sits on picks which, tst ui_bars). elements2 is ui/widgets with the 3D label, popup, bar and button in it, the rest of elements3 is ui/canvas3, and the 2D canvas, spread over five folders, ui/canvas2. Looks the same. What else is wrong in ui: [ui_audit.md](../plans/ui_audit.md)

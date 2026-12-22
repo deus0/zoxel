@@ -235,8 +235,74 @@ static void zox_tst_landfill_ores_check(ecs* world) {
     zox_tst_check(!empty, "[%i] blocks are ore with no ores", empty);
 }
 
+// tst: land_heights, the land lies as its continent says: open sea is all under water, high land over the plains, the same
+//  height whether the continent is there to read or planned from the seed
+//  - a terrain with no realm streaming: its heights asked for at the middles of a continent's cells
+//  - run: bash bsh/tst.sh land_heights
+static byte zox_tst_land_heights_ready(ecs* world) {
+    static entity continent = 0;
+    if (!continent) {
+        zox_tst_lr_spawn(world);
+        zox_setv(zox_get_parent(world, zox_tst_lr_terrain), Seed, 666);
+        continent = spawn_continent(world, prefab_continent, zox_tst_lr_terrain, 1, int2_zero);
+        zox_add(continent, Generating);
+        return 0;
+    }
+    zox_tst_waiting = "the continent's maps";
+    if (zox_has(continent, Generating)) {
+        return 0;
+    }
+    TerrainHeights planned, read;
+    if (!terrain_heights_begin(world, zox_tst_lr_terrain, &planned) || !terrain_heights_begin(world, zox_tst_lr_terrain, &read)) {
+        zox_tst_check(0, "the terrain has no heights");
+        return 1;
+    }
+    const int blocks = region_dividor * planned.terrain_length, sea = terrain_sea_height * render_distance_y;
+    const int2 first = continent_first_region(int2_zero);
+    int heights[32 * 32], differ = 0;
+    for (byte pass = 0; pass < 2; pass++) {
+        for (int i = 0; i < 32 * 32; i++) {
+            const int2 middle = { (first.x + i % 32) * blocks + blocks / 2, (first.y + i / 32) * blocks + blocks / 2 };
+            const int height = terrain_height_base(pass ? &read : &planned, middle);
+            differ += pass && height != heights[i];
+            heights[i] = height;
+        }
+        if (!pass) {
+            int2_hashmap_add(zox_getm(zox_tst_lr_terrain, ContinentLinks)->value, int2_zero, continent);
+        }
+    }
+    int seas = 0, dry = 0, plains = 0, plains_height = 0, highs = 0, high_height = 0;
+    const LandMap* map = zox_get(continent, LandMap);
+    for (int i = 0; i < 32 * 32; i++) {
+        const byte land = getv_LandMap(map, continent_map_depth, (byte2) { i % 32, i / 32 });
+        if (land < terrain_land_open_sea) {
+            seas++;
+            dry += heights[i] >= sea;
+        } else if (land > 104 && land < 130) {
+            plains++;
+            plains_height += heights[i];
+        } else if (land > 150) {
+            highs++;
+            high_height += heights[i];
+        }
+    }
+    zox_log("[tst] land_heights sea cells [%i] dry [%i], plains [%i] high land [%i], heights [%.1f] and [%.1f]", seas, dry, plains,
+        highs, plains_height / float_max(plains, 1), high_height / float_max(highs, 1));
+    zox_tst_check(!differ, "[%i] heights differ planned and read", differ);
+    zox_tst_check(seas > 0 && dry * 50 <= seas, "[%i] of [%i] open sea cells are dry", dry, seas);
+    zox_tst_check(plains && highs && high_height / float_max(highs, 1) > plains_height / float_max(plains, 1) + 3,
+        "high land isn't over the plains");
+    return 1;
+}
+
+static void zox_tst_land_heights_check(ecs* world) {
+    (void) world;
+}
+
 void zox_tsts_heights(ecs* world) {
     (void) world;
+    zox_tst_add("land_heights", zox_tst_land_heights_ready, zox_tst_land_heights_check, 30);
+    zox_tst_set_setup("land_heights", zox_tst_world_setup, 1);
     zox_tst_add("landfill_refine", zox_tst_landfill_refine_ready, zox_tst_landfill_refine_check, 30);
     zox_tst_set_setup("landfill_refine", zox_tst_world_setup, 1);
     zox_tst_add("landfill_priority", zox_tst_landfill_priority_ready, zox_tst_landfill_priority_check, 30);

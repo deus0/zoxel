@@ -34,9 +34,19 @@ static inline byte maps_dump_save(const char* name, const byte* pixels, int side
     return 1;
 }
 
+// the sea darker the deeper, then land from its shore up: sand, green, tan, brown, white
 static inline color maps_dump_height_color(int height, int sea, int max_height) {
-    const byte v = (byte) int_clamp(40 + height * 215 / int_max(max_height, 1), 0, 255);
-    return height < sea ? (color) { v / 4, v / 3, (byte) int_min(v + 60, 255), 255 } : (color) { v, v, v, 255 };
+    if (height < sea) {
+        const byte v = (byte) (40 + height * 100 / int_max(sea, 1));
+        return (color) { v / 4, v / 2, v + 60, 255 };
+    }
+    static const color ramp[] = { { 214, 196, 130, 255 }, { 84, 150, 62, 255 }, { 170, 160, 84, 255 }, { 128, 92, 62, 255 },
+        { 250, 250, 250, 255 } };
+    const float at = clampf((height - sea) / (float) int_max(max_height - sea, 1), 0, 1);
+    // the shore's sand is the first 2 blocks, most land is low: the ramp by the root
+    const float t = sqrtf(at) * 4;
+    const byte i = (byte) int_min((int) t, 3);
+    return color_mix(ramp[i + 1], ramp[i], t - i);
 }
 
 // a climate map's value, 0 to 255: cold blue to hot red, or dry sand to wet blue

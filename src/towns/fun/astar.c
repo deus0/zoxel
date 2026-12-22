@@ -53,7 +53,7 @@ static inline int2 path_middle(const PathGrid* g, int2 c) {
 
 // each cell's ground from the terrain, water's top over water (a road over it is a causeway) costing water_cost
 //  - sampled every every cells a side, the cells between sharing it (the terrain's height is its dearest part)
-static inline void path_grid_terrain(PathGrid* g, const TerrainHeights* th, int sea, byte water_cost, int every) {
+static inline void path_grid_terrain(PathGrid* g, TerrainHeights* th, int sea, byte water_cost, int every) {
     for (int y = 0; y < g->size.y; y += every)
     for (int x = 0; x < g->size.x; x += every) {
         const int2 m = path_middle(g, (int2) { x + every / 2, y + every / 2 });

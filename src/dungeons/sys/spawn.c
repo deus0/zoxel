@@ -7,7 +7,7 @@
 
 // the ground over a column for its stairs, dungeon_no_surface where it's wet
 typedef struct {
-    const TerrainHeights* heights;
+    TerrainHeights* heights;
     int sea;
     int2 low, high;
 } DungeonSurface;
@@ -75,9 +75,10 @@ void dungeons_spawn_system(iter* it) {
             if (has_heights && !dungeon_layout_stairs(&layout, dungeon_seed, dungeon_surface_at, &surface)) {
                 const int2 column = dungeon_shaft_column(&layout);
                 const int surface = terrain_height_at(&th, column);
-                if (surface >= terrain_water_level_at(&th, column, sea)) {
-                    dungeon_layout_shaft(&layout, surface);
+                if (surface < terrain_water_level_at(&th, column, sea)) {
+                    continue;   // under the sea, no way in
                 }
+                dungeon_layout_shaft(&layout, surface);
             }
             dungeon_layout_roles(&layout, dungeon_seed);
             const entity dungeon = spawn_dungeon(world, prefab_dungeon, e, dungeon_seed, position, size);

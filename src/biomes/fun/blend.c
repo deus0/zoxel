@@ -92,6 +92,7 @@ static inline float get_biome_height(int2 global_position, byte terrain_length, 
 
 // the terrain's height at a column, the biomes near it blended by their weights (blend 0: the nearest only)
 //  - frequencies: each biome's BiomeHeightFrequency
+//  - lift: blocks up or down its place adds to that (heights/fun/land.c)
 static inline int get_terrain_height(
     int2 global_position,
     byte terrain_length,
@@ -99,7 +100,8 @@ static inline int get_terrain_height(
     const float* frequencies,
     const BiomeClimates* climates,
     int max_height,
-    float blend)
+    float blend,
+    float lift)
 {
     float height = 0;
     if (climates->count == 1) {
@@ -133,6 +135,6 @@ static inline int get_terrain_height(
             height /= weights;
         }
     }
-    const int value = (int) floorf(height);
+    const int value = (int) floorf(height + lift);
     return value < 0 ? 0 : (value > max_height ? max_height : value);
 }

@@ -24,8 +24,9 @@ alone. Its prototype is on the `terrain-shapes` branch.
 	- [x] the entity, found by its position (ContinentLinks), on the stream queue just before the regions that need it
 	- [x] plates: a few seeded points a continent, land or sea, each with a drift
 	- [x] its maps from them, a cell a region: base height, coast, uplift (bsh/tools/continents.sh draws them)
-	- [ ] regions and tunks read those for the land's height: oceans, plains and high land (every seed's world changes)
-	- [ ] the maps tool draws continents
+	- [x] the land's height reads them: oceans, plains, high land (heights/fun/land.c, tst land_heights). Towns and roads keep off
+	  the open sea, a dungeon with no way in isn't made
+	- [x] the maps tool draws a whole continent (--regions 16), and pictures of its land (--view)
 2. [ ] climate on the continent, biomes read it: colder with height and away from the warm side, dry behind ranges
 3. [ ] rivers: basins on the continent, branches in the region, agreed where they cross a region's edge; road bridges
 4. [ ] ranges where plates close, ridges where they slide
@@ -41,6 +42,8 @@ alone. Its prototype is on the `terrain-shapes` branch.
 ## Generation, Biomes and Regions
 - Population: more info per tunk (who lives there, how many), a level per region (like Trove), regions harder the
   further from the origin (the world's scale to decide)
+- WetChunk (2026-12-23): a tag on a chunk that holds water, set as landfill writes it, kept right by edits and flow. Who asks
+  for water a block at a time looks only in those: bodies swimming, the underwater camera, water's meshes, later fish and boats
 - Meaningful names (later, 2026-12-23): towns, people and places named for what they are (a port, a founder, a race's
   language), over the names module's seeded ones
 - More natural mountains

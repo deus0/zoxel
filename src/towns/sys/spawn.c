@@ -64,7 +64,9 @@ void region_towns_system(iter* it) {
                     block_size->value, region_padding, min_size, max_size, town_padding, max_attempts, &town_position, &town_size)) {
                     break;
                 }
-                placed = !has_heights || terrain_rect_wet_share(&th, town_position, town_size, sea) <= town_wet_most;
+                // out at sea its middle says so, its columns not read
+                placed = !has_heights || (terrain_land(&th, town_position) >= terrain_land_open_sea &&
+                    terrain_rect_dry(&th, town_position, town_size, sea, town_wet_most));
                 if (!placed) {
                     zones.rects--;  // not this one, its place freed
                 }

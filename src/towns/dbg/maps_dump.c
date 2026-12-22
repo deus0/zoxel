@@ -14,6 +14,7 @@
 //        borders white
 //  - --maps-regions <n>: the regions far round it instead, no tunks: maps_regions.c
 //  - --maps-slice <x,z,x,z>: a line through the land from the side: maps_slice.c
+//  - --maps-view <x,z,yaw,above;..>: pictures of the land as a camera sees it: maps_view.c
 //  - --maps-full: every tunk at full detail; what the regions planned beside them, as tables and plan.bmp: maps_plan.c
 #define maps_dump_wait 600.0
 #define maps_dump_count 7
@@ -162,6 +163,9 @@ void maps_dump_system(iter* it) {
     if (maps_dump_stage == 2) {
         maps_dump_time = now;
         maps_dump_stage = 3;
+        if (maps_views[0]) {
+            return;     // its cameras stream
+        }
         if (maps_slice) {
             maps_slice_stream(world, terrain);
             return;
@@ -177,6 +181,12 @@ void maps_dump_system(iter* it) {
         }
         zox_log("[maps] seed [%li]: streaming 3 x 3 regions round [%.0f %.0f]%s", (long) maps_dump_seed,
             middle / scale, middle / scale, maps_dump_chunks ? " with chunks" : "");
+        return;
+    }
+    if (maps_views[0]) {
+        if (maps_view_step(world, terrain) || now - maps_dump_time > maps_dump_wait) {
+            engine_end();
+        }
         return;
     }
     // a look every 30 frames (a walk over ~9000 tunks)
@@ -230,6 +240,9 @@ void process_arguments_maps_dump(ecs* world, char* args[], int count) {
             }
             maps_dump = maps_dump_chunks = maps_slice = 1;
             disable_terrain_lods = 1;
+        } else if (strcmp(args[i], "--maps-view") == 0 && i + 1 < count) {
+            snprintf(maps_views, sizeof(maps_views), "%s", args[++i]);
+            maps_dump = maps_dump_chunks = 1;
         } else if (strcmp(args[i], "--maps-seed") == 0 && i + 1 < count) {
             maps_dump_seed = atol(args[++i]);
         } else if (strcmp(args[i], "--maps-out") == 0 && i + 1 < count) {

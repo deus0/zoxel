@@ -4,6 +4,7 @@
 #include "maps_legend.c"
 #include "maps_regions.c"
 #include "maps_slice.c"
+#include "maps_view.c"
 #include "maps_cost.c"
 #include "maps_dump.c"
 
@@ -34,7 +35,7 @@ void zox_systems_towns_debug(ecs* world) {
     );
     zox_set_enabled_id(zox_id(maps_dump_system), 0);
     static const char* launch_args[] = { "--maps", "--maps-chunks", "--maps-seed", "--maps-out", "--maps-full",
-        "--maps-regions", "--maps-slice" };
-    spawn_launch_args(world, zox_lookup(world, "towns"), launch_args, 7);
+        "--maps-regions", "--maps-slice", "--maps-view" };
+    spawn_launch_args(world, zox_lookup(world, "towns"), launch_args, 8);
     zox_on_add(process_launch_towns, [none] args.ArgInvoke);
 }

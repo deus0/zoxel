@@ -48,7 +48,7 @@ land is each one's own share, a sea with islands to nearly all land. (Sea all ro
 | `continent_plates_generate_event` | core `Generating` added to a `Continent` | adds its two work tags, counted (`generate_steps_begin`) |
 | `continent_plates_system` | `GeneratePlates` | spawns the plates from its seed |
 | `continent_land_system` | `GenerateLand` | each cell: the plates round it by how near they are, how fast each two close, then both maps. Worker threads, once a continent |
-| `height_map_system` (there now) | its tunks, once the continent is not `Generating` | a column's base height blended from the 4 cells round it, the biome's noise on top |
+| `height_map_system` | its tunks | a column's land blended from the 4 cells round it (`continent_land_read`), lifting or sinking its biome's noise. A continent still `Generating`, or not there, is planned from the seed: the same byte, so nothing waits |
 
 - `terrain_height_at` is the one place a height is read, so towns, roads, dungeons and the maps tool follow with no change.
 - The grid moves half a continent, so the world's middle is the middle of continent 0, not its corner in the sea, and its

@@ -21,13 +21,10 @@ void zox_tst_sea_level_setup() {
 
 // the nearest open water to the origin, from the terrain's heights: the spot and 4 blocks round it under the sea (so it
 //  fills a view), no town there; its position a block over the sea
-static inline byte zox_tst_sea_find(ecs* world, const TerrainHeights* th, int sea, float scale, float3* spot) {
-    for (int r = 0; r <= 600 && sea; r += 8)
-    for (int x = -r; x <= r; x += 8)
-    for (int z = -r; z <= r; z += 8) {
-        if (abs(x) != r && abs(z) != r) {
-            continue;
-        }
+static inline byte zox_tst_sea_find(ecs* world, TerrainHeights* th, int sea, float scale, float3* spot) {
+    for (int r = 0; r <= 8192 && sea; r += 32)    // the middle is inland (continents), its coast can be far
+    for (int x = -r; x <= r; x += 32)
+    for (int z = -r; z <= r; z += abs(x) == r ? 32 : r * 2) {
         byte open = 1;
         for (int k = 0; k < 5 && open; k++) {
             const int2 o = k == 0 ? int2_zero : (int2) { k == 1 ? 4 : k == 2 ? -4 : 0, k == 3 ? 4 : k == 4 ? -4 : 0 };
@@ -250,7 +247,7 @@ void zox_tst_sea_level_check(ecs* world) {
         free(a);
         free(b);
     }
-    zox_tst_check(zox_tst_sea_found, "no ground under the sea within 600 blocks: the sea is too low for this land");
+    zox_tst_check(zox_tst_sea_found, "no ground under the sea within 8192 blocks");
     zox_tst_check(zox_tst_sea_chunks > 10, "only [%i] generated chunks were found to check", zox_tst_sea_chunks);
     zox_tst_check(zox_tst_sea_columns > 0, "no water at the sea's level by ground under it");
     zox_log("[tst] [metric] sea_level [%i] air voxels under the sea in towns", zox_tst_sea_town_air);

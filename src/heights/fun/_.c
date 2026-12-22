@@ -1,11 +1,16 @@
 // The terrain's height anywhere (biomes/fun/blend.c), its realm's biomes set up once: the heights system fills
 //  tunks' height maps with it, towns ask it where a home stands (a home crossing tunks gets one height in all)
+#include "land.c"
+
 typedef struct {
+    ecs* world;
+    entity terrain;
     lint seed;
     byte terrain_length;
     int max_height;
     float frequencies[zox_biomes_max];
     BiomeClimates climates;
+    TerrainLand land;       // the last cells of its continent read, so it is written as heights are read
 } TerrainHeights;
 
 static inline byte terrain_heights_begin(ecs* world, entity terrain, TerrainHeights* th) {
@@ -17,6 +22,8 @@ static inline byte terrain_heights_begin(ecs* world, entity terrain, TerrainHeig
     if (!realm_biomes->length) {
         return 0;
     }
+    th->world = world;
+    th->terrain = terrain;
     th->seed = zox_getv(terrain, Seed);
     th->terrain_length = octree_size(zox_getv(terrain, NodeDepth));
     th->max_height = int_min(render_distance_y * (th->terrain_length - 1), 255);
@@ -27,16 +34,22 @@ static inline byte terrain_heights_begin(ecs* world, entity terrain, TerrainHeig
         th->frequencies[b] = zox_valid(biome) ? zox_getv(biome, BiomeHeightFrequency) : 0.01f;
     }
     th->climates = get_biome_climates(th->terrain_length, th->seed, biomes_count);
+    th->land.made = 0;
     return 1;
 }
 
+// how high a column's continent lies there, 0 to 255 (a LandMap's)
+static inline float terrain_land(TerrainHeights* th, int2 column) {
+    return terrain_land_at(th->world, th->terrain, th->seed, &th->land, region_dividor * th->terrain_length, column);
+}
+
 // the land's height before lakes are carved into it
-static inline int terrain_height_base(const TerrainHeights* th, int2 global_position) {
+static inline int terrain_height_base(TerrainHeights* th, int2 global_position) {
     if (zox_flatlands) {
         return th->max_height / 2;
     }
     return get_terrain_height(global_position, th->terrain_length, th->seed, th->frequencies, &th->climates,
-        th->max_height, zox_biome_blend);
+        th->max_height, zox_biome_blend, terrain_land_lift(terrain_land(th, global_position)));
 }
 
 // Lakes: a cell of zox_lake_cell blocks may hold one, a bowl carved into the land, filled with water up to a block
@@ -68,7 +81,7 @@ static inline int lake_floor_div(int a, int b) {
 }
 
 // the lake in a column's cell, 0 if none
-static inline byte terrain_lake_in_cell(const TerrainHeights* th, int2 global_position, TerrainLake* lake) {
+static inline byte terrain_lake_in_cell(TerrainHeights* th, int2 global_position, TerrainLake* lake) {
     if (zox_flatlands) {
         return 0;
     }
@@ -93,7 +106,7 @@ static inline int terrain_lake_dip(const TerrainLake* lake, int2 global_position
 }
 
 // a lake's water level: a block under its rim's lowest point (the land round it before carving)
-static inline int terrain_lake_level(const TerrainHeights* th, const TerrainLake* lake) {
+static inline int terrain_lake_level(TerrainHeights* th, const TerrainLake* lake) {
     int lowest = 255;
     for (byte i = 0; i < zox_lake_rim_samples; i++) {
         const float a = i * 2 * (float) M_PI / zox_lake_rim_samples;
@@ -104,7 +117,7 @@ static inline int terrain_lake_level(const TerrainHeights* th, const TerrainLake
     return lowest - 1;
 }
 
-static inline int terrain_height_at(const TerrainHeights* th, int2 global_position) {
+static inline int terrain_height_at(TerrainHeights* th, int2 global_position) {
     const int height = terrain_height_base(th, global_position);
     TerrainLake lake;
     if (!terrain_lake_in_cell(th, global_position, &lake)) {
@@ -115,7 +128,7 @@ static inline int terrain_height_at(const TerrainHeights* th, int2 global_positi
 }
 
 // the water level over a column: the sea's, or its lake's if higher and the column is in its bowl, 0 none
-static inline int terrain_water_level_at(const TerrainHeights* th, int2 global_position, int sea) {
+static inline int terrain_water_level_at(TerrainHeights* th, int2 global_position, int sea) {
     TerrainLake lake;
     if (!terrain_lake_in_cell(th, global_position, &lake) || !terrain_lake_dip(&lake, global_position)) {
         return sea;
@@ -125,7 +138,7 @@ static inline int terrain_water_level_at(const TerrainHeights* th, int2 global_p
 }
 
 // the lowest ground over a rect, sampled every step blocks and along its edges
-static inline int terrain_rect_ground_low(const TerrainHeights* th, int2 centre, byte2 size, byte step) {
+static inline int terrain_rect_ground_low(TerrainHeights* th, int2 centre, byte2 size, byte step) {
     const int2 low = { centre.x - size.x / 2, centre.y - size.y / 2 };
     int ground = INT_MAX;
     for (int x = 0; x <= size.x; x += step) {
@@ -137,16 +150,19 @@ static inline int terrain_rect_ground_low(const TerrainHeights* th, int2 centre,
     return ground;
 }
 
-// the share of a rect's columns (every 4th) under water, 0 to 1
-static inline float terrain_rect_wet_share(const TerrainHeights* th, int2 centre, byte2 size, int sea) {
+// is a rect dry: no more than a share of its columns (every 4th) under water. Stops at the column that makes it wet
+static inline byte terrain_rect_dry(TerrainHeights* th, int2 centre, byte2 size, int sea, float wet_most) {
     const int2 low = { centre.x - size.x / 2, centre.y - size.y / 2 };
-    int wet = 0, all = 0;
+    int wet = 0;
+    const int most = (int) (wet_most * (size.x / 4 + 1) * (size.y / 4 + 1));
     for (int x = 0; x <= size.x; x += 4) for (int y = 0; y <= size.y; y += 4) {
         const int2 column = { low.x + (x < size.x ? x : size.x - 1), low.y + (y < size.y ? y : size.y - 1) };
         wet += terrain_height_at(th, column) < terrain_water_level_at(th, column, sea);
-        all++;
+        if (wet > most) {
+            return 0;
+        }
     }
-    return all ? (float) wet / all : 0;
+    return 1;
 }
 
 // a region's lakes as placement zones (circles, regions/fun/zones.c), so mountains and towns keep out of them

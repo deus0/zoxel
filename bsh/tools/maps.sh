@@ -19,6 +19,8 @@
 #   --show <map>,<map>..: the maps it shows, biome,plan unless said
 #   --slice <x,z,x,z>: the land from the side along a line of blocks, at full detail with its chunks, into
 #     ${zox_maps_out:-tst/maps_slice}/slice.png: ground, water, caves, dungeons, roads, bridges, tunnels
+#   --view "<x,z,yaw,above>;..": pictures of the land from places on it, blocks and degrees (0 looks along +z, 90 +x), into
+#     ${zox_maps_out:-tst/maps_view}/view_<x>_<z>_<yaw>.png (1080p, little fog, far 8 or --far <n> last)
 # Read a dump again, no game run (bsh/tools/maps/):
 #   --stats [folder]: the land as numbers: biomes, heights, whether it repeats, towns, roads, what each generation step
 #     cost (also at a dump's end)
@@ -33,6 +35,7 @@ mode="--maps"
 regions=0
 seeds=""
 slice=""
+view=""
 show="biome,plan"
 args=()
 out="$(realpath -m "${zox_maps_out:-tst/maps}")"
@@ -45,6 +48,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --seed) seed="$2"; shift 2 ;;
         --slice) slice="$2"; mode="--maps-slice $2"; out="$(realpath -m "${zox_maps_out:-tst/maps_slice}")"; shift 2 ;;
+        --view) view="$2"; mode="--maps-view $2"; out="$(realpath -m "${zox_maps_out:-tst/maps_view}")"; shift 2 ;;
         --seeds) seeds="$2"; shift 2 ;;
         --show) show="$2"; shift 2 ;;
         --stats) exec "${tool}" stats "${2:-${out}}" ;;
@@ -87,6 +91,7 @@ if [[ -n "${seeds}" ]]; then
 fi
 far=68
 [[ ${regions} != "0" ]] && far=1
+[[ -n "${view}" ]] && far=8 && args=(--fog 0.008 --1080p "${args[@]}")
 if [[ -n "${slice}" ]]; then
     # stream points along it, 15 at most, chunks of 16 blocks: far enough each that they meet
     IFS=, read -r x z x2 z2 <<< "${slice}"
@@ -104,6 +109,12 @@ fi
 (cd "$(dirname "${bin}")" && nice -n 10 timeout 900 "./$(basename "${bin}")" ${mode} --maps-seed "${seed}" --maps-out "${out}" \
     --background --nosaves --far "${far}" "${args[@]}" 2>&1 | grep -E "\[maps\]|ERROR|WARN")
 [[ -n "${slice}" ]] && exec "${tool}" slice "${out}"
+if [[ -n "${view}" ]]; then
+    for bmp in "${out}"/view_*.bmp; do
+        [[ -f "${bmp}" ]] && magick "${bmp}" "${bmp%.bmp}.png" && rm "${bmp}" && echo "${bmp%.bmp}.png"
+    done
+    exit 0
+fi
 if command -v magick > /dev/null; then
     for bmp in "${out}"/*.bmp; do
         [[ -f "${bmp}" ]] && magick "${bmp}" "${bmp%.bmp}.png"

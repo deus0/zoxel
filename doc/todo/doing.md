@@ -20,8 +20,7 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | inputs, one action layer | [inputs.md](../plans/inputs.md) | steps 1 to 6.4 landed (2026-12-23), 7 and 10 need a yes for core changes |
 
 ## Workers
-- continents ([world.md](world.md) Land by its levels): their plates and maps are in, next the land reads
-  them. They join each other ([terrain_shapes.md](../plans/terrain_shapes.md))
+- continents ([world.md](world.md) Land by its levels): the land follows them, next their climate ([terrain_shapes.md](../plans/terrain_shapes.md))
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
   play, no gaps while a world loads), then step 5, noise, vibrato and breath as effects on a playing sound
 - roads and highways ([world.md](world.md) Towns): ways compared ([highways.md](../plans/highways.md)), waiting on whether they grow in a

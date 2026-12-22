@@ -5,7 +5,7 @@
 //  - the antithesis: the mouths' own open parts do break the ground, by the same count
 //  - run: bash bsh/tst.sh cave_mouths
 // the columns over a segment where the tunnel reaches the ground's top block
-static int zox_tst_cave_breaks(const TerrainHeights* th, const CaveSegment* s) {
+static int zox_tst_cave_breaks(TerrainHeights* th, const CaveSegment* s) {
     const float3 low = cave_segment_low(s), high = cave_segment_high(s);
     int breaks = 0;
     for (int x = floorf(low.x); x <= high.x; x++) for (int z = floorf(low.z); z <= high.z; z++) {
@@ -36,7 +36,7 @@ static void zox_tst_cave_mouths_check(ecs* world) {
                 const int2 column = { (int) floorf(from.x), (int) floorf(from.z) };
                 const int ground = terrain_height_at(&th, column);
                 closed += !zox_tst_cave_open(world, (int3) { column.x, ground, column.y }, zox_tst_cave_regions_count - 1);
-                wet += terrain_rect_wet_share(&th, column, byte2_single(cave_mouth_size), sea) > 0;
+                wet += !terrain_rect_dry(&th, column, byte2_single(cave_mouth_size), sea, 0);
             }
             for (int j = 0; j < s->length; j++) {
                 const float3 end = s->value[j].end;

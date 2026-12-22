@@ -32,7 +32,7 @@ static ZoxTstBiomeSteps zox_tst_biome_steps(float blend) {
         const int2 position = (int2) { x, 777 };
         const byte biome = get_biome_index(position, zox_tst_biome_length, zox_tst_biome_seed, &climates);
         const int height = get_terrain_height(position, zox_tst_biome_length, zox_tst_biome_seed,
-            zox_tst_biome_frequencies, &climates, 255, blend);
+            zox_tst_biome_frequencies, &climates, 255, blend, 0);
         if (last_height >= 0) {
             const int step = abs(height - last_height);
             if (biome != last_biome) {
@@ -75,7 +75,7 @@ void zox_tst_biome_heights_check(ecs* world) {
     const byte biome = get_biome_index(middle, zox_tst_biome_length, zox_tst_biome_seed, &climates);
     const int expected = (int) floorf(get_biome_height(middle, zox_tst_biome_length, zox_tst_biome_seed, zox_tst_biome_frequencies[biome]));
     const int unblended_height = get_terrain_height(middle, zox_tst_biome_length, zox_tst_biome_seed,
-        zox_tst_biome_frequencies, &climates, 255, 0);
+        zox_tst_biome_frequencies, &climates, 255, 0, 0);
     zox_tst_check(unblended_height == (expected < 0 ? 0 : (expected > 255 ? 255 : expected)),
         "unblended height [%i], its biome's height is [%i]", unblended_height, expected);
 }

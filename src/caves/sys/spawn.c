@@ -13,7 +13,7 @@ static inline byte cave_mouth_place(const CavePlan* plan, RegionZones* zones, ui
             size, size_end, byte2_zero, 100, &position, &placed)) {
             return 0;
         }
-        if (terrain_rect_wet_share(plan->heights, position, placed, plan->sea) == 0) {
+        if (terrain_rect_dry(plan->heights, position, placed, plan->sea, 0)) {
             *mouth = (float3) { position.x + 0.5f, terrain_height_at(plan->heights, position) + 1, position.y + 0.5f };
             return 1;
         }

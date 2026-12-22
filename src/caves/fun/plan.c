@@ -8,7 +8,7 @@
 //  - a worm walks to its end a step at a time, noise turning it, lifting it and setting its radius. It keeps cave_cover
 //    under the lowest ground over it, so never opens a sea's or a lake's floor, and over the world's bottom
 typedef struct {
-    const TerrainHeights* heights;
+    TerrainHeights* heights;
     uint seed;      // the terrain's: joints are its
     int sea;
     int bottom;     // the world's first block over its closed layer
