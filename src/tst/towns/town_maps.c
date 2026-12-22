@@ -347,16 +347,14 @@ void zox_tst_block_table_check(ecs* world) {
         return;
     }
     char* path = join_path(zox_get(realm, FolderPath)->value, "blocks.txt");
-    static char keys[block_table_max][block_table_key];
-    const int lines = block_table_read(path, keys);
+    char ids[block_table_max][block_id_max];
+    const int lines = block_table_read(path, ids);
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
     zox_log("[tst] [metric] block_table [%i] lines, [%i] blocks, [%s]", lines, blocks->length, path);
     zox_tst_check(lines == blocks->length, "[%s] has [%i] lines for [%i] blocks", path, lines, blocks->length);
     int wrong = 0;
     for (int i = 0; i < lines && i < blocks->length; i++) {
-        char key[block_table_key];
-        block_table_key_of(world, blocks->value[i], key);
-        wrong += strcmp(key, keys[i]) != 0;
+        wrong += strcmp(zox_get_name(blocks->value[i]), ids[i]) != 0;
     }
     zox_tst_check(!wrong, "[%i] lines don't match their block", wrong);
     free(path);
