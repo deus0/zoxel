@@ -2,6 +2,7 @@
 //  - a bone keeps its index over a rebuild (the old skeleton mesh draws until the new one swaps in, its weights are by
 //      index): every bone still there is at its index from before
 //  - the drawn skeleton mesh never changes under it (rebuilt in place, or reweighted for new voxels)
+//  - the drawn mesh is the skeleton's ActiveMesh: unlinked, the next voxel change deleted it before its replacement
 //  - the held item stays held, the camera keeps its look on the head, no bone jumps (from the character)
 //  - no bone turns sharply (from the character): the raised arm holding the cookie keeps its ik, it dropped to its
 //      swing and eased back up as its new bone's weight started at 0 (bones/ik/fun/carry.c)
@@ -17,6 +18,7 @@ entity zox_tst_rebuild_slots[64];      // each index's slot the frame before
 int zox_tst_rebuild_slots_length = 0;
 int zox_tst_rebuild_moved = 0;         // frames a bone still there moved index
 int zox_tst_rebuild_undrawn = 0;       // frames the skeleton had no mesh to draw
+int zox_tst_rebuild_unlinked = 0;      // frames the drawn mesh wasn't the skeleton's ActiveMesh
 int zox_tst_rebuild_item_gone = 0;     // frames the held item was missing
 int zox_tst_rebuild_jumps = 0;         // frames a bone's transform jumped
 int zox_tst_rebuild_turns = 0;         // frames a bone turned sharply
@@ -225,6 +227,7 @@ byte zox_tst_rebuild_ready(ecs* world) {
     zox_log("[tst]   frame [%i] body [%i] bones [%i/%i] jump [%.3f] held [%i] look [%i] drawn [%i]%s", zox_tst_rebuild_frame,
         zox_getv(character, BodyDirty), distinct, bones->length, max_jump, held, look, drawn, meshes);
     zox_tst_rebuild_undrawn += !drawn;
+    zox_tst_rebuild_unlinked += drawn && zox_get_link(world, skeleton, ActiveMesh) != zox_tst_rebuild_drawn_mesh;
     zox_tst_rebuild_item_gone += !held;
     zox_tst_rebuild_jumps += max_jump > 0.5f;
     zox_tst_rebuild_turns += max_turn > 8;
@@ -259,6 +262,7 @@ void zox_tst_rebuild_check(ecs* world) {
     zox_tst_check(!zox_tst_rebuild_moved, "a bone moved index on [%i] frames", zox_tst_rebuild_moved);
     zox_tst_check(!zox_tst_rebuild_unready, "a drawn skeleton mesh changed under it on [%i] frames", zox_tst_rebuild_unready);
     zox_tst_check(!zox_tst_rebuild_undrawn, "the skeleton had no mesh to draw for [%i] frames", zox_tst_rebuild_undrawn);
+    zox_tst_check(!zox_tst_rebuild_unlinked, "the drawn mesh wasn't the ActiveMesh on [%i] frames", zox_tst_rebuild_unlinked);
     zox_tst_check(!zox_tst_rebuild_item_gone, "the held item was gone for [%i] frames", zox_tst_rebuild_item_gone);
     zox_tst_check(!zox_tst_rebuild_look_lost, "the camera lost its look (or the head) for [%i] frames", zox_tst_rebuild_look_lost);
     zox_tst_check(!zox_tst_rebuild_jumps, "a bone's transform jumped on [%i] frames", zox_tst_rebuild_jumps);
