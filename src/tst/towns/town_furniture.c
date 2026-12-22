@@ -92,7 +92,7 @@ void zox_tst_town_furniture_check(ecs* world) {
         for (int i = 0; i < it2.count; i++) {
             const entity tunk = it2.entities[i];
             RegionTunk rt;
-            if (!zox_has(tunk, TownMap) || !zox_has(tunk, TunkPosition) || zox_getv(tunk, GenerateTunk) ||
+            if (!zox_has(tunk, TownMap) || !zox_has(tunk, TunkPosition) || zox_has(tunk, Generating) ||
                 !region_tunk_begin(world, tunk, zox_getv(tunk, TunkLod), zox_getv(tunk, TunkPosition), &rt) ||
                 rt.depth_difference != 1 || rt.region != region) {
                 continue;
@@ -206,7 +206,7 @@ void zox_tst_highways_check(ecs* world) {
         for (int i = 0; i < it2.count; i++) {
             const entity tunk = it2.entities[i];
             RegionTunk rt;
-            if (!zox_has(tunk, TownMap) || !zox_has(tunk, TunkPosition) || zox_getv(tunk, GenerateTunk) ||
+            if (!zox_has(tunk, TownMap) || !zox_has(tunk, TunkPosition) || zox_has(tunk, Generating) ||
                 !region_tunk_begin(world, tunk, zox_getv(tunk, TunkLod), zox_getv(tunk, TunkPosition), &rt) ||
                 rt.depth_difference != 1 || zox_get(tunk, TownMap)->length != rt.length * rt.length) {
                 continue;
