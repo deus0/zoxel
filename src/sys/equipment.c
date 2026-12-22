@@ -72,7 +72,7 @@ static inline void realm_gear_colors(lint realm_seed, lint seed, color* cloth, c
 }
 
 // cubey gear, from blueprints at the chest's depth (body_parts.c), so its voxels line up with the body's
-static inline entity spawn_realm_gear(ecs* world, entity realm, lint seed, const char* name, byte slot_type, entity blueprint) {
+static inline entity2 spawn_realm_gear(ecs* world, entity realm, lint seed, const char* name, byte slot_type, entity blueprint) {
     return spawn_realm_item_equip_blueprint(world, realm, seed, body_parts_depth(), name, slot_type, blueprint);
 }
 
@@ -103,14 +103,14 @@ entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint s
         blueprints[b] = spawn_blueprint_shirt(world, chest_nsize, shoulder_size, shoulder_y, nodegraph_max_depth,
             cloth, trim, margin, reach, arm_x > 0 ? arm_x : 0, bicep_size.x, drop, ripped, &zoxel_body_builds[b], 1);
     }
-    const entity shirt = spawn_realm_gear(world, realm, seed, name, zox_slot_shirt, blueprints[0]);
-    gear_builds_spawn(world, shirt, realm, blueprints, body_parts_depth(), seed, zoxel_body_builds,
+    const entity2 shirt = spawn_realm_gear(world, realm, seed, name, zox_slot_shirt, blueprints[0]);
+    gear_builds_spawn(world, shirt.y, realm, blueprints, body_parts_depth(), seed, zoxel_body_builds,
         zoxel_body_builds_count);
-    zox_add(shirt, Shirt);
+    zox_add(shirt.x, Shirt);
     if (ripped) {
-        zox_add(shirt, RippedCloth);
+        zox_add(shirt.x, RippedCloth);
     }
-    return shirt;
+    return shirt.x;
 }
 
 entity spawn_realm_shirt(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve) {
@@ -130,7 +130,7 @@ entity spawn_realm_shorts(ecs* world, entity realm, const char* name, lint seed_
     realm_gear_colors(zox_getv(realm, Seed), seed, &cloth, &trim);
     const entity blueprint = spawn_blueprint_shorts(world, hips_size, thigh_size, legs_x, nodegraph_max_depth,
         cloth, trim, margin, zox_shorts_leg);
-    const entity shorts = spawn_realm_gear(world, realm, seed, name, zox_slot_shorts, blueprint);
+    const entity shorts = spawn_realm_gear(world, realm, seed, name, zox_slot_shorts, blueprint).x;
     zox_add(shorts, Shorts);
     return shorts;
 }
@@ -143,7 +143,7 @@ entity spawn_realm_shoes(ecs* world, entity realm, const char* name, lint seed_s
     color cloth, trim;
     realm_gear_colors(zox_getv(realm, Seed), seed, &cloth, &trim);
     const entity blueprint = spawn_blueprint_shoe(world, realm, foot_size, nodegraph_max_depth, cloth, trim, margin, height);
-    const entity shoes = spawn_realm_gear(world, realm, seed, name, zox_slot_shoes, blueprint);
+    const entity shoes = spawn_realm_gear(world, realm, seed, name, zox_slot_shoes, blueprint).x;
     zox_add(shoes, Shoes);
     return shoes;
 }
@@ -160,7 +160,7 @@ static inline entity spawn_realm_plate(ecs* world, entity realm, lint seed, enti
     char name[64];
     ore_thing_name(world, ore, piece, name, sizeof(name));
     const entity blueprint = spawn_blueprint_plate(world, size, bevel, rims, nodegraph_max_depth, colour, trim);
-    const entity e = spawn_realm_gear(world, realm, seed, name, slot_type, blueprint);
+    const entity e = spawn_realm_gear(world, realm, seed, name, slot_type, blueprint).x;
     zox_add(e, Plate);
     char key[48];
     ore_thing_key(world, ore, piece, key, sizeof(key));
@@ -192,7 +192,7 @@ void spawn_realm_plate_set(ecs* world, entity realm, entity ore, lint seed) {
     ore_thing_name(world, ore, "helm", helm_name, sizeof(helm_name));
     const entity helm = spawn_realm_gear(world, realm, seed, helm_name, zox_slot_hat, spawn_blueprint_plate_open(world,
         (byte3) { head.x + m, helm_down + 2, head.z + m }, 2, 1, nodegraph_max_depth, colour, trim,
-        (byte2) { head.x - 4, helm_down - 3 }));
+        (byte2) { head.x - 4, helm_down - 3 })).x;
     zox_setv(helm, ItemOffset, ((int3) { 0, body_to_gear_blueprint(zoxel_hat_offset()) - helm_down, 0 }));
     zox_add(helm, Plate);
     char helm_key[48];
