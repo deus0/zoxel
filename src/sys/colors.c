@@ -126,6 +126,13 @@ void spawn_zoxel_style_picks(ecs* world) {
     spawn_style_pick(world, zox_id(Element), outline, base, mid, muted, 200);
     spawn_style_pick(world, zox_id(IconOverlay), fill, triadic, mid, vivid, 144);
     spawn_style_pick(world, zox_id(IconOverlay), outline, neutral, dark, muted, 144);
+    // the game log's kinds: their text
+    const struct { entity kind, harmony; } logs[] = { { zox_id(GameLogCombat), complement }, { zox_id(GameLogItem), triadic },
+        { zox_id(GameLogLevel), analogous }, { zox_id(GameLogQuest), base } };
+    for (byte i = 0; i < 4; i++) {
+        spawn_style_pick(world, logs[i].kind, font, logs[i].harmony, light, vivid, 230);
+        spawn_style_pick(world, logs[i].kind, font_outline, neutral, dark, muted, 222);
+    }
 }
 
 // the game's own theme (its menus, before a realm), a realm's replacing it as it's made
