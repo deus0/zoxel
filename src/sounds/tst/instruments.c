@@ -160,6 +160,9 @@ void zox_tst_compare_notes(ecs* world, entity holder, const zox_tst_played_notes
     float* copied = malloc(MAX_SOUND_DATA * sizeof(float));
     int compared = 0;
     for (byte type = instrument_none + 1; type < instrument_end; type++) {
+        if (!instrument_has_base(type)) {
+            continue;       // each of its notes is made its own way
+        }
         const char* name = instruments[type].name;
         const entity base = instrument_base_entity(world, find_instrument(world, holder, type));
         zox_tst_check(base, "[%s] has no base sound", name);
