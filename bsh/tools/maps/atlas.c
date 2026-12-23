@@ -1,7 +1,8 @@
 // One picture with everything on it, to look at: a --regions dump's land coloured by its climate and lit from the north
-//  west, its seas by their depth, mountains, roads, and towns by their size
+//  west, its seas by their depth, mountains, roads, dungeons (skulls), and towns by their size
 //  - heights are the legend's values, climates read back from how far each colour is between its map's two ends
 #define atlas_frame 60
+#define atlas_dungeon 116       // blocks across, a dungeon that gets its skull
 #define atlas_peak 26           // blocks high where rock starts to show
 
 typedef struct { float r, g, b; } Paint;
@@ -126,7 +127,23 @@ static void atlas_roads(Atlas* a, const char* folder, int low, float scale) {
     }
 }
 
-// mountains, then towns the least first: a city's homes round it, a town's mark, a village's dot
+// a dungeon: a skull, dark round its edge
+static void atlas_skull(Atlas* a, float x, float y, float size) {
+    const Paint bone = { 246, 240, 224 };
+    for (int pass = 0; pass < 2; pass++) {
+        const float edge = pass ? 0 : 1.3f;
+        const Paint p = pass ? bone : atlas_ink;
+        atlas_disc(a, x, y - size * 0.15f, size * 0.62f + edge, p, 1);
+        atlas_line(a, x - size * 0.2f, y + size * 0.55f, x + size * 0.2f, y + size * 0.55f, size * 0.42f + edge * 2, p, 1);
+    }
+    for (int side = -1; side < 2; side += 2) {
+        atlas_disc(a, x + side * size * 0.26f, y - size * 0.08f, size * 0.15f, atlas_ink, 1);
+        atlas_line(a, x + side * size * 0.12f, y + size * 0.5f, x + side * size * 0.12f, y + size * 0.72f, 0.6f, atlas_ink, 0.7f);
+    }
+    atlas_disc(a, x, y + size * 0.2f, size * 0.03f, atlas_ink, 0.9f);
+}
+
+// mountains, dungeons, then towns the least first: a city's homes round it, a town's mark, a village's dot
 static void atlas_places(Atlas* a, const char* folder, int low, float scale, const float* warm) {
     for (int pass = 0; pass < 4; pass++) {
         FILE* file = open_table(folder, "zones");
@@ -139,6 +156,8 @@ static void atlas_places(Atlas* a, const char* folder, int low, float scale, con
             if (px < 0 || py < 0 || px >= a->size.x || py >= a->size.y) continue;
             if (!pass && !strcmp(kind, "mountain")) {
                 atlas_mountain(a, px, py, 10 + size / 5.0f, 1 - warm[(size_t) py * a->size.x + (int) px]);
+            } else if (!pass && !strcmp(kind, "dungeon") && size >= atlas_dungeon) {
+                atlas_skull(a, px, py, 7);
             } else if (pass == rank && !strcmp(kind, "town")) {
                 static const float radii[] = { 2.2f, 3.6f, 6.5f };
                 static const Paint marks[] = { { 250, 244, 226 }, { 240, 176, 72 }, { 204, 52, 44 } };

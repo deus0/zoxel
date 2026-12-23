@@ -86,7 +86,8 @@ static void maps_regions_row(MapsPlan* p, entity region, int2 at, FILE* table) {
             }
         }
     }
-    fprintf(table, "%i\t%i\t%i\t%i\t%i\t%i\t%i\n", at.x, at.y, zox_getv(region, SimulationLod), towns, mountains, caves, others);
+    fprintf(table, "%i\t%i\t%i\t%i\t%i\t%i\t%i\t%i\t%i\n", at.x, at.y, zox_getv(region, SimulationLod), towns, mountains, caves, others,
+        zox_has(region, RegionSettled) ? zox_getv(region, RegionSettled) : 0, zox_has(region, RegionDanger) ? zox_getv(region, RegionDanger) : 0);
 }
 
 void maps_regions_write(ecs* world, entity terrain) {
@@ -104,7 +105,7 @@ void maps_regions_write(ecs* world, entity terrain) {
         .top = render_distance_y * octree_size(zox_getv(terrain, NodeDepth)) - 1 };
     zox_mkdirs(maps_dump_out);
     maps_legend_write(world, terrain, p.scale, p.low.x, p.top);
-    FILE* table = maps_plan_table("regions", "region_x\tregion_z\tlod\ttowns\tmountains\tcaves\tothers");
+    FILE* table = maps_plan_table("regions", "region_x\tregion_z\tlod\ttowns\tmountains\tcaves\tothers\tsettled\tdanger");
     FILE* zones = maps_plan_table("zones", maps_plan_zones_columns);
     FILE* caves = maps_plan_table("caves", maps_plan_caves_columns);
     FILE* nodes = maps_plan_table("nodes", maps_plan_nodes_columns);
