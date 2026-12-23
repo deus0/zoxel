@@ -152,13 +152,7 @@ void virtual_joystick_system(iter* it) {
             if (button_type == zox_device_stick_right && !touch_look_joystick) {
                 continue;
             }
-            spawn_virtual_joystick(
-                world,
-                canvas,
-                position->value,
-                e,
-                joystick,
-                button_type);
+            zox_add(e, SpawnVirtualJoystick);
             zox_setv(e, DeviceButtonType, button_type);
             // zox_log("Spawning Virtual Joystick [%i]", button_type);
         }
