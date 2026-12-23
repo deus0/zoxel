@@ -46,6 +46,7 @@ zox_tag(ColorVivid);
 #include "tst/oklch.c"
 #include "tst/themes.c"
 #include "tst/hsv.c"
+#include "tst/merge.c"
 #endif
 
 void spawn_prefabs_colors(ecs* world) {
@@ -92,5 +93,6 @@ void import_colorz(ecs* world) {
     spawn_prefabs_colors(world);
 #ifdef zox_tests
     zox_tsts_colors(world);
+    zox_tsts_colors_merge(world);
 #endif
 }
