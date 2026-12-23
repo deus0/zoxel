@@ -157,9 +157,9 @@ void zox_tsts_zoxel(ecs* world) {
     // these play the whole game, 10 to 40 seconds each, to check what the engine does: kept as game tests, out of every run
     //  and CI (2026-12-23), till each is a small test in its module and goes from here (doc/todo/refactors.md)
     static const char* play_tests[] = {
-        "arm_reach", "arms_in_step", "bed_respawn", "bed_wake_pad", "block_table", "bone_rebuild", "castbar",
+        "bed_respawn", "bed_wake_pad", "block_table", "bone_rebuild", "castbar",
         "chest_open", "chicken_head_views", "coop_billboards", "coop_respawn", "coop_saves", "drink_swing",
-        "eat_swing", "far_respawn", "glow_relight", "guard_pitch", "guard_steady", "head_camera", "held_block",
+        "eat_swing", "far_respawn", "glow_relight", "guard_pitch", "head_camera", "held_block",
         "held_item", "held_sword", "held_view", "id_window", "load_lids", "mirror_hat", "pause_menu",
         "player_respawn", "sign_use", "skeleton_render", "statbars_hide", "town_enter", "town_homes", "town_maps",
         "town_maps_empty", "ui3_occlusion", "ui3_overlap",
