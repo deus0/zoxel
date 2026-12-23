@@ -44,6 +44,7 @@ void import_editor(ecs* world) {
     spawn_prefabs_editor(world);
     spawn_editor_icons(world);
     zox_events_editor(world);
+    spawn_music_view(world);
 #ifdef zox_tests
     zox_tsts_editor();
 #endif

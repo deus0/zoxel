@@ -2,3 +2,4 @@
 #include "files.c"
 #include "inspector.c"
 #include "label.c"
+#include "music_view.c"

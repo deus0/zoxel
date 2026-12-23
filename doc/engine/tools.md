@@ -477,6 +477,17 @@ A realm's first three smashable blocks (`BlockSmash`) on a floor over its player
 cracks, the break, falling, lying, as `<seed>_<picture>.png`. Use it after a change to how blocks smash
 ([vodes.md](../modules/vodes.md#smashable-blocks)). About a minute, the game's `--smash-view`, drawn in software.
 
+## view_music: a realm's songs in the music editor
+
+```bash
+bash bsh/tool.sh view_music 7 --out out/music    # tst/music and seed 1 unless told
+```
+
+The [music editor](../editor/music.md) on a realm's overworld song at its start, then part way through playing, then on its
+towns' zoomed out beside the inspector: `<seed>_1_start.png`, `_2_playing`, `_3_town`. It prints both songs: style, tempo,
+mode, notes, length and instruments. Use it after a change to the editor or to the [styles](../modules/audio.md#styles).
+About a minute, the game's `--view-music`, drawn in software.
+
 ## poly_terrain: a poly terrain's heights as an image
 
 ```bash
