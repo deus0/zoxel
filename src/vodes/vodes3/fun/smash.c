@@ -10,6 +10,7 @@
 #define smash_piece_away 1.3f       // metres a second away from the hit
 #define smash_piece_up 1.1f
 #define smash_piece_spin 5.0f       // radians a second at most, about each axis
+#define smash_chip_spin 9.0f
 
 // a block vox's turn (none set: it isn't turned)
 static inline float4 vode_rotation(ecs* world, entity vode) {
@@ -123,11 +124,13 @@ void smash_health_changed(ecs* world, entity vode, entity stat, float value, flo
     }
 }
 
-// a block vox's model as it's drawn: its middle, its turn, its size in the world
+// a block vox's model as it's drawn: its middle, its turn, its size in the world, the light on it
 typedef struct {
     float3 center;
     float4 rotation;
     float size;
+    float brightness;
+    float block_brightness;
 } SmashPose;
 
 // a spot in its model (voxels, length a side) in the world
@@ -136,7 +139,7 @@ static inline float3 smash_pose_at(const SmashPose* pose, float3 at, int length)
     return float3_add(pose->center, float4_rotate_float3(pose->rotation, local));
 }
 
-// the voxels a block loses past a frame up to another fly off, in their colours, from where they were
+// the voxels a block loses past a frame up to another fly off, cubes of their size, turn and colour from where they were
 void spawn_smash_chips(ecs* world, entity model, const VoxCracks* cracks, byte from, byte to, const SmashPose* pose,
     uint seed)
 {
@@ -166,11 +169,16 @@ void spawn_smash_chips(ecs* world, entity model, const VoxCracks* cracks, byte f
         const float3 position = smash_pose_at(pose, (float3) { at.x + 0.5f, at.y + 0.5f, at.z + 0.5f }, length);
         const float3 out = float3_scale(float3_sub(position, pose->center), 2.2f / pose->size);
         const uint s = seed + i * 4;
-        const entity e = spawn_particle3(world, position, float3_zero, (color) { c.r, c.g, c.b, 255 });
+        const entity e = spawn_particle3_from(world, prefab_particle3_cube, position, float3_zero, (color) { c.r, c.g, c.b, 255 });
         zox_setv(e, Velocity3D, ((float3) { out.x + seed_rangef(s, -0.4f, 0.4f), out.y * 0.5f + seed_rangef(s + 1, 0.4f, 1.5f),
             out.z + seed_rangef(s + 2, -0.4f, 0.4f) }));
         zox_setv(e, Gravity3D, float3_scale(zox_default_gravity, 0.6f));
-        zox_setv(e, Scale1, pose->size / length / vox_model_scale * seed_rangef(s + 3, 1, 1.8f));
+        zox_setv(e, Rotation3D, pose->rotation);
+        zox_setv(e, Omega3D, ((float3) { seed_rangef(s + 5, -smash_chip_spin, smash_chip_spin),
+            seed_rangef(s + 6, -smash_chip_spin, smash_chip_spin), seed_rangef(s + 7, -smash_chip_spin, smash_chip_spin) }));
+        zox_setv(e, Scale1, pose->size / length / vox_model_scale);
+        zox_setv(e, Brightness, pose->brightness);
+        zox_setv(e, BlockBrightness, pose->block_brightness);
         zox_setv(e, DestroyInTime, seed_rangef(s + 4, 0.5f, 0.9f));
     }
 }
@@ -223,7 +231,8 @@ int smash_break(ecs* world, entity vode) {
     if (!zox_valid(terrain) || !smash_model_ready(world, model)) {
         return 0;
     }
-    const SmashPose pose = { zox_getv(vode, Position3D), vode_rotation(world, vode), zox_getv(terrain, BlockScale) };
+    const SmashPose pose = { zox_getv(vode, Position3D), vode_rotation(world, vode), zox_getv(terrain, BlockScale),
+        zox_getv(vode, Brightness), zox_getv(vode, BlockBrightness) };
     spawn_break_sound_at(world, block, pose.center);
     // where it was hit last, else its top (its room's break)
     const float3 top = { pose.center.x, pose.center.y + pose.size * 0.5f, pose.center.z };

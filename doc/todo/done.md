@@ -10,6 +10,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-23 [textures] a block texture's outline is a node of its own (border: any colour and width), the Outlines setting turns it on and off in play, a game sets its default (tst texture_border)
 - 2026-12-23 [games] zwarm, a topdown 2D game: its land by height (water, sand, grass, soil, stone), its hero walks it (tst zwarm_boot); the games listed in design/games.md
 - 2026-12-23 [games] each game picks the ui it plays with (player_ui_zoxel), a 2D player reaches playing so it can pause; a 2D sprite's clear pixels hide nothing
+- 2026-12-23 [particles] particles can be meshes in 3D and 2D, a cube, a quad or any mesh, one instanced draw each, and a smashed block's chips are cubes of its voxels' size, place, turn and light (tst particle_mesh smash_chips)
 - 2026-12-23 [apps] zixel, zeland and zedit have their own icons (window, windows program, android launcher), and zoxel's windows program has its (bsh/android/icons.sh)
 - 2026-12-23 [ci] zixel, zeland and zedit are built on github for linux, windows and android, a nightly release each (bsh/devops/nightly.sh); the engine's tests and zoxel's own run apart, 37 tests that play the whole game left out of CI
 - 2026-12-23 [ci] the full test program is built once and its 8 shards download it (build.yml test_build)

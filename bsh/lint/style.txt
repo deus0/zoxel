@@ -315,8 +315,7 @@ globals src/npcs/dbg/skeleton.c 1
 globals src/npcs/sys/items.c 2
 globals src/npcs/sys/spawn.c 3
 globals src/particles/particles3/dat/settings.c 1
-globals src/particles/particles3/sha/particle.c 5
-globals src/particles/particles3/sys/render.c 1
+globals src/particles/sha/particle.c 2
 globals src/parts/ins/menu.c 1
 globals src/parts/sys/character.c 1
 globals src/parts/sys/combine.c 1

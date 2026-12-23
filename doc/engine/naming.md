@@ -39,7 +39,7 @@ zox_shaders_rendering2();
 zox_shaders_rendering3();
 zox_shaders_lines2();
 zox_shaders_lines3();
-zox_shaders_particles3();
+zox_shaders_particles();
 zox_shaders_sky();
 zox_shaders_weather();
 ```

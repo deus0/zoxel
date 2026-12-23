@@ -119,7 +119,8 @@ How it plays: [blocks.md](../design/blocks.md).
 - Hit: the vode stays, and gets its health and regen, where it was hit (`SmashHit`) and its gaps (`prefab_smash_gaps`):
   a vox of its model with a frame's voxels gone, remeshed as a crack vox's, shown in its place once meshed
   (`smash_show_system`). `VoxCracks` keeps the frame each voxel goes on, its health picks the frame.
-- Chips: the voxels a frame takes fly off as particles in their colours (`smash_chips_system`), none on the way back.
+- Chips: the voxels a frame takes fly off as cubes (`smash_chips_system`), each from
+  where its voxel was, its size, turn, colour and light ([particles.md](particles.md)). None on the way back.
 - Healed: the frames go back, the last voxels gone the first put back. Whole, the vode shows and its gaps go.
 - Broken: its voxel goes to air, by a hit here or a room's. `remove_vodes` tags its vode `SmashBreak` and
   `smash_break_system` makes the pieces (`prefab_smash_piece`): the voxels left, each a vox with a body, from where it

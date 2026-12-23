@@ -67,6 +67,7 @@ zox_tag(ShaderLink);
 zox_tag(ShaderVertexLink);
 zox_tag(ShaderFragmentLink); // links to a shader entity
 zox_tag(InstanceLink);     // links an instance renderer to the lod mesh it draws
+zox_tag(MeshLink);         // the mesh something is drawn as (a particle): one mesh's share tables, an instanced draw a table
 zox_tag(RendererLink);     // links to a child renderer, i.e. a characters instance renderer
 // Models
 zox_tag(ModelLink);          // links to a model, or a model group
@@ -176,6 +177,8 @@ void zox_components_rendering(ecs *world) {
     // Links
     zoxd_nf_link(MaterialLink);
     zoxd_nf_link(InstanceLink);
+    zoxd_tag(MeshLink);
+    zox_add_id(zox_id(MeshLink), EcsExclusive);     // one mesh each; it fragments, unlike a zoxd_nf_link
     zoxd_nf_link(RendererLink);
     zoxd_nf_link(ShaderLink);
     zoxd_nf_link(ShaderVertexLink);

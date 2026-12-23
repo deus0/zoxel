@@ -34,9 +34,10 @@ void particle3_stream_system(iter* it) {
         const entity parent = zox_get_parent(world, e);
         const color particle_color = zox_valid(parent) && zox_has(parent, Color) ? zox_getv(parent, Color) : c->value;
         const float3 s = bounds->value;
+        const entity prefab = get_particle3_prefab(world, e);
         for (int j = 0; j < count; j++) {
             const float3 p = float3_add(position->value, (float3) { randf_range(-s.x, s.x), randf_range(-s.y, s.y), randf_range(-s.z, s.z) });
-            const entity particle = spawn_particle3(world, p, float3_zero, particle_color);
+            const entity particle = spawn_particle3_from(world, prefab, p, float3_zero, particle_color);
             zox_setv(particle, Velocity3D, ((float3) { randf_range(-0.2f, 0.2f), 0, randf_range(-0.2f, 0.2f) }));
             zox_setv(particle, Gravity3D, gravity->value);
             zox_setv(particle, DestroyInTime, life->value * randf_range(0.7f, 1.0f));

@@ -66,7 +66,8 @@ void smash_chips_system(iter* it) {
             continue;
         }
         if (shown->value > chips->value) {
-            const SmashPose pose = { position->value, rotation->value, scale->value * octree_size(depth->value) };
+            const SmashPose pose = { position->value, rotation->value, scale->value * octree_size(depth->value),
+                zox_getv(e, Brightness), zox_getv(e, BlockBrightness) };
             spawn_smash_chips(world, model, cracks, chips->value, shown->value, &pose, (uint) e + shown->value);
         }
         chips->value = shown->value;

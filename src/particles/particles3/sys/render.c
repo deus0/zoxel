@@ -2,93 +2,37 @@
 
 // TODO: Make particle type for lines, this looks coolaf
 
+// 3D particles, a table one instanced draw: points, or their mesh's
 void particle3d_render_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
-    const MaterialParticle3D* particle3D = zox_valid(material_particle3D) ? zox_get(material_particle3D, MaterialParticle3D) : NULL;
-    if (!particle3D) {
-        zox_sys_on_end();
-        return;
-    }
-    zox_gpu_enable_points();
-    zox_gpu_enable_blend();
-    zox_gpu_material(zox_getv(material_particle3D, MaterialGPULink));
-    zox_gpu_float4x4(particle3D->camera_matrix, render_camera_matrix);
-    // a vox model's voxel in the world (vox_model_scale): its pixels at depth 1, the shader divides by the depth
-    const float fov = (render_camera_fov ? render_camera_fov : 90) * (float) M_PI / 180.0f;
-    zox_gpu_float(particle3D->thickness, vox_model_scale * render_viewport_height / (2 * tanf(fov / 2)));
     zox_sys_begin();
     zox_sys_in(Position3D);
     zox_sys_in(Color);
     zox_sys_in(Alpha);
     zox_sys_in(Scale1);
     zox_sys_in(Brightness);
-    // each one's colour see through a little, and its fade (Alpha, fadeout_system)
-    static Color colors[zox_max_particles3D];
-    const int count = it->count < zox_max_particles3D ? it->count : zox_max_particles3D;
-    for (int i = 0; i < count; i++) {
-        colors[i] = Color_[i];
-        colors[i].value.a = (byte) (colors[i].value.a * particle3_opacity * Alpha_[i].value);
-    }
-#if !defined(zox_disable_particles_gpu_instancing) && !defined(zox_disable_instancing)
-    // position
-    zox_gpu_bind_buffer_array(particle3D_instanced_position_buffer);
-    zox_gpu_set_attribute_float3(particle3D->position, (void*) 0);
-    zox_gpu_set_sub_buffer_float3(count, Position3D_);    // the capped count, as every attribute's
-    zox_gpu_enable_attribute(particle3D->position);
-    zox_gpu_attribute_divisor(particle3D->position, 1);
-    // Color Data
-    zox_gpu_bind_buffer_array(particle3D_instanced_color_buffer);
-    zox_gpu_set_attribute_color(particle3D->color, (void*) 0);
-    zox_gpu_set_sub_buffer_color(count, colors);
-    zox_gpu_enable_attribute(particle3D->color);
-    zox_gpu_attribute_divisor(particle3D->color, 1);
-    // size, in voxels
-    zox_gpu_bind_buffer_array(particle3D_instanced_size_buffer);
-    zox_gpu_set_attribute_floatx(particle3D->size, (void*) 0, 1);
-    zox_gpu_set_sub_buffer_bytes(count * sizeof(Scale1), Scale1_);
-    zox_gpu_enable_attribute(particle3D->size);
-    zox_gpu_attribute_divisor(particle3D->size, 1);
-    // brightness: past 1 its colour goes past white, it glows (blooms, doc/plans/hdr.md)
-    zox_gpu_bind_buffer_array(particle3D_instanced_brightness_buffer);
-    zox_gpu_set_attribute_floatx(particle3D->brightness, (void*) 0, 1);
-    zox_gpu_set_sub_buffer_bytes(count * sizeof(Brightness), Brightness_);
-    zox_gpu_enable_attribute(particle3D->brightness);
-    zox_gpu_attribute_divisor(particle3D->brightness, 1);
-    // draw
-    zox_gpu_render_points_instanced(count);
-    // glDrawArraysInstanced(GL_POINTS, 0, 1, it->count);
-    // resets
-    zox_gpu_attribute_divisor(particle3D->color, 0); // Update per instance
-    zox_gpu_attribute_divisor(particle3D->position, 0); // Update per instance
-    zox_gpu_attribute_divisor(particle3D->size, 0);
-    zox_gpu_attribute_divisor(particle3D->brightness, 0);
-    zox_gpu_disable_attribute(particle3D->brightness);
-    zox_gpu_disable_attribute(particle3D->size);
-    zox_gpu_disable_attribute(particle3D->color);
-    zox_gpu_disable_attribute(particle3D->position);
-    zox_gpu_bind_buffer_array(0);
-#else
-    zox_gpu_enable_attribute(particle3D->position);
-    zox_gpu_enable_attribute(particle3D->color);
-    zox_gpu_enable_attribute(particle3D->size);
-    zox_gpu_enable_attribute(particle3D->brightness);
-    for (int i = 0; i < count; i++) {
-        zox_sys_i(Position3D, position);
-        zox_gpu_set_attribute_float3(particle3D->position, &position->value);
-        zox_gpu_set_attribute_floatx(particle3D->size, &Scale1_[i].value, 1);
-        zox_gpu_set_attribute_floatx(particle3D->brightness, &Brightness_[i].value, 1);
-        zox_gpu_float4(particle3D->color, color_to_float4(colors[i].value));
-        zox_gpu_render_points(1);
-        // zox_log("Rendering Point at [%fx%fx%f]", position->value.x, position->value.y, position->value.z);
-    }
-    zox_gpu_disable_attribute(particle3D->brightness);
-    zox_gpu_disable_attribute(particle3D->size);
-    zox_gpu_disable_attribute(particle3D->color);
-    zox_gpu_disable_attribute(particle3D->position);
-#endif
-    zox_disable_material();
-    zox_gpu_disable_blend();
+    zox_sys_in(Rotation3D);         // optional: a mesh's turn
+    zox_sys_in(BlockBrightness);    // optional: a mesh lit by the world
+    const entity mesh = zox_get_link(world, it->entities[0], MeshLink);
+    // a vox model's voxel in the world (vox_model_scale), a point's its pixels at depth 1: the shader divides by the depth
+    const float fov = (render_camera_fov ? render_camera_fov : 90) * (float) M_PI / 180.0f;
+    const float pixels = render_viewport_height / (2 * tanf(fov / 2));
+    const ParticlesDraw draw = {
+        .columns = {
+            [particle_column_position] = Position3D_,
+            [particle_column_rotation] = Rotation3D_,
+            [particle_column_size] = Scale1_,
+            [particle_column_color] = Color_,
+            [particle_column_alpha] = Alpha_,
+            [particle_column_brightness] = Brightness_,
+            [particle_column_block_brightness] = BlockBrightness_
+        },
+        .count = it->count,
+        .unit = mesh ? vox_model_scale : vox_model_scale * pixels,
+        .opacity = mesh ? 1 : particle3_opacity
+    };
+    particles_draw(world, mesh, &draw);
 #ifdef zox_debug_particle3Ds
     float3 debug_particle_line_addition = (float3) { 0, 0.2f, 0 };
     for (int i = 0; i < it->count; i++) {

@@ -1,5 +1,6 @@
 void emit_particle3Ds_slow(
     ecs *world,
+    entity prefab,
     float3 emit_position,
     float3 bounds,
     int spawn_count,
@@ -30,8 +31,9 @@ void emit_particle3Ds_slow(
         // particle_color.w += -0.2f + (zox_rand() % 100) * 0.01f * 0.2f;
         particle_color.w += seed_rangef(seed, -0.2f, 0.0f);
         seed += 1;
-        const entity particle = spawn_particle3(
+        const entity particle = spawn_particle3_from(
             world,
+            prefab,
             position,
             acceleration,
             float4_to_color(particle_color));
@@ -133,6 +135,7 @@ void particle3d_emit_system(iter* it) {
         } else {
             emit_particle3Ds_slow(
                 world,
+                get_particle3_prefab(world, it->entities[i]),
                 position->value,
                 bounds->value,
                 spawn->value,

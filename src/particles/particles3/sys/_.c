@@ -32,7 +32,6 @@ void zox_systems_particles3(ecs* world) {
         [none] Particle3DEmitter,
         [none] !particles3.ParticleStreamer
     );
-    // if making rotation ones, just create new systems, add [none] transforms3.Rotation3D - for this one
     zox_render3_system(2,
         particle3d_render_system,
         [in] transforms3.Position3D,
@@ -40,6 +39,8 @@ void zox_systems_particles3(ecs* world) {
         [in] rendering.Alpha,
         [in] transforms.Scale1,
         [in] rendering.Brightness,
+        [in] ?transforms3.Rotation3D,
+        [in] ?rendering.BlockBrightness,
         [none] Particle3D
     );
 }

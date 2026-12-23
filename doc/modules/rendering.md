@@ -118,7 +118,4 @@ The camera's view, one uniform block every 3D shader gets as it loads ([view.gls
 
 ## Notes
 
-- The 3D particle renderer caps each draw batch at `zox_max_particles3D` instances; every attribute (position,
-  colour, size, brightness) uploads that capped count. [Renderer](../../src/particles/particles3/sys/render.c)
-- Particles glow by their `Brightness` (past 1 past white), not their colour's alpha, which is their see through and
-  fade (doc/plans/hdr.md A3.1).
+- Particles, points and instanced meshes: [particles.md](particles.md).

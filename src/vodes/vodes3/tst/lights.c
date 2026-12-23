@@ -313,6 +313,9 @@ void zox_tsts_vodes3(ecs* world) {
     zox_tst_add("block_smash", zox_tst_block_smash_ready, zox_tst_block_smash_check, 60);
     zox_tst_set_setup("block_smash", NULL, 1);
     zox_tst_set_app("block_smash");
+    zox_tst_add("smash_chips", zox_tst_maths_ready, zox_tst_smash_chips_check, 60);
+    zox_tst_set_setup("smash_chips", NULL, 1);
+    zox_tst_set_app("smash_chips");
 #endif
     zox_tst_add("block_vox_light_sampling", zox_tst_bvl_sampling_ready, zox_tst_bvl_sampling_check, 30);
     zox_tsts_world_block(world);

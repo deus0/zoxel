@@ -32,7 +32,8 @@ void on_eat_bite(iter* it) {
                 .gravity = { 0, -6, 0 },
                 .life = 0.7f,
                 .fallback = { 190, 140, 80, 255 },
-                .count = 6 };
+                .count = 6,
+                .prefab = prefab_particle3_cube };
             spawn_particle3_burst(world, model, &crumbs, (uint) (zox_current_time * 1000) + mark->value * 31);
         }
         zox_eat_bites++;

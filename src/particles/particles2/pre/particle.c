@@ -14,3 +14,13 @@ entity spawn_prefab_particle2(ecs* world) {
     zox_set(e, DestroyInTime, { 0 });
     return e;
 }
+
+// a 2D particle drawn as a mesh, its Scale1 its size in the world; without one a particle is drawn by what its prefab
+//  adds (a hold's is a ui element)
+entity spawn_prefab_particle2_mesh(ecs* world, entity prefab, entity mesh) {
+    zox_prefab_child(prefab);
+    zox_setv(e, Color, color_white);
+    zox_setv(e, Alpha, 1);
+    zox_set_link(world, e, MeshLink, mesh);
+    return e;
+}

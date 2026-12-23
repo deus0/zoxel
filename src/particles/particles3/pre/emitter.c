@@ -53,3 +53,9 @@ entity add_prefab_particle3_streamer(ecs* world, entity parent, int rate, float 
 static inline entity get_particle3_streamer(ecs* world, entity e) {
     return zox_get_child_by_id(world, e, zox_id(ParticleStreamer));
 }
+
+// what an emitter lets out: its ParticlePrefabLink's, points unless it links one
+static inline entity get_particle3_prefab(ecs* world, entity emitter) {
+    const entity prefab = zox_get_link(world, emitter, ParticlePrefabLink);
+    return zox_valid(prefab) ? prefab : prefab_particle3D;
+}

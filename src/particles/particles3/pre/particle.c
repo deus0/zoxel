@@ -21,12 +21,27 @@ entity spawn_prefab_particle3(ecs *world) {
     return e;
 }
 
-entity spawn_particle3(ecs *world, float3 position, float3 acceleration, color particle_color) {
-    zox_instance(prefab_particle3D);
+// one of a prefab: prefab_particle3D a point, prefab_particle3_cube, prefab_particle3_quad
+entity spawn_particle3_from(ecs* world, entity prefab, float3 position, float3 acceleration, color particle_color) {
+    zox_instance(prefab);
     // zox_name("particle3D")
     zox_setv(e, Position3D, position);
     zox_setv(e, Acceleration3D, acceleration);
     zox_setv(e, Color, particle_color);
     // zox_setv(e, Velocity3D, float3_up);
+    return e;
+}
+
+entity spawn_particle3(ecs *world, float3 position, float3 acceleration, color particle_color) {
+    return spawn_particle3_from(world, prefab_particle3D, position, acceleration, particle_color);
+}
+
+// a particle drawn as a mesh, its size its sides in voxels: it can turn (Rotation3D) and spin (Omega3D)
+//  - self lit as a point is; with a BlockBrightness it's lit as a vox model, its Brightness the sky's light on it
+entity spawn_prefab_particle3_mesh(ecs* world, entity prefab, entity mesh) {
+    zox_prefab_child(prefab);
+    zox_setv(e, Rotation3D, quaternion_identity);
+    zox_setv(e, Omega3D, float3_zero);
+    zox_set_link(world, e, MeshLink, mesh);
     return e;
 }
