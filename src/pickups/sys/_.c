@@ -24,4 +24,5 @@ void zox_systems_pickups(ecs* world) {
         [in] PickedUp,
         [none] Pickup
     );
+    zox_on_add(pickup_taken_event, [none] pickups.PickupTaken);
 }

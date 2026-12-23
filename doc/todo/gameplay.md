@@ -16,7 +16,7 @@ Items, quests, saves: features to do, by module. The near queue is in [next.md](
 - A drop item button
 - Vox model items in the world: flowers drop as theirs
 - An item's count goes up as its world item reaches you, not when it's picked up
-- A pickup event to hook systems onto: picking up a body item dirties the body (queued: pickup-taken)
+- Picking up a body item dirties the body: an observer of PickupTaken (pickups, 2026-12-23), its item in PickupItemLink
 - Placing: the position locked from the click, the camera turning slower while locked (queued: placement-lock)
 
 ## Quests and Dialogue

@@ -21,6 +21,9 @@ void pickup_ending(
         base_item,
         quantity))
     {
+        // its link first, so what observes PickupTaken reads the item
+        zox_set_link(world, user, PickupItemLink, base_item);
+        zox_add(user, PickupTaken);
         zox_delete(pickup);
         return;
     }
@@ -32,6 +35,8 @@ void pickup_ending(
         base_item,
         quantity))
     {
+        zox_set_link(world, user, PickupItemLink, base_item);
+        zox_add(user, PickupTaken);
         zox_delete(pickup);
         return;
     }
@@ -40,6 +45,14 @@ void pickup_ending(
         zox_getn(base_item));
     zox_setv(pickup, PickedUp, 0);
     zox_setv(pickup, CollisionDisabled, 0);
+}
+
+// PickupTaken lasts until the merge its observers run at
+void pickup_taken_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        zox_remove(it->entities[i], PickupTaken);
+    }
 }
 
 // TODO: Use System instead of Hook!

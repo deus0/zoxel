@@ -15,6 +15,8 @@ double pickup_delay = 0.5;          // seconds a dropped item waits before it ca
 #define pickup_rotaion_speed 40
 zox_tag(Pickup);
 zox_tag(PickUpperer);
+zox_tag(PickupTaken);      // event: a pickup was taken (fun/collision.c), removed at the merge
+zox_tag(PickupItemLink);   // the item just taken, on its taker
 zoxc_state(PickedUp);
 zoxc_double(PickupTime);    // when it can be picked up from, 0 at once
 #include "dat/_.c"
@@ -32,6 +34,8 @@ void import_pickups(ecs* world) {
     zox_module(pickups);
     zoxd_tag(Pickup);
     zoxd_tag(PickUpperer);
+    zoxd_tag(PickupTaken);
+    zoxd_nf_link(PickupItemLink);
     zoxd_state(PickedUp);
     zoxd_double(PickupTime);
     zox_systems_pickups(world);
