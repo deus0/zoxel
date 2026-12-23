@@ -146,6 +146,7 @@ static entity zox_tst_ui_color_button(ecs* world, entity parent, int2 position, 
 #include "list_layout.c"
 #include "pan_view.c"
 #include "bar.c"
+#include "popup3.c"
 #include "deferred_spawn.c"
 #include "hidden_row.c"
 #include "glyph_map.c"
@@ -204,6 +205,8 @@ void zox_tsts_widgets() {
     zox_tst_set_setup("input_field", NULL, 1);
     zox_tst_add("ui_bars", zox_tst_ui_bars_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("ui_bars", NULL, 1);
+    zox_tst_add("popup3", zox_tst_popup3_ready, zox_tst_ui_fixture_check, 30);
+    zox_tst_set_setup("popup3", NULL, 1);
     zox_tst_add("ui3_deferred_spawn", zox_tst_ui3_deferred_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_set_setup("ui3_deferred_spawn", NULL, 1);
     zox_tst_add("ui3_hidden_row_relabel", zox_tst_ui3_hidden_row_ready, zox_tst_ui_fixture_check, 30);

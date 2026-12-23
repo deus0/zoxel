@@ -21,7 +21,8 @@ void lerp_to_position_system(iter* it) {
             continue;
         }
 
-        double lerp = (zox_current_time - (start->value + delay->value)) / length->value;
+        // at its start till its delay is over
+        const double lerp = fmax(0, (zox_current_time - (start->value + delay->value)) / length->value);
 
         position->value = float3_lerp(start_position->value, end_position->value, lerp);
     }

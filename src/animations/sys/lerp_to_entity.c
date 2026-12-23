@@ -24,7 +24,8 @@ void lerp_to_entity_system(iter* it) {
 
         float3 end_position = zox_getv(target->value, Position3D);
 
-        double lerp = (zox_current_time - (start->value + delay->value)) / length->value;
+        // at its start till its delay is over
+        const double lerp = fmax(0, (zox_current_time - (start->value + delay->value)) / length->value);
 
         position->value = float3_lerp(start_position->value, end_position, lerp);
 
