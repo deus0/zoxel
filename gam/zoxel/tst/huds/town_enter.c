@@ -1,28 +1,20 @@
-// tst: town_enter, walking into a town greets you and plays its music, leaving plays the overworld's
+// tst: town_enter, walking into a town greets you and plays its own song, leaving plays the overworld's
 //  - puts the player's character out past a town's walls, then over its middle, then out again (held, no falling;
 //    it may start in that town, its toast long gone)
-//  - in: its character has InTown, TownLink that town, a toast "Welcome to <its name>" (tst/town_enter.bmp), the realm's
-//      town track (1) playing
-//  - out: no InTown, no TownLink, the overworld track (0) playing
+//  - in: its character has InTown, TownLink that town, a toast "Welcome to <its name>" (tst/town_enter.bmp), its own
+//      song playing: its child, composed, from its seed in the realm's style, as calm as its size
+//  - out: no InTown, no TownLink, the overworld's song playing, the town's kept for next time
 //  - run: bash bsh/tst.sh town_enter
 int zox_tst_te_stage = 0;
 double zox_tst_te_time = 0;
 entity zox_tst_te_town = 0;
 byte zox_tst_te_in = 0, zox_tst_te_linked = 0, zox_tst_te_out = 0, zox_tst_te_unlinked = 0;
-int zox_tst_te_track_in = -1, zox_tst_te_track_out = -1;
+entity zox_tst_te_song_in = 0;
+byte zox_tst_te_song_out = 0;
 char zox_tst_te_toast[96];
 
-// the realm's track playing: its index in the realm's playlist, -1 for none
-static inline int zox_tst_te_track(ecs* world, entity realm) {
-    const entity playing = zox_get_link(world, zox_get_link(world, realm, GameLink), MusicPlayingLink);
-    const entity playlist = zox_get_child_by_id(world, realm, zox_id(Playlist));
-    const ordered_children musics = zox_get_ordered_children(world, playlist);
-    for (int i = 0; i < musics.length; i++) {
-        if (musics.value[i] == playing) {
-            return i;
-        }
-    }
-    return -1;
+static entity zox_tst_te_playing(ecs* world, entity realm) {
+    return zox_get_link(world, zox_get_link(world, realm, GameLink), MusicPlayingLink);
 }
 
 // the toast's text, empty if there's none
@@ -100,26 +92,27 @@ byte zox_tst_town_enter_ready(ecs* world) {
         char expected[96];
         snprintf(expected, sizeof(expected), "Welcome to %s", name);
         const byte linked = zox_get_link(world, character, TownLink) == zox_tst_te_town;
-        const int track = zox_tst_te_track(world, realm);
-        if (strcmp(zox_tst_te_toast, expected) || !zox_has(character, InTown) || !linked || track != 1) {
+        const entity song = zox_tst_te_playing(world, realm);
+        if (strcmp(zox_tst_te_toast, expected) || !zox_has(character, InTown) || !linked ||
+            zox_get_parent(world, song) != zox_tst_te_town || !zox_getv(song, MusicLength)) {
             return 0;
         }
         zox_tst_te_in = 1;
         zox_tst_te_linked = 1;
-        zox_tst_te_track_in = track;
+        zox_tst_te_song_in = song;
         snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("town_enter.bmp"));
         zox_tst_te_stage = 3;
         zox_tst_te_time = zox_current_time;
         return 0;
     }
     const byte out = !zox_has(character, InTown) && !zox_get_link(world, character, TownLink);
-    const int track = zox_tst_te_track(world, realm);
-    if (since < 0.6 || !out || track != 0) {
+    const entity song = zox_tst_te_playing(world, realm);
+    if (since < 0.6 || !out || !zox_valid(song) || !zox_has(zox_get_parent(world, song), Playlist)) {
         return 0;
     }
     zox_tst_te_out = out;
     zox_tst_te_unlinked = out;
-    zox_tst_te_track_out = track;
+    zox_tst_te_song_out = 1;
     return 1;
 }
 
@@ -127,14 +120,23 @@ void zox_tst_town_enter_check(ecs* world) {
     const char* name = zox_valid(zox_tst_te_town) ? zox_getv(zox_tst_te_town, ZoxName) : "";
     char expected[96];
     snprintf(expected, sizeof(expected), "Welcome to %s", name[0] ? name : "Town");
-    zox_log("[tst] in town: the toast [%s], track [%i]; out: track [%i]", zox_tst_te_toast, zox_tst_te_track_in, zox_tst_te_track_out);
+    zox_log("[tst] in town: the toast [%s]", zox_tst_te_toast);
     zox_tst_check(zox_tst_te_in, "the character in the town isn't InTown");
     zox_tst_check(zox_tst_te_linked, "the character in the town isn't linked to it (TownLink)");
     zox_tst_check(!strcmp(zox_tst_te_toast, expected), "the toast says [%s], not [%s]", zox_tst_te_toast, expected);
-    zox_tst_check(zox_tst_te_track_in == 1, "in the town track [%i] plays, not the town's (1)", zox_tst_te_track_in);
+    const entity song = zox_tst_te_song_in;
+    zox_tst_check(zox_valid(song), "the town plays no song of its own, or it's gone after leaving");
+    if (zox_valid(song)) {
+        const lint realm_seed = zox_getv(zox_get_link(world, zox_tst_player_character(world), RealmLink), Seed);
+        const byte2 size = zox_getv(zox_tst_te_town, TownSize);
+        zox_tst_check(zox_getv(song, Seed) == realm_song_seed(zox_getv(zox_tst_te_town, Seed), 0), "its song isn't from its seed");
+        zox_tst_check(zox_getv(song, MusicStyle) == realm_song_style(realm_seed), "its song isn't in the realm's style");
+        zox_tst_check(zox_getv(song, MusicCalm) == town_song_calm(size), "its song's calm [%i] isn't its size's [%ix%i]",
+            zox_getv(song, MusicCalm), size.x, size.y);
+    }
     zox_tst_check(zox_tst_te_out, "the character out of the town is still InTown");
     zox_tst_check(zox_tst_te_unlinked, "the character out of the town still has its TownLink");
-    zox_tst_check(zox_tst_te_track_out == 0, "out of the town track [%i] plays, not the overworld's (0)", zox_tst_te_track_out);
+    zox_tst_check(zox_tst_te_song_out, "out of the town the overworld's song doesn't play");
 }
 
 void zox_tsts_town_enter(ecs* world) {

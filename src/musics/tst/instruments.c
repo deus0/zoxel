@@ -26,9 +26,9 @@ void zox_tst_music_instruments_check(ecs* world) {
     static zox_tst_played_notes played;
     static Song song;
     for (uint i = 0; i < 20; i++) {
-        for (uint track = 0; track < 4; track++) {
-            const byte style = (i * 2 + track / 2) % song_styles_count, calm = track % 2;
-            const lint seed = realm_song_seed(i * 2 + track / 2, calm);
+        for (uint track = 0; track < 8; track++) {
+            const byte style = (i * 2 + track / 4) % song_styles_count, calm = track % (song_calm_max + 1);
+            const lint seed = realm_song_seed(i * 2 + track / 4, calm);
             compose_song((uint) seed, song_style_lead(style, seed, calm), style, calm, &song);
             zox_tst_play_song(&played, &song);
         }

@@ -5,6 +5,7 @@ entity spawn_prefab_music_generated(ecs *world, entity prefab) {
     zox_set(e, MusicNote, { 0 });
     zox_set(e, InstrumentType, { instrument_piano });
     zox_set(e, MusicStyle, { 0 });
+    zox_set(e, MusicCalm, { 0 });
     zox_set(e, Seed, { 0 });
     return e;
 }

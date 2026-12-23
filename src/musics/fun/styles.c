@@ -1,5 +1,7 @@
-// A realm's songs: one style for them all, each its own seed and lead, all from the realm's seed
-//  - tracks: 0 the overworld's, 1 its towns' (play_realm_track), calm ones slower and sparser
+// Songs from seeds: a realm's share one style from its seed, each song its own seed and lead
+//  - its playlist's tracks (play_realm_track), 0 the overworld's; a place in it (a town) has one of its own, its child,
+//    from the place's seed
+//  - calm ones slower and sparser (compose_song)
 
 byte realm_song_style(lint realm_seed) {
     return seed_of(realm_seed, "music style", 0) % song_styles_count;
@@ -15,14 +17,21 @@ lint realm_song_seed(lint realm_seed, byte track) {
     return seed_of(realm_seed, "music", track);
 }
 
+static entity spawn_style_song(ecs* world, entity parent, byte style, lint seed, byte calm) {
+    const entity e = spawn_music_generated(world, prefab_music_generated, seed, song_style_lead(style, seed, calm), style);
+    zox_set(e, MusicCalm, { calm });
+    add_music(world, parent, e);
+    return e;
+}
+
 // one of a realm's songs, its playlist's next track
 entity spawn_realm_song(ecs* world, entity playlist, lint realm_seed, byte track, byte calm) {
-    const byte style = realm_song_style(realm_seed);
-    const lint seed = realm_song_seed(realm_seed, track);
-    const entity e = spawn_music_generated(world, prefab_music_generated, seed, song_style_lead(style, seed, calm), style);
-    if (calm) {
-        zox_add(e, MusicCalm);
-    }
-    add_music(world, playlist, e);
-    return e;
+    return spawn_style_song(world, playlist, realm_song_style(realm_seed), realm_song_seed(realm_seed, track), calm);
+}
+
+// a place's own song in its realm's style, made the first time it's asked for: it lasts as long as the place
+entity place_song(ecs* world, entity place, lint realm_seed, byte calm) {
+    const entity song = zox_get_child_by_id(world, place, zox_id(Music));
+    return song ? song : spawn_style_song(world, place, realm_song_style(realm_seed),
+        realm_song_seed(zox_getv(place, Seed), 0), calm);
 }

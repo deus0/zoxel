@@ -17,6 +17,7 @@
 #define song_voice_pad 3
 #define song_motif_steps 16         // two bars
 #define song_max_motifs 4
+#define song_calm_max 3             // the calmest a song gets (compose_song)
 #define song_max_events 3072     // the menu theme's echoes take the most
 #define song_max_note_seconds 2.8f   // a sound's longest (MAX_SOUND_DATA)
 
@@ -319,7 +320,8 @@ static void compose_bass(Song* song, const SongBassNote* pattern, int bar_step, 
 }
 
 // a song in a style (song_styles), its theme played by lead_instrument
-//  - calm (a town's): past its style's slowest, its busy sections as sparse as the rest
+//  - calm (a town's), 1 to song_calm_max: past its style's slowest, a tenth more each, its busy sections as sparse as the
+//    rest; the calmest leaves the arpeggio to its intro
 void compose_song(uint seed, byte lead_instrument, byte style_index, byte calm, Song* song) {
     memset(song, 0, sizeof(Song));
     uint rng = seed ? seed : 1;
@@ -328,7 +330,8 @@ void compose_song(uint seed, byte lead_instrument, byte style_index, byte calm, 
     // key, mode and tempo
     song->mode = song_pick_weighted(&rng, style->modes, song_modes_count);
     song->tonic = 52 + song_rand(&rng) % 8;     // E4 to B4
-    const float2 tempo = calm ? (float2) { style->step_seconds.y, style->step_seconds.y * 1.1f } : style->step_seconds;
+    const float slowest = style->step_seconds.y;
+    const float2 tempo = calm ? (float2) { slowest * (0.9f + 0.1f * calm), slowest * (1 + 0.1f * calm) } : style->step_seconds;
     song->step_seconds = tempo.x + (tempo.y - tempo.x) * (song_rand(&rng) % 100) / 100.0f;
     // the ensemble, the contrast lead always differs from the theme's
     song->theme_lead = lead_instrument;
@@ -404,7 +407,7 @@ void compose_song(uint seed, byte lead_instrument, byte style_index, byte calm, 
             const byte full = role == song_role_contrast || role == song_role_climax;
             compose_bass(song, full && !calm ? style->busy_bass : style->bass, bar_step, chord, loudness);
             // arpeggio: music box in the intro, the ensemble's in the contrast and climax
-            if (role == song_role_intro || full || (style->arpeggio_always && role == song_role_theme && !calm)) {
+            if (role == song_role_intro || (full && calm < song_calm_max) || (style->arpeggio_always && role == song_role_theme && !calm)) {
                 const byte instrument = role == song_role_intro ? instrument_music_box : song->arpeggio;
                 for (int i = 0; i < song_steps_per_bar; i += 1 + (role == song_role_intro || calm)) {
                     if (style->arpeggio[i] != song_rest) {

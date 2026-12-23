@@ -194,7 +194,7 @@ void zox_tst_music_timing_check(ecs* world) {
 
 // tst: music_compose, songs are composed like dungeons: a floor plan of sections (rooms) reusing
 // motifs (room templates), joined by chord progressions (corridors), decorated with layers
-//  - for 20 seeds in each style, half of them calm: enough sections, every melody and bass note in the song's key, the bass under
+//  - for 20 seeds in each style, at every calm: enough sections, every melody and bass note in the song's key, the bass under
 //      the melody, sections sharing a motif share its rhythm, mostly stepwise, ending on the tonic
 //  - the same seed composes the same song, different seeds differ, and they vary in mode and form
 //  - its performance: timed notes in order, in the key and in note_frequencies, chords (3 notes together),
@@ -282,7 +282,7 @@ void zox_tst_music_compose_check(ecs* world) {
     int swings = 0, graces = 0;
     const uint songs = 20 * song_styles_count;
     for (uint seed = 1; seed <= songs; seed++) {
-        const byte style = seed % song_styles_count, calm = seed / song_styles_count % 2;
+        const byte style = seed % song_styles_count, calm = seed / song_styles_count % (song_calm_max + 1);
         const byte lead = song_style_lead(style, seed, calm);
         compose_song(seed, lead, style, calm, &song);
         modes_seen[song.mode] = 1;

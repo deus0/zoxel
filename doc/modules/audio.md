@@ -279,8 +279,10 @@ its own seed (`realm_song_seed`), which picks the rest from the style: key, mode
   melody's note lengths, rests and swing, the bass and arpeggio patterns. The composer only reads it.
 - ballad (melancholic), voyage (bright, marching), desert (plucked, a three three two beat), frost (slow, glassy),
   dance (quick, swinging), dusk (synths, a pulsing bass), hymn (sung slowly).
-- Track 0 is the overworld's, track 1 its towns': `MusicCalm`, slower than its style's slowest and sparser, played by
-  the style's calm leads.
+- The overworld's song is its playlist's track 0. A town has a song of its own (`place_song`), its child, made the first time
+  it's walked into and gone with it: the realm's style, the town's seed.
+- `MusicCalm` is how much calmer than its style a song is, 0 to `song_calm_max`: each level a tenth slower than the last, past
+  the style's slowest, sparser, its lead one of the style's calm ones. A town's is from its size, villages the calmest.
 - A new style: a row, then `tst music_styles` for its `.volume` (styles are as loud as each other) and `music_compose`.
 - To listen: `zox_tst_listen=1 bash bsh/tst.sh music_styles` writes the songs of each style's first realm beside its log.
 
@@ -308,7 +310,7 @@ its own seed (`realm_song_seed`), which picks the rest from the style: key, mode
 | `sound_pause` | a tone paused and let go: silent, held at its sample, then the rest of it with no click |
 | `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants, writes `tst/voices.wav` |
 | `music_compose` | 20 seeds in each style: form, key, chords, performance, writes `tst/song.wav` |
-| `music_styles` | 40 realms use every style, a realm's two songs differ, its towns' calmer; styles as loud as each other |
+| `music_styles` | 40 realms use every style, towns' songs are their own and calmer; styles as loud as each other |
 | `music_theme` | 20 menu themes: the call in each, keys, modes, forms and answers vary, as loud as the realm's song, writes `tst/menu_theme.wav` |
 | `music_instruments` | a realm spawns its instruments, every note of 80 songs and 20 menu themes from their base sounds: the pitch and loudness of the old one |
 | `music_timing` | notes play on their starts, chords together, looping |

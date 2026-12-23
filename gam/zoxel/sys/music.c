@@ -1,6 +1,7 @@
 // The realm's in game music (generated): the overworld's (track 0), played when the player's character spawns, and
-//  its towns' (track 1), played inside one (town_music_entered): a style of the realm's own, both from its seed
+//  a town's own, made as it's first walked into (town_music_entered): in the realm's style, each from its own seed
 //  - the main menu's music is on the game (spawn_menu_music), it lasts from boot
+
 void music_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -14,7 +15,6 @@ void music_realm_spawn_system(iter* it) {
         generate_step_end(world, e, zox_id(GeneratePlaylists), counter);
         const entity playlist = spawn_playlist(world, e);
         spawn_realm_song(world, playlist, seed->value, 0, 0);
-        spawn_realm_song(world, playlist, seed->value, 1, 1);
         zox_logv("Realm [musics] [X] spawned.");
     }
     zox_sys_on_end();
@@ -42,12 +42,28 @@ void menu_music_boot_event(iter* it) {
     }
 }
 
-// a player's character entering a town (InTown, in_town_system) plays the town's music, leaving it the overworld's
+// towns are 64 to 160 blocks a side (region_towns_system)
+#define town_song_village 96
+#define town_song_city 128
+
+// how calm a town's song is, by its size: the smaller the calmer, the largest livelier but never as an overworld's
+static byte town_song_calm(byte2 size) {
+    const int side = (size.x + size.y) / 2;
+    return side < town_song_village ? song_calm_max : side < town_song_city ? 2 : 1;
+}
+
+// a player's character entering a town (InTown, in_town_system) plays the town's song, leaving it the overworld's
 void town_music_entered(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        play_realm_track(world, zox_get_link(world, e, RealmLink), 1);
+        const entity town = zox_get_link(world, e, TownLink);
+        const entity realm = zox_get_link(world, e, RealmLink);
+        if (!zox_valid(town) || !zox_valid(realm)) {
+            continue;
+        }
+        crossfade_music(world, zox_get_link(world, realm, GameLink),
+            place_song(world, town, zox_getv(realm, Seed), town_song_calm(zox_getv(town, TownSize))));
     }
 }
 
@@ -56,6 +72,6 @@ void town_music_left(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        play_realm_track(world, zox_get_link(world, e, RealmLink), 0);
+        play_realm_music(world, zox_get_link(world, e, RealmLink));
     }
 }

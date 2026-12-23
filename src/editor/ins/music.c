@@ -26,7 +26,7 @@ static void music_editor_name(ecs* world, entity music, char* name, uint size) {
     if (zox_has(music, MenuTheme) || !zox_has(music, MusicStyle)) {
         snprintf(name, size, "%s", zox_has(music, MenuTheme) ? "menu theme" : "song");
     } else {
-        snprintf(name, size, "%s%s", song_styles[zox_getv(music, MusicStyle)].name, zox_has(music, MusicCalm) ? " town" : "");
+        snprintf(name, size, "%s%s", song_styles[zox_getv(music, MusicStyle)].name, zox_getv(music, MusicCalm) ? " town" : "");
     }
 }
 

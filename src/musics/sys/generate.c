@@ -27,7 +27,7 @@ void music_generate_system(iter* it) {
         if (zox_has(e, MenuTheme)) {
             compose_menu_theme((uint) seed->value, &song);
         } else {
-            compose_song((uint) seed->value, instrument->value, style->value, zox_has(e, MusicCalm), &song);
+            compose_song((uint) seed->value, instrument->value, style->value, zox_getv(e, MusicCalm), &song);
         }
         speed->value = song.step_seconds;
         zox_set(e, MusicLength, { song.seconds });
