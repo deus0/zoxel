@@ -12,6 +12,7 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | inputs, one action layer | [inputs.md](../plans/inputs.md) | steps 1 to 6.4 landed (2026-12-23), 7 and 10 agreed, their core change shown first |
 
 ## Workers
+- a music editor, songs and styles per realm, tabs over the scene view (asked 2026-12-24), graphs as tabs after it
 - a colliders module, one owner for shapes, detection and queries (approved 2026-12-23): baseline benchmarks and the layout first
 - biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
