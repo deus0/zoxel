@@ -42,7 +42,7 @@ What the audit found that needs a yes: [ui_audit.md](../plans/ui_audit.md) (2026
   sea from the continent's own maps (LandMap, a cell a region), as only the tunks round you are loaded; its territories and towns over it once it has them (2026-12-23)
 - Fog of war: chunks the player explored; a region's explored share, and its name
 - Opening the map fades it in from the player, a piece at a time
-- Town names over towns, once they have names (queued: town-names)
+- Town names over towns: they have names now (ZoxName, 2026-12-23), the map doesn't show them
 - Heights blended into the voxel colours, for a mappier look
 - A compass showing north (queued: map-compass)
 

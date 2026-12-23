@@ -9,6 +9,7 @@
 #include "home_light.c"
 #include "tunk_generate.c"
 #include "tunk_refine.c"
+#include "town_name.c"
 void zox_tsts_towns(ecs* world) {
     zox_tst_add("sea_level", zox_tst_sea_level_ready, zox_tst_sea_level_check, 120);
     zox_tst_set_setup("sea_level", zox_tst_sea_level_setup, 1);
@@ -36,4 +37,6 @@ void zox_tsts_towns(ecs* world) {
     zox_tst_set_setup("home_light", NULL, 1);
     zox_tst_add("home_light_border", zox_tst_home_light_border_ready, zox_tst_home_light_border_check, 120);
     zox_tst_set_setup("home_light_border", NULL, 1);
+    zox_tst_add("town_name", zox_tst_town_name_ready, zox_tst_town_name_check, 30);
+    zox_tst_set_setup("town_name", NULL, 1);
 }

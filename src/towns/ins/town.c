@@ -8,6 +8,8 @@ entity spawn_town(ecs* world, entity prefab, entity parent, lint seed, int2 posi
     }
     zox_set_parent(world, e, parent);
     zox_set(e, Seed, { seed });
+    char name[64];
+    set_ZoxName(world, e, generate_name((uint) seed, name));   // its name from its seed (names/sys/generate.c)
     zox_set(e, BlockPosition2, { position });
     zox_set(e, TownSize, { size });
     zox_add(e, PlacementZone);   // a rect zone in its region (regions/fun/zones.c)
