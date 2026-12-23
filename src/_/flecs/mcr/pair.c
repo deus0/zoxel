@@ -238,6 +238,9 @@ static inline int zox_get_links_count_internal(
     for (int linked_i_##e = 0; linked_i_##e < linked_it_##e.count; linked_i_##e++) \
     for (entity e = linked_it_##e.entities[linked_i_##e]; e; e = 0)
 
+// the entities linked to a target, collected to change them after (zox_each_collect, the caller disposes it)
+#define zox_linked_collect(world, T, target) zox_each_collect(world, ecs_pair(zox_id(T), target))
+
 /*
  * Fills the buffer with all targets of a link, i.e. zoxd_nf_links
  *  - returns the count found (capped at capacity)

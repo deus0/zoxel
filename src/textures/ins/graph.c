@@ -303,11 +303,11 @@ void spawn_texture_graphs(ecs* world) {
 // blocks' plain textures' outline, width pixels wide (0 none): the ones made drawn again, then the tilemaps they're on
 void set_block_texture_outline(ecs* world, byte width) {
     zox_setv(find_node_variable(world, texture_graph_noise, "outline_width"), ByteValue, width);
-    zox_defer_begin();
-    zox_each_linked(world, NodeGraphLink, texture_graph_noise, texture) {
-        texture_generate(world, texture);
+    entity_array_d* textures = zox_linked_collect(world, NodeGraphLink, texture_graph_noise);
+    for (size_t i = 0; i < textures->size; i++) {
+        texture_generate(world, textures->data[i]);
     }
-    zox_defer_end();
+    dispose_entity_array_d(textures);
     entity_array_d* tilemaps = zox_each_collect(world, zox_id(Tilemap));
     for (size_t i = 0; i < tilemaps->size; i++) {
         if (zox_has(tilemaps->data[i], TilemapSize)) {
