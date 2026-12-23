@@ -1,3 +1,4 @@
+#include "bind_mesh.c"
 #include "clones.c"
 #include "element3.c"
 #include "gpu.c"

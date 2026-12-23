@@ -61,38 +61,9 @@ static inline void render_vox_instance_command(
     if (!command.transforms || !command.transforms->size || !zox_valid(mesh)) {
         return;
     }
-    if (!zox_has(mesh, MeshIndicies)) {
-        zox_loge("Invalid Instance Mesh [%s]: No MeshIndicies", zox_get_name(mesh));
-        return;
-    }
-    // Ignore if no indicies; a gpu mesh (meshing3/sys/vox_gpu.c) has its count, its cpu arrays empty
-    const byte gpu = zox_has(mesh, GpuMesh);
-    const int indices = mesh_index_count(world, mesh);
+    const int indices = bind_colored_mesh(world, mesh, vertex_position, vertex_color);
     if (!indices) {
         return;
-    }
-    if (!zox_has(mesh, MeshGPULink)) {
-        zox_loge("Invalid Instance Mesh [%s]: No MeshGPULink", zox_get_name(mesh));
-        return;
-    }
-    const MeshGPULink* gpumesh = zox_get(mesh, MeshGPULink);
-    if (!gpumesh->value.x || !gpumesh->value.y) {
-        zox_loge("Invalid Instance Mesh [%s]: GPU Mesh is 0.", zox_get_name(mesh));
-        return;
-    }
-    const ColorsGPULink* gpucolors = zox_get(mesh, ColorsGPULink);
-    if (!gpucolors->value) {
-        zox_loge("Invalid Instance Mesh [%s]: GPU Color is 0.", zox_get_name(mesh));
-        return;
-    }
-    zox_gpu_bind_buffer_element(gpumesh->value.x);
-    if (gpu) {
-        // the compute shader's: vec4 vertices, rgba8 colours
-        zox_gpu_array_buffer_float3_stride(vertex_position, gpumesh->value.y, sizeof(float4));
-        zox_gpu_array_buffer_byte4(vertex_color, gpucolors->value);
-    } else {
-        opengl_enable_vertex_buffer(vertex_position, gpumesh->value.y);
-        opengl_enable_color_buffer(vertex_color, gpucolors->value);
     }
     // a uniform buffer's worth a draw
     const int count = command.transforms->size;
@@ -104,9 +75,7 @@ static inline void render_vox_instance_command(
     }
     zox_drawn_vox_instances += count;
     zox_gpu_ubo_reset();
-    zox_gpu_disable_attribute(vertex_color);
-    zox_gpu_disable_attribute(vertex_position);
-    zox_gpu_reset_mesh();
+    unbind_colored_mesh(vertex_position, vertex_color);
 }
 
 // Renders Characters and Mimuvoxes
