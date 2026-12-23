@@ -20,6 +20,7 @@ void zox_systems_navigation(ecs* world) {
         navigation_slider_system,
         zoxp_spawn,
         [in] core.Target,
+        [out] ui.SlideTimer,
         [none] inputs.DeviceNavigator,
         [none] !core.Disabled,
         [none] ui.Navigator

@@ -98,38 +98,27 @@ void navigation_slider_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(Target);
-    static entity held_by[8];
-    static double held_next[8];
+    zox_sys_out(SlideTimer);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Target, target);
-        int slot = -1;
-        for (int k = 0; k < 8 && slot < 0; k++) {
-            slot = held_by[k] == e ? k : slot;
-        }
-        for (int k = 0; k < 8 && slot < 0; k++) {
-            if (!held_by[k] || !zox_valid(held_by[k])) {
-                held_by[k] = e;
-                held_next[k] = 0;
-                slot = k;
-            }
-        }
+        zox_sys_o(SlideTimer, timer);
         entity slider = target->value;
         if (zox_valid(slider) && zox_has(slider, SlideBounds)) {
             slider = zox_get_parent(world, slider);
         }
-        if (slot < 0 || !zox_valid(slider) || !zox_has(slider, SliderLabel) || !navigator_in_gamepad_mode(world, e)) {
+        if (!zox_valid(slider) || !zox_has(slider, SliderLabel) || !navigator_in_gamepad_mode(world, e)) {
             continue;
         }
         const float right = navigator_stick_right(world, e);
         if (float_abs(right) <= ui_navigation_joystick_cutoff) {
-            held_next[slot] = 0;
+            timer->value = 0;
             continue;
         }
-        if (held_next[slot] && zox_current_time < held_next[slot]) {
+        if (timer->value && zox_current_time < timer->value) {
             continue;
         }
-        held_next[slot] = zox_current_time + navigation_slider_repeat;
+        timer->value = zox_current_time + navigation_slider_repeat;
         navigation_slider_step(world, zox_get_parent(world, e), slider, right > 0 ? 1 : -1);
     }
     zox_sys_on_end();
