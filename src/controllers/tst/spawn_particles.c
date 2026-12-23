@@ -11,6 +11,18 @@ double zox_tst_spawn_particles_time = 0;
 int zox_tst_spawn_particles_gif_frames = 0;
 float zox_tst_spawn_particles_alpha = 1;
 
+// the particles' average Alpha (their fade, sys/fade.c)
+float zox_tst_particles_alpha(ecs* world) {
+    double sum = 0;
+    int count = 0;
+    zox_each_begin(Particle3D);
+        if (!zox_has(e, Alpha)) continue;
+        sum += zox_getv(e, Alpha);
+        count++;
+    zox_each_end();
+    return count ? (float) (sum / count) : 0;
+}
+
 byte zox_tst_spawn_particles_ready(ecs* world) {
     zox_tst_progress(zox_tst_spawn_particles_stage * 1000 + zox_tst_spawn_particles_frames);
     if (zox_tst_spawn_particles_stage == 0) {

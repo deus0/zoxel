@@ -35,4 +35,4 @@ Short lived entities that move, fade and go: points by default, or instanced mes
 - With instancing off (`zox_disable_particles_gpu_instancing`) points still draw, meshes don't.
 
 Tests: `particle_mesh` (draws counted, size, fade, brightness), `smash_chips` (a block's chips are its voxels),
-`particle_burst`, `particles_render`.
+`particle_burst`, `particle_glow`.

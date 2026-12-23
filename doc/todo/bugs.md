@@ -73,8 +73,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   void by the test clock, its feet's steps checked
 - third_person_inputs (ci, two runs): "touch dragged right turned the view [-0.22] radians right". The orbit
   camera's turn from a drag set by hand, its sign and size, no level or player spawn
-- particles_render (ci, once): "the particles weren't drawn: [782] magenta pixels, [782] before". Particles
-  spawned in front of a camera in the void, their pixels read, no game or player
 
 ### Other test failures
 

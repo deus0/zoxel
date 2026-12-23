@@ -2,7 +2,7 @@
 # re-runs the full-run failures solo, to separate real bugs from load flakiness
 cd "$(dirname "$0")/../.." || exit 1
 export zox_tst_timeout=300
-tests=(lint_systems gpu_restore camera_filter particles_render sky_clouds realm_pause feet_planted end_game_cleanup navigator walk_bob editor xr_body xr_navigator)
+tests=(lint_systems gpu_restore camera_filter particle_glow sky_clouds realm_pause feet_planted end_game_cleanup navigator walk_bob editor xr_body xr_navigator)
 summary="tst/retest_failures.txt"
 mkdir -p tst || exit 1
 : > "${summary}" || exit 1
