@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-24
+- 2026-12-24 [towns] one picture with everything on it from a maps dump, `bash bsh/tool.sh maps --atlas` after `--regions <n>`
 - 2026-12-24 [ui] the ui scale fits its window: its tighter side sets it (a phone on web had a 1280x720 screen's, cut off), it follows a resize, the slider goes from half of it to it, and options opens again as it's let go (tst ui_scale_window, ui_scale_slider)
 - 2026-12-24 [music] every realm has a battle song, in one of three styles with drums (kick, snare, hat, tom, crash), playing while a foe fights you (tst music_battle in_battle town_enter)
 - 2026-12-24 [music] every town has a song of its own in its realm's style, from its seed and calmer the smaller it is, made as it's first walked into (tst music_styles town_enter)

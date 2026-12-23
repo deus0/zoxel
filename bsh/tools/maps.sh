@@ -26,6 +26,7 @@
 #     cost (also at a dump's end)
 #   --compare <before> <after>: two dumps, what changed on each map (changed_<map>.png in ${zox_maps_out:-tst/maps_compare})
 #     and their numbers side by side
+#   --atlas [folder]: a --regions dump as one picture with everything on it, atlas.png: climate, seas, mountains, roads, towns
 #   --side <road>: one road of the last dump from the side, by its id in highways.tsv
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -59,6 +60,7 @@ while [[ $# -gt 0 ]]; do
                 "${tool}" stats "${folder}" > /dev/null || exit 1
             done
             exec "${tool}" compare "$2" "$3" "${out}" ;;
+        --atlas) exec "${tool}" atlas "${2:-${out}}" ;;
         --side) exec "${tool}" roads "${out}" --road "$2" ;;
         --chunks) mode="--maps-chunks"; shift ;;
         --regions) regions="$2"; mode="--maps-regions $2"; shift 2 ;;
