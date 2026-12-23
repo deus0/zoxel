@@ -482,11 +482,12 @@ static byte zox_tst_nodegraph_regeneration_ready(ecs* world) {
     return 1;
 }
 
-// tst: nodegraph_edit, a graph edited in the view: a right click's menu creates a node, clicks wire its output to a
+// tst: nodegraph_edit, a graph edited in the view: the view's menu creates a node, clicks wire its output to a
 //  node's input, as a model graph's create shape node is wired to a fill (a test kind: no models in this build)
 //  - a graph of one node, "start", with an input "in"; a kind "tst source" registered (a node with an output "out")
-//  - right click the view (released without dragging): its create menu; click "+ tst source": a node in the graph,
-//    not linked, shown before the start
+//  - no mouse, its panels clicked by their event (on_element_clicked), each step once the view is redrawn
+//  - its create menu opened (nodegraph_view_menu, as a right click does), "+ tst source" clicked: a node in the graph, not
+//    linked, shown before the start
 //  - click its "out" pin (the source, outlined), then start's "in" pin: wired, the new node now the graph's start,
 //    running before start (so its output's made when start reads it)
 //  - saves tst/nodegraph_edit.bmp to look at
@@ -497,38 +498,6 @@ static entity zox_tst_nodegraph_edit_source(ecs* world) {
     set_ZoxName(world, e, "source");
     spawn_node_output(world, e, zox_id(PinOut));
     return e;
-}
-
-// clicks e by the fake mouse over a few frames: 1 once clicked
-byte zox_tst_nodegraph_edit_click(ecs* world, entity canvas, entity e, int* phase) {
-    int2 point;
-    if (!e || !zox_tst_ui_pointer_position(world, canvas, e, &point)) {
-        return 0;
-    }
-    if (*phase == 0) {
-        zox_tst_mouse(point, 0);
-        if (zox_tst_mouse_target(world, dbg_player) == e) {
-            *phase = 1;
-        }
-        return 0;
-    }
-    if (*phase == 1) {
-        zox_tst_mouse(point, 1);
-        *phase = 2;
-        return 0;
-    }
-    const entity pointer = zox_tst_mouse_pointer(world, dbg_player);
-    if (zox_tst_mouse_target(world, dbg_player) != e) {
-        zox_tst_mouse(point, 0);
-        *phase = 0;
-        return 0;
-    }
-    if (!pointer || zox_getv(pointer, ClickingEntity) != e) {
-        return 0;
-    }
-    zox_tst_mouse(point, 0);
-    *phase = 0;
-    return 1;
 }
 
 // the view's menu item for an action (NodegraphMenuKind)
@@ -560,10 +529,8 @@ entity zox_tst_nodegraph_edit_item(ecs* world, entity list, const char* name) {
 
 static byte zox_tst_nodegraph_edit_ready(ecs* world) {
     static entity canvas, window, list, source, out, in;
-    static int step, frames, phase;
-    static int2 empty;
+    static int step;
     zox_tst_progress(step);
-    frames++;
     if (step == 0 && !zox_tst_ui_fixture_canvas(world)) {
         return 0;
     }
@@ -580,31 +547,23 @@ static byte zox_tst_nodegraph_edit_ready(ecs* world) {
             break;
         }
         case 1:
-            zox_tst_waiting = "the view laid out";
+            zox_tst_waiting = "the view laid out, its menu opened";
             list = window ? get_editor_window_list(world, window) : 0;
-            if (!list || frames < 6 || !zox_tst_ui_pointer_position(world, canvas, list, &empty)) {
+            if (!list || zox_getv(window, NodegraphRedraw)) {
                 return 0;
             }
-            empty = int2_add(empty, (int2) { 0, -50 });     // below start: the view itself
-            zox_tst_mouse_right(empty, 1);
+            nodegraph_view_menu(world, list, dbg_player, (int2) { 0, -200 });
             break;
-        case 2:
-            zox_tst_waiting = "the right press on the view";
-            zox_tst_mouse_right(empty, 1);
-            if (!zox_get_link(world, list, PanDraggerLink)) {
-                return 0;
-            }
-            zox_tst_mouse_right(empty, 0);
-            break;
-        case 3:
+        case 2: {
             zox_tst_waiting = "its create menu";
-            zox_tst_mouse_right(empty, 0);
-            if (frames < 8 || !zox_tst_nodegraph_edit_click(world, canvas,
-                zox_tst_nodegraph_edit_item(world, list, "tst source"), &phase)) {
+            const entity item = zox_tst_nodegraph_edit_item(world, list, "tst source");
+            if (!item) {
                 return 0;
             }
+            on_element_clicked(world, dbg_player, item);
             break;
-        case 4: {
+        }
+        case 3: {
             zox_tst_waiting = "the created node and its out pin";
             entity created[4];
             source = 0;
@@ -613,29 +572,28 @@ static byte zox_tst_nodegraph_edit_ready(ecs* world) {
                 source = created[i] != zox_tst_nodegraph_edit_start ? created[i] : source;
             }
             out = source ? find_node_pin(world, source, zox_id(NodeOutput), zox_id(PinOut)) : 0;
-            // each edit redraws the view a frame on, then places it: a click across a redraw is lost
-            if (!out || frames < 8 || !zox_tst_nodegraph_edit_click(world, canvas,
-                zox_tst_nodegraph_view_panel(world, list, out), &phase)) {
+            const entity panel = out && !zox_getv(window, NodegraphRedraw) ? zox_tst_nodegraph_view_panel(world, list, out) : 0;
+            if (!panel) {
                 return 0;
             }
+            on_element_clicked(world, dbg_player, panel);
             zox_tst_check(zox_get_link(world, zox_tst_nodegraph_edit_graph, NodeLink) == zox_tst_nodegraph_edit_start,
                 "creating a node changed the graph's start");
             break;
         }
-        case 5:
+        case 4: {
             zox_tst_waiting = "out chosen, then start's in clicked";
-            if (zox_get_link(world, in, VariableLink) == out) {
-                zox_tst_mouse_end();
-                break;
-            }
-            if (zox_get_link(world, window, NodegraphSourceLink) != out || frames < 8 ||
-                !zox_tst_nodegraph_edit_click(world, canvas, zox_tst_nodegraph_view_panel(world, list, in), &phase)) {
+            const entity panel = zox_get_link(world, window, NodegraphSourceLink) == out &&
+                !zox_getv(window, NodegraphRedraw) ? zox_tst_nodegraph_view_panel(world, list, in) : 0;
+            if (!panel) {
                 return 0;
             }
+            on_element_clicked(world, dbg_player, panel);
             break;
-        case 6:
+        }
+        case 5:
             zox_tst_waiting = "the wire";
-            if (zox_get_link(world, in, VariableLink) != out || frames < 4) {
+            if (zox_get_link(world, in, VariableLink) != out || zox_getv(window, NodegraphRedraw)) {
                 return 0;
             }
             snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("nodegraph_edit.bmp"));
@@ -678,12 +636,10 @@ static byte zox_tst_nodegraph_edit_ready(ecs* world) {
         }
     }
     step++;
-    frames = 0;
     return 0;
 }
 
 static void zox_tst_nodegraph_edit_check(ecs* world) {
-    zox_tst_mouse_end();
     if (zox_valid(zox_tst_nodegraph_edit_graph)) {
         zox_delete(zox_tst_nodegraph_edit_graph);
     }

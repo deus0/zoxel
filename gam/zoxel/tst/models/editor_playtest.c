@@ -14,6 +14,38 @@
 //  - a game test: bash bsh/game_tests/run.sh editor_playtest
 static entity zox_tst_editor_playtest_head;
 
+// clicks e by the fake mouse over a few frames: 1 once clicked
+static byte zox_tst_nodegraph_edit_click(ecs* world, entity canvas, entity e, int* phase) {
+    int2 point;
+    if (!e || !zox_tst_ui_pointer_position(world, canvas, e, &point)) {
+        return 0;
+    }
+    if (*phase == 0) {
+        zox_tst_mouse(point, 0);
+        if (zox_tst_mouse_target(world, dbg_player) == e) {
+            *phase = 1;
+        }
+        return 0;
+    }
+    if (*phase == 1) {
+        zox_tst_mouse(point, 1);
+        *phase = 2;
+        return 0;
+    }
+    const entity pointer = zox_tst_mouse_pointer(world, dbg_player);
+    if (zox_tst_mouse_target(world, dbg_player) != e) {
+        zox_tst_mouse(point, 0);
+        *phase = 0;
+        return 0;
+    }
+    if (!pointer || zox_getv(pointer, ClickingEntity) != e) {
+        return 0;
+    }
+    zox_tst_mouse(point, 0);
+    *phase = 0;
+    return 1;
+}
+
 // the realm's first graph named name
 static entity zox_tst_editor_playtest_graph(ecs* world, entity realm, const char* name) {
     static entity graphs[1024];

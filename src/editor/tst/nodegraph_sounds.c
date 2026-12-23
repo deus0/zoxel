@@ -30,9 +30,18 @@ static byte zox_tst_ngs_shown(ecs* world, entity wave) {
     return symbol && zox_getv(symbol, Alpha) > 0;
 }
 
+// a wave clicked once it's there and no redraw waits (a click across one is lost); 1 once clicked
+static byte zox_tst_ngs_click(ecs* world, entity window, entity wave) {
+    if (!wave || zox_getv(window, NodegraphRedraw)) {
+        return 0;
+    }
+    on_element_clicked(world, dbg_player, wave);
+    return 1;
+}
+
 static byte zox_tst_nodegraph_sounds_ready(ecs* world) {
     static entity canvas, window, list, graph, wobble, tone, output, sound;
-    static int step, frames, phase;
+    static int step, frames;
     static byte clicked;
     static int2 point;
     zox_tst_progress(step);
@@ -86,7 +95,7 @@ static byte zox_tst_nodegraph_sounds_ready(ecs* world) {
                 return 0;
             }
             if (!playing) {
-                clicked = clicked || zox_tst_nodegraph_edit_click(world, canvas, zox_tst_ngs_wave(world, list, tone), &phase);
+                clicked = clicked || zox_tst_ngs_click(world, window, zox_tst_ngs_wave(world, list, tone));
                 return 0;
             }
             sound = playing;
@@ -96,8 +105,8 @@ static byte zox_tst_nodegraph_sounds_ready(ecs* world) {
             break;
         case 4:
             zox_tst_waiting = "clicked again, paused";
-            if (frames > 8 && !zox_has(sound, SoundPaused)) {
-                clicked = clicked || zox_tst_nodegraph_edit_click(world, canvas, zox_tst_ngs_wave(world, list, tone), &phase);
+            if (!zox_has(sound, SoundPaused)) {
+                clicked = clicked || zox_tst_ngs_click(world, window, zox_tst_ngs_wave(world, list, tone));
             }
             if (!zox_has(sound, SoundPaused)) {
                 return 0;
@@ -106,8 +115,8 @@ static byte zox_tst_nodegraph_sounds_ready(ecs* world) {
             break;
         case 5:
             zox_tst_waiting = "clicked again, going on";
-            if (frames > 8 && zox_has(sound, SoundPaused)) {
-                clicked = clicked || zox_tst_nodegraph_edit_click(world, canvas, zox_tst_ngs_wave(world, list, tone), &phase);
+            if (zox_has(sound, SoundPaused)) {
+                clicked = clicked || zox_tst_ngs_click(world, window, zox_tst_ngs_wave(world, list, tone));
             }
             if (zox_has(sound, SoundPaused)) {
                 return 0;
@@ -117,9 +126,7 @@ static byte zox_tst_nodegraph_sounds_ready(ecs* world) {
         case 6:
             zox_tst_waiting = "the output's wave clicked, playing in its place";
             if (playing == sound) {
-                if (frames > 8) {
-                    clicked = clicked || zox_tst_nodegraph_edit_click(world, canvas, zox_tst_ngs_wave(world, list, output), &phase);
-                }
+                clicked = clicked || zox_tst_ngs_click(world, window, zox_tst_ngs_wave(world, list, output));
                 return 0;
             }
             if (!playing || zox_valid(sound)) {
@@ -153,6 +160,6 @@ static byte zox_tst_nodegraph_sounds_ready(ecs* world) {
             return 1;
     }
     step++;
-    frames = clicked = phase = 0;
+    frames = clicked = 0;
     return 0;
 }
