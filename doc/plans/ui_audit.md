@@ -6,7 +6,6 @@ Settled by the refactor: two bars (now one, spawn_bar, tst ui_bars), a 3D label'
 their owner, the 2D canvas spread over ui's folders, the 3D widgets apart from the 2D ones.
 
 ## Bugs seen
-- 512 elements a 3D canvas, more are left out without a word (canvas3/sys/render.c:13,56): gather into a growing array
 - A 3D ui's children spawned in a frame are found in a ring of 1024, three arrays side by side, searched whole each
   spawn (fun/prefab3.c:6-28,46). Past 1024 in a frame a child turns 2D: pass the canvas kind down, or grow the ring
 - The slider's stick repeat is in two static arrays of 8 navigators (navigation/sys/gamepad_ui.c:96): NavigatorTimer holds it

@@ -2,6 +2,7 @@
 #include "layers.c"
 #include "ray_wide.c"
 #include "distance_fade.c"
+#include "many_elements.c"
 
 static void zox_tsts_canvas3(void) {
     zox_tst_add("ui3_cube_lines", zox_tst_ucl_ready, zox_tst_ucl_check, 30);
@@ -12,4 +13,5 @@ static void zox_tsts_canvas3(void) {
     zox_tst_ui_set_app("ui3_layers");
     zox_tst_add("ui3_ray_wide", zox_tst_ui3_ray_wide_ready, zox_tst_ui3_ray_wide_check, 5);
     zox_tst_add("ui3_distance_fade", zox_tst_ui3_distance_fade_ready, zox_tst_ui3_distance_fade_check, 5);
+    zox_tst_add("ui3_many_elements", zox_tst_ui3_many_elements_ready, zox_tst_ui3_many_elements_check, 5);
 }

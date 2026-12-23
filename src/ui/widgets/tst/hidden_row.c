@@ -1,11 +1,12 @@
 // tst: ui3_hidden_row_relabel, rebuilt glyphs stay out of the renderer's list until their row scrolls back.
 static int zox_tst_ui3_rendered_glyphs(ecs* world, entity canvas, entity label) {
-    entity elements[canvas3_elements_max];
-    const int count = canvas3_gather(world, canvas, elements, 0);
+    entity_array_d* elements = create_entity_array_d(initial_dynamic_array_size);
+    canvas3_gather(world, canvas, elements);
     int glyphs = 0;
-    for (int i = 0; i < count; i++) {
-        glyphs += zox_has(elements[i], Glyph) && zox_get_parent(world, elements[i]) == label;
+    for (size_t i = 0; i < elements->size; i++) {
+        glyphs += zox_has(elements->data[i], Glyph) && zox_get_parent(world, elements->data[i]) == label;
     }
+    dispose_entity_array_d(elements);
     return glyphs;
 }
 

@@ -62,7 +62,7 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   body in the void (zox_tst_void_setup with the xr sim's head), the head turned and leant by hand, feet and eyes
   checked, no menus or game
 - split_screen_game (ci, killed at 200s): two players from the menus into a game, "No Mouse Found on player"
-  (controllers/sys/game.c) logged. A second player's devices and canvas spawned alone, then its split view checked
+  (controllers/sys/game.c) logged. On a desktop it stops earlier: "the join ui shows [0] players, not 2" (2026-12-23). A second player's devices and canvas spawned alone, then its split view checked
 - block_crack_light (ci only, llvmpipe): "it never got its crack vox drawn and seen (stage [2])". A crack vox in an
   air chunk lit by hand (vodes3/fun/lights.c), its face lights read, no player or test level
 - block_break_player (ci, now and then; local under load once, 2026-12-12): "break [0] still has voxel [44] and GPU

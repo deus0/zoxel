@@ -10,9 +10,7 @@
 //      world, never hidden by it; those placed in it (name labels, speech, popups) hide behind walls: xr's eye render
 //      draws them apart (canvas3_pass), the world's, then the depth cleared, then the player's (Quest: the home's
 //      window drawn over the pause menu, its walls 0.7m away, the menu 1.2m)
-#define canvas3_elements_max 512
 byte canvas3_pass = 0;      // the canvases drawn: 0 all, 1 those in the world, 2 the player's
-static element3_drawn canvas3_drawn[canvas3_elements_max];     // a canvas's elements as drawn, its two passes'
 
 // the player's own: a child of its 2D canvas (spawn_window, huds3_spawn_root)
 static inline byte canvas3_over_world(ecs* world, entity e) {
@@ -43,8 +41,8 @@ static inline byte canvas3_in_view(ecs* world, entity e, const plane* planes) {
     return is_sphere_in_frustum(planes, float4x4_get_position(zox_getv(e, TransformMatrix)), radius);
 }
 
-// its shown elements under e, in tree order
-static inline int canvas3_gather(ecs* world, entity e, entity* elements, int count) {
+// its shown elements under e, in tree order, appended to elements
+static inline void canvas3_gather(ecs* world, entity e, entity_array_d* elements) {
     iter it = zox_children(world, e);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
@@ -53,13 +51,12 @@ static inline int canvas3_gather(ecs* world, entity e, entity* elements, int cou
             if (shrunk || (zox_has(e2, Invisible))) {
                 continue;
             }
-            if (count < canvas3_elements_max && zox_has(e2, Element3) && zox_has(e2, Layer)) {
-                elements[count++] = e2;
+            if (zox_has(e2, Element3) && zox_has(e2, Layer)) {
+                entity_array_d_add(elements, e2);
             }
-            count = canvas3_gather(world, e2, elements, count);
+            canvas3_gather(world, e2, elements);
         }
     }
-    return count;
 }
 
 void canvas3_render_system(iter* it) {
@@ -67,7 +64,9 @@ void canvas3_render_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     const MaterialTextured3D* attributes = NULL;
-    element3_drawn* drawn = canvas3_drawn;
+    entity_array_d* elements = create_entity_array_d(initial_dynamic_array_size);
+    element3_drawn* drawn = NULL;
+    size_t drawn_capacity = 0;
     plane planes[6];
     planes_from_view_projection(render_view_cull(), planes);
     for (int i = 0; i < it->count; i++) {
@@ -82,26 +81,33 @@ void canvas3_render_system(iter* it) {
         if (alpha <= 0) {
             continue;
         }
-        entity elements[canvas3_elements_max];
-        const int count = canvas3_gather(world, e, elements, 0);
+        elements->size = 0;
+        canvas3_gather(world, e, elements);
+        const int count = elements->size;
         if (!count) {
             continue;
         }
         for (int a = 1; a < count; a++) {
-            const entity element = elements[a];
+            const entity element = elements->data[a];
             const byte layer = zox_getv(element, Layer);
             int b = a;
-            while (b > 0 && zox_getv(elements[b - 1], Layer) > layer) {
-                elements[b] = elements[b - 1];
+            while (b > 0 && zox_getv(elements->data[b - 1], Layer) > layer) {
+                elements->data[b] = elements->data[b - 1];
                 b--;
             }
-            elements[b] = element;
+            elements->data[b] = element;
         }
         if (!attributes) {
             attributes = element3_draw_begin(world);
             if (!attributes) {
+                dispose_entity_array_d(elements);
+                zox_free(drawn);
                 return;
             }
+        }
+        if ((size_t) count > drawn_capacity) {
+            drawn = zox_realloc(drawn, count * sizeof(element3_drawn));
+            drawn_capacity = count;
         }
         float4x4 turn_matrix;
         const float4x4* turn = element3_billboard_turn(world, e, &turn_matrix) ? &turn_matrix : NULL;
@@ -109,7 +115,7 @@ void canvas3_render_system(iter* it) {
         zox_gpu_float(attributes->alpha, alpha);
         int shown = 0;
         for (int a = 0; a < count; a++) {
-            shown += element3_prepare(world, elements[a], turn, &drawn[shown]);
+            shown += element3_prepare(world, elements->data[a], turn, &drawn[shown]);
         }
         element3_draw_pass(attributes, 0);
         for (int a = 0; a < shown; a++) {
@@ -123,5 +129,7 @@ void canvas3_render_system(iter* it) {
     if (attributes) {
         element3_draw_end(attributes);
     }
+    dispose_entity_array_d(elements);
+    zox_free(drawn);
     zox_sys_on_end();
 } zoxd_system(canvas3_render_system);

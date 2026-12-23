@@ -42,8 +42,8 @@ Code: [src/ui/canvas3/sys/render.c](../../src/ui/canvas3/sys/render.c) (`canvas3
   past y (not drawn), between them its `alpha` uniform (ui3D.frag) scales it, depth pass too; worked out each draw, so
   each eye and split screen camera sees its own. Name labels fade from 8 to 12 metres (tst `ui3_distance_fade`).
 - A hidden element hides its subtree (`canvas3_gather` skips it): texts set their own `RenderDisabled` from their
-  text (empty is hidden), so a hidden row's text came back when relabelled. The gather's cap is 512 elements: every
-  glyph is an element, a nine row list of 20 letter labels overflowed the old 128.
+  text (empty is hidden), so a hidden row's text came back when relabelled. It holds any
+  number of elements (tst `ui3_many_elements`): every glyph is one.
 
 ## Learnings
 
