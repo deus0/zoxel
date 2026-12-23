@@ -10,7 +10,7 @@
 #define zox_tst_trf_kinds 4
 #define zox_tst_trf_mark 201
 static const char* zox_tst_trf_names[zox_tst_trf_kinds] = { "mountain", "town", "highway", "bare" };
-static const int2 zox_tst_trf_region_at = { 3, -2 };
+static const int2 zox_tst_trf_region_at = { 0, 0 };    // always settled (fun/settled.c)
 static byte zox_tst_trf_stage = 0;
 static int zox_tst_trf_frames = 0;
 static int2 zox_tst_trf_at[zox_tst_trf_kinds];

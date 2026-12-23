@@ -19,6 +19,7 @@ zoxc_float(ExperienceMax);
 zoxc_float(StatLevelReward);    // currency gained per level up
 zoxc_float(StatScaleAmount);    // bonus per point of the StatScaleLink attribute
 zoxc_float(StatBonus);          // attribute bonus currently applied to a users stat
+zoxc_byte(LevelsRaise);         // levels a new npc is over its kind's, given to its stats once they're there (levels_raise_system)
 // special stats
 zox_tag(StatHealth);
 zox_tag(StatSoul);
@@ -56,6 +57,7 @@ void zox_components_stats(ecs *world) {
     zoxd_float(ExperienceMax);
     zoxd_float(StatLevelReward);
     zoxd_float(StatScaleAmount);
+    zoxd_byte(LevelsRaise);
     zoxd_float(StatBonus);
     // special stats
     zoxd_tag(StatHealth);

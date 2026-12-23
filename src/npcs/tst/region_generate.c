@@ -34,7 +34,7 @@ byte zox_tst_region_generate_ready(ecs* world) {
     }
     if (!zox_tst_rg_region) {
         const int length = octree_size(zox_getv(terrain, NodeDepth)) * region_dividor;
-        const int2 position = { 3, -2 };
+        const int2 position = { 0, 0 };      // the world's middle, always settled (towns/fun/settled.c)
         zox_tst_rg_region = spawn_region(world, prefab_region, terrain, zox_tst_rg_seed, position, int2_one,
             int2_scale1(position, length), int2_single(length));
         zox_tst_generate_from(world, zox_tst_rg_region, NULL, 0);

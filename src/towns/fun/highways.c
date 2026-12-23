@@ -1,7 +1,7 @@
 // Highways: a lattice of roads over the whole world, worked out where they're drawn (nothing holds them, no step)
 //  - a node every highway_spacing blocks, jittered in its cell's middle half, from the terrain's seed
 //  - each node links east or north from its seed (a tree that joins up as it goes), some both ways (loops)
-//  - a node in or near a town or a mountain or out at sea is left out, a link crossing a town too (the heights a highway levels to
+//  - a node in or near a town or a mountain, in the wild (fun/settled.c) or out at sea is left out, a link crossing a town too (the heights a highway levels to
 //    are the terrain's, mountains aren't in them: it cut trenches through them); each town links its gate (straight
 //    out highway_out blocks first) to its nearest node left with a clear line
 //  - a tunk draws the links crossing it (highways_in_box): only the nodes round it, their regions' towns and two
@@ -33,6 +33,7 @@ typedef struct {
     int2 mountains[highway_towns_max];      // its placement circles: mountains, dungeons
     byte mountain_radii[highway_towns_max];
     byte mountains_count;
+    byte settled;
 } HighwayRegion;
 
 typedef struct {
@@ -87,6 +88,7 @@ static inline HighwayRegion* highway_region(Highways* h, int2 block) {
     r->position = position;
     r->count = 0;
     r->mountains_count = 0;
+    r->settled = !zox_has(region, RegionSettled) || zox_getv(region, RegionSettled) > settled_wild;
     iter it = zox_children(world, region);
     while (zox_children_next(it)) {
         for (int i = 0; i < it.count; i++) {
@@ -116,9 +118,12 @@ static inline void highway_town_gate(ecs* world, HighwayTown* t) {
     t->out = int2_add(shape.center, build_turn(shape.gate_side, shape.gate_along, rect_out + highway_out));
 }
 
-// a town or mountain near a point (within margin), 0 if none
+// a town or mountain near a point (within margin) or nobody living round it, 0 if none
 static inline byte highway_blocked_near(Highways* h, int2 p, int margin) {
     const HighwayRegion* r = highway_region(h, p);
+    if (r && !r->settled) {
+        return 1;
+    }
     for (byte i = 0; r && i < r->count; i++) {
         const HighwayTown* t = &r->towns[i];
         if (abs(p.x - t->center.x) <= t->size.x / 2 + margin && abs(p.y - t->center.y) <= t->size.y / 2 + margin) {

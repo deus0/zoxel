@@ -10,6 +10,20 @@ static inline byte npc_spawn_movement_locks(ecs* world, entity npc) {
     return movement_lock_chunk | ((zox_has(npc, CharacterUnique) || zox_has(npc, SkeletonOwner)) ? movement_lock_bounds : 0);
 }
 
+// a monster above its kind's level by how dangerous its region is (RegionDanger), from about half of it up to it, a
+//  dungeon's deeper still
+#define npc_dungeon_levels 2
+static inline void npc_raise_levels(ecs* world, entity npc, entity type, entity region, uint seed, byte more) {
+    if (!zox_has(type, Monster)) {
+        return;
+    }
+    const byte danger = zox_valid(region) && zox_has(region, RegionDanger) ? zox_getv(region, RegionDanger) : 0;
+    const byte levels = seed_range(seed, (danger + 1) / 2, danger + 1) + more;
+    if (levels) {
+        zox_setv(npc, LevelsRaise, levels);
+    }
+}
+
 // dungeon monsters: the monster rooms of its region's dungeons whose floor is in this chunk (dungeons
 //  dungeon_monster_rooms_in), each its count of monsters on its floor, the realm's Monster types by their SpawnChance
 //  - their homes from npc_dungeon_home up (a room's first, its count after), alive ones not spawned again
@@ -67,6 +81,7 @@ static inline byte npcs_spawn_dungeon_monsters(ecs* world, entity chunk, entity 
             zox_link(world, chunk, ChunkCharacters, npc);
             zox_setv(npc, NpcHome, npc_dungeon_home + home);
             zox_setv(npc, HomePosition, position);
+            npc_raise_levels(world, npc, type, region, npc_seed, npc_dungeon_levels);
             spawned++;
         }
     }
@@ -264,6 +279,7 @@ void terrain_characters_spawn_system(iter* it) {
             zox_link(world, e, ChunkCharacters, e2);
             zox_setv(e2, NpcHome, j);
             zox_setv(e2, HomePosition, position);
+            npc_raise_levels(world, e2, meta, zox_valid(tunk) ? zox_get_link(world, tunk, RegionLink) : 0, npc_seed, 0);
             npcs_spawned_this_frame++;
             if (dbg_length) {
                 spawn_arrow3D(

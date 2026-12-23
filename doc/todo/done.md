@@ -7,6 +7,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-24
 - 2026-12-24 [web] the game is drawn at full resolution on web too, it began at a quarter each way. The Downscale slider is there for a slow phone (tst camera_downscale)
 - 2026-12-24 [logs] a game log of a player's hits, kills, items, levels and quests: its new lines on screen one at a time, all in a window off the taskbar with filters (doc/modules/logs.md, tst game_log game_log_lines game_log_window)
+- 2026-12-24 [towns] cities, towns and villages stand by how good their land is, the rest is wild and dangerous, and monsters are stronger there and in dungeons (tst region_settled levels_raise)
 - 2026-12-24 [towns] one picture with everything on it from a maps dump, `bash bsh/tool.sh maps --atlas` after `--regions <n>`
 - 2026-12-24 [ui] the ui scale fits its window: its tighter side sets it (a phone on web had a 1280x720 screen's, cut off), it follows a resize, the slider goes from half of it to it, and options opens again as it's let go (tst ui_scale_window, ui_scale_slider)
 - 2026-12-24 [music] every realm has a battle song, in one of three styles with drums (kick, snare, hat, tom, crash), playing while a foe fights you (tst music_battle in_battle town_enter)

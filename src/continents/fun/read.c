@@ -2,7 +2,8 @@
 //  streams, a test with no terrain): planned from the seed, the same bytes
 static inline entity continent_made(ecs* world, entity terrain, int2 position) {
     const entity continent = terrain ? int2_hashmap_get(zox_get(terrain, ContinentLinks)->value, position) : 0;
-    return zox_valid(continent) && !zox_has(continent, Generating) ? continent : 0;
+    // just spawned, its components come at the merge
+    return zox_valid(continent) && zox_has(continent, LandMap) && !zox_has(continent, Generating) ? continent : 0;
 }
 
 // how high the land lies there, and how hard its plates close (continent_uplift_still neither way)

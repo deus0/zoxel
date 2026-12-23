@@ -11,6 +11,7 @@ float player_health_base = 10;
 float npc_attribute_level_increase = 1;
 float npc_speed_base = 0.55f;
 float npc_speed_max = 1.2f;
+float npc_damage_level_increase = 0.2f;     // its physical damage
 // regen
 float base_regen = 1;
 float player_base_regen = 1;

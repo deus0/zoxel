@@ -7,8 +7,7 @@ Work running or queued now, and who has it. Finished items go to [done.md](done.
 Every task taken from a doc/todo file, its file named (decided 2026-12-22); done ones go to done.md.
 | task | item | state |
 |---|---|---|
-| test-windows-g1 to g4 | current.md 3, item 5: render tests' windows | queued |
-| selected-label, window-maximize-resize | ui.md | queued |
+| about 100 small ones: test windows, first tests, duplicates, fixes, module pages | [refactors.md](refactors.md) | queued 2026-12-24 |
 | inputs, one action layer | [inputs.md](../plans/inputs.md) | steps 1 to 6.4 landed (2026-12-23), 7 and 10 agreed, their core change shown first |
 
 ## Workers

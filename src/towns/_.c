@@ -17,6 +17,7 @@ byte zox_disable_homes = 0;
 #include "set/_.c"
 #include "com/_.c"
 #include "pre/_.c"
+#include "fun/settled.c"
 #include "fun/build.c"
 #include "fun/home.c"
 #include "fun/paths.c"

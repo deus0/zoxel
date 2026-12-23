@@ -1,5 +1,15 @@
 # Towns
 
+## Where they stand
+
+- people settle where they can live: mild green land, by the sea, or beside high ground for its mines, never on a peak or
+  out at sea
+- a few true cities, far apart, each the best land for a long way round. Towns lie round a city, villages past them, and
+  the rest is wilderness with a lone village now and then
+- a new world always starts by a city
+- danger grows away from people: none by a city, a little past its villages, the most where nobody could live. Monsters are
+  that many levels stronger, and a dungeon's stronger still
+
 ## Layout
 
 - districts: housing, trade, industrial, slums, nobles and more, each its own look and people
@@ -15,6 +25,17 @@
 ## Guards
 
 - some of a town's people are guards: villagers in the realm's plate armour, a sword on their back
+
+## Raids
+
+- to monsters a town is a dungeon: a pack from the wilds or from a dungeon raids it as players raid theirs. Its guards are
+  the monsters, its homes the treasure rooms, its strongest guard the boss
+- the more dangerous the land round a town, the more often it's raided. A city's guards are stronger, a village asks for
+  help, a quest to defend it
+- the town knows it's coming: a bell, guards run to the gate, its people hide in their homes
+- a raid that wins carries its loot home: that dungeon is richer after, its chests hold the town's things till someone
+  takes them back
+- players raid too: as a monster, or against another player's town, its name comes up as a dungeon's does
 
 ## Work and coin
 

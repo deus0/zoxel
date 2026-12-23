@@ -348,20 +348,25 @@ static inline int zox_tst_block_id(ecs* world, entity realm, entity tag) {
     return zox_valid(block) ? zox_getv(block, BlockIndex) : 0;
 }
 
-static inline const char* zox_tst_block_name(ecs* world, entity realm, byte id) {
+static inline entity zox_tst_block_at(ecs* world, entity realm, byte id) {
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
     for (int i = 0; blocks && i < blocks->length; i++) {
         if (zox_getv(blocks->value[i], BlockIndex) == id) {
-            return zox_getn(blocks->value[i]);
+            return blocks->value[i];
         }
     }
-    return "unknown";
+    return 0;
+}
+
+static inline const char* zox_tst_block_name(ecs* world, entity realm, byte id) {
+    const entity block = zox_tst_block_at(world, realm, id);
+    return block ? zox_getn(block) : "unknown";
 }
 
 // tst: town_fixture_homes, homes are placed inside their towns, apart from each other, a few a town, of 3 types or more (home_types)
 //  - off their town's square, a road from each door, its gate on its wall (towns/fun/town.c)
 //  - its roads go round its homes: no road's middle line crosses a home (they cut through them before)
-//  - bare regions of their own seeds on the explicit world's terrain (world_only.c: its heights, no player, no
+//  - bare regions of their own seeds on the explicit world's terrain (round its middle, a city and its towns (fun/settled.c); world_only.c: its heights, no player, no
 //    streaming), from their towns step: the real region_towns_system, homes_spawn_system and town_roads_system, until
 //    every region's towns are placed (no GenerateTowns) and every town's roads are done (a 300 frame cap); the later
 //    modules' work goes on as it would (dungeons, population)
@@ -378,7 +383,7 @@ byte zox_tst_town_fixture_homes_ready(ecs* world) {
     const int length = octree_size(zox_getv(terrain, NodeDepth)) * region_dividor;
     if (!zox_tst_homes_regions[0]) {
         for (int i = 0; i < zox_tst_homes_regions_count; i++) {
-            const int2 position = { 4 + i * 2, 3 };
+            const int2 position = { i & 1, i >> 1 };
             zox_tst_homes_regions[i] = spawn_region(world, prefab_region, terrain, 1234 + i * 7919, position, int2_one,
                 int2_scale1(position, length), int2_single(length));
             const entity done[] = { zox_id(GenerateMountains) };

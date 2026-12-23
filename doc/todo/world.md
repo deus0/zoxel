@@ -45,11 +45,13 @@ alone. Its prototype is on the `terrain-shapes` branch.
 - [ ] territories on the continent, a race each (catmen, orcs and more, in the realm's data): a new game starts in a town of
   one, the seed picks which (2026-12-23). After step 1's land, its data and rules to settle first; races is an empty
   module now, and the town is picked among the regions loaded round the middle (controllers3/game/town_placer.c)
+- [ ] resources on the continent (2026-12-24): which ores and how much lie in each region, more where plates close. Cities and
+  towns stand by mines for them, coins, forges and trade follow, a town's own goods come from what lies round it. Till then
+  a mild region beside high ground counts as good for a mine (towns/fun/settled.c)
 - [ ] a single column stands as a spike now and then where it alone reaches the next ledge
 
 ## Generation, Biomes and Regions
-- Population: more info per tunk (who lives there, how many), a level per region (like Trove), regions harder the
-  further from the origin (the world's scale to decide)
+- Population: more info per tunk (who lives there, how many)
 - WetChunk (2026-12-23): a tag on a chunk that holds water, set as landfill writes it, kept right by edits and flow. Who asks
   for water a block at a time looks only in those: bodies swimming, the underwater camera, water's meshes, later fish and boats
 - Meaningful names (later, 2026-12-23): towns, people and places named for what they are (a port, a founder, a race's

@@ -7,6 +7,8 @@ zoxc_byte(GenerateTown);
 zoxc_byte(WallThickness);
 zoxc_byte(WallHeight);
 zoxc_byte2(TownSize);
+zoxc_byte(RegionSettled);    // how settled a region is, settled_wild to settled_city (fun/settled.c)
+zoxc_byte(RegionDanger);     // levels a region's monsters are over their kind's at most (fun/settled.c)
 zoxc_byte(TownGateSide);    // the wall its gate is in: 0 +z, 1 +x, 2 -z, 3 -x (fun/build.c's facings), from its seed
 zoxc_byte(TownGateAt);      // its gate along that wall, blocks from its middle plus 128
 zox_tag(TownTexture);
@@ -33,6 +35,8 @@ void zox_components_towns(ecs* world) {
     zoxd_byte(WallThickness);
     zoxd_byte(WallHeight);
     zoxd_byte2(TownSize);
+    zoxd_byte(RegionSettled);
+    zoxd_byte(RegionDanger);
     zoxd_byte(TownGateSide);
     zoxd_byte(TownGateAt);
     zoxd_tag(TownTexture);

@@ -3,8 +3,21 @@
 
 // TODO: Add Region Position to Town Positions
 #define town_dry_attempts 16        // places tried for a town on dry land
+#define town_main_attempts 64       // for a region's city or town, the last half of them a town's size
 #define town_dry_seed_shift 7919
 #define town_wet_most 0.15f       // of a town's ground under water at most (any made most worlds townless)
+
+typedef struct {
+    byte2 sizes;        // blocks a side of its city or its town, the least and the most
+    byte2 villages;     // how many, the last left out
+} TownsPlan;
+#define town_lone_chance 12         // one in this many wild regions has a village
+static const TownsPlan towns_plans[] = {
+    [settled_wild] = { { 64, 96 }, { 0, 1 } },
+    [settled_village] = { { 64, 96 }, { 0, 3 } },
+    [settled_town] = { { 96, 128 }, { 1, 3 } },
+    [settled_city] = { { 128, 160 }, { 1, 4 } },
+};
 
 // A region's towns (GenerateTowns, its work as it starts generating: the observer below), after its mountains (its
 //  query's !GenerateMountains): each a rect zone apart from them
@@ -13,9 +26,6 @@ void region_towns_system(iter* it) {
     byte dbg_log = 0;
     uint max_attempts = 100;
     int seed_shift = 369;
-    byte2 towns_count = (byte2) { 1, 9 };
-    byte2 min_size = (byte2) { 64, 64 };
-    byte2 max_size = (byte2) { 160, 160 };
     byte2 wall_height_range = (byte2) { 5, 12 };
     byte2 wall_thickness_range = (byte2) { 5, 12 };
     byte2 region_padding = byte2_single(8);
@@ -32,10 +42,6 @@ void region_towns_system(iter* it) {
         zox_sys_i(BlockPosition2, block_position);
         zox_sys_i(BlockSize2, block_size);
         zox_sys_o(GenerateCounter, counter);
-        byte spawn_count = seed_range(seed->value, towns_count.x, towns_count.y);
-        if (dbg_log) {
-            zox_log("[%s] Is Spawning [%i] Towns", zox_get_name(e), spawn_count);
-        };
         entity terrain = zox_get_parent(world, e);
         if (!zox_valid(terrain)) {
             continue;
@@ -54,14 +60,27 @@ void region_towns_system(iter* it) {
         //  in the sea, their homes over the water)
         TerrainHeights th;
         const byte has_heights = terrain_heights_begin(world, terrain, &th);
+        // a city or a town first, then villages, by how settled it is (fun/settled.c)
+        byte danger = 0;
+        const byte settled = has_heights ? region_settled_at(world, terrain, th.seed, zox_getv(e, RegionPosition), &danger) : settled_city;
+        zox_setv(e, RegionSettled, settled);
+        zox_setv(e, RegionDanger, danger);
+        const TownsPlan* plan = &towns_plans[settled];
+        const byte first = settled >= settled_town || (settled == settled_wild && !seed_range(seed->value + seed_shift, 0, town_lone_chance));
+        const byte spawn_count = first + seed_range(seed->value, plan->villages.x, plan->villages.y);
         const int sea = terrain_sea_height * render_distance_y;
         for (int j = 0; j < spawn_count; j++) {
             int2 town_position;
             byte2 town_size;
             byte placed = 0;
-            for (int k = 0; k < town_dry_attempts && !placed; k++) {
+            const byte main = !j && settled >= settled_town;     // its city or town
+            const int attempts = main ? town_main_attempts : town_dry_attempts;
+            for (int k = 0; k < attempts && !placed; k++) {
+                const byte2 sizes = !main ? towns_plans[settled_village].sizes :
+                    k < attempts / 2 ? plan->sizes : towns_plans[settled_town].sizes;
                 if (!region_zones_place_rect(&zones, seed->value + j * seed_shift + k * town_dry_seed_shift, block_position->value,
-                    block_size->value, region_padding, min_size, max_size, town_padding, max_attempts, &town_position, &town_size)) {
+                    block_size->value, region_padding, byte2_single(sizes.x), byte2_single(sizes.y), town_padding, max_attempts,
+                    &town_position, &town_size)) {
                     break;
                 }
                 // out at sea its middle says so, its columns not read

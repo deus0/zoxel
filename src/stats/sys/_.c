@@ -4,6 +4,7 @@
 #include "level_up.c"
 #include "experience.c"
 #include "character.c"
+#include "levels_raise.c"
 #include "world_labels.c"
 #include "character_player.c"
 
@@ -61,6 +62,14 @@ void zox_systems_stats(ecs *world) {
         [none] characters.Character,
         [none] core.Initialize,
         [none] !players.PlayerCharacter
+    );
+    zox_system_1(
+        levels_raise_system,
+        zoxp_spawn,
+        [in] stats.LevelsRaise,
+        [none] characters.Character,
+        [none] !core.PreInitialize,
+        [none] !core.Initialize
     );
     zox_system_1(
         player_character_stats_system,
