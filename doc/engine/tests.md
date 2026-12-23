@@ -73,6 +73,11 @@ A test that passes alone and fails in a full run waits on time, not on what it n
   `tst town_light`), not on its first frames while chunks still swap detail.
 - **Its own things**: parallel copies share nothing but the machine; a test that finds things by a fixed id or the
   first row can find another's (`tst network_join_game`: each room's id is its port).
+- **A flaky test is redone, not rerun** (2026-12-23): minimal, and the same answer every run. A function or an event called
+  directly, plain values or a few entities, a fixed step and seed. A rerun only unblocks today.
+- **Simulated input a step at a time**: only where input is what's tested. Set the device, run the system that reads it,
+  check at once (`tst input_bindings`). A press left for some later frame can land on a redraw and be lost: elsewhere
+  click by the event itself, `on_element_clicked` (`tst nodegraph_values`).
 - **The smallest fixture**: a test that boots a game to check two doors waits on the whole game under load
   (`tst door_rays` now runs on the air chunk, 110s to 1.3s).
 - **Prove it**: break the behaviour, see it fail with a message that says why, restore. Then 6 copies x 2 rounds.

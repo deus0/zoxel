@@ -691,8 +691,9 @@ static void zox_tst_nodegraph_edit_check(ecs* world) {
 
 // tst: nodegraph_values, a variable's value typed in, and a node deleted from its right click menu
 //  - a graph: a start node, a variable "box" 8 8 8
-//  - click box's panel: its value field under it, "8 8 8"; "4 5 6" typed and Enter: box is 4 5 6
-//  - right click start's panel: one item, "delete start"; clicked: start gone, the graph without a start
+//  - no mouse, its panels clicked by their event (on_element_clicked), each step once the view is redrawn
+//  - box's panel clicked: its value field under it, "8 8 8"; "4 5 6" typed and Enter: box is 4 5 6
+//  - its menu opened on start's panel (nodegraph_view_menu, as a right click does): one item, "delete start"; clicked: start gone, the graph without a start
 static entity zox_tst_nodegraph_values_graph;
 
 entity zox_tst_nodegraph_values_field(ecs* world, entity list, entity target) {
@@ -708,10 +709,8 @@ entity zox_tst_nodegraph_values_field(ecs* world, entity list, entity target) {
 
 static byte zox_tst_nodegraph_values_ready(ecs* world) {
     static entity canvas, window, list, start, box, literal, field;
-    static int step, frames, phase;
-    static int2 point;
+    static int step;
     zox_tst_progress(step);
-    frames++;
     if (step == 0 && !zox_tst_ui_fixture_canvas(world)) {
         return 0;
     }
@@ -731,15 +730,15 @@ static byte zox_tst_nodegraph_values_ready(ecs* world) {
         case 1:
             zox_tst_waiting = "box's panel clicked";
             list = window ? get_editor_window_list(world, window) : 0;
-            if (!list || frames < 8 || !zox_tst_nodegraph_edit_click(world, canvas,
-                zox_tst_nodegraph_view_panel(world, list, box), &phase)) {
+            if (!list || zox_getv(window, NodegraphRedraw) || !zox_tst_nodegraph_view_panel(world, list, box)) {
                 return 0;
             }
+            on_element_clicked(world, dbg_player, zox_tst_nodegraph_view_panel(world, list, box));
             break;
         case 2:
             zox_tst_waiting = "box's value field";
             field = zox_tst_nodegraph_values_field(world, list, box);
-            if (!field || frames < 8) {
+            if (!field || zox_getv(window, NodegraphRedraw)) {
                 return 0;
             }
             {
@@ -754,7 +753,7 @@ static byte zox_tst_nodegraph_values_ready(ecs* world) {
         case 3:
             zox_tst_waiting = "box set by its field";
             field = zox_tst_nodegraph_values_field(world, list, literal);
-            if (frames < 8 || !field || !byte3_equals(zox_getv(box, Byte3Value), (byte3) { 4, 5, 6 })) {
+            if (zox_getv(window, NodegraphRedraw) || !field || !byte3_equals(zox_getv(box, Byte3Value), (byte3) { 4, 5, 6 })) {
                 return 0;
             }
             {
@@ -769,24 +768,15 @@ static byte zox_tst_nodegraph_values_ready(ecs* world) {
         case 4: {
             zox_tst_waiting = "the local pin edit and the start panel";
             const entity panel = zox_tst_nodegraph_view_panel(world, list, start);
-            if (frames < 8 || zox_getv(literal, IntValue) != 34 || !panel ||
-                !zox_tst_ui_pointer_position(world, canvas, panel, &point)) {
+            if (zox_getv(window, NodegraphRedraw) || zox_getv(literal, IntValue) != 34 || !panel) {
                 return 0;
             }
-            zox_tst_mouse_right(point, 1);
+            const int4 place = zox_getv(panel, PanBase);
+            nodegraph_view_menu(world, list, dbg_player, (int2) { place.x, place.y });
             break;
         }
-        case 5:
-            zox_tst_waiting = "the right press on start";
-            zox_tst_mouse_right(point, 1);
-            if (!zox_get_link(world, list, PanDraggerLink)) {
-                return 0;
-            }
-            zox_tst_mouse_right(point, 0);
-            break;
-        case 6: {
+        case 5: {
             zox_tst_waiting = "its delete item clicked";
-            zox_tst_mouse_right(point, 0);
             entity item = 0;
             entity children[nodegraph_view_max * 2];
             const uint count = zox_get_children(world, list, children, nodegraph_view_max * 2);
@@ -795,10 +785,11 @@ static byte zox_tst_nodegraph_values_ready(ecs* world) {
                     item = children[i];
                 }
             }
-            if (frames < 8 || !zox_tst_nodegraph_edit_click(world, canvas, item, &phase)) {
+            if (!item) {
                 return 0;
             }
             zox_tst_check(zox_getv(item, Target) == start, "the delete item isn't start's");
+            on_element_clicked(world, dbg_player, item);
             break;
         }
         default:
@@ -811,12 +802,10 @@ static byte zox_tst_nodegraph_values_ready(ecs* world) {
             return 1;
     }
     step++;
-    frames = 0;
     return 0;
 }
 
 static void zox_tst_nodegraph_values_check(ecs* world) {
-    zox_tst_mouse_end();
     if (zox_valid(zox_tst_nodegraph_values_graph)) {
         zox_delete(zox_tst_nodegraph_values_graph);
     }

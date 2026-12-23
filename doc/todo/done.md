@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [editor] nodegraph_values clicks by event, no mouse and no frame counts: it stalled now and then and held up the nightlies
 - 2026-12-23 [games] zixel is a platformer: rolling hills, solid tiles, gravity, a jump over 3 tiles, cut short when let go (tst zixel_play, tile_collision); zwarm's water and rock are in the way
 - 2026-12-23 [rendering] a 2D sprite is as big as its scale says (it was a fifth)
 - 2026-12-23 [textures] a block texture's outline is a node of its own (border: any colour and width), the Outlines setting turns it on and off in play, a game sets its default (tst texture_border)

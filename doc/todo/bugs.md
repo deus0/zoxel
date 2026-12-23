@@ -141,8 +141,6 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   (`zoxd_nf_links`), i.e. unlinked twice in one merge: `flecs_sparse_remove_id` returns true for an id already removed
   (`flecs.c`, `type->count != old_type_count`). Found 2026-12-23 by the input maps, theirs fragments instead. To fix: a
   patch in `bsh/flecs_patches` that returns false there, a check in `links_api`
-- nodegraph_values: after its fix (2026-12-22) 2 of the first 5 runs still stalled at "its delete item clicked", then 0 of 40 (again on CI 2026-12-23), a
-  loaded machine too. The cause of those two not found: if it comes back, log what redraws the view (window.c, menu.c)
 - A rare crash in the light flood (lights3/sys/flood.c:77, reading a neighbour chunk's voxels): seen once each in
   place_hit and load_lids by two runs (2026-12-14), not in 16 runs since. The flood reads a neighbour's VoxelNode
   without its VoxelNodeLock (meshing, build_grid.c, takes it). Fixed 2026-12-18: the read under the neighbour's
