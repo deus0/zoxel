@@ -123,8 +123,8 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
       end; the 7th tab is the action bar's own (lit while it's shown, no window), kept as doc/design/ui.md says
 3. [ ] [xr] the Vulkan build: its eyes upright (done 2026-12-16, the eye pass flipped), its fps against GL, the battery watched (doc/howto/playtest.md)
 4. [ ] [xr] one game window open at a time: taskbar_close_others already closes the rest (tst xr_one_window
-      passes); check on the headset which path opened two (the direct ActiveState writes only sync toggles). Queued: xr-one-window-fix, a
-      window closed by resume or death leaves its frame on, and the next opening opens it again
+      passes); check on the headset which path opened two (the direct ActiveState writes only sync toggles). One path fixed
+      2026-12-23: a window closed by resume or death left its frame on, and the next opening opened it again
 ## 3. Test fixes
 1. [ ] [parts] a shirt isn't worn at all by seed: clothes fails at Block Res 4 to 6 with seed 666 (zox_tst_seed=666), the
       shirt's front 447 skin holes of 959 cells, none of its voxels or colours in the body. Not a ripped one (read

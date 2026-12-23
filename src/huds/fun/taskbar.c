@@ -7,6 +7,16 @@ byte player_navigates_uis(ecs* world, entity player) {
         zox_get_children_by_id(world, player, navigators, 1, zox_id(DeviceNavigator));
 }
 
+// clears the taskbar frame linked to a window: left with ActiveState 1 it would reopen through
+//  taskbar_close_others when the next window's frame is toggled, leaving two game windows open
+static void clear_taskbar_frame(ecs* world, entity window) {
+    entity toggle = zox_get_link(world, window, ToggleLink);
+    if (zox_valid(toggle)) {
+        zox_setv(toggle, ActiveState, 0);
+        zox_add(toggle, ActiveStateDirty);
+    }
+}
+
 // nested function (GCC extension)
 void on_closed_taskbar_window(
     ecs *world,
@@ -118,6 +128,7 @@ void close_game_uis(ecs* world, entity canvas) {
             }
             const entity window = zox_get_child_by_id(world, canvas, data->component_id);
             if (zox_valid(window)) {
+                clear_taskbar_frame(world, window);
                 zox_delete(window);
             }
         }

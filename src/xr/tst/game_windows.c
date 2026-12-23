@@ -4,9 +4,10 @@
 //  - xr_menus_actionbar: the action bar stays open with them, the right ray picks its slot (in the menus a click on it
 //    moves items, as the inventory's)
 //  - xr_one_window: two game windows opened in turn by their frames: only the second stays open (the action bar beside)
+//  - xr_one_window_closed: as xr_one_window but close_game_uis closes A between the two: only B stays open
 //  - run: bash bsh/tst.sh xr_one_window
 int zox_tst_xr_gw_stage = 0;
-byte zox_tst_xr_gw_test = 1;            // the stage tested (1 to 3) after the menus open
+byte zox_tst_xr_gw_test = 1;            // the stage tested (1 to 4) after the menus open
 int zox_tst_xr_gw_frames = 0;
 int zox_tst_xr_gw_lit = -1;             // the lit frames' mask before the triggers
 byte zox_tst_xr_gw_stepped = 0;         // the triggers changed it
@@ -48,6 +49,18 @@ static int zox_tst_xr_gw_lit_mask(ecs* world, entity canvas, entity* frames, int
 static void zox_tst_xr_gw_next(void) {
     zox_tst_xr_gw_stage++;
     zox_tst_xr_gw_frames = 0;
+}
+
+// toggles the first game window frame not open and not the second's yet (its window opens or closes)
+static void zox_tst_xr_gw_open_another(ecs* world, entity player, entity* frames, int count) {
+    for (int i = 0; i < count; i++) {
+        const entity window_id = zox_getv(frames[i], TaskbarWindowID);
+        if (!zox_getv(frames[i], ActiveState) && window_id != zox_id(MenuActions) && frames[i] != zox_tst_xr_gw_second) {
+            zox_tst_xr_gw_second = frames[i];
+            taskbar_frame_toggle(world, frames[i], player);
+            break;
+        }
+    }
 }
 
 byte zox_tst_xr_game_windows_ready(ecs* world) {
@@ -119,16 +132,24 @@ byte zox_tst_xr_game_windows_ready(ecs* world) {
             zox_tst_waiting = "two game windows opened in turn";
             if (f == 1 || f == 30) {
                 // the first frame of a game window not open (f 1), then another (f 30)
-                for (int i = 0; i < count; i++) {
-                    const entity window_id = zox_getv(frames[i], TaskbarWindowID);
-                    if (!zox_getv(frames[i], ActiveState) && window_id != zox_id(MenuActions) && frames[i] != zox_tst_xr_gw_second) {
-                        zox_tst_xr_gw_second = frames[i];
-                        taskbar_frame_toggle(world, frames[i], player);
-                        break;
-                    }
-                }
+                zox_tst_xr_gw_open_another(world, player, frames, count);
             }
             if (f == 60) {
+                zox_tst_xr_gw_open = games;
+                zox_tst_xr_gw_second_open = zox_valid(zox_tst_xr_gw_second) && zox_getv(zox_tst_xr_gw_second, ActiveState);
+                return 1;
+            }
+            return 0;
+        case 4:
+            zox_tst_waiting = "a window opened after the last was closed";
+            if (f == 1 || f == 60) {
+                // the first frame of a game window not open (f 1), then another after close_game_uis (f 60)
+                zox_tst_xr_gw_open_another(world, player, frames, count);
+            }
+            if (f == 30) {
+                close_game_uis(world, canvas);
+            }
+            if (f == 90) {
                 zox_tst_xr_gw_open = games;
                 zox_tst_xr_gw_second_open = zox_valid(zox_tst_xr_gw_second) && zox_getv(zox_tst_xr_gw_second, ActiveState);
                 return 1;
@@ -165,6 +186,11 @@ void zox_tst_xr_one_window_setup() {
     zox_tst_xr_gw_test = 3;
 }
 
+void zox_tst_xr_one_window_closed_setup() {
+    zox_tst_xr_stick_setup();
+    zox_tst_xr_gw_test = 4;
+}
+
 void zox_tsts_xr_game_windows(ecs* world) {
     zox_tst_add("xr_pointer_triggers", zox_tst_xr_game_windows_ready, zox_tst_xr_game_windows_check, 120);
     zox_tst_set_setup("xr_pointer_triggers", zox_tst_xr_stick_setup, 1);
@@ -172,4 +198,6 @@ void zox_tsts_xr_game_windows(ecs* world) {
     zox_tst_set_setup("xr_menus_actionbar", zox_tst_xr_menus_actionbar_setup, 1);
     zox_tst_add("xr_one_window", zox_tst_xr_game_windows_ready, zox_tst_xr_game_windows_check, 120);
     zox_tst_set_setup("xr_one_window", zox_tst_xr_one_window_setup, 1);
+    zox_tst_add("xr_one_window_closed", zox_tst_xr_game_windows_ready, zox_tst_xr_game_windows_check, 120);
+    zox_tst_set_setup("xr_one_window_closed", zox_tst_xr_one_window_closed_setup, 1);
 }

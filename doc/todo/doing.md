@@ -10,7 +10,6 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | test-windows-g1 to g4 | current.md 3, item 5: render tests' windows | queued |
 | lint-relinks, lint-unrun-tests, ci-packages | current.md 1: CI green | queued |
 | streamer-margin | next.md Streaming: a margin at chunk edges | queued |
-| xr-one-window-fix | current.md: one game window open at a time | queued |
 | slider-dpad-build, selected-label, window-maximize-resize, map-compass, map-zoom-buttons, map-town-markers, town-names | ui.md | queued |
 | grass-burst, pickup-taken | gameplay.md | queued |
 | terminal-wheel | engine.md | queued |

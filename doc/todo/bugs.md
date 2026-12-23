@@ -85,8 +85,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   glow stone is the neighbour's
 - tables_stream (terrains, headless) stalls in terrains' module build: "a small terrain stream step to settle (gpu
   buffers [0] ...)" (2026-12-12)
-- touch_play aborts (flecs: entities created in multithreaded mode), the same on 98e2cb72d (2026-12-13): the likely cause
-  is virtual_joystick_system (ui/touch/sys/joysticks.c), on workers in zoxp_post_update, spawning the joystick itself
 - ui3_occlusion: a 3D ui under the ground shows through only inside the crosshair (its empty centre, ~60 pixels).
   Its frame is placed where its ground lookup has no height map ("its ground [-1]" in every run): past the
   fixture's loaded tunks. Next: the fixture's terrain reach, or the frame placed within it
