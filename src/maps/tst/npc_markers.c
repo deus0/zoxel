@@ -2,8 +2,8 @@
 //  (map_npc_marker_system, map_marker_system)
 //  - bare: a map as tst map_markers (a view 128 pixels across, 2 pixels a block, half a block a unit: 16 units either
 //      way), npcs (Npc) round its player: a villager, a monster, a critter, another villager and a monster off it
-//  - looks: each its kind's style (MapMarkerVillager, Monster, Critter: colours from the theme), a monster an x
-//    (texture_graph_plus); a quest giver's ! is tst map_quest_marker
+//  - looks: each its kind's style (MapMarkerVillager, Monster, Critter: fill and outline colours from the theme), a
+//    monster an x (texture_graph_plus); a quest giver's ! is tst map_quest_marker
 //  - then: the villager moves 4 blocks east (its marker 8 pixels right or left as flipped), the critter is deleted
 //      (its marker with it, the unlink callback), the monster walks off the map (its marker deleted)
 #define zox_tst_nm_count 5
@@ -32,6 +32,9 @@ static void zox_tst_nm_looks(ecs* world) {
     // each its kind's style's fill (the theme's, or the engine's neutral)
     const color fills[] = { style_fill(world, zox_id(MapMarkerVillager)), style_fill(world, zox_id(MapMarkerMonster)),
         style_fill(world, zox_id(MapMarkerCritter)), style_fill(world, zox_id(MapMarkerVillager)) };
+    // each its kind's style's outline
+    const color outlines[] = { style_outline(world, zox_id(MapMarkerVillager)), style_outline(world, zox_id(MapMarkerMonster)),
+        style_outline(world, zox_id(MapMarkerCritter)), style_outline(world, zox_id(MapMarkerVillager)) };
     for (int i = 0; i < zox_tst_nm_count; i++) {
         const int count = zox_get_links_count(world, zox_tst_nm_npcs[i], MapMarkerLinks);
         zox_tst_check(count == (i < 4), "npc [%i] has [%i] markers", i, count);
@@ -40,6 +43,7 @@ static void zox_tst_nm_looks(ecs* world) {
             continue;
         }
         zox_tst_check(color_equal(zox_getv(marker, FillColor), fills[i]), "npc [%i]'s marker is the wrong colour", i);
+        zox_tst_check(color_equal(zox_getv(marker, OutlineColor), outlines[i]), "npc [%i]'s marker is the wrong outline colour", i);
         zox_tst_check(zox_valid(zox_get_link(world, marker, ElementStyleLink)), "marker [%i] doesn't follow a style", i);
         zox_tst_check(zox_get_link(world, marker, CharacterLink) == zox_tst_nm_npcs[i], "marker [%i] isn't its npc's", i);
         zox_tst_check((zox_get_link(world, marker, NodeGraphLink) == texture_graph_plus) == (i == 1), "marker [%i] is the wrong shape", i);
