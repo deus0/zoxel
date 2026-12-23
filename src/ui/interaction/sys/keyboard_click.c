@@ -33,40 +33,25 @@ void keyboard_click_system(iter* it) {
         if (!input_type) {
             continue;
         }
-        // released
-        if (input_type == 1) {
-            clickee->value = target->value;
-            on_element_pressed(
-                world,
-                player,
-                clickee->value);
-        }
-        // Initial Down
         if (input_type == 1) {
             /*if (swindow->value != twindow->value) {
                 twindow->value = swindow->value;
                 zox_set(canvas, WindowToTop, { twindow->value })
             }*/
-
-            if (zox_valid(target->value) && zox_has(target->value, Dragable)) {
-                byte drag_mode = zox_drag_mode_none;
-                set_element_dragged(
-                    world,
-                    player,
-                    target->value,
-                    drag_mode);
-            }
-
+            element_press(
+                world,
+                player,
+                &clickee->value,
+                target->value,
+                zox_drag_mode_none);
         }
         // Released
         else if (input_type == 2) {
-            if (target->value == clickee->value) {
-                on_element_press_released(
-                    world,
-                    player,
-                    target->value);
-            }
-            clickee->value = 0;
+            element_release(
+                world,
+                player,
+                &clickee->value,
+                target->value);
         }
     }
     zox_sys_on_end();

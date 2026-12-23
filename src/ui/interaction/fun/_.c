@@ -204,3 +204,46 @@ void set_element_dragged(
         }
     }
 }
+
+// The drag mode the player's device drags UI with: mouse, finger or none
+static inline byte player_drag_mode(ecs* world, entity player) {
+    byte dmode = zox_getv(player, DeviceMode);
+    if (dmode == zox_device_mode_keyboardmouse) {
+        return zox_drag_mode_mouse;
+    } else if (dmode == zox_device_mode_touchscreen) {
+        return zox_drag_mode_finger;
+    }
+    return zox_drag_mode_none;
+}
+
+// A press went down on an element: it becomes the clicked element
+// and, when it can be dragged, the drag starts
+void element_press(
+    ecs *world,
+    entity player,
+    entity* clicking,
+    entity target,
+    byte drag_mode)
+{
+    *clicking = target;
+    on_element_pressed(world, player, target);
+    if (zox_valid(target) && zox_has(target, Dragable)) {
+        set_element_dragged(world, player, target, drag_mode);
+    }
+}
+
+// A release went down on an element
+// returns whether it was on the clicked element (the click)
+byte element_release(
+    ecs *world,
+    entity player,
+    entity* clicking,
+    entity target)
+{
+    byte matched = target == *clicking;
+    if (matched) {
+        on_element_press_released(world, player, target);
+    }
+    *clicking = 0;
+    return matched;
+}

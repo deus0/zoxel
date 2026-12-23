@@ -54,34 +54,18 @@ void device_click_system(iter* it) {
         // released
         // First Clicked
         if (input_type == 1) {
-            clicking->value = target->value;
-            on_element_pressed(world, player, clicking->value);
+            byte drag_mode = player_drag_mode(world, player);
+            element_press(world, player, &clicking->value, target->value, drag_mode);
             if (dbg_log) {
                 zox_log("Began Click [%s]", zox_getn(target->value));
             }
-        } else if (input_type == 2) {
-            // released
-            if (target->value == clicking->value) {
-                on_element_press_released(world, player, target->value);
+            if (dbg_log && zox_valid(target->value) && zox_has(target->value, Dragable)) {
+                zox_log("Dragging UI [%s] Mode [%i]", zox_getn(target->value), drag_mode);
             }
-            clicking->value = 0;
+        } else if (input_type == 2) {
+            element_release(world, player, &clicking->value, target->value);
             if (dbg_log) {
                 zox_log("Released Click [%s]", zox_getn(target->value));
-            }
-        }
-        if (input_type == 1) { // clicked
-            if (zox_valid(target->value) && zox_has(target->value, Dragable)) {
-                byte dmode = zox_getv(player, DeviceMode);
-                byte drag_mode = zox_drag_mode_none;
-                if (dmode == zox_device_mode_keyboardmouse) {
-                    drag_mode = zox_drag_mode_mouse;
-                } else if (dmode == zox_device_mode_touchscreen) {
-                    drag_mode = zox_drag_mode_finger;
-                }
-                set_element_dragged(world, player, target->value, drag_mode);
-                if (dbg_log) {
-                    zox_log("Dragging UI [%s] Mode [%i]", zox_getn(target->value), drag_mode);
-                }
             }
         }
     }
