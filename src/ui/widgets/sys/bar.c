@@ -74,8 +74,9 @@ void hold_start_event(iter* it) {
             continue;
         }
         const int2 size = zox_has(e, LayoutSize) ? zox_getv(e, LayoutSize) : int2_single(64);
-        const entity bar = spawn_uic(world, prefab_element_frame, e, float2_centre, int2_zero,
-            size, size, (color) { 64, 240, 220, 255 }, color_black);
+        const entity2 made = spawn_ui_bar(world, prefab_bar2, e, int2_zero, size, float2_centre, 1, byte2_zero,
+            (color) { 0, 0, 0, 0 }, (color) { 64, 240, 220, 255 });
+        const entity bar = made.x;
         zox_name("hold_progress");
         zox_add(bar, Invisible);
         zox_add(bar, HoldProgress);

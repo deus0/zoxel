@@ -18,18 +18,9 @@ void hold_click_system(iter* it) {
         const float progress = clampf(held->value / ui_hold_click_delay, 0, 1);
         const entity bar = hold_progress_bar(world, e);
         if (zox_valid(bar)) {
-            zox_setv(bar, BarLevel, clampf(held->value / ui_hold_click_delay, 0, 1));
+            zox_setv(bar, BarLevel, progress);
             zox_setv(bar, Layer, (zox_has(e, Layer) ? zox_getv(e, Layer) : 0) + 1);
-            const int2 element_size = zox_has(e, LayoutSize) ? zox_getv(e, LayoutSize) : int2_single(64);
-            int2 size = zox_getv(bar, LayoutSize);
-            const int width = (int) floorf(element_size.x * clampf(held->value / ui_hold_click_delay, 0, 1));
-            zox_set_tag(bar, Invisible, width == 0);
-            if (size.x != width) {
-                size.x = width;
-                zox_setv(bar, LayoutSize, size);
-                zox_setv(bar, LayoutPosition, ((int2) { -(element_size.x - width) / 2, 0 }));
-                zox_add(bar, LayoutSizeDirty);
-            }
+            zox_set_tag(bar, Invisible, progress == 0);
         }
         if (held->value < ui_hold_click_delay) {
             continue;

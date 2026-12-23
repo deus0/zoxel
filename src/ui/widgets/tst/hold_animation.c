@@ -47,8 +47,9 @@ static byte zox_tst_hold_animation_ready(ecs* world) {
         zox_tst_check(fabsf(zox_getv(bar, BarLevel) - 0.5f) < 0.001f, "the hold bar isn't half full");
     } else if (zox_tst_ha_stage == 4) {
         const entity bar = hold_progress_bar(world, zox_tst_ha_button);
-        if (!zox_valid(bar) || zox_has(bar, MeshDirty) || zox_has(bar, TextureDirty) ||
-            zox_getv(bar, LayoutSize).x != zox_getv(zox_tst_ha_button, LayoutSize).x / 2)
+        const entity front = zox_valid(bar) ? zox_get_child_by_id(world, bar, zox_id(BarFront)) : 0;
+        if (!zox_valid(bar) || !zox_valid(front) || zox_has(bar, MeshDirty) || zox_has(bar, TextureDirty) ||
+            zox_getv(front, LayoutSize).x != zox_getv(zox_tst_ha_button, LayoutSize).x / 2)
         {
             return 0;
         }
