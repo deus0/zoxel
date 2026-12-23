@@ -442,6 +442,16 @@ it, an Update variant tag the update systems read as a [none] term)
   process's Begin and checks its node's tag (sys/fill.c, colors.c, size.c, eve/mutate.c, traces.c)
 
 **Nodes**
+- Nodes split up, one small task each (approved 2026-12-24):
+	- [ ] models: the first solid voxel in from a face found once, for rune and traces (each has its own)
+	- [ ] models: a box's 12 edges a shape of shapes3, the gravity cube's neon edges one fill node
+	- [ ] models: rune's glyph apart from its stamp on a face (after the first)
+	- [ ] models: leds light every Nth voxel, moved on by the frame, of the shape they're given (after the second)
+	- [ ] textures: the gradient a node of its own, out of fill shape2
+	- [ ] textures: a region node (shape, inset, width, corner) read by fill shape2, gradient, bevel, noise and border, the
+	  frame graph's shared (after the gradient)
+	- the same output each time: gravity_cube_model logs its voxels' hash, texture_graphs compares pixels
+	- traces and wfc stay whole, each does one job
 - The colour node: hsv limits (like the size node's), and a reference name the fill node uses instead of set
   values
 

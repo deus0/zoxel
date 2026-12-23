@@ -13,7 +13,8 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 
 ## Workers
 - a music editor, songs and styles per realm, tabs over the scene view (asked 2026-12-24), graphs as tabs after it
-- a colliders module, one owner for shapes, detection and queries (approved 2026-12-23): baseline benchmarks and the layout first
+- a colliders module: steps 1 and 2 approved 2026-12-24, the components and shapes moved, then tiles
+- sound nodes ([next.md](next.md)): saw, pulse, noise, envelope, filter, wobble, then the synths as graphs (2026-12-24)
 - biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
   play, no gaps while a world loads), then step 5, noise, vibrato and breath as effects on a playing sound
