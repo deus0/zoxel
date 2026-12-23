@@ -26,15 +26,6 @@ static void dock_removed_event(iter* it) {
     }
 }
 
-static void dock_layout(ecs* world, entity element, int2 position, int2 size) {
-    if (!int2_equals(zox_getv(element, LayoutPosition), position) ||
-        !int2_equals(zox_getv(element, LayoutSize), size)) {
-        zox_setv(element, LayoutPosition, position);
-        zox_setv(element, LayoutSize, size);
-        zox_add(element, Dirty);
-    }
-}
-
 static void dock_dirty_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -142,9 +133,12 @@ static void docks_layout_event(iter* it) {
             }
             dock_resize_handle(world, element, anchors[j], sizes[j]);
         }
-        const float4 cell = { middle / (float) size.x, (below - bottom) / (float) size.y,
+        const int2 room = { middle, below - bottom };
+        const int tabs = dock_tabs_layout(world, canvas,
+            (int2) { left + room.x / 2 - size.x / 2, bottom + room.y / 2 - size.y / 2 }, room);
+        const float4 cell = { middle / (float) size.x, (room.y - tabs) / (float) size.y,
                               left / (float) size.x, bottom / (float) size.y };
-        dock_viewport(world, canvas, docks.x || docks.y || docks.z || docks.w, cell);
+        dock_viewport(world, canvas, docks.x || docks.y || docks.z || docks.w || tabs, cell);
     }
 }
 
