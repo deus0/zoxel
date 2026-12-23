@@ -299,8 +299,12 @@ static void zox_tst_land_heights_check(ecs* world) {
     (void) world;
 }
 
+#include "lakes.c"
+
 void zox_tsts_heights(ecs* world) {
     (void) world;
+    zox_tst_add("lake_bowls", zox_tst_lake_bowls_ready, zox_tst_lake_bowls_check, 10);
+    zox_tst_set_setup("lake_bowls", NULL, 1);
     zox_tst_add("land_heights", zox_tst_land_heights_ready, zox_tst_land_heights_check, 30);
     zox_tst_set_setup("land_heights", zox_tst_world_setup, 1);
     zox_tst_add("landfill_refine", zox_tst_landfill_refine_ready, zox_tst_landfill_refine_check, 30);
