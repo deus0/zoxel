@@ -57,9 +57,21 @@ jobs:
           done < <(bash bsh/devops/module_deps.sh --list)
           echo "modules=${json%,}]" >> "$GITHUB_OUTPUT"
 
+  # flecs and SDL made once, before the modules' jobs: each takes what it needs from the cache (.github/actions/libs)
+  libs:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/libs
+        with:
+          sdl: runner_x64
+          build: 1
+
   module_isolation:
     name: ${{ matrix.module }}
-    needs: [check, modules]
+    needs: [check, modules, libs]
     if: needs.check.outputs.changed == 'true'
     # 24.04 as the test containers: ubuntu-latest (26.04) lists no ubuntu packages, only microsoft's (2026-12-10)
     runs-on: ubuntu-24.04
@@ -72,15 +84,17 @@ jobs:
       - name: check isolation diagnostics
         if: matrix.module == '_'
         run: bash bsh/tests/module_isolation.sh
-      - name: flecs
-        run: bash bsh/devops/flecs.sh
+      # a module with tests that draw builds against SDL, the others only flecs
+      - id: needs
+        run: bash bsh/tst.sh module_builds --module "${{ matrix.module }}" | grep -qx rendered && echo "sdl=runner_x64" >> "$GITHUB_OUTPUT" || true
+      - uses: ./.github/actions/libs
+        with:
+          sdl: ${{ steps.needs.outputs.sdl }}
       - name: verify module declaration
         run: bash bsh/devops/module_deps.sh --check-isolation "${{ matrix.module }}"
-      - name: prepare rendered module dependencies
-        run: |
-          if bash bsh/tst.sh module_builds --module "${{ matrix.module }}" | grep -qx rendered; then
-            bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests)
-          fi
+      - name: packages
+        if: steps.needs.outputs.sdl != ''
+        run: bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests)
       - name: run isolated suite
         env:
           SDL_AUDIODRIVER: dummy
@@ -118,20 +132,9 @@ jobs:
         run: |
           bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests)
       # the same libs as the linux x64 build (its cache key)
-      - name: cache libs
-        uses: actions/cache@v5
+      - uses: ./.github/actions/libs
         with:
-          path: |
-            ext
-            lib
-          key: libs-linux_x64-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
-      - name: cache flecs
-        uses: actions/cache@v5
-        with:
-          path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
-      - name: flecs
-        run: bash bsh/devops/flecs.sh
+          sdl: linux_x64
       - name: build
         run: bash bsh/tst.sh list
       # its folder links to the libs; a tar keeps the program's x bit
@@ -170,20 +173,9 @@ jobs:
         run: |
           bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests ${{ matrix.suite == 'engine' && matrix.shard == matrix.shards && '--vulkan' || '' }})
       # the same libs as the linux x64 build (its cache key)
-      - name: cache libs
-        uses: actions/cache@v5
+      - uses: ./.github/actions/libs
         with:
-          path: |
-            ext
-            lib
-          key: libs-linux_x64-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
-      - name: cache flecs
-        uses: actions/cache@v5
-        with:
-          path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
-      - name: flecs
-        run: bash bsh/devops/flecs.sh
+          sdl: linux_x64
       - uses: actions/download-artifact@v8
         with:
           name: test-build
@@ -253,20 +245,9 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests)
-      - name: cache libs
-        uses: actions/cache@v5
+      - uses: ./.github/actions/libs
         with:
-          path: |
-            ext
-            lib
-          key: libs-linux_x64-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
-      - name: cache flecs
-        uses: actions/cache@v5
-        with:
-          path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
-      - name: flecs
-        run: bash bsh/devops/flecs.sh
+          sdl: linux_x64
       - name: simulator tests
         env:
           SDL_AUDIODRIVER: dummy
@@ -310,13 +291,7 @@ jobs:
             web/emsdk
             web/playwright
           key: web-${{ hashFiles('bsh/devops/web.sh', 'bsh/tests/web_tst.sh') }}
-      - name: cache flecs
-        uses: actions/cache@v5
-        with:
-          path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
-      - name: flecs
-        run: bash bsh/devops/flecs.sh
+      - uses: ./.github/actions/libs
       - name: tests
         env:
           DEBIAN_FRONTEND: noninteractive
@@ -354,20 +329,15 @@ jobs:
           path: |
             and/sdk
             and/gradle
-            ext
-          key: android-${{ hashFiles('bsh/android/prepare.sh', 'bsh/devops/libs-download.sh', 'bsh/devops/xr.sh') }}
+          key: android-${{ hashFiles('bsh/android/prepare.sh') }}
       - name: cache gradle
         uses: actions/cache@v5
         with:
           path: ~/.gradle/caches
           key: gradle-${{ hashFiles('bsh/android/prepare.sh') }}
-      - name: cache flecs
-        uses: actions/cache@v5
+      - uses: ./.github/actions/libs
         with:
-          path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
-      - name: flecs
-        run: bash bsh/devops/flecs.sh
+          sdl: android
       - name: cache shaderc
         uses: actions/cache@v5
         with:
@@ -494,20 +464,9 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh ${{ matrix.deps }})
-      - name: cache libs
-        uses: actions/cache@v5
+      - uses: ./.github/actions/libs
         with:
-          path: |
-            ext
-            lib
-          key: libs-${{ matrix.libs || matrix.target }}-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
-      - name: cache flecs
-        uses: actions/cache@v5
-        with:
-          path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
-      - name: flecs
-        run: bash bsh/devops/flecs.sh
+          sdl: ${{ matrix.libs || matrix.target }}
       - name: build
         run: bash bsh/build.sh ${{ matrix.game || 'zoxel' }} ${{ matrix.args }}
       # the zip as it is (archive: false), not zipped again, named by its file
@@ -543,9 +502,8 @@ jobs:
           path: |
             and/sdk
             and/gradle
-            ext
-          key: android-${{ hashFiles('bsh/android/prepare.sh', 'bsh/devops/libs-download.sh', 'bsh/devops/xr.sh') }}
-      # its own key: the phone jobs share the one above and save ext without xr, so xr downloaded every run (maven 429s)
+          key: android-${{ hashFiles('bsh/android/prepare.sh') }}
+      # its own key: the phone jobs save ext without xr, so xr downloaded every run (maven 429s)
       - name: cache openxr
         if: matrix.variant == 'xr'
         uses: actions/cache@v5
@@ -557,13 +515,9 @@ jobs:
         with:
           path: ~/.gradle/caches
           key: gradle-${{ hashFiles('bsh/android/prepare.sh') }}
-      - name: cache flecs
-        uses: actions/cache@v5
+      - uses: ./.github/actions/libs
         with:
-          path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
-      - name: flecs
-        run: bash bsh/devops/flecs.sh
+          sdl: android
       - name: cache shaderc
         uses: actions/cache@v5
         with:
@@ -714,13 +668,7 @@ jobs:
             web/emsdk
             web/playwright
           key: web-${{ hashFiles('bsh/devops/web.sh', 'bsh/tests/web_tst.sh') }}
-      - name: cache flecs
-        uses: actions/cache@v5
-        with:
-          path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
-      - name: flecs
-        run: bash bsh/devops/flecs.sh
+      - uses: ./.github/actions/libs
       - name: build
         run: bash bsh/devops/web.sh zoxel --release --package
       - uses: actions/upload-artifact@v7

@@ -249,7 +249,7 @@ build_if_missing() {
             "$@"
     fi
 
-    cmake --build "$BUILD_DIR"
+    cmake --build "$BUILD_DIR" --parallel "$(nproc)"
 
     local artifact=""
     artifact="$(locate_artifact "$BUILD_DIR" "$OUTPUT_GLOB")"

@@ -121,8 +121,10 @@ page shows each key, so the one to revoke is the one ending in those characters.
 - weekly on Monday at 03:17 utc: tests and builds master, then `itch` pushes the nightly's builds to itch.io with
   `bash bsh/devops/itch.sh zoxel all` and the BUTLER_API_KEY secret (skipped without it)
 	- start a nightly by hand without an itch push: actions, build, run workflow, on master
-- caches ext/ + lib/ and inc/flecs, a lib or flecs script change rebuilds them
-- android: android_prepare.sh downloads the sdk, ndk and gradle into and/ (cached), android.sh signs the apk
+- [libs](../../.github/actions/libs/action.yml) gives a job inc/flecs, and SDL (ext/ + lib/) if it asks, both cached: a lib
+  or flecs script change rebuilds them. The `libs` job makes them once before the modules' jobs, only modules with tests
+  that draw take SDL
+- android: android_prepare.sh downloads the sdk, ndk and gradle into and/ (cached until bsh/android/prepare.sh changes), android.sh signs the apk
 	- with your key once it's saved as github secrets: bash bsh/android/keys.sh --github (needs gh, github-cli)
 		- android_keys.sh makes the key once in ~/.config/zox_keys (android.sh calls it too), back those files up:
 		  a lost key means installed apks can't be updated, only reinstalled

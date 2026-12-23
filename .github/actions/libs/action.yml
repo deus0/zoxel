@@ -1,0 +1,38 @@
+# what a job builds against, from the cache or made and kept for the next: flecs always, SDL only if it's asked for
+#  - uses: ./.github/actions/libs   with sdl: linux_x64 (a cache's name, a platform's own) or none
+#  - another library: an input and its steps here, every job gets it the same way
+name: libs
+description: flecs, and SDL if asked for
+inputs:
+  sdl:
+    description: the cache's name for ext and lib, empty for no SDL
+    default: ''
+  build:
+    description: SDL built here when the cache has none (else the job's own build makes it)
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v5
+      with:
+        path: inc/flecs
+        key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+    - shell: bash
+      run: bash bsh/devops/flecs.sh
+    - if: inputs.sdl != ''
+      id: sdl
+      uses: actions/cache@v5
+      with:
+        path: |
+          ext
+          lib
+        key: libs-${{ inputs.sdl }}-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
+    - if: inputs.sdl != '' && inputs.build != '' && steps.sdl.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+        bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh)
+        mkdir -p bin
+        bash bsh/devops/libs-download.sh --sdl3
+        bash bsh/devops/libs-compile.sh linux --x64 --sdl3
