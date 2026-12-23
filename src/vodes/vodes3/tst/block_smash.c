@@ -6,11 +6,13 @@
 //  - broken: pieces, their voxels together what its last frame leaves (the smallest bits left out), fewer than its model's,
 //    none outside where it stood; its two coins, once
 //  - the pieces fall and rest on the floor, then go
+//  - every frame a 30th of a second, however slow the machine: 4 seconds' fall is the same steps on each
 //  - run: bash bsh/tst.sh block_smash
 #ifndef zox_module_universe     // its coins are the pickups module's, over this one
+#define zox_tst_bs_dt (1.0 / 30)
 static byte zox_tst_bs_stage = 0;
 static int zox_tst_bs_frames = 0;
-static double zox_tst_bs_time = 0;
+static double zox_tst_bs_time = 0;     // simulated seconds since its stage began
 static entity zox_tst_bs_chunk = 0, zox_tst_bs_vode = 0;
 static byte3 zox_tst_bs_at;
 static int zox_tst_bs_whole, zox_tst_bs_first, zox_tst_bs_second, zox_tst_bs_healing, zox_tst_bs_chips;
@@ -77,7 +79,7 @@ static void zox_tst_bs_hit(ecs* world, float damage) {
 
 static inline void zox_tst_bs_next(void) {
     zox_tst_bs_stage++;
-    zox_tst_bs_time = zox_current_time;
+    zox_tst_bs_time = 0;
 }
 
 // its gaps shown, on their frame: the voxels gone, -1 not yet
@@ -140,6 +142,9 @@ byte zox_tst_block_smash_ready(ecs* world) {
         zox_tst_bs_chunk = chunk;
         return 0;
     }
+    zox_delta_time_override = zox_tst_bs_dt;
+    zox_delta_time_override_count = 2;
+    zox_tst_bs_time += zox_tst_bs_dt;
     zox_tst_progress(zox_tst_bs_stage * 10000 + ++zox_tst_bs_frames);
     const entity gaps = zox_valid(zox_tst_bs_vode) ? smash_gaps(world, zox_tst_bs_vode) : 0;
     zox_tst_bs_chips = int_max(zox_tst_bs_chips, get_count_particle3Ds(world));
@@ -197,7 +202,7 @@ byte zox_tst_block_smash_ready(ecs* world) {
         }
     } else if (zox_tst_bs_stage == 5) {
         zox_tst_waiting = "its pieces at rest";
-        if (zox_current_time - zox_tst_bs_time > 4) {
+        if (zox_tst_bs_time > 4) {
             zox_tst_check(!zox_valid(zox_tst_bs_vode) && !zox_tst_bs_linked(world), "its vode is still there");
             zox_tst_bs_rested(world, pieces);
             zox_tst_bs_next();

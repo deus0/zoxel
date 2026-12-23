@@ -403,6 +403,13 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
                 if (zox_current_time - zox_tst_pgs_time < 2) {
                     return 0;
                 }
+                // fields queued before it stood still, not yet written: they'd land in the idle window
+                const entity root = save_tree_owner(world, character);
+                const SaveJournal* journal = root ? zox_get(root, SaveJournal) : NULL;
+                const save_journal_state* state = journal ? journal->value : NULL;
+                if (state && state->count) {
+                    return 0;
+                }
             }
             zox_tst_pgs_idle_bytes = zox_tst_pgs_journal_bytes(world);
             zox_tst_pgs_idle_quantities = zox_tst_pgs_quantity_sum(world, character);
@@ -410,13 +417,6 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
             zox_tst_pgs_time = zox_current_time;
             zox_tst_pgs_stage = 5;
             save_journal_trace = 1;     // what it writes standing still, logged: a grown journal names its cause
-            {
-                // fields queued before it stood still, not yet written: they'd land in the idle window, untraced
-                const entity root = save_tree_owner(world, character);
-                const SaveJournal* journal = root ? zox_get(root, SaveJournal) : NULL;
-                const save_journal_state* state = journal ? journal->value : NULL;
-                zox_log("[tst] standing still: [%i] fields still pending", state ? (int) state->count : -1);
-            }
             return 0;
         case 5:
             zox_tst_waiting = "it standing still for 3 seconds";
