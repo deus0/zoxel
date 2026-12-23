@@ -6,8 +6,10 @@
 //  - terrain_stairs: a body as big as a character walks up stairs (zox_block_stairs), not up a solid step (stairs.c)
 //  - terrain_hole: a body in a hole a block wide, a part sticking out of its box, walks to its side and jumps out (hole.c)
 //  - terrain_friction: a body slides further on slippery blocks (BlockFriction) than normal ones (friction.c)
+//  - grass_burst: a burst on a vox with a palette takes its colours, not the fallback (grass_burst.c)
 //  - run: bash bsh/tst.sh terrain_collisions (or _10fps, _30fps, _up, _x, _z), terrain_low_lod,
-//      terrain_ledges (or _10fps, _30fps, _x), terrain_stairs (or _10fps, _30fps, _x), terrain_hole, terrain_friction
+//      terrain_ledges (or _10fps, _30fps, _x), terrain_stairs (or _10fps, _30fps, _x), terrain_hole, terrain_friction,
+//      grass_burst
 #include "frame.c"
 #include "collisions.c"
 #include "low_lod.c"
@@ -16,9 +18,11 @@
 #include "tipping.c"
 #include "hole.c"
 #include "friction.c"
+#include "grass_burst.c"
 
 void zox_tsts_terrain_collisions() {
     zox_tsts_terrain_low_lod();
+    zox_tst_add("grass_burst", zox_tst_grass_burst_ready, zox_tst_grass_burst_check, 5);
     zox_tst_add_physics("terrain_collisions", zox_tst_terrain_collisions_ready, zox_tst_terrain_collisions_check, 40);
     zox_tst_add("terrain_collisions_up", zox_tst_terrain_collisions_ready, zox_tst_terrain_collisions_check, 40);
     zox_tst_set_setup("terrain_collisions_up", zox_tst_tc_frame_up_setup, 0);

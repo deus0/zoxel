@@ -33,19 +33,18 @@ void terrain_callback_inside_block(iter* it) {
         }
         // TODO: Link properly to block
         spawn_sound_from_file_name(world, prefab_sound, "hit_grass", 0, 1);
-        // position
-        entity e2 = spawn_particle3D_emitter_at(
-            world,
-            position->value,
-            3,
-            float3_single(0.3f),
-            (color) {
-                0,
-                rand_range(185, 255),
-                rand_range(100, 200),
-                rand_range(88, 122)
-            });
-        zox_setv(e2, DestroyInTime, randf_range(0.2f, 0.4f));
+        // position, in the block's own colours (its model's palette, or the fallback green)
+        const entity block = blocks->value[inside->value - 1];
+        const entity model = zox_valid(block) ? get_model_vox(world, zox_get_link(world, block, ModelLink)) : 0;    // a group of variants: its first
+        const particle3_burst burst = {
+            .position = position->value,
+            .velocity = float3_zero,
+            .spread = { 0.3f, 0.2f, 0.3f },
+            .gravity = { 0, -6, 0 },
+            .life = 0.3f,
+            .fallback = { 0, 220, 150, 105 },
+            .count = 3 };
+        spawn_particle3_burst(world, model, &burst, (uint) (zox_current_time * 1000));
         time->value = zox_current_time;
     }
 }
