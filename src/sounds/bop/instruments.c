@@ -68,6 +68,11 @@ const InstrumentData instruments[instrument_end] = {
     [instrument_synth_bass] = { "synth_bass", NULL, 0.006f, 0.2f, 1, synth_bass_note, .base_seconds = 5, .graph = spawn_sound_graph_synth_bass },
     [instrument_synth_lead] = { "synth_lead", NULL, 0.04f, 0.25f, 1, synth_lead_note, .base_seconds = 5.5f, .base_note = 60, .graph = spawn_sound_graph_synth_lead },
     [instrument_synth_wind] = { "synth_wind", NULL, 0.8f, 0.45f, 1, synth_wind_note, .base_seconds = 5, .base_note = 45, .graph = spawn_sound_graph_synth_wind },
+    [instrument_kick] = { "kick", kick_sound, 0.0005f, 0.3f, 1, .base_seconds = 0.6f, .base_note = 21 },
+    [instrument_snare] = { "snare", snare_sound, 0.0005f, 0.3f, 1, .base_seconds = 0.6f, .base_note = 42 },
+    [instrument_hat] = { "hat", hat_sound, 0.0005f, 0.3f, 1, .base_seconds = 0.6f, .base_note = 78 },
+    [instrument_tom] = { "tom", tom_sound, 0.0005f, 0.3f, 1, .base_seconds = 1, .base_note = 31, .base_decay = 8 },
+    [instrument_crash] = { "crash", crash_sound, 0.0005f, 0.3f, 1, .base_seconds = 2.4f, .base_note = 74 },
 };
 
 static inline byte is_instrument(byte instrument) {

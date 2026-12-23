@@ -96,8 +96,7 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
 
 ## Sounds and Music
 - Music per biome: each biome its own track
-- Battle music: plays in combat, faster, gets the blood pumping; a battle track built on synths, inspired by the
-  Metroid Prime theme
+- Battle music, later: a boss's own, more drums the more foes, a sting as the last one falls
 - Synth instruments (a pad synth?), for a Metroid Prime like sound
 - A harmonica (Zelda OOT's Song of Storms) or an accordion
 - A town song: based on Song of Storms, more cheerful but still a bit eerie

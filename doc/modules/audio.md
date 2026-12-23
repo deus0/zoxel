@@ -283,6 +283,11 @@ its own seed (`realm_song_seed`), which picks the rest from the style: key, mode
   it's walked into and gone with it: the realm's style, the town's seed.
 - `MusicCalm` is how much calmer than its style a song is, 0 to `song_calm_max`: each level a tenth slower than the last, past
   the style's slowest, sparser, its lead one of the style's calm ones. A town's is from its size, villages the calmest.
+- A realm has a battle song too (`spawn_battle_song`, `song_track_battle`), in one of three styles after the realms' seven:
+  charge (galloping, brass and strings), clash (synths) and hunt (toms in threes). Only these have drums (`SongDrum`: a
+  bar's hits as text, two a step, a busier bar and a fill) and `drives`: no intro, rest or ending, it loops into its start.
+- It plays while a foe fights the player's character (combat's `InBattle`), over a town's or the overworld's song, at once and
+  from its start (`strike_music`). `BattleOver`, 3 seconds after the last foe is gone, fades back to where the other was.
 - A new style: a row, then `tst music_styles` for its `.volume` (styles are as loud as each other) and `music_compose`.
 - To listen: `zox_tst_listen=1 bash bsh/tst.sh music_styles` writes the songs of each style's first realm beside its log.
 
@@ -311,8 +316,9 @@ its own seed (`realm_song_seed`), which picks the rest from the style: key, mode
 | `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants, writes `tst/voices.wav` |
 | `music_compose` | 20 seeds in each style: form, key, chords, performance, writes `tst/song.wav` |
 | `music_styles` | 40 realms use every style, towns' songs are their own and calmer; styles as loud as each other |
+| `music_battle` | 40 realms use every battle style, no two the same; drums from the first note, never quiet, twice as busy as the overworld, a third louder |
 | `music_theme` | 20 menu themes: the call in each, keys, modes, forms and answers vary, as loud as the realm's song, writes `tst/menu_theme.wav` |
-| `music_instruments` | a realm spawns its instruments, every note of 80 songs and 20 menu themes from their base sounds: the pitch and loudness of the old one |
+| `music_instruments` | a realm spawns its instruments, every note of 160 songs, 20 battles and 20 menu themes from their base sounds: the pitch and loudness of the old one |
 | `music_timing` | notes play on their starts, chords together, looping |
 | `music_plays` | the menu theme on a holder of its own (`spawn_menu_music_on`) steps through its notes, spawning sounds |
 | `sound_costs` | perf, logged: ms a second of each instrument, the slowest frames of songs and jingles, each effect, by function then from the base sounds ([stats](../stats/sounds.md)) |

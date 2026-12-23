@@ -5,6 +5,7 @@
 #include "violin.c"
 #include "ambient.c"
 #include "impacts.c"
+#include "drums.c"
 #include "synths.c"
 #include "instruments.c"
 #include "../mix/note.c"

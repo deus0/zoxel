@@ -32,7 +32,7 @@ typedef struct {
     byte variation;
     byte bars;
 } SongFormSection;
-#define song_forms_count 5
+#define song_forms_count 7
 const SongFormSection song_forms[song_forms_count][song_max_sections] = {
     {   // a ballad: intro A A' B A' C B' A outro
         { song_role_intro, 0, 0, 4 }, { song_role_theme, 0, 0, 4 }, { song_role_theme, 0, 1, 4 },
@@ -63,6 +63,16 @@ const SongFormSection song_forms[song_forms_count][song_max_sections] = {
         { song_role_intro, 0, 0, 4 }, { song_role_theme, 0, 0, 8 }, { song_role_contrast, 1, 0, 8 },
         { song_role_theme, 0, 1, 8 }, { song_role_climax, 2, 0, 4 }, { song_role_outro, 0, 2, 4 }, { 255 }
     },
+    {   // a charge, straight in and round again: A C A' B C' A D C
+        { song_role_theme, 0, 0, 4 }, { song_role_climax, 2, 0, 4 }, { song_role_theme, 0, 1, 4 },
+        { song_role_contrast, 1, 0, 4 }, { song_role_climax, 2, 1, 4 }, { song_role_theme, 0, 0, 4 },
+        { song_role_contrast, 3, 0, 8 }, { song_role_climax, 2, 0, 8 }, { 255 }
+    },
+    {   // a siege, it builds and falls back: A A' B C A B' C' D C
+        { song_role_theme, 0, 0, 4 }, { song_role_theme, 0, 1, 4 }, { song_role_contrast, 1, 0, 4 },
+        { song_role_climax, 2, 0, 8 }, { song_role_theme, 0, 0, 4 }, { song_role_contrast, 1, 1, 4 },
+        { song_role_climax, 2, 1, 4 }, { song_role_contrast, 3, 0, 4 }, { song_role_climax, 2, 0, 4 }, { 255 }
+    },
 };
 
 // a bass note in its bar: its step, its degree over the chord's root, how many steps it lasts (0 ends the pattern)
@@ -71,6 +81,20 @@ typedef struct {
     byte degree;
     byte steps;
 } SongBassNote;
+
+#define song_bass_notes 8        // a bar's at most
+
+// a drum's bars, a character a half step: x a hit, o a soft one, . none
+typedef struct {
+    byte instrument;        // 0 ends a style's drums
+    byte note;
+    float volume;
+    float seconds;
+    const char* theme;
+    const char* busy;       // contrasts and climaxes
+    const char* fill;       // a section's last bar, leading into the next
+} SongDrum;
+#define song_drums 5
 
 #define song_style_picks 5
 #define song_rest 127           // in an arpeggio
@@ -88,15 +112,18 @@ typedef struct {
     byte lengths[5];                            // a melody's notes, busy sections roll the first three
     byte rests;                                 // one in how many notes is a rest
     byte swings;                                // one in how many songs swings
-    SongBassNote bass[5];                       // under themes
-    SongBassNote busy_bass[5];                  // under contrasts and climaxes
+    SongBassNote bass[song_bass_notes];                       // under themes
+    SongBassNote busy_bass[song_bass_notes];                  // under contrasts and climaxes
     sbyte arpeggio[8];                          // degrees over the chord's root, a step each
     byte arpeggio_always;                       // under themes too
+    SongDrum drums[song_drums];
+    byte drives;                                // it never rests or ends: the next round starts on its last beat
     float volume;                               // evens styles out (tst music_styles)
 } SongStyle;
 
-#define song_styles_count 7
-const SongStyle song_styles[song_styles_count] = {
+#define song_styles_count 7             // a realm's songs
+#define song_battle_styles_count 3      // its battles', after those
+const SongStyle song_styles[song_styles_count + song_battle_styles_count] = {
     {
         .name = "ballad",
         .modes = { 5, 4, 2, 2, 2, 1 },          // melancholic ones are likelier
@@ -232,5 +259,78 @@ const SongStyle song_styles[song_styles_count] = {
         .busy_bass = { { 0, 0, 4 }, { 4, 2, 4 } },
         .arpeggio = { 0, song_rest, 2, song_rest, 4, song_rest, 2, song_rest },
         .volume = 1,
+    },
+    {   // a cavalry: brass and strings over galloping drums
+        .name = "charge",
+        .modes = { 3, 1, 0, 3 },
+        .forms = { 0, 0, 0, 0, 0, 2, 1 },
+        .step_seconds = { 0.165f, 0.182f },
+        .leads = { instrument_trumpet, instrument_violin },
+        .contrast_leads = { instrument_violin, instrument_choir, instrument_organ },
+        .basses = { instrument_synth_bass },
+        .arpeggios = { instrument_guitar, instrument_harp },
+        .pads = { instrument_choir, instrument_organ },
+        .lengths = { 1, 2, 2, 3, 4 },
+        .rests = 12,
+        .bass = { { 0, 0, 1 }, { 1, 0, 1 }, { 2, 0, 1 }, { 3, 0, 1 }, { 4, 0, 1 }, { 5, 0, 1 }, { 6, 4, 1 }, { 7, 4, 1 } },
+        .busy_bass = { { 0, 0, 1 }, { 1, 0, 1 }, { 2, 7, 1 }, { 3, 0, 1 }, { 4, 0, 1 }, { 5, 7, 1 }, { 6, 4, 1 }, { 7, 2, 1 } },
+        .arpeggio = { 0, 4, 7, 4, 0, 4, 9, 7 },
+        .arpeggio_always = 1,
+        .drums = {
+            { instrument_kick, 21, 0.75f, 0.3f, "x..xx..xx..xx..x", "x.xxx.xxx.xxx.xx", "x.x.x.x.x.x.x.x." },
+            { instrument_snare, 42, 0.5f, 0.25f, "....x.......x..o", "....x..o....x.oo", "x.o.x.oox.xxxxxx" },
+            { instrument_hat, 78, 0.28f, 0.1f, "x.o.x.o.x.o.x.o.", "x.x.x.x.x.x.x.x.", "................" },
+        },
+        .drives = 1,
+        .volume = 0.66f,
+    },
+    {   // machines: a synth bass that never lets go, a hollow lead over it
+        .name = "clash",
+        .modes = { 3, 1, 4, 1, 0, 0, 0, 2 },
+        .forms = { 0, 0, 0, 0, 0, 1, 2 },
+        .step_seconds = { 0.178f, 0.2f },
+        .leads = { instrument_synth_lead },
+        .contrast_leads = { instrument_choir, instrument_edm, instrument_violin },
+        .basses = { instrument_synth_bass },
+        .arpeggios = { instrument_synth_glass, instrument_edm },
+        .pads = { instrument_synth_pad },
+        .lengths = { 1, 1, 2, 3, 3 },
+        .rests = 8,
+        .bass = { { 0, 0, 1 }, { 1, 0, 1 }, { 2, 0, 1 }, { 3, 7, 1 }, { 4, 0, 1 }, { 5, 0, 1 }, { 6, 7, 1 }, { 7, 6, 1 } },
+        .busy_bass = { { 0, 0, 1 }, { 1, 7, 1 }, { 2, 0, 1 }, { 3, 7, 1 }, { 4, 0, 1 }, { 5, 7, 1 }, { 6, 4, 1 }, { 7, 6, 1 } },
+        .arpeggio = { 0, 2, 4, 7, 9, 7, 4, 2 },
+        .arpeggio_always = 1,
+        .drums = {
+            { instrument_kick, 21, 0.85f, 0.3f, "x...x...x...x...", "x...x...x...x.x.", "x...x...x.x.xxxx" },
+            { instrument_snare, 42, 0.52f, 0.25f, "....x.......x...", "....x.......x..x", "....x...x.x.xxxx" },
+            { instrument_hat, 78, 0.32f, 0.1f, "..x...x...x...x.", "x.xxx.xxx.xxx.xx", "x.x.x.x.x.x....." },
+        },
+        .drives = 1,
+        .volume = 0.72f,
+    },
+    {   // hunted: big skins in threes, low voices, a half step over home
+        .name = "hunt",
+        .modes = { 0, 0, 4, 2, 0, 0, 0, 3 },
+        .forms = { 0, 0, 0, 0, 0, 1, 2 },
+        .step_seconds = { 0.185f, 0.21f },
+        .leads = { instrument_violin, instrument_guitar },
+        .contrast_leads = { instrument_choir, instrument_trumpet, instrument_flute },
+        .basses = { instrument_synth_bass, instrument_soft_piano },
+        .arpeggios = { instrument_guitar, instrument_harp },
+        .pads = { instrument_choir },
+        .lengths = { 1, 1, 2, 3, 3 },
+        .rests = 7,
+        .bass = { { 0, 0, 2 }, { 3, 0, 2 }, { 6, 4, 2 } },
+        .busy_bass = { { 0, 0, 1 }, { 1, 0, 1 }, { 3, 0, 1 }, { 4, 0, 1 }, { 6, 4, 1 }, { 7, 4, 1 } },
+        .arpeggio = { 0, song_rest, 4, 7, song_rest, 4, 8, 7 },
+        .arpeggio_always = 1,
+        .drums = {
+            { instrument_tom, 26, 0.7f, 0.4f, "x..o..x..o..x.o.", "x.ox..x.ox..x.xx", "x..x..x..x..x.x." },
+            { instrument_tom, 33, 0.56f, 0.4f, "...x.....x....x.", "..x..x..x..x.x..", "..x..x..x..x.x.x" },
+            { instrument_kick, 21, 0.6f, 0.3f, "x.....x.....x...", "x.....x.....x...", "x.....x.....x..." },
+            { instrument_snare, 42, 0.36f, 0.25f, "................", "......x.......x.", "x.xxx.xxx.xxxxxx" },
+        },
+        .drives = 1,
+        .volume = 0.74f,
     },
 };

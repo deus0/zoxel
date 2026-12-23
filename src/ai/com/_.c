@@ -1,7 +1,6 @@
 zox_tag(Npc);
 zox_tag(Jumper);
 zox_tag(Wanderer);
-zox_tag(Coward);
 zoxc_byte(Behaviour);
 zoxc_byte(DefaultBehaviour);
 zoxc_byte(MoveForwards);
@@ -21,7 +20,6 @@ void zox_components_npcs(ecs* world) {
     zoxd_tag(Npc);
     zoxd_tag(Jumper);
     zoxd_tag(Wanderer);
-    zoxd_tag(Coward);
     zoxd_byte(Behaviour);
     zoxd_byte(DefaultBehaviour);
     zoxd_byte(MoveForwards);

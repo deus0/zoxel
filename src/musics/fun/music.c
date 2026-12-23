@@ -76,6 +76,19 @@ void crossfade_music(
     zox_set_link(world, holder, MusicPlayingLink, music);
 }
 
+// strikes up a music at once, from its start, over the old one fading: a battle's
+void strike_music(ecs* world, entity holder, entity music) {
+    if (!zox_valid(music) || zox_get_link(world, holder, MusicPlayingLink) == music) {
+        return;
+    }
+    if (!zox_getv(music, MusicEnabled)) {
+        zox_setv(music, MusicTime, 0);
+        zox_setv(music, MusicNote, 0);
+    }
+    crossfade_music(world, holder, music);
+    zox_setv(music, MusicVolume, 1);
+}
+
 // a seed for the menu theme, a new one each boot and each return to the menu
 static inline uint menu_theme_seed() {
     return get_unique_time_seed() + (uint) zox_rand();
@@ -106,23 +119,20 @@ entity spawn_menu_music_on(ecs* world, entity holder) {
     return music;
 }
 
-// a track of the realm's in game music (its first playlist's): 0 the overworld, 1 in towns (gam/zoxel/sys/music.c),
-//  its first if it has no such track
-void play_realm_track(ecs* world, entity realm, byte track) {
-    const entity game = zox_get_link(world, realm, GameLink);
+// a track of the realm's music (its first playlist's, fun/styles.c), its first if it has no such track
+entity get_realm_track(ecs* world, entity realm, byte track) {
     const entity playlist = zox_get_child_by_id(world, realm, zox_id(Playlist));
-    if (!zox_valid(game) || !zox_valid(playlist)) {
-        zox_loge("[play_realm_track] realm [%s] has no game or playlist", zox_getn(realm));
-        return;
+    if (!zox_valid(playlist)) {
+        zox_loge("[get_realm_track] realm [%s] has no playlist", zox_getn(realm));
+        return 0;
     }
     const ordered_children musics = zox_get_ordered_children(world, playlist);
-    track = track < musics.length ? track : 0;
-    crossfade_music(world, game, musics.length ? musics.value[track] : 0);
+    return musics.length ? musics.value[track < musics.length ? track : 0] : 0;
 }
 
 // the realm's overworld music
 void play_realm_music(ecs* world, entity realm) {
-    play_realm_track(world, realm, 0);
+    crossfade_music(world, zox_get_link(world, realm, GameLink), get_realm_track(world, realm, 0));
 }
 
 // holds a music where it is, the notes sounding too, or lets it go on

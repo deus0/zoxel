@@ -7,6 +7,7 @@ void zox_events_combat(ecs* world) {
         [none] combat.JustHit,
         [none] players.PlayerCharacter,
     );
+    zox_on_add(battle_over_event, [none] combat.BattleOver);
     // cleaner - keep last, so every hook sees the tag
     zox_on_add(
         hit_cleanup_event,

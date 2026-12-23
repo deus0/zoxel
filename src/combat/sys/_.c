@@ -1,5 +1,6 @@
 #include "death_cleanup.c"
 #include "combat_states.c"
+#include "in_battle.c"
 
 void zox_systems_combat(ecs* world) {
     zox_system(
@@ -13,5 +14,10 @@ void zox_systems_combat(ecs* world) {
         zoxp_destroy,
         [in] core.DiedTime,
         [none] core.Dead,
+    );
+    zox_system_1(
+        in_battle_system,
+        zoxp_spawn,
+        [out] combat.BattleTime
     );
 }

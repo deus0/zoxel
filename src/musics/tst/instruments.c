@@ -32,6 +32,9 @@ void zox_tst_music_instruments_check(ecs* world) {
             compose_song((uint) seed, song_style_lead(style, seed, calm), style, calm, &song);
             zox_tst_play_song(&played, &song);
         }
+        const byte battle = song_styles_count + i % song_battle_styles_count;
+        compose_song(i + 1, song_style_lead(battle, i + 1, 0), battle, 0, &song);
+        zox_tst_play_song(&played, &song);
         compose_menu_theme(i + 1, &song);
         zox_tst_play_song(&played, &song);
     }

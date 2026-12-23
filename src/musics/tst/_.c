@@ -581,6 +581,7 @@ void zox_tst_sound_balance_check(ecs* world) {
 
 #include "theme.c"
 #include "styles.c"
+#include "battle.c"
 #include "costs.c"
 #include "levels.c"
 #include "instruments.c"
@@ -596,6 +597,8 @@ void zox_tsts_musics(ecs* world) {
     zox_tst_set_setup("music_theme", NULL, 1);
     zox_tst_add("music_styles", zox_tst_music_compose_ready, zox_tst_music_styles_check, 90);
     zox_tst_set_setup("music_styles", NULL, 1);
+    zox_tst_add("music_battle", zox_tst_music_compose_ready, zox_tst_music_battle_check, 90);
+    zox_tst_set_setup("music_battle", NULL, 1);
     zox_tst_add("music_file", zox_tst_music_file_ready, zox_tst_music_file_check, 30);
     zox_tst_set_setup("music_file", NULL, 1);
     zox_tst_add("music_plays", zox_tst_music_plays_ready, zox_tst_music_plays_check, 60);

@@ -38,5 +38,11 @@
 #define instrument_ethereal 34   // a ghost
 #define instrument_smash_wood 35    // wood breaking apart
 #define instrument_smash_clay 36    // clay shattering
-#define instrument_end 37
-#define instrument_piano_file 38   // the piano.wav sound file, re-pitched (not generated)
+// drums (bop/drums.c)
+#define instrument_kick 37
+#define instrument_snare 38
+#define instrument_hat 39
+#define instrument_tom 40
+#define instrument_crash 41
+#define instrument_end 42
+#define instrument_piano_file 43   // the piano.wav sound file, re-pitched (not generated)

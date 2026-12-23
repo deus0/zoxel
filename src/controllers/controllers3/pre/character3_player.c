@@ -6,6 +6,7 @@ entity spawn_prefab_character3_player(
     zox_prefab_name("character3_player");
     zox_set_persistent_name(world, e, "character3_player");   // its saved characters name it (saves: a prefab's path)
     zox_add(e, PlayerCharacter);
+    zox_set(e, BattleTime, { 0 });
     zox_add(e, GizmoOwner); // raycast gizmos
     // disable until loaded terrain
     // zox_add(e, DisableMovement);

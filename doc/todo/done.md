@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-24
+- 2026-12-24 [music] every realm has a battle song, in one of three styles with drums (kick, snare, hat, tom, crash), playing while a foe fights you (tst music_battle in_battle town_enter)
 - 2026-12-24 [music] every town has a song of its own in its realm's style, from its seed and calmer the smaller it is, made as it's first walked into (tst music_styles town_enter)
 - 2026-12-24 [editor] a music editor, a tab over the scene view: a song as a piano roll with play, pause and stop, opened from the inspector on a music or a note (tst music_editor window_tabs, bsh/tool.sh view_music)
 - 2026-12-24 [music] a realm has a style of its own, one of seven, each of its songs composed from it by its own seed (tst music_styles)

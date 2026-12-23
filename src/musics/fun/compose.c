@@ -15,6 +15,7 @@
 #define song_voice_bass 1
 #define song_voice_arpeggio 2
 #define song_voice_pad 3
+#define song_voice_drums 4      // performed only, off the grid (perform_drums)
 #define song_motif_steps 16         // two bars
 #define song_max_motifs 4
 #define song_calm_max 3             // the calmest a song gets (compose_song)
@@ -259,6 +260,27 @@ void song_sort_events(Song* song) {
     }
 }
 
+// a step's drums, two half steps of its bar's patterns, a crash as a busy section starts
+static void perform_drums(Song* song, const SongSection* section, uint step, float start, float half_step) {
+    const SongStyle* style = &song_styles[song->style];
+    const SongDrum* drums = style->drums;
+    const int bar = step / song_steps_per_bar - section->start_bar;
+    const byte busy = section->role == song_role_contrast || section->role == song_role_climax;
+    for (byte d = 0; d < song_drums && drums[d].instrument; d++) {
+        const char* beat = bar == section->bars - 1 ? drums[d].fill : busy ? drums[d].busy : drums[d].theme;
+        for (byte h = 0; h < 2; h++) {
+            const char hit = beat[step % song_steps_per_bar * 2 + h];
+            if (hit != '.') {
+                song_add_event(song, start + h * half_step, drums[d].seconds, drums[d].note, drums[d].instrument,
+                    song_voice_drums, style->volume * drums[d].volume * (hit == 'o' ? 0.45f : 1));
+            }
+        }
+    }
+    if (drums[0].instrument && busy && step == section->start_bar * song_steps_per_bar) {
+        song_add_event(song, start, 2, 74, instrument_crash, song_voice_drums, style->volume * 0.5f);
+    }
+}
+
 // plays the composed grid like a player would, into timed notes (events)
 //  - a few milliseconds loose and a touch louder or softer, the first note right on time
 //  - some songs swing (its style's swings): off beats a little late
@@ -271,8 +293,11 @@ void perform_song(uint* rng, Song* song) {
     song->swing = song_rand(rng) % int_max(1, swings) == 0 && swings;
     const float swing = song->swing ? 0.12f * step_seconds : 0;
     song->events_count = 0;
+    const SongSection* section = song->sections;
     int last_melody = 0;
     for (uint s = 0; s < song->steps_count; s++) {
+        section += s >= (uint) (section->start_bar + section->bars) * song_steps_per_bar;
+        perform_drums(song, section, s, s * step_seconds, step_seconds / 2);
         const float at = s * step_seconds + (s % 2 ? swing : 0);
         const byte chord = song->chords[s / song_steps_per_bar];
         for (byte v = 0; v < song_voices; v++) {
@@ -311,7 +336,7 @@ void perform_song(uint* rng, Song* song) {
 
 // a bar's bass, a style's pattern over its chord's root, a high one an octave down (under the melody)
 static void compose_bass(Song* song, const SongBassNote* pattern, int bar_step, byte chord, float loudness) {
-    for (int i = 0; i < 5 && pattern[i].steps; i++) {
+    for (int i = 0; i < song_bass_notes && pattern[i].steps; i++) {
         const SongBassNote note = pattern[i];
         const int degree = chord + note.degree;
         song_set_note(song, bar_step + note.step, song_voice_bass, song_degree_note(song, degree > 8 ? degree - 7 : degree) - 24,
@@ -359,7 +384,7 @@ void compose_song(uint seed, byte lead_instrument, byte style_index, byte calm, 
     }
     // corridors
     for (int s = 0; s < song->sections_count; s++) {
-        compose_chords(&rng, song, &song->sections[s], s == song->sections_count - 1);
+        compose_chords(&rng, song, &song->sections[s], s == song->sections_count - 1 && !style->drives);
     }
     // decorate each room
     for (int s = 0; s < song->sections_count; s++) {
@@ -432,7 +457,7 @@ void compose_song(uint seed, byte lead_instrument, byte style_index, byte calm, 
                 }
             }
             // the song ends home, the tonic held over the last bar
-            if (s == song->sections_count - 1 && is_last_bar) {
+            if (s == song->sections_count - 1 && is_last_bar && !style->drives) {
                 for (int i = 0; i < song_steps_per_bar; i++) {
                     song->steps[bar_step + i].voices[song_voice_melody].note = 0;
                 }

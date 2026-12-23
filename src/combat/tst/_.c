@@ -55,9 +55,13 @@ static void zox_tst_death_cleanup_check(ecs* world) {
     zox_tst_check(zox_valid(zox_tst_dead_new), "the newly dead was cleaned up early");
 }
 
+#include "in_battle.c"
+
 void zox_tsts_combat() {
     zox_tst_add("combat_states", zox_tst_combat_states_ready, zox_tst_combat_states_check, 10);
     zox_tst_set_setup("combat_states", NULL, 1);
     zox_tst_add("death_cleanup", zox_tst_death_cleanup_ready, zox_tst_death_cleanup_check, 10);
     zox_tst_set_setup("death_cleanup", NULL, 1);
+    zox_tst_add("in_battle", zox_tst_in_battle_ready, zox_tst_in_battle_check, 10);
+    zox_tst_set_setup("in_battle", NULL, 1);
 }

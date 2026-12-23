@@ -4,7 +4,7 @@ Who owns what between skills, stats, items, quests and equipment (audited 2026-1
 
 | Module | Owns | Used by |
 |---|---|---|
-| combat | `CombatState`, `AttackerLink`, `LastCombatTime`, showing a hit (`combat_present_hit`: sound, knockback, popup) | skills report their hits, stats regenerate slower in combat |
+| combat | `CombatState`, `AttackerLink`, `LastCombatTime`, `InBattle` (a foe is fighting this player's character) and `BattleOver`, `Coward`, showing a hit (`combat_present_hit`: sound, knockback, popup) | skills report their hits, stats regenerate slower in combat |
 | skills | skills and their costs, damage rolls, which defence counts, debuffs | actions start them, projectiles carry the rolled damage |
 | stats | a character's values and maxima, attributes, bonuses, `change_stat_state` (a change kept between 0 and its max) | skills take health and pay costs, equipment adds bonuses |
 | items, slots | item instances, quantities, slots' `DataLink` | actions use and place, quests give and take |

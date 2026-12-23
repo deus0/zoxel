@@ -1,10 +1,16 @@
 // Songs from seeds: a realm's share one style from its seed, each song its own seed and lead
-//  - its playlist's tracks (play_realm_track), 0 the overworld's; a place in it (a town) has one of its own, its child,
-//    from the place's seed
+//  - its playlist's tracks (get_realm_track): 0 the overworld's, song_track_battle its battles', in a style of theirs
+//  - a place in it (a town) has a song of its own, its child, from the place's seed
 //  - calm ones slower and sparser (compose_song)
+#define song_track_battle 1
 
 byte realm_song_style(lint realm_seed) {
     return seed_of(realm_seed, "music style", 0) % song_styles_count;
+}
+
+// its battles' style
+byte realm_battle_style(lint realm_seed) {
+    return song_styles_count + seed_of(realm_seed, "battle style", 0) % song_battle_styles_count;
 }
 
 // the instrument a song's theme is played by
@@ -27,6 +33,11 @@ static entity spawn_style_song(ecs* world, entity parent, byte style, lint seed,
 // one of a realm's songs, its playlist's next track
 entity spawn_realm_song(ecs* world, entity playlist, lint realm_seed, byte track, byte calm) {
     return spawn_style_song(world, playlist, realm_song_style(realm_seed), realm_song_seed(realm_seed, track), calm);
+}
+
+// a realm's battle song, its playlist's next track
+entity spawn_battle_song(ecs* world, entity playlist, lint realm_seed) {
+    return spawn_style_song(world, playlist, realm_battle_style(realm_seed), realm_song_seed(realm_seed, song_track_battle), 0);
 }
 
 // a place's own song in its realm's style, made the first time it's asked for: it lasts as long as the place
