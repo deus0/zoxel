@@ -8,3 +8,4 @@ typedef struct {
 
 zoxc_queue(BlockDamageQueue, BlockDamageUpdate, 1);
 zoxc_queue_remove(BlockDamageQueue, BlockDamageUpdate);
+zoxc_queue_remove_at(BlockDamageQueue, BlockDamageUpdate);

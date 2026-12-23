@@ -63,13 +63,25 @@ void block_damage_queue_system(iter* it) {
                 chunk_position->value,
                 terrain_depth,
                 terrain_block_scale);
+            // a smashable one's vode keeps its own health (fun/smash.c); hits on it this frame land as one: a health it's
+            //  given can't be read back till the frame's commands run
+            const byte smashes = zox_has(meta, BlockSmash) && zox_valid(world_block) && !zox_has(world_block, WorldBlock);
+            for (int j = smashes ? (int) queue->count - 1 : -1; j >= 0; j--) {
+                if (byte3_equals(queue->ptr[j].position, position)) {
+                    update.damage += queue->ptr[j].damage;
+                    remove_at_BlockDamageQueue(queue, j);
+                }
+            }
+            if (smashes && float3_equals(update.normal, float3_zero)) {
+                update.hit = (float3) { positionf.x, positionf.y + terrain_block_scale * 0.5f, positionf.z };    // nowhere: its top
+            }
             // its health: a block health's stat (WorldBlock), a block vox's own (grass), or new from its block's range
             byte did_destroy_block = 0;
             const byte is_block_health = zox_valid(world_block) && zox_has(world_block, WorldBlock);
-            const entity health_stat = is_block_health ? block_health_stat(world, world_block) : 0;
+            const entity health_stat = is_block_health || smashes ? block_health_stat(world, world_block) : 0;
             float block_health;
             float start_health = 0;
-            if (is_block_health && zox_valid(health_stat)) {
+            if (zox_valid(health_stat)) {
                 block_health = zox_getv(health_stat, StatValue);
             } else if (zox_valid(world_block) && zox_has(world_block, StatValue)) {
                 block_health = zox_getv(world_block, StatValue);
@@ -79,9 +91,18 @@ void block_damage_queue_system(iter* it) {
                 start_health = randf_range(health_start_range.x, health_start_range.y);
                 block_health = start_health;
             }
+            if (smashes && zox_valid(health_stat) && block_health <= 0) {
+                continue;   // breaking
+            }
             block_health -= update.damage;
             if (block_health <= 0) {
-                if (zox_valid(world_block)) {
+                if (smashes) {
+                    // it falls apart once its voxel's gone (sys/removed.c)
+                    zox_set(world_block, SmashHit, { update.hit });
+                    if (zox_valid(health_stat)) {
+                        zox_getm(health_stat, StatValue)->value = 0;
+                    }
+                } else if (zox_valid(world_block)) {
                     if (dbg_log) {
                         zox_log("Disposing of Block [%s]", zox_get_name(world_block));
                     }
@@ -109,6 +130,9 @@ void block_damage_queue_system(iter* it) {
                 if (dbg_log) {
                     zox_log("- New Block Health [%s]:%f", zox_get_name(world_block), block_health);
                 }
+            } else if (smashes) {
+                smash_hit(world, world_block, zox_get_link(world, terrain, RealmLink), meta, health_stat, block_health, start_health,
+                    &update, positionf, terrain_block_scale);
             } else if (is_block_health && zox_valid(health_stat)) {
                 StatValue* health = zox_getm(health_stat, StatValue);
                 health->value = block_health;
@@ -130,7 +154,7 @@ void block_damage_queue_system(iter* it) {
             // destroy voxel sound
             // what the block is made of (its realm hit sound), and a chime when it breaks
             spawn_hit_sound_at(world, meta, sound_effect_block_damage, positionf);
-            if (did_destroy_block) {
+            if (did_destroy_block && !smashes) {     // a smashable one's as it falls apart
                 spawn_sound_effect_at(world, sound_effect_block_break, positionf);
             }
             // hit block popup

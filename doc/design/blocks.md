@@ -28,6 +28,17 @@
 * The grain follows the longer way of each piece, and is gentle enough that the shape still comes first
 * What you read or see through stays plain: a sign's board, glass
 
+## Smashing
+* Crates, barrels and clay pots break open. Hollow inside, their shells thin
+* A hit knocks small bits off where it lands, in the block's own colours. The gaps they leave are the cracks: you see in
+  through them, never black lines (ordinary blocks keep those)
+* Each hit opens the gaps wider and further. Left alone the block heals: the bits come back, the last gone first
+* Broken, it falls apart along its gaps: the pieces drop, tumble, lie a while and shrink away
+* Wood cracks and clatters, clay bursts and tinkles, each a little different every time
+* It drops a coin, at times two or three, never itself
+* A home has none to three of them by its side walls, clear of the door, the way in and the bed
+* A pot breaks in fewer hits than a crate, a barrel takes the most
+
 ## Transparent Blocks
 * Liquid blocks that render over the solids
 * See-through: what's under them shows (water's sand bed, a fish in it)

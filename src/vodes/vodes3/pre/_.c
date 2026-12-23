@@ -53,12 +53,49 @@ entity spawn_prefab_block_crack_textured(ecs* world, entity prefab) {
     return e;
 }
 
+// a smashable block's gaps: a vox of its own model shown in its vode's place, its cracks voxels gone (models:
+//  fun/gaps.c), lit as its vode is; hidden till it's meshed (smash_show_system)
+entity spawn_prefab_smash_gaps(ecs* world, entity prefab) {
+    zox_prefab_child(prefab);
+    zox_prefab_name("smash_gaps");
+    zox_add(e, VoxGaps);
+    // Parenting only ties its lifetime to the vode.
+    zox_add(e, DisableParentTransform);
+    zox_setv(e, Scale1, 1);
+    zox_setv(e, SmashChips, 0);
+    return e;
+}
+
+// a piece of a smashed block: a vox of its own voxels, a body that falls, tumbles and rests (physics3), then goes
+entity spawn_prefab_smash_piece(ecs* world, entity prefab) {
+    zox_prefab_child(prefab);
+    zox_prefab_name("smash_piece");
+    zox_add(e, VoxMesh);
+    zox_add(e, SmashPiece);
+    zox_add(e, DisableParentTransform);
+    zox_setv(e, BlockBrightness, 0);
+    zox_setv(e, Bounds3D, float3_zero);
+    zox_setv(e, Velocity3D, float3_zero);
+    zox_setv(e, Acceleration3D, float3_zero);
+    zox_setv(e, Omega3D, float3_zero);
+    zox_setv(e, Alpha3D, float3_zero);
+    zox_setv(e, Gravity3D, zox_default_gravity);
+    zox_setv(e, Grounded, 0);
+    zox_add(e, Frictioned);
+    zox_setv(e, DestroyInTime, 0);
+    return e;
+}
+
 entity prefab_block_health;
 entity prefab_block_crack;
 entity prefab_block_crack_textured;
+entity prefab_smash_gaps;
+entity prefab_smash_piece;
 
 void zox_prefabs_vodes3(ecs* world) {
     prefab_block_health = spawn_prefab_block_health(world);
     prefab_block_crack = spawn_prefab_block_crack(world, prefab_vox);
     prefab_block_crack_textured = spawn_prefab_block_crack_textured(world, prefab_cube_textured);
+    prefab_smash_gaps = spawn_prefab_smash_gaps(world, prefab_block_crack);
+    prefab_smash_piece = spawn_prefab_smash_piece(world, prefab_vox);
 }

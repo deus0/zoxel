@@ -14,6 +14,7 @@
  * */
 byte zox_disable_towns = 0;
 byte zox_disable_homes = 0;
+#include "set/_.c"
 #include "com/_.c"
 #include "pre/_.c"
 #include "fun/build.c"

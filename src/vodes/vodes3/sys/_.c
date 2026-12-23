@@ -5,6 +5,7 @@
 #include "lods.c"
 #include "block_damage.c"
 #include "block_crack.c"
+#include "smash.c"
 #include "can.c"
 #include "settings.c"
 #include "lights.c"
@@ -102,6 +103,40 @@ void zox_systems_vodes3(ecs* world) {
         [in] chunks3.ChunkNeighbors,
         [none] voxel_terrains.TerrainChunk,
         [none] lights3.LightOctreeUpdate,
+    );
+    // smashable blocks (sys/smash.c)
+    zox_system(
+        smash_show_system,
+        zoxp_update,
+        [in] rendering.MeshRenderCount,
+        [in] models.ModelFrame,
+        [in] models.ModelFrameTarget,
+        [none] models.VoxGaps,
+    );
+    zox_system_1(
+        smash_chips_system,
+        zoxp_spawn,
+        [in] models.ModelFrame,
+        [in] textures.VoxCracks,
+        [in] transforms3.Position3D,
+        [in] transforms3.Rotation3D,
+        [in] blocks.BlockScale,
+        [in] chunks.NodeDepth,
+        [out] vodes3.SmashChips,
+        [none] models.VoxGaps,
+    );
+    zox_system_1(
+        smash_break_system,
+        zoxp_spawn,
+        [none] vodes3.SmashBreak,
+    );
+    zox_system(
+        smash_piece_system,
+        zoxp_update,
+        [in] rendering.MeshRenderCount,
+        [in] timing.DestroyInTime,
+        [out] transforms.Scale1,
+        [none] vodes3.SmashPiece,
     );
     // its settings: spawned on the app, applied when one changes (needs prefab_app)
     vodes_settings_events(world);

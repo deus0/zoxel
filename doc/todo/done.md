@@ -25,6 +25,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-23 [lights] a block's light passing tested on made up blocks, not a door: solid stops it, a window passes it, a gate only while it's on (tst light_pass)
 - 2026-12-23 [ai] `/summon <kind> [count]` spawns a realm's characters ahead of the player, from the terminal or the control pipe (tst summon)
 - 2026-12-23 [tools] pictures of any realm's blocks or items from many seeds are a launch argument of the game, `--blocks`, out of the test runner ([tools.md](../engine/tools.md))
+- 2026-12-23 [blocks] crates, barrels and a new clay pot smash: any block with BlockSmash opens in gaps as it's hit, its voxels flying off, heals back, and falls apart into the voxels left as bodies, with a sound made for each break and a coin or a few. Up to three in a home ([vodes.md](../modules/vodes.md#smashable-blocks), tst vox_gaps, block_smash, home_smash)
 - 2026-12-23 [blocks] the barrel is round: a box node can be a cylinder with narrower ends (NodeBulge), and a surface's staves run up round it (tst zoxel_block_graphs)
 - 2026-12-23 [blocks] furniture shows what it's made of: planks and grain on wood, rings on cut logs, rims and rivets on metal, a weave on cloth, strands on straw, one surface node in shades of each colour (tst furniture_surfaces)
 - 2026-12-23 [tests] off bugs.md, two that failed at times: npc_flee_hurt runs on fixed steps and a given seed, sky_clouds waits for its clouds drawn

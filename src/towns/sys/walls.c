@@ -10,6 +10,18 @@ static inline byte town_block_index(ecs* world, entity realm, entity tag) {
     return zox_valid(block) ? zox_getv(block, BlockIndex) : 0;
 }
 
+// a realm's blocks that smash (BlockSmash), their voxels; returns how many
+static inline byte town_smash_blocks(ecs* world, entity realm, byte* smash) {
+    const BlockLinks* blocks = zox_get(realm, BlockLinks);
+    byte count = 0;
+    for (int i = 0; i < blocks->length && i < 255; i++) {
+        if (zox_valid(blocks->value[i]) && zox_has(blocks->value[i], BlockSmash)) {
+            smash[count++] = zox_getv(blocks->value[i], BlockIndex);
+        }
+    }
+    return count;
+}
+
 void town_walls_system(iter* it) {
     zox_sys_on_begin();
     // TODO: Link the Chunk to Town and use hte town data
@@ -115,13 +127,16 @@ void town_walls_system(iter* it) {
         entity biome = 0;
         byte road_id = 0;
         byte wood_id = bricks_id;
+        byte smash[255];
+        const byte smash_count = homes_count ? town_smash_blocks(world, realm, smash) : 0;
         HomeBlocks blocks = { .wall = bricks_id, .floor = bricks_id, .roof = wood_id, .glow = glow_id,
             .door = zox_valid(door) ? zox_getv(door, BlockIndex) : 0, .bed = zox_valid(bed) ? zox_getv(bed, BlockIndex) : 0,
             .filler = zox_valid(filler) ? zox_getv(filler, BlockIndex) : 0, .door_filler = block_filler_voxel(world, realm, door),
             .table = town_block_index(world, realm, zox_id(BlockTable)), .table_lamp = town_block_index(world, realm, zox_id(BlockTableLamp)),
             .pot_plant = town_block_index(world, realm, zox_id(BlockPotPlant)),
             .stairs = town_block_index(world, realm, zox_id(BlockStairs)), .window = town_block_index(world, realm, zox_id(BlockWindow)),
-            .sign = town_block_index(world, realm, zox_id(BlockSignMounted)) };
+            .sign = town_block_index(world, realm, zox_id(BlockSignMounted)), .smash = smash, .smash_count = smash_count,
+            .smash_max = home_smash_max };
         if (!blocks.filler) {
             lamp_id = 0;
         }

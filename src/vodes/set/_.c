@@ -5,3 +5,8 @@ float block_health_regen = 2.5f;        // its health regen stat (health a secon
 // setting "Vox Cracks" (video): a hit block's cracks a vox of its model in its place (on), or a see through textured cube
 //  over it (off, the low option: flat, no remesh); cracks already there keep their kind
 byte block_vox_cracks = 1;
+// smashed blocks (vodes3: fun/smash.c)
+byte smash_pieces_max = 72;             // pieces lying about at once, the oldest go first
+float smash_piece_life = 9;             // seconds a piece lies there
+float smash_piece_shrink = 1.2f;        // its last of them, shrinking away
+byte smash_chips_max = 40;              // chips flying off a hit's frame at most

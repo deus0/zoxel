@@ -116,7 +116,7 @@ editor name from the tag's: `ModelFillShapeNode` is "fill shape").
 | `fill shape` | Fills every box produced by its "shape" input, including a union or scaled output |
 | `shape` | A create shape node: a box from its "position" and "size" inputs, out of its "shape" output |
 | `motif` | A solid block's bold pattern (`NodeMotif`): cobbles, columns, scales and others, in its vox's first, second and third colours |
-| `surface` | Draws the voxels seen of a palette colour (`NodeVoxel`) as a material (`NodeSurface`: wood, staves, rings, metal, cloth or straw), in four shades of that colour it adds. Each block box before it is a piece of its own, its grain along its longer way; a round one (`NodeBulge`: a cylinder, its ends narrower by that much) has it run up round its side. It never adds or removes a voxel |
+| `surface` | Draws the voxels seen of a palette colour (`NodeVoxel`) as a material (`NodeSurface`: wood, staves, rings, metal, cloth, straw or clay), in four shades of that colour it adds. Each block box before it is a piece of its own, its grain along its longer way; a round one (`NodeBulge`: a cylinder, its ends narrower by that much) has it run up round its side. It never adds or removes a voxel |
 | `sprinkle` | Adds seeded raised dots to a surface |
 | `speckle` | Adds seeded spots within the existing surface |
 | `wfc` | Generates from a source model with `WfcRules`, using wave function collapse |

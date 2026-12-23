@@ -15,6 +15,7 @@ zox_tag(BlockPotPlant);      // a pot plant stood on a table, 1 x 1 x 1
 zox_tag(BlockBookshelf);     // a bookshelf stood on the one under it, 1 x 1 x 1
 zox_tag(BlockBarrel);        // a barrel stood on the one under it, 1 x 1 x 1
 zox_tag(BlockCrate);          // a crate stood on the one under it, 1 x 1 x 1
+zox_tag(BlockClayPot);        // a hollow clay jar stood on the one under it, 1 x 1 x 1
 zox_tag(BlockAnvil);          // an anvil stood on the one under it, 1 x 1 x 1
 zox_tag(BlockHayBale);         // a hay bale stood on the one under it, 1 x 1 x 1
 zox_tag(BlockWoodpile);        // a woodpile stood on the one under it, 1 x 1 x 1
@@ -91,6 +92,8 @@ zox_tag(BlockSoundTrigger);
 zoxc_entity(BlockSound);        // Links Block to a Sound
 zoxc_float2(BlockHealth);
 zoxc_byte(BlockCrumble);      // how much it falls apart as it cracks: of 255, its cracked voxels gone (sand most)
+zox_tag(BlockSmash);          // it smashes: a hit opens gaps in it, at no health it falls apart in pieces (vodes3/fun/smash.c),
+                              //  dropping its drop entries (pickups/sys/drops.c), not itself; a block vox 1 x 1 x 1, hollow
 zoxc_float(BlockFriction);    // its grip: a body standing on it gets this much of the ground's drag and push (GroundFriction,
                               //  terrain collision reads it), none: 1, ice under it
 #include "queue.c"
@@ -118,6 +121,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockBookshelf);
     zoxd_tag(BlockBarrel);
     zoxd_tag(BlockCrate);
+    zoxd_tag(BlockClayPot);
     zoxd_tag(BlockAnvil);
     zoxd_tag(BlockHayBale);
     zoxd_tag(BlockWoodpile);
@@ -184,6 +188,7 @@ void zox_components_blocks(ecs *world) {
     zoxd_byte(InsideBlockLast);
     zoxd_float2(BlockHealth);
     zoxd_byte(BlockCrumble);
+    zoxd_tag(BlockSmash);
     zoxd_float(BlockFriction);
     zoxd_nf_link(BlockSideLink);
     zoxd_nf_link(BlockLink);

@@ -150,6 +150,7 @@ typedef enum {
     surface_metal,      // a lit rim, a few dents and scratches, rivets along a hoop
     surface_cloth,      // a weave, a stitched hem
     surface_straw,      // short strands
+    surface_clay,       // rings from its wheel round it, a speck here and there
     surface_end
 } surface_type;
 zoxc_byte(PlaceType);
@@ -165,6 +166,7 @@ zoxc_byte(ModelFrame);        // a frame's place in its VoxAnimation, its nodes 
 zoxc_byte(ModelFrameTarget);  // the frame a vox heads for, a frame at a time (its Rate a second: vox_crack_system)
 // a crack vox (fun/crack.c): its cracks (textures' VoxCracks) shown on its own model's voxels (its CloneVoxLink's)
 zox_tag(VoxCracksDirty);      // its cracks changed (a new hit): the frame shown is made again
+zox_tag(VoxGaps);             // its cracks are voxels gone, no crack colour (fun/gaps.c)
 zox_tag(ModelActive);         // a frame of an animation shown while its block is on (rune lights on it)
 zox_tag(ActiveModelLink);     // a block's model while it's on (its chunk's ActiveOctree), its ModelLink while off
 zox_tag(ModelAnimated);       // a block (and its block voxes) whose models are VoxAnimations (vodes3 animate)
@@ -271,6 +273,7 @@ void zox_components_models(ecs* world) {
     zoxd_byte(ModelFrame);
     zoxd_byte(ModelFrameTarget);
     zoxd_tag(VoxCracksDirty);
+    zoxd_tag(VoxGaps);
     zoxd_tag(ModelActive);
     zoxd_nf_link(ActiveModelLink);
     zoxd_tag(ModelAnimated);

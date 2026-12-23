@@ -31,14 +31,20 @@ const SoundEffect hit_sound_stone = { "stone", instrument_knock, 45, 49, 0.1f, 0
 const SoundEffect hit_sound_dirt = { "dirt", instrument_thud, 36, 40, 0.14f, 0.17f, 2.6f, 2.8f };       // a soft thud
 const SoundEffect hit_sound_road = { "road", instrument_thud, 30, 34, 0.17f, 0.2f, 3.3f, 3.5f };      // packed ground, heavier than dirt
 const SoundEffect hit_sound_sand = { "sand", instrument_crunch, 44, 48, 0.14f, 0.17f, 3.0f, 3.2f };     // a grainy crunch
-const SoundEffect hit_sound_wood = { "wood", instrument_tock, 43, 47, 0.14f, 0.16f, 2.8f, 3.0f };       // a hollow tock
+const SoundEffect hit_sound_wood = { "wood", instrument_tock, 43, 47, 0.14f, 0.16f, 2.82f, 3.02f };     // a hollow tock
 const SoundEffect hit_sound_leaves = { "leaves", instrument_rustle, 48, 52, 0.2f, 0.24f, 1.4f, 1.6f };  // a rustle, plants too
 const SoundEffect hit_sound_water = { "water", instrument_squelch, 34, 38, 0.2f, 0.25f, 2.3f, 2.6f };   // a soft splash
 const SoundEffect hit_sound_ghost = { "ghost", instrument_ethereal, 53, 57, 0.2f, 0.24f, 1.6f, 1.8f };  // an airy hollow breath
+const SoundEffect hit_sound_clay = { "clay", instrument_knock, 57, 61, 0.12f, 0.14f, 2.2f, 2.4f };      // a small hollow knock
 // all of them, for tests
 const SoundEffect* hit_sounds[] = { &hit_sound_flesh, &hit_sound_slime, &hit_sound_stone, &hit_sound_dirt,
-    &hit_sound_sand, &hit_sound_wood, &hit_sound_leaves, &hit_sound_road, &hit_sound_water, &hit_sound_ghost };    // tests read them by index: add at the end
-#define hit_sounds_count 10
+    &hit_sound_sand, &hit_sound_wood, &hit_sound_leaves, &hit_sound_road, &hit_sound_water, &hit_sound_ghost,
+    &hit_sound_clay };    // tests read them by index: add at the end
+#define hit_sounds_count 11
+
+// what a thing sounds like as it breaks apart (link_break_sound), a kind's played in place of the block break chime
+const SoundEffect break_sound_wood = { "wood smash", instrument_smash_wood, 41, 49, 0.42f, 0.52f, 2.4f, 2.7f };
+const SoundEffect break_sound_clay = { "clay smash", instrument_smash_clay, 47, 55, 0.42f, 0.52f, 2.0f, 2.3f };
 
 // a sound picked within an effect's ranges
 static inline entity spawn_sound_effect_data(ecs* world, const SoundEffect* effect) {

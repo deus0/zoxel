@@ -11,6 +11,10 @@ void block_health_event(iter* it) {
         zox_sys_i(StatValue, value);
         zox_sys_i(StatValueMax, max);
         const entity block = zox_get_parent(world, e);
+        if (zox_valid(block) && zox_has(block, SmashHit)) {
+            smash_health_changed(world, block, e, value->value, max->value);
+            continue;
+        }
         if (!zox_valid(block) || !zox_has(block, WorldBlock)) {
             continue;
         }

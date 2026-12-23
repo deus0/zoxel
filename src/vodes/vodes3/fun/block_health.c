@@ -130,7 +130,19 @@ entity spawn_block_crack_textured(ecs* world, entity block, byte3 position, floa
     return e;
 }
 
-// a damaged block's health: its health and its regen the realm's (a stat state without one), its cracks drawing it
+// a damaged block's stats, e its block health (or a smashable one's vode): its health and its regen the realm's (a stat
+//  state without one)
+static void spawn_block_stats(ecs* world, entity e, entity realm, float health, float max) {
+    const entity realm_health = get_realm_stat_by_id(world, realm, zox_id(StatHealth));
+    spawn_stat_state(world, e, realm_health ? realm_health : prefab_stat_state, health, max);
+    const entity realm_regen = get_realm_regen_of(world, realm, realm_health);
+    if (realm_regen) {
+        // linked to its own health by stat_regen_system (the realm regen's link resolved to it)
+        spawn_stat_regen(world, e, realm_regen, block_health_regen);
+    }
+}
+
+// a damaged block's health: its stats, its cracks drawing it
 entity spawn_block_health(ecs* world, entity chunk, entity meta, byte block_index, byte3 position, float health,
     float max, float3 center, float block_scale, float3 local, float3 normal)
 {
@@ -141,13 +153,7 @@ entity spawn_block_health(ecs* world, entity chunk, entity meta, byte block_inde
     zox_set_parent_non_fragment(world, e, chunk);
     const entity terrain = zox_get_parent(world, chunk);
     const entity realm = zox_valid(terrain) ? zox_get_link(world, terrain, RealmLink) : 0;
-    const entity realm_health = get_realm_stat_by_id(world, realm, zox_id(StatHealth));
-    spawn_stat_state(world, e, realm_health ? realm_health : prefab_stat_state, health, max);
-    const entity realm_regen = get_realm_regen_of(world, realm, realm_health);
-    if (realm_regen) {
-        // linked to its own health by stat_regen_system (the realm regen's link resolved to it)
-        spawn_stat_regen(world, e, realm_regen, block_health_regen);
-    }
+    spawn_block_stats(world, e, realm, health, max);
     const byte frame = block_crack_frame_at(health, max);
     if (!block_vox_cracks) {
         // the low option: over the block, the chunk keeps drawing it

@@ -3,6 +3,7 @@
 //    realm or biome that spawned it, from a material (hit_sound_stone etc) nudged by that parent's seed,
 //    and links it (HitSoundLink), character instances link their prefab's
 //  - spawn_hit_sound / spawn_hit_sound_at: a hit plays what is hit's sound, a fallback effect without one
+//  - link_break_sound, spawn_break_sound_at: the same for a block kind breaking apart (BreakSoundLink)
 //  - spawn_character_hit_sound: a body's sound, and a voiced one (HitSoundVoiced) grunts in its own voice
 //  - spawn_footstep_sound: a walk on a block plays its hit sound, softer
 
@@ -27,19 +28,45 @@ SoundEffect nudge_hit_sound(const SoundEffect* material, lint seed) {
     return effect;
 }
 
-// spawns e's hit sound under parent (its realm or biome), returns it
-entity link_hit_sound(ecs* world, entity e, entity parent, const SoundEffect* material) {
+// a realm sound under parent (a realm or biome), a material nudged by its seed
+static entity spawn_realm_sound(ecs* world, entity parent, const SoundEffect* material) {
     const lint seed = zox_valid(parent) && zox_has(parent, Seed) ? zox_getv(parent, Seed) : 0;
     const SoundEffect effect = nudge_hit_sound(material, seed);
     const entity sound = zox_ins(world, prefab_realm_sound);
     zox_set_unique_name(sound, effect.name);
     zox_setv(sound, SoundEffectData, effect);
+    zox_set_parent(world, sound, parent);
+    return sound;
+}
+
+// spawns e's hit sound under parent (its realm or biome), returns it
+entity link_hit_sound(ecs* world, entity e, entity parent, const SoundEffect* material) {
+    const entity sound = spawn_realm_sound(world, parent, material);
     if (material == &hit_sound_flesh) {
         zox_add(sound, HitSoundVoiced);
     }
-    zox_set_parent(world, sound, parent);
     zox_set_link(world, e, HitSoundLink, sound);
     return sound;
+}
+
+// the sound e breaks apart with, as its hit sound
+entity link_break_sound(ecs* world, entity e, entity parent, const SoundEffect* material) {
+    const entity sound = spawn_realm_sound(world, parent, material);
+    zox_set_link(world, e, BreakSoundLink, sound);
+    return sound;
+}
+
+// a block kind breaking at a place: its own sound, each note another break (bop/impacts.c), or the chime
+entity spawn_break_sound_at(ecs* world, entity block, float3 position) {
+    const entity sound = zox_valid(block) ? zox_get_link(world, block, BreakSoundLink) : 0;
+    if (!zox_valid(sound)) {
+        return spawn_sound_effect_at(world, sound_effect_block_break, position);
+    }
+    const entity e = spawn_sound_effect_data(world, &zox_get(sound, SoundEffectData)->value);
+    if (e) {
+        zox_set(e, SoundPosition, { position });
+    }
+    return e;
 }
 
 // the linked sound, or the fallback effect without one

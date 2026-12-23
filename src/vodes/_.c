@@ -22,6 +22,7 @@ byte zox_disable_vodes = 0;
 #include "chests/_.c"
 #include "signs/_.c"
 #include "activations/_.c"
+#include "dbg/_.c"
 
 #ifdef zox_tests
 // the test level (games/tst/level.c): no block voxes (grass, flowers)
@@ -39,6 +40,7 @@ void import_vodes(ecs* world) {
     zox_add_module(chests);
     zox_add_module(signs);
     zox_add_module(activations);
+    zox_debug_vodes(world);
 #ifdef zox_tests
     zox_tst_add_level(zox_tst_level_vodes);
 #endif

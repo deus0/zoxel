@@ -36,5 +36,7 @@
 #define instrument_clink 32      // a coin
 #define instrument_gulp 33       // a drink
 #define instrument_ethereal 34   // a ghost
-#define instrument_end 35
-#define instrument_piano_file 36   // the piano.wav sound file, re-pitched (not generated)
+#define instrument_smash_wood 35    // wood breaking apart
+#define instrument_smash_clay 36    // clay shattering
+#define instrument_end 37
+#define instrument_piano_file 38   // the piano.wav sound file, re-pitched (not generated)

@@ -13,6 +13,7 @@ zox_tag(SoundListener);         //! hears the 3D sounds (the game camera)
 // realm sounds (doc/sounds.md): a sound entity of the realm, what a material sounds like when hit
 zoxc(SoundEffectData, SoundEffect);
 zox_tag(HitSoundLink);          // a block or character to its realm hit sound
+zox_tag(BreakSoundLink);        // a block to its realm sound as it breaks apart, none: a chime
 zox_tag(HitSoundVoiced);        // a body that grunts when hit (in its voice)
 // instruments (pre/instrument.c): a holder of them, each its base sound a child, generated once
 zox_tag(Instruments);
@@ -55,6 +56,7 @@ void zox_components_sounds(ecs* world) {
     zoxd_tag(SoundListener);
     zoxd(SoundEffectData);
     zoxd_nf_link(HitSoundLink);
+    zoxd_nf_link(BreakSoundLink);
     zoxd_tag(HitSoundVoiced);
     zoxd_tag(Instruments);
     zoxd_tag(Instrument);

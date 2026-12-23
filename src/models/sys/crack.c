@@ -3,6 +3,7 @@
 //  voxels (its CloneVoxLink) and remeshed (VoxelNodeDirty)
 //  - Count its frames before it pops, ModelFrame 255 nothing shown yet (its first shows its target at once)
 //  - a new crack (VoxCracksDirty) makes the shown frame again
+//  - a smashable one's (VoxGaps, fun/gaps.c) cracks are voxels gone, its frames the same
 //  - popped: gone (DestroyInTime)
 void vox_crack_system(iter* it) {
     zox_sys_on_begin();
@@ -57,8 +58,12 @@ void vox_crack_system(iter* it) {
         spinlock* other_locks[6] = { zox_octree_lock(world, source), NULL, NULL, NULL, NULL, NULL };
         spinlock* locked[7];
         const byte locked_count = zox_lock_voxel_trees(zox_octree_lock(world, e), other_locks, locked);
-        vox_crack_frame(voxels, colors, zox_get(source, VoxelNode), zox_get(source, ColorRGBs), cracks->value,
-            depth->value, shown->value, frames->value, crumble->value, (uint) seed->value);
+        if (zox_has(e, VoxGaps)) {
+            vox_gap_frame(voxels, zox_get(source, VoxelNode), cracks->value, depth->value, shown->value);
+        } else {
+            vox_crack_frame(voxels, colors, zox_get(source, VoxelNode), zox_get(source, ColorRGBs), cracks->value,
+                depth->value, shown->value, frames->value, crumble->value, (uint) seed->value);
+        }
         zox_unlock_voxel_trees(locked, locked_count);
         if (zox_has(e, VoxCracksDirty)) {
             zox_remove(e, VoxCracksDirty);

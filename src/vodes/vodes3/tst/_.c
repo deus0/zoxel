@@ -1,4 +1,5 @@
 #include "block_health.c"
+#include "block_smash.c"
 #include "reload.c"
 #include "world_block.c"
 #include "lights.c"

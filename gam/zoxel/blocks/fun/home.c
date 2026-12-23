@@ -35,6 +35,13 @@ static inline entity spawn_home_block(ecs* world, entity realm, lint seed, const
     return e;
 }
 
+// one that smashes: its health, hits of 1 to 3 (skills melee), and the sound it breaks with
+static inline void set_smash_block(ecs* world, entity e, entity realm, float2 health, const SoundEffect* sound) {
+    zox_add(e, BlockSmash);
+    zox_setv(e, BlockHealth, health);
+    link_break_sound(world, e, realm, sound);
+}
+
 // the first home blocks' seeds: the realm's home seed, then one up a block (a new one takes its own, seed_of)
 static inline lint home_block_seed(lint realm_seed, byte index) {
     return seed_of(realm_seed, "home", 0) + index;

@@ -190,5 +190,6 @@ entity get_max_model_mesh(
         model_depth);
 }
 #include "crack.c"
+#include "gaps.c"
 
 #include "run.c"

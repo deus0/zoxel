@@ -108,6 +108,25 @@ Drawn one of two ways, the Vox Cracks video setting (`block_vox_cracks`), kept b
 Its shown frame steps a frame at a time towards its target (`ModelFrame` / `ModelFrameTarget`, or `TextureFrame` /
 `TextureFrameTarget`), `block_crack_frame_rate` a second, back too as it heals.
 
+## Smashable blocks
+
+Any block kind with `BlockSmash` (one vox, 1 x 1 x 1) opens up as it's hit and falls apart
+([fun/smash.c](../../src/vodes/vodes3/fun/smash.c), [sys/smash.c](../../src/vodes/vodes3/sys/smash.c)).
+How it plays: [blocks.md](../design/blocks.md).
+
+- Pieces: the model's voxels go to the closest of up to 9 sites, spread by a seed (the block's place). The gaps follow
+  the borders between them ([models/fun/gaps.c](../../src/models/fun/gaps.c), pure), so what breaks off is what they drew.
+- Hit: the vode stays, and gets its health and regen, where it was hit (`SmashHit`) and its gaps (`prefab_smash_gaps`):
+  a vox of its model with a frame's voxels gone, remeshed as a crack vox's, shown in its place once meshed
+  (`smash_show_system`). `VoxCracks` keeps the frame each voxel goes on, its health picks the frame.
+- Chips: the voxels a frame takes fly off as particles in their colours (`smash_chips_system`), none on the way back.
+- Healed: the frames go back, the last voxels gone the first put back. Whole, the vode shows and its gaps go.
+- Broken: its voxel goes to air, by a hit here or a room's. `remove_vodes` tags its vode `SmashBreak` and
+  `smash_break_system` makes the pieces (`prefab_smash_piece`): the voxels left, each a vox with a body, from where it
+  was. The vode goes once they're drawn (`smash_piece_system`). They shrink away at the end of their life.
+- Drops: the kind's own drop entries (`spawn_character_drop`), rolled by the realm's seed and the block's place, in
+  place of the block's item ([pickups drops.c](../../src/pickups/sys/drops.c)).
+
 ## A voxel drawn by an entity (VoxelDrawn)
 
 The crack vox replaces its block's look without changing the grid: the chunk keeps the voxel (collisions, light and
@@ -152,6 +171,9 @@ A crack vox is lit as the terrain lights its block's faces, so it doesn't show b
 | `block_crack_frame_rate` | frames a second its cracks grow or heal by |
 | `block_health_regen` | its health regen stat's starting value (health a second times `regen_rate`) |
 | `block_vox_cracks` | the Vox Cracks setting (video): a crack vox, or textured cracks |
+| `smash_pieces_max` | the most smashed pieces lying about, 72: the oldest go for new ones |
+| `smash_piece_life` `smash_piece_shrink` | seconds a piece stays, 9, and of those the last it shrinks over |
+| `smash_chips_max` | the most chips a frame of a block's gaps throws |
 
 Per block kind, on its meta: `BlockHealth` (its health's range), `BlockCrumble` (0 to 255, how much of its crack
 lines fall away: set in gam/zoxel/blocks/ins), `BlockInvinsible`.
@@ -165,6 +187,8 @@ lines fall away: set in gam/zoxel/blocks/ins), `BlockInvinsible`.
 | `block_crack_light` | beside a glow stone, a crack vox as bright as its block was |
 | `coop_block_crack` | split screen, each player sees cracks on the block they hit (either kind) |
 | `vox_crack` | walks wrap edges, frames only add, widening covers it by the last, crumble, popping (no world) |
+| `vox_gaps` | a smashable's gaps: each frame takes more of its own voxels, the last leaves pieces apart that hold all that's left (no world) |
+| `block_smash` | hit, its gaps grow and chips fly, it heals whole, breaks into pieces of the voxels left that fall, rest and go, its coins once |
 | `texture_crack` | the textured faces: cracks bleed round edges, every pixel black on the last (no world) |
 | `block_break` | breaking blocks across a chunk seam, the faces left |
 | `vode_fade_out` | a block vox streamed out fades out let go of its voxel, turns back loaded again mid fade, is deleted once hidden, and goes at once with its chunk |

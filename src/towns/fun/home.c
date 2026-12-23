@@ -12,6 +12,7 @@
 //    one, items/fun/multi_block.c)
 //  - its levels: one, or two (HomeHeight home_level_height * 2 + 2, deep homes only): an upper floor, stairs up along
 //    its right wall from its front to a hole in that floor, a table and lamp in its back left corner
+//  - 0 to 3 blocks that smash (home_smash_max: crates, barrels, pots) along its side walls
 //  - a sign with its name (ZoxName) hung outside by its door, at eye height
 //  - windows at eye height on each level, in its left and back walls (their middles)
 #define town_homes_max 64
@@ -33,6 +34,7 @@ typedef struct {
     byte facing;
     byte height;    // its walls, its roof on top
     const char* name;   // its ZoxName, on its sign, NULL for none
+    uint seed;      // its Seed: its smashable blocks
 } TownHome;
 
 typedef struct {
@@ -50,6 +52,9 @@ typedef struct {
     byte stairs;        // to its upper floor (BlockStairs)
     byte window;        // in its walls (BlockWindow), 0 for none
     byte sign;          // by its door, its name on it (BlockSignMounted), 0 for none
+    const byte* smash;  // blocks that smash (BlockSmash), smash_count kinds, up to smash_max of them in a home
+    byte smash_count;
+    byte smash_max;
 } HomeBlocks;
 
 // its stairwell's light (two levels): a window in the wall by its stairs, or a lamp at their top
@@ -101,7 +106,7 @@ static inline TownHome town_home(ecs* world, entity home) {
     const byte2 size = zox_getv(home, HomeSize);
     return (TownHome) { zox_getv(home, BlockPosition2), { size.x / 2, size.y / 2 }, zox_getv(home, HomeStyle),
         zox_getv(home, HomeFloor), zox_getv(home, HomeFacing), zox_getv(home, HomeHeight),
-        zox_has(home, ZoxName) ? zox_get(home, ZoxName)->value : NULL };
+        zox_has(home, ZoxName) ? zox_get(home, ZoxName)->value : NULL, (uint) zox_getv(home, Seed) };
 }
 
 // its half size in its own frame (x across, z out of its front)
@@ -240,6 +245,27 @@ static inline void build_home_sign(Building* b, int z, const char* name, const H
     }
 }
 
+// 0 to smash_max smashable blocks, picked by its seed, on its floor along its side walls: past its beds' tables, clear of
+//  its middle column (from its door in), and of its stairs' side
+static inline void build_home_smash(Building* b, const TownHome* h, int x, int z, const HomeBlocks* blocks) {
+    if (!blocks->smash_count || !blocks->smash_max) {
+        return;
+    }
+    uint state = seed_stream(h->seed, 0x534D);
+    const int deep = 2 * z - 3, sides = home_levels(h) > 1 ? 1 : 2;     // spots along a wall
+    int left = seed_next(&state) % (blocks->smash_max + 1);
+    for (int spots = deep * sides, i = 0; i < deep * sides && left; i++, spots--) {
+        // each spot as likely as the rest: as many as are left of those to look at
+        if ((int) (seed_next(&state) % spots) >= left) {
+            continue;
+        }
+        left--;
+        const byte way = seed_next(&state) % 4;
+        build_single(b, (int3) { (i / deep ? 1 : -1) * (x - 1), 2, -z + 3 + i % deep }, build_turn(way, 0, 1),
+            blocks->smash[seed_next(&state) % blocks->smash_count], blocks->filler);
+    }
+}
+
 // a home as boxes: its floor, walls, doorway, roof and glow stone, glow set to its glow stone (world blocks)
 static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* blocks, int3* glow) {
     *b = (Building) { .center = h->center, .facing = h->facing, .floor = h->floor };
@@ -265,6 +291,7 @@ static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* 
     if (home_levels(h) > 1) {
         build_home_upper(b, x, z, type->stair_light, blocks);
     }
+    build_home_smash(b, h, x, z, blocks);
     build_home_windows(b, x, z, home_levels(h), blocks);
     build_home_sign(b, z, h->name, blocks);
     // its roof: flat, or layers rising to a ridge along its longer side, gables filling its ends

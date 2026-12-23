@@ -4,7 +4,14 @@ void remove_vodes(ecs *world, VoxelNode *node) {
     } else if (is_linked_VoxelNode(node)) {
         if (!node->value) { // if air
             if (is_linked_VoxelNode(node)) {
-                destroy_node_link_VoxelNode(world, node);
+                const entity vode = get_entity_VoxelNode(node);
+                const entity block = zox_valid(vode) ? zox_get_link(world, vode, BlockLink) : 0;
+                if (zox_valid(block) && zox_has(block, BlockSmash) && !zox_has(vode, WorldBlock)) {
+                    dispose_node_link_VoxelNode(node);
+                    zox_add(vode, SmashBreak);      // it falls apart first (smash_break_system)
+                } else {
+                    destroy_node_link_VoxelNode(world, node);
+                }
             }
         }
     } else if (has_children_VoxelNode(node)) {

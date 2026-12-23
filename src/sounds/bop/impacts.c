@@ -153,3 +153,43 @@ float gulp_sound(float time, float frequency) {
     const float click = 0.3f * impact_noise(time, 1800, 4.9f) * expf(-time * 90);
     return bloop + click;
 }
+
+// Things breaking apart (smashed blocks): a first crack, then bits of them, when and how high each picked by the note's
+//  frequency, so another note breaks another way
+
+// a bit's own roll, 0 to 1
+static inline float smash_roll(float frequency, int bit, int salt) {
+    return 0.5f + 0.5f * ambient_noise(frequency * 0.731f + bit * 3.17f + salt * 11.3f);
+}
+
+// wood: a hard crack over a hollow body, then splinters snapping, fewer as it goes
+float smash_wood_sound(float time, float frequency) {
+    const float crack = 1.3f * impact_noise(time, 3600, frequency) * expf(-time * 38);
+    const float body = (0.9f * sinf(2 * M_PI * frequency * time) + 0.5f * sinf(2 * M_PI * frequency * 2.76f * time)) * expf(-time * 15);
+    float bits = 0;
+    for (int i = 0; i < 7; i++) {
+        const float after = time - 0.02f - 0.3f * i / 7 - 0.05f * smash_roll(frequency, i, 0);
+        if (after > 0) {
+            const float high = frequency * (3 + 4 * smash_roll(frequency, i, 1));
+            bits += (0.6f * impact_noise(after, high * 6, i + frequency) + 0.5f * sinf(2 * M_PI * high * after)) *
+                expf(-after * 70) * (0.8f - 0.08f * i);
+        }
+    }
+    return crack + body + bits;
+}
+
+// clay: a dry knock, then shards ringing high and short as they scatter
+float smash_clay_sound(float time, float frequency) {
+    const float crack = 1.1f * impact_noise(time, 6500, frequency) * expf(-time * 55);
+    const float body = 0.7f * sinf(2 * M_PI * frequency * 2 * time) * expf(-time * 26);
+    float bits = 0;
+    for (int i = 0; i < 10; i++) {
+        const float after = time - 0.012f - 0.36f * i / 10 - 0.04f * smash_roll(frequency, i, 0);
+        if (after > 0) {
+            const float high = frequency * (7 + 9 * smash_roll(frequency, i, 1));
+            bits += (sinf(2 * M_PI * high * after) + 0.5f * sinf(2 * M_PI * high * 1.59f * after)) * expf(-after * 45) *
+                (0.55f - 0.045f * i);
+        }
+    }
+    return crack + body + bits;
+}

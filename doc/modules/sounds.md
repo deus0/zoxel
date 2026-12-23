@@ -26,6 +26,7 @@ Named effects in [src/sounds/fun/effects.c](../../src/sounds/fun/effects.c), ins
 | `hit_sound_wood` | tock | a hollow ring at 1 and 2.76 times its note | wood |
 | `hit_sound_leaves` | rustle | noise that swells and fades | leaves, grass, flowers |
 | `hit_sound_ghost` | ethereal | an airy breath and a hollow whistle swelling and fading, a soft high shimmer, no grunt | ghosts |
+| `hit_sound_clay` | knock | a small, high, hollow knock | clay pots |
 
 Doors (vodes/doors) have two effects: `sound_effect_door_open`, a creak (a buzz gliding up, rough, through a wooden
 ring), and `sound_effect_door_close`, a shut (a heavy wooden thump and its latch's click).
@@ -46,6 +47,9 @@ ring), and `sound_effect_door_close`, a shut (a heavy wooden thump and its latch
 ## How a hit plays
 
 - A block hit (`block_damage`): `spawn_hit_sound_at`, the block kind's sound at the block, then a chime if it breaks.
+- A smashable block ([vodes.md](vodes.md#smashable-blocks)) has a second sound for its break in place of the chime,
+  linked as its hit sound is (`link_break_sound`): `break_sound_wood`, a crack and boards clattering down, or
+  `break_sound_clay`, a burst and shards tinkling. Each note of theirs is another break, made from its own seed.
 - A character hit (skill damage): `spawn_character_hit_sound`, the body's sound from the character.
 - Without a link, the old effect plays (`sound_effect_block_damage`, `sound_effect_hit`).
 

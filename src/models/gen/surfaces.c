@@ -12,6 +12,7 @@ const float surface_shade_factors[surface_end][surface_shades] = {
     [surface_metal] = { 0.6f, 0.8f, 1, 1.3f, 1.8f },
     [surface_cloth] = { 0.75f, 0.9f, 1, 1.08f, 1.15f },
     [surface_straw] = { 0.6f, 0.8f, 1, 1.12f, 1.25f },
+    [surface_clay] = { 0.72f, 0.88f, 1, 1.08f, 1.16f },
 };
 
 // a spot on a box's side: along its pattern and across it, the side's size the same way
@@ -111,6 +112,17 @@ static byte surface_straw_shade(const SurfaceSpot* s, uint salt) {
     return own < 1 ? 0 : own < 4 ? 1 : own < 7 ? 2 : own < 9 ? 3 : 4;
 }
 
+// rings left round it as it was thrown, uneven, a dark or a pale speck here and there
+static byte surface_clay_shade(const SurfaceSpot* s, uint salt) {
+    const uint speck = motif_hash(salt, (int) (s->at.x * 1.5f), (int) (s->at.y * 1.5f), 0) % 24;
+    if (speck < 2) {
+        return speck ? surface_plain + 2 : 0;
+    }
+    const float up = s->upright ? s->at.x : s->at.y, round = s->upright ? s->at.y : s->at.x;
+    const float ring = sinf(up * 2.1f + 0.5f * sinf(round * 0.25f + salt % 7));
+    return !s->wall || fabsf(ring) < 0.5f ? surface_plain : ring > 0 ? surface_plain + 1 : surface_plain - 1;
+}
+
 // a spot's shade, 0 to surface_shades - 1, salt its box's
 static byte surface_shade(surface_type surface, const SurfaceSpot* s, uint salt) {
     switch (surface) {
@@ -122,6 +134,8 @@ static byte surface_shade(surface_type surface, const SurfaceSpot* s, uint salt)
             return surface_cloth_shade(s);
         case surface_straw:
             return surface_straw_shade(s, salt);
+        case surface_clay:
+            return surface_clay_shade(s, salt);
         default:
             return surface_wood_shade(s, salt);
     }

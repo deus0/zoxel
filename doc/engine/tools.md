@@ -460,6 +460,16 @@ and one after a change compare.
 - About 20 seconds a realm for all, `--nobuild` for the last build
 - The game does it, hidden, with `--blocks` ([src/debug/dbg](../../src/debug/dbg/realm_blocks.c)) and quits
 
+## view_smash: smashable blocks being broken
+
+```bash
+bash bsh/tool.sh view_smash --seed 7 --out out/smash    # tst/smash and seed 1 unless told
+```
+
+A realm's first three smashable blocks (`BlockSmash`) on a floor over its player: whole, chips flying, three depths of
+cracks, the break, falling, lying, as `<seed>_<picture>.png`. Use it after a change to how blocks smash
+([vodes.md](../modules/vodes.md#smashable-blocks)). About a minute, the game's `--smash-view`, drawn in software.
+
 ## poly_terrain: a poly terrain's heights as an image
 
 ```bash
