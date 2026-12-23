@@ -127,6 +127,11 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
       shirt's front 447 skin holes of 959 cells, none of its voxels or colours in the body. Not a ripped one (read
       2026-12-22, it has no RippedCloth), and the same at 62ec5299c. Likely the same as the player's shirt not being
       one of its builds' (above): find what the combine drops it for
+      - a body's colours past 255 are dropped, their voxels holes (none yet, the player's body uses 23). Agreed 2026-12-24: list
+        them all, then merge the closest two halfway till they fit (color_rgbs_merge, then combine_vox_system)
+      - found 2026-12-24, for the shirt fitting work: nothing is dropped. The body wears its build's own model
+        (part_build_model), the test looks for the item's. gear_builds_spawn gives each build another seed (seed + i * 1209),
+        so its colours differ from the item's. One seed for all, and the test reading the build's model, should do it
 5. [ ] [tests] render tests' windows: each the smallest its checks need (zox_tst_set_args "--window WxH", app arg
       --window), screenshots 0.73 GB in tst/ (block_vox_graphs, font_glyphs_fill, hdr_bloom, hdr_target, xr_eyes, the
       post processing toggles most); doc/howto/tests.md's render tests section says how
