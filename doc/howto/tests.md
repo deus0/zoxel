@@ -173,9 +173,8 @@ Tests to minimize or repair gradually, keeping their assertions and antithesis i
   `spawn_projectile` currently calls the shader-dependent `spawn_cube`, and combat also creates health-bar text. Separate
   those incidental UI/GPU resources from the combat data before moving it. `stream_npcs` currently stalls with pending
   NPC work headlessly; determine whether that work is rendering-dependent, then extract the spawn/despawn assertions.
-- **Characters:** `arm_reach`, `arms_in_step` and `guard_steady` (game tests, gam/zoxel/tst/characters) have headless
-  twins in bones on the arm skeleton (`skeleton_reach`, `skeleton_arms_step`, `skeleton_guard_steady`:
-  `zox_tst_arm_skeleton_spawn`, a fixed dt where time matters); the game copies stay until they move back. `guard_pitch` stays on the player in the void: its
+- **Characters:** the arm reach, the arms in a step and the steady guard are checked on a bare skeleton:
+  `skeleton_reach`, `skeleton_arms_step`, `skeleton_guard_steady` (`zox_tst_arm_skeleton_spawn`, a fixed dt where time matters). `guard_pitch` stays on the player in the void: its
   checks (the forearm in front of the camera, the lean) hold only for the generated body's proportions, the arm
   skeleton passes them with the lean off. `head_camera` and `skeleton_render` remain visual app tests.
 - **Actions:** `held_block`, `held_item`, `held_view`, `eat_swing`, `drink_swing`, `castbar`, `bone_rebuild` and `mirror_hat` should

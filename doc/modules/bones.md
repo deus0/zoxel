@@ -157,7 +157,7 @@ magick /tmp/f_0[0-9].png -crop 960x540+0+0 +repage -resize 50% +append /tmp/stri
 4. Compare against the commit before: a worktree (`git worktree add --detach /tmp/c2wt <hash>`), the same test
    there. Copy a new test across, swapping what the old code lacks (`BoneCentre` → `BonePosition`).
 5. Run it at both window sizes (the test's and `--1080p`): a fix that only holds at one frame rate isn't one.
-6. Then the touched tests: `punch_views walk_views crouch punch_motion guard_steady punch_wind_up swing_motion
+6. Then the touched tests: `punch_views walk_views crouch punch_motion skeleton_guard_steady punch_wind_up swing_motion
    eat_swing arms_in_step body_poses body_weights ik_poses skeleton_render bone_rebuild feet_planted head_camera
    xr_body xr_lean xr_look_down`.
 

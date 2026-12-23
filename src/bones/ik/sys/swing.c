@@ -43,7 +43,7 @@ static inline byte swing_arm_target(ecs* world, const skeleton_now* now, entity 
     const float3 from = ik_shoulder_rest_point(world, now, zox_get_link(world, shoulder, SkeletonLink), shoulder);
     // the arm's length from its bones as the hierarchy left them, all last frame's: from the shoulder carried to
     //  now to an elbow not carried it read short by however far the body moved or turned since, the guard
-    //  (a share of the reach) pulled in and out turning and walking (choppy, tst guard_steady)
+    //  (a share of the reach) pulled in and out turning and walking (choppy, tst skeleton_guard_steady)
     const float3 elbow = zox_getv(arm.bones[arm.length - 2], Position3D);
     const float reach = float3_distance(zox_getv(shoulder, Position3D), elbow) +
         float3_distance(elbow, zox_getv(arm.bones[arm.length - 1], Position3D));
@@ -173,7 +173,7 @@ void swing_ik_system(iter* it) {
         float flip = 1;     // a camera faces -z, its x the body's flipped
         // where the body is now (physics moved it after the hierarchy placed the bones), the head and camera
         //  turned as they are this frame (their local turns: the look, a mouse's pitch), not the hierarchy's
-        //  last (a frame behind the view: the guard juddered in it turning, tst guard_steady)
+        //  last (a frame behind the view: the guard juddered in it turning, tst skeleton_guard_steady)
         const skeleton_now now = skeleton_now_get(world, e);
         const entity head_parent = zox_get_parent(world, head);
         float4 head_rotation = quaternion_rotate(
