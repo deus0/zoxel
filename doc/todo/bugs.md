@@ -81,8 +81,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - Block voxes never spawn on the test level (zox_tst_level_setup: BlocksSpawned stays off, even in the player's
   chunk), so tests of them use a no-player world of their own (doors, door_rays, gravity_cube_vode: the air chunk)
   By design, read 2026-12-22: the test level turns them off (zox_tst_level_vodes, src/vodes/_.c). Left: say so in tests.md
-- dark_relight_emitter (lights3/sys/dark.c) is checked inside a chunk (dark_last_step), not across a chunk's edge, where the
-  glow stone is the neighbour's
 - tables_stream (terrains, headless) stalls in terrains' module build: "a small terrain stream step to settle (gpu
   buffers [0] ...)" (2026-12-12)
 - ui3_occlusion: a 3D ui under the ground shows through only inside the crosshair (its empty centre, ~60 pixels).
