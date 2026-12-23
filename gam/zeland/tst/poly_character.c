@@ -16,7 +16,7 @@ entity zox_tst_pc_character = 0;
 static inline float zox_tst_pc_gap(ecs* world) {
     const float3 position = float3_sub(zox_getv(zox_tst_pc_character, Position3D), zox_getv(zox_tst_pc_terrain, Position3D));
     const PolyHeights* heights = zox_get(zox_tst_pc_terrain, PolyHeights);
-    const float surface = poly_height_at(heights->value, zox_getv(zox_tst_pc_terrain, PolyCells),
+    const float surface = collider_height_at(heights->value, zox_getv(zox_tst_pc_terrain, PolyCells),
         zox_getv(zox_tst_pc_terrain, Size2), position.x, position.z);
     return position.y - zox_tst_pc_height / 2 - surface;
 }
@@ -50,7 +50,7 @@ byte zox_tst_poly_character_ready(ecs* world) {
             return 0;
         }
         const float2 size = zox_getv(zox_tst_pc_terrain, Size2);
-        const float surface = poly_height_at(heights->value, zox_getv(zox_tst_pc_terrain, PolyCells), size,
+        const float surface = collider_height_at(heights->value, zox_getv(zox_tst_pc_terrain, PolyCells), size,
             size.x / 2, size.y / 2);
         zox_tst_pc_character = spawn_character3(world, prefab_character3, zox_tst_pc_realm, zox_tst_pc_terrain, 666,
             0, 0, (float3) { 0, surface + 3, 0 }, quaternion_identity, "poly_character");

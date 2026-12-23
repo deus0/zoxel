@@ -29,8 +29,8 @@ static byte poly_map_save(const char* path, const float* heights, int2 cells, fl
         const float pz = (z + 0.5f) * size.y / depth;
         for (int x = 0; x < width; x++) {
             const float px = (x + 0.5f) * size.x / width;
-            const float height = poly_height_at(heights, cells, size, px, pz);
-            const float3 normal = poly_normal_at(heights, cells, size, px, pz);
+            const float height = collider_height_at(heights, cells, size, px, pz);
+            const float3 normal = collider_height_normal(heights, cells, size, px, pz);
             const color_rgb ground = poly_color_at(height, normal);
             const float shade = poly_light_at(normal, light);
             float red = shade * ground.r;

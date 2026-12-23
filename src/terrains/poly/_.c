@@ -6,7 +6,7 @@
  * |                                                      |
  * +------------------------------------------------------+
  *
- *      - a grid of heights (PolyHeights), the surface its triangles draw (poly_height_at)
+ *      - a grid of heights (PolyHeights), the surface its triangles draw (collider_height_at)
  *      - doc/plans/poly_terrains.md
  *
  * */

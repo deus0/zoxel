@@ -112,7 +112,7 @@ static byte zox_tst_poly_walk_ready(ecs* world) {
         }
         zox_tst_capsule_island = zox_tst_capsule_terrain(world, cells, size, NULL);
         const PolyHeights* heights = zox_get(zox_tst_capsule_island, PolyHeights);
-        const float y = poly_height_at(heights->value, cells, size, 20, 64);
+        const float y = collider_height_at(heights->value, cells, size, 20, 64);
         zox_tst_capsule_body = zox_tst_capsule_spawn(world, zox_tst_capsule_island, (float3) { 20, y + 0.9f, 64 });
     }
     const double previous_dt = zox_delta_time;
@@ -125,7 +125,7 @@ static byte zox_tst_poly_walk_ready(ecs* world) {
         zox_run(world, zox_id(poly_capsule_collision_system));
         const float3 position = zox_getv(zox_tst_capsule_body, Position3D);
         const PolyHeights* heights = zox_get(zox_tst_capsule_island, PolyHeights);
-        const float surface = poly_height_at(heights->value, cells, size, position.x, position.z);
+        const float surface = collider_height_at(heights->value, cells, size, position.x, position.z);
         zox_tst_check(position.y - 0.9f >= surface - 0.05f, "capsule under the island at frame %i", zox_tst_capsule_clock.frame);
         zox_tst_check(position.x >= 0 && position.x <= size.x && position.z >= 0 && position.z <= size.y,
             "capsule left the island grid at frame %i", zox_tst_capsule_clock.frame);

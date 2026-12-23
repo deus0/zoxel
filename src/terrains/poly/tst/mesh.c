@@ -27,7 +27,7 @@ static void zox_tst_poly_mesh_check(ecs* world) {
     zox_tst_check(zox_get(e, MeshColors)->length == count, "expected %i mesh colors", count);
     for (int i = 0; i < terrain_count && i < vertices->length; i++) {
         const float3 p = vertices->value[i];
-        const float expected = poly_height_at(heights->value, cells, size, p.x, p.z);
+        const float expected = collider_height_at(heights->value, cells, size, p.x, p.z);
         if (!(fabsf(p.y - expected) < 1e-4f)) {
             zox_tst_check(0, "terrain vertex %i has height %f, expected %f", i, p.y, expected);
             break;

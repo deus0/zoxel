@@ -1,5 +1,6 @@
 // todo: add AABB (then detailed voxel) to Sphere [overlap] events for pickups
 #include "com/_.c"
+#include "fun/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
 

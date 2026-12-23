@@ -1,5 +1,5 @@
 # Colliders: one module for shapes, contacts and queries
-Steps 1 and 2 approved 2026-12-24 and built, with step 0 (the baseline and the recording). 3 to 5 are proposals. How the
+Steps 1 to 3 approved 2026-12-24 and built, with step 0 (the baseline and the recording). 4 and 5 are proposals. How the
 built part works is in [modules/colliders.md](../modules/colliders.md).
 
 Collision code is in five places today. The plan gives it one owner, `src/colliders`, that knows shapes and trees of
@@ -138,7 +138,7 @@ gets its two names.
 Each lands alone, with the `perf_` tests run in turns before and after on one machine in release, and `terrain_recording` compared.
 1. [x] `src/colliders`: the components, shapes and sphere pairs move, bounds.c goes to bones. Physics no longer uses chunks or blocks.
 2. [x] Tiles: the quadtree shape and sweep, the response to physics2.
-3. Smooth terrain: capsule, triangle and height field shapes, the response to physics3.
+3. [x] Smooth terrain: capsule, triangle and height field shapes, the response to physics3.
 4. Voxels: the octree shape, then lookup, contacts, sweep and doors move one at a time, compared after each; last the response
    to physics3. The order of blocks, axes and contacts is kept.
 5. Docs: doc/modules/colliders.md, physics.md shortened to the response.
@@ -158,6 +158,19 @@ Step 2, three batches a side in turns, 2026-12-24, the middle one of each, same 
 - Step 2 gives the same results as the old code bit for bit, over 900,000 steps of random bodies in random tiles.
 - One body alone in a world of 64 chunks pays the whole gathering, 1370ns a frame, where the old code read the blocks and
   searched for a chunk, about 550ns.
+
+Step 3, the same way.
+
+| ns a body (slowest frame) | Before | After |
+|---|---|---|
+| 2048 capsules on smooth terrain, still | 2975 (3753) | 2413 (2984) |
+| walking | 2212 (2889) | 1801 (2257) |
+| thrown at 90 m/s | 5013 (6449) | 4051 (5944) |
+
+- The same results as the old code bit for bit, debug and release, over 600,000 steps of random capsules on 9 terrains (flat, 45
+  degrees, cliffs, the island; on the sides, the corners, over and under) and 400,000 pushes of tilted ones. It has no recording.
+- Its shapes are `static inline`, in the header: as functions of another module it was 15% slower, likely as the compiler no longer knew
+  the capsule stands upright. Step 4's box tests need the same care.
 
 ## Baseline
 Ryzen 9 7940HS, release, one thread, 36dd82ed8. An average of 10 to 20 runs, with the slowest run and, for crowds, the slowest frame.

@@ -66,8 +66,8 @@ void player_state_zeland(iter* it) {
         float z = size.y / 2;
         float ground = 0;
         for (; z < size.y; z += 1) {
-            ground = poly_height_at(heights->value, cells, size, size.x / 2, z);
-            const float3 normal = poly_normal_at(heights->value, cells, size, size.x / 2, z);
+            ground = collider_height_at(heights->value, cells, size, size.x / 2, z);
+            const float3 normal = collider_height_normal(heights->value, cells, size, size.x / 2, z);
             if (ground < poly_terrain_height * 0.4f && ground > poly_terrain_sea + 1 && normal.y > 0.95f) {
                 break;
             }

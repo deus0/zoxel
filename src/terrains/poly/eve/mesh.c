@@ -18,11 +18,11 @@ static void poly_mesh_write_ground(float3* vertices, color* colors, const float*
         for (int x = 0; x < cells.x; x++) {
             const float x0 = size.x * ((float) x / cells.x);
             const float x1 = size.x * ((float) (x + 1) / cells.x);
-            const float3 a = { x0, poly_height_index(heights, cells, x, z), z0 };
-            const float3 b = { x1, poly_height_index(heights, cells, x + 1, z), z0 };
-            const float3 c = { x1, poly_height_index(heights, cells, x + 1, z + 1), z1 };
-            const float3 d = { x0, poly_height_index(heights, cells, x, z + 1), z1 };
-            // Same diagonal as poly_height_at, counterclockwise from above.
+            const float3 a = { x0, collider_height_index(heights, cells, x, z), z0 };
+            const float3 b = { x1, collider_height_index(heights, cells, x + 1, z), z0 };
+            const float3 c = { x1, collider_height_index(heights, cells, x + 1, z + 1), z1 };
+            const float3 d = { x0, collider_height_index(heights, cells, x, z + 1), z1 };
+            // Same diagonal as collider_height_at, counterclockwise from above.
             poly_mesh_write_triangle(vertices, colors, a, c, b, poly_face_color(a, c, b));
             poly_mesh_write_triangle(vertices + 3, colors + 3, a, d, c, poly_face_color(a, d, c));
             vertices += 6;

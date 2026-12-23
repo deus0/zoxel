@@ -1,13 +1,7 @@
-static float3 poly_collision_vertex(const float* heights, int2 cells, float2 size, int x, int z) {
-    return (float3) {
-        size.x * ((float) x / cells.x),
-        poly_height_index(heights, cells, x, z),
-        size.y * ((float) z / cells.y)
-    };
-}
-
-static float poly_capsule_depth(float3 bottom, float3 top, float radius, poly_triangle triangle) {
-    const poly_closest_pair pair = poly_closest_segment_triangle(bottom, top, triangle);
+// a capsule, its two ends and its radius: how deep in a triangle, and its push out of a grid of heights, by the deepest of
+//  the triangles under it (the first of equals: their order is part of the answer)
+static inline float collider_capsule_depth(float3 bottom, float3 top, float radius, collider_triangle3 triangle) {
+    const collider_closest3 pair = collider_closest_segment_triangle(bottom, top, triangle);
     const float distance = sqrtf(pair.distance_squared);
     const float bottom_side = float3_dot(float3_sub(bottom, triangle.points[0]), triangle.normal);
     const float top_side = float3_dot(float3_sub(top, triangle.points[0]), triangle.normal);
@@ -18,7 +12,7 @@ static float poly_capsule_depth(float3 bottom, float3 top, float radius, poly_tr
     return radius - distance;
 }
 
-static byte poly_capsule_push(const float* heights, int2 cells, float2 size, float3 bottom, float3 top,
+static inline byte collider_capsule_push(const float* heights, int2 cells, float2 size, float3 bottom, float3 top,
     float radius, float3* push, float3* normal) {
     const float left = fminf(bottom.x, top.x) - radius;
     const float right = fmaxf(bottom.x, top.x) + radius;
@@ -35,13 +29,13 @@ static byte poly_capsule_push(const float* heights, int2 cells, float2 size, flo
     float deepest = 0;
     for (int z = z0; z <= z1; z++) {
         for (int x = x0; x <= x1; x++) {
-            const float3 a = poly_collision_vertex(heights, cells, size, x, z);
-            const float3 b = poly_collision_vertex(heights, cells, size, x + 1, z);
-            const float3 c = poly_collision_vertex(heights, cells, size, x + 1, z + 1);
-            const float3 d = poly_collision_vertex(heights, cells, size, x, z + 1);
-            const poly_triangle triangles[] = { poly_triangle_new(a, c, b), poly_triangle_new(a, d, c) };
+            const float3 a = collider_height_vertex(heights, cells, size, x, z);
+            const float3 b = collider_height_vertex(heights, cells, size, x + 1, z);
+            const float3 c = collider_height_vertex(heights, cells, size, x + 1, z + 1);
+            const float3 d = collider_height_vertex(heights, cells, size, x, z + 1);
+            const collider_triangle3 triangles[] = { collider_triangle3_new(a, c, b), collider_triangle3_new(a, d, c) };
             for (int i = 0; i < 2; i++) {
-                const float depth = poly_capsule_depth(bottom, top, radius, triangles[i]);
+                const float depth = collider_capsule_depth(bottom, top, radius, triangles[i]);
                 if (depth > deepest) {
                     deepest = depth;
                     *normal = triangles[i].normal;

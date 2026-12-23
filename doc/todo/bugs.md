@@ -90,7 +90,8 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - towns/glow_light (module suite) segfaulted once in CI (2026-12-18, run 50301845324) in getv_LightOctree, before the
   flood's neighbour voxel lock (1dc3b6def); passed 3 of 3 locally since. Watch for it again
 - zeland_walk (a fixed step since 2026-12-24) still fails about 1 run in 13: walking up a slope it drifts sideways, 0.85 of the
-  2.4 it goes ahead. What differs between runs is unknown
+  2.4 it goes ahead. What differs between runs is unknown. Once in 38 it was the camera's
+  turn that jumped instead (0.49 degrees), the walk itself smooth
 From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to done.md.
 
 - play test 2026-12-14 evening (Quest 3, worn):
@@ -148,6 +149,10 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   place_hit and load_lids by two runs (2026-12-14), not in 16 runs since. The flood reads a neighbour's VoxelNode
   without its VoxelNodeLock (meshing, build_grid.c, takes it). Fixed 2026-12-18: the read under the neighbour's
   VoxelNodeLock (flood.c, fetch_neighbors_voxel_locks); move to done.md once a few runs pass without it
+- A capsule on smooth terrain with drag passes through a thin ridge at low frame rates (2026-12-24): a move longer than its
+  radius is redone from its end less `velocity * dt`, but drag took it further than that (`v g`, not `v_end dt`), so the start of the
+  move isn't tested. At 10fps on the ground, thrown at 90 m/s from x 1.2, it's redone from 3.03 and a ridge at 2 is missed; at 60fps
+  from 1.27, and without drag, it stops. `physics3_move_capsule`; the voxel sweep already works its start back through the drag
 
 ## Game bugs
 - a new player never gets the spare hat and shirt: character_player_equips_system skips a valid empty slot (2026-12-23,

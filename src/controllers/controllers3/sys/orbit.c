@@ -87,7 +87,7 @@ static inline float orbit_ground(ecs* world, entity target, float3 point) {
     }
     const PolyHeights* heights = zox_get(terrain, PolyHeights);
     const float3 local = float3_sub(point, zox_getv(terrain, Position3D));
-    return poly_height_at(heights->value, zox_getv(terrain, PolyCells), zox_getv(terrain, Size2), local.x, local.z) + 0.4f;
+    return collider_height_at(heights->value, zox_getv(terrain, PolyCells), zox_getv(terrain, Size2), local.x, local.z) + 0.4f;
 }
 
 void orbit_camera_system(iter* it) {

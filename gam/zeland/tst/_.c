@@ -121,7 +121,7 @@ void zox_tst_zeland_walk_check(ecs* world) {
     zox_tst_check(facing.z < -0.9f, "it doesn't face where it walked (facing [%f %f %f])", facing.x, facing.y, facing.z);
     const entity terrain = zox_get_link(world, character, TerrainLink);
     const float3 local = float3_sub(position, zox_getv(terrain, Position3D));
-    const float ground = poly_height_at(zox_get(terrain, PolyHeights)->value, zox_getv(terrain, PolyCells),
+    const float ground = collider_height_at(zox_get(terrain, PolyHeights)->value, zox_getv(terrain, PolyCells),
         zox_getv(terrain, Size2), local.x, local.z);
     zox_tst_check(position.y - 0.5f > ground - 0.05f, "it's under the ground");
     const float distance = float3_length(float3_sub(zox_getv(camera, Position3D), position));

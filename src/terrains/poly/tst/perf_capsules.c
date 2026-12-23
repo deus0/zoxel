@@ -1,6 +1,6 @@
 // tst: perf_poly_shapes, perf_poly_bodies, capsules on smooth terrain (collisions/)
-//  - perf_poly_shapes: a standing capsule against one triangle (poly_capsule_depth), against the triangles of the cells
-//      under it on an island (poly_capsule_push, 1 to 4 cells of 2 triangles) and the height under it (poly_height_at)
+//  - perf_poly_shapes: a standing capsule against one triangle (collider_capsule_depth), against the triangles of the cells
+//      under it on an island (collider_capsule_push, 1 to 4 cells of 2 triangles) and the height under it (collider_height_at)
 //  - perf_poly_bodies: 2048 capsules on the island (256 x 128 cells), still, walking (6 m/s) and thrown (90 m/s, moved
 //      in steps of their radius); a frame's average, its slowest run and slowest frame; bytes a body
 //  - checks the capsules stay on the surface
@@ -22,16 +22,16 @@ static void zox_tst_perf_poly_shapes_check(ecs* world) {
     const float* heights = zox_get(terrain, PolyHeights)->value;
     const float half_axis = zox_tst_capsule_height * 0.5f - zox_tst_capsule_radius;
     static float3 bottoms[zox_tst_capsules_places], tops[zox_tst_capsules_places];
-    static poly_triangle triangles[zox_tst_capsules_places];
+    static collider_triangle3 triangles[zox_tst_capsules_places];
     for (int i = 0; i < zox_tst_capsules_places; i++) {
         const float2 at = zox_tst_capsules_place(i, zox_tst_capsules_places);
-        const float y = poly_height_at(heights, zox_tst_capsules_cells, zox_tst_capsules_size, at.x, at.y);
+        const float y = collider_height_at(heights, zox_tst_capsules_cells, zox_tst_capsules_size, at.x, at.y);
         bottoms[i] = (float3) { at.x, y + zox_tst_capsule_radius * 0.7f, at.y };    // sunk a little
         tops[i] = (float3) { at.x, bottoms[i].y + 2 * half_axis, at.y };
         const int x = (int) at.x, z = (int) at.y;
-        triangles[i] = poly_triangle_new(poly_collision_vertex(heights, zox_tst_capsules_cells, zox_tst_capsules_size, x, z),
-            poly_collision_vertex(heights, zox_tst_capsules_cells, zox_tst_capsules_size, x + 1, z + 1),
-            poly_collision_vertex(heights, zox_tst_capsules_cells, zox_tst_capsules_size, x + 1, z));
+        triangles[i] = collider_triangle3_new(collider_height_vertex(heights, zox_tst_capsules_cells, zox_tst_capsules_size, x, z),
+            collider_height_vertex(heights, zox_tst_capsules_cells, zox_tst_capsules_size, x + 1, z + 1),
+            collider_height_vertex(heights, zox_tst_capsules_cells, zox_tst_capsules_size, x + 1, z));
     }
     zox_tst_bench one = { 0 }, push = { 0 }, height = { 0 };
     float sum = 0;
@@ -40,21 +40,21 @@ static void zox_tst_perf_poly_shapes_check(ecs* world) {
     for (int run = 0; run < zox_tst_capsules_runs; run++) {
         double begin = get_time_ms();
         for (int loop = 0; loop < loops; loop++) for (int i = 0; i < zox_tst_capsules_places; i++) {
-            sum += poly_capsule_depth(bottoms[i], tops[i], zox_tst_capsule_radius, triangles[i]);
+            sum += collider_capsule_depth(bottoms[i], tops[i], zox_tst_capsule_radius, triangles[i]);
         }
         zox_tst_bench_add(&one, get_time_ms() - begin, loops * zox_tst_capsules_places);
         hits = 0;
         begin = get_time_ms();
         for (int loop = 0; loop < loops; loop++) for (int i = 0; i < zox_tst_capsules_places; i++) {
             float3 out = float3_zero, normal = float3_zero;
-            hits += poly_capsule_push(heights, zox_tst_capsules_cells, zox_tst_capsules_size, bottoms[i], tops[i], zox_tst_capsule_radius,
+            hits += collider_capsule_push(heights, zox_tst_capsules_cells, zox_tst_capsules_size, bottoms[i], tops[i], zox_tst_capsule_radius,
                 &out, &normal);
             sum += out.y;
         }
         zox_tst_bench_add(&push, get_time_ms() - begin, loops * zox_tst_capsules_places);
         begin = get_time_ms();
         for (int loop = 0; loop < loops; loop++) for (int i = 0; i < zox_tst_capsules_places; i++) {
-            sum += poly_height_at(heights, zox_tst_capsules_cells, zox_tst_capsules_size, bottoms[i].x + 0.01f * loop, bottoms[i].z);
+            sum += collider_height_at(heights, zox_tst_capsules_cells, zox_tst_capsules_size, bottoms[i].x + 0.01f * loop, bottoms[i].z);
         }
         zox_tst_bench_add(&height, get_time_ms() - begin, loops * zox_tst_capsules_places);
     }
@@ -71,7 +71,7 @@ static void zox_tst_capsules_crowd(ecs* world, entity terrain, const char* what,
     const float* heights = zox_get(terrain, PolyHeights)->value;
     for (int i = 0; i < zox_tst_capsules_bodies; i++) {
         const float2 at = zox_tst_capsules_place(i, zox_tst_capsules_bodies);
-        const float y = poly_height_at(heights, zox_tst_capsules_cells, zox_tst_capsules_size, at.x, at.y);
+        const float y = collider_height_at(heights, zox_tst_capsules_cells, zox_tst_capsules_size, at.x, at.y);
         bodies[i] = zox_tst_capsule_spawn(world, terrain, (float3) { at.x, y + zox_tst_capsule_height * 0.5f, at.y });
     }
     const double previous_dt = zox_delta_time;
@@ -100,7 +100,7 @@ static void zox_tst_capsules_crowd(ecs* world, entity terrain, const char* what,
     heights = zox_get(terrain, PolyHeights)->value;
     for (int i = 0; i < zox_tst_capsules_bodies; i++) {
         const float3 at = zox_getv(bodies[i], Position3D);
-        const float surface = poly_height_at(heights, zox_tst_capsules_cells, zox_tst_capsules_size, at.x, at.z);
+        const float surface = collider_height_at(heights, zox_tst_capsules_cells, zox_tst_capsules_size, at.x, at.z);
         under += !(at.y - zox_tst_capsule_height * 0.5f >= surface - 0.05f);
         zox_delete(zox_get_link(world, bodies[i], ColliderLink));
         zox_delete(bodies[i]);

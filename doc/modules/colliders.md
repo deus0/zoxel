@@ -7,7 +7,7 @@ and knows no chunks, blocks or terrains. It uses core, maths, collections and tr
 |---|---|
 | `src/colliders/` | what any collider has: `NoClip` (meets nothing), `CollisionDisabled` (a door swung open), `DynamicCollider` (a moving solid, a door), `ColliderOffset` (its box's middle off its place) |
 | `src/colliders/colliders2/chunks2/` | 2D: a world of cells in quadtrees (`collider_grid2`) and a box swept through it, see Cells |
-| `src/colliders/colliders3/` | 3D: `SphereCollider`, `SphereRadius` and `OverlapEvent`; `Capsule`, a body's child by `ColliderLink` (`spawn_capsule_collider`); `Collision`, `CollisionDistance` |
+| `src/colliders/colliders3/` | 3D: `SphereCollider`, `SphereRadius` and `OverlapEvent`; `Capsule`, a body's child by `ColliderLink` (`spawn_capsule_collider`); `Collision`, `CollisionDistance`; a capsule against a triangle and a grid of heights (`collider_heights3`), see Heights |
 
 A body's box is its `Bounds3D` (transforms), grown from its model by bones (`grow_bounds3`, src/bones/sys/bounds.c). The
 box tests, turned and not, are maths' (`src/maths/bounds`).
@@ -17,10 +17,10 @@ box tests, turned and not, are maths' (`src/maths/bounds`).
 |---|---|---|
 | a sphere | spheres | `sphere_collide_system`, tells both (`OverlapEvent`), pushes nothing apart |
 | a box, turned | blocks, doors | `src/terrains/voxel/collisions`, contacts and answer in one |
-| a capsule | smooth terrain | `src/terrains/poly/collisions`, the same |
+| a capsule | smooth terrain | `src/colliders/colliders3/fun`; `src/terrains/poly/collisions` gathers the ground and physics3 answers |
 | a box, not turned | tiles | `src/colliders/colliders2/chunks2`; `src/terrains/tiles` gathers the ground and physics2 answers |
 
-The voxel and smooth grounds may follow, see [plans/colliders.md](../plans/colliders.md).
+The voxel ground may follow, see [plans/colliders.md](../plans/colliders.md).
 
 ## Cells
 A world of cells as a shape: `collider_grid2` is a list of quadtrees and where each is, a cell's size, and 256 bytes
@@ -33,6 +33,19 @@ that say which values are solid. It doesn't know whose trees they are.
    Where there's no tree it's air.
 3. **Physics answers**: `physics2_land` takes away the speed into what was hit and sets `Grounded`.
 
+## Heights
+A grid of heights as a shape: `collider_heights3` is its vertices, its cells and its size, two triangles a cell. What is
+drawn and what is stood on read the same surface (`collider_height_at`, `collider_height_normal`).
+
+1. **Its owner hands it over**: `poly_ground` (`src/terrains/poly/collisions/fun`), where the heights are, nothing copied.
+2. **Colliders asks it**: `collider_capsule_push` tests a capsule against the triangles under it and gives the deepest's
+   push. The first of two as deep wins, so the order of the triangles is part of the answer.
+3. **Physics moves it**: `physics3_move_capsule` (`src/physics/physics3/collisions3/fun`) redoes a move longer than the
+   radius in steps of it, pushes out up to 3 times a step and never leaves it under the surface, takes the speed into
+   each face away as it's met, and says if it stands: a face up to 45 degrees. `physics3_hold_slope` keeps it from
+   sliding down one. A push changes the next step, so finding and answering take turns here; the tiles' don't.
+
 ## Tests
-`collider_grid2` sweeps a box over trees made by hand: their seam, a wall, a floor, past the last tree. `perf_sphere_pairs`
+`collider_grid2` sweeps a box over trees made by hand: their seam, a wall, a floor, past the last tree. `capsule_maths` has
+the closest points of a triangle and a capsule on flat and sloped ground. `perf_sphere_pairs`
 gives ns a pair of 256 and 1024 spheres. The grounds' tests are with their terrains, listed in [physics.md](physics.md).

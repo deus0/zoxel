@@ -39,9 +39,9 @@ by what they link to.
   `PolyHeights`, `(size + 1)^2` floats, row major.
 - Heights from the realm's seed: `perlin_octaves` (src/maths/noise/noise.c), with a falloff to the edges so the
   land ends in sea or cliffs. Pure function `poly_height_generate(heights, size, seed)`.
-- `poly_height_at(heights, size, cell, x, z)`: the height on the triangle under a point (not bilinear: the surface
+- `collider_height_at(heights, size, cell, x, z)`: the height on the triangle under a point (not bilinear: the surface
   the mesh draws, so feet never float or sink). The mesh, collisions and spawning all use it.
-- `poly_normal_at(...)`: that triangle's normal.
+- `collider_height_normal(...)`: that triangle's normal.
 
 ### The mesh
 - Built once by an observer when the heights are set (core `Dirty`): the terrain doesn't change.
@@ -98,7 +98,7 @@ spawn the collider they need, self contained, not relying on game code having ad
 - A game mode, `zox_game_mode_poly`: `game_state_terrain` spawns a poly terrain for it, not the voxel one, and the
   players' loading doesn't wait on voxel streaming. Until that works, zeland reacts to its own game state and spawns
   the terrain and character itself, like tst void_player.
-- The character spawns at the middle, at `poly_height_at` plus its half height, the camera third person behind it.
+- The character spawns at the middle, at `collider_height_at` plus its half height, the camera third person behind it.
 
 ## Steps
 
@@ -115,8 +115,8 @@ kept current as each step lands, not a step of their own).
    - build and run: `bash bsh/build.sh zeland --run`; test: `zox_tst_game=zeland bash bsh/tst.sh zeland_boot`
 2. [x] **folders:** `src/terrain` to `src/terrains/voxel`, the module renamed `voxel_terrains` and its query strings,
    the docs' links. The terrain tests pass as before.
-3. [x] **heights:** `src/terrains/poly`, `PolyTerrain`, `PolyHeights`, `poly_height_generate`, `poly_height_at`,
-   `poly_normal_at`. Test `poly_heights`: pure, heights at grid points and mid triangle, a slope's normal.
+3. [x] **heights:** `src/terrains/poly`, `PolyTerrain`, `PolyHeights`, `poly_height_generate`, `collider_height_at`,
+   `collider_height_normal`. Test `poly_heights`: pure, heights at grid points and mid triangle, a slope's normal.
    - `PolyCells` (int2, the grid's resolution) and core `Size2` (metres) beside the heights, settings in
      terrains/poly/set (256 cells over 512 metres, 2m cells, the mountain to 64, the sea at 2; it was 128 over 128
      and felt small, 2026-11-27)
@@ -126,7 +126,7 @@ kept current as each step lands, not a step of their own).
      from above (doc/engine/tools.md)
 4. [x] **terrain mesh:** prefab, spawn, the mesh observer, colours; zeland spawns it on play. Until lit meshes (step 7)
    a light direction is baked into the vertex colours, so the flat faces show. Test `poly_mesh`: vertex and index
-   counts, every vertex on `poly_height_at`, a screenshot.
+   counts, every vertex on `collider_height_at`, a screenshot.
    - `spawn_poly_terrain(world, parent, seed)` generates the heights and adds core `Dirty`; an observer builds the
      mesh (6 vertices a cell, a sea square round it) and adds `MeshDirty`; drawn as a `VoxMesh` (colored3D)
    - the game's `GameState` observer spawns it in the realm at `zox_game_terrain_spawn` (poly games only)
@@ -135,7 +135,7 @@ kept current as each step lands, not a step of their own).
 5. [x] **poly terrain physics:**
    - `Capsule` (colliders3), core `RadiusFloat` / `HeightFloat`, `ColliderLink` (a body to its capsule child);
      `spawn_capsule_collider(world, body, radius, height, offset)` makes the child and the link
-   - `terrains/poly/collisions`: closest points (segment, triangle), `poly_capsule_push` over the cells under the
+   - closest points (segment, triangle), `collider_capsule_push` over the cells under the
      capsule; `poly_capsule_collision_system` (zoxp_physics) on bodies whose `TerrainLink` is a `PolyTerrain`:
      3 push outs, the velocity into the face dropped, `Grounded` on slopes up to 45 degrees (static friction there,
      steeper slides), swept in radius steps when a frame moves further, never under the surface
@@ -186,5 +186,5 @@ kept current as each step lands, not a step of their own).
    angle to the sun; nothing casts. Two ways, to choose when we get there:
    - a shadow map: the lit meshes drawn from the sun into a depth texture (a render target, as post processing has),
      the lit material samples it. Casts from everything, moves with the sun and the character, both backends
-   - first and cheap: the terrain's own shadow baked once at its mesh build, marching `poly_height_at` towards the
+   - first and cheap: the terrain's own shadow baked once at its mesh build, marching `collider_height_at` towards the
      sun from each triangle. It's static, so only for a fixed sun, and the character casts nothing

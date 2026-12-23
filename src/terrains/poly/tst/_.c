@@ -15,9 +15,9 @@ static void zox_tst_poly_heights_check(ecs* world) {
     for (int z = 0; z <= cells.y; z++) {
         for (int x = 0; x <= cells.x; x++) {
             const int index = x + z * (cells.x + 1);
-            zox_tst_check(fabsf(poly_height_at(plane, cells, size, x, z) - plane[index]) < epsilon,
+            zox_tst_check(fabsf(collider_height_at(plane, cells, size, x, z) - plane[index]) < epsilon,
                 "plane vertex [%i, %i] has the wrong height", x, z);
-            zox_tst_check(fabsf(poly_height_at(peak, cells, size, x, z) - peak[index]) < epsilon,
+            zox_tst_check(fabsf(collider_height_at(peak, cells, size, x, z) - peak[index]) < epsilon,
                 "peak vertex [%i, %i] has the wrong height", x, z);
         }
     }
@@ -27,23 +27,23 @@ static void zox_tst_poly_heights_check(ecs* world) {
         for (int x = 0; x <= 8; x++) {
             const float px = x * 0.25f;
             const float pz = z * 0.25f;
-            zox_tst_check(fabsf(poly_height_at(plane, cells, size, px, pz) - (px + pz)) < epsilon,
+            zox_tst_check(fabsf(collider_height_at(plane, cells, size, px, pz) - (px + pz)) < epsilon,
                 "plane sample [%f, %f] has the wrong height", px, pz);
-            zox_tst_check(float3_length(float3_sub(poly_normal_at(plane, cells, size, px, pz), slope)) < epsilon,
+            zox_tst_check(float3_length(float3_sub(collider_height_normal(plane, cells, size, px, pz), slope)) < epsilon,
                 "plane sample [%f, %f] has the wrong normal", px, pz);
-            zox_tst_check(float3_length(float3_sub(poly_normal_at(flat, cells, size, px, pz), up)) < epsilon,
+            zox_tst_check(float3_length(float3_sub(collider_height_normal(flat, cells, size, px, pz), up)) < epsilon,
                 "flat sample [%f, %f] should point up", px, pz);
         }
     }
     // First triangle: 0 + 0.75 * (1 - 0) + 0.25 * (5 - 1) = 1.75.
-    zox_tst_check(fabsf(poly_height_at(peak, cells, size, 0.75f, 0.25f) - 1.75f) < epsilon,
+    zox_tst_check(fabsf(collider_height_at(peak, cells, size, 0.75f, 0.25f) - 1.75f) < epsilon,
         "peak height on the first triangle should be 1.75");
     // Second triangle: 0 + 0.25 * (5 - 2) + 0.75 * (2 - 0) = 2.25.
-    zox_tst_check(fabsf(poly_height_at(peak, cells, size, 0.25f, 0.75f) - 2.25f) < epsilon,
+    zox_tst_check(fabsf(collider_height_at(peak, cells, size, 0.25f, 0.75f) - 2.25f) < epsilon,
         "peak height on the second triangle should be 2.25");
-    zox_tst_check(fabsf(poly_height_index(peak, cells, -2, 3) - peak[6]) < epsilon,
+    zox_tst_check(fabsf(collider_height_index(peak, cells, -2, 3) - peak[6]) < epsilon,
         "out-of-bounds vertex should clamp to the corner");
-    zox_tst_check(fabsf(poly_height_at(plane, cells, size, 3, 0.25f) - 2.25f) < epsilon,
+    zox_tst_check(fabsf(collider_height_at(plane, cells, size, 3, 0.25f) - 2.25f) < epsilon,
         "out-of-bounds sample should clamp to the edge");
 
     enum { side = 129 };
@@ -71,13 +71,10 @@ static void zox_tst_poly_heights_check(ecs* world) {
 
 #include "mesh.c"
 #include "views.c"
-#include "capsule_maths.c"
 #include "capsule_motion.c"
 #include "perf_capsules.c"
 
 void zox_tsts_poly_terrains(void) {
-    zox_tst_add("capsule_maths", zox_tst_poly_heights_ready, zox_tst_capsule_maths_check, 30);
-    zox_tst_set_setup("capsule_maths", NULL, 1);
     zox_tst_add_physics("poly_land", zox_tst_poly_land_ready, zox_tst_poly_land_check, 30);
     zox_tst_set_setup("poly_land", NULL, 1);
     zox_tst_set_setup("poly_land_10fps", zox_tst_physics_10fps, 1);
