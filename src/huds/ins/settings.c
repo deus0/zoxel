@@ -303,20 +303,22 @@ entity spawn_menu_options(
     snprintf(about_labels[1], 64, "Multiview [%s]", zox_gpu_multiview ? "on" : "off");
     snprintf(about_labels[2], 64, "Built [%s %s]", __DATE__, __TIME__);
     snprintf(about_labels[3], 64, "Flecs [%i.%i.%i]", FLECS_VERSION_MAJOR, FLECS_VERSION_MINOR, FLECS_VERSION_PATCH);
-    SpawnListElement about[6];
-    entity about_spawned[6];
+    SpawnListElement about[7];
+    entity about_spawned[7];
+    about[0] = (SpawnListElement) { .type = list_element_type_label, .text = "Experimental",
+        .tooltip = "Updates might break old saves" };
     for (byte k = 0; k < 4; k++) {
-        about[k] = (SpawnListElement) { .type = list_element_type_label, .text = about_labels[k] };
+        about[k + 1] = (SpawnListElement) { .type = list_element_type_label, .text = about_labels[k] };
     }
-    about[4] = (SpawnListElement) { .type = list_element_type_button, .text = "Discord",
+    about[5] = (SpawnListElement) { .type = list_element_type_button, .text = "Discord",
         .on_click = { &on_menu_about_discord } };
-    about[5] = (SpawnListElement) { .type = list_element_type_button, .text = "Reset",
+    about[6] = (SpawnListElement) { .type = list_element_type_button, .text = "Reset",
         .on_click = { &on_menu_about_reset }, .tooltip = "Every setting back to its default" };
     active = menu_options_tab == menu_options_tabs_count ? shown : active;
     names[shown] = "About";
     tab_elements[shown] = about;
     tab_spawned[shown] = about_spawned;
-    shown_counts[shown] = 6;
+    shown_counts[shown] = 7;
     shown++;
     const entity2 e2 = spawn_window_tabs(world, prefab_window, canvas, "Ponder", header_font_size, list_font_size,
         (ClickEvent) { &button_event_menu_main }, zox_huds_window_alignment, zox_huds_window_anchor, list_padding,
