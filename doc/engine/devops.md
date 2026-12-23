@@ -6,7 +6,7 @@
 	- vulkan: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
 	- opengl: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
 - the other games of gam/ ([games.md](../design/games.md)): a github release each, "zixel-nightly" and so on (tag the same), vulkan
-  for windows x64, linux x64 and android arm (2026-12-23); not on itch.io or codeberg yet
+  for windows x64, linux x64, android arm and web (2026-12-23); not on itch.io or codeberg yet
 	- in Obtainium each game needs its release title filter (`zixel-nightly`) and prereleases on: all share one page, without
 	  it every game installs the top release's apk
 - any commit or branch: github actions, its build run, artifacts (kept 14 days)
@@ -38,6 +38,8 @@
 	- python: emsdk and emcc need it; on windows web.sh finds a real one or installs it with winget (user scope,
 	  bsh/devops/deps_windows.sh install_windows_python), only for web builds
 	- play it: serve bin/zoxel_web (python -m http.server 8080 in it), open http://127.0.0.1:8080
+	- see it start: bash bsh/tool.sh web_view zixel (pictures and the console's errors, [tools.md](tools.md))
+	- a game's own res/ goes over the shared res/, as on android
 	- tests in a headless browser: bash bsh/tests/web_tst.sh (a default set, pure logic up to a player respawning) or
 	  bash bsh/tests/web_tst.sh <names>; builds web.sh --tests (bin/zoxel_web_tst), playwright's chromium in web/, logs in
 	  tst/web_<name>.log. CI runs the default set in the web job. zox_web_tst_cpu=<n> slows its cpu n times, as ci's
@@ -114,9 +116,9 @@ page shows each key, so the one to revoke is the one ending in those characters.
   natively), android arm and android xr (--xr --vulkan); then opengl, windows x64, linux x64, linux arm, android arm and
   android xr (--xr, OpenXR from bsh/devops/xr.sh);
   uploads the zips and apks as artifacts, and on master replaces the nightly release
-	- the other games (jobs `games` and `games_android`) build with the same steps, and `games_nightly` replaces a game's
-	  release once all three of its builds are there; zoxel's nightly never waits for them. A new game is a name in their
-	  three lists
+	- the other games (jobs `games`, `games_android` and `games_web`) build with the same steps, and `games_nightly` replaces a game's
+	  release once all four of its builds are there; zoxel's nightly never waits for them. A new game is a name in
+	  build.yml's `small_games` list, and an entry in the site's games.js (codeberg.org/deus/pages)
 	- every release is made by bsh/devops/nightly.sh
 	- their apks are signed with zoxel's key (`zox_key=zoxel`, bsh/android/build.sh), the one CI has
 	- pull requests from forks run the same; one from this repo's own branch is skipped, its pushes already run

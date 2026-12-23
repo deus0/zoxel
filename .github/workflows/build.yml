@@ -585,7 +585,7 @@ jobs:
         backend: [opengl, vulkan]
     steps: *android_steps
 
-  # the other games of gam/ (vulkan, no itch yet): a release each when all three of a game's built, they wait for the engine's tests,
+  # the other games of gam/ (vulkan, no itch yet): a release each when all four of a game's built, they wait for the engine's tests,
   #  not zoxel's, and zoxel's builds don't wait for them
   games:
     name: ${{ matrix.game }} ${{ matrix.target }}
@@ -596,7 +596,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [zixel, zwarm, zeland, zedit]
+        game: &small_games [zixel, zwarm, zeland, zedit]
         target: [linux_x64_vulkan, windows_x64_vulkan]
         include:
           - target: linux_x64_vulkan
@@ -617,14 +617,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [zixel, zwarm, zeland, zedit]
+        game: *small_games
         variant: [phone]
         backend: [vulkan]
     steps: *android_steps
 
   games_nightly:
     name: ${{ matrix.game }} nightly
-    needs: [check, games, games_android]
+    needs: [check, games, games_android, games_web]
     if: ${{ !cancelled() && github.ref == 'refs/heads/master' && needs.check.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
     permissions:
@@ -632,7 +632,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [zixel, zwarm, zeland, zedit]
+        game: *small_games
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -645,7 +645,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: bash bsh/devops/nightly.sh ${{ matrix.game }} zips 3
+        run: bash bsh/devops/nightly.sh ${{ matrix.game }} zips 4
 
   # web (webgl 2, emscripten): the zip, after the tests (web_test runs bsh/tests/web_tst.sh)
   web:
@@ -653,7 +653,7 @@ jobs:
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04
-    steps:
+    steps: &web_steps
       - uses: actions/checkout@v7
       - name: packages
         env:
@@ -670,13 +670,25 @@ jobs:
           key: web-${{ hashFiles('bsh/devops/web.sh', 'bsh/tests/web_tst.sh') }}
       - uses: ./.github/actions/libs
       - name: build
-        run: bash bsh/devops/web.sh zoxel --release --package
+        run: bash bsh/devops/web.sh ${{ matrix.game || 'zoxel' }} --release --package
       - uses: actions/upload-artifact@v7
         with:
-          path: zip/zoxel_web_*.zip
+          path: zip/${{ matrix.game || 'zoxel' }}_web_*.zip
           archive: false
           if-no-files-found: error
           retention-days: 14
+
+  games_web:
+    name: ${{ matrix.game }} web
+    needs: [check, module_isolation, test, web_test]
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        game: *small_games
+    steps: *web_steps
 
   nightly:
     needs: [build, android, android_xr, web]

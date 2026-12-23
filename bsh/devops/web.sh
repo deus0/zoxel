@@ -185,6 +185,11 @@ echo "  Output: ${web_path}"
 rm -rf "${web_path}"
 mkdir -p "${web_path}"
 
+# the shared resources, the game's own over them (as android/build.sh)
+mkdir -p "${web_path}/res"
+cp -a "${root}/res/." "${web_path}/res/"
+[[ -d "${gam_path}/res" ]] && cp -a "${gam_path}/res/." "${web_path}/res/"
+
 mapfile -t split_units < <(cd "${root}" && source bsh/devops/objects.sh && write_split_units obj/web_units && write_game_unit obj/web_units "${game_name}")
 split_units=("${split_units[@]/#/${root}/}")
 emcc \
@@ -204,7 +209,7 @@ emcc \
     -s STACK_SIZE=1048576 \
     -lidbfs.js \
     --pre-js "${src_path}/platforms/web/pre.js" \
-    --preload-file "${root}/res@/res" \
+    --preload-file "${web_path}/res@/res" \
     -o "${web_path}/index.html"
 
 # ============================================================
@@ -220,16 +225,6 @@ sed -i \
 
 echo "- Canvas stretches to iframe"
 echo "- Emscripten header hidden"
-
-# ============================================================
-# Resources
-# ============================================================
-
-echo ""
-echo "> Copying resources"
-
-mkdir -p "${web_path}/res"
-cp -a "${root}/res/." "${web_path}/res/"
 
 echo ""
 echo "+ WebGL build complete"

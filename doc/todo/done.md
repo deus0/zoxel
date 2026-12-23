@@ -6,6 +6,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-23
 - 2026-12-23 [2D] zixel's hero has its own picture and flips to face where it walks, zwarm's turns to it
+- 2026-12-23 [devops] zixel, zwarm, zeland and zedit build for the web too, in their nightlies, with their own res/ (their pictures were missing); web_view takes pictures of a page in a headless browser, in shell alone
 - 2026-12-23 [tests] glow_views waits for drawn frames, not updates, before each picture and checks what it was drawn with: a CI run took its first with bloom still on
 - 2026-12-23 [tests] block_smash steps a fixed frame, player_game_saves waits for its last writes before it measures an idle journal: both failed on slow machines
 - 2026-12-23 [editor] nodegraph_values clicks by event, no mouse and no frame counts: it stalled now and then and held up the nightlies

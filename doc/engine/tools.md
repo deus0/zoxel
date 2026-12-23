@@ -62,6 +62,13 @@ It runs the screenshot capture through `bsh/tst.sh` (`zox_tst_screenshot=<file>`
 game's. A screenshot's format is its extension: `.png` to look at, `.bmp` for tests to read back
 ([graphics/fun/screenshot.c](../../src/graphics/fun/screenshot.c)).
 
+## web_view: a page in a headless browser
+
+`bash bsh/tool.sh web_view zixel --args "--autostart" --wait 30` opens a game's web build (made by `bsh/devops/web.sh`)
+and saves a picture and the page's console to `out/web_view/`. It fails if the page had an error. It can press keys, run
+javascript and take more pictures on the way, and opens any other page too, i.e. the site's. Its options are at the top
+of [web_view.sh](../../bsh/tools/web_view.sh). Drawing is in software there, so give a game time.
+
 ## play: the game played from a shell
 
 `bash bsh/tool.sh play start`, then `bash bsh/tool.sh play <shot> "click 230 230" "key f1" ..`: the game offscreen,
